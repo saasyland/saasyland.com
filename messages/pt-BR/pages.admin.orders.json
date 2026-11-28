@@ -25,7 +25,7 @@
       "country": "País",
       "status": "Status"
     },
-    "refunded": "{amount} reembolsado",
+    "refunded": "{amount} reembolsados",
     "noDiscount": "Nenhum",
     "noRefund": "Nenhum",
     "noCountry": "Não informado"
@@ -35,7 +35,7 @@
     "pending": "Pendente",
     "paid": "Pago",
     "refunded": "Reembolsado",
-    "partially_refunded": "Reembolsado em parte",
+    "partially_refunded": "Reembolsado parcialmente",
     "void": "Anulado"
   },
   "customer": {
@@ -50,7 +50,7 @@
     "none": "Nenhum",
     "mirror": {
       "title": "Pedido",
-      "description": "A cópia guardada dos webhooks da Polar.",
+      "description": "A cópia guardada a partir dos webhooks da Polar.",
       "fields": {
         "placedAt": "Feito em",
         "changedAt": "Última alteração na Polar",
@@ -73,7 +73,7 @@
     },
     "polar": {
       "title": "Pagamento na Polar",
-      "description": "Lido da Polar quando esta página carregou.",
+      "description": "Lido da Polar ao carregar esta página.",
       "amounts": {
         "subtotal": "Subtotal",
         "discount": "Desconto",
@@ -95,7 +95,7 @@
       "noInvoice": "A Polar não gerou uma fatura para este pedido.",
       "unavailable": {
         "title": "Não foi possível acessar a Polar",
-        "description": "O cartão do pedido mostra a cópia guardada dos webhooks da Polar. Recarregue a página para consultar a Polar de novo."
+        "description": "O card do pedido mostra a cópia guardada a partir dos webhooks da Polar. Recarregue a página para consultar a Polar de novo."
       }
     }
   }

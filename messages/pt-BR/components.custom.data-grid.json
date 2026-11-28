@@ -15,7 +15,7 @@
     "title": "Filtrar por {column}",
     "back": "Todos os filtros",
     "clear": "Limpar",
-    "clearAll": "Remover filtros",
+    "clearAll": "Limpar filtros",
     "chip": "{column}: {value}",
     "remove": "Remover o filtro de {column}",
     "text": {
@@ -23,7 +23,7 @@
       "summary": "contém “{value}”"
     },
     "options": {
-      "search": "Pesquisar opções",
+      "search": "Buscar opções",
       "none": "Nenhuma opção encontrada.",
       "summary": "{count} selecionadas"
     },
@@ -63,7 +63,7 @@
     "unpinned": "{column} desafixada.",
     "movedBefore": "{column} movida para antes de {target}.",
     "movedAfter": "{column} movida para depois de {target}.",
-    "hidden": "{column} oculta. Para mostrá-la de novo, use o menu Colunas."
+    "hidden": "{column} oculta. Para mostrá-la de novo, use o menu “Colunas”."
   },
   "selection": {
     "selectPage": "Selecionar todas as linhas desta página",
@@ -76,8 +76,8 @@
   "empty": {
     "title": "Ainda não há nada aqui",
     "filteredTitle": "Nenhuma linha encontrada",
-    "filteredDescription": "Altere a pesquisa ou os filtros para ver mais linhas.",
-    "clear": "Remover pesquisa e filtros"
+    "filteredDescription": "Altere a busca ou os filtros para ver mais linhas.",
+    "clear": "Limpar busca e filtros"
   },
   "pagination": {
     "rowsPerPage": "Linhas por página",

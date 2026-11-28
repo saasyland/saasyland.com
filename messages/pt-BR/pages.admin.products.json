@@ -4,7 +4,7 @@
     "description": "Todos os produtos da organização na Polar, com preços, chave de licença, vendas e o que os compradores pagaram."
   },
   "title": "Produtos",
-  "description": "Todos os produtos da organização na Polar, lidos da Polar. As vendas contam os pedidos pagos, inclusive os reembolsados; os valores são o que os compradores pagaram após os reembolsos, na moeda de cada pedido.",
+  "description": "Todos os produtos da organização na Polar, lidos diretamente dela. As vendas contam os pedidos pagos, inclusive os reembolsados; os valores são o que os compradores pagaram após os reembolsos, na moeda de cada pedido.",
   "unavailable": {
     "title": "A Polar não enviou os produtos",
     "description": "A lista aparece assim que a Polar responder. Se continuar vazia, verifique se o POLAR_ACCESS_TOKEN tem o escopo products:read."
@@ -29,7 +29,7 @@
       "custom": "Preço livre, a partir de {amount}",
       "metered_tiers": "Por uso, em faixas ({currency})",
       "metered_unit": "Por uso, por unidade ({currency})",
-      "seat_based": "Por assento ({currency})",
+      "seat_based": "Por usuário ({currency})",
       "unit_based": "Por unidade ({currency})",
       "none": "Sem preço"
     },
@@ -44,7 +44,7 @@
     "noLicenseKey": "Sem chave de licença",
     "noRevenue": "Nada pago",
     "openInPolar": "Abrir {product} na Polar",
-    "search": "Pesquisar por nome",
+    "search": "Buscar por nome",
     "empty": "A organização na Polar ainda não tem produtos",
     "emptyDescription": "Crie um produto no painel da Polar e ele aparecerá aqui."
   }

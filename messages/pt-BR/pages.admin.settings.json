@@ -11,7 +11,7 @@
     "name": "Nome da empresa",
     "supportEmail": "E-mail de suporte",
     "address": "Endereço",
-    "addressHint": "Escreva como ele deve aparecer, um item por linha.",
+    "addressHint": "Escreva como deve ser impresso, uma parte por linha.",
     "save": "Salvar perfil",
     "saved": "Perfil da empresa salvo"
   },

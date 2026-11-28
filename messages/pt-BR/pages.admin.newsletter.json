@@ -18,7 +18,7 @@
       "createdAt": "Inscrição",
       "subscribedAt": "Confirmação",
       "locale": "Idioma",
-      "source": "Inscrito por"
+      "source": "Origem"
     },
     "status": {
       "pending": "Aguardando confirmação",
@@ -35,7 +35,7 @@
     "title": "Edições",
     "search": "Buscar por assunto",
     "empty": "Nenhuma edição enviada ainda",
-    "emptyDescription": "Escreva a primeira edição em Nova edição. Ela vai para cada assinante confirmado.",
+    "emptyDescription": "Escreva a primeira edição em “Nova edição”. Ela vai para todos os assinantes confirmados.",
     "notSent": "Enviando",
     "recipients": "{sent, number} de {recipients, number}",
     "locales": "{count, plural, one {# idioma} other {# idiomas}}",
@@ -55,7 +55,7 @@
     },
     "feedback": {
       "sent": "Enviada para {count, plural, one {# assinante} other {# assinantes}}.",
-      "busy": "Esta edição já está sendo enviada. O andamento aparece em Edições."
+      "busy": "Esta edição já está sendo enviada. O andamento aparece em “Edições”."
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "defaultLocaleRequired": "Digite o texto em inglês; os outros idiomas recorrem a ele.",
+  "defaultLocaleRequired": "Digite o texto em inglês; ele é usado nos idiomas sem tradução.",
   "textTooLong": "No máximo {max} caracteres.",
   "slugInvalid": "Use letras minúsculas, números e hifens simples, como intro-to-routing.",
   "slugTooLong": "O slug pode ter no máximo {max} caracteres.",
@@ -22,7 +22,7 @@
   "documentRequired": "Escolha o arquivo a importar.",
   "documentTooLarge": "O arquivo é grande demais para ser importado de uma vez. Divida-o em vários arquivos.",
   "documentInvalid": "O arquivo não é um JSON válido.",
-  "documentFormat": "Este não é um arquivo de cursos gerado por Exportar.",
+  "documentFormat": "Este não é um arquivo de cursos gerado por “Exportar”.",
   "documentVersion": "Este arquivo de cursos foi gerado por uma versão mais nova e não pode ser lido aqui.",
   "keyUnknown": "Este campo não faz parte do arquivo de cursos. Confira a grafia.",
   "slugDuplicate": "Este slug é usado duas vezes. Cada curso precisa do próprio slug, e cada aula precisa do próprio slug dentro do curso.",

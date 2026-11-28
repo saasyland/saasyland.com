@@ -574,6 +574,11 @@ const ScheduleValue = ({ schedule }: Schedule): JSX.Element => {
   return <>{t(`schedules.${schedule}`)}</>
 }
 
+const answersByQuestion = (answers: readonly Stack["answer"][]): readonly (readonly [string, readonly string[]])[] =>
+  [...Map.groupBy(answers, ([choiceId]) => choiceId)].map(
+    ([choiceId, grouped]) => [choiceId, grouped.map(([, optionId]) => optionId)] as const,
+  )
+
 const AnswersValue = ({ answers }: Answers): JSX.Element => {
   const t = useTranslations("stack")
   const format = useFormatter()
@@ -581,8 +586,11 @@ const AnswersValue = ({ answers }: Answers): JSX.Element => {
   return (
     <>
       {format.list(
-        answers.map(([choiceId, optionId]) =>
-          t("answer", { option: t(`${choiceId}.options.${optionId}`), question: t(`${choiceId}.label`) }),
+        answersByQuestion(answers).map(([choiceId, optionIds]) =>
+          t("answer", {
+            option: format.list(optionIds.map((optionId) => t(`${choiceId}.options.${optionId}`))),
+            question: t(`${choiceId}.label`),
+          }),
         ),
       )}
     </>
@@ -650,13 +658,20 @@ const TableHead = ({ columns, stacked }: TableLayout): JSX.Element => (
 const TableBody = ({ columns, rows, stacked }: TableLayout & { readonly rows: readonly (readonly Cell[])[] }): JSX.Element => (
   <tbody className={cn({ "max-sm:block": stacked })}>
     {rows.map((row) => (
-      <tr className={cn({ "max-sm:grid max-sm:gap-y-1 max-sm:py-2.5": stacked })} key={JSON.stringify(row)}>
+      <tr
+        className={cn({
+          "max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-t max-sm:border-fd-border max-sm:px-2.5 max-sm:py-2.5":
+            stacked,
+        })}
+        key={JSON.stringify(row)}
+      >
         {row.map((value, index) => (
           <td
             className={cn({
-              "max-sm:border-0 max-sm:py-0 max-sm:font-medium": stacked && index === 0,
-              "max-sm:grid max-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-sm:gap-x-3 max-sm:border-0 max-sm:py-0 max-sm:before:text-fd-muted-foreground max-sm:before:content-[attr(data-column)] max-sm:empty:hidden":
-                stacked && index > 0,
+              "max-sm:border-0 max-sm:p-0 max-sm:font-medium": stacked && index === 0,
+              "max-sm:border-0 max-sm:p-0 max-sm:text-right max-sm:text-fd-muted-foreground": stacked && index === 1,
+              "max-sm:col-span-2 max-sm:grid max-sm:grid-cols-[9rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:border-0 max-sm:p-0 max-sm:before:text-fd-muted-foreground max-sm:before:content-[attr(data-column)] max-sm:empty:hidden":
+                stacked && index > 1,
             })}
             data-column={columns[index]}
             key={columns[index]}
@@ -692,8 +707,12 @@ export const RepositoryTable = ({
     return (
       <>
         {groupRows(TABLES[name]).map(({ heading, rows }) => (
-          <defaultMdxComponents.table className={cn({ "max-sm:block": stacked })} key={JSON.stringify(heading)}>
-            <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
+          <defaultMdxComponents.table className={cn({ "max-sm:block sm:table-fixed": stacked })} key={JSON.stringify(heading)}>
+            <caption
+              className={cn("caption-top pb-2 text-left font-medium text-fd-foreground", {
+                "max-sm:block max-sm:px-2.5 max-sm:pt-2.5": stacked,
+              })}
+            >
               <CellValue value={heading} />
             </caption>
             <TableHead columns={columns} stacked={stacked} />
@@ -705,7 +724,7 @@ export const RepositoryTable = ({
   }
 
   return (
-    <defaultMdxComponents.table className={cn({ "max-sm:block": stacked })}>
+    <defaultMdxComponents.table className={cn({ "max-sm:block sm:table-fixed": stacked })}>
       <TableHead columns={columns} stacked={stacked} />
       <TableBody columns={columns} rows={TABLES[name]} stacked={stacked} />
     </defaultMdxComponents.table>

@@ -200,6 +200,8 @@ describe("the roadmap tables", () => {
       <RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />,
     )
 
+    const clouds = [t("stack.deployment.options.cloudflare"), t("stack.deployment.options.vercel")]
+    const denoRuledOutBy = t("stack.answer", { option: new Intl.ListFormat("en-US").format(clouds), question: t("stack.deployment.label") })
     const rows = groupedRows()
     expect(rows).toContainEqual([
       t("stack.orm.options.prisma"),
@@ -214,15 +216,7 @@ describe("the roadmap tables", () => {
       englishAnswer(CHOICE.AUTH, AUTH.NONE),
     ])
     expect(rows).toContainEqual([t("stack.billing.options.none"), t("components.custom.pricing.status.available"), "", ""])
-    expect(rows).toContainEqual([
-      t("stack.runtime.options.deno"),
-      t("components.custom.pricing.status.planned"),
-      "",
-      new Intl.ListFormat("en-US").format([
-        englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.CLOUDFLARE),
-        englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.VERCEL),
-      ]),
-    ])
+    expect(rows).toContainEqual([t("stack.runtime.options.deno"), t("components.custom.pricing.status.planned"), "", denoRuledOutBy])
     expect(rows).toContainEqual([
       t("stack.extras.options.courses"),
       t("components.custom.pricing.status.arriving"),

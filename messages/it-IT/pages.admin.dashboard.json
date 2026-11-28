@@ -1,22 +1,22 @@
 {
   "metadata": {
     "title": "Panoramica",
-    "description": "Vendite, registrazioni, apprendimento e gli account più recenti, letti dal tuo database."
+    "description": "Vendite, registrazioni, apprendimento e account più recenti, letti dal tuo database."
   },
   "users": {
     "title": "Utenti più recenti",
     "description": "Gli account creati più di recente. Aprine uno per gestirlo.",
-    "search": "Filtra gli utenti...",
+    "search": "Filtra gli utenti…",
     "table": {
       "columns": {
         "user": "Utente",
         "role": "Ruolo",
         "status": "Stato",
-        "joined": "Iscrizione"
+        "joined": "Registrazione"
       },
       "status": {
         "active": "Attivo",
-        "banned": "Vietato",
+        "banned": "Bloccato",
         "pending": "In attesa"
       },
       "pagination": {

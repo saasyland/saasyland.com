@@ -1,13 +1,13 @@
 {
   "metadata": {
     "title": "Prodotti",
-    "description": "Tutti i prodotti dell'organizzazione Polar, con prezzi, chiave di licenza, vendite e quanto hanno pagato gli acquirenti."
+    "description": "Tutti i prodotti dell’organizzazione Polar, con prezzi, chiave di licenza, vendite e quanto hanno pagato gli acquirenti."
   },
   "title": "Prodotti",
-  "description": "Tutti i prodotti dell'organizzazione Polar, letti da Polar. Le vendite contano gli ordini pagati, compresi quelli rimborsati; gli importi sono quanto hanno pagato gli acquirenti dopo i rimborsi, nella valuta di ciascun ordine.",
+  "description": "Tutti i prodotti dell’organizzazione Polar, letti da Polar. Le vendite contano gli ordini pagati, compresi quelli rimborsati; gli importi sono quanto hanno pagato gli acquirenti al netto dei rimborsi, nella valuta di ciascun ordine.",
   "unavailable": {
     "title": "Polar non ha inviato i prodotti",
-    "description": "L'elenco compare appena Polar risponde. Se resta vuoto, controlla che POLAR_ACCESS_TOKEN abbia lo scope products:read."
+    "description": "L’elenco compare appena Polar risponde. Se resta vuoto, controlla che POLAR_ACCESS_TOKEN abbia lo scope products:read."
   },
   "table": {
     "headers": {
@@ -16,8 +16,8 @@
       "licenseKeys": "Chiave di licenza",
       "status": "Stato",
       "sales": "Vendite",
-      "revenue": "Pagato dopo i rimborsi",
-      "polar": "In Polar"
+      "revenue": "Pagato al netto dei rimborsi",
+      "polar": "Su Polar"
     },
     "statusLabels": {
       "archived": "Archiviato",
@@ -35,17 +35,17 @@
     },
     "recurrence": {
       "day": "{count, plural, one {{price} al giorno} other {{price} ogni # giorni}}",
-      "week": "{count, plural, one {{price} alla settimana} other {{price} ogni # settimane}}",
+      "week": "{count, plural, one {{price} a settimana} other {{price} ogni # settimane}}",
       "month": "{count, plural, one {{price} al mese} other {{price} ogni # mesi}}",
-      "year": "{count, plural, one {{price} all'anno} other {{price} ogni # anni}}"
+      "year": "{count, plural, one {{price} all’anno} other {{price} ogni # anni}}"
     },
     "machines": "{count, plural, one {Fino a # dispositivo} other {Fino a # dispositivi}}",
     "unlimitedMachines": "Dispositivi senza limite",
     "noLicenseKey": "Nessuna chiave di licenza",
-    "noRevenue": "Nulla pagato",
-    "openInPolar": "Apri {product} in Polar",
+    "noRevenue": "Nessun pagamento",
+    "openInPolar": "Apri {product} su Polar",
     "search": "Cerca per nome",
-    "empty": "L'organizzazione Polar non ha ancora prodotti",
+    "empty": "L’organizzazione Polar non ha ancora prodotti",
     "emptyDescription": "Crea un prodotto nella dashboard di Polar e comparirà qui."
   }
 }

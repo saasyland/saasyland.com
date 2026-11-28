@@ -37,7 +37,7 @@
     "unlimited": "{used, plural, one {# dispositivo} other {# dispositivi}} in uso, senza limite",
     "none": "Nessun dispositivo ha ancora attivato questa licenza.",
     "noKey": "Polar non ha ancora emesso una chiave per questa licenza.",
-    "noKeyShort": "Nessuna chiave ancora",
+    "noKeyShort": "Ancora nessuna chiave",
     "noLicense": "Nessuna licenza",
     "polarUnavailable": "Polar non raggiungibile",
     "activated": "Attivato il {date}",
@@ -60,12 +60,12 @@
       "name": "Nome",
       "email": "Email",
       "reference": "Numero d’ordine",
-      "channel": "Identificato tramite",
+      "channel": "Identificazione",
       "eligibility": "Condizioni alla ricezione",
       "acknowledgement": "Avviso di ricevimento"
     },
     "channel": {
-      "account": "L’account con accesso effettuato",
+      "account": "L’account con cui ha effettuato l’accesso",
       "public": "Numero d’ordine ed email, senza accesso"
     },
     "eligibility": {

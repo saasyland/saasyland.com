@@ -23,8 +23,8 @@
     "footer": "Ogni email si chiude con una riga che spiega al lettore perché la riceve e con un link che annulla l’iscrizione con un clic."
   },
   "confirm": {
-    "title": "Inviare questo numero?",
-    "description": "{count, plural, one {# iscritto confermato lo riceve} other {# iscritti confermati lo ricevono}} via email. Un numero inviato non si può richiamare.",
+    "title": "Vuoi inviare questo numero?",
+    "description": "{count, plural, one {# iscritto confermato lo riceve} other {# iscritti confermati lo ricevono}} via email. L’invio non si può annullare.",
     "cancel": "Continua a modificare",
     "send": "Invia ora"
   }

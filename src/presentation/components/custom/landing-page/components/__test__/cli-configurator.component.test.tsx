@@ -216,19 +216,29 @@ describe("CLI configurator", () => {
 })
 
 describe("CLI configurator arriving combinations", () => {
-  it("disables an answer the templates do not generate with the current answers yet, and names the answer it waits for", async () => {
+  it("names under each question the answers an option is not generated with yet, before any of them is chosen", () => {
+    renderConfigurator()
+
+    const prismaConflicts = new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format([
+      choices.deployment.options.self,
+      choices.architecture.options.split,
+    ])
+    expect(screen.getByText(arriving(choices.billing.options.stripe, choices.architecture.options.split))).toBeVisible()
+    expect(screen.getByText(arriving(choices.orm.options.prisma, prismaConflicts))).toBeVisible()
+    expect(answer(choices.billing.label, choices.billing.options.stripe)).toBeEnabled()
+    expect(answer(choices.billing.label, choices.billing.options.stripe)).not.toHaveAccessibleDescription()
+  })
+
+  it("disables an answer the templates do not generate with the current answers yet, and points it at the answers it waits for", async () => {
     const user = renderConfigurator()
 
     await user.click(answer(choices.architecture.label, choices.architecture.options.split))
 
     const stripe = answer(choices.billing.label, choices.billing.options.stripe)
-    const arrivesWithSplit = arriving(choices.billing.options.stripe, choices.architecture.options.split)
     expect(stripe).toBeDisabled()
-    expect(stripe).toHaveAccessibleDescription(arrivesWithSplit)
-    expect(screen.getByText(arrivesWithSplit)).toBeVisible()
-    expect(answer(choices.deployment.label, choices.deployment.options.self)).toHaveAccessibleDescription(
-      arriving(choices.deployment.options.self, choices.architecture.options.split),
-    )
+    expect(stripe).toHaveAccessibleDescription(arriving(choices.billing.options.stripe, choices.architecture.options.split))
+    expect(stripe).toHaveTextContent(choices.billing.options.stripe)
+    expect(answer(choices.deployment.label, choices.deployment.options.self)).toBeDisabled()
     expect(extra(choices.extras.options.realtime)).toBeDisabled()
     expect(extra(choices.extras.options.realtime)).toHaveAccessibleDescription(
       arriving(choices.extras.options.realtime, choices.architecture.options.split),
@@ -240,13 +250,23 @@ describe("CLI configurator arriving combinations", () => {
     expect(answer(choices.billing.label, choices.billing.options.polar)).toBeChecked()
   })
 
-  it("names the extra an answer waits for, and enables the answer again once the extra is off", async () => {
+  it("disables an answer while an extra it waits for is on, and enables it again once the extra is off", async () => {
     const user = renderConfigurator()
 
     await user.click(extra(choices.extras.options.realtime))
     const split = answer(choices.architecture.label, choices.architecture.options.split)
     expect(split).toBeDisabled()
-    expect(split).toHaveAccessibleDescription(arriving(choices.architecture.options.split, choices.extras.options.realtime))
+    expect(split).toHaveAccessibleDescription(
+      arriving(
+        choices.architecture.options.split,
+        new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format([
+          choices.billing.options.stripe,
+          choices.deployment.options.self,
+          choices.orm.options.prisma,
+          choices.extras.options.realtime,
+        ]),
+      ),
+    )
     expect(command()).toContain("--with realtime")
 
     await user.click(extra(choices.extras.options.realtime))

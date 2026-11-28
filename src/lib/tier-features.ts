@@ -2,7 +2,7 @@ import type { LicenseTier } from "~/src/modules/license/license.constants"
 
 import { TIER_FEATURES, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
-import type { FeatureStatus } from "~/src/data/navigation.constants"
+import { FEATURE_STATUS, FEATURE_STATUSES, type FeatureStatus } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -17,3 +17,6 @@ export const tierFeaturesWith = (tier: LicenseTier, status: FeatureStatus): read
 
   return features.filter((feature) => feature.status === status)
 }
+
+export const tierFeatureStatuses = (tier: LicenseTier): readonly FeatureStatus[] =>
+  FEATURE_STATUSES.filter((status) => status === FEATURE_STATUS.AVAILABLE || tierFeaturesWith(tier, status).length > 0)

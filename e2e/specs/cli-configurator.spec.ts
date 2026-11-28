@@ -112,14 +112,14 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   const angular = library.getByRole("radio", { name: choices.library.options.angular, exact: true })
   const next = framework.getByRole("radio", { name: choices.framework.options.next, exact: true })
   const analog = framework.getByRole("radio", { name: choices.framework.options.analog, exact: true })
-  const polar = question(page, choices.billing.label).getByRole("radio", { name: choices.billing.options.polar, exact: true })
+  const vercel = question(page, choices.deployment.label).getByRole("radio", { name: choices.deployment.options.vercel, exact: true })
   const builder = extras(page).getByRole("button", { name: choices.extras.options["page-builder"], exact: true })
   await expect(command(page)).toContainText("--library react")
-  await expect(command(page)).toContainText("--no-billing")
+  await expect(command(page)).toContainText("--billing polar")
   const before = await command(page).textContent()
   const boxes = await optionBoxes(page)
 
-  for (const option of [angular, next, polar, builder]) {
+  for (const option of [angular, next, vercel, builder]) {
     await press(page, option, PRESS_POINTS[0].point)
     await expect(option).toBeDisabled()
     await expect(option).toHaveAccessibleDescription(coming)
@@ -162,6 +162,32 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   await page.keyboard.press("Space")
   await expect(framework.getByRole("radio", { name: choices.framework.options.tanstack, exact: true })).toBeFocused()
   await expect(next).not.toBeChecked()
+  await expect(command(page)).toHaveText(before ?? "")
+})
+
+test("an answer the templates do not generate with the chosen answers yet stays in place, disabled, and names the answer it waits for", async ({
+  landingPage,
+  page,
+}) => {
+  await landingPage.goto()
+  const split = question(page, choices.architecture.label).getByRole("radio", { name: choices.architecture.options.split, exact: true })
+  const stripe = question(page, choices.billing.label).getByRole("radio", { name: choices.billing.options.stripe, exact: true })
+  const stripeWithSplit = landing.cli.arriving
+    .replace("{option}", choices.billing.options.stripe)
+    .replace("{answers}", choices.architecture.options.split)
+  await expect(configurator(page).getByText(stripeWithSplit, { exact: true })).toBeVisible()
+  await expect(stripe).toBeEnabled()
+  const boxes = await optionBoxes(page)
+
+  await press(page, split, PRESS_POINTS[0].point)
+  await expect(command(page)).toContainText("--arch split")
+  await expect(stripe).toBeDisabled()
+  await expect(stripe).toHaveAccessibleDescription(stripeWithSplit)
+  expect(await optionBoxes(page)).toStrictEqual(boxes)
+  const before = await command(page).textContent()
+
+  await press(page, stripe, PRESS_POINTS[0].point)
+  await expect(stripe).not.toBeChecked()
   await expect(command(page)).toHaveText(before ?? "")
 })
 
@@ -238,7 +264,7 @@ test("the command, the output and the clipboard follow every answer", async ({ l
 
   await cli.getByRole("radio", { name: "npm", exact: true }).click()
   await expect(command(page)).toContainText(CLI_EXEC)
-  await expect(command(page)).toContainText("--no-billing")
+  await expect(command(page)).toContainText("--billing polar")
   await expect(command(page)).not.toContainText("--api")
   await question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options.none, exact: true }).click()
   await expect(command(page)).toContainText("--no-auth")

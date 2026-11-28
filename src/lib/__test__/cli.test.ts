@@ -1,5 +1,4 @@
 import {
-  API,
   ARCHITECTURE,
   AUTH,
   BILLING,
@@ -28,7 +27,6 @@ import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import {
   cliAnswersOf,
-  cliArrivingConflict,
   cliArrivingWith,
   cliCommand,
   cliOptionStatus,
@@ -117,16 +115,6 @@ it("names the answers that rule an option out, from its unavailableWhen rule", (
   expect(cliUnavailableWith(optionOf(CHOICE.PROVIDER, PROVIDER.D1))).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
   expect(cliUnavailableWith(optionOf(CHOICE_GROUP.EXTRAS, EXTRA.REALTIME))).toStrictEqual([[CHOICE.AUTH, AUTH.NONE]])
   expect(cliUnavailableWith(optionOf(CHOICE.ORM, ORM.PRISMA))).toStrictEqual([])
-})
-
-it("names the chosen answers an option waits for, among the questions and the extras", () => {
-  const split = { ...INIT_YES_ANSWERS, [CHOICE.API]: API.HONO, [CHOICE.ARCHITECTURE]: ARCHITECTURE.SPLIT }
-
-  expect(cliArrivingConflict(split, [CHOICE.BILLING, BILLING.STRIPE])).toStrictEqual([SPLIT])
-  expect(cliArrivingConflict({ ...INIT_YES_ANSWERS, [CHOICE_GROUP.EXTRAS]: [EXTRA.REALTIME] }, SPLIT)).toStrictEqual([
-    [CHOICE_GROUP.EXTRAS, EXTRA.REALTIME],
-  ])
-  expect(cliArrivingConflict(INIT_YES_ANSWERS, [CHOICE.BILLING, BILLING.STRIPE])).toStrictEqual([])
 })
 
 it("lists every answer of the stack init --yes generates, and only the changed answers of every other tested stack", () => {

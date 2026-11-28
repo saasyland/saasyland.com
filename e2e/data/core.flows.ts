@@ -14,13 +14,18 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.CONTENT,
     id: "cli-configurator",
-    outcome: "The configurator's command, output and clipboard follow every answer, and options not generated yet stay disabled and say why",
+    outcome:
+      "The configurator's command, output and clipboard follow every answer, and options not generated yet, alone or with the chosen answers, stay disabled and say why",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "cli-configurator.spec.ts", title: "the command, the output and the clipboard follow every answer" },
       {
         spec: "cli-configurator.spec.ts",
         title: "pressing an option the templates do not generate yet changes nothing, and every reader hears it is disabled and why",
+      },
+      {
+        spec: "cli-configurator.spec.ts",
+        title: "an answer the templates do not generate with the chosen answers yet stays in place, disabled, and names the answer it waits for",
       },
     ],
   },

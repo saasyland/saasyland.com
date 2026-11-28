@@ -27,9 +27,6 @@ const isAnswer =
 const ruleAnswers = (rule: Stack["rule"]): readonly Stack["answer"][] =>
   Object.entries(rule).flatMap(([choiceId, optionIds]) => optionIds.map((optionId): Stack["answer"] => [choiceId, optionId]))
 
-const isSelected = (selection: Stack["selection"], [choiceId, optionId]: Stack["answer"]): boolean =>
-  [selection[choiceId]].flat().includes(optionId)
-
 export const cliAnswersOf = (answers: Stack["partialAnswers"]): readonly Stack["answer"][] => [
   ...STACK_CHOICES.flatMap(({ id }): Stack["answer"][] => {
     const optionId = answers[id]
@@ -55,12 +52,6 @@ export const cliArrivingWith = (answer: Stack["answer"]): readonly Stack["answer
     .flatMap((rule) => ruleAnswers(rule).filter(([choiceId]) => choiceId !== answer[0]))
 
 export const cliUnavailableWith = (option: Stack["option"]): readonly Stack["answer"][] => ruleAnswers(option.unavailableWhen ?? {})
-
-export const cliArrivingConflict = (selection: Stack["selection"], answer: Stack["answer"]): readonly Stack["answer"][] => {
-  const { arriving = {} } = optionCoverage(CLI_TEMPLATE_SUPPORT, selection, answer)
-
-  return ruleAnswers(arriving).filter((other) => other[0] !== answer[0] && isSelected(selection, other))
-}
 
 const DEFAULT_ANSWERS = cliAnswersOf(resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices))
 

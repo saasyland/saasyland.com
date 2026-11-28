@@ -10,6 +10,7 @@ import {
   type Stack,
   isOptionAvailable,
   isOptionVisible,
+  optionCoverage,
   stackArguments,
 } from "@saasyland/stack"
 import { Hourglass } from "lucide-react"
@@ -23,7 +24,7 @@ import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGERS, SCAFFOLD_DIR, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
-import { cliArrivingConflict, resolveCliAnswers } from "~/src/lib/cli"
+import { cliArrivingWith, resolveCliAnswers } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
@@ -111,7 +112,7 @@ interface ChoiceRowProps extends Pick<ToggleButtonGroupProps, "disallowEmptySele
 }
 
 interface ArrivingOption {
-  readonly conflict: readonly Stack["answer"][]
+  readonly arrivesWith: readonly Stack["answer"][]
   readonly option: Stack["option"]
 }
 
@@ -124,14 +125,14 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
   const arrivingId = useId()
   const parent = STACK_CHOICES.find((choice) => choice.id === LISTED_UNDER[choiceId])
   const arriving: readonly ArrivingOption[] = options
-    .map((option) => ({ conflict: cliArrivingConflict(answers, [choiceId, option.id]), option }))
-    .filter(({ conflict }) => conflict.length > 0)
+    .map((option) => ({ arrivesWith: cliArrivingWith([choiceId, option.id]), option }))
+    .filter((entry) => entry.arrivesWith.length > 0)
 
   const optionLabel = ([questionId, optionId]: Stack["answer"]): string => t(`${questionId}.options.${optionId}`)
 
   const optionItem = (option: Stack["option"]): JSX.Element => {
     const isComing = !supported.includes(option.id)
-    const isArriving = arriving.some((entry) => entry.option.id === option.id)
+    const isArriving = optionCoverage(CLI_TEMPLATE_SUPPORT, answers, [choiceId, option.id]).arriving !== undefined
     const isHidden = !isOptionVisible(option, answers)
     const isRuledOut = !isOptionAvailable(option, answers) || (isHidden && parent === undefined)
     const describedBy = [isComing && comingId, isArriving && `${arrivingId}-${option.id}`, (isRuledOut || isHidden) && noteId]
@@ -147,7 +148,7 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
         {...(describedBy !== "" && { "aria-describedby": describedBy })}
       >
         {optionLabel([choiceId, option.id])}
-        {(isComing || isArriving) && <ComingMark />}
+        {isComing && <ComingMark />}
       </ToggleGroupItem>
     )
   }
@@ -178,10 +179,13 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
               </OptionGroupRow>
             ))}
         </ToggleGroup>
-        {arriving.map(({ conflict, option }) => (
+        {arriving.map(({ arrivesWith, option }) => (
           <p className="text-spec text-pretty text-muted-foreground" id={`${arrivingId}-${option.id}`} key={option.id}>
             {tCli("arriving", {
-              answers: format.list(conflict.map((answer) => optionLabel(answer))),
+              answers: format.list(
+                arrivesWith.map((answer) => optionLabel(answer)),
+                { type: "disjunction" },
+              ),
               option: optionLabel([choiceId, option.id]),
             })}
           </p>

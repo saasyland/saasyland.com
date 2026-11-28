@@ -4,7 +4,8 @@
   "machines": "CLI su {limit, plural, one {# dispositivo} other {# dispositivi}} alla volta",
   "status": {
     "available": "Disponibile ora",
-    "arriving": "In arrivo"
+    "arriving": "In arrivo",
+    "planned": "Previsto"
   },
   "regional": {
     "offer": "Prezzo regionale per il tuo paese (<region></region>): attiva uno sconto del <percent></percent>.",

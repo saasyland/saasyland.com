@@ -4,7 +4,8 @@
   "machines": "CLI gleichzeitig auf {limit, plural, one {# Gerät} other {# Geräten}} nutzbar",
   "status": {
     "available": "Jetzt verfügbar",
-    "arriving": "Kommt noch"
+    "arriving": "Kommt noch",
+    "planned": "Geplant"
   },
   "regional": {
     "offer": "Regionaler Preis für dein Land (<region></region>): <percent></percent> Rabatt aktivieren.",

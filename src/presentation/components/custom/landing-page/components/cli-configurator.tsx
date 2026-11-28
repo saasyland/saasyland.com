@@ -16,14 +16,14 @@ import { Hourglass } from "lucide-react"
 import { AnimatePresence, animate, useMotionValue, useTransform } from "motion/react"
 import * as m from "motion/react-m"
 import type { ToggleButtonGroupProps } from "react-aria-components"
-import { useTranslations } from "use-intl/react"
+import { useFormatter, useTranslations } from "use-intl/react"
 
 import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGERS, SCAFFOLD_DIR, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
-import { resolveCliAnswers } from "~/src/lib/cli"
+import { cliArrivingConflict, resolveCliAnswers } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
@@ -110,28 +110,44 @@ interface ChoiceRowProps extends Pick<ToggleButtonGroupProps, "disallowEmptySele
   readonly supported: readonly string[]
 }
 
+interface ArrivingOption {
+  readonly conflict: readonly Stack["answer"][]
+  readonly option: Stack["option"]
+}
+
 const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ...selection }: ChoiceRowProps): JSX.Element => {
   const t = useTranslations("stack")
+  const tCli = useTranslations("pages.landing.cli")
+  const format = useFormatter()
   const labelId = useId()
   const noteId = useId()
+  const arrivingId = useId()
   const parent = STACK_CHOICES.find((choice) => choice.id === LISTED_UNDER[choiceId])
+  const arriving: readonly ArrivingOption[] = options
+    .map((option) => ({ conflict: cliArrivingConflict(answers, [choiceId, option.id]), option }))
+    .filter(({ conflict }) => conflict.length > 0)
+
+  const optionLabel = ([questionId, optionId]: Stack["answer"]): string => t(`${questionId}.options.${optionId}`)
 
   const optionItem = (option: Stack["option"]): JSX.Element => {
     const isComing = !supported.includes(option.id)
+    const isArriving = arriving.some((entry) => entry.option.id === option.id)
     const isHidden = !isOptionVisible(option, answers)
     const isRuledOut = !isOptionAvailable(option, answers) || (isHidden && parent === undefined)
-    const describedBy = [isComing && comingId, (isRuledOut || isHidden) && noteId].filter((id) => id !== false).join(" ")
+    const describedBy = [isComing && comingId, isArriving && `${arrivingId}-${option.id}`, (isRuledOut || isHidden) && noteId]
+      .filter((id) => id !== false)
+      .join(" ")
 
     return (
       <ToggleGroupItem
         className={cn(OPTION_CLASSNAME, { "line-through": isRuledOut })}
         id={option.id}
-        isDisabled={isComing || isRuledOut || isHidden}
+        isDisabled={isComing || isArriving || isRuledOut || isHidden}
         key={option.id}
         {...(describedBy !== "" && { "aria-describedby": describedBy })}
       >
-        {t(`${choiceId}.options.${option.id}`)}
-        {isComing && <ComingMark />}
+        {optionLabel([choiceId, option.id])}
+        {(isComing || isArriving) && <ComingMark />}
       </ToggleGroupItem>
     )
   }
@@ -162,6 +178,14 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
               </OptionGroupRow>
             ))}
         </ToggleGroup>
+        {arriving.map(({ conflict, option }) => (
+          <p className="text-spec text-pretty text-muted-foreground" id={`${arrivingId}-${option.id}`} key={option.id}>
+            {tCli("arriving", {
+              answers: format.list(conflict.map((answer) => optionLabel(answer))),
+              option: optionLabel([choiceId, option.id]),
+            })}
+          </p>
+        ))}
         {options.some((option) => isRuled(option)) && (
           <p className="text-spec text-pretty text-muted-foreground" id={noteId}>
             {t(`${choiceId}.note`)}
@@ -293,8 +317,9 @@ export const CliConfigurator = (): JSX.Element => {
   const [extras, setExtras] = useState<readonly StackExtra[]>([])
   const [runner, setRunner] = useState<(typeof PACKAGE_MANAGERS)[number]>(PACKAGE_MANAGERS[0])
 
+  const selection: Stack["partialAnswers"] = { ...answers, [CHOICE_GROUP.EXTRAS]: extras.map(({ id }) => id) }
   const rows = STACK_CHOICES.map((choice) => ({ choice, picked: choice.options.filter((option) => option.id === answers[choice.id]) }))
-  const lines = [`${runner.exec} ${SCAFFOLD_TARGET}`, ...stackArguments({ ...answers, extras: extras.map(({ id }) => id) })]
+  const lines = [`${runner.exec} ${SCAFFOLD_TARGET}`, ...stackArguments(selection)]
   const modules = [
     ...STACK_MODULES.filter((module) => !("choiceId" in module) || answers[module.choiceId] !== NONE).map((module) => module.id),
     ...extras.map((extra) => extra.module),
@@ -328,7 +353,7 @@ export const CliConfigurator = (): JSX.Element => {
                   .filter(({ choice }) => choice.group === group)
                   .map(({ choice, picked }) => (
                     <ChoiceRow
-                      answers={answers}
+                      answers={selection}
                       choiceId={choice.id}
                       comingId={comingId}
                       disallowEmptySelection
@@ -348,7 +373,7 @@ export const CliConfigurator = (): JSX.Element => {
                   ))}
                 {group === CHOICE_GROUP.EXTRAS && (
                   <ChoiceRow
-                    answers={answers}
+                    answers={selection}
                     choiceId={CHOICE_GROUP.EXTRAS}
                     comingId={comingId}
                     onSelectionChange={(keys) => {

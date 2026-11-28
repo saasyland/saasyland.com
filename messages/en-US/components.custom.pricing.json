@@ -4,7 +4,8 @@
   "machines": "CLI on {limit, plural, one {# machine} other {# machines}} at a time",
   "status": {
     "available": "Available now",
-    "arriving": "Arriving"
+    "arriving": "Arriving",
+    "planned": "Planned"
   },
   "regional": {
     "offer": "Buying from <region></region>? Activate <percent></percent> off with regional pricing.",

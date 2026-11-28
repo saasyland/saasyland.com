@@ -311,7 +311,7 @@ describe("machine limits", () => {
     }
   })
 
-  it("lists each tier's features under what is available now and what is arriving, as TIER_FEATURES declares", () => {
+  it("lists each tier's features under what is available now and, when it has any, what is arriving, as TIER_FEATURES declares", () => {
     renderSection(<PricingSection />)
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     for (const tier of LICENSE_TIERS) {
@@ -330,7 +330,7 @@ describe("machine limits", () => {
           translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }),
         ],
       }
-      for (const status of FEATURE_STATUSES) {
+      for (const status of FEATURE_STATUSES.filter((listedStatus) => expected[listedStatus].length > 0)) {
         const list = within(card).getByRole("list", { name: pricing.status[status] })
         expect(
           within(list)
@@ -338,6 +338,7 @@ describe("machine limits", () => {
             .map((item) => item.textContent),
         ).toStrictEqual(expected[status])
       }
+      expect(within(card).queryAllByRole("list").length).toBe(FEATURE_STATUSES.filter((status) => expected[status].length > 0).length)
     }
   })
 })

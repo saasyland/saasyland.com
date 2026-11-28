@@ -4,7 +4,8 @@
   "machines": "CLI на {limit, plural, one {# пристрої} few {# пристроях} many {# пристроях} other {# пристрою}} одночасно",
   "status": {
     "available": "Доступно зараз",
-    "arriving": "Готується"
+    "arriving": "Готується",
+    "planned": "Заплановано"
   },
   "regional": {
     "offer": "Регіональна ціна для вашої країни (<region></region>): увімкніть знижку <percent></percent>.",

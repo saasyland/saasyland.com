@@ -4,7 +4,8 @@
   "machines": "CLI utilisable sur {limit, plural, one {# machine} other {# machines}} à la fois",
   "status": {
     "available": "Disponible maintenant",
-    "arriving": "À venir"
+    "arriving": "À venir",
+    "planned": "Prévu"
   },
   "regional": {
     "offer": "Tarif régional pour votre pays (<region></region>) : activez <percent></percent> de réduction.",

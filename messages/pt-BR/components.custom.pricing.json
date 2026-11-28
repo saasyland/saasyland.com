@@ -4,7 +4,8 @@
   "machines": "CLI em {limit, plural, one {# máquina} other {# máquinas}} ao mesmo tempo",
   "status": {
     "available": "Disponível agora",
-    "arriving": "A caminho"
+    "arriving": "A caminho",
+    "planned": "Planejado"
   },
   "regional": {
     "offer": "Preço regional para o seu país (<region></region>): ative <percent></percent> de desconto.",

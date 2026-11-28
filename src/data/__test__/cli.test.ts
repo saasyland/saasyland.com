@@ -1,4 +1,4 @@
-import { MODULE, NONE, STACK_CHOICES, STACK_EXTRAS, STACK_MODULES } from "@saasyland/stack"
+import { NONE, STACK_CHOICES, STACK_EXTRAS, STACK_MODULES } from "@saasyland/stack"
 import stack from "@saasyland/stack/package.json" with { type: "json" }
 import { posix } from "node:path"
 import { expect, it } from "vite-plus/test"
@@ -66,7 +66,7 @@ it("counts a CLI module as generated when it is always written or the templates 
   const notGenerated = STACK_MODULES.filter(
     (module) => "choiceId" in module && CLI_TEMPLATE_SUPPORT.choices[module.choiceId].every((option) => option === NONE),
   )
-  expect(notGenerated.map((module) => module.id)).toStrictEqual([MODULE.BILLING])
+  expect(notGenerated.map((module) => module.id)).toStrictEqual([])
   expect(REPOSITORY_FACTS.cliGeneratedModules).toBe(STACK_MODULES.length - notGenerated.length)
 })
 

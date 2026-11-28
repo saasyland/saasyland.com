@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
-import { STACK_CHOICES, STACK_EXTRAS } from "@saasyland/stack"
+import { API, ARCHITECTURE, AUTH, BILLING, CHOICE, CHOICE_GROUP, DEPLOYMENT, STACK_CHOICES, STACK_EXTRAS } from "@saasyland/stack"
+import { TESTED_STACK, TESTED_STACKS } from "@saasyland/stack/cli"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
@@ -11,10 +12,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { TIER_FEATURES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
-import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -32,6 +31,14 @@ const renderTranslated = (locale: SupportedLocale, children: ReactNode) =>
   )
 
 const translator = (locale: SupportedLocale) => createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
+
+const answerOf = (locale: SupportedLocale, choiceId: string, optionId: string): string => {
+  const t = translator(locale)
+
+  return t("stack.answer", { option: t(`stack.${choiceId}.options.${optionId}`), question: t(`stack.${choiceId}.label`) })
+}
+
+const englishAnswer = (choiceId: string, optionId: string): string => answerOf("en-US", choiceId, optionId)
 
 const statusOf = ([id]: readonly (string | null)[]) => FLOWS.find((flow) => flow.id === id)?.status
 
@@ -167,53 +174,76 @@ describe("the flow inventory", () => {
 
 describe("the roadmap tables", () => {
   it.each(["en-US", "pl-PL"] as const)(
-    "lists every question and option of the stack in %s with whether the templates generate it",
+    "lists every option of the stack in %s under its question, with its status and the answers it does not go with",
     (locale) => {
       const t = translator(locale)
-      renderTranslated(locale, <RepositoryTable columns={["Question", "Option", "Status"]} name="cliOptions" />)
+      renderTranslated(
+        locale,
+        <RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />,
+      )
 
-      expect(tableRows().slice(1)).toEqual(
-        STACK_CHOICES.flatMap((choice) => {
-          const supported: readonly string[] = CLI_TEMPLATE_SUPPORT.choices[choice.id]
-
-          return choice.options.map(({ id }) => [
-            t(`stack.${choice.id}.label`),
-            t(`stack.${choice.id}.options.${id}`),
-            t(`components.custom.pricing.status.${supported.includes(id) ? FEATURE_STATUS.AVAILABLE : FEATURE_STATUS.ARRIVING}`),
-          ])
-        }),
+      const captions = screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)
+      expect(captions).toStrictEqual([
+        ...STACK_CHOICES.map((choice) => t(`stack.${choice.id}.label`)),
+        t(`stack.${CHOICE_GROUP.EXTRAS}.label`),
+      ])
+      expect(groupedRows()).toHaveLength(
+        STACK_CHOICES.reduce<number>((count, choice) => count + choice.options.length, STACK_EXTRAS.length),
       )
     },
   )
 
-  it("marks the options the templates do not generate as arriving, and the others as available", () => {
+  it("names each answer an option is not generated with yet, or never goes with, by its question and option", () => {
     const t = translator("en-US")
-    renderTranslated("en-US", <RepositoryTable columns={["Question", "Option", "Status"]} name="cliOptions" />)
+    renderTranslated(
+      "en-US",
+      <RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />,
+    )
 
-    const rows = tableRows().slice(1)
+    const rows = groupedRows()
     expect(rows).toContainEqual([
-      t("stack.billing.label"),
-      t("stack.billing.options.polar"),
-      t("components.custom.pricing.status.arriving"),
+      t("stack.billing.options.stripe"),
+      t("components.custom.pricing.status.available"),
+      englishAnswer(CHOICE.ARCHITECTURE, ARCHITECTURE.SPLIT),
+      englishAnswer(CHOICE.AUTH, AUTH.NONE),
+    ])
+    expect(rows).toContainEqual([t("stack.billing.options.none"), t("components.custom.pricing.status.available"), "", ""])
+    expect(rows).toContainEqual([
+      t("stack.runtime.options.deno"),
+      t("components.custom.pricing.status.planned"),
+      "",
+      new Intl.ListFormat("en-US").format([
+        englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.CLOUDFLARE),
+        englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.VERCEL),
+      ]),
     ])
     expect(rows).toContainEqual([
-      t("stack.billing.label"),
-      t("stack.billing.options.none"),
-      t("components.custom.pricing.status.available"),
+      t("stack.extras.options.courses"),
+      t("components.custom.pricing.status.arriving"),
+      "",
+      englishAnswer(CHOICE.BILLING, BILLING.NONE),
     ])
   })
 
-  it("lists every extra with whether the templates generate it", () => {
-    const t = translator("en-US")
-    renderTranslated("en-US", <RepositoryTable columns={["Extra", "Status"]} name="cliExtras" />)
+  it.each(["en-US", "pl-PL"] as const)("lists every stack CI tests in %s under the runs that test it, with its answers", (locale) => {
+    const t = translator(locale)
+    renderTranslated(locale, <RepositoryTable columns={["Stack", "Answers"]} grouped name="cliTestedStacks" />)
 
-    const extras: readonly string[] = CLI_TEMPLATE_SUPPORT.extras
-    expect(tableRows().slice(1)).toEqual(
-      STACK_EXTRAS.map(({ id }) => [
-        t(`stack.extras.options.${id}`),
-        t(`components.custom.pricing.status.${extras.includes(id) ? FEATURE_STATUS.AVAILABLE : FEATURE_STATUS.ARRIVING}`),
-      ]),
+    const stacks = Object.values(TESTED_STACKS)
+    const schedules = [...new Set(stacks.map(({ schedule }) => schedule))]
+    expect(screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
+      schedules.map((schedule) => t(`stack.schedules.${schedule}`)),
     )
+    expect(groupedRows().map(([id]) => id)).toStrictEqual(
+      schedules.flatMap((schedule) => stacks.filter((stack) => stack.schedule === schedule).map(({ id }) => id)),
+    )
+    expect(groupedRows()).toContainEqual([
+      TESTED_STACK.SPLIT,
+      new Intl.ListFormat(locale).format([
+        answerOf(locale, CHOICE.ARCHITECTURE, ARCHITECTURE.SPLIT),
+        answerOf(locale, CHOICE.API, API.HONO),
+      ]),
+    ])
   })
 
   it.each(["en-US", "pl-PL"] as const)(

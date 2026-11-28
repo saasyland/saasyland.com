@@ -7,45 +7,42 @@ Poza premierą nic na tej stronie nie ma daty. Każda lista jest ułożona w kol
 
 ## Prace w toku
 
-- Kolejne wydanie beta CLI z płatnościami przez Polar i e-mailem przez Plunk, które są już gotowe, oraz z poprawionymi plikami README i dokumentacją wydań. Opcja płatności przez Polar generuje płatność za dowolny produkt, webhooki kopiujące zamówienia i subskrypcje, portal klienta i strony rozliczeń, na wzór płatności, na których działa ten serwis. Konfigurator i tabele poniżej czytają opublikowane wydanie, dlatego do jego premiery pokazują obie opcje jako „W przygotowaniu”.
-- Płatności przez Stripe i własny serwer z Dockerem w CLI.
-- Publikacja kolejnego wydania beta w npm jako 0.1.0-beta.6, razem z [informacjami o wydaniu](/docs/cli/releases).
+- W CLI połączenia opcji, które tabela poniżej wymienia w kolumnie _Jeszcze nie razem z_.
 - Premiera 9 grudnia 2026 roku.
 
 ## Następnie
 
-- Opcje, które przyjdą potem, w kolejności z listy poniżej: Prisma, architektura z osobnym API, dodatek do komunikacji w czasie rzeczywistym, MongoDB, a na końcu dodatek „Kurs w subskrypcji”.
+- Opcje, które przyjdą potem, w kolejności z listy poniżej: MongoDB, a następnie dodatek „Kurs w subskrypcji”.
 
-## CLI: każda opcja z konfiguratora
+## CLI: co generuje
 
-[Konfigurator](/#cli) pokazuje każdą opcję i każdy dodatek z pakietu stosu CLI, a CLI wygeneruje je wszystkie. Dwie kolejne pozycje są zaplanowane i trafią do konfiguratora z nowym wydaniem tego pakietu: MongoDB oraz dodatek do komunikacji w czasie rzeczywistym. Opcja jest włączona w konfiguratorze i przyjmowana przez `init` dopiero wtedy, gdy wygenerowany z nią projekt się instaluje, przechodzi kontrolę typów i testy przy pokryciu <RepositoryFact name="coverageThreshold" />%, buduje się i uruchamia – w CI, przy każdej zmianie, która może na nią wpłynąć. Do tego czasu konfigurator pokazuje ją jako wyłączoną, a `init` odrzuca ją z kodem wyjścia <RepositoryFact name="cliExitNotAvailable" />, zanim sprawdzi licencję.
+**Dostępne teraz** oznacza, że `init` generuje tę opcję już dziś z każdą inną dostępną odpowiedzią poza tymi z kolumny _Jeszcze nie razem z_, które dojdą w jednym z kolejnych wydań; **W przygotowaniu** oznacza opcję, którą CLI dostanie jako następną, a **Planowane** – taką, która przyjdzie później, w kolejności z listy poniżej. Odpowiedź z kolumny _Wyklucza się z_ nigdy nie idzie w parze z tą opcją, bo taki stack nie mógłby działać, dlatego [konfigurator](/#cli) wyłącza oba rodzaje połączeń, a `init` odrzuca je z kodem wyjścia <RepositoryFact name="cliExitNotAvailable" />, zanim sprawdzi licencję.
+
+### Stacki testowane przy każdej zmianie i co noc
+
+CI generuje każdy z tych stacków przy każdym pull requeście, którego zmiana może na niego wpłynąć, albo co noc, a potem go instaluje i sprawdza, przeprowadza jego testy przy pokryciu <RepositoryFact name="coverageThreshold" />%, buduje go, uruchamia i przeprowadza testy w przeglądarce; razem te stacki zawierają każdą parę dostępnych odpowiedzi. Stack, który wymienia wszystkie odpowiedzi, to ten, który generuje `init --yes`, a pozostałe wymieniają tylko odpowiedzi, które zmieniają.
+
+<RepositoryTable columns={["Stack", "Odpowiedzi"]} grouped name="cliTestedStacks" />
+
+### Wszystkie opcje
 
 CLI nie pyta o języki: niezależnie od pozostałych odpowiedzi każdy wygenerowany projekt ma adresy stron z kodem języka, kontrole tłumaczeń i wbudowane ekrany w <RepositoryFact name="languages" /> językach.
 
-<RepositoryTable columns={["Pytanie", "Opcja", "Stan"]} name="cliOptions" />
-
-<RepositoryTable columns={["Dodatek", "Stan"]} name="cliExtras" />
-
-Niektóre odpowiedzi zależą od innych. Pytanie o API dotyczy tylko architektur z osobnym API i mikroserwisami, a niektóre środowiska uruchomieniowe i niektórzy dostawcy nie działają w każdym miejscu wdrożenia, jak Bun na Cloudflare Workers. Konfigurator wyłącza połączenie, którego wybrane miejsce wdrożenia nie uruchomi.
+<RepositoryTable columns={["Opcja", "Stan", "Jeszcze nie razem z", "Wyklucza się z"]} grouped name="cliOptions" stacked />
 
 Opcje pojawią się w tej kolejności:
 
-1. Płatności przez Polar, z płatnością za dowolny produkt, kopiami zamówień i subskrypcji, portalem klienta i stronami rozliczeń, oraz e-mail przez Plunk. Obie opcje są gotowe i wejdą do kolejnego wydania beta (sekcja „Prace w toku”).
-2. Płatności przez Stripe (sekcja „Prace w toku”).
-3. Własny serwer z Dockerem: obraz do środowiska produkcyjnego, który działa jako użytkownik bez uprawnień roota, ma kontrolę stanu i nie trzyma żadnego sekretu w swoich warstwach, konfiguracja Docker Compose z bazą danych i serwerem proxy z TLS, obraz budowany i skanowany w CI oraz poradniki aktualizacji i kopii zapasowych (sekcja „Prace w toku”).
-4. Prisma, najpierw na Cloudflare D1, a potem na każdej bazie danych, która dojdzie.
-5. Architektura z osobnym API: monorepo z aplikacją webową, API we frameworku Hono i wspólnym kontraktem, z którego oRPC udostępnia aplikacji webowej typowane wywołania, a do tego REST API z opisem OpenAPI.
-6. Komunikacja w czasie rzeczywistym jako dodatek: strumieniowanie danych z serwera do przeglądarki w każdym środowisku uruchomieniowym, dwukierunkowe WebSockety, na Cloudflare Workers przez Durable Objects, a na Node i Bunie przez pomocnicze funkcje WebSocket z Hono, oraz działające demo obu w wygenerowanym panelu administracyjnym.
-7. MongoDB, którego konfigurator nigdy nie łączy z Drizzle, bo Drizzle go nie obsługuje.
-8. Dodatek „Kurs w subskrypcji”, z kursami w wygenerowanym panelu administracyjnym. Wymaga płatności.
-9. Projekt bez e-maila i projekt bez treści. Bez e-maila logowanie potrzebuje procesu, który nie wysyła wiadomości; bez treści konwencje kodu, do których odsyłają instrukcje dla agentów AI w wygenerowanym projekcie, muszą znaleźć się poza dokumentacją.
-10. Postgres: Neon, Supabase albo własny serwer; Turso; lokalny plik SQLite.
-11. Wdrożenie na Vercelu; środowiska uruchomieniowe Bun i Deno.
-12. API we frameworku Elysia, a potem mikroserwisy.
-13. Next.js i React Router na Reakcie.
-14. Solid z SolidStartem i TanStack Start, Vue z Nuxtem, Svelte ze SvelteKitem oraz Angular z Analogiem i Angular SSR.
-15. Wielodostępność, gdy aplikacja będzie miała organizacje i role.
-16. Sklep z przykładowymi produktami, wizualny kreator stron i wizualny edytor wpisów, każdy dopiero wtedy, gdy aplikacja udostępni funkcję, którą on generuje.
+1. Połączenia z kolumny _Jeszcze nie razem z_.
+2. MongoDB, którego konfigurator nigdy nie łączy z Drizzle, bo Drizzle go nie obsługuje.
+3. Dodatek „Kurs w subskrypcji”, z kursami w wygenerowanym panelu administracyjnym. Wymaga płatności.
+4. Projekt bez e-maila i projekt bez treści. Bez e-maila logowanie potrzebuje procesu, który nie wysyła wiadomości; bez treści konwencje kodu, do których odsyłają instrukcje dla agentów AI w wygenerowanym projekcie, muszą znaleźć się poza dokumentacją.
+5. Postgres: Neon, Supabase albo własny serwer; Turso.
+6. Wdrożenie na Vercelu; środowiska uruchomieniowe Bun i Deno.
+7. API we frameworku Elysia, a potem mikroserwisy.
+8. Next.js i React Router na Reakcie.
+9. Solid z SolidStartem i TanStack Start, Vue z Nuxtem, Svelte ze SvelteKitem oraz Angular z Analogiem i Angular SSR.
+10. Wielodostępność, gdy aplikacja będzie miała organizacje i role.
+11. Sklep z przykładowymi produktami, wizualny kreator stron i wizualny edytor wpisów, każdy dopiero wtedy, gdy aplikacja udostępni funkcję, którą on generuje.
 
 ### Polecenia i wydania
 
@@ -127,7 +124,7 @@ Przepływy, których funkcja dopiero powstanie:
 
 Dziś tylko częściowo:
 
-- Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia. Projekt bez logowania nie ma też panelu administracyjnego.
+- Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia, a z płatnościami także produkty, zamówienia i klientów. Projekt bez logowania nie ma też panelu administracyjnego.
 - Zwroty pieniędzy widać na stronie zamówienia; zwrotu dokonuje się w panelu Polara.
 - Przejście na niższy pakiet odbywa się przez e-mail.
 - Nagrania lekcji są kodowane po przesłaniu, na komputerze z FFmpeg, a napisy dodaje się z wiersza poleceń.

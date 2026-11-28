@@ -4,6 +4,8 @@ import { expect, it } from "vite-plus/test"
 
 import { CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER, SCAFFOLD_TARGET } from "~/src/data/cli"
 
+import { resolveCliAnswers } from "~/src/lib/cli"
+
 import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-command"
 
 const CONTINUED_LINE = " \\\n  "
@@ -11,12 +13,13 @@ const CONTINUED_LINE = " \\\n  "
 const answerArgument = (choiceId: string, optionId: string): string =>
   stackArguments(stackZodSchemas.flags.out.parse({ [choiceId]: optionId })).join(" ")
 
-it("prints the command the configurator opens on, one flag per continued line, each for an option the templates generate", () => {
+it("prints the command the configurator opens on, one flag per continued line, each for an option the templates generate, for every question its answers ask", () => {
   render(<ScaffoldCommand />)
 
   const code = screen.getByText((_, element) => element?.tagName === "CODE")
   const [command, ...flags] = code.textContent.split(CONTINUED_LINE)
-  const answered = STACK_CHOICES.filter((choice) => CLI_TEMPLATE_SUPPORT.choices[choice.id].length > 0)
+  const opening = resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices)
+  const answered = STACK_CHOICES.filter((choice) => opening[choice.id] !== undefined)
 
   expect(code.closest("pre")).toBeInTheDocument()
   expect(command).toBe(`${PACKAGE_MANAGER.BUN.exec} ${SCAFFOLD_TARGET}`)

@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Brak"
-    }
+    },
+    "note": "Operator płatności wymaga logowania, bo każde zamówienie i każda subskrypcja należą do konta."
   },
   "content": {
     "label": "Treści",
@@ -126,8 +127,14 @@
       "commerce": "Sklep z przykładowymi produktami",
       "courses": "Kurs w subskrypcji",
       "page-builder": "Wizualny kreator stron",
-      "post-editor": "Wizualny edytor wpisów"
+      "post-editor": "Wizualny edytor wpisów",
+      "realtime": "Czas rzeczywisty"
     },
-    "note": "Sklep i kurs w subskrypcji wymagają operatora płatności, a wizualny edytor wpisów – treści MDX."
+    "note": "Sklep i kurs w subskrypcji wymagają operatora płatności, wizualny edytor wpisów – treści MDX, a czas rzeczywisty – logowania."
+  },
+  "answer": "{question}: {option}",
+  "schedules": {
+    "pull-requests": "Przy każdym pull requeście",
+    "nightly": "Co noc"
   }
 }

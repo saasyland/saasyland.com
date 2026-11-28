@@ -119,23 +119,25 @@ const TierFeatures = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element =>
 
   return (
     <div className="mt-7 space-y-6 border-t border-border pt-7">
-      {FEATURE_STATUSES.map((status) => (
-        <div key={status}>
-          <p className="text-label text-muted-foreground uppercase" id={`${id}-${status}`}>
-            {t(`status.${status}`)}
-          </p>
-          <ul aria-labelledby={`${id}-${status}`} className="mt-3 space-y-3">
-            {tierFeaturesWith(tier, status).map((feature) => (
-              <TierFeature key={feature.id} status={status}>
-                {t.rich(`tiers.${tier}.features.${feature.id}`, FEATURE_TAGS)}
-              </TierFeature>
-            ))}
-            {status === FEATURE_STATUS.AVAILABLE && (
-              <TierFeature status={status}>{t("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] })}</TierFeature>
-            )}
-          </ul>
-        </div>
-      ))}
+      {FEATURE_STATUSES.filter((status) => status === FEATURE_STATUS.AVAILABLE || tierFeaturesWith(tier, status).length > 0).map(
+        (status) => (
+          <div key={status}>
+            <p className="text-label text-muted-foreground uppercase" id={`${id}-${status}`}>
+              {t(`status.${status}`)}
+            </p>
+            <ul aria-labelledby={`${id}-${status}`} className="mt-3 space-y-3">
+              {tierFeaturesWith(tier, status).map((feature) => (
+                <TierFeature key={feature.id} status={status}>
+                  {t.rich(`tiers.${tier}.features.${feature.id}`, FEATURE_TAGS)}
+                </TierFeature>
+              ))}
+              {status === FEATURE_STATUS.AVAILABLE && (
+                <TierFeature status={status}>{t("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] })}</TierFeature>
+              )}
+            </ul>
+          </div>
+        ),
+      )}
     </div>
   )
 }

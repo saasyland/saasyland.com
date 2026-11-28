@@ -8,45 +8,42 @@ A parte il lancio, niente in questa pagina ha una data. Ogni elenco segue l’or
 
 ## In corso
 
-- La prossima beta della CLI, con la fatturazione con Polar e l’email con Plunk, già pronte entrambe, e i README e la documentazione dei rilasci corretti. La fatturazione con Polar genera il checkout per qualsiasi prodotto, i webhook che copiano ordini e abbonamenti, il portale clienti e le pagine di fatturazione, a partire dalla fatturazione su cui gira questo sito. Il configuratore e le tabelle qui sotto leggono la release pubblicata, quindi mostrano entrambe le opzioni come «In arrivo» finché non esce.
-- La fatturazione con Stripe e il self-hosting con Docker, nella CLI.
-- La pubblicazione della prossima beta su npm come 0.1.0-beta.6, con le sue [note di rilascio](/docs/cli/releases).
+- Nella CLI, le combinazioni di opzioni che la tabella qui sotto elenca in _Non ancora con_.
 - Il lancio del 9 dicembre 2026.
 
 ## Dopo
 
-- Le opzioni che seguono, nell’ordine dell’elenco qui sotto: Prisma, l’architettura con API suddivisa, l’extra del tempo reale, MongoDB e poi l’extra del corso in abbonamento.
+- Le opzioni che seguono, nell’ordine dell’elenco qui sotto: MongoDB e poi l’extra del corso in abbonamento.
 
-## CLI: tutte le opzioni del configuratore
+## CLI: cosa genera
 
-Il [configuratore](/#cli) mostra tutte le opzioni e gli extra del pacchetto dello stack della CLI, e la CLI li genererà tutti. Altri due sono previsti ed entreranno nel configuratore con una release di quel pacchetto: MongoDB e l’extra del tempo reale. Un’opzione si attiva nel configuratore, e `init` la accetta, solo quando un progetto generato con quell’opzione si installa, supera il controllo dei tipi, passa i suoi test con il <RepositoryFact name="coverageThreshold" />% di copertura, compila e si avvia, in CI, a ogni modifica che può toccarla. Fino ad allora il configuratore la mostra disattivata e `init` la rifiuta con il codice di uscita <RepositoryFact name="cliExitNotAvailable" />, prima di qualsiasi controllo della licenza.
+**Disponibile ora** significa che `init` genera l’opzione già oggi con ogni altra risposta disponibile, tranne quelle in _Non ancora con_, che arrivano in una release successiva; **In arrivo** indica un’opzione che la CLI costruisce subito dopo, e **Previsto** una che segue nell’ordine qui sotto. Una risposta in _Non applicabile con_ non va mai con l’opzione, perché quello stack non può funzionare, quindi il [configuratore](/#cli) disattiva entrambi i tipi di combinazione e `init` li rifiuta con il codice di uscita <RepositoryFact name="cliExitNotAvailable" />, prima di qualsiasi controllo della licenza.
+
+### Stack testati a ogni modifica e ogni notte
+
+La CI genera ciascuno di questi stack a ogni pull request la cui modifica può raggiungerlo, oppure ogni notte, poi lo installa, lo controlla, esegue i suoi test con una copertura del <RepositoryFact name="coverageThreshold" />%, lo compila, lo avvia ed esegue i suoi test nel browser; insieme contengono ogni coppia di risposte disponibili. Lo stack che elenca ogni risposta è quello che genera `init --yes`, e gli altri elencano solo le risposte che cambiano.
+
+<RepositoryTable columns={["Stack", "Risposte"]} grouped name="cliTestedStacks" />
+
+### Tutte le opzioni
 
 La CLI non fa domande sulle lingue: qualunque siano le altre risposte, ogni progetto generato ha il routing per lingua, i controlli delle traduzioni e le sue schermate incluse in <RepositoryFact name="languages" /> lingue.
 
-<RepositoryTable columns={["Domanda", "Opzione", "Stato"]} name="cliOptions" />
-
-<RepositoryTable columns={["Extra", "Stato"]} name="cliExtras" />
-
-Alcune risposte dipendono da altre. La domanda sull’API vale solo per le architetture con API suddivisa e a microservizi, e alcuni ambienti di esecuzione e fornitori non girano su tutte le destinazioni di deployment, come l’ambiente di esecuzione Bun su Cloudflare Workers. Il configuratore disattiva le combinazioni che la destinazione non può eseguire.
+<RepositoryTable columns={["Opzione", "Stato", "Non ancora con", "Non applicabile con"]} grouped name="cliOptions" stacked />
 
 Le opzioni arrivano in quest’ordine:
 
-1. La fatturazione con Polar, con il checkout per qualsiasi prodotto, le copie di ordini e abbonamenti, il portale clienti e le pagine di fatturazione; e l’email con Plunk. Sono pronte entrambe ed escono con la prossima beta (In corso).
-2. La fatturazione con Stripe (In corso).
-3. Il tuo server con Docker: un’immagine di produzione che gira con un utente non root, ha un controllo di salute e non tiene alcun segreto nei suoi layer, una configurazione Compose con il database e un proxy TLS, l’immagine compilata e analizzata in CI, e guide per aggiornamenti e backup (In corso).
-4. Prisma, prima su Cloudflare D1 e poi su ogni database man mano che arriva.
-5. L’architettura con API suddivisa: un monorepo con l’app web, un’API in Hono e un contratto condiviso, da cui oRPC serve chiamate tipizzate all’app web e un’API REST con la sua descrizione OpenAPI.
-6. Il tempo reale, come extra: lo streaming dal server al browser su ogni ambiente di esecuzione, i WebSocket bidirezionali, con i Durable Objects su Cloudflare Workers e gli helper WebSocket di Hono su Node e Bun, e una demo dal vivo di entrambi nella console di amministrazione generata.
-7. MongoDB, che il configuratore non abbina mai a Drizzle, perché Drizzle non lo supporta.
-8. L’extra del corso in abbonamento, con i corsi nella console di amministrazione generata. Richiede la fatturazione.
-9. Fare a meno dell’email e fare a meno dei contenuti. Senza email, l’accesso ha bisogno di un flusso che non invii messaggi; senza contenuti, le convenzioni di codice a cui rimandano le istruzioni per gli agenti di un progetto generato devono stare fuori dalla documentazione.
-10. Postgres con Neon, Supabase o il tuo server; Turso; un file SQLite locale.
-11. Il deployment su Vercel; gli ambienti di esecuzione Bun e Deno.
-12. Un’API in Elysia, poi i microservizi.
-13. Next.js e React Router su React.
-14. Solid con SolidStart e TanStack Start, Vue con Nuxt, Svelte con SvelteKit, e Angular con Analog e Angular SSR.
-15. Il multi-tenant, quando l’applicazione avrà organizzazioni e ruoli.
-16. Il negozio con prodotti in prova, il costruttore visivo di pagine e l’editor visuale per i contenuti, ciascuno dopo che l’applicazione avrà la funzionalità che genera.
+1. Le combinazioni in _Non ancora con_.
+2. MongoDB, che il configuratore non abbina mai a Drizzle, perché Drizzle non lo supporta.
+3. L’extra del corso in abbonamento, con i corsi nella console di amministrazione generata. Richiede la fatturazione.
+4. Fare a meno dell’email e fare a meno dei contenuti. Senza email, l’accesso ha bisogno di un flusso che non invii messaggi; senza contenuti, le convenzioni di codice a cui rimandano le istruzioni per gli agenti di un progetto generato devono stare fuori dalla documentazione.
+5. Postgres con Neon, Supabase o il tuo server; Turso.
+6. Il deployment su Vercel; gli ambienti di esecuzione Bun e Deno.
+7. Un’API in Elysia, poi i microservizi.
+8. Next.js e React Router su React.
+9. Solid con SolidStart e TanStack Start, Vue con Nuxt, Svelte con SvelteKit, e Angular con Analog e Angular SSR.
+10. Il multi-tenant, quando l’applicazione avrà organizzazioni e ruoli.
+11. Il negozio con prodotti in prova, il costruttore visivo di pagine e l’editor visuale per i contenuti, ciascuno dopo che l’applicazione avrà la funzionalità che genera.
 
 ### Comandi e rilasci
 
@@ -128,7 +125,7 @@ Flussi la cui funzionalità è ancora da realizzare:
 
 Parziale oggi:
 
-- La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni. Se lasci fuori l’accesso, resta fuori anche la console di amministrazione.
+- La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni, e con la fatturazione i prodotti, gli ordini e i clienti. Se lasci fuori l’accesso, resta fuori anche la console di amministrazione.
 - I rimborsi compaiono nella pagina dell’ordine; per emetterne uno si passa dalla dashboard di Polar.
 - Il passaggio a un piano inferiore si fa via email.
 - I video delle lezioni vengono codificati dopo il caricamento su una macchina con FFmpeg, e i sottotitoli si aggiungono dalla riga di comando.

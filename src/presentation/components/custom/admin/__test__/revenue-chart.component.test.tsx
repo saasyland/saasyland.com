@@ -2,6 +2,7 @@ import { act, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
+import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { TIME_BUCKET, TIME_RANGE, type TimeBucket, type TimeRange, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
 import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
@@ -19,19 +20,21 @@ beforeAll(() => TimeSeriesBars.preload?.())
 const labels = dashboardMessages.revenue
 const ranges = pagesAdminDashboardMessages.chart.range
 
-const currencyRevenue = (range: TimeRange, overrides: Partial<Order["currencyRevenue"]> = {}): Order["currencyRevenue"] => {
+const lastDay = (range: TimeRange, value: number): Order["currencyRevenue"]["points"] => {
   const series = timeSeries(range, fixtureDate)
 
-  return {
-    currency: "USD",
-    gross: 397,
-    net: 249,
-    orders: 3,
-    points: pointsOf(series, new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", 199]])),
-    refunded: 148,
-    ...overrides,
-  }
+  return pointsOf(series, new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", value]]))
 }
+
+const currencyRevenue = (range: TimeRange, overrides: Partial<Order["currencyRevenue"]> = {}): Order["currencyRevenue"] => ({
+  currency: DEFAULT_CURRENCY_CODE,
+  gross: 397,
+  net: 249,
+  orders: 3,
+  points: lastDay(range, 199),
+  refunded: 148,
+  ...overrides,
+})
 
 const revenue = (bucket: TimeBucket, currencies: Order["currencyRevenue"][]): Order["revenue"] => ({ bucket, currencies })
 
@@ -40,6 +43,9 @@ const renderChart = (data: Order["revenue"]) => {
   queryClient.setQueryData(revenueQuery().queryKey, data)
   return renderAdmin(<RevenueChart />, { queryClient })
 }
+
+const valueTicks = (container: HTMLElement) =>
+  [...container.querySelectorAll(".recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value")].map(({ textContent }) => textContent)
 
 const figure = (name: string): string | null | undefined =>
   screen.getByText(name, { selector: "dt" }).parentElement?.querySelector("dd")?.textContent
@@ -76,6 +82,13 @@ describe("revenue panel", () => {
 
     expect(figure(labels.net)).toBe("€719.20")
     expect(figure(labels.refunded)).toBe("€0.00")
+  })
+
+  it("labels the value axis in the store currency, in compact notation", () => {
+    const sales = currencyRevenue(TIME_RANGE.LAST_30_DAYS, { points: lastDay(TIME_RANGE.LAST_30_DAYS, 1500) })
+    const { container } = renderChart(revenue(TIME_BUCKET.DAY, [sales]))
+
+    expect(valueTicks(container)).toStrictEqual(["$0", "$400", "$800", "$1.2K", "$1.6K"])
   })
 
   it("names the months of a 12-month chart", () => {

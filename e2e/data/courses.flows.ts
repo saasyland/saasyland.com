@@ -365,9 +365,17 @@ export const COURSES_FLOWS = [
     feature: FLOW_FEATURE.COURSES,
     id: "course-showcase",
     outcome:
-      "The landing page's course block lists each published course with its lessons by title: open lessons link to their pages, locked ones say what unlocks them, lessons coming soon say so and are not links, and a link to the course counts the rest",
+      "The landing page's course block lists each published course with its first lessons by number and title, in full rows: open lessons link to their pages, locked ones say what unlocks them, and lessons coming soon say so and are not links",
     status: FLOW_STATUS.COVERED,
     tests: [{ spec: "landing.spec.ts", title: "landing page › course showcase lists real courses with their open and locked lessons" }],
+  },
+  {
+    feature: FLOW_FEATURE.COURSES,
+    id: "course-showcase-rest",
+    outcome: "A course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest",
+    reason:
+      "The seeded course has exactly as many lessons as the block lists, so the browser suite never sees the count; course-showcase.component.test.tsx covers the link.",
+    status: FLOW_STATUS.MISSING,
   },
   {
     feature: FLOW_FEATURE.COURSES,

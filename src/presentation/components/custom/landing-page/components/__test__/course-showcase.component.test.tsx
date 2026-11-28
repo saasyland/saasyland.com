@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ACCESS_TEST_MESSAGES, COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
@@ -19,6 +20,8 @@ import meta from "~/messages/en-US/components.custom.lesson-meta.json"
 import copy from "~/messages/en-US/pages.landing.studio.masterclass.json"
 
 type ShowcaseCourse = Course["showcase"][number]
+
+type ShowcaseLesson = ShowcaseCourse["lessons"][number]
 
 const withOffer = (message: string): string => message.replace("{offer}", COURSE_ACCESS_TEST_NAMES.offer)
 
@@ -174,11 +177,37 @@ const RECORDED: ShowcaseCourse = {
   title: "Recorded project",
 }
 
-const SKELETONS_PER_COURSE = 6 + COURSE_SHOWCASE.LESSONS * 3
+const openLesson = (index: number): ShowcaseLesson => ({
+  access: LESSON_ACCESS.PREVIEW,
+  durationMs: 125_000,
+  format: LESSON_FORMAT.VIDEO,
+  locked: false,
+  recording: false,
+  slug: `lesson-${String(index)}`,
+  title: `Lesson ${String(index)}`,
+})
+
+const FULL: ShowcaseCourse = {
+  ...WALKTHROUGH,
+  id: "full",
+  lessonCount: 23,
+  lessons: Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, index) => openLesson(index)),
+  slug: "empty-folder-to-production",
+  title: "Empty folder to production",
+}
+
+const SKELETONS_PER_COURSE = 6 + COURSE_SHOWCASE.LESSONS * 4
+
+const lessonList = (title: string) => screen.getByRole("link", { name: title }).closest("li")?.querySelector("ol")
 
 const renderShowcase = () =>
   renderWithRouter(
-    <IntlProvider locale="en-US" messages={{ ...getTestMessages("en-US"), ...COURSE_ACCESS_TEST_MESSAGES }} timeZone="UTC">
+    <IntlProvider
+      formats={I18N.FORMATS}
+      locale="en-US"
+      messages={{ ...getTestMessages("en-US"), ...COURSE_ACCESS_TEST_MESSAGES }}
+      timeZone="UTC"
+    >
       <CourseShowcase />
     </IntlProvider>,
   )
@@ -250,6 +279,7 @@ describe("course showcase data", () => {
     expect(screen.queryByRole("link", { name: /Billing/u })).toBeNull()
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
     expect(screen.getByRole("link", { name: "+ 5 more lessons" })).toHaveAttribute("href", "/courses/code-walkthrough")
+    expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", "")
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
   })
@@ -362,6 +392,25 @@ describe("course showcase data", () => {
     expect(await screen.findByText(copy.error)).toBeVisible()
     expectOnly(screen.getByText(copy.error))
     expect(screen.getByRole("link", { name: copy.browse })).toHaveAttribute("href", "/courses")
+  })
+})
+
+describe("course showcase lessons", () => {
+  it("numbers each lesson by its place in the course and fills every column of the first course before it counts the rest", async () => {
+    loadShowcase.mockResolvedValue([FULL])
+    renderShowcase()
+    await showcaseLoaded()
+
+    const lessons = lessonList(FULL.title)
+    const numbers = [...(lessons?.querySelectorAll('[data-slot="lesson-number"]') ?? [])]
+    expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
+    expect(numbers.every((number) => number.getAttribute("aria-hidden") === "true")).toBe(true)
+    expect(lessons).toHaveStyle({ gridTemplateRows: "repeat(3, auto)" })
+    expect(screen.getByRole("link", { name: "Lesson 0 Free preview 2:05" })).toHaveAttribute(
+      "href",
+      "/courses/empty-folder-to-production/lesson-0",
+    )
+    expect(screen.getByRole("link", { name: "+ 17 more lessons" })).toHaveAttribute("href", "/courses/empty-folder-to-production")
   })
 })
 

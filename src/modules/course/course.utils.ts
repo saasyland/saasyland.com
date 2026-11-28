@@ -2,6 +2,7 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { COURSE_MODE, COURSE_OFFER_CATEGORY } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_SIZE, courseCoverImage, coverContentType } from "~/src/modules/course/course.cover"
@@ -18,6 +19,9 @@ import { ROUTES } from "~/src/routes"
 type Lesson = Course["pageLesson"]
 
 export const courseLessons = (page: Course["page"]): Lesson[] => page.chapters.flatMap(({ lessons }) => lessons)
+
+export const lessonNumber = (lessons: readonly Pick<Lesson, "slug">[], slug: string): number =>
+  lessons.findIndex((lesson) => lesson.slug === slug) + FIRST_POSITION
 
 export const isAvailable = (lesson: Pick<Lesson, "locked" | "recording">): boolean => !lesson.locked && !lesson.recording
 

@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { Link } from "@tanstack/react-router"
 import { Check, FileText, Lock, Play } from "lucide-react"
-import { useTranslations } from "use-intl/react"
+import { useFormatter, useTranslations } from "use-intl/react"
 
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
 import { isAvailable } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
@@ -14,9 +15,7 @@ import { wholeMinutes } from "~/src/lib/duration"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
-
-const NUMBER_BASE = 1
-const NUMBER_PAD = 2
+import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
 
 const COMPACT_COLUMNS = "grid-cols-[1rem_minmax(0,1fr)_auto]"
 
@@ -35,8 +34,6 @@ const MARK_ICON = "absolute inset-0 m-auto"
 type Lesson = Course["pageLesson"]
 
 type Chapter = Course["page"]["chapters"][number]
-
-const padNumber = (value: number | undefined): string => String(value).padStart(NUMBER_PAD, "0")
 
 const outline = (compact: boolean): string => cn("grid items-baseline gap-x-3", { [COMPACT_COLUMNS]: compact, [FULL_COLUMNS]: !compact })
 
@@ -76,10 +73,10 @@ interface LessonListProps {
   readonly compact: boolean
   readonly courseSlug: string
   readonly lessons: readonly Lesson[]
-  readonly numbers: ReadonlyMap<string, number>
+  readonly sequence: readonly Lesson[]
 }
 
-const LessonList = ({ compact, courseSlug, lessons, numbers }: LessonListProps): JSX.Element => (
+const LessonList = ({ compact, courseSlug, lessons, sequence }: LessonListProps): JSX.Element => (
   <ol className="flex flex-col">
     {lessons.map((lesson) => (
       <li className="border-t border-border first:border-t-0" key={lesson.id}>
@@ -96,11 +93,7 @@ const LessonList = ({ compact, courseSlug, lessons, numbers }: LessonListProps):
           <span className={MARK} data-slot="lesson-icon">
             <LessonIcon lesson={lesson} />
           </span>
-          {!compact && (
-            <span aria-hidden className="text-muted-foreground tabular-nums" data-slot="lesson-number">
-              {padNumber(numbers.get(lesson.id))}
-            </span>
-          )}
+          {!compact && <LessonNumber lessons={sequence} slug={lesson.slug} />}
           <span
             className={cn(
               TITLE_COLUMN,
@@ -148,6 +141,7 @@ interface ChapterHeadingProps {
 }
 
 const ChapterHeading = ({ chapter, compact, number, signedIn }: ChapterHeadingProps): JSX.Element => {
+  const format = useFormatter()
   const completed = chapter.lessons.filter((lesson) => lesson.completed).length
 
   return (
@@ -159,7 +153,7 @@ const ChapterHeading = ({ chapter, compact, number, signedIn }: ChapterHeadingPr
     >
       <span className={cn(outline(compact), "min-w-0 flex-1", { "text-body-sm": compact, "text-title": !compact })}>
         <span aria-hidden className={cn(LEAD_COLUMN, "font-normal text-muted-foreground tabular-nums")} data-slot="chapter-number">
-          {padNumber(number)}
+          {format.number(number, "position")}
         </span>
         <span className={cn(TITLE_COLUMN, "text-pretty text-foreground")} data-slot="chapter-title">
           {chapter.title}
@@ -193,28 +187,27 @@ interface CurriculumProps {
 
 export const Curriculum = ({ chapters, compact = false, courseSlug, currentSlug, signedIn }: CurriculumProps): JSX.Element => {
   const lessons = chapters.flatMap((chapter) => chapter.lessons)
-  const numbers = new Map(lessons.map((lesson, index) => [lesson.id, index + NUMBER_BASE]))
   const current = chapters.find((chapter) => chapter.lessons.some((lesson) => lesson.slug === currentSlug))
   const expanded = chapters
     .filter((chapter, index) => (current === undefined ? index === 0 : chapter === current))
     .map((chapter) => chapter.id)
 
   if (chapters.length <= 1) {
-    return <LessonList compact={compact} courseSlug={courseSlug} lessons={lessons} numbers={numbers} />
+    return <LessonList compact={compact} courseSlug={courseSlug} lessons={lessons} sequence={lessons} />
   }
 
   return (
     <Accordion allowsMultipleExpanded className="border-y border-border" defaultExpandedKeys={expanded}>
       {chapters.map((chapter, index) => (
         <AccordionItem className="border-border" id={chapter.id} key={chapter.id}>
-          <ChapterHeading chapter={chapter} compact={compact} number={index + NUMBER_BASE} signedIn={signedIn} />
+          <ChapterHeading chapter={chapter} compact={compact} number={index + FIRST_POSITION} signedIn={signedIn} />
           <AccordionContent className="pb-3 [&_a]:no-underline">
             {!compact && chapter.summary.length > 0 && (
               <div className={cn(outline(compact), "px-3 pt-4 pb-1")}>
                 <p className={cn(TITLE_COLUMN, "max-w-[68ch] text-body-sm text-pretty text-muted-foreground")}>{chapter.summary}</p>
               </div>
             )}
-            <LessonList compact={compact} courseSlug={courseSlug} lessons={chapter.lessons} numbers={numbers} />
+            <LessonList compact={compact} courseSlug={courseSlug} lessons={chapter.lessons} sequence={lessons} />
           </AccordionContent>
         </AccordionItem>
       ))}

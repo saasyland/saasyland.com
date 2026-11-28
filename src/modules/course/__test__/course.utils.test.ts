@@ -20,6 +20,7 @@ import {
   isAvailable,
   isOpenToVisitors,
   isPlayable,
+  lessonNumber,
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
@@ -111,6 +112,12 @@ describe("course utils", () => {
 
   it("has nothing to watch when every lesson is locked", () => {
     expect(nextLessonToWatch([lesson("a", { locked: true })])).toBeUndefined()
+  })
+
+  it("numbers a lesson by its place in the course, counting from one", () => {
+    const lessons = [lesson("a"), lesson("b"), lesson("c")]
+
+    expect(lessons.map(({ slug }) => lessonNumber(lessons, slug))).toStrictEqual([1, 2, 3])
   })
 
   it("finds a lesson with its neighbours", () => {

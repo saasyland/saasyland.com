@@ -100,14 +100,8 @@ it("marks an option the templates generate as available, one the CLI builds next
 })
 
 it("names the answers an option is not generated with yet, from the arriving rules of the templates", () => {
-  expect(cliArrivingWith([CHOICE.BILLING, BILLING.STRIPE])).toStrictEqual([SPLIT])
-  expect(cliArrivingWith(SPLIT)).toEqual(
-    expect.arrayContaining([
-      [CHOICE.BILLING, BILLING.STRIPE],
-      [CHOICE_GROUP.EXTRAS, EXTRA.REALTIME],
-    ]),
-  )
-  expect(cliArrivingWith(SPLIT)).not.toContainEqual(SPLIT)
+  expect(cliArrivingWith([CHOICE.ORM, ORM.PRISMA])).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
+  expect(cliArrivingWith([CHOICE.DEPLOYMENT, DEPLOYMENT.SELF])).toStrictEqual([[CHOICE.ORM, ORM.PRISMA]])
   expect(cliArrivingWith([CHOICE.BILLING, BILLING.POLAR])).toStrictEqual([])
 })
 

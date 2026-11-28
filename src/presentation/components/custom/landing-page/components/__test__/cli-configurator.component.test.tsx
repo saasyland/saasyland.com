@@ -219,59 +219,40 @@ describe("CLI configurator arriving combinations", () => {
   it("names under each question the answers an option is not generated with yet, before any of them is chosen", () => {
     renderConfigurator()
 
-    const prismaConflicts = new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format([
-      choices.deployment.options.self,
-      choices.architecture.options.split,
-    ])
-    expect(screen.getByText(arriving(choices.billing.options.stripe, choices.architecture.options.split))).toBeVisible()
-    expect(screen.getByText(arriving(choices.orm.options.prisma, prismaConflicts))).toBeVisible()
-    expect(answer(choices.billing.label, choices.billing.options.stripe)).toBeEnabled()
-    expect(answer(choices.billing.label, choices.billing.options.stripe)).not.toHaveAccessibleDescription()
+    expect(screen.getByText(arriving(choices.orm.options.prisma, choices.deployment.options.self))).toBeVisible()
+    expect(screen.getByText(arriving(choices.deployment.options.self, choices.orm.options.prisma))).toBeVisible()
+    expect(answer(choices.orm.label, choices.orm.options.prisma)).toBeEnabled()
+    expect(answer(choices.orm.label, choices.orm.options.prisma)).not.toHaveAccessibleDescription()
   })
 
   it("disables an answer the templates do not generate with the current answers yet, and points it at the answers it waits for", async () => {
     const user = renderConfigurator()
 
-    await user.click(answer(choices.architecture.label, choices.architecture.options.split))
+    await user.click(answer(choices.deployment.label, choices.deployment.options.self))
 
-    const stripe = answer(choices.billing.label, choices.billing.options.stripe)
-    expect(stripe).toBeDisabled()
-    expect(stripe).toHaveAccessibleDescription(arriving(choices.billing.options.stripe, choices.architecture.options.split))
-    expect(stripe).toHaveTextContent(choices.billing.options.stripe)
-    expect(answer(choices.deployment.label, choices.deployment.options.self)).toBeDisabled()
-    expect(extra(choices.extras.options.realtime)).toBeDisabled()
-    expect(extra(choices.extras.options.realtime)).toHaveAccessibleDescription(
-      arriving(choices.extras.options.realtime, choices.architecture.options.split),
-    )
-    expect(answer(choices.billing.label, choices.billing.options.polar)).toBeChecked()
-    expect(command()).toContain("--arch split")
+    const prisma = answer(choices.orm.label, choices.orm.options.prisma)
+    expect(prisma).toBeDisabled()
+    expect(prisma).toHaveAccessibleDescription(arriving(choices.orm.options.prisma, choices.deployment.options.self))
+    expect(prisma).toHaveTextContent(choices.orm.options.prisma)
+    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
+    expect(command()).toContain("--deploy self")
 
-    await user.click(stripe)
-    expect(answer(choices.billing.label, choices.billing.options.polar)).toBeChecked()
+    await user.click(prisma)
+    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
   })
 
-  it("disables an answer while an extra it waits for is on, and enables it again once the extra is off", async () => {
+  it("enables the answer again once the answer it waits for is no longer chosen", async () => {
     const user = renderConfigurator()
 
-    await user.click(extra(choices.extras.options.realtime))
-    const split = answer(choices.architecture.label, choices.architecture.options.split)
-    expect(split).toBeDisabled()
-    expect(split).toHaveAccessibleDescription(
-      arriving(
-        choices.architecture.options.split,
-        new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format([
-          choices.billing.options.stripe,
-          choices.deployment.options.self,
-          choices.orm.options.prisma,
-          choices.extras.options.realtime,
-        ]),
-      ),
-    )
-    expect(command()).toContain("--with realtime")
+    await user.click(answer(choices.orm.label, choices.orm.options.prisma))
+    const self = answer(choices.deployment.label, choices.deployment.options.self)
+    expect(self).toBeDisabled()
+    expect(self).toHaveAccessibleDescription(arriving(choices.deployment.options.self, choices.orm.options.prisma))
+    expect(command()).toContain("--orm prisma")
 
-    await user.click(extra(choices.extras.options.realtime))
-    expect(split).toBeEnabled()
-    expect(split).not.toHaveAccessibleDescription()
+    await user.click(answer(choices.orm.label, choices.orm.options.drizzle))
+    expect(self).toBeEnabled()
+    expect(self).not.toHaveAccessibleDescription()
   })
 })
 

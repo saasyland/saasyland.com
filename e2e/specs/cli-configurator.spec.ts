@@ -170,24 +170,22 @@ test("an answer the templates do not generate with the chosen answers yet stays 
   page,
 }) => {
   await landingPage.goto()
-  const split = question(page, choices.architecture.label).getByRole("radio", { name: choices.architecture.options.split, exact: true })
-  const stripe = question(page, choices.billing.label).getByRole("radio", { name: choices.billing.options.stripe, exact: true })
-  const stripeWithSplit = landing.cli.arriving
-    .replace("{option}", choices.billing.options.stripe)
-    .replace("{answers}", choices.architecture.options.split)
-  await expect(configurator(page).getByText(stripeWithSplit, { exact: true })).toBeVisible()
-  await expect(stripe).toBeEnabled()
+  const self = question(page, choices.deployment.label).getByRole("radio", { name: choices.deployment.options.self, exact: true })
+  const prisma = question(page, choices.orm.label).getByRole("radio", { name: choices.orm.options.prisma, exact: true })
+  const prismaWithSelf = landing.cli.arriving.replace("{option}", choices.orm.options.prisma).replace("{answers}", choices.deployment.options.self)
+  await expect(configurator(page).getByText(prismaWithSelf, { exact: true })).toBeVisible()
+  await expect(prisma).toBeEnabled()
   const boxes = await optionBoxes(page)
 
-  await press(page, split, PRESS_POINTS[0].point)
-  await expect(command(page)).toContainText("--arch split")
-  await expect(stripe).toBeDisabled()
-  await expect(stripe).toHaveAccessibleDescription(stripeWithSplit)
+  await press(page, self, PRESS_POINTS[0].point)
+  await expect(command(page)).toContainText("--deploy self")
+  await expect(prisma).toBeDisabled()
+  await expect(prisma).toHaveAccessibleDescription(prismaWithSelf)
   expect(await optionBoxes(page)).toStrictEqual(boxes)
   const before = await command(page).textContent()
 
-  await press(page, stripe, PRESS_POINTS[0].point)
-  await expect(stripe).not.toBeChecked()
+  await press(page, prisma, PRESS_POINTS[0].point)
+  await expect(prisma).not.toBeChecked()
   await expect(command(page)).toHaveText(before ?? "")
 })
 

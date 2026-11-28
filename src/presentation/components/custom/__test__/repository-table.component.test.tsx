@@ -202,9 +202,15 @@ describe("the roadmap tables", () => {
 
     const rows = groupedRows()
     expect(rows).toContainEqual([
+      t("stack.orm.options.prisma"),
+      t("components.custom.pricing.status.available"),
+      englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.SELF),
+      "",
+    ])
+    expect(rows).toContainEqual([
       t("stack.billing.options.stripe"),
       t("components.custom.pricing.status.available"),
-      englishAnswer(CHOICE.ARCHITECTURE, ARCHITECTURE.SPLIT),
+      "",
       englishAnswer(CHOICE.AUTH, AUTH.NONE),
     ])
     expect(rows).toContainEqual([t("stack.billing.options.none"), t("components.custom.pricing.status.available"), "", ""])

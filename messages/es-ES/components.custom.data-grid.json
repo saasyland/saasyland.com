@@ -5,7 +5,7 @@
     "compact": "Filas compactas",
     "columns": "Columnas",
     "export": "Exportar CSV",
-    "reset": "Restablecer diseño",
+    "reset": "Restablecer vista",
     "resetDone": "Las columnas, la densidad de filas y el tamaño de página han vuelto a sus valores predeterminados."
   },
   "filters": {
@@ -45,8 +45,8 @@
   },
   "column": {
     "menu": "Opciones de la columna {column}",
-    "sortAscending": "Orden ascendente",
-    "sortDescending": "Orden descendente",
+    "sortAscending": "Ordenar ascendente",
+    "sortDescending": "Ordenar descendente",
     "clearSort": "Quitar orden",
     "pinStart": "Fijar a la izquierda",
     "pinEnd": "Fijar a la derecha",
@@ -55,15 +55,15 @@
     "moveEnd": "Mover a la derecha",
     "hide": "Ocultar columna",
     "resize": "Cambiar el ancho de la columna {column}",
-    "sortedAscending": "Ordenado por {column}, ascendente.",
-    "sortedDescending": "Ordenado por {column}, descendente.",
+    "sortedAscending": "Orden ascendente por {column}.",
+    "sortedDescending": "Orden descendente por {column}.",
     "sortCleared": "Ya no se ordena por {column}.",
-    "pinnedStart": "{column} fijada a la izquierda.",
-    "pinnedEnd": "{column} fijada a la derecha.",
-    "unpinned": "{column} ya no está fijada.",
-    "movedBefore": "{column} movida antes de {target}.",
-    "movedAfter": "{column} movida después de {target}.",
-    "hidden": "{column} oculta. Vuelve a mostrarla desde el menú Columnas."
+    "pinnedStart": "Columna {column} fijada a la izquierda.",
+    "pinnedEnd": "Columna {column} fijada a la derecha.",
+    "unpinned": "La columna {column} ya no está fijada.",
+    "movedBefore": "Columna {column} movida antes de {target}.",
+    "movedAfter": "Columna {column} movida después de {target}.",
+    "hidden": "Columna {column} oculta. Vuelve a mostrarla desde el menú «Columnas»."
   },
   "selection": {
     "selectPage": "Seleccionar todas las filas de esta página",

@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Pedidos",
-    "description": "Cada pedido que Polar ha comunicado al sitio, con su cliente, producto, importe y estado."
+    "description": "Todos los pedidos que Polar ha comunicado al sitio, con su cliente, producto, importe y estado."
   },
   "title": "Pedidos",
-  "description": "Cada pedido que Polar ha comunicado al sitio mediante sus webhooks, del más reciente al más antiguo. Los importes incluyen impuestos.",
+  "description": "Todos los pedidos que Polar ha comunicado al sitio mediante sus webhooks, del más reciente al más antiguo. Los importes incluyen impuestos.",
   "empty": "Aún no hay pedidos",
   "emptyDescription": "Cada pedido aparece aquí en cuanto Polar lo notifica a través de sus webhooks.",
   "filters": {
@@ -25,7 +25,7 @@
       "country": "País",
       "status": "Estado"
     },
-    "refunded": "{amount} reembolsado",
+    "refunded": "{amount} reembolsados",
     "noDiscount": "Ninguno",
     "noRefund": "Ninguno",
     "noCountry": "Sin indicar"
@@ -69,7 +69,7 @@
     "account": {
       "title": "Cuenta",
       "none": "Ninguna cuenta del sitio coincide con este cliente de Polar.",
-      "profile": "El perfil muestra la licencia de esta cuenta y cada pedido que ha realizado."
+      "profile": "El perfil muestra la licencia de esta cuenta y todos los pedidos que ha realizado."
     },
     "polar": {
       "title": "Pago en Polar",
@@ -94,7 +94,7 @@
       "invoice": "Abrir la factura",
       "noInvoice": "Polar no ha generado una factura para este pedido.",
       "unavailable": {
-        "title": "No se pudo contactar con Polar",
+        "title": "No se ha podido contactar con Polar",
         "description": "La tarjeta del pedido muestra la copia guardada de los webhooks de Polar. Recarga la página para volver a consultar a Polar."
       }
     }

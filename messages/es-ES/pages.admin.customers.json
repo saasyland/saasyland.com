@@ -1,9 +1,9 @@
 {
   "metadata": {
     "title": "Clientes",
-    "description": "Todas las personas que han hecho un pedido en Polar, con sus pedidos y lo que pagaron tras los reembolsos."
+    "description": "Todas las personas que han hecho un pedido en Polar, con sus pedidos y lo que han pagado una vez descontados los reembolsos."
   },
-  "description": "Todas las personas que han hecho un pedido en Polar, agrupadas por cliente de Polar. Los importes son pedidos pagados tras los reembolsos, en la moneda de cada pedido.",
+  "description": "Todas las personas que han hecho un pedido en Polar, agrupadas por cliente de Polar. Los importes corresponden a los pedidos pagados, descontados los reembolsos, en la moneda de cada pedido.",
   "search": "Buscar por nombre, correo o cliente de Polar",
   "table": {
     "headers": {

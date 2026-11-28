@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Boletín",
-    "description": "Todas las personas que se suscribieron al diario de desarrollo y cada número que se les envió."
+    "description": "Todas las personas suscritas al diario de desarrollo y todos los números que se les han enviado."
   },
   "title": "Boletín",
-  "description": "Todas las personas que se suscribieron al diario de desarrollo y cada número enviado a los suscriptores confirmados.",
+  "description": "Todas las personas suscritas al diario de desarrollo y todos los números enviados a los suscriptores confirmados.",
   "newIssue": "Nuevo número",
   "subscribers": {
     "title": "Suscriptores",
@@ -15,10 +15,10 @@
     "table": {
       "email": "Correo",
       "status": "Estado",
-      "createdAt": "Suscrito",
+      "createdAt": "Alta",
       "subscribedAt": "Confirmado",
       "locale": "Idioma",
-      "source": "Suscrito desde"
+      "source": "Origen"
     },
     "status": {
       "pending": "Pendiente de confirmar",
@@ -35,8 +35,8 @@
     "title": "Números",
     "search": "Buscar por asunto",
     "empty": "Aún no se ha enviado ningún número",
-    "emptyDescription": "Escribe el primer número con Nuevo número. Llegará a cada suscriptor confirmado.",
-    "notSent": "Enviándose",
+    "emptyDescription": "Escribe el primer número con «Nuevo número». Llegará a todos los suscriptores confirmados.",
+    "notSent": "En curso",
     "recipients": "{sent, number} de {recipients, number}",
     "locales": "{count, plural, one {# idioma} other {# idiomas}}",
     "menu": "Acciones de {subject}",
@@ -50,12 +50,12 @@
       "sentAt": "Terminado"
     },
     "status": {
-      "sending": "Enviándose",
+      "sending": "Enviando",
       "sent": "Enviado"
     },
     "feedback": {
       "sent": "Enviado a {count, plural, one {# suscriptor} other {# suscriptores}}.",
-      "busy": "Este número ya se está enviando. Su progreso aparece en Números."
+      "busy": "Este número ya se está enviando. Su progreso aparece en «Números»."
     }
   }
 }

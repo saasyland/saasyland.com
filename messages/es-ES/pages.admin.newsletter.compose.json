@@ -17,10 +17,10 @@
   },
   "preview": {
     "title": "Vista previa",
-    "description": "Vista previa para {language}.",
-    "fallback": "La versión para {language} está incompleta, así que estos lectores reciben el número en inglés.",
+    "description": "Así se verá el número en {language}.",
+    "fallback": "La versión en {language} está incompleta, así que estos lectores reciben el número en inglés.",
     "noSubject": "Todavía sin asunto",
-    "footer": "Cada correo termina con una línea que explica por qué lo recibe el lector y un enlace que lo da de baja con un clic."
+    "footer": "Cada correo termina con una línea que explica por qué se recibe y un enlace para darse de baja con un clic."
   },
   "confirm": {
     "title": "¿Enviar este número?",

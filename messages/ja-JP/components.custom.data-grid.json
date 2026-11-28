@@ -4,7 +4,7 @@
     "comfortable": "ゆったりした行",
     "compact": "コンパクトな行",
     "columns": "列",
-    "export": "CSVを書き出す",
+    "export": "CSVエクスポート",
     "reset": "レイアウトをリセット",
     "resetDone": "列、行の密度、ページサイズを既定に戻しました。"
   },
@@ -25,7 +25,7 @@
     "options": {
       "search": "選択肢を検索",
       "none": "一致する選択肢はありません。",
-      "summary": "{count}件を選択"
+      "summary": "{count}件選択中"
     },
     "range": {
       "min": "最小",
@@ -70,13 +70,13 @@
     "selectRow": "行を選択",
     "region": "選択した行",
     "count": "{count, plural, other {#行を選択中}}",
-    "export": "選択した行を書き出す",
+    "export": "選択行をエクスポート",
     "clear": "選択を解除"
   },
   "empty": {
     "title": "まだ何もありません",
     "filteredTitle": "一致する行はありません",
-    "filteredDescription": "検索や絞り込みを変えると、ほかの行が表示されます。",
+    "filteredDescription": "ほかの行を表示するには、検索や絞り込みを変更してください。",
     "clear": "検索と絞り込みを解除"
   },
   "pagination": {

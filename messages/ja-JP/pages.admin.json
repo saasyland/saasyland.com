@@ -1,7 +1,7 @@
 {
   "page": {
     "metadata": {
-      "description": "ログイン済みアプリ領域。"
+      "description": "ログイン後のアプリ画面です。"
     }
   },
   "components": {
@@ -15,21 +15,21 @@
       "label": "言語",
       "search": "言語を検索",
       "noMatch": "一致する言語はありません。",
-      "progress": "{total} 言語中 {complete} 言語が完了",
+      "progress": "{total}言語中{complete}言語が完了",
       "states": {
         "complete": "完了",
         "partial": "一部翻訳済み",
         "missing": "未翻訳",
         "invalid": "エラーあり"
       },
-      "invalid": "{languages} にエラーがあります。",
-      "showInvalid": "{language} を表示",
+      "invalid": "{languages}にエラーがあります。",
+      "showInvalid": "{language}を表示",
       "panel": {
         "open": "すべての言語",
         "title": "すべての言語",
-        "description": "1 つの項目をすべての言語で並べて入力します。変更はフォームを保存するまでフォーム内に残ります。",
+        "description": "1つの項目をすべての言語で並べて入力できます。変更は、フォームを保存するまでフォーム内に保持されます。",
         "fields": "項目",
-        "missing": "{count, plural, =0 {すべて入力済み} other {# 件未入力}}",
+        "missing": "{count, plural, =0 {すべて入力済み} other {#件未入力}}",
         "search": "言語を検索",
         "missingOnly": "未入力のみ",
         "done": "完了"
@@ -37,8 +37,8 @@
     },
     "commandPalette": {
       "placeholder": "ページとレコードを検索",
-      "title": "コンソールを検索",
-      "description": "入力して検索します。矢印キーで結果を移動し、Enter で開き、Escape で閉じます。",
+      "title": "管理画面を検索",
+      "description": "入力して検索します。矢印キーで結果を選び、Enterで開き、Escapeで閉じます。",
       "groups": {
         "recent": "最近使った項目",
         "actions": "クイックアクション",
@@ -46,8 +46,8 @@
       },
       "searching": "検索しています…",
       "empty": "「{query}」に一致するものはありません。",
-      "emptyHint": "名前、メールアドレス、注文 ID、コース名で試してください。",
-      "results": "{count, plural, =0 {結果なし} other {# 件の結果}}",
+      "emptyHint": "名前、メールアドレス、注文ID、コース名で検索してみてください。",
+      "results": "{count, plural, =0 {結果なし} other {#件の結果}}",
       "keys": {
         "navigate": "移動",
         "open": "開く",

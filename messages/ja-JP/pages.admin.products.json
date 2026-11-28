@@ -1,13 +1,13 @@
 {
   "metadata": {
     "title": "製品",
-    "description": "Polar の組織にあるすべての製品と、その価格、ライセンスキー、販売数、購入者の支払額。"
+    "description": "Polarの組織にあるすべての製品を、価格、ライセンスキー、販売数、購入者の支払額とともに表示します。"
   },
   "title": "製品",
-  "description": "Polar の組織にあるすべての製品を、Polar から読み込んで表示します。販売数は返金されたものを含む支払い済みの注文の数で、金額は購入者が返金後に支払った額を注文ごとの通貨で表示します。",
+  "description": "Polarの組織にあるすべての製品を、Polarから読み込んで表示します。販売数は返金分を含む支払い済み注文の件数です。金額は返金後に購入者が支払った額で、注文ごとの通貨で表示します。",
   "unavailable": {
-    "title": "Polar から製品を取得できませんでした",
-    "description": "Polar が応答すると一覧が表示されます。空のままの場合は、POLAR_ACCESS_TOKEN に products:read スコープがあるか確認してください。"
+    "title": "Polarから製品を取得できませんでした",
+    "description": "Polarが応答すると一覧が表示されます。空のままの場合は、POLAR_ACCESS_TOKENにproducts:readスコープがあるか確認してください。"
   },
   "table": {
     "headers": {
@@ -26,26 +26,26 @@
       "public": "公開"
     },
     "prices": {
-      "custom": "任意の金額（{amount} から）",
+      "custom": "任意の金額（{amount}から）",
       "metered_tiers": "従量制・段階料金（{currency}）",
       "metered_unit": "従量制・単位料金（{currency}）",
       "seat_based": "シート単位（{currency}）",
-      "unit_based": "数量単位（{currency}）",
+      "unit_based": "1単位あたり（{currency}）",
       "none": "価格なし"
     },
     "recurrence": {
-      "day": "{count, plural, =1 {{price}／日} other {{price}／#日ごと}}",
-      "week": "{count, plural, =1 {{price}／週} other {{price}／#週間ごと}}",
-      "month": "{count, plural, =1 {{price}／月} other {{price}／#か月ごと}}",
-      "year": "{count, plural, =1 {{price}／年} other {{price}／#年ごと}}"
+      "day": "{count, plural, =1 {{price}／日} other {#日ごとに{price}}}",
+      "week": "{count, plural, =1 {{price}／週} other {#週ごとに{price}}}",
+      "month": "{count, plural, =1 {{price}／月} other {#か月ごとに{price}}}",
+      "year": "{count, plural, =1 {{price}／年} other {#年ごとに{price}}}"
     },
     "machines": "{count, plural, other {最大#台}}",
     "unlimitedMachines": "台数無制限",
     "noLicenseKey": "ライセンスキーなし",
     "noRevenue": "支払いなし",
-    "openInPolar": "{product} を Polar で開く",
+    "openInPolar": "{product}をPolarで開く",
     "search": "名前で検索",
-    "empty": "Polar の組織にはまだ製品がありません",
-    "emptyDescription": "Polar のダッシュボードで製品を作成すると、ここに表示されます。"
+    "empty": "Polarの組織にはまだ製品がありません",
+    "emptyDescription": "Polarのダッシュボードで製品を作成すると、ここに表示されます。"
   }
 }

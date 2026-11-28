@@ -1,14 +1,14 @@
 {
   "metadata": {
     "title": "注文",
-    "description": "Polar がサイトに通知したすべての注文と、その顧客、商品、金額、ステータス。"
+    "description": "Polarがサイトに通知したすべての注文を、顧客、製品、金額、ステータスとともに表示します。"
   },
   "title": "注文",
-  "description": "Polar が Webhook でサイトに通知したすべての注文を新しい順に表示します。金額は税込みです。",
+  "description": "PolarがWebhookでサイトに通知したすべての注文を新しい順に表示します。金額は税込みです。",
   "empty": "まだ注文はありません",
-  "emptyDescription": "Polar が Webhook で注文を通知すると、ここに表示されます。",
+  "emptyDescription": "PolarがWebhookで注文を通知すると、ここに表示されます。",
   "filters": {
-    "search": "注文、顧客、商品で検索",
+    "search": "注文、顧客、製品で検索",
     "discounts": {
       "any": "割引あり",
       "none": "割引なし"
@@ -18,14 +18,14 @@
     "headers": {
       "placedAt": "注文日時",
       "customer": "顧客",
-      "product": "商品",
+      "product": "製品",
       "totalAmount": "合計",
       "refundedAmount": "返金額",
       "discount": "割引",
       "country": "国",
       "status": "ステータス"
     },
-    "refunded": "{amount} 返金済み",
+    "refunded": "{amount}を返金済み",
     "noDiscount": "なし",
     "noRefund": "なし",
     "noCountry": "未指定"
@@ -46,15 +46,15 @@
   },
   "detail": {
     "back": "すべての注文",
-    "openInPolar": "Polar で開く",
+    "openInPolar": "Polarで開く",
     "none": "なし",
     "mirror": {
       "title": "注文",
-      "description": "Polar の Webhook から保存したコピーです。",
+      "description": "PolarのWebhookから保存したコピーです。",
       "fields": {
         "placedAt": "注文日時",
-        "changedAt": "Polar での最終更新",
-        "product": "商品",
+        "changedAt": "Polarでの最終更新",
+        "product": "製品",
         "total": "合計",
         "refunded": "返金額",
         "discount": "割引",
@@ -62,40 +62,40 @@
         "billingCountry": "請求先の国",
         "invoiceNumber": "請求書番号",
         "subscription": "サブスクリプション",
-        "customerId": "Polar の顧客"
+        "customerId": "Polarの顧客"
       },
       "notCopied": "未コピー"
     },
     "account": {
       "title": "アカウント",
-      "none": "この Polar の顧客に一致するサイトのアカウントはありません。",
+      "none": "このPolarの顧客に一致するアカウントは、サイトにありません。",
       "profile": "プロフィールには、このアカウントのライセンスとすべての注文が表示されます。"
     },
     "polar": {
-      "title": "Polar での支払い",
-      "description": "このページを読み込んだときに Polar から取得しました。",
+      "title": "Polarでの支払い",
+      "description": "このページを読み込んだときにPolarから取得しました。",
       "amounts": {
         "subtotal": "小計",
         "discount": "割引",
         "net": "割引後",
-        "tax": "税金",
+        "tax": "税額",
         "total": "合計",
         "refunded": "返金額",
-        "refundedTax": "返金された税金"
+        "refundedTax": "返金された税額"
       },
       "fields": {
         "status": "ステータス",
         "discountName": "適用された割引",
-        "billingName": "請求先の名前",
+        "billingName": "請求先名",
         "billingCountry": "請求先の国",
-        "customerName": "顧客の名前",
+        "customerName": "顧客名",
         "customerEmail": "顧客のメールアドレス"
       },
       "invoice": "請求書を開く",
-      "noInvoice": "Polar はこの注文の請求書をまだ作成していません。",
+      "noInvoice": "Polarはこの注文の請求書をまだ発行していません。",
       "unavailable": {
-        "title": "Polar に接続できませんでした",
-        "description": "注文カードには Polar の Webhook から保存したコピーが表示されています。ページを再読み込みすると、Polar にもう一度問い合わせます。"
+        "title": "Polarに接続できませんでした",
+        "description": "注文カードにはPolarのWebhookから保存したコピーが表示されています。ページを再読み込みすると、Polarにもう一度問い合わせます。"
       }
     }
   }

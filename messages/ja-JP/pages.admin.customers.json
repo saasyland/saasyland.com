@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "顧客",
-    "description": "Polar で注文したすべての人と、その注文、返金後の支払額。"
+    "description": "Polarで注文したすべての人と、その注文、返金後の支払額を表示します。"
   },
-  "description": "Polar で注文したすべての人を Polar の顧客ごとにまとめています。金額は返金後の支払い済み注文で、注文ごとの通貨で表示します。",
-  "search": "名前、メールアドレス、Polar の顧客で検索",
+  "description": "Polarで注文したすべての人を、Polarの顧客ごとにまとめています。金額は支払い済み注文の返金後の額で、注文ごとの通貨で表示します。",
+  "search": "名前、メールアドレス、Polarの顧客で検索",
   "table": {
     "headers": {
       "customer": "顧客",

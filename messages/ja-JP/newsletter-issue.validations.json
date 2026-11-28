@@ -1,5 +1,5 @@
 {
-  "defaultLocaleRequired": "英語のテキストを入力してください。ほかの言語はこれにフォールバックします。",
+  "defaultLocaleRequired": "英語のテキストを入力してください。ほかの言語で未入力の場合は英語が使われます。",
   "translationIncomplete": "この言語では件名と本文の両方を入力するか、両方とも空欄にしてください。",
   "subjectTooLong": "件名は{max}文字以内で入力してください。",
   "bodyTooLong": "本文は{max}文字以内で入力してください。"

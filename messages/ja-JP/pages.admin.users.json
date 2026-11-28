@@ -6,16 +6,16 @@
   "title": "ユーザー管理",
   "description": "アカウントとそのロールやセッションを管理し、購入したユーザーを確認します。",
   "actions": {
-    "addUser": "ユーザーを追加する",
+    "addUser": "ユーザーを追加",
     "banDialog": {
       "cancel": "キャンセル",
-      "confirm": "利用停止する",
+      "confirm": "利用停止",
       "description": "{name}はすべてのデバイスからログアウトされ、利用停止を解除するまでログインできません。",
       "title": "ユーザーを利用停止しますか？"
     },
     "createDialog": {
       "cancel": "キャンセル",
-      "confirm": "追加する",
+      "confirm": "追加",
       "description": "初期パスワードを設定してアカウントを作成します。ユーザーは初回ログイン時にメールアドレスを確認します。",
       "email": "メールアドレス",
       "name": "名前",
@@ -25,42 +25,42 @@
     },
     "deleteDialog": {
       "cancel": "キャンセル",
-      "confirm": "ユーザーを削除する",
-      "description": "{name}とそのアカウントデータを完全に削除します。ライセンスは使用できなくなり、決済記録とともに、このユーザーとの紐付けを外したうえで保存されます。この操作は取り消せません。",
+      "confirm": "ユーザーを削除",
+      "description": "{name}とそのアカウントデータを完全に削除します。保有しているライセンスは使用できなくなり、ユーザーとの紐付けを外したうえで決済記録とともに保管されます。この操作は取り消せません。",
       "title": "ユーザーを削除しますか？"
     },
     "editDialog": {
       "cancel": "キャンセル",
-      "confirm": "保存する",
+      "confirm": "保存",
       "description": "{email}の表示名を変更します。",
       "name": "名前",
       "title": "ユーザーを編集"
     },
     "feedback": {
-      "banSuccess": "利用者が停止されました。",
+      "banSuccess": "ユーザーを利用停止にしました。",
       "createSuccess": "{name}を追加しました。",
-      "deleteSuccess": "ユーザーが削除されました。",
+      "deleteSuccess": "ユーザーを削除しました。",
       "editSuccess": "ユーザーを更新しました。",
       "impersonateSuccess": "{name}としてログインしました。",
-      "resetPasswordSuccess": "パスワードが正常に再設定されました。",
+      "resetPasswordSuccess": "パスワードをリセットしました。",
       "roleSuccess": "{name}のロールを{role}に変更しました。",
-      "unbanSuccess": "アカウントの利用停止が解除されました。"
+      "unbanSuccess": "ユーザーの利用停止を解除しました。"
     },
     "resetPasswordDialog": {
       "cancel": "キャンセル",
-      "confirm": "パスワードをリセットする",
+      "confirm": "パスワードをリセット",
       "description": "{name}の新しいパスワードを設定します。",
       "password": "新しいパスワード",
-      "title": "パスワードをリセットする"
+      "title": "パスワードをリセット"
     },
     "row": {
       "ban": "ユーザーを利用停止",
       "changeRole": "ロールを変更",
-      "delete": "ユーザーを削除する",
-      "edit": "ユーザーを編集する",
-      "impersonate": "このユーザーとしてログイン",
+      "delete": "ユーザーを削除",
+      "edit": "ユーザーを編集",
+      "impersonate": "代理ログイン",
       "menu": "{name}の操作",
-      "resetPassword": "パスワードをリセットする",
+      "resetPassword": "パスワードをリセット",
       "unban": "利用停止を解除"
     }
   },
@@ -74,7 +74,7 @@
     "status": {
       "options": {
         "active": "有効",
-        "pending": "保留中",
+        "pending": "確認待ち",
         "banned": "利用停止"
       }
     }
@@ -89,8 +89,8 @@
       "emailVerified": "メール確認済み",
       "role": "ロール",
       "status": "ステータス",
-      "timezone": "希望するタイムゾーン",
-      "twoFactorEnabled": "二段階認証が有効になっています",
+      "timezone": "タイムゾーン",
+      "twoFactorEnabled": "二段階認証",
       "updatedAt": "更新日",
       "user": "ユーザー"
     },
@@ -101,20 +101,20 @@
   "profile": {
     "details": "アカウント",
     "sessions": {
-      "activity": "{signedIn, date, date}にログイン・最終アクティビティ{time}",
+      "activity": "{signedIn, date, date}にログイン · {time}にアクティブ",
       "description": "{name}がログインしているデバイスです。",
       "empty": "有効なセッションはありません。",
       "feedback": {
         "revokeAllSuccess": "{name}をすべてのデバイスからログアウトさせました。",
-        "revokeSuccess": "セッションを取り消しました。"
+        "revokeSuccess": "デバイスをログアウトしました。"
       },
-      "revoke": "取り消す",
-      "revokeAll": "すべて取り消す",
+      "revoke": "ログアウト",
+      "revokeAll": "すべてログアウト",
       "revokeAllDialog": {
         "cancel": "キャンセル",
-        "confirm": "すべて取り消す",
+        "confirm": "すべてログアウト",
         "description": "{name}はすべてのデバイスからログアウトされ、再度ログインが必要になります。",
-        "title": "すべてのセッションを取り消しますか？"
+        "title": "すべてのデバイスからログアウトさせますか？"
       },
       "title": "セッション"
     }

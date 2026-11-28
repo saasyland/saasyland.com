@@ -1,6 +1,6 @@
 {
   "registeredUsers": "登録ユーザー",
-  "pendingVerification": "メールアドレスの確認が必要です",
+  "pendingVerification": "メール未確認",
   "signups": {
     "title": "新規ユーザー",
     "description": "期間内に作成されたアカウントを、登録した日または月（UTC）ごとに集計します。",

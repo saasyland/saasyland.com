@@ -18,7 +18,7 @@
       "createdAt": "Inscription",
       "subscribedAt": "Confirmation",
       "locale": "Langue",
-      "source": "Inscrit depuis"
+      "source": "Source"
     },
     "status": {
       "pending": "En attente de confirmation",
@@ -35,7 +35,7 @@
     "title": "Numéros",
     "search": "Rechercher par objet",
     "empty": "Aucun numéro envoyé pour l’instant",
-    "emptyDescription": "Rédigez le premier numéro avec Nouveau numéro. Il part à chaque abonné confirmé.",
+    "emptyDescription": "Rédigez le premier numéro avec « Nouveau numéro ». Il est envoyé à chaque abonné confirmé.",
     "notSent": "Envoi en cours",
     "recipients": "{sent, number} sur {recipients, number}",
     "locales": "{count, plural, one {# langue} other {# langues}}",
@@ -46,8 +46,8 @@
       "status": "Statut",
       "recipients": "Envoyé à",
       "locales": "Langues",
-      "createdAt": "Commencé",
-      "sentAt": "Terminé"
+      "createdAt": "Début",
+      "sentAt": "Fin"
     },
     "status": {
       "sending": "Envoi en cours",
@@ -55,7 +55,7 @@
     },
     "feedback": {
       "sent": "Envoyé à {count, plural, one {# abonné} other {# abonnés}}.",
-      "busy": "Ce numéro est déjà en cours d’envoi. Sa progression s’affiche dans Numéros."
+      "busy": "Ce numéro est déjà en cours d’envoi. Sa progression s’affiche dans l’onglet « Numéros »."
     }
   }
 }

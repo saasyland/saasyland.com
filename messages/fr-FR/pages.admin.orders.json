@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Commandes",
-    "description": "Chaque commande que Polar a signalée au site, avec son client, son produit, son montant et son statut."
+    "description": "Toutes les commandes que Polar a transmises au site, avec leur client, leur produit, leur montant et leur statut."
   },
   "title": "Commandes",
-  "description": "Chaque commande que Polar a signalée au site par ses webhooks, de la plus récente à la plus ancienne. Les montants incluent les taxes.",
-  "empty": "Aucune commande pour l'instant",
-  "emptyDescription": "Chaque commande apparaît ici dès que Polar la signale par ses webhooks.",
+  "description": "Toutes les commandes que Polar a transmises au site par ses webhooks, de la plus récente à la plus ancienne. Les montants incluent les taxes.",
+  "empty": "Aucune commande pour l’instant",
+  "emptyDescription": "Chaque commande apparaît ici dès que Polar la transmet par ses webhooks.",
   "filters": {
     "search": "Rechercher par commande, client ou produit",
     "discounts": {
@@ -25,7 +25,7 @@
       "country": "Pays",
       "status": "Statut"
     },
-    "refunded": "{amount} remboursé",
+    "refunded": "{amount} remboursés",
     "noDiscount": "Aucune",
     "noRefund": "Aucun",
     "noCountry": "Non indiqué"
@@ -69,11 +69,11 @@
     "account": {
       "title": "Compte",
       "none": "Aucun compte du site ne correspond à ce client Polar.",
-      "profile": "Le profil affiche la licence de ce compte et chaque commande qu'il a passée."
+      "profile": "Le profil affiche la licence de ce compte et toutes les commandes qu’il a passées."
     },
     "polar": {
       "title": "Paiement dans Polar",
-      "description": "Lu dans Polar au chargement de cette page.",
+      "description": "Récupéré auprès de Polar au chargement de la page.",
       "amounts": {
         "subtotal": "Sous-total",
         "discount": "Remise",
@@ -92,7 +92,7 @@
         "customerEmail": "E-mail du client"
       },
       "invoice": "Ouvrir la facture",
-      "noInvoice": "Polar n'a pas généré de facture pour cette commande.",
+      "noInvoice": "Polar n’a pas généré de facture pour cette commande.",
       "unavailable": {
         "title": "Polar est injoignable",
         "description": "La carte de la commande affiche la copie conservée à partir des webhooks de Polar. Rechargez la page pour interroger Polar à nouveau."

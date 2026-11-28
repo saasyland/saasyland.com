@@ -1,7 +1,7 @@
 {
   "page": {
     "metadata": {
-      "description": "Zone de connexion des applications."
+      "description": "Espace de l’application réservé aux utilisateurs connectés."
     }
   },
   "components": {
@@ -13,7 +13,7 @@
     },
     "formLanguages": {
       "label": "Langue",
-      "search": "Chercher une langue",
+      "search": "Rechercher une langue",
       "noMatch": "Aucune langue ne correspond.",
       "progress": "{complete} langues complètes sur {total}",
       "states": {
@@ -22,23 +22,23 @@
         "missing": "Non traduite",
         "invalid": "Contient des erreurs"
       },
-      "invalid": "Erreurs en : {languages}.",
-      "showInvalid": "Afficher {language}",
+      "invalid": "Erreurs en {languages}.",
+      "showInvalid": "Passer en {language}",
       "panel": {
         "open": "Toutes les langues",
         "title": "Toutes les langues",
         "description": "Remplissez un champ dans toutes les langues, côte à côte. Les modifications restent dans le formulaire jusqu’à ce que vous l’enregistriez.",
         "fields": "Champs",
         "missing": "{count, plural, =0 {tout est rempli} one {# manquante} other {# manquantes}}",
-        "search": "Chercher une langue",
+        "search": "Rechercher une langue",
         "missingOnly": "Manquantes seulement",
         "done": "Terminé"
       }
     },
     "commandPalette": {
-      "placeholder": "Rechercher pages et fiches",
-      "title": "Rechercher dans la console",
-      "description": "Tapez pour rechercher. Les flèches parcourent les résultats, Entrée en ouvre un et Échap ferme.",
+      "placeholder": "Rechercher des pages et des fiches",
+      "title": "Chercher dans la console",
+      "description": "Tapez pour rechercher. Utilisez les flèches pour parcourir les résultats, Entrée pour en ouvrir un et Échap pour fermer.",
       "groups": {
         "recent": "Récents",
         "actions": "Actions rapides",

@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Aperçu",
-    "description": "Ventes, inscriptions, apprentissage et comptes les plus récents, lus dans votre propre base de données."
+    "title": "Vue d’ensemble",
+    "description": "Ventes, inscriptions, apprentissage et derniers comptes, lus dans votre propre base de données."
   },
   "users": {
     "title": "Derniers utilisateurs",
     "description": "Les comptes créés le plus récemment. Ouvrez-en un pour le gérer.",
-    "search": "Filtrer les utilisateurs...",
+    "search": "Filtrer les utilisateurs…",
     "table": {
       "columns": {
         "user": "Utilisateur",
@@ -16,8 +16,8 @@
       },
       "status": {
         "active": "Actif",
-        "banned": "Interdit",
-        "pending": "En cours"
+        "banned": "Bloqué",
+        "pending": "En attente"
       },
       "pagination": {
         "viewAll": "Afficher tous les utilisateurs"

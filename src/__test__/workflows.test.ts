@@ -69,7 +69,7 @@ const UNLESS_CANCELLED = `if: ${expression("!cancelled()")}`
 const UNLESS_UPLOAD = `if: ${expression("!inputs.upload")}`
 const DEPLOYMENT_UNLESS_UPLOAD = `deployment: ${expression("!inputs.upload")}`
 const UPLOAD_CONCURRENCY = `group: cloudflare-${expression("inputs.upload && format('upload-{0}', github.run_id) || format('deploy-{0}', inputs.target)")}`
-const UPLOAD_SKIPPED_STEPS = 2
+const UPLOAD_SKIPPED_STEPS = 3
 const UNTESTED = "if: needs.tested.outputs.tested != 'true'"
 const TESTED_OR_CHECKED = "(needs.tested.outputs.tested == 'true' || needs.checks.result == 'success')"
 const AFTER_PREVIEW = `if: ${expression("!cancelled() && needs.deploy-preview.result == 'success'")}`

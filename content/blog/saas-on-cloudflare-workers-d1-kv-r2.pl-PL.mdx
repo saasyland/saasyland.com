@@ -605,7 +605,7 @@ Wdrożenie w Workers trwa kilka sekund, co kusi, żeby pominąć kroki wokół n
 4. **Wdróż.**
 5. **Sprawdź działającą witrynę** prawdziwymi żądaniami: strony odpowiadają, logowanie przekierowuje do właściwych klientów OAuth, a nagłówki są takie, jakich oczekujesz.
 
-Uruchamiaj wdrożenia preview przez ten sam proces, na ich własnych zasobach. I znaj swoje martwe pola: w saasyland.com Bot Fight Mode w Cloudflare odpowiadał `403` na żądania z runnerów CI, dlatego kontrola działającej witryny działa przy lokalnych wdrożeniach, a wdrożenia z CI wykonują całą resztę. Teraz jest wyłączony, bo w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki.
+Uruchamiaj wdrożenia preview przez ten sam proces, na ich własnych zasobach. I znaj swoje martwe pola: w saasyland.com Bot Fight Mode w Cloudflare odpowiadał `403` na żądania z runnerów CI, dlatego przez jakiś czas kontrola działającej witryny działała tylko przy lokalnych wdrożeniach. Teraz Bot Fight Mode jest wyłączony, bo w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki, a wdrożenia z CI też uruchamiają tę kontrolę.
 
 **Logi.** Workers Logs wymaga włączenia `observability` w konfiguracji; Cloudflare przechowuje logi przez 3 dni w planie Free i 7 w Paid, w Paid obejmuje 20 milionów zdarzeń logów miesięcznie, potem pobiera 0,60 USD za milion, a 1 grudnia 2026 przechodzi na cennik Cloudflare Observability. `head_sampling_rate` pozwala obciążonemu Workerowi zachować tylko część żądań. Loguj identyfikatory potrzebne do powiązania incydentu, takie jak `cf-ray` żądania, identyfikator użytkownika i identyfikator zamówienia, a nigdy sekrety, podpisane adresy URL ani pełne adresy e-mail.
 

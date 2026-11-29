@@ -73,7 +73,6 @@ const STRUCTURE_INDENT = 2
 
 const ACCEPTED = [
   "Article 11a",
-  "answered 403",
   "103 Early Hints",
   "get `.2`, `.3`, and so on",
   "the last two say why",

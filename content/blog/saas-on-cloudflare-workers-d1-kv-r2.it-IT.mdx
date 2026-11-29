@@ -608,7 +608,7 @@ Un deploy su Workers richiede pochi secondi, il che rende allettante saltare i p
 4. **Esegui il deploy.**
 5. **Verifica il sito online** con richieste reali: le pagine rispondono, l’accesso reindirizza ai client OAuth giusti e gli header sono quelli che ti aspetti.
 
-Fai passare le preview per la stessa pipeline, con le loro risorse. E conosci i tuoi punti ciechi: su saasyland.com, Bot Fight Mode di Cloudflare rispondeva con `403` alle richieste dei runner della CI, per questo il controllo sul sito online gira con i deploy locali, e i deploy dalla CI eseguono tutto il resto. Ora è disattivato, perché nel piano Free non si può saltare per un host o un percorso.
+Fai passare le preview per la stessa pipeline, con le loro risorse. E conosci i tuoi punti ciechi: su saasyland.com, Bot Fight Mode di Cloudflare rispondeva con `403` alle richieste dei runner della CI, quindi per un periodo il controllo sul sito online girava solo con i deploy locali. Ora Bot Fight Mode è disattivato, perché nel piano Free non si può saltare per un host o un percorso, e anche i deploy dalla CI eseguono il controllo sul sito online.
 
 **Log.** Workers Logs richiede che `observability` sia attivato nella tua configurazione; Cloudflare conserva i log per 3 giorni su Free e 7 su Paid, include 20 milioni di eventi di log al mese su Paid, poi fa pagare $0,60 per milione, e dal 1° dicembre 2026 passa ai prezzi di Cloudflare Observability. `head_sampling_rate` permette a un Worker molto trafficato di conservare solo una parte delle richieste. Registra nei log gli identificativi che ti servono per ricostruire un incidente, come il `cf-ray` della richiesta, l’ID dell’utente e l’ID dell’ordine, e mai secret, URL firmati o indirizzi email completi.
 

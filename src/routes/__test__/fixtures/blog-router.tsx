@@ -45,6 +45,8 @@ export const GUIDE: BlogPost = {
   date: "2026-09-01",
   description: "Article description",
   image: undefined,
+  metaDescription: undefined,
+  metaTitle: undefined,
   path: "guide.en-US.mdx",
   readingTimeMinutes: 5,
   related: [RELATED],

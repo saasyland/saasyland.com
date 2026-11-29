@@ -10,6 +10,7 @@ import {
   SCHEMA_CONTEXT,
   type StructuredDataNode,
   absoluteUrl,
+  breadcrumbList,
   buildTitle,
   localizedUrl,
   postDates,
@@ -101,24 +102,15 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
   const graph: StructuredDataNode[] = [
     article,
     person,
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          item: localizedUrl({ baseUrl: input.baseUrl, locale: input.locale, pathname: ROUTES.HOME }),
-          name: APP_NAME,
-          position: 1,
-        },
-        {
-          "@type": "ListItem",
-          item: localizedUrl({ baseUrl: input.baseUrl, locale: input.locale, pathname: ROUTES.BLOG.INDEX }),
-          name: input.blogTitle,
-          position: 2,
-        },
-        { "@type": "ListItem", item: canonical, name: input.title, position: 3 },
+    breadcrumbList({
+      baseUrl: input.baseUrl,
+      items: [
+        { name: APP_NAME, pathname: ROUTES.HOME },
+        { name: input.blogTitle, pathname: ROUTES.BLOG.INDEX },
+        { name: input.title, pathname: input.url },
       ],
-    },
+      locale: input.locale,
+    }),
   ]
 
   return { "@context": SCHEMA_CONTEXT, "@graph": graph }
@@ -225,19 +217,15 @@ export const buildBlogArchiveStructuredData = ({
         url: pageUrl,
       },
       blogList(list),
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            item: localizedUrl({ baseUrl: APP_URL, locale: list.locale, pathname: ROUTES.HOME }),
-            name: APP_NAME,
-            position: 1,
-          },
-          { "@type": "ListItem", item: blogUrl, name: blogTitle, position: 2 },
-          { "@type": "ListItem", item: pageUrl, name: title, position: 3 },
+      breadcrumbList({
+        baseUrl: APP_URL,
+        items: [
+          { name: APP_NAME, pathname: ROUTES.HOME },
+          { name: blogTitle, pathname: ROUTES.BLOG.INDEX },
+          { name: title, pathname: list.pathname },
         ],
-      },
+        locale: list.locale,
+      }),
     ],
   }
 }

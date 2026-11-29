@@ -33,6 +33,7 @@ const PARENT_BREADCRUMB_INDEX = -1
 const MDX_PLUGINS = [remarkMdx]
 
 const sectionSchema = zod.string().optional()
+const breadcrumbsSchema = zod.array(zod.object({ name: zod.string(), url: zod.string() }))
 const isoDateSchema = zod.union([zod.string(), zod.date().transform((date) => date.toISOString())])
 const tocSchema = zod.array(zod.object({ depth: zod.number(), title: zod.string(), url: zod.string() }))
 
@@ -101,6 +102,18 @@ export const readingTimeMinutes = ({ content, locale }: { content: string; local
 
 export const tableOfContents = async (content: string) => tocSchema.parse(await getTableOfContents(content, MDX_PLUGINS))
 
+const docsBreadcrumbs = ({ title, tree, url }: { title: string; tree: Root; url: string }) => {
+  const trail = breadcrumbsSchema.parse(
+    [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
+      (item) => item.url !== undefined,
+    ),
+  )
+
+  return trail
+    .filter((item, index) => trail.findIndex((first) => first.url === item.url) === index)
+    .map(({ name, url: pathname }) => ({ name, pathname }))
+}
+
 const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
   const tree = source.getPageTree(locale)
 
@@ -109,6 +122,7 @@ const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
       source.getPages(locale).map((page) => [
         page.slugs.join(SLUG_SEPARATOR),
         {
+          breadcrumbs: docsBreadcrumbs({ title: page.data.title, tree, url: page.url }),
           description: page.data.description ?? "",
           locale,
           path: page.path,
@@ -137,6 +151,8 @@ const buildBlogIndex = (source: BlogSource, locale: SupportedLocale) =>
         date: isoDateSchema.parse(data.date),
         description: data.description,
         image: data.image,
+        metaDescription: data.metaDescription,
+        metaTitle: data.metaTitle,
         path,
         readingTimeMinutes: readingTimeMinutes({ content: data.content, locale }),
         summary: data.excerpt ?? data.description,

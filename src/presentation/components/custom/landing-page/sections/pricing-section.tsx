@@ -12,6 +12,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { NOFOLLOW } from "~/src/lib/seo"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
@@ -44,6 +45,7 @@ const TierSignUpLink: TierAction = ({ featured, tier }) => {
           "border border-border text-foreground hover:bg-muted": !featured,
         },
       )}
+      rel={NOFOLLOW}
       search={{ redirect }}
       to={ROUTES.AUTH.SIGN_UP}
     >

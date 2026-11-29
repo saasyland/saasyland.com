@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
+import { NON_PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
 import { SITEMAP_PATH } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -76,4 +76,8 @@ it("points crawlers to the sitemap and lets them read the whole site", () => {
 
   expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${SITEMAP_PATH}\n`)
   expect(parseRobotsRules(robotsTxt).filter(({ allow }) => !allow)).toStrictEqual([])
+})
+
+it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {
+  expect(isAllowedByRobots(parseRobotsRules(NON_PRODUCTION_ROBOTS_TXT), pathname)).toBe(false)
 })

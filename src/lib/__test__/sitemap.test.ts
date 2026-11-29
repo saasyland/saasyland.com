@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ROBOTS } from "~/src/lib/seo"
-import { buildSitemap, buildSitemapIndex, isIndexable, listedPages, localizedSitemapPages } from "~/src/lib/sitemap"
+import { type SitemapPage, buildSitemap, buildSitemapIndex, isIndexable, listedPages, localizedSitemapPages } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -14,6 +15,11 @@ const page = (path: string, robots?: string) => ({
   ],
   canonical: `${APP_URL}${path}`,
   robots,
+})
+
+const withoutFrench = (entry: SitemapPage): SitemapPage => ({
+  ...entry,
+  alternates: entry.alternates.filter(({ hreflang }) => hreflang !== "fr-FR"),
 })
 
 describe("isIndexable", () => {
@@ -83,9 +89,37 @@ describe("buildSitemap", () => {
 
   it("refuses a page listed twice or an alternate the sitemap does not list", () => {
     expect(() => buildSitemap([page("/"), page("/")])).toThrow(`${APP_URL}/ is listed twice`)
-    expect(() => buildSitemap([{ ...page("/"), alternates: [{ href: `${APP_URL}/de-DE`, hreflang: "de-DE" }] }])).toThrow(
-      `${APP_URL}/ names ${APP_URL}/de-DE as an alternate, which is not listed`,
+    expect(() =>
+      buildSitemap([{ ...page("/"), alternates: [...page("/").alternates, { href: `${APP_URL}/de-DE`, hreflang: "de-DE" }] }]),
+    ).toThrow(`${APP_URL}/ names ${APP_URL}/de-DE as an alternate, which is not listed`)
+  })
+
+  it("lists a cluster of localized pages that name each other, themselves and an x-default", () => {
+    expect(() => buildSitemap(localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: "/docs/testing" }))).not.toThrow()
+  })
+
+  it("refuses a page that does not name itself or an x-default among its alternates", () => {
+    const other = page("/other")
+
+    expect(() => buildSitemap([{ ...page("/docs"), alternates: other.alternates }, other])).toThrow(
+      `${APP_URL}/docs does not name itself as an alternate`,
     )
+    expect(() => buildSitemap([{ ...page("/docs"), alternates: [{ href: `${APP_URL}/docs`, hreflang: "en-US" }] }])).toThrow(
+      `${APP_URL}/docs names no ${X_DEFAULT_HREFLANG} alternate`,
+    )
+  })
+
+  it("refuses alternates that do not name each other back", () => {
+    const pages = localizedSitemapPages({ baseUrl: APP_URL, modified: new Date(), pathname: "/docs" })
+    const german = `${APP_URL}/de-DE/docs`
+    const changed = pages.map((entry) => (entry.canonical === german ? withoutFrench(entry) : entry))
+
+    expect(() => buildSitemap(changed)).toThrow(`${APP_URL}/docs and ${german} name different alternates`)
+  })
+
+  it("refuses an address that ends in a slash, except the home page", () => {
+    expect(() => buildSitemap([page("/")])).not.toThrow()
+    expect(() => buildSitemap([page("/docs/")])).toThrow(`${APP_URL}/docs/ names ${APP_URL}/docs/, which ends in a slash`)
   })
 })
 

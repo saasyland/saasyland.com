@@ -14,6 +14,8 @@ export const blogSchema = pageSchema
     excerpt: zod.string().optional(),
     faq: blogFaqSchema.optional(),
     image: zod.string().optional(),
+    metaDescription: zod.string().optional(),
+    metaTitle: zod.string().optional(),
     published: zod.boolean().default(true),
     tags: zod.array(zod.enum(BLOG_TAGS)).optional(),
     updated: blogDateSchema.optional(),

@@ -85,6 +85,7 @@ const renderDocs = (router: ReturnType<typeof createDocsRouter>) =>
 beforeEach(() => {
   vi.mocked(loadDocsPage).mockImplementation((slug = "") =>
     Promise.resolve({
+      breadcrumbs: [{ name: "Documentation", pathname: ROUTES.DOCS.INDEX }],
       description: "Documentation description",
       locale: "en-US" as const,
       path: `${slug || "index"}.mdx`,
@@ -154,6 +155,7 @@ it.each([
     title,
   })
   expect(router.state.matches.some((match) => match.links?.some((link) => link?.rel === "stylesheet") === true)).toBe(true)
+  expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })
 

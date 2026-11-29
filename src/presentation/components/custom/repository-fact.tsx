@@ -145,6 +145,7 @@ import {
 } from "~/src/data/cli"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
+import { MOVED_DOCS_PAGES } from "~/src/data/docs"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { CORE_PRICE_IN_HOURS, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
@@ -180,7 +181,7 @@ import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/
 import { IDLE_FALLBACK_DELAY_MS } from "~/src/lib/idle-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { SOCIAL_IMAGE } from "~/src/lib/seo"
+import { SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/lib/seo"
 import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
@@ -351,6 +352,7 @@ const FACTS = {
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
   localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
   modules: moduleTables.modules.map(([module]) => module),
+  movedDocsPages: MOVED_DOCS_PAGES.map(({ from }) => `${ROUTES.DOCS.INDEX}/${from}`),
   nameMaxLength: NAME_MAX_LENGTH,
   navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,
   navigationPendingMs: NAVIGATION_PENDING_MS,
@@ -388,6 +390,8 @@ const FACTS = {
   revenueOrderStatuses: REVENUE_ORDER_STATUSES,
   routerPreloadStaleTimeMs: ROUTER_PRELOAD_STALE_TIME_MS,
   scaffoldTarget: SCAFFOLD_TARGET,
+  searchDescriptionColumns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
+  searchTitleColumns: SEARCH_SNIPPET_COLUMNS.TITLE,
   secretPlaceholderBrackets: SECRET_PLACEHOLDER_BRACKETS.map(([open, close]) => `${open}…${close}`),
   secretPlaceholderWords: SECRET_PLACEHOLDER_WORDS,
   securityAcknowledgeWorkingDays: SECURITY_RESPONSE_WORKING_DAYS.ACKNOWLEDGE,

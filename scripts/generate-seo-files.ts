@@ -1,16 +1,21 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
+import * as zod from "zod"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { buildBlogFeeds } from "~/src/lib/feed"
 import { readPageHead } from "~/src/lib/page-head"
+import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import { ORGANIZATION_LOGO, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "~/src/lib/seo"
 import { buildSitemap, buildSitemapIndex, listedPages } from "~/src/lib/sitemap"
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
+import { scriptArguments } from "./run-command.ts"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -18,12 +23,21 @@ const ROBOTS_TXT = "robots.txt"
 
 const SITEMAPS = [PAGES_SITEMAP_PATH, ROUTES.SITEMAPS.COURSES]
 
+const environmentSchema = zod.enum([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])
+
 const started = performance.now()
+
+const [environmentArgument] = scriptArguments()
+const environment = environmentSchema.parse(environmentArgument)
 
 const files = listPrerenderedPages()
 
 const pages = await Promise.all(files.map(async (file) => readPageHead(await readFile(join(CLIENT_DIR, file), "utf8"))))
 const listed = listedPages(pages, await readFile(join(CLIENT_DIR, ROBOTS_TXT), "utf8"))
+
+if (environment !== ENVIRONMENT.PRODUCTION) {
+  await writeFile(join(CLIENT_DIR, ROBOTS_TXT), NON_PRODUCTION_ROBOTS_TXT)
+}
 
 const xmlFiles = [
   { path: SITEMAP_PATH, xml: buildSitemapIndex(SITEMAPS.map((path) => `${APP_URL}${path}`)) },
@@ -78,5 +92,5 @@ await Promise.all(
 const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 
 console.log(
-  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT].join(", ")} with ${listed.length} of ${pages.length} prerendered pages listed, the organisation logo and ${cards.size - 1} social images in ${seconds} s.`,
+  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT].join(", ")} and the ${environment} robots.txt with ${listed.length} of ${pages.length} prerendered pages listed, the organisation logo and ${cards.size - 1} social images in ${seconds} s.`,
 )

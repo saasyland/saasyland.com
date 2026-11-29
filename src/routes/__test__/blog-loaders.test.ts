@@ -58,6 +58,13 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
       }),
       post(blog.FEATURED_BLOG_POSTS[0], { date: "2025-01-01", title: "Featured" }),
       post("minimal", { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }),
+      post("compared", {
+        date: "2024-02-01",
+        description: "The long description the article opens with",
+        metaDescription: "The short description search results show",
+        metaTitle: "Compared",
+        title: "The long headline of a comparison",
+      }),
     ],
     "fr-FR": Array.from({ length: blog.BLOG_ARCHIVE.PAGE_SIZE + 1 }, (_, index) =>
       post(`article-${String(index + 1)}`, { title: `Article ${String(index + 1)}` }, "fr-FR"),
@@ -151,6 +158,7 @@ describe("blog index loader", () => {
         { title: "Complete guide" },
         { title: "Featured" },
         { summary: undefined, tags: [], title: "Minimal" },
+        { title: "The long headline of a comparison" },
       ],
       updated: [],
     })
@@ -263,6 +271,15 @@ describe("blog post loader", () => {
   it("describes an article without its own description by its summary", async () => {
     const router = await load("/blog/recent")
     expect(router.state.matches.at(-1)?.meta).toContainEqual({ content: "Article summary", name: "description" })
+  })
+
+  it("names an article in search results by its meta title and description when it has them", async () => {
+    const router = await load("/blog/compared")
+    const { meta } = router.state.matches.at(-1) ?? {}
+
+    expect(meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Compared" }) })
+    expect(meta).toContainEqual({ content: "The short description search results show", name: "description" })
+    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ post: { title: "The long headline of a comparison" } })
   })
 
   it("names the blog's feed in the head of the blog and its posts", async () => {

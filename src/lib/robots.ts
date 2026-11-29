@@ -10,6 +10,8 @@ const COMMENT = /#.*$/u
 const DIRECTIVE = /^\s*(?<field>allow|disallow|user-agent)\s*:\s*(?<value>\S*)/iu
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
 
+export const NON_PRODUCTION_ROBOTS_TXT = "User-agent: *\nDisallow: /\n"
+
 const FIELD = {
   ALLOW: "allow",
   USER_AGENT: "user-agent",

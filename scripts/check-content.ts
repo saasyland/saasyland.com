@@ -9,10 +9,13 @@ import { canonicalizePathname, deLocalizePathname } from "~/src/integrations/use
 
 import { ENVIRONMENT, appHostsForMode } from "~/src/modules/_core/constants/api"
 
+import { BLOG_TAG } from "~/src/data/blog"
+
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { noBreakSpaceProblems } from "~/src/lib/no-break-spaces"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
+import { SEARCH_SNIPPET_COLUMNS, buildTitle, snippetColumns } from "~/src/lib/seo"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 import { readWranglerEnvironment } from "./wrangler-config"
@@ -24,7 +27,7 @@ const REPOSITORY_DIR = join(import.meta.dirname, "..")
 const CONTENT_DIR = join(REPOSITORY_DIR, "content")
 const SOURCE_MDX_SUFFIX = `.${I18N.DEFAULT_LOCALE}.mdx`
 const SOURCE_META_SUFFIX = `.${I18N.DEFAULT_LOCALE}.json`
-const TRANSLATED_FIELDS = ["title", "description", "excerpt", "unreleased"]
+const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "unreleased"]
 const DATE_FIELDS = ["date", "updated"] as const
 const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG_DIRECTORY))}/`
 
@@ -55,6 +58,13 @@ const frontmatterSchema = zod.record(zod.string(), zod.unknown())
 const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
 const metaSchema = zod.object({ pages: zod.array(zod.string()).optional() })
 const datesSchema = zod.object({ date: zod.string().optional(), updated: zod.string().optional() })
+const snippetSchema = zod.object({
+  description: zod.string().optional(),
+  metaDescription: zod.string().optional(),
+  metaTitle: zod.string().optional(),
+  tags: zod.array(zod.string()).default([]),
+  title: zod.string(),
+})
 
 interface Translation {
   readonly label: string
@@ -325,10 +335,38 @@ const blogSpaceProblems = ({ label, locale, target }: Translation): string[] => 
   return noBreakSpaceProblems({ locale, text }).map((problem) => `${label} ${problem}`)
 }
 
+const searchSnippetProblems = ({ label, locale, target }: Translation): string[] => {
+  if (!label.startsWith(BLOG_PREFIX)) {
+    return []
+  }
+
+  const post = snippetSchema.parse(readFrontmatter(target))
+
+  if (!post.tags.includes(BLOG_TAG.COMPARISON)) {
+    return []
+  }
+
+  const snippets = [
+    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: buildTitle({ locale, title: post.metaTitle ?? post.title }) },
+    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: post.metaDescription ?? post.description ?? "" },
+  ]
+
+  return snippets
+    .filter(({ columns, text }) => snippetColumns(text) > columns)
+    .map(
+      ({ columns, field, text }) =>
+        `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
+    )
+}
+
+const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
+
+const frontmatterProblems = (translation: Translation): string[] => [...titleProblems(translation), ...searchSnippetProblems(translation)]
+
 export const mdxProblems = (translation: Translation): string[] => {
   const { label, locale, source, target } = translation
   const isChangelogEntry = label.startsWith(CHANGELOG_PREFIX)
-  const problems = isChangelogEntry ? [...entryKeyProblems(translation), ...entryItemProblems(translation)] : titleProblems(translation)
+  const problems = isChangelogEntry ? changelogEntryProblems(translation) : frontmatterProblems(translation)
 
   if (JSON.stringify(codeBlocks(source)) !== JSON.stringify(codeBlocks(target))) {
     problems.push(`Changed code examples in ${label}`)

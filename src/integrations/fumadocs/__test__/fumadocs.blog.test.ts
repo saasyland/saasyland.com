@@ -25,6 +25,8 @@ const POST: BlogPost = {
   date: "2026-09-01",
   description: undefined,
   image: "/images/blog/release.webp",
+  metaDescription: undefined,
+  metaTitle: undefined,
   path: "release.pl-PL.mdx",
   readingTimeMinutes: 7,
   summary: "Summary",

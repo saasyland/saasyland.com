@@ -47,6 +47,8 @@ const COMPLETE: BlogPost = {
   author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
   description: undefined,
   image: "/article.webp",
+  metaDescription: undefined,
+  metaTitle: undefined,
   path: "complete.en-US.mdx",
   related: [],
   toc: [

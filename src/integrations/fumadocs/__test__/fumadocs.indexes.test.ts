@@ -83,7 +83,7 @@ afterEach(() => {
 })
 
 describe("docs index", () => {
-  it("serializes each locale's page tree and keys its pages by slug", async () => {
+  it("serializes each locale's page tree and keys its pages by slug, each with the trail of linked sections that leads to it", async () => {
     const indexes = await createContentIndexes(createContentDirectory(DOCS))
     const english = await indexes.docs("en-US")
     const polish = await indexes.docs("pl-PL")
@@ -92,8 +92,20 @@ describe("docs index", () => {
     expect(polish.tree).toMatchObject({ data: { name: "Dokumentacja" } })
     expect(JSON.stringify(english.tree)).toContain("<svg")
     expect(english.pages).toStrictEqual({
-      "": { description: "", locale: "en-US", path: "index.en-US.mdx", pathname: "/docs", section: undefined, title: "Docs" },
+      "": {
+        breadcrumbs: [{ name: "Documentation", pathname: "/docs" }],
+        description: "",
+        locale: "en-US",
+        path: "index.en-US.mdx",
+        pathname: "/docs",
+        section: undefined,
+        title: "Docs",
+      },
       "guide/install": {
+        breadcrumbs: [
+          { name: "Documentation", pathname: "/docs" },
+          { name: "Install", pathname: "/docs/guide/install" },
+        ],
         description: "Install the starter",
         locale: "en-US",
         path: "guide/install.en-US.mdx",
@@ -102,6 +114,10 @@ describe("docs index", () => {
         title: "Install",
       },
       unlisted: {
+        breadcrumbs: [
+          { name: "Documentation", pathname: "/docs" },
+          { name: "Unlisted", pathname: "/docs/unlisted" },
+        ],
         description: "",
         locale: "en-US",
         path: "unlisted.en-US.mdx",
@@ -111,6 +127,10 @@ describe("docs index", () => {
       },
     })
     expect(polish.pages["guide/install"]).toStrictEqual({
+      breadcrumbs: [
+        { name: "Dokumentacja", pathname: "/docs" },
+        { name: "Instalacja", pathname: "/docs/guide/install" },
+      ],
       description: "Instalacja startera",
       locale: "pl-PL",
       path: "guide/install.pl-PL.mdx",

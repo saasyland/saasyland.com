@@ -6,6 +6,8 @@ import { toScriptJson } from "~/src/lib/script-json"
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 
+export const NOFOLLOW = "nofollow"
+
 export const ROBOTS = {
   FULL_PREVIEWS: "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   NOINDEX: "noindex",
@@ -45,6 +47,23 @@ const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
   "pt-BR": " – ",
   "uk-UA": " – ",
 }
+
+export const SEARCH_SNIPPET_COLUMNS = {
+  DESCRIPTION: 155,
+  TITLE: 60,
+} as const
+
+const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF60]/u
+
+const WIDE_CHARACTER_COLUMNS = 2
+
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+
+export const snippetColumns = (text: string): number =>
+  Array.from(GRAPHEMES.segment(text), ({ segment }) => (WIDE_CHARACTER.test(segment) ? WIDE_CHARACTER_COLUMNS : 1)).reduce(
+    (columns, width) => columns + width,
+    0,
+  )
 
 export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.replace("-", "_")
 
@@ -225,7 +244,20 @@ export const SCHEMA_AVAILABILITY = {
   IN_STOCK: `${SCHEMA_CONTEXT}/InStock`,
 } as const
 
+export const SCHEMA_ITEM_CONDITION = {
+  NEW: `${SCHEMA_CONTEXT}/NewCondition`,
+} as const
+
+export const SCHEMA_RETURN_POLICY = {
+  FINITE_RETURN_WINDOW: `${SCHEMA_CONTEXT}/MerchantReturnFiniteReturnWindow`,
+  FREE_RETURN: `${SCHEMA_CONTEXT}/FreeReturn`,
+  FULL_REFUND: `${SCHEMA_CONTEXT}/FullRefund`,
+} as const
+
+export const ORGANIZATION_ID = `${APP_URL}/#organization`
+
 export const ORGANIZATION: StructuredDataNode = {
+  "@id": ORGANIZATION_ID,
   "@type": "Organization",
   email: CONTACT_EMAIL,
   logo: {
@@ -238,6 +270,29 @@ export const ORGANIZATION: StructuredDataNode = {
   sameAs: [APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL],
   url: APP_URL,
 }
+
+export interface BreadcrumbItem {
+  readonly name: string
+  readonly pathname: string
+}
+
+export const breadcrumbList = ({
+  baseUrl,
+  items,
+  locale,
+}: {
+  readonly baseUrl: string
+  readonly items: readonly BreadcrumbItem[]
+  readonly locale: SupportedLocale
+}): StructuredDataNode => ({
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(({ name, pathname }, index) => ({
+    "@type": "ListItem",
+    item: localizedUrl({ baseUrl, locale, pathname }),
+    name,
+    position: index + 1,
+  })),
+})
 
 export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string } => ({
   __html: toScriptJson(data),

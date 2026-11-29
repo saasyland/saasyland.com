@@ -126,7 +126,7 @@ bun run orders:backfill:production
 
 ## Суми старіших замовлень [#amounts-of-older-orders]
 
-Міграція `20261126155255_lively_black_tarantula.sql` додала до копії `order` стовпці `subtotal_amount`, `net_amount` і `refunded_tax_amount`, які [ціна підвищення плану](/docs/features/licences#upgrades) підсумовує замість запиту до Polar. Нові вебхуки заповнюють їх, а замовлення, скопійоване до міграції, має їх порожніми, доки Polar не надішле його знову; доти ціна підвищення плану читає це замовлення з Polar. Заповніть їх як крок розгортання, щойно `bun run deploy:preview` або `bun run deploy:production` застосує міграцію й розгорне Worker, що заповнює нові копії:
+Міграція `20261126155255_lively_black_tarantula.sql` додала до копії `order` стовпці `subtotal_amount`, `net_amount` і `refunded_tax_amount`, які [ціна переходу на вищий пакет](/docs/features/licences#upgrades) підсумовує замість запиту до Polar. Нові вебхуки заповнюють їх, а замовлення, скопійоване до міграції, має їх порожніми, доки Polar не надішле його знову; доти ціна підвищення плану читає це замовлення з Polar. Заповніть їх як крок розгортання, щойно `bun run deploy:preview` або `bun run deploy:production` застосує міграцію й розгорне Worker, що заповнює нові копії:
 
 ```sh
 bunx wrangler login

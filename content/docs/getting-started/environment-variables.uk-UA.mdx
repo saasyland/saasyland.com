@@ -3,7 +3,7 @@ title: "Змінні середовища"
 description: "Ключі з .env.example і те, звідки їх зчитує кожне середовище."
 ---
 
-Скопіюйте шаблон для середовища, з яким працюєте. `.env.development`, `.env.preview` і `.env.production` ігноруються Git; `.env.test` закомічено з фіктивними значеннями для тестів та ізольованого preview.
+Скопіюйте шаблон для середовища, з яким працюєте. `.env.development`, `.env.preview` і `.env.production` Git ігнорує; `.env.test` закомічено з фіктивними значеннями для тестів та ізольованого preview.
 
 ```sh
 cp .env.example .env.development
@@ -21,14 +21,14 @@ openssl rand -base64 48
 | `POLAR_SERVER`                                                                  | `sandbox` для розробки та preview, `production` для продакшну                                    |
 | `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Доступ до API Polar і організація для ліцензійних ключів та замовлень                            |
 | `POLAR_WEBHOOK_SECRET`                                                          | Перевіряє вебхуки Polar на `/api/auth/polar/webhooks`                                            |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Продукти Polar для трьох тарифів оформлення замовлення                                           |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Доступ до HTTP API D1 для Drizzle Studio та інтроспекції; застосунок використовує прив'язку `DB` |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Продукти Polar для трьох пакетів, доступних до оплати                                            |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Доступ до HTTP API D1 для Drizzle Studio та інтроспекції; застосунок використовує прив’язку `DB` |
 
 Середовища `development`, `preview` і `production` у `wrangler.jsonc` вимагають усіх наведених вище ключів як секретів (`secrets.required`). Серверний код зчитує їх через `import { env } from "cloudflare:workers"`. Жоден із них не має префікса `VITE_`, бо Vite відкриває такі значення браузеру. `.env.example` перелічує ключі блоками, по одному на модуль, у тому самому порядку, що й `secrets.required`, а `src/__test__/wrangler.test.ts` не проходить, коли вони відрізняються.
 
-`.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` дає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп'ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
+`.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` призначає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп’ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
 
-`AFFONSO_PROGRAM_ID` не є секретом і відсутній у `.env.example`. Це публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, тому це змінна Worker у `vars` у `wrangler.jsonc`, яку задають лише для середовища, що приймає справжні платежі; `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" />. Див. [Відкриття програми](/docs/features/affiliates#opening-the-programme).
+`AFFONSO_PROGRAM_ID` не є секретом і відсутній у `.env.example`. Це публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, тому це змінна Worker у `vars` у `wrangler.jsonc`, яку задають лише для середовища, що приймає справжні платежі: `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" />. Див. [Відкриття програми](/docs/features/affiliates#opening-the-programme).
 
 ## Значення в коді
 
@@ -43,7 +43,7 @@ openssl rand -base64 48
 - GitHub і Google: <RepositoryFact name="oauthCallbackUrls" />.
 - Вебхуки Polar: `https://<host>/api/auth/polar/webhooks`, підписані `POLAR_WEBHOOK_SECRET`. [Налаштування Polar](/docs/getting-started/polar-setup) перелічує події, продукти, прапорець згоди й області доступу токена, а `bun run polar:verify:<environment>` їх перевіряє.
 
-## Пов'язані посібники
+## Пов’язані посібники
 
-- [Середовища та прив'язки](/docs/tooling/environment)
+- [Середовища та прив’язки](/docs/tooling/environment)
 - [Довідник із середовища](/docs/reference/environment)

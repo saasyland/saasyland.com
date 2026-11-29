@@ -89,6 +89,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: vp exec wrangler deploy --config dist/server/wrangler.json
 
+      - name: Check the live site
+        if: ${{ !inputs.upload }}
+        run: bun scripts/verify-deployment.ts "$DEPLOY_TARGET"
+
       - name: Upload Worker version
         if: inputs.upload
         env:

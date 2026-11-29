@@ -8,7 +8,7 @@ import { expect, test } from "../fixtures/auth"
 import validations from "../../messages/en-US/auth.validations.json" with { type: "json" }
 
 const VALID_PASSWORD = "correct horse battery staple"
-const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min}", String(PASSWORD_MIN_LENGTH))
+const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min, number}", String(PASSWORD_MIN_LENGTH))
 
 const continueTyping = async (field: Locator, text: string): Promise<void> => {
   await field.focus()

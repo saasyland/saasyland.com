@@ -20,5 +20,5 @@
     "intermediate": "Intermédiaire",
     "advanced": "Avancé"
   },
-  "more": "{count, plural, one {+ # autre leçon} other {+ # autres leçons}}"
+  "more": "{count, plural, one {+ # autre leçon} other {+ # autres leçons}}"
 }

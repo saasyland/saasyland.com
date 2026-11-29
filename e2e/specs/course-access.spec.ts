@@ -49,7 +49,7 @@ test.describe("course access through a licence", () => {
     await appPage.waitForAppReady()
 
     const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-    await expect(navigation.getByText(/^\d+ of \d+ lessons completed$/u)).toBeAttached()
+    await expect(navigation.getByText(/^\d+\sof \d+\slessons completed$/u)).toBeAttached()
     await navigation.getByRole("link", { name: "Courses", exact: true }).click()
 
     await expect(page).toHaveURL(ROUTES.COURSES)

@@ -4,7 +4,7 @@
     "description": "Jak program partnerski SaaSy Land wypłaca prowizje, jak rejestrowane są polecenia i jak możesz samodzielnie sprawdzić każdą sprzedaż."
   },
   "title": "Program partnerski.",
-  "lastUpdated": "Ostatnia aktualizacja: 17 listopada 2026",
+  "lastUpdated": "Ostatnia aktualizacja: 17 listopada 2026",
   "description": "{program, select, available {Polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.} other {Gdy program wystartuje, polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.}} Kliknięcia, zamówienia, zwroty i wypłaty rejestruje Affonso, niezależna platforma afiliacyjna, więc każdą liczbę możesz sprawdzić samodzielnie.",
   "sections": {
     "commission": {
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Jak rejestrujemy polecenia.",
-      "body": "Twój link może prowadzić do dowolnej strony SaaSy Land, na przykład saasyland.com/?via=twoja-nazwa. Gdy ktoś go otworzy, Affonso rejestruje kliknięcie i zapisuje w przeglądarce tej osoby plik cookie polecenia na {cookieDays} dni. Każde zamówienie, które ta osoba złoży w tym czasie, zostaje przypisane Tobie, ponieważ proces zakupu dołącza polecenie do zamówienia w Polarze. Jeśli później otworzy link innego partnera, liczy się najnowszy link."
+      "body": "Twój link może prowadzić do dowolnej strony SaaSy Land, na przykład saasyland.com/?via=twoja-nazwa. Gdy ktoś go otworzy, Affonso rejestruje kliknięcie i zapisuje w przeglądarce tej osoby plik cookie polecenia na {cookieDays, number} dni. Każde zamówienie, które ta osoba złoży w tym czasie, zostaje przypisane Tobie, ponieważ proces zakupu dołącza polecenie do zamówienia w Polarze. Jeśli później otworzy link innego partnera, liczy się najnowszy link."
     },
     "verification": {
       "title": "Liczby, które możesz sprawdzić.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Wypłaty.",
-      "body": "Każda prowizja czeka na zatwierdzenie przez {holdDays} dni, aby wcześniej zostały rozliczone zwroty i większość sporów dotyczących płatności, a następnie zostaje zatwierdzona. Zatwierdzone prowizje są wypłacane co miesiąc przez Affonso, przez PayPal lub przelewem bankowym, gdy Twoje saldo osiągnie {minimumPayout}. Ewentualne opłaty pobierane przez Twój bank lub PayPal za przyjęcie płatności ponosisz Ty."
+      "body": "Każda prowizja czeka na zatwierdzenie przez {holdDays, number} dni, aby wcześniej zostały rozliczone zwroty i większość sporów dotyczących płatności, a następnie zostaje zatwierdzona. Zatwierdzone prowizje są wypłacane co miesiąc przez Affonso, przez PayPal lub przelewem bankowym, gdy Twoje saldo osiągnie {minimumPayout}. Ewentualne opłaty pobierane przez Twój bank lub PayPal za przyjęcie płatności ponosisz Ty."
     },
     "refunds": {
       "title": "Zwroty i obciążenia zwrotne.",

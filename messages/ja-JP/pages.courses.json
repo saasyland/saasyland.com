@@ -15,7 +15,7 @@
     "previews": "{count, plural, =0 {無料レッスンなし} other {無料レッスン#件}}",
     "recorded": "{total, plural, other {#レッスン}}中{recorded, number}レッスンが公開済み",
     "recordingNow": "収録中",
-    "progress": "{total}件中{completed}件完了",
+    "progress": "{total, number}件中{completed, number}件完了",
     "view": "コースを見る"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "コース",
     "curriculum": "カリキュラム",
-    "progress": "{total}レッスン中{completed}レッスンが完了",
+    "progress": "{total, number}レッスン中{completed, number}レッスンが完了",
     "start": "コースを始める",
     "continue": "{title}の続きから",
     "unlock": {
@@ -67,7 +67,7 @@
         "title": "このレッスンは{offer}に含まれます",
         "body": "{offer}では、ここにあるすべてのコースのすべてのレッスンを視聴できます。進捗は視聴中に保存されます。",
         "cta": "{offer}を入手",
-        "price": "{offer} · {price}（買い切り）",
+        "price": "{offer} · {price}（買い切り）",
         "signIn": "{offer}をお持ちですか？<link>ログイン</link>"
       },
       "confirm": {

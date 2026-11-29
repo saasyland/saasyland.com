@@ -25,7 +25,7 @@
     "options": {
       "search": "選択肢を検索",
       "none": "一致する選択肢はありません。",
-      "summary": "{count}件選択中"
+      "summary": "{count, number}件選択中"
     },
     "range": {
       "min": "最小",
@@ -81,8 +81,8 @@
   },
   "pagination": {
     "rowsPerPage": "1ページの行数",
-    "range": "{total}件中{from}〜{to}件",
-    "page": "{total}ページ中{current}ページ",
+    "range": "{total, number}件中{from, number}〜{to, number}件",
+    "page": "{total, number}ページ中{current, number}ページ",
     "first": "最初のページ",
     "previous": "前のページ",
     "next": "次のページ",
@@ -94,6 +94,6 @@
   "rows": {
     "header": "並び順",
     "handle": "ドラッグするか矢印キーで順番を変更",
-    "moved": "{total}件中{position}番目に移動しました。"
+    "moved": "{total, number}件中{position, number}番目に移動しました。"
   }
 }

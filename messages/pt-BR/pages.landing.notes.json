@@ -1,7 +1,7 @@
 {
   "title": "Os argumentos técnicos, em público.",
   "cta": "Todos os posts",
-  "readingTime": "{minutes} min de leitura",
+  "readingTime": "{minutes, number} min de leitura",
   "latest": "Mais recentes",
   "read": "Ler o post"
 }

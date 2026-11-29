@@ -11,14 +11,14 @@
   },
   "pending": {
     "title": "Revisa tu bandeja de entrada",
-    "description": "Hemos enviado un correo a <address>{email}</address>. Abre el enlace que contiene y seguirás donde lo dejaste. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}. Si no está en tu bandeja de entrada, revisa la carpeta de spam.",
-    "unverified": "Tu dirección de correo aún no está confirmada, así que hemos enviado un nuevo enlace a <address>{email}</address>. Ábrelo y seguirás donde lo dejaste. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}. Si no está en tu bandeja de entrada, revisa la carpeta de spam.",
-    "askEmail": "Introduce el correo electrónico de tu cuenta y te enviaremos un enlace para confirmarlo. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}.",
+    "description": "Hemos enviado un correo a <address>{email}</address>. Abre el enlace que contiene y seguirás donde lo dejaste. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}. Si no está en tu bandeja de entrada, revisa la carpeta de spam.",
+    "unverified": "Tu dirección de correo aún no está confirmada, así que hemos enviado un nuevo enlace a <address>{email}</address>. Ábrelo y seguirás donde lo dejaste. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}. Si no está en tu bandeja de entrada, revisa la carpeta de spam.",
+    "askEmail": "Introduce el correo electrónico de tu cuenta y te enviaremos un enlace para confirmarlo. El enlace funciona durante {hours, plural, one {# hora} other {# horas}}.",
     "send": "Reenviar el enlace"
   },
   "invalid": {
     "title": "Este enlace ya no funciona",
-    "description": "Ha caducado o ya se ha usado. Enviaremos uno nuevo a <address>{email}</address>, y funcionará durante {hours, plural, one {# hora} other {# horas}}.",
+    "description": "Ha caducado o ya se ha usado. Enviaremos uno nuevo a <address>{email}</address>, y funcionará durante {hours, plural, one {# hora} other {# horas}}.",
     "askEmail": "Ha caducado o ya se ha usado. Introduce el correo electrónico de tu cuenta y te enviaremos uno nuevo.",
     "send": "Enviar un enlace nuevo"
   },

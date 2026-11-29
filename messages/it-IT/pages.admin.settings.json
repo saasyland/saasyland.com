@@ -20,7 +20,7 @@
     "description": "Il logo dell’azienda. Le immagini PNG e WebP mantengono lo sfondo trasparente.",
     "file": "Immagine",
     "choose": "Scegli un’immagine",
-    "hint": "{types}, fino a {max, number} MB. Viene ridimensionato per rientrare in {side} × {side} pixel, mantenendo proporzioni e trasparenza.",
+    "hint": "{types}, fino a {max, number} MB. Viene ridimensionato per rientrare in {side, number, ::group-off} × {side, number, ::group-off} pixel, mantenendo proporzioni e trasparenza.",
     "preview": "Logo di {name}",
     "upload": "Carica logo",
     "replace": "Sostituisci logo",

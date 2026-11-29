@@ -10,7 +10,7 @@
   "usage": "Activa la clave con la CLI de SaaSy Land en cada dispositivo en el que desarrolles. Mantén la clave en privado.",
   "commands": {
     "activate": "Activa la clave en este dispositivo. Pega la clave cuando la CLI te la pida; no se muestra mientras escribes.",
-    "init": "Genera un proyecto en la carpeta {dir}. Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>, así que después ya no se aplica el reembolso de {days} días.",
+    "init": "Genera un proyecto en la carpeta {dir}. Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>, así que después ya no se aplica el reembolso de {days, number} días.",
     "whoami": "Muestra tu paquete, las activaciones en uso y el nombre de este dispositivo.",
     "deactivate": "Libera la activación de este dispositivo y borra la clave de él."
   },
@@ -31,8 +31,8 @@
     "description": "Un pago, actualizaciones de por vida del núcleo y ninguna tarifa por usuario. Todos los paquetes incluyen la CLI; cada tarjeta indica qué funciona ya y qué está en camino.",
     "compare": "Comparar paquetes",
     "notice": {
-      "consent": "Pagas en Polar, nuestro Merchant of Record. En la página de pago marcas una casilla para que te suministremos la licencia de inmediato, con lo que tu derecho de desistimiento de {days} días termina en cuanto se emite tu clave.",
-      "refund": "Mientras no generes ningún proyecto ni abras una lección de pago, puedes obtener un reembolso completo en un plazo de {days} días. Consulta la <refunds>Política de reembolsos</refunds>.",
+      "consent": "Pagas en Polar, nuestro Merchant of Record. En la página de pago marcas una casilla para que te suministremos la licencia de inmediato, con lo que tu derecho de desistimiento de {days, number} días termina en cuanto se emite tu clave.",
+      "refund": "Mientras no generes ningún proyecto ni abras una lección de pago, puedes obtener un reembolso completo en un plazo de {days, number} días. Consulta la <refunds>Política de reembolsos</refunds>.",
       "agreement": "Al continuar, aceptas las <terms>Condiciones de servicio</terms> y la <licence>Licencia Comercial</licence>.",
       "english": "La página de pago se abre en inglés."
     },
@@ -48,7 +48,7 @@
     "description": "Lo que has pagado por {from} cuenta para {tier}, así que solo pagas la diferencia, una vez.",
     "period": "pago único",
     "breakdown": "{tier} te cuesta {price}, menos los {credit} que has pagado por tu licencia.",
-    "key": "Tu clave sigue siendo la misma y después activa hasta {to, plural, one {# dispositivo} other {# dispositivos}} en lugar de {from}.",
+    "key": "Tu clave sigue siendo la misma y después activa hasta {to, plural, one {# dispositivo} other {# dispositivos}} en lugar de {from}.",
     "cta": "Mejorar a {tier}",
     "link": "Mejorar a {tier}"
   },
@@ -72,7 +72,7 @@
   "setup": {
     "title": "Primeros pasos",
     "description": "Cada paso se marca solo en cuanto lo completas.",
-    "progress": "{done} de {total} completados",
+    "progress": "{done, number} de {total, number} completados",
     "done": "Hecho",
     "todo": "Pendiente",
     "steps": {
@@ -87,15 +87,15 @@
       },
       "init": {
         "title": "Generar tu primer proyecto",
-        "body": "Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>: a partir de ahí ya no se aplica el reembolso de {days} días."
+        "body": "Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>: a partir de ahí ya no se aplica el reembolso de {days, number} días."
       }
     }
   },
   "activations": {
     "title": "Dispositivos",
     "description": "Cada dispositivo en el que activas la clave ocupa una activación. Libérala cuando dejes de usar ese dispositivo.",
-    "count": "{used} de {limit} en uso",
-    "unlimited": "{used} en uso",
+    "count": "{used, number} de {limit, number} en uso",
+    "unlimited": "{used, number} en uso",
     "none": "Ningún dispositivo ha utilizado esta clave todavía.",
     "activated": "Activado el {date}",
     "deactivate": "Liberar esta activación",

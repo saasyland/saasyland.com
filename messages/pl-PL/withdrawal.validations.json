@@ -1,8 +1,8 @@
 {
   "nameRequired": "Imię i nazwisko jest wymagane.",
-  "nameMaxLength": "Imię i nazwisko nie może być dłuższe niż {max} znaków.",
+  "nameMaxLength": "Imię i nazwisko nie może być dłuższe niż {max, number} znaków.",
   "emailInvalid": "Wprowadź poprawny adres e-mail.",
-  "emailMaxLength": "Adres e-mail nie może być dłuższy niż {max} znaków.",
+  "emailMaxLength": "Adres e-mail nie może być dłuższy niż {max, number} znaków.",
   "referenceRequired": "Numer zamówienia jest wymagany.",
-  "referenceMaxLength": "Numer zamówienia nie może być dłuższy niż {max} znaków."
+  "referenceMaxLength": "Numer zamówienia nie może być dłuższy niż {max, number} znaków."
 }

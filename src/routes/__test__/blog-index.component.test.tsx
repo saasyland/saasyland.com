@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { GUIDE, createBlogRouter, renderBlog, routers, section, useBlogTestEnvironment } from "~/src/routes/__test__/fixtures/blog-router"
@@ -177,7 +177,7 @@ describe("searching, filtering and sorting the blog", () => {
       `${pagesBlogMessages.tags[BLOG_TAG.RELEASE]}1`,
       `${pagesBlogMessages.tags[BLOG_TAG.SAAS]}1`,
     ])
-    await user.click(topics.getByRole("radio", { name: `${pagesBlogMessages.tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(topics.getByRole("radio", { name: nameMatching(`${pagesBlogMessages.tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(archiveRows()).toStrictEqual(["polar-vs-stripe"])
@@ -319,7 +319,7 @@ describe("the server-rendered blog index", () => {
       ARCHIVE.map(({ title }) => rows.indexOf(`>${title}</a>`)).toSorted((first, second) => first - second),
     )
     expect(html).toContain('value=""')
-    expect(html).toContain("3 posts")
+    expect(matchedText(html)).toContain("3 posts")
     expect(html).not.toContain(archiveMessages.activeFilters)
     expect(html).toMatch(/aria-checked="true"[^>]*>All topics/u)
   })

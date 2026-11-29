@@ -10,13 +10,20 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
-import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER, SCAFFOLD_TARGET } from "~/src/data/cli"
+import {
+  CLI_GENERATION_VALUES,
+  CLI_INIT_COMMAND,
+  CLI_TEMPLATE_SUPPORT,
+  PACKAGE_MANAGER,
+  SCAFFOLD_DIR,
+  SCAFFOLD_TARGET,
+} from "~/src/data/cli"
 import { TIER_FEATURES, TIER_PRICES, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import {
   ANGULARPROJECTS_FACTS,
@@ -69,6 +76,8 @@ import stackMessages from "~/messages/en-US/stack.json"
 import { APP_GITHUB_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
+const NO_BREAK_SPACE = "\u00A0"
+
 const GENERATED_STACK = [CHOICE.FRAMEWORK, CHOICE.LIBRARY, CHOICE.DEPLOYMENT] as const
 
 const ADMIN_SECTION_NAMES = new Intl.ListFormat(I18N.DEFAULT_LOCALE).format(
@@ -81,17 +90,20 @@ const withoutMarkup = (message: string): string =>
   createTranslator({ locale: "en-US", messages: { message } }).markup("message", { accent: (chunks) => chunks })
 
 const withFacts = (message: string): string =>
-  createTranslator({ locale: "en-US", messages: { message } })("message", {
+  createTranslator({ locale: "en-US", messages: { message } }).markup("message", {
     ...REPOSITORY_FACTS,
     ...COURSE_PLATFORM_VALUES,
     ...CLI_GENERATION_VALUES,
     ...TIER_SUPPORT_VALUES,
     authCost: new Intl.NumberFormat(I18N.DEFAULT_LOCALE, CURRENCY_FORMAT).format(AUTH_COST_PER_USER),
     billing: BILLING_GENERATION,
+    command: () => CLI_INIT_COMMAND,
     days: REFUND_TERMS.WITHDRAWAL_DAYS,
     firstRevenue: new Intl.NumberFormat(I18N.DEFAULT_LOCALE, CURRENCY_FORMAT).format(FIRST_REVENUE_MILESTONE),
     sections: ADMIN_SECTION_NAMES,
   })
+
+const factText = (message: string): string => matchedText(withFacts(message))
 
 const regionalText = (element: Element | null): string =>
   [...(element?.querySelectorAll<HTMLElement>(".ppp-text") ?? [])].map(({ dataset }) => dataset["text"]).join("")
@@ -177,7 +189,7 @@ describe("regional pricing", () => {
     const line = screen.getByText((_, element) => element?.tagName === "P" && element.textContent.startsWith("From $249"))
     expect(
       line.textContent.endsWith(
-        ` once · lifetime updates · full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days before first use`,
+        ` once${NO_BREAK_SPACE}· lifetime updates${NO_BREAK_SPACE}· full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days before first use`,
       ),
     ).toBe(true)
     expect(line.querySelector(".pv-100")).toHaveTextContent("$249")
@@ -290,7 +302,8 @@ describe("machine limits", () => {
       if (!card) {
         throw new Error(`The ${tier} card is missing`)
       }
-      expect(within(card).getByText(translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }))).toBeVisible()
+      const machines = matchedText(translate("machines", { limit: LICENSE_ACTIVATION_LIMITS[tier] }))
+      expect(within(card).getByText(machines)).toBeVisible()
     }
   })
 
@@ -356,7 +369,7 @@ describe("marketing content and purchase links", () => {
         expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(`${ROUTES.APP.INDEX}?tier=${id}`)}`)
       }
       for (const feature of Object.values(tier.features)) {
-        expect(screen.getAllByText(withFacts(feature)).length).toBeGreaterThan(0)
+        expect(screen.getAllByText(factText(feature)).length).toBeGreaterThan(0)
       }
     }
     expect(screen.getAllByText(pricing.recommended)).toHaveLength(1)
@@ -378,7 +391,9 @@ describe("marketing content and purchase links", () => {
         await user.click(trigger)
       }
       expect(trigger).toHaveAttribute("aria-expanded", "true")
-      expect(screen.getByText(withFacts(item.answer))).toBeVisible()
+      const panel = document.querySelector(`[id="${trigger.getAttribute("aria-controls") ?? ""}"]`)
+      expect(panel).toBeVisible()
+      expect(panel).toHaveTextContent(factText(item.answer))
     }
     expect(screen.getByRole("link", { name: english.faq.contact })).toHaveAttribute("href", "mailto:hello@saasyland.com")
     expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
@@ -394,11 +409,11 @@ describe("marketing content and purchase links", () => {
     )
     for (const item of Object.values(english.manifest.items)) {
       expect(screen.getByText(item.label, { selector: "dt" })).toBeVisible()
-      expect(screen.getByText(withFacts(item.body))).toBeVisible()
+      expect(screen.getByText(factText(item.body))).toBeVisible()
     }
     for (const item of Object.values(recordFacts.items)) {
-      expect(screen.getByText(withFacts(item.claim), { selector: "dt" })).toBeVisible()
-      expect(screen.getByText(withFacts(item.evidence))).toBeVisible()
+      expect(screen.getByText(factText(item.claim), { selector: "dt" })).toBeVisible()
+      expect(screen.getByText(factText(item.evidence))).toBeVisible()
     }
     expect(screen.getByText(REPOSITORY_FACTS.coverageCommand)).toBeInTheDocument()
     expect(
@@ -413,7 +428,7 @@ describe("marketing content and purchase links", () => {
     renderSection(<CompareSection />)
     for (const item of Object.values(english.compare.options)) {
       expect(screen.getByText(item.title)).toBeVisible()
-      expect(screen.getByText(withFacts(item.body))).toBeVisible()
+      expect(screen.getByText(factText(item.body))).toBeVisible()
     }
     for (const item of Object.values(english.compare.dimensions)) {
       expect(screen.getByText(item.label)).toBeVisible()
@@ -439,7 +454,10 @@ describe("marketing content and purchase links", () => {
     fireEvent.mouseEnter(card)
     expect(card).toHaveClass("group")
     expect(glowOf(card)).toBeInTheDocument()
-    expect(screen.getByText(english.line.stations.auth.body)).toHaveClass("text-muted-foreground", "group-hover:text-foreground")
+    expect(screen.getByText(matchedText(english.line.stations.auth.body))).toHaveClass(
+      "text-muted-foreground",
+      "group-hover:text-foreground",
+    )
     const grid = container.querySelector(".grid.gap-px")
     if (!grid) {
       throw new Error("Foundation grid is missing")
@@ -449,7 +467,9 @@ describe("marketing content and purchase links", () => {
       expect(glowOf(card)).toBeNull()
     })
   })
+})
 
+describe("closing call to action", () => {
   it("gives each closing call to action its intended destination", () => {
     const { container } = renderSection(
       <>
@@ -462,7 +482,11 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", "#pricing")
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).some((link) => link.getAttribute("href") === "#cli")).toBe(true)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
-    expect(screen.getByText(withFacts(english.gate.assurance))).toBeVisible()
+    const assurance = factText(english.gate.assurance)
+    const closing = screen.getByText((_, element) => element?.tagName === "P" && matchedText(element.textContent) === assurance)
+    expect(closing).toBeVisible()
+    expect(closing.querySelector("code")).toHaveTextContent(CLI_INIT_COMMAND)
+    expect(closing.querySelector("code .inline-block")).toHaveTextContent(SCAFFOLD_DIR)
     const stack = screen.getByRole("region", { name: english.stack.title })
     expect(within(stack).getAllByText("Cloudflare")).toHaveLength(2)
     expect(container.querySelector('linearGradient[id="accent-stroke-manifesto"]')).toBeInTheDocument()
@@ -493,8 +517,8 @@ describe("customer cases", () => {
       const meta = `${english.cases.status[product.status]}·${item.kind}`
 
       expect(within(card).getByText((_, element) => element?.tagName === "P" && element.textContent === meta)).toBeVisible()
-      expect(within(card).getByText(withFacts(item.body))).toBeVisible()
-      expect(within(card).getByText(item.modules)).toBeVisible()
+      expect(within(card).getByText(factText(item.body))).toBeVisible()
+      expect(within(card).getByText(matchedText(item.modules))).toBeVisible()
     }
   })
 
@@ -595,7 +619,7 @@ describe("positioning in the CLI section and beside the tiers", () => {
     }
     expect(within(others).getAllByRole("listitem")).toHaveLength(2)
     expect(within(others).getByRole("heading", { name: pricingFacts.free.title })).toBeVisible()
-    expect(within(others).getByText(withFacts(pricingFacts.free.body))).toBeVisible()
+    expect(within(others).getByText(factText(pricingFacts.free.body))).toBeVisible()
     expect(within(others).getByRole("link", { name: pricingFacts.free.cta })).toHaveAttribute("href", APP_GITHUB_URL)
     expect(within(others).getByText(pricingFacts.free.period).previousElementSibling).toHaveTextContent(
       new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(0),

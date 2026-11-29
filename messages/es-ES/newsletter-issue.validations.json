@@ -1,6 +1,6 @@
 {
   "defaultLocaleRequired": "Escribe el texto en inglés: es el que se usa en los idiomas sin traducción.",
   "translationIncomplete": "Escribe en este idioma tanto el asunto como el cuerpo, o deja los dos vacíos.",
-  "subjectTooLong": "El asunto admite como máximo {max} caracteres.",
-  "bodyTooLong": "El cuerpo admite como máximo {max} caracteres."
+  "subjectTooLong": "El asunto admite como máximo {max, number} caracteres.",
+  "bodyTooLong": "El cuerpo admite como máximo {max, number} caracteres."
 }

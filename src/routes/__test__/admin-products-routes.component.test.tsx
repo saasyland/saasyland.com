@@ -28,6 +28,8 @@ import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import productsMessages from "~/messages/en-US/pages.admin.products.json"
 import { routeTree } from "~/src/routeTree.gen"
 
+const NO_BREAK_SPACE = "\u00A0"
+
 const { headers, statusLabels } = productsMessages.table
 
 const CORE = adminPolarProduct()
@@ -222,7 +224,7 @@ describe("admin products export", () => {
     })
     expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 5)).toStrictEqual([
       `﻿${[headers.product, headers.prices, headers.licenseKeys, headers.status, headers.sales, headers.revenue, headers.polar].join(",")}`,
-      ["Core", "249.00 USD", "Up to 3 machines", statusLabels.public, "2", "498.00 USD", CORE.polarUrl].join(","),
+      ["Core", "249.00 USD", `Up to 3${NO_BREAK_SPACE}machines`, statusLabels.public, "2", "498.00 USD", CORE.polarUrl].join(","),
       [
         "Team plan",
         "19.00 USD per month; 17.00 EUR per month",
@@ -233,7 +235,15 @@ describe("admin products export", () => {
         PLAN.polarUrl,
       ].join(","),
       ["Tip jar", '"Pay what you want, from 5.00 USD"', "", statusLabels.draft, "0", "", TIP.polarUrl].join(","),
-      ["Seats", "Per seat (USD) every 3 months", "", statusLabels.archived, "2", "25000 JPY; 0.00 USD", SEATS.polarUrl].join(","),
+      [
+        "Seats",
+        `Per seat (USD) every 3${NO_BREAK_SPACE}months`,
+        "",
+        statusLabels.archived,
+        "2",
+        "25000 JPY; 0.00 USD",
+        SEATS.polarUrl,
+      ].join(","),
     ])
   })
 })

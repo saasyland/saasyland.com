@@ -37,8 +37,8 @@
     "empty": "No issues sent yet",
     "emptyDescription": "Write the first issue with New issue. It goes to every confirmed subscriber.",
     "notSent": "Still sending",
-    "recipients": "{sent, number} of {recipients, number}",
-    "locales": "{count, plural, one {# language} other {# languages}}",
+    "recipients": "{sent, number} of {recipients, number}",
+    "locales": "{count, plural, one {# language} other {# languages}}",
     "menu": "Actions for {subject}",
     "resume": "Resume sending",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Sent"
     },
     "feedback": {
-      "sent": "Sent to {count, plural, one {# subscriber} other {# subscribers}}.",
+      "sent": "Sent to {count, plural, one {# subscriber} other {# subscribers}}.",
       "busy": "This issue is already being sent. Its progress shows under Issues."
     }
   }

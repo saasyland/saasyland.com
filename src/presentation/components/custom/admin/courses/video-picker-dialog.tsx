@@ -15,6 +15,8 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { formatClock } from "~/src/lib/duration"
 
 import {
@@ -110,7 +112,9 @@ const VideoRow = ({ isCurrent, isPending, onUse, video }: VideoRowProps): JSX.El
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-foreground">{video.title}</p>
         <p className="text-spec text-muted-foreground tabular-nums">
-          {formatClock(video.durationMs)} · {video.width}×{video.height}
+          {formatClock(video.durationMs)}
+          {TEXT_SEPARATOR}
+          {video.width}×{video.height}
         </p>
       </div>
       <div className="flex items-center gap-1">

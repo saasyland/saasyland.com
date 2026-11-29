@@ -31,9 +31,9 @@
   "chart": {
     "range": {
       "label": "Período",
-      "7d": "7 dias",
-      "30d": "30 dias",
-      "12m": "12 meses"
+      "7d": "7 dias",
+      "30d": "30 dias",
+      "12m": "12 meses"
     }
   }
 }

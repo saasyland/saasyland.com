@@ -37,7 +37,7 @@
     "tests": {
       "label": "Fichiers de tests",
       "value": "{testFiles, number}",
-      "note": "Dans le code de ce site, plus {e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}."
+      "note": "Dans le code de ce site, plus {e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}."
     },
     "types": {
       "label": "Typage",

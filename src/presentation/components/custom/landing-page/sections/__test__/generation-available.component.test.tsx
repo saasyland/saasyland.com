@@ -52,6 +52,7 @@ const plain = (message: string): string =>
     accent: (chunks: string) => chunks,
     billing: BILLING_GENERATION,
     code: (chunks: string) => chunks,
+    command: () => CLI_INIT_COMMAND,
     strong: (chunks: string) => chunks,
   })
 

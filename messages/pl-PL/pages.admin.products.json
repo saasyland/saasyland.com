@@ -34,12 +34,12 @@
       "none": "Brak ceny"
     },
     "recurrence": {
-      "day": "{count, plural, one {{price} dziennie} few {{price} co # dni} many {{price} co # dni} other {{price} co # dnia}}",
-      "week": "{count, plural, one {{price} tygodniowo} few {{price} co # tygodnie} many {{price} co # tygodni} other {{price} co # tygodnia}}",
-      "month": "{count, plural, one {{price} miesięcznie} few {{price} co # miesiące} many {{price} co # miesięcy} other {{price} co # miesiąca}}",
-      "year": "{count, plural, one {{price} rocznie} few {{price} co # lata} many {{price} co # lat} other {{price} co # roku}}"
+      "day": "{count, plural, one {{price} dziennie} few {{price} co # dni} many {{price} co # dni} other {{price} co # dnia}}",
+      "week": "{count, plural, one {{price} tygodniowo} few {{price} co # tygodnie} many {{price} co # tygodni} other {{price} co # tygodnia}}",
+      "month": "{count, plural, one {{price} miesięcznie} few {{price} co # miesiące} many {{price} co # miesięcy} other {{price} co # miesiąca}}",
+      "year": "{count, plural, one {{price} rocznie} few {{price} co # lata} many {{price} co # lat} other {{price} co # roku}}"
     },
-    "machines": "{count, plural, one {Do # urządzenia} few {Do # urządzeń} many {Do # urządzeń} other {Do # urządzenia}}",
+    "machines": "{count, plural, one {Do # urządzenia} few {Do # urządzeń} many {Do # urządzeń} other {Do # urządzenia}}",
     "unlimitedMachines": "Dowolna liczba urządzeń",
     "noLicenseKey": "Bez klucza licencyjnego",
     "noRevenue": "Nic nie zapłacono",

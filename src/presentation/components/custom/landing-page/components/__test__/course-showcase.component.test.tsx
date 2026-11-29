@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ACCESS_TEST_MESSAGES, COURSE_ACCESS_TEST_NAMES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -278,7 +278,7 @@ describe("course showcase data", () => {
     expect(within(account).queryByText(meta.access.preview)).toBeNull()
     expect(screen.queryByRole("link", { name: /Billing/u })).toBeNull()
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
-    expect(screen.getByRole("link", { name: "+ 5 more lessons" })).toHaveAttribute("href", "/courses/code-walkthrough")
+    expect(screen.getByRole("link", { name: nameMatching("+ 5 more lessons") })).toHaveAttribute("href", "/courses/code-walkthrough")
     expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", "")
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
@@ -410,7 +410,10 @@ describe("course showcase lessons", () => {
       "href",
       "/courses/empty-folder-to-production/lesson-0",
     )
-    expect(screen.getByRole("link", { name: "+ 17 more lessons" })).toHaveAttribute("href", "/courses/empty-folder-to-production")
+    expect(screen.getByRole("link", { name: nameMatching("+ 17 more lessons") })).toHaveAttribute(
+      "href",
+      "/courses/empty-folder-to-production",
+    )
   })
 })
 

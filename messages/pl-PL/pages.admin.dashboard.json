@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Przegląd",
-    "description": "Sprzedaż, rejestracje, postępy w nauce i najnowsze konta – prosto z Twojej bazy danych."
+    "description": "Sprzedaż, rejestracje, postępy w nauce i najnowsze konta – prosto z Twojej bazy danych."
   },
   "users": {
     "title": "Najnowsi użytkownicy",
@@ -31,9 +31,9 @@
   "chart": {
     "range": {
       "label": "Okres",
-      "7d": "7 dni",
-      "30d": "30 dni",
-      "12m": "12 miesięcy"
+      "7d": "7 dni",
+      "30d": "30 dni",
+      "12m": "12 miesięcy"
     }
   }
 }

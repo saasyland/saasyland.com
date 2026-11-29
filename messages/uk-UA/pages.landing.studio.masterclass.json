@@ -20,5 +20,5 @@
     "intermediate": "Середній",
     "advanced": "Просунутий"
   },
-  "more": "{count, plural, one {+ ще # урок} few {+ ще # уроки} many {+ ще # уроків} other {+ ще # уроку}}"
+  "more": "{count, plural, one {+ ще # урок} few {+ ще # уроки} many {+ ще # уроків} other {+ ще # уроку}}"
 }

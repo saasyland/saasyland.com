@@ -11,6 +11,7 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { TIER_PRICES } from "~/src/data/license"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { Price } from "~/src/presentation/components/custom/pricing"
 
@@ -59,17 +60,19 @@ export const GateSection = (): JSX.Element => {
             <span className="text-spec text-muted-foreground">{t("terms")}</span>
           </p>
 
-          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-label text-muted-foreground uppercase">
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-label text-muted-foreground uppercase">
             {BADGES.map((badge) => (
               <li
-                className="flex items-center gap-2.5 before:text-muted-foreground/30 before:content-['·'] first:before:hidden"
+                className="relative after:absolute after:start-full after:w-6 after:text-center after:text-muted-foreground/30 after:content-['·'_/_''] last:after:hidden"
                 key={badge}
               >
                 {t(`badges.${badge}`)}
               </li>
             ))}
           </ul>
-          <p className="mx-auto mt-5 max-w-lg text-body-sm text-pretty text-muted-foreground">{t("assurance", CLI_GENERATION_VALUES)}</p>
+          <p className="mx-auto mt-5 max-w-lg text-body-sm text-pretty text-muted-foreground">
+            {t.rich("assurance", { ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
+          </p>
         </Reveal>
       </div>
     </section>

@@ -1,7 +1,7 @@
 {
   "recommended": "Recomendado",
   "regularPrice": "Preço normal",
-  "machines": "CLI em {limit, plural, one {# máquina} other {# máquinas}} ao mesmo tempo",
+  "machines": "CLI em {limit, plural, one {# máquina} other {# máquinas}} ao mesmo tempo",
   "status": {
     "available": "Disponível agora",
     "arriving": "A caminho"
@@ -37,7 +37,7 @@
         "core": "Tudo do Core",
         "reactprojects": "Acesso vitalício e gratuito ao {reactprojects}",
         "angularprojects": "Acesso vitalício e gratuito ao {angularprojects}",
-        "support": "Suporte prioritário, com resposta em até {supportResponseDays, plural, =1 {um dia útil} other {# dias úteis}}",
+        "support": "Suporte prioritário, com resposta em até {supportResponseDays, plural, =1 {um dia útil} other {# dias úteis}}",
         "course": "O curso em vídeo: da pasta vazia à produção",
         "walkthrough": "Explicação completa do código, módulo por módulo"
       }
@@ -50,7 +50,7 @@
       "cta": "Comprar Agency",
       "features": {
         "complete": "Tudo do Complete",
-        "call": "Uma chamada de arquitetura de {callMinutes, number} minutos incluída",
+        "call": "Uma chamada de arquitetura de {callMinutes, number} minutos incluída",
         "clientProjects": "Projetos de clientes ilimitados, prontos para uso com sua marca",
         "seats": "Assentos de equipe no curso, no {reactprojects} e no {angularprojects}",
         "discord": "Canal privado no Discord, acesso direto ao autor",
@@ -64,7 +64,7 @@
   "trust": {
     "merchant": "A Polar é o Merchant of Record: ela recebe o pagamento e envia o recibo e a fatura com IVA. Comprando para uma empresa? Informe seu número de IVA no checkout.",
     "tax": "Preços em dólares americanos. Na UE, o IVA está incluído; nos Estados Unidos, no Canadá e na Índia, o imposto sobre vendas é adicionado no checkout.",
-    "refund": "Reembolso integral em até {days} dias, antes de gerar um projeto ou abrir uma aula paga. Veja a <refunds>Política de reembolso</refunds>.",
+    "refund": "Reembolso integral em até {days, number} dias, antes de gerar um projeto ou abrir uma aula paga. Veja a <refunds>Política de reembolso</refunds>.",
     "beta": "A CLI está em beta: todas as versões lançadas até agora, e todas as que vierem, estão incluídas."
   }
 }

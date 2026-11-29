@@ -37,16 +37,18 @@ export const CasesSection = (): JSX.Element => {
                 key={product.id}
               >
                 <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label text-muted-foreground uppercase">
-                  <span
-                    aria-hidden
-                    className={cn("size-1.25 shrink-0 rounded-full", {
-                      "bg-muted-foreground/40": product.status === PRODUCT_CASE_STATUS.LATER,
-                      "bg-ring": product.status === PRODUCT_CASE_STATUS.WAITLIST,
-                    })}
-                  />
-                  {t(`status.${product.status}`)}
-                  <span aria-hidden className="text-border">
-                    ·
+                  <span className="flex items-center gap-x-2.5">
+                    <span
+                      aria-hidden
+                      className={cn("size-1.25 shrink-0 rounded-full", {
+                        "bg-muted-foreground/40": product.status === PRODUCT_CASE_STATUS.LATER,
+                        "bg-ring": product.status === PRODUCT_CASE_STATUS.WAITLIST,
+                      })}
+                    />
+                    {t(`status.${product.status}`)}
+                    <span aria-hidden className="text-border">
+                      ·
+                    </span>
                   </span>
                   {t(`items.${product.id}.kind`)}
                 </p>

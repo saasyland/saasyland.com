@@ -11,14 +11,14 @@
   },
   "pending": {
     "title": "Consultez votre boîte de réception",
-    "description": "Nous avons envoyé un e-mail à <address>{email}</address>. Ouvrez le lien qu’il contient pour reprendre là où vous vous étiez arrêté. Le lien reste valable {hours, plural, one {# heure} other {# heures}}. S’il n’est pas dans votre boîte de réception, regardez dans les spams.",
-    "unverified": "Votre adresse e-mail n’est pas encore confirmée : nous avons donc envoyé un nouveau lien à <address>{email}</address>. Ouvrez-le pour reprendre là où vous vous étiez arrêté. Le lien reste valable {hours, plural, one {# heure} other {# heures}}. S’il n’est pas dans votre boîte de réception, regardez dans les spams.",
-    "askEmail": "Saisissez l’adresse e-mail de votre compte et nous vous enverrons un lien pour la confirmer. Le lien reste valable {hours, plural, one {# heure} other {# heures}}.",
+    "description": "Nous avons envoyé un e-mail à <address>{email}</address>. Ouvrez le lien qu’il contient pour reprendre là où vous vous étiez arrêté. Le lien reste valable {hours, plural, one {# heure} other {# heures}}. S’il n’est pas dans votre boîte de réception, regardez dans les spams.",
+    "unverified": "Votre adresse e-mail n’est pas encore confirmée : nous avons donc envoyé un nouveau lien à <address>{email}</address>. Ouvrez-le pour reprendre là où vous vous étiez arrêté. Le lien reste valable {hours, plural, one {# heure} other {# heures}}. S’il n’est pas dans votre boîte de réception, regardez dans les spams.",
+    "askEmail": "Saisissez l’adresse e-mail de votre compte et nous vous enverrons un lien pour la confirmer. Le lien reste valable {hours, plural, one {# heure} other {# heures}}.",
     "send": "Renvoyer le lien"
   },
   "invalid": {
     "title": "Ce lien ne fonctionne plus",
-    "description": "Il a expiré ou a déjà été utilisé. Nous en enverrons un nouveau à <address>{email}</address>, valable {hours, plural, one {# heure} other {# heures}}.",
+    "description": "Il a expiré ou a déjà été utilisé. Nous en enverrons un nouveau à <address>{email}</address>, valable {hours, plural, one {# heure} other {# heures}}.",
     "askEmail": "Il a expiré ou a déjà été utilisé. Saisissez l’adresse e-mail de votre compte et nous vous en enverrons un nouveau.",
     "send": "Envoyer un nouveau lien"
   },

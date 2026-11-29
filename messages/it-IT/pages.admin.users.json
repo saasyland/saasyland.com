@@ -101,7 +101,7 @@
   "profile": {
     "details": "Account",
     "sessions": {
-      "activity": "Accesso il {signedIn, date, date} · ultima attività {time}",
+      "activity": "Accesso il {signedIn, date, date} · ultima attività {time}",
       "description": "Dispositivi su cui {name} ha effettuato l’accesso.",
       "empty": "Nessuna sessione attiva.",
       "feedback": {

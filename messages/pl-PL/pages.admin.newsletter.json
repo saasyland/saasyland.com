@@ -37,8 +37,8 @@
     "empty": "Nie wysłano jeszcze żadnego numeru",
     "emptyDescription": "Napisz pierwszy numer przyciskiem Nowy numer. Trafi do każdego potwierdzonego subskrybenta.",
     "notSent": "W trakcie wysyłki",
-    "recipients": "{sent, number} z {recipients, number}",
-    "locales": "{count, plural, one {# język} few {# języki} many {# języków} other {# języka}}",
+    "recipients": "{sent, number} z {recipients, number}",
+    "locales": "{count, plural, one {# język} few {# języki} many {# języków} other {# języka}}",
     "menu": "Akcje dla numeru {subject}",
     "resume": "Wznów wysyłkę",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Wysłany"
     },
     "feedback": {
-      "sent": "Wysłano do {count, plural, one {# subskrybenta} few {# subskrybentów} many {# subskrybentów} other {# subskrybenta}}.",
+      "sent": "Wysłano do {count, plural, one {# subskrybenta} few {# subskrybentów} many {# subskrybentów} other {# subskrybenta}}.",
       "busy": "Ten numer jest już wysyłany. Postęp widać w zakładce Numery."
     }
   }

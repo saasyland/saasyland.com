@@ -1,8 +1,8 @@
 {
   "nameRequired": "Le nom est requis.",
-  "nameMaxLength": "Le nom ne peut pas dépasser {max} caractères.",
+  "nameMaxLength": "Le nom ne peut pas dépasser {max, number} caractères.",
   "emailInvalid": "Saisissez une adresse e-mail valide.",
-  "emailMaxLength": "L’adresse e-mail ne peut pas dépasser {max} caractères.",
+  "emailMaxLength": "L’adresse e-mail ne peut pas dépasser {max, number} caractères.",
   "referenceRequired": "Le numéro de commande est requis.",
-  "referenceMaxLength": "Le numéro de commande ne peut pas dépasser {max} caractères."
+  "referenceMaxLength": "Le numéro de commande ne peut pas dépasser {max, number} caractères."
 }

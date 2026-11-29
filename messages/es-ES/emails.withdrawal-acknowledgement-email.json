@@ -11,6 +11,6 @@
     "email": "Correo electrónico para este acuse de recibo",
     "submittedAt": "Presentada el"
   },
-  "next": "Comprobamos el pedido y respondemos a esta dirección. Si se aplica el derecho de desistimiento o nuestro reembolso completo antes del primer uso, te devolvemos el importe a través de Polar, con el mismo método de pago que usaste, a más tardar {days} días después de recibir tu desistimiento, y la clave de licencia deja de funcionar.",
+  "next": "Comprobamos el pedido y respondemos a esta dirección. Si se aplica el derecho de desistimiento o nuestro reembolso completo antes del primer uso, te devolvemos el importe a través de Polar, con el mismo método de pago que usaste, a más tardar {days, number} días después de recibir tu desistimiento, y la clave de licencia deja de funcionar.",
   "questions": "¿Tienes preguntas? Responde a este correo o escribe a <mail>{email}</mail>."
 }

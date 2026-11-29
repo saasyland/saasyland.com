@@ -15,8 +15,8 @@
   },
   "archive": {
     "title": "Wszystkie wpisy",
-    "count": "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
-    "matches": "{count, plural, =0 {Brak wyników} one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
+    "count": "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
+    "matches": "{count, plural, =0 {Brak wyników} one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
     "search": "Szukaj we wpisach",
     "clearSearch": "Wyczyść wyszukiwanie",
     "sort": "Sortuj wpisy",
@@ -27,25 +27,25 @@
     },
     "topics": "Filtruj według tematu",
     "allTopics": "Wszystkie tematy",
-    "topic": "{topic}, {count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
+    "topic": "{topic}, {count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
     "empty": "Żaden wpis nie pasuje do tego wyszukiwania i tematu. Spróbuj mniejszej liczby słów albo innego tematu.",
     "showAll": "Pokaż wszystkie wpisy",
     "finder": "Znajdź wpis",
     "filters": "Filtry",
     "activeFilters": "Aktywne filtry",
-    "activeCount": "{count, plural, one {# aktywny} few {# aktywne} many {# aktywnych} other {# aktywnego}}",
+    "activeCount": "{count, plural, one {# aktywny} few {# aktywne} many {# aktywnych} other {# aktywnego}}",
     "clearAll": "Wyczyść wszystko",
     "removeFilter": "Usuń {filter}",
-    "showResults": "{count, plural, =0 {Brak wpisów} one {Pokaż # wpis} few {Pokaż # wpisy} many {Pokaż # wpisów} other {Pokaż # wpisu}}",
+    "showResults": "{count, plural, =0 {Brak wpisów} one {Pokaż # wpis} few {Pokaż # wpisy} many {Pokaż # wpisów} other {Pokaż # wpisu}}",
     "moreTopics": "Pokaż wszystkie tematy ({count, number})",
-    "indexCount": "{shown, number} z {total, number}",
-    "showing": "Wyświetlono {shown, number} z {total, number}",
+    "indexCount": "{shown, number} z {total, number}",
+    "showing": "Wyświetlono {shown, number} z {total, number}",
     "loadMore": "Wczytaj więcej wpisów",
     "pageTitle": "{title}, strona {page, number}",
     "pageHeading": "Wszystkie wpisy, strona {page, number}",
-    "pageLead": "Strona {page, number} z {pages, number} archiwum, od najnowszych: łącznie {total, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}.",
+    "pageLead": "Strona {page, number} z {pages, number} archiwum, od najnowszych: łącznie {total, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}.",
     "pagination": "Strony archiwum",
-    "pageOf": "Strona {page, number} z {pages, number}",
+    "pageOf": "Strona {page, number} z {pages, number}",
     "newer": "Nowsze wpisy",
     "older": "Starsze wpisy"
   },
@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Założyciel SaaSy Land · inżynier oprogramowania full-stack",
-      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University."
+      "role": "Założyciel SaaSy Land · inżynier oprogramowania full-stack",
+      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University."
     }
   },
   "post": {
     "backToBlog": "Wszystkie wpisy",
     "contents": "Spis treści",
-    "readingTime": "{minutes} min czytania",
+    "readingTime": "{minutes, number} min czytania",
     "published": "Opublikowano <time>{date}</time>",
     "updated": "Zaktualizowano <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "Fundament SaaS, którego agent AI nie zepsuje",
-      "body": "Uwierzytelnianie na Twojej bazie danych, e-maile, panel administracyjny i {languages, plural, one {# język} few {# języki} many {# języków} other {# języka}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady. {generation, select, available {CLI generuje to wszystko jako zwykły kod w wybranym stacku.} other {Gdy pojawi się generowanie projektów, CLI wygeneruje to jako zwykły kod w wybranym stacku.}}",
+      "body": "Uwierzytelnianie na Twojej bazie danych, e-maile, panel administracyjny i {languages, plural, one {# język} few {# języki} many {# języków} other {# języka}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady. {generation, select, available {CLI generuje to wszystko jako zwykły kod w wybranym stacku.} other {Gdy pojawi się generowanie projektów, CLI wygeneruje to jako zwykły kod w wybranym stacku.}}",
       "primary": "Zobacz cennik",
       "secondary": "Przeczytaj dokumentację"
     },
@@ -95,7 +95,7 @@
       }
     },
     "rail": "Wszystkie wpisy",
-    "allPosts": "{count, plural, one {Zobacz # wpis} few {Zobacz wszystkie # wpisy} many {Zobacz wszystkie # wpisów} other {Zobacz wszystkie # wpisu}}"
+    "allPosts": "{count, plural, one {Zobacz # wpis} few {Zobacz wszystkie # wpisy} many {Zobacz wszystkie # wpisów} other {Zobacz wszystkie # wpisu}}"
   },
   "headStart": {
     "columns": {
@@ -103,7 +103,7 @@
       "layers": "Warstwa szablonu",
       "hours": "Godziny pracy seniora, ręcznie"
     },
-    "hours": "od {low, number} do {high, number}",
+    "hours": "od {low, number} do {high, number}",
     "total": "Domyślny stack",
     "rows": {
       "toolchain": "Narzędzia: formatter, linter uwzględniający typy, hooki Gita, komunikaty commitów, projekty Vitest i Playwright",

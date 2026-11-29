@@ -1,10 +1,10 @@
 {
   "nameRequired": "Nazwa firmy jest wymagana.",
-  "nameMaxLength": "Nazwa firmy nie może być dłuższa niż {max} znaków.",
+  "nameMaxLength": "Nazwa firmy nie może być dłuższa niż {max, number} znaków.",
   "emailInvalid": "Wprowadź poprawny adres e-mail.",
-  "emailMaxLength": "Adres e-mail nie może być dłuższy niż {max} znaków.",
-  "addressMaxLength": "Adres nie może być dłuższy niż {max} znaków.",
+  "emailMaxLength": "Adres e-mail nie może być dłuższy niż {max, number} znaków.",
+  "addressMaxLength": "Adres nie może być dłuższy niż {max, number} znaków.",
   "fileRequired": "Wybierz plik do przesłania.",
-  "logoTooLarge": "Wybierz obraz mniejszy niż {max} MB.",
+  "logoTooLarge": "Wybierz obraz mniejszy niż {max, number} MB.",
   "logoTypeUnsupported": "Obraz tego typu nie może być logo."
 }

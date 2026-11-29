@@ -37,8 +37,8 @@
     "empty": "Ancora nessun numero inviato",
     "emptyDescription": "Scrivi il primo numero con «Nuovo numero». Arriva a ogni iscritto confermato.",
     "notSent": "Invio in corso",
-    "recipients": "{sent, number} su {recipients, number}",
-    "locales": "{count, plural, one {# lingua} other {# lingue}}",
+    "recipients": "{sent, number} su {recipients, number}",
+    "locales": "{count, plural, one {# lingua} other {# lingue}}",
     "menu": "Azioni per {subject}",
     "resume": "Riprendi l’invio",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Inviato"
     },
     "feedback": {
-      "sent": "Inviato a {count, plural, one {# iscritto} other {# iscritti}}.",
+      "sent": "Inviato a {count, plural, one {# iscritto} other {# iscritti}}.",
       "busy": "Questo numero è già in fase di invio. L’avanzamento compare in «Numeri»."
     }
   }

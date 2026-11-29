@@ -71,6 +71,8 @@ describe("check-message-formats", () => {
     ).toEqual([
       "puts U+0020 before “:” where fr-FR needs a no-break space, U+00A0",
       "puts U+0020 before “!” where fr-FR needs a no-break space, U+00A0",
+      "puts another space than U+00A0 in “0 leçon”, where a no-break space keeps the number with the word after it",
+      "puts another space than U+00A0 in “0 leçons”, where a no-break space keeps the number with the word after it",
     ])
   })
 

@@ -12,7 +12,7 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
@@ -185,9 +185,7 @@ describe("verify email page, signed out", () => {
   it("asks a visitor without an address for one and refuses an invalid one", async () => {
     const { user } = await renderVerifyEmail()
 
-    expect(
-      await screen.findByText(messages.pending.askEmail.replace("{hours, plural, one {# hour} other {# hours}}", "1 hour")),
-    ).toBeVisible()
+    expect(await screen.findByText(matchableText(messages.pending.askEmail, { hours: 1 }))).toBeVisible()
     await user.click(await resendButton(messages.pending.send))
     expect(await screen.findByRole("alert")).toHaveTextContent(authValidationsMessages.emailInvalid)
     await fill(user, screen.getByRole("textbox", { name: messages.form.email }), "not-an-address")

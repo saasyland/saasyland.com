@@ -4,7 +4,7 @@
   "heading": "Unisciti a {appName}",
   "body": "{inviter} ti invita su {appName} come {role}. Scegli il tuo nome e una password, oppure continua con Google o GitHub, per creare il tuo account.",
   "button": "Accetta l’invito",
-  "expiry": "Il link è valido per {days, plural, one {# giorno} other {# giorni}} e una sola volta.",
+  "expiry": "Il link è valido per {days, plural, one {# giorno} other {# giorni}} e una sola volta.",
   "fallback": "Se il pulsante non funziona, copia questo link nel browser:",
   "footer": "Se non ti aspettavi questo invito, puoi ignorare questa email.",
   "roles": {

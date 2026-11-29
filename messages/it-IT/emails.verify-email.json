@@ -4,7 +4,7 @@
   "heading": "Verifica la tua email",
   "body": "Ciao {name}, grazie per la registrazione. Conferma il tuo indirizzo email per completare la configurazione dell’account.",
   "button": "Verifica l’email",
-  "expiry": "Il link è valido per {hours, plural, one {# ora} other {# ore}}.",
+  "expiry": "Il link è valido per {hours, plural, one {# ora} other {# ore}}.",
   "fallback": "Se il pulsante non funziona, copia questo link nel browser:",
   "footer": "Se non hai creato un account, puoi ignorare tranquillamente questa email."
 }

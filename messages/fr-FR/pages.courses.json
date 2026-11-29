@@ -10,12 +10,12 @@
       "title": "Les premiers cours sont en cours d’enregistrement.",
       "body": "Aucun cours n’est encore publié. Inscrivez-vous au journal de développement ci-dessous. {sending, select, available {Il vous annoncera le jour où le premier cours sera publié.} other {Son envoi est à venir ; une fois en place, le journal de développement vous annoncera le jour où le premier cours sera publié.}}"
     },
-    "lessons": "{count, plural, one {# leçon} other {# leçons}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {Aucune leçon gratuite} one {# leçon gratuite} other {# leçons gratuites}}",
+    "lessons": "{count, plural, one {# leçon} other {# leçons}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {Aucune leçon gratuite} one {# leçon gratuite} other {# leçons gratuites}}",
     "recorded": "{recorded, number} {total, plural, one {leçon prête sur #} other {leçons prêtes sur #}}",
     "recordingNow": "Enregistrement en cours",
-    "progress": "{completed} sur {total} terminées",
+    "progress": "{completed, number} sur {total, number} terminées",
     "view": "Voir le cours"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Cours",
     "curriculum": "Programme",
-    "progress": "{completed} leçons terminées sur {total}",
+    "progress": "{completed, number} leçons terminées sur {total, number}",
     "start": "Commencer le cours",
     "continue": "Continuer avec {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Ce qui est inclus",
-      "video": "{minutes, number} min de vidéo",
-      "materials": "{count, plural, one {# téléchargement ou lien} other {# téléchargements et liens}}",
+      "video": "{minutes, number} min de vidéo",
+      "materials": "{count, plural, one {# téléchargement ou lien} other {# téléchargements et liens}}",
       "captions": "Sous-titres et transcriptions",
       "progress": "Progression enregistrée pendant le visionnage",
       "level": "Niveau : {level}",
@@ -67,7 +67,7 @@
         "title": "Cette leçon est incluse avec {offer}",
         "body": "{offer} débloque toutes les leçons de tous les cours ici, et votre progression est enregistrée pendant que vous regardez.",
         "cta": "Obtenir {offer}",
-        "price": "{offer} · {price} en une fois",
+        "price": "{offer} · {price} en une fois",
         "signIn": "Vous avez déjà {offer} ? <link>Connectez-vous</link>"
       },
       "confirm": {

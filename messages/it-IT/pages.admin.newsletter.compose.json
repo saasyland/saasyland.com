@@ -12,7 +12,7 @@
     "subject": "Oggetto",
     "body": "Testo",
     "hint": "Lascia una riga vuota tra un paragrafo e l’altro. I link vanno scritti per intero.",
-    "recipients": "{count, plural, =0 {Ancora nessun iscritto confermato} one {Arriva a # iscritto confermato} other {Arriva a # iscritti confermati}}",
+    "recipients": "{count, plural, =0 {Ancora nessun iscritto confermato} one {Arriva a # iscritto confermato} other {Arriva a # iscritti confermati}}",
     "send": "Invia il numero"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Vuoi inviare questo numero?",
-    "description": "{count, plural, one {# iscritto confermato lo riceve} other {# iscritti confermati lo ricevono}} via email. L’invio non si può annullare.",
+    "description": "{count, plural, one {# iscritto confermato lo riceve} other {# iscritti confermati lo ricevono}} via email. L’invio non si può annullare.",
     "cancel": "Continua a modificare",
     "send": "Invia ora"
   }

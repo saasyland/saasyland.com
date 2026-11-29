@@ -15,7 +15,7 @@
       "label": "言語",
       "search": "言語を検索",
       "noMatch": "一致する言語はありません。",
-      "progress": "{total}言語中{complete}言語が完了",
+      "progress": "{total, number}言語中{complete, number}言語が完了",
       "states": {
         "complete": "完了",
         "partial": "一部翻訳済み",

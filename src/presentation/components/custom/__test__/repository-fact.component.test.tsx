@@ -75,7 +75,9 @@ describe("RepositoryFact", () => {
       </>,
     )
 
-    expect(screen.getByText(`${new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles)} test files`)).toBeVisible()
+    const count = screen.getByText(new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles))
+    expect(count).toHaveClass("whitespace-nowrap")
+    expect(count.parentElement).toHaveTextContent(`${new Intl.NumberFormat(locale).format(REPOSITORY_FACTS.testFiles)} test files`)
   })
 
   it.each(["en-US", "pl-PL", "ja-JP"] as const)("prints a duration in the unit the page names for %s", (locale) => {
@@ -288,14 +290,18 @@ describe("RepositoryTable", () => {
     )
   })
 
-  it("prints the marks that take a no-break space in the locales that have any", () => {
+  it("prints the marks that take a no-break space in every locale", () => {
     const columns = ["Locale", "Before", "After"]
 
     renderInLocale("en-US", <RepositoryTable columns={columns} name="noBreakSpaces" />)
 
-    expect(tableRows().slice(1)).toEqual([
-      ["fr-FR", englishList(NO_BREAK_SPACES["fr-FR"].before), englishList(NO_BREAK_SPACES["fr-FR"].after)],
-    ])
+    expect(tableRows().slice(1)).toEqual(
+      I18N.SUPPORTED_LOCALES.map((locale) => [
+        locale,
+        englishList(NO_BREAK_SPACES[locale].before),
+        englishList(NO_BREAK_SPACES[locale].after),
+      ]),
+    )
   })
 
   it("prints the sentence-final marks of each group of locales that share them", () => {

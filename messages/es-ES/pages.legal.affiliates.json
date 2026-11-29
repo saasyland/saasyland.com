@@ -4,7 +4,7 @@
     "description": "Cómo paga comisiones el programa de afiliados de SaaSy Land, cómo se registran los referidos y cómo puedes comprobar cada venta por tu cuenta."
   },
   "title": "Programa de afiliados.",
-  "lastUpdated": "Última actualización: 17 de noviembre de 2026",
+  "lastUpdated": "Última actualización: 17 de noviembre de 2026",
   "description": "{program, select, available {Recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.} other {Cuando se abra el programa, recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.}} Affonso, una plataforma de afiliación independiente, registra los clics, los pedidos, los reembolsos y los pagos, para que puedas comprobar cada cifra por tu cuenta.",
   "sections": {
     "commission": {
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Cómo se registran los referidos.",
-      "body": "Tu enlace puede apuntar a cualquier página de SaaSy Land, por ejemplo saasyland.com/?via=tu-nombre. Cuando alguien lo abre, Affonso registra el clic y guarda en su navegador una cookie de referido durante {cookieDays} días. Todos los pedidos que esa persona haga en ese plazo se te atribuyen, porque el proceso de compra añade el referido al pedido de Polar. Si más tarde abre el enlace de otro afiliado, cuenta el enlace más reciente."
+      "body": "Tu enlace puede apuntar a cualquier página de SaaSy Land, por ejemplo saasyland.com/?via=tu-nombre. Cuando alguien lo abre, Affonso registra el clic y guarda en su navegador una cookie de referido durante {cookieDays, number} días. Todos los pedidos que esa persona haga en ese plazo se te atribuyen, porque el proceso de compra añade el referido al pedido de Polar. Si más tarde abre el enlace de otro afiliado, cuenta el enlace más reciente."
     },
     "verification": {
       "title": "Cifras que puedes comprobar.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Pagos.",
-      "body": "Cada comisión queda pendiente durante {holdDays} días, para que antes se resuelvan los reembolsos y la mayoría de las disputas de pago, y después se aprueba. Las comisiones aprobadas se pagan cada mes a través de Affonso, por PayPal o transferencia bancaria, cuando tu saldo alcanza {minimumPayout}. Cualquier cargo que tu banco o PayPal te cobre por recibir el pago corre de tu cuenta."
+      "body": "Cada comisión queda pendiente durante {holdDays, number} días, para que antes se resuelvan los reembolsos y la mayoría de las disputas de pago, y después se aprueba. Las comisiones aprobadas se pagan cada mes a través de Affonso, por PayPal o transferencia bancaria, cuando tu saldo alcanza {minimumPayout}. Cualquier cargo que tu banco o PayPal te cobre por recibir el pago corre de tu cuenta."
     },
     "refunds": {
       "title": "Reembolsos y contracargos.",

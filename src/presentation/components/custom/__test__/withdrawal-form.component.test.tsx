@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -100,7 +100,8 @@ describe("withdrawal form", () => {
       expect(screen.getByText(value, { selector: "dd" })).toBeTruthy()
     }
     expect(screen.getByText(t("receipt.acknowledged", { email: STATEMENT.email }))).toBeTruthy()
-    expect(screen.getByText(t("receipt.next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS }))).toBeTruthy()
+    const next = matchedText(t("receipt.next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS }))
+    expect(screen.getByText(next)).toBeTruthy()
     expect(screen.queryByRole("button", { name: form.confirm })).toBeNull()
   })
 
@@ -150,9 +151,7 @@ describe("withdrawal form", () => {
     await user.click(confirm())
 
     expect(
-      await screen.findByText(
-        createTranslator({ locale: "en-US", messages: validationMessages })("referenceMaxLength", { max: WITHDRAWAL_REFERENCE_MAX_LENGTH }),
-      ),
+      await screen.findByText(matchableText(validationMessages.referenceMaxLength, { max: WITHDRAWAL_REFERENCE_MAX_LENGTH })),
     ).toBeTruthy()
   })
 

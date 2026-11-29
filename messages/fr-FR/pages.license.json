@@ -10,7 +10,7 @@
   "usage": "Activez la clé avec la CLI SaaSy Land sur chaque machine où vous développez. Gardez la clé confidentielle.",
   "commands": {
     "activate": "Active la clé sur cette machine. Collez la clé lorsque la CLI vous la demande ; elle reste masquée pendant la saisie.",
-    "init": "Génère un projet dans le dossier {dir}. Générer un projet constitue une première utilisation au sens de la <refunds>Politique de remboursement</refunds> : ensuite, le remboursement sous {days} jours ne s’applique plus.",
+    "init": "Génère un projet dans le dossier {dir}. Générer un projet constitue une première utilisation au sens de la <refunds>Politique de remboursement</refunds> : ensuite, le remboursement sous {days, number} jours ne s’applique plus.",
     "whoami": "Affiche votre forfait, les activations utilisées et le nom de cette machine.",
     "deactivate": "Libère l’activation de cette machine et en supprime la clé."
   },
@@ -31,8 +31,8 @@
     "description": "Un seul paiement, des mises à jour à vie du socle et pas de frais par utilisateur. Chaque forfait inclut la CLI ; chaque carte indique ce qui fonctionne déjà et ce qui est à venir.",
     "compare": "Comparer les forfaits",
     "notice": {
-      "consent": "Vous payez sur Polar, notre Merchant of Record. Sur la page de paiement, vous cochez une case pour que votre licence vous soit fournie immédiatement, ce qui met fin à votre droit de rétractation de {days} jours dès l’émission de votre clé.",
-      "refund": "Tant que vous n’avez généré aucun projet ni ouvert de leçon payante, vous pouvez obtenir un remboursement intégral dans un délai de {days} jours. Consultez la <refunds>Politique de remboursement</refunds>.",
+      "consent": "Vous payez sur Polar, notre Merchant of Record. Sur la page de paiement, vous cochez une case pour que votre licence vous soit fournie immédiatement, ce qui met fin à votre droit de rétractation de {days, number} jours dès l’émission de votre clé.",
+      "refund": "Tant que vous n’avez généré aucun projet ni ouvert de leçon payante, vous pouvez obtenir un remboursement intégral dans un délai de {days, number} jours. Consultez la <refunds>Politique de remboursement</refunds>.",
       "agreement": "En continuant, vous acceptez les <terms>Conditions d’utilisation</terms> et la <licence>Licence commerciale</licence>.",
       "english": "La page de paiement s’ouvre en anglais."
     },
@@ -48,7 +48,7 @@
     "description": "Ce que vous avez payé pour {from} est déduit du prix du forfait {tier} : vous ne payez que la différence, une seule fois.",
     "period": "une fois",
     "breakdown": "{tier} vous coûte {price}, moins les {credit} déjà payés pour votre licence.",
-    "key": "Votre clé reste la même et s’active ensuite sur {to, plural, one {# machine} other {# machines}} au maximum, au lieu de {from}.",
+    "key": "Votre clé reste la même et s’active ensuite sur {to, plural, one {# machine} other {# machines}} au maximum, au lieu de {from}.",
     "cta": "Passer à {tier}",
     "link": "Passer à {tier}"
   },
@@ -72,7 +72,7 @@
   "setup": {
     "title": "Premiers pas",
     "description": "Chaque étape se coche d’elle-même dès que vous l’avez terminée.",
-    "progress": "{done} sur {total} terminées",
+    "progress": "{done, number} sur {total, number} terminées",
     "done": "Terminé",
     "todo": "À faire",
     "steps": {
@@ -87,15 +87,15 @@
       },
       "init": {
         "title": "Générer votre premier projet",
-        "body": "Générer un projet constitue une première utilisation au sens de la <refunds>Politique de remboursement</refunds> : ensuite, le remboursement sous {days} jours ne s’applique plus."
+        "body": "Générer un projet constitue une première utilisation au sens de la <refunds>Politique de remboursement</refunds> : ensuite, le remboursement sous {days, number} jours ne s’applique plus."
       }
     }
   },
   "activations": {
     "title": "Machines",
     "description": "Chaque machine sur laquelle vous activez la clé occupe une activation. Libérez-la lorsque vous cessez d’utiliser cette machine.",
-    "count": "{used} sur {limit} utilisées",
-    "unlimited": "{used} utilisées",
+    "count": "{used, number} sur {limit, number} utilisées",
+    "unlimited": "{used, number} utilisées",
     "none": "Aucune machine n’a encore utilisé cette clé.",
     "activated": "Activée le {date}",
     "deactivate": "Libérer cette activation",

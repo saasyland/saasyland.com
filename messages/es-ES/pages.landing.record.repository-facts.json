@@ -11,14 +11,14 @@
     },
     "suites": {
       "claim": "Navegadores reales, no jsdom",
-      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}, en Chromium y WebKit en cada pull request y de nuevo en la merge queue"
+      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}, en Chromium y WebKit en cada pull request y de nuevo en la merge queue"
     },
     "flows": {
-      "claim": "{e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}}",
+      "claim": "{e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}}",
       "evidence": "Herramientas › Cobertura de pruebas en la documentación: cada flujo de usuario y de administración con su prueba o con lo que falta, verificado con {flowCheckCommand}"
     },
     "locales": {
-      "claim": "{languages, number} idiomas, todos los textos traducidos",
+      "claim": "{languages, number} idiomas, todos los textos traducidos",
       "evidence": "{messagesPath}, verificado con {i18nCheckCommand}"
     },
     "auth": {

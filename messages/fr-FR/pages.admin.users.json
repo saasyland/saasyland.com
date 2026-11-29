@@ -101,7 +101,7 @@
   "profile": {
     "details": "Compte",
     "sessions": {
-      "activity": "Connexion le {signedIn, date, date} · dernière activité {time}",
+      "activity": "Connexion le {signedIn, date, date} · dernière activité {time}",
       "description": "Appareils connectés au compte {name}.",
       "empty": "Aucune session active.",
       "feedback": {

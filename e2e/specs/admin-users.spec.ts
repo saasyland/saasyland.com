@@ -210,7 +210,7 @@ const reloadProfile = async ({ appPage, page }: { appPage: BasePage; page: Page 
 const userActions = (page: Page, name: string) => page.getByRole("button", { name: `Actions for ${name}`, exact: true })
 
 const PAGE_RANGE = new RegExp(
-  `^${gridMessages.pagination.range.replace("{from}", "1").replace("{to}", "\\d+").replace("{total}", "(?<total>\\d+)")}$`,
+  `^${gridMessages.pagination.range.replace("{from, number}", "1").replace("{to, number}", "\\d+").replace("{total, number}", "(?<total>\\d+)")}$`,
   "u",
 )
 

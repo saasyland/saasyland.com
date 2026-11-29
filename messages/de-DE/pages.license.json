@@ -10,7 +10,7 @@
   "usage": "Aktiviere den Schlüssel mit der SaaSy Land CLI auf jedem Gerät, auf dem du entwickelst. Halte den Schlüssel geheim.",
   "commands": {
     "activate": "Aktiviert den Schlüssel auf diesem Gerät. Füge den Schlüssel ein, wenn die CLI danach fragt; bei der Eingabe bleibt er verborgen.",
-    "init": "Erstellt ein Projekt im Ordner {dir}. Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung, danach entfällt die Erstattung innerhalb von {days} Tagen.",
+    "init": "Erstellt ein Projekt im Ordner {dir}. Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung, danach entfällt die Erstattung innerhalb von {days, number} Tagen.",
     "whoami": "Zeigt dein Paket, die belegten Aktivierungsplätze und den Namen dieses Geräts.",
     "deactivate": "Gibt den Aktivierungsplatz dieses Geräts frei und entfernt den Schlüssel davon."
   },
@@ -31,8 +31,8 @@
     "description": "Eine Zahlung, lebenslange Core-Updates und keine Gebühren pro Nutzer. Jedes Paket enthält die CLI; jede Karte zeigt, was jetzt funktioniert und was noch kommt.",
     "compare": "Pakete vergleichen",
     "notice": {
-      "consent": "Du bezahlst bei Polar, unserem Merchant of Record. Auf der Zahlungsseite setzt du ein Häkchen, damit wir deine Lizenz sofort bereitstellen; dein {days}-tägiges Widerrufsrecht endet, sobald dein Schlüssel ausgestellt ist.",
-      "refund": "Solange du kein Projekt generiert und keine kostenpflichtige Lektion geöffnet hast, bekommst du innerhalb von {days} Tagen trotzdem eine volle Erstattung. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
+      "consent": "Du bezahlst bei Polar, unserem Merchant of Record. Auf der Zahlungsseite setzt du ein Häkchen, damit wir deine Lizenz sofort bereitstellen; dein {days, number}-tägiges Widerrufsrecht endet, sobald dein Schlüssel ausgestellt ist.",
+      "refund": "Solange du kein Projekt generiert und keine kostenpflichtige Lektion geöffnet hast, bekommst du innerhalb von {days, number} Tagen trotzdem eine volle Erstattung. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
       "agreement": "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <licence>kommerziellen Lizenz</licence> zu.",
       "english": "Die Zahlungsseite öffnet sich auf Englisch."
     },
@@ -48,7 +48,7 @@
     "description": "Was du für {from} bezahlt hast, wird auf {tier} angerechnet, du zahlst also nur die Differenz, einmalig.",
     "period": "einmalig",
     "breakdown": "{tier} kostet dich {price}, abzüglich der {credit}, die du für deine Lizenz bezahlt hast.",
-    "key": "Dein Schlüssel bleibt derselbe und aktiviert danach bis zu {to, plural, one {# Gerät} other {# Geräte}} statt {from}.",
+    "key": "Dein Schlüssel bleibt derselbe und aktiviert danach bis zu {to, plural, one {# Gerät} other {# Geräte}} statt {from}.",
     "cta": "Upgrade auf {tier}",
     "link": "Upgrade auf {tier}"
   },
@@ -72,7 +72,7 @@
   "setup": {
     "title": "Erste Schritte",
     "description": "Jeder Schritt hakt sich selbst ab, sobald du ihn erledigt hast.",
-    "progress": "{done} von {total} erledigt",
+    "progress": "{done, number} von {total, number} erledigt",
     "done": "Erledigt",
     "todo": "Offen",
     "steps": {
@@ -87,15 +87,15 @@
       },
       "init": {
         "title": "Dein erstes Projekt generieren",
-        "body": "Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung: Danach entfällt die Erstattung innerhalb von {days} Tagen."
+        "body": "Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung: Danach entfällt die Erstattung innerhalb von {days, number} Tagen."
       }
     }
   },
   "activations": {
     "title": "Geräte",
     "description": "Jedes Gerät, auf dem du den Schlüssel aktivierst, belegt einen Aktivierungsplatz. Gib den Platz frei, wenn du das Gerät nicht mehr verwendest.",
-    "count": "{used} von {limit} verwendet",
-    "unlimited": "{used} verwendet",
+    "count": "{used, number} von {limit, number} verwendet",
+    "unlimited": "{used, number} verwendet",
     "none": "Bisher hat kein Gerät diesen Schlüssel verwendet.",
     "activated": "Aktiviert am {date}",
     "deactivate": "Aktivierungsplatz freigeben",

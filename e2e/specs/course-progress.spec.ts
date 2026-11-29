@@ -14,8 +14,8 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 const [preview, account] = TEST_LESSONS
 const SERVER_FUNCTION_PATH = "/_serverFn/"
 const SESSION_FUNCTION = "getCurrentSession"
-const NO_LESSON_COMPLETED = /^0 of \d+ lessons completed$/u
-const ONE_LESSON_COMPLETED = /^1 of \d+ lessons completed$/u
+const NO_LESSON_COMPLETED = /^0\sof \d+\slessons completed$/u
+const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
 
 const lessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
 
@@ -127,7 +127,7 @@ test.describe("lesson progress", () => {
 
     await page.goto(`${ROUTES.COURSES}/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByText(/^1 of \d+ lessons completed$/u)).toBeVisible()
+    await expect(page.getByText(/^1\sof \d+\slessons completed$/u)).toBeVisible()
   })
 
   test("a learner who points at Your account before the header knows the session sees the lesson marked complete at once, without a reload", async ({

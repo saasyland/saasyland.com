@@ -84,7 +84,7 @@ const StatTile = ({ stat }: { readonly stat: DashboardStat }): JSX.Element => {
   const value = stat.useValue()
 
   return (
-    <div className="group/stat relative flex flex-col gap-4 bg-card p-4 transition-colors duration-200 ease-exp has-[a:hover]:bg-muted/40 sm:p-5">
+    <div className="group/stat relative flex flex-col justify-between gap-4 bg-card p-4 transition-colors duration-200 ease-exp has-[a:hover]:bg-muted/40 sm:p-5">
       <dt className="flex items-start justify-between gap-3 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp group-has-[a:hover]/stat:text-foreground">
         <StatLabel label={t(stat.label)} to={stat.to} />
         <span
@@ -107,7 +107,7 @@ const StatTile = ({ stat }: { readonly stat: DashboardStat }): JSX.Element => {
 }
 
 export const DashboardStatPending = (): JSX.Element => (
-  <div className="flex flex-col gap-4 bg-card p-4 sm:p-5">
+  <div className="flex flex-col justify-between gap-4 bg-card p-4 sm:p-5">
     <div className="flex items-start justify-between gap-3">
       <Skeleton className="h-lh w-32 scale-y-70 text-body-sm" />
       <Skeleton className="size-8 rounded-md" />

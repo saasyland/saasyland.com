@@ -33,7 +33,7 @@
   "activations": {
     "title": "使用中の端末",
     "header": "端末",
-    "count": "{limit, plural, other {#台}}中{used}台を使用中",
+    "count": "{limit, plural, other {#台}}中{used, number}台を使用中",
     "unlimited": "{used, plural, other {#台}}を使用中（上限なし）",
     "none": "このライセンスを有効化した端末はまだありません。",
     "noKey": "Polarはこのライセンスのキーをまだ発行していません。",

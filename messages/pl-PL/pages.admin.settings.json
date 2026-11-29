@@ -20,7 +20,7 @@
     "description": "Logo firmy. Obrazy PNG i WebP zachowują przezroczyste tło.",
     "file": "Obraz",
     "choose": "Wybierz obraz",
-    "hint": "{types}, do {max, number} MB. Obraz jest pomniejszany tak, by zmieścił się w {side} × {side} pikseli, z zachowaniem proporcji i przezroczystości.",
+    "hint": "{types}, do {max, number} MB. Obraz jest pomniejszany tak, by zmieścił się w {side, number, ::group-off} × {side, number, ::group-off} pikseli, z zachowaniem proporcji i przezroczystości.",
     "preview": "Logo firmy {name}",
     "upload": "Prześlij logo",
     "replace": "Zastąp logo",

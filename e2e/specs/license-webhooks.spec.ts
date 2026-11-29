@@ -36,6 +36,7 @@ import type { BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
 const NON_LICENCE_PRODUCT_ID = "prod_e2e-not-a-licence"
+const NO_BREAK_SPACE = "\u00A0"
 const FORGED_SECRET = `${TEST_POLAR.POLAR_WEBHOOK_SECRET}-forged`
 const WEBHOOK_SIGNATURE_HEADER = "webhook-signature"
 const HALF = 2
@@ -146,7 +147,7 @@ test.describe("licence webhooks", () => {
 
     const confirmation = await expectPurchaseConfirmation(request, email)
     expect(confirmation).toContain(
-      `You can withdraw from this purchase within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days of the order date without giving a reason`,
+      `You can withdraw from this purchase within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days of the order date without giving a reason`,
     )
     expect(confirmation).toContain(`${ROUTES.WITHDRAWAL}"`)
     expect(confirmation).not.toContain("the right of withdrawal does not apply")

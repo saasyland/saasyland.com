@@ -9,7 +9,7 @@
       "spec": "{coverageThreshold, number}% покриття коду"
     },
     "i18n": {
-      "title": "Продавайте {languages, number} мовами без переписування коду.",
+      "title": "Продавайте {languages, number} мовами без переписування коду.",
       "spec": "Мови: {languages, number}, усі тексти перекладено"
     },
     "edge": {

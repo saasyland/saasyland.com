@@ -15,8 +15,8 @@
   },
   "archive": {
     "title": "Todas las entradas",
-    "count": "{count, plural, one {# entrada} other {# entradas}}",
-    "matches": "{count, plural, =0 {Ningún resultado} one {# resultado} other {# resultados}}",
+    "count": "{count, plural, one {# entrada} other {# entradas}}",
+    "matches": "{count, plural, =0 {Ningún resultado} one {# resultado} other {# resultados}}",
     "search": "Buscar entradas",
     "clearSearch": "Borrar la búsqueda",
     "sort": "Ordenar entradas",
@@ -27,25 +27,25 @@
     },
     "topics": "Filtrar por tema",
     "allTopics": "Todos los temas",
-    "topic": "{topic}, {count, plural, one {# entrada} other {# entradas}}",
+    "topic": "{topic}, {count, plural, one {# entrada} other {# entradas}}",
     "empty": "Ninguna entrada coincide con esta búsqueda y este tema. Prueba con menos palabras o con otro tema.",
     "showAll": "Ver todas las entradas",
     "finder": "Buscar una entrada",
     "filters": "Filtros",
     "activeFilters": "Filtros activos",
-    "activeCount": "{count, plural, one {# activo} other {# activos}}",
+    "activeCount": "{count, plural, one {# activo} other {# activos}}",
     "clearAll": "Borrar todo",
     "removeFilter": "Quitar {filter}",
-    "showResults": "{count, plural, =0 {No hay entradas} one {Ver # entrada} other {Ver # entradas}}",
-    "moreTopics": "Ver los {count, number} temas",
-    "indexCount": "{shown, number} de {total, number}",
-    "showing": "Mostrando {shown, number} de {total, number}",
+    "showResults": "{count, plural, =0 {No hay entradas} one {Ver # entrada} other {Ver # entradas}}",
+    "moreTopics": "Ver los {count, number} temas",
+    "indexCount": "{shown, number} de {total, number}",
+    "showing": "Mostrando {shown, number} de {total, number}",
     "loadMore": "Cargar más entradas",
     "pageTitle": "{title}, página {page, number}",
     "pageHeading": "Todas las entradas, página {page, number}",
-    "pageLead": "Página {page, number} de {pages, number} del archivo, de la más reciente a la más antigua: {total, plural, one {# entrada} other {# entradas}} en total.",
+    "pageLead": "Página {page, number} de {pages, number} del archivo, de la más reciente a la más antigua: {total, plural, one {# entrada} other {# entradas}} en total.",
     "pagination": "Páginas del archivo",
-    "pageOf": "Página {page, number} de {pages, number}",
+    "pageOf": "Página {page, number} de {pages, number}",
     "newer": "Entradas más recientes",
     "older": "Entradas anteriores"
   },
@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Fundador de SaaSy Land · Ingeniero de software full-stack",
-      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el starter kit y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham."
+      "role": "Fundador de SaaSy Land · Ingeniero de software full-stack",
+      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el starter kit y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham."
     }
   },
   "post": {
     "backToBlog": "Todas las publicaciones",
     "contents": "Contenido",
-    "readingTime": "{minutes} min de lectura",
+    "readingTime": "{minutes, number} min de lectura",
     "published": "Publicado el <time>{date}</time>",
     "updated": "Actualizado el <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "La base SaaS que tu agente de IA no puede romper",
-      "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
+      "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
       "primary": "Ver precios",
       "secondary": "Leer la documentación"
     },
@@ -95,7 +95,7 @@
       }
     },
     "rail": "Todas las entradas",
-    "allPosts": "{count, plural, one {Ver la entrada} other {Ver las # entradas}}"
+    "allPosts": "{count, plural, one {Ver la entrada} other {Ver las # entradas}}"
   },
   "headStart": {
     "columns": {
@@ -103,7 +103,7 @@
       "layers": "Capa de plantilla",
       "hours": "Horas senior, a mano"
     },
-    "hours": "de {low, number} a {high, number}",
+    "hours": "de {low, number} a {high, number}",
     "total": "Stack predeterminado",
     "rows": {
       "toolchain": "Herramientas: formateador, lint con tipos, hooks de Git, mensajes de commit, proyectos de Vitest y Playwright",

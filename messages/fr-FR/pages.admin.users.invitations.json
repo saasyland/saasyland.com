@@ -6,7 +6,7 @@
   "invite": "Inviter un utilisateur",
   "dialog": {
     "title": "Inviter un utilisateur",
-    "description": "Nous lui envoyons par e-mail un lien pour créer son compte avec ce rôle. Le lien est valable {days, plural, one {# jour} other {# jours}} et ne fonctionne qu’une fois.",
+    "description": "Nous lui envoyons par e-mail un lien pour créer son compte avec ce rôle. Le lien est valable {days, plural, one {# jour} other {# jours}} et ne fonctionne qu’une fois.",
     "email": "E-mail",
     "role": "Rôle",
     "language": "Langue de l’e-mail",

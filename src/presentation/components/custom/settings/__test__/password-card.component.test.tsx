@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ACCOUNT_MUTATION_KEYS, ACCOUNT_QUERY_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangePasswordUseCase from "~/src/modules/account/use-cases/change-password"
@@ -117,7 +118,7 @@ describe("changing the password of an account that has one", () => {
       expect(newPassword).toHaveAttribute("aria-invalid", "true")
     })
     expect(newPassword).toHaveFocus()
-    const tooShort = authValidationsMessages.passwordMinLength.replace("{min}", String(PASSWORD_MIN_LENGTH))
+    const tooShort = matchableText(authValidationsMessages.passwordMinLength, { min: PASSWORD_MIN_LENGTH })
     expect(screen.getByText(tooShort)).toHaveAttribute("id", "newPassword-error")
     expect(changePasswordMock).not.toHaveBeenCalled()
   })

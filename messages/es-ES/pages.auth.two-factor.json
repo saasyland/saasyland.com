@@ -5,7 +5,7 @@
   },
   "form": {
     "title": "Autenticación de dos factores",
-    "description": "Introduce el código de 6 dígitos de tu aplicación de autenticación, o utiliza un código de respaldo.",
+    "description": "Introduce el código de 6 dígitos de tu aplicación de autenticación, o utiliza un código de respaldo.",
     "code": "Código de autenticación",
     "backupCode": "Código de respaldo",
     "submit": "Verificar",

@@ -11,14 +11,14 @@
   },
   "pending": {
     "title": "Schau in dein Postfach",
-    "description": "Wir haben eine E-Mail an <address>{email}</address> geschickt. Öffne den Link darin, und du machst dort weiter, wo du aufgehört hast. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}. Falls sie nicht in deinem Posteingang ist, sieh im Spam-Ordner nach.",
-    "unverified": "Deine E-Mail-Adresse ist noch nicht bestätigt, deshalb haben wir einen neuen Link an <address>{email}</address> geschickt. Öffne ihn, und du machst dort weiter, wo du aufgehört hast. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}. Falls er nicht in deinem Posteingang ist, sieh im Spam-Ordner nach.",
-    "askEmail": "Gib die E-Mail-Adresse deines Kontos ein, und wir schicken dir einen Link, um sie zu bestätigen. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}.",
+    "description": "Wir haben eine E-Mail an <address>{email}</address> geschickt. Öffne den Link darin, und du machst dort weiter, wo du aufgehört hast. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}. Falls sie nicht in deinem Posteingang ist, sieh im Spam-Ordner nach.",
+    "unverified": "Deine E-Mail-Adresse ist noch nicht bestätigt, deshalb haben wir einen neuen Link an <address>{email}</address> geschickt. Öffne ihn, und du machst dort weiter, wo du aufgehört hast. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}. Falls er nicht in deinem Posteingang ist, sieh im Spam-Ordner nach.",
+    "askEmail": "Gib die E-Mail-Adresse deines Kontos ein, und wir schicken dir einen Link, um sie zu bestätigen. Der Link gilt {hours, plural, one {# Stunde} other {# Stunden}}.",
     "send": "Link erneut senden"
   },
   "invalid": {
     "title": "Dieser Link funktioniert nicht mehr",
-    "description": "Er ist abgelaufen oder wurde schon verwendet. Wir schicken einen neuen an <address>{email}</address>, und er gilt {hours, plural, one {# Stunde} other {# Stunden}}.",
+    "description": "Er ist abgelaufen oder wurde schon verwendet. Wir schicken einen neuen an <address>{email}</address>, und er gilt {hours, plural, one {# Stunde} other {# Stunden}}.",
     "askEmail": "Er ist abgelaufen oder wurde schon verwendet. Gib die E-Mail-Adresse deines Kontos ein, und wir schicken dir einen neuen.",
     "send": "Neuen Link senden"
   },

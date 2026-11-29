@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { formattedText, getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -403,17 +403,17 @@ describe("admin course list", () => {
 
     await user.click(screen.getByRole("checkbox", { name: gridLabels.selection.selectPage }))
     const bar = screen.getByRole("region", { name: gridLabels.selection.region })
-    await user.click(within(bar).getByRole("button", { name: "Delete 2 courses" }))
+    await user.click(within(bar).getByRole("button", { name: nameMatching("Delete 2 courses") }))
     const confirm = await screen.findByRole("alertdialog")
-    expect(within(confirm).getByRole("heading", { name: "Delete 2 courses?" })).toBeVisible()
+    expect(within(confirm).getByRole("heading", { name: nameMatching("Delete 2 courses?") })).toBeVisible()
     await user.click(within(confirm).getByRole("button", { name: "Keep them" }))
     expect(mutations.deleteCourses).not.toHaveBeenCalled()
 
-    await user.click(within(bar).getByRole("button", { name: "Delete 2 courses" }))
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete 2 courses" }))
+    await user.click(within(bar).getByRole("button", { name: nameMatching("Delete 2 courses") }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: nameMatching("Delete 2 courses") }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith("2 courses were deleted")
+      expect(toast.success).toHaveBeenCalledWith(formattedText(labels.delete.success, { count: 2 }))
     })
     expect(mutations.deleteCourses).toHaveBeenCalledWith({ courseIds: [COURSE_ID, OTHER_COURSE_ID] }, expect.anything())
   })

@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import {
   BUSINESS_NAME_MAX_LENGTH,
@@ -129,7 +131,7 @@ describe("business profile card", () => {
     await fill(user, screen.getByRole("textbox", { name: business.name }), "x".repeat(BUSINESS_NAME_MAX_LENGTH))
     await user.tab()
 
-    const message = validations.nameMaxLength.replace("{max}", String(BUSINESS_NAME_MAX_LENGTH))
+    const message = matchableText(validations.nameMaxLength, { max: BUSINESS_NAME_MAX_LENGTH })
 
     expect(await screen.findByText(message)).toBeVisible()
   })
@@ -187,7 +189,7 @@ describe("business logo card", () => {
     { file: new File(["gif"], "logo.gif", { type: "image/gif" }), message: validations.logoTypeUnsupported },
     {
       file: new File([new Uint8Array(BUSINESS_LOGO_MAX_BYTES + 1)], "huge.png", { type: "image/png" }),
-      message: validations.logoTooLarge.replace("{max}", "10"),
+      message: matchableText(validations.logoTooLarge, { max: 10 }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
     renderCard("logo")

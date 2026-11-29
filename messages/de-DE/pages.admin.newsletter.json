@@ -37,8 +37,8 @@
     "empty": "Noch keine Ausgaben verschickt",
     "emptyDescription": "Schreib die erste Ausgabe mit Neue Ausgabe. Sie geht an jeden bestätigten Abonnenten.",
     "notSent": "Wird noch verschickt",
-    "recipients": "{sent, number} von {recipients, number}",
-    "locales": "{count, plural, one {# Sprache} other {# Sprachen}}",
+    "recipients": "{sent, number} von {recipients, number}",
+    "locales": "{count, plural, one {# Sprache} other {# Sprachen}}",
     "menu": "Aktionen für {subject}",
     "resume": "Versand fortsetzen",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Verschickt"
     },
     "feedback": {
-      "sent": "An {count, plural, one {# Abonnenten} other {# Abonnenten}} verschickt.",
+      "sent": "An {count, plural, one {# Abonnenten} other {# Abonnenten}} verschickt.",
       "busy": "Diese Ausgabe wird bereits verschickt. Den Fortschritt siehst du unter Ausgaben."
     }
   }

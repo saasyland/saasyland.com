@@ -33,6 +33,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { LOCAL_UPLOAD_PHASE, useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { LESSON_ACCESS_BADGES, LESSON_STATUS_BADGES } from "~/src/data/course-badges"
+import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { cn } from "~/src/lib/cn"
 import { formatClock } from "~/src/lib/duration"
@@ -185,6 +186,32 @@ const LessonVideoBadge = ({ lesson }: { readonly lesson: EditorLesson }): JSX.El
   return <Badge variant="warning">{t("none")}</Badge>
 }
 
+const LESSON_DETAILS_CLASSNAME = "mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-spec text-muted-foreground"
+
+const LessonDetails = ({ lesson }: { readonly lesson: EditorLesson }): JSX.Element => {
+  if (lesson.format !== LESSON_FORMAT.VIDEO || lesson.video === null) {
+    return (
+      <p className={LESSON_DETAILS_CLASSNAME}>
+        <span className="font-mono wrap-anywhere">{lesson.slug}</span>
+      </p>
+    )
+  }
+
+  return (
+    <p className={LESSON_DETAILS_CLASSNAME}>
+      <span className="flex min-w-0 items-baseline gap-x-2">
+        <span className="font-mono wrap-anywhere">{lesson.slug}</span>
+        <span aria-hidden>·</span>
+      </span>
+      <span className="min-w-0 wrap-anywhere tabular-nums">
+        {lesson.video.title}
+        {TEXT_SEPARATOR}
+        {formatClock(lesson.video.durationMs)}
+      </span>
+    </p>
+  )
+}
+
 interface LessonRowProps {
   readonly courseId: string
   readonly lesson: EditorLesson
@@ -208,17 +235,7 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
       </span>
       <div className="min-w-0">
         <p className="text-sm font-medium text-pretty text-foreground">{title}</p>
-        <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-spec text-muted-foreground">
-          <span className="font-mono wrap-anywhere">{lesson.slug}</span>
-          {lesson.format === LESSON_FORMAT.VIDEO && lesson.video !== null && (
-            <>
-              <span aria-hidden>·</span>
-              <span className="min-w-0 wrap-anywhere tabular-nums">
-                {lesson.video.title} · {formatClock(lesson.video.durationMs)}
-              </span>
-            </>
-          )}
-        </p>
+        <LessonDetails lesson={lesson} />
       </div>
       <div className="col-start-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-1.5">

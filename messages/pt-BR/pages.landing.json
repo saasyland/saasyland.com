@@ -1,14 +1,14 @@
 {
   "metadata": {
     "title": "Um kit inicial de SaaS que seu agente de IA não quebra sem você perceber",
-    "description": "Seu agente escreve o código; um gate de cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que é integrado. Código puro no stack que você escolher, login no seu próprio banco de dados, painel administrativo e {languages, number} idiomas. A partir de {price}, pagamento único."
+    "description": "Seu agente escreve o código; um gate de cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que é integrado. Código puro no stack que você escolher, login no seu próprio banco de dados, painel administrativo e {languages, number} idiomas. A partir de {price}, pagamento único."
   },
   "hero": {
     "title": "A base SaaS que <accent>seu agente de IA não quebra</accent>.",
     "description": "{generation, select, available {A CLI escreve um <strong>SaaS full-stack</strong> com {billing, select, available {autenticação, cobrança, e-mail e painel administrativo} other {autenticação, e-mail e painel administrativo}}. Tipos estritos, regras de lint e um gate de cobertura de {coverageThreshold, number}% reprovam qualquer pull request que quebre algo, e um AGENTS.md explica as regras ao seu agente.} other {A CLI vai escrever um <strong>SaaS full-stack</strong> com autenticação, e-mail e painel administrativo, protegido por tipos estritos, regras de lint, um gate de cobertura de {coverageThreshold, number}% e um AGENTS.md. A geração de projetos chega em uma versão futura.}}",
     "ctaPrimary": "Começar a criar",
     "ctaSecondary": "Ver o que está incluído",
-    "anchor": "A partir de <price></price> em pagamento único · atualizações vitalícias · reembolso integral em até {days} dias antes do primeiro uso",
+    "anchor": "A partir de <price></price> em pagamento único · atualizações vitalícias · reembolso integral em até {days, number} dias antes do primeiro uso",
     "surface": {
       "copied": "Copiado",
       "copy": "Copiar o comando de instalação",
@@ -21,16 +21,16 @@
   },
   "cli": {
     "title": "Escolha seu stack. Copie um comando.",
-    "lead": "A maioria dos kits iniciais inclui todas as combinações possíveis e deixa para você apagar o que não pediu. {generation, select, available {Esta CLI recebe o stack como flags e escreve só o que você respondeu, então nada no repositório nasce morto. Hoje {initCommand} escreve as opções que você pode escolher abaixo; as outras estão a caminho.} other {Esta CLI vai perguntar sobre o seu stack e escrever só o que você responder, então nada no repositório nasce morto. A geração de projetos chega em uma versão futura, começando pelas opções que você pode escolher abaixo; hoje a CLI ativa sua licença.}}",
+    "lead": "A maioria dos kits iniciais inclui todas as combinações possíveis e deixa para você apagar o que não pediu. {generation, select, available {Esta CLI recebe o stack como flags e escreve só o que você respondeu, então nada no repositório nasce morto. Hoje <command></command> escreve as opções que você pode escolher abaixo; as outras estão a caminho.} other {Esta CLI vai perguntar sobre o seu stack e escrever só o que você responder, então nada no repositório nasce morto. A geração de projetos chega em uma versão futura, começando pelas opções que você pode escolher abaixo; hoje a CLI ativa sua licença.}}",
     "stack": "Código puro no stack que você escolher, sem nenhum framework nosso por baixo: {framework} em {library}, implantado em {deployment}, e os demais no <roadmap>roadmap</roadmap>.",
     "copy": "Copiar o comando",
     "copied": "Copiado",
     "run": {
       "green": "todos os testes passando",
-      "modules": "{count, plural, one {<counter>#</counter> módulo configurado} other {<counter>#</counter> módulos configurados}}",
+      "modules": "{count, plural, one {<counter>#</counter> módulo configurado} other {<counter>#</counter> módulos configurados}}",
       "label": "Saída"
     },
-    "generates": "{generation, select, available {Hoje {initCommand} escreve todas as opções que você pode escolher.} other {A primeira versão com geração de projetos escreve todas as opções que você pode escolher.}}",
+    "generates": "{generation, select, available {Hoje <command></command> escreve todas as opções que você pode escolher.} other {A primeira versão com geração de projetos escreve todas as opções que você pode escolher.}}",
     "coming": "Chega em uma versão futura.",
     "shared": "e {option}",
     "choicesLabel": "Cada resposta reescreve as flags. Copie o comando quando ele corresponder à sua arquitetura.",
@@ -53,13 +53,13 @@
     "description": "Quatro coisas de que todo SaaS precisa desde o primeiro dia. Todas já funcionam, e todas são trabalho que você não vai precisar fazer.",
     "stations": {
       "auth": {
-        "body": "O Better Auth roda no seu próprio banco de dados, em vez de um preço por usuário que pesa mais à medida que você cresce. Sua tabela de usuários, suas sessões, suas margens. Com 50.000 usuários ativos por mês, a conta é a mesma que com 50, e nos dois casos ela é zero."
+        "body": "O Better Auth roda no seu próprio banco de dados, em vez de um preço por usuário que pesa mais à medida que você cresce. Sua tabela de usuários, suas sessões, suas margens. Com 50.000 usuários ativos por mês, a conta é a mesma que com 50, e nos dois casos ela é zero."
       },
       "tests": {
-        "body": "Não é código improvisado em um fim de semana. {testFiles, number} arquivos de teste e {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}} rodam em cada pull request, e o merge é bloqueado quando um teste falha ou a cobertura cai. Faça o deploy na sexta-feira e aproveite o fim de semana de verdade."
+        "body": "Não é código improvisado em um fim de semana. {testFiles, number} arquivos de teste e {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}} rodam em cada pull request, e o merge é bloqueado quando um teste falha ou a cobertura cai. Faça o deploy na sexta-feira e aproveite o fim de semana de verdade."
       },
       "i18n": {
-        "body": "Rotas por idioma, traduções, fusos horários e formatação de moedas fazem parte do código desde o início, e não foram remendados depois. Antes de você escrever uma linha, já está configurado um catálogo de {languages, number} idiomas, {timezones, number} fusos horários e {currencies, number} moedas, e uma verificação de paridade faz a CI falhar assim que falta uma tradução."
+        "body": "Rotas por idioma, traduções, fusos horários e formatação de moedas fazem parte do código desde o início, e não foram remendados depois. Antes de você escrever uma linha, já está configurado um catálogo de {languages, number} idiomas, {timezones, number} fusos horários e {currencies, number} moedas, e uma verificação de paridade faz a CI falhar assim que falta uma tradução."
       },
       "edge": {
         "body": "{generation, select, available {A CLI recebe como respostas o que você está construindo e escreve exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; hoje ela escreve as opções que você pode escolher no configurador, e as outras estão a caminho.} other {A CLI vai perguntar o que você está construindo e escrever exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; a geração de projetos chega em uma versão futura.}} Código puro no stack que você escolher, hoje TanStack Start sobre Vite+: HMR instantâneo e tipos estritos enquanto você trabalha, e um runtime feito para a edge quando você publica."
@@ -84,7 +84,7 @@
   },
   "manifest": {
     "title": "O que está incluído.",
-    "lead": "{generation, select, available {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. {initCommand} gera um projeto a partir do mesmo código, só com os módulos que você escolher, começando pelas opções que você pode escolher no configurador.} other {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. A geração de projetos chega em uma versão futura e vai escrever um projeto a partir do mesmo código, começando pelas opções que você pode escolher no configurador.}} Sem complementos, sem módulos pagos, sem uma segunda compra. Tudo tipado, testado e legível o suficiente para que você ou seu agente trabalhem nele desde o primeiro dia.",
+    "lead": "{generation, select, available {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. <command></command> gera um projeto a partir do mesmo código, só com os módulos que você escolher, começando pelas opções que você pode escolher no configurador.} other {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. A geração de projetos chega em uma versão futura e vai escrever um projeto a partir do mesmo código, começando pelas opções que você pode escolher no configurador.}} Sem complementos, sem módulos pagos, sem uma segunda compra. Tudo tipado, testado e legível o suficiente para que você ou seu agente trabalhem nele desde o primeiro dia.",
     "items": {
       "auth": {
         "label": "Autenticação.",
@@ -104,15 +104,15 @@
       },
       "admin": {
         "label": "Painel administrativo.",
-        "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações. Reembolsos, modelos de preço, a edição do blog e o editor da página inicial estão a caminho."
+        "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações. Reembolsos, modelos de preço, a edição do blog e o editor da página inicial estão a caminho."
       },
       "ui": {
         "label": "Interface.",
-        "body": "{uiComponents, plural, one {# componente} other {# componentes}} com Tailwind e shadcn/ui, direto no seu repositório, e não atrás de um pacote que você não pode editar."
+        "body": "{uiComponents, plural, one {# componente} other {# componentes}} com Tailwind e shadcn/ui, direto no seu repositório, e não atrás de um pacote que você não pode editar."
       },
       "i18n": {
         "label": "Internacionalização.",
-        "body": "Rotas por idioma com um catálogo de {languages, number} idiomas, {timezones, number} fusos horários, {currencies, number} moedas e {countries, number} países, além de uma verificação de paridade que faz a CI falhar quando falta uma tradução."
+        "body": "Rotas por idioma com um catálogo de {languages, number} idiomas, {timezones, number} fusos horários, {currencies, number} moedas e {countries, number} países, além de uma verificação de paridade que faz a CI falhar quando falta uma tradução."
       },
       "content": {
         "label": "Conteúdo.",
@@ -120,7 +120,7 @@
       },
       "tests": {
         "label": "Testes.",
-        "body": "{testFiles, number} arquivos de testes unitários, de integração e de componentes com cobertura de {coverageThreshold, number}% de instruções, ramificações, funções e linhas exigida como gate na CI, e {e2eTests, plural, one {# teste end-to-end no navegador} other {# testes end-to-end no navegador}} em {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}}."
+        "body": "{testFiles, number} arquivos de testes unitários, de integração e de componentes com cobertura de {coverageThreshold, number}% de instruções, ramificações, funções e linhas exigida como gate na CI, e {e2eTests, plural, one {# teste end-to-end no navegador} other {# testes end-to-end no navegador}} em {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}}."
       },
       "tooling": {
         "label": "Ferramentas de desenvolvimento.",
@@ -157,18 +157,18 @@
     "items": {
       "reactprojects": {
         "kind": "Plataforma de cursos",
-        "body": "Uma plataforma de cursos com {reactprojectsBuilds, number} projetos React de produção, cada um com o código-fonte completo e um vídeo por etapa, rodando no mesmo stack do SaaSy Land. Abre para a lista de espera no lançamento.",
-        "modules": "autenticação · cobrança · conteúdo · administração · e‑mail"
+        "body": "Uma plataforma de cursos com {reactprojectsBuilds, number} projetos React de produção, cada um com o código-fonte completo e um vídeo por etapa, rodando no mesmo stack do SaaSy Land. Abre para a lista de espera no lançamento.",
+        "modules": "autenticação · cobrança · conteúdo · administração · e‑mail"
       },
       "angularprojects": {
         "kind": "Plataforma de cursos",
-        "body": "Uma plataforma de cursos com {angularprojectsBuilds, number} aplicações Angular de produção, com autenticação, cobrança, multi-tenancy e jobs em segundo plano, cada uma com o código-fonte completo, uma especificação escrita e aulas em vídeo. Roda no stack Cloudflare, D1, Better Auth, Polar e Resend do SaaSy Land, com Angular e Analog, que a CLI ainda não gera.",
-        "modules": "autenticação · cobrança · conteúdo · e‑mail · internacionalização"
+        "body": "Uma plataforma de cursos com {angularprojectsBuilds, number} aplicações Angular de produção, com autenticação, cobrança, multi-tenancy e jobs em segundo plano, cada uma com o código-fonte completo, uma especificação escrita e aulas em vídeo. Roda no stack Cloudflare, D1, Better Auth, Polar e Resend do SaaSy Land, com Angular e Analog, que a CLI ainda não gera.",
+        "modules": "autenticação · cobrança · conteúdo · e‑mail · internacionalização"
       },
       "marte": {
         "kind": "Loja de joias, Polônia",
         "body": "Uma joalheria de verdade para clientes na Polônia. Ela abre quando o e-commerce com vitrine for lançado, o que vem mais adiante no roadmap, e vai rodar nele, com o painel administrativo para estoque e pedidos e a camada de internacionalização para os textos em polonês e a formatação em zlóti. Nada nela é demonstração.",
-        "modules": "comércio · administração · internacionalização · e‑mail · conteúdo"
+        "modules": "comércio · administração · internacionalização · e‑mail · conteúdo"
       }
     },
     "invite": "Lançou algo com ele? Envie o link e ele entra nesta lista.",
@@ -239,7 +239,7 @@
     "description": "Comece de graça com o código-fonte deste site, sob licença MIT, ou pague uma vez pelo gerador: atualizações vitalícias do núcleo e nenhuma taxa por usuário. A mesma lógica de custos que esta base de código foi feita para você oferecer aos seus próprios clientes.",
     "ledger": {
       "lead": "Você não está comprando código. Está comprando seu tempo de volta.",
-      "body": "Converta o preço em horas de trabalho. A {hourlyRate} por hora, <price></price> são menos de {coreHours, plural, one {# hora} other {# horas}} do seu tempo. O trabalho que a compra substitui leva muito mais: autenticação com dois fatores e OAuth, camada de dados tipada, e-mails transacionais, um painel administrativo, internacionalização em {languages, number} idiomas e uma suíte de testes que barra o merge de verdade. Cada um deles é um problema já resolvido que você resolveria de novo, e nenhum é o motivo pelo qual alguém vai pagar você."
+      "body": "Converta o preço em horas de trabalho. A {hourlyRate} por hora, <price></price> são menos de {coreHours, plural, one {# hora} other {# horas}} do seu tempo. O trabalho que a compra substitui leva muito mais: autenticação com dois fatores e OAuth, camada de dados tipada, e-mails transacionais, um painel administrativo, internacionalização em {languages, number} idiomas e uma suíte de testes que barra o merge de verdade. Cada um deles é um problema já resolvido que você resolveria de novo, e nenhum é o motivo pelo qual alguém vai pagar você."
     },
     "otherOptions": "Outras opções"
   },
@@ -250,22 +250,22 @@
     "contactNote": "{email}. Quem lê é uma pessoa.",
     "items": {
       "q1": {
-        "answer": "Uma licença para a CLI proprietária do SaaSy Land e a chave que a ativa. {generation, select, available {A CLI ativa, mostra e libera as máquinas em que sua chave está ativa, e {initCommand} escreve uma aplicação SaaS com TanStack Start, React, Vite+, Better Auth, Drizzle com Cloudflare D1, Resend e use-intl, como código-fonte editável com testes e documentação, a partir das opções que você pode escolher no configurador; a cobrança e as outras opções estão a caminho.} other {Hoje a CLI ativa, mostra e libera as máquinas em que sua chave está ativa. A geração de projetos chega em uma versão futura: ela vai escrever uma aplicação SaaS com TanStack Start, React, Vite+, Better Auth, Drizzle com Cloudflare D1, Resend e use-intl, como código-fonte editável com testes e documentação, começando pelas opções que você pode escolher no configurador; a cobrança e as outras opções estão a caminho.}} O card de cada pacote mostra o que está disponível agora e o que está a caminho; o Agency também cobre projetos de clientes."
+        "answer": "Uma licença para a CLI proprietária do SaaSy Land e a chave que a ativa. {generation, select, available {A CLI ativa, mostra e libera as máquinas em que sua chave está ativa, e <command></command> escreve uma aplicação SaaS com TanStack Start, React, Vite+, Better Auth, Drizzle com Cloudflare D1, Resend e use-intl, como código-fonte editável com testes e documentação, a partir das opções que você pode escolher no configurador; a cobrança e as outras opções estão a caminho.} other {Hoje a CLI ativa, mostra e libera as máquinas em que sua chave está ativa. A geração de projetos chega em uma versão futura: ela vai escrever uma aplicação SaaS com TanStack Start, React, Vite+, Better Auth, Drizzle com Cloudflare D1, Resend e use-intl, como código-fonte editável com testes e documentação, começando pelas opções que você pode escolher no configurador; a cobrança e as outras opções estão a caminho.}} O card de cada pacote mostra o que está disponível agora e o que está a caminho; o Agency também cobre projetos de clientes."
       },
       "q2": {
         "answer": "Porque é seu. A autenticação hospedada cobra por usuário ativo mensal, então seus custos crescem justamente quando sua receita deveria crescer. O Better Auth fica no seu código e no seu banco de dados. Seus usuários são registros que pertencem a você, não itens na fatura de outra empresa."
       },
       "q3": {
-        "answer": "Sim, para o código da aplicação: instruções, ramificações, funções e linhas, medidas pelos testes unitários, de integração e de componentes no Vitest e exigidas como gate da CI em cada pull request, não apresentadas em uma captura de tela. {e2eTests, plural, one {O # teste end-to-end em Chromium e WebKit reais não conta} other {Os # testes end-to-end em Chromium e WebKit reais não contam}} para esse número: a documentação apresenta os testes no navegador à parte, com cada fluxo de usuário e de administração e o teste que o prova ou o que ainda falta. Os dois números vêm deste repositório público do site."
+        "answer": "Sim, para o código da aplicação: instruções, ramificações, funções e linhas, medidas pelos testes unitários, de integração e de componentes no Vitest e exigidas como gate da CI em cada pull request, não apresentadas em uma captura de tela. {e2eTests, plural, one {O # teste end-to-end em Chromium e WebKit reais não conta} other {Os # testes end-to-end em Chromium e WebKit reais não contam}} para esse número: a documentação apresenta os testes no navegador à parte, com cada fluxo de usuário e de administração e o teste que o prova ou o que ainda falta. Os dois números vêm deste repositório público do site."
       },
       "q4": {
-        "answer": "Confira a documentação pública e o repositório antes de comprar. Se mudar de ideia, você recebe reembolso integral em até {days} dias, desde que não tenha gerado nenhum projeto nem aberto uma aula paga; a página de reembolsos explica o processo. Os direitos legais de desistência e as medidas de reparação para conteúdo com defeito ou não entregue continuam garantidos."
+        "answer": "Confira a documentação pública e o repositório antes de comprar. Se mudar de ideia, você recebe reembolso integral em até {days, number} dias, desde que não tenha gerado nenhum projeto nem aberto uma aula paga; a página de reembolsos explica o processo. Os direitos legais de desistência e as medidas de reparação para conteúdo com defeito ou não entregue continuam garantidos."
       },
       "q5": {
-        "answer": "Ele vai construir, e o resultado vai parecer certo. O que ele não vai contar é quais casos de borda da autenticação pulou, qual webhook não é idempotente ou que a verificação de paridade de traduções que ele nunca escreveu teria pegado a chave ausente. Hoje, gerar código é a parte barata. A parte cara é o gate que prova que o código está correto, e é isso que este repositório é: aponte um agente para ele e ele herda {testFiles, number} arquivos de teste, tipos estritos e um gate de CI que falha quando algo está errado."
+        "answer": "Ele vai construir, e o resultado vai parecer certo. O que ele não vai contar é quais casos de borda da autenticação pulou, qual webhook não é idempotente ou que a verificação de paridade de traduções que ele nunca escreveu teria pegado a chave ausente. Hoje, gerar código é a parte barata. A parte cara é o gate que prova que o código está correto, e é isso que este repositório é: aponte um agente para ele e ele herda {testFiles, number} arquivos de teste, tipos estritos e um gate de CI que falha quando algo está errado."
       },
       "q6": {
-        "answer": "O Core entrega a ferramenta. O Complete acrescenta o suporte e o raciocínio por trás dela: respostas prioritárias em até {supportResponseDays, plural, =1 {um dia útil} other {# dias úteis}} agora; acesso gratuito vitalício ao {reactprojects} {reactprojectsAccess, select, available {agora} other {assim que ele abrir}} e ao {angularprojects} {angularprojectsAccess, select, available {agora} other {assim que ele abrir}}; e o curso completo em vídeo, da pasta vazia à produção, e a explicação de cada módulo, conforme forem chegando."
+        "answer": "O Core entrega a ferramenta. O Complete acrescenta o suporte e o raciocínio por trás dela: respostas prioritárias em até {supportResponseDays, plural, =1 {um dia útil} other {# dias úteis}} agora; acesso gratuito vitalício ao {reactprojects} {reactprojectsAccess, select, available {agora} other {assim que ele abrir}} e ao {angularprojects} {angularprojectsAccess, select, available {agora} other {assim que ele abrir}}; e o curso completo em vídeo, da pasta vazia à produção, e a explicação de cada módulo, conforme forem chegando."
       },
       "q7": {
         "answer": "Não. Você paga uma vez. As atualizações vitalícias do núcleo estão incluídas, o código fica no seu repositório e não há preço por assento, medidor de usuários ativos mensais nem data de renovação. {teamSeatsAccess, select, available {Os únicos assentos são os assentos de equipe no curso, no {reactprojects} e no {angularprojects} que vêm com o Agency.} other {Os únicos assentos serão os assentos de equipe no curso, no {reactprojects} e no {angularprojects} que vêm com o Agency, e eles estão a caminho.}} O card de cada pacote mostra em quantas máquinas a chave dele pode estar ativa ao mesmo tempo. Um repositório de CI conta como uma máquina, e uma ativação que você liberar na página da sua licença pode ser usada de novo."
@@ -288,7 +288,7 @@
     "title": "<line>Seu agente escreve.</line> <line>As verificações decidem.</line>",
     "description": "Autenticação, e-mail, painel administrativo e testes estão prontos. Resta a parte que ninguém pode construir por você, e é justamente a que você ainda não começou.",
     "terms": "pagamento único, atualizações vitalícias",
-    "assurance": "{generation, select, available {Pague uma vez, ative a CLI e gere seu projeto com {initCommand}. Edite e implante o código-fonte gerado sob sua licença comercial, sem assinatura nem chave de licença em tempo de execução para o seu aplicativo.} other {Pague uma vez e ative a CLI hoje. Quando a geração de projetos chegar, edite e implante o código-fonte gerado sob sua licença comercial, sem assinatura nem chave de licença em tempo de execução para o seu aplicativo.}}",
+    "assurance": "{generation, select, available {Pague uma vez, ative a CLI e gere seu projeto com <command></command>. Edite e implante o código-fonte gerado sob sua licença comercial, sem assinatura nem chave de licença em tempo de execução para o seu aplicativo.} other {Pague uma vez e ative a CLI hoje. Quando a geração de projetos chegar, edite e implante o código-fonte gerado sob sua licença comercial, sem assinatura nem chave de licença em tempo de execução para o seu aplicativo.}}",
     "ctaPrimary": "Começar a criar",
     "badges": {
       "projects": "Projetos ilimitados",

@@ -20,7 +20,7 @@
     "description": "事業者のロゴです。PNGとWebPの画像は背景の透明部分が保持されます。",
     "file": "画像",
     "choose": "画像を選択",
-    "hint": "{types}、最大{max, number} MB。縦横比と透明部分を保ったまま、{side} × {side}ピクセルに収まるよう縮小されます。",
+    "hint": "{types}、最大{max, number} MB。縦横比と透明部分を保ったまま、{side, number, ::group-off} × {side, number, ::group-off}ピクセルに収まるよう縮小されます。",
     "preview": "{name}のロゴ",
     "upload": "ロゴをアップロード",
     "replace": "ロゴを置き換え",

@@ -11,6 +11,6 @@
     "email": "Email for this acknowledgement",
     "submittedAt": "Submitted on"
   },
-  "next": "We check the order and reply to this address. If the right of withdrawal or our full refund before first use applies, we refund the payment through Polar to the original payment method no later than {days} days after we received your withdrawal, and the licence key stops working.",
+  "next": "We check the order and reply to this address. If the right of withdrawal or our full refund before first use applies, we refund the payment through Polar to the original payment method no later than {days, number} days after we received your withdrawal, and the licence key stops working.",
   "questions": "Questions? Reply to this email or write to <mail>{email}</mail>."
 }

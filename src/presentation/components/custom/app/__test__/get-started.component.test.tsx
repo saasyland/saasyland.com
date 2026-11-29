@@ -8,7 +8,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { LICENSE_POLL_MS, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { License } from "~/src/modules/license/license.types"
@@ -124,7 +124,7 @@ describe("the steps from a licence to a first project", () => {
     renderChecklist(license())
 
     expect(within(checklist()).getByText(setup.steps.purchase.replace("{tier}", pricingMessages.tiers.complete.name))).toBeVisible()
-    expect(screen.getByRole("progressbar", { name: "1 of 4 done" })).toHaveAttribute("aria-valuenow", "1")
+    expect(screen.getByRole("progressbar", { name: nameMatching("1 of 4 done") })).toHaveAttribute("aria-valuenow", "1")
     expect(stepStates()).toStrictEqual([true, false, false, false])
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
@@ -154,7 +154,7 @@ describe("the steps from a licence to a first project", () => {
     currentLicenseMock.mockResolvedValue({ license: done })
     await advance(LICENSE_POLL_MS.SETUP)
     expect(stepStates()).toStrictEqual([true, true, true, true])
-    expect(screen.getByRole("progressbar", { name: "4 of 4 done" })).toHaveAttribute("aria-valuenow", "4")
+    expect(screen.getByRole("progressbar", { name: nameMatching("4 of 4 done") })).toHaveAttribute("aria-valuenow", "4")
 
     const calls = currentLicenseMock.mock.calls.length
     const keyCalls = licenseKeyMock.mock.calls.length

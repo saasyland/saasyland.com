@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
@@ -60,7 +60,7 @@ describe("SignUpOrderSummary", () => {
   it("links the refund window from REFUND_TERMS to the refund policy", () => {
     renderSummary(LICENSE_TIER.COMPLETE)
 
-    const link = screen.getByRole("link", { name: `Full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days` })
+    const link = screen.getByRole("link", { name: nameMatching(`Full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`) })
 
     expect(link).toHaveAttribute("href", ROUTES.REFUNDS)
     expect(screen.getByText(/if you haven’t generated a project or opened a paid lesson\.$/u)).toContainElement(link)
@@ -72,10 +72,8 @@ describe("SignUpOrderSummary", () => {
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${plPricing.tiers.core.name}`, "u") })
 
     expect(within(heading).getAllByText(listPrice("pl-PL", LICENSE_TIER.CORE)).at(0)).toHaveClass(LIST_PRICE_CLASS)
-    expect(screen.getByRole("link", { name: `Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni` })).toHaveAttribute(
-      "href",
-      ROUTES.REFUNDS,
-    )
+    const refund = nameMatching(`Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni`)
+    expect(screen.getByRole("link", { name: refund })).toHaveAttribute("href", ROUTES.REFUNDS)
   })
 
   it("draws its skeleton in the summary's card", () => {

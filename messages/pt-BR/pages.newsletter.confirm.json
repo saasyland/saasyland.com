@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Este link não vale mais.",
-    "body": "Os links de confirmação valem por {hours, plural, one {# hora} other {# horas}} e só podem ser usados uma vez. Este expirou ou já foi usado, então o endereço ainda não está confirmado.",
+    "body": "Os links de confirmação valem por {hours, plural, one {# hora} other {# horas}} e só podem ser usados uma vez. Este expirou ou já foi usado, então o endereço ainda não está confirmado.",
     "note": "Inscreva-se de novo pelo rodapé e um novo link chega à sua caixa de entrada em cerca de um minuto."
   },
   "error": {

@@ -4,7 +4,7 @@
     "description": "How the SaaSy Land affiliate programme pays commission, how referrals are recorded, and how you can check every sale yourself."
   },
   "title": "Affiliate programme.",
-  "lastUpdated": "Last updated 17 November 2026",
+  "lastUpdated": "Last updated 17 November 2026",
   "description": "{program, select, available {Recommend SaaSy Land and earn {commission}% of every sale you refer.} other {Once the programme opens, recommend SaaSy Land and earn {commission}% of every sale you refer.}} Clicks, orders, refunds and payouts are recorded by Affonso, an independent affiliate platform, so you can check every number yourself.",
   "sections": {
     "commission": {
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "How referrals are recorded.",
-      "body": "Your link can point to any SaaSy Land page, for example saasyland.com/?via=your-name. When someone opens it, Affonso records the click and stores a referral cookie in their browser for {cookieDays} days. Every order that person places in that time is credited to you, because checkout attaches the referral to the Polar order. If they later open another affiliate's link, the most recent link is credited."
+      "body": "Your link can point to any SaaSy Land page, for example saasyland.com/?via=your-name. When someone opens it, Affonso records the click and stores a referral cookie in their browser for {cookieDays, number} days. Every order that person places in that time is credited to you, because checkout attaches the referral to the Polar order. If they later open another affiliate's link, the most recent link is credited."
     },
     "verification": {
       "title": "Numbers you can check.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Payouts.",
-      "body": "Each commission stays pending for {holdDays} days, so that refunds and most payment disputes settle first, and is then approved. Approved commissions are paid monthly through Affonso by PayPal or bank transfer once your balance reaches {minimumPayout}. Any fee your bank or PayPal charges for receiving the payment is yours."
+      "body": "Each commission stays pending for {holdDays, number} days, so that refunds and most payment disputes settle first, and is then approved. Approved commissions are paid monthly through Affonso by PayPal or bank transfer once your balance reaches {minimumPayout}. Any fee your bank or PayPal charges for receiving the payment is yours."
     },
     "refunds": {
       "title": "Refunds and chargebacks.",

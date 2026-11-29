@@ -186,14 +186,14 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <>{format.number(value, unit && UNIT_FORMATS[unit])}</>
+    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {
-    return <code>{value}</code>
+    return <InlineCode>{value}</InlineCode>
   }
 
-  return <>{format.list(value.map((item) => <code key={item}>{item}</code>))}</>
+  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
 }
 ```
 

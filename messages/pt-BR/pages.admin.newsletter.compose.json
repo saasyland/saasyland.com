@@ -12,7 +12,7 @@
     "subject": "Assunto",
     "body": "Corpo",
     "hint": "Deixe uma linha em branco entre os parágrafos. Os links aparecem por extenso.",
-    "recipients": "{count, plural, =0 {Nenhum assinante confirmado ainda} one {Vai para # assinante confirmado} other {Vai para # assinantes confirmados}}",
+    "recipients": "{count, plural, =0 {Nenhum assinante confirmado ainda} one {Vai para # assinante confirmado} other {Vai para # assinantes confirmados}}",
     "send": "Enviar edição"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Enviar esta edição?",
-    "description": "{count, plural, one {# assinante confirmado vai recebê-la} other {# assinantes confirmados vão recebê-la}} por e-mail. Não é possível desfazer o envio.",
+    "description": "{count, plural, one {# assinante confirmado vai recebê-la} other {# assinantes confirmados vão recebê-la}} por e-mail. Não é possível desfazer o envio.",
     "cancel": "Continuar editando",
     "send": "Enviar agora"
   }

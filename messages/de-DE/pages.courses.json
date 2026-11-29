@@ -10,12 +10,12 @@
       "title": "Die ersten Kurse werden gerade aufgenommen.",
       "body": "Noch ist kein Kurs veröffentlicht. Trag dich unten in das Entwicklungsjournal ein. {sending, select, available {Darüber erfährst du, an welchem Tag der erste Kurs erscheint.} other {Der Versand kommt noch; sobald er startet, erfährst du über das Entwicklungsjournal, an welchem Tag der erste Kurs erscheint.}}"
     },
-    "lessons": "{count, plural, one {# Lektion} other {# Lektionen}}",
-    "minutes": "{minutes, number} Min.",
-    "previews": "{count, plural, =0 {Keine kostenlosen Lektionen} one {# kostenlose Lektion} other {# kostenlose Lektionen}}",
-    "recorded": "{recorded, number} von {total, plural, one {# Lektion} other {# Lektionen}} bereit",
+    "lessons": "{count, plural, one {# Lektion} other {# Lektionen}}",
+    "minutes": "{minutes, number} Min.",
+    "previews": "{count, plural, =0 {Keine kostenlosen Lektionen} one {# kostenlose Lektion} other {# kostenlose Lektionen}}",
+    "recorded": "{recorded, number} von {total, plural, one {# Lektion} other {# Lektionen}} bereit",
     "recordingNow": "Wird gerade aufgenommen",
-    "progress": "{completed} von {total} abgeschlossen",
+    "progress": "{completed, number} von {total, number} abgeschlossen",
     "view": "Zum Kurs"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Kurse",
     "curriculum": "Lehrplan",
-    "progress": "{completed} von {total} Lektionen abgeschlossen",
+    "progress": "{completed, number} von {total, number} Lektionen abgeschlossen",
     "start": "Kurs starten",
     "continue": "Weiter mit {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Das ist enthalten",
-      "video": "{minutes, number} Min. Video",
-      "materials": "{count, plural, one {# Download oder Link} other {# Downloads und Links}}",
+      "video": "{minutes, number} Min. Video",
+      "materials": "{count, plural, one {# Download oder Link} other {# Downloads und Links}}",
       "captions": "Untertitel und Transkripte",
       "progress": "Fortschritt wird beim Ansehen gespeichert",
       "level": "Niveau: {level}",
@@ -67,7 +67,7 @@
         "title": "Diese Lektion ist in {offer} enthalten",
         "body": "{offer} schaltet jede Lektion in jedem Kurs hier frei, und dein Fortschritt wird beim Ansehen gespeichert.",
         "cta": "{offer} holen",
-        "price": "{offer} · {price} einmalig",
+        "price": "{offer} · {price} einmalig",
         "signIn": "Du hast {offer} schon? <link>Anmelden</link>"
       },
       "confirm": {

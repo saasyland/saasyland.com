@@ -1,4 +1,4 @@
 {
   "short": "{completed}/{total}",
-  "label": "{total}レッスン中{completed}レッスン完了"
+  "label": "{total, number}レッスン中{completed, number}レッスン完了"
 }

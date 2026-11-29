@@ -10,6 +10,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { type StringField, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALES } from "~/src/modules/_core/constants/locale"
@@ -132,8 +133,7 @@ const chooseLanguage = async (user: ReturnType<typeof userEvent.setup>, locale: 
   await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
-const progress = (complete: number): string =>
-  copy.progress.replace("{complete}", String(complete)).replace("{total}", String(LOCALES.length))
+const progress = (complete: number): string => matchableText(copy.progress, { complete, total: LOCALES.length })
 
 describe("FormLanguages", () => {
   it("keeps one compact control for every supported language, however many there are", async () => {

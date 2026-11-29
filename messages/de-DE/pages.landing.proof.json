@@ -37,7 +37,7 @@
     "tests": {
       "label": "Testdateien",
       "value": "{testFiles, number}",
-      "note": "Im Quellcode dieser Website, dazu {e2eTests, plural, one {# E2E-Browsertest} other {# E2E-Browsertests}}."
+      "note": "Im Quellcode dieser Website, dazu {e2eTests, plural, one {# E2E-Browsertest} other {# E2E-Browsertests}}."
     },
     "types": {
       "label": "Typsicherheit",

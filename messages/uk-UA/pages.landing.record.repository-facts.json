@@ -11,10 +11,10 @@
     },
     "suites": {
       "claim": "Справжні браузери, а не jsdom",
-      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# тестовий набір Playwright} few {# тестові набори Playwright} many {# тестових наборів Playwright} other {# тестового набору Playwright}}, у Chromium і WebKit на кожному pull request і повторно в черзі злиття"
+      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# тестовий набір Playwright} few {# тестові набори Playwright} many {# тестових наборів Playwright} other {# тестового набору Playwright}}, у Chromium і WebKit на кожному pull request і повторно в черзі злиття"
     },
     "flows": {
-      "claim": "{e2eTests, plural, one {# наскрізний браузерний тест} few {# наскрізні браузерні тести} many {# наскрізних браузерних тестів} other {# наскрізного браузерного тесту}}",
+      "claim": "{e2eTests, plural, one {# наскрізний браузерний тест} few {# наскрізні браузерні тести} many {# наскрізних браузерних тестів} other {# наскрізного браузерного тесту}}",
       "evidence": "«Інструменти › Покриття тестами» в документації: кожен сценарій користувача й адміністратора з його тестом або з тим, чого бракує, перевіряється командою {flowCheckCommand}"
     },
     "locales": {

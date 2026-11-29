@@ -15,6 +15,7 @@ import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-s
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
 import { LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
+import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { cn } from "~/src/lib/cn"
 
@@ -194,7 +195,9 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
         </div>
         <p className={cn(COURSE_KICKER, "truncate text-muted-foreground uppercase")}>
-          {t(`kinds.${course.kind}`)} · {t(`levels.${course.level}`)}
+          {t(`kinds.${course.kind}`)}
+          {TEXT_SEPARATOR}
+          {t(`levels.${course.level}`)}
         </p>
         <h4 className={COURSE_TITLE}>
           <Link

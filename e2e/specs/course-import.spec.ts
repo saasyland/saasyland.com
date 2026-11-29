@@ -48,7 +48,7 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
 
   const dialog = await checkCurriculum(page, appPage)
   if (await dialog.getByText(PLAN_TITLE).isVisible()) {
-    await expect(dialog.getByText(/^5 to add, 0 to update, 0 unchanged, 0 to remove, \d+ not in the file and kept$/u)).toBeVisible()
+    await expect(dialog.getByText(/^5\sto add, 0\sto update, 0\sunchanged, 0\sto remove, \d+\snot in the file and kept$/u)).toBeVisible()
     await expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
     await dialog.getByRole("button", { name: "Import", exact: true }).click()
     await expect(page.getByText("Courses imported")).toBeVisible()

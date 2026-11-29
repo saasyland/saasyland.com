@@ -1,7 +1,7 @@
 {
   "recommended": "Recommended",
   "regularPrice": "Regular price",
-  "machines": "CLI on {limit, plural, one {# machine} other {# machines}} at a time",
+  "machines": "CLI on {limit, plural, one {# machine} other {# machines}} at a time",
   "status": {
     "available": "Available now",
     "arriving": "Arriving"
@@ -37,7 +37,7 @@
         "core": "Everything in Core",
         "reactprojects": "Free lifetime access to {reactprojects}",
         "angularprojects": "Free lifetime access to {angularprojects}",
-        "support": "Priority support, answered within {supportResponseDays, plural, =1 {one business day} other {# business days}}",
+        "support": "Priority support, answered within {supportResponseDays, plural, =1 {one business day} other {# business days}}",
         "course": "The video course: empty folder to production",
         "walkthrough": "Full code walkthrough, module by module"
       }
@@ -64,7 +64,7 @@
   "trust": {
     "merchant": "Polar is the Merchant of Record: it takes the payment and sends the receipt and VAT invoice. Buying for a company? Add your VAT ID at checkout.",
     "tax": "Prices in US dollars. VAT is included in the EU; in the US, Canada and India, sales tax is added at checkout.",
-    "refund": "Full refund within {days} days, before you generate a project or open a paid lesson. See the <refunds>Refund Policy</refunds>.",
+    "refund": "Full refund within {days, number} days, before you generate a project or open a paid lesson. See the <refunds>Refund Policy</refunds>.",
     "beta": "The CLI is in beta: every release so far, and every one to come, is included."
   }
 }

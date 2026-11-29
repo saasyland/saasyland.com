@@ -69,11 +69,15 @@ const t = useTranslations("pages.admin.courses.form")
 
 ## ノーブレークスペース [#no-break-spaces]
 
-フランス語は一部の句読点の前と引用符の内側にスペースを入れます。このスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`src/lib/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙し、`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
+区切り記号やダッシュが行頭に来ることはありません。また、フランス語は一部の句読点の前と引用符の内側にスペースを入れます。こうした記号の前のスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`src/lib/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙します。すべてのロケールで区切り記号 `·` とダッシュ `–`、`—` が対象で、フランス語ではさらにその句読点も対象です。`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
 
 <RepositoryTable name="noBreakSpaces" columns={["ロケール", "前", "後"]} />
 
-`scripts/check-content.ts` は、同じルールをすべてのブログ記事に適用します。対象はコードと表の区切り行を除く部分で、改行はページ上でスペースとして表示されるため、スペースとして扱います。ドキュメントのページと変更履歴のエントリーは、フランス語のテキストを見直すまで対象外のため、これらの記号の前に通常のスペースが残っているものもあります。
+数値は後ろの語と同じ行に、大文字の略語は ISO 20022 のように後ろの数値と同じ行に置きます。同じチェックは、テキスト中の数値、`{count, number}` のように数値として書式設定する引数、複数形の `#` の後ろに通常のスペースがある場合と、こうした略語と数値の間に通常のスペースがある場合に失敗します。そのため、数値を持つ引数は `{days, number}` のように数値として宣言します。
+
+`scripts/check-content.ts` は、これらの記号のルールをすべてのブログ記事に適用します。対象はコードと表の区切り行を除く部分で、改行はページ上でスペースとして表示されるため、スペースとして扱います。数値のルールはメッセージだけが対象です。ドキュメントのページと変更履歴のエントリーは、テキストを見直すまで対象外のため、これらの記号の前に通常のスペースが残っているものもあります。
+
+コンポーネントも同じルールに従います。行に並ぶ項目の間の区切り記号は前の項目に属するため、折り返した行は次の行を区切り記号で始めず、区切り記号で終わります。クロージングセクションの条件とブログ記事の情報は、スクリーンリーダーが読み上げない `after:content-['·'_/_'']` で区切り記号を描き、最後の項目の後には付けません。コードで連結するテキストは `src/data/typography.ts` の `TEXT_SEPARATOR` を使います。インラインコードはスペースの位置かスラッシュの後ろでだけ折り返します。`src/presentation/components/custom/inline-code.tsx` の `InlineCode` は、ハイフンを含む部分を、行より長くない限り一行に収めます。このコンポーネントは、ドキュメントのページとブログ記事のインラインコード、`<RepositoryFact>` の値、ランディングページの init コマンドを表示するため、このコマンドは引数の間でだけ折り返します。
 
 ## 見出し [#headings]
 
@@ -98,7 +102,7 @@ const t = useTranslations("pages.admin.courses.form")
 
 文言に出てくるファイルパスやコマンドもリポジトリの事実として扱い、どのロケールでも翻訳できないようにします。ランディングページの `RecordSection` は `{coverageSummaryPath}`、`{coverageCommand}`、`{ciWorkflowPath}`、`{e2eSpecsPath}`、`{messagesPath}`、`{i18nCheckCommand}`、`{authIntegrationPath}` を `REPOSITORY_FACTS` から渡します。サマリーのディレクトリは `vite.config.ts` の `reportsDirectory`、specs のディレクトリは `playwright.config.ts` の `testDir` から取り、`repository-facts.test.ts` が、どのパスも存在し、どのコマンドも `package.json` のスクリプトであることを確認します。
 
-ドキュメントのページでも、コードが定義する値は手入力しません。`src/presentation/components/custom/repository-fact.tsx` の `<RepositoryFact name="…" />` は、計測した数、`repositoryFacts` が `vite.config.ts`、`playwright.config.ts`、`.nvmrc`、`package.json`、またはワークフローから読み取る設定、あるいは `RATE_LIMITS` や `PLAYBACK_TTL_SECONDS` のようにコードからインポートした定数を表示します。数値はページのロケールに合わせて書式設定され、値に単位がある場合は `unit="second"`、`"minute"`、`"hour"`、`"day"`、`"percent"` を指定します。テキストはコードとして、リストはコードのリストとして表示されます。`<RepositoryTable name="…" columns={["…", "…"]} />` は、権限のステートメント、コミットのタイプ、地域別価格の倍率など、コードから組み立てた表を、ページで翻訳した列名を付けて表示します。メッセージを完全なキーで指定するセル（メッセージが引数を取る場合は `values` も付けた `{ label: "components.custom.pricing.status.arriving" }`）は、そのメッセージをページの言語で表示します。そのため、ロードマップにある CLI のオプションの表とプランの機能の表には、コンフィギュレーターと料金カードと同じラベルが表示され、フローの表には `flow-features` にある各機能のラベルが表示されます。`{ text: "…" }` のセルは、フローの結果のような文章を通常のテキストとして表示します。それ以外のテキストのセルはコードの値で、コードとして表示されます。空白を含まない値は折り返されず、複数の単語からなる値は単語の間でだけ折り返されます。`grouped` を指定すると、表は各行の最初のセルを、その行が入る独立した表のキャプションにします。そのため、ロードマップでは、まだテストしていないフローとまだ実装していないフローが、機能ごとの小さな表に分けて表示されます。ルーターのキャッシュ時間と受信者ごとのメールの上限は、ドキュメントからインポートできない `src/router.tsx` やサーバー専用の `src/lib/rate-limit.ts` ではなく、`src/integrations/tanstack-query/query.cache.ts` と `src/modules/rate-limit/rate-limit.constants.ts` で宣言されています。コンポーネントのテストは、表示する値をルーターとリミッターの値と比較します。コードブロックやフロントマターに残す必要がある値は、代わりに `scripts/check-content.ts` がチェックします。
+ドキュメントのページでも、コードが定義する値は手入力しません。`src/presentation/components/custom/repository-fact.tsx` の `<RepositoryFact name="…" />` は、計測した数、`repositoryFacts` が `vite.config.ts`、`playwright.config.ts`、`.nvmrc`、`package.json`、またはワークフローから読み取る設定、あるいは `RATE_LIMITS` や `PLAYBACK_TTL_SECONDS` のようにコードからインポートした定数を表示します。数値はページのロケールに合わせて書式設定され、値に単位がある場合は `unit="second"`、`"minute"`、`"hour"`、`"day"`、`"percent"` を指定します。数値は単位と同じ行に収まります。テキストはコードとして、リストはコードのリストとして表示されます。`<RepositoryTable name="…" columns={["…", "…"]} />` は、権限のステートメント、コミットのタイプ、地域別価格の倍率など、コードから組み立てた表を、ページで翻訳した列名を付けて表示します。メッセージを完全なキーで指定するセル（メッセージが引数を取る場合は `values` も付けた `{ label: "components.custom.pricing.status.arriving" }`）は、そのメッセージをページの言語で表示します。そのため、ロードマップにある CLI のオプションの表とプランの機能の表には、コンフィギュレーターと料金カードと同じラベルが表示され、フローの表には `flow-features` にある各機能のラベルが表示されます。`{ text: "…" }` のセルは、フローの結果のような文章を通常のテキストとして表示します。それ以外のテキストのセルはコードの値で、コードとして表示されます。空白を含まない値は折り返されず、複数の単語からなる値は単語の間でだけ折り返され、ハイフンの位置では折り返されません。`grouped` を指定すると、表は各行の最初のセルを、その行が入る独立した表のキャプションにします。そのため、ロードマップでは、まだテストしていないフローとまだ実装していないフローが、機能ごとの小さな表に分けて表示されます。ルーターのキャッシュ時間と受信者ごとのメールの上限は、ドキュメントからインポートできない `src/router.tsx` やサーバー専用の `src/lib/rate-limit.ts` ではなく、`src/integrations/tanstack-query/query.cache.ts` と `src/modules/rate-limit/rate-limit.constants.ts` で宣言されています。コンポーネントのテストは、表示する値をルーターとリミッターの値と比較します。コードブロックやフロントマターに残す必要がある値は、代わりに `scripts/check-content.ts` がチェックします。
 
 ## ドキュメントとブログ
 

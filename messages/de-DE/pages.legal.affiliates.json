@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Wie Empfehlungen erfasst werden.",
-      "body": "Dein Link kann auf jede Seite von SaaSy Land verweisen, zum Beispiel saasyland.com/?via=dein-name. Wenn jemand ihn öffnet, erfasst Affonso den Klick und legt im Browser dieser Person für {cookieDays} Tage ein Empfehlungscookie ab. Jede Bestellung, die sie in diesem Zeitraum aufgibt, wird dir gutgeschrieben, weil der Checkout die Empfehlung an die Polar-Bestellung anhängt. Öffnet sie später den Link eines anderen Partners, zählt der zuletzt geöffnete Link."
+      "body": "Dein Link kann auf jede Seite von SaaSy Land verweisen, zum Beispiel saasyland.com/?via=dein-name. Wenn jemand ihn öffnet, erfasst Affonso den Klick und legt im Browser dieser Person für {cookieDays, number} Tage ein Empfehlungscookie ab. Jede Bestellung, die sie in diesem Zeitraum aufgibt, wird dir gutgeschrieben, weil der Checkout die Empfehlung an die Polar-Bestellung anhängt. Öffnet sie später den Link eines anderen Partners, zählt der zuletzt geöffnete Link."
     },
     "verification": {
       "title": "Zahlen, die du prüfen kannst.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Auszahlungen.",
-      "body": "Jede Provision bleibt {holdDays} Tage lang vorgemerkt, damit Erstattungen und die meisten Zahlungsstreitigkeiten vorher abgeschlossen sind, und wird danach freigegeben. Freigegebene Provisionen werden monatlich über Affonso per PayPal oder Banküberweisung ausgezahlt, sobald dein Guthaben {minimumPayout} erreicht. Gebühren, die deine Bank oder PayPal für den Empfang der Zahlung berechnet, trägst du selbst."
+      "body": "Jede Provision bleibt {holdDays, number} Tage lang vorgemerkt, damit Erstattungen und die meisten Zahlungsstreitigkeiten vorher abgeschlossen sind, und wird danach freigegeben. Freigegebene Provisionen werden monatlich über Affonso per PayPal oder Banküberweisung ausgezahlt, sobald dein Guthaben {minimumPayout} erreicht. Gebühren, die deine Bank oder PayPal für den Empfang der Zahlung berechnet, trägst du selbst."
     },
     "refunds": {
       "title": "Erstattungen und Rückbuchungen.",

@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
-      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。"
+      "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
+      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。"
     }
   },
   "post": {
     "backToBlog": "すべての投稿",
     "contents": "目次",
-    "readingTime": "読了目安：{minutes}分",
+    "readingTime": "読了目安：{minutes, number}分",
     "published": "公開日：<time>{date}</time>",
     "updated": "更新日：<time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "AIエージェントが壊せないSaaSの土台",
-      "body": "自前のデータベース上での認証、メール、管理画面、{languages, plural, other {# 言語対応}}。何かを壊す変更は、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートがプルリクエストごと失敗させ、AGENTS.mdがエージェントにルールを伝えます。{generation, select, available {CLIはそのすべてを、選んだスタックの素のコードとして書き出します。} other {プロジェクト生成が提供されると、CLI が選んだスタックの素のコードとして書き出します。}}",
+      "body": "自前のデータベース上での認証、メール、管理画面、{languages, plural, other {# 言語対応}}。何かを壊す変更は、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートがプルリクエストごと失敗させ、AGENTS.mdがエージェントにルールを伝えます。{generation, select, available {CLIはそのすべてを、選んだスタックの素のコードとして書き出します。} other {プロジェクト生成が提供されると、CLI が選んだスタックの素のコードとして書き出します。}}",
       "primary": "価格を見る",
       "secondary": "ドキュメントを読む"
     },
@@ -112,7 +112,7 @@
       "deploy": "バインディングの確認、シークレットの準備、マイグレーション、本番サイトの検証を行うデプロイスクリプト",
       "i18n": "国際化：ロケールのルーティング、フォーマッター、翻訳の欠落や誤りで CI を失敗させるチェック",
       "translations": "対応するすべての言語のインターフェース",
-      "interface": "UI キット、アプリのシェル、テーマ、ルートごとのスケルトン、1 つのデータテーブル",
+      "interface": "UI キット、アプリのシェル、テーマ、ルートごとのスケルトン、1 つのデータテーブル",
       "seo": "ページのヘッド、hreflang 付きサイトマップ、robots、ページごとのソーシャルカード",
       "docsSite": "全言語の Fumadocs ドキュメントサイト（検索付き）",
       "blog": "MDX ブログ",

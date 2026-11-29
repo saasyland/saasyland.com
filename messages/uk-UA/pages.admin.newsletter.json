@@ -37,8 +37,8 @@
     "empty": "Ще не надіслано жодного випуску",
     "emptyDescription": "Щоб написати перший випуск, натисніть «Новий випуск». Він надійде всім підтвердженим підписникам.",
     "notSent": "Ще надсилається",
-    "recipients": "{sent, number} з {recipients, number}",
-    "locales": "{count, plural, one {# мова} few {# мови} many {# мов} other {# мови}}",
+    "recipients": "{sent, number} з {recipients, number}",
+    "locales": "{count, plural, one {# мова} few {# мови} many {# мов} other {# мови}}",
     "menu": "Дії для випуску «{subject}»",
     "resume": "Продовжити надсилання",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Надіслано"
     },
     "feedback": {
-      "sent": "Надіслано {count, plural, one {# підписнику} few {# підписникам} many {# підписникам} other {# підписника}}.",
+      "sent": "Надіслано {count, plural, one {# підписнику} few {# підписникам} many {# підписникам} other {# підписника}}.",
       "busy": "Цей випуск уже надсилається. Хід надсилання видно у вкладці «Випуски»."
     }
   }

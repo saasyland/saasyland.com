@@ -4,7 +4,7 @@
   "heading": "Entre para o {appName}",
   "body": "{inviter} convidou você para o {appName} como {role}. Escolha seu nome e uma senha, ou continue com Google ou GitHub, para criar sua conta.",
   "button": "Aceitar convite",
-  "expiry": "O link vale por {days, plural, one {# dia} other {# dias}} e só pode ser usado uma vez.",
+  "expiry": "O link vale por {days, plural, one {# dia} other {# dias}} e só pode ser usado uma vez.",
   "fallback": "Se o botão não funcionar, copie e cole este link no navegador:",
   "footer": "Se você não esperava este convite, pode ignorar este e-mail.",
   "roles": {

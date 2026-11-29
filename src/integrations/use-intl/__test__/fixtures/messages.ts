@@ -1,9 +1,12 @@
-import { type AbstractIntlMessages, type Messages, createTranslator } from "use-intl"
+import { type AbstractIntlMessages, type Messages, type TranslationValues, createTranslator } from "use-intl"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import type { SiteEntry } from "~/src/data/navigation.constants"
+
+const MESSAGE_KEY = "message"
+const WHITESPACE = /\s+/gu
 
 const fixtures = import.meta.glob<AbstractIntlMessages>("../../../../../messages/*/*.json", { eager: true, import: "default" })
 
@@ -19,3 +22,15 @@ export const getNavigationLabel = (locale: SupportedLocale): ((entry: Pick<SiteE
 
   return (entry) => [entry, ...(entry.signedIn === undefined ? [] : [entry.signedIn])].map(({ label }) => t(label)).join("")
 }
+
+export const matchedText = (text: string): string => text.replaceAll(WHITESPACE, " ")
+
+export const nameMatching =
+  (text: string): ((name: string) => boolean) =>
+  (name) =>
+    matchedText(name) === text
+
+export const formattedText = (message: string, values?: TranslationValues): string =>
+  createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { [MESSAGE_KEY]: message } })(MESSAGE_KEY, values)
+
+export const matchableText = (message: string, values?: TranslationValues): string => matchedText(formattedText(message, values))

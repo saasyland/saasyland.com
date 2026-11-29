@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Ten link jest już zużyty.",
-    "body": "Linki potwierdzające są ważne {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}} i działają raz. Ten wygasł albo został już użyty, więc adres nie jest jeszcze potwierdzony.",
+    "body": "Linki potwierdzające są ważne {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}} i działają raz. Ten wygasł albo został już użyty, więc adres nie jest jeszcze potwierdzony.",
     "note": "Zapisz się ponownie w stopce, a nowy link trafi do skrzynki w ciągu minuty."
   },
   "error": {

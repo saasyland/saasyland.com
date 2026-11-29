@@ -25,20 +25,20 @@
     "options": {
       "search": "Cerca tra le opzioni",
       "none": "Nessuna opzione corrisponde.",
-      "summary": "{count} selezionate"
+      "summary": "{count, number} selezionate"
     },
     "range": {
       "min": "Almeno",
       "max": "Al massimo",
-      "between": "{min} – {max}",
+      "between": "{min} – {max}",
       "atLeast": "almeno {min}",
       "atMost": "al massimo {max}"
     },
     "date": {
-      "last7Days": "Ultimi 7 giorni",
-      "last30Days": "Ultimi 30 giorni",
-      "last12Months": "Ultimi 12 mesi",
-      "between": "{from} – {to}",
+      "last7Days": "Ultimi 7 giorni",
+      "last30Days": "Ultimi 30 giorni",
+      "last12Months": "Ultimi 12 mesi",
+      "between": "{from} – {to}",
       "atLeast": "dal {from}",
       "atMost": "fino al {to}"
     }
@@ -69,7 +69,7 @@
     "selectPage": "Seleziona tutte le righe di questa pagina",
     "selectRow": "Seleziona la riga",
     "region": "Righe selezionate",
-    "count": "{count, plural, one {# riga selezionata} other {# righe selezionate}}",
+    "count": "{count, plural, one {# riga selezionata} other {# righe selezionate}}",
     "export": "Esporta la selezione",
     "clear": "Annulla la selezione"
   },
@@ -81,8 +81,8 @@
   },
   "pagination": {
     "rowsPerPage": "Righe per pagina",
-    "range": "{from}–{to} di {total}",
-    "page": "Pagina {current} di {total}",
+    "range": "{from, number}–{to, number} di {total, number}",
+    "page": "Pagina {current, number} di {total, number}",
     "first": "Prima pagina",
     "previous": "Pagina precedente",
     "next": "Pagina successiva",
@@ -94,6 +94,6 @@
   "rows": {
     "header": "Posizione",
     "handle": "Trascina o usa le frecce per riordinare",
-    "moved": "Riga spostata in posizione {position} di {total}."
+    "moved": "Riga spostata in posizione {position, number} di {total, number}."
   }
 }

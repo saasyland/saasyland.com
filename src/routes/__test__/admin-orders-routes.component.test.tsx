@@ -9,6 +9,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -58,7 +59,7 @@ afterEach(() => vi.restoreAllMocks())
 const cellsOf = (row: HTMLElement): string[] =>
   within(row)
     .getAllByRole("cell")
-    .map((cell) => cell.textContent)
+    .map((cell) => matchedText(cell.textContent))
 
 const bodyRows = (): HTMLElement[] => screen.getAllByRole("row", { hidden: true }).slice(1)
 

@@ -29,11 +29,11 @@
     "emptyDescription": "Crea il primo o importa un file di corsi."
   },
   "delete": {
-    "title": "{count, plural, one {Vuoi eliminare questo corso?} other {Vuoi eliminare # corsi?}}",
-    "body": "{count, plural, one {«{title}», i suoi capitoli, le sue lezioni e i progressi di tutti vengono rimossi, e i suoi caricamenti vengono annullati. I suoi video restano disponibili per altre lezioni.} other {Questi # corsi, i loro capitoli, le loro lezioni e i progressi di tutti vengono rimossi, e i loro caricamenti vengono annullati. I loro video restano disponibili per altre lezioni.}}",
+    "title": "{count, plural, one {Vuoi eliminare questo corso?} other {Vuoi eliminare # corsi?}}",
+    "body": "{count, plural, one {«{title}», i suoi capitoli, le sue lezioni e i progressi di tutti vengono rimossi, e i suoi caricamenti vengono annullati. I suoi video restano disponibili per altre lezioni.} other {Questi # corsi, i loro capitoli, le loro lezioni e i progressi di tutti vengono rimossi, e i loro caricamenti vengono annullati. I loro video restano disponibili per altre lezioni.}}",
     "cancel": "{count, plural, one {Tienilo} other {Tienili}}",
-    "confirm": "{count, plural, one {Elimina corso} other {Elimina # corsi}}",
-    "success": "{count, plural, one {«{title}» è stato eliminato} other {# corsi sono stati eliminati}}"
+    "confirm": "{count, plural, one {Elimina corso} other {Elimina # corsi}}",
+    "success": "{count, plural, one {«{title}» è stato eliminato} other {# corsi sono stati eliminati}}"
   },
   "form": {
     "title": "Dettagli",
@@ -92,7 +92,7 @@
     "description": "L’immagine mostrata nella scheda del corso, nella sua pagina e nel suo riquadro sulla landing page. Senza copertina, il corso mostra la sua icona su un bagliore verde acqua.",
     "file": "Immagine",
     "choose": "Scegli un’immagine",
-    "hint": "{types}, fino a {max, number} MB. Viene ritagliata in 16:9 e salvata a {width} × {height} pixel, con due copie più piccole per i telefoni.",
+    "hint": "{types}, fino a {max, number} MB. Viene ritagliata in 16:9 e salvata a {width, number, ::group-off} × {height, number, ::group-off} pixel, con due copie più piccole per i telefoni.",
     "upload": "Carica copertina",
     "replace": "Sostituisci copertina",
     "remove": "Rimuovi copertina",
@@ -193,9 +193,9 @@
         "title": "Trascina qui la registrazione",
         "release": "Rilascia per caricarla",
         "choose": "Scegli un file",
-        "hint": "{types} fino a {max, number} GB. I file grandi vengono caricati in più parti e il caricamento riprende da dove si era interrotto."
+        "hint": "{types} fino a {max, number} GB. I file grandi vengono caricati in più parti e il caricamento riprende da dove si era interrotto."
       },
-      "details": "{duration} · {width}×{height} · {size}",
+      "details": "{duration} · {width}×{height} · {size}",
       "captions": "Sottotitoli: {locales}",
       "ready": "Visibile a chiunque possa aprire la lezione",
       "replace": "Sostituisci video",
@@ -205,7 +205,7 @@
       "removed": "Video eliminato",
       "detach": "Rimuovi da questa lezione",
       "detachTitle": "Vuoi rimuovere questo video dalla lezione?",
-      "detachBody": "«{title}» resta {count, plural, one {nell’altra lezione che lo usa} other {nelle altre # lezioni che lo usano}}.",
+      "detachBody": "«{title}» resta {count, plural, one {nell’altra lezione che lo usa} other {nelle altre # lezioni che lo usano}}.",
       "detached": "Video rimosso dalla lezione",
       "keep": "Tienilo",
       "uploading": "Caricamento di {file}",
@@ -246,7 +246,7 @@
         "use": "Usa",
         "useLabel": "Usa {title}",
         "current": "In questa lezione",
-        "usage": "{count, plural, =0 {Non usato da nessuna lezione} one {Usato in # lezione} other {Usato in # lezioni}}",
+        "usage": "{count, plural, =0 {Non usato da nessuna lezione} one {Usato in # lezione} other {Usato in # lezioni}}",
         "used": "Video aggiunto alla lezione",
         "delete": "Elimina {title}",
         "deleteTitle": "Vuoi eliminare questo video?",
@@ -270,7 +270,7 @@
     "url": "Link",
     "file": "File",
     "chooseFile": "Scegli un file",
-    "fileHint": "Fino a {max, number} MB: {types}.",
+    "fileHint": "Fino a {max, number} MB: {types}.",
     "save": "Salva materiale",
     "saved": "Materiale salvato",
     "menu": "Azioni per {title}",
@@ -301,16 +301,16 @@
     "plan": {
       "title": "L’importazione di questo file apporterà queste modifiche:",
       "noChanges": "Niente da importare: i corsi presenti qui corrispondono già al file.",
-      "problems": "{count, plural, one {Il file ha # problema, quindi non si può importare nulla:} other {Il file ha # problemi, quindi non si può importare nulla:}}",
-      "moreProblems": "{count, plural, one {e # altro problema} other {e altri # problemi}}",
+      "problems": "{count, plural, one {Il file ha # problema, quindi non si può importare nulla:} other {Il file ha # problemi, quindi non si può importare nulla:}}",
+      "moreProblems": "{count, plural, one {e # altro problema} other {e altri # problemi}}",
       "entities": {
         "courses": "Corsi",
         "chapters": "Capitoli",
         "lessons": "Lezioni",
         "links": "Link"
       },
-      "tally": "{create, number} da aggiungere, {update, number} da aggiornare, {unchanged, number} senza modifiche, {remove, number} da rimuovere, {keep, number} da tenere anche se assenti dal file",
-      "files": "{count, plural, one {# file caricato viene eliminato con la sua lezione.} other {# file caricati vengono eliminati con le loro lezioni.}}",
+      "tally": "{create, number} da aggiungere, {update, number} da aggiornare, {unchanged, number} senza modifiche, {remove, number} da rimuovere, {keep, number} da tenere anche se assenti dal file",
+      "files": "{count, plural, one {# file caricato viene eliminato con la sua lezione.} other {# file caricati vengono eliminati con le loro lezioni.}}",
       "videoMissing": "{course}, {lesson}: il video {videoId} non è su questo sito, quindi la lezione mantiene il video attuale."
     }
   },

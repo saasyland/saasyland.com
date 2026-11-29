@@ -6,7 +6,7 @@
   "invite": "Benutzer einladen",
   "dialog": {
     "title": "Benutzer einladen",
-    "description": "Wir schicken per E-Mail einen Link, mit dem die Person ihr Konto mit dieser Rolle anlegt. Der Link ist {days, plural, one {# Tag} other {# Tage}} lang gültig und funktioniert nur einmal.",
+    "description": "Wir schicken per E-Mail einen Link, mit dem die Person ihr Konto mit dieser Rolle anlegt. Der Link ist {days, plural, one {# Tag} other {# Tage}} lang gültig und funktioniert nur einmal.",
     "email": "E-Mail",
     "role": "Rolle",
     "language": "Sprache der E-Mail",

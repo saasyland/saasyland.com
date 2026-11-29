@@ -15,8 +15,8 @@
   },
   "archive": {
     "title": "Усі записи",
-    "count": "{count, plural, one {# запис} few {# записи} many {# записів} other {# запису}}",
-    "matches": "{count, plural, =0 {Нічого не знайдено} one {# збіг} few {# збіги} many {# збігів} other {# збігу}}",
+    "count": "{count, plural, one {# запис} few {# записи} many {# записів} other {# запису}}",
+    "matches": "{count, plural, =0 {Нічого не знайдено} one {# збіг} few {# збіги} many {# збігів} other {# збігу}}",
     "search": "Шукати в записах",
     "clearSearch": "Очистити пошук",
     "sort": "Сортувати записи",
@@ -27,25 +27,25 @@
     },
     "topics": "Фільтр за темою",
     "allTopics": "Усі теми",
-    "topic": "{topic}, {count, plural, one {# запис} few {# записи} many {# записів} other {# запису}}",
+    "topic": "{topic}, {count, plural, one {# запис} few {# записи} many {# записів} other {# запису}}",
     "empty": "Жоден запис не відповідає цьому пошуку й темі. Спробуйте менше слів або іншу тему.",
     "showAll": "Показати всі записи",
     "finder": "Знайти запис",
     "filters": "Фільтри",
     "activeFilters": "Активні фільтри",
-    "activeCount": "{count, plural, one {# активний} few {# активні} many {# активних} other {# активного}}",
+    "activeCount": "{count, plural, one {# активний} few {# активні} many {# активних} other {# активного}}",
     "clearAll": "Очистити все",
     "removeFilter": "Прибрати {filter}",
-    "showResults": "{count, plural, =0 {Немає записів} one {Показати # запис} few {Показати # записи} many {Показати # записів} other {Показати # запису}}",
+    "showResults": "{count, plural, =0 {Немає записів} one {Показати # запис} few {Показати # записи} many {Показати # записів} other {Показати # запису}}",
     "moreTopics": "Показати всі теми ({count, number})",
-    "indexCount": "{shown, number} з {total, number}",
-    "showing": "Показано {shown, number} з {total, number}",
+    "indexCount": "{shown, number} з {total, number}",
+    "showing": "Показано {shown, number} з {total, number}",
     "loadMore": "Завантажити ще",
     "pageTitle": "{title}, сторінка {page, number}",
     "pageHeading": "Усі записи, сторінка {page, number}",
-    "pageLead": "Сторінка {page, number} з {pages, number} архіву, від найновіших: усього {total, plural, one {# запис} few {# записи} many {# записів} other {# запису}}.",
+    "pageLead": "Сторінка {page, number} з {pages, number} архіву, від найновіших: усього {total, plural, one {# запис} few {# записи} many {# записів} other {# запису}}.",
     "pagination": "Сторінки архіву",
-    "pageOf": "Сторінка {page, number} з {pages, number}",
+    "pageOf": "Сторінка {page, number} з {pages, number}",
     "newer": "Новіші записи",
     "older": "Старіші записи"
   },
@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Засновник SaaSy Land · Full-stack інженер-програміст",
-      "bio": "Piotr — full-stack інженер-програміст, який працює з платіжними системами (ISO 20022), і засновник SaaSy Land, де він створює стартовий набір і пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare. BSc (Hons) з комп’ютерних наук, Даремський університет."
+      "role": "Засновник SaaSy Land · Full-stack інженер-програміст",
+      "bio": "Piotr — full-stack інженер-програміст, який працює з платіжними системами (ISO 20022), і засновник SaaSy Land, де він створює стартовий набір і пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare. BSc (Hons) з комп’ютерних наук, Даремський університет."
     }
   },
   "post": {
     "backToBlog": "Усі записи",
     "contents": "Зміст",
-    "readingTime": "Час читання: {minutes} хв",
+    "readingTime": "Час читання: {minutes, number} хв",
     "published": "Опубліковано <time>{date}</time>",
     "updated": "Оновлено <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "Основа SaaS, яку ваш ШІ-агент не зламає",
-      "body": "Автентифікація у вашій власній базі даних, пошта, адмінпанель і {languages, plural, one {# мова} few {# мови} many {# мов} other {# мови}}. Суворі типи, правила лінтера й обов’язкове покриття на {coverageThreshold, number}% провалюють кожен pull request, що щось ламає, а AGENTS.md пояснює вашому агентові правила. {generation, select, available {CLI запише все це як звичайний код у вибраному вами стеку.} other {Коли з’явиться генерування проєктів, CLI запише це як звичайний код у вибраному вами стеку.}}",
+      "body": "Автентифікація у вашій власній базі даних, пошта, адмінпанель і {languages, plural, one {# мова} few {# мови} many {# мов} other {# мови}}. Суворі типи, правила лінтера й обов’язкове покриття на {coverageThreshold, number}% провалюють кожен pull request, що щось ламає, а AGENTS.md пояснює вашому агентові правила. {generation, select, available {CLI запише все це як звичайний код у вибраному вами стеку.} other {Коли з’явиться генерування проєктів, CLI запише це як звичайний код у вибраному вами стеку.}}",
       "primary": "Переглянути ціни",
       "secondary": "Читати документацію"
     },
@@ -95,7 +95,7 @@
       }
     },
     "rail": "Усі записи",
-    "allPosts": "{count, plural, one {Переглянути # запис} few {Переглянути всі # записи} many {Переглянути всі # записів} other {Переглянути всі # запису}}"
+    "allPosts": "{count, plural, one {Переглянути # запис} few {Переглянути всі # записи} many {Переглянути всі # записів} other {Переглянути всі # запису}}"
   },
   "headStart": {
     "columns": {
@@ -103,7 +103,7 @@
       "layers": "Шар шаблону",
       "hours": "Години senior-розробника, вручну"
     },
-    "hours": "від {low, number} до {high, number}",
+    "hours": "від {low, number} до {high, number}",
     "total": "Стандартний стек",
     "rows": {
       "toolchain": "Інструменти: форматер, лінтер з урахуванням типів, Git-хуки, повідомлення комітів, проєкти Vitest і Playwright",

@@ -4,7 +4,7 @@
   "heading": "Confirme a alteração do e-mail",
   "body": "Olá, {name}. Recebemos uma solicitação para alterar seu endereço de e-mail para {newEmail}. Clique no botão abaixo para confirmar a alteração.",
   "button": "Confirmar a alteração do e-mail",
-  "expiry": "O link vale por {hours, plural, one {# hora} other {# horas}}.",
+  "expiry": "O link vale por {hours, plural, one {# hora} other {# horas}}.",
   "fallback": "Se o botão não funcionar, copie e cole este link no navegador:",
   "footer": "Se você não solicitou essa alteração, pode ignorar este e-mail."
 }

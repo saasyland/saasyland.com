@@ -4,7 +4,7 @@
   "signups": {
     "title": "Novos usuários",
     "description": "Contas criadas no período, contadas pelo dia ou mês UTC em que se cadastraram.",
-    "total": "{count, plural, one {# novo usuário} other {# novos usuários}}",
+    "total": "{count, plural, one {# novo usuário} other {# novos usuários}}",
     "empty": "Nenhuma conta foi criada neste período.",
     "series": "Novos usuários"
   }

@@ -37,8 +37,8 @@
     "empty": "Nenhuma edição enviada ainda",
     "emptyDescription": "Escreva a primeira edição em “Nova edição”. Ela vai para todos os assinantes confirmados.",
     "notSent": "Enviando",
-    "recipients": "{sent, number} de {recipients, number}",
-    "locales": "{count, plural, one {# idioma} other {# idiomas}}",
+    "recipients": "{sent, number} de {recipients, number}",
+    "locales": "{count, plural, one {# idioma} other {# idiomas}}",
     "menu": "Ações de {subject}",
     "resume": "Retomar envio",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Enviada"
     },
     "feedback": {
-      "sent": "Enviada para {count, plural, one {# assinante} other {# assinantes}}.",
+      "sent": "Enviada para {count, plural, one {# assinante} other {# assinantes}}.",
       "busy": "Esta edição já está sendo enviada. O andamento aparece em “Edições”."
     }
   }

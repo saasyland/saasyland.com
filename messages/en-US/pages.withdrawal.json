@@ -5,7 +5,7 @@
   },
   "title": "Withdraw from a contract.",
   "description": "Tell us here that you withdraw from a contract you concluded with SaaSy Land on this website, such as the purchase of a licence. You do not need to give a reason.",
-  "rights": "Consumers in the EU may withdraw within {days} days of the purchase. For digital content, the right of withdrawal ends once supply begins if you asked for immediate supply and acknowledged that you would lose the right, which you do with the checkbox on Polar’s payment page. Within the same {days} days we also refund a purchase in full before its first use. You can send a withdrawal statement in any case: we check the order and reply. The <refunds>Refund Policy</refunds> explains the details.",
+  "rights": "Consumers in the EU may withdraw within {days, number} days of the purchase. For digital content, the right of withdrawal ends once supply begins if you asked for immediate supply and acknowledged that you would lose the right, which you do with the checkbox on Polar’s payment page. Within the same {days, number} days we also refund a purchase in full before its first use. You can send a withdrawal statement in any case: we check the order and reply. The <refunds>Refund Policy</refunds> explains the details.",
   "account": "Signed in? On your <license>licence page</license> your details are already filled in.",
   "form": {
     "title": "Online withdrawal statement.",
@@ -28,16 +28,16 @@
       "reference": "Order number",
       "email": "Email for the acknowledgement"
     },
-    "next": "We check the order and reply by email. If the right of withdrawal or our full refund before first use applies, we refund the payment through Polar to the original payment method no later than {days} days after we received your withdrawal, and the licence key stops working."
+    "next": "We check the order and reply by email. If the right of withdrawal or our full refund before first use applies, we refund the payment through Polar to the original payment method no later than {days, number} days after we received your withdrawal, and the licence key stops working."
   },
   "card": {
     "title": "Withdrawal",
-    "contract": "{tier} licence · order {reference} · bought on {date}",
+    "contract": "{tier} licence · order {reference} · bought on {date}",
     "terms": {
       "statutoryWithdrawal": "You can withdraw from this purchase until {date} without giving a reason, and we refund it in full.",
       "refundable": "You asked for immediate supply at checkout, so the right of withdrawal ended when your licence key was issued. You have not used the purchase yet, so a withdrawal until {date} still gets you a full refund under the Refund Policy.",
       "used": "You asked for immediate supply at checkout, so the right of withdrawal ended when your licence key was issued, and you first used the purchase on {date}, when {via, select, lesson {you opened a paid lesson} other {the CLI downloaded templates with your licence key}}. You can still send a withdrawal statement, and we will reply.",
-      "expired": "The {days}-day withdrawal period ended on {date}. You can still send a withdrawal statement, and we will reply."
+      "expired": "The {days, number}-day withdrawal period ended on {date}. You can still send a withdrawal statement, and we will reply."
     },
     "received": "We received your withdrawal statement on {submittedAt}. We will reply by email.",
     "open": "Withdraw from contract here"

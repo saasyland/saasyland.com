@@ -25,20 +25,20 @@
     "options": {
       "search": "Szukaj opcji",
       "none": "Żadna opcja nie pasuje.",
-      "summary": "wybrano: {count}"
+      "summary": "wybrano: {count, number}"
     },
     "range": {
       "min": "Co najmniej",
       "max": "Co najwyżej",
-      "between": "{min} – {max}",
+      "between": "{min} – {max}",
       "atLeast": "co najmniej {min}",
       "atMost": "co najwyżej {max}"
     },
     "date": {
-      "last7Days": "Ostatnie 7 dni",
-      "last30Days": "Ostatnie 30 dni",
-      "last12Months": "Ostatnie 12 miesięcy",
-      "between": "{from} – {to}",
+      "last7Days": "Ostatnie 7 dni",
+      "last30Days": "Ostatnie 30 dni",
+      "last12Months": "Ostatnie 12 miesięcy",
+      "between": "{from} – {to}",
       "atLeast": "od {from}",
       "atMost": "do {to}"
     }
@@ -69,7 +69,7 @@
     "selectPage": "Zaznacz wszystkie wiersze na tej stronie",
     "selectRow": "Zaznacz wiersz",
     "region": "Zaznaczone wiersze",
-    "count": "{count, plural, one {Zaznaczono # wiersz} few {Zaznaczono # wiersze} many {Zaznaczono # wierszy} other {Zaznaczono # wiersza}}",
+    "count": "{count, plural, one {Zaznaczono # wiersz} few {Zaznaczono # wiersze} many {Zaznaczono # wierszy} other {Zaznaczono # wiersza}}",
     "export": "Eksportuj zaznaczone",
     "clear": "Wyczyść zaznaczenie"
   },
@@ -81,8 +81,8 @@
   },
   "pagination": {
     "rowsPerPage": "Wierszy na stronie",
-    "range": "{from}–{to} z {total}",
-    "page": "Strona {current} z {total}",
+    "range": "{from, number}–{to, number} z {total, number}",
+    "page": "Strona {current, number} z {total, number}",
     "first": "Pierwsza strona",
     "previous": "Poprzednia strona",
     "next": "Następna strona",
@@ -94,6 +94,6 @@
   "rows": {
     "header": "Kolejność",
     "handle": "Przeciągnij albo użyj strzałek, aby zmienić kolejność",
-    "moved": "Przeniesiono na pozycję {position} z {total}."
+    "moved": "Przeniesiono na pozycję {position, number} z {total, number}."
   }
 }

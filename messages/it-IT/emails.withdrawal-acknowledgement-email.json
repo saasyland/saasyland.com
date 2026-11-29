@@ -11,6 +11,6 @@
     "email": "Email per questo avviso di ricevimento",
     "submittedAt": "Inviata il"
   },
-  "next": "Verifichiamo l’ordine e rispondiamo a questo indirizzo. Se si applica il diritto di recesso o il nostro rimborso completo prima del primo utilizzo, ti rimborsiamo il pagamento tramite Polar sul metodo di pagamento originale entro e non oltre {days} giorni dal ricevimento del tuo recesso, e la chiave di licenza smette di funzionare.",
+  "next": "Verifichiamo l’ordine e rispondiamo a questo indirizzo. Se si applica il diritto di recesso o il nostro rimborso completo prima del primo utilizzo, ti rimborsiamo il pagamento tramite Polar sul metodo di pagamento originale entro e non oltre {days, number} giorni dal ricevimento del tuo recesso, e la chiave di licenza smette di funzionare.",
   "questions": "Domande? Rispondi a questa email o scrivi a <mail>{email}</mail>."
 }

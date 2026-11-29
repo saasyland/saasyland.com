@@ -25,10 +25,10 @@
     "title": "Підписки",
     "description": "Плани, які подовжуються, доки ви їх не скасуєте. Змінити або скасувати план можна в розділі «Керувати платежами».",
     "price": {
-      "day": "{count, plural, =1 {{price} на день} one {{price} кожен # день} few {{price} кожні # дні} many {{price} кожні # днів} other {{price} кожні # дня}}",
-      "week": "{count, plural, =1 {{price} на тиждень} one {{price} кожен # тиждень} few {{price} кожні # тижні} many {{price} кожні # тижнів} other {{price} кожні # тижня}}",
-      "month": "{count, plural, =1 {{price} на місяць} one {{price} кожен # місяць} few {{price} кожні # місяці} many {{price} кожні # місяців} other {{price} кожні # місяця}}",
-      "year": "{count, plural, =1 {{price} на рік} one {{price} кожен # рік} few {{price} кожні # роки} many {{price} кожні # років} other {{price} кожні # року}}"
+      "day": "{count, plural, =1 {{price} на день} one {{price} кожен # день} few {{price} кожні # дні} many {{price} кожні # днів} other {{price} кожні # дня}}",
+      "week": "{count, plural, =1 {{price} на тиждень} one {{price} кожен # тиждень} few {{price} кожні # тижні} many {{price} кожні # тижнів} other {{price} кожні # тижня}}",
+      "month": "{count, plural, =1 {{price} на місяць} one {{price} кожен # місяць} few {{price} кожні # місяці} many {{price} кожні # місяців} other {{price} кожні # місяця}}",
+      "year": "{count, plural, =1 {{price} на рік} one {{price} кожен # рік} few {{price} кожні # роки} many {{price} кожні # років} other {{price} кожні # року}}"
     },
     "renews": "Подовжується {date, date, date}",
     "ends": "Завершується {date, date, date}",
@@ -52,7 +52,7 @@
     },
     "confirmed": {
       "title": "Дякуємо за замовлення",
-      "body": "Polar підтвердив вашу оплату. Замовлення — у списку нижче."
+      "body": "Polar підтвердив вашу оплату. Замовлення — у списку нижче."
     },
     "delayed": {
       "title": "Підтвердження триває довше, ніж зазвичай",

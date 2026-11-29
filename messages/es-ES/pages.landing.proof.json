@@ -37,7 +37,7 @@
     "tests": {
       "label": "Archivos de pruebas",
       "value": "{testFiles, number}",
-      "note": "En el código de este sitio, más {e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}}."
+      "note": "En el código de este sitio, más {e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}}."
     },
     "types": {
       "label": "Seguridad de tipos",

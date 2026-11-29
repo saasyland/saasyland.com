@@ -101,7 +101,7 @@
   "profile": {
     "details": "Обліковий запис",
     "sessions": {
-      "activity": "Вхід {signedIn, date, date} · активність {time}",
+      "activity": "Вхід {signedIn, date, date} · активність {time}",
       "description": "Пристрої, на яких виконано вхід в обліковий запис користувача {name}.",
       "empty": "Активних сесій немає.",
       "feedback": {

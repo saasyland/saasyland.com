@@ -37,8 +37,8 @@
     "empty": "Aucun numéro envoyé pour l’instant",
     "emptyDescription": "Rédigez le premier numéro avec « Nouveau numéro ». Il est envoyé à chaque abonné confirmé.",
     "notSent": "Envoi en cours",
-    "recipients": "{sent, number} sur {recipients, number}",
-    "locales": "{count, plural, one {# langue} other {# langues}}",
+    "recipients": "{sent, number} sur {recipients, number}",
+    "locales": "{count, plural, one {# langue} other {# langues}}",
     "menu": "Actions pour {subject}",
     "resume": "Reprendre l’envoi",
     "table": {
@@ -54,7 +54,7 @@
       "sent": "Envoyé"
     },
     "feedback": {
-      "sent": "Envoyé à {count, plural, one {# abonné} other {# abonnés}}.",
+      "sent": "Envoyé à {count, plural, one {# abonné} other {# abonnés}}.",
       "busy": "Ce numéro est déjà en cours d’envoi. Sa progression s’affiche dans l’onglet « Numéros »."
     }
   }

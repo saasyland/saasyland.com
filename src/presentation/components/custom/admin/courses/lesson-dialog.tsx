@@ -29,6 +29,8 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
 import { uploadLessonVideo } from "~/src/hooks/use-video-upload"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -65,7 +67,9 @@ const RecordingField = ({ onChange, recording }: RecordingFieldProps): JSX.Eleme
         <div className="flex items-center gap-3 rounded-md border border-border bg-muted/40 py-1.5 pr-1.5 pl-3">
           <FileVideo aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate font-mono text-spec text-foreground">
-            {recording.name} · {fileSize(recording.size)}
+            {recording.name}
+            {TEXT_SEPARATOR}
+            {fileSize(recording.size)}
           </span>
           <Button
             aria-label={t("removeRecording", { name: recording.name })}

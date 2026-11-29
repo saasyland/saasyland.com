@@ -1,7 +1,7 @@
 {
   "title": "The arguments, in public.",
   "cta": "All posts",
-  "readingTime": "{minutes} min read",
+  "readingTime": "{minutes, number} min read",
   "latest": "Latest",
   "read": "Read the post"
 }

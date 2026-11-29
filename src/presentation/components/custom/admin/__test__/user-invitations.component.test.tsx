@@ -6,6 +6,7 @@ import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -193,7 +194,7 @@ describe("inviting a user", () => {
   it("sends the invitation with the chosen role and language, then closes and refreshes the list", async () => {
     const { invalidateQueries, user } = renderInvitations()
     const dialog = await fillInvitation(user)
-    expect(dialog).toHaveTextContent(t("dialog.description", { days: INVITATION_LIFETIME_DAYS }))
+    expect(dialog).toHaveTextContent(matchedText(t("dialog.description", { days: INVITATION_LIFETIME_DAYS })))
     await choose(user, labels.dialog.role, roleLabels.admin)
     await choose(user, labels.dialog.language, getLocaleName(LANGUAGE))
     await user.click(within(dialog).getByRole("button", { name: labels.dialog.confirm }))

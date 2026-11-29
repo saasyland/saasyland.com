@@ -15,7 +15,7 @@
       "label": "Langue",
       "search": "Rechercher une langue",
       "noMatch": "Aucune langue ne correspond.",
-      "progress": "{complete} langues complètes sur {total}",
+      "progress": "{complete, number} langues complètes sur {total, number}",
       "states": {
         "complete": "Complète",
         "partial": "Traduite en partie",
@@ -29,7 +29,7 @@
         "title": "Toutes les langues",
         "description": "Remplissez un champ dans toutes les langues, côte à côte. Les modifications restent dans le formulaire jusqu’à ce que vous l’enregistriez.",
         "fields": "Champs",
-        "missing": "{count, plural, =0 {tout est rempli} one {# manquante} other {# manquantes}}",
+        "missing": "{count, plural, =0 {tout est rempli} one {# manquante} other {# manquantes}}",
         "search": "Rechercher une langue",
         "missingOnly": "Manquantes seulement",
         "done": "Terminé"
@@ -47,7 +47,7 @@
       "searching": "Recherche…",
       "empty": "Rien ne correspond à « {query} ».",
       "emptyHint": "Essayez un nom, une adresse e-mail, un identifiant de commande ou un titre de cours.",
-      "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+      "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
       "keys": {
         "navigate": "parcourir",
         "open": "ouvrir",

@@ -27,6 +27,7 @@ import { ActivationLimit } from "~/src/presentation/components/custom/activation
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
 import { ChangelogLinks } from "~/src/presentation/components/custom/changelog-links"
+import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { RegionalDiscounts } from "~/src/presentation/components/custom/regional-discounts"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
@@ -52,6 +53,14 @@ const MdxCard = (props: ComponentProps<typeof Card>): JSX.Element => {
   }
 
   return <Card {...props} />
+}
+
+const MdxCode = ({ children, ...props }: ComponentProps<"code">): JSX.Element => {
+  if (typeof children === "string") {
+    return <InlineCode {...props}>{children}</InlineCode>
+  }
+
+  return <code {...props}>{children}</code>
 }
 
 const MdxListItem = ({ children, ...props }: ComponentProps<"li">): JSX.Element => {
@@ -105,5 +114,6 @@ export const mdxComponents = {
   Tabs,
   TierPrice,
   a: MdxLink,
+  code: MdxCode,
   li: MdxListItem,
 }

@@ -34,12 +34,12 @@
       "none": "Sin precio"
     },
     "recurrence": {
-      "day": "{count, plural, one {{price} al día} other {{price} cada # días}}",
-      "week": "{count, plural, one {{price} a la semana} other {{price} cada # semanas}}",
-      "month": "{count, plural, one {{price} al mes} other {{price} cada # meses}}",
-      "year": "{count, plural, one {{price} al año} other {{price} cada # años}}"
+      "day": "{count, plural, one {{price} al día} other {{price} cada # días}}",
+      "week": "{count, plural, one {{price} a la semana} other {{price} cada # semanas}}",
+      "month": "{count, plural, one {{price} al mes} other {{price} cada # meses}}",
+      "year": "{count, plural, one {{price} al año} other {{price} cada # años}}"
     },
-    "machines": "{count, plural, one {Hasta # dispositivo} other {Hasta # dispositivos}}",
+    "machines": "{count, plural, one {Hasta # dispositivo} other {Hasta # dispositivos}}",
     "unlimitedMachines": "Dispositivos sin límite",
     "noLicenseKey": "Sin clave de licencia",
     "noRevenue": "Nada pagado",

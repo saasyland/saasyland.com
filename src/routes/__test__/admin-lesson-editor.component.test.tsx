@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -315,7 +315,7 @@ describe("lesson editor", () => {
     await user.click(screen.getByRole("button", { name: labels.lessonEditor.keyMoments.add }))
     await fill(user, screen.getByLabelText("Time of moment 2"), "12")
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
-    expect(await screen.findByText(validations.timeInvalid)).toBeVisible()
+    expect(await screen.findByText(matchedText(validations.timeInvalid))).toBeVisible()
     expect(mutations.updateLesson).not.toHaveBeenCalled()
 
     await user.clear(screen.getByLabelText("Time of moment 2"))
@@ -466,7 +466,7 @@ describe("new lesson materials", () => {
     await user.upload(input, new File([new Uint8Array(LESSON_ATTACHMENT_MAX_BYTES + 1)], "huge.zip", { type: "application/zip" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
-    expect(await dialog.findByText(validations.fileTooLarge.replace("{max}", "25"))).toBeVisible()
+    expect(await dialog.findByText(matchableText(validations.fileTooLarge, { max: 25 }))).toBeVisible()
     expect(mutations.uploadAttachment).not.toHaveBeenCalled()
   })
 

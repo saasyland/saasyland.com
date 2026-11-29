@@ -29,11 +29,11 @@
     "emptyDescription": "Créez le premier ou importez un fichier de cours."
   },
   "delete": {
-    "title": "{count, plural, one {Supprimer ce cours ?} other {Supprimer ces # cours ?}}",
-    "body": "{count, plural, one {« {title} », ses chapitres, ses leçons et la progression des apprenants sont supprimés, et ses envois en cours sont annulés. Ses vidéos restent disponibles pour d’autres leçons.} other {Ces # cours, leurs chapitres, leurs leçons et la progression des apprenants sont supprimés, et leurs envois en cours sont annulés. Leurs vidéos restent disponibles pour d’autres leçons.}}",
+    "title": "{count, plural, one {Supprimer ce cours ?} other {Supprimer ces # cours ?}}",
+    "body": "{count, plural, one {« {title} », ses chapitres, ses leçons et la progression des apprenants sont supprimés, et ses envois en cours sont annulés. Ses vidéos restent disponibles pour d’autres leçons.} other {Ces # cours, leurs chapitres, leurs leçons et la progression des apprenants sont supprimés, et leurs envois en cours sont annulés. Leurs vidéos restent disponibles pour d’autres leçons.}}",
     "cancel": "{count, plural, one {Conserver} other {Conserver}}",
-    "confirm": "{count, plural, one {Supprimer le cours} other {Supprimer les # cours}}",
-    "success": "{count, plural, one {« {title} » a été supprimé} other {# cours ont été supprimés}}"
+    "confirm": "{count, plural, one {Supprimer le cours} other {Supprimer les # cours}}",
+    "success": "{count, plural, one {« {title} » a été supprimé} other {# cours ont été supprimés}}"
   },
   "form": {
     "title": "Détails",
@@ -92,7 +92,7 @@
     "description": "L’image affichée sur la carte et la page du cours, ainsi que sur sa tuile de la page d’accueil. Sans image, le cours affiche son icône sur un halo turquoise.",
     "file": "Image",
     "choose": "Choisir une image",
-    "hint": "{types}, jusqu’à {max, number} Mo. Elle est recadrée en 16:9 et enregistrée en {width} × {height} pixels, avec deux versions plus petites pour les téléphones.",
+    "hint": "{types}, jusqu’à {max, number} Mo. Elle est recadrée en 16:9 et enregistrée en {width, number, ::group-off} × {height, number, ::group-off} pixels, avec deux versions plus petites pour les téléphones.",
     "upload": "Envoyer la couverture",
     "replace": "Remplacer la couverture",
     "remove": "Retirer la couverture",
@@ -193,9 +193,9 @@
         "title": "Déposez l’enregistrement ici",
         "release": "Relâchez pour l’envoyer",
         "choose": "Choisir un fichier",
-        "hint": "{types}, jusqu’à {max, number} Go. Les gros fichiers sont envoyés en plusieurs parties, et l’envoi reprend là où il s’est arrêté."
+        "hint": "{types}, jusqu’à {max, number} Go. Les gros fichiers sont envoyés en plusieurs parties, et l’envoi reprend là où il s’est arrêté."
       },
-      "details": "{duration} · {width}×{height} · {size}",
+      "details": "{duration} · {width}×{height} · {size}",
       "captions": "Sous-titres : {locales}",
       "ready": "Lisible par toute personne autorisée à ouvrir la leçon",
       "replace": "Remplacer la vidéo",
@@ -205,7 +205,7 @@
       "removed": "Vidéo supprimée",
       "detach": "Retirer de cette leçon",
       "detachTitle": "Retirer cette vidéo de la leçon ?",
-      "detachBody": "« {title} » reste dans {count, plural, one {l’autre leçon qui l’utilise} other {les # autres leçons qui l’utilisent}}.",
+      "detachBody": "« {title} » reste dans {count, plural, one {l’autre leçon qui l’utilise} other {les # autres leçons qui l’utilisent}}.",
       "detached": "Vidéo retirée de la leçon",
       "keep": "Conserver",
       "uploading": "Envoi : {file}",
@@ -246,7 +246,7 @@
         "use": "Utiliser",
         "useLabel": "Utiliser {title}",
         "current": "Dans cette leçon",
-        "usage": "{count, plural, =0 {Utilisée dans aucune leçon} one {Utilisée dans # leçon} other {Utilisée dans # leçons}}",
+        "usage": "{count, plural, =0 {Utilisée dans aucune leçon} one {Utilisée dans # leçon} other {Utilisée dans # leçons}}",
         "used": "Vidéo ajoutée à la leçon",
         "delete": "Supprimer {title}",
         "deleteTitle": "Supprimer cette vidéo ?",
@@ -270,7 +270,7 @@
     "url": "Lien",
     "file": "Fichier",
     "chooseFile": "Choisir un fichier",
-    "fileHint": "Jusqu’à {max, number} Mo : {types}.",
+    "fileHint": "Jusqu’à {max, number} Mo : {types}.",
     "save": "Enregistrer la ressource",
     "saved": "Ressource enregistrée",
     "menu": "Actions pour {title}",
@@ -301,16 +301,16 @@
     "plan": {
       "title": "L’import de ce fichier apportera les modifications suivantes :",
       "noChanges": "Rien à importer : les cours présents ici correspondent déjà au fichier.",
-      "problems": "{count, plural, one {Rien ne peut être importé, car le fichier comporte # problème :} other {Rien ne peut être importé, car le fichier comporte # problèmes :}}",
-      "moreProblems": "{count, plural, one {et # autre problème} other {et # autres problèmes}}",
+      "problems": "{count, plural, one {Rien ne peut être importé, car le fichier comporte # problème :} other {Rien ne peut être importé, car le fichier comporte # problèmes :}}",
+      "moreProblems": "{count, plural, one {et # autre problème} other {et # autres problèmes}}",
       "entities": {
         "courses": "Cours",
         "chapters": "Chapitres",
         "lessons": "Leçons",
         "links": "Liens"
       },
-      "tally": "{create, number} à ajouter, {update, number} à mettre à jour, {unchanged, number} sans changement, {remove, number} à supprimer, {keep, number} à conserver sans figurer dans le fichier",
-      "files": "{count, plural, one {# fichier envoyé est supprimé avec sa leçon.} other {# fichiers envoyés sont supprimés avec leurs leçons.}}",
+      "tally": "{create, number} à ajouter, {update, number} à mettre à jour, {unchanged, number} sans changement, {remove, number} à supprimer, {keep, number} à conserver sans figurer dans le fichier",
+      "files": "{count, plural, one {# fichier envoyé est supprimé avec sa leçon.} other {# fichiers envoyés sont supprimés avec leurs leçons.}}",
       "videoMissing": "{course}, {lesson} : la vidéo {videoId} n’existe pas sur ce site, la leçon garde donc sa vidéo actuelle."
     }
   },

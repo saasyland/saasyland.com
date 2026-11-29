@@ -101,7 +101,7 @@
   "profile": {
     "details": "Conta",
     "sessions": {
-      "activity": "Login em {signedIn, date, date} · ativo {time}",
+      "activity": "Login em {signedIn, date, date} · ativo {time}",
       "description": "Dispositivos com sessão ativa de {name}.",
       "empty": "Nenhuma sessão ativa.",
       "feedback": {

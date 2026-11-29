@@ -29,11 +29,11 @@
     "emptyDescription": "Create the first one or import a course file."
   },
   "delete": {
-    "title": "{count, plural, one {Delete this course?} other {Delete # courses?}}",
-    "body": "{count, plural, one {“{title}”, its chapters, its lessons and everyone’s progress in it are removed, and its uploads are cancelled. Its videos stay available to other lessons.} other {These # courses, their chapters, their lessons and everyone’s progress in them are removed, and their uploads are cancelled. Their videos stay available to other lessons.}}",
+    "title": "{count, plural, one {Delete this course?} other {Delete # courses?}}",
+    "body": "{count, plural, one {“{title}”, its chapters, its lessons and everyone’s progress in it are removed, and its uploads are cancelled. Its videos stay available to other lessons.} other {These # courses, their chapters, their lessons and everyone’s progress in them are removed, and their uploads are cancelled. Their videos stay available to other lessons.}}",
     "cancel": "{count, plural, one {Keep it} other {Keep them}}",
-    "confirm": "{count, plural, one {Delete course} other {Delete # courses}}",
-    "success": "{count, plural, one {“{title}” was deleted} other {# courses were deleted}}"
+    "confirm": "{count, plural, one {Delete course} other {Delete # courses}}",
+    "success": "{count, plural, one {“{title}” was deleted} other {# courses were deleted}}"
   },
   "form": {
     "title": "Details",
@@ -92,7 +92,7 @@
     "description": "The image on the course's card, page and landing page tile. Without one, the course shows its icon on a teal glow.",
     "file": "Image",
     "choose": "Choose an image",
-    "hint": "{types}, up to {max, number} MB. It is cropped to 16:9 and saved at {width} × {height} pixels, with two smaller copies for phones.",
+    "hint": "{types}, up to {max, number} MB. It is cropped to 16:9 and saved at {width, number, ::group-off} × {height, number, ::group-off} pixels, with two smaller copies for phones.",
     "upload": "Upload cover",
     "replace": "Replace cover",
     "remove": "Remove cover",
@@ -193,9 +193,9 @@
         "title": "Drop the recording here",
         "release": "Release to upload",
         "choose": "Choose a file",
-        "hint": "{types} up to {max, number} GB. Large files upload in parts and pick up where they stopped."
+        "hint": "{types} up to {max, number} GB. Large files upload in parts and pick up where they stopped."
       },
-      "details": "{duration} · {width}×{height} · {size}",
+      "details": "{duration} · {width}×{height} · {size}",
       "captions": "Captions: {locales}",
       "ready": "Plays for everyone who may open the lesson",
       "replace": "Replace video",
@@ -205,7 +205,7 @@
       "removed": "Video deleted",
       "detach": "Remove from this lesson",
       "detachTitle": "Remove this video from the lesson?",
-      "detachBody": "“{title}” stays on the {count, plural, one {other lesson} other {# other lessons}} that use it.",
+      "detachBody": "“{title}” stays on the {count, plural, one {other lesson} other {# other lessons}} that use it.",
       "detached": "Video removed from the lesson",
       "keep": "Keep it",
       "uploading": "Uploading {file}",
@@ -246,7 +246,7 @@
         "use": "Use",
         "useLabel": "Use {title}",
         "current": "On this lesson",
-        "usage": "{count, plural, =0 {Not used by any lesson} one {Used in # lesson} other {Used in # lessons}}",
+        "usage": "{count, plural, =0 {Not used by any lesson} one {Used in # lesson} other {Used in # lessons}}",
         "used": "Video added to the lesson",
         "delete": "Delete {title}",
         "deleteTitle": "Delete this video?",
@@ -270,7 +270,7 @@
     "url": "Link",
     "file": "File",
     "chooseFile": "Choose a file",
-    "fileHint": "Up to {max, number} MB: {types}.",
+    "fileHint": "Up to {max, number} MB: {types}.",
     "save": "Save material",
     "saved": "Material saved",
     "menu": "Actions for {title}",
@@ -301,16 +301,16 @@
     "plan": {
       "title": "Importing this file will make these changes:",
       "noChanges": "Nothing to import: the courses here already match the file.",
-      "problems": "{count, plural, one {The file has # problem, so nothing can be imported:} other {The file has # problems, so nothing can be imported:}}",
-      "moreProblems": "{count, plural, one {and # more problem} other {and # more problems}}",
+      "problems": "{count, plural, one {The file has # problem, so nothing can be imported:} other {The file has # problems, so nothing can be imported:}}",
+      "moreProblems": "{count, plural, one {and # more problem} other {and # more problems}}",
       "entities": {
         "courses": "Courses",
         "chapters": "Chapters",
         "lessons": "Lessons",
         "links": "Links"
       },
-      "tally": "{create, number} to add, {update, number} to update, {unchanged, number} unchanged, {remove, number} to remove, {keep, number} not in the file and kept",
-      "files": "{count, plural, one {# uploaded file is deleted with its lesson.} other {# uploaded files are deleted with their lessons.}}",
+      "tally": "{create, number} to add, {update, number} to update, {unchanged, number} unchanged, {remove, number} to remove, {keep, number} not in the file and kept",
+      "files": "{count, plural, one {# uploaded file is deleted with its lesson.} other {# uploaded files are deleted with their lessons.}}",
       "videoMissing": "{course}, {lesson}: video {videoId} is not on this site, so the lesson keeps its current video."
     }
   },

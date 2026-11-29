@@ -20,7 +20,7 @@
     "description": "Le logo de l’entreprise. Les images PNG et WebP conservent leur fond transparent.",
     "file": "Image",
     "choose": "Choisir une image",
-    "hint": "{types}, jusqu’à {max, number} Mo. Il est redimensionné pour tenir dans {side} × {side} pixels, en conservant ses proportions et sa transparence.",
+    "hint": "{types}, jusqu’à {max, number} Mo. Il est redimensionné pour tenir dans {side, number, ::group-off} × {side, number, ::group-off} pixels, en conservant ses proportions et sa transparence.",
     "preview": "Logo de l’entreprise {name}",
     "upload": "Envoyer le logo",
     "replace": "Remplacer le logo",

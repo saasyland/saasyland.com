@@ -1,7 +1,7 @@
 {
   "recommended": "Recommandé",
   "regularPrice": "Prix normal",
-  "machines": "CLI utilisable sur {limit, plural, one {# machine} other {# machines}} à la fois",
+  "machines": "CLI utilisable sur {limit, plural, one {# machine} other {# machines}} à la fois",
   "status": {
     "available": "Disponible maintenant",
     "arriving": "À venir"
@@ -37,7 +37,7 @@
         "core": "Tout ce que comprend Core",
         "reactprojects": "Accès gratuit à vie à {reactprojects}",
         "angularprojects": "Accès gratuit à vie à {angularprojects}",
-        "support": "Support prioritaire, réponse sous {supportResponseDays, plural, =1 {un jour ouvré} other {# jours ouvrés}}",
+        "support": "Support prioritaire, réponse sous {supportResponseDays, plural, =1 {un jour ouvré} other {# jours ouvrés}}",
         "course": "Le cours vidéo : du dossier vide à la production",
         "walkthrough": "Visite guidée complète du code, module par module"
       }
@@ -50,7 +50,7 @@
       "cta": "Acheter Agency",
       "features": {
         "complete": "Tout ce que comprend Complete",
-        "call": "Un appel d’architecture de {callMinutes, number} minutes inclus",
+        "call": "Un appel d’architecture de {callMinutes, number} minutes inclus",
         "clientProjects": "Projets clients illimités, prêts pour la marque blanche",
         "seats": "Places d’équipe pour le cours, {reactprojects} et {angularprojects}",
         "discord": "Salon Discord privé, accès direct à l’auteur",
@@ -64,7 +64,7 @@
   "trust": {
     "merchant": "Polar est le Merchant of Record : il encaisse le paiement et envoie le reçu et la facture avec TVA. Vous achetez pour une entreprise ? Indiquez votre numéro de TVA lors du paiement.",
     "tax": "Prix en dollars américains. La TVA est incluse dans l’UE ; aux États-Unis, au Canada et en Inde, la taxe sur les ventes s’ajoute au paiement.",
-    "refund": "Remboursement intégral sous {days} jours, avant de générer un projet ou d’ouvrir une leçon payante. Consultez la <refunds>Politique de remboursement</refunds>.",
+    "refund": "Remboursement intégral sous {days, number} jours, avant de générer un projet ou d’ouvrir une leçon payante. Consultez la <refunds>Politique de remboursement</refunds>.",
     "beta": "La CLI est en bêta : chaque version publiée jusqu’ici, et chacune des suivantes, est incluse."
   }
 }

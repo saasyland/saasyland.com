@@ -17,7 +17,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
@@ -181,7 +181,7 @@ const renderApp = async (path: string, locale: SupportedLocale = "en-US") => {
 
 const offer = () => screen.findByRole("region", { name: buy.title })
 
-const unused = (limit: number): string => pagesLicenseMessages.activations.count.replace("{used}", "0").replace("{limit}", String(limit))
+const unused = (limit: number): string => matchableText(pagesLicenseMessages.activations.count, { limit, used: 0 })
 
 const tierButton = (tier: keyof typeof pricingMessages.tiers) => screen.getByRole("button", { name: pricingMessages.tiers[tier].cta })
 

@@ -5,7 +5,7 @@ import { structure } from "fumadocs-core/mdx-plugins/remark-structure"
 import type { Folder, Root } from "fumadocs-core/page-tree"
 import { createSearchAPI } from "fumadocs-core/search/server"
 import { type StaticSource, loader } from "fumadocs-core/source"
-import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
+import { metaSchema } from "fumadocs-core/source/schema"
 import { globSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
@@ -16,7 +16,7 @@ import { listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.chang
 import { blog, docs } from "~/src/integrations/fumadocs/fumadocs.config"
 import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ROUTES } from "~/src/routes"
@@ -48,7 +48,7 @@ interface Content {
 
 type MetaFileData = zod.infer<typeof metaSchema>
 
-type DocsPageData = Content & zod.infer<typeof pageSchema>
+type DocsPageData = Content & zod.infer<typeof docsSchema>
 
 type BlogPageData = Content & zod.infer<typeof blogSchema>
 
@@ -66,7 +66,7 @@ const toDocsFile = ({ path, source }: ContentFile): StaticSource<{ metaData: Met
 
   const { content, data } = frontmatter(source)
 
-  return { data: { ...pageSchema.parse(data), content }, path, type: "page" }
+  return { data: { ...docsSchema.parse(data), content }, path, type: "page" }
 }
 
 const toBlogFile = ({ path, source }: ContentFile): StaticSource<{ metaData: MetaFileData; pageData: BlogPageData }>["files"][number] => {
@@ -125,6 +125,7 @@ const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
           breadcrumbs: docsBreadcrumbs({ title: page.data.title, tree, url: page.url }),
           description: page.data.description ?? "",
           locale,
+          metaDescription: page.data.metaDescription,
           path: page.path,
           pathname: page.url,
           section: sectionSchema.parse(getBreadcrumbItems(page.url, tree).at(PARENT_BREADCRUMB_INDEX)?.name),
@@ -151,6 +152,7 @@ const buildBlogIndex = (source: BlogSource, locale: SupportedLocale) =>
         date: isoDateSchema.parse(data.date),
         description: data.description,
         image: data.image,
+        imageAlt: data.imageAlt,
         metaDescription: data.metaDescription,
         metaTitle: data.metaTitle,
         path,

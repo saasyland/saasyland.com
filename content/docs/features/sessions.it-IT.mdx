@@ -1,6 +1,7 @@
 ---
 title: "Sessioni"
 description: "Sessioni Better Auth in D1 con il paese da cui è stato effettuato l’accesso, revoca self-service nelle impostazioni e revoca delle sessioni di qualsiasi utente dal suo profilo di amministrazione."
+metaDescription: "Sessioni Better Auth in D1 con il paese dell’accesso, revoca delle tue sessioni nelle impostazioni e di quelle di qualsiasi utente dall’amministrazione."
 ---
 
 Le sessioni si trovano nella tabella `session` di D1 (`src/modules/session/session.schema.ts`). `auth.session.ts` le legge con `getRequestSession`, memorizzata per richiesta, ed espone `getCurrentSessionQuery` a rotte e componenti. La copia lato client non include mai il token di sessione.

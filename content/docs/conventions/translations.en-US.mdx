@@ -1,6 +1,7 @@
 ---
 title: "Translations and content"
 description: "Every string and every docs page in every locale, one namespace per file, one translator per component, validation namespaces, ICU messages and numbers that are measured instead of typed."
+metaDescription: "Every string and docs page in every locale: one namespace per file, one translator per component, ICU messages and numbers measured, never typed."
 ---
 
 SaaSy Land ships in <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listed once in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. English is the source of truth. A change that adds or edits text adds or edits it in every locale in the same commit, and `bun run check:i18n` fails when it does not.

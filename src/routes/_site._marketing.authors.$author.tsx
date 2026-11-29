@@ -45,7 +45,7 @@ const AuthorPage = (): JSX.Element => {
 
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
           <img
-            alt=""
+            alt={name}
             className="size-28 shrink-0 rounded-full border border-border bg-muted object-cover md:size-36"
             decoding="async"
             fetchPriority="high"

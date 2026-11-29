@@ -1,6 +1,7 @@
 ---
 title: "Estilo de código"
 description: "O que o formatador, o linter, o compilador e a verificação de comentários garantem: comentários só como links, nada de válvulas de escape, ternários de uma linha, nada de ?? undefined e constantes nomeadas."
+metaDescription: "Formatador, linter, compilador e checagem de comentários: comentários só como links, sem válvulas de escape, ternários de uma linha e constantes nomeadas."
 ---
 
 `bun run check` executa `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:glossary`, `bun run check:flows` e `bun run check:skills`, depois `vp check`, que formata com o oxfmt, aplica o lint com o oxlint e faz a checagem de tipos com o TypeScript em uma única passada, com a configuração de `vite.config.ts` e `tsconfig.json`, e por último `bun run check:types`. A CI executa o mesmo comando. O `vp check` só checa os tipos dos arquivos que o linter dele lê, e os testes no navegador em `e2e` ficam de fora, por isso `check:types` executa `tsc --noEmit` em todos os arquivos que o `tsconfig.json` inclui. O projeto Remotion em `remotion/` instala os próprios pacotes e checa os próprios tipos no `remotion.yml`. Nada aqui é questão de gosto: se as ferramentas aceitarem um código que viola uma regra desta página, a revisão o rejeita.

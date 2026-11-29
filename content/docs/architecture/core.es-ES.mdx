@@ -1,6 +1,7 @@
 ---
 title: "Núcleo compartido"
 description: "Los códigos de error, las constantes HTTP, los catálogos, los campos de Zod y las entradas de los casos de uso de src/modules/_core sobre los que se construye cada módulo."
+metaDescription: "Códigos de error, constantes HTTP, catálogos, campos de Zod y entradas de casos de uso: la base de src/modules/_core con la que se construye cada módulo."
 ---
 
 `src/modules/_core` es la única carpeta de módulo que no es dueña de ninguna tabla. Solo reúne la base sobre la que se construyen los esquemas, los esquemas de Zod y los casos de uso de los módulos, para que ninguno tenga que volver a definirla: los códigos de error, las constantes HTTP y de entorno, los catálogos de locales, zonas horarias, países y monedas junto con la moneda de la tienda, los campos de Zod y los textos localizados compartidos, y las entradas de paginación, orden, búsqueda y periodo.

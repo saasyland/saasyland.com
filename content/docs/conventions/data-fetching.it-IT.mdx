@@ -1,6 +1,7 @@
 ---
 title: "Recupero dei dati e caching"
 description: "Opzioni di query e di mutation accanto alla loro server function, chiavi di query che includono ogni input, query pubbliche che sopravvivono a un cambio di utente, regole di freschezza, loader che non ricaricano mai ciò che è già sullo schermo, e invalidazione."
+metaDescription: "Opzioni di query e mutation accanto alla server function, chiavi con ogni input, regole di freschezza, loader che non ricaricano mai e invalidazione."
 ---
 
 I dati arrivano su una schermata tramite TanStack Query. Un caso d'uso esporta le sue opzioni accanto alla sua server function, e il loader della route, il componente e il test usano tutti queste stesse opzioni, quindi condividono per costruzione un'unica voce della cache.

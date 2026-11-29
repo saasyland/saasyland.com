@@ -47,6 +47,21 @@ SaaSy Land は、saasyland.com の Web サイト、顧客ワークスペース�
 | 開発ツール     | 環境、データベース、Vitest、Playwright、Vite+、CI/CD、スクリプト、コミット                                                              |
 | リファレンス   | ルート、環境、モジュール、権限、用語集、FAQ、トラブルシューティング                                                                     |
 
+## SaaSy Land と他の選択肢の比較
+
+ブログでは SaaSy Land を他の SaaS スターターキットと比較し、スタックの選択も一つひとつ検討しています。どの記事も、相手の選択肢のほうが適している場合はそう明記しています。
+
+- [ShipFast の代替：2 年目を見据える創業者のために](/blog/shipfast-alternative-for-engineers)
+- [Supastarter の代替：必要なものだけを生成する](/blog/supastarter-alternative)
+- [ソースを読むエンジニアのための MakerKit 代替](/blog/makerkit-alternative-for-engineers)
+- [SaaSy Land vs Open SaaS：どちらを選ぶべきか](/blog/saasy-land-vs-open-saas)
+- [Better-T-Stack vs 有料 SaaS スターターキット](/blog/better-t-stack-vs-saas-starter-kit)
+- [2026年 TanStack Start SaaS スターターキット比較](/blog/best-tanstack-start-saas-starter-kits)
+- [TanStack Start vs Next.js：2026年の SaaS 開発](/blog/tanstack-start-vs-nextjs-for-saas)
+- [Better Auth vs Clerk vs Auth.js：2026年の比較](/blog/better-auth-vs-clerk-vs-authjs)
+- [Polar vs Stripe vs Lemon Squeezy：2026年の比較](/blog/polar-vs-stripe-vs-lemon-squeezy)
+- [Vercel vs Cloudflare：フルスタックアプリ向け比較](/blog/vercel-vs-cloudflare)
+
 ## ドキュメントの編集
 
 ページは `content/docs` に `<slug>.<locale>.mdx` として置かれ、ロケールごとに 1 ファイルずつ存在します。各フォルダーは `meta.<locale>.json` でページを列挙します。すべてのロケールで同じスラッグを列挙し、コードブロックはバイト単位で同一に保ちます。これは `bun run check:content` が `scripts/check-content.ts` を通じて検証します。`bun run content` は `.source/` を再生成します。`dev` とすべてのビルドスクリプトがこれを自動で実行します。

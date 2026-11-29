@@ -1,6 +1,7 @@
 ---
 title: "Ajouter une grille de données"
 description: "Écrivez un hook de colonnes avec des filtres, des colonnes masquées et épinglées et des valeurs CSV, puis affichez-le avec DataGrid à partir de lignes côté client ou d'une query serveur."
+metaDescription: "Écrivez un hook de colonnes avec filtres, colonnes épinglées et valeurs CSV, puis affichez-le avec DataGrid depuis des lignes client ou une query serveur."
 ---
 
 Chaque nouveau tableau s'affiche avec `DataGrid` dans `src/presentation/components/custom/data-grid.tsx` ([Grille de données](/docs/ui/data-grid)). Il apporte la recherche, les filtres, le tri, la disposition que chaque administrateur peut réorganiser et conserver, la sélection, l'export CSV, les lignes squelettes et les états vides. Un tableau a besoin d'un hook de colonnes et d'un `<DataGrid />`. `/admin/orders` est l'exemple complet : `src/presentation/components/custom/admin/payments/order-columns.tsx` et `src/routes/admin.orders.index.tsx`.

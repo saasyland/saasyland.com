@@ -1,11 +1,11 @@
 import { defineCollections, defineConfig, defineDocs } from "fumadocs-mdx/config"
 
 import { changelogEntries } from "./fumadocs.changelog"
-import { blogSchema } from "./fumadocs.schema"
+import { blogSchema, docsSchema } from "./fumadocs.schema"
 
 export const docs = defineDocs({
   dir: "./content/docs",
-  docs: { async: true },
+  docs: { async: true, schema: docsSchema },
 })
 
 export const blog = defineCollections({

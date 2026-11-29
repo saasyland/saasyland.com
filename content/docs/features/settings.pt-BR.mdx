@@ -1,6 +1,7 @@
 ---
 title: "Configurações"
 description: "As telas /app/settings e /admin/settings: preferências, a newsletter, o endereço de e-mail, a senha, a autenticação de dois fatores, as contas conectadas, as sessões e a exclusão da conta."
+metaDescription: "As telas /app/settings e /admin/settings: preferências, newsletter, e-mail, senha, dois fatores, contas conectadas, sessões e exclusão da conta."
 ---
 
 `src/routes/app.settings.tsx` e `src/routes/admin.settings.tsx` mostram duas abas de `SETTINGS_TABS` (`src/data/auth.ts`), **Geral** e **Segurança**. A aba é o parâmetro de busca `tab`, validado por `settingsSearchSchema` e removido do endereço quando é a padrão, então um link OAuth volta para `?tab=security`. Os cards ficam em `src/presentation/components/custom/settings`, compartilham o namespace `auth.security`, que os layouts de `/app` e `/admin` carregam, e atendem igualmente clientes e administradores; só a aba Geral do cliente termina com **Excluir conta**. Os dois loaders pré-carregam a lista de sessões (`getActiveSessionsQuery`) e os métodos de login (`listAccountsQuery`), e `/app/settings` também pré-carrega a inscrição na newsletter e executa os carregamentos dos avisos de exclusão da conta.

@@ -35,13 +35,14 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const toPostData = ({ locale, post, posts }: { locale: SupportedLocale; post: BlogPost; posts: BlogIndex }) => {
-  const { author, description, image, metaDescription, metaTitle, path, toc, updated } = post
+  const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
 
   return {
     ...toBlogPostSummary(post, locale),
     author,
     description,
     image,
+    imageAlt,
     metaDescription,
     metaTitle,
     path,
@@ -98,7 +99,7 @@ const BlogPostPage = (): JSX.Element => {
         {post.image !== undefined && post.image.length > 0 && (
           <div className="relative mt-10 aspect-[2.4/1] w-full overflow-hidden rounded-lg border border-border bg-card">
             <img
-              alt=""
+              alt={post.imageAlt}
               className="absolute inset-0 h-full w-full object-cover"
               fetchPriority="high"
               height={BLOG_COVER.HEIGHT}

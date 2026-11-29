@@ -1,6 +1,7 @@
 ---
 title: "Sessions"
 description: "Sessions Better Auth dans D1 avec le pays depuis lequel elles ont été ouvertes, révocation en libre-service dans les paramètres et révocation des sessions de n’importe quel utilisateur depuis son profil d’administration."
+metaDescription: "Sessions Better Auth dans D1 avec le pays de connexion, révocation des vôtres dans les paramètres et de celles de tout utilisateur depuis l’administration."
 ---
 
 Les sessions sont stockées dans la table `session` de D1 (`src/modules/session/session.schema.ts`). `auth.session.ts` les lit avec `getRequestSession`, mémorisée par requête, et expose `getCurrentSessionQuery` aux routes et aux composants. La copie côté client ne contient jamais le jeton de session.

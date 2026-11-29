@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -11,8 +11,9 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
+import { Accordion } from "~/src/presentation/components/shadcn/accordion"
 
+import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
@@ -24,7 +25,7 @@ const FAQ_DEFAULT_OPEN: string[] = ["q1"]
 
 const ACCORDION_DELAY_MS = 100
 
-export const FaqSection = (): JSX.Element => {
+export const FaqSection = ({ children }: { readonly children?: ReactNode }): JSX.Element => {
   const t = useTranslations("pages.landing.faq")
 
   return (
@@ -50,26 +51,21 @@ export const FaqSection = (): JSX.Element => {
         <Reveal className="min-w-0" delay={ACCORDION_DELAY_MS}>
           <Accordion className="border-t border-border" defaultExpandedKeys={FAQ_DEFAULT_OPEN}>
             {FAQ_ITEM_IDS.map((id) => (
-              <AccordionItem id={id} key={id}>
-                <AccordionTrigger className="gap-8 rounded-none py-5 text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
-                  <span className="min-w-0 text-pretty">{t(`repository-facts.items.${id}.question`, REPOSITORY_FACTS)}</span>
-                  <span aria-hidden className="relative mt-1.5 size-3 shrink-0">
-                    <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-muted-foreground transition-colors duration-200 ease-exp group-aria-expanded/accordion-trigger:bg-foreground" />
-                    <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-muted-foreground transition-[opacity,transform] duration-300 ease-exp group-aria-expanded/accordion-trigger:scale-y-0 group-aria-expanded/accordion-trigger:opacity-0" />
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="max-w-[68ch] pr-8 pb-6 text-body text-pretty text-muted-foreground">
-                  {t.rich(`items.${id}.answer`, {
-                    ...REPOSITORY_FACTS,
-                    ...CLI_GENERATION_VALUES,
-                    ...COURSE_PLATFORM_VALUES,
-                    ...TIER_SUPPORT_VALUES,
-                    ...INIT_COMMAND_TAGS,
-                    days: REFUND_TERMS.WITHDRAWAL_DAYS,
-                  })}
-                </AccordionContent>
-              </AccordionItem>
+              <FaqItem
+                answer={t.rich(`items.${id}.answer`, {
+                  ...REPOSITORY_FACTS,
+                  ...CLI_GENERATION_VALUES,
+                  ...COURSE_PLATFORM_VALUES,
+                  ...TIER_SUPPORT_VALUES,
+                  ...INIT_COMMAND_TAGS,
+                  days: REFUND_TERMS.WITHDRAWAL_DAYS,
+                })}
+                id={id}
+                key={id}
+                question={t(`repository-facts.items.${id}.question`, REPOSITORY_FACTS)}
+              />
             ))}
+            {children}
           </Accordion>
         </Reveal>
       </div>

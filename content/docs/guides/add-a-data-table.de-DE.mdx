@@ -1,6 +1,7 @@
 ---
 title: "Datenraster hinzufügen"
 description: "Einen Spalten-Hook mit Filtern, ausgeblendeten und angehefteten Spalten und CSV-Werten schreiben und ihn mit DataGrid aus clientseitigen Zeilen oder einer Server-Query rendern."
+metaDescription: "Einen Spalten-Hook mit Filtern, angehefteten Spalten und CSV-Werten schreiben und ihn mit DataGrid aus Client-Zeilen oder einer Server-Query rendern."
 ---
 
 Jede neue Tabelle wird über `DataGrid` in `src/presentation/components/custom/data-grid.tsx` gerendert ([Datenraster](/docs/ui/data-grid)). Es bringt die Suche, die Filter, die Sortierung, das Layout, das jeder Admin umstellen und behalten kann, die Auswahl, den CSV-Export, Skeleton-Zeilen und die Leerzustände mit. Eine Tabelle braucht einen Spalten-Hook und ein `<DataGrid />`. `/admin/orders` ist das vollständige Beispiel: `src/presentation/components/custom/admin/payments/order-columns.tsx` und `src/routes/admin.orders.index.tsx`.

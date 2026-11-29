@@ -1,6 +1,7 @@
 ---
 title: "Einstellungen"
 description: "Die Ansichten /app/settings und /admin/settings: Präferenzen, Newsletter, E-Mail-Adresse, Passwort, Zwei-Faktor-Authentifizierung, verknüpfte Konten, Sitzungen und Kontolöschung."
+metaDescription: "Einstellungen unter /app und /admin: Präferenzen, Newsletter, E-Mail, Passwort, Zwei-Faktor-Authentifizierung, verknüpfte Konten, Sitzungen, Kontolöschung."
 ---
 
 `src/routes/app.settings.tsx` und `src/routes/admin.settings.tsx` rendern zwei Tabs aus `SETTINGS_TABS` (`src/data/auth.ts`), **Allgemein** und **Sicherheit**. Der Tab ist der Suchparameter `tab`, den `settingsSearchSchema` validiert und der aus der Adresse entfällt, wenn er dem Standard entspricht; so führt ein OAuth-Link zurück zu `?tab=security`. Die Karten liegen in `src/presentation/components/custom/settings`, teilen sich den Namespace `auth.security`, den die Layouts `/app` und `/admin` laden, und dienen Kunden und Admins gleichermaßen; nur der Tab „Allgemein“ der Kunden endet mit **Konto löschen**. Beide Loader laden die Sitzungsliste (`getActiveSessionsQuery`) und die Anmeldemethoden (`listAccountsQuery`) vorab, und `/app/settings` lädt zusätzlich das Newsletter-Abonnement vorab und führt die Ladevorgänge der Hinweise zur Kontolöschung aus.

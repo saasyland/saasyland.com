@@ -1,6 +1,7 @@
 ---
 title: "Dodawanie siatki danych"
 description: "Napisz hook kolumn z filtrami, ukrytymi i przypiętymi kolumnami oraz wartościami CSV, a potem wyrenderuj go przez DataGrid z wierszy po stronie klienta albo z zapytania na serwerze."
+metaDescription: "Napisz hook kolumn z filtrami, ukrytymi i przypiętymi kolumnami oraz wartościami CSV i wyrenderuj go w DataGrid z wierszy w przeglądarce albo z serwera."
 ---
 
 Każda nowa tabela renderuje się przez `DataGrid` w `src/presentation/components/custom/data-grid.tsx` ([Siatka danych](/docs/ui/data-grid)). Zapewnia wyszukiwanie, filtry, sortowanie, układ, który każdy administrator może zmienić i zachować, zaznaczanie, eksport CSV, szkielety wierszy i puste stany. Tabela potrzebuje hooka kolumn i jednego `<DataGrid />`. Pełnym przykładem jest `/admin/orders`: `src/presentation/components/custom/admin/payments/order-columns.tsx` i `src/routes/admin.orders.index.tsx`.

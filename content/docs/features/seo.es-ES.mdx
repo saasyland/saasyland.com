@@ -1,6 +1,7 @@
 ---
 title: "Búsqueda y vistas previas en redes sociales"
 description: "Los metadatos de las páginas, los datos estructurados, robots.txt, los sitemaps y las tarjetas sociales que el build renderiza para cada página prerenderizada."
+metaDescription: "Metadatos de las páginas, datos estructurados, robots.txt, sitemaps y tarjetas sociales que el build renderiza para cada página prerenderizada."
 ---
 
 Cada página se describe ante los motores de búsqueda y las vistas previas de enlaces mediante el `head` de su ruta. El build convierte esas descripciones en el sitemap de las páginas prerenderizadas y en una tarjeta social para cada una de ellas, así que ambos son archivos estáticos en `dist/client` y nada de ellos se ejecuta en el Worker. Las páginas de los cursos se leen de D1 en cada petición, así que el Worker las incluye en un sitemap propio (consulta [Sitemap de los cursos](#course-sitemap)).

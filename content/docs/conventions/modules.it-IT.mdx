@@ -1,6 +1,7 @@
 ---
 title: "Moduli"
 description: "Un modulo è una tabella del database: il suo schema, le costanti, gli schemi Zod, l'interfaccia dei tipi, i casi d'uso e i pochi file dedicati di cui una tabella può avere bisogno."
+metaDescription: "Un modulo è una tabella del database: schema, costanti, schemi Zod, interfaccia dei tipi, casi d'uso e i pochi file in più che le servono."
 ---
 
 `src/modules/<table>/` esiste solo per una tabella reale del database. La cartella rispecchia lo schema Drizzle, quindi crearne una equivale ad affermare che esiste una tabella. Il codice che serve una funzionalità senza una tabella propria va altrove: una server function che legge da GitHub o dalla raccolta della documentazione si trova in `src/lib/<topic>.ts` o nell'unica route che la usa, e la configurazione di un fornitore si trova in `src/integrations/<vendor>`.

@@ -1,6 +1,7 @@
 ---
 title: "Sessions"
 description: "Better Auth sessions in D1 with the country they signed in from, self-service revocation in settings and revocation of any user's sessions from their admin profile."
+metaDescription: "Better Auth sessions in D1 with the country they signed in from, revocation of your own sessions in settings and of any user's from the admin."
 ---
 
 Sessions live in the D1 `session` table (`src/modules/session/session.schema.ts`). `auth.session.ts` reads them with `getRequestSession`, memoized per request, and exposes `getCurrentSessionQuery` to routes and components. The client copy never includes the session token.

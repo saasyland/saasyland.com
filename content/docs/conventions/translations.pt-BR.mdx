@@ -1,6 +1,7 @@
 ---
 title: "Traduções e conteúdo"
 description: "Todo texto e toda página da documentação em todos os locales, um namespace por arquivo, um tradutor por componente, namespaces de validação, mensagens ICU e números que são medidos em vez de digitados."
+metaDescription: "Todo texto e página da documentação em cada locale: um namespace por arquivo, um tradutor por componente, mensagens ICU e números medidos, não digitados."
 ---
 
 O SaaSy Land é distribuído em <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listados uma única vez em `I18N.SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.config.ts`. O inglês é a fonte da verdade. Uma alteração que adiciona ou edita um texto o adiciona ou edita em todos os locales no mesmo commit, e `bun run check:i18n` falha quando isso não acontece.

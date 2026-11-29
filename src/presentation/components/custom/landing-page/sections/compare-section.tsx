@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -20,7 +20,7 @@ const DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"]
 
 const TABLE_DELAY_MS = 100
 
-export const CompareSection = (): JSX.Element => {
+export const CompareSection = ({ children }: { readonly children?: ReactNode }): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
   const format = useFormatter()
 
@@ -83,6 +83,8 @@ export const CompareSection = (): JSX.Element => {
               <p className="mt-3 text-body text-pretty text-muted-foreground">{t("notFor.body")}</p>
             </div>
           </div>
+
+          {children}
 
           <a
             className="group mt-12 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

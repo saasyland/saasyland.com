@@ -1,6 +1,7 @@
 ---
 title: "Aggiungere una griglia dati"
 description: "Scrivi un hook delle colonne con filtri, colonne nascoste e fissate e valori CSV, poi mostralo con DataGrid a partire da righe lato client o da una query sul server."
+metaDescription: "Scrivi un hook delle colonne con filtri, colonne nascoste e fissate e valori CSV, poi mostralo con DataGrid con dati lato client o dal server."
 ---
 
 Ogni nuova tabella viene resa da `DataGrid` in `src/presentation/components/custom/data-grid.tsx` ([Griglia dati](/docs/ui/data-grid)). Porta con sé la ricerca, i filtri, l'ordinamento, il layout che ogni amministratore può riorganizzare e conservare, la selezione, l'esportazione CSV, le righe scheletro e gli stati vuoti. Una tabella ha bisogno di un hook delle colonne e di un `<DataGrid />`. `/admin/orders` è l'esempio completo: `src/presentation/components/custom/admin/payments/order-columns.tsx` e `src/routes/admin.orders.index.tsx`.

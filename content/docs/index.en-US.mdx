@@ -47,6 +47,21 @@ SaaSy Land is the source of the saasyland.com website, customer workspace and ad
 | Tooling         | Environments, database, Vitest, Playwright, Vite+, CI/CD, scripts, commits                                             |
 | Reference       | Routes, environment, modules, permissions, glossary, FAQ, troubleshooting                                              |
 
+## How SaaSy Land compares
+
+The blog compares SaaSy Land with the other SaaS starter kits and weighs every choice in its stack, and each post says where the other option is the better one:
+
+- [ShipFast Alternative: Planning for Year Two](/blog/shipfast-alternative-for-engineers)
+- [Supastarter Alternative: Generate What You Need](/blog/supastarter-alternative)
+- [MakerKit Alternative for Engineers](/blog/makerkit-alternative-for-engineers)
+- [SaaSy Land vs Open SaaS: When to Choose Which](/blog/saasy-land-vs-open-saas)
+- [Better-T-Stack vs a Paid SaaS Starter Kit](/blog/better-t-stack-vs-saas-starter-kit)
+- [Best TanStack Start SaaS Starter Kits in 2026](/blog/best-tanstack-start-saas-starter-kits)
+- [TanStack Start vs Next.js for SaaS in 2026](/blog/tanstack-start-vs-nextjs-for-saas)
+- [Better Auth vs Clerk vs Auth.js in 2026](/blog/better-auth-vs-clerk-vs-authjs)
+- [Polar vs Stripe vs Lemon Squeezy in 2026](/blog/polar-vs-stripe-vs-lemon-squeezy)
+- [Vercel vs Cloudflare for Full-Stack Apps](/blog/vercel-vs-cloudflare)
+
 ## Editing the docs
 
 Pages live in `content/docs` as `<slug>.<locale>.mdx`, one file for each locale, and every folder lists its pages in `meta.<locale>.json`. All locales list the same slugs and keep code blocks byte-identical; `bun run check:content` enforces this through `scripts/check-content.ts`. `bun run content` regenerates `.source/`, and `dev` and every build script run it for you.

@@ -27,7 +27,7 @@ const REPOSITORY_DIR = join(import.meta.dirname, "..")
 const CONTENT_DIR = join(REPOSITORY_DIR, "content")
 const SOURCE_MDX_SUFFIX = `.${I18N.DEFAULT_LOCALE}.mdx`
 const SOURCE_META_SUFFIX = `.${I18N.DEFAULT_LOCALE}.json`
-const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "unreleased"]
+const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "imageAlt", "unreleased"]
 const DATE_FIELDS = ["date", "updated"] as const
 const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG_DIRECTORY))}/`
 
@@ -335,28 +335,51 @@ const blogSpaceProblems = ({ label, locale, target }: Translation): string[] => 
   return noBreakSpaceProblems({ locale, text }).map((problem) => `${label} ${problem}`)
 }
 
-const searchSnippetProblems = ({ label, locale, target }: Translation): string[] => {
-  if (!label.startsWith(BLOG_PREFIX)) {
-    return []
-  }
+const hasSearchSnippet = (label: string, post: zod.infer<typeof snippetSchema>): boolean =>
+  label.startsWith(DOCS_PREFIX) || (label.startsWith(BLOG_PREFIX) && post.tags.includes(BLOG_TAG.COMPARISON))
 
+const searchSnippetsOf = ({ locale, target }: Pick<Translation, "locale" | "target">) => {
   const post = snippetSchema.parse(readFrontmatter(target))
 
-  if (!post.tags.includes(BLOG_TAG.COMPARISON)) {
+  return {
+    description: post.metaDescription ?? post.description ?? "",
+    post,
+    title: buildTitle({ locale, title: post.metaTitle ?? post.title }),
+  }
+}
+
+const searchSnippetProblems = ({ label, locale, target }: Translation): string[] => {
+  const { description, post, title } = searchSnippetsOf({ locale, target })
+
+  if (!hasSearchSnippet(label, post)) {
     return []
   }
 
   const snippets = [
-    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: buildTitle({ locale, title: post.metaTitle ?? post.title }) },
-    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: post.metaDescription ?? post.description ?? "" },
+    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: title },
+    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: description },
   ]
 
-  return snippets
-    .filter(({ columns, text }) => snippetColumns(text) > columns)
-    .map(
-      ({ columns, field, text }) =>
-        `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
-    )
+  return [
+    ...(description.length === 0 ? [`${label} has no search description`] : []),
+    ...snippets
+      .filter(({ columns, text }) => snippetColumns(text) > columns)
+      .map(
+        ({ columns, field, text }) =>
+          `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
+      ),
+  ]
+}
+
+const sharedSnippetProblems = (pages: readonly Translation[], field: "description" | "title"): string[] =>
+  [...Map.groupBy(pages, (page) => `${page.locale} ${searchSnippetsOf(page)[field]}`).values()]
+    .filter((group) => group.length > 1)
+    .map((group) => `${group.map(({ label }) => label).join(", ")} share one search ${field}`)
+
+export const duplicateSnippetProblems = (pages: readonly Translation[]): string[] => {
+  const docs = pages.filter(({ label }) => label.startsWith(DOCS_PREFIX))
+
+  return [...sharedSnippetProblems(docs, "title"), ...sharedSnippetProblems(docs, "description")]
 }
 
 const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
@@ -427,6 +450,24 @@ export const pageProblems = (page: string): string[] => {
   return I18N.SUPPORTED_LOCALES.flatMap((locale) => translationProblems({ locale, source, sourcePath }))
 }
 
+const docsTranslations = (): Translation[] =>
+  sourcePages()
+    .filter((page) => page.startsWith(DOCS_PREFIX) && page.endsWith(SOURCE_MDX_SUFFIX))
+    .flatMap((page) =>
+      I18N.SUPPORTED_LOCALES.flatMap((locale) => {
+        const label = `${page.slice(0, -SOURCE_MDX_SUFFIX.length)}.${locale}.mdx`
+        const path = join(CONTENT_DIR, label)
+
+        if (!existsSync(path)) {
+          return []
+        }
+
+        const target = readFileSync(path, "utf8")
+
+        return [{ label, locale, source: target, target }]
+      }),
+    )
+
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
@@ -438,7 +479,11 @@ export const pullRequestEntryProblems = (ref: string): string[] => {
 }
 
 if (import.meta.main) {
-  const problems = [...sourcePages().flatMap((page) => pageProblems(page)), ...pullRequestEntryProblems(process.env["GITHUB_REF"] ?? "")]
+  const problems = [
+    ...sourcePages().flatMap((page) => pageProblems(page)),
+    ...duplicateSnippetProblems(docsTranslations()),
+    ...pullRequestEntryProblems(process.env["GITHUB_REF"] ?? ""),
+  ]
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))

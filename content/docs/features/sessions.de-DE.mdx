@@ -1,6 +1,7 @@
 ---
 title: "Sitzungen"
 description: "Better-Auth-Sitzungen in D1 mit dem Land, aus dem sie sich angemeldet haben, selbst verwaltetem Widerruf in den Einstellungen und dem Widerruf der Sitzungen jedes Benutzers über sein Admin-Profil."
+metaDescription: "Better-Auth-Sitzungen in D1 mit dem Land der Anmeldung, Widerruf eigener Sitzungen in den Einstellungen und der Sitzungen jedes Benutzers im Adminbereich."
 ---
 
 Sitzungen liegen in der D1-Tabelle `session` (`src/modules/session/session.schema.ts`). `auth.session.ts` liest sie mit `getRequestSession`, pro Anfrage memoisiert, und stellt Routen und Komponenten `getCurrentSessionQuery` bereit. Die clientseitige Kopie enthält nie das Sitzungstoken.

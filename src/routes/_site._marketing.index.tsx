@@ -17,6 +17,8 @@ import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ORGANIZATION_STRUCTURED_DATA_HTML, pageHead } from "~/src/lib/seo"
 
+import { ComparedPosts, loadComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
+import { ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 import { HomePending } from "~/src/presentation/components/custom/core-pending"
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
@@ -53,9 +55,13 @@ const LandingPage = (): JSX.Element => (
     <StudioSection />
     <RecordSection />
     <CasesSection />
-    <CompareSection />
+    <CompareSection>
+      <ComparedPosts />
+    </CompareSection>
     <PricingSection />
-    <FaqSection />
+    <FaqSection>
+      <ComparisonsFaqItem />
+    </FaqSection>
     <NotesSection />
     <GateSection />
   </MotionProvider>
@@ -64,6 +70,8 @@ const LandingPage = (): JSX.Element => (
 const LANDING_NAMESPACE = "pages.landing"
 const NAMESPACES = [
   LANDING_NAMESPACE,
+  "pages.landing.compare.content",
+  "pages.landing.faq.content",
   "pages.landing.faq.repository-facts",
   "pages.landing.gate.content",
   "pages.landing.line.repository-facts",
@@ -90,13 +98,15 @@ export const Route = createFileRoute("/_site/_marketing/")({
       price: createFormatter({ locale }).number(TIER_PRICES[LICENSE_TIER.CORE], CURRENCY_FORMAT),
     }
     const notes = loadLandingNotes()
+    const compared = loadComparedPosts()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: LANDING_NAMESPACE, values }),
       notes,
+      compared,
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
       context.queryClient.query(starCountQuery).catch(() => {}),
     ])
-    return { locale, metadata, notes: await notes }
+    return { compared: await compared, locale, metadata, notes: await notes }
   },
   head: pageHead(ROUTES.HOME),
   pendingComponent: HomePending,

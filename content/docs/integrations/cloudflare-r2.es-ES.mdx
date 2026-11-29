@@ -1,6 +1,7 @@
 ---
 title: "Cloudflare R2"
 description: "Los buckets MEDIA y BUNDLES: almacenamiento privado de vídeos, materiales de las lecciones y portadas de los cursos, y los bundles de plantillas de la CLI, que sirve el Worker."
+metaDescription: "Los buckets MEDIA y BUNDLES: vídeos, materiales y portadas de los cursos en privado, y los bundles de plantillas de la CLI, todo servido por el Worker."
 ---
 
 Todos los entornos vinculan un bucket de R2 como `MEDIA` en `wrangler.jsonc`: `saasyland` en producción, `saasyland-preview` para preview, un bucket local `saasyland-local` para `bun run dev` y un bucket local `saasyland-test` para la compilación de pruebas. Los buckets son privados: el acceso público y la URL `r2.dev` permanecen desactivados, y todas las lecturas pasan por el Worker. La funcionalidad de licencias vincula un segundo bucket, `BUNDLES`, para los bundles de plantillas de la CLI (consulta [Bundles de plantillas](#template-bundles)).

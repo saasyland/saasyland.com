@@ -1,0 +1,8 @@
+{
+  "title": "Un comparatif pour chaque choix.",
+  "description": "Chaque comparatif est vérifié sur les propres pages de l’autre produit et indique dans quels cas celui-ci l’emporte.",
+  "groups": {
+    "kits": "Kits de démarrage",
+    "stack": "La stack"
+  }
+}

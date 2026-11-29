@@ -1,7 +1,7 @@
 {
   "admin": {
     "dashboard": "Dashboard",
-    "userManagement": "User Management",
+    "userManagement": "User management",
     "settings": "Settings"
   },
   "app": {
@@ -17,7 +17,7 @@
     "account": "Your account"
   },
   "userTabs": {
-    "allUsers": "All Users"
+    "allUsers": "All users"
   },
   "command": {
     "viewSite": "Open the website"

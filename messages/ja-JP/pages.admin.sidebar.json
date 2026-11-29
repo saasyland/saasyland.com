@@ -2,7 +2,7 @@
   "navigationLabel": "管理画面のナビゲーション",
   "groups": {
     "overview": "概要",
-    "offerings": "商品・サービス",
+    "catalog": "カタログ",
     "sales": "販売",
     "administration": "管理",
     "content": "コンテンツ"

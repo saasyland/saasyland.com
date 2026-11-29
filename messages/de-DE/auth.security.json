@@ -36,7 +36,7 @@
     "qrCode": "QR-Code für deine Authenticator-App",
     "manualKey": "Scannen klappt nicht? Gib stattdessen diesen Einrichtungsschlüssel ein",
     "copyKey": "Einrichtungsschlüssel kopieren",
-    "code": "6-stelliger Code aus der App",
+    "code": "Code aus der App",
     "verify": "Bestätigen und einschalten",
     "setupError": "Wir konnten die Einrichtung nicht starten. Bitte versuche es erneut.",
     "enabled": "Die Zwei-Faktor-Authentifizierung ist eingeschaltet.",

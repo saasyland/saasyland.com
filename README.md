@@ -382,7 +382,7 @@ bunx wrangler login
 bun run admin:grant:production you@example.com
 ```
 
-Sign up on the site with that address and verify it first. [`scripts/grant-admin.ts`](scripts/grant-admin.ts) reads the account with `wrangler d1 execute --remote`, prints it before and after, refuses an unknown, unverified, or banned account, and changes only that account's `role`. It is the only way to create the first admin, and it is safe: only someone who can write to that Cloudflare account's D1 database can run it, with their own `wrangler login`; the application enforces roles on the server (`requireAdmin` and `authorized(...)` on every admin server function); and later admins are granted in **Administration → User Management** with **Change role** by an existing admin, or invited there with the `admin` role.
+Sign up on the site with that address and verify it first. [`scripts/grant-admin.ts`](scripts/grant-admin.ts) reads the account with `wrangler d1 execute --remote`, prints it before and after, refuses an unknown, unverified, or banned account, and changes only that account's `role`. It is the only way to create the first admin, and it is safe: only someone who can write to that Cloudflare account's D1 database can run it, with their own `wrangler login`; the application enforces roles on the server (`requireAdmin` and `authorized(...)` on every admin server function); and later admins are granted in **Administration → User management** with **Change role** by an existing admin, or invited there with the `admin` role.
 
 ### Automatic GitHub deployments
 

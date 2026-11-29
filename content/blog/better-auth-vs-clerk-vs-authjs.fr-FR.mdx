@@ -1,6 +1,6 @@
 ---
 title: "Better Auth vs Clerk vs Auth.js en 2026 : la taxe d’authentification, la dépendance au fournisseur et ce qui vous appartient"
-description: "Better Auth, Clerk et Auth.js comparés pour un SaaS sur le prix à grande échelle, la propriété et l’export des données, l’auto-hébergement, les organisations, la double authentification et les passkeys, avec les tarifs actuels de Clerk et les cas où l’authentification hébergée vaut son prix."
+description: "Better Auth, Clerk et Auth.js comparés pour un SaaS sur le prix à grande échelle, la propriété et l’export des données, l’auto-hébergement, les organisations, l’authentification à deux facteurs et les passkeys, avec les tarifs actuels de Clerk et les cas où l’authentification hébergée vaut son prix."
 metaTitle: "Better Auth vs Clerk vs Auth.js en 2026"
 metaDescription: "Better Auth, Clerk et Auth.js comparés pour un SaaS : prix à grande échelle, propriété des données, auto-hébergement, organisations, 2FA et passkeys."
 excerpt: "L’authentification hébergée est gratuite jusqu’à ce que votre produit décolle. Clerk vous accorde désormais 50 000 utilisateurs retenus mensuels avant de facturer par utilisateur, Auth.js est maintenu par l’équipe de Better Auth, et Better Auth a son propre produit payant. Voici ce que chacun coûte à grande échelle, qui détient votre table des utilisateurs, et quand Clerk reste le bon choix."
@@ -51,12 +51,12 @@ faq:
       secours. Clerk hache les mots de passe avec bcrypt : la bibliothèque vers laquelle vous migrez
       doit donc vérifier les hachages bcrypt ; le guide de migration depuis Clerk de Better Auth
       montre comment.
-  - question: Lesquels prennent en charge les passkeys et la double authentification ?
+  - question: Lesquels prennent en charge les passkeys et l’authentification à deux facteurs ?
     answer: >-
       Clerk inclut l’authentification multifacteur et les passkeys dans ses formules Pro et
       Business, pas dans la formule Hobby gratuite. Better Auth propose un plugin de double
       authentification avec TOTP, codes à usage unique, codes de secours et appareils de confiance,
-      ainsi qu’un plugin passkey. Auth.js n’a pas de double authentification intégrée, et il
+      ainsi qu’un plugin passkey. Auth.js n’a pas d’authentification à deux facteurs intégrée, et il
       qualifie son fournisseur WebAuthn et passkeys d’expérimental et de déconseillé en production.
   - question: Lequel est le meilleur pour un SaaS B2B avec des organisations ?
     answer: >-
@@ -95,7 +95,7 @@ Une comparaison de Better Auth, Clerk et Auth.js pour quiconque choisit l’auth
 1. La taxe d’authentification : ce que coûte chaque option à 10 000, 100 000 et 1 000 000 d’utilisateurs.
 2. Qui détient votre table des utilisateurs, et ce que vous pouvez emporter en partant.
 3. L’auto-hébergement, la résidence des données et les environnements où chacun tourne, Cloudflare Workers compris.
-4. Les organisations, la double authentification et les passkeys.
+4. Les organisations, l’authentification à deux facteurs et les passkeys.
 5. L’état d’Auth.js en 2026, les cas où Clerk est le meilleur choix, et pourquoi saasyland.com utilise Better Auth.
 
 </Callout>
@@ -106,7 +106,7 @@ _Dernière vérification le 20 novembre 2026. Chaque prix, chaque limite et chaq
 
 **Choisissez Clerk** si vous voulez que la connexion, la gestion des utilisateurs et les organisations fonctionnent dès cet après-midi, avec des composants prêts à l’emploi, une protection contre les bots et des rapports SOC 2 et HIPAA pris en charge par quelqu’un d’autre, et si vous comptez rester sous les 50 000 utilisateurs retenus mensuels pendant un moment, ou si vous avez la marge nécessaire pour payer par utilisateur au-delà.
 
-**Choisissez Better Auth** si vous voulez vos utilisateurs dans votre propre base de données, pas de frais par utilisateur à quelque échelle que ce soit, et des fonctionnalités comme la double authentification, les passkeys, les organisations et le SSO sous forme de plugins que vous configurez dans le code. C’est ce que nous utilisons.
+**Choisissez Better Auth** si vous voulez vos utilisateurs dans votre propre base de données, pas de frais par utilisateur à quelque échelle que ce soit, et des fonctionnalités comme l’authentification à deux facteurs, les passkeys, les organisations et le SSO sous forme de plugins que vous configurez dans le code. C’est ce que nous utilisons.
 
 **Gardez Auth.js** si vous l’avez déjà et qu’il fonctionne. Pour un nouveau projet, ses propres mainteneurs recommandent Better Auth.
 
@@ -175,19 +175,19 @@ Si vous vendez à des entreprises, le modèle d’organisation compte plus que l
 
 **Auth.js** n’a pas d’organisations. Son guide du contrôle d’accès basé sur les rôles montre comment ajouter vous-même un rôle à la session.
 
-## Double authentification, passkeys et le reste de la connexion
+## Authentification à deux facteurs, passkeys et le reste de la connexion
 
-| Fonctionnalité                  | Clerk                                                                              | Better Auth                                                                      | Auth.js                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Double authentification         | Applications d’authentification, codes SMS et codes de secours, sur Pro            | Plugin de double authentification : TOTP, codes à usage unique, codes de secours | Non intégrée                                                            |
-| Passkeys                        | Sur Pro et Business                                                                | Plugin passkey, `@better-auth/passkey`                                           | Fournisseur WebAuthn, expérimental                                      |
-| Connexion sociale               | Jusqu’à trois fournisseurs sur Hobby, illimités sur les formules payantes          | Fournisseurs sociaux intégrés, plus OAuth générique                              | Plus de 80 fournisseurs préconfigurés                                   |
-| E-mail et mot de passe          | Mots de passe vérifiés dans les bases de mots de passe divulgués                   | Inclus, avec vérification et réinitialisation du mot de passe                    | Fournisseur Credentials ; vous écrivez le stockage et les vérifications |
-| Liens magiques et OTP           | Liens par e-mail et codes à six chiffres par e-mail, dans toutes les formules      | Plugins de lien magique et d’OTP par e-mail                                      | Liens magiques par e-mail                                               |
-| Administration et bannissements | Bannissements sur Pro ; cinq emprunts d’identité par mois dans toutes les formules | Plugin admin : rôles, bannissements et emprunt d’identité                        | Non intégrés                                                            |
-| Interface prête à l’emploi      | `<SignIn />`, `<UserProfile />` et d’autres                                        | Aucune : vous construisez les écrans                                             | Une page de connexion par défaut                                        |
+| Fonctionnalité                   | Clerk                                                                              | Better Auth                                                                              | Auth.js                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Authentification à deux facteurs | Applications d’authentification, codes SMS et codes de secours, sur Pro            | Plugin d’authentification à deux facteurs : TOTP, codes à usage unique, codes de secours | Non intégrée                                                            |
+| Passkeys                         | Sur Pro et Business                                                                | Plugin passkey, `@better-auth/passkey`                                                   | Fournisseur WebAuthn, expérimental                                      |
+| Connexion sociale                | Jusqu’à trois fournisseurs sur Hobby, illimités sur les formules payantes          | Fournisseurs sociaux intégrés, plus OAuth générique                                      | Plus de 80 fournisseurs préconfigurés                                   |
+| E-mail et mot de passe           | Mots de passe vérifiés dans les bases de mots de passe divulgués                   | Inclus, avec vérification et réinitialisation du mot de passe                            | Fournisseur Credentials ; vous écrivez le stockage et les vérifications |
+| Liens magiques et OTP            | Liens par e-mail et codes à six chiffres par e-mail, dans toutes les formules      | Plugins de lien magique et d’OTP par e-mail                                              | Liens magiques par e-mail                                               |
+| Administration et bannissements  | Bannissements sur Pro ; cinq emprunts d’identité par mois dans toutes les formules | Plugin admin : rôles, bannissements et emprunt d’identité                                | Non intégrés                                                            |
+| Interface prête à l’emploi       | `<SignIn />`, `<UserProfile />` et d’autres                                        | Aucune : vous construisez les écrans                                                     | Une page de connexion par défaut                                        |
 
-Deux de ces lignes ont changé cette année. Clerk a supprimé son module complémentaire Enhanced Authentication en février 2026 et intégré l’authentification multifacteur à Pro : la double authentification n’y nécessite donc plus de module complémentaire ; elle n’est toujours pas proposée dans la formule gratuite. Et Better Auth a déplacé plusieurs plugins dans leurs propres paquets, dont ceux des passkeys, du SSO et des clés d’API : des tutoriels plus anciens les importent donc depuis le mauvais endroit.
+Deux de ces lignes ont changé cette année. Clerk a supprimé son module complémentaire Enhanced Authentication en février 2026 et intégré l’authentification multifacteur à Pro : l’authentification à deux facteurs n’y nécessite donc plus de module complémentaire ; elle n’est toujours pas proposée dans la formule gratuite. Et Better Auth a déplacé plusieurs plugins dans leurs propres paquets, dont ceux des passkeys, du SSO et des clés d’API : des tutoriels plus anciens les importent donc depuis le mauvais endroit.
 
 Auth.js est franc sur ses limites. Sa page WebAuthn indique que « le fournisseur WebAuthn / Passkeys est expérimental et déconseillé en production », et sa page sur les identifiants (credentials) recommande « un mécanisme d’authentification plus moderne et plus sûr » et rappelle que vous devez « fournir la logique nécessaire, par exemple pour chiffrer les mots de passe, ajouter une limitation de débit, ajouter une fonctionnalité de réinitialisation du mot de passe ».
 
@@ -217,13 +217,13 @@ saasyland.com vend des licences en paiement unique, tourne sur un Cloudflare Wor
 
 - **Les utilisateurs, les sessions et les limites de débit sont des lignes dans D1**, via l’adaptateur Drizzle : la console d’administration les joint donc aux commandes et aux licences comme n’importe quelle autre table, et un administrateur peut révoquer les sessions de n’importe quel utilisateur depuis son profil.
 - **E-mail et mot de passe avec vérification obligatoire**, des mots de passe de <RepositoryFact name="passwordMinLength" /> à <RepositoryFact name="passwordMaxLength" /> caractères, des sessions révoquées lors d’une réinitialisation du mot de passe, et la connexion avec GitHub et Google, avec liaison de comptes et jetons OAuth chiffrés.
-- **La double authentification avec codes de secours**, via le plugin `twoFactor` de Better Auth.
+- **L’authentification à deux facteurs avec codes de secours**, via le plugin `twoFactor` de Better Auth.
 - **Les rôles, les bannissements et l’emprunt d’identité** via le plugin `admin`, avec les déclarations de permissions dans le code.
 - **Le plugin Better Auth de Polar** relie chaque utilisateur à son portail client et reçoit les webhooks vérifiés de Polar ; la [comparaison des solutions de paiement](/blog/polar-vs-stripe-vs-lemon-squeezy) explique pourquoi nous avons choisi Polar.
 
 Les pages [Authentification](/docs/features/authentication), [Authentification à deux facteurs](/docs/features/two-factor) et [Sessions](/docs/features/sessions) documentent chaque élément.
 
-Les contreparties sont réelles ici aussi. Nous avons construit et traduit nous-mêmes chaque écran de connexion, d’inscription, de vérification et de double authentification, car Better Auth n’en fournit aucun. Le site n’a pas de passkeys aujourd’hui, et il n’a pas d’organisations : la page [Organisations](/docs/features/organizations) indique que le plugin d’organisation de Better Auth n’est pas installé, et le configurateur affiche le multi-locataire comme à venir. Et quand Better Auth publie une version, c’est à nous, et non à un fournisseur, de veiller à ce que notre connexion reste correcte.
+Les contreparties sont réelles ici aussi. Nous avons construit et traduit nous-mêmes chaque écran de connexion, d’inscription, de vérification et d’authentification à deux facteurs, car Better Auth n’en fournit aucun. Le site n’a pas de passkeys aujourd’hui, et il n’a pas d’organisations : la page [Organisations](/docs/features/organizations) indique que le plugin d’organisation de Better Auth n’est pas installé, et le configurateur affiche le multi-locataire comme à venir. Et quand Better Auth publie une version, c’est à nous, et non à un fournisseur, de veiller à ce que notre connexion reste correcte.
 
 La CLI de SaaSy Land est en bêta : elle active votre licence et génère un projet avec Better Auth ou sans authentification, comme le propose le [configurateur](/#cli).
 
@@ -262,7 +262,7 @@ Chaque ligne de la configuration Better Auth de saasyland.com est publique, et l
 ### Sources
 
 - Clerk : [tarifs](https://clerk.com/pricing), [les changements de formules de février 2026](https://clerk.com/changelog/2026-02-05-new-plans-more-value), [l’export des utilisateurs](https://clerk.com/docs/guides/development/migrating/export-from-clerk), [sécurité et conformité](https://clerk.com/security), [le fonctionnement de Clerk](https://clerk.com/docs/guides/how-clerk-works/overview), [le démarrage rapide TanStack Start](https://clerk.com/docs/tanstack-react-start/getting-started/quickstart), les composants [SignIn](https://clerk.com/docs/tanstack-react-start/reference/components/authentication/sign-in), [UserProfile](https://clerk.com/docs/tanstack-react-start/reference/components/user/user-profile) et [OrganizationSwitcher](https://clerk.com/docs/tanstack-react-start/reference/components/organization/organization-switcher), et la [page de statut](https://status.clerk.com)
-- Better Auth : [comparaison](https://better-auth.com/docs/comparison), [tarifs](https://better-auth.com/pricing), [Infrastructure](https://better-auth.com/docs/infrastructure/introduction), [double authentification](https://better-auth.com/docs/plugins/2fa), [passkey](https://better-auth.com/docs/plugins/passkey), [organisation](https://better-auth.com/docs/plugins/organization), [admin](https://better-auth.com/docs/plugins/admin), [SSO](https://better-auth.com/docs/plugins/sso), [lien magique](https://better-auth.com/docs/plugins/magic-link), [OTP par e-mail](https://better-auth.com/docs/plugins/email-otp), [gestion des sessions](https://better-auth.com/docs/concepts/session-management), [bases de données](https://better-auth.com/docs/concepts/database), [Cloudflare](https://better-auth.com/docs/guides/cloudflare), [TanStack Start](https://better-auth.com/docs/integrations/tanstack), le [guide de migration depuis Clerk](https://better-auth.com/docs/guides/clerk-migration-guide), le [guide de migration depuis Auth.js](https://better-auth.com/docs/guides/next-auth-migration-guide), la [licence](https://github.com/better-auth/better-auth) et l’[annonce du rattachement d’Auth.js à Better Auth](https://better-auth.com/blog/authjs-joins-better-auth)
+- Better Auth : [comparaison](https://better-auth.com/docs/comparison), [tarifs](https://better-auth.com/pricing), [Infrastructure](https://better-auth.com/docs/infrastructure/introduction), [authentification à deux facteurs](https://better-auth.com/docs/plugins/2fa), [passkey](https://better-auth.com/docs/plugins/passkey), [organisation](https://better-auth.com/docs/plugins/organization), [admin](https://better-auth.com/docs/plugins/admin), [SSO](https://better-auth.com/docs/plugins/sso), [lien magique](https://better-auth.com/docs/plugins/magic-link), [OTP par e-mail](https://better-auth.com/docs/plugins/email-otp), [gestion des sessions](https://better-auth.com/docs/concepts/session-management), [bases de données](https://better-auth.com/docs/concepts/database), [Cloudflare](https://better-auth.com/docs/guides/cloudflare), [TanStack Start](https://better-auth.com/docs/integrations/tanstack), le [guide de migration depuis Clerk](https://better-auth.com/docs/guides/clerk-migration-guide), le [guide de migration depuis Auth.js](https://better-auth.com/docs/guides/next-auth-migration-guide), la [licence](https://github.com/better-auth/better-auth) et l’[annonce du rattachement d’Auth.js à Better Auth](https://better-auth.com/blog/authjs-joins-better-auth)
 - Auth.js : [installation](https://authjs.dev/getting-started/installation), [connexion](https://authjs.dev/getting-started/session-management/login), [fournisseurs OAuth](https://authjs.dev/getting-started/authentication/oauth), [identifiants](https://authjs.dev/getting-started/authentication/credentials), [WebAuthn](https://authjs.dev/getting-started/authentication/webauthn), [adaptateurs de base de données](https://authjs.dev/getting-started/database), [stratégies de session](https://authjs.dev/concepts/session-strategies), [contrôle d’accès basé sur les rôles](https://authjs.dev/guides/role-based-access-control), la [discussion des mainteneurs](https://github.com/nextauthjs/next-auth/discussions/13252) et la [licence](https://github.com/nextauthjs/next-auth)
 - npm : les entrées du registre pour [better-auth](https://registry.npmjs.org/better-auth), [next-auth](https://registry.npmjs.org/next-auth) et [@clerk/tanstack-react-start](https://registry.npmjs.org/@clerk/tanstack-react-start)
 - SaaSy Land : les pages [Authentification](/docs/features/authentication), [Authentification à deux facteurs](/docs/features/two-factor), [Sessions](/docs/features/sessions) et [Organisations](/docs/features/organizations), et `src/integrations/better-auth/auth.server.ts` dans ce dépôt

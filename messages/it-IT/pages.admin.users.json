@@ -90,7 +90,7 @@
       "role": "Ruolo",
       "status": "Stato",
       "timezone": "Fuso orario preferito",
-      "twoFactorEnabled": "2FA attiva",
+      "twoFactorEnabled": "Autenticazione a due fattori",
       "updatedAt": "Aggiornato il",
       "user": "Utente"
     },

@@ -50,7 +50,7 @@
       "cta": "Get Agency",
       "features": {
         "complete": "Everything in Complete",
-        "call": "One {callMinutes, number}-minute architecture call included",
+        "call": "One architecture call of {callMinutes, number} minutes included",
         "clientProjects": "Unlimited client projects, white-label ready",
         "seats": "Team seats for the course, {reactprojects} and {angularprojects}",
         "discord": "Private Discord channel, direct access to the author",

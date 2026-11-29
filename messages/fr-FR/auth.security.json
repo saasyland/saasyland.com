@@ -36,7 +36,7 @@
     "qrCode": "Code QR pour votre application d’authentification",
     "manualKey": "Impossible de le scanner ? Saisissez plutôt cette clé de configuration",
     "copyKey": "Copier la clé de configuration",
-    "code": "Code à 6 chiffres de l’application",
+    "code": "Code de l’application",
     "verify": "Vérifier et activer",
     "setupError": "Nous n’avons pas pu lancer la configuration. Réessayez.",
     "enabled": "L’authentification à deux facteurs est activée.",

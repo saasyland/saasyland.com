@@ -43,6 +43,13 @@ const LONG_HEADING_PAGES = [
   { locale: "ja-JP", path: `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness` },
   { locale: "ja-JP", path: `${ROUTES.DOCS.INDEX}/architecture/providers` },
 ] as const satisfies readonly { locale: SupportedLocale; path: string }[]
+const JAPANESE_HEADING_PAGES = [
+  `${ROUTES.BLOG.INDEX}/better-auth-vs-clerk-vs-authjs`,
+  `${ROUTES.BLOG.INDEX}/ai-coding-agent-guardrails`,
+  `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
+  `${ROUTES.DOCS.INDEX}/features/password-reset`,
+  `${ROUTES.DOCS.INDEX}/architecture/delivery-layer`,
+] as const
 const DOCS_MENU = "nd-sidebar-mobile"
 const SONNER_HOTKEY = "alt+T"
 const STICKY_BARS = 2
@@ -125,6 +132,49 @@ const visit = async (page: Page, path: string): Promise<void> => {
   await app.waitForAppReady()
   await app.waitForHydration(page.getByRole("main"))
 }
+
+const japaneseWordBreaks = (scope: Locator): Promise<string[]> =>
+  scope.evaluate((root) => {
+    const LEADING_PARTICLES = new Set(["に", "と", "を", "で"])
+    const words = new Intl.Segmenter("ja", { granularity: "word" })
+    const range = document.createRange()
+
+    const lineStarts = (heading: Element): number[] => {
+      const starts: number[] = []
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+      let offset = 0
+      let top: number | undefined
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const text = node.textContent ?? ""
+        for (let index = 0; index < text.length; index += 1) {
+          range.setStart(node, index)
+          range.setEnd(node, index + 1)
+          const [rect] = range.getClientRects()
+          if (rect !== undefined && rect.width > 0) {
+            if (top !== undefined && Math.abs(rect.top - top) > rect.height / 2) {
+              starts.push(offset + index)
+            }
+            top = rect.top
+          }
+        }
+        offset += text.length
+      }
+      return starts
+    }
+
+    return [...root.querySelectorAll(":is(h1, h2, h3, h4, h5, h6):not([data-card] *)")].flatMap((heading) => {
+      const text = heading.textContent ?? ""
+      const starts = lineStarts(heading)
+      return [...words.segment(text)]
+        .filter(({ isWordLike }) => isWordLike === true)
+        .flatMap(({ index, segment }) =>
+          starts
+            .filter((start) => start > index && start < index + segment.length)
+            .filter((start) => !LEADING_PARTICLES.has(segment.slice(0, start - index)))
+            .map((start) => `${text}: ${segment.slice(0, start - index)}|${segment.slice(start - index)}`),
+        )
+    })
+  })
 
 const edgesOf = (locator: Locator): Promise<{ bottom: number; left: number; right: number; top: number }> =>
   locator.evaluate((element) => {
@@ -355,6 +405,19 @@ test.describe("docs on a phone", () => {
     await expect(page.getByRole("contentinfo")).toHaveCount(1)
     await page.getByRole("contentinfo").scrollIntoViewIfNeeded()
     await expect(page.getByRole("contentinfo")).toBeVisible()
+  })
+
+  test("break no Japanese heading of a post or docs page inside a word", async ({ browserName, page }) => {
+    test.skip(browserName !== "chromium", "Only Chromium breaks Japanese between phrases, with word-break: auto-phrase")
+    for (const path of JAPANESE_HEADING_PAGES) {
+      const pathname = localizePathname({ locale: "ja-JP", pathname: path })
+      await visit(page, pathname)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+
+      expect(await japaneseWordBreaks(page.getByRole("main")), pathname).toStrictEqual([])
+    }
   })
 
   test("keep a docs page or post inside the screen when a heading holds a German word or a Japanese phrase wider than the column", async ({

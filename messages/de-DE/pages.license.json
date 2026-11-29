@@ -31,7 +31,7 @@
     "description": "Eine Zahlung, lebenslange Core-Updates und keine Gebühren pro Nutzer. Jedes Paket enthält die CLI; jede Karte zeigt, was jetzt funktioniert und was noch kommt.",
     "compare": "Pakete vergleichen",
     "notice": {
-      "consent": "Du bezahlst bei Polar, unserem Merchant of Record. Auf der Zahlungsseite setzt du ein Häkchen, damit wir deine Lizenz sofort bereitstellen; dein {days, number}-tägiges Widerrufsrecht endet, sobald dein Schlüssel ausgestellt ist.",
+      "consent": "Du bezahlst bei Polar, unserem Merchant of Record. Auf der Zahlungsseite setzt du ein Häkchen, damit wir deine Lizenz sofort bereitstellen; dein Widerrufsrecht von {days, number} Tagen endet, sobald dein Schlüssel ausgestellt ist.",
       "refund": "Solange du kein Projekt generiert und keine kostenpflichtige Lektion geöffnet hast, bekommst du innerhalb von {days, number} Tagen trotzdem eine volle Erstattung. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
       "agreement": "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> und der <licence>kommerziellen Lizenz</licence> zu.",
       "english": "Die Zahlungsseite öffnet sich auf Englisch."

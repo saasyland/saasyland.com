@@ -185,12 +185,12 @@ Die Guards lesen die Session jetzt mit ihrer eigenen Stale Time, `SESSION_STALE_
 
 Gemessen auf einem Build von `bun run build:test`, ausgeliefert von `bun run start:test`, in Chromium mit 40 ms zusätzlicher Latenz pro Anfrage, angemeldet als der geseedete Admin, in 2 abwechselnden Runden mit je 5 Läufen pro Build. Jeder Lauf öffnete `/admin` und dann jeden Eintrag der Seitenleiste zweimal, wobei der Zeiger vor dem Drücken 250 ms auf dem Eintrag ruhte; ein Klick wird vom Drücken bis zum ersten Frame gemessen, nachdem der Router die Seite gerendert hat. Jede Zelle nennt den Median über alle Einträge und in Klammern die Spanne:
 
-| Messgröße                                                    | Vorher                       | Nachher                               |
-| ------------------------------------------------------------ | ---------------------------- | ------------------------------------- |
-| Vom Drücken bis zur Seite, erster Besuch                     | 209 ms (83–1.206)            | 156 ms (41–647)                       |
-| Vom Drücken bis zur Seite, erneuter Besuch                   | 68 ms (49–406)               | 18 ms (11–56)                         |
-| Session-Anfragen pro Klick                                   | 1, 2 für **User Management** | keine, solange die Session frisch ist |
-| Server-Function-Anfragen, auf die ein erneuter Besuch wartet | 1–2                          | 0                                     |
+| Messgröße                                                    | Vorher                          | Nachher                               |
+| ------------------------------------------------------------ | ------------------------------- | ------------------------------------- |
+| Vom Drücken bis zur Seite, erster Besuch                     | 209 ms (83–1.206)               | 156 ms (41–647)                       |
+| Vom Drücken bis zur Seite, erneuter Besuch                   | 68 ms (49–406)                  | 18 ms (11–56)                         |
+| Session-Anfragen pro Klick                                   | 1, 2 für **Benutzerverwaltung** | keine, solange die Session frisch ist |
+| Server-Function-Anfragen, auf die ein erneuter Besuch wartet | 1–2                             | 0                                     |
 
 `e2e/specs/admin-navigation.spec.ts` prüft, dass sich jede Seite der Konsole ein zweites Mal ohne Anfrage öffnet und dass eine anderswo beendete Session bei der ersten ablehnenden Serverfunktion zur Anmeldung führt.
 

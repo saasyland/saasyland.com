@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "title": "User Management",
+    "title": "User management",
     "description": "Manage accounts, their roles and sessions, and see who has bought."
   },
-  "title": "User Management",
+  "title": "User management",
   "description": "Manage accounts, their roles and sessions, and see who has bought.",
   "actions": {
     "addUser": "Add user",
@@ -90,7 +90,7 @@
       "role": "Role",
       "status": "Status",
       "timezone": "Preferred time zone",
-      "twoFactorEnabled": "2FA enabled",
+      "twoFactorEnabled": "Two-factor authentication",
       "updatedAt": "Updated at",
       "user": "User"
     },

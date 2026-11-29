@@ -4,7 +4,7 @@ description: "管理画面の購読者一覧と CSV 書き出し、プレビュ�
 metaDescription: "管理画面の購読者一覧と CSV 書き出し、プレビュー付きで各言語の号を作成する方法、二重送信しないバッチで Resend から配信する仕組み。"
 ---
 
-訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`newsletter-tabs.tsx`）の「購読者」と「配信号」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#newsletter-subscribers)）。以下のサーバー関数はすべて `authorized({ admin: ["access"] })` を実行するため、呼び出せるのは管理者だけです。顧客アプリのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客アプリ](#in-the-workspace)）。
+訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`newsletter-tabs.tsx`）の「購読者」と「配信履歴」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#newsletter-subscribers)）。以下のサーバー関数はすべて `authorized({ admin: ["access"] })` を実行するため、呼び出せるのは管理者だけです。顧客アプリのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客アプリ](#in-the-workspace)）。
 
 ## 購読者 [#subscribers]
 
@@ -41,13 +41,13 @@ metaDescription: "管理画面の購読者一覧と CSV 書き出し、プレビ
 
 Resend が拒否したアドレスがあっても、号の配信は止まりません。各バッチは `batchValidation: "permissive"` で送られるため、Resend はバッチ内のほかのメールを送り、拒否はログに記録され、進行状況には Resend が受け付けたメールだけが数えられます。
 
-Resend がバッチ全体を拒否すると、確保が解除され、管理者にエラーが表示され、号は「**配信中**」のまま残ります。「配信号」タブでは、その行のメニューに「**配信を再開**」が表示され、最後に送ったバッチの続きから配信を再開できます。
+Resend がバッチ全体を拒否すると、確保が解除され、管理者にエラーが表示され、号は「**配信中**」のまま残ります。「配信履歴」タブでは、その行のメニューに「**配信を再開**」が表示され、最後に送ったバッチの続きから配信を再開できます。
 
 ## 配信停止 [#unsubscribing]
 
 各メールの末尾には、読者がこのメールを受け取る理由と、`unsubscribeUrl` が作る購読者の言語の `/newsletter/unsubscribe?token=` へのリンクが入ります。さらに、そのアドレスを含む `List-Unsubscribe` ヘッダーと `List-Unsubscribe-Post: List-Unsubscribe=One-Click` が付くため、メールソフトは独自の配信停止ボタンを表示できます。このボタンは同じアドレスに `POST` を送り、ルート自身がそれに応答して（`_site._marketing.newsletter.unsubscribe.tsx` の `server.handlers.POST`）、その場で配信を停止します。アドレスを開くだけでは引き続き確認を求めるだけで、読者がボタンを押すまで何も変わりません。
 
-## 配信号 [#issues]
+## 配信履歴 [#issues]
 
 `/admin/newsletter/issues`（`admin.newsletter.issues.tsx`）は、`getNewsletterIssues` と `useNewsletterIssueColumns`（`newsletter-issue-columns.tsx`）で号を一覧表示します。英語の件名、配信中または配信済み、受信者数のうち送ったメールの数、号を書いた言語の数、開始日時と完了日時が表示されます。検索はすべての言語の件名に一致し、フィルターはステータスと開始日です。
 

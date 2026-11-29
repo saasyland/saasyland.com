@@ -89,7 +89,7 @@ export const Route = createFileRoute("/app")({
 
 ページを追加するときは、そのスケルトンを機能のペンディングファイルに追加し、ルートの `pendingComponent` に設定します。レイアウトスケルトンはそこからスケルトンを見つけます。
 
-## ルートに関するその他の事項
+## ルートに関するほかの事項
 
 - **検索パラメーター**は、ルート内の `validateSearch` でパースします。例として、`/app/settings` の `tab` パラメーターがあります。スキーマは `src/lib/search-params.ts` のヘルパーで組み立てた `zod.object` です。`searchText()` と `searchFlag()` は値が欠けている、空である、または不正な形式である場合に `undefined` を返し、`searchChoice(choices, fallback)` はその場合にフォールバック値を返します。`searchParam(schema)` は、値がニュースレターのトークンなど任意の zod スキーマに一致しない限り `undefined` を返します。
 - **単一ルート用のサーバー関数**は、ルートファイル内で `createServerFn` を使って定義できます。

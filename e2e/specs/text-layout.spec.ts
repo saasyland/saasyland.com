@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 
+import gridLabels from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import labels from "../../messages/en-US/pages.admin.json" with { type: "json" }
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
@@ -102,6 +103,36 @@ test("every admin grid fits each header label in its column on one line, in ever
 
       expect(await overflowingHeaders(page), `${path} in ${locale}`).toStrictEqual([])
     }
+  }
+})
+
+test("the users grid fits the header of every column it hides by default in its column on one line, in every locale, on a phone", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  test.setTimeout(Math.max(test.info().timeout, I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
+  await signInAsAdmin(page, authPage)
+  await page.setViewportSize(PHONE_VIEWPORT)
+  await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  const hidden = page.getByRole("menuitemcheckbox", { checked: false })
+  await page.getByRole("button", { name: gridLabels.toolbar.columns }).click()
+  await expect(hidden.first()).toBeVisible()
+  while ((await hidden.count()) > 0) {
+    await hidden.first().click()
+  }
+  await page.keyboard.press("Escape")
+
+  for (const locale of I18N.SUPPORTED_LOCALES) {
+    const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
+    await page.goto(`${prefix}${ROUTES.ADMIN.USERS.ALL}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
+    await fontsLoaded(page)
+
+    expect(await overflowingHeaders(page), locale).toStrictEqual([])
   }
 })
 

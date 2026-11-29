@@ -185,12 +185,12 @@ Agora os guards leem a sessão com o próprio tempo de validade dela, `SESSION_S
 
 Medido numa build de `bun run build:test` servida por `bun run start:test`, no Chromium com 40 ms de latência adicional por requisição, logado como o admin do seed, em 2 rodadas intercaladas de 5 execuções por build. Cada execução abriu `/admin` e depois cada item da barra lateral duas vezes, com o ponteiro parado 250 ms sobre o item antes de pressioná-lo; um clique é medido da pressão até o primeiro quadro depois que o router renderizou a página. Cada célula dá a mediana de todos os itens e, entre parênteses, o intervalo:
 
-| Medida                                                           | Antes                         | Depois                                |
-| ---------------------------------------------------------------- | ----------------------------- | ------------------------------------- |
-| Da pressão à página, primeira visita                             | 209 ms (83–1.206)             | 156 ms (41–647)                       |
-| Da pressão à página, visita de volta                             | 68 ms (49–406)                | 18 ms (11–56)                         |
-| Requisições de sessão por clique                                 | 1, 2 para **User Management** | nenhuma enquanto a sessão está fresca |
-| Requisições a funções de servidor que uma visita de volta espera | 1–2                           | 0                                     |
+| Medida                                                           | Antes                                   | Depois                                |
+| ---------------------------------------------------------------- | --------------------------------------- | ------------------------------------- |
+| Da pressão à página, primeira visita                             | 209 ms (83–1.206)                       | 156 ms (41–647)                       |
+| Da pressão à página, visita de volta                             | 68 ms (49–406)                          | 18 ms (11–56)                         |
+| Requisições de sessão por clique                                 | 1, 2 para **Gerenciamento de usuários** | nenhuma enquanto a sessão está fresca |
+| Requisições a funções de servidor que uma visita de volta espera | 1–2                                     | 0                                     |
 
 `e2e/specs/admin-navigation.spec.ts` verifica que cada página do console abre uma segunda vez sem requisição e que uma sessão encerrada em outro lugar leva ao login na primeira função de servidor que a recusa.
 

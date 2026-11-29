@@ -180,7 +180,7 @@ test("the admin menu and the command palette list only working screens", async (
   }
 })
 
-test("the admin menu files orders under Sales and keeps only the products under Offerings, on a desktop and a phone", async ({
+test("the admin menu files orders under Sales and keeps only the products under Catalog, on a desktop and a phone", async ({
   page,
 }, testInfo) => {
   const { groups } = pagesAdminSidebarMessages
@@ -188,7 +188,7 @@ test("the admin menu files orders under Sales and keeps only the products under 
   await signInAsAdmin(page)
 
   const sidebar = page.getByRole("navigation", { name: pagesAdminSidebarMessages.navigationLabel })
-  await expect(sidebar.getByRole("group", { exact: true, name: groups.offerings }).getByRole("link")).toHaveText([
+  await expect(sidebar.getByRole("group", { exact: true, name: groups.catalog }).getByRole("link")).toHaveText([
     navigationProductsMessages.admin.products,
   ])
   const sales = sidebar.getByRole("group", { exact: true, name: groups.sales })

@@ -10,7 +10,7 @@
   "usage": "Aktywuj klucz w CLI SaaSy Land na każdym urządzeniu, na którym pracujesz. Nie udostępniaj klucza nikomu.",
   "commands": {
     "activate": "Aktywuje klucz na tym urządzeniu. Wklej klucz, gdy CLI o niego poprosi; podczas wpisywania jest ukryty.",
-    "init": "Generuje projekt w folderze {dir}. Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>, więc potem {days, number}-dniowy zwrot już nie przysługuje.",
+    "init": "Generuje projekt w folderze {dir}. Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>, więc potem zwrot w ciągu {days, number} dni już nie przysługuje.",
     "whoami": "Pokazuje Twój pakiet, zajęte miejsca aktywacji i nazwę tego urządzenia.",
     "deactivate": "Zwalnia miejsce aktywacji tego urządzenia i usuwa z niego klucz."
   },
@@ -31,7 +31,7 @@
     "description": "Jedna płatność, dożywotnie aktualizacje rdzenia i żadnych opłat za użytkownika. Każdy pakiet obejmuje CLI; karta pakietu pokazuje, co działa już teraz, a co jest w przygotowaniu.",
     "compare": "Porównaj pakiety",
     "notice": {
-      "consent": "Płacisz przez Polar, naszego formalnego sprzedawcę (Merchant of Record). Na stronie płatności zaznaczasz pole z prośbą o natychmiastowe dostarczenie licencji, a z chwilą wydania klucza Twoje {days, number}-dniowe prawo odstąpienia od umowy wygasa.",
+      "consent": "Płacisz przez Polar, naszego formalnego sprzedawcę (Merchant of Record). Na stronie płatności zaznaczasz pole z prośbą o natychmiastowe dostarczenie licencji, a z chwilą wydania klucza Twoje prawo odstąpienia od umowy w terminie {days, number} dni wygasa.",
       "refund": "Dopóki nie wygenerujesz projektu ani nie otworzysz płatnej lekcji, możesz otrzymać pełny zwrot pieniędzy w ciągu {days, number} dni. Zobacz <refunds>Zasady zwrotów</refunds>.",
       "agreement": "Kontynuując, akceptujesz <terms>Regulamin</terms> i <licence>Licencję komercyjną</licence>.",
       "english": "Strona płatności otworzy się po angielsku."
@@ -87,7 +87,7 @@
       },
       "init": {
         "title": "Wygeneruj pierwszy projekt",
-        "body": "Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>: potem nie obowiązuje już {days, number}-dniowy zwrot."
+        "body": "Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>: potem nie obowiązuje już zwrot w ciągu {days, number} dni."
       }
     }
   },

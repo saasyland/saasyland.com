@@ -5,7 +5,7 @@
   },
   "form": {
     "title": "Two-factor authentication",
-    "description": "Enter the 6-digit code from your authenticator app, or use a backup code.",
+    "description": "Enter the code from your authenticator app, or use a backup code.",
     "code": "Authentication code",
     "backupCode": "Backup code",
     "submit": "Verify",

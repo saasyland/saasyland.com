@@ -10,7 +10,7 @@
   "usage": "Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.",
   "commands": {
     "activate": "Activates the key on this machine. Paste the key when the CLI asks for it; it stays hidden while you type.",
-    "init": "Generates a project in the {dir} folder. Generating a project is first use under the <refunds>Refund Policy</refunds>, so the {days, number}-day refund no longer applies after it.",
+    "init": "Generates a project in the {dir} folder. Generating a project is first use under the <refunds>Refund Policy</refunds>, so the refund within {days, number} days no longer applies after it.",
     "whoami": "Shows your tier, the slots in use and this machine's name.",
     "deactivate": "Frees this machine's slot and removes the key from it."
   },
@@ -31,7 +31,7 @@
     "description": "One payment, lifetime core updates and no per-user fees. Every tier includes the CLI; each card says what works now and what is arriving.",
     "compare": "Compare tiers",
     "notice": {
-      "consent": "You pay on Polar, our Merchant of Record. On the payment page you tick a box to have your licence supplied straight away, which ends your {days, number}-day right of withdrawal once your key is issued.",
+      "consent": "You pay on Polar, our Merchant of Record. On the payment page you tick a box to have your licence supplied straight away, so your right of withdrawal, which otherwise lasts {days, number} days, ends once your key is issued.",
       "refund": "Until you generate a project or open a paid lesson, you can still get a full refund within {days, number} days. See the <refunds>Refund Policy</refunds>.",
       "agreement": "By continuing, you agree to the <terms>Terms of Service</terms> and the <licence>Commercial Licence</licence>.",
       "english": "The payment page opens in English."
@@ -87,7 +87,7 @@
       },
       "init": {
         "title": "Generate your first project",
-        "body": "Generating a project is first use under the <refunds>Refund Policy</refunds>: after it, the {days, number}-day refund no longer applies."
+        "body": "Generating a project is first use under the <refunds>Refund Policy</refunds>: after it, the refund within {days, number} days no longer applies."
       }
     }
   },

@@ -36,7 +36,7 @@
     "qrCode": "Kod QR dla aplikacji uwierzytelniającej",
     "manualKey": "Nie możesz zeskanować kodu? Wpisz ten klucz konfiguracyjny",
     "copyKey": "Skopiuj klucz konfiguracyjny",
-    "code": "6-cyfrowy kod z aplikacji",
+    "code": "Kod z aplikacji",
     "verify": "Zweryfikuj i włącz",
     "setupError": "Nie udało się rozpocząć konfiguracji. Spróbuj ponownie.",
     "enabled": "Uwierzytelnianie dwuskładnikowe jest włączone.",

@@ -186,7 +186,7 @@ export interface Lesson {
 
 ブラウザーからではなく Better Auth のフックや Polar の Webhook から呼び出され、サーバー上でのみ実行されるユースケースは、`import "@tanstack/react-start/server-only"` で始まるファイル内の通常の `async` 関数です。`license/use-cases/grant-license.ts` と、メール送信を担う `send-verify-email.ts`、`send-reset-password-email.ts`、`send-change-email-confirmation-email.ts` がその例です。
 
-## 関心事ファイル
+## 関心事のファイル
 
 ユースケースでも純粋なヘルパーでもないロジックがテーブルに必要な場合は、関心事ごとに 1 つのファイルを作り、`<table>.<concern>.ts` と命名します。
 

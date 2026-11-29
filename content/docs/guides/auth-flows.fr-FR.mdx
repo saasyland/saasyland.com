@@ -1,7 +1,7 @@
 ---
 title: "Parcours d'authentification"
-description: "Fonctionnement de la connexion, de l'inscription avec vérification de l'e-mail, de la réinitialisation du mot de passe, de la double authentification, d'OAuth et de la déconnexion."
-metaDescription: "Comment fonctionnent connexion, inscription avec vérification de l’e-mail, réinitialisation du mot de passe, double authentification, OAuth et déconnexion."
+description: "Fonctionnement de la connexion, de l'inscription avec vérification de l'e-mail, de la réinitialisation du mot de passe, de l'authentification à deux facteurs, d'OAuth et de la déconnexion."
+metaDescription: "Comment fonctionnent connexion, inscription vérifiée par e-mail, réinitialisation du mot de passe, authentification à deux facteurs, OAuth et déconnexion."
 ---
 
 Better Auth (`src/integrations/better-auth/auth.server.ts`) stocke les utilisateurs, les sessions et les jetons de vérification dans D1 et sert ses endpoints sous `/api/auth`. Les pages d'authentification se trouvent sous le layout `/auth` ; leurs formulaires sont dans `src/presentation/components/custom/auth/`.
@@ -24,7 +24,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) stocke les utilisate
 
 1. `SignInForm` appelle `signIn.email` du client Better Auth.
 2. Un refus reste affiché au-dessus du bouton jusqu'à la tentative suivante. Pour un e-mail ou un mot de passe erroné, il renvoie vers `/auth/forgot-password` avec l'adresse saisie et `redirect`, et propose GitHub et Google. Un compte dont l'adresse n'est pas confirmée reçoit `EMAIL_NOT_VERIFIED`, Better Auth envoie un nouveau lien de vérification (`sendOnSignIn`) dans la langue de la page de connexion et avec son `redirect`, et le formulaire ouvre `/auth/verify-email` avec l'adresse e-mail, `redirect` et `unverified`.
-3. Un compte avec double authentification reçoit `twoFactorRedirect` ; `SignInForm` ouvre `/auth/two-factor` en conservant `redirect`.
+3. Un compte protégé par l'authentification à deux facteurs reçoit `twoFactorRedirect` ; `SignInForm` ouvre `/auth/two-factor` en conservant `redirect`.
 4. En cas de succès, `finishSignIn` de `useAuthRedirect` supprime du cache des queries les données de l'utilisateur précédent, vide le cache du routeur, puis navigue vers `/auth/callback`, qui continue vers `redirect` ou vers l'espace du rôle.
 
 Les erreurs que Better Auth signale par redirection arrivent sous la forme `?error=` sur `/auth/sign-in` et sont affichées depuis `auth.errors`.
@@ -44,7 +44,7 @@ La clé de licence, le portail client Polar et les leçons payantes attendent l'
 2. Better Auth appelle `sendResetPasswordEmail`, qui envoie au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails de réinitialisation à une même adresse par heure. Le lien envoyé passe par Better Auth, qui redirige vers `/auth/reset-password?token=…`, ou avec `error` si le jeton est invalide ou expiré.
 3. `ResetPasswordForm` envoie le nouveau mot de passe via `resetPasswordMutation`. Better Auth révoque toutes les sessions existantes (`revokeSessionsOnPasswordReset: true`), `onPasswordReset` envoie par e-mail l'avis de changement de mot de passe, et le formulaire navigue vers la connexion, en conservant `redirect`.
 
-## Double authentification
+## Authentification à deux facteurs
 
 - Activation (onglet Sécurité des paramètres de l'administration ou de l'espace client) : `TwoFactorDialog` demande le mot de passe (`enableTwoFactorMutation`), affiche le secret TOTP à ajouter dans une application d'authentification, confirme un code (`verifyTotpMutation`), puis affiche les codes de secours. `disableTwoFactorMutation` la désactive.
 - Connexion : `/auth/two-factor` accepte un code d'application (`verifyTotpMutation`) ou un code de secours (`verifyBackupCodeMutation`), tous deux limités en débit, avec une option pour faire confiance à l'appareil. En cas de succès, `finishSignIn` s'exécute.

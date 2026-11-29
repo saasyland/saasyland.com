@@ -2,7 +2,7 @@
   "navigationLabel": "Navigazione dell’amministrazione",
   "groups": {
     "overview": "Panoramica",
-    "offerings": "Catalogo",
+    "catalog": "Catalogo",
     "sales": "Vendite",
     "administration": "Amministrazione",
     "content": "Contenuti"

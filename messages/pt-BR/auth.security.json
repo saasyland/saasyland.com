@@ -36,7 +36,7 @@
     "qrCode": "QR code para o seu aplicativo autenticador",
     "manualKey": "Não consegue escanear? Digite esta chave de configuração",
     "copyKey": "Copiar a chave de configuração",
-    "code": "Código de 6 dígitos do aplicativo",
+    "code": "Código do aplicativo",
     "verify": "Verificar e ativar",
     "setupError": "Não conseguimos iniciar a configuração. Tente novamente.",
     "enabled": "A autenticação de dois fatores está ativada.",

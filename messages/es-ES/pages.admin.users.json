@@ -90,7 +90,7 @@
       "role": "Rol",
       "status": "Estado",
       "timezone": "Zona horaria preferida",
-      "twoFactorEnabled": "2FA activada",
+      "twoFactorEnabled": "Autenticación de dos factores",
       "updatedAt": "Actualizado",
       "user": "Usuario"
     },

@@ -19,8 +19,8 @@ export const USER_COLUMN_SIZES = {
   emailVerified: 224,
   role: 136,
   status: 144,
-  timezone: 208,
-  twoFactorEnabled: 136,
+  timezone: 288,
+  twoFactorEnabled: 320,
   updatedAt: 200,
   user: 280,
 } as const

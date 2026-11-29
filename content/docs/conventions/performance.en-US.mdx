@@ -189,7 +189,7 @@ Measured on a `bun run build:test` build served by `bun run start:test`, in Chro
 | ------------------------------------------------- | ---------------------------- | ------------------------------- |
 | From the press to the page, first visit           | 209 ms (83–1,206)            | 156 ms (41–647)                 |
 | From the press to the page, return visit          | 68 ms (49–406)               | 18 ms (11–56)                   |
-| Session requests per click                        | 1, 2 for **User Management** | none while the session is fresh |
+| Session requests per click                        | 1, 2 for **User management** | none while the session is fresh |
 | Server function requests a return visit waits for | 1–2                          | 0                               |
 
 `e2e/specs/admin-navigation.spec.ts` checks that every console page opens a second time without a request, and that a session ended elsewhere leads to sign-in at the first server function that refuses it.

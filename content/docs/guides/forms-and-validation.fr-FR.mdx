@@ -114,7 +114,7 @@ export const NewsletterForm = (): JSX.Element => {
 ## Envoi
 
 - Le `onSubmit` du formulaire appelle `submitForm(event, form)` de `src/integrations/tanstack-form/form.submit.ts`. Cette fonction empêche l'envoi par le navigateur et appelle `form.handleSubmit()` ; quand le formulaire est invalide, elle marque chaque champ comme quitté, pour que toutes les erreurs s'affichent, et place le focus sur le premier contrôle portant `aria-invalid="true"`.
-- Envoyez via les options de mutation du cas d'usage étalées dans `useMutation`. `SignInForm` fait exception : il appelle `signIn.email` du client Better Auth dans son propre `useMutation`, et le plugin de double authentification du client gère `twoFactorRedirect`.
+- Envoyez via les options de mutation du cas d'usage étalées dans `useMutation`. `SignInForm` fait exception : il appelle `signIn.email` du client Better Auth dans son propre `useMutation`, et le plugin d'authentification à deux facteurs du client gère `twoFactorRedirect`.
 - `<Button isPending={mutation.isPending} type="submit">` désactive le bouton et annonce l'état en attente pendant la requête.
 - Le bouton d'envoi reste actif tant que le formulaire est incomplet ; seul `isPending` le désactive. L'activer malgré des erreurs affiche toutes les erreurs et place le focus sur le premier champ invalide.
 - Une erreur serveur qui concerne un seul champ, comme `passwordCompromised` pour un mot de passe qui figure dans une fuite de données connue, s'affiche sous ce champ avec `showFieldError(formApi, { controlId, field, message })` de `form.submit.ts` au lieu d'un toast ; elle disparaît quand le champ change.

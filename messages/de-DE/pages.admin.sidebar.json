@@ -2,7 +2,7 @@
   "navigationLabel": "Admin-Navigation",
   "groups": {
     "overview": "Überblick",
-    "offerings": "Angebote",
+    "catalog": "Katalog",
     "sales": "Verkäufe",
     "administration": "Verwaltung",
     "content": "Inhalt"

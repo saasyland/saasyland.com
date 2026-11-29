@@ -29,11 +29,11 @@
     "emptyDescription": "Crea el primero o importa un archivo de cursos."
   },
   "delete": {
-    "title": "{count, plural, one {¿Eliminar este curso?} other {¿Eliminar # cursos?}}",
-    "body": "{count, plural, one {Se eliminarán «{title}», sus capítulos, sus lecciones y el progreso de todos en el curso, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.} other {Se eliminarán estos # cursos, sus capítulos, sus lecciones y el progreso de todos en ellos, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.}}",
+    "title": "{count, plural, one {¿Eliminar este curso?} other {¿Eliminar # cursos?}}",
+    "body": "{count, plural, one {Se eliminarán «{title}», sus capítulos, sus lecciones y el progreso de todos en el curso, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.} other {Se eliminarán estos # cursos, sus capítulos, sus lecciones y el progreso de todos en ellos, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.}}",
     "cancel": "{count, plural, one {Conservarlo} other {Conservarlos}}",
-    "confirm": "{count, plural, one {Eliminar curso} other {Eliminar # cursos}}",
-    "success": "{count, plural, one {Se ha eliminado «{title}»} other {Se han eliminado # cursos}}"
+    "confirm": "{count, plural, one {Eliminar curso} other {Eliminar # cursos}}",
+    "success": "{count, plural, one {Se ha eliminado «{title}»} other {Se han eliminado # cursos}}"
   },
   "form": {
     "title": "Detalles",
@@ -92,7 +92,7 @@
     "description": "La imagen de la tarjeta y la página del curso, y de su bloque en la página de inicio. Sin ella, el curso muestra su icono sobre un brillo verde azulado.",
     "file": "Imagen",
     "choose": "Elegir una imagen",
-    "hint": "{types}, hasta {max, number} MB. Se recorta a 16:9 y se guarda a {width} × {height} píxeles, con dos copias más pequeñas para móviles.",
+    "hint": "{types}, hasta {max, number} MB. Se recorta a 16:9 y se guarda a {width, number, ::group-off} × {height, number, ::group-off} píxeles, con dos copias más pequeñas para móviles.",
     "upload": "Subir portada",
     "replace": "Sustituir portada",
     "remove": "Quitar portada",
@@ -193,9 +193,9 @@
         "title": "Suelta aquí la grabación",
         "release": "Suelta para subirla",
         "choose": "Elegir un archivo",
-        "hint": "{types} de hasta {max, number} GB. Los archivos grandes se suben por partes y continúan donde se detuvieron."
+        "hint": "{types} de hasta {max, number} GB. Los archivos grandes se suben por partes y continúan donde se detuvieron."
       },
-      "details": "{duration} · {width}×{height} · {size}",
+      "details": "{duration} · {width}×{height} · {size}",
       "captions": "Subtítulos: {locales}",
       "ready": "Se reproduce para cualquiera que pueda abrir la lección",
       "replace": "Sustituir vídeo",
@@ -205,7 +205,7 @@
       "removed": "Vídeo eliminado",
       "detach": "Quitar de esta lección",
       "detachTitle": "¿Quitar este vídeo de la lección?",
-      "detachBody": "«{title}» seguirá en {count, plural, one {la otra lección que lo usa} other {las otras # lecciones que lo usan}}.",
+      "detachBody": "«{title}» seguirá en {count, plural, one {la otra lección que lo usa} other {las otras # lecciones que lo usan}}.",
       "detached": "Vídeo quitado de la lección",
       "keep": "Conservarlo",
       "uploading": "Subiendo {file}",
@@ -246,7 +246,7 @@
         "use": "Usar",
         "useLabel": "Usar {title}",
         "current": "En esta lección",
-        "usage": "{count, plural, =0 {No lo usa ninguna lección} one {Se usa en # lección} other {Se usa en # lecciones}}",
+        "usage": "{count, plural, =0 {No lo usa ninguna lección} one {Se usa en # lección} other {Se usa en # lecciones}}",
         "used": "Vídeo añadido a la lección",
         "delete": "Eliminar {title}",
         "deleteTitle": "¿Eliminar este vídeo?",
@@ -270,7 +270,7 @@
     "url": "Enlace",
     "file": "Archivo",
     "chooseFile": "Elegir un archivo",
-    "fileHint": "Hasta {max, number} MB: {types}.",
+    "fileHint": "Hasta {max, number} MB: {types}.",
     "save": "Guardar material",
     "saved": "Material guardado",
     "menu": "Acciones para {title}",
@@ -301,16 +301,16 @@
     "plan": {
       "title": "Al importar este archivo se harán estos cambios:",
       "noChanges": "No hay nada que importar: los cursos de aquí ya coinciden con el archivo.",
-      "problems": "{count, plural, one {El archivo tiene # problema, así que no se puede importar nada:} other {El archivo tiene # problemas, así que no se puede importar nada:}}",
-      "moreProblems": "{count, plural, one {y # problema más} other {y # problemas más}}",
+      "problems": "{count, plural, one {El archivo tiene # problema, así que no se puede importar nada:} other {El archivo tiene # problemas, así que no se puede importar nada:}}",
+      "moreProblems": "{count, plural, one {y # problema más} other {y # problemas más}}",
       "entities": {
         "courses": "Cursos",
         "chapters": "Capítulos",
         "lessons": "Lecciones",
         "links": "Enlaces"
       },
-      "tally": "{create, number} por añadir, {update, number} por actualizar, {unchanged, number} sin cambios, {remove, number} por eliminar, {keep, number} que no están en el archivo y se conservan",
-      "files": "{count, plural, one {Se eliminará # archivo subido junto con su lección.} other {Se eliminarán # archivos subidos junto con sus lecciones.}}",
+      "tally": "{create, number} por añadir, {update, number} por actualizar, {unchanged, number} sin cambios, {remove, number} por eliminar, {keep, number} que no están en el archivo y se conservan",
+      "files": "{count, plural, one {Se eliminará # archivo subido junto con su lección.} other {Se eliminarán # archivos subidos junto con sus lecciones.}}",
       "videoMissing": "{course}, {lesson}: el vídeo {videoId} no está en este sitio, así que la lección conserva su vídeo actual."
     }
   },

@@ -20,7 +20,7 @@
     "description": "Das Logo des Unternehmens. PNG- und WebP-Bilder behalten ihren transparenten Hintergrund.",
     "file": "Bild",
     "choose": "Bild auswählen",
-    "hint": "{types}, bis zu {max, number} MB. Es wird auf höchstens {side} × {side} Pixel verkleinert; Seitenverhältnis und Transparenz bleiben erhalten.",
+    "hint": "{types}, bis zu {max, number} MB. Es wird auf höchstens {side, number, ::group-off} × {side, number, ::group-off} Pixel verkleinert; Seitenverhältnis und Transparenz bleiben erhalten.",
     "preview": "Logo von {name}",
     "upload": "Logo hochladen",
     "replace": "Logo ersetzen",

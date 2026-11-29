@@ -7,6 +7,7 @@ import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
 
@@ -249,7 +250,7 @@ describe("data grid order on the server", () => {
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: ada })
-    expect(screen.getByText(pagination.page.replace("{current}", "1").replace("{total}", "2"))).toBeVisible()
+    expect(screen.getByText(matchableText(pagination.page, { current: 1, total: 2 }))).toBeVisible()
     await waitFor(() => {
       expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     })

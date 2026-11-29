@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { lessonTitleQuery } from "~/src/modules/lesson/use-cases/get-lesson-title"
@@ -59,7 +60,7 @@ const licence = (overrides: Partial<NonNullable<License["userLicense"]>> = {}): 
 })
 
 const MACHINE_STATES: [string, License["userMachines"], string][] = [
-  ["has no machine limit", { ...MACHINES, activations: [], limit: null }, t("activations.unlimited", { used: 0 })],
+  ["has no machine limit", { ...MACHINES, activations: [], limit: null }, matchedText(t("activations.unlimited", { used: 0 }))],
   ["has not activated a machine", { ...MACHINES, activations: [] }, labels.activations.none],
   ["has no key from Polar yet", { state: LICENSE_MACHINES.NO_KEY, userId: USER_ID }, labels.activations.noKey],
   ["cannot be read from Polar", { state: LICENSE_MACHINES.UNAVAILABLE, userId: USER_ID }, labels.activations.unavailable.title],
@@ -160,7 +161,7 @@ describe("admin licence card", () => {
     expect(detail(labels.details.refund)).toBe(
       t("refund.statutoryWithdrawal", { date: dateTime(PERIOD_END), days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     )
-    expect(detail(labels.details.refund)).toContain(`${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`)
+    expect(matchedText(detail(labels.details.refund) ?? "")).toContain(`${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`)
   })
 
   it("says when the refund period ended", async () => {
@@ -186,7 +187,8 @@ describe("admin licence card", () => {
     await card()
     const shown = screen.getByRole("region", { name: labels.activations.title })
 
-    expect(within(shown).getByText(t("activations.count", { limit: 5, used: 2 }))).toBeTruthy()
+    const inUse = matchedText(t("activations.count", { limit: 5, used: 2 }))
+    expect(within(shown).getByText(inUse)).toBeTruthy()
     expect(
       within(shown)
         .getAllByRole("listitem")

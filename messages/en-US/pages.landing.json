@@ -1,14 +1,14 @@
 {
   "metadata": {
     "title": "A SaaS starter kit your AI coding agent can’t quietly break",
-    "description": "Your agent writes the code; a {coverageThreshold, number}% coverage gate, strict types and an AGENTS.md decide what merges. Plain code in the stack you choose, sign-in on your own database, an admin and {languages, number} languages. From {price}, once."
+    "description": "Your agent writes the code; a {coverageThreshold, number}% coverage gate, strict types and an AGENTS.md decide what merges. Plain code in the stack you choose, sign-in on your own database, an admin and {languages, number} languages. From {price}, once."
   },
   "hero": {
     "title": "The SaaS foundation <accent>your AI agent can’t break</accent>.",
     "description": "{generation, select, available {The CLI writes a <strong>full-stack SaaS</strong> with {billing, select, available {auth, billing, email and an admin} other {auth, email and an admin}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks it, and an AGENTS.md tells your agent the rules.} other {The CLI will write a <strong>full-stack SaaS</strong> with auth, email and an admin, guarded by strict types, lint rules, a {coverageThreshold, number}% coverage gate and an AGENTS.md. Project generation arrives in a later release.}}",
     "ctaPrimary": "Start building",
     "ctaSecondary": "See what ships",
-    "anchor": "From <price></price> once · lifetime updates · full refund within {days} days before first use",
+    "anchor": "From <price></price> once · lifetime updates · full refund within {days, number} days before first use",
     "surface": {
       "copied": "Copied",
       "copy": "Copy the install command",
@@ -21,16 +21,16 @@
   },
   "cli": {
     "title": "Pick your stack. Copy one command.",
-    "lead": "Most starter kits ship every permutation at once and leave you deleting the parts you did not ask for. {generation, select, available {This CLI takes your stack as flags and writes only your answers, so nothing in the repository is dead on arrival. Today {initCommand} writes the options you can pick below; the others are arriving.} other {This CLI will ask about your stack and write only your answers, so nothing in the repository is dead on arrival. Project generation arrives in a later release, starting with the options you can pick below; today the CLI activates your licence.}}",
+    "lead": "Most starter kits ship every permutation at once and leave you deleting the parts you did not ask for. {generation, select, available {This CLI takes your stack as flags and writes only your answers, so nothing in the repository is dead on arrival. Today <command></command> writes the options you can pick below; the others are arriving.} other {This CLI will ask about your stack and write only your answers, so nothing in the repository is dead on arrival. Project generation arrives in a later release, starting with the options you can pick below; today the CLI activates your licence.}}",
     "stack": "Plain code in the stack you choose, with no framework of ours underneath: {framework} on {library}, deployed to {deployment}, and the others on the <roadmap>roadmap</roadmap>.",
     "copy": "Copy the command",
     "copied": "Copied",
     "run": {
       "green": "all tests green",
-      "modules": "{count, plural, one {<counter>#</counter> module wired} other {<counter>#</counter> modules wired}}",
+      "modules": "{count, plural, one {<counter>#</counter> module wired} other {<counter>#</counter> modules wired}}",
       "label": "Output"
     },
-    "generates": "{generation, select, available {Today {initCommand} writes every option you can pick.} other {The first release of project generation writes every option you can pick.}}",
+    "generates": "{generation, select, available {Today <command></command> writes every option you can pick.} other {The first release of project generation writes every option you can pick.}}",
     "coming": "Coming in a later release.",
     "shared": "and {option}",
     "choicesLabel": "Every answer rewrites the flags. Copy the command when it matches your architecture.",
@@ -53,13 +53,13 @@
     "description": "Four things every SaaS needs on day one. Every one of them already runs, and every one of them is work you are not doing.",
     "stations": {
       "auth": {
-        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way."
+        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way."
       },
       "tests": {
-        "body": "Not vibe-coded on a weekend. {testFiles, number} test files and {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}} run on every pull request, and the merge is blocked when a test fails or coverage drops. Deploy on a Friday and actually take the weekend."
+        "body": "Not vibe-coded on a weekend. {testFiles, number} test files and {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}} run on every pull request, and the merge is blocked when a test fails or coverage drops. Deploy on a Friday and actually take the weekend."
       },
       "i18n": {
-        "body": "Locale routing, translations, timezones and currency formatting are native to the codebase, not bolted on. A {languages, number}-language catalogue with {timezones, number} timezones and {currencies, number} currencies is configured before you write a line, and a parity check fails CI the moment a translation goes missing."
+        "body": "Locale routing, translations, timezones and currency formatting are native to the codebase, not bolted on. A {languages, number}-language catalogue with {timezones, number} timezones and {currencies, number} currencies is configured before you write a line, and a parity check fails CI the moment a translation goes missing."
       },
       "edge": {
         "body": "{generation, select, available {The CLI takes what you are building as its answers and writes that, instead of handing you one opinionated shape to fight; today it writes the options you can pick in the configurator, and the others are arriving.} other {The CLI will ask what you are building and write that, instead of handing you one opinionated shape to fight; project generation arrives in a later release.}} Plain code in the stack you choose, today TanStack Start on Vite+: instant HMR and strict types while you work, a runtime built for the edge once you ship."
@@ -84,7 +84,7 @@
   },
   "manifest": {
     "title": "What is in the box.",
-    "lead": "{generation, select, available {Everything below runs in this site’s public source today, and the counts are measured there. {initCommand} generates a project from the same code, with only the modules you choose, starting with the options you can pick in the configurator.} other {Everything below runs in this site’s public source today, and the counts are measured there. Project generation, which arrives in a later release, will write a project from the same code, starting with the options you can pick in the configurator.}} No add-ons, no paid modules, no second checkout. All of it typed, tested and readable enough that you or your agent can work in it on day one.",
+    "lead": "{generation, select, available {Everything below runs in this site’s public source today, and the counts are measured there. <command></command> generates a project from the same code, with only the modules you choose, starting with the options you can pick in the configurator.} other {Everything below runs in this site’s public source today, and the counts are measured there. Project generation, which arrives in a later release, will write a project from the same code, starting with the options you can pick in the configurator.}} No add-ons, no paid modules, no second checkout. All of it typed, tested and readable enough that you or your agent can work in it on day one.",
     "items": {
       "auth": {
         "label": "Authentication.",
@@ -104,15 +104,15 @@
       },
       "admin": {
         "label": "Admin console.",
-        "body": "{adminSections, number} sections on this site: {sections}. Products lists the catalogue read from Polar with each product’s sales, and the others work on the site’s own data. A generated project’s admin console has the dashboard, users and settings. Refunds, pricing models, blog editing and the landing page editor are arriving."
+        "body": "{adminSections, number} sections on this site: {sections}. Products lists the catalogue read from Polar with each product’s sales, and the others work on the site’s own data. A generated project’s admin console has the dashboard, users and settings. Refunds, pricing models, blog editing and the landing page editor are arriving."
       },
       "ui": {
         "label": "Interface.",
-        "body": "{uiComponents, plural, one {# component} other {# components}} on Tailwind and shadcn/ui, sitting in your repository rather than behind a package boundary you cannot edit."
+        "body": "{uiComponents, plural, one {# component} other {# components}} on Tailwind and shadcn/ui, sitting in your repository rather than behind a package boundary you cannot edit."
       },
       "i18n": {
         "label": "Internationalization.",
-        "body": "Locale routing over a {languages, number}-language catalogue, {timezones, number} timezones, {currencies, number} currencies and {countries, number} countries, plus a parity check that fails CI on a missing translation."
+        "body": "Locale routing over a {languages, number}-language catalogue, {timezones, number} timezones, {currencies, number} currencies and {countries, number} countries, plus a parity check that fails CI on a missing translation."
       },
       "content": {
         "label": "Content.",
@@ -120,7 +120,7 @@
       },
       "tests": {
         "label": "Tests.",
-        "body": "{testFiles, number} unit, integration and component test files with {coverageThreshold, number}% statement, branch, function and line coverage enforced as a gate in CI, and {e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}} in {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}}."
+        "body": "{testFiles, number} unit, integration and component test files with {coverageThreshold, number}% statement, branch, function and line coverage enforced as a gate in CI, and {e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}} in {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}}."
       },
       "tooling": {
         "label": "Tooling.",
@@ -157,18 +157,18 @@
     "items": {
       "reactprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
-        "modules": "auth · billing · content · admin · email"
+        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
+        "modules": "auth · billing · content · admin · email"
       },
       "angularprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {angularprojectsBuilds, number} production Angular applications with authentication, billing, multi-tenancy and background jobs, each with its complete source, a written specification and video lessons. It runs on the Cloudflare, D1, Better Auth, Polar and Resend stack of SaaSy Land with Angular and Analog, which the CLI does not generate yet.",
-        "modules": "auth · billing · content · email · i18n"
+        "body": "A course platform for {angularprojectsBuilds, number} production Angular applications with authentication, billing, multi-tenancy and background jobs, each with its complete source, a written specification and video lessons. It runs on the Cloudflare, D1, Better Auth, Polar and Resend stack of SaaSy Land with Angular and Analog, which the CLI does not generate yet.",
+        "modules": "auth · billing · content · email · i18n"
       },
       "marte": {
         "kind": "Jewellery store, Poland",
         "body": "A real jewellery shop for Polish customers. It opens once storefront commerce ships, which comes later on the roadmap, and will run on it with the admin for stock and orders and the i18n layer for Polish copy and zloty formatting. Nothing about it is a demo.",
-        "modules": "commerce · admin · i18n · email · content"
+        "modules": "commerce · admin · i18n · email · content"
       }
     },
     "invite": "Shipped something on it? Send the URL and it goes on this list.",
@@ -184,7 +184,7 @@
       },
       "weekend": {
         "title": "Weekend boilerplates.",
-        "body": "Fast to your first {firstRevenue}. Then the third-party APIs start charging rent on your revenue, and the untested glue code starts failing at 2 a.m."
+        "body": "Fast to your first {firstRevenue}. Then the third-party APIs start charging rent on your revenue, and the untested glue code starts failing at 2 a.m."
       },
       "heavyweights": {
         "title": "Premium heavyweights.",
@@ -239,7 +239,7 @@
     "description": "Start free from this site’s MIT source, or pay once for the generator: lifetime core updates and no per-user fees. The same economics this codebase is built to give your own customers.",
     "ledger": {
       "lead": "You are not buying code. You are buying back the calendar.",
-      "body": "Price it in your own hours. At {hourlyRate} an hour, <price></price> is under {coreHours, plural, one {# hour} other {# hours}} of your time. The work it replaces takes far longer. It is auth with two-factor and OAuth, a typed data layer, transactional email, an admin console, a {languages, number}-language i18n layer and a test suite that actually gates the merge. Every one of those is a solved problem you would solve again, and not one of them is the reason anybody will pay you."
+      "body": "Price it in your own hours. At {hourlyRate} an hour, <price></price> is under {coreHours, plural, one {# hour} other {# hours}} of your time. The work it replaces takes far longer. It is auth with two-factor and OAuth, a typed data layer, transactional email, an admin console, a {languages, number}-language i18n layer and a test suite that actually gates the merge. Every one of those is a solved problem you would solve again, and not one of them is the reason anybody will pay you."
     },
     "otherOptions": "Other options"
   },
@@ -250,22 +250,22 @@
     "contactNote": "{email}. One person reads it.",
     "items": {
       "q1": {
-        "answer": "A licence to the proprietary SaaSy Land CLI and the key that activates it. {generation, select, available {The CLI activates, shows and frees the machines your key runs on, and {initCommand} writes a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, from the options you can pick in the configurator; billing and the other options are arriving.} other {Today the CLI activates, shows and frees the machines your key runs on. Project generation arrives in a later release: it will write a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, starting with the options you can pick in the configurator; billing and the other options are arriving.}} Each tier’s card lists what is available now and what is arriving; Agency also covers client projects."
+        "answer": "A licence to the proprietary SaaSy Land CLI and the key that activates it. {generation, select, available {The CLI activates, shows and frees the machines your key runs on, and <command></command> writes a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, from the options you can pick in the configurator; billing and the other options are arriving.} other {Today the CLI activates, shows and frees the machines your key runs on. Project generation arrives in a later release: it will write a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, starting with the options you can pick in the configurator; billing and the other options are arriving.}} Each tier’s card lists what is available now and what is arriving; Agency also covers client projects."
       },
       "q2": {
         "answer": "Ownership. Hosted auth charges you per monthly active user, which means your costs scale exactly when your revenue should. Better Auth lives in your codebase and your database. Your users are rows you own, not line items on someone else's invoice."
       },
       "q3": {
-        "answer": "Yes, for the application code: statements, branches, functions and lines, measured from the unit, integration and component tests under Vitest and enforced as a CI gate on every pull request, not reported as a screenshot. {e2eTests, plural, one {The # end-to-end test in real Chromium and WebKit does not count} other {The # end-to-end tests in real Chromium and WebKit do not count}} toward that number: the docs report them on their own, with every user and admin flow and the test that proves it or what is still missing. Both come from this public website repository."
+        "answer": "Yes, for the application code: statements, branches, functions and lines, measured from the unit, integration and component tests under Vitest and enforced as a CI gate on every pull request, not reported as a screenshot. {e2eTests, plural, one {The # end-to-end test in real Chromium and WebKit does not count} other {The # end-to-end tests in real Chromium and WebKit do not count}} toward that number: the docs report them on their own, with every user and admin flow and the test that proves it or what is still missing. Both come from this public website repository."
       },
       "q4": {
-        "answer": "Read the public documentation and the repository before you buy. If you change your mind, you get a full refund within {days} days, as long as you have not generated a project or opened a paid lesson; the Refunds page explains the process. Mandatory cancellation rights and remedies for faulty or undelivered content remain protected."
+        "answer": "Read the public documentation and the repository before you buy. If you change your mind, you get a full refund within {days, number} days, as long as you have not generated a project or opened a paid lesson; the Refunds page explains the process. Mandatory cancellation rights and remedies for faulty or undelivered content remain protected."
       },
       "q5": {
-        "answer": "It will, and the result will look right. What it will not tell you is which of the auth edge cases it skipped, which webhook is not idempotent, or that the i18n parity check it never wrote would have caught the missing key. Generated code is the cheap part now. The expensive part is the gate that proves it is correct, and that is what this repository is: point an agent at it and it inherits {testFiles, number} test files, strict types and a CI gate that fails when it is wrong."
+        "answer": "It will, and the result will look right. What it will not tell you is which of the auth edge cases it skipped, which webhook is not idempotent, or that the i18n parity check it never wrote would have caught the missing key. Generated code is the cheap part now. The expensive part is the gate that proves it is correct, and that is what this repository is: point an agent at it and it inherits {testFiles, number} test files, strict types and a CI gate that fails when it is wrong."
       },
       "q6": {
-        "answer": "Core gives you the machine. Complete adds the support and the reasoning around it: priority replies within {supportResponseDays, plural, =1 {one business day} other {# business days}} now; free lifetime access to {reactprojects} {reactprojectsAccess, select, available {now} other {once it opens}} and to {angularprojects} {angularprojectsAccess, select, available {now} other {once it opens}}; and the full video course from empty folder to production and a walkthrough of every module as they arrive."
+        "answer": "Core gives you the machine. Complete adds the support and the reasoning around it: priority replies within {supportResponseDays, plural, =1 {one business day} other {# business days}} now; free lifetime access to {reactprojects} {reactprojectsAccess, select, available {now} other {once it opens}} and to {angularprojects} {angularprojectsAccess, select, available {now} other {once it opens}}; and the full video course from empty folder to production and a walkthrough of every module as they arrive."
       },
       "q7": {
         "answer": "No. You pay once. Lifetime core updates are included, the code sits in your repository, and there is no per-seat price, no monthly active user meter and no renewal date. {teamSeatsAccess, select, available {The only seats are the team seats for the course, {reactprojects} and {angularprojects} that come with Agency.} other {The only seats will be the team seats for the course, {reactprojects} and {angularprojects} that come with Agency, which are arriving.}} Each tier's card shows how many machines its key activates on at a time. A CI repository counts as one machine, and a slot you free on your licence page can be used again."
@@ -288,7 +288,7 @@
     "title": "<line>Your agent writes.</line> <line>The checks decide.</line>",
     "description": "Auth, email, the admin and the tests are done. What is left is the part nobody can build for you, and it is the part you have not started.",
     "terms": "one time, lifetime updates",
-    "assurance": "{generation, select, available {Pay once, activate the CLI and generate your project with {initCommand}. Edit and deploy the generated source under your commercial licence, with no subscription or runtime licence key for your app.} other {Pay once and activate the CLI today. When project generation arrives, edit and deploy the generated source under your commercial licence, with no subscription or runtime licence key for your app.}}",
+    "assurance": "{generation, select, available {Pay once, activate the CLI and generate your project with <command></command>. Edit and deploy the generated source under your commercial licence, with no subscription or runtime licence key for your app.} other {Pay once and activate the CLI today. When project generation arrives, edit and deploy the generated source under your commercial licence, with no subscription or runtime licence key for your app.}}",
     "ctaPrimary": "Start building",
     "badges": {
       "projects": "Unlimited projects",

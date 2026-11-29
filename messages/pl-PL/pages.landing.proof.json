@@ -32,12 +32,12 @@
     "tables": {
       "label": "Tabele danych",
       "value": "TanStack v{tanstackTableMajor}",
-      "note": "Sortowanie, filtrowanie, paginacja i zaznaczanie – już skonfigurowane."
+      "note": "Sortowanie, filtrowanie, paginacja i zaznaczanie – już skonfigurowane."
     },
     "tests": {
       "label": "Pliki testów",
       "value": "{testFiles, number}",
-      "note": "W kodzie tej strony, a do tego {e2eTests, plural, one {# test end-to-end w przeglądarce} few {# testy end-to-end w przeglądarce} many {# testów end-to-end w przeglądarce} other {# testu end-to-end w przeglądarce}}."
+      "note": "W kodzie tej strony, a do tego {e2eTests, plural, one {# test end-to-end w przeglądarce} few {# testy end-to-end w przeglądarce} many {# testów end-to-end w przeglądarce} other {# testu end-to-end w przeglądarce}}."
     },
     "types": {
       "label": "Typowanie",

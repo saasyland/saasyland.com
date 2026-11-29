@@ -4,7 +4,7 @@
     "description": "Усі продукти організації в Polar з цінами, ліцензійним ключем, продажами та сумами, які сплатили покупці."
   },
   "title": "Продукція",
-  "description": "Усі продукти організації в Polar, прочитані з Polar. Продажі — це оплачені замовлення, зокрема ті, за якими повернули кошти; суми — це те, що покупці сплатили після повернень, у валюті кожного замовлення.",
+  "description": "Усі продукти організації в Polar, прочитані з Polar. Продажі — це оплачені замовлення, зокрема ті, за якими повернули кошти; суми — це те, що покупці сплатили після повернень, у валюті кожного замовлення.",
   "unavailable": {
     "title": "Polar не надіслав продукти",
     "description": "Список з’явиться, щойно Polar відповість. Якщо він лишається порожнім, перевірте, чи має POLAR_ACCESS_TOKEN область доступу products:read."
@@ -34,12 +34,12 @@
       "none": "Без ціни"
     },
     "recurrence": {
-      "day": "{count, plural, =1 {{price} на день} one {{price} кожен # день} few {{price} кожні # дні} many {{price} кожні # днів} other {{price} кожні # дня}}",
-      "week": "{count, plural, =1 {{price} на тиждень} one {{price} кожен # тиждень} few {{price} кожні # тижні} many {{price} кожні # тижнів} other {{price} кожні # тижня}}",
-      "month": "{count, plural, =1 {{price} на місяць} one {{price} кожен # місяць} few {{price} кожні # місяці} many {{price} кожні # місяців} other {{price} кожні # місяця}}",
-      "year": "{count, plural, =1 {{price} на рік} one {{price} кожен # рік} few {{price} кожні # роки} many {{price} кожні # років} other {{price} кожні # року}}"
+      "day": "{count, plural, =1 {{price} на день} one {{price} кожен # день} few {{price} кожні # дні} many {{price} кожні # днів} other {{price} кожні # дня}}",
+      "week": "{count, plural, =1 {{price} на тиждень} one {{price} кожен # тиждень} few {{price} кожні # тижні} many {{price} кожні # тижнів} other {{price} кожні # тижня}}",
+      "month": "{count, plural, =1 {{price} на місяць} one {{price} кожен # місяць} few {{price} кожні # місяці} many {{price} кожні # місяців} other {{price} кожні # місяця}}",
+      "year": "{count, plural, =1 {{price} на рік} one {{price} кожен # рік} few {{price} кожні # роки} many {{price} кожні # років} other {{price} кожні # року}}"
     },
-    "machines": "{count, plural, one {До # пристрою} few {До # пристроїв} many {До # пристроїв} other {До # пристрою}}",
+    "machines": "{count, plural, one {До # пристрою} few {До # пристроїв} many {До # пристроїв} other {До # пристрою}}",
     "unlimitedMachines": "Будь-яка кількість пристроїв",
     "noLicenseKey": "Без ліцензійного ключа",
     "noRevenue": "Нічого не сплачено",

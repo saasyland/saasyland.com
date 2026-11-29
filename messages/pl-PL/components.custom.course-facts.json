@@ -1,7 +1,7 @@
 {
-  "lessons": "{count, plural, one {# lekcja} few {# lekcje} many {# lekcji} other {# lekcji}}",
-  "minutes": "{minutes, number} min",
-  "previews": "{count, plural, =0 {Brak darmowych lekcji} one {# darmowa lekcja} few {# darmowe lekcje} many {# darmowych lekcji} other {# darmowej lekcji}}",
-  "recorded": "Gotowe lekcje: {recorded, number} z {total, plural, one {#} few {#} many {#} other {#}}",
+  "lessons": "{count, plural, one {# lekcja} few {# lekcje} many {# lekcji} other {# lekcji}}",
+  "minutes": "{minutes, number} min",
+  "previews": "{count, plural, =0 {Brak darmowych lekcji} one {# darmowa lekcja} few {# darmowe lekcje} many {# darmowych lekcji} other {# darmowej lekcji}}",
+  "recorded": "Gotowe lekcje: {recorded, number} z {total, plural, one {#} few {#} many {#} other {#}}",
   "recordingNow": "Trwa nagrywanie"
 }

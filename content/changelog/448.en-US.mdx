@@ -1,0 +1,4 @@
+- Fixed: a separator dot or a dash no longer starts a wrapped line. The closing section's terms, the module lists of the customer cases and a blog post's details keep the separator at the end of the line before, and every message in every locale keeps its dots and dashes there through a no-break space.
+- Fixed: a number stays on the line of the word after it and an abbreviation on the line of its number, as in ISO 20022, in every locale; `bun run check:i18n` fails an ordinary space there. See [Translations and content](/docs/conventions/translations#no-break-spaces).
+- Fixed: the init command on the landing page is printed as code and breaks only between its arguments, and inline code in the docs and the blog breaks only at a space or after a slash, never at a hyphen.
+- Fixed: on phones, the statistics on the admin dashboard line up their values in each row.

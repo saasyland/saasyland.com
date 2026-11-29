@@ -96,7 +96,7 @@
     "revoked": "Das Gerät ist abgemeldet.",
     "othersRevoked": "Alle anderen Geräte sind abgemeldet.",
     "noOthers": "Kein anderes Gerät ist angemeldet.",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "Konto löschen",
@@ -108,6 +108,6 @@
     "password": "Aktuelles Passwort",
     "cancel": "Abbrechen",
     "send": "Link per E-Mail senden",
-    "sent": "Wir haben einen Bestätigungslink an {email} geschickt. Er ist {hours, plural, one {# Stunde} other {# Stunden}} lang gültig."
+    "sent": "Wir haben einen Bestätigungslink an {email} geschickt. Er ist {hours, plural, one {# Stunde} other {# Stunden}} lang gültig."
   }
 }

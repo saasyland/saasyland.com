@@ -1,5 +1,5 @@
 {
-  "title": "Zobacz, jak powstaje – od początku do końca.",
+  "title": "Zobacz, jak powstaje – od początku do końca.",
   "body": "Kursy, samouczki i projekty nagrane na kodzie, który dostajesz, publikowane lekcja po lekcji, gdy tylko nagranie jest gotowe. Darmowe lekcje są dostępne dla wszystkich; resztę odblokowuje pakiet Komplet.",
   "tour": {
     "title": "Zajrzyj do kursu.",
@@ -20,5 +20,5 @@
     "intermediate": "Średnio zaawansowany",
     "advanced": "Zaawansowany"
   },
-  "more": "{count, plural, one {+ jeszcze # lekcja} few {+ jeszcze # lekcje} many {+ jeszcze # lekcji} other {+ jeszcze # lekcji}}"
+  "more": "{count, plural, one {+ jeszcze # lekcja} few {+ jeszcze # lekcje} many {+ jeszcze # lekcji} other {+ jeszcze # lekcji}}"
 }

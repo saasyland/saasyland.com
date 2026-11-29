@@ -25,20 +25,20 @@
     "options": {
       "search": "Search the options",
       "none": "No option matches.",
-      "summary": "{count} selected"
+      "summary": "{count, number} selected"
     },
     "range": {
       "min": "At least",
       "max": "At most",
-      "between": "{min} – {max}",
+      "between": "{min} – {max}",
       "atLeast": "at least {min}",
       "atMost": "at most {max}"
     },
     "date": {
-      "last7Days": "Last 7 days",
-      "last30Days": "Last 30 days",
-      "last12Months": "Last 12 months",
-      "between": "{from} – {to}",
+      "last7Days": "Last 7 days",
+      "last30Days": "Last 30 days",
+      "last12Months": "Last 12 months",
+      "between": "{from} – {to}",
       "atLeast": "from {from}",
       "atMost": "until {to}"
     }
@@ -69,7 +69,7 @@
     "selectPage": "Select every row on this page",
     "selectRow": "Select row",
     "region": "Selected rows",
-    "count": "{count, plural, one {# row selected} other {# rows selected}}",
+    "count": "{count, plural, one {# row selected} other {# rows selected}}",
     "export": "Export selected",
     "clear": "Clear selection"
   },
@@ -81,8 +81,8 @@
   },
   "pagination": {
     "rowsPerPage": "Rows per page",
-    "range": "{from}–{to} of {total}",
-    "page": "Page {current} of {total}",
+    "range": "{from, number}–{to, number} of {total, number}",
+    "page": "Page {current, number} of {total, number}",
     "first": "First page",
     "previous": "Previous page",
     "next": "Next page",
@@ -94,6 +94,6 @@
   "rows": {
     "header": "Order",
     "handle": "Drag to reorder, or use the arrow keys",
-    "moved": "Moved to position {position} of {total}."
+    "moved": "Moved to position {position, number} of {total, number}."
   }
 }

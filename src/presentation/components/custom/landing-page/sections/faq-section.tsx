@@ -13,6 +13,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -58,11 +59,12 @@ export const FaqSection = (): JSX.Element => {
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="max-w-[68ch] pr-8 pb-6 text-body text-pretty text-muted-foreground">
-                  {t(`items.${id}.answer`, {
+                  {t.rich(`items.${id}.answer`, {
                     ...REPOSITORY_FACTS,
                     ...CLI_GENERATION_VALUES,
                     ...COURSE_PLATFORM_VALUES,
                     ...TIER_SUPPORT_VALUES,
+                    ...INIT_COMMAND_TAGS,
                     days: REFUND_TERMS.WITHDRAWAL_DAYS,
                   })}
                 </AccordionContent>

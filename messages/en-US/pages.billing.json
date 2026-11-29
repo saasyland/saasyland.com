@@ -25,10 +25,10 @@
     "title": "Subscriptions",
     "description": "Plans that renew until you cancel them. Change or cancel a plan under Manage billing.",
     "price": {
-      "day": "{count, plural, one {{price} a day} other {{price} every # days}}",
-      "week": "{count, plural, one {{price} a week} other {{price} every # weeks}}",
-      "month": "{count, plural, one {{price} a month} other {{price} every # months}}",
-      "year": "{count, plural, one {{price} a year} other {{price} every # years}}"
+      "day": "{count, plural, one {{price} a day} other {{price} every # days}}",
+      "week": "{count, plural, one {{price} a week} other {{price} every # weeks}}",
+      "month": "{count, plural, one {{price} a month} other {{price} every # months}}",
+      "year": "{count, plural, one {{price} a year} other {{price} every # years}}"
     },
     "renews": "Renews on {date, date, date}",
     "ends": "Ends on {date, date, date}",

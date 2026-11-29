@@ -10,12 +10,12 @@
       "title": "Estamos grabando los primeros cursos.",
       "body": "Todavía no hay cursos publicados. Suscríbete al diario de desarrollo aquí abajo. {sending, select, available {Te contará el día en que se publique el primer curso.} other {Su envío está en camino; cuando empiece, el diario de desarrollo te contará el día en que se publique el primer curso.}}"
     },
-    "lessons": "{count, plural, one {# lección} other {# lecciones}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {Sin lecciones gratuitas} one {# lección gratuita} other {# lecciones gratuitas}}",
-    "recorded": "{recorded, number} de {total, plural, one {# lección lista} other {# lecciones listas}}",
+    "lessons": "{count, plural, one {# lección} other {# lecciones}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {Sin lecciones gratuitas} one {# lección gratuita} other {# lecciones gratuitas}}",
+    "recorded": "{recorded, number} de {total, plural, one {# lección lista} other {# lecciones listas}}",
     "recordingNow": "Grabando ahora",
-    "progress": "{completed} de {total} completadas",
+    "progress": "{completed, number} de {total, number} completadas",
     "view": "Ver el curso"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Cursos",
     "curriculum": "Temario",
-    "progress": "{completed} de {total} lecciones completadas",
+    "progress": "{completed, number} de {total, number} lecciones completadas",
     "start": "Empezar el curso",
     "continue": "Continuar con {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Qué incluye",
-      "video": "{minutes, number} min de vídeo",
-      "materials": "{count, plural, one {# descarga o enlace} other {# descargas y enlaces}}",
+      "video": "{minutes, number} min de vídeo",
+      "materials": "{count, plural, one {# descarga o enlace} other {# descargas y enlaces}}",
       "captions": "Subtítulos y transcripciones",
       "progress": "Tu progreso se guarda mientras ves",
       "level": "Nivel: {level}",
@@ -67,7 +67,7 @@
         "title": "Esta lección se incluye con {offer}",
         "body": "{offer} desbloquea todas las lecciones de todos los cursos de aquí, y tu progreso se guarda mientras ves.",
         "cta": "Obtener {offer}",
-        "price": "{offer} · {price} pago único",
+        "price": "{offer} · {price} pago único",
         "signIn": "¿Ya tienes {offer}? <link>Inicia sesión</link>"
       },
       "confirm": {

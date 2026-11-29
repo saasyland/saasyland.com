@@ -96,7 +96,7 @@
     "revoked": "そのデバイスをログアウトしました。",
     "othersRevoked": "ほかのすべてのデバイスをログアウトしました。",
     "noOthers": "ほかにログインしているデバイスはありません。",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "アカウントを削除",

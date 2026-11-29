@@ -56,6 +56,8 @@ const timeTag =
     </time>
   )
 
+const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'_/_''] last:after:hidden"
+
 export const PostMeta = (): JSX.Element => {
   const { post } = route.useLoaderData()
   const t = useTranslations("pages.blog")
@@ -71,23 +73,19 @@ export const PostMeta = (): JSX.Element => {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-1 text-body-sm text-muted-foreground tabular-nums">
-      <span className="flex items-center gap-2.5">
-        <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
-        <span>{t.rich("post.published", { date: dateOf(published), time: timeTag(published) })}</span>
+      <span className={META_ITEM}>
+        <span className="flex items-center gap-2.5">
+          <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
+          <span>{t.rich("post.published", { date: dateOf(published), time: timeTag(published) })}</span>
+        </span>
       </span>
       {updated.getTime() > published.getTime() && (
-        <span className="flex items-center gap-3">
-          <span aria-hidden className="text-border">
-            &middot;
-          </span>
+        <span className={META_ITEM}>
           <span>{t.rich("post.updated", { date: dateOf(updated), time: timeTag(updated) })}</span>
         </span>
       )}
       {details.map((item) => (
-        <span className="flex items-center gap-3" key={item}>
-          <span aria-hidden className="text-border">
-            &middot;
-          </span>
+        <span className={META_ITEM} key={item}>
           {item}
         </span>
       ))}

@@ -4,5 +4,5 @@
   "heading": "Só falta um clique",
   "body": "Alguém informou este endereço em {appDomain}. Confirme e você recebe o diário de desenvolvimento {sending, select, available {a partir da próxima edição} other {desde a primeira edição, que está a caminho}}: as novidades, as decisões por trás delas e as tentativas que não deram certo. Se não foi você, é só apagar este e-mail: não vamos escrever de novo.",
   "button": "Quero receber",
-  "footer": "O link só pode ser usado uma vez e expira em {hours, plural, one {# hora} other {# horas}}. Se algo parecer errado, fale com a gente:"
+  "footer": "O link só pode ser usado uma vez e expira em {hours, plural, one {# hora} other {# horas}}. Se algo parecer errado, fale com a gente:"
 }

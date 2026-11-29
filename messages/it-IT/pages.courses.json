@@ -10,12 +10,12 @@
       "title": "Stiamo registrando i primi corsi.",
       "body": "Non ci sono ancora corsi pubblicati. Iscriviti al diario di sviluppo qui sotto. {sending, select, available {Ti dirà il giorno in cui esce il primo corso.} other {L’invio è in arrivo; quando partirà, il diario di sviluppo ti dirà il giorno in cui esce il primo corso.}}"
     },
-    "lessons": "{count, plural, one {# lezione} other {# lezioni}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {Nessuna lezione gratuita} one {# lezione gratuita} other {# lezioni gratuite}}",
+    "lessons": "{count, plural, one {# lezione} other {# lezioni}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {Nessuna lezione gratuita} one {# lezione gratuita} other {# lezioni gratuite}}",
     "recorded": "{recorded, number} {total, plural, one {lezione pronta su #} other {lezioni pronte su #}}",
     "recordingNow": "In registrazione ora",
-    "progress": "{completed} di {total} completate",
+    "progress": "{completed, number} di {total, number} completate",
     "view": "Vai al corso"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Corsi",
     "curriculum": "Programma",
-    "progress": "{completed} lezioni completate su {total}",
+    "progress": "{completed, number} lezioni completate su {total, number}",
     "start": "Inizia il corso",
     "continue": "Continua con {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Cosa include",
-      "video": "{minutes, number} min di video",
-      "materials": "{count, plural, one {# download o link} other {# download e link}}",
+      "video": "{minutes, number} min di video",
+      "materials": "{count, plural, one {# download o link} other {# download e link}}",
       "captions": "Sottotitoli e trascrizioni",
       "progress": "Progressi salvati mentre guardi",
       "level": "Livello: {level}",
@@ -67,7 +67,7 @@
         "title": "Questa lezione è inclusa in {offer}",
         "body": "{offer} sblocca tutte le lezioni di tutti i corsi qui presenti e i tuoi progressi vengono salvati mentre guardi.",
         "cta": "Ottieni {offer}",
-        "price": "{offer} · {price} una tantum",
+        "price": "{offer} · {price} una tantum",
         "signIn": "Hai già {offer}? <link>Accedi</link>"
       },
       "confirm": {

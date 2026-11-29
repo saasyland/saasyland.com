@@ -15,8 +15,8 @@
   },
   "archive": {
     "title": "Alle Beiträge",
-    "count": "{count, plural, one {# Beitrag} other {# Beiträge}}",
-    "matches": "{count, plural, =0 {Keine Treffer} one {# Treffer} other {# Treffer}}",
+    "count": "{count, plural, one {# Beitrag} other {# Beiträge}}",
+    "matches": "{count, plural, =0 {Keine Treffer} one {# Treffer} other {# Treffer}}",
     "search": "Beiträge durchsuchen",
     "clearSearch": "Suche löschen",
     "sort": "Beiträge sortieren",
@@ -27,25 +27,25 @@
     },
     "topics": "Nach Thema filtern",
     "allTopics": "Alle Themen",
-    "topic": "{topic}, {count, plural, one {# Beitrag} other {# Beiträge}}",
+    "topic": "{topic}, {count, plural, one {# Beitrag} other {# Beiträge}}",
     "empty": "Kein Beitrag passt zu dieser Suche und diesem Thema. Versuch es mit weniger Wörtern oder einem anderen Thema.",
     "showAll": "Alle Beiträge anzeigen",
     "finder": "Beitrag finden",
     "filters": "Filter",
     "activeFilters": "Aktive Filter",
-    "activeCount": "{count, plural, one {# aktiv} other {# aktiv}}",
+    "activeCount": "{count, plural, one {# aktiv} other {# aktiv}}",
     "clearAll": "Alle zurücksetzen",
     "removeFilter": "{filter} entfernen",
-    "showResults": "{count, plural, =0 {Keine Beiträge} one {# Beitrag anzeigen} other {# Beiträge anzeigen}}",
-    "moreTopics": "Alle {count, number} Themen anzeigen",
-    "indexCount": "{shown, number} von {total, number}",
-    "showing": "{shown, number} von {total, number} angezeigt",
+    "showResults": "{count, plural, =0 {Keine Beiträge} one {# Beitrag anzeigen} other {# Beiträge anzeigen}}",
+    "moreTopics": "Alle {count, number} Themen anzeigen",
+    "indexCount": "{shown, number} von {total, number}",
+    "showing": "{shown, number} von {total, number} angezeigt",
     "loadMore": "Weitere Beiträge laden",
     "pageTitle": "{title}, Seite {page, number}",
     "pageHeading": "Alle Beiträge, Seite {page, number}",
-    "pageLead": "Seite {page, number} von {pages, number} des Archivs, die neuesten zuerst: insgesamt {total, plural, one {# Beitrag} other {# Beiträge}}.",
+    "pageLead": "Seite {page, number} von {pages, number} des Archivs, die neuesten zuerst: insgesamt {total, plural, one {# Beitrag} other {# Beiträge}}.",
     "pagination": "Archivseiten",
-    "pageOf": "Seite {page, number} von {pages, number}",
+    "pageOf": "Seite {page, number} von {pages, number}",
     "newer": "Neuere Beiträge",
     "older": "Ältere Beiträge"
   },
@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Gründer von SaaSy Land · Full-Stack-Softwareentwickler",
-      "bio": "Piotr ist Full-Stack-Softwareentwickler im Bereich Zahlungssysteme (ISO 20022) und Gründer von SaaSy Land, wo er das Starterkit entwickelt und darüber schreibt, wie man SaaS-Produkte mit TypeScript, React und Cloudflare in Produktion bringt. BSc (Hons) Computer Science, Durham University."
+      "role": "Gründer von SaaSy Land · Full-Stack-Softwareentwickler",
+      "bio": "Piotr ist Full-Stack-Softwareentwickler im Bereich Zahlungssysteme (ISO 20022) und Gründer von SaaSy Land, wo er das Starterkit entwickelt und darüber schreibt, wie man SaaS-Produkte mit TypeScript, React und Cloudflare in Produktion bringt. BSc (Hons) Computer Science, Durham University."
     }
   },
   "post": {
     "backToBlog": "Alle Beiträge",
     "contents": "Inhaltsverzeichnis",
-    "readingTime": "{minutes} Min. Lesezeit",
+    "readingTime": "{minutes, number} Min. Lesezeit",
     "published": "Veröffentlicht am <time>{date}</time>",
     "updated": "Aktualisiert am <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "Die SaaS-Basis, die dein KI‑Agent nicht kaputtmacht",
-      "body": "Authentifizierung in deiner eigenen Datenbank, E-Mails, ein Adminbereich und {languages, plural, one {# Sprache} other {# Sprachen}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas davon kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln. {generation, select, available {Die CLI schreibt all das als reinen Code im Stack deiner Wahl.} other {Sobald die Projektgenerierung kommt, schreibt die CLI daraus reinen Code im Stack deiner Wahl.}}",
+      "body": "Authentifizierung in deiner eigenen Datenbank, E-Mails, ein Adminbereich und {languages, plural, one {# Sprache} other {# Sprachen}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas davon kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln. {generation, select, available {Die CLI schreibt all das als reinen Code im Stack deiner Wahl.} other {Sobald die Projektgenerierung kommt, schreibt die CLI daraus reinen Code im Stack deiner Wahl.}}",
       "primary": "Preise ansehen",
       "secondary": "Zur Dokumentation"
     },
@@ -95,7 +95,7 @@
       }
     },
     "rail": "Alle Beiträge",
-    "allPosts": "{count, plural, one {# Beitrag ansehen} other {Alle # Beiträge ansehen}}"
+    "allPosts": "{count, plural, one {# Beitrag ansehen} other {Alle # Beiträge ansehen}}"
   },
   "headStart": {
     "columns": {
@@ -103,7 +103,7 @@
       "layers": "Template-Ebene",
       "hours": "Stunden von Hand, Senior"
     },
-    "hours": "{low, number} bis {high, number}",
+    "hours": "{low, number} bis {high, number}",
     "total": "Standard-Stack",
     "rows": {
       "toolchain": "Toolchain: Formatter, typbewusstes Linting, Git-Hooks, Commit-Nachrichten, Vitest-Projekte und Playwright",

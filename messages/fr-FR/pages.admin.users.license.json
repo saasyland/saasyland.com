@@ -24,17 +24,17 @@
   },
   "refund": {
     "refundable": "Remboursable jusqu’au {date}. Le consentement à la fourniture immédiate a été donné, la CLI n’a encore téléchargé aucun modèle avec cette licence et aucune leçon payante n’a encore été ouverte.",
-    "statutoryWithdrawal": "Rétractation possible jusqu’au {date}. Aucun consentement à la fourniture immédiate n’a été enregistré : une rétractation reste donc possible dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat, que la licence ait été utilisée ou non.",
+    "statutoryWithdrawal": "Rétractation possible jusqu’au {date}. Aucun consentement à la fourniture immédiate n’a été enregistré : une rétractation reste donc possible dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat, que la licence ait été utilisée ou non.",
     "used": "Non remboursable. Le consentement à la fourniture immédiate a été donné, et {via, select, lesson {une leçon payante a été ouverte} other {la CLI a téléchargé des modèles avec cette licence}} le {date}.",
-    "expired": "Non remboursable. Le délai de remboursement de {days, plural, one {# jour} other {# jours}} a pris fin le {date}.",
+    "expired": "Non remboursable. Le délai de remboursement de {days, plural, one {# jour} other {# jours}} a pris fin le {date}.",
     "inactive": "Sans objet, car cette licence n’est plus active."
   },
-  "machines": "{count, plural, one {# machine} other {# machines}}",
+  "machines": "{count, plural, one {# machine} other {# machines}}",
   "activations": {
     "title": "Machines en service",
     "header": "Machines",
-    "count": "{used} sur {limit, plural, one {# machine} other {# machines}} en service",
-    "unlimited": "{used, plural, one {# machine} other {# machines}} en service, sans limite",
+    "count": "{used, number} sur {limit, plural, one {# machine} other {# machines}} en service",
+    "unlimited": "{used, plural, one {# machine} other {# machines}} en service, sans limite",
     "none": "Aucune machine n’a encore activé cette licence.",
     "noKey": "Polar n’a pas encore émis de clé pour cette licence.",
     "noKeyShort": "Pas encore de clé",
@@ -69,10 +69,10 @@
       "public": "Numéro de commande et e-mail, sans connexion"
     },
     "eligibility": {
-      "statutoryWithdrawal": "Rétractation possible. Aucun consentement à la fourniture immédiate n’a été enregistré, et la déclaration est arrivée dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat.",
-      "refundable": "Remboursable. Le consentement à la fourniture immédiate avait été donné, et à l’arrivée de la déclaration, dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat, la CLI n’avait téléchargé aucun modèle avec cette licence et aucune leçon payante n’avait été ouverte.",
+      "statutoryWithdrawal": "Rétractation possible. Aucun consentement à la fourniture immédiate n’a été enregistré, et la déclaration est arrivée dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat.",
+      "refundable": "Remboursable. Le consentement à la fourniture immédiate avait été donné, et à l’arrivée de la déclaration, dans un délai de {days, plural, one {# jour} other {# jours}} après l’achat, la CLI n’avait téléchargé aucun modèle avec cette licence et aucune leçon payante n’avait été ouverte.",
       "used": "Non remboursable. Le consentement à la fourniture immédiate avait été donné, et la CLI avait téléchargé des modèles avec cette licence ou une leçon payante avait été ouverte avant l’arrivée de la déclaration.",
-      "expired": "Non remboursable. La déclaration est arrivée après le délai de remboursement de {days, plural, one {# jour} other {# jours}}.",
+      "expired": "Non remboursable. La déclaration est arrivée après le délai de remboursement de {days, plural, one {# jour} other {# jours}}.",
       "unmatched": "Aucune licence active ne correspondait au numéro de commande indiqué."
     },
     "acknowledgement": {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
@@ -257,7 +258,7 @@ describe("lesson locks", () => {
   it("prices the offer on a paid lock, and lets a guest who has it sign in instead", async () => {
     await renderCourses({ data: GUEST_PAGE, path: "/courses/the-walkthrough/billing" })
 
-    const price = screen.getByText(withOffer(messages.lesson.locked.paid.price).replace("{price}", "$100"))
+    const price = screen.getByText(matchedText(withOffer(messages.lesson.locked.paid.price).replace("{price}", "$100")))
     expect(price).toBeVisible()
     expect(within(price.parentElement ?? document.body).getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",

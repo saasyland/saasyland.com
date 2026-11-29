@@ -25,20 +25,20 @@
     "options": {
       "search": "Шукати серед варіантів",
       "none": "Нічого не знайдено.",
-      "summary": "вибрано: {count}"
+      "summary": "вибрано: {count, number}"
     },
     "range": {
       "min": "Щонайменше",
       "max": "Щонайбільше",
-      "between": "{min} – {max}",
+      "between": "{min} – {max}",
       "atLeast": "щонайменше {min}",
       "atMost": "щонайбільше {max}"
     },
     "date": {
-      "last7Days": "Останні 7 днів",
-      "last30Days": "Останні 30 днів",
-      "last12Months": "Останні 12 місяців",
-      "between": "{from} – {to}",
+      "last7Days": "Останні 7 днів",
+      "last30Days": "Останні 30 днів",
+      "last12Months": "Останні 12 місяців",
+      "between": "{from} – {to}",
       "atLeast": "від {from}",
       "atMost": "до {to}"
     }
@@ -69,7 +69,7 @@
     "selectPage": "Вибрати всі рядки на цій сторінці",
     "selectRow": "Вибрати рядок",
     "region": "Вибрані рядки",
-    "count": "{count, plural, one {Вибрано # рядок} few {Вибрано # рядки} many {Вибрано # рядків} other {Вибрано # рядка}}",
+    "count": "{count, plural, one {Вибрано # рядок} few {Вибрано # рядки} many {Вибрано # рядків} other {Вибрано # рядка}}",
     "export": "Експортувати вибрані",
     "clear": "Скасувати вибір"
   },
@@ -81,8 +81,8 @@
   },
   "pagination": {
     "rowsPerPage": "Рядків на сторінці",
-    "range": "{from}–{to} з {total}",
-    "page": "Сторінка {current} з {total}",
+    "range": "{from, number}–{to, number} з {total, number}",
+    "page": "Сторінка {current, number} з {total, number}",
     "first": "Перша сторінка",
     "previous": "Попередня сторінка",
     "next": "Наступна сторінка",
@@ -94,6 +94,6 @@
   "rows": {
     "header": "Порядок",
     "handle": "Перетягніть або скористайтеся стрілками, щоб змінити порядок",
-    "moved": "Переміщено на позицію {position} з {total}."
+    "moved": "Переміщено на позицію {position, number} з {total, number}."
   }
 }

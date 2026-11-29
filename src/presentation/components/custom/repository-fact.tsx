@@ -197,6 +197,7 @@ import {
   CHECKOUT_CONFIRMATION_POLL_MS,
   CHECKOUT_CONFIRMATION_TIMEOUT_MS,
 } from "~/src/presentation/components/custom/billing/checkout-confirmation"
+import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
@@ -497,10 +498,10 @@ const TABLES = {
       [flowFeature(feature), id, { text: outcome }, { text: reason }, { text: tests.join(LINE_SEPARATOR) }] as const,
   ),
   moduleUseCases: moduleTables.modules,
-  noBreakSpaces: I18N.SUPPORTED_LOCALES.flatMap((locale) => {
+  noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
     const { after, before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
 
-    return after.length + before.length > 0 ? [[locale, before, after] as const] : []
+    return [locale, before, after] as const
   }),
   permissionChecks: moduleTables.permissions,
   pppTiers: PPP_TIERS.map(({ countries, multiplier }) => [multiplier, countries] as const),
@@ -539,18 +540,18 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
   const format = useFormatter()
 
   if (typeof value === "number") {
-    return <>{format.number(value, unit && UNIT_FORMATS[unit])}</>
+    return <span className="whitespace-nowrap">{format.number(value, unit && UNIT_FORMATS[unit])}</span>
   }
 
   if (typeof value === "string") {
-    return <code>{value}</code>
+    return <InlineCode>{value}</InlineCode>
   }
 
-  return <>{format.list(value.map((item) => <code key={item}>{item}</code>))}</>
+  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
 }
 
 const CellCode = ({ value }: { readonly value: string }): JSX.Element => (
-  <code className={cn({ "whitespace-nowrap": !value.includes(WORD_SEPARATOR) })}>{value}</code>
+  <InlineCode className={cn({ "whitespace-nowrap": !value.includes(WORD_SEPARATOR) })}>{value}</InlineCode>
 )
 
 const LabelValue = ({ label, values }: Label): JSX.Element => {

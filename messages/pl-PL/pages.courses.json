@@ -10,12 +10,12 @@
       "title": "Pierwsze kursy są właśnie nagrywane.",
       "body": "Nie opublikowano jeszcze żadnego kursu. Zapisz się poniżej na dziennik prac. {sending, select, available {Da Ci znać w dniu publikacji pierwszego kursu.} other {Jego wysyłka jest w przygotowaniu; gdy ruszy, dziennik prac da Ci znać w dniu publikacji pierwszego kursu.}}"
     },
-    "lessons": "{count, plural, one {# lekcja} few {# lekcje} many {# lekcji} other {# lekcji}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {Brak darmowych lekcji} one {# darmowa lekcja} few {# darmowe lekcje} many {# darmowych lekcji} other {# darmowej lekcji}}",
-    "recorded": "Gotowe lekcje: {recorded, number} z {total, plural, one {#} few {#} many {#} other {#}}",
+    "lessons": "{count, plural, one {# lekcja} few {# lekcje} many {# lekcji} other {# lekcji}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {Brak darmowych lekcji} one {# darmowa lekcja} few {# darmowe lekcje} many {# darmowych lekcji} other {# darmowej lekcji}}",
+    "recorded": "Gotowe lekcje: {recorded, number} z {total, plural, one {#} few {#} many {#} other {#}}",
     "recordingNow": "Trwa nagrywanie",
-    "progress": "Ukończono {completed} z {total}",
+    "progress": "Ukończono {completed, number} z {total, number}",
     "view": "Zobacz kurs"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Kursy",
     "curriculum": "Program",
-    "progress": "Ukończono {completed} z {total} lekcji",
+    "progress": "Ukończono {completed, number} z {total, number} lekcji",
     "start": "Zacznij kurs",
     "continue": "Kontynuuj: {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Co zawiera kurs",
-      "video": "{minutes, number} min wideo",
-      "materials": "{count, plural, one {# plik lub link} few {# pliki i linki} many {# plików i linków} other {# pliku i linku}}",
+      "video": "{minutes, number} min wideo",
+      "materials": "{count, plural, one {# plik lub link} few {# pliki i linki} many {# plików i linków} other {# pliku i linku}}",
       "captions": "Napisy i transkrypcje",
       "progress": "Postęp zapisuje się w trakcie oglądania",
       "level": "Poziom: {level}",
@@ -67,7 +67,7 @@
         "title": "Ta lekcja jest w pakiecie {offer}",
         "body": "Pakiet {offer} odblokowuje wszystkie lekcje we wszystkich kursach, a postęp zapisuje się w trakcie oglądania.",
         "cta": "Wybierz pakiet {offer}",
-        "price": "Pakiet {offer} · {price} jednorazowo",
+        "price": "Pakiet {offer} · {price} jednorazowo",
         "signIn": "Masz już pakiet {offer}? <link>Zaloguj się</link>"
       },
       "confirm": {

@@ -15,7 +15,7 @@
       "label": "Language",
       "search": "Find a language",
       "noMatch": "No language matches.",
-      "progress": "{complete} of {total} languages complete",
+      "progress": "{complete, number} of {total, number} languages complete",
       "states": {
         "complete": "Complete",
         "partial": "Partly translated",
@@ -29,7 +29,7 @@
         "title": "All languages",
         "description": "Fill in one field in every language, side by side. Changes stay in the form until you save it.",
         "fields": "Fields",
-        "missing": "{count, plural, =0 {all filled in} other {# missing}}",
+        "missing": "{count, plural, =0 {all filled in} other {# missing}}",
         "search": "Find a language",
         "missingOnly": "Missing only",
         "done": "Done"
@@ -47,7 +47,7 @@
       "searching": "Searching…",
       "empty": "Nothing matches “{query}”.",
       "emptyHint": "Try a name, an email address, an order ID or a course title.",
-      "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+      "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
       "keys": {
         "navigate": "to move",
         "open": "to open",

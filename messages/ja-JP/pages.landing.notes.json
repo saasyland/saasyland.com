@@ -1,7 +1,7 @@
 {
   "title": "技術的な根拠を、公開しています。",
   "cta": "すべての投稿",
-  "readingTime": "読了目安：{minutes}分",
+  "readingTime": "読了目安：{minutes, number}分",
   "latest": "新着",
   "read": "記事を読む"
 }

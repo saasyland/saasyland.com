@@ -36,7 +36,7 @@
     "qrCode": "Code QR pour votre application d’authentification",
     "manualKey": "Impossible de le scanner ? Saisissez plutôt cette clé de configuration",
     "copyKey": "Copier la clé de configuration",
-    "code": "Code à 6 chiffres de l’application",
+    "code": "Code à 6 chiffres de l’application",
     "verify": "Vérifier et activer",
     "setupError": "Nous n’avons pas pu lancer la configuration. Réessayez.",
     "enabled": "L’authentification à deux facteurs est activée.",
@@ -96,7 +96,7 @@
     "revoked": "Cet appareil est déconnecté.",
     "othersRevoked": "Tous les autres appareils sont déconnectés.",
     "noOthers": "Aucun autre appareil n’est connecté.",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "Supprimer le compte",
@@ -108,6 +108,6 @@
     "password": "Mot de passe actuel",
     "cancel": "Annuler",
     "send": "M’envoyer le lien par e-mail",
-    "sent": "Nous avons envoyé un lien de confirmation à {email}. Il est valable {hours, plural, one {# heure} other {# heures}}."
+    "sent": "Nous avons envoyé un lien de confirmation à {email}. Il est valable {hours, plural, one {# heure} other {# heures}}."
   }
 }

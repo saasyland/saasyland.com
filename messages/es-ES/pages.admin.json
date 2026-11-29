@@ -15,7 +15,7 @@
       "label": "Idioma",
       "search": "Buscar un idioma",
       "noMatch": "Ningún idioma coincide.",
-      "progress": "{complete} de {total} idiomas completos",
+      "progress": "{complete, number} de {total, number} idiomas completos",
       "states": {
         "complete": "Completo",
         "partial": "Traducido en parte",
@@ -29,7 +29,7 @@
         "title": "Todos los idiomas",
         "description": "Rellena un campo en todos los idiomas, uno junto a otro. Los cambios se quedan en el formulario hasta que lo guardes.",
         "fields": "Campos",
-        "missing": "{count, plural, =0 {todos rellenos} one {# sin rellenar} other {# sin rellenar}}",
+        "missing": "{count, plural, =0 {todos rellenos} one {# sin rellenar} other {# sin rellenar}}",
         "search": "Buscar un idioma",
         "missingOnly": "Solo los que faltan",
         "done": "Listo"
@@ -47,7 +47,7 @@
       "searching": "Buscando…",
       "empty": "No hay resultados para «{query}».",
       "emptyHint": "Prueba con un nombre, un correo electrónico, un ID de pedido o el título de un curso.",
-      "results": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+      "results": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
       "keys": {
         "navigate": "moverse",
         "open": "abrir",

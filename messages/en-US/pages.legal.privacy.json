@@ -4,7 +4,7 @@
     "description": "How SaaSy Land handles account, payment, newsletter, and technical data, and how to exercise your privacy rights."
   },
   "title": "Privacy Policy.",
-  "lastUpdated": "Last updated 22 November 2026",
+  "lastUpdated": "Last updated 22 November 2026",
   "description": "How SaaSy Land handles account, payment, newsletter, and technical data, and how to exercise your privacy rights.",
   "sections": {
     "controller": {
@@ -33,7 +33,7 @@
     },
     "cookies": {
       "title": "Cookies and local storage.",
-      "body": "Essential authentication cookies keep you signed in and support account security. The saasyland.com_locale cookie remembers the language associated with the pages you visit, saasyland.com_theme remembers your theme, sidebar_state remembers for {sidebarDays, plural, one {# day} other {# days}} whether the workspace sidebar is open, and regional_pricing remembers whether you turned off a regional price offer. These functions support the service and your choices.\n\n{program, select, available {If you open an affiliate link, which carries a parameter such as ?via=, Affonso's script loads for that visit only. It stores the affonso_referral cookie and a visitor identifier in local storage for {cookieDays} days, so the affiliate who recommended us is credited if you buy. The script is not loaded on any other visit.} other {Our affiliate programme has not opened yet, so Affonso's script is not loaded on any visit. Once it opens, an affiliate link, which carries a parameter such as ?via=, will load it for that visit only; it will store the affonso_referral cookie and a visitor identifier in local storage for {cookieDays} days, so the affiliate who recommended us is credited if you buy.}}\n\nThe application does not add advertising trackers or analytics cookies. External sign-in and payment services have their own storage practices. Blocking essential cookies may prevent sign-in or language preferences from working."
+      "body": "Essential authentication cookies keep you signed in and support account security. The saasyland.com_locale cookie remembers the language associated with the pages you visit, saasyland.com_theme remembers your theme, sidebar_state remembers for {sidebarDays, plural, one {# day} other {# days}} whether the workspace sidebar is open, and regional_pricing remembers whether you turned off a regional price offer. These functions support the service and your choices.\n\n{program, select, available {If you open an affiliate link, which carries a parameter such as ?via=, Affonso's script loads for that visit only. It stores the affonso_referral cookie and a visitor identifier in local storage for {cookieDays, number} days, so the affiliate who recommended us is credited if you buy. The script is not loaded on any other visit.} other {Our affiliate programme has not opened yet, so Affonso's script is not loaded on any visit. Once it opens, an affiliate link, which carries a parameter such as ?via=, will load it for that visit only; it will store the affonso_referral cookie and a visitor identifier in local storage for {cookieDays, number} days, so the affiliate who recommended us is credited if you buy.}}\n\nThe application does not add advertising trackers or analytics cookies. External sign-in and payment services have their own storage practices. Blocking essential cookies may prevent sign-in or language preferences from working."
     },
     "rights": {
       "title": "Your choices and rights.",

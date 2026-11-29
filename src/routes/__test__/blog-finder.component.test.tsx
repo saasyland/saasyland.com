@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { renderBlog, section, useBlogTestEnvironment } from "~/src/routes/__test__/fixtures/blog-router"
 
@@ -117,7 +118,7 @@ describe("the post finder beside the blog", () => {
       ...BLOG_TAGS.slice(0, BLOG_FINDER_TOPICS - 1).map((tag, index) => `${tags[tag]}${String(TOPIC_COUNT - index)}`),
       `${tags[chosen]}1`,
     ])
-    expect(finder().getByRole("radio", { name: `${tags[chosen]}, 1 post` })).toBeChecked()
+    expect(finder().getByRole("radio", { name: nameMatching(`${tags[chosen]}, 1 post`) })).toBeChecked()
   })
 
   it("opens every topic in a popover that closes on the topic the reader picks", async () => {
@@ -126,18 +127,19 @@ describe("the post finder beside the blog", () => {
 
     expect(within(finder().getByRole("radiogroup", { name: archive.topics })).getAllByRole("radio")).toHaveLength(BLOG_FINDER_TOPICS + 1)
 
-    await user.click(finder().getByRole("button", { name: `Show all ${String(TOPIC_COUNT)} topics` }))
+    const showAll = nameMatching(`Show all ${String(TOPIC_COUNT)} topics`)
+    await user.click(finder().getByRole("button", { name: showAll }))
 
     const popover = within(await screen.findByRole("dialog", { name: archive.topics }))
     expect(popover.getAllByRole("radio")).toHaveLength(TOPIC_COUNT + 1)
 
-    await user.click(popover.getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(popover.getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
     expect(router.state.location.search).toEqual({ tag: BLOG_TAG.PAYMENTS })
-    expect(finder().getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` })).toBeChecked()
+    expect(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) })).toBeChecked()
   })
 
   it("lists the active topic and sort as filters that each remove themselves", async () => {
@@ -190,7 +192,7 @@ describe("bringing the reader to the results", () => {
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
     const scrollIntoView = placeArchive(top)
 
-    await user.click(finder().getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" })
   })
@@ -200,7 +202,7 @@ describe("bringing the reader to the results", () => {
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
     const scrollIntoView = placeArchive(120)
 
-    await user.click(finder().getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
@@ -210,7 +212,7 @@ describe("bringing the reader to the results", () => {
     const router = await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
     archiveSection().removeAttribute("id")
 
-    await user.click(finder().getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ tag: BLOG_TAG.PAYMENTS })
@@ -223,25 +225,25 @@ describe("the filters sheet on small screens", () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}?tag=${BLOG_TAG.AUTH}`, posts: POSTS })
 
-    await user.click(finder().getByRole("button", { name: /^Filters.*1 active$/u }))
+    await user.click(finder().getByRole("button", { name: /^Filters.*1\sactive$/u }))
 
     const sheet = within(await screen.findByRole("dialog", { name: archive.filters }))
     expect(sheet.getByRole("radiogroup", { name: archive.sort })).toBeVisible()
     expect(sheet.queryByRole("button", { name: /topics$/u })).toBeNull()
 
-    await user.click(sheet.getByRole("radio", { name: `${tags[BLOG_TAG.PAYMENTS]}, 1 post` }))
+    await user.click(sheet.getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
     await user.click(sheet.getByRole("radio", { name: archive.sorts.updated }))
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ sort: BLOG_SORT.UPDATED, tag: BLOG_TAG.PAYMENTS })
     })
 
-    await user.click(sheet.getByRole("button", { name: "Show 1 post" }))
+    await user.click(sheet.getByRole("button", { name: nameMatching("Show 1 post") }))
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
-    expect(finder().getByRole("button", { name: /^Filters.*2 active$/u })).toBeVisible()
+    expect(finder().getByRole("button", { name: /^Filters.*2\sactive$/u })).toBeVisible()
   })
 
   it("clears every filter from the sheet and has nothing to clear afterwards", async () => {
@@ -256,7 +258,8 @@ describe("the filters sheet on small screens", () => {
       expect(router.state.location.searchStr).toBe("")
     })
     expect(sheet.getByRole("button", { name: archive.clearAll })).toBeDisabled()
-    expect(sheet.getByRole("button", { name: `Show ${String(POSTS.length)} posts` })).toBeVisible()
+    const showAll = nameMatching(`Show ${String(POSTS.length)} posts`)
+    expect(sheet.getByRole("button", { name: showAll })).toBeVisible()
   })
 })
 
@@ -284,7 +287,7 @@ describe("the post finder beside an archive page", () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}/page/2`, posts: POSTS })
 
-    await user.click(finder().getByRole("radio", { name: `${tags[BLOG_TAG.RELEASE]}, 1 post` }))
+    await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.RELEASE]}, 1 post`) }))
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)
@@ -297,7 +300,9 @@ describe("the post finder beside an archive page", () => {
     const router = await renderBlog({ locale: "en-US", path: `${ROUTES.BLOG.INDEX}/page/2`, posts: POSTS })
 
     await user.click(finder().getByRole("button", { name: archive.filters }))
-    await user.click(within(await screen.findByRole("dialog", { name: archive.filters })).getByRole("button", { name: "Show 3 posts" }))
+    await user.click(
+      within(await screen.findByRole("dialog", { name: archive.filters })).getByRole("button", { name: nameMatching("Show 3 posts") }),
+    )
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(ROUTES.BLOG.INDEX)

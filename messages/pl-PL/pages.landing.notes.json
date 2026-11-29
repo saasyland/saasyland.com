@@ -1,7 +1,7 @@
 {
   "title": "Argumenty na stole.",
   "cta": "Wszystkie wpisy",
-  "readingTime": "{minutes} min czytania",
+  "readingTime": "{minutes, number} min czytania",
   "latest": "Najnowsze",
   "read": "Przeczytaj wpis"
 }

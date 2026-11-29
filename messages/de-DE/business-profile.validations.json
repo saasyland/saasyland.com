@@ -1,10 +1,10 @@
 {
   "nameRequired": "Der Name des Unternehmens ist erforderlich.",
-  "nameMaxLength": "Der Name des Unternehmens darf höchstens {max} Zeichen lang sein.",
+  "nameMaxLength": "Der Name des Unternehmens darf höchstens {max, number} Zeichen lang sein.",
   "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
-  "emailMaxLength": "Die E-Mail-Adresse darf höchstens {max} Zeichen lang sein.",
-  "addressMaxLength": "Die Anschrift darf höchstens {max} Zeichen lang sein.",
+  "emailMaxLength": "Die E-Mail-Adresse darf höchstens {max, number} Zeichen lang sein.",
+  "addressMaxLength": "Die Anschrift darf höchstens {max, number} Zeichen lang sein.",
   "fileRequired": "Wähle eine Datei zum Hochladen aus.",
-  "logoTooLarge": "Wähle ein Bild unter {max} MB.",
+  "logoTooLarge": "Wähle ein Bild unter {max, number} MB.",
   "logoTypeUnsupported": "Diese Art von Bild kann kein Logo sein."
 }

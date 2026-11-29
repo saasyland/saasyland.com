@@ -37,7 +37,7 @@
     "tests": {
       "label": "Test files",
       "value": "{testFiles, number}",
-      "note": "In this site’s own source, plus {e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}}."
+      "note": "In this site’s own source, plus {e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}}."
     },
     "types": {
       "label": "Type safety",

@@ -9,8 +9,8 @@
       "spec": "{coverageThreshold, number}% code coverage"
     },
     "i18n": {
-      "title": "Sell in {languages, number} languages without a rewrite.",
-      "spec": "{languages, number} languages, every string translated"
+      "title": "Sell in {languages, number} languages without a rewrite.",
+      "spec": "{languages, number} languages, every string translated"
     },
     "edge": {
       "title": "Your architecture, not someone else's.",

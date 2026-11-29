@@ -5,6 +5,7 @@ import { createTranslator } from "use-intl"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import type * as RequestAccountDeletionUseCase from "~/src/modules/user/use-cases/request-account-deletion"
@@ -41,7 +42,7 @@ const t = createTranslator({
 
 const noticeText = (key: string): string => `What the ${key} notice says`
 
-const sentMessage = (email: string): string => t("sent", { email, hours: EMAIL_LINK_LIFETIME_HOURS })
+const sentMessage = (email: string): string => matchedText(t("sent", { email, hours: EMAIL_LINK_LIFETIME_HOURS }))
 
 const openDialog = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.start }))

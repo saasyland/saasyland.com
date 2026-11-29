@@ -15,8 +15,8 @@
   },
   "archive": {
     "title": "All posts",
-    "count": "{count, plural, one {# post} other {# posts}}",
-    "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
+    "count": "{count, plural, one {# post} other {# posts}}",
+    "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
     "search": "Search posts",
     "clearSearch": "Clear search",
     "sort": "Sort posts",
@@ -27,25 +27,25 @@
     },
     "topics": "Filter by topic",
     "allTopics": "All topics",
-    "topic": "{topic}, {count, plural, one {# post} other {# posts}}",
+    "topic": "{topic}, {count, plural, one {# post} other {# posts}}",
     "empty": "No post matches this search and topic. Try fewer words or another topic.",
     "showAll": "Show all posts",
     "finder": "Find a post",
     "filters": "Filters",
     "activeFilters": "Active filters",
-    "activeCount": "{count, plural, one {# active} other {# active}}",
+    "activeCount": "{count, plural, one {# active} other {# active}}",
     "clearAll": "Clear all",
     "removeFilter": "Remove {filter}",
-    "showResults": "{count, plural, =0 {No posts to show} one {Show # post} other {Show # posts}}",
-    "moreTopics": "Show all {count, number} topics",
-    "indexCount": "{shown, number} of {total, number}",
-    "showing": "Showing {shown, number} of {total, number}",
+    "showResults": "{count, plural, =0 {No posts to show} one {Show # post} other {Show # posts}}",
+    "moreTopics": "Show all {count, number} topics",
+    "indexCount": "{shown, number} of {total, number}",
+    "showing": "Showing {shown, number} of {total, number}",
     "loadMore": "Load more posts",
     "pageTitle": "{title}, page {page, number}",
     "pageHeading": "All posts, page {page, number}",
-    "pageLead": "Page {page, number} of {pages, number} of the archive, newest first: {total, plural, one {# post} other {# posts}} in all.",
+    "pageLead": "Page {page, number} of {pages, number} of the archive, newest first: {total, plural, one {# post} other {# posts}} in all.",
     "pagination": "Archive pages",
-    "pageOf": "Page {page, number} of {pages, number}",
+    "pageOf": "Page {page, number} of {pages, number}",
     "newer": "Newer posts",
     "older": "Older posts"
   },
@@ -61,20 +61,20 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Founder of SaaSy Land · Full-stack software engineer",
-      "bio": "Piotr is a full-stack software engineer working on payments systems (ISO 20022) and the founder of SaaSy Land, where he builds the starter kit and writes about shipping production SaaS with TypeScript, React and Cloudflare. BSc (Hons) Computer Science, Durham University."
+      "role": "Founder of SaaSy Land · Full-stack software engineer",
+      "bio": "Piotr is a full-stack software engineer working on payments systems (ISO 20022) and the founder of SaaSy Land, where he builds the starter kit and writes about shipping production SaaS with TypeScript, React and Cloudflare. BSc (Hons) Computer Science, Durham University."
     }
   },
   "post": {
     "backToBlog": "All posts",
     "contents": "Contents",
-    "readingTime": "{minutes} min read",
+    "readingTime": "{minutes, number} min read",
     "published": "Published <time>{date}</time>",
     "updated": "Updated <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
       "title": "The SaaS foundation your AI agent can’t break",
-      "body": "Auth on your own database, email, an admin console and {languages, plural, one {# locale} other {# locales}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks them, and an AGENTS.md tells your agent the rules. {generation, select, available {The CLI writes it all as plain code in the stack you choose.} other {Once project generation arrives, the CLI writes it as plain code in the stack you choose.}}",
+      "body": "Auth on your own database, email, an admin console and {languages, plural, one {# locale} other {# locales}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks them, and an AGENTS.md tells your agent the rules. {generation, select, available {The CLI writes it all as plain code in the stack you choose.} other {Once project generation arrives, the CLI writes it as plain code in the stack you choose.}}",
       "primary": "See pricing",
       "secondary": "Read the docs"
     },
@@ -95,7 +95,7 @@
       }
     },
     "rail": "All posts",
-    "allPosts": "See all {count, plural, one {# post} other {# posts}}"
+    "allPosts": "See all {count, plural, one {# post} other {# posts}}"
   },
   "headStart": {
     "columns": {
@@ -103,7 +103,7 @@
       "layers": "Template layer",
       "hours": "Senior hours, by hand"
     },
-    "hours": "{low, number} to {high, number}",
+    "hours": "{low, number} to {high, number}",
     "total": "Default stack",
     "rows": {
       "toolchain": "Toolchain: formatter, type-aware lint, Git hooks, commit messages, Vitest projects and Playwright",

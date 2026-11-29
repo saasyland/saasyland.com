@@ -10,12 +10,12 @@
       "title": "Перші курси саме записуються.",
       "body": "Курсів поки що не опубліковано. Підпишіться нижче на щоденник розробки. {sending, select, available {Він повідомить вам про перший курс у день його публікації.} other {Його розсилка ще готується; коли вона запрацює, щоденник розробки повідомить вам про перший курс у день його публікації.}}"
     },
-    "lessons": "{count, plural, one {# урок} few {# уроки} many {# уроків} other {# уроку}}",
-    "minutes": "{minutes, number} хв",
-    "previews": "{count, plural, =0 {Без безкоштовних уроків} one {# безкоштовний урок} few {# безкоштовні уроки} many {# безкоштовних уроків} other {# безкоштовного уроку}}",
-    "recorded": "Готово {recorded, number} з {total, plural, one {# уроку} few {# уроків} many {# уроків} other {# уроку}}",
+    "lessons": "{count, plural, one {# урок} few {# уроки} many {# уроків} other {# уроку}}",
+    "minutes": "{minutes, number} хв",
+    "previews": "{count, plural, =0 {Без безкоштовних уроків} one {# безкоштовний урок} few {# безкоштовні уроки} many {# безкоштовних уроків} other {# безкоштовного уроку}}",
+    "recorded": "Готово {recorded, number} з {total, plural, one {# уроку} few {# уроків} many {# уроків} other {# уроку}}",
     "recordingNow": "Триває запис",
-    "progress": "Завершено {completed} з {total}",
+    "progress": "Завершено {completed, number} з {total, number}",
     "view": "Переглянути курс"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Курси",
     "curriculum": "Програма",
-    "progress": "Завершено {completed} з {total} уроків",
+    "progress": "Завершено {completed, number} з {total, number} уроків",
     "start": "Почати курс",
     "continue": "Продовжити: {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "Що входить",
-      "video": "{minutes, number} хв відео",
-      "materials": "{count, plural, one {# файл або посилання} few {# файли й посилання} many {# файлів і посилань} other {# файлу й посилання}}",
+      "video": "{minutes, number} хв відео",
+      "materials": "{count, plural, one {# файл або посилання} few {# файли й посилання} many {# файлів і посилань} other {# файлу й посилання}}",
       "captions": "Субтитри та транскрипти",
       "progress": "Прогрес зберігається під час перегляду",
       "level": "Рівень: {level}",
@@ -67,7 +67,7 @@
         "title": "Цей урок входить до {offer}",
         "body": "{offer} відкриває всі уроки в усіх курсах тут, а ваш прогрес зберігається під час перегляду.",
         "cta": "Отримати {offer}",
-        "price": "{offer} · {price} одноразово",
+        "price": "{offer} · {price} одноразово",
         "signIn": "Уже маєте {offer}? <link>Увійдіть</link>"
       },
       "confirm": {

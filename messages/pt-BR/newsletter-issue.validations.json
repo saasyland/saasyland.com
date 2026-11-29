@@ -1,6 +1,6 @@
 {
   "defaultLocaleRequired": "Digite o texto em inglês; ele é usado nos idiomas sem tradução.",
   "translationIncomplete": "Escreva o assunto e o corpo neste idioma, ou deixe os dois em branco.",
-  "subjectTooLong": "O assunto pode ter no máximo {max} caracteres.",
-  "bodyTooLong": "O corpo pode ter no máximo {max} caracteres."
+  "subjectTooLong": "O assunto pode ter no máximo {max, number} caracteres.",
+  "bodyTooLong": "O corpo pode ter no máximo {max, number} caracteres."
 }

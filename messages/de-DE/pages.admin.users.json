@@ -101,7 +101,7 @@
   "profile": {
     "details": "Konto",
     "sessions": {
-      "activity": "Angemeldet am {signedIn, date, date} · aktiv {time}",
+      "activity": "Angemeldet am {signedIn, date, date} · aktiv {time}",
       "description": "Geräte, auf denen {name} angemeldet ist.",
       "empty": "Keine aktiven Sitzungen.",
       "feedback": {

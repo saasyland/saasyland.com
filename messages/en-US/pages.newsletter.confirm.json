@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "That link is spent.",
-    "body": "Confirmation links last {hours, plural, one {# hour} other {# hours}} and work once. This one has expired or has already been used, so the address is not confirmed yet.",
+    "body": "Confirmation links last {hours, plural, one {# hour} other {# hours}} and work once. This one has expired or has already been used, so the address is not confirmed yet.",
     "note": "Sign up again from the footer and a fresh link lands in your inbox in about a minute."
   },
   "error": {

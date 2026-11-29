@@ -6,7 +6,7 @@
   "invite": "Convidar usuário",
   "dialog": {
     "title": "Convidar um usuário",
-    "description": "Enviamos por e-mail um link para a pessoa criar a conta com esta função. O link vale por {days, plural, one {# dia} other {# dias}} e só uma vez.",
+    "description": "Enviamos por e-mail um link para a pessoa criar a conta com esta função. O link vale por {days, plural, one {# dia} other {# dias}} e só uma vez.",
     "email": "E-mail",
     "role": "Função",
     "language": "Idioma do e-mail",

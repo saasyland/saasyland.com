@@ -41,7 +41,7 @@ const question = (page: Page, label: string): Locator => configurator(page).getB
 
 const extras = (page: Page): Locator => configurator(page).getByRole("toolbar", { name: choices.extras.label, exact: true })
 
-const command = (page: Page): Locator => configurator(page).locator("code").first()
+const command = (page: Page): Locator => configurator(page).locator("code").filter({ hasText: "$" }).first()
 
 const rowsOf = async (options: Locator): Promise<number> =>
   new Set(await options.evaluateAll((radios) => radios.map((radio) => Math.round(radio.getBoundingClientRect().top)))).size

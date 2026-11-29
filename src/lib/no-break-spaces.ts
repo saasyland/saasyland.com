@@ -5,24 +5,30 @@ export interface NoBreakSpaceMarks {
   readonly before: readonly string[]
 }
 
-const NO_MARKS: NoBreakSpaceMarks = { after: [], before: [] }
+export const SEPARATOR_MARKS = ["·", "–", "—"] as const
+
+const SEPARATORS_ONLY: NoBreakSpaceMarks = { after: [], before: SEPARATOR_MARKS }
 
 export const NO_BREAK_SPACES = {
-  "de-DE": NO_MARKS,
-  "en-US": NO_MARKS,
-  "es-ES": NO_MARKS,
-  "fr-FR": { after: ["«"], before: [";", ":", "!", "?", "»"] },
-  "it-IT": NO_MARKS,
-  "ja-JP": NO_MARKS,
-  "pl-PL": NO_MARKS,
-  "pt-BR": NO_MARKS,
-  "uk-UA": NO_MARKS,
+  "de-DE": SEPARATORS_ONLY,
+  "en-US": SEPARATORS_ONLY,
+  "es-ES": SEPARATORS_ONLY,
+  "fr-FR": { after: ["«"], before: [...SEPARATOR_MARKS, ";", ":", "!", "?", "»"] },
+  "it-IT": SEPARATORS_ONLY,
+  "ja-JP": SEPARATORS_ONLY,
+  "pl-PL": SEPARATORS_ONLY,
+  "pt-BR": SEPARATORS_ONLY,
+  "uk-UA": SEPARATORS_ONLY,
 } as const satisfies Record<SupportedLocale, NoBreakSpaceMarks>
 
 const OTHER_SPACES = [
   { name: "U+0020", space: " " },
   { name: "U+202F", space: "\u202F" },
 ] as const
+
+const NUMBER_BEFORE_WORD = /(?<![\p{L}\p{N}\-.,:])\p{N}+(?:[.,:]\p{N}+)*[ \u202F]\p{L}+/gu
+
+const ABBREVIATION_BEFORE_NUMBER = /(?<![\p{L}\p{N}])\p{Lu}{2,}[ \u202F]\p{N}+/gu
 
 const problem = ({ locale, mark, name, side }: { locale: SupportedLocale; mark: string; name: string; side: string }): string =>
   `puts ${name} ${side} “${mark}” where ${locale} needs a no-break space, U+00A0`
@@ -38,3 +44,12 @@ export const noBreakSpaceProblems = ({ locale, text }: { locale: SupportedLocale
     placements.filter(({ sequence }) => text.includes(sequence(space))).map(({ mark, side }) => problem({ locale, mark, name, side })),
   )
 }
+
+export const numberSpaceProblems = (text: string): string[] => [
+  ...[...text.matchAll(NUMBER_BEFORE_WORD)].map(
+    ([sequence]) => `puts another space than U+00A0 in “${sequence}”, where a no-break space keeps the number with the word after it`,
+  ),
+  ...[...text.matchAll(ABBREVIATION_BEFORE_NUMBER)].map(
+    ([sequence]) => `puts another space than U+00A0 in “${sequence}”, where a no-break space keeps the abbreviation with its number`,
+  ),
+]

@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Ce lien n’est plus valable.",
-    "body": "Les liens de confirmation sont valables {hours, plural, one {# heure} other {# heures}} et ne fonctionnent qu’une fois. Celui-ci a expiré ou a déjà servi : l’adresse n’est donc pas encore confirmée.",
+    "body": "Les liens de confirmation sont valables {hours, plural, one {# heure} other {# heures}} et ne fonctionnent qu’une fois. Celui-ci a expiré ou a déjà servi : l’adresse n’est donc pas encore confirmée.",
     "note": "Abonnez-vous de nouveau depuis le pied de page : un nouveau lien arrivera dans votre boîte de réception en une minute environ."
   },
   "error": {

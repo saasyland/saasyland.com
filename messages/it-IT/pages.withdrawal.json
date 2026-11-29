@@ -5,7 +5,7 @@
   },
   "title": "Recedere da un contratto.",
   "description": "Comunicaci qui che recedi da un contratto concluso con SaaSy Land su questo sito, come l’acquisto di una licenza. Non devi indicare alcun motivo.",
-  "rights": "I consumatori nell’UE possono recedere entro {days} giorni dall’acquisto. Per i contenuti digitali, il diritto di recesso si estingue non appena inizia la fornitura, se hai chiesto la fornitura immediata e hai preso atto che lo avresti perso, cosa che fai con la casella nella pagina di pagamento di Polar. Entro gli stessi {days} giorni, inoltre, rimborsiamo per intero un acquisto prima del suo primo utilizzo. In ogni caso puoi inviare una dichiarazione di recesso: verifichiamo l’ordine e ti rispondiamo. La <refunds>Politica sui rimborsi</refunds> spiega i dettagli.",
+  "rights": "I consumatori nell’UE possono recedere entro {days, number} giorni dall’acquisto. Per i contenuti digitali, il diritto di recesso si estingue non appena inizia la fornitura, se hai chiesto la fornitura immediata e hai preso atto che lo avresti perso, cosa che fai con la casella nella pagina di pagamento di Polar. Entro gli stessi {days, number} giorni, inoltre, rimborsiamo per intero un acquisto prima del suo primo utilizzo. In ogni caso puoi inviare una dichiarazione di recesso: verifichiamo l’ordine e ti rispondiamo. La <refunds>Politica sui rimborsi</refunds> spiega i dettagli.",
   "account": "Hai effettuato l’accesso? Nella <license>pagina della tua licenza</license> i tuoi dati sono già compilati.",
   "form": {
     "title": "Dichiarazione di recesso online.",
@@ -28,16 +28,16 @@
       "reference": "Numero d’ordine",
       "email": "Email per l’avviso di ricevimento"
     },
-    "next": "Verifichiamo l’ordine e ti rispondiamo via email. Se si applica il diritto di recesso o il nostro rimborso completo prima del primo utilizzo, ti rimborsiamo il pagamento tramite Polar sul metodo di pagamento originale entro e non oltre {days} giorni dal ricevimento del tuo recesso, e la chiave di licenza smette di funzionare."
+    "next": "Verifichiamo l’ordine e ti rispondiamo via email. Se si applica il diritto di recesso o il nostro rimborso completo prima del primo utilizzo, ti rimborsiamo il pagamento tramite Polar sul metodo di pagamento originale entro e non oltre {days, number} giorni dal ricevimento del tuo recesso, e la chiave di licenza smette di funzionare."
   },
   "card": {
     "title": "Recesso",
-    "contract": "Licenza {tier} · ordine {reference} · acquistata il {date}",
+    "contract": "Licenza {tier} · ordine {reference} · acquistata il {date}",
     "terms": {
       "statutoryWithdrawal": "Puoi recedere da questo acquisto fino al {date} senza indicarne il motivo, e te lo rimborsiamo per intero.",
       "refundable": "Al momento del pagamento hai chiesto la fornitura immediata, quindi il diritto di recesso si è estinto quando è stata emessa la tua chiave di licenza. Non hai ancora utilizzato l’acquisto, quindi un recesso fino al {date} ti dà comunque diritto a un rimborso completo secondo la Politica sui rimborsi.",
       "used": "Al momento del pagamento hai chiesto la fornitura immediata, quindi il diritto di recesso si è estinto quando è stata emessa la tua chiave di licenza, e hai utilizzato l’acquisto per la prima volta il {date}, quando {via, select, lesson {hai aperto una lezione a pagamento} other {la CLI ha scaricato modelli con la tua chiave di licenza}}. Puoi comunque inviare una dichiarazione di recesso, e ti risponderemo.",
-      "expired": "Il periodo di recesso di {days} giorni è terminato il {date}. Puoi comunque inviare una dichiarazione di recesso, e ti risponderemo."
+      "expired": "Il periodo di recesso di {days, number} giorni è terminato il {date}. Puoi comunque inviare una dichiarazione di recesso, e ti risponderemo."
     },
     "received": "Abbiamo ricevuto la tua dichiarazione di recesso il {submittedAt}. Ti risponderemo via email.",
     "open": "Recedere dal contratto qui"

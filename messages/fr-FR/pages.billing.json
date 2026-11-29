@@ -25,10 +25,10 @@
     "title": "Abonnements",
     "description": "Des abonnements qui se renouvellent jusqu’à leur résiliation. Modifiez ou résiliez un abonnement dans « Gérer la facturation ».",
     "price": {
-      "day": "{count, plural, one {{price} par jour} other {{price} tous les # jours}}",
-      "week": "{count, plural, one {{price} par semaine} other {{price} toutes les # semaines}}",
-      "month": "{count, plural, one {{price} par mois} other {{price} tous les # mois}}",
-      "year": "{count, plural, one {{price} par an} other {{price} tous les # ans}}"
+      "day": "{count, plural, one {{price} par jour} other {{price} tous les # jours}}",
+      "week": "{count, plural, one {{price} par semaine} other {{price} toutes les # semaines}}",
+      "month": "{count, plural, one {{price} par mois} other {{price} tous les # mois}}",
+      "year": "{count, plural, one {{price} par an} other {{price} tous les # ans}}"
     },
     "renews": "Se renouvelle le {date, date, date}",
     "ends": "Prend fin le {date, date, date}",

@@ -11,14 +11,14 @@
   },
   "pending": {
     "title": "Confira sua caixa de entrada",
-    "description": "Enviamos um e-mail para <address>{email}</address>. Abra o link e continue de onde parou. O link vale por {hours, plural, one {# hora} other {# horas}}. Se ele não estiver na caixa de entrada, confira a pasta de spam.",
-    "unverified": "Seu endereço de e-mail ainda não foi confirmado, então enviamos um novo link para <address>{email}</address>. Abra-o e continue de onde parou. O link vale por {hours, plural, one {# hora} other {# horas}}. Se ele não estiver na caixa de entrada, confira a pasta de spam.",
-    "askEmail": "Digite o e-mail da sua conta e enviaremos um link para confirmá-lo. O link vale por {hours, plural, one {# hora} other {# horas}}.",
+    "description": "Enviamos um e-mail para <address>{email}</address>. Abra o link e continue de onde parou. O link vale por {hours, plural, one {# hora} other {# horas}}. Se ele não estiver na caixa de entrada, confira a pasta de spam.",
+    "unverified": "Seu endereço de e-mail ainda não foi confirmado, então enviamos um novo link para <address>{email}</address>. Abra-o e continue de onde parou. O link vale por {hours, plural, one {# hora} other {# horas}}. Se ele não estiver na caixa de entrada, confira a pasta de spam.",
+    "askEmail": "Digite o e-mail da sua conta e enviaremos um link para confirmá-lo. O link vale por {hours, plural, one {# hora} other {# horas}}.",
     "send": "Reenviar o link"
   },
   "invalid": {
     "title": "Este link não funciona mais",
-    "description": "Ele expirou ou já foi usado. Enviaremos um novo para <address>{email}</address>, válido por {hours, plural, one {# hora} other {# horas}}.",
+    "description": "Ele expirou ou já foi usado. Enviaremos um novo para <address>{email}</address>, válido por {hours, plural, one {# hora} other {# horas}}.",
     "askEmail": "Ele expirou ou já foi usado. Digite o e-mail da sua conta e enviaremos um novo.",
     "send": "Enviar um novo link"
   },

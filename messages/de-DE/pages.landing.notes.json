@@ -1,7 +1,7 @@
 {
   "title": "Die technischen Argumente, öffentlich nachlesbar.",
   "cta": "Alle Beiträge",
-  "readingTime": "{minutes} Min. Lesezeit",
+  "readingTime": "{minutes, number} Min. Lesezeit",
   "latest": "Neu",
   "read": "Beitrag lesen"
 }

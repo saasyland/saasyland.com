@@ -20,6 +20,8 @@ import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/us
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { cn } from "~/src/lib/cn"
 
 import {
@@ -69,7 +71,9 @@ const AttachmentDetail = ({ attachment }: { readonly attachment: Attachment }): 
 
   return (
     <span className="truncate font-mono">
-      {attachment.fileName} · {fileSize(attachment.sizeBytes)}
+      {attachment.fileName}
+      {TEXT_SEPARATOR}
+      {fileSize(attachment.sizeBytes)}
     </span>
   )
 }

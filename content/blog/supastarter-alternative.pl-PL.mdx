@@ -93,7 +93,7 @@ faq:
 
 Uczciwe porównanie dwóch płatnych zestawów startowych SaaS dla Reacta, napisane dla kogoś, kto stoi przed decyzją o zakupie. Omawia:
 
-1. Co Supastarter naprawdę robi lepiej – na samym początku i bez wykrętów.
+1. Co Supastarter naprawdę robi lepiej – na samym początku i bez wykrętów.
 2. Jedną decyzję architektoniczną, która je różni i która zapada, zanim wpiszesz pierwsze polecenie.
 3. Dlaczego aktualizacje przez upstream w Gicie przez dwa lata stają się coraz trudniejsze, a nie łatwiejsze.
 4. Testy E2E a wymuszany próg pokrycia i dlaczego to nie to samo.
@@ -179,7 +179,7 @@ Prawdą są wtedy trzy rzeczy, które wynikają ze struktury, a nie z czyjejkolw
 
 **Scalenie działa na zasadzie wszystko albo nic na poziomie commita.** Aktualizacja zawiera poprawkę bezpieczeństwa w uwierzytelnianiu i nowy projekt strony ustawień, którą masz już przeprojektowaną. Pierwszą chcesz, drugiego nie, a Git nie pomoże ich rozdzielić.
 
-Alternatywa to nie magia i chcę być tu precyzyjny. Generator nie likwiduje pracy przy aktualizacjach. Zmienia jej charakter: ponieważ narzędzie zapisało, które moduły wygenerowano, aktualizację można wyrazić jako diff dokładnie dla tych modułów, względem punktu odniesienia zgodnego z tym, co faktycznie trafiło do projektu. Możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać go ze swoim. To czytelna operacja. Scalanie osiemnastomiesięcznego forka monorepo z czterema aplikacjami – już nie. CLI SaaSy Land rezerwuje do tego polecenie `update`; nie jest jeszcze dostępne, a `saasyland.json` w każdym wygenerowanym projekcie już zapisuje odpowiedzi, z których można go wygenerować ponownie.
+Alternatywa to nie magia i chcę być tu precyzyjny. Generator nie likwiduje pracy przy aktualizacjach. Zmienia jej charakter: ponieważ narzędzie zapisało, które moduły wygenerowano, aktualizację można wyrazić jako diff dokładnie dla tych modułów, względem punktu odniesienia zgodnego z tym, co faktycznie trafiło do projektu. Możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać go ze swoim. To czytelna operacja. Scalanie osiemnastomiesięcznego forka monorepo z czterema aplikacjami – już nie. CLI SaaSy Land rezerwuje do tego polecenie `update`; nie jest jeszcze dostępne, a `saasyland.json` w każdym wygenerowanym projekcie już zapisuje odpowiedzi, z których można go wygenerować ponownie.
 
 <Callout type="info" title="Uczciwe zastrzeżenie">
 
@@ -267,7 +267,7 @@ To dobry produkt z prawdziwymi klientami i nie przyniesie Ci wstydu.
 
 ## Kto powinien wybrać raczej ten produkt
 
-Kup go, jeśli chcesz repozytorium zawierające tylko kod, o który prosisz – a właśnie to zapisuje CLI, według opcji dostępnych dziś w konfiguratorze. Jeśli próg pokrycia na poziomie <RepositoryFact name="coverageThreshold" />% to coś, co naprawdę będziesz utrzymywać, bo dla kogoś, kto wyłączy go w drugim tygodniu, nie ma żadnej wartości. Jeśli zależy Ci na jasnym podziale kodu według funkcji, kontrolach uwzględniających typy i testach skupionych na zachowaniu. Jeśli Twój zespół ma więcej niż jedną osobę, bo już klucz pakietu Podstawa działa na <ActivationLimit tier="core" /> urządzeniach, a plan Solo w Supastarterze ma jedno stanowisko. Jeśli chcesz zmieniać bibliotekę UI albo framework między projektami bez kupowania kolejnej licencji: CLI przyjmuje bibliotekę UI i framework każdego projektu jako odpowiedzi, na początek React i TanStack Start, a Next.js, React Router, Angular z Analogiem albo Angular SSR, Vue z Nuxtem, Svelte ze SvelteKitem oraz Solid z SolidStartem albo TanStack Start są w przygotowaniu. Jeśli chcesz sklep z przykładowymi produktami, kurs w subskrypcji, kreator stron albo wizualny edytor wpisów, które są tu w przygotowaniu jako opcjonalne dodatki, a tam nie ma ich w ofercie.
+Kup go, jeśli chcesz repozytorium zawierające tylko kod, o który prosisz – a właśnie to zapisuje CLI, według opcji dostępnych dziś w konfiguratorze. Jeśli próg pokrycia na poziomie <RepositoryFact name="coverageThreshold" />% to coś, co naprawdę będziesz utrzymywać, bo dla kogoś, kto wyłączy go w drugim tygodniu, nie ma żadnej wartości. Jeśli zależy Ci na jasnym podziale kodu według funkcji, kontrolach uwzględniających typy i testach skupionych na zachowaniu. Jeśli Twój zespół ma więcej niż jedną osobę, bo już klucz pakietu Podstawa działa na <ActivationLimit tier="core" /> urządzeniach, a plan Solo w Supastarterze ma jedno stanowisko. Jeśli chcesz zmieniać bibliotekę UI albo framework między projektami bez kupowania kolejnej licencji: CLI przyjmuje bibliotekę UI i framework każdego projektu jako odpowiedzi, na początek React i TanStack Start, a Next.js, React Router, Angular z Analogiem albo Angular SSR, Vue z Nuxtem, Svelte ze SvelteKitem oraz Solid z SolidStartem albo TanStack Start są w przygotowaniu. Jeśli chcesz sklep z przykładowymi produktami, kurs w subskrypcji, kreator stron albo wizualny edytor wpisów, które są tu w przygotowaniu jako opcjonalne dodatki, a tam nie ma ich w ofercie.
 
 I kup go, jeśli dużą część dnia pracujesz z agentami AI, bo wszystko, co napisałem wyżej o kontrolach uwzględniających typy, progu pokrycia i mniejszym repozytorium, jest warte więcej dla agenta niż dla Ciebie.
 
@@ -305,12 +305,12 @@ I kup go, jeśli dużą część dnia pracujesz z agentami AI, bo wszystko, co n
 
 ### Źródła
 
-- [Strona główna Supastartera](https://supastarter.dev/) – plany cenowe, liczba stanowisk, lista funkcji i liczba klientów
-- [Dokumentacja Supastartera](https://supastarter.dev/docs/nextjs) – struktura monorepo i cztery aplikacje
-- [Dokumentacja instalacji Supastartera](https://supastarter.dev/docs/nextjs/setup) – polecenie CLI i aktualizacje przez upstream w Gicie
-- [FAQ Supastartera](https://supastarter.dev/faq) – jedna wersja frameworka na licencję
-- [Lista zmian Supastartera](https://supastarter.dev/changelog) – kontrole uruchamiane w pull requestach
-- [Dokumentacja SaaSy Land](/docs) i [konfigurator](/#cli) – lista modułów i pytania generatora
-- Plik `vite.config.ts` w tym repozytorium – progi pokrycia i cytowane wyżej opcje lintera
+- [Strona główna Supastartera](https://supastarter.dev/) – plany cenowe, liczba stanowisk, lista funkcji i liczba klientów
+- [Dokumentacja Supastartera](https://supastarter.dev/docs/nextjs) – struktura monorepo i cztery aplikacje
+- [Dokumentacja instalacji Supastartera](https://supastarter.dev/docs/nextjs/setup) – polecenie CLI i aktualizacje przez upstream w Gicie
+- [FAQ Supastartera](https://supastarter.dev/faq) – jedna wersja frameworka na licencję
+- [Lista zmian Supastartera](https://supastarter.dev/changelog) – kontrole uruchamiane w pull requestach
+- [Dokumentacja SaaSy Land](/docs) i [konfigurator](/#cli) – lista modułów i pytania generatora
+- Plik `vite.config.ts` w tym repozytorium – progi pokrycia i cytowane wyżej opcje lintera
 
 _Autor: Piotr J. Borowiecki, twórca SaaSy Land. Dane o Supastarterze pochodzą z jego publicznych stron z 17 listopada 2026 i mogły się od tego czasu zmienić; linki prowadzą do źródeł, a nie do zrzutów ekranu. Jeśli coś tu jest nieaktualne albo błędne, daj znać, a poprawię._

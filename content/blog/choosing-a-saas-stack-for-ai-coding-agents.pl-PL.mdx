@@ -144,7 +144,7 @@ Pamięci modelu nie naprawisz, ale możesz sprawić, że jego błędy będą tan
 
 - **Gdy stabilność kłóci się z popularnością, wybieraj stabilność.** API stabilne od pięciu lat, które model pamięta połowicznie, jest lepsze niż przepisane API, które pamięta w całości, ale źle.
 - **Niech rozjazd wersji wyłapuje kompilator.** Błędy przestarzałych API są kosztowne tylko na granicach bez typów. To jest prawdziwy argument za typami w całej aplikacji i jest mocniejszy od tego, który zwykle się podaje.
-- **Przypnij dokumentację, którą czyta agent, i trzymaj ją lokalnie.** Sam Next radzi czytać przewodnik w `node_modules`, a nie w sieci. Lokalna dokumentacja odpowiada zainstalowanej wersji; wpis na blogu z 2024 roku – już nie.
+- **Przypnij dokumentację, którą czyta agent, i trzymaj ją lokalnie.** Sam Next radzi czytać przewodnik w `node_modules`, a nie w sieci. Lokalna dokumentacja odpowiada zainstalowanej wersji; wpis na blogu z 2024 roku – już nie.
 - **Traktuj nowe zależności jako niezaufane.** Więcej o tym niżej, bo to problem bezpieczeństwa, a nie tylko poprawności.
 
 ## Test stacku dla agentów
@@ -179,7 +179,7 @@ Agenci działają przez naśladowanie, więc biblioteka z sześcioma równoważn
 
 **Jak czytać wynik.** 7–8 punktów to zależność, którą można powierzyć agentowi bez nadzoru. 4–6 oznacza, że sprawdza się, gdy otacza ją granica typów albo test. 3 i mniej oznacza, że trzeba ją opakować we własny interfejs albo pogodzić się z tym, że każde jej wywołanie pisze człowiek.
 
-Test celowo ocenia _kształt_ zależności, a nie jej jakość. Świetne biblioteki mogą tu wypaść słabo (doskonała biblioteka w trakcie przepisywania dostaje 0 za aktualność), a przeciętne – dobrze. To miara dopasowania do agentów, a nie wartości biblioteki.
+Test celowo ocenia _kształt_ zależności, a nie jej jakość. Świetne biblioteki mogą tu wypaść słabo (doskonała biblioteka w trakcie przepisywania dostaje 0 za aktualność), a przeciętne – dobrze. To miara dopasowania do agentów, a nie wartości biblioteki.
 
 ## Test w praktyce, warstwa po warstwie
 
@@ -201,7 +201,7 @@ To uczciwie przyznany słaby punkt, ten sam, przed którym ostrzega Next.js. Rdz
 
 Obecna publiczna aplikacja używa Reacta z TanStack Start na Cloudflare Workers. Lokalne narzędzia zapewniają Bun i Vite+. Zanim agent zmieni kod frameworka albo wdrożenia, powinien przeczytać dokumentację zainstalowanych pakietów oraz przypięte oficjalne umiejętności TanStack Start i Cloudflare.
 
-Jednoznaczność traci punkt, bo loadery tras, funkcje serwerowe, cache zapytań i zwykłe endpointy HTTP mają różne zadania. To repozytorium pokazuje, gdzie należy każde z nich: pliki tras koordynują nawigację, przypadki użycia poszczególnych funkcji aplikacji odpowiadają za operacje, a integracje z dostawcami – za konfigurację usług.
+Jednoznaczność traci punkt, bo loadery tras, funkcje serwerowe, cache zapytań i zwykłe endpointy HTTP mają różne zadania. To repozytorium pokazuje, gdzie należy każde z nich: pliki tras koordynują nawigację, przypadki użycia poszczególnych funkcji aplikacji odpowiadają za operacje, a integracje z dostawcami – za konfigurację usług.
 
 ### Warstwa API: funkcje serwerowe TanStack Start z typami od bazy danych po interfejs
 

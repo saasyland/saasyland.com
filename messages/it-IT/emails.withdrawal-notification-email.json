@@ -22,10 +22,10 @@
     "unmatched": "Nessuna licenza attiva corrispondente"
   },
   "eligibility": {
-    "statutoryWithdrawal": "Si applica il diritto di recesso: non è stato registrato alcun consenso alla fornitura immediata e la dichiarazione è arrivata entro il periodo di {days} giorni.",
-    "refundable": "Si applica il rimborso completo prima del primo utilizzo: l’acquirente ha acconsentito alla fornitura immediata, ma la CLI non aveva scaricato modelli con la licenza né era stata aperta alcuna lezione a pagamento quando la dichiarazione è arrivata entro il periodo di {days} giorni.",
+    "statutoryWithdrawal": "Si applica il diritto di recesso: non è stato registrato alcun consenso alla fornitura immediata e la dichiarazione è arrivata entro il periodo di {days, number} giorni.",
+    "refundable": "Si applica il rimborso completo prima del primo utilizzo: l’acquirente ha acconsentito alla fornitura immediata, ma la CLI non aveva scaricato modelli con la licenza né era stata aperta alcuna lezione a pagamento quando la dichiarazione è arrivata entro il periodo di {days, number} giorni.",
     "used": "Non si applica nessuno dei due: l’acquirente ha acconsentito alla fornitura immediata e la CLI aveva scaricato modelli con la licenza o era stata aperta una lezione a pagamento prima dell’arrivo della dichiarazione.",
-    "expired": "Non si applica nessuno dei due: la dichiarazione è arrivata dopo il periodo di {days} giorni.",
+    "expired": "Non si applica nessuno dei due: la dichiarazione è arrivata dopo il periodo di {days, number} giorni.",
     "unmatched": "Sconosciuto: nessuna licenza attiva corrisponde a questo numero d’ordine con questo indirizzo email o con l’account connesso. Cerca l’ordine in Polar manualmente."
   },
   "acknowledgement": {

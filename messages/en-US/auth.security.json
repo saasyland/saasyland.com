@@ -96,7 +96,7 @@
     "revoked": "That device is signed out.",
     "othersRevoked": "Every other device is signed out.",
     "noOthers": "No other device is signed in.",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "Delete account",
@@ -108,6 +108,6 @@
     "password": "Current password",
     "cancel": "Cancel",
     "send": "Email me the link",
-    "sent": "We sent a confirmation link to {email}. It works for {hours, plural, one {# hour} other {# hours}}."
+    "sent": "We sent a confirmation link to {email}. It works for {hours, plural, one {# hour} other {# hours}}."
   }
 }

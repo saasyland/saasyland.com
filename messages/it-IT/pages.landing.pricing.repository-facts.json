@@ -3,7 +3,7 @@
   "free": {
     "label": "Gratis",
     "title": "Parti dal sorgente MIT.",
-    "body": "Il codice di questo sito è pubblico con licenza MIT: le pagine di marketing, l’area clienti e la console di amministrazione, con Better Auth, il checkout di Polar, {languages, number} lingue e la soglia di copertura del {coverageThreshold, number}%. Fai un fork e costruiscici sopra senza alcun costo. È un unico stack fisso; paga quando vuoi che la CLI scriva il tuo.",
+    "body": "Il codice di questo sito è pubblico con licenza MIT: le pagine di marketing, l’area clienti e la console di amministrazione, con Better Auth, il checkout di Polar, {languages, number} lingue e la soglia di copertura del {coverageThreshold, number}%. Fai un fork e costruiscici sopra senza alcun costo. È un unico stack fisso; paga quando vuoi che la CLI scriva il tuo.",
     "period": "Licenza MIT",
     "cta": "Apri il repository"
   }

@@ -21,6 +21,7 @@ import { useTranslations } from "use-intl/react"
 import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGERS, SCAFFOLD_DIR, SCAFFOLD_TARGET } from "~/src/data/cli"
+import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { resolveCliAnswers } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
@@ -28,6 +29,7 @@ import { cn } from "~/src/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/components/runner-tabs"
 
 type StackExtra = (typeof STACK_EXTRAS)[number]
@@ -245,7 +247,9 @@ const RunOutput = ({ modules }: Readonly<{ modules: readonly string[] }>): JSX.E
       <m.p className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-body-sm text-foreground" layout transition={EXP_FAST}>
         <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
         <span>
-          {t.rich("run.modules", { count: modules.length, counter: () => <RunCount value={modules.length} /> })} · {t("run.green")}
+          {t.rich("run.modules", { count: modules.length, counter: () => <RunCount value={modules.length} /> })}
+          {TEXT_SEPARATOR}
+          {t("run.green")}
         </span>
       </m.p>
     </div>
@@ -374,7 +378,7 @@ export const CliConfigurator = (): JSX.Element => {
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border bg-card px-4 py-4 text-body-sm text-pretty text-muted-foreground md:px-7">
-        <p className="text-foreground">{t("generates", CLI_GENERATION_VALUES)}</p>
+        <p className="text-foreground">{t.rich("generates", { ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}</p>
         <p>{t("choicesLabel")}</p>
       </div>
     </div>

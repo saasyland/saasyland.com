@@ -60,7 +60,7 @@
       "bun": "Bun",
       "deno": "Deno"
     },
-    "note": "Cloudflare запускає Workers, а не Bun чи Deno. Bun працює на Vercel чи на власному сервері, а Deno — на власному сервері."
+    "note": "Cloudflare запускає Workers, а не Bun чи Deno. Bun працює на Vercel чи на власному сервері, а Deno — на власному сервері."
   },
   "email": {
     "label": "Електронний лист",
@@ -111,7 +111,7 @@
       "turso": "Turso",
       "file": "Локальний файл"
     },
-    "note": "Cloudflare D1, Turso та локальний файл обслуговують SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
+    "note": "Cloudflare D1, Turso та локальний файл обслуговують SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
   },
   "tenancy": {
     "label": "Клієнтська архітектура",

@@ -10,12 +10,12 @@
       "title": "The first courses are being recorded.",
       "body": "No course is published yet. Sign up for the build log below. {sending, select, available {It tells you the day the first course is published.} other {Sending it is arriving; once it ships, the build log tells you the day the first course is published.}}"
     },
-    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {No free lessons} one {# free lesson} other {# free lessons}}",
-    "recorded": "{recorded, number} of {total, plural, one {# lesson} other {# lessons}} ready",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {No free lessons} one {# free lesson} other {# free lessons}}",
+    "recorded": "{recorded, number} of {total, plural, one {# lesson} other {# lessons}} ready",
     "recordingNow": "Recording now",
-    "progress": "{completed} of {total} completed",
+    "progress": "{completed, number} of {total, number} completed",
     "view": "View the course"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Courses",
     "curriculum": "Curriculum",
-    "progress": "{completed} of {total} lessons completed",
+    "progress": "{completed, number} of {total, number} lessons completed",
     "start": "Start the course",
     "continue": "Continue with {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "What’s included",
-      "video": "{minutes, number} min of video",
-      "materials": "{count, plural, one {# download or link} other {# downloads and links}}",
+      "video": "{minutes, number} min of video",
+      "materials": "{count, plural, one {# download or link} other {# downloads and links}}",
       "captions": "Captions and transcripts",
       "progress": "Progress saved as you watch",
       "level": "Level: {level}",
@@ -67,7 +67,7 @@
         "title": "This lesson comes with {offer}",
         "body": "{offer} unlocks every lesson in every course here, and your progress is saved as you watch.",
         "cta": "Get {offer}",
-        "price": "{offer} · {price} one-time",
+        "price": "{offer} · {price} one-time",
         "signIn": "Already have {offer}? <link>Sign in</link>"
       },
       "confirm": {

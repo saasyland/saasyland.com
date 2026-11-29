@@ -4,6 +4,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { cn } from "~/src/lib/cn"
 
 interface PostDateProps {
@@ -61,5 +63,9 @@ export const PostTags = ({
     return
   }
 
-  return <p className={cn("text-label text-muted-foreground uppercase", className)}>{tags.map((tag) => t(`tags.${tag}`)).join(" · ")}</p>
+  return (
+    <p className={cn("text-label text-muted-foreground uppercase", className)}>
+      {tags.map((tag) => t(`tags.${tag}`)).join(TEXT_SEPARATOR)}
+    </p>
+  )
 }

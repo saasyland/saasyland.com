@@ -96,7 +96,7 @@ test("the dashboard totals the seeded orders per currency, refunds subtracted, a
   await expect(revenuePanel.getByRole("table", { name: revenue.series })).toBeAttached()
 
   const signups = panel(page, authDashboardMessages.signups.title)
-  await expect(signups.getByText(/^\d[\d,]* new users?$/u)).toBeVisible()
+  await expect(signups.getByText(/^\d[\d,]*\snew users?$/u)).toBeVisible()
   await expect(panel(page, coursesDashboardMessages.progress.title).getByRole("table")).toBeVisible()
   await expect(page.getByText("Revenue Overview")).toHaveCount(0)
 })

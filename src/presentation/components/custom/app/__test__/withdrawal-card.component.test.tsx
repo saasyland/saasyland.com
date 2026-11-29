@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { FIRST_USE, LICENSE_TIER, REFUND_ELIGIBILITY } from "~/src/modules/license/license.constants"
@@ -69,7 +69,9 @@ const renderCard = (value: Withdrawal["contract"] | undefined) => {
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
 
-const contractLine = t("card.contract", { date: dateTime(PURCHASED_AT), reference: "SAASY-0042", tier: pricingMessages.tiers.core.name })
+const contractLine = matchedText(
+  t("card.contract", { date: dateTime(PURCHASED_AT), reference: "SAASY-0042", tier: pricingMessages.tiers.core.name }),
+)
 
 beforeEach(() => {
   contractMock.mockReset().mockResolvedValue({ contract: undefined })

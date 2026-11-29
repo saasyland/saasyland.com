@@ -24,17 +24,17 @@
   },
   "refund": {
     "refundable": "Rimborsabile fino al {date}. L’acquirente ha acconsentito alla fornitura immediata, la CLI non ha ancora scaricato modelli con questa licenza e non è ancora stata aperta alcuna lezione a pagamento.",
-    "statutoryWithdrawal": "Recesso possibile fino al {date}. Non è stato registrato alcun consenso alla fornitura immediata, quindi l’acquirente può recedere entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto, che abbia usato la licenza o no.",
+    "statutoryWithdrawal": "Recesso possibile fino al {date}. Non è stato registrato alcun consenso alla fornitura immediata, quindi l’acquirente può recedere entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto, che abbia usato la licenza o no.",
     "used": "Non rimborsabile. L’acquirente ha acconsentito alla fornitura immediata e {via, select, lesson {ha aperto una lezione a pagamento} other {la CLI ha scaricato modelli con questa licenza}} il {date}.",
-    "expired": "Non rimborsabile. Il periodo di rimborso di {days, plural, one {# giorno} other {# giorni}} è terminato il {date}.",
+    "expired": "Non rimborsabile. Il periodo di rimborso di {days, plural, one {# giorno} other {# giorni}} è terminato il {date}.",
     "inactive": "Non applicabile, perché questa licenza non è più attiva."
   },
-  "machines": "{count, plural, one {# dispositivo} other {# dispositivi}}",
+  "machines": "{count, plural, one {# dispositivo} other {# dispositivi}}",
   "activations": {
     "title": "Dispositivi in uso",
     "header": "Dispositivi",
-    "count": "{used} su {limit, plural, one {# dispositivo} other {# dispositivi}} in uso",
-    "unlimited": "{used, plural, one {# dispositivo} other {# dispositivi}} in uso, senza limite",
+    "count": "{used, number} su {limit, plural, one {# dispositivo} other {# dispositivi}} in uso",
+    "unlimited": "{used, plural, one {# dispositivo} other {# dispositivi}} in uso, senza limite",
     "none": "Nessun dispositivo ha ancora attivato questa licenza.",
     "noKey": "Polar non ha ancora emesso una chiave per questa licenza.",
     "noKeyShort": "Ancora nessuna chiave",
@@ -69,10 +69,10 @@
       "public": "Numero d’ordine ed email, senza accesso"
     },
     "eligibility": {
-      "statutoryWithdrawal": "Recesso possibile. Non è stato registrato alcun consenso alla fornitura immediata e la dichiarazione è arrivata entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto.",
-      "refundable": "Rimborsabile. L’acquirente ha acconsentito alla fornitura immediata e la CLI non aveva ancora scaricato modelli con questa licenza né era stata aperta alcuna lezione a pagamento quando la dichiarazione è arrivata entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto.",
+      "statutoryWithdrawal": "Recesso possibile. Non è stato registrato alcun consenso alla fornitura immediata e la dichiarazione è arrivata entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto.",
+      "refundable": "Rimborsabile. L’acquirente ha acconsentito alla fornitura immediata e la CLI non aveva ancora scaricato modelli con questa licenza né era stata aperta alcuna lezione a pagamento quando la dichiarazione è arrivata entro {days, plural, one {# giorno} other {# giorni}} dall’acquisto.",
       "used": "Non rimborsabile. L’acquirente ha acconsentito alla fornitura immediata e la CLI aveva scaricato modelli con questa licenza o era stata aperta una lezione a pagamento prima dell’arrivo della dichiarazione.",
-      "expired": "Non rimborsabile. La dichiarazione è arrivata dopo il periodo di rimborso di {days, plural, one {# giorno} other {# giorni}}.",
+      "expired": "Non rimborsabile. La dichiarazione è arrivata dopo il periodo di rimborso di {days, plural, one {# giorno} other {# giorni}}.",
       "unmatched": "Nessuna licenza attiva corrispondeva al numero d’ordine indicato."
     },
     "acknowledgement": {

@@ -29,11 +29,11 @@
     "emptyDescription": "Utwórz pierwszy albo zaimportuj plik z kursami."
   },
   "delete": {
-    "title": "{count, plural, one {Usunąć ten kurs?} few {Usunąć # kursy?} many {Usunąć # kursów?} other {Usunąć # kursu?}}",
-    "body": "{count, plural, one {Kurs „{title}”, jego rozdziały i lekcje oraz postępy wszystkich kursantów zostaną usunięte, a trwające przesyłanie nagrań – anulowane. Nagrania pozostaną dostępne dla innych lekcji.} few {Zostaną usunięte: # kursy, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.} many {Zostaną usunięte: # kursów, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.} other {Zostaną usunięte: # kursu, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.}}",
+    "title": "{count, plural, one {Usunąć ten kurs?} few {Usunąć # kursy?} many {Usunąć # kursów?} other {Usunąć # kursu?}}",
+    "body": "{count, plural, one {Kurs „{title}”, jego rozdziały i lekcje oraz postępy wszystkich kursantów zostaną usunięte, a trwające przesyłanie nagrań – anulowane. Nagrania pozostaną dostępne dla innych lekcji.} few {Zostaną usunięte: # kursy, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.} many {Zostaną usunięte: # kursów, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.} other {Zostaną usunięte: # kursu, ich rozdziały i lekcje oraz postępy wszystkich kursantów. Trwające przesyłanie nagrań zostanie anulowane, a nagrania pozostaną dostępne dla innych lekcji.}}",
     "cancel": "{count, plural, one {Zostaw kurs} other {Zostaw kursy}}",
-    "confirm": "{count, plural, one {Usuń kurs} few {Usuń # kursy} many {Usuń # kursów} other {Usuń # kursu}}",
-    "success": "{count, plural, one {Usunięto „{title}”} few {Usunięto # kursy} many {Usunięto # kursów} other {Usunięto # kursu}}"
+    "confirm": "{count, plural, one {Usuń kurs} few {Usuń # kursy} many {Usuń # kursów} other {Usuń # kursu}}",
+    "success": "{count, plural, one {Usunięto „{title}”} few {Usunięto # kursy} many {Usunięto # kursów} other {Usunięto # kursu}}"
   },
   "form": {
     "title": "Szczegóły",
@@ -92,7 +92,7 @@
     "description": "Obraz na karcie, stronie i kafelku kursu na stronie głównej. Bez okładki kurs pokazuje swoją ikonę na turkusowej poświacie.",
     "file": "Obraz",
     "choose": "Wybierz obraz",
-    "hint": "{types}, do {max, number} MB. Obraz jest przycinany do 16:9 i zapisywany w rozmiarze {width} × {height} pikseli, z dwiema mniejszymi kopiami na telefony.",
+    "hint": "{types}, do {max, number} MB. Obraz jest przycinany do 16:9 i zapisywany w rozmiarze {width, number, ::group-off} × {height, number, ::group-off} pikseli, z dwiema mniejszymi kopiami na telefony.",
     "upload": "Prześlij okładkę",
     "replace": "Zastąp okładkę",
     "remove": "Usuń okładkę",
@@ -119,7 +119,7 @@
     "deleteChapterTitle": "Usunąć ten rozdział?",
     "deleteChapterBody": "Rozdział „{name}” i jego lekcje zostaną usunięte razem z postępami kursantów i trwającym przesyłaniem nagrań. Nagrania pozostaną dostępne dla innych lekcji.",
     "deleteLessonTitle": "Usunąć tę lekcję?",
-    "deleteLessonBody": "Lekcja „{name}” i postępy kursantów w tej lekcji zostaną usunięte, a trwające przesyłanie nagrania – anulowane. Nagranie pozostanie dostępne dla innych lekcji.",
+    "deleteLessonBody": "Lekcja „{name}” i postępy kursantów w tej lekcji zostaną usunięte, a trwające przesyłanie nagrania – anulowane. Nagranie pozostanie dostępne dla innych lekcji.",
     "video": {
       "none": "Jeszcze bez wideo",
       "text": "Lekcja tekstowa",
@@ -193,9 +193,9 @@
         "title": "Upuść nagranie tutaj",
         "release": "Puść, aby przesłać",
         "choose": "Wybierz plik",
-        "hint": "{types}, do {max, number} GB. Duże pliki są przesyłane w częściach, a przerwane przesyłanie wznawia się od miejsca, w którym stanęło."
+        "hint": "{types}, do {max, number} GB. Duże pliki są przesyłane w częściach, a przerwane przesyłanie wznawia się od miejsca, w którym stanęło."
       },
-      "details": "{duration} · {width}×{height} · {size}",
+      "details": "{duration} · {width}×{height} · {size}",
       "captions": "Napisy: {locales}",
       "ready": "Odtwarza się każdemu, kto może otworzyć lekcję",
       "replace": "Zastąp wideo",
@@ -205,7 +205,7 @@
       "removed": "Usunięto wideo",
       "detach": "Odłącz od tej lekcji",
       "detachTitle": "Odłączyć to wideo od lekcji?",
-      "detachBody": "Wideo „{title}” zostanie w {count, plural, one {innej lekcji, która go używa} few {# innych lekcjach, które go używają} many {# innych lekcjach, które go używają} other {# innych lekcjach, które go używają}}.",
+      "detachBody": "Wideo „{title}” zostanie w {count, plural, one {innej lekcji, która go używa} few {# innych lekcjach, które go używają} many {# innych lekcjach, które go używają} other {# innych lekcjach, które go używają}}.",
       "detached": "Odłączono wideo od lekcji",
       "keep": "Zostaw",
       "uploading": "Przesyłanie pliku {file}",
@@ -246,7 +246,7 @@
         "use": "Użyj",
         "useLabel": "Użyj: {title}",
         "current": "W tej lekcji",
-        "usage": "{count, plural, =0 {Nieużywane w żadnej lekcji} one {Używane w # lekcji} few {Używane w # lekcjach} many {Używane w # lekcjach} other {Używane w # lekcji}}",
+        "usage": "{count, plural, =0 {Nieużywane w żadnej lekcji} one {Używane w # lekcji} few {Używane w # lekcjach} many {Używane w # lekcjach} other {Używane w # lekcji}}",
         "used": "Dodano wideo do lekcji",
         "delete": "Usuń: {title}",
         "deleteTitle": "Usunąć to wideo?",
@@ -270,13 +270,13 @@
     "url": "Link",
     "file": "Plik",
     "chooseFile": "Wybierz plik",
-    "fileHint": "Do {max, number} MB: {types}.",
+    "fileHint": "Do {max, number} MB: {types}.",
     "save": "Zapisz materiał",
     "saved": "Zapisano materiał",
     "menu": "Akcje dla materiału „{title}”",
     "edit": "Edytuj",
     "deleteTitle": "Usunąć ten materiał?",
-    "deleteBody": "Materiał „{title}” zostanie usunięty z lekcji, a przesłany plik – z magazynu plików.",
+    "deleteBody": "Materiał „{title}” zostanie usunięty z lekcji, a przesłany plik – z magazynu plików.",
     "cancel": "Zostaw",
     "delete": "Usuń"
   },
@@ -301,16 +301,16 @@
     "plan": {
       "title": "Import tego pliku wprowadzi następujące zmiany:",
       "noChanges": "Nie ma nic do zaimportowania: kursy tutaj są już zgodne z plikiem.",
-      "problems": "{count, plural, one {Plik ma # problem, więc nie można niczego zaimportować:} few {Plik ma # problemy, więc nie można niczego zaimportować:} many {Plik ma # problemów, więc nie można niczego zaimportować:} other {Plik ma # problemu, więc nie można niczego zaimportować:}}",
-      "moreProblems": "{count, plural, one {i jeszcze # problem} few {i jeszcze # problemy} many {i jeszcze # problemów} other {i jeszcze # problemu}}",
+      "problems": "{count, plural, one {Plik ma # problem, więc nie można niczego zaimportować:} few {Plik ma # problemy, więc nie można niczego zaimportować:} many {Plik ma # problemów, więc nie można niczego zaimportować:} other {Plik ma # problemu, więc nie można niczego zaimportować:}}",
+      "moreProblems": "{count, plural, one {i jeszcze # problem} few {i jeszcze # problemy} many {i jeszcze # problemów} other {i jeszcze # problemu}}",
       "entities": {
         "courses": "Kursy",
         "chapters": "Rozdziały",
         "lessons": "Lekcje",
         "links": "Linki"
       },
-      "tally": "{create, number} do dodania, {update, number} do aktualizacji, {unchanged, number} bez zmian, {remove, number} do usunięcia, {keep, number} do zachowania mimo braku w pliku",
-      "files": "{count, plural, one {# przesłany plik zostanie usunięty razem z lekcją.} few {# przesłane pliki zostaną usunięte razem z lekcjami.} many {# przesłanych plików zostanie usuniętych razem z lekcjami.} other {# przesłanego pliku zostanie usunięte razem z lekcjami.}}",
+      "tally": "{create, number} do dodania, {update, number} do aktualizacji, {unchanged, number} bez zmian, {remove, number} do usunięcia, {keep, number} do zachowania mimo braku w pliku",
+      "files": "{count, plural, one {# przesłany plik zostanie usunięty razem z lekcją.} few {# przesłane pliki zostaną usunięte razem z lekcjami.} many {# przesłanych plików zostanie usuniętych razem z lekcjami.} other {# przesłanego pliku zostanie usunięte razem z lekcjami.}}",
       "videoMissing": "{course}, {lesson}: wideo {videoId} nie ma w tej witrynie, więc lekcja zachowa obecne wideo."
     }
   },

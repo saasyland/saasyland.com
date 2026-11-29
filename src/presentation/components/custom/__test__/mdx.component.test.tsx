@@ -8,7 +8,7 @@ beforeEach(() => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/pl-PL/docs"))
 })
 
-const { a: Anchor, Card, li: ListItem, pre: Pre } = mdxComponents
+const { a: Anchor, Card, code: Code, li: ListItem, pre: Pre } = mdxComponents
 
 describe("MDX components", () => {
   it.each([
@@ -75,5 +75,28 @@ describe("MDX components", () => {
       </ul>,
     )
     expect(screen.getByText("Plain item")).toBe(screen.getByRole("listitem"))
+  })
+
+  it("keeps every hyphenated part of inline code on one line and lets it break after a slash or at a space", () => {
+    render(<Code className="inline">.source/cn-tables.ts and bun run --frozen-lockfile</Code>)
+
+    const code = screen.getByText((_, element) => element?.tagName === "CODE")
+    expect(code).toHaveClass("inline")
+    expect(code).toHaveTextContent(".source/cn-tables.ts and bun run --frozen-lockfile")
+    expect([...code.querySelectorAll(".inline-block")].map(({ textContent }) => textContent)).toStrictEqual([
+      "cn-tables.ts",
+      "--frozen-lockfile",
+    ])
+  })
+
+  it("leaves the highlighted lines of a code block as they are", () => {
+    render(
+      <Code>
+        <span>const</span> ready
+      </Code>,
+    )
+
+    expect(screen.getByText("const").parentElement?.querySelector(".inline-block")).toBeNull()
+    expect(screen.getByText("const").parentElement).toHaveTextContent("const ready")
   })
 })

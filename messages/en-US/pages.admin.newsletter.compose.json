@@ -12,7 +12,7 @@
     "subject": "Subject",
     "body": "Body",
     "hint": "Leave an empty line between paragraphs. Links are written out in full.",
-    "recipients": "{count, plural, =0 {No confirmed subscribers yet} one {Goes to # confirmed subscriber} other {Goes to # confirmed subscribers}}",
+    "recipients": "{count, plural, =0 {No confirmed subscribers yet} one {Goes to # confirmed subscriber} other {Goes to # confirmed subscribers}}",
     "send": "Send issue"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Send this issue?",
-    "description": "{count, plural, one {# confirmed subscriber gets it} other {# confirmed subscribers get it}} by email. A sent issue cannot be recalled.",
+    "description": "{count, plural, one {# confirmed subscriber gets it} other {# confirmed subscribers get it}} by email. A sent issue cannot be recalled.",
     "cancel": "Keep editing",
     "send": "Send now"
   }

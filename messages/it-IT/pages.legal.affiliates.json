@@ -4,7 +4,7 @@
     "description": "Come il programma di affiliazione di SaaSy Land paga le commissioni, come vengono registrati i referral e come puoi verificare tu stesso ogni vendita."
   },
   "title": "Programma di affiliazione.",
-  "lastUpdated": "Ultimo aggiornamento: 17 novembre 2026",
+  "lastUpdated": "Ultimo aggiornamento: 17 novembre 2026",
   "description": "{program, select, available {Consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.} other {Quando il programma aprirà, consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.}} Clic, ordini, rimborsi e pagamenti sono registrati da Affonso, una piattaforma di affiliazione indipendente, così puoi verificare tu stesso ogni numero.",
   "sections": {
     "commission": {
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Come vengono registrati i referral.",
-      "body": "Il tuo link può puntare a qualsiasi pagina di SaaSy Land, ad esempio saasyland.com/?via=tuo-nome. Quando qualcuno lo apre, Affonso registra il clic e salva nel suo browser un cookie di referral per {cookieDays} giorni. Ogni ordine che quella persona effettua in quel periodo ti viene attribuito, perché il checkout associa il referral all’ordine Polar. Se in seguito apre il link di un altro affiliato, conta il link più recente."
+      "body": "Il tuo link può puntare a qualsiasi pagina di SaaSy Land, ad esempio saasyland.com/?via=tuo-nome. Quando qualcuno lo apre, Affonso registra il clic e salva nel suo browser un cookie di referral per {cookieDays, number} giorni. Ogni ordine che quella persona effettua in quel periodo ti viene attribuito, perché il checkout associa il referral all’ordine Polar. Se in seguito apre il link di un altro affiliato, conta il link più recente."
     },
     "verification": {
       "title": "Numeri verificabili.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Pagamenti.",
-      "body": "Ogni commissione resta in sospeso per {holdDays} giorni, in modo che i rimborsi e la maggior parte delle contestazioni di pagamento si concludano prima, e poi viene approvata. Le commissioni approvate vengono pagate ogni mese tramite Affonso, con PayPal o bonifico bancario, quando il tuo saldo raggiunge {minimumPayout}. Le eventuali spese che la tua banca o PayPal applicano per ricevere il pagamento sono a tuo carico."
+      "body": "Ogni commissione resta in sospeso per {holdDays, number} giorni, in modo che i rimborsi e la maggior parte delle contestazioni di pagamento si concludano prima, e poi viene approvata. Le commissioni approvate vengono pagate ogni mese tramite Affonso, con PayPal o bonifico bancario, quando il tuo saldo raggiunge {minimumPayout}. Le eventuali spese che la tua banca o PayPal applicano per ricevere il pagamento sono a tuo carico."
     },
     "refunds": {
       "title": "Rimborsi e storni.",

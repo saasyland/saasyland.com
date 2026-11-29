@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Este enlace ya no sirve.",
-    "body": "Los enlaces de confirmación duran {hours, plural, one {# hora} other {# horas}} y solo funcionan una vez. Este ha caducado o ya se ha usado, así que la dirección todavía no está confirmada.",
+    "body": "Los enlaces de confirmación duran {hours, plural, one {# hora} other {# horas}} y solo funcionan una vez. Este ha caducado o ya se ha usado, así que la dirección todavía no está confirmada.",
     "note": "Vuelve a suscribirte desde el pie de página y en un minuto, más o menos, te llegará un enlace nuevo."
   },
   "error": {

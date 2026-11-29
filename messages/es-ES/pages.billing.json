@@ -25,10 +25,10 @@
     "title": "Suscripciones",
     "description": "Planes que se renuevan hasta que los cancelas. Cambia o cancela un plan en «Gestionar la facturación».",
     "price": {
-      "day": "{count, plural, one {{price} al día} other {{price} cada # días}}",
-      "week": "{count, plural, one {{price} a la semana} other {{price} cada # semanas}}",
-      "month": "{count, plural, one {{price} al mes} other {{price} cada # meses}}",
-      "year": "{count, plural, one {{price} al año} other {{price} cada # años}}"
+      "day": "{count, plural, one {{price} al día} other {{price} cada # días}}",
+      "week": "{count, plural, one {{price} a la semana} other {{price} cada # semanas}}",
+      "month": "{count, plural, one {{price} al mes} other {{price} cada # meses}}",
+      "year": "{count, plural, one {{price} al año} other {{price} cada # años}}"
     },
     "renews": "Se renueva el {date, date, date}",
     "ends": "Termina el {date, date, date}",

@@ -7,6 +7,7 @@ import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
 
@@ -335,7 +336,7 @@ describe("data grid row order", () => {
 
     expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
     expect(bodyRows()[2]).not.toHaveClass("opacity-40")
-    expect(announced()).toBe("Moved to position 3 of 3.")
+    expect(matchedText(announced())).toBe("Moved to position 3 of 3.")
   })
 
   it("puts a row back when the drag is cancelled and saves nothing for a row dropped where it was", () => {
@@ -409,7 +410,7 @@ describe("data grid row order", () => {
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: MANY_PEOPLE[10] })
-    expect(screen.getByText(pagination.page.replace("{current}", "1").replace("{total}", "3"))).toBeVisible()
+    expect(screen.getByText(matchableText(pagination.page, { current: 1, total: 3 }))).toBeVisible()
     expect(columnTexts("Name").at(-1)).toBe("Person 10")
     await waitFor(() => {
       expect(handles().at(-1)).toHaveFocus()

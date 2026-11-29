@@ -11,14 +11,14 @@
     },
     "suites": {
       "claim": "Prawdziwe przeglądarki, nie jsdom",
-      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# zestaw Playwright} few {# zestawy Playwright} many {# zestawów Playwright} other {# zestawu Playwright}}, w Chromium i WebKit przy każdym pull requeście i ponownie w kolejce scaleń"
+      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# zestaw Playwright} few {# zestawy Playwright} many {# zestawów Playwright} other {# zestawu Playwright}}, w Chromium i WebKit przy każdym pull requeście i ponownie w kolejce scaleń"
     },
     "flows": {
-      "claim": "{e2eTests, plural, one {# test end-to-end w przeglądarce} few {# testy end-to-end w przeglądarce} many {# testów end-to-end w przeglądarce} other {# testu end-to-end w przeglądarce}}",
+      "claim": "{e2eTests, plural, one {# test end-to-end w przeglądarce} few {# testy end-to-end w przeglądarce} many {# testów end-to-end w przeglądarce} other {# testu end-to-end w przeglądarce}}",
       "evidence": "Narzędzia › Pokrycie testami w dokumentacji: każdy przepływ użytkownika i administratora z testem albo z opisem tego, czego brakuje, sprawdzane przez {flowCheckCommand}"
     },
     "locales": {
-      "claim": "Każdy tekst w {languages, number} językach",
+      "claim": "Każdy tekst w {languages, number} językach",
       "evidence": "{messagesPath}, sprawdzane przez {i18nCheckCommand}"
     },
     "auth": {

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 
 import { DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import {
   type Person,
@@ -147,7 +148,7 @@ describe("data grid filters", () => {
     expect(within(chip("Role")).getByRole("button", { hidden: true, name: "Role: Engineer or Researcher" })).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
-    expect(within(chip("Role")).getByRole("button", { hidden: true, name: "Role: 3 selected" })).toBeInTheDocument()
+    expect(within(chip("Role")).getByRole("button", { hidden: true, name: nameMatching("Role: 3 selected") })).toBeInTheDocument()
   })
 
   it("drops the filter when the last option is taken back", async () => {
@@ -187,7 +188,7 @@ describe("data grid range filters", () => {
     await user.paste("44")
     await user.tab()
     expect(columnTexts("Name")).toStrictEqual(["Alan"])
-    expect(within(chip("Age")).getByRole("button", { hidden: true, name: "Age: 40 – 44" })).toBeInTheDocument()
+    expect(within(chip("Age")).getByRole("button", { hidden: true, name: nameMatching("Age: 40 – 44") })).toBeInTheDocument()
   })
 
   it("filters a number range from an upper bound and drops it when both bounds are cleared", async () => {
@@ -217,7 +218,9 @@ describe("data grid range filters", () => {
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
     await user.click(within(dialog).getByRole("button", { name: filters.date.last7Days }))
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
-    expect(within(chip("Joined")).getByRole("button", { hidden: true, name: "Joined: Nov 16, 2026 – Nov 22, 2026" })).toBeInTheDocument()
+    expect(
+      within(chip("Joined")).getByRole("button", { hidden: true, name: nameMatching("Joined: Nov 16, 2026 – Nov 22, 2026") }),
+    ).toBeInTheDocument()
   })
 
   it("filters the days picked on the calendar", async () => {
@@ -232,7 +235,9 @@ describe("data grid range filters", () => {
     await user.click(within(calendar).getByRole("button", { name: /November 2, 2026/u }))
 
     expect(columnTexts("Name")).toStrictEqual(["Grace"])
-    expect(within(chip("Joined")).getByRole("button", { hidden: true, name: "Joined: Nov 1, 2026 – Nov 2, 2026" })).toBeInTheDocument()
+    expect(
+      within(chip("Joined")).getByRole("button", { hidden: true, name: nameMatching("Joined: Nov 1, 2026 – Nov 2, 2026") }),
+    ).toBeInTheDocument()
   })
 
   it("reads the days in UTC when the page sets no time zone", async () => {

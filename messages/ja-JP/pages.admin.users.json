@@ -101,7 +101,7 @@
   "profile": {
     "details": "アカウント",
     "sessions": {
-      "activity": "{signedIn, date, date}にログイン · {time}にアクティブ",
+      "activity": "{signedIn, date, date}にログイン · {time}にアクティブ",
       "description": "{name}がログインしているデバイスです。",
       "empty": "有効なセッションはありません。",
       "feedback": {

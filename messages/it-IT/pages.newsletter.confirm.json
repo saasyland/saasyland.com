@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Questo link non è più valido.",
-    "body": "I link di conferma sono validi per {hours, plural, one {# ora} other {# ore}} e funzionano una sola volta. Questo è scaduto o è già stato usato, quindi l’indirizzo non è ancora confermato.",
+    "body": "I link di conferma sono validi per {hours, plural, one {# ora} other {# ore}} e funzionano una sola volta. Questo è scaduto o è già stato usato, quindi l’indirizzo non è ancora confermato.",
     "note": "Iscriviti di nuovo dal modulo in fondo alla pagina: in circa un minuto riceverai un nuovo link."
   },
   "error": {

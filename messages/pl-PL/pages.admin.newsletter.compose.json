@@ -12,7 +12,7 @@
     "subject": "Temat",
     "body": "Treść",
     "hint": "Oddzielaj akapity pustym wierszem. Linki wpisuj w całości.",
-    "recipients": "{count, plural, =0 {Nie ma jeszcze potwierdzonych subskrybentów} one {Trafi do # potwierdzonego subskrybenta} few {Trafi do # potwierdzonych subskrybentów} many {Trafi do # potwierdzonych subskrybentów} other {Trafi do # potwierdzonego subskrybenta}}",
+    "recipients": "{count, plural, =0 {Nie ma jeszcze potwierdzonych subskrybentów} one {Trafi do # potwierdzonego subskrybenta} few {Trafi do # potwierdzonych subskrybentów} many {Trafi do # potwierdzonych subskrybentów} other {Trafi do # potwierdzonego subskrybenta}}",
     "send": "Wyślij numer"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Wysłać ten numer?",
-    "description": "Numer trafi e-mailem do {count, plural, one {# potwierdzonego subskrybenta} few {# potwierdzonych subskrybentów} many {# potwierdzonych subskrybentów} other {# potwierdzonego subskrybenta}}. Wysłanego numeru nie da się cofnąć.",
+    "description": "Numer trafi e-mailem do {count, plural, one {# potwierdzonego subskrybenta} few {# potwierdzonych subskrybentów} many {# potwierdzonych subskrybentów} other {# potwierdzonego subskrybenta}}. Wysłanego numeru nie da się cofnąć.",
     "cancel": "Wróć do edycji",
     "send": "Wyślij teraz"
   }

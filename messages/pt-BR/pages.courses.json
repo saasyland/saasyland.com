@@ -10,12 +10,12 @@
       "title": "Os primeiros cursos estão sendo gravados.",
       "body": "Nenhum curso foi publicado ainda. Inscreva-se no diário de desenvolvimento aqui embaixo. {sending, select, available {Ele avisa no dia em que o primeiro curso for publicado.} other {O envio dele está a caminho; quando começar, o diário de desenvolvimento avisa no dia em que o primeiro curso for publicado.}}"
     },
-    "lessons": "{count, plural, one {# aula} other {# aulas}}",
-    "minutes": "{minutes, number} min",
-    "previews": "{count, plural, =0 {Nenhuma aula gratuita} one {# aula gratuita} other {# aulas gratuitas}}",
-    "recorded": "{recorded, number} de {total, plural, one {# aula pronta} other {# aulas prontas}}",
+    "lessons": "{count, plural, one {# aula} other {# aulas}}",
+    "minutes": "{minutes, number} min",
+    "previews": "{count, plural, =0 {Nenhuma aula gratuita} one {# aula gratuita} other {# aulas gratuitas}}",
+    "recorded": "{recorded, number} de {total, plural, one {# aula pronta} other {# aulas prontas}}",
     "recordingNow": "Gravando agora",
-    "progress": "{completed} de {total} concluídas",
+    "progress": "{completed, number} de {total, number} concluídas",
     "view": "Ver o curso"
   },
   "kinds": {
@@ -26,7 +26,7 @@
   "course": {
     "breadcrumb": "Cursos",
     "curriculum": "Conteúdo programático",
-    "progress": "{completed} de {total} aulas concluídas",
+    "progress": "{completed, number} de {total, number} aulas concluídas",
     "start": "Começar o curso",
     "continue": "Continuar com {title}",
     "unlock": {
@@ -41,8 +41,8 @@
     },
     "includes": {
       "title": "O que está incluído",
-      "video": "{minutes, number} min de vídeo",
-      "materials": "{count, plural, one {# download ou link} other {# downloads e links}}",
+      "video": "{minutes, number} min de vídeo",
+      "materials": "{count, plural, one {# download ou link} other {# downloads e links}}",
       "captions": "Legendas e transcrições",
       "progress": "Progresso salvo enquanto você assiste",
       "level": "Nível: {level}",
@@ -67,7 +67,7 @@
         "title": "Esta aula vem com o {offer}",
         "body": "O {offer} libera todas as aulas de todos os cursos daqui, e seu progresso é salvo enquanto você assiste.",
         "cta": "Obter o {offer}",
-        "price": "{offer} · {price} pagamento único",
+        "price": "{offer} · {price} pagamento único",
         "signIn": "Já tem o {offer}? <link>Entre</link>"
       },
       "confirm": {

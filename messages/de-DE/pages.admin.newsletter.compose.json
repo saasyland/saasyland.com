@@ -12,7 +12,7 @@
     "subject": "Betreff",
     "body": "Text",
     "hint": "Lass zwischen Absätzen eine Leerzeile. Links werden vollständig ausgeschrieben.",
-    "recipients": "{count, plural, =0 {Noch keine bestätigten Abonnenten} one {Geht an # bestätigten Abonnenten} other {Geht an # bestätigte Abonnenten}}",
+    "recipients": "{count, plural, =0 {Noch keine bestätigten Abonnenten} one {Geht an # bestätigten Abonnenten} other {Geht an # bestätigte Abonnenten}}",
     "send": "Ausgabe verschicken"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Diese Ausgabe verschicken?",
-    "description": "{count, plural, one {# bestätigter Abonnent erhält sie} other {# bestätigte Abonnenten erhalten sie}} per E-Mail. Eine verschickte Ausgabe lässt sich nicht zurückholen.",
+    "description": "{count, plural, one {# bestätigter Abonnent erhält sie} other {# bestätigte Abonnenten erhalten sie}} per E-Mail. Eine verschickte Ausgabe lässt sich nicht zurückholen.",
     "cancel": "Weiter bearbeiten",
     "send": "Jetzt verschicken"
   }

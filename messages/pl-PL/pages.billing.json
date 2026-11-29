@@ -25,10 +25,10 @@
     "title": "Subskrypcje",
     "description": "Plany, które odnawiają się, dopóki ich nie anulujesz. Plan zmienisz lub anulujesz po kliknięciu „Zarządzaj płatnościami”.",
     "price": {
-      "day": "{count, plural, one {{price} dziennie} few {{price} co # dni} many {{price} co # dni} other {{price} co # dnia}}",
-      "week": "{count, plural, one {{price} tygodniowo} few {{price} co # tygodnie} many {{price} co # tygodni} other {{price} co # tygodnia}}",
-      "month": "{count, plural, one {{price} miesięcznie} few {{price} co # miesiące} many {{price} co # miesięcy} other {{price} co # miesiąca}}",
-      "year": "{count, plural, one {{price} rocznie} few {{price} co # lata} many {{price} co # lat} other {{price} co # roku}}"
+      "day": "{count, plural, one {{price} dziennie} few {{price} co # dni} many {{price} co # dni} other {{price} co # dnia}}",
+      "week": "{count, plural, one {{price} tygodniowo} few {{price} co # tygodnie} many {{price} co # tygodni} other {{price} co # tygodnia}}",
+      "month": "{count, plural, one {{price} miesięcznie} few {{price} co # miesiące} many {{price} co # miesięcy} other {{price} co # miesiąca}}",
+      "year": "{count, plural, one {{price} rocznie} few {{price} co # lata} many {{price} co # lat} other {{price} co # roku}}"
     },
     "renews": "Odnawia się {date, date, date}",
     "ends": "Kończy się {date, date, date}",

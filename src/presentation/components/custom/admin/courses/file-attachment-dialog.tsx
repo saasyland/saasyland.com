@@ -26,6 +26,8 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -159,7 +161,9 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
                     </FileTrigger>
                     {field.state.value !== undefined && (
                       <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
-                        {field.state.value.name} · {fileSize(field.state.value.size)}
+                        {field.state.value.name}
+                        {TEXT_SEPARATOR}
+                        {fileSize(field.state.value.size)}
                       </span>
                     )}
                   </div>

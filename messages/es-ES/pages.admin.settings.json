@@ -20,7 +20,7 @@
     "description": "El logotipo de la empresa. Las imágenes PNG y WebP conservan su fondo transparente.",
     "file": "Imagen",
     "choose": "Elegir una imagen",
-    "hint": "{types}, hasta {max, number} MB. Se reduce hasta caber en {side} × {side} píxeles, sin perder sus proporciones ni su transparencia.",
+    "hint": "{types}, hasta {max, number} MB. Se reduce hasta caber en {side, number, ::group-off} × {side, number, ::group-off} píxeles, sin perder sus proporciones ni su transparencia.",
     "preview": "Logotipo de {name}",
     "upload": "Subir logotipo",
     "replace": "Sustituir logotipo",

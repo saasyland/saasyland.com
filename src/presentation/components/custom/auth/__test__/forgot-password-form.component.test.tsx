@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import type * as RequestPasswordResetUseCase from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
@@ -66,10 +66,8 @@ const sentDescription =
   (email: string) =>
   (_: string, element: Element | null): boolean =>
     element?.tagName === "P" &&
-    element.textContent ===
-      pagesAuthForgotPasswordMessages.sent.description
-        .replace("<address>{email}</address>", email)
-        .replace("{hours, plural, one {# hour} other {# hours}}", "1 hour")
+    matchedText(element.textContent) ===
+      matchableText(pagesAuthForgotPasswordMessages.sent.description.replace("<address>{email}</address>", email), { hours: 1 })
 
 describe("forgot password form", () => {
   it("reports an invalid email only once the visitor leaves the field", async () => {

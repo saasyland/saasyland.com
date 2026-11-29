@@ -4,5 +4,5 @@
   "heading": "Un clic e sei dei nostri",
   "body": "Qualcuno ha inserito questo indirizzo su {appDomain}. Confermalo e riceverai il diario di sviluppo {sending, select, available {dal prossimo numero} other {dal primo numero, che è in arrivo}}: cosa è stato rilasciato, le decisioni che ci stanno dietro e ciò che non ha funzionato. Se l’iscrizione non è partita da te, elimina questa email e non ti scriveremo più.",
   "button": "Ci sono",
-  "footer": "Il link funziona una sola volta e scade tra {hours, plural, one {# ora} other {# ore}}. Se qualcosa non ti torna, scrivici:"
+  "footer": "Il link funziona una sola volta e scade tra {hours, plural, one {# ora} other {# ore}}. Se qualcosa non ti torna, scrivici:"
 }

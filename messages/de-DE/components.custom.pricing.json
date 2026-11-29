@@ -1,7 +1,7 @@
 {
   "recommended": "Empfohlen",
   "regularPrice": "Regulärer Preis",
-  "machines": "CLI gleichzeitig auf {limit, plural, one {# Gerät} other {# Geräten}} nutzbar",
+  "machines": "CLI gleichzeitig auf {limit, plural, one {# Gerät} other {# Geräten}} nutzbar",
   "status": {
     "available": "Jetzt verfügbar",
     "arriving": "Kommt noch"
@@ -37,7 +37,7 @@
         "core": "Alles in Core",
         "reactprojects": "Kostenloser lebenslanger Zugriff auf {reactprojects}",
         "angularprojects": "Kostenloser lebenslanger Zugriff auf {angularprojects}",
-        "support": "Prioritätssupport, innerhalb {supportResponseDays, plural, =1 {eines Werktages} other {von # Werktagen}} beantwortet",
+        "support": "Prioritätssupport, innerhalb {supportResponseDays, plural, =1 {eines Werktages} other {von # Werktagen}} beantwortet",
         "course": "Der Videokurs: vom leeren Ordner bis zur Produktion",
         "walkthrough": "Vollständiger Rundgang durch den Code, Modul für Modul"
       }
@@ -64,7 +64,7 @@
   "trust": {
     "merchant": "Polar ist der Merchant of Record: Polar nimmt die Zahlung entgegen und schickt Quittung und Rechnung mit Umsatzsteuer. Du kaufst für ein Unternehmen? Gib beim Checkout deine USt-IdNr. an.",
     "tax": "Preise in US-Dollar. In der EU ist die Umsatzsteuer enthalten; in den USA, Kanada und Indien kommt beim Checkout die Sales Tax hinzu.",
-    "refund": "Volle Erstattung innerhalb von {days} Tagen, bevor du ein Projekt generierst oder eine kostenpflichtige Lektion öffnest. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
+    "refund": "Volle Erstattung innerhalb von {days, number} Tagen, bevor du ein Projekt generierst oder eine kostenpflichtige Lektion öffnest. Siehe die <refunds>Erstattungsbedingungen</refunds>.",
     "beta": "Die CLI ist in der Beta: Jede bisherige und jede kommende Version ist enthalten."
   }
 }

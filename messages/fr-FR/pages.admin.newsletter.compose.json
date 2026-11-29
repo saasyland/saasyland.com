@@ -12,7 +12,7 @@
     "subject": "Objet",
     "body": "Contenu",
     "hint": "Laissez une ligne vide entre les paragraphes. Écrivez les liens en entier.",
-    "recipients": "{count, plural, =0 {Aucun abonné confirmé pour l’instant} one {Envoi à # abonné confirmé} other {Envoi à # abonnés confirmés}}",
+    "recipients": "{count, plural, =0 {Aucun abonné confirmé pour l’instant} one {Envoi à # abonné confirmé} other {Envoi à # abonnés confirmés}}",
     "send": "Envoyer le numéro"
   },
   "preview": {
@@ -24,7 +24,7 @@
   },
   "confirm": {
     "title": "Envoyer ce numéro ?",
-    "description": "{count, plural, one {# abonné confirmé le reçoit} other {# abonnés confirmés le reçoivent}} par e-mail. Un numéro envoyé ne peut pas être annulé.",
+    "description": "{count, plural, one {# abonné confirmé le reçoit} other {# abonnés confirmés le reçoivent}} par e-mail. Un numéro envoyé ne peut pas être annulé.",
     "cancel": "Continuer la rédaction",
     "send": "Envoyer maintenant"
   }

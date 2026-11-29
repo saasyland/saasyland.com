@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
@@ -208,7 +210,7 @@ describe("lesson video without a video", () => {
     const large = recording("large.mp4")
     Object.defineProperty(large, "size", { value: VIDEO_UPLOAD_MAX_BYTES + 1 })
     drop(large)
-    expect(await screen.findByText(validations.videoTooLarge.replace("{max, number}", "10"))).toBeVisible()
+    expect(await screen.findByText(matchableText(validations.videoTooLarge, { max: 10 }))).toBeVisible()
 
     const file = recording()
     drop(file)

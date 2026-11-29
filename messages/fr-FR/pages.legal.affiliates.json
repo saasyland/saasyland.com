@@ -4,7 +4,7 @@
     "description": "Comment le programme d’affiliation de SaaSy Land verse les commissions, comment les recommandations sont enregistrées et comment vous pouvez vérifier vous-même chaque vente."
   },
   "title": "Programme d’affiliation.",
-  "lastUpdated": "Dernière mise à jour : 17 novembre 2026",
+  "lastUpdated": "Dernière mise à jour : 17 novembre 2026",
   "description": "{program, select, available {Recommandez SaaSy Land et touchez {commission} % de chaque vente que vous apportez.} other {Dès l’ouverture du programme, recommandez SaaSy Land et touchez {commission} % de chaque vente que vous apportez.}} Les clics, les commandes, les remboursements et les versements sont enregistrés par Affonso, une plateforme d’affiliation indépendante, pour que vous puissiez vérifier vous-même chaque chiffre.",
   "sections": {
     "commission": {
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Enregistrement des recommandations.",
-      "body": "Votre lien peut pointer vers n’importe quelle page de SaaSy Land, par exemple saasyland.com/?via=votre-nom. Lorsqu’une personne l’ouvre, Affonso enregistre le clic et dépose un cookie de recommandation dans son navigateur pendant {cookieDays} jours. Chaque commande passée par cette personne pendant cette période vous est attribuée, car le parcours d’achat rattache la recommandation à la commande Polar. Si elle ouvre ensuite le lien d’un autre affilié, c’est le lien le plus récent qui est retenu."
+      "body": "Votre lien peut pointer vers n’importe quelle page de SaaSy Land, par exemple saasyland.com/?via=votre-nom. Lorsqu’une personne l’ouvre, Affonso enregistre le clic et dépose un cookie de recommandation dans son navigateur pendant {cookieDays, number} jours. Chaque commande passée par cette personne pendant cette période vous est attribuée, car le parcours d’achat rattache la recommandation à la commande Polar. Si elle ouvre ensuite le lien d’un autre affilié, c’est le lien le plus récent qui est retenu."
     },
     "verification": {
       "title": "Des chiffres vérifiables.",
@@ -21,7 +21,7 @@
     },
     "payouts": {
       "title": "Versements.",
-      "body": "Chaque commission reste en attente pendant {holdDays} jours, afin que les remboursements et la plupart des litiges de paiement soient réglés d’abord, puis elle est validée. Les commissions validées sont versées chaque mois via Affonso, par PayPal ou par virement bancaire, dès que votre solde atteint {minimumPayout}. Les frais éventuellement facturés par votre banque ou par PayPal pour la réception du paiement sont à votre charge."
+      "body": "Chaque commission reste en attente pendant {holdDays, number} jours, afin que les remboursements et la plupart des litiges de paiement soient réglés d’abord, puis elle est validée. Les commissions validées sont versées chaque mois via Affonso, par PayPal ou par virement bancaire, dès que votre solde atteint {minimumPayout}. Les frais éventuellement facturés par votre banque ou par PayPal pour la réception du paiement sont à votre charge."
     },
     "refunds": {
       "title": "Remboursements et rétrofacturations.",

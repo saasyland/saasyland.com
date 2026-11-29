@@ -1,6 +1,7 @@
 import {
   type MessageFormatElement,
   isLiteralElement,
+  isNumberElement,
   isPluralElement,
   isPoundElement,
   isSelectElement,
@@ -15,11 +16,13 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
-import { noBreakSpaceProblems } from "~/src/lib/no-break-spaces"
+import { noBreakSpaceProblems, numberSpaceProblems } from "~/src/lib/no-break-spaces"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 
 const MIN_UNTRANSLATED_WORDS = 5
+const NUMBER_PROBE = "0"
+const ARGUMENT_PROBE = "\uFFFC"
 
 const MESSAGES_DIR = join(import.meta.dirname, "../messages")
 const TRANSLATION_INSTRUCTIONS_PATTERN = /please provide the (?:english |source )?text|I am ready when you are|here is the translation/iu
@@ -76,6 +79,32 @@ const literalsOf = (nodes: readonly MessageFormatElement[]): string[] =>
     return []
   })
 
+const numberProbe = (nodes: readonly MessageFormatElement[], probes: string[]): string =>
+  nodes
+    .map((node) => {
+      if (isLiteralElement(node)) {
+        return node.value
+      }
+      if (isNumberElement(node) || isPoundElement(node)) {
+        return NUMBER_PROBE
+      }
+      if (isTagElement(node)) {
+        return numberProbe(node.children, probes)
+      }
+      if (isSelectElement(node) || isPluralElement(node)) {
+        probes.push(...Object.values(node.options).map((option) => numberProbe(option.value, probes)))
+      }
+
+      return ARGUMENT_PROBE
+    })
+    .join("")
+
+const numberProbesOf = (nodes: readonly MessageFormatElement[]): string[] => {
+  const probes: string[] = []
+
+  return [numberProbe(nodes, probes), ...probes]
+}
+
 const codeOf = (text: string): string[] => [...(text.match(PATH_PATTERN) ?? []), ...(text.match(COMMAND_PATTERN) ?? [])]
 
 export const messageProblems = ({ locale, original, value }: { locale: SupportedLocale; original: string; value: string }): string[] => {
@@ -94,6 +123,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
         .map((code) => `changed the path or command ${code}`),
       ...formOfAddressProblems({ locale, text }),
       ...literalsOf(parsed).flatMap((literal) => noBreakSpaceProblems({ locale, text: literal })),
+      ...numberProbesOf(parsed).flatMap((probe) => numberSpaceProblems(probe)),
     )
     if (locale !== I18N.DEFAULT_LOCALE && value === original && (text.match(/\p{L}+/gu)?.length ?? 0) >= MIN_UNTRANSLATED_WORDS) {
       problems.push("untranslated English text")
@@ -139,6 +169,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, and puts a no-break space wherever its locale needs one.",
+    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, and puts a no-break space wherever its locale needs one and wherever a number, a separator or a dash must not start or end a line apart from its word.",
   )
 }

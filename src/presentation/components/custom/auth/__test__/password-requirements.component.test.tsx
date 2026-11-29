@@ -5,14 +5,14 @@ import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
 
 import validations from "~/messages/en-US/auth.validations.json"
 
 const REQUIREMENTS_ID = "password-requirements"
-const LENGTH_RULE = validations.atLeastMinCharactersLong.replace("{min}", String(PASSWORD_MIN_LENGTH))
+const LENGTH_RULE = matchableText(validations.atLeastMinCharactersLong, { min: PASSWORD_MIN_LENGTH })
 
 const MessagesProvider = ({ children }: Readonly<{ children: ReactNode }>) => (
   <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>

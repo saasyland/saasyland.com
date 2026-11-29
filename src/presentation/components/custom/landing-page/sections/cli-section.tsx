@@ -10,6 +10,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { CliConfigurator } from "~/src/presentation/components/custom/landing-page/components/cli-configurator"
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { ROUTES } from "~/src/routes"
@@ -68,7 +69,7 @@ export const CliSection = (): JSX.Element => {
         <Reveal variant="heading">
           <h2 className="max-w-[18ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
           <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">
-            {t("lead", { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES })}
+            {t.rich("lead", { ...REPOSITORY_FACTS, ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
           </p>
           <GeneratedStack />
         </Reveal>

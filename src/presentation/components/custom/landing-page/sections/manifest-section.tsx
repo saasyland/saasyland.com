@@ -10,6 +10,7 @@ import { BILLING_GENERATION } from "~/src/data/marketing"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 const MANIFEST_ITEMS = ["auth", "data", "billing", "email", "admin", "ui", "i18n", "content", "tests", "tooling"] as const
@@ -25,7 +26,9 @@ export const ManifestSection = (): JSX.Element => {
       <div className="mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-32">
         <Reveal variant="heading">
           <h2 className="max-w-[16ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
-          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">{t("lead", CLI_GENERATION_VALUES)}</p>
+          <p className="mt-5 max-w-2xl text-lead text-pretty text-muted-foreground">
+            {t.rich("lead", { ...CLI_GENERATION_VALUES, ...INIT_COMMAND_TAGS })}
+          </p>
         </Reveal>
 
         <Reveal className="mt-14 md:mt-20" delay={LEDGER_DELAY_MS}>

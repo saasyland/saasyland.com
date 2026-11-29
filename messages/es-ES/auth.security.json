@@ -36,7 +36,7 @@
     "qrCode": "Código QR para tu aplicación de autenticación",
     "manualKey": "¿No puedes escanearlo? Introduce esta clave de configuración",
     "copyKey": "Copiar la clave de configuración",
-    "code": "Código de 6 dígitos de la aplicación",
+    "code": "Código de 6 dígitos de la aplicación",
     "verify": "Verificar y activar",
     "setupError": "No hemos podido iniciar la configuración. Inténtalo de nuevo.",
     "enabled": "La autenticación de dos factores está activada.",
@@ -96,7 +96,7 @@
     "revoked": "Se ha cerrado la sesión en ese dispositivo.",
     "othersRevoked": "Se ha cerrado la sesión en todos los demás dispositivos.",
     "noOthers": "Ningún otro dispositivo tiene la sesión iniciada.",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "Eliminar la cuenta",
@@ -108,6 +108,6 @@
     "password": "Contraseña actual",
     "cancel": "Cancelar",
     "send": "Enviarme el enlace",
-    "sent": "Hemos enviado un enlace de confirmación a {email}. Es válido durante {hours, plural, one {# hora} other {# horas}}."
+    "sent": "Hemos enviado un enlace de confirmación a {email}. Es válido durante {hours, plural, one {# hora} other {# horas}}."
   }
 }

@@ -10,7 +10,7 @@
   "usage": "Attiva la chiave con la CLI di SaaSy Land su ogni dispositivo su cui sviluppi. Mantieni la chiave riservata.",
   "commands": {
     "activate": "Attiva la chiave su questo dispositivo. Incolla la chiave quando la CLI la richiede; resta nascosta mentre digiti.",
-    "init": "Genera un progetto nella cartella {dir}. Generare un progetto vale come primo utilizzo secondo la <refunds>Politica sui rimborsi</refunds>: dopo, il rimborso entro {days} giorni non si applica più.",
+    "init": "Genera un progetto nella cartella {dir}. Generare un progetto vale come primo utilizzo secondo la <refunds>Politica sui rimborsi</refunds>: dopo, il rimborso entro {days, number} giorni non si applica più.",
     "whoami": "Mostra il tuo pacchetto, le attivazioni in uso e il nome di questo dispositivo.",
     "deactivate": "Libera l’attivazione di questo dispositivo e ne rimuove la chiave."
   },
@@ -31,8 +31,8 @@
     "description": "Un pagamento, aggiornamenti a vita del codice di base e nessun costo per utente. Ogni pacchetto include la CLI; ogni scheda indica cosa funziona già e cosa è in arrivo.",
     "compare": "Confronta i pacchetti",
     "notice": {
-      "consent": "Paghi su Polar, il nostro Merchant of Record. Nella pagina di pagamento spunti una casella per ricevere subito la licenza, e così il tuo diritto di recesso di {days} giorni termina quando viene emessa la chiave.",
-      "refund": "Finché non generi un progetto e non apri una lezione a pagamento, puoi comunque ottenere un rimborso completo entro {days} giorni. Consulta la <refunds>Politica sui rimborsi</refunds>.",
+      "consent": "Paghi su Polar, il nostro Merchant of Record. Nella pagina di pagamento spunti una casella per ricevere subito la licenza, e così il tuo diritto di recesso di {days, number} giorni termina quando viene emessa la chiave.",
+      "refund": "Finché non generi un progetto e non apri una lezione a pagamento, puoi comunque ottenere un rimborso completo entro {days, number} giorni. Consulta la <refunds>Politica sui rimborsi</refunds>.",
       "agreement": "Continuando, accetti le <terms>Condizioni di servizio</terms> e la <licence>Licenza commerciale</licence>.",
       "english": "La pagina di pagamento si apre in inglese."
     },
@@ -48,7 +48,7 @@
     "description": "Quanto hai già pagato per {from} viene scalato dal prezzo di {tier}, quindi paghi solo la differenza, una volta sola.",
     "period": "una tantum",
     "breakdown": "{tier} ti costa {price}, meno i {credit} che hai pagato per la tua licenza.",
-    "key": "La chiave resta la stessa e potrà essere attivata su un massimo di {to, plural, one {# dispositivo} other {# dispositivi}} invece di {from}.",
+    "key": "La chiave resta la stessa e potrà essere attivata su un massimo di {to, plural, one {# dispositivo} other {# dispositivi}} invece di {from}.",
     "cta": "Passa a {tier}",
     "link": "Passa a {tier}"
   },
@@ -72,7 +72,7 @@
   "setup": {
     "title": "Per iniziare",
     "description": "Ogni passaggio si spunta da solo appena lo completi.",
-    "progress": "{done} di {total} completati",
+    "progress": "{done, number} di {total, number} completati",
     "done": "Completato",
     "todo": "Da fare",
     "steps": {
@@ -87,15 +87,15 @@
       },
       "init": {
         "title": "Genera il tuo primo progetto",
-        "body": "Generare un progetto vale come primo utilizzo secondo la <refunds>Politica sui rimborsi</refunds>: dopo, il rimborso entro {days} giorni non si applica più."
+        "body": "Generare un progetto vale come primo utilizzo secondo la <refunds>Politica sui rimborsi</refunds>: dopo, il rimborso entro {days, number} giorni non si applica più."
       }
     }
   },
   "activations": {
     "title": "Dispositivi",
     "description": "Ogni dispositivo su cui attivi la chiave occupa un’attivazione. Liberala quando smetti di utilizzare quel dispositivo.",
-    "count": "{used} di {limit} in uso",
-    "unlimited": "{used} in uso",
+    "count": "{used, number} di {limit, number} in uso",
+    "unlimited": "{used, number} in uso",
     "none": "Nessun dispositivo ha ancora usato questa chiave.",
     "activated": "Attivato il {date}",
     "deactivate": "Libera questa attivazione",

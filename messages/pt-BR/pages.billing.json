@@ -25,10 +25,10 @@
     "title": "Assinaturas",
     "description": "Planos que se renovam até você cancelar. Mude ou cancele um plano em “Gerenciar cobrança”.",
     "price": {
-      "day": "{count, plural, one {{price} por dia} other {{price} a cada # dias}}",
-      "week": "{count, plural, one {{price} por semana} other {{price} a cada # semanas}}",
-      "month": "{count, plural, one {{price} por mês} other {{price} a cada # meses}}",
-      "year": "{count, plural, one {{price} por ano} other {{price} a cada # anos}}"
+      "day": "{count, plural, one {{price} por dia} other {{price} a cada # dias}}",
+      "week": "{count, plural, one {{price} por semana} other {{price} a cada # semanas}}",
+      "month": "{count, plural, one {{price} por mês} other {{price} a cada # meses}}",
+      "year": "{count, plural, one {{price} por ano} other {{price} a cada # anos}}"
     },
     "renews": "Renova em {date, date, date}",
     "ends": "Termina em {date, date, date}",

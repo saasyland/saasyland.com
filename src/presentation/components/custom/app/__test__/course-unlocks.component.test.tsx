@@ -70,8 +70,8 @@ describe("course unlocks", () => {
 
     const region = screen.getByRole("region", { name: messages.title.replace("{includedWith}", COURSE_ACCESS_TEST_NAMES.offer) })
     expect(within(region).getByText("Your account cannot open 3 lessons in 2 courses yet.")).toBeVisible()
-    expect(within(region).getByRole("link", { name: /Course a\s*2 locked lessons/u })).toHaveAttribute("href", "/courses/a")
-    expect(within(region).getByRole("link", { name: /Course c\s*1 locked lesson$/u })).toHaveAttribute("href", "/courses/c")
+    expect(within(region).getByRole("link", { name: /Course a\s*2\slocked lessons/u })).toHaveAttribute("href", "/courses/a")
+    expect(within(region).getByRole("link", { name: /Course c\s*1\slocked lesson$/u })).toHaveAttribute("href", "/courses/c")
     expect(within(region).queryByRole("link", { name: /Course b/u })).toBeNull()
   })
 

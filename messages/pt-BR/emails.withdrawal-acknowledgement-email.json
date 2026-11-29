@@ -11,6 +11,6 @@
     "email": "E-mail para este aviso de recebimento",
     "submittedAt": "Enviada em"
   },
-  "next": "Vamos verificar o pedido e responder para este endereço. Se couber o direito de desistência ou o nosso reembolso integral antes do primeiro uso, reembolsaremos o pagamento pela Polar, no método de pagamento original, em até {days} dias após recebermos sua desistência, e a chave de licença deixará de funcionar.",
+  "next": "Vamos verificar o pedido e responder para este endereço. Se couber o direito de desistência ou o nosso reembolso integral antes do primeiro uso, reembolsaremos o pagamento pela Polar, no método de pagamento original, em até {days, number} dias após recebermos sua desistência, e a chave de licença deixará de funcionar.",
   "questions": "Dúvidas? Responda a este e-mail ou escreva para <mail>{email}</mail>."
 }

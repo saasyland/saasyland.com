@@ -16,7 +16,7 @@
   },
   "expired": {
     "title": "Dieser Link ist abgelaufen.",
-    "body": "Bestätigungslinks sind {hours, plural, one {# Stunde} other {# Stunden}} gültig und können nur einmal verwendet werden. Dieser Link ist abgelaufen oder wurde bereits genutzt, daher konnte die Adresse noch nicht bestätigt werden.",
+    "body": "Bestätigungslinks sind {hours, plural, one {# Stunde} other {# Stunden}} gültig und können nur einmal verwendet werden. Dieser Link ist abgelaufen oder wurde bereits genutzt, daher konnte die Adresse noch nicht bestätigt werden.",
     "note": "Registriere dich erneut über den Footer, und innerhalb von etwa einer Minute erhältst du einen neuen Link in deinem Posteingang."
   },
   "error": {

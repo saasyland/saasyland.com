@@ -101,7 +101,7 @@
   "profile": {
     "details": "Cuenta",
     "sessions": {
-      "activity": "Sesión iniciada el {signedIn, date, date} · última actividad {time}",
+      "activity": "Sesión iniciada el {signedIn, date, date} · última actividad {time}",
       "description": "Dispositivos en los que {name} tiene la sesión iniciada.",
       "empty": "No hay sesiones activas.",
       "feedback": {

@@ -295,7 +295,7 @@ test.describe("course editing", () => {
     const dialog = await uploadDialog(page)
     await dialog.getByLabel("Title", { exact: true }).fill("Too much")
     for (const [file, message] of [
-      [oversized, validations.fileTooLarge.replace("{max}", String(LESSON_ATTACHMENT_MAX_MEGABYTES))],
+      [oversized, validations.fileTooLarge.replace("{max, number}", String(LESSON_ATTACHMENT_MAX_MEGABYTES))],
       [unsupported, validations.fileTypeUnsupported],
     ] as const) {
       await dialog.locator("input[type=file]").setInputFiles(file)

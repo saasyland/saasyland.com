@@ -24,7 +24,7 @@ import polishWithdrawalMessages from "../../messages/pl-PL/pages.withdrawal.json
 const [admin] = TEST_ACCOUNTS
 const BUYER_NAME = "Withdrawing Buyer"
 const SIGN_UP_PASSWORD = "StrongPassword123!"
-const ORDER_REFERENCE = /Order (?<reference>[^\s<]+) ·/u
+const ORDER_REFERENCE = /Order (?<reference>[^\s<]+)\s·/u
 
 const [preview, , paid] = TEST_LESSONS
 const NOT_USED_YET =
@@ -158,7 +158,7 @@ test.describe("withdrawal function", () => {
     await appPage.waitForAppReady()
 
     const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Withdrawal" }) })
-    await expect(card.getByText(/^Complete licence · order .+ · bought on /u)).toBeVisible()
+    await expect(card.getByText(/^Complete licence\s· order .+\s· bought on /u)).toBeVisible()
     await expect(card.getByText(/^You asked for immediate supply at checkout, so the right of withdrawal ended/u)).toBeVisible()
     await appPage.waitForHydration(card)
     await card.getByRole("button", { name: "Withdraw from contract here" }).click()

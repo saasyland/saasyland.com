@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 
+import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import {
   COURSE_ICON,
@@ -139,7 +141,7 @@ describe("course cover card", () => {
     { file: new File(["gif"], "cover.gif", { type: "image/gif" }), message: validations.coverTypeUnsupported },
     {
       file: new File([new Uint8Array(COURSE_COVER_MAX_BYTES + 1)], "huge.png", { type: "image/png" }),
-      message: validations.coverTooLarge.replace("{max}", "10"),
+      message: matchableText(validations.coverTooLarge, { max: 10 }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
     renderCard()

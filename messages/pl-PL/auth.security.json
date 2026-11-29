@@ -96,7 +96,7 @@
     "revoked": "Wylogowano urządzenie.",
     "othersRevoked": "Wylogowano wszystkie pozostałe urządzenia.",
     "noOthers": "Żadne inne urządzenie nie jest zalogowane.",
-    "separator": " · "
+    "separator": " · "
   },
   "delete": {
     "title": "Usuń konto",
@@ -108,6 +108,6 @@
     "password": "Obecne hasło",
     "cancel": "Anuluj",
     "send": "Wyślij mi link",
-    "sent": "Wysłaliśmy link do potwierdzenia na adres {email}. Działa przez {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}."
+    "sent": "Wysłaliśmy link do potwierdzenia na adres {email}. Działa przez {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}."
   }
 }

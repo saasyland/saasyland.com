@@ -8,6 +8,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
+import { formattedText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -84,7 +85,7 @@ const progress = (overrides: Partial<NewsletterIssue["progress"]> = {}): Newslet
 const cellsOf = (row: HTMLElement): string[] =>
   within(row)
     .getAllByRole("cell", { hidden: true })
-    .map((cell) => cell.textContent)
+    .map((cell) => matchedText(cell.textContent))
 
 const bodyRows = (): HTMLElement[] => screen.getAllByRole("row", { hidden: true }).slice(1)
 
@@ -294,7 +295,7 @@ describe("newsletter issues", () => {
   it.each([
     {
       answer: progress(),
-      message: issues.feedback.sent.replace("{count, plural, one {# subscriber} other {# subscribers}}", "2 subscribers"),
+      message: formattedText(issues.feedback.sent, { count: 2 }),
       notice: () => toast.success,
       state: "sent",
     },

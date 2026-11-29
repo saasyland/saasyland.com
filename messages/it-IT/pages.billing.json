@@ -25,10 +25,10 @@
     "title": "Abbonamenti",
     "description": "Piani che si rinnovano finché non li disdici. Cambia o disdici un piano in «Gestisci la fatturazione».",
     "price": {
-      "day": "{count, plural, one {{price} al giorno} other {{price} ogni # giorni}}",
-      "week": "{count, plural, one {{price} a settimana} other {{price} ogni # settimane}}",
-      "month": "{count, plural, one {{price} al mese} other {{price} ogni # mesi}}",
-      "year": "{count, plural, one {{price} all’anno} other {{price} ogni # anni}}"
+      "day": "{count, plural, one {{price} al giorno} other {{price} ogni # giorni}}",
+      "week": "{count, plural, one {{price} a settimana} other {{price} ogni # settimane}}",
+      "month": "{count, plural, one {{price} al mese} other {{price} ogni # mesi}}",
+      "year": "{count, plural, one {{price} all’anno} other {{price} ogni # anni}}"
     },
     "renews": "Si rinnova il {date, date, date}",
     "ends": "Termina il {date, date, date}",

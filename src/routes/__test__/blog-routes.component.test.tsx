@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import { getNavigationLabel } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { NOTES, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
@@ -87,7 +87,7 @@ describe("blog routes", () => {
       ...REPOSITORY_FACTS,
       ...CLI_GENERATION_VALUES,
     })
-    expect(screen.getByText(ctaBody)).toBeVisible()
+    expect(screen.getByText(matchedText(ctaBody))).toBeVisible()
   })
 
   it("links table-of-contents entries and distinguishes nested headings", async () => {
@@ -183,8 +183,8 @@ describe("the end of a blog post and its metadata", () => {
     expect(author).toHaveAttribute("href", `${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`)
     expect(author).toHaveAttribute("rel", "author")
     expect(screen.getByText(pagesBlogMessages.author.writtenBy)).toBeVisible()
-    expect(screen.getByText(messages.role)).toBeVisible()
-    expect(screen.getByText(messages.bio)).toBeVisible()
+    expect(screen.getByText(matchedText(messages.role))).toBeVisible()
+    expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("loading", "lazy")
     for (const { network, url } of profiles) {
       const profile = screen.getByRole("link", { name: pagesBlogMessages.author.profiles[network].replace("{name}", name) })
@@ -199,7 +199,7 @@ describe("the end of a blog post and its metadata", () => {
     const { name } = BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI]
 
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", `/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`)
-    expect(screen.getByText(plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].role)).toBeVisible()
+    expect(screen.getByText(matchedText(plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].role))).toBeVisible()
     expect(screen.getByRole("link", { name: `${name} na GitHubie` })).toBeVisible()
     expect(screen.queryByRole("heading", { name: plPagesBlogMessages.post.related })).not.toBeInTheDocument()
   })
@@ -250,8 +250,8 @@ describe("the author page", () => {
     const posts = within(section(screen.getByRole("heading", { level: 2, name: `Posts by ${name}` }), "section"))
 
     expect(screen.getByRole("heading", { level: 1, name })).toBeVisible()
-    expect(screen.getByText(messages.role)).toBeVisible()
-    expect(screen.getByText(messages.bio)).toBeVisible()
+    expect(screen.getByText(matchedText(messages.role))).toBeVisible()
+    expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("fetchpriority", "high")
     expect(screen.getByRole("link", { name: `${name} on LinkedIn` })).toHaveAttribute("rel", "me noopener noreferrer")
     expect(posts.getByRole("link", { name: RELATED.title })).toHaveAttribute("href", RELATED.url)
@@ -266,7 +266,7 @@ describe("the author page", () => {
     const page = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`
     const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
 
-    expect(screen.getByText(messages.bio)).toBeVisible()
+    expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "ProfilePage", description: messages.bio, inLanguage: "pl-PL", mainEntity: { "@id": `${page}#person` }, url: page },
@@ -403,7 +403,7 @@ describe("the posts beside a post", () => {
   it("ends a post with its related posts and a link to every post", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
 
-    expect(screen.getByRole("link", { name: "See all 2 posts" })).toHaveAttribute("href", "/blog")
+    expect(screen.getByRole("link", { name: nameMatching("See all 2 posts") })).toHaveAttribute("href", "/blog")
   })
 })
 

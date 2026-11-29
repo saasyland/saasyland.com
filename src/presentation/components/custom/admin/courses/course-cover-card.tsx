@@ -30,6 +30,8 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
+import { TEXT_SEPARATOR } from "~/src/data/typography"
+
 import { encodeImages } from "~/src/lib/image-encoding"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -146,7 +148,9 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                   </FileTrigger>
                   {field.state.value !== undefined && (
                     <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
-                      {field.state.value.name} · {fileSize(field.state.value.size)}
+                      {field.state.value.name}
+                      {TEXT_SEPARATOR}
+                      {fileSize(field.state.value.size)}
                     </span>
                   )}
                 </div>

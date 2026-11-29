@@ -11,14 +11,14 @@
     },
     "suites": {
       "claim": "De vrais navigateurs, pas jsdom",
-      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# suite Playwright} other {# suites Playwright}}, dans Chromium et WebKit à chaque pull request, puis de nouveau dans la file de fusion"
+      "evidence": "{e2eSpecsPath}, {e2eSpecs, plural, one {# suite Playwright} other {# suites Playwright}}, dans Chromium et WebKit à chaque pull request, puis de nouveau dans la file de fusion"
     },
     "flows": {
-      "claim": "{e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}",
+      "claim": "{e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}",
       "evidence": "Outillage › Couverture des tests dans la documentation : chaque parcours utilisateur et administrateur avec son test ou ce qui manque, vérifié avec {flowCheckCommand}"
     },
     "locales": {
-      "claim": "{languages, number} langues, chaque texte traduit",
+      "claim": "{languages, number} langues, chaque texte traduit",
       "evidence": "{messagesPath}, vérifié avec {i18nCheckCommand}"
     },
     "auth": {

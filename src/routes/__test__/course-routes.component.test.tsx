@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 
-import { getNavigationLabel } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getNavigationLabel, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons } from "~/src/modules/course/course.utils"
@@ -176,7 +176,7 @@ describe("course catalogue", () => {
     const courses = [TUTORIAL_ROW, { ...WALKTHROUGH_ROW, completed: 2 }]
     await renderCourses({ catalogue: { courses, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: true } }, path: "/courses" })
 
-    expect(screen.getByRole("progressbar", { name: "2 of 4 completed" })).toHaveAttribute("aria-valuenow", "2")
+    expect(screen.getByRole("progressbar", { name: nameMatching("2 of 4 completed") })).toHaveAttribute("aria-valuenow", "2")
     expect(screen.getByRole("link", { name: /One-off tutorial/u }).querySelector("img")).toHaveAttribute("fetchpriority", "high")
     expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
   })
@@ -268,7 +268,7 @@ describe("course page", () => {
   it("shows a learner's progress, per chapter too, and continues where they stopped", async () => {
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough" })
 
-    expect(screen.getByRole("progressbar", { name: "1 of 4 lessons completed" })).toHaveAttribute("aria-valuenow", "1")
+    expect(screen.getByRole("progressbar", { name: nameMatching("1 of 4 lessons completed") })).toHaveAttribute("aria-valuenow", "1")
     expect(screen.getByRole("button", { name: /^Foundations/u })).toHaveTextContent("1/2")
     expect(screen.getByRole("link", { name: "Continue with Sessions" })).toHaveAttribute("href", "/courses/the-walkthrough/sessions")
     expect(screen.getByRole("link", { name: /Boundaries/u })).toHaveTextContent(messages.lesson.completed)

@@ -4,7 +4,7 @@ description: "Praktyczny przewodnik po prowadzeniu SaaS-a na Cloudflare Workers 
 excerpt: "Workers, D1, KV i R2 udźwigną prawdziwego SaaS-a, jeśli budujesz pod ich kształt: baza danych SQLite, która odpowiada na jedno zapytanie naraz, cache, który jest ostatecznie spójny, buckety bez opłat za transfer wychodzący i skrypt, który musi się załadować przed każdym zimnym żądaniem. Ten przewodnik zamienia ten kształt w zasady, które możesz zastosować, i sprawdza każdą z nich na kodzie, który obsługuje saasyland.com na produkcji, razem z incydentami, pomiarami i kosztami według dzisiejszych cen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-11-29
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 tags:
   - architecture
@@ -605,7 +605,7 @@ Wdrożenie w Workers trwa kilka sekund, co kusi, żeby pominąć kroki wokół n
 4. **Wdróż.**
 5. **Sprawdź działającą witrynę** prawdziwymi żądaniami: strony odpowiadają, logowanie przekierowuje do właściwych klientów OAuth, a nagłówki są takie, jakich oczekujesz.
 
-Uruchamiaj wdrożenia preview przez ten sam proces, na ich własnych zasobach. I znaj swoje martwe pola: w saasyland.com ochrona przed botami Cloudflare odpowiada `403` na żądania z runnerów CI, więc kontrola działającej witryny działa przy lokalnych wdrożeniach, a wdrożenia z CI wykonują całą resztę.
+Uruchamiaj wdrożenia preview przez ten sam proces, na ich własnych zasobach. I znaj swoje martwe pola: w saasyland.com Bot Fight Mode w Cloudflare odpowiadał `403` na żądania z runnerów CI, dlatego kontrola działającej witryny działa przy lokalnych wdrożeniach, a wdrożenia z CI wykonują całą resztę. Teraz jest wyłączony, bo w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki.
 
 **Logi.** Workers Logs wymaga włączenia `observability` w konfiguracji; Cloudflare przechowuje logi przez 3 dni w planie Free i 7 w Paid, w Paid obejmuje 20 milionów zdarzeń logów miesięcznie, potem pobiera 0,60 USD za milion, a 1 grudnia 2026 przechodzi na cennik Cloudflare Observability. `head_sampling_rate` pozwala obciążonemu Workerowi zachować tylko część żądań. Loguj identyfikatory potrzebne do powiązania incydentu, takie jak `cf-ray` żądania, identyfikator użytkownika i identyfikator zamówienia, a nigdy sekrety, podpisane adresy URL ani pełne adresy e-mail.
 

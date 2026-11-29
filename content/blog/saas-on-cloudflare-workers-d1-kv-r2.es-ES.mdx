@@ -4,7 +4,7 @@ description: "Una guía práctica para ejecutar un SaaS en Cloudflare Workers co
 excerpt: "Workers, D1, KV y R2 pueden sostener un SaaS real si diseñas pensando en cómo son: una base de datos SQLite que atiende las consultas de una en una, una caché con consistencia eventual, buckets sin tarifas de salida de datos y un script que tiene que cargarse antes de cada petición en frío. Esta guía convierte esas características en reglas que puedes aplicar y contrasta cada una con el código de producción de saasyland.com, con sus incidentes, sus mediciones y sus costes a los precios de hoy."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-11-29
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 tags:
   - architecture
@@ -609,7 +609,7 @@ Un despliegue en Workers tarda segundos, lo que tienta a saltarse los pasos que 
 4. **Despliega.**
 5. **Comprueba el sitio en vivo** con peticiones reales: que las páginas responden, que el inicio de sesión redirige a los clientes OAuth correctos y que las cabeceras son las que esperas.
 
-Haz pasar las previews por el mismo pipeline con sus propios recursos. Y conoce tus puntos ciegos: en saasyland.com, la protección contra bots de Cloudflare responde con `403` a las peticiones de los runners de la CI, así que la comprobación en vivo se ejecuta con los despliegues locales, y los despliegues de la CI ejecutan todo lo demás.
+Haz pasar las previews por el mismo pipeline con sus propios recursos. Y conoce tus puntos ciegos: en saasyland.com, Bot Fight Mode de Cloudflare respondía con `403` a las peticiones de los runners de la CI, por eso la comprobación en vivo se ejecuta con los despliegues locales, y los despliegues de la CI ejecutan todo lo demás. Ahora está desactivado, porque en el plan Free no se puede omitir para un host ni para una ruta.
 
 **Logs.** Workers Logs necesita `observability` activado en tu configuración; Cloudflare conserva los logs 3 días en Free y 7 en Paid, incluye 20 millones de eventos de log al mes en Paid y después cobra 0,60 $ por millón, y pasará a los precios de Cloudflare Observability el 1 de diciembre de 2026. `head_sampling_rate` permite que un Worker con mucho tráfico conserve solo una parte de las peticiones. Registra los identificadores que necesites para correlacionar un incidente, como el `cf-ray` de la petición, el ID del usuario y el ID del pedido, y nunca secretos, URL firmadas ni direcciones de correo completas.
 

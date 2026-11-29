@@ -106,7 +106,8 @@ Más adelante:
 
 ## Calidad e ingeniería
 
-- La suite del recorrido nocturno ejecutándose contra el despliegue de preview y el sandbox de Polar, y ampliada después para generar un proyecto con la CLI, compilarlo y ejecutar sus pruebas con cada gestor de paquetes.
+- La suite del recorrido nocturno, que ya sale bien contra el despliegue de preview y el sandbox de Polar, ampliada para generar un proyecto con la CLI, compilarlo y ejecutar sus pruebas con cada gestor de paquetes.
+- La comprobación del sitio desplegado (`scripts/verify-deployment.ts`) después de cada despliegue desde la CI, que Bot Fight Mode bloqueaba hasta que se desactivó.
 - Una prueba de navegador para cada flujo que aparece abajo sin ella, y para los flujos que faltan por construir a medida que se publiquen sus funcionalidades.
 - Pruebas de mutación del código de licencias, pagos y acceso, y cobertura de código en el navegador de la suite de Playwright.
 - Reglas de lint para las aserciones de no nulo y los bloques `catch` vacíos, y salvaguardas para los agentes de programación: un registro de las reglas con sus comprobaciones, skills del repositorio generadas a partir de las convenciones con una comprobación de desviaciones, y hooks incluidos en el repositorio.
@@ -135,7 +136,6 @@ Parcial hoy:
 - Todas las lecciones de los cursos muestran «Grabando ahora».
 - Todos los comandos de la CLI que necesitan la licencia la comprueban en línea; no hay modo sin conexión.
 - El programa de afiliados todavía no está abierto; la página de afiliados pide a los interesados que escriban.
-- La suite del recorrido nocturno todavía no ha completado ninguna ejecución.
 - `updates.yml` busca actualizaciones de dependencias con la programación <RepositoryFact name="updatesSchedule" /> en UTC. Entre una ejecución y otra, algunos paquetes van por detrás de su última versión, y un paquete con parche se queda fijado hasta que su corrección se publica en el proyecto original.
 
 Las contribuciones son bienvenidas mediante issues y pull requests en GitHub.

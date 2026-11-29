@@ -106,7 +106,8 @@ Później:
 
 ## Jakość i inżynieria
 
-- Nocny zestaw testów ścieżki klienta uruchamiany na wdrożeniu podglądowym i w sandboksie Polara, a potem rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
+- Nocny zestaw testów ścieżki klienta, który już przechodzi na wdrożeniu podglądowym i w sandboksie Polara, rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
+- Sprawdzenie działającej strony (`scripts/verify-deployment.ts`) po każdym wdrożeniu z CI, które Bot Fight Mode blokował, dopóki go nie wyłączono.
 - Test w przeglądarce dla każdego przepływu, który niżej figuruje jako brakujący, a dla przepływów, które dopiero powstaną – w miarę wydawania ich funkcji.
 - Testy mutacyjne kodu licencji, płatności i dostępu oraz pomiar pokrycia kodu przez testy Playwright w przeglądarce.
 - Reguły lintera dla asercji non-null i pustych bloków `catch` oraz zabezpieczenia dla agentów AI do programowania: rejestr reguł z kontrolami, umiejętności agentów w repozytorium generowane z konwencji wraz z kontrolą, że się od nich nie rozjechały, oraz hooki zapisane w repozytorium.
@@ -135,7 +136,6 @@ Dziś tylko częściowo:
 - Każda lekcja kursu pokazuje „Trwa nagrywanie”.
 - Każde polecenie CLI, które wymaga licencji, sprawdza ją online; nie ma trybu offline.
 - Program partnerski jeszcze nie ruszył; strona programu partnerskiego prosi partnerów o kontakt.
-- Nocny zestaw testów ścieżki klienta nie ukończył jeszcze żadnego uruchomienia.
 - `updates.yml` szuka aktualizacji zależności według harmonogramu <RepositoryFact name="updatesSchedule" /> w UTC. Między uruchomieniami kilka pakietów zostaje w tyle za swoim najnowszym wydaniem, a pakiet z łatką pozostaje przypięty, dopóki jego poprawka nie trafi do wydania projektu źródłowego.
 
 Zgłoszenia i pull requesty na GitHubie są mile widziane.

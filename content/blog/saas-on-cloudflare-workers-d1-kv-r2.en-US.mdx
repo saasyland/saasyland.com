@@ -4,7 +4,7 @@ description: "A practical guide to running a SaaS on Cloudflare Workers with D1,
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-11-29
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 tags:
   - architecture
@@ -601,7 +601,7 @@ A deploy on Workers takes seconds, which makes it tempting to skip the steps aro
 4. **Deploy.**
 5. **Check the live site** with real requests: the pages answer, sign-in redirects to the right OAuth clients, and the headers are what you expect.
 
-Run previews through the same pipeline against their own resources. And know your blind spots: at saasyland.com, Cloudflare’s bot protection answers requests from CI runners with `403`, so the live check runs with local deploys, and CI deploys run everything else.
+Run previews through the same pipeline against their own resources. And know your blind spots: at saasyland.com, Cloudflare’s Bot Fight Mode answered requests from CI runners with `403`, which is why the live check runs with local deploys and CI deploys run everything else. It is off now, because on the Free plan it cannot be skipped for a hostname or a path.
 
 **Logs.** Workers Logs needs `observability` enabled in your configuration; Cloudflare keeps logs for 3 days on Free and 7 on Paid, includes 20 million log events a month on Paid, then charges $0.60 per million, and moves to Cloudflare Observability pricing on 1 December 2026. `head_sampling_rate` lets a busy Worker keep a share of requests. Log the identifiers you need to correlate an incident, such as the request’s `cf-ray`, the user ID and the order ID, and never secrets, signed URLs or full email addresses.
 

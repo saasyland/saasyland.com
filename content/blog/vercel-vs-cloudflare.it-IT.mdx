@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers per un’app full-stack: fatture 
 excerpt: "Entrambe le piattaforme ora fatturano la CPU che il tuo codice usa anziché il tempo che passa ad aspettare, entrambe possono bloccare la spesa al raggiungimento di un tetto ed entrambe fanno girare bene un’app full-stack. Ciò che ancora le distingue è che cosa fatturano a consumo, quanto lontano dai tuoi utenti e dai tuoi dati gira il tuo codice, quanta parte della piattaforma puoi far girare sul tuo portatile e come cresce ciascuna. Ecco ogni differenza, verificata sulle pagine stesse dei fornitori e misurata su un sito passato da Vercel a Cloudflare a settembre 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-11-22
+updated: 2026-11-29
 image: /images/blog/vercel-vs-cloudflare.webp
 tags:
   - comparison
@@ -740,7 +740,7 @@ Ognuna di queste è costata tempo a saasyland.com, e nessuna compare in una guid
 - **Lo stato a livello di modulo appartiene a una richiesta.** Una volta il sito metteva in cache gli sconti regionali di Polar come promise a livello di modulo. Su Workers quella promise appartiene alla richiesta che l’ha creata; quando quella richiesta è stata annullata, la promise non si è mai risolta, e ogni checkout successivo sull’isolate l’ha aspettata finché l’isolate non è stato riciclato. La correzione nella [#103](https://github.com/saasyland/saasyland.com/pull/103) ha spostato la cache in KV con l’orario del recupero e non tiene più nulla nella memoria del Worker tra una richiesta e l’altra; dalla [#267](https://github.com/saasyland/saasyland.com/pull/267) il sito calcola da sé i prezzi regionali e non ha più nulla da recuperare.
 - **Gli Early Hints sopravvivono a un deploy.** Cloudflare riproduce l’ultimo header `Link` di una pagina come `103 Early Hints`, anche dopo un deploy, quindi un foglio di stile suggerito, con il nome derivato dal contenuto, puntava a un file eliminato. Ora il Worker suggerisce solo i font, i cui nomi non cambiano mai ([#214](https://github.com/saasyland/saasyland.com/pull/214)).
 - **Speed Brain rifiuta le pagine dei Worker.** L’impostazione della zona chiede a Chromium di precaricare i link, ma Cloudflare si rifiuta di precaricare gli URL che eseguono un Worker e risponde con `503`, quindi è disattivata; la pagina [Cloudflare Workers](/docs/integrations/cloudflare-workers) spiega perché questo non costa nulla.
-- **La tua protezione dai bot blocca la tua CI.** Cloudflare risponde con `403` alle richieste dei runner della CI, quindi il controllo sul sito online dopo un deploy viene eseguito solo dalla macchina di uno sviluppatore.
+- **La tua protezione dai bot blocca la tua CI.** Bot Fight Mode di Cloudflare rispondeva con `403` alle richieste dei runner della CI, e nel piano Free non si può saltare per un host o un percorso, quindi bloccava i test che acquistano una licenza sul sito di preview e avrebbe bloccato i clienti che verificano la propria dalla loro CI. saasyland.com lo tiene disattivato.
 
 ## Gli svantaggi reali di Vercel
 

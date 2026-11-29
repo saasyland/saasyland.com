@@ -1,3 +1,15 @@
+diff --git a/dist/esm/Transitioner.js b/dist/esm/Transitioner.js
+index 51d7e69e3b1ad5a656d4c4e6f3ef690520effbf5..5d2d4a9d4e6a22bb70830a85b3992bd7f71fda24 100644
+--- a/dist/esm/Transitioner.js
++++ b/dist/esm/Transitioner.js
+@@ -31,6 +31,7 @@ function Transitioner({ t }) {
+ 			params: true,
+ 			hash: true,
+ 			state: true,
++			leaveParams: true,
+ 			_includeValidateSearch: true
+ 		});
+ 		if (trimPathRight(location.publicHref) !== trimPathRight(nextLocation.publicHref)) {
 diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
 index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa9221719dd9 100644
 --- a/dist/esm/lazyRouteComponent.js

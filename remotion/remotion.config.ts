@@ -2,7 +2,10 @@ import path from "node:path"
 
 import { Config } from "@remotion/cli/config"
 
+const FRAME_TIMEOUT_MS = 120_000
+
 Config.setRspack(true)
+Config.setDelayRenderTimeoutInMilliseconds(FRAME_TIMEOUT_MS)
 Config.setVideoImageFormat("png")
 Config.setOverwriteOutput(true)
 Config.overrideBundlerConfig((config) => ({

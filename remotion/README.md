@@ -41,7 +41,7 @@ bun run video:landing:render
 bun run video:landing:render app-tour course-tour --locale de-DE --locale ja-JP
 ```
 
-The first renders every composition in every locale, and the second only the compositions and locales it names; a full render takes a few hours. Each run bundles this project once into its own temporary directory, so several runs for different locales can render side by side; give each its own `--port` for Remotion's render server, as also when another server already holds the port Remotion would pick. For each locale and composition, the script:
+The first renders every composition in every locale, and the second only the compositions and locales it names; a full render takes a few hours. Each run bundles this project once into its own temporary directory, so several runs for different locales can render side by side; give each its own `--port` for Remotion's render server, as also when another server already holds the port Remotion would pick, and lower `--concurrency` on a busy machine, where too many browser tabs time out. For each locale and composition, the script:
 
 - renders the video as VP9 WebM without an audio track at its CRF, 38 for `app-tour` and `page-designer` and 36 for the rest, at 60 fps;
 - renders the still at its poster frame and writes the full-size poster with `cwebp -q 90` and each responsive poster from the same PNG with `cwebp -q 82 -m 6 -sharp_yuv -resize <width> 0`, named `{composition}-{width}.webp`;

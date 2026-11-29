@@ -1,0 +1,2 @@
+- 追加：ランディングページの動画が訪問者の言語で表示されるようになりました。どの動画もサイトのメッセージから言語ごとにレンダリングするため、管理コンソール、コースページ、検証できる主張はサイトと同じ言葉で表示され、ページは自分の言語の動画とポスターだけを読み込みます。`bun run video:landing:render` でレンダリングし、`bun run video:landing:studio` で 1 つの言語の Remotion Studio を開きます。[パフォーマンス](/docs/conventions/performance)を参照してください。
+- 追加：`bun run check:i18n` は `remotion/src` にあるランディングページの動画もソースとして読むため、動画が表示するキーは存在しなければならず、動画だけが表示するメッセージもレンダリング済みとして数えられます。[国際化とロケール](/docs/architecture/i18n-architecture)を参照してください。

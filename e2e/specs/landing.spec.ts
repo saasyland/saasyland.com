@@ -170,7 +170,8 @@ test.describe("landing page", () => {
     await expect(tile.getByRole("link", { name: new RegExp(recordingLesson.title["en-US"], "u") })).toHaveCount(0)
     await expect(tile.getByText(recordingLesson.title["en-US"])).toBeVisible()
     await expect(tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })).toContainText("Coming soon")
-    await expect(tile.getByRole("link", { name: "+ 1 more lesson" })).toHaveAttribute("href", `/courses/${TEST_COURSE.slug}`)
+    await expect(tile.locator("[data-slot=lesson-number]")).toHaveText(["01", "02", "03", "04", "05", "06"])
+    await expect(tile.getByRole("link", { name: /more lessons?$/u })).toHaveCount(0)
     await expect(showcase.getByRole("link", { name: "Browse all courses" })).toHaveAttribute("href", "/courses")
 
     await tile.getByRole("link", { name: new RegExp(`^${freeLesson.title["en-US"]}`, "u") }).click()

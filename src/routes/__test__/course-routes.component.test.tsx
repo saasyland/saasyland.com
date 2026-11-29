@@ -236,6 +236,15 @@ describe("course page", () => {
     expect(screen.queryByText(messages.course.recording)).toBeNull()
   })
 
+  it("numbers the chapters, and the lessons across them, with two digits", async () => {
+    await renderCourses({ path: "/courses/the-walkthrough" })
+    await expand(/^Product/u)
+
+    expect(screen.getByRole("button", { name: /^Product/u })).toHaveTextContent(/^02/u)
+    expect(screen.getByRole("link", { name: /Boundaries/u })).toHaveTextContent(/^01/u)
+    expect(screen.getByRole("link", { name: /Coverage/u })).toHaveTextContent(/^04/u)
+  })
+
   it("keeps a locked lesson's title as bright as an open one and announces the lock in place of its tag", async () => {
     await renderCourses({ path: "/courses/the-walkthrough" })
     await expand(/^Product/u)

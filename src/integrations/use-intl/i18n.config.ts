@@ -9,6 +9,7 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 const DEFAULT_LOCALE: SupportedLocale = "en-US"
 const DEFAULT_TIMEZONE = "UTC"
 const CALENDAR_TIMEZONE = "UTC"
+const POSITION_DIGITS = 2
 
 const FORMATS = {
   dateTime: {
@@ -17,7 +18,13 @@ const FORMATS = {
     date: { day: "numeric", month: "short", year: "numeric" },
     time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
   },
-} as const satisfies { readonly dateTime: Record<string, Intl.DateTimeFormatOptions> }
+  number: {
+    position: { minimumIntegerDigits: POSITION_DIGITS },
+  },
+} as const satisfies {
+  readonly dateTime: Record<string, Intl.DateTimeFormatOptions>
+  readonly number: Record<string, Intl.NumberFormatOptions>
+}
 
 export const I18N = {
   COOKIE_NAME,

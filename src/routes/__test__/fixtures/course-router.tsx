@@ -7,7 +7,7 @@ import { IntlProvider } from "use-intl"
 import { vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 import { COURSE_ACCESS_TEST_MESSAGES } from "~/src/modules/course/__test__/fixtures/course-access.messages"
@@ -85,7 +85,12 @@ export const createCourseRouter = (options: CourseRouterOptions): CourseRouter =
 export const mountCourseRouter = async (router: CourseRouter, locale: SupportedLocale = "en-US") => {
   const view = render(
     <QueryClientProvider client={router.options.context.queryClient}>
-      <IntlProvider locale={locale} messages={{ ...getTestMessages(locale), ...COURSE_ACCESS_TEST_MESSAGES }} timeZone="UTC">
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={locale}
+        messages={{ ...getTestMessages(locale), ...COURSE_ACCESS_TEST_MESSAGES }}
+        timeZone="UTC"
+      >
         <RouterProvider router={router} />
       </IntlProvider>
     </QueryClientProvider>,

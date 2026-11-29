@@ -9,7 +9,15 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, coursePath, courseShareImage, isAvailable, isOpenToVisitors, isPlayable } from "~/src/modules/course/course.utils"
+import {
+  courseLessons,
+  coursePath,
+  courseShareImage,
+  isAvailable,
+  isOpenToVisitors,
+  isPlayable,
+  lessonNumber,
+} from "~/src/modules/course/course.utils"
 import type { Lesson as LessonDetail } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
@@ -152,7 +160,7 @@ const LessonPage = (): JSX.Element => {
 
   const { lesson, next, previous } = data
   const playable = isPlayable(lesson)
-  const number = courseLessons(data).findIndex((entry) => entry.id === lesson.id) + 1
+  const number = lessonNumber(courseLessons(data), lesson.slug)
 
   return (
     <section className="relative">

@@ -1,4 +1,4 @@
-import { type JSX, useRef, useState } from "react"
+import { type CSSProperties, type JSX, useRef, useState } from "react"
 
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -23,6 +23,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
+import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import courseTourPosterAvif800 from "~/src/presentation/assets/motion/course-tour-800.avif?url"
@@ -55,9 +56,10 @@ const COURSE_THUMBNAIL = "aspect-video w-24 shrink-0 overflow-hidden rounded-md 
 
 const THUMBNAIL_SIZES = "7rem"
 
-const COURSE_LESSONS = "mt-4 border-t border-border pt-2 md:group-first/tile:columns-2 md:group-first/tile:gap-8"
+const COURSE_LESSONS =
+  "mt-4 border-t border-border pt-2 md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8"
 
-const COURSE_LESSON = "grid break-inside-avoid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 rounded-md py-2 text-body-sm"
+const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md py-2 text-body-sm"
 
 const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4"
 
@@ -72,6 +74,10 @@ const COURSE_FACTS = "col-span-2 mt-3 lg:col-span-1 lg:col-start-2 lg:row-start-
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 
 const COURSE_MORE = "mt-2 h-lh self-start text-body-sm font-medium"
+
+const lessonRows = (lessons: number): CSSProperties => ({
+  gridTemplateRows: `repeat(${String(Math.ceil(lessons / COURSE_SHOWCASE.LESSON_COLUMNS))}, auto)`,
+})
 
 const posterSet = (small: string, large: string): string => `${small} ${String(TOUR_POSTER_SMALL_WIDTH)}w, ${large} ${String(TOUR.width)}w`
 
@@ -159,15 +165,21 @@ const LessonIcon = ({ lesson }: { readonly lesson: ShowcaseLesson }): JSX.Elemen
   return <Play aria-hidden className="size-3 fill-current text-ring" strokeWidth={0} />
 }
 
-const LessonState = ({ lesson }: { readonly lesson: ShowcaseLesson }): JSX.Element => (
+interface LessonStateProps {
+  readonly lesson: ShowcaseLesson
+  readonly lessons: readonly ShowcaseLesson[]
+}
+
+const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
   <>
     <span className="flex h-lh items-center justify-center" data-slot="lesson-icon">
       <LessonIcon lesson={lesson} />
     </span>
+    <LessonNumber lessons={lessons} slug={lesson.slug} />
     <span className="font-medium text-pretty text-foreground" data-slot="lesson-title">
       {lesson.title}
     </span>{" "}
-    <LessonMeta className={cn(COMING_COLLAPSE, "col-start-2 mt-2 flex-nowrap overflow-hidden")} lesson={lesson} />
+    <LessonMeta className={cn(COMING_COLLAPSE, "col-start-3 mt-2 flex-nowrap overflow-hidden")} lesson={lesson} />
   </>
 )
 
@@ -203,12 +215,12 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           }}
         />
       </div>
-      <ol className={COURSE_LESSONS}>
+      <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
         {course.lessons.map((lesson) => (
           <li key={lesson.slug}>
             {lesson.recording && (
               <div className={COURSE_LESSON}>
-                <LessonState lesson={lesson} />
+                <LessonState lesson={lesson} lessons={course.lessons} />
               </div>
             )}
             {!lesson.recording && (
@@ -217,7 +229,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
                 params={{ course: course.slug, lesson: lesson.slug }}
                 to="/courses/$course/$lesson"
               >
-                <LessonState lesson={lesson} />
+                <LessonState lesson={lesson} lessons={course.lessons} />
               </Link>
             )}
           </li>
@@ -247,10 +259,11 @@ const ShowcaseCoursePending = (): JSX.Element => (
       </div>
       <Skeleton className={cn(COURSE_FACTS, "h-lh w-1/2 scale-y-70 text-spec")} />
     </div>
-    <div className={COURSE_LESSONS}>
+    <div className={COURSE_LESSONS} style={lessonRows(COURSE_SHOWCASE.LESSONS)}>
       {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
         <div className={COURSE_LESSON} key={lesson}>
           <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
+          <Skeleton className="h-lh w-4 scale-y-70" />
           <div className="flex min-w-0 flex-col">
             <Skeleton className="h-lh w-4/5 scale-y-70" />
             <Skeleton className="mt-2 h-5.5 w-28 rounded-md" />

@@ -8,7 +8,11 @@ import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
 
-const POST = `${ROUTES.BLOG.INDEX}/${basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")}`
+const SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")
+const POST = `${ROUTES.BLOG.INDEX}/${SLUG}`
+const ARTICLE_MODULE = new RegExp(`/assets/${SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
+const ARTICLE = ".typeset-article"
+const SERVER_ARTICLE = "__serverArticle"
 const CANONICAL = `${APP_URL}${POST}`
 const { share } = pagesBlog.post
 const NETWORKS = [share.targets.x, share.targets.linkedin, share.targets.bluesky, share.targets.hackerNews, share.targets.reddit]
@@ -25,6 +29,12 @@ const stubNativeShare = (): void => {
       document.documentElement.dataset["shared"] = JSON.stringify(data)
       return Promise.resolve()
     },
+  })
+}
+
+const keepServerArticle = ({ key, selector }: { key: string; selector: string }): void => {
+  document.addEventListener("DOMContentLoaded", () => {
+    Reflect.set(window, key, document.querySelector(selector))
   })
 }
 
@@ -72,6 +82,36 @@ test("copies the canonical URL and confirms it on screen", async ({ appPage, pag
 
   await expect(page.getByText(share.copied)).toBeVisible()
   expect(await readClipboard()).toBe(CANONICAL)
+})
+
+test("copies the canonical URL when pressed before the browser has loaded the article, and keeps the article the server rendered", async ({
+  appPage,
+  page,
+  readClipboard,
+}) => {
+  const articleLoads = Promise.withResolvers<void>()
+  const requests: string[] = []
+  await page.route(ARTICLE_MODULE, async (route) => {
+    requests.push(route.request().url())
+    await articleLoads.promise
+    await route.continue()
+  })
+  await page.addInitScript(keepServerArticle, { key: SERVER_ARTICLE, selector: ARTICLE })
+  await page.goto(POST)
+  await appPage.waitForAppReady()
+  await expect.poll(() => requests.length).toBeGreaterThan(0)
+  const copy = page.getByRole("button", { name: share.copy }).first()
+  await appPage.waitForHydration(copy)
+  await copy.click()
+  articleLoads.resolve()
+
+  await expect(page.getByText(share.copied)).toBeVisible()
+  expect(await readClipboard()).toBe(CANONICAL)
+  const keptServerArticle = await page.evaluate(
+    ({ key, selector }) => Reflect.get(window, key) === document.querySelector(selector),
+    { key: SERVER_ARTICLE, selector: ARTICLE },
+  )
+  expect(keptServerArticle).toBe(true)
 })
 
 test("hands the post to the system share sheet where the browser has one", async ({ appPage, page }) => {

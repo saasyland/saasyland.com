@@ -9,7 +9,7 @@ Vite+ exécute oxfmt pour le formatage et oxlint pour le lint, tous deux configu
 bun run check
 ```
 
-Il exécute `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:flows`, `check:skills` et `vp check`, qui vérifie le formatage, applique les règles de lint et vérifie les types du projet. Utilisez `bun run lint`, `bun run format` et `bun run format:check` pour un seul outil à la fois.
+Il exécute `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check`, qui vérifie le formatage, applique les règles de lint et vérifie les types des fichiers que lit le linter, et `check:types`, qui vérifie avec `tsc` les types de tous les fichiers de `tsconfig.json`, y compris les tests dans le navigateur de `e2e`. Utilisez `bun run lint`, `bun run format` et `bun run format:check` pour un seul outil à la fois.
 
 ## Formatage
 

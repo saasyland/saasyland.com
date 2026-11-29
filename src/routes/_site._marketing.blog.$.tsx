@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import { type JSX, Suspense } from "react"
 
 import { InlineTOC } from "@fumadocs/base-ui/components/inline-toc"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
@@ -22,7 +22,7 @@ import { buildPageHead } from "~/src/lib/seo"
 
 import { blogContent } from "~/src/presentation/components/custom/blog-content"
 import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-to-blog-link"
-import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-pending"
+import { BlogPostPending, PostBodyPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostAuthor } from "~/src/presentation/components/custom/blog/post-author"
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
 import { PostMeta } from "~/src/presentation/components/custom/blog/post-meta"
@@ -115,7 +115,9 @@ const BlogPostPage = (): JSX.Element => {
               <InlineTOC items={post.toc}>{t("post.contents")}</InlineTOC>
             </div>
             <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
-              <div className="typeset typeset-article">{content}</div>
+              <Suspense fallback={<PostBodyPending />}>
+                <div className="typeset typeset-article">{content}</div>
+              </Suspense>
             </RootProvider>
             <div className="mt-16 border-y border-border py-4">
               <PostShare />

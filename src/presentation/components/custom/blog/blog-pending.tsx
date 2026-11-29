@@ -242,6 +242,18 @@ export const AuthorPending = (): JSX.Element => (
   </section>
 )
 
+export const PostBodyPending = (): JSX.Element => (
+  <div className="flex min-w-0 flex-col gap-6 text-lg/[1.72]">
+    {PARAGRAPHS.map((paragraph) => (
+      <div className="flex flex-col" key={paragraph}>
+        <Skeleton className="h-lh w-full scale-y-70" />
+        <Skeleton className="h-lh w-full scale-y-70" />
+        <Skeleton className="h-lh w-2/5 scale-y-70" />
+      </div>
+    ))}
+  </div>
+)
+
 export const BlogPostPending = (): JSX.Element => (
   <article aria-busy="true" className="relative">
     <div className="mx-auto w-full max-w-site px-6 py-20 md:px-10 md:py-28">
@@ -283,15 +295,7 @@ export const BlogPostPending = (): JSX.Element => (
           <Skeleton className="h-lh w-20 scale-y-70 text-label" />
           <RailPending rows={RAIL_POSTS} />
         </div>
-        <div className="flex min-w-0 flex-col gap-6 text-lg/[1.72]">
-          {PARAGRAPHS.map((paragraph) => (
-            <div className="flex flex-col" key={paragraph}>
-              <Skeleton className="h-lh w-full scale-y-70" />
-              <Skeleton className="h-lh w-full scale-y-70" />
-              <Skeleton className="h-lh w-2/5 scale-y-70" />
-            </div>
-          ))}
-        </div>
+        <PostBodyPending />
         <div className="hidden lg:block">
           <Skeleton className="h-lh w-20 scale-y-70 text-label" />
           <div className="mt-4 flex flex-col">

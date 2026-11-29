@@ -35,6 +35,8 @@ const MISSING_PAGES = [
   { locale: "en-US", path: `${ROUTES.DOCS.INDEX}/${MISSING}` },
 ] as const
 
+const LITERAL_DOLLAR_PATHS = ["/$course", `${ROUTES.COURSES}/$course`, `${ROUTES.BLOG.INDEX}/$slug`, `${ROUTES.DOCS.INDEX}/$slug`] as const
+
 const visit = async (page: Page, path: string): Promise<number | undefined> => {
   const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(page).waitForAppReady()
@@ -59,6 +61,21 @@ for (const { locale, path } of MISSING_PAGES) {
       localizePathname({ locale, pathname: ROUTES.HOME }),
     )
     await expect(page.getByRole("contentinfo")).toHaveCount(1)
+  })
+}
+
+for (const path of LITERAL_DOLLAR_PATHS) {
+  test(`${path}, whose $ is a character and no route param, answers its own 404 without a redirect and keeps its address once it hydrates`, async ({
+    page,
+    request,
+  }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+
+    expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.headers()["location"]).toBeUndefined()
+    expect(await visit(page, path)).toBe(HTTP_STATUS.NOT_FOUND)
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe(path)
   })
 }
 

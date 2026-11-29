@@ -3,7 +3,7 @@ title: "Стиль коду"
 description: "Що забезпечують форматер, лінтер, компілятор і перевірка коментарів: коментарі лише як посилання, жодних обхідних шляхів, однорядкові тернарні оператори, жодного ?? undefined та іменовані константи."
 ---
 
-`bun run check` запускає `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:flows` і `bun run check:skills`, а потім `vp check`, який за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`. CI запускає ту саму команду. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
+`bun run check` запускає `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:glossary`, `bun run check:flows` і `bun run check:skills`, потім `vp check`, який за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`, а наостанок `bun run check:types`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
 
 ## Що забезпечують інструменти
 

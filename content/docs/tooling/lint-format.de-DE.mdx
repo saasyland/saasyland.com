@@ -9,7 +9,7 @@ Vite+ führt oxfmt für die Formatierung und oxlint für das Linting aus; beide 
 bun run check
 ```
 
-Das Skript führt `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:flows`, `check:skills` und `vp check` aus; Letzteres prüft die Formatierung, wendet die Lint-Regeln an und führt die Typprüfung des Projekts durch. Verwende `bun run lint`, `bun run format` und `bun run format:check`, um jeweils nur ein Werkzeug auszuführen.
+Das Skript führt `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check` und `check:types` aus. `vp check` prüft die Formatierung, wendet die Lint-Regeln an und prüft die Typen der Dateien, die der Linter liest; `check:types` prüft mit `tsc` die Typen jeder Datei aus `tsconfig.json`, auch die der Browsertests in `e2e`. Verwende `bun run lint`, `bun run format` und `bun run format:check`, um jeweils nur ein Werkzeug auszuführen.
 
 ## Formatierung
 

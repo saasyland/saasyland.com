@@ -1,9 +1,9 @@
 ---
-title: "Aggiungere un caso d'uso"
-description: "Aggiungi un'operazione: una funzione server con le sue opzioni di query o mutation, l'invalidazione della cache e la gestione degli errori."
+title: "Aggiungere un caso d’uso"
+description: "Aggiungi un’operazione: una funzione server con le sue opzioni di query o mutation, l’invalidazione della cache e la gestione degli errori."
 ---
 
-Un caso d'uso è un'operazione su una tabella. Si trova in `src/modules/<table>/use-cases/<operation>.ts` ed esporta la funzione server insieme alle opzioni usate dai componenti. [Funzioni server](/docs/guides/server-functions) spiega i mattoni di base.
+Un caso d’uso è un’operazione su una tabella. Si trova in `src/modules/<table>/use-cases/<operation>.ts` ed esporta la funzione server insieme alle opzioni usate dai componenti. [Funzioni server](/docs/guides/server-functions) spiega i mattoni di base.
 
 ## Scrivi una mutation
 
@@ -48,12 +48,12 @@ export const createCategoryMutation = mutationOptions({
 
 - Le scritture usano `method: "POST"`, le letture `method: "GET"`.
 - Il middleware protegge la chiamata: `authorized(permission)` per gli utenti autenticati con un permesso, `authorized()` per qualsiasi utente autenticato, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` per le operazioni pubbliche.
-- Il validatore analizza lo schema del modulo; l'handler riceve i `data` già validati.
-- L'handler restituisce direttamente il risultato. Le operazioni sui dati del chiamante leggono l'utente da `context.auth.user.id`, mai dall'input.
+- Il validatore analizza lo schema del modulo; l’handler riceve i `data` già validati.
+- L’handler restituisce direttamente il risultato. Le operazioni sui dati del chiamante leggono l’utente da `context.auth.user.id`, mai dall’input.
 
 ## Scrivi una query
 
-Le query esportano opzioni la cui chiave contiene l'input validato, così ogni pagina o filtro ha la propria voce di cache (`src/modules/category/use-cases/get-categories.ts`):
+Le query esportano opzioni la cui chiave contiene l’input validato, così ogni pagina o filtro ha la propria voce di cache (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
@@ -77,7 +77,7 @@ if (row === undefined) {
 }
 ```
 
-I codici sono `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` e `VALIDATION`. Il middleware `withRequest`, incluso in `authorized` e `withRateLimit`, inoltra solo il codice di un `AppError`, trasforma gli errori dell'API di Better Auth in `AUTH_API_ERROR` con la chiave di errore di autenticazione, trasforma gli errori Zod in `VALIDATION` e registra ogni altro errore prima di sostituirlo con `INTERNAL_ERROR`.
+I codici sono `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` e `VALIDATION`. Il middleware `withRequest`, incluso in `authorized` e `withRateLimit`, inoltra solo il codice di un `AppError`, trasforma gli errori dell’API di Better Auth in `AUTH_API_ERROR` con la chiave di errore di autenticazione, trasforma gli errori Zod in `VALIDATION` e registra ogni altro errore prima di sostituirlo con `INTERNAL_ERROR`.
 
 ## Usalo in un componente
 

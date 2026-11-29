@@ -4,9 +4,9 @@ description: "Scrivi un hook delle colonne con filtri, colonne nascoste e fissat
 metaDescription: "Scrivi un hook delle colonne con filtri, colonne nascoste e fissate e valori CSV, poi mostralo con DataGrid con dati lato client o dal server."
 ---
 
-Ogni nuova tabella viene resa da `DataGrid` in `src/presentation/components/custom/data-grid.tsx` ([Griglia dati](/docs/ui/data-grid)). Porta con sé la ricerca, i filtri, l'ordinamento, il layout che ogni amministratore può riorganizzare e conservare, la selezione, l'esportazione CSV, le righe scheletro e gli stati vuoti. Una tabella ha bisogno di un hook delle colonne e di un `<DataGrid />`. `/admin/orders` è l'esempio completo: `src/presentation/components/custom/admin/payments/order-columns.tsx` e `src/routes/admin.orders.index.tsx`.
+Ogni nuova tabella viene resa da `DataGrid` in `src/presentation/components/custom/data-grid.tsx` ([Griglia dati](/docs/ui/data-grid)). Porta con sé la ricerca, i filtri, l’ordinamento, il layout che ogni amministratore può riorganizzare e conservare, la selezione, l’esportazione CSV, le righe scheletro e gli stati vuoti. Una tabella ha bisogno di un hook delle colonne e di un `<DataGrid />`. `/admin/orders` è l’esempio completo: `src/presentation/components/custom/admin/payments/order-columns.tsx` e `src/routes/admin.orders.index.tsx`.
 
-## 1. Scrivi l'hook delle colonne
+## 1. Scrivi l’hook delle colonne
 
 Crea `<entity>-columns.tsx` accanto agli altri widget della pagina. Esporta un hook che legge le traduzioni e i dati che offrono i filtri, e restituisce le colonne memoizzate. Le celle sono piccoli componenti nello stesso file che leggono da sé le proprie traduzioni. Versione ridotta di `order-columns.tsx`:
 
@@ -48,10 +48,10 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 }
 ```
 
-- Le righe devono avere un `id` di tipo stringa, che diventa l'identificatore della riga per la selezione.
-- `header` è l'etichetta tradotta come stringa. La griglia la usa nell'intestazione, nei menu, nei chip dei filtri, nei suoi annunci e nel CSV.
+- Le righe devono avere un `id` di tipo stringa, che diventa l’identificatore della riga per la selezione.
+- `header` è l’etichetta tradotta come stringa. La griglia la usa nell’intestazione, nei menu, nei chip dei filtri, nei suoi annunci e nel CSV.
 - `meta.filter` dà alla colonna un filtro di un tipo: <RepositoryFact name="dataGridFilterKinds" />. Una scelta elenca le sue `options` come `{ label, value }`.
-- `meta.hidden` nasconde la colonna finché l'amministratore non la mostra, `meta.pinned` la fissa a `start` o a `end`, e `meta.export` scrive il testo CSV della colonna per una riga.
+- `meta.hidden` nasconde la colonna finché l’amministratore non la mostra, `meta.pinned` la fissa a `start` o a `end`, e `meta.export` scrive il testo CSV della colonna per una riga.
 - `size` è la larghezza iniziale in pixel. Tieni le dimensioni in una costante in `src/data/<feature>.ts`, come `ORDER_COLUMN_SIZES` in `payments.ts`, così anche lo scheletro della route può usarle.
 - Una colonna per cui il server non può ordinare imposta `enableSorting: false`.
 
@@ -82,7 +82,7 @@ Con `data`, la griglia cerca, filtra, ordina e pagina le righe nel browser. Con 
 
 ## 3. Leggi la richiesta sul server
 
-Lo schema Zod del modulo prende la richiesta così com'è. `filters` contiene le colonne filtrate per id con i valori descritti in [Griglia dati](/docs/ui/data-grid#filters), quindi lo schema riusa i campi condivisi, da `src/modules/order/order.zod.ts`:
+Lo schema Zod del modulo prende la richiesta così com’è. `filters` contiene le colonne filtrate per id con i valori descritti in [Griglia dati](/docs/ui/data-grid#filters), quindi lo schema riusa i campi condivisi, da `src/modules/order/order.zod.ts`:
 
 ```ts
 const orderFilters = zod.object({
@@ -114,4 +114,4 @@ Il `pendingComponent` della route mostra `DataGridPending` da `data-grid-pending
 
 Barra degli strumenti, filtri, menu, paginazione, selezione e stati vuoti della griglia provengono da `components.custom.data-grid`, caricato da ogni pagina. Etichette delle colonne, opzioni dei filtri e messaggio vuoto appartengono al namespace della pagina, come `pages.admin.orders`.
 
-Quando una mutation modifica le righe, invalida le chiavi di query del modulo; la griglia ricarica la pagina corrente. Vedi [Aggiungere un caso d'uso](/docs/guides/add-a-use-case).
+Quando una mutation modifica le righe, invalida le chiavi di query del modulo; la griglia ricarica la pagina corrente. Vedi [Aggiungere un caso d’uso](/docs/guides/add-a-use-case).

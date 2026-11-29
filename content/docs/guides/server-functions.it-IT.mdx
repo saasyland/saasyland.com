@@ -1,9 +1,9 @@
 ---
 title: "Funzioni server"
-description: "Come lavorano insieme createServerFn, il middleware, la validazione, l'handler e la chiamata RPC."
+description: "Come lavorano insieme createServerFn, il middleware, la validazione, l’handler e la chiamata RPC."
 ---
 
-Ogni operazione chiamata dall'interfaccia è una funzione server di TanStack Start. Le schermate dell'applicazione non hanno endpoint REST separati.
+Ogni operazione chiamata dall’interfaccia è una funzione server di TanStack Start. Le schermate dell’applicazione non hanno endpoint REST separati.
 
 ## Anatomia
 
@@ -24,16 +24,16 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 1. `createServerFn({ method })`: `GET` per le letture, `POST` per le scritture.
 2. `.middleware([...])`: middleware di funzione eseguito sul server prima della validazione, che può estendere `context`.
-3. `.validator(fn)`: riceve l'input del chiamante e restituisce il valore validato. Il tipo del suo parametro è il tipo di input che il chiamante deve passare. Si può anche passare direttamente uno schema come `localeField`.
+3. `.validator(fn)`: riceve l’input del chiamante e restituisce il valore validato. Il tipo del suo parametro è il tipo di input che il chiamante deve passare. Si può anche passare direttamente uno schema come `localeField`.
 4. `.handler(({ context, data }) => ...)`: viene eseguito sul server con il contesto del middleware e i dati validati. Il valore restituito viene serializzato e rimandato al chiamante.
 
 ## Il percorso di una chiamata
 
-- Sul server (loader delle route durante l'SSR, altro codice server), chiamare `deleteCategory({ data })` esegue direttamente la funzione.
-- Nel browser, la build sostituisce l'handler con uno stub RPC. La chiamata diventa una richiesta HTTP all'endpoint delle funzioni server sotto `/_serverFn` e il risultato o l'errore viene deserializzato al ritorno.
+- Sul server (loader delle route durante l’SSR, altro codice server), chiamare `deleteCategory({ data })` esegue direttamente la funzione.
+- Nel browser, la build sostituisce l’handler con uno stub RPC. La chiamata diventa una richiesta HTTP all’endpoint delle funzioni server sotto `/_serverFn` e il risultato o l’errore viene deserializzato al ritorno.
 - Il Worker in `src/server.ts` salta la ricerca delle risorse statiche e i reindirizzamenti di lingua per i percorsi `/_serverFn` e `/api`.
-- Prima viene eseguito il middleware, poi il validatore e infine l'handler, quindi una sessione mancante viene rifiutata prima che l'input venga analizzato.
-- `getCurrentLocale()` legge la lingua dall'URL della richiesta e l'URL di una funzione server non la contiene, quindi lì restituisce la lingua predefinita. Le funzioni che restituiscono contenuti localizzati ricevono la lingua come input, come `getCatalogue` in `src/modules/course/use-cases/get-catalogue.ts`.
+- Prima viene eseguito il middleware, poi il validatore e infine l’handler, quindi una sessione mancante viene rifiutata prima che l’input venga analizzato.
+- `getCurrentLocale()` legge la lingua dall’URL della richiesta e l’URL di una funzione server non la contiene, quindi lì restituisce la lingua predefinita. Le funzioni che restituiscono contenuti localizzati ricevono la lingua come input, come `getCatalogue` in `src/modules/course/use-cases/get-catalogue.ts`.
 
 ## Middleware
 
@@ -61,7 +61,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 ## Dove mettere una funzione server
 
-- Un'operazione su una tabella: un caso d'uso in `src/modules/<table>/use-cases/`. Vedi [Aggiungere un caso d'uso](/docs/guides/add-a-use-case).
+- Un’operazione su una tabella: un caso d’uso in `src/modules/<table>/use-cases/`. Vedi [Aggiungere un caso d’uso](/docs/guides/add-a-use-case).
 - Usata da una sola route: direttamente in quel file di route con `createServerFn`.
 - Condivisa ma non legata a una tabella: `src/lib`, come `getStarCount` in `src/lib/github.ts`.
 

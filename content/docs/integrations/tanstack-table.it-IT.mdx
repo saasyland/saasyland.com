@@ -1,6 +1,6 @@
 ---
 title: "TanStack Table"
-description: "TanStack Table v9 dietro l'unico DataGrid: le funzionalità che registra, le sue funzioni di filtro e i meta di colonna che la griglia legge."
+description: "TanStack Table v9 dietro l’unico DataGrid: le funzionalità che registra, le sue funzioni di filtro e i meta di colonna che la griglia legge."
 ---
 
 Ogni nuova tabella viene renderizzata tramite `DataGrid` in `src/presentation/components/custom/data-grid.tsx` ([Griglia dati](/docs/ui/data-grid)). La configurazione di TanStack Table v9 su cui si basa si trova in `src/integrations/tanstack-table/`:
@@ -8,11 +8,11 @@ Ogni nuova tabella viene renderizzata tramite `DataGrid` in `src/presentation/co
 | File                | Contiene                                                                                                                                                                   |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.features.ts` | `dataGridFeatures`, il registro `tableFeatures`; i tipi di filtro e le loro funzioni di filtro; i valori di densità e di fissaggio; il `ColumnMeta` che la griglia legge   |
-| `table.columns.ts`  | Helper per le colonne: la visibilità e il fissaggio predefiniti da `meta`, l'etichetta della colonna, gli offset sticky delle colonne fissate, il riordino e il valore CSV |
+| `table.columns.ts`  | Helper per le colonne: la visibilità e il fissaggio predefiniti da `meta`, l’etichetta della colonna, gli offset sticky delle colonne fissate, il riordino e il valore CSV |
 
 ## Funzionalità
 
-`dataGridFeatures` registra filtro, ordine, fissaggio, dimensionamento, ridimensionamento e visibilità delle colonne, il filtro globale, la paginazione, la selezione delle righe e l'ordinamento, con i modelli di riga filtrato, ordinato e paginato. Una griglia con `query` imposta `manualFiltering`, `manualPagination` e `manualSorting`, così quei modelli di riga vengono eseguiti solo per una griglia con `data`.
+`dataGridFeatures` registra filtro, ordine, fissaggio, dimensionamento, ridimensionamento e visibilità delle colonne, il filtro globale, la paginazione, la selezione delle righe e l’ordinamento, con i modelli di riga filtrato, ordinato e paginato. Una griglia con `query` imposta `manualFiltering`, `manualPagination` e `manualSorting`, così quei modelli di riga vengono eseguiti solo per una griglia con `data`.
 
 ## Funzioni di filtro
 
@@ -30,7 +30,7 @@ Ogni tipo di filtro corrisponde a una funzione registrata in `DATA_GRID_FILTER_F
 
 ## Stato
 
-La griglia controlla ogni parte dello stato che usa. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l'ordinamento o la pagina. Visibilità, ordine, fissaggio e dimensioni delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li legge e li scrive in `localStorage` tramite `useSyncExternalStore` e mostra i valori predefiniti sul server.
+La griglia controlla ogni parte dello stato che usa. Paginazione, ordinamento, filtri delle colonne, ricerca e selezione vivono nello stato del componente e tornano alla prima pagina e a una selezione vuota quando cambiano la ricerca, un filtro, l’ordinamento o la pagina. Visibilità, ordine, fissaggio e dimensioni delle colonne, insieme alla densità e alla dimensione della pagina, vengono da `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), che li legge e li scrive in `localStorage` tramite `useSyncExternalStore` e mostra i valori predefiniti sul server.
 
 ## Pagine correlate
 

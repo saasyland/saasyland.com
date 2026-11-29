@@ -9,14 +9,14 @@ description: "Ruoli, statement dei permessi e server function che li controllano
 
 | Ruolo   | Codice     | Permessi                                                                                                            |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| Admin   | `admin`    | Tutti gli statement dell'applicazione elencati sotto, più gli statement admin di Better Auth per `user` e `session` |
+| Admin   | `admin`    | Tutti gli statement dell’applicazione elencati sotto, più gli statement admin di Better Auth per `user` e `session` |
 | Cliente | `customer` | Nessuno. I clienti possono chiamare le server function che richiedono solo una sessione.                            |
 
 I nuovi utenti ricevono il ruolo `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
 
 ## Statement
 
-Statement dell'applicazione (`APP_STATEMENTS`):
+Statement dell’applicazione (`APP_STATEMENTS`):
 
 <RepositoryTable name="appStatements" columns={["Risorsa", "Azioni"]} />
 
@@ -26,11 +26,11 @@ Statement di Better Auth concessi agli admin (`adminAc.statements`):
 
 ## Dove vengono controllati i permessi
 
-Ogni caso d'uso di `src/modules/*/use-cases/` secondo la chiamata `authorized` che esegue; `authorized()` richiede una sessione e nessun permesso:
+Ogni caso d’uso di `src/modules/*/use-cases/` secondo la chiamata `authorized` che esegue; `authorized()` richiede una sessione e nessun permesso:
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casi d'uso"]} />
 
-Le server function senza `authorized` eseguono `withRequest` o `withRateLimit` e non richiedono una sessione: <RepositoryFact name="publicUseCases" />. Fuori dai casi d'uso, `requireAdmin` sul layout `/admin` e il reindirizzamento dopo l'accesso verificano `admin: ["access"]` con `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) consente a chi ha `course: ["read"]` di guardare ogni lezione e scaricarne i materiali, qualunque sia il livello di accesso della lezione.
+Le server function senza `authorized` eseguono `withRequest` o `withRateLimit` e non richiedono una sessione: <RepositoryFact name="publicUseCases" />. Fuori dai casi d’uso, `requireAdmin` sul layout `/admin` e il reindirizzamento dopo l’accesso verificano `admin: ["access"]` con `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) consente a chi ha `course: ["read"]` di guardare ogni lezione e scaricarne i materiali, qualunque sia il livello di accesso della lezione.
 
 <RepositoryFact name="uncheckedStatements" /> sono dichiarati ma non ancora controllati da alcuna server function.
 

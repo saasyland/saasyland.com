@@ -27,18 +27,18 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` elenca una dichiarazione per risorsa, ordinate per risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d'uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi e `order` per gli ordini.
+- `APP_STATEMENTS` elenca una dichiarazione per risorsa, ordinate per risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d’uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi e `order` per gli ordini.
 - I `defaultStatements` di Better Auth aggiungono le risorse `user` e `session` (ad esempio `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
 - `admin` riceve ogni dichiarazione e anche le dichiarazioni di amministrazione di Better Auth; a `customer`, il ruolo predefinito dei nuovi utenti, non ne viene concessa nessuna.
-- Una funzionalità che un progetto esclude porta con sé le proprie dichiarazioni: `scripts/features.ts` le nomina, come `APP_STATEMENTS.course`, e la regola di potatura le elimina dall'oggetto ([Test](/docs/conventions/testing#tests-follow-the-features)).
+- Una funzionalità che un progetto esclude porta con sé le proprie dichiarazioni: `scripts/features.ts` le nomina, come `APP_STATEMENTS.course`, e la regola di potatura le elimina dall’oggetto ([Test](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` tipizza la colonna `user.role` e gli schemi di ruolo in `user.zod.ts`.
-- `Permission`, il tipo che accettano `authorized` e `hasPermission`, è costruito da `APP_STATEMENTS`, quindi una dichiarazione o un'azione che non vi compare non compila.
+- `Permission`, il tipo che accettano `authorized` e `hasPermission`, è costruito da `APP_STATEMENTS`, quindi una dichiarazione o un’azione che non vi compare non compila.
 
 ## Dove vengono controllati i permessi
 
 | Livello                 | Controllo                                                             |
 | ----------------------- | --------------------------------------------------------------------- |
-| Guardia della route     | `requireAdmin` richiede `admin: ["access"]` per tutta l'area `/admin` |
+| Guardia della route     | `requireAdmin` richiede `admin: ["access"]` per tutta l’area `/admin` |
 | Funzione server         | `authorized({ product: ["update"] })` su ogni operazione protetta     |
 | Solo utenti autenticati | `authorized()` per le operazioni sui dati del chiamante               |
 | Ovunque altrove         | `hasPermission({ permission, role })` restituisce un booleano         |
@@ -47,21 +47,21 @@ La guardia della route decide solo quali pagine vengono mostrate. Le funzioni se
 
 ## Aggiungi un permesso
 
-1. Aggiungi l'azione alla dichiarazione della risorsa in `APP_STATEMENTS`, oppure aggiungi la risorsa al suo posto nell'ordine, ad esempio `report: ["read", "export"]`. Una funzionalità che si può escludere nomina una nuova risorsa nei propri `names` in `scripts/features.ts`, come `APP_STATEMENTS.report`.
+1. Aggiungi l’azione alla dichiarazione della risorsa in `APP_STATEMENTS`, oppure aggiungi la risorsa al suo posto nell’ordine, ad esempio `report: ["read", "export"]`. Una funzionalità che si può escludere nomina una nuova risorsa nei propri `names` in `scripts/features.ts`, come `APP_STATEMENTS.report`.
 2. Concedila in `ROLES`: `admin` riceve tutto `APP_STATEMENTS`, e a un ruolo che deve ricevere meno se ne concede un sottoinsieme.
 3. Richiedila nella funzione server: `.middleware([authorized({ report: ["export"] })])`.
-4. Testa sia il caso consentito sia il caso `FORBIDDEN`, in `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` e nei test del caso d'uso.
+4. Testa sia il caso consentito sia il caso `FORBIDDEN`, in `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` e nei test del caso d’uso.
 
 ## Aggiungi un ruolo
 
 1. Aggiungi il codice a `ROLE_CODES` e `ROLE_VALUES` in `auth.roles.ts`.
 2. Aggiungilo a `ROLES` in `auth.access.ts` con le dichiarazioni che può usare.
-3. Aggiungi l'etichetta del ruolo a `filters.role.options` in `messages/<locale>/pages.admin.users.json` in tutte le lingue.
+3. Aggiungi l’etichetta del ruolo a `filters.role.options` in `messages/<locale>/pages.admin.users.json` in tutte le lingue.
 
 Il client di autenticazione (`auth.client.ts`) riceve `ac` e `ROLES`, quindi le azioni di amministrazione nel browser usano le stesse definizioni.
 
 ## Amministrazione di utenti e sessioni
 
-I moduli di utenti e sessioni incapsulano l'API di amministrazione di Better Auth in casi d'uso, ciascuno con il proprio permesso: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` e altri. Le operazioni sui dati del chiamante, come `revokeSession`, usano `authorized()` e filtrano per `context.auth.user.id`.
+I moduli di utenti e sessioni incapsulano l’API di amministrazione di Better Auth in casi d’uso, ciascuno con il proprio permesso: `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` e altri. Le operazioni sui dati del chiamante, come `revokeSession`, usano `authorized()` e filtrano per `context.auth.user.id`.
 
 In locale, `bun run db:seed:local` crea un amministratore. Su preview e in produzione, il primo amministratore viene creato da `bun run admin:grant:preview <email>` o `bun run admin:grant:production <email>`, che può eseguire solo chi ha accesso in scrittura a quel database D1, per un account che ha verificato la propria email; gli amministratori successivi si nominano in **Admin → Gestione degli utenti** con **Cambia ruolo**. Vedi [Il primo amministratore](/docs/tooling/database#the-first-admin). Un amministratore esistente può anche invitare un nuovo indirizzo con il ruolo `admin`; vedi [Inviti](/docs/features/users-admin#invitations).

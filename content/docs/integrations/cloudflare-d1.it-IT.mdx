@@ -3,7 +3,7 @@ title: "D1 e Drizzle"
 description: "Il database D1, gli schemi Drizzle e le scritture atomiche."
 ---
 
-Cloudflare D1 (SQLite) è il database dell'applicazione, collegato come `DB`. `src/integrations/drizzle-orm/` lo collega a Drizzle:
+Cloudflare D1 (SQLite) è il database dell’applicazione, collegato come `DB`. `src/integrations/drizzle-orm/` lo collega a Drizzle:
 
 | File                  | Scopo                                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ Cloudflare D1 (SQLite) è il database dell'applicazione, collegato come `DB`. `s
 
 ## Tabelle
 
-Ogni tabella appartiene a un modulo in `src/modules/<table>/` con `<table>.schema.ts` (`drizzle-orm/sqlite-core`), più `.zod.ts`, `.constants.ts`, `.types.ts` e `use-cases/` quando la tabella ha delle operazioni e `.utils.ts` quando servono funzioni di supporto. Il [catalogo dei moduli](/docs/reference/modules) elenca ogni modulo con le sue tabelle e i suoi casi d'uso, letti dal codice. Il codice che non possiede una tabella non ha un modulo.
+Ogni tabella appartiene a un modulo in `src/modules/<table>/` con `<table>.schema.ts` (`drizzle-orm/sqlite-core`), più `.zod.ts`, `.constants.ts`, `.types.ts` e `use-cases/` quando la tabella ha delle operazioni e `.utils.ts` quando servono funzioni di supporto. Il [catalogo dei moduli](/docs/reference/modules) elenca ogni modulo con le sue tabelle e i suoi casi d’uso, letti dal codice. Il codice che non possiede una tabella non ha un modulo.
 
 Gli schemi seguono le stesse convenzioni:
 
@@ -26,7 +26,7 @@ Gli schemi seguono le stesse convenzioni:
 
 ## Scritture atomiche
 
-D1 non supporta transazioni interattive. Mantieni un'operazione atomica con una singola istruzione, come un upsert con `onConflictDoUpdate`, oppure raggruppa le istruzioni con `db.batch`. I casi d'uso delle liste paginate recuperano una pagina e il suo totale in un unico batch (`src/modules/category/use-cases/get-categories.ts`):
+D1 non supporta transazioni interattive. Mantieni un’operazione atomica con una singola istruzione, come un upsert con `onConflictDoUpdate`, oppure raggruppa le istruzioni con `db.batch`. I casi d’uso delle liste paginate recuperano una pagina e il suo totale in un unico batch (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
 const filter = data.kind && eq(category.kind, data.kind)
@@ -43,7 +43,7 @@ const [rows, totals] = await db.batch([
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 
-Il rate limiter in `src/lib/rate-limit.ts` legge i contatori che rifiutano una richiesta, rimuove un numero limitato di contatori scaduti e conteggia la richiesta con un upsert atomico per limite, tutto in un unico batch, così le istanze del Worker condividono gli stessi limiti e una richiesta rifiutata non scrive nulla. `rateLimitBatch` restituisce queste istruzioni perché chi lo chiama possa aggiungere la propria query allo stesso batch; l'API delle licenze della CLI aggiunge la lettura della licenza.
+Il rate limiter in `src/lib/rate-limit.ts` legge i contatori che rifiutano una richiesta, rimuove un numero limitato di contatori scaduti e conteggia la richiesta con un upsert atomico per limite, tutto in un unico batch, così le istanze del Worker condividono gli stessi limiti e una richiesta rifiutata non scrive nulla. `rateLimitBatch` restituisce queste istruzioni perché chi lo chiama possa aggiungere la propria query allo stesso batch; l’API delle licenze della CLI aggiunge la lettura della licenza.
 
 ## Migrazioni
 

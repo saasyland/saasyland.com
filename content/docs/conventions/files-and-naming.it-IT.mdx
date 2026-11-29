@@ -7,16 +7,16 @@ Ogni file e cartella è in kebab-case. I nomi sono composti anziché annidati: i
 
 ## Dove va il codice
 
-Decidi dove collocare il nuovo codice in base a ciò che fa, in quest'ordine:
+Decidi dove collocare il nuovo codice in base a ciò che fa, in quest’ordine:
 
 | Il codice                                                                                                          | Si trova in                                                                                                                 | Esempio                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Possiede una tabella del database                                                                                  | `src/modules/<table>/`                                                                                                      | `src/modules/course/`                                                                                                                              |
-| È una server function che non legge alcuna tabella (un'API esterna, contenuti)                                     | `src/lib/<topic>.ts`, o l'unica route che la usa                                                                            | `src/lib/github.ts`                                                                                                                                |
+| È una server function che non legge alcuna tabella (un’API esterna, contenuti)                                     | `src/lib/<topic>.ts`, o l’unica route che la usa                                                                            | `src/lib/github.ts`                                                                                                                                |
 | Configura o adatta una libreria o un servizio di un fornitore                                                      | `src/integrations/<vendor>/`                                                                                                | `src/integrations/polar/polar.config.ts`                                                                                                           |
 | Renderizza la UI                                                                                                   | `src/presentation/components/custom/`                                                                                       | `custom/admin/courses/course-form.tsx`                                                                                                             |
 | È un hook React usato da più componenti                                                                            | `src/hooks/use-<name>.ts`                                                                                                   | `src/hooks/use-error-message.ts`                                                                                                                   |
-| È un provider dell'intera applicazione                                                                             | `src/providers/<name>-provider.tsx`                                                                                         | `src/providers/theme-provider.tsx`                                                                                                                 |
+| È un provider dell’intera applicazione                                                                             | `src/providers/<name>-provider.tsx`                                                                                         | `src/providers/theme-provider.tsx`                                                                                                                 |
 | È una costante o un elenco letterale letto da più file                                                             | `src/data/<topic>.ts`, e le costanti delle schermate di amministrazione in `src/data/admin.ts` o `src/data/admin-<page>.ts` | `MARKETING_SECTION_IDS` in `src/data/navigation.constants.ts`, `POLAR_PRODUCT_COLUMN_SIZES` in `src/data/admin-products.ts`                        |
 | È un percorso o una voce di menu                                                                                   | `src/routes.ts` per il percorso, la lista del menu in `src/data/navigation.ts` per la voce                                  | `ROUTES.ADMIN.COURSES.INDEX`, `ADMIN_NAVIGATION`; vedi [Percorsi e navigazione](/docs/conventions/routes#paths-and-navigation)                     |
 | È una voce di una lista che un componente renderizza, come una statistica della dashboard                          | la lista nel componente che la renderizza                                                                                   | `DASHBOARD_STATS` in `custom/admin/dashboard/stats.tsx`                                                                                            |
@@ -24,7 +24,7 @@ Decidi dove collocare il nuovo codice in base a ciò che fa, in quest'ordine:
 | È il plugin di Vite di un fornitore                                                                                | `src/integrations/<vendor>/<vendor>.vite.ts`                                                                                | `src/integrations/zod/zod.vite.ts`; vedi [Cosa eseguono il Worker e la build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run) |
 | È un controllo del sito online                                                                                     | `LIVE_SITE_CHECKS` in `src/lib/deployment.ts`                                                                               | il controllo del feed del blog                                                                                                                     |
 | È una piccola utility senza un proprietario migliore                                                               | `src/lib/<name>.ts`                                                                                                         | `src/lib/search-params.ts`, `src/lib/cn.ts`                                                                                                        |
-| È un codice di errore, una costante HTTP, un catalogo, un campo Zod o un input dei casi d'uso condiviso dai moduli | `src/modules/_core/`                                                                                                        | `src/modules/_core/constants/errors.ts`                                                                                                            |
+| È un codice di errore, una costante HTTP, un catalogo, un campo Zod o un input dei casi d’uso condiviso dai moduli | `src/modules/_core/`                                                                                                        | `src/modules/_core/constants/errors.ts`                                                                                                            |
 | Collega il runtime dei test                                                                                        | `src/platform/testing/`                                                                                                     | `src/platform/testing/mocks/cloudflare.ts`                                                                                                         |
 
 Una costante o un helper usato da un solo file resta in quel file. Si sposta solo quando ne ha bisogno un secondo file.
@@ -44,26 +44,26 @@ Non sono ammessi:
 
 - Sottocartelle `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro una cartella di componenti.
 - Un file `.ts` accanto ai componenti `.tsx`. I token di animazione si trovano in `src/integrations/motion/motion.tokens.ts`, gli helper dei campi in `src/integrations/tanstack-form/form.fields.ts`.
-- Dividere un componente in `x.tsx` e `x-content.tsx` per caricarne metà in modo lazy, oppure una facciata come un helper `toast` sopra l'API di un fornitore. Importa direttamente il fornitore.
+- Dividere un componente in `x.tsx` e `x-content.tsx` per caricarne metà in modo lazy, oppure una facciata come un helper `toast` sopra l’API di un fornitore. Importa direttamente il fornitore.
 
 `src/presentation/components/shadcn/` contiene le primitive shadcn (vedi [Componenti e stili](/docs/conventions/components)), `src/presentation/emails/` i template di React Email, `src/presentation/styles/` i fogli di stile, e `src/presentation/branding` e `src/presentation/theme` le costanti di identità e di tema.
 
 ## Integrazioni
 
-Una cartella di un fornitore prende il nome dal pacchetto o dal servizio, e i suoi file dal nome breve del fornitore e dall'aspetto che trattano: `<prefix>.<concern>.ts`.
+Una cartella di un fornitore prende il nome dal pacchetto o dal servizio, e i suoi file dal nome breve del fornitore e dall’aspetto che trattano: `<prefix>.<concern>.ts`.
 
 | Suffisso        | Contiene                                     | Esempio                                                                                         |
 | --------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `.config.ts`    | Il client configurato                        | `polar/polar.config.ts`, `resend/resend.config.ts`                                              |
-| `.constants.ts` | Valori derivati dall'ambiente o dal provider | `polar/polar.constants.ts`, `better-auth/auth.constants.ts`, `affonso/affonso.constants.ts`     |
+| `.constants.ts` | Valori derivati dall’ambiente o dal provider | `polar/polar.constants.ts`, `better-auth/auth.constants.ts`, `affonso/affonso.constants.ts`     |
 | `.server.ts`    | Configurazione solo server                   | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | Un singolo aspetto dell'integrazione         | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | Un singolo aspetto dell’integrazione         | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
 Il prefisso è il nome breve e non il nome della cartella, ed è per questo che `better-auth` contiene file `auth.*`, `use-intl` contiene `i18n.*` e `tanstack-form` contiene `form.*`.
 
 ## Moduli
 
-Una cartella di modulo prende il nome dalla sua tabella, e ogni file ripete quel nome. L'elenco completo dei tipi di file e di cosa può contenere ciascuno si trova in [Moduli](/docs/conventions/modules).
+Una cartella di modulo prende il nome dalla sua tabella, e ogni file ripete quel nome. L’elenco completo dei tipi di file e di cosa può contenere ciascuno si trova in [Moduli](/docs/conventions/modules).
 
 | Pattern                      | Esempio                                              |
 | ---------------------------- | ---------------------------------------------------- |
@@ -102,7 +102,7 @@ I test si trovano in una cartella `__test__` accanto al codice che coprono, e il
 | `__test__/<file>.integration.test.ts` | `integration` |
 | `__test__/<file>.component.test.tsx`  | `component`   |
 
-Un test prende il nome dal file che copre, eventualmente con un argomento: `course.schema.test.ts`, `auth.client-address.test.ts`. I test dei casi d'uso sono raggruppati per modulo e per destinatari: `use-cases/__test__/course-use-cases.test.ts` e `course-admin-use-cases.test.ts`. Le fixture stanno in `__test__/fixtures/` accanto al codice a cui appartengono (`src/modules/course/__test__/fixtures/catalogue.ts`). I test delle route si trovano in `src/routes/__test__/`, con un nome per funzionalità: `admin-products-routes.component.test.tsx`, `admin-products-loaders.test.ts`, `course-loaders.test.ts`. Un file di test copre una funzionalità o un file sorgente; vedi [I test seguono le funzionalità](/docs/conventions/testing#tests-follow-the-features).
+Un test prende il nome dal file che copre, eventualmente con un argomento: `course.schema.test.ts`, `auth.client-address.test.ts`. I test dei casi d’uso sono raggruppati per modulo e per destinatari: `use-cases/__test__/course-use-cases.test.ts` e `course-admin-use-cases.test.ts`. Le fixture stanno in `__test__/fixtures/` accanto al codice a cui appartengono (`src/modules/course/__test__/fixtures/catalogue.ts`). I test delle route si trovano in `src/routes/__test__/`, con un nome per funzionalità: `admin-products-routes.component.test.tsx`, `admin-products-loaders.test.ts`, `course-loaders.test.ts`. Un file di test copre una funzionalità o un file sorgente; vedi [I test seguono le funzionalità](/docs/conventions/testing#tests-follow-the-features).
 
 I test nel browser si trovano nella radice del repository: le spec in `e2e/specs/<flow>.spec.ts`, i page object in `e2e/pages/<name>-page.ts`, i dati di seed in `e2e/data/`, con le pagine, il seed, i flussi e le voci del Worker di test di ogni funzionalità in `<feature>.pages.ts`, `<feature>.seed.ts`, `<feature>.flows.ts` e `<feature>.worker.ts`, e le fixture di Playwright in `e2e/fixtures/`.
 

@@ -1,6 +1,6 @@
 ---
 title: "Aggiungere un modulo"
-description: "Aggiungi una tabella del database con schema Drizzle, schemi Zod, costanti, tipi e casi d'uso."
+description: "Aggiungi una tabella del database con schema Drizzle, schemi Zod, costanti, tipi e casi d’uso."
 ---
 
 Un modulo corrisponde a una tabella del database. `src/modules/<table>/` esiste solo per tabelle reali; le funzioni server che non appartengono a una tabella stanno in `src/lib` o nella route che le usa. `src/modules/category` è il più piccolo esempio completo.
@@ -20,7 +20,7 @@ Un modulo corrisponde a una tabella del database. `src/modules/<table>/` esiste 
 
 ## 1. Definisci la tabella
 
-Dai un nome ai valori della tabella una sola volta in `category.constants.ts`, insieme alla tupla che riceve una colonna enum. Lo schema, gli schemi Zod, i casi d'uso, i componenti, i test e i dati e2e li importano da lì invece di ripetere una stringa come `"collection"`:
+Dai un nome ai valori della tabella una sola volta in `category.constants.ts`, insieme alla tupla che riceve una colonna enum. Lo schema, gli schemi Zod, i casi d’uso, i componenti, i test e i dati e2e li importano da lì invece di ripetere una stringa come `"collection"`:
 
 ```ts
 export const CATEGORY_NAME_MAX_LENGTH = 255
@@ -55,9 +55,9 @@ export const category = sqliteTable(
 ```
 
 - I nomi delle colonne sono in snake_case, le proprietà in camelCase.
-- Gli ID sono chiavi primarie `text` valorizzate con `v7()` di `uuid` nel caso d'uso di inserimento.
-- `...timestamps()` di `src/integrations/drizzle-orm/drizzle.columns.ts` aggiunge `createdAt` e `updatedAt`: timestamp in millisecondi che per default valgono l'istante dell'inserimento; `updatedAt` viene aggiornato a ogni update. Le altre date sono `integer(..., { mode: "timestamp_ms" })`; i booleani sono `integer(..., { mode: "boolean" })`.
-- Una colonna enumerata riceve la tupla costruita dall'oggetto di costanti e il suo default è una costante come `CATEGORY_KIND.CATEGORY`, mai una stringa letterale.
+- Gli ID sono chiavi primarie `text` valorizzate con `v7()` di `uuid` nel caso d’uso di inserimento.
+- `...timestamps()` di `src/integrations/drizzle-orm/drizzle.columns.ts` aggiunge `createdAt` e `updatedAt`: timestamp in millisecondi che per default valgono l’istante dell’inserimento; `updatedAt` viene aggiornato a ogni update. Le altre date sono `integer(..., { mode: "timestamp_ms" })`; i booleani sono `integer(..., { mode: "boolean" })`.
+- Una colonna enumerata riceve la tupla costruita dall’oggetto di costanti e il suo default è una costante come `CATEGORY_KIND.CATEGORY`, mai una stringa letterale.
 - Le chiavi esterne usano `.references(() => user.id, { onDelete: "cascade" })` e `relations(...)` dichiara i join (vedi `session.schema.ts`).
 
 ## 2. Registra lo schema
@@ -68,7 +68,7 @@ Esporta la tabella, e le sue relazioni se ne ha, da `src/integrations/drizzle-or
 export { category } from "~/src/modules/category/category.schema"
 ```
 
-Questo file alimenta il client D1 (`drizzle(env.DB, { schema })`), l'adattatore Drizzle di Better Auth e drizzle-kit. Una tabella assente da qui non riceve alcuna migrazione.
+Questo file alimenta il client D1 (`drizzle(env.DB, { schema })`), l’adattatore Drizzle di Better Auth e drizzle-kit. Una tabella assente da qui non riceve alcuna migrazione.
 
 ## 3. Genera la migrazione
 
@@ -77,7 +77,7 @@ bun run db:generate
 bun run db:migrate:local
 ```
 
-Rivedi l'SQL generato in `src/integrations/drizzle-orm/migrations/` ed esegui il commit insieme allo schema. [Migrazioni del database](/docs/guides/database-migrations) tratta gli ambienti remoti.
+Rivedi l’SQL generato in `src/integrations/drizzle-orm/migrations/` ed esegui il commit insieme allo schema. [Migrazioni del database](/docs/guides/database-migrations) tratta gli ambienti remoti.
 
 ## 4. Aggiungi gli schemi Zod
 
@@ -102,9 +102,9 @@ export const categoryZodSchemas = {
 }
 ```
 
-I form validano con questi schemi nel browser, quindi il file prende tuple e limiti da `category.constants.ts` e non importa nulla da Drizzle né da `category.schema.ts`. Una build in cui `drizzle-orm` arriva nel browser fallisce; vedi [Tieni l'ORM fuori dal browser](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+I form validano con questi schemi nel browser, quindi il file prende tuple e limiti da `category.constants.ts` e non importa nulla da Drizzle né da `category.schema.ts`. Una build in cui `drizzle-orm` arriva nel browser fallisce; vedi [Tieni l’ORM fuori dal browser](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Aggiungi `messages/<locale>/<table>.validations.json` in tutte le lingue con tutte le chiavi usate dagli schemi. Un form mostra quelle chiavi solo quando la sua route precarica il namespace e lo passa a `ValidationFieldError`; i form dei corsi dell'amministrazione usano `course.validations`, il form di recesso `withdrawal.validations`, quello dei numeri della newsletter `newsletter-issue.validations` e gli altri form usano `auth.validations`.
+Aggiungi `messages/<locale>/<table>.validations.json` in tutte le lingue con tutte le chiavi usate dagli schemi. Un form mostra quelle chiavi solo quando la sua route precarica il namespace e lo passa a `ValidationFieldError`; i form dei corsi dell’amministrazione usano `course.validations`, il form di recesso `withdrawal.validations`, quello dei numeri della newsletter `newsletter-issue.validations` e gli altri form usano `auth.validations`.
 
 ## 5. Aggiungi costanti e tipi
 
@@ -139,10 +139,10 @@ Ogni chiave inizia con il nome del modulo, quindi invalidare `ALL` aggiorna tutt
 
 `Category` ha una chiave per ogni schema di operazione; il modulo `category` completo ha anche `getCategories`, `getCategory` e `updateCategory`. Una funzione server tipizza l’input del suo validatore come `Category["createCategory"]` e le sue opzioni di mutation o query riusano quel tipo. Aggiungi la chiave ogni volta che aggiungi uno schema.
 
-## 6. Aggiungi permessi e casi d'uso
+## 6. Aggiungi permessi e casi d’uso
 
 - Aggiungi le azioni della tabella ad `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` quando le operazioni richiedono permessi, e assegnale ai ruoli in `ROLES`. Vedi [Ruoli e permessi](/docs/guides/roles-and-permissions).
-- Aggiungi un file per operazione in `use-cases/`. Vedi [Aggiungere un caso d'uso](/docs/guides/add-a-use-case).
+- Aggiungi un file per operazione in `use-cases/`. Vedi [Aggiungere un caso d’uso](/docs/guides/add-a-use-case).
 
 ## 7. Testa
 

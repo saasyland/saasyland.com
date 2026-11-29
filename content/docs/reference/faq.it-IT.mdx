@@ -3,17 +3,17 @@ title: "Domande frequenti"
 description: "Risposte brevi alle domande più comuni su runtime, struttura e strumenti."
 ---
 
-## Quale runtime usa l'applicazione?
+## Quale runtime usa l’applicazione?
 
-Cloudflare Workers. Bun installa i pacchetti ed esegue gli script; Vite+ (`vp`) si occupa di build, formattazione, lint e test dell'applicazione.
+Cloudflare Workers. Bun installa i pacchetti ed esegue gli script; Vite+ (`vp`) si occupa di build, formattazione, lint e test dell’applicazione.
 
 ## I test locali richiedono un account Cloudflare?
 
-No. Vitest usa un database SQLite, un KV e dei bucket R2 in memoria. Playwright usa l'ambiente Wrangler `test` con D1, KV e R2 locali in `.wrangler/test` e secret fittizi da `.env.test`. Nemmeno `bun run dev`: l'ambiente `development` usa D1, KV e R2 locali in `.wrangler/state`.
+No. Vitest usa un database SQLite, un KV e dei bucket R2 in memoria. Playwright usa l’ambiente Wrangler `test` con D1, KV e R2 locali in `.wrangler/test` e secret fittizi da `.env.test`. Nemmeno `bun run dev`: l’ambiente `development` usa D1, KV e R2 locali in `.wrangler/state`.
 
 ## Dove va una nuova operazione?
 
-Se lavora su una tabella del database, è un caso d'uso nel modulo di quella tabella: `src/modules/<table>/use-cases/<verb>-<noun>.ts`. Se la usa una sola route e non tocca alcuna tabella, definiscila con `createServerFn` nel file di quella route. Altrimenti mettila in `src/lib`.
+Se lavora su una tabella del database, è un caso d’uso nel modulo di quella tabella: `src/modules/<table>/use-cases/<verb>-<noun>.ts`. Se la usa una sola route e non tocca alcuna tabella, definiscila con `createServerFn` nel file di quella route. Altrimenti mettila in `src/lib`.
 
 ## Quando va creato un nuovo modulo?
 

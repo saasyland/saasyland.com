@@ -3,13 +3,13 @@ title: "Checklist di sicurezza"
 description: "Cosa verificare prima di unire una modifica che tocca route, funzioni server, dati o segreti."
 ---
 
-Segui l'elenco per ogni modifica che aggiunge una pagina, un'operazione, un endpoint o un segreto.
+Segui l’elenco per ogni modifica che aggiunge una pagina, un’operazione, un endpoint o un segreto.
 
 ## Accesso
 
 - [ ] Le pagine private si trovano sotto un layout protetto: `requireAdmin` (`/admin`) o `requireSignedIn` (`/app`) in `beforeLoad`.
 - [ ] Ogni funzione server protetta ha `authorized(permission)` o `authorized()`. La guardia della route non protegge la chiamata RPC.
-- [ ] Le operazioni sui dati del chiamante prendono l'utente da `context.auth.user.id`, mai dall'input.
+- [ ] Le operazioni sui dati del chiamante prendono l’utente da `context.auth.user.id`, mai dall’input.
 - [ ] I nuovi permessi sono in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e assegnati solo ai ruoli che ne hanno bisogno.
 - [ ] I test coprono `UNAUTHORIZED` e `FORBIDDEN`.
 
@@ -30,7 +30,7 @@ Segui l'elenco per ogni modifica che aggiunge una pagina, un'operazione, un endp
 ## Errori
 
 - [ ] Gli errori previsti lanciano `AppError` con un codice di `ERROR_CODES`.
-- [ ] Nient'altro raggiunge il client: `withRequest` registra gli errori sconosciuti e li sostituisce con `INTERNAL_ERROR`.
+- [ ] Nient’altro raggiunge il client: `withRequest` registra gli errori sconosciuti e li sostituisce con `INTERNAL_ERROR`.
 - [ ] I componenti mostrano gli errori tramite `useErrorMessage`, mai tramite il `error.message` grezzo.
 
 ## Segreti e codice solo server
@@ -44,9 +44,9 @@ Segui l'elenco per ogni modifica che aggiunge una pagina, un'operazione, un endp
 Queste impostazioni si trovano in `auth.server.ts`; mantienile quando modifichi la configurazione:
 
 - [ ] `requireEmailVerification: true` e `revokeSessionsOnPasswordReset: true`.
-- [ ] `useSecureCookies` fuori dalle modalità locali e `baseURL.allowedHosts` limitato agli host dell'ambiente.
+- [ ] `useSecureCookies` fuori dalle modalità locali e `baseURL.allowedHosts` limitato agli host dell’ambiente.
 - [ ] `encryptOAuthTokens: true` e `verification.storeIdentifier: "hashed"`.
-- [ ] Accesso e disconnessione, e le guardie quando cambia l'utente, rimuovono ogni query non contrassegnata con `meta: { public: true }` e ogni mutazione, e nessuna query pubblica legge la sessione.
+- [ ] Accesso e disconnessione, e le guardie quando cambia l’utente, rimuovono ogni query non contrassegnata con `meta: { public: true }` e ogni mutazione, e nessuna query pubblica legge la sessione.
 
 ## Webhook e output
 

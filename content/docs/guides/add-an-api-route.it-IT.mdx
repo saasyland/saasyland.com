@@ -3,7 +3,7 @@ title: "Aggiungere una route API"
 description: "Aggiungi un handler HTTP sotto /api per webhook e altri chiamanti esterni."
 ---
 
-Le route API sono handler server di TanStack Start in `src/routes/api/`. Le schermate dell'applicazione non ne hanno mai bisogno: chiamano funzioni server. Aggiungi una route API solo per chiamanti esterni all'applicazione, come webhook, client di terze parti o crawler.
+Le route API sono handler server di TanStack Start in `src/routes/api/`. Le schermate dell’applicazione non ne hanno mai bisogno: chiamano funzioni server. Aggiungi una route API solo per chiamanti esterni all’applicazione, come webhook, client di terze parti o crawler.
 
 ## Route esistenti
 
@@ -34,9 +34,9 @@ export const Route = createFileRoute("/api/auth/$")({
 })
 ```
 
-All'interno di un handler:
+All’interno di un handler:
 
-- Valida la query o il corpo con uno schema Zod e restituisci `HTTP_STATUS.BAD_REQUEST` (da `src/modules/_core/constants/api.ts`) quando la validazione fallisce. Se all'handler serve un nuovo stato, aggiungilo lì.
+- Valida la query o il corpo con uno schema Zod e restituisci `HTTP_STATUS.BAD_REQUEST` (da `src/modules/_core/constants/api.ts`) quando la validazione fallisce. Se all’handler serve un nuovo stato, aggiungilo lì.
 - Leggi la sessione con `getRequestSession(request)` e controllala con `hasPermission`. Il middleware di funzione, come `authorized`, vale per le funzioni server, non per gli handler.
 - Limita le richieste agli endpoint pubblici con `withinRateLimit({ key, limit, windowSeconds })` di `src/lib/rate-limit.ts` e `clientAddress(request.headers)` di `src/integrations/better-auth/auth.middleware.ts`.
 - Verifica le firme prima di fidarti del contenuto di un webhook.
@@ -50,4 +50,4 @@ All'interno di un handler:
 
 ## Test
 
-Chiama l'handler tramite le opzioni della route, come fa `src/routes/api/__test__/auth.test.ts` con `Route.options.server.handlers`, e simula il provider a cui inoltra la richiesta.
+Chiama l’handler tramite le opzioni della route, come fa `src/routes/api/__test__/auth.test.ts` con `Route.options.server.handlers`, e simula il provider a cui inoltra la richiesta.

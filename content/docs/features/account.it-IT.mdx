@@ -3,27 +3,27 @@ title: "Account"
 description: "Il modulo account: la tabella account di Better Auth e i casi d’uso self-service dell’account."
 ---
 
-`src/modules/account` possiede la tabella `account` di Better Auth (`account.schema.ts`): una riga per ogni credenziale o provider OAuth collegato a un utente. I token OAuth al suo interno sono cifrati.
+`src/modules/account` gestisce la tabella `account` di Better Auth (`account.schema.ts`): una riga per ogni credenziale o provider OAuth collegato a un utente. I token OAuth al suo interno sono cifrati.
 
 ## Casi d’uso
 
-| Caso d’uso                         | Middleware            | Usato da                                                                      |
-| ---------------------------------- | --------------------- | ----------------------------------------------------------------------------- |
-| `signUpWithPassword`               | limitato              | `SignUpForm`                                                                  |
-| `signOutUser`                      | autenticato           | `useSignOut`                                                                  |
-| `changePassword`                   | autenticato, limitato | `PasswordCard`                                                                |
-| `setPassword`                      | autenticato, limitato | `PasswordCard`                                                                |
-| `changeEmail`                      | autenticato, limitato | `ChangeEmailForm`                                                             |
-| `listAccounts`                     | autenticato           | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
-| `unlinkAccount`                    | autenticato, limitato | `ConnectedAccountsCard`                                                       |
-| `updateUser`                       | autenticato           | nessuna schermata                                                             |
-| `sendChangeEmailConfirmationEmail` | hook di Better Auth   | `user.changeEmail` in `auth.server.ts`                                        |
+| Caso d’uso                         | Middleware                  | Usato da                                                                      |
+| ---------------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
+| `signUpWithPassword`               | con rate limit              | `SignUpForm`                                                                  |
+| `signOutUser`                      | autenticato                 | `useSignOut`                                                                  |
+| `changePassword`                   | autenticato, con rate limit | `PasswordCard`                                                                |
+| `setPassword`                      | autenticato, con rate limit | `PasswordCard`                                                                |
+| `changeEmail`                      | autenticato, con rate limit | `ChangeEmailForm`                                                             |
+| `listAccounts`                     | autenticato                 | `PasswordCard`, `TwoFactorCard`, `ConnectedAccountsCard`, `DeleteAccountCard` |
+| `unlinkAccount`                    | autenticato, con rate limit | `ConnectedAccountsCard`                                                       |
+| `updateUser`                       | autenticato                 | nessuna schermata                                                             |
+| `sendChangeEmailConfirmationEmail` | hook di Better Auth         | `user.changeEmail` in `auth.server.ts`                                        |
 
 `sendChangeEmailConfirmationEmail` invia `ChangeEmailConfirmationEmail` all’indirizzo attuale con il link di conferma fornito da Better Auth. `changePassword` revoca sempre le altre sessioni. `setPassword` aggiunge una password a un account che accede solo con GitHub o Google, tramite il `setPassword` di Better Auth riservato al server, revoca le altre sessioni e invia `PasswordChangedEmail`. `listAccounts` restituisce per ogni metodo di accesso l’ID della riga, il provider e la data di creazione, senza token, e `unlinkAccount` passa l’ID di una riga a `unlinkAccount` di Better Auth, che si rifiuta di scollegare l’ultimo.
 
 ## Eliminare un account
 
-L’eliminazione rimuove l’utente, quindi i suoi casi d’uso si trovano nel modulo utente: `requestAccountDeletion` (autenticato, limitato) chiede a `deleteUser` di Better Auth di verificare la password e di inviare via email un link di conferma, e `confirmAccountDeletion` (autenticato, limitato come un token) elimina l’account con il token del link. `sendDeleteAccountEmail` (`src/modules/user/use-cases/send-delete-account-email.ts`) è l’hook `sendDeleteAccountVerification`. Vedi [Impostazioni](/docs/features/settings#delete-account).
+L’eliminazione rimuove l’utente, quindi i suoi casi d’uso si trovano nel modulo utente: `requestAccountDeletion` (autenticato, con rate limit) chiede a `deleteUser` di Better Auth di verificare la password e di inviare via email un link di conferma, e `confirmAccountDeletion` (autenticato, con il rate limit dei token) elimina l’account con il token del link. `sendDeleteAccountEmail` (`src/modules/user/use-cases/send-delete-account-email.ts`) è l’hook `sendDeleteAccountVerification`. Vedi [Impostazioni](/docs/features/settings#delete-account).
 
 ## Preferenze
 
@@ -31,7 +31,7 @@ Il fuso orario che un utente sceglie in [Impostazioni](/docs/features/settings) 
 
 ## Disconnessione
 
-`useSignOut` (`src/hooks/use-sign-out.ts`) esegue `signOutUserMutation`, rimuove dalla cache delle query i dati dell’account, naviga verso `/auth/sign-in` e mostra una notifica. Il widget utente dell’amministrazione e la barra laterale di `/app` mostrano ciascuno un `SignOutButton` che lo usa.
+`useSignOut` (`src/hooks/use-sign-out.ts`) esegue `signOutUserMutation`, rimuove dalla cache delle query i dati dell’account, naviga verso `/auth/sign-in` e mostra una notifica. Il widget utente della console di amministrazione e la barra laterale di `/app` mostrano ciascuno un `SignOutButton` che lo usa.
 
 ## Pagine correlate
 

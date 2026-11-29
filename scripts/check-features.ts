@@ -17,7 +17,7 @@ const DEPENDENCIES = "node_modules"
 const BINARIES = ".bin"
 const CORE_DERIVED = ["generate:cn"]
 const ROUTE_TREE = "generate:routes"
-const TYPE_CHECK = ["run", "tsc", "--noEmit"]
+const TYPE_CHECK = ["run", "check:types"]
 const FORMAT = ["x", "vp", "fmt"]
 const TRANSLATION_CHECK = ["run", "check:i18n"]
 

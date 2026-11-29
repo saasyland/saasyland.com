@@ -6,7 +6,7 @@
   "users": {
     "title": "Usuários mais recentes",
     "description": "As contas criadas mais recentemente. Abra uma para gerenciá-la.",
-    "search": "Filtrar usuários...",
+    "search": "Filtrar usuários…",
     "table": {
       "columns": {
         "user": "Usuário",
@@ -16,11 +16,11 @@
       },
       "status": {
         "active": "Ativo",
-        "banned": "Proibido",
+        "banned": "Bloqueado",
         "pending": "Pendente"
       },
       "pagination": {
-        "viewAll": "Visualizar todos os usuários"
+        "viewAll": "Ver todos os usuários"
       },
       "role": {
         "admin": "Administrador",

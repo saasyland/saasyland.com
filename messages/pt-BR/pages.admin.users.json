@@ -1,10 +1,10 @@
 {
   "metadata": {
-    "title": "Gerenciamento de Usuários",
-    "description": "Gerencie as contas, seus papéis e sessões, e veja quem comprou."
+    "title": "Gerenciamento de usuários",
+    "description": "Gerencie as contas, suas funções e sessões, e veja quem comprou."
   },
   "title": "Gerenciamento de usuários",
-  "description": "Gerencie as contas, seus papéis e sessões, e veja quem comprou.",
+  "description": "Gerencie as contas, suas funções e sessões, e veja quem comprou.",
   "actions": {
     "addUser": "Adicionar usuário",
     "banDialog": {
@@ -16,8 +16,8 @@
     "createDialog": {
       "cancel": "Cancelar",
       "confirm": "Adicionar usuário",
-      "description": "Crie uma conta com uma senha inicial. O usuário confirma o endereço de email no primeiro acesso.",
-      "email": "Email",
+      "description": "Crie uma conta com uma senha inicial. O usuário confirma o endereço de e-mail no primeiro acesso.",
+      "email": "E-mail",
       "name": "Nome",
       "password": "Senha",
       "role": "Função",
@@ -26,7 +26,7 @@
     "deleteDialog": {
       "cancel": "Cancelar",
       "confirm": "Excluir usuário",
-      "description": "Excluir permanentemente {name} e os dados da conta. A licença deixa de funcionar e é mantida com os registros de pagamento, sem vínculo com essa pessoa. Esta ação não pode ser desfeita.",
+      "description": "{name} e os dados da conta serão excluídos permanentemente. A licença que a pessoa tiver deixa de funcionar e fica guardada com os registros de pagamento, sem vínculo com ela. Esta ação não pode ser desfeita.",
       "title": "Excluir usuário?"
     },
     "editDialog": {
@@ -39,9 +39,9 @@
     "feedback": {
       "banSuccess": "Usuário bloqueado.",
       "createSuccess": "Usuário adicionado: {name}.",
-      "deleteSuccess": "Usuário removido.",
+      "deleteSuccess": "Usuário excluído.",
       "editSuccess": "Usuário atualizado.",
-      "impersonateSuccess": "Agora você está conectado como {name}.",
+      "impersonateSuccess": "Você entrou como {name}.",
       "resetPasswordSuccess": "A senha foi redefinida com sucesso.",
       "roleSuccess": "A função de {name} agora é {role}.",
       "unbanSuccess": "Usuário desbloqueado."
@@ -58,7 +58,7 @@
       "changeRole": "Alterar função",
       "delete": "Excluir usuário",
       "edit": "Editar usuário",
-      "impersonate": "Entrar como este usuário",
+      "impersonate": "Acessar como usuário",
       "menu": "Ações para {name}",
       "resetPassword": "Redefinir senha",
       "unban": "Desbloquear usuário"
@@ -75,7 +75,7 @@
       "options": {
         "active": "Ativo",
         "pending": "Pendente",
-        "banned": "Proibido"
+        "banned": "Bloqueado"
       }
     }
   },
@@ -86,35 +86,35 @@
     },
     "headers": {
       "createdAt": "Criado em",
-      "emailVerified": "Email verificado",
+      "emailVerified": "E-mail verificado",
       "role": "Função",
       "status": "Status",
-      "timezone": "Fuso horário preferencial",
-      "twoFactorEnabled": "Autenticação de dois fatores ativada",
+      "timezone": "Fuso horário preferido",
+      "twoFactorEnabled": "2FA ativada",
       "updatedAt": "Atualizado em",
       "user": "Usuário"
     },
     "label": "Todos os usuários",
-    "search": "Pesquisar por nome ou e-mail",
+    "search": "Buscar por nome ou e-mail",
     "empty": "Ainda não há contas"
   },
   "profile": {
     "details": "Conta",
     "sessions": {
-      "activity": "Entrou em {signedIn, date, date} · atividade {time}",
+      "activity": "Login em {signedIn, date, date} · ativo {time}",
       "description": "Dispositivos com sessão ativa de {name}.",
       "empty": "Nenhuma sessão ativa.",
       "feedback": {
         "revokeAllSuccess": "Todas as sessões de {name} foram encerradas.",
-        "revokeSuccess": "Sessão revogada."
+        "revokeSuccess": "Sessão encerrada."
       },
-      "revoke": "Revogar",
-      "revokeAll": "Revogar todas",
+      "revoke": "Encerrar",
+      "revokeAll": "Encerrar todas",
       "revokeAllDialog": {
         "cancel": "Cancelar",
-        "confirm": "Revogar todas",
-        "description": "Todas as sessões de {name} serão encerradas em todos os dispositivos, e será preciso entrar novamente.",
-        "title": "Revogar todas as sessões?"
+        "confirm": "Encerrar todas",
+        "description": "As sessões de {name} serão encerradas em todos os dispositivos, e será preciso entrar de novo.",
+        "title": "Encerrar todas as sessões?"
       },
       "title": "Sessões"
     }

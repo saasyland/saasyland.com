@@ -29,7 +29,7 @@
     "emptyDescription": "Crea il primo o importa un file di corsi."
   },
   "delete": {
-    "title": "{count, plural, one {Eliminare questo corso?} other {Eliminare # corsi?}}",
+    "title": "{count, plural, one {Vuoi eliminare questo corso?} other {Vuoi eliminare # corsi?}}",
     "body": "{count, plural, one {«{title}», i suoi capitoli, le sue lezioni e i progressi di tutti vengono rimossi, e i suoi caricamenti vengono annullati. I suoi video restano disponibili per altre lezioni.} other {Questi # corsi, i loro capitoli, le loro lezioni e i progressi di tutti vengono rimossi, e i loro caricamenti vengono annullati. I loro video restano disponibili per altre lezioni.}}",
     "cancel": "{count, plural, one {Tienilo} other {Tienili}}",
     "confirm": "{count, plural, one {Elimina corso} other {Elimina # corsi}}",
@@ -38,7 +38,7 @@
   "form": {
     "title": "Dettagli",
     "courseTitle": "Titolo",
-    "summary": "Riepilogo",
+    "summary": "Riassunto",
     "slug": "Slug dell’URL",
     "kind": "Tipo",
     "status": "Stato",
@@ -89,7 +89,7 @@
   },
   "cover": {
     "title": "Copertina",
-    "description": "L’immagine della scheda, della pagina e del riquadro della landing page del corso. Senza copertina, il corso mostra la sua icona su un bagliore verde acqua.",
+    "description": "L’immagine mostrata nella scheda del corso, nella sua pagina e nel suo riquadro sulla landing page. Senza copertina, il corso mostra la sua icona su un bagliore verde acqua.",
     "file": "Immagine",
     "choose": "Scegli un’immagine",
     "hint": "{types}, fino a {max, number} MB. Viene ritagliata in 16:9 e salvata a {width} × {height} pixel, con due copie più piccole per i telefoni.",
@@ -106,7 +106,7 @@
   },
   "curriculum": {
     "title": "Programma",
-    "reorderHint": "Trascina un capitolo o una lezione dalla maniglia per spostarli, una lezione anche in un altro capitolo. Con la tastiera: porta il focus sulla maniglia, premi Invio, scegli la posizione con le frecce e premi di nuovo Invio.",
+    "reorderHint": "Trascina un capitolo o una lezione dalla maniglia per spostarli; una lezione puoi spostarla anche in un altro capitolo. Con la tastiera: porta il focus sulla maniglia, premi Invio, scegli la posizione con le frecce e premi di nuovo Invio.",
     "addChapter": "Aggiungi capitolo",
     "addLesson": "Aggiungi lezione",
     "addLessonTo": "Aggiungi lezione a {name}",
@@ -115,10 +115,10 @@
     "menu": "Azioni per {name}",
     "edit": "Modifica",
     "delete": "Elimina",
-    "cancel": "Tienilo",
-    "deleteChapterTitle": "Eliminare questo capitolo?",
+    "cancel": "Annulla",
+    "deleteChapterTitle": "Vuoi eliminare questo capitolo?",
     "deleteChapterBody": "«{name}» e le sue lezioni vengono rimossi, insieme ai progressi degli studenti e a ogni caricamento in corso. I loro video restano disponibili per altre lezioni.",
-    "deleteLessonTitle": "Eliminare questa lezione?",
+    "deleteLessonTitle": "Vuoi eliminare questa lezione?",
     "deleteLessonBody": "«{name}» e i progressi degli studenti vengono rimossi, e un caricamento in corso viene annullato. Il video resta disponibile per altre lezioni.",
     "video": {
       "none": "Ancora nessun video",
@@ -136,20 +136,20 @@
     "add": "Aggiungi capitolo",
     "edit": "Modifica capitolo",
     "title": "Titolo del capitolo",
-    "summary": "Riepilogo",
+    "summary": "Riassunto",
     "save": "Salva capitolo",
     "saved": "Capitolo salvato"
   },
   "lesson": {
     "add": "Aggiungi lezione",
     "title": "Titolo della lezione",
-    "summary": "Riepilogo",
+    "summary": "Riassunto",
     "slug": "Slug dell’URL",
     "access": "Chi può guardarla",
     "status": "Stato",
     "accessLevels": {
       "preview": "Tutti (anteprima gratuita)",
-      "account": "Visitatori con accesso",
+      "account": "Utenti registrati",
       "paid": "{holders}"
     },
     "statuses": {
@@ -166,14 +166,14 @@
     "recording": "Registrazione",
     "recordingHint": "Facoltativa. Viene caricata appena la lezione è salvata, mentre continui a lavorare.",
     "removeRecording": "Rimuovi {name}",
-    "savedUploading": "Lezione salvata. La sua registrazione è in caricamento."
+    "savedUploading": "Lezione salvata. Caricamento della registrazione in corso."
   },
   "lessonEditor": {
     "pageDescription": "Modifica il testo della lezione, i suoi momenti chiave, il suo video e i suoi materiali.",
     "view": "Vedi lezione",
     "details": "Lezione",
     "description": "Descrizione",
-    "descriptionHint": "Separa i paragrafi con una riga vuota e racchiudi il codice tra segni {mark}, come {example}.",
+    "descriptionHint": "Separa i paragrafi con una riga vuota e racchiudi il codice tra due {mark}, come {example}.",
     "descriptionPreview": "Anteprima della descrizione",
     "saved": "Lezione salvata",
     "keyMoments": {
@@ -187,25 +187,25 @@
     },
     "video": {
       "title": "Video",
-      "description": "La registrazione della lezione. Finché un video non è pronto, gli studenti vedono la lezione come prossimamente.",
+      "description": "La registrazione della lezione. Finché un video non è pronto, la lezione appare agli studenti come «Prossimamente».",
       "drop": {
         "label": "Carica la registrazione della lezione",
         "title": "Trascina qui la registrazione",
         "release": "Rilascia per caricarla",
         "choose": "Scegli un file",
-        "hint": "{types} fino a {max, number} GB. I file grandi vengono caricati a parti e riprendono da dove si erano fermati."
+        "hint": "{types} fino a {max, number} GB. I file grandi vengono caricati in più parti e il caricamento riprende da dove si era interrotto."
       },
       "details": "{duration} · {width}×{height} · {size}",
       "captions": "Sottotitoli: {locales}",
-      "ready": "Riprodotta per chiunque possa aprire la lezione",
+      "ready": "Visibile a chiunque possa aprire la lezione",
       "replace": "Sostituisci video",
       "remove": "Elimina video",
-      "removeTitle": "Eliminare questo video?",
-      "removeBody": "Tutti i file codificati da «{title}» vengono eliminati, e la lezione appare come prossimamente finché non riceve un altro video.",
+      "removeTitle": "Vuoi eliminare questo video?",
+      "removeBody": "Tutti i file codificati da «{title}» vengono eliminati e la lezione appare come «Prossimamente» finché non riceve un altro video.",
       "removed": "Video eliminato",
       "detach": "Rimuovi da questa lezione",
-      "detachTitle": "Rimuovere questo video dalla lezione?",
-      "detachBody": "«{title}» resta {count, plural, one {nell’altra lezione} other {nelle altre # lezioni}} che lo usano.",
+      "detachTitle": "Vuoi rimuovere questo video dalla lezione?",
+      "detachBody": "«{title}» resta {count, plural, one {nell’altra lezione che lo usa} other {nelle altre # lezioni che lo usano}}.",
       "detached": "Video rimosso dalla lezione",
       "keep": "Tienilo",
       "uploading": "Caricamento di {file}",
@@ -218,7 +218,7 @@
       "cancel": "Annulla il caricamento",
       "cancelled": "Caricamento annullato",
       "queued": "In attesa dell’encoder",
-      "queuedHint": "{file} è caricato. Avvia l’encoder su un computer con FFmpeg per trasformarlo in stream adattivi; la lezione si riproduce appena ha finito.",
+      "queuedHint": "{file} è stato caricato. Avvia l’encoder su un computer con FFmpeg per trasformarlo in stream adattivi: la lezione si potrà riprodurre appena la codifica sarà terminata.",
       "copy": "Copia il comando",
       "copied": "Copiato",
       "encoding": "Codifica di {file}",
@@ -233,7 +233,7 @@
       "text": "È una lezione di testo: gli studenti leggono la descrizione e usano i materiali.",
       "noVideo": {
         "label": "Questa lezione non ha video",
-        "description": "Per una lezione da leggere, o che offre solo materiali. Appare come lezione di testo, mai come prossimamente.",
+        "description": "Per una lezione da leggere, o che offre solo materiali. Appare come lezione di testo, mai come «Prossimamente».",
         "locked": "Elimina prima il video o annulla il suo caricamento per renderla una lezione senza video."
       },
       "picker": {
@@ -249,7 +249,7 @@
         "usage": "{count, plural, =0 {Non usato da nessuna lezione} one {Usato in # lezione} other {Usato in # lezioni}}",
         "used": "Video aggiunto alla lezione",
         "delete": "Elimina {title}",
-        "deleteTitle": "Eliminare questo video?",
+        "deleteTitle": "Vuoi eliminare questo video?",
         "deleteBody": "Nessuna lezione usa «{title}». Tutti i file codificati da questo video vengono eliminati.",
         "keep": "Tienilo",
         "confirmDelete": "Elimina video",
@@ -275,8 +275,8 @@
     "saved": "Materiale salvato",
     "menu": "Azioni per {title}",
     "edit": "Modifica",
-    "deleteTitle": "Eliminare questo materiale?",
-    "deleteBody": "«{title}» viene rimosso dalla lezione e un file caricato viene eliminato dallo spazio di archiviazione.",
+    "deleteTitle": "Vuoi eliminare questo materiale?",
+    "deleteBody": "«{title}» viene rimosso dalla lezione e, se è un file caricato, viene eliminato anche dallo spazio di archiviazione.",
     "cancel": "Tienilo",
     "delete": "Elimina"
   },
@@ -288,10 +288,10 @@
     "dialog": {
       "title": "Importa corsi",
       "description": "I corsi vengono abbinati per slug, le lezioni per slug all’interno del corso e i capitoli per ordine. Controlla prima il file: non viene scritto nulla finché non lo importi, e importare due volte lo stesso file non cambia nulla.",
-      "files": "Il file contiene il testo, i livelli di accesso, i momenti chiave, i link e i riferimenti ai video di ogni lezione. I materiali caricati non viaggiano nel file: restano qui sulle loro lezioni.",
+      "files": "Il file contiene il testo, i livelli di accesso, i momenti chiave, i link e i riferimenti ai video di ogni lezione. I materiali caricati non sono inclusi: restano qui sulle loro lezioni.",
       "file": "File dei corsi",
       "chooseFile": "Scegli un file",
-      "fileHint": "Un file JSON scritto da Esporta.",
+      "fileHint": "Un file JSON creato con «Esporta».",
       "removeMissing": "Rimuovi ciò che il file non contiene",
       "removeMissingHint": "Elimina i corsi, i capitoli, le lezioni e i link che non sono nel file, insieme ai progressi degli studenti e ai materiali caricati delle lezioni eliminate. Lascia l’opzione deselezionata per limitarti ad aggiungere e aggiornare.",
       "check": "Controlla il file",
@@ -299,7 +299,7 @@
       "imported": "Corsi importati"
     },
     "plan": {
-      "title": "Importare questo file apporterà queste modifiche:",
+      "title": "L’importazione di questo file apporterà queste modifiche:",
       "noChanges": "Niente da importare: i corsi presenti qui corrispondono già al file.",
       "problems": "{count, plural, one {Il file ha # problema, quindi non si può importare nulla:} other {Il file ha # problemi, quindi non si può importare nulla:}}",
       "moreProblems": "{count, plural, one {e # altro problema} other {e altri # problemi}}",

@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Newsletter",
-    "description": "Chiunque si sia iscritto al diario di sviluppo e ogni numero che ha ricevuto."
+    "description": "Tutte le iscrizioni al diario di sviluppo e ogni numero inviato."
   },
   "title": "Newsletter",
-  "description": "Chiunque si sia iscritto al diario di sviluppo e ogni numero inviato agli iscritti confermati.",
+  "description": "Tutte le iscrizioni al diario di sviluppo e ogni numero inviato agli iscritti confermati.",
   "newIssue": "Nuovo numero",
   "subscribers": {
     "title": "Iscritti",
@@ -18,7 +18,7 @@
       "createdAt": "Iscrizione",
       "subscribedAt": "Conferma",
       "locale": "Lingua",
-      "source": "Iscritto da"
+      "source": "Origine"
     },
     "status": {
       "pending": "In attesa di conferma",
@@ -35,7 +35,7 @@
     "title": "Numeri",
     "search": "Cerca per oggetto",
     "empty": "Ancora nessun numero inviato",
-    "emptyDescription": "Scrivi il primo numero con Nuovo numero. Arriva a ogni iscritto confermato.",
+    "emptyDescription": "Scrivi il primo numero con «Nuovo numero». Arriva a ogni iscritto confermato.",
     "notSent": "Invio in corso",
     "recipients": "{sent, number} su {recipients, number}",
     "locales": "{count, plural, one {# lingua} other {# lingue}}",
@@ -55,7 +55,7 @@
     },
     "feedback": {
       "sent": "Inviato a {count, plural, one {# iscritto} other {# iscritti}}.",
-      "busy": "Questo numero è già in fase di invio. L’avanzamento compare in Numeri."
+      "busy": "Questo numero è già in fase di invio. L’avanzamento compare in «Numeri»."
     }
   }
 }

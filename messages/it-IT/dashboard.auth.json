@@ -1,6 +1,6 @@
 {
   "registeredUsers": "Utenti registrati",
-  "pendingVerification": "Verifica dell'email in corso",
+  "pendingVerification": "Email da verificare",
   "signups": {
     "title": "Nuovi utenti",
     "description": "Account creati nel periodo, contati per il giorno o il mese UTC in cui si sono registrati.",

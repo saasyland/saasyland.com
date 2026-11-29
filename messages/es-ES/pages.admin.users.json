@@ -10,13 +10,13 @@
     "banDialog": {
       "cancel": "Cancelar",
       "confirm": "Bloquear usuario",
-      "description": "Se cerrarán todas las sesiones de {name} y no podrá iniciar sesión hasta que lo desbloquees.",
+      "description": "Se cerrarán todas las sesiones de {name} y no podrá iniciar sesión hasta que desbloquees su cuenta.",
       "title": "¿Bloquear al usuario?"
     },
     "createDialog": {
       "cancel": "Cancelar",
       "confirm": "Añadir usuario",
-      "description": "Crea una cuenta con una contraseña inicial. El usuario confirmará su correo electrónico la primera vez que inicie sesión.",
+      "description": "Crea una cuenta con una contraseña inicial. La dirección de correo se confirma la primera vez que se inicia sesión.",
       "email": "Correo electrónico",
       "name": "Nombre",
       "password": "Contraseña",
@@ -26,8 +26,8 @@
     "deleteDialog": {
       "cancel": "Cancelar",
       "confirm": "Eliminar usuario",
-      "description": "Eliminar permanentemente a {name} y los datos de su cuenta. Su licencia deja de funcionar y se conserva con los registros de pago, ya sin vínculo con esta persona. Esta acción no se puede deshacer.",
-      "title": "¿Eliminar usuario?"
+      "description": "Se eliminarán para siempre la cuenta de {name} y todos sus datos. Si tiene una licencia, dejará de funcionar y se conservará con los registros de pago, ya sin vínculo con esta persona. Esta acción no se puede deshacer.",
+      "title": "¿Eliminar al usuario?"
     },
     "editDialog": {
       "cancel": "Cancelar",
@@ -42,14 +42,14 @@
       "deleteSuccess": "Usuario eliminado.",
       "editSuccess": "Usuario actualizado.",
       "impersonateSuccess": "Ahora has iniciado sesión como {name}.",
-      "resetPasswordSuccess": "Restablecimiento de contraseña exitoso.",
+      "resetPasswordSuccess": "Contraseña restablecida.",
       "roleSuccess": "{name} tiene ahora el rol {role}.",
       "unbanSuccess": "Usuario desbloqueado."
     },
     "resetPasswordDialog": {
       "cancel": "Cancelar",
       "confirm": "Restablecer contraseña",
-      "description": "Establecer una nueva contraseña para {name}.",
+      "description": "Establece una nueva contraseña para {name}.",
       "password": "Nueva contraseña",
       "title": "Restablecer contraseña"
     },
@@ -75,7 +75,7 @@
       "options": {
         "active": "Activo",
         "pending": "Pendiente",
-        "banned": "Prohibido"
+        "banned": "Bloqueado"
       }
     }
   },
@@ -85,13 +85,13 @@
       "yes": "Sí"
     },
     "headers": {
-      "createdAt": "Creado el",
+      "createdAt": "Creado",
       "emailVerified": "Correo verificado",
       "role": "Rol",
       "status": "Estado",
       "timezone": "Zona horaria preferida",
-      "twoFactorEnabled": "Autenticación de dos factores activada",
-      "updatedAt": "Actualizado el",
+      "twoFactorEnabled": "2FA activada",
+      "updatedAt": "Actualizado",
       "user": "Usuario"
     },
     "label": "Todos los usuarios",
@@ -101,11 +101,11 @@
   "profile": {
     "details": "Cuenta",
     "sessions": {
-      "activity": "Inicio de sesión el {signedIn, date, date} · actividad {time}",
+      "activity": "Sesión iniciada el {signedIn, date, date} · última actividad {time}",
       "description": "Dispositivos en los que {name} tiene la sesión iniciada.",
       "empty": "No hay sesiones activas.",
       "feedback": {
-        "revokeAllSuccess": "Se cerraron todas las sesiones de {name}.",
+        "revokeAllSuccess": "Se han cerrado todas las sesiones de {name}.",
         "revokeSuccess": "Sesión revocada."
       },
       "revoke": "Revocar",

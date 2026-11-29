@@ -5,9 +5,9 @@
   "details": {
     "tier": "Paquete",
     "status": "Estado",
-    "machineLimit": "Límite de equipos",
+    "machineLimit": "Límite de dispositivos",
     "purchasedAt": "Compra",
-    "withdrawalConsent": "Consentimiento a la entrega inmediata",
+    "withdrawalConsent": "Consentimiento al suministro inmediato",
     "firstActivation": "Primera activación",
     "firstDownload": "Primera descarga de plantillas",
     "firstLesson": "Primera lección de pago abierta",
@@ -23,21 +23,21 @@
     "notRecorded": "No registrado"
   },
   "refund": {
-    "refundable": "Reembolsable hasta el {date}. El comprador consintió la entrega inmediata, la CLI aún no ha descargado plantillas con esta licencia y todavía no se ha abierto ninguna lección de pago.",
-    "statutoryWithdrawal": "Desistible hasta el {date}. No se registró el consentimiento a la entrega inmediata, por lo que el comprador puede desistir en un plazo de {days, plural, one {# día} other {# días}} desde la compra, haya usado o no la licencia.",
-    "used": "No reembolsable. El comprador consintió la entrega inmediata y {via, select, lesson {abrió una lección de pago} other {la CLI descargó plantillas con esta licencia}} el {date}.",
+    "refundable": "Reembolsable hasta el {date}. Se consintió el suministro inmediato, la CLI aún no ha descargado plantillas con esta licencia y todavía no se ha abierto ninguna lección de pago.",
+    "statutoryWithdrawal": "Con derecho de desistimiento hasta el {date}. No se registró el consentimiento al suministro inmediato, así que se puede desistir en un plazo de {days, plural, one {# día} other {# días}} desde la compra, se haya usado o no la licencia.",
+    "used": "No reembolsable. Se consintió el suministro inmediato y {via, select, lesson {se abrió una lección de pago} other {la CLI descargó plantillas con esta licencia}} el {date}.",
     "expired": "No reembolsable. El plazo de reembolso de {days, plural, one {# día} other {# días}} terminó el {date}.",
     "inactive": "No procede, porque esta licencia ya no está activa."
   },
-  "machines": "{count, plural, one {# equipo} other {# equipos}}",
+  "machines": "{count, plural, one {# dispositivo} other {# dispositivos}}",
   "activations": {
-    "title": "Equipos en uso",
-    "header": "Equipos",
-    "count": "{used} de {limit, plural, one {# equipo} other {# equipos}} en uso",
-    "unlimited": "{used, plural, one {# equipo} other {# equipos}} en uso, sin límite",
-    "none": "Ningún equipo ha activado aún esta licencia.",
+    "title": "Dispositivos en uso",
+    "header": "Dispositivos",
+    "count": "{used} de {limit, plural, one {# dispositivo} other {# dispositivos}} en uso",
+    "unlimited": "{used, plural, one {# dispositivo} other {# dispositivos}} en uso, sin límite",
+    "none": "Ningún dispositivo ha activado aún esta licencia.",
     "noKey": "Polar aún no ha emitido una clave para esta licencia.",
-    "noKeyShort": "Sin clave aún",
+    "noKeyShort": "Aún sin clave",
     "noLicense": "Sin licencia",
     "polarUnavailable": "Polar no disponible",
     "activated": "Activado el {date}",
@@ -48,8 +48,8 @@
       "win32": "Windows"
     },
     "unavailable": {
-      "title": "No se pudo contactar con Polar",
-      "description": "No se pudieron leer de Polar los equipos en uso. El límite de equipos de arriba viene del paquete. Recarga la página para volver a consultar a Polar."
+      "title": "No se ha podido contactar con Polar",
+      "description": "No se han podido leer de Polar los dispositivos en uso. El límite de dispositivos de arriba viene del paquete. Recarga la página para volver a consultar a Polar."
     }
   },
   "withdrawals": {
@@ -60,7 +60,7 @@
       "name": "Nombre",
       "email": "Correo electrónico",
       "reference": "Número de pedido",
-      "channel": "Identificado mediante",
+      "channel": "Identificación",
       "eligibility": "Condiciones al recibirse",
       "acknowledgement": "Acuse de recibo"
     },
@@ -69,9 +69,9 @@
       "public": "Número de pedido y correo electrónico, sin sesión iniciada"
     },
     "eligibility": {
-      "statutoryWithdrawal": "Desistible. No se registró el consentimiento a la entrega inmediata y la declaración llegó en un plazo de {days, plural, one {# día} other {# días}} desde la compra.",
-      "refundable": "Reembolsable. El comprador consintió la entrega inmediata y la CLI no había descargado plantillas con esta licencia ni se había abierto ninguna lección de pago cuando la declaración llegó en un plazo de {days, plural, one {# día} other {# días}} desde la compra.",
-      "used": "No reembolsable. El comprador consintió la entrega inmediata y la CLI había descargado plantillas con esta licencia o se había abierto una lección de pago antes de que llegara la declaración.",
+      "statutoryWithdrawal": "Con derecho de desistimiento. No se registró el consentimiento al suministro inmediato y la declaración llegó en un plazo de {days, plural, one {# día} other {# días}} desde la compra.",
+      "refundable": "Reembolsable. Se consintió el suministro inmediato y la CLI no había descargado plantillas con esta licencia ni se había abierto ninguna lección de pago cuando la declaración llegó en un plazo de {days, plural, one {# día} other {# días}} desde la compra.",
+      "used": "No reembolsable. Se consintió el suministro inmediato y la CLI había descargado plantillas con esta licencia o se había abierto una lección de pago antes de que llegara la declaración.",
       "expired": "No reembolsable. La declaración llegó después del plazo de reembolso de {days, plural, one {# día} other {# días}}.",
       "unmatched": "Ninguna licencia activa coincidía con el número de pedido indicado."
     },

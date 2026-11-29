@@ -10,13 +10,13 @@
     "banDialog": {
       "cancel": "Annulla",
       "confirm": "Blocca utente",
-      "description": "Tutte le sessioni di {name} vengono chiuse e non sarà possibile accedere finché non lo sblocchi.",
-      "title": "Bloccare l'utente?"
+      "description": "Tutte le sessioni di {name} vengono chiuse e non potrà più accedere finché non sblocchi l’account.",
+      "title": "Vuoi bloccare l’utente?"
     },
     "createDialog": {
       "cancel": "Annulla",
       "confirm": "Aggiungi utente",
-      "description": "Crea un account con una password iniziale. L'utente conferma il proprio indirizzo email al primo accesso.",
+      "description": "Crea un account con una password iniziale. L’utente conferma il proprio indirizzo email al primo accesso.",
       "email": "Email",
       "name": "Nome",
       "password": "Password",
@@ -26,8 +26,8 @@
     "deleteDialog": {
       "cancel": "Annulla",
       "confirm": "Elimina utente",
-      "description": "Eliminare definitivamente {name} e i dati del suo account. La sua licenza smette di funzionare e viene conservata con i documenti di pagamento, non più collegata a questa persona. Questa operazione non può essere annullata.",
-      "title": "Eliminare l'utente?"
+      "description": "{name} e i dati del suo account vengono eliminati definitivamente. Se ha una licenza, questa smette di funzionare e viene conservata con i dati dei pagamenti, senza più alcun collegamento a questa persona. Questa operazione non può essere annullata.",
+      "title": "Vuoi eliminare l’utente?"
     },
     "editDialog": {
       "cancel": "Annulla",
@@ -41,7 +41,7 @@
       "createSuccess": "Utente aggiunto: {name}.",
       "deleteSuccess": "Utente eliminato.",
       "editSuccess": "Utente aggiornato.",
-      "impersonateSuccess": "Ora hai effettuato l'accesso come {name}.",
+      "impersonateSuccess": "Ora hai effettuato l’accesso come {name}.",
       "resetPasswordSuccess": "La password è stata reimpostata correttamente.",
       "roleSuccess": "Il ruolo di {name} ora è {role}.",
       "unbanSuccess": "Utente sbloccato."
@@ -58,7 +58,7 @@
       "changeRole": "Cambia ruolo",
       "delete": "Elimina utente",
       "edit": "Modifica utente",
-      "impersonate": "Impersona",
+      "impersonate": "Accedi come utente",
       "menu": "Azioni per {name}",
       "resetPassword": "Reimposta la password",
       "unban": "Sblocca utente"
@@ -75,7 +75,7 @@
       "options": {
         "active": "Attivo",
         "pending": "In attesa",
-        "banned": "Vietato"
+        "banned": "Bloccato"
       }
     }
   },
@@ -86,11 +86,11 @@
     },
     "headers": {
       "createdAt": "Creato il",
-      "emailVerified": "Email verificato",
+      "emailVerified": "Email verificata",
       "role": "Ruolo",
       "status": "Stato",
       "timezone": "Fuso orario preferito",
-      "twoFactorEnabled": "Autenticazione a due fattori abilitata",
+      "twoFactorEnabled": "2FA attiva",
       "updatedAt": "Aggiornato il",
       "user": "Utente"
     },
@@ -101,8 +101,8 @@
   "profile": {
     "details": "Account",
     "sessions": {
-      "activity": "Accesso il {signedIn, date, date} · attività {time}",
-      "description": "Dispositivi su cui {name} ha effettuato l'accesso.",
+      "activity": "Accesso il {signedIn, date, date} · ultima attività {time}",
+      "description": "Dispositivi su cui {name} ha effettuato l’accesso.",
       "empty": "Nessuna sessione attiva.",
       "feedback": {
         "revokeAllSuccess": "Tutte le sessioni di {name} sono state chiuse.",
@@ -114,7 +114,7 @@
         "cancel": "Annulla",
         "confirm": "Revoca tutte",
         "description": "Tutte le sessioni di {name} vengono chiuse su ogni dispositivo e servirà un nuovo accesso.",
-        "title": "Revocare tutte le sessioni?"
+        "title": "Vuoi revocare tutte le sessioni?"
       },
       "title": "Sessioni"
     }

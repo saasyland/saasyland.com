@@ -1,9 +1,9 @@
 {
   "metadata": {
     "title": "Clienti",
-    "description": "Tutti coloro che hanno effettuato un ordine in Polar, con i loro ordini e quanto hanno pagato dopo i rimborsi."
+    "description": "Tutti coloro che hanno effettuato un ordine su Polar, con i loro ordini e quanto hanno pagato al netto dei rimborsi."
   },
-  "description": "Tutti coloro che hanno effettuato un ordine in Polar, raggruppati per cliente Polar. Gli importi sono ordini pagati dopo i rimborsi, nella valuta di ciascun ordine.",
+  "description": "Tutti coloro che hanno effettuato un ordine su Polar, raggruppati per cliente Polar. Gli importi sono gli ordini pagati al netto dei rimborsi, nella valuta di ciascun ordine.",
   "search": "Cerca per nome, email o cliente Polar",
   "table": {
     "headers": {
@@ -11,18 +11,18 @@
       "signedUpAt": "Registrazione",
       "emailVerified": "Email verificata",
       "orders": "Ordini",
-      "revenue": "Pagato dopo i rimborsi",
+      "revenue": "Pagato al netto dei rimborsi",
       "lastOrderAt": "Ultimo ordine"
     },
     "noAccount": "Nessun account",
-    "noRevenue": "Nulla pagato",
+    "noRevenue": "Nessun pagamento",
     "yes": "Sì",
     "no": "No",
     "empty": "Nessuno ha ancora effettuato un ordine"
   },
   "profile": {
     "title": "Ordini",
-    "revenue": "Pagato dopo i rimborsi",
+    "revenue": "Pagato al netto dei rimborsi",
     "none": "Questo account non ha effettuato ordini."
   }
 }

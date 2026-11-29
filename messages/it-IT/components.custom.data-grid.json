@@ -55,15 +55,15 @@
     "moveEnd": "Sposta a destra",
     "hide": "Nascondi la colonna",
     "resize": "Ridimensiona la colonna {column}",
-    "sortedAscending": "Ordinato per {column}, crescente.",
-    "sortedDescending": "Ordinato per {column}, decrescente.",
-    "sortCleared": "Non più ordinato per {column}.",
-    "pinnedStart": "{column} fissata a sinistra.",
-    "pinnedEnd": "{column} fissata a destra.",
-    "unpinned": "{column} non è più fissata.",
-    "movedBefore": "{column} spostata prima di {target}.",
-    "movedAfter": "{column} spostata dopo {target}.",
-    "hidden": "{column} nascosta. Mostrala di nuovo dal menu Colonne."
+    "sortedAscending": "Ordinamento crescente per {column}.",
+    "sortedDescending": "Ordinamento decrescente per {column}.",
+    "sortCleared": "Ordinamento per {column} rimosso.",
+    "pinnedStart": "Colonna {column} fissata a sinistra.",
+    "pinnedEnd": "Colonna {column} fissata a destra.",
+    "unpinned": "La colonna {column} non è più fissata.",
+    "movedBefore": "Colonna {column} spostata prima di {target}.",
+    "movedAfter": "Colonna {column} spostata dopo {target}.",
+    "hidden": "Colonna {column} nascosta. Mostrala di nuovo dal menu «Colonne»."
   },
   "selection": {
     "selectPage": "Seleziona tutte le righe di questa pagina",
@@ -92,7 +92,7 @@
     "header": "Azioni"
   },
   "rows": {
-    "header": "Ordine",
+    "header": "Posizione",
     "handle": "Trascina o usa le frecce per riordinare",
     "moved": "Riga spostata in posizione {position} di {total}."
   }

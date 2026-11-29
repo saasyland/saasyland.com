@@ -24,7 +24,7 @@
       "lessons": "Aulas",
       "updated": "Atualizado"
     },
-    "search": "Pesquisar por título ou slug",
+    "search": "Buscar por título ou slug",
     "empty": "Ainda não há cursos",
     "emptyDescription": "Crie o primeiro ou importe um arquivo de cursos."
   },
@@ -89,7 +89,7 @@
   },
   "cover": {
     "title": "Capa",
-    "description": "A imagem do cartão, da página e do bloco da página inicial do curso. Sem ela, o curso mostra seu ícone sobre um brilho verde-azulado.",
+    "description": "A imagem do card, da página e do bloco do curso na página inicial. Sem ela, o curso mostra seu ícone sobre um brilho verde-azulado.",
     "file": "Imagem",
     "choose": "Escolher uma imagem",
     "hint": "{types}, até {max, number} MB. Ela é recortada em 16:9 e salva com {width} × {height} pixels, com duas cópias menores para celulares.",
@@ -101,16 +101,16 @@
     "unreadable": "Não foi possível ler esta imagem. Tente um arquivo JPEG ou PNG."
   },
   "editor": {
-    "description": "Edite os detalhes e depois monte a grade com capítulos e aulas.",
+    "description": "Edite os detalhes e depois monte o conteúdo programático com capítulos e aulas.",
     "view": "Ver curso"
   },
   "curriculum": {
-    "title": "Grade",
-    "reorderHint": "Arraste um capítulo ou uma aula pela alça para movê-lo, inclusive uma aula para outro capítulo. Pelo teclado: foque a alça, pressione Enter, escolha o lugar com as setas e pressione Enter de novo.",
+    "title": "Conteúdo programático",
+    "reorderHint": "Arraste um capítulo ou uma aula pela alça para movê-lo, inclusive uma aula para outro capítulo. Pelo teclado: coloque o foco na alça, aperte Enter, escolha o lugar com as setas e aperte Enter de novo.",
     "addChapter": "Adicionar capítulo",
     "addLesson": "Adicionar aula",
     "addLessonTo": "Adicionar aula a {name}",
-    "empty": "Ainda não há capítulos. Adicione o primeiro para começar a grade.",
+    "empty": "Ainda não há capítulos. Adicione o primeiro para montar o conteúdo programático.",
     "noLessons": "Este capítulo ainda não tem aulas.",
     "menu": "Ações para {name}",
     "edit": "Editar",
@@ -169,7 +169,7 @@
     "savedUploading": "Aula salva. A gravação está sendo enviada."
   },
   "lessonEditor": {
-    "pageDescription": "Edite o texto da aula, seus momentos-chave, seu vídeo e seus materiais.",
+    "pageDescription": "Edite o texto, os momentos-chave, o vídeo e os materiais da aula.",
     "view": "Ver aula",
     "details": "Aula",
     "description": "Descrição",
@@ -178,7 +178,7 @@
     "saved": "Aula salva",
     "keyMoments": {
       "label": "Momentos-chave",
-      "hint": "Cada momento é um tempo do vídeo, como 2:15, e um rótulo. Os alunos vão direto a ele pela página da aula.",
+      "hint": "Cada momento é um ponto do vídeo, como 2:15, com um rótulo. Os alunos vão direto a ele pela página da aula.",
       "empty": "Ainda não há momentos-chave.",
       "at": "Tempo do momento {number}",
       "title": "Rótulo do momento {number}",
@@ -187,7 +187,7 @@
     },
     "video": {
       "title": "Vídeo",
-      "description": "A gravação da aula. Até que um vídeo esteja pronto, os alunos veem a aula como em breve.",
+      "description": "A gravação da aula. Até que um vídeo esteja pronto, os alunos veem a aula como “Em breve”.",
       "drop": {
         "label": "Enviar a gravação da aula",
         "title": "Solte a gravação aqui",
@@ -197,11 +197,11 @@
       },
       "details": "{duration} · {width}×{height} · {size}",
       "captions": "Legendas: {locales}",
-      "ready": "Reproduzida para todos que podem abrir a aula",
+      "ready": "Reproduzido para todos que podem abrir a aula",
       "replace": "Substituir vídeo",
       "remove": "Excluir vídeo",
       "removeTitle": "Excluir este vídeo?",
-      "removeBody": "Todos os arquivos codificados de “{title}” são excluídos, e a aula aparece como em breve até receber outro vídeo.",
+      "removeBody": "Todos os arquivos codificados de “{title}” são excluídos, e a aula aparece como “Em breve” até receber outro vídeo.",
       "removed": "Vídeo excluído",
       "detach": "Remover desta aula",
       "detachTitle": "Remover este vídeo da aula?",
@@ -218,7 +218,7 @@
       "cancel": "Cancelar envio",
       "cancelled": "Envio cancelado",
       "queued": "Aguardando o codificador",
-      "queuedHint": "{file} foi enviado. Execute o codificador em uma máquina com FFmpeg para transformá-lo em streams adaptativos; a aula é reproduzida assim que ele termina.",
+      "queuedHint": "{file} foi enviado. Execute o codificador em uma máquina com FFmpeg para transformá-lo em streams adaptativos; a aula pode ser assistida assim que ele terminar.",
       "copy": "Copiar comando",
       "copied": "Copiado",
       "encoding": "Codificando {file}",
@@ -233,7 +233,7 @@
       "text": "Esta é uma aula em texto: os alunos leem a descrição e usam os materiais.",
       "noVideo": {
         "label": "Esta aula não tem vídeo",
-        "description": "Para uma aula de leitura, ou que só oferece materiais. Ela aparece como aula em texto, nunca como em breve.",
+        "description": "Para uma aula de leitura, ou que só oferece materiais. Ela aparece como aula em texto, nunca como “Em breve”.",
         "locked": "Exclua o vídeo ou cancele o envio primeiro para torná-la uma aula sem vídeo."
       },
       "picker": {
@@ -242,11 +242,11 @@
         "description": "Vídeos já codificados para este site, dos mais recentes aos mais antigos. Um vídeo pode ser reproduzido em várias aulas.",
         "search": "Buscar vídeos",
         "empty": "Ainda não há vídeos. Envie o primeiro em uma aula.",
-        "noMatch": "Nenhum vídeo corresponde a “{query}”.",
+        "noMatch": "Nenhum vídeo encontrado para “{query}”.",
         "use": "Usar",
         "useLabel": "Usar {title}",
         "current": "Nesta aula",
-        "usage": "{count, plural, =0 {Não usado por nenhuma aula} one {Usado em # aula} other {Usado em # aulas}}",
+        "usage": "{count, plural, =0 {Não usado em nenhuma aula} one {Usado em # aula} other {Usado em # aulas}}",
         "used": "Vídeo adicionado à aula",
         "delete": "Excluir {title}",
         "deleteTitle": "Excluir este vídeo?",
@@ -260,7 +260,7 @@
   "materials": {
     "title": "Materiais",
     "description": "Arquivos e links que acompanham a aula. Os alunos só os recebem quando podem abrir a aula.",
-    "reorderHint": "Arraste um material pela alça para movê-lo. Pelo teclado: foque a alça, pressione Enter, escolha o lugar com as setas e pressione Enter de novo.",
+    "reorderHint": "Arraste um material pela alça para movê-lo. Pelo teclado: coloque o foco na alça, aperte Enter, escolha o lugar com as setas e aperte Enter de novo.",
     "empty": "Ainda não há materiais.",
     "uploadFile": "Enviar um arquivo",
     "addLink": "Adicionar um link",
@@ -276,7 +276,7 @@
     "menu": "Ações para {title}",
     "edit": "Editar",
     "deleteTitle": "Excluir este material?",
-    "deleteBody": "“{title}” é removido da aula, e um arquivo enviado é excluído do armazenamento.",
+    "deleteBody": "“{title}” é removido da aula e, se for um arquivo enviado, ele é excluído do armazenamento.",
     "cancel": "Manter",
     "delete": "Excluir"
   },
@@ -288,10 +288,10 @@
     "dialog": {
       "title": "Importar cursos",
       "description": "Os cursos são identificados pelo slug, as aulas pelo slug dentro do curso e os capítulos pela ordem. Verifique o arquivo primeiro: nada é gravado até você importá-lo, e importar o mesmo arquivo duas vezes não muda nada.",
-      "files": "O arquivo leva o texto, os níveis de acesso, os momentos-chave, os links e as referências de vídeo de cada aula. Os materiais enviados não vão nele: eles continuam nas aulas daqui.",
+      "files": "O arquivo leva o texto, os níveis de acesso, os momentos-chave, os links e as referências de vídeo de cada aula. Os materiais enviados não vão no arquivo: continuam nas aulas deste site.",
       "file": "Arquivo de cursos",
       "chooseFile": "Escolher um arquivo",
-      "fileHint": "Um arquivo JSON gerado por Exportar.",
+      "fileHint": "Um arquivo JSON gerado por “Exportar”.",
       "removeMissing": "Remover o que o arquivo não contém",
       "removeMissingHint": "Exclui os cursos, capítulos, aulas e links que não estão no arquivo, com o progresso dos alunos e os materiais enviados das aulas excluídas. Deixe desmarcado para apenas adicionar e atualizar.",
       "check": "Verificar arquivo",
@@ -300,7 +300,7 @@
     },
     "plan": {
       "title": "Importar este arquivo fará estas alterações:",
-      "noChanges": "Nada a importar: os cursos daqui já correspondem ao arquivo.",
+      "noChanges": "Nada a importar: os cursos deste site já correspondem ao arquivo.",
       "problems": "{count, plural, one {O arquivo tem # problema, então nada pode ser importado:} other {O arquivo tem # problemas, então nada pode ser importado:}}",
       "moreProblems": "{count, plural, one {e mais # problema} other {e mais # problemas}}",
       "entities": {

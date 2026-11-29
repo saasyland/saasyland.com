@@ -1,7 +1,7 @@
 {
   "page": {
     "metadata": {
-      "description": "Área de aplicativos conectados."
+      "description": "Área do aplicativo para usuários conectados."
     }
   },
   "components": {
@@ -14,13 +14,13 @@
     "formLanguages": {
       "label": "Idioma",
       "search": "Buscar um idioma",
-      "noMatch": "Nenhum idioma corresponde.",
+      "noMatch": "Nenhum idioma encontrado.",
       "progress": "{complete} de {total} idiomas completos",
       "states": {
         "complete": "Completo",
         "partial": "Traduzido em parte",
         "missing": "Não traduzido",
-        "invalid": "Tem erros"
+        "invalid": "Com erros"
       },
       "invalid": "Há erros em {languages}.",
       "showInvalid": "Mostrar {language}",
@@ -36,8 +36,8 @@
       }
     },
     "commandPalette": {
-      "placeholder": "Busque páginas e registros",
-      "title": "Buscar no console",
+      "placeholder": "Buscar páginas e registros",
+      "title": "Buscar no painel",
       "description": "Digite para buscar. Use as setas para percorrer os resultados, Enter para abrir um e Esc para fechar.",
       "groups": {
         "recent": "Recentes",
@@ -45,7 +45,7 @@
         "pages": "Páginas"
       },
       "searching": "Buscando…",
-      "empty": "Nada corresponde a “{query}”.",
+      "empty": "Nenhum resultado para “{query}”.",
       "emptyHint": "Tente um nome, um e-mail, um ID de pedido ou o título de um curso.",
       "results": "{count, plural, =0 {Nenhum resultado} one {# resultado} other {# resultados}}",
       "keys": {

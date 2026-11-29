@@ -6,20 +6,20 @@
   "invite": "Convidar usuário",
   "dialog": {
     "title": "Convidar um usuário",
-    "description": "Enviamos por email um link para a pessoa criar a conta com esta função. O link funciona por {days, plural, one {# dia} other {# dias}} e só uma vez.",
-    "email": "Email",
+    "description": "Enviamos por e-mail um link para a pessoa criar a conta com esta função. O link vale por {days, plural, one {# dia} other {# dias}} e só uma vez.",
+    "email": "E-mail",
     "role": "Função",
-    "language": "Idioma do email",
+    "language": "Idioma do e-mail",
     "cancel": "Cancelar",
     "confirm": "Enviar convite"
   },
   "table": {
-    "email": "Email",
+    "email": "E-mail",
     "role": "Função",
     "status": "Status",
-    "invitedBy": "Convidado por",
-    "sentAt": "Enviado",
-    "expiresAt": "Link expira"
+    "invitedBy": "Quem convidou",
+    "sentAt": "Enviado em",
+    "expiresAt": "Expira em"
   },
   "status": {
     "pending": "Pendente",
@@ -42,6 +42,6 @@
     "resent": "Um novo link foi enviado para {email}.",
     "revoked": "O convite para {email} foi revogado."
   },
-  "search": "Pesquisar por e-mail ou por quem convidou",
+  "search": "Buscar por e-mail ou por quem convidou",
   "menu": "Ações do convite para {email}"
 }

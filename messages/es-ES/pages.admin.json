@@ -1,7 +1,7 @@
 {
   "page": {
     "metadata": {
-      "description": "Área de aplicaciones con inicio de sesión."
+      "description": "Área de la aplicación con sesión iniciada."
     }
   },
   "components": {
@@ -36,7 +36,7 @@
       }
     },
     "commandPalette": {
-      "placeholder": "Busca páginas y registros",
+      "placeholder": "Buscar páginas y registros",
       "title": "Buscar en la consola",
       "description": "Escribe para buscar. Usa las flechas para moverte por los resultados, Intro para abrir uno y Escape para cerrar.",
       "groups": {
@@ -45,7 +45,7 @@
         "pages": "Páginas"
       },
       "searching": "Buscando…",
-      "empty": "Nada coincide con «{query}».",
+      "empty": "No hay resultados para «{query}».",
       "emptyHint": "Prueba con un nombre, un correo electrónico, un ID de pedido o el título de un curso.",
       "results": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
       "keys": {

@@ -4,7 +4,7 @@
     "description": "Tous les produits de l’organisation Polar, avec leurs prix, leur clé de licence, leurs ventes et ce que les acheteurs ont payé."
   },
   "title": "Produits",
-  "description": "Tous les produits de l’organisation Polar, lus depuis Polar. Les ventes comptent les commandes payées, remboursées comprises ; les montants sont ce que les acheteurs ont payé après remboursements, dans la devise de chaque commande.",
+  "description": "Tous les produits de l’organisation Polar, récupérés auprès de Polar. Les ventes comptent les commandes payées, remboursées comprises ; les montants correspondent à ce que les acheteurs ont payé, déduction faite des remboursements, dans la devise de chaque commande.",
   "unavailable": {
     "title": "Polar n’a pas envoyé les produits",
     "description": "La liste s’affiche dès que Polar répond. Si elle reste vide, vérifiez que POLAR_ACCESS_TOKEN dispose du scope products:read."
@@ -40,9 +40,9 @@
       "year": "{count, plural, one {{price} par an} other {{price} tous les # ans}}"
     },
     "machines": "{count, plural, one {Jusqu’à # machine} other {Jusqu’à # machines}}",
-    "unlimitedMachines": "Machines sans limite",
+    "unlimitedMachines": "Machines illimitées",
     "noLicenseKey": "Aucune clé de licence",
-    "noRevenue": "Rien de payé",
+    "noRevenue": "Aucun paiement",
     "openInPolar": "Ouvrir {product} dans Polar",
     "search": "Rechercher par nom",
     "empty": "L’organisation Polar n’a encore aucun produit",

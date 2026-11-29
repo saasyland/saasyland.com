@@ -15,7 +15,7 @@
     "title": "Filtrer par {column}",
     "back": "Tous les filtres",
     "clear": "Effacer",
-    "clearAll": "Retirer les filtres",
+    "clearAll": "Effacer les filtres",
     "chip": "{column} : {value}",
     "remove": "Retirer le filtre {column}",
     "text": {
@@ -63,7 +63,7 @@
     "unpinned": "Colonne {column} désépinglée.",
     "movedBefore": "Colonne {column} déplacée avant {target}.",
     "movedAfter": "Colonne {column} déplacée après {target}.",
-    "hidden": "Colonne {column} masquée. Affichez-la de nouveau depuis le menu Colonnes."
+    "hidden": "Colonne {column} masquée. Affichez-la de nouveau depuis le menu « Colonnes »."
   },
   "selection": {
     "selectPage": "Sélectionner toutes les lignes de cette page",
@@ -77,7 +77,7 @@
     "title": "Rien pour l’instant",
     "filteredTitle": "Aucune ligne ne correspond",
     "filteredDescription": "Modifiez la recherche ou les filtres pour voir plus de lignes.",
-    "clear": "Retirer la recherche et les filtres"
+    "clear": "Effacer la recherche et les filtres"
   },
   "pagination": {
     "rowsPerPage": "Lignes par page",

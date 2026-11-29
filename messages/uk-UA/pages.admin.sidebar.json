@@ -1,11 +1,11 @@
 {
-  "navigationLabel": "Навігація адміністрування",
+  "navigationLabel": "Навігація адмінпанеллю",
   "groups": {
     "overview": "Огляд",
     "offerings": "Пропозиції",
     "sales": "Продажі",
-    "administration": "Адміністрація",
-    "content": "Зміст"
+    "administration": "Адміністрування",
+    "content": "Контент"
   },
   "badges": {}
 }

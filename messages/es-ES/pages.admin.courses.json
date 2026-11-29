@@ -12,7 +12,7 @@
     "view": "Ver en el sitio",
     "copyLink": "Copiar enlace",
     "copied": "Enlace copiado",
-    "copyFailed": "No se pudo copiar el enlace",
+    "copyFailed": "No se ha podido copiar el enlace",
     "delete": "Eliminar"
   },
   "table": {
@@ -30,10 +30,10 @@
   },
   "delete": {
     "title": "{count, plural, one {¿Eliminar este curso?} other {¿Eliminar # cursos?}}",
-    "body": "{count, plural, one {Se eliminan «{title}», sus capítulos, sus lecciones y el progreso de todos en ellos, y se cancelan sus subidas. Sus vídeos siguen disponibles para otras lecciones.} other {Se eliminan estos # cursos, sus capítulos, sus lecciones y el progreso de todos en ellos, y se cancelan sus subidas. Sus vídeos siguen disponibles para otras lecciones.}}",
+    "body": "{count, plural, one {Se eliminarán «{title}», sus capítulos, sus lecciones y el progreso de todos en el curso, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.} other {Se eliminarán estos # cursos, sus capítulos, sus lecciones y el progreso de todos en ellos, y se cancelarán sus subidas. Sus vídeos seguirán disponibles para otras lecciones.}}",
     "cancel": "{count, plural, one {Conservarlo} other {Conservarlos}}",
     "confirm": "{count, plural, one {Eliminar curso} other {Eliminar # cursos}}",
-    "success": "{count, plural, one {«{title}» se ha eliminado} other {Se han eliminado # cursos}}"
+    "success": "{count, plural, one {Se ha eliminado «{title}»} other {Se han eliminado # cursos}}"
   },
   "form": {
     "title": "Detalles",
@@ -89,7 +89,7 @@
   },
   "cover": {
     "title": "Portada",
-    "description": "La imagen de la tarjeta, la página y el bloque de la página de inicio del curso. Sin ella, el curso muestra su icono sobre un brillo verde azulado.",
+    "description": "La imagen de la tarjeta y la página del curso, y de su bloque en la página de inicio. Sin ella, el curso muestra su icono sobre un brillo verde azulado.",
     "file": "Imagen",
     "choose": "Elegir una imagen",
     "hint": "{types}, hasta {max, number} MB. Se recorta a 16:9 y se guarda a {width} × {height} píxeles, con dos copias más pequeñas para móviles.",
@@ -106,7 +106,7 @@
   },
   "curriculum": {
     "title": "Temario",
-    "reorderHint": "Arrastra un capítulo o una lección por su asa para moverlo, también una lección a otro capítulo. Con el teclado: enfoca el asa, pulsa Intro, elige el lugar con las flechas y vuelve a pulsar Intro.",
+    "reorderHint": "Arrastra un capítulo o una lección por su asa para cambiarlos de sitio; una lección también puede pasar a otro capítulo. Con el teclado: enfoca el asa, pulsa Intro, elige el lugar con las flechas y vuelve a pulsar Intro.",
     "addChapter": "Añadir capítulo",
     "addLesson": "Añadir lección",
     "addLessonTo": "Añadir lección a {name}",
@@ -115,11 +115,11 @@
     "menu": "Acciones para {name}",
     "edit": "Editar",
     "delete": "Eliminar",
-    "cancel": "Conservarlo",
+    "cancel": "Conservar",
     "deleteChapterTitle": "¿Eliminar este capítulo?",
-    "deleteChapterBody": "Se eliminan «{name}» y sus lecciones, junto con el progreso de los alumnos en ellas y cualquier subida en curso. Sus vídeos siguen disponibles para otras lecciones.",
+    "deleteChapterBody": "Se eliminarán «{name}» y sus lecciones, junto con el progreso de los alumnos en ellas y cualquier subida en curso. Sus vídeos seguirán disponibles para otras lecciones.",
     "deleteLessonTitle": "¿Eliminar esta lección?",
-    "deleteLessonBody": "Se eliminan «{name}» y el progreso de los alumnos en ella, y se cancela la subida en curso. Su vídeo sigue disponible para otras lecciones.",
+    "deleteLessonBody": "Se eliminarán «{name}» y el progreso de los alumnos en ella, y se cancelará cualquier subida en curso. Su vídeo seguirá disponible para otras lecciones.",
     "video": {
       "none": "Aún sin vídeo",
       "text": "Lección de texto",
@@ -128,7 +128,7 @@
         "uploading": "Subida detenida",
         "queued": "Esperando la codificación",
         "encoding": "Codificando",
-        "failed": "Codificación fallida"
+        "failed": "Error de codificación"
       }
     }
   },
@@ -187,7 +187,7 @@
     },
     "video": {
       "title": "Vídeo",
-      "description": "La grabación de la lección. Hasta que haya un vídeo listo, los alumnos ven la lección como próximamente.",
+      "description": "La grabación de la lección. Hasta que haya un vídeo listo, los alumnos ven la lección marcada como «Próximamente».",
       "drop": {
         "label": "Subir la grabación de la lección",
         "title": "Suelta aquí la grabación",
@@ -197,33 +197,33 @@
       },
       "details": "{duration} · {width}×{height} · {size}",
       "captions": "Subtítulos: {locales}",
-      "ready": "Se reproduce para todos los que pueden abrir la lección",
+      "ready": "Se reproduce para cualquiera que pueda abrir la lección",
       "replace": "Sustituir vídeo",
       "remove": "Eliminar vídeo",
       "removeTitle": "¿Eliminar este vídeo?",
-      "removeBody": "Se eliminan todos los archivos codificados de «{title}», y la lección aparece como próximamente hasta que tenga otro vídeo.",
+      "removeBody": "Se eliminarán todos los archivos codificados a partir de «{title}», y la lección aparecerá como «Próximamente» hasta que tenga otro vídeo.",
       "removed": "Vídeo eliminado",
       "detach": "Quitar de esta lección",
       "detachTitle": "¿Quitar este vídeo de la lección?",
-      "detachBody": "«{title}» se queda en {count, plural, one {la otra lección} other {las # otras lecciones}} que lo usan.",
+      "detachBody": "«{title}» seguirá en {count, plural, one {la otra lección que lo usa} other {las otras # lecciones que lo usan}}.",
       "detached": "Vídeo quitado de la lección",
       "keep": "Conservarlo",
       "uploading": "Subiendo {file}",
       "progress": "{uploaded} de {total}",
       "keepOpen": "Mantén esta pestaña abierta hasta que termine la subida. Si se detiene, elige de nuevo el mismo archivo y continuará donde se quedó.",
-      "stopped": "La subida se detuvo: {reason}",
+      "stopped": "La subida se ha detenido: {reason}",
       "resumeUpload": "Continuar la subida",
       "interrupted": "La subida de {file} se detuvo antes de terminar. Elige el mismo archivo para continuarla.",
       "resume": "Elegir de nuevo el archivo",
       "cancel": "Cancelar la subida",
       "cancelled": "Subida cancelada",
       "queued": "Esperando al codificador",
-      "queuedHint": "{file} está subido. Ejecuta el codificador en un equipo con FFmpeg para convertirlo en streams adaptativos; la lección se reproduce en cuanto termina.",
+      "queuedHint": "{file} ya está subido. Ejecuta el codificador en un equipo con FFmpeg para convertirlo en streams adaptativos; la lección se podrá reproducir en cuanto termine.",
       "copy": "Copiar el comando",
       "copied": "Copiado",
       "encoding": "Codificando {file}",
       "encodingHint": "La lección conserva su vídeo actual, si tiene uno, hasta que este esté listo.",
-      "failed": "Codificación fallida",
+      "failed": "Error de codificación",
       "failures": {
         "unreadable": "FFmpeg no pudo leer {file} como vídeo. Sube otra grabación.",
         "encoding": "FFmpeg se detuvo antes de codificar {file}. Codifícalo de nuevo o sube otra grabación."
@@ -233,7 +233,7 @@
       "text": "Es una lección de texto: los alumnos leen su descripción y usan sus materiales.",
       "noVideo": {
         "label": "Esta lección no tiene vídeo",
-        "description": "Para una lección que se lee, o que solo ofrece materiales. Aparece como lección de texto, nunca como próximamente.",
+        "description": "Para una lección que se lee, o que solo ofrece materiales. Aparece como lección de texto, nunca como «Próximamente».",
         "locked": "Elimina primero el vídeo o cancela su subida para que sea una lección sin vídeo."
       },
       "picker": {
@@ -250,10 +250,10 @@
         "used": "Vídeo añadido a la lección",
         "delete": "Eliminar {title}",
         "deleteTitle": "¿Eliminar este vídeo?",
-        "deleteBody": "Ninguna lección usa «{title}». Se eliminan todos sus archivos codificados.",
+        "deleteBody": "Ninguna lección usa «{title}». Se eliminarán todos sus archivos codificados.",
         "keep": "Conservarlo",
         "confirmDelete": "Eliminar vídeo",
-        "deleted": "Se eliminó «{title}»"
+        "deleted": "Se ha eliminado «{title}»"
       }
     }
   },
@@ -276,7 +276,7 @@
     "menu": "Acciones para {title}",
     "edit": "Editar",
     "deleteTitle": "¿Eliminar este material?",
-    "deleteBody": "«{title}» se quita de la lección y, si es un archivo subido, se elimina del almacenamiento.",
+    "deleteBody": "Se quitará «{title}» de la lección y, si es un archivo subido, se eliminará del almacenamiento.",
     "cancel": "Conservarlo",
     "delete": "Eliminar"
   },
@@ -288,10 +288,10 @@
     "dialog": {
       "title": "Importar cursos",
       "description": "Los cursos se identifican por su slug, las lecciones por su slug dentro del curso y los capítulos por su orden. Comprueba primero el archivo: no se escribe nada hasta que lo importes, e importar el mismo archivo dos veces no cambia nada.",
-      "files": "El archivo lleva el texto, los niveles de acceso, los momentos clave, los enlaces y las referencias de vídeo de cada lección. Los materiales subidos no viajan en él: se quedan aquí, en sus lecciones.",
+      "files": "El archivo lleva el texto, los niveles de acceso, los momentos clave, los enlaces y las referencias de vídeo de cada lección. Los materiales subidos no se incluyen: se quedan aquí, en sus lecciones.",
       "file": "Archivo de cursos",
       "chooseFile": "Elegir un archivo",
-      "fileHint": "Un archivo JSON creado con Exportar.",
+      "fileHint": "Un archivo JSON creado con «Exportar».",
       "removeMissing": "Eliminar lo que el archivo no contiene",
       "removeMissingHint": "Elimina los cursos, capítulos, lecciones y enlaces que no están en el archivo, junto con el progreso de los alumnos y los materiales subidos de las lecciones eliminadas. Déjalo sin marcar para solo añadir y actualizar.",
       "check": "Comprobar archivo",
@@ -299,7 +299,7 @@
       "imported": "Cursos importados"
     },
     "plan": {
-      "title": "Importar este archivo hará estos cambios:",
+      "title": "Al importar este archivo se harán estos cambios:",
       "noChanges": "No hay nada que importar: los cursos de aquí ya coinciden con el archivo.",
       "problems": "{count, plural, one {El archivo tiene # problema, así que no se puede importar nada:} other {El archivo tiene # problemas, así que no se puede importar nada:}}",
       "moreProblems": "{count, plural, one {y # problema más} other {y # problemas más}}",
@@ -310,7 +310,7 @@
         "links": "Enlaces"
       },
       "tally": "{create, number} por añadir, {update, number} por actualizar, {unchanged, number} sin cambios, {remove, number} por eliminar, {keep, number} que no están en el archivo y se conservan",
-      "files": "{count, plural, one {Se elimina # archivo subido junto con su lección.} other {Se eliminan # archivos subidos junto con sus lecciones.}}",
+      "files": "{count, plural, one {Se eliminará # archivo subido junto con su lección.} other {Se eliminarán # archivos subidos junto con sus lecciones.}}",
       "videoMissing": "{course}, {lesson}: el vídeo {videoId} no está en este sitio, así que la lección conserva su vídeo actual."
     }
   },

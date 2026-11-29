@@ -2,10 +2,10 @@
   "navigationLabel": "Navigazione dell’amministrazione",
   "groups": {
     "overview": "Panoramica",
-    "offerings": "Offerte",
+    "offerings": "Catalogo",
     "sales": "Vendite",
     "administration": "Amministrazione",
-    "content": "Contenuto"
+    "content": "Contenuti"
   },
   "badges": {}
 }

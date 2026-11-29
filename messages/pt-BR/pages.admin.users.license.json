@@ -7,7 +7,7 @@
     "status": "Status",
     "machineLimit": "Limite de máquinas",
     "purchasedAt": "Compra",
-    "withdrawalConsent": "Consentimento à entrega imediata",
+    "withdrawalConsent": "Consentimento para entrega imediata",
     "firstActivation": "Primeira ativação",
     "firstDownload": "Primeiro download de modelos",
     "firstLesson": "Primeira aula paga aberta",
@@ -23,9 +23,9 @@
     "notRecorded": "Não registrado"
   },
   "refund": {
-    "refundable": "Reembolsável até {date}. O comprador consentiu com a entrega imediata, a CLI ainda não baixou modelos com esta licença e nenhuma aula paga foi aberta ainda.",
-    "statutoryWithdrawal": "Arrependimento possível até {date}. Nenhum consentimento à entrega imediata foi registrado, então o comprador pode exercer o direito de arrependimento em até {days, plural, one {# dia} other {# dias}} após a compra, tendo usado a licença ou não.",
-    "used": "Não reembolsável. O comprador consentiu com a entrega imediata, e {via, select, lesson {abriu uma aula paga} other {a CLI baixou modelos com esta licença}} em {date}.",
+    "refundable": "Reembolsável até {date}. Quem comprou consentiu com a entrega imediata, a CLI não baixou modelos com esta licença e nenhuma aula paga foi aberta ainda.",
+    "statutoryWithdrawal": "Desistência possível até {date}. Nenhum consentimento para a entrega imediata foi registrado, então quem comprou pode desistir em até {days, plural, one {# dia} other {# dias}} após a compra, tendo usado a licença ou não.",
+    "used": "Não reembolsável. Quem comprou consentiu com a entrega imediata, e {via, select, lesson {abriu uma aula paga} other {a CLI baixou modelos com esta licença}} em {date}.",
     "expired": "Não reembolsável. O prazo de reembolso de {days, plural, one {# dia} other {# dias}} terminou em {date}.",
     "inactive": "Não se aplica, porque esta licença não está mais ativa."
   },
@@ -37,10 +37,10 @@
     "unlimited": "{used, plural, one {# máquina} other {# máquinas}} em uso, sem limite",
     "none": "Nenhuma máquina ativou esta licença ainda.",
     "noKey": "A Polar ainda não emitiu uma chave para esta licença.",
-    "noKeyShort": "Sem chave ainda",
+    "noKeyShort": "Ainda sem chave",
     "noLicense": "Sem licença",
     "polarUnavailable": "Polar indisponível",
-    "activated": "Ativado em {date}",
+    "activated": "Ativada em {date}",
     "unknownPlatform": "Sistema desconhecido",
     "platforms": {
       "darwin": "macOS",
@@ -60,18 +60,18 @@
       "name": "Nome",
       "email": "E-mail",
       "reference": "Número do pedido",
-      "channel": "Identificado por",
+      "channel": "Identificada por",
       "eligibility": "Condições no recebimento",
       "acknowledgement": "Aviso de recebimento"
     },
     "channel": {
-      "account": "A conta com sessão ativa",
+      "account": "A conta conectada",
       "public": "Número do pedido e e-mail, sem login"
     },
     "eligibility": {
-      "statutoryWithdrawal": "Desistência possível. Nenhum consentimento à entrega imediata foi registrado, e a declaração chegou em até {days, plural, one {# dia} other {# dias}} após a compra.",
-      "refundable": "Reembolsável. O comprador consentiu com a entrega imediata, e a CLI ainda não tinha baixado modelos com esta licença nem havia sido aberta nenhuma aula paga quando a declaração chegou, em até {days, plural, one {# dia} other {# dias}} após a compra.",
-      "used": "Não reembolsável. O comprador consentiu com a entrega imediata, e a CLI tinha baixado modelos com esta licença ou uma aula paga tinha sido aberta antes de a declaração chegar.",
+      "statutoryWithdrawal": "Desistência possível. Nenhum consentimento para a entrega imediata foi registrado, e a declaração chegou em até {days, plural, one {# dia} other {# dias}} após a compra.",
+      "refundable": "Reembolsável. Quem comprou consentiu com a entrega imediata, e a CLI ainda não tinha baixado modelos com esta licença nem havia sido aberta nenhuma aula paga quando a declaração chegou, em até {days, plural, one {# dia} other {# dias}} após a compra.",
+      "used": "Não reembolsável. Quem comprou consentiu com a entrega imediata, e a CLI tinha baixado modelos com esta licença ou uma aula paga tinha sido aberta antes de a declaração chegar.",
       "expired": "Não reembolsável. A declaração chegou depois do prazo de reembolso de {days, plural, one {# dia} other {# dias}}.",
       "unmatched": "Nenhuma licença ativa corresponde ao número do pedido informado."
     },

@@ -1,8 +1,8 @@
 {
-  "navigationLabel": "Navegação da administração",
+  "navigationLabel": "Navegação do painel administrativo",
   "groups": {
     "overview": "Visão geral",
-    "offerings": "Ofertas",
+    "offerings": "Catálogo",
     "sales": "Vendas",
     "administration": "Administração",
     "content": "Conteúdo"

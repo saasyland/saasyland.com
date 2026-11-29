@@ -4,7 +4,7 @@
     "description": "Ogni ordine che Polar ha comunicato al sito, con cliente, prodotto, importo e stato."
   },
   "title": "Ordini",
-  "description": "Ogni ordine che Polar ha comunicato al sito tramite i suoi webhook, dal più recente. Gli importi includono le tasse.",
+  "description": "Ogni ordine che Polar ha comunicato al sito tramite i suoi webhook, dal più recente. Gli importi includono le imposte.",
   "empty": "Ancora nessun ordine",
   "emptyDescription": "Ogni ordine compare qui non appena Polar lo segnala tramite i suoi webhook.",
   "filters": {
@@ -16,7 +16,7 @@
   },
   "table": {
     "headers": {
-      "placedAt": "Effettuato",
+      "placedAt": "Data",
       "customer": "Cliente",
       "product": "Prodotto",
       "totalAmount": "Totale",
@@ -25,7 +25,7 @@
       "country": "Paese",
       "status": "Stato"
     },
-    "refunded": "{amount} rimborsato",
+    "refunded": "{amount} rimborsati",
     "noDiscount": "Nessuno",
     "noRefund": "Nessuno",
     "noCountry": "Non indicato"
@@ -46,14 +46,14 @@
   },
   "detail": {
     "back": "Tutti gli ordini",
-    "openInPolar": "Apri in Polar",
+    "openInPolar": "Apri su Polar",
     "none": "Nessuno",
     "mirror": {
       "title": "Ordine",
       "description": "La copia conservata dai webhook di Polar.",
       "fields": {
-        "placedAt": "Effettuato",
-        "changedAt": "Ultima modifica in Polar",
+        "placedAt": "Data",
+        "changedAt": "Ultima modifica su Polar",
         "product": "Prodotto",
         "total": "Totale",
         "refunded": "Rimborsato",
@@ -72,16 +72,16 @@
       "profile": "Il profilo mostra la licenza di questo account e ogni ordine che ha effettuato."
     },
     "polar": {
-      "title": "Pagamento in Polar",
+      "title": "Pagamento su Polar",
       "description": "Letto da Polar al caricamento di questa pagina.",
       "amounts": {
         "subtotal": "Subtotale",
         "discount": "Sconto",
         "net": "Dopo lo sconto",
-        "tax": "Tasse",
+        "tax": "Imposte",
         "total": "Totale",
         "refunded": "Rimborsato",
-        "refundedTax": "Tasse rimborsate"
+        "refundedTax": "Imposte rimborsate"
       },
       "fields": {
         "status": "Stato",
@@ -95,7 +95,7 @@
       "noInvoice": "Polar non ha generato una fattura per questo ordine.",
       "unavailable": {
         "title": "Impossibile raggiungere Polar",
-        "description": "La scheda dell'ordine mostra la copia conservata dai webhook di Polar. Ricarica la pagina per interrogare di nuovo Polar."
+        "description": "La scheda dell’ordine mostra la copia conservata dai webhook di Polar. Ricarica la pagina per interrogare di nuovo Polar."
       }
     }
   }

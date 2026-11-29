@@ -1,7 +1,7 @@
 {
   "nameRequired": "O nome da empresa é obrigatório.",
   "nameMaxLength": "O nome da empresa não pode ter mais de {max} caracteres.",
-  "emailInvalid": "Por favor, insira um endereço de e-mail válido.",
+  "emailInvalid": "Digite um e-mail válido.",
   "emailMaxLength": "O e-mail não pode ter mais de {max} caracteres.",
   "addressMaxLength": "O endereço não pode ter mais de {max} caracteres.",
   "fileRequired": "Escolha um arquivo para enviar.",

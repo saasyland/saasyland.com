@@ -9,14 +9,14 @@
     "addUser": "Ajouter un utilisateur",
     "banDialog": {
       "cancel": "Annuler",
-      "confirm": "Bloquer l'utilisateur",
-      "description": "Toutes les sessions de {name} sont fermées et la connexion reste impossible jusqu'à ce que vous le débloquiez.",
-      "title": "Bloquer l'utilisateur ?"
+      "confirm": "Bloquer l’utilisateur",
+      "description": "Toutes les sessions de ce compte sont fermées, et {name} ne peut plus se connecter tant que vous n’avez pas levé le blocage.",
+      "title": "Bloquer l’utilisateur ?"
     },
     "createDialog": {
       "cancel": "Annuler",
-      "confirm": "Ajouter l'utilisateur",
-      "description": "Créez un compte avec un mot de passe initial. L'utilisateur confirme son adresse e-mail lors de sa première connexion.",
+      "confirm": "Ajouter l’utilisateur",
+      "description": "Créez un compte avec un mot de passe initial. L’utilisateur confirme son adresse e-mail lors de sa première connexion.",
       "email": "E-mail",
       "name": "Nom",
       "password": "Mot de passe",
@@ -25,43 +25,43 @@
     },
     "deleteDialog": {
       "cancel": "Annuler",
-      "confirm": "Supprimer l'utilisateur",
-      "description": "Supprimer définitivement {name} et les données de son compte. Sa licence cesse de fonctionner et est conservée avec les pièces de paiement, sans lien avec cette personne. Cette action est irréversible.",
-      "title": "Supprimer l'utilisateur ?"
+      "confirm": "Supprimer l’utilisateur",
+      "description": "Le compte {name} et ses données sont supprimés définitivement. Une licence liée à ce compte cesse de fonctionner et est conservée avec les données de paiement, sans plus être rattachée à cette personne. Cette action est irréversible.",
+      "title": "Supprimer l’utilisateur ?"
     },
     "editDialog": {
       "cancel": "Annuler",
       "confirm": "Enregistrer",
       "description": "Modifiez le nom affiché pour {email}.",
       "name": "Nom",
-      "title": "Modifier l'utilisateur"
+      "title": "Modifier l’utilisateur"
     },
     "feedback": {
       "banSuccess": "Utilisateur bloqué.",
       "createSuccess": "Utilisateur ajouté : {name}.",
       "deleteSuccess": "Utilisateur supprimé.",
       "editSuccess": "Utilisateur mis à jour.",
-      "impersonateSuccess": "Vous êtes maintenant connecté en tant que {name}.",
-      "resetPasswordSuccess": "Réinitialisation du mot de passe réussie.",
-      "roleSuccess": "Le rôle de {name} est désormais {role}.",
+      "impersonateSuccess": "Vous utilisez maintenant le compte {name}.",
+      "resetPasswordSuccess": "Mot de passe réinitialisé.",
+      "roleSuccess": "{name} a désormais le rôle {role}.",
       "unbanSuccess": "Utilisateur débloqué."
     },
     "resetPasswordDialog": {
       "cancel": "Annuler",
       "confirm": "Réinitialiser le mot de passe",
-      "description": "Définir un nouveau mot de passe pour {name}.",
+      "description": "Définissez un nouveau mot de passe pour {name}.",
       "password": "Nouveau mot de passe",
       "title": "Réinitialiser le mot de passe"
     },
     "row": {
-      "ban": "Bloquer l'utilisateur",
-      "changeRole": "Changer de rôle",
-      "delete": "Supprimer l'utilisateur",
-      "edit": "Modifier l'utilisateur",
-      "impersonate": "Emprunter l'identité",
+      "ban": "Bloquer l’utilisateur",
+      "changeRole": "Changer le rôle",
+      "delete": "Supprimer l’utilisateur",
+      "edit": "Modifier l’utilisateur",
+      "impersonate": "Emprunter l’identité",
       "menu": "Actions pour {name}",
       "resetPassword": "Réinitialiser le mot de passe",
-      "unban": "Débloquer l'utilisateur"
+      "unban": "Débloquer l’utilisateur"
     }
   },
   "filters": {
@@ -74,8 +74,8 @@
     "status": {
       "options": {
         "active": "Actif",
-        "pending": "En cours",
-        "banned": "Interdit"
+        "pending": "En attente",
+        "banned": "Bloqué"
       }
     }
   },
@@ -86,11 +86,11 @@
     },
     "headers": {
       "createdAt": "Créé le",
-      "emailVerified": "Courriel vérifié",
+      "emailVerified": "E-mail vérifié",
       "role": "Rôle",
       "status": "Statut",
       "timezone": "Fuseau horaire préféré",
-      "twoFactorEnabled": "Authentification à deux facteurs activée",
+      "twoFactorEnabled": "2FA activée",
       "updatedAt": "Mis à jour le",
       "user": "Utilisateur"
     },
@@ -101,11 +101,11 @@
   "profile": {
     "details": "Compte",
     "sessions": {
-      "activity": "Connexion le {signedIn, date, date} · activité {time}",
-      "description": "Appareils connectés au compte de {name}.",
+      "activity": "Connexion le {signedIn, date, date} · dernière activité {time}",
+      "description": "Appareils connectés au compte {name}.",
       "empty": "Aucune session active.",
       "feedback": {
-        "revokeAllSuccess": "Toutes les sessions de {name} ont été fermées.",
+        "revokeAllSuccess": "Toutes les sessions du compte {name} ont été fermées.",
         "revokeSuccess": "Session révoquée."
       },
       "revoke": "Révoquer",
@@ -113,7 +113,7 @@
       "revokeAllDialog": {
         "cancel": "Annuler",
         "confirm": "Tout révoquer",
-        "description": "Toutes les sessions de {name} sont fermées sur chaque appareil et une nouvelle connexion sera nécessaire.",
+        "description": "Toutes les sessions du compte {name} sont fermées sur chaque appareil, et il faudra se reconnecter.",
         "title": "Révoquer toutes les sessions ?"
       },
       "title": "Sessions"

@@ -1,9 +1,9 @@
 {
   "metadata": {
     "title": "Clients",
-    "description": "Toutes les personnes qui ont passé une commande dans Polar, avec leurs commandes et ce qu'elles ont payé après remboursements."
+    "description": "Toutes les personnes qui ont passé une commande sur Polar, avec leurs commandes et ce qu’elles ont payé, déduction faite des remboursements."
   },
-  "description": "Toutes les personnes qui ont passé une commande dans Polar, regroupées par client Polar. Les montants sont les commandes payées après remboursements, dans la devise de chaque commande.",
+  "description": "Toutes les personnes qui ont passé une commande sur Polar, regroupées par client Polar. Les montants correspondent aux commandes payées, déduction faite des remboursements, dans la devise de chaque commande.",
   "search": "Rechercher par nom, e-mail ou client Polar",
   "table": {
     "headers": {
@@ -15,7 +15,7 @@
       "lastOrderAt": "Dernière commande"
     },
     "noAccount": "Aucun compte",
-    "noRevenue": "Rien de payé",
+    "noRevenue": "Aucun paiement",
     "yes": "Oui",
     "no": "Non",
     "empty": "Personne n’a encore passé de commande"
@@ -23,6 +23,6 @@
   "profile": {
     "title": "Commandes",
     "revenue": "Payé après remboursements",
-    "none": "Ce compte n'a passé aucune commande."
+    "none": "Ce compte n’a passé aucune commande."
   }
 }

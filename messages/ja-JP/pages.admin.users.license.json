@@ -3,7 +3,7 @@
   "none": "このアカウントはライセンスを購入していません。",
   "never": "なし",
   "details": {
-    "tier": "パッケージ",
+    "tier": "プラン",
     "status": "ステータス",
     "machineLimit": "端末の上限",
     "purchasedAt": "購入日時",
@@ -36,10 +36,10 @@
     "count": "{limit, plural, other {#台}}中{used}台を使用中",
     "unlimited": "{used, plural, other {#台}}を使用中（上限なし）",
     "none": "このライセンスを有効化した端末はまだありません。",
-    "noKey": "Polar はこのライセンスのキーをまだ発行していません。",
+    "noKey": "Polarはこのライセンスのキーをまだ発行していません。",
     "noKeyShort": "キー未発行",
     "noLicense": "ライセンスなし",
-    "polarUnavailable": "Polar に接続できません",
+    "polarUnavailable": "Polarに接続できません",
     "activated": "有効化日：{date}",
     "unknownPlatform": "不明なシステム",
     "platforms": {
@@ -48,8 +48,8 @@
       "win32": "Windows"
     },
     "unavailable": {
-      "title": "Polar に接続できませんでした",
-      "description": "使用中の端末を Polar から読み込めませんでした。上の端末の上限はパッケージによるものです。ページを再読み込みすると、Polar にもう一度問い合わせます。"
+      "title": "Polarに接続できませんでした",
+      "description": "使用中の端末をPolarから読み込めませんでした。上の端末の上限はプランで決まる値です。ページを再読み込みすると、Polarにもう一度問い合わせます。"
     }
   },
   "withdrawals": {
@@ -65,8 +65,8 @@
       "acknowledgement": "受領確認"
     },
     "channel": {
-      "account": "サインイン済みのアカウント",
-      "public": "注文番号とメールアドレス（サインインなし）"
+      "account": "ログイン中のアカウント",
+      "public": "注文番号とメールアドレス（ログインなし）"
     },
     "eligibility": {
       "statutoryWithdrawal": "撤回できます。即時提供への同意は記録されておらず、意思表示は購入から{days, plural, other {#日}}以内に届きました。",

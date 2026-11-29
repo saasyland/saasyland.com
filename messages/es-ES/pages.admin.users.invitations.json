@@ -1,7 +1,7 @@
 {
-  "title": "Invitaciones abiertas",
+  "title": "Invitaciones pendientes",
   "description": "Invitaciones que nadie ha aceptado todavía. Reenvía una para mandar un enlace nuevo o revócala.",
-  "empty": "No hay invitaciones abiertas",
+  "empty": "No hay invitaciones pendientes",
   "emptyDescription": "Invita a alguien para darle una cuenta con un rol.",
   "invite": "Invitar usuario",
   "dialog": {
@@ -17,9 +17,9 @@
     "email": "Correo electrónico",
     "role": "Rol",
     "status": "Estado",
-    "invitedBy": "Invitado por",
+    "invitedBy": "Remitente",
     "sentAt": "Enviada",
-    "expiresAt": "El enlace caduca"
+    "expiresAt": "Caducidad"
   },
   "status": {
     "pending": "Pendiente",
@@ -38,10 +38,10 @@
   },
   "feedback": {
     "sent": "Invitación enviada a {email}.",
-    "conflict": "Esa dirección ya tiene una cuenta o una invitación abierta.",
+    "conflict": "Esa dirección ya tiene una cuenta o una invitación pendiente.",
     "resent": "Se ha enviado un enlace nuevo a {email}.",
     "revoked": "Se ha revocado la invitación a {email}."
   },
-  "search": "Buscar por correo electrónico o por quien invitó",
+  "search": "Buscar por correo electrónico o remitente",
   "menu": "Acciones de la invitación a {email}"
 }

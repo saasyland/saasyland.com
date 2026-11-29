@@ -20,7 +20,7 @@ it("titles the page, explains it and offers the way home as the primary call to 
     </IntlProvider>,
   )
 
-  expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.metadata.title })).toHaveClass("text-headline-peak")
+  expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toHaveClass("text-headline-peak")
   expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()
   const home = screen.getByRole("link", { name: commonMessages.backHome })
   expect(home).toHaveAttribute("href", "/")

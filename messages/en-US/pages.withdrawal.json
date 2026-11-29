@@ -3,12 +3,12 @@
     "title": "Withdraw from a contract",
     "description": "Withdraw from a purchase from SaaSy Land online, and get an acknowledgement of receipt by email."
   },
-  "title": "Withdraw from a contract",
+  "title": "Withdraw from a contract.",
   "description": "Tell us here that you withdraw from a contract you concluded with SaaSy Land on this website, such as the purchase of a licence. You do not need to give a reason.",
   "rights": "Consumers in the EU may withdraw within {days} days of the purchase. For digital content, the right of withdrawal ends once supply begins if you asked for immediate supply and acknowledged that you would lose the right, which you do with the checkbox on Polar’s payment page. Within the same {days} days we also refund a purchase in full before its first use. You can send a withdrawal statement in any case: we check the order and reply. The <refunds>Refund Policy</refunds> explains the details.",
   "account": "Signed in? On your <license>licence page</license> your details are already filled in.",
   "form": {
-    "title": "Online withdrawal statement",
+    "title": "Online withdrawal statement.",
     "statement": "I hereby give notice that I withdraw from my contract for the purchase identified below.",
     "name": "Your name",
     "email": "Email for the acknowledgement",
@@ -18,7 +18,7 @@
     "confirm": "Confirm withdrawal"
   },
   "receipt": {
-    "title": "We received your withdrawal",
+    "title": "We received your withdrawal.",
     "submittedAt": "We received your withdrawal statement on {submittedAt}.",
     "acknowledged": "We emailed the acknowledgement of receipt, with this statement and the date and time of its submission, to {email}.",
     "unacknowledged": "We could not email the acknowledgement of receipt yet. We will send it to {email}.",

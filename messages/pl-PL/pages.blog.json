@@ -4,7 +4,7 @@
     "description": "Co się zmieniło w SaaSy Land, dlaczego i ile to kosztowało."
   },
   "index": {
-    "title": "Notatki z warsztatu.",
+    "title": "Notatki z warsztatu",
     "description": "Co się zmieniło, dlaczego i ile to kosztowało. Pisane w trakcie budowania tego, co sprzedaje ta strona, więc każdy wpis opisuje kod, który już działa na produkcji, i jasno mówi, co jest jeszcze w przygotowaniu.",
     "empty": "Nic jeszcze nie opublikowano.",
     "feed": "Kanał RSS",
@@ -73,7 +73,7 @@
     "updated": "Zaktualizowano <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
-      "title": "Fundament SaaS, którego agent AI nie zepsuje.",
+      "title": "Fundament SaaS, którego agent AI nie zepsuje",
       "body": "Uwierzytelnianie na Twojej bazie danych, e-maile, panel administracyjny i {languages, plural, one {# język} few {# języki} many {# języków} other {# języka}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady. {generation, select, available {CLI generuje to wszystko jako zwykły kod w wybranym stacku.} other {Gdy pojawi się generowanie projektów, CLI wygeneruje to jako zwykły kod w wybranym stacku.}}",
       "primary": "Zobacz cennik",
       "secondary": "Przeczytaj dokumentację"

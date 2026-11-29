@@ -4,7 +4,7 @@
     "description": "¿Qué cambió en SaaSy Land, por qué y a qué costo?"
   },
   "index": {
-    "title": "Notas sobre la construcción.",
+    "title": "Notas sobre la construcción",
     "description": "Qué cambió, por qué cambió y cuánto costó. Escrito mientras se construye el producto que vende este sitio, así que cada artículo describe código que ya se ha lanzado y dice con claridad lo que aún está en camino.",
     "empty": "Aún no se ha publicado nada.",
     "feed": "Feed RSS",
@@ -73,7 +73,7 @@
     "updated": "Actualizado el <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
-      "title": "La base SaaS que tu agente de IA no puede romper.",
+      "title": "La base SaaS que tu agente de IA no puede romper",
       "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
       "primary": "Ver precios",
       "secondary": "Leer la documentación"

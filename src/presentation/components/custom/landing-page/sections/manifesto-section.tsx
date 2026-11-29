@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -9,6 +9,10 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+
+const CALL_TO_ACTION_TAGS = {
+  accent: (chunks: ReactNode) => <Accent id="manifesto" text={chunks} />,
+}
 
 const LINE_STEP_MS = 120
 const SECOND_LINE_DELAY_MS = 240
@@ -33,7 +37,7 @@ export const ManifestoSection = (): JSX.Element => {
               className="group focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring"
               href={`#${MARKETING_SECTION_IDS.PRICING}`}
             >
-              <Accent id="manifesto" text={t("p3")} />
+              {t.rich("p3", CALL_TO_ACTION_TAGS)}
               <ArrowRight
                 aria-hidden
                 className="ml-[0.3em] inline size-[0.62em] text-ring transition-transform duration-200 ease-exp group-hover:translate-x-1.5 motion-reduce:transition-none"

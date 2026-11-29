@@ -3,44 +3,44 @@
     "title": "Reembolsos",
     "description": "Cuándo SaaSy Land reembolsa una compra, cómo se aplica el derecho de desistimiento y qué supone un reembolso o un contracargo para tu licencia."
   },
-  "title": "Reembolsos",
+  "title": "Reembolsos.",
   "lastUpdated": "Última actualización: 23 de noviembre de 2026",
   "description": "Cuándo SaaSy Land reembolsa una compra, cómo se aplica el derecho de desistimiento y qué supone un reembolso o un contracargo para tu licencia.",
   "sections": {
     "beforeUse": {
-      "title": "Reembolso completo antes del primer uso",
+      "title": "Reembolso completo antes del primer uso.",
       "body": "En un plazo de {days} días desde tu compra, puedes obtener un reembolso completo siempre que no la hayas usado: que la CLI no haya descargado plantillas con tu clave de licencia para generar un proyecto y que no hayas abierto ninguna lección de pago. Escribe a {email}; no hace falta indicar el motivo. Iniciar sesión, ver tu clave y activarla en un dispositivo no cuentan como uso."
     },
     "afterUse": {
-      "title": "Después del primer uso",
+      "title": "Después del primer uso.",
       "body": "El código generado y las lecciones abiertas no se pueden devolver, así que, una vez que hayas generado un proyecto o abierto una lección de pago, o pasados {days} días, no reembolsamos una compra porque hayas cambiado de opinión. Si algo que compraste falta, es defectuoso o no se corresponde con la descripción, escríbenos: lo solucionaremos o te lo reembolsaremos cuando la ley te reconozca ese recurso."
     },
     "withdrawal": {
-      "title": "Tu derecho de desistimiento",
+      "title": "Tu derecho de desistimiento.",
       "body": "Cuando la ley te concede un derecho de desistimiento, como el plazo de {days} días para los consumidores de la UE, en el caso de contenidos digitales ese derecho se extingue en cuanto comienza el suministro si solicitaste el suministro inmediato y reconociste que perderías ese derecho. En la página de pago de Polar, antes de pagar, haces ambas cosas marcando una casilla, y el suministro comienza cuando se emite tu clave de licencia, justo después del pago. Después de la compra te confirmamos tu solicitud y tu reconocimiento por correo electrónico, es decir, en un soporte duradero. Si no los obtuvimos o no los confirmamos, tu derecho de desistimiento dura los {days} días completos."
     },
     "withdrawalFunction": {
-      "title": "Desistir en línea",
+      "title": "Desistir en línea.",
       "body": "Puedes ejercer tu derecho de desistimiento en línea con <withdrawal>Desistir del contrato aquí</withdrawal>, enlazado al pie de cada página y en la página de licencia de tu cuenta. Indica tu nombre, la dirección de correo electrónico para el acuse de recibo y tu número de pedido, que ya aparecen rellenados cuando has iniciado sesión, y pulsa «Confirmar desistimiento». A continuación, te enviamos sin demora indebida por correo electrónico un acuse de recibo del desistimiento, con su contenido y la fecha y hora de su presentación. Un desistimiento que presentes antes de que termine el plazo de {days} días se ejerce en plazo. También puedes desistir escribiendo a {email}."
     },
     "usage": {
-      "title": "Cómo sabemos si se ha usado una compra",
+      "title": "Cómo sabemos si se ha usado una compra.",
       "body": "Nuestro servidor de licencias registra cuándo se activa tu clave por primera vez en un dispositivo y cuándo la CLI descarga plantillas con ella por primera vez, y nuestro sitio web registra cuándo abres por primera vez una lección de pago y cuál. Estos registros determinan si una compra se ha usado. Podemos compartirlos con Polar, junto con la confirmación que diste al pagar, para responder a una solicitud de reembolso o a una disputa de pago."
     },
     "request": {
-      "title": "Cómo solicitar un reembolso",
+      "title": "Cómo solicitar un reembolso.",
       "body": "Escribe a {email} desde la dirección utilizada para comprar. Incluye la referencia del pedido si la tienes e indica que deseas un reembolso. Identificaremos el pedido y confirmaremos los siguientes pasos. No es necesario presentar un formulario específico."
     },
     "processing": {
-      "title": "Cómo se abonan los reembolsos",
+      "title": "Cómo se abonan los reembolsos.",
       "body": "Los reembolsos aprobados se abonan a través de Polar al método de pago original, por el importe pagado y en la moneda original. Los plazos de tramitación varían. Un reembolso pone fin a la Licencia Comercial de esa compra: la clave de licencia se revoca y termina el derecho a usar las aplicaciones generadas con ella, como explica la Licencia Comercial. Los derechos de la licencia MIT del código público y los derechos imperativos de los consumidores no se ven afectados."
     },
     "chargebacks": {
-      "title": "Contracargos",
+      "title": "Contracargos.",
       "body": "Escríbenos antes de impugnar un pago ante tu banco o el emisor de tu tarjeta; respondemos a todas las solicitudes. Un contracargo tiene el mismo efecto que un reembolso: la clave de licencia se revoca y la licencia termina. Respondemos a las disputas de pago con el pedido, la confirmación que diste al pagar y los registros de entrega."
     },
     "freeServices": {
-      "title": "Servicios gratuitos",
+      "title": "Servicios gratuitos.",
       "body": "Crear una cuenta o suscribirse al boletín no genera por sí mismo ningún pago, por lo que no hay nada que reembolsar por estas actividades. Los cargos de servicios de terceros adquiridos por separado están sujetos a las condiciones de reembolso de esos proveedores."
     }
   }

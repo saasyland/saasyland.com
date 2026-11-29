@@ -1,6 +1,8 @@
 import type { Route } from "@playwright/test"
 
 import { ROUTES } from "../../src/routes"
+import privacyMessages from "../../messages/en-US/pages.legal.privacy.json" with { type: "json" }
+import termsMessages from "../../messages/en-US/pages.legal.terms.json" with { type: "json" }
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
@@ -33,9 +35,9 @@ for (const path of [ROUTES.TERMS, ROUTES.PRIVACY]) {
   })
 }
 
-for (const [name, path] of [
-  ["Terms of Service", ROUTES.TERMS],
-  ["Privacy Policy", ROUTES.PRIVACY],
+for (const [name, path, heading] of [
+  ["Terms of Service", ROUTES.TERMS, termsMessages.title],
+  ["Privacy Policy", ROUTES.PRIVACY, privacyMessages.title],
 ] as const) {
   test(`the sign-up consent links ${path}`, async ({ appPage, page }) => {
     await page.goto(ROUTES.AUTH.SIGN_UP, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -44,6 +46,6 @@ for (const [name, path] of [
     await page.getByRole("link", { exact: true, name }).click()
 
     await expect(page).toHaveURL(path)
-    await expect(page.getByRole("heading", { exact: true, level: 1, name })).toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: heading })).toBeVisible()
   })
 }

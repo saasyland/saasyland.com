@@ -11,6 +11,7 @@ import type { AbstractIntlMessages } from "use-intl"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { loadLocaleMessages } from "./i18n-messages"
+import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "./rendered-headings.ts"
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 import {
   KEY_SEPARATOR,
@@ -218,6 +219,31 @@ const checkUnusedKeys = (usage: TranslationUsage): boolean => {
   return false
 }
 
+export const renderedMessageKeys = (usage: TranslationUsage, keys: readonly string[]): RenderedKey[] => {
+  const declaredOnly = { ...usage, given: new Map(), own: new Map() }
+
+  return renderedKeys({ keys, readsKey: (read, key) => readsKey(declaredOnly, read, key), usage })
+}
+
+const checkHeadingPunctuation = (usage: TranslationUsage): boolean => {
+  const keys = [...loadLocaleKeys(SOURCE_LOCALE)]
+  const rendered = renderedMessageKeys(usage, keys)
+  const messages = new Map(I18N.SUPPORTED_LOCALES.map((locale) => [locale, loadLocaleMessages(locale)]))
+  const problems = headingPunctuationProblems({ keys, messages, rendered })
+
+  if (problems.length === 0) {
+    process.stdout.write(
+      "✅ Every heading of a marketing page ends a sentence, and no title, label, link, button or reference heading does.\n",
+    )
+    return true
+  }
+
+  process.stderr.write("\n❌ Headings and labels that break the punctuation rule.\n\n")
+  process.stderr.write(`${problems.join("\n")}\n\n`)
+  process.stderr.write("See https://saasyland.com/docs/conventions/translations#headings for the rule.\n\n")
+  return false
+}
+
 const checkTranslationKeys = (): boolean => {
   const usage = analyzeTranslations(
     collectSourceFiles(SOURCE_DIRECTORY).filter((file) => isApplicationSource(file)),
@@ -226,7 +252,7 @@ const checkTranslationKeys = (): boolean => {
 
   recordContractNames([STACK, STACK_API, STACK_CLI], usage)
 
-  return checkStaticKeys(usage) && checkUnusedKeys(usage)
+  return checkStaticKeys(usage) && checkUnusedKeys(usage) && checkHeadingPunctuation(usage)
 }
 
 if (import.meta.main && (!checkLocaleParity() || !checkTranslationKeys())) {

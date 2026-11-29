@@ -192,7 +192,7 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
   renderDocs(router)
   await act(() => router.load())
 
-  const heading = screen.getByRole("heading", { level: 1, name: notFoundMessages.metadata.title })
+  const heading = screen.getByRole("heading", { level: 1, name: notFoundMessages.title })
   expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
   expect(router.state.matches.at(-1)?.status).toBe("notFound")

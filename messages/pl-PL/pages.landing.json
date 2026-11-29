@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Umiesz to zbudować. Ale nie musisz.",
-    "p3": "Buduj na kodzie, którego agent nie zepsuje"
+    "p3": "<accent>Buduj na kodzie, którego agent nie zepsuje</accent>."
   },
   "cli": {
     "title": "Wybierz stack. Skopiuj jedno polecenie.",
@@ -49,7 +49,7 @@
     "nextLabel": "Potem"
   },
   "line": {
-    "title": "Solidne fundamenty",
+    "title": "Solidne fundamenty.",
     "description": "Cztery rzeczy, których każdy SaaS potrzebuje od pierwszego dnia. Każda z nich już działa i każdą z nich masz z głowy.",
     "stations": {
       "auth": {
@@ -70,7 +70,7 @@
     "title": "Zbudowane na"
   },
   "quality": {
-    "title": "Kontrola jakości",
+    "title": "Kontrola jakości.",
     "lead": "Jeśli da się scalić, to działa.",
     "consequence": "Właśnie dlatego agent może tu bezpiecznie pracować. Może pisać tak szybko, jak chce: nic, co zepsuje, nie trafi do main, a dowiesz się o tym w pull requeście, nie na produkcji.",
     "cta": "Zobacz, ile to kosztuje",
@@ -83,47 +83,47 @@
     "ctaSecondary": "Zobacz cenę"
   },
   "manifest": {
-    "title": "Co jest w zestawie",
+    "title": "Co jest w zestawie.",
     "lead": "{generation, select, available {Wszystko poniżej działa już dziś w publicznym kodzie tej strony i to z niego pochodzą podane liczby. {initCommand} generuje z tego samego kodu projekt tylko z wybranymi modułami, zaczynając od opcji dostępnych w konfiguratorze.} other {Wszystko poniżej działa już dziś w publicznym kodzie tej strony i to z niego pochodzą podane liczby. Generowanie projektów pojawi się w jednym z kolejnych wydań i wygeneruje projekt z tego samego kodu, zaczynając od opcji, które możesz wybrać w konfiguratorze.}} Bez dodatków, płatnych modułów i drugiej płatności. Wszystko ma typy i testy i jest na tyle czytelne, że Ty albo Twój agent możecie w tym pracować od pierwszego dnia.",
     "items": {
       "auth": {
-        "label": "Uwierzytelnianie",
+        "label": "Uwierzytelnianie.",
         "body": "Better Auth z logowaniem e-mailem i hasłem, OAuth, weryfikacją adresu e-mail, resetowaniem hasła, uwierzytelnianiem dwuskładnikowym i zarządzaniem użytkownikami w panelu administracyjnym – na Twojej bazie danych."
       },
       "data": {
-        "label": "Baza danych",
+        "label": "Baza danych.",
         "body": "Drizzle ORM na Cloudflare D1, z typami od bazy danych po interfejs, ze skryptami generate i migrate dla każdego środowiska oraz z Drizzle Studio i introspekcją wdrożonych baz danych."
       },
       "billing": {
-        "label": "Płatności",
+        "label": "Płatności.",
         "body": "Ta strona sprzedaje przez Polar: płatności, portal klienta i webhooki, z cenami regionalnymi i przejściem na wyższy pakiet za dopłatą różnicy. Zarządzanie produktami i modelami cenowymi z panelu administracyjnego jest w przygotowaniu. {billing, select, available {Wygenerowany projekt ma już skonfigurowane płatności, z wybranym operatorem.} other {Wygenerowany projekt nie ma jeszcze płatności: ich generowanie, z wybranym operatorem, jest w przygotowaniu.}}"
       },
       "email": {
-        "label": "E-mail",
+        "label": "E-mail.",
         "body": "Szablony React Email wysyłane przez Resend, a e-maile uwierzytelniania trafiają do prawdziwych skrzynek od pierwszego dnia."
       },
       "admin": {
-        "label": "Panel administracyjny",
+        "label": "Panel administracyjny.",
         "body": "Na tej stronie panel składa się z {adminSections, number} sekcji: {sections}. Sekcja Produkty pokazuje katalog odczytany z Polara wraz ze sprzedażą każdego produktu, a pozostałe działają na własnych danych strony. Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia. Zwroty pieniędzy, modele cenowe, edycja bloga i edytor stron docelowych są w przygotowaniu."
       },
       "ui": {
-        "label": "Interfejs",
+        "label": "Interfejs.",
         "body": "{uiComponents, plural, one {# komponent} few {# komponenty} many {# komponentów} other {# komponentu}} na Tailwindzie i shadcn/ui. Leżą w Twoim repozytorium, a nie w paczce, której nie możesz zmieniać."
       },
       "i18n": {
-        "label": "Internacjonalizacja",
+        "label": "Internacjonalizacja.",
         "body": "Routing według języka dla katalogu {languages, number} języków, {timezones, number} stref czasowych, {currencies, number} walut i {countries, number} krajów oraz kontrola kompletności tłumaczeń, która zatrzymuje CI, gdy brakuje tłumaczenia."
       },
       "content": {
-        "label": "Treści",
+        "label": "Treści.",
         "body": "Blog w MDX i dokumentacja na Fumadocs, przechowywane w Gicie, indeksowane i tłumaczone jak reszta aplikacji. Edycja z panelu administracyjnego jest w przygotowaniu."
       },
       "tests": {
-        "label": "Testy",
+        "label": "Testy.",
         "body": "Testy jednostkowe, integracyjne i testy komponentów w {testFiles, number} plikach z progiem {coverageThreshold, number}% pokrycia instrukcji, gałęzi, funkcji i linii, którego pilnuje CI, oraz {e2eTests, plural, one {# test end-to-end w przeglądarce} few {# testy end-to-end w przeglądarce} many {# testów end-to-end w przeglądarce} other {# testu end-to-end w przeglądarce}} w {e2eSpecs, plural, one {# zestawie Playwright} few {# zestawach Playwright} many {# zestawach Playwright} other {# zestawu Playwright}}."
       },
       "tooling": {
-        "label": "Narzędzia",
+        "label": "Narzędzia.",
         "body": "Vite+, TanStack Start, TypeScript w trybie strict, schematy Zod, ograniczanie liczby żądań na D1 oraz formatter, linter i sprawdzanie typów, które działają, zanim cokolwiek zostanie scalone."
       }
     }
@@ -140,7 +140,7 @@
   },
   "record": {
     "ariaLabel": "Dowody",
-    "title": "Sprawdź każde twierdzenie",
+    "title": "Sprawdź każde twierdzenie.",
     "columns": {
       "claim": "Twierdzenie",
       "evidence": "Gdzie to sprawdzić"
@@ -175,19 +175,19 @@
     "inviteCta": "Zgłoś swój produkt"
   },
   "compare": {
-    "title": "Reszta rynku",
+    "title": "Reszta rynku.",
     "description": "Trzy sposoby na start SaaS-a i to, co każdy z nich zostawia Ci do spłacenia.",
     "options": {
       "free": {
-        "title": "Darmowe generatory projektów w CLI",
+        "title": "Darmowe generatory projektów w CLI.",
         "body": "Solidny fundament i nic więcej. Logowanie, płatności, i18n, testy i strona sprzedażowa wciąż są na Twojej głowie, a to właśnie te trzy miesiące."
       },
       "weekend": {
-        "title": "Szablony sklejone w weekend",
+        "title": "Szablony sklejone w weekend.",
         "body": "Szybko do pierwszych {firstRevenue}. Potem zewnętrzne API zaczynają co miesiąc pobierać swoją działkę od Twoich przychodów, a nieprzetestowany kod, który to wszystko skleja, zaczyna padać o drugiej w nocy."
       },
       "heavyweights": {
-        "title": "Drogie kombajny",
+        "title": "Drogie kombajny.",
         "body": "Duże możliwości za dużą cenę. Bez progu pokrycia testami i bez nikogo, kto wytłumaczy Ci architekturę, którą właśnie kupujesz."
       }
     },
@@ -229,13 +229,13 @@
     },
     "close": "Szablon daje Ci folder. Tutaj dostajesz kod, w którym testy już przechodzą, typy są ścisłe, a każda decyzja o dostawcach została podjęta na Twoją korzyść. Jedna płatność, a potem żadnej subskrypcji ani opłat za użytkownika.",
     "notFor": {
-      "title": "Dla kogo to nie jest",
+      "title": "Dla kogo to nie jest.",
       "body": "Jeśli szukasz czegoś darmowego do nauki, sklonuj szablon i baw się dobrze. Jeśli wolisz, żeby ktoś inny obsługiwał logowanie Twoich użytkowników i pobierał za ten przywilej opłatę od każdego z nich, kup taką usługę. To jest dla ludzi, którzy chcą mieć kod na własność, przeczytać go w całości i wciąż go rozwijać za trzy lata."
     },
     "cta": "Zobacz, ile to kosztuje"
   },
   "pricing": {
-    "title": "Kup raz",
+    "title": "Kup raz.",
     "description": "Zacznij za darmo od kodu źródłowego tej strony na licencji MIT albo zapłać raz za generator: dożywotnie aktualizacje rdzenia, bez opłat za użytkownika. Ten sam model, który ten kod pozwala zaoferować Twoim klientom.",
     "ledger": {
       "lead": "Nie kupujesz kodu. Odzyskujesz czas.",
@@ -244,7 +244,7 @@
     "otherOptions": "Inne możliwości"
   },
   "faq": {
-    "title": "Konkretne odpowiedzi",
+    "title": "Konkretne odpowiedzi.",
     "lead": "Pytania, które kupujący naprawdę zadają, z pełnymi odpowiedziami. Jeśli nie ma tu Twojego, napisz.",
     "contact": "Zapytaj inżyniera, który to zbudował",
     "contactNote": "{email}. Czyta to jedna osoba.",

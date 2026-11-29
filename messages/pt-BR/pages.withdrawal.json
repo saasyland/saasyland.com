@@ -3,12 +3,12 @@
     "title": "Desistir de um contrato",
     "description": "Desista online de uma compra feita no SaaSy Land e receba um aviso de recebimento por e-mail."
   },
-  "title": "Desistir de um contrato",
+  "title": "Desistir de um contrato.",
   "description": "Use este formulário para nos informar que você desiste de um contrato celebrado com o SaaSy Land neste site, como a compra de uma licença. Você não precisa justificar.",
   "rights": "Consumidores na UE podem desistir em até {days} dias após a compra. Para conteúdo digital, o direito de desistência se extingue assim que o fornecimento começa, se você pediu o fornecimento imediato e declarou estar ciente de que perderia esse direito, o que você faz ao marcar a caixa de seleção na página de pagamento da Polar. Nos mesmos {days} dias, também reembolsamos integralmente uma compra antes do primeiro uso. Você pode enviar uma declaração de desistência em qualquer caso: verificamos o pedido e respondemos. A <refunds>Política de reembolso</refunds> explica os detalhes.",
   "account": "Já entrou na sua conta? Na <license>página da sua licença</license>, seus dados já vêm preenchidos.",
   "form": {
-    "title": "Declaração de desistência online",
+    "title": "Declaração de desistência online.",
     "statement": "Pela presente, comunico que desisto do meu contrato referente à compra identificada abaixo.",
     "name": "Seu nome",
     "email": "E-mail para o aviso de recebimento",
@@ -18,7 +18,7 @@
     "confirm": "Confirmar desistência"
   },
   "receipt": {
-    "title": "Recebemos sua desistência",
+    "title": "Recebemos sua desistência.",
     "submittedAt": "Recebemos sua declaração de desistência em {submittedAt}.",
     "acknowledged": "Enviamos por e-mail para {email} o aviso de recebimento, com esta declaração e a data e a hora do seu envio.",
     "unacknowledged": "Ainda não conseguimos enviar o aviso de recebimento por e-mail. Vamos enviá-lo para {email}.",

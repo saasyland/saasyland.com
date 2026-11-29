@@ -3,44 +3,44 @@
     "title": "Condiciones de servicio",
     "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia."
   },
-  "title": "Condiciones de servicio",
+  "title": "Condiciones de servicio.",
   "lastUpdated": "Última actualización: 22 de noviembre de 2026",
   "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia.",
   "sections": {
     "operator": {
-      "title": "El servicio y su responsable",
+      "title": "El servicio y su responsable.",
       "body": "SaaSy Land está gestionado por Piotr Borowiecki. Puedes contactar con nosotros en {email}. Estas condiciones se aplican al sitio web, las cuentas y las compras. La descripción del producto y la información del proceso de compra detallan el paquete que adquieres."
     },
     "accounts": {
-      "title": "Cuentas y seguridad",
+      "title": "Cuentas y seguridad.",
       "body": "Proporciona datos de cuenta precisos, mantén tus credenciales seguras e infórmanos si sospechas de algún acceso no autorizado. No compartas una cuenta para eludir el acceso de pago o la licencia de otra persona. Sigues siendo responsable de la actividad que autorices a través de tu cuenta. Tu cuenta te proporciona acceso a la clave de licencia emitida tras la compra y a sus activaciones en dispositivos. Mantén también esa clave confidencial."
     },
     "purchases": {
-      "title": "Compras y acceso",
+      "title": "Compras y acceso.",
       "body": "Core, Complete y Agency son paquetes de pago único con el contenido descrito en la página de precios y durante la compra. Complete añade los materiales de aprendizaje anunciados; Agency añade el paquete para proyectos de clientes y la asistencia anunciados. Las actualizaciones de por vida del núcleo se refieren a las actualizaciones del código principal mientras SaaSy Land siga proporcionándolas. No garantizan que todos los servicios, integraciones o futuros productos independientes estén disponibles indefinidamente.\n\nEl suministro comienza cuando se emite tu clave de licencia, justo después del pago. Durante la compra nos pides que empecemos el suministro de inmediato y reconoces que, en consecuencia, pierdes el derecho de desistimiento; te confirmamos ambas cosas por correo electrónico.\n\nLa suscripción al boletín es gratuita y no obliga a comprar. Los servicios que conectes a tu propia aplicación pueden cobrar sus propias tarifas."
     },
     "payments": {
-      "title": "Pagos e impuestos",
+      "title": "Pagos e impuestos.",
       "body": "Polar gestiona el proceso de compra como Merchant of Record. Antes del pago se muestran el precio final, la moneda y el tratamiento fiscal aplicable. La confirmación del pago identifica la transacción. También se aplican las condiciones del proveedor de pagos correspondiente a la tramitación del pago."
     },
     "licence": {
-      "title": "Sitio web público y CLI (interfaz de línea de comandos) propietaria",
+      "title": "Sitio web público y CLI (interfaz de línea de comandos) propietaria.",
       "body": "El sitio web público y las versiones MIT anteriores siguen regidos por la licencia MIT de LICENSE, con el alcance definido en LICENSING.md. La CLI y las plantillas privadas suministradas por separado son propietarias y se rigen por la Licencia Comercial de la página Licencia. npm permite que cualquiera instale la CLI; para utilizarla se requieren una compra y una clave válida. Puedes modificar y utilizar comercialmente las aplicaciones generadas dentro de tu paquete; no puedes modificar ni redistribuir la CLI propietaria ni revender las plantillas privadas como kit de inicio, salvo las excepciones legales obligatorias. La compra no transfiere la propiedad de la CLI ni da acceso al repositorio privado."
     },
     "conduct": {
-      "title": "Uso aceptable",
+      "title": "Uso aceptable.",
       "body": "No ataques el servicio, envíes spam, intentes acceder sin autorización, utilices indebidamente datos ajenos ni eludas los controles de acceso. No redistribuyas materiales de pago cuando su licencia no lo permita. Podemos restringir el acceso cuando sea razonablemente necesario para investigar abusos o proteger el servicio, con sujeción a la ley aplicable y a tus derechos legales."
     },
     "refunds": {
-      "title": "Reembolsos, desistimiento y contracargos",
+      "title": "Reembolsos, desistimiento y contracargos.",
       "body": "La página «Reembolsos» explica el reembolso completo disponible en un plazo de {days} días antes del primer uso, cómo se aplica el derecho de desistimiento a los contenidos digitales y qué supone un reembolso o un contracargo para tu licencia. Puedes desistir en línea con <withdrawal>Desistir del contrato aquí</withdrawal>, enlazado al pie de cada página y en la página de licencia de tu cuenta, y acusamos recibo por correo electrónico. Estas condiciones no excluyen derechos que legalmente no puedan excluirse, incluidos los recursos por contenidos digitales no suministrados o no conformes con el contrato."
     },
     "responsibility": {
-      "title": "Tus despliegues y nuestra responsabilidad",
+      "title": "Tus despliegues y nuestra responsabilidad.",
       "body": "Revisa y prueba el código antes de desplegarlo. Tú eliges el alojamiento, las credenciales, la configuración, los proveedores y cómo procesa datos tu aplicación. No garantizamos un resultado empresarial concreto, la continuidad de los servicios de terceros ni la idoneidad para todos los usos. Cualquier limitación de responsabilidad se aplica únicamente en la medida permitida por la ley y no excluye responsabilidades que legalmente no puedan limitarse. Las condiciones de garantía de la licencia MIT se aplican al código que cubre."
     },
     "law": {
-      "title": "Legislación, reclamaciones y cambios",
+      "title": "Legislación, reclamaciones y cambios.",
       "body": "Estas condiciones se rigen por la legislación polaca, sin privarte de las protecciones irrenunciables del consumidor de tu país de residencia. Envía tus reclamaciones a {email} con la referencia del pedido y una descripción del problema para que podamos investigarlo.\n\nPodemos actualizar estas condiciones para usos y compras futuros. Los cambios no eliminan retroactivamente derechos vinculados a una compra. Comunicaremos los cambios sustanciales que afecten a un servicio en curso según exija la ley."
     }
   }

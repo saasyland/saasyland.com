@@ -4,7 +4,7 @@
     "description": "What changed in SaaSy Land, why, and what it cost."
   },
   "index": {
-    "title": "Notes from the build.",
+    "title": "Notes from the build",
     "description": "What changed, why it changed, and what it cost. Written while building the thing this site sells, so every post describes code that shipped and says plainly what is still arriving.",
     "empty": "Nothing published yet.",
     "feed": "RSS feed",
@@ -73,7 +73,7 @@
     "updated": "Updated <time>{date}</time>",
     "cta": {
       "label": "SaaSy Land",
-      "title": "The SaaS foundation your AI agent can’t break.",
+      "title": "The SaaS foundation your AI agent can’t break",
       "body": "Auth on your own database, email, an admin console and {languages, plural, one {# locale} other {# locales}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks them, and an AGENTS.md tells your agent the rules. {generation, select, available {The CLI writes it all as plain code in the stack you choose.} other {Once project generation arrives, the CLI writes it as plain code in the stack you choose.}}",
       "primary": "See pricing",
       "secondary": "Read the docs"

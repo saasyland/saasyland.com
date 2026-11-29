@@ -58,7 +58,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 次のスクリプトのうち、最初の 2 つを `bun run check:i18n` が、3 つ目を `bun run check:content` が実行し、`bun run check` はその両方を実行します。
 
-- `scripts/check-i18n.ts`: `en-US` とのキーの一致と、静的キーのスコープ解決を検証します。
+- `scripts/check-i18n.ts`: `en-US` とのキーの一致、静的キーのスコープ解決、見出しとラベルの末尾の句読点を検証します。
 - `scripts/check-message-formats.ts`: すべてのメッセージが ICU として解析でき、引数、リッチテキストのタグ、ファイルパス、コマンドが保たれ、Markdown のバッククォートがなく、ロケールが使わない[文体](/docs/conventions/translations#one-form-of-address)もないことを検証します。
 - `scripts/check-content.ts`: ドキュメントとブログのファイル、ナビゲーション、コード例、インラインコード、コンポーネント、リンク、表がロケール間で一致し、本文がロケールの文体で書かれていることを検証します。
 

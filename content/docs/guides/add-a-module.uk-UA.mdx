@@ -3,7 +3,7 @@ title: "Додавання модуля"
 description: "Додайте таблицю бази даних зі схемою Drizzle, схемами Zod, константами, типами та сценаріями використання."
 ---
 
-Модуль — це одна таблиця бази даних. `src/modules/<table>/` існує лише для справжніх таблиць; серверні функції, що не належать жодній таблиці, розміщуються в `src/lib` або в маршруті, який їх використовує. Найменший повний приклад — `src/modules/category`.
+Модуль — це одна таблиця бази даних. `src/modules/<table>/` існує лише для справжніх таблиць; серверні функції, що не належать жодній таблиці, розміщуються в `src/lib` або в маршруті, який їх використовує. Найменший повний приклад — `src/modules/category`.
 
 ## Файли
 
@@ -54,9 +54,9 @@ export const category = sqliteTable(
 )
 ```
 
-- Назви колонок пишуться в snake_case, властивості — у camelCase.
-- Ідентифікатори — це первинні ключі типу `text`, які сценарій вставлення заповнює через `v7()` з `uuid`.
-- `...timestamps()` з `src/integrations/drizzle-orm/drizzle.columns.ts` додає `createdAt` і `updatedAt`: мітки часу в мілісекундах, які за замовчуванням дорівнюють моменту вставлення; `updatedAt` оновлюється під час кожного оновлення. Інші дати — це `integer(..., { mode: "timestamp_ms" })`, булеві значення — `integer(..., { mode: "boolean" })`.
+- Назви колонок пишуться в snake_case, властивості — у camelCase.
+- Ідентифікатори — це первинні ключі типу `text`, які сценарій вставлення заповнює через `v7()` з `uuid`.
+- `...timestamps()` з `src/integrations/drizzle-orm/drizzle.columns.ts` додає `createdAt` і `updatedAt`: мітки часу в мілісекундах, які за замовчуванням дорівнюють моменту вставлення; `updatedAt` оновлюється під час кожного оновлення. Інші дати — це `integer(..., { mode: "timestamp_ms" })`, булеві значення — `integer(..., { mode: "boolean" })`.
 - Колонка-перелічення отримує кортеж, зібраний з об'єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY_KIND.CATEGORY`, ніколи не рядковий літерал.
 - Зовнішні ключі використовують `.references(() => user.id, { onDelete: "cascade" })`, а `relations(...)` оголошує з'єднання (див. `session.schema.ts`).
 
@@ -81,7 +81,7 @@ bun run db:migrate:local
 
 ## 4. Додайте схеми Zod
 
-Кожна операція має власну схему вхідних даних. Повідомлення валідації — це ключі перекладу; форма показує їх через `ValidationFieldError` у просторі імен, який вона вказує.
+Кожна операція має власну схему вхідних даних. Повідомлення валідації — це ключі перекладу; форма показує їх через `ValidationFieldError` у просторі імен, який вона вказує.
 
 ```ts
 import * as zod from "zod"
@@ -104,7 +104,7 @@ export const categoryZodSchemas = {
 
 Форми валідують дані цими схемами в браузері, тому файл бере кортежі й ліміти з `category.constants.ts` і нічого не імпортує ні з Drizzle, ні з `category.schema.ts`. Збірка, у якій `drizzle-orm` потрапляє в браузер, завершується помилкою; див. [Тримайте ORM поза браузером](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма показує ці ключі, лише коли її маршрут попередньо завантажує простір імен і передає його в `ValidationFieldError`; форми курсів в адмінпанелі використовують `course.validations`, форма відмови від договору — `withdrawal.validations`, форма випуску розсилки — `newsletter-issue.validations`, а інші форми — `auth.validations`.
+Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма показує ці ключі, лише коли її маршрут попередньо завантажує простір імен і передає його в `ValidationFieldError`; форми курсів в адмінпанелі використовують `course.validations`, форма відмови від договору — `withdrawal.validations`, форма випуску розсилки — `newsletter-issue.validations`, а інші форми — `auth.validations`.
 
 ## 5. Додайте константи й типи
 
@@ -146,4 +146,4 @@ export interface Category {
 
 ## 7. Протестуйте
 
-Додайте `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` і `<table>.types.test.ts` поруч із модулем та `use-cases/__test__/<operation>.test.ts` для кожної операції. Обов'язкове покриття — <RepositoryFact name="coverageThreshold" unit="percent" />; див. [Написання тестів](/docs/guides/writing-tests).
+Додайте `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` і `<table>.types.test.ts` поруч із модулем та `use-cases/__test__/<operation>.test.ts` для кожної операції. Обов'язкове покриття — <RepositoryFact name="coverageThreshold" unit="percent" />; див. [Написання тестів](/docs/guides/writing-tests).

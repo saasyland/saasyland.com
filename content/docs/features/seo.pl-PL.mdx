@@ -33,7 +33,7 @@ Wyszukiwarki traktują linki wewnętrzne i ich tekst jako wskazówkę, która st
 
 ### Tekst alternatywny [#alt-text]
 
-Obrazy w treści są opisane w języku strony: okładka wpisu na blogu dostaje `imageAlt` ze swojego frontmattera (zobacz [Blog](/docs/features/blog#content)), zdjęcie na stronie autora – imię i nazwisko autora, a okładka kursu – tytuł kursu. Okładki na listach wpisów, zdjęcie obok podpisu wpisu i obrazy zastępcze filmów na stronie głównej mają `alt=""`, bo obok nich jest tytuł, imię i nazwisko albo własna etykieta filmu.
+Obrazy w treści są opisane w języku strony: okładka wpisu na blogu dostaje `imageAlt` ze swojego frontmattera (zobacz [Blog](/docs/features/blog#content)), zdjęcie na stronie autora – imię i nazwisko autora, a okładka kursu – tytuł kursu. Okładki na listach wpisów, zdjęcie obok podpisu wpisu i obrazy zastępcze filmów na stronie głównej mają `alt=""`, bo obok nich jest tytuł, imię i nazwisko albo własna etykieta filmu.
 
 ### Linki do stron logowania
 
@@ -93,7 +93,7 @@ Strony kursów są odczytywane z D1 przy każdym żądaniu i nie są prerenderow
 - każdy opublikowany kurs;
 - każdą opublikowaną lekcję, którą może obejrzeć niezalogowany odwiedzający (`isOpenToVisitors`): darmowy podgląd z opublikowanym nagraniem albo darmową lekcję tekstową. Lekcja, która wymaga konta albo licencji, i lekcja w trakcie nagrywania są pomijane i mają `noindex`.
 
-Każdy `<lastmod>` to dzień najpóźniejszej wartości `updatedAt` zapisanej dla tego, co pokazuje strona: dla lekcji – jej wiersza i jej nagrania; dla kursu – jego wiersza, rozdziałów i opublikowanych lekcji z ich nagraniami; dla katalogu – ostatnio zmienionego kursu. Zmiana wprowadzona przez administratora trafia więc do mapy witryny już przy następnym żądaniu. Odpowiedź ma typ `application/xml` i nagłówek `Cache-Control: public, max-age=3600`, a `HEAD` dostaje same nagłówki. Dopóki żaden kurs nie jest opublikowany, mapa witryny jest pusta, a `/courses` ma `noindex`.
+Każdy `<lastmod>` to dzień najpóźniejszej wartości `updatedAt` zapisanej dla tego, co pokazuje strona: dla lekcji – jej wiersza i jej nagrania; dla kursu – jego wiersza, rozdziałów i opublikowanych lekcji z ich nagraniami; dla katalogu – ostatnio zmienionego kursu. Zmiana wprowadzona przez administratora trafia więc do mapy witryny już przy następnym żądaniu. Odpowiedź ma typ `application/xml` i nagłówek `Cache-Control: public, max-age=3600`, a `HEAD` dostaje same nagłówki. Dopóki żaden kurs nie jest opublikowany, mapa witryny jest pusta, a `/courses` ma `noindex`.
 
 ## Co ładuje robot wyszukiwarki
 

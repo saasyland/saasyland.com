@@ -321,8 +321,8 @@ const addressProblems = ({ label, locale, target }: Translation): string[] =>
     (problem) => `${label} ${problem}`,
   )
 
-const blogSpaceProblems = ({ label, locale, target }: Translation): string[] => {
-  if (!label.startsWith(BLOG_PREFIX)) {
+const spaceProblems = ({ label, locale, target }: Translation): string[] => {
+  if (label.startsWith(CHANGELOG_PREFIX)) {
     return []
   }
 
@@ -404,7 +404,7 @@ export const mdxProblems = (translation: Translation): string[] => {
     ...linkProblems(translation),
     ...bareUrlProblems(translation),
     ...addressProblems(translation),
-    ...blogSpaceProblems(translation),
+    ...spaceProblems(translation),
   )
 
   if (locale === I18N.DEFAULT_LOCALE) {

@@ -33,7 +33,7 @@ bun run dev
 1. Uzupełnij `.env.development` zgodnie z opisem w [Zmiennych środowiskowych](/docs/getting-started/environment-variables), ustawiając `POLAR_SERVER=sandbox`.
 2. Utwórz lokalną bazę danych i zastosuj migracje za pomocą `db:reset:local`.
 3. Wypełnij ją danymi poleceniem `db:seed:local`: konto administratora, program kursu, licencje i zamówienie.
-4. Uruchom serwer i zaloguj się jako <RepositoryFact name="localAdminEmail" /> z hasłem z `LOCAL_ADMIN_PASSWORD` w `.env.development` albo – jeśli ta zmienna nie jest ustawiona – z hasłem <RepositoryFact name="localAdminPassword" />.
+4. Uruchom serwer i zaloguj się jako <RepositoryFact name="localAdminEmail" /> z hasłem z `LOCAL_ADMIN_PASSWORD` w `.env.development` albo – jeśli ta zmienna nie jest ustawiona – z hasłem <RepositoryFact name="localAdminPassword" />.
 
 `bun run db:studio:local` otwiera lokalne dane w Drizzle Studio. Rejestracja e-mailem wymaga działającej konfiguracji Resend: nowe konto jest zalogowane od razu, ale jego klucz licencyjny i płatne lekcje czekają na link potwierdzający, a ponowne logowanie wymaga potwierdzonego adresu. [Baza danych](/docs/tooling/database) opisuje trzy bazy danych, dane początkowe i sposób utworzenia pierwszego administratora w środowiskach podglądowym i produkcyjnym.
 

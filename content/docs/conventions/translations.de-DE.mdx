@@ -84,7 +84,7 @@ Ein Trennzeichen oder ein Gedankenstrich steht nie am Zeilenanfang, und das Fran
 
 Eine Zahl bleibt in der Zeile des Worts danach und eine Abkürzung in Großbuchstaben in der Zeile ihrer Zahl, wie bei ISO 20022. Dieselbe Prüfung schlägt bei einem normalen Leerzeichen nach einer Zahl im Text, nach einem als Zahl formatierten Argument wie `{count, number}` oder nach dem `#` eines Plurals fehl, ebenso zwischen einer solchen Abkürzung und ihrer Zahl. Ein Argument, das eine Zahl enthält, wird deshalb als Zahl deklariert, etwa `{days, number}`.
 
-`scripts/check-content.ts` wendet die Zeichen auf jeden Blogbeitrag an, außerhalb seines Codes und der Trennzeilen seiner Tabellen, und liest einen Zeilenumbruch als Leerzeichen, weil die Seite ihn so darstellt; die Regel für Zahlen gilt nur für Nachrichten. Docs-Seiten und Changelog-Einträge bleiben außen vor, bis ihr Text überarbeitet ist, und manche von ihnen setzen vor diesen Zeichen noch ein normales Leerzeichen.
+`scripts/check-content.ts` wendet die Zeichen auf jede Docs-Seite und jeden Blogbeitrag an, außerhalb ihres Codes und der Trennzeilen ihrer Tabellen, und liest einen Zeilenumbruch als Leerzeichen, weil die Seite ihn so darstellt; die Regel für Zahlen gilt nur für Nachrichten. Changelog-Einträge bleiben außen vor, bis ihr Text überarbeitet ist, und manche von ihnen setzen vor diesen Zeichen noch ein normales Leerzeichen.
 
 Komponenten folgen derselben Regel. Ein Trennzeichen zwischen den Elementen einer Zeile gehört zum Element davor, sodass eine umbrechende Zeile mit dem Trennzeichen endet, statt die nächste damit zu beginnen. Die Bedingungen im Schlussabschnitt und die Angaben eines Blogbeitrags zeichnen es mit `after:content-['·'_/_'']`, das Screenreader überspringen, und lassen es nach dem letzten Element weg; Text, den Code zusammensetzt, verwendet `TEXT_SEPARATOR` aus `src/data/typography.ts`. Inline-Code bricht nur an einem Leerzeichen oder nach einem Schrägstrich um: `InlineCode` in `src/presentation/components/custom/inline-code.tsx` hält jeden Teil mit Bindestrich in einer Zeile, außer er ist länger als die Zeile. Die Komponente gibt den Inline-Code der Docs-Seiten und Blogbeiträge aus, die Werte von `<RepositoryFact>` und den Init-Befehl auf der Landingpage, der deshalb nur zwischen seinen Argumenten umbricht.
 
@@ -125,7 +125,7 @@ Jede Seite unter `content/docs`, jeder Beitrag unter `content/blog` und jeder Ch
 - die Übersetzung eines Blogbeitrags ein anderes `date` oder `updated` hat als der englische Beitrag;
 - eine Markierung einer maschinellen Übersetzung im Text zurückgeblieben ist;
 - eine Übersetzung die Leser in einer Form anspricht, die ihre Locale nicht verwendet (siehe [Eine Anrede](#one-form-of-address));
-- ein Blogbeitrag ein normales Leerzeichen setzt, wo seine Locale ein geschütztes Leerzeichen verlangt (siehe [Geschützte Leerzeichen](#no-break-spaces));
+- eine Docs-Seite oder ein Blogbeitrag ein normales Leerzeichen setzt, wo die Locale ein geschütztes Leerzeichen verlangt (siehe [Geschützte Leerzeichen](#no-break-spaces));
 - eine nackte URL ohne Leerzeichen in den folgenden Text übergeht, etwa vor einer Klammer oder einem Punkt in voller Breite im Japanischen, sodass ihr Link diesen Text mitnehmen würde;
 - ein Codeblock, dessen Titel ein Repository-Pfad ist, etwa `title="src/integrations/better-auth/auth.access.ts"`, kein Auszug aus dieser Datei ist;
 - eine Dokumentationsseite einen lokalen Host oder eine Subdomain von `APP_DOMAIN` nennt, die `appHostsForMode` in keinem Build-Modus zulässt;

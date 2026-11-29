@@ -3,7 +3,7 @@ title: "Додавання сценарію використання"
 description: "Додайте одну операцію: серверну функцію з параметрами запиту чи мутації, інвалідацією кешу та обробкою помилок."
 ---
 
-Сценарій використання — це одна операція над однією таблицею. Він розміщується в `src/modules/<table>/use-cases/<operation>.ts` і експортує серверну функцію разом із параметрами, які використовують компоненти. Будівельні блоки описано в посібнику [Серверні функції](/docs/guides/server-functions).
+Сценарій використання — це одна операція над однією таблицею. Він розміщується в `src/modules/<table>/use-cases/<operation>.ts` і експортує серверну функцію разом із параметрами, які використовують компоненти. Будівельні блоки описано в посібнику [Серверні функції](/docs/guides/server-functions).
 
 ## Напишіть мутацію
 
@@ -46,7 +46,7 @@ export const createCategoryMutation = mutationOptions({
 })
 ```
 
-- Записи використовують `method: "POST"`, читання — `method: "GET"`.
+- Записи використовують `method: "POST"`, читання — `method: "GET"`.
 - Middleware захищає виклик: `authorized(permission)` для користувачів, що увійшли й мають дозвіл, `authorized()` для будь-якого користувача, що увійшов, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` для публічних операцій.
 - Валідатор розбирає схему модуля, а handler отримує вже провалідовані `data`.
 - Handler повертає результат напряму. Операції з власними даними того, хто викликає, беруть користувача з `context.auth.user.id`, а не з вхідних даних.
@@ -77,7 +77,7 @@ if (row === undefined) {
 }
 ```
 
-Коди: `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` і `VALIDATION`. Middleware `withRequest`, який входить до `authorized` і `withRateLimit`, передає далі лише код `AppError`, перетворює помилки API Better Auth на `AUTH_API_ERROR` із ключем помилки автентифікації, помилки Zod — на `VALIDATION`, а будь-яку іншу помилку записує в лог і замінює на `INTERNAL_ERROR`.
+Коди: `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` і `VALIDATION`. Middleware `withRequest`, який входить до `authorized` і `withRateLimit`, передає далі лише код `AppError`, перетворює помилки API Better Auth на `AUTH_API_ERROR` із ключем помилки автентифікації, помилки Zod — на `VALIDATION`, а будь-яку іншу помилку записує в лог і замінює на `INTERNAL_ERROR`.
 
 ## Використайте його в компоненті
 
@@ -99,7 +99,7 @@ const deleteUser = useMutation({
 })
 ```
 
-`useErrorMessage` зіставляє ключі помилок автентифікації з `auth.errors.<key>`, коди помилок — з `errors.codes.<CODE>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
+`useErrorMessage` зіставляє ключі помилок автентифікації з `auth.errors.<key>`, коди помилок — з `errors.codes.<CODE>`, а все невідоме — з `errors.codes.INTERNAL_ERROR`. Інвалідуйте лише ті модулі, чиї дані змінює мутація.
 
 ## Протестуйте його
 

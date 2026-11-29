@@ -76,7 +76,7 @@ A separator or a dash never starts a line, and French puts a space before some p
 
 A number stays on the line of the word after it, and an abbreviation in capitals on the line of its number, as in ISO 20022. The same check fails an ordinary space after a number in the text, after an argument formatted as a number, such as `{count, number}`, or after the `#` of a plural, and between such an abbreviation and its number. An argument that holds a number is therefore declared as one, as in `{days, number}`.
 
-`scripts/check-content.ts` applies the marks to every blog post, outside its code and the delimiter rows of its tables, and reads a line break as a space, because the page renders it as one; the rule for numbers covers messages only. Docs pages and changelog entries are left out until their copy is reviewed, so some of them still put an ordinary space before these marks.
+`scripts/check-content.ts` applies the marks to every docs page and blog post, outside their code and the delimiter rows of their tables, and reads a line break as a space, because the page renders it as one; the rule for numbers covers messages only. Changelog entries are left out until their copy is reviewed, so some of them still put an ordinary space before these marks.
 
 Components follow the same rule. A separator between the items of a row belongs to the item before it, so a row that wraps ends a line with the separator instead of starting the next one with it. The closing section's terms and a blog post's details draw it with `after:content-['·'_/_'']`, which screen readers skip, and leave it out after the last item; text joined in code uses `TEXT_SEPARATOR` from `src/data/typography.ts`. Inline code breaks only at a space or after a slash: `InlineCode` in `src/presentation/components/custom/inline-code.tsx` keeps every part with a hyphen on one line unless it is longer than the line. It renders the inline code of docs pages and blog posts, the values of `<RepositoryFact>` and the init command on the landing page, which therefore breaks only between its arguments.
 
@@ -117,7 +117,7 @@ Every page under `content/docs`, every post under `content/blog` and every chang
 - a translation of a blog post has a different `date` or `updated` from the English post;
 - a machine-translation marker is left in the text;
 - a translation addresses the reader in a form that its locale does not use (see [One form of address](#one-form-of-address));
-- a blog post puts an ordinary space where its locale needs a no-break space (see [No-break spaces](#no-break-spaces));
+- a docs page or a blog post puts an ordinary space where its locale needs a no-break space (see [No-break spaces](#no-break-spaces));
 - a bare URL runs straight into the text after it, as one before a full-width bracket or full stop in Japanese does, so its link would take that text too;
 - a code block titled with a repository path, such as `title="src/integrations/better-auth/auth.access.ts"`, is not an excerpt of that file;
 - a docs page names a local host or an `APP_DOMAIN` subdomain that `appHostsForMode` allows in no build mode;

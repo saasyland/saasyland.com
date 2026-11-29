@@ -84,7 +84,7 @@ Un separador o una raya nunca empiezan una línea, y el francés pone un espacio
 
 Un número se queda en la línea de la palabra que lo sigue, y una abreviatura en mayúsculas en la línea de su número, como en ISO 20022. La misma comprobación falla con un espacio normal después de un número del texto, de un argumento con formato de número, como `{count, number}`, o del `#` de un plural, y entre una abreviatura así y su número. Por eso, un argumento que contiene un número se declara como tal, por ejemplo `{days, number}`.
 
-`scripts/check-content.ts` aplica estos signos a todas las entradas del blog, fuera de su código y de las filas separadoras de sus tablas, y lee un salto de línea como un espacio, porque la página lo muestra así; la regla de los números solo cubre los mensajes. Las páginas de la documentación y las entradas del changelog quedan fuera hasta que se revise su texto, así que algunas todavía ponen un espacio normal delante de estos signos.
+`scripts/check-content.ts` aplica estos signos a todas las páginas de la documentación y entradas del blog, fuera de su código y de las filas separadoras de sus tablas, y lee un salto de línea como un espacio, porque la página lo muestra así; la regla de los números solo cubre los mensajes. Las entradas del changelog quedan fuera hasta que se revise su texto, así que algunas todavía ponen un espacio normal delante de estos signos.
 
 Los componentes siguen la misma regla. Un separador entre los elementos de una fila pertenece al elemento anterior, así que una fila que se parte termina una línea con el separador en lugar de empezar la siguiente con él. Las condiciones de la sección de cierre y los datos de una entrada del blog lo dibujan con `after:content-['·'_/_'']`, que los lectores de pantalla omiten, y no lo muestran tras el último elemento; el texto que se une en el código usa `TEXT_SEPARATOR` de `src/data/typography.ts`. El código en línea solo se parte en un espacio o después de una barra: `InlineCode` en `src/presentation/components/custom/inline-code.tsx` mantiene en una línea cada parte con guion, salvo que sea más larga que la línea. Muestra el código en línea de las páginas de la documentación y de las entradas del blog, los valores de `<RepositoryFact>` y el comando de inicio de la página de inicio, que por eso solo se parte entre sus argumentos.
 
@@ -125,7 +125,7 @@ Cada página de `content/docs`, cada entrada de `content/blog` y cada entrada de
 - la traducción de una entrada del blog tiene un `date` o un `updated` distinto del de la entrada en inglés;
 - queda en el texto un marcador de traducción automática;
 - una traducción trata al lector de una forma que su idioma no usa (consulta [Un solo tratamiento](#one-form-of-address));
-- una entrada del blog pone un espacio normal donde su idioma necesita un espacio de no separación (consulta [Espacios de no separación](#no-break-spaces));
+- una página de la documentación o una entrada del blog pone un espacio normal donde su idioma necesita un espacio de no separación (consulta [Espacios de no separación](#no-break-spaces));
 - una URL suelta se une sin espacio al texto que la sigue, como ocurre en japonés ante un paréntesis o un punto de ancho completo, de modo que su enlace se llevaría también ese texto;
 - un bloque de código titulado con una ruta del repositorio, como `title="src/integrations/better-auth/auth.access.ts"`, no es un extracto de ese archivo;
 - una página de la documentación nombra un host local o un subdominio de `APP_DOMAIN` que `appHostsForMode` no permite en ningún modo de build;

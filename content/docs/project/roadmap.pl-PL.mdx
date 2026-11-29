@@ -1,6 +1,6 @@
 ---
 title: "Plan rozwoju"
-description: "Nad czym trwa praca w SaaSy Land, co będzie dalej i co jest w przygotowaniu w CLI, pakietach, aplikacji, kursach i dokumentacji – w kolejności realizacji."
+description: "Nad czym trwa praca w SaaSy Land, co będzie dalej i co jest w przygotowaniu w CLI, pakietach, aplikacji, kursach i dokumentacji – w kolejności realizacji."
 ---
 
 Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realizacji: pozycja zwykle czeka na te, które stoją nad nią. Tabele są generowane z kodu, więc opcja, funkcja pakietu czy przepływ zmienia się tutaj w tym samym commicie co w produkcie. Wydana pozycja znika z tej strony i pojawia się na [liście zmian](/docs/project/changelog) albo w [informacjach o wydaniach CLI](/docs/cli/releases).
@@ -17,7 +17,7 @@ Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realiz
 
 ## CLI: każda opcja z konfiguratora
 
-[Konfigurator](/#cli) pokazuje każdą opcję i każdy dodatek z pakietu stosu CLI, a CLI wygeneruje je wszystkie. Dwie kolejne pozycje są zaplanowane i trafią do konfiguratora z nowym wydaniem tego pakietu: MongoDB oraz dodatek do komunikacji w czasie rzeczywistym. Opcja jest włączona w konfiguratorze i przyjmowana przez `init` dopiero wtedy, gdy wygenerowany z nią projekt się instaluje, przechodzi kontrolę typów i testy przy pokryciu <RepositoryFact name="coverageThreshold" />%, buduje się i uruchamia – w CI, przy każdej zmianie, która może na nią wpłynąć. Do tego czasu konfigurator pokazuje ją jako wyłączoną, a `init` odrzuca ją z kodem wyjścia <RepositoryFact name="cliExitNotAvailable" />, zanim sprawdzi licencję.
+[Konfigurator](/#cli) pokazuje każdą opcję i każdy dodatek z pakietu stosu CLI, a CLI wygeneruje je wszystkie. Dwie kolejne pozycje są zaplanowane i trafią do konfiguratora z nowym wydaniem tego pakietu: MongoDB oraz dodatek do komunikacji w czasie rzeczywistym. Opcja jest włączona w konfiguratorze i przyjmowana przez `init` dopiero wtedy, gdy wygenerowany z nią projekt się instaluje, przechodzi kontrolę typów i testy przy pokryciu <RepositoryFact name="coverageThreshold" />%, buduje się i uruchamia – w CI, przy każdej zmianie, która może na nią wpłynąć. Do tego czasu konfigurator pokazuje ją jako wyłączoną, a `init` odrzuca ją z kodem wyjścia <RepositoryFact name="cliExitNotAvailable" />, zanim sprawdzi licencję.
 
 CLI nie pyta o języki: niezależnie od pozostałych odpowiedzi każdy wygenerowany projekt ma adresy stron z kodem języka, kontrole tłumaczeń i wbudowane ekrany w <RepositoryFact name="languages" /> językach.
 
@@ -107,7 +107,7 @@ Później:
 ## Jakość i inżynieria
 
 - Nocny zestaw testów ścieżki klienta, który już przechodzi na wdrożeniu podglądowym i w sandboksie Polara, rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
-- Test w przeglądarce dla każdego przepływu, który niżej figuruje jako brakujący, a dla przepływów, które dopiero powstaną – w miarę wydawania ich funkcji.
+- Test w przeglądarce dla każdego przepływu, który niżej figuruje jako brakujący, a dla przepływów, które dopiero powstaną – w miarę wydawania ich funkcji.
 - Testy mutacyjne kodu licencji, płatności i dostępu oraz pomiar pokrycia kodu przez testy Playwright w przeglądarce.
 - Reguły lintera dla asercji non-null i pustych bloków `catch` oraz zabezpieczenia dla agentów AI do programowania: rejestr reguł z kontrolami, umiejętności agentów w repozytorium generowane z konwencji wraz z kontrolą, że się od nich nie rozjechały, oraz hooki zapisane w repozytorium.
 - Reguła lintera pilnująca granic między modułami w generowanych projektach oraz generowane projekty budowane co noc na najnowszych wersjach zależności.

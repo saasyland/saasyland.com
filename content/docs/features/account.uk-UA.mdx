@@ -23,11 +23,11 @@ description: "Модуль облікового запису: таблиця acc
 
 ## Видалення облікового запису
 
-Видалення прибирає користувача, тому його сценарії розташовано в модулі користувача: `requestAccountDeletion` (потрібен вхід, з обмеженням частоти) просить `deleteUser` з Better Auth перевірити пароль і надіслати електронною поштою посилання для підтвердження, а `confirmAccountDeletion` (потрібен вхід, з обмеженням частоти, як для токена) видаляє обліковий запис за токеном із посилання. `sendDeleteAccountEmail` (`src/modules/user/use-cases/send-delete-account-email.ts`) — це хук `sendDeleteAccountVerification`. Див. [Налаштування](/docs/features/settings#delete-account).
+Видалення прибирає користувача, тому його сценарії розташовано в модулі користувача: `requestAccountDeletion` (потрібен вхід, з обмеженням частоти) просить `deleteUser` з Better Auth перевірити пароль і надіслати електронною поштою посилання для підтвердження, а `confirmAccountDeletion` (потрібен вхід, з обмеженням частоти, як для токена) видаляє обліковий запис за токеном із посилання. `sendDeleteAccountEmail` (`src/modules/user/use-cases/send-delete-account-email.ts`) — це хук `sendDeleteAccountVerification`. Див. [Налаштування](/docs/features/settings#delete-account).
 
 ## Параметри
 
-Часовий пояс, який користувач вибирає на екрані [Налаштування](/docs/features/settings), — це стовпець таблиці `user`, тому його сценарій використання розташовано в модулі користувача: `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`) вимагає користувача, який увійшов, перевіряє вхідні дані за допомогою `userZodSchemas.updatePreferences` і зберігає їх через `updateUser` з Better Auth — тим самим шляхом, що й оновлення профілю вище. `PreferencesCard` викликає його на `/app/settings` і `/admin/settings`. Мова — це локаль в URL, і вона не зберігається.
+Часовий пояс, який користувач вибирає на екрані [Налаштування](/docs/features/settings), — це стовпець таблиці `user`, тому його сценарій використання розташовано в модулі користувача: `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`) вимагає користувача, який увійшов, перевіряє вхідні дані за допомогою `userZodSchemas.updatePreferences` і зберігає їх через `updateUser` з Better Auth — тим самим шляхом, що й оновлення профілю вище. `PreferencesCard` викликає його на `/app/settings` і `/admin/settings`. Мова — це локаль в URL, і вона не зберігається.
 
 ## Вихід
 

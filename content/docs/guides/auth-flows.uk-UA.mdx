@@ -3,7 +3,7 @@ title: "Сценарії автентифікації"
 description: "Як працюють вхід, реєстрація з підтвердженням пошти, скидання пароля, двофакторна автентифікація, OAuth і вихід."
 ---
 
-Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає користувачів, сесії та токени підтвердження в D1 й обслуговує свої ендпоінти під `/api/auth`. Сторінки автентифікації розміщено під layout `/auth`, а їхні форми — у `src/presentation/components/custom/auth/`.
+Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає користувачів, сесії та токени підтвердження в D1 й обслуговує свої ендпоінти під `/api/auth`. Сторінки автентифікації розміщено під layout `/auth`, а їхні форми — у `src/presentation/components/custom/auth/`.
 
 ## Guard маршрутів
 
@@ -30,8 +30,8 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає к�
 
 ## Реєстрація та підтвердження пошти
 
-1. `SignUpForm` валідує `signUpWithPasswordSchema` і викликає `signUpWithPasswordMutation` — серверну функцію з обмеженням запитів, що викликає `auth.api.signUpEmail`.
-2. Better Auth створює користувача й викликає `sendVerifyEmail` з `callbackURL` форми — локалізованим `/auth/callback` з `redirect`. Лист містить посилання на `/auth/verify-email` на цьому сайті, мовою callback-адреси та з її `redirect`, а також `token`. Повторна реєстрація з непідтвердженою адресою надсилає нове посилання, а з підтвердженою — лист про наявний обліковий запис. Кількість листів підтвердження на одну адресу за годину обмежено до <RepositoryFact name="recipientEmailsPerHour" />; подальші запити нічого не надсилають.
+1. `SignUpForm` валідує `signUpWithPasswordSchema` і викликає `signUpWithPasswordMutation` — серверну функцію з обмеженням запитів, що викликає `auth.api.signUpEmail`.
+2. Better Auth створює користувача й викликає `sendVerifyEmail` з `callbackURL` форми — локалізованим `/auth/callback` з `redirect`. Лист містить посилання на `/auth/verify-email` на цьому сайті, мовою callback-адреси та з її `redirect`, а також `token`. Повторна реєстрація з непідтвердженою адресою надсилає нове посилання, а з підтвердженою — лист про наявний обліковий запис. Кількість листів підтвердження на одну адресу за годину обмежено до <RepositoryFact name="recipientEmailsPerHour" />; подальші запити нічого не надсилають.
 3. `signInNewAccount` виконує вхід нового облікового запису, а форма переходить через `/auth/callback` на `redirect`. Реєстрація для адреси, яка вже має обліковий запис, не виконує входу й переходить на `/auth/verify-email?email=…`, на той самий екран незалежно від того, чи адресу підтверджено.
 4. Відкриття посилання: `beforeLoad` маршруту передає токен на `/api/auth/verify-email`. Better Auth перевіряє його, виконує вхід користувача й повертає на `/auth/verify-email?verified=true`, звідки відбувається перехід на `redirect`. Недійсне чи прострочене посилання повертається з `error`, і сторінка пропонує надіслати нове на адресу, яку воно містило.
 
@@ -50,7 +50,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає к�
 
 ## OAuth
 
-`OAuthButtons` викликає `authClient.signIn.social` для GitHub або Google з `callbackURL`, що вказує на локалізований `/auth/callback`, і `errorCallbackURL` — на локалізований `/auth/sign-in`; обидва зберігають `redirect`. Провайдерів налаштовано в `socialProviders`; зареєструйте в них <RepositoryFact name="oauthCallbackUrls" />. Облікові записи з тією самою поштою пов'язуються автоматично, а токени провайдерів зберігаються в зашифрованому вигляді.
+`OAuthButtons` викликає `authClient.signIn.social` для GitHub або Google з `callbackURL`, що вказує на локалізований `/auth/callback`, і `errorCallbackURL` — на локалізований `/auth/sign-in`; обидва зберігають `redirect`. Провайдерів налаштовано в `socialProviders`; зареєструйте в них <RepositoryFact name="oauthCallbackUrls" />. Облікові записи з тією самою поштою пов'язуються автоматично, а токени провайдерів зберігаються в зашифрованому вигляді.
 
 ## Шлях повернення [#return-path]
 
@@ -59,7 +59,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає к�
 - `requireSignedIn` надсилає відвідувача на `/auth/sign-in?redirect=` зі сторінкою, яку він відкрив.
 - Сторінки автентифікації зберігають `redirect` у посиланнях між входом і реєстрацією, на шляху до `/auth/two-factor`, `/auth/verify-email` і `/auth/forgot-password`, у листах для скидання пароля й підтвердження, під час повернення до входу після скидання та в callback-адресах OAuth.
 - Коли сесія відвідувача, який увійшов, завершується, `requireSignedIn` додає `error=SESSION_EXPIRED`, і сторінка входу показує **Ваш сеанс завершився** та називає сторінку з `redirect` так, як її названо в меню клієнта або адміністратора.
-- `/auth/callback` веде далі на `redirect`, а якщо його немає — до робочого простору відповідно до ролі. Відвідувач, який уже ввійшов і відкриває вхід чи реєстрацію, іде тим самим шляхом.
+- `/auth/callback` веде далі на `redirect`, а якщо його немає — до робочого простору відповідно до ролі. Відвідувач, який уже ввійшов і відкриває вхід чи реєстрацію, іде тим самим шляхом.
 
 Компоненти автентифікації отримують його з `useAuthRedirect` у `src/hooks/use-auth-redirect.ts`:
 

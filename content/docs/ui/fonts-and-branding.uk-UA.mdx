@@ -23,11 +23,11 @@ export const fontPreloads = (locale: SupportedLocale) => {
 }
 ```
 
-Кореневий маршрут додає їх як теги `link`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `document-assets.ts`.
+Кореневий маршрут додає їх як теги `link`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `document-assets.ts`.
 
 ## Константи бренду
 
-`src/presentation/branding/index.ts` — єдине джерело даних про бренд:
+`src/presentation/branding/index.ts` — єдине джерело даних про бренд:
 
 ```ts title="src/presentation/branding/index.ts"
 export const APP_NAME = "SaaSy Land"
@@ -50,12 +50,12 @@ export const APP_GITHUB_URL = `${APP_GITHUB_OWNER_URL}/${APP_GITHUB_REPO}`
 export const APP_INSTAGRAM_URL = "https://www.instagram.com/saasyland/"
 ```
 
-Вони задають назву застосунку в Better Auth і видавця 2FA, назви cookie теми та мови, дозволені хости, футер, навігацію документації, кількість зірок GitHub, структуровані дані головної сторінки та дописів блогу, а також відправників і отримувачів листів. `APP_GITHUB_OWNER_URL` і `APP_INSTAGRAM_URL` — це профілі організації на інших сайтах: футер посилається на профіль в Instagram поруч із репозиторієм, а структуровані дані перелічують обидва в `sameAs`; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo#structured-data).
+Вони задають назву застосунку в Better Auth і видавця 2FA, назви cookie теми та мови, дозволені хости, футер, навігацію документації, кількість зірок GitHub, структуровані дані головної сторінки та дописів блогу, а також відправників і отримувачів листів. `APP_GITHUB_OWNER_URL` і `APP_INSTAGRAM_URL` — це профілі організації на інших сайтах: футер посилається на профіль в Instagram поруч із репозиторієм, а структуровані дані перелічують обидва в `sameAs`; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo#structured-data).
 
 ## Логотип і медіа
 
 - `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) рендерить логотип, `APP_LOGO_PATH`, як вбудований SVG поруч з `APP_NAME`. Картки для соцмереж малюють той самий контур тими самими шрифтами; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo). `HomeLink` (`home-link.tsx`) робить його посиланням на головну в заголовках головної сторінки, блогу й курсів; див. [Головна сторінка](/docs/features/landing-page).
-- Фавікон — `public/favicon.ico`; зображення блогу розташовано в `public/images/blog`.
+- Фавікон — `public/favicon.ico`; зображення блогу розташовано в `public/images/blog`.
 - Відео головної сторінки розташовано в `src/presentation/assets/motion/<locale>` як файли WebM з постерами WebP. Постер має зберігати розміри свого відео. Огляд сторінок курсу, що відтворюється на запит з елементами керування, має також резервний MP4 і постери AVIF.
 
 ## Пов’язані посібники

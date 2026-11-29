@@ -3,7 +3,7 @@ title: "Файли та іменування"
 description: "Де лежить кожен тип коду, як називаються файли й папки та які структури папок заборонено."
 ---
 
-Кожен файл і кожна папка називаються в kebab-case. Назви складені, а не вкладені: суфікс каже, для чого файл, тож `src/modules/course/course.constants.ts` лежить поруч із `course.schema.ts`, а не в папці `constants/`. Винятки — `src/routes`, де крапки розділяють сегменти шляху, і згенеровані файли, як-от `src/routeTree.gen.ts`.
+Кожен файл і кожна папка називаються в kebab-case. Назви складені, а не вкладені: суфікс каже, для чого файл, тож `src/modules/course/course.constants.ts` лежить поруч із `course.schema.ts`, а не в папці `constants/`. Винятки — `src/routes`, де крапки розділяють сегменти шляху, і згенеровані файли, як-от `src/routeTree.gen.ts`.
 
 ## Куди розміщувати код
 
@@ -17,7 +17,7 @@ description: "Де лежить кожен тип коду, як називаю�
 | Рендерить UI                                                                                                            | `src/presentation/components/custom/`                                                                          | `custom/admin/courses/course-form.tsx`                                                                                                       |
 | Є React-хуком, який використовують кілька компонентів                                                                   | `src/hooks/use-<name>.ts`                                                                                      | `src/hooks/use-error-message.ts`                                                                                                             |
 | Є провайдером для всього застосунку                                                                                     | `src/providers/<name>-provider.tsx`                                                                            | `src/providers/theme-provider.tsx`                                                                                                           |
-| Є константою чи літеральним списком, які читають кілька файлів                                                          | `src/data/<topic>.ts`, а константи екранів адмін-панелі — у `src/data/admin.ts` або `src/data/admin-<page>.ts` | `MARKETING_SECTION_IDS` у `src/data/navigation.constants.ts`, `POLAR_PRODUCT_COLUMN_SIZES` у `src/data/admin-products.ts`                    |
+| Є константою чи літеральним списком, які читають кілька файлів                                                          | `src/data/<topic>.ts`, а константи екранів адмін-панелі — у `src/data/admin.ts` або `src/data/admin-<page>.ts` | `MARKETING_SECTION_IDS` у `src/data/navigation.constants.ts`, `POLAR_PRODUCT_COLUMN_SIZES` у `src/data/admin-products.ts`                    |
 | Є шляхом або пунктом меню                                                                                               | `src/routes.ts` для шляху, список відповідного меню в `src/data/navigation.ts` для пункту                      | `ROUTES.ADMIN.COURSES.INDEX`, `ADMIN_NAVIGATION`; див. [Шляхи та навігація](/docs/conventions/routes#paths-and-navigation)                   |
 | Є записом списку, який рендерить компонент, як-от статистикою панелі                                                    | список у компоненті, який його рендерить                                                                       | `DASHBOARD_STATS` у `custom/admin/dashboard/stats.tsx`                                                                                       |
 | Є декларацією дозволу                                                                                                   | `APP_STATEMENTS` у `src/integrations/better-auth/auth.access.ts`                                               | `course: ["create", "read", "update", "delete"]`                                                                                             |
@@ -38,19 +38,19 @@ description: "Де лежить кожен тип коду, як називаю�
 - Сторінка адмінки з кількома віджетами отримує власну папку: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` має дві папки: `components/` і `sections/`.
 
-Один віджет, діалог, форма чи набір стовпців на файл. Стовпці таблиці — це `<entity>-columns.tsx` (`course-columns.tsx`); скелетони згруповано в `<feature>-pending.tsx` у папці макета, який їх показує (`admin/products-pending.tsx`, `app/license-pending.tsx`, `legal-pending.tsx` для публічного макета, `courses/courses-pending.tsx`).
+Один віджет, діалог, форма чи набір стовпців на файл. Стовпці таблиці — це `<entity>-columns.tsx` (`course-columns.tsx`); скелетони згруповано в `<feature>-pending.tsx` у папці макета, який їх показує (`admin/products-pending.tsx`, `app/license-pending.tsx`, `legal-pending.tsx` для публічного макета, `courses/courses-pending.tsx`).
 
 Заборонено:
 
 - Підпапки `components/`, `constants/`, `hooks/`, `lib/` або `types/` всередині папки компонентів.
-- Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.tokens.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
+- Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.tokens.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
 - Поділ компонента на `x.tsx` і `x-content.tsx`, щоб ліниво завантажувати його половину, або фасад, як-от допоміжна функція `toast` над API постачальника. Імпортуйте постачальника напряму.
 
-`src/presentation/components/shadcn/` містить примітиви shadcn (див. [Компоненти та стилізація](/docs/conventions/components)), `src/presentation/emails/` — шаблони React Email, `src/presentation/styles/` — таблиці стилів, а `src/presentation/branding` і `src/presentation/theme` — константи айдентики й теми.
+`src/presentation/components/shadcn/` містить примітиви shadcn (див. [Компоненти та стилізація](/docs/conventions/components)), `src/presentation/emails/` — шаблони React Email, `src/presentation/styles/` — таблиці стилів, а `src/presentation/branding` і `src/presentation/theme` — константи айдентики й теми.
 
 ## Інтеграції
 
-Папка постачальника називається за пакетом або сервісом, а її файли — за коротким ім’ям постачальника й аспектом: `<prefix>.<concern>.ts`.
+Папка постачальника називається за пакетом або сервісом, а її файли — за коротким ім’ям постачальника й аспектом: `<prefix>.<concern>.ts`.
 
 | Суфікс          | Містить                                                | Приклад                                                                                         |
 | --------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
@@ -59,7 +59,7 @@ description: "Де лежить кожен тип коду, як називаю�
 | `.server.ts`    | Суто серверне налаштування                             | `better-auth/auth.server.ts`                                                                    |
 | `.<concern>.ts` | Один аспект інтеграції                                 | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
-Префікс — це коротке ім’я, а не назва папки, тому `better-auth` містить файли `auth.*`, `use-intl` — `i18n.*`, а `tanstack-form` — `form.*`.
+Префікс — це коротке ім’я, а не назва папки, тому `better-auth` містить файли `auth.*`, `use-intl` — `i18n.*`, а `tanstack-form` — `form.*`.
 
 ## Модулі
 
@@ -104,7 +104,7 @@ description: "Де лежить кожен тип коду, як називаю�
 
 Тест називається за файлом, який він покриває, за потреби з темою: `course.schema.test.ts`, `auth.client-address.test.ts`. Тести сценаріїв використання згруповано за модулем і аудиторією: `use-cases/__test__/course-use-cases.test.ts` і `course-admin-use-cases.test.ts`. Фікстури лежать у `__test__/fixtures/` поруч зі своїм власником (`src/modules/course/__test__/fixtures/catalogue.ts`). Тести маршрутів лежать у `src/routes/__test__/` і називаються за можливістю: `admin-products-routes.component.test.tsx`, `admin-products-loaders.test.ts`, `course-loaders.test.ts`. Один файл тестів покриває одну можливість або один файл коду; див. [Тести йдуть за можливостями](/docs/conventions/testing#tests-follow-the-features).
 
-Браузерні тести розміщено в корені репозиторію: специфікації — у `e2e/specs/<flow>.spec.ts`, page objects — у `e2e/pages/<name>-page.ts`, початкові дані — в `e2e/data/` (сторінки, початкові дані, сценарії та записи тестового Worker кожної можливості — у `<feature>.pages.ts`, `<feature>.seed.ts`, `<feature>.flows.ts` і `<feature>.worker.ts`), а фікстури Playwright — в `e2e/fixtures/`.
+Браузерні тести розміщено в корені репозиторію: специфікації — у `e2e/specs/<flow>.spec.ts`, page objects — у `e2e/pages/<name>-page.ts`, початкові дані — в `e2e/data/` (сторінки, початкові дані, сценарії та записи тестового Worker кожної можливості — у `<feature>.pages.ts`, `<feature>.seed.ts`, `<feature>.flows.ts` і `<feature>.worker.ts`), а фікстури Playwright — в `e2e/fixtures/`.
 
 ## Контент, повідомлення та база даних
 

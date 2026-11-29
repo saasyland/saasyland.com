@@ -26,15 +26,15 @@ openssl rand -base64 48
 
 Середовища `development`, `preview` і `production` у `wrangler.jsonc` вимагають усіх наведених вище ключів як секретів (`secrets.required`). Серверний код зчитує їх через `import { env } from "cloudflare:workers"`. Жоден із них не має префікса `VITE_`, бо Vite відкриває такі значення браузеру. `.env.example` перелічує ключі блоками, по одному на модуль, у тому самому порядку, що й `secrets.required`, а `src/__test__/wrangler.test.ts` не проходить, коли вони відрізняються.
 
-`.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` призначає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп’ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
+`.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` призначає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп’ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
 
-`AFFONSO_PROGRAM_ID` не є секретом і відсутній у `.env.example`. Це публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, тому це змінна Worker у `vars` у `wrangler.jsonc`, яку задають лише для середовища, що приймає справжні платежі: `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" />. Див. [Відкриття програми](/docs/features/affiliates#opening-the-programme).
+`AFFONSO_PROGRAM_ID` не є секретом і відсутній у `.env.example`. Це публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, тому це змінна Worker у `vars` у `wrangler.jsonc`, яку задають лише для середовища, що приймає справжні платежі: `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" />. Див. [Відкриття програми](/docs/features/affiliates#opening-the-programme).
 
 ## Значення в коді
 
 Деякі налаштування задано в коді, а не у змінних середовища:
 
-- `src/presentation/branding/index.ts`: назва застосунку, `APP_DOMAIN` (канонічна URL-адреса — це `https://` плюс цей домен), preview-хост `APP_PREVIEW_DOMAIN`, контактні адреси та репозиторій GitHub.
+- `src/presentation/branding/index.ts`: назва застосунку, `APP_DOMAIN` (канонічна URL-адреса — це `https://` плюс цей домен), preview-хост `APP_PREVIEW_DOMAIN`, контактні адреси та репозиторій GitHub.
 - `src/modules/_core/constants/api.ts`: хости preview і продакшну (`DEPLOYED_HOSTS`, узяті з `APP_PREVIEW_DOMAIN` і `APP_DOMAIN`), які приймають Better Auth і посилання розсилки (`appHostsForMode`) і які скрипти розгортання перевіряють після розгортання.
 - `wrangler.jsonc`: назви Worker, власні домени, які `src/__test__/wrangler.test.ts` звіряє з `DEPLOYED_HOSTS`, ідентифікатори D1 і KV та назви бакетів R2.
 

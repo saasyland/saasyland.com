@@ -13,15 +13,15 @@ tags:
   - saas
 faq:
   - question: 2026年におすすめの TanStack Start SaaS スターターキットはどれですか？
-    answer: "初日に何が必要かによります。チーム、ロール、シート課金が今すぐ必要なら、成熟した有料の選択肢は MakerKit と supastarter です。Cloudflare Workers 向けなら、そのために作られた有料キットの中で定価が最も安いのは TanStarter です。無料で最小限の状態から始めるなら、Cove Stack を選んでください。{generation, select, available {生成された TanStack Start プロジェクトを、{coverageThreshold, number}% のカバレッジゲートを満たし {languages, number} 言語に翻訳された状態で、Cloudflare Workers 上で使いたいなら、SaaSy Land が選択肢です。} other {{coverageThreshold, number}% のカバレッジゲートを満たし {languages, number} 言語に翻訳された、Cloudflare Workers 上の完成した本番アプリをまず読みたく、今後のリリースで提供予定のプロジェクト生成を待てるなら、SaaSy Land が選択肢です。}}"
+    answer: "初日に何が必要かによります。チーム、ロール、シート単位の課金が今すぐ必要なら、成熟した有料の選択肢は MakerKit と supastarter です。Cloudflare Workers 向けなら、そのために作られた有料キットの中で定価が最も安いのは TanStarter です。無料で最小限の状態から始めるなら、Cove Stack を選んでください。{generation, select, available {生成された TanStack Start プロジェクトを、{coverageThreshold, number}% のカバレッジゲートを満たし {languages, number} 言語に翻訳された状態で、Cloudflare Workers 上で使いたいなら、SaaSy Land が向いています。} other {{coverageThreshold, number}% のカバレッジゲートを満たし {languages, number} 言語に翻訳された、Cloudflare Workers 上の完成した本番アプリをまず読みたく、今後のリリースで提供予定のプロジェクト生成を待てるなら、SaaSy Land が向いています。}}"
   - question: 公式の TanStack Start CLI と SaaS スターターキットのどちらを使うべきですか？
-    answer: "すべてのレイヤーを自分で選びたいなら、公式の CLI である npx @tanstack/cli@latest create を使ってください。パッケージマネージャーと、Tailwind CSS や ESLint などのアドオンを尋ねてくれます。サインイン、課金、管理画面、メール、翻訳、テストがすでに書かれた状態が欲しいなら、SaaS スターターキットを使ってください。Cove Stack はその中間にあり、Better Auth と Drizzle がつながっていて、それ以外は何もありません。"
+    answer: "すべてのレイヤーを自分で選びたいなら、公式の CLI である npx @tanstack/cli@latest create を使ってください。パッケージマネージャーと、Tailwind CSS や ESLint などのアドオンを尋ねてくれます。ログイン、課金、管理画面、メール、翻訳、テストがすでに書かれた状態が欲しいなら、SaaS スターターキットを使ってください。Cove Stack はその中間にあり、Better Auth と Drizzle が組み込まれていて、それ以外は何もありません。"
   - question: 無料の TanStack Start ボイラープレートはありますか？
     answer: "はい。2026年9月まで TanStarter として公開されていた Cove Stack は、Better Auth、Drizzle、PostgreSQL、shadcn/ui を備えたパブリックドメインの TanStack Start テンプレートです。プロジェクトは GitHub テンプレートから作るか、pnpm create cove で作成します。課金、メール、翻訳、管理画面は意図的に含まれていません。Open SaaS も MIT ライセンスで無料ですが、TanStack Start ではなく Wasp フレームワークで作られています。"
   - question: TanStarter はどうなったのですか？
-    answer: "無料の TanStarter テンプレートは 2026年9月に Cove Stack に改名され、以前の GitHub のアドレスはそちらにリダイレクトされます。作者は、その名前が無関係の商用ボイラープレートと共有されるようになったためだと説明しています。その製品、つまり tanstarter.dev の TanStarter は、D1 と Better Auth を備え、決済に Stripe、Creem、Waffo Pancake を使う、Cloudflare Workers 向けの有料 TanStack Start キットです。"
+    answer: "無料の TanStarter テンプレートは 2026年9月に Cove Stack に改名され、以前の GitHub のアドレスはそちらにリダイレクトされます。作者は、無関係の商用ボイラープレートが同じ名前を使うようになったためだと説明しています。その製品、つまり tanstarter.dev の TanStarter は、D1 と Better Auth を備え、決済に Stripe、Creem、Waffo Pancake を使う、Cloudflare Workers 向けの有料 TanStack Start キットです。"
   - question: Open SaaS は TanStack Start で作られていますか？
-    answer: "いいえ。Open SaaS は Wasp で動きます。Wasp は、ブラウザ側で React と React Router を、サーバー側で Node.js と Prisma、PostgreSQL を使うフルスタックフレームワークです。Wasp はデータ取得のために TanStack Query をラップしており、関係する TanStack のライブラリはそれだけです。"
+    answer: "いいえ。Open SaaS は Wasp で動きます。Wasp は、ブラウザー側で React と React Router を、サーバー側で Node.js と Prisma、PostgreSQL を使うフルスタックフレームワークです。Wasp はデータ取得のために TanStack Query をラップしており、関係する TanStack のライブラリはそれだけです。"
   - question: Cloudflare Workers にデプロイできる TanStack Start スターターキットはどれですか？
     answer: "TanStarter と SaaSy Land は、D1 を使う Cloudflare Workers 向けに作られています。MakerKit の Supabase 版には Cloudflare のガイドがあり、MakerKit は別の Cloudflare キットを発表していますが、2026年11月17日時点では近日公開と表示されていました。supastarter の TanStack Start 版は、Vercel、Netlify、Railway などの Node ホストをドキュメントに記載しています。{generation, select, available {SaaSy Land の CLI は現在、Cloudflare Workers 向けのプロジェクトを生成します。} other {SaaSy Land 自身のサイトは現在 Worker 上で動いています。Workers 向けのプロジェクト生成は、今後のリリースでプロジェクト生成とともに提供予定です。}}"
   - question: TanStack Start の SaaS スターターキットの価格はどれくらいですか？
@@ -30,8 +30,8 @@ faq:
     answer: "有料キットにはどれも Playwright の E2E テストと Vitest が含まれ、Cove Stack にはサンプルのテストが付いています。それ以外のキットで、下回るとマージを失敗させるカバレッジのしきい値をドキュメントに記載しているものはありません。SaaSy Land の公開ソースは、{testFiles, number} 個のテストファイルにわたり、ステートメント、分岐、関数、行のカバレッジが {coverageThreshold, number}% を下回るとマージを失敗させます。"
   - question: チームを扱う B2B SaaS に最適な TanStack Start キットはどれですか？
     answer: "MakerKit か supastarter です。どちらも組織、招待、ロール、シート単位の課金を、現在 TanStack Start キットに搭載しています。MakerKit は選択肢として行レベルセキュリティ付きの Supabase を加え、supastarter は 5 つの決済プロバイダーと独立したマーケティングアプリを加えます。SaaSy Land は現在シングルテナントで、マルチテナンシーは提供予定です。"
-  - question: TanStack Start のスターターキットをクライアントプロジェクトに使えますか？
-    answer: "ライセンスごとに異なるので、それぞれ確認してください。MakerKit はクライアントワークに Teams ライセンスを必要とし、ソースを受け取る各クライアントが自分の MakerKit ライセンスを持っている必要があります。supastarter のライセンスはクライアント向けの最終製品を認めており、料金ページでは Agency プランにクライアントプロジェクトが記載されています。TanStarter はクライアント向けの条件を公開していません。Cove Stack はパブリックドメイン、Open SaaS は MIT です。{generation, select, available {SaaSy Land の Agency ライセンスでは、生成したアプリケーションとそのソースを、制作対象のクライアントに納品できます。} other {SaaSy Land の Agency ライセンスはクライアント向けに作るアプリケーションを対象としており、それらはプロジェクト生成の提供後に生成できます。}}"
+  - question: TanStack Start のスターターキットをクライアント案件に使えますか？
+    answer: "ライセンスごとに異なるので、それぞれ確認してください。MakerKit はクライアント案件に Teams ライセンスを必要とし、ソースを受け取る各クライアントが自分の MakerKit ライセンスを持っている必要があります。supastarter のライセンスはクライアント向けの最終製品を認めており、料金ページでは Agency プランにクライアント案件が記載されています。TanStarter はクライアント向けの条件を公開していません。Cove Stack はパブリックドメイン、Open SaaS は MIT です。{generation, select, available {SaaSy Land の Agency ライセンスでは、生成したアプリケーションとそのソースを、制作対象のクライアントに納品できます。} other {SaaSy Land の Agency ライセンスはクライアント向けに作るアプリケーションを対象としており、それらはプロジェクト生成の提供後に生成できます。}}"
   - question: SaaSy Land は現在 TanStack Start のプロジェクトを生成できますか？
     answer: "{generation, select, available {はい。{initCommand} は、コンフィギュレーターで選択できるオプションから、Cloudflare Workers 向けの TanStack Start プロジェクトを、テストとドキュメント付きの編集可能なソースとして書き出します。課金とその他のオプションは提供予定です。} other {まだできません。CLI はベータ版で、現在はライセンスを有効化します。プロジェクト生成は今後のリリースで提供予定で、まずはコンフィギュレーターで選択できるオプションから始まります。それまでは、Polar の課金を含む saasyland.com の全ソースが MIT ライセンスで公開されているので、ジェネレーターがプロジェクトを書き出す元になるコードを読めます。}}"
 ---
@@ -53,21 +53,21 @@ _最終確認日：2026年11月17日。ほかのキットに関する記述は�
 
 ## 結論から
 
-チーム、シート課金、管理画面を初日から備えた TanStack Start の SaaS を今週始める必要があるなら、成熟した有料の選択肢は **MakerKit** と **supastarter** です。同じライセンスで Supabase や Next.js も使いたいなら MakerKit が、5 つの決済プロバイダーと、アプリとは別にデプロイするマーケティングサイトが欲しいなら supastarter が合っています。
+チーム、シート単位の課金、管理画面を初日から備えた TanStack Start の SaaS を今週始める必要があるなら、成熟した有料の選択肢は **MakerKit** と **supastarter** です。同じライセンスで Supabase や Next.js も使いたいなら MakerKit が、5 つの決済プロバイダーと、アプリとは別にデプロイするマーケティングサイトが欲しいなら supastarter が合っています。
 
 **Cloudflare Workers** にデプロイするなら、現在それ向けに作られている有料キットの中で定価が最も安いのは **TanStarter**（tanstarter.dev）です。
 
-無料で小さなものが欲しいなら、以前 TanStarter と呼ばれていたテンプレートである **Cove Stack** が、TanStack Start、Better Auth、Drizzle をつなぎ合わせてくれます。削除しなければならないものは何もありません。
+無料で小さなものが欲しいなら、以前 TanStarter と呼ばれていたテンプレートである **Cove Stack** が、TanStack Start、Better Auth、Drizzle をつなぎ合わせてくれます。削除しなければならないものは何も入っていません。
 
 **Open SaaS** は無料で機能も揃っていますが、TanStack Start ではなく Wasp で作られています。
 
-**SaaSy Land** は、Cloudflare Workers 上で動き、<RepositoryFact name="coverageThreshold" />% のカバレッジゲートを満たし、<RepositoryFact name="languages" /> 言語に翻訳された本番の TanStack Start アプリを、決める前に隅々まで読みたい場合の選択肢です。CLI はベータ版で、コンフィギュレーターで選択できるオプションからプロジェクトを生成するので、購入する前に SaaSy Land の現状を説明したセクションを読んでください。
+Cloudflare Workers 上で動き、<RepositoryFact name="coverageThreshold" />% のカバレッジゲートを満たし、<RepositoryFact name="languages" /> 言語に翻訳された本番の TanStack Start アプリを、決める前に隅々まで読みたいなら、**SaaSy Land** が向いています。CLI はベータ版で、コンフィギュレーターで選択できるオプションからプロジェクトを生成するので、購入する前に SaaSy Land の現状を説明したセクションを読んでください。
 
 ## 検索結果を紛らわしくしている 2 つの名前
 
 **TanStarter は今では 2 つの別々の製品を指します。** 多くの TanStack Start プロジェクトの出発点になった、無料でパブリックドメインのテンプレートは、TanStarter として公開されていました。2026年9月、作者はこれを **Cove Stack** に改名しました。古い名前が「is now shared with a growing, unaffiliated product that is commercially offered as a SaaS boilerplate」（SaaS ボイラープレートとして商用提供されている、成長中の無関係な製品と共有されるようになった）からです。その製品が tanstarter.dev の **TanStarter** で、Cloudflare Workers 向けの有料キットです。ここでは両方を現在の名前で比較しており、古い GitHub のリンクは Cove Stack にリダイレクトされます。
 
-**Open SaaS は TanStack Start のキットではありません。** 無料の SaaS ボイラープレートの一覧には必ず登場するので、この比較にも含めていますが、Wasp フレームワークで動いています。ブラウザ側は React と React Router、サーバー側は Node.js で、その下に Prisma と PostgreSQL があります。Wasp は TanStack Query を独自の `useQuery` でラップしており、混乱の原因はそこにあります。TanStack Start を選んだのであれば、Open SaaS は別のキットというより、別の決断です。
+**Open SaaS は TanStack Start のキットではありません。** 無料の SaaS ボイラープレートの一覧には必ず登場するので、この比較にも含めていますが、Wasp フレームワークで動いています。ブラウザー側は React と React Router、サーバー側は Node.js で、その下に Prisma と PostgreSQL があります。Wasp は TanStack Query を独自の `useQuery` でラップしており、混乱の原因はそこにあります。TanStack Start を選んだのであれば、Open SaaS はキット選びの候補ではなく、そもそも別の判断になります。
 
 **MakerKit と supastarter は、Next.js と並べて TanStack Start を販売しています。** MakerKit のライセンスは Supabase、Drizzle、Prisma というデータレイヤーごとに販売され、そのキットの Next.js 版と TanStack Start 版の両方が含まれます。Supabase のライセンスには React Router 版も加わります。supastarter の購入は 1 つのフレームワークが対象なので、TanStack Start 版は Next.js 版や Nuxt 版とは別に購入します。
 
@@ -75,22 +75,22 @@ _最終確認日：2026年11月17日。ほかのキットに関する記述は�
 
 TanStack 自身の CLI もプロジェクトを作成します。クイックスタートのページには `npx @tanstack/cli@latest create` が載っており、このコマンドはパッケージマネージャーと「optional add-ons like Tailwind CSS and ESLint」（Tailwind CSS や ESLint などの任意のアドオン）を尋ねます。ドキュメントには、Clerk や Supabase などのインテグレーションのサンプルプロジェクトへのリンクもあります。すべてのレイヤーを自分で選んでつなぎたいなら、これが正しい出発点です。Cove Stack は同じ考え方をもう一歩進めたもので、認証とデータベースがすでに接続されています。
 
-SaaS スターターキットが担うのは、その後に続くレイヤーです。メールアドレスの確認と二段階認証を備えたサインイン、課金とその Webhook、管理画面、トランザクションメール、翻訳、そしてそれらすべてが動き続けるよう守るテストです。この比較の残りで扱うのは、そうしたレイヤーです。
+SaaS スターターキットが担うのは、その後に続くレイヤーです。メールアドレスの確認と二段階認証を備えたログイン、課金とその Webhook、管理画面、トランザクションメール、翻訳、そしてそれらすべてが動き続けるよう守るテストです。この比較の残りで扱うのは、そうしたレイヤーです。
 
 ## 価格、ライセンス、アップデート
 
-| キット      | 価格（一回払い）                                                                                           | ライセンス                                                                                   | 受け取るもの                                                                     | アップデートの届き方                                                             |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| MakerKit    | Pro $349、Teams $649、データレイヤーごと。2026年11月17日には $226.85 と $421.85 で表示                     | Pro：開発者 1 人、クライアントワーク不可。Teams：最大 5 人。各クライアントにライセンスが必要 | プライベートな GitHub リポジトリ（Turborepo のモノレポ）への招待                 | 無期限。プライベートな git の upstream からマージ                                |
-| supastarter | Solo $349、Startup $799、Agency $1,499、フレームワークごと                                                 | 開発者 1、5、10 シート。クライアントプロジェクトは Agency                                    | プライベートな GitHub リポジトリへの招待。`npx supastarter new` がそれをクローン | 無期限。プライベートな git の upstream から pull してリベース                    |
-| TanStarter  | $199、2026年11月17日には $139 で表示                                                                       | プロジェクト数無制限。シートやクライアントに関する条件は公開なし                             | プライベートな GitHub リポジトリへの招待と、MkImage テンプレート                 | 無期限。プライベートな git の upstream からマージ                                |
-| Cove Stack  | 無料                                                                                                       | The Unlicense：パブリックドメイン                                                            | GitHub テンプレート、または `pnpm create cove`                                   | 依存関係のバージョンを固定。エージェントスキルがプロジェクトをテンプレートと比較 |
-| Open SaaS   | 無料                                                                                                       | MIT                                                                                          | `wasp new -t saas` で作るテンプレートのコピー                                    | ドキュメントはセットアップ後のアップデートを勧めていない                         |
-| SaaSy Land  | Core <TierPrice tier="core" />、Complete <TierPrice tier="complete" />、Agency <TierPrice tier="agency" /> | シートではなく端末数で数える商用 CLI ライセンス。Agency ではクライアントプロジェクトが加わる | CLI、ライセンスキー、そして CLI が生成するソース                                 | 基本コードの無期限アップデート。CLI のアップデートコマンドは提供予定             |
+| キット      | 価格（一回払い）                                                                                           | ライセンス                                                                                 | 受け取るもの                                                                     | アップデートの届き方                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| MakerKit    | Pro $349、Teams $649、データレイヤーごと。2026年11月17日には $226.85 と $421.85 で表示                     | Pro：開発者 1 人、クライアント案件不可。Teams：最大 5 人。各クライアントにライセンスが必要 | プライベートな GitHub リポジトリ（Turborepo のモノレポ）への招待                 | 無期限。プライベートな git の upstream からマージ                                |
+| supastarter | Solo $349、Startup $799、Agency $1,499、フレームワークごと                                                 | 開発者 1、5、10 シート。クライアント案件は Agency                                          | プライベートな GitHub リポジトリへの招待。`npx supastarter new` がそれをクローン | 無期限。プライベートな git の upstream から pull してリベース                    |
+| TanStarter  | $199、2026年11月17日には $139 で表示                                                                       | プロジェクト数無制限。シートやクライアントに関する条件は公開なし                           | プライベートな GitHub リポジトリへの招待と、MkImage テンプレート                 | 無期限。プライベートな git の upstream からマージ                                |
+| Cove Stack  | 無料                                                                                                       | The Unlicense：パブリックドメイン                                                          | GitHub テンプレート、または `pnpm create cove`                                   | 依存関係のバージョンを固定。エージェントスキルがプロジェクトをテンプレートと比較 |
+| Open SaaS   | 無料                                                                                                       | MIT                                                                                        | `wasp new -t saas` で作るテンプレートのコピー                                    | ドキュメントはセットアップ後のアップデートを勧めていない                         |
+| SaaSy Land  | Core <TierPrice tier="core" />、Complete <TierPrice tier="complete" />、Agency <TierPrice tier="agency" /> | シートではなく端末数で数える商用 CLI ライセンス。Agency ではクライアント案件が加わる       | CLI、ライセンスキー、そして CLI が生成するソース                                 | コアの無期限アップデート。CLI のアップデートコマンドは提供予定                   |
 
 この表では、価格よりも重要な列が 2 つあります。
 
-**ライセンスが何を数えるか。** MakerKit の Pro ライセンスは開発者 1 人が対象で、クライアントワークはできません。Teams は最大 5 人が対象で、コードを受け取る各クライアントが自分の MakerKit ライセンスを持っている場合に限り、クライアントワークを認めています。supastarter は開発者のシートを 1、5、10 で数え、Agency プランにクライアントプロジェクトを記載しています。TanStarter のページはプロジェクト数無制限と無期限アップデートを約束していますが、サイト上でそれ以上のライセンス条件は見つかりませんでした。SaaSy Land は人ではなく端末を数えます。1 つのキーで同時に <ActivationLimit tier="core" /> 台、<ActivationLimit tier="complete" /> 台、または <ActivationLimit tier="agency" /> 台の端末で CLI を実行でき、Core と Complete は自社製品が対象で、Agency ではクライアントプロジェクトが加わります。全文は[ライセンス](/licence)にあります。
+**ライセンスが何を数えるか。** MakerKit の Pro ライセンスは開発者 1 人が対象で、クライアント案件には使えません。Teams は最大 5 人が対象で、コードを受け取る各クライアントが自分の MakerKit ライセンスを持っている場合に限り、クライアント案件を認めています。supastarter は開発者のシートを 1、5、10 で数え、Agency プランにクライアント案件を記載しています。TanStarter のページはプロジェクト数無制限と無期限アップデートを約束していますが、サイト上でそれ以上のライセンス条件は見つかりませんでした。SaaSy Land は人ではなく端末を数えます。1 つのキーで同時に <ActivationLimit tier="core" /> 台、<ActivationLimit tier="complete" /> 台、または <ActivationLimit tier="agency" /> 台の端末で CLI を実行でき、Core と Complete は自社製品が対象で、Agency ではクライアント案件が加わります。条件の全文は[ライセンス](/licence)のページにあります。
 
 **アップデートの届き方。** ここで取り上げるほかの有料キットは、どれも同じ方法でアップデートを届けます。プライベートリポジトリを git のリモートとして追加し、それを自分のプロジェクトにマージまたはリベースします。カスタマイズするまではうまく機能しますが、その後はすべてのアップデートが自分の変更とのマージになり、supastarter のアップデートガイドもそれを「you will have to resolve merge conflicts」（マージのコンフリクトを解決する必要がある）とはっきり書いています。Open SaaS は反対の立場で、そもそもアップデートしないよう勧めています。SaaSy Land の CLI は、生成したモジュールに対する差分のために `update` コマンドを用意していますが、まだ利用できません。
 
@@ -115,26 +115,26 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 
 | キット      | 課金                                                                           | 対応言語                                                          | テスト                                                                                                                                                                                | 管理画面                                                                                                                               |
 | ----------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| MakerKit    | Stripe または Polar。Supabase 版は Stripe。シート課金と従量課金                | use-intl、デフォルトで有効なのは英語                              | Playwright の E2E テストとパッケージごとの Vitest。リポジトリ全体のカバレッジスクリプトはなし                                                                                         | ユーザー、組織、サブスクリプション、なりすまし                                                                                         |
+| MakerKit    | Stripe または Polar。Supabase 版は Stripe。シート単位の課金と従量課金          | use-intl、デフォルトで有効なのは英語                              | Playwright の E2E テストとパッケージごとの Vitest。リポジトリ全体のカバレッジスクリプトはなし                                                                                         | ユーザー、組織、サブスクリプション、代理ログイン                                                                                       |
 | supastarter | Stripe、Lemon Squeezy、Polar、Creem、Dodo Payments                             | 同梱、言語スイッチャー付き                                        | ローカルで実行する Playwright の E2E テストと Vitest。カバレッジのしきい値の記載なし                                                                                                  | ユーザーと組織、アカウント停止                                                                                                         |
 | TanStarter  | Stripe、Creem、Waffo Pancake                                                   | Paraglide JS：英語と中国語                                        | Vitest、Playwright、Worker のスモークテストスイート、決済サンドボックスのスイート。カバレッジのしきい値の記載なし                                                                     | ユーザー、ロール、アカウント停止                                                                                                       |
 | Cove Stack  | なし                                                                           | なし                                                              | Vitest と Playwright のサンプルテスト。「there is no coverage target」（カバレッジの目標はない）                                                                                      | なし                                                                                                                                   |
 | Open SaaS   | Stripe、Lemon Squeezy、Polar、Paddle                                           | なし                                                              | Playwright の E2E テスト                                                                                                                                                              | ユーザーとアナリティクスのダッシュボード                                                                                               |
 | SaaSy Land  | このサイトは Polar で稼働。2026年11月22日時点で CLI は課金を生成していなかった | use-intl、<RepositoryFact name="languages" /> 言語、CI でチェック | <RepositoryFact name="coverageThreshold" />% のゲートで守られた <RepositoryFact name="testFiles" /> 個のテストファイルと、<RepositoryFact name="e2eSpecs" /> 個の Playwright スペック | このサイト：ダッシュボード、製品、注文、コース、ニュースレター、ユーザー、設定。生成されるプロジェクト：ダッシュボード、ユーザー、設定 |
 
-**認証。** 最も充実しているのは MakerKit と supastarter で、パスワード、マジックリンク、パスキー、OAuth、二段階認証に加え、組織、招待、ロール、スーパー管理者、なりすましを備えています。TanStarter はメールとパスワード、Google サインイン、管理者とユーザーのロールを搭載しています。Cove Stack はメールとパスワードで、GitHub と Google をオプションで使えます。Open SaaS は Wasp 独自の認証を使い、メールでのサインインが有効で、Google、GitHub、Discord はすぐに有効化できる状態です。SaaSy Land のサイトは Better Auth で、メールアドレスの確認、パスワードのリセット、メールアドレスの変更、GitHub と Google のサインイン、ロール、バックアップコード付きの二段階認証を動かしています。組織はまだなく、マルチテナンシーは提供予定です。
+**認証。** 最も充実しているのは MakerKit と supastarter で、パスワード、マジックリンク、パスキー、OAuth、二段階認証に加え、組織、招待、ロール、スーパー管理者、代理ログインを備えています。TanStarter はメールとパスワード、Google でのログイン、管理者とユーザーのロールを搭載しています。Cove Stack はメールとパスワードで、GitHub と Google をオプションで使えます。Open SaaS は Wasp 独自の認証を使い、メールでのログインが有効で、Google、GitHub、Discord はすぐに有効化できる状態です。SaaSy Land のサイトは Better Auth を使い、メールアドレスの確認、パスワードのリセット、メールアドレスの変更、GitHub と Google でのログイン、ロール、バックアップコード付きの二段階認証を備えています。組織はまだなく、マルチテナンシーは提供予定です。
 
-**課金。** 最も多くのプロバイダーに対応しているのは supastarter で、マーチャント・オブ・レコードの Creem と Dodo Payments も含まれます。MakerKit の TanStack Start キットは、Drizzle 版と Prisma 版で Stripe または Polar、Supabase 版で Stripe に対応し、シート課金と従量課金のプランを扱えます。TanStarter は Stripe、Creem、Waffo Pancake に、Open SaaS は Stripe、Lemon Squeezy、Polar、Paddle に対応しています。Cove Stack は課金を利用者に任せています。SaaSy Land 自身のサイトは、チェックアウトと Webhook を含めて Polar で決済を受け付けており、そのコードは公開されています。生成されるプロジェクトの課金は提供予定です。現在の CLI は、課金なしでプロジェクトを書き出します。
+**課金。** 最も多くのプロバイダーに対応しているのは supastarter で、マーチャント・オブ・レコードの Creem と Dodo Payments も含まれます。MakerKit の TanStack Start キットは、Drizzle 版と Prisma 版で Stripe または Polar、Supabase 版で Stripe に対応し、シート単位の課金と従量課金のプランを扱えます。TanStarter は Stripe、Creem、Waffo Pancake に、Open SaaS は Stripe、Lemon Squeezy、Polar、Paddle に対応しています。Cove Stack は課金を利用者に任せています。SaaSy Land 自身のサイトは、決済画面と Webhook を含めて Polar で決済を受け付けており、そのコードは公開されています。生成されるプロジェクトの課金は提供予定です。現在の CLI は、課金なしでプロジェクトを書き出します。
 
 **対応言語。** TanStarter は Paraglide JS で英語と中国語を搭載し、supastarter は翻訳と言語スイッチャーを含み、MakerKit の TanStack Start キットは use-intl を使い、デフォルトで英語が有効になっています。SaaSy Land は use-intl で <RepositoryFact name="languages" /> 言語に対応し、ドキュメントもそのすべての言語で書かれており、キーが欠けていたり翻訳が壊れていたりすると、チェックが CI を失敗させます。Cove Stack と Open SaaS には翻訳がありません。
 
-**テスト。** ここで取り上げる有料キットにはどれも、Playwright の E2E テストと Vitest があります。違うのは、テストされていないコードのマージを止めるものがあるかどうかです。MakerKit のテストガイドには「no repo-wide (root) test:unit:coverage script」（リポジトリ全体で使うルートの test:unit:coverage スクリプトはない）とあります。supastarter は Playwright のスイートを、プルリクエストの CI ではなくローカルで実行します。TanStarter はユニット、ブラウザ、Worker のスモーク、実際の決済サンドボックスのスイートを記載しており、これはほとんどのキットより多いものの、カバレッジのしきい値は示していません。Cove Stack のエージェントガイドには「there is no coverage target」（カバレッジの目標はない）とあり、Open SaaS はユニットテストのない Playwright のスイートを提供しています。SaaSy Land の `vite.config.ts` はステートメント、分岐、関数、行に <RepositoryFact name="coverageThreshold" />% を設定しており、それを下回るとマージが失敗します。その仕組みは[テストのドキュメント](/docs/tooling/testing)で説明しています。
+**テスト。** ここで取り上げる有料キットにはどれも、Playwright の E2E テストと Vitest があります。違うのは、テストされていないコードのマージを止めるものがあるかどうかです。MakerKit のテストガイドには「no repo-wide (root) test:unit:coverage script」（リポジトリ全体で使うルートの test:unit:coverage スクリプトはない）とあります。supastarter は Playwright のスイートを、プルリクエストの CI ではなくローカルで実行します。TanStarter はユニット、ブラウザー、Worker のスモーク、実際の決済サンドボックスのスイートを記載しており、これはほとんどのキットより多いものの、カバレッジのしきい値は示していません。Cove Stack のエージェントガイドには「there is no coverage target」（カバレッジの目標はない）とあり、Open SaaS はユニットテストのない Playwright のスイートを提供しています。SaaSy Land の `vite.config.ts` はステートメント、分岐、関数、行に <RepositoryFact name="coverageThreshold" />% を設定しており、それを下回るとマージが失敗します。その仕組みは[テストのドキュメント](/docs/tooling/testing)で説明しています。
 
-**管理画面。** Cove Stack 以外のキットにはすべて管理画面があります。MakerKit と supastarter の管理画面はユーザーと組織を管理し、MakerKit のものにはサブスクリプションとなりすましも加わります。TanStarter の管理画面はユーザー、ロール、アカウント停止を管理し、Open SaaS にはユーザーとアナリティクスのダッシュボードがあります。SaaSy Land 自身の管理画面には、製品や注文からコース、ニュースレターまで <RepositoryFact name="adminSections" /> のセクションがあります。生成されるプロジェクトの管理画面にあるのは、ダッシュボード、操作付きのユーザーテーブル、設定です。
+**管理画面。** Cove Stack 以外のキットにはすべて管理画面があります。MakerKit と supastarter の管理画面はユーザーと組織を管理し、MakerKit のものにはサブスクリプションと代理ログインも加わります。TanStarter の管理画面はユーザー、ロール、アカウント停止を管理し、Open SaaS にはユーザーとアナリティクスのダッシュボードがあります。SaaSy Land 自身の管理画面には、製品や注文からコース、ニュースレターまで <RepositoryFact name="adminSections" /> のセクションがあります。生成されるプロジェクトの管理画面にあるのは、ダッシュボード、操作付きのユーザーテーブル、設定です。
 
 ## ドキュメントとコーディングエージェント
 
-6 つすべてが、サインインなしでドキュメントを公開しています。最も大規模なのは MakerKit で、ホームページには Next.js Supabase キットについて「alone has more than 170 pages」（それだけで 170 ページを超える）と書かれており、TanStack Start の各版にもそれぞれのドキュメントがあります。supastarter の TanStack Start 版のドキュメントは、セットアップ、決済、組織、デプロイ、エージェントスキルを扱い、zip でダウンロードできます。TanStarter には Cloudflare のセットアップ、インテグレーション、CLI のためのドキュメントサイトがあり、Open SaaS には Astro Starlight で作られたドキュメントサイトがあります。Cove Stack は README と一連のエージェントガイドで自らを説明しています。SaaSy Land の[ドキュメント](/docs)は <RepositoryFact name="languages" /> 言語で公開されており、値をコードから出力しているので、ドキュメントのページにある数値が、説明しているコードとずれることはありません。
+6 つすべてが、ログインなしで読めるドキュメントを公開しています。最も大規模なのは MakerKit で、ホームページには Next.js Supabase キットについて「alone has more than 170 pages」（それだけで 170 ページを超える）と書かれており、TanStack Start の各版にもそれぞれのドキュメントがあります。supastarter の TanStack Start 版のドキュメントは、セットアップ、決済、組織、デプロイ、エージェントスキルを扱い、zip でダウンロードできます。TanStarter には Cloudflare のセットアップ、インテグレーション、CLI のためのドキュメントサイトがあり、Open SaaS には Astro Starlight で作られたドキュメントサイトがあります。Cove Stack は README と一連のエージェントガイドで自らを説明しています。SaaSy Land の[ドキュメント](/docs)は <RepositoryFact name="languages" /> 言語で公開されており、値をコードから出力しているので、ドキュメントのページにある数値が、説明しているコードとずれることはありません。
 
 コーディングエージェント向けには、MakerKit、supastarter、Open SaaS、Cove Stack のすべてがエージェントスキル付きの `AGENTS.md` を同梱しており、MakerKit はさらに MCP サーバーを提供しています。SaaSy Land は `AGENTS.md` を同梱し、TanStack、Better Auth、Cloudflare、Polar、Resend のベンダースキルのバージョンを固定しています。指示よりもチェックのほうが重要な理由は、[AI コーディングエージェントに向けたリポジトリの準備](/blog/ai-coding-agents-repository-readiness)で書きました。
 
@@ -142,23 +142,23 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 
 これは私たち自身の製品なので、手に入るものと手に入らないものを正確に説明します。
 
-**このサイト自身のコード。** saasyland.com のソースは MIT ライセンスで公開されています。Cloudflare Worker 上の完成した TanStack Start アプリケーションで、Drizzle 経由の D1、KV と R2、Better Auth、Polar のチェックアウトと Webhook、Resend、<RepositoryFact name="languages" /> 言語の use-intl、Fumadocs を備え、上で述べたカバレッジゲートを満たしています。お金を使う前にその全行を読めます。ここで取り上げるほかの有料キットで、自社のコードについてそれを提供しているものはありません。
+**このサイト自身のコード。** saasyland.com のソースは MIT ライセンスで公開されています。Cloudflare Worker 上の完成した TanStack Start アプリケーションで、Drizzle 経由の D1、KV と R2、Better Auth、Polar の決済画面と Webhook、Resend、<RepositoryFact name="languages" /> 言語の use-intl、Fumadocs を備え、上で述べたカバレッジゲートを満たしています。お金を使う前にその全行を読めます。ここで取り上げるほかの有料キットで、自社のコードについてそれを提供しているものはありません。
 
 **購入する CLI。** ライセンスで購入するのはプロプライエタリな `saasyland` CLI で、npm の <RepositoryFact name="cliReleaseChannel" /> タグから実行します。キーを使う端末の有効化、表示、解放ができ、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。現時点では、Cloudflare Workers 上のモノリス構成で React を使う TanStack Start、Drizzle を使う D1 上の SQLite、Better Auth または認証なし、Resend、MDX のコンテンツです。それ以外のオプションは、ライセンスが確認される前にコード <RepositoryFact name="cliExitNotAvailable" /> で終了します。課金、Postgres、マルチテナンシー、ほかのフレームワーク、ほかのホストは提供予定です。現在動作するものは [CLI のドキュメント](/docs/cli)に記載しています。
 
-**プラン。** <TierPrice tier="core" /> の Core は、基本コードの無期限アップデートが付いた CLI です。<TierPrice tier="complete" /> の Complete は、優先サポートを今すぐ追加し、reactprojects.com と angularprojects.com への無期限の無料アクセス、収録中の動画コース、モジュールごとのコード解説を提供され次第追加します。<TierPrice tier="agency" /> の Agency は、<RepositoryFact name="callMinutes" /> 分のアーキテクチャ相談とクライアントプロジェクトを今すぐ追加し、チーム席、プライベートな Discord チャンネル、Figma ファイルを提供され次第追加します。各料金カードには、今すぐ使えるものと提供予定のものが示されています。購入後に使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。何が利用にあたるかは[返金条件](/refunds)に記載しています。
+**プラン。** <TierPrice tier="core" /> の Core は、コアの無期限アップデートが付いた CLI です。<TierPrice tier="complete" /> の Complete では、いま優先サポートが加わり、reactprojects.com と angularprojects.com への無期限の無料アクセス、収録中の動画コース、モジュールごとのコード解説は提供され次第加わります。<TierPrice tier="agency" /> の Agency では、いま <RepositoryFact name="callMinutes" /> 分のアーキテクチャ相談とクライアント案件が加わり、チーム用シート、プライベートな Discord チャンネル、Figma ファイルは提供され次第加わります。各料金カードには、今すぐ使えるものと提供予定のものが示されています。購入後に使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。何が使用にあたるかは[返金条件](/refunds)に記載しています。
 
 ## どの TanStack Start スターターキットを選ぶべきか
 
-**MakerKit を選ぶ**のは、最初のリリースでチーム、ロール、シート課金が必要な B2B SaaS を作る場合、行レベルセキュリティ付きの Supabase と pgTAP によるデータベーステストが欲しい場合、あるいは 1 つのライセンスで Next.js と TanStack Start を使いたい場合です。2022年からフルタイムでメンテナンスされており、MCP サーバーとエージェントスキルを同梱し、ドキュメントはここで取り上げる中で最も充実しています。ほかの誰かがコードに触れる場合や、クライアント向けに開発する場合は、Teams の予算を見込んでください。[MakerKit の代替](/blog/makerkit-alternative-for-engineers)では、SaaSy Land と詳しく比較しています。
+**MakerKit を選ぶ**のは、最初のリリースでチーム、ロール、シート単位の課金が必要な B2B SaaS を作る場合、行レベルセキュリティ付きの Supabase と pgTAP によるデータベーステストが欲しい場合、あるいは 1 つのライセンスで Next.js と TanStack Start を使いたい場合です。2022年からフルタイムでメンテナンスされており、MCP サーバーとエージェントスキルを同梱し、ドキュメントはここで取り上げる中で最も充実しています。ほかの誰かがコードに触れる場合や、クライアント向けに開発する場合は、Teams の予算を見込んでください。[MakerKit の代替](/blog/makerkit-alternative-for-engineers)では、SaaSy Land と詳しく比較しています。
 
 **supastarter を選ぶ**のは、決済プロバイダーの選択肢を最も広く持ちたい場合、マーケティングサイトとプロダクトのアプリを別々にデプロイしたい場合、あるいは OpenAPI ドキュメント付きの Hono と oRPC の API が欲しい場合です。シート単位のプランは開発者 10 人まであり、ホームページによれば 1,520 人の開発者に信頼されています。
 
-**TanStarter を選ぶ**のは、Cloudflare Workers にデプロイする場合、有料キットの中で最も安い定価を求める場合、Workers AI や fal.ai との AI 連携が欲しい場合、あるいは初日から英語と中国語が必要な場合です。条件が公開されていないので、クライアントワークに使う前に作者に確認してください。
+**TanStarter を選ぶ**のは、Cloudflare Workers にデプロイする場合、有料キットの中で最も安い定価を求める場合、Workers AI や fal.ai との AI 連携が欲しい場合、あるいは初日から英語と中国語が必要な場合です。条件が公開されていないので、クライアント案件に使う前に作者に確認してください。
 
-**Cove Stack を選ぶ**のは、TanStack Start、Better Auth、Drizzle、shadcn/ui がつながっていてそれ以外は何もない状態を、パブリックドメインのライセンスで手に入れたく、課金、メール、管理画面を自分で作ることに抵抗がない場合です。
+**Cove Stack を選ぶ**のは、TanStack Start、Better Auth、Drizzle、shadcn/ui がつながっていてそれ以外は何もない状態を、パブリックドメインのライセンスで手に入れたい場合、そして課金、メール、管理画面を自分で作ることに抵抗がない場合です。
 
-**Open SaaS を選ぶ**のは、決済、管理ダッシュボード、1 コマンドでのデプロイを備えた無料の MIT ライセンスのキットのほうがフレームワークよりも重要で、Wasp の README がベータ版と説明している Wasp を採用することに抵抗がない場合です。
+**Open SaaS を選ぶ**のは、フレームワークよりも、決済、管理ダッシュボード、1 コマンドでのデプロイを備えた無料の MIT ライセンスのキットであることを重視し、Wasp の README がベータ版と説明している Wasp を採用することに抵抗がない場合です。
 
 **SaaSy Land を選ぶ**のは、決める前に完成した本番アプリを読みたい場合、D1 を使う Cloudflare Workers がターゲットである場合、<RepositoryFact name="coverageThreshold" />% のカバレッジゲートと <RepositoryFact name="languages" /> 言語を、いつか到達したい目標ではなく出発点にしたい場合、そして開発者ではなく端末を数えるライセンスがチームに合っている場合です。今週生成するプロジェクトに課金、チーム、または別のホストが必要なら、選ばないでください。2026年11月22日時点でそれらのオプションはまだ提供予定で、上のキットはそれらを提供しています。
 
@@ -179,7 +179,7 @@ TanStarter と SaaSy Land は最初から Cloudflare Workers 向けに作られ�
 </Card>
 
 <Card title="AI コーディングエージェントのための SaaS スタックの選び方" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  あらゆる依存関係に使える 4 つの質問のテストを、このスタックにレイヤーごとに適用します。
+  どの依存関係にも使える 4 つの質問を、このスタックのレイヤーごとに当てはめます。
 </Card>
 
 </Cards>

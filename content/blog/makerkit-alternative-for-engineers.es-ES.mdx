@@ -58,7 +58,7 @@ Una comparación para ingenieros que tienen MakerKit en su lista de candidatos y
 2. Lo que puedes leer antes de pagar, en cada lado.
 3. Licencias: desarrolladores, dispositivos y clientes.
 4. Pruebas, destino de despliegue, idiomas y actualizaciones.
-5. Quién debería comprar MakerKit, y quién debería mirar SaaSy Land en su lugar.
+5. Quién debería comprar MakerKit, y quién debería fijarse en SaaSy Land.
 
 </Callout>
 
@@ -72,9 +72,9 @@ Si MakerKit está en tu lista de candidatos, estás mirando uno de los productos
 
 **Equipos y facturación por puesto en la primera versión.** Las cuentas personales y de equipo, las invitaciones y el control de acceso basado en roles están modelados en la base de datos. La facturación cubre planes de tarifa fija, por puesto y por uso con Stripe o Polar en las variantes de Drizzle y Prisma, y con Stripe en Supabase. El superadministrador puede ver usuarios, organizaciones y suscripciones, suplantar a un usuario y bloquear una cuenta. Si tu primer cliente es una empresa con diez puestos, todo eso ya está escrito.
 
-**Opciones, bajo una sola licencia.** Cada licencia se vende por capa de datos, Supabase, Drizzle o Prisma 7, e incluye ese kit tanto para Next.js como para TanStack Start; la licencia de Supabase añade React Router. La variante de Supabase impone el aislamiento entre tenants con la seguridad a nivel de fila de Postgres y lo prueba con pgTAP.
+**Opciones, bajo una sola licencia.** Cada licencia se vende por capa de datos, Supabase, Drizzle o Prisma 7, e incluye ese kit tanto para Next.js como para TanStack Start; la licencia de Supabase añade React Router. La variante de Supabase impone el aislamiento entre inquilinos con la seguridad a nivel de fila de Postgres y lo prueba con pgTAP.
 
-**Herramientas para agentes de programación.** Los kits incluyen `AGENTS.md`, `CLAUDE.md`, skills de Claude Code como `/reviewer` y `/bug-hunt`, y un servidor MCP; el kit de Supabase añade `/rls-review`, que escribe ataques entre tenants como pruebas de pgTAP y las ejecuta.
+**Herramientas para agentes de programación.** Los kits incluyen `AGENTS.md`, `CLAUDE.md`, skills de Claude Code como `/reviewer` y `/bug-hunt`, y un servidor MCP; el kit de Supabase añade `/rls-review`, que escribe ataques entre inquilinos como pruebas de pgTAP y las ejecuta.
 
 **Documentación.** La página de inicio de MakerKit dice que el kit de Next.js y Supabase «alone has more than 170 pages» (tiene por sí solo más de 170 páginas), y cada variante de TanStack Start tiene su propio conjunto completo.
 
@@ -93,7 +93,7 @@ Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia e
 | Dónde se ejecuta                    | Hosts de Node, con guías de Railway y Docker; hay un kit de Cloudflare anunciado                 | Cloudflare Workers con D1, KV y R2; Vercel y el autoalojamiento en camino                                                                                                                                                     |
 | Base de datos                       | PostgreSQL con Drizzle, Prisma 7 o Supabase                                                      | SQLite en D1 con Drizzle; Postgres y Prisma en camino                                                                                                                                                                         |
 | Autenticación                       | Better Auth o Supabase Auth: contraseña, enlace mágico, passkeys, OAuth y MFA                    | Better Auth: contraseña, inicio de sesión con GitHub y Google, dos factores con códigos de respaldo, roles                                                                                                                    |
-| Equipos                             | Cuentas personales y de equipo, invitaciones, control de acceso basado en roles                  | Un solo tenant; multitenancy en camino                                                                                                                                                                                        |
+| Equipos                             | Cuentas personales y de equipo, invitaciones, control de acceso basado en roles                  | Un solo inquilino; multiinquilino en camino                                                                                                                                                                                   |
 | Facturación                         | Stripe o Polar; Stripe en la variante de Supabase; por puesto y por uso                          | Este sitio usa Polar; la CLI no generaba la facturación el 22 de noviembre de 2026                                                                                                                                            |
 | Idiomas                             | use-intl, con el inglés activado por defecto                                                     | use-intl, <RepositoryFact name="languages" /> idiomas, comprobados en CI                                                                                                                                                      |
 | Pruebas                             | End-to-end con Playwright y Vitest por paquete; sin script de cobertura para todo el repositorio | Un umbral del <RepositoryFact name="coverageThreshold" /> % sobre <RepositoryFact name="testFiles" /> archivos de prueba, y <RepositoryFact name="e2eSpecs" /> suites de Playwright                                           |
@@ -107,9 +107,9 @@ Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia e
 
 Esta es la diferencia a la que se refiere el título, y es una diferencia de naturaleza, no de grado.
 
-Los kits de pago de MakerKit viven en repositorios privados de GitHub. Recibes una invitación después del pago, y la licencia prohíbe publicar el código bajo una licencia de código abierto o hacerlo «publicly available in any form» (disponible públicamente de cualquier forma). Antes de comprar, puedes leer la documentación, probar la demo y clonar **MakerKit Lite**, que es gratuito, tiene licencia MIT y tiene «the same Turborepo structure and conventions as the paid kits, without billing, teams, or the admin panel» (la misma estructura de Turborepo y las mismas convenciones que los kits de pago, sin facturación, equipos ni panel de administración). Es una muestra justa de las convenciones. No es el código por el que vas a pagar, y MakerKit no ofrece reembolsos en las compras de código fuente, así que decides basándote en la muestra.
+Los kits de pago de MakerKit están en repositorios privados de GitHub. Recibes una invitación después del pago, y la licencia prohíbe publicar el código bajo una licencia de código abierto o hacerlo «publicly available in any form» (disponible públicamente de cualquier forma). Antes de comprar, puedes leer la documentación, probar la demo y clonar **MakerKit Lite**, que es gratuito, tiene licencia MIT y tiene «the same Turborepo structure and conventions as the paid kits, without billing, teams, or the admin panel» (la misma estructura de Turborepo y las mismas convenciones que los kits de pago, sin facturación, equipos ni panel de administración). Es una muestra justa de las convenciones. No es el código por el que vas a pagar, y MakerKit no ofrece reembolsos en las compras de código fuente, así que decides basándote en la muestra.
 
-La CLI de SaaSy Land y sus plantillas también son propietarias. Lo que es público es todo lo demás: el código fuente de saasyland.com está bajo la licencia MIT, y es la aplicación completa, no una edición reducida. TanStack Start en un Cloudflare Worker, D1 a través de Drizzle, Better Auth con dos factores, la consola de administración, el área de clientes, el checkout y los webhooks de Polar, la API de licencias, React Email mediante Resend, la documentación en <RepositoryFact name="languages" /> idiomas y las pruebas que sostienen el umbral de cobertura. La CLI genera los proyectos a partir de ese mismo código: hoy, la plataforma, el inicio de sesión, el panel, los usuarios y los ajustes de la consola de administración, el resumen y los ajustes del área de clientes, el correo, y la documentación y el blog. El checkout de Polar, los webhooks y las páginas de licencias del área de clientes llegan con la facturación en la CLI. Puedes leerlo todo, ejecutarlo y decidir si querrías trabajar en él, y si compras y no has usado tu licencia, puedes obtener un reembolso completo en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />.
+La CLI de SaaSy Land y sus plantillas también son propietarias. Lo que es público es todo lo demás: el código fuente de saasyland.com está bajo la licencia MIT, y es la aplicación completa, no una edición reducida. TanStack Start en un Cloudflare Worker, D1 a través de Drizzle, Better Auth con dos factores, la consola de administración, el área de clientes, el pago y los webhooks de Polar, la API de licencias, React Email mediante Resend, la documentación en <RepositoryFact name="languages" /> idiomas y las pruebas que sostienen el umbral de cobertura. La CLI genera los proyectos a partir de ese mismo código: hoy, la plataforma, el inicio de sesión, el panel de control, los usuarios y los ajustes de la consola de administración, el resumen y los ajustes del área de clientes, el correo, y la documentación y el blog. El pago con Polar, los webhooks y las páginas de licencias del área de clientes llegan con la facturación en la CLI. Puedes leerlo todo, ejecutarlo y decidir si querrías trabajar en él, y si compras y no has usado tu licencia, puedes obtener un reembolso completo en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />.
 
 Si eres de los ingenieros que leen el código fuente antes de adoptar una dependencia, esa es otra forma de comprar un kit de inicio.
 
@@ -125,7 +125,7 @@ Para un desarrollador en solitario, la diferencia rara vez importa. Para un equi
 
 ## Pruebas: una suite de Playwright o un umbral en cada rama
 
-El kit de TanStack Start de MakerKit usa «Playwright for E2E tests in apps/e2e; Vitest for package-level unit tests» (Playwright para las pruebas E2E en apps/e2e y Vitest para las pruebas unitarias de cada paquete), y sus preguntas frecuentes dicen que la suite de Playwright cubre los flujos principales, «auth, billing, members, roles, admin impersonation» (autenticación, facturación, miembros, roles y suplantación desde la administración). La variante de Supabase añade pruebas de pgTAP que se ejecutan dentro de la base de datos. Eso es más de lo que tiene la mayor parte de la categoría, y las pruebas de pgTAP, en concreto, detectan los errores de aislamiento entre tenants que más importan en el software B2B.
+El kit de TanStack Start de MakerKit usa «Playwright for E2E tests in apps/e2e; Vitest for package-level unit tests» (Playwright para las pruebas E2E en apps/e2e y Vitest para las pruebas unitarias de cada paquete), y sus preguntas frecuentes dicen que la suite de Playwright cubre los flujos principales, «auth, billing, members, roles, admin impersonation» (autenticación, facturación, miembros, roles y suplantación desde la administración). La variante de Supabase añade pruebas de pgTAP que se ejecutan dentro de la base de datos. Eso es más de lo que tiene la mayor parte de la categoría, y las pruebas de pgTAP, en concreto, detectan los errores de aislamiento entre inquilinos que más importan en el software B2B.
 
 Lo que la documentación también dice es que «there is no repo-wide (root) test:unit:coverage script» (no hay ningún script test:unit:coverage en la raíz para todo el repositorio). Nada en la configuración documentada impide integrar una rama sin probar.
 
@@ -140,7 +140,7 @@ Esa es la diferencia aquí. El `vite.config.ts` de este repositorio contiene cua
       },
 ```
 
-Los cuatro son obligatorios, hoy sobre <RepositoryFact name="testFiles" /> archivos de prueba, junto a <RepositoryFact name="e2eSpecs" /> suites de Playwright que se ejecutan en Chromium y WebKit. Una suite end-to-end demuestra que funcionan los caminos para los que escribiste pruebas; un umbral de cobertura de ramas hace imposible integrar el camino de error que nadie probó, como el webhook con una firma incorrecta, la invitación caducada o la comprobación de permisos que devuelve false. Explicamos con más detalle por qué esto importa para los agentes de programación en [repositorios preparados para agentes de programación de IA](/blog/ai-coding-agents-repository-readiness).
+Los cuatro son obligatorios, hoy sobre <RepositoryFact name="testFiles" /> archivos de prueba, junto a <RepositoryFact name="e2eSpecs" /> suites de Playwright que se ejecutan en Chromium y WebKit. Una suite end-to-end demuestra que funcionan los caminos para los que escribiste pruebas; un umbral de cobertura de ramas hace imposible integrar el camino de error que nadie probó, como el webhook con una firma incorrecta, la invitación caducada o la comprobación de permisos que devuelve false. Explicamos con más detalle por qué esto importa para los agentes de programación en [repositorios preparados para agentes de programación con IA](/blog/ai-coding-agents-repository-readiness).
 
 ## Dónde se ejecuta: un host de Node o un Cloudflare Worker
 
@@ -166,18 +166,18 @@ Compra MakerKit si tu primera versión necesita equipos, roles y facturación po
 
 Es un buen producto, mantenido por alguien que trabaja en él a tiempo completo, y no te dejará en mal lugar.
 
-## Quién debería mirar SaaSy Land en su lugar
+## Quién debería fijarse en SaaSy Land
 
-Mira SaaSy Land si quieres leer el código fuente completo de una aplicación de producción antes de decidir, y recuperar tu dinero si cambias de opinión antes de usarlo. Si tu destino es Cloudflare Workers con D1. Si quieres que un umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % y <RepositoryFact name="languages" /> idiomas sean el punto de partida de tu proyecto. Si a tu equipo le conviene más una licencia que cuenta dispositivos que una que cuenta desarrolladores, o si construyes para clientes y prefieres que no necesite cada uno su propia licencia.
+Fíjate en SaaSy Land si quieres leer el código fuente completo de una aplicación de producción antes de decidir, y recuperar tu dinero si cambias de opinión antes de usarlo. Si tu destino es Cloudflare Workers con D1. Si quieres que un umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % y <RepositoryFact name="languages" /> idiomas sean el punto de partida de tu proyecto. Si a tu equipo le conviene más una licencia que cuenta dispositivos que una que cuenta desarrolladores, o si construyes para clientes y prefieres que no necesite cada uno su propia licencia.
 
-Y míralo sabiendo lo que es hoy: una licencia para una CLI en beta, que genera las opciones que puedes elegir en el configurador, junto a una base de código MIT que puedes leer ya. La [documentación de la CLI](/docs/cli) indica lo que funciona hoy, y la [hoja de ruta](/docs/project/roadmap) indica lo que viene después.
+Y hazlo sabiendo lo que es hoy: una licencia para una CLI en beta, que genera las opciones que puedes elegir en el configurador, junto a una base de código MIT que puedes leer ya. La [documentación de la CLI](/docs/cli) indica lo que funciona hoy, y la [hoja de ruta](/docs/project/roadmap) indica lo que viene después.
 
 ## Lecturas relacionadas
 
 <Cards>
 
 <Card title="Los mejores kits de inicio SaaS para TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
-  MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS y SaaSy Land, comparados en cada dimensión que decide entre ellos.
+  MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS y SaaSy Land, comparados en todos los aspectos que inclinan la balanza.
 </Card>
 
 <Card title="Supastarter vs SaaSy Land" href="/blog/supastarter-alternative">
@@ -188,7 +188,7 @@ Y míralo sabiendo lo que es hoy: una licencia para una CLI en beta, que genera 
   El otro extremo del mercado: lo que te ahorra un comienzo rápido y lo que te cuesta después del lanzamiento.
 </Card>
 
-<Card title="Repositorios preparados para agentes de programación de IA" href="/blog/ai-coding-agents-repository-readiness">
+<Card title="Repositorios preparados para agentes de programación con IA" href="/blog/ai-coding-agents-repository-readiness">
   Por qué los agentes aprenden tu arquitectura de lo que falla, no de tu README.
 </Card>
 
@@ -206,7 +206,7 @@ La [documentación](/docs) es pública, y el [configurador](/#cli) de la página
 
 ### Fuentes
 
-- [Página de inicio de MakerKit](https://makerkit.dev/), para el historial de mantenimiento, el número de versiones del registro de cambios, el tamaño de la documentación y el modelo de multitenancy
+- [Página de inicio de MakerKit](https://makerkit.dev/), para el historial de mantenimiento, el número de versiones del registro de cambios, el tamaño de la documentación y el modelo multiinquilino
 - [Precios de MakerKit](https://makerkit.dev/pricing), para los planes, los precios con descuento del 17 de noviembre de 2026, lo que incluye cada licencia, los reembolsos y MakerKit Lite
 - [Kit de TanStack Start de MakerKit](https://makerkit.dev/tanstack-start), para el stack, la autenticación, la facturación, la administración, el despliegue y el resumen de la licencia
 - [Licencia de MakerKit](https://makerkit.dev/license), para las licencias Developer y Team, el trabajo para clientes, el código abierto y el entrenamiento de IA

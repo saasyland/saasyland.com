@@ -1,7 +1,7 @@
 ---
 title: "Alternativa a ShipFast para fundadores que planean el segundo año"
-description: "ShipFast ahorra 22 horas, según sus cuentas. Esta alternativa a ShipFast desglosa la factura siguiente: puestos, roles, pruebas y un modelo de datos relacional."
-excerpt: ShipFast es honesto sobre lo que te ahorra. Veintidós horas, desglosadas en su página de inicio. El número que nadie publica es lo que gastas entre el lanzamiento y la segunda cohorte de clientes de pago, y ahí es donde de verdad se juzga un boilerplate.
+description: "ShipFast ahorra 22 horas, según sus cuentas. Esta alternativa a ShipFast desglosa la siguiente factura: puestos, roles, pruebas y un modelo de datos relacional."
+excerpt: ShipFast es honesto sobre lo que te ahorra. Veintidós horas, desglosadas en su página de inicio. La cifra que nadie publica es lo que gastas entre el lanzamiento y la segunda cohorte de clientes de pago, y ahí es donde de verdad se juzga un boilerplate.
 author: piotr-borowiecki
 date: 2026-08-15
 updated: 2026-11-22
@@ -13,23 +13,23 @@ tags:
   - nextjs
 faq:
   - question: ¿Cuál es la mejor alternativa a ShipFast en 2026?
-    answer: Depende de lo que estés construyendo. Si quieres validar una idea este fin de semana y pasar a otra cosa, ShipFast ya es la herramienta adecuada y ninguna alternativa lo supera en tiempo hasta el primer despliegue. Si piensas cobrar a equipos, añadir puestos, superar una revisión de seguridad o seguir manteniendo la base de código dentro de dos años, necesitas una base con un modelo de datos relacional, tipos estrictos y un umbral de pruebas obligatorio. Ese es el intercambio que analiza este artículo.
+    answer: Depende de lo que estés construyendo. Si quieres validar una idea este fin de semana y pasar a otra cosa, ShipFast ya es la herramienta adecuada y ninguna alternativa lo supera en tiempo hasta el primer despliegue. Si piensas cobrar a equipos, añadir puestos, superar una revisión de seguridad o seguir manteniendo la base de código dentro de dos años, necesitas una base con un modelo de datos relacional, tipos estrictos y un umbral de pruebas obligatorio. Ese es el equilibrio que analiza este artículo.
   - question: ¿ShipFast está escrito en TypeScript?
     answer: "Las dos cosas. ShipFast ofrece un repositorio en JavaScript y otro en TypeScript como opciones separadas, y la documentación cubre ambos. Es una diferencia real respecto a una base de código en la que TypeScript estricto es lo único que existe: cuando el sistema de tipos es una opción de distribución, no es una restricción que tu código futuro tenga que cumplir, y nada impide que alguien que contribuya más adelante recurra a la vía sin tipos."
   - question: ¿ShipFast incluye pruebas automatizadas?
     answer: La documentación pública no tiene ninguna página sobre pruebas. Sus secciones son Tutorials, Features, Components, Security, Deployment y Extras. Esto encaja con el propósito declarado del producto, que es la velocidad hasta el primer despliegue y no el mantenimiento a largo plazo, pero significa que la red de seguridad contra regresiones es algo que construyes tú antes de tu segunda funcionalidad.
-  - question: ¿ShipFast admite multitenancy u organizaciones?
-    answer: La documentación no tiene ninguna página sobre multitenancy, organizaciones, equipos o control de acceso basado en roles. Para un producto con un único operador, no pasa nada. Para cualquier cosa que se venda a una empresa, es la mayor tarea pendiente, porque el aislamiento entre tenants debe imponerse en la capa de consultas y no añadirse en la capa de interfaz cuando ya hay clientes.
+  - question: ¿ShipFast admite arquitectura multiinquilino u organizaciones?
+    answer: La documentación no tiene ninguna página sobre arquitectura multiinquilino, organizaciones, equipos o control de acceso basado en roles. Para un producto con un único operador, no pasa nada. Para cualquier cosa que se venda a una empresa, es la mayor tarea pendiente, porque el aislamiento entre inquilinos debe imponerse en la capa de consultas y no añadirse en la capa de interfaz cuando ya hay clientes.
   - question: ¿Por qué importa usar MongoDB en un boilerplate SaaS?
     answer: Porque los objetos por los que factura un SaaS son relacionales. Los usuarios pertenecen a organizaciones, las organizaciones tienen suscripciones, las suscripciones generan facturas y las facturas hacen referencia a líneas de detalle. Un almacén de documentos lo modela con joins a nivel de aplicación y sin claves foráneas, así que la integridad referencial pasa a ser código que tienes que escribir y mantener correcto, en lugar de una propiedad que garantiza la base de datos.
   - question: ¿Merece la pena SaaSy Land cuando ShipFast cuesta 199 $?
-    answer: "La diferencia de precio no es la decisión. Ambos precios son un error de redondeo comparados con el trabajo. La decisión es qué conjunto de problemas prefieres asumir: con 199 $, el multitenancy, los roles, el panel de administración, la batería de pruebas y la reescritura del modelo de datos son cosa tuya. SaaSy Land, por {corePrice}, tiene los roles, el panel de administración, el modelo de datos relacional y la batería de pruebas escritos y cubiertos, y su CLI los escribe hoy en tu repositorio; el multitenancy está en camino. Calcula la diferencia en tus propias horas y la comparación deja de tratar del precio."
+    answer: "La decisión no depende de la diferencia de precio. Comparados con el trabajo, los dos precios son calderilla. La decisión es qué conjunto de problemas prefieres asumir: con 199 $, el multiinquilino, los roles, el panel de administración, la batería de pruebas y la reescritura del modelo de datos son cosa tuya. SaaSy Land, por {corePrice}, tiene los roles, la consola de administración, el modelo de datos relacional y la batería de pruebas escritos y cubiertos, y su CLI los escribe hoy en tu repositorio; el multiinquilino está en camino. Calcula la diferencia en tus propias horas y la comparación deja de ser una cuestión de precio."
   - question: ¿Puedo migrar un proyecto existente de ShipFast?
-    answer: Sí, y el camino honesto no es una migración. Genera un proyecto nuevo con la CLI, traslada tu lógica de negocio a las fronteras de los módulos y mueve tus datos con un script de una sola vez. Lo que merece la pena conservar es tu código de dominio y tus textos. Lo que vas a sustituir, el cableado de la autenticación, la fontanería de la facturación y el modelo de datos, es justo lo que un kit de inicio debía darte de todos modos.
+    answer: Sí, y el camino honesto no es una migración. Genera un proyecto nuevo con la CLI, traslada tu lógica de negocio a las fronteras de los módulos y mueve tus datos con un script que se ejecuta una sola vez. Lo que merece la pena conservar es tu código de dominio y tus textos. Lo que vas a sustituir, el cableado de la autenticación, la fontanería de la facturación y el modelo de datos, es justo lo que un kit de inicio tendría que darte de todos modos.
   - question: ¿Cuántos clientes tiene ShipFast?
     answer: El contador de su página de inicio marcaba 8.448 makers el 17 de noviembre de 2026, junto a un descuento de 100 $ para los primeros 8.460 clientes. Es una validación real de la oferta y hay que tomársela en serio. Mide cuántas personas querían un comienzo rápido, que es una pregunta distinta de cuántos de esos proyectos se seguían manteniendo un año después.
   - question: ¿Qué partes de la arquitectura impone la compilación?
-    answer: La aplicación pública de referencia separa las rutas, los casos de uso de cada funcionalidad, las integraciones con proveedores y la presentación. Vite+ ejecuta comprobaciones de lint con información de tipos, las pruebas hacen cumplir el comportamiento y las fronteras exclusivas del servidor mantienen el código del Worker fuera del navegador. La organización del código por funcionalidad sigue siendo una convención documentada que los revisores deben comprobar; la compilación no impone todas las relaciones entre carpetas.
+    answer: La aplicación pública de referencia separa las rutas, los casos de uso de cada funcionalidad, las integraciones con proveedores y la presentación. Vite+ ejecuta comprobaciones de lint con información de tipos, las pruebas garantizan el comportamiento y las fronteras exclusivas del servidor mantienen el código del Worker fuera del navegador. La organización del código por funcionalidad sigue siendo una convención documentada que los revisores deben comprobar; la compilación no impone todas las relaciones entre carpetas.
   - question: ¿Debería comprar un boilerplate o empezar desde create-next-app?
     answer: Empieza desde cero cuando la fontanería sea justo lo que quieres aprender, o cuando tu producto sea lo bastante peculiar como para que las suposiciones de un kit de inicio te estorben. Compra cuando el trabajo entre una carpeta vacía y tu primera línea realmente novedosa sea un trabajo que ya has hecho antes y prefieres no repetir. Casi nadie ha cobrado nunca por su implementación de la autenticación.
 ---
@@ -40,25 +40,25 @@ Una comparación técnica, escrita como se escribe una revisión de código. Cub
 
 1. El número que publica ShipFast, y el segundo, el que decide si la empresa sobrevive.
 2. Cuatro decisiones arquitectónicas de ShipFast, y lo que cuesta cada una en la hora <RepositoryFact name="headStartHours" /> en lugar de en la hora 22.
-3. La ventaja, desglosada: lo que contiene el proyecto por defecto y lo que aún te toca construir.
+3. La ventaja inicial, desglosada: lo que contiene el proyecto por defecto y lo que aún te toca construir.
 4. Dónde va cada pieza de código, qué parte de eso impone la compilación y qué parte es convención.
 5. Quién debería comprar ShipFast, dicho sin rodeos, porque para muchos lectores esa es la respuesta correcta.
 
 </Callout>
 
-_Última comprobación: 17 de noviembre de 2026, cuando se volvió a leer cada afirmación sobre ShipFast en su página de inicio y su documentación públicas, enlazadas al final. Cada número sobre esta base de código se mide en su propio repositorio, y la [documentación](/docs) es pública para que puedas comprobarlo._
+_Última comprobación: 17 de noviembre de 2026, cuando se volvió a leer cada afirmación sobre ShipFast en su página de inicio y su documentación públicas, enlazadas al final. Cada cifra sobre esta base de código se mide en su propio repositorio, y la [documentación](/docs) es pública para que puedas comprobarlo._
 
 ## El número que publica ShipFast, y el que no
 
-ShipFast hace algo que la mayoría de boilerplates evitan: enseña sus cuentas. Su página de inicio desglosa el trabajo que te quita y lo suma. Correos, cuatro horas. Landing page, seis. Webhooks de Stripe, cuatro. Etiquetas SEO, dos. Google OAuth, una. DNS, tres. Rutas de API protegidas, dos. **«Más de 22 horas de quebraderos de cabeza.»**
+ShipFast hace algo que la mayoría de boilerplates evitan: enseña sus cuentas. Su página de inicio desglosa el trabajo que te quita y lo suma. Correos, cuatro horas. Página de inicio, seis. Webhooks de Stripe, cuatro. Etiquetas SEO, dos. Google OAuth, una. DNS, tres. Rutas de API protegidas, dos. **«Más de 22 horas de quebraderos de cabeza.»**
 
-Ese número es honesto, y el mercado está de acuerdo. Su contador marcaba **8.448 makers** el 17 de noviembre de 2026. Un testimonio de la página sitúa la cifra personal en «más de 15 h». No tengo nada que objetar a nada de esto. Si tu objetivo es tener una landing page, un inicio de sesión y un checkout funcionando en producción antes del lunes, ShipFast es la compra correcta y este artículo no te va a convencer de lo contrario.
+Ese número es honesto, y el mercado está de acuerdo. Su contador marcaba **8.448 makers** el 17 de noviembre de 2026. Un testimonio de la página sitúa la cifra personal en «más de 15 h». No tengo nada que objetar a todo esto. Si tu objetivo es tener una página de inicio, un inicio de sesión y una página de pago funcionando en producción antes del lunes, ShipFast es la compra correcta y este artículo no te va a convencer de lo contrario.
 
 El segundo número es el que ningún kit de inicio publica, porque es más difícil de desglosar y mucho mayor:
 
 **¿Cuántas horas hay entre tu lanzamiento y tu segunda cohorte de clientes de pago?**
 
-No entre una carpeta vacía y un despliegue. Entre un despliegue y un negocio. Ese intervalo es donde el primer equipo pide puestos, donde el departamento financiero del primer cliente pide una factura con el nombre de su empresa, donde descubres que «eliminar cuenta» tiene que propagarse en cascada por nueve tablas, y donde alguien pregunta si la aplicación se puede usar en alemán.
+No entre una carpeta vacía y un despliegue. Entre un despliegue y un negocio. Es en ese intervalo cuando el primer equipo pide puestos, cuando el departamento financiero del primer cliente pide una factura con el nombre de su empresa, cuando descubres que «eliminar cuenta» tiene que propagarse en cascada por nueve tablas, y cuando alguien pregunta si la aplicación se puede usar en alemán.
 
 La hora 22 es una cuestión de boilerplate. **La hora <RepositoryFact name="headStartHours" /> es una cuestión de arquitectura**, y las dos no tienen casi nada que ver.
 
@@ -73,7 +73,7 @@ La hora 22 es una cuestión de boilerplate. **La hora <RepositoryFact name="head
 | Autenticación             | NextAuth, Google OAuth y enlaces mágicos                           | Better Auth en tu repositorio, 2FA, OAuth, sesiones que puedes leer                                                                                                                             |
 | Pagos                     | Stripe o Lemon Squeezy                                             | No se generaban el 22 de noviembre de 2026; Polar y Stripe estaban en camino                                                                                                                    |
 | Pruebas automatizadas     | Sin sección en la documentación                                    | <RepositoryFact name="testFiles" /> archivos de prueba en el código público de este sitio, umbral del <RepositoryFact name="coverageThreshold" /> % en instrucciones, ramas, funciones y líneas |
-| Multitenancy              | Sin sección en la documentación                                    | Un solo tenant; multitenancy en camino                                                                                                                                                          |
+| Multiinquilino            | Sin sección en la documentación                                    | Un solo inquilino; multiinquilino en camino                                                                                                                                                     |
 | Roles y permisos          | Sin sección en la documentación                                    | Incluidos                                                                                                                                                                                       |
 | Panel de administración   | Sin sección en la documentación                                    | Incluido                                                                                                                                                                                        |
 | Internacionalización      | Sin sección en la documentación                                    | use-intl, paridad de claves impuesta por una comprobación que hace fallar la CI                                                                                                                 |
@@ -89,7 +89,7 @@ Tres cosas, y no son menores.
 
 **La oferta es inusualmente honesta.** La mayoría de boilerplates venden un resultado. ShipFast vende un intervalo, lo declara y te deja comprobar si ese intervalo vale lo que cuesta. Es un posicionamiento mejor que casi cualquier otro de la categoría, y es la razón por la que ese número se cita tan a menudo.
 
-**La biblioteca de componentes es realmente útil.** Cabeceras, heros, testimonios, bloques de precios, secciones de preguntas frecuentes, modales. Si alguna vez te has pasado un sábado intentando que una tabla de precios quede bien, sabes que la parte de marketing es trabajo real que los fundadores subestiman sistemáticamente.
+**La biblioteca de componentes es realmente útil.** Cabeceras, secciones hero, testimonios, bloques de precios, secciones de preguntas frecuentes, modales. Si alguna vez te has pasado un sábado intentando que una tabla de precios quede bien, sabes que la parte de marketing es trabajo real que los fundadores subestiman sistemáticamente.
 
 **El alcance es disciplinado.** ShipFast no pretende ser una plataforma empresarial. Está hecho, en palabras de su creador, «para que lances proyectos rápido», y el producto es coherente con ese objetivo. Una herramienta que sabe lo que no es resulta más rara de lo que debería.
 
@@ -105,11 +105,11 @@ La línea del stack de ShipFast aparece en su página de inicio como **«Mongo +
 
 Los objetos por los que factura un SaaS son relacionales, y no por casualidad. Un usuario pertenece a una organización. Una organización tiene una suscripción. Una suscripción genera facturas. Una factura tiene líneas que hacen referencia a un precio, que a su vez hace referencia a un producto. Cada flecha de esa frase es una clave foránea.
 
-En Postgres esas flechas son restricciones. La base de datos se niega a dejar huérfana una factura. Un borrado en cascada al eliminar una cuenta es una propiedad del esquema y no un camino de código que esperas que alguien recordara. Un informe que une suscripciones con organizaciones y puestos es una sola consulta.
+En Postgres esas flechas son restricciones. La base de datos se niega a dejar huérfana una factura. Un borrado en cascada al eliminar una cuenta es una propiedad del esquema y no un camino de código que esperas que alguien haya recordado. Un informe que une suscripciones con organizaciones y puestos es una sola consulta.
 
 En un almacén de documentos, cada una de esas flechas se convierte en código de aplicación. El join es un segundo viaje de ida y vuelta. La garantía de integridad es una convención. Nada de esto es un problema en la hora 22, cuando tienes cuatro documentos y un usuario. Es el tipo de problema que llega sin hacer ruido en la hora <RepositoryFact name="headStartHours" />, cuando una incidencia de soporte dice que a una organización cancelada se le sigue cobrando y tardas dos días en averiguar por qué.
 
-Hay un matiz más, propio de esta década. Los agentes de programación escriben código relacional mucho mejor que código para documentos, porque el esquema es el tipo: un constructor de consultas tipado sobre un esquema de Postgres declarado convierte una columna incorrecta en un error de compilación. Explicamos el mecanismo en [cómo elegir un stack SaaS para agentes de programación de IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), y aquí se aplica con toda su fuerza. La forma incorrecta en un almacén de documentos compila, se despliega y funciona bien en la demo.
+Hay un matiz más, propio de esta década. Los agentes de programación escriben código relacional mucho mejor que código para documentos, porque el esquema es el tipo: un constructor de consultas tipado sobre un esquema de Postgres declarado convierte una columna incorrecta en un error de compilación. Explicamos el mecanismo en [cómo elegir un stack SaaS para agentes de programación con IA](/blog/choosing-a-saas-stack-for-ai-coding-agents), y aquí se aplica con toda su fuerza. La forma incorrecta en un almacén de documentos compila, se despliega y funciona bien en la demo.
 
 ### 2. NextAuth, y lo que pasa con el tercer puesto
 
@@ -117,7 +117,7 @@ NextAuth resuelve «deja que una persona inicie sesión con Google», y lo resue
 
 Nada de esto es exótico. Todo aparece en el primer cuestionario de seguridad que te envía tu primer cliente empresarial. Y cada una de esas piezas, añadida tarde, toca el modelo de sesión, lo que significa que toca todo lo que lee la sesión.
 
-La alternativa no es tanto otra biblioteca como otra suposición de partida: que el código de autenticación vive en tu repositorio, como código fuente legible, con [roles](/docs/guides/roles-and-permissions), [autenticación de dos factores](/docs/features/two-factor), [suplantación](/docs/features/impersonation) y [sesiones revocables](/docs/features/sessions) ya presentes en el esquema. Eso es lo que significa «Better Auth en tu repositorio» en la tabla anterior. Y también es la razón por la que en el segundo año no hay ninguna partida por usuario activo mensual en tu modelo de costes.
+La alternativa no es tanto otra biblioteca como otra suposición de partida: que el código de autenticación está en tu repositorio, como código fuente legible, con [roles](/docs/guides/roles-and-permissions), [autenticación de dos factores](/docs/features/two-factor), [suplantación](/docs/features/impersonation) y [sesiones revocables](/docs/features/sessions) ya presentes en el esquema. Eso es lo que significa «Better Auth en tu repositorio» en la tabla anterior. Y también es la razón por la que en el segundo año no hay ninguna partida por usuario activo mensual en tu modelo de costes.
 
 ### 3. Dos repositorios, y un sistema de tipos que es una preferencia
 
@@ -146,31 +146,31 @@ No quiero decir que los usuarios de ShipFast escriban mal código. Quiero decir 
 
 ### 4. Las secciones que la documentación no tiene
 
-Esto es lo más útil que puedes hacer al evaluar cualquier kit de inicio, y lleva cuatro minutos: abre el índice de la documentación y lee la tabla de contenidos en lugar de la página de inicio.
+Esto es lo más útil que puedes hacer al evaluar cualquier kit de inicio, y lleva cuatro minutos: abre la documentación y lee su índice en lugar de la página de inicio.
 
 La de ShipFast es Tutorials, Features, Components, Security, Deployment, Extras. Dentro de Features: SEO, base de datos, correos, pagos, OAuth, enlaces mágicos, soporte, gestión de errores, analítica. Dentro de Security: límites de envío, un presupuesto mensual de OpenAI, limitación de peticiones, cabeceras de seguridad y validación de esquemas. Es una documentación bien organizada para el producto que es.
 
-Lo que no está: pruebas, multitenancy, organizaciones, roles y permisos, un panel de administración, internacionalización.
+Lo que no está: pruebas, multiinquilino, organizaciones, roles y permisos, un panel de administración, internacionalización.
 
-Que falte una página de documentación no prueba que una funcionalidad no exista. Sí es, en cambio, un indicador fiable de si la funcionalidad es una parte soportada del producto o algo que se espera que construyas tú. Y cada una de esas seis es una semana de trabajo que llega en el peor momento posible, que es cuando ya tienes clientes que dependen de lo que estás a punto de reestructurar.
+Que falte una página de documentación no prueba que una funcionalidad no exista. Sí es, en cambio, un indicador fiable de si la funcionalidad forma parte oficial del producto o es algo que se espera que construyas tú. Y cada una de esas seis es una semana de trabajo que llega en el peor momento posible, que es cuando ya tienes clientes que dependen de lo que estás a punto de reestructurar.
 
-## La ventaja, desglosada
+## La ventaja inicial, desglosada
 
-Estas son las segundas cuentas, con el mismo espíritu que las primeras, para lo que contiene el proyecto por defecto de SaaSy Land. Cada fila de abajo está en el código público de este sitio y en el proyecto que genera la CLI, y cada fila nombra la capa de plantilla que la escribe. Las horas son estimaciones para un desarrollador sénior que construye cada elemento a mano con el mismo nivel, con tests al <RepositoryFact name="coverageThreshold" /> % y todos los idiomas incluidos, y excluyen el tiempo dedicado a decidir cómo hacerlo.
+Estas son las segundas cuentas, con el mismo espíritu que las primeras, para lo que contiene el proyecto por defecto de SaaSy Land. Cada fila de abajo está en el código público de este sitio y en el proyecto que genera la CLI, y cada fila nombra la capa de plantilla que la escribe. Las horas son estimaciones para un desarrollador sénior que construye cada elemento a mano con el mismo nivel de exigencia, con pruebas al <RepositoryFact name="coverageThreshold" /> % y todos los idiomas incluidos, y excluyen el tiempo dedicado a decidir cómo hacerlo.
 
 <HeadStartTable />
 
-Las filas terminan donde termina el proyecto por defecto. El 22 de noviembre de 2026, las organizaciones y las invitaciones, el aislamiento entre tenants, la facturación y el comercio de ejemplo no se generaban, así que no están en la tabla: un producto que se vende a empresas tiene que construirlos sobre cualquiera de las dos bases.
+Las filas terminan donde termina el proyecto por defecto. El 22 de noviembre de 2026, las organizaciones y las invitaciones, el aislamiento entre inquilinos, la facturación y el comercio de ejemplo no se generaban, así que no están en la tabla: un producto que se vende a empresas tiene que construirlos sobre cualquiera de las dos bases.
 
 A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> la hora, incluso el extremo inferior de ese rango es una factura de cinco cifras. Frente a eso, la diferencia entre un boilerplate de 199 $ y uno de <TierPrice tier="core" /> no merece más de un segundo de reflexión.
 
-Y las horas son la parte barata. La parte cara es que parte de este trabajo, entre ella los permisos y la revocación de sesiones, comparte una propiedad con el aislamiento entre tenants y la idempotencia de los webhooks: **la implementación incorrecta supera la revisión y funciona bien en las demos.** Falla más tarde, en silencio, en producción, con los datos de otra persona. No es una categoría de error que se arregle con más horas. Es una categoría que se evita con una base que lo hizo bien antes de que llegaras.
+Y las horas son la parte barata. La parte cara es que una parte de este trabajo, incluidos los permisos y la revocación de sesiones, comparte una propiedad con el aislamiento entre inquilinos y la idempotencia de los webhooks: **la implementación incorrecta supera la revisión y funciona bien en las demos.** Falla más tarde, en silencio, en producción, con los datos de otra persona. No es una categoría de error que se arregle con más horas. Es una categoría que se evita con una base que lo hizo bien antes de que llegaras.
 
 ## La diferencia que no es una funcionalidad
 
 Las tablas de funcionalidades son la forma más débil de comparación, porque cualquiera puede añadir una fila. Esta es la diferencia que un competidor no puede añadir a una tabla la semana que viene, porque es una propiedad de cómo se mantiene unido el código.
 
-**En esta base de código, la responsabilidad de cada parte es explícita.** Las rutas, las operaciones de cada funcionalidad, la configuración de proveedores y la presentación tienen cada una su sitio; las comprobaciones con tipos y las pruebas de comportamiento respaldan esa estructura.
+**En esta base de código, la responsabilidad de cada parte es explícita.** Las rutas, las operaciones de cada funcionalidad, la configuración de proveedores y la presentación tienen cada una su sitio; las comprobaciones de tipos y las pruebas de comportamiento respaldan esa estructura.
 
 ```ts
 // vite.config.ts, abridged
@@ -189,7 +189,7 @@ Un diagrama de carpetas es un punto de partida. Lo que preserva esa estructura c
 
 Sin rodeos, porque una comparación que concluye que el competidor no vale nada es una comparación que nadie se cree.
 
-Compra ShipFast si estás validando una idea y la vida útil esperada del código, siendo honesto, es inferior a seis meses. Cómpralo si tu cliente es un particular y no una empresa. Cómpralo si ya has lanzado algo con este stack y sabes exactamente qué partes vas a sustituir. Cómpralo si la velocidad hasta tener un checkout en producción es la única métrica que importa este mes, porque en esa métrica es excelente y más de 8.400 personas están de acuerdo.
+Compra ShipFast si estás validando una idea y, con honestidad, no esperas que el código dure más de seis meses. Cómpralo si tu cliente es un particular y no una empresa. Cómpralo si ya has lanzado algo con este stack y sabes exactamente qué partes vas a sustituir. Cómpralo si la velocidad hasta tener una página de pago en producción es la única métrica que importa este mes, porque en esa métrica es excelente y más de 8.400 personas están de acuerdo.
 
 La estrategia que hay detrás es coherente: lanzar muchas cosas rápido, quedarse con la que funciona y descartar el resto. Si esa es tu estrategia, compra la herramienta hecha para ella.
 
@@ -235,13 +235,13 @@ El camino honesto no es una migración, y quien te diga lo contrario te está ve
 
 ShipFast cuesta 199 $ en el plan Starter y 249 $ en el All-in a 17 de noviembre de 2026, con descuento sobre 299 $ y 349 $, ambos de pago único y ambos para proyectos ilimitados. Las actualizaciones de por vida vienen con All-in.
 
-SaaSy Land cuesta <TierPrice tier="core" /> en un único pago, con actualizaciones del núcleo de por vida, sin tarifa por puesto ni por usuario activo mensual. Eso te da la clave de licencia que la CLI activa en tus equipos y proyectos ilimitados con licencia comercial, que la CLI genera hoy.
+SaaSy Land cuesta <TierPrice tier="core" /> en un único pago, con actualizaciones de por vida del núcleo, sin cuota por puesto ni por usuario activo mensual. Eso te da la clave de licencia que la CLI activa en tus dispositivos y proyectos ilimitados con licencia comercial, que la CLI genera hoy.
 
 Estos precios están lo bastante cerca como para que el precio no deba decidir. Lo que debería decidir es cuál de las dos facturas restantes prefieres pagar: las <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> horas de la tabla anterior, o la diferencia entre los dos precios.
 
 <Callout title="Compruébalo antes de pagar">
 
-La [documentación](/docs) es pública, y cada número sobre esta base de código se mide en el repositorio en lugar de escribirse a mano en un archivo de marketing. Léela primero y después [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, actualizaciones del núcleo de por vida, sin tarifas por usuario.
+La [documentación](/docs) es pública, y cada cifra sobre esta base de código se mide en el repositorio en lugar de escribirse a mano en un archivo de marketing. Léela primero y después [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, actualizaciones de por vida del núcleo y sin cuotas por usuario.
 
 </Callout>
 
@@ -258,11 +258,11 @@ La [documentación](/docs) es pública, y cada número sobre esta base de códig
 </Card>
 
 <Card title="Cómo elegir un stack SaaS para agentes de programación de IA" href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
-  Por qué una capa relacional tipada produce mejores resultados de los agentes que un almacén de documentos.
+  Por qué con una capa relacional tipada los agentes dan mejores resultados que con un almacén de documentos.
 </Card>
 
-<Card title="Repositorios preparados para agentes de programación de IA" href="/blog/ai-coding-agents-repository-readiness">
-  Qué hace que una base de código sea legible para un agente, y por qué las fronteras que se hacen cumplir importan más que las
+<Card title="Repositorios preparados para agentes de programación con IA" href="/blog/ai-coding-agents-repository-readiness">
+  Qué hace que una base de código sea legible para un agente, y por qué las fronteras que se imponen de verdad importan más que las
   instrucciones.
 </Card>
 

@@ -1,7 +1,7 @@
 ---
 title: "Um SaaS no Cloudflare Workers: D1, KV e R2 em produção"
 description: "Um guia prático para rodar um SaaS no Cloudflare Workers com D1, KV e R2: que dados vão para onde, escritas atômicas sem transações, migrações sem downtime, cache, URLs assinadas para arquivos, rate limits, cold starts, limites e custos, com o código do saasyland.com como exemplo prático."
-excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir de acordo com o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
+excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
 updated: 2026-11-25
@@ -13,7 +13,7 @@ tags:
 faq:
   - question: Dá para rodar um SaaS inteiro no Cloudflare Workers?
     answer: >-
-      Sim, se os seus dados couberem no formato do D1. O saasyland.com roda as suas páginas, funções
+      Sim, se os seus dados couberem no formato do D1. O saasyland.com roda páginas, funções
       de servidor, login, API de licenças, webhooks e entrega de vídeos em um único Worker, com
       usuários, sessões, licenças e cursos no D1, um cache no KV e arquivos privados no R2. Os limites
       a verificar primeiro são os 10 GB por banco de dados do D1, o fato de cada banco de dados
@@ -61,19 +61,19 @@ faq:
     answer: >-
       Pelo Worker ou por URLs pré-assinadas, nunca a partir de um bucket público. O saasyland.com
       verifica se o espectador pode assistir à aula e então assina um caminho com uma expiração e um
-      HMAC; o Worker verifica a assinatura, responde a requisições de intervalo e guarda os arquivos
+      HMAC; o Worker verifica a assinatura, responde a requisições Range e guarda os arquivos
       inteiros no cache do Workers de cada data center. As URLs pré-assinadas do R2 são a alternativa
-      que dispensa o Worker: elas duram até 7 dias e só funcionam no domínio da API S3.
+      que não passa pelo Worker: elas duram até 7 dias e só funcionam no domínio da API S3.
   - question: Como as migrações do D1 são aplicadas no deploy?
     answer: >-
       Antes de o código novo entrar no ar. O deploy aplica os arquivos SQL que o drizzle-kit gerou
       com wrangler d1 migrations apply, que registra cada migração aplicada em uma tabela
       d1_migrations, e só então faz o deploy do Worker. Por um curto período, o Worker anterior roda
-      com o schema novo, então toda migração precisa funcionar com o código que foi para o deploy
+      com o schema novo, então toda migração precisa funcionar com o código que estava no ar
       antes dela.
   - question: Uma migração do D1 pode reconstruir uma tabela que tem chaves estrangeiras?
     answer: >-
-      Sim, mas não desligando as chaves estrangeiras. O D1 garante as chaves estrangeiras em todas
+      Sim, mas não desligando as chaves estrangeiras. O D1 aplica as chaves estrangeiras em todas
       as consultas e migrações, e cada consulta roda em uma transação implícita, então desligá-las
       com o habitual PRAGMA foreign_keys não ajuda. A documentação do D1 indica o PRAGMA
       defer_foreign_keys, que verifica as restrições quando a transação termina, e o PRAGMA
@@ -81,14 +81,14 @@ faq:
   - question: Qual pode ser o tamanho de um Cloudflare Worker?
     answer: >-
       Desde 4 de setembro de 2026, 64 MiB sem compressão em todos os planos, sem limite para o
-      tamanho compactado; antes disso, 3 MB compactados no Free e 10 MB no Paid. O escopo global
+      tamanho comprimido; antes disso, 3 MB comprimidos no Free e 10 MB no Paid. O escopo global
       precisa rodar em até 1 segundo. O tamanho ainda custa tempo: um isolate novo precisa carregar o
       script inteiro antes da primeira requisição, então o saasyland.com tirou do Worker o conteúdo
       da documentação e do blog e reduziu o upload a menos da metade.
   - question: O SaaSy Land gera projetos para o Cloudflare Workers?
     answer: >-
       {generation, select, available {Sim. {initCommand} escreve um projeto TanStack Start para o
-      Cloudflare Workers com D1 via Drizzle, como você escolher no configurador.} other {Ainda não. A
+      Cloudflare Workers com D1 via Drizzle, conforme o que você escolher no configurador.} other {Ainda não. A
       geração de projetos chega em uma versão posterior e começa com o TanStack Start no Cloudflare
       Workers. Hoje a CLI ativa a sua licença, e o Worker descrito aqui é público sob a licença
       MIT.}}
@@ -96,9 +96,9 @@ faq:
 
 <Callout title="O que é este artigo">
 
-Um guia prático para construir um SaaS no Cloudflare Workers com D1, KV e R2, escrito para qualquer equipe na plataforma. Cada seção apresenta primeiro as regras e depois mostra como o saasyland.com, que roda como um único Worker, as aplica no seu código-fonte público. Ele aborda:
+Um guia prático para construir um SaaS no Cloudflare Workers com D1, KV e R2, escrito para qualquer equipe na plataforma. Cada seção apresenta primeiro as regras e depois mostra como o saasyland.com, que roda como um único Worker, as aplica no código-fonte público dele. Ele aborda:
 
-1. Quando a plataforma serve para um SaaS, e que tipo de dado pertence a qual produto.
+1. Quando a plataforma serve para um SaaS, e que tipo de dado vai em qual produto.
 2. Bindings, ambientes e secrets, e quais requisições devem chegar a executar o seu Worker.
 3. Cold starts: quanto custa um isolate novo, e como manter pequeno o código que ele carrega.
 4. D1: escritas atômicas sem transações interativas, idas e voltas, índices e migrações que nunca derrubam o site.
@@ -107,14 +107,14 @@ Um guia prático para construir um SaaS no Cloudflare Workers com D1, KV e R2, e
 
 </Callout>
 
-_Última verificação em 20 de novembro de 2026. Todos os limites e preços da Cloudflare citados abaixo foram lidos nesse dia na própria documentação da Cloudflare, com links no final. Tudo sobre o saasyland.com vem do código dele, com caminhos de arquivo e trechos reais. Os valores atuais são impressos a partir do código, e não digitados; as medições de cold start, de envios e de tempo de CPU são digitadas, cada uma com o pull request e a data em que foi feita. Vendemos um produto construído sobre este stack, então leia a seção sobre quando escolher outra coisa com o mesmo cuidado que o restante._
+_Última verificação em 20 de novembro de 2026. Todos os limites e preços da Cloudflare citados abaixo foram lidos nesse dia na própria documentação da Cloudflare, com links no final. Tudo sobre o saasyland.com vem do código dele, com caminhos de arquivo e trechos reais. Os valores atuais são impressos a partir do código, e não digitados; as medições de cold start, de upload e de tempo de CPU são digitadas, cada uma com o pull request e a data em que foi feita. Vendemos um produto construído sobre este stack, então leia a seção sobre quando escolher outra coisa com o mesmo cuidado que o restante._
 
 ## A resposta curta
 
-O Cloudflare Workers com D1, KV e R2 consegue sustentar um SaaS em produção: o saasyland.com serve as páginas de marketing, a documentação, o blog, o login, o workspace do cliente, o console de administração, a API de licenças, os webhooks de pagamento e os vídeos dos cursos a partir de um único Worker. A plataforma recompensa alguns hábitos e pune a falta deles:
+O Cloudflare Workers com D1, KV e R2 consegue sustentar um SaaS em produção: o saasyland.com serve as páginas de marketing, a documentação, o blog, o login, a área do cliente, o painel administrativo, a API de licenças, os webhooks de pagamento e os vídeos dos cursos a partir de um único Worker. A plataforma recompensa alguns hábitos e pune a falta deles:
 
 - **O D1 é SQLite, e cada banco de dados responde a uma consulta por vez.** Um banco de dados guarda até 10 GB no Workers Paid, e não existe transação que você possa manter aberta enquanto o seu código decide. Escreva cada etapa de leitura, decisão e escrita como uma única instrução ou um único `batch()`.
-- **O KV é um cache, não um banco de dados.** Ele tem consistência eventual, então sessões, contadores e permissões pertencem ao D1 ou aos Durable Objects.
+- **O KV é um cache, não um banco de dados.** Ele tem consistência eventual, então sessões, contadores e permissões ficam no D1 ou nos Durable Objects.
 - **O R2 não cobra taxas de saída de dados**, o que faz dele um bom lugar para vídeos e downloads, desde que algo que você controla decida quem pode ler cada arquivo.
 - **O tamanho do Worker é latência.** Um isolate novo carrega o script inteiro antes de responder, então o que você coloca no bundle aparece no primeiro byte de uma requisição em cold start.
 - **As migrações rodam antes do código que precisa delas.** Toda mudança de schema precisa funcionar com a versão que ainda está no ar.
@@ -132,13 +132,13 @@ Comece pelo formato do seu produto, e não pela lista de recursos da plataforma.
 
 Ele serve mal quando:
 
-- **Os seus dados precisam de um único banco de dados grande e compartilhado.** Acima de 10 GB, o D1 pede que você divida os dados entre bancos de dados, o que combina com dados que são naturalmente por tenant e não combina com um único conjunto de dados que toda consulta junta.
+- **Os seus dados precisam de um único banco de dados grande e compartilhado.** Acima de 10 GB, o D1 pede que você divida os dados entre bancos de dados, o que combina com dados que são naturalmente por tenant e não combina com um único conjunto de dados que toda consulta usa em joins.
 - **As suas escritas precisam de transações longas ou de muita concorrência em um único banco de dados.** Um fluxo que precisa manter locks enquanto chama outros serviços, ou uma taxa de escrita que um único banco de dados single-threaded não consegue absorver, é mais fácil em um servidor de banco de dados. O Hyperdrive, que a Cloudflare descreve como pooling global de conexões e cache de consultas para os seus bancos de dados existentes, permite que um Worker use um banco que você já opera.
-- **O seu trabalho é longo ou exige muita CPU.** Uma requisição tem no máximo cinco minutos de CPU no Workers Paid e 128 MB de memória por isolate, então a codificação de vídeo e os grandes jobs em lote pertencem a outro lugar, ou às Queues, divididos em partes; a Cloudflare descreve as Queues como um serviço para enviar e receber mensagens “com entrega garantida”.
+- **O seu trabalho é longo ou exige muita CPU.** Uma requisição tem no máximo cinco minutos de CPU no Workers Paid e 128 MB de memória por isolate, então a codificação de vídeo e os grandes jobs em lote precisam rodar em outro lugar, ou em partes nas Queues; a Cloudflare descreve as Queues como um serviço para enviar e receber mensagens “com entrega garantida”.
 
-O saasyland.com é o primeiro tipo de produto: dados relacionais modestos, requisições curtas, arquivos grandes muito lidos. O seu único job pesado, a codificação dos vídeos dos cursos, roda depois do envio, em uma máquina com o FFmpeg, fora do Worker.
+O saasyland.com é o primeiro tipo de produto: dados relacionais modestos, requisições curtas, arquivos grandes muito lidos. O único job pesado dele, a codificação dos vídeos dos cursos, roda depois do upload, em uma máquina com o FFmpeg, fora do Worker.
 
-## Coloque cada tipo de dado onde ele pertence
+## Coloque cada tipo de dado no lugar certo
 
 A maioria dos erros nesta plataforma vem de guardar algo no produto feito para um modelo de consistência diferente. Esta tabela é a decisão que tomaríamos de novo para qualquer SaaS:
 
@@ -173,8 +173,8 @@ O arquivo de configuração de um Worker é o mapa do seu sistema inteiro, e val
 
 **Faça:**
 
-- **Dê a cada estágio os seus próprios recursos.** A produção nunca deve compartilhar um banco de dados, um namespace ou um bucket com o preview. Um deploy de preview que roda uma migração ou apaga dados de teste não pode ter como afetar clientes.
-- **Mantenha um ambiente que rode inteiramente com recursos locais.** Os testes no navegador precisam de um banco de dados, um cache e buckets que possam ser reiniciados em segundos, sem acesso à rede nem credenciais.
+- **Dê recursos próprios a cada ambiente.** A produção nunca deve compartilhar um banco de dados, um namespace ou um bucket com o preview. Um deploy de preview que roda uma migração ou apaga dados de teste não pode ter como afetar clientes.
+- **Mantenha um ambiente que rode inteiramente com recursos locais.** Os testes no navegador precisam de um banco de dados, um cache e buckets que possam ser zerados em segundos, sem acesso à rede nem credenciais.
 - **Declare os secrets de que cada ambiente precisa** e recuse o deploy enquanto algum deles estiver ausente, vazio ou for um placeholder como `[UPDATE]`.
 - **Verifique a configuração antes do build.** Um binding ausente ou um ID de placeholder custa menos para encontrar antes de um build de dez minutos do que depois de um deploy que falhou.
 
@@ -186,9 +186,9 @@ O arquivo de configuração de um Worker é o mapa do seu sistema inteiro, e val
 
 ### Exemplo prático: quatro ambientes e duas verificações de deploy
 
-`wrangler.jsonc` define seus ambientes com os mesmos bindings: `production`, `preview`, `development`, que vincula para `bun run dev` um banco de dados D1, um namespace KV e buckets locais próprios, e `test`, que mantém um banco D1, um namespace KV e buckets locais em `.wrangler/test` para a suíte de navegador. Cada ambiente lista os secrets de que precisa. Antes de qualquer deploy, `scripts/verify-bindings.ts` falha quando falta um binding a um ambiente, quando ele ainda tem um ID de D1 ou de KV de placeholder ou quando a produção compartilha o seu banco de dados, namespace ou bucket com o preview, e `scripts/prepare-deploy-secrets.ts` falha quando um secret obrigatório está ausente, vazio ou é um placeholder, nomeando a chave sem imprimir o valor dela.
+`wrangler.jsonc` define os ambientes com os mesmos bindings: `production`, `preview`, `development`, que vincula para `bun run dev` um banco de dados D1, um namespace KV e buckets locais próprios, e `test`, que mantém um banco D1, um namespace KV e buckets locais em `.wrangler/test` para a suíte de navegador. Cada ambiente lista os secrets de que precisa. Antes de qualquer deploy, `scripts/verify-bindings.ts` falha quando falta um binding a um ambiente, quando ele ainda tem um ID de D1 ou de KV de placeholder ou quando a produção compartilha o seu banco de dados, namespace ou bucket com o preview, e `scripts/prepare-deploy-secrets.ts` falha quando um secret obrigatório está ausente, vazio ou é um placeholder, nomeando a chave sem imprimir o valor dela.
 
-A segunda verificação nasceu de um erro real, registrado no [#223](https://github.com/saasyland/saasyland.com/pull/223). O arquivo de secrets de produção ainda tinha `[UPDATE]` como client ID do OAuth do Google, o deploy o enviou porque a verificação, na época, só recusava valores vazios, e o login com o Google falhou com `invalid_client`. A correção veio em duas camadas: uma verificação no ar depois de cada deploy local, que inicia um login com cada provedor e valida a URL para a qual ele é enviado, e a recusa de valores de placeholder antes mesmo de o build começar. Cada camada teria pegado o erro sozinha; juntas, elas o pegam duas vezes.
+A segunda verificação nasceu de um erro real, registrado no [#223](https://github.com/saasyland/saasyland.com/pull/223). O arquivo de secrets de produção ainda tinha `[UPDATE]` como client ID do OAuth do Google, o deploy o enviou porque a verificação, na época, só recusava valores vazios, e o login com o Google falhou com `invalid_client`. A correção veio em duas camadas: uma verificação do site no ar depois de cada deploy local, que inicia um login com cada provedor e valida a URL para a qual ele é enviado, e a recusa de valores de placeholder antes mesmo de o build começar. Cada camada teria pegado o erro sozinha; juntas, elas o pegam duas vezes.
 
 ## Decida quais requisições executam o seu Worker
 
@@ -204,7 +204,7 @@ Deixe o armazenamento de arquivos estáticos responder diretamente quando a resp
 
 ### Exemplo prático: toda página executa o Worker, de propósito
 
-O saasyland.com executa o seu Worker na frente de todos os caminhos, exceto os arquivos que são os mesmos para todos:
+O saasyland.com executa o Worker na frente de todos os caminhos, exceto os arquivos que são os mesmos para todos:
 
 ```jsonc title="wrangler.jsonc"
   "assets": {
@@ -221,14 +221,14 @@ O saasyland.com executa o seu Worker na frente de todos os caminhos, exceto os a
 2. Um caminho de locale não canônico é redirecionado.
 3. Uma requisição `GET` ou `HEAD` é procurada em `ASSETS`, que guarda todas as páginas pré-renderizadas; só o que não é encontrado lá chega ao TanStack Start.
 4. Toda resposta HTML, pré-renderizada ou renderizada, recebe um nonce próprio para a sua Content Security Policy e é enviada como `private, no-cache`; toda resposta recebe os cabeçalhos de segurança.
-5. O handler de documentos da funcionalidade de licenças reescreve a página com os preços regionais quando o país do visitante se qualifica.
+5. O handler de documentos da funcionalidade de licenças reescreve a página com os preços regionais quando o país do visitante tem direito a eles.
 6. O handler de documentos da funcionalidade de autenticação, `markSession`, marca a página com `data-session` quando a requisição traz o cookie de sessão, para que o cabeçalho mostre o link da conta desde a primeira renderização.
 
-As etapas 4 a 6 são o motivo: uma página estática não consegue levar um nonce novo, nem saber o país do visitante, nem se ele está conectado. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que dispensam o Worker recebem os mesmos cabeçalhos de segurança de `public/_headers`, e `src/__test__/server.test.ts` falha quando esse arquivo e as constantes do código divergem. O preço é uma requisição cobrada a cada visualização de página e a cada imagem, que a seção de custos traduz em números.
+As etapas 4 a 6 são o motivo: uma página estática não consegue levar um nonce novo, nem saber o país do visitante, nem se ele fez login. [Content Security Policy com nonces no Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica em detalhe a parte do nonce. Os arquivos que não passam pelo Worker recebem os mesmos cabeçalhos de segurança de `public/_headers`, e `src/__test__/server.test.ts` falha quando esse arquivo e as constantes do código divergem. O preço é uma requisição cobrada a cada visualização de página e a cada imagem, que a seção de custos traduz em números.
 
 ## Mantenha curto o caminho do cold start
 
-Um Worker roda em um isolate, que, segundo a Cloudflare, “consegue iniciar cerca de cem vezes mais rápido do que um processo Node em um contêiner ou em uma máquina virtual”. Isso vale para o isolate. Um isolate novo ainda precisa carregar o seu script inteiro antes de tratar a primeira requisição, e a página de limites diz isso com todas as letras: “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. Desde 4 de setembro de 2026, o limite de tamanho é de 64 MiB sem compressão em todos os planos, então um Worker grande consegue fazer deploy; ele só demora mais para iniciar. E os isolates são descartados: a Cloudflare diz que não há garantia de que duas requisições cheguem ao mesmo isolate, então um site com tráfego modesto tem cold starts o dia inteiro.
+Um Worker roda em um isolate, que, segundo a Cloudflare, “consegue iniciar cerca de cem vezes mais rápido do que um processo Node em um contêiner ou em uma máquina virtual”. Isso vale para o isolate. Um isolate novo ainda precisa carregar o seu script inteiro antes de tratar a primeira requisição, e a página de limites diz isso com todas as letras: “bundles maiores e código de inicialização caro no escopo global aumentam o tempo de inicialização”. Desde 4 de setembro de 2026, o limite de tamanho é de 64 MiB sem compressão em todos os planos, então o deploy de um Worker grande funciona; ele só demora mais para iniciar. E os isolates são descartados: a Cloudflare diz que não há garantia de que duas requisições cheguem ao mesmo isolate, então um site com tráfego modesto tem cold starts o dia inteiro.
 
 As regras que decorrem disso:
 
@@ -296,7 +296,7 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 ```
 
-O próprio handler do TanStack Start é importado da mesma forma, então uma página pré-renderizada nunca carrega o renderizador do servidor. O build garante o orçamento. `scripts/verify-build.ts` segue os imports estáticos da entrada do Worker que vai para o deploy e falha quando eles chegam ao SDK da Polar, ao Drizzle ou ao Resend, ou quando somam mais do que o seu limite:
+O próprio handler do TanStack Start é importado da mesma forma, então uma página pré-renderizada nunca carrega o renderizador do servidor. O build impõe esse orçamento. `scripts/verify-build.ts` segue os imports estáticos da entrada do Worker que vai para o deploy e falha quando eles chegam ao SDK da Polar, ao Drizzle ou ao Resend, ou quando ultrapassam o limite dele:
 
 ```ts title="scripts/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
@@ -311,11 +311,11 @@ A verificação existe por causa de um erro. Um único import estático do nome 
 
 **O Worker deixou de guardar qualquer conteúdo.** O [#239](https://github.com/saasyland/saasyland.com/pull/239), integrado em 20 de novembro de 2026, transforma a documentação, o blog e o índice de busca em arquivos que o build grava em `/assets/`. Todas as páginas da documentação e todos os posts do blog são pré-renderizados, as navegações no cliente leem esses índices no navegador, o Worker que vai para o deploy resolve todo import de uma página compilada para um módulo que lança um erro, e o build falha se o conteúdo de qualquer página chegar a ele. O upload passou de 30.115 KiB para 13.465 KiB e, nos isolates novos do deploy de preview, a espera antes de o handler começar caiu de uma mediana de 934 ms para 561 ms, e o time to first byte, de 1.145 ms para 676 ms. Uma navegação pela documentação agora não faz nenhuma requisição ao Worker, e a busca da documentação, que levava de 7 a 16 segundos na primeira consulta enquanto cada isolate montava um índice, agora responde em menos de dois.
 
-O que aprendemos medindo: o número que mudou não foi o do código que uma requisição avalia, que ficou mais ou menos igual, mas o tamanho do script que a Cloudflare precisava carregar em um isolate novo. O Wrangler informou um tempo de inicialização do Worker de 2 ms, porque só a pequena entrada roda na inicialização; a espera vinha do carregamento do script no isolate novo. Associamos cada amostra de cold start ao `wrangler tail` pelo seu cabeçalho `cf-ray`, para ter certeza de qual build e qual isolate tinham respondido.
+O que aprendemos medindo: o número que mudou não foi o do código que uma requisição avalia, que ficou mais ou menos igual, mas o tamanho do script que a Cloudflare precisava carregar em um isolate novo. O Wrangler informou um tempo de inicialização do Worker de 2 ms, porque só a pequena entrada roda na inicialização; a espera vinha do carregamento do script no isolate novo. Associamos cada amostra de cold start ao `wrangler tail` pelo cabeçalho `cf-ray` dela, para ter certeza de qual build e qual isolate tinham respondido.
 
-## D1: projete para o SQLite na borda
+## D1: projete pensando em SQLite na borda
 
-O D1 é SQLite com o armazenamento, a replicação e a API da Cloudflare em volta. Projete para isso, e ele é um banco de dados agradável; projete para o Postgres, e ele vai lutar contra você.
+O D1 é SQLite com o armazenamento, a replicação e a API da Cloudflare em volta. Projete pensando nisso, e ele é um banco de dados agradável; projete pensando no Postgres, e ele vai brigar com você.
 
 ### Conheça o formato do banco de dados
 
@@ -332,12 +332,12 @@ As leituras também podem escalar horizontalmente. A replicação de leitura do 
 O D1 executa as instruções em modo auto-commit, e “as instruções em batch são transações SQL”: um `batch()` executa as suas instruções uma após a outra e, se uma delas falhar, o D1 “aborta ou reverte a sequência inteira”. O que você não pode fazer é abrir uma transação, ler uma linha para o JavaScript, decidir e confirmar depois. Toda decisão que precisa ser atômica tem de ser tomada dentro do SQL. Cinco padrões cobrem quase todos os casos:
 
 1. **Uma única instrução condicional.** Um upsert, ou um `UPDATE … WHERE` cuja condição é a regra, decide e grava em uma única etapa. Leia o número de linhas alteradas para saber o que aconteceu.
-2. **Restrições como árbitros.** Um índice único decide qual de dois inserts simultâneos vence; transforme o erro do insert perdedor em um `409 Conflict` limpo em vez de uma falha.
+2. **Restrições como árbitros.** Um índice único decide qual de dois inserts simultâneos vence; transforme o erro do insert perdedor em um `409 Conflict` limpo em vez de um crash.
 3. **`INSERT … SELECT … WHERE`.** Insira uma linha só se uma consulta encontrar a condição verdadeira, em uma única instrução.
 4. **Um batch para várias instruções.** Quando duas escritas precisam acontecer juntas, envie-as como um único batch, e adicione ao mesmo batch qualquer leitura que precise ser consistente com elas.
-5. **Versões para eventos que chegam fora de ordem.** Os webhooks são reenviados e ultrapassam uns aos outros; guarde o timestamp ou a versão do próprio evento e faça a escrita depender de ele ser mais novo.
+5. **Versões para eventos que chegam fora de ordem.** Os webhooks são reenviados e chegam uns na frente dos outros; guarde o timestamp ou a versão do próprio evento e faça a escrita depender de ele ser mais novo.
 
-Evite o padrão que parece natural vindo de outros bancos de dados: ler uma linha, verificá-la no seu código e depois gravar. Duas requisições podem ler a linha antiga antes que qualquer uma delas grave.
+Evite o padrão que parece natural para quem vem de outros bancos de dados: ler uma linha, verificá-la no seu código e depois gravar. Duas requisições podem ler a linha antiga antes que qualquer uma delas grave.
 
 ### Exemplo prático: quatro escritas atômicas
 
@@ -417,7 +417,7 @@ export const rethrowAsConflict = (error: unknown): never => {
 
 Cada consulta é uma ida e volta do Worker até o banco de dados e, no D1, ela também ocupa a thread única do banco de dados. Três regras mantêm os dois custos baixos:
 
-- **Agrupe em um batch as leituras de que uma requisição precisa.** Uma tabela paginada precisa de uma página e de um total; envie os dois em um único `batch()`. As listas da administração do saasyland.com fazem exatamente isso, e a API de licenças da CLI envia a consulta da licença e dois contadores de rate limit como um único batch, então admitir uma requisição custa uma única ida ao D1.
+- **Agrupe em um batch as leituras de que uma requisição precisa.** Uma tabela paginada precisa de uma página e de um total; envie os dois em um único `batch()`. As listas do painel administrativo do saasyland.com fazem exatamente isso, e a API de licenças da CLI envia a consulta da licença e dois contadores de rate limit como um único batch, então aceitar uma requisição custa uma única ida ao D1.
 - **Respeite os limites por invocação e por consulta.** Uma invocação do Worker pode executar 1.000 consultas no Workers Paid e 50 no Free, e uma consulta aceita no máximo 100 parâmetros vinculados, então um insert de várias linhas em uma tabela com dez colunas comporta dez linhas por instrução. As importações em massa viram um batch de inserts pequenos.
 - **Não coloque trabalho longo em uma única consulta.** Uma consulta roda por no máximo 30 segundos. Um backfill sobre uma tabela grande deve processar uma fatia limitada por instrução, como faz o rate limiter do saasyland.com quando apaga no máximo um número fixo de contadores expirados por requisição, em vez de varrer a tabela.
 
@@ -429,7 +429,7 @@ Os índices também não são de graça: “os índices acrescentam uma linha gr
 
 ### Exemplo prático: um schema, um banco de dados
 
-`src/integrations/drizzle-orm/drizzle.database.ts` cria um cliente Drizzle exclusivo do servidor sobre `env.DB`, e cada tabela tem o seu próprio módulo em `src/modules/<table>/`, com o seu schema, os seus schemas Zod e os seus casos de uso. Os IDs são strings UUID v7, exceto nas tabelas que copiam os pedidos e as assinaturas da Polar sob os IDs da própria Polar, e as datas são milissegundos inteiros. O Better Auth grava os seus usuários, sessões, contas, tokens de verificação e segredos de dois fatores no mesmo banco de dados por meio do adaptador do Drizzle, então o console de administração os junta a licenças e pedidos como qualquer outra tabela. O site tem um banco de dados por ambiente, porque os seus dados são compartilhados, e não por tenant, e estão longe de 10 GB.
+`src/integrations/drizzle-orm/drizzle.database.ts` cria um cliente Drizzle exclusivo do servidor sobre `env.DB`, e cada tabela tem o seu próprio módulo em `src/modules/<table>/`, com o seu schema, os seus schemas Zod e os seus casos de uso. Os IDs são strings UUID v7, exceto nas tabelas que copiam os pedidos e as assinaturas da Polar sob os IDs da própria Polar, e as datas são milissegundos inteiros. O Better Auth grava usuários, sessões, contas, tokens de verificação e segredos de dois fatores no mesmo banco de dados por meio do adaptador do Drizzle, então o painel administrativo os cruza com licenças e pedidos como qualquer outra tabela. O site tem um banco de dados por ambiente, porque os seus dados são compartilhados, e não por tenant, e estão longe de 10 GB.
 
 ## Migrações sem downtime
 
@@ -442,7 +442,7 @@ No Workers, um deploy é atômico para o código e não para os dados: o Worker 
 - **Expanda e depois contraia.** Adicione uma coluna anulável, uma tabela ou um índice em uma versão; publique o código que grava e lê esse elemento; remova o formato antigo em uma versão posterior. Uma renomeação é uma adição, um backfill, uma troca e uma remoção, ao longo de várias versões.
 - **Nunca edite uma migração que já rodou.** O Wrangler registra os arquivos aplicados e não vai rodar de novo um arquivo alterado; escreva uma migração nova.
 - **Faça o backfill em fatias.** O limite de 30 segundos por consulta e a thread única são dois argumentos a favor de muitas atualizações pequenas em vez de uma grande.
-- **Cuidado com as chaves estrangeiras quando uma tabela é reconstruída.** O SQLite muda algumas definições de coluna criando uma tabela nova, copiando as linhas e trocando as tabelas. O D1 diz que, “por padrão, o D1 garante que as restrições de chave estrangeira sejam válidas em todas as consultas e migrações”, e, como cada consulta roda em uma transação implícita, desligar as chaves estrangeiras não ajuda. A documentação dele indica `PRAGMA defer_foreign_keys = on`, que verifica as restrições quando a transação termina, e `PRAGMA foreign_key_check` para encontrar as violações antes. Leia com isso em mente qualquer migração gerada que reconstrua uma tabela.
+- **Cuidado com as chaves estrangeiras quando uma tabela é reconstruída.** O SQLite muda algumas definições de coluna criando uma tabela nova, copiando as linhas e trocando as tabelas. O D1 diz que, “por padrão, o D1 exige que as restrições de chave estrangeira sejam válidas em todas as consultas e migrações”, e, como cada consulta roda em uma transação implícita, desligar as chaves estrangeiras não ajuda. A documentação dele indica `PRAGMA defer_foreign_keys = on`, que verifica as restrições quando a transação termina, e `PRAGMA foreign_key_check` para encontrar as violações antes. Leia com isso em mente qualquer migração gerada que reconstrua uma tabela.
 - **Teste cada migração a partir de um banco de dados vazio no CI**, para que uma migração que só funciona na sua máquina falhe antes de chegar à produção.
 - **Planeje o rollback antes de precisar dele.** Reverter o código é fácil; reverter os dados não é. O Time Travel do D1 restaura um banco de dados a um ponto anterior no tempo, até 30 dias atrás no Workers Paid e 7 no Free, o que é a sua resposta para uma migração que danificou dados, e não para uma que apenas adicionou uma coluna.
 
@@ -461,7 +461,7 @@ ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
 ALTER TABLE `license` ADD `delivered_at` integer;--> statement-breakpoint
 ```
 
-A mesma regra torna os rollbacks seguros. O rollback da produção é feito revertendo o código em um pull request, e as migrações não são revertidas, então o código mais antigo roda com o schema mais novo, com o qual ele já era compatível. A [página de CI/CD](/docs/tooling/ci-cd) estabelece isso como regra para toda mudança: cada mudança de schema precisa funcionar com a aplicação que foi para o deploy antes dela.
+A mesma regra torna os rollbacks seguros. O rollback da produção é feito revertendo o código em um pull request, e as migrações não são revertidas, então o código mais antigo roda com o schema mais novo, com o qual ele já era compatível. A [página de CI/CD](/docs/tooling/ci-cd) estabelece isso como regra para toda mudança: cada mudança de schema precisa funcionar com a aplicação que estava no ar antes dela.
 
 ## KV: um cache com memória longa
 
@@ -469,9 +469,9 @@ O KV é rápido para ler em todo lugar e lento para entrar em acordo consigo mes
 
 Isso torna o KV excelente para alguns dados e perigoso para o resto.
 
-**Bons usos:** cópias de respostas lentas de terceiros, configuração e feature flags que mudam à mão, dados pré-calculados que são reconstruídos de vez em quando.
+**Bons usos:** cópias de respostas lentas de terceiros, configuração e feature flags que são alteradas manualmente, dados pré-calculados que são reconstruídos de vez em quando.
 
-**Maus usos:** sessões, porque uma sessão revogada que continua funcionando por um minuto em outra cidade é um bug de segurança; contadores, porque dois locais que incrementam o mesmo valor desatualizado perdem atualizações; tudo o que decide o acesso; tudo o que é gravado mais de uma vez por segundo por chave. O guia de Cloudflare do Better Auth chega à mesma conclusão para os próprios dados: o KV “não consegue cumprir o contrato de `secondaryStorage`”.
+**Maus usos:** sessões, porque uma sessão revogada que continua funcionando por um minuto em outra cidade é um bug de segurança; contadores, porque dois locais que incrementam o mesmo valor desatualizado perdem atualizações; tudo o que decide o acesso; tudo o que é gravado mais de uma vez por segundo por chave. O guia do Better Auth para a Cloudflare chega à mesma conclusão para os próprios dados: o KV “não consegue cumprir o contrato de `secondaryStorage`”.
 
 **Padrões que funcionam:**
 
@@ -485,7 +485,7 @@ Isso torna o KV excelente para alguns dados e perigoso para o resto.
 
 O namespace `CACHE` do saasyland.com guarda exatamente uma entrada: a contagem de estrelas do GitHub exibida no site, atualizada depois de <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-A entrada guarda o seu valor junto com o horário em que ele foi buscado, o leitor o valida com Zod, e uma entrada ausente ou malformada é buscada de novo. Uma contagem de estrelas desatualizada é servida como está e atualizada em segundo plano:
+A entrada guarda o valor junto com o horário em que ele foi buscado, o código que a lê a valida com Zod, e uma entrada ausente ou malformada é buscada de novo. Uma contagem de estrelas desatualizada é servida como está e atualizada em segundo plano:
 
 ```ts title="src/lib/github.ts"
 export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
@@ -507,23 +507,23 @@ Sessões, rate limits, licenças e tudo o mais que decide o acesso ficam no D1.
 
 ## R2: arquivos privados por trás do Worker
 
-O R2 armazena objetos grandes sem taxas de saída de dados, o que muda a economia dos vídeos e dos downloads: a conta é de armazenamento e operações, nunca de minutos assistidos. A questão de design é quem decide qual visitante pode ler qual objeto.
+O R2 armazena objetos grandes sem taxas de saída de dados, o que muda a conta dos vídeos e dos downloads: a conta é de armazenamento e operações, nunca de minutos assistidos. A questão de design é quem decide qual visitante pode ler qual objeto.
 
 **Mantenha os buckets privados.** O acesso público e a URL `r2.dev` devem ficar desativados para tudo o que você vende e tudo o que é pessoal. Depois, escolha como conceder o acesso:
 
-| Abordagem                      | Como funciona                                                                                                                                                    | Escolha quando                                                                                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Caminhos assinados pelo Worker | O seu código assina um caminho com uma expiração; o Worker verifica a assinatura e lê o objeto pelo binding                                                      | Você quer o seu próprio domínio, cache na borda, tratamento de intervalos ou cabeçalhos personalizados, e uma verificação a cada leitura |
-| URLs pré-assinadas do R2       | Uma URL assinada com as suas credenciais da API do R2, válida “de 1 segundo a 7 dias” para `GET`, `HEAD`, `PUT` ou `DELETE`; o cliente fala diretamente com o R2 | Você quer que uploads ou downloads dispensem o Worker; observe que elas “não podem ser usadas com domínios personalizados”               |
-| Um Worker em cada leitura      | O Worker verifica a sessão a cada requisição e transmite o objeto                                                                                                | Os arquivos são pequenos e poucos, ou o acesso muda de um minuto para o outro                                                            |
+| Abordagem                      | Como funciona                                                                                                                                                    | Escolha quando                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Caminhos assinados pelo Worker | O seu código assina um caminho com uma expiração; o Worker verifica a assinatura e lê o objeto pelo binding                                                      | Você quer o seu próprio domínio, cache na borda, suporte a requisições Range ou cabeçalhos personalizados, e uma verificação a cada leitura |
+| URLs pré-assinadas do R2       | Uma URL assinada com as suas credenciais da API do R2, válida “de 1 segundo a 7 dias” para `GET`, `HEAD`, `PUT` ou `DELETE`; o cliente fala diretamente com o R2 | Você quer que uploads ou downloads não passem pelo Worker; observe que elas “não podem ser usadas com domínios personalizados”              |
+| Um Worker em cada leitura      | O Worker verifica a sessão a cada requisição e faz o streaming do objeto                                                                                         | Os arquivos são pequenos e poucos, ou o acesso muda de um minuto para o outro                                                               |
 
-Seja qual for a sua escolha, os dois tipos de URL são tokens de portador. A documentação do R2 diz para “tratar as URLs pré-assinadas como tokens de portador”, e o mesmo vale para um caminho assinado: qualquer pessoa que o tenha pode usá-lo até ele expirar. Verifique quem pode ler no momento em que emitir a URL, mantenha as expirações curtas e nunca registre URLs assinadas completas nos logs.
+Seja qual for a sua escolha, os dois tipos de URL são bearer tokens. A documentação do R2 diz para “tratar as URLs pré-assinadas como bearer tokens”, e o mesmo vale para um caminho assinado: qualquer pessoa que o tenha pode usá-lo até ele expirar. Verifique quem pode ler no momento em que emitir a URL, mantenha as expirações curtas e nunca registre URLs assinadas completas nos logs.
 
 **Como assinar bem:**
 
 - **Use um HMAC sobre tudo o que importa:** o objeto, a expiração e qualquer outra coisa que não possa mudar.
 - **Derive uma chave por finalidade** a partir de um único secret com o HKDF, para que a assinatura de um vídeo não possa ser reaproveitada como assinatura de um download.
-- **Arredonde a expiração para cima até um intervalo fixo**, como a hora, para que as URLs emitidas dentro desse intervalo sejam idênticas e os caches possam reutilizá-las.
+- **Arredonde a expiração para cima, em passos fixos**, como a hora cheia, para que as URLs emitidas dentro desse intervalo sejam idênticas e os caches possam reutilizá-las.
 - **Assine um prefixo, e não cada arquivo,** quando um player buscar muitos arquivos: as playlists HLS que se referem aos segmentos por caminhos relativos permitem que um único prefixo assinado cubra o stream inteiro.
 
 **Como servir bem:**
@@ -531,15 +531,15 @@ Seja qual for a sua escolha, os dois tipos de URL são tokens de portador. A doc
 - **Responda a requisições `Range`** com `206`; players e gerenciadores de download dependem delas.
 - **Guarde os arquivos inteiros em cache na borda sob uma chave sem assinatura**, para que todos os espectadores compartilhem uma única cópia. Mas a Cache API do Workers é local: a Cloudflare diz que “o conteúdo do cache não é replicado para fora do data center de origem” e que `cache.put` “não é compatível com o cache em camadas”, então cada data center lê cada arquivo do R2 uma vez.
 
-**Como enviar bem:**
+**Como fazer uploads bem:**
 
 - O corpo de uma requisição a um Worker é limitado a 100 MB nos planos Free e Pro e a 200 MB no Business, então um upload grande chega ao R2 em partes abaixo desse limite: pelo Worker, como upload multipart, ou diretamente por um `PUT` pré-assinado ou por uma ferramenta.
-- **Faça o processamento pesado fora do Worker.** Codificar vídeo dentro de uma requisição está fora do alcance dos limites de CPU e de memória de um Worker, então isso acontece depois do envio, em uma máquina capaz de fazê-lo.
+- **Faça o processamento pesado fora do Worker.** Codificar vídeo dentro de uma requisição está fora do alcance dos limites de CPU e de memória de um Worker, então isso acontece depois do upload, em uma máquina capaz de fazê-lo.
 - **Guarde como metadados personalizados o que você vai precisar saber sobre um objeto** quando gravá-lo, para que as requisições seguintes possam responder a partir de `head()` sem ler o objeto.
 
 ### Exemplo prático: vídeos dos cursos e pacotes da CLI
 
-O saasyland.com guarda os vídeos e as capas dos cursos e os materiais das aulas em `MEDIA` e os pacotes de templates da CLI em `BUNDLES`, ambos privados. Um admin arrasta a gravação de uma aula para o editor da aula, e o navegador a envia pelo Worker para um envio multipart do R2 em partes de <RepositoryFact name="videoUploadPartMegabytes" /> MB, cada uma verificada em relação à sessão. Depois do envio, uma máquina com o FFmpeg a codifica em HLS adaptativo, com variantes de até <RepositoryFact name="videoTopRendition" />, segmentos de <RepositoryFact name="videoSegmentSeconds" unit="second" />, um pôster, um storyboard para as prévias ao buscar e legendas por idioma, e envia os streams com o Wrangler. Uma aula no D1 aponta para uma linha da tabela `video`, e uma aula cujo vídeo está marcado como provisório aparece como em gravação em vez de ser reproduzida.
+O saasyland.com guarda os vídeos e as capas dos cursos e os materiais das aulas em `MEDIA` e os pacotes de templates da CLI em `BUNDLES`, ambos privados. Um admin arrasta a gravação de uma aula para o editor da aula, e o navegador a envia pelo Worker para um upload multipart do R2 em partes de <RepositoryFact name="videoUploadPartMegabytes" /> MB, cada uma validada com a sessão. Depois do upload, uma máquina com o FFmpeg a codifica em HLS adaptativo, com variantes de até <RepositoryFact name="videoTopRendition" />, segmentos de <RepositoryFact name="videoSegmentSeconds" unit="second" />, um pôster, um storyboard para as prévias ao navegar pela linha do tempo e legendas por idioma, e envia os streams com o Wrangler. Uma aula no D1 aponta para uma linha da tabela `video`, e uma aula cujo vídeo está marcado como provisório aparece como em gravação em vez de ser reproduzida.
 
 Quando um visitante abre uma aula, `getLessonPlayback` a carrega do D1, verifica com `hasLessonAccess` se esse espectador pode assisti-la e só então assina os caminhos:
 
@@ -559,13 +559,13 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 }
 ```
 
-A assinatura é um HMAC-SHA-256 com uma chave que o HKDF deriva do secret de autenticação apenas para a reprodução de vídeos. A expiração fica pelo menos <RepositoryFact name="signedMediaHours" unit="hour" /> à frente, arredondada para cima até a hora cheia. `serveMedia` verifica o método, o nome do arquivo e a assinatura, responde a requisições `Range` com `206` diretamente do R2 e guarda os arquivos inteiros no cache do Workers sob uma chave sem a assinatura. Os materiais das aulas usam o mesmo esquema em `/media/downloads/`, com uma chave própria e links válidos por pelo menos <RepositoryFact name="signedDownloadHours" unit="hour" />; eles, as capas dos cursos e as gravações das aulas são os envios que o Worker aceita, todos feitos por um admin, de até <RepositoryFact name="attachmentMaxMegabytes" /> MB por material, <RepositoryFact name="courseCoverMaxMegabytes" /> MB por tamanho de capa e <RepositoryFact name="videoUploadMaxGigabytes" /> GB por gravação. As capas são públicas: `serveCover` as serve sem assinatura em `/media/covers/`, cacheáveis por um ano, porque cada capa nova recebe um id novo.
+A assinatura é um HMAC-SHA-256 com uma chave que o HKDF deriva do secret de autenticação apenas para a reprodução de vídeos. A expiração fica pelo menos <RepositoryFact name="signedMediaHours" unit="hour" /> à frente, arredondada para cima até a hora cheia. `serveMedia` verifica o método, o nome do arquivo e a assinatura, responde a requisições `Range` com `206` diretamente do R2 e guarda os arquivos inteiros no cache do Workers sob uma chave sem a assinatura. Os materiais das aulas usam o mesmo esquema em `/media/downloads/`, com uma chave própria e links válidos por pelo menos <RepositoryFact name="signedDownloadHours" unit="hour" />; eles, as capas dos cursos e as gravações das aulas são os uploads que o Worker aceita, todos feitos por um admin, de até <RepositoryFact name="attachmentMaxMegabytes" /> MB por material, <RepositoryFact name="courseCoverMaxMegabytes" /> MB por tamanho de capa e <RepositoryFact name="videoUploadMaxGigabytes" /> GB por gravação. As capas são públicas: `serveCover` as serve sem assinatura em `/media/covers/`, cacheáveis por um ano, porque cada capa nova recebe um id novo.
 
 Os pacotes mostram a regra dos metadados. Cada versão da CLI envia o seu pacote de templates com o SHA-256 do conteúdo como metadado personalizado do R2, e a API de licenças responde a uma requisição de pacote lendo esse digest com `head()` e depois assina uma URL de download válida por <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />. Antes do [#208](https://github.com/saasyland/saasyland.com/pull/208), integrado em 17 de novembro de 2026, o Worker baixava, descompactava e calculava o hash do arquivo compactado a cada requisição, cerca de 31 ms de CPU para um pacote de 1,7 MB nas nossas medições locais; ler os metadados reduziu isso para cerca de 3 ms, seja qual for o tamanho do pacote.
 
 ## Rate limiting que vale em todos os isolates
 
-Um rate limit só é tão bom quanto o seu contador. As requisições de um mesmo cliente caem em muitos isolates em muitos locais, então um contador em memória não conta nada. Quatro lugares podem guardar a contagem:
+Um rate limit só é tão bom quanto o contador dele. As requisições de um mesmo cliente caem em muitos isolates em muitos locais, então um contador em memória não conta nada. Quatro lugares podem guardar a contagem:
 
 | Opção                            | Exatidão                                                                                            | Custo e contrapartida                                                                           |
 | -------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -584,7 +584,7 @@ Um rate limit só é tão bom quanto o seu contador. As requisições de um mesm
 
 ### Exemplo prático: contadores no D1, falhando fechado
 
-O saasyland.com mantém todos os contadores em uma única tabela `rate_limit`, compartilhada pelo limitador do Better Auth, pelo middleware das suas funções de servidor e pela API de licenças da CLI. As operações sensíveis permitem <RepositoryFact name="sensitiveRateLimit" /> chamadas, e os resgates de token, <RepositoryFact name="tokenRateLimit" />, a cada <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> por cliente e ação, e os e-mails de verificação e de redefinição são limitados a <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por endereço por hora, com a chave em um hash SHA-256 do endereço. Cada requisição contada é o upsert mostrado acima, enviado em um único batch com a leitura que encontra uma recusa e uma limpeza limitada dos contadores expirados. Quando o D1 não pode ser alcançado, o limitador recusa:
+O saasyland.com mantém todos os contadores em uma única tabela `rate_limit`, compartilhada pelo limitador do Better Auth, pelo middleware das funções de servidor e pela API de licenças da CLI. As operações sensíveis permitem <RepositoryFact name="sensitiveRateLimit" /> chamadas, e os resgates de token, <RepositoryFact name="tokenRateLimit" />, a cada <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> por cliente e ação, e os e-mails de verificação e de redefinição são limitados a <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por endereço por hora, com a chave em um hash SHA-256 do endereço. Cada requisição contada é o upsert mostrado acima, enviado em um único batch com a leitura que encontra uma recusa e uma limpeza limitada dos contadores expirados. Quando o D1 não pode ser alcançado, o limitador recusa:
 
 ```ts title="src/lib/rate-limit.ts"
 export const consumeRateLimit = async (input: RateLimitInput): Promise<RateLimitDecision> => {
@@ -609,7 +609,7 @@ Um deploy no Workers leva segundos, o que dá vontade de pular as etapas em volt
 4. **Faça o deploy.**
 5. **Verifique o site no ar** com requisições reais: as páginas respondem, o login redireciona para os clientes OAuth certos e os cabeçalhos são os esperados.
 
-Faça os previews passarem pelo mesmo pipeline, com os seus próprios recursos. E conheça os seus pontos cegos: no saasyland.com, a proteção contra bots da Cloudflare responde com `403` às requisições dos runners de CI, então a verificação no ar roda com os deploys locais, e os deploys do CI rodam todo o resto.
+Faça os previews passarem pelo mesmo pipeline, com recursos próprios. E conheça os seus pontos cegos: no saasyland.com, a proteção contra bots da Cloudflare responde com `403` às requisições dos runners de CI, então a verificação do site no ar roda nos deploys locais, e os deploys do CI rodam todo o resto.
 
 **Logs.** O Workers Logs precisa de `observability` ativado na sua configuração; a Cloudflare guarda os logs por 3 dias no Free e 7 no Paid, inclui 20 milhões de eventos de log por mês no Paid, depois cobra US$ 0,60 por milhão, e passa para os preços do Cloudflare Observability em 1º de dezembro de 2026. `head_sampling_rate` permite que um Worker movimentado guarde só uma parte das requisições. Registre os identificadores de que você precisa para correlacionar um incidente, como o `cf-ray` da requisição, o ID do usuário e o ID do pedido, e nunca secrets, URLs assinadas nem endereços de e-mail completos.
 
@@ -621,7 +621,7 @@ O deploy local de produção encadeia o pipeline inteiro em um único script e p
     "deploy:production": "bun scripts/verify-bindings.ts production && bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && env -u CLOUDFLARE_ENV vp exec wrangler deploy --config dist/server/wrangler.json --secrets-file .wrangler/secrets.production.json && bun scripts/verify-deployment.ts production",
 ```
 
-Uma contrapartida é deliberada: `wrangler.jsonc` define `upload_source_maps` como `false`, porque o Worker e os seus source maps juntos já excederam o que a Cloudflare aceitava em um único upload. Os stack traces de produção apontam para o código empacotado, e não reativamos os source maps desde que o Worker encolheu.
+Uma concessão é deliberada: `wrangler.jsonc` define `upload_source_maps` como `false`, porque o Worker e os seus source maps juntos já excederam o que a Cloudflare aceitava em um único upload. Os stack traces de produção apontam para o código empacotado, e não reativamos os source maps desde que o Worker encolheu.
 
 ## Os limites que importam
 
@@ -677,15 +677,15 @@ Então a conta desse mês é de US$ 5, mais o armazenamento do R2 além dos 10 G
 
 **Configuração e ambientes**
 
-- Cada estágio tem o seu próprio banco de dados D1, namespace KV e buckets; a produção não compartilha nada com o preview.
+- Cada ambiente tem o seu próprio banco de dados D1, namespace KV e buckets; a produção não compartilha nada com o preview.
 - Um ambiente roda apenas com recursos locais, para os testes.
 - Cada ambiente declara os seus secrets obrigatórios, e o deploy recusa valores vazios ou de placeholder.
 - As chaves para finalidades diferentes são derivadas separadamente de um único secret.
 
 **O caminho da requisição**
 
-- Os arquivos com hash, as fontes e os outros arquivos que são iguais para todos dispensam o Worker.
-- Os cabeçalhos definidos pelo Worker e por `_headers` vêm de uma única fonte e são testados para coincidir.
+- Os arquivos com hash, as fontes e os outros arquivos que são iguais para todos não passam pelo Worker.
+- Os cabeçalhos definidos pelo Worker e por `_headers` vêm de uma única fonte, e um teste garante que coincidam.
 - O HTML que leva dados específicos de cada resposta é `private` e nunca é guardado em um cache compartilhado.
 
 **Cold starts**
@@ -724,7 +724,7 @@ Então a conta desse mês é de US$ 5, mais o armazenamento do R2 além dos 10 G
 
 **Deploy e operação**
 
-- Verificações de configuração, verificações do build, migração, deploy e uma verificação no ar rodam nessa ordem.
+- Verificações de configuração, verificações do build, migração, deploy e uma verificação do site no ar rodam nessa ordem.
 - O Workers Logs está ativado, com amostragem se necessário, e registra identificadores, nunca secrets nem URLs assinadas.
 
 A CLI do SaaSy Land é publicada no npm com a tag <RepositoryFact name="cliReleaseChannel" />. Ela ativa a sua licença e escreve o stack que o configurador libera hoje, React com TanStack Start no Cloudflare Workers, e o [roadmap](/docs/project/roadmap) lista os outros frameworks; o [configurador](/#cli) mostra quais opções ela já escreve e quais estão a caminho. O Worker descrito aqui é público sob a licença MIT, e as páginas [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv) e [R2](/docs/integrations/cloudflare-r2) documentam cada parte dele.
@@ -768,7 +768,7 @@ Cada arquivo citado aqui está no código-fonte público do saasyland.com, e a [
 - Cloudflare KV: [como o KV funciona](https://developers.cloudflare.com/kv/concepts/how-kv-works/) e [limites](https://developers.cloudflare.com/kv/platform/limits/)
 - Cloudflare R2: [preços](https://developers.cloudflare.com/r2/pricing/) e [URLs pré-assinadas](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 - Outros produtos da Cloudflare: [Durable Objects](https://developers.cloudflare.com/durable-objects/), [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) e [Queues](https://developers.cloudflare.com/queues/)
-- Better Auth: o [guia de Cloudflare](https://better-auth.com/docs/guides/cloudflare)
+- Better Auth: o [guia para a Cloudflare](https://better-auth.com/docs/guides/cloudflare)
 - SaaSy Land: as páginas [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv), [R2](/docs/integrations/cloudflare-r2), [Vídeos](/docs/features/videos) e [Migrações de banco de dados](/docs/tooling/database), as páginas [CI/CD](/docs/tooling/ci-cd) e [Desempenho](/docs/conventions/performance), e os pull requests [#208](https://github.com/saasyland/saasyland.com/pull/208), [#236](https://github.com/saasyland/saasyland.com/pull/236) e [#239](https://github.com/saasyland/saasyland.com/pull/239), para as medições
 
 _Escrito por Piotr J. Borowiecki, que roda o saasyland.com no Cloudflare Workers. Os limites e os preços da Cloudflare foram lidos na documentação dela em 20 de novembro de 2026 e podem ter mudado desde então; os links levam à fonte, e não a uma captura de tela. Se algo aqui estiver desatualizado ou errado, me avise e eu corrijo._

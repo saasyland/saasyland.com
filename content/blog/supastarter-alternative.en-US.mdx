@@ -200,9 +200,9 @@ It is also a different claim from the one this codebase makes, and the differenc
       },
 ```
 
-Four numbers, all of them <RepositoryFact name="coverageThreshold" />, all of them enforced. Today that gate runs across **<RepositoryFact name="testFiles" /> test files**. Generated files, test infrastructure and the shadcn primitives are excluded, which is stated in the config rather than hidden; the routes themselves are covered.
+Four numbers, all of them <RepositoryFact name="coverageThreshold" unit="percent" />, all of them enforced. Today that gate runs across **<RepositoryFact name="testFiles" /> test files**. Generated files, test infrastructure and the shadcn primitives are excluded, which is stated in the config rather than hidden; the routes themselves are covered.
 
-The practical difference shows up in a specific place: the error branch. Your webhook handler has a path for a signature that does not verify. Your invitation flow has a path for a token that expired. Your permission check has a path that returns false. **An E2E suite almost never exercises those**, because setting up a failing signature in a browser test is tedious and everyone skips it. A branch-coverage gate at <RepositoryFact name="coverageThreshold" /> will not let you merge them untested.
+The practical difference shows up in a specific place: the error branch. Your webhook handler has a path for a signature that does not verify. Your invitation flow has a path for a token that expired. Your permission check has a path that returns false. **An E2E suite almost never exercises those**, because setting up a failing signature in a browser test is tedious and everyone skips it. A branch-coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> will not let you merge them untested.
 
 And those branches are exactly where SaaS products fail, because they are the ones nobody runs by hand before shipping.
 

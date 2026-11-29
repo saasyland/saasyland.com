@@ -17,24 +17,24 @@ faq:
   - question: Come viene consegnato e installato Supastarter?
     answer: "Tramite una CLI che clona il repository. La documentazione indica npx supastarter new my-awesome-project, che clona, configura e installa, con un git clone manuale come alternativa. La configurazione aggiunge poi il repository di Supastarter come remote git upstream, così le versioni future arrivano come merge nel tuo progetto."
   - question: Cosa c’è di sbagliato nel modello di aggiornamento git upstream?
-    answer: "Niente, finché non personalizzi. La superficie di conflitto di un merge è l’intersezione tra le loro modifiche e le tue, e cresce soltanto. Peggio ancora, le eliminazioni non vengono ricordate: il codice che hai rimosso perché non ti serviva è ancora nell’upstream, quindi ogni merge futuro lo ripropone e tu ridecidi la stessa questione per sempre."
+    answer: "Niente, finché non personalizzi. La superficie di conflitto di un merge è l’intersezione tra le loro modifiche e le tue, e cresce soltanto. Peggio ancora, le eliminazioni non vengono ricordate: il codice che hai rimosso perché non ti serviva è ancora nell’upstream, quindi ogni merge futuro lo ripropone e tu devi riprendere la stessa decisione all’infinito."
   - question: Quanto costa Supastarter rispetto a SaaSy Land?
     answer: "Supastarter indica $349 per una postazione sviluppatore, $799 fino a cinque e $1.499 fino a dieci, per un solo framework. SaaSy Land non ha un prezzo per posto: Core, a {corePrice}, copre i prodotti dell’acquirente, Complete, a {completePrice}, aggiunge da subito il supporto prioritario, e reactprojects.com, angularprojects.com e il corso video quando arriveranno, e Agency, a {agencyPrice}, copre anche i progetti per i clienti, con i posti per il team nel corso, su reactprojects.com e su angularprojects.com in arrivo. Ciascuno è un pagamento unico regolato dalla licenza commerciale, e ogni chiave funziona su {coreMachines, number}, {completeMachines, number} o {agencyMachines, number} dispositivi contemporaneamente, come mostrano le schede prezzi."
   - question: Supastarter ha dei test?
-    answer: "La sua documentazione elenca i test E2E con Playwright, che sono reali e utili, e il suo changelog indica che lint, controlli dei tipi e test unitari vengono eseguiti a ogni pull request. Ciò che la documentazione pubblica non descrive è una soglia di copertura obbligatoria. È questa la distinzione che conta: i test E2E dimostrano che il percorso principale funziona oggi, una soglia di copertura impedisce che il ramo non testato venga mai unito."
+    answer: "La sua documentazione elenca i test E2E con Playwright, che sono reali e utili, e il suo changelog indica che lint, controlli dei tipi e test unitari vengono eseguiti a ogni pull request. Ciò che la documentazione pubblica non descrive è una soglia di copertura obbligatoria. È questa la distinzione che conta: i test E2E dimostrano che l’happy path funziona oggi, una soglia di copertura impedisce che un ramo non testato arrivi mai al merge."
   - question: Un monorepo con quattro app è una buona cosa?
-    answer: "È un vero vantaggio se vuoi il sito di marketing, l’app, la documentazione e l’anteprima delle email distribuiti separatamente fin dal primo giorno. È un costo se volevi un unico deployable, perché ora mantieni quattro file package.json, quattro tsconfig e quattro pipeline di build per un prodotto scritto da una sola persona."
+    answer: "È un vero vantaggio se vuoi il sito di marketing, l’app, la documentazione e l’anteprima delle email con deploy separati fin dal primo giorno. È un costo se volevi un unico deployable, perché ora mantieni quattro file package.json, quattro tsconfig e quattro pipeline di build per un prodotto scritto da una sola persona."
   - question: Posso usare Supastarter per i progetti dei clienti?
     answer: "Sì, con il livello Agency a $1.499 per un massimo di dieci postazioni, esplicitamente pronto per il white label. Anche il pacchetto Agency di SaaSy Land, a {agencyPrice}, copre i progetti dei clienti, e la sua CLI genera già oggi progetti white label. Concede la licenza alla persona o all’entità che acquista e al suo personale autorizzato senza un prezzo per posto, su un massimo di {agencyMachines, number} dispositivi contemporaneamente; i clienti non ricevono una licenza per eseguire la CLI."
-  - question: Quale è meglio per gli agenti di codifica AI?
+  - question: Quale dei due è migliore per gli agenti di programmazione AI?
     answer: "Cerca una chiara attribuzione delle responsabilità, tipi rigorosi, esempi leggibili e controlli che un agente può eseguire. Questa app di riferimento pubblica ha controlli Vite+ tipizzati, test di comportamento e confini riservati al server. L’attribuzione delle responsabilità per cartella di funzionalità è documentata e richiede ancora una revisione; non è interamente imposta da regole di import."
   - question: Entrambi i prodotti offrono aggiornamenti a vita?
     answer: "Entrambi pubblicizzano l’accesso a vita senza abbonamento. La differenza non è il diritto, è la consegna. Fare il merge di un monorepo upstream in un progetto che hai personalizzato è un’attività diversa dall’applicare un diff per i moduli che hai effettivamente generato, e la differenza si accumula ogni mese in cui continui a lavorare. La CLI di SaaSy Land genera già oggi progetti; il suo comando di aggiornamento arriva in una versione successiva."
   - question: Dovrei cambiare se ho già comprato Supastarter?
-    answer: "Probabilmente no, se funziona e ci hai già rilasciato qualcosa. I costi del passaggio sono reali e una «architettura migliore» raramente giustifica da sola una riscrittura. Passa quando stai comunque iniziando il prossimo progetto, che è l’unico momento in cui il confronto non costa nulla."
+    answer: "Probabilmente no, se funziona e ci hai già rilasciato qualcosa. I costi del passaggio sono reali e un’architettura migliore raramente giustifica da sola una riscrittura. Passa quando stai comunque iniziando il prossimo progetto, che è l’unico momento in cui il confronto non costa nulla."
 ---
 
-<Callout title={"Che articolo è questo"}>
+<Callout title={"Che cos’è questo articolo"}>
 
 Un confronto equo tra i due starter SaaS React a pagamento, scritto per chi ha una decisione d’acquisto da prendere. Tratta:
 
@@ -50,13 +50,13 @@ _Ultima verifica: 17 novembre 2026, quando ogni affermazione su Supastarter è s
 
 ## Inizia con la parte che non è una critica
 
-Se hai messo Supastarter nella tua lista ristretta, hai buon gusto. È il concorrente a pagamento più serio di questa categoria e non ha nulla a che vedere con i template da weekend che dominano i risultati di ricerca. **1.520 sviluppatori** l’hanno acquistato, secondo la sua homepage. È stato mantenuto con cura per anni. Il suo autore è un ingegnere più che un marketer, e si vede nel codice e nella documentazione.
+Se hai messo Supastarter tra i tuoi candidati, hai buon gusto. È il concorrente a pagamento più serio di questa categoria e non ha nulla a che vedere con i template da weekend che dominano i risultati di ricerca. **1.520 sviluppatori** l’hanno acquistato, secondo la sua homepage. È stato mantenuto con cura per anni. Il suo autore è un ingegnere più che un marketer, e si vede nel codice e nella documentazione.
 
 Quattro cose che fa e che la maggior parte della categoria non fa affatto:
 
-**Un vero monorepo, diviso in quattro.** `apps/marketing`, `apps/saas`, `apps/docs` e `apps/mail-preview`, ciascuna con il proprio `package.json`, `next.config.ts`, `tsconfig.json`, layout e configurazione Playwright. Se vuoi che il sito di marketing venga distribuito indipendentemente dall’app, è già fatto, ed è un default davvero valido per un’azienda che prima o poi avrà un team di marketing.
+**Un vero monorepo, diviso in quattro.** `apps/marketing`, `apps/saas`, `apps/docs` e `apps/mail-preview`, ciascuna con il proprio `package.json`, `next.config.ts`, `tsconfig.json`, layout e configurazione Playwright. Se vuoi che il sito di marketing abbia un deploy indipendente dall’app, è già fatto, ed è un default davvero valido per un’azienda che prima o poi avrà un team di marketing.
 
-**Opzioni di pagamento di cui nessun altro si preoccupa.** Stripe, Lemon Squeezy, Polar, Creem e Dodo Payments. Creem e Dodo in particolare sono provider merchant of record che un fondatore europeo può volere proprio per motivi di IVA, e trovarli supportati di serie è raro.
+**Opzioni di pagamento di cui nessun altro si preoccupa.** Stripe, Lemon Squeezy, Polar, Creem e Dodo Payments. Creem e Dodo in particolare sono provider Merchant of Record che un fondatore europeo può volere proprio per motivi di IVA, e trovarli supportati di serie è raro.
 
 **Un’autenticazione davvero completa.** Basata su Better Auth: password, passkey, magic link, autenticazione a due fattori, OAuth, flussi di password dimenticata e reset, ruoli e permessi, super admin e impersonificazione. Quell’elenco non è marketing. L’impersonificazione in particolare è la funzionalità che ogni team di supporto chiede al giorno 40 e che nessuno costruisce al giorno 1.
 
@@ -86,7 +86,7 @@ Una premessa: la CLI di SaaSy Land è in beta. Attiva la tua chiave di licenza s
 | Prodotti di esempio    | Non elencati                                                  | In arrivo: un negozio con prodotti di esempio e un corso in abbonamento, entrambi opzionali                                                                                                                                                                                           |
 | Editing visuale        | Non elencato                                                  | In arrivo: un page builder e un editor di articoli, entrambi opzionali                                                                                                                                                                                                                |
 | Licenza                | Per postazione: 1, 5 o 10 sviluppatori, un framework          | Commerciale, senza prezzo per posto; <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> o <ActivationLimit tier="agency" /> dispositivi contemporaneamente; Agency aggiunge i posti per il team nel corso, su reactprojects.com e su angularprojects.com, in arrivo |
-| Prezzo                 | $349 / $799 / $1,499                                          | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                                                                               |
+| Prezzo                 | $349 / $799 / $1.499                                          | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                                                                               |
 
 ## La decisione che si prende prima di digitare un comando
 
@@ -96,13 +96,13 @@ Le risposte sono esattamente due, e producono esperienze completamente diverse n
 
 **Risposta uno: tutto, e tu elimini.** Cloni un repository che contiene ogni funzionalità supportata dal prodotto. Organizzazioni, tutti e cinque i provider di pagamento, l’app della documentazione, l’app di anteprima delle email, il modulo AI. Poi rimuovi ciò che non ti serve. L’avvio documentato di Supastarter è `npx supastarter new my-awesome-project`, che la documentazione descrive come clonazione, configurazione e installazione.
 
-**Risposta due: solo le risposte.** Rispondi a domande sul tuo stack: oggi come flag sulla riga di comando, e nel terminale quando arriveranno le domande interattive della CLI. Il generatore scrive i moduli corrispondenti alle tue risposte e nient’altro. Un progetto single-tenant non contiene codice per le organizzazioni da nessuna parte. Un progetto senza fatturazione non ha un handler dei webhook Stripe da scavalcare durante la lettura. La CLI di SaaSy Land è costruita su questa risposta. Il [configuratore della CLI](/#cli) nella nostra homepage la mostra: scegli il tuo stack e il comando cambia mentre rispondi. Esegui quel comando e la CLI scrive il progetto, dalle opzioni che puoi scegliere lì oggi.
+**Risposta due: solo le risposte.** Rispondi a domande sul tuo stack: oggi come flag sulla riga di comando, e nel terminale quando arriveranno le domande interattive della CLI. Il generatore scrive i moduli corrispondenti alle tue risposte e nient’altro. Un progetto single-tenant non contiene codice per le organizzazioni da nessuna parte. Un progetto senza fatturazione non ha un handler dei webhook Stripe da saltare mentre leggi il codice. La CLI di SaaSy Land è costruita su questa risposta. Il [configuratore della CLI](/#cli) nella nostra homepage la mostra: scegli il tuo stack e il comando cambia mentre rispondi. Esegui quel comando e la CLI scrive il progetto, dalle opzioni che puoi scegliere lì oggi.
 
 Entrambe sono legittime. La risposta uno ti dà un’implementazione di riferimento completa da studiare, e ci sono giorni in cui avere il codice che non ti serve è meglio che non averlo. La risposta due ti dà un repository più piccolo, il che conta più di quanto sembri.
 
 Ecco perché conta più di quanto sembri.
 
-**Il codice inutilizzato non è gratis.** Lo legge ogni sviluppatore che entra nel team. Compare in ogni grep. Appare in ogni "trova utilizzi". Viene attraversato dal tuo bundler. Viene caricato nella finestra di contesto di ogni agente di programmazione che punti sul repository, che ormai è un budget reale e non una metafora. E soprattutto, **è codice di cui sei responsabile e che non hai scritto**, la peggiore combinazione possibile nel software.
+**Il codice inutilizzato non è gratis.** Lo legge ogni sviluppatore che entra nel team. Compare in ogni grep. Appare in ogni «trova utilizzi». Viene attraversato dal tuo bundler. Viene caricato nella finestra di contesto di ogni agente di programmazione che punti sul repository, che ormai è un budget reale e non una metafora. E soprattutto, **è codice di cui sei responsabile e che non hai scritto**, la peggiore combinazione possibile nel software.
 
 La versione più chiara dell’argomento: se generi un progetto single-tenant, quanto sei sicuro che nessuna query limitata a un’organizzazione sia ancora in esecuzione da qualche parte? Con la risposta due la domanda non ha senso, perché il codice non esiste.
 
@@ -110,7 +110,7 @@ La versione più chiara dell’argomento: se generi un progetto single-tenant, q
 
 Questa è la parte del confronto che vorrei mi venisse spiegata prima di comprare qualsiasi cosa, ed è raramente discussa.
 
-La documentazione di Supastarter è esplicita e, va riconosciuto, onesta sul meccanismo. "Imposti il repository supastarter come origine upstream del tuo progetto, così potrai scaricare gli aggiornamenti in futuro", con `git remote add upstream https://github.com/supastarter/supastarter-nextjs.git`. Fetch, merge, risolvi.
+La documentazione di Supastarter è esplicita e, va riconosciuto, onesta sul meccanismo. «Imposti il repository supastarter come origine upstream del tuo progetto, così potrai scaricare gli aggiornamenti in futuro», con `git remote add upstream https://github.com/supastarter/supastarter-nextjs.git`. Fetch, merge, risolvi.
 
 Il primo giorno funziona benissimo. Non hai cambiato quasi nulla, quindi il merge è un fast-forward.
 
@@ -126,7 +126,7 @@ Ora sono vere tre cose, e sono strutturali, non colpa di qualcuno:
 
 L’alternativa non è magia, e voglio essere preciso su questo. Un generatore non elimina il lavoro di aggiornamento. Ciò che cambia è la sua forma: poiché lo strumento ha registrato quali moduli hai generato, un aggiornamento può essere espresso come un diff esattamente per quei moduli, rispetto a una baseline che corrisponde a ciò che hai effettivamente preso. Puoi rigenerare un progetto pulito con le stesse risposte e confrontarlo con il tuo tramite diff. È un’operazione leggibile. Fare il merge di un fork vecchio di diciotto mesi di un monorepo a quattro app non lo è. La CLI di SaaSy Land riserva a questo lavoro un comando `update`; non è ancora disponibile, e `saasyland.json` registra già in ogni progetto generato le risposte da cui rigenerarlo.
 
-<Callout type="info" title={"L'avvertenza onesta"}>
+<Callout type="info" title={"L’avvertenza onesta"}>
 
 Nessuno starter kit risolve completamente gli aggiornamenti. Una volta che modifichi un file, qualcuno deve riconciliarne due versioni. L’affermazione qui è più circoscritta e, credo, difendibile: riconciliare un modulo che hai scelto con una baseline che puoi rigenerare è un lavoro più piccolo e meglio definito che fare il merge di un upstream che contiene ancora tutto ciò che hai eliminato.
 
@@ -136,7 +136,7 @@ Nessuno starter kit risolve completamente gli aggiornamenti. Una volta che modif
 
 La documentazione di Supastarter elenca i test E2E con Playwright, e il suo changelog indica che lint, controlli dei tipi e test unitari vengono eseguiti a ogni pull request, mentre Playwright non viene più eseguito lì. È una cosa reale, è più di quanto offra la maggior parte dei concorrenti, e non fingerò il contrario.
 
-È anche un’affermazione diversa da quella che fa questa codebase, e vale la pena capire la differenza, perché entrambe finiscono sotto la voce "ha i test".
+È anche un’affermazione diversa da quella che fa questa codebase, e vale la pena capire la differenza, perché entrambe finiscono sotto la voce «ha i test».
 
 **Una suite E2E dimostra che i percorsi per cui hai scritto test funzionano oggi.** Guida un browser attraverso la registrazione, il checkout e alcuni flussi. È eccellente nel cogliere il catastrofico e inutile nel cogliere lo specifico.
 
@@ -151,19 +151,19 @@ La documentazione di Supastarter elenca i test E2E con Playwright, e il suo chan
       },
 ```
 
-Quattro numeri, tutti a <RepositoryFact name="coverageThreshold" />, tutti imposti. Oggi quella soglia si applica a **<RepositoryFact name="testFiles" /> file di test**. I file generati, l’infrastruttura di test e le primitive shadcn sono esclusi, e la configurazione lo dichiara invece di nasconderlo; le route stesse sono coperte.
+Quattro numeri, tutti a <RepositoryFact name="coverageThreshold" unit="percent" />, tutti imposti. Oggi quella soglia si applica a **<RepositoryFact name="testFiles" /> file di test**. I file generati, l’infrastruttura di test e le primitive shadcn sono esclusi, e la configurazione lo dichiara invece di nasconderlo; le route stesse sono coperte.
 
-La differenza pratica emerge in un punto preciso: il ramo di errore. Il tuo handler dei webhook ha un percorso per una firma che non viene verificata. Il tuo flusso di invito ha un percorso per un token scaduto. Il tuo controllo dei permessi ha un percorso che restituisce false. **Una suite E2E non li esercita quasi mai**, perché preparare una firma non valida in un test del browser è noioso e tutti lo saltano. Una soglia di copertura dei rami al <RepositoryFact name="coverageThreshold" /> non ti lascerà fare il merge senza averli testati.
+La differenza pratica emerge in un punto preciso: il ramo di errore. Il tuo handler dei webhook ha un percorso per una firma che non viene verificata. Il tuo flusso di invito ha un percorso per un token scaduto. Il tuo controllo dei permessi ha un percorso che restituisce false. **Una suite E2E non li esercita quasi mai**, perché preparare una firma non valida in un test del browser è noioso e tutti lo saltano. Una soglia di copertura dei rami al <RepositoryFact name="coverageThreshold" unit="percent" /> non ti lascerà fare il merge senza averli testati.
 
 E quei rami sono esattamente il punto in cui i prodotti SaaS falliscono, perché sono quelli che nessuno esegue a mano prima del rilascio.
 
 ## Quattro app che potresti non volere
 
-Il monorepo a quattro app è elencato sopra come un vantaggio di Supastarter, e per l’acquirente giusto lo è. Vale però la pena dare un nome al costo, perché "monorepo" è una parola che la gente accetta come automaticamente positiva.
+Il monorepo a quattro app è elencato sopra come un vantaggio di Supastarter, e per l’acquirente giusto lo è. Vale però la pena dare un nome al costo, perché «monorepo» è una parola che la gente accetta come automaticamente positiva.
 
 Quattro app significano quattro file `package.json`, quattro file `tsconfig.json`, quattro configurazioni Next, quattro pipeline di build e quattro serie di aggiornamenti delle dipendenze. Se sei una persona sola che costruisce un prodotto, ora gestisci la struttura di un team di piattaforma con il tempo di un fondatore solista.
 
-L’alternativa non è "niente monorepo". È **decidere, invece di ereditare.** Il [configuratore della CLI](/#cli) pone direttamente la domanda sulla forma: monolite, API separata o microservizi. Un monolite, con un solo deployable e un solo albero di dipendenze, è ciò che la CLI scrive oggi; la separazione, con un frontend e un’API separata, e i microservizi sono in arrivo. L’architettura è la tua risposta a una domanda, non una proprietà del prodotto che hai acquistato.
+L’alternativa non è «niente monorepo». È **decidere, invece di ereditare.** Il [configuratore della CLI](/#cli) pone direttamente la domanda sulla forma: monolite, API separata o microservizi. Un monolite, con un solo deployable e un solo albero di dipendenze, è ciò che la CLI scrive oggi; la separazione, con un frontend e un’API separata, e i microservizi sono in arrivo. L’architettura è la tua risposta a una domanda, non una proprietà del prodotto che hai acquistato.
 
 ## Responsabilità che restano leggibili
 
@@ -182,7 +182,7 @@ lint: {
 
 Il compilatore controlla i tipi, e gli import riservati al server proteggono il codice del Worker dai bundle client. Non impone ogni confine tra funzionalità. Verifica le responsabilità quando aggiungi un’operazione e mantieni i test concentrati sul comportamento che può regredire.
 
-Questo conta ogni mese di più, per un motivo che non ha nulla a che vedere con gli sviluppatori umani. Gli agenti di programmazione imparano le regole di una codebase da ciò che fallisce, non dal readme. Un confine che fa fallire la build è un confine che un agente rispetta al secondo tentativo. Un confine che è una convenzione è un confine che violerà educatamente e ripetutamente. Ne abbiamo scritto in [prontezza del repository per gli agenti di codifica AI](/blog/ai-coding-agents-repository-readiness).
+Questo conta ogni mese di più, per un motivo che non ha nulla a che vedere con gli sviluppatori umani. Gli agenti di programmazione imparano le regole di una codebase da ciò che fallisce, non dal readme. Un confine che fa fallire la build è un confine che un agente rispetta al secondo tentativo. Un confine che è solo una convenzione verrà violato, educatamente e ripetutamente. Ne parliamo in [come preparare il repository per gli agenti di programmazione AI](/blog/ai-coding-agents-repository-readiness).
 
 ## Quanto costa davvero ogni prodotto
 
@@ -195,7 +195,7 @@ SaaSy Land Core costa **<TierPrice tier="core" />**, Complete **<TierPrice tier=
 | Fondatore solista                                       | $349                           | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                   |
 | Team fino a <ActivationLimit tier="core" /> persone     | $799                           | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                   |
 | Team fino a <ActivationLimit tier="complete" /> persone | $799                           | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" />               |
-| Agenzia, dieci sviluppatori                             | $1,499                         | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />                 |
+| Agenzia, dieci sviluppatori                             | $1.499                         | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />                 |
 | Sviluppatori aggiuntivi                                 | Verifica le condizioni attuali | <TierPrice tier="agency" />   | Fino a <ActivationLimit tier="agency" /> in tutto |
 
 La tabella conta un dispositivo per sviluppatore. Ogni repository di CI che esegue la CLI occupa un’attivazione a sé, quindi un team che riempie già il suo pacchetto passa al successivo per aggiungere la CI.
@@ -206,7 +206,7 @@ Ma se ciò che vuoi è il codice sorgente, il numero di postazioni è una decisi
 
 ## Chi dovrebbe comprare Supastarter
 
-Compra Supastarter se vuoi un monorepo a quattro app pronto all’uso e ne costruiresti comunque uno. Se ti servono proprio Creem o Dodo Payments, perché quasi nessun altro li supporta. Se preferisci un’implementazione di riferimento completa, da leggere e sfoltire da solo, a un generatore che decide per te. Se una call di sessanta minuti con l’autore vale per te diverse centinaia di dollari, come è chiaramente il caso per alcuni acquirenti. Se usi Prisma e intendi restarci. Se sviluppi in Vue, perché Supastarter ha una versione Nuxt e la CLI di SaaSy Land scrive solo React.
+Compra Supastarter se vuoi un monorepo a quattro app pronto all’uso e ne costruiresti comunque uno. Se ti servono proprio Creem o Dodo Payments, perché quasi nessun altro li supporta. Se preferisci un’implementazione di riferimento completa, da leggere e sfoltire tu, a un generatore che decide per te. Se una call di sessanta minuti con l’autore vale per te diverse centinaia di dollari, come è chiaramente il caso per alcuni acquirenti. Se usi Prisma e intendi restarci. Se sviluppi in Vue, perché Supastarter ha una versione Nuxt e la CLI di SaaSy Land scrive solo React.
 
 È un buon prodotto con clienti reali e non ti metterà in imbarazzo.
 
@@ -220,27 +220,27 @@ E compra questo se passi gran parte della giornata a lavorare con agenti di prog
 
 <Cards>
 
-<Card title={"L'alternativa ShipFast"} href="/blog/shipfast-alternative-for-engineers">
-  L’altro estremo del mercato: quanto ti costano all’ora <RepositoryFact name="headStartHours" /> le 22 ore risparmiate.
+<Card title={"L’alternativa a ShipFast"} href="/blog/shipfast-alternative-for-engineers">
+  L’altro estremo del mercato: quanto ti costano le 22 ore risparmiate quando arrivi all’ora <RepositoryFact name="headStartHours" />.
 </Card>
 
 <Card title={"Better-T-Stack contro uno starter kit a pagamento"} href="/blog/better-t-stack-vs-saas-starter-kit">
   Il miglior strumento di scaffolding gratuito in TypeScript, e un resoconto dettagliato di ciò che lascia fuori di proposito.
 </Card>
 
-<Card title={"Scegliere uno stack SaaS per gli agenti di codifica AI"} href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
+<Card title={"Scegliere uno stack SaaS per gli agenti di programmazione AI"} href="/blog/choosing-a-saas-stack-for-ai-coding-agents">
   Un test in quattro domande per qualsiasi dipendenza, applicato livello per livello a questo stack.
 </Card>
 
-<Card title={"Prontezza del repository per gli agenti di codifica AI"} href="/blog/ai-coding-agents-repository-readiness">
+<Card title={"Il tuo repository è pronto per gli agenti di programmazione AI?"} href="/blog/ai-coding-agents-repository-readiness">
   Perché gli agenti imparano la tua architettura da ciò che fallisce, non dal tuo readme.
 </Card>
 
 </Cards>
 
-<Callout title={"Controllare prima di pagare per questo"}>
+<Callout title={"Verificalo prima di pagarlo"}>
 
-La [documentazione](/docs) è pubblica, il [configuratore](/#cli) è attivo nella homepage, e ogni numero su questa codebase è misurato nel repository anziché scritto a mano in un file di marketing. Leggila prima, poi [vedi cosa costa](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, con gli aggiornamenti a vita del codice di base, e la scheda di ogni pacchetto indica cosa è disponibile ora e cosa è in arrivo.
+La [documentazione](/docs) è pubblica, il [configuratore](/#cli) è attivo nella homepage, e ogni numero su questa codebase è misurato nel repository anziché scritto a mano in un file di marketing. Leggila prima, poi [scopri quanto costa](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, con gli aggiornamenti a vita del codice di base, e la scheda di ogni pacchetto indica cosa è disponibile ora e cosa è in arrivo.
 
 </Callout>
 
@@ -255,7 +255,7 @@ La [documentazione](/docs) è pubblica, il [configuratore](/#cli) è attivo nell
 - [Documentazione di configurazione di Supastarter](https://supastarter.dev/docs/nextjs/setup), per il comando della CLI e il modello di aggiornamento tramite git upstream
 - [FAQ di Supastarter](https://supastarter.dev/faq), per la versione di un solo framework per licenza
 - [Changelog di Supastarter](https://supastarter.dev/changelog), per i controlli eseguiti sulle pull request
-- [Documentazione di SaaSy Land](/docs) e il [configuratore](/#cli), per l’elenco dei moduli e le domande di scaffolding
+- [Documentazione di SaaSy Land](/docs) e il [configuratore](/#cli), per l’elenco dei moduli e le domande della generazione
 - Il `vite.config.ts` di questo repository, per le soglie di copertura e le opzioni di lint citate sopra
 
 _Scritto da Piotr J. Borowiecki, che sviluppa SaaSy Land. I dati su Supastarter sono stati letti dalle sue pagine pubbliche il 17 novembre 2026 e potrebbero essere cambiati da allora; i link portano alla fonte e non a uno screenshot. Se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._

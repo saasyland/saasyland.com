@@ -151,9 +151,9 @@ Es ist aber eine andere Aussage als die, die diese Codebasis trifft, und den Unt
       },
 ```
 
-Vier Zahlen, alle <RepositoryFact name="coverageThreshold" />, alle durchgesetzt. Heute läuft dieses Gate über **<RepositoryFact name="testFiles" /> Testdateien**. Generierte Dateien, Testinfrastruktur und die shadcn-Primitive sind ausgenommen, und das steht offen in der Konfiguration statt versteckt zu sein; die Routen selbst sind abgedeckt.
+Vier Zahlen, alle <RepositoryFact name="coverageThreshold" unit="percent" />, alle durchgesetzt. Heute läuft dieses Gate über **<RepositoryFact name="testFiles" /> Testdateien**. Generierte Dateien, Testinfrastruktur und die shadcn-Primitive sind ausgenommen, und das steht offen in der Konfiguration statt versteckt zu sein; die Routen selbst sind abgedeckt.
 
-Der praktische Unterschied zeigt sich an einer bestimmten Stelle: dem Fehlerzweig. Dein Webhook-Handler hat einen Pfad für eine Signatur, die sich nicht verifizieren lässt. Dein Einladungsablauf hat einen Pfad für ein abgelaufenes Token. Deine Berechtigungsprüfung hat einen Pfad, der false zurückgibt. **Eine E2E-Suite durchläuft diese fast nie**, weil es mühsam ist, in einem Browsertest eine fehlschlagende Signatur aufzusetzen, und alle es überspringen. Ein Branch-Coverage-Gate bei <RepositoryFact name="coverageThreshold" /> lässt dich sie nicht ungetestet mergen.
+Der praktische Unterschied zeigt sich an einer bestimmten Stelle: dem Fehlerzweig. Dein Webhook-Handler hat einen Pfad für eine Signatur, die sich nicht verifizieren lässt. Dein Einladungsablauf hat einen Pfad für ein abgelaufenes Token. Deine Berechtigungsprüfung hat einen Pfad, der false zurückgibt. **Eine E2E-Suite durchläuft diese fast nie**, weil es mühsam ist, in einem Browsertest eine fehlschlagende Signatur aufzusetzen, und alle es überspringen. Ein Branch-Coverage-Gate bei <RepositoryFact name="coverageThreshold" unit="percent" /> lässt dich sie nicht ungetestet mergen.
 
 Und genau an diesen Zweigen scheitern SaaS-Produkte, weil sie diejenigen sind, die vor dem Ausliefern niemand von Hand durchspielt.
 

@@ -19,19 +19,19 @@ faq:
   - question: ¿Qué tiene de malo el modelo de actualización mediante git upstream?
     answer: "Nada, hasta que personalizas. La superficie de conflicto de un merge es la intersección entre sus cambios y los tuyos, y no hace más que crecer. Peor aún, las eliminaciones no se recuerdan: el código que quitaste porque no lo necesitabas sigue en el upstream, así que cada merge futuro te lo vuelve a proponer y decides la misma cuestión una y otra vez, para siempre."
   - question: ¿Cuánto cuesta Supastarter en comparación con SaaSy Land?
-    answer: "Supastarter anuncia 349 $ por un puesto de desarrollador, 799 $ por hasta cinco y 1.499 $ por hasta diez, para un solo framework. SaaSy Land no tiene precio por plaza. Core, de {corePrice}, cubre los productos propios del comprador; Complete, de {completePrice}, añade ya el soporte prioritario, y reactprojects.com, angularprojects.com y el curso en vídeo cuando lleguen, y Agency, de {agencyPrice}, también cubre proyectos de clientes, con las plazas de equipo en el curso, en reactprojects.com y en angularprojects.com en camino. Cada uno es un único pago bajo la licencia comercial, y cada clave funciona en {coreMachines, number}, {completeMachines, number} o {agencyMachines, number} dispositivos a la vez, como muestran las tarjetas de precios."
+    answer: "Supastarter anuncia 349 $ por un puesto de desarrollador, 799 $ por hasta cinco y 1.499 $ por hasta diez, para un solo framework. SaaSy Land no tiene precio por plaza. Core, por {corePrice}, cubre los productos propios del comprador; Complete, por {completePrice}, añade ya el soporte prioritario, y reactprojects.com, angularprojects.com y el curso en vídeo cuando lleguen, y Agency, por {agencyPrice}, también cubre proyectos de clientes, con las plazas de equipo en el curso, en reactprojects.com y en angularprojects.com en camino. Cada uno es un único pago bajo la licencia comercial, y cada clave funciona en {coreMachines, number}, {completeMachines, number} o {agencyMachines, number} dispositivos a la vez, como muestran las tarjetas de precios."
   - question: ¿Supastarter tiene pruebas?
-    answer: "Su documentación menciona pruebas E2E con Playwright, que son reales y útiles, y su changelog indica que el lint, las comprobaciones de tipos y las pruebas unitarias se ejecutan en cada pull request. Lo que la documentación pública no describe es un umbral de cobertura obligatorio. Esa es la distinción que importa: las pruebas E2E demuestran que el camino feliz funciona hoy, y un umbral de cobertura impide que una rama sin probar llegue a integrarse nunca."
+    answer: "Su documentación menciona pruebas E2E con Playwright, que son reales y útiles, y su registro de cambios indica que el lint, las comprobaciones de tipos y las pruebas unitarias se ejecutan en cada pull request. Lo que la documentación pública no describe es un umbral de cobertura obligatorio. Esa es la distinción que importa: las pruebas E2E demuestran que el camino feliz funciona hoy, y un umbral de cobertura impide que una rama sin probar llegue a integrarse nunca."
   - question: ¿Es bueno un monorepo con cuatro aplicaciones?
     answer: "Es una ventaja real si quieres desplegar por separado desde el primer día el sitio de marketing, la aplicación, la documentación y la vista previa de correos. Es un coste si querías un único desplegable, porque ahora mantienes cuatro archivos package.json, cuatro tsconfig y cuatro pipelines de compilación para un producto que escribe una sola persona."
   - question: ¿Puedo usar Supastarter para proyectos de clientes?
-    answer: "Sí, con el plan Agency a 1.499 $ por hasta diez puestos, que está explícitamente preparado para marca blanca. El paquete Agency de SaaSy Land, de {agencyPrice}, también cubre proyectos de clientes, y su CLI genera hoy proyectos de marca blanca. Licencia a la persona física o jurídica compradora y a su personal autorizado sin precio por plaza, en hasta {agencyMachines, number} dispositivos a la vez; los clientes no reciben una licencia para ejecutar la CLI."
-  - question: ¿Cuál es mejor para agentes de programación de IA?
+    answer: "Sí, con el plan Agency a 1.499 $ por hasta diez puestos, que está explícitamente preparado para marca blanca. El paquete Agency de SaaSy Land, por {agencyPrice}, también cubre proyectos de clientes, y su CLI genera hoy proyectos de marca blanca. Licencia a la persona física o jurídica compradora y a su personal autorizado sin precio por plaza, en hasta {agencyMachines, number} dispositivos a la vez; los clientes no reciben una licencia para ejecutar la CLI."
+  - question: ¿Cuál es mejor para agentes de programación con IA?
     answer: "Busca una responsabilidad clara de cada parte del código, tipos estrictos, ejemplos legibles y comprobaciones que un agente pueda ejecutar. Esta aplicación pública de referencia tiene comprobaciones de Vite+ con tipos, pruebas de comportamiento y fronteras exclusivas del servidor. La organización del código en carpetas por funcionalidad está documentada y aún requiere revisión; no todo lo imponen reglas de importación."
   - question: ¿Los dos productos ofrecen actualizaciones de por vida?
     answer: "Ambos anuncian acceso de por vida sin suscripción. La diferencia no está en el derecho, sino en la entrega. Hacer merge de un monorepo upstream en un proyecto que has personalizado es una actividad distinta de aplicar un diff de los módulos que realmente generaste, y la diferencia se acumula cada mes que sigues trabajando. La CLI de SaaSy Land genera proyectos hoy; su comando de actualización llega en una versión posterior."
   - question: ¿Debería cambiar si ya compré Supastarter?
-    answer: "Probablemente no, si funciona y ya has lanzado con él. Los costes de cambiar son reales y una «mejor arquitectura» rara vez justifica por sí sola una reescritura. Cambia cuando vayas a empezar el siguiente proyecto de todos modos, que es el único momento en que la comparación sale gratis."
+    answer: "Probablemente no, si funciona y ya has lanzado con él. Los costes de cambiar son reales y una arquitectura mejor rara vez justifica por sí sola una reescritura. Cambia cuando vayas a empezar el siguiente proyecto de todos modos, que es el único momento en que la comparación sale gratis."
 ---
 
 <Callout title="Sobre este artículo">
@@ -46,7 +46,7 @@ Una comparación justa de los dos kits de inicio SaaS de React de pago, escrita 
 
 </Callout>
 
-_Última comprobación: 17 de noviembre de 2026, cuando se volvió a leer cada afirmación sobre Supastarter en su sitio, su documentación y su changelog públicos, enlazados al final. Cada número sobre esta base de código se mide en su propio repositorio._
+_Última comprobación: 17 de noviembre de 2026, cuando se volvió a leer cada afirmación sobre Supastarter en su sitio, su documentación y su registro de cambios públicos, enlazados al final. Cada cifra sobre esta base de código se mide en su propio repositorio._
 
 ## Empecemos por la parte que no es una crítica
 
@@ -56,7 +56,7 @@ Cuatro cosas que hace y que la mayor parte de la categoría no hace en absoluto:
 
 **Un monorepo de verdad, dividido en cuatro.** `apps/marketing`, `apps/saas`, `apps/docs` y `apps/mail-preview`, cada una con su propio `package.json`, `next.config.ts`, `tsconfig.json`, layouts y configuración de Playwright. Si quieres que el sitio de marketing se despliegue con independencia de la aplicación, eso ya está hecho, y es un punto de partida realmente bueno para una empresa que acabará teniendo un equipo de marketing.
 
-**Opciones de pago de las que nadie más se ocupa.** Stripe, Lemon Squeezy, Polar, Creem y Dodo Payments. Creem y Dodo, en concreto, son proveedores que actúan como merchant of record y que un fundador europeo puede querer específicamente por motivos de IVA, y encontrarlos soportados de serie es poco habitual.
+**Opciones de pago de las que nadie más se ocupa.** Stripe, Lemon Squeezy, Polar, Creem y Dodo Payments. Creem y Dodo, en concreto, son proveedores que actúan como Merchant of Record y que un fundador europeo puede querer específicamente por motivos de IVA, y es raro encontrarlos integrados de serie.
 
 **Una autenticación realmente terminada.** Construida sobre Better Auth: contraseña, passkeys, enlaces mágicos, autenticación de dos factores, OAuth, flujos de contraseña olvidada y restablecimiento, roles y permisos, superadministrador y suplantación. Esa lista no es marketing. La suplantación, en concreto, es la funcionalidad que todo equipo de soporte pide el día 40 y que nadie construye el día 1.
 
@@ -74,17 +74,17 @@ Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia e
 | Forma del proyecto     | Cuatro aplicaciones en la versión de Next.js                         | Primero monolito; la API separada y los microservicios están en camino                                                                                                                                                                                                         |
 | Actualizaciones        | `git remote add upstream` y merge                                    | En camino: un diff frente a los módulos que generaste                                                                                                                                                                                                                          |
 | Framework              | Next.js, Nuxt o TanStack Start, uno por licencia                     | Primero TanStack Start con React; Next.js y React Router con React, Analog y Angular SSR con Angular, Nuxt con Vue, SvelteKit con Svelte, y SolidStart y TanStack Start con Solid están en camino                                                                              |
-| Runtime                | Node                                                                 | Primero Node; Bun y Deno están en camino                                                                                                                                                                                                                                       |
+| Entorno de ejecución   | Node                                                                 | Primero Node; Bun y Deno están en camino                                                                                                                                                                                                                                       |
 | Base de datos          | Postgres por defecto, mediante Prisma o Drizzle                      | Primero SQLite en Cloudflare D1 con Drizzle; Postgres, Neon, Supabase, Turso, tu propia base de datos y Prisma están en camino                                                                                                                                                 |
 | Autenticación          | Better Auth: contraseñas, passkeys, enlace mágico, 2FA, OAuth, roles | Better Auth en tu repositorio, 2FA, OAuth, roles, sesiones que puedes leer                                                                                                                                                                                                     |
 | Pagos                  | Stripe, Lemon Squeezy, Polar, Creem, Dodo                            | No se generaban el 22 de noviembre de 2026; Polar y Stripe estaban en camino                                                                                                                                                                                                   |
-| Organizaciones         | Multitenancy con organizaciones y facturación por puesto             | Un solo tenant; el multitenancy está en camino                                                                                                                                                                                                                                 |
+| Organizaciones         | Multiinquilino con organizaciones y facturación por puesto           | Un solo inquilino; el multiinquilino está en camino                                                                                                                                                                                                                            |
 | Pruebas                | E2E con Playwright; pruebas unitarias en las pull requests           | <RepositoryFact name="testFiles" /> archivos de prueba en el código de este sitio, umbral del <RepositoryFact name="coverageThreshold" /> % en instrucciones, ramas, funciones y líneas                                                                                        |
 | Reglas de arquitectura | Convención y estructura                                              | Los imports solo de servidor hacen fallar la compilación; el resto es convención                                                                                                                                                                                               |
 | Rigor de tipos         | TypeScript                                                           | `strict` más `exactOptionalPropertyTypes` y `noUncheckedIndexedAccess`, sin `any`                                                                                                                                                                                              |
 | i18n                   | Incluida, con selector de idioma                                     | Incluida, paridad de claves impuesta por una comprobación que hace fallar la CI                                                                                                                                                                                                |
 | Productos de ejemplo   | No figuran                                                           | En camino: una tienda con productos de ejemplo y un curso por suscripción, ambos opcionales                                                                                                                                                                                    |
-| Edición visual         | No figura                                                            | En camino: un constructor de páginas y un editor de entradas, ambos opcionales                                                                                                                                                                                                 |
+| Edición visual         | No figura                                                            | En camino: un constructor de páginas y un editor de publicaciones, ambos opcionales                                                                                                                                                                                            |
 | Licencia               | Por puesto: 1, 5 o 10 desarrolladores, un framework                  | Comercial, sin precio por plaza; <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> o <ActivationLimit tier="agency" /> dispositivos a la vez; Agency añade plazas de equipo en el curso, en reactprojects.com y en angularprojects.com, que están en camino |
 | Precio                 | 349 $ / 799 $ / 1.499 $                                              | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                                                                        |
 
@@ -96,15 +96,15 @@ Hay exactamente dos respuestas, y producen experiencias completamente distintas 
 
 **Respuesta uno: todo, y tú borras.** Clonas un repositorio que contiene todas las funcionalidades que admite el producto. Organizaciones, los cinco proveedores de pago, la aplicación de documentación, la de vista previa de correos, el módulo de IA. Después eliminas lo que no necesitas. El inicio documentado de Supastarter es `npx supastarter new my-awesome-project`, que según la documentación clona, configura e instala.
 
-**Respuesta dos: solo las respuestas.** Respondes a preguntas sobre tu stack: hoy, como flags en la línea de comandos, y en la terminal cuando lleguen las preguntas interactivas de la CLI. El generador escribe los módulos que corresponden a tus respuestas y nada más. Un proyecto de un solo tenant no tiene código de organizaciones en ninguna parte. Un proyecto sin facturación no tiene un handler de webhooks de Stripe que tengas que sortear al leer. La CLI de SaaSy Land se construye sobre esta respuesta. El [configurador de la CLI](/#cli) de nuestra página de inicio la muestra: eliges tu stack y el comando cambia a medida que respondes. Ejecuta ese comando y la CLI escribe el proyecto, a partir de las opciones que puedes elegir allí hoy.
+**Respuesta dos: solo las respuestas.** Respondes a preguntas sobre tu stack: hoy, como flags en la línea de comandos, y en la terminal cuando lleguen las preguntas interactivas de la CLI. El generador escribe los módulos que corresponden a tus respuestas y nada más. Un proyecto de un solo inquilino no tiene código de organizaciones en ninguna parte. Un proyecto sin facturación no tiene un handler de webhooks de Stripe que tengas que sortear al leer. La CLI de SaaSy Land está construida en torno a esta respuesta. El [configurador de la CLI](/#cli) de nuestra página de inicio la muestra: eliges tu stack y el comando cambia a medida que respondes. Ejecuta ese comando y la CLI escribe el proyecto, a partir de las opciones que puedes elegir allí hoy.
 
 Ambas son legítimas. La respuesta uno te da una implementación de referencia completa que puedes estudiar, y hay días en que tener el código que no necesitas es mejor que no tenerlo. La respuesta dos te da un repositorio más pequeño, lo que importa más de lo que parece.
 
 Y esta es la razón por la que importa más de lo que parece.
 
-**El código que no se usa no sale gratis.** Lo lee cada desarrollador que se incorpora. Aparece en cada grep. Sale en cada «buscar usos». Lo recorre tu bundler. Se carga en la ventana de contexto de cada agente de programación que apuntas al repositorio, que ahora es un presupuesto real y no una metáfora. Y, sobre todo, **es código del que eres responsable y que no escribiste**, que es la peor combinación del software.
+**El código que no se usa no sale gratis.** Lo lee cada desarrollador que se incorpora. Aparece en cada grep. Sale en cada «buscar usos». Lo recorre tu bundler. Se carga en la ventana de contexto de cada agente de programación que pones a trabajar en el repositorio, que ahora es un presupuesto real y no una metáfora. Y, sobre todo, **es código del que eres responsable y que no escribiste**, que es la peor combinación posible en software.
 
-La versión más clara del argumento: si generas un proyecto de un solo tenant, ¿hasta qué punto estás seguro de que ninguna consulta con ámbito de organización sigue ejecutándose en algún sitio? Con la respuesta dos la pregunta no tiene sentido, porque ese código no existe.
+La versión más clara del argumento: si generas un proyecto de un solo inquilino, ¿cómo puedes tener la certeza de que ninguna consulta con ámbito de organización sigue ejecutándose en algún sitio? Con la respuesta dos la pregunta no tiene sentido, porque ese código no existe.
 
 ## Por qué los merges con el upstream se vuelven más difíciles y no más fáciles
 
@@ -114,11 +114,11 @@ La documentación de Supastarter es explícita y, hay que reconocerlo, honesta s
 
 El primer día esto funciona de maravilla. No has cambiado casi nada, así que el merge es un fast-forward.
 
-Piensa en el mes dieciocho. Has reescrito el panel, reestructurado la interfaz de facturación, cambiado el esquema de usuarios y eliminado dos aplicaciones que nunca usaste. Ahora llega una versión nueva.
+Piensa en el mes dieciocho. Has reescrito el panel de control, reestructurado la interfaz de facturación, cambiado el esquema de usuarios y eliminado dos aplicaciones que nunca usaste. Ahora llega una versión nueva.
 
 Hay tres cosas que ahora son ciertas, y son estructurales, no culpa de nadie:
 
-**La superficie de conflicto es la intersección entre sus cambios y los tuyos, y no hace más que crecer.** Cada archivo que has tocado es un archivo que puede entrar en conflicto. Tu productividad como constructor es precisamente lo que hace más difícil actualizar, un incentivo que nadie quiere.
+**La superficie de conflicto es la intersección entre sus cambios y los tuyos, y no hace más que crecer.** Cada archivo que has tocado es un archivo que puede entrar en conflicto. Cuanto más avanzas con el producto, más difícil es actualizar: un incentivo que nadie quiere.
 
 **Las eliminaciones no se recuerdan.** Eliminaste `apps/docs` porque usas un producto de documentación alojado. El upstream la sigue teniendo. Cada merge futuro te la vuelve a proponer. Tomas la misma decisión una y otra vez indefinidamente, y un día la aceptas por accidente durante un merge grande y descubres una aplicación de documentación en producción.
 
@@ -134,11 +134,11 @@ Ningún kit de inicio resuelve del todo las actualizaciones. En cuanto editas un
 
 ## Las pruebas E2E y un umbral de cobertura son afirmaciones distintas
 
-La documentación de Supastarter menciona pruebas E2E con Playwright, y su changelog indica que el lint, las comprobaciones de tipos y las pruebas unitarias se ejecutan en cada pull request, mientras que Playwright ya no se ejecuta ahí. Eso es real, es más de lo que ofrece la mayoría de competidores, y no voy a fingir lo contrario.
+La documentación de Supastarter menciona pruebas E2E con Playwright, y su registro de cambios indica que el lint, las comprobaciones de tipos y las pruebas unitarias se ejecutan en cada pull request, mientras que Playwright ya no se ejecuta ahí. Eso es real, es más de lo que ofrece la mayoría de competidores, y no voy a fingir lo contrario.
 
-También es una afirmación distinta de la que hace esta base de código, y merece la pena entender la diferencia, porque ambas se archivan bajo «tiene pruebas».
+También es una afirmación distinta de la que hace esta base de código, y merece la pena entender la diferencia, porque las dos acaban bajo la etiqueta «tiene pruebas».
 
-**Una batería E2E demuestra que los caminos para los que escribiste pruebas funcionan hoy.** Lleva un navegador por el registro, el checkout y unos cuantos flujos. Es excelente para detectar lo catastrófico e inútil para detectar lo concreto.
+**Una batería E2E demuestra que los caminos para los que escribiste pruebas funcionan hoy.** Lleva un navegador por el registro, el pago y unos cuantos flujos. Es excelente para detectar lo catastrófico e inútil para detectar lo concreto.
 
 **Un umbral de cobertura impide directamente que una rama sin probar llegue a integrarse.** Esta es la configuración real, del `vite.config.ts` de este repositorio:
 
@@ -151,9 +151,9 @@ También es una afirmación distinta de la que hace esta base de código, y mere
       },
 ```
 
-Cuatro números, todos <RepositoryFact name="coverageThreshold" />, todos obligatorios. Hoy ese umbral se aplica a **<RepositoryFact name="testFiles" /> archivos de prueba**. Los archivos generados, la infraestructura de pruebas y las primitivas de shadcn están excluidos, y eso figura en la configuración en lugar de ocultarse; las propias rutas sí están cubiertas.
+Cuatro números, todos al <RepositoryFact name="coverageThreshold" unit="percent" />, todos obligatorios. Hoy ese umbral se aplica a **<RepositoryFact name="testFiles" /> archivos de prueba**. Los archivos generados, la infraestructura de pruebas y las primitivas de shadcn están excluidos, y eso figura en la configuración en lugar de ocultarse; las propias rutas sí están cubiertas.
 
-La diferencia práctica aparece en un sitio concreto: la rama de error. Tu handler de webhooks tiene un camino para una firma que no se verifica. Tu flujo de invitaciones tiene un camino para un token caducado. Tu comprobación de permisos tiene un camino que devuelve false. **Una batería E2E casi nunca ejercita esos caminos**, porque preparar una firma que falle en una prueba de navegador es tedioso y todo el mundo se lo salta. Un umbral de cobertura de ramas al <RepositoryFact name="coverageThreshold" /> no te deja integrarlos sin pruebas.
+La diferencia práctica aparece en un sitio concreto: la rama de error. Tu handler de webhooks tiene un camino para una firma que no se verifica. Tu flujo de invitaciones tiene un camino para un token caducado. Tu comprobación de permisos tiene un camino que devuelve false. **Una batería E2E casi nunca ejercita esos caminos**, porque preparar una firma que falle en una prueba de navegador es tedioso y todo el mundo se lo salta. Un umbral de cobertura de ramas al <RepositoryFact name="coverageThreshold" unit="percent" /> no te deja integrarlos sin pruebas.
 
 Y esas ramas son justo donde fallan los productos SaaS, porque son las que nadie ejecuta a mano antes de publicar.
 
@@ -182,7 +182,7 @@ lint: {
 
 El compilador comprueba los tipos, y las importaciones exclusivas del servidor protegen el código del Worker de los bundles del cliente. No impone todas las fronteras entre funcionalidades. Revisa a qué parte pertenece cada operación cuando añadas una, y mantén las pruebas centradas en el comportamiento que puede sufrir regresiones.
 
-Esto importa más cada mes, por una razón que no tiene nada que ver con los desarrolladores humanos. Los agentes de programación aprenden las reglas de una base de código a partir de lo que falla, no del README. Una frontera que hace fallar la compilación es una frontera que un agente respeta en su segundo intento. Una frontera que es una convención es una que violará, educadamente y una y otra vez. Escribimos sobre ello en [repositorios preparados para agentes de programación de IA](/blog/ai-coding-agents-repository-readiness).
+Esto importa más cada mes, por una razón que no tiene nada que ver con los desarrolladores humanos. Los agentes de programación aprenden las reglas de una base de código a partir de lo que falla, no del README. Una frontera que hace fallar la compilación es una frontera que un agente respeta en su segundo intento. Una frontera que es solo una convención la violará educadamente, una y otra vez. Escribimos sobre ello en [repositorios preparados para agentes de programación con IA](/blog/ai-coding-agents-repository-readiness).
 
 ## Lo que cuesta realmente cada producto
 
@@ -198,7 +198,7 @@ SaaSy Land Core cuesta **<TierPrice tier="core" />**, Complete **<TierPrice tier
 | Agencia, diez desarrolladores                                | 1.499 $                           | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />                |
 | Más desarrolladores                                          | Consulta las condiciones actuales | <TierPrice tier="agency" />   | Hasta <ActivationLimit tier="agency" /> en total |
 
-La tabla cuenta un dispositivo por desarrollador. Cada repositorio de CI que ejecuta la CLI ocupa una activación propia, así que un equipo que ya llena su paquete sube al siguiente para añadir CI.
+La tabla cuenta un dispositivo por desarrollador. Cada repositorio de CI que ejecuta la CLI ocupa una activación propia, así que un equipo que ya ocupa todas las activaciones de su paquete tiene que pasar al siguiente para añadir la CI.
 
 Para ser justos: los planes Startup y Agency incluyen cosas reales además de los puestos. Una llamada de consultoría de sesenta minutos con el autor tiene valor. El soporte prioritario tiene valor. El acceso al fundador en un Discord privado tiene valor. Si eso es lo que quieres, el precio es defendible y deberías comprar lo que quieres.
 
@@ -206,15 +206,15 @@ Pero si lo que quieres es código fuente, el número de puestos es una decisión
 
 ## Quién debería comprar Supastarter
 
-Compra Supastarter si quieres un monorepo de cuatro aplicaciones listo para usar y lo construirías de todos modos. Si necesitas específicamente Creem o Dodo Payments, porque casi nadie más los soporta. Si valoras más una implementación de referencia completa que puedes leer y podar tú mismo que un generador que decide por ti. Si una llamada de sesenta minutos con el autor vale para ti varios cientos de dólares, como claramente ocurre con algunos compradores. Si usas Prisma y piensas seguir con él. Si construyes con Vue, porque Supastarter tiene una versión de Nuxt y la CLI de SaaSy Land solo escribe React.
+Compra Supastarter si quieres un monorepo de cuatro aplicaciones listo para usar y lo construirías de todos modos. Si necesitas específicamente Creem o Dodo Payments, porque casi nadie más los admite. Si valoras más una implementación de referencia completa que puedes leer y podar por tu cuenta que un generador que decide por ti. Si una llamada de sesenta minutos con el autor vale para ti varios cientos de dólares, como claramente ocurre con algunos compradores. Si usas Prisma y piensas seguir con él. Si construyes con Vue, porque Supastarter tiene una versión de Nuxt y la CLI de SaaSy Land solo escribe React.
 
 Es un buen producto con clientes reales y no te dejará en mal lugar.
 
 ## Quién debería comprar esto en su lugar
 
-Compra esto si quieres un repositorio que contenga solo el código que pediste, que es lo que escribe la CLI, a partir de las opciones que puedes elegir hoy en el configurador. Si un umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % es algo que de verdad mantendrías, porque no vale nada para quien lo va a desactivar en la segunda semana. Si te importan una responsabilidad clara por funcionalidad, comprobaciones con tipos y pruebas de comportamiento bien enfocadas. Si tu equipo tiene más de una persona, porque ya la clave de Core funciona en <ActivationLimit tier="core" /> dispositivos, mientras que el plan Solo de Supastarter tiene un puesto. Si quieres cambiar de biblioteca de UI o de framework entre proyectos sin comprar otra licencia: la CLI recibe como respuestas la biblioteca de UI y el framework de cada proyecto, empezando por React y TanStack Start, y Next.js, React Router, Angular con Analog o Angular SSR, Vue con Nuxt, Svelte con SvelteKit y Solid con SolidStart o TanStack Start están en camino. Si quieres una tienda con productos de ejemplo, un curso por suscripción, un constructor de páginas o un editor visual de entradas, que aquí están en camino como extras opcionales y allí no se ofrecen.
+Compra esto si quieres un repositorio que contenga solo el código que pediste, que es lo que escribe la CLI, a partir de las opciones que puedes elegir hoy en el configurador. Si un umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % es algo que de verdad mantendrías, porque no vale nada para quien lo va a desactivar en la segunda semana. Si te importan una responsabilidad clara por funcionalidad, comprobaciones de tipos y pruebas de comportamiento bien enfocadas. Si tu equipo tiene más de una persona, porque incluso la clave de Core funciona en <ActivationLimit tier="core" /> dispositivos, mientras que el plan Solo de Supastarter tiene un puesto. Si quieres cambiar de biblioteca de UI o de framework entre proyectos sin comprar otra licencia: la CLI recibe como respuestas la biblioteca de UI y el framework de cada proyecto, empezando por React y TanStack Start, y Next.js, React Router, Angular con Analog o Angular SSR, Vue con Nuxt, Svelte con SvelteKit y Solid con SolidStart o TanStack Start están en camino. Si quieres una tienda con productos de ejemplo, un curso por suscripción, un constructor de páginas o un editor visual de publicaciones, que aquí están en camino como extras opcionales y allí no se ofrecen.
 
-Y compra esto si pasas buena parte del día trabajando con agentes de programación, porque todo lo anterior sobre comprobaciones con tipos, un umbral de cobertura y un repositorio más pequeño vale más para un agente que para ti.
+Y compra esto si pasas buena parte del día trabajando con agentes de programación, porque todo lo anterior sobre comprobaciones de tipos, un umbral de cobertura y un repositorio más pequeño vale más para un agente que para ti.
 
 ## Lecturas relacionadas
 
@@ -232,7 +232,7 @@ Y compra esto si pasas buena parte del día trabajando con agentes de programaci
   Un test de cuatro preguntas para cualquier dependencia, aplicado capa por capa a este stack.
 </Card>
 
-<Card title="Repositorios preparados para agentes de programación de IA" href="/blog/ai-coding-agents-repository-readiness">
+<Card title="Repositorios preparados para agentes de programación con IA" href="/blog/ai-coding-agents-repository-readiness">
   Por qué los agentes aprenden tu arquitectura de lo que falla, no de tu README.
 </Card>
 
@@ -240,7 +240,7 @@ Y compra esto si pasas buena parte del día trabajando con agentes de programaci
 
 <Callout title="Compruébalo antes de pagar">
 
-La [documentación](/docs) es pública, el [configurador](/#cli) está en directo en la página de inicio y cada número sobre esta base de código se mide en el repositorio en lugar de escribirse a mano en un archivo de marketing. Léela primero y después [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, con actualizaciones de por vida del código base, y la tarjeta de cada paquete indica qué está disponible ya y qué está en camino.
+La [documentación](/docs) es pública, el [configurador](/#cli) funciona en directo en la página de inicio y cada cifra sobre esta base de código se mide en el repositorio en lugar de escribirse a mano en un archivo de marketing. Léela primero y después [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, con actualizaciones de por vida del núcleo, y la tarjeta de cada paquete indica qué está disponible ya y qué está en camino.
 
 </Callout>
 
@@ -254,7 +254,7 @@ La [documentación](/docs) es pública, el [configurador](/#cli) está en direct
 - [Documentación de Supastarter](https://supastarter.dev/docs/nextjs), para la estructura del monorepo y las cuatro aplicaciones
 - [Documentación de instalación de Supastarter](https://supastarter.dev/docs/nextjs/setup), para el comando de la CLI y el modelo de actualización mediante git upstream
 - [Preguntas frecuentes de Supastarter](https://supastarter.dev/faq), para la versión de un solo framework por licencia
-- [Changelog de Supastarter](https://supastarter.dev/changelog), para las comprobaciones que se ejecutan en las pull requests
+- [Registro de cambios de Supastarter](https://supastarter.dev/changelog), para las comprobaciones que se ejecutan en las pull requests
 - [Documentación de SaaSy Land](/docs) y el [configurador](/#cli), para la lista de módulos y las preguntas de generación
 - El `vite.config.ts` de este repositorio, para los umbrales de cobertura y las opciones de lint citados más arriba
 

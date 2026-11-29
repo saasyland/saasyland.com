@@ -1,7 +1,7 @@
 ---
 title: "Un SaaS su Cloudflare Workers: D1, KV e R2 in produzione"
 description: "Una guida pratica per far girare un SaaS su Cloudflare Workers con D1, KV e R2: quali dati vanno dove, scritture atomiche senza transazioni, migrazioni senza downtime, cache, URL firmati per i file, limiti di richieste, avvii a freddo, limiti e costi, con il codice di saasyland.com come esempio concreto."
-excerpt: "Workers, D1, KV e R2 possono far girare un vero SaaS, se costruisci rispettando la loro forma: un database SQLite che risponde a una query alla volta, una cache eventualmente consistente, bucket senza costi per il traffico in uscita e uno script che deve essere caricato prima di ogni richiesta a freddo. Questa guida trasforma quella forma in regole da applicare, e verifica ciascuna sul codice di produzione di saasyland.com, con i suoi incidenti, le sue misurazioni e i suoi costi ai prezzi di oggi."
+excerpt: "Workers, D1, KV e R2 possono far girare un vero SaaS, se progetti tenendo conto di come sono fatti: un database SQLite che risponde a una query alla volta, una cache con consistenza eventuale, bucket senza costi per il traffico in uscita e uno script che deve essere caricato prima di ogni richiesta a freddo. Questa guida traduce quei vincoli in regole da applicare, e verifica ciascuna sul codice di produzione di saasyland.com, con i suoi incidenti, le sue misurazioni e i suoi costi ai prezzi di oggi."
 author: piotr-borowiecki
 date: 2026-11-20
 updated: 2026-11-25
@@ -13,7 +13,7 @@ tags:
 faq:
   - question: Si può far girare un intero SaaS su Cloudflare Workers?
     answer: >-
-      Sì, se i tuoi dati si adattano alla forma di D1. saasyland.com esegue in un unico Worker le
+      Sì, se i tuoi dati si adattano al modello di D1. saasyland.com esegue in un unico Worker le
       sue pagine, le server function, l’accesso, l’API delle licenze, i webhook e la distribuzione
       dei video, con utenti, sessioni, licenze e corsi in D1, una cache in KV e i file privati in
       R2. I limiti da verificare per primi sono i 10 GB per database di D1, il fatto che ogni
@@ -23,8 +23,8 @@ faq:
     answer: >-
       Solo come batch. D1 esegue le istruzioni in modalità auto-commit, e la sua documentazione dice
       che le istruzioni in batch sono transazioni SQL: vengono eseguite e confermate una dopo
-      l’altra, e un’istruzione che fallisce annulla l’intero batch. Non esiste una transazione che
-      puoi aprire, da cui leggere, su cui decidere nel tuo codice e da confermare più tardi, quindi
+      l’altra, e un’istruzione che fallisce annulla l’intero batch. Non puoi aprire una
+      transazione, leggere, decidere nel tuo codice e confermarla più tardi, quindi
       un passaggio lettura-decisione-scrittura deve essere una sola istruzione SQL o un solo batch.
   - question: Quali sono i limiti di Cloudflare D1?
     answer: >-
@@ -35,7 +35,7 @@ faq:
       alla volta.
   - question: Dovrei salvare le sessioni o i limiti di richieste in Workers KV?
     answer: >-
-      No. KV è eventualmente consistente: Cloudflare dice che le modifiche possono richiedere fino a
+      No. KV ha una consistenza eventuale: Cloudflare dice che le modifiche possono richiedere fino a
       60 secondi o più per essere visibili in altre località, che anche le ricerche di chiavi
       inesistenti vengono messe in cache e che KV non è ideale dove servono operazioni atomiche. Una
       chiave accetta una scrittura al secondo. Tieni le sessioni, i contatori e tutto ciò che decide
@@ -44,7 +44,7 @@ faq:
   - question: Come dovrei applicare i limiti di richieste su Cloudflare Workers?
     answer: >-
       Dipende da quanto deve essere esatto il limite. Il binding Rate Limiting di Workers è
-      approssimativo: i suoi conteggi sono eventualmente consistenti e si applicano separatamente in
+      approssimativo: i suoi conteggi hanno una consistenza eventuale e si applicano separatamente in
       ogni località di Cloudflare. Per un unico limite rigoroso su tutte le località, Cloudflare
       indica i Durable Objects. saasyland.com tiene i suoi contatori in D1, che è esatto e condiviso
       da ogni isolate al costo di una riga scritta per ogni richiesta conteggiata. KV è lo strumento
@@ -69,7 +69,7 @@ faq:
       con wrangler d1 migrations apply, che registra ogni migrazione applicata in una tabella
       d1_migrations, e solo dopo esegue il deploy del Worker. Per un breve periodo il Worker
       precedente gira sul nuovo schema, quindi ogni migrazione deve funzionare con il codice
-      distribuito prima di essa.
+      rilasciato prima di essa.
   - question: Una migrazione D1 può ricostruire una tabella che ha chiavi esterne?
     answer: >-
       Sì, ma non disattivando le chiavi esterne. D1 impone le chiavi esterne in ogni query e in ogni
@@ -95,7 +95,7 @@ faq:
 
 <Callout title="Che cos’è questo articolo">
 
-Una guida pratica per costruire un SaaS su Cloudflare Workers con D1, KV e R2, scritta per qualsiasi team che usa la piattaforma. Ogni sezione enuncia prima le regole e poi mostra come le applica, nel suo codice sorgente pubblico, saasyland.com, che gira come un unico Worker. Tratta:
+Una guida pratica per costruire un SaaS su Cloudflare Workers con D1, KV e R2, scritta per qualsiasi team che usa la piattaforma. Ogni sezione enuncia prima le regole, poi mostra come saasyland.com, che gira come un unico Worker, le applica nel suo codice sorgente pubblico. Tratta:
 
 1. Quando la piattaforma si adatta a un SaaS, e quale tipo di dato va in quale prodotto.
 2. Binding, ambienti e secret, e quali richieste dovrebbero davvero eseguire il tuo Worker.
@@ -113,7 +113,7 @@ _Ultima verifica: 20 novembre 2026. Ogni limite e prezzo di Cloudflare riportato
 Cloudflare Workers con D1, KV e R2 può reggere un SaaS in produzione: saasyland.com serve da un unico Worker le sue pagine di marketing, la documentazione, il blog, l’accesso, l’area clienti, la console di amministrazione, l’API delle licenze, i webhook di pagamento e i video dei corsi. La piattaforma premia alcune abitudini e punisce chi non le ha:
 
 - **D1 è SQLite, e ogni database risponde a una query alla volta.** Un database contiene fino a 10 GB su Workers Paid, e non esiste una transazione che puoi tenere aperta mentre il tuo codice decide. Scrivi ogni passaggio lettura-decisione-scrittura come una sola istruzione o un solo `batch()`.
-- **KV è una cache, non un database.** È eventualmente consistente, quindi sessioni, contatori e permessi vanno in D1 o nei Durable Objects.
+- **KV è una cache, non un database.** Ha una consistenza eventuale, quindi sessioni, contatori e permessi vanno in D1 o nei Durable Objects.
 - **R2 non ha costi per il traffico in uscita**, il che lo rende un buon posto per video e download, a patto che sia qualcosa sotto il tuo controllo a decidere chi può leggere ogni file.
 - **Le dimensioni del Worker sono latenza.** Un nuovo isolate carica l’intero script prima di rispondere, quindi ciò che metti nel bundle si vede nel primo byte di una richiesta a freddo.
 - **Le migrazioni vengono eseguite prima del codice che ne ha bisogno.** Ogni modifica dello schema deve funzionare con la release ancora online.
@@ -122,7 +122,7 @@ Il resto di questa guida trasforma queste cinque frasi in regole, e mostra ciasc
 
 ## Quando Workers si adatta a un SaaS, e quando no
 
-Parti dalla forma del tuo prodotto, non dall’elenco delle funzionalità della piattaforma. Workers si adatta bene quando:
+Parti dalla natura del tuo prodotto, non dall’elenco delle funzionalità della piattaforma. Workers si adatta bene quando:
 
 - **I tuoi dati sono relazionali e di dimensioni moderate.** Utenti, account, abbonamenti, licenze, impostazioni e metadati dei contenuti stanno comodamente in SQLite, e 10 GB per database sono moltissime righe di questo tipo.
 - **La maggior parte delle richieste è breve.** Renderizzare una pagina, rispondere a una chiamata API, verificare un webhook e firmare un URL richiedono millisecondi di CPU, che è ciò che Workers fattura e ciò in cui un isolate eccelle.
@@ -164,7 +164,7 @@ saasyland.com segue la tabella con questi binding, dichiarati in `wrangler.jsonc
 | `MEDIA`   | R2                      | Video e copertine dei corsi e materiali delle lezioni                                                    | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/` |
 | `BUNDLES` | R2                      | Il bundle di template di ogni release della CLI                                                          | `src/modules/license/`                                                        |
 
-Non c’è ancora alcun Durable Object: ogni contatore che il sito tiene vive in D1, come mostra la sezione sui limiti di richieste.
+Non c’è ancora alcun Durable Object: ogni contatore che il sito tiene sta in D1, come mostra la sezione sui limiti di richieste.
 
 ## Binding, ambienti e secret
 
@@ -172,7 +172,7 @@ Il file di configurazione di un Worker è la mappa dell’intero sistema, e vale
 
 **Da fare:**
 
-- **Dai a ogni fase le sue risorse.** La produzione non dovrebbe mai condividere un database, un namespace o un bucket con la preview. Un deploy di preview che esegue una migrazione o elimina dati di test non deve poter toccare i clienti.
+- **Dai a ogni ambiente le sue risorse.** La produzione non dovrebbe mai condividere un database, un namespace o un bucket con la preview. Un deploy di preview che esegue una migrazione o elimina dati di test non deve poter toccare i clienti.
 - **Tieni un ambiente che giri interamente su risorse locali.** I test nel browser hanno bisogno di un database, di una cache e di bucket che possono azzerare in pochi secondi, senza accesso alla rete né credenziali.
 - **Dichiara i secret di cui ha bisogno ogni ambiente**, e rifiuta il deploy finché uno manca, è vuoto o è un segnaposto come `[UPDATE]`.
 - **Verifica la configurazione prima della build.** Un binding mancante o un ID segnaposto costano meno se li trovi prima di una build di dieci minuti che dopo un deploy fallito.
@@ -227,7 +227,7 @@ Il motivo sono i passaggi da 4 a 6: una pagina statica non può portare un nonce
 
 ## Mantieni breve il percorso a freddo
 
-Un Worker gira in un isolate, che secondo Cloudflare «può avviarsi circa cento volte più velocemente di un processo Node in un container o in una macchina virtuale». Questo vale per l’isolate. Un nuovo isolate deve comunque caricare l’intero script prima di gestire la sua prima richiesta, e la pagina dei limiti lo dice chiaramente: «bundle più grandi e codice di inizializzazione costoso nello scope globale aumentano il tempo di avvio». Dal 4 settembre 2026 il limite di dimensione è di 64 MiB non compressi su ogni piano, quindi un Worker grande si può distribuire; semplicemente si avvia più lentamente. E gli isolate vengono rimossi: Cloudflare dice che non è garantito che due richieste arrivino allo stesso, quindi un sito con un traffico modesto vede avvii a freddo tutto il giorno.
+Un Worker gira in un isolate, che secondo Cloudflare «può avviarsi circa cento volte più velocemente di un processo Node in un container o in una macchina virtuale». Questo vale per l’isolate. Un nuovo isolate deve comunque caricare l’intero script prima di gestire la sua prima richiesta, e la pagina dei limiti lo dice chiaramente: «bundle più grandi e codice di inizializzazione costoso nello scope globale aumentano il tempo di avvio». Dal 4 settembre 2026 il limite di dimensione è di 64 MiB non compressi su ogni piano, quindi il deploy di un Worker grande va a buon fine; semplicemente si avvia più lentamente. E gli isolate vengono rimossi: Cloudflare dice che non è garantito che due richieste arrivino allo stesso, quindi un sito con un traffico modesto vede avvii a freddo tutto il giorno.
 
 Le regole che ne derivano:
 
@@ -236,7 +236,7 @@ Le regole che ne derivano:
 3. **Controlla cosa carica per primo il tuo framework.** Un router che importa ogni modulo delle route, o una route di ricerca che importa tutti i tuoi contenuti, mette quel codice su ogni richiesta a freddo.
 4. **Sposta i contenuti fuori dallo script.** Le pagine uguali per tutti si possono prerenderizzare come file statici, e i dati che cambiano solo in fase di build si possono scrivere come file statici e leggere nel browser.
 5. **Misura l’upload e l’avvio.** La pagina dei limiti di Cloudflare consiglia `wrangler deploy --outdir bundled/ --dry-run` per vedere il `Total Upload` non compresso, cita `wrangler check startup` per un profilo della CPU dello scope globale e dice che Wrangler riporta `startup_time_ms` quando fai il deploy.
-6. **Misura le richieste a freddo su un deploy reale.** Un server locale non si avvia mai a freddo come un isolate sull’edge.
+6. **Misura le richieste a freddo su un deploy reale.** Un server locale non si avvia mai a freddo come un isolate all’edge.
 
 ### Esempio concreto: un budget di avvio nella build
 
@@ -295,28 +295,28 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 ```
 
-L’handler di TanStack Start stesso viene importato allo stesso modo, quindi una pagina prerenderizzata non carica mai il renderer del server. La build impone il budget. `scripts/verify-build.ts` segue gli import statici dell’entry point del Worker distribuito e fallisce quando raggiungono l’SDK di Polar, Drizzle o Resend, o quando nel complesso superano il suo limite:
+L’handler di TanStack Start stesso viene importato allo stesso modo, quindi una pagina prerenderizzata non carica mai il renderer del server. La build impone il budget. `scripts/verify-build.ts` segue gli import statici dell’entry point del Worker che va online e fallisce quando raggiungono l’SDK di Polar, Drizzle o Resend, o quando nel complesso superano il suo limite:
 
 ```ts title="scripts/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
-Il controllo esiste a causa di un errore. Un solo import statico del nome di un header da un modulo che importava anche il client di Polar una volta ha trascinato circa 1,4 MB di SDK in ogni avvio a freddo, e il primo byte della landing page arrivava fino a 1,4 secondi dopo, come riporta la [convenzione sulle prestazioni](/docs/conventions/performance) da [#122](https://github.com/saasyland/saasyland.com/pull/122), integrata il 13 novembre 2026. I nomi degli header ora vivono in un file che non importa nulla di pesante.
+Il controllo esiste a causa di un errore. Un solo import statico del nome di un header da un modulo che importava anche il client di Polar una volta ha trascinato circa 1,4 MB di SDK in ogni avvio a freddo, e il primo byte della landing page arrivava fino a 1,4 secondi dopo, come riporta la [convenzione sulle prestazioni](/docs/conventions/performance) dalla [#122](https://github.com/saasyland/saasyland.com/pull/122), integrata il 13 novembre 2026. I nomi degli header ora stanno in un file che non importa nulla di pesante.
 
 ### Esempio concreto: due pull request che hanno dimezzato il percorso a freddo
 
 **L’albero delle route ha smesso di importare i contenuti.** TanStack Start carica il proprio albero delle route prima di gestire qualsiasi richiesta, compresa la chiamata a una server function. Prima della [#236](https://github.com/saasyland/saasyland.com/pull/236), integrata il 17 novembre 2026, l’albero delle route importava la ricerca della documentazione, che importava l’MDX compilato di ogni pagina della documentazione e di ogni articolo del blog in ogni lingua. Caricare l’MDX di ogni pagina solo quando una richiesta ne aveva bisogno, e il codice di ricerca solo quando qualcuno cercava, ha portato l’albero delle route da 1.635 moduli e 21,7 MiB a 296 moduli e 4,9 MiB, e la prima server function su un nuovo isolate è passata da una mediana di 481 ms a 341 ms sul deploy di preview.
 
-**Il Worker ha smesso del tutto di contenere i contenuti.** La [#239](https://github.com/saasyland/saasyland.com/pull/239), integrata il 20 novembre 2026, trasforma la documentazione, il blog e l’indice di ricerca in file che la build scrive sotto `/assets/`. Ogni pagina della documentazione e ogni articolo del blog è prerenderizzato, le navigazioni lato client leggono quegli indici nel browser, il Worker distribuito risolve ogni import di una pagina compilata in un modulo che lancia un errore, e la build fallisce se il contenuto di una qualsiasi pagina vi arriva. L’upload è passato da 30.115 KiB a 13.465 KiB e, sui nuovi isolate del deploy di preview, l’attesa prima che l’handler partisse è scesa da una mediana di 934 ms a 561 ms, e il time to first byte da 1.145 ms a 676 ms. Una navigazione nella documentazione ora non fa alcuna richiesta al Worker, e la ricerca nella documentazione, che impiegava tra 7 e 16 secondi alla prima query mentre ogni isolate costruiva un indice, ora risponde in meno di due.
+**Il Worker ha smesso del tutto di contenere i contenuti.** La [#239](https://github.com/saasyland/saasyland.com/pull/239), integrata il 20 novembre 2026, trasforma la documentazione, il blog e l’indice di ricerca in file che la build scrive sotto `/assets/`. Ogni pagina della documentazione e ogni articolo del blog è prerenderizzato, le navigazioni lato client leggono quegli indici nel browser, il Worker che va online risolve ogni import di una pagina compilata in un modulo che lancia un errore, e la build fallisce se il contenuto di una qualsiasi pagina vi arriva. L’upload è passato da 30.115 KiB a 13.465 KiB e, sui nuovi isolate del deploy di preview, l’attesa prima che l’handler partisse è scesa da una mediana di 934 ms a 561 ms, e il time to first byte da 1.145 ms a 676 ms. Una navigazione nella documentazione ora non fa alcuna richiesta al Worker, e la ricerca nella documentazione, che impiegava tra 7 e 16 secondi alla prima query mentre ogni isolate costruiva un indice, ora risponde in meno di due.
 
 Ciò che abbiamo imparato misurando: il numero che si è mosso non era il codice che una richiesta valuta, rimasto più o meno uguale, ma la dimensione dello script che Cloudflare doveva caricare in un nuovo isolate. Wrangler riportava un tempo di avvio del Worker di 2 ms, perché all’avvio viene eseguito solo il piccolo entry point; l’attesa veniva dal caricamento dello script nel nuovo isolate. Abbiamo abbinato ogni campione a freddo a `wrangler tail` tramite il suo header `cf-ray`, per essere certi di quale build e di quale isolate avessero risposto.
 
-## D1: progetta per SQLite sull’edge
+## D1: progetta per SQLite all’edge
 
 D1 è SQLite con lo storage, la replica e l’API di Cloudflare attorno. Progetta tenendone conto ed è un database piacevole; progetta come se fosse Postgres e ti remerà contro.
 
-### Conosci la forma del database
+### Com’è fatto il database
 
 Due proprietà determinano tutto il resto.
 
@@ -424,7 +424,7 @@ Ogni query è un round trip dal Worker al database, e su D1 occupa anche l’uni
 
 D1 fattura le righe lette e le righe scritte, e «le righe lette misurano quante righe una query legge (scansiona), indipendentemente dalla dimensione di ciascuna riga». Una query senza indice scansiona la tabella ogni volta, il che costa sia denaro sia l’unico thread del database. Ogni risultato di una query ti dice cosa ha fatto: il `meta` del risultato include `rows_read`, «il numero di righe lette (scansionate) da questa query», e `rows_written`. Registrali nei log per le tue query più frequenti prima di tirare a indovinare.
 
-Nemmeno gli indici sono gratuiti: «gli indici aggiungono una riga scritta in più quando le scritture includono la colonna indicizzata». Il consiglio di Cloudflare stessa è che la riduzione delle righe lette lo compenserà «in quasi tutti i casi»; conta comunque entrambi i lati per una tabella che viene scritta a ogni richiesta, come una tabella di contatori.
+Nemmeno gli indici sono gratuiti: «gli indici aggiungono una riga scritta in più quando le scritture includono la colonna indicizzata». Il consiglio di Cloudflare stessa è che la riduzione delle righe lette lo compenserà «in quasi tutti i casi»; fai comunque i conti su entrambi i fronti per una tabella che viene scritta a ogni richiesta, come una tabella di contatori.
 
 ### Esempio concreto: uno schema, un database
 
@@ -447,20 +447,20 @@ Su Workers un deploy è atomico per il codice e non per i dati: il nuovo Worker 
 
 ### Esempio concreto: la pipeline e una modifica additiva
 
-In saasyland.com, gli schemi vivono nei moduli delle tabelle. `bun run db:generate` trasforma una modifica dello schema in un file SQL con prefisso di timestamp in `src/integrations/drizzle-orm/migrations/`, incluso nello stesso commit della modifica, e Vitest applica ogni migrazione a un database SQLite in memoria prima che partano i test di integrazione. Wrangler le applica a D1 e registra ogni file applicato nella tabella `d1_migrations`, quindi un deploy esegue solo quelle nuove:
+In saasyland.com, gli schemi stanno nei moduli delle tabelle. `bun run db:generate` trasforma una modifica dello schema in un file SQL con prefisso di timestamp in `src/integrations/drizzle-orm/migrations/`, incluso nello stesso commit della modifica, e Vitest applica ogni migrazione a un database SQLite in memoria prima che partano i test di integrazione. Wrangler le applica a D1 e registra ogni file applicato nella tabella `d1_migrations`, quindi un deploy esegue solo quelle nuove:
 
 ```json title="package.json"
     "db:migrate:production": "vp exec wrangler d1 migrations apply DB --env production --remote",
 ```
 
-Una pull request carica una nuova versione del Worker di preview senza distribuirla, e Cloudflare la controlla come controlla un deploy; un merge su `main` distribuisce la preview condivisa, poi la produzione. Entrambi i deploy eseguono gli stessi passaggi: verificare i binding, eseguire la build, applicare le migrazioni dell’ambiente, poi `wrangler deploy`. Il database cambia per primo, quindi per un breve periodo il Worker ancora online gira sul nuovo schema. La migrazione che ha aggiunto i dati di consegna delle licenze mostra il tipo di modifica che sopravvive a tutto questo: tre colonne nullable che la release precedente semplicemente ignorava. Inizia così:
+Una pull request carica una nuova versione del Worker di preview senza farne il deploy, e Cloudflare la controlla come controlla un deploy; un merge su `main` fa il deploy della preview condivisa, poi della produzione. Entrambi i deploy eseguono gli stessi passaggi: verificare i binding, eseguire la build, applicare le migrazioni dell’ambiente, poi `wrangler deploy`. Il database cambia per primo, quindi per un breve periodo il Worker ancora online gira sul nuovo schema. La migrazione che ha aggiunto i dati di consegna delle licenze mostra il tipo di modifica che sopravvive a tutto questo: tre colonne nullable che la release precedente semplicemente ignorava. Inizia così:
 
 ```sql title="src/integrations/drizzle-orm/migrations/20261116195637_great_blazing_skull.sql"
 ALTER TABLE `license` ADD `activated_at` integer;--> statement-breakpoint
 ALTER TABLE `license` ADD `delivered_at` integer;--> statement-breakpoint
 ```
 
-La stessa regola rende sicuri i rollback. In produzione si torna indietro con il revert del codice in una pull request, e le migrazioni non vengono annullate, quindi il codice più vecchio gira sullo schema più nuovo con cui era già compatibile. La [pagina CI/CD](/docs/tooling/ci-cd) lo enuncia come regola per ogni modifica: ogni modifica dello schema deve funzionare con l’applicazione distribuita prima di essa.
+La stessa regola rende sicuri i rollback. In produzione si torna indietro con il revert del codice in una pull request, e le migrazioni non vengono annullate, quindi il codice più vecchio gira sullo schema più nuovo con cui era già compatibile. La [pagina CI/CD](/docs/tooling/ci-cd) lo enuncia come regola per ogni modifica: ogni modifica dello schema deve funzionare con l’applicazione rilasciata prima di essa.
 
 ## KV: una cache con la memoria lunga
 
@@ -502,7 +502,7 @@ export const getStarCount = createServerFn({ method: "GET" }).handler(async () =
 })
 ```
 
-Sessioni, limiti di richieste, licenze e tutto ciò che decide l’accesso vivono in D1.
+Sessioni, limiti di richieste, licenze e tutto ciò che decide l’accesso stanno in D1.
 
 ## R2: file privati dietro il Worker
 
@@ -510,11 +510,11 @@ R2 archivia oggetti grandi senza costi per il traffico in uscita, il che cambia 
 
 **Tieni privati i bucket.** L’accesso pubblico e l’URL `r2.dev` dovrebbero restare disattivati per tutto ciò che vendi e per tutto ciò che è personale. Poi scegli come concedere l’accesso:
 
-| Approccio                   | Come funziona                                                                                                                                              | Sceglilo quando                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Percorsi firmati dal Worker | Il tuo codice firma un percorso con una scadenza; il Worker verifica la firma e legge l’oggetto tramite il suo binding                                     | Vuoi il tuo dominio, la cache sull’edge, la gestione degli intervalli di byte o header personalizzati, e un controllo a ogni lettura |
-| URL prefirmati di R2        | Un URL firmato con le tue credenziali API di R2, valido «da 1 secondo a 7 giorni» per `GET`, `HEAD`, `PUT` o `DELETE`; il client parla direttamente con R2 | Vuoi che caricamenti o download saltino il Worker; nota che «non possono essere usati con domini personalizzati»                     |
-| Un Worker a ogni lettura    | Il Worker verifica la sessione a ogni richiesta e trasmette l’oggetto in streaming                                                                         | I file sono piccoli e pochi, o l’accesso cambia di minuto in minuto                                                                  |
+| Approccio                   | Come funziona                                                                                                                                              | Sceglilo quando                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Percorsi firmati dal Worker | Il tuo codice firma un percorso con una scadenza; il Worker verifica la firma e legge l’oggetto tramite il suo binding                                     | Vuoi il tuo dominio, la cache all’edge, la gestione degli intervalli di byte o header personalizzati, e un controllo a ogni lettura |
+| URL prefirmati di R2        | Un URL firmato con le tue credenziali API di R2, valido «da 1 secondo a 7 giorni» per `GET`, `HEAD`, `PUT` o `DELETE`; il client parla direttamente con R2 | Vuoi che caricamenti o download saltino il Worker; nota che «non possono essere usati con domini personalizzati»                    |
+| Un Worker a ogni lettura    | Il Worker verifica la sessione a ogni richiesta e trasmette l’oggetto in streaming                                                                         | I file sono piccoli e pochi, o l’accesso cambia di minuto in minuto                                                                 |
 
 Qualunque cosa tu scelga, entrambi i tipi di URL sono token al portatore. La documentazione di R2 dice di «trattare gli URL prefirmati come token al portatore», e lo stesso vale per un percorso firmato: chiunque lo possieda può usarlo finché non scade. Verifica chi può leggere quando emetti l’URL, tieni brevi le scadenze e non registrare mai nei log gli URL firmati completi.
 
@@ -522,18 +522,18 @@ Qualunque cosa tu scelga, entrambi i tipi di URL sono token al portatore. La doc
 
 - **Usa un HMAC su tutto ciò che conta:** l’oggetto, la scadenza e qualsiasi altra cosa che non deve cambiare.
 - **Deriva una chiave per ogni scopo** da un unico secret con HKDF, così una firma per un video non può essere riutilizzata come firma per un download.
-- **Arrotonda la scadenza per eccesso a un passo fisso**, come l’ora, così gli URL emessi all’interno di quel passo sono identici e le cache possono riutilizzarli.
+- **Arrotonda la scadenza per eccesso a un intervallo fisso**, come l’ora, così gli URL emessi all’interno di quell’intervallo sono identici e le cache possono riutilizzarli.
 - **Firma un prefisso, non ogni file,** quando un player recupera molti file: le playlist HLS che fanno riferimento ai segmenti con percorsi relativi permettono a un solo prefisso firmato di coprire l’intero stream.
 
 **Servire bene:**
 
 - **Rispondi alle richieste `Range`** con `206`; player e download manager dipendono da esse.
-- **Metti in cache sull’edge i file interi sotto una chiave non firmata**, così tutti gli spettatori condividono una sola copia. La Cache API di Workers è però locale: Cloudflare dice che «il contenuto della cache non viene replicato al di fuori del data center di origine» e che `cache.put` «non è compatibile con il tiered caching», quindi ogni data center legge ogni file da R2 una volta.
+- **Metti in cache all’edge i file interi sotto una chiave non firmata**, così tutti gli spettatori condividono una sola copia. La Cache API di Workers è però locale: Cloudflare dice che «il contenuto della cache non viene replicato al di fuori del data center di origine» e che `cache.put` «non è compatibile con il tiered caching», quindi ogni data center legge ogni file da R2 una volta.
 
 **Caricare bene:**
 
 - Il corpo di una richiesta a un Worker è limitato a 100 MB sui piani Free e Pro e a 200 MB su Business, quindi un caricamento grande arriva in R2 in parti sotto quel limite: attraverso il Worker come caricamento multipart, oppure direttamente tramite un `PUT` prefirmato o uno strumento.
-- **Fai l’elaborazione pesante fuori dal Worker.** Codificare un video dentro una richiesta è fuori dalla portata dei limiti di CPU e memoria di un Worker, quindi avviene dopo il caricamento, su una macchina in grado di farlo.
+- **Fai l’elaborazione pesante fuori dal Worker.** Codificare un video dentro una richiesta supera i limiti di CPU e di memoria di un Worker, quindi avviene dopo il caricamento, su una macchina in grado di farlo.
 - **Salva come metadati personalizzati ciò che ti servirà sapere su un oggetto** quando lo scrivi, così le richieste successive possono rispondere con `head()` senza leggere l’oggetto.
 
 ### Esempio concreto: video dei corsi e bundle della CLI
@@ -558,7 +558,7 @@ export const createPlayback = async ({ now, secret, video }: PlaybackGrant) => {
 }
 ```
 
-La firma è un HMAC-SHA-256 con una chiave che HKDF deriva dal secret di autenticazione solo per la riproduzione dei video. La scadenza è almeno <RepositoryFact name="signedMediaHours" unit="hour" /> nel futuro, arrotondata per eccesso all’ora. `serveMedia` verifica il metodo, il nome del file e la firma, risponde alle richieste `Range` con `206` direttamente da R2 e conserva i file interi nella cache di Workers sotto una chiave senza la firma. I materiali delle lezioni usano lo stesso schema sotto `/media/downloads/`, con una chiave propria e link validi per almeno <RepositoryFact name="signedDownloadHours" unit="hour" />; loro, le copertine dei corsi e le registrazioni delle lezioni sono i caricamenti che il Worker accetta, tutti da un amministratore, fino a <RepositoryFact name="attachmentMaxMegabytes" /> MB per materiale, <RepositoryFact name="courseCoverMaxMegabytes" /> MB per ogni dimensione di una copertina e <RepositoryFact name="videoUploadMaxGigabytes" /> GB per registrazione. Le copertine sono pubbliche: `serveCover` le serve senza firma sotto `/media/covers/`, memorizzabili in cache per un anno, perché ogni nuova copertina riceve un nuovo id.
+La firma è un HMAC-SHA-256 con una chiave che HKDF deriva dal secret di autenticazione solo per la riproduzione dei video. La scadenza è almeno <RepositoryFact name="signedMediaHours" unit="hour" /> nel futuro, arrotondata per eccesso all’ora. `serveMedia` verifica il metodo, il nome del file e la firma, risponde alle richieste `Range` con `206` direttamente da R2 e conserva i file interi nella cache di Workers sotto una chiave senza la firma. I materiali delle lezioni usano lo stesso schema sotto `/media/downloads/`, con una chiave propria e link validi per almeno <RepositoryFact name="signedDownloadHours" unit="hour" />; questi materiali, le copertine dei corsi e le registrazioni delle lezioni sono i caricamenti che il Worker accetta, tutti da un amministratore, fino a <RepositoryFact name="attachmentMaxMegabytes" /> MB per materiale, <RepositoryFact name="courseCoverMaxMegabytes" /> MB per ogni dimensione di una copertina e <RepositoryFact name="videoUploadMaxGigabytes" /> GB per registrazione. Le copertine sono pubbliche: `serveCover` le serve senza firma sotto `/media/covers/`, memorizzabili in cache per un anno, perché ogni nuova copertina riceve un nuovo id.
 
 I bundle mostrano la regola dei metadati. Ogni release della CLI carica il proprio bundle di template con lo SHA-256 del suo contenuto come metadato personalizzato di R2, e l’API delle licenze risponde a una richiesta di bundle leggendo quel digest con `head()`, poi firma un URL di download valido per <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />. Prima della [#208](https://github.com/saasyland/saasyland.com/pull/208), integrata il 17 novembre 2026, il Worker scaricava, decomprimeva e calcolava l’hash dell’archivio a ogni richiesta, circa 31 ms di CPU per un bundle di 1,7 MB nelle nostre misurazioni locali; leggere i metadati li ha portati a circa 3 ms, qualunque sia la dimensione del bundle.
 
@@ -571,15 +571,15 @@ Un limite di richieste vale quanto il suo contatore. Le richieste di un client a
 | Binding Rate Limiting di Workers | Approssimativo: i conteggi «si applicano separatamente in ogni località di Cloudflare»            | Nessuno storage da gestire; solo finestre di 10 o 60 secondi                                      |
 | Contatori in D1                  | Esatti e condivisi, perché decide un solo database                                                | Una riga scritta, e con un indice due, per ogni richiesta conteggiata; usa il thread del database |
 | Durable Objects                  | Esatti; la risposta di Cloudflare quando «ti serve un unico limite rigoroso su tutte le località» | Un prodotto in più da gestire; costruito proprio per questo tipo di coordinamento                 |
-| KV                               | Sbagliato: eventualmente consistente, una scrittura al secondo per chiave                         | Perde aggiornamenti proprio sotto il carico che stai cercando di limitare                         |
+| KV                               | Sbagliato: consistenza eventuale, una scrittura al secondo per chiave                             | Perde aggiornamenti proprio sotto il carico che stai cercando di limitare                         |
 
 **Regole che valgono per tutte le opzioni:**
 
 - **Usa come chiave ciò di cui ti puoi fidare.** Su Cloudflare, l’indirizzo del client è l’header `cf-connecting-ip`; aggiungi l’account, la chiave API o l’indirizzo email per i limiti che seguono una persona anziché una rete.
 - **Calcola l’hash degli identificativi che salvi.** Un contatore con l’indirizzo email come chiave non ha bisogno di contenere l’indirizzo.
 - **Conteggia nello stesso round trip del lavoro** quando puoi, così un limite non aggiunge latenza.
-- **Decidi cosa succede quando lo storage non è disponibile.** Il fail closed rifiuta traffico che avresti potuto servire; il fail open lascia passare un attaccante proprio quando sei più debole. Scegli per ogni endpoint, e mettilo per iscritto.
-- **Fai pulizia a passi limitati**, mai con una pulizia completa che cresce con il tuo traffico.
+- **Decidi cosa succede quando lo storage non è disponibile.** Il fail closed rifiuta traffico che avresti potuto servire; il fail open lascia passare un attaccante proprio quando sei più vulnerabile. Scegli per ogni endpoint, e mettilo per iscritto.
+- **Fai pulizia a passi di dimensione limitata**, mai con una scansione completa che cresce con il tuo traffico.
 
 ### Esempio concreto: contatori in D1, in modalità fail closed
 
@@ -620,7 +620,7 @@ Il deploy locale in produzione concatena l’intera pipeline in un unico script,
     "deploy:production": "bun scripts/verify-bindings.ts production && bun scripts/prepare-deploy-secrets.ts production && bun scripts/run-deploy-checks.ts production && bun run build:production && bun run db:migrate:production && env -u CLOUDFLARE_ENV vp exec wrangler deploy --config dist/server/wrangler.json --secrets-file .wrangler/secrets.production.json && bun scripts/verify-deployment.ts production",
 ```
 
-Un compromesso è voluto: `wrangler.jsonc` imposta `upload_source_maps` su `false`, perché il Worker e le sue source map insieme una volta superavano ciò che Cloudflare accettava in un singolo caricamento. Gli stack trace di produzione puntano al codice in bundle, e non abbiamo riattivato le source map da quando il Worker si è ridotto.
+Un compromesso è voluto: `wrangler.jsonc` imposta `upload_source_maps` su `false`, perché il Worker e le sue source map insieme una volta superavano ciò che Cloudflare accettava in un singolo caricamento. Gli stack trace di produzione puntano al codice in bundle, e non abbiamo riattivato le source map da quando le dimensioni del Worker si sono ridotte.
 
 ## I limiti che contano
 
@@ -661,7 +661,7 @@ I prezzi di Cloudflare al 20 novembre 2026:
 | R2 Standard              | 10 GB-mese, 1 milione di operazioni di Classe A e 10 milioni di Classe B al mese     | $0,015 per GB-mese, $4,50 per milione di Classe A, $0,36 per milione di Classe B         |
 | Traffico in uscita da R2 | Gratuito                                                                             | Gratuito                                                                                 |
 
-D1 non addebita né traffico in uscita né calcolo propri.
+D1 non fa pagare né il traffico in uscita né un proprio costo di calcolo.
 
 Non pubblichiamo il traffico di saasyland.com, quindi invece della nostra fattura ecco il calcolo per un mese con un milione di richieste al Worker. Su un sito costruito come questo, corrispondono a meno di un milione di visualizzazioni di pagina, perché ogni pagina e ogni immagine esegue il Worker, mentre script, stili e font no:
 
@@ -676,7 +676,7 @@ Quindi il conto di quel mese è di $5, più lo storage R2 oltre i 10 GB gratuiti
 
 **Configurazione e ambienti**
 
-- Ogni fase ha il proprio database D1, il proprio namespace KV e i propri bucket; la produzione non condivide nulla con la preview.
+- Ogni ambiente ha il proprio database D1, il proprio namespace KV e i propri bucket; la produzione non condivide nulla con la preview.
 - Un ambiente gira solo su risorse locali, per i test.
 - Ogni ambiente dichiara i secret richiesti, e il deploy rifiuta valori vuoti o segnaposto.
 - Le chiavi per scopi diversi vengono derivate separatamente da un unico secret.

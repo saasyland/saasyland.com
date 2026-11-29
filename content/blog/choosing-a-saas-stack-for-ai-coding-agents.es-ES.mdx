@@ -12,29 +12,29 @@ tags:
   - typescript
   - stack
 faq:
-  - question: ¿Cuál es el mejor stack tecnológico para agentes de programación de IA en 2026?
-    answer: TypeScript de extremo a extremo, con una capa de base de datos tipada, validación de esquemas en cada frontera externa, una autenticación que vive en tu repositorio y un único comando que comprueba los tipos, pasa el linter y ejecuta las pruebas. Las bibliotecas concretas importan mucho menos que el hecho de que usarlas mal impida compilar. Antes de adoptar cualquier candidata, puntúala según restricción, convergencia, verificabilidad y actualidad.
-  - question: ¿Elegir un framework popular ayuda a los agentes de programación de IA?
-    answer: Menos que antes, y a veces nada. La popularidad da a un modelo más datos de entrenamiento, pero solo sobre la versión con la que se entrenó. Un framework que publica cambios incompatibles más deprisa de lo que se reentrenan los modelos produce código seguro de sí mismo, fluido y erróneo. En cuanto una biblioteca cambia rápido, la estabilidad importa más que el volumen.
+  - question: ¿Cuál es el mejor stack tecnológico para agentes de programación con IA en 2026?
+    answer: TypeScript de extremo a extremo, con una capa de base de datos tipada, validación de esquemas en cada frontera externa, una autenticación que está en tu repositorio y un único comando que comprueba los tipos, pasa el linter y ejecuta las pruebas. Las bibliotecas concretas importan mucho menos que el hecho de que un mal uso no llegue a compilar. Antes de adoptar cualquier candidata, puntúala según restricción, convergencia, verificabilidad y actualidad.
+  - question: ¿Elegir un framework popular ayuda a los agentes de programación con IA?
+    answer: Menos que antes, y a veces nada. La popularidad da a un modelo más datos de entrenamiento, pero solo sobre la versión con la que se entrenó. Un framework que publica cambios incompatibles más deprisa de lo que se reentrenan los modelos produce código convincente, fluido y erróneo. En cuanto una biblioteca cambia rápido, la estabilidad importa más que el volumen.
   - question: ¿Por qué mi agente escribe código con API que ya no existen?
     answer: Porque recuerda la versión con la que se entrenó. Un estudio de siete modelos sobre ocho bibliotecas populares de Python midió tasas de uso de API obsoletas de entre el 25 % y el 38 %, y encontró su origen en los usos obsoletos de los datos de entrenamiento y en que el modelo, mientras genera, no sabe que esas API están obsoletas. Tu comprobador de tipos es la corrección más barata para esto, y por eso el problema sobrevive en las fronteras sin tipos.
   - question: ¿Debería dejar que un agente de IA elija mis dependencias?
-    answer: No sin comprobar que cada paquete existe. Cinco modelos de vanguardia de 2026 alucinaron entre el 3,6 % y el 5,0 % de los nombres de paquetes que mencionaron, y ahora los atacantes registran esos nombres inventados en registros públicos, un ataque llamado slopsquatting. Trata cualquier dependencia nueva que añada un agente como una pull request sin revisar de un desconocido.
-  - question: ¿Un monorepo es mejor para los agentes de programación de IA?
-    answer: Solo si las fronteras las impone el tooling en lugar de describirlas un README. Un monorepo cuyas fronteras entre paquetes hacen fallar la compilación cuando se cruzan enseña tu arquitectura a un agente en segundos. Un monorepo que se mantiene unido por convención le da al agente más sitios en los que poner el código correcto en el paquete equivocado.
+    answer: No sin comprobar que cada paquete existe. Cinco modelos de vanguardia de 2026 alucinaron entre el 3,6 % y el 5,0 % de los nombres de paquetes que mencionaron, y ahora los atacantes registran esos nombres inventados en registros públicos (un ataque llamado slopsquatting). Trata cualquier dependencia nueva que añada un agente como una pull request sin revisar de un desconocido.
+  - question: ¿Un monorepo es mejor para los agentes de programación con IA?
+    answer: Solo si las fronteras las imponen las herramientas y no se limitan a describirse en un README. Un monorepo cuyas fronteras entre paquetes hacen fallar la compilación cuando se cruzan enseña tu arquitectura a un agente en segundos. Un monorepo que se mantiene unido por convención le da al agente más sitios en los que poner el código correcto en el paquete equivocado.
   - question: ¿Qué partes de un SaaS no debería escribir nunca un agente por su cuenta?
-    answer: "Cualquier cosa en la que un error de apariencia plausible sea caro y silencioso: la gestión de sesiones y tokens, los webhooks de pago, las migraciones de base de datos, el aislamiento entre tenants y cualquier cosa que lea un secreto. Todas comparten una propiedad: la versión incorrecta pasa las pruebas y funciona bien en las demos, y solo falla en condiciones que tu batería de pruebas no reproduce."
+    answer: "Cualquier cosa en la que un error de apariencia plausible sea caro y silencioso: la gestión de sesiones y tokens, los webhooks de pago, las migraciones de base de datos, el aislamiento entre inquilinos y cualquier cosa que lea un secreto. Todas comparten una propiedad: la versión incorrecta pasa las pruebas y funciona bien en las demos, y solo falla en condiciones que tu batería de pruebas no reproduce."
   - question: ¿Necesito tRPC u oRPC para tener una API apta para agentes?
     answer: Necesitas tipos que crucen la frontera de red; la biblioteca concreta es secundaria. Sirve cualquier enfoque en el que un cliente que llama a un endpoint modificado deje de compilar. Lo que no funciona es un simple fetch a una ruta JSON sin tipos, porque es una frontera en la que una suposición errónea compila sin problemas y llega a producción.
   - question: ¿Cuántas dependencias son demasiadas en una base de código asistida por agentes?
-    answer: Cuenta superficies, no paquetes. Cada dependencia es una API que el modelo puede recordar mal, así que la pregunta es cuántas de ellas son críticas, poco conocidas y no están comprobadas. Una dependencia cubierta por tipos estrictos y una prueba cuesta poco. Una que devuelve datos sin tipos a tu lógica de negocio cuesta en cada cambio futuro.
-  - question: ¿Tailwind ayuda de verdad a los agentes de programación de IA?
+    answer: Cuenta superficies, no paquetes. Cada dependencia es una API que el modelo puede recordar mal, así que la pregunta es cuántas de ellas son críticas, poco conocidas y no están comprobadas. Una dependencia cubierta por tipos estrictos y una prueba cuesta poco. Una que devuelve datos sin tipos a tu lógica de negocio te pasa factura en cada cambio futuro.
+  - question: ¿Tailwind ayuda de verdad a los agentes de programación con IA?
     answer: Sí, por una razón estructural y no estética. Los estilos están en el elemento al que dan estilo, así que no hay un segundo archivo que el agente tenga que acordarse de abrir y actualizar. El mismo argumento favorece las pruebas y los tipos situados junto al código, y va en contra de cualquier patrón en el que un cambio deba replicarse en un archivo que el agente no tiene motivo para abrir.
   - question: ¿Debería cambiar de stack para que mi agente funcione mejor?
     answer: Casi nunca. El coste de la migración es seguro y la ganancia es limitada, mientras que añadir tipos estrictos, validación en las fronteras y un único comando de verificación a tu stack actual es barato y surte efecto de inmediato. Cambia de stack cuando ya fueras a cambiarlo de todos modos, y deja que la idoneidad para agentes sea un criterio de desempate y no el motivo.
 ---
 
-El consejo que todo el mundo da sobre cómo elegir un stack para agentes de programación de IA es que lo popular es mejor, porque los modelos lo han visto más. Suena obviamente cierto. Lo era. En 2026 se ha invertido en parte, y la prueba es un archivo que Next.js escribe por sí solo en tu proyecto.
+El consejo que todo el mundo da sobre cómo elegir un stack para agentes de programación con IA es que lo popular es mejor, porque los modelos lo han visto más. Suena obviamente cierto. Lo era. En 2026 se ha invertido en parte, y la prueba es un archivo que Next.js escribe por sí solo en tu proyecto.
 
 Crea una aplicación con `create-next-app` 16.2 y escribirá esto en tu `AGENTS.md`. Desde Next.js 16.3, `next dev` escribe una versión más larga del mismo bloque siempre que detecta un agente de programación:
 
@@ -62,7 +62,7 @@ Este artículo trata de ese problema y de qué hacer con él. No es una lista de
 
 _Última actualización: 22 de noviembre de 2026. Este artículo acompaña al que explica [por qué tu repositorio decide la calidad del resultado de un agente](/blog/ai-coding-agents-repository-readiness), que merece la pena leer primero si aún no lo has hecho._
 
-## ¿Qué hace realmente un stack por un agente de programación de IA?
+## ¿Qué hace realmente un stack por un agente de programación con IA?
 
 Un stack no hace que un agente acierte. Cambia **cuántos programas erróneos se pueden expresar**. Cada elección de biblioteca reduce o amplía el espacio del código que compila pero es incorrecto. Ese es todo el mecanismo, y es la razón por la que «apto para agentes» es una propiedad que se puede comprobar y no una sensación.
 
@@ -88,10 +88,10 @@ Esto produce una clasificación contraintuitiva. Ordenadas según cuántos probl
 | ---------------------------------------------------------------- | ------------------------ | ----------------- | ---------------------------------------------------------- |
 | Popular y estable (React, PostgreSQL, Tailwind)                  | Alto                     | Pocos             | **El mejor.** La memoria es amplia y sigue siendo correcta |
 | Pequeña y estable (Zod, la mayoría de utilidades especializadas) | Menor                    | Pocos             | **Bueno.** Menos memoria, pero lo que hay es correcto      |
-| Popular y cambiante (un framework a mitad de una versión mayor)  | Alto                     | Muchos            | **El peor.** Seguro de sí mismo, fluido y erróneo          |
+| Popular y cambiante (un framework a mitad de una versión mayor)  | Alto                     | Muchos            | **El peor.** Código convincente, fluido y erróneo          |
 | Pequeña y cambiante                                              | Bajo                     | Muchos            | Malo, pero el agente matiza en lugar de afirmar            |
 
-La celda inferior derecha es la interesante. Cuando un modelo sabe poco de una biblioteca, tiende a matizar, buscar o leer el código fuente. Cuando sabe mucho de la _versión anterior_ de una biblioteca, afirma. **La seguridad está calibrada con el volumen de entrenamiento, no con la corrección**, así que el peor caso es mucho volumen más muchos cambios: un agente que escribe código obsoleto con fluidez y nunca muestra dudas.
+La celda inferior derecha es la interesante. Cuando un modelo sabe poco de una biblioteca, tiende a matizar, buscar o leer el código fuente. Cuando sabe mucho de la _versión anterior_ de una biblioteca, afirma. **La seguridad con la que responde el modelo depende del volumen de entrenamiento, no de que acierte**, así que el peor caso es mucho volumen más muchos cambios: un agente que escribe código obsoleto con fluidez y nunca muestra dudas.
 
 Ese es exactamente el caso del que advierte Next.js en el bloque anterior. Es el framework de React con el que más se ha entrenado a los modelos, y ha introducido suficientes cambios como para que su proveedor considerara justificado imprimir una advertencia para los agentes.
 
@@ -140,7 +140,7 @@ El test trata deliberadamente de la _forma_ de una dependencia, no de su calidad
 
 ## El test aplicado, capa por capa
 
-Lo que sigue es el stack sobre el que funciona este sitio, puntuado con honestidad, incluido lo que cuesta. El [configurador](/#cli) muestra cuáles de estas capas escribe hoy la CLI. Tus respuestas pueden ser otras; lo transferible es el razonamiento.
+Lo que sigue es el stack sobre el que funciona este sitio, puntuado con honestidad, incluidos sus puntos débiles. El [configurador](/#cli) muestra cuáles de estas capas escribe hoy la CLI. Tus respuestas pueden ser otras; lo transferible es el razonamiento.
 
 ### Lenguaje: TypeScript, estricto, sin vías de escape
 
@@ -150,9 +150,9 @@ El modo estricto es el mínimo, no el objetivo. Las propiedades que importan par
 
 La versión importa menos que la configuración. Un TypeScript reciente configurado de forma laxa es peor para trabajar con agentes que uno más antiguo configurado de forma estricta.
 
-### Runtime y framework: Cloudflare Workers, TanStack Start, React
+### Entorno de ejecución y framework: Cloudflare Workers, TanStack Start, React
 
-**Puntuación: 7/8** para el runtime y **6/8** para el framework, que puntúa restricción 2, convergencia 1, verificabilidad 2, actualidad 1.
+**Puntuación: 7/8** para el entorno de ejecución y **6/8** para el framework, que puntúa restricción 2, convergencia 1, verificabilidad 2, actualidad 1.
 
 Este es el punto débil, dicho con honestidad, y es el mismo del que advierte Next.js. El núcleo de React lleva estable el tiempo suficiente para que la memoria del modelo sea fiable. La capa de framework que lo rodea no, y el punto de actualidad le pasa factura.
 
@@ -168,7 +168,7 @@ La propiedad que importa no es el framework, sino que los tipos de entrada y sal
 
 El consejo de la competencia suele nombrar bibliotecas RPC concretas. Eso es una implementación de la propiedad, no la propiedad en sí. Sirve cualquier enfoque en el que cambiar un endpoint rompa la compilación en sus puntos de llamada. Lo que no sirve es un simple `fetch` a una ruta JSON tipada a mano en el punto de llamada, porque es una frontera en la que una suposición errónea del agente compila sin problemas, llega a producción y la descubre un cliente.
 
-**Las fronteras de API sin tipos son donde sobreviven los errores de los agentes.**
+**Los errores de los agentes sobreviven en las fronteras de API sin tipos.**
 
 ### Base de datos: Drizzle sobre Cloudflare D1
 
@@ -196,7 +196,7 @@ La propiedad relevante para los agentes es que la implementación es código fue
 
 La autenticación alojada puntúa peor aquí por una razón estructural, independiente del argumento del precio: la mitad importante de la lógica está detrás de una frontera de API que el agente no puede leer, así que cualquier pregunta sobre su comportamiento acaba en una suposición o en una consulta a la documentación, y cualquier personalización se convierte en una integración en lugar de en un cambio.
 
-El punto que pierde es el de actualidad. Es una biblioteca que cambia deprisa en un ecosistema que aún se está consolidando, así que la memoria del modelo sobre su API no es fiable. Es un buen ejemplo del test haciendo su trabajo: una biblioteca puede ser la elección correcta y aun así puntuar mal en un eje, y saber en cuál te indica dónde poner la protección.
+El punto que pierde es el de actualidad. Es una biblioteca que cambia deprisa en un ecosistema que aún se está consolidando, así que la memoria del modelo sobre su API no es fiable. Es un buen ejemplo de que el test cumple su función: una biblioteca puede ser la elección correcta y aun así puntuar mal en un eje, y saber en cuál te dice dónde poner la barrera de protección.
 
 ### Estilos: Tailwind
 
@@ -218,7 +218,7 @@ La solución no es una biblioteca mejor, sino que `bun run check:i18n` haga fall
 
 **Puntuación: 6/8** y **7/8**.
 
-Las integraciones de pago pierden puntos por convergencia, no por calidad. Esta aplicación usa el checkout de Polar y webhooks verificados, con la gestión de compras y claves de licencia en los casos de uso de cada funcionalidad. Sigue esa implementación y el comportamiento de reintentos que documenta el proveedor. Resend envía desde el Worker las plantillas de correo localizadas.
+Las integraciones de pago pierden puntos por convergencia, no por calidad. Esta aplicación usa la página de pago de Polar y webhooks verificados, con la gestión de compras y claves de licencia en los casos de uso de cada funcionalidad. Sigue esa implementación y el comportamiento de reintentos que documenta el proveedor. Resend envía desde el Worker las plantillas de correo localizadas.
 
 Los webhooks merecen su propia advertencia, y la tienen más abajo.
 
@@ -232,9 +232,9 @@ Lo importante no es la cobertura como número. Es que `bun run check && bun run 
 
 Cada dependencia es una API que el modelo podría recordar mal. Eso reformula el argumento habitual de las «demasiadas dependencias», que suele girar en torno al tamaño del bundle y la cadena de suministro, y lo convierte también en un argumento de corrección.
 
-Las dependencias de runtime figuran en `package.json`. Lo que importa no es cuántas hay, sino su forma: casi todas están tipadas de extremo a extremo o envueltas en una frontera que controlamos, así que una suposición errónea sobre ellas falla al compilar en lugar de fallar en producción.
+Las dependencias de tiempo de ejecución figuran en `package.json`. Lo que importa no es cuántas hay, sino su forma: casi todas están tipadas de extremo a extremo o envueltas en una frontera que controlamos, así que una suposición errónea sobre ellas falla al compilar en lugar de fallar en producción.
 
-Ahora hay un segundo motivo para tener cuidado, y es de seguridad. Se midió que cinco modelos de vanguardia de 2026 alucinaban entre el **3,6 % y el 5,0 %** de los nombres de paquetes que mencionaban ([arXiv](https://arxiv.org/abs/2605.17062)). Los atacantes registran esos nombres inventados en registros públicos y esperan, un ataque llamado **slopsquatting** ([Mend](https://www.mend.io/blog/the-hallucinated-package-attack-slopsquatting/)).
+Ahora hay un segundo motivo para tener cuidado, y es de seguridad. Se midió que cinco modelos de vanguardia de 2026 alucinaban entre el **3,6 % y el 5,0 %** de los nombres de paquetes que mencionaban ([arXiv](https://arxiv.org/abs/2605.17062)). Los atacantes registran esos nombres inventados en registros públicos y esperan: es el ataque llamado **slopsquatting** ([Mend](https://www.mend.io/blog/the-hallucinated-package-attack-slopsquatting/)).
 
 La regla práctica: **una dependencia añadida por un agente es una pull request sin revisar de un desconocido.** Comprueba que el paquete existe, que su nombre es el que esperabas y no uno casi idéntico, y que de verdad lo necesitabas. Los lockfiles y un paso de revisión para los cambios en `package.json` cubren la mayor parte de la exposición con un esfuerzo casi nulo.
 
@@ -247,10 +247,10 @@ Algunas partes de un SaaS comparten una propiedad: **la versión incorrecta pare
 | Gestión de sesiones y tokens      | Un inicio de sesión que funciona no demuestra nada sobre caducidad, rotación o revocación |
 | Webhooks de pago                  | Un handler no idempotente es correcto hasta que llega el reintento                        |
 | Migraciones de base de datos      | La reversibilidad y la pérdida de datos son invisibles hasta el rollback                  |
-| Aislamiento entre tenants         | La consulta es correcta para el tenant de prueba e incorrecta para el segundo             |
+| Aislamiento entre inquilinos      | La consulta es correcta para el inquilino de prueba e incorrecta para el segundo          |
 | Cualquier cosa que lea un secreto | Registrar un token en los logs es un cambio de una línea que funciona perfectamente       |
 
-El webhook es el caso más claro. Stripe reintenta ante cualquier respuesta que no sea 2xx, así que un handler que cobra correctamente en la primera entrega y vuelve a cobrar en el reintento supera todas las pruebas que se le ocurrirían a un agente, porque escribir esa prueba exige conocer ya el modo de fallo. No es un límite de la capacidad del modelo. Es que las pruebas que escribe un agente reflejan los modos de fallo de sus datos de entrenamiento, y los errores de idempotencia están infrarrepresentados en ellos en relación con lo a menudo que cuestan dinero real.
+El webhook es el caso más claro. Stripe reintenta ante cualquier respuesta que no sea 2xx, así que un handler que cobra correctamente en la primera entrega y vuelve a cobrar en el reintento supera todas las pruebas que se le ocurrirían a un agente, porque escribir esa prueba exige conocer ya el modo de fallo. No es un límite de la capacidad del modelo. Es que las pruebas que escribe un agente reflejan los modos de fallo de sus datos de entrenamiento, y los errores de idempotencia están infrarrepresentados en ellos en relación con la frecuencia con la que cuestan dinero real.
 
 Marca estas rutas en `AGENTS.md` como de revisión exclusivamente humana y respáldalo con revisores obligatorios, para que la intención se haga cumplir en lugar de darse por supuesta.
 
@@ -258,26 +258,26 @@ Marca estas rutas en `AGENTS.md` como de revisión exclusivamente humana y resp�
 
 Cada afirmación de abajo corresponde a un comando del repositorio público del sitio web, no a un adjetivo en una página.
 
-| Capa          | Elección                                | Puntuación | Verificación                                                                                                                                                              |
-| ------------- | --------------------------------------- | :--------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lenguaje      | TypeScript, estricto, sin `any`         |     8      | La comprobación de tipos de `vp check` bloquea la integración                                                                                                             |
-| Runtime       | Cloudflare Workers                      |     7      | `bun run check && bun run test:coverage`                                                                                                                                  |
-| Framework     | TanStack Start, React                   |     6      | Documentación instalada fijada en `AGENTS.md`                                                                                                                             |
-| API           | Funciones de servidor de TanStack Start |     7      | Un cambio de ruta rompe los puntos de llamada al compilar                                                                                                                 |
-| Base de datos | Drizzle, Cloudflare D1                  |     8      | El esquema es la migración y los tipos                                                                                                                                    |
-| Validación    | Zod en la frontera de las peticiones    |     8      | Entradas de funciones de servidor y parámetros de búsqueda de rutas parseados; el entorno se tipa, no se parsea                                                           |
-| Autenticación | Better Auth, en el repositorio          |     7      | Código fuente legible, `$0` por usuario                                                                                                                                   |
-| Estilos       | Tailwind, shadcn/ui en el repositorio   |     7      | <RepositoryFact name="uiComponents" /> componentes que puedes editar                                                                                                      |
-| i18n          | use-intl, con paridad obligatoria       |     7      | `bun run check:i18n`                                                                                                                                                      |
-| Pruebas       | Vitest, Playwright                      |     8      | <RepositoryFact name="testFiles" /> archivos de prueba, <RepositoryFact name="e2eSpecs" /> suites de Playwright, umbral del <RepositoryFact name="coverageThreshold" /> % |
+| Capa                 | Elección                                | Puntuación | Verificación                                                                                                                                                              |
+| -------------------- | --------------------------------------- | :--------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lenguaje             | TypeScript, estricto, sin `any`         |     8      | La comprobación de tipos de `vp check` bloquea la integración                                                                                                             |
+| Entorno de ejecución | Cloudflare Workers                      |     7      | `bun run check && bun run test:coverage`                                                                                                                                  |
+| Framework            | TanStack Start, React                   |     6      | Documentación instalada fijada en `AGENTS.md`                                                                                                                             |
+| API                  | Funciones de servidor de TanStack Start |     7      | Un cambio de ruta rompe los puntos de llamada al compilar                                                                                                                 |
+| Base de datos        | Drizzle, Cloudflare D1                  |     8      | El esquema es la migración y los tipos                                                                                                                                    |
+| Validación           | Zod en la frontera de las peticiones    |     8      | Entradas de funciones de servidor y parámetros de búsqueda de rutas parseados; el entorno se tipa, no se parsea                                                           |
+| Autenticación        | Better Auth, en el repositorio          |     7      | Código fuente legible, `$0` por usuario                                                                                                                                   |
+| Estilos              | Tailwind, shadcn/ui en el repositorio   |     7      | <RepositoryFact name="uiComponents" /> componentes que puedes editar                                                                                                      |
+| i18n                 | use-intl, con paridad obligatoria       |     7      | `bun run check:i18n`                                                                                                                                                      |
+| Pruebas              | Vitest, Playwright                      |     8      | <RepositoryFact name="testFiles" /> archivos de prueba, <RepositoryFact name="e2eSpecs" /> suites de Playwright, umbral del <RepositoryFact name="coverageThreshold" /> % |
 
 El umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % es lo que hace que el resto sea seguro para trabajar con un agente. Puede escribir tan rápido como quiera; nada de lo que rompa llega a main, y te enteras en la pull request y no por un cliente.
 
-**Para quién no es esto.** Si quieres algo gratis para aprender, clona una plantilla y disfrútala. Si prefieres que un proveedor alojado gestione tu autenticación y te cobre por usuario activo mensual, compra eso. Esto es para quien pretende seguir siendo dueño de sus márgenes con cincuenta mil usuarios.
+**Para quién no es esto.** Si quieres algo gratis para aprender, clona una plantilla y disfrútala. Si prefieres que un proveedor alojado gestione tu autenticación y te cobre por usuario activo mensual, contrata eso. Esto es para quien quiere seguir controlando sus márgenes con cincuenta mil usuarios.
 
 <Callout title="Compruébalo antes de pagar">
 
-La [documentación](/docs) es pública y el informe de cobertura lo genera el propio repositorio. Después, [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, actualizaciones del núcleo de por vida, sin tarifas por usuario.
+La [documentación](/docs) es pública y el informe de cobertura lo genera el propio repositorio. Después, [mira lo que cuesta](/#pricing): un único pago desde <TierPrice tier="core" />, actualizaciones de por vida del núcleo y sin cuotas por usuario.
 
 </Callout>
 

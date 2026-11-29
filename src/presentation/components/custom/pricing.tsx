@@ -18,7 +18,17 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
-import { SCHEMA_AVAILABILITY, SCHEMA_CONTEXT, SOCIAL_IMAGE, absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import {
+  ORGANIZATION_ID,
+  SCHEMA_AVAILABILITY,
+  SCHEMA_CONTEXT,
+  SCHEMA_ITEM_CONDITION,
+  SCHEMA_RETURN_POLICY,
+  SOCIAL_IMAGE,
+  absoluteUrl,
+  localizedUrl,
+  toStructuredDataHtml,
+} from "~/src/lib/seo"
 import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
@@ -247,8 +257,23 @@ export const PricingTiers = ({ Action }: Readonly<{ Action: TierAction }>): JSX.
 
 export const TierStructuredData = (): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
-  const home = localizedUrl({ baseUrl: APP_URL, locale: getCurrentLocale(), pathname: ROUTES.HOME })
-  const seller = { "@type": "Organization", name: APP_NAME, url: APP_URL }
+  const locale = getCurrentLocale()
+  const home = localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })
+  const seller = {
+    "@id": ORGANIZATION_ID,
+    "@type": "Organization",
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+      merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
+      merchantReturnLink: localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.REFUNDS }),
+      refundType: SCHEMA_RETURN_POLICY.FULL_REFUND,
+      returnFees: SCHEMA_RETURN_POLICY.FREE_RETURN,
+      returnPolicyCategory: SCHEMA_RETURN_POLICY.FINITE_RETURN_WINDOW,
+    },
+    name: APP_NAME,
+    url: APP_URL,
+  }
 
   const products = LICENSE_TIERS.map((tier) => ({
     "@id": `${home}#${tier}`,
@@ -260,11 +285,13 @@ export const TierStructuredData = (): JSX.Element => {
     offers: {
       "@type": "Offer",
       availability: SCHEMA_AVAILABILITY.IN_STOCK,
+      itemCondition: SCHEMA_ITEM_CONDITION.NEW,
       price: TIER_PRICES[tier],
       priceCurrency: CURRENCY_FORMAT.currency,
       seller,
       url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
     },
+    sku: tier,
   }))
 
   return (

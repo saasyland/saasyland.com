@@ -5,7 +5,7 @@ import { createTranslator } from "use-intl"
 import * as zod from "zod"
 
 import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
-import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
+import { X_DEFAULT_HREFLANG, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { COUNTRY_HEADER, HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "../../src/modules/_core/constants/pricing"
 import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
@@ -14,8 +14,9 @@ import { TIER_PRICES } from "../../src/data/license"
 import { CONSULTING_HOURLY_RATE } from "../../src/data/marketing"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { readPageHead } from "../../src/lib/page-head"
+import { NON_PRODUCTION_ROBOTS_TXT } from "../../src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "../../src/lib/security-txt"
-import { ORGANIZATION_LOGO, ORGANIZATION_STRUCTURED_DATA_HTML, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "../../src/lib/seo"
+import { NOFOLLOW, ORGANIZATION_LOGO, ORGANIZATION_STRUCTURED_DATA_HTML, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "../../src/lib/seo"
 import { isIndexable, listedPages } from "../../src/lib/sitemap"
 import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
@@ -96,6 +97,60 @@ test("the sitemap lists every prerendered page that allows indexing and nothing 
   expect(listed.filter((url) => unindexed.has(url))).toStrictEqual([])
 })
 
+const URL_ENTRY = /<url>(?<entry>[\s\S]*?)<\/url>/gu
+const ENTRY_LOCATION = /<loc>(?<url>[^<]+)<\/loc>/u
+const ALTERNATE_ENTRY = /<xhtml:link rel="alternate" hreflang="(?<hreflang>[^"]+)" href="(?<href>[^"]+)"\/>/gu
+const REDIRECT_LINK = /<a\b[^>]*\bhref="[^"]*[?&]redirect=[^"]*"[^>]*>/gu
+const LOCALIZED_DOCS_PAGE = "/de-DE/docs/tooling/testing"
+
+const clusters = (xml: string): Map<string, string[]> =>
+  new Map(
+    Array.from(xml.matchAll(URL_ENTRY), ({ groups }) => {
+      const entry = groups?.["entry"] ?? ""
+      const alternates = Array.from(entry.matchAll(ALTERNATE_ENTRY), (match) => `${match.groups?.["hreflang"]} ${match.groups?.["href"]}`)
+
+      return [ENTRY_LOCATION.exec(entry)?.groups?.["url"] ?? "", alternates.toSorted()]
+    }),
+  )
+
+test("every page of the sitemap names itself, an x-default and the same alternates as each alternate it names, without a trailing slash", async ({
+  request,
+}) => {
+  const listed = clusters(await (await request.get(PAGES_SITEMAP_PATH)).text())
+  const problems = Array.from(listed, ([url, alternates]) => {
+    const hrefs = alternates.map((alternate) => alternate.split(" ")[1] ?? "")
+    const strays = hrefs.filter((href) => JSON.stringify(listed.get(href)) !== JSON.stringify(alternates))
+    const slashed = [url, ...hrefs].filter((href) => new URL(href).pathname !== ROUTES.HOME && href.endsWith("/"))
+
+    return { selfNamed: hrefs.includes(url), slashed, strays, url, xDefault: alternates.some((alternate) => alternate.startsWith(`${X_DEFAULT_HREFLANG} `)) }
+  }).filter(({ selfNamed, slashed, strays, xDefault }) => !selfNamed || !xDefault || slashed.length > 0 || strays.length > 0)
+
+  expect(listed.size).toBeGreaterThan(I18N.SUPPORTED_LOCALES.length)
+  expect(problems).toStrictEqual([])
+})
+
+test(`${LOCALIZED_DOCS_PAGE} keeps its canonical and language alternates after it hydrates, as a crawler that renders it sees them`, async ({
+  appPage,
+  page,
+  request,
+}) => {
+  const served = readPageHead(await (await request.get(LOCALIZED_DOCS_PAGE)).text())
+  await page.goto(LOCALIZED_DOCS_PAGE)
+  await appPage.waitForAppReady()
+  const rendered = readPageHead(await page.content())
+
+  expect(rendered.canonical).toBe(`${APP_URL}${LOCALIZED_DOCS_PAGE}`)
+  expect(rendered.lang).toBe(served.lang)
+  expect(rendered.alternates).toStrictEqual(served.alternates)
+})
+
+test("every prerendered link that carries a redirect back is nofollow, so crawlers do not queue its sign-in variants", () => {
+  const links = globSync("**/index.html", { cwd: CLIENT_DIR }).flatMap((file) => readFileSync(join(CLIENT_DIR, file), "utf8").match(REDIRECT_LINK) ?? [])
+
+  expect(links.length).toBeGreaterThan(0)
+  expect(links.filter((link) => !link.includes(`rel="${NOFOLLOW}"`))).toStrictEqual([])
+})
+
 test("every sitemap URL answers 200 on the built site without a redirect", async ({ request }) => {
   const listed = await readSitemaps(request)
 
@@ -104,6 +159,13 @@ test("every sitemap URL answers 200 on the built site without a redirect", async
     const statuses = await Promise.all(batch.map(async (url) => [url, (await request.get(new URL(url).pathname, { maxRedirects: 0 })).status()]))
     expect(statuses.filter(([, status]) => status !== HTTP_STATUS.OK)).toStrictEqual([])
   }
+})
+
+test("a build for a mode other than production serves a robots.txt that keeps crawlers off the whole site", async ({ request }) => {
+  const response = await request.get("/robots.txt", { maxRedirects: 0 })
+
+  expect(response.status()).toBe(HTTP_STATUS.OK)
+  expect(await response.text()).toBe(NON_PRODUCTION_ROBOTS_TXT)
 })
 
 test("serves security.txt as UTF-8 plain text at its well-known path, without a redirect", async ({ request }) => {

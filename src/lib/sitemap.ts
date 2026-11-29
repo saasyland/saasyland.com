@@ -1,5 +1,5 @@
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { X_DEFAULT_HREFLANG, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import type { PageHead } from "~/src/lib/page-head"
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
@@ -28,18 +28,47 @@ export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">
   return pages.filter(({ canonical, robots }) => isIndexable(robots) && isAllowedByRobots(rules, new URL(canonical).pathname))
 }
 
-const findProblems = (pages: readonly SitemapPage[]): string[] => {
-  const listed = new Set(pages.map(({ canonical }) => canonical))
-  const duplicates = pages.filter(({ canonical }, index) => pages.findIndex((page) => page.canonical === canonical) !== index)
+const clusterOf = ({ alternates }: SitemapPage): string =>
+  alternates
+    .map(({ href, hreflang }) => `${hreflang} ${href}`)
+    .toSorted()
+    .join("\n")
+
+const hasTrailingSlash = (url: string): boolean => {
+  const { pathname } = new URL(url)
+
+  return pathname !== "/" && pathname.endsWith("/")
+}
+
+const missingAlternates = ({ alternates, canonical }: SitemapPage): string[] => [
+  ...(alternates.some(({ href }) => href === canonical) ? [] : [`${canonical} does not name itself as an alternate`]),
+  ...(alternates.some(({ hreflang }) => hreflang === X_DEFAULT_HREFLANG) ? [] : [`${canonical} names no ${X_DEFAULT_HREFLANG} alternate`]),
+]
+
+const clusterProblems = (page: SitemapPage, listed: ReadonlyMap<string, SitemapPage>): string[] => {
+  const { alternates, canonical } = page
+  const urls = [canonical, ...alternates.map(({ href }) => href)]
 
   return [
-    ...duplicates.map(({ canonical }) => `${canonical} is listed twice`),
-    ...pages.flatMap(({ alternates, canonical }) =>
-      alternates
-        .filter(({ href }) => !listed.has(href))
-        .map(({ href }) => `${canonical} names ${href} as an alternate, which is not listed`),
-    ),
+    ...urls.filter((url) => hasTrailingSlash(url)).map((url) => `${canonical} names ${url}, which ends in a slash`),
+    ...missingAlternates(page),
+    ...alternates.flatMap(({ href }) => {
+      const alternate = listed.get(href)
+
+      if (alternate === undefined) {
+        return [`${canonical} names ${href} as an alternate, which is not listed`]
+      }
+
+      return clusterOf(alternate) === clusterOf(page) ? [] : [`${canonical} and ${href} name different alternates`]
+    }),
   ]
+}
+
+const findProblems = (pages: readonly SitemapPage[]): string[] => {
+  const listed = new Map(pages.map((page) => [page.canonical, page]))
+  const duplicates = pages.filter(({ canonical }, index) => pages.findIndex((page) => page.canonical === canonical) !== index)
+
+  return [...duplicates.map(({ canonical }) => `${canonical} is listed twice`), ...pages.flatMap((page) => clusterProblems(page, listed))]
 }
 
 const urlEntry = ({ alternates, canonical, modified }: SitemapPage): string =>

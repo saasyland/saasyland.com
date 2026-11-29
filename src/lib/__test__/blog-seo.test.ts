@@ -33,6 +33,7 @@ const PERSON = {
 }
 
 const ORGANIZATION = {
+  "@id": `${APP_URL}/#organization`,
   "@type": "Organization",
   email: CONTACT_EMAIL,
   logo: { "@type": "ImageObject", height: ORGANIZATION_LOGO.SIZE, url: `${APP_URL}/images/logo.png`, width: ORGANIZATION_LOGO.SIZE },

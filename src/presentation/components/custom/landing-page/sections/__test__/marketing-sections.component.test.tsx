@@ -36,7 +36,7 @@ import { FEATURE_STATUS, FEATURE_STATUSES, MARKETING_SECTION_IDS } from "~/src/d
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { SCHEMA_AVAILABILITY, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { ORGANIZATION_ID, SCHEMA_AVAILABILITY, SCHEMA_ITEM_CONDITION, SCHEMA_RETURN_POLICY, SOCIAL_IMAGE } from "~/src/lib/seo"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
@@ -234,7 +234,7 @@ describe("regional pricing", () => {
 })
 
 describe("tier structured data", () => {
-  it("describes each tier to search engines as a product whose offer has its price in the currency the page shows", () => {
+  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows and the refund window of the refunds page", () => {
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
@@ -252,11 +252,27 @@ describe("tier structured data", () => {
         offers: {
           "@type": "Offer",
           availability: SCHEMA_AVAILABILITY.IN_STOCK,
+          itemCondition: SCHEMA_ITEM_CONDITION.NEW,
           price: TIER_PRICES[tier],
           priceCurrency: CURRENCY_FORMAT.currency,
-          seller: { "@type": "Organization", name: APP_NAME, url: APP_URL },
+          seller: {
+            "@id": ORGANIZATION_ID,
+            "@type": "Organization",
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+              merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
+              merchantReturnLink: `${APP_URL}${ROUTES.REFUNDS}`,
+              refundType: SCHEMA_RETURN_POLICY.FULL_REFUND,
+              returnFees: SCHEMA_RETURN_POLICY.FREE_RETURN,
+              returnPolicyCategory: SCHEMA_RETURN_POLICY.FINITE_RETURN_WINDOW,
+            },
+            name: APP_NAME,
+            url: APP_URL,
+          },
           url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
         },
+        sku: tier,
       })),
     })
   })

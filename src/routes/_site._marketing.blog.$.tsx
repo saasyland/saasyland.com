@@ -35,13 +35,15 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const toPostData = ({ locale, post, posts }: { locale: SupportedLocale; post: BlogPost; posts: BlogIndex }) => {
-  const { author, description, image, path, toc, updated } = post
+  const { author, description, image, metaDescription, metaTitle, path, toc, updated } = post
 
   return {
     ...toBlogPostSummary(post, locale),
     author,
     description,
     image,
+    metaDescription,
+    metaTitle,
     path,
     related: relatedBlogPosts({ locale, post, posts }),
     toc,
@@ -161,11 +163,11 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
     return buildPageHead({
       author: loaderData?.author,
       dates: loaderData?.post,
-      description: loaderData?.post.description ?? loaderData?.post.summary,
+      description: loaderData?.post.metaDescription ?? loaderData?.post.description ?? loaderData?.post.summary,
       locale: loaderData?.locale,
       pathname: loaderData?.post.url ?? ROUTES.BLOG.INDEX,
       section: loaderData?.section,
-      title: loaderData?.post.title,
+      title: loaderData?.post.metaTitle ?? loaderData?.post.title,
       type: "article",
     })
   },

@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
+import { NOFOLLOW } from "~/src/lib/seo"
+
 import { ROUTES } from "~/src/routes"
 
 const AUTH_LINK_CLASS = "font-medium text-foreground underline-offset-4 transition-colors duration-200 ease-exp hover:text-muted-foreground"
@@ -18,7 +20,7 @@ const AuthLink = ({
   const { redirect } = useAuthRedirect()
 
   return (
-    <Link className={AUTH_LINK_CLASS} search={{ redirect }} to={to}>
+    <Link className={AUTH_LINK_CLASS} rel={NOFOLLOW} search={{ redirect }} to={to}>
       {children}
     </Link>
   )

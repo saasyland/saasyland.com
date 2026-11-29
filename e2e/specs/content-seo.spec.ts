@@ -6,13 +6,14 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
 import { BLOG_ARCHIVE } from "../../src/data/blog"
+import { MOVED_DOCS_PAGES } from "../../src/data/docs"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { BLOG_FEED_TYPE, blogFeedPath } from "../../src/lib/feed"
 import { readPageHead } from "../../src/lib/page-head"
 import { PAGES_SITEMAP_PATH } from "../../src/lib/seo"
-import { APP_URL } from "../../src/presentation/branding"
+import { APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { collapse, readerText } from "../fixtures/reader-text"
 import { expect, test } from "../fixtures/test"
@@ -126,4 +127,50 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       }
     }
   })
+}
+
+const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>[^<]+)<\/script>/gu
+const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/tooling/testing`
+const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, "de-DE", "ja-JP"] as const
+
+const titleSchema = zod.object({ title: zod.string() })
+const breadcrumbSchema = zod.object({
+  "@type": zod.literal("BreadcrumbList"),
+  itemListElement: zod.array(zod.object({ "@type": zod.string(), item: zod.string(), name: zod.string(), position: zod.number() })),
+})
+
+const titleOf = (file: string): string => titleSchema.parse(JSON.parse(readFileSync(file, "utf8"))).title
+
+for (const locale of BREADCRUMB_LOCALES) {
+  const path = localizePathname({ locale, pathname: BREADCRUMB_PAGE })
+
+  test(`${path} names its trail through the docs in its own language as a BreadcrumbList`, async ({ request }) => {
+    const html = await (await request.get(path)).text()
+    const [breadcrumb] = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => breadcrumbSchema.safeParse(JSON.parse(groups?.["json"] ?? "")))
+      .flatMap(({ data }) => (data === undefined ? [] : [data]))
+    const page = titleSchema.parse(frontmatter(readFileSync(`content/docs/tooling/testing.${locale}.mdx`, "utf8")).data)
+    const url = (pathname: string): string => `${APP_URL}${localizePathname({ locale, pathname })}`
+
+    expect(breadcrumb?.itemListElement).toStrictEqual([
+      { "@type": "ListItem", item: url(ROUTES.HOME), name: APP_NAME, position: 1 },
+      { "@type": "ListItem", item: url(ROUTES.DOCS.INDEX), name: titleOf(`content/docs/meta.${locale}.json`), position: 2 },
+      { "@type": "ListItem", item: url(`${ROUTES.DOCS.INDEX}/tooling`), name: titleOf(`content/docs/tooling/meta.${locale}.json`), position: 3 },
+      { "@type": "ListItem", item: url(BREADCRUMB_PAGE), name: page.title, position: 4 },
+    ])
+  })
+}
+
+for (const { from, to } of MOVED_DOCS_PAGES) {
+  for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
+    const path = localizePathname({ locale, pathname: `${ROUTES.DOCS.INDEX}/${from}` })
+    const successor = localizePathname({ locale, pathname: `${ROUTES.DOCS.INDEX}/${to}` })
+
+    test(`${path}, a docs page that moved, answers 301 with the address of ${successor}`, async ({ baseURL, request }) => {
+      const response = await request.get(path, { headers: { accept: "text/html" }, maxRedirects: 0 })
+
+      expect(response.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+      expect(new URL(response.headers()["location"] ?? "", baseURL).pathname).toBe(successor)
+      expect((await request.get(successor, { maxRedirects: 0 })).status()).toBe(HTTP_STATUS.OK)
+    })
+  }
 }

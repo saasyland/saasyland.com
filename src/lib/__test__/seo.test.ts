@@ -7,6 +7,7 @@ import {
   SOCIAL_IMAGE,
   buildPageHead,
   pageHead,
+  snippetColumns,
   socialImagePath,
 } from "~/src/lib/seo"
 
@@ -14,6 +15,7 @@ import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMA
 import { ROUTES } from "~/src/routes"
 
 const ORGANIZATION = {
+  "@id": `${APP_URL}/#organization`,
   "@type": "Organization",
   email: CONTACT_EMAIL,
   logo: { "@type": "ImageObject", height: ORGANIZATION_LOGO.SIZE, url: `${APP_URL}/images/logo.png`, width: ORGANIZATION_LOGO.SIZE },
@@ -198,4 +200,15 @@ describe("robots directive", () => {
 it("names social images after the canonical path", () => {
   expect(socialImagePath(ROUTES.HOME)).toBe(`/images/og/index.${SOCIAL_IMAGE.FORMAT}`)
   expect(socialImagePath("/uk-UA/blog/post")).toBe(`/images/og/uk-UA/blog/post.${SOCIAL_IMAGE.FORMAT}`)
+})
+
+describe("snippetColumns", () => {
+  it.each([
+    ["SaaSy Land", 10],
+    ["Testen – SaaSy Land", 19],
+    ["ShipFast の代替｜SaaSy Land", 27],
+    ["スーパー・スターター", 20],
+  ])("counts %j as %i columns, a full-width character as two", (text, columns) => {
+    expect(snippetColumns(text)).toBe(columns)
+  })
 })

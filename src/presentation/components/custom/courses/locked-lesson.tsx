@@ -21,6 +21,7 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { CTA_CLASSES } from "~/src/data/cta"
 
 import { cn } from "~/src/lib/cn"
+import { NOFOLLOW } from "~/src/lib/seo"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
@@ -48,7 +49,7 @@ const SignInLink = ({ children }: { readonly children: ReactNode }): JSX.Element
   const redirect = useRouterState({ select: ({ location }) => location.publicHref })
 
   return (
-    <Link className={SIGN_IN_CLASSNAME} search={{ redirect }} to={ROUTES.AUTH.SIGN_IN}>
+    <Link className={SIGN_IN_CLASSNAME} rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_IN}>
       {children}
     </Link>
   )
@@ -85,7 +86,7 @@ export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element |
 
   if (access === LESSON_ACCESS.ACCOUNT) {
     return (
-      <Link className={CTA_CLASSES.PRIMARY} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
+      <Link className={CTA_CLASSES.PRIMARY} rel={NOFOLLOW} search={{ redirect }} to={ROUTES.AUTH.SIGN_UP}>
         {t("pages.courses.lesson.locked.account.cta")}
       </Link>
     )
@@ -107,6 +108,7 @@ export const UnlockLink = ({ access, signedIn }: UnlockLinkProps): JSX.Element |
       <Link
         className={CTA_CLASSES.PRIMARY}
         key={key}
+        rel={NOFOLLOW}
         search={{ redirect: router.buildLocation(purchase).publicHref }}
         to={ROUTES.AUTH.SIGN_UP}
       >

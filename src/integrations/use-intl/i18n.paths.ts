@@ -8,6 +8,8 @@ const HREF_PATHNAME_REGEX = /^[^?#]*/u
 
 const CALLBACK_URL_PARAM = "callbackURL"
 
+export const X_DEFAULT_HREFLANG = "x-default"
+
 const SUPPORTED_LOCALE_SET = new Set<string>(I18N.SUPPORTED_LOCALES)
 
 const PREFIXED_LOCALES = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
@@ -99,6 +101,6 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
       hrefLang: locale,
       rel: "alternate" as const,
     })),
-    { href: `${origin}${basePath}`, hrefLang: "x-default", rel: "alternate" },
+    { href: `${origin}${basePath}`, hrefLang: X_DEFAULT_HREFLANG, rel: "alternate" },
   ]
 }

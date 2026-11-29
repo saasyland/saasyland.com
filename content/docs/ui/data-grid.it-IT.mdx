@@ -1,6 +1,7 @@
 ---
 title: "Griglia dati"
 description: "Il componente tabella: ricerca, filtri per tipo di colonna, ordinamento, un layout che ogni amministratore può riorganizzare e conservare, selezione, righe riordinate trascinandole, un menu di azioni per riga, esportazione CSV e dati lato client o server."
+metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna, ordinamento, layout personale salvabile, selezione, righe trascinabili, azioni e CSV."
 ---
 
 `DataGrid` (`src/presentation/components/custom/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table v9 dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno.

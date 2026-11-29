@@ -1,6 +1,7 @@
 ---
 title: "Obtención de datos y caché"
 description: "Opciones de consulta y de mutación junto a su función de servidor, claves de consulta que incluyen cada entrada, consultas públicas que sobreviven a un cambio de usuario, reglas de frescura, loaders que nunca vuelven a pedir lo que ya está en pantalla, e invalidación."
+metaDescription: "Consultas y mutaciones junto a su función de servidor, claves con cada entrada, reglas de frescura, loaders sin peticiones repetidas e invalidación."
 ---
 
 Los datos llegan a una pantalla a través de TanStack Query. Un caso de uso exporta sus opciones junto a su función de servidor, y el loader de la ruta, el componente y la prueba usan esas mismas opciones, así que, por construcción, comparten una única entrada de caché.

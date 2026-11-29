@@ -50,7 +50,7 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
   }
 
   return buildPageHead({
-    description: loaderData?.description,
+    description: loaderData?.metaDescription ?? loaderData?.description,
     locale: loaderData?.locale,
     pathname: loaderData?.pathname ?? ROUTES.DOCS.INDEX,
     section: loaderData?.section,

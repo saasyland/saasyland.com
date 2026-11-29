@@ -1,0 +1,8 @@
+{
+  "items": {
+    "compare": {
+      "question": "ShipFast、Supastarter、MakerKitの代替として最適なのはどれですか？",
+      "answer": "何を作るかによって変わります。そのため、ブログの比較記事はどれも相手の製品の公式ページで確認し、相手のほうが適している場合はそう明記しています。スターターキットについては<shipfast>ShipFastの代替</shipfast>、<supastarter>Supastarterの代替</supastarter>、<makerkit>MakerKitの代替</makerkit>、<openSaas>SaaSy Land vs Open SaaS</openSaas>、<betterTStack>Better-T-Stackと有料スターターキットの比較</betterTStack>、<kits>おすすめのTanStack Startスターターキット</kits>をご覧ください。技術スタックについても、<framework>TanStack Start vs Next.js</framework>、<auth>Better Auth vs Clerk vs Auth.js</auth>、<payments>Polar vs Stripe vs Lemon Squeezy</payments>、<hosting>Vercel vs Cloudflare</hosting>を同じ基準で比較しています。"
+    }
+  }
+}

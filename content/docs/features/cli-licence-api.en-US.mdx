@@ -1,6 +1,7 @@
 ---
 title: "CLI licence API"
 description: "The API on saasyland.com that the saasyland CLI calls to read a licence, to activate, check and release machines and to download the templates of a release."
+metaDescription: "The saasyland.com API the CLI calls to read a licence, to activate, check and release machines, and to download the templates of a release."
 ---
 
 The paid `saasyland` CLI checks its licence key with saasyland.com. The Worker answers under <RepositoryFact name="cliApiBasePath" />, checks the key against the `license` table in D1, keeps the machines as activations of the key in Polar and serves the template bundle of each release from R2, so the CLI never calls Polar itself.

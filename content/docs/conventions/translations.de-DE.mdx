@@ -1,6 +1,7 @@
 ---
 title: "Übersetzungen und Inhalte"
 description: "Jeder Text und jede Dokumentationsseite in jeder Locale, ein Namespace pro Datei, eine Übersetzungsfunktion pro Komponente, Validierungs-Namespaces, ICU-Nachrichten und Zahlen, die gemessen statt eingetippt werden."
+metaDescription: "Jeder Text und jede Docs-Seite in jeder Locale: ein Namespace pro Datei, eine Übersetzungsfunktion pro Komponente, ICU-Nachrichten und gemessene Zahlen."
 ---
 
 SaaSy Land wird in <RepositoryFact name="languages" /> Locales ausgeliefert: <RepositoryFact name="supportedLocales" />, einmal aufgeführt in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Englisch ist die maßgebliche Quelle. Eine Änderung, die Text hinzufügt oder bearbeitet, fügt ihn im selben Commit in jeder Locale hinzu oder bearbeitet ihn dort, und `bun run check:i18n` schlägt fehl, wenn sie das nicht tut.

@@ -1,6 +1,7 @@
 ---
 title: "Skills pour agents"
 description: "Skills des fournisseurs pour les agents de codage, verrouillées dans skills-lock.json, mises à jour avec les paquets qu'elles documentent et vérifiées par bun run check."
+metaDescription: "Skills des fournisseurs pour les agents de codage, verrouillées dans skills-lock.json, mises à jour avec leurs paquets et vérifiées par bun run check."
 ---
 
 `skills-lock.json` fixe les versions des skills pour agents utilisées avec ce dépôt. Les skills installées ne sont pas versionnées : `.agents/` et `.claude/` sont ignorés par Git. La CLI `skills` qui les installe est une dépendance de développement, donc `bun.lock` fixe sa version.

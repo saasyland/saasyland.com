@@ -1,6 +1,7 @@
 ---
 title: "翻訳とコンテンツ"
 description: "すべての文字列とドキュメントページをすべてのロケールで用意すること、1 ファイルに 1 つの名前空間、1 コンポーネントに 1 つの翻訳関数、バリデーション用の名前空間、ICU メッセージ、そして手入力ではなく計測される数値。"
+metaDescription: "全ロケールで用意する文字列とドキュメントページ、1 ファイルに 1 つの名前空間、1 コンポーネントに 1 つの翻訳関数、ICU メッセージ、手入力しない計測値。"
 ---
 
 SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<RepositoryFact name="supportedLocales" />）で提供され、それらは `src/integrations/use-intl/i18n.config.ts` の `I18N.SUPPORTED_LOCALES` に一度だけ列挙されています。英語が信頼できる唯一の情報源です。テキストを追加または編集する変更は、同じコミットですべてのロケールに対して追加または編集を行います。そうなっていない場合は `bun run check:i18n` が失敗します。

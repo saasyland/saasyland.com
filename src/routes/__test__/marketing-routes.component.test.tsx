@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { COMPARED, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
@@ -38,6 +38,7 @@ import { DefaultNotFound } from "~/src/presentation/components/custom/default-no
 import commonMessages from "~/messages/en-US/common.json"
 import componentsNavigationMessages from "~/messages/en-US/components.custom.navigation.json"
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
+import compareContent from "~/messages/en-US/pages.landing.compare.content.json"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import landingNotesMessages from "~/messages/en-US/pages.landing.notes.json"
 import pagesLegalAffiliatesMessages from "~/messages/en-US/pages.legal.affiliates.json"
@@ -131,6 +132,7 @@ const createMarketingRouter = (path: string, home: Partial<HomeData>) => {
     id: "/",
     loader: (): HomeData => ({
       locale: "en-US",
+      compared: COMPARED,
       metadata: pagesLandingMessages.metadata,
       notes: landingNotes(NOTES),
       ...home,
@@ -277,6 +279,24 @@ describe("public route content", () => {
     ).toEqual(["Recent", "Older"])
     expect(within(notes).getAllByText(/5 min read/u)).toHaveLength(3)
     expect(within(notes).getByRole("link", { name: landingNotesMessages.cta })).toHaveAttribute("href", "/blog")
+  })
+
+  it("links every comparison post from the comparison section, grouped into starter kits and the stack", async () => {
+    await renderRoute("/")
+    const compared = screen.getByRole("heading", { level: 3, name: compareContent.title }).parentElement ?? document.body
+
+    expect(
+      within(compared)
+        .getAllByRole("heading", { level: 4 })
+        .map((heading) => heading.textContent),
+    ).toEqual([compareContent.groups.kits, compareContent.groups.stack])
+    expect(within(compared).getByRole("link", { name: "ShipFast Alternative" })).toHaveAttribute("href", "/blog/shipfast")
+    expect(within(compared).getByRole("link", { name: "Vercel vs Cloudflare" })).toHaveAttribute("href", "/blog/vercel")
+  })
+
+  it("leaves the comparison links out when no post compares", async () => {
+    await renderRoute("/", { compared: [] })
+    expect(screen.queryByRole("heading", { level: 3, name: compareContent.title })).toBeNull()
   })
 
   it("keeps the notes without a lead post or summaries", async () => {

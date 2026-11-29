@@ -33,7 +33,7 @@ Docs pages meet WCAG 2.2 AA in both themes. Code blocks use Shiki's GitHub Light
 
 ## Adding a page
 
-1. Write `<page>.en-US.mdx` with a `title` and `description`.
+1. Write `<page>.en-US.mdx` with a `title` and `description`, and a shorter `metaDescription` when search results would cut the description off (see [Search and social previews](/docs/features/seo#search-titles-and-descriptions)).
 2. Add the slug to `meta.en-US.json` and to every other `meta.<locale>.json` in the same order.
 3. Add the translation for every other locale, with byte-identical code blocks.
 4. Run `bun run check:content` (also part of `bun run check`) and `bun run content`.

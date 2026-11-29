@@ -1,6 +1,7 @@
 ---
 title: "Ustawienia"
 description: "Ekrany /app/settings i /admin/settings: preferencje, newsletter, adres e-mail, hasło, uwierzytelnianie dwuskładnikowe, połączone konta, sesje i usuwanie konta."
+metaDescription: "Ekrany /app/settings i /admin/settings: preferencje, newsletter, e-mail, hasło, uwierzytelnianie dwuskładnikowe, połączone konta, sesje i usuwanie konta."
 ---
 
 `src/routes/app.settings.tsx` i `src/routes/admin.settings.tsx` wyświetlają dwie zakładki z `SETTINGS_TABS` (`src/data/auth.ts`): **Ogólne** i **Bezpieczeństwo**. Zakładkę wybiera parametr adresu `tab`, walidowany przez `settingsSearchSchema` i usuwany z adresu, gdy wskazuje zakładkę domyślną, więc link OAuth wraca do `?tab=security`. Karty leżą w `src/presentation/components/custom/settings`, współdzielą przestrzeń nazw `auth.security`, którą wczytują layouty `/app` i `/admin`, i służą zarówno klientom, jak i administratorom; tylko zakładka Ogólne klienta kończy się kartą **Usuń konto**. Oba loadery wczytują z wyprzedzeniem listę sesji (`getActiveSessionsQuery`) i sposoby logowania (`listAccountsQuery`), a `/app/settings` wczytuje też z wyprzedzeniem subskrypcję newslettera i uruchamia wczytywanie informacji o usuwaniu konta.

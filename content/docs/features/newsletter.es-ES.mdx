@@ -1,6 +1,7 @@
 ---
 title: "Boletín"
 description: "La lista de suscriptores del administrador y su exportación a CSV, la redacción de un número en cada idioma con vista previa, su envío por Resend en lotes que un reintento o un segundo clic nunca envían dos veces y el interruptor en los ajustes del cliente."
+metaDescription: "Suscriptores y su exportación a CSV, números redactados en cada idioma con vista previa y envíos por Resend en lotes que nunca salen dos veces."
 ---
 
 Los visitantes se suscriben al diario de desarrollo desde el pie de página y confirman su dirección por correo ([Página de inicio](/docs/features/landing-page#newsletter)). El administrador consulta las suscripciones y envía los números en `/admin/newsletter`, que la [funcionalidad](/docs/conventions/testing#tests-follow-the-features) del boletín añade al grupo Contenido de la barra lateral en `src/data/navigation.ts`, con las pestañas Suscriptores y Números de `NEWSLETTER_TABS` (`newsletter-tabs.tsx`). La tarjeta Suscriptores del boletín del panel enlaza a esta página ([Panel de administración](/docs/features/admin-dashboard#newsletter-subscribers)). Cada función de servidor de esta página ejecuta `authorized({ admin: ["access"] })`, así que solo un administrador llega a ellas. Las dos funciones que hay detrás del interruptor del cliente en su aplicación solo necesitan una sesión ([En la aplicación de cliente](#in-the-workspace)).

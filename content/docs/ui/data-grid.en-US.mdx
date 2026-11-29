@@ -1,6 +1,7 @@
 ---
 title: "Data grid"
 description: "The table component: search, filters by column type, sorting, a layout each admin can rearrange and keep, selection, rows reordered by dragging, one actions menu per row, CSV export, and client or server data."
+metaDescription: "The admin table component: search, column filters, sorting, a layout each admin can save, selection, rows reordered by drag, row actions and CSV export."
 ---
 
 `DataGrid` (`src/presentation/components/custom/data-grid.tsx`) is the table component. It builds a TanStack Table v9 instance from the features in `src/integrations/tanstack-table/table.features.ts` and renders it with the shadcn table primitives and React Aria controls. A page gives it its columns and either its rows or a query; everything else, from the toolbar to the pagination bar, lives inside it.

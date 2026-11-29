@@ -1,6 +1,7 @@
 ---
 title: "Roles y permisos"
 description: "Define las declaraciones de permisos y las concesiones a los roles en el archivo de acceso de Better Auth, y compruébalas en los guards de ruta y en las funciones de servidor."
+metaDescription: "Define los permisos y los roles que los reciben en el archivo de acceso de Better Auth, y compruébalos en los guards de ruta y las funciones de servidor."
 ---
 
 El control de acceso usa el plugin admin de Better Auth. `src/integrations/better-auth/auth.access.ts` define las declaraciones de permisos de cada recurso en `APP_STATEMENTS`, las concede a los roles y construye a partir de ellas el control de acceso de Better Auth y la comprobación de permisos, en un solo archivo que revisa una persona. Los códigos de rol viven en `src/integrations/better-auth/auth.roles.ts`.

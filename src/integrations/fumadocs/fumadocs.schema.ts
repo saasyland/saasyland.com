@@ -7,6 +7,10 @@ const blogDateSchema = zod.union([zod.iso.date(), zod.date()])
 
 const blogFaqSchema = zod.array(zod.object({ answer: zod.string(), question: zod.string() }))
 
+export const docsSchema = pageSchema.extend({
+  metaDescription: zod.string().optional(),
+})
+
 export const blogSchema = pageSchema
   .extend({
     author: zod.enum(BLOG_AUTHOR),
@@ -14,6 +18,7 @@ export const blogSchema = pageSchema
     excerpt: zod.string().optional(),
     faq: blogFaqSchema.optional(),
     image: zod.string().optional(),
+    imageAlt: zod.string().default(""),
     metaDescription: zod.string().optional(),
     metaTitle: zod.string().optional(),
     published: zod.boolean().default(true),
@@ -23,4 +28,8 @@ export const blogSchema = pageSchema
   .refine(({ date, updated }) => updated === undefined || new Date(updated).getTime() >= new Date(date).getTime(), {
     error: "updated is earlier than date, the first publication",
     path: ["updated"],
+  })
+  .refine(({ image, imageAlt }) => image === undefined || imageAlt.length > 0, {
+    error: "image needs an imageAlt that describes the cover",
+    path: ["imageAlt"],
   })

@@ -88,6 +88,7 @@ beforeEach(() => {
       breadcrumbs: [{ name: "Documentation", pathname: ROUTES.DOCS.INDEX }],
       description: "Documentation description",
       locale: "en-US" as const,
+      metaDescription: undefined,
       path: `${slug || "index"}.mdx`,
       pathname: slug ? `/docs/${slug}` : "/docs",
       section: undefined,

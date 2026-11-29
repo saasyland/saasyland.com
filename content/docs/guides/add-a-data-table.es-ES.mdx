@@ -1,6 +1,7 @@
 ---
 title: "Añadir una cuadrícula de datos"
 description: "Escribe un hook de columnas con filtros, columnas ocultas y fijadas y valores para el CSV, y renderízalo con DataGrid a partir de filas en el cliente o de una query en el servidor."
+metaDescription: "Escribe un hook de columnas con filtros, columnas ocultas y fijadas y valores para el CSV, y renderízalo con DataGrid con datos del cliente o del servidor."
 ---
 
 Todas las tablas nuevas se renderizan con `DataGrid` en `src/presentation/components/custom/data-grid.tsx` ([Cuadrícula de datos](/docs/ui/data-grid)). Trae la búsqueda, los filtros, la ordenación, el diseño que cada administrador puede reorganizar y conservar, la selección, la exportación a CSV, las filas esqueleto y los estados vacíos. Una tabla necesita un hook de columnas y un `<DataGrid />`. `/admin/orders` es el ejemplo completo: `src/presentation/components/custom/admin/payments/order-columns.tsx` y `src/routes/admin.orders.index.tsx`.

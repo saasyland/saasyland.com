@@ -82,7 +82,10 @@ export const CORE_FLOWS = [
     tests: [
       { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first and every sitemap it names answers as XML" },
       { spec: "seo.spec.ts", title: "the sitemap lists every prerendered page that allows indexing and nothing else" },
-      { spec: "seo.spec.ts", title: "every sitemap URL answers 200 on the built site without a redirect" },
+      {
+        spec: "seo.spec.ts",
+        title: "every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results",
+      },
     ],
   },
   {

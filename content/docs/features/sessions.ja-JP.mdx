@@ -1,6 +1,7 @@
 ---
 title: "セッション"
 description: "D1 に保存され、サインインした国を記録する Better Auth のセッションと、設定でのセルフサービスの失効、そして管理画面のプロフィールからの任意のユーザーのセッションの失効。"
+metaDescription: "サインインした国を記録する D1 上の Better Auth のセッション、設定での自分のセッションの失効、管理画面からの任意のユーザーのセッションの失効。"
 ---
 
 セッションは D1 の `session` テーブル（`src/modules/session/session.schema.ts`）に保存されます。`auth.session.ts` はリクエスト単位でメモ化される `getRequestSession` で読み取り、ルートとコンポーネントに `getCurrentSessionQuery` を提供します。クライアント側のコピーにセッショントークンが含まれることはありません。

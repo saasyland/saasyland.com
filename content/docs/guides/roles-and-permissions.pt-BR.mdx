@@ -1,6 +1,7 @@
 ---
 title: "Papéis e permissões"
 description: "Defina as declarações de permissão e as concessões aos papéis no arquivo de acesso do Better Auth, e verifique-as nos guards de rota e nas funções de servidor."
+metaDescription: "Defina declarações de permissão e concessões aos papéis no arquivo de acesso do Better Auth e verifique-as nos guards de rota e nas funções de servidor."
 ---
 
 O controle de acesso usa o plugin admin do Better Auth. `src/integrations/better-auth/auth.access.ts` define as declarações de permissão de cada recurso em `APP_STATEMENTS`, as concede aos papéis e monta a partir delas o controle de acesso do Better Auth e a verificação de permissão, em um único arquivo que uma pessoa revisa. Os códigos de papel ficam em `src/integrations/better-auth/auth.roles.ts`.

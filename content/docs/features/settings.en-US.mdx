@@ -1,6 +1,7 @@
 ---
 title: "Settings"
 description: "The /app/settings and /admin/settings screens: preferences, the newsletter, the email address, the password, two-factor authentication, connected accounts, sessions and account deletion."
+metaDescription: "The /app/settings and /admin/settings screens: preferences, newsletter, email, password, two-factor, connected accounts, sessions and account deletion."
 ---
 
 `src/routes/app.settings.tsx` and `src/routes/admin.settings.tsx` render two tabs from `SETTINGS_TABS` (`src/data/auth.ts`), **General** and **Security**. The tab is the `tab` search param, validated by `settingsSearchSchema` and dropped from the address when it is the default, so an OAuth link returns to `?tab=security`. The cards live in `src/presentation/components/custom/settings`, share the `auth.security` namespace, which the `/app` and `/admin` layouts load, and serve customers and admins alike; only the customer's General tab ends with **Delete account**. Both loaders preload the session list (`getActiveSessionsQuery`) and the sign-in methods (`listAccountsQuery`), and `/app/settings` also prefetches the newsletter subscription and runs the loads of the account deletion notices.

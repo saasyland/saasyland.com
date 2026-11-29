@@ -1,6 +1,7 @@
 ---
 title: "Impostazioni"
 description: "Le schermate /app/settings e /admin/settings: preferenze, newsletter, indirizzo email, password, autenticazione a due fattori, account collegati, sessioni ed eliminazione dell’account."
+metaDescription: "Schermate /app/settings e /admin/settings: preferenze, newsletter, email, password, due fattori, account collegati, sessioni ed eliminazione dell’account."
 ---
 
 `src/routes/app.settings.tsx` e `src/routes/admin.settings.tsx` mostrano due schede da `SETTINGS_TABS` (`src/data/auth.ts`), **Generale** e **Sicurezza**. La scheda è il parametro di ricerca `tab`, convalidato da `settingsSearchSchema` e tolto dall’indirizzo quando è quella predefinita, così un link OAuth torna a `?tab=security`. Le card si trovano in `src/presentation/components/custom/settings`, condividono il namespace `auth.security`, caricato dai layout di `/app` e `/admin`, e servono sia i clienti sia gli amministratori; solo la scheda Generale del cliente termina con **Elimina account**. Entrambi i loader precaricano l’elenco delle sessioni (`getActiveSessionsQuery`) e i metodi di accesso (`listAccountsQuery`), e `/app/settings` precarica anche l’iscrizione alla newsletter ed esegue i caricamenti degli avvisi sull’eliminazione dell’account.

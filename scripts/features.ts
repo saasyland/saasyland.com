@@ -117,7 +117,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
     files: [
       "e2e/data/content.{flows,pages}.ts",
       "messages/*/{navigation.content,pages.landing.notes}.json",
-      "messages/*/{pages.app,pages.landing.gate,pages.landing.quality}.content.json",
+      "messages/*/{pages.app,pages.landing.compare,pages.landing.faq,pages.landing.gate,pages.landing.quality}.content.json",
       "messages/*/pages.landing.notes.repository-facts.json",
       "src/data/{blog,docs,head-start}.ts",
       "src/data/__test__/{blog,head-start}.test.ts",

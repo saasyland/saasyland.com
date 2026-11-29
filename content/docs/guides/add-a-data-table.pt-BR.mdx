@@ -1,6 +1,7 @@
 ---
 title: "Adicionar uma grade de dados"
 description: "Escreva um hook de colunas com filtros, colunas ocultas e fixadas e valores para o CSV, e renderize-o com DataGrid a partir de linhas no cliente ou de uma query no servidor."
+metaDescription: "Escreva um hook de colunas com filtros, colunas ocultas e fixadas e valores para o CSV, e renderize-o com DataGrid com dados do cliente ou do servidor."
 ---
 
 Toda tabela nova é renderizada pelo `DataGrid` em `src/presentation/components/custom/data-grid.tsx` ([Grade de dados](/docs/ui/data-grid)). Ele traz a busca, os filtros, a ordenação, o layout que cada administrador pode reorganizar e manter, a seleção, a exportação em CSV, as linhas de esqueleto e os estados vazios. Uma tabela precisa de um hook de colunas e de um `<DataGrid />`. `/admin/orders` é o exemplo completo: `src/presentation/components/custom/admin/payments/order-columns.tsx` e `src/routes/admin.orders.index.tsx`.

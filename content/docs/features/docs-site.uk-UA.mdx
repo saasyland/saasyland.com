@@ -33,7 +33,7 @@ description: "Як /docs будується з content/docs за допомог�
 
 ## Додавання сторінки
 
-1. Напишіть `<page>.en-US.mdx` з полями `title` і `description`.
+1. Напишіть `<page>.en-US.mdx` з полями `title` і `description`, а також коротшим `metaDescription`, якщо результати пошуку обрізали б опис (див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo#search-titles-and-descriptions)).
 2. Додайте slug до `meta.en-US.json` і до кожного іншого `meta.<locale>.json` у тому самому порядку.
 3. Додайте переклад для кожної іншої мови з побайтово ідентичними блоками коду.
 4. Запустіть `bun run check:content` (входить до `bun run check`) і `bun run content`.

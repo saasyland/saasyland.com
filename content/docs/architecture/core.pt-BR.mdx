@@ -1,6 +1,7 @@
 ---
 title: "Núcleo compartilhado"
 description: "Os códigos de erro, as constantes HTTP, os catálogos, os campos Zod e as entradas dos casos de uso em src/modules/_core sobre os quais todo módulo é construído."
+metaDescription: "Códigos de erro, constantes HTTP, catálogos, campos Zod e entradas dos casos de uso em src/modules/_core, a base sobre a qual todo módulo é construído."
 ---
 
 `src/modules/_core` é a única pasta de módulo que não é dona de uma tabela. Ela reúne só a base sobre a qual se constroem os schemas, os schemas Zod e os casos de uso dos módulos, para que nenhum módulo tenha de redefini-la: os códigos de erro, as constantes HTTP e de ambiente, os catálogos de locales, fusos horários, países e moedas com a moeda da loja, os campos Zod e os textos localizados compartilhados, e as entradas de paginação, ordenação, busca e período.

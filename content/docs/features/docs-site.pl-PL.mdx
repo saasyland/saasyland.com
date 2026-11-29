@@ -33,7 +33,7 @@ Strony dokumentacji spełniają WCAG 2.2 AA w obu motywach. Bloki kodu używają
 
 ## Dodawanie strony
 
-1. Napisz `<page>.en-US.mdx` z polami `title` i `description`.
+1. Napisz `<page>.en-US.mdx` z polami `title` i `description` oraz krótszym `metaDescription`, gdy wyniki wyszukiwania ucięłyby opis (zobacz [SEO i podglądy w mediach społecznościowych](/docs/features/seo#search-titles-and-descriptions)).
 2. Dodaj slug do `meta.en-US.json` i do każdego pozostałego `meta.<locale>.json` w tej samej kolejności.
 3. Dodaj tłumaczenie dla każdego pozostałego języka, z blokami kodu identycznymi co do bajtu.
 4. Uruchom `bun run check:content` (część `bun run check`) oraz `bun run content`.

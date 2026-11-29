@@ -1,6 +1,7 @@
 ---
 title: "Récupération des données et cache"
 description: "Des options de query et de mutation à côté de leur fonction serveur, des clés de query qui incluent chaque entrée, des queries publiques qui survivent à un changement d'utilisateur, des règles de fraîcheur, des loaders qui ne rechargent jamais ce qui est à l'écran, et l'invalidation."
+metaDescription: "Options de query et de mutation près de leur fonction serveur, clés de query complètes, règles de fraîcheur, loaders sans rechargement et invalidation."
 ---
 
 Les données parviennent à un écran via TanStack Query. Un cas d'usage exporte ses options à côté de sa fonction serveur, et le loader de la route, le composant et le test utilisent tous ces mêmes options : ils partagent donc par construction une seule entrée de cache.

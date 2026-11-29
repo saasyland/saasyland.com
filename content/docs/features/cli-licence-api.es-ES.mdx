@@ -1,6 +1,7 @@
 ---
 title: "API de licencias de la CLI"
 description: "La API de saasyland.com a la que llama la CLI saasyland para leer una licencia, para activar, comprobar y liberar dispositivos y para descargar las plantillas de una versión."
+metaDescription: "La API de saasyland.com a la que llama la CLI para leer una licencia, activar, comprobar y liberar dispositivos y descargar las plantillas de una versión."
 ---
 
 La CLI de pago `saasyland` comprueba su clave de licencia con saasyland.com. El Worker responde bajo <RepositoryFact name="cliApiBasePath" />, comprueba la clave en la tabla `license` de D1, guarda los dispositivos como activaciones de la clave en Polar y sirve desde R2 el bundle de plantillas de cada versión, de modo que la CLI nunca llama a Polar directamente.

@@ -1,6 +1,7 @@
 ---
 title: "Codestil"
 description: "Was Formatter, Linter, Compiler und Kommentarprüfung durchsetzen: Kommentare nur als Links, keine Hintertüren, einzeilige ternäre Ausdrücke, kein ?? undefined und benannte Konstanten."
+metaDescription: "Was Formatter, Linter, Compiler und Kommentarprüfung erzwingen: Kommentare als Links, keine Hintertüren, einzeilige ternäre Ausdrücke, benannte Konstanten."
 ---
 
 `bun run check` führt `bun run generate:cn`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:glossary`, `bun run check:flows` und `bun run check:skills` aus, danach `vp check`, das in einem Durchgang mit oxfmt formatiert, mit oxlint lintet und mit TypeScript die Typen prüft, konfiguriert in `vite.config.ts` und `tsconfig.json`, und zuletzt `bun run check:types`. Die CI führt denselben Befehl aus. `vp check` prüft die Typen nur in den Dateien, die sein Linter liest, und die Browsertests in `e2e` gehören nicht dazu; deshalb führt `check:types` `tsc --noEmit` über jede Datei aus, die `tsconfig.json` einschließt. Das Remotion-Projekt in `remotion/` installiert eigene Pakete und prüft seine Typen selbst, in `remotion.yml`. Nichts davon ist Geschmackssache: Wenn die Werkzeuge Code akzeptieren, der gegen eine Regel auf dieser Seite verstößt, lehnt das Review ihn ab.

@@ -1,6 +1,7 @@
 ---
 title: "データグリッド"
 description: "テーブルコンポーネントです。検索、列の型ごとの絞り込み、並べ替え、管理者ごとに並べ替えて保持できるレイアウト、選択、ドラッグによる行の並び順の変更、行ごとに 1 つの操作メニュー、CSV の書き出し、クライアントまたはサーバーのデータを扱います。"
+metaDescription: "管理画面のテーブルコンポーネント。検索、列ごとの絞り込み、並べ替え、管理者ごとに保存できるレイアウト、選択、行のドラッグ移動、行の操作、CSV の書き出し。"
 ---
 
 `DataGrid`（`src/presentation/components/custom/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table v9 のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。

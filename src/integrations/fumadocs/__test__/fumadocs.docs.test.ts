@@ -143,6 +143,15 @@ describe("documentation head", () => {
     expect(meta).toContainEqual({ content: "Getting started", property: "og:title" })
   })
 
+  it("gives search engines the page's metaDescription in place of the longer lead the page shows", async () => {
+    const page = await loadDocsPage("getting-started")
+    const { meta } = await docsHead({ loaderData: { ...page, metaDescription: "Run it in five minutes" }, match: { error: undefined } })
+
+    expect(meta).toContainEqual({ content: "Run it in five minutes", name: "description" })
+    expect(meta).toContainEqual({ content: "Run it in five minutes", property: "og:description" })
+    expect(meta).not.toContainEqual({ content: page.description, name: "description" })
+  })
+
   it("titles a missing docs page as not found and keeps it out of search results", async () => {
     const head = await docsHead({ loaderData: undefined, match: { error: notFound() } })
 

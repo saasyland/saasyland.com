@@ -1,6 +1,7 @@
 ---
 title: "Cuadrícula de datos"
 description: "El componente de tabla: búsqueda, filtros por tipo de columna, ordenación, un diseño que cada administrador puede reorganizar y conservar, selección, filas que se reordenan arrastrándolas, un menú de acciones por fila, exportación a CSV y datos en el cliente o en el servidor."
+metaDescription: "La tabla de administración: búsqueda, filtros por columna, ordenación, diseño guardado por administrador, selección, filas arrastrables, acciones y CSV."
 ---
 
 `DataGrid` (`src/presentation/components/custom/data-grid.tsx`) es el componente de tabla. Construye una instancia de TanStack Table v9 a partir de las funcionalidades de `src/integrations/tanstack-table/table.features.ts` y la renderiza con las primitivas de tabla de shadcn y controles de React Aria. Una página le da sus columnas y, o bien sus filas, o bien una query; todo lo demás, desde la barra de herramientas hasta la barra de paginación, vive dentro de él.

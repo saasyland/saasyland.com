@@ -1,6 +1,7 @@
 ---
 title: "Module"
 description: "Ein Modul ist eine Datenbanktabelle: ihr Schema, ihre Konstanten, Zod-Schemas, ihr Typ-Interface, ihre Use-Cases und die wenigen Dateien für einzelne Aspekte, die eine Tabelle brauchen kann."
+metaDescription: "Ein Modul ist eine Datenbanktabelle: Schema, Konstanten, Zod-Schemas, Typ-Interface, Use-Cases und die wenigen Zusatzdateien, die eine Tabelle braucht."
 ---
 
 `src/modules/<table>/` gibt es nur für eine echte Datenbanktabelle. Der Ordner spiegelt das Drizzle-Schema, und wer einen anlegt, behauptet damit, dass eine Tabelle existiert. Code, der einer Funktion ohne eigene Tabelle dient, gehört woandershin: Eine Serverfunktion, die GitHub oder die Dokumentationssammlung liest, liegt in `src/lib/<topic>.ts` oder in der einen Route, die sie nutzt, und die Einrichtung eines Anbieters liegt in `src/integrations/<vendor>`.

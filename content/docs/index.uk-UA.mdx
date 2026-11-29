@@ -47,6 +47,21 @@ SaaSy Land — це вихідний код вебсайту saasyland.com, ро
 | Інструменти    | Середовища, база даних, Vitest, Playwright, Vite+, CI/CD, скрипти, коміти                                              |
 | Довідник       | Маршрути, середовище, модулі, дозволи, глосарій, FAQ, розв’язання проблем                                              |
 
+## Як SaaSy Land виглядає на тлі конкурентів
+
+Блог порівнює SaaSy Land з іншими стартовими SaaS-наборами й зважує кожен вибір у його стеку, а кожна стаття прямо каже, коли кращим буде інший варіант:
+
+- [Альтернатива ShipFast із планом на другий рік](/blog/shipfast-alternative-for-engineers)
+- [Альтернатива Supastarter: генеруйте потрібне](/blog/supastarter-alternative)
+- [Альтернатива MakerKit для інженерів](/blog/makerkit-alternative-for-engineers)
+- [SaaSy Land чи Open SaaS: що обрати й коли](/blog/saasy-land-vs-open-saas)
+- [Better-T-Stack проти платного SaaS-стартера](/blog/better-t-stack-vs-saas-starter-kit)
+- [Стартові SaaS-набори на TanStack Start у 2026](/blog/best-tanstack-start-saas-starter-kits)
+- [TanStack Start чи Next.js для SaaS у 2026 році](/blog/tanstack-start-vs-nextjs-for-saas)
+- [Better Auth, Clerk чи Auth.js у 2026 році](/blog/better-auth-vs-clerk-vs-authjs)
+- [Polar, Stripe чи Lemon Squeezy у 2026 році](/blog/polar-vs-stripe-vs-lemon-squeezy)
+- [Vercel чи Cloudflare: повностекові застосунки](/blog/vercel-vs-cloudflare)
+
 ## Редагування документації
 
 Сторінки зберігаються в `content/docs` як `<slug>.<locale>.mdx`, по одному файлу для кожної локалі, а кожна папка перелічує свої сторінки в `meta.<locale>.json`. Усі локалі містять однаковий набір slug-ів, а блоки коду в них ідентичні до байта; це забезпечує `bun run check:content` через `scripts/check-content.ts`. `bun run content` перегенеровує `.source/`, а `dev` і кожен скрипт збірки запускають його автоматично.

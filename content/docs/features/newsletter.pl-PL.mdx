@@ -1,6 +1,7 @@
 ---
 title: "Newsletter"
 description: "Lista subskrybentów w panelu administracyjnym z eksportem do CSV, pisanie numeru w każdym języku z podglądem, wysyłka przez Resend partiami, których ponowna próba ani drugie kliknięcie nigdy nie wyślą dwa razy, oraz przełącznik w ustawieniach klienta."
+metaDescription: "Subskrybenci i eksport do CSV, numery pisane w każdym języku z podglądem i wysyłka przez Resend partiami, z których żadna nie wyjdzie dwa razy."
 ---
 
 Odwiedzający zapisują się do dziennika prac w stopce i potwierdzają adres e-mailem ([Strona główna](/docs/features/landing-page#newsletter)). Administrator przegląda zapisy i wysyła numery pod `/admin/newsletter`. [Funkcja](/docs/conventions/testing#tests-follow-the-features) newslettera dodaje tę stronę do grupy Treści na pasku bocznym w `src/data/navigation.ts`, z zakładkami Subskrybenci i Numery z `NEWSLETTER_TABS` (`newsletter-tabs.tsx`). Prowadzi do niej kafelek Subskrybenci newslettera na pulpicie ([Panel administracyjny](/docs/features/admin-dashboard#newsletter-subscribers)). Każda opisana niżej funkcja serwerowa wywołuje `authorized({ admin: ["access"] })`, więc korzysta z nich tylko administrator. Dwie funkcje, z których korzysta przełącznik w panelu klienta, wymagają tylko sesji ([W panelu klienta](#in-the-workspace)).

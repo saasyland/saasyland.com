@@ -1,6 +1,7 @@
 ---
 title: "Busca de dados e cache"
 description: "Query options e mutation options ao lado da sua função de servidor, chaves de query que incluem toda entrada, queries públicas que sobrevivem a uma troca de usuário, regras de validade, loaders que nunca buscam de novo o que está na tela e invalidação."
+metaDescription: "Query e mutation options ao lado da função de servidor, chaves de query com toda entrada, regras de validade, loaders que não buscam de novo e invalidação."
 ---
 
 Os dados chegam a uma tela pelo TanStack Query. Um caso de uso exporta as suas options ao lado da sua função de servidor, e o loader da rota, o componente e o teste usam todos essas mesmas options, então compartilham uma única entrada de cache por construção.

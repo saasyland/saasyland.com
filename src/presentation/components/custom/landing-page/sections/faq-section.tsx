@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -24,7 +24,7 @@ const FAQ_DEFAULT_OPEN: string[] = ["q1"]
 
 const ACCORDION_DELAY_MS = 100
 
-export const FaqSection = (): JSX.Element => {
+export const FaqSection = ({ children }: { readonly children?: ReactNode }): JSX.Element => {
   const t = useTranslations("pages.landing.faq")
 
   return (
@@ -70,6 +70,7 @@ export const FaqSection = (): JSX.Element => {
                 </AccordionContent>
               </AccordionItem>
             ))}
+            {children}
           </Accordion>
         </Reveal>
       </div>

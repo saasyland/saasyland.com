@@ -72,7 +72,7 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
 
   const article: StructuredDataNode = {
     "@type": "BlogPosting",
-    author: { "@id": person["@id"] },
+    author: { "@id": person["@id"], "@type": "Person", name: person["name"], url: person["url"] },
     dateModified: modified,
     datePublished: published,
     headline: input.title,

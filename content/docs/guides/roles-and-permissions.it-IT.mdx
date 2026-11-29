@@ -1,6 +1,7 @@
 ---
 title: "Ruoli e permessi"
 description: "Definisci le dichiarazioni di permesso e i ruoli a cui sono concesse nel file di accesso di Better Auth e controllale nelle guardie delle route e nelle funzioni server."
+metaDescription: "Definisci i permessi e i ruoli che li ricevono nel file di accesso di Better Auth e controllali nelle guardie delle route e nelle funzioni server."
 ---
 
 Il controllo degli accessi usa il plugin admin di Better Auth. `src/integrations/better-auth/auth.access.ts` definisce in `APP_STATEMENTS` le dichiarazioni di permesso di ogni risorsa, le concede ai ruoli e ne costruisce il controllo degli accessi di Better Auth e la verifica dei permessi, in un unico file che una persona revisiona. I codici dei ruoli si trovano in `src/integrations/better-auth/auth.roles.ts`.

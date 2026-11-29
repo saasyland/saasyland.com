@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { mdxProblems, pageProblems, pullRequestEntryProblems, sourcePages } from "~/scripts/check-content"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { duplicateSnippetProblems, mdxProblems, pageProblems, pullRequestEntryProblems, sourcePages } from "~/scripts/check-content"
 
 const API_SURFACE = "content/docs/features/api-surface"
 const API_SURFACE_LABEL = "docs/features/api-surface.pl-PL.mdx"
@@ -15,7 +17,7 @@ const ENGLISH_ENTRY = "- Fixed: the checkout keeps the buyer's email address whe
 
 const readApiSurface = (locale: string): string => readFileSync(`${API_SURFACE}.${locale}.mdx`, "utf8")
 
-const page = (body: string): string => `---\ntitle: "Page"\n---\n\n${body}\n`
+const page = (body: string): string => `---\ntitle: "Page"\ndescription: "Short."\n---\n\n${body}\n`
 
 const post = (dates: Readonly<Record<string, string>>): string =>
   `---\ntitle: "Post"\n${Object.entries(dates)
@@ -259,5 +261,59 @@ describe("check-content no-break spaces", () => {
     const target = french("Lancez `a ? b : c` d’abord : c’est rapide !")
 
     expect(mdxProblems({ label: FRENCH_DOCS_LABEL, locale: "fr-FR", source, target })).toEqual([])
+  })
+})
+
+const docsPage = (fields: string): string => `---\ntitle: "Page"\n${fields}---\n\nBody.\n`
+
+const LONG_LEAD = `description: "${"A lead that reads well on the page. ".repeat(6)}"\n`
+
+const docsProblems = (fields: string): string[] =>
+  mdxProblems({ label: "docs/example.en-US.mdx", locale: "en-US", source: docsPage(fields), target: docsPage(fields) })
+
+const docsTranslation = (label: string, locale: "de-DE" | "en-US", fields: string) => ({
+  label,
+  locale,
+  source: docsPage(fields),
+  target: docsPage(fields),
+})
+
+describe("check-content docs search snippets", () => {
+  it("fails a docs page without a description, or whose description runs past what Google shows", () => {
+    expect(docsProblems("")).toEqual(["docs/example.en-US.mdx has no search description"])
+    expect(docsProblems(LONG_LEAD)).toEqual(["docs/example.en-US.mdx has a search description of 216 columns, more than 155"])
+  })
+
+  it("passes a long lead when the page gives a metaDescription that fits", () => {
+    expect(docsProblems(`${LONG_LEAD}metaDescription: "What the page covers, in one line."\n`)).toEqual([])
+  })
+
+  it("fails docs pages of one locale that share a search title or description, and lets two locales share them", () => {
+    expect(
+      duplicateSnippetProblems([
+        docsTranslation("docs/a.en-US.mdx", "en-US", 'description: "Same."\n'),
+        docsTranslation("docs/b.en-US.mdx", "en-US", 'description: "Same."\n'),
+        docsTranslation("docs/a.de-DE.mdx", "de-DE", 'description: "Same."\n'),
+        docsTranslation("blog/a.en-US.mdx", "en-US", 'description: "Same."\n'),
+      ]),
+    ).toEqual([
+      "docs/a.en-US.mdx, docs/b.en-US.mdx share one search title",
+      "docs/a.en-US.mdx, docs/b.en-US.mdx share one search description",
+    ])
+  })
+
+  it("finds no shared search title or description among the docs pages of any locale", () => {
+    const pages = sourcePages()
+      .filter((path) => path.startsWith("docs/") && path.endsWith(".en-US.mdx"))
+      .flatMap((path) =>
+        I18N.SUPPORTED_LOCALES.map((locale) => {
+          const label = path.replace(".en-US.mdx", `.${locale}.mdx`)
+          const target = readFileSync(`content/${label}`, "utf8")
+
+          return { label, locale, source: target, target }
+        }),
+      )
+
+    expect(duplicateSnippetProblems(pages)).toEqual([])
   })
 })

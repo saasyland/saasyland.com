@@ -1,6 +1,7 @@
 ---
 title: "Ajustes"
 description: "Las pantallas /app/settings y /admin/settings: preferencias, el boletín, la dirección de correo, la contraseña, la autenticación en dos pasos, las cuentas conectadas, las sesiones y la eliminación de la cuenta."
+metaDescription: "Las pantallas /app/settings y /admin/settings: preferencias, boletín, correo, contraseña, doble factor, cuentas vinculadas, sesiones y borrado de cuenta."
 ---
 
 `src/routes/app.settings.tsx` y `src/routes/admin.settings.tsx` muestran dos pestañas a partir de `SETTINGS_TABS` (`src/data/auth.ts`), **General** y **Seguridad**. La pestaña es el parámetro de búsqueda `tab`, que valida `settingsSearchSchema` y que desaparece de la dirección cuando es la predeterminada, así que un enlace de OAuth vuelve a `?tab=security`. Las tarjetas están en `src/presentation/components/custom/settings`, comparten el espacio de nombres `auth.security`, que cargan los layouts de `/app` y `/admin`, y sirven igual a clientes y a administradores; solo la pestaña General del cliente termina con **Eliminar la cuenta**. Los dos loaders precargan la lista de sesiones (`getActiveSessionsQuery`) y los métodos de inicio de sesión (`listAccountsQuery`), y `/app/settings` precarga además la suscripción al boletín y ejecuta las cargas de los avisos de eliminación de la cuenta.

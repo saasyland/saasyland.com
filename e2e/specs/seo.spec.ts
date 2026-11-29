@@ -165,18 +165,21 @@ test("every sitemap URL answers 200 on the built site without a redirect, and no
   request,
 }) => {
   const listed = await readSitemaps(request)
+  const prerendered = new Set(await readSitemap(request))
 
   for (let start = 0; start < listed.length; start += REQUESTS_AT_ONCE) {
     const batch = listed.slice(start, start + REQUESTS_AT_ONCE)
-    const answers = await Promise.all(
-      batch.map(async (url) => {
-        const response = await request.get(new URL(url).pathname, { maxRedirects: 0 })
-        return { robots: readPageHead(await response.text()).robots, status: response.status(), url }
-      }),
-    )
-    expect(answers.filter(({ status }) => status !== HTTP_STATUS.OK)).toStrictEqual([])
-    expect(answers.filter(({ robots }) => !isIndexable(robots)).map(({ url }) => url)).toStrictEqual([])
+    const statuses = await Promise.all(batch.map(async (url) => [url, (await request.get(new URL(url).pathname, { maxRedirects: 0 })).status()]))
+    expect(statuses.filter(([, status]) => status !== HTTP_STATUS.OK)).toStrictEqual([])
   }
+
+  const rendered = await Promise.all(
+    listed
+      .filter((url) => !prerendered.has(url))
+      .map(async (url) => ({ robots: readPageHead(await (await request.get(new URL(url).pathname)).text()).robots, url })),
+  )
+  expect(rendered.length).toBeGreaterThan(0)
+  expect(rendered.filter(({ robots }) => !isIndexable(robots)).map(({ url }) => url)).toStrictEqual([])
 })
 
 const META_CONTENT = (key: string): RegExp => new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`, "gu")

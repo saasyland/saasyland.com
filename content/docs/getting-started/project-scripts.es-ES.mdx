@@ -3,19 +3,19 @@ title: "Comandos del día a día"
 description: "Los comandos que usarás a diario."
 ---
 
-| Tarea                                                                  | Comando                  |
-| ---------------------------------------------------------------------- | ------------------------ |
-| Iniciar el servidor de desarrollo                                      | `bun run dev`            |
-| Comprobar el formato, el lint, los tipos y las traducciones            | `bun run check`          |
-| Ejecutar todos los proyectos de Vitest                                 | `bun run test`           |
-| Ejecutar el umbral de cobertura                                        | `bun run test:coverage`  |
-| Ejecutar la prueba smoke en el navegador                               | `bun run test:e2e:smoke` |
-| Ejecutar todas las specs de navegador en Chromium                      | `bun run test:e2e:pr`    |
-| Ejecutar todas las specs de navegador en Chromium y WebKit, como la CI | `bun run test:e2e`       |
-| Generar una migración                                                  | `bun run db:generate`    |
-| Compilar el Worker de preview                                          | `bun run build`          |
-| Servir la última compilación                                           | `bun run start`          |
-| Desplegar la preview                                                   | `bun run deploy:preview` |
+| Tarea                                                                   | Comando                  |
+| ----------------------------------------------------------------------- | ------------------------ |
+| Iniciar el servidor de desarrollo                                       | `bun run dev`            |
+| Comprobar el formato, el lint, los tipos y las traducciones             | `bun run check`          |
+| Ejecutar todos los proyectos de Vitest                                  | `bun run test`           |
+| Comprobar la cobertura obligatoria                                      | `bun run test:coverage`  |
+| Ejecutar el smoke test en el navegador                                  | `bun run test:e2e:smoke` |
+| Ejecutar todas las specs del navegador en Chromium                      | `bun run test:e2e:pr`    |
+| Ejecutar todas las specs del navegador en Chromium y WebKit, como la CI | `bun run test:e2e`       |
+| Generar una migración                                                   | `bun run db:generate`    |
+| Compilar el Worker de preview                                           | `bun run build`          |
+| Servir la última compilación                                            | `bun run start`          |
+| Desplegar la preview                                                    | `bun run deploy:preview` |
 
 Antes de abrir una pull request, ejecuta la secuencia de [Contribuir](/docs/project/contributing), con las specs que cubren tu cambio:
 
@@ -26,7 +26,7 @@ bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo inicia en la dirección que indica `PLAYWRIGHT_BASE_URL` (`127.0.0.1:3000` si no está definida), salvo que ya haya un servidor que responda allí. Cada worktree usa su propio puerto del rango en el que confía la build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
+En local, Playwright recrea la base de datos de pruebas con `db:reset:test`, compila el Worker de pruebas y lo inicia en la dirección que indica `PLAYWRIGHT_BASE_URL` (`127.0.0.1:3000` si no está definida), salvo que ya haya un servidor que responda allí. Cada worktree usa su propio puerto del rango en el que confía el build de pruebas, y la ejecución se detiene cuando el servidor de su puerto pertenece a otro worktree: consulta [Ejecutar junto a otros worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
 
 Usa `bun run test`, no `bun test`, para que Vitest se ejecute con la configuración del proyecto. Los scripts que terminan con el nombre de un entorno, como `db:migrate:preview` o `deploy:production`, solo actúan sobre ese entorno.
 

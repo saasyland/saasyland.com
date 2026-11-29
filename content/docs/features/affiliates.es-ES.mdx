@@ -1,9 +1,9 @@
 ---
 title: "Programa de afiliados"
-description: "Enlaces de referido registrados por Affonso, atribuidos en el pedido de Polar, con condiciones públicas en /affiliates."
+description: "Enlaces de referido registrados por Affonso y vinculados al pedido de Polar, con condiciones públicas en /affiliates."
 ---
 
-Los afiliados ganan una comisión por las ventas que generan. SaaSy Land no cuenta los referidos por su cuenta: [Affonso](https://affonso.io) registra los clics, recibe los pedidos y reembolsos de Polar, calcula la comisión y paga a los afiliados. Así ninguna cifra queda en manos del vendedor, y eso es lo que hace creíble el programa para los afiliados.
+Los afiliados ganan una comisión por las ventas que generan. SaaSy Land no lleva la cuenta de los referidos: [Affonso](https://affonso.io) registra los clics, recibe los pedidos y reembolsos de Polar, calcula la comisión y paga a los afiliados. Así ninguna cifra queda en manos del vendedor, y eso es lo que hace creíble el programa para los afiliados.
 
 ## Abrir el programa [#opening-the-programme]
 
@@ -46,12 +46,12 @@ El Worker de producción del propio SaaSy Land lo define en `wrangler.jsonc`, as
 
 Después, una sola vez:
 
-1. Crea el programa en Affonso y conecta Polar con un token de acceso de organización sin caducidad. La guía de Polar de Affonso indica los permisos que necesita.
+1. Crea el programa en Affonso y conecta Polar con un token de acceso de organización sin caducidad. La guía de Polar de Affonso indica los ámbitos que necesita.
 2. En Polar, añade el endpoint de webhook que muestra Affonso, con el formato **Raw** y los eventos `order.created`, `order.refunded` y `subscription.canceled`.
 3. Configura el programa con las condiciones que indica la página pública. Las cifras vienen de `AFFILIATE_TERMS` (`src/data/affiliates.ts`), así que la página, el script y Affonso coinciden:
    - Comisión: <RepositoryFact name="affiliateCommissionPercent" unit="percent" /> de cada venta, en todos los productos.
    - Retención: <RepositoryFact name="affiliateHoldDays" unit="day" />, más que el plazo de reembolso de <RepositoryFact name="refundWithdrawalDays" unit="day" />, para que los reembolsos y la mayoría de las disputas de pago se resuelvan antes de aprobar una comisión.
-   - Duración de la cookie: <RepositoryFact name="affiliateCookieDays" unit="day" />, con atribución al último clic, de modo que se acredita el enlace de afiliado más reciente que abrió el comprador.
+   - Duración de la cookie: <RepositoryFact name="affiliateCookieDays" unit="day" />, con atribución al último clic, de modo que la venta se atribuye al enlace de afiliado más reciente que abrió el comprador.
    - Pagos: mensuales, por PayPal o transferencia bancaria, cuando un saldo alcanza <RepositoryFact name="affiliateMinimumPayout" unit="payout" />, en <RepositoryFact name="affiliatePayoutCurrency" />.
    - Parámetros de referido: todos los nombres de <RepositoryFact name="affonsoReferralParams" />, con `via`, el predeterminado de Affonso, en los enlaces que genera.
    - Acceso: público, así que cualquiera puede registrarse en el portal de afiliados, <RepositoryFact name="affiliatePortalUrl" />, y queda aprobado al instante. Un programa solo por invitación requiere el plan de pago Growth de Affonso.
@@ -59,7 +59,7 @@ Después, una sola vez:
 
 ## Página de condiciones
 
-`/affiliates` (`src/routes/_site._marketing.affiliates.tsx`, mensajes en `pages.legal.affiliates`) publica las condiciones en todos los idiomas y está enlazada desde el pie de página, con la etiqueta de `navigation.affiliates.json`. Mientras el programa está abierto, su sección «Cómo unirte» enlaza el portal de afiliados desde `AFFILIATE_PORTAL_URL` (`src/data/affiliates.ts`): el mensaje envuelve `{portal}`, el nombre de host del portal, en una etiqueta `<link>` que la ruta renderiza como enlace al portal. Mientras el programa está por llegar, la sección pide a los afiliados que escriban, y la ruta pasa el estado como `program` junto a `CLI_GENERATION_VALUES`. Cada cifra se interpola desde `AFFILIATE_TERMS`; el pago mínimo se formatea según el idioma del visitante en `AFFILIATE_TERMS.PAYOUT_CURRENCY`, la moneda en la que Affonso paga a los afiliados, que sigue siendo el dólar estadounidense sea cual sea la moneda en la que cobra la tienda. La política de privacidad describe la cookie de referido, lo que recibe Affonso y la base legal.
+`/affiliates` (`src/routes/_site._marketing.affiliates.tsx`, mensajes en `pages.legal.affiliates`) publica las condiciones en todos los idiomas y está enlazada desde el pie de página, con la etiqueta de `navigation.affiliates.json`. Mientras el programa está abierto, su sección «Cómo unirte» enlaza el portal de afiliados desde `AFFILIATE_PORTAL_URL` (`src/data/affiliates.ts`): el mensaje envuelve `{portal}`, el nombre de host del portal, en una etiqueta `<link>` que la ruta renderiza como enlace al portal. Mientras el programa está por llegar, la sección pide a los afiliados que escriban, y la ruta pasa el estado como `program` junto a `CLI_GENERATION_VALUES`. Cada cifra se interpola desde `AFFILIATE_TERMS`; el pago mínimo se formatea según el idioma del visitante en `AFFILIATE_TERMS.PAYOUT_CURRENCY`, la moneda en la que Affonso paga a los afiliados, que sigue siendo el dólar estadounidense sea cual sea la moneda en la que cobra la tienda. La Política de privacidad describe la cookie de referido, lo que recibe Affonso y la base legal.
 
 ## Pruebas
 

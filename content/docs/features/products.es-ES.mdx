@@ -1,25 +1,25 @@
 ---
 title: "Productos"
-description: "La lista de productos de la administración: todos los productos de la organización de Polar, leídos de Polar, con sus precios, su clave de licencia y su estado, y sus ventas e ingresos según las copias de los pedidos."
-metaDescription: "La lista de productos de la administración, leída de Polar: cada producto con sus precios, clave de licencia y estado, y sus ventas e ingresos."
+description: "La lista de productos de la consola de administración: todos los productos de la organización de Polar, leídos de Polar, con sus precios, su clave de licencia y su estado, y sus ventas e ingresos según las copias de los pedidos."
+metaDescription: "La lista de productos de la consola de administración, leída de Polar: cada producto con sus precios, clave de licencia y estado, y sus ventas e ingresos."
 ---
 
 Esta página describe la facturación del propio saasyland.com. En un proyecto generado, la facturación depende de `BILLING_GENERATION` en `src/data/marketing.ts`, que hoy vale <RepositoryFact name="billingGeneration" />.
 
 ## El catálogo en Polar
 
-Polar guarda los productos: los niveles Core, Complete y Agency y cualquier otro producto de la organización. `/admin/products` los lee en cada visita con `getPolarProducts` de `src/lib/polar-catalogue.ts`, una función de servidor protegida por `authorized({ product: ["read"] })`. Lista los productos de la organización con el servicio de productos del SDK, `polar.products` en `src/integrations/polar/polar.config.ts`, página a página y ordenados por nombre, y necesita el ámbito `products:read` en `POLAR_ACCESS_TOKEN` (consulta [Configuración de Polar](/docs/getting-started/polar-setup)).
+Polar guarda los productos: los paquetes Core, Complete y Agency y cualquier otro producto de la organización. `/admin/products` los lee en cada visita con `getPolarProducts` de `src/lib/polar-catalogue.ts`, una función de servidor protegida por `authorized({ product: ["read"] })`. Lista los productos de la organización con el servicio de productos del SDK, `polar.products` en `src/integrations/polar/polar.config.ts`, página a página y ordenados por nombre, y necesita el ámbito `products:read` en `POLAR_ACCESS_TOKEN` (consulta [Configuración de Polar](/docs/getting-started/polar-setup)).
 
 Para cada producto devuelve:
 
 - su nombre y su descripción;
-- sus precios no archivados: un precio fijo en la unidad principal de la moneda, convertido con `fromMinorUnits`; un precio libre con su mínimo; o, para un precio por puesto, por unidad o por uso, el modelo de precio y la moneda;
+- sus precios no archivados: un precio fijo en la unidad principal de la moneda, convertido con `fromMinorUnits`; un precio libre con su mínimo; o, para un precio por plaza, por unidad o por uso, el modelo de precio y la moneda;
 - el periodo de facturación de una suscripción, a partir de `recurring_interval` y `recurring_interval_count` del producto;
 - el límite de activaciones de cada beneficio de clave de licencia, o ningún límite;
 - su estado, de `POLAR_PRODUCT_STATUSES` en `src/integrations/polar/polar.constants.ts`: archivado para un producto archivado y, si no, su visibilidad: público, privado o borrador;
 - el enlace al producto en el panel de Polar, que `polarDashboardUrl` construye a partir de `POLAR_DASHBOARD_HOSTS` para `POLAR_SERVER` y de `POLAR_ORGANIZATION_SLUG`.
 
-Cuando Polar rechaza la petición o falla, `getPolarProducts` registra el error y responde sin productos y con `POLAR_READ.UNAVAILABLE`. La página dice entonces que Polar no ha enviado los productos y nombra el ámbito que hay que comprobar, y el recuento de productos del panel no cuenta ninguno.
+Cuando Polar rechaza la petición o falla, `getPolarProducts` registra el error y responde sin productos y con `POLAR_READ.UNAVAILABLE`. La página dice entonces que Polar no ha enviado los productos y nombra el ámbito que hay que comprobar, y el recuento de productos del panel de control muestra cero.
 
 ## Ventas e ingresos
 
@@ -42,13 +42,13 @@ Cuando Polar rechaza la petición o falla, `getPolarProducts` registra el error 
 />
 ```
 
-Las columnas son el producto con su descripción, sus precios con el periodo de facturación, el número de equipos que activa su clave de licencia, su estado, sus ventas, lo que pagaron los compradores tras los reembolsos en cada moneda y su ID de Polar, enlazado a su página en el panel de Polar. Todo el catálogo está en el navegador, así que la búsqueda por nombre, el filtro de estado, el rango de ventas y la ordenación por nombre, estado y ventas se hacen allí. Las casillas seleccionan productos para exportarlos a CSV.
+Las columnas son el producto con su descripción, sus precios con el periodo de facturación, el número de dispositivos que activa su clave de licencia, su estado, sus ventas, lo que pagaron los compradores tras los reembolsos en cada moneda y su ID de Polar, enlazado a su página en el panel de Polar. Todo el catálogo está en el navegador, así que la búsqueda por nombre, el filtro de estado, el rango de ventas y la ordenación por nombre, estado y ventas se hacen allí. Las casillas seleccionan productos para exportarlos a CSV.
 
 La lista es de solo lectura: los productos se crean, se editan y se archivan en el panel de Polar, al que enlaza cada fila.
 
 ## La tabla de productos en D1
 
-`src/modules/product` sigue definiendo una tabla `product` con sus casos de uso, y `src/modules/category` una tabla `category` (consulta [Categorías](/docs/features/categories)), pero ninguna pantalla las lee ni las escribe, y el pago nunca las usó: lo que compra un comprador es un producto de Polar (consulta [Licencias](/docs/features/licences)).
+`src/modules/product` sigue definiendo una tabla `product` con sus casos de uso, y `src/modules/category` una tabla `category` (consulta [Categorías](/docs/features/categories)), pero ninguna pantalla las lee ni las escribe, y el pago nunca las usó: lo que se compra es un producto de Polar (consulta [Licencias](/docs/features/licences)).
 
 ## Páginas relacionadas
 

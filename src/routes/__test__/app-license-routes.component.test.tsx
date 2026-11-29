@@ -17,7 +17,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
-import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
@@ -193,6 +193,8 @@ const notice = (key: "consent" | "refund"): string =>
     refunds: plainText,
   })
 
+const consent = (): string => matchedText(notice("consent"))
+
 const paragraph = (text: string) => (_: string, element: Element | null) => element?.tagName === "P" && element.textContent === text
 
 const startPolishCheckout = async () => {
@@ -238,7 +240,7 @@ afterEach(() => {
 })
 
 const withFeatureValues = (message: string): string =>
-  createTranslator({ locale: "en-US", messages: { message } })("message", TIER_FEATURE_VALUES)
+  matchedText(createTranslator({ locale: "en-US", messages: { message } })("message", TIER_FEATURE_VALUES))
 
 describe("buying a license", () => {
   it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])("offers every tier with its price and features on %s", async (path) => {
@@ -274,7 +276,7 @@ describe("buying a license", () => {
     await renderApp(ROUTES.APP.LICENSE)
 
     const region = await offer()
-    expect(within(region).getByText(notice("consent"))).toBeVisible()
+    expect(within(region).getByText(consent())).toBeVisible()
     const refund = paragraph(notice("refund"))
     expect(within(region).getByText(refund)).toBeVisible()
     expect(
@@ -376,7 +378,7 @@ describe("a tier chosen on the pricing page", () => {
     expect(within(card).getByText(`You chose ${pricingMessages.tiers.complete.name}`, { exact: false })).toBeVisible()
     expect(within(card).getByText("$399", { selector: ".pv-100" })).toBeInTheDocument()
 
-    expect(within(card).getByText(notice("consent"))).toBeVisible()
+    expect(within(card).getByText(consent())).toBeVisible()
     await user.click(within(card).getByRole("button", { name: chosen.continue }))
 
     expect(checkoutMock).toHaveBeenCalledExactlyOnceWith(

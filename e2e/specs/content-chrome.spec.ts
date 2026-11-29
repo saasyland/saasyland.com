@@ -411,7 +411,8 @@ test.describe("docs on a phone", () => {
     test.skip(browserName !== "chromium", "Only Chromium breaks Japanese between phrases, with word-break: auto-phrase")
     for (const path of JAPANESE_HEADING_PAGES) {
       const pathname = localizePathname({ locale: "ja-JP", pathname: path })
-      await visit(page, pathname)
+      await page.goto(pathname, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await new BasePage(page).waitForAppReady()
       await page.evaluate(async () => {
         await document.fonts.ready
       })

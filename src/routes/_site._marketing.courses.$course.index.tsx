@@ -1,13 +1,14 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link, createFileRoute, isNotFound } from "@tanstack/react-router"
+import { Link, createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
 import { ArrowLeft, Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons, coursePath, courseShareImage, courseStructuredDataHtml } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
@@ -130,6 +131,9 @@ const NAMESPACE = "pages.courses"
 export const Route = createFileRoute("/_site/_marketing/courses/$course/")({
   component: CoursePage,
   loader: async ({ context, params }) => {
+    if (!slugField.safeParse(params.course).success) {
+      throw notFound()
+    }
     const locale = getCurrentLocale()
     const [data] = await Promise.all([
       context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),

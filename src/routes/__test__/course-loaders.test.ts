@@ -161,18 +161,23 @@ describe("course route loaders", () => {
     expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
   })
 
-  it.each(["/courses/missing", "/courses/unreleased", "/courses/the-walkthrough/missing"])(
-    "answers %s with the not-found page, titled and kept out of search results",
-    async (path) => {
-      signOut()
+  it.each([
+    "/courses/missing",
+    "/courses/unreleased",
+    "/courses/the-walkthrough/missing",
+    "/courses/$course",
+    "/courses/Not.A.Slug",
+    "/courses/the-walkthrough/$lesson",
+    "/courses/Not.A.Slug/boundaries",
+  ])("answers %s with the not-found page, titled and kept out of search results", async (path) => {
+    signOut()
 
-      const router = await load(path)
-      const missing = router.state.matches.find((match) => match.status === "notFound")
+    const router = await load(path)
+    const missing = router.state.matches.find((match) => match.status === "notFound")
 
-      expect(missing?.meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) })
-      expect(missing?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
-    },
-  )
+    expect(missing?.meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }) })
+    expect(missing?.meta).toContainEqual({ content: ROBOTS.NOINDEX, name: "robots" })
+  })
 
   it.each(["/courses/the-walkthrough", "/courses/the-walkthrough/boundaries"])(
     "keeps the catalogue as the address of %s when its course fails to load",

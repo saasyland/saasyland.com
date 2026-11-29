@@ -1,3 +1,4 @@
 - 変更: `bun run check` は最後に `bun run check:types` を実行します。これは `e2e` のブラウザーテストを含め、`tsconfig.json` のすべてのファイルに対して `tsc --noEmit` を実行します。`vp check` が型をチェックするのはリンターが読むファイルだけなので、スペックの型エラーはチェックを通っていました。Git が追跡する TypeScript ファイルがプログラムの外にあると、テストが失敗します。[コードスタイル](/docs/conventions/code-style)を参照してください。
 - 修正: ブログ記事を最初に読み込んだとき、ブラウザーが記事の本文を読み込む前に共有ボタンを押すと、その押下が失われていました。記事の本文は、記事のほかの部分の後に、専用の境界の中でハイドレートされるようになりました。[パフォーマンス](/docs/conventions/performance#content-that-loads-during-hydration-gets-its-own-boundary)を参照してください。
 - 修正: `/courses/$course` のように `$` をそのまま含むアドレスは、`/undefined` へのリダイレクトではなく自身のページか 404 で応答し、ページのハイドレーション後もアドレスを保ちます。修正は `@tanstack/router-core` と `@tanstack/react-router` へのパッチです。[依存関係](/docs/conventions/dependencies)を参照してください。
+- 修正: `/courses/Intro` や `/courses/$course` のように、無効なスラッグを含むコースやレッスンのアドレスは、サーバーエラーで失敗せず、ステータス 404 の Not Found ページを表示します。[コース](/docs/features/courses)を参照してください。

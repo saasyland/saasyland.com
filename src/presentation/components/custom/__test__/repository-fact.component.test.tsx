@@ -40,7 +40,7 @@ import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETR
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/lib/github"
-import { IDLE_FALLBACK_DELAY_MS } from "~/src/lib/idle-preload"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/idle-preload"
 import { NO_BREAK_SPACES } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -617,5 +617,11 @@ describe("RepositoryFact navigation timings", () => {
         new Intl.NumberFormat("en-US", { style: "unit", unit: "millisecond", unitDisplay: "short" }).format(milliseconds),
       ),
     )
+  })
+
+  it("prints the interactions that start the header's preloads", () => {
+    renderInLocale("en-US", <RepositoryFact name="preloadInteractionEvents" />)
+
+    expect(screen.getByTestId("fact")).toHaveTextContent(new Intl.ListFormat("en-US").format(PRELOAD_INTERACTION_EVENTS))
   })
 })

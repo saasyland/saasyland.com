@@ -7,12 +7,12 @@ description: "Where data is cached: the per-request query cache, prerendered pag
 
 `getRouter` creates a new `QueryClient` for every request, so no data leaks between users on the server. Defaults:
 
-| Setting                          | Value                                                                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                |
-| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                   |
-| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                        |
-| Preloading                       | On intent, and the [header's pages](/docs/conventions/performance#the-headers-pages-load-before-a-click) once a page is idle |
+| Setting                          | Value                                                                                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                         |
+| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                            |
+| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                 |
+| Preloading                       | On intent, and the [header's pages](/docs/conventions/performance#the-headers-pages-load-before-a-click) once a page is idle, for a crawler only after an interaction |
 
 TanStack Query alone decides what is fresh. `defaultPreloadStaleTime` is <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, as TanStack Router's guide to using it with TanStack Query asks, and `defaultStaleTime` keeps the router's default, so the router runs a route's loaders on every preload and navigation, and the loaders read the query cache, which fetches only what is missing or stale.
 

@@ -10,6 +10,7 @@ import courses from "../../messages/en-US/pages.courses.json" with { type: "json
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
+import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/idle-preload"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/test"
@@ -36,6 +37,9 @@ const SITE_WIDTH = "--container-site"
 const DOCS_FRAME = "#nd-docs-layout"
 const TABLE_OF_CONTENTS_ID = "nd-toc"
 const PIXEL_TOLERANCE = 1
+const PAGE_CORNER = { x: 1, y: 1 }
+const GOOGLEBOT =
+  "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 const FRAME_VIEWPORTS = [{ height: 900, width: 1440 }, { height: 1080, width: 1920 }, WIDEST_VIEWPORT]
 const POLISH = "pl-PL"
 const [freeLesson] = TEST_LESSONS
@@ -541,6 +545,8 @@ const PRELOADED_DESTINATIONS = [
 
 const HEADER_DESTINATIONS = [...new Set(PRELOADED_DESTINATIONS.map(({ to }) => to))]
 
+const headerPagesAwayFrom = (path: string): string[] => HEADER_DESTINATIONS.filter((to) => to !== path)
+
 const serverFunctionRequests = (page: Page): string[] => {
   const requests: string[] = []
   page.on("request", (request) => {
@@ -558,9 +564,30 @@ const isPreloaded = async (page: Page, to: string): Promise<boolean> =>
     return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { status: string }) => status === "success")
   }, to)
 
+const waitForPreloads = async (page: Page): Promise<void> => {
+  await Promise.all(HEADER_DESTINATIONS.map(async (to) => expect.poll(() => isPreloaded(page, to)).toBe(true)))
+}
+
 const waitForHeaderPreloads = async (page: Page, path: string): Promise<void> => {
   await visit(page, path)
-  await Promise.all(HEADER_DESTINATIONS.map(async (to) => expect.poll(() => isPreloaded(page, to)).toBe(true)))
+  await waitForPreloads(page)
+}
+
+const waitUntilIdle = async (page: Page): Promise<void> => {
+  await page.waitForLoadState("networkidle")
+  await page.evaluate(
+    async (fallbackMs) =>
+      new Promise<void>((resolve) => {
+        if ("requestIdleCallback" in globalThis) {
+          requestIdleCallback(() => {
+            resolve()
+          })
+          return
+        }
+        setTimeout(resolve, fallbackMs)
+      }),
+    IDLE_FALLBACK_DELAY_MS,
+  )
 }
 
 const BUILD_AGE_DAYS = 7
@@ -615,6 +642,26 @@ test.describe("the header's pages", () => {
       expect(requests).toEqual([])
     })
   }
+})
+
+test.describe("a crawler", () => {
+  test.use({ userAgent: GOOGLEBOT })
+
+  test("loads none of the header's pages while nothing interacts with the page, also once it is idle, and they load once a pointer moves", async ({
+    page,
+  }) => {
+    const requests = serverFunctionRequests(page)
+    const awayFromHome = headerPagesAwayFrom(ROUTES.HOME)
+    await visit(page, ROUTES.HOME)
+    await waitUntilIdle(page)
+
+    expect(requests).toEqual([])
+    expect(await Promise.all(awayFromHome.map(async (to) => isPreloaded(page, to)))).toEqual(awayFromHome.map(() => false))
+
+    await page.mouse.move(PAGE_CORNER.x, PAGE_CORNER.y)
+
+    await waitForPreloads(page)
+  })
 })
 
 test.describe("a link preloaded on hover", () => {

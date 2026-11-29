@@ -170,7 +170,7 @@ export const CONTENT_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "blog-share",
     outcome:
-      "A post shares its canonical address on every network and by copying it, with and without JavaScript, keeps its share links where the server rendered them once it hydrates, and links each section to itself",
+      "A post shares its canonical address on every network and by copying it, with and without JavaScript and before its article has loaded, keeps its share links where the server rendered them once it hydrates, and links each section to itself",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -178,6 +178,10 @@ export const CONTENT_FLOWS = [
         title: "shares the post's canonical URL on every network from under the title and from the end of the article",
       },
       { spec: "blog-share.spec.ts", title: "copies the canonical URL and confirms it on screen" },
+      {
+        spec: "blog-share.spec.ts",
+        title: "copies the canonical URL when pressed before the browser has loaded the article, and keeps the article the server rendered",
+      },
       {
         spec: "blog-share.spec.ts",
         title: "keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at",

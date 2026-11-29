@@ -33,7 +33,7 @@ Les pages de la documentation respectent WCAG 2.2 AA dans les deux thèmes. Les 
 
 ## Ajouter une page
 
-1. Écrivez `<page>.en-US.mdx` avec un `title` et une `description`.
+1. Écrivez `<page>.en-US.mdx` avec un `title` et une `description`, et une `metaDescription` plus courte lorsque les résultats de recherche tronqueraient la description (voir [Référencement et aperçus sociaux](/docs/features/seo#search-titles-and-descriptions)).
 2. Ajoutez le slug à `meta.en-US.json` et à chaque autre `meta.<locale>.json` dans le même ordre.
 3. Ajoutez la traduction dans chacune des autres langues, avec des blocs de code identiques à l’octet près.
 4. Lancez `bun run check:content` (inclus dans `bun run check`) et `bun run content`.

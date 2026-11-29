@@ -47,6 +47,7 @@ const COMPLETE: BlogPost = {
   author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
   description: undefined,
   image: "/article.webp",
+  imageAlt: "A cover diagram",
   metaDescription: undefined,
   metaTitle: undefined,
   path: "complete.en-US.mdx",
@@ -253,6 +254,7 @@ describe("the author page", () => {
     expect(screen.getByText(matchedText(messages.role))).toBeVisible()
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(document.querySelector(`img[src="${image}"]`)).toHaveAttribute("fetchpriority", "high")
+    expect(screen.getByRole("img", { name })).toHaveAttribute("src", image)
     expect(screen.getByRole("link", { name: `${name} on LinkedIn` })).toHaveAttribute("rel", "me noopener noreferrer")
     expect(posts.getByRole("link", { name: RELATED.title })).toHaveAttribute("href", RELATED.url)
     expect(posts.getByText("1 post")).toBeVisible()
@@ -442,6 +444,7 @@ describe("blog pages", () => {
     expect(screen.getAllByRole("link", { name: "Step 1 — Deploy" }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole("link", { name: "Ship it today" }).every((link) => link.getAttribute("href") === "#ship")).toBe(true)
     expect(document.querySelector('img[src="/article.webp"]')).toHaveAttribute("fetchpriority", "high")
+    expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("src", "/article.webp")
     expect(document.querySelector('script[type="application/ld+json"]')).toHaveTextContent("BlogPosting")
   })
 

@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
-import { BLOG_ARCHIVE } from "../../src/data/blog"
+import { BLOG_ARCHIVE, BLOG_TAG } from "../../src/data/blog"
 import { MOVED_DOCS_PAGES } from "../../src/data/docs"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
@@ -174,3 +174,68 @@ for (const { from, to } of MOVED_DOCS_PAGES) {
     })
   }
 }
+
+const COVER = (image: string): RegExp => new RegExp(`<img\\b[^>]*\\bsrc="${image}"[^>]*>`, "u")
+const ALT_ATTRIBUTE = /\balt="(?<alt>[^"]*)"/u
+const DESCRIPTION_META = /<meta[^>]*\bname="description"[^>]*\bcontent="(?<content>[^"]*)"|<meta[^>]*\bcontent="(?<reversed>[^"]*)"[^>]*\bname="description"/u
+
+const unescapeHtml = (value: string): string =>
+  value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&#x27;", "'").replaceAll("&#39;", "'").replaceAll("&amp;", "&")
+
+const contentFrontmatter = zod.object({
+  description: zod.string().optional(),
+  image: zod.string().optional(),
+  imageAlt: zod.string().optional(),
+  metaDescription: zod.string().optional(),
+  published: zod.boolean().optional(),
+  tags: zod.array(zod.string()).optional(),
+})
+
+const readContentFrontmatter = (file: string) => contentFrontmatter.parse(frontmatter(readFileSync(file, "utf8")).data)
+
+const prerendered = (pathname: string): string => readFileSync(join(CLIENT_DIR, pathname, "index.html"), "utf8")
+
+test("every published post shows its cover with the alt text of its frontmatter, in every locale", () => {
+  const problems = globSync("content/blog/*.mdx").flatMap((file) => {
+    const { image, imageAlt, published } = readContentFrontmatter(file)
+    const { locale = "", slug = "" } = BLOG_POST_FILE.exec(basename(file))?.groups ?? {}
+
+    if (image === undefined || published === false) {
+      return []
+    }
+
+    const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
+    const alt = ALT_ATTRIBUTE.exec(COVER(image).exec(html)?.[0] ?? "")?.groups?.["alt"]
+
+    return alt !== undefined && unescapeHtml(alt) === imageAlt && alt.length > 0 ? [] : [file]
+  })
+
+  expect(problems).toStrictEqual([])
+})
+
+test("every docs page gives search engines its metaDescription, or its description when it has none, in every locale", () => {
+  const problems = globSync("content/docs/**/*.mdx").flatMap((file) => {
+    const { description, metaDescription = description } = readContentFrontmatter(file)
+    const { locale = "", slug = "" } = BLOG_POST_FILE.exec(file.slice("content/docs/".length))?.groups ?? {}
+    const pathname = slug === "index" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${slug.replace(/\/index$/u, "")}`
+    const groups = DESCRIPTION_META.exec(prerendered(localizePathname({ locale, pathname })))?.groups
+    const content = groups?.["content"] ?? groups?.["reversed"] ?? ""
+
+    return unescapeHtml(content) === metaDescription ? [] : [file]
+  })
+
+  expect(problems).toStrictEqual([])
+})
+
+test("the landing page links every comparison post of its locale", () => {
+  const problems = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
+    const html = prerendered(localizePathname({ locale, pathname: ROUTES.HOME }))
+
+    return globSync(`content/blog/*.${locale}.mdx`)
+      .filter((file) => readContentFrontmatter(file).tags?.includes(BLOG_TAG.COMPARISON) === true)
+      .map((file) => localizePathname({ locale, pathname: `${POST_PREFIX}${basename(file, `.${locale}.mdx`)}` }))
+      .filter((path) => !html.includes(`href="${path}"`))
+  })
+
+  expect(problems).toStrictEqual([])
+})

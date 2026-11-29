@@ -3,14 +3,15 @@ title: "ブログ"
 description: "content/blog にあるローカライズされた MDX 記事。Fumadocs のコレクションで読み込みます。"
 ---
 
-## コンテンツ
+## コンテンツ [#content]
 
-記事は言語ごとに 1 ファイルずつ `content/blog/<slug>.<locale>.mdx` に置きます。`src/integrations/fumadocs/fumadocs.schema.ts` のフロントマタースキーマでは `title`、`author`、`date` が必須で、`description`、`excerpt`、`faq`、`image`、`published`（既定値 `true`）、`tags`、`updated` を指定できます。タグは `src/data/blog.ts` の `BLOG_TAGS` のいずれかで、スキーマはそれ以外の値を拒否します。`PostTags` と `PostMeta` は各タグを `pages.blog` の `tags` にあるラベルで表示するため、タグはページの言語で読めます。
+記事は言語ごとに 1 ファイルずつ `content/blog/<slug>.<locale>.mdx` に置きます。`src/integrations/fumadocs/fumadocs.schema.ts` のフロントマタースキーマでは `title`、`author`、`date` が必須で、`description`、`excerpt`、`faq`、`image`、`imageAlt`、`metaTitle`、`metaDescription`、`published`（既定値 `true`）、`tags`、`updated` を指定できます。タグは `src/data/blog.ts` の `BLOG_TAGS` のいずれかで、スキーマはそれ以外の値を拒否します。`PostTags` と `PostMeta` は各タグを `pages.blog` の `tags` にあるラベルで表示するため、タグはページの言語で読めます。
 
 おすすめ記事はフロントマターでは指定しません。`src/data/blog.ts` の `FEATURED_BLOG_POSTS` が、ブログ一覧とランディングページに表示する順にスラッグで指定するため、1 つのファイルの 1 行ですべての言語のおすすめ記事が決まります。ある言語で公開されていないスラッグは飛ばされ、どの記事も指さないスラッグがあると `src/data/__test__/blog.test.ts` が失敗します。
 
 - `description` は記事の検索用の説明で、`description` と `og:description` のタグ、そしてフィードがこれを使います。`excerpt` はタイトルの下とブログの一覧に表示する長めの紹介文で、`description` がない場合はその代わりになります。
 - `image` はカバー画像で、`public/images/blog` に置く WebP ファイルです。サイズは `src/data/blog.ts` の `BLOG_COVER` が宣言します。記事ページはカバー画像にその `width` と `height` を指定し、構造化データもそのサイズで画像を記述します。カバー画像のサイズが異なると、`src/data/__test__/blog.test.ts` が失敗します。
+- `imageAlt` は、カバー画像を見られない読者のために、記事の言語でカバー画像を説明します。スキーマはこれのないカバー画像を受け付けず、記事ページはこれをカバー画像の `alt` に渡します。記事のリンク付きタイトルの横にカバー画像を表示する一覧と、署名欄の横の写真は `alt=""` のままにします。隣のテキストがすでに記事や執筆者を示しているからです。
 - `author` は、`src/data/blog.ts` の `BLOG_AUTHOR` の ID（`piotr-borowiecki` など）で執筆者を指定し、スキーマはそれ以外の値を拒否します。記事が持つのは ID だけです。[執筆者](#authors)を参照してください。
 
 ## 日付 [#dates]
@@ -90,12 +91,12 @@ description: "content/blog にあるローカライズされた MDX 記事。Fum
 すべての執筆者は `src/data/blog.ts` に一度だけ記述されます。`BLOG_AUTHOR` は記事の `author` が取れる ID を定め、`BLOG_AUTHORS` は各 ID に、執筆者の名前、写真（`public/images/blog/authors` に置く `AUTHOR_IMAGE_SIZE` ピクセル四方の WebP ファイル）、ほかのサイトのプロフィール（それぞれ `AUTHOR_PROFILE` のネットワークと URL）を割り当てます。役職と経歴はページの言語のテキストなので、`pages.blog` の `authors.<id>` にあるメッセージです。署名欄、執筆者ボックス、執筆者のページ、`author` メタタグ、構造化データはすべてこの 2 つのソースを読み、写真がないかサイズが異なる場合は `src/data/__test__/blog.test.ts` が失敗します。
 
 - **執筆者ボックス。** `PostAuthor` はすべての記事を専用のカードで締めくくります。写真、**執筆者**、`rel="author"` 付きで執筆者のページにリンクする名前、役職、経歴、そして `AuthorLinks` です。`AuthorLinks` は執筆者のプロフィールを、ページの言語で名前を付けたアイコンリンク（**Piotr J. BorowieckiのGitHub**）として表示し、`rel="me noopener noreferrer"` 付きで新しいタブで開きます。
-- **執筆者のページ。** `/authors/<id>`（`_site._marketing.authors.$author.tsx`）は、写真、ページの見出しとしての名前、役職、経歴、`AuthorLinks` を表示し、続いてその執筆者のページの言語でのすべての記事を、その件数とともに `PostRow` の行として並べ、最後を **ここで述べる見解は個人のものです。**（`author.disclaimer`）で締めくくります。`BLOG_AUTHOR` にない ID には 404 を返します。タイトルは執筆者の名前、説明は経歴で、正規 URL、`hreflang` の代替リンク、`profile` に設定した `og:type`、専用のソーシャルカードが付きます。プリレンダラーはすべての言語のすべての記事の署名欄からこのページにたどり着くため、サイトマップはほかのページと同じようにこのページを載せます。構造化データは、`mainEntity` が執筆者である `ProfilePage` です（`buildAuthorStructuredDataHtml`）。[検索エンジンとソーシャルプレビュー](/docs/features/seo#structured-data)を参照してください。
+- **執筆者のページ。** `/authors/<id>`（`_site._marketing.authors.$author.tsx`）は、執筆者の名前を代替テキストにした写真、ページの見出しとしての名前、役職、経歴、`AuthorLinks` を表示し、続いてその執筆者のページの言語でのすべての記事を、その件数とともに `PostRow` の行として並べ、最後を **ここで述べる見解は個人のものです。**（`author.disclaimer`）で締めくくります。`BLOG_AUTHOR` にない ID には 404 を返します。タイトルは執筆者の名前、説明は経歴で、正規 URL、`hreflang` の代替リンク、`profile` に設定した `og:type`、専用のソーシャルカードが付きます。プリレンダラーはすべての言語のすべての記事の署名欄からこのページにたどり着くため、サイトマップはほかのページと同じようにこのページを載せます。構造化データは、`mainEntity` が執筆者である `ProfilePage` です（`buildAuthorStructuredDataHtml`）。[検索エンジンとソーシャルプレビュー](/docs/features/seo#structured-data)を参照してください。
 - **執筆者の追加。** `BLOG_AUTHOR` に ID を、`BLOG_AUTHORS` に執筆者の項目を追加して写真を置き、続いてすべての言語の `pages.blog` の `authors.<id>` に役職と経歴を追加します。執筆者のページのローダーはすべての ID についてこのレコードを解析するため、それがない言語があるとビルドが失敗します。
 
 ## 関連記事 [#related-posts]
 
-`PostRelated` は `relatedBlogPosts` が選んだ記事を日付と読了時間付きで一覧表示するため、どの記事も同じテーマのほかの記事にリンクします。一覧の最後には、すべての記事へのリンクを置きます。その言語にほかの記事がない場合は何も表示しません。
+`PostRelated` は `relatedBlogPosts` が選んだ記事を日付と読了時間付きで一覧表示するため、どの記事も同じテーマのほかの記事にリンクします。一覧の最後には、すべての記事へのリンクを置きます。`comparison` タグの付いた記事は、どれも少なくとも 1 つのほかの記事の関連記事に含まれ、含まれない記事があると `comparisons.component.test.tsx` が失敗します。その言語にほかの記事がない場合は何も表示しません。
 
 ## フィード [#feed]
 

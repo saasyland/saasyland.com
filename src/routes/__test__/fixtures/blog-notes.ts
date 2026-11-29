@@ -2,6 +2,8 @@ import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { COMPARISON_GROUP, type ComparedPost } from "~/src/presentation/components/custom/blog/compared-posts"
+
 export interface LandingNotes {
   readonly latest: BlogPostSummary[]
   readonly lead: BlogPostSummary | undefined
@@ -25,3 +27,8 @@ export const NOTES: readonly BlogPostSummary[] = [
 ]
 
 export const landingNotes = (posts: readonly BlogPostSummary[]): LandingNotes => ({ latest: posts.slice(1), lead: posts.at(0) })
+
+export const COMPARED: readonly ComparedPost[] = [
+  { group: COMPARISON_GROUP.KITS, title: "ShipFast Alternative", url: "/blog/shipfast" },
+  { group: COMPARISON_GROUP.STACK, title: "Vercel vs Cloudflare", url: "/blog/vercel" },
+]

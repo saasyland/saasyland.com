@@ -16,7 +16,15 @@ import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { readPageHead } from "../../src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "../../src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "../../src/lib/security-txt"
-import { NOFOLLOW, ORGANIZATION_LOGO, ORGANIZATION_STRUCTURED_DATA_HTML, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "../../src/lib/seo"
+import {
+  NOFOLLOW,
+  ORGANIZATION_LOGO,
+  ORGANIZATION_STRUCTURED_DATA_HTML,
+  PAGES_SITEMAP_PATH,
+  SITEMAP_PATH,
+  SOCIAL_IMAGE,
+  toOpenGraphLocale,
+} from "../../src/lib/seo"
 import { isIndexable, listedPages } from "../../src/lib/sitemap"
 import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
@@ -151,14 +159,47 @@ test("every prerendered link that carries a redirect back is nofollow, so crawle
   expect(links.filter((link) => !link.includes(`rel="${NOFOLLOW}"`))).toStrictEqual([])
 })
 
-test("every sitemap URL answers 200 on the built site without a redirect", async ({ request }) => {
+test("every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results", async ({
+  request,
+}) => {
   const listed = await readSitemaps(request)
 
   for (let start = 0; start < listed.length; start += REQUESTS_AT_ONCE) {
     const batch = listed.slice(start, start + REQUESTS_AT_ONCE)
-    const statuses = await Promise.all(batch.map(async (url) => [url, (await request.get(new URL(url).pathname, { maxRedirects: 0 })).status()]))
-    expect(statuses.filter(([, status]) => status !== HTTP_STATUS.OK)).toStrictEqual([])
+    const answers = await Promise.all(
+      batch.map(async (url) => {
+        const response = await request.get(new URL(url).pathname, { maxRedirects: 0 })
+        return { robots: readPageHead(await response.text()).robots, status: response.status(), url }
+      }),
+    )
+    expect(answers.filter(({ status }) => status !== HTTP_STATUS.OK)).toStrictEqual([])
+    expect(answers.filter(({ robots }) => !isIndexable(robots)).map(({ url }) => url)).toStrictEqual([])
   }
+})
+
+const META_CONTENT = (key: string): RegExp => new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`, "gu")
+const CONTENT_ATTRIBUTE = /\bcontent="(?<content>[^"]*)"/u
+
+const metaContents = (html: string, key: string): string[] =>
+  Array.from(html.slice(0, html.indexOf("</head>")).matchAll(META_CONTENT(key)), ([tag]) => CONTENT_ATTRIBUTE.exec(tag)?.groups?.["content"] ?? "")
+
+test("every prerendered page names its social image, a large Twitter card and its locale with every other locale as an alternate", () => {
+  const problems = globSync("**/index.html", { cwd: CLIENT_DIR }).flatMap((file) => {
+    const html = readFileSync(join(CLIENT_DIR, file), "utf8")
+    const { image, lang } = readPageHead(html)
+    const others = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== lang).map((locale) => toOpenGraphLocale(locale))
+    const found = {
+      alternates: metaContents(html, "og:locale:alternate").toSorted(),
+      card: metaContents(html, "twitter:card"),
+      locale: metaContents(html, "og:locale"),
+      twitterImage: metaContents(html, "twitter:image"),
+    }
+    const expected = { alternates: others.toSorted(), card: [SOCIAL_IMAGE.TWITTER_CARD], locale: [toOpenGraphLocale(lang)], twitterImage: [image] }
+
+    return JSON.stringify(found) === JSON.stringify(expected) ? [] : [file]
+  })
+
+  expect(problems).toStrictEqual([])
 })
 
 test("a build for a mode other than production serves a robots.txt that keeps crawlers off the whole site", async ({ request }) => {

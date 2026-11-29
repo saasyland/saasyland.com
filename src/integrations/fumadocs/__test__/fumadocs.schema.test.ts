@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { blogSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
+import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 
 import { BLOG_AUTHOR } from "~/src/data/blog"
 
@@ -31,5 +31,27 @@ describe("blog post dates", () => {
 
   it.each(["15 August 2026", "2026-08-15T10:00:00Z", "2026-13-01"])("refuses %s, which is not a calendar date", (date) => {
     expect(blogSchema.safeParse({ ...POST, date }).success).toBe(false)
+  })
+})
+
+describe("blog post cover", () => {
+  it("accepts a post without a cover, and a cover with the alt text that describes it", () => {
+    expect(blogSchema.safeParse({ ...POST, date: "2026-08-15" }).data?.imageAlt).toBe("")
+    expect(blogSchema.safeParse({ ...POST, date: "2026-08-15", image: "/cover.webp", imageAlt: "A diagram" }).success).toBe(true)
+  })
+
+  it("refuses a cover without alt text", () => {
+    const { error } = blogSchema.safeParse({ ...POST, date: "2026-08-15", image: "/cover.webp" })
+
+    expect(error?.issues).toMatchObject([{ message: "image needs an imageAlt that describes the cover", path: ["imageAlt"] }])
+  })
+})
+
+describe("docs page", () => {
+  it("keeps a search description beside the visible description", () => {
+    expect(docsSchema.parse({ description: "Lead", metaDescription: "Snippet", title: "Page" })).toMatchObject({
+      description: "Lead",
+      metaDescription: "Snippet",
+    })
   })
 })

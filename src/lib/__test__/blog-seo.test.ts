@@ -109,7 +109,7 @@ describe("blog post structured data", () => {
     expect.hasAssertions()
     const graph = buildBlogPostStructuredData(BASE_INPUT)["@graph"]
     expect(graph[1]).toStrictEqual(PERSON)
-    expect(graph[0]?.["author"]).toStrictEqual({ "@id": PERSON["@id"] })
+    expect(graph[0]?.["author"]).toStrictEqual({ "@id": PERSON["@id"], "@type": "Person", name: PERSON.name, url: PERSON.url })
   })
 
   it("links the author page in the post's language", () => {

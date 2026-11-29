@@ -33,7 +33,7 @@ MDX ページでは `src/presentation/components/custom/mdx.tsx` の `mdxCompone
 
 ## ページの追加
 
-1. `title` と `description` を付けて `<page>.en-US.mdx` を書きます。
+1. `title` と `description` を付けて `<page>.en-US.mdx` を書きます。説明が検索結果で途中から切られる場合は、短い `metaDescription` も付けます（[検索エンジンとソーシャルプレビュー](/docs/features/seo#search-titles-and-descriptions)を参照してください）。
 2. スラッグを `meta.en-US.json` と、ほかのすべての `meta.<locale>.json` に同じ順序で追加します。
 3. コードブロックをバイト単位で同一に保ったまま、ほかのすべての言語の翻訳を追加します。
 4. `bun run check:content`（`bun run check` にも含まれます）と `bun run content` を実行します。

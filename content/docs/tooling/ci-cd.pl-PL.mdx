@@ -65,7 +65,7 @@ Ruleset ma też regułę `copilot_code_review` z `review_on_push: true`, ale wed
 
 `ci.yml` anuluje przebieg dla pull requesta, gdy zastępuje go nowszy commit, ale nigdy przebiegu kolejki, bo każda jej gałąź ma własną referencję. Kontrola listy zmian traktuje gałąź kolejki jak `main`: każdy pull request z grupy jest już commitem po squashu, którego temat kończy się jego numerem, więc żaden wpis nie może być niewydany, a wpis samego pull requesta z kolejki musi istnieć.
 
-## Wdrożenia
+## Wdrożenia [#deployments]
 
 `deploy.yml` wdraża każdy push do `main`, najpierw na wspólne preview, a potem na produkcję, gdy commit przejdzie wszystkie kontrole, których wymaga `main`. Jego pierwsze zadanie, `tested`, uruchamia `scripts/tested-commit.ts`, który odczytuje te kontrole z zestawu reguł przez API GitHuba i szuka udanego przebiegu każdej z nich na wypchniętym commicie. Commit, który przeszedł przez kolejkę scalania, je ma, bo kolejka przetestowała właśnie ten commit, więc `deploy.yml` wdraża go bez ponownego uruchamiania kontroli; commit, który trafił do `main` inną drogą, najpierw przechodzi kontrole z `ci.yml`.
 

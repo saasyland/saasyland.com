@@ -65,7 +65,7 @@ Le ruleset contient aussi `copilot_code_review` avec `review_on_push: true`, mai
 
 `ci.yml` annule le run d’une pull request lorsqu’un commit plus récent le remplace, mais jamais un run de la file, dont chaque branche a sa propre ref. Le contrôle du journal des modifications traite la branche de la file comme `main` : chaque pull request du groupe est déjà un commit squash dont le sujet se termine par son numéro, si bien qu’aucune entrée ne peut rester non publiée, et l’entrée de la pull request en file doit exister.
 
-## Déploiements
+## Déploiements [#deployments]
 
 `deploy.yml` déploie chaque push sur `main`, d’abord sur la préversion partagée, puis en production, une fois que le commit a passé toutes les vérifications qu’exige `main`. Son premier job, `tested`, exécute `scripts/tested-commit.ts`, qui lit ces vérifications dans le ruleset via l’API de GitHub et cherche une exécution réussie de chacune sur le commit poussé. Un commit arrivé par la file de fusion les a, car la file a testé ce commit précis : `deploy.yml` le déploie donc sans relancer les vérifications ; un commit arrivé sur `main` par tout autre chemin exécute d’abord les vérifications de `ci.yml`.
 

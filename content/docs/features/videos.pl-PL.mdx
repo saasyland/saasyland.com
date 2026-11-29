@@ -69,7 +69,7 @@ Testy w przeglądarce nie mają FFmpeg: ich testowy Worker odpowiada na `/__test
 
 **Usuń wideo** w lekcji odłącza od niej film przez `removeLessonVideo`, które wymaga `course: ["update"]` i `video: ["delete"]`. Gdy żadna inna lekcja nie używa filmu, usuwa też jego wiersz i wszystkie pliki pod prefiksem filmu w R2; w przeciwnym razie przycisk nazywa się **Odłącz od tej lekcji**, a film zostaje w pozostałych lekcjach.
 
-## Filmy zastępcze z wcześniejszych wersji
+## Filmy zastępcze z wcześniejszych wersji [#placeholder-videos]
 
 Wcześniejsze wersje pozwalały oznaczyć film jako zastępczy dla lekcji w trakcie nagrywania. Teraz lekcja bez filmu sama to sygnalizuje, więc migracja `20261123021636_steady_microchip.sql` odłącza każdą lekcję od filmu zastępczego, a strony pokazują przy tych lekcjach **Wkrótce** dokładnie tak jak wcześniej. Same filmy zastępcze zostają, dopóki ich nie usuniesz w oknie **Użyj istniejącego wideo**, a kolumna `placeholder` nie jest już odczytywana.
 

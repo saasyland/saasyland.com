@@ -69,7 +69,7 @@ A suíte de navegador não tem FFmpeg: o Worker de teste dela responde a `/__tes
 
 **Excluir vídeo**, em uma aula, tira o vídeo dela com `removeLessonVideo`, que exige `course: ["update"]` e `video: ["delete"]`. Quando nenhuma outra aula usa o vídeo, ele exclui a linha e todos os arquivos sob o prefixo do vídeo no R2; caso contrário, o botão diz **Remover desta aula** e o vídeo continua nas outras.
 
-## Vídeos provisórios de versões anteriores
+## Vídeos provisórios de versões anteriores [#placeholder-videos]
 
 Versões anteriores permitiam marcar um vídeo como provisório para as aulas em gravação. Agora uma aula sem vídeo indica isso sozinha, então a migração `20261123021636_steady_microchip.sql` tira todas as aulas de um vídeo provisório, e as páginas mostram essas aulas como **Em breve** exatamente como antes. Os próprios vídeos provisórios continuam até que você os exclua em **Usar um vídeo existente**, e a coluna `placeholder` não é mais lida.
 

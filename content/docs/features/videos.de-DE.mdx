@@ -69,7 +69,7 @@ Die Browser-Testsuite hat kein FFmpeg: Ihr Test-Worker beantwortet `/__test/vide
 
 **Video löschen** an einer Lektion nimmt ihr das Video mit `removeLessonVideo` ab, das `course: ["update"]` und `video: ["delete"]` verlangt. Nutzt keine andere Lektion das Video, löscht es die Zeile und jede Datei unter seinem Präfix in R2; andernfalls lautet die Schaltfläche **Aus dieser Lektion entfernen**, und das Video bleibt bei den anderen.
 
-## Platzhalter aus früheren Versionen
+## Platzhalter aus früheren Versionen [#placeholder-videos]
 
 In früheren Versionen ließ sich ein Video als Platzhalter für Lektionen markieren, die aufgezeichnet werden. Eine Lektion ohne Video zeigt das jetzt von selbst an, daher nimmt die Migration `20261123021636_steady_microchip.sql` jede Lektion von einem Platzhaltervideo, und die Seiten zeigen diese Lektionen genau wie zuvor als **Bald verfügbar**. Die Platzhaltervideos selbst bleiben, bis du sie unter **Vorhandenes Video verwenden** löschst, und die Spalte `placeholder` wird nicht mehr gelesen.
 

@@ -69,7 +69,7 @@ La suite de pruebas en el navegador no tiene FFmpeg: su Worker de prueba respond
 
 **Eliminar vídeo** en una lección le quita el vídeo con `removeLessonVideo`, que exige `course: ["update"]` y `video: ["delete"]`. Cuando ninguna otra lección usa el vídeo, elimina la fila y todos los archivos que hay bajo su prefijo en R2; si no, el botón dice **Quitar de esta lección** y el vídeo se queda en las demás.
 
-## Vídeos provisionales de versiones anteriores
+## Vídeos provisionales de versiones anteriores [#placeholder-videos]
 
 Las versiones anteriores permitían marcar un vídeo como provisional para las lecciones en grabación. Ahora una lección sin vídeo lo indica por sí sola, así que la migración `20261123021636_steady_microchip.sql` quita de cada lección su vídeo provisional, y las páginas muestran esas lecciones como **Próximamente** exactamente igual que antes. Los vídeos provisionales en sí se quedan hasta que los elimines en **Usar un vídeo existente**, y la columna `placeholder` ya no se lee.
 

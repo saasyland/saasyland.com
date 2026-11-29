@@ -69,7 +69,7 @@ La suite del browser non ha FFmpeg: il suo Worker di test risponde a `/__test/vi
 
 **Elimina video** su una lezione le toglie il video con `removeLessonVideo`, che richiede `course: ["update"]` e `video: ["delete"]`. Quando nessun’altra lezione usa il video, elimina la riga e ogni file sotto il suo prefisso in R2; altrimenti il pulsante dice **Rimuovi da questa lezione** e il video resta sulle altre.
 
-## Segnaposto delle versioni precedenti
+## Segnaposto delle versioni precedenti [#placeholder-videos]
 
 Le versioni precedenti permettevano di contrassegnare un video come segnaposto per le lezioni in registrazione. Ora una lezione senza video lo indica già di per sé, quindi la migrazione `20261123021636_steady_microchip.sql` toglie il video segnaposto a ogni lezione che ne aveva uno, e le pagine mostrano quelle lezioni come **Prossimamente** esattamente come prima. I video segnaposto restano finché non li elimini in **Usa un video esistente**, e la colonna `placeholder` non viene più letta.
 

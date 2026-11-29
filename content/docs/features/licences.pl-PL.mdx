@@ -8,7 +8,7 @@ metaDescription: "Zakup pakietów w Polarze z cenami regionalnymi i przejściem 
 
 Funkcja `license` sprzedaje pakiety `core`, `complete` i `agency` jako produkty w Polarze, korzystając z wtyczki i webhooków funkcji `polar` ([Płatności](/docs/features/payments)). `POLAR_PRODUCT_IDS` w `src/modules/license/license.utils.ts` przypisuje pakietom `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` i `POLAR_PRODUCT_ID_AGENCY`, a `licenseTierForProduct` odczytuje pakiet produktu z tego samego przypisania. [Konfiguracja Polara](/docs/getting-started/polar-setup) opisuje produkty, klucze licencyjne i pole wyboru zgody, których pakiety potrzebują w Polarze.
 
-## Zakup
+## Zakup [#checkout]
 
 Zalogowany użytkownik bez aktywnej licencji widzi `LicenseOffer` na `/app` i `/app/license`: karty pakietów ze strony głównej (`PricingTiers`, zobacz [Strona główna](/docs/features/landing-page)) z przyciskiem `CheckoutButton` dla każdego pakietu, pole wyboru cen regionalnych i lekcje kursów, które odblokowuje zakup.
 

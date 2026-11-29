@@ -63,6 +63,8 @@ const landingCopySchema = zod.object({
   faq: zod.object({ items: zod.record(zod.string(), zod.object({ answer: zod.string() })) }),
 })
 
+const featureFaqSchema = zod.object({ items: zod.record(zod.string(), zod.object({ answer: zod.string().optional() })) })
+
 const consultingCopySchema = zod.object({ consulting: zod.object({ period: zod.string() }) })
 
 const readCopy = (locale: SupportedLocale, namespace: string): unknown =>
@@ -265,6 +267,9 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   const home = localizePathname({ locale, pathname: ROUTES.HOME })
   const pricing = pricingCopySchema.parse(readCopy(locale, "components.custom.pricing"))
   const landing = landingCopySchema.parse(readCopy(locale, "pages.landing"))
+  const featureAnswers = globSync(`messages/${locale}/pages.landing.faq.*.json`).flatMap((file) =>
+    Object.values(featureFaqSchema.parse(JSON.parse(readFileSync(file, "utf8"))).items).filter(({ answer }) => answer !== undefined),
+  )
   const { consulting } = consultingCopySchema.parse(readCopy(locale, "pages.landing.pricing.license"))
   const price = (amount: number): string => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(amount)
   const offer = createTranslator({ locale, messages: { offer: pricing.regional.offer } }).markup("offer", {
@@ -293,7 +298,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     await appPage.waitForAppReady()
     const answers = await page.locator(`#${MARKETING_SECTION_IDS.FAQ} [data-slot="accordion-content"]`).allTextContents()
 
-    expect(answers).toHaveLength(Object.keys(landing.faq.items).length)
+    expect(answers).toHaveLength(Object.keys(landing.faq.items).length + featureAnswers.length)
     for (const answer of answers) {
       expect(collapse(answer)).not.toBe("")
       expect(text).toContain(collapse(answer))

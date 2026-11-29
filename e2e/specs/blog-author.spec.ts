@@ -79,7 +79,12 @@ test("describes the author of a post as a Person that the author page describes 
     sameAs: profiles.map(({ url }) => url),
     url: `${APP_URL}${AUTHOR_PAGE}`,
   })
-  expect(postNodes.find((node) => node["@type"] === "BlogPosting")?.["author"]).toStrictEqual({ "@id": person?.["@id"] })
+  expect(postNodes.find((node) => node["@type"] === "BlogPosting")?.["author"]).toStrictEqual({
+    "@id": person?.["@id"],
+    "@type": "Person",
+    name,
+    url: `${APP_URL}${AUTHOR_PAGE}`,
+  })
   expect(profileNodes.find((node) => node["@type"] === "ProfilePage")?.["mainEntity"]).toStrictEqual({ "@id": person?.["@id"] })
   expect(profileNodes.find((node) => node["@type"] === "Person")).toStrictEqual(person)
 })

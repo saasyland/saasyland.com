@@ -132,7 +132,7 @@ const createMarketingRouter = (path: string, home: Partial<HomeData>) => {
     id: "/",
     loader: (): HomeData => ({
       locale: "en-US",
-      compared: [...COMPARED],
+      compared: COMPARED,
       metadata: pagesLandingMessages.metadata,
       notes: landingNotes(NOTES),
       ...home,

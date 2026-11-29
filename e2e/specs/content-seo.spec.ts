@@ -191,6 +191,8 @@ const contentFrontmatter = zod.object({
   tags: zod.array(zod.string()).optional(),
 })
 
+const contentFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
+
 const readContentFrontmatter = (file: string) => contentFrontmatter.parse(frontmatter(readFileSync(file, "utf8")).data)
 
 const prerendered = (pathname: string): string => readFileSync(join(CLIENT_DIR, pathname, "index.html"), "utf8")
@@ -198,7 +200,7 @@ const prerendered = (pathname: string): string => readFileSync(join(CLIENT_DIR, 
 test("every published post shows its cover with the alt text of its frontmatter, in every locale", () => {
   const problems = globSync("content/blog/*.mdx").flatMap((file) => {
     const { image, imageAlt, published } = readContentFrontmatter(file)
-    const { locale = "", slug = "" } = BLOG_POST_FILE.exec(basename(file))?.groups ?? {}
+    const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
 
     if (image === undefined || published === false) {
       return []
@@ -216,7 +218,7 @@ test("every published post shows its cover with the alt text of its frontmatter,
 test("every docs page gives search engines its metaDescription, or its description when it has none, in every locale", () => {
   const problems = globSync("content/docs/**/*.mdx").flatMap((file) => {
     const { description, metaDescription = description } = readContentFrontmatter(file)
-    const { locale = "", slug = "" } = BLOG_POST_FILE.exec(file.slice("content/docs/".length))?.groups ?? {}
+    const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(file.slice("content/docs/".length))?.groups)
     const pathname = slug === "index" ? ROUTES.DOCS.INDEX : `${ROUTES.DOCS.INDEX}/${slug.replace(/\/index$/u, "")}`
     const groups = DESCRIPTION_META.exec(prerendered(localizePathname({ locale, pathname })))?.groups
     const content = groups?.["content"] ?? groups?.["reversed"] ?? ""

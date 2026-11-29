@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers for a full-stack app: worked bill
 excerpt: "Both platforms now bill the CPU your code uses rather than the time it waits, both can stop your spending at a limit, and both run a full-stack app well. What still separates them is what they meter, how far your code runs from your users and your data, how much of the platform you can run on your laptop, and how each one grows. Here is each difference, checked on the vendors’ own pages and measured on a site that moved from Vercel to Cloudflare in September 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-11-22
+updated: 2026-11-29
 image: /images/blog/vercel-vs-cloudflare.webp
 tags:
   - comparison
@@ -733,7 +733,7 @@ Each of these cost saasyland.com time, and none is in a getting-started guide:
 - **State at module scope belongs to a request.** The site once cached Polar’s regional discounts as a promise at module level. On Workers that promise belongs to the request that created it; when that request was cancelled, the promise never settled, and every later checkout on the isolate waited on it until the isolate was recycled. The fix in [#103](https://github.com/saasyland/saasyland.com/pull/103) moved the cache to KV with the time it was fetched and kept nothing in Worker memory between requests; since [#267](https://github.com/saasyland/saasyland.com/pull/267), the site computes regional prices itself and needs no lookup at all.
 - **Early Hints outlive a deploy.** Cloudflare replays a page’s last `Link` header as `103 Early Hints`, after a deploy too, so a hinted stylesheet named after its content pointed at a deleted file. The Worker now hints only fonts, whose names never change ([#214](https://github.com/saasyland/saasyland.com/pull/214)).
 - **Speed Brain refuses Worker pages.** The zone setting asks Chromium to prefetch links, but Cloudflare refuses to prefetch URLs that run a Worker and answers with `503`, so it is off; the [Cloudflare Workers page](/docs/integrations/cloudflare-workers) explains why that costs nothing.
-- **Your bot protection blocks your CI.** Cloudflare answers requests from CI runners with `403`, so the live check after a deploy runs only from a developer’s machine.
+- **Your bot protection blocks your CI.** Cloudflare’s Bot Fight Mode answered requests from CI runners with `403`, and on the Free plan it cannot be skipped for a hostname or a path, so it blocked the tests that buy a licence on the preview site and would have blocked customers who check theirs from their own CI. saasyland.com keeps it off.
 
 ## The honest disadvantages of Vercel
 

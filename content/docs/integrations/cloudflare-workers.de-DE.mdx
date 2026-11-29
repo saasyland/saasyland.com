@@ -27,12 +27,14 @@ Jede Umgebung bindet D1 als `DB`, KV als `CACHE` und R2 als `MEDIA` und `BUNDLES
 
 `src/server.ts` listet die Request-Handler in `REQUEST_HANDLERS` und die Dokument-Rewrites in `DOCUMENT_REWRITES` auf, und ein Feature tritt jeder Liste als ein Element bei, das sein eigenes Modul nennt (siehe [Was der Worker und der Build ausführen](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 
-## Zoneneinstellungen
+## Zoneneinstellungen [#zone-settings]
 
 Zwei Einstellungen der Zone wirken auf jede Seite. Beide findest du im Cloudflare-Dashboard unter **Speed** > **Settings** > **Content Optimization**:
 
 - **Early Hints**: an. Cloudflare speichert den `Link`-Header der letzten Antwort einer Seite und sendet ihn als `103 Early Hints`-Antwort, während der Worker die nächste Antwort für dieselbe URL vorbereitet, sodass der Browser die Schriften früher lädt. Der Header nennt nur die Schriften, weil Cloudflare ihn auch nach einem Deployment erneut sendet; siehe [Performance](/docs/conventions/performance).
 - **Speed Brain**: aus. Es fügt einen `Speculation-Rules`-Header hinzu, der Chromium bittet, einen Link vorab zu laden, den der Besucher gleich öffnet. Cloudflare lädt aber keine URL vorab, die einen Worker ausführt, und das tut hier jede Seite (`run_worker_first`), daher scheitert jeder Prefetch mit `503` und `cf-speculation-refused: prefetch refused: disabled for worker requests`. Außerdem führt Cloudflare Richtlinien mit `'strict-dynamic'` und Nonces, wie diese, als nicht unterstützt. Das Abschalten kostet nichts: TanStack Router lädt Code und Daten eines Links unter dem Mauszeiger bereits vorab (`defaultPreload: "intent"`), ebenso die jedes Header-Links, sobald eine Seite im Leerlauf ist, und öffnet ihn, ohne ein neues Dokument anzufordern. Im Free-Plan ist Speed Brain standardmäßig an.
+
+Der **Bot Fight Mode** (**Security** > **Settings**, unter **Bot traffic**) ist bewusst ausgeschaltet: Er beantwortete Anfragen von den Runnern von GitHub, etwa die Registrierung der [Journey-Suite](/docs/tooling/ci-cd#journey-suite), mit `403` und `cf-mitigated: challenge`, er würde die Lizenzprüfung der CLI von der CI-Maschine eines Kunden genauso beantworten, und im Free-Plan lässt er sich für keinen Hostnamen und keinen Pfad überspringen. **Crawler Hints** (**Caching** > **Configuration**) ist an, sodass Cloudflare Suchmaschinen, die IndexNow unterstützen, mitteilt, wenn sich eine Seite wahrscheinlich geändert hat.
 
 ## Deployment
 

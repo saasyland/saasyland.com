@@ -27,12 +27,14 @@ Każde środowisko wiąże D1 jako `DB`, KV jako `CACHE` oraz R2 jako `MEDIA` i 
 
 `src/server.ts` wymienia handlery żądań w `REQUEST_HANDLERS` i przekształcenia dokumentów w `DOCUMENT_REWRITES`, a funkcja aplikacji dołącza do każdej z tych list jako jeden element, który wskazuje jej własny moduł (zobacz [Co uruchamiają Worker i build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)).
 
-## Ustawienia strefy
+## Ustawienia strefy [#zone-settings]
 
 Dwa ustawienia strefy wpływają na każdą stronę. Oba znajdziesz w panelu Cloudflare w **Speed** > **Settings** > **Content Optimization**:
 
 - **Early Hints**: włączone. Cloudflare zapamiętuje nagłówek `Link` ostatniej odpowiedzi strony i wysyła go jako odpowiedź `103 Early Hints`, gdy Worker przygotowuje kolejną odpowiedź dla tego samego URL-a, więc przeglądarka wcześniej zaczyna pobierać czcionki. Nagłówek wymienia tylko czcionki, bo Cloudflare wysyła go ponownie także po wdrożeniu; zobacz [Wydajność](/docs/conventions/performance).
 - **Speed Brain**: wyłączone. Dodaje nagłówek `Speculation-Rules`, który prosi Chromium o pobranie z wyprzedzeniem linku, który odwiedzający zaraz otworzy, ale Cloudflare odmawia pobierania z wyprzedzeniem adresów, które uruchamiają Workera, a tutaj robi to każda strona (`run_worker_first`), więc każde takie pobranie kończy się `503` i `cf-speculation-refused: prefetch refused: disabled for worker requests`. Cloudflare podaje też, że nie obsługuje polityk z `'strict-dynamic'` i nonce'ami, takich jak ta. Wyłączenie nic nie kosztuje: TanStack Router już ładuje kod i dane linku pod kursorem (`defaultPreload: "intent"`) oraz każdego linku nagłówka, gdy strona jest bezczynna, i otwiera go bez pobierania nowego dokumentu. W planie Free Speed Brain jest domyślnie włączony.
+
+**Bot Fight Mode** (**Security** > **Settings**, sekcja **Bot traffic**) jest celowo wyłączony: na żądania z runnerów GitHuba, takie jak rejestracja w [zestawie testów ścieżki klienta](/docs/tooling/ci-cd#journey-suite), odpowiadał kodem `403` z `cf-mitigated: challenge`, tak samo odpowiedziałby na sprawdzenie licencji przez CLI z maszyny CI klienta, a w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki. **Crawler Hints** (**Caching** > **Configuration**) jest włączone, więc Cloudflare powiadamia wyszukiwarki obsługujące IndexNow, kiedy strona prawdopodobnie się zmieniła.
 
 ## Wdrożenie
 

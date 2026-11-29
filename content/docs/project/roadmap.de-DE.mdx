@@ -106,7 +106,8 @@ Später:
 
 ## Qualität und Engineering
 
-- Die nächtliche Journey-Suite gegen die Preview-Website und die Sandbox von Polar, danach so erweitert, dass sie mit der CLI ein Projekt generiert, es baut und seine Tests mit jedem Paketmanager ausführt.
+- Die nächtliche Journey-Suite, die gegen die Preview-Website und die Sandbox von Polar besteht, so erweitert, dass sie mit der CLI ein Projekt generiert, es baut und seine Tests mit jedem Paketmanager ausführt.
+- Die Prüfung der Live-Website (`scripts/verify-deployment.ts`) nach jedem Deployment aus CI, die der Bot Fight Mode blockierte, bis er ausgeschaltet wurde.
 - Ein Browsertest für jeden Ablauf, der unten als fehlend aufgeführt ist, und für die noch zu bauenden Abläufe, sobald ihre Funktionen erscheinen.
 - Mutationstests für den Code von Lizenzen, Zahlungen und Zugang sowie Browser-Codeabdeckung der Playwright-Suite.
 - Lint-Regeln für Non-Null-Assertions und leere `catch`-Blöcke sowie Leitplanken für Coding-Agenten: ein Register der Regeln mit ihren Prüfungen, aus den Konventionen generierte Repository-Skills mit einer Drift-Prüfung und committete Hooks.
@@ -135,7 +136,6 @@ Heute erst teilweise:
 - Jede Kurslektion zeigt „Wird gerade aufgenommen“.
 - Jeder CLI-Befehl, der die Lizenz braucht, prüft sie online; einen Offline-Modus gibt es nicht.
 - Das Partnerprogramm ist noch nicht geöffnet; die Partnerseite bittet Interessierte, sich per E-Mail zu melden.
-- Die nächtliche Journey-Suite hat noch keinen Lauf abgeschlossen.
 - `updates.yml` sucht nach dem Zeitplan <RepositoryFact name="updatesSchedule" /> in UTC nach Updates der Abhängigkeiten. Zwischen den Läufen hinken einige Pakete ihrem neuesten Release hinterher, und ein gepatchtes Paket bleibt festgepinnt, bis sein Fix upstream erscheint.
 
 Beiträge sind über GitHub-Issues und Pull-Requests willkommen.

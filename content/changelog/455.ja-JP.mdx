@@ -1,0 +1,3 @@
+- 修正: CI/CD、テストカバレッジ、ロードマップの各ページに、`Preview` のシークレットを設定し、Cloudflare の Bot Fight Mode をオフにしたので、ジャーニースイートが成功していることを記載しました。詳しくは [CI/CD](/docs/tooling/ci-cd#journey-suite) を参照してください。
+- 追加: [Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings) のページのゾーンの設定に、Bot Fight Mode をオフのままにする理由を記載しました。GitHub のランナーに `403` を返していたうえ、顧客の CI からの CLI のライセンス確認にも同じように応答するはずで、Free プランではホスト名やパスごとに除外できないためです。Crawler Hints がオンであることも記載しています。
+- 修正: README、CI/CD とセキュリティのページ、Vercel と Cloudflare の記事、Workers で動く SaaS の記事は、Cloudflare が現在も CI ランナーに `403` を返すとは書かなくなりました。また、CI からのデプロイのたびに稼働中のサイトを確認するチェックをロードマップに加えました。

@@ -4,7 +4,7 @@ description: "Um guia prático para rodar um SaaS no Cloudflare Workers com D1, 
 excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-11-29
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 tags:
   - architecture
@@ -609,7 +609,7 @@ Um deploy no Workers leva segundos, o que dá vontade de pular as etapas em volt
 4. **Faça o deploy.**
 5. **Verifique o site no ar** com requisições reais: as páginas respondem, o login redireciona para os clientes OAuth certos e os cabeçalhos são os esperados.
 
-Faça os previews passarem pelo mesmo pipeline, com recursos próprios. E conheça os seus pontos cegos: no saasyland.com, a proteção contra bots da Cloudflare responde com `403` às requisições dos runners de CI, então a verificação do site no ar roda nos deploys locais, e os deploys do CI rodam todo o resto.
+Faça os previews passarem pelo mesmo pipeline, com recursos próprios. E conheça os seus pontos cegos: no saasyland.com, o Bot Fight Mode da Cloudflare respondia com `403` às requisições dos runners de CI, por isso a verificação do site no ar roda nos deploys locais, e os deploys do CI rodam todo o resto. Agora ele está desativado, porque no plano Free não dá para ignorá-lo para um hostname ou um caminho.
 
 **Logs.** O Workers Logs precisa de `observability` ativado na sua configuração; a Cloudflare guarda os logs por 3 dias no Free e 7 no Paid, inclui 20 milhões de eventos de log por mês no Paid, depois cobra US$ 0,60 por milhão, e passa para os preços do Cloudflare Observability em 1º de dezembro de 2026. `head_sampling_rate` permite que um Worker movimentado guarde só uma parte das requisições. Registre os identificadores de que você precisa para correlacionar um incidente, como o `cf-ray` da requisição, o ID do usuário e o ID do pedido, e nunca secrets, URLs assinadas nem endereços de e-mail completos.
 

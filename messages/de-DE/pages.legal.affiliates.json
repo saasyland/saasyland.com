@@ -3,44 +3,44 @@
     "title": "Partnerprogramm",
     "description": "Wie das Partnerprogramm von SaaSy Land Provisionen zahlt, wie Empfehlungen erfasst werden und wie du jeden Verkauf selbst überprüfen kannst."
   },
-  "title": "Partnerprogramm",
+  "title": "Partnerprogramm.",
   "lastUpdated": "Zuletzt aktualisiert am 17. November 2026",
   "description": "{program, select, available {Empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.} other {Sobald das Programm startet, empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.}} Klicks, Bestellungen, Erstattungen und Auszahlungen erfasst Affonso, eine unabhängige Affiliate-Plattform, sodass du jede Zahl selbst überprüfen kannst.",
   "sections": {
     "commission": {
-      "title": "Provision",
+      "title": "Provision.",
       "body": "Du erhältst {commission} % jeder Bestellung, die über deinen Link aufgegeben wird, und zwar bei jedem Lizenzpaket. Grundlage der Provision ist der Betrag, den der Käufer nach Abzug aller Rabatte, einschließlich regionaler Preise, tatsächlich gezahlt hat, ohne Umsatzsteuer oder Sales Tax."
     },
     "attribution": {
-      "title": "Wie Empfehlungen erfasst werden",
+      "title": "Wie Empfehlungen erfasst werden.",
       "body": "Dein Link kann auf jede Seite von SaaSy Land verweisen, zum Beispiel saasyland.com/?via=dein-name. Wenn jemand ihn öffnet, erfasst Affonso den Klick und legt im Browser dieser Person für {cookieDays} Tage ein Empfehlungscookie ab. Jede Bestellung, die sie in diesem Zeitraum aufgibt, wird dir gutgeschrieben, weil der Checkout die Empfehlung an die Polar-Bestellung anhängt. Öffnet sie später den Link eines anderen Partners, zählt der zuletzt geöffnete Link."
     },
     "verification": {
-      "title": "Zahlen, die du prüfen kannst",
+      "title": "Zahlen, die du prüfen kannst.",
       "body": "Wir zählen Empfehlungen nicht selbst. Affonso erfasst jeden Klick, sobald dein Link geöffnet wird, und Polar, unser Zahlungsanbieter und Merchant of Record, übermittelt jede Bestellung und jede Erstattung direkt an Affonso. Die Empfehlung wird in der Bestellung gespeichert, und Polar erlaubt uns nicht, den Betrag oder die Metadaten einer Bestellung nach der Zahlung zu ändern. Dein Affonso-Dashboard listet jeden Klick, jede Bestellung und jede Erstattung sowie den Status jeder Provision auf."
     },
     "payouts": {
-      "title": "Auszahlungen",
+      "title": "Auszahlungen.",
       "body": "Jede Provision bleibt {holdDays} Tage lang vorgemerkt, damit Erstattungen und die meisten Zahlungsstreitigkeiten vorher abgeschlossen sind, und wird danach freigegeben. Freigegebene Provisionen werden monatlich über Affonso per PayPal oder Banküberweisung ausgezahlt, sobald dein Guthaben {minimumPayout} erreicht. Gebühren, die deine Bank oder PayPal für den Empfang der Zahlung berechnet, trägst du selbst."
     },
     "refunds": {
-      "title": "Erstattungen und Rückbuchungen",
+      "title": "Erstattungen und Rückbuchungen.",
       "body": "Wird eine Bestellung während der Wartezeit erstattet oder zurückgebucht, wird die zugehörige Provision storniert oder um den erstatteten Betrag gekürzt. Wird eine Bestellung erstattet oder zurückgebucht, nachdem ihre Provision ausgezahlt wurde, ziehen wir diese Provision von deinen nächsten Auszahlungen ab. Hat die Empfehlung gegen die Fair-Play-Regeln unten verstoßen, können wir außerdem verlangen, dass du die dafür bereits ausgezahlte Provision zurückzahlst."
     },
     "rules": {
-      "title": "Fair Play",
+      "title": "Fair Play.",
       "body": "Eine Provision wird abgelehnt, wenn die Empfehlung gegen eine dieser Regeln verstößt: Kauf über den eigenen Link, Gebote auf den Namen SaaSy Land in bezahlten Suchanzeigen, Versprechen von Rabatten oder Funktionen, die es nicht gibt, oder unaufgeforderte Nachrichten. Alles andere ist willkommen, etwa Rezensionen, Tutorials, Videos, Newsletter, Einträge auf Marktplätzen und Vergleichsseiten."
     },
     "buyers": {
-      "title": "Was Käufer zahlen",
+      "title": "Was Käufer zahlen.",
       "body": "Käufer zahlen mit oder ohne deinen Link denselben Preis, und regionale Preise gelten weiterhin. Dein Link hält nur fest, wer SaaSy Land empfohlen hat."
     },
     "changes": {
-      "title": "Änderungen dieser Bedingungen",
+      "title": "Änderungen dieser Bedingungen.",
       "body": "Eine Änderung dieser Bedingungen gilt nur für Klicks, die nach ihrer Veröffentlichung auf dieser Seite erfasst werden. Bereits verdiente Provisionen werden durch eine Änderung niemals gekürzt."
     },
     "join": {
-      "title": "So nimmst du teil",
+      "title": "So nimmst du teil.",
       "body": "{program, select, available {Melde dich unter <link>{portal}</link> an. Du erhältst deinen Link, sobald du teilnimmst, und legst in deinem Affonso-Dashboard fest, wie du deine Auszahlungen erhältst. Schreibe an {email}, wenn du eine Frage hast.} other {{generation, select, available {Das Programm startet in Kürze.} other {Das Programm startet, sobald die SaaSy Land CLI Projekte generiert.}} Schreibe an {email}, und wir sagen dir Bescheid, sobald du teilnehmen kannst.}}"
     }
   }

@@ -6,7 +6,7 @@
   },
   "rights": "Todos os direitos reservados.",
   "buildLog": {
-    "title": "O diário de desenvolvimento",
+    "title": "O diário de desenvolvimento.",
     "body": "Notas ocasionais sobre o que estamos desenvolvendo, quando há algo que vale a pena compartilhar. {sending, select, available {Sem calendário fixo nem contagens regressivas para lançamentos.} other {A primeira edição está a caminho. Sem calendário fixo nem contagens regressivas para lançamentos.}}"
   },
   "links": {

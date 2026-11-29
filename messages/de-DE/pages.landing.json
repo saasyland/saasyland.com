@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Du weißt, wie man es baut. Du solltest es nur nicht noch einmal bauen müssen.",
-    "p3": "Bau auf Code, den dein Agent nicht kaputtmacht"
+    "p3": "<accent>Bau auf Code, den dein Agent nicht kaputtmacht</accent>."
   },
   "cli": {
     "title": "Wähle deinen Stack. Kopiere einen Befehl.",
@@ -49,7 +49,7 @@
     "nextLabel": "Dann"
   },
   "line": {
-    "title": "Das stabile Fundament",
+    "title": "Das stabile Fundament.",
     "description": "Vier Dinge, die jedes SaaS-Produkt ab dem ersten Tag braucht. Alle funktionieren bereits. Um keines davon musst du dich von Grund auf kümmern.",
     "stations": {
       "auth": {
@@ -70,7 +70,7 @@
     "title": "Entwickelt mit"
   },
   "quality": {
-    "title": "Qualitätskontrolle",
+    "title": "Qualitätskontrolle.",
     "lead": "Was gemergt wird, funktioniert.",
     "consequence": "So kann ein Coding-Agent hier sicher arbeiten. Er darf so schnell schreiben, wie er will: Fehlerhafter Code gelangt nicht nach main. Du erfährst von Problemen im Pull-Request, bevor sie die Produktion erreichen.",
     "cta": "Preise ansehen",
@@ -83,47 +83,47 @@
     "ctaSecondary": "Preise ansehen"
   },
   "manifest": {
-    "title": "Das ist enthalten",
+    "title": "Das ist enthalten.",
     "lead": "{generation, select, available {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. {initCommand} generiert aus demselben Code ein Projekt mit nur den Modulen deiner Wahl, zuerst mit den Optionen, die du im Konfigurator wählen kannst.} other {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. Die Projektgenerierung kommt mit einer späteren Version und wird aus demselben Code ein Projekt schreiben, zuerst mit den Optionen, die du im Konfigurator wählen kannst.}} Keine Erweiterungen, keine kostenpflichtigen Module, kein zweiter Kaufvorgang. Alles ist typisiert, getestet und so lesbar, dass du oder dein Agent ab dem ersten Tag damit arbeiten kann.",
     "items": {
       "auth": {
-        "label": "Authentifizierung",
+        "label": "Authentifizierung.",
         "body": "Better Auth mit E-Mail und Passwort, OAuth, E-Mail-Verifizierung, Passwortzurücksetzung, Zwei-Faktor-Authentifizierung und Nutzerverwaltung für Administratoren – in deiner Datenbank."
       },
       "data": {
-        "label": "Datenbank",
+        "label": "Datenbank.",
         "body": "Drizzle ORM mit Cloudflare D1, durchgehend typisiert. Skripte für Generierung und Migration gibt es für jede Umgebung, dazu Drizzle Studio und Introspektion für die bereitgestellten Datenbanken."
       },
       "billing": {
-        "label": "Abrechnung",
+        "label": "Abrechnung.",
         "body": "Diese Website verkauft über Polar: Checkout, Kundenportal und Webhooks, mit regionalen Preisen und Upgrades zum Differenzbetrag. Die Verwaltung von Produkten und Preismodellen im Adminbereich kommt noch. {billing, select, available {Ein generiertes Projekt hat die Abrechnung integriert, mit dem Anbieter deiner Wahl.} other {Ein generiertes Projekt hat noch keine Abrechnung; sie wird künftig mit dem Anbieter deiner Wahl mitgeneriert.}}"
       },
       "email": {
-        "label": "E-Mail",
+        "label": "E-Mail.",
         "body": "React-Email-Vorlagen, versendet über Resend. Die Authentifizierungsabläufe verschicken ab dem ersten Tag echte E-Mails."
       },
       "admin": {
-        "label": "Adminbereich",
+        "label": "Adminbereich.",
         "body": "{adminSections, number} Bereiche auf dieser Website: {sections}. Der Bereich Produkte listet den aus Polar gelesenen Katalog mit den Verkäufen jedes Produkts; die übrigen arbeiten mit den eigenen Daten der Website. Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen. Erstattungen, Preismodelle, die Blogbearbeitung und der Landingpage-Editor folgen."
       },
       "ui": {
-        "label": "Oberfläche",
+        "label": "Oberfläche.",
         "body": "{uiComponents, plural, one {# Komponente} other {# Komponenten}} mit Tailwind und shadcn/ui, direkt in deinem Repository. Du kannst sie selbst bearbeiten, ohne an eine Paketgrenze zu stoßen."
       },
       "i18n": {
-        "label": "Internationalisierung",
+        "label": "Internationalisierung.",
         "body": "Sprachabhängige Routen mit einem Katalog aus {languages, number} Sprachen, {timezones, number} Zeitzonen, {currencies, number} Währungen und {countries, number} Ländern. Eine Vollständigkeitsprüfung lässt die CI fehlschlagen, wenn eine Übersetzung fehlt."
       },
       "content": {
-        "label": "Inhalt",
+        "label": "Inhalt.",
         "body": "Ein MDX-Blog und eine Dokumentationswebsite mit Fumadocs, in Git gepflegt, indiziert und wie der Rest der Anwendung lokalisiert. Die Bearbeitung im Adminbereich kommt noch."
       },
       "tests": {
-        "label": "Tests",
+        "label": "Tests.",
         "body": "{testFiles, number} Unit-, Integrations- und Komponententestdateien mit einer in CI erzwungenen Abdeckung von {coverageThreshold, number} % für Anweisungen, Verzweigungen, Funktionen und Zeilen sowie {e2eTests, plural, one {# End-to-End-Browsertest} other {# End-to-End-Browsertests}} in {e2eSpecs, plural, one {# Playwright-Suite} other {# Playwright-Suites}}."
       },
       "tooling": {
-        "label": "Entwicklungswerkzeuge",
+        "label": "Entwicklungswerkzeuge.",
         "body": "Vite+, TanStack Start, striktes TypeScript, Zod-Schemas und Rate-Limiting auf D1. Formatierung, Linting und Typprüfung laufen vor jedem Merge."
       }
     }
@@ -140,7 +140,7 @@
   },
   "record": {
     "ariaLabel": "Die Nachweise",
-    "title": "Überprüfe jede Aussage",
+    "title": "Überprüfe jede Aussage.",
     "columns": {
       "claim": "Aussage",
       "evidence": "Wo du es nachprüfst"
@@ -175,19 +175,19 @@
     "inviteCta": "Dein Produkt präsentieren"
   },
   "compare": {
-    "title": "Der Rest des Marktes",
+    "title": "Der Rest des Marktes.",
     "description": "Drei Wege, um ein SaaS-Unternehmen zu gründen, und welche Verpflichtungen sich daraus jeweils ergeben.",
     "options": {
       "free": {
-        "title": "Kostenlose CLI-Grundgerüste",
+        "title": "Kostenlose CLI-Grundgerüste.",
         "body": "Ein Fundament, mehr nicht. Authentifizierung, Abrechnung, Internationalisierung, Tests und Marketingwebsite musst du noch selbst entwickeln. Genau dafür gehen die drei Monate drauf."
       },
       "weekend": {
-        "title": "Vorlagen für Wochenendprojekte",
+        "title": "Vorlagen für Wochenendprojekte.",
         "body": "Schnell zu den ersten {firstRevenue}. Danach verdienen Drittanbieter-APIs an deinem Umsatz mit, und ungetesteter Verbindungscode fällt nachts um zwei aus."
       },
       "heavyweights": {
-        "title": "Umfangreiche Premium-Lösungen",
+        "title": "Umfangreiche Premium-Lösungen.",
         "body": "Umfangreiche Funktionen zu einem entsprechenden Preis. Ohne verbindliche Testabdeckung und ohne jemanden, der dir die gekaufte Architektur erklärt."
       }
     },
@@ -229,13 +229,13 @@
     },
     "close": "Ein Template liefert dir einen Ordner. Hier bekommst du eine Codebasis mit bestandenen Tests, strikten Typen und Anbieterentscheidungen zu deinem Vorteil. Eine Zahlung – danach weder Abonnement noch Gebühren pro Nutzer.",
     "notFor": {
-      "title": "Für wen dies nicht geeignet ist",
+      "title": "Für wen dies nicht geeignet ist.",
       "body": "Wenn du kostenlos lernen möchtest, klone ein Template und leg los. Wenn ein Anbieter deine Authentifizierung betreiben und dir dafür pro Nutzer Geld berechnen soll, kauf lieber das. Dieses Starterkit ist für Menschen, die ihre Codebasis besitzen, vollständig verstehen und auch in drei Jahren noch betreiben wollen."
     },
     "cta": "Preise ansehen"
   },
   "pricing": {
-    "title": "Kaufe es einmal",
+    "title": "Kaufe es einmal.",
     "description": "Starte kostenlos mit dem MIT-lizenzierten Quellcode dieser Website oder bezahle einmal für den Generator: lebenslange Core-Updates und keine Gebühren pro Nutzer. Dieselbe Kostenstruktur, die diese Codebasis auch deinen eigenen Kunden bieten soll.",
     "ledger": {
       "lead": "Du kaufst vor allem deine Zeit zurück.",
@@ -244,7 +244,7 @@
     "otherOptions": "Weitere Möglichkeiten"
   },
   "faq": {
-    "title": "Ehrliche Antworten",
+    "title": "Ehrliche Antworten.",
     "lead": "Die Fragen, die Käufer tatsächlich stellen, vollständig beantwortet. Fehlt deine Frage, schreib uns.",
     "contact": "Frag den Entwickler, der es gebaut hat",
     "contactNote": "{email}. Ein Mensch liest jede Nachricht.",

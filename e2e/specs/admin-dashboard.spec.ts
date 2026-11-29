@@ -216,7 +216,7 @@ for (const path of REMOVED_SCREENS) {
     await new BasePage(page).waitForAppReady()
 
     expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
-    await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.metadata.title })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
   })
 }
 

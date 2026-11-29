@@ -18,9 +18,9 @@ const POLISH = "pl-PL"
 const MISSING = "this-page-does-not-exist"
 
 const COPY = {
-  "en-US": { backHome: enCommon.backHome, title: enNotFound.metadata.title },
-  "pl-PL": { backHome: plCommon.backHome, title: plNotFound.metadata.title },
-} as const satisfies Partial<Record<SupportedLocale, { backHome: string; title: string }>>
+  "en-US": { backHome: enCommon.backHome, heading: enNotFound.title, title: enNotFound.metadata.title },
+  "pl-PL": { backHome: plCommon.backHome, heading: plNotFound.title, title: plNotFound.metadata.title },
+} as const satisfies Partial<Record<SupportedLocale, { backHome: string; heading: string; title: string }>>
 
 const MISSING_PAGES = [
   { locale: "en-US", path: `/${MISSING}` },
@@ -52,7 +52,7 @@ for (const { locale, path } of MISSING_PAGES) {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
     await expect(page.getByRole("banner")).toHaveCount(1)
     await expect(page.getByRole("main")).toHaveCount(1)
-    await expect(page.getByRole("heading", { exact: true, level: 1, name: copy.title })).toBeVisible()
+    await expect(page.getByRole("heading", { exact: true, level: 1, name: copy.heading })).toBeVisible()
     await expect(page.getByRole("link", { name: new RegExp(`^${copy.backHome}$`, "iu") })).toHaveCount(1)
     await expect(page.getByRole("main").getByRole("link", { exact: true, name: copy.backHome })).toHaveAttribute(
       "href",
@@ -80,7 +80,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
 test("has no /premium page any more", async ({ page }) => {
   expect(await visit(page, "/premium")).toBe(HTTP_STATUS.NOT_FOUND)
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.metadata.title })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
 })
 
 test("navigating to a missing page in the browser shows the same page and title", async ({ page }) => {
@@ -90,7 +90,7 @@ test("navigating to a missing page in the browser shows the same page and title"
     window.dispatchEvent(new PopStateEvent("popstate"))
   }, `/${MISSING}`)
 
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.metadata.title })).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
   await expect(page).toHaveTitle(buildTitle({ locale: "en-US", title: enNotFound.metadata.title }))
   await expect(page.getByRole("contentinfo")).toHaveCount(1)
 })

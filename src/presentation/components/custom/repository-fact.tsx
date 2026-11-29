@@ -177,6 +177,14 @@ import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETR
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/lib/github"
+import {
+  CONTROL_ELEMENTS,
+  HEADING_ELEMENTS,
+  HEADING_STYLES,
+  LABEL_STYLE,
+  SENTENCE_ENDINGS,
+  VALUE_ELEMENT,
+} from "~/src/lib/heading-punctuation"
 import { IDLE_FALLBACK_DELAY_MS } from "~/src/lib/idle-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -331,8 +339,12 @@ const FACTS = {
   emailMaxLength: EMAIL_MAX_LENGTH,
   googleCallbackUrl: `https://<host>${oauthCallbackPath(AUTH_PROVIDER.GOOGLE)}`,
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
+  headingElements: HEADING_ELEMENTS,
+  headingStyles: HEADING_STYLES,
   idleFallbackDelayMs: IDLE_FALLBACK_DELAY_MS,
   illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,
+  labelElements: CONTROL_ELEMENTS,
+  labelStyle: LABEL_STYLE,
   lessonDescriptionMaxLength: LESSON_DESCRIPTION_MAX_LENGTH,
   lessonFormats: LESSON_FORMATS,
   lessonKeyMomentsMaxItems: LESSON_KEY_MOMENTS_MAX_ITEMS,
@@ -417,6 +429,7 @@ const FACTS = {
       .filter((action) => !moduleTables.checkedPermissions.includes(`${resource}.${action}`))
       .map((action) => `${resource}: ["${action}"]`),
   ),
+  valueElement: VALUE_ELEMENT,
   verificationPollSeconds: VERIFICATION_POLL_MS / MILLISECONDS_PER_SECOND,
   videoKeyframeSeconds: KEYFRAME_SECONDS,
   videoLibraryPageSize: VIDEO_LIBRARY_PAGE_SIZE,
@@ -488,6 +501,15 @@ const TABLES = {
   permissionChecks: moduleTables.permissions,
   pppTiers: PPP_TIERS.map(({ countries, multiplier }) => [multiplier, countries] as const),
   seededAccounts,
+  sentenceEndings: [...new Set(Object.values(SENTENCE_ENDINGS))].map(
+    (endings) =>
+      [
+        I18N.SUPPORTED_LOCALES.filter((locale) => SENTENCE_ENDINGS[locale] === endings),
+        endings.statement,
+        endings.question,
+        endings.exclamation,
+      ] as const,
+  ),
   skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   toBuildFlowGaps: flowTables.toBuild.map(

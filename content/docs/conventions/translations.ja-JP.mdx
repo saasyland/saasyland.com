@@ -75,6 +75,23 @@ const t = useTranslations("pages.admin.courses.form")
 
 `scripts/check-content.ts` は、同じルールをすべてのブログ記事に適用します。対象はコードと表の区切り行を除く部分で、改行はページ上でスペースとして表示されるため、スペースとして扱います。ドキュメントのページと変更履歴のエントリーは、フランス語のテキストを見直すまで対象外のため、これらの記号の前に通常のスペースが残っているものもあります。
 
+## 見出し [#headings]
+
+マーケティングページの見出しとカードのタイトルは、すべて文として終えます。ふつうは句点で終え、見出しが問いかけや感嘆である場合は疑問符か感嘆符で終えます。記号はロケールのものを使います。
+
+<RepositoryTable name="sentenceEndings" columns={["ロケール", "句点", "疑問符", "感嘆符"]} />
+
+マーケティングページとは、ランディングページ、`_site._marketing` 配下のほかのルート（法的ページ、ライセンス、アフィリエイトプログラム、撤回フォーム、ニュースレターのページ、コースのカタログなど）、そして `src/router.tsx` が描画するエラーページとページが見つからない場合のページです。`metadata.title` のブラウザーのタイトル、アイブロウなどのラベル、リンクやボタン、メニューの項目、列の見出し、フォームのラベル、バッジ、そして料金カードにあるプランの `name` のような名前は、句点や感嘆符で終えません。ドキュメント、ブログ、著者ページ、コースとレッスンのページの見出しも同じです。これらのページはリファレンスの文章の慣例に従い、このページと同じく句点を付けません。疑問文は疑問符を残します。フランス語では、疑問符と感嘆符の前に[ノーブレークスペース](#no-break-spaces)を置きます。
+
+`scripts/check-i18n.ts` は、見出しをキーではなく、描画される場所から見つけます。翻訳関数の呼び出しごとに、メッセージを表示する JSX 要素まで、変数、条件式、コンポーネントの props、コンポーネントが包む `children` をたどります。そのため、`ContentPage` に渡す `title={t("title")}` は、`ContentPage` が描画する `h1` として数えます。判定を決める要素のうち、最も近いものが優先されます。
+
+- <RepositoryFact name="labelStyle" /> のスタイルが付いた要素は、ラベルを含みます。
+- <RepositoryFact name="headingElements" /> のいずれか、または <RepositoryFact name="headingStyles" /> のいずれかで組んだ
+  <RepositoryFact name="valueElement" /> 以外の要素は、見出しを含みます。
+- どちらもない場合、<RepositoryFact name="labelElements" /> のいずれかの中にあるメッセージはラベルで、それ以外のメッセージは本文として書き手に任せます。
+
+次に、`_site._marketing` 配下のルートと `src/router.tsx`、そしてブログ、著者、コース、レッスン、ドキュメントのルートから、各ルートが描画するコンポーネントをたどります。そのため、コンポーネントはそれを表示するページの側で数えます。`locked-lesson.tsx` の `UnlockLink` はコースのカタログにあり、同じファイルの `LockedLesson` はレッスンのページにしかありません。チェックは、ロケールの記号で終わらないマーケティングページの見出しと、句点か感嘆符で終わるラベル、ブラウザーのタイトル、名前、リファレンスの見出しを不合格にします。ある場所では見出しとして、別の場所ではタイトルやラベルとして表示する文言は、2 つのメッセージに分けます。ページが見つからない場合のページは `errors.not-found.title` を描画し、ブラウザーのタブには `errors.not-found.metadata.title` が表示されます。
+
 ## 数値は手入力せず計測する
 
 テストファイル、Playwright のスイート、UI コンポーネント、国、通貨など、リポジトリ内の何かの数を文言に手入力することはありません。`scripts/repository-facts.ts` がビルド時にそれらを計測して `virtual:repository-facts` モジュールとして提供し、`src/lib/repository-facts.ts` がそれらを `REPOSITORY_FACTS` としてエクスポートします。カタログの件数は、それを翻訳するメッセージファイルからではなく、必ずその定数（`COUNTRIES`、`CURRENCY_CODES`、`TIMEZONES`、`ADMIN_NAVIGATION`）から取得します。ランディングページの文言は、メッセージに `"{testFiles, number} test files"` を含めた `t("body", REPOSITORY_FACTS)` のようにそれらを埋め込み、MDX では `<RepositoryFact name="testFiles" />` で数値を 1 つ描画します。新しい数値に言及する場合は、まずそのプラグインで計測してください。アフィリエイトの報酬率のように、計測するのではなくビジネスとして決める数値は、`src/data` で一度だけ宣言し（`src/data/affiliates.ts` の `AFFILIATE_TERMS`）、同じ方法で埋め込みます。価格も同じルールに従います。`src/data/license.ts` の `TIER_PRICES` と `src/data/marketing.ts` の `CONSULTING_HOURLY_RATE` は、メッセージには `{price}`、MDX には `<TierPrice tier="core" />` として渡り、連絡先のアドレスは `src/presentation/branding/index.ts` の `CONTACT_EMAIL` から `{email}` としてメッセージに渡ります。`LICENSE_ACTIVATION_LIMITS` の端末の上限は、プランのカードの `machines` メッセージには `{limit}`、MDX には `<ActivationLimit tier="core" />` として渡ります。コンポーネントは `REPOSITORY_FACTS` を直接読みます。品質セクションのテスト実行の表示は、`REPOSITORY_FACTS.testFiles` を使って `Test Files` を出力します。これは Vitest の `include` パターンに一致するファイルの数です。個々のテストの件数のように、スイートを実行しなければ得られない数値は表示しません。

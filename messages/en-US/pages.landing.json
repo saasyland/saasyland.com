@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "You know how to build it. You just shouldn’t have to.",
-    "p3": "Build on code your agent can’t break"
+    "p3": "<accent>Build on code your agent can’t break</accent>."
   },
   "cli": {
     "title": "Pick your stack. Copy one command.",
@@ -49,7 +49,7 @@
     "nextLabel": "Then"
   },
   "line": {
-    "title": "The strong foundation",
+    "title": "The strong foundation.",
     "description": "Four things every SaaS needs on day one. Every one of them already runs, and every one of them is work you are not doing.",
     "stations": {
       "auth": {
@@ -70,7 +70,7 @@
     "title": "Engineered with"
   },
   "quality": {
-    "title": "Quality control",
+    "title": "Quality control.",
     "lead": "If it merges, it works.",
     "consequence": "Which is what makes an agent safe to run here. It can write as fast as it likes; nothing it breaks reaches main, and you find out at the pull request instead of in production.",
     "cta": "See what it costs",
@@ -83,47 +83,47 @@
     "ctaSecondary": "See what it costs"
   },
   "manifest": {
-    "title": "What is in the box",
+    "title": "What is in the box.",
     "lead": "{generation, select, available {Everything below runs in this site’s public source today, and the counts are measured there. {initCommand} generates a project from the same code, with only the modules you choose, starting with the options you can pick in the configurator.} other {Everything below runs in this site’s public source today, and the counts are measured there. Project generation, which arrives in a later release, will write a project from the same code, starting with the options you can pick in the configurator.}} No add-ons, no paid modules, no second checkout. All of it typed, tested and readable enough that you or your agent can work in it on day one.",
     "items": {
       "auth": {
-        "label": "Authentication",
+        "label": "Authentication.",
         "body": "Better Auth with email and password, OAuth, email verification, password reset, two-factor and admin user management, running on your database."
       },
       "data": {
-        "label": "Database",
+        "label": "Database.",
         "body": "Drizzle ORM against Cloudflare D1, typed end to end, with generate and migrate scripts for every environment, plus Drizzle Studio and introspection for the deployed databases."
       },
       "billing": {
-        "label": "Billing",
+        "label": "Billing.",
         "body": "This site sells through Polar: checkout, the customer portal and webhooks, with regional prices and upgrades for the difference. Managing products and pricing models from the admin is arriving. {billing, select, available {A generated project has billing wired in, with the provider you choose.} other {A generated project has no billing yet: generating it, with the provider you choose, is arriving.}}"
       },
       "email": {
-        "label": "Email",
+        "label": "Email.",
         "body": "React Email templates delivered through Resend, with the authentication flows already sending real mail on day one."
       },
       "admin": {
-        "label": "Admin console",
+        "label": "Admin console.",
         "body": "{adminSections, number} sections on this site: {sections}. Products lists the catalogue read from Polar with each product’s sales, and the others work on the site’s own data. A generated project’s admin console has the dashboard, users and settings. Refunds, pricing models, blog editing and the landing page editor are arriving."
       },
       "ui": {
-        "label": "Interface",
+        "label": "Interface.",
         "body": "{uiComponents, plural, one {# component} other {# components}} on Tailwind and shadcn/ui, sitting in your repository rather than behind a package boundary you cannot edit."
       },
       "i18n": {
-        "label": "Internationalization",
+        "label": "Internationalization.",
         "body": "Locale routing over a {languages, number}-language catalogue, {timezones, number} timezones, {currencies, number} currencies and {countries, number} countries, plus a parity check that fails CI on a missing translation."
       },
       "content": {
-        "label": "Content",
+        "label": "Content.",
         "body": "An MDX blog and a documentation site on Fumadocs, kept in Git, indexed and localized like the rest of the app. Editing them from the admin is arriving."
       },
       "tests": {
-        "label": "Tests",
+        "label": "Tests.",
         "body": "{testFiles, number} unit, integration and component test files with {coverageThreshold, number}% statement, branch, function and line coverage enforced as a gate in CI, and {e2eTests, plural, one {# end-to-end browser test} other {# end-to-end browser tests}} in {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}}."
       },
       "tooling": {
-        "label": "Tooling",
+        "label": "Tooling.",
         "body": "Vite+, TanStack Start, strict TypeScript, Zod schemas, rate limiting on D1, and a formatter, linter and type check that all run before anything merges."
       }
     }
@@ -140,7 +140,7 @@
   },
   "record": {
     "ariaLabel": "The record",
-    "title": "Check every claim",
+    "title": "Check every claim.",
     "columns": {
       "claim": "Claim",
       "evidence": "Where to check it"
@@ -175,19 +175,19 @@
     "inviteCta": "Get your product featured"
   },
   "compare": {
-    "title": "The rest of the market",
+    "title": "The rest of the market.",
     "description": "Three ways to start a SaaS, and what each one leaves you owing.",
     "options": {
       "free": {
-        "title": "Free CLI scaffolds",
+        "title": "Free CLI scaffolds.",
         "body": "A real foundation and nothing else. Auth, billing, i18n, tests and a marketing site are all still yours to build, and they are the three months."
       },
       "weekend": {
-        "title": "Weekend boilerplates",
+        "title": "Weekend boilerplates.",
         "body": "Fast to your first {firstRevenue}. Then the third-party APIs start charging rent on your revenue, and the untested glue code starts failing at 2 a.m."
       },
       "heavyweights": {
-        "title": "Premium heavyweights",
+        "title": "Premium heavyweights.",
         "body": "Serious capability at a serious price. No coverage gate, and no one explaining the architecture you just bought."
       }
     },
@@ -229,13 +229,13 @@
     },
     "close": "A template gets you a folder. This gets you a codebase with the tests already green, the types already strict and every vendor decision already made in your favour. One payment, with no subscription or per-user fees after it.",
     "notFor": {
-      "title": "Who this is not for",
+      "title": "Who this is not for.",
       "body": "If you want something free to learn on, clone a template and enjoy it. If you want someone else to run your auth and bill you per user for the privilege, buy that instead. This is for people who intend to own the codebase, read all of it, and still be running it in three years."
     },
     "cta": "See what it costs"
   },
   "pricing": {
-    "title": "Buy it once",
+    "title": "Buy it once.",
     "description": "Start free from this site’s MIT source, or pay once for the generator: lifetime core updates and no per-user fees. The same economics this codebase is built to give your own customers.",
     "ledger": {
       "lead": "You are not buying code. You are buying back the calendar.",
@@ -244,7 +244,7 @@
     "otherOptions": "Other options"
   },
   "faq": {
-    "title": "Straight answers",
+    "title": "Straight answers.",
     "lead": "The questions buyers actually ask, answered in full. If yours is not here, send it over.",
     "contact": "Ask the engineer who built it",
     "contactNote": "{email}. One person reads it.",

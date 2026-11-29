@@ -769,5 +769,5 @@ test("a user who does not exist answers 404 with the not-found page and its titl
   expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
   await expect(page).toHaveTitle(buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }))
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", ROBOTS.NOINDEX)
-  await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.metadata.title })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
 })

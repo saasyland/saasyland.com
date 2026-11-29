@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Sabes cómo construirlo. No deberías tener que hacerlo otra vez.",
-    "p3": "Construye sobre código que tu agente no puede romper"
+    "p3": "<accent>Construye sobre código que tu agente no puede romper</accent>."
   },
   "cli": {
     "title": "Elige tu stack. Copia un comando.",
@@ -49,7 +49,7 @@
     "nextLabel": "Después"
   },
   "line": {
-    "title": "Una base sólida",
+    "title": "Una base sólida.",
     "description": "Cuatro cosas que todo SaaS necesita desde el primer día. Todas funcionan ya y todas son trabajo que no tienes que hacer.",
     "stations": {
       "auth": {
@@ -70,7 +70,7 @@
     "title": "Desarrollado con"
   },
   "quality": {
-    "title": "Control de calidad",
+    "title": "Control de calidad.",
     "lead": "Si se integra, funciona.",
     "consequence": "Por eso aquí puedes poner a trabajar a un agente sin riesgo. Puede escribir tan rápido como quiera: el código que rompa algo no llega a main. Te enteras en la pull request, antes de que el problema llegue a producción.",
     "cta": "Ver precios",
@@ -83,47 +83,47 @@
     "ctaSecondary": "Ver precios"
   },
   "manifest": {
-    "title": "Qué incluye",
+    "title": "Qué incluye.",
     "lead": "{generation, select, available {Todo lo que sigue funciona hoy en el código público de esta web, y las cifras se miden ahí. {initCommand} genera un proyecto a partir del mismo código, solo con los módulos que decidas y, para empezar, con las opciones que puedes elegir en el configurador.} other {Todo lo que sigue funciona hoy en el código público de esta web, y las cifras se miden ahí. La generación de proyectos llega en una versión posterior y escribirá un proyecto a partir del mismo código, primero con las opciones que puedes elegir en el configurador.}} Sin complementos, sin módulos de pago, sin una segunda compra. Todo está tipado, probado y es lo bastante legible como para que cualquiera, tú o tu agente, pueda trabajar con ello desde el primer día.",
     "items": {
       "auth": {
-        "label": "Autenticación",
+        "label": "Autenticación.",
         "body": "Better Auth con correo y contraseña, OAuth, verificación de correo, restablecimiento de contraseña, autenticación de dos factores y gestión de usuarios para administradores, sobre tu propia base de datos."
       },
       "data": {
-        "label": "Base de datos",
+        "label": "Base de datos.",
         "body": "Drizzle ORM con Cloudflare D1, tipado de principio a fin. Incluye scripts de generación y migración para cada entorno, además de Drizzle Studio e introspección para las bases de datos desplegadas."
       },
       "billing": {
-        "label": "Facturación",
+        "label": "Facturación.",
         "body": "Este sitio vende a través de Polar: página de pago, portal de clientes y webhooks, con precios regionales y cambio a un paquete superior pagando la diferencia. La gestión de productos y modelos de precios desde la consola de administración está en camino. {billing, select, available {Un proyecto generado incluye la facturación integrada, con el proveedor que elijas.} other {Un proyecto generado aún no incluye facturación: generarla con el proveedor que elijas está en camino.}}"
       },
       "email": {
-        "label": "Correo electrónico",
+        "label": "Correo electrónico.",
         "body": "Plantillas de React Email enviadas mediante Resend, con flujos de autenticación que mandan correos reales desde el primer día."
       },
       "admin": {
-        "label": "Consola de administración",
+        "label": "Consola de administración.",
         "body": "{adminSections, number} secciones en este sitio: {sections}. Productos muestra el catálogo de Polar con las ventas de cada producto, y las demás funcionan con los datos del propio sitio. La consola de administración de un proyecto generado tiene el panel de control, los usuarios y los ajustes. Los reembolsos, los modelos de precios, la edición del blog y el editor de la página de inicio están en camino."
       },
       "ui": {
-        "label": "Interfaz",
+        "label": "Interfaz.",
         "body": "{uiComponents, plural, one {# componente} other {# componentes}} con Tailwind y shadcn/ui, dentro de tu repositorio y disponibles para editar, sin depender de un paquete que no puedes modificar."
       },
       "i18n": {
-        "label": "Internacionalización",
+        "label": "Internacionalización.",
         "body": "Rutas por idioma con un catálogo de {languages, number} idiomas, {timezones, number} zonas horarias, {currencies, number} monedas y {countries, number} países. Una comprobación de integridad hace fallar la CI si falta una traducción."
       },
       "content": {
-        "label": "Contenido",
+        "label": "Contenido.",
         "body": "Un blog MDX y una web de documentación con Fumadocs, guardados en Git, indexados y localizados como el resto de la aplicación. La edición desde la consola de administración está en camino."
       },
       "tests": {
-        "label": "Pruebas",
+        "label": "Pruebas.",
         "body": "{testFiles, number} archivos de pruebas unitarias, de integración y de componentes con una cobertura del {coverageThreshold, number} % de instrucciones, ramas, funciones y líneas, exigida en la CI, y {e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}} en {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}."
       },
       "tooling": {
-        "label": "Herramientas de desarrollo",
+        "label": "Herramientas de desarrollo.",
         "body": "Vite+, TanStack Start, TypeScript estricto, esquemas Zod y limitación de solicitudes en D1. El formateador, el linter y la comprobación de tipos se ejecutan antes de cada integración."
       }
     }
@@ -140,7 +140,7 @@
   },
   "record": {
     "ariaLabel": "Datos verificables",
-    "title": "Verifica cada afirmación",
+    "title": "Verifica cada afirmación.",
     "columns": {
       "claim": "Afirmación",
       "evidence": "Dónde verificarlo"
@@ -175,19 +175,19 @@
     "inviteCta": "Añade tu producto"
   },
   "compare": {
-    "title": "El resto del mercado",
+    "title": "El resto del mercado.",
     "description": "Tres formas de empezar un SaaS y lo que cada una te deja a deber.",
     "options": {
       "free": {
-        "title": "Generadores CLI gratuitos",
+        "title": "Generadores CLI gratuitos.",
         "body": "Una base real y nada más. Todavía tienes que construir la autenticación, la facturación, la internacionalización, las pruebas y la web de marketing. Ahí están esos tres meses."
       },
       "weekend": {
-        "title": "Plantillas de fin de semana",
+        "title": "Plantillas de fin de semana.",
         "body": "Rápido hasta tus primeros {firstRevenue}. Después, las API de terceros empiezan a llevarse una parte de tus ingresos y el código de integración sin pruebas empieza a fallar a las dos de la madrugada."
       },
       "heavyweights": {
-        "title": "Pesos pesados prémium",
+        "title": "Pesos pesados prémium.",
         "body": "Mucha capacidad, a un precio a la altura. Sin control de cobertura y sin nadie que te explique la arquitectura que acabas de comprar."
       }
     },
@@ -229,13 +229,13 @@
     },
     "close": "Una plantilla te da una carpeta. Esto te da una base de código con las pruebas ya en verde, los tipos ya estrictos y todas las decisiones sobre proveedores ya tomadas a tu favor. Un pago y, después, ni suscripción ni tarifas por usuario.",
     "notFor": {
-      "title": "Para quién no es",
+      "title": "Para quién no es.",
       "body": "Si quieres algo gratuito para aprender, clona una plantilla y disfrútala. Si prefieres que otro gestione la autenticación y te cobre por usuario, elige ese servicio. Esto es para quienes quieren tener su propia base de código, leerla entera y seguir utilizándola dentro de tres años."
     },
     "cta": "Ver precios"
   },
   "pricing": {
-    "title": "Cómpralo una vez",
+    "title": "Cómpralo una vez.",
     "description": "Empieza gratis con el código fuente MIT de este sitio o paga una sola vez por el generador: actualizaciones de por vida del núcleo y ninguna tarifa por usuario. La misma estructura de costes que esta base de código busca ofrecer a tus clientes.",
     "ledger": {
       "lead": "No compras código: recuperas tu tiempo.",
@@ -244,7 +244,7 @@
     "otherOptions": "Otras opciones"
   },
   "faq": {
-    "title": "Respuestas directas",
+    "title": "Respuestas directas.",
     "lead": "Respuestas completas a las preguntas que los compradores hacen de verdad. Si falta la tuya, escríbenos.",
     "contact": "Pregúntale al ingeniero que lo construyó",
     "contactNote": "{email}. Lo lee una sola persona.",

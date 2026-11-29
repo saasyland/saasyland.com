@@ -155,6 +155,8 @@ export const childNodes = (node: ESTree.Node): [string, ESTree.Node][] =>
     return values.filter((child) => isNode(child)).map((child): [string, ESTree.Node] => [key, child])
   })
 
+export const isIntrinsicElement = (name: string): boolean => INTRINSIC_ELEMENT.test(name)
+
 export const nameOf = (node: ESTree.ModuleExportName): string => (node.type === "Literal" ? node.value : node.name)
 
 export const resolveSourceFile = (from: string, specifier: string, files: ReadonlySet<string>): string | undefined => {
@@ -386,7 +388,7 @@ const VISITORS: Readonly<Record<Exclude<Role, "skip">, (walk: Walk, node: ESTree
     visitChildren(walk, node, { binding: true, scopes })
   },
   jsxName: (walk, node, scopes) => {
-    if (node.type !== "JSXIdentifier" || !INTRINSIC_ELEMENT.test(node.name)) {
+    if (node.type !== "JSXIdentifier" || !isIntrinsicElement(node.name)) {
       visitJsxObject(walk, node, scopes)
     }
   },

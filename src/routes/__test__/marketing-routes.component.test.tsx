@@ -223,7 +223,7 @@ describe("public route content", () => {
   it("answers an unknown path with the not-found page between the site header and footer, kept out of search results", async () => {
     const router = await renderRoute("/no/such/page")
 
-    expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.metadata.title })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
     expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()
     expect(screen.getByRole("link", { name: commonMessages.backHome })).toHaveAttribute("href", "/")
     expect(screen.getByRole("navigation", { name: componentsNavigationMessages.ariaLabel })).toBeVisible()

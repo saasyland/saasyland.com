@@ -77,6 +77,8 @@ const ADMIN_SECTION_NAMES = new Intl.ListFormat(I18N.DEFAULT_LOCALE).format(
 
 const FAQ_QUESTIONS = new Map(Object.entries(faqFacts.items).map(([id, { question }]) => [id, question]))
 
+const TAGS = /<\/?\w+>/gu
+
 const withFacts = (message: string): string =>
   createTranslator({ locale: "en-US", messages: { message } })("message", {
     ...REPOSITORY_FACTS,
@@ -440,7 +442,7 @@ describe("marketing content and purchase links", () => {
         <StackSection />
       </>,
     )
-    expect(screen.getByRole("link", { name: withFacts(english.manifesto.p3) })).toHaveAttribute("href", "#pricing")
+    expect(screen.getByRole("link", { name: english.manifesto.p3.replaceAll(TAGS, "") })).toHaveAttribute("href", "#pricing")
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).some((link) => link.getAttribute("href") === "#cli")).toBe(true)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
     expect(screen.getByText(withFacts(english.gate.assurance))).toBeVisible()

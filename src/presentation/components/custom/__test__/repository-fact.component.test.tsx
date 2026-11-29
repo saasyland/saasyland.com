@@ -298,6 +298,17 @@ describe("RepositoryTable", () => {
     ])
   })
 
+  it("prints the sentence-final marks of each group of locales that share them", () => {
+    const columns = ["Locales", "Statement", "Question", "Exclamation"]
+
+    renderInLocale("en-US", <RepositoryTable columns={columns} name="sentenceEndings" />)
+
+    expect(tableRows().slice(1)).toEqual([
+      [englishList(I18N.SUPPORTED_LOCALES.filter((locale) => locale !== "ja-JP")), ".", "?", "!"],
+      ["ja-JP", "。", "？", "！"],
+    ])
+  })
+
   it("prints the form of address of every translated locale with the forms its check rejects", () => {
     const columns = [
       "Locale",

@@ -3,44 +3,44 @@
     "title": "Rückerstattungen",
     "description": "Wann SaaSy Land einen Kauf erstattet, wie das Widerrufsrecht gilt und was eine Erstattung oder Rückbuchung für deine Lizenz bedeutet."
   },
-  "title": "Rückerstattungen",
+  "title": "Rückerstattungen.",
   "lastUpdated": "Zuletzt aktualisiert am 23. November 2026",
   "description": "Wann SaaSy Land einen Kauf erstattet, wie das Widerrufsrecht gilt und was eine Erstattung oder Rückbuchung für deine Lizenz bedeutet.",
   "sections": {
     "beforeUse": {
-      "title": "Volle Erstattung vor der ersten Nutzung",
+      "title": "Volle Erstattung vor der ersten Nutzung.",
       "body": "Innerhalb von {days} Tagen nach deinem Kauf bekommst du eine volle Erstattung, solange du ihn nicht genutzt hast: Die CLI hat mit deinem Lizenzschlüssel noch keine Vorlagen heruntergeladen, um ein Projekt zu generieren, und du hast noch keine kostenpflichtige Lektion geöffnet. Sende eine E-Mail an {email}; eine Begründung ist nicht nötig. Das Anmelden, das Ansehen deines Schlüssels und seine Aktivierung auf einem Gerät gelten nicht als Nutzung."
     },
     "afterUse": {
-      "title": "Nach der ersten Nutzung",
+      "title": "Nach der ersten Nutzung.",
       "body": "Generierter Code und geöffnete Lektionen lassen sich nicht zurückgeben. Sobald du ein Projekt generiert oder eine kostenpflichtige Lektion geöffnet hast oder nach Ablauf von {days} Tagen, erstatten wir einen Kauf deshalb nicht, nur weil du es dir anders überlegt hast. Wenn etwas, das du gekauft hast, fehlt, fehlerhaft ist oder nicht der Beschreibung entspricht, schreib uns: Wir beheben das Problem oder erstatten dir den Betrag, soweit dir das Gesetz diesen Rechtsbehelf einräumt."
     },
     "withdrawal": {
-      "title": "Dein Widerrufsrecht",
+      "title": "Dein Widerrufsrecht.",
       "body": "Soweit dir das Gesetz ein Widerrufsrecht einräumt, etwa die {days}-tägige Frist für Verbraucher in der EU, erlischt es bei digitalen Inhalten, sobald die Bereitstellung beginnt, wenn du die sofortige Bereitstellung verlangt und zur Kenntnis genommen hast, dass du das Recht dadurch verlierst. Auf der Zahlungsseite von Polar tust du vor dem Bezahlen beides, indem du ein Kästchen ankreuzt, und die Bereitstellung beginnt mit der Ausstellung deines Lizenzschlüssels direkt nach der Zahlung. Wir bestätigen dein Verlangen und deine Kenntnisnahme nach dem Kauf per E-Mail, also auf einem dauerhaften Datenträger. Haben wir sie nicht eingeholt oder nicht bestätigt, besteht dein Widerrufsrecht für die vollen {days} Tage."
     },
     "withdrawalFunction": {
-      "title": "Online widerrufen",
+      "title": "Online widerrufen.",
       "body": "Du kannst dein Widerrufsrecht online über <withdrawal>Vertrag widerrufen</withdrawal> ausüben, verlinkt im Fußbereich jeder Seite und auf der Lizenzseite deines Kontos. Gib deinen Namen, die E-Mail-Adresse für die Eingangsbestätigung und deine Bestellnummer an, die bereits ausgefüllt sind, wenn du angemeldet bist, und klicke auf „Widerruf bestätigen“. Wir senden dir dann unverzüglich eine Eingangsbestätigung über den Widerruf per E-Mail, einschließlich seines Inhalts sowie des Datums und der Uhrzeit seiner Abgabe. Ein Widerruf, den du vor Ablauf der {days}-tägigen Frist abgibst, ist rechtzeitig. Du kannst auch widerrufen, indem du an {email} schreibst."
     },
     "usage": {
-      "title": "Woran wir erkennen, ob ein Kauf genutzt wurde",
+      "title": "Woran wir erkennen, ob ein Kauf genutzt wurde.",
       "body": "Unser Lizenzserver zeichnet auf, wann dein Schlüssel zum ersten Mal auf einem Gerät aktiviert wird und wann die CLI zum ersten Mal Vorlagen damit herunterlädt, und unsere Website zeichnet auf, wann du zum ersten Mal eine kostenpflichtige Lektion öffnest und welche. Nach diesen Aufzeichnungen richtet sich, ob ein Kauf genutzt wurde. Wir können sie zusammen mit deiner Bestätigung im Checkout an Polar weitergeben, um eine Erstattungsanfrage zu beantworten oder zu einer Zahlungsstreitigkeit Stellung zu nehmen."
     },
     "request": {
-      "title": "So beantragst du eine Erstattung",
+      "title": "So beantragst du eine Erstattung.",
       "body": "Schreibe von der beim Kauf verwendeten Adresse an {email}. Gib, sofern vorhanden, die Bestellnummer an und teile uns mit, dass du eine Erstattung wünschst. Wir ermitteln die Bestellung und bestätigen die nächsten Schritte. Ein besonderes Formular ist nicht erforderlich."
     },
     "processing": {
-      "title": "So werden Erstattungen ausgezahlt",
+      "title": "So werden Erstattungen ausgezahlt.",
       "body": "Genehmigte Erstattungen werden über Polar auf die ursprüngliche Zahlungsmethode ausgezahlt, in Höhe des gezahlten Betrags und in der ursprünglichen Währung. Die Bearbeitungszeiten variieren. Eine Erstattung beendet die kommerzielle Lizenz für diesen Kauf: Der Lizenzschlüssel wird ungültig, und das Recht, damit generierte Anwendungen zu nutzen, endet, wie die kommerzielle Lizenz erklärt. Rechte aus der MIT-Lizenz des öffentlichen Codes und zwingende Verbraucherrechte bleiben unberührt."
     },
     "chargebacks": {
-      "title": "Rückbuchungen",
+      "title": "Rückbuchungen.",
       "body": "Bitte schreib uns, bevor du eine Zahlung bei deiner Bank oder deinem Kartenaussteller anfechtest; wir beantworten jede Anfrage. Eine Rückbuchung wirkt wie eine Erstattung: Der Lizenzschlüssel wird ungültig, und die Lizenz endet. Bei Zahlungsstreitigkeiten nehmen wir mit der Bestellung, deiner Bestätigung im Checkout und den Aufzeichnungen zur Bereitstellung Stellung."
     },
     "freeServices": {
-      "title": "Kostenlose Dienste",
+      "title": "Kostenlose Dienste.",
       "body": "Die Kontoerstellung und die Newsletteranmeldung lösen für sich genommen keine Zahlung aus; deshalb gibt es hierfür nichts zu erstatten. Für separat erworbene Dienste Dritter gelten die Erstattungsbedingungen der jeweiligen Anbieter."
     }
   }

@@ -3,12 +3,12 @@
     "title": "Einen Vertrag widerrufen",
     "description": "Widerrufe einen Kauf bei SaaSy Land online und erhalte eine Eingangsbestätigung per E-Mail."
   },
-  "title": "Einen Vertrag widerrufen",
+  "title": "Einen Vertrag widerrufen.",
   "description": "Teile uns hier mit, dass du einen Vertrag widerrufst, den du auf dieser Website mit SaaSy Land geschlossen hast, etwa den Kauf einer Lizenz. Du musst keine Gründe angeben.",
   "rights": "Verbraucher in der EU können innerhalb von {days} Tagen nach dem Kauf widerrufen. Bei digitalen Inhalten erlischt das Widerrufsrecht, sobald die Bereitstellung beginnt, wenn du die sofortige Bereitstellung verlangt und zur Kenntnis genommen hast, dass du das Recht dadurch verlierst; beides tust du mit dem Kästchen auf der Zahlungsseite von Polar. Innerhalb derselben {days} Tage erstatten wir einen Kauf vor seiner ersten Nutzung außerdem vollständig. Eine Widerrufserklärung kannst du in jedem Fall senden: Wir prüfen die Bestellung und antworten dir. Die <refunds>Erstattungsbedingungen</refunds> erklären die Einzelheiten.",
   "account": "Angemeldet? Auf deiner <license>Lizenzseite</license> sind deine Angaben bereits ausgefüllt.",
   "form": {
-    "title": "Online-Widerrufserklärung",
+    "title": "Online-Widerrufserklärung.",
     "statement": "Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über den unten angegebenen Kauf.",
     "name": "Dein Name",
     "email": "E-Mail für die Eingangsbestätigung",
@@ -18,7 +18,7 @@
     "confirm": "Widerruf bestätigen"
   },
   "receipt": {
-    "title": "Wir haben deinen Widerruf erhalten",
+    "title": "Wir haben deinen Widerruf erhalten.",
     "submittedAt": "Wir haben deine Widerrufserklärung am {submittedAt} erhalten.",
     "acknowledged": "Die Eingangsbestätigung mit dieser Erklärung sowie Datum und Uhrzeit ihrer Abgabe haben wir per E-Mail an {email} gesendet.",
     "unacknowledged": "Die Eingangsbestätigung konnten wir noch nicht per E-Mail senden. Wir schicken sie an {email}.",

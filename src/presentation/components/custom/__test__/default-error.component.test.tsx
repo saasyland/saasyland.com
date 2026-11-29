@@ -112,7 +112,7 @@ it.each(["root", "loader", "render"] as const)(
   async (failure) => {
     const { error, load, log } = renderFailure(failure)
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong")
-    expect(screen.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeVisible()
+    expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeVisible()
     expect(screen.queryByRole("main")).not.toBeInTheDocument()
     expect(screen.getByRole("alert")).not.toHaveTextContent(error.message)
     expect(log).toHaveBeenCalledWith(error)

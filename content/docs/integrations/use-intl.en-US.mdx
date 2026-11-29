@@ -58,7 +58,7 @@ A component calls `useTranslations` exactly once and names the translator `t`. i
 
 `bun run check:i18n` runs the first two of these scripts and `bun run check:content` the third, and `bun run check` runs both:
 
-- `scripts/check-i18n.ts`: key parity with `en-US` and scoped resolution of static keys.
+- `scripts/check-i18n.ts`: key parity with `en-US`, scoped resolution of static keys and the closing punctuation of headings and labels.
 - `scripts/check-message-formats.ts`: every message parses as ICU and keeps its arguments, rich-text tags, file paths and commands, with no Markdown backticks and no [form of address](/docs/conventions/translations#one-form-of-address) that its locale does not use.
 - `scripts/check-content.ts`: docs and blog files, navigation, code examples, inline code, components, links and tables match across locales, and their prose addresses the reader in the locale's form.
 

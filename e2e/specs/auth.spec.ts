@@ -5,6 +5,7 @@ import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
 import authErrorMessages from "../../messages/en-US/auth.errors.json" with { type: "json" }
+import globalErrorMessages from "../../messages/en-US/errors.global.json" with { type: "json" }
 import resetPasswordMessages from "../../messages/en-US/pages.auth.reset-password.json" with { type: "json" }
 import verifyEmailMessages from "../../messages/en-US/pages.auth.verify-email.json" with { type: "json" }
 import {
@@ -115,7 +116,7 @@ test.describe("auth", () => {
       await expect(page).toHaveURL(/\/$/u)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await appPage.waitForAppReady()
-      await expect(page.getByText("Something went wrong", { exact: true })).toHaveCount(0)
+      await expect(page.getByText(globalErrorMessages.title, { exact: true })).toHaveCount(0)
       expect(errors).toEqual([])
     })
   }

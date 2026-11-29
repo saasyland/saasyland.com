@@ -6,7 +6,7 @@
   },
   "rights": "Wszelkie prawa zastrzeżone.",
   "buildLog": {
-    "title": "Dziennik prac",
+    "title": "Dziennik prac.",
     "body": "Sporadyczne notatki o tym, co tu powstaje, wysyłane wtedy, kiedy jest o czym pisać. {sending, select, available {Bez stałego harmonogramu i bez odliczania do premiery.} other {Pierwszy numer jest w przygotowaniu. Bez stałego harmonogramu i bez odliczania do premiery.}}"
   },
   "links": {

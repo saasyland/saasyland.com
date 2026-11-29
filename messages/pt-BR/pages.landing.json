@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Você sabe construir isso. Só não deveria precisar refazer.",
-    "p3": "Construa sobre código que seu agente não quebra"
+    "p3": "<accent>Construa sobre código que seu agente não quebra</accent>."
   },
   "cli": {
     "title": "Escolha seu stack. Copie um comando.",
@@ -49,7 +49,7 @@
     "nextLabel": "Depois"
   },
   "line": {
-    "title": "Uma base sólida",
+    "title": "Uma base sólida.",
     "description": "Quatro coisas de que todo SaaS precisa desde o primeiro dia. Todas já funcionam, e todas são trabalho que você não vai precisar fazer.",
     "stations": {
       "auth": {
@@ -70,7 +70,7 @@
     "title": "Desenvolvido com"
   },
   "quality": {
-    "title": "Controle de qualidade",
+    "title": "Controle de qualidade.",
     "lead": "Se foi integrado, funciona.",
     "consequence": "É isso que torna seguro rodar um agente aqui. Ele pode escrever tão rápido quanto quiser: nada que ele quebre chega à main, e você descobre no pull request, não em produção.",
     "cta": "Ver preços",
@@ -83,47 +83,47 @@
     "ctaSecondary": "Ver preços"
   },
   "manifest": {
-    "title": "O que está incluído",
+    "title": "O que está incluído.",
     "lead": "{generation, select, available {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. {initCommand} gera um projeto a partir do mesmo código, só com os módulos que você escolher, começando pelas opções que você pode escolher no configurador.} other {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. A geração de projetos chega em uma versão futura e vai escrever um projeto a partir do mesmo código, começando pelas opções que você pode escolher no configurador.}} Sem complementos, sem módulos pagos, sem uma segunda compra. Tudo tipado, testado e legível o suficiente para que você ou seu agente trabalhem nele desde o primeiro dia.",
     "items": {
       "auth": {
-        "label": "Autenticação",
+        "label": "Autenticação.",
         "body": "Better Auth com e-mail e senha, OAuth, verificação de e-mail, redefinição de senha, dois fatores e gerenciamento de usuários pelo administrador, rodando no seu banco de dados."
       },
       "data": {
-        "label": "Banco de dados",
+        "label": "Banco de dados.",
         "body": "Drizzle ORM com Cloudflare D1, tipado de ponta a ponta. Scripts de geração e migração para todos os ambientes, além do Drizzle Studio e da introspecção para os bancos de dados implantados."
       },
       "billing": {
-        "label": "Cobrança",
+        "label": "Cobrança.",
         "body": "Este site vende pela Polar: checkout, portal do cliente e webhooks, com preços regionais e upgrades pela diferença. O gerenciamento de produtos e de modelos de preço pelo painel administrativo está a caminho. {billing, select, available {Um projeto gerado vem com a cobrança integrada, com o provedor que você escolher.} other {Um projeto gerado ainda não tem cobrança: a geração dela, com o provedor que você escolher, está a caminho.}}"
       },
       "email": {
-        "label": "E-mail",
+        "label": "E-mail.",
         "body": "Modelos React Email enviados pelo Resend, com os fluxos de autenticação já mandando e-mails reais desde o primeiro dia."
       },
       "admin": {
-        "label": "Painel administrativo",
+        "label": "Painel administrativo.",
         "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações. Reembolsos, modelos de preço, a edição do blog e o editor da página inicial estão a caminho."
       },
       "ui": {
-        "label": "Interface",
+        "label": "Interface.",
         "body": "{uiComponents, plural, one {# componente} other {# componentes}} com Tailwind e shadcn/ui, direto no seu repositório, e não atrás de um pacote que você não pode editar."
       },
       "i18n": {
-        "label": "Internacionalização",
+        "label": "Internacionalização.",
         "body": "Rotas por idioma com um catálogo de {languages, number} idiomas, {timezones, number} fusos horários, {currencies, number} moedas e {countries, number} países, além de uma verificação de paridade que faz a CI falhar quando falta uma tradução."
       },
       "content": {
-        "label": "Conteúdo",
+        "label": "Conteúdo.",
         "body": "Um blog MDX e um site de documentação com Fumadocs, mantidos no Git, indexados e localizados como o restante do aplicativo. A edição pelo painel administrativo está a caminho."
       },
       "tests": {
-        "label": "Testes",
+        "label": "Testes.",
         "body": "{testFiles, number} arquivos de testes unitários, de integração e de componentes com cobertura de {coverageThreshold, number}% de instruções, ramificações, funções e linhas exigida como gate na CI, e {e2eTests, plural, one {# teste end-to-end no navegador} other {# testes end-to-end no navegador}} em {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}}."
       },
       "tooling": {
-        "label": "Ferramentas de desenvolvimento",
+        "label": "Ferramentas de desenvolvimento.",
         "body": "Vite+, TanStack Start, TypeScript estrito, esquemas Zod, limitação de requisições no D1 e um formatador, um linter e uma verificação de tipos que rodam antes de qualquer merge."
       }
     }
@@ -140,7 +140,7 @@
   },
   "record": {
     "ariaLabel": "O registro",
-    "title": "Confira cada afirmação",
+    "title": "Confira cada afirmação.",
     "columns": {
       "claim": "Afirmação",
       "evidence": "Onde conferir"
@@ -175,19 +175,19 @@
     "inviteCta": "Destacar seu produto"
   },
   "compare": {
-    "title": "O restante do mercado",
+    "title": "O restante do mercado.",
     "description": "Três jeitos de começar um SaaS, e o que cada um deixa você devendo.",
     "options": {
       "free": {
-        "title": "CLIs de scaffold gratuitas",
+        "title": "CLIs de scaffold gratuitas.",
         "body": "Uma base de verdade e nada mais. Autenticação, cobrança, internacionalização, testes e site de marketing ainda ficam por sua conta. É aí que entram aqueles três meses."
       },
       "weekend": {
-        "title": "Boilerplates de fim de semana",
+        "title": "Boilerplates de fim de semana.",
         "body": "Rápido até os primeiros {firstRevenue}. Depois, as APIs de terceiros começam a morder sua receita, e o código de integração sem testes começa a falhar às duas da manhã."
       },
       "heavyweights": {
-        "title": "Pesos-pesados premium",
+        "title": "Pesos-pesados premium.",
         "body": "Recursos de peso por um preço de peso. Sem gate de cobertura e sem ninguém para explicar a arquitetura que você acabou de comprar."
       }
     },
@@ -229,13 +229,13 @@
     },
     "close": "Um template entrega uma pasta. Isto entrega uma base de código com os testes já passando, os tipos já estritos e todas as decisões sobre fornecedores já tomadas a seu favor. Um pagamento e, depois dele, nenhuma assinatura nem taxa por usuário.",
     "notFor": {
-      "title": "Para quem não é",
+      "title": "Para quem não é.",
       "body": "Se você quer algo gratuito para aprender, clone um template e aproveite. Se prefere que outra empresa cuide da sua autenticação e ainda cobre por usuário pelo privilégio, contrate esse serviço. Este kit é para quem pretende ser dono do código, ler tudo e continuar rodando o projeto daqui a três anos."
     },
     "cta": "Ver preços"
   },
   "pricing": {
-    "title": "Compre uma vez",
+    "title": "Compre uma vez.",
     "description": "Comece de graça com o código-fonte deste site, sob licença MIT, ou pague uma vez pelo gerador: atualizações vitalícias do núcleo e nenhuma taxa por usuário. A mesma lógica de custos que esta base de código foi feita para você oferecer aos seus próprios clientes.",
     "ledger": {
       "lead": "Você não está comprando código. Está comprando seu tempo de volta.",
@@ -244,7 +244,7 @@
     "otherOptions": "Outras opções"
   },
   "faq": {
-    "title": "Respostas diretas",
+    "title": "Respostas diretas.",
     "lead": "Respostas completas às perguntas que os compradores realmente fazem. Se a sua não estiver aqui, escreva para nós.",
     "contact": "Pergunte ao engenheiro que o construiu",
     "contactNote": "{email}. Quem lê é uma pessoa.",

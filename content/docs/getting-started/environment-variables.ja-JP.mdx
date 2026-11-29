@@ -3,7 +3,7 @@ title: "環境変数"
 description: ".env.example のキーと、各環境がそれらを読み込む場所です。"
 ---
 
-作業する環境用にテンプレートをコピーします。`.env.development`、`.env.preview`、`.env.production` は Git の管理対象外です。`.env.test` は、テストと隔離されたプレビュー用のダミー値とともにコミットされています。
+作業する環境用にテンプレートをコピーします。`.env.development`、`.env.preview`、`.env.production` は Git の管理対象外です。`.env.test` は、テストと隔離されたプレビュー用のダミー値を入れてコミットしてあります。
 
 ```sh
 cp .env.example .env.development
@@ -21,12 +21,12 @@ openssl rand -base64 48
 | `POLAR_SERVER`                                                                  | 開発とプレビューでは `sandbox`、本番では `production`                                                                |
 | `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Polar API へのアクセスと、ライセンスキーおよび注文に使う組織                                                         |
 | `POLAR_WEBHOOK_SECRET`                                                          | `/api/auth/polar/webhooks` で Polar の Webhook を検証します                                                          |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | 3 つのチェックアウトプランに対応する Polar の商品                                                                    |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | 決済画面で購入できる 3 つのプランの Polar 製品                                                                       |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Drizzle Studio とイントロスペクション用の D1 HTTP API へのアクセス。アプリケーションは `DB` バインディングを使います |
 
 `wrangler.jsonc` の `development`、`preview`、`production` の各環境では、上記のすべてのキーがシークレットとして必須です（`secrets.required`）。サーバーのコードは `import { env } from "cloudflare:workers"` でこれらを読み込みます。Vite は `VITE_` プレフィックスの付いた値をブラウザーに公開するため、どのキーにもこのプレフィックスは付いていません。`.env.example` はキーをモジュールごとのブロックに分け、`secrets.required` と同じ順序で並べています。両者が異なると `src/__test__/wrangler.test.ts` が失敗します。
 
-`.env.development` には `LOCAL_ADMIN_PASSWORD` も設定できます。これは `bun run db:seed:local` がローカルの管理者に設定するパスワードで、Worker のシークレットではなく、自分のマシンの外に出ることはありません。[ローカルのシード](/docs/tooling/database#the-local-seed)を参照してください。
+`.env.development` には `LOCAL_ADMIN_PASSWORD` も設定できます。これは `bun run db:seed:local` がローカルの管理者に設定するパスワードで、Worker のシークレットではなく、手元のマシンの外に出ることはありません。[ローカルのシード](/docs/tooling/database#the-local-seed)を参照してください。
 
 `AFFONSO_PROGRAM_ID` はシークレットではなく、`.env.example` にも含まれていません。アフィリエイトの紹介トラッキングに必要な公開の Affonso プログラム ID なので、`wrangler.jsonc` の `vars` の下に置く Worker 変数として、実際の支払いを受け付ける環境にのみ設定します。`production` は SaaSy Land のプログラム ID を、`test` はブラウザーテスト用のダミー ID を設定しています。トラッキングが動作するのは、Worker にこの ID があり、かつプログラムが開始している場合だけです。現在の `AFFILIATE_PROGRAM` は <RepositoryFact name="affiliateProgram" /> です。[プログラムの開始](/docs/features/affiliates#opening-the-programme)を参照してください。
 
@@ -41,7 +41,7 @@ openssl rand -base64 48
 ## プロバイダーのコールバック
 
 - GitHub と Google: <RepositoryFact name="oauthCallbackUrls" />。
-- Polar の Webhook: `https://<host>/api/auth/polar/webhooks`。`POLAR_WEBHOOK_SECRET` で署名されます。イベント、商品、同意のチェックボックス、トークンのスコープは [Polar の設定](/docs/getting-started/polar-setup)に記載されており、`bun run polar:verify:<environment>` がそれらを確認します。
+- Polar の Webhook: `https://<host>/api/auth/polar/webhooks`。`POLAR_WEBHOOK_SECRET` で署名されます。イベント、製品、同意のチェックボックス、トークンのスコープは [Polar の設定](/docs/getting-started/polar-setup)に記載されており、`bun run polar:verify:<environment>` がそれらを確認します。
 
 ## 関連ガイド
 

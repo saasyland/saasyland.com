@@ -7,13 +7,13 @@ description: "D1 のカテゴリーとコレクション。まだどの画面に
 
 `src/modules/category/category.schema.ts` は `category` テーブルを定義します。列は `name`、`description`、`kind`（`category` または `collection`）、`visibility`（`public` または `hidden`）、`icon`（`Archive`、`FolderOpen`、`Puzzle`）、タイムスタンプです。
 
-`src/modules/category/use-cases` のユースケースは、それぞれ対応する `category` 権限で保護されています。`getCategories`（ページ分割、`kind` は任意）、`getCategory`、`createCategory`、`updateCategory`、`deleteCategory` です。これらを呼び出すルート、コンポーネント、ほかのユースケースはありません。モジュールを読み込むのは、Drizzle にすべてのテーブルを渡す `drizzle.schemas.ts` とテストのフィクスチャだけです。コピーする手本ではありません。手本にするユースケースは、`src/modules/course` のように画面が使うモジュールのものです。
+`src/modules/category/use-cases` のユースケースは、それぞれ対応する `category` 権限で保護されています。`getCategories`（ページ送りあり、`kind` は任意）、`getCategory`、`createCategory`、`updateCategory`、`deleteCategory` です。これらを呼び出すルート、コンポーネント、ほかのユースケースはありません。モジュールを読み込むのは、Drizzle にすべてのテーブルを渡す `drizzle.schemas.ts` とテストのフィクスチャだけです。コピーする手本ではありません。手本にするユースケースは、`src/modules/course` のように画面が使うモジュールのものです。
 
-どのカテゴリにも一致しない ID には `NOT_FOUND` が返り、`useErrorMessage` が `errors.codes` のメッセージで表示するため、このモジュールは独自のメッセージ名前空間を持ちません。カテゴリを編集するフォームはまだないため、Zod のメッセージはそれを表示する最初のフォームとともに `category.validations` 名前空間を持ちます。
+どのカテゴリーにも一致しない ID には `NOT_FOUND` が返り、`useErrorMessage` が `errors.codes` のメッセージで表示するため、このモジュールは独自のメッセージ名前空間を持ちません。カテゴリーを編集するフォームはまだないため、Zod のメッセージ用の `category.validations` 名前空間は、それを表示する最初のフォームと一緒に作ります。
 
 ## 管理画面
 
-カテゴリーを一覧表示、作成、編集、削除する画面はなく、商品にもカテゴリーとの関連はありません。`/admin/products` は Polar のカタログを一覧表示します（[商品](/docs/features/products)を参照）。
+カテゴリーを一覧表示、作成、編集、削除する画面はなく、製品にもカテゴリーとの関連はありません。`/admin/products` は Polar のカタログを一覧表示します（[製品](/docs/features/products)を参照）。
 
 ## 関連ガイド
 

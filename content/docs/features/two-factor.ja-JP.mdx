@@ -5,13 +5,13 @@ description: "設定で有効化する TOTP 二段階認証。QR コード、コ
 
 Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として使います。サーバー関数は `src/modules/two-factor/use-cases` にあります。
 
-| ユースケース          | ミドルウェア               | 利用箇所                               |
-| --------------------- | -------------------------- | -------------------------------------- |
-| `enableTwoFactor`     | サインイン必須、レート制限 | `TwoFactorPasswordStep`                |
-| `disableTwoFactor`    | サインイン必須、レート制限 | `TwoFactorPasswordStep`                |
-| `generateBackupCodes` | サインイン必須、レート制限 | `TwoFactorPasswordStep`                |
-| `verifyTotp`          | レート制限                 | `TwoFactorVerifyStep`、`TwoFactorForm` |
-| `verifyBackupCode`    | レート制限                 | `TwoFactorForm`                        |
+| ユースケース          | ミドルウェア             | 利用箇所                               |
+| --------------------- | ------------------------ | -------------------------------------- |
+| `enableTwoFactor`     | ログイン必須、レート制限 | `TwoFactorPasswordStep`                |
+| `disableTwoFactor`    | ログイン必須、レート制限 | `TwoFactorPasswordStep`                |
+| `generateBackupCodes` | ログイン必須、レート制限 | `TwoFactorPasswordStep`                |
+| `verifyTotp`          | レート制限               | `TwoFactorVerifyStep`、`TwoFactorForm` |
+| `verifyBackupCode`    | レート制限               | `TwoFactorForm`                        |
 
 ## 有効化
 
@@ -21,10 +21,10 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 2. 確認の手順では、URI を QR コードとして描画し（`TwoFactorQrCode`。`uqr` で URI をエンコードし、モジュールを 1 つの SVG パスとして、どちらのテーマでも白地に黒で描画します）、手入力用に URI 内のセットアップキー（`extractTotpSecret`）をコピーボタン付きで表示して、<RepositoryFact name="twoFactorCodeLength" /> 桁のコードを `verifyTotp` で確認します。Better Auth が 2FA を有効にするのは、このコードを確認した後だけです。
 3. `BackupCodes` はコードを一度だけ表示し、**コードをコピー** と **ダウンロード** を備えます。ダウンロードされるのは、`APP_SLUG` から名前を付け、先頭にアプリケーション名とアカウントのアドレスを記したテキストファイルです。**保存しました** を押すまで、ダイアログは外側のクリックでは閉じません。
 
-2FA が有効な場合、**新しいバックアップコード** はパスワードを求めて `generateBackupCodes` を呼び出し、すべてのコードを置き換えて、新しいコードを同じ方法で表示します。**無効にする** はパスワードを求めて `disableTwoFactor` を呼び出します。カードは現在のセッションの `twoFactorEnabled` を読み取り、二段階認証のリクエストの実行中はボタンを無効にします。リクエストの完了前に閉じた手順は、完了しても何も表示しません。Better Auth はこれらの呼び出しにパスワードを必須とするため、GitHub または Google だけでサインインするアカウントには、先にパスワードを設定するよう案内します。
+2FA が有効な場合、**新しいバックアップコード** はパスワードを求めて `generateBackupCodes` を呼び出し、すべてのコードを置き換えて、新しいコードを同じ方法で表示します。**無効にする** はパスワードを求めて `disableTwoFactor` を呼び出します。カードは現在のセッションの `twoFactorEnabled` を読み取り、二段階認証のリクエストの実行中はボタンを無効にします。リクエストの完了前に閉じた手順は、完了しても何も表示しません。Better Auth はこれらの呼び出しにパスワードを必須とするため、GitHub または Google だけでログインするアカウントには、先にパスワードを設定するよう案内します。
 
-## サインイン時の確認
+## ログイン時の確認
 
-2FA が有効なアカウントでは、Better Auth がサインインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付け、`trustDevice: true` を送信します。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでサインインできるのは 1 回だけです。
+2FA が有効なアカウントでは、Better Auth がログインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付け、`trustDevice: true` を送信します。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでログインできるのは 1 回だけです。
 
 コードの長さは `auth.constraints.ts` にあり、`TWO_FACTOR_CODE_LENGTH` は <RepositoryFact name="twoFactorCodeLength" />、バックアップコードは <RepositoryFact name="backupCodeMinLength" />〜<RepositoryFact name="backupCodeMaxLength" /> 文字です。

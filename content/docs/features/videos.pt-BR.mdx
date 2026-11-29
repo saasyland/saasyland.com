@@ -6,7 +6,7 @@ metaDescription: "Gravações das aulas enviadas em partes ao seu bucket do R2, 
 
 Os vídeos ficam armazenados no seu próprio bucket do R2 e são transmitidos pelo seu próprio Worker. Nenhuma plataforma de vídeo fica no meio do caminho: a Cloudflare não cobra pela saída de dados (egress) do R2, então a conta é de armazenamento e requisições, não de minutos assistidos.
 
-Um vídeo pertence às aulas que o reproduzem. Não existe uma página de vídeos separada na administração: o card **Vídeo** de cada aula envia, pré-visualiza, substitui e exclui a gravação dela (veja [Editor da aula](/docs/features/courses#lesson-editor)).
+Um vídeo pertence às aulas que o reproduzem. Não existe uma página de vídeos separada no painel administrativo: o card **Vídeo** de cada aula envia, pré-visualiza, substitui e exclui a gravação dela (veja [Editor da aula](/docs/features/courses#lesson-editor)).
 
 ## O que existe
 
@@ -41,7 +41,7 @@ Uma aula continua reproduzindo o vídeo atual enquanto uma substituição é env
 2. O navegador envia partes de <RepositoryFact name="videoUploadPartMegabytes" /> MB (`VIDEO_UPLOAD_PART_MEGABYTES`), <RepositoryFact name="videoUploadConcurrency" /> por vez, cada uma como `FormData` para `uploadVideoPart`, que recusa uma parte cujo número ou tamanho não corresponde ao arquivo que espera, a guarda com `uploadPart` e registra a ETag dela em `video_upload.parts`. Uma parte que falha é tentada <RepositoryFact name="videoUploadPartAttempts" /> vezes, com uma pausa mais longa a cada vez, antes que o envio pare e ofereça **Continuar o envio**.
 3. `completeVideoUpload` verifica que todas as partes estão lá, conclui o envio multipart e coloca a origem na fila do codificador (`queued`).
 
-As partes passam pelo Worker, então são verificadas contra a sessão como qualquer outra função de servidor, e não são necessárias credenciais do R2 nem URLs pré-assinadas. Todas elas exigem `course: ["update"]`; `startVideoUpload` também executa `withRateLimit` com <RepositoryFact name="videoUploadsPerMinute" /> inícios por endereço por minuto. `cancelVideoUpload` aborta um envio ou exclui a origem dele e o esquece, e `retryVideoUpload` coloca de novo na fila um envio que falhou. Com a regra de ciclo de vida padrão, o R2 aborta os envios multipart que ficam incompletos por sete dias.
+As partes passam pelo Worker, então são verificadas com base na sessão, como qualquer outra função de servidor, e não são necessárias credenciais do R2 nem URLs pré-assinadas. Todas elas exigem `course: ["update"]`; `startVideoUpload` também executa `withRateLimit` com <RepositoryFact name="videoUploadsPerMinute" /> inícios por endereço por minuto. `cancelVideoUpload` aborta um envio ou exclui a origem dele e o esquece, e `retryVideoUpload` coloca de novo na fila um envio que falhou. Com a regra de ciclo de vida padrão, o R2 aborta os envios multipart que ficam incompletos por sete dias.
 
 Excluir uma aula, um capítulo ou um curso, ou removê-los com uma importação, também remove do R2 os envios deles e as origens desses envios.
 
@@ -61,7 +61,7 @@ bun run video:encode:production
 
 `scripts/encode-videos.ts` lista os envios `queued` e, para cada um, o marca como `encoding`, baixa a origem com `wrangler r2 object get`, a codifica como `video:publish` faz, envia os streams para `videos/<uploadId>/` e então, em uma única lista de instruções, registra o vídeo, o coloca na aula e exclui a linha do envio (`finishEncodingQueries` em `src/modules/video-upload/video-upload.encoder.ts`), antes de excluir a origem. O vídeo recebe o nome do arquivo. Um arquivo que o FFmpeg não consegue ler é marcado como `failed` com `unreadable`; qualquer outro erro, com `encoding`. Um envio que foi cancelado ou substituído enquanto era codificado fica como está, e os streams que o codificador enviou para ele são excluídos.
 
-A suíte de navegador não tem FFmpeg: o Worker de teste dela responde a `/__test/videos/encode` copiando os streams do vídeo de teste semeado para cada envio na fila e concluindo-o com o mesmo `finishEncodingQueries`.
+A suíte de navegador não tem FFmpeg: o Worker de teste dela responde a `/__test/videos/encode` copiando os streams do vídeo de teste do seed para cada envio na fila e concluindo-o com o mesmo `finishEncodingQueries`.
 
 ## Reutilizar e excluir
 

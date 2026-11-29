@@ -1,17 +1,17 @@
 ---
-title: "Autenticação em dois fatores"
-description: "Autenticação em dois fatores TOTP com QR code, códigos de backup para copiar ou baixar e novos códigos quando você quiser, configurada nas configurações."
+title: "Autenticação de dois fatores"
+description: "Autenticação de dois fatores TOTP com QR code, códigos de backup para copiar ou baixar e novos códigos quando você quiser, ativada nas configurações da conta."
 ---
 
 O plugin `twoFactor` do Better Auth usa `APP_NAME` como emissor. As funções de servidor ficam em `src/modules/two-factor/use-cases`:
 
-| Caso de uso           | Middleware       | Usado por                              |
-| --------------------- | ---------------- | -------------------------------------- |
-| `enableTwoFactor`     | logado, limitado | `TwoFactorPasswordStep`                |
-| `disableTwoFactor`    | logado, limitado | `TwoFactorPasswordStep`                |
-| `generateBackupCodes` | logado, limitado | `TwoFactorPasswordStep`                |
-| `verifyTotp`          | limitado         | `TwoFactorVerifyStep`, `TwoFactorForm` |
-| `verifyBackupCode`    | limitado         | `TwoFactorForm`                        |
+| Caso de uso           | Middleware                            | Usado por                              |
+| --------------------- | ------------------------------------- | -------------------------------------- |
+| `enableTwoFactor`     | com sessão, com limite de requisições | `TwoFactorPasswordStep`                |
+| `disableTwoFactor`    | com sessão, com limite de requisições | `TwoFactorPasswordStep`                |
+| `generateBackupCodes` | com sessão, com limite de requisições | `TwoFactorPasswordStep`                |
+| `verifyTotp`          | com limite de requisições             | `TwoFactorVerifyStep`, `TwoFactorForm` |
+| `verifyBackupCode`    | com limite de requisições             | `TwoFactorForm`                        |
 
 ## Configuração
 
@@ -19,7 +19,7 @@ A aba **Segurança** de `/app/settings` e `/admin/settings` mostra `TwoFactorCar
 
 1. A etapa de senha chama `enableTwoFactor` e recebe a URI TOTP e os códigos de backup.
 2. A etapa de verificação desenha a URI como QR code (`TwoFactorQrCode`, que a codifica com `uqr` e desenha os módulos como um único caminho SVG, preto sobre branco nos dois temas), mostra a chave de configuração extraída da URI (`extractTotpSecret`) com um botão de copiar para digitação manual e confirma um código de <RepositoryFact name="twoFactorCodeLength" /> dígitos com `verifyTotp`. O Better Auth só ativa a 2FA depois desse código.
-3. `BackupCodes` mostra os códigos uma única vez, com **Copiar códigos** e **Baixar**, um arquivo de texto com nome derivado de `APP_SLUG` e encabeçado pelo nome do aplicativo e pelo endereço da conta, e o diálogo não pode ser fechado com um clique fora dele até **Já os guardei**.
+3. `BackupCodes` mostra os códigos uma única vez, com **Copiar códigos** e **Baixar**, um arquivo de texto com nome derivado de `APP_SLUG` e encabeçado pelo nome da aplicação e pelo endereço da conta, e o diálogo não pode ser fechado com um clique fora dele até **Já guardei**.
 
 Com a 2FA ativa, **Novos códigos de backup** pede a senha, chama `generateBackupCodes`, que substitui todos os códigos, e mostra os novos da mesma forma; **Desativar** pede a senha e chama `disableTwoFactor`. O card lê `twoFactorEnabled` da sessão atual e mantém seus botões desativados enquanto uma requisição de dois fatores está em andamento, e uma etapa fechada antes de a requisição terminar não mostra nada quando ela termina. O Better Auth exige uma senha para essas chamadas, então uma conta que entra apenas com GitHub ou Google é orientada a definir uma primeiro.
 

@@ -3,13 +3,13 @@ title: "Notas de versão"
 description: "O que mudou em cada versão da CLI saasyland, do create-saasyland e do @saasyland/stack."
 ---
 
-A CLI `saasyland`, o `create-saasyland` e o `@saasyland/stack` são lançados juntos com um único número de versão, e cada pré-lançamento abaixo foi publicado na tag `beta` do npm, exceto o 0.1.0-beta.3. O [guia da CLI](/docs/cli) descreve a versão atual, e o [changelog](/docs/project/changelog) lista as mudanças neste site.
+A CLI `saasyland`, o `create-saasyland` e o `@saasyland/stack` são lançados juntos com um único número de versão, e cada pré-release abaixo foi publicada na tag `beta` do npm, exceto a 0.1.0-beta.3. O [guia da CLI](/docs/cli) descreve a versão atual, e o [changelog](/docs/project/changelog) lista as mudanças neste site.
 
 ## 0.1.0-beta.5
 
 ### saasyland
 
-- **Mudança incompatível:** `--billing lemonsqueezy` foi removido, porque o Lemon Squeezy está encerrando as atividades: ele não aceita novos cadastros desde 16 de novembro de 2026 e será desativado em 31 de março de 2027. `--billing polar` e `--billing stripe` continuam sendo valores que `--billing` conhece, e o `init` ainda recusa os dois com o código <RepositoryFact name="cliExitNotAvailable" />, porque os projetos gerados ainda não têm cobrança. `init --billing lemonsqueezy` agora encerra com o código <RepositoryFact name="cliExitUsage" />, como qualquer outro valor que `--billing` não tem.
+- **Mudança incompatível:** `--billing lemonsqueezy` foi removido, porque a Lemon Squeezy está encerrando as atividades: ela não aceita novos cadastros desde 16 de novembro de 2026 e será desativada em 31 de março de 2027. `--billing polar` e `--billing stripe` continuam sendo valores que `--billing` conhece, e o `init` ainda recusa os dois com o código <RepositoryFact name="cliExitNotAvailable" />, porque os projetos gerados ainda não têm cobrança. `init --billing lemonsqueezy` agora encerra com o código <RepositoryFact name="cliExitUsage" />, como qualquer outro valor que `--billing` não tem.
 
 ### create-saasyland
 
@@ -17,7 +17,7 @@ A CLI `saasyland`, o `create-saasyland` e o `@saasyland/stack` são lançados ju
 
 ### @saasyland/stack
 
-- **Mudança incompatível:** `BILLING.LEMONSQUEEZY` e a opção de cobrança `lemonsqueezy` foram removidos, porque o Lemon Squeezy está encerrando as atividades. Polar (`BILLING.POLAR`) e Stripe (`BILLING.STRIPE`) continuam como opções da matriz, enquanto `TEMPLATE_SUPPORT` ainda lista a cobrança só como `none`, porque nenhum template gera cobrança ainda.
+- **Mudança incompatível:** `BILLING.LEMONSQUEEZY` e a opção de cobrança `lemonsqueezy` foram removidos, porque a Lemon Squeezy está encerrando as atividades. Polar (`BILLING.POLAR`) e Stripe (`BILLING.STRIPE`) continuam como opções da matriz, enquanto `TEMPLATE_SUPPORT` ainda lista a cobrança só como `none`, porque nenhum template gera cobrança ainda.
 
 ## 0.1.0-beta.4
 
@@ -61,12 +61,12 @@ Nenhuma mudança nesta versão.
 
 ### saasyland
 
-- `saasyland init` cria o seu projeto. Ele verifica sua licença com o saasyland.com a cada execução, usando a licença ativada neste dispositivo, a chave em <RepositoryFact name="cliLicenseKeyVariable" /> ou a chave que você digita quando ele pede, e baixa os templates da própria versão.
+- `saasyland init` cria o seu projeto. Ele verifica sua licença com o saasyland.com a cada execução, usando a licença ativada nesta máquina, a chave em <RepositoryFact name="cliLicenseKeyVariable" /> ou a chave que você digita quando ele pede, e baixa os templates da própria versão.
 - Ele recusa templates cujo tamanho ou SHA-256 difere do que o saasyland.com enviou ou do digest que esta versão fixou, escreve o projeto em um diretório novo ou vazio de uma só vez, então um Ctrl+C ou uma escrita que falha não deixa nada para trás, e registra a versão, as suas respostas e o digest de cada arquivo em `saasyland.json`. `--dry-run` lista cada arquivo que ele escreveria sem escrever nada, e `--cwd` o executa como se ele tivesse sido iniciado em outro diretório.
-- Os códigos de saída dizem o que deu errado: <RepositoryFact name="cliExitTemporaryFailure" /> para tentar de novo mais tarde, <RepositoryFact name="cliExitProtocol" /> quando os templates não correspondem, <RepositoryFact name="cliExitNoPermission" /> quando a licença recusa, <RepositoryFact name="cliExitNotAvailable" /> para uma resposta para a qual esta versão não tem templates e <RepositoryFact name="cliExitCancelled" /> depois de um Ctrl+C.
-- Os novos projetos ganham login: Better Auth no seu próprio banco de dados D1 com e-mail e senha, GitHub e Google, verificação de e-mail, redefinição de senha, autenticação de dois fatores, papéis, personificação e sessões revogáveis, as páginas de login, o painel, os usuários e as configurações do console de administração, e o workspace do cliente com as configurações dele. Os e-mails de verificação, de redefinição de senha e de mudança de e-mail são templates do React Email enviados pelo Resend, e as suítes do Playwright do projeto fazem login e verificam um endereço no Chromium e no WebKit. `--no-auth` gera um projeto sem login. `--email none` ainda não está disponível, porque o login envia esses e-mails.
+- Os códigos de saída dizem o que deu errado: <RepositoryFact name="cliExitTemporaryFailure" /> para tentar de novo mais tarde, <RepositoryFact name="cliExitProtocol" /> quando os templates não correspondem, <RepositoryFact name="cliExitNoPermission" /> quando a licença é recusada, <RepositoryFact name="cliExitNotAvailable" /> para uma resposta para a qual esta versão não tem templates e <RepositoryFact name="cliExitCancelled" /> depois de um Ctrl+C.
+- Os novos projetos ganham login: Better Auth no seu próprio banco de dados D1 com e-mail e senha, GitHub e Google, verificação de e-mail, redefinição de senha, autenticação de dois fatores, funções, acesso como usuário e sessões revogáveis, as páginas de login, o painel, os usuários e as configurações do painel administrativo, e a área do cliente com as configurações dela. Os e-mails de verificação, de redefinição de senha e de mudança de e-mail são templates do React Email enviados pelo Resend, e as suítes do Playwright do projeto fazem login e verificam um endereço no Chromium e no WebKit. `--no-auth` gera um projeto sem login. `--email none` ainda não está disponível, porque o login envia esses e-mails.
 - Os novos projetos ganham um site de documentação e um blog. A documentação roda no Fumadocs com busca, uma seção de primeiros passos e as Convenções, o padrão de código que o próprio código do projeto segue; o blog é em MDX, com um primeiro post que explica como os posts são escritos e publicados. Os dois estão em todos os idiomas que o projeto suporta, com links na página inicial, pré-renderizados e listados no sitemap, e as verificações do projeto falham quando falta uma página ou um post em algum idioma ou quando uma tradução muda o código, os links ou as tabelas. Os projetos sem login também os ganham; `--content none` ainda não está disponível.
-- Os novos projetos ganham um README, um `AGENTS.md` para agentes de código e um workflow de CI do GitHub Actions. O README e o `AGENTS.md` descrevem o stack que você escolheu, então um projeto feito com `--no-auth` não tem instruções de login, e todo comando que eles dão é um dos scripts do próprio projeto. O workflow executa a verificação e os testes com cobertura e depois a suíte de navegador contra o build de teste, em cada pull request e em cada push para a `main`. Antes do seu primeiro push, execute `bun install` e os comandos que o README lista em Getting started, e faça commit do `bun.lock` e dos arquivos que eles escrevem, que o CI lê.
+- Os novos projetos ganham um README, um `AGENTS.md` para agentes de programação e um workflow de CI do GitHub Actions. O README e o `AGENTS.md` descrevem o stack que você escolheu, então um projeto feito com `--no-auth` não tem instruções de login, e todo comando que eles dão é um dos scripts do próprio projeto. O workflow executa a verificação e os testes com cobertura e depois a suíte de navegador contra o build de teste, em cada pull request e em cada push para a `main`. Antes do seu primeiro push, execute `bun install` e os comandos que o README lista em Getting started, e faça commit do `bun.lock` e dos arquivos que eles escrevem, que a CI lê.
 - A documentação dos novos projetos leva você da primeira instalação ao primeiro deploy. A página de instalação escreve o lockfile e gera as migrações, a árvore de rotas e os tipos do Worker antes do seu primeiro commit; uma página de variáveis de ambiente diz de onde vem cada valor, incluindo o secret da autenticação, os apps OAuth do GitHub e do Google e as URLs de callback deles, e a chave de API e o domínio do Resend; e uma página de deploy cria os bancos de dados D1, coloca os IDs deles em `wrangler.jsonc`, dá nome aos seus hosts e faz o deploy do ambiente de preview. Cada página tem só os passos do stack que você escolheu, em todos os idiomas que o projeto suporta, e o README os resume.
 - O `saasyland` agora traz a licença aprovada em `LICENSE.md`, palavra por palavra igual aos [termos da licença](/licence) deste site, no lugar do rascunho que as versões anteriores traziam.
 - O README no npm executa a CLI a partir da dist-tag `beta`, porque `latest` ainda é a versão provisória, em que nenhum comando está disponível. Ele também diz o que funciona: `init` cria um projeto, e `activate`, `whoami` e `deactivate` gerenciam sua licença.
@@ -86,8 +86,8 @@ Nenhuma mudança nesta versão.
 
 ### saasyland
 
-- `saasyland activate` ativa sua chave de licença neste dispositivo: passe a chave como argumento ou em <RepositoryFact name="cliLicenseKeyVariable" />, ou digite-a quando for pedida, oculta enquanto você digita. `saasyland whoami` mostra seu plano, as ativações em uso e o nome deste dispositivo, e `saasyland deactivate` libera a ativação deste dispositivo.
-- A licença fica em um arquivo do seu diretório de configuração que só o seu usuário pode ler, todas as execuções de um mesmo repositório de CI compartilham uma ativação, e uma licença reembolsada ou revogada é removida do dispositivo.
+- `saasyland activate` ativa sua chave de licença nesta máquina: passe a chave como argumento ou em <RepositoryFact name="cliLicenseKeyVariable" />, ou digite-a quando for pedida, oculta enquanto você digita. `saasyland whoami` mostra seu pacote, as ativações em uso e o nome desta máquina, e `saasyland deactivate` libera a ativação desta máquina.
+- A licença fica em um arquivo do seu diretório de configuração que só o seu usuário pode ler, todas as execuções de um mesmo repositório de CI compartilham uma ativação, e uma licença reembolsada ou revogada é removida da máquina.
 - Os três imprimem o resultado como um único documento JSON com `--json` e não aceitam mais `--cwd` e `--dry-run`, que nunca se aplicaram a eles.
 
 ### create-saasyland
@@ -104,7 +104,7 @@ Nenhuma mudança nesta versão.
 
 - Primeira prévia da CLI `saasyland`. `saasyland --help` lista todos os comandos, e `saasyland init --help` lista cada escolha do stack como uma flag.
 - As flags são verificadas antes de qualquer execução: um valor desconhecido ou uma combinação que não pode funcionar, como `--provider neon` sem `--db postgres`, é recusado com o motivo e o código de saída <RepositoryFact name="cliExitUsage" />.
-- A saída está disponível em inglês, alemão, espanhol, francês, italiano, japonês, polonês, português do Brasil e ucraniano, escolhida com `--locale` ou pelo idioma do seu sistema, e `--json` imprime um único documento JSON para scripts e agentes de código.
+- A saída está disponível em inglês, alemão, espanhol, francês, italiano, japonês, polonês, português do Brasil e ucraniano, escolhida com `--locale` ou pelo idioma do seu sistema, e `--json` imprime um único documento JSON para scripts e agentes de programação.
 - A geração de um projeto e a ativação de uma licença chegam nas próximas prévias; até lá, esses comandos avisam isso e encerram com o código <RepositoryFact name="cliExitNotAvailable" />.
 
 ### create-saasyland

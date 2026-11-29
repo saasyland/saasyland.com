@@ -1,6 +1,6 @@
 ---
 title: "Painel administrativo"
-description: "A estrutura de /admin e o painel: contadores, receita, novos usuários, progresso dos cursos, licenças por pacote, pedidos de licença pagos sem licença e os usuários mais recentes, tudo lido do D1, e a regra de lint que mantém os dados de demonstração fora do admin."
+description: "A estrutura de /admin e o painel: contadores, receita, novos usuários, progresso dos cursos, licenças por pacote, pedidos de licença pagos sem licença e os usuários mais recentes, tudo lido do D1, e a regra de lint que mantém os dados de demonstração fora do painel administrativo."
 metaDescription: "A estrutura de /admin e o painel: contadores, receita, cadastros, progresso dos cursos, licenças por pacote e pedidos pagos sem licença, tudo lido do D1."
 ---
 
@@ -8,9 +8,9 @@ metaDescription: "A estrutura de /admin e o painel: contadores, receita, cadastr
 
 `src/routes/admin.tsx` protege todas as páginas administrativas com `requireAdmin` e pré-carrega os namespaces compartilhados. O layout mostra:
 
-- `AdminSidebar`, montada a partir de `ADMIN_NAVIGATION` em `src/data/navigation.ts`, que agrupa os itens que as [funcionalidades](/docs/conventions/testing#tests-follow-the-features) adicionam, cada um com seu ícone: Visão geral (Painel), Catálogo (Produtos), Vendas (Pedidos), Conteúdo (Cursos) e Administração (Gerenciamento de usuários, Configurações). Cada item abre uma tela que funciona; uma tela sem uma fonte de dados real não tem rota, item de menu nem item na paleta (veja [Somente dados reais](#real-data-only)). O item da página exibida tem `aria-current="page"` e uma barra de destaque. O botão ao lado das breadcrumbs recolhe a barra lateral aos ícones, cada um nomeado numa dica, e no celular a abre como painel.
+- `AdminSidebar`, montada a partir de `ADMIN_NAVIGATION` em `src/data/navigation.ts`, que agrupa os itens que as [funcionalidades](/docs/conventions/testing#tests-follow-the-features) adicionam, cada um com seu ícone: Visão geral (Painel), Catálogo (Produtos), Vendas (Pedidos), Conteúdo (Cursos) e Administração (Gerenciamento de usuários, Configurações). Cada item abre uma tela que funciona; uma tela sem uma fonte de dados real não tem rota, item de menu nem item na paleta (veja [Somente dados reais](#real-data-only)). O item da página exibida tem `aria-current="page"` e uma barra de destaque. O botão ao lado da trilha de navegação recolhe a barra lateral aos ícones, cada um nomeado numa dica, e no celular a abre como gaveta.
 - `AdminBreadcrumbs` e o botão de busca do `AdminCommandPalette` na barra superior.
-- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) no topo de cada página do admin: o título, uma descrição, as ações da página à direita, um link opcional de voltar acima do título e abas opcionais abaixo, fechado por uma linha. `AdminPageHeaderPending` desenha a mesma forma no `pendingComponent` de cada página.
+- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) no topo de cada página do painel administrativo: o título, uma descrição, as ações da página à direita, um link opcional de voltar acima do título e abas opcionais abaixo, fechado por uma linha. `AdminPageHeaderPending` desenha a mesma forma no `pendingComponent` de cada página.
 - O widget do usuário no rodapé da barra lateral, com um link para as configurações e `SignOutButton`.
 - O logotipo no topo da barra lateral, que leva à página inicial.
 
@@ -21,7 +21,7 @@ metaDescription: "A estrutura de /admin e o painel: contadores, receita, cadastr
 - **Recentes**: as últimas páginas e registros abertos pela paleta, no máximo `RECENT_LIMIT`, mostrados enquanto a busca está vazia. Ficam guardados apenas no `localStorage` do navegador.
 - **Ações rápidas**: os itens de `ADMIN_COMMAND_ACTIONS` em `src/data/navigation.ts`: **Novo curso** e **Abrir o site**.
 - **Páginas**: cada item de `ADMIN_NAVIGATION`, com seu grupo da barra lateral, filtrados no navegador.
-- Registros: as buscas de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` declara na ordem da tabela abaixo, cada uma com o seu ícone, a chave completa do seu título, a permissão de que precisa e a sua query. Assim que a busca tem `SEARCH_TEXT_MIN_LENGTH` caracteres e a digitação para, a paleta executa em paralelo cada busca que a função conectada pode executar, e cada uma retorna no máximo `SEARCH_HITS_LIMIT` resultados.
+- Registros: as buscas de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` declara na ordem da tabela abaixo, cada uma com o seu ícone, a chave completa do seu título, a permissão de que precisa e a sua query. Assim que a busca tem `SEARCH_TEXT_MIN_LENGTH` caracteres e a digitação para, a paleta executa em paralelo cada busca que a função da conta com sessão iniciada pode executar, e cada uma retorna no máximo `SEARCH_HITS_LIMIT` resultados.
 
 | Grupo    | Funcionalidade | Função de servidor | Permissão      | Encontra                                                        |
 | -------- | -------------- | ------------------ | -------------- | --------------------------------------------------------------- |
@@ -30,15 +30,15 @@ metaDescription: "A estrutura de /admin e o painel: contadores, receita, cadastr
 | Cursos   | `courses`      | `searchCourses`    | `course: read` | Título em qualquer idioma, ou slug                              |
 | Aulas    | `courses`      | `searchLessons`    | `course: read` | Título em qualquer idioma, ou slug; o detalhe nomeia o curso    |
 
-Cada busca é uma função de servidor atrás de `authorized(...)`, e a paleta deixa de fora as buscas que as permissões da função não concedem, então nunca pede registros que a conta não pode ler. As setas percorrem os resultados, Enter abre um, Esc limpa a busca e depois fecha a paleta, e uma região ao vivo avisa um leitor de tela quando a paleta está buscando e quantos resultados encontrou.
+Cada busca é uma função de servidor atrás de `authorized(...)`, e a paleta deixa de fora as buscas que as permissões da função não concedem, então nunca pede registros que a conta não pode ler. As setas percorrem os resultados, Enter abre um, Esc limpa a busca e depois fecha a paleta, e uma live region avisa um leitor de tela quando a paleta está buscando e quantos resultados encontrou.
 
 ## Painel [#dashboard]
 
 `/admin` (`src/routes/admin.index.tsx`) pré-carrega `getUsersQuery` e, pelo `prefetch` de cada uma, a query de cada estatística e de cada painel, e compõe os widgets de `src/presentation/components/custom/admin/dashboard` com os painéis que as funcionalidades adicionam:
 
 - `DashboardActions`: um link para cada item de `ADMIN_DASHBOARD_ACTIONS` em `src/data/navigation.ts`, na ordem da lista, com o rótulo da mensagem que o seu `label` nomeia: **Pedidos** e **Clientes**, cujas páginas pertencem à funcionalidade de pagamentos (veja [Pedidos e clientes](/docs/features/orders)).
-- `DashboardStats`: as estatísticas de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` declara na ordem da tabela abaixo, cada uma com o seu `icon`, a chave completa do seu `label` no `dashboard.<feature>.json` da sua funcionalidade, um `prefetch` que o loader executa e um hook `useValue` que lê o número, formatado para o locale da página. Uma estatística com `to` liga o cartão inteiro à página que lista o que ela conta.
-- `DashboardPanels`: os painéis de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` declara na ordem em que aparecem, cada um com o esqueleto do arquivo `-pending.tsx` do painel, que `AdminDashboardPending` mostra para ele, e um `prefetch` que o loader executa. `panels.tsx` associa à `key` de cada item o seu painel, e o tipo dele exige um painel para cada chave. A página importa os próprios painéis, então os botões, as abas e as tabelas deles carregam com o código do dashboard, antes de a página ser hidratada, e um clique num painel funciona desde o primeiro instante; só o desenho de um gráfico, `TimeSeriesBars`, carrega num chunk próprio, que o loader pré-carrega (veja [Desempenho](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
+- `DashboardStats`: as estatísticas de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` declara na ordem da tabela abaixo, cada uma com o seu `icon`, a chave completa do seu `label` no `dashboard.<feature>.json` da sua funcionalidade, um `prefetch` que o loader executa e um hook `useValue` que lê o número, formatado para o locale da página. Uma estatística com `to` liga o card inteiro à página que lista o que ela conta.
+- `DashboardPanels`: os painéis de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` declara na ordem em que aparecem, cada um com o esqueleto do arquivo `-pending.tsx` do painel, que `AdminDashboardPending` mostra para ele, e um `prefetch` que o loader executa. `panels.tsx` associa à `key` de cada item o seu painel, e o tipo dele exige um painel para cada chave. A página importa os próprios painéis, então os botões, as abas e as tabelas deles carregam com o código do painel, antes de a página ser hidratada, e um clique num painel funciona desde o primeiro instante; só o desenho de um gráfico, `TimeSeriesBars`, carrega num chunk próprio, que o loader pré-carrega (veja [Desempenho](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - Um card de usuários: as contas mais recentes primeiro, <RepositoryFact name="adminPreviewPageSize" /> linhas por página, com uma busca e filtros que o servidor aplica a todas as contas. Cada nome leva ao perfil do usuário, onde ficam as ações.
 
 | Estatística                    | Funcionalidade | Fonte                                                                                                                       |
@@ -58,7 +58,7 @@ Cada busca é uma função de servidor atrás de `authorized(...)`, e a paleta d
 | Novos usuários            | `auth`         | `userSignupsQuery` em `src/modules/user/use-cases/get-user-signups.ts`, veja [Novos usuários](#new-users)                              |
 | Progresso dos cursos      | `courses`      | `courseProgressQuery` em `src/modules/lesson-progress/use-cases/get-course-progress.ts`, veja [Progresso dos cursos](#course-progress) |
 
-Toda query executa uma função de servidor protegida por `authorized(...)` com uma permissão que as funcionalidades já declaram, então uma conta logada sem essa permissão recebe um erro, nunca os números.
+Toda query executa uma função de servidor protegida por `authorized(...)` com uma permissão que as funcionalidades já declaram, então uma conta com sessão iniciada sem essa permissão recebe um erro, nunca os números.
 
 ### Períodos [#periods]
 
@@ -82,11 +82,11 @@ Cada painel guarda o seu período no estado do componente. `RangePicker` o alter
 
 ### Progresso dos cursos [#course-progress]
 
-`getCourseProgress` (`course: ["read"]`) lista cada curso na ordem do admin (`position`) com as suas aulas publicadas, as contas que salvaram progresso em uma delas, as contas que concluíram todas elas e o total de aulas concluídas. O progresso em aulas em rascunho não é contado, e todas as contas são contadas, inclusive as dos administradores. `learners`, o número de contas com progresso salvo em qualquer curso, é a estatística **Alunos**. O painel lista os cursos em um `DataGrid` (`useCourseProgressColumns` em `course-progress-columns.tsx`) que filtra por curso e por cada uma das contagens, ou informa que ainda não há cursos.
+`getCourseProgress` (`course: ["read"]`) lista cada curso na ordem definida no painel administrativo (`position`) com as suas aulas publicadas, as contas que salvaram progresso em uma delas, as contas que concluíram todas elas e o total de aulas concluídas. O progresso em aulas em rascunho não é contado, e todas as contas são contadas, inclusive as dos administradores. `learners`, o número de contas com progresso salvo em qualquer curso, é a estatística **Alunos**. O painel lista os cursos em um `DataGrid` (`useCourseProgressColumns` em `course-progress-columns.tsx`) que filtra por curso e por cada uma das contagens, ou informa que ainda não há cursos.
 
 ### Licenças por pacote [#licences-by-tier]
 
-`getLicenseCounts` (`admin: ["access"]`) lê `license` em uma única consulta, agrupada por `tier` e `status`, e não grava nada. Retorna uma linha para cada pacote de `LICENSE_TIERS`, nessa ordem, com o número de suas licenças em cada status de `LICENSE_STATUSES`, e zero onde um pacote não tem nenhuma em um status. O painel lista os pacotes em um `DataGrid` (`useLicenseCountColumns` em `license-count-columns.tsx`), cada um com seu nome de `components.custom.pricing.json` e as contagens alinhadas à direita. Uma licença ativa funciona na CLI; uma reembolsada ou revogada não funciona mais (veja [Licenças](/docs/features/licences)).
+`getLicenseCounts` (`admin: ["access"]`) lê `license` em uma única query, agrupada por `tier` e `status`, e não grava nada. Retorna uma linha para cada pacote de `LICENSE_TIERS`, nessa ordem, com o número de suas licenças em cada status de `LICENSE_STATUSES`, e zero onde um pacote não tem nenhuma em um status. O painel lista os pacotes em um `DataGrid` (`useLicenseCountColumns` em `license-count-columns.tsx`), cada um com seu nome de `components.custom.pricing.json` e as contagens alinhadas à direita. Uma licença ativa funciona na CLI; uma reembolsada ou revogada não funciona mais (veja [Licenças](/docs/features/licences)).
 
 ### Assinantes da newsletter [#newsletter-subscribers]
 
@@ -106,11 +106,11 @@ Cada painel guarda o seu período no estado do componente. `RangePicker` o alter
 />
 ```
 
-A grade pede cada página ao servidor, como a lista de `/admin/users`: `getUsers` busca, filtra por usuário, função, status e dia do cadastro e ordena todas as contas, as mais recentes primeiro, então uma busca encontra também uma conta que não está na primeira página. O loader carrega antes a primeira página, <RepositoryFact name="adminPreviewPageSize" /> usuários. A coluna **Função** nomeia cada função como a lista de usuários, e a coluna **Cadastro** é o `created_at` da conta. **Visualizar todos os usuários** leva a `/admin/users`.
+A grade pede cada página ao servidor, como a lista de `/admin/users`: `getUsers` busca, filtra por usuário, função, status e dia do cadastro e ordena todas as contas, as mais recentes primeiro, então uma busca encontra também uma conta que não está na primeira página. O loader carrega antes a primeira página, <RepositoryFact name="adminPreviewPageSize" /> usuários. A coluna **Função** nomeia cada função como a lista de usuários, e a coluna **Cadastro** é o `created_at` da conta. **Ver todos os usuários** leva a `/admin/users`.
 
 ## Somente dados reais [#real-data-only]
 
-Todo número e toda linha que o admin mostra são lidos do D1 por um caso de uso de módulo protegido por `authorized(...)`. A regra de lint `admin-data/no-literal-data` em `scripts/admin-data-lint-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
+Todo número e toda linha que o painel administrativo mostra são lidos do D1 por um caso de uso de módulo protegido por `authorized(...)`. A regra de lint `admin-data/no-literal-data` em `scripts/admin-data-lint-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
 
 - uma lista de dois ou mais números, que é uma série fixa no código;
 - uma lista de dois ou mais registros que trazem um número que não seja a sua posição de ordenação (`order`);

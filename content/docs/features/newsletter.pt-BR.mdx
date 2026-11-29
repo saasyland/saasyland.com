@@ -1,10 +1,10 @@
 ---
 title: "Newsletter"
-description: "A lista de assinantes do admin e a exportação em CSV, a redação de uma edição em cada idioma com prévia, o envio pelo Resend em lotes que uma nova tentativa ou um segundo clique nunca enviam duas vezes e a chave nas configurações do cliente."
+description: "A lista de assinantes do painel administrativo e a exportação em CSV, a redação de uma edição em cada idioma com prévia, o envio pelo Resend em lotes que uma nova tentativa ou um segundo clique nunca enviam duas vezes e a chave nas configurações do cliente."
 metaDescription: "Assinantes e sua exportação em CSV, edições escritas em cada idioma com prévia e o envio pelo Resend em lotes que nunca saem duas vezes."
 ---
 
-Os visitantes se inscrevem no diário de desenvolvimento pelo rodapé e confirmam o endereço por e-mail ([Landing page](/docs/features/landing-page#newsletter)). O admin acompanha as inscrições e envia as edições em `/admin/newsletter`, que a [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de newsletter adiciona ao grupo Conteúdo da barra lateral em `src/data/navigation.ts`, com as abas Assinantes e Edições de `NEWSLETTER_TABS` (`newsletter-tabs.tsx`). O bloco Assinantes da newsletter do painel leva até ela ([Painel administrativo](/docs/features/admin-dashboard#newsletter-subscribers)). Toda função de servidor abaixo executa `authorized({ admin: ["access"] })`, então só um admin chega a elas. As duas por trás da chave do cliente no aplicativo só precisam de uma sessão ([No aplicativo do cliente](#in-the-workspace)).
+Os visitantes se inscrevem no diário de desenvolvimento pelo rodapé e confirmam o endereço por e-mail ([Página inicial](/docs/features/landing-page#newsletter)). O admin acompanha as inscrições e envia as edições em `/admin/newsletter`, que a [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de newsletter adiciona ao grupo Conteúdo da barra lateral em `src/data/navigation.ts`, com as abas Assinantes e Edições de `NEWSLETTER_TABS` (`newsletter-tabs.tsx`). O bloco Assinantes da newsletter do painel leva até ela ([Painel administrativo](/docs/features/admin-dashboard#newsletter-subscribers)). Toda função de servidor abaixo executa `authorized({ admin: ["access"] })`, então só um admin chega a elas. As duas por trás da chave que o cliente vê na área do cliente só precisam de uma sessão ([Na área do cliente](#in-the-workspace)).
 
 ## Assinantes [#subscribers]
 
@@ -31,7 +31,7 @@ O envio são duas funções de servidor em `src/modules/newsletter-issue/use-cas
 1. `createNewsletterIssue` grava a edição em `newsletter_issue` com um ID que o formulário gera uma vez ao abrir e conta os destinatários: os assinantes com status `subscribed` que confirmaram antes desse momento. Executá-la de novo com o mesmo ID não grava nada.
 2. `sendNewsletterIssue` reserva a edição por <RepositoryFact name="newsletterLeaseSeconds" unit="second" />, envia até <RepositoryFact name="newsletterBatchesPerStep" /> lotes de <RepositoryFact name="newsletterBatchSize" /> e-mails com `sendBatchEmails` (`src/integrations/resend/resend.utils.ts`), uma requisição ao Resend depois da outra, e registra depois de cada lote o último assinante alcançado e quantos e-mails saíram. Ela responde com o andamento, e `sendNewsletterIssueMutation` a chama de novo até a edição ser enviada.
 
-Uma requisição envia no máximo <RepositoryFact name="newsletterStepRecipients" /> e-mails, então cada uma fica dentro dos limites do Worker, por maior que seja a lista, e uma requisição por vez mantém o envio dentro do limite de taxa do Resend. As duas funções aceitam <RepositoryFact name="newsletterRateLimit" /> chamadas por minuto de um mesmo endereço de cliente.
+Uma requisição envia no máximo <RepositoryFact name="newsletterStepRecipients" /> e-mails, então cada uma fica dentro dos limites do Worker, por maior que seja a lista, e uma requisição por vez mantém o envio dentro do limite de requisições do Resend. As duas funções aceitam <RepositoryFact name="newsletterRateLimit" /> chamadas por minuto de um mesmo endereço de cliente.
 
 Nada é enviado duas vezes:
 
@@ -51,7 +51,7 @@ Todo e-mail termina com uma linha explicando por que o leitor o recebe e um link
 
 `/admin/newsletter/issues` (`admin.newsletter.issues.tsx`) lista as edições com `getNewsletterIssues` e `useNewsletterIssueColumns` (`newsletter-issue-columns.tsx`): o assunto em inglês, Enviando ou Enviada, quantos e-mails saíram de quantos destinatários, em quantos idiomas a edição foi escrita, quando começou e quando terminou. A busca encontra o assunto em qualquer idioma; os filtros são o status e o dia de início.
 
-## No aplicativo do cliente [#in-the-workspace]
+## Na área do cliente [#in-the-workspace]
 
 Um cliente com sessão iniciada ativa e desativa o diário de desenvolvimento na aba Geral de `/app/settings`, onde `NewsletterCard` (`src/presentation/components/custom/newsletter-card.tsx`) vem depois das preferências ([Configurações](/docs/features/settings#newsletter)). O loader da página pré-carrega `getNewsletterSubscriptionQuery`, que informa se o endereço da conta está inscrito, e a chave chama `setNewsletterSubscription` com o idioma da página. As duas executam `authorized()` e tiram o endereço da sessão, então uma conta só muda a própria inscrição.
 
@@ -62,6 +62,6 @@ A chave mostra o novo estado enquanto a mudança é salva; depois o card lê a i
 
 ## Páginas relacionadas
 
-- [Landing page](/docs/features/landing-page#newsletter)
+- [Página inicial](/docs/features/landing-page#newsletter)
 - [E-mail transacional](/docs/features/email)
 - [Painel administrativo](/docs/features/admin-dashboard)

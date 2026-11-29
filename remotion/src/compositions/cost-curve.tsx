@@ -1,10 +1,12 @@
 import { LANDING_VIDEO_SIZES } from "../../../src/data/landing-videos"
 
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useFormatter, useTranslations } from "use-intl/react"
 
 import { Plate } from "../components/plate"
 import { MONO } from "../fonts"
 import { FPS, THEME, TYPE } from "../theme"
+import type { VideoProps } from "../props"
 
 const SIZE = LANDING_VIDEO_SIZES["cost-curve"]
 
@@ -41,7 +43,9 @@ function meteredPath(progress: number): string {
   return points.join(" ")
 }
 
-export function CostCurve() {
+function Curve({ authCost }: Readonly<{ authCost: string }>) {
+  const t = useTranslations("landing-videos.cost-curve")
+  const format = useFormatter()
   const frame = useCurrentFrame()
   const progress = interpolate(frame, [DRAW_START, DRAW_END], [0, 1], {
     easing: Easing.bezier(0.32, 0, 0.2, 1),
@@ -51,18 +55,18 @@ export function CostCurve() {
   const users = Math.round(progress * PEAK_USERS)
 
   return (
-    <Plate ground={THEME.background}>
+    <>
       <AbsoluteFill name="Readouts" style={{ padding: PAD }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", gap: 40, justifyContent: "space-between" }}>
           <Interactive.Div name="Users">
-            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Monthly active users</div>
+            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("users")}</div>
             <div style={{ ...TYPE.readout, color: THEME.foreground, fontVariantNumeric: "tabular-nums", marginTop: 14 }}>
-              {users.toLocaleString("en-US")}
+              {format.number(users)}
             </div>
           </Interactive.Div>
 
           <Interactive.Div name="Bill" style={{ textAlign: "right" }}>
-            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Your auth bill</div>
+            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("bill")}</div>
             <div
               style={{
                 ...TYPE.readout,
@@ -71,7 +75,7 @@ export function CostCurve() {
                 marginTop: 14,
               }}
             >
-              $0.00
+              {authCost}
             </div>
           </Interactive.Div>
         </div>
@@ -118,14 +122,22 @@ export function CostCurve() {
         <div style={{ display: "flex", gap: 40, ...TYPE.mono, fontFamily: MONO }}>
           <span style={{ alignItems: "center", color: THEME.mutedForeground, display: "flex", gap: 12 }}>
             <span style={{ backgroundColor: THEME.series, height: 3, width: 22 }} />
-            metered per user
+            {t("metered")}
           </span>
           <span style={{ alignItems: "center", color: THEME.accent, display: "flex", gap: 12 }}>
             <span style={{ backgroundColor: THEME.accent, height: 4, width: 22 }} />
-            your database
+            {t("owned")}
           </span>
         </div>
       </AbsoluteFill>
+    </>
+  )
+}
+
+export function CostCurve({ locale, messages, values }: VideoProps) {
+  return (
+    <Plate ground={THEME.background} locale={locale} messages={messages}>
+      <Curve authCost={values.authCost} />
     </Plate>
   )
 }

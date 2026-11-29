@@ -1,0 +1,27 @@
+{
+  "cost-curve": {
+    "users": "Monthly active users",
+    "bill": "Your auth bill",
+    "metered": "metered per user",
+    "owned": "your database"
+  },
+  "merge-gate": {
+    "label": "Every pull request",
+    "open": "Coverage gate",
+    "blocked": "Blocked at the gate",
+    "suites": "Unit · Integration · Component"
+  },
+  "locale-format": {
+    "label": "Locale",
+    "summary": "{languages, plural, one {# language} other {# languages}} · Intl formatting",
+    "number": "Number",
+    "date": "Date"
+  },
+  "scaffold-cli": {
+    "prompt": "What are you building?",
+    "answer": "A SaaS on Cloudflare"
+  },
+  "coverage-run": {
+    "passed": "coverage gate passed"
+  }
+}

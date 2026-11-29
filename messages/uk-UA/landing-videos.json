@@ -1,0 +1,27 @@
+{
+  "cost-curve": {
+    "users": "Активні користувачі",
+    "bill": "Вартість автентифікації",
+    "metered": "оплата за користувача",
+    "owned": "ваша база даних"
+  },
+  "merge-gate": {
+    "label": "Кожен pull request",
+    "open": "Поріг покриття",
+    "blocked": "Злиття заблоковано",
+    "suites": "Модульні · Інтеграційні · Компонентні"
+  },
+  "locale-format": {
+    "label": "Мова",
+    "summary": "{languages, plural, one {# мова} few {# мови} many {# мов} other {# мови}} · форматування Intl",
+    "number": "Число",
+    "date": "Дата"
+  },
+  "scaffold-cli": {
+    "prompt": "Що ви створюєте?",
+    "answer": "SaaS на Cloudflare"
+  },
+  "coverage-run": {
+    "passed": "поріг покриття пройдено"
+  }
+}

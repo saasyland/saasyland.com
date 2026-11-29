@@ -1,8 +1,9 @@
+import type { LandingVideoCourse } from "../../../src/data/landing-videos"
+
 import type { CSSProperties, ReactNode } from "react"
 
 import { Img, staticFile } from "remotion"
-
-import { APP_LOGO_PATH } from "../../../src/presentation/branding"
+import { useTranslations } from "use-intl/react"
 
 import { MONO, SANS } from "../fonts"
 import { THEME } from "../theme"
@@ -13,43 +14,17 @@ export const ACCESS = {
   PREVIEW: "preview",
 } as const
 
-type Access = (typeof ACCESS)[keyof typeof ACCESS]
+const CHAPTERS_SHOWN = 2
+const LESSONS_SHOWN = 3
 
-interface Lesson {
-  readonly access: Access
-  readonly title: string
-}
+type Chapter = LandingVideoCourse["chapters"][number]
 
-interface Chapter {
-  readonly lessons: readonly Lesson[]
-  readonly title: string
-}
+export type Lesson = Chapter["lessons"][number]
 
-export const CHAPTERS: readonly Chapter[] = [
-  {
-    lessons: [
-      { access: ACCESS.PREVIEW, title: "Architecture and module boundaries" },
-      { access: ACCESS.ACCOUNT, title: "Authentication and session security" },
-      { access: ACCESS.PAID, title: "Billing, webhooks and pricing models" },
-    ],
-    title: "Foundations",
-  },
-  {
-    lessons: [
-      { access: ACCESS.PAID, title: "Test strategy and the coverage gate" },
-      { access: ACCESS.PAID, title: "Internationalization end to end" },
-      { access: ACCESS.PAID, title: "Deployment, migrations and rollback" },
-    ],
-    title: "Shipping",
-  },
-]
+export const tourChapters = (course: LandingVideoCourse): Chapter[] =>
+  course.chapters.slice(0, CHAPTERS_SHOWN).map((chapter) => ({ ...chapter, lessons: chapter.lessons.slice(0, LESSONS_SHOWN) }))
 
-export const LESSONS: readonly Lesson[] = CHAPTERS.flatMap((chapter) => chapter.lessons)
-
-export const COURSE = {
-  summary: "How the code you receive works, subsystem by subsystem.",
-  title: "The walkthrough",
-} as const
+export const useOffer = (tier: string): string => useTranslations("components.custom.pricing")(`tiers.${tier}.name`)
 
 export const AUTHOR = {
   name: "Piotr Borowiecki",
@@ -65,14 +40,6 @@ const LABEL: CSSProperties = {
   textTransform: "uppercase",
 }
 
-export function Mark({ size }: Readonly<{ size: number }>) {
-  return (
-    <svg fill={THEME.foreground} height={size} viewBox="0 0 24 24" width={size}>
-      <path d={APP_LOGO_PATH} />
-    </svg>
-  )
-}
-
 function LockIcon({ color, size }: Readonly<{ color: string; size: number }>) {
   return (
     <svg
@@ -82,6 +49,7 @@ function LockIcon({ color, size }: Readonly<{ color: string; size: number }>) {
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2.25}
+      style={{ flexShrink: 0 }}
       viewBox="0 0 24 24"
       width={size}
     >
@@ -93,7 +61,7 @@ function LockIcon({ color, size }: Readonly<{ color: string; size: number }>) {
 
 export function PlayIcon({ color, size }: Readonly<{ color: string; size: number }>) {
   return (
-    <svg fill={color} height={size} viewBox="0 0 24 24" width={size}>
+    <svg fill={color} height={size} style={{ flexShrink: 0 }} viewBox="0 0 24 24" width={size}>
       <path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
     </svg>
   )
@@ -113,6 +81,8 @@ export function AccentLabel({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 function PreviewBadge() {
+  const t = useTranslations("components.custom.lesson-meta.access")
+
   return (
     <span
       style={{
@@ -126,13 +96,13 @@ function PreviewBadge() {
         padding: "2px 6px",
       }}
     >
-      Free preview
+      {t("preview")}
     </span>
   )
 }
 
 interface LessonRowProps {
-  readonly access: Access
+  readonly access: string
   readonly active: boolean
   readonly compact: boolean
   readonly focus: number
@@ -184,12 +154,19 @@ export function LessonRow({ access, active, compact, focus, index, title }: Less
   )
 }
 
-export function Curriculum({ active, compact, focus }: Readonly<{ active: number; compact: boolean; focus: (index: number) => number }>) {
+interface CurriculumProps {
+  readonly active: number
+  readonly chapters: readonly Chapter[]
+  readonly compact: boolean
+  readonly focus: (index: number) => number
+}
+
+export function Curriculum({ active, chapters, compact, focus }: CurriculumProps) {
   let row = 0
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: compact ? 16 : 26 }}>
-      {CHAPTERS.map((chapter) => (
+      {chapters.map((chapter) => (
         <div key={chapter.title}>
           <Label>{chapter.title}</Label>
           <div style={{ borderTop: `1px solid ${THEME.hairline}`, marginTop: 10 }}>
@@ -277,7 +254,9 @@ export function Camera() {
   )
 }
 
-export function LockedPanel({ focus, press }: Readonly<{ focus: number; press: number }>) {
+export function LockedPanel({ focus, offer, press }: Readonly<{ focus: number; offer: string; press: number }>) {
+  const t = useTranslations("pages.courses.lesson.locked.paid")
+
   return (
     <div
       style={{
@@ -307,14 +286,14 @@ export function LockedPanel({ focus, press }: Readonly<{ focus: number; press: n
         <LockIcon color={THEME.accent} size={18} />
       </div>
       <div style={{ color: THEME.foreground, fontFamily: SANS, fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 18 }}>
-        This lesson comes with Complete
+        {t("title", { offer })}
       </div>
       <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 14, lineHeight: 1.55, marginTop: 8, maxWidth: 380 }}>
-        Complete unlocks every lesson in every course here, and your progress is saved as you watch.
+        {t("body", { offer })}
       </div>
       <div style={{ marginTop: 22 }}>
         <PrimaryButton focus={focus} press={press}>
-          Get Complete
+          {t("cta", { offer })}
         </PrimaryButton>
       </div>
     </div>

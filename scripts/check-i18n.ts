@@ -24,7 +24,7 @@ import {
 
 const SOURCE_LOCALE = I18N.DEFAULT_LOCALE
 const ROOT = join(import.meta.dirname, "..")
-const SOURCE_DIRECTORY = "src"
+const SOURCE_DIRECTORIES = ["src", "remotion/src"] as const
 const SOURCE_EXTENSIONS = [".ts", ".tsx"] as const
 const TEST_DIRECTORY = "/__test__/"
 const DECLARATION_EXTENSION = ".d.ts"
@@ -246,7 +246,7 @@ const checkHeadingPunctuation = (usage: TranslationUsage): boolean => {
 
 const checkTranslationKeys = (): boolean => {
   const usage = analyzeTranslations(
-    collectSourceFiles(SOURCE_DIRECTORY).filter((file) => isApplicationSource(file)),
+    SOURCE_DIRECTORIES.flatMap((directory) => collectSourceFiles(directory)).filter((file) => isApplicationSource(file)),
     readSource,
   )
 

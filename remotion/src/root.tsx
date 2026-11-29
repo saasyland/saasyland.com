@@ -1,4 +1,5 @@
 import { LANDING_VIDEO_SIZES, type LandingVideoId } from "../../src/data/landing-videos"
+import { I18N } from "../../src/integrations/use-intl/i18n.config"
 
 import type { ComponentType } from "react"
 
@@ -13,6 +14,7 @@ import { MergeGate } from "./compositions/merge-gate"
 import { PageDesigner } from "./compositions/page-designer"
 import { RecordAudit } from "./compositions/record-audit"
 import { ScaffoldCli } from "./compositions/scaffold-cli"
+import type { VideoProps } from "./props"
 import { BAND_DURATION, FPS, SURFACE_DURATION, TERMINAL_DURATION, WIDE_DURATION } from "./theme"
 
 const COMPOSITIONS = {
@@ -25,7 +27,22 @@ const COMPOSITIONS = {
   "record-audit": { component: RecordAudit, durationInFrames: BAND_DURATION },
   "coverage-run": { component: CoverageRun, durationInFrames: TERMINAL_DURATION },
   "course-tour": { component: CourseTour, durationInFrames: WIDE_DURATION },
-} satisfies Record<LandingVideoId, { component: ComponentType; durationInFrames: number }>
+} satisfies Record<LandingVideoId, { component: ComponentType<VideoProps>; durationInFrames: number }>
+
+const UNRENDERED: VideoProps = {
+  course: { chapters: [], kind: "", summary: "", title: "" },
+  locale: I18N.DEFAULT_LOCALE,
+  messages: {},
+  values: {
+    authCost: "",
+    ciWorkflowPath: "",
+    coverageCommand: "",
+    coverageSummaryPath: "",
+    coverageThreshold: 0,
+    languages: 0,
+    offerTier: "",
+  },
+}
 
 const isComposition = (id: string): id is LandingVideoId => id in COMPOSITIONS
 
@@ -36,6 +53,7 @@ export const RemotionRoot = () => (
       .map((id) => (
         <Composition
           component={COMPOSITIONS[id].component}
+          defaultProps={UNRENDERED}
           durationInFrames={COMPOSITIONS[id].durationInFrames}
           fps={FPS}
           height={LANDING_VIDEO_SIZES[id].height}

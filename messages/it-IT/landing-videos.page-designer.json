@@ -1,0 +1,38 @@
+{
+  "crumb": "Landing page",
+  "library": {
+    "title": "Aggiungi sezione",
+    "sections": {
+      "hero": "Sezione hero",
+      "features": "Griglia funzionalità",
+      "video": "Video in evidenza",
+      "testimonials": "Testimonianze",
+      "pricing": "Tabella prezzi",
+      "faq": "FAQ a fisarmonica"
+    }
+  },
+  "canvas": {
+    "selected": "Sezione hero",
+    "title": "<line>Traccia ogni pallet</line> <line>dalla <accent>banchina allo scaffale</accent></line>",
+    "lead": "Scansione dei codici a barre, inventari a rotazione e avvisi di riordino in un unico posto.",
+    "primary": "Prova gratis",
+    "secondary": "Prenota una demo",
+    "next": {
+      "title": "Cosa è incluso",
+      "lead": "Tre strumenti che il tuo team di magazzino usa in ogni turno."
+    }
+  },
+  "properties": {
+    "title": "Proprietà della sezione",
+    "alignment": "Allineamento",
+    "alignments": {
+      "left": "Sinistra",
+      "center": "Centro",
+      "right": "Destra"
+    },
+    "spacing": "Spaziatura",
+    "paddingTop": "Margine superiore",
+    "paddingBottom": "Margine inferiore",
+    "publish": "Pubblica"
+  }
+}

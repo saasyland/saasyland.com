@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
@@ -430,6 +431,22 @@ describe("course tour", () => {
     expect(poster?.getAttribute("srcset")).toMatch(/\.webp 800w, .+\.webp 1600w$/u)
     expect(avif?.getAttribute("srcset")).toMatch(/\.avif 800w, .+\.avif 1600w$/u)
     expect(avif).toHaveAttribute("sizes", poster?.getAttribute("sizes"))
+  })
+
+  it("shows the poster and plays the video of the page's locale", async () => {
+    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/ja-JP/"))
+    const user = userEvent.setup({ delay: null })
+    const { container } = renderShowcase()
+
+    expect(container.querySelector("picture img")?.getAttribute("srcset")).toMatch(
+      /\/ja-JP\/course-tour-800\.webp 800w, .+\/ja-JP\/course-tour\.webp 1600w$/u,
+    )
+
+    await user.click(playButton())
+
+    expect(
+      [...screen.getByLabelText(copy.tour.label).querySelectorAll("source")].map((source) => source.getAttribute("src")),
+    ).toStrictEqual([expect.stringMatching(/\/ja-JP\/course-tour\.webm$/u), expect.stringMatching(/\/ja-JP\/course-tour\.mp4$/u)])
   })
 
   it("plays in place with native controls and hides the poster once the first frame is on screen", async () => {

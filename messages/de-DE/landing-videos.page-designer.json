@@ -1,0 +1,38 @@
+{
+  "crumb": "Landingpage",
+  "library": {
+    "title": "Abschnitt hinzufügen",
+    "sections": {
+      "hero": "Hero-Bereich",
+      "features": "Feature-Raster",
+      "video": "Video-Showcase",
+      "testimonials": "Kundenstimmen",
+      "pricing": "Preistabelle",
+      "faq": "FAQ-Akkordeon"
+    }
+  },
+  "canvas": {
+    "selected": "Hero-Bereich",
+    "title": "<line>Jede Palette verfolgen,</line> <line>von der <accent>Rampe bis ins Regal</accent></line>",
+    "lead": "Barcode-Scans, Inventuren und Nachbestellwarnungen an einem Ort.",
+    "primary": "Kostenlos testen",
+    "secondary": "Demo buchen",
+    "next": {
+      "title": "Was enthalten ist",
+      "lead": "Drei Werkzeuge, die dein Lagerteam in jeder Schicht nutzt."
+    }
+  },
+  "properties": {
+    "title": "Abschnittseigenschaften",
+    "alignment": "Ausrichtung",
+    "alignments": {
+      "left": "Links",
+      "center": "Mittig",
+      "right": "Rechts"
+    },
+    "spacing": "Abstand",
+    "paddingTop": "Innenabstand oben",
+    "paddingBottom": "Innenabstand unten",
+    "publish": "Veröffentlichen"
+  }
+}

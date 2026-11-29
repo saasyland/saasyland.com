@@ -114,6 +114,8 @@
     "video:encode:preview": "bun scripts/encode-videos.ts preview",
     "video:encode:production": "bun scripts/encode-videos.ts production",
     "video:encode:test": "bun scripts/encode-videos.ts test",
+    "video:landing:render": "bun scripts/landing-videos.ts render",
+    "video:landing:studio": "bun scripts/landing-videos.ts studio",
     "video:publish:preview": "bun scripts/publish-video.ts preview",
     "video:publish:production": "bun scripts/publish-video.ts production"
   },

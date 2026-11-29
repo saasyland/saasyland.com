@@ -1,16 +1,15 @@
 import { CLI_COMMAND, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "../../../src/data/cli"
 
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useTranslations } from "use-intl/react"
 
 import { Plate } from "../components/plate"
 import { MONO } from "../fonts"
 import { FPS, THEME } from "../theme"
+import type { VideoProps } from "../props"
 
 const PAD = 52
 const COMMAND = `${PACKAGE_MANAGER.BUN.exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT}`
-
-const PROMPT = "What are you building?"
-const ANSWER = "A SaaS on Cloudflare"
 
 const TREE = ["src/routes", "src/modules", "src/integrations", "src/presentation", "src/platform", "e2e"] as const
 
@@ -24,7 +23,8 @@ const TREE_STEP = 0.32 * FPS
 const LINE_HEIGHT = 40
 const COLUMNS = 2
 
-export function ScaffoldCli() {
+function Terminal() {
+  const t = useTranslations("landing-videos.scaffold-cli")
   const frame = useCurrentFrame()
 
   const typed = Math.round(
@@ -37,77 +37,83 @@ export function ScaffoldCli() {
   const caretVisible = frame < ANSWER_AT && Math.floor(frame / 8) % 2 === 0
 
   return (
-    <Plate ground={THEME.background}>
-      <AbsoluteFill name="Terminal" style={{ fontFamily: MONO, fontSize: 32, justifyContent: "center", padding: PAD }}>
-        <Interactive.Div name="Command" style={{ display: "flex", gap: 12 }}>
-          <span style={{ color: THEME.mutedForeground }}>$</span>
-          <span style={{ color: THEME.foreground }}>
-            {COMMAND.slice(0, typed)}
-            {caretVisible ? <span style={{ color: THEME.accent }}>▍</span> : undefined}
-          </span>
-        </Interactive.Div>
+    <AbsoluteFill name="Terminal" style={{ fontFamily: MONO, fontSize: 32, justifyContent: "center", padding: PAD }}>
+      <Interactive.Div name="Command" style={{ display: "flex", gap: 12 }}>
+        <span style={{ color: THEME.mutedForeground }}>$</span>
+        <span style={{ color: THEME.foreground }}>
+          {COMMAND.slice(0, typed)}
+          {caretVisible ? <span style={{ color: THEME.accent }}>▍</span> : undefined}
+        </span>
+      </Interactive.Div>
 
-        <div
+      <div
+        style={{
+          marginTop: 22,
+          opacity: interpolate(frame, [PROMPT_AT, PROMPT_AT + 0.3 * FPS], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        <span style={{ color: THEME.mutedForeground }}>? </span>
+        <span style={{ color: THEME.mutedForeground }}>{t("prompt")} </span>
+        <span
           style={{
-            marginTop: 22,
-            opacity: interpolate(frame, [PROMPT_AT, PROMPT_AT + 0.3 * FPS], [0, 1], {
+            color: THEME.accent,
+            opacity: interpolate(frame, [ANSWER_AT, ANSWER_AT + 0.25 * FPS], [0, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
           }}
         >
-          <span style={{ color: THEME.mutedForeground }}>? </span>
-          <span style={{ color: THEME.mutedForeground }}>{PROMPT} </span>
-          <span
-            style={{
-              color: THEME.accent,
-              opacity: interpolate(frame, [ANSWER_AT, ANSWER_AT + 0.25 * FPS], [0, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
-            }}
-          >
-            {ANSWER}
-          </span>
-        </div>
+          {t("answer")}
+        </span>
+      </div>
 
-        <div
-          style={{
-            columnGap: 72,
-            display: "grid",
-            gridAutoFlow: "column",
-            gridTemplateColumns: `repeat(${COLUMNS}, max-content)`,
-            gridTemplateRows: `repeat(${Math.ceil(TREE.length / COLUMNS)}, ${LINE_HEIGHT}px)`,
-            marginTop: 24,
-          }}
-        >
-          {TREE.map((path, index) => {
-            const at = TREE_START + index * TREE_STEP
-            return (
-              <div
-                key={path}
-                style={{
-                  alignItems: "center",
-                  display: "flex",
-                  gap: 14,
-                  opacity: interpolate(frame, [at, at + 0.22 * FPS], [0, 1], {
-                    extrapolateLeft: "clamp",
-                    extrapolateRight: "clamp",
-                  }),
-                  translate: interpolate(frame, [at, at + 0.28 * FPS], ["-10px 0px", "0px 0px"], {
-                    easing: Easing.bezier(0.16, 1, 0.3, 1),
-                    extrapolateLeft: "clamp",
-                    extrapolateRight: "clamp",
-                  }),
-                }}
-              >
-                <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 9, width: 9 }} />
-                <span style={{ color: THEME.mutedForeground }}>{path}</span>
-              </div>
-            )
-          })}
-        </div>
-      </AbsoluteFill>
+      <div
+        style={{
+          columnGap: 72,
+          display: "grid",
+          gridAutoFlow: "column",
+          gridTemplateColumns: `repeat(${COLUMNS}, max-content)`,
+          gridTemplateRows: `repeat(${Math.ceil(TREE.length / COLUMNS)}, ${LINE_HEIGHT}px)`,
+          marginTop: 24,
+        }}
+      >
+        {TREE.map((path, index) => {
+          const at = TREE_START + index * TREE_STEP
+          return (
+            <div
+              key={path}
+              style={{
+                alignItems: "center",
+                display: "flex",
+                gap: 14,
+                opacity: interpolate(frame, [at, at + 0.22 * FPS], [0, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
+                translate: interpolate(frame, [at, at + 0.28 * FPS], ["-10px 0px", "0px 0px"], {
+                  easing: Easing.bezier(0.16, 1, 0.3, 1),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
+              }}
+            >
+              <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 9, width: 9 }} />
+              <span style={{ color: THEME.mutedForeground }}>{path}</span>
+            </div>
+          )
+        })}
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+export function ScaffoldCli({ locale, messages }: VideoProps) {
+  return (
+    <Plate ground={THEME.background} locale={locale} messages={messages}>
+      <Terminal />
     </Plate>
   )
 }

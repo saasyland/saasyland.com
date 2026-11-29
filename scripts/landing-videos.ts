@@ -1,0 +1,224 @@
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import process from "node:process"
+import { parseArgs } from "node:util"
+import sharp from "sharp"
+import { createFormatter } from "use-intl"
+import * as zod from "zod"
+
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { localize } from "~/src/modules/_core/utils/localized-text"
+import { localeField } from "~/src/modules/_core/utils/zod-fields"
+import { courseZodSchemas } from "~/src/modules/course/course.zod"
+import { OFFERED_COURSE_TIER } from "~/src/modules/license/license.constants"
+
+import {
+  LANDING_TOUR_COURSE,
+  LANDING_VIDEO_DIRECTORY,
+  LANDING_VIDEO_POSTER_WIDTHS,
+  LANDING_VIDEO_SIZES,
+  type LandingVideoId,
+  type LandingVideoProps,
+} from "~/src/data/landing-videos"
+import { AUTH_COST_PER_USER } from "~/src/data/marketing"
+
+import viteConfig from "../vite.config.ts"
+import { listBrowserTests } from "./check-flows.ts"
+import { loadLocaleMessages } from "./i18n-messages.ts"
+import { collectRepositoryFacts } from "./repository-facts.ts"
+import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
+
+const REMOTION = "remotion"
+const BUNDLE_DIRECTORY = "bundle"
+const CURRICULUM = "content/courses/saasy-land-courses.json"
+const WORK_PREFIX = "saasyland-landing-videos-"
+const FULL_POSTER_QUALITY = "90"
+const RESPONSIVE_POSTER_QUALITY = "82"
+const AVIF = { chromaSubsampling: "4:4:4", effort: 9, quality: 62 } as const
+
+const COMMAND = { RENDER: "render", STUDIO: "studio" } as const
+
+const USAGE =
+  "Usage: bun run video:landing:render [composition ...] [--locale <locale> ...] [--port <port>], or bun run video:landing:studio [locale]"
+
+const RENDERS = {
+  "app-tour": { crf: 38, posterFrame: 0 },
+  "cost-curve": { crf: 36, posterFrame: 200 },
+  "course-tour": { crf: 36, posterFrame: 0 },
+  "coverage-run": { crf: 36, posterFrame: 570 },
+  "locale-format": { crf: 36, posterFrame: 200 },
+  "merge-gate": { crf: 36, posterFrame: 212 },
+  "page-designer": { crf: 38, posterFrame: 0 },
+  "record-audit": { crf: 36, posterFrame: 60 },
+  "scaffold-cli": { crf: 36, posterFrame: 400 },
+} as const satisfies Record<LandingVideoId, { crf: number; posterFrame: number }>
+
+const PLAYED_ON_REQUEST = { crf: 24, id: "course-tour" } as const satisfies { crf: number; id: LandingVideoId }
+
+type RepositoryFacts = ReturnType<typeof collectRepositoryFacts>
+
+interface RenderJob {
+  readonly bundle: string
+  readonly id: LandingVideoId
+  readonly locale: SupportedLocale
+  readonly options: readonly string[]
+  readonly work: string
+}
+
+interface RenderFiles {
+  readonly destination: string
+  readonly id: LandingVideoId
+  readonly still: string
+}
+
+const isComposition = (id: string): id is LandingVideoId => id in RENDERS
+
+const compositionSchema = zod.string().refine(isComposition, { message: `Expected one of ${Object.keys(RENDERS).join(", ")}` })
+
+const run = (command: string, args: readonly string[], cwd = process.cwd()): void => {
+  if (runCommand(command, args, { cwd }).status !== 0) {
+    throw new Error(`${command} ${args.join(" ")} failed`)
+  }
+}
+
+const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
+  const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(CURRICULUM, "utf8")))
+  const course = document.courses.find(({ slug }) => slug === LANDING_TOUR_COURSE)
+
+  if (course === undefined) {
+    throw new Error(`${CURRICULUM} has no course ${LANDING_TOUR_COURSE}`)
+  }
+
+  return {
+    chapters: course.chapters.map((chapter) => ({
+      lessons: chapter.lessons.map((lesson) => ({ access: lesson.access, title: localize(lesson.title, locale) })),
+      title: localize(chapter.title, locale),
+    })),
+    kind: course.kind,
+    summary: localize(course.summary, locale),
+    title: localize(course.title, locale),
+  }
+}
+
+const videoProps = (locale: SupportedLocale, facts: RepositoryFacts): LandingVideoProps => ({
+  course: tourCourse(locale),
+  locale,
+  messages: loadLocaleMessages(locale),
+  values: {
+    authCost: createFormatter({ locale }).number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
+    ciWorkflowPath: facts.ciWorkflowPath,
+    coverageCommand: facts.coverageCommand,
+    coverageSummaryPath: facts.coverageSummaryPath,
+    coverageThreshold: facts.coverageThreshold,
+    languages: I18N.SUPPORTED_LOCALES.length,
+    offerTier: OFFERED_COURSE_TIER,
+  },
+})
+
+const repositoryFacts = (): RepositoryFacts =>
+  collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }), listBrowserTests())
+
+const writeProps = (directory: string, props: LandingVideoProps): string => {
+  const path = join(directory, `${props.locale}.json`)
+  writeFileSync(path, JSON.stringify(props))
+
+  return path
+}
+
+const writePosters = ({ destination, id, still }: RenderFiles): void => {
+  run("cwebp", ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)])
+
+  for (const width of LANDING_VIDEO_POSTER_WIDTHS[id]) {
+    const resized = join(destination, `${id}-${String(width)}.webp`)
+    run("cwebp", ["-quiet", "-q", RESPONSIVE_POSTER_QUALITY, "-m", "6", "-sharp_yuv", "-resize", String(width), "0", still, "-o", resized])
+  }
+}
+
+const renderFallbacks = async ({ bundle, options, work }: RenderJob, { destination, id, still }: RenderFiles): Promise<void> => {
+  const [width] = LANDING_VIDEO_POSTER_WIDTHS[PLAYED_ON_REQUEST.id]
+  const video = join(work, `${id}.mp4`)
+
+  run(
+    "npx",
+    ["remotion", "render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...options],
+    REMOTION,
+  )
+  copyFileSync(video, join(destination, `${id}.mp4`))
+  await sharp(still)
+    .avif(AVIF)
+    .toFile(join(destination, `${id}.avif`))
+  await sharp(still)
+    .resize({ width })
+    .avif(AVIF)
+    .toFile(join(destination, `${id}-${String(width)}.avif`))
+}
+
+const renderComposition = async (job: RenderJob): Promise<void> => {
+  const { bundle, id, locale, options, work } = job
+  const { crf, posterFrame } = RENDERS[id]
+  const files: RenderFiles = { destination: join(LANDING_VIDEO_DIRECTORY, locale), id, still: join(work, `${id}.png`) }
+  const video = join(work, `${id}.webm`)
+
+  run("npx", ["remotion", "render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...options], REMOTION)
+  run("npx", ["remotion", "still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], REMOTION)
+
+  mkdirSync(files.destination, { recursive: true })
+  copyFileSync(video, join(files.destination, `${id}.webm`))
+  writePosters(files)
+
+  if (id === PLAYED_ON_REQUEST.id) {
+    await renderFallbacks(job, files)
+  }
+
+  console.log(`Rendered ${locale}/${id}`)
+}
+
+const render = async (args: readonly string[]): Promise<void> => {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    args,
+    options: { locale: { multiple: true, type: "string" }, port: { type: "string" } },
+  })
+  const ids = zod.array(compositionSchema).parse(positionals.length > 0 ? positionals : Object.keys(LANDING_VIDEO_SIZES))
+  const locales = zod.array(localeField).parse(values.locale ?? I18N.SUPPORTED_LOCALES)
+  const port = values.port === undefined ? [] : [`--port=${String(zod.coerce.number().int().parse(values.port))}`]
+  const facts = repositoryFacts()
+  const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
+  const bundle = join(work, BUNDLE_DIRECTORY)
+
+  try {
+    run("npx", ["remotion", "bundle", `--out-dir=${bundle}`], REMOTION)
+
+    const jobs = locales.flatMap((locale) => {
+      const options = [`--props=${writeProps(work, videoProps(locale, facts))}`, ...port]
+
+      return ids.map((id) => ({ bundle, id, locale, options, work }))
+    })
+
+    await jobs.reduce((previous, job) => previous.then(() => renderComposition(job)), Promise.resolve())
+  } finally {
+    rmSync(work, { force: true, recursive: true })
+  }
+}
+
+const studio = (args: readonly string[]): void => {
+  const locale = localeField.parse(args[0] ?? I18N.DEFAULT_LOCALE)
+  const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
+  const props = writeProps(work, videoProps(locale, repositoryFacts()))
+
+  run("npm", ["run", "dev", "--", `--props=${props}`], REMOTION)
+}
+
+const [command, ...rest] = scriptArguments()
+
+if (command === COMMAND.RENDER) {
+  await render(rest)
+} else if (command === COMMAND.STUDIO) {
+  studio(rest)
+} else {
+  console.error(USAGE)
+  process.exit(FAILURE_EXIT_CODE)
+}

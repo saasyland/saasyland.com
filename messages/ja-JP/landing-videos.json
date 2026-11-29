@@ -1,0 +1,27 @@
+{
+  "cost-curve": {
+    "users": "月間アクティブユーザー",
+    "bill": "認証の費用",
+    "metered": "ユーザー単位の従量課金",
+    "owned": "自分のデータベース"
+  },
+  "merge-gate": {
+    "label": "すべてのプルリクエスト",
+    "open": "カバレッジ基準",
+    "blocked": "マージを停止",
+    "suites": "ユニット · 結合 · コンポーネント"
+  },
+  "locale-format": {
+    "label": "ロケール",
+    "summary": "{languages, plural, other {#言語}} · Intlで書式設定",
+    "number": "数値",
+    "date": "日付"
+  },
+  "scaffold-cli": {
+    "prompt": "何を作りますか？",
+    "answer": "CloudflareでSaaSを"
+  },
+  "coverage-run": {
+    "passed": "カバレッジ基準を満たしました"
+  }
+}

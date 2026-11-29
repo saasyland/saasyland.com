@@ -1,0 +1,38 @@
+{
+  "crumb": "Strona docelowa",
+  "library": {
+    "title": "Dodaj sekcję",
+    "sections": {
+      "hero": "Sekcja główna",
+      "features": "Siatka funkcji",
+      "video": "Prezentacja wideo",
+      "testimonials": "Opinie klientów",
+      "pricing": "Tabela cen",
+      "faq": "Najczęstsze pytania"
+    }
+  },
+  "canvas": {
+    "selected": "Sekcja główna",
+    "title": "<line>Śledź każdą paletę</line> <line>od <accent>rampy po regał</accent></line>",
+    "lead": "Skanowanie kodów kreskowych, inwentaryzacja ciągła i alerty o uzupełnieniu zapasów w jednym miejscu.",
+    "primary": "Wypróbuj za darmo",
+    "secondary": "Umów prezentację",
+    "next": {
+      "title": "Co jest w zestawie",
+      "lead": "Trzy narzędzia, z których Twój zespół magazynowy korzysta na każdej zmianie."
+    }
+  },
+  "properties": {
+    "title": "Właściwości sekcji",
+    "alignment": "Wyrównanie",
+    "alignments": {
+      "left": "Do lewej",
+      "center": "Do środka",
+      "right": "Do prawej"
+    },
+    "spacing": "Odstępy",
+    "paddingTop": "Odstęp u góry",
+    "paddingBottom": "Odstęp u dołu",
+    "publish": "Opublikuj"
+  }
+}

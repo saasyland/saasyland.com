@@ -1,0 +1,1 @@
+- Added: every deploy from CI checks the live site with `scripts/verify-deployment.ts` once the Worker is deployed, and fails when a page, the API or a sign-in does not answer as expected, so a failed check of the preview stops the deploy to production. It needs no secret, and uploads that deploy nothing skip it. See [CI/CD](/docs/tooling/ci-cd).

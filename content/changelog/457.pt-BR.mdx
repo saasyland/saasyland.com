@@ -1,0 +1,1 @@
+- Adicionado: cada deploy pelo CI verifica o site no ar com `scripts/verify-deployment.ts` assim que o Worker é publicado, e falha quando uma página, a API ou um login não responde como esperado, então uma verificação com falha no preview impede o deploy em produção. Ela não precisa de nenhum secret, e os uploads que não publicam nada a pulam. Veja [CI/CD](/docs/tooling/ci-cd).

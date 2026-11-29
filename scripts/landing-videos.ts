@@ -42,7 +42,7 @@ const AVIF = { chromaSubsampling: "4:4:4", effort: 9, quality: 62 } as const
 const COMMAND = { RENDER: "render", STUDIO: "studio" } as const
 
 const USAGE =
-  "Usage: bun run video:landing:render [composition ...] [--locale <locale> ...] [--port <port>], or bun run video:landing:studio [locale]"
+  "Usage: bun run video:landing:render [composition ...] [--locale <locale> ...] [--port <port>] [--concurrency <tabs>], or bun run video:landing:studio [locale]"
 
 const RENDERS = {
   "app-tour": { crf: 38, posterFrame: 0 },
@@ -62,6 +62,7 @@ type RepositoryFacts = ReturnType<typeof collectRepositoryFacts>
 
 interface RenderJob {
   readonly bundle: string
+  readonly concurrency: readonly string[]
   readonly id: LandingVideoId
   readonly locale: SupportedLocale
   readonly options: readonly string[]
@@ -137,13 +138,27 @@ const writePosters = ({ destination, id, still }: RenderFiles): void => {
   }
 }
 
-const renderFallbacks = async ({ bundle, options, work }: RenderJob, { destination, id, still }: RenderFiles): Promise<void> => {
+const renderFallbacks = async (
+  { bundle, concurrency, options, work }: RenderJob,
+  { destination, id, still }: RenderFiles,
+): Promise<void> => {
   const [width] = LANDING_VIDEO_POSTER_WIDTHS[PLAYED_ON_REQUEST.id]
   const video = join(work, `${id}.mp4`)
 
   run(
     "npx",
-    ["remotion", "render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...options],
+    [
+      "remotion",
+      "render",
+      bundle,
+      id,
+      video,
+      "--codec=h264",
+      `--crf=${String(PLAYED_ON_REQUEST.crf)}`,
+      "--muted",
+      ...concurrency,
+      ...options,
+    ],
     REMOTION,
   )
   copyFileSync(video, join(destination, `${id}.mp4`))
@@ -157,12 +172,16 @@ const renderFallbacks = async ({ bundle, options, work }: RenderJob, { destinati
 }
 
 const renderComposition = async (job: RenderJob): Promise<void> => {
-  const { bundle, id, locale, options, work } = job
+  const { bundle, concurrency, id, locale, options, work } = job
   const { crf, posterFrame } = RENDERS[id]
   const files: RenderFiles = { destination: join(LANDING_VIDEO_DIRECTORY, locale), id, still: join(work, `${id}.png`) }
   const video = join(work, `${id}.webm`)
 
-  run("npx", ["remotion", "render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...options], REMOTION)
+  run(
+    "npx",
+    ["remotion", "render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options],
+    REMOTION,
+  )
   run("npx", ["remotion", "still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], REMOTION)
 
   mkdirSync(files.destination, { recursive: true })
@@ -180,11 +199,13 @@ const render = async (args: readonly string[]): Promise<void> => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     args,
-    options: { locale: { multiple: true, type: "string" }, port: { type: "string" } },
+    options: { concurrency: { type: "string" }, locale: { multiple: true, type: "string" }, port: { type: "string" } },
   })
   const ids = zod.array(compositionSchema).parse(positionals.length > 0 ? positionals : Object.keys(LANDING_VIDEO_SIZES))
   const locales = zod.array(localeField).parse(values.locale ?? I18N.SUPPORTED_LOCALES)
   const port = values.port === undefined ? [] : [`--port=${String(zod.coerce.number().int().parse(values.port))}`]
+  const concurrency =
+    values.concurrency === undefined ? [] : [`--concurrency=${String(zod.coerce.number().int().parse(values.concurrency))}`]
   const facts = repositoryFacts()
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const bundle = join(work, BUNDLE_DIRECTORY)
@@ -195,7 +216,7 @@ const render = async (args: readonly string[]): Promise<void> => {
     const jobs = locales.flatMap((locale) => {
       const options = [`--props=${writeProps(work, videoProps(locale, facts))}`, ...port]
 
-      return ids.map((id) => ({ bundle, id, locale, options, work }))
+      return ids.map((id) => ({ bundle, concurrency, id, locale, options, work }))
     })
 
     await jobs.reduce((previous, job) => previous.then(() => renderComposition(job)), Promise.resolve())

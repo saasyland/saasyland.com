@@ -14,7 +14,7 @@ faq:
   - question: O que é uma Content Security Policy baseada em nonces?
     answer: >-
       Uma política cujo script-src lista um valor aleatório que muda a cada resposta, enquanto cada
-      script com que a página é servida leva o mesmo valor no seu atributo nonce. O navegador só
+      script que vem na página leva o mesmo valor no atributo nonce. O navegador só
       executa os scripts que o levam, então um script injetado por uma falha de cross-site
       scripting, que não tem como saber o valor, é bloqueado. A especificação CSP3 exige um valor
       novo a cada envio de uma política, de pelo menos 128 bits, vindo de um gerador de números
@@ -39,8 +39,8 @@ faq:
       Ele permite que um script em que você confiou com um nonce ou um hash carregue outros scripts,
       por exemplo os chunks do seu bundler ou o pixel de um fornecedor, sem listar os hosts deles. Em
       troca, as listas de hosts e de esquemas permitidos, o self e o unsafe-inline são ignorados, e
-      os scripts inseridos pelo parser de HTML, como os escritos com document.write, não recebem
-      confiança.
+      os scripts inseridos pelo parser de HTML, como os escritos com document.write, não são
+      considerados confiáveis.
   - question: Posso guardar em cache uma página HTML que leva um nonce?
     answer: >-
       Não em um cache compartilhado, nem com validadores. Um nonce precisa ser novo a cada resposta,
@@ -72,7 +72,7 @@ faq:
       csp-nonce que o router lê de volta no navegador.
   - question: Ainda preciso de Trusted Types com uma CSP estrita?
     answer: >-
-      Eles resolvem uma outra metade do problema. Uma política estrita bloqueia os scripts que são
+      Eles resolvem a outra metade do problema. Uma política estrita bloqueia os scripts que são
       injetados na página; os Trusted Types, ativados com require-trusted-types-for, impedem que
       strings cheguem a sinks do DOM como innerHTML. O web.dev diz que os Trusted Types complementam
       muito bem uma CSP estrita, e o MDN marca a diretiva como recém-disponível em todos os
@@ -80,7 +80,7 @@ faq:
   - question: Como testar uma Content Security Policy?
     answer: >-
       Em um navegador de verdade, com um build de produção. A suíte de navegador do saasyland.com
-      registra todo evento securitypolicyviolation e faz falhar qualquer spec em que uma página
+      registra todo evento securitypolicyviolation e reprova qualquer spec em que uma página
       relate um, verifica se cada resposta traz um nonce diferente no cabeçalho e em todos os
       scripts, e injeta dois scripts em uma página servida para provar que o que tem o nonce do
       cabeçalho roda e o que não tem é bloqueado.
@@ -97,7 +97,7 @@ faq:
 
 <Callout title="O que é este artigo">
 
-Um guia prático para colocar em produção uma Content Security Policy estrita, para qualquer equipe que renderiza HTML: o que uma política consegue e não consegue bloquear, como montar uma que o navegador não possa ser induzido a ignorar e como mantê-la funcionando à medida que o seu site e os terceiros dele mudam. Cada seção apresenta primeiro as regras e depois mostra como o saasyland.com as aplica em um Cloudflare Worker, com caminhos de arquivo e trechos reais do seu código-fonte público. Ele aborda:
+Um guia prático para colocar em produção uma Content Security Policy estrita, para qualquer equipe que renderiza HTML: o que uma política consegue e não consegue bloquear, como montar uma que o navegador não possa ser induzido a ignorar e como mantê-la funcionando à medida que o seu site e os terceiros dele mudam. Cada seção apresenta primeiro as regras e depois mostra como o saasyland.com as aplica em um Cloudflare Worker, com caminhos de arquivo e trechos reais do código-fonte público dele. Ele aborda:
 
 1. O que uma política protege, e por que as listas de permissões falham onde nonces e hashes funcionam.
 2. Como escolher entre nonces e hashes, e a anatomia de uma política estrita.
@@ -108,13 +108,13 @@ Um guia prático para colocar em produção uma Content Security Policy estrita,
 
 </Callout>
 
-_Última verificação em 20 de novembro de 2026. O que os padrões dizem vem da especificação CSP Level 3, do MDN e do web.dev; o que a Cloudflare, o React, o Next.js, a Stripe, o Google Tag Manager e a Polar fazem vem da documentação deles próprios; tudo isso foi lido nesse dia, com links no final. Tudo sobre o saasyland.com vem do código dele. Cada detalhe descrito aqui já é público nesse código-fonte; colocá-lo por escrito facilita a revisão, e não o ataque._
+_Última verificação em 20 de novembro de 2026. O que os padrões dizem vem da especificação CSP Level 3, do MDN e do web.dev; o que a Cloudflare, o React, o Next.js, a Stripe, o Google Tag Manager e a Polar fazem vem da documentação de cada um; tudo isso foi lido nesse dia, com links no final. Tudo sobre o saasyland.com vem do código dele. Cada detalhe descrito aqui já é público nesse código-fonte; colocá-lo por escrito facilita a revisão, e não o ataque._
 
 ## A resposta curta
 
-Envie a política em um cabeçalho de resposta, nunca apenas em uma tag meta. Gere um nonce aleatório novo de pelo menos 128 bits para cada resposta HTML, coloque-o em `script-src` junto com `'strict-dynamic'` e coloque o mesmo valor em todo script com que a sua página é servida. Adicione `object-src 'none'` e `base-uri 'none'`, e `frame-ancestors 'none'`, a menos que as suas páginas precisem ser exibidas em frames. Não deixe um cache compartilhado guardar o HTML, porque uma página em cache repete um nonce antigo. Implante a política primeiro no modo report-only e teste-a em um navegador com um build de produção, fazendo a execução falhar em qualquer violação.
+Envie a política em um cabeçalho de resposta, nunca apenas em uma tag meta. Gere um nonce aleatório novo de pelo menos 128 bits para cada resposta HTML, coloque-o em `script-src` junto com `'strict-dynamic'` e coloque o mesmo valor em todo script que a sua página entrega. Adicione `object-src 'none'` e `base-uri 'none'`, e `frame-ancestors 'none'`, a menos que as suas páginas precisem ser exibidas em frames. Não deixe um cache compartilhado guardar o HTML, porque uma página em cache repete um nonce antigo. Implante a política primeiro no modo report-only e teste-a em um navegador com um build de produção, fazendo a execução falhar em qualquer violação.
 
-Essa é a strict CSP do Google, que o web.dev escreve como `script-src 'nonce-{RANDOM}' 'strict-dynamic'; object-src 'none'; base-uri 'none';`. O restante deste guia é o que é preciso para tornar isso verdade em todas as páginas de uma aplicação real, incluindo as páginas que são arquivos estáticos e os scripts que você não escreveu.
+Essa é a strict CSP do Google, que o web.dev escreve como `script-src 'nonce-{RANDOM}' 'strict-dynamic'; object-src 'none'; base-uri 'none';`. O restante deste guia mostra o que é preciso para que isso valha em todas as páginas de uma aplicação real, incluindo as páginas que são arquivos estáticos e os scripts que você não escreveu.
 
 ## O que uma Content Security Policy protege, e o que ela não protege
 
@@ -132,9 +132,9 @@ Três coisas decorrem disso.
 
 A maioria das políticas na web lista hosts confiáveis: `script-src 'self' https://cdn.example.com https://analytics.example.com`. O web.dev explica por que isso não basta: as listas de hosts permitidos “muitas vezes deixam a página exposta a XSS, porque podem ser contornadas na maioria das configurações”. Qualquer host permitido que sirva endpoints JSONP, versões antigas de bibliotecas com script gadgets conhecidos ou arquivos enviados por outros clientes vira uma forma de executar, sob a sua política, um código escolhido pelo atacante. E cada fornecedor que você adiciona torna a lista mais longa e a política mais fraca.
 
-Uma política estrita confia em scripts, e não em hosts. Cada script com que a sua página é servida leva uma prova de que foi você quem o colocou ali: um nonce, um valor que o atacante não tem como saber porque muda a cada resposta, ou um hash, que só corresponde ao script exato que você escreveu. Os scripts sem essa prova não rodam, venham de onde vierem.
+Uma política estrita confia em scripts, e não em hosts. Cada script que a sua página entrega leva uma prova de que foi você quem o colocou ali: um nonce, um valor que o atacante não tem como saber porque muda a cada resposta, ou um hash, que só corresponde ao script exato que você escreveu. Os scripts sem essa prova não rodam, venham de onde vierem.
 
-A peça que falta são os scripts que os seus scripts confiáveis carregam: chunks de rota, um pixel, um widget. É para isso que serve o `'strict-dynamic'`. O MDN o descreve assim: “a confiança dada explicitamente a um script presente na marcação, acompanhando-o de um nonce ou de um hash, deve ser propagada para todos os scripts carregados por esse script raiz”. A especificação CSP3 acrescenta o preço: com `'strict-dynamic'`, as fontes de host e de esquema, `'unsafe-inline'` e `'self'` “serão ignoradas no carregamento de scripts”, e só os scripts inseridos por meios que não sejam o parser recebem confiança, então um script escrito com `document.write()` não recebe.
+A peça que falta são os scripts que os seus scripts confiáveis carregam: chunks de rota, um pixel, um widget. É para isso que serve o `'strict-dynamic'`. O MDN o descreve assim: “a confiança dada explicitamente a um script presente na marcação, acompanhando-o de um nonce ou de um hash, deve ser propagada para todos os scripts carregados por esse script raiz”. A especificação CSP3 acrescenta o preço: com `'strict-dynamic'`, as fontes de host e de esquema, `'unsafe-inline'` e `'self'` “serão ignoradas no carregamento de scripts”, e só os scripts inseridos por meios que não sejam o parser são considerados confiáveis, então um script escrito com `document.write()` não é.
 
 ## Nonces ou hashes: um guia para decidir
 
@@ -155,7 +155,7 @@ O web.dev dá a mesma regra, em uma linha cada: “use uma CSP baseada em nonces
 
 ## Anatomia de uma política estrita
 
-Estas diretivas tornam uma política estrita. Os valores são os que o web.dev recomenda, mais `frame-ancestors`, que cabe em quase toda aplicação.
+Estas diretivas tornam uma política estrita. Os valores são os que o web.dev recomenda, mais `frame-ancestors`, que deveria estar em quase toda aplicação.
 
 | Diretiva e valor                       | O que faz                                                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -187,7 +187,7 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-Toda resposta HTML recebe `documentPolicy(nonce, frameSources)`, montada a partir desses valores e da origem do checkout da Polar para o servidor da Polar que a implantação usa:
+Toda resposta HTML recebe `documentPolicy(nonce, frameSources)`, montada a partir desses valores e da origem do checkout da Polar para o servidor da Polar que o deploy usa:
 
 ```ts title="src/lib/content-security-policy.ts"
 export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
@@ -200,17 +200,17 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-As respostas que não são HTML, os redirecionamentos e os arquivos que o Worker transmite a partir do R2 recebem uma política base, apenas com `base-uri`, `frame-ancestors` e `object-src`. Além dos scripts, a política restringe só os frames, limitando-os ao checkout da Polar, que o checkout incorporado descrito em scripts de terceiros exige: ela não tem `style-src`, `img-src`, `font-src` nem `connect-src`, nem Trusted Types, nem endpoint de relatórios, e a página [Segurança](/docs/features/security) do site lista esses itens como não implementados.
+As respostas que não são HTML, os redirecionamentos e os arquivos que o Worker serve do R2 em streaming recebem uma política base, apenas com `base-uri`, `frame-ancestors` e `object-src`. Além dos scripts, a política restringe só os frames, limitando-os ao checkout da Polar, que o checkout incorporado descrito na seção sobre scripts de terceiros exige: ela não tem `style-src`, `img-src`, `font-src` nem `connect-src`, nem Trusted Types, nem endpoint de relatórios, e a página [Segurança](/docs/features/security) do site lista esses itens como não implementados.
 
 ## Gere e entregue os nonces corretamente
 
 Um nonce só é tão forte quanto a forma como você o gera. As regras:
 
-- **Use um gerador criptograficamente seguro e pelo menos 128 bits.** A especificação CSP3 diz que o valor “DEVERIA ter pelo menos 128 bits (antes da codificação)” e “DEVERIA ser gerado por um gerador de números aleatórios criptograficamente seguro”. Em um Worker ou em um navegador, isso é `crypto.getRandomValues`; no Node, `crypto.randomBytes`. Nunca `Math.random()`, um timestamp ou um contador.
+- **Use um gerador criptograficamente seguro e pelo menos 128 bits.** A especificação CSP3 diz que o valor “DEVERIA ter pelo menos 128 bits (antes da codificação)” e “DEVERIA ser gerado por um gerador de números aleatórios criptograficamente seguro”. Em um Worker ou em um navegador, isso quer dizer `crypto.getRandomValues`; no Node, `crypto.randomBytes`. Nunca `Math.random()`, um timestamp ou um contador.
 - **Gere um novo para cada resposta.** A especificação diz que “o servidor DEVE gerar um valor único a cada vez que transmite uma política”. O MDN diz de forma mais simples: “nonce, só uma vez!”
 - **Codifique-o com segurança.** O exemplo do MDN usa 16 bytes aleatórios em base64; o hexadecimal funciona igualmente bem, porque a gramática do nonce aceita letras e dígitos, e o navegador compara o valor como uma string simples, sem decodificá-lo.
 - **Envie-o no cabeçalho.** A maioria das diretivas funciona em uma política `<meta>`, mas `frame-ancestors`, `report-uri` e `sandbox` não, o modo report-only não existe ali, e alguns recursos de CDN só leem o nonce do cabeçalho, como mostra a seção sobre a Cloudflare.
-- **Nunca o derive da requisição,** e nunca repita um nonce que chegou em uma requisição ou em um cookie.
+- **Nunca o derive da requisição,** e nunca devolva um nonce que chegou em uma requisição ou em um cookie.
 - **Nunca coloque texto controlado por um atacante dentro de um script com nonce.** O web.dev lista as injeções “diretamente no corpo ou no parâmetro `src`” de um script com nonce entre os limites de uma política estrita: o nonce confia no elemento inteiro, incluindo tudo o que você interpolou nele.
 
 Os navegadores protegem o valor depois que a página o recebe. O MDN explica que “o atributo de conteúdo `nonce` fica oculto”: `getAttribute("nonce")` retorna uma string vazia, e só a propriedade `nonce` do elemento guarda o valor, então seletores CSS não conseguem extraí-lo da página.
@@ -231,7 +231,7 @@ Gerar o nonce é a metade fácil. Todo `<script>` que o seu framework escreve, i
 - **Next.js.** O proxy dele gera o nonce e define o cabeçalho `Content-Security-Policy` na requisição; durante a renderização no servidor, “o Next.js analisa o cabeçalho `Content-Security-Policy` e extrai o nonce” e o anexa aos scripts do framework, aos bundles das páginas e aos scripts inline que ele gera. As páginas que usam nonces precisam ser renderizadas dinamicamente.
 - **TanStack Start.** A entrada do servidor passa o nonce como contexto da requisição, o router o recebe como a sua opção `ssr.nonce`, e o TanStack Router o coloca nos scripts, estilos e links que renderiza e o grava em uma tag `<meta property="csp-nonce">`. No navegador, o router lê essa tag de volta na hidratação, um comportamento adicionado no [TanStack Router #5522](https://github.com/TanStack/router/pull/5522), então os scripts que ele insere depois também levam o nonce.
 
-Duas regras valem para todos eles. **Encontre cada script que você mesmo renderiza**, como um script de tema que roda antes de a página ser pintada, e dê a ele o nonce da mesma fonte. E **confie no `'strict-dynamic'` para os scripts adicionados no navegador**, em vez de ler o nonce no código do cliente, para que um script que nunca vê o nonce ainda consiga carregar os chunks de que precisa.
+Duas regras valem para todos eles. **Encontre cada script que o seu próprio código renderiza**, como um script de tema que roda antes de a página ser pintada, e dê a ele o nonce da mesma fonte. E **confie no `'strict-dynamic'` para os scripts adicionados no navegador**, em vez de ler o nonce no código do cliente, para que um script que nunca vê o nonce ainda consiga carregar os chunks de que precisa.
 
 ### Exemplo prático: TanStack Start em um Worker
 
@@ -290,7 +290,7 @@ A pré-renderização é boa para a velocidade e ruim para os nonces: um arquivo
 
 ### Exemplo prático: um arquivo estático com um nonce próprio
 
-A maioria das páginas públicas do saasyland.com, a landing page, a documentação, o blog e as páginas legais, é pré-renderizada no build e servida a partir do binding `ASSETS`. O Worker usa a opção 2: o primeiro ramo de `render` acima dá a uma resposta HTML pré-renderizada um nonce novo e transmite o corpo dela por `withNonce`, um `HTMLRewriter`:
+A maioria das páginas públicas do saasyland.com, a landing page, a documentação, o blog e as páginas legais, é pré-renderizada no build e servida a partir do binding `ASSETS`. O Worker usa a opção 2: o primeiro ramo de `render` acima dá a uma resposta HTML pré-renderizada um nonce novo e passa o corpo dela em streaming por `withNonce`, um `HTMLRewriter`:
 
 ```ts title="src/lib/content-security-policy.ts"
 export const withNonce = (page: Response, nonce: string): Response => {
@@ -313,13 +313,13 @@ export const withNonce = (page: Response, nonce: string): Response => {
 }
 ```
 
-Ele define o nonce em todo script executável e no preload de módulo da entrada, sobrescreve qualquer nonce que a pré-renderização tenha deixado em um elemento e grava o valor na tag `csp-nonce` do router, para que o lado do router no navegador concorde com o cabeçalho. Os blocos JSON-LD são dados, não código, e o navegador nunca os executa, então eles mantêm a sua marcação. A Cloudflare descreve o `HTMLRewriter` como “parsing em streaming sem cópia”, então a página é reescrita enquanto é transmitida, em vez de ser carregada inteira em um buffer antes. Quando comparamos este design com o design de hashes descrito abaixo, no Lighthouse, no [#210](https://github.com/saasyland/saasyland.com/pull/210), as medianas do time to first byte, do first contentful paint e do largest contentful paint variaram cerca de dez milissegundos ou menos para um lado ou para o outro, dentro da variação entre execuções.
+Ele define o nonce em todo script executável e no preload de módulo da entrada, sobrescreve qualquer nonce que a pré-renderização tenha deixado em um elemento e grava o valor na tag `csp-nonce` do router, para que o router, no navegador, use o mesmo valor do cabeçalho. Os blocos JSON-LD são dados, não código, e o navegador nunca os executa, então ficam como estão. A Cloudflare descreve o `HTMLRewriter` como “parsing em streaming sem cópia”, então a página é reescrita enquanto é transmitida, em vez de ser carregada inteira em um buffer antes. Quando comparamos este design com o design de hashes descrito abaixo, no Lighthouse, no [#210](https://github.com/saasyland/saasyland.com/pull/210), as medianas do time to first byte, do first contentful paint e do largest contentful paint variaram cerca de dez milissegundos ou menos para um lado ou para o outro, dentro da variação entre execuções.
 
 Para que isso funcione, o Worker precisa rodar na frente do armazenamento de arquivos estáticos, então `wrangler.jsonc` envia primeiro ao Worker todos os caminhos, exceto os arquivos com hash, as fontes, `robots.txt` e `llms.txt`; [Um SaaS no Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) mostra quanto isso custa.
 
 ## CDNs e recursos da borda que acrescentam scripts
 
-O que quer que fique entre o seu servidor e o navegador pode mudar o seu HTML. Se acrescentar um script, a sua política precisa abrir espaço para ele, e como fazer isso depende do recurso. Antes de aplicar uma política, liste todos os recursos que mexem nas suas páginas e confira do que cada um precisa.
+Tudo o que fica entre o seu servidor e o navegador pode alterar o seu HTML. Se algo acrescentar um script, a sua política precisa abrir espaço para ele, e como fazer isso depende do recurso. Antes de aplicar uma política, liste todos os recursos que mexem nas suas páginas e confira do que cada um precisa.
 
 A Cloudflare publica uma lista assim. A página dela sobre Content Security Policies cita, entre outros:
 
@@ -340,19 +340,19 @@ As regras que decorrem disso: desative qualquer recurso da borda que precise de 
 
 A nossa primeira versão, no [#190](https://github.com/saasyland/saasyland.com/pull/190), seguiu a tabela de decisão à risca. As páginas que o Worker renderizava recebiam um nonce no cabeçalho. As páginas pré-renderizadas recebiam hashes: uma etapa de build calculava o hash de cada script inline, substituía o script de entrada por um pequeno loader com hash e gravava a política em uma tag `<meta http-equiv="Content-Security-Policy">`. Na época, essas páginas ficavam em cache com um `ETag`, e reescrever nonces nelas teria quebrado a revalidação, então os hashes pareciam a escolha cuidadosa. `frame-ancestors` ficou no cabeçalho, já que uma política meta a ignora.
 
-Esse design passou em todos os testes e quebrou em produção. O Bot Fight Mode estava ativado, então as JavaScript Detections injetavam o seu script em todas as páginas HTML, e a Cloudflare só conseguia dar um nonce a esse script a partir de uma política no cabeçalho. Toda página pré-renderizada registrava uma violação por um script que nunca tínhamos escrito; todas as páginas que o Worker renderizava funcionavam normalmente.
+Esse design passou em todos os testes e quebrou em produção. O Bot Fight Mode estava ativado, então as JavaScript Detections injetavam o script delas em todas as páginas HTML, e a Cloudflare só conseguia dar um nonce a esse script a partir de uma política no cabeçalho. Toda página pré-renderizada registrava uma violação por um script que nunca tínhamos escrito; todas as páginas que o Worker renderizava funcionavam normalmente.
 
-O [#210](https://github.com/saasyland/saasyland.com/pull/210) substituiu o design de hashes pelo rewriter na borda mostrado acima, então toda resposta HTML, pré-renderizada ou renderizada, tem um nonce na política do seu cabeçalho. A etapa de build, a política meta e o loader com hash foram apagados. A suíte de navegador agora modela a borda diretamente, como mostra a seção sobre os testes. Olhando para trás, o erro não foi escolher hashes; foi aplicar a política antes de ver o que a borda da produção acrescentava. Uma implantação em modo report-only teria mostrado o script injetado sem bloqueá-lo.
+O [#210](https://github.com/saasyland/saasyland.com/pull/210) substituiu o design de hashes pelo rewriter na borda mostrado acima, então toda resposta HTML, pré-renderizada ou renderizada, tem um nonce na política do cabeçalho. A etapa de build, a política meta e o loader com hash foram apagados. A suíte de navegador agora modela a borda diretamente, como mostra a seção sobre os testes. Olhando para trás, o erro não foi escolher hashes; foi aplicar a política antes de ver o que a borda da produção acrescentava. Uma implantação em modo report-only teria mostrado o script injetado sem bloqueá-lo.
 
 ## Cache de uma página que leva um nonce
 
 Um nonce precisa ser novo a cada vez que uma política é enviada, então uma página HTML que leva um nonce nunca pode ser servida duas vezes. Isso tem consequências para todos os caches entre você e o leitor:
 
 - **Os caches compartilhados não podem guardá-la.** Uma CDN que guarda a página em cache serve a todos os visitantes o mesmo nonce, que um atacante pode ler uma vez e reutilizar. Marque a resposta como `private` ou garanta que a sua CDN não guarde HTML em cache.
-- **O navegador não pode revalidá-la para um corpo desatualizado.** Se a resposta leva um `ETag` ou um `Last-Modified`, o navegador pode receber depois um `304 Not Modified` e reutilizar o corpo que guardou, com o nonce da vez anterior nos scripts, sob um cabeçalho novo com um nonce novo. Todos os scripts da página falham, então. Envie `no-cache` e remova os validadores.
+- **O navegador não pode revalidá-la e acabar com um corpo desatualizado.** Se a resposta leva um `ETag` ou um `Last-Modified`, o navegador pode receber depois um `304 Not Modified` e reutilizar o corpo que guardou, com o nonce da vez anterior nos scripts, sob um cabeçalho novo com um nonce novo. Aí todos os scripts da página falham. Envie `no-cache` e remova os validadores.
 - **Os assets não são afetados.** Scripts, estilos e fontes ainda podem ficar em cache por um ano: o nonce vai na tag que os carrega, e não dentro dos arquivos.
 
-Se o seu HTML precisa ficar em cache em uma CDN, as opções honestas são hashes sem scripts injetados na borda, ou uma função de borda que adicione um nonce novo a cada cópia em cache na saída, que é o que o rewriter acima faz com os arquivos pré-renderizados.
+Se o seu HTML precisa ficar em cache em uma CDN, as opções que realmente funcionam são hashes sem scripts injetados na borda, ou uma função de borda que adicione um nonce novo a cada cópia em cache na saída, que é o que o rewriter acima faz com os arquivos pré-renderizados.
 
 ### Exemplo prático: privado, sem validadores
 
@@ -368,19 +368,19 @@ O `Content-Length` também sai, porque o rewriter muda o tamanho do corpo. Tudo 
 
 ## Scripts de terceiros
 
-É nos terceiros que as políticas estritas são ganhas ou perdidas. Quatro padrões cobrem a maioria deles.
+É nos scripts de terceiros que se decide se uma política estrita funciona. Quatro padrões cobrem a maioria deles.
 
 **Loaders que acrescentam mais scripts.** Ferramentas de analytics, gerenciadores de tags e pixels costumam carregar um pequeno script que acrescenta outros. Dê ao primeiro o seu nonce e deixe o `'strict-dynamic'` confiar no que ele acrescenta. O Google documenta isso para o Tag Manager: defina o nonce no snippet inline, e “o Tag Manager vai então propagar o nonce para todos os scripts que adicionar à página”. As variáveis de JavaScript personalizado dele são a exceção: elas “vão ser avaliadas como `undefined` na presença de uma CSP, a menos que a diretiva `'unsafe-eval'` seja fornecida”, e o Google recomenda os Custom Templates no lugar delas.
 
 **Widgets que precisam de frames e conexões.** Formulários de pagamento e mapas carregam scripts e também abrem frames e chamam APIs. Com `'strict-dynamic'`, as fontes de host em `script-src` são ignoradas, mas `frame-src` e `connect-src` continuam valendo se a sua política as definir. O guia de segurança da Stripe lista, para o Stripe.js, `script-src` em `https://js.stripe.com` e `https://*.js.stripe.com`, `frame-src` em `https://js.stripe.com`, `https://*.js.stripe.com` e `https://hooks.stripe.com`, e `connect-src` em `https://api.stripe.com`; se você restringe frames ou conexões, copie essas listas da documentação atual do fornecedor, nunca de um post de blog antigo.
 
-**Redirecionamentos em vez de incorporações.** Um checkout ou uma página de login hospedados no domínio do fornecedor não executam nenhum código dele no seu, então a sua política não precisa de nenhuma exceção. Quando um fornecedor oferece as duas opções, o redirecionamento é a história de segurança mais simples.
+**Redirecionamentos em vez de incorporações.** Um checkout ou uma página de login hospedados no domínio do fornecedor não executam nenhum código dele no seu, então a sua política não precisa de nenhuma exceção. Quando um fornecedor oferece as duas opções, o redirecionamento é a opção mais simples do ponto de vista da segurança.
 
 **Código que não funciona sob uma política estrita.** Handlers de evento inline como `onclick="…"` e URLs `javascript:` são bloqueados; o conselho do web.dev é movê-los para scripts que chamam `addEventListener`. Os scripts escritos com `document.write` são inseridos pelo parser, então o `'strict-dynamic'` não confia neles. Uma tag de terceiros que dependa de qualquer um dos dois precisa ser substituída, e não ganhar uma exceção.
 
 ### Exemplo prático: uma incorporação, um pixel e a Cloudflare
 
-**O checkout da Polar precisa de uma diretiva, para o frame dele.** O workspace chama a função de servidor `startCheckout`, que cria um checkout com a API da Polar e indica a origem da página como o `embed_origin` dele, e o botão de compra abre o checkout sobreposto à página com o pacote `@polar-sh/checkout` da Polar, que a página só importa quando um comprador pressiona o botão:
+**O checkout da Polar precisa de uma diretiva, para o frame dele.** A área do cliente chama a função de servidor `startCheckout`, que cria um checkout com a API da Polar e indica a origem da página como o `embed_origin` dele, e o botão de compra abre o checkout sobreposto à página com o pacote `@polar-sh/checkout` da Polar, que a página só importa quando um comprador pressiona o botão:
 
 ```ts title="src/lib/checkout-overlay.ts"
 const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
@@ -398,7 +398,7 @@ return <script async data-affonso={programId} data-cookie_duration={AFFILIATE_TE
 
 O React insere esse elemento a partir de um script que já roda com o nonce, então ele não é inserido pelo parser, e `'strict-dynamic'` permite que ele carregue sem o host do pixel em uma lista de permissões. A mesma regra cobre os chunks de rota que o TanStack Router importa e o worker de blob do canvas-confetti.
 
-**Os scripts da própria Cloudflare recebem o nonce do cabeçalho,** como descrito acima, e o Speed Brain fica desativado no saasyland.com. O TanStack Router já pré-carrega o código e os dados de um link quando o ponteiro para sobre ele.
+**Os scripts da própria Cloudflare recebem o nonce do cabeçalho,** como descrito acima, e o Speed Brain fica desativado no saasyland.com. O TanStack Router já pré-carrega o código e os dados de um link quando o ponteiro fica parado sobre ele.
 
 ## `eval`, WebAssembly e bibliotecas
 
@@ -406,7 +406,7 @@ Uma política estrita sem `'unsafe-eval'` bloqueia `eval()`, `new Function()` e 
 
 - **Procure primeiro um modo sem eval na biblioteca.** As bibliotecas de validação e de templates costumam compilar código em tempo de execução para ganhar velocidade e oferecem um modo que não faz isso.
 - **Permita `eval` em desenvolvimento só se as suas ferramentas precisarem.** O Next.js explica que, em desenvolvimento, “o React usa `eval` para fornecer informações de depuração mais completas”, e que “nem o React nem o Next.js usam `eval` em produção por padrão”.
-- **O WebAssembly precisa da sua própria palavra-chave.** O guia do Next.js diz para adicionar `'wasm-unsafe-eval'` se você usa WebAssembly, o que é mais restrito do que `'unsafe-eval'`.
+- **O WebAssembly precisa de uma palavra-chave própria.** O guia do Next.js diz para adicionar `'wasm-unsafe-eval'` se você usa WebAssembly, o que é mais restrito do que `'unsafe-eval'`.
 
 ### Exemplo prático: Zod sem `eval`
 
@@ -429,7 +429,7 @@ Uma política que bloqueia um script de que você precisa quebra o seu site para
 3. **Colete os relatórios.** Declare um endpoint em um cabeçalho `Reporting-Endpoints`, nomeie-o em `report-to` e mantenha `report-uri` ao lado para os navegadores sem `report-to`. O MDN observa que “a diretiva `report-to` precisa ser especificada para que os relatórios sejam enviados”. Espere ruído das extensões do navegador; procure padrões entre muitos visitantes.
 4. **Corrija o que os relatórios mostrarem.** Adicione o nonce onde ele faltar, mova os handlers inline para scripts e substitua as tags que precisam de `'unsafe-inline'` ou `'unsafe-eval'`.
 5. **Aplique.** Envie a mesma política como `Content-Security-Policy`. Mantenha uma política report-only ao lado dela para testar sem risco a próxima restrição, como os Trusted Types ou uma lista em `connect-src`.
-6. **Acompanhe depois de cada versão.** As dependências novas e os scripts novos de fornecedores são onde uma política quebra; mantenha os relatórios chegando e os testes no navegador abaixo no CI.
+6. **Acompanhe depois de cada versão.** É com dependências novas e scripts novos de fornecedores que uma política quebra; mantenha os relatórios chegando e os testes no navegador abaixo no CI.
 
 Os passos de adoção do web.dev terminam da mesma forma: implante “em modo report-only” e depois aplique a política quando tiver confiança. Ele também recomenda conferir o resultado com o CSP Evaluator ou com o Lighthouse, cuja auditoria de Best Practices informa se uma política é estrita o suficiente.
 
@@ -439,11 +439,11 @@ O saasyland.com não fez as etapas 2 e 3, e o incidente acima é o resultado. Os
 
 Uma política é configuração que pode regredir em qualquer commit, então teste-a como código, em um navegador de verdade, com um build de produção.
 
-- **Faça todo teste no navegador falhar com qualquer violação.** Escute os eventos `securitypolicyviolation` em todas as páginas e faça falhar o teste que vir um deles. Uma página nova, uma dependência nova ou um script de terceiros novo que quebre a política faz falhar, então, o primeiro teste que passar por ali.
+- **Faça todo teste no navegador falhar com qualquer violação.** Escute os eventos `securitypolicyviolation` em todas as páginas e reprove o teste que registrar um deles. Assim, uma página nova, uma dependência nova ou um script de terceiros novo que quebre a política reprova o primeiro teste que passar por ali.
 - **Verifique o próprio nonce.** Requisite uma página duas vezes e confirme que o cabeçalho mudou e que todo script executável leva o valor do cabeçalho.
 - **Prove que a política bloqueia.** Injete um script sem o nonce em uma página servida e confirme que ele não rodou e foi relatado. Uma política que não bloqueia nada passa em todos os outros testes.
 - **Modele a sua borda.** Se uma CDN acrescenta scripts, injete um com o nonce do cabeçalho e confirme que ele roda.
-- **Rode mais de um motor.** O Chromium e o WebKit diferem em casos-limite; o #190 descobriu, por exemplo, que o Chromium bloqueava um loader com `import()` dinâmico sob uma política de hashes que o WebKit permitia.
+- **Teste em mais de um motor.** O Chromium e o WebKit diferem em casos-limite; o #190 descobriu, por exemplo, que o Chromium bloqueava um loader com `import()` dinâmico sob uma política de hashes que o WebKit permitia.
 
 ### Exemplo prático: três camadas de testes
 
@@ -461,7 +461,7 @@ Uma política é configuração que pode regredir em qualquer commit, então tes
   ],
 ```
 
-**Uma spec dedicada verifica o nonce.** `e2e/specs/content-security-policy.spec.ts` requisita três páginas pré-renderizadas e duas renderizadas, duas vezes cada. Ela verifica se o cabeçalho é igual a `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])`, se a segunda resposta tem um nonce diferente, se todo script e todo preload de módulo levam o nonce do cabeçalho, exceto o JSON-LD, se a tag `csp-nonce` corresponde, se não há política meta e se a resposta é `private, no-cache` sem um `ETag`. Em seguida, ela entra no console de administração e faz um cliente pagar no checkout da Polar sobreposto ao workspace, um dublê de teste cujo frame o `frame-src` da política precisa permitir.
+**Uma spec dedicada verifica o nonce.** `e2e/specs/content-security-policy.spec.ts` requisita três páginas pré-renderizadas e duas renderizadas, duas vezes cada. Ela verifica se o cabeçalho é igual a `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])`, se a segunda resposta tem um nonce diferente, se todo script e todo preload de módulo levam o nonce do cabeçalho, exceto o JSON-LD, se a tag `csp-nonce` corresponde, se não há política meta e se a resposta é `private, no-cache` sem um `ETag`. Em seguida, ela entra no painel administrativo e faz um cliente pagar no checkout da Polar sobreposto à área do cliente, um dublê de teste cujo frame o `frame-src` da política precisa permitir.
 
 **Uma spec faz o papel da borda.** `e2e/specs/edge-scripts.spec.ts` reescreve uma página servida do jeito que a Cloudflare faria, adicionando um script com o nonce do cabeçalho e um sem:
 
@@ -493,10 +493,10 @@ O primeiro script precisa rodar, e o segundo precisa ser bloqueado e relatado co
 
 ## Erros que desligam uma política sem que ninguém perceba
 
-1. **`'unsafe-inline'` sem um nonce ou um hash.** Qualquer script inline roda, inclusive um injetado. Com um nonce presente, é uma alternativa inofensiva; sem um, é a política inteira desistindo.
+1. **`'unsafe-inline'` sem um nonce ou um hash.** Qualquer script inline roda, inclusive um injetado. Com um nonce presente, é uma alternativa inofensiva; sem um, é a política inteira jogando a toalha.
 2. **Reutilizar um nonce.** Um nonce fixo na configuração, embutido em um build ou guardado com uma página em cache é uma constante que um atacante pode ler uma vez e reutilizar.
 3. **Uma lista de hosts permitidos como única defesa.** Qualquer host permitido com um endpoint JSONP ou uma biblioteca antiga vira uma porta de entrada.
-4. **Uma lista de permissões ao lado de `'strict-dynamic'`.** Os navegadores que suportam `'strict-dynamic'` ignoram as fontes de host e de esquema, então a lista não protege nada e engana o próximo leitor.
+4. **Uma lista de permissões ao lado de `'strict-dynamic'`.** Os navegadores que suportam `'strict-dynamic'` ignoram as fontes de host e de esquema, então a lista não protege nada e engana quem ler o código depois.
 5. **Uma política meta onde a borda injeta scripts.** A CDN não consegue ler o seu nonce em uma tag meta, e `frame-ancestors`, `report-uri` e `sandbox` não fazem nada ali.
 6. **Guardar HTML em cache com validadores.** Um `304` reutiliza o corpo guardado, com o nonce antigo, sob um cabeçalho novo, e todos os scripts da página falham.
 7. **Interpolar a entrada do usuário em um script com nonce.** O nonce confia no elemento inteiro, então um valor que você inseriu nele roda com a sua autoridade.
@@ -532,7 +532,7 @@ Substitua `{RANDOM}` por um valor novo de pelo menos 128 bits aleatórios a cada
 - A política é um cabeçalho de resposta, e não só uma tag meta.
 - O nonce é novo a cada resposta, vem de um gerador seguro e tem pelo menos 128 bits.
 - O HTML com nonce é `private` e não leva `ETag` nem `Last-Modified`.
-- As páginas que são arquivos estáticos recebem o nonce na borda, ou uma política de hashes, sem nada acrescentado no caminho.
+- As páginas que são arquivos estáticos recebem o nonce na borda, ou uma política de hashes, desde que nada seja acrescentado no caminho.
 
 **Testes**
 
@@ -552,7 +552,7 @@ A CLI do SaaSy Land é publicada no npm com a tag <RepositoryFact name="cliRelea
 <Cards>
 
 <Card title="Um SaaS no Cloudflare Workers: D1, KV e R2" href="/blog/saas-on-cloudflare-workers-d1-kv-r2">
-  O Worker em que esta política roda, os seus bindings, cold starts, limites e custos.
+  O Worker em que esta política roda, os bindings dele, cold starts, limites e custos.
 </Card>
 
 <Card title="TanStack Start vs. Next.js para SaaS" href="/blog/tanstack-start-vs-nextjs-for-saas">

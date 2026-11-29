@@ -21,17 +21,17 @@ faq:
   - question: Vale a pena pagar por um boilerplate SaaS quando existe uma CLI gratuita?
     answer: Só se o trabalho que ele elimina for um trabalho que você faria de qualquer forma. Se você gosta de construir fluxos de autenticação, se o seu produto não precisa de cobrança ou se você já tem uma biblioteca interna para tudo isso, a CLI gratuita é claramente melhor. Se você estaria reconstruindo organizações, papéis, webhooks e um painel administrativo pela terceira vez, algumas centenas de dólares contra {headStartHours, number} horas ou mais não é uma decisão difícil.
   - question: Quanto tempo leva para adicionar cobrança a um projeto gerado?
-    answer: "O checkout leva uma tarde. A cobrança leva de 25 a 40 horas, porque o checkout é o décimo fácil: o resto é rateio proporcional, upgrades, downgrades, recuperação de pagamentos recusados, histórico de faturas, tratamento idempotente de webhooks e o job de conciliação que detecta o webhook que você nunca recebeu. Receber o primeiro pagamento não é o mesmo que conseguir cobrar de forma confiável."
+    answer: "O checkout leva uma tarde. A cobrança leva de 25 a 40 horas, porque o checkout é só a décima parte, e a mais fácil: o resto é rateio proporcional, upgrades, downgrades, recuperação de pagamentos recusados, histórico de faturas, tratamento idempotente de webhooks e o job de conciliação que detecta o webhook que você nunca recebeu. Receber o primeiro pagamento não é o mesmo que conseguir cobrar de forma confiável."
   - question: Posso usar o Better-T-Stack e um kit inicial pago juntos?
-    answer: Não de forma útil no mesmo projeto, já que ambos geram a fundação e você só tem uma fundação. Eles servem a projetos diferentes. Muitos desenvolvedores usam um gerador gratuito para protótipos e ferramentas internas e uma fundação paga para o produto que precisa dar dinheiro, o que é uma divisão sensata, e não uma contradição.
+    answer: Não de forma útil no mesmo projeto, já que os dois geram a base do projeto, e um projeto só tem uma base. Eles servem a projetos diferentes. Muitos desenvolvedores usam um gerador gratuito para protótipos e ferramentas internas e uma base paga para o produto que precisa dar dinheiro, o que é uma divisão sensata, e não uma contradição.
   - question: O Better-T-Stack inclui autenticação?
-    answer: "Opcionalmente, como uma etapa de integração: ele pode configurar Better Auth ou Clerk. Isso entrega login e logout configurados corretamente. Não entrega organizações, convites, contagem de assentos, ações restritas por papel, dois fatores obrigatório, acesso como outro usuário para suporte nem revogação de sessões, que são recursos separados construídos sobre a biblioteca."
+    answer: "Opcionalmente, como uma etapa de integração: ele pode configurar Better Auth ou Clerk. Isso entrega login e logout configurados corretamente. Não entrega organizações, convites, contagem de assentos, ações restritas por papel, autenticação de dois fatores obrigatória, acesso como usuário para o suporte nem revogação de sessões, que são recursos separados construídos sobre a biblioteca."
   - question: Qual é melhor para agentes de programação com IA?
-    answer: "Ambos são bons pontos de partida, por motivos diferentes. Uma estrutura mínima dá ao agente um contexto pequeno e nada que o confunda. Uma fundação maior com fronteiras aplicadas dá a ele exemplos funcionais e um build que falha quando ele se desvia. A pior opção é a que nenhum dos dois oferece: uma base de código grande cujas regras existem apenas em um README."
+    answer: "Ambos são bons pontos de partida, por motivos diferentes. Uma estrutura mínima dá ao agente um contexto pequeno e nada que o confunda. Uma base maior, com fronteiras impostas por verificações, dá a ele exemplos funcionais e um build que falha quando ele se desvia. A pior opção é a que nenhum dos dois oferece: uma base de código grande cujas regras existem apenas em um README."
   - question: Quantas horas um kit inicial pago realmente economiza?
-    answer: Para o que o projeto padrão do SaaSy Land contém, autenticação com papéis e dois fatores, um console administrativo, e-mail, todos os idiomas, a documentação e uma suíte de testes com um gate de cobertura de código de {coverageThreshold, number}%, a faixa detalhada neste artigo é de {headStartLowHours, number} a {headStartHighHours, number} horas de trabalho sênior feito à mão. Organizações, multitenancy e cobrança não estão incluídas. Para uma ferramenta de um único usuário com um checkout da Stripe, fica mais perto de 20. O número honesto depende inteiramente do que você está construindo, e é por isso que a tabela é detalhada item por item.
-  - question: Devo simplesmente construir tudo sozinho?
-    answer: Construa sozinho quando a infraestrutura for exatamente o que você quer aprender, quando seu produto for incomum a ponto de as premissas de um kit inicial atrapalharem ou quando seu tempo realmente não tiver custo de oportunidade. Compre quando você já tiver construído tudo isso uma vez e lembrar exatamente quanto tempo levaram os três quartos chatos.
+    answer: Para o que o projeto padrão do SaaSy Land contém, autenticação com papéis e dois fatores, um painel administrativo, e-mail, todos os idiomas, a documentação e uma suíte de testes com um gate de cobertura de código de {coverageThreshold, number}%, a faixa detalhada neste artigo é de {headStartLowHours, number} a {headStartHighHours, number} horas de trabalho sênior feito à mão. Organizações, multitenancy e cobrança não estão incluídas. Para uma ferramenta de um único usuário com um checkout da Stripe, fica mais perto de 20. O número honesto depende inteiramente do que você está construindo, e é por isso que a tabela é detalhada item por item.
+  - question: Devo simplesmente construir tudo por conta própria?
+    answer: Construa por conta própria quando a infraestrutura for exatamente o que você quer aprender, quando seu produto for incomum a ponto de as premissas de um kit inicial atrapalharem ou quando seu tempo realmente não tiver custo de oportunidade. Compre quando você já tiver construído tudo isso uma vez e lembrar exatamente quanto tempo levaram os três quartos chatos.
 ---
 
 <Callout title={"O que é este artigo"}>
@@ -71,7 +71,7 @@ A matriz de opções é a melhor do ecossistema, e com folga:
 
 Fazer tantas combinações produzirem um projeto que realmente passa na verificação de tipos e roda é engenharia de verdade, e difícil. Ele também é distribuído como plugin do Claude Code com um servidor MCP, para que um agente possa planejar e gerar um stack válido em vez de escrever boilerplate à mão, o que é um trabalho bem pensado.
 
-**Se você está construindo um protótipo, uma ferramenta interna, um projeto de portfólio, um app que não é SaaS ou qualquer coisa em que queira aprender a infraestrutura, pare de ler e execute `bun create better-t-stack@latest`.** É gratuito, é excelente, e nada abaixo argumenta contra ele.
+**Se você está construindo um protótipo, uma ferramenta interna, um projeto de portfólio, um app que não é SaaS ou qualquer coisa em que queira aprender a infraestrutura, pare de ler e execute `bun create better-t-stack@latest`.** É gratuito, é excelente, e nada do que vem abaixo é contra ele.
 
 O restante é para um leitor específico: quem está tentando decidir se a CLI gratuita basta para um SaaS pelo qual pretende cobrar.
 
@@ -84,15 +84,15 @@ O README do Better-T-Stack apresenta sua filosofia em quatro linhas, e a segunda
 > Dependências atualizadas: sempre versões atuais e estáveis por padrão.
 > Gratuito e open source: para sempre.
 
-Isso não é uma limitação escondida. É o design, dito com clareza, e o projeto entrega exatamente o que promete. A prova está na última linha da tabela acima: os exemplos incluídos são **Todo** e **AI**. Uma lista de tarefas e um chat. Essas são as demonstrações canônicas de que a integração funciona, e são os exemplos certos para uma ferramenta cujo trabalho é integrar.
+Isso não é uma limitação escondida. É uma decisão de projeto, declarada com clareza, e o projeto entrega exatamente o que promete. A prova está na última linha da tabela acima: os exemplos incluídos são **Todo** e **AI**. Uma lista de tarefas e um chat. Essas são as demonstrações canônicas de que a integração funciona, e são os exemplos certos para uma ferramenta cujo trabalho é integrar.
 
-Então o enquadramento honesto não é “ferramenta gratuita com recursos faltando”. É:
+Então, sendo honesto, a questão não é “ferramenta gratuita com recursos faltando”. É:
 
 **O Better-T-Stack gera um stack. Um kit inicial SaaS gera um produto.**
 
 Os dois são geradores. Eles param em linhas diferentes. O Better-T-Stack para quando o frontend consegue chamar o backend e o backend consegue acessar o banco de dados, com segurança de tipos, com nove frontends e seis backends à sua escolha. É um ponto defensável para parar, e é onde a maioria dos geradores deveria parar.
 
-Um kit inicial SaaS para em outro lugar: quando uma pessoa consegue se cadastrar, entrar em uma organização, receber um papel, ser cobrada mensalmente, receber um e-mail sobre isso e ser consultada por você em um painel administrativo quando escrever confusa. Tudo entre essas duas linhas é a conta.
+Um kit inicial SaaS para em outro lugar: quando uma pessoa consegue se cadastrar, entrar em uma organização, receber um papel, ser cobrada mensalmente, receber um e-mail sobre isso e aparecer para você no painel administrativo quando escrever ao suporte sem entender nada. Tudo entre essas duas linhas é a conta.
 
 ## A conta detalhada
 
@@ -100,9 +100,9 @@ Eis o que fica entre `bun create better-t-stack@latest` e um produto pelo qual v
 
 <HeadStartTable />
 
-A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> por hora, até o limite inferior dessa faixa é uma conta de cinco dígitos. Coloque a sua própria taxa e o número muda, mas a conclusão não. Contra um preço único de <TierPrice tier="core" />, a comparação não é difícil para ninguém cujo tempo tenha preço.
+A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> por hora, até o limite inferior dessa faixa é uma conta de cinco dígitos. Use o seu próprio valor por hora e o número muda, mas a conclusão não. Contra um preço único de <TierPrice tier="core" />, a comparação não é difícil para ninguém cujo tempo tenha preço.
 
-A tabela para onde o projeto padrão para, então vale ser preciso sobre o que fica de fora. A CLI do SaaSy Land escreve as opções que você pode escolher no [configurador](/#cli), que oferecem só tenant único. Em 22 de novembro de 2026, organizações e convites, isolamento multitenant, cobrança e a loja e o curso de exemplo não eram gerados, então não são linhas: um produto vendido a empresas ainda precisa construí-los sobre qualquer uma das duas fundações. Cada linha está no projeto que a CLI gera e no código público deste site, onde você pode lê-la antes de comprar.
+A tabela termina onde o projeto padrão termina, então é bom deixar claro o que fica de fora. A CLI do SaaSy Land escreve as opções que você pode escolher no [configurador](/#cli), que só oferecem tenant único. Em 22 de novembro de 2026, organizações e convites, isolamento multitenant, cobrança e a loja e o curso de exemplo não eram gerados, então não são linhas: um produto vendido a empresas ainda precisa construí-los sobre qualquer uma das duas bases. Cada linha está no projeto que a CLI gera e no código público deste site, onde você pode lê-la antes de comprar.
 
 Mas as horas são o argumento chato, e prefiro apresentar o interessante.
 
@@ -118,9 +118,9 @@ Um handler de webhook sem chave de idempotência funciona todas as vezes que voc
 
 Uma verificação de permissão que lê o papel da sessão em vez de relê-lo do banco de dados funciona até alguém ser rebaixado e manter a sessão antiga.
 
-Esses não são problemas difíceis. São problemas em que **errar é invisível até ficar caro**, o que é um perfil de risco completamente diferente de “isto leva 40 horas”. Você não consegue sair deles comprando mais horas, porque não sabe que precisa delas. Você os evita partindo de uma fundação em que alguém já cometeu o erro e o corrigiu, e em que agora existe um teste que falha se ele voltar.
+Esses não são problemas difíceis. São problemas em que **errar é invisível até ficar caro**, o que é um perfil de risco completamente diferente de “isto leva 40 horas”. Você não consegue sair deles comprando mais horas, porque não sabe que precisa delas. Você os evita partindo de uma base em que alguém já cometeu o erro e o corrigiu, e em que agora existe um teste que falha se ele voltar.
 
-É para isso, e não pela contagem de horas, que um kit inicial pago realmente serve.
+É para isso que um kit inicial pago serve de verdade, mais do que para economizar horas.
 
 ## Como é o lado pago, concretamente
 
@@ -128,7 +128,7 @@ Para ser específico em vez de abstrato, eis o que “já resolvido” significa
 
 **Um gate de cobertura, e não um selo de cobertura.** <RepositoryFact name="testFiles" /> arquivos de teste e quatro limites em `vite.config.ts`, para instruções, ramificações, funções e linhas, cada um em <RepositoryFact name="coverageThreshold" unit="percent" />.
 
-Os ramos de erro da seção anterior são exatamente o que um gate de cobertura de ramificações em <RepositoryFact name="coverageThreshold" /> obriga você a testar. Esse é o mecanismo, não o número.
+As ramificações de erro da seção anterior são exatamente o que um gate de cobertura de ramificações em <RepositoryFact name="coverageThreshold" unit="percent" /> obriga você a testar. Esse é o mecanismo, não o número.
 
 **Responsabilidades claras e verificações tipadas.** O aplicativo de referência público agrupa as operações por funcionalidade e configura o Vite+ para verificar tanto as regras de lint quanto os tipos:
 
@@ -143,13 +143,13 @@ Os arquivos de rota coordenam a navegação; os casos de uso das funcionalidades
 
 **Rigor sem válvula de escape.** `strict`, mais `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` e `noImplicitReturns`. `typescript/no-explicit-any` é um erro, e as categorias de lint estão configuradas como erros, então a verificação termina com um código de saída de falha.
 
-**Recursos opcionais, como plano.** O [configurador](/#cli) pergunta sobre o seu stack e lista <RepositoryFact name="cliExtras" /> extras: uma loja com produtos de exemplo, um curso por assinatura, um construtor visual de páginas e um editor visual de posts. Um extra de tempo real, com streaming do servidor, WebSockets bidirecionais e uma demo ao vivo no console de administração gerado, está planejado e entra no configurador mais tarde, como diz o [roadmap](/docs/project/roadmap). Todos estão a caminho; a CLI gera projetos hoje, a partir das opções que você pode escolher no configurador. Quando os extras chegarem, ativar um deles vai adicionar o módulo dele, e deixá-lo desativado vai significar que esse código nunca existe no seu repositório.
+**Recursos opcionais, ainda no papel.** O [configurador](/#cli) pergunta sobre o seu stack e lista <RepositoryFact name="cliExtras" /> extras: uma loja com produtos de exemplo, um curso por assinatura, um construtor visual de páginas e um editor visual de posts. Um extra de tempo real, com streaming do servidor, WebSockets bidirecionais e uma demo ao vivo no painel administrativo gerado, está planejado e entra no configurador mais tarde, como diz o [roadmap](/docs/project/roadmap). Todos estão a caminho; a CLI gera projetos hoje, a partir das opções que você pode escolher no configurador. Quando os extras chegarem, ativar um deles vai adicionar o módulo dele, e deixá-lo desativado vai significar que esse código nunca vai existir no seu repositório.
 
 Nada disso é uma crítica ao Better-T-Stack. É uma descrição de onde os dois produtos param.
 
 ## Quando o Better-T-Stack é a resposta certa
 
-Dito direito, porque uma comparação que sempre recomenda a opção paga é um anúncio, e não uma comparação.
+Dito como deve ser, porque uma comparação que sempre recomenda a opção paga é um anúncio, e não uma comparação.
 
 **Use o Better-T-Stack se:**
 
@@ -162,17 +162,17 @@ Dito direito, porque uma comparação que sempre recomenda a opção paga é um 
 
 **Considere pagar se:**
 
-- Você está construindo um produto pelo qual pretende cobrar de empresas, com assentos, papéis, faturas e um questionário de segurança no seu futuro.
+- Você está construindo um produto pelo qual pretende cobrar de empresas, com assentos, papéis, faturas e, mais cedo ou mais tarde, um questionário de segurança.
 - Você já construiu organizações e cobrança uma vez e lembra exatamente quanto tempo as partes chatas levaram.
 - Você quer um gate de testes que não precisou escrever, porque escrever uma suíte de cobertura do zero é o item a que ninguém nunca chega.
-- Você quer verificações tipadas e uma fronteira exclusiva do servidor que façam o build falhar, com o resto da arquitetura registrado por escrito, e não deixado à memória.
+- Você quer verificações tipadas e uma fronteira exclusiva do servidor que façam o build falhar, com o resto da arquitetura registrado por escrito, e não confiado à memória.
 - Seu tempo tem preço, e <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> horas dele custam mais do que algumas centenas de dólares.
 
 ## Eles não são realmente concorrentes
 
-A coisa mais útil que posso dizer é que esta não é uma disputa entre dois cavalos.
+A coisa mais útil que posso dizer é que os dois não estão disputando a mesma corrida.
 
-O Better-T-Stack é um gerador para _qualquer_ projeto TypeScript, com nove frontends e seis backends. Um kit inicial SaaS é uma fundação para _um tipo_ de negócio. A sobreposição são os dez minutos iniciais em que os dois escrevem um projeto. Depois disso, fazem trabalhos diferentes.
+O Better-T-Stack é um gerador para _qualquer_ projeto TypeScript, com nove frontends e seis backends. Um kit inicial SaaS é uma base para _um tipo_ de negócio. Os dois só se cruzam nos dez minutos iniciais, em que ambos escrevem um projeto. Depois disso, fazem trabalhos diferentes.
 
 O erro a evitar não é “escolher o gratuito”. É escolher qualquer um dos dois sem saber de qual dos dois trabalhos você precisava. Um fundador que gera um belo stack com segurança de tipos e depois passa seis meses construindo organizações e cobrança não economizou dinheiro. Ele pagou a conta na moeda que não aparece em nenhuma fatura.
 

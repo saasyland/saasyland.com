@@ -204,9 +204,9 @@ To jednak inne twierdzenie niż to, które formułuje ten kod, a różnicę wart
       },
 ```
 
-Cztery liczby, wszystkie równe <RepositoryFact name="coverageThreshold" />, wszystkie egzekwowane. Dziś ten próg działa na **<RepositoryFact name="testFiles" /> plikach testowych**. Pliki generowane, infrastruktura testowa i prymitywy shadcn są wyłączone, co zapisano w konfiguracji, zamiast to ukrywać; same trasy są pokryte testami.
+Cztery liczby, wszystkie równe <RepositoryFact name="coverageThreshold" unit="percent" />, wszystkie egzekwowane. Dziś ten próg działa na **<RepositoryFact name="testFiles" /> plikach testowych**. Pliki generowane, infrastruktura testowa i prymitywy shadcn są wyłączone, co zapisano w konfiguracji, zamiast to ukrywać; same trasy są pokryte testami.
 
-W praktyce różnica ujawnia się w jednym konkretnym miejscu: w gałęzi obsługi błędu. Obsługa webhooka ma ścieżkę dla podpisu, który nie przechodzi weryfikacji. Przepływ zaproszeń ma ścieżkę dla tokenu, który wygasł. Sprawdzenie uprawnień ma ścieżkę, która zwraca fałsz. **Zestaw testów E2E prawie nigdy ich nie przechodzi**, bo przygotowanie błędnego podpisu w teście przeglądarkowym jest żmudne i każdy to pomija. Próg pokrycia gałęzi na poziomie <RepositoryFact name="coverageThreshold" /> nie pozwoli scalić ich bez testów.
+W praktyce różnica ujawnia się w jednym konkretnym miejscu: w gałęzi obsługi błędu. Obsługa webhooka ma ścieżkę dla podpisu, który nie przechodzi weryfikacji. Przepływ zaproszeń ma ścieżkę dla tokenu, który wygasł. Sprawdzenie uprawnień ma ścieżkę, która zwraca fałsz. **Zestaw testów E2E prawie nigdy ich nie przechodzi**, bo przygotowanie błędnego podpisu w teście przeglądarkowym jest żmudne i każdy to pomija. Próg pokrycia gałęzi na poziomie <RepositoryFact name="coverageThreshold" unit="percent" /> nie pozwoli scalić ich bez testów.
 
 A właśnie w tych gałęziach produkty SaaS się psują, bo nikt nie przechodzi ich ręcznie przed wydaniem.
 

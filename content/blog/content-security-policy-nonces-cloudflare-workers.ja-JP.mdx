@@ -13,16 +13,16 @@ tags:
 faq:
   - question: nonce を使った Content Security Policy とは何ですか？
     answer: >-
-      script-src にレスポンスごとに変わるランダムな値を列挙し、ページが配信時に含むすべてのスクリプトの nonce 属性に同じ値を持たせるポリシーです。ブラウザーはその値を持つスクリプトだけを実行するので、値を知り得ないクロスサイトスクリプティングのバグを通じて挿入されたスクリプトはブロックされます。CSP3 の仕様は、ポリシーを送るたびに新しい値を使うこと、そしてその値を暗号論的に安全な乱数生成器による 128 ビット以上のものにすることを求めています。
+      script-src にレスポンスごとに変わるランダムな値を列挙し、ページが配信時に含むすべてのスクリプトの nonce 属性に同じ値を持たせるポリシーです。ブラウザーはその値を持つスクリプトだけを実行します。クロスサイトスクリプティングのバグを通じて挿入されたスクリプトはその値を知り得ないので、ブロックされます。CSP3 の仕様は、ポリシーを送るたびに新しい値を使うこと、そしてその値を暗号論的に安全な乱数生成器による 128 ビット以上のものにすることを求めています。
   - question: nonce とハッシュのどちらを使うべきですか？
     answer: >-
       リクエストごとにレンダリングするページには nonce、キャッシュされて変更なしに配信されるページにはハッシュを使います。これは web.dev の助言でもあります。Cloudflare では nonce を選ぶ理由がもう 1 つあります。Bot Fight Mode の JavaScript Detections のようにエッジが挿入するスクリプトは、レスポンスヘッダーのポリシーからしか nonce を受け取れず、meta タグからは決して受け取れません。また、ハッシュのポリシーでは内容が変わるスクリプトをカバーできません。saasyland.com はプリレンダリング済みのページでハッシュを使うところから始め、この理由で nonce に移行しました。
   - question: nonce のポリシーで unsafe-inline は危険ですか？
     answer: >-
-      nonce かハッシュがあれば危険ではありません。ポリシーにそれがあると、最近のブラウザーはすべて unsafe-inline を無視し、strict-dynamic によっても無視されます。unsafe-inline がポリシーに残っているのは、どちらも理解しない非常に古いブラウザーのためのフォールバックとしてだけです。nonce もハッシュもなく unsafe-inline だけがあると、あらゆるインラインスクリプトが実行でき、ポリシーは何も守りません。
+      nonce かハッシュがあれば危険ではありません。ポリシーにそれがあると、最近のブラウザーはすべて unsafe-inline を無視し、strict-dynamic がある場合も同様に無視されます。unsafe-inline がポリシーに残っているのは、どちらも理解しない非常に古いブラウザーのためのフォールバックとしてだけです。nonce もハッシュもなく unsafe-inline だけがあると、あらゆるインラインスクリプトが実行でき、ポリシーは何も守りません。
   - question: strict-dynamic は何をしますか？
     answer: >-
-      nonce かハッシュで信頼したスクリプトが、たとえばバンドラーのチャンクやベンダーのピクセルといったさらなるスクリプトを、そのホストを列挙せずに読み込めるようにします。その代わり、ホストとスキームの許可リスト、self、unsafe-inline は無視され、document.write で書き込まれたものなど、HTML パーサーが挿入したスクリプトは信頼されません。
+      nonce かハッシュで信頼したスクリプトが、たとえばバンドラーのチャンクやベンダーのピクセルといった追加のスクリプトを、そのホストを列挙せずに読み込めるようにします。その代わり、ホストとスキームの許可リスト、self、unsafe-inline は無視され、document.write で書き込まれたものなど、HTML パーサーが挿入したスクリプトは信頼されません。
   - question: nonce を含む HTML ページをキャッシュできますか？
     answer: >-
       共有キャッシュには保存できず、検証子を付けることもできません。nonce はレスポンスごとに新しくなければならず、キャッシュされたページは古い nonce を繰り返すからです。saasyland.com はすべての HTML レスポンスを private, no-cache で、ETag も Last-Modified も付けずに送ります。そのため、ブラウザーが保存したページを再検証して、古い本文と新しい nonce を組み合わせる 304 を受け取ることはありません。HTML を CDN でキャッシュしなければならない場合は、ハッシュを使うか、各コピーがキャッシュから送り出されるときにエッジで nonce を加えてください。
@@ -31,7 +31,7 @@ faq:
       ほとんどのディレクティブは書けますが、frame-ancestors、report-uri、sandbox は meta 要素では無視され、レポート専用モードもそこには存在しません。また、meta のポリシーでも nonce はレスポンスごとに変えなければなりません。Cloudflare では、JavaScript Detections が meta タグで設定された nonce に対応していないため、それが挿入するスクリプトはブロックされてしまいます。ポリシーはレスポンスヘッダーとして送ってください。
   - question: サイトを壊さずに Content Security Policy を導入するにはどうすればよいですか？
     answer: >-
-      まず Content-Security-Policy-Report-Only として送ります。これは何もブロックせずに違反を報告するもので、レポートのエンドポイントを Reporting-Endpoints ヘッダーで宣言し、report-to ディレクティブでその名前を指定します。レポートが示す問題を直してから、同じポリシーを Content-Security-Policy として送ります。強制しているポリシーの横にレポート専用のポリシーを置いておけば、次の締め付けを試せます。
+      まず Content-Security-Policy-Report-Only として送ります。これは何もブロックせずに違反を報告するもので、レポートのエンドポイントを Reporting-Endpoints ヘッダーで宣言し、report-to ディレクティブでその名前を指定します。レポートが示す問題を直してから、同じポリシーを Content-Security-Policy として送ります。強制しているポリシーの横にレポート専用のポリシーを置いておけば、次に厳しくする設定を試せます。
   - question: TanStack Start、Next.js、React に CSP の nonce を追加するにはどうすればよいですか？
     answer: >-
       リクエストが届く場所で nonce を作り、レンダラーに渡します。React のストリーミングレンダラーは、出力するスクリプトのための nonce オプションを受け取ります。Next.js は、プロキシが設定する Content-Security-Policy リクエストヘッダーから nonce を読み取り、nonce を使うページには動的レンダリングを必要とします。TanStack Start は nonce をリクエストコンテキストとして受け取り、ssr.nonce としてルーターに渡します。ルーターはそれを自身のスクリプトに付けて csp-nonce の meta タグに書き込み、ブラウザーでそのタグを読み戻します。
@@ -75,7 +75,7 @@ Content Security Policy は、ページがどのリソースを読み込んで�
 
 **ポリシーは修正ではなく多層防御です。** 挿入そのものを取り除くのではなく、挿入を悪用することをはるかに難しくします。出力のエスケープ、ユーザーから受け取る HTML のサニタイズ、依存関係の更新は続けてください。そのどれかが失敗した日に助けてくれるのがポリシーです。
 
-**被害が生じるのはスクリプトです。** 挿入されたスクリプトは、ページを読み、サインイン中のユーザーとして振る舞い、見つけたものをどこにでも送れます。スタイル、画像、接続の制限も役に立ちますが、`script-src` を正しく設定したポリシーは最も重要な攻撃を防ぎ、それを誤ったポリシーはほとんど何も防ぎません。
+**被害が生じるのはスクリプトです。** 挿入されたスクリプトは、ページを読み、ログイン中のユーザーとして振る舞い、見つけたものをどこにでも送れます。スタイル、画像、接続の制限も役に立ちますが、`script-src` を正しく設定したポリシーは最も重要な攻撃を防ぎ、それを誤ったポリシーはほとんど何も防ぎません。
 
 **スクリプトを使わない挿入もあります。** CSP3 の仕様は、「ページの正当な nonce を挿入に転用するために使われうる」「ダングリングマークアップ攻撃」と、CSS の属性セレクターによる nonce の窃取を取り上げています。後者に対してブラウザーは、「nonce を要素のコンテンツ属性から隠し、内部スロットに移す」ことで対抗しています。厳格なポリシーはこれらの攻撃の余地を狭めますが、HTML の挿入を無害にするわけではありません。
 
@@ -138,7 +138,7 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-すべての HTML レスポンスには、これらの値と、デプロイが使う Polar サーバーに対応する Polar のチェックアウトのオリジンから組み立てた `documentPolicy(nonce, frameSources)` が付きます。
+すべての HTML レスポンスには、これらの値と、デプロイが使う Polar サーバーに対応する Polar の決済画面のオリジンから組み立てた `documentPolicy(nonce, frameSources)` が付きます。
 
 ```ts title="src/lib/content-security-policy.ts"
 export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
@@ -151,7 +151,7 @@ export const documentPolicy = (nonce: string, frameSources: readonly string[]): 
   ].join("; ")
 ```
 
-HTML 以外のレスポンス、リダイレクト、Worker が R2 からストリーミングするファイルには、`base-uri`、`frame-ancestors`、`object-src` だけの基本のポリシーが付きます。スクリプト以外でポリシーが制限するのはフレームだけで、その対象は、サードパーティのスクリプトの節で説明する埋め込み型のチェックアウトが必要とする Polar のチェックアウトです。`style-src`、`img-src`、`font-src`、`connect-src` も、Trusted Types も、レポートのエンドポイントもなく、サイトの[セキュリティ](/docs/features/security)のページではこれらを未実装として挙げています。
+HTML 以外のレスポンス、リダイレクト、Worker が R2 からストリーミングするファイルには、`base-uri`、`frame-ancestors`、`object-src` だけの基本のポリシーが付きます。スクリプト以外でポリシーが制限するのはフレームだけで、その対象は、サードパーティのスクリプトの節で説明する埋め込み型の決済画面が必要とする、Polar の決済画面のオリジンです。`style-src`、`img-src`、`font-src`、`connect-src` も、Trusted Types も、レポートのエンドポイントもなく、サイトの[セキュリティ](/docs/features/security)のページではこれらを未実装として挙げています。
 
 ## nonce を正しく生成して届ける
 
@@ -176,7 +176,7 @@ export const createNonce = (): string => randomHex(NONCE_LENGTH)
 
 ## フレームワークに nonce を渡す
 
-nonce の生成は簡単なほうの半分です。ハイドレーション用のデータを運ぶ小さなインラインスクリプトも含め、フレームワークが書き出すすべての `<script>` に nonce が必要で、コードがあとからブラウザーで追加するスクリプトにも必要です。その仕組みはフレームワークによって異なります。
+nonce を生成するのは、簡単なほうの作業です。ハイドレーション用のデータを運ぶ小さなインラインスクリプトも含め、フレームワークが書き出すすべての `<script>` に nonce が必要で、コードがあとからブラウザーで追加するスクリプトにも必要です。その仕組みはフレームワークによって異なります。
 
 - **React。** `renderToReadableStream` は `nonce` オプションを受け取ります。React のドキュメントはこれを「`script-src` の Content-Security-Policy でスクリプトを許可するための nonce の文字列」と説明しており、`script` と `style` の値を別々に持つオブジェクトにもできます。
 - **Next.js。** プロキシが nonce を生成し、リクエストに `Content-Security-Policy` ヘッダーを設定します。サーバーレンダリングの間、「Next.js は `Content-Security-Policy` ヘッダーを解析して nonce を取り出し」、フレームワークのスクリプト、ページのバンドル、自身が生成するインラインスクリプトにそれを付けます。nonce を使うページは動的にレンダリングしなければなりません。
@@ -233,7 +233,7 @@ declare module "@tanstack/react-router" {
 
 ## 静的なページとプリレンダリング済みのページ
 
-プリレンダリングは速度には良く、nonce には悪いものです。静的ファイルはどの訪問者にも同じなので、新しい値を含めることはできません。選択肢は 3 つあります。
+プリレンダリングは速度の面では有利ですが、nonce とは相性が良くありません。静的ファイルはどの訪問者にも同じなので、新しい値を含めることはできません。選択肢は 3 つあります。
 
 1. **ビルド時にインラインスクリプトのハッシュを計算し**、ハッシュを含むポリシーを送ります。ホスティングでファイルごとにヘッダーを設定できるならヘッダーで、できなければ meta タグで送ります。ビルドとブラウザーの間で何もスクリプトを追加しないなら、これが正しい選択です。
 2. **ファイルが送り出されるときにエッジで nonce を加える。** 静的ファイルの前にある関数が nonce を作り、ヘッダーを設定し、HTML をストリーミングしながら書き換えて、すべてのスクリプトに nonce を付けます。ファイルはオリジンでは静的なままでキャッシュでき、変わるのはブラウザーへ向かう途中のコピーだけです。
@@ -325,13 +325,13 @@ const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
 **フレームと接続を必要とするウィジェット。** 決済フォームや地図はスクリプトを読み込むだけでなく、フレームを開き、API を呼び出します。`'strict-dynamic'` があると `script-src` のホストのソースは無視されますが、ポリシーで `frame-src` と `connect-src` を設定していれば、それらは引き続き適用されます。Stripe のセキュリティガイドは、Stripe.js について、`https://js.stripe.com` と `https://*.js.stripe.com` の `script-src`、`https://js.stripe.com`、`https://*.js.stripe.com`、`https://hooks.stripe.com` の `frame-src`、そして `https://api.stripe.com` の `connect-src` を挙げています。フレームや接続を制限するなら、こうしたリストは古いブログ記事からではなく、必ずベンダーの最新のドキュメントから写してください。
 
-**埋め込みではなくリダイレクト。** ベンダーのドメインにあるホスト型のチェックアウトやサインインのページなら、ベンダーのコードがあなたのドメインで実行されることはないので、ポリシーに例外はまったく必要ありません。ベンダーが両方を提供しているなら、セキュリティの面ではリダイレクトのほうが単純です。
+**埋め込みではなくリダイレクト。** ベンダーのドメインにあるホスト型の決済画面やログインページなら、ベンダーのコードがあなたのドメインで実行されることはないので、ポリシーに例外はまったく必要ありません。ベンダーが両方を提供しているなら、セキュリティの面ではリダイレクトのほうが単純です。
 
 **厳格なポリシーのもとでは動作しないコード。** `onclick="…"` のようなインラインのイベントハンドラーや `javascript:` URL はブロックされます。web.dev は、それらを `addEventListener` を呼ぶスクリプトに移すよう助言しています。`document.write` で書き込まれるスクリプトはパーサーが挿入したものなので、`'strict-dynamic'` は信頼しません。どちらかに依存するサードパーティのタグには、例外ではなく置き換えが必要です。
 
 ### 実例：埋め込み、ピクセル、Cloudflare
 
-**Polar のチェックアウトに必要なのは、そのフレームのための 1 つのディレクティブです。** ワークスペースが `startCheckout` サーバー関数を呼び出し、この関数が Polar の API でチェックアウトを作成して、ページのオリジンをその `embed_origin` に指定します。購入ボタンは Polar の `@polar-sh/checkout` パッケージでチェックアウトをページの上に開きます。ページがこのパッケージをインポートするのは、購入者がボタンを押したときだけです。
+**Polar の決済画面に必要なのは、そのフレームのための 1 つのディレクティブです。** ワークスペースが `startCheckout` サーバー関数を呼び出し、この関数が Polar の API で決済セッションを作成して、ページのオリジンをその `embed_origin` に指定します。購入ボタンは Polar の `@polar-sh/checkout` パッケージで決済画面をページの上に開きます。ページがこのパッケージをインポートするのは、購入者がボタンを押したときだけです。
 
 ```ts title="src/lib/checkout-overlay.ts"
 const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOverlay): Promise<void> => {
@@ -339,7 +339,7 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
 ```
 
-パッケージはバンドルの一部なので、`'strict-dynamic'` はそのチャンクをほかのルートのチャンクと同じように信頼し、`script-src` にはそのための指定が何も要りません。jsDelivr から読み込む Polar の script タグなら、代わりに nonce が必要になります。パッケージは Polar のチェックアウトを表示する iframe を追加し、私たちのポリシーはいまではフレームをその 1 つのオリジンに制限しています。本番では `frame-src https://polar.sh`、サンドボックスが支払いを受け付ける環境では `frame-src https://sandbox.polar.sh` です。どのサイトがそれを埋め込めるかは Polar 自身の `frame-ancestors` が決め、これは **Settings > Embedding** で設定します。そこに登録されていないサイトではフレームは空白のままになり、その場合、私たちのボタンは購入者を代わりに Polar のチェックアウトページへ移動させます。このスクリプトは読み込み中のスピナーのための `<style>` 要素も追加します。`style-src` を持つポリシーではこれをハッシュで許可しなければなりませんが、私たちのポリシーは `style-src` を設定していません。
+パッケージはバンドルの一部なので、`'strict-dynamic'` はそのチャンクをほかのルートのチャンクと同じように信頼し、`script-src` にはそのための指定が何も要りません。jsDelivr から読み込む Polar の script タグなら、代わりに nonce が必要になります。パッケージは Polar の決済画面を表示する iframe を追加し、私たちのポリシーはいまではフレームをその 1 つのオリジンに制限しています。本番では `frame-src https://polar.sh`、サンドボックスが支払いを受け付ける環境では `frame-src https://sandbox.polar.sh` です。どのサイトがそれを埋め込めるかは Polar 自身の `frame-ancestors` が決め、これは **Settings > Embedding** で設定します。そこに登録されていないサイトではフレームは空白のままになり、その場合、私たちのボタンは購入者を代わりに Polar の決済ページへ移動させます。このスクリプトは読み込み中のスピナーのための `<style>` 要素も追加します。`style-src` を持つポリシーではこれをハッシュで許可しなければなりませんが、私たちのポリシーは `style-src` を設定していません。
 
 **アフィリエイトのピクセルは `'strict-dynamic'` を通じて読み込まれる予定です。** アフィリエイトプログラムが始まると、紹介パラメーター付きの訪問では、React がハイドレーションの後に Affonso のピクセルをレンダリングします。それまでは何もレンダリングしません。
 
@@ -349,7 +349,7 @@ return <script async data-affonso={programId} data-cookie_duration={AFFILIATE_TE
 
 React はすでに nonce 付きで実行されているスクリプトからこの要素を挿入するので、これはパーサーが挿入したものではなく、`'strict-dynamic'` によって、ピクセルのホストを許可リストに載せなくても読み込めます。TanStack Router がインポートするルートのチャンクや、canvas-confetti の blob ワーカーにも同じルールが適用されます。
 
-上で説明したとおり、**Cloudflare 自身のスクリプトはヘッダーの nonce を使い**、saasyland.com では Speed Brain をオフにしています。TanStack Router は、ポインターがリンクの上にとどまったときに、すでにそのリンクのコードとデータをプリロードしています。
+上で説明したとおり、**Cloudflare 自身のスクリプトはヘッダーの nonce を使い**、saasyland.com では Speed Brain をオフにしています。そもそも TanStack Router が、ポインターがリンクの上にとどまった時点で、そのリンクのコードとデータをプリロードします。
 
 ## `eval`、WebAssembly、ライブラリ
 
@@ -376,10 +376,10 @@ zod.config({ jitless: true })
 必要なスクリプトをブロックするポリシーは、すべての人に対して一度にサイトを壊します。段階的に導入してください。
 
 1. **棚卸し。** ページが読み込むすべてのスクリプト、すべてのインラインスクリプト、すべてのサードパーティ、HTML に手を加えるすべてのエッジの機能を列挙します。
-2. **レポートのみ。** ポリシーを `Content-Security-Policy-Report-Only` として送ります。MDN はこれを、「特定の Content-Security-Policy を適用して強制する前に、違反をテストしたり修正したりする」ための方法と説明しています。ブラウザーは何もブロックせず、すべてを報告します。
+2. **レポート専用。** ポリシーを `Content-Security-Policy-Report-Only` として送ります。MDN はこれを、「特定の Content-Security-Policy を適用して強制する前に、違反をテストしたり修正したりする」ための方法と説明しています。ブラウザーは何もブロックせず、すべてを報告します。
 3. **レポートを集める。** `Reporting-Endpoints` ヘッダーでエンドポイントを宣言し、`report-to` でその名前を指定し、`report-to` に対応しないブラウザーのために `report-uri` も並べておきます。MDN によれば、「レポートを送るには `report-to` ディレクティブを指定しなければならない」とされています。ブラウザーの拡張機能によるノイズは避けられないので、多くの訪問者に共通するパターンを探してください。
 4. **レポートが示す問題を直す。** 足りない場所に nonce を加え、インラインのハンドラーをスクリプトに移し、`'unsafe-inline'` や `'unsafe-eval'` を必要とするタグを置き換えます。
-5. **強制する。** 同じポリシーを `Content-Security-Policy` として送ります。その横にレポート専用のポリシーを置いておけば、Trusted Types や `connect-src` のリストといった次の締め付けを、リスクなしに試せます。
+5. **強制する。** 同じポリシーを `Content-Security-Policy` として送ります。その横にレポート専用のポリシーを置いておけば、Trusted Types や `connect-src` のリストといった、次に厳しくする設定をリスクなしに試せます。
 6. **リリースのたびに見守る。** ポリシーが壊れるのは、新しい依存関係や新しいベンダーのスクリプトです。レポートを受け取り続け、後述のブラウザーテストを CI に残しておいてください。
 
 web.dev の導入手順も同じように締めくくられています。まず「レポート専用モードで」デプロイし、確信が持てたら強制します。また、結果を CSP Evaluator か Lighthouse で確認するよう勧めています。Lighthouse の Best Practices の監査は、ポリシーが十分に厳格かどうかを報告します。
@@ -412,7 +412,7 @@ saasyland.com は手順 2 と 3 を行わず、その結果が上のインシデ
   ],
 ```
 
-**専用のスペックが nonce を確認します。** `e2e/specs/content-security-policy.spec.ts` は、プリレンダリング済みのページ 3 つとレンダリングされるページ 2 つを、それぞれ 2 回ずつリクエストします。そして、ヘッダーが `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])` と等しいこと、2 回目のレスポンスの nonce が異なること、JSON-LD を除くすべてのスクリプトとモジュールプリロードがヘッダーの nonce を持つこと、`csp-nonce` タグが一致すること、meta のポリシーがないこと、レスポンスが `ETag` なしの `private, no-cache` であることを確認します。続いて管理コンソールにサインインし、ワークスペースの上に開いた Polar のチェックアウトで顧客に支払わせます。このチェックアウトはテストダブルで、そのフレームはポリシーの `frame-src` が許可しなければなりません。
+**専用のスペックが nonce を確認します。** `e2e/specs/content-security-policy.spec.ts` は、プリレンダリング済みのページ 3 つとレンダリングされるページ 2 つを、それぞれ 2 回ずつリクエストします。そして、ヘッダーが `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])` と等しいこと、2 回目のレスポンスの nonce が異なること、JSON-LD を除くすべてのスクリプトとモジュールプリロードがヘッダーの nonce を持つこと、`csp-nonce` タグが一致すること、meta のポリシーがないこと、レスポンスが `ETag` なしの `private, no-cache` であることを確認します。続いて管理画面にログインし、ワークスペースの上に開いた Polar の決済画面で顧客に支払わせます。この決済画面はテストダブルで、そのフレームはポリシーの `frame-src` が許可しなければなりません。
 
 **エッジの役を演じるスペックもあります。** `e2e/specs/edge-scripts.spec.ts` は、配信されたページを Cloudflare と同じように書き換え、ヘッダーの nonce を持つスクリプトと持たないスクリプトを 1 つずつ追加します。
 
@@ -454,7 +454,7 @@ for (const path of [ROUTES.HOME, ROUTES.AUTH.SIGN_IN]) {
 8. **1 つのライブラリのための `'unsafe-eval'` の追加。** Zod の `jitless` が示すように、まずライブラリの設定を探してください。
 9. **インラインのイベントハンドラーと `javascript:` URL を残すこと。** 厳格なポリシーはこれらをブロックします。スクリプトに移してください。
 10. **`document.write` のローダーを信頼すること。** これらはパーサーが挿入したものなので、`'strict-dynamic'` は信頼を引き継ぎません。
-11. **レポートより先の強制。** 本番環境でのレポート専用の段階がなければ、見落としたスクリプトの最初の兆候は壊れたページです。
+11. **レポートで確かめる前の強制。** 本番環境でのレポート専用の段階がなければ、見落としたスクリプトの最初の兆候は壊れたページです。
 12. **開発環境だけでのテスト。** 開発サーバーは、自身のスクリプトに nonce を付けられないことがよくあります。本番ビルドをテストし、違反が 1 つでもあれば実行を失敗させてください。
 
 ## そのまま使えるポリシーとチェックリスト
@@ -511,7 +511,7 @@ SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タ�
 </Card>
 
 <Card title="Better Auth、Clerk、Auth.js の比較" href="/blog/better-auth-vs-clerk-vs-authjs">
-  同じ Worker と同じポリシーの中で動き、許可すべきホスト型のウィジェットがないサインイン。
+  同じ Worker と同じポリシーの中で動き、許可すべきホスト型のウィジェットがないログイン機能。
 </Card>
 
 <Card title="AI コーディングエージェントに向けたリポジトリの準備" href="/blog/ai-coding-agents-repository-readiness">
@@ -535,7 +535,7 @@ SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タ�
 - 標準：[Content Security Policy Level 3](https://www.w3.org/TR/CSP3/) の 2026年10月27日付けのワーキングドラフト、MDN の [`script-src`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src)、[`nonce` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/nonce)、[`Content-Security-Policy-Report-Only`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only)、[`require-trusted-types-for`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/require-trusted-types-for) のページ、web.dev の[厳格な Content Security Policy でクロスサイトスクリプティングを軽減する](https://web.dev/articles/strict-csp)
 - Cloudflare：[Content Security Policy と Cloudflare のプロダクト](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/content-security-policies/)、[JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/)、[Speed Brain](https://developers.cloudflare.com/speed/optimization/content/speed-brain/)、[HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
 - フレームワーク：React の [`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream)、Next.js の [Content Security Policy のガイド](https://nextjs.org/docs/app/guides/content-security-policy)、TanStack Router の[ハイドレーション時に nonce を読み取るプルリクエスト](https://github.com/TanStack/router/pull/5522)
-- サードパーティ：Google の [Tag Manager と Content Security Policy のガイド](https://developers.google.com/tag-platform/security/guides/csp)、Stripe の[インテグレーションのセキュリティガイド](https://docs.stripe.com/security/guide#content-security-policy)、Polar の[埋め込み型のチェックアウト](https://polar.sh/docs/features/checkout/embed)
+- サードパーティ：Google の [Tag Manager と Content Security Policy のガイド](https://developers.google.com/tag-platform/security/guides/csp)、Stripe の[インテグレーションのセキュリティガイド](https://docs.stripe.com/security/guide#content-security-policy)、Polar の[埋め込み型の決済画面](https://polar.sh/docs/features/checkout/embed)
 - SaaSy Land：[セキュリティ](/docs/features/security)と [Cloudflare Workers](/docs/integrations/cloudflare-workers) のページ、そして [#190](https://github.com/saasyland/saasyland.com/pull/190) と [#210](https://github.com/saasyland/saasyland.com/pull/210) のプルリクエスト
 
 _執筆者は、このポリシーのもとで saasyland.com を運営している Piotr J. Borowiecki です。標準と各ベンダーのドキュメントは 2026年11月20日に読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

@@ -21,8 +21,8 @@ faq:
   - question: O que acontece se eu vender conteúdo digital sem pedir o consentimento?
     answer: >-
       A exceção não se aplica, então o consumidor mantém os 14 dias completos. Pelo artigo 14(4)(b)
-      da diretiva, o consumidor também não suporta nenhum custo pelo conteúdo digital fornecido
-      quando falta o consentimento, o reconhecimento ou a sua confirmação: ele pode usar o produto,
+      da diretiva, o consumidor também não arca com nenhum custo pelo conteúdo digital fornecido
+      quando falta o consentimento, o reconhecimento ou a confirmação que você deve enviar: ele pode usar o produto,
       desistir dentro do prazo e receber o dinheiro de volta.
   - question: Preciso de duas caixas de seleção, uma para o consentimento e outra para o reconhecimento?
     answer: >-
@@ -40,7 +40,7 @@ faq:
       desistência, identificada com uma expressão como “desistir do contrato aqui” ou outra
       formulação inequívoca equivalente, durante todo o prazo de desistência. Se faltar o
       consentimento, o reconhecimento ou a confirmação, o prazo completo continua valendo e a função
-      precisa estar lá; se os três extinguem o direito quando o fornecimento começa, pergunte ao seu
+      precisa estar lá; se os três estiverem presentes e extinguirem o direito quando o fornecimento começa, pergunte ao seu
       advogado o que o seu mercado ainda espera. O saasyland.com a oferece para toda compra, com o
       link “Desistir do contrato aqui” no rodapé de todas as páginas e na página de licença da conta,
       e confirma o recebimento de cada desistência por e-mail.
@@ -63,7 +63,7 @@ faq:
       Planeje-se para isso. Os termos para compradores da Polar fazem dela a vendedora da compra,
       enquanto você licencia e entrega o produto, e o momento do fornecimento depende do seu
       produto. O saasyland.com pede que o comprador dê o consentimento em uma caixa obrigatória no
-      checkout da Polar, faz a Polar registrá-lo no pedido e envia ele mesmo a confirmação. Qual das
+      checkout da Polar, faz a Polar registrá-lo no pedido e envia a confirmação por conta própria. Qual das
       partes conta como profissional para essas regras é uma pergunta para o seu advogado.
   - question: Ainda posso oferecer reembolsos depois que o direito de desistência se extingue?
     answer: >-
@@ -87,8 +87,8 @@ faq:
       consentimento, o checkout da Polar, os webhooks, os registros de entrega e o e-mail de
       confirmação. {billingGeneration, select, available {A CLI do SaaSy Land também escreve o
       módulo de cobrança em um novo projeto a partir das opções que você escolhe no configurador.}
-      other {A geração da cobrança pela CLI do SaaSy Land está a caminho; até lá, leia e reutilize o
-      código a partir do código-fonte público.}}
+      other {A geração da cobrança pela CLI do SaaSy Land está a caminho; até lá, leia e reaproveite o
+      código-fonte público.}}
   - question: Este artigo é aconselhamento jurídico?
     answer: >-
       Não. Ele explica as regras da UE e uma implementação delas, com links para os textos legais.
@@ -150,7 +150,7 @@ Um suporte duradouro é qualquer instrumento que permita ao consumidor armazenar
 
 ## O que acontece quando falta uma etapa
 
-Se qualquer uma das três condições faltar, o artigo 16(m) não se aplica e o consumidor mantém os 14 dias completos. O artigo 14(4)(b) acrescenta então a parte cara: o consumidor não suporta nenhum custo pelo conteúdo digital fornecido, total ou parcialmente, quando
+Se qualquer uma das três condições faltar, o artigo 16(m) não se aplica e o consumidor mantém os 14 dias completos. O artigo 14(4)(b) acrescenta então a parte cara: o consumidor não arca com nenhum custo pelo conteúdo digital fornecido, total ou parcialmente, quando
 
 - não deu o consentimento prévio e expresso para que a execução começasse antes do fim dos 14 dias,
 - não reconheceu que perde o direito de desistência ao dar esse consentimento, ou
@@ -170,9 +170,9 @@ A Lei de Direitos do Consumidor da Polônia, de 30 de maio de 2014, no texto con
 
 > o dostarczanie treści cyfrowych niedostarczanych na nośniku materialnym, za które konsument jest zobowiązany do zapłaty ceny, jeżeli przedsiębiorca rozpoczął świadczenie za wyraźną i uprzednią zgodą konsumenta, który został poinformowany przed rozpoczęciem świadczenia, że po spełnieniu świadczenia przez przedsiębiorcę utraci prawo odstąpienia od umowy, i przyjął to do wiadomości, a przedsiębiorca przekazał konsumentowi potwierdzenie, o którym mowa w art. 15 ust. 1 i 2 albo art. 21 ust. 1
 
-Em português: aos contratos de fornecimento de conteúdo digital que não é entregue em suporte material e pelo qual o consumidor paga, se o profissional começou a execução com o consentimento expresso e prévio do consumidor, se o consumidor foi informado antes do início de que perderia o direito de desistência e reconheceu isso, e se o profissional enviou a confirmação exigida pelo art. 15 ou pelo art. 21. O art. 21 ust. 1 exige essa confirmação em suporte duradouro, incluindo a informação sobre o consentimento, e o art. 36 pkt 2 repete o artigo 14(4)(b): o consumidor não suporta nenhum custo quando falta qualquer uma das etapas.
+Em português: aos contratos de fornecimento de conteúdo digital que não é entregue em suporte material e pelo qual o consumidor paga, se o profissional começou a execução com o consentimento expresso e prévio do consumidor, se o consumidor foi informado antes do início de que perderia o direito de desistência e reconheceu isso, e se o profissional enviou a confirmação exigida pelo art. 15 ou pelo art. 21. O art. 21 ust. 1 exige essa confirmação em suporte duradouro, incluindo a informação sobre o consentimento, e o art. 36 pkt 2 repete o artigo 14(4)(b): o consumidor não arca com nenhum custo quando falta qualquer uma das etapas.
 
-A lei polonesa também mostra como um texto nacional pode ir além da diretiva. Pelo art. 7aa, as regras de consumo sobre desistência também se aplicam a um empresário individual que celebra um contrato diretamente relacionado à sua atividade, quando o contrato não tem caráter profissional para ele, o que se avalia pelas atividades empresariais que ele registrou. Um lojista polonês que compra software para a sua loja pode, portanto, ter o direito de desistência, enquanto um desenvolvedor que compra uma ferramenta para desenvolvedores muito provavelmente não tem.
+A lei polonesa também mostra como um texto nacional pode ir além da diretiva. Pelo art. 7aa, as regras de proteção ao consumidor sobre desistência também se aplicam a um empresário individual que celebra um contrato diretamente relacionado à sua atividade, quando o contrato não tem caráter profissional para ele, o que se avalia pelas atividades empresariais que ele registrou. Um lojista polonês que compra software para a sua loja pode, portanto, ter o direito de desistência, enquanto um desenvolvedor que compra uma ferramenta para desenvolvedores muito provavelmente não tem.
 
 ## Como o saasyland.com implementa isso
 
@@ -186,7 +186,7 @@ O consentimento é pedido uma única vez, na página em que o comprador paga. Um
 
 ### 2. Os mesmos termos de antemão, no idioma do comprador
 
-Um campo personalizado tem um único rótulo, então a caixa na página da Polar fica em inglês. O site apresenta esses termos antes, em qualquer um dos seus <RepositoryFact name="languages" /> idiomas que o comprador estiver lendo: abaixo dos botões de compra, um aviso diz que a Polar é o Merchant of Record e que ela pede o consentimento na página de pagamento, que marcar a caixa encerra o direito de desistência assim que a chave de licença é emitida e até quando um reembolso integral continua possível. Em seguida, os botões de compra abrem diretamente o checkout da Polar, no idioma do comprador quando a Polar traduz o seu checkout para esse idioma, e, quando a página de pagamento vai abrir em inglês, o aviso diz isso. O aviso é o `CheckoutNotice` em [`checkout.tsx`](https://github.com/saasyland/saasyland.com/blob/main/src/presentation/components/custom/app/checkout.tsx).
+Um campo personalizado tem um único rótulo, então a caixa na página da Polar fica em inglês. O site apresenta esses termos antes, em qualquer um dos seus <RepositoryFact name="languages" /> idiomas em que o comprador estiver lendo: abaixo dos botões de compra, um aviso diz que a Polar é o Merchant of Record e que ela pede o consentimento na página de pagamento, que marcar a caixa encerra o direito de desistência assim que a chave de licença é emitida e até quando um reembolso integral continua possível. Em seguida, os botões de compra abrem diretamente o checkout da Polar, no idioma do comprador quando a Polar traduz o seu checkout para esse idioma, e, quando a página de pagamento vai abrir em inglês, o aviso diz isso. O aviso é o `CheckoutNotice` em [`checkout.tsx`](https://github.com/saasyland/saasyland.com/blob/main/src/presentation/components/custom/app/checkout.tsx).
 
 ### 3. Um e-mail de confirmação, o suporte duradouro
 
@@ -205,7 +205,7 @@ A licença guarda estes registros de data e hora, e cada um fica vazio até o fa
 | Registro                | Quando é gravado                                                              |
 | ----------------------- | ----------------------------------------------------------------------------- |
 | `withdrawal_consent_at` | Quando o pedido pago traz o consentimento; o horário é o da criação do pedido |
-| `activated_at`          | A primeira vez que a chave é ativada em qualquer dispositivo                  |
+| `activated_at`          | A primeira vez que a chave é ativada em qualquer máquina                      |
 | `delivered_at`          | A primeira vez que a CLI baixa modelos com a chave                            |
 | `lesson_opened_at`      | A primeira vez que a licença abre uma aula paga, com o ID da aula             |
 
@@ -213,7 +213,7 @@ O webhook valida o campo de consentimento com Zod antes de gravar o primeiro reg
 
 ### 5. Uma política de reembolso mais generosa que a lei
 
-O consentimento extingue o direito previsto em lei, mas o saasyland.com ainda reembolsa integralmente em até <RepositoryFact name="refundWithdrawalDays" unit="day" /> após a compra, desde que ela não tenha sido usada: a CLI não baixou modelos com a chave e nenhuma aula paga foi aberta. Fazer login, ver a chave e ativá-la em um dispositivo não contam como uso. Depois do primeiro uso, o site corrige ou reembolsa o que estiver faltando, com defeito ou diferente do descrito, quando a lei garante ao comprador essa medida de reparação.
+O consentimento extingue o direito previsto em lei, mas o saasyland.com ainda reembolsa integralmente em até <RepositoryFact name="refundWithdrawalDays" unit="day" /> após a compra, desde que ela não tenha sido usada: a CLI não baixou modelos com a chave e nenhuma aula paga foi aberta. Entrar na conta, ver a chave e ativá-la em uma máquina não contam como uso. Depois do primeiro uso, o site corrige ou reembolsa o que estiver faltando, com defeito ou diferente do descrito, quando a lei garante ao comprador essa medida de reparação.
 
 [`license.refunds.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/license/license.refunds.ts) transforma os registros em uma destas respostas, que um administrador vê no perfil do comprador:
 
@@ -230,7 +230,7 @@ Um prazo de reembolso tão longo quanto o prazo de desistência torna a caixa de
 
 A [Licença Comercial](/licence) diz que um reembolso integral, um chargeback ou outra reversão do pagamento encerra totalmente a licença daquela compra: a chave é revogada e todos os direitos concedidos pela licença terminam, inclusive os direitos sobre aplicativos gerados com ela. Os direitos da licença MIT do código público e as medidas obrigatórias de proteção ao consumidor permanecem inalterados.
 
-Para reembolsos e revogações, o código segue o texto. Quando a Polar informa um pedido reembolsado por completo, o webhook marca a licença como `refunded`; um reembolso parcial a mantém, e um upgrade reembolsado por completo devolve à licença o pacote e o limite de dispositivos que ela tinha antes. Quando a Polar revoga o benefício da chave de licença, a licença é marcada como `revoked`. A API de licenças da CLI recusa uma chave em qualquer um dos dois estados, e o pedido é registrado para que um webhook atrasado não possa concedê-la de novo. Hoje um chargeback só afeta a licença quando a Polar também informa que o pedido foi reembolsado ou revoga o benefício; o tratamento dos próprios eventos de contestação da Polar, com a contestação na página do pedido e o resultado aplicado à licença, está a caminho, como diz a seção Aplicação do [roadmap](/docs/project/roadmap). Veja [Licenças](/docs/features/licences#webhooks-and-licences).
+Para reembolsos e revogações, o código segue o texto. Quando a Polar informa um pedido reembolsado por completo, o webhook marca a licença como `refunded`; um reembolso parcial a mantém, e um upgrade reembolsado por completo devolve à licença o pacote e o limite de máquinas que ela tinha antes. Quando a Polar revoga o benefício da chave de licença, a licença é marcada como `revoked`. A API de licenças da CLI recusa uma chave em qualquer um dos dois estados, e o pedido é registrado para que um webhook atrasado não possa concedê-la de novo. Hoje um chargeback só afeta a licença quando a Polar também informa que o pedido foi reembolsado ou revoga o benefício; o tratamento dos próprios eventos de contestação da Polar, com a contestação na página do pedido e o resultado aplicado à licença, está a caminho, como diz a seção Aplicação do [roadmap](/docs/project/roadmap). Veja [Licenças](/docs/features/licences#webhooks-and-licences).
 
 ### 7. Comissão de afiliado retida por mais tempo que o prazo de reembolso
 
@@ -238,7 +238,7 @@ Os [termos de afiliados](/affiliates) mantêm cada comissão pendente por <Repos
 
 ### 8. Uma função de desistência
 
-O rodapé de todas as páginas leva **Desistir do contrato aqui** para [`/withdrawal`](/withdrawal), e a página de licença na conta do comprador abre a mesma declaração em uma caixa de diálogo. O comprador informa ou confirma o nome, o endereço de e-mail para a confirmação de recebimento e o número do pedido, que já vêm preenchidos quando ele está conectado, e envia a declaração com **Confirmar desistência**. O formulário aceita a declaração quer o direito ainda se aplique, quer não; isso é decidido depois. [`record-withdrawal.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/withdrawal/use-cases/record-withdrawal.ts) a grava com as condições de reembolso que valiam naquele momento para a licença correspondente, envia ao comprador por e-mail uma confirmação de recebimento com a declaração e a data e a hora do envio, e avisa o site, e um administrador vê as declarações no perfil do comprador. Nada é reembolsado automaticamente: o reembolso é feito na Polar. A função inteira está em [`src/modules/withdrawal/`](https://github.com/saasyland/saasyland.com/tree/main/src/modules/withdrawal).
+O rodapé de todas as páginas leva **Desistir do contrato aqui** para [`/withdrawal`](/withdrawal), e a página de licença na conta do comprador abre a mesma declaração em uma caixa de diálogo. O comprador informa ou confirma o nome, o endereço de e-mail para a confirmação de recebimento e o número do pedido, que vêm preenchidos quando ele já entrou na conta, e envia a declaração com **Confirmar desistência**. O formulário aceita a declaração quer o direito ainda se aplique, quer não; isso é decidido depois. [`record-withdrawal.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/withdrawal/use-cases/record-withdrawal.ts) a grava com as condições de reembolso que valiam naquele momento para a licença correspondente, envia ao comprador por e-mail uma confirmação de recebimento com a declaração e a data e a hora do envio, e avisa o site, e um administrador vê as declarações no perfil do comprador. Nada é reembolsado automaticamente: o reembolso é feito na Polar. A função inteira está em [`src/modules/withdrawal/`](https://github.com/saasyland/saasyland.com/tree/main/src/modules/withdrawal).
 
 ## Uma lista de verificação para o seu próprio checkout
 
@@ -247,7 +247,7 @@ O rodapé de todas as páginas leva **Desistir do contrato aqui** para [`/withdr
 3. Torne o pagamento impossível sem o consentimento, com a regra aplicada onde o pagamento é recebido, e não só na página.
 4. Registre o consentimento com o pedido, e registre o momento do fornecimento e o do primeiro uso.
 5. Envie um e-mail de confirmação que inclua o consentimento, o reconhecimento e os dados do pedido.
-6. Quando faltar o consentimento, mantenha os 14 dias completos, e lembre-se de que, nesse caso, o comprador não suporta nenhum custo.
+6. Quando faltar o consentimento, mantenha os 14 dias completos, e lembre-se de que, nesse caso, o comprador não arca com nenhum custo.
 7. Ofereça a função de desistência sempre que restar um direito de desistência.
 8. Faça a política de reembolso, a licença e qualquer retenção de afiliados dizerem a mesma coisa sobre reembolsos.
 9. Peça a um advogado que revise o resultado.

@@ -42,9 +42,9 @@ faq:
       equivalente e inequivocabile, per tutto il periodo di recesso. Se manca anche solo uno tra il consenso, la
       presa d’atto e la conferma, il periodo decorre per intero e la funzione deve esserci; se tutti e
       tre estinguono il diritto all’inizio della fornitura, chiedi al tuo avvocato cosa richiede
-      ancora il tuo mercato. saasyland.com la offre per ogni acquisto, con il link “Recedere dal
-      contratto qui” in fondo a ogni pagina e nella pagina della licenza dell’account, e conferma
-      ogni recesso via email.
+      ancora il tuo mercato. saasyland.com la offre per ogni acquisto, con il link «Recedere dal
+      contratto qui» in fondo a ogni pagina e nella pagina della licenza dell’account, e invia via email
+      un avviso di ricevimento per ogni recesso.
   - question: Un’email è un supporto durevole?
     answer: >-
       La direttiva definisce supporto durevole qualsiasi strumento che permetta al consumatore di
@@ -99,7 +99,7 @@ faq:
       tue condizioni.
 ---
 
-<Callout title="Che articolo è questo">
+<Callout title="Che cos’è questo articolo">
 
 Una guida pratica al diritto di recesso per chiunque venda software, modelli, corsi o altri contenuti digitali ai consumatori dell’UE. Tratta:
 
@@ -182,7 +182,7 @@ saasyland.com vende licenze della CLI di SaaSy Land tramite Polar, un Merchant o
 
 ### 1. Un solo consenso, nel checkout di Polar
 
-Il checkout di Polar accetta campi personalizzati, e ogni prodotto di licenza richiede un campo casella di controllo con lo slug <RepositoryFact name="licenseWithdrawalConsentField" />. La sua etichetta riporta la richiesta e la presa d’atto: «I ask SaaSy Land to supply my purchase immediately, and I acknowledge that I lose my <RepositoryFact name="refundWithdrawalDays" />-day right of withdrawal once supply begins, when my licence key is issued.» [`start-checkout.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/license/use-cases/start-checkout.ts) non invia alcun valore per il campo, così la casella parte vuota e solo l’acquirente può spuntarla. Quando l’acquirente paga, Polar verifica i campi rispetto al prodotto e, per una casella obbligatoria, accetta solo una casella spuntata, quindi nessun pagamento va a buon fine senza il consenso, e Polar salva la casella spuntata sull’ordine. `polar:verify` fallisce finché un prodotto di licenza non richiede il campo.
+Il checkout di Polar accetta campi personalizzati, e ogni prodotto di licenza richiede un campo casella di controllo con lo slug <RepositoryFact name="licenseWithdrawalConsentField" />. La sua etichetta riporta la richiesta e la presa d’atto: «I ask SaaSy Land to supply my purchase immediately, and I acknowledge that I lose my <RepositoryFact name="refundWithdrawalDays" />-day right of withdrawal once supply begins, when my licence key is issued.» [`start-checkout.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/license/use-cases/start-checkout.ts) non invia alcun valore per il campo, così la casella parte vuota e solo l’acquirente può spuntarla. Quando l’acquirente paga, Polar verifica i campi rispetto al prodotto e, per una casella obbligatoria, accetta solo una casella spuntata, quindi nessun pagamento va a buon fine senza il consenso, e Polar salva la casella spuntata sull’ordine. `polar:verify` fallisce se anche un solo prodotto di licenza non richiede il campo.
 
 Il consenso viene chiesto una sola volta, nella pagina in cui l’acquirente paga. Una casella che l’acquirente spunta lì, subito prima di pagare, è la registrazione più chiara di un consenso espresso, e nessun passaggio in più si frappone tra l’acquirente e il pagamento.
 
@@ -240,7 +240,7 @@ Le [condizioni di affiliazione](/affiliates) mantengono ogni commissione in sosp
 
 ### 8. Una funzione di recesso
 
-Il piè di pagina di ogni pagina collega **Recedere dal contratto qui** a [`/withdrawal`](/withdrawal), e la pagina della licenza nell’account dell’acquirente apre la stessa dichiarazione in una finestra di dialogo. L’acquirente indica o conferma il nome, l’indirizzo email per la conferma di ricezione e il numero d’ordine, già compilati se ha effettuato l’accesso, e invia la dichiarazione con **Conferma recesso**. Il modulo accetta la dichiarazione che il diritto si applichi ancora o no; questo si decide dopo. [`record-withdrawal.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/withdrawal/use-cases/record-withdrawal.ts) la salva con le condizioni di rimborso che in quel momento valevano per la licenza corrispondente, invia all’acquirente via email una conferma di ricezione con la dichiarazione e la data e l’ora del suo invio e avvisa il sito, e un amministratore vede le dichiarazioni nel profilo dell’acquirente. Nulla viene rimborsato automaticamente: il rimborso si fa in Polar. L’intera funzione è in [`src/modules/withdrawal/`](https://github.com/saasyland/saasyland.com/tree/main/src/modules/withdrawal).
+Il piè di pagina di ogni pagina collega **Recedere dal contratto qui** a [`/withdrawal`](/withdrawal), e la pagina della licenza nell’account dell’acquirente apre la stessa dichiarazione in una finestra di dialogo. L’acquirente indica o conferma il nome, l’indirizzo email per l’avviso di ricevimento e il numero d’ordine, già compilati se ha effettuato l’accesso, e invia la dichiarazione con **Conferma il recesso**. Il modulo accetta la dichiarazione che il diritto si applichi ancora o no; questo si decide dopo. [`record-withdrawal.ts`](https://github.com/saasyland/saasyland.com/blob/main/src/modules/withdrawal/use-cases/record-withdrawal.ts) la salva con le condizioni di rimborso che in quel momento valevano per la licenza corrispondente, invia all’acquirente via email un avviso di ricevimento con la dichiarazione e la data e l’ora del suo invio e avvisa il sito, e un amministratore vede le dichiarazioni nel profilo dell’acquirente. Nulla viene rimborsato automaticamente: il rimborso si fa in Polar. L’intera funzione è in [`src/modules/withdrawal/`](https://github.com/saasyland/saasyland.com/tree/main/src/modules/withdrawal).
 
 ## Una checklist per il tuo checkout
 

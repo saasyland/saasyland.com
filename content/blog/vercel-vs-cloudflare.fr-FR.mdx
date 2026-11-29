@@ -1,7 +1,7 @@
 ---
 title: "Vercel vs Cloudflare en 2026 : coût, performances, DX et montée en charge des applications full-stack"
 description: "Vercel vs Cloudflare Workers pour une application full-stack : les tarifs avec des factures calculées, les performances et les démarrages à froid, l’expérience développeur, la facilité de mise en place et l’exploitation au quotidien, la montée en charge et les limites de dépenses, avec un guide de décision par type de projet, par un SaaS passé de l’un à l’autre."
-excerpt: "Les deux plateformes facturent désormais le CPU que votre code utilise plutôt que le temps qu’il passe à attendre, toutes deux peuvent arrêter vos dépenses à une limite, et toutes deux font bien tourner une application full-stack. Ce qui les sépare encore, c’est ce qu’elles facturent, la distance qui sépare votre code de vos utilisateurs et de vos données, la part de la plateforme que vous pouvez faire tourner sur votre ordinateur, et la façon dont chacune grandit. Voici chaque différence, vérifiée sur les propres pages des fournisseurs et mesurée sur un site passé de Vercel à Cloudflare en septembre 2026."
+excerpt: "Les deux plateformes facturent désormais le CPU que votre code utilise plutôt que le temps qu’il passe à attendre, toutes deux peuvent plafonner vos dépenses, et toutes deux font bien tourner une application full-stack. Ce qui les distingue encore, c’est ce qu’elles facturent, la distance qui sépare votre code de vos utilisateurs et de vos données, la part de la plateforme que vous pouvez faire tourner sur votre ordinateur, et la façon dont chacune monte en charge. Voici chaque différence, vérifiée sur les pages des fournisseurs eux-mêmes et mesurée sur un site passé de Vercel à Cloudflare en septembre 2026."
 author: piotr-borowiecki
 date: 2026-11-21
 updated: 2026-11-22
@@ -16,8 +16,7 @@ faq:
     answer: >-
       Pour la plupart des applications full-stack, oui, et l’écart grandit avec le trafic. Workers
       Paid coûte 5 $ par mois et par compte, avec 10 millions de requêtes et 30 millions de
-      millisecondes de CPU incluses, les fichiers statiques sont gratuits et il n’y a pas de frais de
-      sortie. Vercel Pro coûte 20 $ de frais de plateforme par mois avec un siège de déploiement et
+      millisecondes de CPU incluses, les fichiers statiques sont gratuits et il n’y a pas de frais de sortie de données. Vercel Pro coûte 20 $ de frais de plateforme par mois avec un siège de déploiement et
       20 $ de crédit d’utilisation, plus 20 $ pour chaque siège supplémentaire, et facture au
       compteur les invocations, l’Active CPU, la mémoire provisionnée et le trafic CDN. Dans notre
       exemple chiffré d’un SaaS à 10 millions de requêtes serveur par mois, Cloudflare revenait à
@@ -46,11 +45,9 @@ faq:
   - question: Peut-on fixer une limite de dépenses stricte sur Vercel ou Cloudflare ?
     answer: >-
       Oui, sur les deux, avec un délai. Sur Vercel Pro, un budget d’équipe ou de projet dans Spend
-      Management peut mettre en pause les déploiements de production lorsque les dépenses
-      l’atteignent, avec une vérification à intervalles de quelques minutes. Cloudflare a ajouté des
-      limites de dépenses pour Workers et Durable Objects le 13 novembre 2026, en bêta : à la limite,
-      les nouvelles invocations sont rejetées jusqu’à la période de facturation suivante. Aucune des
-      deux n’arrête la facture instantanément, et Cloudflare précise qu’une limite ne garantit pas un
+      Management peut mettre en pause les déploiements de production lorsque les dépenses l’atteignent ; ce seuil est vérifié à quelques minutes d’intervalle. Cloudflare a ajouté des
+      limites de dépenses pour Workers et Durable Objects le 13 novembre 2026, en bêta : une fois la limite atteinte, les nouvelles invocations sont rejetées jusqu’à la période de facturation suivante. Aucune des
+      deux n’arrête la facturation instantanément, et Cloudflare précise qu’une limite ne garantit pas un
       montant de facture maximal.
   - question: Cloudflare Workers est-il plus rapide que Vercel ?
     answer: >-
@@ -72,8 +69,7 @@ faq:
       Un sous-ensemble de Node.js. Avec le flag nodejs_compat, ou par défaut à partir de la date de
       compatibilité du 4 août 2026, les Workers fournissent des modules comme buffer, crypto, stream,
       http et fs, tandis que child_process est un module factice qui ne fonctionne pas. Les
-      bibliothèques qui lancent des processus, qui ont besoin d’addons natifs ou qui supposent un
-      serveur de longue durée ne tournent pas : vérifiez donc vos dépendances avant de migrer.
+      bibliothèques qui lancent des processus, qui ont besoin d’addons natifs ou qui supposent un serveur permanent ne fonctionnent pas : vérifiez donc vos dépendances avant de migrer.
   - question: Cloudflare facture-t-il la bande passante ou la sortie de données ?
     answer: >-
       Pas pour Workers, les ressources statiques, D1 ou R2 : les pages de tarifs indiquent qu’il n’y
@@ -87,7 +83,7 @@ faq:
       Workers, dans la plupart des cas. Le guide de migration de Cloudflare indique que ce qui
       fonctionne dans Pages fonctionne dans Workers, et sa matrice de compatibilité liste des
       fonctionnalités, comme les Cron Triggers, Workers Logs et les déploiements progressifs, que
-      Workers prend en charge et Pages non. L’exception qu’elle liste est un domaine personnalisé
+      Workers prend en charge et Pages non. L’exception qu’elle mentionne est un domaine personnalisé
       hors d’une zone Cloudflare, que Pages prend en charge et Workers non. Les requêtes vers les
       fichiers statiques sur Workers sont gratuites et illimitées.
   - question: Laquelle offre la meilleure expérience développeur, Vercel ou Cloudflare ?
@@ -104,7 +100,7 @@ faq:
       instance à gérer, et dans notre modèle, chaque million supplémentaire de requêtes courtes coûte
       environ 0,50 $. Vercel ajoute lui aussi des instances automatiquement, dans les régions que vous
       choisissez. Sur les deux, la vraie limite est la couche de données : une base D1 exécute une
-      requête à la fois et contient 10 Go, et une base Postgres derrière Vercel a ses propres limites
+      requête à la fois et plafonne à 10 Go, et une base Postgres derrière Vercel a ses propres limites
       de connexions et de CPU.
   - question: SaaSy Land génère-t-il des projets pour Vercel ?
     answer: >-
@@ -134,16 +130,16 @@ _Dernière vérification le 21 novembre 2026. Chaque prix, chaque limite et chaq
 
 ## En bref
 
-**Choisissez Vercel** si vous construisez avec Next.js et voulez ses fonctionnalités sans rien configurer, si les déploiements de préversion par commit et leurs outils de relecture comptent pour votre équipe, si votre code a besoin du runtime Node.js complet, ou si votre application se compose surtout de pages légères en CPU avec un trafic modeste, auquel cas le siège à 20 $ vous achète le temps que vous passeriez sinon sur l’infrastructure.
+**Choisissez Vercel** si vous construisez avec Next.js et voulez ses fonctionnalités sans rien configurer, si les déploiements de préversion par commit et leurs outils de relecture comptent pour votre équipe, si votre code a besoin du runtime Node.js complet, ou si votre application se compose surtout de pages légères en CPU avec un trafic modeste, auquel cas le siège à 20 $ vous fait gagner le temps que vous passeriez sinon sur l’infrastructure.
 
-**Choisissez Cloudflare** si le coût compte pendant la croissance, si vous servez de gros fichiers comme de la vidéo ou des téléchargements, si vos requêtes passent l’essentiel de leur temps à attendre des bases de données ou des modèles d’IA, ou si vous voulez le calcul, une base de données SQL, un cache et du stockage objet dans un seul compte, avec une seule facture. Il vous en coûte un runtime qui n’est pas Node.js, une base de données SQLite dont vous devez intégrer les limites dès la conception, et des API qui n’existent que sur Cloudflare.
+**Choisissez Cloudflare** si le coût compte à mesure que vous grandissez, si vous servez de gros fichiers comme de la vidéo ou des téléchargements, si vos requêtes passent l’essentiel de leur temps à attendre des bases de données ou des modèles d’IA, ou si vous voulez le calcul, une base de données SQL, un cache et du stockage objet dans un seul compte, avec une seule facture. En contrepartie, vous acceptez un runtime qui n’est pas Node.js, une base de données SQLite dont vous devez intégrer les limites dès la conception, et des API qui n’existent que sur Cloudflare.
 
 Le même choix se présente différemment sous chacun des quatre angles que couvre cet article :
 
 | Angle                  | Là où Vercel l’emporte                                                                                                  | Là où Cloudflare l’emporte                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Coût                   | Les petites applications légères en CPU dont la facture reste proche des frais de plateforme                            | Presque partout ailleurs : pas de sièges, des fichiers statiques gratuits, pas de frais de sortie, rien à payer pour l’attente |
-| Performances           | Les requêtes gourmandes en CPU et en mémoire, Next.js, le code placé à côté d’une base de données dans une seule région | Les requêtes qui n’ont besoin d’aucune donnée lointaine, les fichiers statiques, les audiences réparties dans le monde entier  |
+| Performances           | Les requêtes gourmandes en CPU et en mémoire, Next.js, le code placé à côté d’une base de données dans une seule région | Les requêtes qui n’ont besoin d’aucune donnée lointaine, les fichiers statiques, un public réparti dans le monde entier        |
 | Expérience développeur | Les déploiements Git sans configuration, les préversions par commit, Node.js complet, le traçage                        | Chaque produit de données simulé en local, un seul fichier de configuration, une étape de déploiement d’environ 30 secondes    |
 | Montée en charge       | Un modèle de données taillé pour Postgres, qui grandit avec un fournisseur de base de données                           | Du calcul partout sans région à ajouter, des bases de données par locataire, Durable Objects                                   |
 
@@ -152,7 +148,7 @@ Cinq faits expliquent l’essentiel de ce choix :
 - **Les deux facturent le CPU, pas l’attente.** L’Active CPU de Vercel et le temps CPU de Cloudflare cessent tous deux de compter pendant que votre code attend des E/S. La différence tient à tout ce qui l’entoure : Vercel facture aussi la mémoire provisionnée pendant toute la durée d’une requête en cours, les invocations et le trafic CDN ; Cloudflare facture les requêtes et le CPU, et rien pour le temps écoulé, la mémoire ou la bande passante.
 - **Les fichiers statiques sont gratuits sur Cloudflare et facturés au compteur sur Vercel.** Chaque fichier que sert le CDN de Vercel est une requête CDN, et ses octets comptent dans le transfert de données ; sur Workers, « les requêtes vers les ressources statiques sont gratuites et illimitées ».
 - **Vercel exécute vos fonctions dans une seule région par défaut ; Cloudflare exécute un Worker là où arrive la requête.** Aucun des deux n’est automatiquement plus rapide : ce qui compte, c’est la distance entre votre code et vos données.
-- **Les deux ont désormais des limites de dépenses strictes, avec des délais.** La mise en pause de Vercel est vérifiée à intervalles de quelques minutes ; les limites de Cloudflare sont sorties en bêta le 13 novembre 2026 et ne couvrent que Workers et Durable Objects.
+- **Les deux ont désormais des limites de dépenses strictes, avec des délais.** Vercel ne vérifie le seuil de mise en pause qu’à quelques minutes d’intervalle ; les limites de Cloudflare sont sorties en bêta le 13 novembre 2026 et ne couvrent que Workers et Durable Objects.
 - **La base de données de Vercel est celle de quelqu’un d’autre.** Postgres et Redis viennent de fournisseurs de la Marketplace comme Neon, Upstash et Supabase. D1, KV, R2, Queues et Durable Objects appartiennent à Cloudflare, et on y accède par des bindings plutôt que par des chaînes de connexion.
 
 ## Vercel et Cloudflare en un coup d’œil
@@ -178,13 +174,13 @@ Cinq faits expliquent l’essentiel de ce choix :
 | Déploiements progressifs   | Rolling Releases, sur Pro pour un projet                                                                                         | Déploiements progressifs avec `wrangler versions deploy`                                                       |
 | Traçage                    | En disponibilité générale sur toutes les formules                                                                                | Traçage automatique en bêta                                                                                    |
 
-## Deux machines : comment chaque plateforme exécute votre code
+## Deux architectures : comment chaque plateforme exécute votre code
 
 La tarification, les limites et la plupart des surprises découlent d’une seule différence d’architecture : elle mérite donc d’être comprise avant le moindre chiffre.
 
 ### Vercel : des fonctions sur Fluid compute
 
-Une Vercel Function s’exécute dans une région que vous choisissez, `iad1` à Washington, D.C., sauf si vous la changez. Devant elle se trouve le CDN de Vercel, que la [page des régions](https://vercel.com/docs/regions) décrit comme plus de 126 points de présence qui acheminent le trafic vers 19 régions capables d’exécuter du calcul, sur un réseau privé. Hobby exécute les fonctions dans une seule région et Pro dans trois au plus : un visiteur à Sydney atteint donc une fonction en Virginie, sauf si vous ajoutez une région plus proche de lui, et Vercel conseille lui-même que « les fonctions s’exécutent dans la même région que votre base de données ».
+Une Vercel Function s’exécute dans une région que vous choisissez, `iad1` à Washington, D.C., sauf si vous la changez. Devant elle se trouve le CDN de Vercel, que la [page des régions](https://vercel.com/docs/regions) décrit comme plus de 126 points de présence qui acheminent le trafic vers 19 régions capables d’exécuter du calcul, sur un réseau privé. Hobby exécute les fonctions dans une seule région et Pro dans trois au plus : un visiteur à Sydney atteint donc une fonction en Virginie, sauf si vous ajoutez une région plus proche de lui, et Vercel recommande lui-même que « les fonctions s’exécutent dans la même région que votre base de données ».
 
 Depuis le 23 avril 2025, les nouveaux projets utilisent [Fluid compute](https://vercel.com/docs/fluid-compute), qui a changé le modèle de trois façons qui comptent :
 
@@ -196,26 +192,26 @@ Depuis le 23 avril 2025, les nouveaux projets utilisent [Fluid compute](https://
 
 Un Worker s’exécute dans un isolat V8, dont la documentation de Cloudflare dit qu’il « peut démarrer environ cent fois plus vite qu’un processus Node dans un conteneur ou une machine virtuelle » et qu’il utilise « un ordre de grandeur de mémoire en moins » au démarrage. Il n’y a pas de région à choisir : « par défaut, les Workers et les Pages Functions s’exécutent dans le centre de données le plus proche de l’endroit où la requête a été reçue », sur un réseau que Cloudflare décrit comme comptant des centaines d’emplacements.
 
-Le compromis se situe dans le runtime. Un isolat dispose de 128 Mo de mémoire, la portée globale de votre Worker doit avoir fini de démarrer en une seconde, et l’API Node.js est un sous-ensemble que Cloudflare fournit au moyen de flags de compatibilité. Vous n’avez pas non plus votre mot à dire sur la durée de vie d’un isolat : les isolats « n’ont pas nécessairement une longue durée de vie », si bien que l’état au niveau du module est un cache qui fonctionne parfois.
+La contrepartie se trouve dans le runtime. Un isolat dispose de 128 Mo de mémoire, l’initialisation de la portée globale de votre Worker doit se terminer en moins d’une seconde, et l’API Node.js est un sous-ensemble que Cloudflare fournit au moyen de flags de compatibilité. Vous n’avez pas non plus votre mot à dire sur la durée de vie d’un isolat : les isolats « n’ont pas nécessairement une longue durée de vie », si bien que l’état au niveau du module est un cache qui fonctionne parfois.
 
 ### Ce que veut dire « edge » en 2026
 
 Vercel a son propre runtime à base d’isolats, l’Edge runtime, et sa documentation s’ouvre désormais sur « Nous recommandons de migrer de l’edge vers Node.js pour de meilleures performances et une meilleure fiabilité », et, à partir de Next.js 16.3, « définir `runtime = 'edge'` n’est plus pris en charge ». Sur Vercel aujourd’hui, « edge » désigne le CDN placé devant des fonctions régionales, pas l’endroit où votre code s’exécute.
 
-Sur Cloudflare, votre code s’exécute en périphérie, à l’edge, et c’est la source à la fois de ses forces et de ses règles. Quand quelqu’un compare « les Vercel Edge Functions et Cloudflare Workers », la comparaison est dépassée ; la comparaison honnête en 2026 oppose Fluid compute sur Node.js à Workers.
+Sur Cloudflare, votre code s’exécute en périphérie, à l’edge, et c’est la source à la fois de ses forces et de ses règles. Quand quelqu’un compare « les Vercel Edge Functions et Cloudflare Workers », la comparaison est dépassée ; la comparaison équitable en 2026 oppose Fluid compute sur Node.js à Workers.
 
 ## Tarifs Vercel vs Cloudflare : comment chaque plateforme facture
 
 ### Vercel : des frais de plateforme, des sièges et des compteurs
 
-Vercel propose trois formules. **Hobby** est gratuite et inclut chaque mois 1 million d’invocations de fonctions, 4 heures d’Active CPU, 360 Go-heures de mémoire provisionnée, 1 million de requêtes CDN et 100 Go de Fast Data Transfer, et les conditions de Vercel stipulent que « vous n’utiliserez les Services dans le cadre d’une formule Hobby que pour votre usage personnel ou non commercial ». Si vous dépassez une limite de Hobby, Vercel met l’équipe en pause : les visiteurs voient `503 DEPLOYMENT_PAUSED`, et « dans la plupart des cas » vous attendez 30 jours. **Enterprise** est tarifée par contrat.
+Vercel propose trois formules. **Hobby** est gratuite et inclut chaque mois 1 million d’invocations de fonctions, 4 heures d’Active CPU, 360 Go-heures de mémoire provisionnée, 1 million de requêtes CDN et 100 Go de Fast Data Transfer, et les conditions de Vercel stipulent que « vous n’utiliserez les Services dans le cadre d’une formule Hobby que pour votre usage personnel ou non commercial ». Si vous dépassez une limite de Hobby, Vercel met l’équipe en pause : les visiteurs voient `503 DEPLOYMENT_PAUSED`, et « dans la plupart des cas » vous attendez 30 jours. **Enterprise** est tarifée sur devis.
 
-**Pro** est la formule qu’utilise une entreprise. Sa [page de présentation](https://vercel.com/docs/plans/pro-plan) indique des « frais de plateforme Pro de 20 $/mois » qui incluent un siège de déploiement et « 20 $/mois de crédit d’utilisation » ; chaque siège de déploiement supplémentaire coûte 20 $ par mois, les sièges de consultation sont gratuits, et le crédit « expire à la fin du mois si vous ne l’utilisez pas ». Pro n’inclut aucune allocation de calcul : le crédit le paie jusqu’à épuisement, puis vous payez à l’usage.
+**Pro** est la formule qui convient à une entreprise. Sa [page de présentation](https://vercel.com/docs/plans/pro-plan) indique des « frais de plateforme Pro de 20 $/mois » qui incluent un siège de déploiement et « 20 $/mois de crédit d’utilisation » ; chaque siège de déploiement supplémentaire coûte 20 $ par mois, les sièges de consultation sont gratuits, et le crédit « expire à la fin du mois si vous ne l’utilisez pas ». Pro n’inclut aucune allocation de calcul : le crédit le paie jusqu’à épuisement, puis vous payez à l’usage.
 
 Les [compteurs de calcul](https://vercel.com/docs/functions/usage-and-pricing), aux prix de Washington, D.C. :
 
 - **Active CPU**, 0,128 $ par heure CPU, facturé « uniquement pendant l’exécution effective du code et non pendant les opérations d’E/S ». Une requête qui calcule pendant 100 ms et attend la base de données pendant 400 ms est facturée 100 ms.
-- **Mémoire provisionnée**, 0,0106 $ par Go-heure, « facturée pour toute la durée de vie de l’instance » tant qu’une requête est en cours, « même pendant les opérations d’E/S ». La même requête est facturée pour sa mémoire pendant les 500 ms.
+- **Mémoire provisionnée**, 0,0106 $ par Go-heure, « facturée pour toute la durée de vie de l’instance » tant qu’une requête est en cours, « même pendant les opérations d’E/S ». La mémoire de cette même requête est facturée pour la totalité des 500 ms.
 - **Invocations**, 0,60 $ par million, comptées « que la requête réussisse ou échoue ».
 
 Les prix varient selon la région : Francfort facture 0,184 $ par heure CPU et 0,0152 $ par Go-heure, São Paulo 0,221 $ et 0,0183 $.
@@ -233,7 +229,7 @@ Le 8 septembre 2026, Vercel a fait passer [Flat Rate CDN](https://vercel.com/doc
 | 100 $ par mois  | 50 millions           | 50 To                         |
 | 300 $ par mois  | 150 millions          | 50 To                         |
 
-Le trafic qui dépasse le palier lors d’un pic est, selon les mots de [l’annonce](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams), « servi normalement, sans dégradation des performances, et n’est pas facturé » ; une utilisation soutenue au-delà vous fait passer au palier suivant au début du cycle de facturation suivant. Deux réserves méritent d’être placées juste à côté. Fast Origin Transfer n’est pas couvert : les octets que renvoient vos fonctions restent donc facturés au Go. Et les paliers ne sont pas destinés à « la diffusion à grande échelle de médias ou de fichiers lorsque cette diffusion représente la majorité de l’utilisation de la bande passante », ce qui exclut un cours vidéo du forfait.
+Le trafic qui dépasse le palier lors d’un pic est, selon les mots de [l’annonce](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams), « servi normalement, sans dégradation des performances, et n’est pas facturé » ; une utilisation soutenue au-delà vous fait passer au palier suivant au début du cycle de facturation suivant. Deux réserves s’imposent toutefois. Fast Origin Transfer n’est pas couvert : les octets que renvoient vos fonctions restent donc facturés au Go. Et les paliers ne sont pas destinés à « la diffusion à grande échelle de médias ou de fichiers lorsque cette diffusion représente la majorité de l’utilisation de la bande passante », ce qui exclut un cours vidéo de Flat Rate CDN.
 
 Une incohérence à connaître : le 21 novembre 2026, la page de tarifs de Vercel indiquait 10 millions de requêtes CDN incluses avec Pro, tandis que sa documentation et l’entrée du changelog de septembre en indiquent 1 million. Nous utilisons ci-dessous le chiffre de la documentation ; la page de facturation de votre équipe fait foi.
 
@@ -253,43 +249,43 @@ Les autres produits ont leurs propres allocations sur les mêmes 5 $ :
 | Hyperdrive      | Requêtes illimitées                                                          | Inclus                                                                             |
 | Workers Builds  | 6 000 minutes de build                                                       | 0,005 $ par minute                                                                 |
 
-Une subtilité piège ceux qui ajoutent de la mise en cache : « comme Cloudflare Workers s’exécute avant le cache de Cloudflare, la mise en cache d’une requête engendre tout de même des coûts ». Un succès de cache dans votre Worker reste une requête facturée ; il n’économise que du CPU.
+Une subtilité piège ceux qui ajoutent de la mise en cache : « comme Cloudflare Workers s’exécute avant le cache de Cloudflare, la mise en cache d’une requête engendre tout de même des coûts ». Une requête que votre Worker sert depuis le cache reste une requête facturée ; elle n’économise que du CPU.
 
 ### Les offres gratuites, pour un projet personnel
 
-Les deux formules gratuites sont généreuses pour quelque chose que vous ne vendez pas, et elles cèdent différemment quand vous les dépassez.
+Les deux formules gratuites sont généreuses pour quelque chose que vous ne vendez pas, et elles ne réagissent pas de la même façon quand vous les dépassez.
 
-- **Vercel Hobby** inclut les allocations ci-dessus, et sert à un « usage personnel ou non commercial ». Quand une équipe dépasse une limite, ses déploiements sont mis en pause, et « une équipe Hobby en pause ne reprend pas d’elle-même ».
+- **Vercel Hobby** inclut les allocations ci-dessus, et se limite à un « usage personnel ou non commercial ». Quand une équipe dépasse une limite, ses déploiements sont mis en pause, et « une équipe Hobby en pause ne reprend pas d’elle-même ».
 - **Workers Free** autorise 100 000 requêtes par jour, remises à zéro à minuit UTC, et 10 ms de CPU par requête, avec pour D1 5 millions de lignes lues et 100 000 écrites par jour et 5 Go au total, et pour KV 100 000 lectures et 1 000 écritures par jour. Au-delà de la limite de requêtes, « Cloudflare renvoie l’erreur 1027 », ou, si la route est configurée pour laisser passer en cas d’échec, les requêtes passent comme s’il n’y avait pas de Worker.
 
-La limite de 10 ms de CPU est celle à surveiller : elle suffit pour une API qui lit une ligne, et elle est juste pour rendre une page React côté serveur à chaque requête.
+La limite de 10 ms de CPU est celle à surveiller : elle suffit pour une API qui lit une ligne, mais elle est serrée pour rendre une page React côté serveur à chaque requête.
 
 ### Temps CPU contre temps écoulé : la différence qui compte le plus
 
-Les deux plateformes facturent le CPU plutôt que le temps écoulé, et à la milliseconde de CPU, elles sont à moins d’un facteur trois l’une de l’autre : 0,128 $ par heure CPU font 0,0356 $ par million de millisecondes de CPU à Washington, D.C., et 0,0511 $ à Francfort, contre 0,02 $ chez Cloudflare.
+Les deux plateformes facturent le CPU plutôt que le temps écoulé, et à la milliseconde de CPU, elles sont à moins d’un facteur trois l’une de l’autre : 0,128 $ par heure CPU correspondent à 0,0356 $ par million de millisecondes de CPU à Washington, D.C., et 0,0511 $ à Francfort, contre 0,02 $ chez Cloudflare.
 
 La vraie différence, c’est ce que chacune facture pendant que votre code attend. Sur Vercel, le compteur de mémoire provisionnée continue de tourner : aux 2 Go par défaut, chaque seconde pendant laquelle une requête est en cours coûte environ 0,0000059 $, soit 5,89 $ par million de secondes-requêtes, sauf si d’autres requêtes partagent l’instance pendant ce temps. Sur Cloudflare, un Worker qui attend une base de données, une API de paiement ou un modèle de langage ne coûte rien pendant l’attente.
 
 C’est pourquoi la forme de vos requêtes pèse plus lourd que les prix affichés :
 
-- **Les requêtes courtes et légères en CPU** (le rendu d’une page, une API JSON au-dessus d’une requête indexée) coûtent peu sur les deux, et le surcoût par requête de Vercel tient surtout aux invocations et à la diffusion.
+- **Les requêtes courtes et légères en CPU** (le rendu d’une page, une API JSON qui exécute une requête indexée) coûtent peu sur les deux, et le surcoût par requête de Vercel tient surtout aux invocations et à la diffusion.
 - **Les longues attentes** (réponses d’IA en streaming, API tierces lentes, webhooks qui appellent d’autres services) coûtent du temps de mémoire sur Vercel et rien de plus sur Cloudflare. Fluid compute atténue l’effet, car les requêtes concurrentes sur une instance partagent sa mémoire, mais le compteur tourne toujours.
-- **Le CPU intensif** (traitement d’images, génération de PDF, grosses transformations JSON) coûte du CPU sur les deux, et seul Vercel vous donne 2 ou 4 Go de mémoire et un Node.js complet pour le faire.
+- **Les calculs lourds** (traitement d’images, génération de PDF, grosses transformations JSON) coûtent du CPU sur les deux, et seul Vercel vous donne 2 ou 4 Go de mémoire et un Node.js complet pour les mener.
 
 ### Comment estimer vos millisecondes de CPU
 
 Il vous faut un chiffre par type de requête, et vous pouvez l’obtenir avant de migrer quoi que ce soit :
 
-1. **Sur Cloudflare, lisez-le.** Les métriques du Worker affichent dans le tableau de bord le temps CPU et le temps écoulé par exécution sous forme de quantiles ; la médiane est votre chiffre de planification, et les quantiles élevés votre risque.
+1. **Sur Cloudflare, lisez-le.** Les métriques du Worker affichent dans le tableau de bord le temps CPU et le temps écoulé par exécution sous forme de quantiles ; la médiane sert de base à vos prévisions, et les quantiles élevés mesurent votre risque.
 2. **Sur Vercel, lisez l’Active CPU par route** dans Observability, puis divisez-le par le nombre d’invocations de la même route.
-3. **Sur votre ordinateur portable, faites une approximation.** Encadrez un handler d’appels à `process.cpuUsage()` avant et après, exécutez-le quelques centaines de fois contre une base de données locale, et prenez la médiane du temps utilisateur plus système. Node.js sur un portable n’est pas un isolat en périphérie : traitez donc le résultat comme une estimation, et remplacez-le par le chiffre de la plateforme dès que vous l’avez.
+3. **Sur votre ordinateur portable, faites une approximation.** Appelez `process.cpuUsage()` avant et après un handler, exécutez-le quelques centaines de fois sur une base de données locale, et prenez la médiane du temps utilisateur plus système. Node.js sur un portable n’est pas un isolat en périphérie : traitez donc le résultat comme une estimation, et remplacez-le par le chiffre de la plateforme dès que vous l’avez.
 4. **Séparez l’attente du travail.** Le temps écoulé moins le temps CPU, c’est votre attente d’E/S ; elle est gratuite sur Cloudflare et se paie en temps de mémoire sur Vercel.
 
-Les propres exemples de tarification de Cloudflare supposent 7 ms de CPU par requête, ce qui est une première estimation raisonnable pour un appel d’API court. Le rendu côté serveur coûte généralement davantage, et un grand arbre de composants ou une bibliothèque lourde peut le multiplier : mesurez donc le vôtre avant de vous fier à une moyenne.
+Les exemples de tarification de Cloudflare supposent 7 ms de CPU par requête, ce qui est une première estimation raisonnable pour un appel d’API court. Le rendu côté serveur coûte généralement davantage, et un grand arbre de composants ou une bibliothèque lourde peut le multiplier : mesurez donc le vôtre avant de vous fier à une moyenne.
 
 ## Exemples chiffrés : 100 000, 1 million et 10 millions de requêtes par mois
 
-Voici trois mois du même SaaS à trois tailles différentes, chiffrés sur chaque plateforme avec les tarifs ci-dessus. Le modèle est volontairement simple, pour que vous puissiez modifier n’importe quelle ligne.
+Voici un mois du même SaaS à trois tailles différentes, chiffré sur chaque plateforme avec les tarifs ci-dessus. Le modèle est volontairement simple, pour que vous puissiez modifier n’importe quelle ligne.
 
 ### Les hypothèses
 
@@ -329,7 +325,7 @@ Trois choses que le tableau ne montre pas :
 - **Les sièges.** Chaque développeur supplémentaire qui déploie sur Vercel ajoute 20 $ par mois. Workers Paid est tarifé par compte.
 - **La suite.** À 100 millions de requêtes serveur, le même modèle coûte 51,40 $ sur Cloudflare ; sur Vercel, 500 millions de requêtes CDN dépassent le plus grand palier forfaitaire : la diffusion passe donc à la tarification à l’usage, et la facture est dominée par les requêtes CDN et le transfert plutôt que par le calcul.
 
-Si votre application est un site Next.js léger en CPU, avec 100 000 requêtes par mois et un seul développeur, la différence de 15 $ vous achète l’intégration de Next.js, des préversions par commit et un runtime Node.js complet, et cela peut être un bon échange. La différence devient une raison de migrer quand le trafic, les sièges ou les gros fichiers augmentent.
+Si votre application est un site Next.js léger en CPU, avec 100 000 requêtes par mois et un seul développeur, la différence de 15 $ paie l’intégration de Next.js, des préversions par commit et un runtime Node.js complet, et le calcul peut se défendre. La différence devient une raison de migrer quand le trafic, les sièges ou les gros fichiers augmentent.
 
 ### Refaites le calcul avec vos propres chiffres
 
@@ -347,14 +343,14 @@ vercel_metered = requests * 0.60 / 1000000
 vercel = 20 * seats + cdn_tier + max(0, vercel_metered - 20)
 ```
 
-Prenez `cpu_hour_price` et `gb_hour_price` dans la ligne de votre région du tableau de Vercel, et définissez `cdn_tier` d’après votre total de requêtes CDN, serveur et statiques confondues. La ligne de mémoire est une borne supérieure : les requêtes qui se chevauchent sur une instance partagent sa mémoire, si bien que votre chiffre réel est plus bas.
+Prenez `cpu_hour_price` et `gb_hour_price` dans la ligne de votre région, dans le tableau de Vercel, et définissez `cdn_tier` d’après votre total de requêtes CDN, serveur et statiques confondues. La ligne de mémoire est une borne supérieure : les requêtes qui se chevauchent sur une instance partagent sa mémoire, si bien que votre chiffre réel est plus bas.
 
 ### Le cas que les moyennes cachent : la vidéo et les gros fichiers
 
 Prenons un site de cours avec 100 Go de vidéo que ses élèves regardent à hauteur de 2 To par mois.
 
 - **Sur Cloudflare R2**, le stockage dépasse de 90 Go les 10 Go gratuits, à 0,015 $, soit 1,35 $ par mois, plus les lectures de classe B à 0,36 $ par million au-delà des 10 premiers millions. La sortie de données est gratuite : 2 To ou 20 To de visionnage coûtent donc la même chose.
-- **Sur Vercel Blob**, le stockage coûte 0,023 $ par Go, soit 2,30 $ pour 100 Go, et Blob Data Transfer coûte 0,05 $ par Go à Washington, D.C. : 2 To de visionnage coûtent donc environ 100 $ par mois, avant les requêtes CDN et le Fast Origin Transfer en cas d’échec de cache. Flat Rate CDN couvre Blob Data Transfer pour le trafic applicatif, mais ses règles d’éligibilité excluent les sites où les médias représentent la majorité de la bande passante.
+- **Sur Vercel Blob**, le stockage coûte 0,023 $ par Go, soit 2,30 $ pour 100 Go, et Blob Data Transfer coûte 0,05 $ par Go à Washington, D.C. : 2 To de visionnage coûtent donc environ 100 $ par mois, avant les requêtes CDN et le Fast Origin Transfer en cas de défaut de cache. Flat Rate CDN couvre Blob Data Transfer pour le trafic applicatif, mais ses règles d’éligibilité excluent les sites où les médias représentent la majorité de la bande passante.
 
 saasyland.com correspond à ce cas. Ses vidéos de cours sont des flux HLS découpés en segments de <RepositoryFact name="videoSegmentSeconds" unit="second" />, stockés dans un bucket R2 privé et servis par le Worker derrière des URL signées : le visionnage ajoute donc à la facture des requêtes au Worker et des lectures R2, jamais de la bande passante.
 
@@ -366,16 +362,16 @@ Une attaque par déni de portefeuille (denial of wallet) ne met pas votre site h
 
 - **Un trafic de fonctions qui n’est pas reconnu comme une attaque.** La [page DDoS](https://vercel.com/docs/vercel-firewall/ddos-mitigation) de Vercel indique que Vercel « ne facture pas aux clients le trafic qui est bloqué », mais aussi que l’utilisation est comptabilisée « pour les requêtes servies avec succès avant que nous n’atténuions automatiquement l’événement » et « pour les requêtes qui ne sont pas reconnues comme un événement DDoS, ce qui peut inclure le trafic des bots et des robots d’indexation ».
 - **Les services en amont lents.** La mémoire est facturée pendant que les requêtes attendent : une API qui passe de 100 ms à 5 secondes multiplie donc le coût en mémoire de chaque requête qui l’appelle, sauf si les instances en servent beaucoup simultanément.
-- **Les médias et les téléchargements.** Le transfert de données hors forfait, le transfert Blob et Fast Origin Transfer augmentent avec chaque octet.
+- **Les médias et les téléchargements.** Le transfert de données hors Flat Rate CDN, le transfert Blob et Fast Origin Transfer augmentent avec chaque octet.
 - **Image Optimization.** Les transformations coûtent 0,05 $ le millier sur Pro à Washington, D.C., plus les lectures et écritures de cache : une page qui demande de nombreuses tailles de nombreuses images les multiplie donc.
 
 Flat Rate CDN règle la facture surprise classique de Vercel, un lancement viral facturé au gigaoctet, pour les équipes qui l’utilisent : l’exemple donné par Vercel est celui d’une équipe dont la facture « aurait atteint des dizaines de milliers de dollars » avec la tarification à l’usage et est restée à 20 $. Les fonctions restent facturées au compteur.
 
 ### Ce qui peut faire grimper une facture Cloudflare
 
-- **Les requêtes qui atteignent le Worker.** Un déluge de 100 millions de requêtes à 1 ms de CPU coûte environ 30 $ en requêtes et 2 $ en CPU au-delà de votre allocation. Les requêtes coûtent peu ; l’exposition réside dans ce que le Worker fait de chacune.
-- **Les écritures.** D1 facture 1,00 $ par million de lignes écrites et KV 5,00 $ par million d’écritures : une boucle ou un attaquant qui déclenche des écritures est donc le chemin le plus rapide vers une grosse facture. Un limiteur de débit qui écrit une ligne par requête mérite le même examen.
-- **Les points de terminaison gourmands en CPU.** Un point de terminaison qui consomme 500 ms de CPU par appel coûte 50 fois plus qu’un autre à 10 ms, et la limite CPU par défaut sur Workers Paid est de 30 secondes par requête.
+- **Les requêtes qui atteignent le Worker.** Un déluge de 100 millions de requêtes à 1 ms de CPU coûte environ 30 $ en requêtes et 2 $ en CPU au-delà de votre allocation. Les requêtes coûtent peu ; le risque tient à ce que le Worker fait de chacune.
+- **Les écritures.** D1 facture 1,00 $ par million de lignes écrites et KV 5,00 $ par million d’écritures : une boucle ou un attaquant qui déclenche des écritures est donc le moyen le plus rapide d’arriver à une grosse facture. Un limiteur de débit qui écrit une ligne par requête mérite le même examen.
+- **Les endpoints gourmands en CPU.** Un endpoint qui consomme 500 ms de CPU par appel coûte 50 fois plus qu’un autre à 10 ms, et la limite CPU par défaut sur Workers Paid est de 30 secondes par requête.
 - **Les journaux.** À partir du 1er décembre 2026, les journaux et les traces passent à la [tarification de Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/) : 50 Go d’ingestion et 10 Go-mois de stockage par cycle de facturation sur une formule payante, puis 0,25 $ par Go ingéré et 0,10 $ par Go-mois stocké.
 
 La protection DDoS de Cloudflare est « sans facturation à l’usage » sur toutes les formules, et son WAF peut arrêter le trafic abusif avant votre code : même la formule Free inclut une règle de limitation de débit, qui compte par IP sur 10 secondes. Une règle qui bloque une requête y met fin, et « la requête s’arrête et n’atteint pas les phases suivantes ». Pendant un incident, consultez les métriques de requêtes de votre Worker pour confirmer ce qui l’a atteint.
@@ -387,17 +383,17 @@ La protection DDoS de Cloudflare est « sans facturation à l’usage » sur t
 | Alerte par défaut             | Notifications à 200 $ de dépenses à l’usage par cycle de facturation                                | Une alerte budgétaire de 10 $ sur l’ensemble du compte pour les comptes à paiement à l’usage qui n’en ont pas                      |
 | Alertes que vous définissez   | Budgets par équipe, projet ou produit ; e-mail et web à 50 %, 75 % et 100 %, SMS à 100 % ; webhooks | Alertes budgétaires sur les dépenses de l’ensemble du compte ; e-mail à 80 % et 100 % d’une limite de dépenses                     |
 | Arrêt strict                  | Un budget d’équipe ou de projet met en pause les déploiements de production                         | Une limite de dépenses pour Workers ou Durable Objects rejette les nouvelles invocations jusqu’à la période suivante (bêta)        |
-| Délai                         | Vérifié « toutes les quelques minutes »                                                             | « Le blocage n’est pas instantané » ; les données de dépenses arrivent en moins de 10 minutes                                      |
+| Délai                         | Vérifié « à quelques minutes d’intervalle »                                                         | « Le blocage n’est pas instantané » ; les données de dépenses arrivent en moins de 10 minutes                                      |
 | Ce que l’arrêt laisse tourner | Les frais de stockage ; l’utilisation d’AI Gateway et de v0                                         | Les ressources statiques continuent d’être servies ; KV, R2, D1 et les autres produits ne sont pas couverts par une limite Workers |
 | Garde-fou par requête         | `maxDuration` par fonction                                                                          | `limits.cpu_ms` par Worker                                                                                                         |
 
 ### Comment plafonner les dépenses sur Vercel
 
-1. **Créez un budget d’équipe** sous **Settings** > **Billing** > **Spend Management**, ou depuis la CLI, et activez **Pause production deployments**. Fixez-le en dessous du maximum que vous êtes prêt à payer, car « les projets peuvent continuer à servir du trafic et à accumuler de l’utilisation pendant plusieurs minutes » après que les dépenses l’ont atteint.
+1. **Créez un budget d’équipe** sous **Settings** > **Billing** > **Spend Management**, ou depuis la CLI, et activez **Pause production deployments**. Fixez-le en dessous du montant maximal que vous acceptez de payer, car « les projets peuvent continuer à servir du trafic et à accumuler de l’utilisation pendant plusieurs minutes » après que les dépenses l’ont atteint.
 2. **Ajoutez des budgets de projet** pour les projets que vous préféreriez mettre en pause en premier, comme les outils internes.
 3. **Ajoutez un webhook** qui fait quelque chose de moins radical qu’une mise en pause, comme basculer votre site vers une version statique de secours.
 4. **Définissez `maxDuration`** sur chaque fonction, à la durée la plus longue dont une requête légitime a besoin.
-5. **Activez Attack Mode** quand vous êtes attaqué ; il est gratuit sur toutes les formules et soumet tout le trafic à un challenge.
+5. **Activez Attack Mode** quand vous subissez une attaque ; il est gratuit sur toutes les formules et soumet tout le trafic à un challenge.
 
 ```sh
 vercel billing budgets set --amount 200 --pause
@@ -420,12 +416,12 @@ Un projet en pause le reste : « les projets ne sortent pas automatiquement de
 }
 ```
 
-4. **Ajoutez une règle de limitation de débit** pour les points de terminaison qui écrivent dans D1 ou KV, envoient des e-mails ou appellent des API payantes.
+4. **Ajoutez une règle de limitation de débit** pour les endpoints qui écrivent dans D1 ou KV, envoient des e-mails ou appellent des API payantes.
 5. **Placez les écritures derrière une authentification** ou une vérification peu coûteuse, pour que le trafic anonyme ne puisse vous coûter que des lectures.
 
 ## Performances : latence, démarrages à froid et mise en cache
 
-Sur les deux plateformes, les performances tiennent surtout à la géographie et à la chaleur : la distance que parcourt une requête jusqu’à votre code, celle que parcourt votre code jusqu’à ses données, et le fait que la requête trouve un runtime déjà chaud ou une réponse en cache. La vitesse brute du CPU compte moins souvent que tout cela, et c’est la seule chose que mesurent les benchmarks publics.
+Sur les deux plateformes, les performances tiennent surtout à la distance et à ce qui est déjà chaud : la distance que parcourt une requête jusqu’à votre code, celle que parcourt votre code jusqu’à ses données, et le fait que la requête trouve un runtime déjà chaud ou une réponse en cache. La vitesse brute du CPU compte moins souvent que tout cela, et c’est la seule chose que mesurent les benchmarks publics.
 
 ### Démarrages à froid : isolats contre instances Fluid
 
@@ -436,9 +432,9 @@ Sur les deux plateformes, les performances tiennent surtout à la géographie et
 Sur l’une comme sur l’autre plateforme, un démarrage à froid coûte ce que coûte le chargement de votre code. saasyland.com a appris à deux reprises à quel point cela compte :
 
 - **Un seul import statique** d’un nom d’en-tête depuis un module qui importait aussi le client Polar ajoutait environ 1,4 Mo de SDK à chaque démarrage à froid, et le premier octet de la page d’accueil mettait jusqu’à 1,4 seconde à arriver. Le build suit désormais les imports statiques du point d’entrée du Worker et échoue lorsqu’ils atteignent le SDK de Polar, Drizzle ou Resend, comme le consigne la [convention sur les performances](/docs/conventions/performance).
-- **Du contenu dans le Worker.** Avant [#239](https://github.com/saasyland/saasyland.com/pull/239), le Worker embarquait la documentation et le blog compilés. Les déplacer dans des fichiers statiques a fait passer l’envoi de 30 115 Kio à 13 465 Kio, l’attente médiane avant l’exécution du handler sur un nouvel isolat de 934 ms à 561 ms, et le temps médian jusqu’au premier octet de 1 145 ms à 676 ms, sur le déploiement de préversion.
+- **Du contenu dans le Worker.** Avant [#239](https://github.com/saasyland/saasyland.com/pull/239), le Worker embarquait la documentation et le blog compilés. Les déplacer dans des fichiers statiques a fait passer la taille de l’envoi de 30 115 Kio à 13 465 Kio, l’attente médiane avant l’exécution du handler sur un nouvel isolat de 934 ms à 561 ms, et le temps médian jusqu’au premier octet de 1 145 ms à 676 ms, sur le déploiement de préversion.
 
-La leçon vaut pour les deux plateformes : la taille de ce qui se charge lors d’un démarrage à froid, c’est de la latence, et elle mérite une vérification dans la CI. Notre [guide d’un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) détaille la méthode.
+La leçon vaut pour les deux plateformes : la taille de ce qui se charge lors d’un démarrage à froid, c’est de la latence, et elle mérite une vérification dans la CI. Notre [guide pour faire tourner un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) détaille la méthode.
 
 ### Temps jusqu’au premier octet : isolats en périphérie contre fonctions régionales
 
@@ -446,13 +442,13 @@ Une réponse dynamique n’est jamais plus rapide que ses allers-retours. Sur **
 
 Sur **Cloudflare**, le Worker s’exécute dans le centre de données qui a reçu la requête : une réponse qui n’a besoin d’aucune donnée distante commence donc près du visiteur. L’avantage dure tant que le Worker reste local : chaque requête vers une base de données située dans une seule région coûte de nouveau cette distance.
 
-Une règle utile consiste à compter, pour chaque requête, les allers-retours successifs vers vos données. Avec un seul, les plateformes sont proches, et Cloudflare l’emporte généralement pour un visiteur éloigné. Avec plusieurs, placez le code à côté des données : choisissez la région de la fonction sur Vercel, ou laissez Smart Placement déplacer le Worker sur Cloudflare.
+Une règle utile consiste à compter, pour chaque requête, les allers-retours successifs vers vos données. Avec un seul, les plateformes se valent, et Cloudflare l’emporte généralement pour un visiteur éloigné. Avec plusieurs, placez le code à côté des données : choisissez la région de la fonction sur Vercel, ou laissez Smart Placement déplacer le Worker sur Cloudflare.
 
 ### La distance jusqu’à vos données
 
-**La distance est l’autre plafond.** Un Worker à Sydney qui envoie cinq requêtes successives à une base D1 primaire en Europe paie cinq allers-retours intercontinentaux. D1 crée une base primaire « dans un emplacement proche de l’endroit où vous avez émis la requête » de création, et ses réplicas en lecture ne servent que les requêtes qui passent par la Sessions API. [Smart Placement](https://developers.cloudflare.com/workers/configuration/placement/) traite le reste : il mesure le trafic de votre Worker et, quand c’est plus rapide, exécute le Worker près de son backend plutôt que près de l’utilisateur, ce que Cloudflare illustre avec exactement ce cas, un utilisateur à Sydney et une base de données à Francfort. Il lui faut un trafic régulier depuis plusieurs emplacements pour décider, et son analyse peut prendre jusqu’à 15 minutes.
+**La distance est l’autre plafond.** Un Worker à Sydney qui envoie cinq requêtes successives à une base D1 primaire en Europe paie cinq allers-retours intercontinentaux. À la création, D1 place la base primaire « dans un emplacement proche de l’endroit où vous avez émis la requête », et ses réplicas en lecture ne servent que les requêtes qui passent par la Sessions API. [Smart Placement](https://developers.cloudflare.com/workers/configuration/placement/) traite le reste : il mesure le trafic de votre Worker et, quand c’est plus rapide, exécute le Worker près de son backend plutôt que près de l’utilisateur, ce que Cloudflare illustre avec exactement ce cas, un utilisateur à Sydney et une base de données à Francfort. Il lui faut un trafic régulier depuis plusieurs emplacements pour décider, et son analyse peut prendre jusqu’à 15 minutes.
 
-Vous pouvez aussi être explicite. Sur Cloudflare, `placement.region` épingle un Worker à côté d’une base de données que vous exploitez chez un fournisseur cloud, sous la forme `aws:us-east-1`, et D1 accepte une indication d’emplacement, comme l’Europe de l’Ouest ou l’Asie-Pacifique, quand vous créez une base de données. Sur Vercel, vous placez la fonction dans la région de la base de données, comme le conseille Vercel, et Pro autorise jusqu’à trois régions.
+Vous pouvez aussi fixer l’emplacement vous-même. Sur Cloudflare, `placement.region` épingle un Worker à côté d’une base de données que vous exploitez chez un fournisseur cloud, sous la forme `aws:us-east-1`, et D1 accepte une indication d’emplacement, comme l’Europe de l’Ouest ou l’Asie-Pacifique, quand vous créez une base de données. Sur Vercel, vous placez la fonction dans la région de la base de données, comme le conseille Vercel, et Pro autorise jusqu’à trois régions.
 
 ### Les couches de cache
 
@@ -486,7 +482,7 @@ Certaines limites ne produisent jamais d’erreur ; elles produisent de l’att
 
 ### Ce que montrent les benchmarks publics, et ce qu’ils ne montrent pas
 
-En octobre 2025, Theo Browne a publié des benchmarks du rendu côté serveur sur les deux plateformes. Le [compte rendu](https://vercel.com/blog/fluid-compute-benchmark-results) de Vercel indiquait que « Fluid compute a été de 1,2 à 5 fois plus rapide que Cloudflare Workers » sur des tâches limitées par le CPU, et notait que les deux tournaient avec des configurations différentes : Workers avec « CPU partagé, 128 Mo de RAM » contre Fluid compute avec « 2 vCPU, 4 Go de RAM ». Cloudflare a [répondu](https://blog.cloudflare.com/unpacking-cloudflare-workers-cpu-performance-benchmarks) qu’une grande partie de l’écart venait de son ordonnanceur, qui mettait en file d’attente les rafales gourmandes en CPU d’un même client, d’un réglage du ramasse-miettes datant de 2017 et d’inefficacités dans OpenNext, a livré des correctifs, et a indiqué que « Cloudflare est désormais au niveau de Vercel dans tous les cas du benchmark, sauf celui basé sur Next.js ». Il a ajouté que le problème d’ordonnancement « n’aurait pas affecté votre facture », car attendre un isolat n’est pas du temps CPU.
+En octobre 2025, Theo Browne a publié des benchmarks du rendu côté serveur sur les deux plateformes. Le [compte rendu](https://vercel.com/blog/fluid-compute-benchmark-results) de Vercel indiquait que « Fluid compute a été de 1,2 à 5 fois plus rapide que Cloudflare Workers » sur des tâches limitées par le CPU, et notait que les deux tournaient avec des configurations différentes : Workers avec « CPU partagé, 128 Mo de RAM » contre Fluid compute avec « 2 vCPU, 4 Go de RAM ». Cloudflare a [répondu](https://blog.cloudflare.com/unpacking-cloudflare-workers-cpu-performance-benchmarks) qu’une grande partie de l’écart venait de son ordonnanceur, qui mettait en file d’attente les rafales gourmandes en CPU d’un même client, d’un réglage du ramasse-miettes datant de 2017 et d’inefficacités dans OpenNext, a livré des correctifs, et a indiqué que « Cloudflare est désormais au niveau de Vercel dans tous les cas du benchmark, sauf celui fondé sur Next.js ». Il a ajouté que le problème d’ordonnancement « n’aurait pas affecté votre facture », car attendre un isolat n’est pas du temps CPU.
 
 Trois conclusions résistent aux deux articles. Pour le travail limité par le CPU, Vercel vous permet d’acheter une machine plus grosse, et Cloudflare non. Pour Next.js en particulier, Vercel est la plateforme de référence. Et un benchmark du code de quelqu’un d’autre en dit peu sur le vôtre : déployez une route représentative sur les deux et mesurez le temps jusqu’au premier octet depuis les endroits où se trouvent vos utilisateurs.
 
@@ -513,13 +509,13 @@ Les deux plateformes descendent à zéro au sens de la facturation : sans trafi
 
 ### Ce qui se passe lors d’un pic de trafic
 
-**Vercel** monte en charge par instances. Fluid compute « optimise automatiquement les ressources existantes avant de monter en charge » : une nouvelle requête va à une instance déjà en cours d’exécution quand celle-ci a de la place, et une nouvelle instance démarre dans le cas contraire. La concurrence « s’adapte automatiquement à la demande ». Ce qui augmente avec elle, c’est le nombre de connexions à votre base de données : chaque nouvelle instance est un processus Node.js de plus qui ouvre des connexions vers Postgres, et c’est pourquoi la page des limites de Vercel conseille le pooling de connexions et sa page des régions de placer les fonctions dans la même région que la base de données.
+**Vercel** monte en charge par instances. Fluid compute « optimise automatiquement les ressources existantes avant de monter en charge » : une nouvelle requête va à une instance déjà en cours d’exécution quand celle-ci a de la place, et une nouvelle instance démarre dans le cas contraire. La concurrence « s’adapte automatiquement à la demande ». Ce qui augmente avec elle, c’est le nombre de connexions à votre base de données : chaque nouvelle instance est un processus Node.js de plus qui ouvre des connexions vers Postgres, et c’est pourquoi la page des limites de Vercel recommande le pooling de connexions, et sa page des régions, le placement des fonctions dans la même région que la base de données.
 
 Le [guide sur le pooling de connexions](https://vercel.com/kb/guide/connection-pooling-with-functions) de Vercel énonce le risque sans détour, « chaque instance peut ouvrir sa propre connexion à la base de données, ce qui conduit souvent à atteindre les limites de connexions », et recommande d’attacher le pool avec `attachDatabasePool` de `@vercel/functions` et « un délai d’inactivité relativement court (par exemple, 5 secondes) ».
 
 **Cloudflare** monte en charge par isolats, dans chaque emplacement. Il n’y a pas d’instances à dimensionner ni de régions à ajouter ; un pic de trafic à Tokyo démarre des isolats à Tokyo, et chaque isolat accède à D1, KV et R2 par des bindings plutôt que par ses propres connexions à la base de données. Si vous gardez Postgres, Hyperdrive gère le pool de connexions pour vous.
 
-Aucune des deux plateformes ne publie de plafond de requêtes simultanées pour une formule payante. Toutes deux publient des limites par requête, et c’est là que la croissance les rencontre réellement.
+Aucune des deux plateformes ne publie de plafond de requêtes simultanées pour une formule payante. Toutes deux publient des limites par requête, et c’est sur celles-là que la croissance bute réellement.
 
 ### Les plafonds que vous atteignez en grandissant
 
@@ -542,7 +538,7 @@ La plupart de ces limites sont des contraintes de conception plutôt que des mur
 
 Chacun des produits de données de Cloudflare monte en charge à sa manière :
 
-- **D1** monte en charge horizontalement plutôt que verticalement : 10 Go par base de données, et Workers Paid inclut les 100 000 premières bases, si bien qu’une base de données par locataire est une conception prise en charge. Les réplicas en lecture servent les lectures près de vos utilisateurs via la Sessions API.
+- **D1** monte en charge horizontalement plutôt que verticalement : 10 Go par base de données, et Workers Paid inclut les 100 000 premières bases, si bien qu’une base de données par locataire est une architecture prise en charge. Les réplicas en lecture servent les lectures près de vos utilisateurs via la Sessions API.
 - **KV** sert les lectures partout, sans limite de lectures sur Paid, accepte une écriture par seconde par clé, et peut mettre une minute ou plus à rendre une modification visible dans les autres emplacements.
 - **Durable Objects** vous donne autant d’objets monothread que nécessaire, chacun avec jusqu’à 10 Go de stockage et « une limite souple de 1 000 requêtes par seconde » : vous les faites donc monter en charge en répartissant l’état sur plusieurs objets, un par salon de discussion, par document ou par locataire.
 - **R2** stocke les objets sans frais de sortie : les fichiers souvent lus ne font donc grossir la facture que par le stockage et les opérations.
@@ -592,18 +588,18 @@ Il y a plus d’étapes, et chacune est une décision que vous prenez une fois p
 | Prévisualiser une branche       | Automatique à chaque push                                                                                             | Worker Previews, avec `wrangler preview` ou Workers Builds                                                                                                                                                                 |
 | Modifier un secret              | Prend effet au déploiement suivant                                                                                    | `wrangler secret put` déploie aussitôt une nouvelle version                                                                                                                                                                |
 
-Sur les deux, le code revient en arrière et pas les données, c’est pourquoi chaque modification de schéma doit fonctionner avec la version qui la précède.
+Sur les deux, vous pouvez revenir en arrière sur le code, pas sur les données : chaque modification de schéma doit donc fonctionner avec la version qui la précède.
 
 ### Ce que vous devez apprendre
 
 - **Sur Vercel :** votre framework, plus quelques concepts de la plateforme : les régions, la concurrence de Fluid compute, les en-têtes de cache CDN, le fournisseur de la Marketplace derrière votre base de données, et les compteurs. Le runtime est Node.js : l’essentiel de ce que vous savez déjà s’applique.
 - **Sur Cloudflare :** le runtime Workers et ses limites, les bindings et la configuration Wrangler, les dates et les flags de compatibilité, les batchs de D1 à la place des transactions interactives, la cohérence à terme de KV, le modèle des Durable Objects si vous avez besoin de coordination, et le cycle de vie des isolats, qui rend l’état au niveau du module peu fiable. Il y a plus à apprendre, et l’essentiel ne s’applique qu’à Cloudflare.
 
-## Les données : ce qui vit à côté de votre code
+## Les données : ce qui se trouve à côté de votre code
 
 C’est là que les plateformes diffèrent le plus, et là que votre choix est le plus difficile à défaire.
 
-**Vercel stocke les fichiers et la configuration, et laisse les bases de données à des partenaires.** Sa [vue d’ensemble du stockage](https://vercel.com/docs/storage) liste Vercel Blob pour les fichiers, Global Config pour une configuration lue en moins de 10 ms, Runtime Cache pour la mise en cache régionale, et un « stockage Marketplace » pour tout ce qui est relationnel ou clé-valeur, auprès de « fournisseurs comme Neon, Upstash et Supabase ». `vercel install neon` provisionne une base de données et injecte ses identifiants sous forme de variables d’environnement. Votre application parle ensuite à Postgres sur le réseau avec un driver, ce qui apporte tout ce que Postgres offre : les transactions, les extensions, un vaste écosystème et des décennies d’outillage.
+**Vercel stocke les fichiers et la configuration, et laisse les bases de données à des partenaires.** Sa [vue d’ensemble du stockage](https://vercel.com/docs/storage) liste Vercel Blob pour les fichiers, Global Config pour une configuration lue en moins de 10 ms, Runtime Cache pour la mise en cache régionale, et un « stockage Marketplace » pour tout ce qui est relationnel ou clé-valeur, auprès de « fournisseurs comme Neon, Upstash et Supabase ». `vercel install neon` provisionne une base de données et injecte ses identifiants sous forme de variables d’environnement. Votre application communique ensuite avec Postgres par le réseau, au moyen d’un driver, ce qui apporte tout ce que Postgres offre : les transactions, les extensions, un vaste écosystème et des décennies d’outillage.
 
 **Cloudflare exploite ses propres produits de données et les remet à votre Worker sous forme de bindings.** Un binding est un objet sur `env`, comme `env.DB` pour D1 ou `env.MEDIA` pour un bucket R2, déclaré dans la configuration Wrangler. Il n’y a aucune chaîne de connexion qui puisse fuiter, aucun pool à dimensionner, et rien à provisionner par instance. Les produits, en bref :
 
@@ -613,7 +609,7 @@ C’est là que les plateformes diffèrent le plus, et là que votre choix est l
 - **Queues** et **Durable Objects**, pour le travail en arrière-plan et pour la coordination qui exige un propriétaire unique et cohérent.
 - **Hyperdrive**, le pooling de connexions et la mise en cache des requêtes pour une base Postgres ou MySQL que vous exploitez déjà, inclus dans les formules Workers.
 
-Ce dernier compte pour quiconque envisage une migration : vous n’êtes pas obligé d’adopter D1 pour tourner sur Workers. Une application Next.js sur Vercel avec Neon peut déplacer son calcul vers Cloudflare et garder sa base de données, avec Hyperdrive devant elle.
+Ce dernier compte pour quiconque envisage une migration : rien ne vous oblige à adopter D1 pour tourner sur Workers. Une application Next.js sur Vercel avec Neon peut déplacer son calcul vers Cloudflare et garder sa base de données, avec Hyperdrive devant elle.
 
 Le propre [guide de migration](https://vercel.com/kb/guide/migrate-to-vercel-from-cloudflare) de Vercel fait correspondre les produits dans l’autre sens, et c’est un tableau utile pour voir ce que chaque plateforme fournit elle-même :
 
@@ -632,7 +628,7 @@ Le propre [guide de migration](https://vercel.com/kb/guide/migrate-to-vercel-fro
 
 Wrangler exécute votre Worker en local dans un processus `workerd`, et « toutes les ressources auxquelles votre Worker est lié dans votre configuration Wrangler sont simulées localement » : D1, KV, R2, Queues et Durable Objects compris. Vous pouvez développer et exécuter une suite de tests dans le navigateur sans compte cloud, comme le fait saasyland.com.
 
-Le [plugin Vite](https://developers.cloudflare.com/workers/vite-plugin/) de Cloudflare fait de même au sein du serveur de développement de Vite : le Worker « s’exécute dans un processus workerd local » qui « reproduit fidèlement les API et le comportement du runtime des Workers déployés », et le plugin prend officiellement en charge TanStack Start et React Router. C’est ce que saasyland.com exécute en développement.
+Le [plugin Vite](https://developers.cloudflare.com/workers/vite-plugin/) de Cloudflare fait de même au sein du serveur de développement de Vite : le Worker « s’exécute dans un processus workerd local » qui « reproduit fidèlement les API et le comportement du runtime des Workers déployés », et le plugin prend officiellement en charge TanStack Start et React Router. C’est ce que saasyland.com utilise en développement.
 
 saasyland.com en dépend, et a découvert ce qui se passe sans cela. Jusqu’à [#258](https://github.com/saasyland/saasyland.com/pull/258), son environnement `development` liait à distance la base D1 de préversion : le développement local écrivait donc dans les données de préversion, et tous ses scripts de base de données de développement atteignaient la base de préversion. Désormais, `development` et `test` lient des ressources D1, KV et R2 locales sous `.wrangler/`, `bun run dev` n’exige aucune connexion à Cloudflare, et un test échoue si un binding de développement devient distant ou partage une ressource avec la préversion ou la production. La production, la préversion, le développement et les tests ont chacun leur propre base de données ; le [guide Base de données](/docs/tooling/database) les liste.
 
@@ -646,7 +642,7 @@ Sur Vercel, le développement local exécute le serveur de développement de vot
 
 Vercel maintient [Next.js](https://github.com/vercel/next.js), et sur Vercel ses fonctionnalités n’ont besoin d’aucun adaptateur : l’ISR, l’optimisation des images, les Server Actions, les Cache Components et `proxy.ts`, le successeur du middleware. [v0](https://v0.app/docs/introduction), le générateur d’applications par IA de Vercel, déploie « en un clic » sur Vercel. La galerie de modèles, les intégrations et le nombre de guides écrits d’abord pour Vercel sont de réels avantages, surtout pour une petite équipe.
 
-Sur Cloudflare, Next.js passe par un adaptateur. Cloudflare « recommande vinext comme méthode par défaut pour exécuter des applications Next.js sur Cloudflare Workers » et indique que « vinext est en bêta » ; le propre README de vinext répond à la question de son usage en production par « Vous pouvez, avec prudence ». L’[adaptateur OpenNext](https://opennext.js.org/cloudflare) prend en charge « toutes les versions mineures et correctives de Next.js 16 et la dernière version mineure de Next.js 15 », et le README de vinext le présente comme l’option la plus mûre. Les frameworks construits sur Vite se déploient sur Workers au moyen du propre plugin Vite de Cloudflare : TanStack Start, qu’utilise saasyland.com, compte Cloudflare parmi ses partenaires d’hébergement officiels, et nous l’avons comparé à Next.js dans [TanStack Start vs Next.js pour un SaaS](/blog/tanstack-start-vs-nextjs-for-saas).
+Sur Cloudflare, Next.js passe par un adaptateur. Cloudflare « recommande vinext comme méthode par défaut pour exécuter des applications Next.js sur Cloudflare Workers » et indique que « vinext est en bêta » ; le propre README de vinext répond à la question de son usage en production par « C’est possible, avec prudence ». L’[adaptateur OpenNext](https://opennext.js.org/cloudflare) prend en charge « toutes les versions mineures et correctives de Next.js 16 et la dernière version mineure de Next.js 15 », et le README de vinext le présente comme l’option la plus mûre. Les frameworks construits sur Vite se déploient sur Workers au moyen du propre plugin Vite de Cloudflare : TanStack Start, qu’utilise saasyland.com, compte Cloudflare parmi ses partenaires d’hébergement officiels, et nous l’avons comparé à Next.js dans [TanStack Start vs Next.js pour un SaaS](/blog/tanstack-start-vs-nextjs-for-saas).
 
 ### Les déploiements de préversion
 
@@ -654,23 +650,23 @@ Sur Cloudflare, Next.js passe par un adaptateur. Cloudflare « recommande vinex
 
 **Cloudflare a rattrapé son retard en deux étapes.** Chaque version envoyée d’un Worker peut obtenir une **Version URL**, auparavant appelée URL de préversion, mais elle « exécute une version envoyée sur vos ressources de production » : elle teste donc le code plutôt que les données. Le 22 septembre 2026, Cloudflare a ajouté [Worker Previews](https://developers.cloudflare.com/workers/previews/) : une Preview par branche, chacune avec « ses propres variables, secrets, bindings, URL et observabilité », créée avec `wrangler preview` ou par Workers Builds sur les pull requests. Deux détails diffèrent de Vercel : « les URL de Preview sont publiques par défaut » tant que vous ne placez pas Cloudflare Access devant elles, et KV, D1 et R2 ne sont isolés que si vous liez chaque Preview à une ressource distincte, tandis que les Durable Objects obtiennent automatiquement leurs propres espaces de noms.
 
-**Ce que fait saasyland.com.** Il est antérieur à Worker Previews et utilise un seul environnement `preview` partagé, sur `preview.saasyland.com`, avec sa propre base D1, son propre espace de noms KV et ses propres buckets R2. Il exécute `main` : GitHub Actions le déploie avant la production à chaque push sur `main`, et une exécution manuelle de `preview.yml` y déploie une branche, chaque déploiement remplaçant le précédent. Une pull request reçoit à la place une version du Worker de préversion, téléversée avec l’alias `pr-<number>` mais non déployée, et les Version URLs sont désactivées, si bien qu’on ne peut pas l’ouvrir ; les pull requests issues de forks et de Dependabot sautent ce téléversement, et la file de fusion téléverse leur build. Les déploiements automatiques de Workers Builds sont désactivés, pour qu’un push ne puisse ni déployer deux fois ni contourner le contrôle de la CI ; la [page CI/CD](/docs/tooling/ci-cd) et [Déployer une préversion](/docs/getting-started/deploy-preview) décrivent la configuration.
+**Ce que fait saasyland.com.** Il est antérieur à Worker Previews et utilise un seul environnement `preview` partagé, sur `preview.saasyland.com`, avec sa propre base D1, son propre espace de noms KV et ses propres buckets R2. Cet environnement exécute `main` : GitHub Actions le déploie avant la production à chaque push sur `main`, et une exécution manuelle de `preview.yml` y déploie une branche, chaque déploiement remplaçant le précédent. Une pull request reçoit à la place une version du Worker de préversion, téléversée avec l’alias `pr-<number>` mais non déployée, et les Version URLs sont désactivées, si bien qu’on ne peut pas l’ouvrir ; les pull requests issues de forks et de Dependabot sautent ce téléversement, et la file de fusion téléverse leur build. Les déploiements automatiques de Workers Builds sont désactivés, pour qu’un push ne puisse ni déployer deux fois ni contourner le contrôle de la CI ; la [page CI/CD](/docs/tooling/ci-cd) et [Déployer une préversion](/docs/getting-started/deploy-preview) décrivent la configuration.
 
 ### La vitesse de déploiement
 
 L’étape qui revient à la plateforme seule est courte sur Cloudflare. Lors des trois déploiements en production de saasyland.com du 21 novembre 2026 ([1](https://github.com/saasyland/saasyland.com/actions/runs/44914664854), [2](https://github.com/saasyland/saasyland.com/actions/runs/44912243597), [3](https://github.com/saasyland/saasyland.com/actions/runs/44901514997)), `wrangler deploy` a pris 29, 33 et 31 secondes, l’application des migrations D1 une à deux secondes, et le build du Worker dans GitHub Actions entre deux minutes et trois minutes et demie.
 
-Vercel lance les builds sur ses propres machines, Elastic par défaut pour les nouvelles équipes Pro et jusqu’à 30 vCPU, dans une limite de 45 minutes par déploiement, facturées à partir de 0,0035 $ par minute CPU sur les formules payantes, avec jusqu’à 6 000 déploiements par jour sur Pro. Promouvoir un build mis en attente ou revenir en arrière réattribue vos domaines sans nouveau build. Nous n’avons pas mesuré la même application sur Vercel : nous n’affirmons donc rien sur la plus rapide des deux, du push à la production.
+Vercel lance les builds sur ses propres machines, Elastic par défaut pour les nouvelles équipes Pro et jusqu’à 30 vCPU, dans une limite de 45 minutes par déploiement, facturés à partir de 0,0035 $ par minute CPU sur les formules payantes, avec jusqu’à 6 000 déploiements par jour sur Pro. Promouvoir un build déjà prêt ou revenir en arrière réattribue vos domaines sans nouveau build. Nous n’avons pas mesuré la même application sur Vercel : nous n’affirmons donc rien sur la plus rapide des deux, du push à la production.
 
 ### Configuration, variables d’environnement et secrets
 
 **Sur Vercel,** votre base de données est une chaîne de connexion dans une variable d’environnement qu’ajoute l’intégration de la Marketplace. Chaque variable est soit Config, lisible par votre équipe, soit Secret, en écriture seule une fois enregistrée ; toutes ensemble peuvent totaliser 64 Ko par déploiement ; les variables de préversion peuvent différer selon la branche Git ; et une modification ne s’applique qu’aux nouveaux déploiements : elle exige donc un redéploiement.
 
-**Sur Cloudflare,** les ressources sont des bindings déclarés dans `wrangler.jsonc` et typés dans votre code, et les secrets sont tenus à part : « les valeurs des secrets ne sont plus visibles dans Wrangler ni dans le tableau de bord Cloudflare une fois que vous les avez définies », et `wrangler secret put` « crée une nouvelle version du Worker et la déploie immédiatement ». En local, les secrets viennent de `.dev.vars` ou de `.env`, et `secrets.required` fait échouer un déploiement quand l’un d’eux manque. saasyland.com ajoute une règle qui lui est propre : un déploiement refuse un secret vide ou un espace réservé comme `[UPDATE]`, car l’un d’eux a atteint la production et cassé la connexion Google ([#223](https://github.com/saasyland/saasyland.com/pull/223)).
+**Sur Cloudflare,** les ressources sont des bindings déclarés dans `wrangler.jsonc` et typés dans votre code, et les secrets sont tenus à part : « les valeurs des secrets ne sont plus visibles dans Wrangler ni dans le tableau de bord Cloudflare une fois que vous les avez définies », et `wrangler secret put` « crée une nouvelle version du Worker et la déploie immédiatement ». En local, les secrets viennent de `.dev.vars` ou de `.env`, et `secrets.required` fait échouer un déploiement quand l’un d’eux manque. saasyland.com ajoute une règle qui lui est propre : un déploiement refuse un secret vide ou une valeur factice comme `[UPDATE]`, car l’un d’eux a atteint la production et cassé la connexion Google ([#223](https://github.com/saasyland/saasyland.com/pull/223)).
 
 ### Journaux, traçage et observabilité
 
-Vercel conserve les journaux d’exécution une heure sur Hobby, un jour sur Pro et trois jours sur Enterprise, et vend davantage avec Observability Plus, à 1,20 $ par million d’événements. Son [traçage](https://vercel.com/docs/tracing) « est disponible sur toutes les formules », instrumente l’infrastructure de Vercel et les fetch sortants sans modification du code, ajoute des spans de framework via `@vercel/otel`, est activé par défaut pour les nouveaux projets sur Next.js 16.5 ou version ultérieure, et s’exporte via des Drains. Speed Insights et Web Analytics se trouvent dans le même tableau de bord.
+Vercel conserve les journaux d’exécution une heure sur Hobby, un jour sur Pro et trois jours sur Enterprise, et vend une conservation plus longue avec Observability Plus, à 1,20 $ par million d’événements. Son [traçage](https://vercel.com/docs/tracing) « est disponible sur toutes les formules », instrumente l’infrastructure de Vercel et les fetch sortants sans modification du code, ajoute des spans de framework via `@vercel/otel`, est activé par défaut pour les nouveaux projets sur Next.js 16.5 ou version ultérieure, et s’exporte via des Drains. Speed Insights et Web Analytics se trouvent dans le même tableau de bord.
 
 Cloudflare conserve Workers Logs 3 jours sur Free et 7 sur Paid, avec `wrangler tail` pour les journaux en direct, et le temps CPU et le temps écoulé par invocation dans le tableau de bord. Son [traçage automatique](https://developers.cloudflare.com/workers/observability/traces/) instrumente les fetch sortants et les appels de bindings comme KV et R2, suit OpenTelemetry pour que vous puissiez l’exporter, et est en bêta : vous l’activez avec `observability.traces.enabled`. À partir du 1er décembre 2026, les journaux et les traces relèvent d’une seule allocation d’ingestion et de stockage.
 
@@ -684,7 +680,7 @@ Les deux CLI couvrent toute la plateforme. `vercel` déploie, récupère les var
 
 ### Documentation, écosystème et dépendance au fournisseur
 
-Les deux écrivent leur documentation pour les humains comme pour les agents de codage : chaque page de la documentation de Vercel peut être recherchée et affichée en Markdown avec `vercel docs`, et Cloudflare publie des index `llms.txt` de sa documentation. L’écosystème de Vercel est plus vaste autour de Next.js, avec les modèles, les intégrations de la Marketplace et v0. Celui de Cloudflare couvre plus de produits, puisqu’un seul compte réunit le calcul, les données, la sécurité et le DNS. Les deux écosystèmes vous coûtent une part de dépendance, et celui de Cloudflare davantage, comme l’explique la section sur ses inconvénients.
+Les deux écrivent leur documentation pour les humains comme pour les agents de codage : chaque page de la documentation de Vercel peut être recherchée et affichée en Markdown avec `vercel docs`, et Cloudflare publie des index `llms.txt` de sa documentation. L’écosystème de Vercel est plus vaste autour de Next.js, avec les modèles, les intégrations de la Marketplace et v0. Celui de Cloudflare couvre plus de produits, puisqu’un seul compte réunit le calcul, les données, la sécurité et le DNS. Les deux écosystèmes créent une part de dépendance, et celui de Cloudflare davantage, comme l’explique la section sur ses inconvénients.
 
 ### Là où l’expérience développeur de Vercel est meilleure
 
@@ -706,11 +702,11 @@ Les deux écrivent leur documentation pour les humains comme pour les agents de 
 
 ### Workers n’est pas Node.js
 
-Workers implémente « un sous-ensemble des API Node.js ». Avec `nodejs_compat`, que la date de compatibilité du 4 août 2026 active par défaut, des modules comme `buffer`, `crypto`, `stream`, `http` et `fs` sont disponibles, mais `child_process` est un module factice qui ne fait rien, les addons natifs de Node.js ne se chargent pas, et le code qui suppose un processus de longue durée ou un disque persistant doit être hébergé ailleurs. La plupart des paquets npm qu’utilise un SaaS fonctionnent ; ceux qui ne fonctionnent pas, comme les navigateurs headless, les bibliothèques d’images avec des bindings natifs et les drivers qui ont besoin de code natif, sont généralement ceux que vous ne pouvez pas facilement remplacer. Vérifiez chaque dépendance serveur avant de vous engager.
+Workers implémente « un sous-ensemble des API Node.js ». Avec `nodejs_compat`, que la date de compatibilité du 4 août 2026 active par défaut, des modules comme `buffer`, `crypto`, `stream`, `http` et `fs` sont disponibles, mais `child_process` est un module factice qui ne fait rien, les addons natifs de Node.js ne se chargent pas, et le code qui suppose un processus permanent ou un disque persistant doit être hébergé ailleurs. La plupart des paquets npm qu’utilise un SaaS fonctionnent ; ceux qui ne fonctionnent pas, comme les navigateurs headless, les bibliothèques d’images avec des bindings natifs et les drivers qui ont besoin de code natif, sont généralement ceux que vous ne pouvez pas facilement remplacer. Vérifiez chaque dépendance serveur avant de vous engager.
 
 ### D1, c’est SQLite, avec un thread par base de données
 
-D1 limite une base de données à 10 Go sur Workers Paid, une requête à 30 secondes et 100 paramètres liés, et une invocation à 1 000 requêtes. Il n’existe aucune transaction que vous puissiez ouvrir, dans laquelle lire, sur laquelle décider en JavaScript et que vous valideriez plus tard ; les modifications atomiques tiennent en une seule instruction ou un seul `batch()`. Pour des données propres à chaque locataire, cela monte bien en charge, car chaque locataire peut avoir sa propre base de données. Pour un seul grand jeu de données partagé avec beaucoup d’écritures, Postgres via Hyperdrive est le meilleur choix, et vous exploitez cette base vous-même ou payez un fournisseur pour le faire.
+D1 limite une base de données à 10 Go sur Workers Paid, une requête à 30 secondes et 100 paramètres liés, et une invocation à 1 000 requêtes. Impossible d’ouvrir une transaction, d’y lire des données, de prendre une décision en JavaScript, puis de la valider plus tard ; les modifications atomiques tiennent en une seule instruction ou un seul `batch()`. Pour des données propres à chaque locataire, cela monte bien en charge, car chaque locataire peut avoir sa propre base de données. Pour un seul grand jeu de données partagé avec beaucoup d’écritures, Postgres via Hyperdrive est le meilleur choix, et vous exploitez cette base vous-même ou payez un fournisseur pour le faire.
 
 ### 128 Mo, et un bundle chargé à chaque démarrage à froid
 
@@ -733,7 +729,7 @@ Les journaux sont conservés 7 jours sur Paid, les Version URLs ne peuvent pas �
 
 ### La dépendance au fournisseur
 
-Les bindings font à la fois la commodité et la dépendance. Le code qui appelle `env.DB.batch()`, lit `env.CACHE`, signe des URL R2 ou garde un état dans un Durable Object tourne sur Cloudflare et nulle part ailleurs. Vous pouvez la circonscrire : placez chaque binding derrière un module à vous, utilisez Drizzle ou un autre générateur de requêtes au-dessus de D1 pour que le SQL reste portable, et utilisez R2 au travers de son API compatible S3 là où c’est possible. Mais les Durable Objects n’ont d’équivalent nulle part ailleurs, comme le dit le propre guide de Vercel, et déplacer une base D1, c’est passer de SQLite à ce que propose la nouvelle plateforme.
+Les bindings sont à la fois ce qui rend Cloudflare pratique et ce qui vous y attache. Le code qui appelle `env.DB.batch()`, lit `env.CACHE`, signe des URL R2 ou garde un état dans un Durable Object tourne sur Cloudflare et nulle part ailleurs. Vous pouvez limiter cette dépendance : placez chaque binding derrière un module à vous, utilisez Drizzle ou un autre générateur de requêtes au-dessus de D1 pour que le SQL reste portable, et utilisez R2 au travers de son API compatible S3 là où c’est possible. Mais les Durable Objects n’ont d’équivalent nulle part ailleurs, comme le dit le propre guide de Vercel, et déplacer une base D1, c’est passer de SQLite à ce que propose la nouvelle plateforme.
 
 ### Les pièges rencontrés en production
 
@@ -742,11 +738,11 @@ Chacun d’eux a coûté du temps à saasyland.com, et aucun ne figure dans un g
 - **L’état au niveau du module appartient à une requête.** Le site mettait autrefois en cache les remises régionales de Polar sous forme de promesse au niveau du module. Sur Workers, cette promesse appartient à la requête qui l’a créée ; quand cette requête était annulée, la promesse ne se résolvait jamais, et chaque paiement suivant sur l’isolat l’attendait jusqu’au recyclage de l’isolat. Le correctif de [#103](https://github.com/saasyland/saasyland.com/pull/103) a déplacé le cache dans KV avec son heure de récupération et ne garde plus rien dans la mémoire du Worker entre deux requêtes ; depuis [#267](https://github.com/saasyland/saasyland.com/pull/267), le site calcule lui-même les prix régionaux et n’a plus rien à récupérer.
 - **Les Early Hints survivent à un déploiement.** Cloudflare rejoue le dernier en-tête `Link` d’une page sous forme de `103 Early Hints`, y compris après un déploiement : une feuille de style annoncée dans ces indications, nommée d’après son contenu, pointait donc vers un fichier supprimé. Le Worker n’annonce plus désormais que les polices, dont les noms ne changent jamais ([#214](https://github.com/saasyland/saasyland.com/pull/214)).
 - **Speed Brain refuse les pages de Worker.** Ce réglage de zone demande à Chromium de précharger les liens, mais Cloudflare refuse de précharger les URL qui exécutent un Worker et répond `503` : il est donc désactivé ; la [page Cloudflare Workers](/docs/integrations/cloudflare-workers) explique pourquoi cela ne coûte rien.
-- **Votre protection anti-bots bloque votre CI.** Cloudflare répond `403` aux requêtes des runners de CI : la vérification en ligne après un déploiement ne s’exécute donc que depuis la machine d’un développeur.
+- **Votre protection anti-bots bloque votre CI.** Cloudflare répond `403` aux requêtes des runners de CI : la vérification du site en ligne après un déploiement ne s’exécute donc que depuis la machine d’un développeur.
 
 ## Les inconvénients réels de Vercel
 
-- **Les sièges.** 20 $ par mois et par développeur qui déploie, cela s’additionne pour une équipe, et c’est un coût que Cloudflare n’a pas.
+- **Les sièges.** 20 $ par mois et par développeur qui déploie, la note grimpe vite pour une équipe, et c’est un coût que Cloudflare n’a pas.
 - **La mémoire est facturée pendant l’attente.** Les longues requêtes coûtent plus sur Vercel que leur CPU ne le laisse penser ; le streaming, l’IA et les API lentes sont les charges de travail où la différence est la plus grande.
 - **Une seule région par défaut.** Les visiteurs éloignés de `iad1` attendent l’aller-retour, sauf si vous ajoutez des régions, et Pro en autorise trois au plus. Cela ne pose pas de problème quand votre base de données se trouve de toute façon dans une seule région.
 - **Les fichiers statiques et les octets sont facturés au compteur.** Flat Rate CDN rend cela prévisible pour le trafic applicatif, mais les sites riches en médias en sont exclus, et Fast Origin Transfer est facturé dans tous les cas.
@@ -765,7 +761,7 @@ Chacun d’eux a coûté du temps à saasyland.com, et aucun ne figure dans un g
 ## Quand Cloudflare est le meilleur choix
 
 - **Le coût compte à mesure que vous grandissez,** en requêtes, en sièges et en bande passante.
-- **Vous servez de gros fichiers,** comme de la vidéo, des téléchargements, des sauvegardes ou des artefacts de build, pour lesquels la sortie de données gratuite de R2 change l’économie.
+- **Vous servez de gros fichiers,** comme de la vidéo, des téléchargements, des sauvegardes ou des artefacts de build, pour lesquels la sortie de données gratuite de R2 change la donne économique.
 - **Vos requêtes passent surtout leur temps à attendre,** des bases de données, des API tierces ou des modèles de langage, car le temps écoulé est gratuit.
 - **Vos utilisateurs sont partout,** et vos données sont propres à chaque utilisateur, à chaque locataire ou peuvent être mises en cache, si bien que le code proche de l’utilisateur est aussi proche de ses données.
 - **Vous voulez une seule plateforme :** le calcul, le SQL, le cache, le stockage, les files d’attente et les fichiers statiques dans un seul compte, un seul fichier de configuration et une seule facture.
@@ -794,11 +790,11 @@ Jusqu’en septembre 2026, saasyland.com était une application Next.js 16 sur V
 
 1. **Une plateforme au lieu de trois.** Le code serveur du site, sa base de données, son cache, son stockage de fichiers privés et ses fichiers statiques sont des bindings dans un seul `wrangler.jsonc`, avec un seul compte, une seule facture et un seul jeu d’identifiants de déploiement. Avant la migration, le même site avait besoin de comptes chez Vercel, Neon et Upstash, chacun avec ses propres identifiants dans chaque environnement.
 2. **Le modèle de coûts convient à un produit qui se vend à un public restreint, dans le monde entier.** Le site sert des pages marketing, une documentation et un blog en <RepositoryFact name="languages" /> langues, un espace client, une console d’administration, une API de licence et des webhooks de paiement. Ses fichiers statiques ne coûtent rien à servir, ses requêtes sont courtes, et aucune des personnes qui le déploient ne coûte un siège.
-3. **Les bindings.** Les utilisateurs, les sessions, les licences et les cours sont des lignes dans D1, une réponse mise en cache vit dans KV, et les vidéos des cours et les bundles de la CLI sont des objets dans R2, le tout accessible via `env` sans chaînes de connexion, pools ni drivers, et le tout simulé en local pour le développement et les tests.
+3. **Les bindings.** Les utilisateurs, les sessions, les licences et les cours sont des lignes dans D1, une réponse mise en cache est stockée dans KV, et les vidéos des cours et les bundles de la CLI sont des objets dans R2, le tout accessible via `env` sans chaînes de connexion, pools ni drivers, et le tout simulé en local pour le développement et les tests.
 4. **Pas de frais de sortie.** Les vidéos des cours et les bundles de modèles de la CLI sont servis depuis R2 par le Worker : la facture n’augmente donc pas avec ce que les clients regardent ou téléchargent.
 5. **Mondial par défaut.** Les pages prérendues viennent des ressources statiques proches de chaque visiteur, et le Worker qui ajoute à chaque page ses en-têtes de sécurité et ses prix régionaux s’exécute là où arrive la requête, sans région à choisir.
 
-La migration a eu des coûts, et le dépôt les consigne aussi : un chemin à froid qu’il a fallu mesurer et alléger, une base de données SQLite dont nous tenons compte dès la conception, des source maps auxquelles nous avons renoncé, et les pièges de production ci-dessus. Pour un produit comme celui-ci, le compromis en vaut la peine ; pour une équipe qui construit un site Next.js riche en contenu et a besoin de toutes les fonctionnalités dès le premier jour, Vercel convient mieux.
+La migration a eu des coûts, et le dépôt les consigne aussi : un démarrage à froid qu’il a fallu mesurer et alléger, une base de données SQLite dont nous tenons compte dès la conception, des source maps auxquelles nous avons renoncé, et les pièges de production ci-dessus. Pour un produit comme celui-ci, le compromis en vaut la peine ; pour une équipe qui construit un site Next.js riche en contenu et a besoin de toutes les fonctionnalités dès le premier jour, Vercel convient mieux.
 
 ## Migrer de l’une à l’autre
 
@@ -806,7 +802,7 @@ La migration a eu des coûts, et le dépôt les consigne aussi : un chemin à f
 
 1. **Inventoriez vos dépendances serveur** au regard de la liste de compatibilité Node.js. Tout ce qui lance des processus ou a besoin de code natif est le premier problème à résoudre.
 2. **Choisissez comment Next.js tournera,** si vous l’utilisez : OpenNext pour la couverture fonctionnelle la plus large aujourd’hui, vinext si vous acceptez une bêta en échange de builds plus rapides. Si votre framework est construit sur Vite, utilisez le plugin Vite de Cloudflare.
-3. **Gardez d’abord votre base de données.** Placez Hyperdrive devant votre Postgres existant, déplacez le calcul, et décidez pour D1 plus tard, une fois l’application en marche.
+3. **Gardez d’abord votre base de données.** Placez Hyperdrive devant votre Postgres existant, déplacez le calcul, et tranchez la question de D1 plus tard, une fois l’application en marche.
 4. **Faites correspondre les fonctionnalités de la plateforme** que vous utilisez : `next/image` vers Cloudflare Images, Blob vers R2, les Cron Jobs de Vercel vers les Cron Triggers, Global Config vers KV, `waitUntil` de `@vercel/functions` vers le propre `waitUntil` du Worker, et les en-têtes d’IP et de géolocalisation de Vercel vers `cf-connecting-ip` et `cf-ipcountry` chez Cloudflare.
 5. **Créez des ressources distinctes par environnement** dès le premier jour, et donnez aux tests et au développement local leurs propres bindings locaux.
 6. **Mesurez les démarrages à froid sur un vrai déploiement,** pas en local, et ajoutez à la CI une vérification de la taille du point d’entrée du Worker.
@@ -814,7 +810,7 @@ La migration a eu des coûts, et le dépôt les consigne aussi : un chemin à f
 
 ### Déployer une application full-stack sur Cloudflare Workers
 
-Que vous migriez ou partiez de zéro, une application full-stack sur Workers passe par les mêmes quelques étapes, et le guide [Déployer une préversion](/docs/getting-started/deploy-preview) de saasyland.com les exécute avec de vrais noms :
+Que vous migriez ou partiez de zéro, une application full-stack sur Workers passe par les mêmes quelques étapes, et le guide [Déployer une préversion](/docs/getting-started/deploy-preview) de saasyland.com les déroule avec les vrais noms :
 
 1. **Créez les ressources** de chaque environnement : une base D1, un espace de noms KV et les buckets R2 dont vous avez besoin.
 2. **Déclarez-les comme bindings** dans `wrangler.jsonc`, par environnement, avec le répertoire des migrations de la base de données.
@@ -828,7 +824,7 @@ bunx wrangler kv namespace create CACHE --env preview
 bunx wrangler r2 bucket create saasyland-preview
 ```
 
-Notre [guide d’un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) couvre la suite : quelles données vont où, les migrations sans interruption, et les vérifications à exécuter avant et après chaque déploiement.
+Notre [guide pour faire tourner un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) couvre la suite : quelles données vont où, les migrations sans interruption, et les vérifications à exécuter avant et après chaque déploiement.
 
 ### De Cloudflare vers Vercel
 
@@ -844,13 +840,13 @@ Notre [guide d’un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2)
 - Je connais la médiane de mes millisecondes de CPU et de mon temps écoulé par requête, pour chaque type de requête.
 - J’ai chiffré mon trafic attendu sur les deux plateformes, y compris les requêtes statiques, les octets, les sièges et la base de données.
 - J’ai vérifié chaque dépendance serveur au regard de la liste de compatibilité Node.js de Workers, ou décidé que j’ai besoin du Node.js complet.
-- Je sais où vivent mes données, et mon code s’exécute à côté d’elles ou fait peu d’allers-retours.
+- Je sais où se trouvent mes données, et mon code s’exécute à côté d’elles ou fait peu d’allers-retours.
 - J’ai une limite de dépenses stricte ou une mise en pause, et je sais combien de temps chacune met à agir.
 - Chaque environnement a sa propre base de données, son propre cache et son propre stockage.
 - J’ai mesuré les démarrages à froid sur un vrai déploiement.
 - J’ai déployé une route représentative sur les deux et mesuré le temps jusqu’au premier octet depuis l’endroit où se trouvent mes utilisateurs.
 - Je sais comment mon équipe prévisualisera, déploiera progressivement et annulera une modification sur la plateforme que je choisis.
-- Je sais ce que je devrais réécrire pour partir, et je l’ai gardé derrière mes propres modules.
+- Je sais ce que je devrais réécrire pour partir, et je l’ai isolé derrière mes propres modules.
 
 ## À lire aussi
 
@@ -878,7 +874,7 @@ Notre [guide d’un SaaS sur Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2)
 
 <Callout title="Lisez le Worker avant de choisir">
 
-Tout ce que saasyland.com fait tourner sur Cloudflare se trouve dans son code source public, et les pages [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv) et [R2](/docs/integrations/cloudflare-r2) le documentent. Choisissez votre stack dans le [configurateur](/#cli), puis [voyez ce que coûte chaque forfait](/#pricing) : un paiement unique à partir de <TierPrice tier="core" />, chaque carte indiquant ce qui est disponible maintenant et ce qui est à venir. Pour être prévenu de l’arrivée de la prise en charge de Vercel, inscrivez-vous au journal de développement en bas de cette page.
+Tout ce que saasyland.com fait tourner sur Cloudflare se trouve dans son code source public, et les pages [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv) et [R2](/docs/integrations/cloudflare-r2) le documentent. Choisissez votre stack dans le [configurateur](/#cli), puis [voyez ce que coûte chaque forfait](/#pricing) : un paiement unique à partir de <TierPrice tier="core" />, chaque carte indiquant ce qui est disponible maintenant et ce qui est à venir. Pour savoir quand arrive la prise en charge de Vercel, inscrivez-vous au journal de développement en bas de cette page.
 
 </Callout>
 

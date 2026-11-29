@@ -1,6 +1,6 @@
 ---
 title: "Better-T-Stack frente a un kit de inicio SaaS de pago: el desglose honesto"
-description: "Better-T-Stack es gratuito, con licencia MIT, y el mejor generador TypeScript. El trabajo, partida por partida, entre su estructura básica y un SaaS por el que cobrar."
+description: "Better-T-Stack es gratuito, con licencia MIT, y el mejor generador de proyectos TypeScript. Este es el trabajo que hay, partida por partida, entre su estructura básica y un SaaS por el que puedas cobrar."
 excerpt: "Una CLI gratuita genera un stack. Un kit de inicio de pago genera un producto. Son trabajos distintos, y confundirlos es el error más caro de esta categoría. Esta es la factura, partida por partida, con una recomendación honesta de usar el gratuito."
 author: piotr-borowiecki
 date: 2026-08-15
@@ -19,19 +19,19 @@ faq:
   - question: ¿Qué no incluye Better-T-Stack?
     answer: "Correo transaccional, un panel de administración, roles y permisos, multiinquilino, internacionalización y una batería de pruebas. Puede conectar pagos con Polar, y el resto de la facturación, como las facturas y los cambios de plan, te toca construirlo a ti. Es así por diseño, no por descuido: la filosofía declarada del proyecto es «plantillas mínimas: estructuras básicas sin nada de relleno», y sus únicos ejemplos incluidos son una aplicación de tareas y un chat con IA."
   - question: ¿Merece la pena un boilerplate SaaS de pago si existe una CLI gratuita?
-    answer: Solo si el trabajo que te ahorra es trabajo que harías de todos modos. Si disfrutas construyendo flujos de autenticación, si tu producto no necesita facturación o si ya tienes una biblioteca interna para todo ello, la CLI gratuita es claramente mejor. Si fueras a reconstruir organizaciones, roles, webhooks y un panel de administración por tercera vez, unos cientos de dólares frente a {headStartHours, number} horas o más no es una decisión reñida.
+    answer: Solo si el trabajo que te ahorra es trabajo que harías de todos modos. Si disfrutas construyendo flujos de autenticación, si tu producto no necesita facturación o si ya tienes una biblioteca interna para todo ello, la CLI gratuita es claramente mejor. Si vas a tener que construir por tercera vez organizaciones, roles, webhooks y un panel de administración, la elección entre unos cientos de dólares y {headStartHours, number} horas o más está clara.
   - question: ¿Cuánto se tarda en añadir facturación a un proyecto generado?
-    answer: "El checkout lleva una tarde. La facturación lleva de 25 a 40 horas, porque el checkout es la décima parte fácil: el resto es el prorrateo, las subidas y bajadas de plan, la gestión de impagos, el historial de facturas, el manejo idempotente de webhooks y el proceso de conciliación que detecta el webhook que nunca recibiste. Cobrar el primer pago no es lo mismo que poder facturar de forma fiable."
+    answer: "Integrar la página de pago lleva una tarde. La facturación lleva de 25 a 40 horas, porque la página de pago es la décima parte fácil: el resto es el prorrateo, las subidas y bajadas de plan, la gestión de impagos, el historial de facturas, el manejo idempotente de webhooks y el proceso de conciliación que detecta el webhook que nunca recibiste. Cobrar el primer pago no es lo mismo que poder facturar de forma fiable."
   - question: ¿Puedo usar Better-T-Stack y un kit de inicio de pago a la vez?
-    answer: No con utilidad en el mismo proyecto, porque ambos generan la base y solo tienes una base. Encajan en proyectos distintos. Muchos desarrolladores usan un generador gratuito para prototipos y herramientas internas y una base de pago para el producto que tiene que dar dinero, lo cual es un reparto sensato y no una contradicción.
+    answer: En el mismo proyecto no tiene sentido, porque ambos generan la base y solo puede haber una. Encajan en proyectos distintos. Muchos desarrolladores usan un generador gratuito para prototipos y herramientas internas y una base de pago para el producto que tiene que dar dinero, lo cual es un reparto sensato y no una contradicción.
   - question: ¿Better-T-Stack incluye autenticación?
-    answer: "De forma opcional, como paso de conexión: puede configurar Better Auth o Clerk. Eso te da el inicio y el cierre de sesión bien configurados. No te da organizaciones, invitaciones, recuento de puestos, acciones restringidas por rol, doble factor obligatorio, suplantación para soporte ni revocación de sesiones, y cada una de esas cosas es una funcionalidad aparte sobre la biblioteca."
+    answer: "De forma opcional, como paso de conexión: puede configurar Better Auth o Clerk. Eso te da el inicio y el cierre de sesión bien configurados. No te da organizaciones, invitaciones, recuento de puestos, acciones restringidas por rol, autenticación de dos factores obligatoria, suplantación para soporte ni revocación de sesiones, y cada una de esas cosas es una funcionalidad aparte sobre la biblioteca."
   - question: ¿Cuál es mejor para los agentes de programación con IA?
-    answer: "Ambos son buenos puntos de partida, por motivos distintos. Una estructura mínima le da a un agente un contexto pequeño y nada con lo que confundirse. Una base más grande con límites que se hacen cumplir le da ejemplos que funcionan y una compilación que falla cuando se desvía. La peor opción es la que ninguno de los dos ofrece: una base de código grande cuyas reglas solo existen en un readme."
+    answer: "Ambos son buenos puntos de partida, por motivos distintos. Una estructura mínima le da a un agente un contexto pequeño y nada con lo que confundirse. Una base más grande con límites que se imponen de verdad le da ejemplos que funcionan y un build que falla cuando el agente se sale de ellos. La peor opción es la que ninguno de los dos ofrece: una base de código grande cuyas reglas solo existen en un readme."
   - question: ¿Cuántas horas ahorra realmente un kit de inicio de pago?
-    answer: Para lo que contiene el proyecto por defecto de SaaSy Land, autenticación con roles y doble factor, una consola de administración, correo, todos los idiomas, la documentación y una suite de tests con un umbral de cobertura de código del {coverageThreshold, number} %, el rango desglosado en este artículo es de {headStartLowHours, number} a {headStartHighHours, number} horas de trabajo sénior hecho a mano. Las organizaciones, el multiinquilino y la facturación no están incluidos. Para una herramienta de un solo usuario con un único checkout de Stripe, se acerca más a 20. La cifra honesta depende por completo de lo que estés construyendo, y por eso la tabla está desglosada.
-  - question: ¿Debería construirlo yo mismo?
-    answer: Constrúyelo tú mismo cuando la fontanería sea lo que quieres aprender, cuando tu producto sea lo bastante peculiar como para que las suposiciones de un kit de inicio te estorben, o cuando tu tiempo de verdad no tenga coste de oportunidad. Compra cuando ya lo hayas construido una vez y recuerdes exactamente cuánto tardaron las tres cuartas partes aburridas.
+    answer: Para lo que contiene el proyecto por defecto de SaaSy Land, autenticación con roles y dos factores, una consola de administración, correo, todos los idiomas, la documentación y una batería de pruebas con un umbral de cobertura de código del {coverageThreshold, number} %, el rango desglosado en este artículo es de {headStartLowHours, number} a {headStartHighHours, number} horas de trabajo sénior hecho a mano. Las organizaciones, el multiinquilino y la facturación no están incluidos. Para una herramienta de un solo usuario con una sola página de pago de Stripe, se acerca más a 20. La cifra honesta depende por completo de lo que estés construyendo, y por eso la tabla está desglosada.
+  - question: ¿Debería construirlo por mi cuenta?
+    answer: Constrúyelo por tu cuenta cuando la fontanería sea lo que quieres aprender, cuando tu producto sea lo bastante peculiar como para que las suposiciones de un kit de inicio te estorben, o cuando tu tiempo de verdad no tenga coste de oportunidad. Compra cuando ya lo hayas construido una vez y recuerdes exactamente cuánto tiempo te llevaron las tres cuartas partes aburridas.
 ---
 
 <Callout title="Sobre este artículo">
@@ -69,7 +69,7 @@ Su matriz de opciones es la mejor del ecosistema, y con diferencia:
 | Complementos                      | Turborepo, Nx, Vite+, PWA, Tauri, Electrobun, Biome, Lefthook, Husky, Starlight, Fumadocs, Ultracite, Oxlint, MCP, OpenTUI, WXT, Skills, Evlog, Axiom |
 | Ejemplos                          | Todo, AI                                                                                                                                              |
 
-Conseguir que tantas combinaciones produzcan un proyecto que de verdad pase la comprobación de tipos y se ejecute es ingeniería genuinamente difícil. Además se distribuye como plugin de Claude Code con un servidor MCP, de modo que un agente puede planificar y generar un stack válido en lugar de escribir el boilerplate a mano, lo cual es un trabajo muy bien pensado.
+Conseguir que tantas combinaciones produzcan un proyecto que de verdad pase la comprobación de tipos y se ejecute es un trabajo de ingeniería realmente difícil. Además se distribuye como plugin de Claude Code con un servidor MCP, de modo que un agente puede planificar y generar un stack válido en lugar de escribir el boilerplate a mano, lo cual es un trabajo muy bien pensado.
 
 **Si estás construyendo un prototipo, una herramienta interna, un proyecto de portfolio, una aplicación que no es SaaS o cualquier cosa en la que quieras aprender la fontanería, deja de leer y ejecuta `bun create better-t-stack@latest`.** Es gratuito, es excelente y nada de lo que sigue va en su contra.
 
@@ -77,7 +77,7 @@ El resto es para un lector concreto: quien intenta decidir si la CLI gratuita ba
 
 ## Un stack no es un producto
 
-El README de Better-T-Stack resume su filosofía en cuatro líneas, y la segunda es toda la comparación:
+El README de Better-T-Stack resume su filosofía en cuatro líneas, y la segunda resume toda la comparación:
 
 > Monta tu propio stack: eliges solo las piezas que necesitas, nada más.
 > **Plantillas mínimas: estructuras básicas sin nada de relleno.**
@@ -90,19 +90,19 @@ Así que el planteamiento honesto no es «herramienta gratuita a la que le falta
 
 **Better-T-Stack genera un stack. Un kit de inicio SaaS genera un producto.**
 
-Los dos son generadores. Se detienen en líneas distintas. Better-T-Stack se detiene cuando el frontend puede llamar al backend y el backend puede llegar a la base de datos, con tipado seguro, eligiendo entre nueve frontends y seis backends. Es un punto razonable para detenerse, y es donde deberían detenerse la mayoría de los generadores.
+Los dos son generadores. Se detienen en puntos distintos. Better-T-Stack se detiene cuando el frontend puede llamar al backend y el backend puede llegar a la base de datos, con tipado seguro, eligiendo entre nueve frontends y seis backends. Es un punto razonable para detenerse, y es donde deberían detenerse la mayoría de los generadores.
 
-Un kit de inicio SaaS se detiene en otro sitio: cuando una persona puede registrarse, unirse a una organización, recibir un rol, pagar cada mes, recibir un correo al respecto y aparecer ante ti en un panel de administración cuando te escriba sin entender nada. Todo lo que hay entre esas dos líneas es la factura.
+Un kit de inicio SaaS se detiene en otro sitio: cuando una persona puede registrarse, unirse a una organización, recibir un rol, pagar cada mes, recibir un correo al respecto y que tú puedas consultar su cuenta en un panel de administración cuando te escriba sin entender nada. Todo lo que hay entre esos dos puntos es la factura.
 
 ## La factura desglosada
 
-Esto es lo que hay entre `bun create better-t-stack@latest` y un producto por el que puedas cobrar, contado desde el otro lado: lo que contiene el proyecto por defecto de SaaSy Land, fila a fila, con la capa de plantilla que lo escribe. Algunas de las primeras filas se solapan con lo que Better-T-Stack conecta por ti, como la base de datos y parte de las herramientas; la mayoría no. Las horas suponen un desarrollador sénior que construye cada partida a mano con el mismo nivel, con tests al <RepositoryFact name="coverageThreshold" /> % y todos los idiomas incluidos, y excluyen el tiempo dedicado a decidir cómo hacerlo, que en varias filas es mayor que la implementación.
+Esto es lo que hay entre `bun create better-t-stack@latest` y un producto por el que puedas cobrar, contado desde el otro lado: lo que contiene el proyecto por defecto de SaaSy Land, fila a fila, con la capa de plantilla que lo escribe. Algunas de las primeras filas se solapan con lo que Better-T-Stack conecta por ti, como la base de datos y parte de las herramientas; la mayoría no. Las horas suponen que un desarrollador sénior construye cada partida a mano con el mismo nivel de exigencia, con pruebas al <RepositoryFact name="coverageThreshold" /> % y todos los idiomas incluidos, y excluyen el tiempo dedicado a decidir cómo hacerlo, que en varias filas es mayor que la implementación.
 
 <HeadStartTable />
 
-A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> la hora, incluso el extremo inferior de ese rango es una factura de cinco cifras. Pon tu propia tarifa y la cifra cambia, pero no la conclusión. Frente a un precio único de <TierPrice tier="core" />, la comparación no está reñida para nadie cuyo tiempo tenga precio.
+A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> la hora, incluso el extremo inferior de ese rango es una factura de cinco cifras. Pon tu propia tarifa y la cifra cambia, pero no la conclusión. Frente a un precio único de <TierPrice tier="core" />, la comparación no admite discusión para nadie cuyo tiempo tenga precio.
 
-La tabla termina donde termina el proyecto por defecto, así que conviene ser preciso sobre lo que eso deja fuera. La CLI de SaaSy Land escribe las opciones que puedes elegir en el [configurador](/#cli), que solo ofrecen un tenant. El 22 de noviembre de 2026, las organizaciones y las invitaciones, el aislamiento multiinquilino, la facturación y la tienda y el curso de ejemplo no se generaban, así que no son filas: un producto que se vende a empresas tiene que construirlos sobre cualquiera de las dos bases. Cada fila está en el proyecto que genera la CLI y en el código público de este sitio, donde puedes leerla antes de comprar.
+La tabla termina donde termina el proyecto por defecto, así que conviene precisar lo que eso deja fuera. La CLI de SaaSy Land escribe las opciones que puedes elegir en el [configurador](/#cli), que solo ofrecen la opción de un solo inquilino. El 22 de noviembre de 2026, las organizaciones y las invitaciones, el aislamiento multiinquilino, la facturación y la tienda y el curso de ejemplo no se generaban, así que no son filas: un producto que se vende a empresas tiene que construirlos sobre cualquiera de las dos bases. Cada fila está en el proyecto que genera la CLI y en el código público de este sitio, donde puedes leerla antes de comprar.
 
 Pero las horas son el argumento aburrido, y prefiero plantear el interesante.
 
@@ -118,19 +118,19 @@ Un manejador de webhooks sin clave de idempotencia funciona cada vez que lo prue
 
 Una comprobación de permisos que lee el rol de la sesión en lugar de volver a leerlo de la base de datos funciona hasta que a alguien le quitan permisos y conserva su sesión antigua.
 
-No son problemas difíciles. Son problemas en los que **equivocarse es invisible hasta que sale caro**, que es un perfil de riesgo completamente distinto de «esto lleva 40 horas». No puedes salir de ellos comprando más horas, porque no sabes que necesitas esas horas. Los evitas partiendo de una base en la que alguien ya cometió el error y lo corrigió, y en la que ahora existe una prueba que falla si vuelve.
+No son problemas difíciles. Son problemas en los que **equivocarse es invisible hasta que sale caro**, que es un perfil de riesgo completamente distinto de «esto lleva 40 horas». No puedes salir de ellos comprando más horas, porque no sabes que necesitas esas horas. Los evitas partiendo de una base en la que alguien ya cometió el error y lo corrigió, y en la que ahora existe una prueba que falla si el error vuelve.
 
-Para eso sirve de verdad un kit de inicio de pago, más que por el recuento de horas.
+Para eso sirve de verdad un kit de inicio de pago, más que para ahorrar horas.
 
 ## Cómo es en concreto la parte de pago
 
-Para ser concretos y no abstractos, esto es lo que significa «ya resuelto» en este código, con las cifras sacadas de la ejecución de las pruebas y no escritas a mano en un archivo de marketing.
+Para ser concretos y no abstractos, esto es lo que significa «ya resuelto» en esta base de código, con las cifras sacadas de la ejecución de las pruebas y no escritas a mano en un archivo de marketing.
 
 **Un umbral de cobertura en lugar de una insignia de cobertura.** <RepositoryFact name="testFiles" /> archivos de prueba y cuatro umbrales en `vite.config.ts`, para sentencias, ramas, funciones y líneas, cada uno en el <RepositoryFact name="coverageThreshold" unit="percent" />.
 
-Las ramas de error de la sección anterior son exactamente lo que un umbral de cobertura de ramas en <RepositoryFact name="coverageThreshold" /> te obliga a probar. Ese es el mecanismo, no la cifra.
+Las ramas de error de la sección anterior son exactamente lo que un umbral de cobertura de ramas del <RepositoryFact name="coverageThreshold" unit="percent" /> te obliga a probar. Ese es el mecanismo, no la cifra.
 
-**Propiedad clara y comprobaciones tipadas.** La aplicación de referencia pública agrupa las operaciones por funcionalidad y configura Vite+ para comprobar tanto las reglas de lint como los tipos:
+**Responsabilidades claras y comprobaciones de tipos.** La aplicación de referencia pública agrupa las operaciones por funcionalidad y configura Vite+ para comprobar tanto las reglas de lint como los tipos:
 
 ```ts
 // vite.config.ts, abridged
@@ -139,11 +139,11 @@ lint: {
 }
 ```
 
-Los archivos de rutas coordinan la navegación; los casos de uso de cada funcionalidad viven en `src/modules`; la configuración de proveedores vive en `src/integrations`; la interfaz vive en `src/presentation`. Los módulos de solo servidor mantienen los bindings del Worker fuera del cliente. La propiedad dentro de esas carpetas es una convención que se revisa, no una restricción de imports que imponga este fragmento.
+Los archivos de rutas coordinan la navegación; los casos de uso de cada funcionalidad están en `src/modules`; la configuración de proveedores, en `src/integrations`; la interfaz, en `src/presentation`. Los módulos de solo servidor mantienen los bindings del Worker fuera del cliente. El reparto de responsabilidades dentro de esas carpetas es una convención que se revisa, no una restricción de imports que imponga este fragmento.
 
 **Rigor sin vía de escape.** `strict`, más `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` y `noImplicitReturns`. `typescript/no-explicit-any` es un error, y las categorías de lint están configuradas como errores, así que la comprobación termina con un código de salida de fallo.
 
-**Funcionalidades opcionales, como plan.** El [configurador](/#cli) pregunta por tu stack y muestra <RepositoryFact name="cliExtras" /> extras: una tienda con productos de ejemplo, un curso por suscripción, un constructor visual de páginas y un editor visual de entradas. Un extra de tiempo real, con streaming desde el servidor, WebSockets bidireccionales y una demo en vivo en la consola de administración generada, está planificado y llegará más adelante al configurador, como indica la [hoja de ruta](/docs/project/roadmap). Todos están en camino; la CLI genera proyectos hoy, a partir de las opciones que puedes elegir en el configurador. Cuando lleguen los extras, activar uno añadirá su módulo, y dejarlo desactivado significará que ese código nunca existe en tu repositorio.
+**Funcionalidades opcionales, de momento en la hoja de ruta.** El [configurador](/#cli) pregunta por tu stack y muestra <RepositoryFact name="cliExtras" /> extras: una tienda con productos de ejemplo, un curso por suscripción, un constructor visual de páginas y un editor visual de publicaciones. Un extra de tiempo real, con streaming desde el servidor, WebSockets bidireccionales y una demo en vivo en la consola de administración generada, está planificado y llegará más adelante al configurador, como indica la [hoja de ruta](/docs/project/roadmap). Todos están en camino; la CLI genera proyectos hoy, a partir de las opciones que puedes elegir en el configurador. Cuando lleguen los extras, activar uno añadirá su módulo, y dejarlo desactivado significará que ese código nunca existirá en tu repositorio.
 
 Nada de esto es una crítica a Better-T-Stack. Es una descripción de dónde se detienen los dos productos.
 
@@ -154,7 +154,7 @@ Dicho como es debido, porque una comparación que siempre recomienda la opción 
 **Usa Better-T-Stack si:**
 
 - Estás haciendo un prototipo y puede que la cosa no exista dentro de un mes.
-- Estás aprendiendo y la fontanería es lo importante. Construir la autenticación una vez es una formación de verdad valiosa y nadie debería quitártelo de la cabeza.
+- Estás aprendiendo y la fontanería es lo importante. Construir la autenticación una vez enseña mucho de verdad, y nadie debería quitarte la idea.
 - Tu producto no es un SaaS. Sin organizaciones, sin suscripciones, sin panel de administración. Una herramienta, un juego, un panel interno, la web de un cliente.
 - Ya tienes una biblioteca interna para las tres cuartas partes aburridas, como tienen muchas agencias y equipos con experiencia.
 - Tu stack queda fuera de lo que ofrece cualquier kit de pago. Svelte, Solid, Astro, React Native, Convex, tRPC. Better-T-Stack los cubre todos y ningún kit de inicio de pago cubre la mayoría.
@@ -162,10 +162,10 @@ Dicho como es debido, porque una comparación que siempre recomienda la opción 
 
 **Plantéate pagar si:**
 
-- Estás construyendo un producto por el que piensas cobrar a empresas, con puestos, roles, facturas y algún cuestionario de seguridad en tu futuro.
+- Estás construyendo un producto por el que piensas cobrar a empresas, con puestos, roles, facturas y, tarde o temprano, cuestionarios de seguridad.
 - Ya has construido organizaciones y facturación una vez y recuerdas exactamente cuánto tardaron las partes aburridas.
 - Quieres un umbral de pruebas que no hayas tenido que escribir, porque escribir una batería de cobertura desde cero es la partida a la que nunca llega nadie.
-- Quieres comprobaciones con tipos y una frontera exclusiva del servidor que hagan fallar la compilación, con el resto de la arquitectura por escrito en lugar de confiado a la memoria.
+- Quieres comprobaciones de tipos y un límite de código solo de servidor que hagan fallar el build, con el resto de la arquitectura por escrito en lugar de confiado a la memoria.
 - Tu tiempo tiene precio y entre <RepositoryFact name="headStartLowHours" /> y <RepositoryFact name="headStartHighHours" /> horas de él cuestan más que unos cientos de dólares.
 
 ## En realidad no son competidores

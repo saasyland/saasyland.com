@@ -1,14 +1,14 @@
 ---
 title: "Accès au contenu"
-description: "Ce qui contrôle l’accès : gardes de route, permissions, enregistrement de licence et niveau d’accès de chaque leçon de cours."
+description: "Ce qui contrôle l’accès : gardes de route, permissions, enregistrement de licence et niveau d’accès de chaque leçon de cours."
 ---
 
-L’accès est contrôlé par :
+L’accès est contrôlé par :
 
-- **Gardes de route** : `/app` exige une session (`requireSignedIn`) ; `/admin` exige la permission `admin: ["access"]` (`requireAdmin`).
-- **Fonctions serveur** : `authorized(permission)` vérifie les permissions de rôle de `auth.access.ts`, ici les déclarations `course` et `video` de `APP_STATEMENTS`.
-- **Licence** : la table `license` contient au plus une licence par utilisateur avec un `tier` (`core`, `complete`, `agency`) et un `status` (`active`, `revoked`, `refunded`), écrite par les webhooks Polar. `/app` et `/app/license` la lisent via `currentLicenseQuery` pour afficher soit les cartes d’offres, soit la clé de licence, et, tant qu’elle est `active`, le `startCheckout` de la licence (`src/modules/license/use-cases/start-checkout.ts`) refuse un paiement pour la même offre ou une offre inférieure et facture la différence pour une offre supérieure.
-- **Leçons** : chaque leçon de cours est `preview` (tout le monde), `account` (utilisateurs connectés) ou `paid` (une licence `active` de niveau `complete` ou `agency`, détenue par un compte dont l’adresse e-mail est confirmée), et les rôles qui ont `course: ["read"]` voient toutes les leçons. `getCourse` et `getLesson` marquent comme verrouillées les leçons qu’un spectateur ne peut pas regarder, `getLesson` ne signe les téléchargements d’une leçon que si elle n’est pas verrouillée, et `getLessonPlayback` et `saveLessonProgress` refusent les leçons verrouillées : la vérification ne dépend donc pas de la page. Voir [Cours](/docs/features/courses).
+- **Gardes de route** : `/app` exige une session (`requireSignedIn`) ; `/admin` exige la permission `admin: ["access"]` (`requireAdmin`).
+- **Fonctions serveur** : `authorized(permission)` vérifie les permissions de rôle de `auth.access.ts`, ici les déclarations `course` et `video` de `APP_STATEMENTS`.
+- **Licence** : la table `license` contient au plus une licence par utilisateur avec un `tier` (`core`, `complete`, `agency`) et un `status` (`active`, `revoked`, `refunded`), écrite par les webhooks Polar. `/app` et `/app/license` la lisent via `currentLicenseQuery` pour afficher soit les cartes des forfaits, soit la clé de licence, et, tant qu’elle est `active`, le `startCheckout` de la licence (`src/modules/license/use-cases/start-checkout.ts`) refuse un paiement pour le même forfait ou un forfait inférieur et facture la différence pour un forfait supérieur.
+- **Leçons** : chaque leçon de cours est `preview` (tout le monde), `account` (utilisateurs connectés) ou `paid` (une licence `active` du forfait `complete` ou `agency`, détenue par un compte dont l’adresse e-mail est confirmée), et les rôles qui ont `course: ["read"]` voient toutes les leçons. `getCourse` et `getLesson` marquent comme verrouillées les leçons qu’un spectateur ne peut pas regarder, `getLesson` ne signe les téléchargements d’une leçon que si elle n’est pas verrouillée, et `getLessonPlayback` et `saveLessonProgress` refusent les leçons verrouillées : la vérification ne dépend donc pas de la page. Voir [Cours](/docs/features/courses).
 
 Les leçons sont le seul contenu protégé.
 
@@ -18,4 +18,4 @@ Pour réserver autre chose aux acheteurs, lisez la licence côté serveur avec `
 
 - [Cours](/docs/features/courses)
 - [Licences](/docs/features/licences)
-- [Application client](/docs/features/customer-app)
+- [Espace client](/docs/features/customer-app)

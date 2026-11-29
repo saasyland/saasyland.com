@@ -1,74 +1,74 @@
 ---
-title: "Parcours d'authentification"
-description: "Fonctionnement de la connexion, de l'inscription avec vérification de l'e-mail, de la réinitialisation du mot de passe, de l'authentification à deux facteurs, d'OAuth et de la déconnexion."
+title: "Parcours d’authentification"
+description: "Fonctionnement de la connexion, de l’inscription avec vérification de l’e-mail, de la réinitialisation du mot de passe, de l’authentification à deux facteurs, d’OAuth et de la déconnexion."
 metaDescription: "Comment fonctionnent connexion, inscription vérifiée par e-mail, réinitialisation du mot de passe, authentification à deux facteurs, OAuth et déconnexion."
 ---
 
-Better Auth (`src/integrations/better-auth/auth.server.ts`) stocke les utilisateurs, les sessions et les jetons de vérification dans D1 et sert ses endpoints sous `/api/auth`. Les pages d'authentification se trouvent sous le layout `/auth` ; leurs formulaires sont dans `src/presentation/components/custom/auth/`.
+Better Auth (`src/integrations/better-auth/auth.server.ts`) stocke les utilisateurs, les sessions et les jetons de vérification dans D1 et sert ses endpoints sous `/api/auth`. Les pages d’authentification se trouvent sous le layout `/auth` ; leurs formulaires sont dans `src/presentation/components/custom/auth/`.
 
 ## Gardes de route
 
-`src/integrations/better-auth/auth.routes.ts` exporte les gardes utilisés dans `beforeLoad` :
+`src/integrations/better-auth/auth.routes.ts` exporte les gardes utilisés dans `beforeLoad` :
 
 | Garde                | Utilisé sur                      | Effet                                                                                                      |
 | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | Layout `/app`                    | Redirige vers `/auth/sign-in` sans session, avec la page comme `redirect`                                  |
 | `requireAdmin`       | Layout `/admin`                  | Redirige en plus vers `/app` sans la permission `admin: ["access"]`                                        |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Envoie un utilisateur connecté vers `redirect`, ou vers `/admin` ou `/app`                                 |
-| `redirectIfVerified` | `/auth/verify-email`             | Envoie une session dont l'adresse est confirmée vers `redirect`, ou vers `/admin` ou `/app` selon son rôle |
+| `redirectIfVerified` | `/auth/verify-email`             | Envoie une session dont l’adresse est confirmée vers `redirect`, ou vers `/admin` ou `/app` selon son rôle |
 | `redirectAfterAuth`  | `/auth/callback`                 | Envoie la nouvelle session vers `redirect`, ou vers `/admin` ou `/app` selon le rôle                       |
 
-`requireSignedIn` et `requireAdmin` réutilisent la session tant qu'elle est fraîche et la revérifient dès qu'elle est périmée ou qu'une fonction serveur la refuse, `redirectAfterAuth` la revérifie toujours, `redirectIfSignedIn` utilise la session en cache, et chaque garde supprime du cache des queries les données de l'utilisateur précédent lorsque l'utilisateur connecté change, en conservant les [queries publiques](/docs/conventions/data-fetching#public-queries).
+`requireSignedIn` et `requireAdmin` réutilisent la session tant qu’elle est fraîche et la revérifient dès qu’elle est périmée ou qu’une fonction serveur la refuse, `redirectAfterAuth` la revérifie toujours, `redirectIfSignedIn` utilise la session en cache, et chaque garde supprime du cache des queries les données de l’utilisateur précédent lorsque l’utilisateur connecté change, en conservant les [queries publiques](/docs/conventions/data-fetching#public-queries).
 
 ## Connexion
 
 1. `SignInForm` appelle `signIn.email` du client Better Auth.
-2. Un refus reste affiché au-dessus du bouton jusqu'à la tentative suivante. Pour un e-mail ou un mot de passe erroné, il renvoie vers `/auth/forgot-password` avec l'adresse saisie et `redirect`, et propose GitHub et Google. Un compte dont l'adresse n'est pas confirmée reçoit `EMAIL_NOT_VERIFIED`, Better Auth envoie un nouveau lien de vérification (`sendOnSignIn`) dans la langue de la page de connexion et avec son `redirect`, et le formulaire ouvre `/auth/verify-email` avec l'adresse e-mail, `redirect` et `unverified`.
-3. Un compte protégé par l'authentification à deux facteurs reçoit `twoFactorRedirect` ; `SignInForm` ouvre `/auth/two-factor` en conservant `redirect`.
-4. En cas de succès, `finishSignIn` de `useAuthRedirect` supprime du cache des queries les données de l'utilisateur précédent, vide le cache du routeur, puis navigue vers `/auth/callback`, qui continue vers `redirect` ou vers l'espace du rôle.
+2. Un refus reste affiché au-dessus du bouton jusqu’à la tentative suivante. Pour un e-mail ou un mot de passe erroné, il renvoie vers `/auth/forgot-password` avec l’adresse saisie et `redirect`, et propose GitHub et Google. Un compte dont l’adresse n’est pas confirmée reçoit `EMAIL_NOT_VERIFIED`, Better Auth envoie un nouveau lien de vérification (`sendOnSignIn`) dans la langue de la page de connexion et avec son `redirect`, et le formulaire ouvre `/auth/verify-email` avec l’adresse e-mail, `redirect` et `unverified`.
+3. Un compte protégé par l’authentification à deux facteurs reçoit `twoFactorRedirect` ; `SignInForm` ouvre `/auth/two-factor` en conservant `redirect`.
+4. En cas de succès, `finishSignIn` de `useAuthRedirect` supprime du cache des queries les données de l’utilisateur précédent, vide le cache du routeur, puis navigue vers `/auth/callback`, qui continue vers `redirect` ou vers l’espace du rôle.
 
 Les erreurs que Better Auth signale par redirection arrivent sous la forme `?error=` sur `/auth/sign-in` et sont affichées depuis `auth.errors`.
 
-## Inscription et vérification de l'e-mail
+## Inscription et vérification de l’e-mail
 
 1. `SignUpForm` valide `signUpWithPasswordSchema` et appelle `signUpWithPasswordMutation`, une fonction serveur limitée en débit qui appelle `auth.api.signUpEmail`.
-2. Better Auth crée l'utilisateur et appelle `sendVerifyEmail` avec le `callbackURL` du formulaire, c'est-à-dire `/auth/callback` localisé avec `redirect`. L'e-mail renvoie vers `/auth/verify-email` sur ce site, dans la langue du callback et avec son `redirect`, plus le `token`. Une nouvelle inscription avec une adresse non vérifiée envoie un nouveau lien, et avec une adresse vérifiée l'e-mail de compte existant. Au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails de vérification partent vers une même adresse par heure ; les demandes suivantes n'envoient rien.
-3. `signInNewAccount` connecte le nouveau compte, et le formulaire continue par `/auth/callback` jusqu'à `redirect`. Une inscription pour une adresse qui a déjà un compte n'est pas connectée et va vers `/auth/verify-email?email=…`, le même écran que son adresse soit confirmée ou non.
-4. À l'ouverture du lien, le `beforeLoad` de la route transmet le jeton à `/api/auth/verify-email`. Better Auth le vérifie, connecte l'utilisateur et revient sur `/auth/verify-email?verified=true`, qui continue vers `redirect`. Un lien invalide ou expiré revient avec `error` et la page en propose un nouveau à l'adresse qu'il portait.
+2. Better Auth crée l’utilisateur et appelle `sendVerifyEmail` avec le `callbackURL` du formulaire, c’est-à-dire `/auth/callback` localisé avec `redirect`. L’e-mail renvoie vers `/auth/verify-email` sur ce site, dans la langue du callback et avec son `redirect`, plus le `token`. Une nouvelle inscription avec une adresse non vérifiée envoie un nouveau lien, et avec une adresse vérifiée l’e-mail de compte existant. Au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails de vérification partent vers une même adresse par heure ; les demandes suivantes n’envoient rien.
+3. `signInNewAccount` connecte le nouveau compte, et le formulaire continue par `/auth/callback` jusqu’à `redirect`. Une inscription pour une adresse qui a déjà un compte n’est pas connectée et va vers `/auth/verify-email?email=…`, le même écran que son adresse soit confirmée ou non.
+4. À l’ouverture du lien, le `beforeLoad` de la route transmet le jeton à `/api/auth/verify-email`. Better Auth le vérifie, connecte l’utilisateur et revient sur `/auth/verify-email?verified=true`, qui continue vers `redirect`. Un lien invalide ou expiré revient avec `error` et la page en propose un nouveau à l’adresse qu’il portait.
 
-La clé de licence, le portail client Polar et les leçons payantes attendent l'adresse confirmée, et une nouvelle connexion avec un mot de passe l'exige (`requireEmailVerification: true`). Voir [Vérification de l'e-mail](/docs/features/email-verification).
+La clé de licence, le portail client Polar et les leçons payantes attendent l’adresse confirmée, et une nouvelle connexion avec un mot de passe l’exige (`requireEmailVerification: true`). Voir [Vérification de l’e-mail](/docs/features/email-verification).
 
 ## Réinitialisation du mot de passe
 
-1. `/auth/forgot-password` : `ForgotPasswordForm` appelle `requestPasswordResetMutation` avec `redirectTo` pointant vers `/auth/reset-password` localisé, en conservant `redirect`, puis affiche une confirmation qui nomme l'adresse.
+1. `/auth/forgot-password` : `ForgotPasswordForm` appelle `requestPasswordResetMutation` avec `redirectTo` pointant vers `/auth/reset-password` localisé, en conservant `redirect`, puis affiche une confirmation qui nomme l’adresse.
 2. Better Auth appelle `sendResetPasswordEmail`, qui envoie au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails de réinitialisation à une même adresse par heure. Le lien envoyé passe par Better Auth, qui redirige vers `/auth/reset-password?token=…`, ou avec `error` si le jeton est invalide ou expiré.
-3. `ResetPasswordForm` envoie le nouveau mot de passe via `resetPasswordMutation`. Better Auth révoque toutes les sessions existantes (`revokeSessionsOnPasswordReset: true`), `onPasswordReset` envoie par e-mail l'avis de changement de mot de passe, et le formulaire navigue vers la connexion, en conservant `redirect`.
+3. `ResetPasswordForm` envoie le nouveau mot de passe via `resetPasswordMutation`. Better Auth révoque toutes les sessions existantes (`revokeSessionsOnPasswordReset: true`), `onPasswordReset` envoie par e-mail l’avis de changement de mot de passe, et le formulaire navigue vers la connexion, en conservant `redirect`.
 
 ## Authentification à deux facteurs
 
-- Activation (onglet Sécurité des paramètres de l'administration ou de l'espace client) : `TwoFactorDialog` demande le mot de passe (`enableTwoFactorMutation`), affiche le secret TOTP à ajouter dans une application d'authentification, confirme un code (`verifyTotpMutation`), puis affiche les codes de secours. `disableTwoFactorMutation` la désactive.
-- Connexion : `/auth/two-factor` accepte un code d'application (`verifyTotpMutation`) ou un code de secours (`verifyBackupCodeMutation`), tous deux limités en débit, avec une option pour faire confiance à l'appareil. En cas de succès, `finishSignIn` s'exécute.
+- Activation (onglet Sécurité des paramètres de l’administration ou de l’espace client) : `TwoFactorDialog` demande le mot de passe (`enableTwoFactorMutation`), affiche le secret TOTP à ajouter dans une application d’authentification, confirme un code (`verifyTotpMutation`), puis affiche les codes de secours. `disableTwoFactorMutation` la désactive.
+- Connexion : `/auth/two-factor` accepte un code d’application (`verifyTotpMutation`) ou un code de secours (`verifyBackupCodeMutation`), tous deux limités en débit, avec une option pour faire confiance à l’appareil. En cas de succès, `finishSignIn` s’exécute.
 
 ## OAuth
 
-`OAuthButtons` appelle `authClient.signIn.social` pour GitHub ou Google avec `callbackURL` pointant vers `/auth/callback` localisé et `errorCallbackURL` vers `/auth/sign-in` localisé, tous deux en conservant `redirect`. Les fournisseurs sont configurés dans `socialProviders` ; enregistrez chez eux <RepositoryFact name="oauthCallbackUrls" />. Les comptes ayant le même e-mail sont liés automatiquement et les jetons des fournisseurs sont stockés chiffrés.
+`OAuthButtons` appelle `authClient.signIn.social` pour GitHub ou Google avec `callbackURL` pointant vers `/auth/callback` localisé et `errorCallbackURL` vers `/auth/sign-in` localisé, tous deux en conservant `redirect`. Les fournisseurs sont configurés dans `socialProviders` ; enregistrez chez eux <RepositoryFact name="oauthCallbackUrls" />. Les comptes ayant le même e-mail sont liés automatiquement et les jetons des fournisseurs sont stockés chiffrés.
 
 ## Chemin de retour [#return-path]
 
-Un visiteur qui ouvre une page protégée sans être connecté doit arriver sur cette page après s'être connecté. Pour cela, chaque page d'authentification accepte un paramètre de recherche `redirect`, déclaré une seule fois comme `authSearchSchema` dans `auth.zod.ts`. Ce doit être un chemin interne (`callbackPathSchema`) ; tout le reste est ignoré.
+Un visiteur qui ouvre une page protégée sans être connecté doit arriver sur cette page après s’être connecté. Pour cela, chaque page d’authentification accepte un paramètre de recherche `redirect`, déclaré une seule fois comme `authSearchSchema` dans `auth.zod.ts`. Ce doit être un chemin interne (`callbackPathSchema`) ; tout le reste est ignoré.
 
-- `requireSignedIn` envoie le visiteur vers `/auth/sign-in?redirect=` avec la page qu'il a ouverte.
-- Les pages d'authentification conservent `redirect` dans les liens entre connexion et inscription, sur le chemin vers `/auth/two-factor`, `/auth/verify-email` et `/auth/forgot-password`, dans les e-mails de réinitialisation et de vérification, au retour à la connexion après une réinitialisation et dans les callbacks OAuth.
-- Quand la session d'un visiteur connecté prend fin, `requireSignedIn` ajoute `error=SESSION_EXPIRED`, et la page de connexion affiche **Votre session a pris fin** et nomme la page de `redirect` d'après le menu client ou d'administration.
-- `/auth/callback` continue vers `redirect`, ou vers l'espace du rôle s'il n'y en a pas. Un visiteur connecté qui ouvre la connexion ou l'inscription suit le même chemin.
+- `requireSignedIn` envoie le visiteur vers `/auth/sign-in?redirect=` avec la page qu’il a ouverte.
+- Les pages d’authentification conservent `redirect` dans les liens entre connexion et inscription, sur le chemin vers `/auth/two-factor`, `/auth/verify-email` et `/auth/forgot-password`, dans les e-mails de réinitialisation et de vérification, au retour à la connexion après une réinitialisation et dans les callbacks OAuth.
+- Quand la session d’un visiteur connecté prend fin, `requireSignedIn` ajoute `error=SESSION_EXPIRED`, et la page de connexion affiche **Votre session a pris fin** et nomme la page de `redirect` d’après le menu client ou d’administration.
+- `/auth/callback` continue vers `redirect`, ou vers l’espace du rôle s’il n’y en a pas. Un visiteur connecté qui ouvre la connexion ou l’inscription suit le même chemin.
 
-Les composants d'authentification l'obtiennent de `useAuthRedirect` dans `src/hooks/use-auth-redirect.ts` :
+Les composants d’authentification l’obtiennent de `useAuthRedirect` dans `src/hooks/use-auth-redirect.ts` :
 
 | Membre                   | Utilisation                                                                                                                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `redirect`               | La page où arriver après la connexion, pour les liens et la navigation entre les pages d'authentification                                                                                   |
+| `redirect`               | La page où arriver après la connexion, pour les liens et la navigation entre les pages d’authentification                                                                                   |
 | `hrefWithRedirect(page)` | Une URL localisée vers `/auth/callback`, `/auth/sign-in` ou `/auth/reset-password` qui conserve `redirect`, transmise à Better Auth comme `callbackURL`, `errorCallbackURL` et `redirectTo` |
-| `finishSignIn()`         | Supprime du cache des queries les données de l'utilisateur précédent, vide le cache du routeur et continue vers `/auth/callback` après la connexion ou la vérification à deux facteurs      |
+| `finishSignIn()`         | Supprime du cache des queries les données de l’utilisateur précédent, vide le cache du routeur et continue vers `/auth/callback` après la connexion ou la vérification à deux facteurs      |
 
 ## Déconnexion
 
@@ -78,4 +78,4 @@ Les composants d'authentification l'obtiennent de `useAuthRedirect` dans `src/ho
 
 - [Liste de contrôle de sécurité](/docs/guides/security-checklist)
 - [Rôles et permissions](/docs/guides/roles-and-permissions)
-- [Modèles d'e-mails](/docs/guides/email-templates)
+- [Modèles d’e-mails](/docs/guides/email-templates)

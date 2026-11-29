@@ -3,7 +3,7 @@ title: "Écrire des tests"
 description: "Où se trouvent les tests, comment fonctionnent les projets Vitest et les bindings de test, le seuil de couverture et Playwright."
 ---
 
-Vite+ exécute Vitest (`vp test`) dans trois projets. Les tests se trouvent dans un dossier `__test__` à côté du code qu'ils couvrent et importent leurs API depuis `vite-plus/test`.
+Vite+ exécute Vitest (`vp test`) dans trois projets. Les tests se trouvent dans un dossier `__test__` à côté du code qu’ils couvrent et importent leurs API depuis `vite-plus/test`.
 
 | Projet        | Fichiers                         | Environnement |
 | ------------- | -------------------------------- | ------------- |
@@ -11,7 +11,7 @@ Vite+ exécute Vitest (`vp test`) dans trois projets. Les tests se trouvent dans
 | `integration` | `__test__/*.integration.test.ts` | Node          |
 | `component`   | `__test__/*.component.test.tsx`  | jsdom         |
 
-Nommez un test d'après son fichier source : `category.zod.ts` est couvert par `__test__/category.zod.test.ts`.
+Nommez un test d’après son fichier source : `category.zod.ts` est couvert par `__test__/category.zod.test.ts`.
 
 ## Commandes
 
@@ -25,11 +25,11 @@ bun run test:changed
 bun run test:coverage
 ```
 
-Utilisez `bun run test` et non `bun test` : seul Vitest charge les projets, les environnements et le fichier de configuration.
+Utilisez `bun run test` et non `bun test` : seul Vitest charge les projets, les environnements et le fichier de configuration.
 
 ## Seuil de couverture
 
-`bun run test:coverage` échoue en dessous de **<RepositoryFact name="coverageThreshold" unit="percent" />** de lignes, instructions, fonctions et branches pour le code applicatif de `src`. Les tests, `src/platform/testing`, les primitives shadcn et les fichiers générés sont exclus. Couvrez le comportement réel et supprimez les branches qui ne peuvent jamais s'exécuter plutôt que de remplacer des globales pour les atteindre. Les rapports sont écrits dans `coverage/`.
+`bun run test:coverage` échoue en dessous de **<RepositoryFact name="coverageThreshold" unit="percent" />** de lignes, instructions, fonctions et branches pour le code applicatif de `src`. Les tests, `src/platform/testing`, les primitives shadcn et les fichiers générés sont exclus. Couvrez le comportement réel et supprimez les branches qui ne peuvent jamais s’exécuter plutôt que de remplacer des globales pour les atteindre. Les rapports sont écrits dans `coverage/`.
 
 ## Environnement de test
 
@@ -38,9 +38,9 @@ Utilisez `bun run test` et non `bun test` : seul Vitest charge les projets, les 
 - `.env.test` fournit des identifiants factices. `fetch` atteint des doublures strictes de Resend et Polar (`mocks/resend.ts`, `mocks/polar.ts`), et tout autre hôte échoue comme si la machine était hors ligne, si bien que rien ne la quitte. Une requête que le fournisseur refuserait fait échouer le test.
 - `renderWithRouter` de `src/platform/testing/lib/render.tsx` affiche les composants avec un vrai routeur et un vrai `QueryClient`.
 
-## Tester un cas d'usage
+## Tester un cas d’usage
 
-Version condensée de `src/modules/category/use-cases/__test__/create-category.test.ts` :
+Version condensée de `src/modules/category/use-cases/__test__/create-category.test.ts` :
 
 ```ts
 import { describe, expect, it, vi } from "vite-plus/test"
@@ -74,11 +74,11 @@ describe("create-category", () => {
 })
 ```
 
-Testez chaque issue d'un cas d'usage : succès, chaque code `AppError`, session absente et permission manquante. Les valeurs métier et les codes d'erreur proviennent de leurs constantes (`CATEGORY_KIND`, `ERROR_CODES`), jamais de chaînes répétées.
+Testez chaque issue d’un cas d’usage : succès, chaque code `AppError`, session absente et permission manquante. Les valeurs métier et les codes d’erreur proviennent de leurs constantes (`CATEGORY_KIND`, `ERROR_CODES`), jamais de chaînes répétées.
 
 ## Tester avec Resend et Polar
 
-Ne simulez pas le SDK de Resend ni celui de Polar. Appelez le code qui envoie la requête et vérifiez ce que la doublure a reçu. `getSentEmails(recipient)` de `mocks/resend.ts` renvoie les e-mails remis avec leur HTML rendu et leur clé d'idempotence ; `mocks/polar.ts` conserve les paiements, les commandes et les clés de licence, et ses fonctions font avancer un achat : `payPolarCheckout`, `grantPolarLicenseKey`, `refundPolarOrder`, `revokePolarLicenseKey` et `activatePolarLicenseKey`. Version condensée de `src/modules/license/__test__/license-purchase.integration.test.ts` :
+Ne simulez pas le SDK de Resend ni celui de Polar. Appelez le code qui envoie la requête et vérifiez ce que la doublure a reçu. `getSentEmails(recipient)` de `mocks/resend.ts` renvoie les e-mails remis avec leur HTML rendu et leur clé d’idempotence ; `mocks/polar.ts` conserve les paiements, les commandes et les clés de licence, et ses fonctions font avancer un achat : `payPolarCheckout`, `grantPolarLicenseKey`, `refundPolarOrder`, `revokePolarLicenseKey` et `activatePolarLicenseKey`. Version condensée de `src/modules/license/__test__/license-purchase.integration.test.ts` :
 
 ```ts
 const buyer = await signUpAndVerify()
@@ -88,21 +88,21 @@ expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)).toBe(HTTP_STATU
 expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
 ```
 
-`paidOrder` démarre le paiement via le vrai `startCheckout` et le paie dans la doublure. `deliver` signe l'événement avec `signedPolarWebhook` de `lib/polar.ts`, l'envoie en POST à l'endpoint Polar de Better Auth et renvoie le statut de la réponse, si bien que la vérification de la signature, le plugin et les gestionnaires de `license.webhooks.ts` s'exécutent tous. Pour tester la façon dont l'application gère une défaillance du fournisseur, répondez à une seule requête avec l'erreur du fournisseur, comme le fait `resend.utils.test.ts` : `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
+`paidOrder` démarre le paiement via le vrai `startCheckout` et le paie dans la doublure. `deliver` signe l’événement avec `signedPolarWebhook` de `lib/polar.ts`, l’envoie en POST à l’endpoint Polar de Better Auth et renvoie le statut de la réponse, si bien que la vérification de la signature, le plugin et les gestionnaires de `license.webhooks.ts` s’exécutent tous. Pour tester la façon dont l’application gère une défaillance du fournisseur, répondez à une seule requête avec l’erreur du fournisseur, comme le fait `resend.utils.test.ts` : `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
 
-La doublure ne vend que ce que les fonctionnalités chargent dans `__test__/fixtures/<feature>.polar-catalogue.ts` ; pour la fonctionnalité des licences, ses offres et leurs avantages de clé de licence. Un test d'un autre produit le charge d'abord avec `seedPolarCatalogue`, avec son identifiant, son nom, son prix dans la plus petite unité de la devise avec cette devise, et son intervalle de facturation, ou `null` pour un achat unique, et `createPolarOrder({ externalCustomerId, productId })` enregistre une commande de ce produit. `createGuestPolarOrder({ email, name, productId })` enregistre une commande dont le client n'a pas d'identifiant externe, et `setPolarCustomerExternalId(customerId, externalId)` lui en attribue un, que la doublure conserve comme Polar : la commande que sert la doublure désigne alors le compte, tandis que les événements construits auparavant portent toujours l'ancien client ; `src/integrations/polar/__test__/polar.webhooks.integration.test.ts` récupère ainsi une commande qui ne correspond à aucun compte. La doublure l'oublie avant le test suivant. `src/platform/testing/__test__/providers.test.ts` ouvre ainsi un paiement pour un abonnement mensuel. La doublure ne sert aucun abonnement : un test qui livre un événement d’abonnement le construit avec `polarSubscription({ customer, product, status })` de `lib/polar.ts`, pour un produit à intervalle récurrent, comme le fait `polar.webhooks.integration.test.ts`.
+La doublure ne vend que ce que les fonctionnalités chargent dans `__test__/fixtures/<feature>.polar-catalogue.ts` ; pour la fonctionnalité des licences, ses offres et leurs avantages de clé de licence. Un test d’un autre produit le charge d’abord avec `seedPolarCatalogue`, avec son identifiant, son nom, son prix dans la plus petite unité de la devise avec cette devise, et son intervalle de facturation, ou `null` pour un achat unique, et `createPolarOrder({ externalCustomerId, productId })` enregistre une commande de ce produit. `createGuestPolarOrder({ email, name, productId })` enregistre une commande dont le client n’a pas d’identifiant externe, et `setPolarCustomerExternalId(customerId, externalId)` lui en attribue un, que la doublure conserve comme Polar : la commande que sert la doublure désigne alors le compte, tandis que les événements construits auparavant portent toujours l’ancien client ; `src/integrations/polar/__test__/polar.webhooks.integration.test.ts` récupère ainsi une commande qui ne correspond à aucun compte. La doublure l’oublie avant le test suivant. `src/platform/testing/__test__/providers.test.ts` ouvre ainsi un paiement pour un abonnement mensuel. La doublure ne sert aucun abonnement : un test qui livre un événement d’abonnement le construit avec `polarSubscription({ customer, product, status })` de `lib/polar.ts`, pour un produit à intervalle récurrent, comme le fait `polar.webhooks.integration.test.ts`.
 
-## Tester un parcours d'authentification
+## Tester un parcours d’authentification
 
-Les suites d'authentification s'exécutent sur le vrai `auth` de `auth.server.ts`. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` crée des comptes comme le fait un visiteur : `signUp`, `verifyEmail` (qui suit le jeton de l'e-mail remis et renvoie la session qu'il ouvre), `signIn` et `signUpAndVerify`. `browserHeaders()` donne à chaque requête son propre `CF-Connecting-IP`, si bien que les limites de débit de Better Auth s'appliquent comme en production sans qu'un test épuise le quota d'un autre. Attendez `flushWaitUntil()` avant de lire un e-mail que Better Auth envoie en arrière-plan.
+Les suites d’authentification s’exécutent sur le vrai `auth` de `auth.server.ts`. `src/integrations/better-auth/__test__/fixtures/auth.harness.ts` crée des comptes comme le fait un visiteur : `signUp`, `verifyEmail` (qui suit le jeton de l’e-mail remis et renvoie la session qu’il ouvre), `signIn` et `signUpAndVerify`. `browserHeaders()` donne à chaque requête son propre `CF-Connecting-IP`, si bien que les limites de débit de Better Auth s’appliquent comme en production sans qu’un test épuise le quota d’un autre. Attendez `flushWaitUntil()` avant de lire un e-mail que Better Auth envoie en arrière-plan.
 
 ## Tester un composant
 
-Les tests de composants s'affichent avec les vrais messages de `messages/en-US`, simulent le module du cas d'usage qui fournit les options de mutation et pilotent l'interface avec Testing Library et `userEvent`. Pour les états en attente, maintenez la requête simulée ouverte avec `Promise.withResolvers()`, vérifiez l'interface en attente, puis résolvez-la dans `act` et vérifiez l'interface au repos. Un composant qui change après un délai se teste avec des timers factices (`vi.useFakeTimers()`, puis `vi.advanceTimersByTimeAsync` dans `act`), jamais en attendant en temps réel, et le `QueryClient` d'un test de route garde fraîches les données que son loader a récupérées (`staleTime: Infinity`), si bien que la vitesse de rendu de la machine ne change jamais le nombre d'exécutions d'une query. `userEvent.setup({ delay: null })` pilote l'interface sans vrai timer entre les frappes. `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` est un exemple complet. Un test de route fournit à la route ses données de loader, et un test `node` couvre le loader via `getRouter()` : `src/routes/__test__/marketing-routes.component.test.tsx` et `marketing-loaders.test.ts` en sont les deux moitiés.
+Les tests de composants s’affichent avec les vrais messages de `messages/en-US`, simulent le module du cas d’usage qui fournit les options de mutation et pilotent l’interface avec Testing Library et `userEvent`. Pour les états en attente, maintenez la requête simulée ouverte avec `Promise.withResolvers()`, vérifiez l’interface en attente, puis résolvez-la dans `act` et vérifiez l’interface au repos. Un composant qui change après un délai se teste avec des timers factices (`vi.useFakeTimers()`, puis `vi.advanceTimersByTimeAsync` dans `act`), jamais en attendant en temps réel, et le `QueryClient` d’un test de route garde fraîches les données que son loader a récupérées (`staleTime: Infinity`), si bien que la vitesse de rendu de la machine ne change jamais le nombre d’exécutions d’une query. `userEvent.setup({ delay: null })` pilote l’interface sans vrai timer entre les frappes. `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx` est un exemple complet. Un test de route fournit à la route ses données de loader, et un test `node` couvre le loader via `getRouter()` : `src/routes/__test__/marketing-routes.component.test.tsx` et `marketing-loaders.test.ts` en sont les deux moitiés.
 
 ## Tests navigateur
 
-Les specs Playwright se trouvent dans `e2e/specs`, avec les page objects dans `e2e/pages` et les fixtures dans `e2e/fixtures`. Elles s'exécutent contre l'application de test compilée, avec D1, KV et R2 locaux dans `.wrangler/test` et les comptes initialisés depuis `e2e/data/accounts.ts`. En local, Playwright migre, initialise, compile et démarre lui-même cette application.
+Les specs Playwright se trouvent dans `e2e/specs`, avec les page objects dans `e2e/pages` et les fixtures dans `e2e/fixtures`. Elles s’exécutent contre l’application de test compilée, avec D1, KV et R2 locaux dans `.wrangler/test` et les comptes initialisés depuis `e2e/data/accounts.ts`. En local, Playwright migre, initialise, compile et démarre lui-même cette application.
 
 ```sh
 bun run test:e2e:install
@@ -111,7 +111,7 @@ bun run test:e2e:smoke
 bun run test:e2e:ui
 ```
 
-Le Worker de test installe les mêmes doublures de Resend et Polar et enregistre les e-mails envoyés : une spec peut donc lire le lien de vérification depuis `/__test/emails?to=<address>`. `deliverPaidOrder` de `e2e/fixtures/license.ts` envoie un événement `order.paid` complet, signé comme les événements des suites d'intégration.
+Le Worker de test installe les mêmes doublures de Resend et Polar et enregistre les e-mails envoyés : une spec peut donc lire le lien de vérification depuis `/__test/emails?to=<address>`. `deliverPaidOrder` de `e2e/fixtures/license.ts` envoie un événement `order.paid` complet, signé comme les événements des suites d’intégration.
 
 ## Avant de pousser
 
@@ -122,6 +122,6 @@ bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` exécute le build Cloudflare complet, que les tests unitaires ne couvrent pas, et la dernière commande exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent le code que vous avez touché. `bun run test:e2e:pr` exécute toutes les specs dans Chromium, et `bun run test:e2e` dans Chromium et WebKit, comme le fait la CI.
+`build:test` exécute le build Cloudflare complet, que les tests unitaires ne couvrent pas, et la dernière commande exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent le code que vous avez touché. `bun run test:e2e:pr` exécute toutes les specs dans Chromium, et `bun run test:e2e` dans Chromium et WebKit, comme le fait la CI.
 
 La CI exécute les contrôles, la couverture et la suite navigateur dans Chromium et dans WebKit à chaque pull request, puis de nouveau dans la file de fusion avant sa fusion, WebKit de nouveau à chaque push sur `main` et les deux navigateurs chaque semaine.

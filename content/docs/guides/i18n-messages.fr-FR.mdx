@@ -3,27 +3,27 @@ title: "Ajouter des messages traduits"
 description: "Ajoutez des espaces de noms et des clés de messages dans toutes les langues, chargez-les dans les routes et vérifiez-les avec check:i18n."
 ---
 
-Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est un fichier JSON par langue dans `messages/<locale>/<namespace>.json`, pour les <RepositoryFact name="languages" /> langues <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut. Le nom du fichier est l'espace de noms : `messages/en-US/pages.admin.users.json` correspond à `pages.admin.users`.
+Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est un fichier JSON par langue dans `messages/<locale>/<namespace>.json`, pour les <RepositoryFact name="languages" /> langues <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut. Le nom du fichier est l’espace de noms : `messages/en-US/pages.admin.users.json` correspond à `pages.admin.users`.
 
-## Types d'espaces de noms
+## Types d’espaces de noms
 
 | Espace de noms                              | Chargé par                                                                                                           |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `common`, `components.*`, `errors*`         | Le `beforeLoad` de la route racine, sur chaque page                                                                  |
 | `pages.*`                                   | La route de page qui le déclare                                                                                      |
-| Espaces de layout, comme `auth.validations` | La route de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), qui liste aussi ceux d'autres fonctionnalités |
-| `emails.*`                                  | Le cas d'usage qui envoie l'e-mail, uniquement sur le serveur                                                        |
+| Espaces de layout, comme `auth.validations` | La route de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), qui liste aussi ceux d’autres fonctionnalités |
+| `emails.*`                                  | Le cas d’usage qui envoie l’e-mail, uniquement sur le serveur                                                        |
 
-`TranslationsProvider` enveloppe le corps du document et fusionne les espaces de noms racine avec ceux de toutes les routes correspondantes : chaque écran, y compris les écrans d'erreur, est donc traduit.
+`TranslationsProvider` enveloppe le corps du document et fusionne les espaces de noms racine avec ceux de toutes les routes correspondantes : chaque écran, y compris les écrans d’erreur, est donc traduit.
 
 ## Ajouter une clé
 
-Ajoutez la clé au même fichier dans toutes les langues, avec la même structure. `bun run check:i18n` échoue lorsqu'une langue a une clé manquante ou en trop.
+Ajoutez la clé au même fichier dans toutes les langues, avec la même structure. `bun run check:i18n` échoue lorsqu’une langue a une clé manquante ou en trop.
 
 ## Ajouter un espace de noms de page
 
-1. Créez `messages/<locale>/pages.<feature>.<page>.json` dans toutes les langues. Chaque espace de noms de page contient `metadata.title` et `metadata.description` ; `loadPageMetadata` les lit pour l'en-tête du document et les formate avec le nom de l’application en `{appName}`.
-2. Déclarez-le et chargez-le dans la route :
+1. Créez `messages/<locale>/pages.<feature>.<page>.json` dans toutes les langues. Chaque espace de noms de page contient `metadata.title` et `metadata.description` ; `loadPageMetadata` les lit pour l’en-tête du document et les formate avec le nom de l’application en `{appName}`.
+2. Déclarez-le et chargez-le dans la route :
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -49,10 +49,10 @@ Les routes de layout déclarent `const NAMESPACES = [...] as const`, les précha
 ## Utiliser les messages dans les composants
 
 - Appelez `useTranslations` exactement une fois par composant et nommez le traducteur `t`. i18n-ally résout chaque `t("key")` par rapport à la portée `useTranslations` précédente la plus proche, et `check:i18n` par rapport à l’appel `useTranslations` qui a renvoyé ce `t`.
-- Lorsqu'un composant a besoin de clés de deux espaces de noms sans lien, limitez `t` à leur parent commun ou appelez `useTranslations()` avec des clés complètes, comme le fait `sign-in-form.tsx`.
-- Les composants lisent leurs propres messages ; les parents ne transmettent jamais de libellés en props.
+- Lorsqu’un composant a besoin de clés de deux espaces de noms sans lien, limitez `t` à leur parent commun ou appelez `useTranslations()` avec des clés complètes, comme le fait `sign-in-form.tsx`.
+- Les composants lisent leurs propres messages ; les parents ne transmettent jamais de libellés en props.
 - Le texte enrichi utilise `t.rich("key", TAGS)` avec la table de balises définie comme constante de module, comme `LEGAL_TAGS` dans `src/presentation/components/custom/sign-up-consent.tsx`.
-- `getCurrentLocale()` renvoie la langue sur le serveur comme dans le navigateur. `useFormatter` formate les dates et les nombres pour cette langue, dans le fuseau horaire de l'utilisateur connecté, avec les formats de date nommés de `I18N.FORMATS`.
+- `getCurrentLocale()` renvoie la langue sur le serveur comme dans le navigateur. `useFormatter` formate les dates et les nombres pour cette langue, dans le fuseau horaire de l’utilisateur connecté, avec les formats de date nommés de `I18N.FORMATS`.
 
 ## Vérifier
 
@@ -60,8 +60,8 @@ Les routes de layout déclarent `const NAMESPACES = [...] as const`, les précha
 bun run check:i18n
 ```
 
-La commande vérifie la parité des clés entre les langues, les clés statiques par rapport à leur portée `useTranslations` et les formats de messages ICU. `bun run check` l'exécute aussi. La documentation et le blog ont leur propre vérification entre les langues : `bun run check:content`.
+La commande vérifie la parité des clés entre les langues, les clés statiques par rapport à leur portée `useTranslations` et les formats de messages ICU. `bun run check` l’exécute aussi. La documentation et le blog ont leur propre vérification entre les langues : `bun run check:content`.
 
 ## Langues dans les URL
 
-Les pages en anglais n'ont pas de préfixe (`/docs`) ; les autres langues en utilisent un (`/pl-PL/docs`). Le Worker redirige les préfixes courts comme `/pl` vers `/pl-PL` et synchronise le cookie de langue avec l'URL de la page. Les URL des fonctions serveur et de `/api` ne contiennent pas de langue : les fonctions serveur qui renvoient du contenu localisé reçoivent donc la langue en entrée.
+Les pages en anglais n’ont pas de préfixe (`/docs`) ; les autres langues en utilisent un (`/pl-PL/docs`). Le Worker redirige les préfixes courts comme `/pl` vers `/pl-PL` et synchronise le cookie de langue avec l’URL de la page. Les URL des fonctions serveur et de `/api` ne contiennent pas de langue : les fonctions serveur qui renvoient du contenu localisé reçoivent donc la langue en entrée.

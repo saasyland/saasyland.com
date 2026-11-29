@@ -1,54 +1,54 @@
 ---
 title: "Tableau de bord d’administration"
-description: "La structure de /admin et le tableau de bord : compteurs, revenus, nouveaux utilisateurs, progression des cours, licences par forfait, commandes de licence payées sans licence et utilisateurs les plus récents, tous lus dans D1, et la règle de lint qui tient les données de démonstration hors de l’administration."
+description: "La structure de /admin et le tableau de bord : compteurs, revenus, nouveaux utilisateurs, progression des cours, licences par forfait, commandes de licence payées sans licence et utilisateurs les plus récents, tous lus dans D1, et la règle de lint qui tient les données de démonstration hors de l’administration."
 metaDescription: "Le tableau de bord /admin, lu dans D1 : compteurs, revenus, nouveaux inscrits, progression des cours, licences par forfait, commandes payées sans licence."
 ---
 
 ## Structure d’administration [#admin-shell]
 
-`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs. Le layout affiche :
+`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs. Le layout affiche :
 
-- `AdminSidebar`, construite à partir de `ADMIN_NAVIGATION` dans `src/data/navigation.ts`, qui regroupe les entrées apportées par les [fonctionnalités](/docs/conventions/testing#tests-follow-the-features), chacune avec son icône : Vue d’ensemble (Tableau de bord), Catalogue (Produits), Ventes (Commandes), Contenu (Cours) et Administration (Gestion des utilisateurs, Paramètres). Chaque entrée ouvre un écran qui fonctionne ; un écran sans vraie source de données n’a ni route, ni entrée de menu, ni entrée dans la palette (voir [Données réelles uniquement](#real-data-only)). L’entrée de la page affichée porte `aria-current="page"` et une barre d’accent. Le bouton à côté du fil d’Ariane replie la barre latérale sur ses icônes, chacune nommée dans une infobulle, et l’ouvre en panneau sur un téléphone.
+- `AdminSidebar`, construite à partir de `ADMIN_NAVIGATION` dans `src/data/navigation.ts`, qui regroupe les entrées apportées par les [fonctionnalités](/docs/conventions/testing#tests-follow-the-features), chacune avec son icône : Vue d’ensemble (Tableau de bord), Catalogue (Produits), Ventes (Commandes), Contenu (Cours) et Administration (Gestion des utilisateurs, Paramètres). Chaque entrée ouvre un écran qui fonctionne ; un écran sans vraie source de données n’a ni route, ni entrée de menu, ni entrée dans la palette (voir [Données réelles uniquement](#real-data-only)). L’entrée de la page affichée porte `aria-current="page"` et une barre d’accent. Le bouton à côté du fil d’Ariane replie la barre latérale sur ses icônes, chacune nommée dans une infobulle, et l’ouvre en panneau sur un téléphone.
 - `AdminBreadcrumbs` et le bouton de recherche de `AdminCommandPalette` dans la barre du haut.
-- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) en haut de chaque page d’administration : le titre, une description, les actions de la page à droite, un lien de retour facultatif au-dessus du titre et des onglets facultatifs en dessous, fermé par un filet. `AdminPageHeaderPending` dessine la même forme dans le `pendingComponent` de chaque page.
+- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) en haut de chaque page d’administration : le titre, une description, les actions de la page à droite, un lien de retour facultatif au-dessus du titre et des onglets facultatifs en dessous, fermé par un filet. `AdminPageHeaderPending` dessine la même forme dans le `pendingComponent` de chaque page.
 - Le widget utilisateur en bas de la barre latérale, avec un lien vers les paramètres et `SignOutButton`.
-- Le logo en haut de la barre latérale, qui renvoie à la page d’accueil.
+- Le logotype en haut de la barre latérale, qui renvoie à la page d’accueil.
 
 ### Palette de commandes [#command-palette]
 
-⌘K ou Ctrl+K, ou le bouton de recherche de la barre du haut, qui affiche le raccourci de la plateforme du visiteur, ouvre `AdminCommandPalette`. Sa liste défile dans la boîte de dialogue et regroupe ce qu’elle trouve, chaque ligne avec son icône, son nom et une ligne de détail :
+⌘K ou Ctrl+K, ou le bouton de recherche de la barre du haut, qui affiche le raccourci de la plateforme du visiteur, ouvre `AdminCommandPalette`. Sa liste défile dans la boîte de dialogue et regroupe ce qu’elle trouve, chaque ligne avec son icône, son nom et une ligne de détail :
 
-- **Récents** : les dernières pages et fiches ouvertes depuis la palette, au plus `RECENT_LIMIT`, affichées tant que la recherche est vide. Elles sont gardées dans le `localStorage` du navigateur seulement.
-- **Actions rapides** : les entrées de `ADMIN_COMMAND_ACTIONS` dans `src/data/navigation.ts` : **Nouveau cours** et **Ouvrir le site**.
-- **Pages** : chaque entrée de `ADMIN_NAVIGATION`, avec son groupe de la barre latérale, filtrées dans le navigateur.
-- Fiches : les recherches de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` déclare dans l’ordre du tableau ci-dessous, chacune avec son icône, la clé complète de son titre, la permission qu’elle exige et sa requête. Dès que la recherche contient `SEARCH_TEXT_MIN_LENGTH` caractères et que la saisie marque une pause, la palette lance en parallèle chaque recherche que le rôle connecté peut lancer, et chacune renvoie au plus `SEARCH_HITS_LIMIT` résultats.
+- **Récents** : les dernières pages et fiches ouvertes depuis la palette, au plus `RECENT_LIMIT`, affichées tant que la recherche est vide. Elles sont gardées dans le `localStorage` du navigateur seulement.
+- **Actions rapides** : les entrées de `ADMIN_COMMAND_ACTIONS` dans `src/data/navigation.ts` : **Nouveau cours** et **Ouvrir le site**.
+- **Pages** : chaque entrée de `ADMIN_NAVIGATION`, avec son groupe de la barre latérale, filtrées dans le navigateur.
+- Fiches : les recherches de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` déclare dans l’ordre du tableau ci-dessous, chacune avec son icône, la clé complète de son titre, la permission qu’elle exige et sa requête. Dès que la recherche contient `SEARCH_TEXT_MIN_LENGTH` caractères et que la saisie marque une pause, la palette lance en parallèle chaque recherche que le rôle connecté peut lancer, et chacune renvoie au plus `SEARCH_HITS_LIMIT` résultats.
 
 | Groupe       | Fonctionnalité | Fonction serveur | Permission     | Correspond à                                                               |
 | ------------ | -------------- | ---------------- | -------------- | -------------------------------------------------------------------------- |
 | Utilisateurs | `auth`         | `searchUsers`    | `user: list`   | Nom ou adresse e-mail                                                      |
 | Commandes    | `payments`     | `searchOrders`   | `order: read`  | Identifiant de commande, identifiant client Polar, nom ou e-mail du client |
 | Cours        | `courses`      | `searchCourses`  | `course: read` | Titre dans n’importe quelle langue, ou slug                                |
-| Leçons       | `courses`      | `searchLessons`  | `course: read` | Titre dans n’importe quelle langue, ou slug ; le détail nomme le cours     |
+| Leçons       | `courses`      | `searchLessons`  | `course: read` | Titre dans n’importe quelle langue, ou slug ; le détail nomme le cours     |
 
 Chaque recherche est une fonction serveur derrière `authorized(...)`, et la palette laisse de côté les recherches que les permissions du rôle n’accordent pas, si bien qu’elle ne demande jamais de fiches que le compte ne peut pas lire. Les flèches parcourent les résultats, Entrée en ouvre un, Échap vide la recherche puis ferme la palette, et une région live indique à un lecteur d’écran quand la palette cherche et combien de résultats elle a trouvés.
 
 ## Tableau de bord [#dashboard]
 
-`/admin` (`src/routes/admin.index.tsx`) précharge `getUsersQuery` et, par leur `prefetch`, la requête de chaque statistique et de chaque panneau du tableau de bord, et compose les widgets de `src/presentation/components/custom/admin/dashboard` avec les panneaux qu’ajoutent les fonctionnalités :
+`/admin` (`src/routes/admin.index.tsx`) précharge `getUsersQuery` et, par leur `prefetch`, la requête de chaque statistique et de chaque panneau du tableau de bord, et compose les widgets de `src/presentation/components/custom/admin/dashboard` avec les panneaux qu’ajoutent les fonctionnalités :
 
-- `DashboardActions` : un lien pour chaque entrée de `ADMIN_DASHBOARD_ACTIONS` dans `src/data/navigation.ts`, dans l’ordre de la liste, avec le libellé du message que nomme son `label` : **Commandes** et **Clients**, dont les pages appartiennent à la fonctionnalité des paiements (voir [Commandes et clients](/docs/features/orders)).
-- `DashboardStats` : les statistiques de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` déclare dans l’ordre du tableau ci-dessous, chacune avec son `icon`, la clé complète de son `label` dans le `dashboard.<feature>.json` de sa fonctionnalité, un `prefetch` qu’exécute le loader et un hook `useValue` qui lit le nombre, mis en forme pour la langue de la page. Une statistique dotée d’un `to` relie toute sa carte à la page qui liste ce qu’elle compte.
-- `DashboardPanels` : les panneaux de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` déclare dans leur ordre, chacun avec le squelette du fichier `-pending.tsx` du panneau, qu’affiche `AdminDashboardPending` pour lui, et un `prefetch` que le loader exécute. `panels.tsx` associe à la `key` de chaque entrée son panneau, et son type exige un panneau pour chaque clé. La page importe les panneaux eux-mêmes, si bien que leurs boutons, leurs onglets et leurs tableaux se chargent avec le code du tableau de bord, avant que la page ne s’hydrate, et qu’un clic sur un panneau agit dès le premier instant ; seul le dessin d’un graphique, `TimeSeriesBars`, se charge dans un chunk à part, que le loader précharge (voir [Performances](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
-- Une carte des utilisateurs : les comptes les plus récents d’abord, <RepositoryFact name="adminPreviewPageSize" /> lignes par page, avec une recherche et des filtres que le serveur applique à tous les comptes. Chaque nom renvoie vers le profil de l’utilisateur, où se trouvent les actions.
+- `DashboardActions` : un lien pour chaque entrée de `ADMIN_DASHBOARD_ACTIONS` dans `src/data/navigation.ts`, dans l’ordre de la liste, avec le libellé du message que nomme son `label` : **Commandes** et **Clients**, dont les pages appartiennent à la fonctionnalité des paiements (voir [Commandes et clients](/docs/features/orders)).
+- `DashboardStats` : les statistiques de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` déclare dans l’ordre du tableau ci-dessous, chacune avec son `icon`, la clé complète de son `label` dans le `dashboard.<feature>.json` de sa fonctionnalité, un `prefetch` qu’exécute le loader et un hook `useValue` qui lit le nombre, mis en forme pour la langue de la page. Une statistique dotée d’un `to` relie toute sa carte à la page qui liste ce qu’elle compte.
+- `DashboardPanels` : les panneaux de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` déclare dans leur ordre, chacun avec le squelette du fichier `-pending.tsx` du panneau, qu’affiche `AdminDashboardPending` pour lui, et un `prefetch` que le loader exécute. `panels.tsx` associe à la `key` de chaque entrée son panneau, et son type exige un panneau pour chaque clé. La page importe les panneaux eux-mêmes, si bien que leurs boutons, leurs onglets et leurs tableaux se chargent avec le code du tableau de bord, avant que la page ne s’hydrate, et qu’un clic sur un panneau agit dès le premier instant ; seul le dessin d’un graphique, `TimeSeriesBars`, se charge dans un chunk à part, que le loader précharge (voir [Performances](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
+- Une carte des utilisateurs : les comptes les plus récents d’abord, <RepositoryFact name="adminPreviewPageSize" /> lignes par page, avec une recherche et des filtres que le serveur applique à tous les comptes. Chaque nom renvoie vers le profil de l’utilisateur, où se trouvent les actions.
 
-| Statistique                               | Fonctionnalité | Source                                                                                                                      |
-| ----------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Utilisateurs enregistrés                  | `auth`         | `total` de `getUsersQuery` : toutes les lignes de `user`                                                                    |
-| Produits du catalogue                     | `products`     | `products` de `polarProductsQuery` : tous les produits de l’organisation Polar, aucun tant que Polar est injoignable        |
-| Vérification de l’adresse e-mail en cours | `auth`         | `pendingVerification` de `getUsersQuery` : comptes ni vérifiés ni bannis                                                    |
-| Apprenants                                | `courses`      | `learners` de `courseProgressQuery` : comptes ayant enregistré une progression dans une leçon publiée                       |
-| Vidéos                                    | `courses`      | `total` de `getVideosQuery` : toutes les lignes de `video` ; elle renvoie vers les cours, où chaque leçon contient sa vidéo |
-| Abonnés à la newsletter                   | `newsletter`   | `newsletterSubscribersQuery` : lignes de `newsletter_subscriber` dont le statut est `subscribed`                            |
+| Statistique             | Fonctionnalité | Source                                                                                                                      |
+| ----------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Utilisateurs inscrits   | `auth`         | `total` de `getUsersQuery` : toutes les lignes de `user`                                                                    |
+| Produits du catalogue   | `products`     | `products` de `polarProductsQuery` : tous les produits de l’organisation Polar, aucun tant que Polar est injoignable        |
+| E-mails non vérifiés    | `auth`         | `pendingVerification` de `getUsersQuery` : comptes ni vérifiés ni bloqués                                                   |
+| Apprenants              | `courses`      | `learners` de `courseProgressQuery` : comptes ayant enregistré une progression dans une leçon publiée                       |
+| Vidéos                  | `courses`      | `total` de `getVideosQuery` : toutes les lignes de `video` ; elle renvoie vers les cours, où chaque leçon contient sa vidéo |
+| Abonnés à la newsletter | `newsletter`   | `newsletterSubscribersQuery` : lignes de `newsletter_subscriber` dont le statut est `subscribed`                            |
 
 | Panneau                       | Fonctionnalité | Source                                                                                                                                    |
 | ----------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,13 +62,13 @@ Chaque requête exécute une fonction serveur protégée par `authorized(...)` a
 
 ### Périodes [#periods]
 
-Les panneaux des revenus et des nouveaux utilisateurs proposent les périodes <RepositoryFact name="dashboardRanges" /> de `TIME_RANGES` dans `src/modules/_core/utils/time-series.ts`, et s’ouvrent sur <RepositoryFact name="defaultDashboardRange" />. `timeSeries(range, now)` découpe une période en intervalles : les derniers jours jusqu’à aujourd’hui inclus, ou les derniers mois jusqu’au mois en cours inclus, en UTC. La fonction serveur lit l’horloge et renvoie chaque intervalle, si bien que le navigateur dessine exactement ce que le serveur a compté. `bucketOf` dans `src/integrations/drizzle-orm/drizzle.time-series.ts` regroupe les lignes avec le `strftime` de SQLite en UTC, et `pointsOf` place chaque total dans son intervalle et remplit de zéros les intervalles sans lignes.
+Les panneaux des revenus et des nouveaux utilisateurs proposent les périodes <RepositoryFact name="dashboardRanges" /> de `TIME_RANGES` dans `src/modules/_core/utils/time-series.ts`, et s’ouvrent sur <RepositoryFact name="defaultDashboardRange" />. `timeSeries(range, now)` découpe une période en intervalles : les derniers jours jusqu’à aujourd’hui inclus, ou les derniers mois jusqu’au mois en cours inclus, en UTC. La fonction serveur lit l’horloge et renvoie chaque intervalle, si bien que le navigateur dessine exactement ce que le serveur a compté. `bucketOf` dans `src/integrations/drizzle-orm/drizzle.time-series.ts` regroupe les lignes avec le `strftime` de SQLite en UTC, et `pointsOf` place chaque total dans son intervalle et remplit de zéros les intervalles sans lignes.
 
-Chaque panneau garde sa période dans l’état du composant. `RangePicker` la change dans une transition, si bien que le panneau garde les chiffres actuels à l’écran, privés de leur couleur et marqués `aria-busy`, jusqu’à ce que la période suivante soit chargée. `TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) dessine la série en diagramme à barres avec Recharts via `ChartContainer` ; le diagramme est masqué aux technologies d’assistance, et un tableau visuellement masqué liste chaque jour ou chaque mois avec sa valeur.
+Chaque panneau garde sa période dans l’état du composant. `RangePicker` la change dans une transition, si bien que le panneau garde les chiffres actuels à l’écran, privés de leur couleur et marqués `aria-busy`, jusqu’à ce que la période suivante soit chargée. `TimeSeriesChart` (`src/presentation/components/custom/admin/dashboard/time-series-chart.tsx`) dessine la série en diagramme à barres avec Recharts via `ChartContainer` ; le diagramme est masqué aux technologies d’assistance, et un tableau visuellement masqué liste chaque jour ou chaque mois avec sa valeur.
 
 ### Revenus [#revenue]
 
-`getRevenue` (`order: ["read"]`) lit les copies D1 des commandes de Polar (voir [Paiements](/docs/features/payments#orders-and-subscriptions-in-d1)) :
+`getRevenue` (`order: ["read"]`) lit les copies D1 des commandes de Polar (voir [Paiements](/docs/features/payments#orders-and-subscriptions-in-d1)) :
 
 - Elle compte les commandes dont le statut fait partie de <RepositoryFact name="revenueOrderStatuses" /> (`REVENUE_ORDER_STATUSES` dans `src/modules/order/order.constants.ts`) et qui ont été passées pendant la période. Les commandes en brouillon, en attente ou annulées ne sont pas des revenus.
 - Pour chaque devise, elle renvoie les commandes, `gross` (la somme de `total_amount`), `refunded` (la somme de `refunded_amount`), `net` (le brut moins les remboursements) et `points`, le montant net de chaque intervalle. Les montants sont dans l’unité principale de la devise, convertis avec `fromMinorUnits`, et incluent les taxes telles que Polar les a facturées.
@@ -82,11 +82,11 @@ Chaque panneau garde sa période dans l’état du composant. `RangePicker` la c
 
 ### Progression des cours [#course-progress]
 
-`getCourseProgress` (`course: ["read"]`) liste chaque cours dans l’ordre de l’administration (`position`) avec ses leçons publiées, les comptes qui ont enregistré une progression dans l’une d’elles, les comptes qui les ont toutes terminées et le total des leçons terminées. La progression sur les leçons en brouillon n’est pas comptée, et chaque compte compte, administrateurs compris. `learners`, le nombre de comptes ayant enregistré une progression dans un cours quelconque, est la statistique **Apprenants**. Le panneau liste les cours dans un `DataGrid` (`useCourseProgressColumns` dans `course-progress-columns.tsx`) qui filtre par cours et par chacun des totaux, ou indique qu’il n’y a encore aucun cours.
+`getCourseProgress` (`course: ["read"]`) liste chaque cours dans l’ordre de l’administration (`position`) avec ses leçons publiées, les comptes qui ont enregistré une progression dans l’une d’elles, les comptes qui les ont toutes terminées et le total des leçons terminées. La progression sur les leçons en brouillon n’est pas comptée, et tous les comptes sont pris en compte, administrateurs compris. `learners`, le nombre de comptes ayant enregistré une progression dans un cours quelconque, est la statistique **Apprenants**. Le panneau liste les cours dans un `DataGrid` (`useCourseProgressColumns` dans `course-progress-columns.tsx`) qui filtre par cours et par chacun des totaux, ou indique qu’il n’y a encore aucun cours.
 
 ### Licences par forfait [#licences-by-tier]
 
-`getLicenseCounts` (`admin: ["access"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. Le panneau liste les forfaits dans un `DataGrid` (`useLicenseCountColumns` dans `license-count-columns.tsx`), chacun sous son nom tiré de `components.custom.pricing.json`, avec les nombres alignés à droite. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
+`getLicenseCounts` (`admin: ["access"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. Le panneau liste les forfaits dans un `DataGrid` (`useLicenseCountColumns` dans `license-count-columns.tsx`), chacun sous son nom tiré de `components.custom.pricing.json`, avec les nombres alignés à droite. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
 
 ### Abonnés à la newsletter [#newsletter-subscribers]
 
@@ -106,16 +106,16 @@ Chaque panneau garde sa période dans l’état du composant. `RangePicker` la c
 />
 ```
 
-La grille demande chaque page au serveur, comme la liste de `/admin/users` : `getUsers` recherche, filtre par utilisateur, rôle, statut et jour d’inscription, et trie tous les comptes, les plus récents d’abord, si bien qu’une recherche trouve aussi un compte absent de la première page. Le loader précharge la première page, <RepositoryFact name="adminPreviewPageSize" /> utilisateurs. La colonne **Rôle** nomme chaque rôle comme la liste des utilisateurs, et la colonne **Inscription** est le `created_at` du compte. **Afficher tous les utilisateurs** renvoie vers `/admin/users`.
+La grille demande chaque page au serveur, comme la liste de `/admin/users` : `getUsers` recherche, filtre par utilisateur, rôle, statut et jour d’inscription, et trie tous les comptes, les plus récents d’abord, si bien qu’une recherche trouve aussi un compte absent de la première page. Le loader précharge la première page, <RepositoryFact name="adminPreviewPageSize" /> utilisateurs. La colonne **Rôle** nomme chaque rôle comme la liste des utilisateurs, et la colonne **Inscription** est le `created_at` du compte. **Afficher tous les utilisateurs** renvoie vers `/admin/users`.
 
 ## Uniquement des données réelles [#real-data-only]
 
-Chaque chiffre et chaque ligne qu’affiche l’administration est lu dans D1 par un cas d’usage de module protégé par `authorized(...)`. La règle de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` y veille : `bun run check` échoue lorsqu’un fichier de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` déclare :
+Chaque chiffre et chaque ligne qu’affiche l’administration est lu dans D1 par un cas d’usage de module protégé par `authorized(...)`. La règle de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` y veille : `bun run check` échoue lorsqu’un fichier de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` déclare :
 
-- une liste de deux nombres ou plus, c’est-à-dire une série codée en dur ;
-- une liste de deux enregistrements ou plus qui portent un nombre, autre que leur position de tri (`order`) ;
-- une adresse e-mail, une date ISO ou un tracé SVG dessiné à partir de nombres ;
-- une constante dont le nom évoque des données de démonstration, factices, fictives, lorem, simulées ou d’exemple, ou une constante en majuscules qui désigne un espace réservé ;
+- une liste de deux nombres ou plus, c’est-à-dire une série codée en dur ;
+- une liste de deux enregistrements ou plus qui portent un nombre, autre que leur position de tri (`order`) ;
+- une adresse e-mail, une date ISO ou un tracé SVG dessiné à partir de nombres ;
+- une constante dont le nom évoque des données de démonstration, factices, fictives, lorem, simulées ou d’exemple, ou une constante en majuscules dont le nom désigne une valeur provisoire ;
 - une statistique du tableau de bord dont le `useValue` ne lit aucune requête avec `useSuspenseQuery` ou `useQuery`.
 
 Les tests construisent leurs propres lignes, la règle est donc désactivée pour eux. `src/__test__/admin-data-lint-plugin.test.ts` liste ce qu’elle accepte et ce qu’elle rejette. Un écran dont les données n’ont pas encore de source n’est pas construit avant que la source existe.

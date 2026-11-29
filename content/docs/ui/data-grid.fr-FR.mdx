@@ -1,10 +1,10 @@
 ---
 title: "Grille de données"
-description: "Le composant de tableau : recherche, filtres par type de colonne, tri, une disposition que chaque administrateur peut réorganiser et conserver, sélection, lignes réordonnées par glisser-déposer, un menu d’actions par ligne, export CSV, et données côté client ou serveur."
+description: "Le composant de tableau : recherche, filtres par type de colonne, tri, une disposition que chaque administrateur peut réorganiser et conserver, sélection, lignes réordonnées par glisser-déposer, un menu d’actions par ligne, export CSV, et données côté client ou serveur."
 metaDescription: "Le tableau de l’administration : recherche, filtres de colonne, tri, disposition enregistrée, sélection, glisser-déposer, actions par ligne, export CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table v9 à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur.
+`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) est le composant de tableau. Il construit une instance TanStack Table v9 à partir des fonctionnalités de `src/integrations/tanstack-table/table.features.ts` et l’affiche avec les primitives de tableau shadcn et des contrôles React Aria. Une page lui donne ses colonnes et soit ses lignes, soit une query ; tout le reste, de la barre d’outils à la barre de pagination, se trouve à l’intérieur.
 
 ```tsx
 <DataGrid
@@ -23,17 +23,17 @@ metaDescription: "Le tableau de l’administration : recherche, filtres de colo
 | Prop               | Rôle                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Le jeu de colonnes du `<entity>-columns.tsx` de la page. Chaque ligne a besoin d’un `id` de type chaîne, utilisé comme identifiant de ligne             |
-| `id`               | Nomme la grille : la clé de sa disposition enregistrée dans le navigateur et le début du nom de son fichier CSV                                         |
+| `id`               | Nomme la grille : la clé de sa disposition enregistrée dans le navigateur et le début du nom de son fichier CSV                                         |
 | `label`            | Le nom accessible du tableau, en général le titre de la page                                                                                            |
 | `data`             | Des lignes en mémoire, pour une grille qui recherche, filtre, trie et pagine côté client                                                                |
-| `query`            | Mode serveur : une fonction de la demande de la grille qui renvoie des options de query résolues en `{ rows, total }`                                   |
-| `search`           | Le libellé et le texte indicatif du champ de recherche ; sans lui, la grille n’a pas de recherche                                                       |
+| `query`            | Mode serveur : une fonction de la demande de la grille qui renvoie des options de query résolues en `{ rows, total }`                                   |
+| `search`           | Le libellé et le texte indicatif du champ de recherche ; sans lui, la grille n’a pas de recherche                                                       |
 | `empty`            | Ce que dit la grille tant qu’elle n’a aucune ligne et qu’aucune recherche ni aucun filtre n’est défini                                                  |
 | `emptyDescription` | Une phrase sous ce titre qui dit comment arrive la première ligne                                                                                       |
 | `selectable`       | Ajoute une colonne de cases à cocher et la barre de sélection                                                                                           |
 | `bulkActions`      | Une fonction des lignes sélectionnées qui affiche d’autres boutons dans la barre de sélection                                                           |
 | `rowActions`       | Un composant qui reçoit chaque `row` et la termine par son menu ⋯, dans une colonne épinglée à droite                                                   |
-| `onReorder`        | Ajoute une poignée à chaque ligne ; reçoit la ligne déplacée et le nombre de places dont elle a bougé, comme décrit dans [Ordre des lignes](#row-order) |
+| `onReorder`        | Ajoute une poignée à chaque ligne ; reçoit la ligne déplacée et le nombre de places dont elle a bougé, comme décrit dans [Ordre des lignes](#row-order) |
 
 ## Colonnes
 
@@ -54,35 +54,35 @@ columnHelper.accessor("status", {
 })
 ```
 
-`meta` est ce que la grille lit d’une colonne :
+`meta` est ce que la grille lit d’une colonne :
 
 | Clé      | Effet                                                                                                                                                              |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `filter` | Le filtre de la colonne : son `kind` et, pour un choix, les `options` sous la forme `{ label, value }`                                                             |
+| `filter` | Le filtre de la colonne : son `kind` et, pour un choix, les `options` sous la forme `{ label, value }`                                                             |
 | `hidden` | Masquée jusqu’à ce que l’administrateur l’affiche depuis le menu Colonnes                                                                                          |
 | `pinned` | Épinglée côté `start` ou côté `end` jusqu’à ce que l’administrateur la détache                                                                                     |
 | `export` | Le texte que reçoit le CSV pour une ligne. Sans lui, le CSV reprend les chaînes et les nombres tels quels, les dates en instants ISO, et laisse vide tout le reste |
 | `align`  | `end` aligne l’en-tête et les cellules à droite avec des chiffres tabulaires, pour les montants et les nombres                                                     |
 
-`size` est la largeur de départ de la colonne en pixels. Une colonne est triable sauf si elle définit `enableSorting: false` ; en mode serveur, seules les colonnes selon lesquelles le schéma Zod du module peut trier devraient être triables.
+`size` est la largeur de départ de la colonne en pixels. Une colonne est triable sauf si elle définit `enableSorting: false` ; en mode serveur, seules les colonnes selon lesquelles le schéma Zod du module peut trier devraient être triables.
 
 ## Filtres [#filters]
 
-Les types de filtre sont <RepositoryFact name="dataGridFilterKinds" />. Chacun a son propre éditeur, ouvert depuis le bouton Filtrer de la barre d’outils ou depuis la puce du filtre :
+Les types de filtre sont <RepositoryFact name="dataGridFilterKinds" />. Chacun a son propre éditeur, ouvert depuis le bouton Filtrer de la barre d’outils ou depuis la puce du filtre :
 
 | Type          | Éditeur                                                                                                              | Valeur                          |
 | ------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | `text`        | Un champ de texte, appliqué dès que la saisie marque une pause de <RepositoryFact name="dataGridTypingDelayMs" /> ms | Le texte sans espaces superflus |
-| `select`      | Une liste d’options ; choisir à nouveau l’option choisie la retire                                                   | Une `value`                     |
-| `multiSelect` | Une liste d’options, plusieurs à la fois ; une longue liste reçoit un champ de recherche                             | Un tableau de `value`           |
+| `select`      | Une liste d’options ; choisir à nouveau l’option choisie la retire                                                   | Une `value`                     |
+| `multiSelect` | Une liste d’options, plusieurs à la fois ; une longue liste reçoit un champ de recherche                             | Un tableau de `value`           |
 | `numberRange` | Deux champs numériques, au moins et au plus, chacun pouvant rester vide                                              | `{ min?, max? }`                |
-| `dateRange`   | N’importe quels jours d’un calendrier, ou un préréglage : <RepositoryFact name="dataGridDatePresets" />              | `{ from?, to? }` en ms          |
+| `dateRange`   | N’importe quels jours d’un calendrier, ou un préréglage : <RepositoryFact name="dataGridDatePresets" />              | `{ from?, to? }` en ms          |
 
-Les jours sont convertis en instants dans le fuseau horaire de l’administrateur, du début du premier jour à la dernière milliseconde du dernier, si bien que le serveur compare de simples instants. Chaque filtre actif apparaît sous forme de puce dans la barre d’outils, à côté du bouton Filtrer, dès qu’il est défini, si bien que les puces et les résultats changent pendant que le filtre reste ouvert. Une puce porte un court résumé, comme au moins 40, Payée ou Remboursée, ou 3 sélectionnées ; son × le retire et Retirer les filtres les retire tous. Modifier la recherche, un filtre ou le tri ramène à la première page et vide la sélection.
+Les jours sont convertis en instants dans le fuseau horaire de l’administrateur, du début du premier jour à la dernière milliseconde du dernier, si bien que le serveur compare de simples instants. Chaque filtre actif apparaît sous forme de puce dans la barre d’outils, à côté du bouton Filtrer, dès qu’il est défini, si bien que les puces et les résultats changent pendant que le filtre reste ouvert. Une puce porte un court résumé, comme au moins 40, Payée ou Remboursée, ou 3 sélectionnées ; son × le retire et Retirer les filtres les retire tous. Modifier la recherche, un filtre ou le tri ramène à la première page et vide la sélection.
 
 ## Mode serveur
 
-Avec `query`, la grille pagine, trie, recherche et filtre sur le serveur. Elle appelle `query` avec :
+Avec `query`, la grille pagine, trie, recherche et filtre sur le serveur. Elle appelle `query` avec :
 
 ```ts
 interface DataGridRequest {
@@ -94,49 +94,49 @@ interface DataGridRequest {
 }
 ```
 
-`filters` contient l’identifiant de chaque colonne filtrée avec sa valeur. La route valide la demande avec le schéma Zod du module avant qu’elle n’atteigne la fonction serveur, comme le fait `/admin/orders` avec `orderZodSchemas.getOrders.parse(request)`. Jusqu’à l’arrivée de la première page, la grille affiche des lignes squelettes ; pendant le chargement d’une page suivante, elle garde les lignes précédentes estompées, marque le tableau comme occupé et désactive la pagination. Les erreurs de query remontent jusqu’à l’error boundary de la route.
+`filters` contient l’identifiant de chaque colonne filtrée avec sa valeur. La route valide la demande avec le schéma Zod du module avant qu’elle n’atteigne la fonction serveur, comme le fait `/admin/orders` avec `orderZodSchemas.getOrders.parse(request)`. Jusqu’à l’arrivée de la première page, la grille affiche des lignes squelettes ; pendant le chargement d’une page suivante, elle garde les lignes précédentes estompées, marque le tableau comme occupé et désactive la pagination. Les erreurs de query remontent jusqu’à l’error boundary de la route.
 
 ## Disposition
 
-L’administrateur réorganise la grille, et le navigateur la conserve sous l’`id` de la grille dans `localStorage` (`src/hooks/use-data-grid-preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut. Lorsque le navigateur refuse le stockage, la disposition dure le temps de la visite.
+L’administrateur réorganise la grille, et le navigateur la conserve sous l’`id` de la grille dans `localStorage` (`src/hooks/use-data-grid-preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut. Lorsque le navigateur refuse le stockage, la disposition dure le temps de la visite.
 
 - **Menu Colonnes.** Affiche et masque chaque colonne qui peut être masquée.
 - **Menu de colonne.** Le bouton ⋮ de chaque en-tête trie par ordre croissant ou décroissant, efface le tri, épingle la colonne à gauche ou à droite, la détache, la déplace d’une place vers la gauche ou la droite de son côté, et la masque.
 - **Glisser.** Un en-tête glissé sur un autre en-tête du même côté prend sa place.
-- **Redimensionner.** Le bord d’un en-tête se fait glisser pour redimensionner ; c’est aussi un séparateur que les touches fléchées élargissent ou rétrécissent, et un double clic rétablit la largeur de départ.
-- **Tri.** Appuyer sur un en-tête trie selon cette colonne ; avec Maj, la colonne s’ajoute au tri, jusqu’à <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes, numérotées dans l’en-tête.
+- **Redimensionner.** Le bord d’un en-tête se fait glisser pour redimensionner ; c’est aussi un séparateur que les touches fléchées élargissent ou rétrécissent, et un double clic rétablit la largeur de départ.
+- **Tri.** Appuyer sur un en-tête trie selon cette colonne ; avec Maj, la colonne s’ajoute au tri, jusqu’à <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes, numérotées dans l’en-tête.
 - **Densité.** Lignes aérées ou compactes.
 - **Taille de page.** <RepositoryFact name="dataGridPageSizes" /> lignes par page. Une grille commence à `defaultPageSize`, <RepositoryFact name="defaultPageSize" /> sauf si elle en passe une autre, comme les utilisateurs les plus récents du tableau de bord, jusqu’à ce que l’administrateur choisisse une taille, que la grille retient.
 
-La grille est une seule carte : la barre d’outils en haut, le tableau, et la pagination en bas, séparés par des filets. La barre d’outils a deux lignes : la recherche et les commandes d’affichage sur la première, puis, en dessous, le bouton Filtrer et les puces des filtres actifs sur la seconde. Chaque contrôle de la barre d’outils et chaque puce de filtre ont la même hauteur ; les en-têtes sont en casse de phrase, à la taille spec sur une bande atténuée, les cellules à la taille body, et la dernière colonne de données prend toute la largeur restante tandis que la colonne des actions garde la sienne. Dans chaque liste de la grille, l’option sous le pointeur est mise en évidence comme celle où se trouve le clavier. Le champ de recherche occupe la largeur libre de la barre d’outils, si bien que son texte indicatif n’est jamais coupé. Un en-tête tient sur une seule ligne et ne se coupe jamais au milieu d’un mot : la largeur initiale de chaque colonne contient son en-tête, avec les flèches de tri et le menu de colonne, dans chaque locale, et `e2e/specs/text-layout.spec.ts` échoue quand le libellé d’un en-tête déborde de sa cellule dans une grille de l’administration, quelle qu’elle soit. Dans une grille de moins de 64rem, Colonnes, Exporter en CSV et Réinitialiser la disposition n’affichent que leur icône, ce qui laisse sa place à la recherche.
+La grille est une seule carte : la barre d’outils en haut, le tableau, et la pagination en bas, séparés par des filets. La barre d’outils a deux lignes : la recherche et les commandes d’affichage sur la première, puis, en dessous, le bouton Filtrer et les puces des filtres actifs sur la seconde. Chaque contrôle de la barre d’outils et chaque puce de filtre ont la même hauteur ; les en-têtes sont en casse de phrase, à la taille spec sur une bande atténuée, les cellules à la taille body, et la dernière colonne de données prend toute la largeur restante tandis que la colonne des actions garde la sienne. Dans chaque liste de la grille, l’option sous le pointeur est mise en évidence comme celle où se trouve le clavier. Le champ de recherche occupe la largeur libre de la barre d’outils, si bien que son texte indicatif n’est jamais coupé. Un en-tête tient sur une seule ligne et ne se coupe jamais au milieu d’un mot : la largeur initiale de chaque colonne contient son en-tête, avec les flèches de tri et le menu de colonne, dans chaque locale, et `e2e/specs/text-layout.spec.ts` échoue quand le libellé d’un en-tête déborde de sa cellule dans une grille de l’administration, quelle qu’elle soit. Dans une grille de moins de 64rem, Colonnes, Exporter en CSV et Réinitialiser la disposition n’affichent que leur icône, ce qui laisse sa place à la recherche.
 
-La ligne d’en-tête reste visible pendant que les lignes défilent dans la grille, et les colonnes épinglées restent visibles pendant que la grille défile horizontalement ; c’est ainsi qu’un téléphone affiche un tableau large. Une ombre du côté où d’autres colonnes sont hors de vue, et sur le bord des colonnes épinglées dès que d’autres passent dessous, indique que la grille défile (`.grid-scroller` dans `globals.css`).
+La ligne d’en-tête reste visible pendant que les lignes défilent dans la grille, et les colonnes épinglées restent visibles pendant que la grille défile horizontalement ; c’est ainsi qu’un téléphone affiche un tableau large. Une ombre du côté où d’autres colonnes sont hors de vue, et sur le bord des colonnes épinglées dès que d’autres passent dessous, indique que la grille défile (`.grid-scroller` dans `globals.css`).
 
-La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite.
+La colonne des actions de ligne fait <RepositoryFact name="dataGridActionsSize" /> pixels de large et contient un seul bouton ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), qui ouvre les actions de la ligne sous forme de menu : d’abord les actions courantes, puis, après un séparateur, les actions destructrices, qui demandent une confirmation dans une boîte de dialogue d’alerte. Toutes les grilles de l’administration et toutes les listes réordonnables, comme le programme, terminent leurs lignes par ce bouton, jamais par une rangée d’icônes. La colonne n’a pas de menu de colonne : elle ne se trie pas, ne se masque pas, ne se déplace pas, ne se redimensionne pas et n’apparaît pas dans le CSV, et elle reste la dernière à droite.
 
 ## Ordre des lignes [#row-order]
 
-Avec `onReorder`, la grille commence par une colonne étroite de poignées, après les cases à cocher quand elle en a. Une poignée est une icône de préhension atténuée :
+Avec `onReorder`, la grille commence par une colonne étroite de poignées, après les cases à cocher quand elle en a. Une poignée est une icône de préhension atténuée :
 
 - **Glisser.** Une ligne qu’on fait glisser par sa poignée se déplace parmi les autres à mesure que le pointeur passe dessus, et la déposer enregistre sa nouvelle place. Échap, ou un dépôt en dehors des lignes, la remet à sa place.
 - **Clavier.** Quand une poignée a le focus, les flèches haut et bas déplacent la ligne d’une place. Un déplacement au-delà de la première ou de la dernière ligne de la page ouvre la page sur laquelle passe la ligne et y place le focus sur sa poignée.
-- **Enregistrement.** `onReorder` reçoit la ligne et le nombre de places dont elle a bougé, négatif vers le haut, pour que le serveur la déplace depuis la place qu’elle occupe alors dans l’ordre enregistré, d’une page à l’autre s’il le faut, et qu’une ligne ajoutée ou supprimée ailleurs entre-temps par un autre administrateur ne change pas l’endroit où elle arrive. Le nouvel ordre s’affiche aussitôt et reste en place pendant que les déplacements s’enregistrent, l’un après l’autre, jusqu’à l’arrivée des lignes actualisées ; quand la promesse que renvoie `onReorder` est rejetée, les lignes reviennent en arrière. `/admin/courses` passe `moveCourse` avec un `scope` de mutation, pour que les déplacements s’enregistrent dans l’ordre où ils ont été faits.
+- **Enregistrement.** `onReorder` reçoit la ligne et le nombre de places dont elle a bougé, négatif vers le haut, pour que le serveur la déplace depuis la place qu’elle occupe alors dans l’ordre enregistré, d’une page à l’autre s’il le faut, et qu’une ligne ajoutée ou supprimée ailleurs entre-temps par un autre administrateur ne change pas l’endroit où elle arrive. Le nouvel ordre s’affiche aussitôt et reste en place pendant que les déplacements s’enregistrent, l’un après l’autre, jusqu’à l’arrivée des lignes actualisées ; quand la promesse que renvoie `onReorder` est rejetée, les lignes reviennent en arrière. `/admin/courses` passe `moveCourse` avec un `scope` de mutation, pour que les déplacements s’enregistrent dans l’ordre où ils ont été faits.
 - **Désactivation.** Tant que les lignes sont triées, filtrées ou issues d’une recherche, la place d’une ligne à l’écran n’est pas sa place dans l’ordre enregistré, si bien que les poignées sont désactivées.
 
-Chaque déplacement est annoncé dans la région live, par exemple « Ligne déplacée en position 3 sur 12. »
+Chaque déplacement est annoncé dans la région live, par exemple « Ligne déplacée en position 3 sur 12. »
 
 ## Sélection et export
 
-Avec `selectable`, une case à cocher sélectionne une ligne et celle de l’en-tête sélectionne la page. Une barre flotte alors en bas de la fenêtre avec le nombre, Exporter la sélection, les `bulkActions` de la page et Annuler la sélection. Toutes les grilles de l’administration qui listent des enregistrements sont sélectionnables : cours, produits de Polar, commandes, clients, utilisateurs, invitations, abonnés à la newsletter et commandes sans licence ; seules les tables de comptage du tableau de bord et les numéros de la newsletter ne le sont pas. `/admin/courses` ajoute **Supprimer** pour les cours sélectionnés ; les autres grilles exportent la sélection, car leurs enregistrements n’ont aucune action qui s’applique à plusieurs à la fois.
+Avec `selectable`, une case à cocher sélectionne une ligne et celle de l’en-tête sélectionne la page. Une barre flotte alors en bas de la fenêtre avec le nombre, Exporter la sélection, les `bulkActions` de la page et Annuler la sélection. Toutes les grilles de l’administration qui listent des enregistrements sont sélectionnables : cours, produits de Polar, commandes, clients, utilisateurs, invitations, abonnés à la newsletter et commandes sans licence ; seules les tables de comptage du tableau de bord et les numéros de la newsletter ne le sont pas. `/admin/courses` ajoute **Supprimer** pour les cours sélectionnés ; les autres grilles exportent la sélection, car leurs enregistrements n’ont aucune action qui s’applique à plusieurs à la fois.
 
-Exporter en CSV télécharge chaque ligne que trouvent la recherche et les filtres, pas seulement la page affichée : côté serveur, l’export demande des pages de <RepositoryFact name="dataGridExportPageSize" /> lignes jusqu’à les avoir toutes. Le fichier contient les colonnes visibles dans leur ordre, commence par une marque d’ordre des octets pour que les tableurs le lisent en UTF-8, et place un `'` devant toute cellule qui commencerait une formule. `src/lib/csv.ts` l’écrit.
+Exporter en CSV télécharge chaque ligne que trouvent la recherche et les filtres, pas seulement la page affichée : côté serveur, l’export demande des pages de <RepositoryFact name="dataGridExportPageSize" /> lignes jusqu’à les avoir toutes. Le fichier contient les colonnes visibles dans leur ordre, commence par une marque d’ordre des octets pour que les tableurs le lisent en UTF-8, et place un `'` devant toute cellule qui commencerait une formule. `src/lib/csv.ts` l’écrit.
 
 ## Accessibilité
 
-- Le tableau porte `label` comme nom et `aria-rowcount` ; chaque ligne porte son `aria-rowindex`, compté sur l’ensemble des pages.
+- Le tableau porte `label` comme nom et `aria-rowcount` ; chaque ligne porte son `aria-rowindex`, compté sur l’ensemble des pages.
 - Les en-têtes triables sont des boutons et portent `aria-sort`.
-- Chaque contrôle fonctionne au clavier : les menus et les listes suivent les touches fléchées et la recherche par saisie de React Aria, Échap les ferme, le redimensionnement utilise les touches fléchées sur le séparateur de l’en-tête, et une ligne se déplace avec les flèches haut et bas sur sa poignée, nommée « Faites glisser ou utilisez les flèches pour changer l’ordre ».
-- Déplacer une colonne ou une ligne, épingler, masquer, trier depuis un menu et réinitialiser la disposition sont annoncés dans une région live polie ; le nombre de résultats et le nombre de lignes sélectionnées sont live aussi.
+- Chaque contrôle fonctionne au clavier : les menus et les listes suivent les touches fléchées et la recherche par saisie de React Aria, Échap les ferme, le redimensionnement utilise les touches fléchées sur le séparateur de l’en-tête, et une ligne se déplace avec les flèches haut et bas sur sa poignée, nommée « Faites glisser ou utilisez les flèches pour changer l’ordre ».
+- Déplacer une colonne ou une ligne, épingler, masquer, trier depuis un menu et réinitialiser la disposition sont annoncés dans une région live polie ; le nombre de résultats et le nombre de lignes sélectionnées sont live aussi.
 
 ## Traductions
 

@@ -3,16 +3,16 @@ title: "Installation"
 description: "Installer les dépendances et générer les fichiers locaux."
 ---
 
-Clonez le dépôt, puis lancez l'installation depuis sa racine avec le lockfile versionné :
+Clonez le dépôt, puis lancez l’installation depuis sa racine avec le lockfile versionné :
 
 ```sh
 bun install --frozen-lockfile
 ```
 
-Le script de cycle de vie `prepare` effectue ensuite les opérations suivantes :
+Le script de cycle de vie `prepare` effectue ensuite les opérations suivantes :
 
-1. Il exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (vérifications de pre-commit, hook de message de commit et hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
-2. Il exécute `scripts/verify-git-hooks.ts`, qui fait échouer l'installation quand Git n'exécuterait pas ce répartiteur et affiche la commande qui le répare.
+1. Il exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (les vérifications de pre-commit, le hook du message de commit et le hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
+2. Il exécute `scripts/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
 3. Il exécute `bun run generate:cn`, qui construit les tables de fusion des classes dans `.source/cn-tables.ts`.
 4. Il exécute `bun run content`, qui génère les collections Fumadocs dans `.source/`.
 
@@ -25,8 +25,8 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-La première commande installe Chromium et WebKit pour Playwright ; la seconde restaure les [skills pour agents](/docs/tooling/agent-skills).
+La première commande installe Chromium et WebKit pour Playwright ; la seconde restaure les [skills pour agents](/docs/tooling/agent-skills).
 
 ## Étape suivante
 
-Configurez vos [variables d'environnement](/docs/getting-started/environment-variables), ou passez directement à la préversion isolée dans [Premier lancement](/docs/getting-started/first-run).
+Configurez vos [variables d’environnement](/docs/getting-started/environment-variables), ou passez directement à la préversion isolée dans [Premier lancement](/docs/getting-started/first-run).

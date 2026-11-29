@@ -8,8 +8,8 @@ description: "Les commandes que vous utilisez au quotidien."
 | Démarrer le serveur de développement                                      | `bun run dev`            |
 | Vérifier le formatage, le lint, les types et les traductions              | `bun run check`          |
 | Exécuter tous les projets Vitest                                          | `bun run test`           |
-| Exécuter le contrôle de couverture                                        | `bun run test:coverage`  |
-| Exécuter le test de fumée dans le navigateur                              | `bun run test:e2e:smoke` |
+| Vérifier le seuil de couverture                                           | `bun run test:coverage`  |
+| Exécuter le smoke test dans le navigateur                                 | `bun run test:e2e:smoke` |
 | Exécuter toutes les specs navigateur dans Chromium                        | `bun run test:e2e:pr`    |
 | Exécuter toutes les specs navigateur dans Chromium et WebKit, comme la CI | `bun run test:e2e`       |
 | Générer une migration                                                     | `bun run db:generate`    |
@@ -17,7 +17,7 @@ description: "Les commandes que vous utilisez au quotidien."
 | Servir le dernier build                                                   | `bun run start`          |
 | Déployer la préversion                                                    | `bun run deploy:preview` |
 
-Avant d'ouvrir une pull request, exécutez la séquence de [Contribuer](/docs/project/contributing), avec les specs qui couvrent votre modification :
+Avant d’ouvrir une pull request, exécutez la séquence de [Contribuer](/docs/project/contributing), avec les specs qui couvrent votre modification :
 
 ```sh
 bun run check
@@ -26,8 +26,8 @@ bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-En local, Playwright recrée la base de données de test avec `db:reset:test`, construit le Worker de test et le démarre à l'adresse qu'indique `PLAYWRIGHT_BASE_URL` (`127.0.0.1:3000` si elle n'est pas définie), sauf si un serveur y répond déjà. Chaque worktree prend son propre port dans la plage à laquelle le build de test fait confiance, et l'exécution s'arrête quand le serveur de son port appartient à un autre worktree : voir [Lancer la suite à côté d'autres worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
+En local, Playwright recrée la base de données de test avec `db:reset:test`, construit le Worker de test et le démarre à l’adresse qu’indique `PLAYWRIGHT_BASE_URL` (`127.0.0.1:3000` si elle n’est pas définie), sauf si un serveur y répond déjà. Chaque worktree prend son propre port dans la plage à laquelle le build de test fait confiance, et l’exécution s’arrête quand le serveur de son port appartient à un autre worktree : voir [Lancer la suite à côté d’autres worktrees](/docs/tooling/playwright#running-beside-other-worktrees).
 
-Utilisez `bun run test`, et non `bun test`, pour que Vitest s'exécute avec la configuration du projet. Les scripts qui se terminent par un nom d'environnement, comme `db:migrate:preview` ou `deploy:production`, n'agissent que sur cet environnement.
+Utilisez `bun run test`, et non `bun test`, pour que Vitest s’exécute avec la configuration du projet. Les scripts qui se terminent par un nom d’environnement, comme `db:migrate:preview` ou `deploy:production`, n’agissent que sur cet environnement.
 
 Voir [Scripts du projet](/docs/tooling/scripts) pour la liste complète.

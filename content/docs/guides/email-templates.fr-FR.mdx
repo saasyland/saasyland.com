@@ -1,13 +1,13 @@
 ---
-title: "Modèles d'e-mails"
-description: "Écrivez des modèles React Email avec des messages traduits et envoyez-les depuis les cas d'usage via Resend."
+title: "Modèles d’e-mails"
+description: "Écrivez des modèles React Email avec des messages traduits et envoyez-les depuis les cas d’usage via Resend."
 ---
 
-Un e-mail comporte trois parties : un modèle dans `src/presentation/emails/`, un espace de noms de messages dans `messages/<locale>/emails.<name>.json` et le cas d'usage qui charge les messages, affiche le modèle et l'envoie. La page [Resend](/docs/integrations/resend) liste chaque modèle avec le cas d'usage qui l'envoie.
+Un e-mail comporte trois parties : un modèle dans `src/presentation/emails/`, un espace de noms de messages dans `messages/<locale>/emails.<name>.json` et le cas d’usage qui charge les messages, affiche le modèle et l’envoie. La page [Resend](/docs/integrations/resend) liste chaque modèle avec le cas d’usage qui l’envoie.
 
 ## Modèle
 
-Un modèle ne contient que du balisage et exporte son espace de noms. Il traduit avec `createTranslator` de `use-intl`, car il s'affiche hors du contexte React. Chaque modèle s'affiche dans `EmailLayout`, de `src/presentation/emails/email-layout.tsx`, qui fixe une fois pour tous la langue, le texte d'aperçu, Tailwind et le conteneur centré. `src/presentation/emails/verify-email.tsx` :
+Un modèle ne contient que du balisage et exporte son espace de noms. Il traduit avec `createTranslator` de `use-intl`, car il s’affiche hors du contexte React. Chaque modèle s’affiche dans `EmailLayout`, de `src/presentation/emails/email-layout.tsx`, qui fixe une fois pour tous la langue, le texte d’aperçu, Tailwind et le conteneur centré. `src/presentation/emails/verify-email.tsx` :
 
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
@@ -56,7 +56,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 ## Messages
 
-Créez `messages/<locale>/emails.<name>.json` dans toutes les langues. Incluez une clé `subject` ; le cas d'usage la traduit séparément du corps.
+Créez `messages/<locale>/emails.<name>.json` dans toutes les langues. Incluez une clé `subject` ; le cas d’usage la traduit séparément du corps.
 
 ```json title="messages/en-US/emails.verify-email.json"
 {
@@ -71,11 +71,11 @@ Créez `messages/<locale>/emails.<name>.json` dans toutes les langues. Incluez u
 }
 ```
 
-Les routes ne préchargent jamais les espaces de noms d'e-mails ; le cas d'usage qui envoie le message les charge sur le serveur.
+Les routes ne préchargent jamais les espaces de noms d’e-mails ; le cas d’usage qui envoie le message les charge sur le serveur.
 
 ## Envoi
 
-Le cas d'usage tire la langue de l'URL de callback qu'il reçoit, vérifie la limite par destinataire, charge les messages, construit des liens absolus avec `localizePathname` et appelle `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts` :
+Le cas d’usage tire la langue de l’URL de callback qu’il reçoit, vérifie la limite par destinataire, charge les messages, construit des liens absolus avec `localizePathname` et appelle `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts` :
 
 ```ts title="src/modules/verification/use-cases/send-verify-email.ts"
 export const sendVerifyEmail = async ({
@@ -109,26 +109,26 @@ export const sendVerifyEmail = async ({
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) envoie via Resend depuis `RESEND_EMAIL_FROM` sauf si `from` est fourni, transmet la clé d'idempotence pour qu'une nouvelle tentative n'envoie jamais deux fois, et lève une erreur lorsque Resend en renvoie une.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) envoie via Resend depuis `RESEND_EMAIL_FROM` sauf si `from` est fourni, transmet la clé d’idempotence pour qu’une nouvelle tentative n’envoie jamais deux fois, et lève une erreur lorsque Resend en renvoie une.
 
-L’e-mail de vérification prend une clé neuve à chaque envoi, `crypto.randomUUID()`, comme les e-mails de compte existant et de mot de passe modifié : Better Auth signe ses jetons de vérification avec des horodatages à la seconde, donc une inscription et une connexion dans la même seconde portent le même jeton, et Resend traiterait le second e-mail comme une nouvelle tentative du premier.
+L’e-mail de vérification prend une clé neuve à chaque envoi, `crypto.randomUUID()`, comme les e-mails de compte existant et de mot de passe modifié : Better Auth signe ses jetons de vérification avec des horodatages à la seconde, donc une inscription et une connexion dans la même seconde portent le même jeton, et Resend traiterait le second e-mail comme une nouvelle tentative du premier.
 
 ## Qui envoie quoi
 
-- Les hooks Better Auth de `src/integrations/better-auth/auth.server.ts` appellent directement les cas d'usage : `sendVerifyEmail` pour `emailVerification.sendVerificationEmail` et les inscriptions répétées de comptes non vérifiés, `sendExistingAccountEmail` pour les inscriptions répétées de comptes vérifiés, `sendResetPasswordEmail` pour `emailAndPassword.sendResetPassword`, `sendPasswordChangedEmail` pour `emailAndPassword.onPasswordReset`, `sendChangeEmailConfirmationEmail` pour `user.changeEmail` et `sendDeleteAccountEmail` pour `user.deleteUser.sendDeleteAccountVerification`.
-- Les requêtes Better Auth arrivent sur `/api/auth` sans préfixe de langue : les hooks déterminent donc la langue de l'e-mail à partir du `callbackURL` du parcours, un chemin de page localisé, avec `extractLocaleFromCallbackURL` ou `extractLocaleFromPath` de `src/integrations/use-intl/i18n.paths.ts`. L'anglais sert de langue de repli.
-- Les cas d'usage de la newsletter envoient eux-mêmes les e-mails de confirmation et de notification, par exemple `subscribeToNewsletter`.
-- Le handler de webhook `onOrderPaid` de la fonctionnalité des licences appelle `sendPurchaseConfirmationEmail` après avoir accordé la licence. L'e-mail tire sa langue du `metadata.locale` de la commande, ses liens de l'hôte qui a reçu le webhook et son jeton d'idempotence de l'identifiant de la commande Polar, et un envoi en échec fait échouer le handler afin que Polar réessaie.
-- Lorsqu'une commande de licence payée ne correspond à aucun compte, `onOrderPaid` n'accorde rien et appelle `sendUnmatchedOrderAlert`, qui prévient le propriétaire du site en anglais.
-- `recordWithdrawal`, qu'appelle `submitWithdrawal`, envoie l'accusé de réception d'une déclaration de rétractation dans la langue de la page d'où elle a été envoyée, et la notification de rétractation au propriétaire du site en anglais. Un envoi en échec est journalisé et ne fait pas échouer la déclaration.
+- Les hooks Better Auth de `src/integrations/better-auth/auth.server.ts` appellent directement les cas d’usage : `sendVerifyEmail` pour `emailVerification.sendVerificationEmail` et les inscriptions répétées de comptes non vérifiés, `sendExistingAccountEmail` pour les inscriptions répétées de comptes vérifiés, `sendResetPasswordEmail` pour `emailAndPassword.sendResetPassword`, `sendPasswordChangedEmail` pour `emailAndPassword.onPasswordReset`, `sendChangeEmailConfirmationEmail` pour `user.changeEmail` et `sendDeleteAccountEmail` pour `user.deleteUser.sendDeleteAccountVerification`.
+- Les requêtes Better Auth arrivent sur `/api/auth` sans préfixe de langue : les hooks déterminent donc la langue de l’e-mail à partir du `callbackURL` du parcours, un chemin de page localisé, avec `extractLocaleFromCallbackURL` ou `extractLocaleFromPath` de `src/integrations/use-intl/i18n.paths.ts`. L’anglais sert de langue de repli.
+- Les cas d’usage de la newsletter envoient eux-mêmes les e-mails de confirmation et de notification, par exemple `subscribeToNewsletter`.
+- Le handler de webhook `onOrderPaid` de la fonctionnalité des licences appelle `sendPurchaseConfirmationEmail` après avoir accordé la licence. L’e-mail tire sa langue du `metadata.locale` de la commande, ses liens de l’hôte qui a reçu le webhook et son jeton d’idempotence de l’identifiant de la commande Polar, et un envoi en échec fait échouer le handler afin que Polar réessaie.
+- Lorsqu’une commande de licence payée ne correspond à aucun compte, `onOrderPaid` n’accorde rien et appelle `sendUnmatchedOrderAlert`, qui prévient le propriétaire du site en anglais.
+- `recordWithdrawal`, qu’appelle `submitWithdrawal`, envoie l’accusé de réception d’une déclaration de rétractation dans la langue de la page d’où elle a été envoyée, et la notification de rétractation au propriétaire du site en anglais. Un envoi en échec est journalisé et ne fait pas échouer la déclaration.
 - `createInvitation` et `resendInvitation` appellent `sendInvitationEmail` avec la langue choisie par l’administrateur, enregistrée sur l’invitation. Son jeton d’idempotence est le jeton du lien, si bien que chaque nouveau lien est un nouvel e-mail, et au-delà de la limite par destinataire l’envoi échoue avec `TOO_MANY_REQUESTS` au lieu d’ignorer l’e-mail.
-- `sendVerifyEmail`, `sendResetPasswordEmail`, `sendExistingAccountEmail` et `subscribeToNewsletter` appellent `withinRecipientRateLimit` (`src/lib/rate-limit.ts`) avant l'envoi : au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails d'un même type par adresse et par heure, avec pour clé un hachage SHA-256 de l'adresse. Au-delà de la limite, ils journalisent un avertissement et n'envoient rien. Ajoutez la même vérification à tout e-mail qu'un visiteur peut déclencher sans compte.
+- `sendVerifyEmail`, `sendResetPasswordEmail`, `sendExistingAccountEmail` et `subscribeToNewsletter` appellent `withinRecipientRateLimit` (`src/lib/rate-limit.ts`) avant l’envoi : au plus <RepositoryFact name="recipientEmailsPerHour" /> e-mails d’un même type par adresse et par heure, avec pour clé un hachage SHA-256 de l’adresse. Au-delà de la limite, ils journalisent un avertissement et n’envoient rien. Ajoutez la même vérification à tout e-mail qu’un visiteur peut déclencher sans compte.
 
 ## Ajouter un e-mail
 
 1. Ajoutez le modèle dans `src/presentation/emails/<name>.tsx` avec son `<NAME>_NAMESPACE` exporté.
 2. Ajoutez `messages/<locale>/emails.<name>.json` dans toutes les langues.
-3. Nommez son objet dans la constante `<MODULE>_EMAIL_PURPOSE` du `<module>.constants.ts` du module expéditeur, que `email-purposes.test.ts` confronte aux objets de tous les autres modules, et envoyez-le depuis le cas d'usage propriétaire de l'action, en passant `idempotency: { purpose, token }` avec le jeton ou l'identifiant de l'enregistrement déclencheur.
-4. Testez le modèle dans `src/presentation/emails/__test__/` et le cas d'usage avec `sendEmail` simulé.
+3. Nommez son objet dans la constante `<MODULE>_EMAIL_PURPOSE` du `<module>.constants.ts` du module expéditeur, que `email-purposes.test.ts` confronte aux objets de tous les autres modules, et envoyez-le depuis le cas d’usage propriétaire de l’action, en passant `idempotency: { purpose, token }` avec le jeton ou l’identifiant de l’enregistrement déclencheur.
+4. Testez le modèle dans `src/presentation/emails/__test__/` et le cas d’usage avec `sendEmail` simulé.
 
-Identifiants Resend : `RESEND_API_KEY` et `RESEND_EMAIL_FROM`. Les tests ne contactent jamais Resend.
+Identifiants Resend : `RESEND_API_KEY` et `RESEND_EMAIL_FROM`. Les tests ne contactent jamais Resend.

@@ -1,51 +1,51 @@
 ---
 title: "Configurer Polar"
-description: "Les organisations, le jeton, les produits, les clés de licence, la case de consentement, la langue du paiement, le comportement fiscal, les hôtes d'intégration et les webhooks Polar qu'attend le code, la façon dont le paiement fixe les prix régionaux, et comment polar:verify les vérifie."
+description: "Les organisations, le jeton, les produits, les clés de licence, la case de consentement, la langue du paiement, le comportement fiscal, les hôtes d’intégration et les webhooks Polar qu’attend le code, la façon dont le paiement fixe les prix régionaux, et comment polar:verify les vérifie."
 metaDescription: "Organisations, jeton, produits, clés de licence, réglages de paiement et webhooks Polar qu’attend le code, plus les prix régionaux et polar:verify."
 ---
 
 <LegalNotice />
 
-Polar vend les trois offres aux prix qu'envoie le paiement, émet leurs clés de licence et facture la taxe. Le code attend une configuration précise dans Polar, et Polar ne vous prévient pas quand les deux divergent : un produit sans avantage de clé de licence encaisse quand même le paiement, mais n'émet aucune clé. `bun run polar:verify:<environment>` compare Polar au code, et les scripts de déploiement l'exécutent avant chaque déploiement manuel.
+Polar vend les trois forfaits aux prix indiqués au moment du paiement, émet leurs clés de licence et perçoit les taxes. Le code attend une configuration précise dans Polar, et Polar ne vous prévient pas quand les deux divergent : un produit sans avantage de clé de licence encaisse quand même le paiement, mais n’émet aucune clé. `bun run polar:verify:<environment>` compare Polar au code, et les scripts de déploiement l’exécutent avant chaque déploiement manuel.
 
 ## Production et sandbox
 
-Polar exploite deux services distincts. La production (`polar.sh`, API `api.polar.sh`) débite de vraies cartes ; la sandbox (`sandbox.polar.sh`, API `sandbox-api.polar.sh`) n'accepte que des cartes de test. Ils ne partagent rien : un compte, une organisation, un jeton, un produit, une remise ou un webhook n'existe que dans un seul des deux services. Inscrivez-vous donc séparément sur `sandbox.polar.sh` et configurez chaque service indépendamment.
+Polar exploite deux services distincts. La production (`polar.sh`, API `api.polar.sh`) débite de vraies cartes ; la sandbox (`sandbox.polar.sh`, API `sandbox-api.polar.sh`) n’accepte que des cartes de test. Ils ne partagent rien : un compte, une organisation, un jeton, un produit, une remise ou un webhook n’existe que dans un seul des deux services. Inscrivez-vous donc séparément sur `sandbox.polar.sh` et configurez chaque service indépendamment.
 
-| Fichier d'environnement | `POLAR_SERVER` | Organisation Polar |
+| Fichier d’environnement | `POLAR_SERVER` | Organisation Polar |
 | ----------------------- | -------------- | ------------------ |
 | `.env.development`      | `sandbox`      | Sandbox            |
 | `.env.preview`          | `sandbox`      | Sandbox            |
 | `.env.production`       | `production`   | Production         |
 
-Le développement et la préversion peuvent partager une même organisation sandbox, mais son webhook n'atteint que la préversion : il envoie ses événements à l'hôte de préversion, qui écrit dans la base de données D1 de préversion, tandis que `bun run dev` utilise une base locale qui lui est propre. Un achat de test effectué en développement n'accorde donc aucune licence en local ; testez les achats de bout en bout sur la préversion.
+Le développement et la préversion peuvent partager une même organisation sandbox, mais son webhook n’atteint que la préversion : il envoie ses événements à l’hôte de préversion, qui écrit dans la base de données D1 de préversion, tandis que `bun run dev` utilise une base locale qui lui est propre. Un achat de test effectué en développement n’accorde donc aucune licence en local ; testez les achats de bout en bout sur la préversion.
 
-Ne mettez jamais un jeton, un identifiant d'organisation ou un identifiant de produit de production dans `.env.development` ou `.env.preview`. L'API de la sandbox rejette un jeton de production, et avec `POLAR_SERVER=production`, un paiement de test débiterait une vraie carte et accorderait la licence dans la base de données locale ou de préversion. `polar:verify` refuse `POLAR_SERVER=production` pour le développement et la préversion, et `POLAR_SERVER=sandbox` pour la production.
+Ne mettez jamais un jeton, un identifiant d’organisation ou un identifiant de produit de production dans `.env.development` ou `.env.preview`. L’API de la sandbox rejette un jeton de production, et avec `POLAR_SERVER=production`, un paiement de test débiterait une vraie carte et accorderait la licence dans la base de données locale ou de préversion. `polar:verify` refuse `POLAR_SERVER=production` pour le développement et la préversion, et `POLAR_SERVER=sandbox` pour la production.
 
 ## Organisation et jeton
 
-Dans la sandbox, puis en production :
+Dans la sandbox, puis en production :
 
-1. Créez une organisation et copiez son identifiant, depuis les paramètres de l'organisation, dans `POLAR_ORGANIZATION_ID`. Donnez aux deux organisations le slug de `POLAR_ORGANIZATION_SLUG` (`src/integrations/polar/polar.constants.ts`), ou remplacez la valeur de la constante par leur slug : l'[alerte et la liste d'administration des commandes qui ne correspondent à aucun compte](/docs/features/licences#orders-that-match-no-account) relient chaque commande au tableau de bord Polar sous ce slug.
-2. Dans les paramètres de l'organisation, créez un jeton d'accès d'organisation avec ces scopes, et aucun autre, puis copiez-le dans `POLAR_ACCESS_TOKEN`.
+1. Créez une organisation et copiez son identifiant, depuis les paramètres de l’organisation, dans `POLAR_ORGANIZATION_ID`. Donnez aux deux organisations le slug de `POLAR_ORGANIZATION_SLUG` (`src/integrations/polar/polar.constants.ts`), ou remplacez la valeur de la constante par leur slug : l'[alerte et la liste d’administration des commandes qui ne correspondent à aucun compte](/docs/features/licences#orders-that-match-no-account) renvoient chaque commande vers le tableau de bord Polar, sous ce slug.
+2. Dans les paramètres de l’organisation, créez un jeton d’accès d’organisation avec ces scopes, et aucun autre, puis copiez-le dans `POLAR_ACCESS_TOKEN`.
 
 | Scope                     | Requis par                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkouts:write`         | `createCheckout`, qui crée chaque paiement avec le SDK de Polar (`polar.checkouts.create`)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `customer_sessions:write` | Le lien vers le portail client, `/api/auth/customer/portal`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `license_keys:write`      | La lecture d'une clé et de ses activations, l'activation d'une machine et la suppression d'une activation (`deactivateLicense` et l'[API de licence de la CLI](/docs/features/cli-licence-api)), et, pour une mise à niveau, le relèvement de la limite d'activations de la clé et la désactivation de la clé que Polar émet pour la commande de mise à niveau                                                                                                                                                                                 |
-| `orders:read`             | Les handlers de webhooks, qui lisent la commande à l'origine d'une licence et le client actuel d'une commande dont l'événement ne correspond à aucun compte, le prix de mise à niveau, qui lit une commande de licence copiée avant que la copie ne conserve ses montants, la page d'une commande dans l'administration, qui lit la commande et sa facture, `orders:backfill`, qui copie la remise et le pays de facturation de chaque commande, et `orders:backfill-amounts`, qui copie son sous-total, son montant net et la taxe remboursée |
+| `license_keys:write`      | La lecture d’une clé et de ses activations, l’activation d’une machine et la suppression d’une activation (`deactivateLicense` et l'[API de licence de la CLI](/docs/features/cli-licence-api)), et, pour une mise à niveau, le relèvement de la limite d’activations de la clé et la désactivation de la clé que Polar émet pour la commande de mise à niveau                                                                                                                                                                                 |
+| `orders:read`             | Les handlers de webhooks, qui lisent la commande à l’origine d’une licence et le client actuel d’une commande dont l’événement ne correspond à aucun compte, le prix de mise à niveau, qui lit une commande de licence copiée avant que la copie ne conserve ses montants, la page d’une commande dans l’administration, qui lit la commande et sa facture, `orders:backfill`, qui copie la remise et le pays de facturation de chaque commande, et `orders:backfill-amounts`, qui copie son sous-total, son montant net et la taxe remboursée |
 | `organizations:read`      | `polar:verify`, qui lit si la localisation du paiement est activée, le comportement fiscal par défaut et les hôtes qui peuvent intégrer le paiement                                                                                                                                                                                                                                                                                                                                                                                            |
 | `products:read`           | `getPolarProducts`, qui liste les produits sur `/admin/products` et les compte sur le tableau de bord ([Produits](/docs/features/products)), et `polar:verify`                                                                                                                                                                                                                                                                                                                                                                                 |
 | `webhooks:read`           | `polar:verify`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-Un scope d'écriture inclut la lecture : `license_keys:write` couvre donc aussi la lecture des clés. Un jeton d'organisation agit déjà pour sa propre organisation. `polar:verify` envoie tout de même `POLAR_ORGANIZATION_ID` comme paramètre de requête `organization_id`, comme le font la liste des commandes pour une mise à niveau et `getPolarProducts`, si bien que l'identifiant d'une autre organisation se manifeste par des produits manquants. Le Worker déployé garde le jeton envoyé par le dernier `deploy:preview` ou `deploy:production` : un nouveau jeton n'atteint donc le site qu'au prochain déploiement manuel.
+Un scope d’écriture inclut la lecture : `license_keys:write` couvre donc aussi la lecture des clés. Un jeton d’organisation agit déjà pour sa propre organisation. `polar:verify` envoie tout de même `POLAR_ORGANIZATION_ID` comme paramètre de requête `organization_id`, comme le font la liste des commandes pour une mise à niveau et `getPolarProducts`, si bien que l’identifiant d’une autre organisation se manifeste par des produits manquants. Le Worker déployé garde le jeton envoyé par le dernier `deploy:preview` ou `deploy:production` : un nouveau jeton n’atteint donc le site qu’au prochain déploiement manuel.
 
 ## Produits
 
-Créez un produit par offre : un achat unique, et non un abonnement, avec un prix fixe en `DEFAULT_CURRENCY_CODE` (dollars américains) égal à `TIER_PRICES` dans `src/data/license.ts`. Copiez l'identifiant de chaque produit dans la clé correspondante.
+Créez un produit par forfait : un achat unique, et non un abonnement, avec un prix fixe en `DEFAULT_CURRENCY_CODE` (dollars américains) égal à `TIER_PRICES` dans `src/data/license.ts`. Copiez l’identifiant de chaque produit dans la clé correspondante.
 
-| Offre    | Clé                         | Prix                          | Activations par clé                 |
+| Forfait  | Clé                         | Prix                          | Activations par clé                 |
 | -------- | --------------------------- | ----------------------------- | ----------------------------------- |
 | Core     | `POLAR_PRODUCT_ID_CORE`     | <TierPrice tier="core" />     | <ActivationLimit tier="core" />     |
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
@@ -55,40 +55,40 @@ Polar enregistre un prix dans la plus petite unité de la devise, les cents pour
 
 ## Clés de licence
 
-Créez un avantage de type **License Keys** (clés de licence) par offre et rattachez-le uniquement au produit de cette offre :
+Créez un avantage de type **License Keys** (clés de licence) par forfait et rattachez-le uniquement au produit de ce forfait :
 
-- **Activations** : limitées au nombre indiqué dans le tableau ci-dessus, `LICENSE_ACTIVATION_LIMITS` dans `src/modules/license/license.constants.ts`. Permettre aux clients de gérer leurs activations dans Polar est facultatif, car `/app/license` les liste et les supprime lui-même.
-- **Expiration** : aucune. Les clés n'expirent jamais, car l'achat est un paiement unique.
-- **Limite d'utilisation** : aucune.
-- **Préfixe** : au choix ; `polar:verify` ne le vérifie pas.
+- **Activations** : limitées au nombre indiqué dans le tableau ci-dessus, `LICENSE_ACTIVATION_LIMITS` dans `src/modules/license/license.constants.ts`. Permettre aux clients de gérer leurs activations dans Polar est facultatif, car `/app/license` les liste et les supprime lui-même.
+- **Expiration** : aucune. Les clés n’expirent jamais, car l’achat est un paiement unique.
+- **Limite d’utilisation** : aucune.
+- **Préfixe** : au choix ; `polar:verify` ne le vérifie pas.
 
-Chaque produit doit avoir exactement un avantage de clé de licence ; d'autres avantages à côté ne posent pas de problème. Quand Polar accorde l'avantage, le webhook `benefit_grant.created` enregistre la clé sur la licence de l'acheteur.
+Chaque produit doit avoir exactement un avantage de clé de licence ; d’autres avantages à côté ne posent pas de problème. Quand Polar accorde l’avantage, le webhook `benefit_grant.created` enregistre la clé sur la licence de l’acheteur.
 
 ## Case de consentement [#consent-checkbox]
 
-L'acheteur donne son consentement à la fourniture immédiate sur le paiement Polar, et ce champ est le seul endroit où il est demandé (voir [Licences](/docs/features/licences#consent-to-immediate-supply)) ; Polar l'enregistre sur la commande. Créez un champ personnalisé dans l'organisation et rattachez-le aux trois produits :
+L’acheteur donne son consentement à la fourniture immédiate sur la page de paiement de Polar, et ce champ est le seul endroit où il est demandé (voir [Licences](/docs/features/licences#consent-to-immediate-supply)) ; Polar l’enregistre sur la commande. Créez un champ personnalisé dans l’organisation et rattachez-le aux trois produits :
 
-- **Type** : case à cocher.
-- **Slug** : <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` dans `src/modules/license/license.constants.ts`. La commande enregistre la case cochée sous cette clé dans `custom_field_data`.
-- **Libellé** : exactement `WITHDRAWAL_CONSENT_FIELD.label` de `src/lib/polar.ts`, la phrase en anglais construite à partir de `REFUND_TERMS.WITHDRAWAL_DAYS`, qui se termine par un lien Markdown vers la Politique de remboursement de production.
-- **Nom** : au choix ; `WITHDRAWAL_CONSENT_FIELD.name` est celui que suggère le code, et `polar:verify` ne le vérifie pas.
+- **Type** : case à cocher.
+- **Slug** : <RepositoryFact name="licenseWithdrawalConsentField" />, `LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT` dans `src/modules/license/license.constants.ts`. La commande enregistre la case cochée sous cette clé dans `custom_field_data`.
+- **Libellé** : exactement `WITHDRAWAL_CONSENT_FIELD.label` de `src/lib/polar.ts`, la phrase en anglais construite à partir de `REFUND_TERMS.WITHDRAWAL_DAYS`, qui se termine par un lien Markdown vers la Politique de remboursement du site de production.
+- **Nom** : au choix ; `WITHDRAWAL_CONSENT_FIELD.name` est celui que suggère le code, et `polar:verify` ne le vérifie pas.
 - **Obligatoire** sur chacun des trois produits. Les autres champs que demandent les produits peuvent rester.
 
-Le `startCheckout` (`src/modules/license/use-cases/start-checkout.ts`) de la licence, qui lance le paiement des trois offres, n'envoie aucune valeur pour le champ : la case est donc vide au départ et c'est l'acheteur qui la coche ; Polar ne prend pas le paiement tant qu'une case obligatoire est vide. Polar ne conserve que les valeurs des champs que le produit demande : tant que le champ n'est pas rattaché, un paiement fonctionne quand même, mais la commande n'enregistre aucun consentement, et la [confirmation d'achat](/docs/features/licences#purchase-confirmation) indique à la place le droit de rétractation légal.
+Le `startCheckout` (`src/modules/license/use-cases/start-checkout.ts`) de la licence, qui lance le paiement des trois forfaits, n’envoie aucune valeur pour le champ : la case est donc vide au départ et c’est l’acheteur qui la coche ; Polar n’accepte pas le paiement tant qu’une case obligatoire est vide. Polar ne conserve que les valeurs des champs que le produit demande : tant que le champ n’est pas rattaché, un paiement fonctionne quand même, mais la commande n’enregistre aucun consentement, et la [confirmation d’achat](/docs/features/licences#purchase-confirmation) indique à la place le droit de rétractation légal.
 
-Créer le champ et le rattacher à un produit nécessitent les scopes `custom_fields:write` et `products:write`, que le jeton ci-dessus n'a pas. Créez-le et rattachez-le dans le tableau de bord Polar, ou via l'API avec un jeton distinct qui possède ces scopes. `polar:verify` lit les champs rattachés dans la liste des produits : il n'a donc besoin d'aucun autre scope.
+Créer le champ et le rattacher à un produit nécessitent les scopes `custom_fields:write` et `products:write`, que le jeton ci-dessus n’a pas. Créez-le et rattachez-le dans le tableau de bord Polar, ou via l’API avec un jeton distinct qui possède ces scopes. `polar:verify` lit les champs rattachés dans la liste des produits : il n’a donc besoin d’aucun autre scope.
 
 ## Langue du paiement [#checkout-language]
 
-Polar n'affiche son paiement dans la langue demandée par `createCheckout` que tant que la localisation du paiement est activée pour l'organisation ; sinon, chaque paiement s'ouvre en anglais. Activez-la dans les paramètres de l'organisation. Le [guide de localisation du paiement](https://polar.sh/docs/features/checkout/localization) de Polar l'appelle un feature flag, et l'API la renvoie sous la forme `feature_settings.checkout_localization_enabled` sur l'organisation. `POLAR_CHECKOUT_LANGUAGES` dans `src/integrations/polar/polar.constants.ts` liste les langues que le code demande, et `polar:verify` échoue tant que la localisation est désactivée.
+Polar n’affiche son paiement dans la langue demandée par `createCheckout` que tant que la localisation du paiement est activée pour l’organisation ; sinon, chaque paiement s’ouvre en anglais. Activez-la dans les paramètres de l’organisation. Le [guide de localisation du paiement](https://polar.sh/docs/features/checkout/localization) de Polar l’appelle un feature flag, et l’API la renvoie sous la forme `feature_settings.checkout_localization_enabled` sur l’organisation. `POLAR_CHECKOUT_LANGUAGES` dans `src/integrations/polar/polar.constants.ts` liste les langues que le code demande, et `polar:verify` échoue tant que la localisation est désactivée.
 
 ## Comportement fiscal [#tax-behaviour]
 
-Les cartes de tarifs indiquent que les prix sont en dollars américains, que la TVA est incluse dans l'UE et que la taxe sur les ventes s'ajoute au paiement aux États-Unis, au Canada et en Inde. Polar applique la taxe de cette façon lorsque le comportement fiscal par défaut de l'organisation est basé sur la zone géographique : réglez-le donc ainsi dans les paramètres de l'organisation. L'API le renvoie sous la forme `default_tax_behavior` sur l'organisation, et `polar:verify` échoue tant qu'il ne vaut pas `location` (`POLAR_TAX_BEHAVIOR.LOCATION` dans `src/lib/polar.ts`).
+Les cartes de tarifs indiquent que les prix sont en dollars américains, que la TVA est incluse dans l’UE et que la taxe sur les ventes s’ajoute au paiement aux États-Unis, au Canada et en Inde. Polar applique la taxe de cette façon lorsque le comportement fiscal par défaut de l’organisation est basé sur la zone géographique : réglez-le donc ainsi dans les paramètres de l’organisation. L’API le renvoie sous la forme `default_tax_behavior` sur l’organisation, et `polar:verify` échoue tant qu’il ne vaut pas `location` (`POLAR_TAX_BEHAVIOR.LOCATION` dans `src/lib/polar.ts`).
 
 ## Intégration [#embedding]
 
-Les boutons d'achat ouvrent le paiement de Polar par-dessus le site dans une iframe ([Licences](/docs/features/licences#the-checkout-over-the-page)), et Polar ne permet qu'aux hôtes que liste son organisation d'afficher son paiement dans un cadre. Sous **Settings > Embedding**, listez les hôtes que sert `appHostsForMode` dans chaque environnement, sans schéma et avec le port s'il y en a un :
+Les boutons d’achat ouvrent le paiement de Polar par-dessus le site dans une iframe ([Licences](/docs/features/licences#the-checkout-over-the-page)), et Polar ne permet qu’aux hôtes que liste son organisation d’afficher son paiement dans un cadre. Sous **Settings > Embedding**, listez les hôtes que sert `appHostsForMode` dans chaque environnement, sans schéma et avec le port s’il y en a un :
 
 | Environnement | Organisation | Hôtes                              |
 | ------------- | ------------ | ---------------------------------- |
@@ -96,22 +96,22 @@ Les boutons d'achat ouvrent le paiement de Polar par-dessus le site dans une ifr
 | `preview`     | Sandbox      | `preview.saasyland.com`            |
 | `production`  | Production   | `saasyland.com`                    |
 
-Une entrée `*.saasyland.com` couvre `preview.saasyland.com` mais pas `saasyland.com`. Polar ajoute lui-même à la liste les domaines vérifiés de l'organisation. L'API renvoie la liste sous la forme `embed_hosts` sur l'organisation, et `polar:verify` échoue tant qu'un hôte de l'environnement manque. Tant qu'il n'y est pas, le cadre de Polar reste vide sur cet hôte, et après <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> le bouton envoie l'acheteur vers la page de paiement de Polar à la place : les acheteurs peuvent donc toujours payer, un peu plus tard.
+Une entrée `*.saasyland.com` couvre `preview.saasyland.com` mais pas `saasyland.com`. Polar ajoute lui-même à la liste les domaines vérifiés de l’organisation. L’API renvoie la liste sous la forme `embed_hosts` sur l’organisation, et `polar:verify` échoue tant qu’un hôte de l’environnement manque. Tant qu’il n’y est pas, le cadre de Polar reste vide sur cet hôte, et après <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> le bouton envoie l’acheteur vers la page de paiement de Polar à la place : les acheteurs peuvent donc toujours payer, un peu plus tard.
 
 ## Prix régionaux [#regional-prices]
 
-Les prix régionaux ne demandent rien dans Polar. Pour un acheteur dans un pays de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), dont les paliers déduisent <RegionalDiscounts />, le `startCheckout` de la licence envoie lui-même le prix : `regionalPrice` arrondit le prix de l'offre au dollar entier inférieur, le montant qu'affichent les cartes d'offres, et le paiement le transmet dans `prices` comme prix fixe du produit de l'offre, valable pour ce seul paiement, si bien que le produit garde son prix de `TIER_PRICES`. Une [mise à niveau](/docs/features/licences#upgrades) envoie son prix de la même manière. Le `startCheckout` (`src/modules/order/use-cases/start-checkout.ts`) générique du module des commandes, qui refuse les offres, n'envoie aucun prix régional. Les remises qu'une configuration antérieure a créées ne sont plus utilisées, et vous pouvez les supprimer.
+Les prix régionaux ne demandent aucune configuration dans Polar. Pour un acheteur dans un pays de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), dont les paliers déduisent <RegionalDiscounts />, le `startCheckout` de la licence envoie lui-même le prix : `regionalPrice` arrondit le prix du forfait au dollar entier inférieur, le montant qu’affichent les cartes des forfaits, et le paiement le transmet dans `prices` comme prix fixe du produit du forfait, valable pour ce seul paiement, si bien que le produit garde son prix de `TIER_PRICES`. Une [mise à niveau](/docs/features/licences#upgrades) envoie son prix de la même manière. Le `startCheckout` (`src/modules/order/use-cases/start-checkout.ts`) générique du module des commandes, qui refuse les forfaits, n’envoie aucun prix régional. Les remises qu’une configuration antérieure a créées ne sont plus utilisées, et vous pouvez les supprimer.
 
 ## Webhook
 
-Créez un point de terminaison de webhook pour chaque environnement déployé, dans l'organisation qu'utilise cet environnement.
+Créez un point de terminaison de webhook pour chaque environnement déployé, dans l’organisation qu’utilise cet environnement.
 
 | Environnement | Organisation | URL                                                     |
 | ------------- | ------------ | ------------------------------------------------------- |
 | `preview`     | Sandbox      | `https://preview.saasyland.com/api/auth/polar/webhooks` |
 | `production`  | Production   | `https://saasyland.com/api/auth/polar/webhooks`         |
 
-L'hôte provient de `DEPLOYED_HOSTS` et le chemin de `ROUTES`. Choisissez le format Raw, laissez le point de terminaison activé et abonnez-le exactement aux événements de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), qui réunit les événements de chaque handler de `POLAR_EVENT_HANDLERS` (voir [Paiements](/docs/features/payments#webhooks)). Aujourd'hui, la licence traite les événements de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), et les copies des commandes et des abonnements ceux de `ORDER_WEBHOOK_EVENTS` et de `SUBSCRIPTION_WEBHOOK_EVENTS` :
+L’hôte provient de `DEPLOYED_HOSTS` et le chemin de `ROUTES`. Choisissez le format Raw, laissez le point de terminaison activé et abonnez-le exactement aux événements de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), qui réunit les événements de chaque handler de `POLAR_EVENT_HANDLERS` (voir [Paiements](/docs/features/payments#webhooks)). Aujourd’hui, la licence traite les événements de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), et les copies des commandes et des abonnements ceux de `ORDER_WEBHOOK_EVENTS` et de `SUBSCRIPTION_WEBHOOK_EVENTS` :
 
 | Événement               | Fonctionnalité des licences                                                    | Fonctionnalité de facturation       |
 | ----------------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
@@ -121,14 +121,14 @@ L'hôte provient de `DEPLOYED_HOSTS` et le chemin de `ROUTES`. Choisissez le for
 | `order.paid`            | Accorde la licence                                                             | Met à jour la copie de la commande  |
 | `order.refunded`        | Marque la licence comme remboursée une fois la commande remboursée en totalité | Met à jour la copie de la commande  |
 | `order.updated`         |                                                                                | Met à jour la copie de la commande  |
-| `subscription.created`  |                                                                                | Copie l'abonnement dans D1          |
-| `subscription.updated`  |                                                                                | Met à jour la copie de l'abonnement |
+| `subscription.created`  |                                                                                | Copie l’abonnement dans D1          |
+| `subscription.updated`  |                                                                                | Met à jour la copie de l’abonnement |
 
-Quand une fonctionnalité commence à traiter un événement, ajoutez l'événement à chaque point de terminaison avant de déployer ce code. Le code déployé jusque-là répond 200 à un événement qu'aucune fonctionnalité ne traite et n'en fait rien : ajouter l'événement d'abord ne pose donc aucun problème, et `polar:verify` fait échouer le déploiement tant qu'un point de terminaison n'envoie pas tous les événements de `POLAR_EVENTS`.
+Quand une fonctionnalité commence à traiter un événement, ajoutez l’événement à chaque point de terminaison avant de déployer ce code. Le code déployé jusque-là répond 200 à un événement qu’aucune fonctionnalité ne traite et n’en fait rien : ajouter l’événement d’abord ne pose donc aucun problème, et `polar:verify` fait échouer le déploiement tant qu’un point de terminaison n’envoie pas tous les événements de `POLAR_EVENTS`.
 
-Copiez le secret de signature du point de terminaison dans `POLAR_WEBHOOK_SECRET`, dans le même fichier d'environnement. Le développement n'a besoin d'aucun point de terminaison, car Polar ne peut pas joindre `localhost`.
+Copiez le secret de signature du point de terminaison dans `POLAR_WEBHOOK_SECRET`, dans le même fichier d’environnement. Le développement n’a besoin d’aucun point de terminaison, car Polar ne peut pas joindre `localhost`.
 
-N'ajoutez jamais de point de terminaison de préversion à l'organisation de production, ni de point de terminaison de production à la sandbox : de vrais paiements atteindraient la préversion, ou des achats de test accorderaient des licences en production.
+N’ajoutez jamais de point de terminaison de préversion à l’organisation de production, ni de point de terminaison de production à la sandbox : de vrais paiements atteindraient la préversion, ou des achats de test accorderaient des licences en production.
 
 ## Vérifier la configuration
 
@@ -138,21 +138,21 @@ bun run polar:verify:preview
 bun run polar:verify:production
 ```
 
-Chaque script lit les clés Polar dans `.env.<environment>` et n'envoie que des requêtes GET à l'API que désigne `POLAR_SERVER` : il lit l'organisation et liste ses produits et ses points de terminaison de webhook, et ne modifie rien. Il vérifie que :
+Chaque script lit les clés Polar dans `.env.<environment>` et n’envoie que des requêtes GET à l’API que désigne `POLAR_SERVER` : il lit l’organisation et liste ses produits et ses points de terminaison de webhook, et ne modifie rien. Il vérifie que :
 
-- le fichier d'environnement définit chaque clé Polar, avec `POLAR_SERVER=sandbox` pour le développement et la préversion et `POLAR_SERVER=production` pour la production ;
-- la localisation du paiement est activée pour l'organisation, son comportement fiscal par défaut est basé sur la zone géographique, et elle permet à chaque hôte de l'environnement d'intégrer son paiement ;
-- chaque `POLAR_PRODUCT_ID_*` désigne un produit de l'organisation qui n'est ni archivé ni un abonnement, et dont les prix sont fixes, en `DEFAULT_CURRENCY_CODE` et égaux à `TIER_PRICES` ;
-- chaque produit a exactement un avantage de clé de licence, avec la limite de l'offre tirée de `LICENSE_ACTIVATION_LIMITS`, sans expiration ni limite d'utilisation ;
-- chaque produit exige le champ de type case à cocher <RepositoryFact name="licenseWithdrawalConsentField" /> avec le libellé de `WITHDRAWAL_CONSENT_FIELD` ;
-- la préversion et la production ont, à leur URL de webhook, un point de terminaison activé au format Raw, signé avec `POLAR_WEBHOOK_SECRET` et abonné exactement à `POLAR_EVENTS` ;
-- aucun point de terminaison n'envoie ses événements à l'hôte d'un environnement qui utilise l'autre service Polar.
+- le fichier d’environnement définit chaque clé Polar, avec `POLAR_SERVER=sandbox` pour le développement et la préversion et `POLAR_SERVER=production` pour la production ;
+- la localisation du paiement est activée pour l’organisation, son comportement fiscal par défaut est basé sur la zone géographique, et elle permet à chaque hôte de l’environnement d’intégrer son paiement ;
+- chaque `POLAR_PRODUCT_ID_*` désigne un produit de l’organisation qui n’est ni archivé ni un abonnement, et dont les prix sont fixes, en `DEFAULT_CURRENCY_CODE` et égaux à `TIER_PRICES` ;
+- chaque produit a exactement un avantage de clé de licence, avec la limite du forfait tirée de `LICENSE_ACTIVATION_LIMITS`, sans expiration ni limite d’utilisation ;
+- chaque produit exige le champ de type case à cocher <RepositoryFact name="licenseWithdrawalConsentField" /> avec le libellé de `WITHDRAWAL_CONSENT_FIELD` ;
+- la préversion et la production ont, à leur URL de webhook, un point de terminaison activé au format Raw, signé avec `POLAR_WEBHOOK_SECRET` et abonné exactement à `POLAR_EVENTS` ;
+- aucun point de terminaison n’envoie ses événements à l’hôte d’un environnement qui utilise l’autre service Polar.
 
-`polar:verify` est la vérification de déploiement de la fonctionnalité Polar, puisque ses scripts s'appellent `polar:verify:<environment>` : `deploy:preview` et `deploy:production` l'exécutent donc via `scripts/run-deploy-checks.ts`, après `scripts/verify-bindings.ts` et `scripts/prepare-deploy-secrets.ts` et avant le build. Les déploiements de la CI n'exécutent aucune vérification de déploiement, `polar:verify` compris : `deploy-reusable.yml` n'a pas d'étape pour `scripts/run-deploy-checks.ts`, les environnements GitHub ne contiennent aucun jeton Polar, et le Worker conserve les secrets Polar déjà définis dans Cloudflare. Lancez vous-même `polar:verify` après chaque modification dans Polar.
+`polar:verify` est la vérification de déploiement de la fonctionnalité Polar, puisque ses scripts s’appellent `polar:verify:<environment>` : `deploy:preview` et `deploy:production` l’exécutent donc via `scripts/run-deploy-checks.ts`, après `scripts/verify-bindings.ts` et `scripts/prepare-deploy-secrets.ts` et avant le build. Les déploiements de la CI n’exécutent aucune vérification de déploiement, `polar:verify` compris : `deploy-reusable.yml` n’a pas d’étape pour `scripts/run-deploy-checks.ts`, les environnements GitHub ne contiennent aucun jeton Polar, et le Worker conserve les secrets Polar déjà définis dans Cloudflare. Lancez vous-même `polar:verify` après chaque modification dans Polar.
 
-## En cas d'échec
+## En cas d’échec
 
-Le script se termine par une erreur qui liste chaque problème trouvé, un par ligne :
+Le script se termine par une erreur qui liste chaque problème trouvé, un par ligne :
 
 ```text
 Polar production does not match the code for production:
@@ -160,23 +160,23 @@ The core product (POLAR_PRODUCT_ID_CORE) has 0 licence-key benefits; it needs ex
 A webhook endpoint posts to https://preview.saasyland.com/api/auth/polar/webhooks, the preview host, from this Polar production organisation; remove it.
 ```
 
-Un échec arrête le déploiement avant que quoi que ce soit ne soit construit, migré ou téléversé. Le script ne modifie jamais Polar : corrigez Polar, puis relancez-le. Chaque message nomme la clé, la constante ou le réglage à corriger :
+Un échec arrête le déploiement avant que quoi que ce soit ne soit construit, migré ou téléversé. Le script ne modifie jamais Polar : corrigez Polar, puis relancez-le. Chaque message nomme la clé, la constante ou le réglage à corriger :
 
-- **`Set … in .env.<environment>`** : une clé Polar est absente ou vide, ou `POLAR_SERVER` désigne le mauvais service.
-- **`rejects POLAR_ACCESS_TOKEN`** : le jeton est invalide, révoqué ou issu de l'autre service, comme un jeton de production dans `.env.preview`.
-- **`lacks the … scope`** : créez un jeton avec les scopes ci-dessus. Pour `products:read`, le message précise que le site déployé a aussi besoin de ce scope : sans lui, `/admin/products` et le nombre de produits du tableau de bord ne reçoivent aucun produit de Polar.
-- **`names no product of the organisation`** : l'identifiant du produit ou `POLAR_ORGANIZATION_ID` est erroné, ou appartient à l'autre service.
-- **Un prix ou une clé de licence** : modifiez-le dans Polar pour qu'il corresponde au code. Quand une valeur métier change volontairement, modifiez d'abord `TIER_PRICES` ou `LICENSE_ACTIVATION_LIMITS`, puis Polar.
-- **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` ou `label differs`** : créez, rattachez ou corrigez la [case de consentement](#consent-checkbox). Quand la formulation change volontairement, modifiez d'abord `WITHDRAWAL_CONSENT_FIELD.label`, puis le libellé dans Polar.
-- **`Checkout localization is off`** : activez la [localisation du paiement](#checkout-language) pour l'organisation.
-- **`default tax behaviour is not location`** : réglez le [comportement fiscal](#tax-behaviour) de l'organisation pour qu'il soit basé sur la zone géographique.
-- **`does not let … embed its checkout`** : ajoutez l'hôte que nomme le message sous [Settings > Embedding](#embedding).
-- **Un point de terminaison de webhook** : corrigez le point de terminaison que nomme le message, ou supprimez un point de terminaison qui envoie ses événements à l'hôte d'un autre environnement.
+- **`Set … in .env.<environment>`** : une clé Polar est absente ou vide, ou `POLAR_SERVER` désigne le mauvais service.
+- **`rejects POLAR_ACCESS_TOKEN`** : le jeton est invalide, révoqué ou issu de l’autre service, comme un jeton de production dans `.env.preview`.
+- **`lacks the … scope`** : créez un jeton avec les scopes ci-dessus. Pour `products:read`, le message précise que le site déployé a aussi besoin de ce scope : sans lui, `/admin/products` et le nombre de produits du tableau de bord ne reçoivent aucun produit de Polar.
+- **`names no product of the organisation`** : l’identifiant du produit ou `POLAR_ORGANIZATION_ID` est erroné, ou appartient à l’autre service.
+- **Un prix ou une clé de licence** : modifiez-le dans Polar pour qu’il corresponde au code. Quand une valeur métier change volontairement, modifiez d’abord `TIER_PRICES` ou `LICENSE_ACTIVATION_LIMITS`, puis Polar.
+- **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` ou `label differs`** : créez, rattachez ou corrigez la [case de consentement](#consent-checkbox). Quand la formulation change volontairement, modifiez d’abord `WITHDRAWAL_CONSENT_FIELD.label`, puis le libellé dans Polar.
+- **`Checkout localization is off`** : activez la [localisation du paiement](#checkout-language) pour l’organisation.
+- **`default tax behaviour is not location`** : réglez le [comportement fiscal](#tax-behaviour) de l’organisation pour qu’il soit basé sur la zone géographique.
+- **`does not let … embed its checkout`** : ajoutez l’hôte que nomme le message sous [Settings > Embedding](#embedding).
+- **Un point de terminaison de webhook** : corrigez le point de terminaison que nomme le message, ou supprimez un point de terminaison qui envoie ses événements à l’hôte d’un autre environnement.
 
 ## Pages associées
 
 - [Paiements](/docs/features/payments)
 - [Licences](/docs/features/licences)
-- [Variables d'environnement](/docs/getting-started/environment-variables)
+- [Variables d’environnement](/docs/getting-started/environment-variables)
 - [Déployer une préversion](/docs/getting-started/deploy-preview)
 - [Modèles de tarification](/docs/features/pricing-models)

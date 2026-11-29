@@ -1,6 +1,6 @@
 ---
 title: "Produits"
-description: "La liste des produits de l’administration : tous les produits de l’organisation Polar, lus depuis Polar, avec leurs prix, leur clé de licence et leur statut, ainsi que leurs ventes et leur chiffre d’affaires d’après les copies des commandes."
+description: "La liste des produits de l’administration : tous les produits de l’organisation Polar, lus depuis Polar, avec leurs prix, leur clé de licence et leur statut, ainsi que leurs ventes et leur chiffre d’affaires d’après les copies des commandes."
 metaDescription: "La liste des produits de l’administration, lue depuis Polar : prix, clé de licence, statut, ventes et chiffre d’affaires de chaque produit."
 ---
 
@@ -8,26 +8,26 @@ Cette page décrit la facturation de saasyland.com lui-même. Dans un projet gé
 
 ## Le catalogue dans Polar
 
-Polar détient les produits : les offres Core, Complete et Agency et tout autre produit de l’organisation. `/admin/products` les lit à chaque visite avec `getPolarProducts` de `src/lib/polar-catalogue.ts`, une fonction serveur protégée par `authorized({ product: ["read"] })`. Elle liste les produits de l’organisation avec le service des produits du SDK, `polar.products` dans `src/integrations/polar/polar.config.ts`, page par page et triés par nom, et a besoin du scope `products:read` sur `POLAR_ACCESS_TOKEN` (voir [Configurer Polar](/docs/getting-started/polar-setup)).
+Polar détient les produits : les forfaits Core, Complete et Agency et tout autre produit de l’organisation. `/admin/products` les lit à chaque visite avec `getPolarProducts` de `src/lib/polar-catalogue.ts`, une fonction serveur protégée par `authorized({ product: ["read"] })`. Elle liste les produits de l’organisation avec le service des produits du SDK, `polar.products` dans `src/integrations/polar/polar.config.ts`, page par page et triés par nom, et a besoin du scope `products:read` sur `POLAR_ACCESS_TOKEN` (voir [Configurer Polar](/docs/getting-started/polar-setup)).
 
-Pour chaque produit, elle renvoie :
+Pour chaque produit, elle renvoie :
 
-- son nom et sa description ;
-- ses prix non archivés : un prix fixe dans l’unité principale de la devise, converti avec `fromMinorUnits` ; un prix libre avec son minimum ; ou, pour un prix par siège, à l’unité ou à l’usage, le modèle de prix et la devise ;
-- la période de facturation d’un abonnement, d’après `recurring_interval` et `recurring_interval_count` du produit ;
-- la limite d’activations de chaque avantage de clé de licence, ou aucune limite ;
-- son statut, parmi `POLAR_PRODUCT_STATUSES` dans `src/integrations/polar/polar.constants.ts` : archivé pour un produit archivé, sinon sa visibilité, public, privé ou brouillon ;
+- son nom et sa description ;
+- ses prix non archivés : un prix fixe dans l’unité principale de la devise, converti avec `fromMinorUnits` ; un prix libre avec son minimum ; ou, pour un prix par siège, à l’unité ou à l’usage, le modèle de prix et la devise ;
+- la période de facturation d’un abonnement, d’après `recurring_interval` et `recurring_interval_count` du produit ;
+- la limite d’activations de chaque avantage de clé de licence, ou aucune limite ;
+- son statut, parmi `POLAR_PRODUCT_STATUSES` dans `src/integrations/polar/polar.constants.ts` : archivé pour un produit archivé, sinon sa visibilité, public, privé ou brouillon ;
 - le lien vers le produit dans le tableau de bord de Polar, que `polarDashboardUrl` construit à partir de `POLAR_DASHBOARD_HOSTS` pour `POLAR_SERVER` et de `POLAR_ORGANIZATION_SLUG`.
 
-Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’erreur et répond sans produits avec `POLAR_READ.UNAVAILABLE`. La page indique alors que Polar n’a pas envoyé les produits et nomme le scope à vérifier, et le nombre de produits du tableau de bord n’en compte aucun.
+Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’erreur et répond sans produits avec `POLAR_READ.UNAVAILABLE`. La page indique alors que Polar n’a pas envoyé les produits et nomme le scope à vérifier, et le compteur de produits du tableau de bord affiche zéro.
 
 ## Ventes et chiffre d’affaires
 
-`getProductSales` dans `src/modules/order/use-cases/get-product-sales.ts` (`order: ["read"]`) lit les copies des commandes dans D1 (voir [Paiements](/docs/features/payments#orders-and-subscriptions-in-d1)). Pour chaque produit, elle compte les commandes dont le statut est l’un de <RepositoryFact name="revenueOrderStatuses" />, remboursées comprises, et additionne ce qu’elles ont payé après remboursements dans chaque devise ; les devises ne sont jamais additionnées entre elles. Les commandes en brouillon, en attente ou annulées ne sont pas des ventes. Un produit sans une telle commande n’affiche aucune vente, et une commande dont le produit n’est plus dans Polar n’apparaît dans aucune ligne.
+`getProductSales` dans `src/modules/order/use-cases/get-product-sales.ts` (`order: ["read"]`) lit les copies des commandes dans D1 (voir [Paiements](/docs/features/payments#orders-and-subscriptions-in-d1)). Pour chaque produit, elle compte les commandes dont le statut est l’un de <RepositoryFact name="revenueOrderStatuses" />, remboursées comprises, et additionne ce qu’elles ont payé après remboursements dans chaque devise ; les devises ne sont jamais additionnées entre elles. Les commandes en brouillon, en attente ou annulées ne sont pas des ventes. Un produit sans une telle commande n’affiche aucune vente, et une commande dont le produit n’est plus dans Polar n’apparaît dans aucune ligne.
 
 ## Écran d’administration
 
-`src/routes/admin.products.index.tsx` précharge `polarProductsQuery` et `productSalesQuery` et affiche `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). Celui-ci joint les deux par l’identifiant du produit et transmet les lignes au `DataGrid` avec `usePolarProductColumns` (`polar-product-columns.tsx`) :
+`src/routes/admin.products.index.tsx` précharge `polarProductsQuery` et `productSalesQuery` et affiche `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). Ce composant associe les deux listes par identifiant de produit et transmet les lignes au `DataGrid` avec `usePolarProductColumns` (`polar-product-columns.tsx`) :
 
 ```tsx
 <DataGrid
@@ -44,11 +44,11 @@ Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’err
 
 Les colonnes sont le produit avec sa description, ses prix avec la période de facturation, le nombre de machines qu’active sa clé de licence, son statut, ses ventes, ce que les acheteurs ont payé après remboursements dans chaque devise, et son identifiant Polar, qui renvoie vers sa page dans le tableau de bord de Polar. Tout le catalogue est dans le navigateur, si bien que la recherche par nom, le filtre de statut, la plage de ventes et le tri par nom, statut et ventes s’y exécutent. Les cases à cocher sélectionnent des produits à exporter en CSV.
 
-La liste est en lecture seule : les produits se créent, se modifient et s’archivent dans le tableau de bord de Polar, vers lequel renvoie chaque ligne.
+La liste est en lecture seule : les produits se créent, se modifient et s’archivent dans le tableau de bord de Polar, vers lequel renvoie chaque ligne.
 
 ## La table des produits dans D1
 
-`src/modules/product` définit toujours une table `product` avec ses cas d’usage, et `src/modules/category` une table `category` (voir [Catégories](/docs/features/categories)), mais aucun écran ne les lit ni ne les écrit, et le paiement ne les a jamais utilisées : ce qu’un acheteur achète est un produit Polar (voir [Licences](/docs/features/licences)).
+`src/modules/product` définit toujours une table `product` avec ses cas d’usage, et `src/modules/category` une table `category` (voir [Catégories](/docs/features/categories)), mais aucun écran ne les lit ni ne les écrit, et le paiement ne les a jamais utilisées : un acheteur achète toujours un produit Polar (voir [Licences](/docs/features/licences)).
 
 ## Pages associées
 

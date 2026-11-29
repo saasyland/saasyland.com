@@ -1,13 +1,13 @@
 ---
-title: "Ajouter un cas d'usage"
-description: "Ajoutez une opération : une fonction serveur avec ses options de query ou de mutation, l'invalidation du cache et la gestion des erreurs."
+title: "Ajouter un cas d’usage"
+description: "Ajoutez une opération : une fonction serveur avec ses options de query ou de mutation, l’invalidation du cache et la gestion des erreurs."
 ---
 
-Un cas d'usage est une opération sur une table. Il se trouve dans `src/modules/<table>/use-cases/<operation>.ts` et exporte la fonction serveur ainsi que les options utilisées par les composants. [Fonctions serveur](/docs/guides/server-functions) présente les briques de base.
+Un cas d’usage est une opération sur une table. Il se trouve dans `src/modules/<table>/use-cases/<operation>.ts` et exporte la fonction serveur ainsi que les options utilisées par les composants. [Fonctions serveur](/docs/guides/server-functions) présente les briques de base.
 
 ## Écrire une mutation
 
-`src/modules/category/use-cases/create-category.ts` :
+`src/modules/category/use-cases/create-category.ts` :
 
 ```ts
 import { mutationOptions } from "@tanstack/react-query"
@@ -47,13 +47,13 @@ export const createCategoryMutation = mutationOptions({
 ```
 
 - Les écritures utilisent `method: "POST"`, les lectures `method: "GET"`.
-- Le middleware protège l'appel : `authorized(permission)` pour les utilisateurs connectés disposant d'une permission, `authorized()` pour tout utilisateur connecté, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` pour les opérations publiques.
-- Le validateur analyse le schéma du module ; le handler reçoit les `data` validées.
-- Le handler renvoie directement le résultat. Les opérations sur les données de l'appelant lisent l'utilisateur dans `context.auth.user.id`, jamais dans l'entrée.
+- Le middleware protège l’appel : `authorized(permission)` pour les utilisateurs connectés disposant d’une permission, `authorized()` pour tout utilisateur connecté, `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` pour les opérations publiques.
+- Le validateur analyse le schéma du module ; le handler reçoit les `data` validées.
+- Le handler renvoie directement le résultat. Les opérations sur les données de l’appelant lisent l’utilisateur dans `context.auth.user.id`, jamais dans l’entrée.
 
 ## Écrire une query
 
-Les queries exportent des options dont la clé contient l'entrée validée, si bien que chaque page ou filtre a sa propre entrée de cache (`src/modules/category/use-cases/get-categories.ts`) :
+Les queries exportent des options dont la clé contient l’entrée validée, si bien que chaque page ou filtre a sa propre entrée de cache (`src/modules/category/use-cases/get-categories.ts`) :
 
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
@@ -69,7 +69,7 @@ Préchargez la query dans le `Promise.all` du loader de la route avec `context.q
 
 ## Gérer les échecs
 
-Pour les échecs attendus, levez un `AppError` avec un code de `src/modules/_core/constants/errors.ts` :
+Pour les échecs attendus, levez un `AppError` avec un code de `src/modules/_core/constants/errors.ts` :
 
 ```ts
 if (row === undefined) {
@@ -77,11 +77,11 @@ if (row === undefined) {
 }
 ```
 
-Les codes sont `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` et `VALIDATION`. Le middleware `withRequest`, inclus dans `authorized` et `withRateLimit`, ne transmet que le code d'un `AppError`, transforme les erreurs de l'API Better Auth en `AUTH_API_ERROR` avec la clé d'erreur d'authentification, transforme les erreurs Zod en `VALIDATION` et journalise toute autre erreur avant de la remplacer par `INTERNAL_ERROR`.
+Les codes sont `AUTH_API_ERROR`, `CONFLICT`, `FORBIDDEN`, `INTERNAL_ERROR`, `NOT_FOUND`, `TOO_MANY_REQUESTS`, `UNAUTHORIZED` et `VALIDATION`. Le middleware `withRequest`, inclus dans `authorized` et `withRateLimit`, ne transmet que le code d’un `AppError`, transforme les erreurs de l’API Better Auth en `AUTH_API_ERROR` avec la clé d’erreur d’authentification, transforme les erreurs Zod en `VALIDATION` et journalise toute autre erreur avant de la remplacer par `INTERNAL_ERROR`.
 
-## L'utiliser dans un composant
+## L’utiliser dans un composant
 
-Étalez les options exportées dans `useMutation`, traduisez les erreurs avec `useErrorMessage` et invalidez les queries du module en cas de succès (`src/presentation/components/custom/admin/users/delete-user-dialog.tsx`) :
+Étalez les options exportées dans `useMutation`, traduisez les erreurs avec `useErrorMessage` et invalidez les queries du module en cas de succès (`src/presentation/components/custom/admin/users/delete-user-dialog.tsx`) :
 
 ```tsx
 const queryClient = useQueryClient()
@@ -99,7 +99,7 @@ const deleteUser = useMutation({
 })
 ```
 
-`useErrorMessage` associe les clés d'erreur d'authentification à `auth.errors.<key>`, les codes d'erreur à `errors.codes.<CODE>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N'invalidez que les modules dont la mutation modifie les données.
+`useErrorMessage` associe les clés d’erreur d’authentification à `auth.errors.<key>`, les codes d’erreur à `errors.codes.<CODE>` et tout le reste à `errors.codes.INTERNAL_ERROR`. N’invalidez que les modules dont la mutation modifie les données.
 
 ## Le tester
 

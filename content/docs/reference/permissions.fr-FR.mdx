@@ -3,40 +3,40 @@ title: "Matrice des permissions"
 description: "Les rôles, les déclarations de permissions et les fonctions serveur qui les vérifient."
 ---
 
-`src/integrations/better-auth/auth.access.ts` définit les déclarations de permissions dans `APP_STATEMENTS`, les accorde aux rôles et construit à partir d'elles le contrôle d'accès de Better Auth (voir [Rôles et permissions](/docs/guides/roles-and-permissions)). Les mêmes définitions sont utilisées par le serveur (`authorized`, guards de route) et par le client Better Auth.
+`src/integrations/better-auth/auth.access.ts` définit les déclarations de permissions dans `APP_STATEMENTS`, les accorde aux rôles et construit à partir d’elles le contrôle d’accès de Better Auth (voir [Rôles et permissions](/docs/guides/roles-and-permissions)). Les mêmes définitions sont utilisées par le serveur (`authorized`, guards de route) et par le client Better Auth.
 
 ## Rôles
 
 | Rôle           | Code       | Permissions                                                                                                                         |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Administrateur | `admin`    | Toutes les déclarations de l'application ci-dessous, plus les déclarations d'administration de Better Auth pour `user` et `session` |
-| Client         | `customer` | Aucune. Les clients peuvent appeler les fonctions serveur qui n'exigent qu'une session.                                             |
+| Administrateur | `admin`    | Toutes les déclarations de l’application ci-dessous, plus les déclarations d’administration de Better Auth pour `user` et `session` |
+| Client         | `customer` | Aucune. Les clients peuvent appeler les fonctions serveur qui n’exigent qu’une session.                                             |
 
 Les nouveaux utilisateurs reçoivent le rôle `customer` (`DEFAULT_ROLE_CODE` dans `auth.roles.ts`).
 
 ## Déclarations
 
-Déclarations de l'application (`APP_STATEMENTS`) :
+Déclarations de l’application (`APP_STATEMENTS`) :
 
 <RepositoryTable name="appStatements" columns={["Ressource", "Actions"]} />
 
-Déclarations Better Auth accordées aux administrateurs (`adminAc.statements`) :
+Déclarations Better Auth accordées aux administrateurs (`adminAc.statements`) :
 
 <RepositoryTable name="adminStatements" columns={["Ressource", "Actions"]} />
 
 ## Où les permissions sont vérifiées
 
-Chaque cas d'usage de `src/modules/*/use-cases/` selon l'appel `authorized` qu'il exécute ; `authorized()` demande une session et aucune permission :
+Chaque cas d’usage de `src/modules/*/use-cases/` selon l’appel `authorized` qu’il exécute ; `authorized()` demande une session et aucune permission :
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Cas d'usage"]} />
 
-Les server functions sans `authorized` exécutent `withRequest` ou `withRateLimit` et n'ont besoin d'aucune session : <RepositoryFact name="publicUseCases" />. Hors des cas d'usage, `requireAdmin` sur le layout `/admin` et la redirection après la connexion vérifient `admin: ["access"]` avec `hasPermission`, et `resolveViewer` (`lesson.viewer.ts`) permet aux détenteurs de `course: ["read"]` de regarder chaque leçon et de télécharger ses ressources, quel que soit son niveau d'accès.
+Les server functions sans `authorized` exécutent `withRequest` ou `withRateLimit` et n’ont besoin d’aucune session : <RepositoryFact name="publicUseCases" />. Hors des cas d’usage, `requireAdmin` sur le layout `/admin` et la redirection après la connexion vérifient `admin: ["access"]` avec `hasPermission`, et `resolveViewer` (`lesson.viewer.ts`) permet aux détenteurs de `course: ["read"]` de regarder chaque leçon et de télécharger ses ressources, quel que soit son niveau d’accès.
 
 <RepositoryFact name="uncheckedStatements" /> sont déclarés, mais aucune fonction serveur ne les vérifie encore.
 
 ## Vérifier une permission
 
-Les fonctions serveur utilisent le middleware, par exemple `authorized({ category: ["read"] })`. Le reste du code appelle `hasPermission`, comme le font les guards de route :
+Les fonctions serveur utilisent le middleware, par exemple `authorized({ category: ["read"] })`. Le reste du code appelle `hasPermission`, comme le font les guards de route :
 
 ```ts
 const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })

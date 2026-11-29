@@ -1,13 +1,13 @@
 ---
 title: "Routes"
-description: "Chaque chemin de page et d'API, sa constante ROUTES, son fichier de route et son guard."
+description: "Chaque chemin de page et d’API, sa constante ROUTES, son fichier de route et son guard."
 ---
 
-Chaque chemin a une constante dans `ROUTES`, déclarée dans `src/routes.ts`, qui n'importe rien (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)). Ses clés suivent l'URL : `INDEX` désigne un chemin qui est à la fois une page et le parent d'autres chemins, et `BASE` un parent qui n'est pas une page. Les liens utilisent la constante, par exemple `<Link to={ROUTES.AUTH.SIGN_IN}>`, et le routeur ajoute le préfixe de locale. Chaque page ci-dessous est aussi servie sous le préfixe de chaque locale autre que la locale par défaut, par exemple `/pl-PL/terms`.
+Chaque chemin a une constante dans `ROUTES`, déclarée dans `src/routes.ts`, qui n’importe rien (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)). Ses clés suivent l’URL : `INDEX` désigne un chemin qui est à la fois une page et le parent d’autres chemins, et `BASE` un parent qui n’est pas une page. Les liens utilisent la constante, par exemple `<Link to={ROUTES.AUTH.SIGN_IN}>`, et le routeur ajoute le préfixe de locale. Chaque page ci-dessous est aussi servie sous le préfixe de chaque locale autre que la locale par défaut, par exemple `/pl-PL/terms`.
 
 ## Pages publiques
 
-Ces pages se trouvent dans le layout `_site`, qui affiche l'en-tête du site. Toutes, sauf la documentation, se trouvent aussi dans le layout `_marketing` (cadre de page et pied de page), le layout de la documentation affiche lui-même ce même pied de page, et le blog et la documentation y ont chacun leur propre layout. Elles sont toutes prérendues, sauf les pages de newsletter.
+Ces pages se trouvent dans le layout `_site`, qui affiche l’en-tête du site. Toutes, sauf la documentation, se trouvent aussi dans le layout `_marketing` (cadre de page et pied de page), le layout de la documentation affiche lui-même ce même pied de page, et le blog et la documentation y ont chacun leur propre layout. Elles sont toutes prérendues, sauf les pages de newsletter.
 
 | Chemin                          | Constante                      | Fichier de route                                               |
 | ------------------------------- | ------------------------------ | -------------------------------------------------------------- |
@@ -34,15 +34,15 @@ Ces pages se trouvent dans le layout `_site`, qui affiche l'en-tête du site. To
 | `/docs/*`                       | aucune                         | `_site.docs.$.tsx`                                             |
 | `/*`                            | aucune                         | `_site._marketing.$.tsx`                                       |
 
-`/*` désigne toute adresse qu’aucune autre route ne reconnaît : `_site._marketing.$.tsx` lève `notFound()`, si bien que le serveur répond 404 avec la page introuvable, rendue à chaque requête (voir [Page introuvable](/docs/features/landing-page#not-found-page)).
+`/*` désigne toute adresse qu’aucune autre route ne reconnaît : `_site._marketing.$.tsx` lève `notFound()`, si bien que le serveur répond 404 avec la page introuvable, rendue à chaque requête (voir [Page introuvable](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` n'a pas de fichier de route : `scripts/generate-seo-files.ts` écrit le flux de chaque langue après le build (voir [Flux RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` n’a pas de fichier de route : `scripts/generate-seo-files.ts` écrit le flux de chaque langue après le build (voir [Flux RSS](/docs/features/blog#feed)).
 
-`/.well-known/security.txt` n'a pas non plus de fichier de route : le même script l'écrit à partir de `src/lib/security-txt.ts` (voir [Politique de sécurité](/docs/project/security-policy#report)).
+`/.well-known/security.txt` n’a pas non plus de fichier de route : le même script l’écrit à partir de `src/lib/security-txt.ts` (voir [Politique de sécurité](/docs/project/security-policy#report)).
 
 ## Cours
 
-Le layout `/courses` (`_site._marketing.courses.tsx`) se trouve, comme le blog, dans les layouts `_site` et `_marketing` et n'a pas de guard : le serveur vérifie le niveau d'accès de chaque leçon (voir [Cours](/docs/features/courses)). Ces pages lisent D1 à chaque requête et ne sont pas prérendues. `/sitemap-courses.xml` n'a pas de fichier de route : un handler de requêtes de `src/server.ts` y répond à partir de D1 (voir [Sitemap des cours](/docs/features/seo#course-sitemap)).
+Le layout `/courses` (`_site._marketing.courses.tsx`) se trouve, comme le blog, dans les layouts `_site` et `_marketing` et n’a pas de guard : le serveur vérifie le niveau d’accès de chaque leçon (voir [Cours](/docs/features/courses)). Ces pages lisent D1 à chaque requête et ne sont pas prérendues. `/sitemap-courses.xml` n’a pas de fichier de route : un handler de requêtes de `src/server.ts` y répond à partir de D1 (voir [Sitemap des cours](/docs/features/seo#course-sitemap)).
 
 | Chemin                       | Constante          | Fichier de route                                                     |
 | ---------------------------- | ------------------ | -------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ Le layout `/courses` (`_site._marketing.courses.tsx`) se trouve, comme le blog, 
 
 ## Authentification
 
-Le layout `/auth` (`auth.tsx`) n'a pas de guard ; ce sont les pages individuelles qui en ont un.
+Le layout `/auth` (`auth.tsx`) n’a pas de guard ; ce sont les pages individuelles qui en ont un.
 
 | Chemin                  | Constante              | Fichier de route           | Guard                                                              |
 | ----------------------- | ---------------------- | -------------------------- | ------------------------------------------------------------------ |
@@ -62,7 +62,7 @@ Le layout `/auth` (`auth.tsx`) n'a pas de guard ; ce sont les pages individuelle
 | `/auth/forgot-password` | `AUTH.FORGOT_PASSWORD` | `auth.forgot-password.tsx` | aucun                                                              |
 | `/auth/reset-password`  | `AUTH.RESET_PASSWORD`  | `auth.reset-password.tsx`  | aucun                                                              |
 | `/auth/two-factor`      | `AUTH.TWO_FACTOR`      | `auth.two-factor.tsx`      | aucun                                                              |
-| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | Redirige un `token` vers l'endpoint de vérification de Better Auth |
+| `/auth/verify-email`    | `AUTH.VERIFY_EMAIL`    | `auth.verify-email.tsx`    | Redirige un `token` vers l’endpoint de vérification de Better Auth |
 | `/auth/invite`          | `AUTH.INVITE`          | `auth.invite.tsx`          | aucun                                                              |
 | `/auth/callback`        | `AUTH.CALLBACK`        | `auth.callback.tsx`        | `redirectAfterAuth`                                                |
 
@@ -104,7 +104,7 @@ Le layout `/admin` (`admin.tsx`) utilise `requireAdmin`.
 
 ## API
 
-Les chemins d'API ne sont jamais localisés.
+Les chemins d’API ne sont jamais localisés.
 
 | Chemin                                       | Constante       | Fichier de route                                                                                                                                   |
 | -------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -112,13 +112,13 @@ Les chemins d'API ne sont jamais localisés.
 | `/api/auth/*`                                | `API.AUTH.BASE` | `api/auth.$.ts`                                                                                                                                    |
 | <RepositoryFact name="cliApiBasePath" />`/*` | aucune          | `api/cli.v1.license.ts`, `api/cli.v1.activations.ts`, `api/cli.v1.activations.$activationId.ts`, `api/cli.v1.activations.$activationId.bundles.ts` |
 
-Les chemins de l'API de licence de la CLI viennent de son contrat, `API_BASE_PATH` et `API_ROUTE` dans `@saasyland/stack/api`, et `src/routes/api/__test__/cli.v1.test.ts` vérifie que le routeur envoie chacun d'eux à son fichier de route (voir [API de licence de la CLI](/docs/features/cli-licence-api)).
+Les chemins de l’API de licence de la CLI viennent de son contrat, `API_BASE_PATH` et `API_ROUTE` dans `@saasyland/stack/api`, et `src/routes/api/__test__/cli.v1.test.ts` vérifie que le routeur envoie chacun d’eux à son fichier de route (voir [API de licence de la CLI](/docs/features/cli-licence-api)).
 
-`ROUTES.API.AUTH` liste les chemins des endpoints propres à Better Auth et de ceux de ses plugins d'administration et d'authentification à deux facteurs, relatifs à `/api/auth` ; `auth.server.ts` s'en sert pour exempter certains endpoints de la limitation de débit, et `INPUT_POLICY` dans `auth.hooks.ts` pour valider les endpoints qui acceptent un mot de passe, un nom, un e-mail ou une image. `ROUTES.API.AUTH.POLAR` liste les webhooks du plugin Polar, que `auth.server.ts` exempte de la limitation de débit, et disparaît avec la fonctionnalité Polar, tout comme `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` et `API.AUTH.VERIFY_EMAIL` sont des chemins complets vers des endpoints Better Auth, construits à partir de `API.AUTH.BASE`. `AUTH.BASE` et `NEWSLETTER.BASE` n'ont pas de page propre ; avec `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` et `COURSES`, ils délimitent les parties du site qui ne sont jamais prérendues (`REQUEST_RENDERED_ROUTES` dans `src/routes.ts`, que lit `isRequestRenderedRoute`), et `verify-build.ts` fait échouer un build qui a prérendu une page sous l'un d'eux.
+`ROUTES.API.AUTH` liste les chemins des endpoints propres à Better Auth et de ceux de ses plugins d’administration et d’authentification à deux facteurs, relatifs à `/api/auth` ; `auth.server.ts` s’en sert pour exempter certains endpoints de la limitation de débit, et `INPUT_POLICY` dans `auth.hooks.ts` pour valider les endpoints qui acceptent un mot de passe, un nom, un e-mail ou une image. `ROUTES.API.AUTH.POLAR` liste les webhooks du plugin Polar, que `auth.server.ts` exempte de la limitation de débit, et disparaît avec la fonctionnalité Polar, tout comme `API.AUTH.CUSTOMER_PORTAL`. `API.AUTH.CUSTOMER_PORTAL` et `API.AUTH.VERIFY_EMAIL` sont des chemins complets vers des endpoints Better Auth, construits à partir de `API.AUTH.BASE`. `AUTH.BASE` et `NEWSLETTER.BASE` n’ont pas de page propre ; avec `ADMIN.INDEX`, `APP.INDEX`, `API.INDEX` et `COURSES`, ils délimitent les parties du site qui ne sont jamais prérendues (`REQUEST_RENDERED_ROUTES` dans `src/routes.ts`, que lit `isRequestRenderedRoute`), et `verify-build.ts` fait échouer un build qui a prérendu une page sous l’un d’eux.
 
 ## Médias
 
-`/media/<expiry>.<signature>/<videoId>/<file>` sert les fichiers vidéo signés. Ce chemin n'a ni constante `ROUTES` ni fichier de route : `src/server.ts` l'envoie à `serveMedia` avant le middleware de langue, il n'est donc jamais localisé. Voir [Cloudflare R2](/docs/integrations/cloudflare-r2).
+`/media/<expiry>.<signature>/<videoId>/<file>` sert les fichiers vidéo signés. Ce chemin n’a ni constante `ROUTES` ni fichier de route : `src/server.ts` l’envoie à `serveMedia` avant le middleware de langue, il n’est donc jamais localisé. Voir [Cloudflare R2](/docs/integrations/cloudflare-r2).
 
 `/media/covers/<courseId>/<file>` sert les couvertures publiques des cours via `serveCover`, et `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` les ressources signées des leçons via `serveAttachment`. Le handler `/media/` de la fonctionnalité des cours les y envoie, si bien qu’ils ne sont jamais localisés non plus. Voir [Couvertures des cours](/docs/features/courses#course-covers). `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) répond pour le logo de l’entreprise sous `/media/logos/` et vient en premier, avant les handlers `/media/` des cours.
 
@@ -129,4 +129,4 @@ CLI](/docs/features/cli-licence-api#template-bundles).
 ## Pages associées
 
 - [Routes et livraison](/docs/architecture/delivery-layer)
-- [Ajouter une page d'administration](/docs/guides/add-an-admin-page)
+- [Ajouter une page d’administration](/docs/guides/add-an-admin-page)

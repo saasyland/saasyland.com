@@ -1,12 +1,12 @@
 ---
 title: "Documentation"
-description: "Architecture, guides, fonctionnalités et référence de l'application SaaSy Land."
+description: "Architecture, guides, fonctionnalités et référence de l’application SaaSy Land."
 ---
 
-SaaSy Land est le code source du site saasyland.com, de l'espace client et de la console d'administration : une seule application TanStack Start sur Cloudflare Workers avec D1, KV, R2, Better Auth, Polar, Resend, use-intl et Fumadocs. La CLI SaaSy Land et ses modèles de génération se trouvent dans un dépôt privé distinct.
+SaaSy Land est le code source du site saasyland.com, de l’espace client et de la console d’administration : une seule application TanStack Start sur Cloudflare Workers avec D1, KV, R2, Better Auth, Polar, Resend, use-intl et Fumadocs. La CLI SaaSy Land et ses modèles de génération se trouvent dans un dépôt privé distinct.
 
 <Callout title="Comment utiliser cette documentation">
-  Commencez par **Prise en main** pour lancer l'application. **Architecture** explique où se trouve le code, **Conventions** énonce les
+  Commencez par **Prise en main** pour lancer l’application. **Architecture** explique où se trouve le code, **Conventions** énonce les
   règles que suit chaque modification, **Guides** propose des recettes pas à pas, **Fonctionnalités** décrit le comportement du produit et
   **Intégrations** documente les adaptateurs de fournisseurs sous `src/integrations`.
 </Callout>
@@ -15,19 +15,19 @@ SaaSy Land est le code source du site saasyland.com, de l'espace client et de la
 
 <Cards>
   <Card title="Projet" href="/docs/project/about">
-    À propos de l'application, journal des modifications, feuille de route, contribution et licence.
+    À propos de l’application, journal des modifications, feuille de route, contribution et licence.
   </Card>
   <Card title="CLI" href="/docs/cli">
     Lancer la CLI saasyland, activer votre clé de licence sur vos appareils et en CI, et lire ses notes de version.
   </Card>
   <Card title="Prise en main" href="/docs/getting-started">
-    Installez Bun et Node, configurez les fichiers d'environnement, appliquez les migrations et lancez l'application en local.
+    Installez Bun et Node, configurez les fichiers d’environnement, appliquez les migrations et lancez l’application en local.
   </Card>
   <Card title="Architecture" href="/docs/architecture">
     Routes, modules, intégrations, présentation, cycle de vie des requêtes et sécurité.
   </Card>
   <Card title="Guides" href="/docs/guides">
-    Ajoutez des modules, des cas d'usage, des pages d'administration, des tableaux de données, des formulaires, des e-mails et des tests.
+    Ajoutez des modules, des cas d’usage, des pages d’administration, des tableaux de données, des formulaires, des e-mails et des tests.
   </Card>
 </Cards>
 
@@ -37,13 +37,13 @@ SaaSy Land est le code source du site saasyland.com, de l'espace client et de la
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Projet          | À propos, journal des modifications, feuille de route, contribution, licence                                                    |
 | CLI             | Lancement de la CLI, activation de la licence, appareils, CI, codes de sortie, notes de version                                 |
-| Prise en main   | Prérequis, installation, variables d'environnement, premier lancement, scripts, déploiement                                     |
-| Architecture    | Structure des répertoires, modules et cas d'usage, cycle de vie des requêtes, SSR, i18n, sécurité                               |
+| Prise en main   | Prérequis, installation, variables d’environnement, premier lancement, scripts, déploiement                                     |
+| Architecture    | Structure des répertoires, modules et cas d’usage, cycle de vie des requêtes, SSR, i18n, sécurité                               |
 | Conventions     | Style de code, fichiers, modules, fonctions serveur, données, routes, composants, i18n, accessibilité, performances, tests, Git |
-| Guides          | Modules, cas d'usage, pages d'administration, grille de données, formulaires, messages, tests, migrations                       |
+| Guides          | Modules, cas d’usage, pages d’administration, grille de données, formulaires, messages, tests, migrations                       |
 | Fonctionnalités | Authentification, administration, produits, vidéos, cours, paiements, newsletter, blog, documentation, langues                  |
 | Intégrations    | TanStack Start, fonctions serveur, Better Auth, D1, KV, R2, Workers, use-intl, Fumadocs, Resend, TanStack Table, shadcn         |
-| Système d'UI    | Composants shadcn, grille de données, thème, polices et identité visuelle, composition                                          |
+| Système d’UI    | Composants shadcn, grille de données, thème, polices et identité visuelle, composition                                          |
 | Outillage       | Environnements, base de données, Vitest, Playwright, Vite+, CI/CD, scripts, commits                                             |
 | Référence       | Routes, environnement, modules, permissions, glossaire, FAQ, dépannage                                                          |
 
@@ -64,6 +64,6 @@ Le blog compare SaaSy Land aux autres kits de démarrage SaaS et examine chaque 
 
 ## Modifier la documentation
 
-Les pages se trouvent dans `content/docs` sous la forme `<slug>.<locale>.mdx`, un fichier pour chaque langue, et chaque dossier liste ses pages dans `meta.<locale>.json`. Toutes les langues listent les mêmes slugs et conservent des blocs de code identiques octet pour octet ; `bun run check:content` le vérifie au moyen de `scripts/check-content.ts`. `bun run content` régénère `.source/`, et `dev` ainsi que chaque script de build l'exécutent pour vous.
+Les pages se trouvent dans `content/docs` sous la forme `<slug>.<locale>.mdx`, un fichier pour chaque langue, et chaque dossier liste ses pages dans `meta.<locale>.json`. Toutes les langues listent les mêmes slugs et conservent des blocs de code identiques octet pour octet ; `bun run check:content` le vérifie au moyen de `scripts/check-content.ts`. `bun run content` régénère `.source/`, et `dev` ainsi que chaque script de build l’exécutent pour vous.
 
 Les pages MDX peuvent utiliser les composants Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) et une sélection de primitives shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Les liens internes comme `/docs/tooling/testing` reçoivent automatiquement le préfixe de langue du lecteur.

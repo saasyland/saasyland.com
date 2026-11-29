@@ -9,11 +9,11 @@
     "label": "Chaque pull request",
     "open": "Seuil de couverture",
     "blocked": "Fusion bloquée",
-    "suites": "Unitaires · Intégration · Composants"
+    "suites": "Unitaires · Intégration · Composants"
   },
   "locale-format": {
     "label": "Langue",
-    "summary": "{languages, plural, one {# langue} other {# langues}} · formatage Intl",
+    "summary": "{languages, plural, one {# langue} other {# langues}} · formatage Intl",
     "number": "Nombre",
     "date": "Date"
   },

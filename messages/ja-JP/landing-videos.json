@@ -9,11 +9,11 @@
     "label": "すべてのプルリクエスト",
     "open": "カバレッジ基準",
     "blocked": "マージを停止",
-    "suites": "ユニット · 結合 · コンポーネント"
+    "suites": "ユニット · 結合 · コンポーネント"
   },
   "locale-format": {
     "label": "ロケール",
-    "summary": "{languages, plural, other {#言語}} · Intlで書式設定",
+    "summary": "{languages, plural, other {#言語}} · Intlで書式設定",
     "number": "数値",
     "date": "日付"
   },

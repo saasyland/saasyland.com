@@ -9,11 +9,11 @@
     "label": "Every pull request",
     "open": "Coverage gate",
     "blocked": "Blocked at the gate",
-    "suites": "Unit · Integration · Component"
+    "suites": "Unit · Integration · Component"
   },
   "locale-format": {
     "label": "Locale",
-    "summary": "{languages, plural, one {# language} other {# languages}} · Intl formatting",
+    "summary": "{languages, plural, one {# language} other {# languages}} · Intl formatting",
     "number": "Number",
     "date": "Date"
   },

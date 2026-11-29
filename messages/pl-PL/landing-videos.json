@@ -9,11 +9,11 @@
     "label": "Każdy pull request",
     "open": "Próg pokrycia",
     "blocked": "Scalenie zablokowane",
-    "suites": "Jednostkowe · Integracyjne · Komponentowe"
+    "suites": "Jednostkowe · Integracyjne · Komponentowe"
   },
   "locale-format": {
     "label": "Język",
-    "summary": "{languages, plural, one {# język} few {# języki} many {# języków} other {# języka}} · formatowanie Intl",
+    "summary": "{languages, plural, one {# język} few {# języki} many {# języków} other {# języka}} · formatowanie Intl",
     "number": "Liczba",
     "date": "Data"
   },

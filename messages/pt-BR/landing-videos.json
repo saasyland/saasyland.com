@@ -9,11 +9,11 @@
     "label": "Cada pull request",
     "open": "Limite de cobertura",
     "blocked": "Merge bloqueado",
-    "suites": "Unitários · Integração · Componentes"
+    "suites": "Unitários · Integração · Componentes"
   },
   "locale-format": {
     "label": "Idioma",
-    "summary": "{languages, plural, one {# idioma} other {# idiomas}} · formatação com Intl",
+    "summary": "{languages, plural, one {# idioma} other {# idiomas}} · formatação com Intl",
     "number": "Número",
     "date": "Data"
   },

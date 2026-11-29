@@ -9,11 +9,11 @@
     "label": "Jeder Pull-Request",
     "open": "Abdeckungsprüfung",
     "blocked": "Merge blockiert",
-    "suites": "Unit · Integration · Komponenten"
+    "suites": "Unit · Integration · Komponenten"
   },
   "locale-format": {
     "label": "Sprache",
-    "summary": "{languages, plural, one {# Sprache} other {# Sprachen}} · Intl-Formatierung",
+    "summary": "{languages, plural, one {# Sprache} other {# Sprachen}} · Intl-Formatierung",
     "number": "Zahl",
     "date": "Datum"
   },

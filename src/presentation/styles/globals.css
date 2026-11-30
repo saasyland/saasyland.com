@@ -466,6 +466,14 @@
     overflow-wrap: anywhere;
   }
 
+  .prose :where(.fd-step) > :first-child {
+    margin-top: 0;
+  }
+
+  .prose :where(.fd-step) > :last-child {
+    margin-bottom: 0;
+  }
+
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--border) 90%, transparent) transparent;

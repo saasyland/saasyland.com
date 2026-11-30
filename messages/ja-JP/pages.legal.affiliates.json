@@ -3,7 +3,7 @@
     "title": "アフィリエイトプログラム",
     "description": "SaaSy Landのアフィリエイトプログラムにおける報酬の支払い方法、紹介の記録方法、そしてすべての売上をご自身で確認する方法。"
   },
-  "title": "アフィリエイトプログラム。",
+  "title": "アフィリエイト制度。",
   "lastUpdated": "最終更新日：2026年11月17日",
   "description": "{program, select, available {SaaSy Landを紹介すると、紹介による売上ごとに{commission}%の報酬を受け取れます。} other {プログラムの開始後は、SaaSy Landを紹介すると、紹介による売上ごとに{commission}%の報酬を受け取れます。}}クリック、注文、返金、支払いは独立したアフィリエイトプラットフォームであるAffonsoが記録するため、すべての数字をご自身で確認できます。",
   "sections": {

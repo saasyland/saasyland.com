@@ -225,6 +225,59 @@ test.describe("landing page", () => {
     }
   })
 
+  test("each course in the course showcase shows its whole title and every fact, wrapping them rather than cutting or fading them", async ({
+    landingPage,
+    page,
+  }) => {
+    for (const viewport of BADGE_VIEWPORTS) {
+      await page.setViewportSize(viewport)
+      await landingPage.goto()
+      const showcase = landingPage.courseShowcase()
+      await showcase.scrollIntoViewIfNeeded()
+      await expect(showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })).toBeVisible()
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+
+      const hidden = await showcase
+        .getByRole("heading", { exact: true, level: 4, name: TEST_COURSE.title["en-US"] })
+        .locator("..")
+        .evaluate((header) =>
+          [...header.querySelectorAll("*")]
+            .filter((element): element is HTMLElement => element instanceof HTMLElement)
+            .filter((element) => {
+              const style = getComputedStyle(element)
+              const clips = style.overflowX !== "visible" && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+              return clips || style.maskImage !== "none"
+            })
+            .map((element) => element.textContent),
+        )
+      expect(hidden, `${String(viewport.width)}px`).toStrictEqual([])
+    }
+  })
+
+  test("on a phone, the course showcase's row holds every label it scrolls, so the page never scrolls sideways", async ({ landingPage, page }) => {
+    await page.setViewportSize(PHONE_VIEWPORT)
+    await landingPage.goto()
+    const showcase = landingPage.courseShowcase()
+    await showcase.scrollIntoViewIfNeeded()
+    const course = { exact: true, name: TEST_COURSE.title["en-US"] } as const
+    await expect(showcase.getByRole("link", course)).toBeVisible()
+
+    const escaping = await showcase
+      .getByRole("list")
+      .filter({ has: page.getByRole("link", course) })
+      .first()
+      .evaluate((row) =>
+        [...row.querySelectorAll("*")]
+          .filter((label): label is HTMLElement => label instanceof HTMLElement)
+          .filter((label) => label.getClientRects().length > 0 && getComputedStyle(label).position === "absolute" && !row.contains(label.offsetParent))
+          .map((label) => label.textContent),
+      )
+    expect(escaping).toStrictEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  })
+
   test("the tier cards share the Recommended band's row in three columns, and on a phone only the recommended card opens with it", async ({
     landingPage,
     page,

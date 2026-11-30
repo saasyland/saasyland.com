@@ -50,10 +50,10 @@ const LINK_CLASSNAME =
   "rounded-sm transition-colors duration-200 ease-exp focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
 const COURSE_GRID =
-  "grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
+  "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
-  "group/tile flex min-w-0 snap-start flex-col rounded-lg border border-border bg-background p-4 md:p-6 md:first:col-span-2"
+  "group/tile row-span-3 grid min-w-0 snap-start grid-rows-subgrid gap-y-0 rounded-lg border border-border bg-background p-4 md:p-6 md:first:col-span-2"
 
 const COURSE_THUMBNAIL = "aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-border md:w-28"
 
@@ -76,7 +76,7 @@ const COURSE_FACTS = "col-span-2 mt-3 lg:col-span-1 lg:col-start-2 lg:row-start-
 
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 
-const COURSE_MORE = "mt-2 h-lh self-start text-body-sm font-medium"
+const COURSE_MORE = "mt-2 h-lh place-self-start text-body-sm font-medium"
 
 const lessonRows = (lessons: number): CSSProperties => ({
   gridTemplateRows: `repeat(${String(Math.ceil(lessons / COURSE_SHOWCASE.LESSON_COLUMNS))}, auto)`,
@@ -199,22 +199,18 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
         <div className={cn(COURSE_THUMBNAIL, COURSE_COVER)}>
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
         </div>
-        <p className={cn(COURSE_KICKER, "truncate text-muted-foreground uppercase")}>
+        <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
           {t(`kinds.${course.kind}`)}
           {TEXT_SEPARATOR}
           {t(`levels.${course.level}`)}
         </p>
         <h4 className={COURSE_TITLE}>
-          <Link
-            className={cn(LINK_CLASSNAME, "line-clamp-2 text-balance text-foreground hover:text-ring lg:line-clamp-1")}
-            params={{ course: course.slug }}
-            to="/courses/$course"
-          >
+          <Link className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring")} params={{ course: course.slug }} to="/courses/$course">
             {course.title}
           </Link>
         </h4>
         <CourseFacts
-          className={cn(COURSE_FACTS, "flex-nowrap gap-x-4 overflow-hidden mask-r-from-85%")}
+          className={cn(COURSE_FACTS, "gap-x-4")}
           course={{
             durationMs: course.durationMs,
             lessons: course.lessonCount,

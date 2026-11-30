@@ -33,7 +33,7 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationGroup[] = [
   },
   {
     items: [{ icon: Package, label: "navigation.products.admin.products", to: ROUTES.ADMIN.PRODUCTS }],
-    key: ADMIN_NAVIGATION_GROUP.OFFERINGS,
+    key: ADMIN_NAVIGATION_GROUP.CATALOG,
   },
   {
     items: [{ icon: ReceiptText, label: "navigation.payments.admin.orders", to: ROUTES.ADMIN.ORDERS }],

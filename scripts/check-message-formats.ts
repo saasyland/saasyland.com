@@ -17,6 +17,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
 import { noBreakSpaceProblems, numberSpaceProblems } from "~/src/lib/no-break-spaces"
+import { numberHyphenProblems } from "~/src/lib/number-hyphens"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 
@@ -124,6 +125,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
       ...formOfAddressProblems({ locale, text }),
       ...literalsOf(parsed).flatMap((literal) => noBreakSpaceProblems({ locale, text: literal })),
       ...numberProbesOf(parsed).flatMap((probe) => numberSpaceProblems(probe)),
+      ...numberHyphenProblems(parsed),
     )
     if (locale !== I18N.DEFAULT_LOCALE && value === original && (text.match(/\p{L}+/gu)?.length ?? 0) >= MIN_UNTRANSLATED_WORDS) {
       problems.push("untranslated English text")
@@ -169,6 +171,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, and puts a no-break space wherever its locale needs one and wherever a number, a separator or a dash must not start or end a line apart from its word.",
+    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one and wherever a number, a separator or a dash must not start or end a line apart from its word, and joins no number to its word with an ordinary hyphen.",
   )
 }

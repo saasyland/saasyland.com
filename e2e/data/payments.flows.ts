@@ -19,12 +19,12 @@ export const PAYMENTS_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-sales-group",
     outcome:
-      "The admin menu lists Orders under Sales and only Products under Offerings, on a desktop and in the phone's sidebar, and Orders opens /admin/orders",
+      "The admin menu lists Orders under Sales and only Products under Catalog, on a desktop and in the phone's sidebar, and Orders opens /admin/orders",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-dashboard.spec.ts",
-        title: "the admin menu files orders under Sales and keeps only the products under Offerings, on a desktop and a phone",
+        title: "the admin menu files orders under Sales and keeps only the products under Catalog, on a desktop and a phone",
       },
     ],
   },

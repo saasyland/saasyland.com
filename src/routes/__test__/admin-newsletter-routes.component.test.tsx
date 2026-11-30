@@ -361,7 +361,7 @@ describe("writing an issue", () => {
     expect(within(preview()).getByText("Second paragraph.")).toBeVisible()
 
     await chooseLanguage(user, POLISH)
-    expect(preview()).toHaveTextContent(composeMessages.preview.fallback.replace("{language}", locales[I18N.DEFAULT_LOCALE]))
+    expect(preview()).toHaveTextContent(composeMessages.preview.fallback.replace("{language}", locales[POLISH]))
     expect(within(preview()).getByText("Issue two").closest("[lang]")).toHaveAttribute("lang", I18N.DEFAULT_LOCALE)
     await fill(user, screen.getByLabelText(composeMessages.form.subject), "Numer drugi")
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))

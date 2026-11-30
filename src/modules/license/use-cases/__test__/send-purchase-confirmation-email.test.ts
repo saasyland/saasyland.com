@@ -76,7 +76,7 @@ describe("the purchase confirmation", () => {
     expect(email.text).toContain("Thank you for buying Complete")
     expect(email.text).toContain(`Order ${INVOICE_NUMBER} · Sep 24, 2026 · SaaSy Land Complete licence · $399.00 paid.`)
     expect(email.text).toContain(
-      `acknowledged that you lose your ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}-day right of withdrawal once supply begins.`,
+      `acknowledged that you lose your right of withdrawal, which lasts ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days, once supply begins.`,
     )
     expect(email.text).not.toContain("without giving a reason")
     expect(email.text).toContain(
@@ -100,7 +100,7 @@ describe("the purchase confirmation", () => {
     for (const { command } of CLI_SETUP_LINES) {
       expect(html).toContain(command)
     }
-    expect(text).toContain(`the ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}-day refund no longer applies after it`)
+    expect(text).toContain(`the refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days no longer applies after it`)
     expect(text).toContain(coursesStep.text)
     expect(html).toContain(`href="${ORIGIN}${ROUTES.COURSES}"`)
   })

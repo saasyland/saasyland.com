@@ -36,7 +36,7 @@
     "qrCode": "Codice QR per la tua app di autenticazione",
     "manualKey": "Non riesci a scansionarlo? Inserisci invece questa chiave di configurazione",
     "copyKey": "Copia la chiave di configurazione",
-    "code": "Codice a 6 cifre dall’app",
+    "code": "Codice dall’app",
     "verify": "Verifica e attiva",
     "setupError": "Non siamo riusciti ad avviare la configurazione. Riprova.",
     "enabled": "L’autenticazione a due fattori è attiva.",

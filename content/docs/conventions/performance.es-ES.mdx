@@ -185,12 +185,12 @@ Ahora los guards leen la sesión con su propio tiempo de caducidad, `SESSION_STA
 
 Medido en una build de `bun run build:test` servida por `bun run start:test`, en Chromium con 40 ms de latencia añadida por petición, con la sesión del admin de la semilla, en 2 rondas intercaladas de 5 ejecuciones por build. Cada ejecución abrió `/admin` y después cada entrada de la barra lateral dos veces, con el puntero 250 ms sobre la entrada antes de pulsarla; un clic se mide desde la pulsación hasta el primer fotograma después de que el router renderizara la página. Cada celda da la mediana de todas las entradas y, entre paréntesis, el rango:
 
-| Medida                                                             | Antes                         | Después                                |
-| ------------------------------------------------------------------ | ----------------------------- | -------------------------------------- |
-| De la pulsación a la página, primera visita                        | 209 ms (83–1206)              | 156 ms (41–647)                        |
-| De la pulsación a la página, visita de vuelta                      | 68 ms (49–406)                | 18 ms (11–56)                          |
-| Peticiones de sesión por clic                                      | 1, 2 para **User Management** | ninguna mientras la sesión está fresca |
-| Peticiones a funciones de servidor que espera una visita de vuelta | 1–2                           | 0                                      |
+| Medida                                                             | Antes                             | Después                                |
+| ------------------------------------------------------------------ | --------------------------------- | -------------------------------------- |
+| De la pulsación a la página, primera visita                        | 209 ms (83–1206)                  | 156 ms (41–647)                        |
+| De la pulsación a la página, visita de vuelta                      | 68 ms (49–406)                    | 18 ms (11–56)                          |
+| Peticiones de sesión por clic                                      | 1, 2 para **Gestión de usuarios** | ninguna mientras la sesión está fresca |
+| Peticiones a funciones de servidor que espera una visita de vuelta | 1–2                               | 0                                      |
 
 `e2e/specs/admin-navigation.spec.ts` comprueba que cada página de la consola se abre una segunda vez sin petición y que una sesión terminada en otro sitio lleva al inicio de sesión en la primera función de servidor que la rechaza.
 

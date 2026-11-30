@@ -30,8 +30,8 @@ export const MARKETING_SECTION_IDS = {
 
 export const ADMIN_NAVIGATION_GROUP = {
   ADMINISTRATION: "administration",
+  CATALOG: "catalog",
   CONTENT: "content",
-  OFFERINGS: "offerings",
   OVERVIEW: "overview",
   SALES: "sales",
 } as const

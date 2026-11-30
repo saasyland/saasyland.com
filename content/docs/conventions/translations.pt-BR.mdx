@@ -88,6 +88,8 @@ Um número fica na linha da palavra que vem depois dele, e uma abreviação em m
 
 Os componentes seguem a mesma regra. Um separador entre os itens de uma linha pertence ao item anterior, então uma linha que quebra termina com o separador em vez de começar a seguinte com ele. As condições da seção de fechamento e os dados de um post do blog o desenham com `after:content-['·'_/_'']`, que os leitores de tela ignoram, e o omitem depois do último item; o texto montado no código usa `TEXT_SEPARATOR` de `src/data/typography.ts`. O código inline só quebra num espaço ou depois de uma barra: `InlineCode` em `src/presentation/components/custom/inline-code.tsx` mantém numa linha cada parte com hífen, a não ser que ela seja mais longa que a linha. Ele exibe o código inline das páginas da documentação e dos posts do blog, os valores de `<RepositoryFact>` e o comando init da landing page, que por isso só quebra entre os seus argumentos.
 
+Um número ligado à sua palavra por um hífen, como `60-minute` ou `9-language` em inglês, pode ficar sozinho no fim da linha quando a linha quebra depois do hífen. O hífen inseparável, U+2011, manteria os dois juntos, mas a Geist não tem glifo para ele, então a mensagem coloca o número antes da palavra (`a call of {callMinutes, number} minutes`), e `scripts/check-message-formats.ts` rejeita um número no texto, um argumento `{name, number}` ou o `#` de um plural que um hífen comum liga à palavra seguinte.
+
 ## Títulos [#headings]
 
 Todo título e todo título de card das páginas de marketing termina como uma frase: com um ponto final ou, quando o título pergunta ou exclama, com um ponto de interrogação ou de exclamação, nos sinais do seu idioma.

@@ -90,7 +90,7 @@
       "role": "Роль",
       "status": "Статус",
       "timezone": "Бажаний часовий пояс",
-      "twoFactorEnabled": "2FA увімкнено",
+      "twoFactorEnabled": "Двофакторна автентифікація",
       "updatedAt": "Оновлено",
       "user": "Користувач"
     },

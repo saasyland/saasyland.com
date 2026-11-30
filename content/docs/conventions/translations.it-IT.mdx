@@ -88,6 +88,8 @@ Un numero resta sulla riga della parola che lo segue, e un’abbreviazione in ma
 
 I componenti seguono la stessa regola. Un separatore tra gli elementi di una riga appartiene all’elemento che lo precede, così una riga che va a capo termina con il separatore invece di iniziare la successiva con esso. Le condizioni della sezione finale e i dati di un articolo del blog lo disegnano con `after:content-['·'_/_'']`, che gli screen reader saltano, e lo omettono dopo l’ultimo elemento; il testo unito nel codice usa `TEXT_SEPARATOR` da `src/data/typography.ts`. Il codice inline va a capo solo a uno spazio o dopo una barra: `InlineCode` in `src/presentation/components/custom/inline-code.tsx` tiene su una sola riga ogni parte con un trattino, a meno che non sia più lunga della riga. Mostra il codice inline delle pagine della documentazione e degli articoli del blog, i valori di `<RepositoryFact>` e il comando init della landing page, che quindi va a capo solo tra i suoi argomenti.
 
+Un numero unito alla sua parola da un trattino, come `60-minute` o `9-language` in inglese, può restare da solo a fine riga se la riga va a capo dopo il trattino. Il trattino indivisibile, U+2011, li terrebbe insieme, ma Geist non ha un glifo per questo carattere, quindi il messaggio mette il numero prima della sua parola (`a call of {callMinutes, number} minutes`) e `scripts/check-message-formats.ts` rifiuta un numero nel testo, un argomento `{name, number}` o il `#` di un plurale che un trattino normale unisce alla parola successiva.
+
 ## Titoli [#headings]
 
 Ogni titolo e ogni titolo di scheda delle pagine di marketing chiude una frase: con un punto oppure, quando il titolo pone una domanda o esclama, con un punto interrogativo o esclamativo, nei segni della sua lingua.

@@ -80,6 +80,8 @@ A number stays on the line of the word after it, and an abbreviation in capitals
 
 Components follow the same rule. A separator between the items of a row belongs to the item before it, so a row that wraps ends a line with the separator instead of starting the next one with it. The closing section's terms and a blog post's details draw it with `after:content-['·'_/_'']`, which screen readers skip, and leave it out after the last item; text joined in code uses `TEXT_SEPARATOR` from `src/data/typography.ts`. Inline code breaks only at a space or after a slash: `InlineCode` in `src/presentation/components/custom/inline-code.tsx` keeps every part with a hyphen on one line unless it is longer than the line. It renders the inline code of docs pages and blog posts, the values of `<RepositoryFact>` and the init command on the landing page, which therefore breaks only between its arguments.
 
+A number joined to its word by a hyphen, such as `60-minute` or `9-language`, can break after the hyphen and leave the number alone at the end of a line. The non-breaking hyphen, U+2011, would keep the pair together, but Geist has no glyph for it, so a message puts the number before its word instead (`a call of {callMinutes, number} minutes`), and `scripts/check-message-formats.ts` fails a number in the text, a `{name, number}` argument or the `#` of a plural that an ordinary hyphen joins to the word after it.
+
 ## Headings
 
 Every heading and card title on the marketing pages ends a sentence: with a full stop, or with a question or exclamation mark where the heading asks or exclaims, in the marks of its locale.

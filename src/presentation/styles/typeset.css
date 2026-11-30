@@ -406,6 +406,7 @@
       th > :first-child,
       dd > :first-child,
       figure > :first-child,
+      [data-card] > :first-child,
       figure > picture > img
     ):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
     margin-block-start: 0;

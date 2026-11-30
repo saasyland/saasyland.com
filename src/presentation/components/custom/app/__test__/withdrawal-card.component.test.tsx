@@ -107,7 +107,7 @@ describe("withdrawal card", () => {
       throw new Error("The withdrawal heading is outside a card")
     }
     expect(within(shown).getByText(contractLine)).toBeTruthy()
-    expect(within(shown).getByText(text)).toBeTruthy()
+    expect(within(shown).getByText(matchedText(text))).toBeTruthy()
     expect(within(shown).getByRole("button", { name: card.open })).toHaveTextContent("Withdraw from contract here")
     expect(within(shown).queryByRole("status")).toBeNull()
   })

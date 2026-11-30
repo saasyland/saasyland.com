@@ -5,7 +5,7 @@
   },
   "form": {
     "title": "Zwei-Faktor-Authentifizierung",
-    "description": "Gib den 6-stelligen Code aus deiner Authenticator-App ein oder verwende einen Wiederherstellungscode.",
+    "description": "Gib den Code aus deiner Authenticator-App ein oder verwende einen Wiederherstellungscode.",
     "code": "Authentifizierungscode",
     "backupCode": "Sicherheitscode",
     "submit": "Überprüfen",

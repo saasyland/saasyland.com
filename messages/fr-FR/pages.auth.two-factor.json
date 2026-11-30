@@ -5,7 +5,7 @@
   },
   "form": {
     "title": "Authentification à deux facteurs",
-    "description": "Saisissez le code à 6 chiffres de votre application d’authentification, ou utilisez un code de secours.",
+    "description": "Saisissez le code de votre application d’authentification, ou utilisez un code de secours.",
     "code": "Code d’authentification",
     "backupCode": "Code de secours",
     "submit": "Vérifier",

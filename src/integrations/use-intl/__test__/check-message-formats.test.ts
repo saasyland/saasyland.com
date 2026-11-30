@@ -76,6 +76,18 @@ describe("check-message-formats", () => {
     ])
   })
 
+  it("fails a translation that joins a number to its word with an ordinary hyphen", () => {
+    expect(
+      messageProblems({
+        locale: "de-DE",
+        original: "One architecture call of {callMinutes, number} minutes included",
+        value: "Ein {callMinutes, number}-minütiges Architekturgespräch inklusive",
+      }),
+    ).toEqual([
+      "joins “{callMinutes, number}-minütiges” with an ordinary hyphen, where a line can break after the number; reword it so the number stands before its word",
+    ])
+  })
+
   it("fails Markdown backticks in a translation of plain text", () => {
     expect(
       messageProblems({ locale: "es-ES", original: "Loaded on demand, not bundled", value: "Cargado bajo demanda, no `bundled`" }),

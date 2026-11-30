@@ -50,7 +50,7 @@
       "cta": "Придбати Agency",
       "features": {
         "complete": "Усе з Complete",
-        "call": "Одна {callMinutes, number}-хвилинна консультація з архітектури",
+        "call": "Одна консультація з архітектури тривалістю {callMinutes, number} хвилин",
         "clientProjects": "Необмежена кількість клієнтських проєктів під власним брендом",
         "seats": "Місця для команди в курсі, на {reactprojects} і на {angularprojects}",
         "discord": "Приватний канал Discord, прямий доступ до автора",

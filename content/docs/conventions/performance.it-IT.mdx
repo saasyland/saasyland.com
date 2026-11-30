@@ -185,12 +185,12 @@ Ora le guard leggono la sessione con il suo tempo di obsolescenza, `SESSION_STAL
 
 Misurato su una build di `bun run build:test` servita da `bun run start:test`, in Chromium con 40 ms di latenza aggiunta per richiesta, con l'accesso dell'admin del seed, in 2 round alternati da 5 esecuzioni per build. Ogni esecuzione ha aperto `/admin` e poi ogni voce della barra laterale due volte, con il puntatore fermo 250 ms sulla voce prima della pressione; un clic è misurato dalla pressione al primo frame dopo che il router ha renderizzato la pagina. Ogni cella riporta la mediana su tutte le voci e, tra parentesi, l'intervallo:
 
-| Misura                                                      | Prima                        | Dopo                                |
-| ----------------------------------------------------------- | ---------------------------- | ----------------------------------- |
-| Dalla pressione alla pagina, prima visita                   | 209 ms (83–1206)             | 156 ms (41–647)                     |
-| Dalla pressione alla pagina, visita di ritorno              | 68 ms (49–406)               | 18 ms (11–56)                       |
-| Richieste della sessione per clic                           | 1, 2 per **User Management** | nessuna finché la sessione è fresca |
-| Richieste a funzioni server attese da una visita di ritorno | 1–2                          | 0                                   |
+| Misura                                                      | Prima                              | Dopo                                |
+| ----------------------------------------------------------- | ---------------------------------- | ----------------------------------- |
+| Dalla pressione alla pagina, prima visita                   | 209 ms (83–1206)                   | 156 ms (41–647)                     |
+| Dalla pressione alla pagina, visita di ritorno              | 68 ms (49–406)                     | 18 ms (11–56)                       |
+| Richieste della sessione per clic                           | 1, 2 per **Gestione degli utenti** | nessuna finché la sessione è fresca |
+| Richieste a funzioni server attese da una visita di ritorno | 1–2                                | 0                                   |
 
 `e2e/specs/admin-navigation.spec.ts` verifica che ogni pagina della console si apra una seconda volta senza richieste e che una sessione terminata altrove porti all'accesso alla prima funzione server che la rifiuta.
 

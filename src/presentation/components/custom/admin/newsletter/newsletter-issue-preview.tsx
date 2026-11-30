@@ -27,7 +27,7 @@ export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreview
         </CardTitle>
         <CardDescription>
           {t("pages.admin.newsletter.compose.preview.description", { language: t(`locales.${locale}`) })}
-          {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language: t(`locales.${content.locale}`) })}`}
+          {isFallback && ` ${t("pages.admin.newsletter.compose.preview.fallback", { language: t(`locales.${locale}`) })}`}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4" lang={content.locale}>

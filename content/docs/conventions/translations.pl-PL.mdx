@@ -88,6 +88,8 @@ Liczba zostaje w jednym wierszu ze słowem, które po niej następuje, a skrót 
 
 Komponenty stosują tę samą regułę. Separator między elementami wiersza należy do elementu przed nim, więc łamany wiersz kończy się separatorem, zamiast zaczynać nim następny. Warunki w sekcji zamykającej i informacje o wpisie na blogu rysują go za pomocą `after:content-['·'_/_'']`, które czytniki ekranu pomijają, i nie pokazują go po ostatnim elemencie; tekst łączony w kodzie używa `TEXT_SEPARATOR` z `src/data/typography.ts`. Kod w tekście łamie się tylko na spacji albo po ukośniku: `InlineCode` z `src/presentation/components/custom/inline-code.tsx` trzyma każdą część z łącznikiem w jednym wierszu, chyba że jest dłuższa niż wiersz. Ten komponent wyświetla kod w tekście stron dokumentacji i wpisów na blogu, wartości `<RepositoryFact>` oraz polecenie init na stronie głównej, które dlatego łamie się tylko między argumentami.
 
+Liczba połączona ze swoim wyrazem dywizem, na przykład angielskie `60-minute` albo `9-language`, może zostać sama na końcu wiersza, gdy wiersz złamie się po dywizie. Łącznik nierozdzielający, U+2011, utrzymałby całość, ale Geist nie ma dla niego glifu, więc komunikat stawia liczbę przed wyrazem (`a call of {callMinutes, number} minutes`), a `scripts/check-message-formats.ts` odrzuca liczbę w tekście, argument `{name, number}` albo `#` formy mnogiej, które zwykły dywiz łączy z następnym wyrazem.
+
 ## Nagłówki [#headings]
 
 Każdy nagłówek i każdy tytuł karty na stronach marketingowych kończy się jak zdanie: kropką albo, gdy nagłówek pyta lub wykrzykuje, znakiem zapytania lub wykrzyknikiem, i to w znakach swojego języka.

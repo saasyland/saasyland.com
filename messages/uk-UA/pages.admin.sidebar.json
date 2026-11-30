@@ -2,7 +2,7 @@
   "navigationLabel": "Навігація адмінпанеллю",
   "groups": {
     "overview": "Огляд",
-    "offerings": "Пропозиції",
+    "catalog": "Каталог",
     "sales": "Продажі",
     "administration": "Адміністрування",
     "content": "Контент"

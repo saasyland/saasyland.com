@@ -50,7 +50,7 @@
       "cta": "Agency kaufen",
       "features": {
         "complete": "Alles in Complete",
-        "call": "Ein {callMinutes, number}-minütiges Architekturgespräch inklusive",
+        "call": "Ein Architekturgespräch von {callMinutes, number} Minuten inklusive",
         "clientProjects": "Unbegrenzte Kundenprojekte, als White-Label unter deiner Marke",
         "seats": "Teamplätze für den Kurs, {reactprojects} und {angularprojects}",
         "discord": "Privater Discord-Kanal, direkter Kontakt zum Autor",

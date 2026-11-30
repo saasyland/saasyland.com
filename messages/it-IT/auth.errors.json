@@ -3,7 +3,7 @@
   "accountNotLinked": "Esiste già un account con questo indirizzo email. Accedi nello stesso modo dell’ultima volta.",
   "accountSuspended": "Il tuo account è stato sospeso. Se pensi che si tratti di un errore, contatta l’assistenza.",
   "cannotChangeOwnAccount": "Non puoi bloccare né eliminare il tuo account.",
-  "cannotImpersonateAdmins": "Non puoi impersonare un altro amministratore.",
+  "cannotImpersonateAdmins": "Non puoi accedere come un altro amministratore.",
   "emailAlreadyVerified": "Il tuo indirizzo email è già verificato.",
   "emailChangeUnavailable": "Non puoi modificare il tuo indirizzo email da qui.",
   "emailMismatch": "Questo indirizzo email non corrisponde al tuo account.",

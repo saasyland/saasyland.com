@@ -5,17 +5,17 @@
   },
   "catalogue": {
     "title": "Guarda come viene costruito.",
-    "description": "Corsi, tutorial e progetti registrati sul codice che ricevi. Le lezioni vengono pubblicate man mano che vengono registrate; le lezioni gratuite sono aperte a tutti e {offer} sblocca il resto.",
+    "description": "Corsi, tutorial e progetti registrati sul codice che ricevi. Le lezioni escono man mano che vengono registrate; quelle gratuite sono aperte a tutti e {offer} sblocca il resto.",
     "empty": {
       "title": "Stiamo registrando i primi corsi.",
-      "body": "Non ci sono ancora corsi pubblicati. Iscriviti al diario di sviluppo qui sotto. {sending, select, available {Ti dirà il giorno in cui esce il primo corso.} other {L’invio è in arrivo; quando partirà, il diario di sviluppo ti dirà il giorno in cui esce il primo corso.}}"
+      "body": "Non ci sono ancora corsi pubblicati. Iscriviti al diario di sviluppo qui sotto. {sending, select, available {Ti dirà il giorno in cui esce il primo corso.} other {Il primo numero è in arrivo: da quel momento il diario di sviluppo ti dirà il giorno in cui esce il primo corso.}}"
     },
     "lessons": "{count, plural, one {# lezione} other {# lezioni}}",
     "minutes": "{minutes, number} min",
     "previews": "{count, plural, =0 {Nessuna lezione gratuita} one {# lezione gratuita} other {# lezioni gratuite}}",
-    "recorded": "{recorded, number} {total, plural, one {lezione pronta su #} other {lezioni pronte su #}}",
+    "recorded": "{recorded, number} su {total, plural, one {# lezione pronta} other {# lezioni pronte}}",
     "recordingNow": "In registrazione ora",
-    "progress": "{completed, number} di {total, number} completate",
+    "progress": "{completed, number} su {total, number} completate",
     "view": "Vai al corso"
   },
   "kinds": {
@@ -26,14 +26,14 @@
   "course": {
     "breadcrumb": "Corsi",
     "curriculum": "Programma",
-    "progress": "{completed, number} lezioni completate su {total, number}",
+    "progress": "{completed, number} su {total, number} lezioni completate",
     "start": "Inizia il corso",
     "continue": "Continua con {title}",
     "unlock": {
       "title": "Ogni lezione è inclusa in {offer}.",
-      "body": "{offer} sblocca tutte le lezioni di tutti i corsi qui presenti, compresa ogni nuova lezione il giorno in cui viene pubblicata, e i tuoi progressi vengono salvati mentre guardi."
+      "body": "{offer} sblocca tutte le lezioni di tutti i corsi che trovi qui, comprese le nuove il giorno stesso in cui escono, e i tuoi progressi vengono salvati mentre guardi."
     },
-    "recording": "Questo corso è in registrazione. Il programma mostra cosa tratterà, e ogni lezione verrà riprodotta qui non appena la sua registrazione sarà pubblicata.",
+    "recording": "Questo corso è in registrazione. Il programma mostra cosa tratterà, e potrai guardare qui ogni lezione appena la sua registrazione sarà pubblicata.",
     "outcomes": "Cosa imparerai",
     "prerequisites": "Prima di iniziare",
     "panel": {
@@ -65,8 +65,8 @@
       },
       "paid": {
         "title": "Questa lezione è inclusa in {offer}",
-        "body": "{offer} sblocca tutte le lezioni di tutti i corsi qui presenti e i tuoi progressi vengono salvati mentre guardi.",
-        "cta": "Ottieni {offer}",
+        "body": "{offer} sblocca tutte le lezioni di tutti i corsi che trovi qui, e i tuoi progressi vengono salvati mentre guardi.",
+        "cta": "Acquista {offer}",
         "price": "{offer} · {price} una tantum",
         "signIn": "Hai già {offer}? <link>Accedi</link>"
       },
@@ -87,7 +87,7 @@
     "neighbours": "Lezione precedente e successiva",
     "number": "Lezione {number, number}",
     "upNext": "Prossima",
-    "about": "Su questa lezione",
+    "about": "Informazioni sulla lezione",
     "onThisPage": "In questa pagina",
     "hideContents": "Nascondi indice",
     "showContents": "Mostra indice"

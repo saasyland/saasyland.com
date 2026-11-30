@@ -1,4 +1,4 @@
 {
   "short": "{completed}/{total}",
-  "label": "{completed, number} lezioni completate su {total, number}"
+  "label": "{completed, number} su {total, number} lezioni completate"
 }

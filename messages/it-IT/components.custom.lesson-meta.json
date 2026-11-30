@@ -2,7 +2,7 @@
   "access": {
     "preview": "Anteprima gratuita",
     "account": "Gratis con un account",
-    "paid": "Incluso in {offer}"
+    "paid": "Inclusa in {offer}"
   },
   "locked": {
     "account": "Bloccata: gratis con un account",

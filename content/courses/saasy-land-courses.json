@@ -59,7 +59,7 @@
                 "fr-FR": "Installer la CLI et activer votre licence",
                 "it-IT": "Installa la CLI e attiva la tua licenza",
                 "ja-JP": "CLIをインストールしてライセンスを有効化する",
-                "pl-PL": "Zainstaluj CLI i aktywuj swoją licencję",
+                "pl-PL": "Zainstaluj CLI i aktywuj licencję",
                 "pt-BR": "Instale a CLI e ative sua licença",
                 "uk-UA": "Встановлення CLI та активація ліцензії"
               }
@@ -89,7 +89,7 @@
                 "fr-FR": "saasyland init : choisir votre stack",
                 "it-IT": "saasyland init: scegli il tuo stack",
                 "ja-JP": "saasyland init：スタックを選ぶ",
-                "pl-PL": "saasyland init: wybierz swój stack",
+                "pl-PL": "saasyland init: wybierz stack",
                 "pt-BR": "saasyland init: escolha seu stack",
                 "uk-UA": "saasyland init: вибір стеку"
               }
@@ -320,7 +320,7 @@
                 "fr-FR": "Les locales, les messages et la documentation traduite, sans divergence.",
                 "it-IT": "Locale, messaggi e documentazione tradotta senza disallineamenti.",
                 "ja-JP": "ロケール、メッセージ、翻訳したドキュメントを、言語間でずれないように保ちます。",
-                "pl-PL": "Locale, komunikaty i przetłumaczona dokumentacja bez rozbieżności.",
+                "pl-PL": "Wersje językowe, komunikaty i przetłumaczona dokumentacja bez rozbieżności.",
                 "pt-BR": "Locales, mensagens e documentação traduzida sem divergências.",
                 "uk-UA": "Локалі, повідомлення й перекладена документація без розбіжностей."
               },
@@ -573,7 +573,7 @@
                 "fr-FR": "Environnements de préversion et de production",
                 "it-IT": "Ambienti di preview e di produzione",
                 "ja-JP": "プレビュー環境と本番環境",
-                "pl-PL": "Środowisko podglądu i produkcyjne",
+                "pl-PL": "Środowisko podglądowe i produkcyjne",
                 "pt-BR": "Ambientes de preview e de produção",
                 "uk-UA": "Середовища preview і продакшн"
               }
@@ -663,7 +663,7 @@
                 "fr-FR": "CI/CD : une préversion par pull request, la mise en production à la fusion",
                 "it-IT": "CI/CD: una preview per ogni pull request, la produzione al merge",
                 "ja-JP": "CI/CD：プルリクエストごとにプレビュー、マージで本番環境へ",
-                "pl-PL": "CI/CD: podgląd dla każdego pull requesta, produkcja po scaleniu",
+                "pl-PL": "CI/CD: wdrożenie podglądowe dla każdego pull requesta, produkcja po scaleniu",
                 "pt-BR": "CI/CD: um preview por pull request, produção no merge",
                 "uk-UA": "CI/CD: preview для кожного pull request, продакшн після злиття"
               }
@@ -846,7 +846,7 @@
           "Uruchomić go lokalnie razem z bazą danych, sprawdzeniami i testami",
           "Dopasować go do siebie: marka, teksty, języki i strony prawne",
           "Skonfigurować rejestrację, logowanie przez Google i GitHub, uwierzytelnianie dwuskładnikowe i panel administracyjny",
-          "Wdrażać podglądy i produkcję na Cloudflare z GitHub Actions",
+          "Wdrażać środowisko podglądowe i produkcyjne na Cloudflare przez GitHub Actions",
           "Wystartować z własną domeną, e-mailem, który dociera do odbiorców, i listą kontrolną"
         ],
         "pt-BR": [
@@ -1228,7 +1228,7 @@
                 "fr-FR": "Pourquoi une garde de route ne vaut pas autorisation.",
                 "it-IT": "Perché le guard delle route non sostituiscono l’autorizzazione.",
                 "ja-JP": "ルートガードが認可にならない理由。",
-                "pl-PL": "Dlaczego strażnicy tras to nie autoryzacja.",
+                "pl-PL": "Dlaczego guardy tras to nie autoryzacja.",
                 "pt-BR": "Por que guards de rota não são autorização.",
                 "uk-UA": "Чому функції захисту маршрутів — це не авторизація."
               },
@@ -1809,7 +1809,7 @@
                 "fr-FR": "Pourquoi les agents écrivent du bon code ici",
                 "it-IT": "Perché qui gli agenti scrivono buon codice",
                 "ja-JP": "このリポジトリでエージェントが良いコードを書く理由",
-                "pl-PL": "Dlaczego agenty piszą tu dobry kod",
+                "pl-PL": "Dlaczego agenci piszą tu dobry kod",
                 "pt-BR": "Por que os agentes escrevem bom código aqui",
                 "uk-UA": "Чому тут агенти пишуть хороший код"
               }
@@ -1839,7 +1839,7 @@
                 "fr-FR": "AGENTS.md : des règles que les agents ne peuvent pas ignorer",
                 "it-IT": "AGENTS.md: regole che gli agenti non possono ignorare",
                 "ja-JP": "AGENTS.md：エージェントが無視できないルール",
-                "pl-PL": "AGENTS.md: reguły, których agenty nie mogą zignorować",
+                "pl-PL": "AGENTS.md: reguły, których agenci nie mogą zignorować",
                 "pt-BR": "AGENTS.md: regras que os agentes não conseguem ignorar",
                 "uk-UA": "AGENTS.md: правила, які агенти не можуть ігнорувати"
               }
@@ -1899,7 +1899,7 @@
                 "fr-FR": "Worktrees : plusieurs agents en parallèle",
                 "it-IT": "Worktree: più agenti in parallelo",
                 "ja-JP": "ワークツリー：複数のエージェントを並行して動かす",
-                "pl-PL": "Worktree: kilka agentów równolegle",
+                "pl-PL": "Worktree: kilku agentów równolegle",
                 "pt-BR": "Worktrees: vários agentes em paralelo",
                 "uk-UA": "Робочі дерева: кілька агентів паралельно"
               }
@@ -1923,7 +1923,7 @@
                 "uk-UA": "Перевірки, 100% покриття, e2e і CodeQL."
               },
               "title": {
-                "de-DE": "Das Quality Gate: Lass die CI Nein sagen",
+                "de-DE": "Das Quality-Gate: Lass die CI Nein sagen",
                 "en-US": "The gate: let CI say no",
                 "es-ES": "El filtro: deja que la CI diga que no",
                 "fr-FR": "Le point de contrôle : laisser la CI dire non",
@@ -2093,7 +2093,7 @@
             "fr-FR": "Agents",
             "it-IT": "Agenti",
             "ja-JP": "エージェント",
-            "pl-PL": "Agenty",
+            "pl-PL": "Agenci",
             "pt-BR": "Agentes",
             "uk-UA": "Агенти"
           }
@@ -2152,9 +2152,9 @@
           "履歴をきれいに保ち、ドキュメントをコードと揃える"
         ],
         "pl-PL": [
-          "Pisać reguły, których agenty przestrzegają, zamiast promptów, o których zapominają",
+          "Pisać reguły, których agenci przestrzegają, zamiast promptów, o których zapominają",
           "Zlecić agentowi zadanie z zakresem, kontekstem i definicją ukończenia",
-          "Uruchamiać kilka agentów równolegle bez kolizji",
+          "Uruchamiać kilku agentów równolegle bez kolizji",
           "Pozwolić CI odrzucić słabą pracę, zanim ją przeczytasz",
           "Sprawdzać pull requesty agentów pod kątem obejść, pozornych testów i przesadzonych deklaracji",
           "Utrzymywać czystą historię i aktualną dokumentację"
@@ -2186,7 +2186,7 @@
         ],
         "it-IT": ["Qualsiasi agente di programmazione (Claude Code o simili)", "Familiarità con Git e le pull request"],
         "ja-JP": ["コーディングエージェント（Claude Codeなど、どれでも可）", "Gitとプルリクエストに慣れていること"],
-        "pl-PL": ["Dowolny agent kodujący (Claude Code lub podobny)", "Znajomość Gita i pull requestów"],
+        "pl-PL": ["Dowolny agent AI do programowania (Claude Code lub podobny)", "Znajomość Gita i pull requestów"],
         "pt-BR": ["Qualquer agente de programação (Claude Code ou similar)", "Familiaridade com Git e pull requests"],
         "uk-UA": ["Будь-який агент програмування (Claude Code чи подібний)", "Досвід роботи з Git і pull request"]
       },
@@ -2199,7 +2199,7 @@
         "fr-FR": "Comment cette base de code a été écrite avec des agents de programmation, au niveau d’exigence d’un ingénieur senior, et comment travailler de la même façon.",
         "it-IT": "Come questa codebase è stata costruita con gli agenti di programmazione mantenendo una qualità da senior, e come lavorare allo stesso modo.",
         "ja-JP": "このコードベースは、コーディングエージェントを使ってシニアエンジニア並みの品質で作られました。その進め方と、同じやり方で開発する方法を解説します。",
-        "pl-PL": "Jak ta baza kodu powstała z agentami kodującymi na poziomie seniora i jak pracować w ten sam sposób.",
+        "pl-PL": "Jak ta baza kodu powstała z agentami AI do programowania na poziomie seniora i jak pracować w ten sam sposób.",
         "pt-BR": "Como esta base de código foi construída com agentes de programação, com qualidade de nível sênior, e como trabalhar do mesmo jeito.",
         "uk-UA": "Як цю кодову базу створено за допомогою агентів програмування на рівні досвідченого розробника і як працювати так само."
       },
@@ -2210,7 +2210,7 @@
         "fr-FR": "Développer avec des agents de programmation IA",
         "it-IT": "Sviluppare con gli agenti di programmazione AI",
         "ja-JP": "AIコーディングエージェントで開発する",
-        "pl-PL": "Budowanie z agentami kodującymi AI",
+        "pl-PL": "Programowanie z agentami AI",
         "pt-BR": "Desenvolvimento com agentes de programação de IA",
         "uk-UA": "Розробка з ШІ-агентами для програмування"
       }
@@ -2353,7 +2353,7 @@
                 "fr-FR": "Formulaires, mises à jour optimistes et limitation des requêtes.",
                 "it-IT": "Form, aggiornamenti ottimistici e rate limit.",
                 "ja-JP": "フォーム、楽観的更新、レート制限。",
-                "pl-PL": "Formularze, optymistyczne aktualizacje i limity zapytań.",
+                "pl-PL": "Formularze, optymistyczne aktualizacje i limity żądań.",
                 "pt-BR": "Formulários, atualizações otimistas e limites de requisições.",
                 "uk-UA": "Форми, оптимістичні оновлення й обмеження частоти запитів."
               },
@@ -2579,7 +2579,7 @@
                 "fr-FR": "La préversion, la production et l’article de lancement.",
                 "it-IT": "Preview, produzione e l’articolo di lancio.",
                 "ja-JP": "プレビュー、本番環境、リリースを告知する記事。",
-                "pl-PL": "Podgląd, produkcja i wpis o premierze.",
+                "pl-PL": "Wdrożenie podglądowe, produkcja i wpis o premierze.",
                 "pt-BR": "Preview, produção e o post de lançamento.",
                 "uk-UA": "Preview, продакшн і допис про запуск."
               },
@@ -2665,7 +2665,7 @@
         "pl-PL": [
           "Zaprojektować trzy tabele i ich przypadki użycia",
           "Zbudować publiczną stronę z loaderem i szkieletem",
-          "Dodać formularze, optymistyczne głosowanie i limity zapytań",
+          "Dodać formularze, optymistyczne głosowanie i limity żądań",
           "Moderować treści w panelu administracyjnym za pomocą DataGrid",
           "Wysyłać powiadomienia i cotygodniowe podsumowanie",
           "Wydać produkt przetłumaczony, przetestowany i udokumentowany"
@@ -2752,7 +2752,7 @@
                 "fr-FR": "Merchant of Record : pourquoi Polar",
                 "it-IT": "Merchant of Record: perché Polar",
                 "ja-JP": "Merchant of Record：Polarを選んだ理由",
-                "pl-PL": "Formalny sprzedawca (merchant of record): dlaczego Polar",
+                "pl-PL": "Formalny sprzedawca (Merchant of Record): dlaczego Polar",
                 "pt-BR": "Merchant of Record: por que a Polar",
                 "uk-UA": "Merchant of Record: чому Polar"
               }
@@ -3035,7 +3035,7 @@
           "返金で損失が出ないアフィリエイトプログラムを運営する"
         ],
         "pl-PL": [
-          "Wybrać formalnego sprzedawcę (merchant of record) i ustalać ceny dla regionów",
+          "Wybrać formalnego sprzedawcę (Merchant of Record) i ustalać ceny dla regionów",
           "Zbudować stronę płatności i webhooki, które wytrzymują ponowienia",
           "Wydawać klucze licencyjne z limitami aktywacji",
           "Obsłużyć unijne prawo odstąpienia od umowy, zwroty i obciążenia zwrotne",

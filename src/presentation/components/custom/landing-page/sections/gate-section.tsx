@@ -53,7 +53,7 @@ export const GateSection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="mt-12 w-full" delay={TERMS_DELAY_MS} variant="quiet">
-          <p className="flex items-baseline justify-center gap-2.5">
+          <p className="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1">
             <span className="text-price text-foreground tabular-nums">
               <Price amount={TIER_PRICES[LICENSE_TIER.CORE]} />
             </span>{" "}

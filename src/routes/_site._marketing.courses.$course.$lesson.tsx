@@ -99,7 +99,7 @@ const NeighbourLink = ({
         {t(direction)}
         {direction === "next" && <ArrowRight aria-hidden className="size-3" />}
       </span>
-      <span className={cn("truncate text-body-sm text-foreground", { "text-right": direction === "next" })}>{lesson.title}</span>
+      <span className={cn("text-body-sm text-pretty text-foreground", { "text-right": direction === "next" })}>{lesson.title}</span>
     </Link>
   )
 }

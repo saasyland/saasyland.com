@@ -77,6 +77,18 @@ test("documentation loads MDX and follows a sidebar link through the router befo
   expect(errors).toEqual([])
 })
 
+test("the docs' steps follow each other without a gap, also a step whose source wraps onto several lines", async ({ appPage, page }) => {
+  await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const steps = page.locator(".fd-step")
+  await expect(steps.locator(":scope > p")).not.toHaveCount(0)
+
+  const gaps = await steps.evaluateAll((items) =>
+    items.slice(1).map((step, index) => Math.round(step.getBoundingClientRect().top - (items[index]?.getBoundingClientRect().bottom ?? 0))),
+  )
+  expect(gaps).toStrictEqual(gaps.map(() => 0))
+})
+
 test("Polish documentation retains its locale during navigation", async ({ appPage, page }) => {
   await page.goto("/pl-PL/docs/getting-started")
   await appPage.waitForAppReady()

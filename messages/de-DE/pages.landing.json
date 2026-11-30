@@ -74,7 +74,7 @@
     "lead": "Was gemergt wird, funktioniert.",
     "consequence": "So kann ein Coding-Agent hier sicher arbeiten. Er darf so schnell schreiben, wie er will: Fehlerhafter Code gelangt nicht nach main. Du erfährst von Problemen im Pull-Request, bevor sie die Produktion erreichen.",
     "cta": "Preise ansehen",
-    "terminalTitle": "Saasyland: Testlauf"
+    "terminalTitle": "saasyland: Testlauf"
   },
   "rally": {
     "title": "Niemand bezahlt dich für deinen Anmeldebildschirm.",

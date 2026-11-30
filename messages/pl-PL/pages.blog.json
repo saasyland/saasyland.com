@@ -62,7 +62,8 @@
   "authors": {
     "piotr-borowiecki": {
       "role": "Założyciel SaaSy Land · inżynier oprogramowania full-stack",
-      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University."
+      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University.",
+      "description": "Piotr J. Borowiecki, założyciel SaaSy Land i programista full-stack, pisze o wdrażaniu aplikacji SaaS na produkcję z TypeScriptem, Reactem i Cloudflare."
     }
   },
   "post": {

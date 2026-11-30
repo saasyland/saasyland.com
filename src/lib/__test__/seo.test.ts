@@ -4,10 +4,13 @@ import {
   ORGANIZATION_LOGO,
   ORGANIZATION_STRUCTURED_DATA_HTML,
   ROBOTS,
+  SEARCH_SNIPPET_COLUMNS,
   SOCIAL_IMAGE,
   buildPageHead,
   pageHead,
+  sharedSnippetProblems,
   snippetColumns,
+  snippetLengthProblems,
   socialImagePath,
 } from "~/src/lib/seo"
 
@@ -200,6 +203,51 @@ describe("robots directive", () => {
 it("names social images after the canonical path", () => {
   expect(socialImagePath(ROUTES.HOME)).toBe(`/images/og/index.${SOCIAL_IMAGE.FORMAT}`)
   expect(socialImagePath("/uk-UA/blog/post")).toBe(`/images/og/uk-UA/blog/post.${SOCIAL_IMAGE.FORMAT}`)
+})
+
+const snippet = (overrides: Partial<Parameters<typeof snippetLengthProblems>[0]> = {}) => ({
+  description: "What the page covers.",
+  label: `${APP_URL}/blog`,
+  locale: "en-US",
+  title: "Blog — SaaSy Land",
+  ...overrides,
+})
+
+const FULL_DESCRIPTION = "d".repeat(SEARCH_SNIPPET_COLUMNS.DESCRIPTION)
+const FULL_TITLE = "t".repeat(SEARCH_SNIPPET_COLUMNS.TITLE)
+const LONG_DESCRIPTION = `${FULL_DESCRIPTION}d`
+const WIDE_TITLE = "タ".repeat(SEARCH_SNIPPET_COLUMNS.TITLE / 2 + 1)
+
+describe("snippetLengthProblems", () => {
+  it("passes a title and a description that search results show in full", () => {
+    const fitting = snippet({ description: FULL_DESCRIPTION, title: FULL_TITLE })
+
+    expect(snippetLengthProblems(fitting)).toStrictEqual([])
+  })
+
+  it("names a page without a description and a title or description that search results cut off", () => {
+    const empty = snippet({ description: "" })
+    const long = snippet({ description: LONG_DESCRIPTION, title: WIDE_TITLE })
+
+    expect(snippetLengthProblems(empty)).toStrictEqual([`${APP_URL}/blog has no search description`])
+    expect(snippetLengthProblems(long)).toStrictEqual([
+      `${APP_URL}/blog has a search title of ${String(SEARCH_SNIPPET_COLUMNS.TITLE + 2)} columns, more than ${String(SEARCH_SNIPPET_COLUMNS.TITLE)}`,
+      `${APP_URL}/blog has a search description of ${String(SEARCH_SNIPPET_COLUMNS.DESCRIPTION + 1)} columns, more than ${String(SEARCH_SNIPPET_COLUMNS.DESCRIPTION)}`,
+    ])
+  })
+})
+
+describe("sharedSnippetProblems", () => {
+  it("names the pages of one locale that share a title or a description, and lets two locales share them", () => {
+    const docs = snippet({ description: "Another page.", label: `${APP_URL}/docs/features/blog` })
+    const blogPage = snippet({ label: `${APP_URL}/blog/page/2`, title: "Blog, page 2 — SaaSy Land" })
+    const german = snippet({ label: `${APP_URL}/de-DE/blog`, locale: "de-DE" })
+
+    expect(sharedSnippetProblems([snippet(), docs, blogPage, german])).toStrictEqual([
+      `${APP_URL}/blog, ${APP_URL}/docs/features/blog share one search title`,
+      `${APP_URL}/blog, ${APP_URL}/blog/page/2 share one search description`,
+    ])
+  })
 })
 
 describe("snippetColumns", () => {

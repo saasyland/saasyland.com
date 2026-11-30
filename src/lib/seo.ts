@@ -65,6 +65,35 @@ export const snippetColumns = (text: string): number =>
     0,
   )
 
+export interface SearchSnippet {
+  readonly description: string
+  readonly label: string
+  readonly locale: string
+  readonly title: string
+}
+
+const SNIPPET_FIELDS = ["title", "description"] as const
+
+export const snippetLengthProblems = ({ description, label, title }: SearchSnippet): string[] => [
+  ...(description.length === 0 ? [`${label} has no search description`] : []),
+  ...[
+    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: title },
+    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: description },
+  ]
+    .filter(({ columns, text }) => snippetColumns(text) > columns)
+    .map(
+      ({ columns, field, text }) =>
+        `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
+    ),
+]
+
+export const sharedSnippetProblems = (snippets: readonly SearchSnippet[]): string[] =>
+  SNIPPET_FIELDS.flatMap((field) =>
+    [...Map.groupBy(snippets, (snippet) => `${snippet.locale} ${snippet[field]}`).values()]
+      .filter((group) => group.length > 1)
+      .map((group) => `${group.map(({ label }) => label).join(", ")} share one search ${field}`),
+  )
+
 export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.replace("-", "_")
 
 export const buildTitle = ({ locale, title }: { locale: SupportedLocale; title: string }): string =>

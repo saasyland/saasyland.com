@@ -1,6 +1,8 @@
 ---
 title: "Cloudflare Workers で動く SaaS：本番環境の D1、KV、R2"
 description: "D1、KV、R2 を使って Cloudflare Workers で SaaS を動かすための実践ガイドです。どのデータをどこに置くか、トランザクションなしでのアトミックな書き込み、ダウンタイムのないマイグレーション、キャッシュ、ファイルの署名付き URL、レート制限、コールドスタート、上限とコストを、saasyland.com のコードを実例として説明します。"
+metaTitle: "Cloudflare Workers と D1、KV、R2 で動く SaaS"
+metaDescription: "Cloudflare Workers と D1、KV、R2 で SaaS を動かす方法：どのデータをどこに置くか、アトミックな書き込み、無停止のマイグレーション、キャッシュ、上限とコスト。"
 excerpt: "Workers、D1、KV、R2 は、その形に合わせて作れば本物の SaaS を動かせます。一度に 1 つのクエリにしか応答しない SQLite データベース、結果整合性のキャッシュ、エグレス料金のないバケット、そしてコールドリクエストのたびに読み込まれなければならないスクリプトです。このガイドでは、その形を実際に適用できるルールに落とし込み、一つひとつを saasyland.com の本番コードと照らし合わせます。実際に起きたインシデント、計測値、現在の価格でのコストも示します。"
 author: piotr-borowiecki
 date: 2026-11-20

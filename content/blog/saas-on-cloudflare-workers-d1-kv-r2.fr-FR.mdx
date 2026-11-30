@@ -1,6 +1,8 @@
 ---
 title: "Un SaaS sur Cloudflare Workers : D1, KV et R2 en production"
 description: "Un guide pratique pour faire tourner un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles données vont où, des écritures atomiques sans transactions, des migrations sans interruption, la mise en cache, les URL de fichiers signées, les limites de débit, les démarrages à froid, les limites et les coûts, avec le code de saasyland.com comme exemple concret."
+metaTitle: "Un SaaS sur Cloudflare Workers, D1, KV et R2"
+metaDescription: "Un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles données vont où, écritures atomiques, migrations sans interruption, cache, limites et coûts."
 excerpt: "Workers, D1, KV et R2 peuvent faire tourner un vrai SaaS, à condition de construire en fonction de leurs contraintes : une base de données SQLite qui répond à une requête à la fois, un cache à cohérence à terme, des buckets sans frais de sortie et un script qui doit être chargé avant chaque requête à froid. Ce guide traduit ces contraintes en règles applicables, et confronte chacune d’elles au code de production de saasyland.com, avec ses incidents, ses mesures et ses coûts aux prix actuels."
 author: piotr-borowiecki
 date: 2026-11-20

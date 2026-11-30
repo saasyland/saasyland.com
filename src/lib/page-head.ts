@@ -6,6 +6,7 @@ const HEAD_END = "</head>"
 const TAG = /<(?<tag>link|meta)\b(?<attributes>[^>]*)>/giu
 const ATTRIBUTE = /(?<name>[\w:-]+)="(?<value>[^"]*)"/gu
 const DOCUMENT_LANGUAGE = /<html\b[^>]*\blang="(?<lang>[^"]+)"/u
+const DOCUMENT_TITLE = /<title>(?<documentTitle>[^<]*)<\/title>/u
 
 const TAG_NAME = {
   LINK: "link",
@@ -30,6 +31,7 @@ const pageHeadSchema = zod.object({
   author: zod.string().optional(),
   canonical: zod.url(),
   description: zod.string().optional(),
+  documentTitle: zod.string().transform(unescape),
   image: zod.url(),
   lang: zod.enum(I18N.SUPPORTED_LOCALES),
   modified: zod.iso.datetime().optional(),
@@ -63,7 +65,8 @@ const readTag = ({ groups }: RegExpExecArray): HeadTag => {
 }
 
 export const readPageHead = (html: string): PageHead => {
-  const tags = Array.from(html.slice(0, html.indexOf(HEAD_END)).matchAll(TAG), readTag)
+  const head = html.slice(0, html.indexOf(HEAD_END))
+  const tags = Array.from(head.matchAll(TAG), readTag)
   const links = (rel: string) => tags.filter(({ attributes, tag }) => tag === TAG_NAME.LINK && attributes.get("rel") === rel)
   const contents = (key: string): (string | undefined)[] =>
     tags
@@ -73,6 +76,7 @@ export const readPageHead = (html: string): PageHead => {
 
   return pageHeadSchema.parse({
     ...DOCUMENT_LANGUAGE.exec(html)?.groups,
+    ...DOCUMENT_TITLE.exec(head)?.groups,
     alternates: links(REL.ALTERNATE)
       .filter(({ attributes }) => attributes.has("hreflang"))
       .map(({ attributes }) => ({ href: attributes.get("href"), hreflang: attributes.get("hreflang") })),

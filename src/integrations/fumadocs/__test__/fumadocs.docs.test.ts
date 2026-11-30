@@ -152,6 +152,14 @@ describe("documentation head", () => {
     expect(meta).not.toContainEqual({ content: page.description, name: "description" })
   })
 
+  it("gives search engines the page's metaTitle in place of the shorter title its sidebar and heading show", async () => {
+    const page = await loadDocsPage("getting-started")
+    const { meta } = await docsHead({ loaderData: { ...page, metaTitle: "Getting started with the kit" }, match: { error: undefined } })
+
+    expect(meta).toContainEqual({ title: buildTitle({ locale: I18N.DEFAULT_LOCALE, title: "Getting started with the kit" }) })
+    expect(meta).toContainEqual({ content: "Getting started with the kit", property: "og:title" })
+  })
+
   it("titles a missing docs page as not found and keeps it out of search results", async () => {
     const head = await docsHead({ loaderData: undefined, match: { error: notFound() } })
 

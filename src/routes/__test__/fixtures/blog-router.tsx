@@ -165,7 +165,7 @@ export const createBlogRouter = ({
     id: "/authors/$author",
     loader: (): AuthorData => ({
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
-      description: pagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].bio,
+      description: pagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].description,
       locale,
       posts,
       ...author,

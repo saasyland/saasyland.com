@@ -62,7 +62,8 @@
   "authors": {
     "piotr-borowiecki": {
       "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
-      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。"
+      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。",
+      "description": "Piotr J. BorowieckiはSaaSy Landの創業者で、フルスタックソフトウェアエンジニアです。TypeScript、React、Cloudflareで本番のSaaSを出荷する方法を書いています。"
     }
   },
   "post": {

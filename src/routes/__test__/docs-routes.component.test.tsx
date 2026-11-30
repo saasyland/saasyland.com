@@ -89,6 +89,7 @@ beforeEach(() => {
       description: "Documentation description",
       locale: "en-US" as const,
       metaDescription: undefined,
+      metaTitle: undefined,
       path: `${slug || "index"}.mdx`,
       pathname: slug ? `/docs/${slug}` : "/docs",
       section: undefined,

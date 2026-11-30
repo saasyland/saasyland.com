@@ -13,7 +13,16 @@ import { ROUTES } from "~/src/routes"
 const page = (locale: SupportedLocale, pathname: string, head: Partial<PageHead> = {}): PageHead => {
   const canonical = `${APP_URL}${localizePathname({ locale, pathname })}`
 
-  return { alternates: [], canonical, image: `${APP_URL}/images/og.png`, lang: locale, tags: [], title: pathname, ...head }
+  return {
+    alternates: [],
+    canonical,
+    documentTitle: pathname,
+    image: `${APP_URL}/images/og.png`,
+    lang: locale,
+    tags: [],
+    title: pathname,
+    ...head,
+  }
 }
 
 const blogIndexes = I18N.SUPPORTED_LOCALES.map((locale) => page(locale, ROUTES.BLOG.INDEX, { description: "Notes", title: "Blog" }))

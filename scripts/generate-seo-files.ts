@@ -11,7 +11,14 @@ import { buildBlogFeeds } from "~/src/lib/feed"
 import { readPageHead } from "~/src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
-import { ORGANIZATION_LOGO, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "~/src/lib/seo"
+import {
+  ORGANIZATION_LOGO,
+  PAGES_SITEMAP_PATH,
+  SITEMAP_PATH,
+  SOCIAL_IMAGE,
+  sharedSnippetProblems,
+  snippetLengthProblems,
+} from "~/src/lib/seo"
 import { buildSitemap, buildSitemapIndex, listedPages } from "~/src/lib/sitemap"
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
@@ -34,6 +41,18 @@ const files = listPrerenderedPages()
 
 const pages = await Promise.all(files.map(async (file) => readPageHead(await readFile(join(CLIENT_DIR, file), "utf8"))))
 const listed = listedPages(pages, await readFile(join(CLIENT_DIR, ROBOTS_TXT), "utf8"))
+
+const snippets = listed.map(({ canonical, description = "", documentTitle, lang }) => ({
+  description,
+  label: canonical,
+  locale: lang,
+  title: documentTitle,
+}))
+const snippetProblems = [...snippets.flatMap((snippet) => snippetLengthProblems(snippet)), ...sharedSnippetProblems(snippets)]
+
+if (snippetProblems.length > 0) {
+  throw new Error(`Search results would cut or repeat the title or description of these pages:\n${snippetProblems.join("\n")}`)
+}
 
 if (environment !== ENVIRONMENT.PRODUCTION) {
   await writeFile(join(CLIENT_DIR, ROBOTS_TXT), NON_PRODUCTION_ROBOTS_TXT)

@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "A SaaS starter kit your AI coding agent can’t quietly break",
-    "description": "Your agent writes the code; a {coverageThreshold, number}% coverage gate, strict types and an AGENTS.md decide what merges. Plain code in the stack you choose, sign-in on your own database, an admin and {languages, number} languages. From {price}, once."
+    "title": "A SaaS starter kit your AI agent can’t break",
+    "description": "Your agent writes the code; a {coverageThreshold, number}% coverage gate, strict types and an AGENTS.md decide what merges. Plain code in the stack you choose, from {price}, once."
   },
   "hero": {
     "title": "The SaaS foundation <accent>your AI agent can’t break</accent>.",

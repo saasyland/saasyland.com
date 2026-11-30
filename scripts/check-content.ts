@@ -15,7 +15,7 @@ import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { noBreakSpaceProblems } from "~/src/lib/no-break-spaces"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
-import { SEARCH_SNIPPET_COLUMNS, buildTitle, snippetColumns } from "~/src/lib/seo"
+import { buildTitle, sharedSnippetProblems, snippetLengthProblems } from "~/src/lib/seo"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 import { readWranglerEnvironment } from "./wrangler-config"
@@ -338,49 +338,28 @@ const spaceProblems = ({ label, locale, target }: Translation): string[] => {
 const hasSearchSnippet = (label: string, post: zod.infer<typeof snippetSchema>): boolean =>
   label.startsWith(DOCS_PREFIX) || (label.startsWith(BLOG_PREFIX) && post.tags.includes(BLOG_TAG.COMPARISON))
 
-const searchSnippetsOf = ({ locale, target }: Pick<Translation, "locale" | "target">) => {
+const searchSnippetOf = ({ label, locale, target }: Pick<Translation, "label" | "locale" | "target">) => {
   const post = snippetSchema.parse(readFrontmatter(target))
 
   return {
-    description: post.metaDescription ?? post.description ?? "",
     post,
-    title: buildTitle({ locale, title: post.metaTitle ?? post.title }),
+    snippet: {
+      description: post.metaDescription ?? post.description ?? "",
+      label,
+      locale,
+      title: buildTitle({ locale, title: post.metaTitle ?? post.title }),
+    },
   }
 }
 
-const searchSnippetProblems = ({ label, locale, target }: Translation): string[] => {
-  const { description, post, title } = searchSnippetsOf({ locale, target })
+const searchSnippetProblems = (translation: Translation): string[] => {
+  const { post, snippet } = searchSnippetOf(translation)
 
-  if (!hasSearchSnippet(label, post)) {
-    return []
-  }
-
-  const snippets = [
-    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: title },
-    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: description },
-  ]
-
-  return [
-    ...(description.length === 0 ? [`${label} has no search description`] : []),
-    ...snippets
-      .filter(({ columns, text }) => snippetColumns(text) > columns)
-      .map(
-        ({ columns, field, text }) =>
-          `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
-      ),
-  ]
+  return hasSearchSnippet(translation.label, post) ? snippetLengthProblems(snippet) : []
 }
 
-const sharedSnippetProblems = (pages: readonly Translation[], field: "description" | "title"): string[] =>
-  [...Map.groupBy(pages, (page) => `${page.locale} ${searchSnippetsOf(page)[field]}`).values()]
-    .filter((group) => group.length > 1)
-    .map((group) => `${group.map(({ label }) => label).join(", ")} share one search ${field}`)
-
-export const duplicateSnippetProblems = (pages: readonly Translation[]): string[] => {
-  const docs = pages.filter(({ label }) => label.startsWith(DOCS_PREFIX))
-
-  return [...sharedSnippetProblems(docs, "title"), ...sharedSnippetProblems(docs, "description")]
-}
+export const duplicateSnippetProblems = (pages: readonly Translation[]): string[] =>
+  sharedSnippetProblems(pages.filter(({ label }) => label.startsWith(DOCS_PREFIX)).map((page) => searchSnippetOf(page).snippet))
 
 const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
 

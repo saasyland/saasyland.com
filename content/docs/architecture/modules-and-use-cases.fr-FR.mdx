@@ -1,24 +1,24 @@
 ---
 title: "Modules et cas d’usage"
-description: "Comment un module possède une table de la base de données et expose ses opérations sous forme de cas d'usage."
+description: "Comment un module possède une table de la base de données et expose ses opérations sous forme de cas d’usage."
 ---
 
 ## Modules
 
-Un module dans `src/modules/<table>` n'existe que pour une vraie table de la base de données. Il contient :
+Un module dans `src/modules/<table>` n’existe que pour une vraie table de la base de données. Il contient :
 
-- `<table>.schema.ts` : la table Drizzle, réexportée par `src/integrations/drizzle-orm/drizzle.schemas.ts`
-- `<table>.zod.ts` : les schémas d'entrée, utilisés à la fois par les formulaires et par les fonctions serveur
-- `<table>.constants.ts` : les valeurs métier nommées comme `COURSE_STATUS`, les limites des colonnes, les clés de query et de mutation
-- `<table>.types.ts` : une interface au nom du module, avec les types de ligne et le type d’entrée de chaque opération, comme `Course["createCourse"]`
-- `<table>.utils.ts` : lorsque la table en a besoin
-- `use-cases/<operation>.ts` : une opération par fichier
+- `<table>.schema.ts` : la table Drizzle, réexportée par `src/integrations/drizzle-orm/drizzle.schemas.ts`
+- `<table>.zod.ts` : les schémas d’entrée, utilisés à la fois par les formulaires et par les fonctions serveur
+- `<table>.constants.ts` : les valeurs métier nommées comme `COURSE_STATUS`, les limites des colonnes, les clés de query et de mutation
+- `<table>.types.ts` : une interface au nom du module, avec les types de ligne et le type d’entrée de chaque opération, comme `Course["createCourse"]`
+- `<table>.utils.ts` : lorsque la table en a besoin
+- `use-cases/<operation>.ts` : une opération par fichier
 
-Les modules sont <RepositoryFact name="modules" />. `license` possède deux tables, `license` et `revoked_license_order`. Les constantes et utilitaires partagés se trouvent dans [`_core`](/docs/architecture/core). Une fonction serveur qui ne travaille pas sur une table va dans `src/lib` ou dans l'unique route qui l'utilise.
+Les modules sont <RepositoryFact name="modules" />. `license` possède deux tables, `license` et `revoked_license_order`. Les constantes et utilitaires partagés se trouvent dans [`_core`](/docs/architecture/core). Une fonction serveur qui ne travaille pas sur une table va dans `src/lib` ou dans l’unique route qui l’utilise.
 
-## Cas d'usage
+## Cas d’usage
 
-La plupart des cas d'usage sont des fonctions serveur appelées depuis le navigateur. Chaque fichier exporte le `createServerFn` ainsi que ses options de query ou de mutation :
+La plupart des cas d’usage sont des fonctions serveur appelées depuis le navigateur. Chaque fichier exporte le `createServerFn` ainsi que ses options de query ou de mutation :
 
 ```ts title="src/modules/course/use-cases/create-course.ts"
 import { mutationOptions } from "@tanstack/react-query"
@@ -56,16 +56,16 @@ export const createCourseMutation = mutationOptions({
 ```
 
 - **Les middlewares** proviennent de `src/integrations/better-auth/auth.middleware.ts`. `authorized()` exige une session, `authorized({ course: ["create"] })` vérifie en plus une permission, et `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` limite le débit des opérations publiques.
-- **La validation** analyse l'entrée avec le schéma Zod du module avant l'exécution du handler.
-- **La propriété des données** découle de la session. Les opérations sur les données de l'appelant filtrent par `context.auth.user.id` et ne font jamais confiance à un identifiant utilisateur fourni en entrée.
-- **Les erreurs** sont levées avec `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` transforme une violation de contrainte d'unicité, comme le slug d'un cours déjà pris, en `CONFLICT`. `withRequest` transforme une erreur de l'API Better Auth en `AUTH_API_ERROR` avec la clé de message de l'erreur et une erreur Zod en `VALIDATION` ; toute autre erreur est journalisée et parvient au client sous la forme `INTERNAL_ERROR`.
+- **La validation** analyse l’entrée avec le schéma Zod du module avant l’exécution du handler.
+- **La propriété des données** découle de la session. Les opérations sur les données de l’appelant filtrent par `context.auth.user.id` et ne font jamais confiance à un identifiant utilisateur fourni en entrée.
+- **Les erreurs** sont levées avec `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` transforme une violation de contrainte d’unicité, comme le slug d’un cours déjà pris, en `CONFLICT`. `withRequest` transforme une erreur de l’API Better Auth en `AUTH_API_ERROR` avec la clé de message de l’erreur et une erreur Zod en `VALIDATION` ; toute autre erreur est journalisée et parvient au client sous la forme `INTERNAL_ERROR`.
 - **Les lectures** exportent plutôt des `queryOptions`, par exemple `getCoursesPageQuery(input)`, qui résout `{ rows, total }` pour le tableau de données.
 
-Certains cas d'usage sont de simples fonctions asynchrones qui ne s'exécutent que sur le serveur et n'ont pas d'endpoint RPC, comme `send-verify-email.ts` ou `grant-license.ts`. Ce sont les hooks Better Auth et les handlers de webhooks Polar qui les appellent.
+Certains cas d’usage sont de simples fonctions asynchrones qui ne s’exécutent que sur le serveur et n’ont pas d’endpoint RPC, comme `send-verify-email.ts` ou `grant-license.ts`. Ce sont les hooks Better Auth et les handlers de webhooks Polar qui les appellent.
 
-## Appeler un cas d'usage depuis un composant
+## Appeler un cas d’usage depuis un composant
 
-Les composants décomposent les options exportées dans `useMutation`, traduisent les erreurs avec `useErrorMessage()` et invalident les clés de query du module en cas de succès :
+Les composants décomposent les options exportées dans `useMutation`, traduisent les erreurs avec `useErrorMessage()` et invalident les clés de query du module en cas de succès :
 
 ```tsx
 const t = useTranslations("pages.admin.users.actions")
@@ -88,4 +88,4 @@ const deleteUser = useMutation({
 
 - [Catalogue des modules](/docs/reference/modules)
 - [Matrice des permissions](/docs/reference/permissions)
-- [Ajouter un cas d'usage](/docs/guides/add-a-use-case)
+- [Ajouter un cas d’usage](/docs/guides/add-a-use-case)

@@ -1,50 +1,50 @@
 ---
 title: "Couverture des tests"
-description: "Ce que prouve chaque couche de tests et quelle part en est mesurée : la couverture de code, les parcours testés de bout en bout, la suite de parcours client et ce qui est prévu."
+description: "Ce que prouve chaque couche de tests et quelle part en est mesurée : la couverture de code, les parcours testés de bout en bout, la suite de parcours client et ce qui est prévu."
 metaDescription: "Ce que prouve chaque couche de tests et ce qui en est mesuré : couverture de code, parcours de bout en bout, suite de parcours client et ce qui est prévu."
 ---
 
-Un seul chiffre ne peut pas dire ce que prouvent les tests : le dépôt rend donc compte de chaque couche séparément, et chaque chiffre de cette page est affiché à partir du code.
+Un seul chiffre ne peut pas dire ce que prouvent les tests : le dépôt rend donc compte de chaque couche séparément, et chaque chiffre de cette page est affiché à partir du code.
 
-| Couche                                | Ce qu'elle prouve                                                                                                                                | Aujourd'hui                                                                         | Contrôle bloquant                                                         |
+| Couche                                | Ce qu’elle prouve                                                                                                                                | Aujourd’hui                                                                         | Contrôle bloquant                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Couverture de code                    | Chaque ligne, instruction, fonction et branche du code mesuré de l'application s'exécute sous un test unitaire, d'intégration ou de composant    | <RepositoryFact name="coverageThreshold" unit="percent" />                          | `bun run test:coverage` échoue sous le seuil                              |
-| Couverture des parcours               | Un test dans le navigateur effectue un parcours utilisateur ou administrateur de bout en bout contre le Worker construit et vérifie son résultat | <RepositoryFact name="flowsCovered" /> parcours sur <RepositoryFact name="flows" /> | `bun run check` échoue lorsqu'un parcours nomme un test qui n'existe plus |
-| Suite de parcours client              | Un vrai paiement dans la sandbox Polar, les clés qu'émet Polar et la CLI publiée contre la preview                                               | Planifiée chaque nuit et déclenchable à la main ; les exécutions réussissent        | Aucun : un échec fait échouer `journey.yml`, pas une fusion               |
-| Tests de mutation                     | Que les tests échouent quand le code qu'ils couvrent change                                                                                      | Prévus                                                                              | Aucun                                                                     |
-| Couverture de code dans le navigateur | Quel code de l'application la suite de tests du navigateur exécute                                                                               | Prévue                                                                              | Aucun                                                                     |
+| Couverture de code                    | Chaque ligne, instruction, fonction et branche du code mesuré de l’application s’exécute sous un test unitaire, d’intégration ou de composant    | <RepositoryFact name="coverageThreshold" unit="percent" />                          | `bun run test:coverage` échoue sous le seuil                              |
+| Couverture des parcours               | Un test dans le navigateur effectue un parcours utilisateur ou administrateur de bout en bout contre le Worker construit et vérifie son résultat | <RepositoryFact name="flowsCovered" /> parcours sur <RepositoryFact name="flows" /> | `bun run check` échoue lorsqu’un parcours nomme un test qui n’existe plus |
+| Suite de parcours client              | Un vrai paiement dans la sandbox Polar, les clés qu’émet Polar et la CLI publiée contre la preview                                               | Planifiée chaque nuit et déclenchable à la main ; les exécutions réussissent        | Aucun : un échec fait échouer `journey.yml`, pas une fusion               |
+| Tests de mutation                     | Que les tests échouent quand le code qu’ils couvrent change                                                                                      | Prévus                                                                              | Aucun                                                                     |
+| Couverture de code dans le navigateur | Quel code de l’application la suite de tests du navigateur exécute                                                                               | Prévue                                                                              | Aucun                                                                     |
 
 ## Couverture de code [#code-coverage]
 
-`bun run test:coverage` exécute les projets Vitest <RepositoryFact name="vitestProjects" /> et échoue lorsque les lignes, les instructions, les fonctions ou les branches tombent sous <RepositoryFact name="coverageThreshold" unit="percent" /> de <RepositoryFact name="coverageInclude" />. Il exclut <RepositoryFact name="coverageExclude" />. La CI l'exécute sur chaque pull request et chaque passage dans la file de fusion, et sur un push sur `main` que la file n'a pas testé, réparti sur <RepositoryFact name="vitestShards" /> shards parallèles dont la couverture est fusionnée avant la vérification des seuils ([CI/CD](/docs/tooling/ci-cd#checks)).
+`bun run test:coverage` exécute les projets Vitest <RepositoryFact name="vitestProjects" /> et échoue lorsque les lignes, les instructions, les fonctions ou les branches tombent sous <RepositoryFact name="coverageThreshold" unit="percent" /> de <RepositoryFact name="coverageInclude" />. Il exclut <RepositoryFact name="coverageExclude" />. La CI l’exécute sur chaque pull request et chaque passage dans la file de fusion, et sur un push sur `main` que la file n’a pas testé, réparti sur <RepositoryFact name="vitestShards" /> shards parallèles dont la couverture est fusionnée avant la vérification des seuils ([CI/CD](/docs/tooling/ci-cd#checks)).
 
-La suite de tests du navigateur ne compte pas dans ce chiffre : Playwright pilote le Worker de test construit, et aucune couverture n'y est collectée. Une couverture de code complète signifie que chaque ligne mesurée s'est exécutée sous un test qui a vérifié quelque chose. Elle ne signifie pas que les éléments fonctionnent ensemble à travers le Worker, D1, le navigateur et les fournisseurs : la spec de bundle de l'API de licence de la CLI n'envoie que les réponses par défaut, si bien qu'une requête de bundle avec une autre réponse pourrait échouer en production alors que chaque ligne du handler est couverte. La couverture des parcours mesure cette seconde question.
+La suite de tests du navigateur ne compte pas dans ce chiffre : Playwright pilote le Worker de test construit, et aucune couverture n’y est collectée. Une couverture de code complète signifie que chaque ligne mesurée s’est exécutée sous un test qui a vérifié quelque chose. Elle ne signifie pas que les éléments fonctionnent ensemble à travers le Worker, D1, le navigateur et les fournisseurs : la spec de bundle de l’API de licence de la CLI n’envoie que les réponses par défaut, si bien qu’une requête de bundle avec une autre réponse pourrait échouer en production alors que chaque ligne du handler est couverte. La couverture des parcours mesure cette seconde question.
 
 ## Couverture des parcours [#flow-coverage]
 
-L'inventaire des parcours liste chaque parcours du site, de l'espace client et de la console d'administration. Chaque fonctionnalité déclare ses parcours dans `e2e/data/<feature>.flows.ts`, qu'importe `FLOWS` dans `scripts/check-flows.ts`, avec les types et les constantes dans `e2e/data/flows.ts`, comme les fonctionnalités déclarent leurs pages et leurs seeds. Un parcours a un identifiant, une fonctionnalité, le résultat qu'un test doit vérifier et l'un de trois statuts :
+L’inventaire des parcours liste chaque parcours du site, de l’espace client et de la console d’administration. Chaque fonctionnalité déclare ses parcours dans `e2e/data/<feature>.flows.ts`, qu’importe `FLOWS` dans `scripts/check-flows.ts`, avec les types et les constantes dans `e2e/data/flows.ts`, comme les fonctionnalités déclarent leurs pages et leurs seeds. Un parcours a un identifiant, une fonctionnalité, le résultat qu’un test doit vérifier et l’un de trois statuts :
 
-- **couvert** : un test Playwright effectue le parcours de bout en bout et vérifie son résultat. Le parcours nomme la spec et le titre complet de chacun de ces tests.
-- **manquant** : la fonctionnalité existe, mais aucun test dans le navigateur ne l'effectue de bout en bout. Le parcours dit ce qui manque, et nomme les tests qui en font une partie ainsi que, le cas échéant, l'étape de la suite de parcours client qui l'effectue.
-- **à construire** : la fonctionnalité n'existe pas encore, comme la création de produits ou la modification des prix et des remises, qui n'ont pas encore d'écran. Le parcours dit ce qui se trouve à sa place.
+- **couvert** : un test Playwright effectue le parcours de bout en bout et vérifie son résultat. Le parcours nomme la spec et le titre complet de chacun de ces tests.
+- **manquant** : la fonctionnalité existe, mais aucun test dans le navigateur ne l’effectue de bout en bout. Le parcours dit ce qui manque, et nomme les tests qui en font une partie ainsi que, le cas échéant, l’étape de la suite de parcours client qui l’effectue.
+- **à construire** : la fonctionnalité n’existe pas encore, comme la création de produits ou la modification des prix et des remises, qui n’ont pas encore d’écran. Le parcours dit ce qui se trouve à sa place.
 
-`bun run check` exécute `bun run check:flows`, qui liste la suite de tests du navigateur avec `playwright test --list` dans Chromium et échoue lorsque :
+`bun run check` exécute `bun run check:flows`, qui liste la suite de tests du navigateur avec `playwright test --list` dans Chromium et échoue lorsque :
 
-- un parcours nomme une spec ou un titre de test que la suite n'a pas, ce que produit le renommage ou la suppression du test ;
-- un parcours nomme un test ignoré ;
-- deux parcours partagent un identifiant ;
-- un parcours manquant ou à construire ne dit pas pourquoi ;
-- un parcours nomme une étape que la suite de parcours client n'a pas.
+- un parcours nomme une spec ou un titre de test que la suite n’a pas, ce que produit le renommage ou la suppression du test ;
+- un parcours nomme un test ignoré ;
+- deux parcours partagent un identifiant ;
+- un parcours manquant ou à construire ne dit pas pourquoi ;
+- un parcours nomme une étape que la suite de parcours client n’a pas.
 
 Un parcours couvert ne perd donc son test que lorsque la même pull request change son statut et écrit pourquoi.
 
-Aujourd'hui, sur <RepositoryFact name="flows" /> parcours, <RepositoryFact name="flowsCovered" /> sont couverts, <RepositoryFact name="flowsMissing" /> manquent et <RepositoryFact name="flowsToBuild" /> restent à construire. La suite de tests du navigateur compte <RepositoryFact name="e2eTests" /> tests dans <RepositoryFact name="e2eSpecs" /> fichiers de spec.
+Aujourd’hui, sur <RepositoryFact name="flows" /> parcours, <RepositoryFact name="flowsCovered" /> sont couverts, <RepositoryFact name="flowsMissing" /> manquent et <RepositoryFact name="flowsToBuild" /> restent à construire. La suite de tests du navigateur compte <RepositoryFact name="e2eTests" /> tests dans <RepositoryFact name="e2eSpecs" /> fichiers de spec.
 
 <RepositoryTable columns={["Fonctionnalité", "Parcours", "Couverts", "Manquants", "À construire"]} name="flowFeatureTable" />
 
-De nombreux parcours manquants sont déjà testés en processus : les [suites d'intégration](/docs/architecture/testing-architecture#integration-suites) livrent des webhooks deux fois, dans le désordre et avec de mauvaises signatures, remboursent et révoquent des licences, et atteignent les limites de débit de l'API de licence de la CLI. Un parcours ne compte comme couvert que lorsqu'un test dans le navigateur l'effectue contre le Worker construit : ceux-là comptent donc comme manquants jusqu'à ce qu'un test le fasse.
+De nombreux parcours manquants sont déjà testés en processus : les [suites d’intégration](/docs/architecture/testing-architecture#integration-suites) livrent des webhooks deux fois, dans le désordre et avec de mauvaises signatures, remboursent et révoquent des licences, et atteignent les limites de débit de l’API de licence de la CLI. Un parcours ne compte comme couvert que lorsqu’un test dans le navigateur l’effectue contre le Worker construit : ceux-là comptent donc comme manquants jusqu’à ce qu’un test le fasse.
 
-Les tableaux ci-dessous affichent l'inventaire tel que `e2e/data` le déclare, en anglais, la langue des titres de tests.
+Les tableaux ci-dessous affichent l’inventaire tel que `e2e/data` le déclare, en anglais, la langue des titres de tests.
 
 ### Parcours couverts
 
@@ -60,16 +60,16 @@ Les tableaux ci-dessous affichent l'inventaire tel que `e2e/data` le déclare, e
 
 ## Suite de parcours client [#journey-suite]
 
-La [suite de parcours client](/docs/tooling/playwright#journey-suite) achète chaque offre sur la preview dans la sandbox Polar avec la carte de test de Stripe, attend que les webhooks émettent la clé, utilise la CLI publiée sur autant de machines que l'offre le permet et rembourse la commande ; elle met aussi Core à niveau vers Complete moyennant la différence et rembourse la mise à niveau pour revenir à Core. Elle refait dans la vraie sandbox et avec la CLI publiée les achats, les remboursements et les machines que la suite navigateur prouve avec le double de test Polar. `journey.yml` est planifié pour l'exécuter chaque nuit et peut être lancé à la main ([CI/CD](/docs/tooling/ci-cd#journey-suite)), mais aucune pull request ne l'attend. Les exécutions réussissent depuis que le propriétaire, seul à pouvoir le faire, a mis en place ces réglages :
+La [suite de parcours client](/docs/tooling/playwright#journey-suite) achète chaque offre sur la preview dans la sandbox Polar avec la carte de test de Stripe, attend que les webhooks émettent la clé, utilise la CLI publiée sur autant de machines que l’offre le permet et rembourse la commande ; elle met aussi Core à niveau vers Complete moyennant la différence et rembourse la mise à niveau pour revenir à Core. Elle refait dans la vraie sandbox et avec la CLI publiée les achats, les remboursements et les machines que la suite navigateur prouve avec le double de test Polar. `journey.yml` est planifié pour l’exécuter chaque nuit et peut être lancé à la main ([CI/CD](/docs/tooling/ci-cd#journey-suite)), mais aucune pull request ne l’attend. Les exécutions réussissent depuis que le propriétaire, seul à pouvoir le faire, a mis en place ces réglages :
 
-1. **Secrets.** L'environnement GitHub `Preview` contient `POLAR_ACCESS_TOKEN`, un token de sandbox avec les scopes `orders:read`, `refunds:write`, `benefits:read` et `license_keys:read` ; `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` et `POLAR_PRODUCT_ID_AGENCY`, les produits de la sandbox ; et `RESEND_API_KEY`, une clé à accès complet qui peut lire les e-mails qu'envoie la preview. `POLAR_SERVER` vaut `sandbox` et ne demande aucun secret.
-2. **Sandbox.** L'organisation de la sandbox correspond au code, ce que vérifie `bun run polar:verify:preview`, et son webhook pointe vers la preview.
-3. **Zone.** Le Bot Fight Mode est désactivé pour la zone, car il répondait `403` à l'inscription du runner ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)).
+1. **Secrets.** L’environnement GitHub `Preview` contient `POLAR_ACCESS_TOKEN`, un token de sandbox avec les scopes `orders:read`, `refunds:write`, `benefits:read` et `license_keys:read` ; `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` et `POLAR_PRODUCT_ID_AGENCY`, les produits de la sandbox ; et `RESEND_API_KEY`, une clé à accès complet qui peut lire les e-mails qu’envoie la preview. `POLAR_SERVER` vaut `sandbox` et ne demande aucun secret.
+2. **Sandbox.** L’organisation de la sandbox correspond au code, ce que vérifie `bun run polar:verify:preview`, et son webhook pointe vers la preview.
+3. **Zone.** Le Bot Fight Mode est désactivé pour la zone, car il répondait `403` à l’inscription du runner ([Cloudflare Workers](/docs/integrations/cloudflare-workers#zone-settings)).
 
 ## Prévu [#planned]
 
-- **Tests de mutation.** Un outil de mutation modifie le code testé, un opérateur ou une condition à la fois, et compte les modifications qu'aucun test ne remarque. Il mesure si les tests vérifient des résultats ou se contentent d'exécuter des lignes. Il commencerait par le code des licences, des paiements, des prix, de l'accès aux cours et de l'authentification. Rien n'est encore mis en place.
-- **Couverture de code dans le navigateur.** Collecter la couverture V8 pendant que la suite de tests du navigateur exécute l'application construite montrerait quel code aucun test dans le navigateur n'atteint. Elle serait rapportée à côté du chiffre de Vitest, sans s'y ajouter, et sans contrôle bloquant. Rien n'est encore mis en place.
+- **Tests de mutation.** Un outil de mutation modifie le code testé, un opérateur ou une condition à la fois, et compte les modifications qu’aucun test ne remarque. Il mesure si les tests vérifient des résultats ou se contentent d’exécuter des lignes. Il commencerait par le code des licences, des paiements, des prix, de l’accès aux cours et de l’authentification. Rien n’est encore mis en place.
+- **Couverture de code dans le navigateur.** Collecter la couverture V8 pendant que la suite de tests du navigateur exécute l’application construite montrerait quel code aucun test dans le navigateur n’atteint. Elle serait rapportée à côté du chiffre de Vitest, sans s’y ajouter, et sans contrôle bloquant. Rien n’est encore mis en place.
 
 ## Pages associées [#related-pages]
 

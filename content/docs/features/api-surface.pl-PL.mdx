@@ -30,7 +30,7 @@ Operacje aplikacji to funkcje `createServerFn` w `src/modules/<table>/use-cases`
 - Worker pomija przekierowania językowe dla `/api` i `/_serverFn`. Ich adresy URL nie zawierają języka, więc `getCurrentLocale()` zwraca dla nich na serwerze `en-US`; kod, który potrzebuje języka, dostaje go w danych wejściowych albo odczytuje z `callbackURL`.
 - Build nie prerenderuje `/api`.
 - `/media/*` nie jest trasą TanStack Start: Worker kieruje tę ścieżkę do `serveMedia`, zanim zajmie się językiem. Zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2). Nie jest nią też `/bundles/*`, którą Worker kieruje do `serveBundle`; zobacz [API licencji CLI](/docs/features/cli-licence-api#template-bundles).
-- Testy handlerów leżą w `src/routes/api/__test__/`, po jednym pliku na handler: `auth.test.ts` i `index.test.ts`. `cli.v1.test.ts` obejmuje pliki tras API licencji CLI, którego działanie testuje `src/modules/license/__test__/license.api.integration.test.ts`, a paczki – `license.bundles.integration.test.ts`.
+- Testy handlerów leżą w `src/routes/api/__test__/`, po jednym pliku na handler: `auth.test.ts` i `index.test.ts`. `cli.v1.test.ts` obejmuje pliki tras API licencji CLI, którego działanie testuje `src/modules/license/__test__/license.api.integration.test.ts`, a paczki – `license.bundles.integration.test.ts`.
 
 ## Powiązane przewodniki
 

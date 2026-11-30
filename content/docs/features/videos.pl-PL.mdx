@@ -59,7 +59,7 @@ bun run video:encode:production
 
 `video:encode:preview`, `video:encode:development` i `video:encode:test` robią to samo dla bazy danych i bucketu środowiska podglądowego oraz dla lokalnego stanu środowiska deweloperskiego i testowego. Edytor lekcji pokazuje polecenie dla środowiska, w którym działa.
 
-`scripts/encode-videos.ts` wyszukuje przesłane nagrania w stanie `queued` i każde z nich oznacza jako `encoding`, pobiera źródło poleceniem `wrangler r2 object get`, koduje je tak samo jak `video:publish`, przesyła strumienie pod `videos/<uploadId>/`, a potem jedną listą instrukcji rejestruje film, przypisuje go do lekcji i usuwa wiersz przesyłanego nagrania (`finishEncodingQueries` w `src/modules/video-upload/video-upload.encoder.ts`), zanim usunie źródło. Film dostaje nazwę pliku. Plik, którego FFmpeg nie potrafi odczytać, dostaje status `failed` z `unreadable`, a przy każdym innym błędzie – `failed` z `encoding`. Przesyłanie anulowane albo zastąpione w trakcie kodowania zostaje pominięte, a strumienie, które koder dla niego przesłał, są usuwane.
+`scripts/encode-videos.ts` wyszukuje przesłane nagrania w stanie `queued` i każde z nich oznacza jako `encoding`, pobiera źródło poleceniem `wrangler r2 object get`, koduje je tak samo jak `video:publish`, przesyła strumienie pod `videos/<uploadId>/`, a potem jedną listą instrukcji rejestruje film, przypisuje go do lekcji i usuwa wiersz przesyłanego nagrania (`finishEncodingQueries` w `src/modules/video-upload/video-upload.encoder.ts`), zanim usunie źródło. Film dostaje nazwę pliku. Plik, którego FFmpeg nie potrafi odczytać, dostaje status `failed` z `unreadable`, a przy każdym innym błędzie – `failed` z `encoding`. Przesyłanie anulowane albo zastąpione w trakcie kodowania zostaje pominięte, a strumienie, które koder dla niego przesłał, są usuwane.
 
 Testy w przeglądarce nie mają FFmpeg: ich testowy Worker odpowiada na `/__test/videos/encode`, kopiując dla każdego przesłanego nagrania w kolejce strumienie testowego filmu z danych początkowych i kończąc je tym samym `finishEncodingQueries`.
 
@@ -69,7 +69,7 @@ Testy w przeglądarce nie mają FFmpeg: ich testowy Worker odpowiada na `/__test
 
 **Usuń wideo** w lekcji odłącza od niej film przez `removeLessonVideo`, które wymaga `course: ["update"]` i `video: ["delete"]`. Gdy żadna inna lekcja nie używa filmu, usuwa też jego wiersz i wszystkie pliki pod prefiksem filmu w R2; w przeciwnym razie przycisk nazywa się **Odłącz od tej lekcji**, a film zostaje w pozostałych lekcjach.
 
-## Filmy zastępcze z wcześniejszych wersji
+## Filmy zastępcze z wcześniejszych wersji [#placeholder-videos]
 
 Wcześniejsze wersje pozwalały oznaczyć film jako zastępczy dla lekcji w trakcie nagrywania. Teraz lekcja bez filmu sama to sygnalizuje, więc migracja `20261123021636_steady_microchip.sql` odłącza każdą lekcję od filmu zastępczego, a strony pokazują przy tych lekcjach **Wkrótce** dokładnie tak jak wcześniej. Same filmy zastępcze zostają, dopóki ich nie usuniesz w oknie **Użyj istniejącego wideo**, a kolumna `placeholder` nie jest już odczytywana.
 

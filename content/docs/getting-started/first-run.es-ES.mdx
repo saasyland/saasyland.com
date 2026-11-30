@@ -5,7 +5,7 @@ description: "Ejecuta la preview de pruebas aislada o el servidor de desarrollo 
 
 ## Preview de pruebas aislada
 
-La preview de pruebas compila la aplicación para el entorno `test`: D1, KV y R2 locales en `.wrangler/test`, credenciales ficticias de `.env.test`, cuentas precargadas y solicitudes a Resend y a Polar interceptadas. No necesita cuentas.
+La preview de pruebas compila la aplicación para el entorno `test`: D1, KV y R2 locales en `.wrangler/test`, credenciales ficticias de `.env.test` y cuentas precargadas, y las solicitudes a Resend y a Polar se interceptan. No necesita cuentas.
 
 ```sh
 bun run db:reset:test
@@ -13,7 +13,7 @@ bun run build:test
 bun run start:test
 ```
 
-Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas que precarga `e2e/data/accounts.ts`. Todas usan la contraseña <RepositoryFact name="testPassword" />. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia y sus licencias vienen de `e2e/data/licenses.ts`. La licencia Complete abre todas las lecciones de pago del curso de ejemplo.
+Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas que precarga `e2e/data/accounts.ts`. Todas usan la contraseña <RepositoryFact name="testPassword" />. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia y sus licencias vienen de `e2e/data/licenses.ts`. La licencia Complete da acceso a todas las lecciones de pago del curso de ejemplo.
 
 <RepositoryTable columns={["Correo electrónico", "Rol", "Licencia"]} name="seededAccounts" />
 
@@ -32,10 +32,10 @@ bun run dev
 
 1. Rellena `.env.development` como se describe en [Variables de entorno](/docs/getting-started/environment-variables), con `POLAR_SERVER=sandbox`.
 2. Crea la base de datos local y aplica las migraciones con `db:reset:local`.
-3. Siémbrala con `db:seed:local`: un administrador, el temario de los cursos, licencias y un pedido.
+3. Precárgala con `db:seed:local`: un administrador, el temario del curso, licencias y un pedido.
 4. Inicia el servidor e inicia sesión como <RepositoryFact name="localAdminEmail" /> con `LOCAL_ADMIN_PASSWORD` de `.env.development`, o con <RepositoryFact name="localAdminPassword" /> si no está definida.
 
-`bun run db:studio:local` abre los datos locales en Drizzle Studio. El registro por correo electrónico necesita una configuración de Resend que funcione: una cuenta nueva inicia sesión al momento, pero su clave de licencia y las lecciones de pago esperan al enlace de confirmación, y volver a iniciar sesión exige una dirección confirmada. [Base de datos](/docs/tooling/database) describe las tres bases de datos, el seed y cómo crear el primer administrador en preview y en producción.
+`bun run db:studio:local` abre los datos locales en Drizzle Studio. El registro por correo electrónico necesita una configuración de Resend que funcione: la cuenta nueva inicia sesión al momento, pero su clave de licencia y las lecciones de pago esperan al enlace de confirmación, y para volver a iniciar sesión hace falta una dirección confirmada. [Base de datos](/docs/tooling/database) describe las tres bases de datos, el seed y cómo crear el primer administrador en preview y en producción.
 
 ## Guías relacionadas
 

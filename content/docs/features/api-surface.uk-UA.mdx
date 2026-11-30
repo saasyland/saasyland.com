@@ -8,8 +8,8 @@ description: "Серверні маршрути під /api та їхній зв
 | Маршрут                                      | Методи            | Обробник                                                                                                                                                                                                                              |
 | -------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/api`                                       | GET               | Повертає `{ "runtime": "cloudflare-workers" }`.                                                                                                                                                                                       |
-| `/api/auth/$`                                | GET, POST         | Better Auth: вхід, повернення OAuth, `/api/auth/verify-email`, а також кінцеві точки плагіна Polar `/api/auth/polar/webhooks` і `/api/auth/customer/portal`.                                                                          |
-| <RepositoryFact name="cliApiBasePath" />`/*` | GET, POST, DELETE | [API ліцензій для CLI](/docs/features/cli-licence-api): `licenseApiHandlers` (`license.api.ts`) читають ліцензію, активують, перевіряють і звільняють пристрої та підписують завантаження пакета шаблонів релізу для CLI `saasyland`. |
+| `/api/auth/$`                                | GET, POST         | Better Auth: вхід, OAuth-колбеки, `/api/auth/verify-email`, а також ендпоінти плагіна Polar `/api/auth/polar/webhooks` і `/api/auth/customer/portal`.                                                                                 |
+| <RepositoryFact name="cliApiBasePath" />`/*` | GET, POST, DELETE | [API ліцензій для CLI](/docs/features/cli-licence-api): `licenseApiHandlers` (`license.api.ts`) читають ліцензію, активують, перевіряють і звільняють пристрої та підписують завантаження бандла шаблонів релізу для CLI `saasyland`. |
 
 ```ts
 import { createFileRoute } from "@tanstack/react-router"
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## Серверні функції замість REST
 
-Операції застосунку — це функції `createServerFn` у `src/modules/<table>/use-cases`. Решта лежить у `src/lib` (`getStarCount` у `github.ts`), в інтеграції (`getCurrentSession` в `auth.session.ts`) або в єдиному маршруті, який їх використовує. TanStack Start викликає їх через RPC під `/_serverFn` з middleware для сесій, дозволів і обмеження частоти запитів. Не додавайте REST-ендпоінт для операції, яку викликає лише цей застосунок; HTTP-маршрут додавайте тільки для зовнішніх викликачів, як-от вебхуки й CLI, і перевіряйте підписи вебхуків в інтеграції провайдера.
+Операції застосунку — це функції `createServerFn` у `src/modules/<table>/use-cases`. Решта лежить у `src/lib` (`getStarCount` у `github.ts`), в інтеграції (`getCurrentSession` в `auth.session.ts`) або в єдиному маршруті, який їх використовує. TanStack Start викликає їх через RPC під `/_serverFn` з middleware для сесій, дозволів і обмеження частоти запитів. Не додавайте REST-ендпоінт для операції, яку викликає лише цей застосунок; HTTP-маршрут додавайте тільки для зовнішніх клієнтів, як-от вебхуки й CLI, і перевіряйте підписи вебхуків в інтеграції провайдера.
 
 ## Поведінка
 
 - Worker не застосовує мовні перенаправлення до `/api` і `/_serverFn`. Їхні URL не містять мови, тож на сервері `getCurrentLocale()` повертає для них `en-US`; код, якому потрібна мова, отримує її як вхідний параметр або читає з `callbackURL`.
-- Збирання не рендерить `/api` заздалегідь.
+- Збірка не рендерить `/api` попередньо.
 - `/media/*` не є маршрутом TanStack Start: Worker передає такі запити до `serveMedia` ще до обробки локалі. Див. [Cloudflare R2](/docs/integrations/cloudflare-r2). Не є ним і `/bundles/*`: такі запити Worker передає до `serveBundle`; див. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles).
 - Тести обробників розташовані в `src/routes/api/__test__/`, по одному файлу на обробник: `auth.test.ts` і `index.test.ts`. `cli.v1.test.ts` охоплює файли маршрутів API ліцензій для CLI, а поведінку цього API перевіряють `src/modules/license/__test__/license.api.integration.test.ts` і, для бандлів, `license.bundles.integration.test.ts`.
 

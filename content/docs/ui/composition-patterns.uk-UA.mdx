@@ -41,9 +41,9 @@ const AppLayout = (): JSX.Element => (
 
 Компонент сам отримує тексти й дані, а не приймає їх через властивості:
 
-- переклади — через `useTranslations`;
-- дані запитів — через `useSuspenseQuery`, уже завантажені loader маршруту;
-- дані loader, контекст маршруту й параметри пошуку — через `getRouteApi("…")`.
+- переклади — через `useTranslations`;
+- дані запитів — через `useSuspenseQuery`, уже завантажені loader маршруту;
+- дані loader, контекст маршруту й параметри пошуку — через `getRouteApi("…")`.
 
 ```tsx title="src/presentation/components/custom/blog/post-meta.tsx"
 const route = getRouteApi("/_site/_marketing/blog/$")
@@ -98,7 +98,7 @@ export const PostMeta = (): JSX.Element => {
 
 ## Форматований текст
 
-Мапи тегів для `t.rich` — це константи модуля, а не об’єкти, створені під час рендерингу:
+Мапи тегів для `t.rich` — це константи модуля, а не об’єкти, створені під час рендерингу:
 
 ```tsx
 const REUSE_TAGS = { accent: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong> }
@@ -116,7 +116,7 @@ const REUSE_TAGS = { accent: (chunks: ReactNode) => <strong className="font-medi
 
 ## Провайдери
 
-Провайдери, що змінюються після гідратації, обгортають лише віджети, яким вони потрібні, і ніколи — `Outlet` маршруту: `ThemeProvider` обгортає `Toaster` і `ThemeSwitch` документації, а `MotionProvider` — розділи головної сторінки, список дописів блогу, сторінки архіву блогу та картки планів `LicenseOffer`. `AriaProvider` обгортає кореневий outlet, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану.
+Провайдери, що змінюються після гідратації, обгортають лише віджети, яким вони потрібні, і ніколи — `Outlet` маршруту: `ThemeProvider` обгортає `Toaster` і `ThemeSwitch` документації, а `MotionProvider` — розділи головної сторінки, список дописів блогу, сторінки архіву блогу та картки планів `LicenseOffer`. `AriaProvider` обгортає кореневий outlet, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану.
 
 ## Пов’язані посібники
 

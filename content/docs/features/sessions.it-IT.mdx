@@ -1,12 +1,12 @@
 ---
 title: "Sessioni"
-description: "Sessioni Better Auth in D1 con il paese da cui è stato effettuato l’accesso, revoca self-service nelle impostazioni e revoca delle sessioni di qualsiasi utente dal suo profilo di amministrazione."
-metaDescription: "Sessioni Better Auth in D1 con il paese dell’accesso, revoca delle tue sessioni nelle impostazioni e di quelle di qualsiasi utente dall’amministrazione."
+description: "Sessioni Better Auth in D1 con il paese da cui è stato effettuato l’accesso, revoca self-service nelle impostazioni e revoca delle sessioni di qualsiasi utente dal suo profilo nella console di amministrazione."
+metaDescription: "Sessioni Better Auth in D1 con il paese dell’accesso, revoca delle tue sessioni nelle impostazioni e di quelle altrui dalla console di amministrazione."
 ---
 
-Le sessioni si trovano nella tabella `session` di D1 (`src/modules/session/session.schema.ts`). `auth.session.ts` le legge con `getRequestSession`, memorizzata per richiesta, ed espone `getCurrentSessionQuery` a rotte e componenti. La copia lato client non include mai il token di sessione.
+Le sessioni si trovano nella tabella `session` di D1 (`src/modules/session/session.schema.ts`). `auth.session.ts` le legge con `getRequestSession`, memoizzata per richiesta, ed espone `getCurrentSessionQuery` a route e componenti. La copia lato client non include mai il token di sessione.
 
-Ogni sessione salva anche `country`, un campo aggiuntivo di Better Auth che l’hook di database `session.create.before` in `auth.server.ts` compila dall’intestazione `cf-ipcountry` che Cloudflare aggiunge a ogni richiesta (`COUNTRY_HEADER`). Viene conservato solo un codice del catalogo `COUNTRIES`, quindi gli indirizzi Tor (`T1`) e sconosciuti (`XX`) lo lasciano vuoto. Il browser e il sistema operativo derivano dallo user agent: `sessionDevice` in `src/modules/session/session.utils.ts` riconosce per nome i browser e i sistemi più comuni e distingue i telefoni dai tablet.
+Ogni sessione salva anche `country`, un campo aggiuntivo di Better Auth che l’hook di database `session.create.before` in `auth.server.ts` compila dall’intestazione `cf-ipcountry` che Cloudflare aggiunge a ogni richiesta (`COUNTRY_HEADER`). Viene conservato solo un codice del catalogo `COUNTRIES`, quindi gli indirizzi Tor (`T1`) e sconosciuti (`XX`) lo lasciano vuoto. Il browser e il sistema operativo si ricavano dallo user agent: `sessionDevice` in `src/modules/session/session.utils.ts` riconosce per nome i browser e i sistemi più comuni e distingue i telefoni dai tablet.
 
 ## Casi d’uso
 
@@ -18,7 +18,7 @@ Ogni sessione salva anche `country`, un campo aggiuntivo di Better Auth che l’
 | `listUserSessions`                        | `session: ["list"]`                | `UserSessions` |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`              | `UserSessions` |
 
-`getActiveSessions` restituisce le sessioni non scadute dell’utente corrente, dalla più recente, ed esclude le sessioni di impersonificazione. `listUserSessions` restituisce le sessioni non scadute di un altro utente tramite `listUserSessions` di Better Auth, dalla più recente e senza i loro token, comprese quelle di impersonificazione. `revokeUserSession` riceve l’ID di una sessione e ne cerca il token sul server, così nessun token arriva al browser.
+`getActiveSessions` restituisce le sessioni non scadute dell’utente corrente, dalla più recente, ed esclude le sessioni avviate con l’accesso come utente. `listUserSessions` restituisce le sessioni non scadute di un altro utente tramite `listUserSessions` di Better Auth, dalla più recente e senza i loro token, comprese quelle avviate con l’accesso come utente. `revokeUserSession` riceve l’ID di una sessione e ne cerca il token sul server, così nessun token arriva al browser.
 
 ## Interfaccia
 
@@ -26,8 +26,8 @@ La scheda **Sicurezza** di `/app/settings` e `/admin/settings` mostra `SessionsC
 
 Il profilo di un utente in `/admin/users` mostra `UserSessions` (`src/presentation/components/custom/admin/users/user-sessions.tsx`): per ogni sessione il dispositivo, ricavato dallo stesso `useSessionDeviceName`, e quando è iniziata ed è stata attiva l’ultima volta, un pulsante che la revoca e, dopo una conferma, un pulsante che disconnette l’utente ovunque. Vedi [Utenti (admin)](/docs/features/users-admin).
 
-## Dati in cache e account con accesso [#cached-data-and-the-signed-in-account]
+## Dati in cache e account autenticato [#cached-data-and-the-signed-in-account]
 
-Ogni query non contrassegnata come pubblica appartiene all'account che aveva effettuato l'accesso quando è stata caricata ([Query pubbliche](/docs/conventions/data-fetching#public-queries)). `auth.routes.ts` registra quell'account per ogni cache delle query. `getRouter()` passa ogni modifica della cache a `recordUserDataOwner`, che prende l'account dalla prima sessione presente nella cache, sia che il server l'abbia renderizzata nella pagina, sia che l'abbia caricata un guard delle route o l'abbia chiesta l'header. Ogni guard delle route confronta la sessione che carica con quella registrazione. Se non coincidono, il guard rimuove con `removeUserData` le query e le mutation dell'account precedente, salva la nuova sessione e registra il nuovo account. Un visitatore senza accesso conta come un account a sé, quindi accedere, uscire e cambiare account svuotano ciascuno la cache, mentre un controllo che trova lo stesso account conserva tutto ciò che la pagina ha caricato, come una lezione che il corsista ha appena segnato come completata.
+Ogni query non contrassegnata come pubblica appartiene all’account che aveva effettuato l’accesso quando è stata caricata ([Query pubbliche](/docs/conventions/data-fetching#public-queries)). `auth.routes.ts` registra quell’account per ogni cache delle query. `getRouter()` passa ogni modifica della cache a `recordUserDataOwner`, che prende l’account dalla prima sessione presente nella cache, sia che il server l’abbia renderizzata nella pagina, sia che l’abbia caricata una guard delle route o l’abbia chiesta l’header. Ogni guard delle route confronta la sessione che carica con l’account registrato. Se non coincidono, la guard rimuove con `removeUserData` le query e le mutation dell’account precedente, salva la nuova sessione e registra il nuovo account. Un visitatore senza accesso conta come un account a sé, quindi accedere, uscire e cambiare account svuotano ciascuno la cache, mentre un controllo che trova lo stesso account conserva tutto ciò che la pagina ha caricato, come una lezione che il corsista ha appena segnato come completata.
 
-La registrazione sta accanto alla cache e non nella query della sessione, quindi continua a indicare l'account precedente quando un componente richiede di nuovo la sessione e trova un altro account, o quando la query della sessione esce dalla cache. Il guard successivo rimuove allora i dati dell'account precedente.
+L’account registrato resta accanto alla cache e non nella query della sessione, quindi continua a indicare quello precedente quando un componente richiede di nuovo la sessione e trova un altro account, o quando la query della sessione esce dalla cache. La guard successiva rimuove allora i dati dell’account precedente.

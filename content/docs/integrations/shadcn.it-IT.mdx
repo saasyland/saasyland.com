@@ -3,13 +3,13 @@ title: "shadcn/ui e React Aria"
 description: "Primitive React Aria, components.json e il pattern dei form."
 ---
 
-Le primitive in `src/presentation/components/shadcn/` sono componenti shadcn/ui costruiti su React Aria Components, quindi usano props di React Aria come `onPress`, `isDisabled`, `isPending` e `isSelected`. Alcune incapsulano altre librerie: `input-otp`, `embla-carousel-react`, `react-resizable-panels`, `recharts`, `sonner` e, per il message scroller, `@shadcn/react`. Il drawer usa `@base-ui/react`, come quello del registro `aria-lyra` di shadcn. I componenti dell'applicazione si trovano in `src/presentation/components/custom/`; la cartella shadcn è esclusa dalla copertura dei test.
+Le primitive in `src/presentation/components/shadcn/` sono componenti shadcn/ui costruiti su React Aria Components, quindi usano props di React Aria come `onPress`, `isDisabled`, `isPending` e `isSelected`. Alcune incapsulano altre librerie: `input-otp`, `embla-carousel-react`, `react-resizable-panels`, `recharts`, `sonner` e, per il message scroller, `@shadcn/react`. Il drawer usa `@base-ui/react`, come quello del registro `aria-lyra` di shadcn. I componenti dell’applicazione si trovano in `src/presentation/components/custom/`; la cartella shadcn è esclusa dalla copertura dei test.
 
 `components.json` configura la CLI di shadcn: stile `aria-lyra`, colore di base `neutral`, variabili CSS in `src/presentation/styles/globals.css`, icone Lucide, `rsc: false` e gli alias `ui` (`~/src/presentation/components/shadcn`), `utils` (`~/src/lib/cn`) e `hooks` (`~/src/hooks`). Una nuova primitiva segue le altre: React Aria Components, varianti `class-variance-authority` e `cn`.
 
 ## Nomi delle classi
 
-Importa `cn` da `~/src/lib/cn`. La sua configurazione in `src/lib/cn.config.ts` registra la scala tipografica personalizzata `text-*`, così l'unione delle classi mantiene quelle classi; `bun run generate:cn` genera le tabelle di lookup in `.source/cn-tables.ts`. Le classi condizionali usano la sintassi a oggetto:
+Importa `cn` da `~/src/lib/cn`. La sua configurazione in `src/lib/cn.config.ts` registra la scala tipografica personalizzata `text-*`, così l’unione delle classi mantiene quelle classi; `bun run generate:cn` genera le tabelle di lookup in `.source/cn-tables.ts`. Le classi condizionali usano la sintassi a oggetto:
 
 ```tsx
 className={cn("flex items-center gap-4 border-b", {
@@ -75,7 +75,7 @@ return (
 )
 ```
 
-L'unica differenza rispetto alla guida di shadcn è il momento in cui compare un errore. La guida segna un campo come non valido appena viene impostato `isTouched`, e TanStack Form lo imposta al primo tasto premuto; `isFieldInvalid` (`src/integrations/tanstack-form/form.fields.ts`) aspetta che il visitatore lasci il campo o provi a inviare, e `submitForm` (`src/integrations/tanstack-form/form.submit.ts`) mostra tutti gli errori e sposta il focus sul primo campo non valido quando l'invio non è valido. Le [convenzioni sui form](/docs/conventions/forms-and-tables) riportano la regola completa.
+L’unica differenza rispetto alla guida di shadcn è il momento in cui compare un errore. La guida segna un campo come non valido appena viene impostato `isTouched`, e TanStack Form lo imposta al primo tasto premuto; `isFieldInvalid` (`src/integrations/tanstack-form/form.fields.ts`) aspetta che il visitatore lasci il campo o provi a inviare, e `submitForm` (`src/integrations/tanstack-form/form.submit.ts`) mostra tutti gli errori e sposta il focus sul primo campo non valido quando l’invio non è valido. Le [convenzioni sui form](/docs/conventions/forms-and-tables) riportano la regola completa.
 
 I messaggi di Zod sono chiavi di traduzione. `fieldErrorMessage` (`src/integrations/tanstack-form/form.fields.ts`) estrae il primo errore, e `ValidationFieldError` lo traduce nel namespace indicato oppure ripiega su `errors.codes.VALIDATION`. Esempi completi: `src/presentation/components/custom/newsletter-form.tsx` e `src/presentation/components/custom/auth/sign-in-form.tsx`.
 

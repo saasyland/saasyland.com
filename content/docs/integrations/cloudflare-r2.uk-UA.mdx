@@ -7,9 +7,9 @@ description: "Бакети MEDIA і BUNDLES: приватне сховище в�
 
 ## Структура об'єктів
 
-Файли кожного відео лежать у `videos/<videoId>/`, де `videoId` — ідентифікатор рядка `video`. `videoObjectKey` і `videoDirectory` у `src/modules/video/video.files.ts` будують ключі, а `mediaContentType` перелічує єдині назви файлів, які можна завантажувати чи віддавати, разом із їхніми медіатипами. Усе інше відхиляється.
+Файли кожного відео лежать у `videos/<videoId>/`, де `videoId` — ідентифікатор рядка `video`. `videoObjectKey` і `videoDirectory` у `src/modules/video/video.files.ts` будують ключі, а `mediaContentType` перелічує єдині назви файлів, які можна завантажувати чи віддавати, разом із їхніми медіатипами. Усе інше відхиляється.
 
-Кожен завантажений матеріал уроку лежить у `attachments/<attachmentId>/<fileName>`, де `attachmentId` — ідентифікатор рядка `lesson_attachment`, а `fileName` — назва завантаженого файлу, у якій залишено лише літери, цифри, крапки, дефіси й підкреслення. `attachmentObjectKey` і `attachmentContentType` у `src/modules/lesson-attachment/lesson-attachment.files.ts` будують ключ і дають медіатип розширень <RepositoryFact name="attachmentFileTypes" />, які можна завантажувати чи віддавати.
+Кожен завантажений матеріал уроку лежить у `attachments/<attachmentId>/<fileName>`, де `attachmentId` — ідентифікатор рядка `lesson_attachment`, а `fileName` — назва завантаженого файлу, у якій залишено лише літери, цифри, крапки, дефіси й підкреслення. `attachmentObjectKey` і `attachmentContentType` у `src/modules/lesson-attachment/lesson-attachment.files.ts` будують ключ і дають медіатип розширень <RepositoryFact name="attachmentFileTypes" />, які можна завантажувати чи віддавати.
 
 Кожна обкладинка курсу лежить у повному розмірі під `covers/<courseId>/<coverId>.<extension>`, а кожен менший розмір поруч як `<coverId>-<width>.<extension>`. Ключі будують `coverObjectKey` і `coverVariantKey` у `src/modules/course/course.cover.ts`, а `coverContentType` повертає тип медіа збереженої обкладинки, WebP або JPEG.
 
@@ -21,15 +21,15 @@ description: "Бакети MEDIA і BUNDLES: приватне сховище в�
 /media/<expiry>.<signature>/<videoId>/master.m3u8
 ```
 
-- `expiry` — це час Unix у системі числення з основою 36; від моменту видачі до нього щонайменше <RepositoryFact name="signedMediaHours" unit="hour" />, і його округлено вгору до цілої години, тож посилання, видані протягом однієї години, однакові й лишаються придатними для кешування в браузері.
-- `signature` — це HMAC-SHA-256 від `<videoId>.<expiry>` із ключем, виведеним з `AUTH_SECRET` за допомогою HKDF, тож додатковий секрет не потрібен, а цей ключ більше ні для чого не використовується.
+- `expiry` — це час Unix у системі числення з основою 36; від моменту видачі до нього щонайменше <RepositoryFact name="signedMediaHours" unit="hour" />, і його округлено вгору до цілої години, тож посилання, видані протягом однієї години, однакові й лишаються придатними для кешування в браузері.
+- `signature` — це HMAC-SHA-256 від `<videoId>.<expiry>` із ключем, виведеним з `AUTH_SECRET` за допомогою HKDF, тож додатковий секрет не потрібен, а цей ключ більше ні для чого не використовується.
 - Плейлисти посилаються на варіанти якості, сегменти й субтитри відносними шляхами, тож один підписаний префікс охоплює весь потік.
 
 `src/server.ts` передає кожен запит `/media/` до одного із записів курсів у `REQUEST_HANDLERS` ще до middleware локалі й TanStack Start і додає звичайні заголовки безпеки. Вони завантажують `serveCover` для `/media/covers/`, `serveAttachment` для `/media/downloads/` і `serveMedia` (`src/modules/video/video.delivery.ts`) для будь-якого іншого шляху, кожен через динамічний `import()`. `serveMedia`:
 
 - приймає лише `GET` і `HEAD` (інакше `405`);
 - повертає `404` для шляху, який не є дозволеним медіафайлом, і `403` для простроченого або неправильного підпису;
-- відповідає на запити `Range` статусом `206` із `Content-Range`, а на діапазон поза межами файлу — `416`;
+- відповідає на запити `Range` статусом `206` із `Content-Range`, а на діапазон поза межами файлу — `416`;
 - коли може, віддає цілі файли з кешу Workers. Там вони зберігаються під `/media/_/<videoId>/<file>`, без підпису, тож усі глядачі спільно використовують одну кешовану копію на кожному периферійному вузлі. Відповіді браузеру мають `private, max-age=86400, immutable`.
 
 Підписані шляхи працюють як посилання на пред'явника, доки не спливе їхній термін дії: будь-хто, у кого є такий шлях, може відтворити це відео. Право на перегляд перевіряється під час видачі шляху.
@@ -38,13 +38,13 @@ description: "Бакети MEDIA і BUNDLES: приватне сховище в�
 
 Обкладинки курсів публічні й без підпису, під `/media/covers/<courseId>/<file>`, бо каталог, сторінки курсів і головна сторінка показують їх кожному відвідувачу. `serveCover` (`src/modules/course/course.delivery.ts`) приймає лише `GET` і `HEAD` (інакше `405`), відповідає `404` на шлях, що не вказує на обкладинку, і на файл, якого немає, віддає обкладинку з `Cache-Control: public, max-age=31536000, immutable` і тримає копію в кеші Workers `covers`. Кожна нова обкладинка отримує новий ідентифікатор, тож жодна кешована копія не застаріває; див. [Обкладинки курсів](/docs/features/courses#course-covers).
 
-Логотип компанії теж публічний і без підпису, під `/media/logos/<file>`: ключ R2 — `logos/<logoId>.<extension>`, його будує `logoObjectKey` у `src/modules/business-profile/business-profile.logo.ts`, а `logoContentType` дає його медіатип, WebP або PNG. `serveBusinessLogo` віддає його за тими самими правилами й тримає копію в кеші Workers `logos`; `src/server.ts` ставить його обробник перед обробниками курсів, тож `/media/logos/` до них ніколи не доходить. Див. [Налаштування](/docs/features/settings#business-profile).
+Логотип компанії теж публічний і без підпису, під `/media/logos/<file>`: ключ R2 — `logos/<logoId>.<extension>`, його будує `logoObjectKey` у `src/modules/business-profile/business-profile.logo.ts`, а `logoContentType` дає його медіатип, WebP або PNG. `serveBusinessLogo` віддає його за тими самими правилами й тримає копію в кеші Workers `logos`; `src/server.ts` ставить його обробник перед обробниками курсів, тож `/media/logos/` до них ніколи не доходить. Див. [Налаштування](/docs/features/settings#business-profile).
 
 ## Завантаження
 
 Worker не приймає завантажень відео. `scripts/publish-video.ts` записує файли в бакет командою `wrangler r2 bulk put --remote`, використовуючи ваш вхід через `bunx wrangler login`; див. [Відео](/docs/features/videos). Видалення відео в адмінці отримує перелік об'єктів під його префіксом і видаляє їх сторінку за сторінкою через прив'язку.
 
-Матеріали уроків і обкладинки курсів — два завантаження, які приймає Worker. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив'язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об'єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
+Матеріали уроків і обкладинки курсів — два завантаження, які приймає Worker. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив'язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об'єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
 
 ## Бандли шаблонів [#template-bundles]
 
@@ -52,7 +52,7 @@ Worker не приймає завантажень відео. `scripts/publish-v
 
 <RepositoryTable columns={["Середовище", "Бакет"]} name="cliBundleBuckets" />
 
-Він містить по одному об'єкту на кожен випуск CLI — бандл шаблонів випуску під ключем <RepositoryFact name="cliBundleKey" />, який завантажує репозиторій CLI під час випуску разом із SHA-256 його вмісту в користувацьких метаданих <RepositoryFact name="cliBundleDigestMetadata" />; Worker ніколи в нього не записує й читає цей дайджест через `head()` замість архіву. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles) підписує URL-адреси <RepositoryFact name="cliBundleUrlPath" /> так само, як підписуються шляхи `/media/`, але власним ключем і з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а `serveBundle` (`src/modules/license/license.delivery.ts`) потоково віддає об'єкт, не кешуючи його. [Публікація бандлів](/docs/features/cli-licence-api#publishing-bundles) перелічує ключ, тип вмісту й бакети, у які завантажує випуск.
+Він містить по одному об'єкту на кожен випуск CLI — бандл шаблонів випуску під ключем <RepositoryFact name="cliBundleKey" />, який завантажує репозиторій CLI під час випуску разом із SHA-256 його вмісту в користувацьких метаданих <RepositoryFact name="cliBundleDigestMetadata" />; Worker ніколи в нього не записує й читає цей дайджест через `head()` замість архіву. [API ліцензій для CLI](/docs/features/cli-licence-api#template-bundles) підписує URL-адреси <RepositoryFact name="cliBundleUrlPath" /> так само, як підписуються шляхи `/media/`, але власним ключем і з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а `serveBundle` (`src/modules/license/license.delivery.ts`) потоково віддає об'єкт, не кешуючи його. [Публікація бандлів](/docs/features/cli-licence-api#publishing-bundles) перелічує ключ, тип вмісту й бакети, у які завантажує випуск.
 
 ## Тести
 

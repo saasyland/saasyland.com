@@ -4,7 +4,7 @@ description: "Opzioni di query e di mutation accanto alla loro server function, 
 metaDescription: "Opzioni di query e mutation accanto alla server function, chiavi con ogni input, regole di freschezza, loader che non ricaricano mai e invalidazione."
 ---
 
-I dati arrivano su una schermata tramite TanStack Query. Un caso d'uso esporta le sue opzioni accanto alla sua server function, e il loader della route, il componente e il test usano tutti queste stesse opzioni, quindi condividono per costruzione un'unica voce della cache.
+I dati arrivano su una schermata tramite TanStack Query. Un caso d’uso esporta le sue opzioni accanto alla sua server function, e il loader della route, il componente e il test usano tutti queste stesse opzioni, quindi condividono per costruzione un’unica voce della cache.
 
 ## Opzioni di query
 
@@ -25,7 +25,7 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 
 ## Chiavi di query
 
-Una chiave inizia con il prefisso del modulo preso da `<table>.constants.ts`, poi l'operazione, poi ogni input che cambia il risultato:
+Una chiave inizia con il prefisso del modulo preso da `<table>.constants.ts`, poi l’operazione, poi ogni input che cambia il risultato:
 
 ```ts
 queryKey: [...COURSE_QUERY_KEYS.CATALOGUE, input.locale]
@@ -33,11 +33,11 @@ queryKey: [...COURSE_QUERY_KEYS.DETAIL, input.locale, input.slug]
 queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)]
 ```
 
-La chiave dell'elenco memorizza l'input già analizzato, quindi `getCoursesPageQuery()` e `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` corrispondono alla stessa voce. Il locale fa parte della chiave ogni volta che il server localizza il risultato. Non scrivere mai una chiave direttamente in un componente: leggila dalle opzioni, oppure dall'oggetto `<MODULE>_QUERY_KEYS` per invalidare.
+La chiave dell’elenco memorizza l’input già analizzato, quindi `getCoursesPageQuery()` e `getCoursesPageQuery({ pageIndex: 0, pageSize: 10 })` corrispondono alla stessa voce. Il locale fa parte della chiave ogni volta che il server localizza il risultato. Non scrivere mai una chiave direttamente in un componente: leggila dalle opzioni, oppure dall’oggetto `<MODULE>_QUERY_KEYS` per invalidare.
 
 ## Query pubbliche [#public-queries]
 
-Una query il cui risultato è lo stesso per ogni visitatore, chiunque abbia effettuato l'accesso, dichiara `meta: { public: true }`:
+Una query il cui risultato è lo stesso per ogni visitatore, chiunque abbia effettuato l’accesso, dichiara `meta: { public: true }`:
 
 ```ts title="src/lib/github.ts"
 export const starCountQuery = queryOptions({
@@ -49,7 +49,7 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-Le traduzioni (`messagesQueryOptions`) e il numero di stelle su GitHub (`starCountQuery`) sono pubblici. Ogni altra query appartiene all'utente che ha effettuato l'accesso. Quando l'utente cambia, `removeUserData` in `auth.session.ts` rimuove quelle query e ogni mutation e mantiene quelle pubbliche, così l'utente successivo non vede mai i dati del precedente e una pagina prerenderizzata conserva i dati con cui è stata renderizzata: il flag viaggia con ogni query che il server disidrata nella pagina. Una query senza il flag viene recuperata di nuovo per l'utente successivo, il che costa una richiesta ma non espone mai dati, quindi contrassegna una query come pubblica solo quando la sua server function non legge mai la sessione. `auth.session.test.ts` esegue ogni query pubblica e fallisce se una di esse legge la sessione, o se un file sorgente dichiara una query pubblica che il test non esegue. Il test le elenca in `PUBLIC_QUERIES`, ciascuna sotto la chiave del file sorgente che la dichiara.
+Le traduzioni (`messagesQueryOptions`) e il numero di stelle su GitHub (`starCountQuery`) sono pubblici. Ogni altra query appartiene all’utente che ha effettuato l’accesso. Quando l’utente cambia, `removeUserData` in `auth.session.ts` rimuove quelle query e ogni mutation e mantiene quelle pubbliche, così l’utente successivo non vede mai i dati del precedente e una pagina prerenderizzata conserva i dati con cui è stata renderizzata: il flag viaggia con ogni query che il server disidrata nella pagina. Una query senza il flag viene recuperata di nuovo per l’utente successivo, il che costa una richiesta ma non espone mai dati, quindi contrassegna una query come pubblica solo quando la sua server function non legge mai la sessione. `auth.session.test.ts` esegue ogni query pubblica e fallisce se una di esse legge la sessione, o se un file sorgente dichiara una query pubblica che il test non esegue. Il test le elenca in `PUBLIC_QUERIES`, ciascuna sotto la chiave del file sorgente che la dichiara.
 
 ## Freschezza
 
@@ -66,11 +66,11 @@ const queryClient = new QueryClient({
 })
 ```
 
-Una query che richiede un'altra freschezza imposta `staleTime` con una costante il cui nome dice il perché: `PLAYBACK_STALE_MS` (un'ora, entro la durata di un URL di riproduzione firmato), `STAR_COUNT_REFRESH_AFTER_MS` per il numero di stelle su GitHub (`starCountStaleTime` lo sostituisce con `Infinity` nella build di test), `Infinity` per i messaggi di traduzione, che cambiano solo con un deploy. Non creare mai un `QueryClient` a livello di modulo; sul server condividerebbe i dati di un utente con la richiesta successiva.
+Una query che richiede un’altra freschezza imposta `staleTime` con una costante il cui nome dice il perché: `PLAYBACK_STALE_MS` (un’ora, entro la durata di un URL di riproduzione firmato), `STAR_COUNT_REFRESH_AFTER_MS` per il numero di stelle su GitHub (`starCountStaleTime` lo sostituisce con `Infinity` nella build di test), `Infinity` per i messaggi di traduzione, che cambiano solo con un deploy. Non creare mai un `QueryClient` a livello di modulo; sul server condividerebbe i dati di un utente con la richiesta successiva.
 
 ## I loader precaricano, i componenti leggono
 
-Il loader di una pagina precarica le query che i suoi componenti leggono: quelle che servono alla prima parte della risposta all'interno dell'unico `Promise.all` descritto in [File di route](/docs/conventions/routes), e le altre senza attenderle, così che arrivino in streaming ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). Da `src/routes/app.license.tsx`:
+Il loader di una pagina precarica le query che i suoi componenti leggono: quelle che servono alla prima parte della risposta all’interno dell’unico `Promise.all` descritto in [File di route](/docs/conventions/routes), e le altre senza attenderle, così che arrivino in streaming ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). Da `src/routes/app.license.tsx`:
 
 ```ts
 context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
@@ -84,7 +84,7 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 Così la navigazione verso una pagina i cui dati sono già in cache esegue subito il rendering, e i dati non più freschi si aggiornano in background invece di bloccare la navigazione.
 
-Una lettura `"static"` ignora anche l'invalidazione: restituisce i dati in cache anche dopo che una mutation li ha invalidati, e i dati aggiornati arrivano solo quando il componente esegue di nuovo la query. Per questo un loader attende invece la query con lo `staleTime` proprio della query quando la pagina non deve mai mostrare dati più vecchi di un'azione appena compiuta dal visitatore, oppure quando il loader ha bisogno dei dati stessi, per il titolo o per rispondere 404. Lo fanno le pagine dei corsi e l'editor dei corsi dell'amministrazione, perché completare una lezione o salvare l'editor deve mostrare il programma aggiornato nella schermata successiva:
+Una lettura `"static"` ignora anche l’invalidazione: restituisce i dati in cache anche dopo che una mutation li ha invalidati, e i dati aggiornati arrivano solo quando il componente esegue di nuovo la query. Per questo un loader attende invece la query con lo `staleTime` proprio della query quando la pagina non deve mai mostrare dati più vecchi di un’azione appena compiuta dal visitatore, oppure quando il loader ha bisogno dei dati stessi, per il titolo o per rispondere 404. Lo fanno le pagine dei corsi e l’editor dei corsi dell’amministrazione, perché completare una lezione o salvare l’editor deve mostrare il programma aggiornato nella schermata successiva:
 
 ```ts
 context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
@@ -109,10 +109,10 @@ const update = useMutation({
 })
 ```
 
-- Invalida il prefisso più ristretto che copre ogni schermata che mostra i dati modificati. Le mutation di capitoli e lezioni invalidano `COURSE_QUERY_KEYS.ALL`, perché li mostrano l'editor dei corsi e le pagine pubbliche dei corsi. `useLessonProgress` invalida solo `COURSE_QUERY_KEYS.DETAIL`, e solo quando una lezione viene completata.
-- Attendi l'invalidazione prima di navigare altrove o di chiudere una finestra di dialogo, così la schermata successiva mostra dati aggiornati.
+- Invalida il prefisso più ristretto che copre ogni schermata che mostra i dati modificati. Le mutation di capitoli e lezioni invalidano `COURSE_QUERY_KEYS.ALL`, perché li mostrano l’editor dei corsi e le pagine pubbliche dei corsi. `useLessonProgress` invalida solo `COURSE_QUERY_KEYS.DETAIL`, e solo quando una lezione viene completata.
+- Attendi l’invalidazione prima di navigare altrove o di chiudere una finestra di dialogo, così la schermata successiva mostra dati aggiornati.
 - Gli errori passano per `useErrorMessage()`; vedi [Server function ed errori](/docs/conventions/server-functions).
-- Non aggiornare mai la cache a mano per simulare un risultato. L'unica eccezione è la sessione: quando cambia l'utente che ha effettuato l'accesso, `loadRouteSession` in `auth.routes.ts` rimuove i dati dell'utente precedente con `removeUserData` e salva la nuova sessione, così nessun dato privato sopravvive a un logout o a un cambio di account. Vedi [Query pubbliche](#public-queries).
+- Non aggiornare mai la cache a mano per simulare un risultato. L’unica eccezione è la sessione: quando cambia l’utente che ha effettuato l’accesso, `loadRouteSession` in `auth.routes.ts` rimuove i dati dell’utente precedente con `removeUserData` e salva la nuova sessione, così nessun dato privato sopravvive a un logout o a un cambio di account. Vedi [Query pubbliche](#public-queries).
 
 ## Pagine correlate
 

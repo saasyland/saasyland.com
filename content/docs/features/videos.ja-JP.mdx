@@ -8,7 +8,7 @@ metaDescription: "各レッスンの録画を自分の R2 バケットに分割�
 
 動画は、それを再生するレッスンのものです。管理画面に動画専用のページはありません。各レッスンの **動画** カードで、その録画をアップロード、プレビュー、置き換え、削除します（[レッスンエディター](/docs/features/courses#lesson-editor)を参照）。
 
-## 存在するもの
+## 構成要素
 
 - **アップロード**: レッスンエディターの **動画** カードと **レッスンを追加** ダイアログは、ドラッグ＆ドロップまたはファイルピッカーで録画を受け付けます。ブラウザーは Worker を通して録画を分割して R2 に送り、その進捗を表示し、中断したアップロードはすでに保存されたパートから再開します。[分割アップロード](#upload-in-parts)を参照してください。
 - **エンコード**: `bun run video:encode:<environment>` は、アップロードされたすべての録画を、それを実行するマシン上の FFmpeg でエンコードし、ストリームを R2 にアップロードして動画を登録し、そのレッスンに設定します。[アップロードをエンコードする](#encode-the-uploads)を参照してください。
@@ -24,14 +24,14 @@ metaDescription: "各レッスンの録画を自分の R2 バケットに分割�
 
 | 状態           | `video_upload.status` | レッスンエディターの表示                                                                                               | 受講者に見えるもの                        |
 | -------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| アップロード中 | `uploading`           | ファイル、送信済みのバイト数を示す進捗バー、**アップロードを取り消す**                                                 | レッスンの現在の動画、または **近日公開** |
+| アップロード中 | `uploading`           | ファイル、送信済みのバイト数を示す進捗バー、**アップロードをキャンセル**                                               | レッスンの現在の動画、または **近日公開** |
 | 中断           | `uploading`           | どこまで進んだか、そして再開するための **ファイルをもう一度選択**                                                      | 同上                                      |
 | 待機中         | `queued`              | 実行するコマンドを添えた **エンコーダーを待っています**                                                                | 同上                                      |
 | エンコード中   | `encoding`            | 終わりがまだわからない進捗バーを添えた **エンコード中**                                                                | 同上                                      |
 | 失敗           | `failed`              | FFmpeg が止まった理由（`failure`: `unreadable` または `encoding`）、**もう一度エンコード**、**別の録画をアップロード** | 同上                                      |
 | 準備完了       | 行なし                | プレーヤー、長さ、サイズ、解像度、字幕の言語                                                                           | 動画                                      |
 
-レッスンは、差し替えの録画をアップロードしてエンコードする間も現在の動画を再生し続け、エンコーダーが 1 つの手順で両者を入れ替えます。アップロードがエンコーダーを待っている間やエンコード中は、コースエディターが <RepositoryFact name="videoUploadPollSeconds" unit="second" />ごとにデータを再取得するため、カードとカリキュラムの状態は自動で変わります。
+レッスンは、差し替えの録画をアップロードしてエンコードする間も現在の動画を再生し続け、エンコーダーが一度の操作で両者を入れ替えます。アップロードがエンコーダーを待っている間やエンコード中は、コースエディターが <RepositoryFact name="videoUploadPollSeconds" unit="second" /> ごとにデータを再取得するため、カードとカリキュラムの状態は自動で変わります。
 
 ## 分割アップロード [#upload-in-parts]
 
@@ -43,14 +43,14 @@ metaDescription: "各レッスンの録画を自分の R2 バケットに分割�
 
 パートは Worker を通るため、ほかのすべてのサーバー関数と同じくセッションに照らして確認され、R2 の認証情報や署名付き URL は必要ありません。いずれも `course: ["update"]` を必要とし、`startVideoUpload` はさらに `withRateLimit` で、開始を 1 アドレスあたり 1 分に <RepositoryFact name="videoUploadsPerMinute" /> 回までに制限します。`cancelVideoUpload` はアップロードを中止するかそのソースを削除して、アップロードの記録を消します。`retryVideoUpload` は失敗したアップロードを再びキューに入れます。7 日間未完了のままのマルチパートアップロードは、R2 の既定のライフサイクルルールによって中止されます。
 
-レッスン、チャプター、コースを削除したり、インポートで削除したりすると、そのアップロードとソースも R2 から削除されます。
+レッスン、章、コースを削除したり、インポートで削除したりすると、そのアップロードとソースも R2 から削除されます。
 
 ## アップロードをエンコードする [#encode-the-uploads]
 
 Worker は FFmpeg を実行できないため、エンコードは FFmpeg を実行できるマシンで行います。
 
 1. `ffprobe` を含む FFmpeg をインストールします。macOS では `brew install ffmpeg` です。別のバイナリを使う場合は `FFMPEG` と `FFPROBE` を設定します。
-2. `bunx wrangler login` で Cloudflare にサインインします。スクリプトは `db:migrate:*` スクリプトと同じように、このログインで Wrangler を実行し、`.env` ファイルは読み込みません。
+2. `bunx wrangler login` で Cloudflare にログインします。スクリプトは `db:migrate:*` スクリプトと同じように、このログインで Wrangler を実行し、`.env` ファイルは読み込みません。
 3. アップロードがある環境に対応するエンコーダーを実行します。
 
 ```bash
@@ -59,7 +59,7 @@ bun run video:encode:production
 
 `video:encode:preview`、`video:encode:development`、`video:encode:test` は、プレビューのデータベースとバケット、およびローカルの開発とテストの状態に対して同じことを行います。レッスンエディターは、それが動いている環境のコマンドを表示します。
 
-`scripts/encode-videos.ts` は `queued` のアップロードを一覧し、それぞれについて `encoding` とマークし、`wrangler r2 object get` でソースをダウンロードし、`video:publish` と同じようにエンコードして、ストリームを `videos/<uploadId>/` 以下にアップロードします。続いて 1 つのステートメントのリストで、動画を登録し、レッスンに設定し、アップロードの行を削除してから（`src/modules/video-upload/video-upload.encoder.ts` の `finishEncodingQueries`）、ソースを削除します。動画の名前はファイル名から付けられます。FFmpeg が読み込めないファイルは `unreadable` で、その他のエラーは `encoding` で `failed` とマークされます。エンコード中に取り消されたり置き換えられたりしたアップロードはそのままにされ、エンコーダーがそのためにアップロードしたストリームは削除されます。
+`scripts/encode-videos.ts` は `queued` のアップロードを一覧にし、それぞれについて `encoding` とマークし、`wrangler r2 object get` でソースをダウンロードし、`video:publish` と同じようにエンコードして、ストリームを `videos/<uploadId>/` 以下にアップロードします。続いて 1 つのステートメントのリストで、動画を登録し、レッスンに設定し、アップロードの行を削除してから（`src/modules/video-upload/video-upload.encoder.ts` の `finishEncodingQueries`）、ソースを削除します。動画の名前はファイル名から付けられます。FFmpeg が読み込めないファイルは `unreadable` で、その他のエラーは `encoding` で `failed` とマークされます。エンコード中にキャンセルされたり置き換えられたりしたアップロードはそのままにされ、エンコーダーがそのためにアップロードしたストリームは削除されます。
 
 ブラウザーのテストスイートには FFmpeg がありません。そのテスト用 Worker は `/__test/videos/encode` に対して、キューにある各アップロードにシード済みのテスト動画のストリームをコピーし、同じ `finishEncodingQueries` で完了させることで応答します。
 
@@ -69,7 +69,7 @@ bun run video:encode:production
 
 レッスンの **動画を削除** は、`course: ["update"]` と `video: ["delete"]` を必要とする `removeLessonVideo` で、そのレッスンから動画を外します。ほかのレッスンがその動画を使っていなければ、行と、R2 にあるその動画のプレフィックス配下のすべてのファイルを削除します。使っている場合はボタンが **このレッスンから外す** になり、動画はほかのレッスンに残ります。
 
-## 以前のバージョンのプレースホルダー
+## 以前のバージョンのプレースホルダー [#placeholder-videos]
 
 以前のバージョンでは、収録中のレッスンのために動画をプレースホルダーとしてマークできました。今は動画のないレッスンがそれ自体で収録中であることを示すため、マイグレーション `20261123021636_steady_microchip.sql` はすべてのレッスンをプレースホルダー動画から外し、ページはそれらのレッスンをこれまでどおり **近日公開** として表示します。プレースホルダー動画そのものは **既存の動画を使う** で削除するまで残り、`placeholder` 列はもう読まれません。
 
@@ -77,16 +77,16 @@ bun run video:encode:production
 
 エンコーダーは、ソースに応じて出力の内容を決めます。
 
-| ファイル                            | 内容                                                                                                                                                                                                                                                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `master.m3u8`                       | すべてのレンディションを、解像度、コーデック、ピーク帯域幅とともに列挙する HLS のマルチバリアントプレイリスト。                                                                                                                                                                                                    |
-| `<height>p/`                        | 段階ごとに 1 つの H.264 レンディション。ソースの高さ（最大 <RepositoryFact name="videoTopRendition" />）と、それを下回る <RepositoryFact name="videoLowerRenditions" /> です。それぞれに `index.m3u8`、`init_<n>.mp4`、<RepositoryFact name="videoSegmentSeconds" unit="second" />の `.m4s` セグメントがあります。 |
-| `audio/`                            | すべてのレンディションで共有する 1 つのステレオ AAC トラック（ビットレート <RepositoryFact name="audioBitrate" />、サンプリングレート <RepositoryFact name="audioSampleRate" /> Hz）。そのため音声は 1 回だけ保存されます。無音の録画にはありません。                                                              |
-| `poster.webp`、`poster-960.webp`    | 全体の 10 分の 1 の位置のフレーム、または `--poster` で渡した画像を、幅 <RepositoryFact name="posterWidth" /> ピクセルと <RepositoryFact name="posterSmallWidth" /> ピクセルで出力したもの。プレーヤーは `srcset` でどちらかを選びます。                                                                           |
-| `storyboard.webp`、`storyboard.vtt` | シークプレビュー用のサムネイル。<RepositoryFact name="storyboardIntervalSeconds" unit="second" />以上の間隔で 1 タイル、最大 <RepositoryFact name="storyboardMaxTiles" /> タイルで、各タイルを指す WebVTT トラックが付きます。                                                                                     |
-| `captions/<locale>.vtt`             | `--captions` で渡した字幕ファイル。ロケールごとに 1 つです。                                                                                                                                                                                                                                                       |
+| ファイル                            | 内容                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `master.m3u8`                       | すべてのレンディションを、解像度、コーデック、ピーク帯域幅とともに列挙する HLS のマルチバリアントプレイリスト。                                                                                                                                                                                                     |
+| `<height>p/`                        | 段階ごとに 1 つの H.264 レンディション。ソースの高さ（最大 <RepositoryFact name="videoTopRendition" />）と、それを下回る <RepositoryFact name="videoLowerRenditions" /> です。それぞれに `index.m3u8`、`init_<n>.mp4`、<RepositoryFact name="videoSegmentSeconds" unit="second" /> の `.m4s` セグメントがあります。 |
+| `audio/`                            | すべてのレンディションで共有する 1 つのステレオ AAC トラック（ビットレート <RepositoryFact name="audioBitrate" />、サンプリングレート <RepositoryFact name="audioSampleRate" /> Hz）。そのため音声は 1 回だけ保存されます。無音の録画にはありません。                                                               |
+| `poster.webp`、`poster-960.webp`    | 全体の 10 分の 1 の位置のフレーム、または `--poster` で渡した画像を、幅 <RepositoryFact name="posterWidth" /> ピクセルと <RepositoryFact name="posterSmallWidth" /> ピクセルで出力したもの。プレーヤーは `srcset` でどちらかを選びます。                                                                            |
+| `storyboard.webp`、`storyboard.vtt` | シークプレビュー用のサムネイル。<RepositoryFact name="storyboardIntervalSeconds" unit="second" /> 以上の間隔で 1 タイル、最大 <RepositoryFact name="storyboardMaxTiles" /> タイルで、各タイルを指す WebVTT トラックが付きます。                                                                                     |
+| `captions/<locale>.vtt`             | `--captions` で渡した字幕ファイル。ロケールごとに 1 つです。                                                                                                                                                                                                                                                        |
 
-セグメントは CMAF（フラグメント化 MP4）で、<RepositoryFact name="videoKeyframeSeconds" unit="second" />ごとにキーフレームがあるため、すべてのレンディションが同じ位置で切り替わります。ビットレートは品質一定（CRF <RepositoryFact name="videoQualityCrf" />）で、画面サイズに比例した上限があります。そのため、ほとんど動きのない画面録画は、上限よりもはるかに少ない容量で済みます。
+セグメントは CMAF（フラグメント化 MP4）で、<RepositoryFact name="videoKeyframeSeconds" unit="second" /> ごとにキーフレームがあるため、すべてのレンディションが同じ位置で切り替わります。ビットレートは品質一定（CRF <RepositoryFact name="videoQualityCrf" />）で、画面サイズに比例した上限があります。そのため、ほとんど動きのない画面録画は、上限よりもはるかに少ない容量で済みます。
 
 ## 手元のマシンから録画を公開する [#publish-a-recording-from-your-machine]
 

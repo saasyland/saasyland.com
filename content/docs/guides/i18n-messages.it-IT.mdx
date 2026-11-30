@@ -12,17 +12,17 @@ I messaggi usano `use-intl` con la sintassi ICU. Ogni namespace è un file JSON 
 | `common`, `components.*`, `errors*`          | Il `beforeLoad` della route radice, su ogni pagina                                                                   |
 | `pages.*`                                    | La route di pagina che lo dichiara                                                                                   |
 | Namespace di layout, come `auth.validations` | La route di layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), che elenca anche quelli di altre funzionalità |
-| `emails.*`                                   | Il caso d'uso che invia l'email, solo sul server                                                                     |
+| `emails.*`                                   | Il caso d’uso che invia l’email, solo sul server                                                                     |
 
 `TranslationsProvider` avvolge il corpo del documento e unisce i namespace radice con quelli di tutte le route corrispondenti, così ogni schermata, comprese quelle di errore, è tradotta.
 
 ## Aggiungi una chiave
 
-Aggiungi la chiave allo stesso file in tutte le lingue, con la stessa struttura. `bun run check:i18n` fallisce quando in una lingua manca una chiave o ce n'è una in più.
+Aggiungi la chiave allo stesso file in tutte le lingue, con la stessa struttura. `bun run check:i18n` fallisce quando in una lingua manca una chiave o ce n’è una in più.
 
 ## Aggiungi un namespace di pagina
 
-1. Crea `messages/<locale>/pages.<feature>.<page>.json` in tutte le lingue. Ogni namespace di pagina ha `metadata.title` e `metadata.description`; `loadPageMetadata` li legge per l'intestazione del documento e li formatta con il nome dell'applicazione come `{appName}`.
+1. Crea `messages/<locale>/pages.<feature>.<page>.json` in tutte le lingue. Ogni namespace di pagina ha `metadata.title` e `metadata.description`; `loadPageMetadata` li legge per l’intestazione del documento e li formatta con il nome dell’applicazione come `{appName}`.
 2. Dichiaralo e caricalo nella route:
 
 ```tsx
@@ -44,15 +44,15 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-Le route di layout dichiarano `const NAMESPACES = [...] as const`, li precaricano nel loader e li elencano in `staticData`. Un namespace dichiarato senza file genera l'errore `No messages/<locale>/<namespace>.json`.
+Le route di layout dichiarano `const NAMESPACES = [...] as const`, li precaricano nel loader e li elencano in `staticData`. Un namespace dichiarato senza file genera l’errore `No messages/<locale>/<namespace>.json`.
 
 ## Usa i messaggi nei componenti
 
-- Chiama `useTranslations` esattamente una volta per componente e chiama il traduttore `t`. i18n-ally risolve ogni `t("key")` rispetto all'ambito `useTranslations` precedente più vicino, e `check:i18n` rispetto alla chiamata `useTranslations` che ha restituito quel `t`.
+- Chiama `useTranslations` esattamente una volta per componente e chiama il traduttore `t`. i18n-ally risolve ogni `t("key")` rispetto all’ambito `useTranslations` precedente più vicino, e `check:i18n` rispetto alla chiamata `useTranslations` che ha restituito quel `t`.
 - Quando un componente ha bisogno di chiavi da due namespace non correlati, limita `t` al loro genitore comune oppure chiama `useTranslations()` e usa chiavi complete, come fa `sign-in-form.tsx`.
 - I componenti leggono da sé i propri messaggi; i genitori non passano mai etichette come prop.
 - Il testo formattato usa `t.rich("key", TAGS)` con la mappa dei tag definita come costante a livello di modulo, come `LEGAL_TAGS` in `src/presentation/components/custom/sign-up-consent.tsx`.
-- `getCurrentLocale()` restituisce la lingua sia sul server sia nel browser. `useFormatter` formatta date e numeri per quella lingua, nel fuso orario dell'utente autenticato, con i formati di data con nome di `I18N.FORMATS`.
+- `getCurrentLocale()` restituisce la lingua sia sul server sia nel browser. `useFormatter` formatta date e numeri per quella lingua, nel fuso orario dell’utente autenticato, con i formati di data con nome di `I18N.FORMATS`.
 
 ## Verifica
 
@@ -64,4 +64,4 @@ Il comando verifica la parità delle chiavi tra le lingue, le chiavi statiche ri
 
 ## Lingue negli URL
 
-Le pagine in inglese non hanno prefisso (`/docs`); le altre lingue ne usano uno (`/pl-PL/docs`). Il Worker reindirizza i prefissi brevi come `/pl` a `/pl-PL` e mantiene il cookie della lingua allineato all'URL della pagina. Gli URL delle funzioni server e di `/api` non contengono la lingua, quindi le funzioni server che restituiscono contenuti localizzati ricevono la lingua come input.
+Le pagine in inglese non hanno prefisso (`/docs`); le altre lingue ne usano uno (`/pl-PL/docs`). Il Worker reindirizza i prefissi brevi come `/pl` a `/pl-PL` e mantiene il cookie della lingua allineato all’URL della pagina. Gli URL delle funzioni server e di `/api` non contengono la lingua, quindi le funzioni server che restituiscono contenuti localizzati ricevono la lingua come input.

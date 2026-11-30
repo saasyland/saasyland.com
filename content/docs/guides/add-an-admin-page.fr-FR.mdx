@@ -1,23 +1,23 @@
 ---
-title: "Ajouter une page d'administration"
-description: "Enregistrez la route, l'entrée de barre latérale, les messages et les widgets d'une nouvelle page d'administration."
+title: "Ajouter une page d’administration"
+description: "Enregistrez la route, l’entrée de barre latérale, les messages et les widgets d’une nouvelle page d’administration."
 ---
 
-Les pages d'administration sont des fichiers de route plats sous le layout `/admin` (`src/routes/admin.tsx`), qui exécute `requireAdmin` dans `beforeLoad` et affiche la barre latérale, le fil d'Ariane et la palette de commandes. Les étapes ci-dessous ajoutent une page sur `/admin/reports` ; `src/routes/admin.orders.index.tsx` est un exemple réel complet.
+Les pages d’administration sont des fichiers de route plats sous le layout `/admin` (`src/routes/admin.tsx`), qui exécute `requireAdmin` dans `beforeLoad` et affiche la barre latérale, le fil d’Ariane et la palette de commandes. Les étapes ci-dessous ajoutent une page sur `/admin/reports` ; `src/routes/admin.orders.index.tsx` est un exemple réel complet.
 
 ## 1. Ajouter le chemin
 
-Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l'ordre alphabétique :
+Ajoutez le chemin à `ROUTES.ADMIN` dans `src/routes.ts`, à sa place dans l’ordre alphabétique :
 
 ```ts
 REPORTS: `${ADMIN}/reports`,
 ```
 
-Quand la page appartient à une fonctionnalité qu'un projet peut retirer, ajoutez aussi le nom aux `names` de cette fonctionnalité dans `scripts/features.ts`, pour que `bun run check:features` retire le chemin et chaque entrée qui le nomme en même temps que la fonctionnalité.
+Quand la page appartient à une fonctionnalité qu’un projet peut retirer, ajoutez aussi le nom aux `names` de cette fonctionnalité dans `scripts/features.ts`, pour que `bun run check:features` retire le chemin et chaque entrée qui le nomme en même temps que la fonctionnalité.
 
 ## 2. Créer le fichier de route
 
-Créez `src/routes/admin.reports.tsx`. La route ne définit que le composant de page, `NAMESPACE`, le loader, `head` et `pendingComponent` ; le générateur du routeur enregistre le fichier dans `src/routeTree.gen.ts`.
+Créez `src/routes/admin.reports.tsx`. La route ne définit que le composant de page, `NAMESPACE`, le loader, `head` et `pendingComponent` ; le générateur du routeur enregistre le fichier dans `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -66,23 +66,23 @@ export const Route = createFileRoute("/admin/reports")({
 })
 ```
 
-Les queries dont la première partie de la réponse de la page a besoin vont dans le même `Promise.all`, par exemple `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` dans `src/routes/admin.users.all.tsx` ; une section qui peut attendre, comme une statistique ou un panneau, arrive plutôt en streaming dans son squelette ([Sections en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` construit le titre, la description, l'URL canonique et les liens vers les autres langues à partir de `metadata` du loader. `AdminReportsPending` est le squelette propre à la page, affiché uniquement lorsqu'une navigation dure plus de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Écrivez-le dans le fichier de squelettes de sa partie du site, ici un nouveau `custom/admin/reports-pending.tsx`, à partir de `AdminPageHeaderPending` de `admin-page-header.tsx` pour l'en-tête et des blocs de `pending-blocks.tsx`, afin qu'il reproduise la structure de la page. Le squelette du layout d'administration le lit dans la route, il s'affiche donc aussi lorsque quelqu'un arrive sur `/admin/reports` depuis l'extérieur de la zone d'administration.
+Les queries dont la première partie de la réponse de la page a besoin vont dans le même `Promise.all`, par exemple `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` dans `src/routes/admin.users.all.tsx` ; une section qui peut attendre, comme une statistique ou un panneau, arrive plutôt en streaming dans son squelette ([Sections en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` construit le titre, la description, l’URL canonique et les liens vers les autres langues à partir de `metadata` du loader. `AdminReportsPending` est le squelette propre à la page, affiché uniquement lorsqu’une navigation dure plus de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Écrivez-le dans le fichier de squelettes de sa partie du site, ici un nouveau `custom/admin/reports-pending.tsx`, à partir de `AdminPageHeaderPending` de `admin-page-header.tsx` pour l’en-tête et des blocs de `pending-blocks.tsx`, afin qu’il reproduise la structure de la page. Le squelette du layout d’administration le lit dans la route, il s’affiche donc aussi lorsque quelqu’un arrive sur `/admin/reports` depuis l’extérieur de la zone d’administration.
 
 Voir [Squelettes de chargement](/docs/architecture/delivery-layer#squelettes-de-chargement).
 
-## 3. Ajouter l'entrée de barre latérale
+## 3. Ajouter l’entrée de barre latérale
 
-Ajoutez une entrée aux `items` de son groupe de barre latérale dans `ADMIN_NAVIGATION` (`src/data/navigation.ts`), là où elle doit apparaître : après Tableau de bord dans le groupe Aperçu, par exemple. L'entrée nomme son icône `lucide-react`, la clé complète de son libellé et son chemin :
+Ajoutez une entrée aux `items` de son groupe de barre latérale dans `ADMIN_NAVIGATION` (`src/data/navigation.ts`), là où elle doit apparaître : après Tableau de bord dans le groupe Aperçu, par exemple. L’entrée nomme son icône `lucide-react`, la clé complète de son libellé et son chemin :
 
 ```ts
 { icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
 ```
 
-Ajoutez le libellé `admin.reports` à `messages/<locale>/navigation.reports.json`, dans toutes les langues. Un nouveau groupe nécessite aussi une valeur dans `ADMIN_NAVIGATION_GROUP`, une place parmi les groupes de `ADMIN_NAVIGATION` et `groups.<group>` dans `pages.admin.sidebar`. La barre latérale, le fil d'Ariane et la palette de commandes ⌘K lisent tous `ADMIN_NAVIGATION` (`src/data/navigation.ts`) : la page apparaît donc aux trois endroits. La page d'accueil la compte parmi les sections de l'administration, et la barre latérale d'administration de la vidéo `app-tour` de la page d'accueil l'affiche une fois la vidéo régénérée (voir `remotion/README.md`). Un troisième segment d'URL, comme `/admin/reports/create`, affiche un élément dans le fil d'Ariane quand les `breadcrumbs` de l'entrée lui donnent un libellé, comme `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, et aucun troisième élément quand ils n'en donnent pas.
+Ajoutez le libellé `admin.reports` à `messages/<locale>/navigation.reports.json`, dans toutes les langues. Un nouveau groupe nécessite aussi une valeur dans `ADMIN_NAVIGATION_GROUP`, une place parmi les groupes de `ADMIN_NAVIGATION` et `groups.<group>` dans `pages.admin.sidebar`. La barre latérale, le fil d’Ariane et la palette de commandes ⌘K lisent tous `ADMIN_NAVIGATION` (`src/data/navigation.ts`) : la page apparaît donc aux trois endroits. La page d’accueil la compte parmi les sections de l’administration, et la barre latérale d’administration de la vidéo `app-tour` de la page d’accueil l’affiche une fois la vidéo régénérée (voir `remotion/README.md`). Un troisième segment d’URL, comme `/admin/reports/create`, affiche un élément dans le fil d’Ariane quand les `breadcrumbs` de l’entrée lui donnent un libellé, comme `breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }`, et aucun troisième élément quand ils n’en donnent pas.
 
 ## 4. Ajouter les messages de la page
 
-Créez `messages/<locale>/pages.admin.reports.json` dans toutes les langues. `metadata` est obligatoire, car le loader le lit pour l'en-tête du document :
+Créez `messages/<locale>/pages.admin.reports.json` dans toutes les langues. `metadata` est obligatoire, car le loader le lit pour l’en-tête du document :
 
 ```json
 {
@@ -95,10 +95,10 @@ Créez `messages/<locale>/pages.admin.reports.json` dans toutes les langues. `me
 
 ## 5. Ajouter les widgets
 
-Placez chaque widget, boîte de dialogue, formulaire et jeu de colonnes de tableau dans son propre fichier sous `src/presentation/components/custom/admin/reports/`, par exemple `report-stats.tsx` ou `report-columns.tsx`. Les widgets appellent `useTranslations("pages.admin.reports")` et lisent leurs propres données avec `useSuspenseQuery` ; la page ne leur transmet ni libellés ni données. Les tableaux utilisent le `DataGrid` ; voir [Ajouter une grille de données](/docs/guides/add-a-data-table).
+Placez chaque widget, boîte de dialogue, formulaire et jeu de colonnes de tableau dans son propre fichier sous `src/presentation/components/custom/admin/reports/`, par exemple `report-stats.tsx` ou `report-columns.tsx`. Les widgets appellent `useTranslations("pages.admin.reports")` et lisent leurs propres données avec `useSuspenseQuery` ; la page ne leur transmet ni libellés ni données. Les tableaux utilisent le `DataGrid` ; voir [Ajouter une grille de données](/docs/guides/add-a-data-table).
 
 ## 6. Protéger et tester
 
-- Le garde du layout contrôle l'accès à la page. Chaque fonction serveur appelée par la page a quand même besoin de `authorized(permission)` ; voir [Rôles et permissions](/docs/guides/roles-and-permissions).
+- Le garde du layout contrôle l’accès à la page. Chaque fonction serveur appelée par la page a quand même besoin de `authorized(permission)` ; voir [Rôles et permissions](/docs/guides/roles-and-permissions).
 - `/admin` est exclu du prérendu.
 - Ajoutez les tests de route de la fonctionnalité dans `src/routes/__test__/admin-<feature>-routes.component.test.tsx` et `admin-<feature>-loaders.test.ts`, les tests de widgets dans `src/presentation/components/custom/admin/__test__/` et la page dans `e2e/data/<feature>.pages.ts`, puis lancez `bun run check:i18n`, `bun run test:coverage` et `bun run check:features`.

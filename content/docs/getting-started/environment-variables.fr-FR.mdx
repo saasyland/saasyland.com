@@ -1,9 +1,9 @@
 ---
-title: "Variables d'environnement"
-description: "Les clés de .env.example et l'endroit où chaque environnement les lit."
+title: "Variables d’environnement"
+description: "Les clés de .env.example et l’endroit où chaque environnement les lit."
 ---
 
-Copiez le modèle correspondant à l'environnement dans lequel vous travaillez. `.env.development`, `.env.preview` et `.env.production` sont ignorés par Git ; `.env.test` est versionné avec des valeurs factices pour les tests et la préversion isolée.
+Copiez le modèle correspondant à l’environnement dans lequel vous travaillez. `.env.development`, `.env.preview` et `.env.production` sont ignorés par Git ; `.env.test` est versionné avec des valeurs factices pour les tests et la préversion isolée.
 
 ```sh
 cp .env.example .env.development
@@ -15,35 +15,35 @@ Utilisez la valeur générée comme `AUTH_SECRET`, avec un secret différent pou
 | Variables                                                                       | Rôle                                                                                                    |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `AUTH_SECRET`                                                                   | Secret de signature et de chiffrement de Better Auth                                                    |
-| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | Application OAuth GitHub ; authentifie aussi la requête du nombre d'étoiles GitHub                      |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | Application OAuth GitHub ; authentifie aussi la requête du nombre d’étoiles GitHub                      |
 | `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Application OAuth Google                                                                                |
-| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Clé d'API Resend et adresse d'expéditeur par défaut                                                     |
+| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Clé d’API Resend et adresse d’expéditeur par défaut                                                     |
 | `POLAR_SERVER`                                                                  | `sandbox` pour le développement et la préversion, `production` pour la production                       |
-| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Accès à l'API Polar et organisation pour les clés de licence et les commandes                           |
+| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Accès à l’API Polar et organisation pour les clés de licence et les commandes                           |
 | `POLAR_WEBHOOK_SECRET`                                                          | Vérifie les webhooks Polar sur `/api/auth/polar/webhooks`                                               |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Produits Polar pour les trois offres de paiement                                                        |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Accès à l'API HTTP de D1 pour Drizzle Studio et l'introspection ; l'application utilise le binding `DB` |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Produits Polar des trois forfaits en vente                                                              |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Accès à l’API HTTP de D1 pour Drizzle Studio et l’introspection ; l’application utilise le binding `DB` |
 
-Les environnements `development`, `preview` et `production` de `wrangler.jsonc` exigent toutes les clés ci-dessus en tant que secrets (`secrets.required`). Le code serveur les lit avec `import { env } from "cloudflare:workers"`. Aucune n'a de préfixe `VITE_`, car Vite expose ces valeurs au navigateur. `.env.example` liste les clés par blocs, un par module, dans le même ordre que `secrets.required`, et `src/__test__/wrangler.test.ts` échoue lorsque les deux diffèrent.
+Les environnements `development`, `preview` et `production` de `wrangler.jsonc` exigent toutes les clés ci-dessus en tant que secrets (`secrets.required`). Le code serveur les lit avec `import { env } from "cloudflare:workers"`. Aucune n’a de préfixe `VITE_`, car Vite expose ces valeurs au navigateur. `.env.example` liste les clés par blocs, un par module, dans le même ordre que `secrets.required`, et `src/__test__/wrangler.test.ts` échoue lorsque les deux diffèrent.
 
-`.env.development` peut aussi définir `LOCAL_ADMIN_PASSWORD`, le mot de passe que `bun run db:seed:local` donne à l'administrateur local ; ce n'est pas un secret du Worker et il ne quitte jamais votre machine. Voir [Le seed local](/docs/tooling/database#the-local-seed).
+`.env.development` peut aussi définir `LOCAL_ADMIN_PASSWORD`, le mot de passe que `bun run db:seed:local` donne à l’administrateur local ; ce n’est pas un secret du Worker et il ne quitte jamais votre machine. Voir [Le seed local](/docs/tooling/database#the-local-seed).
 
-`AFFONSO_PROGRAM_ID` n'est pas un secret et ne figure pas dans `.env.example`. C'est l'identifiant public du programme Affonso dont a besoin le suivi des recommandations d'affiliation ; c'est donc une variable de Worker sous `vars` dans `wrangler.jsonc`, définie uniquement pour l'environnement qui reçoit de vrais paiements. `production` définit l'identifiant de programme de SaaSy Land, et `test` un identifiant factice pour les tests dans le navigateur. Le suivi ne fonctionne que si le Worker a cet identifiant et que le programme est ouvert : `AFFILIATE_PROGRAM` vaut aujourd'hui <RepositoryFact name="affiliateProgram" />. Voir [Ouvrir le programme](/docs/features/affiliates#opening-the-programme).
+`AFFONSO_PROGRAM_ID` n’est pas un secret et ne figure pas dans `.env.example`. C’est l’identifiant public du programme Affonso dont a besoin le suivi des recommandations d’affiliation ; c’est donc une variable de Worker sous `vars` dans `wrangler.jsonc`, définie uniquement pour l’environnement qui reçoit de vrais paiements. `production` définit l’identifiant de programme de SaaSy Land, et `test` un identifiant factice pour les tests dans le navigateur. Le suivi ne fonctionne que si le Worker a cet identifiant et que le programme est ouvert : `AFFILIATE_PROGRAM` vaut aujourd’hui <RepositoryFact name="affiliateProgram" />. Voir [Ouvrir le programme](/docs/features/affiliates#opening-the-programme).
 
 ## Valeurs dans le code
 
-Certains réglages relèvent du code et non des variables d'environnement :
+Certains réglages relèvent du code et non des variables d’environnement :
 
-- `src/presentation/branding/index.ts` : le nom de l'application, `APP_DOMAIN` (l'URL canonique est `https://` suivi de ce domaine), l'hôte de préversion `APP_PREVIEW_DOMAIN`, les adresses de contact et le dépôt GitHub.
-- `src/modules/_core/constants/api.ts` : les hôtes de préversion et de production (`DEPLOYED_HOSTS`, lus depuis `APP_PREVIEW_DOMAIN` et `APP_DOMAIN`), qu'acceptent Better Auth et les liens de la newsletter (`appHostsForMode`) et que les scripts de déploiement vérifient après un déploiement.
-- `wrangler.jsonc` : les noms des Workers, les domaines personnalisés, que `src/__test__/wrangler.test.ts` maintient égaux à `DEPLOYED_HOSTS`, les identifiants D1 et KV et les noms des buckets R2.
+- `src/presentation/branding/index.ts` : le nom de l’application, `APP_DOMAIN` (l’URL canonique est `https://` suivi de ce domaine), l’hôte de préversion `APP_PREVIEW_DOMAIN`, les adresses de contact et le dépôt GitHub.
+- `src/modules/_core/constants/api.ts` : les hôtes de préversion et de production (`DEPLOYED_HOSTS`, lus depuis `APP_PREVIEW_DOMAIN` et `APP_DOMAIN`), qu’acceptent Better Auth et les liens de la newsletter (`appHostsForMode`) et que les scripts de déploiement vérifient après un déploiement.
+- `wrangler.jsonc` : les noms des Workers, les domaines personnalisés, que `src/__test__/wrangler.test.ts` maintient identiques à `DEPLOYED_HOSTS`, les identifiants D1 et KV et les noms des buckets R2.
 
 ## Callbacks des fournisseurs
 
-- GitHub et Google : <RepositoryFact name="oauthCallbackUrls" />.
-- Webhooks Polar : `https://<host>/api/auth/polar/webhooks`, signés avec `POLAR_WEBHOOK_SECRET`. [Configurer Polar](/docs/getting-started/polar-setup) liste les événements, les produits, la case de consentement et les scopes du jeton, et `bun run polar:verify:<environment>` les vérifie.
+- GitHub et Google : <RepositoryFact name="oauthCallbackUrls" />.
+- Webhooks Polar : `https://<host>/api/auth/polar/webhooks`, signés avec `POLAR_WEBHOOK_SECRET`. [Configurer Polar](/docs/getting-started/polar-setup) liste les événements, les produits, la case de consentement et les scopes du jeton, et `bun run polar:verify:<environment>` les vérifie.
 
 ## Guides associés
 
 - [Environnement et bindings](/docs/tooling/environment)
-- [Référence de l'environnement](/docs/reference/environment)
+- [Référence de l’environnement](/docs/reference/environment)

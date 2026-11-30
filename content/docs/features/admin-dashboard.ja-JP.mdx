@@ -1,7 +1,7 @@
 ---
 title: "管理ダッシュボード"
-description: "/admin の骨格とダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、パッケージ別のライセンス、ライセンスのない支払い済みのライセンス注文、最新のユーザー（いずれも D1 から読み取ります）、そして管理画面からデモデータを締め出す lint ルール。"
-metaDescription: "/admin の骨格と、D1 から読み取るダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、パッケージ別のライセンス、ライセンスのない支払い済み注文。"
+description: "/admin の骨格とダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、プラン別のライセンス、ライセンスのない支払い済みのライセンス注文、最新のユーザー（いずれも D1 から読み取ります）、そして管理画面からデモデータを締め出す lint ルール。"
+metaDescription: "/admin の骨格と、D1 から読み取るダッシュボード: カウンター、売上、新規ユーザー、コースの進捗、プラン別のライセンス、ライセンスのない支払い済み注文。"
 ---
 
 ## 管理画面の骨格 [#admin-shell]
@@ -21,7 +21,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 - **最近使った項目**: パレットから最後に開いたページとレコード。最大 `RECENT_LIMIT` 件で、検索が空のあいだ表示されます。ブラウザーの `localStorage` にだけ保存されます。
 - **クイックアクション**: `src/data/navigation.ts` の `ADMIN_COMMAND_ACTIONS` の項目。**新しいコース** と **サイトを開く** です。
 - **ページ**: `ADMIN_NAVIGATION` のすべての項目を、サイドバーのグループとともにブラウザーで絞り込みます。
-- レコード: `COMMAND_SEARCHES` の検索で、`custom/admin/admin-command-palette.tsx` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH_TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはサインイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH_HITS_LIMIT` 件を返します。
+- レコード: `COMMAND_SEARCHES` の検索で、`custom/admin/admin-command-palette.tsx` が下の表の順に宣言します。各検索はアイコン、見出しの完全なキー、必要な権限、クエリを持ちます。検索が `SEARCH_TEXT_MIN_LENGTH` 文字に達して入力が止まると、パレットはログイン中のロールが実行できる検索をすべて並行して実行し、それぞれ最大 `SEARCH_HITS_LIMIT` 件を返します。
 
 | グループ | 機能       | サーバー関数    | 権限           | 一致の対象                                                           |
 | -------- | ---------- | --------------- | -------------- | -------------------------------------------------------------------- |
@@ -41,24 +41,24 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 - `DashboardPanels`: `DASHBOARD_PANELS` のパネルで、`custom/admin/dashboard/panels-pending.tsx` が表示する順に宣言します。それぞれ、`AdminDashboardPending` が表示するパネルの `-pending.tsx` ファイルのスケルトンと、ローダーが実行する `prefetch` を持ちます。`panels.tsx` は各項目の `key` にパネルを対応させ、その型はすべてのキーにパネルを要求します。ページがパネルそのものをインポートするため、ボタン、タブ、表はダッシュボードのコードと一緒に、ページのハイドレーションより前に読み込まれ、パネルの操作は最初の瞬間から効きます。グラフの描画（`TimeSeriesBars`）だけは専用のチャンクで読み込まれ、ローダーがプリロードします（[パフォーマンス](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)を参照）。
 - ユーザーカード: 最新のアカウントから順に 1 ページ <RepositoryFact name="adminPreviewPageSize" /> 行で表示し、検索とフィルターはサーバーがすべてのアカウントに適用します。各ユーザーの名前はそのユーザーのプロフィールへリンクし、アクションはそこにあります。
 
-| 統計                     | 機能         | 取得元                                                                                                 |
-| ------------------------ | ------------ | ------------------------------------------------------------------------------------------------------ |
-| 登録ユーザー             | `auth`       | `getUsersQuery` の `total`: `user` のすべての行                                                        |
-| カタログ掲載商品         | `products`   | `polarProductsQuery` の `products`: Polar の組織にあるすべての商品。Polar に接続できない間は数えません |
-| メールアドレスの確認待ち | `auth`       | `getUsersQuery` の `pendingVerification`: 確認済みでも利用停止中でもないアカウント                     |
-| 受講者                   | `courses`    | `courseProgressQuery` の `learners`: 公開済みのレッスンに進捗を保存したアカウント                      |
-| 動画                     | `courses`    | `getVideosQuery` の `total`: `video` のすべての行。各レッスンが動画を持つコースにリンクします          |
-| ニュースレター購読者     | `newsletter` | `newsletterSubscribersQuery`: `newsletter_subscriber` のうちステータスが `subscribed` の行             |
+| 統計                 | 機能         | 取得元                                                                                                 |
+| -------------------- | ------------ | ------------------------------------------------------------------------------------------------------ |
+| 登録ユーザー         | `auth`       | `getUsersQuery` の `total`: `user` のすべての行                                                        |
+| 掲載中の製品         | `products`   | `polarProductsQuery` の `products`: Polar の組織にあるすべての製品。Polar に接続できない間は数えません |
+| メール未確認         | `auth`       | `getUsersQuery` の `pendingVerification`: 確認済みでも利用停止中でもないアカウント                     |
+| 受講者               | `courses`    | `courseProgressQuery` の `learners`: 公開済みのレッスンに進捗を保存したアカウント                      |
+| 動画                 | `courses`    | `getVideosQuery` の `total`: `video` のすべての行。各レッスンが動画を持つコースにリンクします          |
+| ニュースレター購読者 | `newsletter` | `newsletterSubscribersQuery`: `newsletter_subscriber` のうちステータスが `subscribed` の行             |
 
-| パネル                         | 機能       | 取得元                                                                                                                               |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| ライセンスのない支払い済み注文 | `license`  | `unlicensedOrdersQuery`（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）                                  |
-| パッケージ別のライセンス       | `license`  | `src/modules/license/use-cases/get-license-counts.ts` の `licenseCountsQuery`（[パッケージ別のライセンス](#licences-by-tier)を参照） |
-| 売上                           | `payments` | `src/modules/order/use-cases/get-revenue.ts` の `revenueQuery`。[売上](#revenue)を参照                                               |
-| 新規ユーザー                   | `auth`     | `src/modules/user/use-cases/get-user-signups.ts` の `userSignupsQuery`。[新規ユーザー](#new-users)を参照                             |
-| コースの進捗                   | `courses`  | `src/modules/lesson-progress/use-cases/get-course-progress.ts` の `courseProgressQuery`。[コースの進捗](#course-progress)を参照      |
+| パネル                         | 機能       | 取得元                                                                                                                          |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ライセンスのない支払い済み注文 | `license`  | `unlicensedOrdersQuery`（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）                             |
+| プラン別のライセンス           | `license`  | `src/modules/license/use-cases/get-license-counts.ts` の `licenseCountsQuery`。[プラン別のライセンス](#licences-by-tier)を参照  |
+| 売上                           | `payments` | `src/modules/order/use-cases/get-revenue.ts` の `revenueQuery`。[売上](#revenue)を参照                                          |
+| 新規ユーザー                   | `auth`     | `src/modules/user/use-cases/get-user-signups.ts` の `userSignupsQuery`。[新規ユーザー](#new-users)を参照                        |
+| コースの進捗                   | `courses`  | `src/modules/lesson-progress/use-cases/get-course-progress.ts` の `courseProgressQuery`。[コースの進捗](#course-progress)を参照 |
 
-どのクエリも、各機能がすでに宣言している権限を指定した `authorized(...)` の背後でサーバー関数を実行します。そのため、その権限を持たないサインイン中のアカウントには、数値ではなくエラーが返ります。
+どのクエリも、各機能がすでに宣言している権限を指定した `authorized(...)` の背後でサーバー関数を実行します。そのため、その権限を持たないログイン中のアカウントには、数値ではなくエラーが返ります。
 
 ### 期間 [#periods]
 
@@ -84,9 +84,9 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 `getCourseProgress`（`course: ["read"]`）は、すべてのコースを管理画面での順序（`position`）で一覧にし、それぞれの公開済みのレッスン、そのいずれかに進捗を保存したアカウント、そのすべてを修了したアカウント、修了したレッスンの合計を示します。下書きのレッスンの進捗は数えず、管理者を含むすべてのアカウントを数えます。いずれかのコースに進捗を保存したアカウントの数である `learners` が、**受講者** の統計です。パネルはコースを `DataGrid`（`course-progress-columns.tsx` の `useCourseProgressColumns`）で一覧にし、コースと各件数で絞り込めます。まだコースがない場合は、そのことを表示します。
 
-### パッケージ別のライセンス [#licences-by-tier]
+### プラン別のライセンス [#licences-by-tier]
 
-`getLicenseCounts`（`admin: ["access"]`）は、`license` を `tier` と `status` でグループ化した1回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各パッケージについてその順序で1行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないパッケージは0です。パネルはパッケージを `DataGrid`（`license-count-columns.tsx` の `useLicenseCountColumns`）で一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、件数を右揃えにします。有効なライセンスはCLIで使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
+`getLicenseCounts`（`admin: ["access"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。パネルはプランを `DataGrid`（`license-count-columns.tsx` の `useLicenseCountColumns`）で一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、件数を右揃えにします。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
 
 ### ニュースレター購読者 [#newsletter-subscribers]
 

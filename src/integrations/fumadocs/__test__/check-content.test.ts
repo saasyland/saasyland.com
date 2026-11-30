@@ -239,6 +239,7 @@ describe("check-content post dates", () => {
 describe("check-content no-break spaces", () => {
   const FRENCH_POST_LABEL = "blog/example.fr-FR.mdx"
   const FRENCH_DOCS_LABEL = "docs/example.fr-FR.mdx"
+  const FRENCH_ENTRY_LABEL = "changelog/202.fr-FR.mdx"
   const code = "\n\n```ts\nconst ok = flag ? 1 : 2\n```\n\n| Critère | Valeur |\n| :------ | -----: |\n| a | b |"
   const source = page(`Run \`a ? b : c\` first.${code}`)
   const french = (prose: string): string => page(`${prose}${code}`)
@@ -257,10 +258,21 @@ describe("check-content no-break spaces", () => {
     expect(mdxProblems({ label: FRENCH_POST_LABEL, locale: "fr-FR", source, target: french(prose) })).toEqual(problems)
   })
 
-  it("leaves the French docs pages out until their copy is reviewed", () => {
+  it("checks the French docs pages as it checks the posts, and leaves the changelog entries out", () => {
     const target = french("Lancez `a ? b : c` d’abord : c’est rapide !")
 
-    expect(mdxProblems({ label: FRENCH_DOCS_LABEL, locale: "fr-FR", source, target })).toEqual([])
+    expect(mdxProblems({ label: FRENCH_DOCS_LABEL, locale: "fr-FR", source, target })).toEqual([
+      `${FRENCH_DOCS_LABEL} puts U+0020 before “:” where fr-FR needs a no-break space, U+00A0`,
+      `${FRENCH_DOCS_LABEL} puts U+0020 before “!” where fr-FR needs a no-break space, U+00A0`,
+    ])
+    expect(
+      mdxProblems({
+        label: FRENCH_ENTRY_LABEL,
+        locale: "fr-FR",
+        source: ENGLISH_ENTRY,
+        target: "- Corrigé : le paiement garde l’adresse e-mail.\n",
+      }),
+    ).toEqual([])
   })
 })
 

@@ -10,7 +10,7 @@ cp .env.example .env.development
 openssl rand -base64 48
 ```
 
-Use o valor gerado como `AUTH_SECRET`, com um secret diferente para cada ambiente com deploy.
+Use o valor gerado como `AUTH_SECRET`, com um secret diferente em cada ambiente implantado.
 
 | Variáveis                                                                       | Finalidade                                                                                     |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -21,14 +21,14 @@ Use o valor gerado como `AUTH_SECRET`, com um secret diferente para cada ambient
 | `POLAR_SERVER`                                                                  | `sandbox` para desenvolvimento e preview, `production` para produção                           |
 | `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Acesso à API da Polar e a organização usada para chaves de licença e pedidos                   |
 | `POLAR_WEBHOOK_SECRET`                                                          | Verifica os webhooks da Polar em `/api/auth/polar/webhooks`                                    |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Produtos da Polar para os três planos do checkout                                              |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Produtos da Polar dos três pacotes do checkout                                                 |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Acesso à API HTTP do D1 para o Drizzle Studio e a introspecção; a aplicação usa o binding `DB` |
 
 Os ambientes `development`, `preview` e `production` em `wrangler.jsonc` exigem todas as chaves acima como secrets (`secrets.required`). O código do servidor as lê com `import { env } from "cloudflare:workers"`. Nenhuma tem o prefixo `VITE_`, porque o Vite expõe esses valores ao navegador. `.env.example` lista as chaves em blocos, um por módulo, na mesma ordem de `secrets.required`, e `src/__test__/wrangler.test.ts` falha quando os dois diferem.
 
 `.env.development` também pode definir `LOCAL_ADMIN_PASSWORD`, a senha que `bun run db:seed:local` dá ao administrador local; ela não é um secret do Worker e nunca sai da sua máquina. Veja [O seed local](/docs/tooling/database#the-local-seed).
 
-`AFFONSO_PROGRAM_ID` não é um secret e não está em `.env.example`. É o ID público do programa no Affonso de que o rastreamento de indicações de afiliados precisa, então é uma variável do Worker em `vars` no `wrangler.jsonc`, definida apenas para o ambiente que recebe pagamentos reais; `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" />. Veja [Abrir o programa](/docs/features/affiliates#opening-the-programme).
+`AFFONSO_PROGRAM_ID` não é um secret e não está em `.env.example`. É o ID público do programa na Affonso, necessário para rastrear as indicações de afiliados; por isso é uma variável do Worker em `vars` no `wrangler.jsonc`, definida apenas para o ambiente que recebe pagamentos reais: `production` define o ID de programa do SaaSy Land, e `test`, um ID fictício para os testes no navegador. O rastreamento só funciona quando o Worker tem o ID e o programa está aberto: hoje `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" />. Veja [Abrir o programa](/docs/features/affiliates#opening-the-programme).
 
 ## Valores no código
 

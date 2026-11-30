@@ -1,23 +1,23 @@
 ---
-title: "Ajouter une route d'API"
+title: "Ajouter une route d’API"
 description: "Ajoutez un handler HTTP sous /api pour les webhooks et les autres appelants externes."
 ---
 
-Les routes d'API sont des handlers serveur TanStack Start dans `src/routes/api/`. Les écrans de l'application n'en ont jamais besoin : ils appellent des fonctions serveur. N'ajoutez une route d'API que pour des appelants extérieurs à l'application, comme des webhooks, des clients tiers ou des robots d'indexation.
+Les routes d’API sont des handlers serveur TanStack Start dans `src/routes/api/`. Les écrans de l’application n’en ont jamais besoin : ils appellent des fonctions serveur. N’ajoutez une route d’API que pour des appelants extérieurs à l’application, comme des webhooks, des clients tiers ou des robots d’indexation.
 
 ## Routes existantes
 
 | Fichier                      | Chemin                                       | Rôle                                                                                          |
 | ---------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/routes/api/auth.$.ts`   | `/api/auth/*`                                | Better Auth : connexion, callbacks OAuth, vérification d'e-mail, portail et webhooks Polar    |
-| `src/routes/api/index.ts`    | `/api`                                       | Vérification de l'environnement d'exécution qui renvoie `{ "runtime": "cloudflare-workers" }` |
-| `src/routes/api/cli.v1.*.ts` | <RepositoryFact name="cliApiBasePath" />`/*` | L'[API de licence de la CLI](/docs/features/cli-licence-api), qu'appelle la CLI `saasyland`   |
+| `src/routes/api/auth.$.ts`   | `/api/auth/*`                                | Better Auth : connexion, callbacks OAuth, vérification d’e-mail, portail et webhooks Polar    |
+| `src/routes/api/index.ts`    | `/api`                                       | Vérification de l’environnement d’exécution qui renvoie `{ "runtime": "cloudflare-workers" }` |
+| `src/routes/api/cli.v1.*.ts` | <RepositoryFact name="cliApiBasePath" />`/*` | L'[API de licence de la CLI](/docs/features/cli-licence-api), qu’appelle la CLI `saasyland`   |
 
-Le plugin Polar n’ajoute aucun endpoint de paiement ; les paiements commencent dans les fonctions serveur `startCheckout` des modules des commandes et des licences, qui les créent toutes deux avec `createCheckout`. Les webhooks Polar arrivent sur `/api/auth/polar/webhooks` ; le plugin Polar pour Better Auth vérifie leur signature avec `POLAR_WEBHOOK_SECRET` avant que `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) ne transmette chaque événement aux gestionnaires des commandes, des abonnements et des licences listés dans `POLAR_EVENT_HANDLERS`.
+Le plugin Polar n’ajoute aucun endpoint de paiement ; les paiements commencent dans les fonctions serveur `startCheckout` des modules des commandes et des licences, qui les créent toutes deux avec `createCheckout`. Les webhooks Polar arrivent sur `/api/auth/polar/webhooks` ; le plugin Polar pour Better Auth vérifie leur signature avec `POLAR_WEBHOOK_SECRET` avant que `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) ne transmette chaque événement aux gestionnaires des commandes, des abonnements et des licences listés dans `POLAR_EVENT_HANDLERS`.
 
 ## Écrire un handler
 
-Déclarez les méthodes dans `server.handlers`. Chaque handler reçoit la `Request` web et renvoie une `Response` web :
+Déclarez les méthodes dans `server.handlers`. Chaque handler reçoit la `Request` web et renvoie une `Response` web :
 
 ```ts
 import { createFileRoute } from "@tanstack/react-router"
@@ -34,18 +34,18 @@ export const Route = createFileRoute("/api/auth/$")({
 })
 ```
 
-Dans un handler :
+Dans un handler :
 
-- Validez la query ou le corps avec un schéma Zod et renvoyez `HTTP_STATUS.BAD_REQUEST` (de `src/modules/_core/constants/api.ts`) en cas d'échec. Ajoutez-y un statut si le handler en a besoin d'un nouveau.
-- Lisez la session avec `getRequestSession(request)` et vérifiez-la avec `hasPermission`. Le middleware de fonction, comme `authorized`, s'applique aux fonctions serveur, pas aux handlers.
+- Validez la query ou le corps avec un schéma Zod et renvoyez `HTTP_STATUS.BAD_REQUEST` (de `src/modules/_core/constants/api.ts`) en cas d’échec. Ajoutez-y un statut si le handler en a besoin d’un nouveau.
+- Lisez la session avec `getRequestSession(request)` et vérifiez-la avec `hasPermission`. Le middleware de fonction, comme `authorized`, s’applique aux fonctions serveur, pas aux handlers.
 - Limitez le débit des endpoints publics avec `withinRateLimit({ key, limit, windowSeconds })` de `src/lib/rate-limit.ts` et `clientAddress(request.headers)` de `src/integrations/better-auth/auth.middleware.ts`.
-- Vérifiez les signatures avant de faire confiance au contenu d'un webhook.
-- Renvoyez des corps d'erreur sûrs et journalisez les détails avec `console.error`.
+- Vérifiez les signatures avant de faire confiance au contenu d’un webhook.
+- Renvoyez des corps d’erreur sûrs et journalisez les détails avec `console.error`.
 
 ## Règles de routage
 
-- Les chemins `/api` n'ont jamais de préfixe de langue, et le Worker ignore pour eux la recherche des ressources statiques et les redirections de langue.
-- Les URL `/api` ne contiennent pas de langue : `getCurrentLocale()` y renvoie donc la langue par défaut. Une réponse localisée prend la langue dans la requête, par exemple dans un paramètre de query `locale`.
+- Les chemins `/api` n’ont jamais de préfixe de langue, et le Worker ignore pour eux la recherche des ressources statiques et les redirections de langue.
+- Les URL `/api` ne contiennent pas de langue : `getCurrentLocale()` y renvoie donc la langue par défaut. Une réponse localisée prend la langue dans la requête, par exemple dans un paramètre de query `locale`.
 - `/api` est exclu du prérendu.
 
 ## Test

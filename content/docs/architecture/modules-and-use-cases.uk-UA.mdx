@@ -18,7 +18,7 @@ description: "Як модуль володіє однією таблицею б�
 
 ## Сценарії використання
 
-Більшість сценаріїв використання — це серверні функції, які викликаються з браузера. Кожен файл експортує `createServerFn` і відповідні опції запиту чи мутації:
+Більшість сценаріїв використання — це серверні функції, які викликаються з браузера. Кожен файл експортує `createServerFn` і відповідні опції запиту чи мутації:
 
 ```ts title="src/modules/course/use-cases/create-course.ts"
 import { mutationOptions } from "@tanstack/react-query"
@@ -58,10 +58,10 @@ export const createCourseMutation = mutationOptions({
 - **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` обмежує публічні операції.
 - **Валідація** розбирає вхідні дані Zod-схемою модуля ще до запуску обробника.
 - **Належність даних** визначається сесією. Операції з власними даними того, хто викликає, фільтрують за `context.auth.user.id` і ніколи не довіряють ідентифікатору користувача з вхідних даних.
-- **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `withRequest` перетворює помилку API Better Auth на `AUTH_API_ERROR` з ключем повідомлення помилки, а помилку Zod — на `VALIDATION`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.
+- **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `withRequest` перетворює помилку API Better Auth на `AUTH_API_ERROR` з ключем повідомлення помилки, а помилку Zod — на `VALIDATION`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.
 - **Читання** натомість експортують `queryOptions`, наприклад `getCoursesPageQuery(input)`, який повертає `{ rows, total }` для таблиці даних.
 
-Деякі сценарії використання — це звичайні асинхронні функції, які виконуються лише на сервері й не мають RPC-ендпоінта, як-от `send-verify-email.ts` або `grant-license.ts`. Їх викликають хуки Better Auth та обробники вебхуків Polar.
+Деякі сценарії використання — це звичайні асинхронні функції, які виконуються лише на сервері й не мають RPC-ендпоінта, як-от `send-verify-email.ts` або `grant-license.ts`. Їх викликають хуки Better Auth та обробники вебхуків Polar.
 
 ## Виклик сценарію використання з компонента
 

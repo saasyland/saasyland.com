@@ -35,7 +35,7 @@ export const createCategoryMutation = mutationOptions({
 - Middleware виконується перед валідацією та обробником. Використовуйте `authorized(permission?)` для захищених операцій і `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` або `RATE_LIMITS.TOKEN` для чутливих публічних; див. [Better Auth](/docs/integrations/better-auth).
 - Валідуйте вхідні дані схемою Zod модуля (`<table>.zod.ts`).
 - Повертайте дані напряму й викидайте `AppError(ERROR_CODES.X)` з `src/modules/_core/constants/errors.ts` для очікуваних збоїв. Інші помилки доходять до клієнта як `INTERNAL_ERROR`, тож деталі постачальника залишаються на сервері.
-- Ключі запитів і мутацій — це readonly-кортежі в `<table>.constants.ts` модуля, а ключі запитів містять кожен вхідний параметр, що впливає на результат.
+- Ключі запитів і мутацій — це readonly-кортежі в `<table>.constants.ts` модуля, а ключі запитів містять кожен вхідний параметр, що впливає на результат.
 - Зберігайте атомарність операцій за допомогою одного SQL-запиту або `db.batch`; D1 не підтримує інтерактивних транзакцій.
 
 ## Використання сценарію

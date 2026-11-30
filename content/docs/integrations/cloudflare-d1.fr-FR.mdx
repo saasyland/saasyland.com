@@ -3,30 +3,30 @@ title: "D1 et Drizzle"
 description: "La base de données D1, les schémas Drizzle et les écritures atomiques."
 ---
 
-Cloudflare D1 (SQLite) est la base de données de l'application, liée sous le nom `DB`. `src/integrations/drizzle-orm/` la connecte à Drizzle :
+Cloudflare D1 (SQLite) est la base de données de l’application, liée sous le nom `DB`. `src/integrations/drizzle-orm/` la connecte à Drizzle :
 
 | Fichier               | Rôle                                                                                                                                     |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `drizzle.database.ts` | `db` réservé au serveur, créé avec `drizzle(env.DB, { schema })`                                                                         |
 | `drizzle.schemas.ts`  | Réexporte chaque schéma de table et ses relations                                                                                        |
-| `drizzle.config.ts`   | drizzle-kit : dialecte SQLite, pilote `d1-http`, migrations préfixées par un horodatage dans `migrations/`                               |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, qui transforme une erreur de contrainte d'unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur |
+| `drizzle.config.ts`   | drizzle-kit : dialecte SQLite, pilote `d1-http`, migrations préfixées par un horodatage dans `migrations/`                               |
+| `drizzle.errors.ts`   | `rethrowAsConflict`, qui transforme une erreur de contrainte d’unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur |
 | `drizzle.columns.ts`  | `timestamps()`, les colonnes `createdAt` et `updatedAt` que chaque table horodatée intègre à son schéma                                  |
 
 ## Tables
 
-Chaque table appartient à un module dans `src/modules/<table>/` avec `<table>.schema.ts` (`drizzle-orm/sqlite-core`), plus `.zod.ts`, `.constants.ts`, `.types.ts` et `use-cases/` lorsque la table a des opérations, et `.utils.ts` lorsqu'elle a besoin d'utilitaires. Le [catalogue des modules](/docs/reference/modules) liste chaque module avec ses tables et ses cas d'usage, lus dans le code. Le code qui ne possède pas de table n'a pas de module.
+Chaque table appartient à un module dans `src/modules/<table>/` avec `<table>.schema.ts` (`drizzle-orm/sqlite-core`), plus `.zod.ts`, `.constants.ts`, `.types.ts` et `use-cases/` lorsque la table a des opérations, et `.utils.ts` lorsqu’elle a besoin d’utilitaires. Le [catalogue des modules](/docs/reference/modules) liste chaque module avec ses tables et ses cas d’usage, lus dans le code. Le code qui ne possède pas de table n’a pas de module.
 
-Les schémas suivent les mêmes conventions :
+Les schémas suivent les mêmes conventions :
 
 - Les identifiants sont des chaînes UUID v7, sauf dans `order` et `subscription`, qui copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)).
 - Les dates sont des colonnes `integer` en mode `timestamp_ms`, avec `unixepoch() * 1000` comme valeur par défaut. `...timestamps()` ajoute ainsi `createdAt` et `updatedAt`, et `updatedAt` est réhorodaté à chaque mise à jour.
 - Les booléens sont des colonnes `integer` en mode `boolean`.
-- Les relations, les index, les contraintes d'unicité et les clés étrangères sont déclarés dans le schéma.
+- Les relations, les index, les contraintes d’unicité et les clés étrangères sont déclarés dans le schéma.
 
 ## Écritures atomiques
 
-D1 ne propose pas de transactions interactives. Gardez une opération atomique avec une seule instruction, comme un upsert avec `onConflictDoUpdate`, ou regroupez les instructions avec `db.batch`. Les cas d'usage de liste paginée récupèrent une page et son total dans un seul batch (`src/modules/category/use-cases/get-categories.ts`) :
+D1 ne propose pas de transactions interactives. Gardez une opération atomique avec une seule instruction, comme un upsert avec `onConflictDoUpdate`, ou regroupez les instructions avec `db.batch`. Les cas d’usage de liste paginée récupèrent une page et son total dans un seul batch (`src/modules/category/use-cases/get-categories.ts`) :
 
 ```ts
 const filter = data.kind && eq(category.kind, data.kind)
@@ -43,7 +43,7 @@ const [rows, totals] = await db.batch([
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 
-Le limiteur de débit de `src/lib/rate-limit.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu'une requête refusée n'écrit rien. `rateLimitBatch` renvoie ces instructions pour qu'un appelant ajoute sa propre requête au même batch ; l'API de licence de la CLI y ajoute la lecture de la licence.
+Le limiteur de débit de `src/lib/rate-limit.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.
 
 ## Migrations
 

@@ -1,63 +1,63 @@
 ---
 title: "Cloudflare R2"
-description: "Les buckets MEDIA et BUNDLES : un stockage privé des vidéos, des ressources des leçons et des couvertures des cours, et les bundles de modèles de la CLI, tous servis par le Worker."
+description: "Les buckets MEDIA et BUNDLES : un stockage privé des vidéos, des ressources des leçons et des couvertures des cours, et les bundles de modèles de la CLI, tous servis par le Worker."
 metaDescription: "Les buckets MEDIA et BUNDLES : stockage privé des vidéos, ressources et couvertures des cours, et bundles de modèles de la CLI, servis par le Worker."
 ---
 
-Chaque environnement lie un bucket R2 sous le nom `MEDIA` dans `wrangler.jsonc` : `saasyland` en production, `saasyland-preview` pour la préversion, un bucket local `saasyland-local` pour `bun run dev` et un bucket local `saasyland-test` pour le build de test. Les buckets sont privés : l'accès public et l'URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
+Chaque environnement lie un bucket R2 sous le nom `MEDIA` dans `wrangler.jsonc` : `saasyland` en production, `saasyland-preview` pour la préversion, un bucket local `saasyland-local` pour `bun run dev` et un bucket local `saasyland-test` pour le build de test. Les buckets sont privés : l’accès public et l’URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
 
 ## Organisation des objets
 
-Les fichiers de chaque vidéo se trouvent sous `videos/<videoId>/`, où `videoId` est l'identifiant de la ligne `video`. `videoObjectKey` et `videoDirectory` dans `src/modules/video/video.files.ts` construisent les clés, et `mediaContentType` liste les seuls noms de fichiers qui peuvent être téléversés ou servis, avec leurs types de média. Tout le reste est refusé.
+Les fichiers de chaque vidéo se trouvent sous `videos/<videoId>/`, où `videoId` est l’identifiant de la ligne `video`. `videoObjectKey` et `videoDirectory` dans `src/modules/video/video.files.ts` construisent les clés, et `mediaContentType` liste les seuls noms de fichiers qui peuvent être téléversés ou servis, avec leurs types de média. Tout le reste est refusé.
 
-Chaque ressource de leçon téléversée se trouve sous `attachments/<attachmentId>/<fileName>`, où `attachmentId` est l'identifiant de la ligne `lesson_attachment` et `fileName` le nom téléversé réduit aux lettres, chiffres, points, traits d'union et tirets bas. `attachmentObjectKey` et `attachmentContentType` dans `src/modules/lesson-attachment/lesson-attachment.files.ts` construisent la clé et donnent le type de média des extensions <RepositoryFact name="attachmentFileTypes" /> qui peuvent être téléversées ou servies.
+Chaque ressource de leçon téléversée se trouve sous `attachments/<attachmentId>/<fileName>`, où `attachmentId` est l’identifiant de la ligne `lesson_attachment` et `fileName` le nom téléversé réduit aux lettres, chiffres, points, traits d’union et tirets bas. `attachmentObjectKey` et `attachmentContentType` dans `src/modules/lesson-attachment/lesson-attachment.files.ts` construisent la clé et donnent le type de média des extensions <RepositoryFact name="attachmentFileTypes" /> qui peuvent être téléversées ou servies.
 
 Chaque couverture de cours se trouve sous `covers/<courseId>/<coverId>.<extension>` en taille réelle, et chaque taille plus petite à côté sous `<coverId>-<width>.<extension>`. `coverObjectKey` et `coverVariantKey` dans `src/modules/course/course.cover.ts` construisent les clés, et `coverContentType` donne le type de média d’une couverture stockée, WebP ou JPEG.
 
 ## Diffusion signée
 
-Le lecteur ne voit jamais de clé de bucket. Une fonction serveur appelle `createPlayback` (`src/modules/video/video.playback.ts`), qui renvoie des chemins de la forme :
+Le lecteur ne voit jamais de clé de bucket. Une fonction serveur appelle `createPlayback` (`src/modules/video/video.playback.ts`), qui renvoie des chemins de la forme :
 
 ```text
 /media/<expiry>.<signature>/<videoId>/master.m3u8
 ```
 
-- `expiry` est un horodatage Unix en base 36, situé au moins <RepositoryFact name="signedMediaHours" unit="hour" /> plus tard et arrondi à l'heure supérieure : les liens émis au cours d'une même heure sont donc identiques et peuvent rester en cache dans le navigateur.
-- `signature` est un HMAC-SHA-256 de `<videoId>.<expiry>` avec une clé dérivée de `AUTH_SECRET` par HKDF : aucun secret supplémentaire n'est nécessaire et la clé ne sert à rien d'autre.
-- Les playlists désignent les rendus, les segments et les sous-titres par des chemins relatifs, si bien qu'un seul préfixe signé couvre tout le flux.
+- `expiry` est un horodatage Unix en base 36, situé au moins <RepositoryFact name="signedMediaHours" unit="hour" /> plus tard et arrondi à l’heure supérieure : les liens émis au cours d’une même heure sont donc identiques et peuvent rester en cache dans le navigateur.
+- `signature` est un HMAC-SHA-256 de `<videoId>.<expiry>` avec une clé dérivée de `AUTH_SECRET` par HKDF : aucun secret supplémentaire n’est nécessaire et la clé ne sert à rien d’autre.
+- Les playlists désignent les rendus, les segments et les sous-titres par des chemins relatifs, si bien qu’un seul préfixe signé couvre tout le flux.
 
-`src/server.ts` envoie chaque requête `/media/` à l’une des entrées des cours de `REQUEST_HANDLERS` avant le middleware de langue et TanStack Start, et ajoute les en-têtes de sécurité habituels. Elles chargent `serveCover` pour `/media/covers/`, `serveAttachment` pour `/media/downloads/` et `serveMedia` (`src/modules/video/video.delivery.ts`) pour tout autre chemin, chacun avec un `import()` dynamique. `serveMedia` :
+`src/server.ts` envoie chaque requête `/media/` à l’une des entrées des cours de `REQUEST_HANDLERS` avant le middleware de langue et TanStack Start, et ajoute les en-têtes de sécurité habituels. Elles chargent `serveCover` pour `/media/covers/`, `serveAttachment` pour `/media/downloads/` et `serveMedia` (`src/modules/video/video.delivery.ts`) pour tout autre chemin, chacun avec un `import()` dynamique. `serveMedia` :
 
-- n'accepte que `GET` et `HEAD` (`405` sinon) ;
-- renvoie `404` pour un chemin qui ne correspond pas à un fichier média listé et `403` pour une signature expirée ou erronée ;
-- répond aux requêtes `Range` avec `206` et `Content-Range`, et avec `416` pour une plage située hors du fichier ;
-- sert les fichiers entiers depuis le cache des Workers lorsqu'il le peut. Les fichiers y sont stockés sous `/media/_/<videoId>/<file>`, sans la signature, de sorte que tous les spectateurs partagent une seule copie en cache par point de présence. Les réponses au navigateur sont `private, max-age=86400, immutable`.
+- n’accepte que `GET` et `HEAD` (`405` sinon) ;
+- renvoie `404` pour un chemin qui ne correspond pas à un fichier média listé et `403` pour une signature expirée ou erronée ;
+- répond aux requêtes `Range` avec `206` et `Content-Range`, et avec `416` pour une plage située hors du fichier ;
+- sert les fichiers entiers depuis le cache des Workers lorsqu’il le peut. Les fichiers y sont stockés sous `/media/_/<videoId>/<file>`, sans la signature, de sorte que tous les spectateurs partagent une seule copie en cache par point de présence. Les réponses au navigateur sont `private, max-age=86400, immutable`.
 
-Les chemins signés fonctionnent comme des liens au porteur jusqu'à leur expiration : quiconque en détient un peut lire cette vidéo. Le contrôle de qui peut regarder a lieu au moment où le chemin est émis.
+Les chemins signés fonctionnent comme des liens au porteur jusqu’à leur expiration : quiconque en détient un peut lire cette vidéo. Le contrôle de qui peut regarder a lieu au moment où le chemin est émis.
 
-Les ressources des leçons utilisent le même schéma sous `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, avec une clé qui leur est propre et une durée de validité d'au moins <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` ne les signe que pour un spectateur qui peut ouvrir la leçon. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) reçoit du gestionnaire de `/media/` les requêtes sous `/media/downloads/` à la place de `serveMedia`, n'accepte que `GET` et `HEAD`, répond `403` à une signature expirée ou erronée et `404` pour un fichier absent, et sert le fichier avec `Content-Disposition: attachment` et `Cache-Control: private, no-store`.
+Les ressources des leçons utilisent le même schéma sous `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, avec une clé qui leur est propre et une durée de validité d’au moins <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` ne les signe que pour un spectateur qui peut ouvrir la leçon. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) reçoit du gestionnaire de `/media/` les requêtes sous `/media/downloads/` à la place de `serveMedia`, n’accepte que `GET` et `HEAD`, répond `403` à une signature expirée ou erronée et `404` pour un fichier absent, et sert le fichier avec `Content-Disposition: attachment` et `Cache-Control: private, no-store`.
 
-Les couvertures de cours sont publiques et non signées, sous `/media/covers/<courseId>/<file>`, car le catalogue, les pages des cours et la page d’accueil les montrent à tout visiteur. `serveCover` (`src/modules/course/course.delivery.ts`) n’accepte que `GET` et `HEAD` (`405` sinon), répond `404` à un chemin qui ne désigne aucune couverture et à un fichier absent, sert la couverture avec `Cache-Control: public, max-age=31536000, immutable` et en garde une copie dans le cache Workers `covers`. Chaque nouvelle couverture reçoit un nouvel identifiant, si bien qu’aucune copie en cache ne devient périmée ; voir [Couvertures des cours](/docs/features/courses#course-covers).
+Les couvertures de cours sont publiques et non signées, sous `/media/covers/<courseId>/<file>`, car le catalogue, les pages des cours et la page d’accueil les montrent à tout visiteur. `serveCover` (`src/modules/course/course.delivery.ts`) n’accepte que `GET` et `HEAD` (`405` sinon), répond `404` à un chemin qui ne désigne aucune couverture et à un fichier absent, sert la couverture avec `Cache-Control: public, max-age=31536000, immutable` et en garde une copie dans le cache Workers `covers`. Chaque nouvelle couverture reçoit un nouvel identifiant, si bien qu’aucune copie en cache ne devient périmée ; voir [Couvertures des cours](/docs/features/courses#course-covers).
 
-Le logo de l’entreprise est lui aussi public et non signé, sous `/media/logos/<file>` : la clé R2 est `logos/<logoId>.<extension>`, construite par `logoObjectKey` dans `src/modules/business-profile/business-profile.logo.ts`, et `logoContentType` donne son type de média, WebP ou PNG. `serveBusinessLogo` le sert selon les mêmes règles et en garde une copie dans le cache Workers `logos` ; `src/server.ts` place son handler avant ceux des cours, si bien que `/media/logos/` ne les atteint jamais. Voir [Paramètres](/docs/features/settings#business-profile).
+Le logo de l’entreprise est lui aussi public et non signé, sous `/media/logos/<file>` : la clé R2 est `logos/<logoId>.<extension>`, construite par `logoObjectKey` dans `src/modules/business-profile/business-profile.logo.ts`, et `logoContentType` donne son type de média, WebP ou PNG. `serveBusinessLogo` le sert selon les mêmes règles et en garde une copie dans le cache Workers `logos` ; `src/server.ts` place son handler avant ceux des cours, si bien que `/media/logos/` ne les atteint jamais. Voir [Paramètres](/docs/features/settings#business-profile).
 
 ## Téléversements
 
-Le Worker n'accepte aucun téléversement de vidéo. `scripts/publish-video.ts` écrit dans le bucket avec `wrangler r2 bulk put --remote`, en utilisant votre `bunx wrangler login` ; voir [Vidéos](/docs/features/videos). Supprimer une vidéo depuis l'administration liste le préfixe et supprime les objets page par page via le binding.
+Le Worker n’accepte aucun téléversement de vidéo. `scripts/publish-video.ts` écrit dans le bucket avec `wrangler r2 bulk put --remote`, en utilisant votre `bunx wrangler login` ; voir [Vidéos](/docs/features/videos). Supprimer une vidéo depuis l’administration liste le préfixe et supprime les objets page par page via le binding.
 
-Les ressources des leçons et les couvertures des cours sont les deux téléversements qu'accepte le Worker. `uploadLessonAttachment` reçoit d'un administrateur un fichier d'au plus <RepositoryFact name="attachmentMaxMegabytes" /> Mo et l'écrit via le binding. Supprimer une ressource, ou la leçon, le chapitre ou le cours auquel elle appartient, supprime son objet ; voir [Cours](/docs/features/courses#materials). `uploadCourseCover` reçoit d'un administrateur les tailles d'une couverture, chacune d'au plus <RepositoryFact name="courseCoverMaxMegabytes" /> Mo, et remplacer ou retirer la couverture, ou supprimer le cours, supprime ses fichiers.
+Les ressources des leçons et les couvertures des cours sont les deux téléversements qu’accepte le Worker. `uploadLessonAttachment` reçoit d’un administrateur un fichier d’au plus <RepositoryFact name="attachmentMaxMegabytes" /> Mo et l’écrit via le binding. Supprimer une ressource, ou la leçon, le chapitre ou le cours auquel elle appartient, supprime son objet ; voir [Cours](/docs/features/courses#materials). `uploadCourseCover` reçoit d’un administrateur les tailles d’une couverture, chacune d’au plus <RepositoryFact name="courseCoverMaxMegabytes" /> Mo, et remplacer ou retirer la couverture, ou supprimer le cours, supprime ses fichiers.
 
 ## Bundles de modèles [#template-bundles]
 
-Chaque environnement lie aussi le bucket `BUNDLES` de la fonctionnalité des licences :
+Chaque environnement lie aussi le bucket `BUNDLES` de la fonctionnalité des licences :
 
 <RepositoryTable columns={["Environnement", "Bucket"]} name="cliBundleBuckets" />
 
-Il contient un objet par version de la CLI, le bundle de modèles de cette version sous <RepositoryFact name="cliBundleKey" />, que la publication du dépôt de la CLI téléverse avec le SHA-256 de son contenu comme métadonnée personnalisée <RepositoryFact name="cliBundleDigestMetadata" /> ; le Worker n'y écrit jamais et lit cette empreinte avec `head()` au lieu de l'archive. L'[API de licence de la CLI](/docs/features/cli-licence-api#template-bundles) signe les URL <RepositoryFact name="cliBundleUrlPath" /> comme le sont les chemins `/media/`, avec une clé qui lui est propre et une durée de validité de <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, et `serveBundle` (`src/modules/license/license.delivery.ts`) diffuse l'objet en flux sans le mettre en cache. [Publier les bundles](/docs/features/cli-licence-api#publishing-bundles) indique la clé, le type de contenu et les buckets dans lesquels une version est publiée.
+Il contient un objet par version de la CLI, le bundle de modèles de cette version sous <RepositoryFact name="cliBundleKey" />, que la publication du dépôt de la CLI téléverse avec le SHA-256 de son contenu comme métadonnée personnalisée <RepositoryFact name="cliBundleDigestMetadata" /> ; le Worker n’y écrit jamais et lit cette empreinte avec `head()` au lieu de l’archive. L'[API de licence de la CLI](/docs/features/cli-licence-api#template-bundles) signe les URL <RepositoryFact name="cliBundleUrlPath" /> comme le sont les chemins `/media/`, avec une clé qui lui est propre et une durée de validité de <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, et `serveBundle` (`src/modules/license/license.delivery.ts`) diffuse l’objet en flux sans le mettre en cache. [Publier les bundles](/docs/features/cli-licence-api#publishing-bundles) indique la clé, le type de contenu et les buckets dans lesquels une version est publiée.
 
 ## Tests
 
-Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un bucket en mémoire pour chaque binding R2 de l'environnement `test`, `MEDIA` et `BUNDLES`, avec `get` (plages comprises), `head`, `put` de texte, d'octets ou d'un fichier avec des métadonnées personnalisées, `delete` et `list` paginé. `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Le build de test utilise les buckets locaux `saasyland-test` et `saasyland-bundles-test` sous `.wrangler/test`.
+Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un bucket en mémoire pour chaque binding R2 de l’environnement `test`, `MEDIA` et `BUNDLES`, avec `get` (plages comprises), `head`, `put` de texte, d’octets ou d’un fichier avec des métadonnées personnalisées, `delete` et `list` paginé. `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Le build de test utilise les buckets locaux `saasyland-test` et `saasyland-bundles-test` sous `.wrangler/test`.
 
 ## Pages associées
 

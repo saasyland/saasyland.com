@@ -1,13 +1,13 @@
 ---
-title: "Architettura dell'internazionalizzazione"
+title: "Architettura dell’internazionalizzazione"
 description: "Come i locale compaiono negli URL, come vengono caricati i namespace di traduzione e come li usano i componenti."
 ---
 
 ## Locale e URL
 
-SaaSy Land serve <RepositoryFact name="languages" /> locale, <RepositoryFact name="supportedLocales" />, con `en-US` come predefinito. Il locale predefinito non ha prefisso (`/docs`); ogni altro locale usa il proprio tag completo (`/pl-PL/docs`). Il Worker reindirizza all'URL canonico i prefissi composti dalla sola lingua o dal locale predefinito, come `/pl/docs` o `/en-US/docs`.
+SaaSy Land serve <RepositoryFact name="languages" /> locale, <RepositoryFact name="supportedLocales" />, con `en-US` come predefinito. Il locale predefinito non ha prefisso (`/docs`); ogni altro locale usa il proprio tag completo (`/pl-PL/docs`). Il Worker reindirizza all’URL canonico i prefissi composti dalla sola lingua o dal locale predefinito, come `/pl/docs` o `/en-US/docs`.
 
-`getCurrentLocale()` è isomorfa e legge il locale dal percorso dell'URL su entrambi i lati, ripiegando su `en-US` quando il percorso non ha un prefisso di locale. Gli URL di `/api` e delle server function non ne hanno mai uno, quindi sul server restituisce `en-US` per quelle richieste. Il Worker mantiene il cookie del locale sincronizzato con l'URL della pagina, ma nessun codice sceglie un locale in base al cookie. Le server function che restituiscono contenuti localizzati ricevono il locale come input, e le email di autenticazione lo leggono dal `callbackURL` del flusso.
+`getCurrentLocale()` è isomorfa e legge il locale dal percorso dell’URL su entrambi i lati, ripiegando su `en-US` quando il percorso non ha un prefisso di locale. Gli URL di `/api` e delle server function non ne hanno mai uno, quindi sul server restituisce `en-US` per quelle richieste. Il Worker mantiene il cookie del locale sincronizzato con l’URL della pagina, ma nessun codice sceglie un locale in base al cookie. Le server function che restituiscono contenuti localizzati ricevono il locale come input, e le email di autenticazione lo leggono dal `callbackURL` del flusso.
 
 ## Messaggi
 
@@ -19,8 +19,8 @@ Le traduzioni si trovano in `messages/<locale>/<namespace>.json`. Il nome del fi
 - **Le route di pagina** dichiarano `const NAMESPACE = "pages.x"`, lo precaricano nel loader e lo elencano in `staticData.namespaces`.
 - **Le route di layout** dichiarano `const NAMESPACES = [...] as const` e fanno lo stesso.
 - **`TranslationsProvider`** avvolge il body del documento nella shell radice. Combina i namespace radice con gli `staticData.namespaces` delle route corrispondenti e passa il risultato a `IntlProvider`, così ogni schermata, comprese quelle di errore, risulta tradotta.
-- **Nel browser**, la prima pagina legge i suoi messaggi dalla cache delle query che il server invia con l'HTML. `loadNamespace` importa `i18n.loaders.ts`, i loader di tutti i file di messaggi, solo quando una navigazione richiede un namespace che la cache non contiene ancora (vedi [Prestazioni](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
-- **Le email** caricano il proprio namespace sul server con `loadNamespace` nel caso d'uso che le invia.
+- **Nel browser**, la prima pagina legge i suoi messaggi dalla cache delle query che il server invia con l’HTML. `loadNamespace` importa `i18n.loaders.ts`, i loader di tutti i file di messaggi, solo quando una navigazione richiede un namespace che la cache non contiene ancora (vedi [Prestazioni](/docs/conventions/performance#load-messages-when-a-page-needs-them)).
+- **Le email** caricano il proprio namespace sul server con `loadNamespace` nel caso d’uso che le invia.
 
 ## `src/integrations/use-intl`
 
@@ -47,7 +47,7 @@ Il selettore della lingua renderizza un semplice link allo stesso percorso in ci
 
 ## Traduzioni nei componenti
 
-Un componente chiama `useTranslations` esattamente una volta e assegna al traduttore il nome `t`. i18n-ally riassegna lo scope di ogni chiamata `t()` che segue un'ulteriore chiamata a `useTranslations`, e `bun run check:i18n` fallisce sulle chiavi che non si risolvono nel loro scope. Un componente che ha bisogno di due namespace non correlati usa il loro genitore comune oppure `useTranslations()` con le chiavi complete.
+Un componente chiama `useTranslations` esattamente una volta e assegna al traduttore il nome `t`. i18n-ally riassegna lo scope di ogni chiamata `t()` che segue un’ulteriore chiamata a `useTranslations`, e `bun run check:i18n` fallisce sulle chiavi che non si risolvono nel loro scope. Un componente che ha bisogno di due namespace non correlati usa il loro genitore comune oppure `useTranslations()` con le chiavi complete.
 
 `bun run check:i18n` esegue i primi due di tre script e `bun run check:content` il terzo: `check-i18n.ts` (parità delle chiavi tra i locale, risoluzione delle chiavi nel loro scope, chiavi che nessun file sorgente renderizza e punteggiatura finale di titoli ed etichette), `check-message-formats.ts` (sintassi dei messaggi ICU) e `check-content.ts` (parità di documentazione e blog tra i locale); gli ultimi due falliscono su una forma di cortesia che il locale non usa (vedi [Traduzioni e contenuti](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` legge come sorgente anche i video della landing page in `remotion/src`, quindi un messaggio che mostra solo un video conta come renderizzato e la sua chiave deve risolversi.
 

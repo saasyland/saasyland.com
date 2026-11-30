@@ -1,6 +1,6 @@
 ---
 title: "CLI de SaaSy Land"
-description: "Ejecuta la CLI saasyland desde la etiqueta beta de npm, crea un proyecto con init, activa tu clave de licencia en tus dispositivos y en CI, y mira qué llega en versiones posteriores."
+description: "Ejecuta la CLI saasyland desde la etiqueta beta de npm, crea un proyecto con init, activa tu clave de licencia en tus dispositivos y en CI, y consulta qué llegará en próximas versiones."
 metaDescription: "Ejecuta la CLI saasyland desde la etiqueta beta de npm, crea un proyecto con init y activa tu clave de licencia en tus dispositivos y en CI."
 ---
 
@@ -26,7 +26,7 @@ Sin la etiqueta, tu gestor de paquetes ejecuta la etiqueta `latest` de npm, que 
 
 1. Inicia sesión y copia tu clave desde [tu página de licencia](/app/license).
 2. Ejecuta <RepositoryFact name="cliActivate" />. En una terminal, la CLI te pide la clave y la oculta mientras escribes.
-3. En lugar de escribirla, puedes pasar la clave como argumento, que queda en el historial de tu shell, o definir <RepositoryFact name="cliLicenseKeyVariable" />, que no queda. Sin clave, `activate` usa la clave ya activada en este dispositivo.
+3. En lugar de escribirla, puedes pasar la clave como argumento, que queda en el historial de tu shell, o definir <RepositoryFact name="cliLicenseKeyVariable" />, que no queda en él. Sin clave, `activate` usa la clave ya activada en este dispositivo.
 
 `--label` da nombre al dispositivo en tu página de licencia; por defecto, el nombre es el del host. Si vuelves a activar un dispositivo, conserva la activación que ya tiene.
 
@@ -34,11 +34,11 @@ Sin la etiqueta, tu gestor de paquetes ejecuta la etiqueta `latest` de npm, que 
 
 Ejecuta <RepositoryFact name="cliInitCommand" /> con los flags que el [configurador](/#cli) construye a partir de tus respuestas, o con `--yes` para los valores por defecto que se indican abajo.
 
-`init` escribe el proyecto en el directorio que indiques, que todavía no debe existir o debe estar vacío, o en el directorio actual si no indicas ninguno; `--cwd` lo ejecuta como si se hubiera iniciado en otro directorio. Las respuestas son flags. `--yes` toma el valor por defecto para cada respuesta que no da ningún flag, y lo mismo hace una sesión en una terminal hasta que las preguntas lleguen en una versión posterior. En CI, en un agente de programación o sin terminal, `init` sin `--yes` nombra los flags que faltan e imprime un comando con todas las respuestas para que lo copies.
+`init` escribe el proyecto en el directorio que indiques, que todavía no debe existir o debe estar vacío, o en el directorio actual si no indicas ninguno; `--cwd` lo ejecuta como si se hubiera iniciado en otro directorio. Las respuestas son flags. `--yes` toma el valor por defecto para cada respuesta que no da ningún flag, y lo mismo hace una sesión en una terminal hasta que las preguntas lleguen en una versión posterior. En CI, en un agente de programación o sin terminal, `init` sin `--yes` indica los flags que faltan e imprime un comando con todas las respuestas para que lo copies.
 
 Los valores por defecto son el stack de este mismo sitio web allí donde la versión tiene plantillas para él: React con TanStack Start, un monolito de un solo tenant en un Cloudflare Worker, SQLite en Cloudflare D1 a través de Drizzle, Better Auth, Resend, la documentación con Fumadocs y el blog en MDX, sin facturación (`--no-billing`). `--no-auth` escribe el mismo proyecto sin inicio de sesión. Cualquier otra respuesta, `--billing polar` incluida, termina con el código <RepositoryFact name="cliExitNotAvailable" /> antes de que se compruebe tu licencia, indica que no está disponible en esta versión y nombra las respuestas que sí lo están.
 
-Cada ejecución comprueba tu licencia en línea y descarga desde saasyland.com las plantillas de su propia versión; no hay modo sin conexión. Usa la licencia activada en este dispositivo. Si no hay ninguna, o si <RepositoryFact name="cliLicenseKeyVariable" /> contiene otra clave, primero activa la clave de esa variable o, en una terminal, te pide la clave y la activa. Antes de usar las plantillas, comprueba su tamaño y su SHA-256 frente a lo que envió saasyland.com y frente al resumen que fijó esta versión de la CLI, y las rechaza ante cualquier diferencia. Escribe el proyecto en un directorio temporal junto al destino y después lo mueve a su sitio, así que Ctrl+C o una escritura fallida no dejan nada atrás. `--dry-run` descarga y comprueba las plantillas y enumera todos los archivos que escribiría `init`, sin escribir ninguno.
+Cada ejecución comprueba tu licencia en línea y descarga desde saasyland.com las plantillas de su propia versión; no hay modo sin conexión. Usa la licencia activada en este dispositivo. Si no hay ninguna, o si <RepositoryFact name="cliLicenseKeyVariable" /> contiene otra clave, primero activa la clave de esa variable o, en una terminal, te pide la clave y la activa. Antes de usar las plantillas, comprueba su tamaño y su SHA-256 frente a lo que envió saasyland.com y frente al hash que fija esta versión de la CLI, y las rechaza ante cualquier diferencia. Escribe el proyecto en un directorio temporal junto al destino y después lo mueve a su sitio, así que Ctrl+C o una escritura fallida no dejan nada atrás. `--dry-run` descarga y comprueba las plantillas y enumera todos los archivos que escribiría `init`, sin escribir ninguno.
 
 `saasyland.json`, en el proyecto, registra la versión, tus respuestas y el SHA-256 de cada archivo que escribió `init`, y nunca contiene tu clave de licencia. Vuelve a ejecutar `init` con las respuestas que registra para obtener un proyecto limpio que comparar con el tuyo.
 
@@ -50,7 +50,7 @@ El proyecto lleva los parches de dependencias que necesita su stack, igual que e
 
 Cada dispositivo que actives ocupa una de las activaciones de tu licencia: <ActivationLimit tier="core" /> en Core, <ActivationLimit tier="complete" /> en Complete y <ActivationLimit tier="agency" /> en Agency.
 
-- <RepositoryFact name="cliWhoami" /> muestra tu nivel, las activaciones en uso y el nombre de este dispositivo.
+- <RepositoryFact name="cliWhoami" /> muestra tu paquete, las activaciones en uso y el nombre de este dispositivo.
 - <RepositoryFact name="cliDeactivate" /> libera la activación de este dispositivo y elimina de él la licencia.
 - Para liberar la activación de un dispositivo que ya no usas, elimínalo en **Dispositivos** de [tu página de licencia](/app/license). El siguiente `whoami` o `deactivate` en ese dispositivo lo detecta.
 
@@ -58,7 +58,7 @@ Cuando todas las activaciones están ocupadas, `activate` enumera los dispositiv
 
 ## CI
 
-Guarda la clave como secreto en <RepositoryFact name="cliLicenseKeyVariable" />. En <RepositoryFact name="cliCiProviders" />, cada ejecución de un mismo repositorio obtiene el mismo ID de dispositivo, así que el repositorio ocupa una sola activación por muchas veces que se ejecute, con el nombre del proveedor y del repositorio. En cualquier otro sistema de CI, o en un contenedor sin ID de dispositivo, define <RepositoryFact name="cliCiRepositoryVariable" /> con el nombre del repositorio.
+Guarda la clave como secreto en <RepositoryFact name="cliLicenseKeyVariable" />. En <RepositoryFact name="cliCiProviders" />, cada ejecución de un mismo repositorio obtiene el mismo ID de dispositivo, así que el repositorio ocupa una sola activación por muchas veces que se ejecute, identificada con el nombre del proveedor y del repositorio. En cualquier otro sistema de CI, o en un contenedor sin ID de dispositivo, define <RepositoryFact name="cliCiRepositoryVariable" /> con el nombre del repositorio.
 
 ## Dónde se guarda la licencia
 
@@ -70,12 +70,12 @@ Si `XDG_CONFIG_HOME` no está definida, Linux usa <RepositoryFact name="cliCrede
 
 ## Variables de entorno
 
-| Variable                                          | Qué define                                                                                                |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| <RepositoryFact name="cliLicenseKeyVariable" />   | La clave de licencia, para CI y para las sesiones que no pueden pedirla                                   |
-| <RepositoryFact name="cliCiRepositoryVariable" /> | El nombre del repositorio en un sistema de CI que la CLI no reconoce                                      |
-| <RepositoryFact name="cliLocaleVariable" />       | El idioma de la salida: primero `--locale`, luego esta variable y después el idioma de tu sistema         |
-| <RepositoryFact name="cliApiUrlVariable" />       | Otro despliegue de saasyland.com, como una preview: una URL `https`, o una URL `http` en tu propio equipo |
+| Variable                                          | Qué define                                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| <RepositoryFact name="cliLicenseKeyVariable" />   | La clave de licencia, para CI y para las sesiones que no pueden pedirla                                      |
+| <RepositoryFact name="cliCiRepositoryVariable" /> | El nombre del repositorio en un sistema de CI que la CLI no reconoce                                         |
+| <RepositoryFact name="cliLocaleVariable" />       | El idioma de la salida: primero `--locale`, luego esta variable y después el idioma de tu sistema            |
+| <RepositoryFact name="cliApiUrlVariable" />       | Otro despliegue de saasyland.com, como una preview: una URL `https`, o una URL `http` en tu propio ordenador |
 
 ## Scripts y agentes de programación
 
@@ -87,7 +87,7 @@ Si `XDG_CONFIG_HOME` no está definida, Linux usa <RepositoryFact name="cliCrede
 | <RepositoryFact name="cliExitFailure" />          | Algo falló dentro de la CLI                                                                                                                                                                                    |
 | <RepositoryFact name="cliExitUsage" />            | Un flag o <RepositoryFact name="cliApiUrlVariable" /> no es válido, falta la clave o una respuesta en una sesión que no puede pedirla, o el directorio del proyecto no está vacío o no se puede escribir en él |
 | <RepositoryFact name="cliExitNotAvailable" />     | El comando, o una de tus respuestas, no está disponible en esta versión, no se puede leer el ID de este dispositivo, o el sistema no es Linux, macOS ni Windows                                                |
-| <RepositoryFact name="cliExitTemporaryFailure" /> | No se puede contactar con saasyland.com o pide volver a intentarlo más tarde, o no se pudieron descargar las plantillas                                                                                        |
-| <RepositoryFact name="cliExitProtocol" />         | saasyland.com y esta versión de la CLI no se entienden, o las plantillas no coinciden con sus resúmenes; actualiza la CLI                                                                                      |
+| <RepositoryFact name="cliExitTemporaryFailure" /> | No se puede contactar con saasyland.com, o este pide que lo intentes más tarde, o no se pudieron descargar las plantillas                                                                                      |
+| <RepositoryFact name="cliExitProtocol" />         | saasyland.com y esta versión de la CLI no se entienden, o las plantillas no coinciden con sus hashes; actualiza la CLI                                                                                         |
 | <RepositoryFact name="cliExitNoPermission" />     | No hay ninguna licencia activada aquí, se liberó la activación de este dispositivo, la clave no es válida, está revocada o reembolsada, o todas las activaciones están ocupadas                                |
 | <RepositoryFact name="cliExitCancelled" />        | Cancelaste la pregunta con Ctrl+C, o detuviste `init` con él; no se escribió nada                                                                                                                              |

@@ -65,7 +65,7 @@ El ruleset también incluye `copilot_code_review` con `review_on_push: true`, pe
 
 `ci.yml` cancela la ejecución de una pull request cuando un commit más reciente la sustituye, pero nunca una ejecución de la cola, cuyas ramas tienen cada una su propia ref. El control del registro de cambios trata la rama de la cola como `main`: cada pull request del grupo ya es un commit squash cuyo asunto termina con su número, así que ninguna entrada puede quedar sin publicar, y la entrada de la propia pull request en cola tiene que existir.
 
-## Despliegues
+## Despliegues [#deployments]
 
 `deploy.yml` despliega cada push a `main`, primero en la preview compartida y después en producción, una vez que el commit ha superado todas las comprobaciones que exige `main`. Su primer job, `tested`, ejecuta `scripts/tested-commit.ts`, que lee esas comprobaciones del ruleset a través de la API de GitHub y busca una ejecución correcta de cada una en el commit recibido. Un commit que ha llegado a través de la cola de fusión las tiene, porque la cola probó ese mismo commit, así que `deploy.yml` lo despliega sin volver a ejecutar las comprobaciones; un commit que ha llegado a `main` de cualquier otra forma ejecuta primero las comprobaciones de `ci.yml`.
 

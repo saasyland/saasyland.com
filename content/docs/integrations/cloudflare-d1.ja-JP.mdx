@@ -1,6 +1,6 @@
 ---
 title: "D1 と Drizzle"
-description: "D1 データベース、Drizzle のスキーマ、アトミックな書き込みです。"
+description: "D1 データベース、Drizzle のスキーマ、アトミックな書き込みについて説明します。"
 ---
 
 Cloudflare D1（SQLite）はアプリケーションのデータベースで、`DB` としてバインドされています。`src/integrations/drizzle-orm/` がこれを Drizzle に接続します。
@@ -15,18 +15,18 @@ Cloudflare D1（SQLite）はアプリケーションのデータベースで、`
 
 ## テーブル
 
-各テーブルは `src/modules/<table>/` のモジュールに属し、モジュールは `<table>.schema.ts`（`drizzle-orm/sqlite-core`）に加えて、テーブルに操作がある場合は `.zod.ts`、`.constants.ts`、`.types.ts`、`use-cases/` を、ヘルパーが必要な場合は `.utils.ts` を持ちます。[モジュールカタログ](/docs/reference/modules)は、すべてのモジュールとそのテーブルとユースケースを、コードから読み取って一覧にします。テーブルを所有しないコードにはモジュールを作りません。
+各テーブルは `src/modules/<table>/` のモジュールに属し、モジュールは `<table>.schema.ts`（`drizzle-orm/sqlite-core`）に加えて、テーブルに操作がある場合は `.zod.ts`、`.constants.ts`、`.types.ts`、`use-cases/` を、ヘルパーが必要な場合は `.utils.ts` を持ちます。[モジュールカタログ](/docs/reference/modules)は、すべてのモジュールを、それぞれが持つテーブルとユースケースとともに、コードから読み取って一覧表示します。テーブルを所有しないコードにはモジュールを作りません。
 
 スキーマは共通の規約に従います。
 
 - ID は UUID v7 の文字列です。ただし `order` と `subscription` は、Polar のレコードを Polar の ID のままコピーします（[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)を参照）。
-- 日付は `timestamp_ms` モードの `integer` カラムで、デフォルト値は `unixepoch() * 1000` です。`...timestamps()` はこの形で `createdAt` と `updatedAt` を追加し、`updatedAt` は更新のたびに打ち直されます。
+- 日付は `timestamp_ms` モードの `integer` カラムで、デフォルト値は `unixepoch() * 1000` です。`...timestamps()` はこの形で `createdAt` と `updatedAt` を追加し、`updatedAt` は更新のたびに現在時刻で書き換えられます。
 - 真偽値は `boolean` モードの `integer` カラムです。
 - リレーション、インデックス、一意制約、外部キーはスキーマ内で宣言します。
 
 ## アトミックな書き込み
 
-D1 にはインタラクティブなトランザクションがありません。`onConflictDoUpdate` を使ったアップサートのような 1 つの文で操作をアトミックに保つか、`db.batch` で複数の文をまとめてください。ページング付きの一覧を返すユースケースは、1 回のバッチでページとその合計件数を取得します（`src/modules/category/use-cases/get-categories.ts`）。
+D1 にはインタラクティブなトランザクションがありません。`onConflictDoUpdate` を使ったアップサートのような 1 つのステートメントで操作をアトミックに保つか、`db.batch` で複数のステートメントをまとめてください。ページング付きの一覧を返すユースケースは、1 回のバッチでページとその合計件数を取得します（`src/modules/category/use-cases/get-categories.ts`）。
 
 ```ts
 const filter = data.kind && eq(category.kind, data.kind)
@@ -43,7 +43,7 @@ const [rows, totals] = await db.batch([
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 
-`src/lib/rate-limit.ts` のレートリミッターは、リクエストを拒否するカウンターの読み取り、上限のある件数の期限切れカウンターの削除、上限ごとに 1 つのアトミックなアップサートによるカウントを、1 回のバッチにまとめています。そのため、すべての Worker インスタンスが同じ制限を共有し、拒否されたリクエストは何も書き込みません。`rateLimitBatch` はこれらのステートメントを返すので、呼び出し側は自分のクエリを同じバッチに追加できます。CLI ライセンス API は、ここにライセンスの検索を追加します。
+`src/lib/rate-limit.ts` のレートリミッターは、リクエストを拒否するカウンターの読み取り、期限切れカウンターの削除（1 回に削除する件数には上限があります）、制限ごとに 1 つのアトミックなアップサートによるリクエストのカウントを、すべて 1 回のバッチで行います。そのため、すべての Worker インスタンスが同じ制限を共有し、拒否されたリクエストは何も書き込みません。`rateLimitBatch` はこれらのステートメントを返すので、呼び出し側は自分のクエリを同じバッチに追加できます。CLI ライセンス API は、ここにライセンスの検索を追加します。
 
 ## マイグレーション
 

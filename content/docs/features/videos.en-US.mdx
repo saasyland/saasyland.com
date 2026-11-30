@@ -69,7 +69,7 @@ The browser suite has no FFmpeg: its test Worker answers `/__test/videos/encode`
 
 **Delete video** on a lesson takes the video off it with `removeLessonVideo`, which requires `course: ["update"]` and `video: ["delete"]`. When no other lesson uses the video, it deletes the row and every file under its prefix in R2; otherwise the button reads **Remove from this lesson** and the video stays on the others.
 
-## Placeholders from earlier versions
+## Placeholders from earlier versions [#placeholder-videos]
 
 Earlier versions let a video be marked as a placeholder for lessons being recorded. A lesson without a video now says so on its own, so the migration `20261123021636_steady_microchip.sql` takes every lesson off a placeholder video, and the pages show those lessons as **Coming soon** exactly as before. The placeholder videos themselves stay until you delete them under **Use an existing video**, and the `placeholder` column is no longer read.
 

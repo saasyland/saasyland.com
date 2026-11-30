@@ -1,7 +1,7 @@
 ---
 title: "決済"
-description: "Better Auth の Polar プラグイン、あらゆる Polar 商品のチェックアウト、お支払いページ、カスタマーポータル、各ハンドラーに渡す Webhook、D1 に保持する Polar の注文とサブスクリプションのコピー、そしてそのコピーから管理ダッシュボードに表示する売上。"
-metaDescription: "Better Auth の Polar プラグイン。チェックアウト、お支払いページ、カスタマーポータル、Webhook、D1 の注文とサブスクリプションのコピー、ダッシュボードの売上。"
+description: "Better Auth の Polar プラグイン、あらゆる Polar 製品の決済、お支払いページ、カスタマーポータル、各ハンドラーに渡す Webhook、D1 に保持する Polar の注文とサブスクリプションのコピー、そのコピーから管理ダッシュボードに表示する売上について説明します。"
+metaDescription: "Better Auth の Polar プラグイン。決済、お支払いページ、カスタマーポータル、Webhook、D1 の注文とサブスクリプションのコピー、ダッシュボードの売上。"
 ---
 
 このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/data/marketing.ts` の `BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
@@ -26,29 +26,29 @@ metaDescription: "Better Auth の Polar プラグイン。チェックアウト�
     },
 ```
 
-プラグインはカスタマーポータルと Webhook を追加し、Webhook は `rateLimit.customRules` の `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` によって Better Auth のレート制限の対象外になります。購入セッションはプラグインでは作成しません。プラグインの `checkout()` はアカウントの ID だけで購入セッションを作成するため、Polar がサインイン済みの購入者にメールアドレスをもう一度尋ねることになるからです。Better Auth は HTTP に対してパスを閉じないため、`src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts` がプラグインのチェックアウトのパスが 404 を返すことを確認し、プラグインに `checkout()` を追加すると失敗します。購入セッションは、代わりに注文モジュールで Polar SDK を使って作成します（[チェックアウト](#checkout)を参照）。
+プラグインはカスタマーポータルと Webhook を追加し、Webhook は `rateLimit.customRules` の `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` によって Better Auth のレート制限の対象外になります。決済セッションはプラグインでは作成しません。プラグインの `checkout()` はアカウントの ID だけで決済セッションを作成するため、Polar がログイン済みの購入者にメールアドレスをもう一度尋ねることになるからです。Better Auth は HTTP に対してパスを閉じないため、`src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts` がプラグインの決済用のパスが 404 を返すことを確認し、プラグインに `checkout()` を追加すると失敗します。決済セッションは、代わりに注文モジュールで Polar SDK を使って作成します（[決済の開始](#checkout)を参照）。
 
 2 つ目の要素 `polar-verified-customer` は独立したプラグインで、`/customer/` 以下のすべてのエンドポイントの前に `requireVerifiedEmail`（`auth.hooks.ts`）を実行します。そのため、アカウントのアドレスが確認されるまで、カスタマーポータルは `403 EMAIL_NOT_VERIFIED` を返します（[メール確認](/docs/features/email-verification)）。
 
-`src/integrations/polar/polar.config.ts` は、`POLAR_ACCESS_TOKEN` と `POLAR_SERVER` からプラグインが使う `polarCore` を作成し、その上に購入セッション、ライセンスキー、注文、商品のサービスをまとめた `polar` を構築します。`POLAR_ORGANIZATION_ID` は、組織を指定する Polar の呼び出しすべての対象を組織に絞り込みます。その一覧は[環境とバインディング](/docs/reference/environment)にあります。`src/integrations/polar/polar.constants.ts` は Polar 固有の値を保持します。`POLAR_ORDER_STATUS`、`POLAR_SUBSCRIPTION_STATUS`、`POLAR_RECURRING_INTERVAL`、`POLAR_LICENSE_KEY_STATUS`、`POLAR_WEBHOOK_EVENT` はそれぞれ SDK の型と照合されており、ほかに `POLAR_CHECKOUT_ID_PLACEHOLDER`、`POLAR_CUSTOMER_SESSION_TOKEN_PARAM` と、Polar の ID を保持するすべての列の長さである `POLAR_ID_MAX_LENGTH` があります。このファイルは環境を読み取らないため、ブラウザーとブラウザーテストのスイートもこれをインポートします。Polar のパスである `API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は `src/routes.ts` にあります。[Polar の設定](/docs/getting-started/polar-setup)では、このコードが Polar に求める商品、ライセンスキー、同意のチェックボックス、税の扱い、Webhook、トークンを説明しており、`bun run polar:verify:<environment>` がそれらを確認します。
+`src/integrations/polar/polar.config.ts` は、`POLAR_ACCESS_TOKEN` と `POLAR_SERVER` からプラグインが使う `polarCore` を作成し、その上に決済セッション、ライセンスキー、注文、製品のサービスをまとめた `polar` を構築します。`POLAR_ORGANIZATION_ID` は、組織を指定する Polar の呼び出しすべての対象を組織に絞り込みます。その一覧は[環境とバインディング](/docs/reference/environment)にあります。`src/integrations/polar/polar.constants.ts` は Polar 固有の値を保持します。`POLAR_ORDER_STATUS`、`POLAR_SUBSCRIPTION_STATUS`、`POLAR_RECURRING_INTERVAL`、`POLAR_LICENSE_KEY_STATUS`、`POLAR_WEBHOOK_EVENT` はそれぞれ SDK の型と照合されており、ほかに `POLAR_CHECKOUT_ID_PLACEHOLDER`、`POLAR_CUSTOMER_SESSION_TOKEN_PARAM` と、Polar の ID を保持するすべての列の長さである `POLAR_ID_MAX_LENGTH` があります。このファイルは環境を読み取らないため、ブラウザーとブラウザーテストのスイートもこれをインポートします。Polar のパスである `API.AUTH.POLAR` と `API.AUTH.CUSTOMER_PORTAL` は `src/routes.ts` にあります。[Polar の設定](/docs/getting-started/polar-setup)では、このコードが Polar に求める製品、ライセンスキー、同意のチェックボックス、税の扱い、Webhook、トークンを説明しており、`bun run polar:verify:<environment>` がそれらを確認します。
 
-## チェックアウト [#checkout]
+## 決済の開始 [#checkout]
 
-`src/modules/order/order.checkout.ts` の `createCheckout` は、サイトが開始するすべてのチェックアウトを `polar.checkouts.create` で作成します。サーバー関数のコンテキストからサインイン中のアカウントを、引数から `{ locale, productId, returnPath, successPath }` を受け取り、次の処理を行います。
+`src/modules/order/order.checkout.ts` の `createCheckout` は、サイトが開始するすべての決済セッションを `polar.checkouts.create` で作成します。サーバー関数のコンテキストからログイン中のアカウントを、引数から `{ locale, productId, returnPath, successPath }` を受け取り、次の処理を行います。
 
-1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `appHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、チェックアウトをフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）がチェックアウトをページに重ねて表示できます（[ページに重ねて開くチェックアウト](/docs/features/licences#the-checkout-over-the-page)）。
-2. チェックアウトをアカウントに紐付け（`external_customer_id`）、そのメールアドレスと名前（`customer_email`、`customer_name`）を入力済みにするため、チェックアウトのフォームはそれらが入った状態で開きます。`cf-connecting-ip` から得た購入者の IP アドレス（`customer_ip_address`。Better Auth の `getIP` で読み取り）も渡します。
+1. リクエストのオリジンを `trustedRequestOrigin`（`src/lib/request-origin.ts`）で読み取ります。この関数は、ビルドモードについて `appHostsForMode` が挙げていないホストや、開発とテスト以外での平文の HTTP を `FORBIDDEN` で拒否します。読み取ったオリジンは、決済画面をフレームに表示してそのメッセージを受け取れる唯一のページとして `embed_origin` に指定します。これにより、`openCheckoutOverlay`（`src/lib/checkout-overlay.ts`）が決済画面をページに重ねて表示できます（[ページに重ねて開く決済画面](/docs/features/licences#the-checkout-over-the-page)）。
+2. 決済セッションをアカウントに紐付け（`external_customer_id`）、そのメールアドレスと名前（`customer_email`、`customer_name`）を指定するため、決済画面のフォームはそれらが入力された状態で開きます。`cf-connecting-ip` から得た購入者の IP アドレス（`customer_ip_address`。Better Auth の `getIP` で読み取り）も渡します。
 3. `polarCheckoutLanguage` が `locale` に対して返す言語で Polar のページを開き、`locale` そのものは `metadata` の `ORDER_CHECKOUT_METADATA.LOCALE`（`order.constants.ts`）に書き込みます。訪問者がアフィリエイトリンクから来た場合は、アフィリエイトの紹介情報もその隣に入ります（[アフィリエイトプログラム](/docs/features/affiliates)）。Polar はメタデータを注文にコピーします。
-4. `returnPath` を `return_url` として渡し、Polar がそのページへの戻るボタンを表示するようにします。また、購入者の言語にした（`localizePathname`）`successPath` を成功 URL として渡し、パス自身の検索パラメーターの前に `checkoutId={CHECKOUT_ID}` を付けます。Polar は `{CHECKOUT_ID}`（`POLAR_CHECKOUT_ID_PLACEHOLDER`）をチェックアウト ID に置き換えます。
-5. 呼び出し側が独自の条件（`allow_discount_codes`、`metadata`、`prices`）を渡さない限り、購入者は Polar の割引コードを入力でき、Polar で設定した商品の価格が請求されます。最後に `{ checkoutId, url }` を返します。
+4. `returnPath` を `return_url` として渡し、Polar がそのページへの戻るボタンを表示するようにします。また、購入者の言語にした（`localizePathname`）`successPath` を成功 URL として渡し、パス自身の検索パラメーターの前に `checkoutId={CHECKOUT_ID}` を付けます。Polar は `{CHECKOUT_ID}`（`POLAR_CHECKOUT_ID_PLACEHOLDER`）を決済セッションの ID に置き換えます。
+5. 呼び出し側が独自の条件（`allow_discount_codes`、`metadata`、`prices`）を渡さない限り、購入者は Polar の割引コードを入力でき、Polar で設定した製品の価格が請求されます。最後に `{ checkoutId, url }` を返します。
 
-`src/modules/order/use-cases/start-checkout.ts` の `startCheckout` は、任意の Polar 商品のチェックアウトを開始するサーバー関数です。その入力である `orderZodSchemas.startCheckout`（`Order["startCheckout"]`）は、商品の Polar ID を UUID として受け取り、2 つのパスはサイト内にとどまるよう `callbackPathSchema` で検証します。`authorized()` を実行するため、購入できるのはサインイン済みのアカウントだけです。また、機能が独自のチェックアウトで販売する商品は、Polar に問い合わせることなく `FORBIDDEN` で拒否します。その判定を行う `hasOwnCheckout` は `PRODUCTS_WITH_OWN_CHECKOUT` を読み取り、その唯一の要素はライセンスの `POLAR_PRODUCT_IDS` です。ライセンス独自の `startCheckout` は、アカウントのライセンスを確認し、プランの価格を決めてから、独自の条件で `createCheckout` を呼び出します（[ライセンス](/docs/features/licences#starting-the-checkout)）。
+`src/modules/order/use-cases/start-checkout.ts` の `startCheckout` は、任意の Polar 製品の決済を開始するサーバー関数です。その入力である `orderZodSchemas.startCheckout`（`Order["startCheckout"]`）は、製品の Polar ID を UUID として受け取り、2 つのパスはサイト内にとどまるよう `callbackPathSchema` で検証します。`authorized()` を実行するため、購入できるのはログイン済みのアカウントだけです。また、機能が独自の決済で販売する製品は、Polar に問い合わせることなく `FORBIDDEN` で拒否します。その判定を行う `hasOwnCheckout` は `PRODUCTS_WITH_OWN_CHECKOUT` を読み取り、その唯一の要素はライセンスの `POLAR_PRODUCT_IDS` です。ライセンス独自の `startCheckout` は、アカウントのライセンスを確認し、プランの価格を決めてから、独自の条件で `createCheckout` を呼び出します（[ライセンス](/docs/features/licences#starting-the-checkout)）。
 
-`CheckoutButton`（`src/presentation/components/custom/billing/checkout-button.tsx`）は、どのページからでも 1 つの商品を販売します。商品の Polar ID を受け取り、自身のあるページを `returnPath`、`/app/billing` を `successPath` として `startCheckout` を呼び出し、`openCheckoutOverlay` でページの上に Polar のチェックアウトを開きます。購入者が支払いを終えると `/app/billing?checkoutId=…` を開き、そこでページが注文の到着を待ちます（[お支払いページ](#billing-page)）。チェックアウトをページの上に開けない場合は Polar のチェックアウトページに移動し、支払い後はそこから同じアドレスに戻ります。このサイトには、そのような商品を提供するページはまだありません。
+`CheckoutButton`（`src/presentation/components/custom/billing/checkout-button.tsx`）は、どのページからでも 1 つの製品を販売します。製品の Polar ID を受け取り、自身のあるページを `returnPath`、`/app/billing` を `successPath` として `startCheckout` を呼び出し、`openCheckoutOverlay` で Polar の決済画面をページに重ねて開きます。購入者が支払いを終えると `/app/billing?checkoutId=…` を開き、そこでページが注文の到着を待ちます（[お支払いページ](#billing-page)）。決済画面をページに重ねて開けない場合は Polar の決済ページに移動し、支払い後はそこから同じアドレスに戻ります。このサイトには、そのような製品を販売するページはまだありません。
 
-`CheckoutButton` は、同じファイルの `PolarCheckoutButton` を土台にしています。独自のチェックアウトを持つ機能は、ライセンスがプランに対して行うように（[ライセンス](/docs/features/licences#checkout)）、これを直接描画します。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。チェックアウトの開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始したチェックアウトである応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
+`CheckoutButton` は、同じファイルの `PolarCheckoutButton` を土台にしています。独自の決済を持つ機能は、ライセンスがプランに対して行うように（[ライセンス](/docs/features/licences#checkout)）、これを直接描画します。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始済みの決済セッションを表す応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
 
-どちらのサーバー関数も `authorized()` の前に `withRateLimit(CHECKOUT_RATE_LIMIT_KIND, CHECKOUT_RATE_LIMIT)` を実行し、どちらが開始したかにかかわらず、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までのチェックアウトを許可します。チェックアウトはそれぞれ組織のトークンを使った Polar API へのリクエストであり、そのトークンのレート制限はすべての購入者で共有されるためです。
+どちらのサーバー関数も `authorized()` の前に `withRateLimit(CHECKOUT_RATE_LIMIT_KIND, CHECKOUT_RATE_LIMIT)` を実行し、どちらが開始したかにかかわらず、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストであり、そのトークンのレート制限はすべての購入者で共有されるためです。
 
 ## Webhook [#webhooks]
 
@@ -77,16 +77,16 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 ## D1 の注文とサブスクリプション [#orders-and-subscriptions-in-d1]
 
-`billing` 機能は、Polar の注文とサブスクリプションのコピーを D1 の 2 つのテーブル、`order`（`src/modules/order/`）と `subscription`（`src/modules/subscription/`）に保持します。これにより、一覧、検索、アクセスチェックが SQL で読み取れ、Polar の応答が遅いときも動き続けます。情報源はあくまで Polar です。各行は Polar の ID で保存された Polar のレコードであり、Polar の Webhook からのみ書き込まれ、手作業で編集することはありません。こうしたミラーテーブルが従うルールは[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)にあります。
+`billing` 機能は、Polar の注文とサブスクリプションのコピーを D1 の 2 つのテーブル、`order`（`src/modules/order/`）と `subscription`（`src/modules/subscription/`）に保持します。これにより、一覧、検索、アクセスチェックが SQL で読み取れ、Polar の応答が遅いときも動き続けます。正となるデータはあくまで Polar にあります。各行は Polar の ID で保存された Polar のレコードであり、Polar の Webhook からのみ書き込まれ、手作業で編集することはありません。こうしたミラーテーブルが従うルールは[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)にあります。
 
 | テーブル       | 列                                                                                                                                                                                                                                                                                                             |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `order`        | `id`、`user_id`、`customer_id`、`product_id`、`subscription_id`、`checkout_id`、`status`（`ORDER_STATUSES`）、`currency`、`total_amount`、`refunded_amount`、`invoice_number`、`discount_id`、`discount_code`、`discount_name`、`discount_amount`、`billing_country`、`description`、`placed_at`、`changed_at` |
 | `subscription` | `id`、`user_id`、`customer_id`、`product_id`、`product_name`、`status`（`SUBSCRIPTION_STATUSES`）、`amount`、`currency`、`recurring_interval`（`SUBSCRIPTION_RECURRING_INTERVALS`）、`recurring_interval_count`、`current_period_end`、`cancel_at_period_end`、`started_at`、`ended_at`、`changed_at`          |
 
-- `id`、`customer_id`、`product_id`、`subscription_id`、`checkout_id` は Polar の ID で、Polar からコピーする列はすべて Polar のフィールド名を使います。Polar のイベントは順不同で届くことがあるため、`subscription_id` には外部キーがありません。`checkout_id` は注文を作成したチェックアウトで、お支払いページはこれを使って、あるチェックアウトの注文が届いたかどうかを判断します。チェックアウトから作成されていない注文と、この列ができる前にコピーされた注文では空です。
+- `id`、`customer_id`、`product_id`、`subscription_id`、`checkout_id` は Polar の ID で、Polar からコピーする列はすべて Polar のフィールド名を使います。Polar のイベントは順不同で届くことがあるため、`subscription_id` には外部キーがありません。`checkout_id` は注文を作成した決済セッションで、お支払いページはこれを使って、ある決済の注文が届いたかどうかを判断します。決済セッションから作成されていない注文と、この列ができる前にコピーされた注文では空です。
 - `user_id` はアカウントを紐付け、アカウントを持たない顧客では空のままです。アカウントを削除しても、その注文とサブスクリプションは残り、`user_id` が空になります（`ON DELETE SET NULL`）。
-- 金額は、Polar が送るとおり通貨の最小単位で表します。`description` は Polar が請求書に記載した注文の購入内容、`product_name` は Polar が最後に伝えたサブスクリプションの商品名です。
+- 金額は、Polar が送るとおり通貨の最小単位で表します。`description` は Polar が請求書に記載した注文の購入内容、`product_name` は Polar が最後に伝えたサブスクリプションの製品名です。
 - `discount_id`、`discount_code`、`discount_name` は Polar が適用した割引で、注文の `discount_id` とその `discount` から取ります。`discount_amount` はその割引が小計から差し引いた額です。`billing_country` は注文の請求先住所の国で、ISO 3166-1 alpha-2 のコードです。割引や請求先住所のない注文では空になり、`discount_amount` が空になるのは、これらの列ができる前にコピーされた注文だけです（[注文と顧客](/docs/features/orders#discounts-and-billing-countries-of-older-orders)を参照）。
 - `placed_at` は Polar が注文を作成した時刻です。`changed_at` は行が保持している Polar のレコードのバージョンで、Polar の `modified_at`、一度も変更されていないレコードでは Polar の `created_at` です。行自身の `created_at` と `updated_at` は、D1 が行を書き込んだ時刻を記録します。
 - インデックスは、これらのコピーの用途である一覧を支えます。`order_user_placed_at_idx` はアカウントの注文を、`order_status_placed_at_idx` はあるステータスの注文を、いずれも注文された日時の順に、`subscription_user_status_idx` はアカウントのサブスクリプションをステータス別に、`subscription_status_current_period_end_idx` はあるステータスのサブスクリプションを期間の終了日時の順に引きます。
@@ -98,33 +98,33 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 | イベント                                                         | ユースケース                                                                        |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `order.created`, `order.updated`, `order.paid`, `order.refunded` | `src/modules/order/use-cases/record-order.ts` の `recordOrder`                      |
-| `subscription.created`, `subscription.updated`                   | `src/modules/subscription/use-cases/record-subscription.ts` の `recordSubscription` |
+| `order.created`、`order.updated`、`order.paid`、`order.refunded` | `src/modules/order/use-cases/record-order.ts` の `recordOrder`                      |
+| `subscription.created`、`subscription.updated`                   | `src/modules/subscription/use-cases/record-subscription.ts` の `recordSubscription` |
 
 - 各ユースケースは Polar のレコード（`models.Order` または `models.Subscription`）を受け取り、1 つの文で書き込みます。Polar の ID で行を挿入し、行がすでにある場合は、保存されている `changed_at` がレコードのものより後でないときだけ更新します。新しいバージョンは反映され、遅れて届いた古いバージョンは何も変えず、2 回届いた同じバージョンは同じ値で書き直されます。同じ `modified_at` を持つ 2 つの異なる状態では、最後に書き込まれたほうが、Polar がレコードを再び変更するまで残ります。
 - `recordOrder` は割引と請求先の国を `polarOrderTerms` から、`subtotal_amount`、`net_amount`、`refunded_tax_amount` を `polarOrderAmounts` から取得し（どちらも `src/modules/order/order.polar.ts`）、`scripts/backfill-order-terms.ts` と `scripts/backfill-order-amounts.ts` も同じものを使います。請求先住所のない後のバージョンは、すでにコピーされた国を保ちます。
-- 同じ文が、`src/integrations/polar/polar.customers.ts` の `polarCustomerAccount` で `user_id` を埋めます。これは ID が顧客の `external_id` と一致するアカウントで、`external_id` は `createCheckout` がすべてのチェックアウトに設定します（[チェックアウト](#checkout)）。顧客に `external_id` がない場合や、その ID のアカウントがない場合（アカウントが削除された場合など）は空のままです。
+- 同じ文が、`src/integrations/polar/polar.customers.ts` の `polarCustomerAccount` で `user_id` を埋めます。これは ID が顧客の `external_id` と一致するアカウントで、`external_id` は `createCheckout` がすべての決済セッションに設定します（[決済の開始](#checkout)）。顧客に `external_id` がない場合や、その ID のアカウントがない場合（アカウントが削除された場合など）は空のままです。
 - ライセンスも `order.paid` と `order.refunded` を処理します。コピーもこれらを受け取るため、Polar がそれらについて `order.updated` も送るかどうかに関係なく、支払いと返金を保持します。`handlePolarEvent` は両方のハンドラーを同時に実行します。コピーが失敗すると配信は 500 を返し、Polar の再試行は両方の書き込みを繰り返しますが、どちらかがすでに書き込んだ内容は変わりません。
 - 管理ダッシュボードは注文のコピーを読み取り、ライセンスのない支払い済みのライセンス注文を一覧表示し（[ライセンス](/docs/features/licences#orders-that-match-no-account)を参照）、売上を集計します（[ダッシュボードの売上](#revenue-on-the-dashboard)を参照）。お支払いページは、アカウント自身の注文とサブスクリプションを一覧表示します（[お支払いページ](#billing-page)を参照）。
 
 ## お支払いページ [#billing-page]
 
-`/app/billing`（`src/routes/app.billing.tsx`、顧客向けアプリのサイドバーの **お支払い**）は、サインイン中のアカウントが購入したものを表示します。D1 のコピーを読み取るため、Polar に問い合わせることなく読み込まれます。
+`/app/billing`（`src/routes/app.billing.tsx`、顧客アプリのサイドバーの **お支払い**）は、ログイン中のアカウントが購入したものを表示します。D1 のコピーを読み取るため、Polar に問い合わせることなく読み込まれます。
 
-- `BillingSubscriptions` は `getCurrentSubscriptions`（`src/modules/subscription/use-cases/get-current-subscriptions.ts`）を読み取り、各サブスクリプションを商品、期間ごとの価格、ステータス、更新日または終了日とともに表示します。サブスクリプションのないアカウントにはカードが表示されません。
+- `BillingSubscriptions` は `getCurrentSubscriptions`（`src/modules/subscription/use-cases/get-current-subscriptions.ts`）を読み取り、各サブスクリプションを製品、期間ごとの価格、ステータス、更新日または終了日とともに表示します。サブスクリプションのないアカウントにはカードが表示されません。
 - `BillingOrders` は `getCurrentOrders`（`src/modules/order/use-cases/get-current-orders.ts`）を読み取り、各注文を新しい順に、購入した内容、注文日、請求書番号、合計、返金額、ステータスとともに表示します。`REVENUE_ORDER_STATUSES` に含まれる注文には **請求書** ボタンがあります。
 - `InvoiceButton` は `getCurrentOrderInvoice`（`get-current-order-invoice.ts`）に注文の請求書を求めます。この関数は Polar から最新の注文を読み取り、Polar が請求書を発行済みであればそのアドレスを返して、ブラウザーがそれを開きます。発行されるまでは、カスタマーポータルで請求書をリクエストできることをボタンが伝えます。
 - **お支払いの管理**（`ManageBillingButton`）はカスタマーポータルを開きます（[カスタマーポータル](#customer-portal)）。このボタンが表示されるのは、アカウントが何かを購入し、かつアドレスが確認された後です。購入していないアカウントには、Polar 上の顧客が存在しないためです。
 
-3 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理コンソールではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。
+3 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。
 
-`CheckoutButton` は `/app/billing?checkoutId=…` に戻ります。このページは `checkoutId` だけを残す（`order.zod.ts` の `checkoutSearchSchema` と `onlyDeclaredSearch`）ため、Polar のチェックアウトページが付け加える `customer_session_token` がアドレスに残ることはありません。`CheckoutConfirmation`（`custom/billing/checkout-confirmation.tsx`）は支払いを受け付けたことを伝え、そのチェックアウトを `checkout_id` に持つ支払い済みの注文が現れるまで、<RepositoryFact name="checkoutConfirmationPollSeconds" unit="second" />ごとに注文を再取得します（`CHECKOUT_CONFIRMATION_POLL_MS`）。注文が現れると購入者にお礼を伝え、サブスクリプションも再取得します。サブスクリプションのチェックアウトは、サブスクリプションも作成するためです。<RepositoryFact name="checkoutConfirmationTimeoutSeconds" unit="second" />（`CHECKOUT_CONFIRMATION_TIMEOUT_MS`）たっても注文が届かない場合は再取得をやめ、サポートのメールアドレス、問い合わせ用のチェックアウト ID、**もう一度確認** ボタンを表示します。
+`CheckoutButton` は `/app/billing?checkoutId=…` に戻ります。このページは `checkoutId` だけを残す（`order.zod.ts` の `checkoutSearchSchema` と `onlyDeclaredSearch`）ため、Polar の決済画面が付け加える `customer_session_token` がアドレスに残ることはありません。`CheckoutConfirmation`（`custom/billing/checkout-confirmation.tsx`）は支払いを受け付けたことを伝え、その決済セッションを `checkout_id` に持つ支払い済みの注文が現れるまで、<RepositoryFact name="checkoutConfirmationPollSeconds" unit="second" /> ごとに注文を再取得します（`CHECKOUT_CONFIRMATION_POLL_MS`）。注文が現れると購入者にお礼を伝え、サブスクリプションも再取得します。サブスクリプションの決済では、サブスクリプションも作成されるためです。<RepositoryFact name="checkoutConfirmationTimeoutSeconds" unit="second" />（`CHECKOUT_CONFIRMATION_TIMEOUT_MS`）たっても注文が届かない場合は再取得をやめ、サポートのメールアドレス、問い合わせ用の決済番号（決済セッションの ID）、**もう一度確認** ボタンを表示します。
 
 `AppBillingPending`（`custom/billing/billing-pending.tsx`）はこのページのスケルトンです。`checkoutSearchSchema` で検索パラメーターを読み取り、キャッシュ済みの注文とサブスクリプションを読み取って、確認のパネル、読み込み済みの注文とサブスクリプションごとの行、ポータルのボタンを描画します。
 
 ## カスタマーポータル [#customer-portal]
 
-`ROUTES.API.AUTH.CUSTOMER_PORTAL`（`/api/auth/customer/portal`）は、サインイン中のアカウントの Polar カスタマーセッションを作成し、そのポータルのアドレスを返します。顧客はポータルで支払い方法と請求先情報を更新し、請求書をダウンロードし、サブスクリプションを変更または解約します。このエンドポイントは JSON を返すため、通常のリンクではポータルではなくその JSON が表示されてしまいます。そこでお支払いページの **お支払いの管理** は Better Auth クライアント（`authClient.$fetch`）でエンドポイントを呼び出し、クライアントのリダイレクトプラグインがブラウザーをそのアドレスへ移動させます。`/app/license` のライセンスカードは、お支払いページにリンクしています。
+`ROUTES.API.AUTH.CUSTOMER_PORTAL`（`/api/auth/customer/portal`）は、ログイン中のアカウントの Polar カスタマーセッションを作成し、そのポータルのアドレスを返します。顧客はポータルで支払い方法と請求先情報を更新し、請求書をダウンロードし、サブスクリプションを変更または解約します。このエンドポイントは JSON を返すため、通常のリンクではポータルではなくその JSON が表示されてしまいます。そこでお支払いページの **お支払いの管理** は Better Auth クライアント（`authClient.$fetch`）でエンドポイントを呼び出し、クライアントのリダイレクトプラグインがブラウザーをそのアドレスへ移動させます。`/app/license` のライセンスカードは、お支払いページにリンクしています。
 
 ## ダッシュボードの売上 [#revenue-on-the-dashboard]
 
@@ -134,5 +134,5 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 - ライセンスの購入、ライセンスの Webhook、顧客向け画面については[ライセンス](/docs/features/licences)
 - Polar での設定と `polar:verify` については [Polar の設定](/docs/getting-started/polar-setup)
-- 購入の前後の画面については[顧客アプリ](/docs/features/customer-app)
+- 決済の前後の画面については[顧客アプリ](/docs/features/customer-app)
 - [環境変数](/docs/getting-started/environment-variables)

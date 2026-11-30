@@ -1,23 +1,23 @@
 ---
 title: "TanStack Table"
-description: "TanStack Table v9 derrière l'unique DataGrid : les fonctionnalités qu'il enregistre, ses fonctions de filtre et les métadonnées de colonne que lit la grille."
+description: "TanStack Table v9 derrière l’unique DataGrid : les fonctionnalités qu’il enregistre, ses fonctions de filtre et les métadonnées de colonne que lit la grille."
 metaDescription: "TanStack Table v9 derrière l’unique DataGrid : les fonctionnalités qu’il enregistre, ses fonctions de filtre et les métadonnées de colonne de la grille."
 ---
 
-Chaque nouveau tableau est rendu par `DataGrid` dans `src/presentation/components/custom/data-grid.tsx` ([Grille de données](/docs/ui/data-grid)). La configuration TanStack Table v9 sur laquelle il repose se trouve dans `src/integrations/tanstack-table/` :
+Chaque nouveau tableau est rendu par `DataGrid` dans `src/presentation/components/custom/data-grid.tsx` ([Grille de données](/docs/ui/data-grid)). La configuration TanStack Table v9 sur laquelle il repose se trouve dans `src/integrations/tanstack-table/` :
 
 | Fichier             | Contenu                                                                                                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `table.features.ts` | `dataGridFeatures`, le registre `tableFeatures` ; les types de filtre et leurs fonctions de filtre ; les valeurs de densité et d'épinglage ; le `ColumnMeta` que lit la grille                   |
-| `table.columns.ts`  | Les utilitaires de colonne : la visibilité et l'épinglage par défaut tirés de `meta`, le libellé de la colonne, les décalages fixes des colonnes épinglées, le réordonnancement et la valeur CSV |
+| `table.features.ts` | `dataGridFeatures`, le registre `tableFeatures` ; les types de filtre et leurs fonctions de filtre ; les valeurs de densité et d’épinglage ; le `ColumnMeta` que lit la grille                   |
+| `table.columns.ts`  | Les utilitaires de colonne : la visibilité et l’épinglage par défaut tirés de `meta`, le libellé de la colonne, les décalages fixes des colonnes épinglées, le réordonnancement et la valeur CSV |
 
 ## Fonctionnalités
 
-`dataGridFeatures` enregistre le filtrage, l'ordre, l'épinglage, le dimensionnement, le redimensionnement et la visibilité des colonnes, le filtre global, la pagination, la sélection de lignes et le tri, avec les modèles de lignes filtré, trié et paginé. Une grille avec `query` définit `manualFiltering`, `manualPagination` et `manualSorting`, si bien que ces modèles de lignes ne s'exécutent que pour une grille avec `data`.
+`dataGridFeatures` enregistre le filtrage, l’ordre, l’épinglage, le dimensionnement, le redimensionnement et la visibilité des colonnes, le filtre global, la pagination, la sélection de lignes et le tri, avec les modèles de lignes filtré, trié et paginé. Une grille avec `query` définit `manualFiltering`, `manualPagination` et `manualSorting`, si bien que ces modèles de lignes ne s’exécutent que pour une grille avec `data`.
 
 ## Fonctions de filtre
 
-Chaque type de filtre correspond à une fonction enregistrée dans `DATA_GRID_FILTER_FNS`, que la grille attribue à chaque colonne qui déclare `meta.filter` :
+Chaque type de filtre correspond à une fonction enregistrée dans `DATA_GRID_FILTER_FNS`, que la grille attribue à chaque colonne qui déclare `meta.filter` :
 
 | Type          | Fonction         |
 | ------------- | ---------------- |
@@ -27,11 +27,11 @@ Chaque type de filtre correspond à une fonction enregistrée dans `DATA_GRID_FI
 | `numberRange` | `numberInRange`  |
 | `dateRange`   | `dateInRange`    |
 
-`numberInRange` et `dateInRange` sont construites avec `constructFilterFn` pour les valeurs `{ min?, max? }` et `{ from?, to? }` qu'écrivent les éditeurs de la grille, et ignorent une plage qui n'a aucune borne. Les mêmes formes sont `numberRangeField` et `dateRangeField` dans `src/modules/_core/utils/zod-fields.ts`, qu'utilise le schéma Zod d'un module pour lire la demande de la grille.
+`numberInRange` et `dateInRange` sont construites avec `constructFilterFn` pour les valeurs `{ min?, max? }` et `{ from?, to? }` qu’écrivent les éditeurs de la grille, et ignorent une plage qui n’a aucune borne. Les mêmes formes sont `numberRangeField` et `dateRangeField` dans `src/modules/_core/utils/zod-fields.ts`, qu’utilise le schéma Zod d’un module pour lire la demande de la grille.
 
 ## État
 
-La grille contrôle chaque partie de l'état qu'elle utilise. La pagination, le tri, les filtres de colonne, la recherche et la sélection vivent dans l'état du composant et reviennent à la première page et à une sélection vide quand la recherche, un filtre, le tri ou la page changent. La visibilité, l'ordre, l'épinglage et le dimensionnement des colonnes, avec la densité et la taille de page, viennent de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), qui les lit et les écrit dans `localStorage` via `useSyncExternalStore` et rend les valeurs par défaut sur le serveur.
+La grille contrôle chaque partie de l’état qu’elle utilise. La pagination, le tri, les filtres de colonne, la recherche et la sélection vivent dans l’état du composant et reviennent à la première page et à une sélection vide quand la recherche, un filtre, le tri ou la page changent. La visibilité, l’ordre, l’épinglage et le dimensionnement des colonnes, avec la densité et la taille de page, viennent de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), qui les lit et les écrit dans `localStorage` via `useSyncExternalStore` et rend les valeurs par défaut sur le serveur.
 
 ## Pages associées
 

@@ -84,7 +84,7 @@ Um separador ou um travessão nunca começa uma linha, e o francês coloca um es
 
 Um número fica na linha da palavra que vem depois dele, e uma abreviação em maiúsculas na linha do seu número, como em ISO 20022. A mesma verificação falha com um espaço comum depois de um número no texto, de um argumento formatado como número, como `{count, number}`, ou do `#` de um plural, e entre uma abreviação dessas e o seu número. Por isso, um argumento que contém um número é declarado como número, por exemplo `{days, number}`.
 
-`scripts/check-content.ts` aplica esses sinais a todos os posts do blog, fora do código e das linhas separadoras das tabelas, e lê uma quebra de linha como um espaço, porque a página a exibe assim; a regra dos números vale só para as mensagens. As páginas da documentação e as entradas do changelog ficam de fora até que o texto delas seja revisado, então algumas ainda colocam um espaço comum antes desses sinais.
+`scripts/check-content.ts` aplica esses sinais a todas as páginas da documentação e a todos os posts do blog, fora do código e das linhas separadoras das tabelas, e lê uma quebra de linha como um espaço, porque a página a exibe assim; a regra dos números vale só para as mensagens. As entradas do changelog ficam de fora até que o texto delas seja revisado, então algumas ainda colocam um espaço comum antes desses sinais.
 
 Os componentes seguem a mesma regra. Um separador entre os itens de uma linha pertence ao item anterior, então uma linha que quebra termina com o separador em vez de começar a seguinte com ele. As condições da seção de fechamento e os dados de um post do blog o desenham com `after:content-['·'_/_'']`, que os leitores de tela ignoram, e o omitem depois do último item; o texto montado no código usa `TEXT_SEPARATOR` de `src/data/typography.ts`. O código inline só quebra num espaço ou depois de uma barra: `InlineCode` em `src/presentation/components/custom/inline-code.tsx` mantém numa linha cada parte com hífen, a não ser que ela seja mais longa que a linha. Ele exibe o código inline das páginas da documentação e dos posts do blog, os valores de `<RepositoryFact>` e o comando init da landing page, que por isso só quebra entre os seus argumentos.
 
@@ -125,7 +125,7 @@ Toda página em `content/docs`, todo post em `content/blog` e toda entrada do ch
 - a tradução de um post do blog tem um `date` ou `updated` diferente do post em inglês;
 - sobra no texto uma marca de tradução automática;
 - uma tradução se dirige ao leitor de uma forma que o locale dela não usa (veja [Uma só forma de tratamento](#one-form-of-address));
-- um post do blog coloca um espaço comum onde o locale dele exige um espaço inseparável (veja [Espaços inseparáveis](#no-break-spaces));
+- uma página da documentação ou um post do blog coloca um espaço comum onde o locale exige um espaço inseparável (veja [Espaços inseparáveis](#no-break-spaces));
 - uma URL solta encosta sem espaço no texto seguinte, como acontece em japonês antes de um parêntese ou de um ponto de largura total, então o link dela levaria esse texto junto;
 - um bloco de código com um caminho do repositório como título, como `title="src/integrations/better-auth/auth.access.ts"`, não é um trecho desse arquivo;
 - uma página da documentação cita um host local ou um subdomínio de `APP_DOMAIN` que `appHostsForMode` não permite em nenhum modo de build;

@@ -7,7 +7,7 @@ description: "Typowe błędy podczas pracy nad kodem, testowania i wdrażania or
 
 **`no such table` w `bun run dev`.** Na lokalnej bazie deweloperskiej nie uruchomiono migracji. Uruchom `bun run db:migrate:local` albo `bun run db:reset:local` i `bun run db:seed:local`, aby dostać nową bazę wypełnioną danymi początkowymi.
 
-**`no such table` w testach Playwright.** Testy przeglądarkowe używają własnej lokalnej bazy danych. Uruchom `bun run db:reset:test` albo pozwól Playwrightowi samemu uruchomić aplikację – wtedy wykona to polecenie.
+**`no such table` w testach Playwright.** Testy przeglądarkowe używają własnej lokalnej bazy danych. Uruchom `bun run db:reset:test` albo pozwól Playwrightowi samemu uruchomić aplikację – wtedy wykona to polecenie.
 
 **Tabele w Vitest są nieaktualne.** Mock D1 przy starcie stosuje każdy plik SQL z `src/integrations/drizzle-orm/migrations`. Po zmianie schematu wygeneruj migrację poleceniem `bun run db:generate`.
 

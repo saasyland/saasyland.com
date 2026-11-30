@@ -1,16 +1,16 @@
 ---
 title: "Panel de administración"
-description: "La estructura de /admin y el panel: contadores, ingresos, nuevos usuarios, progreso de los cursos, licencias por paquete, pedidos de licencia pagados sin licencia y los usuarios más recientes, todo leído de D1, y la regla de lint que mantiene los datos de demostración fuera de la administración."
-metaDescription: "La estructura de /admin y el panel: contadores, ingresos, altas, progreso de los cursos, licencias por paquete y pedidos pagados sin cuenta, todo desde D1."
+description: "La estructura de /admin y su panel de control: contadores, ingresos, nuevos usuarios, progreso de los cursos, licencias por paquete, pedidos de licencia pagados sin licencia y los usuarios más recientes, todo leído de D1, y la regla de lint que mantiene los datos de demostración fuera de la consola de administración."
+metaDescription: "El panel de control de /admin: contadores, ingresos, altas, progreso de los cursos, licencias por paquete y pedidos pagados sin cuenta, todo leído de D1."
 ---
 
-## Estructura de administración [#admin-shell]
+## Estructura de la consola de administración [#admin-shell]
 
-`src/routes/admin.tsx` protege todas las páginas de administración con `requireAdmin` y precarga los espacios de nombres compartidos. El layout muestra:
+`src/routes/admin.tsx` protege todas las páginas de administración con `requireAdmin` y precarga los espacios de nombres compartidos de la consola. El layout muestra:
 
-- `AdminSidebar`, construida a partir de `ADMIN_NAVIGATION` en `src/data/navigation.ts`, que agrupa las entradas que aportan las [funcionalidades](/docs/conventions/testing#tests-follow-the-features), cada una con su icono: Resumen (Panel de control), Catálogo (Productos), Ventas (Pedidos), Contenido (Cursos) y Administración (Gestión de usuarios, Ajustes). Cada entrada abre una pantalla que funciona; una pantalla sin una fuente de datos real no tiene ruta, ni entrada en el menú, ni entrada en la paleta (consulta [Solo datos reales](#real-data-only)). La entrada de la página en pantalla lleva `aria-current="page"` y una barra de acento. El botón junto a las migas de pan pliega la barra lateral a sus iconos, cada uno nombrado en un tooltip, y en el móvil la abre como panel.
+- `AdminSidebar`, construida a partir de `ADMIN_NAVIGATION` en `src/data/navigation.ts`, que agrupa las entradas que aportan las [funcionalidades](/docs/conventions/testing#tests-follow-the-features), cada una con su icono: Resumen (Panel de control), Catálogo (Productos), Ventas (Pedidos), Contenido (Cursos) y Administración (Gestión de usuarios, Ajustes). Cada entrada abre una pantalla que funciona; una pantalla sin una fuente de datos real no tiene ruta, ni entrada en el menú, ni entrada en la paleta (consulta [Solo datos reales](#real-data-only)). La entrada de la página en pantalla lleva `aria-current="page"` y una barra de acento. El botón junto a las migas de pan pliega la barra lateral a sus iconos, cada uno con su nombre en un tooltip, y en el móvil la abre como panel.
 - `AdminBreadcrumbs` y el botón de búsqueda de `AdminCommandPalette` en la barra superior.
-- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) en la parte superior de cada página de administración: el título, una descripción, las acciones de la página a la derecha, un enlace opcional para volver sobre el título y pestañas opcionales debajo, cerrado por una línea. `AdminPageHeaderPending` dibuja la misma forma en el `pendingComponent` de cada página.
+- `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) en la parte superior de cada página de administración: el título, una descripción, las acciones de la página a la derecha, un enlace opcional para volver sobre el título y pestañas opcionales debajo, todo ello cerrado por una línea. `AdminPageHeaderPending` dibuja la misma forma en el `pendingComponent` de cada página.
 - El widget de usuario al pie de la barra lateral, con un enlace a los ajustes y `SignOutButton`.
 - El logotipo de la parte superior de la barra lateral, que enlaza con la página de inicio.
 
@@ -32,23 +32,23 @@ metaDescription: "La estructura de /admin y el panel: contadores, ingresos, alta
 
 Cada búsqueda es una función de servidor tras `authorized(...)`, y la paleta omite las búsquedas que los permisos del rol no conceden, así que nunca pide registros que la cuenta no puede leer. Las flechas recorren los resultados, Intro abre uno, Escape vacía la búsqueda y después cierra la paleta, y una región en vivo avisa a un lector de pantalla de cuándo la paleta está buscando y de cuántos resultados ha encontrado.
 
-## Panel [#dashboard]
+## Panel de control [#dashboard]
 
 `/admin` (`src/routes/admin.index.tsx`) precarga `getUsersQuery` y, mediante su `prefetch`, la consulta de cada estadística y de cada panel, y compone los widgets de `src/presentation/components/custom/admin/dashboard` con los paneles que añaden las funcionalidades:
 
 - `DashboardActions`: un enlace por cada entrada de `ADMIN_DASHBOARD_ACTIONS` en `src/data/navigation.ts`, en su orden, con la etiqueta del mensaje que nombra su `label`: **Pedidos** y **Clientes**, cuyas páginas pertenecen a la funcionalidad de pagos (consulta [Pedidos y clientes](/docs/features/orders)).
 - `DashboardStats`: las estadísticas de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` declara en el orden de la tabla siguiente, cada una con su `icon`, la clave completa de su `label` en el `dashboard.<feature>.json` de su funcionalidad, un `prefetch` que ejecuta el loader y un hook `useValue` que lee el número, con el formato del idioma de la página. Una estadística con `to` enlaza toda su tarjeta a la página que lista lo que cuenta.
-- `DashboardPanels`: los paneles de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` declara en su orden, cada uno con el esqueleto del archivo `-pending.tsx` del panel, que `AdminDashboardPending` muestra para él, y un `prefetch` que ejecuta el loader. `panels.tsx` asigna a la `key` de cada entrada su panel, y su tipo exige un panel para cada clave. La página importa los propios paneles, así que sus botones, pestañas y tablas se cargan con el código del panel de administración, antes de que la página se hidrate, y un clic en un panel funciona desde el primer momento; solo el dibujo de un gráfico, `TimeSeriesBars`, se carga en un chunk propio, que el loader precarga (consulta [Rendimiento](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
+- `DashboardPanels`: los paneles de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` declara en su orden, cada uno con el esqueleto del archivo `-pending.tsx` del panel, que `AdminDashboardPending` muestra para él, y un `prefetch` que ejecuta el loader. `panels.tsx` asigna a la `key` de cada entrada su panel, y su tipo exige un panel para cada clave. La página importa los propios paneles, así que sus botones, pestañas y tablas se cargan con el código del propio panel de control, antes de que la página se hidrate, y un clic en un panel funciona desde el primer momento; solo el dibujo de un gráfico, `TimeSeriesBars`, se carga en un chunk propio, que el loader precarga (consulta [Rendimiento](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - Una tarjeta de usuarios: las cuentas más recientes primero, <RepositoryFact name="adminPreviewPageSize" /> filas por página, con una búsqueda y unos filtros que el servidor aplica a todas las cuentas. Cada nombre enlaza al perfil del usuario, donde están las acciones.
 
-| Estadística                                  | Funcionalidad | Origen                                                                                                                  |
-| -------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Usuarios registrados                         | `auth`        | `total` de `getUsersQuery`: todas las filas de `user`                                                                   |
-| Productos en catálogo                        | `products`    | `products` de `polarProductsQuery`: todos los productos de la organización de Polar, ninguno mientras Polar no responda |
-| Verificación de correo electrónico pendiente | `auth`        | `pendingVerification` de `getUsersQuery`: cuentas ni verificadas ni bloqueadas                                          |
-| Alumnos                                      | `courses`     | `learners` de `courseProgressQuery`: cuentas con progreso guardado en una lección publicada                             |
-| Vídeos                                       | `courses`     | `total` de `getVideosQuery`: todas las filas de `video`; enlaza a los cursos, donde cada lección tiene su vídeo         |
-| Suscriptores del boletín                     | `newsletter`  | `newsletterSubscribersQuery`: filas de `newsletter_subscriber` cuyo estado es `subscribed`                              |
+| Estadística              | Funcionalidad | Origen                                                                                                                  |
+| ------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Usuarios registrados     | `auth`        | `total` de `getUsersQuery`: todas las filas de `user`                                                                   |
+| Productos en catálogo    | `products`    | `products` de `polarProductsQuery`: todos los productos de la organización de Polar, ninguno mientras Polar no responda |
+| Correo sin verificar     | `auth`        | `pendingVerification` de `getUsersQuery`: cuentas ni verificadas ni bloqueadas                                          |
+| Alumnos                  | `courses`     | `learners` de `courseProgressQuery`: cuentas con progreso guardado en una lección publicada                             |
+| Vídeos                   | `courses`     | `total` de `getVideosQuery`: todas las filas de `video`; enlaza a los cursos, donde cada lección tiene su vídeo         |
+| Suscriptores del boletín | `newsletter`  | `newsletterSubscribersQuery`: filas de `newsletter_subscriber` cuyo estado es `subscribed`                              |
 
 | Panel                        | Funcionalidad | Origen                                                                                                                                       |
 | ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ Cada panel guarda su periodo en el estado del componente. `RangePicker` lo cambi
 
 ### Progreso de los cursos [#course-progress]
 
-`getCourseProgress` (`course: ["read"]`) enumera todos los cursos en el orden de la administración (`position`) con sus lecciones publicadas, las cuentas que guardaron progreso en alguna de ellas, las cuentas que las completaron todas y el total de lecciones completadas. El progreso en lecciones en borrador no se cuenta, y se incluyen todas las cuentas, también las de los administradores. `learners`, el número de cuentas con progreso guardado en cualquier curso, es la estadística **Alumnos**. El panel enumera los cursos en un `DataGrid` (`useCourseProgressColumns` en `course-progress-columns.tsx`) que filtra por curso y por cada uno de los recuentos, o indica que todavía no hay ningún curso.
+`getCourseProgress` (`course: ["read"]`) enumera todos los cursos en el orden que se fija en la consola (`position`) con sus lecciones publicadas, las cuentas que guardaron progreso en alguna de ellas, las cuentas que las completaron todas y el total de lecciones completadas. El progreso en lecciones en borrador no se cuenta, y se incluyen todas las cuentas, también las de los administradores. `learners`, el número de cuentas con progreso guardado en cualquier curso, es la estadística **Alumnos**. El panel enumera los cursos en un `DataGrid` (`useCourseProgressColumns` en `course-progress-columns.tsx`) que filtra por curso y por cada uno de los recuentos, o indica que todavía no hay ningún curso.
 
 ### Licencias por paquete [#licences-by-tier]
 
@@ -110,13 +110,13 @@ La cuadrícula pide cada página al servidor, como la lista de `/admin/users`: `
 
 ## Solo datos reales [#real-data-only]
 
-Cada cifra y cada fila que muestra la administración se lee de D1 mediante el caso de uso de un módulo protegido por `authorized(...)`. La regla de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
+Cada cifra y cada fila que muestra la consola de administración se lee de D1 mediante el caso de uso de un módulo protegido por `authorized(...)`. La regla de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
 
 - una lista de dos o más números, que es una serie escrita a mano;
 - una lista de dos o más registros que llevan un número, aparte de su posición de orden (`order`);
 - una dirección de correo electrónico, una fecha ISO o un trazado SVG dibujado a partir de números;
 - una constante cuyo nombre alude a datos de demostración, de relleno, falsos, lorem, simulados o de muestra (demo, dummy, fake, lorem, mock o sample), o una constante en mayúsculas que nombra un marcador de posición;
-- una estadística del panel cuyo `useValue` no lee ninguna consulta con `useSuspenseQuery` ni `useQuery`.
+- una estadística del panel de control cuyo `useValue` no lee ninguna consulta con `useSuspenseQuery` ni `useQuery`.
 
 Las pruebas construyen sus propias filas, así que la regla está desactivada para ellas. `src/__test__/admin-data-lint-plugin.test.ts` enumera lo que acepta y lo que rechaza. Una pantalla cuyos datos aún no tienen origen no se construye hasta que ese origen existe.
 

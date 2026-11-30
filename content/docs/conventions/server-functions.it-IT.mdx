@@ -1,7 +1,7 @@
 ---
 title: "Server function ed errori"
-description: "L'unica forma di una server function: middleware, validazione dell'input tramite l'interfaccia del modulo, permessi, proprietà dei dati, codici di errore e valori restituiti."
-metaDescription: "Com'è fatta ogni server function: middleware, validazione con l'interfaccia del modulo, permessi, proprietà dei dati, codici di errore e valori restituiti."
+description: "L’unica forma di una server function: middleware, validazione dell’input tramite l’interfaccia del modulo, permessi, proprietà dei dati, codici di errore e valori restituiti."
+metaDescription: "Com’è fatta ogni server function: middleware, validazione con l’interfaccia del modulo, permessi, proprietà dei dati, codici di errore e valori restituiti."
 ---
 
 Ogni operazione che il browser può chiamare è una server function di TanStack Start costruita con `createServerFn`. Una server function è un endpoint esposto su internet, quindi si occupa da sé di autorizzazione e validazione; una guard della route decide solo cosa viene mostrato a un visitatore.
@@ -31,10 +31,10 @@ export const updateCourseMutation = mutationOptions({
 })
 ```
 
-La catena segue sempre quest'ordine:
+La catena segue sempre quest’ordine:
 
 1. `createServerFn({ method: "GET" })` per le letture, `{ method: "POST" }` per tutto ciò che scrive.
-2. `.middleware([...])` con il middleware di cui l'operazione ha bisogno, descritto più avanti.
+2. `.middleware([...])` con il middleware di cui l’operazione ha bisogno, descritto più avanti.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` quando la funzione riceve un input. Il parametro è tipizzato tramite l'[interfaccia del modulo](/docs/conventions/modules), e lo schema è lo stesso con cui valida il form.
 4. `.handler(async ({ context, data }) => ...)`.
 
@@ -47,12 +47,12 @@ Tutti e tre provengono da `src/integrations/better-auth/auth.middleware.ts`.
 | Middleware                                   | Da usare per                                                                  | Aggiunge a `context`      |
 | -------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- |
 | `withRequest`                                | Letture pubbliche, come `getCatalogue` e `getCourse`                          | `requestHeaders`          |
-| `authorized()`                               | Tutto ciò che richiede un utente che ha effettuato l'accesso                  | `requestHeaders` e `auth` |
+| `authorized()`                               | Tutto ciò che richiede un utente che ha effettuato l’accesso                  | `requestHeaders` e `auth` |
 | `authorized({ course: ["update"] })`         | Tutto ciò che richiede un permesso                                            | `requestHeaders` e `auth` |
 | `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Operazioni che inviano email o cambiano le credenziali, come la registrazione | `requestHeaders`          |
 | `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Operazioni pubbliche che riscattano un token ricevuto tramite un link         | `requestHeaders`          |
 
-Un'operazione sensibile di un utente che ha effettuato l'accesso li combina entrambi: `change-password.ts` usa `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. Il `kind` indica l'operazione in kebab-case e fa da chiave al suo contatore.
+Un’operazione sensibile di un utente che ha effettuato l’accesso li combina entrambi: `change-password.ts` usa `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. Il `kind` indica l’operazione in kebab-case e fa da chiave al suo contatore.
 
 `authorized` e `withRateLimit` eseguono prima `withRequest`, quindi ogni server function riceve la stessa gestione degli errori.
 
@@ -67,13 +67,13 @@ export const ROLES = {
 }
 ```
 
-- Una nuova risorsa aggiunge la sua dichiarazione ad `APP_STATEMENTS`, al suo posto nell'ordine, e una persona revisiona la modifica (vedi [Ruoli e permessi](/docs/guides/roles-and-permissions)).
-- Le server function passano la dichiarazione ad `authorized`. Il resto del codice server controlla `hasPermission({ permission, role })` direttamente, come fa `resolveViewer` in `lesson.viewer.ts` per l'accesso dello staff. Non esiste alcun wrapper attorno, come `canEditCourses()`.
+- Una nuova risorsa aggiunge la sua dichiarazione ad `APP_STATEMENTS`, al suo posto nell’ordine, e una persona revisiona la modifica (vedi [Ruoli e permessi](/docs/guides/roles-and-permissions)).
+- Le server function passano la dichiarazione ad `authorized`. Il resto del codice server controlla `hasPermission({ permission, role })` direttamente, come fa `resolveViewer` in `lesson.viewer.ts` per l’accesso dello staff. Non esiste alcun wrapper attorno, come `canEditCourses()`.
 - Il permesso che una server function controlla è elencato nella [matrice dei permessi](/docs/reference/permissions).
 
 ## Proprietà dei dati
 
-Un'operazione sui dati del chiamante legge l'utente dalla sessione, mai dall'input. `save-lesson-progress.ts` scrive `userId: context.auth.user.id`, e `get-current-license.ts` legge `getLicense(context.auth.user.id)`. Un input che contiene un ID utente indica un'operazione di amministrazione, che controlla un permesso.
+Un’operazione sui dati del chiamante legge l’utente dalla sessione, mai dall’input. `save-lesson-progress.ts` scrive `userId: context.auth.user.id`, e `get-current-license.ts` legge `getLicense(context.auth.user.id)`. Un input che contiene un ID utente indica un’operazione di amministrazione, che controlla un permesso.
 
 ## Errori
 
@@ -81,13 +81,13 @@ Il codice server lancia `AppError` con un codice di `ERROR_CODES` in `src/module
 
 | Codice              | Quando                                                                                   |
 | ------------------- | ---------------------------------------------------------------------------------------- |
-| `NOT_FOUND`         | La riga non esiste, anche quando un aggiornamento o un'eliminazione non ha trovato nulla |
+| `NOT_FOUND`         | La riga non esiste, anche quando un aggiornamento o un’eliminazione non ha trovato nulla |
 | `CONFLICT`          | Un vincolo di unicità non è stato rispettato                                             |
 | `UNAUTHORIZED`      | Nessuna sessione (lanciato da `authorized`)                                              |
 | `FORBIDDEN`         | Permesso o accesso mancante                                                              |
-| `VALIDATION`        | L'input non ha superato il suo schema (ricavato da `ZodError`)                           |
+| `VALIDATION`        | L’input non ha superato il suo schema (ricavato da `ZodError`)                           |
 | `TOO_MANY_REQUESTS` | È stato raggiunto un limite di richieste                                                 |
-| `AUTH_API_ERROR`    | Better Auth ha rifiutato la chiamata, con la chiave del messaggio dell'errore            |
+| `AUTH_API_ERROR`    | Better Auth ha rifiutato la chiamata, con la chiave del messaggio dell’errore            |
 | `INTERNAL_ERROR`    | Qualsiasi altro caso; la causa viene registrata nei log, mai inviata                     |
 
 - Un errore che può capitare in qualsiasi funzionalità riceve il suo codice in `ERROR_CODES` e un messaggio sotto `errors.codes` in ogni locale. Il codice è tutto ciò che riceve il browser. Un rifiuto che spiega una sola funzionalità fa invece parte del risultato della sua server function: `startCheckout` restituisce `{ alreadyActive: true }` per un account che ha già una licenza attiva, e il pulsante di checkout mostra `buy.alreadyActive` da `pages.license`.
@@ -96,12 +96,12 @@ Il codice server lancia `AppError` con un codice di `ERROR_CODES` in `src/module
 - `withRequest` rilancia un `AppError` con il solo codice, converte gli errori di Better Auth e di Zod e registra nei log tutto il resto prima di rispondere `INTERNAL_ERROR`, quindi nessuno stack trace o SQL arriva al browser.
 - Nel browser, `useErrorMessage()` da `src/hooks/use-error-message.ts` trasforma qualsiasi errore nel testo tradotto di `errors.codes.<CODE>` o `auth.errors.<key>`. I form lo mostrano con `toast.error(errorMessage(error))`.
 - In un loader di route, `.catch(rethrowAsNotFound)` da `src/lib/not-found.ts` trasforma `NOT_FOUND` nella pagina not-found del router.
-- Una funzione server segnala un record mancante o un rifiuto con un codice `AppError`, mai con `redirect()` o `notFound()` del router, e il loader che la attende decide che cosa fa la pagina. Oggi nessuna funzione server lancia l'uno o l'altro, ed è per questo che niente chiama `useServerFn`. Una che deve reindirizzare si raggiunge tramite una query o una mutation, i cui reindirizzamenti `setupRouterSsrQueryIntegration` segue, oppure tramite `useServerFn`; un `notFound()` solo tramite una query che un loader attende. `src/__test__/server-function-control-flow.test.ts` fallisce quando una funzione server che ne lancia uno viene raggiunta in un altro modo.
+- Una funzione server segnala un record mancante o un rifiuto con un codice `AppError`, mai con `redirect()` o `notFound()` del router, e il loader che la attende decide che cosa fa la pagina. Oggi nessuna funzione server lancia l’uno o l’altro, ed è per questo che niente chiama `useServerFn`. Una che deve reindirizzare si raggiunge tramite una query o una mutation, i cui reindirizzamenti `setupRouterSsrQueryIntegration` segue, oppure tramite `useServerFn`; un `notFound()` solo tramite una query che un loader attende. `src/__test__/server-function-control-flow.test.ts` fallisce quando una funzione server che ne lancia uno viene raggiunta in un altro modo.
 
 ## Valori restituiti
 
-- Restituisci ciò che usa il chiamante. Una mutation restituisce l'ID che ha toccato (`returning({ id: course.id })`), una lettura paginata restituisce `{ rows, total }` e un record opzionale viene avvolto in un oggetto, come `{ license }`, così i dati della query non sono mai `undefined`.
-- Invia più istruzioni in un solo round trip con `db.batch([...])`. D1 esegue un batch come un'unica transazione: è così che `moveCourse` rinumera tutte le posizioni in una volta e `getCourses` legge insieme una pagina e il suo totale.
+- Restituisci ciò che usa il chiamante. Una mutation restituisce l’ID che ha toccato (`returning({ id: course.id })`), una lettura paginata restituisce `{ rows, total }` e un record opzionale viene avvolto in un oggetto, come `{ license }`, così i dati della query non sono mai `undefined`.
+- Invia più istruzioni in un solo round trip con `db.batch([...])`. D1 esegue un batch come un’unica transazione: è così che `moveCourse` rinumera tutte le posizioni in una volta e `getCourses` legge insieme una pagina e il suo totale.
 - Risolvi la lingua di visualizzazione sul server quando la forma è localizzata: `getCourse` restituisce titoli già passati attraverso `localize(text, locale)`.
 
 ## Dove si trovano le server function
@@ -119,4 +119,4 @@ I componenti non importano mai `db`, `env` da `cloudflare:workers` o il client d
 
 - [Moduli](/docs/conventions/modules)
 - [Autenticazione e sicurezza](/docs/architecture/security-model)
-- [Aggiungere un caso d'uso](/docs/guides/add-a-use-case)
+- [Aggiungere un caso d’uso](/docs/guides/add-a-use-case)

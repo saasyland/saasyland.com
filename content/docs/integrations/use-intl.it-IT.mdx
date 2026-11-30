@@ -3,7 +3,7 @@ title: "use-intl"
 description: "Locale, namespace dei messaggi e helper per gli URL basati su use-intl."
 ---
 
-SaaSy Land supporta <RepositoryFact name="languages" /> locale, <RepositoryFact name="supportedLocales" />, con `en-US` come predefinito. L'inglese usa percorsi senza prefisso (`/docs`); gli altri locale usano il prefisso completo del locale (`/pl-PL/docs`). Gli alias di lingua come `/pl/docs` reindirizzano in modo permanente al percorso canonico.
+SaaSy Land supporta <RepositoryFact name="languages" /> locale, <RepositoryFact name="supportedLocales" />, con `en-US` come predefinito. L’inglese usa percorsi senza prefisso (`/docs`); gli altri locale usano il prefisso completo del locale (`/pl-PL/docs`). Gli alias di lingua come `/pl/docs` reindirizzano in modo permanente al percorso canonico.
 
 ## File
 
@@ -20,7 +20,7 @@ SaaSy Land supporta <RepositoryFact name="languages" /> locale, <RepositoryFact 
 
 ## Namespace
 
-I messaggi si trovano in `messages/<locale>/<namespace>.json` e il nome del file è il namespace: `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` o `common`. I messaggi sono JSON semplice senza tipi generati. Ogni namespace di pagina contiene `metadata.title` e `metadata.description` per l'head della pagina.
+I messaggi si trovano in `messages/<locale>/<namespace>.json` e il nome del file è il namespace: `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` o `common`. I messaggi sono JSON semplice senza tipi generati. Ogni namespace di pagina contiene `metadata.title` e `metadata.description` per l’head della pagina.
 
 La route radice precarica i namespace radice (`common`, `components.*` ed `errors*`) in `beforeLoad`. Una route di pagina dichiara un `NAMESPACE`, una route di layout dichiara `NAMESPACES` per il proprio sottoalbero; entrambe li elencano in `staticData.namespaces` e li precaricano nel loader:
 
@@ -42,17 +42,17 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 })
 ```
 
-`TranslationsProvider` avvolge il body del documento e unisce i namespace radice con quelli di ogni route corrispondente in un unico `IntlProvider`, così anche le schermate di errore e di pagina non trovata sono tradotte. I namespace delle email vengono caricati solo dal caso d'uso lato server che invia l'email.
+`TranslationsProvider` avvolge il body del documento e unisce i namespace radice con quelli di ogni route corrispondente in un unico `IntlProvider`, così anche le schermate di errore e di pagina non trovata sono tradotte. I namespace delle email vengono caricati solo dal caso d’uso lato server che invia l’email.
 
 ## Locale e link
 
-`getCurrentLocale()` è isomorfa e legge il locale dal percorso dell'URL su entrambi i lati, con `en-US` come valore di riserva. Gli URL di `/api` e delle funzioni server non hanno un prefisso di locale, quindi sul server restituisce `en-US` per queste richieste. Il Worker mantiene il cookie del locale sincronizzato con l'URL della pagina, ma nessun codice sceglie un locale in base al cookie.
+`getCurrentLocale()` è isomorfa e legge il locale dal percorso dell’URL su entrambi i lati, con `en-US` come valore di riserva. Gli URL di `/api` e delle funzioni server non hanno un prefisso di locale, quindi sul server restituisce `en-US` per queste richieste. Il Worker mantiene il cookie del locale sincronizzato con l’URL della pagina, ma nessun codice sceglie un locale in base al cookie.
 
 Il `rewrite` del router rimuove il prefisso del locale dagli URL in ingresso e lo aggiunge a quelli in uscita, quindi `<Link to={ROUTES.X}>` resta sempre nel locale corrente. Gli URL grezzi nel locale corrente, come gli URL di callback di Better Auth, vengono da `router.buildLocation(...).publicHref`. `localizePathname({ locale, pathname })` costruisce un URL per un locale specifico, come i link nelle email e i link del selettore di lingua, quindi la scelta di una lingua carica la stessa pagina in un nuovo documento.
 
 ## Componenti
 
-Un componente chiama `useTranslations` esattamente una volta e chiama il traduttore `t`. i18n-ally riassegna lo scope di ogni `t()` successiva a un'altra chiamata di `useTranslations`, e `bun run check:i18n` fallisce sulle chiavi che non si risolvono nel loro scope. Un componente che ha bisogno di due namespace non correlati usa il loro namespace padre comune oppure `useTranslations()` con le chiavi complete.
+Un componente chiama `useTranslations` esattamente una volta e chiama il traduttore `t`. i18n-ally riassegna lo scope di ogni `t()` successiva a un’altra chiamata di `useTranslations`, e `bun run check:i18n` fallisce sulle chiavi che non si risolvono nel loro scope. Un componente che ha bisogno di due namespace non correlati usa il loro namespace padre comune oppure `useTranslations()` con le chiavi complete.
 
 ## Controlli
 

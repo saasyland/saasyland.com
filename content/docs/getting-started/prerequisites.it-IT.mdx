@@ -1,6 +1,6 @@
 ---
 title: "Prerequisiti"
-description: "Strumenti e account necessari per eseguire e distribuire SaaSy Land."
+description: "Gli strumenti e gli account che servono per eseguire SaaSy Land e farne il deploy."
 ---
 
 ## Strumenti
@@ -11,16 +11,16 @@ description: "Strumenti e account necessari per eseguire e distribuire SaaSy Lan
 | Node.js   | <RepositoryFact name="nodeVersion" /> o successiva | La versione in `.nvmrc`, letta da `nvm use` e dalla CI. Il database di test usa `node:sqlite`                  |
 | Git       | Qualsiasi versione recente                         | Il passaggio di installazione configura gli hook Git                                                           |
 
-Wrangler, drizzle-kit, Playwright e la CLI di Vite+ sono dipendenze di sviluppo; eseguili tramite gli script del pacchetto o con `bunx`. I test nel browser richiedono anche i browser di Playwright installati con `bun run test:e2e:install`.
+Wrangler, drizzle-kit, Playwright e la CLI di Vite+ sono dipendenze di sviluppo; eseguili con gli script del progetto o con `bunx`. I test nel browser richiedono anche i browser di Playwright installati con `bun run test:e2e:install`.
 
 ## Account
 
 La preview di test isolata e tutti i test automatici non richiedono account né credenziali. Lo sviluppo e il deploy usano servizi reali:
 
 - Un account Cloudflare con D1, KV, R2 e Workers per i deploy di preview e di produzione. Il server di sviluppo usa risorse locali e non richiede un account.
-- App OAuth di GitHub e Google per l'accesso tramite social.
-- Resend con un mittente verificato. Un nuovo account con email ha subito effettuato l'accesso, ma senza Resend non arriva alcun link di conferma, quindi la chiave di licenza, il portale clienti, le lezioni a pagamento e un nuovo accesso restano bloccati.
-- Polar, usando la sandbox per lo sviluppo, con tre prodotti per i piani Core, Complete e Agency.
+- App OAuth di GitHub e Google per l’accesso con i social.
+- Resend con un mittente verificato. Chi si registra con l’email ha subito accesso, ma senza Resend non arriva alcun link di conferma, quindi la chiave di licenza, il portale clienti, le lezioni a pagamento e gli accessi successivi restano bloccati.
+- Polar, usando la sandbox per lo sviluppo, con tre prodotti per i pacchetti Core, Complete e Agency.
 
 ## Passo successivo
 

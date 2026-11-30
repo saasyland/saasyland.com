@@ -1,19 +1,19 @@
 ---
 title: "メール確認"
-description: "登録してすぐに購入でき、確認済みのアドレスでライセンスキー、カスタマーポータル、有料レッスンが利用可能になります。"
+description: "新規登録してすぐに購入でき、アドレスを確認するとライセンスキー、カスタマーポータル、有料レッスンが利用できるようになります。"
 ---
 
-メールアドレスとパスワードで作成した新しいアカウントは、登録した時点でサインイン済みになります。そのため購入者は、受信トレイを開かずに登録フォームからチェックアウトへ進めます。アドレスを確認すると、確認を必要とするもの、つまりライセンスキー、Polar のカスタマーポータル、有料レッスンが利用可能になります。パスワードで再度サインインするには、引き続き確認済みのアドレスが必要で、それまでに正しいパスワードでサインインするたびに新しいリンクが送られます。GitHub と Google のアカウントは確認済みの状態で作成されます。
+メールアドレスとパスワードで作成した新しいアカウントは、登録した時点でログインした状態になります。そのため購入者は、受信トレイを開かずに登録フォームから決済画面へ進めます。アドレスを確認すると、確認を必要とするもの、つまりライセンスキー、Polar のカスタマーポータル、有料レッスンが利用可能になります。パスワードで再ログインするには、引き続き確認済みのアドレスが必要で、それまでに正しいパスワードでログインするたびに新しいリンクが送られます。GitHub と Google のアカウントは確認済みの状態で作成されます。
 
-## 登録 [#signing-up]
+## 新規登録 [#signing-up]
 
-Better Auth は `requireEmailVerification`、`sendOnSignUp`、`sendOnSignIn`、`autoSignInAfterVerification` を有効にして動作します。`requireEmailVerification` が有効な場合、Better Auth はアドレスにすでにアカウントがあるかどうかにかかわらず登録に同じ応答を返し、訪問者をサインインさせません。その後、`hooks.after` ミドルウェアの `signInNewAccount`（`auth.hooks.ts`）が、登録で作成されたアカウントだけをサインインさせます。レスポンスが示すユーザーが D1 に存在する場合、Better Auth 自身の `autoSignIn` と同じようにセッションを作成し、その Cookie を設定します。すでにアカウントがあるアドレスでの登録にはセッションが作られず、訪問者は `/auth/verify-email` に移動し、`onExistingUserSignUp` がそのアドレスにメールを送ります（[既知のアドレスでのサインアップ](/docs/features/authentication#signing-up-with-a-known-address)を参照）。サーバー関数 `signUpWithPassword` は、レスポンスのセッション Cookie から読み取った `signedIn` を返し、セッショントークンそのものは決して返しません。
+Better Auth は `requireEmailVerification`、`sendOnSignUp`、`sendOnSignIn`、`autoSignInAfterVerification` を有効にして動作します。`requireEmailVerification` が有効な場合、Better Auth はアドレスにすでにアカウントがあるかどうかにかかわらず新規登録に同じ応答を返し、訪問者をログインさせません。その後、`hooks.after` ミドルウェアの `signInNewAccount`（`auth.hooks.ts`）が、登録で作成されたアカウントだけをログインさせます。レスポンスが示すユーザーが D1 に存在する場合、Better Auth 自身の `autoSignIn` と同じようにセッションを作成し、その Cookie を設定します。すでにアカウントがあるアドレスでの登録にはセッションが作られず、訪問者は `/auth/verify-email` に移動し、`onExistingUserSignUp` がそのアドレスにメールを送ります（[既知のアドレスでの新規登録](/docs/features/authentication#signing-up-with-a-known-address)を参照）。サーバー関数 `signUpWithPassword` は、レスポンスのセッション Cookie から読み取った `signedIn` を返し、セッショントークンそのものは決して返しません。
 
-`SignUpForm` は、サインイン済みのアカウントを `/auth/callback` 経由で `/app?tier=complete` などの `redirect` へ進めるので、購入者はすぐにチェックアウトにたどり着きます。
+`SignUpForm` は、ログイン済みのアカウントを `/auth/callback` 経由で `/app?tier=complete` などの `redirect` へ進めるので、購入者はすぐに決済画面にたどり着きます。
 
 ## 送信
 
-`auth.server.ts` の `emailVerification.sendVerificationEmail` は `sendVerifyEmail`（`src/modules/verification/use-cases/send-verify-email.ts`）を呼び出します。フローの `callbackURL` の言語と `redirect`、さらに `token` を付けて、このサイトの `/auth/verify-email` へのリンクを作成し、`VerifyEmail` テンプレートを送信します（[トランザクションメール](/docs/features/email)を参照）。リンクの有効期間は <RepositoryFact name="emailLinkHours" unit="hour" /> で（`auth.constants.ts` の `EMAIL_LINK_LIFETIME_HOURS`、Better Auth の `emailVerification.expiresIn`）、メールにもそのことが記載されます。確認メールはアドレスごとに 1 時間あたり最大 <RepositoryFact name="recipientEmailsPerHour" /> 通までしか送信しません（`withinRecipientRateLimit`）。未確認のアドレスで再登録された場合、`onExistingUserSignUp` は新しいリンクを送信します。確認済みのアドレスの場合は、代わりに既存アカウントのメールを送信します。サインインで送られるリンクは、ロケールと `redirect` をサインインページから取得します。
+`auth.server.ts` の `emailVerification.sendVerificationEmail` は `sendVerifyEmail`（`src/modules/verification/use-cases/send-verify-email.ts`）を呼び出します。フローの `callbackURL` の言語と `redirect`、さらに `token` を付けて、このサイトの `/auth/verify-email` へのリンクを作成し、`VerifyEmail` テンプレートを送信します（[トランザクションメール](/docs/features/email)を参照）。リンクの有効期間は <RepositoryFact name="emailLinkHours" unit="hour" /> で（`auth.constants.ts` の `EMAIL_LINK_LIFETIME_HOURS`、Better Auth の `emailVerification.expiresIn`）、メールにもそのことが記載されます。確認メールはアドレスごとに 1 時間あたり最大 <RepositoryFact name="recipientEmailsPerHour" /> 通までしか送信しません（`withinRecipientRateLimit`）。未確認のアドレスで再登録された場合、`onExistingUserSignUp` は新しいリンクを送信します。確認済みのアドレスの場合は、代わりに既存アカウントのメールを送信します。ログインで送られるリンクは、ロケールと `redirect` をログインページから取得します。
 
 ## 確認済みのアドレスを待つもの [#what-waits-for-the-confirmed-address]
 
@@ -23,11 +23,11 @@ Better Auth は `requireEmailVerification`、`sendOnSignUp`、`sendOnSignIn`、`
 | Polar ポータル | Polar の[機能](/docs/conventions/testing#tests-follow-the-features)がすべての `/customer/` エンドポイントの前に実行する `requireVerifiedEmail`（`auth.hooks.ts`）が `403 EMAIL_NOT_VERIFIED` を返します |
 | 有料レッスン   | `resolveViewer` は確認済みのアドレスにだけコースアクセスを与えるため、`getLesson`、`getLessonPlayback`、ダウンロードはそのレッスンをロック済みとして扱います                                            |
 
-チェックアウト自体は誰でも利用できます。Polar が支払いを受け取ってそのアドレスに領収書を送り、ほかの購入者と同じく `order.paid` でライセンスが付与されます。CLI ライセンス API に独自のチェックは必要ありません。アドレスが確認されるまで、このサイトからキーが誰かに届くことはなく、Polar もその受信トレイを読める人にしかキーを表示しないからです。
+決済自体は誰でも行えます。Polar が支払いを受け取ってそのアドレスに領収書を送り、ほかの購入者と同じく `order.paid` でライセンスが付与されます。CLI ライセンス API に独自のチェックは必要ありません。アドレスが確認されるまで、このサイトからキーが誰かに届くことはなく、Polar もその受信トレイを読める人にしかキーを表示しないからです。
 
 ## アプリでの確認
 
-`EmailVerificationBanner` は、アドレスが確認されるまで `/app` のすべてのページの上部に表示されます。アドレスを示し、新しいリンクを送信し（`sendVerificationEmail`）、**別のメールアドレスを使う** を提供します。これは未確認のアカウントのアドレスをその場で変更し（`user.changeEmail.updateEmailWithoutVerification` を使う `changeEmail`）、新しいアドレスにリンクを送ります。アドレスが未確認の間、`useEmailVerification` は <RepositoryFact name="verificationPollSeconds" unit="second" />ごとと、タブにフォーカスが戻ったときにセッションを確認します。そのため、スマートフォンで開いたリンクでノートパソコン上のキーが利用可能になります。バナーはアドレスが確認されたことを伝え、ユーザーのクエリを再取得します。`LicenseCard` はキーの代わりにリンクの送信先を表示し、お支払いページは **お支払いの管理** を表示しません。有料レッスンのロックには **視聴するにはメールアドレスを確認してください** と表示され、リンクを再送信して、その場でレッスンのロックを解除します。
+`EmailVerificationBanner` は、アドレスが確認されるまで `/app` のすべてのページの上部に表示されます。アドレスを示し、新しいリンクを送信し（`sendVerificationEmail`）、**別のメールアドレスを使う** を提供します。これは未確認のアカウントのアドレスをその場で変更し（`user.changeEmail.updateEmailWithoutVerification` を使う `changeEmail`）、新しいアドレスにリンクを送ります。アドレスが未確認の間、`useEmailVerification` は <RepositoryFact name="verificationPollSeconds" unit="second" /> ごとと、タブにフォーカスが戻ったときにセッションを確認します。そのため、スマートフォンで開いたリンクでノートパソコン上のキーが利用可能になります。バナーはアドレスが確認されたことを伝え、ユーザーのクエリを再取得します。`LicenseCard` はキーの代わりにリンクの送信先を表示し、お支払いページは **お支払いの管理** を表示しません。有料レッスンのロックには **視聴するにはメールアドレスを確認してください** と表示され、リンクを再送信して、その場でレッスンのロックを解除します。
 
 ## 確認ページ
 
@@ -43,8 +43,8 @@ Better Auth は `requireEmailVerification`、`sendOnSignUp`、`sendOnSignIn`、`
 | 無効     | `?error=`：リンクが期限切れか使用済み | リンクに含まれていたアドレスへの **新しいリンクを送信**、またはアドレスの入力欄       |
 | 確認済み | `?verified=true` でセッションがない   | アドレスと `redirect` を保持した **ログインして続ける**                               |
 
-`VerifyEmailForm` は、セッションから、または登録とサインインがここへリダイレクトするときに付ける `?email=` からアドレスを取得します。サインインでは `?unverified=true` も付き、ページはそのアドレスに新しいリンクを送信したことを伝えます。サインイン済みの訪問者にはアカウントのアドレスが表示され、`ChangeEmailForm` で変更できます。サインインしていない訪問者は別のアドレスを入力します。アドレスが未確認の間、ページはセッションを確認し、どこかでリンクが開かれるとすぐに `redirect` へ進みます。ページ上のすべてのリンクは `redirect` を保持します。横の案内パネルには登録ページの見出しを使います。
+`VerifyEmailForm` は、セッションから、または新規登録とログインがここへリダイレクトするときに付ける `?email=` からアドレスを取得します。ログインでは `?unverified=true` も付き、ページはそのアドレスに新しいリンクを送信したことを伝えます。ログイン済みの訪問者にはアカウントのアドレスが表示され、`ChangeEmailForm` で変更できます。ログインしていない訪問者は別のアドレスを入力します。アドレスが未確認の間、ページはセッションを確認し、どこかでリンクが開かれるとすぐに `redirect` へ進みます。ページ上のすべてのリンクは `redirect` を保持します。横の案内パネルには新規登録ページの見出しを使います。
 
-## 正直な再送
+## 再送信の上限を隠さない
 
-`RATE_LIMITS.SENSITIVE` で制限されるサーバー関数 `sendVerificationEmail` と `requestPasswordReset` は、まずアドレスの 1 時間あたりの残り送信数（`src/lib/rate-limit.ts` の `recipientAllowance`）をカウントせずに読み取ります。アドレスがすでに <RepositoryFact name="recipientEmailsPerHour" /> 通のメールを受け取っている場合は何も送信せず、`{ sent: false, retryAfterSeconds }` を返します。`ResendLinkStatus` はそのことを、再試行できる時刻とともに伝えます。送信後、`useEmailLinkResend` は次の送信を許可するまで <RepositoryFact name="resendCooldownSeconds" unit="second" />待ち、ボタンにカウントダウンを表示します。サインインしていない訪問者には、アドレスにアカウントがあるかどうかを明かさない言葉で送信を伝えます。
+`RATE_LIMITS.SENSITIVE` で制限されるサーバー関数 `sendVerificationEmail` と `requestPasswordReset` は、まずアドレスの 1 時間あたりの残り送信数（`src/lib/rate-limit.ts` の `recipientAllowance`）をカウントせずに読み取ります。アドレスがすでに <RepositoryFact name="recipientEmailsPerHour" /> 通のメールを受け取っている場合は何も送信せず、`{ sent: false, retryAfterSeconds }` を返します。`ResendLinkStatus` はそのことを、再試行できる時刻とともに伝えます。送信後、`useEmailLinkResend` は次の送信を許可するまで <RepositoryFact name="resendCooldownSeconds" unit="second" /> 待ち、ボタンにカウントダウンを表示します。ログインしていない訪問者には、アドレスにアカウントがあるかどうかを明かさない言葉で送信を伝えます。

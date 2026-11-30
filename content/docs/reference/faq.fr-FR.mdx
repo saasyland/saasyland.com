@@ -1,35 +1,35 @@
 ---
 title: "Questions fréquentes"
-description: "Réponses courtes aux questions courantes sur le runtime, la structure et l'outillage."
+description: "Réponses courtes aux questions courantes sur le runtime, la structure et l’outillage."
 ---
 
-## Quel runtime l'application utilise-t-elle ?
+## Quel runtime l’application utilise-t-elle ?
 
-Cloudflare Workers. Bun installe les paquets et exécute les scripts ; Vite+ (`vp`) compile, formate, analyse (lint) et teste l'application.
+Cloudflare Workers. Bun installe les paquets et exécute les scripts ; Vite+ (`vp`) compile, formate, analyse (lint) et teste l’application.
 
-## Les tests locaux nécessitent-ils un compte Cloudflare ?
+## Les tests locaux nécessitent-ils un compte Cloudflare ?
 
-Non. Vitest utilise une base SQLite, un KV et des buckets R2 en mémoire. Playwright utilise l'environnement Wrangler `test` avec D1, KV et R2 locaux dans `.wrangler/test` et des secrets factices issus de `.env.test`. `bun run dev` non plus : l'environnement `development` utilise D1, KV et R2 locaux dans `.wrangler/state`.
+Non. Vitest utilise une base SQLite, un KV et des buckets R2 en mémoire. Playwright utilise l’environnement Wrangler `test` avec D1, KV et R2 locaux dans `.wrangler/test` et des secrets factices issus de `.env.test`. `bun run dev` non plus : l’environnement `development` utilise D1, KV et R2 locaux dans `.wrangler/state`.
 
-## Où placer une nouvelle opération ?
+## Où placer une nouvelle opération ?
 
-Si elle travaille sur une table de la base de données, c'est un cas d'usage dans le module de cette table : `src/modules/<table>/use-cases/<verb>-<noun>.ts`. Si une seule route l'utilise et qu'elle ne touche aucune table, définissez-la avec `createServerFn` dans ce fichier de route. Sinon, placez-la dans `src/lib`.
+Si elle travaille sur une table de la base de données, c’est un cas d’usage dans le module de cette table : `src/modules/<table>/use-cases/<verb>-<noun>.ts`. Si une seule route l’utilise et qu’elle ne touche aucune table, définissez-la avec `createServerFn` dans ce fichier de route. Sinon, placez-la dans `src/lib`.
 
-## Quand créer un nouveau module ?
+## Quand créer un nouveau module ?
 
-Uniquement lorsque vous ajoutez une nouvelle table à la base de données. Un module sans table n'est pas autorisé.
+Uniquement lorsque vous ajoutez une nouvelle table à la base de données. Un module sans table n’est pas autorisé.
 
-## Où placer un nouveau composant ?
+## Où placer un nouveau composant ?
 
 Un composant partagé entre plusieurs parties du site est un fichier à plat dans `src/presentation/components/custom`. Un composant propre à une partie du site va dans le dossier de cette partie, par exemple `custom/admin/users/`. Un widget, une boîte de dialogue ou un formulaire par fichier.
 
-## Comment les langues sont-elles organisées ?
+## Comment les langues sont-elles organisées ?
 
-en-US utilise des URL sans préfixe ; les autres locales utilisent leur code complet comme préfixe, par exemple `/de-DE` ou `/pl-PL`. Chaque locale possède les mêmes fichiers de namespace dans `messages/<locale>`, et chaque page de documentation existe sous la forme `<page>.<locale>.mdx`.
+en-US utilise des URL sans préfixe ; les autres locales utilisent leur code complet comme préfixe, par exemple `/de-DE` ou `/pl-PL`. Chaque locale possède les mêmes fichiers de namespace dans `messages/<locale>`, et chaque page de documentation existe sous la forme `<page>.<locale>.mdx`.
 
-## Comment transmettre du texte à un composant ?
+## Comment transmettre du texte à un composant ?
 
-Vous n'en transmettez pas. Le composant appelle `useTranslations` pour son propre namespace et lit lui-même le texte.
+Vous n’en transmettez pas. Le composant appelle `useTranslations` pour son propre namespace et lit lui-même le texte.
 
 ## Pages associées
 

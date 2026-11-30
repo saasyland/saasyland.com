@@ -1,7 +1,7 @@
 ---
 title: "Suplantación"
-description: "Suplantación de administración de Better Auth: un administrador inicia sesión como un cliente desde la pantalla de usuarios y la termina desde un banner en el espacio de trabajo."
-metaDescription: "Suplantación con Better Auth: un administrador entra como un cliente desde la pantalla de usuarios y sale desde un banner en el espacio de trabajo."
+description: "La suplantación del plugin admin de Better Auth: un administrador inicia sesión como un cliente desde la pantalla de usuarios y la termina desde un banner del área de clientes."
+metaDescription: "Suplantación con Better Auth: un administrador entra como un cliente desde la pantalla de usuarios y sale desde un banner del área de clientes."
 ---
 
 El plugin `admin` de Better Auth ofrece la suplantación, y `src/modules/user/use-cases` la envuelve:
@@ -15,15 +15,15 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 `stopImpersonatingUser` solo necesita una sesión iniciada. Ambos archivos exportan opciones de mutación (`impersonateUserMutation`, `stopImpersonatingUserMutation`).
 
-## Inicio
+## Iniciar la suplantación
 
 **Suplantar** en el menú de acciones de un usuario ([Usuarios (admin)](/docs/features/users-admin)), en `/admin/users/all` o en el perfil del usuario, llama a `impersonateUser`. Better Auth crea para el usuario una sesión marcada con `impersonatedBy`, guarda el token de sesión del administrador en una cookie firmada `admin_session` y cambia la cookie de sesión a la nueva sesión; `tanstackStartCookies()` lleva ambas cookies en la respuesta de la función de servidor. Después, el menú elimina de la caché de consultas los datos del administrador con `removeUserData`, vacía la caché del router y abre `/app`.
 
-El elemento solo aparece para un usuario que no es administrador ni está bloqueado. Better Auth se niega a suplantar a un usuario con rol de administrador salvo que quien llama tenga `user: ["impersonate-admins"]`, que ningún rol de `auth.access.ts` concede, y su hook de sesión niega la sesión a un usuario bloqueado. `auth.server.ts` no define `impersonationSessionDuration`, así que la sesión dura lo que permita el valor predeterminado de Better Auth.
+La opción solo aparece para un usuario que no es administrador ni está bloqueado. Better Auth se niega a suplantar a un usuario con rol de administrador salvo que quien llama tenga `user: ["impersonate-admins"]`, que ningún rol de `auth.access.ts` concede, y su hook de sesión niega la sesión a un usuario bloqueado. `auth.server.ts` no define `impersonationSessionDuration`, así que la sesión dura lo que permita el valor predeterminado de Better Auth.
 
-## Banner y fin
+## Banner y fin de la suplantación
 
-`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) está encima de la cabecera del layout de `/app`. Lee `getCurrentSessionQuery` y solo se muestra cuando la sesión tiene `impersonatedBy`: una región con la etiqueta de `components.custom.impersonation-banner.json` que nombra al usuario suplantado y su correo, y un botón **Dejar de suplantar**. El botón llama a `stopImpersonatingUser`, que elimina la sesión de suplantación y restaura la sesión del administrador a partir de la cookie `admin_session`; después, el banner elimina de la caché los datos del usuario y abre el perfil de ese usuario en `/admin/users`.
+`ImpersonationBanner` (`src/presentation/components/custom/app/impersonation-banner.tsx`) está encima de la cabecera del layout de `/app`. Lee `getCurrentSessionQuery` y solo se muestra cuando la sesión tiene `impersonatedBy`: una región con la etiqueta de `components.custom.impersonation-banner.json` que muestra el nombre y el correo del usuario suplantado, y un botón **Dejar de suplantar**. El botón llama a `stopImpersonatingUser`, que elimina la sesión de suplantación y restaura la sesión del administrador a partir de la cookie `admin_session`; después, el banner elimina de la caché los datos del usuario y abre el perfil de ese usuario en `/admin/users`.
 
 Ambas mutaciones esperan primero a `settleQueries` (`src/lib/settle-queries.ts`), que se resuelve cuando ninguna consulta está cargando, y solo entonces llaman al servidor. Una lectura todavía en curso lleva la cookie de la sesión que se abandona. Si llegara al servidor después de que `stopImpersonatingUser` hubiera eliminado la sesión de suplantación, Better Auth le respondería haciendo caducar la cookie de sesión, y una respuesta que llegara después de la del propio cierre borraría la cookie restaurada del administrador y cerraría su sesión. La comprobación de la verificación del correo, que se repite mientras el cliente suplantado no ha confirmado su dirección, es una de esas lecturas.
 
@@ -31,7 +31,7 @@ Ambas mutaciones esperan primero a `settleQueries` (`src/lib/settle-queries.ts`)
 
 - `getActiveSessions` excluye las sesiones de suplantación de la lista de sesiones de los ajustes, y el propio endpoint `list-sessions` de Better Auth hace lo mismo.
 - La tarjeta de sesiones del perfil de un usuario sí las muestra, así que un administrador puede revocar una sesión de suplantación que otro administrador dejó abierta.
-- Las guardas de ruta eliminan de la caché de consultas los datos del usuario anterior cuando cambia el usuario de la sesión, así que cada navegación después de empezar o terminar carga los datos del usuario correcto.
+- Las guardas de ruta eliminan de la caché de consultas los datos del usuario anterior cuando cambia el usuario de la sesión, así que cada navegación posterior al inicio o al fin de la suplantación carga los datos del usuario correcto.
 
 No existe un registro de auditoría de la suplantación.
 

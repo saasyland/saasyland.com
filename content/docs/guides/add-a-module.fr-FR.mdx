@@ -1,26 +1,26 @@
 ---
 title: "Ajouter un module"
-description: "Ajoutez une table de base de données avec son schéma Drizzle, ses schémas Zod, ses constantes, ses types et ses cas d'usage."
+description: "Ajoutez une table de base de données avec son schéma Drizzle, ses schémas Zod, ses constantes, ses types et ses cas d’usage."
 ---
 
-Un module correspond à une table de la base de données. `src/modules/<table>/` n'existe que pour de vraies tables ; les fonctions serveur qui ne possèdent pas de table vont dans `src/lib` ou dans la route qui les utilise. `src/modules/category` est le plus petit exemple complet.
+Un module correspond à une table de la base de données. `src/modules/<table>/` n’existe que pour de vraies tables ; les fonctions serveur qui ne possèdent pas de table vont dans `src/lib` ou dans la route qui les utilise. `src/modules/category` est le plus petit exemple complet.
 
 ## Fichiers
 
 | Fichier                    | Contenu                                                                                                                                                                  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `<table>.schema.ts`        | Table Drizzle, index et relations                                                                                                                                        |
-| `<table>.zod.ts`           | Un schéma d'entrée par opération, tous exportés sous `<table>ZodSchemas`                                                                                                 |
-| `<table>.constants.ts`     | Valeurs métier nommées comme `CATEGORY_KIND`, tuples de valeurs énumérées construits à partir d'elles, limites des colonnes et tuples de clés de queries et de mutations |
+| `<table>.zod.ts`           | Un schéma d’entrée par opération, tous exportés sous `<table>ZodSchemas`                                                                                                 |
+| `<table>.constants.ts`     | Valeurs métier nommées comme `CATEGORY_KIND`, tuples de valeurs énumérées construits à partir d’elles, limites des colonnes et tuples de clés de queries et de mutations |
 | `<table>.types.ts`         | Une interface avec les types de ligne et le type d’entrée de chaque opération                                                                                            |
-| `<table>.utils.ts`         | Fonctions utilitaires facultatives ; `license.utils.ts` lit l'environnement du Worker et est donc réservé au serveur                                                     |
-| `<table>.<concern>.ts`     | Code facultatif qui n'est pas une opération, comme `license.webhooks.ts` ou `video.playback.ts` ([Catalogue des modules](/docs/reference/modules))                       |
+| `<table>.utils.ts`         | Fonctions utilitaires facultatives ; `license.utils.ts` lit l’environnement du Worker et est donc réservé au serveur                                                     |
+| `<table>.<concern>.ts`     | Code facultatif qui n’est pas une opération, comme `license.webhooks.ts` ou `video.playback.ts` ([Catalogue des modules](/docs/reference/modules))                       |
 | `use-cases/<operation>.ts` | Une fonction serveur par fichier avec ses options de query ou de mutation                                                                                                |
-| `__test__/`                | Tests nommés d'après le fichier source, comme `category.schema.test.ts` et `category.zod.test.ts`                                                                        |
+| `__test__/`                | Tests nommés d’après le fichier source, comme `category.schema.test.ts` et `category.zod.test.ts`                                                                        |
 
 ## 1. Définir la table
 
-Nommez les valeurs de la table une seule fois dans `category.constants.ts`, avec le tuple que prend une colonne de valeurs énumérées. Le schéma, les schémas Zod, les cas d'usage, les composants, les tests et les données e2e les importent depuis ce fichier au lieu de répéter une chaîne comme `"collection"` :
+Nommez les valeurs de la table une seule fois dans `category.constants.ts`, avec le tuple que prend une colonne de valeurs énumérées. Le schéma, les schémas Zod, les cas d’usage, les composants, les tests et les données e2e les importent depuis ce fichier au lieu de répéter une chaîne comme `"collection"` :
 
 ```ts
 export const CATEGORY_NAME_MAX_LENGTH = 255
@@ -33,7 +33,7 @@ export const CATEGORY_KIND = {
 export const CATEGORY_KINDS = [CATEGORY_KIND.CATEGORY, CATEGORY_KIND.COLLECTION] as const
 ```
 
-Construisez la table à partir de ces noms :
+Construisez la table à partir de ces noms :
 
 ```ts
 import { index, sqliteTable, text } from "drizzle-orm/sqlite-core"
@@ -55,20 +55,20 @@ export const category = sqliteTable(
 ```
 
 - Les noms de colonnes sont en snake_case, les propriétés en camelCase.
-- Les identifiants sont des clés primaires `text` remplies avec `v7()` de `uuid` dans le cas d'usage d'insertion.
-- `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts` ajoute `createdAt` et `updatedAt` : des horodatages en millisecondes qui valent par défaut l'heure de l'insertion ; `updatedAt` est réhorodaté à chaque mise à jour. Les autres dates sont des `integer(..., { mode: "timestamp_ms" })` ; les booléens des `integer(..., { mode: "boolean" })`.
-- Une colonne énumérée reçoit le tuple construit à partir de l'objet de constantes, et sa valeur par défaut est une constante comme `CATEGORY_KIND.CATEGORY`, jamais une chaîne littérale.
+- Les identifiants sont des clés primaires `text` remplies avec `v7()` de `uuid` dans le cas d’usage d’insertion.
+- `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts` ajoute `createdAt` et `updatedAt` : des horodatages en millisecondes qui valent par défaut l’heure de l’insertion ; `updatedAt` est réhorodaté à chaque mise à jour. Les autres dates sont des `integer(..., { mode: "timestamp_ms" })` ; les booléens des `integer(..., { mode: "boolean" })`.
+- Une colonne énumérée reçoit le tuple construit à partir de l’objet de constantes, et sa valeur par défaut est une constante comme `CATEGORY_KIND.CATEGORY`, jamais une chaîne littérale.
 - Les clés étrangères utilisent `.references(() => user.id, { onDelete: "cascade" })`, et `relations(...)` déclare les jointures (voir `session.schema.ts`).
 
 ## 2. Enregistrer le schéma
 
-Exportez la table, ainsi que ses relations le cas échéant, depuis `src/integrations/drizzle-orm/drizzle.schemas.ts` :
+Exportez la table, ainsi que ses relations le cas échéant, depuis `src/integrations/drizzle-orm/drizzle.schemas.ts` :
 
 ```ts
 export { category } from "~/src/modules/category/category.schema"
 ```
 
-Ce fichier alimente le client D1 (`drizzle(env.DB, { schema })`), l'adaptateur Drizzle de Better Auth et drizzle-kit. Une table absente de ce fichier n'obtient aucune migration.
+Ce fichier alimente le client D1 (`drizzle(env.DB, { schema })`), l’adaptateur Drizzle de Better Auth et drizzle-kit. Une table absente de ce fichier n’obtient aucune migration.
 
 ## 3. Générer la migration
 
@@ -81,7 +81,7 @@ Relisez le SQL généré dans `src/integrations/drizzle-orm/migrations/` et comm
 
 ## 4. Ajouter les schémas Zod
 
-Chaque opération a son propre schéma d'entrée. Les messages de validation sont des clés de traduction ; un formulaire les affiche avec `ValidationFieldError` dans l'espace de noms qu'il indique.
+Chaque opération a son propre schéma d’entrée. Les messages de validation sont des clés de traduction ; un formulaire les affiche avec `ValidationFieldError` dans l’espace de noms qu’il indique.
 
 ```ts
 import * as zod from "zod"
@@ -102,9 +102,9 @@ export const categoryZodSchemas = {
 }
 ```
 
-Les formulaires valident avec ces schémas dans le navigateur : le fichier prend donc ses tuples et ses limites dans `category.constants.ts` et n'importe rien de Drizzle ni de `category.schema.ts`. Un build dans lequel `drizzle-orm` atteint le navigateur échoue ; voir [Gardez l'ORM hors du navigateur](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+Les formulaires valident avec ces schémas dans le navigateur : le fichier prend donc ses tuples et ses limites dans `category.constants.ts` et n’importe rien de Drizzle ni de `category.schema.ts`. Un build dans lequel `drizzle-orm` atteint le navigateur échoue ; voir [Gardez l’ORM hors du navigateur](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
 
-Ajoutez `messages/<locale>/<table>.validations.json` pour chaque langue, avec toutes les clés utilisées par les schémas. Un formulaire n'affiche ces clés que si sa route précharge l'espace de noms et le transmet à `ValidationFieldError` ; les formulaires de cours de l'administration utilisent `course.validations`, le formulaire de rétractation `withdrawal.validations`, celui des numéros de la newsletter `newsletter-issue.validations`, et les autres formulaires `auth.validations`.
+Ajoutez `messages/<locale>/<table>.validations.json` pour chaque langue, avec toutes les clés utilisées par les schémas. Un formulaire n’affiche ces clés que si sa route précharge l’espace de noms et le transmet à `ValidationFieldError` ; les formulaires de cours de l’administration utilisent `course.validations`, le formulaire de rétractation `withdrawal.validations`, celui des numéros de la newsletter `newsletter-issue.validations`, et les autres formulaires `auth.validations`.
 
 ## 5. Ajouter les constantes et les types
 
@@ -135,15 +135,15 @@ export interface Category {
 }
 ```
 
-Chaque clé commence par le nom du module ; invalider `ALL` rafraîchit donc toutes les queries du module.
+Chaque clé commence par le nom du module ; invalider `ALL` rafraîchit donc toutes les queries du module.
 
-`Category` possède une clé par schéma d’opération ; le module `category` complet possède aussi `getCategories`, `getCategory` et `updateCategory`. Une fonction serveur type l’entrée de son validateur avec `Category["createCategory"]`, et ses options de mutation ou de query réutilisent ce type. Ajoutez la clé dès que vous ajoutez un schéma.
+`Category` possède une clé par schéma d’opération ; le module `category` complet possède aussi `getCategories`, `getCategory` et `updateCategory`. Une fonction serveur type l’entrée de son validateur avec `Category["createCategory"]`, et ses options de mutation ou de query réutilisent ce type. Ajoutez la clé dès que vous ajoutez un schéma.
 
-## 6. Ajouter les permissions et les cas d'usage
+## 6. Ajouter les permissions et les cas d’usage
 
 - Ajoutez les actions de la table à `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`, lorsque les opérations exigent des permissions, et attribuez-les aux rôles dans `ROLES`. Voir [Rôles et permissions](/docs/guides/roles-and-permissions).
-- Ajoutez un fichier par opération dans `use-cases/`. Voir [Ajouter un cas d'usage](/docs/guides/add-a-use-case).
+- Ajoutez un fichier par opération dans `use-cases/`. Voir [Ajouter un cas d’usage](/docs/guides/add-a-use-case).
 
 ## 7. Tester
 
-Ajoutez `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` et `<table>.types.test.ts` à côté du module, ainsi que `use-cases/__test__/<operation>.test.ts` pour chaque opération. Le seuil de couverture est de <RepositoryFact name="coverageThreshold" unit="percent" /> ; voir [Écrire des tests](/docs/guides/writing-tests).
+Ajoutez `__test__/<table>.schema.test.ts`, `<table>.zod.test.ts` et `<table>.types.test.ts` à côté du module, ainsi que `use-cases/__test__/<operation>.test.ts` pour chaque opération. Le seuil de couverture est de <RepositoryFact name="coverageThreshold" unit="percent" /> ; voir [Écrire des tests](/docs/guides/writing-tests).

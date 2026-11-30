@@ -1,10 +1,10 @@
 ---
 title: "Rôles et permissions"
-description: "Définissez les déclarations de permissions et les rôles auxquels elles sont accordées dans le fichier d'accès de Better Auth, puis vérifiez-les dans les gardes de route et les fonctions serveur."
+description: "Définissez les déclarations de permissions et les rôles auxquels elles sont accordées dans le fichier d’accès de Better Auth, puis vérifiez-les dans les gardes de route et les fonctions serveur."
 metaDescription: "Déclarez permissions et rôles dans le fichier d’accès de Better Auth, puis vérifiez-les dans les gardes de route et les fonctions serveur."
 ---
 
-Le contrôle d'accès utilise le plugin admin de Better Auth. `src/integrations/better-auth/auth.access.ts` définit les déclarations de permissions de chaque ressource dans `APP_STATEMENTS`, les accorde aux rôles et construit à partir d'elles le contrôle d'accès de Better Auth et la vérification des permissions, dans un seul fichier qu'une personne relit. Les codes de rôle se trouvent dans `src/integrations/better-auth/auth.roles.ts`.
+Le contrôle d’accès utilise le plugin admin de Better Auth. `src/integrations/better-auth/auth.access.ts` définit les déclarations de permissions de chaque ressource dans `APP_STATEMENTS`, les accorde aux rôles et construit à partir d’elles le contrôle d’accès de Better Auth et la vérification des permissions, dans un seul fichier qu’une personne relit. Les codes de rôle se trouvent dans `src/integrations/better-auth/auth.roles.ts`.
 
 ## Permissions et rôles
 
@@ -27,12 +27,12 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d'administration et ses paramètres, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d'usage du module des catégories, qu'aucun écran n'utilise, `course` et `video` pour les cours, et `order` pour les commandes.
+- `APP_STATEMENTS` liste une déclaration par ressource, triées par ressource : `admin` et `settings` pour la console d’administration et ses paramètres, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes.
 - Les `defaultStatements` de Better Auth ajoutent les ressources `user` et `session` (par exemple `user: ["list", "set-role", "ban", "impersonate", "delete"]` et `session: ["list", "revoke"]`).
-- `admin` reçoit toutes les déclarations ainsi que les déclarations d'administration de Better Auth ; `customer`, le rôle par défaut des nouveaux utilisateurs, n'en reçoit aucune.
-- Une fonctionnalité qu'un projet omet emporte ses déclarations avec elle : `scripts/features.ts` les nomme, comme `APP_STATEMENTS.course`, et la règle d'élagage les supprime de l'objet ([Tests](/docs/conventions/testing#tests-follow-the-features)).
+- `admin` reçoit toutes les déclarations ainsi que les déclarations d’administration de Better Auth ; `customer`, le rôle par défaut des nouveaux utilisateurs, n’en reçoit aucune.
+- Une fonctionnalité qu’un projet omet emporte ses déclarations avec elle : `scripts/features.ts` les nomme, comme `APP_STATEMENTS.course`, et la règle d’élagage les supprime de l’objet ([Tests](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` type la colonne `user.role` et les schémas de rôle de `user.zod.ts`.
-- `Permission`, le type qu'acceptent `authorized` et `hasPermission`, est construit à partir de `APP_STATEMENTS` : une déclaration ou une action qu'il ne déclare pas ne compile pas.
+- `Permission`, le type qu’acceptent `authorized` et `hasPermission`, est construit à partir de `APP_STATEMENTS` : une déclaration ou une action qu’il ne déclare pas ne compile pas.
 
 ## Où les permissions sont vérifiées
 
@@ -40,28 +40,28 @@ export const ROLES = {
 | ---------------- | -------------------------------------------------------------------- |
 | Garde de route   | `requireAdmin` exige `admin: ["access"]` pour toute la zone `/admin` |
 | Fonction serveur | `authorized({ product: ["update"] })` sur chaque opération protégée  |
-| Connexion seule  | `authorized()` pour les opérations sur les données de l'appelant     |
+| Connexion seule  | `authorized()` pour les opérations sur les données de l’appelant     |
 | Partout ailleurs | `hasPermission({ permission, role })` renvoie un booléen             |
 
-Le garde de route décide seulement des pages affichées. Les fonctions serveur peuvent être appelées directement via RPC : chacune doit donc vérifier sa propre permission. Masquer un bouton relève de la présentation, pas de l'autorisation.
+Le garde de route décide seulement des pages affichées. Les fonctions serveur peuvent être appelées directement via RPC : chacune doit donc vérifier sa propre permission. Masquer un bouton relève de la présentation, pas de l’autorisation.
 
 ## Ajouter une permission
 
-1. Ajoutez l'action à la déclaration de la ressource dans `APP_STATEMENTS`, ou ajoutez la ressource à sa place dans l'ordre de tri, par exemple `report: ["read", "export"]`. Une fonctionnalité qui peut être omise nomme une nouvelle ressource dans ses `names`, dans `scripts/features.ts`, comme `APP_STATEMENTS.report`.
-2. Accordez-la dans `ROLES` : `admin` reçoit l'ensemble de `APP_STATEMENTS`, et un rôle qui doit en recevoir moins se voit accorder un sous-ensemble.
-3. Exigez-la dans la fonction serveur : `.middleware([authorized({ report: ["export"] })])`.
-4. Testez à la fois le cas autorisé et le cas `FORBIDDEN`, dans `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` et dans les tests du cas d'usage.
+1. Ajoutez l’action à la déclaration de la ressource dans `APP_STATEMENTS`, ou ajoutez la ressource à sa place dans l’ordre de tri, par exemple `report: ["read", "export"]`. Une fonctionnalité qui peut être omise nomme une nouvelle ressource dans ses `names`, dans `scripts/features.ts`, comme `APP_STATEMENTS.report`.
+2. Accordez-la dans `ROLES` : `admin` reçoit l’ensemble de `APP_STATEMENTS`, et un rôle qui doit en recevoir moins se voit accorder un sous-ensemble.
+3. Exigez-la dans la fonction serveur : `.middleware([authorized({ report: ["export"] })])`.
+4. Testez à la fois le cas autorisé et le cas `FORBIDDEN`, dans `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` et dans les tests du cas d’usage.
 
 ## Ajouter un rôle
 
 1. Ajoutez le code à `ROLE_CODES` et `ROLE_VALUES` dans `auth.roles.ts`.
-2. Ajoutez-le à `ROLES` dans `auth.access.ts` avec les déclarations qu'il peut utiliser.
+2. Ajoutez-le à `ROLES` dans `auth.access.ts` avec les déclarations qu’il peut utiliser.
 3. Ajoutez le libellé du rôle à `filters.role.options` dans `messages/<locale>/pages.admin.users.json` pour toutes les langues.
 
-Le client d'authentification (`auth.client.ts`) reçoit `ac` et `ROLES` : les actions d'administration dans le navigateur utilisent donc les mêmes définitions.
+Le client d’authentification (`auth.client.ts`) reçoit `ac` et `ROLES` : les actions d’administration dans le navigateur utilisent donc les mêmes définitions.
 
 ## Administration des utilisateurs et des sessions
 
-Les modules des utilisateurs et des sessions encapsulent l'API d'administration de Better Auth dans des cas d'usage, chacun avec sa propre permission : `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` et d'autres. Les opérations sur les données de l'appelant, comme `revokeSession`, utilisent `authorized()` et filtrent par `context.auth.user.id`.
+Les modules des utilisateurs et des sessions encapsulent l’API d’administration de Better Auth dans des cas d’usage, chacun avec sa propre permission : `setUserRole`, `banUser`, `unbanUser`, `impersonateUser`, `deleteUser`, `setUserPassword`, `revokeUserSession` et d’autres. Les opérations sur les données de l’appelant, comme `revokeSession`, utilisent `authorized()` et filtrent par `context.auth.user.id`.
 
-En local, `bun run db:seed:local` crée un administrateur. En préversion et en production, le premier administrateur est créé par `bun run admin:grant:preview <email>` ou `bun run admin:grant:production <email>`, que seule une personne disposant d'un accès en écriture à cette base D1 peut exécuter, pour un compte qui a vérifié son e-mail ; les administrateurs suivants sont nommés dans **Administration → Gestion des utilisateurs** avec **Changer de rôle**. Voir [Le premier administrateur](/docs/tooling/database#the-first-admin). Un administrateur existant peut aussi inviter une nouvelle adresse avec le rôle `admin` ; voir [Invitations](/docs/features/users-admin#invitations).
+En local, `bun run db:seed:local` crée un administrateur. En préversion et en production, le premier administrateur est créé par `bun run admin:grant:preview <email>` ou `bun run admin:grant:production <email>`, que seule une personne disposant d’un accès en écriture à cette base D1 peut exécuter, pour un compte qui a vérifié son e-mail ; les administrateurs suivants sont nommés dans **Administration → Gestion des utilisateurs** avec **Changer de rôle**. Voir [Le premier administrateur](/docs/tooling/database#the-first-admin). Un administrateur existant peut aussi inviter une nouvelle adresse avec le rôle `admin` ; voir [Invitations](/docs/features/users-admin#invitations).

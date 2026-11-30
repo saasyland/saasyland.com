@@ -1,16 +1,17 @@
 ---
 title: "Pedidos e clientes"
-description: "A lista e a página de pedidos do administrador, que leem as cópias em D1 dos pedidos da Polar e a própria Polar, e a aba de clientes da gestão de usuários."
+description: "A lista e a página de pedidos do painel administrativo, que leem as cópias no D1 dos pedidos da Polar e a própria Polar, e a aba de clientes do gerenciamento de usuários."
+metaDescription: "A lista e a página de pedidos do painel administrativo, lidas das cópias no D1 e da própria Polar, e a aba de clientes do gerenciamento de usuários."
 ---
 
 Esta página descreve a cobrança do próprio saasyland.com. Em um projeto gerado, a cobrança depende de `BILLING_GENERATION` em `src/data/marketing.ts`, que hoje vale <RepositoryFact name="billingGeneration" />.
 
 ## Pedidos
 
-A página `/admin/orders` (`src/routes/admin.orders.index.tsx`) lista as cópias em D1 dos pedidos da Polar ([Pagamentos](/docs/features/payments#orders-and-subscriptions-in-d1)) no `DataGrid` ([Grade de dados](/docs/ui/data-grid)) com `useOrderColumns` (`src/presentation/components/custom/admin/payments/order-columns.tsx`). A funcionalidade `payments` a adiciona ao grupo Vendas da barra lateral e a liga, junto com os clientes, a partir do painel, em `src/data/navigation.ts`.
+A página `/admin/orders` (`src/routes/admin.orders.index.tsx`) lista as cópias no D1 dos pedidos da Polar ([Pagamentos](/docs/features/payments#orders-and-subscriptions-in-d1)) no `DataGrid` ([Grade de dados](/docs/ui/data-grid)) com `useOrderColumns` (`src/presentation/components/custom/admin/payments/order-columns.tsx`). A funcionalidade `payments` a adiciona ao grupo Vendas da barra lateral e, em `src/data/navigation.ts`, põe no painel links para ela e para os clientes.
 
 - `getOrdersPageQuery` chama `getOrders` (`src/modules/order/use-cases/get-orders.ts`, `order: ["read"]`). Paginação, ordenação por data, total, reembolso ou status, busca e filtros rodam todos no servidor, e a exportação pede a ele cada página.
-- A busca encontra o ID do pedido, o ID do cliente na Polar, o produto e o nome e o e-mail da conta correspondente, e é enviada quando a digitação pausa.
+- A busca encontra o ID do pedido, o ID do cliente na Polar, o produto e o nome e o e-mail da conta correspondente, e é enviada quando você para de digitar.
 - Os filtros são o dia em que o pedido foi feito; o cliente, que corresponde ao nome e ao e-mail da conta e ao ID do cliente na Polar; os produtos; um intervalo de totais, comparados na própria moeda de cada pedido; o desconto: qualquer desconto, nenhum desconto ou um desconto específico; os países de cobrança; e os status, de `ORDER_STATUSES`. `getOrderFilters` (`get-order-filters.ts`, `order: ["read"]`) lista os produtos, os descontos e os países de cobrança que as cópias guardam, cada produto e cada desconto pelo nome do seu pedido mais recente.
 - Cada linha mostra quando o pedido foi feito e o seu ID, a conta, ou Sem conta com o ID do cliente na Polar, o produto, o total na moeda do pedido com o valor reembolsado, o desconto com o seu código e valor, o país de cobrança, e o status. A coluna Feito em fica fixada à esquerda. A coluna Reembolsado fica oculta até o administrador mostrá-la pelo menu Colunas. Os valores são convertidos com `fromMinorUnits` e incluem impostos.
 - O CSV traz a data como instante ISO, o cliente pelo nome e e-mail ou pelo ID do cliente na Polar, os valores com o código da moeda, o nome do desconto, o código do país e o status.
@@ -22,20 +23,20 @@ A página `/admin/orders` (`src/routes/admin.orders.index.tsx`) lista as cópias
 
 | Parte      | Origem                                                                                                                                                                                                                                                                                                             |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `order`    | A cópia em D1: feito em e última alteração, produto, total, reembolso, o desconto e o seu valor, o país de cobrança, número da fatura, assinatura e cliente na Polar, com a conta correspondente. Um pedido copiado antes de o desconto e o país de cobrança serem guardados mostra Ainda não copiado para os dois |
+| `order`    | A cópia no D1: feito em e última alteração, produto, total, reembolso, o desconto e o seu valor, o país de cobrança, número da fatura, assinatura e cliente na Polar, com a conta correspondente. Um pedido copiado antes de o desconto e o país de cobrança serem guardados mostra Ainda não copiado para os dois |
 | `polar`    | `polar.orders.get` ao carregar a página: subtotal, desconto, valor após o desconto, impostos, total, reembolsos e impostos reembolsados, o status, o nome e o código do desconto, o nome e o país de cobrança, o nome e o e-mail do cliente, e `polar.orders.invoice` quando a Polar gerou a fatura                |
 | `polarUrl` | O pedido no painel da Polar                                                                                                                                                                                                                                                                                        |
 
-Quando a Polar não responde, `polar` é `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`) e a página mantém a cópia e avisa que não foi possível acessar a Polar. Um pedido que a cópia não tem é uma página não encontrada. O cartão da conta leva ao perfil, onde ficam a licença e todos os pedidos da conta.
+Quando a Polar não responde, `polar` é `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`) e a página mantém a cópia e avisa que não foi possível acessar a Polar. Um pedido que não está na cópia abre a página de não encontrado. O card da conta leva ao perfil, onde ficam a licença e todos os pedidos da conta.
 
 ## Clientes [#customers]
 
-A funcionalidade `payments` adiciona a aba Clientes à gestão de usuários (um item de `USER_TABS`, `/admin/users/customers`) e os pedidos de uma conta ao seu perfil (um item de `USER_PROFILE_SECTIONS`).
+A funcionalidade `payments` adiciona a aba Clientes ao gerenciamento de usuários (um item de `USER_TABS`, `/admin/users/customers`) e os pedidos de uma conta ao seu perfil (um item de `USER_PROFILE_SECTIONS`).
 
-- `getCustomersPageQuery` chama `getCustomers` (`get-customers.ts`, `order: ["read"]`), que agrupa as cópias por cliente da Polar e junta a conta com a qual os pedidos coincidiram. A página os mostra no `DataGrid` com `useCustomerColumns` (`customer-columns.tsx`): a conta com a data de cadastro, o número de pedidos, o que o cliente pagou após os reembolsos em cada moeda, contando os pedidos cujo status é um de <RepositoryFact name="revenueOrderStatuses" />, e o último pedido. Se o e-mail da conta está verificado fica à espera no menu Colunas. As moedas nunca são somadas. As caixas de seleção marcam os clientes a exportar em CSV.
+- `getCustomersPageQuery` chama `getCustomers` (`get-customers.ts`, `order: ["read"]`), que agrupa as cópias por cliente da Polar e junta a conta à qual os pedidos corresponderam. A página os mostra no `DataGrid` com `useCustomerColumns` (`customer-columns.tsx`): a conta com a data de cadastro, o número de pedidos, o que o cliente pagou após os reembolsos em cada moeda, contando os pedidos cujo status é um de <RepositoryFact name="revenueOrderStatuses" />, e o último pedido. A coluna que indica se o e-mail da conta está verificado fica guardada no menu Colunas. As moedas nunca são somadas. As caixas de seleção marcam os clientes a exportar em CSV.
 - A busca encontra o nome, o e-mail e o ID do cliente na Polar. Os filtros são o cliente como texto, a verificação de e-mail como sim ou não, o número de pedidos como intervalo, e o cadastro e o último pedido como intervalos de dias; eles, a paginação e a ordenação por cliente, cadastro, pedidos e último pedido rodam no servidor, validados por `orderZodSchemas.getCustomers`.
 - A funcionalidade `license` adiciona a coluna **Máquinas** (`license-machines.tsx`) como um elemento das colunas de `useCustomerColumns`, e a sua célula de esqueleto, `CustomerMachinesPending`, como um elemento das colunas de `AdminCustomersPending`, então um site construído sem essa funcionalidade não tem nenhuma das duas (veja [Os testes seguem as funcionalidades](/docs/conventions/testing#tests-follow-the-features)): para cada cliente com conta, a coluna mostra quantas máquinas a licença ativou em relação ao seu limite, como 2 de 5 máquinas em uso, e abre a lista das máquinas com o rótulo, o sistema e o momento da ativação. As células de uma página compartilham uma única `userActivationsQuery` para as contas dessa página (veja [Usuários (admin)](/docs/features/users-admin#profile)).
-- `UserOrders` (`user-orders.tsx`) lista no perfil os pedidos da conta, cada um ligado à sua página, com o que ela pagou após os reembolsos por moeda.
+- `UserOrders` (`user-orders.tsx`) lista no perfil os pedidos da conta, cada um com link para a sua página, com o que ela pagou após os reembolsos por moeda.
 
 ## Descontos e países de cobrança de pedidos antigos [#discounts-and-billing-countries-of-older-orders]
 
@@ -52,5 +53,5 @@ A funcionalidade `payments` adiciona a aba Clientes à gestão de usuários (um 
 ## Páginas relacionadas
 
 - [Pagamentos](/docs/features/payments)
-- [Usuários (administração)](/docs/features/users-admin)
+- [Usuários (admin)](/docs/features/users-admin)
 - [Painel administrativo](/docs/features/admin-dashboard)

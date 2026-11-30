@@ -1,15 +1,15 @@
 ---
 title: "Verificación de correo"
-description: "Registro y pago al momento; la dirección confirmada desbloquea la clave de licencia, el portal de cliente y las lecciones de pago."
+description: "Registro y pago al momento; la dirección confirmada desbloquea la clave de licencia, el portal de clientes y las lecciones de pago."
 ---
 
-Una cuenta nueva de correo y contraseña tiene la sesión iniciada en cuanto se registra, así que un comprador pasa del formulario de registro al checkout sin abrir su bandeja de entrada. Confirmar la dirección es lo que desbloquea lo que la necesita: la clave de licencia, el portal de cliente de Polar y las lecciones de pago. Para volver a iniciar sesión con contraseña sigue haciendo falta una dirección confirmada, y cada inicio de sesión con la contraseña correcta antes de confirmarla envía un enlace nuevo. Las cuentas de GitHub y Google llegan ya confirmadas.
+Una cuenta nueva de correo y contraseña tiene la sesión iniciada en cuanto se registra, así que un comprador pasa del formulario de registro a la página de pago sin abrir su bandeja de entrada. Al confirmar la dirección se desbloquea todo lo que la requiere: la clave de licencia, el portal de clientes de Polar y las lecciones de pago. Para volver a iniciar sesión con contraseña sigue haciendo falta una dirección confirmada, y cada inicio de sesión con la contraseña correcta antes de confirmarla envía un enlace nuevo. Las cuentas de GitHub y Google llegan ya confirmadas.
 
 ## Registro [#signing-up]
 
 Better Auth funciona con `requireEmailVerification`, `sendOnSignUp`, `sendOnSignIn` y `autoSignInAfterVerification`. Con `requireEmailVerification`, Better Auth responde igual a un registro tanto si la dirección ya tiene cuenta como si no, y no inicia la sesión del visitante. Después, `signInNewAccount` (`auth.hooks.ts`), un middleware `hooks.after`, inicia la sesión solo de la cuenta que creó el registro: cuando el usuario que nombra la respuesta existe en D1, crea una sesión y establece su cookie, como haría el propio `autoSignIn` de Better Auth. Un registro con una dirección que ya tiene cuenta no recibe sesión; el visitante va a `/auth/verify-email` y `onExistingUserSignUp` envía un correo a esa dirección (consulta [Registrarse con una dirección conocida](/docs/features/authentication#signing-up-with-a-known-address)). La función de servidor `signUpWithPassword` devuelve `signedIn`, leído de la cookie de sesión de la respuesta, y nunca el token de sesión en sí.
 
-`SignUpForm` lleva una cuenta con sesión iniciada por `/auth/callback` hasta `redirect`, como `/app?tier=complete`, así que el comprador llega al checkout enseguida.
+`SignUpForm` lleva una cuenta con sesión iniciada por `/auth/callback` hasta `redirect`, como `/app?tier=complete`, así que el comprador llega enseguida a la página de pago.
 
 ## Envío
 
@@ -23,11 +23,11 @@ Better Auth funciona con `requireEmailVerification`, `sendOnSignUp`, `sendOnSign
 | Portal de Polar   | `requireVerifiedEmail` (`auth.hooks.ts`), que la [funcionalidad](/docs/conventions/testing#tests-follow-the-features) de Polar ejecuta antes de cada endpoint `/customer/`, responde `403 EMAIL_NOT_VERIFIED` |
 | Lecciones de pago | `resolveViewer` solo concede acceso a los cursos a una dirección confirmada, así que `getLesson`, `getLessonPlayback` y las descargas tratan la lección como bloqueada                                        |
 
-El checkout en sí está abierto: Polar cobra el pago y envía su recibo a la dirección, y la licencia se concede con `order.paid` como a cualquier comprador. La API de licencias de la CLI no necesita una comprobación propia, porque desde este sitio la clave no llega a nadie antes de que se confirme la dirección, y Polar solo se la muestra a quien lee esa bandeja de entrada.
+La página de pago en sí está abierta: Polar cobra el pago y envía su recibo a la dirección, y la licencia se concede con `order.paid` como a cualquier comprador. La API de licencias de la CLI no necesita una comprobación propia, porque desde este sitio la clave no llega a nadie antes de que se confirme la dirección, y Polar solo se la muestra a quien lee esa bandeja de entrada.
 
-## Confirmación en la app
+## Confirmación en el área de clientes
 
-`EmailVerificationBanner` aparece encima de cada página de `/app` mientras la dirección no está confirmada. Nombra la dirección, envía un enlace nuevo (`sendVerificationEmail`) y ofrece **Usar otro correo electrónico**, que cambia al momento la dirección de la cuenta sin confirmar (`changeEmail` con `user.changeEmail.updateEmailWithoutVerification`) y envía allí el enlace. `useEmailVerification` consulta la sesión cada <RepositoryFact name="verificationPollSeconds" unit="second" /> y cuando la pestaña recupera el foco mientras la dirección sigue sin confirmar, así que un enlace abierto en el móvil desbloquea la clave en el portátil: el banner dice que la dirección está confirmada y actualiza las queries del usuario. `LicenseCard` muestra adónde fue el enlace en lugar de la clave y la página de facturación oculta **Gestionar la facturación**. El bloqueo de una lección de pago dice **Confirma tu correo para ver**, reenvía el enlace y desbloquea la lección ahí mismo.
+`EmailVerificationBanner` aparece encima de cada página de `/app` mientras la dirección no está confirmada. Muestra la dirección, envía un enlace nuevo (`sendVerificationEmail`) y ofrece **Usar otro correo electrónico**, que cambia al momento la dirección de la cuenta sin confirmar (`changeEmail` con `user.changeEmail.updateEmailWithoutVerification`) y envía allí el enlace. `useEmailVerification` consulta la sesión cada <RepositoryFact name="verificationPollSeconds" unit="second" /> y cuando la pestaña recupera el foco mientras la dirección sigue sin confirmar, así que un enlace abierto en el móvil desbloquea la clave en el portátil: el banner dice que la dirección está confirmada y actualiza las consultas del usuario. `LicenseCard` muestra, en lugar de la clave, adónde se envió el enlace, y la página de facturación oculta **Gestionar la facturación**. El bloqueo de una lección de pago dice **Confirma tu correo para ver**, reenvía el enlace y desbloquea la lección ahí mismo.
 
 ## La página de verificación
 
@@ -37,14 +37,14 @@ El checkout en sí está abierto: Polar cobra el pago y envía su recibo a la di
 - `redirectIfVerified` envía una sesión cuya dirección está confirmada a `redirect`, o a `/admin` o a `/app`.
 - En otro caso muestra uno de tres estados:
 
-| Estado     | Cuándo                                  | Destaca                                                                                                          |
-| ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Pendiente  | Se envió un enlace                      | **Reenviar el enlace**, con la dirección indicada; **Usar otro correo electrónico**; **Volver a iniciar sesión** |
-| No válido  | `?error=`: el enlace caducó o ya se usó | **Enviar un enlace nuevo** a la dirección que llevaba el enlace, o un campo para escribirla                      |
-| Confirmado | `?verified=true` y ninguna sesión       | **Iniciar sesión y continuar**, conservando la dirección y `redirect`                                            |
+| Estado     | Cuándo                                  | Muestra primero                                                                                                     |
+| ---------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Pendiente  | Se envió un enlace                      | **Reenviar el enlace**, con la dirección indicada; **Usar otro correo electrónico**; **Volver al inicio de sesión** |
+| No válido  | `?error=`: el enlace caducó o ya se usó | **Enviar un enlace nuevo** a la dirección que llevaba el enlace, o un campo para escribirla                         |
+| Confirmado | `?verified=true` y ninguna sesión       | **Iniciar sesión y continuar**, conservando la dirección y `redirect`                                               |
 
 `VerifyEmailForm` toma la dirección de la sesión o de `?email=`, que el registro y el inicio de sesión añaden al redirigir aquí. El inicio de sesión también añade `?unverified=true`, y entonces la página indica que se ha enviado un enlace nuevo a la dirección. Un visitante con sesión iniciada ve la dirección de la cuenta y la cambia con `ChangeEmailForm`; un visitante sin sesión escribe otra dirección. Mientras la dirección no está confirmada, la página consulta la sesión y continúa a `redirect` en cuanto se abre el enlace en cualquier sitio. Todos los enlaces de la página conservan `redirect`. El panel de acceso de al lado usa el titular del registro.
 
 ## Reenvío honesto
 
-Las funciones de servidor `sendVerificationEmail` y `requestPasswordReset`, limitadas con `RATE_LIMITS.SENSITIVE`, leen primero el cupo por hora de la dirección (`recipientAllowance` en `src/lib/rate-limit.ts`) sin contarlo. Cuando la dirección ya ha recibido sus <RepositoryFact name="recipientEmailsPerHour" /> correos, no envían nada y devuelven `{ sent: false, retryAfterSeconds }`, y `ResendLinkStatus` lo dice junto con la hora a la que se puede volver a intentar. Tras un envío, `useEmailLinkResend` espera <RepositoryFact name="resendCooldownSeconds" unit="second" /> antes de permitir otro y muestra la cuenta atrás en el botón. A un visitante sin sesión se le confirma el envío con palabras que no revelan si la dirección tiene cuenta.
+Las funciones de servidor `sendVerificationEmail` y `requestPasswordReset`, sujetas al límite `RATE_LIMITS.SENSITIVE`, leen primero el cupo por hora de la dirección (`recipientAllowance` en `src/lib/rate-limit.ts`) sin descontar nada. Cuando la dirección ya ha recibido sus <RepositoryFact name="recipientEmailsPerHour" /> correos, no envían nada y devuelven `{ sent: false, retryAfterSeconds }`, y `ResendLinkStatus` lo dice junto con la hora a la que se puede volver a intentar. Tras un envío, `useEmailLinkResend` espera <RepositoryFact name="resendCooldownSeconds" unit="second" /> antes de permitir otro y muestra la cuenta atrás en el botón. A un visitante sin sesión se le confirma el envío con palabras que no revelan si la dirección tiene cuenta.

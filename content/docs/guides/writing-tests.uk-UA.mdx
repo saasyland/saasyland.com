@@ -34,7 +34,7 @@ bun run test:coverage
 ## Середовище тестів
 
 - `src/platform/testing/setup.ts` реєструє matchers jest-dom, скидає прив'язки перед кожним тестом і пропускає кожен `createServerFn` через `withTestRpc`, тож виклики виконують справжні middleware і валідатор. Це стосується проєктів `node` та `integration`. У проєкті `component` серверна функція завершується помилкою, бо jsdom є браузером.
-- `cloudflare:workers` вказує на `src/platform/testing/mocks/cloudflare.ts`. D1 — це база SQLite в пам'яті із застосованими всіма міграціями з репозиторію, KV і бакети R2 `MEDIA` і `BUNDLES` — мапи в пам'яті, а `flushWaitUntil()` чекає на фонові завдання. `createEdgeCache()` з `mocks/cache.ts` підміняє кеш Workers.
+- `cloudflare:workers` вказує на `src/platform/testing/mocks/cloudflare.ts`. D1 — це база SQLite в пам'яті із застосованими всіма міграціями з репозиторію, KV і бакети R2 `MEDIA` і `BUNDLES` — мапи в пам'яті, а `flushWaitUntil()` чекає на фонові завдання. `createEdgeCache()` з `mocks/cache.ts` підміняє кеш Workers.
 - `.env.test` надає фіктивні облікові дані. `fetch` потрапляє до строгих дублерів Resend і Polar (`mocks/resend.ts`, `mocks/polar.ts`), а запит до будь-якого іншого хоста завершується помилкою, наче машина офлайн, тож ніщо її не залишає. Запит, який провайдер відхилив би, провалює тест.
 - `renderWithRouter` з `src/platform/testing/lib/render.tsx` рендерить компоненти зі справжнім роутером і `QueryClient`.
 
@@ -98,11 +98,11 @@ expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIV
 
 ## Протестуйте компонент
 
-Тести компонентів рендерять зі справжніми повідомленнями з `messages/en-US`, мокають модуль сценарію використання, який надає параметри мутації, і керують інтерфейсом через Testing Library та `userEvent`. Для станів очікування тримайте замоканий запит відкритим через `Promise.withResolvers()`, перевірте інтерфейс очікування, потім розв'яжіть запит усередині `act` і перевірте інтерфейс у стані спокою. Компонент, який змінюється із затримкою, тестують фейковими таймерами (`vi.useFakeTimers()`, потім `vi.advanceTimersByTimeAsync` усередині `act`), ніколи не чекаючи реального часу, а `QueryClient` у тесті маршруту тримає дані, отримані loader, свіжими (`staleTime: Infinity`), тож швидкість рендерингу на машині ніколи не змінює того, скільки разів виконується запит. `userEvent.setup({ delay: null })` керує інтерфейсом без справжнього таймера між натисканнями клавіш. Повний приклад — `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx`. Тест маршруту передає маршруту дані loader, а тест `node` покриває loader через `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` і `marketing-loaders.test.ts` є двома половинами.
+Тести компонентів рендерять зі справжніми повідомленнями з `messages/en-US`, мокають модуль сценарію використання, який надає параметри мутації, і керують інтерфейсом через Testing Library та `userEvent`. Для станів очікування тримайте замоканий запит відкритим через `Promise.withResolvers()`, перевірте інтерфейс очікування, потім розв'яжіть запит усередині `act` і перевірте інтерфейс у стані спокою. Компонент, який змінюється із затримкою, тестують фейковими таймерами (`vi.useFakeTimers()`, потім `vi.advanceTimersByTimeAsync` усередині `act`), ніколи не чекаючи реального часу, а `QueryClient` у тесті маршруту тримає дані, отримані loader, свіжими (`staleTime: Infinity`), тож швидкість рендерингу на машині ніколи не змінює того, скільки разів виконується запит. `userEvent.setup({ delay: null })` керує інтерфейсом без справжнього таймера між натисканнями клавіш. Повний приклад — `src/presentation/components/custom/__test__/newsletter-form.component.test.tsx`. Тест маршруту передає маршруту дані loader, а тест `node` покриває loader через `getRouter()`: `src/routes/__test__/marketing-routes.component.test.tsx` і `marketing-loaders.test.ts` є двома половинами.
 
 ## Браузерні тести
 
-Специфікації Playwright розміщено в `e2e/specs`, об'єкти сторінок — у `e2e/pages`, а фікстури — в `e2e/fixtures`. Вони працюють зі зібраним тестовим застосунком із локальними D1, KV і R2 у `.wrangler/test` та тестовими обліковими записами з `e2e/data/accounts.ts`. Локально Playwright сам застосовує міграції, наповнює базу, збирає й запускає цей застосунок.
+Специфікації Playwright розміщено в `e2e/specs`, об'єкти сторінок — у `e2e/pages`, а фікстури — в `e2e/fixtures`. Вони працюють зі зібраним тестовим застосунком із локальними D1, KV і R2 у `.wrangler/test` та тестовими обліковими записами з `e2e/data/accounts.ts`. Локально Playwright сам застосовує міграції, наповнює базу, збирає й запускає цей застосунок.
 
 ```sh
 bun run test:e2e:install
@@ -124,4 +124,4 @@ bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 
 `build:test` запускає повну збірку Cloudflare, якої модульні тести не перевіряють, а остання команда запускає в Chromium названі вами специфікації: ті, які ви написали чи змінили, і ті, що покривають код, якого ви торкалися. `bun run test:e2e:pr` запускає всі специфікації в Chromium, а `bun run test:e2e` у Chromium і WebKit, як це робить CI.
 
-CI запускає перевірки, покриття й браузерний набір у Chromium і у WebKit для кожного pull request і ще раз у черзі злиття перед його злиттям, WebKit ще раз під час push у `main`, а обидва браузери — щотижня.
+CI запускає перевірки, покриття й браузерний набір у Chromium і у WebKit для кожного pull request і ще раз у черзі злиття перед його злиттям, WebKit ще раз під час push у `main`, а обидва браузери — щотижня.

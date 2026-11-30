@@ -3,19 +3,19 @@ title: "Better Auth"
 description: "Sessioni Better Auth, guard delle route, middleware delle funzioni server e ruoli."
 ---
 
-Better Auth salva utenti, account, sessioni e token di verifica in D1 tramite l'adattatore Drizzle. Offre la registrazione con email e password, che fa accedere subito un nuovo account e rimanda a dopo ciò che richiede un indirizzo confermato, accesso con GitHub e Google, reimpostazione della password, cambio dell'email, autenticazione a due fattori TOTP, gestione degli utenti da parte degli amministratori e, tramite il suo plugin Polar, il portale clienti e i webhook di Polar. I checkout non fanno parte di Better Auth: li crea `createCheckout` (`src/modules/order/order.checkout.ts`). La sua API HTTP è servita da `src/routes/api/auth.$.ts`. `auth.server.ts` e `auth.client.ts` impostano il `basePath` di Better Auth su `ROUTES.API.AUTH.BASE`, il percorso servito da quel file, così il server e il client del browser lo prendono da un'unica costante.
+Better Auth salva utenti, account, sessioni e token di verifica in D1 tramite l’adattatore Drizzle. Offre la registrazione con email e password, che fa accedere subito un nuovo account e rimanda a dopo ciò che richiede un indirizzo confermato, accesso con GitHub e Google, reimpostazione della password, cambio dell’email, autenticazione a due fattori TOTP, gestione degli utenti da parte degli amministratori e, tramite il suo plugin Polar, il portale clienti e i webhook di Polar. I checkout non fanno parte di Better Auth: li crea `createCheckout` (`src/modules/order/order.checkout.ts`). La sua API HTTP è servita da `src/routes/api/auth.$.ts`. `auth.server.ts` e `auth.client.ts` impostano il `basePath` di Better Auth su `ROUTES.API.AUTH.BASE`, il percorso servito da quel file, così il server e il client del browser lo prendono da un’unica costante.
 
 ## File
 
 | File                                                   | Responsabilità                                                                                                                                                                                                           |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `auth.server.ts`                                       | L'istanza `betterAuth`: provider, plugin `admin`, `twoFactor`, `lastLoginMethod` e `tanstackStartCookies` e tutti gli altri plugin, host consentiti, rate limiting su D1 e hook per le email                             |
+| `auth.server.ts`                                       | L’istanza `betterAuth`: provider, plugin `admin`, `twoFactor`, `lastLoginMethod` e `tanstackStartCookies` e tutti gli altri plugin, host consentiti, rate limiting su D1 e hook per le email                             |
 | `auth.client.ts`                                       | `authClient` e i suoi metodi (`signIn`, `signUp`, `signOut`, `useSession`, `twoFactor` e altri)                                                                                                                          |
 | `auth.routes.ts`                                       | Guard delle route per `beforeLoad`                                                                                                                                                                                       |
 | `auth.middleware.ts`                                   | Middleware delle funzioni server: `withRequest`, `authorized`, `withRateLimit` e `RATE_LIMITS`                                                                                                                           |
 | `auth.access.ts`                                       | `ac`, `ROLES` e `hasPermission`, e le dichiarazioni di permesso di `APP_STATEMENTS` con le loro concessioni                                                                                                              |
 | `auth.roles.ts`                                        | `ROLE_CODES`, `ROLE_VALUES`, `DEFAULT_ROLE_CODE` e `isRole`                                                                                                                                                              |
-| `auth.constants.ts`                                    | `AUTH_PROVIDER`: gli ID del provider email e password (`credential`) e dei provider OAuth; `LOGIN_METHOD` e `LAST_LOGIN_METHOD_COOKIE` per il badge **Usato l'ultima volta**                                             |
+| `auth.constants.ts`                                    | `AUTH_PROVIDER`: gli ID del provider email e password (`credential`) e dei provider OAuth; `LOGIN_METHOD` e `LAST_LOGIN_METHOD_COOKIE` per il badge **Usato l’ultima volta**                                             |
 | `auth.session.ts`                                      | `getRequestSession`, la funzione server `getCurrentSession` e `getCurrentSessionQuery`                                                                                                                                   |
 | `auth.errors.ts`, `auth.zod.ts`, `auth.constraints.ts` | Chiavi di errore, schemi dei form e limiti delle password                                                                                                                                                                |
 | `auth.hooks.ts`                                        | `enforceInputPolicy`: gli schemi dei form applicati agli endpoint di Better Auth; `signInNewAccount`: la sessione per un nuovo account; `requireVerifiedEmail`: il controllo su ciò che richiede un indirizzo confermato |
@@ -24,39 +24,39 @@ Better Auth salva utenti, account, sessioni e token di verifica in D1 tramite l'
 
 | Guard                | Usato da                         | Comportamento                                                                                             |
 | -------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `requireSignedIn`    | `/app`                           | Senza sessione reindirizza all'accesso, con la pagina come `redirect`, altrimenti restituisce la sessione |
+| `requireSignedIn`    | `/app`                           | Senza sessione reindirizza all’accesso, con la pagina come `redirect`, altrimenti restituisce la sessione |
 | `requireAdmin`       | `/admin`                         | Richiede inoltre il permesso `admin: ["access"]`, altrimenti reindirizza a `/app`                         |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Invia un utente già autenticato a `redirect` o, a seconda del ruolo, a `/admin` o `/app`                  |
-| `redirectAfterAuth`  | `/auth/callback`                 | Richiede una sessione, poi reindirizza a `redirect` o all'area di lavoro corrispondente al ruolo          |
-| `redirectIfVerified` | `/auth/verify-email`             | Invia una sessione con l'indirizzo confermato a `redirect` o, a seconda del ruolo, a `/admin` o `/app`    |
+| `redirectAfterAuth`  | `/auth/callback`                 | Richiede una sessione, poi reindirizza a `redirect` o all’area di lavoro corrispondente al ruolo          |
+| `redirectIfVerified` | `/auth/verify-email`             | Invia una sessione con l’indirizzo confermato a `redirect` o, a seconda del ruolo, a `/admin` o `/app`    |
 
-I guard caricano la sessione tramite la cache delle query e, quando cambia l'utente autenticato, rimuovono con `removeUserData` di `auth.session.ts` ogni query in cache che non è pubblica. [Sessioni](/docs/features/sessions#cached-data-and-the-signed-in-account) spiega come sanno di chi sono i dati nella cache.
+I guard caricano la sessione tramite la cache delle query e, quando cambia l’utente autenticato, rimuovono con `removeUserData` di `auth.session.ts` ogni query in cache che non è pubblica. [Sessioni](/docs/features/sessions#cached-data-and-the-signed-in-account) spiega come sanno di chi sono i dati nella cache.
 
 ## Funzioni server
 
 I guard delle pagine proteggono solo la navigazione, quindi ogni funzione server protetta verifica di nuovo il chiamante con il middleware di `auth.middleware.ts`:
 
-- `authorized(permission?)` richiede una sessione, verifica facoltativamente un permesso e aggiunge la sessione al contesto come `context.auth`. Le operazioni sui dati del chiamante usano `context.auth.user.id`, mai un ID utente preso dall'input.
-- `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (<RepositoryFact name="sensitiveRateLimit" /> richieste ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) o `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) limita un'operazione pubblica per IP del client, ricavato da `cf-connecting-ip`.
+- `authorized(permission?)` richiede una sessione, verifica facoltativamente un permesso e aggiunge la sessione al contesto come `context.auth`. Le operazioni sui dati del chiamante usano `context.auth.user.id`, mai un ID utente preso dall’input.
+- `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (<RepositoryFact name="sensitiveRateLimit" /> richieste ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) o `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> ogni <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) limita un’operazione pubblica per IP del client, ricavato da `cf-connecting-ip`.
 - `withRequest`, incluso da entrambi, converte gli errori in codici `AppError`: gli errori di Better Auth diventano `AUTH_API_ERROR` con la loro chiave di errore, gli errori di Zod diventano `VALIDATION` e gli errori imprevisti vengono registrati nei log e restituiti come `INTERNAL_ERROR`.
 
 ## Ruoli e permessi
 
-`auth.roles.ts` definisce due ruoli: `admin` e `customer` (il ruolo predefinito dei nuovi account). `auth.access.ts` definisce in `APP_STATEMENTS` le dichiarazioni di ogni risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d'uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi e `order` per gli ordini. Le concede tutte agli admin, che ricevono anche le dichiarazioni di amministrazione di Better Auth, e da esse costruisce il controllo degli accessi e i ruoli. `hasPermission({ permission, role })` è condivisa da guard, middleware e UI. Vedi [Ruoli e permessi](/docs/guides/roles-and-permissions).
+`auth.roles.ts` definisce due ruoli: `admin` e `customer` (il ruolo predefinito dei nuovi account). `auth.access.ts` definisce in `APP_STATEMENTS` le dichiarazioni di ogni risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d’uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi e `order` per gli ordini. Le concede tutte agli admin, che ricevono anche le dichiarazioni di amministrazione di Better Auth, e da esse costruisce il controllo degli accessi e i ruoli. `hasPermission({ permission, role })` è condivisa da guard, middleware e UI. Vedi [Ruoli e permessi](/docs/guides/roles-and-permissions).
 
 ## Plugin
 
-`plugins` in `auth.server.ts` elenca ogni plugin di Better Auth, nell'ordine in cui Better Auth li applica:
+`plugins` in `auth.server.ts` elenca ogni plugin di Better Auth, nell’ordine in cui Better Auth li applica:
 
 | Plugin                    | Cosa aggiunge                                                                                                                           |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `admin`                   | L'amministrazione di utenti e sessioni con `ac` e `ROLES` di `auth.access.ts`                                                           |
-| `twoFactor`               | L'autenticazione a due fattori                                                                                                          |
-| `lastLoginMethod`         | Il cookie che ricorda l'ultimo metodo di accesso                                                                                        |
+| `admin`                   | L’amministrazione di utenti e sessioni con `ac` e `ROLES` di `auth.access.ts`                                                           |
+| `twoFactor`               | L’autenticazione a due fattori                                                                                                          |
+| `lastLoginMethod`         | Il cookie che ricorda l’ultimo metodo di accesso                                                                                        |
 | `invitationPlugin`        | Gli inviti (`src/modules/invitation/invitation.plugin.ts`)                                                                              |
 | `haveIBeenPwned`          | Il controllo delle violazioni di ogni nuova password (`NEW_PASSWORD_PATHS`)                                                             |
 | `password-change-notice`  | `notifyPasswordChange` dopo una modifica della password                                                                                 |
-| `license-retention`       | L'hook `user.delete.before` che revoca la licenza di un account eliminato                                                               |
+| `license-retention`       | L’hook `user.delete.before` che revoca la licenza di un account eliminato                                                               |
 | `polar`                   | Il plugin Polar con il portale clienti e i webhook, che passano ogni evento a `handlePolarEvent` ([Pagamenti](/docs/features/payments)) |
 | `polar-verified-customer` | `requireVerifiedEmail` prima di ogni endpoint sotto `/customer/`                                                                        |
 | `tanstackStartCookies`    | Imposta i cookie di Better Auth sulle risposte di TanStack Start e deve venire per ultimo                                               |
@@ -65,7 +65,7 @@ Ogni plugin è scritto per esteso nella lista, così i tipi di Better Auth inclu
 
 ## Email e rate limiting
 
-Gli hook per le email chiamano direttamente i mittenti dei moduli verification, account e user, perché l'autenticazione ha bisogno delle email: `sendVerifyEmail`, `sendExistingAccountEmail`, `sendResetPasswordEmail`, `sendPasswordChangedEmail`, `sendDeleteAccountEmail` e `sendChangeEmailConfirmationEmail`. Il rate limiter integrato di Better Auth salva i propri contatori nella tabella D1 `rate_limit` con un prefisso `auth:` tramite `consumeRateLimit` di `src/lib/rate-limit.ts`, che usa upsert atomici e rifiuta le richieste quando lo storage non è disponibile. `clientAddress` in `auth.middleware.ts` individua il client di una richiesta come fa quel limiter, da `cf-connecting-ip`, raggruppando gli indirizzi IPv6 per /64. Il prefisso dei cookie è `APP_SLUG` dell'identità del marchio. `getRequestSession` scavalca la cache dei cookie, quindi l'autorizzazione legge sempre la sessione da D1.
+Gli hook per le email chiamano direttamente i mittenti dei moduli verification, account e user, perché l’autenticazione ha bisogno delle email: `sendVerifyEmail`, `sendExistingAccountEmail`, `sendResetPasswordEmail`, `sendPasswordChangedEmail`, `sendDeleteAccountEmail` e `sendChangeEmailConfirmationEmail`. Il rate limiter integrato di Better Auth salva i propri contatori nella tabella D1 `rate_limit` con un prefisso `auth:` tramite `consumeRateLimit` di `src/lib/rate-limit.ts`, che usa upsert atomici e rifiuta le richieste quando lo storage non è disponibile. `clientAddress` in `auth.middleware.ts` individua il client di una richiesta come fa quel limiter, da `cf-connecting-ip`, raggruppando gli indirizzi IPv6 per /64. Il prefisso dei cookie è `APP_SLUG` dell’identità del marchio. `getRequestSession` scavalca la cache dei cookie, quindi l’autorizzazione legge sempre la sessione da D1.
 
 ## Guide correlate
 

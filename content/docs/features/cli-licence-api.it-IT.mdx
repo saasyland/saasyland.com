@@ -10,8 +10,8 @@ Il contratto tra le due parti è il punto di ingresso `./api` del pacchetto `@sa
 
 ## Dispositivi
 
-- Una chiave di licenza può essere attiva su tanti dispositivi quanti ne consente il suo piano: <ActivationLimit tier="core" /> per Core, <ActivationLimit tier="complete" /> per Complete e <ActivationLimit tier="agency" /> per Agency. Sono i `LICENSE_ACTIVATION_LIMITS`, i limiti che Polar fa rispettare. Le schede dei piani della landing page e di `/app/license` (`PricingTiers`) li mostrano da lì, così chi acquista vede ogni limite prima di pagare.
-- La CLI identifica un dispositivo tramite un ID di dispositivo che ricava su quel dispositivo stesso: un HMAC-SHA256, con una chiave fissa, dell’ID macchina del sistema operativo oppure, in CI, del provider di CI e dell’ID del repository. L’ID originale del sistema operativo non lascia mai il dispositivo.
+- Una chiave di licenza può essere attiva su tanti dispositivi quanti ne consente il suo pacchetto: <ActivationLimit tier="core" /> per Core, <ActivationLimit tier="complete" /> per Complete e <ActivationLimit tier="agency" /> per Agency. Sono i `LICENSE_ACTIVATION_LIMITS`, i limiti che Polar fa rispettare. Le card dei pacchetti della landing page e di `/app/license` (`PricingTiers`) li mostrano da lì, così chi acquista vede ogni limite prima di pagare.
+- La CLI identifica un dispositivo tramite un ID di dispositivo che ricava su quel dispositivo stesso: un HMAC-SHA256, con una chiave fissa, dell’ID macchina del sistema operativo oppure, in CI, del provider di CI e dell’ID del repository. L’ID originale del sistema operativo non esce mai dal dispositivo.
 - Una nuova attivazione dallo stesso dispositivo restituisce invariata l’attivazione già esistente di quel dispositivo invece di occuparne un’altra, quindi il dispositivo mantiene la sua attivazione e il suo nome. Per rinominare un dispositivo, rilascialo e attivalo di nuovo con `--label`. In CI, tutte le esecuzioni in uno stesso repository contano come lo stesso dispositivo.
 - I clienti liberano un’attivazione da **Dispositivi** su `/app/license` o con la CLI.
 
@@ -21,7 +21,7 @@ Ogni richiesta invia la chiave di licenza come `authorization: Bearer <key>` e l
 
 <RepositoryTable columns={["Richiesta", "Stati di successo", "Codici di errore"]} name="cliApiEndpoints" />
 
-- **Leggere la licenza**: il piano, il suo limite di dispositivi, il numero di dispositivi in uso e ogni dispositivo con la sua etichetta e la data di creazione. I dispositivi attivati dalla CLI mostrano anche il tipo (dispositivo o CI), la piattaforma e la versione della CLI. Il dispositivo chiamante è contrassegnato come `current`.
+- **Leggere la licenza**: il pacchetto, il suo limite di dispositivi, il numero di dispositivi in uso e ogni dispositivo con la sua etichetta e la data di creazione. I dispositivi attivati dalla CLI mostrano anche il tipo (dispositivo o CI), la piattaforma e la versione della CLI. Il dispositivo chiamante è contrassegnato come `current`.
 - **Attivare**: riceve la versione della CLI, il tipo, la piattaforma e un’etichetta di massimo <RepositoryFact name="cliApiLabelMaxLength" /> caratteri. Una nuova attivazione risponde con il primo stato della tabella, l’attivazione già esistente del dispositivo chiamante con il secondo.
 - **Verificare un’attivazione**: conferma che l’attivazione appartiene alla chiave e al dispositivo chiamante.
 - **Scaricare i template di una release**: riceve la release (`version`) e le risposte dello stack, e risponde con un URL firmato al bundle di template della release, il digest e la dimensione del bundle e il momento in cui l’URL scade. Vedi [Bundle di template](#template-bundles).
@@ -35,7 +35,7 @@ I template della CLI vengono distribuiti come un bundle per ogni release: l’ar
 2. legge l’header dell’oggetto della release, cioè dimensione e metadati senza il contenuto, e, quando non c’è, risponde `versionNotFound` con la `version` richiesta;
 3. risponde con `url`, `sha256`, `size` e `expiresAt`.
 
-`sha256` è lo SHA-256, in esadecimale minuscolo, del contenuto dell’archivio: il JSON che si ottiene decomprimendo il gzip. È il digest che la CLI fissa per ogni release in `bundle-digests.json` e che `unpackBundle` le restituisce quando estrae un download, perché i byte compressi dipendono dalla zlib del runtime e il JSON no. `size` è il numero di byte che l’URL serve, cioè l’archivio compresso. Il Worker legge entrambi dall’header dell’oggetto senza leggere l’archivio: `size` è la dimensione dell’oggetto e `sha256` il suo metadato personalizzato <RepositoryFact name="cliBundleDigestMetadata" />, che la release scrive insieme all’archivio, quindi una richiesta di bundle costa lo stesso per quanto grande diventi il bundle.
+`sha256` è lo SHA-256, in esadecimale minuscolo, del contenuto dell’archivio: il JSON che si ottiene decomprimendo il gzip. È il digest che la CLI fissa per ogni release in `bundle-digests.json` e che `unpackBundle` le restituisce quando estrae un download, perché i byte compressi dipendono dalla zlib del runtime e il JSON no. `size` è il numero di byte che l’URL serve, cioè l’archivio compresso. Il Worker legge entrambi dall’header dell’oggetto senza leggere l’archivio: `size` è la dimensione dell’oggetto e `sha256` il suo metadato personalizzato <RepositoryFact name="cliBundleDigestMetadata" />, che la release scrive insieme all’archivio, quindi una richiesta di bundle costa lo stesso indipendentemente da quanto diventi grande il bundle.
 
 L’URL è HTTPS, come richiede il contratto, sull’host che ha risposto alla richiesta, con il percorso <RepositoryFact name="cliBundleUrlPath" />:
 
@@ -61,7 +61,7 @@ Il sito non scrive mai nel bucket <RepositoryFact name="cliBundleBinding" />. Il
 
 ## Errori
 
-Un errore risponde con un oggetto JSON il cui `code` lo identifica:
+In caso di errore la risposta è un oggetto JSON il cui `code` lo identifica:
 
 <RepositoryTable columns={["Codice", "Stato HTTP"]} name="cliApiErrors" />
 
@@ -74,13 +74,13 @@ Un errore risponde con un oggetto JSON il cui `code` lo identifica:
 - `invalidRequest`: elenca ogni problema in `issues` con il suo percorso, come `body.label`, e un messaggio.
 - `rateLimited` e `serviceUnavailable`: includono `retryAfterSeconds` e lo stesso numero nell’header `retry-after`. `rateLimited` significa che l’indirizzo o la chiave ha già inviato tutte le richieste del periodo. `serviceUnavailable` significa che il sito non è riuscito a rispondere: D1 non ha potuto conteggiare la richiesta, leggere la licenza o registrarne il primo utilizzo, Polar non era raggiungibile, ha restituito un errore, ha limitato le richieste del sito o ha rifiutato la richiesta, non è stato possibile leggere il bucket dei bundle o l’oggetto della release non ha un digest nei suoi metadati, oppure il Worker non è riuscito a rispondere per qualsiasi altro motivo. La CLI dovrebbe riprovare dopo <RepositoryFact name="cliApiRetryAfterSeconds" unit="second" /> (`LICENSE_API_RETRY_AFTER_SECONDS`).
 
-Ogni endpoint risponde a un errore del sito con `serviceUnavailable`, mai con un HTTP 500, che `readApiResponse` del contratto trasformerebbe in `unexpectedResponse` e la CLI in un invito ad aggiornarsi. Gli handler condividono un unico punto di cattura, `serve` in `license.api.ts`: intercetta ogni errore che nessuna risposta del contratto copre, registra `[license] <method> <path> failed` con l’errore, la sua causa e il suo stack, e risponde `serviceUnavailable`. Il log mostra `[licence key]` al posto della chiave di licenza del chiamante, perché gli errori di query di Drizzle contengono i valori associati alla query e gli errori di validazione di Polar possono ripetere la richiesta.
+Ogni endpoint risponde a un errore del sito con `serviceUnavailable`, mai con un HTTP 500, che `readApiResponse` del contratto trasformerebbe in `unexpectedResponse` e la CLI in un invito ad aggiornarsi. Gli handler condividono un unico punto di cattura, `serve` in `license.api.ts`: intercetta ogni errore che nessuna risposta del contratto copre, registra `[license] <method> <path> failed` con l’errore, la sua causa e il suo stack, e risponde `serviceUnavailable`. Il log mostra `[licence key]` al posto della chiave di licenza del chiamante, perché gli errori di query di Drizzle contengono i valori associati alla query e gli errori di validazione di Polar possono riportare il contenuto della richiesta.
 
 ## Limiti di richieste [#rate-limits]
 
-Ogni indirizzo IP può inviare <RepositoryFact name="cliApiRequestsPerAddress" /> richieste e ogni chiave di licenza <RepositoryFact name="cliApiRequestsPerLicenseKey" /> richieste ogni <RepositoryFact name="cliApiRateLimitSeconds" unit="second" />. Il limite dell’indirizzo risponde per primo, e una richiesta che rifiuta non viene conteggiata per la chiave, quindi chi tenta di indovinare le chiavi da un solo indirizzo si ferma al limite dell’indirizzo. Una richiesta senza una chiave che il contratto riesca a leggere conta solo per il suo indirizzo. I contatori stanno nella tabella `rate_limit`, indicizzati per indirizzo e per un hash SHA-256 della chiave, mai per la chiave stessa. Le richieste di bundle contano come ogni altra richiesta; il download da un URL firmato no.
+Ogni indirizzo IP può inviare <RepositoryFact name="cliApiRequestsPerAddress" /> richieste e ogni chiave di licenza <RepositoryFact name="cliApiRequestsPerLicenseKey" /> richieste ogni <RepositoryFact name="cliApiRateLimitSeconds" unit="second" />. Il limite per indirizzo si applica per primo, e una richiesta che rifiuta non viene conteggiata per la chiave, quindi chi tenta di indovinare le chiavi da un solo indirizzo si ferma al limite dell’indirizzo. Una richiesta senza una chiave che il contratto riesca a leggere conta solo per il suo indirizzo. I contatori stanno nella tabella `rate_limit`, indicizzati per indirizzo e per un hash SHA-256 della chiave, mai per la chiave stessa. Le richieste di bundle contano come ogni altra richiesta; il download da un URL firmato no.
 
-Una richiesta raggiunge D1 una sola volta prima che il Worker interpelli Polar. `rateLimitBatch` (`src/lib/rate-limit.ts`) restituisce le istruzioni che conteggiano una richiesta per l’indirizzo e per la chiave, e `admit` in `license.api.ts` le invia a D1 in un unico batch insieme alla lettura della licenza, che D1 esegue come un’unica transazione. La chiave arriva nell’header `authorization`, quindi `readApiRequest` legge il corpo, l’header della macchina e i parametri della route solo di una richiesta che entrambi i limiti ammettono, e una richiesta oltre uno dei due limiti viene rifiutata prima che se ne legga il corpo. Il batch legge quali contatori rifiutano la richiesta prima di scriverne uno, quindi una richiesta rifiutata non scrive nulla; conteggia la chiave solo quando l’indirizzo ammette la richiesta e rimuove un numero limitato di contatori scaduti una volta per richiesta. Quando D1 non riesce a eseguire il batch, la richiesta fallisce invece di essere rifiutata, quindi l’API risponde `serviceUnavailable` e non `rateLimited`.
+Una richiesta raggiunge D1 una sola volta prima che il Worker interpelli Polar. `rateLimitBatch` (`src/lib/rate-limit.ts`) restituisce le istruzioni che conteggiano una richiesta per l’indirizzo e per la chiave, e `admit` in `license.api.ts` le invia a D1 in un unico batch insieme alla lettura della licenza, che D1 esegue come un’unica transazione. La chiave arriva nell’header `authorization`, quindi `readApiRequest` legge il corpo, l’header del dispositivo e i parametri della route solo di una richiesta che entrambi i limiti ammettono, e una richiesta oltre uno dei due limiti viene rifiutata prima che se ne legga il corpo. Il batch legge quali contatori rifiutano la richiesta prima di scriverne uno, quindi una richiesta rifiutata non scrive nulla; conteggia la chiave solo quando l’indirizzo ammette la richiesta e rimuove un numero limitato di contatori scaduti una volta per richiesta. Quando D1 non riesce a eseguire il batch, la richiesta fallisce invece di essere rifiutata, quindi l’API risponde `serviceUnavailable` e non `rateLimited`.
 
 ## Licenze rimborsate e revocate
 
@@ -113,7 +113,7 @@ La lettura della licenza nel batch che conteggia la richiesta legge anche le due
 ## Pagine correlate
 
 - [Licenze](/docs/features/licences)
-- [App cliente](/docs/features/customer-app)
+- [Area clienti](/docs/features/customer-app)
 - [Handler HTTP](/docs/features/api-surface)
 - [Cloudflare R2](/docs/integrations/cloudflare-r2)
 - [Configurazione di Polar](/docs/getting-started/polar-setup)

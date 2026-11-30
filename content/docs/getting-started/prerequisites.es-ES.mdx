@@ -5,7 +5,7 @@ description: "Herramientas y cuentas necesarias para ejecutar y desplegar SaaSy 
 
 ## Herramientas
 
-| Herramienta | Versión                                           | Motivo                                                                                            |
+| Herramienta | Versión                                           | Para qué                                                                                          |
 | ----------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Bun         | <RepositoryFact name="bunVersion" />              | Gestor de paquetes y ejecutor de scripts; lo fijan `packageManager` en `package.json` y la CI     |
 | Node.js     | <RepositoryFact name="nodeVersion" /> o posterior | La versión de `.nvmrc`, que leen `nvm use` y la CI. La base de datos de pruebas usa `node:sqlite` |
@@ -15,12 +15,12 @@ Wrangler, drizzle-kit, Playwright y la CLI de Vite+ son dependencias de desarrol
 
 ## Cuentas
 
-La preview de pruebas aislada y todas las pruebas automatizadas no necesitan cuentas ni credenciales. El desarrollo y el despliegue usan servicios reales:
+Ni la preview de pruebas aislada ni las pruebas automatizadas necesitan cuentas ni credenciales. El desarrollo y el despliegue usan servicios reales:
 
 - Una cuenta de Cloudflare con D1, KV, R2 y Workers para los despliegues de preview y producción. El servidor de desarrollo usa recursos locales y no necesita cuenta.
 - Aplicaciones OAuth de GitHub y Google para el inicio de sesión social.
-- Resend con un remitente verificado. Una cuenta nueva por correo electrónico inicia sesión al momento, pero sin Resend no llega ningún enlace de confirmación, así que la clave de licencia, el portal de clientes, las lecciones de pago y volver a iniciar sesión siguen bloqueados.
-- Polar, con el entorno sandbox para desarrollo, con tres productos para los niveles Core, Complete y Agency.
+- Resend con un remitente verificado. Quien se registra con correo electrónico inicia sesión al momento, pero sin Resend no llega ningún enlace de confirmación, así que la clave de licencia, el portal de clientes, las lecciones de pago y volver a iniciar sesión siguen bloqueados.
+- Polar, con su sandbox para desarrollo y tres productos para los paquetes Core, Complete y Agency.
 
 ## Siguiente paso
 

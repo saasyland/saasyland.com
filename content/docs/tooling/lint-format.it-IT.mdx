@@ -15,7 +15,7 @@ Esegue `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:gl
 
 - Niente punti e virgola, virgolette doppie, virgole finali, indentazione di <RepositoryFact name="tabWidth" /> spazi, larghezza di riga di <RepositoryFact name="printWidth" /> caratteri e fine riga LF.
 - Gli import sono ordinati in gruppi fissi: solo server, `cloudflare:workers`, React, pacchetti esterni, poi le cartelle di `~/src` (platform, providers, integrations, modules, routes, hooks, dati e tema, types, lib, branding, componenti shadcn, componenti custom, styles), infine gli import relativi.
-- Le classi Tailwind vengono ordinate in `className` e all'interno delle chiamate a `cn`, `cva`, `clsx` e `tw`.
+- Le classi Tailwind vengono ordinate in `className` e all’interno delle chiamate a `cn`, `cva`, `clsx` e `tw`.
 
 ## Linting
 
@@ -26,7 +26,7 @@ Esegue `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:gl
 - `jsPlugins` carica i plugin oxlint propri del repository: `scripts/code-style-lint-plugin.ts`, le cui regole `code-style/no-comments`, `code-style/no-multiline-ternary`, `code-style/no-undefined-branch`, `code-style/no-undefined-fallback`, `code-style/route-option-order` e `code-style/zod-namespace-import` fanno fallire ogni commento tranne un link su una riga, ogni ternario su più righe, ogni ternario con un ramo `undefined` o `null`, ogni `return undefined` e ogni `?? undefined`, ogni opzione di route dichiarata fuori dall’ordine in cui TanStack Router deduce i tipi (vedi [File di route](/docs/conventions/routes)), oltre a ogni import di Zod diverso da `import * as zod from "zod"` (vedi [Stile del codice](/docs/conventions/code-style)), `scripts/hydration-lint-plugin.ts`, la cui regola `hydration/no-clock-or-locale-in-render` impedisce al codice di rendering di leggere l’orologio o il locale dell’ambiente di esecuzione (vedi [Stile del codice](/docs/conventions/code-style)), `scripts/admin-data-lint-plugin.ts`, la cui regola `admin-data/no-literal-data` tiene i dati dimostrativi fuori dal codice di amministrazione (vedi [Dashboard di amministrazione](/docs/features/admin-dashboard#real-data-only)), e `scripts/radius-lint-plugin.ts`, la cui regola `radius/no-off-scale` tiene ogni angolo sulla scala dei raggi (vedi [Tema](/docs/ui/theme#corner-radius)). `scripts/type-lint-plugin.ts` aggiunge `type/no-off-scale` e `type/mono-for-code`, che tengono ogni dimensione del testo sulla scala tipografica e il carattere monospaziato sul codice (vedi [Tema](/docs/ui/theme#type-scale)).
 - Le scappatoie sono vietate per nome: `typescript/ban-ts-comment` rifiuta `@ts-expect-error`, `@ts-ignore` e `@ts-nocheck` anche con una descrizione, `typescript/consistent-type-assertions` con `assertionStyle: "never"` rifiuta ogni asserzione di tipo tranne `as const`, e `respectEslintDisableDirectives: false` fa sì che un commento `eslint-disable` non disattivi nulla. `code-style/no-comments` sostituisce `capitalized-comments`, `no-inline-comments` e `no-warning-comments`, che le categorie attivano e che vedevano ciascuna solo una parte dei commenti, quindi quelle tre sono disattivate.
 
-Entrambi gli strumenti ignorano i file generati ed esterni: file di dichiarazione, `src/routeTree.gen.ts`, migrazioni, `.source`, `dist`, `coverage`, `e2e`, `remotion`, le cartelle degli agenti e l'output di Playwright. `scripts/` viene formattato e analizzato come `src/`. `bun run check:comments` legge anche ciò che il linter salta: `e2e`, `remotion`, i file di dichiarazione, i fogli di stile e i workflow YAML.
+Entrambi gli strumenti ignorano i file generati ed esterni: file di dichiarazione, `src/routeTree.gen.ts`, migrazioni, `.source`, `dist`, `coverage`, `e2e`, `remotion`, le cartelle degli agenti e l’output di Playwright. `scripts/` viene formattato e analizzato come `src/`. `bun run check:comments` legge anche ciò che il linter salta: `e2e`, `remotion`, i file di dichiarazione, i fogli di stile e i workflow YAML.
 
 Il formatter ordina anche `package.json`, compresi i suoi `scripts` in ordine alfabetico (`sortPackageJson: { sortScripts: true }`), quindi `vp check` fallisce quando uno script è fuori ordine.
 
@@ -34,7 +34,7 @@ Correggi la causa di un errore di lint. Non aggiungere commenti di disattivazion
 
 ## Correzioni
 
-L'hook di pre-commit esegue `bun run check:pre-commit`; il suo passaggio `vp staged` esegue `vp check --fix` solo sui file in stage. `bun run check:fix` applica le correzioni all'intero repository e può riscrivere file che non hai toccato, quindi rivedi il suo diff prima del commit. Per correggere solo le tue modifiche, passa i loro percorsi a `vp` (la CLI globale di Vite+, oppure `bunx vp`):
+L’hook di pre-commit esegue `bun run check:pre-commit`; il suo passaggio `vp staged` esegue `vp check --fix` solo sui file in stage. `bun run check:fix` applica le correzioni all’intero repository e può riscrivere file che non hai toccato, quindi rivedi il suo diff prima del commit. Per correggere solo le tue modifiche, passa i loro percorsi a `vp` (la CLI globale di Vite+, oppure `bunx vp`):
 
 ```sh
 vp fmt src/routes/admin.users.all.tsx

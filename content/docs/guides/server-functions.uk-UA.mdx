@@ -3,7 +3,7 @@ title: "Серверні функції"
 description: "Як разом працюють createServerFn, middleware, валідація, handler і виклик RPC."
 ---
 
-Кожна операція, яку викликає інтерфейс, — це серверна функція TanStack Start. Екрани застосунку не мають окремих REST-ендпоінтів.
+Кожна операція, яку викликає інтерфейс, — це серверна функція TanStack Start. Екрани застосунку не мають окремих REST-ендпоінтів.
 
 ## Будова
 
@@ -24,7 +24,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 
 1. `createServerFn({ method })`: `GET` для читання, `POST` для запису.
 2. `.middleware([...])`: middleware функції, що виконується на сервері перед валідацією і може доповнювати `context`.
-3. `.validator(fn)`: отримує вхідні дані від того, хто викликає, і повертає провалідоване значення. Тип його параметра — це тип вхідних даних, які має передати той, хто викликає. Схему, наприклад `localeField`, можна також передати напряму.
+3. `.validator(fn)`: отримує вхідні дані від того, хто викликає, і повертає провалідоване значення. Тип його параметра — це тип вхідних даних, які має передати той, хто викликає. Схему, наприклад `localeField`, можна також передати напряму.
 4. `.handler(({ context, data }) => ...)`: виконується на сервері з контекстом middleware і провалідованими даними. Повернене значення серіалізується й надсилається назад.
 
 ## Шлях виклику
@@ -43,7 +43,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `withRequest`                 | Додає `context.requestHeaders` і перетворює будь-який збій на безпечний `AppError`                                                                                                                                                                                                                                                 |
 | `authorized(permission?)`     | Завантажує сесію, кидає `UNAUTHORIZED` без неї та `FORBIDDEN` без дозволу, а потім додає `context.auth`                                                                                                                                                                                                                            |
-| `withRateLimit(kind, limits)` | Рахує виклики за `kind` та IP клієнта в D1 і кидає `TOO_MANY_REQUESTS` після перевищення ліміту; `RATE_LIMITS.SENSITIVE` дозволяє <RepositoryFact name="sensitiveRateLimit" />, а `RATE_LIMITS.TOKEN` — <RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> |
+| `withRateLimit(kind, limits)` | Рахує виклики за `kind` та IP клієнта в D1 і кидає `TOO_MANY_REQUESTS` після перевищення ліміту; `RATE_LIMITS.SENSITIVE` дозволяє <RepositoryFact name="sensitiveRateLimit" />, а `RATE_LIMITS.TOKEN` — <RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> |
 
 `authorized` і `withRateLimit` містять `withRequest` і їх можна поєднувати, як у `enable-two-factor.ts`:
 

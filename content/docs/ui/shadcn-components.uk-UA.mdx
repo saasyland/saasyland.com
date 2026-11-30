@@ -3,7 +3,7 @@ title: "Компоненти shadcn"
 description: "Примітиви shadcn на основі React Aria та правила, яких дотримуються екрани під час їх використання."
 ---
 
-Примітиви в `src/presentation/components/shadcn/` — це компоненти shadcn/ui, побудовані на React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` і `sonner` обгортають інші бібліотеки, `drawer` використовує Base UI, а решта працює за правилами React Aria. `components.json` спрямовує псевдонім `ui` на цю теку, а `utils` — на `~/src/lib/cn`. Екрани імпортують примітиви напряму; обгорток навколо них немає.
+Примітиви в `src/presentation/components/shadcn/` — це компоненти shadcn/ui, побудовані на React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` і `sonner` обгортають інші бібліотеки, `drawer` використовує Base UI, а решта працює за правилами React Aria. `components.json` спрямовує псевдонім `ui` на цю теку, а `utils` — на `~/src/lib/cn`. Екрани імпортують примітиви напряму; обгорток навколо них немає.
 
 ## Властивості React Aria
 
@@ -21,7 +21,7 @@ description: "Примітиви shadcn на основі React Aria та пра
 ## Правила
 
 - **Кнопки в очікуванні**: передавайте стан мутації в `Button`: `<Button isPending={mutation.isPending} type="submit">`.
-- **Посилання**: `LinkButton` і `SidebarMenuLink` — це посилання TanStack Router, створені через `createLink` із `Link` з React Aria: вони приймають `to` з `params` і `search`, які дерево маршрутів перевіряє типами, і попередньо завантажують свою сторінку за наміром, як `<Link>`. `AnchorButton`, `TabsTrigger` і `SidebarMenuButton` приймають `href` для адрес поза деревом маршрутів, як-от завантаження, `mailto:` та інші сайти, а `AriaProvider` спрямовує `href` того самого сайту через TanStack Router із префіксом мови. Щоб надати іншим елементам вигляду кнопки, використовуйте `buttonVariants`.
+- **Посилання**: `LinkButton` і `SidebarMenuLink` — це посилання TanStack Router, створені через `createLink` із `Link` з React Aria: вони приймають `to` з `params` і `search`, які дерево маршрутів перевіряє типами, і попередньо завантажують свою сторінку за наміром, як `<Link>`. `AnchorButton`, `TabsTrigger` і `SidebarMenuButton` приймають `href` для адрес поза деревом маршрутів, як-от завантаження, `mailto:` та інші сайти, а `AriaProvider` спрямовує `href` того самого сайту через TanStack Router із префіксом мови. Щоб надати іншим елементам вигляду кнопки, використовуйте `buttonVariants`.
 - **Форми**: `Field`, `FieldGroup`, `FieldLabel`, `Input` і `ValidationFieldError` з TanStack Form, як у цьому полі з `ResetPasswordDialog`:
 
 ```tsx

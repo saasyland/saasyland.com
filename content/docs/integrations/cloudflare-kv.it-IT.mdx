@@ -10,17 +10,17 @@ Ogni ambiente collega un namespace KV come `CACHE`. Contiene una voce.
 Il conteggio delle stelle mostrato sul sito, implementato in `src/lib/github.ts`:
 
 - `getStarCount` legge la voce `github:<owner>/<repo>:stars`.
-- Se la voce non esiste, recupera il repository dall'API di GitHub con un timeout di <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, restituisce il conteggio e scrive `count` e `fetchedAt` in KV con `waitUntil`.
+- Se la voce non esiste, recupera il repository dall’API di GitHub con un timeout di <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, restituisce il conteggio e scrive `count` e `fetchedAt` in KV con `waitUntil`.
 - Quando la voce ha più di <RepositoryFact name="starCountRefreshHours" unit="hour" /> (`STAR_COUNT_REFRESH_AFTER_MS`), restituisce il conteggio in cache e lo aggiorna in background.
-- `starCountQuery` mantiene il risultato nella cache delle query per lo stesso tempo: `STAR_COUNT_REFRESH_AFTER_MS` è anche il suo `gcTime` e, in ogni build tranne quella di test, il suo `staleTime`. Il Worker di test risponde all'API di GitHub con un conteggio fisso, quindi lì `starCountStaleTime` non lo fa mai scadere, e una pagina prerenderizzata da `build:test` non richiede il numero di stelle, per quanto vecchia sia la build.
+- `starCountQuery` mantiene il risultato nella cache delle query per lo stesso tempo: `STAR_COUNT_REFRESH_AFTER_MS` è anche il suo `gcTime` e, in ogni build tranne quella di test, il suo `staleTime`. Il Worker di test risponde all’API di GitHub con un conteggio fisso, quindi lì `starCountStaleTime` non lo fa mai scadere, e una pagina prerenderizzata da `build:test` non richiede il numero di stelle, per quanto vecchia sia la build.
 
-Le voci non hanno una scadenza KV; è `fetchedAt` a decidere quando aggiornarle. La richiesta a GitHub si autentica con le credenziali dell'app OAuth di GitHub `AUTH_GITHUB_CLIENT_ID` e `AUTH_GITHUB_CLIENT_SECRET`.
+Le voci non hanno una scadenza KV; è `fetchedAt` a decidere quando aggiornarle. La richiesta a GitHub si autentica con le credenziali dell’app OAuth di GitHub `AUTH_GITHUB_CLIENT_ID` e `AUTH_GITHUB_CLIENT_SECRET`.
 
 ## Coerenza e test
 
-KV è eventualmente consistente. Le sessioni, i rate limit e tutto ciò che serve per l'autorizzazione si trovano in D1.
+KV è eventualmente consistente. Le sessioni, i rate limit e tutto ciò che serve per l’autorizzazione si trovano in D1.
 
-In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce una `CACHE` in memoria. L'ambiente Wrangler `test` usa un namespace locale in `.wrangler/test`.
+In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce una `CACHE` in memoria. L’ambiente Wrangler `test` usa un namespace locale in `.wrangler/test`.
 
 ## Guide correlate
 

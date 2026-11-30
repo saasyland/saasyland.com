@@ -1,14 +1,14 @@
 ---
 title: "Prodotti"
-description: "L’elenco dei prodotti dell’amministrazione: tutti i prodotti dell’organizzazione Polar, letti da Polar, con prezzi, chiave di licenza e stato, e con vendite e ricavi dalle copie degli ordini."
-metaDescription: "L’elenco dei prodotti dell’amministrazione, letto da Polar: ogni prodotto con prezzi, chiave di licenza e stato, e le sue vendite e i suoi ricavi."
+description: "L’elenco dei prodotti della console di amministrazione: tutti i prodotti dell’organizzazione Polar, letti da Polar, con prezzi, chiave di licenza e stato, e con vendite e ricavi dalle copie degli ordini."
+metaDescription: "L’elenco dei prodotti della console di amministrazione, letto da Polar: ogni prodotto con prezzi, chiave di licenza e stato, e le sue vendite e ricavi."
 ---
 
 Questa pagina descrive la fatturazione di saasyland.com stesso. In un progetto generato la fatturazione dipende da `BILLING_GENERATION` in `src/data/marketing.ts`, che oggi vale <RepositoryFact name="billingGeneration" />.
 
 ## Il catalogo in Polar
 
-Polar custodisce i prodotti: i piani Core, Complete e Agency e qualsiasi altro prodotto dell’organizzazione. `/admin/products` li legge a ogni visita con `getPolarProducts` di `src/lib/polar-catalogue.ts`, una funzione server protetta da `authorized({ product: ["read"] })`. Elenca i prodotti dell’organizzazione con il servizio prodotti dell’SDK, `polar.products` in `src/integrations/polar/polar.config.ts`, pagina per pagina e in ordine di nome, e richiede lo scope `products:read` su `POLAR_ACCESS_TOKEN` (vedi [Configurazione di Polar](/docs/getting-started/polar-setup)).
+Polar custodisce i prodotti: i pacchetti Core, Complete e Agency e qualsiasi altro prodotto dell’organizzazione. `/admin/products` li legge a ogni visita con `getPolarProducts` di `src/lib/polar-catalogue.ts`, una funzione server protetta da `authorized({ product: ["read"] })`. Elenca i prodotti dell’organizzazione con il servizio prodotti dell’SDK, `polar.products` in `src/integrations/polar/polar.config.ts`, pagina per pagina e in ordine di nome, e richiede lo scope `products:read` su `POLAR_ACCESS_TOKEN` (vedi [Configurazione di Polar](/docs/getting-started/polar-setup)).
 
 Per ogni prodotto restituisce:
 
@@ -19,11 +19,11 @@ Per ogni prodotto restituisce:
 - lo stato, da `POLAR_PRODUCT_STATUSES` in `src/integrations/polar/polar.constants.ts`: archiviato per un prodotto archiviato, altrimenti la sua visibilità, pubblico, privato o bozza;
 - il link al prodotto nella dashboard di Polar, che `polarDashboardUrl` costruisce da `POLAR_DASHBOARD_HOSTS` per `POLAR_SERVER` e da `POLAR_ORGANIZATION_SLUG`.
 
-Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l’errore e risponde senza prodotti e con `POLAR_READ.UNAVAILABLE`. La pagina dice allora che Polar non ha inviato i prodotti e indica lo scope da controllare, e il conteggio dei prodotti nella dashboard non ne conta nessuno.
+Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l’errore e risponde senza prodotti e con `POLAR_READ.UNAVAILABLE`. La pagina dice allora che Polar non ha inviato i prodotti e indica lo scope da controllare, e il conteggio dei prodotti nella dashboard è a zero.
 
 ## Vendite e ricavi
 
-`getProductSales` in `src/modules/order/use-cases/get-product-sales.ts` (`order: ["read"]`) legge le copie degli ordini in D1 (vedi [Pagamenti](/docs/features/payments#orders-and-subscriptions-in-d1)). Per ogni prodotto conta gli ordini il cui stato è uno di <RepositoryFact name="revenueOrderStatuses" />, compresi quelli rimborsati, e somma quanto hanno pagato dopo i rimborsi in ogni valuta; le valute non vengono mai sommate tra loro. Gli ordini in bozza, in attesa o annullati non sono vendite. Un prodotto senza un ordine del genere non mostra vendite, e un ordine il cui prodotto non è più in Polar non compare in nessuna riga.
+`getProductSales` in `src/modules/order/use-cases/get-product-sales.ts` (`order: ["read"]`) legge le copie degli ordini in D1 (vedi [Pagamenti](/docs/features/payments#orders-and-subscriptions-in-d1)). Per ogni prodotto conta gli ordini il cui stato è uno di <RepositoryFact name="revenueOrderStatuses" />, compresi quelli rimborsati, e somma quanto hanno pagato al netto dei rimborsi in ogni valuta; le valute non vengono mai sommate tra loro. Gli ordini in bozza, in attesa o annullati non sono vendite. Un prodotto senza un ordine del genere non mostra vendite, e un ordine il cui prodotto non è più in Polar non compare in nessuna riga.
 
 ## Schermata di amministrazione
 
@@ -42,7 +42,7 @@ Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l�
 />
 ```
 
-Le colonne sono il prodotto con la sua descrizione, i prezzi con il periodo di fatturazione, il numero di dispositivi che la sua chiave di licenza attiva, lo stato, le vendite, quanto hanno pagato gli acquirenti dopo i rimborsi in ogni valuta e il suo ID Polar, collegato alla sua pagina nella dashboard di Polar. L’intero catalogo è nel browser, quindi la ricerca per nome, il filtro per stato, l’intervallo di vendite e l’ordinamento per nome, stato e vendite avvengono lì. Le caselle di controllo selezionano i prodotti da esportare in CSV.
+Le colonne sono il prodotto con la sua descrizione, i prezzi con il periodo di fatturazione, il numero di dispositivi che la sua chiave di licenza attiva, lo stato, le vendite, quanto hanno pagato gli acquirenti al netto dei rimborsi in ogni valuta e il suo ID Polar, collegato alla sua pagina nella dashboard di Polar. L’intero catalogo è nel browser, quindi la ricerca per nome, il filtro per stato, l’intervallo di vendite e l’ordinamento per nome, stato e vendite avvengono lì. Le caselle di controllo selezionano i prodotti da esportare in CSV.
 
 L’elenco è di sola lettura: i prodotti si creano, si modificano e si archiviano nella dashboard di Polar, a cui rimanda ogni riga.
 

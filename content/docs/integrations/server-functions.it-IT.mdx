@@ -3,7 +3,7 @@ title: "Funzioni server e middleware"
 description: "Funzioni server native di TanStack Start con validazione, middleware e query options."
 ---
 
-Le operazioni di business si trovano in `src/modules/<table>/use-cases/<operation>.ts`, un'operazione per file. Ogni file esporta una `createServerFn` nativa con il suo middleware, la validazione Zod e l'handler, oltre alle query o mutation options usate dai componenti. Una funzione server che non appartiene a nessuna tabella va in `src/lib` (ad esempio `getStarCount` in `src/lib/github.ts`), mentre una usata da una sola route può essere definita nel file di quella route.
+Le operazioni di business si trovano in `src/modules/<table>/use-cases/<operation>.ts`, un’operazione per file. Ogni file esporta una `createServerFn` nativa con il suo middleware, la validazione Zod e l’handler, oltre alle query o mutation options usate dai componenti. Una funzione server che non appartiene a nessuna tabella va in `src/lib` (ad esempio `getStarCount` in `src/lib/github.ts`), mentre una usata da una sola route può essere definita nel file di quella route.
 
 ```ts
 export const createCategory = createServerFn({ method: "POST" })
@@ -32,13 +32,13 @@ export const createCategoryMutation = mutationOptions({
 
 ## Regole
 
-- Il middleware viene eseguito prima della validazione e dell'handler. Usa `authorized(permission?)` per le operazioni protette e `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` o `RATE_LIMITS.TOKEN` per quelle pubbliche sensibili; vedi [Better Auth](/docs/integrations/better-auth).
-- Valida l'input con lo schema Zod del modulo (`<table>.zod.ts`).
+- Il middleware viene eseguito prima della validazione e dell’handler. Usa `authorized(permission?)` per le operazioni protette e `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` o `RATE_LIMITS.TOKEN` per quelle pubbliche sensibili; vedi [Better Auth](/docs/integrations/better-auth).
+- Valida l’input con lo schema Zod del modulo (`<table>.zod.ts`).
 - Restituisci direttamente i dati e lancia `AppError(ERROR_CODES.X)` da `src/modules/_core/constants/errors.ts` per gli errori previsti. Gli altri errori arrivano al client come `INTERNAL_ERROR`, così i dettagli del provider restano sul server.
 - Le chiavi delle query e delle mutation sono tuple readonly nel file `<table>.constants.ts` del modulo, e le chiavi delle query includono ogni input che modifica il risultato.
 - Mantieni le operazioni atomiche con una singola istruzione SQL o con `db.batch`; D1 non supporta transazioni interattive.
 
-## Usare un caso d'uso
+## Usare un caso d’uso
 
 I componenti espandono le options esportate in `useQuery`, `useSuspenseQuery` o `useMutation`, traducono gli errori con `useErrorMessage()` da `src/hooks/use-error-message.ts` e invalidano le chiavi delle query del modulo dopo una mutation riuscita:
 
@@ -55,10 +55,10 @@ const deleteUser = useMutation({
 })
 ```
 
-I loader precaricano le stesse query options nel loro `Promise.all`, così il rendering lato server e il client condividono un'unica voce di cache.
+I loader precaricano le stesse query options nel loro `Promise.all`, così il rendering lato server e il client condividono un’unica voce di cache.
 
 ## Guide correlate
 
-- [Aggiungere un caso d'uso](/docs/guides/add-a-use-case)
+- [Aggiungere un caso d’uso](/docs/guides/add-a-use-case)
 - [Funzioni server](/docs/guides/server-functions)
-- [Moduli e casi d'uso](/docs/architecture/modules-and-use-cases)
+- [Moduli e casi d’uso](/docs/architecture/modules-and-use-cases)

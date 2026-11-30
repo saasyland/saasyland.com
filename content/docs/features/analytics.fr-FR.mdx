@@ -1,13 +1,13 @@
 ---
 title: "Analytique"
-description: "Aucune analyse d’audience n’est collectée ; le tableau de bord d’administration présente les revenus et les inscriptions issus de D1, et l’observabilité de Workers conserve les journaux."
+description: "Aucune analyse d’audience n’est collectée ; le tableau de bord d’administration présente les revenus et les inscriptions issus de D1, et l’observabilité de Workers conserve les journaux."
 metaDescription: "Aucune mesure d’audience : le tableau de bord d’administration montre revenus et inscriptions issus de D1, l’observabilité de Workers garde les journaux."
 ---
 
 ## Dans l’administration
 
-Il n’y a pas d’écran d’analytique. Le [tableau de bord d’administration](/docs/features/admin-dashboard) présente ce que contient D1 : les revenus issus des copies des commandes de Polar, les nouveaux comptes, la progression des cours et les abonnés à la newsletter. Les pages vues, les visiteurs, la rétention et l’attrition nécessitent une source d’analytique que l’application n’a pas, si bien qu’aucun écran ne les affiche.
+Il n’y a pas d’écran d’analytique. Le [tableau de bord d’administration](/docs/features/admin-dashboard) présente ce que contient D1 : les revenus issus des copies des commandes de Polar, les nouveaux comptes, la progression des cours et les abonnés à la newsletter. Les pages vues, les visiteurs, la rétention et l’attrition nécessitent une source d’analytique que l’application n’a pas, si bien qu’aucun écran ne les affiche.
 
 ## Ce qui est collecté
 
-Aucun script d’analytique n’est installé et aucun événement n’est enregistré. Le seul script tiers est le pixel de recommandation d’Affonso, qui ne se charge que lors d’une visite dont l’URL porte un paramètre de recommandation, et seulement si `AFFONSO_PROGRAM_ID` est défini et que `AFFILIATE_PROGRAM` indique que le programme est ouvert ([Programme d’affiliation](/docs/features/affiliates)). `wrangler.jsonc` active l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec, apparaissent dans le tableau de bord Cloudflare.
+Aucun script d’analytique n’est installé et aucun événement n’est enregistré. Le seul script tiers est le pixel de recommandation d’Affonso, qui ne se charge que lors d’une visite dont l’URL porte un paramètre de recommandation, et seulement si `AFFONSO_PROGRAM_ID` est défini et que `AFFILIATE_PROGRAM` indique que le programme est ouvert ([Programme d’affiliation](/docs/features/affiliates)). `wrangler.jsonc` active l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec, apparaissent dans le tableau de bord Cloudflare.

@@ -128,6 +128,7 @@
       "admin": "Console d’administration : tableau de bord, tableau des utilisateurs avec ses actions, paramètres",
       "workspace": "Structure de l’espace client",
       "email": "Modèles React Email localisés, envoyés via Resend",
+      "billing": "Facturation Polar : page de paiement, portail client, webhooks qui conservent chaque commande et chaque abonnement, la page de facturation avec ses factures, et les produits, commandes et clients de la console d’administration",
       "unitTests": "Tests unitaires, d’intégration et de composants à {coverageThreshold, number} % de couverture de code",
       "browserTests": "Suites Playwright dans Chromium et WebKit, avec analyses d’accessibilité",
       "hardening": "Travail d’accessibilité et de performance"

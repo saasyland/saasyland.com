@@ -120,7 +120,7 @@
               "summary": {
                 "de-DE": "Die Ordner und wo welche Art von Code liegt.",
                 "en-US": "The folders and where every kind of code lives.",
-                "es-ES": "Las carpetas y dónde vive cada tipo de código.",
+                "es-ES": "Las carpetas y dónde va cada tipo de código.",
                 "fr-FR": "Les dossiers et l’endroit où se trouve chaque type de code.",
                 "it-IT": "Le cartelle e dove si trova ogni tipo di codice.",
                 "ja-JP": "フォルダーと、種類ごとのコードの置き場所。",
@@ -180,7 +180,7 @@
               "summary": {
                 "de-DE": "D1 auf deinem Rechner, Drizzle-Migrationen und Testdaten.",
                 "en-US": "D1 on your machine, Drizzle migrations and test data.",
-                "es-ES": "D1 en tu máquina, las migraciones de Drizzle y los datos de prueba.",
+                "es-ES": "D1 en local, las migraciones de Drizzle y los datos de prueba.",
                 "fr-FR": "D1 sur votre machine, les migrations Drizzle et les données de test.",
                 "it-IT": "D1 sul tuo computer, migrazioni Drizzle e dati di test.",
                 "ja-JP": "手元のマシンで動くD1、Drizzleのマイグレーション、テストデータ。",
@@ -235,7 +235,7 @@
           "title": {
             "de-DE": "Auf deinem Rechner",
             "en-US": "On your machine",
-            "es-ES": "En tu máquina",
+            "es-ES": "En local",
             "fr-FR": "Sur votre machine",
             "it-IT": "Sul tuo computer",
             "ja-JP": "ローカル環境",
@@ -256,7 +256,7 @@
               "summary": {
                 "de-DE": "Ändere das Branding an einer Stelle und halte das helle und das dunkle Theme stimmig.",
                 "en-US": "Change the brand in one place and keep light and dark themes right.",
-                "es-ES": "Cambia la marca en un solo lugar y mantén correctos los temas claro y oscuro.",
+                "es-ES": "Cambia la marca en un solo lugar sin estropear los temas claro y oscuro.",
                 "fr-FR": "Changez la marque en un seul endroit et préservez le rendu des thèmes clair et sombre.",
                 "it-IT": "Cambia il brand in un solo posto e mantieni corretti i temi chiaro e scuro.",
                 "ja-JP": "ブランドを1か所で変更し、ライトテーマとダークテーマを正しく保ちます。",
@@ -286,7 +286,7 @@
               "summary": {
                 "de-DE": "Schreib die Abschnitte neu und sorge dafür, dass der Code jede Aussage belegt.",
                 "en-US": "Rewrite the sections and keep every claim backed by the code.",
-                "es-ES": "Reescribe las secciones y mantén cada afirmación respaldada por el código.",
+                "es-ES": "Reescribe las secciones y respalda cada afirmación con el código.",
                 "fr-FR": "Réécrivez les sections et faites en sorte que le code étaye chaque affirmation.",
                 "it-IT": "Riscrivi le sezioni e fai in modo che il codice dimostri ogni affermazione.",
                 "ja-JP": "各セクションを書き直し、すべての主張をコードで裏付けます。",
@@ -433,7 +433,7 @@
               "title": {
                 "de-DE": "Anmeldung mit Google und GitHub, richtig umgesetzt",
                 "en-US": "Google and GitHub sign-in, done right",
-                "es-ES": "Inicio de sesión con Google y GitHub, bien hecho",
+                "es-ES": "Inicio de sesión con Google y GitHub como es debido",
                 "fr-FR": "Connexion avec Google et GitHub, dans les règles",
                 "it-IT": "Accesso con Google e GitHub, fatto bene",
                 "ja-JP": "GoogleとGitHubでのサインインを正しく実装する",
@@ -482,7 +482,7 @@
               "summary": {
                 "de-DE": "Berechtigungen und der Adminbereich mit deinen eigenen Daten.",
                 "en-US": "Permissions and the admin console on your own data.",
-                "es-ES": "Los permisos y la consola de administración sobre tus propios datos.",
+                "es-ES": "Los permisos y la consola de administración con tus propios datos.",
                 "fr-FR": "Les permissions et la console d’administration sur vos propres données.",
                 "it-IT": "I permessi e la console di amministrazione sui tuoi dati.",
                 "ja-JP": "権限と、自分のデータで動く管理コンソール。",
@@ -493,7 +493,7 @@
               "title": {
                 "de-DE": "Dein Adminbereich: Rollen, Benutzer, Identitätswechsel",
                 "en-US": "Your admin: roles, users, impersonation",
-                "es-ES": "Tu administración: roles, usuarios y suplantación",
+                "es-ES": "Tu consola de administración: roles, usuarios y suplantación",
                 "fr-FR": "Votre administration : rôles, utilisateurs, emprunt d’identité",
                 "it-IT": "La tua amministrazione: ruoli, utenti, impersonificazione",
                 "ja-JP": "管理画面：ロール、ユーザー、なりすまし",
@@ -599,7 +599,7 @@
               "title": {
                 "de-DE": "Das erste Deployment und der Live-Check",
                 "en-US": "First deploy and the live site check",
-                "es-ES": "Primer despliegue y la comprobación del sitio publicado",
+                "es-ES": "El primer despliegue y la comprobación del sitio publicado",
                 "fr-FR": "Premier déploiement et vérification du site en ligne",
                 "it-IT": "Il primo deploy e il controllo del sito online",
                 "ja-JP": "初回デプロイと稼働中のサイトのチェック",
@@ -659,7 +659,7 @@
               "title": {
                 "de-DE": "CI/CD: eine Preview pro Pull-Request, Produktion beim Merge",
                 "en-US": "CI/CD: a preview per pull request, production on merge",
-                "es-ES": "CI/CD: una preview por pull request y producción al fusionar",
+                "es-ES": "CI/CD: un despliegue de preview por pull request y producción al fusionar",
                 "fr-FR": "CI/CD : une préversion par pull request, la production à la fusion",
                 "it-IT": "CI/CD: una preview per ogni pull request, la produzione al merge",
                 "ja-JP": "CI/CD：プルリクエストごとにプレビュー、マージで本番環境へ",
@@ -813,9 +813,9 @@
           "Generar un proyecto con el stack que elijas",
           "Ejecutarlo en local con su base de datos, sus comprobaciones y sus pruebas",
           "Hacerlo tuyo: marca, textos, idiomas y páginas legales",
-          "Configurar el registro, el inicio de sesión con Google y GitHub, la autenticación de dos factores y la administración",
-          "Desplegar previews y producción en Cloudflare desde GitHub Actions",
-          "Lanzar con tu propio dominio, un correo que llega a la bandeja de entrada y una lista de comprobación"
+          "Configurar el registro, el inicio de sesión con Google y GitHub, la autenticación de dos factores y la consola de administración",
+          "Desplegar los entornos de preview y producción en Cloudflare desde GitHub Actions",
+          "Lanzar con tu propio dominio, correos que llegan a la bandeja de entrada y una lista de comprobación"
         ],
         "fr-FR": [
           "Générer un projet avec la stack de votre choix",
@@ -918,7 +918,7 @@
       "summary": {
         "de-DE": "Von npx saasyland init bis zu einem SaaS, das live auf deiner eigenen Domain läuft, mit Konten, E-Mail, Adminbereich, 9 Sprachen und CI/CD.",
         "en-US": "From npx saasyland init to a live SaaS on your own domain, with accounts, email, admin, 9 languages and CI/CD.",
-        "es-ES": "De npx saasyland init a un SaaS publicado en tu propio dominio, con cuentas, correo, administración, 9 idiomas y CI/CD.",
+        "es-ES": "De npx saasyland init a un SaaS publicado en tu propio dominio, con cuentas, correo, consola de administración, 9 idiomas y CI/CD.",
         "fr-FR": "De npx saasyland init à un SaaS en ligne sur votre propre domaine, avec comptes, e-mail, administration, 9 langues et CI/CD.",
         "it-IT": "Da npx saasyland init a un SaaS online sul tuo dominio, con account, email, amministrazione, 9 lingue e CI/CD.",
         "ja-JP": "npx saasyland initから、アカウント、メール、管理画面、9言語、CI/CDを備え、独自ドメインで稼働するSaaSまで。",
@@ -982,7 +982,7 @@
               "summary": {
                 "de-DE": "Worker, Router, Serverfunktion, D1 und zurück zum HTML.",
                 "en-US": "Worker, router, server function, D1 and back to HTML.",
-                "es-ES": "Worker, router, función de servidor, D1 y de vuelta al HTML.",
+                "es-ES": "Worker, router, función de servidor, D1 y, a la vuelta, el HTML.",
                 "fr-FR": "Worker, routeur, fonction serveur, D1, puis retour au HTML.",
                 "it-IT": "Worker, router, funzione server, D1 e ritorno all’HTML.",
                 "ja-JP": "Worker、ルーター、サーバー関数、D1、そしてHTMLに戻るまで。",
@@ -1012,7 +1012,7 @@
               "summary": {
                 "de-DE": "Die Listen, in die ein Feature mit einem einzigen Eintrag kommt, damit du es sauber hinzufügst oder entfernst.",
                 "en-US": "The lists a feature joins with one entry, so you can add or remove it cleanly.",
-                "es-ES": "Las listas a las que una funcionalidad se suma con una sola entrada, para que puedas añadirla o quitarla de forma limpia.",
+                "es-ES": "Las listas a las que se suma una funcionalidad con una sola entrada, para que puedas añadirla o quitarla sin dejar rastro.",
                 "fr-FR": "Les listes auxquelles une fonctionnalité s’ajoute en une seule entrée, pour que vous puissiez l’ajouter ou la retirer proprement.",
                 "it-IT": "Le liste in cui una funzionalità entra con una sola voce, così puoi aggiungerla o toglierla in modo pulito.",
                 "ja-JP": "機能が1つの項目で加わるリスト。だから機能をきれいに追加・削除できる。",
@@ -1023,7 +1023,7 @@
               "title": {
                 "de-DE": "Optionale Features: wie sie sich einklinken und wieder entfernen lassen",
                 "en-US": "Optional features: how they plug in and out",
-                "es-ES": "Funcionalidades opcionales: cómo se conectan y se quitan",
+                "es-ES": "Funcionalidades opcionales: cómo se añaden y se quitan",
                 "fr-FR": "Fonctionnalités optionnelles : comment elles se branchent et se débranchent",
                 "it-IT": "Funzionalità opzionali: come si aggiungono e si tolgono",
                 "ja-JP": "オプション機能：抜き差しする仕組み",
@@ -1099,7 +1099,7 @@
               "title": {
                 "de-DE": "Validierung und Typen aus einer Quelle",
                 "en-US": "Validation and types from one source",
-                "es-ES": "Validación y tipos desde una sola fuente",
+                "es-ES": "Validación y tipos a partir de una sola fuente",
                 "fr-FR": "Validation et types depuis une seule source",
                 "it-IT": "Validazione e tipi da un’unica fonte",
                 "ja-JP": "1つのソースから作るバリデーションと型",
@@ -1496,7 +1496,7 @@
               "summary": {
                 "de-DE": "Vorlagen, Sprachen und genau ein Versand pro E-Mail.",
                 "en-US": "Templates, languages and sending each email once.",
-                "es-ES": "Plantillas, idiomas y cada correo enviado una sola vez.",
+                "es-ES": "Plantillas, idiomas y cómo enviar cada correo una sola vez.",
                 "fr-FR": "Les modèles, les langues et l’envoi de chaque e-mail une seule fois.",
                 "it-IT": "Modelli, lingue e ogni email inviata una sola volta.",
                 "ja-JP": "テンプレート、言語、そして各メールを一度だけ送る仕組み。",
@@ -1688,12 +1688,12 @@
           "Keep tests at 100%, security tight and the site fast"
         ],
         "es-ES": [
-          "Seguir una petición desde el Worker hasta la base de datos y de vuelta",
-          "Añadir un módulo de la misma forma que está construido el resto del código",
+          "Seguir una petición de ida y vuelta entre el Worker y la base de datos",
+          "Añadir un módulo siguiendo el mismo patrón que el resto del código",
           "Proteger cada función de servidor con el middleware y los permisos adecuados",
           "Construir páginas, formularios y tablas con los patrones compartidos",
           "Trabajar con nueve idiomas, el blog, la documentación y los correos",
-          "Mantener las pruebas al 100 %, la seguridad bien cerrada y el sitio rápido"
+          "Mantener las pruebas al 100 %, una seguridad estricta y un sitio rápido"
         ],
         "fr-FR": [
           "Suivre une requête du Worker jusqu’à la base de données, et retour",
@@ -1760,7 +1760,7 @@
       "summary": {
         "de-DE": "Modul für Modul: warum jeder Teil des Codes so gebaut ist, wie er ist, damit du ihn erweitern kannst, ohne etwas kaputtzumachen.",
         "en-US": "Module by module: why every part of the code is built the way it is, so you can extend it without breaking it.",
-        "es-ES": "Módulo por módulo: por qué cada parte del código está construida como está, para que puedas ampliarla sin romperla.",
+        "es-ES": "Módulo por módulo: por qué cada parte del código está hecha así, para que puedas ampliarla sin romperla.",
         "fr-FR": "Module par module : pourquoi chaque partie du code est construite ainsi, pour que vous puissiez l’étendre sans la casser.",
         "it-IT": "Modulo per modulo: perché ogni parte del codice è costruita in quel modo, così puoi estenderlo senza romperlo.",
         "ja-JP": "コードの各部分がなぜその作りになっているのかをモジュールごとに解説し、壊さずに拡張できるようにします。",
@@ -1794,7 +1794,7 @@
               "summary": {
                 "de-DE": "Leitplanken schlagen Prompts.",
                 "en-US": "Guardrails beat prompts.",
-                "es-ES": "Las salvaguardas automáticas ganan a los prompts.",
+                "es-ES": "Las barreras de protección pueden más que los prompts.",
                 "fr-FR": "Les garde-fous l’emportent sur les prompts.",
                 "it-IT": "I vincoli automatici battono i prompt.",
                 "ja-JP": "プロンプトより、ツールが強制するガードレールのほうが効きます。",
@@ -1865,7 +1865,7 @@
               "title": {
                 "de-DE": "Einen Agenten briefen wie ein Senior-Entwickler",
                 "en-US": "Briefing an agent like a senior engineer",
-                "es-ES": "Encargar trabajo a un agente como un ingeniero sénior",
+                "es-ES": "Encargar una tarea a un agente como lo haría un ingeniero sénior",
                 "fr-FR": "Briefer un agent comme un ingénieur senior",
                 "it-IT": "Preparare il brief di un agente come un ingegnere senior",
                 "ja-JP": "シニアエンジニアのやり方でエージェントに指示書を渡す",
@@ -1884,7 +1884,7 @@
               "summary": {
                 "de-DE": "Jeder mit eigenem Branch, keine Kollisionen.",
                 "en-US": "One branch each, no collisions.",
-                "es-ES": "Una rama para cada uno, sin colisiones.",
+                "es-ES": "Una rama para cada uno, sin que se pisen.",
                 "fr-FR": "Une branche chacun, sans collisions.",
                 "it-IT": "Un branch ciascuno, nessun conflitto.",
                 "ja-JP": "エージェントごとに1つのブランチで、衝突なし。",
@@ -1974,7 +1974,7 @@
               "summary": {
                 "de-DE": "Debuggen mit Agenten, indem du zuerst misst.",
                 "en-US": "Debugging with agents by measuring first.",
-                "es-ES": "Depurar con agentes midiendo primero.",
+                "es-ES": "Depurar con agentes: primero, medir.",
                 "fr-FR": "Déboguer avec des agents en mesurant d’abord.",
                 "it-IT": "Il debug con gli agenti, misurando prima di tutto.",
                 "ja-JP": "まず計測から始める、エージェントとのデバッグ。",
@@ -2122,7 +2122,7 @@
         "es-ES": [
           "Escribir reglas que los agentes cumplen en lugar de prompts que olvidan",
           "Encargar una tarea a un agente con alcance, contexto y una definición de terminado",
-          "Ejecutar varios agentes en paralelo sin colisiones",
+          "Poner a trabajar a varios agentes en paralelo sin que se pisen",
           "Dejar que la CI rechace el trabajo defectuoso antes de que lo leas",
           "Revisar las pull requests de los agentes en busca de apaños, pruebas falsas y afirmaciones exageradas",
           "Mantener el historial limpio y la documentación al día"
@@ -2192,7 +2192,7 @@
       "summary": {
         "de-DE": "Wie diese Codebasis mit Coding-Agenten auf Senior-Niveau entstanden ist und wie du genauso arbeitest.",
         "en-US": "How this codebase was built with coding agents at senior quality, and how to work the same way.",
-        "es-ES": "Cómo se construyó esta base de código con agentes de programación y calidad de nivel sénior, y cómo trabajar de la misma forma.",
+        "es-ES": "Cómo se construyó esta base de código con agentes de programación y calidad de ingeniero sénior, y cómo puedes trabajar igual.",
         "fr-FR": "Comment cette base de code a été construite avec des agents de codage, avec la qualité d’un ingénieur senior, et comment travailler de la même manière.",
         "it-IT": "Come questo codice è stato costruito con agenti di programmazione a livello senior, e come lavorare allo stesso modo.",
         "ja-JP": "このコードベースをコーディングエージェントでシニアエンジニア水準の品質に仕上げた方法と、同じやり方で開発する方法。",
@@ -2203,7 +2203,7 @@
       "title": {
         "de-DE": "Entwickeln mit KI-Coding-Agenten",
         "en-US": "Building with AI coding agents",
-        "es-ES": "Construir con agentes de programación con IA",
+        "es-ES": "Programar con agentes de IA",
         "fr-FR": "Construire avec des agents de codage IA",
         "it-IT": "Sviluppare con gli agenti di programmazione AI",
         "ja-JP": "AIコーディングエージェントで開発する",
@@ -2346,7 +2346,7 @@
               "summary": {
                 "de-DE": "Formulare, optimistische Updates und Rate-Limits.",
                 "en-US": "Forms, optimistic updates and rate limits.",
-                "es-ES": "Formularios, actualizaciones optimistas y límites de solicitudes.",
+                "es-ES": "Formularios, actualizaciones optimistas y límites de peticiones.",
                 "fr-FR": "Formulaires, mises à jour optimistes et limitation des requêtes.",
                 "it-IT": "Form, aggiornamenti ottimistici e limitazione delle richieste.",
                 "ja-JP": "フォーム、楽観的更新、レート制限。",
@@ -2387,7 +2387,7 @@
               "title": {
                 "de-DE": "Kommentare und Moderation im Adminbereich",
                 "en-US": "Comments and moderation in the admin",
-                "es-ES": "Comentarios y moderación en la administración",
+                "es-ES": "Comentarios y moderación en la consola de administración",
                 "fr-FR": "Commentaires et modération dans l’administration",
                 "it-IT": "Commenti e moderazione nell’amministrazione",
                 "ja-JP": "管理画面でのコメントとモデレーション",
@@ -2630,8 +2630,8 @@
         "es-ES": [
           "Diseñar tres tablas y sus casos de uso",
           "Construir una página pública con un loader y un esqueleto",
-          "Añadir formularios, votos optimistas y límites de solicitudes",
-          "Moderar en la administración con el DataGrid",
+          "Añadir formularios, votos con actualización optimista y límites de peticiones",
+          "Moderar desde la consola de administración con el DataGrid",
           "Enviar notificaciones y un resumen semanal",
           "Publicarlo traducido, probado y documentado"
         ],
@@ -2700,7 +2700,7 @@
       "summary": {
         "de-DE": "Ein echtes Produkt auf dem Kit, von Anfang bis Ende: öffentliches Board, Stimmen, Kommentare, Roadmap, E-Mail-Zusammenfassungen, Moderation im Adminbereich, 9 Sprachen und 100 % Tests.",
         "en-US": "A real product on the kit, end to end: public board, votes, comments, roadmap, email digests, admin moderation, 9 languages and 100% tests.",
-        "es-ES": "Un producto real sobre el kit, de principio a fin: tablero público, votos, comentarios, hoja de ruta, resúmenes por correo, moderación en la administración, 9 idiomas y pruebas al 100 %.",
+        "es-ES": "Un producto real sobre el kit, de principio a fin: tablero público, votos, comentarios, hoja de ruta, resúmenes por correo, moderación en la consola de administración, 9 idiomas y pruebas al 100 %.",
         "fr-FR": "Un vrai produit sur le kit, de bout en bout : tableau public, votes, commentaires, feuille de route, récapitulatifs par e-mail, modération dans l’administration, 9 langues et tests à 100 %.",
         "it-IT": "Un prodotto reale sul kit, dall’inizio alla fine: bacheca pubblica, voti, commenti, roadmap, riepiloghi via email, moderazione nell’amministrazione, 9 lingue e test al 100%.",
         "ja-JP": "キットの上に作る本物のプロダクトを最初から最後まで：公開ボード、投票、コメント、ロードマップ、メールダイジェスト、管理画面でのモデレーション、9言語、100%のテスト。",
@@ -2805,7 +2805,7 @@
               "title": {
                 "de-DE": "Checkout und Webhooks, die Wiederholungsversuche überstehen",
                 "en-US": "Checkout and webhooks that survive retries",
-                "es-ES": "Checkout y webhooks que resisten los reintentos",
+                "es-ES": "Página de pago y webhooks que resisten los reintentos",
                 "fr-FR": "Checkout et webhooks qui résistent aux renvois",
                 "it-IT": "Checkout e webhook che resistono ai nuovi tentativi",
                 "ja-JP": "再試行に耐えるチェックアウトとWebhook",
@@ -2854,7 +2854,7 @@
               "summary": {
                 "de-DE": "Zustimmung, Kenntnisnahme, dauerhafter Datenträger und Aufzeichnungen zur Bereitstellung.",
                 "en-US": "Consent, acknowledgement, durable medium and delivery records.",
-                "es-ES": "Consentimiento, reconocimiento, soporte duradero y registros de entrega.",
+                "es-ES": "Consentimiento, reconocimiento, soporte duradero y registros de suministro.",
                 "fr-FR": "Consentement, reconnaissance de la perte du droit, support durable et preuves de fourniture.",
                 "it-IT": "Consenso, presa d’atto, supporto durevole e prove della fornitura.",
                 "ja-JP": "同意、了承、永続的媒体、提供の記録。",
@@ -3001,11 +3001,11 @@
         ],
         "es-ES": [
           "Elegir un Merchant of Record y fijar precios por región",
-          "Construir un checkout y unos webhooks que resistan los reintentos",
+          "Construir una página de pago y unos webhooks que resistan los reintentos",
           "Emitir claves de licencia con límites de activación",
           "Gestionar el derecho de desistimiento de la UE, los reembolsos y los contracargos",
           "Publicar páginas legales que coincidan con lo que hace el código",
-          "Gestionar un programa de afiliados que no pueda perder dinero con los reembolsos"
+          "Gestionar un programa de afiliados que no pierda dinero con los reembolsos"
         ],
         "fr-FR": [
           "Choisir un Merchant of Record et fixer les prix par région",
@@ -3066,8 +3066,8 @@
           "The public saasyland.com source as the reference implementation until billing generation arrives"
         ],
         "es-ES": [
-          "Ninguno para los conceptos",
-          "El código público de saasyland.com como implementación de referencia hasta que llegue la generación de la facturación"
+          "Para los conceptos, ninguno",
+          "El código público de saasyland.com como implementación de referencia, hasta que la CLI genere la facturación"
         ],
         "fr-FR": [
           "Aucun pour les concepts",
@@ -3093,7 +3093,7 @@
       "summary": {
         "de-DE": "Zahlungen, Lizenzen, Erstattungen und ein Partnerprogramm ohne rechtliche Überraschungen, so wie für saasyland.com gebaut.",
         "en-US": "Payments, licences, refunds and affiliates without legal surprises, as built for saasyland.com.",
-        "es-ES": "Pagos, licencias, reembolsos y afiliados sin sorpresas legales, tal como se construyó para saasyland.com.",
+        "es-ES": "Pagos, licencias, reembolsos y afiliados sin sorpresas legales, tal como se hizo para saasyland.com.",
         "fr-FR": "Paiements, licences, remboursements et affiliation sans surprise juridique, tels qu’ils sont construits pour saasyland.com.",
         "it-IT": "Pagamenti, licenze, rimborsi e affiliati senza sorprese legali, come sono stati costruiti per saasyland.com.",
         "ja-JP": "saasyland.comで実際に構築した、法的な落とし穴のない決済、ライセンス、返金、アフィリエイト。",

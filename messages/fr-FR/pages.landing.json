@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Kit de démarrage SaaS à l’épreuve des agents IA",
-    "description": "Votre agent code ; une couverture de {coverageThreshold, number} %, des types stricts et un AGENTS.md décident de la fusion. Code standard dans votre stack, dès {price}, en une fois."
+    "description": "Votre agent code ; une couverture de {coverageThreshold, number} %, des types stricts et AGENTS.md décident de la fusion. Code standard dans votre stack, dès {price}, en une fois."
   },
   "hero": {
     "title": "Le socle SaaS que votre <accent>agent IA ne peut pas casser</accent>.",

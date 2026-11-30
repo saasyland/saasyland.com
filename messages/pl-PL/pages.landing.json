@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Zestaw startowy SaaS, którego AI nie zepsuje",
-    "description": "Kod pisze Twój agent AI, a o scaleniu decydują próg {coverageThreshold, number}% pokrycia testami, ścisłe typy i plik AGENTS.md. Zwykły kod w wybranym stacku, od {price} jednorazowo."
+    "description": "Kod pisze Twój agent AI, a o scaleniu decydują próg {coverageThreshold, number}% pokrycia testami, ścisłe typy i AGENTS.md. Zwykły kod w wybranym stacku, od {price} jednorazowo."
   },
   "hero": {
     "title": "Fundament SaaS, którego <accent>agent AI nie zepsuje</accent>.",

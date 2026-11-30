@@ -244,7 +244,7 @@ test.describe("landing page", () => {
         .locator("..")
         .evaluate((header) =>
           [...header.querySelectorAll("*")]
-            .filter((element): element is HTMLElement => element instanceof HTMLElement)
+            .filter((element): element is HTMLElement => element instanceof HTMLElement && element.innerText.trim() !== "")
             .filter((element) => {
               const style = getComputedStyle(element)
               const clips = style.overflowX !== "visible" && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)

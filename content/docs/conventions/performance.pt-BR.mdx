@@ -120,22 +120,23 @@ const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
-  if (document.readyState === "complete") {
-    whenIdle(preload, signal)
+  const whenLoaded = (): void => {
+    afterLoad(() => {
+      whenIdle(preload, signal)
+    }, signal)
+  }
+  if (isbot(navigator.userAgent)) {
+    afterInteraction(whenLoaded, signal)
     return
   }
-  globalThis.addEventListener(
-    "load",
-    () => {
-      whenIdle(preload, signal)
-    },
-    { once: true, signal },
-  )
+  whenLoaded()
 }
 ```
 
 - `preloadWhenIdle` (`src/lib/idle-preload.ts`) espera o evento `load` e depois `requestIdleCallback`, então os pré-carregamentos nunca competem com as requisições da própria página, com o seu Largest Contentful Paint ou com a sua hidratação. O Safari não tem `requestIdleCallback`, então lá ele espera <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> depois de `load`. Ele devolve a função que cancela a espera, que o efeito chama se antes o cabeçalho for desmontado ou a página mudar.
 - Não pré-carrega nada para quem ativou a economia de dados (`navigator.connection.saveData`).
+- Um rastreador não carrega nada antes de um clique. No Search Console, 92% das requisições de rastreamento do Googlebot ao saasyland.com eram arquivos JavaScript, e cada página que o Googlebot renderizava baixava também o código de todas as páginas do cabeçalho. Quando o `isbot`, que o TanStack Start já usa para reconhecer rastreadores, identifica `navigator.userAgent` como um rastreador, como faz com o Googlebot e o Bingbot, `preloadWhenIdle` espera antes o primeiro de <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): o foco que passa para um elemento, uma tecla, o pressionar de um botão do mouse ou de um dedo na tela, ou o ponteiro que se move. Um rastreador não envia nenhum deles, e uma pessoa cujo navegador o `isbot` identifica errado recebe os pré-carregamentos mesmo assim no primeiro. Os listeners são passivos e escutam em `window` na fase de captura, e o primeiro evento que chega a um deles remove todos.
+- Qualquer outro navegador mantém os pré-carregamentos quando a página fica ociosa. Esperar uma interação em todos os navegadores foi medido e descartado: um visitante cuja primeira interação é o ponteiro indo até um link do cabeçalho chegava mais tarde à página, porque os pré-carregamentos começavam então só algumas centenas de milissegundos antes do clique (segunda tabela abaixo).
 - O efeito depende de `shownPath`, o caminho da página na tela segundo o `resolvedLocation` do roteador, então o cabeçalho pré-carrega de novo assim que a próxima página fica ociosa e mantém suas páginas atualizadas enquanto alguém navega pelo site. Uma página cujos dados ainda estão atualizados não é carregada de novo. A página em que uma visita começa foi renderizada no build, então o roteador considera seus dados desatualizados e os carrega de novo na primeira vez que o cabeçalho a pré-carrega a partir de outra página.
 - `preload="viewport"` do TanStack Router nos links do cabeçalho começaria assim que um link estivesse no viewport, e o cabeçalho fixo sempre está, então competiria com a hidratação; além disso, no celular os links ficam no menu, que só os renderiza quando abre.
 - Só os links do cabeçalho pré-carregam assim. Todos os outros links, como as centenas da barra lateral da documentação, mantêm `defaultPreload: "intent"`.
@@ -160,7 +161,49 @@ A página inicial não ficou mais lenta. Lighthouse em `/`, num build de `bun ru
 | Largest Contentful Paint no desktop | 729 ms   | 728 ms   |
 | Total Blocking Time no desktop      | 137 ms   | 136 ms   |
 
-`e2e/specs/navigation.spec.ts` espera os pré-carregamentos do cabeçalho terminarem em `/` e em `/docs`, segura todas as funções de servidor e clica em cada link do cabeçalho, no desktop e no menu do celular; cada página abre mesmo assim. Também verifica que, para quem ativou a economia de dados, nada é carregado antes de um clique, logo depois do build e com o relógio do navegador alguns dias à frente, quando a contagem de estrelas pré-renderizada estaria desatualizada em qualquer build menos o de teste ([Cloudflare KV](/docs/integrations/cloudflare-kv)).
+Medido em builds de `bun run build:test` atrás do proxy HTTP/2 com compressão. O rastreador é um Chromium headless com o user agent do Googlebot: carrega uma página, espera a rede ficar quieta por meio segundo e mais quatro segundos, e nunca interage. Estes são os scripts que ele pediu e os bytes que eles transferiram; antes da mudança ele também fazia de 2 a 3 requisições a funções de servidor em cada página, e agora nenhuma:
+
+| Página     | Scripts antes | Scripts depois | Bytes de scripts antes | Bytes de scripts depois |
+| ---------- | ------------- | -------------- | ---------------------- | ----------------------- |
+| `/`        | 280           | 205            | 791 KiB                | 499 KiB                 |
+| `/docs`    | 294           | 220            | 766 KiB                | 632 KiB                 |
+| `/blog`    | 295           | 201            | 802 KiB                | 478 KiB                 |
+| `/courses` | 295           | 200            | 783 KiB                | 439 KiB                 |
+
+Um visitante no Chromium com o user agent de um navegador de desktop carrega `/`, não mexe no mouse por 1,5 segundo, leva o ponteiro a um link do cabeçalho em 20 passos e clica nele, com a latência que cada linha acrescenta a cada requisição e o tempo que o ponteiro leva para chegar ao link. Cada célula é a mediana de 8 execuções alternadas, do clique até o primeiro quadro que mostra o título da página. Outros builds mantinham a máquina ocupada, com carga média de 50 a 90, então execuções isoladas variam muito; um navegador executa o mesmo código antes e depois, e as medianas diferem dentro dessa variação:
+
+| Clique                                                   | Antes  | Depois |
+| -------------------------------------------------------- | ------ | ------ |
+| **Documentação**, 40 ms de latência, ponteiro em 400 ms  | 228 ms | 143 ms |
+| **Cursos**, 40 ms de latência, ponteiro em 400 ms        | 62 ms  | 53 ms  |
+| **Blog**, 40 ms de latência, ponteiro em 400 ms          | 112 ms | 168 ms |
+| **Documentação**, 150 ms de latência, ponteiro em 200 ms | 224 ms | 232 ms |
+| **Cursos**, 150 ms de latência, ponteiro em 200 ms       | 64 ms  | 59 ms  |
+| **Blog**, 150 ms de latência, ponteiro em 200 ms         | 194 ms | 186 ms |
+
+A variante que esperava uma interação em todos os navegadores foi medida da mesma forma, em execuções alternadas com o código de antes:
+
+| Clique                                                   | Antes  | Interação em todos os navegadores |
+| -------------------------------------------------------- | ------ | --------------------------------- |
+| **Documentação**, 40 ms de latência, ponteiro em 400 ms  | 104 ms | 119 ms                            |
+| **Cursos**, 40 ms de latência, ponteiro em 400 ms        | 57 ms  | 80 ms                             |
+| **Blog**, 40 ms de latência, ponteiro em 400 ms          | 93 ms  | 166 ms                            |
+| **Documentação**, 150 ms de latência, ponteiro em 200 ms | 208 ms | 392 ms                            |
+| **Cursos**, 150 ms de latência, ponteiro em 200 ms       | 52 ms  | 221 ms                            |
+| **Blog**, 150 ms de latência, ponteiro em 200 ms         | 182 ms | 724 ms                            |
+
+O Lighthouse emula um navegador comum de celular ou de desktop, cujo user agent o `isbot` não toma por rastreador, então suas execuções continuam incluindo os pré-carregamentos, e a mudança só lhes custa os bytes do `isbot` e a sua primeira chamada, que compila o seu padrão: cerca de 3 ms da thread principal com a CPU 4 vezes mais lenta. Lighthouse 13.6 em `/`, os mesmos builds atrás do mesmo proxy, o preset de desktop com a CPU 7 vezes mais lenta, execuções alternadas, 15 por build no preset de celular e 7 no de desktop, medianas. Outros processos mantinham a máquina ocupada, com carga média de 20 a 68, que alongava cada tarefa, então o preset de desktop ficou abaixo do que pontua numa máquina ociosa e execuções isoladas variam muito. Comparando rodada a rodada, o código depois da mudança chegou antes ao seu Largest Contentful Paint em 8 das 15 rodadas no celular, e a mediana das diferenças foi de 17 ms a seu favor:
+
+| Medida                              | Antes    | Depois   |
+| ----------------------------------- | -------- | -------- |
+| Pontuação no celular                | 99       | 98       |
+| Largest Contentful Paint no celular | 1.704 ms | 1.814 ms |
+| Total Blocking Time no celular      | 59 ms    | 79 ms    |
+| Pontuação no desktop                | 84       | 86       |
+| Largest Contentful Paint no desktop | 835 ms   | 788 ms   |
+| Total Blocking Time no desktop      | 328 ms   | 316 ms   |
+
+`e2e/specs/navigation.spec.ts` espera os pré-carregamentos do cabeçalho terminarem em `/` e em `/docs`, segura todas as funções de servidor e clica em cada link do cabeçalho, no desktop e no menu do celular; cada página abre mesmo assim. Também verifica que, para quem ativou a economia de dados, nada é carregado antes de um clique, logo depois do build e com o relógio do navegador alguns dias à frente, quando a contagem de estrelas pré-renderizada estaria desatualizada em qualquer build menos o de teste ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Com o user agent do Googlebot, verifica que `/` não carrega nenhuma página do cabeçalho nem chama nenhuma função de servidor, nem quando fica ociosa, até que um ponteiro se mova.
 
 O atraso padrão do próprio TanStack Router é de 50 ms. Em uma build de `bun run build:test` com 40 ms de latência adicionada, com o ponteiro parado sobre uma entrada da barra lateral do console de administração por 75 ou 150 ms antes do clique e 20 cliques por célula, o clique chegou à página numa mediana de 37 ms com 50 ms e de 40 a 46 ms com o atraso atual, dentro da variação das execuções (de 12 a 122 ms), enquanto um ponteiro descendo a barra lateral a 75 ms por entrada sem clicar fez 8 requisições a funções de servidor com 50 ms e 2 com o atraso atual. O atraso fica como está.
 
@@ -273,7 +316,7 @@ Carregue mensagens só por meio de `loadNamespace`, e nunca adicione um `import.
 
 ## As tabelas do repositório carregam com a documentação [#repository-tables-load-with-the-docs]
 
-`REPOSITORY_FACTS` (`src/lib/repository-facts.ts`) está no script de entrada de toda página, porque a landing page mostra as suas contagens. O plugin `repositoryFacts` servia essas contagens e toda tabela que a documentação mostra com `<RepositoryTable>`, como os endpoints da API de licenças da CLI, as contas do seed e os fluxos de usuário, como um único módulo, `virtual:repository-facts`. O Rolldown coloca um módulo inteiro em um só chunk, então toda página carregava também as tabelas. Agora o plugin serve as contagens como `virtual:repository-facts` e as tabelas como `virtual:repository-tables`, que só `repository-fact.tsx`, os componentes MDX da documentação, importa. `scripts/verify-build.ts` faz o build falhar quando os imports estáticos do script de entrada do navegador chegam a elas. Isso tirou 26,0 KiB com gzip do script de entrada, mas o Lighthouse não mediu nenhuma mudança em `/`, porque o cabeçalho pré-carrega o código da documentação assim que a página fica ociosa (veja [As páginas do cabeçalho carregam antes do clique](#the-headers-pages-load-before-a-click)).
+`REPOSITORY_FACTS` (`src/lib/repository-facts.ts`) está no script de entrada de toda página, porque a landing page mostra as suas contagens. O plugin `repositoryFacts` servia essas contagens e toda tabela que a documentação mostra com `<RepositoryTable>`, como os endpoints da API de licenças da CLI, as contas do seed e os fluxos de usuário, como um único módulo, `virtual:repository-facts`. O Rolldown coloca um módulo inteiro em um só chunk, então toda página carregava também as tabelas. Agora o plugin serve as contagens como `virtual:repository-facts` e as tabelas como `virtual:repository-tables`, que só `repository-fact.tsx`, os componentes MDX da documentação, importa. `scripts/verify-build.ts` faz o build falhar quando os imports estáticos do script de entrada do navegador chegam a elas. Isso tirou 26,0 KiB com gzip do script de entrada, mas o Lighthouse não mediu nenhuma mudança em `/`, porque o cabeçalho pré-carregava na época o código da documentação assim que a página ficava ociosa (veja [As páginas do cabeçalho carregam antes do clique](#the-headers-pages-load-before-a-click)).
 
 O custo estava nesse pré-carregamento. `repository-fact.tsx` mostrava os termos poloneses que a verificação do glossário deixa para o leitor a partir de `POLISH_GLOSSARY` em `src/lib/glossary-terms.ts`, que ao carregar compila um padrão para cada termo dos dois glossários e procura cada um em cada termo preferido. Toda página fazia esse trabalho quando o cabeçalho pré-carregava a documentação: com a limitação mobile do Lighthouse, era uma única tarefa de cerca de dois segundos logo depois de a página carregar. Agora o plugin monta as tabelas dos glossários e esses termos quando um build importa `virtual:repository-tables` pela primeira vez, e nenhum navegador carrega `glossary-terms.ts`. O plugin roda antes de o Vite resolver o alias `~`, por isso `glossary-terms.ts` importa os glossários por caminho relativo, como `src/lib/prerender.ts` importa `src/routes.ts`.
 

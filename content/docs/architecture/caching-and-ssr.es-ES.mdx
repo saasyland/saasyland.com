@@ -7,12 +7,12 @@ description: "Dónde se cachean los datos: la caché de consultas por petición,
 
 `getRouter` crea un `QueryClient` nuevo en cada petición, así que en el servidor no se filtran datos entre usuarios. Valores por defecto:
 
-| Ajuste                               | Valor                                                                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `staleTime` de las consultas         | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                          |
-| `gcTime` de las consultas            | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                             |
-| `defaultPreloadStaleTime` del router | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                  |
-| Precarga                             | Por intención, y las [páginas de la cabecera](/docs/conventions/performance#the-headers-pages-load-before-a-click) en cuanto una página queda inactiva |
+| Ajuste                               | Valor                                                                                                                                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `staleTime` de las consultas         | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                                         |
+| `gcTime` de las consultas            | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                                            |
+| `defaultPreloadStaleTime` del router | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                                                 |
+| Precarga                             | Por intención, y las [páginas de la cabecera](/docs/conventions/performance#the-headers-pages-load-before-a-click) en cuanto una página queda inactiva; para un rastreador, solo tras una interacción |
 
 Solo TanStack Query decide qué está fresco. `defaultPreloadStaleTime` es <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, como pide la guía de TanStack Router para usarlo con TanStack Query, y `defaultStaleTime` mantiene el valor predeterminado del router, así que el router ejecuta los loaders de una ruta en cada precarga y cada navegación, y los loaders leen la caché de consultas, que solo pide lo que falta o está caducado.
 

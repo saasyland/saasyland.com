@@ -147,6 +147,7 @@
     "fumadocs-core": "16.19.7",
     "fumadocs-mdx": "^15.6.4",
     "input-otp": "^1.5.0",
+    "isbot": "^5.2.5",
     "lucide-react": "^1.77.0",
     "motion": "14.14.0",
     "react": "19.3.1",

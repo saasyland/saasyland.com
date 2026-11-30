@@ -186,7 +186,7 @@ import {
   SENTENCE_ENDINGS,
   VALUE_ELEMENT,
 } from "~/src/lib/heading-punctuation"
-import { IDLE_FALLBACK_DELAY_MS } from "~/src/lib/idle-preload"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/idle-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/lib/seo"
@@ -390,6 +390,7 @@ const FACTS = {
   polishContextTerms,
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,
+  preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
   publicUseCases: moduleTables.publicUseCases,
   queryGcTimeMinutes: QUERY_GC_TIME_MS / MILLISECONDS_PER_MINUTE,
   queryStaleTimeMinutes: QUERY_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,

@@ -7,12 +7,12 @@ description: "Wo Daten gecacht werden: der Query-Cache pro Request, vorgerendert
 
 `getRouter` erstellt für jeden Request einen neuen `QueryClient`, sodass auf dem Server keine Daten zwischen Nutzern durchsickern. Standardwerte:
 
-| Einstellung                      | Wert                                                                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                    |
-| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                       |
-| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                            |
-| Preloading                       | Bei Intent, und die [Seiten des Headers](/docs/conventions/performance#the-headers-pages-load-before-a-click), sobald eine Seite im Leerlauf ist |
+| Einstellung                      | Wert                                                                                                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                                   |
+| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                                      |
+| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                                           |
+| Preloading                       | Bei Intent, und die [Seiten des Headers](/docs/conventions/performance#the-headers-pages-load-before-a-click), sobald eine Seite im Leerlauf ist, bei einem Crawler erst nach einer Interaktion |
 
 Allein TanStack Query entscheidet, was frisch ist. `defaultPreloadStaleTime` beträgt <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, wie es der Leitfaden von TanStack Router für die Nutzung mit TanStack Query verlangt, und `defaultStaleTime` behält den Standardwert des Routers. Der Router führt die Loader einer Route also bei jedem Preload und jeder Navigation aus, und die Loader lesen den Query-Cache, der nur lädt, was fehlt oder veraltet ist.
 

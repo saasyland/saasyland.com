@@ -7,12 +7,12 @@ description: "データをキャッシュする場所：リクエストごとの
 
 `getRouter` はリクエストごとに新しい `QueryClient` を作成するため、サーバー上でユーザー間にデータが漏れることはありません。デフォルト値は次のとおりです。
 
-| 設定                                 | 値                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| クエリの `staleTime`                 | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                   |
-| クエリの `gcTime`                    | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                      |
-| ルーターの `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                           |
-| プリロード                           | インテント時。ページがアイドルになると[ヘッダーのページ](/docs/conventions/performance#the-headers-pages-load-before-a-click)も |
+| 設定                                 | 値                                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| クエリの `staleTime`                 | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                               |
+| クエリの `gcTime`                    | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                  |
+| ルーターの `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                       |
+| プリロード                           | インテント時。ページがアイドルになると[ヘッダーのページ](/docs/conventions/performance#the-headers-pages-load-before-a-click)も（クローラーは操作の後のみ） |
 
 何が新しいかを決めるのは TanStack Query だけです。`defaultPreloadStaleTime` は TanStack Router の TanStack Query との併用ガイドが求めるとおり <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> で、`defaultStaleTime` はルーターの既定値のままです。そのためルーターはプリロードとナビゲーションのたびにルートの loader を実行し、loader はクエリキャッシュを読み、キャッシュは欠けているか古くなったものだけを取得します。
 

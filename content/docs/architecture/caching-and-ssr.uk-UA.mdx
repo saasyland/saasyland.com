@@ -7,12 +7,12 @@ description: "Де кешуються дані: кеш запитів, окре�
 
 `getRouter` створює новий `QueryClient` для кожного HTTP-запиту, тож на сервері дані не просочуються між користувачами. Типові значення:
 
-| Параметр                          | Значення                                                                                                                                      |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `staleTime` запитів               | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                 |
-| `gcTime` запитів                  | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                    |
-| `defaultPreloadStaleTime` роутера | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                         |
-| Попереднє завантаження            | За наміром користувача, а [сторінки заголовка](/docs/conventions/performance#the-headers-pages-load-before-a-click) — щойно сторінка простоює |
+| Параметр                          | Значення                                                                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `staleTime` запитів               | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                             |
+| `gcTime` запитів                  | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                                |
+| `defaultPreloadStaleTime` роутера | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                                     |
+| Попереднє завантаження            | За наміром користувача, а [сторінки заголовка](/docs/conventions/performance#the-headers-pages-load-before-a-click) — щойно сторінка простоює, для пошукового робота лише після взаємодії |
 
 Що свіже, вирішує лише TanStack Query. `defaultPreloadStaleTime` дорівнює <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, як вимагає посібник TanStack Router про роботу з TanStack Query, а `defaultStaleTime` лишається типовим значенням роутера, тож роутер запускає loader-и маршруту під час кожного попереднього завантаження й кожної навігації, а loader-и читають кеш запитів, який завантажує лише те, чого бракує або що застаріло.
 

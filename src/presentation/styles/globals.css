@@ -278,13 +278,20 @@
     h6,
     th,
     td,
+    [data-slot$="title"],
     .text-display-hero,
     .text-display-gate,
     .text-display-blast,
     .text-headline-peak,
-    .text-headline-support
+    .text-headline-support,
+    .text-title,
+    .text-title-lg
   ):lang(ja) {
     word-break: auto-phrase;
+  }
+
+  :where([data-slot$="title"], .text-title, .text-title-lg):lang(ja) {
+    overflow-wrap: anywhere;
   }
 
   :where(.prose, .typeset) :where(h1, h2, h3, h4, h5, h6) {

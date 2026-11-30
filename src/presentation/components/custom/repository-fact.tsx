@@ -143,7 +143,7 @@ import {
   PACKAGE_MANAGERS,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS } from "~/src/data/data-grid"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { MOVED_DOCS_PAGES } from "~/src/data/docs"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
@@ -330,6 +330,7 @@ const FACTS = {
   dataGridExportPageSize: MAX_PAGE_SIZE,
   dataGridFilterKinds: Object.values(DATA_GRID_FILTER),
   dataGridMaxSortedColumns: MAX_SORTED_COLUMNS,
+  dataGridMinScrollWidth: DATA_GRID_MIN_SCROLL_WIDTH,
   dataGridPageSizes: PAGE_SIZES.map(String),
   dataGridSearchMaxLength: SEARCH_MAX_LENGTH,
   dataGridTypingDelayMs: DATA_GRID_TYPING_DELAY_MS,

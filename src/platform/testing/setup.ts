@@ -8,10 +8,17 @@ import { fetchFromProviders, resetProviderDoubles, takeProviderRefusals } from "
 
 expect.extend(matchers)
 
+class SilentResizeObserver {
+  readonly disconnect = vi.fn<() => void>()
+  readonly observe = vi.fn<(target: Element) => void>()
+  readonly unobserve = vi.fn<(target: Element) => void>()
+}
+
 beforeEach(() => {
   resetTestBindings()
   resetProviderDoubles()
   vi.stubGlobal("fetch", fetchFromProviders)
+  vi.stubGlobal("ResizeObserver", SilentResizeObserver)
   vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/"))
 })
 

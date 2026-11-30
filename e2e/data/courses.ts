@@ -6,13 +6,13 @@ import { TEST_VIDEO } from "./videos"
 const FOUNDATIONS = {
   id: "0195a2b4-6c8d-7e9f-8a0b-00000000c0a1",
   summary: { "en-US": "The shape of the code before any feature.", "pl-PL": "Kształt kodu przed pierwszą funkcją." },
-  title: { "en-US": "Foundations", "pl-PL": "Podstawy" },
+  title: { "en-US": "Foundations", "ja-JP": "コードの基礎", "pl-PL": "Podstawy" },
 } as const
 
 const QUALITY = {
   id: "0195a2b4-6c8d-7e9f-8a0b-00000000c0a2",
   summary: { "en-US": "What keeps the code shippable." },
-  title: { "en-US": "Quality and shipping", "pl-PL": "Jakość i wdrożenia" },
+  title: { "en-US": "Quality and shipping", "ja-JP": "品質管理とリリース", "pl-PL": "Jakość i wdrożenia" },
 } as const
 
 export const TEST_COURSE = {
@@ -25,7 +25,7 @@ export const TEST_COURSE = {
   prerequisites: { "en-US": ["The project running locally"] },
   slug: "the-walkthrough",
   summary: { "en-US": "How the code you receive works, subsystem by subsystem.", "pl-PL": "Jak działa kod, który otrzymujesz, moduł po module." },
-  title: { "en-US": "The walkthrough", "pl-PL": "Przewodnik po kodzie" },
+  title: { "en-US": "The walkthrough", "ja-JP": "コードのウォークスルー", "pl-PL": "Przewodnik po kodzie" },
 } as const
 
 export const TEST_LESSONS = [
@@ -37,7 +37,7 @@ export const TEST_LESSONS = [
     keyMoments: [{ label: { "en-US": "The modules folder" }, seconds: 1 }],
     slug: "module-boundaries",
     summary: { "en-US": "Why every feature starts at the module boundary." },
-    title: { "en-US": "Architecture and module boundaries", "pl-PL": "Architektura i granice modułów" },
+    title: { "en-US": "Architecture and module boundaries", "ja-JP": "アーキテクチャとモジュールの境界", "pl-PL": "Architektura i granice modułów" },
     videoId: TEST_VIDEO.id,
   },
   {
@@ -48,7 +48,7 @@ export const TEST_LESSONS = [
     keyMoments: [],
     slug: "auth-and-sessions",
     summary: { "en-US": "Sessions, cookies and the edge cases." },
-    title: { "en-US": "Authentication and session security" },
+    title: { "en-US": "Authentication and session security", "ja-JP": "認証とセッションのセキュリティ" },
     videoId: TEST_VIDEO.id,
   },
   {
@@ -59,7 +59,7 @@ export const TEST_LESSONS = [
     keyMoments: [],
     slug: "billing-and-webhooks",
     summary: { "en-US": "The webhook that must not charge twice." },
-    title: { "en-US": "Billing, webhooks and pricing models" },
+    title: { "en-US": "Billing, webhooks and pricing models", "ja-JP": "課金、Webhook、料金モデル" },
     videoId: TEST_VIDEO.id,
   },
   {
@@ -70,7 +70,7 @@ export const TEST_LESSONS = [
     keyMoments: [],
     slug: "coverage-gate",
     summary: { "en-US": "Test strategy and the coverage gate." },
-    title: { "en-US": "Test strategy and the coverage gate" },
+    title: { "en-US": "Test strategy and the coverage gate", "ja-JP": "テスト戦略とカバレッジゲート" },
   },
   {
     access: LESSON_ACCESS.PAID,
@@ -80,7 +80,7 @@ export const TEST_LESSONS = [
     keyMoments: [],
     slug: "deploys",
     summary: { "en-US": "Previews per pull request and production on merge." },
-    title: { "en-US": "Deploys you never run by hand" },
+    title: { "en-US": "Deploys you never run by hand", "ja-JP": "手作業では実行しないデプロイ" },
   },
   {
     access: LESSON_ACCESS.PAID,
@@ -90,7 +90,7 @@ export const TEST_LESSONS = [
     keyMoments: [],
     slug: "rollbacks",
     summary: { "en-US": "See what production does and roll back safely." },
-    title: { "en-US": "Logs and rollbacks" },
+    title: { "en-US": "Logs and rollbacks", "ja-JP": "ログとロールバック" },
   },
 ] as const
 

@@ -1,4 +1,4 @@
-import { type DragEvent, type JSX, type KeyboardEvent, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type DragEvent, type JSX, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import type { Column, Header, Row } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ChevronsUpDown, GripVertical, Inbox, SearchX } from "lucide-react"
@@ -22,6 +22,8 @@ import {
 } from "~/src/integrations/tanstack-table/table.features"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/utils/pagination"
+
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 
 import { cn } from "~/src/lib/cn"
 
@@ -62,17 +64,27 @@ const RESIZE_KEYS: Readonly<Record<string, number>> = { ArrowLeft: -RESIZE_STEP_
 
 const ROW_STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
 
-const pinnedClasses = <TData extends DataGridRow>(column: Column<DataGridFeatures, TData>): string => {
-  const pinned = column.getIsPinned()
+interface Pinning {
+  readonly className: string
+  readonly isPinned: boolean
+  readonly style: CSSProperties
+}
+
+const pinningOf = <TData extends DataGridRow>(column: Column<DataGridFeatures, TData>, pins: boolean): Pinning => {
+  const pinned = pins && column.getIsPinned()
 
   const isEndEdge = pinned === DATA_GRID_PIN.END && column.getIsFirstColumn(DATA_GRID_PIN.END)
   const isStartEdge = pinned === DATA_GRID_PIN.START && column.getIsLastColumn(DATA_GRID_PIN.START)
 
-  return cn({
-    "grid-end-edge border-l border-l-border": isEndEdge,
-    "grid-start-edge border-r border-r-border": isStartEdge,
-    sticky: pinned !== false,
-  })
+  return {
+    className: cn({
+      "grid-end-edge border-l border-l-border": isEndEdge,
+      "grid-start-edge border-r border-r-border": isStartEdge,
+      sticky: pinned !== false,
+    }),
+    isPinned: pinned !== false,
+    style: pins ? pinnedStyle(column) : {},
+  }
 }
 
 const SortIndicator = <TData extends DataGridRow>({
@@ -160,17 +172,20 @@ const DataGridHead = <TData extends DataGridRow>({
   announce,
   dragging,
   header,
+  pins,
   table,
 }: {
   readonly announce: (message: string) => void
   readonly dragging: ColumnDragging
   readonly header: Header<DataGridFeatures, TData>
+  readonly pins: boolean
   readonly table: DataGridTableInstance<TData>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const [isDropTarget, setDropTarget] = useState(false)
   const { column } = header
   const label = columnLabel(column)
+  const pinning = pinningOf(column, pins)
   const sorted = column.getIsSorted()
   const isMovable = isDataColumn(column.id)
   const isEnd = column.columnDef.meta?.align === DATA_GRID_ALIGN.END
@@ -189,14 +204,14 @@ const DataGridHead = <TData extends DataGridRow>({
     <TableHead
       {...(column.getCanSort() && sorted !== false && { "aria-sort": ARIA_SORT[sorted] })}
       className={cn(
-        "group/head sticky top-0 z-20 h-10 border-b border-b-border/70 bg-(--grid-head) py-1.5 text-spec leading-snug font-medium tracking-normal whitespace-nowrap normal-case transition-colors duration-150",
-        pinnedClasses(column),
+        "group/head sticky top-0 z-20 h-10 border-b border-b-border/70 bg-(--grid-head) py-1.5 text-spec leading-snug font-medium tracking-normal whitespace-normal normal-case transition-colors duration-150",
+        pinning.className,
         {
           "bg-muted": isDropTarget,
           "opacity-50": dragging.dragged === column.id,
           "text-foreground": sorted !== false,
           "text-right": isEnd,
-          "z-30": column.getIsPinned() !== false,
+          "z-30": pinning.isPinned,
         },
       )}
       draggable={isMovable}
@@ -222,7 +237,7 @@ const DataGridHead = <TData extends DataGridRow>({
         }
         announce(t(reorderColumn(table, draggedColumn, column), { column: columnLabel(draggedColumn), target: label }))
       }}
-      style={pinnedStyle(column)}
+      style={pinning.style}
     >
       <div className={cn("flex min-w-0 items-center gap-1", { "flex-row-reverse": isEnd })}>
         {column.getCanSort() && (
@@ -235,14 +250,14 @@ const DataGridHead = <TData extends DataGridRow>({
               column.toggleSorting(undefined, event.shiftKey)
             }}
           >
-            <span className="min-w-0 truncate" data-slot="data-grid-header-label">
+            <span className="line-clamp-2 min-w-0" data-slot="data-grid-header-label">
               <table.FlexRender header={header} />
             </span>
             <SortIndicator column={column} sorts={table.state.sorting.length} />
           </ButtonPrimitive>
         )}
         {!column.getCanSort() && typeof column.columnDef.header === "string" && (
-          <span className="min-w-0 truncate" data-slot="data-grid-header-label">
+          <span className="line-clamp-2 min-w-0" data-slot="data-grid-header-label">
             {label}
           </span>
         )}
@@ -314,12 +329,14 @@ const DataGridRowHandle = <TData extends DataGridRow>({
 const DataGridBodyRow = <TData extends DataGridRow>({
   drag,
   index,
+  pins,
   row,
   rowIndex,
   table,
 }: {
   readonly drag: DataGridRowDrag<TData>
   readonly index: number
+  readonly pins: boolean
   readonly row: Row<DataGridFeatures, TData>
   readonly rowIndex: number
   readonly table: DataGridTableInstance<TData>
@@ -343,53 +360,63 @@ const DataGridBodyRow = <TData extends DataGridRow>({
       event.preventDefault()
     }}
   >
-    {row.getVisibleCells().map((cell) => (
-      <TableCell
-        className={cn(
-          "truncate border-b border-b-border/70 text-sm group-last/row:border-b-0 group-data-[density=compact]/grid:py-1.5",
-          pinnedClasses(cell.column),
-          {
-            "px-1 py-1.5": cell.column.id === REORDER_COLUMN_ID,
-            "text-right tabular-nums": cell.column.columnDef.meta?.align === DATA_GRID_ALIGN.END,
-            "z-10 bg-card group-hover/row:bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] group-data-[state=selected]/row:bg-muted":
-              cell.column.getIsPinned() !== false,
-          },
-        )}
-        key={cell.id}
-        style={pinnedStyle(cell.column)}
-      >
-        {cell.column.id === REORDER_COLUMN_ID && <DataGridRowHandle drag={drag} index={index} row={row.original} />}
-        {cell.column.id !== REORDER_COLUMN_ID && <table.FlexRender cell={cell} />}
-      </TableCell>
-    ))}
+    {row.getVisibleCells().map((cell) => {
+      const pinning = pinningOf(cell.column, pins)
+
+      return (
+        <TableCell
+          className={cn(
+            "truncate border-b border-b-border/70 text-sm group-last/row:border-b-0 group-data-[density=compact]/grid:py-1.5",
+            pinning.className,
+            {
+              "px-1 py-1.5": cell.column.id === REORDER_COLUMN_ID,
+              "text-right tabular-nums": cell.column.columnDef.meta?.align === DATA_GRID_ALIGN.END,
+              "z-10 bg-card group-hover/row:bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] group-data-[state=selected]/row:bg-muted":
+                pinning.isPinned,
+            },
+          )}
+          key={cell.id}
+          style={pinning.style}
+        >
+          {cell.column.id === REORDER_COLUMN_ID && <DataGridRowHandle drag={drag} index={index} row={row.original} />}
+          {cell.column.id !== REORDER_COLUMN_ID && <table.FlexRender cell={cell} />}
+        </TableCell>
+      )
+    })}
   </TableRow>
 )
 
 const SkeletonRows = <TData extends DataGridRow>({
   columns,
+  pins,
 }: {
   readonly columns: readonly Column<DataGridFeatures, TData>[]
+  readonly pins: boolean
 }): JSX.Element[] =>
   SKELETON_ROWS.map((row) => (
     <TableRow className="hover:bg-transparent" key={row}>
-      {columns.map((column) => (
-        <TableCell
-          className={cn("border-b border-b-border/70 group-data-[density=compact]/grid:py-1.5", pinnedClasses(column), {
-            "z-10 bg-card": column.getIsPinned() !== false,
-          })}
-          key={column.id}
-          style={pinnedStyle(column)}
-        >
-          <Skeleton
-            className={cn("h-lh scale-y-70", {
-              "ml-auto size-7 scale-y-100 rounded-md": column.id === ACTIONS_COLUMN_ID,
-              "mx-auto size-4 scale-y-100 rounded-sm": column.id === REORDER_COLUMN_ID,
-              "size-4 scale-y-100 rounded-sm": column.id === SELECT_COLUMN_ID,
-              "w-3/4": isDataColumn(column.id),
+      {columns.map((column) => {
+        const pinning = pinningOf(column, pins)
+
+        return (
+          <TableCell
+            className={cn("border-b border-b-border/70 group-data-[density=compact]/grid:py-1.5", pinning.className, {
+              "z-10 bg-card": pinning.isPinned,
             })}
-          />
-        </TableCell>
-      ))}
+            key={column.id}
+            style={pinning.style}
+          >
+            <Skeleton
+              className={cn("h-lh scale-y-70", {
+                "ml-auto size-7 scale-y-100 rounded-md": column.id === ACTIONS_COLUMN_ID,
+                "mx-auto size-4 scale-y-100 rounded-sm": column.id === REORDER_COLUMN_ID,
+                "size-4 scale-y-100 rounded-sm": column.id === SELECT_COLUMN_ID,
+                "w-3/4": isDataColumn(column.id),
+              })}
+            />
+          </TableCell>
+        )
+      })}
     </TableRow>
   ))
 
@@ -466,13 +493,32 @@ export const DataGridTable = <TData extends DataGridRow>({
   table,
 }: DataGridTableProps<TData>): JSX.Element => {
   const [dragged, setDragged] = useState<string>()
+  const [width, setWidth] = useState(0)
   const columns = table.getVisibleLeafColumns()
   const { rows } = table.getRowModel()
   const { pageIndex, pageSize } = table.state.pagination
   const stretched = columns.findLast((column) => isDataColumn(column.id))
+  const pins =
+    width === 0 ||
+    table.getTotalSize() <= width ||
+    width - table.getStartTotalSize() - table.getEndTotalSize() >= DATA_GRID_MIN_SCROLL_WIDTH
+
+  const observeWidth = useCallback((scroller: HTMLDivElement) => {
+    const observer = new ResizeObserver((entries) => {
+      for (const { contentRect } of entries) {
+        setWidth(contentRect.width)
+      }
+    })
+    observer.observe(scroller)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
 
   return (
     <TableContainer
+      ref={observeWidth}
       className="group/grid grid-scroller max-h-[max(24rem,calc(100dvh-16rem))] overflow-auto overscroll-x-contain"
       data-density={density}
     >
@@ -492,19 +538,27 @@ export const DataGridTable = <TData extends DataGridRow>({
           {table.getHeaderGroups().map((group) => (
             <TableRow aria-rowindex={HEADER_ROW_INDEX} className="hover:bg-transparent" key={group.id}>
               {group.headers.map((header) => (
-                <DataGridHead announce={announce} dragging={{ dragged, setDragged }} header={header} key={header.id} table={table} />
+                <DataGridHead
+                  announce={announce}
+                  dragging={{ dragged, setDragged }}
+                  header={header}
+                  key={header.id}
+                  pins={pins}
+                  table={table}
+                />
               ))}
             </TableRow>
           ))}
         </TableHeader>
         <TableBody className={cn("transition-opacity duration-200", { "opacity-60": isRefreshing })}>
-          {isLoading && <SkeletonRows columns={columns} />}
+          {isLoading && <SkeletonRows columns={columns} pins={pins} />}
           {!isLoading &&
             rows.map((row, index) => (
               <DataGridBodyRow
                 drag={drag}
                 index={index}
                 key={row.id}
+                pins={pins}
                 row={row}
                 rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX}
                 table={table}

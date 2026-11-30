@@ -9,7 +9,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 
 import * as download from "~/src/lib/download"
 
@@ -36,6 +36,33 @@ const MANY_PEOPLE: Person[] = Array.from({ length: 23 }, (_, index) => ({
   team: "kernels",
 }))
 
+const COLUMN_WIDTH = 176
+
+const VISIBLE_COLUMNS = 5
+
+const PINNED_COLUMNS = 2
+
+const reportGridWidth = (width: number): void => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    vi.fn(function resizeObserver(
+      this: Pick<ResizeObserver, "disconnect" | "observe">,
+      report: (entries: readonly { readonly contentRect: { readonly width: number } }[]) => void,
+    ) {
+      this.disconnect = vi.fn<() => void>()
+      this.observe = vi.fn<(target: Element) => void>(() => {
+        report([{ contentRect: { width } }])
+      })
+    }),
+  )
+}
+
+const pinnedCells = (): string[] =>
+  within(bodyRows()[0] ?? document.body)
+    .getAllByRole("cell")
+    .filter((cell) => cell.classList.contains("sticky"))
+    .map((cell) => cell.textContent)
+
 const downloaded = (): string => {
   const [call] = vi.mocked(download.downloadFile).mock.calls.at(-1) ?? []
   return call?.content ?? ""
@@ -58,11 +85,34 @@ describe("data grid", () => {
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
     expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveClass("sticky")
     expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveClass("sticky")
-    expect(within(screen.getByRole("columnheader", { name: /^Name/u })).getByText("Name")).toHaveClass("truncate")
-    expect(within(screen.getByRole("columnheader", { name: /^Profile/u })).getByText("Profile")).toHaveClass("truncate")
-    expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveClass("whitespace-nowrap")
+    expect(within(screen.getByRole("columnheader", { name: /^Name/u })).getByText("Name")).toHaveClass("line-clamp-2")
+    expect(within(screen.getByRole("columnheader", { name: /^Profile/u })).getByText("Profile")).toHaveClass("line-clamp-2")
+    expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveClass("whitespace-normal")
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace", "Alan"])
     expect(bodyRows().map((row) => row.getAttribute("aria-rowindex"))).toStrictEqual(["2", "3", "4"])
+  })
+
+  it.each([
+    { case: "leave the others room to scroll", width: PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH },
+    { case: "fit with every other column", width: VISIBLE_COLUMNS * COLUMN_WIDTH },
+  ])("keeps its pinned columns in place while they $case", ({ width }) => {
+    reportGridWidth(width)
+    renderGrid()
+
+    expect(pinnedCells()).toStrictEqual(["Ada", "Open"])
+    expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveStyle({ insetInlineStart: "0px" })
+    expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveStyle({ insetInlineEnd: "0px" })
+  })
+
+  it("lets every column scroll in a grid too narrow to keep its pinned columns beside the room the others need", () => {
+    reportGridWidth(PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH - 1)
+    renderGrid()
+
+    expect(pinnedCells()).toStrictEqual([])
+    expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
+    expect(screen.getByRole("columnheader", { name: /^Name/u }).style.insetInlineStart).toBe("")
+    expect(screen.getByRole("columnheader", { name: /^Profile/u }).style.insetInlineEnd).toBe("")
+    expect(within(bodyRows()[0] ?? document.body).getByRole("cell", { name: "Ada" })).not.toHaveClass("bg-card")
   })
 
   it("sorts by a column both ways and reports the order to screen readers", async () => {

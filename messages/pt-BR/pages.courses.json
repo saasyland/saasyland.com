@@ -31,9 +31,9 @@
     "continue": "Continuar com {title}",
     "unlock": {
       "title": "Todas as aulas vêm com o {offer}.",
-      "body": "O {offer} libera todas as aulas de todos os cursos daqui, inclusive cada aula nova no dia em que ela é publicada, e seu progresso é salvo enquanto você assiste."
+      "body": "O {offer} libera todas as aulas de todos os cursos do site, inclusive cada aula nova no dia em que ela é publicada, e seu progresso é salvo enquanto você assiste."
     },
-    "recording": "Este curso está em gravação. O conteúdo programático mostra o que ele vai abordar, e cada aula é reproduzida aqui assim que a gravação dela for publicada.",
+    "recording": "Este curso está em gravação. O conteúdo programático mostra o que ele vai abordar, e cada aula pode ser assistida aqui assim que a gravação dela for publicada.",
     "outcomes": "O que você vai aprender",
     "prerequisites": "Antes de começar",
     "panel": {
@@ -55,18 +55,18 @@
     "markComplete": "Marcar como concluída",
     "previous": "Aula anterior",
     "next": "Próxima aula",
-    "noVideo": "A gravação desta aula chegará em breve.",
+    "noVideo": "A gravação desta aula está a caminho.",
     "locked": {
       "account": {
         "title": "Crie uma conta gratuita para assistir",
-        "body": "Ela é gratuita com uma conta, e seu progresso é salvo enquanto você assiste.",
+        "body": "A aula é gratuita para quem tem conta, e seu progresso é salvo enquanto você assiste.",
         "cta": "Criar uma conta gratuita",
         "signIn": "Já tem uma conta? <link>Entre</link>"
       },
       "paid": {
         "title": "Esta aula vem com o {offer}",
-        "body": "O {offer} libera todas as aulas de todos os cursos daqui, e seu progresso é salvo enquanto você assiste.",
-        "cta": "Obter o {offer}",
+        "body": "O {offer} libera todas as aulas de todos os cursos do site, e seu progresso é salvo enquanto você assiste.",
+        "cta": "Comprar o {offer}",
         "price": "{offer} · {price} pagamento único",
         "signIn": "Já tem o {offer}? <link>Entre</link>"
       },
@@ -84,7 +84,7 @@
     },
     "keyMoments": "Momentos-chave",
     "transcript": "Transcrição",
-    "neighbours": "Aulas anterior e seguinte",
+    "neighbours": "Aula anterior e próxima aula",
     "number": "Aula {number, number}",
     "upNext": "A seguir",
     "about": "Sobre esta aula",

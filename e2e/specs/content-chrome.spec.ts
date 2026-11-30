@@ -162,9 +162,18 @@ const japaneseWordBreaks = (scope: Locator): Promise<string[]> =>
       return starts
     }
 
-    return [...root.querySelectorAll(":is(h1, h2, h3, h4, h5, h6):not([data-card] *)")].flatMap((heading) => {
-      const text = heading.textContent ?? ""
+    const phraseBreaks = (heading: HTMLElement): number[] => {
+      const { cssText } = heading.style
+      heading.style.overflowWrap = "normal"
       const starts = lineStarts(heading)
+      heading.style.cssText = cssText
+      return starts
+    }
+
+    return [...root.querySelectorAll<HTMLElement>(":is(.prose, .typeset) > :is(h2, h3)")].flatMap((heading) => {
+      const text = heading.textContent ?? ""
+      const phrases = phraseBreaks(heading)
+      const starts = lineStarts(heading).filter((start) => phrases.includes(start))
       return [...words.segment(text)]
         .filter(({ isWordLike }) => isWordLike === true)
         .flatMap(({ index, segment }) =>

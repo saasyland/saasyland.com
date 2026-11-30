@@ -1,26 +1,20 @@
-import auth from "../../../messages/en-US/navigation.auth.json"
-import courses from "../../../messages/en-US/navigation.courses.json"
-import products from "../../../messages/en-US/navigation.products.json"
-import sidebar from "../../../messages/en-US/pages.admin.sidebar.json"
 import { ADMIN_NAVIGATION } from "../../../src/data/navigation"
 import { APP_NAME } from "../../../src/presentation/branding"
 
 import type { ReactNode } from "react"
 
+import { useTranslations } from "use-intl/react"
+
 import { MONO, SANS } from "../fonts"
 import { THEME } from "../theme"
-import { Mark } from "./course-ui"
+import { Mark } from "./mark"
 
 export const RAIL_WIDTH = 300
 export const HEADER_HEIGHT = 84
 
-const ADMIN_LABELS = new Map(
-  Object.entries({ auth, courses, products }).flatMap(([area, labels]) =>
-    Object.entries(labels.admin).map(([key, label]) => [`navigation.${area}.admin.${key}`, label]),
-  ),
-)
-
 export function Rail({ activeIndex, reveal }: Readonly<{ activeIndex: number; reveal: (index: number) => number }>) {
+  const t = useTranslations()
+  const groups = useTranslations("pages.admin.sidebar.groups")
   let row = 0
 
   return (
@@ -61,7 +55,7 @@ export function Rail({ activeIndex, reveal }: Readonly<{ activeIndex: number; re
                 textTransform: "uppercase",
               }}
             >
-              {sidebar.groups[group.key]}
+              {groups(group.key)}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 8 }}>
               {group.items.map((item) => {
@@ -93,7 +87,7 @@ export function Rail({ activeIndex, reveal }: Readonly<{ activeIndex: number; re
                         width: 12,
                       }}
                     />
-                    {ADMIN_LABELS.get(item.label)}
+                    {t(item.label)}
                   </div>
                 )
               })}
@@ -106,6 +100,8 @@ export function Rail({ activeIndex, reveal }: Readonly<{ activeIndex: number; re
 }
 
 export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: number }>) {
+  const t = useTranslations("pages.admin.components")
+
   return (
     <div
       style={{
@@ -120,7 +116,7 @@ export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: nu
       }}
     >
       <div style={{ alignItems: "center", color: THEME.mutedForeground, display: "flex", fontFamily: SANS, fontSize: 16, gap: 10 }}>
-        <span>Home</span>
+        <span>{t("breadcrumbs.home")}</span>
         <span style={{ opacity: 0.4 }}>/</span>
         <span style={{ color: THEME.foreground, fontWeight: 500 }}>{crumb}</span>
       </div>
@@ -138,7 +134,7 @@ export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: nu
           padding: "0 12px",
         }}
       >
-        Search the console
+        {t("commandPalette.title")}
         <span style={{ color: THEME.mutedForeground, fontFamily: MONO, fontSize: 13, opacity: 0.7 }}>⌘K</span>
       </div>
     </div>

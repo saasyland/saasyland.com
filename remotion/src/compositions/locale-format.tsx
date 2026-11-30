@@ -1,10 +1,12 @@
 import { I18N, type SupportedLocale } from "../../../src/integrations/use-intl/i18n.config"
 
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useTranslations } from "use-intl/react"
 
 import { Plate } from "../components/plate"
 import { MONO } from "../fonts"
 import { FPS, THEME, TYPE } from "../theme"
+import type { VideoProps } from "../props"
 
 const PAD = 52
 
@@ -29,7 +31,8 @@ function languageName(locale: string): string {
   return new Intl.DisplayNames([locale], { type: "language" }).of(language ?? locale) ?? locale
 }
 
-export function LocaleFormat() {
+function Samples() {
+  const t = useTranslations("landing-videos.locale-format")
   const frame = useCurrentFrame()
   const index = Math.min(LOCALES.length - 1, Math.floor(frame / CYCLE))
   const locale = LOCALES[index] ?? LOCALES[0]
@@ -42,60 +45,67 @@ export function LocaleFormat() {
   })
 
   return (
-    <Plate ground={THEME.background}>
-      <AbsoluteFill name="Rows" style={{ justifyContent: "space-between", padding: PAD }}>
-        <div style={{ alignItems: "baseline", display: "flex", justifyContent: "space-between" }}>
-          <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Locale</div>
-          <div style={{ ...TYPE.mono, color: THEME.mutedForeground, fontFamily: MONO }}>
-            {I18N.SUPPORTED_LOCALES.length} languages &middot; Intl formatting
-          </div>
+    <AbsoluteFill name="Rows" style={{ justifyContent: "space-between", padding: PAD }}>
+      <div style={{ alignItems: "baseline", display: "flex", justifyContent: "space-between" }}>
+        <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("label")}</div>
+        <div style={{ ...TYPE.mono, color: THEME.mutedForeground, fontFamily: MONO }}>
+          {t("summary", { languages: I18N.SUPPORTED_LOCALES.length })}
+        </div>
+      </div>
+
+      <Interactive.Div
+        lang={locale}
+        name="Sample"
+        style={{
+          opacity: enter,
+          translate: interpolate(local, [0, 0.32 * FPS], ["0px 14px", "0px 0px"], {
+            easing: Easing.bezier(0.16, 1, 0.3, 1),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        <div style={{ alignItems: "center", display: "flex", gap: 20 }}>
+          <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 12, width: 12 }} />
+          <span style={{ ...TYPE.readoutSmall, color: THEME.accent, fontFamily: MONO }}>{locale}</span>
+          <span style={{ ...TYPE.readoutSmall, color: THEME.mutedForeground, fontWeight: 400 }}>{languageName(locale)}</span>
         </div>
 
-        <Interactive.Div
-          name="Sample"
-          style={{
-            opacity: enter,
-            translate: interpolate(local, [0, 0.32 * FPS], ["0px 14px", "0px 0px"], {
-              easing: Easing.bezier(0.16, 1, 0.3, 1),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          <div style={{ alignItems: "center", display: "flex", gap: 20 }}>
-            <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 12, width: 12 }} />
-            <span style={{ ...TYPE.readoutSmall, color: THEME.accent, fontFamily: MONO }}>{locale}</span>
-            <span style={{ ...TYPE.readoutSmall, color: THEME.mutedForeground, fontWeight: 400 }}>{languageName(locale)}</span>
-          </div>
-
-          <div style={{ display: "flex", gap: 64, marginTop: 26 }}>
-            <div>
-              <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Number</div>
-              <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, fontVariantNumeric: "tabular-nums", marginTop: 10 }}>
-                {formatNumber(locale)}
-              </div>
-            </div>
-            <div>
-              <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Date</div>
-              <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, marginTop: 10 }}>{formatDate(locale)}</div>
+        <div style={{ display: "flex", gap: 64, marginTop: 26 }}>
+          <div>
+            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("number")}</div>
+            <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, fontVariantNumeric: "tabular-nums", marginTop: 10 }}>
+              {formatNumber(locale)}
             </div>
           </div>
-        </Interactive.Div>
-
-        <div style={{ display: "flex", gap: 8 }}>
-          {LOCALES.map((code, tick) => (
-            <span
-              key={code}
-              style={{
-                backgroundColor: tick === index ? THEME.accent : THEME.muted,
-                borderRadius: 2,
-                height: 4,
-                width: tick === index ? 88 : 44,
-              }}
-            />
-          ))}
+          <div>
+            <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("date")}</div>
+            <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, marginTop: 10 }}>{formatDate(locale)}</div>
+          </div>
         </div>
-      </AbsoluteFill>
+      </Interactive.Div>
+
+      <div style={{ display: "flex", gap: 8 }}>
+        {LOCALES.map((code, tick) => (
+          <span
+            key={code}
+            style={{
+              backgroundColor: tick === index ? THEME.accent : THEME.muted,
+              borderRadius: 2,
+              height: 4,
+              width: tick === index ? 88 : 44,
+            }}
+          />
+        ))}
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+export function LocaleFormat({ locale, messages }: VideoProps) {
+  return (
+    <Plate ground={THEME.background} locale={locale} messages={messages}>
+      <Samples />
     </Plate>
   )
 }

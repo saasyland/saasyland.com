@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server"
 
+import { getRequest } from "@tanstack/react-start/server"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -114,6 +115,16 @@ describe("concept loop images", () => {
     expect(poster.getAttribute("srcset")).toMatch(/merge-gate-600\.webp 600w, .*merge-gate\.webp 1200w/u)
     expect(video).not.toHaveAttribute("poster")
     expect(observe).toHaveBeenCalledExactlyOnceWith(video)
+  })
+
+  it("loads the video and the posters of the page's locale", () => {
+    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/de-DE/"))
+    const { container } = render(<ConceptLoop name="merge-gate" sizes="100vw" />)
+
+    expect(container.querySelector("source")?.getAttribute("src")).toMatch(/\/de-DE\/merge-gate\.webm$/u)
+    expect(screen.getByAltText("").getAttribute("srcset")).toMatch(
+      /\/de-DE\/merge-gate-600\.webp 600w, .*\/de-DE\/merge-gate\.webp 1200w$/u,
+    )
   })
 })
 

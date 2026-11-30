@@ -1,29 +1,39 @@
-import authNavigation from "../../../messages/en-US/navigation.auth.json"
 import { ADMIN_NAVIGATION } from "../../../src/data/navigation"
+
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useFormatter, useTranslations } from "use-intl/react"
 
 import { Header, Panel, Rail } from "../components/app-chrome"
 import { Plate } from "../components/plate"
 import { MONO, SANS } from "../fonts"
 import { FPS, THEME } from "../theme"
+import type { VideoProps } from "../props"
 
 const PAD = 28
 const CHART_W = 1160
 const CHART_H = 210
 
+const ROLE = { ADMIN: "admin", CUSTOMER: "customer" } as const
+
+const STATE = { ACTIVE: "active", PENDING: "pending" } as const
+
 const STATS = [
-  { label: "Registered users", value: "2,841" },
-  { label: "Products in catalog", value: "36" },
-  { label: "Pending email verification", value: "12" },
+  { label: "dashboard.auth.registeredUsers", value: 2841 },
+  { label: "dashboard.products.totalProducts", value: 36 },
+  { label: "dashboard.auth.pendingVerification", value: 12 },
 ] as const
 
 const SERIES = [0.22, 0.24, 0.23, 0.3, 0.52, 0.6, 0.57, 0.59, 0.62, 0.55, 0.58, 0.78] as const
 
+const PANELS = [
+  { description: "dashboard.payments.revenue.description", series: SERIES, title: "dashboard.payments.revenue.title" },
+] as const
+
 const ROWS = [
-  { email: "marta@northwind.dev", name: "Marta Kowalczyk", role: "Admin", state: "active" },
-  { email: "dele@okonkwo.io", name: "Dele Okonkwo", role: "Customer", state: "active" },
-  { email: "hana@nakamura.jp", name: "Hana Nakamura", role: "Customer", state: "pending" },
-  { email: "rafael@santos.br", name: "Rafael Santos", role: "Customer", state: "active" },
+  { email: "marta@northwind.dev", name: "Marta Kowalczyk", role: ROLE.ADMIN, state: STATE.ACTIVE },
+  { email: "dele@okonkwo.io", name: "Dele Okonkwo", role: ROLE.CUSTOMER, state: STATE.ACTIVE },
+  { email: "hana@nakamura.jp", name: "Hana Nakamura", role: ROLE.CUSTOMER, state: STATE.PENDING },
+  { email: "rafael@santos.br", name: "Rafael Santos", role: ROLE.CUSTOMER, state: STATE.ACTIVE },
 ] as const
 
 const TOUR_TO_USERS = 1.4 * FPS
@@ -42,6 +52,9 @@ const DASHBOARD_ROW = ADMIN_ITEMS.findIndex(({ label }) => label === "navigation
 const USERS_ROW = ADMIN_ITEMS.findIndex(({ label }) => label === "navigation.auth.admin.userManagement")
 
 function StatPlate() {
+  const t = useTranslations()
+  const format = useFormatter()
+
   return (
     <div
       style={{
@@ -65,7 +78,7 @@ function StatPlate() {
               textTransform: "uppercase",
             }}
           >
-            {stat.label}
+            {t(stat.label)}
           </div>
           <div
             style={{
@@ -78,7 +91,7 @@ function StatPlate() {
               marginTop: 10,
             }}
           >
-            {stat.value}
+            {format.number(stat.value)}
           </div>
         </div>
       ))}
@@ -87,30 +100,36 @@ function StatPlate() {
 }
 
 function DashboardScreen({ highlighted }: Readonly<{ highlighted: number }>) {
+  const t = useTranslations()
+  const dashboard = useTranslations("pages.admin.dashboard.users")
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <StatPlate />
 
-      <Panel style={{ padding: 26 }}>
-        <div style={{ color: THEME.foreground, fontFamily: SANS, fontSize: 20, fontWeight: 600, letterSpacing: "-0.02em" }}>Revenue</div>
-        <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 15, lineHeight: 1.45, marginTop: 4, maxWidth: 900 }}>
-          Orders Polar reports as paid in the period, counted by the UTC day or month they were placed. Amounts include tax, and each refund
-          is subtracted from the order it refunds.
-        </div>
-        <div style={{ alignItems: "flex-end", display: "flex", gap: 14, height: CHART_H, marginTop: 18, width: CHART_W }}>
-          {SERIES.map((value, index) => (
-            <div
-              key={index}
-              style={{
-                backgroundColor: index === SERIES.length - 1 ? THEME.accent : THEME.accentMuted,
-                borderRadius: 4,
-                flexGrow: 1,
-                height: `${(value * 100).toFixed(2)}%`,
-              }}
-            />
-          ))}
-        </div>
-      </Panel>
+      {PANELS.map((panel) => (
+        <Panel key={panel.title} style={{ padding: 26 }}>
+          <div style={{ color: THEME.foreground, fontFamily: SANS, fontSize: 20, fontWeight: 600, letterSpacing: "-0.02em" }}>
+            {t(panel.title)}
+          </div>
+          <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 15, lineHeight: 1.45, marginTop: 4, maxWidth: 900 }}>
+            {t(panel.description)}
+          </div>
+          <div style={{ alignItems: "flex-end", display: "flex", gap: 14, height: CHART_H, marginTop: 18, width: CHART_W }}>
+            {panel.series.map((value, index) => (
+              <div
+                key={index}
+                style={{
+                  backgroundColor: index === panel.series.length - 1 ? THEME.accent : THEME.accentMuted,
+                  borderRadius: 4,
+                  flexGrow: 1,
+                  height: `${(value * 100).toFixed(2)}%`,
+                }}
+              />
+            ))}
+          </div>
+        </Panel>
+      ))}
 
       <Panel>
         <div
@@ -124,7 +143,7 @@ function DashboardScreen({ highlighted }: Readonly<{ highlighted: number }>) {
             padding: "18px 26px",
           }}
         >
-          Newest users
+          {dashboard("title")}
         </div>
         {ROWS.map((row, index) => (
           <div
@@ -162,11 +181,13 @@ function DashboardScreen({ highlighted }: Readonly<{ highlighted: number }>) {
               <span style={{ color: THEME.foreground, display: "block", fontFamily: SANS, fontSize: 16, fontWeight: 500 }}>{row.name}</span>
               <span style={{ color: THEME.mutedForeground, display: "block", fontFamily: SANS, fontSize: 14 }}>{row.email}</span>
             </span>
-            <span style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 15, width: 130 }}>{row.role}</span>
+            <span style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 15, width: 130 }}>
+              {dashboard(`table.role.${row.role}`)}
+            </span>
             <span
               style={{
                 alignItems: "center",
-                color: row.state === "active" ? THEME.accent : THEME.mutedForeground,
+                color: row.state === STATE.ACTIVE ? THEME.accent : THEME.mutedForeground,
                 display: "flex",
                 fontFamily: SANS,
                 fontSize: 15,
@@ -176,13 +197,13 @@ function DashboardScreen({ highlighted }: Readonly<{ highlighted: number }>) {
             >
               <span
                 style={{
-                  backgroundColor: row.state === "active" ? THEME.accent : THEME.mutedForeground,
+                  backgroundColor: row.state === STATE.ACTIVE ? THEME.accent : THEME.mutedForeground,
                   borderRadius: 999,
                   height: 7,
                   width: 7,
                 }}
               />
-              {row.state}
+              {dashboard(`table.status.${row.state}`)}
             </span>
           </div>
         ))}
@@ -192,19 +213,20 @@ function DashboardScreen({ highlighted }: Readonly<{ highlighted: number }>) {
 }
 
 function UsersScreen() {
+  const t = useTranslations("pages.admin.users")
+  const tabs = useTranslations("navigation.auth.userTabs")
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <div style={{ color: THEME.foreground, fontFamily: SANS, fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em" }}>
-          User Management
+          {t("title")}
         </div>
-        <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 16, marginTop: 6 }}>
-          Manage your team members, permissions, and customer accounts.
-        </div>
+        <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 16, marginTop: 6 }}>{t("description")}</div>
       </div>
       <div style={{ borderBottom: `1px solid ${THEME.hairline}`, display: "flex", fontFamily: SANS, fontSize: 16 }}>
         <span style={{ borderBottom: `2px solid ${THEME.foreground}`, color: THEME.foreground, paddingBottom: 10 }}>
-          {authNavigation.userTabs.allUsers}
+          {tabs("allUsers")}
         </span>
       </div>
       <Panel>
@@ -221,9 +243,9 @@ function UsersScreen() {
             textTransform: "uppercase",
           }}
         >
-          <span>User</span>
-          <span>Role</span>
-          <span>Status</span>
+          <span>{t("table.headers.user")}</span>
+          <span>{t("table.headers.role")}</span>
+          <span>{t("table.headers.status")}</span>
         </div>
         {ROWS.map((row, index) => (
           <div
@@ -241,8 +263,10 @@ function UsersScreen() {
               <span style={{ color: THEME.foreground, display: "block", fontSize: 17, fontWeight: 500 }}>{row.name}</span>
               <span style={{ color: THEME.mutedForeground, display: "block", fontSize: 14 }}>{row.email}</span>
             </span>
-            <span style={{ color: THEME.mutedForeground, fontSize: 15 }}>{row.role}</span>
-            <span style={{ color: row.state === "active" ? THEME.accent : THEME.mutedForeground, fontSize: 15 }}>{row.state}</span>
+            <span style={{ color: THEME.mutedForeground, fontSize: 15 }}>{t(`filters.role.options.${row.role}`)}</span>
+            <span style={{ color: row.state === STATE.ACTIVE ? THEME.accent : THEME.mutedForeground, fontSize: 15 }}>
+              {t(`filters.status.options.${row.state}`)}
+            </span>
           </div>
         ))}
       </Panel>
@@ -250,7 +274,8 @@ function UsersScreen() {
   )
 }
 
-export function AppTour() {
+function Tour() {
+  const crumbs = useTranslations("navigation.auth.admin")
   const frame = useCurrentFrame()
 
   const dashboardOpacity = interpolate(
@@ -270,42 +295,48 @@ export function AppTour() {
   const highlighted = Math.floor((frame - HIGHLIGHT_FROM) / HIGHLIGHT_STEP)
 
   return (
-    <Plate ground={THEME.background} seam={false}>
-      <AbsoluteFill style={{ flexDirection: "row" }}>
-        <Rail activeIndex={showUsers ? USERS_ROW : DASHBOARD_ROW} reveal={() => 1} />
+    <AbsoluteFill style={{ flexDirection: "row" }}>
+      <Rail activeIndex={showUsers ? USERS_ROW : DASHBOARD_ROW} reveal={() => 1} />
 
-        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0 }}>
-          <Header crumb={showUsers ? authNavigation.admin.userManagement : authNavigation.admin.dashboard} opacity={1} />
+      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0 }}>
+        <Header crumb={crumbs(showUsers ? "userManagement" : "dashboard")} opacity={1} />
 
-          <div style={{ flexGrow: 1, position: "relative" }}>
-            <Interactive.Div
-              name="Dashboard"
-              style={{
-                inset: 0,
-                opacity: dashboardOpacity,
-                padding: PAD,
-                position: "absolute",
-                translate: `0px ${((1 - dashboardOpacity) * -10).toFixed(2)}px`,
-              }}
-            >
-              <DashboardScreen highlighted={highlighted >= 0 && highlighted < ROWS.length ? highlighted : -1} />
-            </Interactive.Div>
+        <div style={{ flexGrow: 1, position: "relative" }}>
+          <Interactive.Div
+            name="Dashboard"
+            style={{
+              inset: 0,
+              opacity: dashboardOpacity,
+              padding: PAD,
+              position: "absolute",
+              translate: `0px ${((1 - dashboardOpacity) * -10).toFixed(2)}px`,
+            }}
+          >
+            <DashboardScreen highlighted={highlighted >= 0 && highlighted < ROWS.length ? highlighted : -1} />
+          </Interactive.Div>
 
-            <Interactive.Div
-              name="Users"
-              style={{
-                inset: 0,
-                opacity: usersOpacity,
-                padding: PAD,
-                position: "absolute",
-                translate: `0px ${((1 - usersOpacity) * 10).toFixed(2)}px`,
-              }}
-            >
-              <UsersScreen />
-            </Interactive.Div>
-          </div>
+          <Interactive.Div
+            name="Users"
+            style={{
+              inset: 0,
+              opacity: usersOpacity,
+              padding: PAD,
+              position: "absolute",
+              translate: `0px ${((1 - usersOpacity) * 10).toFixed(2)}px`,
+            }}
+          >
+            <UsersScreen />
+          </Interactive.Div>
         </div>
-      </AbsoluteFill>
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+export function AppTour({ locale, messages }: VideoProps) {
+  return (
+    <Plate ground={THEME.background} locale={locale} messages={messages} seam={false}>
+      <Tour />
     </Plate>
   )
 }

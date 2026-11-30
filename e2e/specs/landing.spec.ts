@@ -252,6 +252,23 @@ test.describe("landing page", () => {
     await expect.poll(async () => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
     await expect(showcase.locator("picture")).toBeHidden()
   })
+
+  test("shows the hero's poster and plays its video in the page's language", async ({ landingPage, page }) => {
+    const heroMedia = async (localePrefix: string): Promise<(string | null)[]> => {
+      await landingPage.goto(localePrefix)
+      const loop = page.locator("div:has(> video)").first()
+
+      return Promise.all([loop.locator("source").getAttribute("src"), loop.locator("img").getAttribute("src")])
+    }
+
+    const [englishVideo, englishPoster] = await heroMedia("")
+    const [polishVideo, polishPoster] = await heroMedia("/pl-PL")
+
+    expect(polishVideo).toMatch(/\.webm$/u)
+    expect(polishVideo).not.toBe(englishVideo)
+    expect(polishPoster).toMatch(/\.webp$/u)
+    expect(polishPoster).not.toBe(englishPoster)
+  })
 })
 
 const holdCourses = async (page: Page, settle: (request: Route) => Promise<void>) => {

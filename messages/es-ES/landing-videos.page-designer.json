@@ -1,0 +1,38 @@
+{
+  "crumb": "Landing page",
+  "library": {
+    "title": "Añadir sección",
+    "sections": {
+      "hero": "Sección principal",
+      "features": "Cuadrícula de funciones",
+      "video": "Vídeo destacado",
+      "testimonials": "Testimonios",
+      "pricing": "Tabla de precios",
+      "faq": "Preguntas frecuentes"
+    }
+  },
+  "canvas": {
+    "selected": "Sección principal",
+    "title": "<line>Sigue cada palé</line> <line>del <accent>muelle a la estantería</accent></line>",
+    "lead": "Escaneo de códigos de barras, recuentos cíclicos y alertas de reposición en un solo lugar.",
+    "primary": "Prueba gratis",
+    "secondary": "Reserva una demo",
+    "next": {
+      "title": "Qué incluye",
+      "lead": "Tres herramientas que tu equipo de almacén usa en cada turno."
+    }
+  },
+  "properties": {
+    "title": "Propiedades de la sección",
+    "alignment": "Alineación",
+    "alignments": {
+      "left": "Izquierda",
+      "center": "Centro",
+      "right": "Derecha"
+    },
+    "spacing": "Espaciado",
+    "paddingTop": "Relleno superior",
+    "paddingBottom": "Relleno inferior",
+    "publish": "Publicar"
+  }
+}

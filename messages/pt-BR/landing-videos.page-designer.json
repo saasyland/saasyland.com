@@ -1,0 +1,38 @@
+{
+  "crumb": "Landing page",
+  "library": {
+    "title": "Adicionar seção",
+    "sections": {
+      "hero": "Seção hero",
+      "features": "Grade de recursos",
+      "video": "Vitrine de vídeo",
+      "testimonials": "Depoimentos",
+      "pricing": "Tabela de preços",
+      "faq": "FAQ em sanfona"
+    }
+  },
+  "canvas": {
+    "selected": "Seção hero",
+    "title": "<line>Rastreie cada palete</line> <line>da <accent>doca à prateleira</accent></line>",
+    "lead": "Leitura de código de barras, inventários cíclicos e alertas de reposição em um só lugar.",
+    "primary": "Teste grátis",
+    "secondary": "Agende uma demo",
+    "next": {
+      "title": "O que está incluído",
+      "lead": "Três ferramentas que sua equipe do armazém usa em todo turno."
+    }
+  },
+  "properties": {
+    "title": "Propriedades da seção",
+    "alignment": "Alinhamento",
+    "alignments": {
+      "left": "Esquerda",
+      "center": "Centro",
+      "right": "Direita"
+    },
+    "spacing": "Espaçamento",
+    "paddingTop": "Espaço superior",
+    "paddingBottom": "Espaço inferior",
+    "publish": "Publicar"
+  }
+}

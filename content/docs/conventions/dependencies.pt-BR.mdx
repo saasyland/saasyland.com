@@ -27,7 +27,7 @@ Depois, para cada pacote que mudou:
 
 - O Bun é o gerenciador de pacotes e o executor de scripts. `packageManager` em `package.json` (Bun <RepositoryFact name="bunVersion" />) é o único lugar onde a sua versão é definida; a CI a lê de lá. `bun.lock` é versionado.
 - O Node vem de `.nvmrc` (<RepositoryFact name="nodeVersion" />), e `engines.node` exige pelo menos essa versão.
-- `remotion/` é a única exceção, com o seu próprio toolchain npm, instalado apenas para editar os vídeos da landing page. O `typescript` dele é a versão mais recente que o `typescript-eslint`, que executa as regras de lint do Remotion, aceita como dependência peer, porque o TypeScript 7 não inclui a API do compilador que o `typescript-eslint` lê. Os pacotes que ele compartilha com o site, `@saasyland/stack`, `lucide-react`, `react` e `react-dom`, ficam fixados na menor versão que o `package.json` do site aceita, porque os vídeos renderizam arquivos do site que os importam, e o `src/data/__test__/cli.test.ts` falha quando as duas versões diferem.
+- `remotion/` é a única exceção, com o seu próprio toolchain npm, instalado apenas para editar os vídeos da landing page. O `typescript` dele é a versão mais recente que o `typescript-eslint`, que executa as regras de lint do Remotion, aceita como dependência peer, porque o TypeScript 7 não inclui a API do compilador que o `typescript-eslint` lê. Os pacotes que ele compartilha com o site, `@saasyland/stack`, `lucide-react`, `react`, `react-dom` e `use-intl`, ficam fixados na menor versão que o `package.json` do site aceita, porque os vídeos renderizam arquivos do site que os importam, e o `src/data/__test__/cli.test.ts` falha quando as duas versões diferem.
 
 ## Atualizar
 

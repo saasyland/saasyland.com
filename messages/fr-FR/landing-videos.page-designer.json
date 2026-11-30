@@ -1,0 +1,38 @@
+{
+  "crumb": "Landing page",
+  "library": {
+    "title": "Ajouter une section",
+    "sections": {
+      "hero": "Section hero",
+      "features": "Grille de fonctionnalités",
+      "video": "Vidéo de présentation",
+      "testimonials": "Témoignages",
+      "pricing": "Grille tarifaire",
+      "faq": "FAQ en accordéon"
+    }
+  },
+  "canvas": {
+    "selected": "Section hero",
+    "title": "<line>Suivez chaque palette</line> <line>du <accent>quai au rayonnage</accent></line>",
+    "lead": "Scan des codes-barres, inventaires tournants et alertes de réapprovisionnement au même endroit.",
+    "primary": "Essai gratuit",
+    "secondary": "Réserver une démo",
+    "next": {
+      "title": "Ce qui est inclus",
+      "lead": "Trois outils que votre équipe d’entrepôt utilise à chaque poste."
+    }
+  },
+  "properties": {
+    "title": "Propriétés de la section",
+    "alignment": "Alignement",
+    "alignments": {
+      "left": "Gauche",
+      "center": "Centre",
+      "right": "Droite"
+    },
+    "spacing": "Espacement",
+    "paddingTop": "Marge haute",
+    "paddingBottom": "Marge basse",
+    "publish": "Publier"
+  }
+}

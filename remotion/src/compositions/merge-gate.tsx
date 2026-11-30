@@ -1,10 +1,12 @@
 import { LANDING_VIDEO_SIZES } from "../../../src/data/landing-videos"
 
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useTranslations } from "use-intl/react"
 
 import { Plate } from "../components/plate"
 import { MONO } from "../fonts"
 import { FPS, THEME, TYPE } from "../theme"
+import type { VideoProps } from "../props"
 
 const SIZE = LANDING_VIDEO_SIZES["merge-gate"]
 
@@ -89,7 +91,8 @@ function isRejecting(frame: number): boolean {
   return commit !== undefined && !commit.passes && frame - commit.enters >= TO_GATE + AT_GATE
 }
 
-export function MergeGate() {
+function Gate() {
+  const t = useTranslations("landing-videos.merge-gate")
   const frame = useCurrentFrame()
   const examining = activeCommit(frame)
   const failing = isRejecting(frame)
@@ -100,7 +103,7 @@ export function MergeGate() {
   })
 
   return (
-    <Plate ground={THEME.background}>
+    <>
       <AbsoluteFill name="Rail">
         <svg height={SIZE.height} viewBox={`0 0 ${SIZE.width} ${SIZE.height}`} width={SIZE.width}>
           <line stroke={THEME.hairline} strokeWidth={2} x1={ENTRY_X} x2={EXIT_X} y1={TRACK_Y} y2={TRACK_Y} />
@@ -142,19 +145,25 @@ export function MergeGate() {
 
       <AbsoluteFill name="Labels" style={{ padding: PAD }}>
         <Interactive.Div name="Heading">
-          <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>Every pull request</div>
-          <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, marginTop: 12 }}>
-            {failing ? "Blocked at the gate" : "Coverage gate"}
-          </div>
+          <div style={{ ...TYPE.label, color: THEME.mutedForeground, fontFamily: MONO }}>{t("label")}</div>
+          <div style={{ ...TYPE.readoutSmall, color: THEME.foreground, marginTop: 12 }}>{t(failing ? "blocked" : "open")}</div>
         </Interactive.Div>
       </AbsoluteFill>
 
       <AbsoluteFill name="Track labels" style={{ justifyContent: "flex-end", padding: PAD }}>
         <div style={{ display: "flex", justifyContent: "space-between", ...TYPE.mono, fontFamily: MONO }}>
-          <span style={{ color: THEME.mutedForeground }}>Unit &middot; Integration &middot; Component</span>
+          <span style={{ color: THEME.mutedForeground }}>{t("suites")}</span>
           <span style={{ color: THEME.accent }}>main</span>
         </div>
       </AbsoluteFill>
+    </>
+  )
+}
+
+export function MergeGate({ locale, messages }: VideoProps) {
+  return (
+    <Plate ground={THEME.background} locale={locale} messages={messages}>
+      <Gate />
     </Plate>
   )
 }

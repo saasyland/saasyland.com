@@ -1,0 +1,38 @@
+{
+  "crumb": "ランディングページ",
+  "library": {
+    "title": "セクションを追加",
+    "sections": {
+      "hero": "ヒーロー",
+      "features": "機能グリッド",
+      "video": "動画ショーケース",
+      "testimonials": "お客様の声",
+      "pricing": "料金表",
+      "faq": "FAQアコーディオン"
+    }
+  },
+  "canvas": {
+    "selected": "ヒーローセクション",
+    "title": "<line>すべてのパレットを</line><line><accent>入荷から棚入れまで</accent>追跡</line>",
+    "lead": "バーコードスキャン、循環棚卸、発注アラートをひとつの画面で。",
+    "primary": "無料で試す",
+    "secondary": "デモを予約",
+    "next": {
+      "title": "含まれるもの",
+      "lead": "現場チームがすべてのシフトで使う3つのツール。"
+    }
+  },
+  "properties": {
+    "title": "セクションのプロパティ",
+    "alignment": "配置",
+    "alignments": {
+      "left": "左",
+      "center": "中央",
+      "right": "右"
+    },
+    "spacing": "余白",
+    "paddingTop": "上の余白",
+    "paddingBottom": "下の余白",
+    "publish": "公開"
+  }
+}

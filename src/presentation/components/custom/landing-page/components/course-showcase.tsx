@@ -6,6 +6,7 @@ import { ArrowRight, FileText, Lock, Play } from "lucide-react"
 import { useInView } from "motion/react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -14,7 +15,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { courseShowcaseQuery } from "~/src/modules/course/use-cases/get-course-showcase"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import { LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
+import { LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { cn } from "~/src/lib/cn"
@@ -27,17 +28,18 @@ import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-
 import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
-import courseTourPosterAvif800 from "~/src/presentation/assets/motion/course-tour-800.avif?url"
-import courseTourPosterWebp800 from "~/src/presentation/assets/motion/course-tour-800.webp?url"
-import courseTourPosterAvif from "~/src/presentation/assets/motion/course-tour.avif?url"
-import courseTourVideoMp4 from "~/src/presentation/assets/motion/course-tour.mp4?url"
-import courseTourVideoWebm from "~/src/presentation/assets/motion/course-tour.webm?url"
-import courseTourPosterWebp from "~/src/presentation/assets/motion/course-tour.webp?url"
 import { ROUTES } from "~/src/routes"
+
+const TOUR_MEDIA = import.meta.glob<string>("./*/course-tour*.{avif,mp4,webm,webp}", {
+  base: "/src/presentation/assets/motion",
+  eager: true,
+  import: "default",
+  query: "?url",
+})
 
 const TOUR = LANDING_VIDEO_SIZES["course-tour"]
 const SHOWCASE_DELAY_MS = 100
-const TOUR_POSTER_SMALL_WIDTH = 800
+const [TOUR_POSTER_SMALL_WIDTH] = LANDING_VIDEO_POSTER_WIDTHS["course-tour"]
 
 const TOUR_SIZES =
   "(min-width: 80rem) calc((80rem - 12.5rem - 2px) * 1.35 / 2.35), (min-width: 64rem) calc((100vw - 12.5rem - 2px) * 1.35 / 2.35), (min-width: 48rem) calc(100vw - 9.5rem - 2px), calc(100vw - 6.5rem - 2px)"
@@ -80,7 +82,10 @@ const lessonRows = (lessons: number): CSSProperties => ({
   gridTemplateRows: `repeat(${String(Math.ceil(lessons / COURSE_SHOWCASE.LESSON_COLUMNS))}, auto)`,
 })
 
-const posterSet = (small: string, large: string): string => `${small} ${String(TOUR_POSTER_SMALL_WIDTH)}w, ${large} ${String(TOUR.width)}w`
+const tourMedia = (file: string): string => zod.string().parse(TOUR_MEDIA[`./${getCurrentLocale()}/${file}`])
+
+const posterSet = (format: string): string =>
+  `${tourMedia(`course-tour-${String(TOUR_POSTER_SMALL_WIDTH)}.${format}`)} ${String(TOUR_POSTER_SMALL_WIDTH)}w, ${tourMedia(`course-tour.${format}`)} ${String(TOUR.width)}w`
 
 const takeOver = (video: HTMLVideoElement): (() => void) => {
   video.focus({ preventScroll: true })
@@ -113,12 +118,12 @@ const CourseTour = (): JSX.Element => {
           playsInline
           width={TOUR.width}
         >
-          <source src={courseTourVideoWebm} type="video/webm" />
-          <source src={courseTourVideoMp4} type="video/mp4" />
+          <source src={tourMedia("course-tour.webm")} type="video/webm" />
+          <source src={tourMedia("course-tour.mp4")} type="video/mp4" />
         </video>
       )}
       <picture className={cn("pointer-events-none absolute inset-0", { invisible: isPlaying })}>
-        <source sizes={TOUR_SIZES} srcSet={posterSet(courseTourPosterAvif800, courseTourPosterAvif)} type="image/avif" />
+        <source sizes={TOUR_SIZES} srcSet={posterSet("avif")} type="image/avif" />
         <img
           alt=""
           className="size-full"
@@ -126,8 +131,8 @@ const CourseTour = (): JSX.Element => {
           height={TOUR.height}
           loading="lazy"
           sizes={TOUR_SIZES}
-          src={courseTourPosterWebp}
-          srcSet={posterSet(courseTourPosterWebp800, courseTourPosterWebp)}
+          src={tourMedia("course-tour.webp")}
+          srcSet={posterSet("webp")}
           width={TOUR.width}
         />
       </picture>

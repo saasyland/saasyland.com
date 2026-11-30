@@ -1,79 +1,20 @@
 import { type JSX, useCallback, useState } from "react"
 import { preload } from "react-dom"
 
-import { LANDING_VIDEO_SIZES } from "~/src/data/landing-videos"
+import * as zod from "zod"
+
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import { LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
 
 import { cn } from "~/src/lib/cn"
 
-import appTourPoster640 from "~/src/presentation/assets/motion/app-tour-640.webp?url"
-import appTourPoster800 from "~/src/presentation/assets/motion/app-tour-800.webp?url"
-import appTourPoster1280 from "~/src/presentation/assets/motion/app-tour-1280.webp?url"
-import appTourVideo from "~/src/presentation/assets/motion/app-tour.webm?url"
-import appTourPoster from "~/src/presentation/assets/motion/app-tour.webp?url"
-import costCurvePoster600 from "~/src/presentation/assets/motion/cost-curve-600.webp?url"
-import costCurveVideo from "~/src/presentation/assets/motion/cost-curve.webm?url"
-import costCurvePoster from "~/src/presentation/assets/motion/cost-curve.webp?url"
-import coverageRunPoster600 from "~/src/presentation/assets/motion/coverage-run-600.webp?url"
-import coverageRunVideo from "~/src/presentation/assets/motion/coverage-run.webm?url"
-import coverageRunPoster from "~/src/presentation/assets/motion/coverage-run.webp?url"
-import localeFormatPoster600 from "~/src/presentation/assets/motion/locale-format-600.webp?url"
-import localeFormatVideo from "~/src/presentation/assets/motion/locale-format.webm?url"
-import localeFormatPoster from "~/src/presentation/assets/motion/locale-format.webp?url"
-import mergeGatePoster600 from "~/src/presentation/assets/motion/merge-gate-600.webp?url"
-import mergeGateVideo from "~/src/presentation/assets/motion/merge-gate.webm?url"
-import mergeGatePoster from "~/src/presentation/assets/motion/merge-gate.webp?url"
-import pageDesignerPoster800 from "~/src/presentation/assets/motion/page-designer-800.webp?url"
-import pageDesignerVideo from "~/src/presentation/assets/motion/page-designer.webm?url"
-import pageDesignerPoster from "~/src/presentation/assets/motion/page-designer.webp?url"
-import recordAuditPoster600 from "~/src/presentation/assets/motion/record-audit-600.webp?url"
-import recordAuditVideo from "~/src/presentation/assets/motion/record-audit.webm?url"
-import recordAuditPoster from "~/src/presentation/assets/motion/record-audit.webp?url"
-import scaffoldCliPoster600 from "~/src/presentation/assets/motion/scaffold-cli-600.webp?url"
-import scaffoldCliVideo from "~/src/presentation/assets/motion/scaffold-cli.webm?url"
-import scaffoldCliPoster from "~/src/presentation/assets/motion/scaffold-cli.webp?url"
-
-const LOOPS = {
-  "app-tour": {
-    poster: appTourPoster,
-    responsivePosters: `${appTourPoster640} 640w, ${appTourPoster800} 800w, ${appTourPoster1280} 1280w`,
-    video: appTourVideo,
-  },
-  "cost-curve": {
-    poster: costCurvePoster,
-    responsivePosters: `${costCurvePoster600} 600w`,
-    video: costCurveVideo,
-  },
-  "coverage-run": {
-    poster: coverageRunPoster,
-    responsivePosters: `${coverageRunPoster600} 600w`,
-    video: coverageRunVideo,
-  },
-  "locale-format": {
-    poster: localeFormatPoster,
-    responsivePosters: `${localeFormatPoster600} 600w`,
-    video: localeFormatVideo,
-  },
-  "merge-gate": {
-    poster: mergeGatePoster,
-    responsivePosters: `${mergeGatePoster600} 600w`,
-    video: mergeGateVideo,
-  },
-  "page-designer": {
-    poster: pageDesignerPoster,
-    responsivePosters: `${pageDesignerPoster800} 800w`,
-    video: pageDesignerVideo,
-  },
-  "record-audit": {
-    poster: recordAuditPoster,
-    responsivePosters: `${recordAuditPoster600} 600w`,
-    video: recordAuditVideo,
-  },
-  "scaffold-cli": {
-    poster: scaffoldCliPoster,
-    responsivePosters: `${scaffoldCliPoster600} 600w`,
-    video: scaffoldCliVideo,
-  },
-}
+const LOOP_MEDIA = import.meta.glob<string>(["./*/*.{webm,webp}", "!./*/course-tour*"], {
+  base: "/src/presentation/assets/motion",
+  eager: true,
+  import: "default",
+  query: "?url",
+})
 
 const VISIBLE_FRACTION = 0.25
 
@@ -89,7 +30,7 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
 interface ConceptLoopProps {
   readonly className?: string
   readonly label?: string
-  readonly name: keyof typeof LOOPS
+  readonly name: Exclude<LandingVideoId, "course-tour">
   readonly offsetSeconds?: number
   readonly preloadMedia?: string
   readonly sizes: string
@@ -98,9 +39,14 @@ interface ConceptLoopProps {
 export const ConceptLoop = ({ className, label, name, offsetSeconds = 0, preloadMedia, sizes }: ConceptLoopProps): JSX.Element => {
   const [hasPlayed, setHasPlayed] = useState(false)
 
-  const { poster, responsivePosters, video: source } = LOOPS[name]
+  const locale = getCurrentLocale()
+  const media = (file: string): string => zod.string().parse(LOOP_MEDIA[`./${locale}/${file}`])
+  const poster = media(`${name}.webp`)
   const { height, width } = LANDING_VIDEO_SIZES[name]
-  const posterSrcSet = `${responsivePosters}, ${poster} ${String(width)}w`
+  const posterSrcSet = [
+    ...LANDING_VIDEO_POSTER_WIDTHS[name].map((posterWidth) => `${media(`${name}-${String(posterWidth)}.webp`)} ${String(posterWidth)}w`),
+    `${poster} ${String(width)}w`,
+  ].join(", ")
 
   if (preloadMedia !== undefined) {
     preload(poster, { as: "image", fetchPriority: "high", imageSizes: sizes, imageSrcSet: posterSrcSet, media: preloadMedia })
@@ -154,7 +100,7 @@ export const ConceptLoop = ({ className, label, name, offsetSeconds = 0, preload
         tabIndex={-1}
         width={width}
       >
-        <source src={source} type="video/webm" />
+        <source src={media(`${name}.webm`)} type="video/webm" />
       </video>
       <img
         alt=""

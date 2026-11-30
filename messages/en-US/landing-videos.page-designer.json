@@ -1,0 +1,38 @@
+{
+  "crumb": "Landing Page",
+  "library": {
+    "title": "Add section",
+    "sections": {
+      "hero": "Hero Section",
+      "features": "Features Grid",
+      "video": "Video Showcase",
+      "testimonials": "Testimonials",
+      "pricing": "Pricing Table",
+      "faq": "FAQ Accordion"
+    }
+  },
+  "canvas": {
+    "selected": "Hero section",
+    "title": "<line>Track every pallet</line> <line>from <accent>dock to shelf</accent></line>",
+    "lead": "Barcode scanning, cycle counts and reorder alerts in one place.",
+    "primary": "Start free trial",
+    "secondary": "Book a demo",
+    "next": {
+      "title": "What is included",
+      "lead": "Three tools your floor team uses on every shift."
+    }
+  },
+  "properties": {
+    "title": "Section properties",
+    "alignment": "Alignment",
+    "alignments": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "spacing": "Spacing",
+    "paddingTop": "Padding top",
+    "paddingBottom": "Padding bottom",
+    "publish": "Publish"
+  }
+}

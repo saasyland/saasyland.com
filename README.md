@@ -201,7 +201,7 @@ src/
   modules/{table}/               One folder per database table: schema, zod, constants, types, use-cases/*.ts
   modules/_core/                 Error codes, HTTP constants, catalogues, Zod fields and use-case inputs
   presentation/
-    assets/motion/               Published landing-page videos and posters
+    assets/motion/               Published landing-page videos and posters, one folder per locale
     branding/                    Application identity and canonical URL
     components/shadcn/           UI primitives (React Aria; Base UI for the drawer)
     components/custom/           Shared components, and a folder for each part of the site: admin/{page}/, app/, auth/, billing/, blog/, courses/, landing-page/, settings/
@@ -277,6 +277,7 @@ Use `bun run test` to invoke the configured Vite+ test runner. Running `bun test
 | `bun run build:test` / `bun run start:test`                                 | Build or serve the isolated test application.                                                                                                                                                                                                                           |
 | `bun run start`                                                             | Serve the most recently built application at `127.0.0.1:3000`.                                                                                                                                                                                                          |
 | `bun run video:encode:<development\|test\|preview\|production>`             | Encode the recordings uploaded in the lesson editors with FFmpeg, then upload them and put each on its lesson with your `wrangler login`.                                                                                                                               |
+| `bun run video:landing:render` / `bun run video:landing:studio [locale]`    | Render the landing page videos and posters in every locale, or the compositions and locales named, with Remotion; or open Remotion Studio in one locale.                                                                                                                |
 | `bun run video:publish:preview` / `bun run video:publish:production`        | Encode a recording with FFmpeg, then upload and register it with your `wrangler login`.                                                                                                                                                                                 |
 
 Run the commands from the root [package scripts](package.json); the Remotion commands run inside `remotion/`.
@@ -498,12 +499,11 @@ The following decisions produce these results. Review them before changing the r
 cd remotion
 npm ci
 npm run check
-npm run dev
 ```
 
-Remotion Studio runs on port 3001. Finished videos and full-size/responsive posters live in `src/presentation/assets/motion/`; Vite emits them with content hashes under `/assets/`. The course tour, which plays on request with controls, also ships an MP4 and AVIF posters. Keep the source and published assets in Git. Editor dependencies, bundles, caches, and temporary renders are ignored.
+`bun run video:landing:studio [locale]` opens Remotion Studio in one locale; Remotion Studio runs on port 3001. Every video shows the website's own messages in each of its locales, and `bun run video:landing:render` renders them all, or the compositions and locales it names, into `src/presentation/assets/motion/<locale>/`, with full-size and responsive posters; Vite emits them with content hashes under `/assets/`, and the landing page loads only the video and posters of its own locale. The course tour, which plays on request with controls, also ships an MP4 and AVIF posters. Keep the source and published assets in Git. Editor dependencies, bundles, caches, and temporary renders are ignored.
 
-Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition, and regenerate its video and posters together.
+Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition or the messages it shows, and regenerate its video and posters together.
 
 ## Contributing
 

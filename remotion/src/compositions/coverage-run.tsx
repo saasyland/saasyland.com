@@ -1,8 +1,10 @@
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useTranslations } from "use-intl/react"
 
 import { Plate } from "../components/plate"
 import { MONO } from "../fonts"
 import { FPS, THEME } from "../theme"
+import type { VideoProps } from "../props"
 
 const PAD = 52
 const COMMAND = "bun run test:coverage"
@@ -26,7 +28,8 @@ const GATE_AT = 8.6 * FPS
 const LINE_HEIGHT = 40
 const DOTS = 46
 
-export function CoverageRun() {
+function Terminal() {
+  const t = useTranslations("landing-videos.coverage-run")
   const frame = useCurrentFrame()
 
   const typed = Math.round(
@@ -45,94 +48,100 @@ export function CoverageRun() {
   )
 
   return (
-    <Plate>
-      <AbsoluteFill name="Terminal" style={{ fontFamily: MONO, fontSize: 32, padding: PAD }}>
-        <Interactive.Div name="Command" style={{ display: "flex", gap: 14 }}>
-          <span style={{ color: THEME.mutedForeground }}>$</span>
-          <span style={{ color: THEME.foreground }}>
-            {COMMAND.slice(0, typed)}
-            {caretVisible ? <span style={{ color: THEME.accent }}>▍</span> : undefined}
-          </span>
-        </Interactive.Div>
+    <AbsoluteFill name="Terminal" style={{ fontFamily: MONO, fontSize: 32, padding: PAD }}>
+      <Interactive.Div name="Command" style={{ display: "flex", gap: 14 }}>
+        <span style={{ color: THEME.mutedForeground }}>$</span>
+        <span style={{ color: THEME.foreground }}>
+          {COMMAND.slice(0, typed)}
+          {caretVisible ? <span style={{ color: THEME.accent }}>▍</span> : undefined}
+        </span>
+      </Interactive.Div>
 
-        <div style={{ color: THEME.accentMuted, height: LINE_HEIGHT, marginTop: 20, wordBreak: "break-all" }}>{"·".repeat(dotsShown)}</div>
+      <div style={{ color: THEME.accentMuted, height: LINE_HEIGHT, marginTop: 20, wordBreak: "break-all" }}>{"·".repeat(dotsShown)}</div>
 
-        <div style={{ marginTop: 6 }}>
-          {SUITE_LINES.map((line, index) => (
-            <div
-              key={line.label}
-              style={{
-                color: THEME.mutedForeground,
-                height: LINE_HEIGHT,
-                opacity: interpolate(frame, [SUITE_AT + index * 0.18 * FPS, SUITE_AT + index * 0.18 * FPS + 0.22 * FPS], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                }),
-                whiteSpace: "pre",
-              }}
-            >
-              {`${line.label}  ${line.value}`}
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 22 }}>
-          {COVERAGE_ROWS.map((row, index) => {
-            const at = COVERAGE_START + index * COVERAGE_STEP
-            const value = Math.round(
-              interpolate(frame, [at, at + COUNT_DURATION], [0, 100], {
-                easing: Easing.bezier(0.16, 1, 0.3, 1),
+      <div style={{ marginTop: 6 }}>
+        {SUITE_LINES.map((line, index) => (
+          <div
+            key={line.label}
+            style={{
+              color: THEME.mutedForeground,
+              height: LINE_HEIGHT,
+              opacity: interpolate(frame, [SUITE_AT + index * 0.18 * FPS, SUITE_AT + index * 0.18 * FPS + 0.22 * FPS], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
-            )
-            const settled = frame >= at + COUNT_DURATION
+              whiteSpace: "pre",
+            }}
+          >
+            {`${line.label}  ${line.value}`}
+          </div>
+        ))}
+      </div>
 
-            return (
-              <div key={row} style={{ alignItems: "center", display: "flex", gap: 16, height: LINE_HEIGHT }}>
-                <span
-                  style={{
-                    color: THEME.accent,
-                    opacity: settled ? 1 : 0,
-                  }}
-                >
-                  ✓
-                </span>
-                <span style={{ color: settled ? THEME.foreground : THEME.mutedForeground, whiteSpace: "pre" }}>{row.padEnd(10, " ")}</span>
-                <span
-                  style={{
-                    color: settled ? THEME.foreground : THEME.mutedForeground,
-                    fontVariantNumeric: "tabular-nums",
-                    opacity: frame >= at ? 1 : 0,
-                  }}
-                >
-                  {value}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-
-        <Interactive.Div
-          name="Gate"
-          style={{
-            alignItems: "center",
-            borderTop: `1px solid ${THEME.hairline}`,
-            color: THEME.accent,
-            display: "flex",
-            gap: 14,
-            marginTop: 16,
-            opacity: interpolate(frame, [GATE_AT, GATE_AT + 0.35 * FPS], [0, 1], {
+      <div style={{ marginTop: 22 }}>
+        {COVERAGE_ROWS.map((row, index) => {
+          const at = COVERAGE_START + index * COVERAGE_STEP
+          const value = Math.round(
+            interpolate(frame, [at, at + COUNT_DURATION], [0, 100], {
+              easing: Easing.bezier(0.16, 1, 0.3, 1),
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
-            paddingTop: 16,
-          }}
-        >
-          <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 10, width: 10 }} />
-          <span>coverage gate passed</span>
-        </Interactive.Div>
-      </AbsoluteFill>
+          )
+          const settled = frame >= at + COUNT_DURATION
+
+          return (
+            <div key={row} style={{ alignItems: "center", display: "flex", gap: 16, height: LINE_HEIGHT }}>
+              <span
+                style={{
+                  color: THEME.accent,
+                  opacity: settled ? 1 : 0,
+                }}
+              >
+                ✓
+              </span>
+              <span style={{ color: settled ? THEME.foreground : THEME.mutedForeground, whiteSpace: "pre" }}>{row.padEnd(10, " ")}</span>
+              <span
+                style={{
+                  color: settled ? THEME.foreground : THEME.mutedForeground,
+                  fontVariantNumeric: "tabular-nums",
+                  opacity: frame >= at ? 1 : 0,
+                }}
+              >
+                {value}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <Interactive.Div
+        name="Gate"
+        style={{
+          alignItems: "center",
+          borderTop: `1px solid ${THEME.hairline}`,
+          color: THEME.accent,
+          display: "flex",
+          gap: 14,
+          marginTop: 16,
+          opacity: interpolate(frame, [GATE_AT, GATE_AT + 0.35 * FPS], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          paddingTop: 16,
+        }}
+      >
+        <span aria-hidden style={{ backgroundColor: THEME.accent, borderRadius: 2, height: 10, width: 10 }} />
+        <span>{t("passed")}</span>
+      </Interactive.Div>
+    </AbsoluteFill>
+  )
+}
+
+export function CoverageRun({ locale, messages }: VideoProps) {
+  return (
+    <Plate locale={locale} messages={messages}>
+      <Terminal />
     </Plate>
   )
 }

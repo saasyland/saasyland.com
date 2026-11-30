@@ -1,26 +1,31 @@
-import { LANDING_VIDEO_SIZES } from "../../../src/data/landing-videos"
+import { LANDING_VIDEO_SIZES, type LandingVideoCourse } from "../../../src/data/landing-videos"
+import { APP_NAME } from "../../../src/presentation/branding"
 
 import type { ReactNode } from "react"
 
 import { AbsoluteFill, Easing, Interactive, interpolate, useCurrentFrame } from "remotion"
+import { useTranslations } from "use-intl/react"
 
 import { CODE, CoursePlayer } from "../components/course-player"
 import {
+  ACCESS,
   AUTHOR,
   AccentLabel,
-  COURSE,
   Curriculum,
-  LESSONS,
+  type Lesson,
   Label,
   LockedPanel,
-  Mark,
   PlayIcon,
   Portrait,
   PrimaryButton,
+  tourChapters,
+  useOffer,
 } from "../components/course-ui"
+import { Mark } from "../components/mark"
 import { Plate } from "../components/plate"
 import { MONO, SANS } from "../fonts"
 import { FPS, THEME, WIDE_DURATION } from "../theme"
+import type { VideoProps } from "../props"
 
 const VIEW = { height: 540, width: 960 } as const
 const ZOOM = LANDING_VIDEO_SIZES["course-tour"].width / VIEW.width
@@ -56,8 +61,6 @@ const COURSE_SCROLL = -318
 const COURSE_PADDING = 52
 const STICKY_TOP = 32
 const PUSH_IN = 1.06
-const OPEN_LESSON = 0
-const LOCKED_LESSON = 2
 const PROGRESS_START = 0.04
 const PROGRESS_END = 0.36
 const SECONDS_PAD = 2
@@ -126,7 +129,7 @@ function Caption() {
     >
       <div style={{ alignItems: "center", display: "flex", gap: 14 }}>
         <Mark size={30} />
-        <span style={{ fontFamily: SANS, fontSize: 30, fontWeight: 600, letterSpacing: "-0.02em" }}>SaaSy Land</span>
+        <span style={{ fontFamily: SANS, fontSize: 30, fontWeight: 600, letterSpacing: "-0.02em" }}>{APP_NAME}</span>
       </div>
       <div style={{ fontFamily: SANS, fontSize: 64, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05, marginTop: 18 }}>
         {AUTHOR.name}
@@ -171,8 +174,22 @@ function PortraitLayer() {
   )
 }
 
-function CourseLayer() {
+interface TourProps {
+  readonly course: LandingVideoCourse
+  readonly offerTier: string
+}
+
+const lessonsOf = (course: LandingVideoCourse): Lesson[] => tourChapters(course).flatMap((chapter) => chapter.lessons)
+
+const openLesson = (course: LandingVideoCourse): number => lessonsOf(course).findIndex((lesson) => lesson.access === ACCESS.PREVIEW)
+
+const lockedLesson = (course: LandingVideoCourse): number => lessonsOf(course).findIndex((lesson) => lesson.access === ACCESS.PAID)
+
+function CourseLayer({ course, offerTier }: TourProps) {
+  const t = useTranslations("pages.courses")
+  const offer = useOffer(offerTier)
   const frame = useCurrentFrame()
+  const openIndex = openLesson(course)
   const focus = focusAt(frame, ROW_FOCUS)
   const scroll = interpolate(frame, [SCROLL_FROM, SCROLL_TO], [0, COURSE_SCROLL], { easing: GLIDE, ...CLAMP })
 
@@ -197,21 +214,28 @@ function CourseLayer() {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <BackLink>Courses</BackLink>
+            <BackLink>{t("course.breadcrumb")}</BackLink>
             <div style={{ marginTop: 28 }}>
-              <AccentLabel>Course</AccentLabel>
+              <AccentLabel>{t(`kinds.${course.kind}`)}</AccentLabel>
             </div>
-            <div style={{ fontFamily: SANS, fontSize: 50, fontWeight: 600, letterSpacing: "-0.035em", marginTop: 14 }}>{COURSE.title}</div>
-            <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 17, marginTop: 12 }}>{COURSE.summary}</div>
+            <div style={{ fontFamily: SANS, fontSize: 50, fontWeight: 600, letterSpacing: "-0.035em", marginTop: 14 }}>{course.title}</div>
+            <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 17, marginTop: 12 }}>{course.summary}</div>
             <div style={{ display: "flex", marginTop: 28 }}>
               <PrimaryButton focus={0} press={0}>
                 <PlayIcon color={THEME.background} size={12} />
-                Start the course
+                {t("course.start")}
               </PrimaryButton>
             </div>
-            <div style={{ fontFamily: SANS, fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 56 }}>Curriculum</div>
+            <div style={{ fontFamily: SANS, fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 56 }}>
+              {t("course.curriculum")}
+            </div>
             <div style={{ marginTop: 24, scale: String(1 - pressAt(frame, ROW_PRESS) * 0.005) }}>
-              <Curriculum active={focus > 0 ? OPEN_LESSON : -1} compact={false} focus={(index) => (index === OPEN_LESSON ? focus : 0)} />
+              <Curriculum
+                active={focus > 0 ? openIndex : -1}
+                chapters={tourChapters(course)}
+                compact={false}
+                focus={(index) => (index === openIndex ? focus : 0)}
+              />
             </div>
           </div>
           <div
@@ -225,14 +249,14 @@ function CourseLayer() {
             }}
           >
             <div style={{ fontFamily: SANS, fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>
-              Every lesson comes with Complete
+              {t("course.unlock.title", { offer })}
             </div>
             <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 13, lineHeight: 1.6, marginTop: 10 }}>
-              Complete unlocks every lesson in every course here, and your progress is saved as you watch.
+              {t("course.unlock.body", { offer })}
             </div>
             <div style={{ display: "flex", marginTop: 20 }}>
               <PrimaryButton focus={0} press={0}>
-                Get Complete
+                {t("lesson.locked.paid.cta", { offer })}
               </PrimaryButton>
             </div>
           </div>
@@ -242,19 +266,26 @@ function CourseLayer() {
   )
 }
 
-function LessonHeading({ access, opacity, title }: Readonly<{ access: string; opacity: number; title: string }>) {
+function LessonHeading({ lesson, offer, opacity }: Readonly<{ lesson: Lesson; offer: string; opacity: number }>) {
+  const t = useTranslations("components.custom.lesson-meta.access")
+
   return (
     <div style={{ inset: 0, opacity, position: "absolute" }}>
-      <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 600, letterSpacing: "-0.02em" }}>{title}</div>
+      <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 600, letterSpacing: "-0.02em" }}>{lesson.title}</div>
       <div style={{ marginTop: 10 }}>
-        <AccentLabel>{access}</AccentLabel>
+        <AccentLabel>{t(lesson.access, { offer })}</AccentLabel>
       </div>
     </div>
   )
 }
 
-function LessonLayer() {
+function LessonLayer({ course, offerTier }: TourProps) {
+  const t = useTranslations("pages.courses.lesson")
+  const offer = useOffer(offerTier)
   const frame = useCurrentFrame()
+  const openIndex = openLesson(course)
+  const lockedIndex = lockedLesson(course)
+  const lessons = lessonsOf(course)
   const locked = interpolate(frame, [LOCKED_IN, LOCKED_IN + FADE], [0, 1], { easing: STEP, ...CLAMP })
   const seconds = Math.max(0, Math.floor((Math.min(frame, LOCKED_IN) - LESSON_IN) / FPS))
 
@@ -283,24 +314,25 @@ function LessonLayer() {
                 />
               </div>
               <div style={{ inset: 0, opacity: locked, position: "absolute" }}>
-                <LockedPanel focus={focusAt(frame, BUTTON_FOCUS)} press={pressAt(frame, BUTTON_PRESS)} />
+                <LockedPanel focus={focusAt(frame, BUTTON_FOCUS)} offer={offer} press={pressAt(frame, BUTTON_PRESS)} />
               </div>
             </div>
             <div style={{ marginTop: 18 }}>
-              <BackLink>{COURSE.title}</BackLink>
+              <BackLink>{course.title}</BackLink>
             </div>
             <div style={{ height: 64, marginTop: 10, position: "relative" }}>
-              <LessonHeading access="Free preview" opacity={1 - locked} title={LESSONS[OPEN_LESSON].title} />
-              <LessonHeading access="Included with Complete" opacity={locked} title={LESSONS[LOCKED_LESSON].title} />
+              <LessonHeading lesson={lessons[openIndex]} offer={offer} opacity={1 - locked} />
+              <LessonHeading lesson={lessons[lockedIndex]} offer={offer} opacity={locked} />
             </div>
           </div>
           <div>
-            <div style={{ fontFamily: SANS, fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>Course contents</div>
+            <div style={{ fontFamily: SANS, fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{t("contents")}</div>
             <div style={{ marginTop: 16, scale: String(1 - pressAt(frame, NEXT_PRESS) * 0.004) }}>
               <Curriculum
-                active={locked > 0.5 ? LOCKED_LESSON : OPEN_LESSON}
+                active={locked > 0.5 ? lockedIndex : openIndex}
+                chapters={tourChapters(course)}
                 compact
-                focus={(index) => (index === LOCKED_LESSON ? focusAt(frame, NEXT_FOCUS, LOCKED_IN) : 0)}
+                focus={(index) => (index === lockedIndex ? focusAt(frame, NEXT_FOCUS, LOCKED_IN) : 0)}
               />
             </div>
           </div>
@@ -310,12 +342,12 @@ function LessonLayer() {
   )
 }
 
-export function CourseTour() {
+export function CourseTour({ course, locale, messages, values }: VideoProps) {
   return (
-    <Plate ground={THEME.background} seam={false}>
+    <Plate ground={THEME.background} locale={locale} messages={messages} seam={false}>
       <AbsoluteFill style={{ fontFamily: MONO }}>
-        <CourseLayer />
-        <LessonLayer />
+        <CourseLayer course={course} offerTier={values.offerTier} />
+        <LessonLayer course={course} offerTier={values.offerTier} />
         <PortraitLayer />
       </AbsoluteFill>
     </Plate>

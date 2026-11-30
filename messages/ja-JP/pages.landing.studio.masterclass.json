@@ -20,5 +20,5 @@
     "intermediate": "中級",
     "advanced": "上級"
   },
-  "more": "{count, plural, other {+ ほか#レッスン}}"
+  "more": "{count, plural, other {ほか#レッスン}}"
 }

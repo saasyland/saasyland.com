@@ -17,7 +17,7 @@
                 "es-ES": "La aplicación terminada, el camino de una carpeta vacía a producción y lo que necesitas antes de empezar.",
                 "fr-FR": "L’application terminée, les étapes qui mènent d’un dossier vide à la production et ce qu’il vous faut avant de commencer.",
                 "it-IT": "L’applicazione finita, il percorso da una cartella vuota alla produzione e ciò che ti serve prima di iniziare.",
-                "ja-JP": "完成するアプリケーション、空のフォルダーから本番運用までの道のり、そして始める前に必要なもの。",
+                "ja-JP": "完成するアプリケーション、空のフォルダから本番運用までの道のり、始める前に用意するもの。",
                 "pl-PL": "Gotowa aplikacja, droga od pustego folderu do produkcji i to, czego potrzebujesz przed startem.",
                 "pt-BR": "A aplicação pronta, o caminho da pasta vazia à produção e o que você precisa ter antes de começar.",
                 "uk-UA": "Готовий застосунок, шлях від порожньої папки до продакшну і що вам потрібно перед початком."
@@ -28,7 +28,7 @@
                 "es-ES": "Qué vas a construir y cómo funciona este curso",
                 "fr-FR": "Ce que vous allez construire et comment fonctionne ce cours",
                 "it-IT": "Cosa costruirai e come funziona questo corso",
-                "ja-JP": "このコースで作るものとコースの進め方",
+                "ja-JP": "このコースで作るものと進め方",
                 "pl-PL": "Co zbudujesz i jak działa ten kurs",
                 "pt-BR": "O que você vai construir e como este curso funciona",
                 "uk-UA": "Що ви створите і як влаштовано цей курс"
@@ -47,7 +47,7 @@
                 "es-ES": "Instala saasyland, activa tu licencia en un dispositivo y en la CI, y gestiona tus activaciones.",
                 "fr-FR": "Installez saasyland, activez votre licence sur une machine et dans la CI, et gérez vos activations.",
                 "it-IT": "Installa saasyland, attiva la licenza su un dispositivo e nella CI e gestisci le attivazioni.",
-                "ja-JP": "saasylandをインストールし、端末とCIでライセンスを有効化して、端末の枠を管理します。",
+                "ja-JP": "saasylandをインストールし、端末とCIでライセンスを有効化して、有効化枠を管理します。",
                 "pl-PL": "Zainstaluj saasyland, aktywuj licencję na urządzeniu i w CI oraz zarządzaj miejscami aktywacji.",
                 "pt-BR": "Instale a CLI saasyland, ative sua licença em uma máquina e na CI e gerencie as máquinas em uso.",
                 "uk-UA": "Встановіть saasyland, активуйте ліцензію на пристрої та в CI і керуйте слотами пристроїв."
@@ -77,7 +77,7 @@
                 "es-ES": "Responde a las preguntas con el configurador o con flags, y genera un proyecto con o sin autenticación.",
                 "fr-FR": "Répondez aux questions avec le configurateur ou des options de ligne de commande, puis générez un projet avec ou sans authentification.",
                 "it-IT": "Rispondi alle domande con il configuratore o con i flag e genera un progetto con o senza autenticazione.",
-                "ja-JP": "コンフィギュレーターまたはフラグで質問に答え、認証付きまたは認証なしのプロジェクトを生成します。",
+                "ja-JP": "質問にコンフィギュレーターかフラグで答え、認証ありかなしかを選んでプロジェクトを生成します。",
                 "pl-PL": "Odpowiedz na pytania w konfiguratorze albo flagami i wygeneruj projekt z uwierzytelnianiem lub bez niego.",
                 "pt-BR": "Responda às perguntas pelo configurador ou por flags e gere um projeto com ou sem autenticação.",
                 "uk-UA": "Відповідайте на запитання в конфігураторі або прапорцями й згенеруйте проєкт з автентифікацією чи без неї."
@@ -123,7 +123,7 @@
                 "es-ES": "Las carpetas y dónde va cada tipo de código.",
                 "fr-FR": "Les dossiers et la place de chaque type de code.",
                 "it-IT": "Le cartelle e dove si trova ogni tipo di codice.",
-                "ja-JP": "フォルダーと、種類ごとのコードの置き場所。",
+                "ja-JP": "フォルダ構成と、コードの種類ごとの置き場所。",
                 "pl-PL": "Foldery i miejsce każdego rodzaju kodu.",
                 "pt-BR": "As pastas e onde fica cada tipo de código.",
                 "uk-UA": "Папки й місце для коду кожного виду."
@@ -134,7 +134,7 @@
                 "es-ES": "Un recorrido por el proyecto generado",
                 "fr-FR": "Visite du projet généré",
                 "it-IT": "Un tour del progetto generato",
-                "ja-JP": "生成されたプロジェクトを見て回る",
+                "ja-JP": "生成されたプロジェクトをひと通り見る",
                 "pl-PL": "Przegląd wygenerowanego projektu",
                 "pt-BR": "Um tour pelo projeto gerado",
                 "uk-UA": "Огляд згенерованого проєкту"
@@ -153,7 +153,7 @@
                 "es-ES": "Un .env por entorno, qué valores son secretos y por qué.",
                 "fr-FR": "Un .env par environnement, les valeurs à garder secrètes et pourquoi.",
                 "it-IT": "Un .env per ambiente, quali valori sono secret e perché.",
-                "ja-JP": "環境ごとに1つの.env、どの値がシークレットか、そしてその理由。",
+                "ja-JP": "環境ごとに1つの.envを置き、どの値がシークレットなのかとその理由を説明します。",
                 "pl-PL": "Jeden plik .env na środowisko, które wartości są sekretami i dlaczego.",
                 "pt-BR": "Um .env por ambiente, quais valores são segredos e por quê.",
                 "uk-UA": "Один .env на кожне середовище, які значення є секретами й чому."
@@ -164,7 +164,7 @@
                 "es-ES": "Archivos de entorno y secretos",
                 "fr-FR": "Fichiers d’environnement et secrets",
                 "it-IT": "File di ambiente e secret",
-                "ja-JP": "環境ファイルとシークレット",
+                "ja-JP": "環境変数ファイルとシークレット",
                 "pl-PL": "Pliki środowiskowe i sekrety",
                 "pt-BR": "Arquivos de ambiente e segredos",
                 "uk-UA": "Файли середовища й секрети"
@@ -213,7 +213,7 @@
                 "es-ES": "Vite+, las comprobaciones, las pruebas y el hook de commit que mantienen main en verde.",
                 "fr-FR": "Vite+, les vérifications, les tests et le hook de commit qui gardent main au vert.",
                 "it-IT": "Vite+, i controlli, i test e l’hook di commit che tengono main verde.",
-                "ja-JP": "mainをグリーンに保つVite+、チェック、テスト、コミットフック。",
+                "ja-JP": "Vite+、チェック、テスト、コミットフックで、mainを常にグリーンに保ちます。",
                 "pl-PL": "Vite+, sprawdzenia, testy i hook commita, które utrzymują main na zielono.",
                 "pt-BR": "Vite+, as verificações, os testes e o hook de commit que mantêm a main verde.",
                 "uk-UA": "Vite+, перевірки, тести й хук коміту, завдяки яким main лишається зеленою."
@@ -259,7 +259,7 @@
                 "es-ES": "Cambia la marca en un solo lugar sin estropear los temas claro y oscuro.",
                 "fr-FR": "Changez la marque en un seul endroit et préservez le rendu des thèmes clair et sombre.",
                 "it-IT": "Cambia il brand in un solo punto, con il tema chiaro e quello scuro sempre corretti.",
-                "ja-JP": "ブランドを1か所で変更し、ライトテーマとダークテーマを正しく保ちます。",
+                "ja-JP": "ブランドを1か所で変え、ライトテーマでもダークテーマでも崩れないようにします。",
                 "pl-PL": "Zmień markę w jednym miejscu i zadbaj, by jasny i ciemny motyw wyglądały jak należy.",
                 "pt-BR": "Mude a marca em um só lugar sem quebrar os temas claro e escuro.",
                 "uk-UA": "Змініть бренд в одному місці, не зламавши світлу й темну теми."
@@ -300,7 +300,7 @@
                 "es-ES": "Los textos de tu página de inicio y de precios",
                 "fr-FR": "Les textes de votre page d’accueil et de vos tarifs",
                 "it-IT": "I testi della tua landing page e dei prezzi",
-                "ja-JP": "ランディングページと料金ページの文章",
+                "ja-JP": "ランディングページと料金表の文章",
                 "pl-PL": "Teksty Twojej strony głównej i cennika",
                 "pt-BR": "Os textos da sua landing page e da seção de preços",
                 "uk-UA": "Тексти вашої головної сторінки та цін"
@@ -319,7 +319,7 @@
                 "es-ES": "Locales, mensajes y documentación traducida, siempre sincronizados.",
                 "fr-FR": "Les locales, les messages et la documentation traduite, sans divergence.",
                 "it-IT": "Locale, messaggi e documentazione tradotta senza disallineamenti.",
-                "ja-JP": "内容がずれないロケール、メッセージ、翻訳済みドキュメント。",
+                "ja-JP": "ロケール、メッセージ、翻訳したドキュメントを、言語間でずれないように保ちます。",
                 "pl-PL": "Locale, komunikaty i przetłumaczona dokumentacja bez rozbieżności.",
                 "pt-BR": "Locales, mensagens e documentação traduzida sem divergências.",
                 "uk-UA": "Локалі, повідомлення й перекладена документація без розбіжностей."
@@ -349,7 +349,7 @@
                 "es-ES": "Condiciones, privacidad, reembolsos y los datos que necesitan tus clientes.",
                 "fr-FR": "Conditions d’utilisation, confidentialité, remboursements et les informations dont vos clients ont besoin.",
                 "it-IT": "Condizioni di servizio, privacy, rimborsi e i dati che servono ai tuoi clienti.",
-                "ja-JP": "利用規約、プライバシー、返金、そして顧客が必要とする情報。",
+                "ja-JP": "利用規約、プライバシーポリシー、返金、顧客に必要な連絡先情報。",
                 "pl-PL": "Regulamin, prywatność, zwroty i dane, których potrzebują Twoi klienci.",
                 "pt-BR": "Termos, privacidade, reembolsos e os dados de que seus clientes precisam.",
                 "uk-UA": "Умови, конфіденційність, повернення коштів і дані, які потрібні вашим клієнтам."
@@ -374,7 +374,7 @@
             "es-ES": "Hazlo tuyo",
             "fr-FR": "À votre image",
             "it-IT": "Personalizzalo",
-            "ja-JP": "自分のものにする",
+            "ja-JP": "カスタマイズ",
             "pl-PL": "Dopasuj do siebie",
             "pt-BR": "Deixe com a sua cara",
             "uk-UA": "Зробіть його своїм"
@@ -395,7 +395,7 @@
                 "es-ES": "Better Auth con Resend: registro, verificación y restablecimiento de contraseña.",
                 "fr-FR": "Better Auth avec Resend : inscription, vérification et réinitialisation du mot de passe.",
                 "it-IT": "Better Auth con Resend: registrazione, verifica e reimpostazione della password.",
-                "ja-JP": "Better AuthとResend：新規登録、メールアドレス確認、パスワード再設定。",
+                "ja-JP": "Better AuthとResendで、新規登録、メールアドレス確認、パスワード再設定を実装します。",
                 "pl-PL": "Better Auth i Resend: rejestracja, weryfikacja i reset hasła.",
                 "pt-BR": "Better Auth com Resend: cadastro, verificação e redefinição de senha.",
                 "uk-UA": "Better Auth із Resend: реєстрація, підтвердження пошти та скидання пароля."
@@ -425,7 +425,7 @@
                 "es-ES": "Clientes OAuth por entorno, pantallas de consentimiento y verificación de la marca.",
                 "fr-FR": "Un client OAuth par environnement, les écrans de consentement et la vérification de la marque.",
                 "it-IT": "Client OAuth per ambiente, schermate di consenso e verifica del branding.",
-                "ja-JP": "環境ごとのOAuthクライアント、同意画面、ブランディングの検証。",
+                "ja-JP": "環境ごとのOAuthクライアント、同意画面、ブランドの確認。",
                 "pl-PL": "Osobny klient OAuth dla każdego środowiska, ekrany zgody i weryfikacja marki.",
                 "pt-BR": "Clientes OAuth por ambiente, telas de consentimento e verificação da marca.",
                 "uk-UA": "Клієнти OAuth для кожного середовища, екрани згоди й верифікація брендингу."
@@ -436,7 +436,7 @@
                 "es-ES": "Inicio de sesión con Google y GitHub como es debido",
                 "fr-FR": "Connexion avec Google et GitHub, dans les règles",
                 "it-IT": "Accesso con Google e GitHub, fatto bene",
-                "ja-JP": "GoogleとGitHubでのサインインを正しく実装する",
+                "ja-JP": "GoogleとGitHubでのログインを正しく実装する",
                 "pl-PL": "Logowanie przez Google i GitHub, zrobione porządnie",
                 "pt-BR": "Login com Google e GitHub, do jeito certo",
                 "uk-UA": "Вхід через Google і GitHub як слід"
@@ -455,7 +455,7 @@
                 "es-ES": "TOTP, códigos de respaldo y revocación de sesiones.",
                 "fr-FR": "TOTP, codes de secours et révocation des sessions.",
                 "it-IT": "TOTP, codici di backup e revoca delle sessioni.",
-                "ja-JP": "TOTP、バックアップコード、セッションの取り消し。",
+                "ja-JP": "TOTP、バックアップコード、デバイスごとのログアウト。",
                 "pl-PL": "TOTP, kody zapasowe i unieważnianie sesji.",
                 "pt-BR": "TOTP, códigos de backup e encerramento de sessões.",
                 "uk-UA": "TOTP, резервні коди та відкликання сесій."
@@ -485,7 +485,7 @@
                 "es-ES": "Los permisos y la consola de administración con tus propios datos.",
                 "fr-FR": "Les permissions et la console d’administration sur vos propres données.",
                 "it-IT": "I permessi e la console di amministrazione sui tuoi dati.",
-                "ja-JP": "権限と、自分のデータで動く管理コンソール。",
+                "ja-JP": "権限と、自分のデータで動く管理画面。",
                 "pl-PL": "Uprawnienia i panel administracyjny na Twoich własnych danych.",
                 "pt-BR": "Permissões e o painel administrativo com os seus próprios dados.",
                 "uk-UA": "Дозволи й адмінпанель на ваших власних даних."
@@ -496,7 +496,7 @@
                 "es-ES": "Tu consola de administración: roles, usuarios y suplantación",
                 "fr-FR": "Votre console d’administration : rôles, utilisateurs, emprunt d’identité",
                 "it-IT": "La tua console di amministrazione: ruoli, utenti, accesso come utente",
-                "ja-JP": "管理画面：ロール、ユーザー、なりすまし",
+                "ja-JP": "管理画面：ロール、ユーザー、代理ログイン",
                 "pl-PL": "Twój panel administracyjny: role, użytkownicy, logowanie jako użytkownik",
                 "pt-BR": "Seu painel administrativo: funções, usuários, acesso como usuário",
                 "uk-UA": "Ваша адмінпанель: ролі, користувачі, вхід від імені користувача"
@@ -591,7 +591,7 @@
                 "es-ES": "Las comprobaciones de despliegue, el despliegue y la comprobación que demuestra que el sitio funciona.",
                 "fr-FR": "Les vérifications avant déploiement, le déploiement lui-même et le contrôle qui prouve que le site fonctionne.",
                 "it-IT": "I controlli di deploy, il deploy e il controllo che dimostra che il sito funziona.",
-                "ja-JP": "デプロイ前のチェック、デプロイ、そしてサイトが動いていることを証明するチェック。",
+                "ja-JP": "デプロイ前のチェック、デプロイ、サイトが動いていることを確かめるチェック。",
                 "pl-PL": "Sprawdzenia przed wdrożeniem, samo wdrożenie i sprawdzenie, które dowodzi, że witryna działa.",
                 "pt-BR": "As verificações de deploy, o deploy e a verificação que prova que o site funciona.",
                 "uk-UA": "Перевірки перед розгортанням, саме розгортання й перевірка, яка доводить, що сайт працює."
@@ -602,7 +602,7 @@
                 "es-ES": "El primer despliegue y la comprobación del sitio publicado",
                 "fr-FR": "Premier déploiement et vérification du site en ligne",
                 "it-IT": "Il primo deploy e il controllo del sito online",
-                "ja-JP": "初回デプロイと稼働中のサイトのチェック",
+                "ja-JP": "初回デプロイと公開サイトのチェック",
                 "pl-PL": "Pierwsze wdrożenie i sprawdzenie działającej witryny",
                 "pt-BR": "Primeiro deploy e a verificação do site no ar",
                 "uk-UA": "Перше розгортання й перевірка живого сайту"
@@ -632,7 +632,7 @@
                 "es-ES": "Tu dominio y la entregabilidad del correo",
                 "fr-FR": "Votre domaine et la délivrabilité des e-mails",
                 "it-IT": "Il tuo dominio e il recapito delle email",
-                "ja-JP": "独自ドメインとメールの到達性",
+                "ja-JP": "独自ドメインとメールの到達率",
                 "pl-PL": "Twoja domena i dostarczalność e-maili",
                 "pt-BR": "Seu domínio e a entregabilidade dos e-mails",
                 "uk-UA": "Ваш домен і доставка пошти"
@@ -651,7 +651,7 @@
                 "es-ES": "GitHub Actions, ramas protegidas y despliegues que nunca ejecutas a mano.",
                 "fr-FR": "GitHub Actions, des branches protégées et des déploiements que vous ne lancez jamais à la main.",
                 "it-IT": "GitHub Actions, branch protetti e deploy che non esegui mai a mano.",
-                "ja-JP": "GitHub Actions、保護されたブランチ、そして手作業で実行することのないデプロイ。",
+                "ja-JP": "GitHub Actions、保護されたブランチ、手動では実行しないデプロイ。",
                 "pl-PL": "GitHub Actions, chronione gałęzie i wdrożenia, których nigdy nie uruchamiasz ręcznie.",
                 "pt-BR": "GitHub Actions, branches protegidas e deploys que você nunca faz à mão.",
                 "uk-UA": "GitHub Actions, захищені гілки й розгортання, які ви ніколи не запускаєте вручну."
@@ -708,7 +708,7 @@
                 "es-ES": "La lista de comprobación del lanzamiento",
                 "fr-FR": "La liste de contrôle avant le lancement",
                 "it-IT": "La checklist di lancio",
-                "ja-JP": "ローンチのチェックリスト",
+                "ja-JP": "公開前のチェックリスト",
                 "pl-PL": "Lista kontrolna przed premierą",
                 "pt-BR": "O checklist de lançamento",
                 "uk-UA": "Чекліст запуску"
@@ -757,7 +757,7 @@
                 "es-ES": "Dependencias, versiones y lo que hará saasyland update.",
                 "fr-FR": "Les dépendances, les nouvelles versions et ce que fera saasyland update.",
                 "it-IT": "Dipendenze, versioni e cosa farà saasyland update.",
-                "ja-JP": "依存関係、リリース、そしてsaasyland updateが行うこと。",
+                "ja-JP": "依存関係、リリース、提供予定のsaasyland updateでできること。",
                 "pl-PL": "Zależności, wydania i to, co zrobi saasyland update.",
                 "pt-BR": "Dependências, versões e o que o saasyland update vai fazer.",
                 "uk-UA": "Залежності, випуски й що робитиме saasyland update."
@@ -782,7 +782,7 @@
             "es-ES": "Lanzamiento",
             "fr-FR": "Lancement",
             "it-IT": "Lancio",
-            "ja-JP": "ローンチ",
+            "ja-JP": "公開",
             "pl-PL": "Premiera",
             "pt-BR": "Lançamento",
             "uk-UA": "Запуск"
@@ -835,11 +835,11 @@
         ],
         "ja-JP": [
           "選んだスタックでプロジェクトを生成する",
-          "データベース、チェック、テストとともにローカルで動かす",
-          "ブランド、文章、言語、法務ページを自分のものにする",
-          "新規登録、GoogleとGitHubでのサインイン、二段階認証、管理画面を設定する",
+          "データベース、チェック、テストを含めてローカルで動かす",
+          "ブランド、文章、言語、法務ページを自分のプロダクトに合わせる",
+          "新規登録、GoogleとGitHubでのログイン、二段階認証、管理画面を設定する",
           "GitHub ActionsからCloudflareにプレビューと本番環境をデプロイする",
-          "独自ドメイン、確実に届くメール、チェックリストを揃えてローンチする"
+          "独自ドメイン、確実に届くメール、チェックリストを用意して公開する"
         ],
         "pl-PL": [
           "Wygenerować projekt ze stackiem, który wybierzesz",
@@ -921,7 +921,7 @@
         "es-ES": "De npx saasyland init a un SaaS publicado en tu propio dominio, con cuentas, correo, consola de administración, 9 idiomas y CI/CD.",
         "fr-FR": "De npx saasyland init à un SaaS en ligne sur votre propre domaine, avec comptes, e-mail, administration, 9 langues et CI/CD.",
         "it-IT": "Da npx saasyland init a un SaaS online sul tuo dominio, con account, email, console di amministrazione, 9 lingue e CI/CD.",
-        "ja-JP": "npx saasyland initから、アカウント、メール、管理画面、9言語、CI/CDを備え、独自ドメインで稼働するSaaSまで。",
+        "ja-JP": "npx saasyland initから、独自ドメインで稼働するSaaSまで。アカウント、メール、管理画面、9言語対応、CI/CDを備えています。",
         "pl-PL": "Od npx saasyland init do działającego SaaS-a na Twojej własnej domenie, z kontami, e-mailem, panelem administracyjnym, 9 językami i CI/CD.",
         "pt-BR": "Do npx saasyland init a um SaaS no ar, no seu próprio domínio, com contas, e-mail, painel administrativo, 9 idiomas e CI/CD.",
         "uk-UA": "Від npx saasyland init до SaaS, що працює на вашому власному домені, з акаунтами, поштою, адмінпанеллю, 9 мовами та CI/CD."
@@ -932,7 +932,7 @@
         "es-ES": "De una carpeta vacía a producción",
         "fr-FR": "Du dossier vide à la production",
         "it-IT": "Dalla cartella vuota alla produzione",
-        "ja-JP": "空のフォルダーから本番運用まで",
+        "ja-JP": "空のフォルダから本番運用まで",
         "pl-PL": "Od pustego folderu do produkcji",
         "pt-BR": "Da pasta vazia à produção",
         "uk-UA": "Від порожньої папки до продакшну"
@@ -955,7 +955,7 @@
                 "es-ES": "Las capas, los módulos y las pocas reglas que sigue todo.",
                 "fr-FR": "Les couches, les modules et les quelques règles que tout le code respecte.",
                 "it-IT": "I livelli, i moduli e le poche regole che tutto il codice rispetta.",
-                "ja-JP": "レイヤー、モジュール、そしてすべてが従う少数のルール。",
+                "ja-JP": "レイヤー、モジュール、コード全体が従う数少ないルール。",
                 "pl-PL": "Warstwy, moduły i kilka zasad, którym podlega cały kod.",
                 "pt-BR": "As camadas, os módulos e as poucas regras que todo o código segue.",
                 "uk-UA": "Шари, модулі й кілька правил, яких дотримується все."
@@ -985,7 +985,7 @@
                 "es-ES": "Worker, router, función de servidor, D1 y, a la vuelta, el HTML.",
                 "fr-FR": "Worker, routeur, fonction serveur, D1, puis retour au HTML.",
                 "it-IT": "Worker, router, funzione server, D1 e ritorno all’HTML.",
-                "ja-JP": "Worker、ルーター、サーバー関数、D1、そしてHTMLに戻るまで。",
+                "ja-JP": "Worker、ルーター、サーバー関数、D1を通り、HTMLとして返るまで。",
                 "pl-PL": "Worker, router, funkcja serwerowa, D1 i z powrotem do HTML-a.",
                 "pt-BR": "Do Worker ao roteador, à função de servidor e ao D1, e de volta ao HTML.",
                 "uk-UA": "Worker, роутер, серверна функція, D1 і назад до HTML."
@@ -996,7 +996,7 @@
                 "es-ES": "Una petición, de principio a fin",
                 "fr-FR": "Une requête de bout en bout",
                 "it-IT": "Una richiesta, dall’inizio alla fine",
-                "ja-JP": "1つのリクエストを最初から最後まで",
+                "ja-JP": "1つのリクエストを最初から最後まで追う",
                 "pl-PL": "Jedno żądanie od początku do końca",
                 "pt-BR": "Uma requisição, de ponta a ponta",
                 "uk-UA": "Один запит від початку до кінця"
@@ -1015,7 +1015,7 @@
                 "es-ES": "Las listas a las que se suma una funcionalidad con una sola entrada, para que puedas añadirla o quitarla sin dejar rastro.",
                 "fr-FR": "Les listes qu’une fonctionnalité rejoint par une seule entrée, pour l’ajouter ou la retirer proprement.",
                 "it-IT": "Le liste in cui una funzionalità entra con una sola voce, così puoi aggiungerla o toglierla in modo pulito.",
-                "ja-JP": "機能が1つの項目で加わるリスト。だから機能をきれいに追加・削除できる。",
+                "ja-JP": "各機能はリストに項目を1つ加えるだけで組み込まれるため、きれいに追加も削除もできます。",
                 "pl-PL": "Listy, do których funkcja dochodzi jednym wpisem, dzięki czemu czysto ją dodasz lub usuniesz.",
                 "pt-BR": "As listas em que uma funcionalidade entra com um único item, para você adicioná-la ou removê-la de forma limpa.",
                 "uk-UA": "Списки, до яких можливість додається одним записом, тож її можна чисто додати чи прибрати."
@@ -1102,7 +1102,7 @@
                 "es-ES": "Validación y tipos a partir de una sola fuente",
                 "fr-FR": "Une seule source pour la validation et les types",
                 "it-IT": "Validazione e tipi da un’unica fonte",
-                "ja-JP": "1つのソースから作るバリデーションと型",
+                "ja-JP": "バリデーションと型を1つの定義から作る",
                 "pl-PL": "Walidacja i typy z jednego źródła",
                 "pt-BR": "Validação e tipos a partir de uma única fonte",
                 "uk-UA": "Валідація й типи з одного джерела"
@@ -1121,7 +1121,7 @@
                 "es-ES": "Consultas, mutaciones y el middleware que necesita cada una.",
                 "fr-FR": "Les queries, les mutations et le middleware dont chacune a besoin.",
                 "it-IT": "Query, mutazioni e il middleware che serve a ciascuna.",
-                "ja-JP": "クエリ、ミューテーション、そしてそれぞれに必要なミドルウェア。",
+                "ja-JP": "クエリ、ミューテーションと、それぞれに必要なミドルウェア。",
                 "pl-PL": "Zapytania, mutacje i middleware, którego potrzebuje każde z nich.",
                 "pt-BR": "Queries, mutations e o middleware de que cada uma precisa.",
                 "uk-UA": "Запити, мутації й middleware, якого потребує кожен із них."
@@ -1162,7 +1162,7 @@
                 "es-ES": "Migraciones que nunca rompen producción",
                 "fr-FR": "Des migrations qui ne cassent jamais la production",
                 "it-IT": "Migrazioni che non rompono mai la produzione",
-                "ja-JP": "本番環境を決して壊さないマイグレーション",
+                "ja-JP": "本番環境を壊さないマイグレーション",
                 "pl-PL": "Migracje, które nigdy nie psują produkcji",
                 "pt-BR": "Migrações que nunca quebram a produção",
                 "uk-UA": "Міграції, які ніколи не ламають продакшн"
@@ -1282,7 +1282,7 @@
             "es-ES": "Autenticación y acceso",
             "fr-FR": "Authentification et accès",
             "it-IT": "Autenticazione e accesso",
-            "ja-JP": "認証とアクセス",
+            "ja-JP": "認証とアクセス制御",
             "pl-PL": "Uwierzytelnianie i dostęp",
             "pt-BR": "Autenticação e acesso",
             "uk-UA": "Автентифікація та доступ"
@@ -1374,7 +1374,7 @@
                 "es-ES": "Formularios con TanStack Form",
                 "fr-FR": "Formulaires avec TanStack Form",
                 "it-IT": "Form con TanStack Form",
-                "ja-JP": "TanStack Formによるフォーム",
+                "ja-JP": "TanStack Formで作るフォーム",
                 "pl-PL": "Formularze z TanStack Form",
                 "pt-BR": "Formulários com TanStack Form",
                 "uk-UA": "Форми з TanStack Form"
@@ -1404,7 +1404,7 @@
                 "es-ES": "Un solo DataGrid para todas las listas",
                 "fr-FR": "Un seul DataGrid pour toutes les listes",
                 "it-IT": "Un solo DataGrid per ogni elenco",
-                "ja-JP": "すべての一覧に1つのDataGrid",
+                "ja-JP": "どの一覧も1つのDataGridで",
                 "pl-PL": "Jeden DataGrid dla każdej listy",
                 "pt-BR": "Um DataGrid para todas as listas",
                 "uk-UA": "Один DataGrid для кожного списку"
@@ -1439,7 +1439,7 @@
                 "es-ES": "Mensajes, formatos ICU y una forma de tratamiento coherente.",
                 "fr-FR": "Les messages, les formats ICU et une forme d’adresse cohérente.",
                 "it-IT": "Messaggi, formati ICU e un modo coerente di rivolgersi al lettore.",
-                "ja-JP": "メッセージ、ICU形式、そして一貫した文体と呼びかけ方。",
+                "ja-JP": "メッセージ、ICU形式、言語ごとに統一した文体。",
                 "pl-PL": "Komunikaty, formaty ICU i spójna forma zwracania się do odbiorcy.",
                 "pt-BR": "Mensagens, formatos ICU e uma forma de tratamento consistente.",
                 "uk-UA": "Повідомлення, формати ICU й послідовна форма звертання."
@@ -1480,7 +1480,7 @@
                 "es-ES": "Blog y documentación con Fumadocs",
                 "fr-FR": "Blog et documentation avec Fumadocs",
                 "it-IT": "Blog e documentazione con Fumadocs",
-                "ja-JP": "Fumadocsによるブログとドキュメント",
+                "ja-JP": "Fumadocsで作るブログとドキュメント",
                 "pl-PL": "Blog i dokumentacja z Fumadocs",
                 "pt-BR": "Blog e documentação com Fumadocs",
                 "uk-UA": "Блог і документація на Fumadocs"
@@ -1499,7 +1499,7 @@
                 "es-ES": "Plantillas, idiomas y cómo enviar cada correo una sola vez.",
                 "fr-FR": "Les modèles, les langues et l’envoi de chaque e-mail une seule fois.",
                 "it-IT": "Modelli, lingue e l’invio di ogni email una sola volta.",
-                "ja-JP": "テンプレート、言語、そして各メールを一度だけ送る仕組み。",
+                "ja-JP": "テンプレート、言語、同じメールを二重に送らない仕組み。",
                 "pl-PL": "Szablony, języki i wysyłanie każdego e-maila tylko raz.",
                 "pt-BR": "Modelos, idiomas e o envio de cada e-mail uma única vez.",
                 "uk-UA": "Шаблони, мови й надсилання кожного листа лише один раз."
@@ -1510,7 +1510,7 @@
                 "es-ES": "Correos con React Email",
                 "fr-FR": "E-mails avec React Email",
                 "it-IT": "Email con React Email",
-                "ja-JP": "React Emailによるメール",
+                "ja-JP": "React Emailで作るメール",
                 "pl-PL": "E-maile z React Email",
                 "pt-BR": "E-mails com React Email",
                 "uk-UA": "Листи з React Email"
@@ -1545,7 +1545,7 @@
                 "es-ES": "Qué va en cada sitio y por qué.",
                 "fr-FR": "Quoi tester où, et pourquoi.",
                 "it-IT": "Cosa va dove e perché.",
-                "ja-JP": "何をどこに置くか、そしてその理由。",
+                "ja-JP": "何をどの種類のテストで確かめるのか、その理由。",
                 "pl-PL": "Co gdzie trafia i dlaczego.",
                 "pt-BR": "O que vai onde, e por quê.",
                 "uk-UA": "Що куди належить і чому."
@@ -1605,7 +1605,7 @@
                 "es-ES": "Una política de seguridad de contenido sin unsafe-inline.",
                 "fr-FR": "Une politique de sécurité du contenu sans unsafe-inline.",
                 "it-IT": "Una Content Security Policy senza unsafe-inline.",
-                "ja-JP": "unsafe-inlineを使わないコンテンツセキュリティポリシー。",
+                "ja-JP": "unsafe-inlineを使わないContent Security Policy。",
                 "pl-PL": "Content Security Policy bez unsafe-inline.",
                 "pt-BR": "Uma política de segurança de conteúdo sem unsafe-inline.",
                 "uk-UA": "Політика безпеки вмісту без unsafe-inline."
@@ -1712,12 +1712,12 @@
           "Mantenere la copertura dei test al 100%, la sicurezza sotto controllo e il sito veloce"
         ],
         "ja-JP": [
-          "1つのリクエストを、Workerからデータベースへ行って戻るまで追う",
+          "1つのリクエストを、Workerからデータベースまで往復で追いかける",
           "ほかのコードと同じ作りでモジュールを追加する",
           "すべてのサーバー関数を適切なミドルウェアと権限で保護する",
           "共通のパターンでページ、フォーム、テーブルを作る",
           "9言語、ブログ、ドキュメント、メールを扱う",
-          "テストを100%に、セキュリティを堅固に、サイトを高速に保つ"
+          "カバレッジ100%を維持し、セキュリティを固め、サイトの速さを保つ"
         ],
         "pl-PL": [
           "Prześledzić jedno żądanie od Workera do bazy danych i z powrotem",
@@ -1857,7 +1857,7 @@
                 "es-ES": "Alcance, contexto y las evidencias que pides.",
                 "fr-FR": "Le périmètre, le contexte et les preuves à exiger.",
                 "it-IT": "Perimetro, contesto e le prove che chiedi.",
-                "ja-JP": "スコープ、コンテキスト、そして提出を求める証拠。",
+                "ja-JP": "作業範囲、コンテキスト、提出を求める証拠。",
                 "pl-PL": "Zakres, kontekst i dowody, których żądasz.",
                 "pt-BR": "Escopo, contexto e as evidências que você pede.",
                 "uk-UA": "Обсяг, контекст і докази, яких ви вимагаєте."
@@ -1868,7 +1868,7 @@
                 "es-ES": "Encargar una tarea a un agente como lo haría un ingeniero sénior",
                 "fr-FR": "Briefer un agent comme un ingénieur senior",
                 "it-IT": "Istruire un agente come un ingegnere senior",
-                "ja-JP": "シニアエンジニアのやり方でエージェントに指示書を渡す",
+                "ja-JP": "シニアエンジニアのようにエージェントへの指示書を書く",
                 "pl-PL": "Zlecanie zadań agentowi jak doświadczony inżynier",
                 "pt-BR": "Escrever o briefing de um agente como um engenheiro sênior",
                 "uk-UA": "Постановка завдання агенту, як це робить досвідчений інженер"
@@ -1887,7 +1887,7 @@
                 "es-ES": "Una rama para cada uno, sin que se pisen.",
                 "fr-FR": "Une branche par agent, sans collision.",
                 "it-IT": "Un branch ciascuno, nessun conflitto.",
-                "ja-JP": "エージェントごとに1つのブランチで、衝突なし。",
+                "ja-JP": "エージェントごとにブランチを分け、衝突を防ぎます。",
                 "pl-PL": "Każdy na własnej gałęzi, bez kolizji.",
                 "pt-BR": "Uma branch para cada um, sem conflitos.",
                 "uk-UA": "По гілці на кожного агента, без конфліктів."
@@ -1928,7 +1928,7 @@
                 "es-ES": "El filtro: deja que la CI diga que no",
                 "fr-FR": "Le point de contrôle : laisser la CI dire non",
                 "it-IT": "Il controllo qualità: lascia che sia la CI a dire no",
-                "ja-JP": "ゲート：CIにノーと言わせる",
+                "ja-JP": "ゲート：CIに止めさせる",
                 "pl-PL": "Kontrola przed scaleniem: niech CI mówi nie",
                 "pt-BR": "O gate: deixe a CI dizer não",
                 "uk-UA": "Бар’єр якості: нехай CI каже «ні»"
@@ -1977,7 +1977,7 @@
                 "es-ES": "Depurar con agentes: primero, medir.",
                 "fr-FR": "Déboguer avec des agents, en commençant par mesurer.",
                 "it-IT": "Il debug con gli agenti: prima si misura.",
-                "ja-JP": "まず計測から始める、エージェントとのデバッグ。",
+                "ja-JP": "エージェントとデバッグするときは、まず計測から始めます。",
                 "pl-PL": "Debugowanie z agentami, zaczynając od pomiarów.",
                 "pt-BR": "Depuração com agentes, medindo antes de tudo.",
                 "uk-UA": "Налагодження з агентами, яке починається з вимірювань."
@@ -1988,7 +1988,7 @@
                 "es-ES": "Causas raíz, no síntomas",
                 "fr-FR": "Les causes profondes, pas les symptômes",
                 "it-IT": "Le cause radice, non i sintomi",
-                "ja-JP": "症状ではなく根本原因を",
+                "ja-JP": "症状ではなく根本原因を直す",
                 "pl-PL": "Przyczyny źródłowe, nie objawy",
                 "pt-BR": "Causas raiz, não sintomas",
                 "uk-UA": "Першопричини, а не симптоми"
@@ -2007,7 +2007,7 @@
                 "es-ES": "Nueve idiomas, siempre sincronizados.",
                 "fr-FR": "Neuf langues sans divergence.",
                 "it-IT": "Nove lingue senza disallineamenti.",
-                "ja-JP": "内容がずれない9言語。",
+                "ja-JP": "9言語の内容がずれないようにします。",
                 "pl-PL": "Dziewięć języków bez rozbieżności.",
                 "pt-BR": "Nove idiomas sem divergências.",
                 "uk-UA": "Дев’ять мов без розбіжностей."
@@ -2048,7 +2048,7 @@
                 "es-ES": "Un historial limpio y lineal",
                 "fr-FR": "Un historique propre et linéaire",
                 "it-IT": "Una cronologia pulita e lineare",
-                "ja-JP": "きれいでリニアな履歴",
+                "ja-JP": "きれいな線形の履歴",
                 "pl-PL": "Czysta, liniowa historia",
                 "pt-BR": "Histórico limpo e linear",
                 "uk-UA": "Чиста лінійна історія"
@@ -2078,7 +2078,7 @@
                 "es-ES": "Una funcionalidad real, del encargo al merge",
                 "fr-FR": "Une vraie fonctionnalité, du brief à la fusion",
                 "it-IT": "Una funzionalità reale dal brief al merge",
-                "ja-JP": "実際の機能を指示書からマージまで",
+                "ja-JP": "実際の機能を指示書からマージまで追う",
                 "pl-PL": "Prawdziwa funkcja od zlecenia do scalenia",
                 "pt-BR": "Uma funcionalidade real, do briefing ao merge",
                 "uk-UA": "Реальна функціональність від постановки завдання до злиття"
@@ -2145,9 +2145,9 @@
         ],
         "ja-JP": [
           "エージェントが忘れるプロンプトではなく、エージェントが従うルールを書く",
-          "スコープ、コンテキスト、完了の定義を含む指示書をエージェントに渡す",
+          "作業範囲、コンテキスト、完了の定義を書いた指示書をエージェントに渡す",
           "複数のエージェントを衝突させずに並行して動かす",
-          "自分が読む前に、問題のある成果物をCIに却下させる",
+          "問題のある変更は、自分が読む前にCIで弾く",
           "エージェントのプルリクエストに、その場しのぎの回避策、見せかけのテスト、誇張がないかをレビューする",
           "履歴をきれいに保ち、ドキュメントをコードと揃える"
         ],
@@ -2185,7 +2185,7 @@
           "Une bonne connaissance de Git et des pull requests"
         ],
         "it-IT": ["Qualsiasi agente di programmazione (Claude Code o simili)", "Familiarità con Git e le pull request"],
-        "ja-JP": ["任意のコーディングエージェント（Claude Codeなど）", "Gitとプルリクエストに慣れていること"],
+        "ja-JP": ["コーディングエージェント（Claude Codeなど、どれでも可）", "Gitとプルリクエストに慣れていること"],
         "pl-PL": ["Dowolny agent kodujący (Claude Code lub podobny)", "Znajomość Gita i pull requestów"],
         "pt-BR": ["Qualquer agente de programação (Claude Code ou similar)", "Familiaridade com Git e pull requests"],
         "uk-UA": ["Будь-який агент програмування (Claude Code чи подібний)", "Досвід роботи з Git і pull request"]
@@ -2198,7 +2198,7 @@
         "es-ES": "Cómo se construyó esta base de código con agentes de programación y calidad de ingeniero sénior, y cómo puedes trabajar igual.",
         "fr-FR": "Comment cette base de code a été écrite avec des agents de programmation, au niveau d’exigence d’un ingénieur senior, et comment travailler de la même façon.",
         "it-IT": "Come questa codebase è stata costruita con gli agenti di programmazione mantenendo una qualità da senior, e come lavorare allo stesso modo.",
-        "ja-JP": "このコードベースをコーディングエージェントでシニアエンジニア水準の品質に仕上げた方法と、同じやり方で開発する方法。",
+        "ja-JP": "このコードベースは、コーディングエージェントを使ってシニアエンジニア並みの品質で作られました。その進め方と、同じやり方で開発する方法を解説します。",
         "pl-PL": "Jak ta baza kodu powstała z agentami kodującymi na poziomie seniora i jak pracować w ten sam sposób.",
         "pt-BR": "Como esta base de código foi construída com agentes de programação, com qualidade de nível sênior, e como trabalhar do mesmo jeito.",
         "uk-UA": "Як цю кодову базу створено з агентами програмування на рівні досвідченого розробника і як працювати так само."
@@ -2232,7 +2232,7 @@
                 "es-ES": "Alcance, tablas y páginas.",
                 "fr-FR": "Périmètre, tables et pages.",
                 "it-IT": "Perimetro, tabelle e pagine.",
-                "ja-JP": "スコープ、テーブル、ページ。",
+                "ja-JP": "作る範囲、テーブル、ページ。",
                 "pl-PL": "Zakres, tabele i strony.",
                 "pt-BR": "Escopo, tabelas e páginas.",
                 "uk-UA": "Обсяг, таблиці й сторінки."
@@ -2292,7 +2292,7 @@
                 "es-ES": "Quién puede publicar, votar y moderar.",
                 "fr-FR": "Qui peut publier, voter et modérer.",
                 "it-IT": "Chi può pubblicare, votare e moderare.",
-                "ja-JP": "誰が投稿、投票、モデレーションできるか。",
+                "ja-JP": "投稿、投票、モデレーションができるのは誰か。",
                 "pl-PL": "Kto może publikować, głosować i moderować.",
                 "pt-BR": "Quem pode publicar, votar e moderar.",
                 "uk-UA": "Хто може публікувати, голосувати й модерувати."
@@ -2382,7 +2382,7 @@
                 "es-ES": "El DataGrid y las acciones de cada fila.",
                 "fr-FR": "Le DataGrid et les actions de ligne.",
                 "it-IT": "Il DataGrid e le azioni sulle righe.",
-                "ja-JP": "DataGridと行アクション。",
+                "ja-JP": "DataGridと行ごとの操作。",
                 "pl-PL": "DataGrid i akcje wierszy.",
                 "pt-BR": "O DataGrid e as ações por linha.",
                 "uk-UA": "DataGrid і дії з рядками."
@@ -2499,7 +2499,7 @@
                 "es-ES": "Nueve idiomas",
                 "fr-FR": "Neuf langues",
                 "it-IT": "Nove lingue",
-                "ja-JP": "9言語",
+                "ja-JP": "9言語対応",
                 "pl-PL": "Dziewięć języków",
                 "pt-BR": "Nove idiomas",
                 "uk-UA": "Дев’ять мов"
@@ -2518,7 +2518,7 @@
                 "es-ES": "Cada rama y un recorrido con Playwright.",
                 "fr-FR": "Chaque branche du code couverte et un parcours Playwright.",
                 "it-IT": "Ogni ramo e un percorso Playwright.",
-                "ja-JP": "すべての分岐と、Playwrightによるユーザージャーニー。",
+                "ja-JP": "すべての分岐をテストし、利用の流れをPlaywrightで通しで確かめます。",
                 "pl-PL": "Każda gałąź kodu i scenariusz w Playwright.",
                 "pt-BR": "Cada ramificação do código e uma jornada no Playwright.",
                 "uk-UA": "Кожна гілка коду й шлях користувача в Playwright."
@@ -2529,7 +2529,7 @@
                 "es-ES": "Pruebas al 100 % y un recorrido e2e",
                 "fr-FR": "Des tests à 100 % et un parcours e2e",
                 "it-IT": "Test al 100% e un percorso e2e",
-                "ja-JP": "100%のテストとE2Eのユーザージャーニー",
+                "ja-JP": "カバレッジ100%のテストとE2Eジャーニー",
                 "pl-PL": "100% pokrycia testami i scenariusz e2e",
                 "pt-BR": "Testes com 100% de cobertura e uma jornada e2e",
                 "uk-UA": "Тести до 100% і e2e-сценарій користувача"
@@ -2578,7 +2578,7 @@
                 "es-ES": "Preview, producción y la entrada que anuncia el lanzamiento.",
                 "fr-FR": "La préversion, la production et l’article de lancement.",
                 "it-IT": "Preview, produzione e l’articolo di lancio.",
-                "ja-JP": "プレビュー、本番環境、そしてローンチの告知記事。",
+                "ja-JP": "プレビュー、本番環境、リリースを告知する記事。",
                 "pl-PL": "Podgląd, produkcja i wpis o premierze.",
                 "pt-BR": "Preview, produção e o post de lançamento.",
                 "uk-UA": "Preview, продакшн і допис про запуск."
@@ -2706,7 +2706,7 @@
         "es-ES": "Un producto real sobre el kit, de principio a fin: tablero público, votos, comentarios, hoja de ruta, resúmenes por correo, moderación en la consola de administración, 9 idiomas y pruebas al 100 %.",
         "fr-FR": "Un vrai produit bâti sur le kit, de bout en bout : tableau public, votes, commentaires, feuille de route, récapitulatifs par e-mail, modération dans la console d’administration, 9 langues et couverture de tests à 100 %.",
         "it-IT": "Un prodotto reale costruito sul kit, dall’inizio alla fine: bacheca pubblica, voti, commenti, roadmap, riepiloghi via email, moderazione nella console di amministrazione, 9 lingue e test al 100%.",
-        "ja-JP": "キットの上に作る本物のプロダクトを最初から最後まで：公開ボード、投票、コメント、ロードマップ、メールダイジェスト、管理画面でのモデレーション、9言語、100%のテスト。",
+        "ja-JP": "キットを土台に、本物のプロダクトを最初から最後まで作ります。公開ボード、投票、コメント、ロードマップ、メールのダイジェスト、管理画面でのモデレーション、9言語対応、カバレッジ100%のテストまで扱います。",
         "pl-PL": "Prawdziwy produkt na zestawie startowym, od początku do końca: publiczna tablica, głosy, komentarze, plan rozwoju, podsumowania e-mailem, moderacja w panelu administracyjnym, 9 języków i 100% pokrycia testami.",
         "pt-BR": "Um produto real sobre o kit, de ponta a ponta: quadro público, votos, comentários, roadmap, resumos por e-mail, moderação no painel administrativo, 9 idiomas e testes com 100% de cobertura.",
         "uk-UA": "Справжній продукт на основі набору від початку до кінця: публічна дошка, голоси, коментарі, дорожня карта, дайджести поштою, модерація в адмінпанелі, 9 мов і 100% тестів."
@@ -2740,7 +2740,7 @@
                 "es-ES": "IVA, facturas y quién vende a quién.",
                 "fr-FR": "TVA, factures et qui vend à qui.",
                 "it-IT": "IVA, fatture e chi vende a chi.",
-                "ja-JP": "VAT、請求書、そして誰が誰に販売するのか。",
+                "ja-JP": "VAT、インボイス、誰が誰に販売するのか。",
                 "pl-PL": "VAT, faktury i to, kto komu sprzedaje.",
                 "pt-BR": "IVA, faturas e quem vende para quem.",
                 "uk-UA": "ПДВ, рахунки й хто кому продає."
@@ -2751,7 +2751,7 @@
                 "es-ES": "Merchant of Record: por qué Polar",
                 "fr-FR": "Merchant of Record : pourquoi Polar",
                 "it-IT": "Merchant of Record: perché Polar",
-                "ja-JP": "Merchant of Record：なぜPolarなのか",
+                "ja-JP": "Merchant of Record：Polarを選んだ理由",
                 "pl-PL": "Formalny sprzedawca (merchant of record): dlaczego Polar",
                 "pt-BR": "Merchant of Record: por que a Polar",
                 "uk-UA": "Merchant of Record: чому Polar"
@@ -2781,7 +2781,7 @@
                 "es-ES": "Productos, precios y precios regionales",
                 "fr-FR": "Produits, prix et tarification régionale",
                 "it-IT": "Prodotti, prezzi e prezzi regionali",
-                "ja-JP": "商品、価格、地域価格",
+                "ja-JP": "製品、価格、地域価格",
                 "pl-PL": "Produkty, ceny i ceny regionalne",
                 "pt-BR": "Produtos, preços e preços regionais",
                 "uk-UA": "Продукти, ціни й регіональне ціноутворення"
@@ -2811,7 +2811,7 @@
                 "es-ES": "Página de pago y webhooks que resisten los reintentos",
                 "fr-FR": "Page de paiement et webhooks à l’épreuve des nouvelles tentatives",
                 "it-IT": "Checkout e webhook a prova di retry",
-                "ja-JP": "再試行に耐えるチェックアウトとWebhook",
+                "ja-JP": "再試行に耐える決済処理とWebhook",
                 "pl-PL": "Strona płatności i webhooki, które wytrzymują ponowienia",
                 "pt-BR": "Checkout e webhooks que resistem a novas tentativas",
                 "uk-UA": "Оформлення замовлення й вебхуки, які витримують повторні спроби"
@@ -2841,7 +2841,7 @@
                 "es-ES": "Claves de licencia y límites de activación",
                 "fr-FR": "Clés de licence et limites d’activation",
                 "it-IT": "Chiavi di licenza e limiti di attivazione",
-                "ja-JP": "ライセンスキーと有効化の上限",
+                "ja-JP": "ライセンスキーと有効化枠",
                 "pl-PL": "Klucze licencyjne i limity aktywacji",
                 "pt-BR": "Chaves de licença e limites de ativação",
                 "uk-UA": "Ліцензійні ключі й ліміти активацій"
@@ -2860,7 +2860,7 @@
                 "es-ES": "Consentimiento, reconocimiento, soporte duradero y registros de suministro.",
                 "fr-FR": "Consentement, reconnaissance de la perte du droit, support durable et preuves de fourniture.",
                 "it-IT": "Consenso, presa d’atto, supporto durevole e prove della fornitura.",
-                "ja-JP": "同意、了承、永続的媒体、提供の記録。",
+                "ja-JP": "同意、了承、耐久性のある媒体、提供の記録。",
                 "pl-PL": "Zgoda, przyjęcie do wiadomości, trwały nośnik i zapisy dostarczenia.",
                 "pt-BR": "Consentimento, reconhecimento, suporte duradouro e registros de entrega.",
                 "uk-UA": "Згода, визнання, довговічний носій і записи про доставку."
@@ -2890,7 +2890,7 @@
                 "es-ES": "Política, evidencias y a qué pone fin un reembolso.",
                 "fr-FR": "Politique, preuves et ce à quoi un remboursement met fin.",
                 "it-IT": "Politica sui rimborsi, prove e cosa termina con un rimborso.",
-                "ja-JP": "ポリシー、証拠、そして返金によって終了するもの。",
+                "ja-JP": "返金ポリシー、証拠、返金で無効になるもの。",
                 "pl-PL": "Zasady, dowody i to, co kończy się wraz ze zwrotem.",
                 "pt-BR": "Política, evidências e o que um reembolso encerra.",
                 "uk-UA": "Політика, докази й що саме припиняє повернення коштів."
@@ -2920,7 +2920,7 @@
                 "es-ES": "Condiciones, privacidad, reembolsos y licencia.",
                 "fr-FR": "Conditions d’utilisation, confidentialité, remboursements et licence.",
                 "it-IT": "Condizioni di servizio, privacy, rimborsi e licenza.",
-                "ja-JP": "利用規約、プライバシー、返金、ライセンス。",
+                "ja-JP": "利用規約、プライバシーポリシー、返金、ライセンス。",
                 "pl-PL": "Regulamin, prywatność, zwroty i licencja.",
                 "pt-BR": "Termos, privacidade, reembolsos e licença.",
                 "uk-UA": "Умови, конфіденційність, повернення коштів і ліцензія."
@@ -2961,7 +2961,7 @@
                 "es-ES": "Afiliados con Affonso",
                 "fr-FR": "Programme d’affiliation avec Affonso",
                 "it-IT": "Affiliati con Affonso",
-                "ja-JP": "Affonsoによるアフィリエイト",
+                "ja-JP": "Affonsoでアフィリエイトを運営する",
                 "pl-PL": "Program partnerski z Affonso",
                 "pt-BR": "Afiliados com a Affonso",
                 "uk-UA": "Партнерська програма з Affonso"
@@ -3028,8 +3028,8 @@
         ],
         "ja-JP": [
           "Merchant of Recordを選び、地域ごとに価格を設定する",
-          "再試行に耐えるチェックアウトとWebhookを作る",
-          "有効化の上限付きでライセンスキーを発行する",
+          "再試行に耐える決済処理とWebhookを作る",
+          "有効化できる端末数に上限のあるライセンスキーを発行する",
           "EUの撤回権、返金、チャージバックに対応する",
           "コードの動作と一致する法務ページを公開する",
           "返金で損失が出ないアフィリエイトプログラムを運営する"
@@ -3080,7 +3080,7 @@
           "Nessuno per la parte concettuale",
           "Il codice pubblico di saasyland.com come implementazione di riferimento, finché non arriva la generazione della fatturazione"
         ],
-        "ja-JP": ["考え方を学ぶだけなら不要", "課金の生成が提供されるまでの参照実装として、公開されているsaasyland.comのソースコード"],
+        "ja-JP": ["考え方を学ぶだけなら不要", "公開されているsaasyland.comのソースコード（CLIが課金を生成できるようになるまでの参照実装）"],
         "pl-PL": [
           "Brak, jeśli chodzi o same koncepcje",
           "Publiczny kod saasyland.com jako implementacja referencyjna, dopóki nie pojawi się generowanie płatności"

@@ -2,11 +2,11 @@
   "access": {
     "preview": "無料プレビュー",
     "account": "アカウントがあれば無料",
-    "paid": "{offer}に含まれます"
+    "paid": "{offer}で視聴可能"
   },
   "locked": {
-    "account": "ロック中: アカウントがあれば無料",
-    "paid": "ロック中: {offer}に含まれます"
+    "account": "ロック中：アカウントがあれば無料",
+    "paid": "ロック中：{offer}で視聴可能"
   },
   "coming": "近日公開",
   "text": "テキストのレッスン"

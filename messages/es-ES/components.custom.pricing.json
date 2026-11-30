@@ -22,7 +22,7 @@
         "cli": "La CLI y tu clave de licencia: <code>activate</code>, <code>whoami</code> y <code>deactivate</code>",
         "updates": "Actualizaciones de por vida del núcleo",
         "source": "Código fuente de la aplicación generada, solo con los módulos que elijas",
-        "providers": "Better Auth y Resend integrados",
+        "providers": "Better Auth y el proveedor de correo que elijas, ya integrados",
         "billing": "Facturación integrada en la aplicación generada, con el proveedor que elijas",
         "tests": "El conjunto completo de pruebas, con cobertura de código obligatoria del {coverageThreshold, number} %",
         "projects": "Proyectos ilimitados, licencia comercial"

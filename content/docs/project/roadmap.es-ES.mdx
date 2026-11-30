@@ -25,7 +25,7 @@ La CI genera cada uno de estos stacks en cada pull request cuyo cambio pueda afe
 
 <RepositoryTable columns={["Stack", "Respuestas"]} grouped name="cliTestedStacks" />
 
-### Todas las opciones
+### Todas las opciones [#every-option]
 
 La CLI no pregunta por los idiomas: sean cuales sean las demás respuestas, cada proyecto generado tiene rutas por idioma, las comprobaciones de las traducciones y sus pantallas incluidas en <RepositoryFact name="languages" /> idiomas.
 
@@ -52,7 +52,7 @@ Las opciones llegan en este orden:
 - `change`, que vuelve a ejecutar la CLI sobre un proyecto existente con otras respuestas: primero los módulos y, más adelante, los cambios de plataforma.
 - `update`, que lleva un proyecto a una versión más reciente con un solo comando, mediante una fusión a tres bandas que conserva tus propios cambios. Los escenarios de actualización y de cambio se ejecutan cada noche con las versiones recientes.
 - Una referencia generada de todos los comandos y flags en la [guía de la CLI](/docs/cli), y guías para actualizar la CLI, rotar una clave de licencia, resolver problemas y actualizar o cambiar un proyecto. Cada comando de la guía se ejecuta en CI contra la CLI que se está probando.
-- La versión estable en la etiqueta predeterminada de npm. Hasta entonces, ejecuta la CLI como <RepositoryFact name="cliPackageSpec" />. La versión estable saldrá cuando estén listos la facturación y el extra de curso, y cuando el recorrido nocturno genere un proyecto con cada gestor de paquetes, lo compile, ejecute sus pruebas y compruebe la licencia de principio a fin. Entonces el sitio pasará sus comandos a la etiqueta predeterminada y publicará las notas de la versión y una entrada sobre el lanzamiento.
+- La versión estable en la etiqueta predeterminada de npm. Hasta entonces, ejecuta la CLI como <RepositoryFact name="cliPackageSpec" />. La versión estable saldrá cuando esté listo el extra de curso y cuando el recorrido nocturno genere un proyecto con cada gestor de paquetes, lo compile, ejecute sus pruebas y compruebe la licencia de principio a fin. Entonces el sitio pasará sus comandos a la etiqueta predeterminada y publicará las notas de la versión y una entrada sobre el lanzamiento.
 
 ## Niveles
 

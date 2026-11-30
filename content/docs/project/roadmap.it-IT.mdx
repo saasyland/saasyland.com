@@ -25,7 +25,7 @@ La CI genera ciascuno di questi stack a ogni pull request la cui modifica può r
 
 <RepositoryTable columns={["Stack", "Risposte"]} grouped name="cliTestedStacks" />
 
-### Tutte le opzioni
+### Tutte le opzioni [#every-option]
 
 La CLI non fa domande sulle lingue: qualunque siano le altre risposte, ogni progetto generato ha il routing per lingua, i controlli delle traduzioni e le sue schermate incluse in <RepositoryFact name="languages" /> lingue.
 
@@ -52,7 +52,7 @@ Le opzioni arrivano in quest’ordine:
 - `change`, che esegue di nuovo la CLI su un progetto esistente con risposte diverse: prima i moduli, più avanti i cambi di piattaforma.
 - `update`, che porta un progetto a una versione più recente con un solo comando, con un merge a tre vie che conserva le tue modifiche. Gli scenari di aggiornamento e di modifica girano ogni notte sulle versioni recenti.
 - Un riferimento generato di tutti i comandi e i flag nella [guida alla CLI](/docs/cli), e guide per aggiornare la CLI, ruotare una chiave di licenza, risolvere i problemi e aggiornare o modificare un progetto. Ogni comando della guida viene eseguito in CI sulla CLI in prova.
-- La versione stabile sul tag predefinito di npm. Fino ad allora, esegui la CLI come <RepositoryFact name="cliPackageSpec" />. La versione stabile esce quando ci sono la fatturazione e l’extra del corso, e quando il percorso notturno genera un progetto con ogni gestore di pacchetti, lo compila, ne esegue i test e verifica la licenza dall’inizio alla fine. Allora il sito passa i suoi comandi al tag predefinito e pubblica le note di rilascio e un articolo sul lancio.
+- La versione stabile sul tag predefinito di npm. Fino ad allora, esegui la CLI come <RepositoryFact name="cliPackageSpec" />. La versione stabile esce quando c’è l’extra del corso, e quando il percorso notturno genera un progetto con ogni gestore di pacchetti, lo compila, ne esegue i test e verifica la licenza dall’inizio alla fine. Allora il sito passa i suoi comandi al tag predefinito e pubblica le note di rilascio e un articolo sul lancio.
 
 ## Piani
 

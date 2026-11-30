@@ -25,7 +25,7 @@ La CI génère chacune de ces stacks à chaque pull request dont la modification
 
 <RepositoryTable columns={["Stack", "Réponses"]} grouped name="cliTestedStacks" />
 
-### Toutes les options
+### Toutes les options [#every-option]
 
 La CLI ne pose aucune question sur les langues : quelles que soient les autres réponses, chaque projet généré a le routage par langue, les vérifications des traductions et ses écrans intégrés en <RepositoryFact name="languages" /> langues.
 
@@ -52,7 +52,7 @@ Les options arrivent dans cet ordre :
 - `change`, qui relance la CLI sur un projet existant avec d’autres réponses : les modules d’abord, les changements de plateforme ensuite.
 - `update`, qui fait passer un projet à une version plus récente en une seule commande, avec une fusion à trois voies qui conserve vos propres modifications. Des scénarios de mise à jour et de changement tournent chaque nuit sur les versions récentes.
 - Une référence générée de chaque commande et de chaque flag dans le [guide de la CLI](/docs/cli), et des guides pour mettre à jour la CLI, renouveler une clé de licence, résoudre les problèmes, et mettre à jour ou modifier un projet. Chaque commande du guide s’exécute en CI contre la CLI testée.
-- La version stable sur le tag par défaut de npm. D’ici là, lancez la CLI avec <RepositoryFact name="cliPackageSpec" />. La version stable sortira quand la facturation et l’extra de cours seront là, et quand la suite de parcours client nocturne générera un projet avec chaque gestionnaire de paquets, le construira, exécutera ses tests et vérifiera la licence de bout en bout. Le site passera alors ses commandes sur le tag par défaut et publiera les notes de version et un article de sortie.
+- La version stable sur le tag par défaut de npm. D’ici là, lancez la CLI avec <RepositoryFact name="cliPackageSpec" />. La version stable sortira quand l’extra de cours sera là, et quand la suite de parcours client nocturne générera un projet avec chaque gestionnaire de paquets, le construira, exécutera ses tests et vérifiera la licence de bout en bout. Le site passera alors ses commandes sur le tag par défaut et publiera les notes de version et un article de sortie.
 
 ## Offres
 

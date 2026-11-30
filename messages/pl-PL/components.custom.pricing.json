@@ -22,7 +22,7 @@
         "cli": "CLI i Twój klucz licencyjny: <code>activate</code>, <code>whoami</code> i <code>deactivate</code>",
         "updates": "Dożywotnie aktualizacje rdzenia",
         "source": "Kod źródłowy wygenerowanej aplikacji, tylko z wybranymi modułami",
-        "providers": "Better Auth i Resend już skonfigurowane",
+        "providers": "Better Auth i wysyłka e-maili przez wybranego dostawcę już skonfigurowane",
         "billing": "Płatności skonfigurowane w wygenerowanej aplikacji, z wybranym operatorem",
         "tests": "Pełny zestaw testów z progiem {coverageThreshold, number}% pokrycia kodu",
         "projects": "Bez limitu projektów, licencja komercyjna"

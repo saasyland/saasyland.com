@@ -1,5 +1,7 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { PRODUCT_NAMES } from "~/src/lib/product-names"
+
 export interface NoBreakSpaceMarks {
   readonly after: readonly string[]
   readonly before: readonly string[]
@@ -53,3 +55,10 @@ export const numberSpaceProblems = (text: string): string[] => [
     ([sequence]) => `puts another space than U+00A0 in “${sequence}”, where a no-break space keeps the abbreviation with its number`,
   ),
 ]
+
+export const productNameSpaceProblems = (text: string): string[] =>
+  PRODUCT_NAMES.flatMap((name) =>
+    OTHER_SPACES.filter(({ space }) => text.includes(name.replaceAll(" ", space))).map(
+      ({ name: space }) => `puts ${space} in “${name}”, where a no-break space, U+00A0, keeps the product name on one line`,
+    ),
+  )

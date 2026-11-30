@@ -38,6 +38,8 @@ import { ROUTES } from "~/src/routes"
 
 export const FEATURED_TIER = LICENSE_TIER.COMPLETE
 
+const FEATURE_TAGS = { ...TIER_FEATURE_VALUES, code: (chunks: ReactNode) => <code className="font-mono text-foreground">{chunks}</code> }
+
 const REGIONAL_TAGS = { percent: () => <span className="ppp-percent" />, region: () => <span className="ppp-region" /> }
 
 const REGIONAL_KEYS = PPP_KEYS.filter((key) => key !== PPP_PERCENT)
@@ -125,7 +127,7 @@ const TierFeatures = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element =>
           <ul aria-labelledby={`${id}-${status}`} className="mt-3 space-y-3">
             {tierFeaturesWith(tier, status).map((feature) => (
               <TierFeature key={feature.id} status={status}>
-                {t(`tiers.${tier}.features.${feature.id}`, TIER_FEATURE_VALUES)}
+                {t.rich(`tiers.${tier}.features.${feature.id}`, FEATURE_TAGS)}
               </TierFeature>
             ))}
             {status === FEATURE_STATUS.AVAILABLE && (

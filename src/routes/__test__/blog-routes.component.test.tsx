@@ -146,7 +146,9 @@ describe("blog routes", () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: [GUIDE, MINIMAL] })
     const ledger = within(section(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), "section"))
     expect(ledger.getByText("Article summary")).toBeVisible()
-    expect(ledger.getByText(`${pagesBlogMessages.tags[BLOG_TAG.TANSTACK_START]} · ${pagesBlogMessages.tags[BLOG_TAG.SAAS]}`)).toBeVisible()
+    expect(
+      ledger.getByText(matchedText(`${pagesBlogMessages.tags[BLOG_TAG.TANSTACK_START]} · ${pagesBlogMessages.tags[BLOG_TAG.SAAS]}`)),
+    ).toBeVisible()
     expect(ledger.getByText("5 min read")).toBeVisible()
     expect(ledger.getAllByText(/·/u)).toHaveLength(1)
     expect(ledger.getByRole("link", { name: "Minimal" })).toHaveAttribute("href", "/blog/minimal")

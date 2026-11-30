@@ -276,6 +276,28 @@ describe("check-content no-break spaces", () => {
   })
 })
 
+const NO_BREAK_SPACE = "\u00A0"
+
+const titled = (fields: string): string =>
+  `---\n${fields}description: "Short."\n---\n\nSaaSy Land and Open SaaS in the body stay as written.\n`
+
+describe("check-content product names", () => {
+  it("fails a title or a metaTitle that writes a product name with an ordinary space, in English too", () => {
+    const target = titled(`title: "SaaSy Land vs Open${NO_BREAK_SPACE}SaaS"\nmetaTitle: "SaaSy${NO_BREAK_SPACE}Land or Open SaaS"\n`)
+
+    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toEqual([
+      "blog/example.en-US.mdx title puts U+0020 in “SaaSy Land”, where a no-break space, U+00A0, keeps the product name on one line",
+      "blog/example.en-US.mdx metaTitle puts U+0020 in “Open SaaS”, where a no-break space, U+00A0, keeps the product name on one line",
+    ])
+  })
+
+  it("passes titles that join every product name with a no-break space, and leaves the body alone", () => {
+    const target = titled(`title: "SaaSy${NO_BREAK_SPACE}Land vs Open${NO_BREAK_SPACE}SaaS"\nmetaTitle: "TanStack${NO_BREAK_SPACE}Start"\n`)
+
+    expect(mdxProblems({ label: "blog/example.en-US.mdx", locale: "en-US", source: target, target })).toEqual([])
+  })
+})
+
 const docsPage = (fields: string): string => `---\ntitle: "Page"\n${fields}---\n\nBody.\n`
 
 const LONG_LEAD = `description: "${"A lead that reads well on the page. ".repeat(6)}"\n`

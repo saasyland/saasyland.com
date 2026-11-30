@@ -18,10 +18,10 @@
       "whoFor": "ひとりでリリースし、コードを1行残らず読む創業者へ。",
       "cta": "Coreを購入",
       "features": {
-        "cli": "CLIとライセンスキー：activate、whoami、deactivate",
+        "cli": "CLIとライセンスキー：<code>activate</code>、<code>whoami</code>、<code>deactivate</code>",
         "updates": "コアの無期限アップデート",
         "source": "生成されるアプリのソースコード（選んだモジュールだけ）",
-        "providers": "Better AuthとResendを統合済み",
+        "providers": "Better AuthとResendを統合済み",
         "billing": "生成されるアプリへの課金の組み込み（プロバイダーは選択可能）",
         "tests": "完全なテストスイートと{coverageThreshold, number}%のコードカバレッジゲート",
         "projects": "プロジェクト数無制限、商用ライセンス"

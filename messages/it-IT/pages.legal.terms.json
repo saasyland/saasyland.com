@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Condizioni di servizio",
-    "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza."
+    "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza."
   },
   "title": "Condizioni di servizio.",
   "lastUpdated": "Ultimo aggiornamento: 22 novembre 2026",
-  "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza.",
+  "description": "Condizioni per l’uso di saasyland.com, l’acquisto della CLI proprietaria di SaaSy Land e la gestione del tuo account e della tua chiave di licenza.",
   "sections": {
     "operator": {
       "title": "Il servizio e il suo gestore.",
-      "body": "SaaSy Land è gestito da Piotr Borowiecki. Puoi contattarci a {email}. Queste condizioni si applicano al sito, agli account e agli acquisti. La descrizione del prodotto e le informazioni al checkout illustrano il pacchetto acquistato."
+      "body": "SaaSy Land è gestito da Piotr Borowiecki. Puoi contattarci a {email}. Queste condizioni si applicano al sito, agli account e agli acquisti. La descrizione del prodotto e le informazioni al checkout illustrano il pacchetto acquistato."
     },
     "accounts": {
       "title": "Account e sicurezza.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Acquisti e accesso.",
-      "body": "Core, Complete e Agency sono pacchetti con pagamento una tantum e contenuti descritti nella pagina dei prezzi e al checkout. Complete aggiunge i materiali formativi pubblicizzati; Agency aggiunge il pacchetto per i progetti dei clienti e l’assistenza pubblicizzati. Per «aggiornamenti a vita del codice di base» si intendono gli aggiornamenti del codice di base finché SaaSy Land continua a fornirli. Non costituiscono una promessa che ogni servizio, integrazione o futuro prodotto separato rimanga disponibile a tempo indeterminato.\n\nLa fornitura inizia quando viene emessa la tua chiave di licenza, subito dopo il pagamento. Al checkout ci chiedi di iniziare subito la fornitura e prendi atto che in tal caso perdi il diritto di recesso; ti confermiamo entrambe le cose via email.\n\nL’iscrizione alla newsletter è gratuita e non comporta obblighi di acquisto. I servizi collegati alla tua applicazione possono applicare proprie tariffe."
+      "body": "Core, Complete e Agency sono pacchetti con pagamento una tantum e contenuti descritti nella pagina dei prezzi e al checkout. Complete aggiunge i materiali formativi pubblicizzati; Agency aggiunge il pacchetto per i progetti dei clienti e l’assistenza pubblicizzati. Per «aggiornamenti a vita del codice di base» si intendono gli aggiornamenti del codice di base finché SaaSy Land continua a fornirli. Non costituiscono una promessa che ogni servizio, integrazione o futuro prodotto separato rimanga disponibile a tempo indeterminato.\n\nLa fornitura inizia quando viene emessa la tua chiave di licenza, subito dopo il pagamento. Al checkout ci chiedi di iniziare subito la fornitura e prendi atto che in tal caso perdi il diritto di recesso; ti confermiamo entrambe le cose via email.\n\nL’iscrizione alla newsletter è gratuita e non comporta obblighi di acquisto. I servizi collegati alla tua applicazione possono applicare proprie tariffe."
     },
     "payments": {
       "title": "Pagamenti e imposte.",

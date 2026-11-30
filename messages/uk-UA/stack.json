@@ -18,7 +18,7 @@
   "auth": {
     "label": "Автентифікація",
     "options": {
-      "better-auth": "Better Auth",
+      "better-auth": "Better Auth",
       "none": "Немає"
     }
   },
@@ -84,15 +84,15 @@
     "label": "Фреймворк",
     "options": {
       "next": "Next.js",
-      "tanstack": "TanStack Start",
-      "react-router": "React Router",
+      "tanstack": "TanStack Start",
+      "react-router": "React Router",
       "analog": "Analog",
       "angular-ssr": "Angular SSR",
       "nuxt": "Nuxt",
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "Кожен фреймворк працює на тій UI-бібліотеці, під якою він стоїть у списку, тож вибрати можна лише фреймворки вашої бібліотеки. TanStack Start працює і з React, і з Solid."
+    "note": "Кожен фреймворк працює на тій UI-бібліотеці, під якою він стоїть у списку, тож вибрати можна лише фреймворки вашої бібліотеки. TanStack Start працює і з React, і з Solid."
   },
   "orm": {
     "label": "ORM",
@@ -107,11 +107,11 @@
       "neon": "Neon",
       "supabase": "Supabase",
       "self-postgres": "Власний",
-      "d1": "Cloudflare D1",
+      "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "Локальний файл"
     },
-    "note": "Cloudflare D1, Turso і локальний файл — це SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
+    "note": "Cloudflare D1, Turso і локальний файл — це SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
   },
   "tenancy": {
     "label": "Тенанти",

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { NO_BREAK_SPACES, noBreakSpaceProblems, numberSpaceProblems } from "~/src/lib/no-break-spaces"
+import { NO_BREAK_SPACES, noBreakSpaceProblems, numberSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
+import { PRODUCT_NAMES } from "~/src/lib/product-names"
 
 const NO_BREAK_SPACE = "\u00A0"
 const NARROW_NO_BREAK_SPACE = "\u202F"
@@ -68,5 +69,24 @@ describe("numberSpaceProblems", () => {
         `Refund within 14${NO_BREAK_SPACE}days, ISO${NO_BREAK_SPACE}20022, a D1 binding, a SHA-256 hash, version 2, 2:15, 16:9.`,
       ),
     ).toEqual([])
+  })
+})
+
+describe("productNameSpaceProblems", () => {
+  it("finds an ordinary or a narrow space inside a product name", () => {
+    expect(productNameSpaceProblems(`SaaSy Land czy Open${NARROW_NO_BREAK_SPACE}SaaS: który wybrać`)).toEqual([
+      "puts U+202F in “Open SaaS”, where a no-break space, U+00A0, keeps the product name on one line",
+      "puts U+0020 in “SaaSy Land”, where a no-break space, U+00A0, keeps the product name on one line",
+    ])
+  })
+
+  it("passes every product name joined by a no-break space, and other words apart", () => {
+    expect(productNameSpaceProblems(PRODUCT_NAMES.map((name) => name.replaceAll(" ", NO_BREAK_SPACE)).join(", "))).toEqual([])
+    expect(productNameSpaceProblems("SaaS on Cloudflare Workers, with Clerk and Auth.js")).toEqual([])
+  })
+
+  it("lists every product name once, in alphabetical order, with a space to keep", () => {
+    expect(PRODUCT_NAMES).toEqual([...new Set(PRODUCT_NAMES)].toSorted())
+    expect(PRODUCT_NAMES.every((name) => name.includes(" "))).toBe(true)
   })
 })

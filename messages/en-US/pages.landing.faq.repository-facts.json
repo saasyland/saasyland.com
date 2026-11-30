@@ -4,7 +4,7 @@
       "question": "What exactly do I get?"
     },
     "q2": {
-      "question": "Why Better Auth instead of Clerk or Auth0?"
+      "question": "Why Better Auth instead of Clerk or Auth0?"
     },
     "q3": {
       "question": "Is it really {coverageThreshold, number}% code coverage?"

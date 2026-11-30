@@ -18,10 +18,10 @@
       "whoFor": "Pour le fondateur qui avance seul et lit chaque ligne.",
       "cta": "Acheter Core",
       "features": {
-        "cli": "La CLI et votre clé de licence : activate, whoami et deactivate",
+        "cli": "La CLI et votre clé de licence : <code>activate</code>, <code>whoami</code> et <code>deactivate</code>",
         "updates": "Mises à jour à vie du socle",
         "source": "Code source de l’application générée, limité aux modules choisis",
-        "providers": "Better Auth et Resend intégrés",
+        "providers": "Better Auth et Resend intégrés",
         "billing": "Facturation intégrée à l’application générée, avec le prestataire de votre choix",
         "tests": "La suite de tests complète et sa couverture de code obligatoire de {coverageThreshold, number} %",
         "projects": "Projets illimités, licence commerciale"

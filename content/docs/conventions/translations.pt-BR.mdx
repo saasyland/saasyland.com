@@ -90,6 +90,8 @@ Os componentes seguem a mesma regra. Um separador entre os itens de uma linha pe
 
 Um número ligado à sua palavra por um hífen, como `60-minute` ou `9-language` em inglês, pode ficar sozinho no fim da linha quando a linha quebra depois do hífen. O hífen inseparável, U+2011, manteria os dois juntos, mas a Geist não tem glifo para ele, então a mensagem coloca o número antes da palavra (`a call of {callMinutes, number} minutes`), e `scripts/check-message-formats.ts` rejeita um número no texto, um argumento `{name, number}` ou o `#` de um plural que um hífen comum liga à palavra seguinte.
 
+Um nome de produto de várias palavras, como SaaSy Land ou TanStack Start, também fica numa só linha. O texto une as palavras com um espaço inseparável: `PRODUCT_NAMES` em `src/lib/product-names.ts` lista os nomes, e `scripts/check-message-formats.ts` recusa uma mensagem, e `scripts/check-content.ts` um `title` ou `metaTitle` de uma página da documentação ou de um post do blog, que escreva algum deles com outro espaço. No texto de uma página, um nome pode quebrar como qualquer outra palavra. Cloudflare Workers não está na lista, porque junto ficaria mais largo do que uma linha do título de um post no celular, e um nome ligado por hifens, como Better-T-Stack, ainda pode quebrar depois de um hífen, pelo motivo acima.
+
 ## Títulos [#headings]
 
 Todo título e todo título de card das páginas de marketing termina como uma frase: com um ponto final ou, quando o título pergunta ou exclama, com um ponto de interrogação ou de exclamação, nos sinais do seu idioma.

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "開発日誌の配信停止",
-    "description": "SaaSy Landの開発日誌の配信を停止します。"
+    "description": "SaaSy Landの開発日誌の配信を停止します。"
   },
   "prompt": {
     "title": "開発日誌の配信を停止しますか？",

@@ -51,7 +51,7 @@ const ForgotPasswordLink = ({ email }: { readonly email: string }): JSX.Element 
 
   return (
     <Link
-      className="-my-3 inline-flex h-11 items-center text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground"
+      className="-mt-4 -mb-2 inline-flex h-11 items-center pt-2 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground"
       search={{ email: forgotPasswordEmail.parse(email), redirect }}
       to={ROUTES.AUTH.FORGOT_PASSWORD}
     >

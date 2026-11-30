@@ -7,7 +7,7 @@
   "pending": "Dein Schlüssel wird ausgestellt. Er erscheint in wenigen Sekunden von selbst hier.",
   "revoked": "Diese Lizenz ist nicht mehr aktiv. Schreib uns, falls das nicht stimmt.",
   "refunded": "Diese Lizenz wurde erstattet, deshalb funktioniert ihr Schlüssel nicht mehr. Schreib uns, falls das nicht stimmt.",
-  "usage": "Aktiviere den Schlüssel mit der SaaSy Land CLI auf jedem Gerät, auf dem du entwickelst. Halte den Schlüssel geheim.",
+  "usage": "Aktiviere den Schlüssel mit der SaaSy Land CLI auf jedem Gerät, auf dem du entwickelst. Halte den Schlüssel geheim.",
   "commands": {
     "activate": "Aktiviert den Schlüssel auf diesem Gerät. Füge den Schlüssel ein, wenn die CLI danach fragt; bei der Eingabe bleibt er verborgen.",
     "init": "Erstellt ein Projekt im Ordner {dir}. Ein generiertes Projekt gilt laut <refunds>Erstattungsbedingungen</refunds> als erste Nutzung, danach entfällt die Erstattung innerhalb von {days, number} Tagen.",

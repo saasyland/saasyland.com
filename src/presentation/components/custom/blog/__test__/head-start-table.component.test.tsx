@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react"
 import { IntlProvider, createTranslator } from "use-intl"
 import { afterEach, expect, it } from "vite-plus/test"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HEAD_START_HIGH_HOURS, HEAD_START_LOW_HOURS, HEAD_START_ROWS } from "~/src/data/head-start"
 
@@ -28,7 +28,8 @@ it("prints every row of the head start with its layers and hours, then the total
   expect(within(rows[0] ?? document.body).getByText(blogMessages.headStart.columns.work)).toBeVisible()
   for (const [index, { high, id, layers, low }] of HEAD_START_ROWS.entries()) {
     const row = within(rows[index + 1] ?? document.body)
-    expect(row.getByText(t(`rows.${id}`, { coverageThreshold: REPOSITORY_FACTS.coverageThreshold }))).toBeVisible()
+    const work = matchedText(t(`rows.${id}`, { coverageThreshold: REPOSITORY_FACTS.coverageThreshold }))
+    expect(row.getByText(work)).toBeVisible()
     for (const layer of layers) {
       expect(row.getByText(layer)).toBeVisible()
     }

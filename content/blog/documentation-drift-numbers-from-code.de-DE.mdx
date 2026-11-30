@@ -1,8 +1,8 @@
 ---
-title: "Documentation Drift vermeiden: Jede Zahl kommt aus dem Code"
-description: "Wie du Documentation Drift verhinderst, wenn KI-Agenten deine Dokumentation und deine Texte schreiben: Anzahlen zur Build-Zeit messen, Werte aus dem Code ausgeben, prüfen, was eingetippt bleiben muss, und jedem Feature einen Status geben."
-metaTitle: "Documentation Drift: Zahlen aus dem Code"
-metaDescription: "Documentation Drift stoppen, wenn KI-Agenten Dokumentation schreiben: zur Build-Zeit zählen, Werte aus dem Code ausgeben, jedem Feature einen Status geben."
+title: "Dokumentation ohne Drift: Jede Zahl kommt aus dem Code"
+description: "Wie du Dokumentationsdrift verhinderst, wenn KI-Agenten deine Dokumentation und deine Texte schreiben: Anzahlen zur Build-Zeit messen, Werte aus dem Code ausgeben, prüfen, was eingetippt bleiben muss, und jedem Feature einen Status geben."
+metaTitle: "Dokumentationsdrift: Zahlen aus dem Code"
+metaDescription: "Dokumentationsdrift stoppen, wenn KI-Agenten Dokumentation schreiben: zur Build-Zeit zählen, Werte aus dem Code ausgeben, jedem Feature einen Status geben."
 excerpt: "Eine Zahl, die in eine Seite eingetippt wird, ist eine Kopie von etwas, das der Code weiß, und jede Kopie driftet. Wenn Agenten Dokumentation, Beiträge und Übersetzungen schreiben, driftet sie in jeder Sprache zugleich. Dieser Leitfaden ordnet jede Art von Aussage auf einer Website danach, wo ihre Wahrheit liegt, und zeigt den Build-Schritt, die Komponenten, die Prüfungen und die Status, die saasyland.com davon abhalten, etwas zu behaupten, was der Code nicht tut."
 author: piotr-borowiecki
 date: 2026-11-22
@@ -14,14 +14,14 @@ tags:
   - tooling
   - architecture
 faq:
-  - question: Was ist Documentation Drift?
+  - question: Was ist Dokumentationsdrift?
     answer: >-
       Die Lücke, die sich zwischen dem auftut, was die Dokumentation, die Marketingtexte oder die
       README sagen, und dem, was der Code tut, weil sich eines davon geändert hat und das andere
       nicht. Sie beginnt in dem Moment, in dem ein Fakt an zwei Orten existiert: Eine in eine Seite
       eingetippte Zahl ist eine Kopie von etwas, das der Code weiß, und nichts hält die Kopie auf dem
       Stand, wenn sich der Code bewegt.
-  - question: Warum verschlimmern KI-Coding-Agenten Documentation Drift?
+  - question: Warum verschlimmern KI-Coding-Agenten Dokumentationsdrift?
     answer: >-
       Weil sie die Kopien vervielfachen. Ein Agent, der eine Seite schreibt, kopiert die Zahl, die er
       auf einer anderen Seite gesehen hat, ein Übersetzungsagent kopiert sie in jede Sprache, und
@@ -83,7 +83,7 @@ faq:
 
 Ein praktischer Leitfaden dafür, Dokumentation, Marketingtexte und Blogbeiträge wahr zu halten, wenn sich der Code jeden Tag ändert und KI-Agenten die meisten Wörter schreiben. Er gilt für jeden Stack. Jeder Abschnitt nennt zuerst die Regel und zeigt dann, wie saasyland.com sie anwendet, mit seinen echten Dateien, Pull-Requests und den Fehlern, die jede Regel nötig gemacht haben. Er behandelt:
 
-1. Was Documentation Drift ist und warum Agenten ihn schneller und breiter machen.
+1. Was Dokumentationsdrift ist und warum Agenten ihn schneller und breiter machen.
 2. Die sechs Arten von Aussagen auf einer Website und wo die Wahrheit jeder einzelnen liegt.
 3. Messen zur Build-Zeit und Werte über Komponenten ausgeben, statt sie einzutippen.
 4. Prüfen, was eingetippt bleiben muss, etwa Codeauszüge und Referenztabellen.
@@ -98,9 +98,9 @@ _Zuletzt geprüft am 22. November 2026. Was Vite, npm, Rust, ICU und die FTC sag
 
 Jeder Fakt auf einer Seite sollte genau eine Quelle haben, und die Seite sollte ihn von dort ausgeben. Ordne, was deine Website sagt, nach Arten. Anzahlen über deinen Code misst der Build. Werte, die das Unternehmen festlegt, etwa Preise und Limits, werden einmal im Code deklariert und importiert. Zahlen, die daraus abgeleitet sind, werden berechnet, und zwar vorsichtig. Ob ein Feature funktioniert, ist ein Status im Code, und jeder Satz, der davon abhängt, hat eine Version für jeden Status. Versprechen über Verhalten werden mit dem Test aufgelistet, der sie beweist. Fakten über die Außenwelt tragen ein Datum und einen Link. Was eingetippt bleiben muss, etwa ein Codeauszug oder eine Referenztabelle, vergleicht eine Prüfung, die die CI scheitern lässt, mit dem Code. Dann ist das Einzige, was eine Person oder ein Agent noch falsch machen kann, die Prosa rund um die Werte, und genau dafür ist das Review da.
 
-## Was Documentation Drift ist und warum Agenten ihn verschlimmern
+## Was Dokumentationsdrift ist und warum Agenten ihn verschlimmern
 
-Documentation Drift ist die Lücke zwischen dem, was deine Worte sagen, und dem, was dein Code tut. Dafür muss niemand einen Fehler machen. Eine Seite, die „12 Integrationen“ sagt, war an dem Tag wahr, an dem sie geschrieben wurde; der Code bekam eine dreizehnte, die Seite nicht, und jetzt ist sie falsch. Die Ursache ist nicht Nachlässigkeit, sondern Duplikation: Derselbe Fakt lebt an zwei Orten, und nur einen davon pflegt das, was ihn ändert.
+Dokumentationsdrift (engl. Documentation Drift) ist die Lücke zwischen dem, was deine Worte sagen, und dem, was dein Code tut. Dafür muss niemand einen Fehler machen. Eine Seite, die „12 Integrationen“ sagt, war an dem Tag wahr, an dem sie geschrieben wurde; der Code bekam eine dreizehnte, die Seite nicht, und jetzt ist sie falsch. Die Ursache ist nicht Nachlässigkeit, sondern Duplikation: Derselbe Fakt lebt an zwei Orten, und nur einen davon pflegt das, was ihn ändert.
 
 Dave Thomas und Andy Hunt haben das Prinzip in _The Pragmatic Programmer_ benannt: „Jedes Stück Wissen muss innerhalb eines Systems eine einzige, eindeutige, maßgebliche Repräsentation haben“ („Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.“). Sie sagen ausdrücklich, dass Dokumentation dazugehört. Ihr Test für einen Verstoß lautet: „Wenn sich eine einzelne Facette des Codes ändern muss, nimmst du diese Änderung dann an mehreren Stellen und in mehreren verschiedenen Formaten vor? Musst du Code und Dokumentation ändern …? Wenn ja, ist dein Code nicht DRY“ („when some single facet of the code has to change, do you find yourself making that change in multiple places, and in multiple different formats? Do you have to change code and documentation …? If so, your code isn’t DRY.“).
 

@@ -3,7 +3,7 @@ import { IntlProvider } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
@@ -24,8 +24,8 @@ describe("LegalNotice", () => {
       </IntlProvider>,
     )
 
-    expect(screen.getByText(englishNotice.title)).toBeInTheDocument()
-    expect(screen.getByText(englishNotice.body)).toBeInTheDocument()
+    expect(screen.getByText(matchedText(englishNotice.title))).toBeInTheDocument()
+    expect(screen.getByText(matchedText(englishNotice.body))).toBeInTheDocument()
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("prints the one shared wording in %s", (locale) => {
@@ -38,7 +38,7 @@ describe("LegalNotice", () => {
       </IntlProvider>,
     )
 
-    expect(screen.getByText(notice.title)).toBeInTheDocument()
-    expect(screen.getByText(notice.body)).toBeInTheDocument()
+    expect(screen.getByText(matchedText(notice.title))).toBeInTheDocument()
+    expect(screen.getByText(matchedText(notice.body))).toBeInTheDocument()
   })
 })

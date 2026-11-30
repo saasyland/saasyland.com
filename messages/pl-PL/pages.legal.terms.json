@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Regulamin",
-    "description": "Warunki korzystania z saasyland.com, zakupu zastrzeżonego CLI SaaSy Land oraz zarządzania kontem i kluczem licencyjnym."
+    "description": "Warunki korzystania z saasyland.com, zakupu zastrzeżonego CLI SaaSy Land oraz zarządzania kontem i kluczem licencyjnym."
   },
   "title": "Regulamin.",
   "lastUpdated": "Ostatnia aktualizacja: 22 listopada 2026",
-  "description": "Warunki korzystania z saasyland.com, zakupu zastrzeżonego CLI SaaSy Land oraz zarządzania kontem i kluczem licencyjnym.",
+  "description": "Warunki korzystania z saasyland.com, zakupu zastrzeżonego CLI SaaSy Land oraz zarządzania kontem i kluczem licencyjnym.",
   "sections": {
     "operator": {
       "title": "Usługa i jej operator.",
-      "body": "Operatorem SaaSy Land jest Piotr Borowiecki. Kontakt: {email}. Regulamin obejmuje witrynę, konta i zakupy. Opis produktu oraz informacje przy zakupie określają zawartość wybranego pakietu."
+      "body": "Operatorem SaaSy Land jest Piotr Borowiecki. Kontakt: {email}. Regulamin obejmuje witrynę, konta i zakupy. Opis produktu oraz informacje przy zakupie określają zawartość wybranego pakietu."
     },
     "accounts": {
       "title": "Konta i bezpieczeństwo.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Zakupy i dostęp.",
-      "body": "Podstawa, Komplet i Agencja to pakiety płatne jednorazowo, o zawartości opisanej w cenniku i przy zakupie. Komplet dodaje wskazane materiały edukacyjne, a Agencja — opisany pakiet do pracy dla klientów i wsparcie. Dożywotnie aktualizacje rdzenia oznaczają aktualizacje głównej bazy kodu tak długo, jak SaaSy Land będzie je dostarczać. Nie jest to obietnica bezterminowej dostępności każdej usługi, integracji ani przyszłego, osobnego produktu.\n\nDostarczanie rozpoczyna się z chwilą wydania Twojego klucza licencyjnego, zaraz po zapłacie. Przy zakupie prosisz nas o natychmiastowe rozpoczęcie dostarczania i przyjmujesz do wiadomości, że tracisz wtedy prawo odstąpienia od umowy; potwierdzamy jedno i drugie e-mailem.\n\nSubskrypcja newslettera jest bezpłatna i nie zobowiązuje do zakupu. Usługi podłączane do własnego wdrożenia mogą pobierać osobne opłaty."
+      "body": "Podstawa, Komplet i Agencja to pakiety płatne jednorazowo, o zawartości opisanej w cenniku i przy zakupie. Komplet dodaje wskazane materiały edukacyjne, a Agencja — opisany pakiet do pracy dla klientów i wsparcie. Dożywotnie aktualizacje rdzenia oznaczają aktualizacje głównej bazy kodu tak długo, jak SaaSy Land będzie je dostarczać. Nie jest to obietnica bezterminowej dostępności każdej usługi, integracji ani przyszłego, osobnego produktu.\n\nDostarczanie rozpoczyna się z chwilą wydania Twojego klucza licencyjnego, zaraz po zapłacie. Przy zakupie prosisz nas o natychmiastowe rozpoczęcie dostarczania i przyjmujesz do wiadomości, że tracisz wtedy prawo odstąpienia od umowy; potwierdzamy jedno i drugie e-mailem.\n\nSubskrypcja newslettera jest bezpłatna i nie zobowiązuje do zakupu. Usługi podłączane do własnego wdrożenia mogą pobierać osobne opłaty."
     },
     "payments": {
       "title": "Płatności i podatki.",

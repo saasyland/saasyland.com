@@ -7,7 +7,7 @@
   "pending": "Klucz jest właśnie wydawany. Pojawi się tutaj automatycznie za kilka sekund.",
   "revoked": "Ta licencja nie jest już aktywna. Napisz do nas, jeśli to pomyłka.",
   "refunded": "Za tę licencję zwróciliśmy pieniądze, więc jej klucz już nie działa. Napisz do nas, jeśli to pomyłka.",
-  "usage": "Aktywuj klucz w CLI SaaSy Land na każdym urządzeniu, na którym pracujesz. Nie udostępniaj klucza nikomu.",
+  "usage": "Aktywuj klucz w CLI SaaSy Land na każdym urządzeniu, na którym pracujesz. Nie udostępniaj klucza nikomu.",
   "commands": {
     "activate": "Aktywuje klucz na tym urządzeniu. Wklej klucz, gdy CLI o niego poprosi; podczas wpisywania jest ukryty.",
     "init": "Generuje projekt w folderze {dir}. Wygenerowanie projektu to pierwsze użycie w rozumieniu <refunds>Zasad zwrotów</refunds>, więc potem zwrot w ciągu {days, number} dni już nie przysługuje.",

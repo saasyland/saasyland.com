@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Termos de serviço",
-    "description": "Termos para usar saasyland.com, comprar a CLI proprietária do SaaSy Land e gerenciar sua conta e chave de licença."
+    "description": "Termos para usar saasyland.com, comprar a CLI proprietária do SaaSy Land e gerenciar sua conta e chave de licença."
   },
   "title": "Termos de serviço.",
   "lastUpdated": "Última atualização: 22 de novembro de 2026",
-  "description": "Termos para usar saasyland.com, comprar a CLI proprietária do SaaSy Land e gerenciar sua conta e chave de licença.",
+  "description": "Termos para usar saasyland.com, comprar a CLI proprietária do SaaSy Land e gerenciar sua conta e chave de licença.",
   "sections": {
     "operator": {
       "title": "O serviço e seu operador.",
-      "body": "O SaaSy Land é operado por Piotr Borowiecki. Entre em contato pelo endereço {email}. Estes termos se aplicam ao site, às contas e às compras. A descrição do produto e as informações do checkout explicam o pacote adquirido."
+      "body": "O SaaSy Land é operado por Piotr Borowiecki. Entre em contato pelo endereço {email}. Estes termos se aplicam ao site, às contas e às compras. A descrição do produto e as informações do checkout explicam o pacote adquirido."
     },
     "accounts": {
       "title": "Contas e segurança.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Compras e acesso.",
-      "body": "Core, Complete e Agency são pacotes de pagamento único com o conteúdo descrito na página de preços e no checkout. Complete adiciona os materiais de aprendizagem anunciados; Agency adiciona o pacote para projetos de clientes e o suporte anunciados. Atualizações vitalícias do núcleo significam atualizações da base principal de código enquanto o SaaSy Land continuar a fornecê-las. Não são uma promessa de que todos os serviços, integrações ou futuros produtos separados estarão disponíveis indefinidamente.\n\nO fornecimento começa quando sua chave de licença é emitida, logo após o pagamento. No checkout, você nos pede para começar o fornecimento imediatamente e reconhece que, com isso, perde o direito de desistência; confirmamos as duas coisas por e-mail.\n\nA assinatura da newsletter é gratuita e não gera obrigação de compra. Os serviços que você conectar à sua própria implantação podem cobrar tarifas próprias."
+      "body": "Core, Complete e Agency são pacotes de pagamento único com o conteúdo descrito na página de preços e no checkout. Complete adiciona os materiais de aprendizagem anunciados; Agency adiciona o pacote para projetos de clientes e o suporte anunciados. Atualizações vitalícias do núcleo significam atualizações da base principal de código enquanto o SaaSy Land continuar a fornecê-las. Não são uma promessa de que todos os serviços, integrações ou futuros produtos separados estarão disponíveis indefinidamente.\n\nO fornecimento começa quando sua chave de licença é emitida, logo após o pagamento. No checkout, você nos pede para começar o fornecimento imediatamente e reconhece que, com isso, perde o direito de desistência; confirmamos as duas coisas por e-mail.\n\nA assinatura da newsletter é gratuita e não gera obrigação de compra. Os serviços que você conectar à sua própria implantação podem cobrar tarifas próprias."
     },
     "payments": {
       "title": "Pagamentos e tributos.",

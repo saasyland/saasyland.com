@@ -77,7 +77,7 @@ interface LessonListProps {
 }
 
 const LessonList = ({ compact, courseSlug, lessons, sequence }: LessonListProps): JSX.Element => (
-  <ol className="flex flex-col">
+  <ol className="@container flex flex-col">
     {lessons.map((lesson) => (
       <li className="border-t border-border first:border-t-0" key={lesson.id}>
         <Link
@@ -107,7 +107,11 @@ const LessonList = ({ compact, courseSlug, lessons, sequence }: LessonListProps)
           <span className={cn(END_COLUMN, MARK, "w-3")} data-slot="lesson-lock">
             <LessonLock lesson={lesson} />
           </span>
-          <LessonMeta className={cn(TITLE_COLUMN, { "mt-1": compact, "mt-2": !compact })} compact={compact} lesson={lesson} />
+          <LessonMeta
+            className={cn(TITLE_COLUMN, { "mt-1": compact, "mt-2 @max-md:flex-col @max-md:items-start": !compact })}
+            compact={compact}
+            lesson={lesson}
+          />
         </Link>
       </li>
     ))}

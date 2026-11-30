@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "Co się zmieniło w SaaSy Land, dlaczego i ile to kosztowało."
+    "description": "Co się zmieniło w SaaSy Land, dlaczego i ile to kosztowało."
   },
   "index": {
     "title": "Notatki z warsztatu",
@@ -61,9 +61,9 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Założyciel SaaSy Land · inżynier oprogramowania full-stack",
-      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University.",
-      "description": "Piotr J. Borowiecki, założyciel SaaSy Land i programista full-stack, pisze o wdrażaniu aplikacji SaaS na produkcję z TypeScriptem, Reactem i Cloudflare."
+      "role": "Założyciel SaaSy Land · inżynier oprogramowania full-stack",
+      "bio": "Piotr jest inżynierem oprogramowania full-stack, pracuje nad systemami płatności (ISO 20022) i założył SaaSy Land, gdzie rozwija zestaw startowy i pisze o wdrażaniu aplikacji SaaS na produkcję z użyciem TypeScriptu, Reacta i Cloudflare. BSc (Hons) Computer Science, Durham University.",
+      "description": "Piotr J. Borowiecki, założyciel SaaSy Land i programista full-stack, pisze o wdrażaniu aplikacji SaaS na produkcję z TypeScriptem, Reactem i Cloudflare."
     }
   },
   "post": {
@@ -73,7 +73,7 @@
     "published": "Opublikowano <time>{date}</time>",
     "updated": "Zaktualizowano <time>{date}</time>",
     "cta": {
-      "label": "SaaSy Land",
+      "label": "SaaSy Land",
       "title": "Fundament SaaS, którego agent AI nie zepsuje",
       "body": "Uwierzytelnianie na Twojej bazie danych, e-maile, panel administracyjny i {languages, plural, one {# język} few {# języki} many {# języków} other {# języka}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady. {generation, select, available {CLI generuje to wszystko jako zwykły kod w wybranym stacku.} other {Gdy pojawi się generowanie projektów, CLI wygeneruje to jako zwykły kod w wybranym stacku.}}",
       "primary": "Zobacz cennik",
@@ -109,7 +109,7 @@
     "rows": {
       "toolchain": "Narzędzia: formatter, linter uwzględniający typy, hooki Gita, komunikaty commitów, projekty Vitest i Playwright",
       "worker": "Punkt wejścia Workera: przekierowania według języka, nagłówki bezpieczeństwa, przepisywanie HTML, prerendering i środowiska Wranglera",
-      "database": "Cloudflare D1 z Drizzle, migracje i testowa baza danych z danymi początkowymi",
+      "database": "Cloudflare D1 z Drizzle, migracje i testowa baza danych z danymi początkowymi",
       "deploy": "Skrypty wdrożeniowe, które sprawdzają bindingi, przygotowują sekrety, uruchamiają migracje i sprawdzają działającą stronę",
       "i18n": "Internacjonalizacja: routing według języka, formatery i kontrole, które zatrzymują CI przy brakującym lub błędnym tłumaczeniu",
       "translations": "Interfejs w każdym obsługiwanym języku",
@@ -120,14 +120,14 @@
       "contentChecks": "Kontrole, które utrzymują dokumentację w każdym języku w zgodzie z wersją angielską",
       "docsWriting": "Dokumentacja konwencji i pierwszych kroków",
       "docsTranslations": "Dokumentacja w każdym obsługiwanym języku",
-      "auth": "Better Auth: weryfikacja adresu e-mail, reset hasła, logowanie przez GitHuba i Google, role oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi",
+      "auth": "Better Auth: weryfikacja adresu e-mail, reset hasła, logowanie przez GitHuba i Google, role oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi",
       "rateLimits": "Ograniczanie liczby żądań na D1 dla logowania, funkcji serwerowych i e-maili",
       "authModules": "Middleware, guardy tras i moduły uwierzytelniania z ich przypadkami użycia",
       "authPages": "Strony logowania, rejestracji, weryfikacji, resetu hasła i uwierzytelniania dwuskładnikowego",
       "accountSettings": "Ustawienia konta: hasło, uwierzytelnianie dwuskładnikowe i sesje dla administratorów oraz strefa czasowa dla każdego konta",
       "admin": "Panel administracyjny: pulpit, tabela użytkowników z akcjami, ustawienia",
       "workspace": "Powłoka panelu klienta",
-      "email": "Zlokalizowane szablony React Email wysyłane przez Resend",
+      "email": "Zlokalizowane szablony React Email wysyłane przez Resend",
       "unitTests": "Testy jednostkowe, integracyjne i testy komponentów z {coverageThreshold, number}% pokrycia kodu",
       "browserTests": "Zestawy Playwright w Chromium i WebKit, ze skanami dostępności",
       "hardening": "Praca nad dostępnością i wydajnością"
@@ -145,7 +145,7 @@
     "saas": "SaaS",
     "security": "Bezpieczeństwo",
     "stack": "Stack",
-    "tanstack-start": "TanStack Start",
+    "tanstack-start": "TanStack Start",
     "testing": "Testy",
     "tooling": "Narzędzia",
     "typescript": "TypeScript"

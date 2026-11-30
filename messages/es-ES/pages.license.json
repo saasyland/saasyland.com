@@ -7,7 +7,7 @@
   "pending": "Estamos emitiendo tu clave. Aparecerá aquí sola en unos segundos.",
   "revoked": "Esta licencia ya no está activa. Escríbenos si crees que es un error.",
   "refunded": "Esta licencia se reembolsó, así que su clave ya no funciona. Escríbenos si crees que es un error.",
-  "usage": "Activa la clave con la CLI de SaaSy Land en cada dispositivo en el que desarrolles. Mantén la clave en privado.",
+  "usage": "Activa la clave con la CLI de SaaSy Land en cada dispositivo en el que desarrolles. Mantén la clave en privado.",
   "commands": {
     "activate": "Activa la clave en este dispositivo. Pega la clave cuando la CLI te la pida; no se muestra mientras escribes.",
     "init": "Genera un proyecto en la carpeta {dir}. Generar un proyecto cuenta como primer uso según la <refunds>Política de reembolsos</refunds>, así que después ya no se aplica el reembolso de {days, number} días.",

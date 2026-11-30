@@ -16,7 +16,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
-import { noBreakSpaceProblems, numberSpaceProblems } from "~/src/lib/no-break-spaces"
+import { noBreakSpaceProblems, numberSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
@@ -124,6 +124,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
         .map((code) => `changed the path or command ${code}`),
       ...formOfAddressProblems({ locale, text }),
       ...literalsOf(parsed).flatMap((literal) => noBreakSpaceProblems({ locale, text: literal })),
+      ...literalsOf(parsed).flatMap((literal) => productNameSpaceProblems(literal)),
       ...numberProbesOf(parsed).flatMap((probe) => numberSpaceProblems(probe)),
       ...numberHyphenProblems(parsed),
     )
@@ -171,6 +172,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one and wherever a number, a separator or a dash must not start or end a line apart from its word, and joins no number to its word with an ordinary hyphen.",
+    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, and joins no number to its word with an ordinary hyphen.",
   )
 }

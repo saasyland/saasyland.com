@@ -4,7 +4,7 @@
       "question": "Що саме я отримую?"
     },
     "q2": {
-      "question": "Чому Better Auth, а не Clerk чи Auth0?"
+      "question": "Чому Better Auth, а не Clerk чи Auth0?"
     },
     "q3": {
       "question": "Покриття коду справді {coverageThreshold, number}%?"

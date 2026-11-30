@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Desistir de um contrato",
-    "description": "Desista online de uma compra feita no SaaSy Land e receba um aviso de recebimento por e-mail."
+    "description": "Desista online de uma compra feita no SaaSy Land e receba um aviso de recebimento por e-mail."
   },
   "title": "Desistir de um contrato.",
-  "description": "Use este formulário para nos informar que você desiste de um contrato celebrado com o SaaSy Land neste site, como a compra de uma licença. Você não precisa justificar.",
+  "description": "Use este formulário para nos informar que você desiste de um contrato celebrado com o SaaSy Land neste site, como a compra de uma licença. Você não precisa justificar.",
   "rights": "Consumidores na UE podem desistir em até {days, number} dias após a compra. Para conteúdo digital, o direito de desistência se extingue assim que o fornecimento começa, se você pediu o fornecimento imediato e declarou estar ciente de que perderia esse direito, o que você faz ao marcar a caixa de seleção na página de pagamento da Polar. Nos mesmos {days, number} dias, também reembolsamos integralmente uma compra antes do primeiro uso. Você pode enviar uma declaração de desistência em qualquer caso: verificamos o pedido e respondemos. A <refunds>Política de reembolso</refunds> explica os detalhes.",
   "account": "Já entrou na sua conta? Na <license>página da sua licença</license>, seus dados já vêm preenchidos.",
   "form": {

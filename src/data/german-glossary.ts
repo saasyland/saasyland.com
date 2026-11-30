@@ -20,6 +20,7 @@ export const GERMAN_TERMS = [
   ["customer workspace", ["Kundenbereich", "im Kundenbereich"], ["Arbeitsbereich|", "Kunden-App|", "Kundenarbeitsbereich|", "Workspace"]],
   ["dashboard", ["Dashboard", "Admin-Dashboard"], ["Armaturenbrett|", "Instrumententafel|"]],
   ["deploy", ["Deployment", "deployen", "deployt"], NOTHING],
+  ["documentation drift", ["Dokumentationsdrift"], ["Documentation Drift"]],
   ["email", ["E-Mail", "E-Mail-Adresse"], ["Email-Adresse|", "Emailadresse|", "eMail|"]],
   ["end-to-end test", ["End-to-End-Test", "E2E-Test"], ["Ende-zu-Ende-Test|", "End-to-End Test|", "E2E Test|"]],
   ["engineer", ["Entwickler", "Entwicklerin"], ["Ingenieur", "Ingenieure", "Ingenieurin"]],

@@ -2,7 +2,7 @@
   "subject": "Nous avons reçu votre rétractation",
   "preview": "Accusé de réception de la rétractation que vous avez envoyée le {submittedAt}.",
   "heading": "Nous avons reçu votre rétractation",
-  "intro": "Cet e-mail accuse réception de la rétractation que vous avez adressée à SaaSy Land, exploité par Piotr Borowiecki, au moyen de la fonction de rétractation de notre site. Conservez-le pour vos archives.",
+  "intro": "Cet e-mail accuse réception de la rétractation que vous avez adressée à SaaSy Land, exploité par Piotr Borowiecki, au moyen de la fonction de rétractation de notre site. Conservez-le pour vos archives.",
   "content": {
     "title": "Votre déclaration de rétractation",
     "statement": "Je vous notifie par la présente ma rétractation du contrat portant sur l’achat identifié ci-dessous.",

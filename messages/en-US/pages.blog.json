@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "What changed in SaaSy Land, why, and what it cost."
+    "description": "What changed in SaaSy Land, why, and what it cost."
   },
   "index": {
     "title": "Notes from the build",
@@ -61,9 +61,9 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Founder of SaaSy Land · Full-stack software engineer",
-      "bio": "Piotr is a full-stack software engineer working on payments systems (ISO 20022) and the founder of SaaSy Land, where he builds the starter kit and writes about shipping production SaaS with TypeScript, React and Cloudflare. BSc (Hons) Computer Science, Durham University.",
-      "description": "Piotr J. Borowiecki, founder of SaaSy Land and a full-stack software engineer, writes about shipping production SaaS with TypeScript, React and Cloudflare."
+      "role": "Founder of SaaSy Land · Full-stack software engineer",
+      "bio": "Piotr is a full-stack software engineer working on payments systems (ISO 20022) and the founder of SaaSy Land, where he builds the starter kit and writes about shipping production SaaS with TypeScript, React and Cloudflare. BSc (Hons) Computer Science, Durham University.",
+      "description": "Piotr J. Borowiecki, founder of SaaSy Land and a full-stack software engineer, writes about shipping production SaaS with TypeScript, React and Cloudflare."
     }
   },
   "post": {
@@ -73,7 +73,7 @@
     "published": "Published <time>{date}</time>",
     "updated": "Updated <time>{date}</time>",
     "cta": {
-      "label": "SaaSy Land",
+      "label": "SaaSy Land",
       "title": "The SaaS foundation your AI agent can’t break",
       "body": "Auth on your own database, email, an admin console and {languages, plural, one {# locale} other {# locales}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks them, and an AGENTS.md tells your agent the rules. {generation, select, available {The CLI writes it all as plain code in the stack you choose.} other {Once project generation arrives, the CLI writes it as plain code in the stack you choose.}}",
       "primary": "See pricing",
@@ -109,7 +109,7 @@
     "rows": {
       "toolchain": "Toolchain: formatter, type-aware lint, Git hooks, commit messages, Vitest projects and Playwright",
       "worker": "Worker entry: locale redirects, security headers, HTML rewriting, prerendering and the Wrangler environments",
-      "database": "Cloudflare D1 with Drizzle, migrations, and a test database with its seed",
+      "database": "Cloudflare D1 with Drizzle, migrations, and a test database with its seed",
       "deploy": "Deploy scripts that check bindings, prepare secrets, migrate and verify the live site",
       "i18n": "Internationalization: locale routing, formatters and the checks that fail CI on a missing or broken translation",
       "translations": "The interface translated into every supported language",
@@ -120,14 +120,14 @@
       "contentChecks": "Checks that keep the docs in every language in step with English",
       "docsWriting": "The Conventions and getting-started docs",
       "docsTranslations": "The docs translated into every supported language",
-      "auth": "Better Auth: email verification, password reset, GitHub and Google sign-in, roles, and two-factor with backup codes",
+      "auth": "Better Auth: email verification, password reset, GitHub and Google sign-in, roles, and two-factor with backup codes",
       "rateLimits": "Rate limiting on D1 for sign-in, server functions and emails",
       "authModules": "Middleware, route guards and the auth modules with their use cases",
       "authPages": "Sign-in, sign-up, verification, password reset and two-factor pages",
       "accountSettings": "Account settings: password, two-factor and sessions for admins, and the time zone for every account",
       "admin": "Admin console: dashboard, user table with its actions, settings",
       "workspace": "Customer workspace shell",
-      "email": "Localized React Email templates sent through Resend",
+      "email": "Localized React Email templates sent through Resend",
       "unitTests": "Unit, integration and component tests at {coverageThreshold, number}% code coverage",
       "browserTests": "Playwright suites in Chromium and WebKit, with accessibility scans",
       "hardening": "Accessibility and performance work"
@@ -145,7 +145,7 @@
     "saas": "SaaS",
     "security": "Security",
     "stack": "Stack",
-    "tanstack-start": "TanStack Start",
+    "tanstack-start": "TanStack Start",
     "testing": "Testing",
     "tooling": "Tooling",
     "typescript": "TypeScript"

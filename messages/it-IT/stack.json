@@ -18,7 +18,7 @@
   "auth": {
     "label": "Autenticazione",
     "options": {
-      "better-auth": "Better Auth",
+      "better-auth": "Better Auth",
       "none": "Nessuno"
     }
   },
@@ -84,15 +84,15 @@
     "label": "Framework",
     "options": {
       "next": "Next.js",
-      "tanstack": "TanStack Start",
-      "react-router": "React Router",
+      "tanstack": "TanStack Start",
+      "react-router": "React Router",
       "analog": "Analog",
       "angular-ssr": "Angular SSR",
       "nuxt": "Nuxt",
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "Ogni framework gira sulla libreria UI sotto cui è elencato, quindi puoi scegliere solo i framework della tua libreria. TanStack Start gira su React e su Solid."
+    "note": "Ogni framework gira sulla libreria UI sotto cui è elencato, quindi puoi scegliere solo i framework della tua libreria. TanStack Start gira su React e su Solid."
   },
   "orm": {
     "label": "ORM",
@@ -107,11 +107,11 @@
       "neon": "Neon",
       "supabase": "Supabase",
       "self-postgres": "Il tuo",
-      "d1": "Cloudflare D1",
+      "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "File locale"
     },
-    "note": "Cloudflare D1, Turso e un file locale servono SQLite, gli altri Postgres. D1 richiede Cloudflare, un file locale il tuo server."
+    "note": "Cloudflare D1, Turso e un file locale servono SQLite, gli altri Postgres. D1 richiede Cloudflare, un file locale il tuo server."
   },
   "tenancy": {
     "label": "Gestione dei tenant",

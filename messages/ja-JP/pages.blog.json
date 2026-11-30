@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "ブログ",
-    "description": "SaaSy Landで何が変わったのか、その理由と費用。"
+    "description": "SaaSy Landで何が変わったのか、その理由と費用。"
   },
   "index": {
     "title": "ビルドに関するメモ",
@@ -61,9 +61,9 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
-      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。",
-      "description": "Piotr J. BorowieckiはSaaSy Landの創業者で、フルスタックソフトウェアエンジニアです。TypeScript、React、Cloudflareで本番のSaaSを出荷する方法を書いています。"
+      "role": "SaaSy Land創業者 · フルスタックソフトウェアエンジニア",
+      "bio": "Piotrは決済システム（ISO 20022）に携わるフルスタックソフトウェアエンジニアで、SaaSy Landの創業者です。スターターキットを開発し、TypeScript、React、Cloudflareで本番のSaaSを出荷する方法について書いています。ダラム大学コンピューターサイエンス学士（BSc Hons）。",
+      "description": "Piotr J. BorowieckiはSaaSy Landの創業者で、フルスタックソフトウェアエンジニアです。TypeScript、React、Cloudflareで本番のSaaSを出荷する方法を書いています。"
     }
   },
   "post": {
@@ -73,7 +73,7 @@
     "published": "公開日：<time>{date}</time>",
     "updated": "更新日：<time>{date}</time>",
     "cta": {
-      "label": "SaaSy Land",
+      "label": "SaaSy Land",
       "title": "AIエージェントが壊せないSaaSの土台",
       "body": "自前のデータベース上での認証、メール、管理画面、{languages, plural, other {# 言語対応}}。何かを壊す変更は、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートがプルリクエストごと失敗させ、AGENTS.mdがエージェントにルールを伝えます。{generation, select, available {CLIはそのすべてを、選んだスタックの素のコードとして書き出します。} other {プロジェクト生成が提供されると、CLI が選んだスタックの素のコードとして書き出します。}}",
       "primary": "価格を見る",
@@ -109,7 +109,7 @@
     "rows": {
       "toolchain": "ツールチェーン：フォーマッター、型を考慮した lint、Git フック、コミットメッセージ、Vitest プロジェクト、Playwright",
       "worker": "Worker のエントリー：ロケールのリダイレクト、セキュリティヘッダー、HTML の書き換え、プリレンダリング、Wrangler の各環境",
-      "database": "Drizzle を使った Cloudflare D1、マイグレーション、シードデータ付きのテスト用データベース",
+      "database": "Drizzle を使った Cloudflare D1、マイグレーション、シードデータ付きのテスト用データベース",
       "deploy": "バインディングの確認、シークレットの準備、マイグレーション、本番サイトの検証を行うデプロイスクリプト",
       "i18n": "国際化：ロケールのルーティング、フォーマッター、翻訳の欠落や誤りで CI を失敗させるチェック",
       "translations": "対応するすべての言語のインターフェース",
@@ -120,14 +120,14 @@
       "contentChecks": "各言語のドキュメントを英語版と揃えておくチェック",
       "docsWriting": "コーディング規約と導入ガイドのドキュメント",
       "docsTranslations": "対応するすべての言語のドキュメント",
-      "auth": "Better Auth：メール確認、パスワードリセット、GitHub と Google のサインイン、ロール、バックアップコード付きの二段階認証",
+      "auth": "Better Auth：メール確認、パスワードリセット、GitHub と Google のサインイン、ロール、バックアップコード付きの二段階認証",
       "rateLimits": "サインイン、サーバー関数、メールに対する D1 上のレート制限",
       "authModules": "ミドルウェア、ルートガード、ユースケースを備えた認証モジュール",
       "authPages": "サインイン、サインアップ、確認、パスワードリセット、二段階認証の各ページ",
       "accountSettings": "アカウント設定：管理者向けのパスワード、二段階認証、セッションと、すべてのアカウントのタイムゾーン",
       "admin": "管理コンソール：ダッシュボード、操作付きのユーザーテーブル、設定",
       "workspace": "顧客ワークスペースのシェル",
-      "email": "Resend で送信する多言語の React Email テンプレート",
+      "email": "Resend で送信する多言語の React Email テンプレート",
       "unitTests": "コードカバレッジ {coverageThreshold, number}% のユニットテスト、統合テスト、コンポーネントテスト",
       "browserTests": "Chromium と WebKit で動く Playwright スイート（アクセシビリティスキャン付き）",
       "hardening": "アクセシビリティとパフォーマンスの改善"
@@ -145,7 +145,7 @@
     "saas": "SaaS",
     "security": "セキュリティ",
     "stack": "技術スタック",
-    "tanstack-start": "TanStack Start",
+    "tanstack-start": "TanStack Start",
     "testing": "テスト",
     "tooling": "ツール",
     "typescript": "TypeScript"

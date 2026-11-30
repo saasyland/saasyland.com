@@ -1,8 +1,8 @@
 {
-  "subject": "Votre licence SaaSy Land {tier}",
+  "subject": "Votre licence SaaSy Land {tier}",
   "heading": "Merci d’avoir choisi le forfait {tier}",
-  "intro": "Cet e-mail confirme votre achat auprès de SaaSy Land, exploité par Piotr Borowiecki. Conservez-le pour vos archives.",
-  "details": "Commande {reference} · {date} · Licence SaaSy Land {tier} · {amount} payés. Polar, notre Merchant of Record, vous envoie séparément votre reçu et votre facture.",
+  "intro": "Cet e-mail confirme votre achat auprès de SaaSy Land, exploité par Piotr Borowiecki. Conservez-le pour vos archives.",
+  "details": "Commande {reference} · {date} · Licence SaaSy Land {tier} · {amount} payés. Polar, notre Merchant of Record, vous envoie séparément votre reçu et votre facture.",
   "getStarted": {
     "title": "Premiers pas",
     "key": "Votre clé de licence vous attend dans votre compte, prête à être copiée.",

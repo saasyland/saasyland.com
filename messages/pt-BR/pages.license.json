@@ -7,7 +7,7 @@
   "pending": "Sua chave está sendo emitida. Ela aparece aqui sozinha em poucos segundos.",
   "revoked": "Esta licença não está mais ativa. Fale conosco se isso parecer incorreto.",
   "refunded": "Esta licença foi reembolsada, então a chave não funciona mais. Fale conosco se isso parecer incorreto.",
-  "usage": "Ative a chave com a CLI do SaaSy Land em cada máquina em que você desenvolve. Mantenha a chave em sigilo.",
+  "usage": "Ative a chave com a CLI do SaaSy Land em cada máquina em que você desenvolve. Mantenha a chave em sigilo.",
   "commands": {
     "activate": "Ativa a chave nesta máquina. Cole a chave quando a CLI pedir; ela fica oculta enquanto você digita.",
     "init": "Gera um projeto na pasta {dir}. Pela <refunds>Política de reembolso</refunds>, gerar um projeto conta como primeiro uso; depois disso, o reembolso em até {days, number} dias não se aplica mais.",

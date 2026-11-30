@@ -18,7 +18,7 @@
   "auth": {
     "label": "認証",
     "options": {
-      "better-auth": "Better Auth",
+      "better-auth": "Better Auth",
       "none": "なし"
     }
   },
@@ -84,15 +84,15 @@
     "label": "フレームワーク",
     "options": {
       "next": "Next.js",
-      "tanstack": "TanStack Start",
-      "react-router": "React Router",
+      "tanstack": "TanStack Start",
+      "react-router": "React Router",
       "analog": "Analog",
       "angular-ssr": "Angular SSR",
       "nuxt": "Nuxt",
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "各フレームワークは、見出しのUIライブラリで動作します。選べるのは、選択したライブラリのフレームワークだけです。TanStack StartはReactとSolidの両方で動作します。"
+    "note": "各フレームワークは、見出しのUIライブラリで動作します。選べるのは、選択したライブラリのフレームワークだけです。TanStack StartはReactとSolidの両方で動作します。"
   },
   "orm": {
     "label": "ORM",
@@ -107,11 +107,11 @@
       "neon": "Neon",
       "supabase": "Supabase",
       "self-postgres": "あなた自身の",
-      "d1": "Cloudflare D1",
+      "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "ローカルファイル"
     },
-    "note": "Cloudflare D1、Turso、ローカルファイルはSQLite用、その他はPostgres用です。D1にはCloudflareが、ローカルファイルにはセルフホスティングが必要です。"
+    "note": "Cloudflare D1、Turso、ローカルファイルはSQLite用、その他はPostgres用です。D1にはCloudflareが、ローカルファイルにはセルフホスティングが必要です。"
   },
   "tenancy": {
     "label": "テナント構成",

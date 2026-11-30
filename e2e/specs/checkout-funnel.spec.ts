@@ -39,6 +39,8 @@ import { CONTACT_EMAIL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { TEST_PRODUCT_IDS } from "../data/polar-settings"
 import pricingMessages from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
+import purchaseEmailMessages from "../../messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
+import polishPurchaseEmailMessages from "../../messages/pl-PL/emails.purchase-confirmation-email.json" with { type: "json" }
 import polishPricingMessages from "../../messages/pl-PL/components.custom.pricing.json" with { type: "json" }
 
 const [, customer] = TEST_ACCOUNTS
@@ -169,7 +171,7 @@ test.describe("checkout funnel", () => {
     await expect(checklist(page).getByText("Your key appears here once you confirm your email address.", { exact: false })).toBeVisible()
     await expect(checklist(page).getByRole("button", { name: "Copy licence key" })).toHaveCount(0)
     const confirmation = await expectPurchaseConfirmation(request, email)
-    expect(confirmation).toContain("Your SaaSy Land Complete licence")
+    expect(confirmation).toContain(purchaseEmailMessages.subject.replace("{tier}", pricingMessages.tiers.complete.name))
     expect(confirmation).toContain("so the right of withdrawal does not apply to this order")
     expect(confirmation).toContain("if you have not generated a project with the CLI or opened a paid lesson")
     expect(confirmation).toContain(CLI_INIT_COMMAND)
@@ -648,7 +650,7 @@ test.describe("checkout funnel", () => {
       await expect(page.getByRole("heading", { name: "Your licence is active" })).toBeVisible()
       await expect(page.getByText(`Thank you for buying ${name}.`, { exact: false })).toBeVisible()
       const confirmation = await expectPurchaseConfirmation(request, email)
-      expect(confirmation).toContain(`Your SaaSy Land ${name} licence`)
+      expect(confirmation).toContain(purchaseEmailMessages.subject.replace("{tier}", name))
       expect(confirmation).toContain("so the right of withdrawal does not apply to this order")
       await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await appPage.waitForAppReady()
@@ -680,7 +682,7 @@ test.describe("checkout funnel", () => {
     await payCheckout(request, checkout.id)
 
     const confirmation = await expectPurchaseConfirmation(request, email)
-    expect(confirmation).toContain(`Twoja licencja SaaSy Land na pakiet ${name}`)
+    expect(confirmation).toContain(polishPurchaseEmailMessages.subject.replace("{tier}", name))
     expect(confirmation).toContain('lang="pl-PL"')
     expect(confirmation).toContain(`/pl-PL${ROUTES.APP.LICENSE}`)
   })

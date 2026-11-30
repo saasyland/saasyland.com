@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "¿Qué cambió en SaaSy Land, por qué y a qué costo?"
+    "description": "¿Qué cambió en SaaSy Land, por qué y a qué costo?"
   },
   "index": {
     "title": "Notas sobre la construcción",
@@ -61,9 +61,9 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Fundador de SaaSy Land · Ingeniero de software full-stack",
-      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el starter kit y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham.",
-      "description": "Piotr J. Borowiecki, fundador de SaaSy Land e ingeniero full-stack, escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare."
+      "role": "Fundador de SaaSy Land · Ingeniero de software full-stack",
+      "bio": "Piotr es ingeniero de software full-stack, trabaja en sistemas de pagos (ISO 20022) y es el fundador de SaaSy Land, donde desarrolla el starter kit y escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare. BSc (Hons) en Informática, Universidad de Durham.",
+      "description": "Piotr J. Borowiecki, fundador de SaaSy Land e ingeniero full-stack, escribe sobre cómo llevar un SaaS a producción con TypeScript, React y Cloudflare."
     }
   },
   "post": {
@@ -73,7 +73,7 @@
     "published": "Publicado el <time>{date}</time>",
     "updated": "Actualizado el <time>{date}</time>",
     "cta": {
-      "label": "SaaSy Land",
+      "label": "SaaSy Land",
       "title": "La base SaaS que tu agente de IA no puede romper",
       "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
       "primary": "Ver precios",
@@ -109,7 +109,7 @@
     "rows": {
       "toolchain": "Herramientas: formateador, lint con tipos, hooks de Git, mensajes de commit, proyectos de Vitest y Playwright",
       "worker": "Entrada del Worker: redirecciones de idioma, cabeceras de seguridad, reescritura de HTML, prerenderizado y los entornos de Wrangler",
-      "database": "Cloudflare D1 con Drizzle, migraciones y una base de datos de pruebas con sus datos iniciales",
+      "database": "Cloudflare D1 con Drizzle, migraciones y una base de datos de pruebas con sus datos iniciales",
       "deploy": "Scripts de despliegue que comprueban los bindings, preparan los secretos, migran y verifican el sitio en producción",
       "i18n": "Internacionalización: rutas por idioma, formateadores y las comprobaciones que hacen fallar la CI ante una traducción ausente o rota",
       "translations": "La interfaz en todos los idiomas admitidos",
@@ -120,14 +120,14 @@
       "contentChecks": "Comprobaciones que mantienen la documentación de cada idioma al día con la inglesa",
       "docsWriting": "Las convenciones y la documentación de primeros pasos",
       "docsTranslations": "La documentación en todos los idiomas admitidos",
-      "auth": "Better Auth: verificación del correo, restablecimiento de contraseña, acceso con GitHub y Google, roles y doble factor con códigos de respaldo",
+      "auth": "Better Auth: verificación del correo, restablecimiento de contraseña, acceso con GitHub y Google, roles y doble factor con códigos de respaldo",
       "rateLimits": "Limitación de peticiones en D1 para el acceso, las funciones de servidor y los correos",
       "authModules": "Middleware, guardas de ruta y los módulos de autenticación con sus casos de uso",
       "authPages": "Páginas de inicio de sesión, registro, verificación, restablecimiento de contraseña y doble factor",
       "accountSettings": "Ajustes de la cuenta: contraseña, doble factor y sesiones para los administradores, y la zona horaria para todas las cuentas",
       "admin": "Consola de administración: panel, tabla de usuarios con sus acciones, ajustes",
       "workspace": "Estructura del área de clientes",
-      "email": "Plantillas de React Email localizadas, enviadas con Resend",
+      "email": "Plantillas de React Email localizadas, enviadas con Resend",
       "unitTests": "Pruebas unitarias, de integración y de componentes con un {coverageThreshold, number} % de cobertura de código",
       "browserTests": "Suites de Playwright en Chromium y WebKit, con análisis de accesibilidad",
       "hardening": "Trabajo de accesibilidad y rendimiento"
@@ -145,7 +145,7 @@
     "saas": "SaaS",
     "security": "Seguridad",
     "stack": "Stack",
-    "tanstack-start": "TanStack Start",
+    "tanstack-start": "TanStack Start",
     "testing": "Pruebas",
     "tooling": "Herramientas",
     "typescript": "TypeScript"

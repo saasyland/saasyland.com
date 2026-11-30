@@ -1,8 +1,8 @@
 {
-  "subject": "Tu licencia {tier} de SaaSy Land",
+  "subject": "Tu licencia {tier} de SaaSy Land",
   "heading": "Gracias por comprar {tier}",
-  "intro": "Este correo confirma tu compra en SaaSy Land, gestionado por Piotr Borowiecki. Guárdalo como justificante.",
-  "details": "Pedido {reference} · {date} · Licencia {tier} de SaaSy Land · {amount} pagados. Polar, nuestro Merchant of Record, te envía el recibo y la factura por separado.",
+  "intro": "Este correo confirma tu compra en SaaSy Land, gestionado por Piotr Borowiecki. Guárdalo como justificante.",
+  "details": "Pedido {reference} · {date} · Licencia {tier} de SaaSy Land · {amount} pagados. Polar, nuestro Merchant of Record, te envía el recibo y la factura por separado.",
   "getStarted": {
     "title": "Primeros pasos",
     "key": "Tu clave de licencia te espera en tu cuenta, lista para copiar.",

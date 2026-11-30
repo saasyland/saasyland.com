@@ -5,7 +5,7 @@ metaTitle: "ShipFast Alternative: Planning for Year Two"
 excerpt: "ShipFast is honest about what it saves you. Twenty-two hours, itemised on the homepage. The number nobody publishes is what you spend between launch and the second paying cohort, and that is where a boilerplate is actually judged."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "A short white bar at the start of a long, marked-off track: the time a boilerplate saves against the year that follows."
 tags:
@@ -113,9 +113,9 @@ Hour 22 is a boilerplate question. **Hour <RepositoryFact name="headStartHours" 
 | Primary promise          | Ship your startup in days                               | The SaaS foundation your AI agent can’t break                                                                                                                                                  |
 | Delivery                 | Repository access, JavaScript **or** TypeScript version | A CLI that writes only the modules you select, from the options its configurator offers today                                                                                                  |
 | Framework                | Next.js, with the App Router or the Pages Router        | TanStack Start on React first; Next.js and React Router on React, Analog and Angular SSR on Angular, Nuxt on Vue, SvelteKit on Svelte, and SolidStart and TanStack Start on Solid are arriving |
-| Database                 | MongoDB, or Supabase                                    | SQLite on Cloudflare D1 with a typed Drizzle schema; Postgres and other providers arriving                                                                                                     |
+| Database                 | MongoDB, or Supabase                                    | SQLite on Cloudflare D1 or in a file, with a typed Drizzle or Prisma schema; Postgres and other providers arriving                                                                             |
 | Auth                     | NextAuth, Google OAuth and magic links                  | Better Auth in your repository, 2FA, OAuth, sessions you can read                                                                                                                              |
-| Payments                 | Stripe or Lemon Squeezy                                 | Not generated on 22 November 2026; Polar and Stripe were arriving                                                                                                                              |
+| Payments                 | Stripe or Lemon Squeezy                                 | Polar or Stripe                                                                                                                                                                                |
 | Automated tests          | No documentation section                                | <RepositoryFact name="testFiles" /> test files in this site’s public source, <RepositoryFact name="coverageThreshold" />% gate on statements, branches, functions and lines                    |
 | Multi-tenancy            | No documentation section                                | Single tenant; multi-tenant arriving                                                                                                                                                           |
 | Roles and permissions    | No documentation section                                | Included                                                                                                                                                                                       |
@@ -204,7 +204,7 @@ Here is the second arithmetic, in the same spirit as the first, for what SaaSy L
 
 <HeadStartTable />
 
-The rows stop where the default project stops. On 22 November 2026, organizations and invitations, tenant isolation, billing and sample commerce were not generated, so they are not in the table: a product sold to companies still builds them on either foundation.
+The rows stop where the default project stops. Organizations and invitations, tenant isolation and sample commerce are not generated yet, so they are not in the table: a product sold to companies still builds them on either foundation.
 
 At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, even the low end of that range is a five-figure bill. Against that, the difference between a $199 boilerplate and a <TierPrice tier="core" /> one is not a number worth thinking about for more than a second.
 
@@ -251,7 +251,7 @@ The honest path is not a migration and anyone who tells you otherwise is selling
 
 <Step>
 
-**Scaffold fresh.** Run the CLI with your answers, which the [configurator](/#cli) turns into one command. It writes the options you can pick there today, with SQLite on Cloudflare D1 as the relational database; Postgres is arriving. You will get only the modules you selected, which is a smaller starting surface than the one you are leaving.
+**Scaffold fresh.** Run the CLI with your answers, which the [configurator](/#cli) turns into one command. It writes the options you can pick there today, with SQLite as the relational database, on Cloudflare D1 or in a file on your own server; Postgres is arriving. You will get only the modules you selected, which is a smaller starting surface than the one you are leaving.
 
 </Step>
 

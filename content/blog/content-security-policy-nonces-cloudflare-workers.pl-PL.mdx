@@ -6,7 +6,7 @@ metaDescription: "Ścisła Content Security Policy z nonce na Cloudflare Workers
 excerpt: "Content Security Policy zatrzymuje wstrzyknięte skrypty tylko wtedy, gdy Twoje własne skrypty potrafią udowodnić, że należą do strony, a większość polityk w sieci tego nie potrafi. Ten przewodnik wyjaśnia, jak działa ścisła polityka oparta na nonce, jak wybrać między nonce a skrótami (hashami), jak dostarczyć nonce do frameworka, stron statycznych i skryptów zewnętrznych, jak wprowadzić politykę i ją przetestować oraz jakie błędy po cichu ją wyłączają. Wszystko na podstawie kodu, incydentu i testów, które stoją za polityką saasyland.com na Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Dwa rzędy szarych kwadratów, z których każdy nosi turkusowy znak białego kwadratu rozpoczynającego jego rząd; jedyny kwadrat bez znaku jest przekreślony."
 tags:
@@ -546,7 +546,7 @@ Zastąp `{RANDOM}` nową wartością o co najmniej 128 losowych bitach w każdej
 
 Polityka dotyczy skryptów. Nie ogranicza stylów, obrazów, czcionek ani połączeń, nie ma Trusted Types i nie zbiera raportów o naruszeniach z przeglądarek odwiedzających, więc naruszenie, do którego nie dotrą testy, przeszłoby niezauważone. Endpoint raportowania to najbardziej użyteczny następny krok, a po nim Trusted Types; oba są odnotowane jako niezaimplementowane na stronie [Bezpieczeństwo](/docs/features/security).
 
-CLI SaaSy Land jest publikowane w npm pod tagiem <RepositoryFact name="cliReleaseChannel" />. Aktywuje Twoją licencję i generuje stack, który jego konfigurator udostępnia dziś, czyli React z TanStack Start na Cloudflare Workers, a [plan rozwoju](/docs/project/roadmap) wymienia pozostałe frameworki; [konfigurator](/#cli) pokazuje, które opcje obsługuje już dziś, a które są w przygotowaniu. Opisane tu polityka, rewriter i testy są publiczne na licencji MIT.
+CLI SaaSy Land jest publikowane w npm pod tagiem <RepositoryFact name="cliReleaseChannel" />. Aktywuje Twoją licencję i generuje stack, który jego konfigurator udostępnia dziś, czyli React z TanStack Start na Cloudflare Workers albo na własnym serwerze, a [plan rozwoju](/docs/project/roadmap) wymienia pozostałe frameworki; [konfigurator](/#cli) pokazuje, które opcje obsługuje już dziś, a które są w przygotowaniu. Opisane tu polityka, rewriter i testy są publiczne na licencji MIT.
 
 ## Powiązane wpisy
 

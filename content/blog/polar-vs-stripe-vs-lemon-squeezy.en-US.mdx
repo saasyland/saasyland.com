@@ -6,7 +6,7 @@ metaDescription: "Merchant of record or payment processor? Polar, Stripe and Lem
 excerpt: "Most of this choice is one question: who sells your software to your customer? Answer it and the VAT returns, the refunds, the fees and the licence keys follow. Lemon Squeezy’s shutdown notice of 16 November 2026 makes the answer more urgent."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Three options side by side: a grid of grey squares, a framed pair of a white and a cyan square, and a faded grid of crossed-out squares."
 tags:
@@ -71,9 +71,10 @@ faq:
       language, asks for it as a required checkbox on Polar’s checkout and confirms it by email.
   - question: Does the SaaSy Land CLI set up Polar billing for me?
     answer: >-
-      {billingGeneration, select, available {Yes: {initCommand} writes the billing module from the
-      options you pick in the configurator, with the checkout, webhooks and customer portal that
-      saasyland.com runs.} other {Not yet. {generation, select, available {The CLI generates projects
+      {billingGeneration, select, available {Yes: {initCommand} writes billing with Polar, the
+      default, or with Stripe if you pick it in the configurator: the checkout, the customer portal,
+      a billing page with each order’s invoice, and webhooks that keep a copy of every order and
+      subscription.} other {Not yet. {generation, select, available {The CLI generates projects
       today, and billing generation is arriving.} other {Today the CLI activates your licence;
       project generation, billing included, is arriving.}} The Polar checkout, webhooks, licence keys
       and consent step described here run in saasyland.com’s public source under the MIT licence
@@ -217,7 +218,7 @@ Choose Stripe Managed Payments when you want Stripe's checkout and dashboard and
 
 The public saasyland.com source, MIT licensed on [GitHub](https://github.com/saasyland/saasyland.com), implements everything described here today: the Polar checkout tied to the signed-in account, the consent step, the webhooks that grant and revoke licences, the copies of Polar's orders and subscriptions in D1 and the purchase confirmation email. The [Licences](/docs/features/licences) and [Payments](/docs/features/payments) pages document every part.
 
-On 20 November 2026, the SaaSy Land CLI generates projects from the options you can pick in the [configurator](/#cli), and billing generation through the CLI is arriving; the configurator already asks the billing question. One payment from <TierPrice tier="core" /> buys the licence, with lifetime core updates, and the [pricing cards](/#pricing) say what each tier includes now and what is arriving. To hear when billing generation ships, join the build log at the foot of this page.
+The SaaSy Land CLI generates projects from the options you can pick in the [configurator](/#cli), billing among them: Polar, which `--yes` picks, Stripe, or none. A generated project with billing gets the checkout and the customer portal, a billing page with each order’s invoice, webhooks that keep a copy of every order and subscription, the products, orders and customers in its admin console, and a `polar:verify` or `stripe:verify` check before every deploy. One payment from <TierPrice tier="core" /> buys the licence, with lifetime core updates, and the [pricing cards](/#pricing) say what each tier includes now and what is arriving. To hear what ships next, join the build log at the foot of this page.
 
 ## Related reading
 

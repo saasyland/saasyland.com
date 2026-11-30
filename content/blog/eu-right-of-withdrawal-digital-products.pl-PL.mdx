@@ -6,7 +6,7 @@ metaDescription: "Jak unijne prawo odstąpienia od umowy dotyczy oprogramowania 
 excerpt: "Konsument z UE, który kupuje Twoje oprogramowanie online, zwykle może odstąpić od umowy w ciągu 14 dni. W przypadku treści cyfrowych to prawo może wygasnąć w chwili, gdy je dostarczysz, ale tylko wtedy, gdy wcześniej wydarzą się trzy rzeczy. Oto przepisy, skutki pominięcia każdego z kroków i kod, który realizuje je w tym serwisie."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/eu-right-of-withdrawal-digital-products.webp
 imageAlt: "Zaznaczone pole wyboru i koperta na początku długiej osi czasu podzielonej na dni."
 tags:
@@ -259,7 +259,7 @@ Stopka każdej strony prowadzi linkiem **Odstąp od umowy tutaj** do [`/withdraw
 
 Trwa nagrywanie kursu na ten temat, „Selling software in the EU”; zapisz się do dziennika prac na dole tej strony, aby dowiedzieć się, kiedy zostanie opublikowany. Do tego czasu dokumentacja [Licencje](/docs/features/licences) opisuje każdy element powyższego procesu, a strona o [konfiguracji Polara](/docs/getting-started/polar-setup#consent-checkbox) pokazuje, jak skonfigurować pole wyboru zgody w Polarze.
 
-Licencja SaaSy Land kosztuje od <TierPrice tier="core" />: jedna płatność, dożywotnie aktualizacje rdzenia; [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje teraz, a co jest w przygotowaniu. Generowanie płatności przez CLI ma własny status: `BILLING_GENERATION` w `src/data/marketing.ts` ma dziś wartość <RepositoryFact name="billingGeneration" />, a [konfigurator](/#cli) już zadaje pytanie o płatności.
+Licencja SaaSy Land kosztuje od <TierPrice tier="core" />: jedna płatność, dożywotnie aktualizacje rdzenia; [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje teraz, a co jest w przygotowaniu. Generowanie płatności przez CLI ma własny status: `BILLING_GENERATION` w `src/data/marketing.ts` ma dziś wartość <RepositoryFact name="billingGeneration" />, a [konfigurator](/#cli) zadaje pytanie o płatności: Polar, Stripe albo brak płatności.
 
 ## Powiązane wpisy
 

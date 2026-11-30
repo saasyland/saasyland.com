@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers pour une app full-stack : coûts
 excerpt: "Les deux plateformes facturent désormais le CPU que votre code utilise plutôt que le temps qu’il passe à attendre, toutes deux peuvent plafonner vos dépenses, et toutes deux font bien tourner une application full-stack. Ce qui les distingue encore, c’est ce qu’elles facturent, la distance qui sépare votre code de vos utilisateurs et de vos données, la part de la plateforme que vous pouvez faire tourner sur votre ordinateur, et la façon dont chacune monte en charge. Voici chaque différence, vérifiée sur les pages des fournisseurs eux-mêmes et mesurée sur un site passé de Vercel à Cloudflare en septembre 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-11-29
+updated: 2026-12-01
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Deux piles côte à côte : une haute pile de carrés gris, et une pile courte avec un carré cyan, un carré blanc et une petite chaîne de carrés reliés."
 tags:
@@ -107,9 +107,9 @@ faq:
       de connexions et de CPU.
   - question: SaaSy Land génère-t-il des projets pour Vercel ?
     answer: >-
-      {generation, select, available {Pas encore. {initCommand} génère aujourd’hui des projets
-      TanStack Start pour Cloudflare Workers, et le configurateur affiche Vercel et
-      l’auto-hébergement comme à venir.} other {Pas encore. La génération de projets arrive dans une
+      {generation, select, available {Pas encore. {initCommand} génère des projets TanStack Start
+      pour Cloudflare Workers, ou pour votre propre serveur avec Docker, et le configurateur affiche
+      Vercel comme à venir.} other {Pas encore. La génération de projets arrive dans une
       version ultérieure et commence par TanStack Start sur Cloudflare Workers, et le configurateur
       affiche Vercel et l’auto-hébergement comme à venir. Aujourd’hui, la CLI active votre licence, et
       le propre Worker de saasyland.com est public sous licence MIT.}}

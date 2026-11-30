@@ -6,7 +6,7 @@ metaDescription: "Merchant of Record ou processeur de paiement ? Polar, Stripe 
 excerpt: "L’essentiel de ce choix tient en une question : qui vend votre logiciel à votre client ? Répondez-y, et les déclarations de TVA, les remboursements, les frais et les clés de licence en découlent. L’annonce de fermeture publiée par Lemon Squeezy le 16 novembre 2026 rend la réponse plus urgente."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Trois options côte à côte : une grille de carrés gris, une paire encadrée formée d’un carré blanc et d’un carré cyan, et une grille estompée de carrés barrés."
 tags:
@@ -78,9 +78,10 @@ faq:
       sous forme de case obligatoire dans le paiement Polar et le confirme par e-mail.
   - question: La CLI de SaaSy Land configure-t-elle la facturation Polar pour moi ?
     answer: >-
-      {billingGeneration, select, available {Oui : {initCommand} écrit le module de facturation à
-      partir des options que vous choisissez dans le configurateur, avec le paiement, les webhooks et
-      le portail client qu’utilise saasyland.com.} other {Pas encore. {generation, select, available {La
+      {billingGeneration, select, available {Oui : {initCommand} écrit la facturation avec Polar, par
+      défaut, ou avec Stripe si vous le choisissez dans le configurateur : la page de paiement, le
+      portail client, une page de facturation avec la facture de chaque commande, et des webhooks qui
+      conservent une copie de chaque commande et de chaque abonnement.} other {Pas encore. {generation, select, available {La
       CLI génère déjà des projets, et la génération de la facturation est à venir.} other {Aujourd’hui,
       la CLI active votre licence ; la génération de projets, facturation comprise, est à venir.}} Le
       paiement Polar, les webhooks, les clés de licence et l’étape de consentement décrits ici tournent
@@ -226,7 +227,7 @@ Choisissez Stripe Managed Payments si vous voulez le paiement et le tableau de b
 
 Le code public de saasyland.com, sous licence MIT sur [GitHub](https://github.com/saasyland/saasyland.com), met déjà en œuvre tout ce qui est décrit ici : le paiement Polar rattaché au compte connecté, l’étape de consentement, les webhooks qui accordent et révoquent les licences, les copies des commandes et des abonnements Polar dans D1 et l’e-mail de confirmation d’achat. Les pages [Licences](/docs/features/licences) et [Paiements](/docs/features/payments) documentent chaque élément.
 
-Au 20 novembre 2026, la CLI de SaaSy Land génère des projets à partir des options que vous pouvez choisir dans le [configurateur](/#cli), et la génération de la facturation par la CLI est à venir ; le configurateur pose déjà la question de la facturation. Un paiement unique à partir de <TierPrice tier="core" /> achète la licence, avec les mises à jour à vie du socle, et les [cartes tarifaires](/#pricing) indiquent ce que chaque forfait comprend aujourd’hui et ce qui est à venir. Pour savoir quand la génération de la facturation sera disponible, inscrivez-vous au journal de développement en bas de cette page.
+La CLI de SaaSy Land génère des projets à partir des options que vous pouvez choisir dans le [configurateur](/#cli), facturation comprise : Polar, que choisit `--yes`, Stripe, ou aucune. Un projet généré avec facturation reçoit la page de paiement et le portail client, une page de facturation avec la facture de chaque commande, des webhooks qui conservent une copie de chaque commande et de chaque abonnement, les produits, les commandes et les clients dans sa console d’administration, et une vérification `polar:verify` ou `stripe:verify` avant chaque déploiement. Un paiement unique à partir de <TierPrice tier="core" /> achète la licence, avec les mises à jour à vie du socle, et les [cartes tarifaires](/#pricing) indiquent ce que chaque forfait comprend aujourd’hui et ce qui est à venir. Pour savoir ce qui arrive ensuite, inscrivez-vous au journal de développement en bas de cette page.
 
 ## À lire aussi
 

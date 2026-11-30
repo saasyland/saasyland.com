@@ -6,6 +6,7 @@ metaDescription: "Open SaaS est gratuit, populaire et basé sur le framework Was
 excerpt: "Open SaaS est le kit de démarrage SaaS gratuit le plus populaire sur GitHub et, pour beaucoup de projets, c’est le bon choix. SaaSy Land fait un autre compromis : du code standard dans la stack de votre choix, aucun framework maison sous le capot, et des vérifications qui font échouer la pull request quand votre agent de codage casse quelque chose. Voici comment savoir lequel il faut à votre projet."
 author: piotr-borowiecki
 date: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "Une grille de carrés gris posée sur un socle, à côté d’une grille de carrés blancs avec un carré cyan qui se tient à l’écart."
 tags:
@@ -27,8 +28,8 @@ faq:
       arrière-plan, le RPC, l’e-mail et le déploiement. La CLI de SaaSy Land écrit du code standard
       dans la stack de votre choix, sans framework maison en dessous, et le soumet à un seuil de
       couverture de {coverageThreshold, number} %. {generation, select, available {Aujourd’hui, elle
-      génère du React avec TanStack Start sur Cloudflare Workers et D1 ; d’autres frameworks et
-      hébergeurs figurent sur la feuille de route.} other {Sa génération de projets arrive dans une
+      génère du React avec TanStack Start, sur Cloudflare Workers avec D1 ou sur votre propre serveur
+      avec Docker ; d’autres frameworks, Postgres et Vercel figurent sur la feuille de route.} other {Sa génération de projets arrive dans une
       version ultérieure.}}
   - question: Lequel convient le mieux aux agents de codage IA ?
     answer: >-
@@ -104,7 +105,7 @@ Si votre question est « quel est le moyen gratuit le plus rapide d’arriver �
 
 ## En un coup d’œil
 
-Une précision d’abord : la CLI de SaaSy Land est en bêta. Elle active votre clé de licence sur vos machines, et `init` écrit votre projet à partir des options que vous pouvez choisir dans le [configurateur](/#cli) : React avec TanStack Start sur Cloudflare Workers avec D1, avec Better Auth ou sans connexion. La colonne SaaSy Land indique ce qu’un projet généré contient aujourd’hui et ce qui figure sur la [feuille de route](/docs/project/roadmap).
+Une précision d’abord : la CLI de SaaSy Land est en bêta. Elle active votre clé de licence sur vos machines, et `init` écrit votre projet à partir des options que vous pouvez choisir dans le [configurateur](/#cli) : React avec TanStack Start sur Cloudflare Workers ou sur votre propre serveur avec Docker, SQLite via Drizzle ou Prisma ORM, Better Auth ou aucune connexion, et Polar, Stripe ou aucune facturation. La colonne SaaSy Land indique ce qu’un projet généré contient aujourd’hui et ce qui figure sur la [feuille de route](/docs/project/roadmap).
 
 | Critère                   | Open SaaS                                                                                | SaaSy Land                                                                                                                                                                                                             |
 | ------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -112,10 +113,10 @@ Une précision d’abord : la CLI de SaaSy Land est en bêta. Elle active votre
 | Ce que vous recevez       | Une copie du template via `wasp new -t saas`                                             | Le code source que la CLI écrit d’après vos réponses, dans votre dépôt                                                                                                                                                 |
 | En dessous                | Wasp, un framework full-stack, en bêta selon son README                                  | Aucun framework maison : du code standard dans la stack de votre choix, aujourd’hui TanStack Start, React <RepositoryFact name="reactMajor" /> et Vite+                                                                |
 | Stacks                    | React, Node.js et Prisma avec PostgreSQL                                                 | TanStack Start sur React aujourd’hui ; Next.js, React Router, Angular avec Analog, Vue avec Nuxt, Svelte et Solid sur la feuille de route                                                                              |
-| Déploiement               | `wasp deploy` vers Fly.io ou Railway, ou à la main n’importe où                          | Cloudflare Workers avec D1 aujourd’hui ; Vercel et votre propre serveur avec Docker sur la feuille de route                                                                                                            |
+| Déploiement               | `wasp deploy` vers Fly.io ou Railway, ou à la main n’importe où                          | Cloudflare Workers avec D1, ou votre propre serveur avec Docker et un fichier SQLite ; Vercel sur la feuille de route                                                                                                  |
 | Authentification          | L’authentification de Wasp : e-mail, avec Google, GitHub et Discord prêts à être activés | Better Auth sur votre propre base de données : e-mail et mot de passe, GitHub, Google, authentification à deux facteurs, rôles et emprunt d’identité                                                                   |
-| Paiements                 | Stripe, Lemon Squeezy, Polar ou Paddle                                                   | Non générés au 25 novembre 2026 ; Polar et Stripe sur la feuille de route                                                                                                                                              |
-| E-mail                    | SendGrid, Mailgun ou SMTP                                                                | Resend ; Plunk sur la feuille de route                                                                                                                                                                                 |
+| Paiements                 | Stripe, Lemon Squeezy, Polar ou Paddle                                                   | Polar ou Stripe, avec la page de paiement, le portail client et les webhooks                                                                                                                                           |
+| E-mail                    | SendGrid, Mailgun ou SMTP                                                                | Resend ou Plunk                                                                                                                                                                                                        |
 | Tâches et fichiers        | Tâches en arrière-plan sur PgBoss ; envoi de fichiers vers AWS S3                        | Ni l’un ni l’autre dans un projet généré aujourd’hui                                                                                                                                                                   |
 | Langues                   | Aucune traduction dans le template                                                       | <RepositoryFact name="languages" /> langues, avec une vérification qui fait échouer la CI quand une traduction manque                                                                                                  |
 | Tests                     | Tests de bout en bout Playwright ; le template n’a pas de workflow CI à lui              | La CI d’un projet généré exécute ses vérifications, ses tests avec couverture et sa suite de tests dans le navigateur à chaque pull request ; le seuil de ce site est de <RepositoryFact name="coverageThreshold" /> % |
@@ -131,9 +132,9 @@ Les deux produits vous donnent du code React que vous pouvez lire et modifier. L
 
 Rien de tout cela n’est un défaut. C’est un compromis, et pour beaucoup de projets un bon : vous cédez une part du contrôle sur la tuyauterie, et vous obtenez beaucoup de tuyauterie gratuitement.
 
-**SaaSy Land ne repose sur rien qui lui appartienne.** La CLI écrit du code ordinaire pour la stack que vous avez choisie : aujourd’hui TanStack Start, React et Vite+, Better Auth, Drizzle avec Cloudflare D1, Resend et use-intl. Il n’y a pas de runtime SaaSy Land, pas de paquet SaaSy Land que votre application importe et pas de langage de configuration maison à apprendre. Supprimez la CLI le lendemain de la génération : le projet s’installe, se construit, se teste et se déploie toujours, parce que chacune de ses lignes vous appartient.
+**SaaSy Land ne repose sur rien qui lui appartienne.** La CLI écrit du code ordinaire pour la stack que vous avez choisie : aujourd’hui TanStack Start, React et Vite+, Better Auth, Drizzle ou Prisma ORM sur SQLite, Polar ou Stripe, Resend ou Plunk, et use-intl, sur Cloudflare Workers ou sur votre propre serveur. Il n’y a pas de runtime SaaSy Land, pas de paquet SaaSy Land que votre application importe et pas de langage de configuration maison à apprendre. Supprimez la CLI le lendemain de la génération : le projet s’installe, se construit, se teste et se déploie toujours, parce que chacune de ses lignes vous appartient.
 
-Ce choix a lui aussi un coût bien réel. Tout ce que Wasp aurait écrit pour vous, la CLI doit l’écrire dans votre projet, sous forme de code qui vous appartient ensuite : aujourd’hui, ce sont l’authentification, l’e-mail, la console d’administration, la documentation et un blog, les tests et le workflow CI, mais pas encore la facturation, les tâches ni l’envoi de fichiers. Et « la stack de votre choix », c’est aujourd’hui une seule stack. La [feuille de route](/docs/project/roadmap) liste le reste dans l’ordre d’arrivée : la facturation avec Polar et l’e-mail avec Plunk, Stripe, votre propre serveur avec Docker, Prisma, une API séparée, le temps réel et MongoDB, puis Postgres, Vercel, Next.js, React Router, Solid, Vue avec Nuxt, Svelte avec SvelteKit, et Angular avec Analog ou Angular SSR. Chaque option n’est activée que lorsqu’un projet généré avec elle s’installe, passe la vérification des types, réussit ses tests, se construit et démarre en CI.
+Ce choix a lui aussi un coût bien réel. Tout ce que Wasp aurait écrit pour vous, la CLI doit l’écrire dans votre projet, sous forme de code qui vous appartient ensuite : aujourd’hui, ce sont l’authentification, la facturation, l’e-mail, la console d’administration, la documentation et un blog, les tests et le workflow CI, mais pas encore les tâches ni l’envoi de fichiers. Et « la stack de votre choix » désigne aujourd’hui un seul framework, TanStack Start sur React, avec SQLite. La [feuille de route](/docs/project/roadmap) liste le reste dans l’ordre d’arrivée : MongoDB, puis Postgres, Vercel, une API Elysia, Next.js, React Router, Solid, Vue avec Nuxt, Svelte avec SvelteKit, et Angular avec Analog ou Angular SSR. Chaque option n’est activée que lorsqu’un projet généré avec elle s’installe, passe la vérification des types, réussit ses tests, se construit et démarre en CI.
 
 ## Ce que chacun apporte à votre agent de codage
 
@@ -157,7 +158,7 @@ Open SaaS prend en charge quatre prestataires de paiement : Stripe, Lemon Squee
 
 L’un d’eux ferme. Lemon Squeezy a fermé l’inscription de nouvelles boutiques le 16 novembre 2026 et cessera de traiter les paiements le 31 mars 2027 ; son annonce recommande Managed Payments de Stripe aux entreprises situées dans un pays pris en charge. Au 25 novembre 2026, Open SaaS mentionne toujours Lemon Squeezy dans son README et dans son guide des paiements. Si vous démarrez sur Open SaaS maintenant, choisissez Stripe, Polar ou Paddle.
 
-Les projets générés par SaaSy Land n’ont pas de facturation au 25 novembre 2026. Ce site vend ses propres licences via Polar, et la facturation avec Polar, puis avec Stripe, est en tête de la feuille de route. Si vous avez besoin des paiements dès la première semaine et ne voulez pas les écrire, c’est à lui seul une raison de choisir Open SaaS aujourd’hui.
+La CLI de SaaSy Land génère la facturation avec Polar, par défaut, ou avec Stripe : la page de paiement et le portail client, une page de facturation avec la facture de chaque commande, des webhooks qui conservent une copie de chaque commande et de chaque abonnement, ainsi que les produits, les commandes et les clients de la console d’administration. Open SaaS propose davantage de prestataires, dont Paddle, et ne coûte rien ; si vous avez besoin de Paddle, c’est à lui seul une raison de le choisir.
 
 ## Mises à jour
 
@@ -174,7 +175,7 @@ SaaSy Land a aussi une porte d’entrée gratuite : le code source complet de s
 ## Quand choisir Open SaaS
 
 - Vous ne voulez rien dépenser, et une licence MIT est ce qu’il vous faut.
-- Vous avez besoin de tâches en arrière-plan, d’envoi de fichiers ou de paiements dès la première semaine, sans les écrire.
+- Vous avez besoin de tâches en arrière-plan ou d’envoi de fichiers dès la première semaine, sans les écrire, ou de Paddle pour les paiements.
 - Construire sur Wasp et suivre ses versions ne vous dérange pas, et vous aimez déclarer votre application dans un seul fichier de configuration.
 - Vous voulez déployer en une commande sur Fly.io ou Railway, avec PostgreSQL.
 - Votre produit est dans une seule langue, ou vous ajouterez les traductions vous-même.
@@ -184,7 +185,7 @@ SaaSy Land a aussi une porte d’entrée gratuite : le code source complet de s
 - Vous voulez du code standard sans framework maison en dessous, pour que rien ne s’interpose entre votre projet et les versions de sa propre stack.
 - La majeure partie de votre code est écrite par des agents de codage, et vous voulez des vérifications qui font échouer la pull request quand l’un d’eux casse quelque chose, pas seulement des instructions qu’il risque de sauter.
 - Vous vendez dans plus d’une langue et voulez que chaque texte, chaque date et chaque prix soient traduits dès le premier jour, avec une CI qui échoue sur une clé manquante.
-- Vous déployez aujourd’hui sur Cloudflare Workers avec D1, ou vous attendrez que la stack que vous voulez arrive sur la feuille de route.
+- Vous déployez sur Cloudflare Workers avec D1 ou sur votre propre serveur avec Docker, ou vous attendrez que la stack que vous voulez arrive sur la feuille de route.
 - Vous travaillez pour des clients et voulez une licence qui le prévoit : Agency couvre un nombre illimité de projets clients.
 
 Et si vous hésitez encore, commencez par la partie gratuite : lisez le code source de ce site, lancez ses tests, et voyez si c’est la base de code dans laquelle vous voulez que votre agent travaille.

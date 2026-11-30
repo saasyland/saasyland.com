@@ -6,7 +6,7 @@ metaDescription: "Dokumentationsdrift stoppen, wenn KI-Agenten Dokumentation sch
 excerpt: "Eine Zahl, die in eine Seite eingetippt wird, ist eine Kopie von etwas, das der Code weiß, und jede Kopie driftet. Wenn Agenten Dokumentation, Beiträge und Übersetzungen schreiben, driftet sie in jeder Sprache zugleich. Dieser Leitfaden ordnet jede Art von Aussage auf einer Website danach, wo ihre Wahrheit liegt, und zeigt den Build-Schritt, die Komponenten, die Prüfungen und die Status, die saasyland.com davon abhalten, etwas zu behaupten, was der Code nicht tut."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Ein cyanfarbenes Quadrat speist über verzweigte Linien fünf Reihen weißer Quadrate: jede Zahl der Website aus einer einzigen Quelle."
 tags:
@@ -271,7 +271,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Als `CLI_GENERATION` umschaltete, blieb die Abrechnung unter **Kommt noch**, weil noch kein Template die Abrechnung generierte (#233). Niemand musste daran denken, dass die Abrechnung eine Ausnahme war; ein Release der Templates, das die Abrechnung generiert, wird sie verschieben.
+Als `CLI_GENERATION` umschaltete, blieb die Abrechnung unter **Kommt noch**, weil noch kein Template die Abrechnung generierte (#233). Niemand musste daran denken, dass die Abrechnung eine Ausnahme war, und niemand musste sie später verschieben: 0.1.0-beta.6, das erste Release, dessen Templates die Abrechnung generieren, hat sie nach **Jetzt verfügbar** verschoben, ohne dass jemand eine Seite bearbeiten musste.
 
 ### Schreib Sätze, die auf die Quelle verweisen
 
@@ -285,7 +285,7 @@ Marketingzahlen sind oft abgeleitet: gesparte Stunden, gespartes Geld, die Zeit 
 2. **Runde zu deinen eigenen Ungunsten**, und deckle die Hauptzahl, damit die Behauptung nicht von selbst wächst, wenn eine Zeile hinzukommt.
 3. **Veröffentliche die Zeilen** überall dort, wo die Hauptzahl in ausführlicher Form erscheint.
 
-Unsere Behauptung zum „Vorsprung“, den Stunden an Senior-Arbeit, die ein generiertes Projekt spart, folgt seit #184 allen dreien. `HEAD_START_ROWS` in `src/data/head-start.ts` listet jeden Teil des Standardprojekts auf, den die Templates generieren, die Template-Schicht, in der er ausgeliefert wird, und eine niedrige und eine hohe Schätzung der Stunden, die er von Hand kosten würde. Abrechnung, Organisationen, Mandantenfähigkeit und Beispiel-Commerce haben keine Zeile, weil noch kein Template sie generiert. Die Zeilen summieren sich heute auf <RepositoryFact name="headStartLowHours" /> bis <RepositoryFact name="headStartHighHours" /> Stunden, und die Hauptzahl nimmt das untere Ende:
+Unsere Behauptung zum „Vorsprung“, den Stunden an Senior-Arbeit, die ein generiertes Projekt spart, folgt seit #184 allen dreien. `HEAD_START_ROWS` in `src/data/head-start.ts` listet jeden Teil des Standardprojekts auf, den die Templates generieren, die Template-Schicht, in der er ausgeliefert wird, und eine niedrige und eine hohe Schätzung der Stunden, die er von Hand kosten würde. Die Abrechnung hat eine Zeile, seit die Templates sie generieren, in den Schichten `billing.any` und `billing.polar`, weil das Standardprojekt Polar nutzt. Organisationen, Mandantenfähigkeit und Beispiel-Commerce haben keine Zeile, weil noch kein Template sie generiert. Die Zeilen summieren sich heute auf <RepositoryFact name="headStartLowHours" /> bis <RepositoryFact name="headStartHighHours" /> Stunden, und die Hauptzahl nimmt das untere Ende:
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

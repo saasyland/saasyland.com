@@ -6,7 +6,7 @@ metaDescription: "MakerKit は TanStack Start でも動く成熟した SaaS ス�
 excerpt: "MakerKit は 2022年からフルタイムでメンテナンスされ、チームとシート単位の課金を現在搭載しており、今では TanStack Start のキットもあります。代替を探しているなら、役に立つ問いは、どちらのキットの機能一覧が長いかではありません。決める前に何を読み、動かし、ライセンスできるのか、そして今後 2 年間、誰のコードとマージを続けることになるのか、という問いです。"
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/makerkit-alternative-for-engineers.webp
 imageAlt: "枠で囲まれた 9 つの正方形のグリッドと、2 項目にシアンのチェックが入ったチェックリストが並んでいます。"
 tags:
@@ -16,7 +16,7 @@ tags:
   - saas
 faq:
   - question: MakerKit の代替として最適なものは何ですか？
-    answer: "チームと課金が今すぐ必要なほとんどの購入者にとって、正直な答えは MakerKit そのもの、あるいはより多くの決済プロバイダーが欲しい場合は supastarter です。購入前に完成した本番アプリを読み、D1 を使う Cloudflare Workers にデプロイし、{languages, number} 言語に対応したコードを {coverageThreshold, number}% のカバレッジゲートで維持したいなら、SaaSy Land が代替になります。{generation, select, available {その CLI は現在、{initCommand} でそのプロジェクトを生成します。} other {プロジェクト生成は今後のリリースで提供予定で、現在の CLI ではライセンスを有効化できます。}}"
+    answer: "チームとシート単位の課金が今すぐ必要なほとんどの購入者にとって、正直な答えは MakerKit そのもの、あるいはより多くの決済プロバイダーが欲しい場合は supastarter です。購入前に完成した本番アプリを読み、D1 を使う Cloudflare Workers か自前のサーバーにデプロイし、{languages, number} 言語に対応したコードを {coverageThreshold, number}% のカバレッジゲートで維持したいなら、SaaSy Land が代替になります。{generation, select, available {その CLI は現在、{initCommand} でそのプロジェクトを生成します。} other {プロジェクト生成は今後のリリースで提供予定で、現在の CLI ではライセンスを有効化できます。}}"
   - question: MakerKit の価格はいくらですか？
     answer: "2026年11月17日時点で、MakerKit は Supabase、Drizzle、Prisma の各データレイヤーごとに Pro を $349、Teams を $649 としており、その日はどちらも 35% 引きの $226.85 と $421.85 で表示されていました。どちらも無期限アップデートとプロジェクト数無制限が付いた一回払いです。各ライセンスにはそのデータレイヤーの Next.js キットと TanStack Start キットが含まれ、Supabase のライセンスには React Router 版も加わります。"
   - question: MakerKit は買う価値がありますか？
@@ -34,7 +34,7 @@ faq:
   - question: MakerKit にはテストが含まれていますか？
     answer: "はい。TanStack Start キットは、ログイン、課金、メンバー、ロール、管理者による代理ログインといった主要なフローの E2E テストに Playwright を、パッケージ単位のユニットテストに Vitest を使っています。Supabase 版には pgTAP によるデータベーステストが加わります。ドキュメントには、リポジトリ全体のカバレッジスクリプトはないと記載されています。SaaSy Land の公開ソースは、ステートメント、分岐、関数、行のカバレッジが {coverageThreshold, number}% を下回るとマージを失敗させます。"
   - question: MakerKit は Cloudflare Workers にデプロイできますか？
-    answer: "TanStack Start の Drizzle 版と Prisma 版は Node サーバーをビルドし、Railway と Docker をドキュメントに記載しています。Supabase 版には Cloudflare のガイドがあります。MakerKit は別の Cloudflare キットも発表しており、2026年11月17日時点では近日公開と表示され、Drizzle キットとは別に販売されます。SaaSy Land のサイトは現在、D1 を使う Cloudflare Worker 上で動いており、{generation, select, available {その CLI は同じターゲット向けのプロジェクトを生成します。} other {今後のリリースで提供予定のプロジェクト生成も、同じターゲットから始まります。}}"
+    answer: "TanStack Start の Drizzle 版と Prisma 版は Node サーバーをビルドし、Railway と Docker をドキュメントに記載しています。Supabase 版には Cloudflare のガイドがあります。MakerKit は別の Cloudflare キットも発表しており、2026年11月17日時点では近日公開と表示され、Drizzle キットとは別に販売されます。SaaSy Land のサイトは現在、D1 を使う Cloudflare Worker 上で動いており、{generation, select, available {その CLI は同じターゲット向け、または Docker による自前のサーバー向けのプロジェクトを生成します。} other {今後のリリースで提供予定のプロジェクト生成も、同じターゲットから始まります。}}"
   - question: MakerKit のアップデートはどのように行われますか？
     answer: "MakerKit のプライベートリポジトリを git の upstream として追加し、その変更を自分のプロジェクトにマージします。MakerKit の CLI と MCP サーバーは、upstream のアップデートを取り込み、マージのコンフリクトの解決を手助けできます。アップデートは無期限に含まれます。カスタマイズすればするほど、マージのたびに求められる作業は増えます。これはこの方法でアップデートするすべてのキットに当てはまります。"
   - question: MakerKit から SaaSy Land に乗り換えるべきですか？
@@ -73,7 +73,7 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 
 ## MakerKit と SaaSy Land をひと目で比較
 
-最初にお伝えしておくと、SaaSy Land の CLI はベータ版です。お使いの端末でライセンスキーを有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。D1 を使う Cloudflare Workers 上の React と TanStack Start で、Better Auth 付きかログインなしです。SaaSy Land の列には、このサイトの公開ソースで現在動いているものと、生成されるプロジェクト向けに提供予定のものを示しています。
+最初にお伝えしておくと、SaaSy Land の CLI はベータ版です。お使いの端末でライセンスキーを有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上の React と TanStack Start で、SQLite には Drizzle か Prisma ORM を使い、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列には、このサイトの公開ソースで現在動いているものと、生成されるプロジェクト向けに提供予定のものを示しています。
 
 | 観点                     | MakerKit（TanStack Start キット）                                                             | SaaSy Land                                                                                                                                                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,11 +81,11 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 | 受け取るもの             | プライベートな GitHub リポジトリ（Turborepo のモノレポ）への招待                              | CLI とライセンスキー、そして CLI がリポジトリに生成するソース                                                                                                                                                             |
 | 購入前に読めるもの       | MakerKit Lite（MIT）。課金、チーム、管理画面はなし                                            | このサイトの完全なソース（MIT）。認証、管理画面、Polar の課金を含む                                                                                                                                                       |
 | フレームワーク           | TanStack Start、React 19、Vite、Nitro。同じライセンスで Next.js も                            | TanStack Start、React <RepositoryFact name="reactMajor" />、Vite+。React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定 |
-| 実行環境                 | Node ホスト（Railway と Docker のガイドあり）。Cloudflare キットを発表済み                    | D1、KV、R2 を使う Cloudflare Workers。Vercel とセルフホスティングは提供予定                                                                                                                                               |
-| データベース             | Drizzle、Prisma 7、または Supabase を使う PostgreSQL                                          | Drizzle を使う D1 上の SQLite。Postgres と Prisma は提供予定                                                                                                                                                              |
+| 実行環境                 | Node ホスト（Railway と Docker のガイドあり）。Cloudflare キットを発表済み                    | D1、KV、R2 を使う Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                                                                                                                               |
+| データベース             | Drizzle、Prisma 7、または Supabase を使う PostgreSQL                                          | D1 上またはファイルの SQLite と、Drizzle か Prisma ORM。Postgres は提供予定                                                                                                                                               |
 | 認証                     | Better Auth または Supabase Auth：パスワード、マジックリンク、パスキー、OAuth、MFA            | Better Auth：パスワード、GitHub と Google でのログイン、バックアップコード付きの二段階認証、ロール                                                                                                                        |
 | チーム                   | 個人アカウントとチームアカウント、招待、ロールベースのアクセス制御                            | シングルテナント。マルチテナンシーは提供予定                                                                                                                                                                              |
-| 課金                     | Stripe または Polar。Supabase 版は Stripe。シート単位の課金と従量課金                         | このサイトは Polar で稼働。2026年11月22日時点で CLI は課金を生成していなかった                                                                                                                                            |
+| 課金                     | Stripe または Polar。Supabase 版は Stripe。シート単位の課金と従量課金                         | Polar または Stripe。チェックアウト、カスタマーポータル、請求書、Webhook                                                                                                                                                  |
 | 対応言語                 | use-intl、デフォルトで有効なのは英語                                                          | use-intl、<RepositoryFact name="languages" /> 言語、CI でチェック                                                                                                                                                         |
 | テスト                   | Playwright の E2E テストとパッケージごとの Vitest。リポジトリ全体のカバレッジスクリプトはなし | <RepositoryFact name="testFiles" /> 個のテストファイルにかかる <RepositoryFact name="coverageThreshold" />% のゲートと、<RepositoryFact name="e2eSpecs" /> 個の Playwright スペック                                       |
 | コーディングエージェント | `AGENTS.md`、Claude Code スキル、MCP サーバー                                                 | `AGENTS.md` と、バージョンを固定したベンダースキル                                                                                                                                                                        |
@@ -100,7 +100,7 @@ MakerKit を値札の付いたテンプレートにすぎないと言う人は�
 
 MakerKit の有料キットはプライベートな GitHub リポジトリにあります。購入手続きの後に招待され、ライセンスは、コードをオープンソースライセンスで公開することや、「publicly available in any form」（いかなる形でも一般に公開）することを禁じています。購入前には、ドキュメントを読み、デモを試し、**MakerKit Lite** をクローンできます。MakerKit Lite は無料で MIT ライセンスであり、「the same Turborepo structure and conventions as the paid kits, without billing, teams, or the admin panel」（有料キットと同じ Turborepo の構成と規約を持ち、課金、チーム、管理画面はない）とされています。コードの規約を知るためのサンプルとしては妥当です。ただし、それはお金を払う対象のコードではなく、MakerKit はソースコードの購入では返金に応じていないので、判断の材料はそのサンプルになります。
 
-SaaSy Land の CLI とそのテンプレートもプロプライエタリです。公開されているのはそれ以外のすべてです。saasyland.com のソースは MIT ライセンスで公開されており、縮小版ではなくアプリケーション全体です。Cloudflare Worker 上の TanStack Start、Drizzle 経由の D1、二段階認証付きの Better Auth、管理画面、顧客ワークスペース、Polar の決済画面と Webhook、ライセンス API、Resend 経由の React Email、<RepositoryFact name="languages" /> 言語のドキュメント、そしてカバレッジゲートを支えるテストです。CLI は同じコードからプロジェクトを生成します。現在生成するのは、プラットフォーム、ログイン、管理画面のダッシュボード・ユーザー・設定、顧客ワークスペースの概要と設定、メール、そしてドキュメントとブログです。Polar の決済画面、Webhook、ワークスペースのライセンスページは、CLI に課金が加わるときに提供されます。そのすべてを読み、動かし、その中で作業したいかどうかを判断できます。購入後にライセンスを使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。
+SaaSy Land の CLI とそのテンプレートもプロプライエタリです。公開されているのはそれ以外のすべてです。saasyland.com のソースは MIT ライセンスで公開されており、縮小版ではなくアプリケーション全体です。Cloudflare Worker 上の TanStack Start、Drizzle 経由の D1、二段階認証付きの Better Auth、管理画面、顧客ワークスペース、Polar の決済画面と Webhook、ライセンス API、Resend 経由の React Email、<RepositoryFact name="languages" /> 言語のドキュメント、そしてカバレッジゲートを支えるテストです。CLI は同じコードからプロジェクトを生成します。現在生成するのは、プラットフォーム、ログイン、管理画面のダッシュボード・ユーザー・設定、顧客ワークスペースの概要と設定、メール、そしてドキュメントとブログです。課金を選ぶと、Polar か Stripe による決済画面とカスタマーポータル、注文ごとの請求書を表示する課金ページ、Webhook、そして管理画面の商品、注文、顧客が加わります。そのすべてを読み、動かし、その中で作業したいかどうかを判断できます。購入後にライセンスを使っていなければ、<RepositoryFact name="refundWithdrawalDays" unit="day" />以内に全額返金を受けられます。
 
 依存関係を採用する前にソースを読むタイプのエンジニアにとって、これはスターターキットの別の買い方です。
 
@@ -137,7 +137,7 @@ MakerKit の TanStack Start キットは「Playwright for E2E tests in apps/e2e;
 
 MakerKit の TanStack Start キットは「builds a server bundle (via Vite + Nitro) that you run with Node」（Vite と Nitro でサーバーバンドルをビルドし、それを Node で実行する）もので、Drizzle 版と Prisma 版には Railway と Docker のガイド、Supabase 版には Vercel、Cloudflare、VPS のガイドがあります。MakerKit はさらに、Void、React、Vite+、Better Auth、Postgres 上の Drizzle による Cloudflare キットを発表しており、Drizzle キットとは別に販売され、確認した日には「Coming soon」（近日公開）と表示されていました。
 
-SaaSy Land は現在、Cloudflare Workers 向けに作られています。このサイトは、データベースに D1、その隣に KV と R2 を使う Worker 上で動いており、CLI が生成するプロジェクトも同じプラットフォームを対象にしています。用意したりパッチを当てたりするサーバーはなく、データモデルは最初のマイグレーションから D1 上の SQLite 向けに書かれています。ホスティングがすでに決まっていて、それが Node ホストなら、MakerKit のほうが合っています。Cloudflare なら、SaaSy Land は後から適応させたものではなく、そのために作られています。このサイトでの使い方は [Cloudflare Workers のドキュメント](/docs/integrations/cloudflare-workers)で説明しています。
+SaaSy Land はまず Cloudflare Workers 向けに作られています。このサイトは、データベースに D1、その隣に KV と R2 を使う Worker 上で動いており、CLI が生成するプロジェクトもデフォルトで同じプラットフォームを対象にしているので、用意したりパッチを当てたりするサーバーはありません。`--deploy self` を指定すると、CLI は同じプロジェクトを自前のサーバー向けに書き出します。distroless の Docker イメージで動く Node.js サーバー、ボリューム上の SQLite ファイルに置くデータベース、自動 HTTPS 付きの Caddy の背後で動く `docker compose` です。どちらの場合も、データモデルは最初のマイグレーションから SQLite 向けに書かれています。ホスティングがすでに決まっていて、それが PostgreSQL を使う Node ホストなら、MakerKit のほうが合っています。Cloudflare なら、SaaSy Land は後から適応させたものではなく、そのために作られています。このサイトでの使い方は [Cloudflare Workers のドキュメント](/docs/integrations/cloudflare-workers)で説明しています。
 
 ## 対応言語
 
@@ -153,13 +153,13 @@ SaaSy Land の CLI は、別の方式のために `update` コマンドを用意
 
 ## MakerKit を買うべき人
 
-最初のリリースにチーム、ロール、シート単位の課金が必要なら、MakerKit を買ってください。MakerKit には現在それがあり、SaaSy Land にはありません。行レベルセキュリティと pgTAP のテスト付きの Supabase、あるいは 1 つのライセンスで Next.js と TanStack Start を使いたい場合も、買ってください。Node ホストにデプロイする場合、このカテゴリで最も充実したドキュメントが欲しい場合、Discord で作者に直接連絡できることにお金を払う価値がある場合も同様です。そして、今週始める必要があるなら買ってください。そのキットは今日から使えます。
+最初のリリースにチーム、ロール、シート単位の課金が必要なら、MakerKit を買ってください。MakerKit には現在それがあり、SaaSy Land にはありません。行レベルセキュリティと pgTAP のテスト付きの Supabase、あるいは 1 つのライセンスで Next.js と TanStack Start を使いたい場合も、買ってください。PostgreSQL を使う Node ホストにデプロイする場合、このカテゴリで最も充実したドキュメントが欲しい場合、Discord で作者に直接連絡できることにお金を払う価値がある場合も同様です。そして、今週始める必要があるなら買ってください。そのキットは今日から使えます。
 
 フルタイムで取り組む人がメンテナンスしている良い製品であり、選んで恥ずかしい思いをすることはありません。
 
 ## 代わりに SaaSy Land を検討すべき人
 
-決める前に本番アプリの完全なソースを読み、使う前に気が変わったら返金を受けたいなら、SaaSy Land を検討してください。D1 を使う Cloudflare Workers がターゲットである場合。<RepositoryFact name="coverageThreshold" />% のカバレッジゲートと <RepositoryFact name="languages" /> 言語を、プロジェクトの出発点にしたい場合。開発者数ではなく端末数で数えるライセンスのほうがチームに合っている場合、あるいはクライアント向けに開発していて、クライアントがそれぞれ自分のライセンスを必要としないほうがよい場合。
+決める前に本番アプリの完全なソースを読み、使う前に気が変わったら返金を受けたいなら、SaaSy Land を検討してください。D1 を使う Cloudflare Workers、または Docker と SQLite による自前のサーバーがターゲットである場合。<RepositoryFact name="coverageThreshold" />% のカバレッジゲートと <RepositoryFact name="languages" /> 言語を、プロジェクトの出発点にしたい場合。開発者数ではなく端末数で数えるライセンスのほうがチームに合っている場合、あるいはクライアント向けに開発していて、クライアントがそれぞれ自分のライセンスを必要としないほうがよい場合。
 
 そして、現在の姿を理解したうえで検討してください。コンフィギュレーターで選択できるオプションを生成するベータ版 CLI のライセンスと、今すぐ読める MIT のコードベースです。現在動作するものは [CLI のドキュメント](/docs/cli)に、その後に続くものは[ロードマップ](/docs/project/roadmap)に記載しています。
 
@@ -187,7 +187,7 @@ SaaSy Land の CLI は、別の方式のために `update` コマンドを用意
 
 <Callout title="お金を払う前に読んでください">
 
-[ドキュメント](/docs)は公開されており、ホームページの[コンフィギュレーター](/#cli)では、CLI が現在書き出すスタックを確認できます。それらを読んでから、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものと提供予定のものが示されています。課金とその他のオプションの提供開始を知りたい場合は、このページの下部にある開発日誌に登録してください。
+[ドキュメント](/docs)は公開されており、ホームページの[コンフィギュレーター](/#cli)では、CLI が現在書き出すスタックを確認できます。それらを読んでから、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものと提供予定のものが示されています。その他のオプションの提供開始を知りたい場合は、このページの下部にある開発日誌に登録してください。
 
 </Callout>
 

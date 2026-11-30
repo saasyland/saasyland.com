@@ -6,7 +6,7 @@ metaDescription: "How to stop documentation drift when AI agents write your docs
 excerpt: "A number typed into a page is a copy of something the code knows, and every copy drifts. With agents writing docs, posts and translations, it drifts in every language at once. This guide sorts every kind of statement on a site by where its truth lives, and shows the build step, components, checks and statuses that keep saasyland.com from claiming anything the code does not."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "One cyan square feeds five rows of white squares through branching lines: every number on the site drawn from a single source."
 tags:
@@ -264,7 +264,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-When `CLI_GENERATION` flipped, billing stayed under **Arriving**, because no template generated billing yet (#233). Nobody had to remember that billing was an exception; a release of the templates that generates billing will move it.
+When `CLI_GENERATION` flipped, billing stayed under **Arriving**, because no template generated billing yet (#233). Nobody had to remember that billing was an exception, or to move it later: 0.1.0-beta.6, the first release whose templates generate billing, moved it to **Available now** without anyone editing a page.
 
 ### Write sentences that refer to the source
 
@@ -278,7 +278,7 @@ Marketing numbers are often derived: hours saved, money saved, time to first dep
 2. **Round against your own claim**, and cap the headline so it cannot grow on its own when a row is added.
 3. **Publish the rows** wherever the headline appears in long form.
 
-Our "head start" claim, the hours of senior work a generated project saves, follows all three since #184. `HEAD_START_ROWS` in `src/data/head-start.ts` lists each part of the default project the templates generate, the template layer it ships in, and a low and a high estimate of the hours it would take by hand. Billing, organisations, tenancy and sample commerce have no row, because no template generates them yet. The rows add up to <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" /> hours today, and the headline takes the low end:
+Our "head start" claim, the hours of senior work a generated project saves, follows all three since #184. `HEAD_START_ROWS` in `src/data/head-start.ts` lists each part of the default project the templates generate, the template layer it ships in, and a low and a high estimate of the hours it would take by hand. Billing has had a row since the templates began to generate it, in the layers `billing.any` and `billing.polar`, because the default project takes Polar. Organisations, tenancy and sample commerce have no row, because no template generates them yet. The rows add up to <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" /> hours today, and the headline takes the low end:
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

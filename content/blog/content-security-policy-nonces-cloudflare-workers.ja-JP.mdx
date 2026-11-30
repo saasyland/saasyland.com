@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers で nonce を使う厳格な Content Securi
 excerpt: "Content Security Policy が挿入されたスクリプトを止められるのは、自分のスクリプトが正当なものだと証明できる場合だけで、ウェブ上のポリシーのほとんどはそれができません。このガイドでは、nonce を使った厳格なポリシーの仕組み、nonce とハッシュの選び方、フレームワーク、静的なページ、サードパーティのスクリプトへの nonce の受け渡し、導入とテストの方法、そしてポリシーを知らないうちに無効にしてしまうミスを、Cloudflare Workers 上の saasyland.com のポリシーを支えるコード、インシデント、テストとともに説明します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "グレーの正方形が 2 列に並び、それぞれが列の先頭にある白い正方形と同じシアンの印を持っています。印のない正方形が 1 つだけ、×印で消されています。"
 tags:
@@ -499,7 +499,7 @@ Content-Security-Policy: script-src 'nonce-{RANDOM}' 'strict-dynamic' 'unsafe-in
 
 このポリシーはスクリプトのためのものです。スタイル、画像、フォント、接続は制限せず、Trusted Types もなく、訪問者のブラウザーから違反のレポートを収集しないので、テストスイートが到達しない違反は気づかれないままになります。最も役に立つ次の一歩はレポートのエンドポイントで、その次が Trusted Types です。どちらも[セキュリティ](/docs/features/security)のページで未実装として管理しています。
 
-SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タグで公開されています。ライセンスを有効化し、コンフィギュレーターが現在選べるようにしているスタック、つまり Cloudflare Workers 上の React と TanStack Start を書き出します。ほかのフレームワークは[ロードマップ](/docs/project/roadmap)に載っています。現在書き出せるオプションと提供予定のオプションは[コンフィギュレーター](/#cli)で確認できます。ここで説明したポリシー、リライター、テストは MIT ライセンスで公開されています。
+SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タグで公開されています。ライセンスを有効化し、コンフィギュレーターが現在選べるようにしているスタック、つまり Cloudflare Workers または自前のサーバー上の React と TanStack Start を書き出します。ほかのフレームワークは[ロードマップ](/docs/project/roadmap)に載っています。現在書き出せるオプションと提供予定のオプションは[コンフィギュレーター](/#cli)で確認できます。ここで説明したポリシー、リライター、テストは MIT ライセンスで公開されています。
 
 ## 関連記事
 

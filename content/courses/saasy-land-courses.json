@@ -20,7 +20,7 @@
                 "ja-JP": "完成するアプリケーション、空のフォルダから本番運用までの道のり、始める前に用意するもの。",
                 "pl-PL": "Gotowa aplikacja, droga od pustego folderu do produkcji i to, czego potrzebujesz przed startem.",
                 "pt-BR": "A aplicação pronta, o caminho da pasta vazia à produção e o que você precisa ter antes de começar.",
-                "uk-UA": "Готовий застосунок, шлях від порожньої папки до продакшну і що вам потрібно перед початком."
+                "uk-UA": "Готовий застосунок, шлях від порожньої теки до продакшну й те, що потрібно мати перед початком."
               },
               "title": {
                 "de-DE": "Was du baust und wie dieser Kurs funktioniert",
@@ -31,7 +31,7 @@
                 "ja-JP": "このコースで作るものと進め方",
                 "pl-PL": "Co zbudujesz i jak działa ten kurs",
                 "pt-BR": "O que você vai construir e como este curso funciona",
-                "uk-UA": "Що ви створите і як влаштовано цей курс"
+                "uk-UA": "Що ви створите й як влаштовано цей курс"
               }
             },
             {
@@ -50,7 +50,7 @@
                 "ja-JP": "saasylandをインストールし、端末とCIでライセンスを有効化して、有効化枠を管理します。",
                 "pl-PL": "Zainstaluj saasyland, aktywuj licencję na urządzeniu i w CI oraz zarządzaj miejscami aktywacji.",
                 "pt-BR": "Instale a CLI saasyland, ative sua licença em uma máquina e na CI e gerencie as máquinas em uso.",
-                "uk-UA": "Встановіть saasyland, активуйте ліцензію на пристрої та в CI і керуйте слотами пристроїв."
+                "uk-UA": "Встановіть saasyland, активуйте ліцензію на своєму пристрої та в CI і керуйте місцями активації."
               },
               "title": {
                 "de-DE": "Die CLI installieren und deine Lizenz aktivieren",
@@ -80,7 +80,7 @@
                 "ja-JP": "質問にコンフィギュレーターかフラグで答え、認証ありかなしかを選んでプロジェクトを生成します。",
                 "pl-PL": "Odpowiedz na pytania w konfiguratorze albo flagami i wygeneruj projekt z uwierzytelnianiem lub bez niego.",
                 "pt-BR": "Responda às perguntas pelo configurador ou por flags e gere um projeto com ou sem autenticação.",
-                "uk-UA": "Відповідайте на запитання в конфігураторі або прапорцями й згенеруйте проєкт з автентифікацією чи без неї."
+                "uk-UA": "Дайте відповіді на запитання в конфігураторі або за допомогою прапорців і згенеруйте проєкт з автентифікацією чи без неї."
               },
               "title": {
                 "de-DE": "saasyland init: Wähle deinen Stack",
@@ -126,7 +126,7 @@
                 "ja-JP": "フォルダ構成と、コードの種類ごとの置き場所。",
                 "pl-PL": "Foldery i miejsce każdego rodzaju kodu.",
                 "pt-BR": "As pastas e onde fica cada tipo de código.",
-                "uk-UA": "Папки й місце для коду кожного виду."
+                "uk-UA": "Структура тек і де лежить код кожного типу."
               },
               "title": {
                 "de-DE": "Ein Rundgang durch das generierte Projekt",
@@ -156,7 +156,7 @@
                 "ja-JP": "環境ごとに1つの.envを置き、どの値がシークレットなのかとその理由を説明します。",
                 "pl-PL": "Jeden plik .env na środowisko, które wartości są sekretami i dlaczego.",
                 "pt-BR": "Um .env por ambiente, quais valores são segredos e por quê.",
-                "uk-UA": "Один .env на кожне середовище, які значення є секретами й чому."
+                "uk-UA": "Окремий .env для кожного середовища: які значення секретні й чому."
               },
               "title": {
                 "de-DE": "Umgebungsdateien und Secrets",
@@ -377,7 +377,7 @@
             "ja-JP": "カスタマイズ",
             "pl-PL": "Dopasuj do siebie",
             "pt-BR": "Deixe com a sua cara",
-            "uk-UA": "Зробіть його своїм"
+            "uk-UA": "Налаштування під себе"
           }
         },
         {
@@ -428,7 +428,7 @@
                 "ja-JP": "環境ごとのOAuthクライアント、同意画面、ブランドの確認。",
                 "pl-PL": "Osobny klient OAuth dla każdego środowiska, ekrany zgody i weryfikacja marki.",
                 "pt-BR": "Clientes OAuth por ambiente, telas de consentimento e verificação da marca.",
-                "uk-UA": "Клієнти OAuth для кожного середовища, екрани згоди й верифікація брендингу."
+                "uk-UA": "Окремі клієнти OAuth для кожного середовища, екрани згоди й перевірка бренду."
               },
               "title": {
                 "de-DE": "Anmeldung mit Google und GitHub, richtig umgesetzt",
@@ -439,7 +439,7 @@
                 "ja-JP": "GoogleとGitHubでのログインを正しく実装する",
                 "pl-PL": "Logowanie przez Google i GitHub, zrobione porządnie",
                 "pt-BR": "Login com Google e GitHub, do jeito certo",
-                "uk-UA": "Вхід через Google і GitHub як слід"
+                "uk-UA": "Вхід через Google і GitHub, налаштований як слід"
               }
             },
             {
@@ -458,7 +458,7 @@
                 "ja-JP": "TOTP、バックアップコード、デバイスごとのログアウト。",
                 "pl-PL": "TOTP, kody zapasowe i unieważnianie sesji.",
                 "pt-BR": "TOTP, códigos de backup e encerramento de sessões.",
-                "uk-UA": "TOTP, резервні коди та відкликання сесій."
+                "uk-UA": "TOTP, резервні коди та завершення сесій."
               },
               "title": {
                 "de-DE": "Zwei-Faktor-Authentifizierung und Sitzungen",
@@ -488,7 +488,7 @@
                 "ja-JP": "権限と、自分のデータで動く管理画面。",
                 "pl-PL": "Uprawnienia i panel administracyjny na Twoich własnych danych.",
                 "pt-BR": "Permissões e o painel administrativo com os seus próprios dados.",
-                "uk-UA": "Дозволи й адмінпанель на ваших власних даних."
+                "uk-UA": "Дозволи й адмінпанель, що працює з вашими власними даними."
               },
               "title": {
                 "de-DE": "Dein Adminbereich: Rollen, Benutzer, Identitätswechsel",
@@ -513,7 +513,7 @@
             "ja-JP": "アカウントとメール",
             "pl-PL": "Konta i e-mail",
             "pt-BR": "Contas e e-mail",
-            "uk-UA": "Акаунти та пошта"
+            "uk-UA": "Облікові записи й пошта"
           }
         },
         {
@@ -545,7 +545,7 @@
                 "ja-JP": "アカウント、D1、KV、R2",
                 "pl-PL": "Konto, D1, KV i R2",
                 "pt-BR": "Conta, D1, KV e R2",
-                "uk-UA": "Акаунт, D1, KV і R2"
+                "uk-UA": "Обліковий запис, D1, KV і R2"
               }
             },
             {
@@ -858,12 +858,12 @@
           "Lançar com seu próprio domínio, e-mails que chegam à caixa de entrada e um checklist"
         ],
         "uk-UA": [
-          "Генерувати проєкт зі стеком, який ви оберете",
+          "Генерувати проєкт на обраному вами стеку",
           "Запускати його локально з базою даних, перевірками й тестами",
-          "Зробити його своїм: бренд, тексти, мови та юридичні сторінки",
-          "Налаштувати реєстрацію, вхід через Google і GitHub, двофакторну автентифікацію та адмінпанель",
-          "Розгортати preview і продакшн у Cloudflare з GitHub Actions",
-          "Запуститися з власним доменом, надійною доставкою пошти й чеклістом"
+          "Підлаштовувати його під себе: бренд, тексти, мови та юридичні сторінки",
+          "Налаштовувати реєстрацію, вхід через Google і GitHub, двофакторну автентифікацію та адмінпанель",
+          "Розгортати preview-версії й продакшн у Cloudflare через GitHub Actions",
+          "Запускати продукт на власному домені, з надійною доставкою пошти та за чеклістом"
         ]
       },
       "prerequisites": {
@@ -908,8 +908,8 @@
           "Uma licença do SaaSy Land para a CLI"
         ],
         "uk-UA": [
-          "Впевнена робота з TypeScript і React",
-          "Акаунт GitHub і акаунт Cloudflare (безкоштовного тарифу достатньо)",
+          "Упевнене знання TypeScript і React",
+          "Облікові записи GitHub і Cloudflare (вистачить безкоштовного тарифу)",
           "Ліцензія SaaSy Land для CLI"
         ]
       },
@@ -924,7 +924,7 @@
         "ja-JP": "npx saasyland initから、独自ドメインで稼働するSaaSまで。アカウント、メール、管理画面、9言語対応、CI/CDを備えています。",
         "pl-PL": "Od npx saasyland init do działającego SaaS-a na Twojej własnej domenie, z kontami, e-mailem, panelem administracyjnym, 9 językami i CI/CD.",
         "pt-BR": "Do npx saasyland init a um SaaS no ar, no seu próprio domínio, com contas, e-mail, painel administrativo, 9 idiomas e CI/CD.",
-        "uk-UA": "Від npx saasyland init до SaaS, що працює на вашому власному домені, з акаунтами, поштою, адмінпанеллю, 9 мовами та CI/CD."
+        "uk-UA": "Від npx saasyland init до SaaS, що працює на вашому власному домені: облікові записи, пошта, адмінпанель, 9 мов і CI/CD."
       },
       "title": {
         "de-DE": "Vom leeren Ordner bis zur Produktion",
@@ -935,7 +935,7 @@
         "ja-JP": "空のフォルダから本番運用まで",
         "pl-PL": "Od pustego folderu do produkcji",
         "pt-BR": "Da pasta vazia à produção",
-        "uk-UA": "Від порожньої папки до продакшну"
+        "uk-UA": "Від порожньої теки до продакшну"
       }
     },
     {
@@ -958,7 +958,7 @@
                 "ja-JP": "レイヤー、モジュール、コード全体が従う数少ないルール。",
                 "pl-PL": "Warstwy, moduły i kilka zasad, którym podlega cały kod.",
                 "pt-BR": "As camadas, os módulos e as poucas regras que todo o código segue.",
-                "uk-UA": "Шари, модулі й кілька правил, яких дотримується все."
+                "uk-UA": "Шари, модулі й кілька правил, яким підпорядковано весь код."
               },
               "title": {
                 "de-DE": "Die Architektur in zehn Minuten",
@@ -1018,7 +1018,7 @@
                 "ja-JP": "各機能はリストに項目を1つ加えるだけで組み込まれるため、きれいに追加も削除もできます。",
                 "pl-PL": "Listy, do których funkcja dochodzi jednym wpisem, dzięki czemu czysto ją dodasz lub usuniesz.",
                 "pt-BR": "As listas em que uma funcionalidade entra com um único item, para você adicioná-la ou removê-la de forma limpa.",
-                "uk-UA": "Списки, до яких можливість додається одним записом, тож її можна чисто додати чи прибрати."
+                "uk-UA": "Списки, до яких можливість додається одним елементом, тож її можна додати чи прибрати, не залишивши слідів."
               },
               "title": {
                 "de-DE": "Optionale Features: wie sie sich einklinken und wieder entfernen lassen",
@@ -1075,7 +1075,7 @@
                 "ja-JP": "1つのモジュールに1つのテーブル",
                 "pl-PL": "Moduły to tabele",
                 "pt-BR": "Módulos são tabelas",
-                "uk-UA": "Модулі — це таблиці"
+                "uk-UA": "Модулі — це таблиці"
               }
             },
             {
@@ -1230,7 +1230,7 @@
                 "ja-JP": "ルートガードが認可にならない理由。",
                 "pl-PL": "Dlaczego strażnicy tras to nie autoryzacja.",
                 "pt-BR": "Por que guards de rota não são autorização.",
-                "uk-UA": "Чому guard-функції маршрутів — це не авторизація."
+                "uk-UA": "Чому функції захисту маршрутів — це не авторизація."
               },
               "title": {
                 "de-DE": "Middleware: authorized, withRequest, withRateLimit",
@@ -1317,7 +1317,7 @@
                 "ja-JP": "ルート、ローダー、スケルトン",
                 "pl-PL": "Trasy, loadery i szkielety",
                 "pt-BR": "Rotas, loaders e esqueletos",
-                "uk-UA": "Маршрути, loaders і скелетони"
+                "uk-UA": "Маршрути, loader-и й скелетони"
               }
             },
             {
@@ -1736,10 +1736,10 @@
           "Manter os testes em 100% de cobertura, a segurança rigorosa e o site rápido"
         ],
         "uk-UA": [
-          "Простежити один запит від Worker до бази даних і назад",
+          "Простежувати шлях запиту від Worker до бази даних і назад",
           "Додавати модуль так само, як побудовано решту коду",
-          "Захищати кожну серверну функцію правильним middleware і дозволами",
-          "Будувати сторінки, форми й таблиці за спільними шаблонами",
+          "Захищати кожну серверну функцію потрібним middleware і дозволами",
+          "Створювати сторінки, форми й таблиці за спільними шаблонами",
           "Працювати з дев’ятьма мовами, блогом, документацією та листами",
           "Тримати покриття тестами на 100%, безпеку надійною, а сайт швидким"
         ]
@@ -1811,7 +1811,7 @@
                 "ja-JP": "このリポジトリでエージェントが良いコードを書く理由",
                 "pl-PL": "Dlaczego agenty piszą tu dobry kod",
                 "pt-BR": "Por que os agentes escrevem bom código aqui",
-                "uk-UA": "Чому агенти пишуть тут хороший код"
+                "uk-UA": "Чому тут агенти пишуть хороший код"
               }
             },
             {
@@ -1860,7 +1860,7 @@
                 "ja-JP": "作業範囲、コンテキスト、提出を求める証拠。",
                 "pl-PL": "Zakres, kontekst i dowody, których żądasz.",
                 "pt-BR": "Escopo, contexto e as evidências que você pede.",
-                "uk-UA": "Обсяг, контекст і докази, яких ви вимагаєте."
+                "uk-UA": "Межі завдання, контекст і докази, яких ви вимагаєте."
               },
               "title": {
                 "de-DE": "Einen Agenten briefen wie ein Senior-Entwickler",
@@ -1871,7 +1871,7 @@
                 "ja-JP": "シニアエンジニアのようにエージェントへの指示書を書く",
                 "pl-PL": "Zlecanie zadań agentowi jak doświadczony inżynier",
                 "pt-BR": "Escrever o briefing de um agente como um engenheiro sênior",
-                "uk-UA": "Постановка завдання агенту, як це робить досвідчений інженер"
+                "uk-UA": "Постановка завдання агентові на рівні досвідченого інженера"
               }
             },
             {
@@ -2081,7 +2081,7 @@
                 "ja-JP": "実際の機能を指示書からマージまで追う",
                 "pl-PL": "Prawdziwa funkcja od zlecenia do scalenia",
                 "pt-BR": "Uma funcionalidade real, do briefing ao merge",
-                "uk-UA": "Реальна функціональність від постановки завдання до злиття"
+                "uk-UA": "Справжня функціональність від постановки завдання до злиття"
               }
             }
           ],
@@ -2169,9 +2169,9 @@
         ],
         "uk-UA": [
           "Писати правила, яких агенти дотримуються, а не промпти, які вони забувають",
-          "Ставити агенту завдання з чітким обсягом, контекстом і критеріями готовності",
+          "Ставити агентові завдання з чіткими межами, контекстом і критеріями готовності",
           "Запускати кілька агентів паралельно без конфліктів",
-          "Доручити CI відхиляти погану роботу ще до того, як ви її прочитаєте",
+          "Доручати CI відсіювати погану роботу ще до того, як ви її прочитаєте",
           "Перевіряти pull request від агентів на обхідні рішення, фіктивні тести й перебільшення",
           "Підтримувати чисту історію й актуальну документацію"
         ]
@@ -2201,7 +2201,7 @@
         "ja-JP": "このコードベースは、コーディングエージェントを使ってシニアエンジニア並みの品質で作られました。その進め方と、同じやり方で開発する方法を解説します。",
         "pl-PL": "Jak ta baza kodu powstała z agentami kodującymi na poziomie seniora i jak pracować w ten sam sposób.",
         "pt-BR": "Como esta base de código foi construída com agentes de programação, com qualidade de nível sênior, e como trabalhar do mesmo jeito.",
-        "uk-UA": "Як цю кодову базу створено з агентами програмування на рівні досвідченого розробника і як працювати так само."
+        "uk-UA": "Як цю кодову базу створено за допомогою агентів програмування на рівні досвідченого розробника і як працювати так само."
       },
       "title": {
         "de-DE": "Entwickeln mit KI-Coding-Agenten",
@@ -2235,7 +2235,7 @@
                 "ja-JP": "作る範囲、テーブル、ページ。",
                 "pl-PL": "Zakres, tabele i strony.",
                 "pt-BR": "Escopo, tabelas e páginas.",
-                "uk-UA": "Обсяг, таблиці й сторінки."
+                "uk-UA": "Обсяг робіт, таблиці й сторінки."
               },
               "title": {
                 "de-DE": "Das Produkt und der Plan",
@@ -2521,7 +2521,7 @@
                 "ja-JP": "すべての分岐をテストし、利用の流れをPlaywrightで通しで確かめます。",
                 "pl-PL": "Każda gałąź kodu i scenariusz w Playwright.",
                 "pt-BR": "Cada ramificação do código e uma jornada no Playwright.",
-                "uk-UA": "Кожна гілка коду й шлях користувача в Playwright."
+                "uk-UA": "Кожна гілка коду й сценарій користувача в Playwright."
               },
               "title": {
                 "de-DE": "Tests bis 100 % und eine E2E-Journey",
@@ -2532,7 +2532,7 @@
                 "ja-JP": "カバレッジ100%のテストとE2Eジャーニー",
                 "pl-PL": "100% pokrycia testami i scenariusz e2e",
                 "pt-BR": "Testes com 100% de cobertura e uma jornada e2e",
-                "uk-UA": "Тести до 100% і e2e-сценарій користувача"
+                "uk-UA": "Покриття до 100% і e2e-сценарій користувача"
               }
             },
             {
@@ -2551,7 +2551,7 @@
                 "ja-JP": "きちんとリリースするために。",
                 "pl-PL": "Wydanie zrobione jak należy.",
                 "pt-BR": "Lançar do jeito certo.",
-                "uk-UA": "Випуск як слід."
+                "uk-UA": "Повноцінний випуск."
               },
               "title": {
                 "de-DE": "Dokumentation und Changelog",
@@ -2679,12 +2679,12 @@
           "Lançar o quadro traduzido, testado e documentado"
         ],
         "uk-UA": [
-          "Спроєктувати три таблиці та їхні сценарії використання",
-          "Побудувати публічну сторінку з loader і скелетоном",
-          "Додати форми, оптимістичні голоси й обмеження частоти запитів",
+          "Проєктувати три таблиці та їхні сценарії використання",
+          "Створювати публічну сторінку з loader і скелетоном",
+          "Додавати форми, голосування з оптимістичним оновленням і обмеження частоти запитів",
           "Модерувати вміст в адмінпанелі за допомогою DataGrid",
           "Надсилати сповіщення й щотижневий дайджест",
-          "Випустити продукт перекладеним, протестованим і задокументованим"
+          "Випускати продукт із перекладами, тестами й документацією"
         ]
       },
       "prerequisites": {
@@ -2709,7 +2709,7 @@
         "ja-JP": "キットを土台に、本物のプロダクトを最初から最後まで作ります。公開ボード、投票、コメント、ロードマップ、メールのダイジェスト、管理画面でのモデレーション、9言語対応、カバレッジ100%のテストまで扱います。",
         "pl-PL": "Prawdziwy produkt na zestawie startowym, od początku do końca: publiczna tablica, głosy, komentarze, plan rozwoju, podsumowania e-mailem, moderacja w panelu administracyjnym, 9 języków i 100% pokrycia testami.",
         "pt-BR": "Um produto real sobre o kit, de ponta a ponta: quadro público, votos, comentários, roadmap, resumos por e-mail, moderação no painel administrativo, 9 idiomas e testes com 100% de cobertura.",
-        "uk-UA": "Справжній продукт на основі набору від початку до кінця: публічна дошка, голоси, коментарі, дорожня карта, дайджести поштою, модерація в адмінпанелі, 9 мов і 100% тестів."
+        "uk-UA": "Справжній продукт на основі стартового набору, від початку до кінця: публічна дошка, голосування, коментарі, дорожня карта, дайджести електронною поштою, модерація в адмінпанелі, 9 мов і 100% покриття тестами."
       },
       "title": {
         "de-DE": "Ein Feedback-Board bauen",
@@ -2743,7 +2743,7 @@
                 "ja-JP": "VAT、インボイス、誰が誰に販売するのか。",
                 "pl-PL": "VAT, faktury i to, kto komu sprzedaje.",
                 "pt-BR": "IVA, faturas e quem vende para quem.",
-                "uk-UA": "ПДВ, рахунки й хто кому продає."
+                "uk-UA": "ПДВ, рахунки-фактури й хто кому продає."
               },
               "title": {
                 "de-DE": "Merchant of Record: warum Polar",
@@ -2814,7 +2814,7 @@
                 "ja-JP": "再試行に耐える決済処理とWebhook",
                 "pl-PL": "Strona płatności i webhooki, które wytrzymują ponowienia",
                 "pt-BR": "Checkout e webhooks que resistem a novas tentativas",
-                "uk-UA": "Оформлення замовлення й вебхуки, які витримують повторні спроби"
+                "uk-UA": "Оформлення оплати й вебхуки, стійкі до повторних спроб"
               }
             },
             {
@@ -3051,12 +3051,12 @@
           "Manter um programa de afiliados que não tem como perder dinheiro com reembolsos"
         ],
         "uk-UA": [
-          "Обрати Merchant of Record і встановлювати ціни для кожного регіону",
-          "Будувати оформлення замовлення й вебхуки, які витримують повторні спроби",
+          "Обирати Merchant of Record і встановлювати регіональні ціни",
+          "Створювати оформлення оплати й вебхуки, стійкі до повторних спроб",
           "Видавати ліцензійні ключі з лімітами активацій",
           "Працювати з правом на відмову від договору в ЄС, поверненнями коштів і чарджбеками",
           "Публікувати юридичні сторінки, які відповідають тому, що робить код",
-          "Вести партнерську програму, яка не може втратити гроші на поверненнях коштів"
+          "Вести партнерську програму, яка не втрачає грошей через повернення коштів"
         ]
       },
       "prerequisites": {
@@ -3089,7 +3089,10 @@
           "Nenhum, para a parte conceitual",
           "O código público do saasyland.com, como implementação de referência, até a CLI passar a gerar a cobrança"
         ],
-        "uk-UA": ["Для концепцій — жодних", "Відкритий код saasyland.com як еталонна реалізація, доки не з’явиться генерація коду платежів"]
+        "uk-UA": [
+          "Для розуміння концепцій нічого не потрібно",
+          "Відкритий код saasyland.com як еталонна реалізація, доки не з’явиться генерація коду платежів"
+        ]
       },
       "slug": "selling-software-in-the-eu",
       "status": "published",
@@ -3102,7 +3105,7 @@
         "ja-JP": "saasyland.comで実際に構築した、法的な落とし穴のない決済、ライセンス、返金、アフィリエイト。",
         "pl-PL": "Płatności, licencje, zwroty i program partnerski bez prawnych niespodzianek, tak jak zbudowano je dla saasyland.com.",
         "pt-BR": "Pagamentos, licenças, reembolsos e afiliados sem surpresas jurídicas, do jeito que foram construídos no saasyland.com.",
-        "uk-UA": "Платежі, ліцензії, повернення коштів і партнерська програма без юридичних несподіванок — так, як це побудовано для saasyland.com."
+        "uk-UA": "Платежі, ліцензії, повернення коштів і партнерська програма без юридичних несподіванок — так, як це побудовано для saasyland.com."
       },
       "title": {
         "de-DE": "Software in der EU verkaufen",

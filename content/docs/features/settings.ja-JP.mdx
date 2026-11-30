@@ -1,6 +1,7 @@
 ---
 title: "設定"
 description: "/app/settings と /admin/settings の画面です。環境設定、ニュースレター、メールアドレス、パスワード、二段階認証、連携アカウント、セッション、アカウントの削除を扱います。"
+metaDescription: "/app/settings と /admin/settings の画面で、環境設定、ニュースレター、メール、パスワード、二段階認証、連携アカウント、セッション、アカウント削除を扱います。"
 ---
 
 `src/routes/app.settings.tsx` と `src/routes/admin.settings.tsx` は、`SETTINGS_TABS`（`src/data/auth.ts`）から **一般** と **セキュリティ** の 2 つのタブを表示します。タブは `tab` 検索パラメーターで表し、`settingsSearchSchema` が検証して、既定のタブのときはアドレスから省きます。そのため、OAuth のリンクは `?tab=security` に戻ってきます。カードは `src/presentation/components/custom/settings` にあり、`/app` と `/admin` のレイアウトが読み込む `auth.security` 名前空間を共有して、顧客と管理者の両方に使われます。最後に **アカウントを削除** があるのは、顧客の一般タブだけです。どちらのローダーもセッション一覧（`getActiveSessionsQuery`）とログイン方法（`listAccountsQuery`）をプリロードし、`/app/settings` はさらにニュースレターの購読状態をプリロードし、アカウント削除の案内の読み込みも実行します。

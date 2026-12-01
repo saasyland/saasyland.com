@@ -70,11 +70,13 @@ const t = useTranslations("pages.admin.courses.form")
 
 ## ノーブレークスペース [#no-break-spaces]
 
-区切り記号やダッシュが行頭に来ることはありません。また、フランス語は一部の句読点の前と引用符の内側にスペースを入れます。こうした記号の前のスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`src/lib/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙します。すべてのロケールで区切り記号 `·` とダッシュ `–`、`—` が対象で、フランス語ではさらにその句読点も対象です。`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
+区切り記号やダッシュが行頭に来ることはありません。また、フランス語は一部の句読点の前と引用符の内側にスペースを入れます。こうした記号の前のスペースはノーブレークスペース（U+00A0）でなければならず、そうでないと記号だけが次の行の先頭に送られることがあります。`src/lib/no-break-spaces.ts` の `NO_BREAK_SPACES` は、ロケールごとに前後へこのスペースを置く記号を列挙します。すべてのロケールで区切り記号 `·` とダッシュ `–`、`—` が対象で、フランス語ではさらにその句読点、ドイツ語、スペイン語、フランス語ではパーセント記号も対象です。`scripts/check-message-formats.ts` は、そこに通常のスペースか、サイトの書体 Geist にグリフがない狭いノーブレークスペース（U+202F）を置いたメッセージで失敗します。
 
 <RepositoryTable name="noBreakSpaces" columns={["ロケール", "前", "後"]} />
 
 数値は後ろの語と同じ行に、大文字の略語は ISO 20022 のように後ろの数値と同じ行に置きます。同じチェックは、テキスト中の数値、`{count, number}` のように数値として書式設定する引数、複数形の `#` の後ろに通常のスペースがある場合と、こうした略語と数値の間に通常のスペースがある場合に失敗します。そのため、数値を持つ引数は `{days, number}` のように数値として宣言します。
+
+パーセント記号の書き方は各ロケールの組版規則に従います。これは `Intl.NumberFormat` がそのロケールでパーセントを書く形でもあり、[Unicode CLDR](https://cldr.unicode.org/) のロケールデータに基づきます。ドイツ語、スペイン語、フランス語は数値と `%` の間にスペースを入れます。ドイツ語は [DIN 5008](https://www.dinmedia.de/de/norm/din-5008/318422674)、スペイン語はスペイン王立アカデミーの [Libro de estilo de la lengua española](https://www.rae.es/libro-estilo-lengua-espa%C3%B1ola/porcentajes)、フランス語は Lexique des règles typographiques en usage à l’Imprimerie nationale と [Office québécois de la langue française](https://vitrinelinguistique.oqlf.gouv.qc.ca/24566/la-typographie/espacement/contextes-exigeant-une-espace-insecable) に従います。このスペースで改行してはならないため、文面には `Intl.NumberFormat` と同じくノーブレークスペース（U+00A0）を書きます。組版では狭いノーブレークスペース（U+202F）もよく使われますが、Geist にはそのグリフがありません。英語、イタリア語、日本語、ポーランド語、ブラジルポルトガル語、ウクライナ語は `100%` のように数値の直後に記号を書きます。英語は [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/p/percent-percentage)、日本語は W3C の [Requirements for Japanese Text Layout](https://www.w3.org/TR/jlreq/#unbreakable_character_sequences)、ほかの 4 つは CLDR に従います。Unicode の改行アルゴリズムである [UAX #14](https://www.unicode.org/reports/tr14/#LB25) の規則 LB25 により、数値と直後の記号の間で行が分かれることはありません。`scripts/check-message-formats.ts` と `scripts/check-content.ts` は、これら 6 つのロケールで数値と `%` の間にスペースがあると失敗します。メッセージでは `{count, number}` のような引数や複数形の `#` の後ろも対象です。ドイツ語、スペイン語、フランス語では、表のほかの記号の前と同じく、`%` の前に通常のスペースか狭いスペースがあると失敗します。
 
 `scripts/check-content.ts` は、これらの記号のルールをすべてのドキュメントのページとブログ記事に適用します。対象はコードと表の区切り行を除く部分で、改行はページ上でスペースとして表示されるため、スペースとして扱います。数値のルールはメッセージだけが対象です。変更履歴のエントリーは、テキストを見直すまで対象外のため、これらの記号の前に通常のスペースが残っているものもあります。
 

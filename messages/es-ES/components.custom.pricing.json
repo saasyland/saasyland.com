@@ -23,7 +23,7 @@
         "source": "Código fuente de la aplicación generada, solo con los módulos que elijas",
         "providers": "Better Auth y Resend integrados",
         "billing": "Facturación integrada en la aplicación generada, con el proveedor que elijas",
-        "tests": "El conjunto completo de pruebas, con cobertura de código obligatoria del {coverageThreshold, number} %",
+        "tests": "El conjunto completo de pruebas, con cobertura de código obligatoria del {coverageThreshold, number} %",
         "projects": "Proyectos ilimitados, licencia comercial"
       }
     },

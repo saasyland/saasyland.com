@@ -5,11 +5,11 @@
   },
   "title": "Programma di affiliazione.",
   "lastUpdated": "Ultimo aggiornamento: 17 novembre 2026",
-  "description": "{program, select, available {Consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.} other {Quando il programma aprirà, consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.}} Clic, ordini, rimborsi e pagamenti sono registrati da Affonso, una piattaforma di affiliazione indipendente, così puoi verificare tu stesso ogni numero.",
+  "description": "{program, select, available {Consiglia SaaSy Land e guadagna il {commission, number}% di ogni vendita che porti.} other {Quando il programma aprirà, consiglia SaaSy Land e guadagna il {commission, number}% di ogni vendita che porti.}} Clic, ordini, rimborsi e pagamenti sono registrati da Affonso, una piattaforma di affiliazione indipendente, così puoi verificare tu stesso ogni numero.",
   "sections": {
     "commission": {
       "title": "Commissione.",
-      "body": "Guadagni il {commission}% di ogni ordine effettuato tramite il tuo link, con qualsiasi pacchetto di licenza. La commissione è calcolata sull’importo pagato dall’acquirente dopo eventuali sconti, compreso il prezzo regionale, e al netto di imposte sulle vendite o IVA."
+      "body": "Guadagni il {commission, number}% di ogni ordine effettuato tramite il tuo link, con qualsiasi pacchetto di licenza. La commissione è calcolata sull’importo pagato dall’acquirente dopo eventuali sconti, compreso il prezzo regionale, e al netto di imposte sulle vendite o IVA."
     },
     "attribution": {
       "title": "Come vengono registrati i referral.",

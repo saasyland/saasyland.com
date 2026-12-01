@@ -6,7 +6,7 @@
     },
     "tests": {
       "title": "Sabrás que funciona antes de integrarlo.",
-      "spec": "{coverageThreshold, number} % de cobertura de código"
+      "spec": "{coverageThreshold, number} % de cobertura de código"
     },
     "i18n": {
       "title": "Vende en {languages, number} idiomas sin reescribir nada.",

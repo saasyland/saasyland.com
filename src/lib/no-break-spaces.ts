@@ -9,13 +9,17 @@ export interface NoBreakSpaceMarks {
 
 export const SEPARATOR_MARKS = ["·", "–", "—"] as const
 
+export const PERCENT_SIGN = "%"
+
 const SEPARATORS_ONLY: NoBreakSpaceMarks = { after: [], before: SEPARATOR_MARKS }
 
+const SEPARATORS_AND_PERCENT: NoBreakSpaceMarks = { after: [], before: [...SEPARATOR_MARKS, PERCENT_SIGN] }
+
 export const NO_BREAK_SPACES = {
-  "de-DE": SEPARATORS_ONLY,
+  "de-DE": SEPARATORS_AND_PERCENT,
   "en-US": SEPARATORS_ONLY,
-  "es-ES": SEPARATORS_ONLY,
-  "fr-FR": { after: ["«"], before: [...SEPARATOR_MARKS, ";", ":", "!", "?", "»"] },
+  "es-ES": SEPARATORS_AND_PERCENT,
+  "fr-FR": { after: ["«"], before: [...SEPARATOR_MARKS, ";", ":", "!", "?", "»", PERCENT_SIGN] },
   "it-IT": SEPARATORS_ONLY,
   "ja-JP": SEPARATORS_ONLY,
   "pl-PL": SEPARATORS_ONLY,
@@ -23,14 +27,19 @@ export const NO_BREAK_SPACES = {
   "uk-UA": SEPARATORS_ONLY,
 } as const satisfies Record<SupportedLocale, NoBreakSpaceMarks>
 
-const OTHER_SPACES = [
-  { name: "U+0020", space: " " },
-  { name: "U+202F", space: "\u202F" },
-] as const
+const ORDINARY_SPACE = { name: "U+0020", space: " " } as const
+
+const NARROW_NO_BREAK_SPACE = { name: "U+202F", space: "\u202F" } as const
+
+const OTHER_SPACES = [ORDINARY_SPACE, NARROW_NO_BREAK_SPACE] as const
+
+const SPACES = [ORDINARY_SPACE, { name: "U+00A0", space: "\u00A0" }, NARROW_NO_BREAK_SPACE] as const
 
 const NUMBER_BEFORE_WORD = /(?<![\p{L}\p{N}\-.,:])\p{N}+(?:[.,:]\p{N}+)*[ \u202F]\p{L}+/gu
 
 const ABBREVIATION_BEFORE_NUMBER = /(?<![\p{L}\p{N}])\p{Lu}{2,}[ \u202F]\p{N}+/gu
+
+const SPACE_BEFORE_PERCENT = new RegExp(`(?<=\\p{N})[${SPACES.map(({ space }) => space).join("")}](?=${PERCENT_SIGN})`, "gu")
 
 const problem = ({ locale, mark, name, side }: { locale: SupportedLocale; mark: string; name: string; side: string }): string =>
   `puts ${name} ${side} “${mark}” where ${locale} needs a no-break space, U+00A0`
@@ -44,6 +53,20 @@ export const noBreakSpaceProblems = ({ locale, text }: { locale: SupportedLocale
 
   return OTHER_SPACES.flatMap(({ name, space }) =>
     placements.filter(({ sequence }) => text.includes(sequence(space))).map(({ mark, side }) => problem({ locale, mark, name, side })),
+  )
+}
+
+export const percentSpaceProblems = ({ locale, text }: { locale: SupportedLocale; text: string }): string[] => {
+  const { before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
+
+  if (before.includes(PERCENT_SIGN)) {
+    return []
+  }
+
+  return [...text.matchAll(SPACE_BEFORE_PERCENT)].flatMap(([found]) =>
+    SPACES.filter(({ space }) => space === found).map(
+      ({ name }) => `puts ${name} before “${PERCENT_SIGN}” where ${locale} writes it right after its number`,
+    ),
   )
 }
 

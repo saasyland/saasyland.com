@@ -278,6 +278,45 @@ describe("check-content no-break spaces", () => {
 
 const NO_BREAK_SPACE = "\u00A0"
 
+describe("check-content percent signs", () => {
+  const source = page("Coverage stays at 100%, and `100 %` stays as written.")
+
+  it.each([
+    {
+      label: "docs/example.de-DE.mdx",
+      locale: "de-DE",
+      problems: [],
+      prose: `Die Abdeckung bleibt bei 100${NO_BREAK_SPACE}%, und \`100 %\` bleibt, wie es ist.`,
+    },
+    {
+      label: "blog/example.es-ES.mdx",
+      locale: "es-ES",
+      problems: ["blog/example.es-ES.mdx puts U+0020 before “%” where es-ES needs a no-break space, U+00A0"],
+      prose: "La cobertura se queda en el 100\n%, y `100 %` queda tal cual.",
+    },
+    {
+      label: "docs/example.pl-PL.mdx",
+      locale: "pl-PL",
+      problems: [],
+      prose: "Pokrycie zostaje na poziomie 100%, a `100 %` zostaje bez zmian.",
+    },
+    {
+      label: "docs/example.pl-PL.mdx",
+      locale: "pl-PL",
+      problems: [
+        "docs/example.pl-PL.mdx puts U+0020 before “%” where pl-PL writes it right after its number",
+        "docs/example.pl-PL.mdx puts U+00A0 before “%” where pl-PL writes it right after its number",
+      ],
+      prose: `Pokrycie zostaje na poziomie 100 % albo 99${NO_BREAK_SPACE}%, a \`100 %\` zostaje bez zmian.`,
+    },
+  ] as const)(
+    "checks the space before a percent sign in the prose of $label, never in its code: $prose",
+    ({ label, locale, problems, prose }) => {
+      expect(mdxProblems({ label, locale, source, target: page(prose) })).toEqual(problems)
+    },
+  )
+})
+
 const titled = (fields: string): string =>
   `---\n${fields}description: "Short."\n---\n\nSaaSy Land and Open SaaS in the body stay as written.\n`
 

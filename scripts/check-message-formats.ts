@@ -16,7 +16,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
-import { noBreakSpaceProblems, numberSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
+import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { numberHyphenProblems } from "~/src/lib/number-hyphens"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
@@ -126,6 +126,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
       ...literalsOf(parsed).flatMap((literal) => noBreakSpaceProblems({ locale, text: literal })),
       ...literalsOf(parsed).flatMap((literal) => productNameSpaceProblems(literal)),
       ...numberProbesOf(parsed).flatMap((probe) => numberSpaceProblems(probe)),
+      ...numberProbesOf(parsed).flatMap((probe) => percentSpaceProblems({ locale, text: probe })),
       ...numberHyphenProblems(parsed),
     )
     if (locale !== I18N.DEFAULT_LOCALE && value === original && (text.match(/\p{L}+/gu)?.length ?? 0) >= MIN_UNTRANSLATED_WORDS) {
@@ -172,6 +173,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, and joins no number to its word with an ordinary hyphen.",
+    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word with an ordinary hyphen.",
   )
 }

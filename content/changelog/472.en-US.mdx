@@ -1,0 +1,1 @@
+- Fixed: a percent sign stays on the line of its number in every locale. German, Spanish and French put a no-break space before it, as their typography asks, and the other languages write it right after the number; `bun run check:i18n` and `bun run check:content` fail a space that breaks the rule. See [Translations and content](/docs/conventions/translations#no-break-spaces).

@@ -671,7 +671,7 @@ D1 berechnet keinen eigenen Egress und keine eigene Rechenzeit.
 Wir veröffentlichen den Traffic von saasyland.com nicht, deshalb folgt hier statt unserer Abrechnung die Rechnung für einen Monat mit einer Million Worker-Requests. Bei einer Website, die wie diese gebaut ist, sind das weniger als eine Million Seitenaufrufe, weil jede Seite und jedes Bild den Worker ausführt, Skripte, Styles und Schriften dagegen nicht:
 
 - **Workers:** Eine Million Requests ist ein Zehntel des Kontingents, und die 30 Millionen CPU-Millisekunden decken im Schnitt 30 ms pro Request ab.
-- **D1:** Selbst bei 1.000 gelesenen und zehn geschriebenen Zeilen pro Request sind das eine Milliarde gelesene Zeilen, 4 % des Kontingents, und zehn Millionen geschriebene, ein Fünftel davon.
+- **D1:** Selbst bei 1.000 gelesenen und zehn geschriebenen Zeilen pro Request sind das eine Milliarde gelesene Zeilen, 4 % des Kontingents, und zehn Millionen geschriebene, ein Fünftel davon.
 - **KV:** Höchstens ein Lesevorgang pro Request ist ein Zehntel der Lesevorgänge, und die Schreibvorgänge passieren etwa einmal pro Aktualisierungsintervall.
 - **R2:** Die ersten 10 GB sind kostenlos; eine Bibliothek mit 100 GB Video kostet 1,35 $ im Monat an Speicher, egal wie oft sie angesehen wird.
 

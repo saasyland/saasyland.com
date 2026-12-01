@@ -1,7 +1,7 @@
 {
   "headline": "Konzentriere dich auf das, was nur du schaffen kannst.",
   "assurances": {
-    "coverage": "{coverageThreshold, number} % Codeabdeckung, im CI durchgesetzt",
+    "coverage": "{coverageThreshold, number} % Codeabdeckung, im CI durchgesetzt",
     "ownership": "Du hast volle Kontrolle, ohne Abhängigkeit von Anbietern",
     "pricing": "{authCost} pro monatlich aktivem Nutzer, dauerhaft"
   },

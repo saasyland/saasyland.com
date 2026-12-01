@@ -5,11 +5,11 @@
   },
   "title": "Partnerprogramm.",
   "lastUpdated": "Zuletzt aktualisiert am 17. November 2026",
-  "description": "{program, select, available {Empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.} other {Sobald das Programm startet, empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.}} Klicks, Bestellungen, Erstattungen und Auszahlungen erfasst Affonso, eine unabhängige Affiliate-Plattform, sodass du jede Zahl selbst überprüfen kannst.",
+  "description": "{program, select, available {Empfiehl SaaSy Land weiter und erhalte {commission, number} % jedes Verkaufs, den du vermittelst.} other {Sobald das Programm startet, empfiehl SaaSy Land weiter und erhalte {commission, number} % jedes Verkaufs, den du vermittelst.}} Klicks, Bestellungen, Erstattungen und Auszahlungen erfasst Affonso, eine unabhängige Affiliate-Plattform, sodass du jede Zahl selbst überprüfen kannst.",
   "sections": {
     "commission": {
       "title": "Provision.",
-      "body": "Du erhältst {commission} % jeder Bestellung, die über deinen Link aufgegeben wird, und zwar bei jedem Lizenzpaket. Grundlage der Provision ist der Betrag, den der Käufer nach Abzug aller Rabatte, einschließlich regionaler Preise, tatsächlich gezahlt hat, ohne Umsatzsteuer oder Sales Tax."
+      "body": "Du erhältst {commission, number} % jeder Bestellung, die über deinen Link aufgegeben wird, und zwar bei jedem Lizenzpaket. Grundlage der Provision ist der Betrag, den der Käufer nach Abzug aller Rabatte, einschließlich regionaler Preise, tatsächlich gezahlt hat, ohne Umsatzsteuer oder Sales Tax."
     },
     "attribution": {
       "title": "Wie Empfehlungen erfasst werden.",

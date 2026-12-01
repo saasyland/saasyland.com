@@ -12,7 +12,7 @@
     },
     "coverage": {
       "label": "Codeabdeckung",
-      "value": "{coverageThreshold, number} %",
+      "value": "{coverageThreshold, number} %",
       "note": "Des Anwendungscodes, als verbindliche CI-Prüfung."
     },
     "languages": {

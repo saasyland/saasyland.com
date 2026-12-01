@@ -2,7 +2,7 @@
   "lead": "No hay testimonios, porque una cita no se puede verificar. Cada cifra de esta página se mide en este repositorio público, y aquí tienes dónde encontrarla.",
   "items": {
     "coverage": {
-      "claim": "{coverageThreshold, number} % de cobertura de código",
+      "claim": "{coverageThreshold, number} % de cobertura de código",
       "evidence": "{coverageSummaryPath}, generado por {coverageCommand}"
     },
     "gate": {

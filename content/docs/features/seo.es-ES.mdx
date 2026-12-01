@@ -100,7 +100,7 @@ Cada `<lastmod>` es el día del `updatedAt` más reciente que se guarda para lo 
 
 ## Lo que carga un rastreador
 
-Googlebot renderiza las páginas que rastrea, y cada script que carga una página es una solicitud de rastreo más: en Search Console, el 92 % de las solicitudes de Googlebot a saasyland.com eran archivos JavaScript. Cuando `isbot` reconoce un rastreador en el user agent del navegador, la cabecera precarga sus páginas solo después de una interacción, que un rastreador nunca hace, así que un rastreador que renderiza una página descarga solo los scripts de esa página y no llama a ninguna función de servidor. [Rendimiento](/docs/conventions/performance#the-headers-pages-load-before-a-click) cuenta los scripts que eso ahorra en cada página.
+Googlebot renderiza las páginas que rastrea, y cada script que carga una página es una solicitud de rastreo más: en Search Console, el 92 % de las solicitudes de Googlebot a saasyland.com eran archivos JavaScript. Cuando `isbot` reconoce un rastreador en el user agent del navegador, la cabecera precarga sus páginas solo después de una interacción, que un rastreador nunca hace, así que un rastreador que renderiza una página descarga solo los scripts de esa página y no llama a ninguna función de servidor. [Rendimiento](/docs/conventions/performance#the-headers-pages-load-before-a-click) cuenta los scripts que eso ahorra en cada página.
 
 ## Páginas movidas e inexistentes
 

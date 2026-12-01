@@ -259,7 +259,7 @@ export const TierStructuredData = (): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
   const locale = getCurrentLocale()
   const home = localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })
-  const seller = {
+  const organization = {
     "@id": ORGANIZATION_ID,
     "@type": "Organization",
     hasMerchantReturnPolicy: {
@@ -288,13 +288,16 @@ export const TierStructuredData = (): JSX.Element => {
       itemCondition: SCHEMA_ITEM_CONDITION.NEW,
       price: TIER_PRICES[tier],
       priceCurrency: CURRENCY_FORMAT.currency,
-      seller,
+      seller: { "@id": ORGANIZATION_ID },
       url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
     },
     sku: tier,
   }))
 
   return (
-    <script dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": products })} type="application/ld+json" />
+    <script
+      dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products] })}
+      type="application/ld+json"
+    />
   )
 }

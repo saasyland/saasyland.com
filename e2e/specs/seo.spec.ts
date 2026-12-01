@@ -25,7 +25,7 @@ import {
   SOCIAL_IMAGE,
   toOpenGraphLocale,
 } from "../../src/lib/seo"
-import { isIndexable, listedPages } from "../../src/lib/sitemap"
+import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "../../src/lib/sitemap"
 import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { collapse, readerText } from "../fixtures/reader-text"
@@ -36,7 +36,6 @@ const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16
 const PNG_HEIGHT_OFFSET = 20
 const REQUESTS_AT_ONCE = 16
-const XML_CONTENT_TYPE = /^(?:application|text)\/xml/u
 const PLAIN_TEXT_UTF8 = /^text\/plain;\s*charset=utf-8$/iu
 
 const SHARED_PAGES = [
@@ -84,15 +83,17 @@ const readSitemaps = async (request: Requester) => {
   return lists.flat()
 }
 
-test("the sitemap index names the pages' sitemap first and every sitemap it names answers as XML", async ({ request }) => {
+test("the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML", async ({
+  request,
+}) => {
   const sitemaps = await readSitemap(request, SITEMAP_PATH)
 
   expect(sitemaps[0]).toBe(`${APP_URL}${PAGES_SITEMAP_PATH}`)
-  for (const url of sitemaps) {
-    const response = await request.get(new URL(url).pathname)
+  for (const path of [SITEMAP_PATH, ...sitemaps.map((url) => new URL(url).pathname)]) {
+    const response = await request.get(path)
 
     expect(response.status()).toBe(HTTP_STATUS.OK)
-    expect(response.headers()["content-type"]).toMatch(XML_CONTENT_TYPE)
+    expect(response.headers()["content-type"]).toBe(SITEMAP_CONTENT_TYPE)
   }
 })
 

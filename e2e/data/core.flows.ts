@@ -80,7 +80,7 @@ export const CORE_FLOWS = [
       "The sitemap index names the pages' sitemap and every sitemap a feature serves, the pages' sitemap lists every indexable prerendered page, and every address in them answers 200 without a redirect",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first and every sitemap it names answers as XML" },
+      { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML" },
       { spec: "seo.spec.ts", title: "the sitemap lists every prerendered page that allows indexing and nothing else" },
       {
         spec: "seo.spec.ts",

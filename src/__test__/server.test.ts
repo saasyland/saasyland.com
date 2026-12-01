@@ -19,6 +19,8 @@ import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/s
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
+import { PAGES_SITEMAP_PATH, SITEMAP_PATH } from "~/src/lib/seo"
+import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { ROUTES } from "~/src/routes"
 import worker from "~/src/server"
@@ -210,6 +212,13 @@ it("asks browsers to keep using HTTPS only on HTTPS responses", async () => {
 
 it("gives static files served without the Worker exactly the Worker's HTTPS security headers", () => {
   expect(staticFileHeaders("/*")).toStrictEqual({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS })
+})
+
+it("serves the static sitemaps with the content type and charset the Worker gives the course sitemap", () => {
+  expect([SITEMAP_PATH, PAGES_SITEMAP_PATH].map((path) => staticFileHeaders(path))).toStrictEqual([
+    { "Content-Type": SITEMAP_CONTENT_TYPE },
+    { "Content-Type": SITEMAP_CONTENT_TYPE },
+  ])
 })
 
 it("canonicalizes locale aliases before rendering", async () => {
@@ -473,7 +482,7 @@ it("writes the course sitemap itself, without the locale middleware or TanStack 
   const response = await worker.fetch(new Request(`https://localhost${ROUTES.SITEMAPS.COURSES}`, { method: "HEAD" }), env)
 
   expect(response.status).toBe(HTTP_STATUS.OK)
-  expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8")
+  expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
   expect(response.headers.get("set-cookie")).toBeNull()
   expect(fetchHandler).not.toHaveBeenCalled()
 })

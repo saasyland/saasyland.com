@@ -5,12 +5,11 @@ import { TEST_ACCOUNTS } from "../data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { TEST_COURSE_LEARNER } from "../data/licenses"
 import { expect, test } from "../fixtures/auth"
-import { chooseRowAction, moveToTop } from "../fixtures/data-grid"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "../fixtures/badge-layout"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
-const [admin, customer] = TEST_ACCOUNTS
+const [, customer] = TEST_ACCOUNTS
 const [preview, account, paid, recording] = TEST_LESSONS
 
 const LESSON_VIEW = {
@@ -364,64 +363,4 @@ test.describe("course and lesson pages", () => {
     await courseBlockTitle(page, "/pl-PL", TEST_COURSE.title["pl-PL"])
     await expect(page.getByRole("link", { name: `${preview.title["pl-PL"]} Darmowy podgląd` })).toBeVisible()
   })
-})
-
-
-test("a course created and renamed in the admin reaches the landing page and the catalogue without a deploy", async ({
-  appPage,
-  authPage,
-  browser,
-  page,
-}) => {
-  const suffix = crypto.randomUUID().slice(0, 8)
-  const slug = `e2e-fresh-${suffix}`
-  const title = `Fresh course ${suffix}`
-  const renamed = `Renamed course ${suffix}`
-  const href = `/courses/${slug}`
-  await signIn(page, authPage, admin.email)
-  const visitor = await browser.newPage()
-  const courseRow = (name: string) => page.getByRole("row").filter({ hasText: name })
-
-  const landingShows = async (name: string): Promise<void> => {
-    await visitor.goto("/", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    const showcase = visitor.locator("#toolkit article").nth(1)
-    await showcase.scrollIntoViewIfNeeded()
-    await expect(showcase.getByRole("link", { exact: true, name }).and(visitor.locator(`[href="${href}"]`))).toBeVisible()
-  }
-
-  await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await page.getByLabel("Title", { exact: true }).fill(title)
-  await page.getByLabel("Summary", { exact: true }).fill("A course that exists only for this test.")
-  await page.getByLabel("URL slug").fill(slug)
-  await page.locator("form").getByRole("button", { name: /Status/u }).click()
-  await page.getByRole("option", { exact: true, name: "Published" }).click()
-  await page.getByRole("button", { name: "Create course" }).click()
-  await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
-  const editor = page.url()
-
-  try {
-    await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await moveToTop(courseRow(slug))
-
-    await landingShows(title)
-
-    await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await page.getByLabel("Title", { exact: true }).fill(renamed)
-    await page.getByRole("button", { name: "Save details" }).click()
-    await expect(page.getByText("Details saved").last()).toBeVisible()
-
-    await landingShows(renamed)
-    await visitor.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(visitor.getByRole("link", { name: new RegExp(renamed, "u") })).toHaveAttribute("href", href)
-  } finally {
-    await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await chooseRowAction(courseRow(slug), /^Actions for /u, "Delete")
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-    await expect(courseRow(slug)).toHaveCount(0)
-    await visitor.close()
-  }
 })

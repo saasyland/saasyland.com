@@ -16,7 +16,7 @@ const WRITE_LESSON = {
 } as const
 
 const ORDER_CATALOGUE = {
-  spec: "course-admin.spec.ts",
+  spec: "course-catalogue.spec.ts",
   title: "an administrator orders the catalogue by dragging a course and with the keyboard, then deletes the selected courses together",
 } as const
 
@@ -31,7 +31,7 @@ const COMPLETE_LEARNER = {
 } as const
 
 const FRESH_COURSE = {
-  spec: "course-pages.spec.ts",
+  spec: "course-catalogue.spec.ts",
   title: "a course created and renamed in the admin reaches the landing page and the catalogue without a deploy",
 } as const
 
@@ -42,7 +42,7 @@ const ORDER_CURRICULUM = {
 } as const
 
 const COURSE_COVER = {
-  spec: "course-cover.spec.ts",
+  spec: "course-catalogue.spec.ts",
   title: "an administrator uploads a course cover that the catalogue, the landing page and the course page show, then removes it",
 } as const
 

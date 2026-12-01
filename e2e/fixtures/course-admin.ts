@@ -1,13 +1,19 @@
 import type { Locator, Page } from "@playwright/test"
 
+import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
 import type { AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import { chooseRowAction } from "./data-grid"
+import { chooseRowAction, gridMessages } from "./data-grid"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "./server-functions"
 import { expect } from "./test"
 
 const [admin] = TEST_ACCOUNTS
+
+const MOVE_COURSE_FUNCTION = "moveCourse"
+
+const FIRST_BODY_ROW = 1
 
 export const COURSE_EDITOR_PATH = /\/admin\/courses\/(?<courseId>[\da-f-]{36})$/u
 
@@ -91,11 +97,27 @@ export const addLesson = async (
   return dialog
 }
 
-export const deleteCourse = async (page: Page, appPage: BasePage, { slug, title }: DraftCourse): Promise<void> => {
+export const deleteCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
   await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const row = page.getByRole("row").filter({ hasText: slug })
-  await chooseRowAction(row, `Actions for ${title}`, "Delete")
+  await chooseRowAction(row, /^Actions for /u, coursesMessages.actions.delete)
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
   await expect(row).toHaveCount(0)
+}
+
+export const saveCourseMove = async (page: Page, move: () => Promise<void>): Promise<void> => {
+  const path = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(MOVE_COURSE_FUNCTION)).id}`
+  const saved = page.waitForResponse((response) => new URL(response.url()).pathname === path)
+  await move()
+  expect((await saved).ok()).toBe(true)
+}
+
+export const moveCourseToTop = async (appPage: BasePage, row: Locator): Promise<void> => {
+  const handle = row.getByRole("button", { name: gridMessages.rows.handle })
+  const place = async (): Promise<number> => row.evaluate((element: HTMLTableRowElement) => element.rowIndex)
+  await appPage.waitForHydration(handle)
+  while ((await place()) > FIRST_BODY_ROW) {
+    await saveCourseMove(row.page(), async () => handle.press("ArrowUp"))
+  }
 }

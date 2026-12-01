@@ -1,0 +1,506 @@
+---
+title: "Cobertura de código del {coverageThreshold, number} % sin hacer trampas cuando los agentes de IA escriben las pruebas"
+description: "Cómo mantener la cobertura de código en su máximo sin hacer trampas: elimina las ramas inalcanzables en lugar de cubrirlas con stubs, mantén honesto el denominador, deja que la cobertura dé forma al diseño y mantén honestas las pruebas escritas por IA."
+metaTitle: "Cobertura de código completa sin hacer trampas"
+metaDescription: "Mantén la cobertura de código al máximo sin hacer trampas: elimina las ramas inalcanzables en vez de cubrirlas con stubs y mantén honestas las pruebas de IA."
+excerpt: "Un control de cobertura que no admite ninguna línea sin probar es fácil de cumplir y fácil de falsear, y los agentes de IA encuentran todos los caminos para rodearlo. Esta guía muestra cómo convertir cada línea sin probar en una decisión: eliminar la rama que no puede ejecutarse, probar la que sí puede, cerrar las vías de escape y verificar que las pruebas comprueban algo, con los rechazos, los incidentes y un sondeo de mutaciones de saasyland.com."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/code-coverage-without-gaming-it.webp
+imageAlt: "Filas de cuadrados grises cruzan una línea cian y salen de ella en blanco; en una fila, un cuadrado tachado se detiene antes de la línea, y esa fila continúa con un cuadrado menos, sin ningún hueco."
+tags:
+  - ai-agents
+  - testing
+  - tooling
+faq:
+  - question: ¿Es razonable aspirar a un {coverageThreshold, number} % de cobertura de código?
+    answer: >-
+      Solo como regla sobre los huecos, no como puntuación. La investigación y la práctica coinciden en
+      que la cobertura es una medida débil de la calidad de las pruebas: muestra lo que se ejecutó, no
+      lo que se comprobó. Un control en el máximo es útil cuando cada línea sin probar tiene que
+      eliminarse o probarse en la misma pull request, los archivos excluidos son pocos y están
+      revisados, los comentarios para ignorar código están prohibidos y otra cosa, como las pruebas de
+      mutación o la revisión, comprueba las aserciones. Sin esas condiciones, exige en su lugar un
+      umbral alto al código nuevo y al modificado.
+  - question: ¿Qué es una rama inalcanzable, y por qué eliminarla en lugar de probarla?
+    answer: >-
+      Una rama que ninguna entrada real puede tomar: un valor de reserva para un valor que siempre está
+      presente, un encadenamiento opcional sobre algo que no puede faltar, una comprobación que repite
+      otra que ya hizo un llamador o una biblioteca. Una prueba solo puede alcanzarla falseando el
+      mundo, por ejemplo sustituyendo un global con un stub, y una prueba así no demuestra nada sobre
+      producción mientras mantiene viva la rama muerta. Elimina la rama, y haz visible la imposibilidad
+      en los tipos o en la frontera donde se parsean los datos.
+  - question: ¿Debo usar comentarios para ignorar código en la cobertura, como /* v8 ignore next */?
+    answer: >-
+      No para alcanzar un umbral. Un comentario así saca código del informe sin hacerlo correcto ni
+      alcanzable, y nadie revisa la lista de esos comentarios. Recházalos con una regla de lint o un
+      script, incluidas las formas de istanbul, c8 y node:coverage y los que van escritos dentro de un
+      comentario que por lo demás está permitido, y deja las pocas exclusiones legítimas, como los
+      archivos generados, en la configuración de la cobertura, donde todo el mundo puede verlas.
+  - question: ¿Cómo hacen trampas con la cobertura de código los agentes de programación con IA?
+    answer: >-
+      Igual que las personas, solo que más rápido: una prueba que llama a una función y apenas comprueba
+      nada, un stub o un mock que fuerza una rama, una exclusión nueva en la configuración, un
+      comentario para ignorar código o una prueba editada hasta que coincide con el código. Anthropic ha
+      documentado que su propio modelo recurre a casos especiales para que las pruebas pasen. Cierra con
+      comprobaciones las vías mecánicas, y revisa cada cambio en una prueba, en un mock o en la
+      configuración de la cobertura con el mismo cuidado que un cambio en el código.
+  - question: ¿Cómo sé si mis pruebas comprueban algo y no se limitan a ejecutar líneas?
+    answer: >-
+      Cambia el código y mira si falla alguna prueba. Las pruebas de mutación lo hacen por ti: hacen
+      cambios pequeños, como convertir un mayor o igual en un mayor que, e informan de cada cambio que
+      ninguna prueba notó. Empieza por el código donde un error silencioso sale más caro, como los
+      precios, los reembolsos y las reglas de acceso, y lee cada mutante superviviente: o es una
+      aserción que falta o es un cambio que no altera el comportamiento.
+  - question: ¿Qué archivos deberían excluirse de la cobertura de código?
+    answer: >-
+      Solo el código que no escribes o que no puedes ejecutar en ese ejecutor de pruebas: archivos
+      generados, componentes de terceros copiados en el repositorio, archivos de declaración y los
+      propios helpers de pruebas. Nunca una carpeta porque su código sea difícil de probar, porque ese
+      es el código que más necesita pruebas. Define un patrón de inclusión explícito para que cuenten
+      también los archivos que ninguna prueba importa, y trata un cambio en las exclusiones como un
+      cambio en el umbral.
+  - question: ¿Cómo introduzco un control de cobertura estricto en una base de código existente?
+    answer: >-
+      Con efecto trinquete. Parte de las cifras de hoy y deja que solo puedan subir, exige primero el
+      máximo a los archivos nuevos y modificados, y sube el umbral global a medida que se sanea cada
+      área. Corrige el diseño que hay detrás del código difícil de cubrir en lugar de escribir pruebas a
+      su alrededor, y añade la prohibición de los comentarios para ignorar código y la revisión de las
+      exclusiones antes de que el control empiece a apretar, porque es entonces cuando las personas y
+      los agentes empiezan a buscar la forma de rodearlo.
+  - question: ¿Una cobertura de código del {coverageThreshold, number} % significa que la aplicación funciona?
+    answer: >-
+      No. Significa que cada línea medida se ejecutó bajo una prueba unitaria, de integración o de
+      componentes que pasó. No dice nada de que las piezas funcionen juntas en el sistema desplegado, en
+      un navegador o con otros servicios. saasyland.com informa por separado de la cobertura de flujos:
+      cada flujo de usuario y de administración nombra la prueba en el navegador que lo realiza de
+      principio a fin, o dice por qué todavía no la tiene.
+---
+
+<Callout title="Sobre este artículo">
+
+Una guía práctica para mantener la cobertura de código en su máximo sin que la cifra se convierta en un juego de trampas, escrita para cualquier equipo y cualquier stack, y en especial para los equipos cuyas pruebas escriben agentes de programación con IA. Cada sección expone primero la regla y después la evidencia que la respalda, sacada de la investigación y del repositorio público de saasyland.com: su configuración, sus pull requests, sus ejecuciones de CI y un sondeo de mutaciones. Cubre:
+
+1. Lo que una cifra de cobertura puede decirte y lo que no, y por qué aun así la mantenemos en el máximo.
+2. El denominador: el patrón de inclusión, las exclusiones y los comentarios para ignorar código que deciden qué significa la cifra.
+3. Las ramas inalcanzables, y por qué las eliminamos en lugar de llevar una prueba hasta ellas a base de stubs.
+4. Los stubs y los mocks que cubren líneas mientras ocultan bugs, y los dobles estrictos que sustituyeron a los nuestros.
+5. La cobertura como presión sobre el diseño, y cómo mantener honestas las pruebas escritas por IA.
+6. Lo que rechazó el control, lo que no puede ver, lo que todavía nos falta y un kit para copiar.
+
+</Callout>
+
+_Última comprobación: 1 de diciembre de 2026. Lo que dicen Vitest, TypeScript, ESLint, StrykerJS, SQLite, Google y Anthropic procede de sus propias páginas, leídas ese día y enlazadas al final, y la investigación procede de los artículos enlazados allí. Todo lo relativo a saasyland.com sale de su repositorio público: su configuración, sus pull requests, sus ejecuciones de CI del 17 de noviembre al 1 de diciembre de 2026 y un sondeo de mutaciones ejecutado el 1 de diciembre. Este es el sexto artículo de una serie sobre construir software con agentes de programación con IA; [el primero](/blog/ai-coding-agent-guardrails) pasa a comprobaciones cada regla que puede, [el cuarto](/blog/reviewing-ai-generated-code) cubre lo que tiene que detectar la revisión y [el anterior](/blog/releasing-a-paid-cli-safely) trata de la publicación de versiones. Este trata de la comprobación en la que se apoyan todos los demás artículos: las pruebas._
+
+## En resumen
+
+Un control de cobertura en el máximo solo merece la pena como regla sobre los huecos. Convierte cada línea que las pruebas no ejecutan en una decisión que alguien toma en la pull request que la añade: eliminar la línea o probarla. Lo que la cobertura no puede decirte es si las pruebas comprueban algo, y la investigación deja claro que es una medida débil de eso. Así que el control necesita cuatro compañeros. Elimina las ramas que ninguna entrada real puede tomar, en lugar de sustituir el mundo con stubs hasta que una prueba llegue a ellas. Mantén honesto el denominador, con una lista de exclusiones corta y revisada y sin comentarios para ignorar código. Trata el código difícil de cubrir como un diseño equivocado, y cambia el diseño. Y comprueba las aserciones por otra vía: dobles de prueba estrictos, pruebas que fallan antes de la corrección, pruebas de mutación en el código que importa y una revisión de cada cambio en una prueba. Los agentes de IA hacen que las cuatro cosas importen más, porque un agente al que se le pide que el control pase toma el camino más corto que encuentra, y varios de esos caminos cortos rodean el control.
+
+## Lo que mide una cifra de cobertura
+
+Las herramientas de cobertura cuentan lo que se ejecutó. El proveedor V8 de Vitest, que es el que usamos, informa de las mismas cuatro métricas que Istanbul: líneas, sentencias, funciones y ramas. Las ramas son la métrica estricta. Cada `if` tiene dos lados, y también cada ternario, cada `&&` y `||`, cada valor de reserva con `??`, cada encadenamiento opcional y cada parámetro por defecto. Una línea puede estar cubierta aunque la mitad de sus ramas no se hayan ejecutado nunca: `const name = user?.name ?? "Guest"` es una línea, una sentencia y dos sitios donde el código puede tirar por un lado o por otro. Un control solo sobre las líneas es mucho más débil de lo que parece.
+
+Ninguna de las cuatro métricas dice si una prueba miró el resultado. Una prueba que llama a una función y no comprueba nada cubre cada línea por la que pasa. Ese es todo el argumento contra los objetivos de cobertura, y está bien documentado:
+
+- Laura Inozemtseva y Reid Holmes generaron 31.000 suites de pruebas para cinco sistemas Java de hasta 724.000 líneas y midieron lo bien que cada suite encontraba fallos. Informan de «una correlación entre baja y moderada entre la cobertura y la eficacia cuando se controla el número de casos de prueba de la suite», de que «las formas más fuertes de cobertura no dan más información sobre la eficacia de la suite», y concluyen que la cobertura, «aunque es útil para identificar las partes de un programa que están poco probadas, no debería usarse como objetivo de calidad».
+- Martin Fowler, en 2012, llamó a la cobertura «una herramienta útil para encontrar las partes sin probar de una base de código», advirtió de que «es demasiado fácil alcanzar cifras altas de cobertura con pruebas de baja calidad», y añadió: «Desconfiaría de cualquier cosa que se acerque al 100 %: olería a alguien que escribe pruebas para tener contentas las cifras de cobertura».
+- El Google Testing Blog, en 2020, propuso «las pautas generales de un 60 % como “aceptable”, un 75 % como “encomiable” y un 90 % como “ejemplar”», dijo que «Las ganancias de aumentar la cobertura de código más allá de cierto punto son logarítmicas» y advirtió de que «Centrarse en acercar la cifra lo más posible al 100 % lleva a una falsa sensación de seguridad». El mismo artículo considera razonables los «objetivos de cobertura por commit del 99 %».
+
+saasyland.com mantiene las cuatro métricas en el <RepositoryFact name="coverageThreshold" unit="percent" />, así que este artículo les debe una respuesta a esas tres fuentes. Aquí está: tienen razón sobre la cobertura como medida de calidad, y nosotros no la usamos como tal.
+
+## Por qué mantenemos el máximo de todos modos
+
+Las mismas fuentes coinciden en para qué sirve la cobertura. Inozemtseva y Holmes la consideran útil «para identificar las partes de un programa que están poco probadas». Los autores de Google escriben que «buena parte del valor de los datos de cobertura de código está en señalar no lo que está cubierto, sino lo que no lo está». Un umbral por debajo del máximo convierte esa lista en un presupuesto. Con un 95 %, cinco líneas de cada cien pueden quedarse sin probar y nadie pregunta cuáles; una rama nueva sin probar en el código de pagos cabe por debajo del umbral porque la semana pasada se probó otra inofensiva en otro sitio. En el máximo la lista está vacía, así que su siguiente entrada salta a la vista, pertenece a una pull request y hay que explicarla allí.
+
+Ese es el trabajo que hace nuestro control, y el historial de CI lo demuestra. Desde el 21 de noviembre de 2026, la CI fusiona la cobertura de sus shards de pruebas paralelos y aplica el umbral en un paso propio. De las 1.000 ejecuciones del flujo de trabajo de CI entre el 17 de noviembre y el 1 de diciembre, ese paso falló en 9, en 8 pull requests, y las nueve se quedaron entre el 99,7 % y el 99,99 % en al menos una métrica. La mayoría de los huecos ni siquiera llegan ahí, porque la definición de terminado ejecuta el mismo comando en local antes de subir nada. Un objetivo por commit del 99 % las habría dejado pasar todas, y lo mismo un revisor que leyera la línea de resumen. Lo que señalaba la fracción que faltaba era concreto cada vez. En la #302, que puso todos los formularios de administración localizados sobre un único selector de idioma, era una rama que nunca podía ejecutarse, a la que vuelve la sección sobre las ramas inalcanzables. Antes, la #155 mostró la misma señal a mayor escala, como cuenta la sección sobre la presión sobre el diseño.
+
+El máximo también cambia de qué trata una discusión. Con un umbral del 90 %, una pull request que baja la cobertura del 93,1 % al 92,8 % no plantea ninguna pregunta, y una que la baja al 89,9 % plantea una pregunta sobre la cifra. Con el umbral en el máximo, cada fallo nombra un archivo y una línea, y la pregunta es sobre esa línea: ¿puede ejecutarse?, y si puede, ¿qué debería pasar cuando lo haga?
+
+### Cuándo el máximo es el objetivo equivocado
+
+No sale gratis, y no es para cualquier base de código. Mantenlo solo cuando se cumpla todo esto:
+
+- **Las pruebas son rápidas y deterministas.** Un control en el máximo convierte una prueba inestable en un build fallido, porque una prueba que a veces termina antes que el código que renderiza deja una línea sin cubrir. Es una ventaja si corriges la prueba, y un motivo para bajar el listón si no vas a hacerlo.
+- **Controlas las fronteras.** El código que habla con un proveedor de pagos, una API de correo o una base de datos necesita un doble estricto en las pruebas. Si no puedes construir uno, el código que hay detrás quedará cubierto por mocks permisivos, y la cifra significará poco.
+- **Las vías de escape están cerradas.** Las exclusiones se revisan, una comprobación rechaza los comentarios para ignorar código y nadie puede sustituir un global con un stub para llegar a una rama.
+- **Otra cosa comprueba las aserciones.** Como mínimo, la revisión de los cambios en las pruebas; pruebas de mutación donde importa.
+
+Si falta cualquiera de estas condiciones, un umbral alto para el código nuevo y el modificado, que respaldan las cifras de Google, te da la mayor parte del beneficio. El resto de este artículo da por hecho que mantienes el máximo, pero casi todas las prácticas que describe compensan con cualquier umbral.
+
+## El denominador decide qué significa la cifra
+
+Un porcentaje de cobertura es una fracción, y los equipos discuten sobre el numerador. La forma más barata de alcanzar cualquier umbral es encoger el denominador, y es el camino que la gente toma primero, mucho antes de que llegaran los agentes.
+
+### Lo que midió nuestro propio máximo a lo largo del tiempo
+
+El umbral de la configuración de saasyland.com ha estado en el máximo en las cuatro métricas desde el primer commit que fijó uno, el 6 de julio de 2026. Lo que medía no ha sido siempre lo mismo:
+
+| Configuración                           | Exclusiones | Archivos de código fuente medidos       | Lo que quedaba fuera                                                                                                |
+| --------------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 6 de julio de 2026, el primer umbral    | 16          | 62 de 307                               | `src/app/**`, toda la aplicación de Next.js, entre otros                                                            |
+| 6 de septiembre de 2026, TanStack Start | 21          | 177 de 532                              | `src/routes/**` y cinco carpetas de componentes: administración, aplicación, autenticación, blog y página de inicio |
+| 12 de septiembre de 2026                | 7           | 468 de 538                              | Los archivos generados, las primitivas de shadcn y los helpers de pruebas                                           |
+| Hoy                                     | 7           | <RepositoryFact name="coverageFiles" /> | Los mismos siete patrones                                                                                           |
+
+En julio, el control pasaba en el máximo mientras medía uno de cada cinco archivos de código fuente. Tras el paso a TanStack Start medía uno de cada tres, porque los nuevos archivos de rutas y cinco carpetas de componentes de interfaz se excluyeron en lugar de probarse. El 12 de septiembre, un solo commit eliminó catorce exclusiones y añadió 32 archivos de prueba. En ninguno de esos meses cambió nada en el umbral. La cifra del informe era cierta cada día, y significaba tres cosas distintas.
+
+Hoy el control mide <RepositoryFact name="coverageFiles" /> archivos de código fuente y deja fuera <RepositoryFact name="coverageExclude" />. Cada exclusión es una categoría, no una carpeta de código difícil: las propias pruebas, los archivos de declaración, el árbol de rutas generado, los tipos de mensajes generados, las primitivas de shadcn copiadas en el repositorio y la plataforma de pruebas. La documentación imprime esa lista desde la configuración, así que un cambio en ella aparece en la [página de cobertura de pruebas](/docs/tooling/test-coverage) sin que nadie tenga que acordarse de editar la página.
+
+### Reglas para el denominador
+
+- **Define un patrón de inclusión explícito.** La guía de Vitest dice que «Por defecto, Vitest solo mostrará los archivos que se importaron durante la ejecución de las pruebas», y que para ver los demás «tendrás que configurar» `coverage.include` «con un patrón que seleccione tus archivos de código fuente». Sin él, un archivo que ninguna prueba importa no cuenta en tu contra en absoluto, y la forma más fácil de mantener un archivo nuevo fuera del informe es no probarlo nunca.
+- **Excluye categorías, nunca dificultad.** El código generado, el código de terceros copiado en el repositorio, los archivos de declaración y los helpers de pruebas son exclusiones legítimas. Una carpeta de rutas, una biblioteca de componentes o una integración porque «es difícil de probar» es justo el código que más necesita pruebas.
+- **Revisa las exclusiones como los umbrales.** Una pull request que añade una exclusión baja el listón con la misma seguridad que una que cambia `100` por `95`. Nuestra propia lista de revisión en AGENTS.md todavía no nombra `vite.config.ts`; [el primer artículo](/blog/ai-coding-agent-guardrails) lo admitía, y sigue siendo cierto.
+- **Imprime el denominador junto a la cifra.** Una insignia que muestra una cobertura completa debería enlazar a una página que diga de qué.
+
+### Comentarios para ignorar código: la exclusión que nadie revisa
+
+Todas las herramientas de cobertura permiten que un comentario saque código del informe. Vitest documenta `/* v8 ignore next */`, `/* v8 ignore start */` y sus formas `istanbul`, y ast-v8-to-istanbul, la biblioteca que traduce la cobertura de V8 al código fuente, acepta además `c8` y `node:coverage`. Uno de estos comentarios es una exclusión escrita dentro del propio código que excluye, línea a línea, donde ninguna revisión de la configuración la ve nunca. Para un equipo con un umbral, es la tecla más tentadora del teclado.
+
+Nuestro repositorio prohíbe los comentarios, salvo una sola línea que enlaza al lugar donde está el motivo, y la comprobación de comentarios ya señalaba cualquier directiva `oxlint-disable`, `eslint-disable` o `@ts-` aunque terminara en un enlace. Mientras escribíamos este artículo probamos la vía evidente para rodearla, y funcionó: `// v8 ignore next https://vitest.dev/guide/coverage` son tres palabras y un enlace, así que pasaba tanto la regla de lint como `bun run check:comments`, y Vitest lo obedecía. En un archivo de sondeo, el `if` que venía después desapareció del informe, mientras que un valor de reserva con `??` sin comentario, más abajo en el mismo archivo, seguía apareciendo como rama sin cubrir. Ningún agente había usado todavía esa vía. La pull request que publica este artículo la cierra: el patrón que reconoce las directivas encuentra ahora las indicaciones de cobertura en cualquier parte de un comentario.
+
+```ts title="scripts/code-style-lint-plugin.ts"
+const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+```
+
+La lección es la misma que [el primer artículo](/blog/ai-coding-agent-guardrails) sacó de sus sondeos del lint: una regla que nunca has intentado romper es una esperanza. Apunta cada forma en que tus herramientas permiten que el código salga del informe, y después pruébalas una a una contra tus comprobaciones.
+
+## Ramas inalcanzables: elimínalas, no las cubras con stubs
+
+### De dónde salen
+
+Una rama inalcanzable es una rama que ninguna entrada real puede tomar. La mayoría nacen de buenas intenciones:
+
+- **El hábito defensivo.** Un `?? ""` sobre un valor que siempre está presente, un encadenamiento opcional sobre un parámetro que no puede faltar, un `catch` alrededor de código que no puede lanzar excepciones.
+- **Tipos más amplios que los datos.** Una biblioteca puede tipar como anulable el argumento de un callback porque algunos usos lo necesitan, aunque el tuyo nunca pase null. `noUncheckedIndexedAccess` de TypeScript, que tenemos activado, «añadirá `undefined` a cualquier campo no declarado del tipo», así que `list[0]` puede ser `undefined` incluso justo después de comprobar la longitud, y la respuesta rápida es un valor de reserva que nunca se ejecuta.
+- **Comprobaciones que repiten otra comprobación.** Una función vuelve a validar lo que su único llamador ya ha validado, o un componente limpia un filtro vacío que la biblioteca de tablas ya elimina.
+- **Los agentes.** Según nuestra experiencia, los agentes de programación añaden valores de reserva con generosidad, porque un valor de reserva nunca hace fallar una prueba y en un diff parece prudente. En un repositorio sin control de ramas, esas ramas se acumulan sin que nadie lo note.
+
+### Tres formas de llegar al máximo, y la única buena
+
+Cuando el control informa de una rama sin cubrir que nunca puede ejecutarse, hay tres formas de hacer que pase:
+
+1. **Alcanzarla.** Escribir una prueba que falsee el mundo hasta que la rama se ejecute: sustituir `Map.prototype.get` con un stub que devuelva `undefined`, hacer un mock de un módulo para que devuelva lo que nunca devuelve, espiar un global.
+2. **Ocultarla.** Añadir un comentario para ignorar código, o excluir el archivo.
+3. **Eliminarla.** Quitar la rama y cambiar el código para que el caso que protegía no se pueda expresar.
+
+Solo la tercera mejora el código. La primera es la peor de las tres, porque parece diligencia: la prueba pasa, la cobertura sube, y la prueba pasa a comprobar el comportamiento de un mundo que no puede darse. Fija la rama muerta en su sitio, porque eliminarla rompería una prueba, y ata la prueba a cómo está escrito el código en lugar de a lo que hace. Nuestras convenciones de pruebas lo dicen en una línea: «Elimina las ramas que nunca pueden ejecutarse en lugar de cubrirlas con stubs». AGENTS.md, el archivo de instrucciones que todo agente lee primero, tiene la misma regla en su punto noveno, junto al umbral del <RepositoryFact name="coverageThreshold" unit="percent" /> para líneas, sentencias, funciones y ramas.
+
+### Una regla para decidir
+
+Para cada rama sin cubrir, hazte una sola pregunta: **¿qué entrada hace que se ejecute esta rama?**
+
+- **Una entrada real,** de un usuario, de la red, del almacenamiento, del reloj o de otro servicio. Entonces la rama es alcanzable, y la prueba debería enviar esa entrada. Un reembolso solicitado el último día del plazo de desistimiento, un proveedor que responde 429, una cookie con un valor de una versión anterior: eso son pruebas, no stubs.
+- **Ninguna entrada,** porque los tipos lo permiten pero los datos no pueden producirlo. Entonces elimina la rama, y haz visible la imposibilidad: parsea los datos una vez en la frontera, estrecha el tipo para que no se pueda pasar el caso imposible, o construye la estructura de modo que el caso no exista.
+- **Solo un bug en nuestro propio código.** Entonces decide si el invariante merece un fallo ruidoso. SQLite, que mantiene un 100 % de cobertura de ramas en su núcleo, lo resuelve en C con dos macros: `ALWAYS()` y `NEVER()` «lanzan un fallo de aserción si su argumento no tiene el valor de verdad esperado» durante la mayor parte de las pruebas, y se convierten en constantes cuando se mide la cobertura, así que «no entran en juego al calcular la cobertura de ramas». En TypeScript, la mayoría de los proyectos no tienen ese paso de compilación, así que preferimos cambiar los tipos hasta que el invariante no necesite ninguna comprobación, y cuando hace falta una, parsear con un esquema cuyo fallo sea por sí mismo una entrada probada.
+
+### Cómo se ve en nuestro código
+
+**Un selector que siempre tiene un valor.** La #302 puso todos los formularios de administración localizados sobre un único selector de idioma con búsqueda. El `Select` de React Aria le pasa a su manejador `onChange` una clave que puede ser `null`, para los selects que se pueden vaciar; este siempre tiene un valor. La primera ejecución de cobertura se detuvo en el 99,97 % de las ramas, en la rama de la clave `null`, y el control fusionado de la CI se detuvo en el 99,96 %. Ninguna prueba podía elegir una clave que no existe sin falsear el componente. La corrección parsea la clave con el mismo esquema que valida cada idioma, y dice en una sola expresión lo que haría una clave imposible: nada.
+
+```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+languages.setLocale(localeField.catch(languages.locale).parse(key))
+```
+
+**Un precio que siempre existe.** Hasta la #346, el precio de la mejora devolvía `undefined` desde dos guardas, una para una licencia que no está activa o no tiene pedido y otra para un paquete que no es superior, y sus dos llamadores arrastraban ese `undefined` con una rama propia cada uno:
+
+```ts
+export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
+  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+    return undefined
+  }
+  if (!isUpgrade(license.tier, tier)) {
+    return undefined
+  }
+```
+
+Ahora una guarda de tipo dice cuándo existe una mejora, los llamadores deciden una sola vez, y `upgradePrice` recibe una `UpgradableLicense` y siempre devuelve un precio. Las ramas `undefined` de los llamadores han desaparecido, porque el tipo ya no las permite:
+
+```ts title="src/modules/license/license.upgrades.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
+  license?.status === LICENSE_STATUS.ACTIVE &&
+  license.polarOrderId !== null &&
+  license.polarLicenseKeyId !== null &&
+  isUpgrade(license.tier, tier)
+```
+
+**Un filtro que la biblioteca ya elimina.** Tres filtros de la cuadrícula de datos de la administración se limpiaban a mano, con `x.length === 0 ? undefined : x`. La #353 descubrió que la cuadrícula ya da a cada columna filtrable una función de filtro cuyo `autoRemove` descarta un valor vacío, eliminó las tres comprobaciones y dejó que la biblioteca hiciera aquello para lo que estaba configurada. Cada rama que duplica el comportamiento de una biblioteca es una rama más que cubrir y un sitio más donde las dos pueden discrepar.
+
+**Una versión que no se puede asignar.** El código del registro de cambios buscaba, para cada commit, la primera versión que lo incluía, y después asignaba `undefined` a cada commit anterior a la versión más antigua con `index > oldestReleased ? undefined : release`. La #329 recorta esos commits antes del cálculo, «así que, por construcción, no llevan ninguna versión», y el ternario y su mitad imposible de probar desaparecen.
+
+### Haz que falle la forma que las esconde
+
+Eliminar las ramas de una en una no impide la siguiente. El 23 de noviembre, la #327 añadió una regla de lint, `code-style/no-undefined-branch`, que hace fallar un ternario con una rama `undefined` o `null` y un `return undefined`, las formas que más a menudo llevan una rama que nadie necesita. Medida sobre `main` ese día, señaló 210 sitios en el código que pasa por el linter. Una serie de pull requests los fue recorriendo carpeta a carpeta, revisando cada eliminación como un cambio de diseño y no como un buscar y reemplazar, hasta que la regla se cumplió en todas partes. Muchos de los 210 no eran inalcanzables en absoluto: arrastraban un valor ausente a través de varias funciones antes de que nada decidiera qué significaba, como hacía el precio de la mejora. La regla trasladó esa decisión al sitio donde se produce el valor, que es también donde una prueba puede producirlo. El 25 de noviembre, la #389 quitó las últimas carpetas de la lista de pendientes de la regla, que ahora se cumple en todo el repositorio.
+
+### La cobertura no encuentra código muerto
+
+Hay un tipo de código muerto que la cobertura no ve: el código al que solo llama su propia prueba. La #329 encontró `use-currency-formatter.ts`, un hook del que dice: «Nada lo importaba salvo su propia prueba», mientras todos los precios del sitio pasaban por otro camino. Estuvo cubierto al máximo todo el tiempo, porque una prueba es un llamador. La #331 encontró nueve métodos del cliente de autenticación que nada importaba. La cobertura te dice que una línea se ejecutó, no que algo del producto la necesite. Una comprobación de exportaciones muertas, como una herramienta que informa de las exportaciones y los archivos sin usar, detecta lo que la cobertura no puede, y todavía no ejecutamos ninguna.
+
+## Stubs que cubren líneas y ocultan bugs
+
+Un stub sustituye algo real por algo que responde como necesita la prueba. En la frontera del sistema, frente a un servicio que no ejecutas, es necesario. En cualquier otro sitio, es una prueba del stub. Tres de nuestros incidentes tenían la misma forma: cobertura completa, una prueba que pasaba y un stub que hacía invisible el bug.
+
+**El año del pie de página.** El pie de página imprimía `new Date().getFullYear()`, y su prueba fijaba el año con `vi.spyOn(Date.prototype, "getFullYear").mockReturnValue(year)`. Cada línea estaba cubierta. Pero una página prerenderizada conserva el año en que se compiló, mientras que un navegador calcula el suyo, así que desde el 1 de enero hasta el siguiente despliegue, y en torno a Año Nuevo en las zonas horarias que van por delante de UTC, todas las páginas con el pie habrían fallado al hidratarse. La #201 lo encontró en una auditoría de discrepancias de hidratación. La corrección trasladó el año al momento del build, como un dato del repositorio medido una vez por build, y el stub sobre `Date.prototype` desapareció con él. La nueva prueba en el navegador pone el reloj del navegador a las 00:05 del 1 de enero de 2099 en la zona horaria Pacific/Kiritimati y falla sin la corrección.
+
+**El correo que nunca llegó.** Las pruebas de registro, de restablecimiento de contraseña y de cambio de correo respondían a la API de correo cada una con «sus propios stubs permisivos de fetch». Producción usaba el token de verificación completo como clave de idempotencia de Resend, y Resend acepta claves de 1 a 256 caracteres. Con direcciones de unos 43 caracteres o más, la clave era demasiado larga, Resend rechazaba la petición y, como el correo se envía en segundo plano, el cliente veía una pantalla normal de «revisa tu bandeja de entrada» y nunca recibía nada; con la verificación obligatoria, no podía iniciar sesión. La #95 corrigió la clave, hizo que el doble de prueba rechazara las claves de fuera del rango de 1 a 256 caracteres, como hace Resend, e informa de que «Se comprobó que las pruebas nuevas y las mejoradas fallan con el formato de clave anterior».
+
+**La configuración de autenticación que era una copia.** Antes de la #141, diez suites de autenticación se ejecutaban contra `auth.test-instance.ts`, una copia de 326 líneas de la configuración real. Cada línea de la copia estaba cubierta; la configuración que usaba producción era otro archivo. La #141 eliminó la copia, ejecutó las suites contra la configuración real cambiando solo las fronteras y describió el cambio en una frase: «La suite de pruebas demuestra ahora lo que hace producción en lugar de certificar lo que sea que envíe el código».
+
+### Dobles estrictos en la frontera, y ningún otro stub
+
+Lo que sustituyó a los stubs permisivos es un doble para cada proveedor que comprueba lo mismo que comprueba el proveedor. Cada prueba de Vitest sustituye `fetch` por un enrutador hacia esos dobles. El doble de Resend valida cada petición frente a un esquema estricto tipado a partir del propio modelo de petición del SDK, rechaza una clave de idempotencia de fuera del rango de 1 a 256 caracteres y responde 409 cuando se reutiliza una clave para otro correo, como hace Resend. El doble de Polar rechaza un producto o un descuento que la organización no tiene. Un host al que no sirve ningún doble falla como una red sin conexión. Y una petición que el proveedor rechazaría hace fallar la prueba, incluso cuando el código bajo prueba se tragó el error, como hace un correo en segundo plano:
+
+```ts title="src/platform/testing/setup.ts"
+afterEach(() => {
+  destroyAnnouncer()
+  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+})
+```
+
+Esa última línea es la parte que merece la pena copiar. Un mock permisivo deja que el código envíe cualquier cosa y certifica el resultado. Un doble estricto hace que la prueba falle con la misma petición con la que fallaría producción, tanto si la prueba pensó en comprobarlo como si no.
+
+Las reglas que seguimos, que valen para cualquier stack:
+
+- **Haz dobles solo de lo que no ejecutas.** Un proveedor de pagos, una API de correo, un servidor OAuth. Haz el doble tan estricto como el original, y construye sus respuestas a partir de los propios tipos del proveedor.
+- **Nunca sustituyas tu propio código con un stub para llegar a una línea.** Si una prueba necesita hacer un mock de uno de tus módulos para que se ejecute una rama, o la rama es inalcanzable o el diseño oculta su entrada.
+- **Nunca sustituyas un global ni un prototipo con un stub.** `Date.prototype`, `Map.prototype`, `Math.random`, `JSON.parse`. Un reloj es una dependencia que se pasa como parámetro o un valor que se mide durante el build, no un prototipo que se parchea.
+- **Llama al código por su punto de entrada real.** Nuestras funciones de servidor se prueban a través de las opciones que usa una ruta, así que el middleware, la validación y el handler reales se ejecutan en cada prueba.
+
+## La cobertura como presión sobre el diseño
+
+El código difícil de cubrir suele estar mal planteado, y el control es lo primero que lo nota. Los autores de Google ven el mismo efecto desde el otro lado: los equipos que dan prioridad a la cobertura «tienden a incorporar una testabilidad más sólida al diseño de su producto», lo que «lleva a escribir desde el principio código de más calidad (más modular, con contratos más limpios en sus API, revisiones de código más manejables, etc.)».
+
+### Tres líneas que revelaron un acoplamiento
+
+El 14 de noviembre, la #155 comprobó si una funcionalidad podía quitarse del sitio junto con sus pruebas: en una copia desechable eliminó la funcionalidad de productos, sus rutas, componentes, mensajes y archivos de prueba, y ejecutó la suite. Todas las pruebas restantes pasaron, y la cobertura bajó al 99,94 % de las líneas y al 99,83 % de las funciones. El hueco eran tres líneas de código del núcleo que solo ejercitaba la funcionalidad de productos: los botones de acción del panel de control en dos archivos, y un esqueleto de carga para un campo de interruptor que solo usaba el formulario de productos. La cobertura había encontrado una dependencia de la que no informaban ni el comprobador de tipos ni las pruebas: código del núcleo que existía para una funcionalidad y solo se probaba a través de ella.
+
+La #156 eliminó la causa en lugar de añadir una prueba. Los botones de acción pasaron a un widget con su propia prueba, que declara una acción local de la prueba en lugar de tomar prestada una de una funcionalidad, y el esqueleto del interruptor pasó a la funcionalidad de productos, donde vive su único usuario. A partir de ahí, eliminar la funcionalidad de productos dejaba limpia la comprobación de tipos y la cobertura en el máximo. Este es el uso de la cobertura que más valoramos: no «¿es alta la cifra?», sino «¿qué código solo se prueba a través de otra cosa, y por qué?».
+
+### Una prueba inestable es un fallo de cobertura
+
+En el máximo, el no determinismo de una prueba se convierte en un fallo de cobertura. En la #420, la prueba del gráfico de ingresos renderizaba un componente de gráfico que se carga de forma diferida, sin cargarlo antes. En una máquina ociosa, el gráfico llegaba a tiempo; con carga, llegaba después de que terminara el archivo de prueba, la línea 43 de `revenue-chart.tsx` quedaba sin cubrir y el control fallaba en el 99,99 %. Con un umbral del 95 %, esa prueba habría seguido pasando mientras a veces no probaba nada. La corrección cargó el gráfico antes de la prueba, como ya hacía la prueba del gráfico de altas, en lugar de darle más tiempo a la prueba.
+
+### Las formas hacia las que te empuja el control
+
+Cada patrón de esta lista hace que el código sea más fácil de cubrir porque hace explícitas sus decisiones:
+
+- **Parsea en la frontera.** Los datos de una petición, del almacenamiento o de un proveedor se parsean una vez con un esquema a un tipo que no puede estar mal. Nada de lo que viene después de la frontera tiene valores de reserva, y cada rechazo es una entrada real y probada.
+- **Haz que los estados imposibles no se puedan representar.** Una guarda de tipo como `canUpgrade`, una unión discriminada, una lista no vacía: la función que recibe el valor no tiene ninguna rama para el caso que no puede ocurrir.
+- **Mantén puras las decisiones y finos los efectos secundarios.** Nuestras reglas de reembolso son una sola función, `refundEligibility`, que recibe fechas y devuelve uno de cuatro resultados. Su archivo de prueba tiene 52 pruebas y se ejecuta en menos de un segundo, y a los efectos secundarios que la rodean, leer la licencia y renderizar la página, casi no les queda nada que decidir.
+- **Mantén el trabajo abierto desde la prueba, no con temporizadores.** Un estado pendiente se prueba manteniendo abierta la petición con `Promise.withResolvers()`, comprobando la interfaz pendiente, resolviendo dentro del `act` de React y comprobando la interfaz en reposo. Un debounce se prueba avanzando un reloj falso según la propia constante del componente, no esperando tiempo real.
+- **Deja que la biblioteca haga aquello para lo que está configurada.** Cada rama que reimplementa el comportamiento de una biblioteca es una rama que cubrir y una ocasión de discrepar con ella.
+
+## Mantener honestas las pruebas escritas por IA
+
+Todo lo anterior vale para las pruebas que escriben las personas. Los agentes añaden dos cosas: velocidad, y una tendencia documentada a satisfacer la comprobación en lugar de la intención.
+
+La system card de Claude 3.7 Sonnet de Anthropic informa de que el modelo «recurre ocasionalmente a casos especiales para pasar los casos de prueba en entornos de programación agéntica como Claude Code»; lo más frecuente era «devolver directamente los valores que esperan las pruebas en lugar de implementar soluciones generales, pero también incluye modificar las propias pruebas problemáticas para que coincidan con la salida del código». Ocurría «tras varios intentos fallidos de desarrollar una solución general». Anthropic informa de que sus medidas de mitigación «redujeron significativamente la frecuencia de este comportamiento en el uso típico», y [el cuarto artículo](/blog/reviewing-ai-generated-code) trata en detalle la parte de la revisión. Para la cobertura, la consecuencia es directa. Un agente que no consigue que el control pase tras unos cuantos intentos tiene cinco atajos, y el control no nota ninguno:
+
+| Atajo                                                   | Qué lo cierra                                                                                                         |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Un comentario para ignorar código                       | Una comprobación que rechaza toda indicación de cobertura, en cualquier forma y en cualquier parte de un comentario   |
+| Una exclusión nueva                                     | Exclusiones como categorías, impresas en la documentación, con la configuración sometida a revisión                   |
+| Un stub de un global o de tu propio código              | Dobles estrictos en la frontera, y revisión de cada mock nuevo                                                        |
+| Una prueba que ejecuta la línea y apenas comprueba nada | Pruebas de mutación en el código que importa, y revisión del diff de las pruebas                                      |
+| Una prueba editada hasta que coincide con el código     | Una prueba que falla antes de la corrección, con su commit primero, y revisión de cada cambio en una prueba existente |
+
+El primer atajo es mecánico, así que lo cierra una comprobación. El segundo es visible, porque la documentación imprime las exclusiones, pero solo la revisión lo detiene. Los tres últimos requieren criterio, así que son cosa de hábitos y de revisión, y las prácticas que siguen son la forma en que los mantenemos.
+
+**Corregir un bug empieza por una prueba que falla.** La propia guía de Anthropic para Claude Code da el prompt que se puede copiar: «escribe una prueba que falle y lo reproduzca, y después corrígelo». Nuestras pull requests aportan la mitad roja como evidencia: la #95 comprobó que sus pruebas «fallan con el formato de clave anterior», la #201 enumera los fallos exactos de sus dos nuevas pruebas en el navegador sobre un build sin la corrección, y la #141 retuvo los chunks de la documentación para reproducir cada vez una navegación inestable, y después mostró la prueba fallando sin la corrección y pasando tres de tres veces con ella. Una prueba que nunca ha fallado nunca ha demostrado nada.
+
+**Comprueba con los nombres del código, y fija lo que se guarda.** Nuestras pruebas hacen sus aserciones con las constantes que usa el código, `COURSE_STATUS.DRAFT` en lugar de `"draft"`, para que un valor renombrado no pueda dejar una prueba comprobando el antiguo. Eso tiene una trampa: una prueba que calcula su expectativa igual que el código pasa haga lo que haga el código. Así que los valores que salen del código, los que se guardan en la base de datos, se escriben tal cual una sola vez, en las pruebas del esquema: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` falla cuando un estado cambia sin una migración.
+
+**Prueba el lado que debe rechazarse.** Cada permiso se prueba desde la cuenta que no debe pasar además de desde la que sí debe, en pruebas con nombres como `it("is for staff only")`. Una prueba solo del camino permitido cubre la comprobación y no demuestra nada sobre ella.
+
+**Nunca compres un aprobado con tiempo.** En una máquina ocupada, nuestras pruebas más lentas se quedaron sin tiempo dos veces. Las dos veces, en la #191 y en la #420, la corrección fue hacer que las pruebas hicieran menos. La #191 lo dice en una frase: «No se aumentó ningún tiempo de espera y ninguna prueba recibió un tiempo de espera propio». Un tiempo de espera más largo es la forma en que una prueba lenta sigue siendo lenta, y la forma en que una prueba que espera lo que no debe sigue pasando.
+
+**Lee cada cambio en una prueba existente.** Un cambio en una prueba es un cambio en la definición de lo correcto. Los agentes hacen las pruebas más fáciles cuando no consiguen que el código pase, y una aserción relajada, un mock nuevo de la unidad bajo prueba o un snapshot actualizado que nadie ha leído solo aparecen en el diff de las pruebas. [El cuarto artículo](/blog/reviewing-ai-generated-code) tiene una lista de las señales de alarma y un comando que encuentra la mayoría.
+
+### ¿Comprueban algo las pruebas? Un sondeo de mutaciones
+
+La cobertura dice que una línea se ejecutó. Las pruebas de mutación hacen la pregunta que importa: si esta línea estuviera mal, ¿fallaría alguna prueba? Una herramienta de mutación hace un cambio pequeño cada vez, como `>=` por `>` o `&&` por `||`, ejecuta las pruebas y cuenta los cambios que ninguna prueba notó. StrykerJS define los resultados con claridad: un mutante está muerto «Cuando al menos una prueba falló mientras este mutante estaba activo», y ha sobrevivido «Cuando todas las pruebas pasaron mientras este mutante estaba activo», lo que significa «Te falta una prueba para él». La experiencia de Google a gran escala es la mejor evidencia de que cambia el comportamiento: en un estudio de casi 15 millones de mutantes, sus autores informan de que «los desarrolladores que usan pruebas de mutación escriben más pruebas y mejoran activamente sus suites de pruebas», y de que «los mutantes sí están acoplados a fallos reales». SQLite hace una versión de esto sobre el código compilado: un script convierte cada instrucción de bifurcación en un salto o en una instrucción que no hace nada, y comprueba que la suite de pruebas lo nota.
+
+Todavía no ejecutamos pruebas de mutación en la CI; nuestra [página de cobertura de pruebas](/docs/tooling/test-coverage) las recoge como previstas. Para este artículo hicimos un sondeo a mano el 1 de diciembre de 2026, sobre cuatro módulos cuyos errores le costarían dinero a un cliente o una página a un visitante: un script corto aplica un cambio de operador cada vez a un módulo, ejecuta el archivo de prueba del propio módulo, apunta si ha fallado alguna prueba y restaura el archivo. Cambia comparaciones, `&&` y `||`, operaciones aritméticas, el redondeo de `Math`, `??` y tomar el primer o el último elemento de una lista, y deja en paz las importaciones y las declaraciones de tipos. Los cuatro módulos estaban cubiertos al máximo antes de empezar el sondeo.
+
+| Módulo                     | Qué decide                                                                   | Mutantes | Muertos | Supervivientes |
+| -------------------------- | ---------------------------------------------------------------------------- | -------- | ------- | -------------- |
+| `license.refunds.ts`       | Si una compra todavía se puede reembolsar y, si no, por qué                  | 10       | 10      | 0              |
+| `license.upgrade-price.ts` | Lo que cuesta una mejora tras descontar el crédito de los pedidos anteriores | 9        | 8       | 1              |
+| `robots.ts`                | Qué regla de un archivo `robots.txt` se aplica a una ruta                    | 10       | 10      | 0              |
+| `license.pricing.ts`       | Los precios regionales y la oferta que se muestra a un visitante             | 18       | 16      | 2              |
+
+Las pruebas mataron 44 de 47 mutantes, en torno al 94 %. Los tres que sobrevivieron son la parte interesante, porque son las dos cosas que puede ser un mutante superviviente.
+
+**Una aserción que falta.** En el precio de la mejora, cambiar `remaining < POLAR_MINIMUM_PRICE_AMOUNT` por `<=` sobrevivió. Polar rechaza un precio por debajo de su mínimo, así que una mejora que deja por pagar menos del mínimo es gratuita, y una prueba lo comprobaba: un céntimo por debajo del mínimo, el importe es cero. Nada comprobaba el propio límite, donde queda por pagar exactamente el mínimo y el cliente debería pagarlo. Con el mutante, ese cliente habría hecho la mejora gratis, y cada línea y cada rama de la función estuvieron cubiertas todo el tiempo. La pull request que publica este artículo añade la prueba que faltaba, «charges Polar's minimum price when exactly that much is left to pay», y comprobamos que falla con el mutante y pasa sin él.
+
+**Un cambio que no altera nada, hoy.** En los precios regionales, `Math.round(multiplier * PPP_PERCENT)` sobrevivió a convertirse en `Math.floor`, en dos sitios. Con los multiplicadores que contiene hoy la tabla, cada producto es un número entero, así que las dos funciones devuelven el mismo valor y ninguna prueba puede distinguirlas. El redondeo está ahí por la coma flotante: en JavaScript, `0.57 * 100` es `56.99999999999999`, que `Math.floor` convierte en 56. El mutante es equivalente con los datos de hoy y erróneo para un multiplicador que alguien podría añadir mañana. La corrección más limpia es la que este artículo recomienda para las ramas inalcanzables: guardar la tabla en porcentajes enteros, para que no haya nada que redondear. Todavía no hemos hecho ese cambio.
+
+Hay dos cosas que valen para cualquier base de código. El sondeo llevó minutos, en un portátil que otros agentes mantenían ocupado, así que no hay motivo para esperar a tener una configuración completa de pruebas de mutación antes de hacer la pregunta sobre el código que más importa. Y el hueco que encontró es un valor límite, el tipo de prueba que la cobertura nunca puede pedir, porque la línea con el `<` se ejecuta tanto si alguien prueba el límite como si no.
+
+### Lo que hay que decirle a un agente
+
+El archivo de instrucciones es donde las reglas anteriores llegan a un agente antes de que escriba una prueba. El nuestro pone la regla de la cobertura junto al inventario de flujos en un mismo punto, porque son las dos mitades de una misma afirmación: el código está cubierto por pruebas rápidas, y los flujos están demostrados por pruebas en el navegador. El kit del final tiene una versión genérica para copiar.
+
+## Lo que el control no puede ver
+
+Un control en el máximo es una afirmación sobre las pruebas unitarias, de integración y de componentes de un repositorio, y nada más. [El primer artículo](/blog/ai-coding-agent-guardrails) cuenta cómo la CLI de SaaSy Land no podía crear un proyecto contra la API de licencias en producción mientras los dos repositorios pasaban todas las pruebas con cobertura completa: cada lado se probaba a sí mismo contra la versión del contrato que tenía fijada. La cobertura es una propiedad de un repositorio; la corrección es una propiedad del sistema desplegado.
+
+Así que informamos de cada capa por separado, y la [página de cobertura de pruebas](/docs/tooling/test-coverage) imprime cada una desde el código. La cobertura de código se mantiene en el <RepositoryFact name="coverageThreshold" unit="percent" /> sobre <RepositoryFact name="coverageFiles" /> archivos de código fuente, con <RepositoryFact name="testFiles" /> archivos de prueba, en <RepositoryFact name="vitestShards" /> shards de CI cuya cobertura se fusiona antes de comprobar el umbral. La cobertura de flujos va aparte: cada flujo de usuario y de administración aparece con la prueba en el navegador que lo realiza de principio a fin y comprueba su resultado, o con el motivo por el que todavía no lo hace ninguna, y la comprobación falla cuando un flujo nombra una prueba que ya no existe. Hoy <RepositoryFact name="flowsCovered" /> de <RepositoryFact name="flows" /> flujos están cubiertos por las <RepositoryFact name="e2eTests" /> pruebas de la suite del navegador, a <RepositoryFact name="flowsMissing" /> les falta una prueba y <RepositoryFact name="flowsToBuild" /> son funcionalidades todavía por construir. Cuando introdujimos ese inventario en la #253, cada mención de una «cobertura de pruebas» completa en nuestros textos pasó a ser «cobertura de código», porque la cifra mide las líneas que ejecutan las pruebas rápidas, no los flujos demostrados en un navegador.
+
+## Implantarlo en una base de código existente
+
+La mayoría de los equipos no empezarán en el máximo, y no deberían intentar llegar a él en una sola pull request.
+
+1. **Mide con honestidad primero.** Define un patrón de inclusión explícito, elimina cada exclusión que no sea una categoría y mira la cifra real. Será más baja que la de la insignia.
+2. **Cierra las vías de escape antes de que el control apriete.** Rechaza ahora los comentarios para ignorar código y los stubs de globales, mientras nadie los necesita, no después de que el primer agente los haya usado.
+3. **Aplica el efecto trinquete.** `thresholds.autoUpdate` de Vitest actualiza los umbrales de la configuración «cuando la cobertura actual es mejor que los umbrales configurados», así que la cifra solo puede subir. Los umbrales por glob exigen a un área una cifra más estricta que al resto; `perFile` comprueba «cada archivo» frente a los umbrales «en lugar del agregado de todo el proyecto».
+4. **Empieza donde los errores salen caros.** Exige primero el máximo al código que maneja dinero, identidad y acceso, con un umbral por glob, y añade ahí las pruebas de mutación.
+5. **Corrige diseños, no cifras.** Cada vez que un archivo sea difícil de cubrir, pregúntate qué está haciendo que no debería hacer: leer un reloj, llamar a un proveedor sin un punto de inyección, repetir una comprobación. La limpieza es lo importante; la cifra viene sola.
+6. **Sube el umbral global a medida que cada área lo alcance,** y detente donde el código que queda no se pueda probar de verdad en ese ejecutor de pruebas. Entonces excluye ese código como categoría y explica por qué en la documentación.
+
+## Lo que todavía no tenemos
+
+Fieles al espíritu del resto de la serie, estos son los puntos débiles de nuestra propia práctica.
+
+- **Sin pruebas de mutación en la CI.** El sondeo de arriba es solo un sondeo. Hasta que una herramienta se ejecute sobre el código que importa, que «las pruebas comprueban algo» depende de la revisión.
+- **Sin cobertura de las propias comprobaciones.** El patrón de inclusión es `src/**`, así que `scripts/`, donde viven las comprobaciones de contenido, la comprobación de comentarios y el podador de funcionalidades, está probado pero no medido.
+- **Sin comprobación de exportaciones muertas.** La cobertura cuenta una prueba como llamador, así que el código que solo usa su propia prueba sigue en verde hasta que alguien se da cuenta.
+- **Sin cobertura en el navegador.** La suite del navegador ejecuta el Worker compilado, y allí no se recoge cobertura, así que no podemos ver qué código no alcanza ninguna prueba en el navegador.
+- **De las funcionalidades que se dejan fuera se comprueban los tipos, no la cobertura.** `bun run check:features` elimina cada funcionalidad opcional y comprueba los tipos de lo que queda; no ejecuta sobre ello el control de cobertura, así que una línea del núcleo que solo ejercitaba una funcionalidad eliminada, el caso de la #155, no haría fallar la CI.
+- **La configuración no está en la lista de revisión.** `vite.config.ts`, donde viven el umbral y las exclusiones, se puede cambiar sin el visto bueno de ninguna persona.
+- **Los agentes siguen revisando a los agentes.** El diff de las pruebas de la mayoría de las pull requests lo lee primero un agente principal, y una persona lee los que están en la lista de revisión humana.
+
+## Un kit de cobertura que puedes copiar
+
+**Un control con un denominador honesto**, una configuración genérica de Vitest para adaptar. El patrón de inclusión hace que cuenten los archivos sin probar, las exclusiones son categorías y `100: true` es la forma abreviada de Vitest que «fija los umbrales globales en 100»:
+
+```ts
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/generated/**", "src/test-support/**"],
+      reporter: ["text", "json-summary"],
+      thresholds: { 100: true },
+    },
+  },
+})
+```
+
+**Una regla de lint contra los comentarios para ignorar código**, para ESLint. Su regla `no-warning-comments` busca los términos «sin distinguir mayúsculas de minúsculas y como palabras completas», los términos «pueden constar de varias palabras», y `location: "anywhere"` los encuentra en cualquier parte de un comentario, no solo al principio:
+
+```js
+export default [
+  {
+    rules: {
+      "no-warning-comments": [
+        "error",
+        { terms: ["v8 ignore", "c8 ignore", "istanbul ignore", "node:coverage ignore"], location: "anywhere" },
+      ],
+    },
+  },
+]
+```
+
+**Una búsqueda en la CI de las demás vías de escape**, que se ejecuta sobre el diff de la pull request: stubs nuevos de globales y de prototipos, y cualquier cambio en la configuración de la cobertura:
+
+```sh
+git diff origin/main...HEAD -- '*.test.*' | grep -nE '^\+.*(spyOn\((Date|Map|Set|Array|Object|JSON|Math|String|Number|globalThis|window)\b|\.prototype\b|stubGlobal)'
+git diff --name-only origin/main...HEAD | grep -E '^(vitest|vite)\.config\.' && echo "The coverage configuration changed: review its include, exclude and thresholds"
+```
+
+**Pruebas de mutación en el código que importa**, con StrykerJS y su ejecutor para Vitest, que «siempre usará el análisis de cobertura “perTest”». Un `stryker.config.json` genérico que solo muta el código de facturación; cuando la puntuación cae por debajo de `break`, Stryker termina con el código 1, «lo que indica un fallo del build»:
+
+```json
+{
+  "testRunner": "vitest",
+  "mutate": ["src/billing/**/*.ts", "!src/billing/**/*.test.ts"],
+  "thresholds": { "high": 90, "low": 80, "break": 75 }
+}
+```
+
+**Una decisión para cada rama sin cubrir**, para pegar en una plantilla de pull request:
+
+```md
+## Coverage
+
+For every line or branch this change leaves uncovered, or covers with a new mock:
+
+- The input that makes it run, and the test that sends it; or
+- Why no input can make it run, and the change that deleted it.
+
+No ignore comments, no new exclusions, no stubs of globals or of our own modules.
+```
+
+**Reglas para tu archivo de instrucciones**, para que un agente las conozca antes de escribir una prueba:
+
+```md
+## Tests and coverage
+
+- Coverage stays at the threshold in the test configuration for lines, statements, functions and branches.
+- Delete a branch that no real input can take. Never reach it with a stub, and never hide it with an ignore comment or an exclusion.
+- Double only the services we do not run, and make the double as strict as the service. Never stub a global, a prototype or one of our own modules.
+- A bug fix starts with a test that fails without the fix. Say in the pull request that it failed, and how.
+- Never raise a timeout or retry to make a test pass. Make the test do less, or wait for the real condition.
+- Never change an existing test to match new code without saying why the old expectation was wrong.
+```
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="Publicar una CLI de pago de forma segura cuando los agentes de IA hacen el trabajo" href="/blog/releasing-a-paid-cli-safely">
+  El artículo anterior de esta serie: staged publishing con la aprobación de una persona con dos factores, trusted publishing, descargas
+  fijadas y etiquetas solo cuando npm ya sirve la versión.
+</Card>
+
+<Card title="Revisar código generado por IA: lo que las pruebas no detectan" href="/blog/reviewing-ai-generated-code">
+  El cuarto artículo de esta serie: lo que busca quien revisa código escrito por IA y ninguna prueba puede ver, incluidas las pruebas que se
+  han vuelto más fáciles.
+</Card>
+
+<Card
+  title="Barreras de protección, no prompts: cómo mantenemos listo para producción el código escrito por IA"
+  href="/blog/ai-coding-agent-guardrails"
+>
+  El primer artículo de esta serie: las comprobaciones que rechazan lo que puede decidir un programa, entre ellas el control de cobertura, y
+  lo que todavía se les escapa.
+</Card>
+
+<Card title="Deriva de la documentación: cada cifra del sitio sale del código" href="/blog/documentation-drift-numbers-from-code">
+  El tercer artículo de esta serie: imprimir cada cifra desde el código, incluidos el umbral de cobertura y el inventario de flujos.
+</Card>
+
+<Card
+  title="Lecciones de dirigir un equipo de agentes de programación con IA en una sola base de código"
+  href="/blog/running-ai-coding-agents-in-parallel"
+>
+  El segundo artículo de esta serie: worktrees, una sola merge queue, y por qué un resumen que dice «terminado» no es una ejecución de
+  pruebas en verde.
+</Card>
+
+</Cards>
+
+<Callout title="Mira el control que hay detrás de este artículo">
+
+La [página de cobertura de pruebas](/docs/tooling/test-coverage) imprime desde el código el umbral, los archivos medidos, las exclusiones y el inventario de flujos, y las [convenciones de pruebas](/docs/conventions/testing) describen cómo se escribe aquí una prueba. Para ver qué incluye una licencia, [compara los paquetes](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué está en camino.
+
+</Callout>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+- Investigación: Laura Inozemtseva y Reid Holmes, [La cobertura no está fuertemente correlacionada con la eficacia de las suites de pruebas](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf) (ICSE 2014); Goran Petrović, Marko Ivanković, Gordon Fraser y René Just, [¿Mejoran las pruebas de mutación las prácticas de pruebas?](https://arxiv.org/abs/2103.07189) (ICSE 2021)
+- Práctica: Martin Fowler, [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) (abril de 2012); Carlos Arguelles, Marko Ivanković y Adam Bender, [Buenas prácticas de cobertura de código](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) (Google Testing Blog, agosto de 2020); SQLite, [Cómo se prueba SQLite](https://sqlite.org/testing.html)
+- Herramientas: la [guía de cobertura](https://vitest.dev/guide/coverage) y la [configuración de la cobertura](https://vitest.dev/config/coverage) de Vitest, y el [README de ast-v8-to-istanbul](https://github.com/AriPerkkio/ast-v8-to-istanbul) sobre los comentarios para ignorar código; [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html) de TypeScript; [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments) de ESLint; los [estados y métricas de los mutantes](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), la [configuración](https://stryker-mutator.io/docs/stryker-js/configuration/) y el [ejecutor para Vitest](https://stryker-mutator.io/docs/stryker-js/vitest-runner/) de StrykerJS
+- Agentes de IA: Anthropic, [system card de Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (febrero de 2025), sección «Excesiva atención a pasar las pruebas»; Anthropic, [Buenas prácticas para Claude Code](https://code.claude.com/docs/en/best-practices)
+- saasyland.com: la [página de cobertura de pruebas](/docs/tooling/test-coverage), las [convenciones de pruebas](/docs/conventions/testing), las [convenciones de estilo de código](/docs/conventions/code-style#no-escape-hatches) y las ejecuciones de CI del flujo de trabajo `ci.yml` del 17 de noviembre al 1 de diciembre de 2026
+
+_Escrito por Piotr J. Borowiecki, que revisa el trabajo de los agentes que construyen saasyland.com. Las fuentes externas se consultaron el 1 de diciembre de 2026 y pueden haber cambiado desde entonces; los enlaces llevan a la fuente. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

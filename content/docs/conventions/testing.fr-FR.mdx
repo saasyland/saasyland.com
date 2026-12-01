@@ -64,10 +64,11 @@ describe("getCourses", () => {
 - Un test qui a besoin d’un type le lit depuis une source typée ou le vérifie à l’exécution avec `toHaveProperty` ; il ne fait jamais de conversion.
 - Les noms de test décrivent un comportement sous forme de phrase : « lists every course with its lesson count, drafts included ».
 
-## Couverture
+## Couverture [#coverage]
 
 `bun run test:coverage` échoue en dessous de <RepositoryFact name="coverageThreshold" unit="percent" /> sur l’une des quatre métriques pour `src/**/*.{ts,tsx}`. Les tests, `__test__/`, les fichiers de déclaration, `src/routeTree.gen.ts`, les primitives shadcn et `src/platform/testing/` sont exclus. Le seuil garde tout son sens :
 
+- **Ne cachez rien au rapport.** Les exclusions ci-dessus sont le seul code que le seuil ne mesure pas. Une directive d’exclusion de la couverture, comme `/* v8 ignore next */`, est une directive en commentaire, que `code-style/no-comments` et `bun run check:comments` rejettent même quand elle se termine par un lien.
 - **Supprimez les branches qui ne peuvent jamais s’exécuter** au lieu de les couvrir avec des stubs. Un `?? fallback` sur une donnée toujours présente, ou un chaînage optionnel sur une valeur qui ne peut pas être `undefined`, est retiré du code source, et non atteint en remplaçant une globale.
 - **Couvrez le comportement réel.** Pour les états en attente, les tests maintiennent la requête ouverte avec `Promise.withResolvers()`, vérifient l’interface en attente, résolvent la promesse dans `act` et vérifient l’interface au repos, comme le font `expectPending` et `expectIdle` dans `auth-forms.component.test.tsx`.
 - **Conservez les assertions quand une règle se déclenche.** Lorsqu’un test dépasse `max-statements`, extrayez une fonction utilitaire nommée au lieu de supprimer des vérifications.

@@ -68,6 +68,7 @@ describe("getCourses", () => {
 
 `bun run test:coverage` fails below <RepositoryFact name="coverageThreshold" unit="percent" /> on any of the four metrics for `src/**/*.{ts,tsx}`. Tests, `__test__/`, declaration files, `src/routeTree.gen.ts`, the shadcn primitives and `src/platform/testing/` are excluded. The gate is kept meaningful:
 
+- **Hide nothing from the report.** The exclusions above are the only code the gate does not measure. A coverage ignore hint, such as `/* v8 ignore next */`, is a directive comment, which `code-style/no-comments` and `bun run check:comments` reject even when it ends in a link.
 - **Delete branches that can never run** instead of covering them with stubs. A `?? fallback` on data that is always present, or an optional chain on a value that cannot be `undefined`, is removed from the source, not reached by stubbing a global.
 - **Cover real behaviour.** Pending states hold the request open with `Promise.withResolvers()`, assert the pending UI, resolve inside `act` and assert the idle UI, as `expectPending` and `expectIdle` do in `auth-forms.component.test.tsx`.
 - **Keep assertions when a rule bites.** When a test passes `max-statements`, extract a named helper instead of dropping checks.

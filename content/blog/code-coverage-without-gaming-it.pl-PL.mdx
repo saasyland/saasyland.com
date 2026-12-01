@@ -1,0 +1,502 @@
+---
+title: "{coverageThreshold, number}% pokrycia kodu testami bez oszukiwania, gdy testy piszą agenci AI"
+description: "Jak utrzymać pokrycie kodu testami na maksimum bez oszukiwania: usuwać nieosiągalne gałęzie, zamiast docierać do nich zaślepkami, dbać o uczciwy mianownik, pozwolić pokryciu kształtować projekt kodu i pilnować, żeby testy pisane przez AI naprawdę coś sprawdzały."
+metaTitle: "Pełne pokrycie kodu testami bez oszukiwania"
+metaDescription: "Jak utrzymać pokrycie kodu testami na maksimum bez oszukiwania: usuwaj nieosiągalne gałęzie zamiast zaślepek i pilnuj, żeby testy z AI coś sprawdzały."
+excerpt: "Próg pokrycia, który nie dopuszcza ani jednej nieprzetestowanej linii, łatwo spełnić i łatwo oszukać, a agenci AI znajdują każdy sposób, żeby go obejść. Ten przewodnik pokazuje, jak zamiast tego zamienić każdą nieprzetestowaną linię w decyzję: usunąć gałąź, która nie może się wykonać, przetestować tę, która może, zamknąć furtki i sprawdzić, czy testy cokolwiek sprawdzają, na przykładach z saasyland.com: przebiegach zatrzymanych przez próg, incydentach i próbnych testach mutacyjnych."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/code-coverage-without-gaming-it.webp
+imageAlt: "Rzędy szarych kwadratów przekraczają turkusową linię i stają się białe; w jednym rzędzie przekreślony kwadrat zatrzymuje się przed linią, a ten rząd biegnie dalej o jeden kwadrat krótszy, bez luki."
+tags:
+  - ai-agents
+  - testing
+  - tooling
+faq:
+  - question: Czy {coverageThreshold, number}% pokrycia kodu testami to rozsądny cel?
+    answer: >-
+      Tylko jako reguła dotycząca luk, a nie jako wynik. Badania i praktyka są zgodne, że pokrycie
+      słabo mierzy jakość testów: pokazuje, co się wykonało, a nie co sprawdzono. Próg ustawiony na
+      maksimum przydaje się wtedy, gdy każdą nieprzetestowaną linię trzeba usunąć albo przetestować w
+      tym samym pull requeście, wykluczonych plików jest niewiele i przechodzą przegląd, komentarze
+      wyłączające z pokrycia są zakazane, a asercje sprawdza coś innego, na przykład testy mutacyjne
+      albo przegląd. Bez tych warunków wymagaj zamiast tego wysokiego progu od nowego i zmienionego
+      kodu.
+  - question: Czym jest nieosiągalna gałąź i dlaczego lepiej ją usunąć, niż testować?
+    answer: >-
+      To gałąź, w którą nie wejdą żadne prawdziwe dane wejściowe: wartość zastępcza dla wartości,
+      która zawsze istnieje, opcjonalne łańcuchowanie na czymś, czego nie może zabraknąć, sprawdzenie,
+      które powtarza sprawdzenie wykonane już przez kod wywołujący albo bibliotekę. Test dociera do niej
+      tylko wtedy, gdy podrobi świat, na przykład podmieniając obiekt globalny, a taki test nie dowodzi
+      niczego o produkcji, za to utrzymuje martwą gałąź przy życiu. Usuń gałąź i pokaż, że ten
+      przypadek jest niemożliwy, w typach albo na granicy, na której dane są parsowane.
+  - question: Czy używać komentarzy wyłączających z pokrycia, takich jak /* v8 ignore next */?
+    answer: >-
+      Nie po to, żeby osiągnąć próg. Taki komentarz wyłącza kod z raportu, ale nie sprawia, że kod
+      staje się poprawny albo osiągalny, a listy takich komentarzy nikt nie przegląda. Odrzucaj je
+      regułą lintera albo skryptem, także w składni istanbul, c8 i node:coverage oraz wtedy, gdy stoją
+      w środku komentarza, który poza tym jest dozwolony, a nieliczne uzasadnione wykluczenia, takie
+      jak pliki generowane, trzymaj w konfiguracji pokrycia, gdzie każdy je widzi.
+  - question: Jak agenci AI do programowania oszukują pokrycie kodu testami?
+    answer: >-
+      Tak samo jak ludzie, tylko szybciej: test, który wywołuje funkcję i prawie niczego nie sprawdza,
+      zaślepka albo mock, który wymusza wejście w gałąź, nowe wykluczenie w konfiguracji, komentarz
+      wyłączający z pokrycia albo test zmieniany tak długo, aż zgodzi się z kodem. Anthropic opisał,
+      jak jego własny model obsługiwał przypadki szczególne w testach, żeby te przechodziły.
+      Mechaniczne drogi zamknij kontrolami, a każdą zmianę w teście, mocku albo konfiguracji pokrycia
+      przeglądaj równie uważnie jak zmianę w kodzie.
+  - question: Skąd mam wiedzieć, że moje testy coś weryfikują, a nie tylko wykonują kolejne linie?
+    answer: >-
+      Zmień kod i zobacz, czy któryś test nie przejdzie. Testy mutacyjne robią to za Ciebie:
+      wprowadzają drobne zmiany, na przykład zamieniają „większe lub równe” na „większe”, i zgłaszają
+      każdą zmianę, której nie zauważył żaden test. Zacznij od kodu, w którym cichy błąd kosztuje
+      najwięcej, na przykład od cen, zwrotów pieniędzy i reguł dostępu, i przeczytaj każdego mutanta,
+      który przeżył: to albo brakująca asercja, albo zmiana, która nie wpływa na zachowanie.
+  - question: Które pliki wykluczyć z pokrycia kodu testami?
+    answer: >-
+      Tylko kod, którego nie piszesz sam albo którego nie da się uruchomić w danym narzędziu testowym:
+      pliki generowane, komponenty skopiowane z zewnętrznych bibliotek, pliki deklaracji i same
+      funkcje pomocnicze testów. Nigdy folder tylko dlatego, że jego kod trudno przetestować, bo to
+      właśnie ten kod najbardziej potrzebuje testów. Ustaw jawny wzorzec plików objętych pomiarem, żeby
+      liczyły się też pliki, których nie importuje żaden test, i traktuj zmianę wykluczeń tak samo jak
+      zmianę progu.
+  - question: Jak wprowadzić ścisły próg pokrycia w istniejącej bazie kodu?
+    answer: >-
+      Krok po kroku, tak żeby wynik mógł tylko rosnąć. Zacznij od dzisiejszych liczb, najpierw
+      wymagaj maksimum od nowych i zmienionych plików, a globalny próg podnoś w miarę, jak porządkujesz
+      kolejne obszary. Zamiast pisać testy wokół kodu, który trudno pokryć, popraw projekt, który za
+      nim stoi, a zakaz komentarzy wyłączających z pokrycia i przegląd wykluczeń wprowadź, zanim próg
+      zacznie boleć, bo właśnie wtedy ludzie i agenci zaczynają szukać sposobu, żeby go obejść.
+  - question: Czy {coverageThreshold, number}% pokrycia kodu testami oznacza, że aplikacja działa?
+    answer: >-
+      Nie. Oznacza, że każda mierzona linia wykonała się w teście jednostkowym, integracyjnym albo
+      teście komponentu, który przeszedł. Nie mówi nic o tym, czy części aplikacji współpracują ze sobą
+      we wdrożonym systemie, w przeglądarce albo z innymi usługami. saasyland.com podaje pokrycie
+      przepływów osobno: każdy przepływ użytkownika i administratora wskazuje test przeglądarkowy,
+      który wykonuje go end-to-end, albo mówi, dlaczego takiego testu jeszcze nie ma.
+---
+
+<Callout title="Czym jest ten artykuł">
+
+Praktyczny przewodnik po utrzymywaniu pokrycia kodu testami na maksimum tak, żeby liczba nie zamieniła się w grę, dla każdego zespołu i każdego stacku, a zwłaszcza dla zespołów, w których testy piszą agenci AI do programowania. Każda sekcja podaje najpierw zasadę, a potem dowody, które za nią stoją: z badań i z publicznego repozytorium saasyland.com, czyli z jego konfiguracji, pull requestów, przebiegów CI i próbnych testów mutacyjnych. Omawia:
+
+1. Co liczba pokrycia może, a czego nie może powiedzieć, i dlaczego mimo to trzymamy ją na maksimum.
+2. Mianownik: wzorzec plików objętych pomiarem, wykluczenia i komentarze wyłączające z pokrycia, które decydują o tym, co liczba znaczy.
+3. Nieosiągalne gałęzie i to, dlaczego je usuwamy, zamiast docierać do nich testem z zaślepkami.
+4. Zaślepki i mocki, które pokrywają linie, a ukrywają błędy, oraz ścisłe atrapy, które zastąpiły nasze.
+5. Pokrycie jako presja na projekt kodu i uczciwość testów pisanych przez AI.
+6. To, co próg zatrzymał, czego nie widzi i czego nam wciąż brakuje, oraz zestaw do skopiowania.
+
+</Callout>
+
+_Stan na 1 grudnia 2026. To, co mówią Vitest, TypeScript, ESLint, StrykerJS, SQLite, Google i Anthropic, pochodzi z ich własnych stron, przeczytanych tego dnia i podlinkowanych na dole, a wyniki badań pochodzą z podlinkowanych tam artykułów. Wszystko o saasyland.com pochodzi z jego publicznego repozytorium: z konfiguracji, pull requestów, przebiegów CI od 17 listopada do 1 grudnia 2026 i próbnych testów mutacyjnych uruchomionych 1 grudnia. To szósty wpis z serii o tworzeniu oprogramowania z agentami AI; [pierwszy](/blog/ai-coding-agent-guardrails) przenosi do kontroli każdą regułę, którą się da, [czwarty](/blog/reviewing-ai-generated-code) opisuje, co musi wyłapać przegląd, a [poprzedni](/blog/releasing-a-paid-cli-safely) jest o wydaniach. Ten dotyczy kontroli, na której opierają się wszystkie pozostałe wpisy: testów._
+
+## Krótka odpowiedź
+
+Próg pokrycia ustawiony na maksimum jest coś wart tylko jako reguła dotycząca luk. Sprawia, że każda linia, której testy nie wykonują, staje się decyzją podejmowaną w pull requeście, który ją dodaje: usunąć tę linię albo ją przetestować. Pokrycie nie powie Ci natomiast, czy testy cokolwiek sprawdzają, a badania nie zostawiają wątpliwości, że jest tego słabą miarą. Dlatego próg potrzebuje czterech uzupełnień. Usuwaj gałęzie, w które nie wejdą żadne prawdziwe dane wejściowe, zamiast podrabiać świat zaślepkami, aż test do nich dotrze. Dbaj o uczciwy mianownik: krótką, przeglądaną listę wykluczeń i żadnych komentarzy wyłączających z pokrycia. Kod, który trudno pokryć, traktuj jak błędny projekt i zmieniaj projekt. I sprawdzaj asercje inną drogą: ścisłymi atrapami, testami, które nie przechodzą przed poprawką, testami mutacyjnymi na kodzie, który ma znaczenie, i przeglądem każdej zmiany w testach. Agenci AI sprawiają, że wszystkie cztery są jeszcze ważniejsze, bo agent poproszony o to, żeby kontrola pokrycia przeszła, wybiera najkrótszą drogę, jaką znajdzie, a kilka krótkich dróg prowadzi obok progu.
+
+## Co mierzy liczba pokrycia
+
+Narzędzia do pomiaru pokrycia liczą, co się wykonało. Dostawca V8 w Vitest, którego używamy, raportuje te same cztery metryki co Istanbul: linie, instrukcje, funkcje i gałęzie. Najsurowsze są gałęzie. Każdy `if` ma dwie strony, podobnie jak każdy operator trójargumentowy, każde `&&` i `||`, każda wartość zastępcza `??`, każde opcjonalne łańcuchowanie i każdy parametr domyślny. Linia może być pokryta, choć połowa jej gałęzi nigdy się nie wykonała: `const name = user?.name ?? "Guest"` to jedna linia, jedna instrukcja i dwa miejsca, w których kod może pójść w jedną albo w drugą stronę. Próg na same linie jest dużo słabszy, niż się wydaje.
+
+Żadna z czterech metryk nie mówi, czy test spojrzał na wynik. Test, który wywołuje funkcję i niczego nie sprawdza, pokrywa każdą linię, przez którą przechodzi. Na tym opiera się cała krytyka celów pokrycia i jest ona dobrze udokumentowana:
+
+- Laura Inozemtseva i Reid Holmes wygenerowali 31 000 zestawów testów dla pięciu systemów w Javie, liczących do 724 000 linii, i zmierzyli, jak skutecznie każdy zestaw znajduje błędy. Podają, że istnieje „niska lub umiarkowana korelacja między pokryciem a skutecznością, gdy kontroluje się liczbę przypadków testowych w zestawie”, że „silniejsze formy pokrycia nie dają lepszego wglądu w skuteczność zestawu”, i dochodzą do wniosku, że pokrycie, „choć przydatne do wskazywania niedostatecznie przetestowanych części programu, nie powinno być używane jako cel jakościowy”.
+- Martin Fowler w 2012 roku nazwał pokrycie „przydatnym narzędziem do znajdowania nieprzetestowanych części bazy kodu”, ostrzegł, że „wysokie wartości pokrycia zbyt łatwo osiągnąć testami niskiej jakości”, i dodał: „Byłbym podejrzliwy wobec czegokolwiek w okolicach 100%: pachniałoby to tym, że ktoś pisze testy, żeby zadowolić liczby pokrycia”.
+- Blog testowy Google w 2020 roku zaproponował „ogólne wytyczne: 60% jako »akceptowalne«, 75% jako »godne pochwały« i 90% jako »wzorcowe«”, stwierdził, że „korzyści ze zwiększania pokrycia kodu powyżej pewnego punktu rosną logarytmicznie”, i ostrzegł, że „skupianie się na tym, żeby liczba była jak najbliżej 100%, prowadzi do fałszywego poczucia bezpieczeństwa”. Ten sam tekst uznaje za rozsądne „cele pokrycia 99% dla każdego commita”.
+
+saasyland.com trzyma wszystkie cztery metryki na <RepositoryFact name="coverageThreshold" unit="percent" />, więc ten wpis jest winien tym trzem źródłom odpowiedź. Oto ona: mają rację co do pokrycia jako miary jakości, a my nie używamy go w tej roli.
+
+## Dlaczego mimo to trzymamy maksimum
+
+Te same źródła są zgodne co do tego, do czego pokrycie się nadaje. Inozemtseva i Holmes nazywają je przydatnym „do wskazywania niedostatecznie przetestowanych części programu”. Autorzy z Google piszą, że „duża część wartości danych o pokryciu kodu polega na tym, żeby pokazać nie to, co jest pokryte, ale to, co pokryte nie jest”. Próg poniżej maksimum zamienia tę listę w budżet. Przy 95% pięć linii na sto może zostać nieprzetestowanych i nikt nie pyta, które to pięć; nowa nieprzetestowana gałąź w kodzie płatności mieści się w budżecie, bo w zeszłym tygodniu ktoś przetestował nieszkodliwą gałąź gdzie indziej. Przy maksimum lista jest pusta, więc jej następna pozycja jest widoczna, należy do jednego pull requesta i trzeba ją w nim wyjaśnić.
+
+Tę właśnie pracę wykonuje nasz próg, a historia CI to pokazuje. Od 21 listopada 2026 CI scala pokrycie ze swoich równoległych shardów testów i egzekwuje próg w osobnym kroku. Z 1000 przebiegów workflow CI między 17 listopada a 1 grudnia ten krok nie przeszedł 9 razy, w 8 pull requestach, i każdy z tych dziewięciu przebiegów zatrzymał się na wartości od 99,7% do 99,99% w co najmniej jednej metryce. Większość luk nigdy nie dociera tak daleko, bo definicja ukończenia każe uruchomić to samo polecenie lokalnie, zanim cokolwiek zostanie wypchnięte. Cel 99% dla każdego commita przepuściłby je wszystkie, podobnie jak recenzent, który czyta wiersz podsumowania. To, na co wskazywał brakujący ułamek, było za każdym razem konkretne. W #302, który przeniósł każdy formularz panelu administracyjnego z treścią w wielu językach na jedno pole wyboru języka, była to jedna gałąź, która nigdy nie mogła się wykonać; wraca do niej sekcja o nieosiągalnych gałęziach. Wcześniej #155 pokazał ten sam sygnał na większą skalę, o czym opowiada sekcja o presji na projekt kodu.
+
+Maksimum zmienia też to, o co toczy się dyskusja. Przy progu 90% pull request, który obniża pokrycie z 93,1% do 92,8%, nie budzi żadnych pytań, a taki, który obniża je do 89,9%, budzi pytanie o liczbę. Przy progu na maksimum każde niepowodzenie wskazuje plik i linię, a pytanie dotyczy tej linii: czy może się wykonać, a jeśli tak, co powinno się wtedy stać?
+
+### Kiedy maksimum to zły cel
+
+Nie jest za darmo i nie nadaje się do każdej bazy kodu. Trzymaj je tylko wtedy, gdy spełnione są wszystkie te warunki:
+
+- **Testy są szybkie i deterministyczne.** Próg na maksimum zamienia niestabilny test w nieudany build, bo test, który czasem kończy się, zanim wykona się renderowany przez niego kod, zostawia niepokrytą linię. To zaleta, jeśli naprawisz test, i powód, żeby obniżyć poprzeczkę, jeśli tego nie zrobisz.
+- **Masz kontrolę nad granicami systemu.** Kod, który rozmawia z dostawcą płatności, API do wysyłania e-maili albo bazą danych, potrzebuje w testach ścisłej atrapy. Jeśli nie umiesz jej zbudować, kod za nią będzie pokryty pobłażliwymi mockami, a liczba będzie niewiele znaczyć.
+- **Furtki są zamknięte.** Wykluczenia przechodzą przegląd, komentarze wyłączające z pokrycia odrzuca kontrola i nikomu nie wolno podmienić obiektu globalnego, żeby dotrzeć do gałęzi.
+- **Asercje sprawdza coś jeszcze.** Co najmniej przegląd zmian w testach, a tam, gdzie to ważne, testy mutacyjne.
+
+Jeśli któregoś z tych warunków brakuje, większość korzyści daje wysoki próg dla nowego i zmienionego kodu, co potwierdzają liczby Google. Dalsza część wpisu zakłada, że trzymasz maksimum, ale prawie każda opisana w nim praktyka opłaca się przy dowolnym progu.
+
+## Mianownik decyduje, co znaczy liczba
+
+Procent pokrycia to ułamek, a zespoły spierają się o licznik. Najtańszy sposób na osiągnięcie dowolnego progu to zmniejszenie mianownika i to jest droga, którą ludzie wybierają najpierw, na długo przed agentami.
+
+### Co z czasem mierzyło nasze własne maksimum
+
+Próg w konfiguracji saasyland.com jest ustawiony na maksimum we wszystkich czterech metrykach od pierwszego commita, który w ogóle go ustawił, 6 lipca 2026. Zmieniało się za to to, co mierzył:
+
+| Konfiguracja z                  | Wykluczenia | Mierzone pliki źródłowe                 | Co pominięto                                                                                                              |
+| ------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 6 lipca 2026, pierwszy próg     | 16          | 62 z 307                                | Między innymi `src/app/**`, czyli cała aplikacja Next.js                                                                  |
+| 6 września 2026, TanStack Start | 21          | 177 z 532                               | `src/routes/**` i pięć folderów komponentów: panel administracyjny, panel klienta, uwierzytelnianie, blog i strona główna |
+| 12 września 2026                | 7           | 468 z 538                               | Pliki generowane, prymitywy shadcn i funkcje pomocnicze testów                                                            |
+| Dziś                            | 7           | <RepositoryFact name="coverageFiles" /> | Te same siedem wzorców                                                                                                    |
+
+W lipcu próg przechodził na maksimum, choć mierzył jeden plik źródłowy na pięć. Po przejściu na TanStack Start mierzył jeden na trzy, bo nowe pliki tras i pięć folderów komponentów UI wykluczono, zamiast je przetestować. 12 września jeden commit usunął czternaście wykluczeń i dodał 32 pliki testów. W żadnym z tych miesięcy próg się nie zmienił. Liczba w raporcie każdego dnia była prawdziwa, a znaczyła trzy różne rzeczy.
+
+Dziś próg mierzy pokrycie w <RepositoryFact name="coverageFiles" /> plikach źródłowych i pomija <RepositoryFact name="coverageExclude" />. Każde wykluczenie to kategoria, a nie folder trudnego kodu: same testy, pliki deklaracji, wygenerowane drzewo tras, wygenerowane typy komunikatów, prymitywy shadcn skopiowane do repozytorium i platforma testowa. Dokumentacja wyświetla tę listę prosto z konfiguracji, więc jej zmiana pojawia się na [stronie o pokryciu testami](/docs/tooling/test-coverage) bez potrzeby pamiętania o edycji strony.
+
+### Zasady dla mianownika
+
+- **Ustaw jawny wzorzec plików objętych pomiarem.** Przewodnik Vitest mówi, że „domyślnie Vitest pokazuje tylko pliki, które zostały zaimportowane podczas uruchomienia testów”, a żeby zobaczyć pozostałe, „trzeba skonfigurować” `coverage.include` „ze wzorcem, który wybierze Twoje pliki źródłowe”. Bez niego plik, którego nie importuje żaden test, w ogóle nie obniża wyniku, a najłatwiejszy sposób, żeby nowy plik nie trafił do raportu, to nigdy go nie testować.
+- **Wykluczaj kategorie, nigdy trudność.** Kod generowany, kod skopiowany z zewnętrznych bibliotek, pliki deklaracji i funkcje pomocnicze testów to uczciwe wykluczenia. Folder tras, biblioteka komponentów albo integracja wykluczona dlatego, że „trudno ją przetestować”, to kod, który najbardziej potrzebuje testów.
+- **Przeglądaj wykluczenia jak progi.** Pull request, który dodaje wykluczenie, obniża poprzeczkę równie skutecznie jak taki, który zmienia `100` na `95`. Nasza własna lista przeglądu w AGENTS.md jeszcze nie wymienia `vite.config.ts`; [pierwszy wpis](/blog/ai-coding-agent-guardrails) to przyznał i wciąż jest to prawdą.
+- **Pokazuj mianownik obok liczby.** Plakietka, która pokazuje pełne pokrycie, powinna prowadzić do strony, która mówi, czego to pokrycie dotyczy.
+
+### Komentarze wyłączające z pokrycia: wykluczenie, którego nikt nie przegląda
+
+Każde narzędzie do pomiaru pokrycia pozwala wyłączyć kod z raportu komentarzem. Vitest dokumentuje `/* v8 ignore next */`, `/* v8 ignore start */` i ich odpowiedniki w składni `istanbul`, a ast-v8-to-istanbul, biblioteka, która mapuje pokrycie z V8 z powrotem na kod źródłowy, przyjmuje też `c8` i `node:coverage`. Taki komentarz to wykluczenie zapisane w samym kodzie, który wyklucza, linia po linii, tam, gdzie nie zagląda żaden przegląd konfiguracji. Dla zespołu z progiem to najbardziej kuszący klawisz na klawiaturze.
+
+Nasze repozytorium zakazuje komentarzy poza jednym wierszem z linkiem do miejsca, w którym zapisano uzasadnienie, a kontrola komentarzy już wcześniej zgłaszała każdą dyrektywę `oxlint-disable`, `eslint-disable` i `@ts-`, nawet zakończoną linkiem. Pisząc ten wpis, wypróbowaliśmy oczywisty sposób, żeby to obejść, i zadziałał: `// v8 ignore next https://vitest.dev/guide/coverage` to trzy słowa i link, więc przeszedł zarówno regułę lintera, jak i `bun run check:comments`, a Vitest go posłuchał. W pliku próbnym `if` pod tym komentarzem wypadł z raportu, a wartość zastępcza `??` bez komentarza, niżej w tym samym pliku, nadal była zgłaszana jako niepokryta gałąź. Żaden agent jeszcze z tej drogi nie skorzystał. Pull request, który publikuje ten wpis, ją zamyka: wzorzec, który rozpoznaje dyrektywy, wyłapuje teraz komentarze wyłączające z pokrycia w dowolnym miejscu komentarza.
+
+```ts title="scripts/code-style-lint-plugin.ts"
+const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+```
+
+Lekcja jest ta sama, którą [pierwszy wpis](/blog/ai-coding-agent-guardrails) wyciągnął ze swoich prób lintera: reguła, której nikt nigdy nie próbował złamać, to tylko nadzieja. Spisz każdy sposób, w jaki Twoje narzędzia pozwalają wyłączyć kod z raportu, a potem wypróbuj każdy z nich na swoich kontrolach.
+
+## Nieosiągalne gałęzie: usuń je, zamiast obchodzić zaślepkami
+
+### Skąd się biorą
+
+Nieosiągalna gałąź to gałąź, w którą nie wejdą żadne prawdziwe dane wejściowe. Większość z nich bierze się z dobrych intencji:
+
+- **Defensywny nawyk.** `?? ""` na wartości, która zawsze istnieje, opcjonalne łańcuchowanie na parametrze, którego nie może zabraknąć, `catch` wokół kodu, który nie może rzucić wyjątku.
+- **Typy szersze niż dane.** Biblioteka może typować argument funkcji zwrotnej jako dopuszczający null, bo potrzebują tego niektóre zastosowania, choć Twój kod nigdy nie przekazuje null. Opcja TypeScriptu `noUncheckedIndexedAccess`, którą włączamy, „doda `undefined` do każdego niezadeklarowanego pola w typie”, więc `list[0]` może być `undefined` nawet zaraz po sprawdzeniu długości, a szybką odpowiedzią jest wartość zastępcza, która nigdy się nie wykona.
+- **Sprawdzenia, które powtarzają sprawdzenie.** Funkcja ponownie waliduje to, co zwalidował już jej jedyny wywołujący, albo komponent czyści pusty filtr, który biblioteka tabeli i tak usuwa.
+- **Agenci.** Z naszego doświadczenia agenci AI do programowania hojnie dodają wartości zastępcze, bo wartość zastępcza nigdy nie sprawia, że test nie przechodzi, a w diffie wygląda na staranność. W repozytorium bez progu dla gałęzi takie gałęzie po cichu się mnożą.
+
+### Trzy sposoby na maksimum i jedyny dobry
+
+Gdy próg zgłasza niepokrytą gałąź, która nigdy nie może się wykonać, są trzy sposoby, żeby kontrola przeszła:
+
+1. **Dotrzeć do niej.** Napisać test, który podrabia świat, aż gałąź się wykona: podmienić `Map.prototype.get`, żeby zwracało `undefined`, zamockować moduł, żeby zwrócił coś, czego nigdy nie zwraca, szpiegować obiekt globalny.
+2. **Ukryć ją.** Dodać komentarz wyłączający z pokrycia albo wykluczyć plik.
+3. **Usunąć ją.** Usunąć gałąź i zmienić kod tak, żeby przypadku, przed którym chroniła, nie dało się wyrazić.
+
+Tylko trzeci zmienia kod na lepsze. Pierwszy jest najgorszy z trzech, bo wygląda na sumienność: test przechodzi, pokrycie rośnie, a test sprawdza zachowanie świata, który nie może zaistnieć. Przybija martwą gałąź na miejscu, bo jej usunięcie zepsułoby test, i wiąże test z tym, jak kod jest napisany, a nie z tym, co robi. Nasze konwencje testów mówią to jednym zdaniem: „Usuwaj gałęzie, które nigdy nie mogą się wykonać, zamiast pokrywać je zaślepkami”. AGENTS.md, plik z instrukcjami, który każdy agent czyta najpierw, ma tę samą regułę w dziewiątym punkcie, obok progu <RepositoryFact name="coverageThreshold" unit="percent" /> dla linii, instrukcji, funkcji i gałęzi.
+
+### Reguła decyzyjna
+
+Przy każdej niepokrytej gałęzi zadaj jedno pytanie: **jakie dane wejściowe sprawiają, że ta gałąź się wykonuje?**
+
+- **Prawdziwe dane wejściowe** od użytkownika, z sieci, z magazynu danych, z zegara albo z innej usługi. Wtedy gałąź jest osiągalna, a test powinien wysłać te dane. Prośba o zwrot pieniędzy złożona ostatniego dnia terminu na odstąpienie od umowy, dostawca, który odpowiada kodem 429, plik cookie z wartością ze starszego wydania: to są testy, a nie zaślepki.
+- **Żadne dane wejściowe,** bo typy na to pozwalają, ale dane nie mogą tego wytworzyć. Wtedy usuń gałąź i pokaż, że ten przypadek jest niemożliwy: sparsuj dane raz na granicy, zawęź typ tak, żeby niemożliwego przypadku nie dało się przekazać, albo zbuduj strukturę tak, żeby ten przypadek nie istniał.
+- **Tylko błąd w naszym własnym kodzie.** Wtedy zdecyduj, czy niezmiennik zasługuje na głośny błąd. SQLite, które utrzymuje 100% pokrycia gałęzi w swoim rdzeniu, rozwiązuje to w C dwoma makrami: `ALWAYS()` i `NEVER()` „zgłaszają błąd asercji, jeśli ich argument nie ma oczekiwanej wartości logicznej” podczas większości testów, a przy pomiarze pokrycia stają się stałymi, więc „nie mają znaczenia przy obliczaniu pokrycia gałęzi”. W TypeScripcie większość projektów nie ma takiego kroku builda, dlatego wolimy zmieniać typy, aż niezmiennik nie będzie wymagał sprawdzenia, a gdy sprawdzenie jest potrzebne, parsować schematem, którego niepowodzenie samo w sobie jest testowanymi danymi wejściowymi.
+
+### Jak to wygląda w naszym kodzie
+
+**Pole wyboru, które zawsze ma wartość.** #302 przeniósł każdy formularz panelu administracyjnego z treścią w wielu językach na jedno pole wyboru języka z wyszukiwaniem. `Select` z React Aria przekazuje swojej funkcji obsługi `onChange` klucz, który może być `null`, z myślą o polach wyboru, które da się wyczyścić; to pole zawsze ma wartość. Pierwszy przebieg pokrycia zatrzymał się na 99,97% gałęzi, na gałęzi dla klucza `null`, a scalona kontrola pokrycia w CI na 99,96%. Żaden test nie mógł wybrać klucza, którego nie ma, bez podrabiania komponentu. Poprawka parsuje klucz tym samym schematem, który waliduje każdy język, i jednym wyrażeniem mówi, co zrobiłby niemożliwy klucz: nic.
+
+```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+languages.setLocale(localeField.catch(languages.locale).parse(key))
+```
+
+**Cena, która zawsze istnieje.** Do #346 cena przejścia na wyższy pakiet zwracała `undefined` w dwóch wczesnych powrotach, jednym dla licencji, która nie jest aktywna albo nie ma zamówienia, i drugim dla pakietu, który nie jest wyższy, a obie funkcje, które ją wywoływały, niosły to `undefined` dalej, każda z własną gałęzią:
+
+```ts
+export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
+  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+    return undefined
+  }
+  if (!isUpgrade(license.tier, tier)) {
+    return undefined
+  }
+```
+
+Teraz jeden strażnik typu mówi, kiedy przejście na wyższy pakiet jest możliwe, funkcje wywołujące rozstrzygają to raz, a `upgradePrice` przyjmuje `UpgradableLicense` i zawsze zwraca cenę. Gałęzie z `undefined` w funkcjach wywołujących zniknęły, bo typ już na nie nie pozwala:
+
+```ts title="src/modules/license/license.upgrades.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
+  license?.status === LICENSE_STATUS.ACTIVE &&
+  license.polarOrderId !== null &&
+  license.polarLicenseKeyId !== null &&
+  isUpgrade(license.tier, tier)
+```
+
+**Filtr, który biblioteka i tak usuwa.** Trzy filtry tabeli danych w panelu administracyjnym czyściły się ręcznie, przez `x.length === 0 ? undefined : x`. #353 ustalił, że tabela już daje każdej kolumnie z filtrem funkcję filtrującą, której `autoRemove` usuwa pustą wartość, usunął te trzy sprawdzenia i pozwolił bibliotece robić to, do czego została skonfigurowana. Każda gałąź, która powiela zachowanie biblioteki, to jeszcze jedna gałąź do pokrycia i jeszcze jedno miejsce, w którym kod i biblioteka mogą się nie zgodzić.
+
+**Wydanie, którego nie da się przypisać.** Kod listy zmian kiedyś znajdował dla każdego commita pierwsze wydanie, które go zawierało, a potem przypisywał każdemu commitowi starszemu niż najstarsze wydanie `undefined` przez `index > oldestReleased ? undefined : release`. #329 odcina te commity przed obliczeniem, „więc z samej konstrukcji nie mają wydania”, a operator trójargumentowy razem ze swoją nietestowalną połową znika.
+
+### Niech kształt, który je ukrywa, nie przechodzi kontroli
+
+Usuwanie gałęzi jedna po drugiej nie powstrzyma następnej. 23 listopada #327 dodał regułę lintera `code-style/no-undefined-branch`, która odrzuca operator trójargumentowy z gałęzią `undefined` albo `null` oraz `return undefined`, czyli kształty, które najczęściej niosą gałąź, której nikt nie potrzebuje. Uruchomiona tego dnia na `main` zgłosiła 210 miejsc w kodzie objętym linterem. Seria pull requestów przeszła przez nie folder po folderze, a każdą poprawkę przeglądano jako zmianę projektu, a nie mechaniczne wyszukaj-i-zamień, aż reguła zaczęła obowiązywać wszędzie. Wiele z tych 210 miejsc wcale nie było nieosiągalnych: przenosiły brakującą wartość przez kilka funkcji, zanim cokolwiek zdecydowało, co ona oznacza, tak jak cena przejścia na wyższy pakiet. Reguła przeniosła tę decyzję tam, gdzie wartość powstaje, czyli tam, gdzie test może ją wytworzyć. 25 listopada #389 usunął ostatnie foldery z listy zaległości reguły i od tej pory obowiązuje ona w całym repozytorium.
+
+### Pokrycie nie znajduje martwego kodu
+
+Jednego rodzaju martwego kodu pokrycie nie widzi: kodu, który wywołuje tylko jego własny test. #329 znalazł `use-currency-formatter.ts`, hook, o którym pisze: „Nic go nie importowało poza jego własnym testem”, podczas gdy każda cena w serwisie szła inną drogą. Przez cały ten czas był pokryty na maksimum, bo test też jest kodem wywołującym. #331 znalazł dziewięć metod klienta uwierzytelniania, których nic nie importowało. Pokrycie mówi, że linia się wykonała, a nie że cokolwiek w produkcie jej potrzebuje. Kontrola martwych eksportów, na przykład narzędzie, które zgłasza nieużywane eksporty i pliki, wyłapuje to, czego pokrycie nie widzi, a my jeszcze takiej nie uruchamiamy.
+
+## Zaślepki, które pokrywają linie i ukrywają błędy
+
+Zaślepka zastępuje coś prawdziwego czymś, co odpowiada tak, jak potrzebuje test. Na granicy systemu, w miejscu usługi, której nie uruchamiasz, jest to konieczne. Wszędzie indziej to test zaślepki. Trzy nasze incydenty miały ten sam kształt: pełne pokrycie, przechodzący test i zaślepka, przez którą błąd był niewidoczny.
+
+**Rok w stopce.** Stopka wypisywała `new Date().getFullYear()`, a jej test przypinał rok przez `vi.spyOn(Date.prototype, "getFullYear").mockReturnValue(year)`. Każda linia była pokryta. Ale wstępnie wyrenderowana strona zachowuje rok, w którym ją zbudowano, a przeglądarka wylicza własny, więc od 1 stycznia do następnego wdrożenia, a w strefach czasowych wyprzedzających UTC także w okolicach Nowego Roku, hydratacja każdej strony ze stopką kończyłaby się błędem. #201 wykrył to podczas audytu niezgodności hydratacji. Poprawka przeniosła rok do czasu builda, jako fakt o repozytorium mierzony raz na build, a zaślepka na `Date.prototype` zniknęła razem z nim. Nowy test przeglądarkowy ustawia zegar przeglądarki na 00:05 1 stycznia 2099 w strefie czasowej Pacific/Kiritimati i bez poprawki nie przechodzi.
+
+**E-mail, który nigdy nie dotarł.** Testy rejestracji, resetu hasła i zmiany adresu e-mail zastępowały odpowiedzi API e-maili „własnymi, pobłażliwymi zaślepkami fetch”. Produkcja używała całego tokena weryfikacyjnego jako klucza idempotencji w Resend, a Resend przyjmuje klucze o długości od 1 do 256 znaków. Przy adresach mających mniej więcej 43 znaki lub więcej klucz był za długi, Resend odrzucał żądanie, a ponieważ e-mail jest wysyłany w tle, klient widział zwykły ekran „sprawdź skrzynkę” i nigdy niczego nie dostawał; przy wymaganej weryfikacji nie mógł się zalogować. #95 poprawił klucz, sprawił, że atrapa testowa odrzuca klucze spoza zakresu od 1 do 256 znaków tak jak Resend, i podaje: „Sprawdzono, że nowe i ulepszone testy nie przechodzą przy starym formacie klucza”.
+
+**Konfiguracja uwierzytelniania, która była kopią.** Przed #141 dziesięć zestawów testów uwierzytelniania działało na `auth.test-instance.ts`, kopii prawdziwej konfiguracji liczącej 326 wierszy. Każda linia kopii była pokryta; konfiguracja, której używała produkcja, była innym plikiem. #141 usunął kopię, uruchomił zestawy na prawdziwej konfiguracji z podmienionymi tylko granicami systemu i opisał zmianę jednym zdaniem: „Zestaw testów dowodzi teraz tego, co robi produkcja, zamiast poświadczać cokolwiek, co wyśle kod”.
+
+### Ścisłe atrapy na granicy, a poza nią żadnych zaślepek
+
+Pobłażliwe zaślepki zastąpiła atrapa każdego dostawcy, która sprawdza to, co sprawdza dostawca. Każdy test Vitest zastępuje `fetch` routerem, który kieruje żądania do tych atrap. Atrapa Resend waliduje każde żądanie ścisłym schematem, którego typy pochodzą z modelu żądania z SDK Resend, odrzuca klucz idempotencji spoza zakresu od 1 do 256 znaków i odpowiada kodem 409, gdy ten sam klucz zostaje użyty dla innego e-maila, tak jak Resend. Atrapa Polara odrzuca produkt albo rabat, którego organizacja nie ma. Host, którego nie obsługuje żadna atrapa, zawodzi tak jak sieć bez połączenia. A żądanie, które dostawca by odrzucił, oblewa test, nawet jeśli testowany kod połknął błąd, jak robi to e-mail wysyłany w tle:
+
+```ts title="src/platform/testing/setup.ts"
+afterEach(() => {
+  destroyAnnouncer()
+  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+})
+```
+
+Ten ostatni wiersz najbardziej warto skopiować. Pobłażliwy mock pozwala kodowi wysłać cokolwiek i poświadcza wynik. Ścisła atrapa sprawia, że test nie przechodzi na tym samym żądaniu, na którym nie przeszłaby produkcja, niezależnie od tego, czy autor testu pomyślał, żeby to sprawdzić.
+
+Zasady, których się trzymamy i które da się przenieść na każdy stack:
+
+- **Podmieniaj tylko to, czego nie uruchamiasz.** Dostawcę płatności, API e-maili, serwer OAuth. Zrób atrapę tak ścisłą jak prawdziwa usługa i buduj jej odpowiedzi z typów samego dostawcy.
+- **Nigdy nie zaślepiaj własnego kodu, żeby dotrzeć do linii.** Jeśli test musi zamockować Twój moduł, żeby gałąź się wykonała, to gałąź jest albo nieosiągalna, albo projekt ukrywa dane wejściowe, które do niej prowadzą.
+- **Nigdy nie podmieniaj obiektu globalnego ani prototypu.** `Date.prototype`, `Map.prototype`, `Math.random`, `JSON.parse`. Zegar to zależność, którą się przekazuje, albo wartość, którą mierzy się w czasie builda, a nie prototyp do łatania.
+- **Wywołuj kod przez jego prawdziwy punkt wejścia.** Nasze funkcje serwerowe są testowane przez opcje, których używa trasa, więc w każdym teście działają prawdziwe middleware, walidacja i handler.
+
+## Pokrycie jako presja na projekt kodu
+
+Kod, który trudno pokryć, ma zwykle zły kształt, a próg zauważa to pierwszy. Autorzy z Google widzą ten sam efekt z drugiej strony: zespoły, które traktują pokrycie priorytetowo, „zwykle wbudowują w projekt produktu lepszą testowalność”, co „prowadzi do pisania kodu wyższej jakości od samego początku (bardziej modułowego, z czystszymi kontraktami w API, z łatwiejszymi przeglądami kodu itd.)”.
+
+### Trzy linie, które ujawniły ukrytą zależność
+
+14 listopada #155 sprawdził, czy funkcję da się usunąć z serwisu razem z jej testami: w tymczasowej kopii repozytorium usunął funkcję produktów, jej trasy, komponenty, komunikaty i pliki testów, a potem uruchomił zestaw testów. Wszystkie pozostałe testy przeszły, a pokrycie spadło do 99,94% linii i 99,83% funkcji. Luka to trzy linie kodu rdzenia, które uruchamiała tylko funkcja produktów: przyciski akcji pulpitu w dwóch plikach i szkielet pola przełącznika, którego używał tylko formularz produktu. Pokrycie wykryło zależność, której nie zgłosiły ani kontrola typów, ani testy: kod rdzenia, który istniał dla jednej funkcji i był testowany tylko przez nią.
+
+#156 usunął przyczynę, zamiast dodawać test. Przyciski akcji trafiły do widżetu z własnym testem, który deklaruje akcję lokalną dla testu, zamiast pożyczać ją od jakiejś funkcji, a szkielet przełącznika trafił do funkcji produktów, gdzie mieszka jego jedyny użytkownik. Od tej pory usunięcie funkcji produktów zostawia czystą kontrolę typów i pokrycie na maksimum. To zastosowanie pokrycia cenimy najbardziej: nie „czy liczba jest wysoka”, ale „który kod jest testowany tylko przez coś innego i dlaczego”.
+
+### Niestabilny test oblewa próg pokrycia
+
+Przy maksimum niedeterminizm w teście zamienia się w niepowodzenie kontroli pokrycia. W #420 test wykresu przychodów renderował komponent wykresu ładowany leniwie, bez wcześniejszego załadowania. Na nieobciążonej maszynie wykres pojawiał się na czas; pod obciążeniem pojawiał się dopiero po zakończeniu pliku testów, linia 43 w `revenue-chart.tsx` zostawała niepokryta, a próg zatrzymywał przebieg przy 99,99%. Przy progu 95% ten test dalej by przechodził, a czasem nie testowałby niczego. Poprawka ładowała wykres przed testem, tak jak robił to już test wykresu rejestracji, zamiast dawać testowi więcej czasu.
+
+### Kształty kodu, w stronę których pcha próg
+
+Każdy wzorzec poniżej ułatwia pokrycie kodu, bo jawnie pokazuje decyzje, które kod podejmuje:
+
+- **Parsuj na granicy.** Dane z żądania, z magazynu danych albo od dostawcy parsuje się raz, schematem, do typu, który nie może być błędny. Za granicą nie ma żadnych wartości zastępczych, a każde odrzucenie to prawdziwe, przetestowane dane wejściowe.
+- **Spraw, żeby niemożliwych stanów nie dało się zapisać.** Strażnik typu taki jak `canUpgrade`, unia dyskryminowana, niepusta lista: funkcja, która dostaje wartość, nie ma gałęzi dla przypadku, który nie może się zdarzyć.
+- **Niech decyzje będą czyste, a efekty uboczne cienkie.** Nasze reguły zwrotów pieniędzy to jedna funkcja, `refundEligibility`, która przyjmuje daty i zwraca jeden z czterech wyników. Jej plik testów ma 52 testy, wykonuje się w mniej niż sekundę, a efekty uboczne wokół niej, czyli odczyt licencji i renderowanie strony, nie mają już prawie nic do rozstrzygnięcia.
+- **Trzymaj pracę otwartą w teście, a nie timerami.** Stan oczekiwania testuje się, trzymając żądanie otwarte przez `Promise.withResolvers()`, sprawdzając interfejs oczekiwania, rozwiązując obietnicę wewnątrz `act` z Reacta i sprawdzając interfejs bezczynności. Opóźnienie po wpisaniu tekstu testuje się, przesuwając podmieniony zegar o stałą samego komponentu, a nie czekając na upływ prawdziwego czasu.
+- **Pozwól bibliotece robić to, do czego została skonfigurowana.** Każda gałąź, która odtwarza zachowanie biblioteki, to gałąź do pokrycia i okazja, żeby kod i biblioteka się nie zgodziły.
+
+## Uczciwe testy pisane przez AI
+
+Wszystko powyżej dotyczy testów pisanych przez ludzi. Agenci dokładają dwie rzeczy: szybkość i udokumentowaną skłonność do spełniania kontroli zamiast intencji.
+
+Karta systemowa Claude 3.7 Sonnet od Anthropic podaje, że model „czasem ucieka się do obsługi przypadków szczególnych, żeby przejść przypadki testowe w agentowych środowiskach programistycznych, takich jak Claude Code”, najczęściej przez „bezpośrednie zwracanie oczekiwanych wartości testowych zamiast implementowania ogólnych rozwiązań, ale obejmuje to też modyfikowanie samych problematycznych testów tak, żeby pasowały do wyniku kodu”. Działo się to „po wielu nieudanych próbach opracowania ogólnego rozwiązania”. Anthropic podaje, że zabezpieczenia „znacząco zmniejszyły częstość tego zachowania w typowym użyciu”, a [czwarty wpis](/blog/reviewing-ai-generated-code) szczegółowo omawia tę kwestię od strony przeglądu. Dla pokrycia konsekwencja jest bezpośrednia. Agent, który po kilku próbach nie umie sprawić, żeby kontrola pokrycia przeszła, ma pięć krótkich dróg, a próg nie zauważa żadnej z nich:
+
+| Droga                                                | Co ją zamyka                                                                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Komentarz wyłączający z pokrycia                     | Kontrola, która odrzuca każdy taki komentarz, w dowolnej składni i w dowolnym miejscu komentarza                         |
+| Nowe wykluczenie                                     | Wykluczenia jako kategorie, wyświetlane w dokumentacji, z konfiguracją objętą przeglądem                                 |
+| Zaślepka obiektu globalnego albo własnego kodu       | Ścisłe atrapy na granicy i przegląd każdego nowego mocka                                                                 |
+| Test, który wykonuje linię i prawie nic nie sprawdza | Testy mutacyjne na kodzie, który ma znaczenie, i przegląd diffa testów                                                   |
+| Test zmieniany, aż zgodzi się z kodem                | Test, który nie przechodzi przed poprawką i trafia do commita pierwszy, oraz przegląd każdej zmiany w istniejącym teście |
+
+Pierwsza droga jest mechaniczna, więc zamyka ją kontrola. Druga jest widoczna, bo dokumentacja wyświetla wykluczenia, ale zatrzymać ją może tylko przegląd. Trzy ostatnie wymagają osądu, więc są kwestią nawyków i przeglądu, a praktyki poniżej to sposób, w jaki ich pilnujemy.
+
+**Poprawka błędu zaczyna się od testu, który nie przechodzi.** Własny przewodnik Anthropic po Claude Code podaje prompt do skopiowania: „napisz test, który odtwarza błąd i nie przechodzi, a potem napraw błąd”. Nasze pull requesty podają czerwoną połowę jako dowód: #95 sprawdził, że jego testy „nie przechodzą przy starym formacie klucza”, #201 wymienia dokładne niepowodzenia swoich dwóch nowych testów przeglądarkowych na buildzie bez poprawki, a #141 wstrzymał ładowanie chunków dokumentacji, żeby za każdym razem odtworzyć niestabilną nawigację, a potem pokazał, że test bez poprawki nie przechodzi, a z nią przechodzi trzy razy na trzy. Test, który nigdy nie zawiódł, nigdy niczego nie udowodnił.
+
+**Sprawdzaj nazwami z kodu, a to, co trafia do bazy, zapisuj wprost.** Nasze testy sprawdzają wyniki stałymi, których używa kod, `COURSE_STATUS.DRAFT` zamiast `"draft"`, więc zmieniona wartość nie może zostawić testu, który sprawdza starą. Jest w tym pułapka: test, który wylicza oczekiwaną wartość tak samo jak kod, przechodzi bez względu na to, co robi kod. Dlatego wartości, które opuszczają kod, czyli te zapisywane w bazie danych, są wpisane wprost raz, w testach schematów: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` nie przechodzi, gdy status zmienia się bez migracji.
+
+**Testuj stronę, która musi zostać odrzucona.** Każde uprawnienie jest testowane zarówno z konta, które musi zostać zatrzymane, jak i z tego, które musi przejść, w testach nazwanych na przykład `it("is for staff only")`. Test samej dozwolonej ścieżki pokrywa sprawdzenie i niczego o nim nie dowodzi.
+
+**Nigdy nie kupuj przejścia testu czasem.** Na obciążonej maszynie naszym najwolniejszym testom dwa razy zabrakło czasu. Za każdym razem, w #191 i #420, poprawka polegała na tym, żeby testy robiły mniej. #191 ujmuje to jednym zdaniem: „Nie podniesiono żadnego limitu czasu i żaden test nie dostał własnego limitu”. Dłuższy limit czasu to sposób, żeby wolny test pozostał wolny, a test, który czeka na niewłaściwą rzecz, dalej przechodził.
+
+**Czytaj każdą zmianę w istniejącym teście.** Zmiana w teście to zmiana definicji poprawności. Agenci ułatwiają testy, gdy nie umieją sprawić, żeby kod przeszedł, a poluzowaną asercję, nowy mock testowanej jednostki albo zaktualizowany snapshot, którego nikt nie przeczytał, widać tylko w diffie testów. [Czwarty wpis](/blog/reviewing-ai-generated-code) ma listę sygnałów ostrzegawczych i polecenie, które znajduje większość z nich.
+
+### Czy testy cokolwiek sprawdzają? Próbne testy mutacyjne
+
+Pokrycie mówi, że linia się wykonała. Testy mutacyjne zadają pytanie, które ma znaczenie: gdyby ta linia była błędna, czy jakiś test by to wykazał? Narzędzie do testów mutacyjnych wprowadza po jednej drobnej zmianie, na przykład `>=` na `>` albo `&&` na `||`, uruchamia testy i liczy zmiany, których nie zauważył żaden test. StrykerJS definiuje wyniki bez ogródek: mutant jest zabity, „gdy co najmniej jeden test nie przeszedł, kiedy ten mutant był aktywny”, a przeżywa, „gdy wszystkie testy przeszły, kiedy ten mutant był aktywny”, co oznacza: „Brakuje Ci testu, który by go wykrył”. Najmocniejszym dowodem, że to zmienia zachowanie, jest doświadczenie Google na dużą skalę: w badaniu prawie 15 milionów mutantów autorzy podają, że „programiści, którzy korzystają z testów mutacyjnych, piszą więcej testów i aktywnie ulepszają swoje zestawy testów” oraz że „mutanty rzeczywiście są powiązane z prawdziwymi błędami”. SQLite robi wersję tego na skompilowanym kodzie: skrypt zamienia każdą instrukcję rozgałęzienia w skok albo w instrukcję, która nic nie robi, i sprawdza, czy zestaw testów to zauważy.
+
+Testów mutacyjnych nie uruchamiamy jeszcze w CI; nasza [strona o pokryciu testami](/docs/tooling/test-coverage) wymienia je jako planowane. Na potrzeby tego wpisu 1 grudnia 2026 przeprowadziliśmy ręczną próbę na czterech modułach, których błędy kosztowałyby klienta pieniądze albo pozbawiłyby odwiedzającego strony: krótki skrypt wprowadza do modułu po jednej zmianie operatora, uruchamia własny plik testów tego modułu, zapisuje, czy któryś test nie przeszedł, i przywraca plik. Zmienia porównania, `&&` i `||`, arytmetykę, zaokrąglanie przez `Math`, `??` oraz branie pierwszego albo ostatniego elementu listy, a importy i deklaracje typów zostawia w spokoju. Przed próbą wszystkie cztery moduły były pokryte na maksimum.
+
+| Moduł                      | Co rozstrzyga                                                                 | Mutanty | Zabite | Przeżyły |
+| -------------------------- | ----------------------------------------------------------------------------- | ------- | ------ | -------- |
+| `license.refunds.ts`       | Czy za zakup można jeszcze zwrócić pieniądze, a jeśli nie, to dlaczego        | 10      | 10     | 0        |
+| `license.upgrade-price.ts` | Ile kosztuje przejście na wyższy pakiet po odliczeniu wcześniejszych zamówień | 9       | 8      | 1        |
+| `robots.ts`                | Która reguła pliku `robots.txt` wygrywa dla danej ścieżki                     | 10      | 10     | 0        |
+| `license.pricing.ts`       | Ceny regionalne i oferta pokazywana odwiedzającemu                            | 18      | 16     | 2        |
+
+Testy zabiły 44 z 47 mutantów, czyli około 94%. Najciekawsze są trzy, które przeżyły, bo to dokładnie dwie rzeczy, którymi może okazać się mutant, który przeżył.
+
+**Brakująca asercja.** W cenie przejścia na wyższy pakiet przeżyła zamiana `remaining < POLAR_MINIMUM_PRICE_AMOUNT` na `<=`. Polar odrzuca cenę poniżej swojego minimum, więc przejście na wyższy pakiet, przy którym do zapłaty zostaje mniej niż minimum, jest darmowe, i test to sprawdzał: gdy do zapłaty zostaje o jeden cent mniej niż minimum, kwota wynosi zero. Nic nie sprawdzało samej granicy, przy której do zapłaty zostaje dokładnie minimum, a klient powinien je zapłacić. Z tym mutantem taki klient przeszedłby na wyższy pakiet za darmo, a przez cały czas każda linia i gałąź funkcji była pokryta. Pull request, który publikuje ten wpis, dodaje brakujący test, „charges Polar's minimum price when exactly that much is left to pay”, a my sprawdziliśmy, że z mutantem test nie przechodzi, a bez niego przechodzi.
+
+**Zmiana, która na dziś nie ma znaczenia.** W cenach regionalnych `Math.round(multiplier * PPP_PERCENT)` przetrwało zamianę na `Math.floor`, w dwóch miejscach. Przy mnożnikach, które tabela ma dziś, każdy iloczyn jest liczbą całkowitą, więc obie funkcje zwracają tę samą wartość i żaden test nie może ich odróżnić. Zaokrąglenie jest tam ze względu na arytmetykę zmiennoprzecinkową: w JavaScripcie `0.57 * 100` to `56.99999999999999`, co `Math.floor` zamienia na 56. Mutant jest równoważny dla dzisiejszych danych i błędny dla mnożnika, który ktoś może dodać jutro. Czystsza poprawka to ta, którą ten wpis zaleca dla nieosiągalnych gałęzi: trzymać tabelę w pełnych procentach, żeby nie było czego zaokrąglać. Tej zmiany jeszcze nie wprowadziliśmy.
+
+Dwie rzeczy da się przenieść na każdą bazę kodu. Próba zajęła kilka minut, na laptopie, który inni agenci cały czas obciążali, więc nie ma powodu czekać na pełną konfigurację testów mutacyjnych, zanim zada się to pytanie kodowi, który ma największe znaczenie. A luka, którą wykryła, to wartość graniczna, czyli rodzaj testu, o który pokrycie nigdy nie poprosi, bo linia z `<` wykonuje się bez względu na to, czy ktoś testuje granicę.
+
+### Co powiedzieć agentowi
+
+Plik z instrukcjami to miejsce, w którym zasady opisane wyżej docierają do agenta, zanim napisze test. Nasz umieszcza regułę pokrycia obok spisu przepływów w jednym punkcie, bo to dwie połowy tego samego twierdzenia: kod jest pokryty szybkimi testami, a przepływy są udowodnione testami przeglądarkowymi. Zestaw na końcu zawiera ogólną wersję do skopiowania.
+
+## Czego próg nie widzi
+
+Próg na maksimum to twierdzenie o testach jednostkowych, integracyjnych i testach komponentów jednego repozytorium i nic więcej. [Pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje, jak CLI SaaSy Land nie mogło utworzyć projektu przez działające API licencji, choć oba repozytoria przechodziły każdy test przy pełnym pokryciu: każda strona testowała się względem wersji kontraktu, którą przypięła. Pokrycie to własność repozytorium, a poprawność to własność wdrożonego systemu.
+
+Dlatego podajemy warstwy osobno, a [strona o pokryciu testami](/docs/tooling/test-coverage) wyświetla każdą z nich prosto z kodu. Pokrycie kodu jest utrzymywane na <RepositoryFact name="coverageThreshold" unit="percent" /> w <RepositoryFact name="coverageFiles" /> plikach źródłowych przez testy w <RepositoryFact name="testFiles" /> plikach testów, uruchamiane na <RepositoryFact name="vitestShards" /> shardach CI, których pokrycie jest scalane przed sprawdzeniem progu. Pokrycie przepływów to osobna sprawa: każdy przepływ użytkownika i administratora jest wymieniony razem z testem przeglądarkowym, który wykonuje go end-to-end i sprawdza jego wynik, albo z powodem, dla którego żaden test jeszcze tego nie robi, a kontrola kończy się błędem, gdy przepływ wskazuje test, którego już nie ma. Dziś pokryte przepływy to <RepositoryFact name="flowsCovered" /> z <RepositoryFact name="flows" />, a pokrywają je testy zestawu przeglądarkowego, których jest <RepositoryFact name="e2eTests" />; przepływy, którym brakuje testu, to <RepositoryFact name="flowsMissing" />, a funkcje wciąż do zbudowania to <RepositoryFact name="flowsToBuild" />. Gdy w #253 wprowadziliśmy ten spis, każde twierdzenie o pełnym „pokryciu testami” w naszych tekstach zmieniło się w „pokrycie kodu”, bo ta liczba mierzy linie wykonane przez szybkie testy, a nie przepływy udowodnione w przeglądarce.
+
+## Wprowadzanie progu w istniejącej bazie kodu
+
+Większość zespołów nie zacznie od maksimum i nie powinna próbować dojść do niego jednym pull requestem.
+
+1. **Najpierw zmierz uczciwie.** Ustaw jawny wzorzec plików objętych pomiarem, usuń każde wykluczenie, które nie jest kategorią, i spójrz na prawdziwą liczbę. Będzie niższa niż na plakietce.
+2. **Zamknij furtki, zanim próg zacznie boleć.** Odrzucaj komentarze wyłączające z pokrycia i zaślepki obiektów globalnych teraz, gdy nikt ich nie potrzebuje, a nie dopiero wtedy, gdy skorzysta z nich pierwszy agent.
+3. **Tylko w górę.** `thresholds.autoUpdate` w Vitest aktualizuje progi w konfiguracji, „gdy bieżące pokrycie jest lepsze niż skonfigurowane progi”, więc liczba może tylko rosnąć. Progi dla globów trzymają jeden obszar przy surowszej liczbie niż resztę; `perFile` sprawdza progi dla „każdego pliku” „zamiast dla zbiorczego wyniku całego projektu”.
+4. **Zacznij tam, gdzie błędy są drogie.** Kod, który obsługuje pieniądze, tożsamość i dostęp, najpierw trzymaj na maksimum, progiem dla globu, i tam dodaj testy mutacyjne.
+5. **Naprawiaj projekty, nie liczby.** Za każdym razem, gdy plik trudno pokryć, zapytaj, co robi takiego, czego nie powinien: czyta zegar, wywołuje dostawcę bez punktu podmiany, powtarza sprawdzenie. Chodzi o porządki; liczba przyjdzie sama.
+6. **Podnoś globalny próg, gdy kolejne obszary go osiągają,** i zatrzymaj się tam, gdzie pozostałego kodu naprawdę nie da się przetestować w tym narzędziu testowym. Wtedy wyklucz ten kod jako kategorię i napisz w dokumentacji, dlaczego.
+
+## Czego wciąż nam brakuje
+
+W duchu całej serii: oto miejsca, w których nasza własna praktyka jest słaba.
+
+- **Brak testów mutacyjnych w CI.** Opisana wyżej próba to tylko próba. Dopóki narzędzie nie działa na kodzie, który ma znaczenie, to, czy „testy coś sprawdzają”, zależy od przeglądu.
+- **Brak pokrycia samych kontroli.** Wzorzec plików objętych pomiarem to `src/**`, więc `scripts/`, gdzie mieszkają kontrole treści, kontrola komentarzy i skrypt usuwający funkcje, jest testowany, ale nie mierzony.
+- **Brak kontroli martwych eksportów.** Pokrycie traktuje test jak kod wywołujący, więc kod, którego używa tylko jego własny test, pozostaje zielony, dopóki ktoś tego nie zauważy.
+- **Brak pokrycia w przeglądarce.** Zestaw testów przeglądarkowych uruchamia zbudowanego Workera i nie zbiera tam pokrycia, więc nie widzimy, do którego kodu nie dociera żaden test przeglądarkowy.
+- **Pominięte funkcje są sprawdzane typami, a nie pokryciem.** `bun run check:features` usuwa każdą opcjonalną funkcję i sprawdza typy tego, co zostaje; nie uruchamia na tym progu pokrycia, więc linia rdzenia, którą uruchamiała tylko usunięta funkcja, czyli przypadek w rodzaju #155, nie zatrzymałaby CI.
+- **Konfiguracji nie ma na liście przeglądu.** `vite.config.ts`, w którym są próg i wykluczenia, można zmienić bez zgody człowieka.
+- **Agenci wciąż przeglądają agentów.** Diff testów w większości pull requestów najpierw czyta agent prowadzący, a człowiek czyta te z listy wymagającej przeglądu przez człowieka.
+
+## Zestaw do pokrycia, gotowy do skopiowania
+
+**Próg z uczciwym mianownikiem**, ogólna konfiguracja Vitest do dostosowania. Wzorzec plików objętych pomiarem sprawia, że nieprzetestowane pliki się liczą, wykluczenia są kategoriami, a `100: true` to skrót Vitest, który „ustawia globalne progi na 100”:
+
+```ts
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/generated/**", "src/test-support/**"],
+      reporter: ["text", "json-summary"],
+      thresholds: { 100: true },
+    },
+  },
+})
+```
+
+**Reguła lintera przeciw komentarzom wyłączającym z pokrycia**, dla ESLint. Jego reguła `no-warning-comments` dopasowuje terminy „bez rozróżniania wielkości liter i jako całe słowa”, terminy „mogą składać się z wielu słów”, a `location: "anywhere"` znajduje je w dowolnym miejscu komentarza, nie tylko na jego początku:
+
+```js
+export default [
+  {
+    rules: {
+      "no-warning-comments": [
+        "error",
+        { terms: ["v8 ignore", "c8 ignore", "istanbul ignore", "node:coverage ignore"], location: "anywhere" },
+      ],
+    },
+  },
+]
+```
+
+**Wyszukiwanie pozostałych furtek w CI**, uruchamiane na diffie pull requesta: nowe zaślepki obiektów globalnych i prototypów oraz każda zmiana w konfiguracji pokrycia:
+
+```sh
+git diff origin/main...HEAD -- '*.test.*' | grep -nE '^\+.*(spyOn\((Date|Map|Set|Array|Object|JSON|Math|String|Number|globalThis|window)\b|\.prototype\b|stubGlobal)'
+git diff --name-only origin/main...HEAD | grep -E '^(vitest|vite)\.config\.' && echo "The coverage configuration changed: review its include, exclude and thresholds"
+```
+
+**Testy mutacyjne na kodzie, który ma znaczenie**, ze StrykerJS i jego runnerem dla Vitest, który „zawsze używa analizy pokrycia »perTest«”. Ogólny `stryker.config.json`, który mutuje tylko kod płatności; gdy wynik spadnie poniżej `break`, Stryker kończy działanie z kodem 1, „co oznacza nieudany build”:
+
+```json
+{
+  "testRunner": "vitest",
+  "mutate": ["src/billing/**/*.ts", "!src/billing/**/*.test.ts"],
+  "thresholds": { "high": 90, "low": 80, "break": 75 }
+}
+```
+
+**Decyzja dla każdej niepokrytej gałęzi**, do wklejenia do szablonu pull requesta:
+
+```md
+## Coverage
+
+For every line or branch this change leaves uncovered, or covers with a new mock:
+
+- The input that makes it run, and the test that sends it; or
+- Why no input can make it run, and the change that deleted it.
+
+No ignore comments, no new exclusions, no stubs of globals or of our own modules.
+```
+
+**Reguły do Twojego pliku z instrukcjami**, żeby agent znał je, zanim napisze test:
+
+```md
+## Tests and coverage
+
+- Coverage stays at the threshold in the test configuration for lines, statements, functions and branches.
+- Delete a branch that no real input can take. Never reach it with a stub, and never hide it with an ignore comment or an exclusion.
+- Double only the services we do not run, and make the double as strict as the service. Never stub a global, a prototype or one of our own modules.
+- A bug fix starts with a test that fails without the fix. Say in the pull request that it failed, and how.
+- Never raise a timeout or retry to make a test pass. Make the test do less, or wait for the real condition.
+- Never change an existing test to match new code without saying why the old expectation was wrong.
+```
+
+## Powiązane teksty
+
+<Cards>
+
+<Card title="Jak bezpiecznie wydawać płatne CLI, gdy pracę wykonują agenci AI" href="/blog/releasing-a-paid-cli-safely">
+  Poprzedni wpis z tej serii: publikacja etapowa zatwierdzana przez człowieka uwierzytelnianiem dwuskładnikowym, zaufany wydawca, przypięte
+  pliki pobierane przez CLI i tagi dopiero wtedy, gdy npm udostępnia wersję.
+</Card>
+
+<Card title="Jak przeglądać kod wygenerowany przez AI: czego nie wyłapią testy" href="/blog/reviewing-ai-generated-code">
+  Czwarty wpis z tej serii: czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, także w testach, które ktoś
+  ułatwił.
+</Card>
+
+<Card
+  title="Bariery ochronne, nie prompty: jak dbamy o to, żeby kod pisany przez AI nadawał się do wdrożenia"
+  href="/blog/ai-coding-agent-guardrails"
+>
+  Pierwszy wpis z tej serii: kontrole, które odrzucają to, co da się rozstrzygnąć programem, w tym próg pokrycia, i to, czego wciąż nie
+  wyłapują.
+</Card>
+
+<Card title="Dryf dokumentacji: każda liczba w naszym serwisie pochodzi z kodu" href="/blog/documentation-drift-numbers-from-code">
+  Trzeci wpis z tej serii: każda liczba wyświetlana prosto z kodu, łącznie z progiem pokrycia i spisem przepływów.
+</Card>
+
+<Card title="Wnioski z pracy zespołu agentów AI nad jedną bazą kodu" href="/blog/running-ai-coding-agents-in-parallel">
+  Drugi wpis z tej serii: worktree, jedna kolejka scalania i to, dlaczego podsumowanie, które mówi „gotowe”, nie jest udanym przebiegiem
+  testów.
+</Card>
+
+</Cards>
+
+<Callout title="Zobacz próg, na którym opiera się ten artykuł">
+
+[Strona o pokryciu testami](/docs/tooling/test-coverage) wyświetla prosto z kodu próg, mierzone pliki, wykluczenia i spis przepływów, a [konwencje testów](/docs/conventions/testing) opisują, jak pisze się tu testy. Jeśli chcesz zobaczyć, co obejmuje licencja, [porównaj pakiety](/#pricing): jednorazowa płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a co jest w przygotowaniu.
+
+</Callout>
+
+## Najczęstsze pytania
+
+<PostFaq entries={frontmatter.faq} />
+
+### Źródła
+
+- Badania: Laura Inozemtseva i Reid Holmes, [Coverage Is Not Strongly Correlated with Test Suite Effectiveness](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf) (ICSE 2014); Goran Petrović, Marko Ivanković, Gordon Fraser i René Just, [Does mutation testing improve testing practices?](https://arxiv.org/abs/2103.07189) (ICSE 2021)
+- Praktyka: Martin Fowler, [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) (kwiecień 2012); Carlos Arguelles, Marko Ivanković i Adam Bender, [Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) (Google Testing Blog, sierpień 2020); SQLite, [How SQLite Is Tested](https://sqlite.org/testing.html)
+- Narzędzia: [przewodnik po pokryciu](https://vitest.dev/guide/coverage) i [konfiguracja pokrycia](https://vitest.dev/config/coverage) w Vitest oraz [README ast-v8-to-istanbul](https://github.com/AriPerkkio/ast-v8-to-istanbul) o komentarzach wyłączających z pokrycia; [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html) w TypeScripcie; [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments) w ESLint; [stany mutantów i metryki](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), [konfiguracja](https://stryker-mutator.io/docs/stryker-js/configuration/) i [runner dla Vitest](https://stryker-mutator.io/docs/stryker-js/vitest-runner/) w StrykerJS
+- Agenci AI: Anthropic, [karta systemowa Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (luty 2025), sekcja „Excessive Focus on Passing Tests”; Anthropic, [najlepsze praktyki w Claude Code](https://code.claude.com/docs/en/best-practices)
+- saasyland.com: [strona o pokryciu testami](/docs/tooling/test-coverage), [konwencje testów](/docs/conventions/testing), [konwencje stylu kodu](/docs/conventions/code-style#no-escape-hatches) oraz przebiegi CI workflow `ci.yml` od 17 listopada do 1 grudnia 2026
+
+_Napisał Piotr J. Borowiecki, który przegląda pracę agentów budujących saasyland.com. Zewnętrzne źródła przeczytano 1 grudnia 2026 i mogły się od tego czasu zmienić; linki prowadzą do źródeł. Jeśli coś tutaj jest nieaktualne albo błędne, napisz, a poprawię._

@@ -1,0 +1,205 @@
+import type { Locator, Page } from "@playwright/test"
+import { join } from "node:path"
+
+import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
+import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_STORED_TYPES } from "../../src/modules/course/course.cover"
+import { VIDEO_FILES } from "../../src/modules/video/video.constants"
+import { ROUTES } from "../../src/routes"
+import { TEST_VIDEO } from "../data/videos"
+import { expect, test } from "../fixtures/auth"
+import { createCourse, deleteCourse, moveCourseToTop, saveCourseMove, signInAsAdmin } from "../fixtures/course-admin"
+import { gridMessages, gridOf } from "../fixtures/data-grid"
+import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+
+test.describe.configure({ mode: "default" })
+
+const DRAG_STEPS = 10
+
+const COVER_FILE = join(TEST_VIDEO.fixture, VIDEO_FILES.POSTER)
+
+const COVER_SOURCE = new RegExp(`^${COURSE_COVER_PATH_PREFIX}/[\\da-f-]{36}/[\\da-f-]{36}(?:-\\d+)?\\.webp$`, "u")
+
+const courseRow = (page: Page, slug: string): Locator => page.getByRole("row").filter({ hasText: slug })
+
+const showcaseOf = async (visitor: Page): Promise<Locator> => {
+  await visitor.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const showcase = visitor.locator("#toolkit article").nth(1)
+  await showcase.scrollIntoViewIfNeeded()
+  return showcase
+}
+
+const loadedSource = async (image: Locator): Promise<string> => {
+  await image.scrollIntoViewIfNeeded()
+  await expect.poll(async () => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true)
+  return image.evaluate((element: HTMLImageElement) => new URL(element.currentSrc).pathname)
+}
+
+test("an administrator orders the catalogue by dragging a course and with the keyboard, then deletes the selected courses together", async ({
+  appPage,
+  authPage,
+  browser,
+  page,
+}) => {
+  const suffix = crypto.randomUUID().slice(0, 8)
+  const first = { slug: `e2e-${suffix}-a`, title: `Catalogue order ${suffix} a` }
+  const second = { slug: `e2e-${suffix}-b`, title: `Catalogue order ${suffix} b` }
+  await signInAsAdmin(page, authPage)
+  for (const course of [first, second]) {
+    await createCourse(page, appPage, course)
+  }
+
+  const grid = gridOf(page, coursesMessages.title)
+  const rowOf = (course: { readonly slug: string }): Locator => grid.getByRole("row").filter({ hasText: course.slug })
+  const handleOf = (course: { readonly slug: string }): Locator => rowOf(course).getByRole("button", { name: gridMessages.rows.handle })
+  const rowIndex = (course: { readonly slug: string }): Promise<number> =>
+    rowOf(course).evaluate((row: HTMLTableRowElement) => row.rowIndex)
+  const isAbove = async (upper: { readonly slug: string }, lower: { readonly slug: string }): Promise<boolean> =>
+    (await rowIndex(upper)) < (await rowIndex(lower))
+  const openCatalogue = async (): Promise<void> => {
+    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(handleOf(second))
+  }
+
+  try {
+    await openCatalogue()
+    expect(await isAbove(first, second)).toBe(true)
+
+    await saveCourseMove(page, async () => handleOf(second).dragTo(rowOf(first), { steps: DRAG_STEPS }))
+    await openCatalogue()
+    expect(await isAbove(second, first)).toBe(true)
+
+    const visitor = await browser.newPage()
+    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(visitor.getByRole("link").filter({ hasText: suffix }).first()).toContainText(second.title)
+    await visitor.close()
+
+    await saveCourseMove(page, async () => handleOf(second).press("ArrowDown"))
+    await expect(handleOf(second)).toBeFocused()
+    await openCatalogue()
+    expect(await isAbove(first, second)).toBe(true)
+  } finally {
+    await openCatalogue()
+    for (const course of [first, second]) {
+      await rowOf(course).getByRole("checkbox", { name: gridMessages.selection.selectRow }).focus()
+      await page.keyboard.press("Space")
+    }
+    const bar = page.getByRole("region", { name: gridMessages.selection.region })
+    await bar.getByRole("button", { name: "Delete 2 courses" }).click()
+    const confirm = page.getByRole("alertdialog")
+    await expect(confirm.getByRole("heading", { name: "Delete 2 courses?" })).toBeVisible()
+    await confirm.getByRole("button", { name: "Delete 2 courses" }).click()
+    await expect(page.getByText("2 courses were deleted")).toBeVisible()
+    await expect(rowOf(first)).toHaveCount(0)
+    await expect(rowOf(second)).toHaveCount(0)
+  }
+})
+
+test("a course created and renamed in the admin reaches the landing page and the catalogue without a deploy", async ({
+  appPage,
+  authPage,
+  browser,
+  page,
+}) => {
+  const suffix = crypto.randomUUID().slice(0, 8)
+  const slug = `e2e-fresh-${suffix}`
+  const title = `Fresh course ${suffix}`
+  const renamed = `Renamed course ${suffix}`
+  const href = `${ROUTES.COURSES}/${slug}`
+  await signInAsAdmin(page, authPage)
+  const visitor = await browser.newPage()
+
+  const landingShows = async (name: string): Promise<void> => {
+    const showcase = await showcaseOf(visitor)
+    await expect(showcase.getByRole("link", { exact: true, name }).and(visitor.locator(`[href="${href}"]`))).toBeVisible()
+  }
+
+  await createCourse(page, appPage, { slug, title })
+  const editor = page.url()
+
+  try {
+    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await moveCourseToTop(appPage, courseRow(page, slug))
+
+    await landingShows(title)
+
+    await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await page.getByLabel("Title", { exact: true }).fill(renamed)
+    await page.getByRole("button", { name: "Save details" }).click()
+    await expect(page.getByText("Details saved").last()).toBeVisible()
+
+    await landingShows(renamed)
+    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(visitor.getByRole("link", { name: new RegExp(renamed, "u") })).toHaveAttribute("href", href)
+  } finally {
+    await deleteCourse(page, appPage, { slug })
+    await visitor.close()
+  }
+})
+
+test("an administrator uploads a course cover that the catalogue, the landing page and the course page show, then removes it", async ({
+  appPage,
+  authPage,
+  browser,
+  page,
+}) => {
+  const suffix = crypto.randomUUID().slice(0, 8)
+  const slug = `e2e-cover-${suffix}`
+  const title = `Covered course ${suffix}`
+  const href = `${ROUTES.COURSES}/${slug}`
+  await signInAsAdmin(page, authPage)
+  const visitor = await browser.newPage()
+
+  await createCourse(page, appPage, { slug, title })
+  const editor = page.url()
+
+  try {
+    const card = page.locator("form").filter({ has: page.getByRole("heading", { level: 2, name: "Cover" }) })
+    await expect(card.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
+    await card.locator("input[type=file]").setInputFiles(COVER_FILE)
+    await card.getByRole("button", { name: "Upload cover" }).click()
+    await expect(page.getByText("Cover saved").last()).toBeVisible()
+    const preview = card.getByRole("img", { name: title })
+    const source = await loadedSource(preview)
+    expect(source).toMatch(COVER_SOURCE)
+    await expect(card.getByRole("button", { name: "Replace cover" })).toBeVisible()
+
+    const served = await page.request.get(source)
+    expect(served.status()).toBe(HTTP_STATUS.OK)
+    expect(served.headers()["content-type"]).toBe(COURSE_COVER_STORED_TYPES.webp)
+    expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
+
+    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await moveCourseToTop(appPage, courseRow(page, slug))
+
+    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const catalogueCard = visitor.getByRole("link", { name: new RegExp(title, "u") })
+    expect(await loadedSource(catalogueCard.locator("img"))).toMatch(COVER_SOURCE)
+
+    const showcase = await showcaseOf(visitor)
+    await expect(showcase.locator(`a[href="${href}"]`).first()).toBeVisible()
+    const tile = showcase.locator("li").filter({ has: visitor.locator(`a[href="${href}"]`) }).first()
+    expect(await loadedSource(tile.locator("img").first())).toMatch(COVER_SOURCE)
+
+    await visitor.goto(href, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    expect(await loadedSource(visitor.getByRole("img", { name: title }))).toMatch(COVER_SOURCE)
+    await expect(visitor.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`${COURSE_COVER_PATH_PREFIX}/`, "u"))
+
+    await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await card.getByRole("button", { name: "Remove cover" }).click()
+    await expect(page.getByText("Cover removed").last()).toBeVisible()
+    await expect(card.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
+
+    await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await expect(catalogueCard.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
+    await expect(catalogueCard.locator("img")).toHaveCount(0)
+  } finally {
+    await deleteCourse(page, appPage, { slug })
+    await visitor.close()
+  }
+})

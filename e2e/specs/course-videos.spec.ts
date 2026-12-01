@@ -10,6 +10,7 @@ import { PART_FIELDS } from "../../src/modules/video-upload/video-upload.files"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { TEST_VIDEO } from "../data/videos"
 import { expect, test } from "../fixtures/auth"
+import { deleteCourse } from "../fixtures/course-admin"
 import { chooseRowAction } from "../fixtures/data-grid"
 import type { AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
@@ -76,14 +77,6 @@ const createCourse = async (
   await choose(lessonDialog, "Lesson type", lessonType)
   await lessonDialog.getByRole("button", { name: "Save lesson" }).click()
   await expect(lessonDialog).toBeHidden()
-}
-
-const deleteCourse = async (page: Page, appPage: BasePage, slug: string): Promise<void> => {
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await chooseRowAction(page.getByRole("row").filter({ hasText: slug }), "Actions for Recorded in the browser", "Delete")
-  await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-  await expect(page.getByRole("row").filter({ hasText: slug })).toHaveCount(0)
 }
 
 const DRAG_COPY = 1
@@ -163,7 +156,7 @@ test.describe("lesson videos", () => {
     await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
     await visitor.close()
 
-    await deleteCourse(page, appPage, slug)
+    await deleteCourse(page, appPage, { slug })
   })
 
   test("an administrator puts a video from the library on a lesson and visitors watch it", async ({ appPage, authPage, browser, page }) => {
@@ -186,7 +179,7 @@ test.describe("lesson videos", () => {
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await visitor.close()
 
-    await deleteCourse(page, appPage, slug)
+    await deleteCourse(page, appPage, { slug })
   })
 
   test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, authPage, browser, page }) => {
@@ -206,7 +199,7 @@ test.describe("lesson videos", () => {
     await expect(visitor.getByText("Recording now")).toHaveCount(0)
     await visitor.close()
 
-    await deleteCourse(page, appPage, slug)
+    await deleteCourse(page, appPage, { slug })
   })
 
   test("an upload cut off midway continues from the parts already stored when the same file is chosen again", async ({
@@ -253,7 +246,7 @@ test.describe("lesson videos", () => {
     await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
     expect(sent.toSorted()).toStrictEqual(Array.from({ length: PARTS_IN_RECORDING - FIRST_PART }, (_, index) => index + FIRST_PART + 1))
 
-    await deleteCourse(page, appPage, slug)
+    await deleteCourse(page, appPage, { slug })
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {

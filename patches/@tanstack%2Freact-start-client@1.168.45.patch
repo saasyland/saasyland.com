@@ -1,0 +1,14 @@
+diff --git a/dist/esm/hydrateStart.js b/dist/esm/hydrateStart.js
+index a313a5217c2691e1811139fc55b263384672ecef..67a2657a520707f95d04c31ff71c2bcc05ebaec0 100644
+--- a/dist/esm/hydrateStart.js
++++ b/dist/esm/hydrateStart.js
+@@ -4,7 +4,8 @@ import { hydrateStart } from "@tanstack/start-client-core/client";
+ * React-specific wrapper for hydrateStart that signals hydration completion
+ */
+ function hydrateStart$1() {
+-	return hydrateStart().finally(() => window.$_TSR?.h());
++	const tsr = window.$_TSR;
++	return hydrateStart().finally(() => tsr?.h());
+ }
+ //#endregion
+ export { hydrateStart$1 as hydrateStart };

@@ -1,0 +1,1 @@
+- Alterado: os jobs de testes no navegador atualizam o índice de pacotes do runner antes que o Playwright instale os pacotes de sistema do navegador, então um índice desatualizado ou vazio faz esse passo falhar com o próprio erro do apt, e não com um pacote ausente. Veja [CI/CD](/docs/tooling/ci-cd).

@@ -62,11 +62,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ inputs.browser }}-${{ hashFiles('node_modules/playwright-core/package.json') }}
-      - name: Wait for cloud-init, then remove the Microsoft package source no step uses
+      - name: Wait for cloud-init, remove the Microsoft package source no step uses, and refresh the package index
         run: |
           timeout 120 cloud-init status --wait || true
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           ls /etc/apt/sources.list.d
+          sudo apt-get update
       - name: Install Playwright browser
         run: bunx playwright install --with-deps ${{ inputs.browser }}
       - name: Wait for the test build and download it

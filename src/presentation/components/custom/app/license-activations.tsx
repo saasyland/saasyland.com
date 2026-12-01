@@ -44,7 +44,7 @@ const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
                   {t("pages.license.activations.activated", { date: t("auth.dates.dateTime", { value: new Date(activation.created_at) }) })}
                 </span>
               </span>
-              <DeactivateActivationButton activationId={activation.id} />
+              <DeactivateActivationButton activationId={activation.id} {...issued} />
             </li>
           ))}
         </ul>

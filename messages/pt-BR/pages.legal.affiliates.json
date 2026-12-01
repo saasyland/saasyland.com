@@ -5,11 +5,11 @@
   },
   "title": "Programa de afiliados.",
   "lastUpdated": "Última atualização: 17 de novembro de 2026",
-  "description": "{program, select, available {Indique o SaaSy Land e ganhe {commission}% de cada venda que você trouxer.} other {Quando o programa abrir, indique o SaaSy Land e ganhe {commission}% de cada venda que você trouxer.}} Cliques, pedidos, reembolsos e pagamentos são registrados pela Affonso, uma plataforma de afiliados independente, para que você possa conferir cada número por conta própria.",
+  "description": "{program, select, available {Indique o SaaSy Land e ganhe {commission, number}% de cada venda que você trouxer.} other {Quando o programa abrir, indique o SaaSy Land e ganhe {commission, number}% de cada venda que você trouxer.}} Cliques, pedidos, reembolsos e pagamentos são registrados pela Affonso, uma plataforma de afiliados independente, para que você possa conferir cada número por conta própria.",
   "sections": {
     "commission": {
       "title": "Comissão.",
-      "body": "Você ganha {commission}% de cada pedido feito pelo seu link, em qualquer pacote de licença. A comissão é calculada sobre o valor pago pelo comprador depois de qualquer desconto, incluindo o preço regional, e sem impostos sobre vendas ou IVA."
+      "body": "Você ganha {commission, number}% de cada pedido feito pelo seu link, em qualquer pacote de licença. A comissão é calculada sobre o valor pago pelo comprador depois de qualquer desconto, incluindo o preço regional, e sem impostos sobre vendas ou IVA."
     },
     "attribution": {
       "title": "Como as indicações são registradas.",

@@ -12,7 +12,7 @@
     },
     "coverage": {
       "label": "Cobertura de código",
-      "value": "{coverageThreshold, number} %",
+      "value": "{coverageThreshold, number} %",
       "note": "Del código de la aplicación, exigida en la CI."
     },
     "languages": {

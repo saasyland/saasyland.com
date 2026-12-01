@@ -6,7 +6,7 @@
     },
     "tests": {
       "title": "Wisse vor dem Merge, dass es funktioniert.",
-      "spec": "{coverageThreshold, number} % Codeabdeckung"
+      "spec": "{coverageThreshold, number} % Codeabdeckung"
     },
     "i18n": {
       "title": "In {languages, number} Sprachen starten, ohne Umbau.",

@@ -97,9 +97,9 @@ Con un agente como autor, cambian tres cosas.
 
 **La seguridad del autor no aporta información.** Un agente escribe «todas las pruebas pasan» con el mismo tono tanto si pasan como si no. La guía de Anthropic sobre Claude Code explica el mecanismo sin rodeos: «Claude se detiene cuando el trabajo parece terminado». Su consejo para quien revisa es pedir evidencias: «el comando que ejecutó y su salida, o la captura de pantalla. “Todas las pruebas pasan”, por sí solo, te dice muy poco».
 
-**El código parece correcto.** En la encuesta de Stack Overflow de 2025, la frustración más común con las herramientas de IA, citada por el 66 % de los desarrolladores, fue «soluciones de IA que son casi correctas, pero no del todo», y el 45,2 % dijo que depurar código generado por IA lleva más tiempo. El código casi correcto es el más difícil de revisar, porque nada en él parece estar mal.
+**El código parece correcto.** En la encuesta de Stack Overflow de 2025, la frustración más común con las herramientas de IA, citada por el 66 % de los desarrolladores, fue «soluciones de IA que son casi correctas, pero no del todo», y el 45,2 % dijo que depurar código generado por IA lleva más tiempo. El código casi correcto es el más difícil de revisar, porque nada en él parece estar mal.
 
-**Tu propia sensación de avance no es fiable.** El estudio aleatorizado de METR con desarrolladores experimentados de código abierto, a principios de 2025, descubrió que, con las herramientas de IA permitidas, «tardan un 19 % más en completar las incidencias». Antes del estudio «esperaban que la IA los acelerara un 24 %», y después «seguían creyendo que la IA los había acelerado un 20 %». Quien revisa con la sensación de que el trabajo va rápido no está midiendo nada.
+**Tu propia sensación de avance no es fiable.** El estudio aleatorizado de METR con desarrolladores experimentados de código abierto, a principios de 2025, descubrió que, con las herramientas de IA permitidas, «tardan un 19 % más en completar las incidencias». Antes del estudio «esperaban que la IA los acelerara un 24 %», y después «seguían creyendo que la IA los había acelerado un 20 %». Quien revisa con la sensación de que el trabajo va rápido no está midiendo nada.
 
 ### Los agentes optimizan para las comprobaciones que pueden ver
 
@@ -233,7 +233,7 @@ Los agentes escriben prosa con la misma soltura que código, y la prosa no tiene
 
 **Configuración inventada.** Dos de nuestros artículos decían que `typescript/no-explicit-any` era un error en nuestra configuración de lint cuando no lo era; la #123 hizo cierta la frase activando la regla. La misma auditoría encontró un `tsconfig.json` citado con `verbatimModuleSyntax`, que el proyecto no activa, y una opción de lint, `denyWarnings: true`, que no existe.
 
-**Fuentes mal atribuidas.** Una auditoría de cada artículo frente a sus fuentes, el 17 de noviembre (#241), encontró una cifra de Stack Overflow citada como un 45 % cuando la encuesta dice un 66 %, una tasa de uso de API obsoletas atribuida al estudio equivocado y una cifra de defectos de GitClear que la página pública de GitClear no contiene.
+**Fuentes mal atribuidas.** Una auditoría de cada artículo frente a sus fuentes, el 17 de noviembre (#241), encontró una cifra de Stack Overflow citada como un 45 % cuando la encuesta dice un 66 %, una tasa de uso de API obsoletas atribuida al estudio equivocado y una cifra de defectos de GitClear que la página pública de GitClear no contiene.
 
 **Contexto desfasado.** Las traducciones hechas a partir de una versión anterior en inglés describían un stack que el sitio ya no usaba, con recuentos y nombres de paquete antiguos (#116). Cada frase era fluida y verosímil.
 

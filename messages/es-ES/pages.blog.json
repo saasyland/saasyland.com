@@ -75,7 +75,7 @@
     "cta": {
       "label": "SaaSy Land",
       "title": "La base SaaS que tu agente de IA no puede romper",
-      "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
+      "body": "Autenticación en tu propia base de datos, correo, administración y {languages, plural, one {# idioma} other {# idiomas}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente. {generation, select, available {La CLI lo escribe todo como código estándar en el stack que elijas.} other {Cuando llegue la generación de proyectos, la CLI lo escribirá como código estándar en el stack que elijas.}}",
       "primary": "Ver precios",
       "secondary": "Leer la documentación"
     },
@@ -128,7 +128,7 @@
       "admin": "Consola de administración: panel, tabla de usuarios con sus acciones, ajustes",
       "workspace": "Estructura del área de clientes",
       "email": "Plantillas de React Email localizadas, enviadas con Resend",
-      "unitTests": "Pruebas unitarias, de integración y de componentes con un {coverageThreshold, number} % de cobertura de código",
+      "unitTests": "Pruebas unitarias, de integración y de componentes con un {coverageThreshold, number} % de cobertura de código",
       "browserTests": "Suites de Playwright en Chromium y WebKit, con análisis de accesibilidad",
       "hardening": "Trabajo de accesibilidad y rendimiento"
     }

@@ -26,7 +26,7 @@ faq:
       deklarierst die App in main.wasp.ts, und Wasp liefert Authentifizierung, Hintergrundjobs,
       RPC, E-Mail und Deployment. Die CLI von SaaSy Land schreibt reinen Code im Stack deiner Wahl,
       ohne eigenes Framework darunter, und hält ihn an ein Coverage-Gate von
-      {coverageThreshold, number} %. {generation, select, available {Heute generiert sie React mit
+      {coverageThreshold, number} %. {generation, select, available {Heute generiert sie React mit
       TanStack Start auf Cloudflare Workers und D1; weitere Frameworks und Hosts stehen auf der
       Roadmap.} other {Ihre Projektgenerierung kommt mit einer späteren Version.}}
   - question: Welches eignet sich besser für KI-Coding-Agenten?
@@ -34,7 +34,7 @@ faq:
       Beide liefern eine AGENTS.md mit. Open SaaS ergänzt Agent-Skills, LLM-freundliche
       Dokumentation und ein Claude-Code-Plugin, die einem Agenten helfen, Wasp zu lernen. SaaSy Land
       legt das Gewicht auf Prüfungen: strikte Typen, Lint-Regeln, Übersetzungsprüfungen und ein
-      Coverage-Gate von {coverageThreshold, number} %, die den Pull-Request scheitern lassen, wenn
+      Coverage-Gate von {coverageThreshold, number} %, die den Pull-Request scheitern lassen, wenn
       die Änderung eines Agenten etwas kaputtmacht. Anweisungen sagen einem Agenten, was er tun
       soll; Prüfungen stoppen die Änderung, die sie ignoriert hat.
   - question: Unterstützt Open SaaS noch Lemon Squeezy?
@@ -117,7 +117,7 @@ Vorweg: Die CLI von SaaSy Land ist in der Beta. Sie aktiviert deinen Lizenzschl�
 | E-Mail             | SendGrid, Mailgun oder SMTP                                               | Resend; Plunk auf der Roadmap                                                                                                                                                                                         |
 | Jobs und Uploads   | Hintergrundjobs auf PgBoss; Uploads zu AWS S3                             | Heute keins von beidem in einem generierten Projekt                                                                                                                                                                   |
 | Sprachen           | Keine Übersetzungen in der Vorlage                                        | <RepositoryFact name="languages" /> Sprachen, mit einer Prüfung, die die CI bei einer fehlenden Übersetzung scheitern lässt                                                                                           |
-| Tests              | Playwright-E2E-Tests; die Vorlage hat keinen eigenen CI-Workflow          | Die CI eines generierten Projekts führt bei jedem Pull-Request seine Prüfungen, seine Tests mit Coverage und seine Browser-Suite aus; das Gate dieser Website liegt bei <RepositoryFact name="coverageThreshold" /> % |
+| Tests              | Playwright-E2E-Tests; die Vorlage hat keinen eigenen CI-Workflow          | Die CI eines generierten Projekts führt bei jedem Pull-Request seine Prüfungen, seine Tests mit Coverage und seine Browser-Suite aus; das Gate dieser Website liegt bei <RepositoryFact name="coverageThreshold" /> % |
 | Für Coding-Agenten | `AGENTS.md`, `CLAUDE.md`, Agent-Skills, Doku über `llms.txt`              | `AGENTS.md` plus Prüfungen, die den Pull-Request scheitern lassen                                                                                                                                                     |
 | Updates            | Die Doku rät davon ab, spätere Änderungen der Vorlage zu mergen           | `saasyland.json` speichert deine Antworten; ein `update`-Befehl steht auf der Roadmap                                                                                                                                 |
 | Kundenprojekte     | Durch MIT erlaubt                                                         | Agency, <TierPrice tier="agency" />: unbegrenzte Kundenprojekte, White-Label                                                                                                                                          |
@@ -140,7 +140,7 @@ Der meiste neue Code in einem SaaS wird heute von einem Agenten geschrieben, dah
 
 Open SaaS gibt einem Agenten **Kontext**. Seine `AGENTS.md` weist den Agenten an, vor dem Start die Dokumentation von Open SaaS und Wasp über deren `llms.txt`-Indizes zu lesen, die Vorlage bringt Agent-Skills wie eine geführte Tour mit, und die einzelne Konfigurationsdatei von Wasp gibt dem Agenten an einer Stelle einen Überblick über die ganze App. Dadurch schreibt ein Agent schneller Wasp-Code, der richtig aussieht.
 
-SaaSy Land gibt einem Agenten **Konsequenzen**. Ein generiertes Projekt hat eine `AGENTS.md` und eine README, die den gewählten Stack beschreiben, und einen CI-Workflow, der bei jedem Pull-Request die Prüfung und die Tests mit Coverage ausführt, danach die Browser-Suite. Diese Website, die Referenz, aus der die Vorlagen geschnitten werden, lässt den Merge unter <RepositoryFact name="coverageThreshold" /> % Abdeckung von Anweisungen, Zweigen, Funktionen und Zeilen über <RepositoryFact name="testFiles" /> Testdateien scheitern, führt <RepositoryFact name="e2eTests" /> Browsertests aus, weist ein `any` oder eine deaktivierte Lint-Regel zurück und lässt die CI scheitern, wenn in einer ihrer <RepositoryFact name="languages" /> Sprachen eine Übersetzung fehlt.
+SaaSy Land gibt einem Agenten **Konsequenzen**. Ein generiertes Projekt hat eine `AGENTS.md` und eine README, die den gewählten Stack beschreiben, und einen CI-Workflow, der bei jedem Pull-Request die Prüfung und die Tests mit Coverage ausführt, danach die Browser-Suite. Diese Website, die Referenz, aus der die Vorlagen geschnitten werden, lässt den Merge unter <RepositoryFact name="coverageThreshold" /> % Abdeckung von Anweisungen, Zweigen, Funktionen und Zeilen über <RepositoryFact name="testFiles" /> Testdateien scheitern, führt <RepositoryFact name="e2eTests" /> Browsertests aus, weist ein `any` oder eine deaktivierte Lint-Regel zurück und lässt die CI scheitern, wenn in einer ihrer <RepositoryFact name="languages" /> Sprachen eine Übersetzung fehlt.
 
 Anweisungen und Prüfungen sind keine Rivalen; beide Repositorys haben Anweisungen. Der Unterschied zeigt sich an dem Tag, an dem der Agent sie ignoriert. Eine Anweisung, die ein Agent übersprungen hat, findet ein Reviewer oder ein Kunde. Eine Prüfung, die ein Agent gebrochen hat, findet der Pull-Request, bevor irgendetwas gemergt wird. Über diesen Unterschied haben wir in [Leitplanken, die eine falsche Änderung scheitern lassen](/blog/ai-coding-agent-guardrails) geschrieben.
 

@@ -5,11 +5,11 @@
   },
   "title": "Programme d’affiliation.",
   "lastUpdated": "Dernière mise à jour : 17 novembre 2026",
-  "description": "{program, select, available {Recommandez SaaSy Land et touchez {commission} % de chaque vente que vous apportez.} other {Dès l’ouverture du programme, recommandez SaaSy Land et touchez {commission} % de chaque vente que vous apportez.}} Les clics, les commandes, les remboursements et les versements sont enregistrés par Affonso, une plateforme d’affiliation indépendante, pour que vous puissiez vérifier vous-même chaque chiffre.",
+  "description": "{program, select, available {Recommandez SaaSy Land et touchez {commission, number} % de chaque vente que vous apportez.} other {Dès l’ouverture du programme, recommandez SaaSy Land et touchez {commission, number} % de chaque vente que vous apportez.}} Les clics, les commandes, les remboursements et les versements sont enregistrés par Affonso, une plateforme d’affiliation indépendante, pour que vous puissiez vérifier vous-même chaque chiffre.",
   "sections": {
     "commission": {
       "title": "Commission.",
-      "body": "Vous touchez {commission} % de chaque commande passée via votre lien, quel que soit le forfait de licence. La commission est calculée sur le montant payé par l’acheteur après toute remise, y compris le tarif régional, et hors taxe sur les ventes ou TVA."
+      "body": "Vous touchez {commission, number} % de chaque commande passée via votre lien, quel que soit le forfait de licence. La commission est calculée sur le montant payé par l’acheteur après toute remise, y compris le tarif régional, et hors taxe sur les ventes ou TVA."
     },
     "attribution": {
       "title": "Enregistrement des recommandations.",

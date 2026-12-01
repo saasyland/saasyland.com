@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { NO_BREAK_SPACES, noBreakSpaceProblems, numberSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
+import {
+  NO_BREAK_SPACES,
+  type NoBreakSpaceMarks,
+  PERCENT_SIGN,
+  noBreakSpaceProblems,
+  numberSpaceProblems,
+  percentSpaceProblems,
+  productNameSpaceProblems,
+} from "~/src/lib/no-break-spaces"
 import { PRODUCT_NAMES } from "~/src/lib/product-names"
 
 const NO_BREAK_SPACE = "\u00A0"
@@ -51,6 +59,41 @@ describe("noBreakSpaceProblems", () => {
   ] as const)("passes $locale text that needs no other space", ({ locale, text }) => {
     expect(noBreakSpaceProblems({ locale, text })).toEqual([])
   })
+})
+
+const spacesPercent = (locale: SupportedLocale): boolean => {
+  const { before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
+
+  return before.includes(PERCENT_SIGN)
+}
+
+describe("percentSpaceProblems", () => {
+  it.each(I18N.SUPPORTED_LOCALES)("spaces the percent sign in %s as Intl.NumberFormat formats a percentage there", (locale) => {
+    const percentage = new Intl.NumberFormat(locale, { style: "percent" }).format(1)
+
+    expect(spacesPercent(locale)).toBe(percentage === `100${NO_BREAK_SPACE}%`)
+  })
+
+  it.each(I18N.SUPPORTED_LOCALES.filter((locale) => !spacesPercent(locale)))("finds any space between a number and “%” in %s", (locale) => {
+    expect(percentSpaceProblems({ locale, text: `100 %, 99.9${NO_BREAK_SPACE}% and 50${NARROW_NO_BREAK_SPACE}%` })).toEqual([
+      `puts U+0020 before “%” where ${locale} writes it right after its number`,
+      `puts U+00A0 before “%” where ${locale} writes it right after its number`,
+      `puts U+202F before “%” where ${locale} writes it right after its number`,
+    ])
+    expect(percentSpaceProblems({ locale, text: "100%, 50%ig, the % sign and 20 – 30%" })).toEqual([])
+  })
+
+  it.each(I18N.SUPPORTED_LOCALES.filter((locale) => spacesPercent(locale)))(
+    "leaves the space before “%” in %s to the no-break space marks",
+    (locale) => {
+      expect(percentSpaceProblems({ locale, text: "100 % und 100%" })).toEqual([])
+      expect(noBreakSpaceProblems({ locale, text: `100 % and 50${NARROW_NO_BREAK_SPACE}%` })).toEqual([
+        `puts U+0020 before “%” where ${locale} needs a no-break space, U+00A0`,
+        `puts U+202F before “%” where ${locale} needs a no-break space, U+00A0`,
+      ])
+      expect(noBreakSpaceProblems({ locale, text: `100${NO_BREAK_SPACE}%` })).toEqual([])
+    },
+  )
 })
 
 describe("numberSpaceProblems", () => {

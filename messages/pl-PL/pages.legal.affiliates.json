@@ -5,11 +5,11 @@
   },
   "title": "Program partnerski.",
   "lastUpdated": "Ostatnia aktualizacja: 17 listopada 2026",
-  "description": "{program, select, available {Polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.} other {Gdy program wystartuje, polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.}} Kliknięcia, zamówienia, zwroty i wypłaty rejestruje Affonso, niezależna platforma afiliacyjna, więc każdą liczbę możesz sprawdzić samodzielnie.",
+  "description": "{program, select, available {Polecaj SaaSy Land i zarabiaj {commission, number}% od każdej sprzedaży z Twojego polecenia.} other {Gdy program wystartuje, polecaj SaaSy Land i zarabiaj {commission, number}% od każdej sprzedaży z Twojego polecenia.}} Kliknięcia, zamówienia, zwroty i wypłaty rejestruje Affonso, niezależna platforma afiliacyjna, więc każdą liczbę możesz sprawdzić samodzielnie.",
   "sections": {
     "commission": {
       "title": "Prowizja.",
-      "body": "Otrzymujesz {commission}% od każdego zamówienia złożonego przez Twój link, w każdym pakiecie licencji. Prowizję liczymy od kwoty, którą kupujący zapłacił po uwzględnieniu wszelkich rabatów, w tym ceny regionalnej, bez podatku od sprzedaży i VAT."
+      "body": "Otrzymujesz {commission, number}% od każdego zamówienia złożonego przez Twój link, w każdym pakiecie licencji. Prowizję liczymy od kwoty, którą kupujący zapłacił po uwzględnieniu wszelkich rabatów, w tym ceny regionalnej, bez podatku od sprzedaży i VAT."
     },
     "attribution": {
       "title": "Jak rejestrujemy polecenia.",

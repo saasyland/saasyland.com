@@ -5,11 +5,11 @@
   },
   "title": "Affiliate programme.",
   "lastUpdated": "Last updated 17 November 2026",
-  "description": "{program, select, available {Recommend SaaSy Land and earn {commission}% of every sale you refer.} other {Once the programme opens, recommend SaaSy Land and earn {commission}% of every sale you refer.}} Clicks, orders, refunds and payouts are recorded by Affonso, an independent affiliate platform, so you can check every number yourself.",
+  "description": "{program, select, available {Recommend SaaSy Land and earn {commission, number}% of every sale you refer.} other {Once the programme opens, recommend SaaSy Land and earn {commission, number}% of every sale you refer.}} Clicks, orders, refunds and payouts are recorded by Affonso, an independent affiliate platform, so you can check every number yourself.",
   "sections": {
     "commission": {
       "title": "Commission.",
-      "body": "You earn {commission}% of every order placed through your link, on every licence tier. Commission is calculated on the amount the buyer paid after any discount, including regional pricing, and before sales tax or VAT."
+      "body": "You earn {commission, number}% of every order placed through your link, on every licence tier. Commission is calculated on the amount the buyer paid after any discount, including regional pricing, and before sales tax or VAT."
     },
     "attribution": {
       "title": "How referrals are recorded.",

@@ -7,7 +7,7 @@
       "question": "Warum Better Auth anstelle von Clerk oder Auth0?"
     },
     "q3": {
-      "question": "Ist es wirklich eine Codeabdeckung von {coverageThreshold, number} %?"
+      "question": "Ist es wirklich eine Codeabdeckung von {coverageThreshold, number} %?"
     },
     "q4": {
       "question": "Woher weiß ich, dass es hält, was diese Seite verspricht?"

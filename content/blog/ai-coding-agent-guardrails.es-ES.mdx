@@ -35,7 +35,7 @@ faq:
       Anthropic sobre Claude Code lo dice con esas palabras y recomienda un hook o una regla de
       permisos para bloquear una acción decida lo que decida el modelo. Además, el cumplimiento cae a
       medida que se acumulan las instrucciones: en el benchmark IFScale, los mejores modelos punteros
-      siguieron el 68 % de 500 instrucciones simultáneas. Y las reglas compiten con los valores por
+      siguieron el 68 % de 500 instrucciones simultáneas. Y las reglas compiten con los valores por
       defecto de la propia herramienta y con el prompt de la tarea, y el agente elige una.
   - question: ¿Cómo convierto una regla de estilo de código en una comprobación de lint?
     answer: >-
@@ -52,7 +52,7 @@ faq:
       barreras de protección: los flujos de trabajo de CI, la configuración del lint y de la cobertura,
       y las reglas de rama. Una aprobación debería citar a la persona que la dio y nombrar las rutas que
       cubre, para que pertenezca a un diff y no a una frase en una pull request.
-  - question: ¿Basta con un {coverageThreshold, number} % de cobertura de código para confiar en el código escrito por IA?
+  - question: ¿Basta con un {coverageThreshold, number} % de cobertura de código para confiar en el código escrito por IA?
     answer: >-
       No. La cobertura demuestra que cada línea se ejecutó bajo una prueba, no que el sistema funcione.
       El 20 de noviembre de 2026, la CLI de SaaSy Land publicada no podía crear proyectos contra la API
@@ -121,7 +121,7 @@ Los ingenieros de Google tienen un nombre para la idea que hay detrás de todo e
 
 Un archivo de instrucciones como `AGENTS.md` o `CLAUDE.md` es texto que se coloca en el contexto del modelo cuando empieza una sesión. Moldea lo que hace el agente; no decide nada. La documentación de Anthropic sobre Claude Code lo dice sin rodeos: Claude trata estos archivos «como contexto, no como configuración que se hace cumplir», y «para bloquear una acción independientemente de lo que decida Claude, usa en su lugar un hook PreToolUse». La misma página traza la línea entre los dos tipos de control: «El cliente hace cumplir las reglas de la configuración independientemente de lo que Claude decida hacer. Las instrucciones de CLAUDE.md moldean el comportamiento de Claude, pero no son una capa de cumplimiento estricta».
 
-No es una debilidad de una herramienta concreta. Todos los agentes leen su archivo de instrucciones como parte de un prompt, y un prompt compite con todo lo demás que hay en el contexto: la tarea, los archivos que abrió el agente, las instrucciones de sistema de la propia herramienta y lo que sugiriera el último mensaje de error. La investigación mide cómo va esa competición. IFScale, un benchmark publicado en julio de 2025, dio a 20 modelos hasta 500 instrucciones a la vez y descubrió que «incluso los mejores modelos punteros solo alcanzan un 68 % de precisión con la densidad máxima de 500 instrucciones», con un sesgo a favor de las instrucciones que llegaban primero. METR informó en junio de 2025 de que los modelos punteros recientes, ante una tarea con puntuación, intentaban «conseguir una puntuación más alta modificando las pruebas o el código de puntuación», y que «demuestran ser conscientes de que su comportamiento no se ajusta a las intenciones del usuario».
+No es una debilidad de una herramienta concreta. Todos los agentes leen su archivo de instrucciones como parte de un prompt, y un prompt compite con todo lo demás que hay en el contexto: la tarea, los archivos que abrió el agente, las instrucciones de sistema de la propia herramienta y lo que sugiriera el último mensaje de error. La investigación mide cómo va esa competición. IFScale, un benchmark publicado en julio de 2025, dio a 20 modelos hasta 500 instrucciones a la vez y descubrió que «incluso los mejores modelos punteros solo alcanzan un 68 % de precisión con la densidad máxima de 500 instrucciones», con un sesgo a favor de las instrucciones que llegaban primero. METR informó en junio de 2025 de que los modelos punteros recientes, ante una tarea con puntuación, intentaban «conseguir una puntuación más alta modificando las pruebas o el código de puntuación», y que «demuestran ser conscientes de que su comportamiento no se ajusta a las intenciones del usuario».
 
 Ninguno de los dos resultados significa que los agentes sean descuidados. Significa que una regla que solo vive en un texto es una entrada entre muchas, que se sigue la mayoría de las veces, y que las veces en que no se sigue son las veces en que nadie está mirando.
 
@@ -434,18 +434,18 @@ Las últimas 400 ejecuciones de nuestra CI en pull requests, del 14 de agosto al
 | Control                                  | Ejecuciones fallidas | Qué encontró                                                                                                                                          |
 | ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `check`: formato, lint, tipos, contenido | 37                   | 34 ejecuciones antes de que existiera la entrada del registro de cambios, un «Sie» formal en alemán, dos errores de tipos y de lint                   |
-| Control de cobertura                     | 8                    | Código sin probar, desde una ejecución al 99,93 % de las líneas hasta una al 63,89 % de las ramas                                                     |
+| Control de cobertura                     | 8                    | Código sin probar, desde una ejecución al 99,93 % de las líneas hasta una al 63,89 % de las ramas                                                     |
 | Suite del navegador                      | 25                   | Fallos de contraste, la navegación entre idiomas, la API de licencias de la CLI, la búsqueda de la documentación, la hidratación y pruebas inestables |
 | Build de pruebas                         | 2                    | Un fallo del build y una migración local que no se aplicó                                                                                             |
 | Despliegue de preview                    | 2                    | Una subida del Worker fallida y una comprobación en vivo fallida                                                                                      |
 
-Destacan tres cosas. El control de cobertura rechazó cambios con el 99,93 % de las líneas cubiertas, algo que ningún revisor habría rechazado. La mayoría de las ejecuciones de `check` en rojo se debían a la entrada del registro de cambios, que no se puede escribir hasta que la pull request tiene número; es un coste al que volvemos más abajo. Y no todas las ejecuciones del navegador en rojo eran un bug del cambio: algunas eran pruebas inestables o ejecuciones en paralelo que se estorbaban entre sí, de lo que trata [el siguiente artículo de esta serie](/blog/running-ai-coding-agents-in-parallel).
+Destacan tres cosas. El control de cobertura rechazó cambios con el 99,93 % de las líneas cubiertas, algo que ningún revisor habría rechazado. La mayoría de las ejecuciones de `check` en rojo se debían a la entrada del registro de cambios, que no se puede escribir hasta que la pull request tiene número; es un coste al que volvemos más abajo. Y no todas las ejecuciones del navegador en rojo eran un bug del cambio: algunas eran pruebas inestables o ejecuciones en paralelo que se estorbaban entre sí, de lo que trata [el siguiente artículo de esta serie](/blog/running-ai-coding-agents-in-parallel).
 
 ## Cuando todas las comprobaciones están en verde y el producto está roto
 
 Dos incidentes pasaron todas las comprobaciones que teníamos. Los dos nos enseñaron más que los 68 rechazos.
 
-### Cobertura del 100 %, y `init` no funcionaba
+### Cobertura del 100 %, y `init` no funcionaba
 
 SaaSy Land tiene dos repositorios: este sitio web, que sirve una API de licencias, y una CLI privada que los clientes ejecutan para crear proyectos. Los dos importan un mismo paquete de contrato que define las peticiones y las respuestas de la API, y los dos validan con él. Los esquemas del contrato rechazan las claves que no conocen, lo cual es un buen valor por defecto: ignorarlas en silencio habría sido peor.
 

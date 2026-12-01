@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "La base SaaS que tu <accent>agente de IA no puede romper</accent>.",
-    "description": "{generation, select, available {La CLI escribe un <strong>SaaS full-stack</strong> con {billing, select, available {autenticación, facturación, correo y consola de administración} other {autenticación, correo y consola de administración}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente.} other {La CLI escribirá un <strong>SaaS full-stack</strong> con autenticación, correo y consola de administración, protegido por tipos estrictos, reglas de lint, una cobertura obligatoria del {coverageThreshold, number} % y un AGENTS.md. La generación de proyectos llega en una versión posterior.}}",
+    "description": "{generation, select, available {La CLI escribe un <strong>SaaS full-stack</strong> con {billing, select, available {autenticación, facturación, correo y consola de administración} other {autenticación, correo y consola de administración}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente.} other {La CLI escribirá un <strong>SaaS full-stack</strong> con autenticación, correo y consola de administración, protegido por tipos estrictos, reglas de lint, una cobertura obligatoria del {coverageThreshold, number} % y un AGENTS.md. La generación de proyectos llega en una versión posterior.}}",
     "ctaPrimary": "Empieza a crear",
     "ctaSecondary": "Descubre qué incluye",
     "anchor": "Desde <price></price> en un pago único · actualizaciones de por vida · reembolso completo durante {days, number} días antes del primer uso",
@@ -120,7 +120,7 @@
       },
       "tests": {
         "label": "Pruebas.",
-        "body": "{testFiles, number} archivos de pruebas unitarias, de integración y de componentes con una cobertura del {coverageThreshold, number} % de instrucciones, ramas, funciones y líneas, exigida en la CI, y {e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}} en {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}."
+        "body": "{testFiles, number} archivos de pruebas unitarias, de integración y de componentes con una cobertura del {coverageThreshold, number} % de instrucciones, ramas, funciones y líneas, exigida en la CI, y {e2eTests, plural, one {# prueba end-to-end en el navegador} other {# pruebas end-to-end en el navegador}} en {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}."
       },
       "tooling": {
         "label": "Herramientas de desarrollo.",
@@ -204,7 +204,7 @@
       "coverage": {
         "label": "Cobertura de código",
         "market": "Hay pruebas, pero nada obliga a pasarlas.",
-        "ours": "{coverageThreshold, number} %, exigida en la CI"
+        "ours": "{coverageThreshold, number} %, exigida en la CI"
       },
       "designer": {
         "label": "Diseñador de páginas",

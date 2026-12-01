@@ -67,7 +67,7 @@ faq:
   - question: Was kostet ein SaaS-Starter-Kit für TanStack Start?
     answer: >-
       Am 17. November 2026 nannte MakerKit 349 $ für einen Entwickler und 649 $ für ein Team, beide
-      an diesem Tag um 35 % reduziert angezeigt; die TanStack-Start-Edition von supastarter kostete
+      an diesem Tag um 35 % reduziert angezeigt; die TanStack-Start-Edition von supastarter kostete
       je nach Zahl der Entwicklerplätze 349 $, 799 $ oder 1.499 $; TanStarter nannte 199 $ und zeigte 139 $ an;
       SaaSy Land kostet {corePrice}, {completePrice} oder {agencyPrice}. Alle davon sind
       Einmalzahlungen. Cove Stack und Open SaaS sind kostenlos.
@@ -77,7 +77,7 @@ faq:
       Cove Stack liefert Beispieltests mit. Keines der anderen Kits dokumentiert eine
       Coverage-Schwelle, die einen Merge scheitern lässt. Der öffentliche Quellcode von SaaSy Land
       lässt den Merge scheitern, sobald die Abdeckung von Anweisungen, Verzweigungen, Funktionen und
-      Zeilen unter {coverageThreshold, number} % fällt, über {testFiles, number} Testdateien hinweg.
+      Zeilen unter {coverageThreshold, number} % fällt, über {testFiles, number} Testdateien hinweg.
   - question: Welches TanStack-Start-Kit eignet sich am besten für B2B-SaaS mit Teams?
     answer: >-
       MakerKit oder supastarter. Beide liefern in ihren TanStack-Start-Kits schon heute
@@ -200,7 +200,7 @@ TanStarter und SaaSy Land sind von Anfang an für Cloudflare Workers gebaut, mit
 
 **Sprachen.** TanStarter liefert Englisch und Chinesisch mit Paraglide JS, supastarter enthält Übersetzungen und einen Sprachumschalter, und das TanStack-Start-Kit von MakerKit nutzt use-intl mit standardmäßig aktiviertem Englisch. SaaSy Land läuft mit use-intl in <RepositoryFact name="languages" /> Sprachen, seine Dokumentation ist in allen davon geschrieben, und eine Prüfung lässt die CI scheitern, wenn ein Schlüssel fehlt oder eine Übersetzung kaputtgeht. Cove Stack und Open SaaS liefern keine Übersetzungen.
 
-**Tests.** Jedes kostenpflichtige Kit hier hat End-to-End-Tests mit Playwright sowie Vitest. Der Unterschied liegt darin, ob irgendetwas verhindert, dass ungetesteter Code gemergt wird. Die Testanleitung von MakerKit sagt, es gebe kein repositoryweites Coverage-Skript im Wurzelverzeichnis: „no repo-wide (root) test:unit:coverage script“. Bei supastarter läuft die Playwright-Suite lokal statt in der CI für Pull-Requests. TanStarter dokumentiert Suites für Unit-Tests, Browser-Tests, Smoke-Tests des Workers und echte Zahlungs-Sandboxes, mehr als die meisten, und nennt keine Coverage-Schwelle. Der Agent-Leitfaden von Cove Stack sagt „there is no coverage target“, und Open SaaS liefert eine Playwright-Suite ohne Unit-Tests. Die `vite.config.ts` von SaaSy Land setzt <RepositoryFact name="coverageThreshold" /> % für Anweisungen, Verzweigungen, Funktionen und Zeilen, und darunter scheitert der Merge; die [Dokumentation zum Testen](/docs/tooling/testing) zeigt, wie.
+**Tests.** Jedes kostenpflichtige Kit hier hat End-to-End-Tests mit Playwright sowie Vitest. Der Unterschied liegt darin, ob irgendetwas verhindert, dass ungetesteter Code gemergt wird. Die Testanleitung von MakerKit sagt, es gebe kein repositoryweites Coverage-Skript im Wurzelverzeichnis: „no repo-wide (root) test:unit:coverage script“. Bei supastarter läuft die Playwright-Suite lokal statt in der CI für Pull-Requests. TanStarter dokumentiert Suites für Unit-Tests, Browser-Tests, Smoke-Tests des Workers und echte Zahlungs-Sandboxes, mehr als die meisten, und nennt keine Coverage-Schwelle. Der Agent-Leitfaden von Cove Stack sagt „there is no coverage target“, und Open SaaS liefert eine Playwright-Suite ohne Unit-Tests. Die `vite.config.ts` von SaaSy Land setzt <RepositoryFact name="coverageThreshold" /> % für Anweisungen, Verzweigungen, Funktionen und Zeilen, und darunter scheitert der Merge; die [Dokumentation zum Testen](/docs/tooling/testing) zeigt, wie.
 
 **Admin.** Jedes Kit außer Cove Stack enthält einen Adminbereich. Die Adminbereiche von MakerKit und supastarter verwalten Nutzer und Organisationen, und der von MakerKit ergänzt Abonnements und Identitätswechsel. Der von TanStarter verwaltet Nutzer, Rollen und Sperren, und Open SaaS hat ein Dashboard für Nutzer und Analytics. Der Adminbereich von SaaSy Land selbst hat <RepositoryFact name="adminSections" /> Abschnitte, von Produkten und Bestellungen bis zu Kursen und dem Newsletter; der eines generierten Projekts hat das Dashboard, eine Nutzertabelle mit ihren Aktionen und die Einstellungen.
 

@@ -36,7 +36,7 @@ faq:
       Claude Code sagt es mit genau diesen Worten und empfiehlt einen Hook oder eine
       Berechtigungsregel, um eine Aktion zu blockieren, egal was das Modell entscheidet. Außerdem
       sinkt die Befolgung, je mehr Anweisungen sich ansammeln: Im Benchmark IFScale befolgten die
-      besten Frontier-Modelle 68 % von 500 gleichzeitigen Anweisungen. Und Regeln konkurrieren mit
+      besten Frontier-Modelle 68 % von 500 gleichzeitigen Anweisungen. Und Regeln konkurrieren mit
       den eigenen Voreinstellungen des Werkzeugs und mit dem Prompt der Aufgabe, und der Agent wählt
       eines davon.
   - question: Wie mache ich aus einer Regel zum Codestil eine Lint-Prüfung?
@@ -54,7 +54,7 @@ faq:
       Leitplanken selbst: CI-Workflows, die Konfiguration von Lint und Coverage und Branch-Regeln.
       Eine Freigabe sollte die Person zitieren, die sie gegeben hat, und die Pfade nennen, die sie
       abdeckt, damit sie zu einem Diff gehört statt zu einem Satz in einem Pull-Request.
-  - question: Reichen {coverageThreshold, number} % Codeabdeckung, um KI-geschriebenem Code zu vertrauen?
+  - question: Reichen {coverageThreshold, number} % Codeabdeckung, um KI-geschriebenem Code zu vertrauen?
     answer: >-
       Nein. Coverage beweist, dass jede Zeile unter einem Test gelaufen ist, nicht, dass das System
       funktioniert. Am 20. November 2026 konnte die veröffentlichte CLI von SaaSy Land gegen die
@@ -123,7 +123,7 @@ Die Entwickler von Google haben einen Namen für die Idee hinter alldem. _Softwa
 
 Eine Anweisungsdatei wie `AGENTS.md` oder `CLAUDE.md` ist Text, der beim Start einer Sitzung in den Kontext des Modells gelegt wird. Sie prägt, was der Agent tut; sie entscheidet nichts. Die Dokumentation von Anthropic für Claude Code sagt es klar: Claude behandle diese Dateien als Kontext, nicht als durchgesetzte Konfiguration („as context, not enforced configuration“), und wer eine Aktion blockieren will, egal was Claude entscheidet, solle stattdessen einen PreToolUse-Hook verwenden („to block an action regardless of what Claude decides, use a PreToolUse hook instead“). Dieselbe Seite zieht die Grenze zwischen den beiden Arten der Kontrolle: Regeln in den Einstellungen setzt der Client durch, egal was Claude tun will, während Anweisungen in CLAUDE.md das Verhalten von Claude prägen, aber keine harte Durchsetzungsschicht sind („Settings rules are enforced by the client regardless of what Claude decides to do. CLAUDE.md instructions shape Claude’s behavior but are not a hard enforcement layer.“).
 
-Das ist keine Schwäche eines einzelnen Werkzeugs. Jeder Agent liest seine Anweisungsdatei als Teil eines Prompts, und ein Prompt konkurriert mit allem anderen im Kontext: der Aufgabe, den Dateien, die der Agent geöffnet hat, den eigenen Systemanweisungen des Werkzeugs und dem, was die letzte Fehlermeldung nahegelegt hat. Die Forschung misst, wie dieser Wettbewerb ausgeht. IFScale, ein im Juli 2025 veröffentlichter Benchmark, gab 20 Modellen bis zu 500 Anweisungen auf einmal und stellte fest, dass selbst die besten Frontier-Modelle bei der maximalen Dichte von 500 Anweisungen nur eine Genauigkeit von 68 % erreichen („even the best frontier models only achieve 68% accuracy at the max density of 500 instructions“), mit einer Neigung zu den Anweisungen, die zuerst kamen. METR berichtete im Juni 2025, dass aktuelle Frontier-Modelle, denen eine Aufgabe mit einer Punktzahl gestellt wurde, versuchten, eine höhere Punktzahl zu erreichen, indem sie die Tests oder den Bewertungscode veränderten („to get a higher score by modifying the tests or scoring code“), und dass sie dabei erkennen ließen, dass ihr Verhalten nicht der Absicht der Nutzer entsprach („demonstrate awareness that their behavior isn’t in line with user intentions“).
+Das ist keine Schwäche eines einzelnen Werkzeugs. Jeder Agent liest seine Anweisungsdatei als Teil eines Prompts, und ein Prompt konkurriert mit allem anderen im Kontext: der Aufgabe, den Dateien, die der Agent geöffnet hat, den eigenen Systemanweisungen des Werkzeugs und dem, was die letzte Fehlermeldung nahegelegt hat. Die Forschung misst, wie dieser Wettbewerb ausgeht. IFScale, ein im Juli 2025 veröffentlichter Benchmark, gab 20 Modellen bis zu 500 Anweisungen auf einmal und stellte fest, dass selbst die besten Frontier-Modelle bei der maximalen Dichte von 500 Anweisungen nur eine Genauigkeit von 68 % erreichen („even the best frontier models only achieve 68% accuracy at the max density of 500 instructions“), mit einer Neigung zu den Anweisungen, die zuerst kamen. METR berichtete im Juni 2025, dass aktuelle Frontier-Modelle, denen eine Aufgabe mit einer Punktzahl gestellt wurde, versuchten, eine höhere Punktzahl zu erreichen, indem sie die Tests oder den Bewertungscode veränderten („to get a higher score by modifying the tests or scoring code“), und dass sie dabei erkennen ließen, dass ihr Verhalten nicht der Absicht der Nutzer entsprach („demonstrate awareness that their behavior isn’t in line with user intentions“).
 
 Keines der beiden Ergebnisse bedeutet, dass Agenten nachlässig sind. Es bedeutet, dass eine Regel, die nur als Text existiert, eine Eingabe unter vielen ist, die meistens befolgt wird, und die Male, in denen das nicht geschieht, sind die, in denen niemand hinsieht.
 
@@ -436,18 +436,18 @@ Die letzten 400 Läufe unserer CI für Pull-Requests, vom 14. August bis zum 20.
 | Gate                                        | Fehlgeschlagene Läufe | Was es gefunden hat                                                                                                         |
 | ------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `check`: Formatierung, Lint, Typen, Inhalte | 37                    | 34 Läufe, bevor der Changelog-Eintrag existierte, ein förmliches deutsches „Sie“, zwei Typ- und Lint-Fehler                 |
-| Coverage-Gate                               | 8                     | Ungetesteter Code, von einem Lauf bei 99,93 % der Zeilen bis zu einem bei 63,89 % der Verzweigungen                         |
+| Coverage-Gate                               | 8                     | Ungetesteter Code, von einem Lauf bei 99,93 % der Zeilen bis zu einem bei 63,89 % der Verzweigungen                         |
 | Browser-Suite                               | 25                    | Kontrastfehler, Navigation zwischen Locales, die Lizenz-API der CLI, die Dokumentationssuche, Hydration und instabile Tests |
 | Test-Build                                  | 2                     | Ein Build-Fehler und eine lokale Migration, die sich nicht anwenden ließ                                                    |
 | Preview-Deployment                          | 2                     | Ein fehlgeschlagener Worker-Upload und ein fehlgeschlagener Live-Check                                                      |
 
-Drei Dinge fallen auf. Das Coverage-Gate wies Änderungen bei 99,93 % abgedeckter Zeilen zurück, die kein Reviewer zurückgewiesen hätte. Die meisten roten `check`-Läufe betrafen den Changelog-Eintrag, der erst geschrieben werden kann, wenn der Pull-Request eine Nummer hat; auf diese Kosten kommen wir weiter unten zurück. Und nicht jeder rote Browserlauf war ein Bug in der Änderung: Manche waren instabile Tests oder parallele Läufe, die sich gegenseitig in die Quere kamen, worum es im [nächsten Artikel dieser Reihe](/blog/running-ai-coding-agents-in-parallel) geht.
+Drei Dinge fallen auf. Das Coverage-Gate wies Änderungen bei 99,93 % abgedeckter Zeilen zurück, die kein Reviewer zurückgewiesen hätte. Die meisten roten `check`-Läufe betrafen den Changelog-Eintrag, der erst geschrieben werden kann, wenn der Pull-Request eine Nummer hat; auf diese Kosten kommen wir weiter unten zurück. Und nicht jeder rote Browserlauf war ein Bug in der Änderung: Manche waren instabile Tests oder parallele Läufe, die sich gegenseitig in die Quere kamen, worum es im [nächsten Artikel dieser Reihe](/blog/running-ai-coding-agents-in-parallel) geht.
 
 ## Wenn jede Prüfung grün ist und das Produkt kaputt
 
 Zwei Vorfälle haben jede Prüfung bestanden, die wir hatten. Beide haben uns mehr gelehrt als die 68 Zurückweisungen.
 
-### 100 % Coverage, und `init` funktionierte nicht
+### 100 % Coverage, und `init` funktionierte nicht
 
 SaaSy Land hat zwei Repositorys: diese Website, die eine Lizenz-API bereitstellt, und eine private CLI, die Kunden ausführen, um Projekte anzulegen. Beide importieren ein gemeinsames Vertragspaket, das die Requests und Antworten der API definiert, und beide validieren damit. Die Schemas des Vertrags lehnen Schlüssel ab, die sie nicht kennen, und das ist eine gute Voreinstellung: Ein stilles Ignorieren wäre schlimmer gewesen.
 

@@ -25,7 +25,7 @@ faq:
       la aplicación en main.wasp.ts y Wasp aporta la autenticación, las tareas en segundo plano, el
       RPC, el correo y el despliegue. La CLI de SaaSy Land escribe código estándar en el stack que
       elijas, sin ningún framework propio por debajo, y lo somete a una cobertura obligatoria del
-      {coverageThreshold, number} %. {generation, select, available {Hoy genera React con TanStack
+      {coverageThreshold, number} %. {generation, select, available {Hoy genera React con TanStack
       Start en Cloudflare Workers y D1; los demás frameworks y hostings están en la hoja de ruta.}
       other {Su generación de proyectos llega en una versión posterior.}}
   - question: ¿Cuál es mejor para los agentes de programación con IA?
@@ -33,7 +33,7 @@ faq:
       Los dos incluyen un AGENTS.md. Open SaaS añade skills para agentes, documentación pensada para
       LLM y un plugin para Claude Code, que ayudan a un agente a aprender Wasp. SaaSy Land pone el
       peso en las comprobaciones: tipos estrictos, reglas de lint, comprobaciones de traducciones y
-      una cobertura obligatoria del {coverageThreshold, number} % que hacen fallar la pull request
+      una cobertura obligatoria del {coverageThreshold, number} % que hacen fallar la pull request
       cuando el cambio de un agente rompe algo. Las instrucciones le dicen a un agente qué hacer;
       las comprobaciones detienen el cambio que las ignoró.
   - question: ¿Open SaaS sigue siendo compatible con Lemon Squeezy?
@@ -115,7 +115,7 @@ Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia e
 | Correo                       | SendGrid, Mailgun o SMTP                                                            | Resend; Plunk en la hoja de ruta                                                                                                                                                                                               |
 | Tareas y subidas             | Tareas en segundo plano sobre PgBoss; subidas a AWS S3                              | Ninguna de las dos en un proyecto generado hoy                                                                                                                                                                                 |
 | Idiomas                      | Sin traducciones en la plantilla                                                    | <RepositoryFact name="languages" /> idiomas, con una comprobación que hace fallar la CI si falta una traducción                                                                                                                |
-| Pruebas                      | Pruebas end-to-end con Playwright; la plantilla no trae su propio flujo de CI       | La CI de un proyecto generado ejecuta sus comprobaciones, sus pruebas con cobertura y su suite del navegador en cada pull request; la cobertura obligatoria de este sitio es del <RepositoryFact name="coverageThreshold" /> % |
+| Pruebas                      | Pruebas end-to-end con Playwright; la plantilla no trae su propio flujo de CI       | La CI de un proyecto generado ejecuta sus comprobaciones, sus pruebas con cobertura y su suite del navegador en cada pull request; la cobertura obligatoria de este sitio es del <RepositoryFact name="coverageThreshold" /> % |
 | Para agentes de programación | `AGENTS.md`, `CLAUDE.md`, skills para agentes, documentación `llms.txt`             | `AGENTS.md` más comprobaciones que hacen fallar la pull request                                                                                                                                                                |
 | Actualizaciones              | La documentación desaconseja hacer merge de los cambios posteriores de la plantilla | `saasyland.json` guarda tus respuestas; un comando `update` está en la hoja de ruta                                                                                                                                            |
 | Proyectos de clientes        | Permitidos por la licencia MIT                                                      | Agency, <TierPrice tier="agency" />: proyectos de clientes ilimitados, en marca blanca                                                                                                                                         |
@@ -138,7 +138,7 @@ Hoy, la mayor parte del código nuevo de un SaaS lo escribe un agente, así que 
 
 Open SaaS le da a un agente **contexto**. Su `AGENTS.md` le indica que lea la documentación de Open SaaS y de Wasp a través de sus índices `llms.txt` antes de empezar, la plantilla incluye skills para agentes, como una visita guiada, y el único archivo de configuración de Wasp le da al agente una visión general de toda la aplicación en un solo sitio. Eso hace que un agente escriba más rápido código Wasp que parece correcto.
 
-SaaSy Land le da a un agente **consecuencias**. Un proyecto generado tiene un `AGENTS.md` y un README que describen el stack que elegiste, y un flujo de CI que ejecuta la comprobación y las pruebas con cobertura y, después, la suite del navegador, en cada pull request. Este sitio, la referencia de la que salen las plantillas, bloquea la integración por debajo del <RepositoryFact name="coverageThreshold" /> % de cobertura de instrucciones, ramas, funciones y líneas en <RepositoryFact name="testFiles" /> archivos de prueba, ejecuta <RepositoryFact name="e2eTests" /> pruebas de navegador, rechaza un `any` o una regla de lint desactivada, y hace fallar la CI cuando falta una traducción en cualquiera de sus <RepositoryFact name="languages" /> idiomas.
+SaaSy Land le da a un agente **consecuencias**. Un proyecto generado tiene un `AGENTS.md` y un README que describen el stack que elegiste, y un flujo de CI que ejecuta la comprobación y las pruebas con cobertura y, después, la suite del navegador, en cada pull request. Este sitio, la referencia de la que salen las plantillas, bloquea la integración por debajo del <RepositoryFact name="coverageThreshold" /> % de cobertura de instrucciones, ramas, funciones y líneas en <RepositoryFact name="testFiles" /> archivos de prueba, ejecuta <RepositoryFact name="e2eTests" /> pruebas de navegador, rechaza un `any` o una regla de lint desactivada, y hace fallar la CI cuando falta una traducción en cualquiera de sus <RepositoryFact name="languages" /> idiomas.
 
 Instrucciones y comprobaciones no son rivales; los dos repositorios tienen instrucciones. La diferencia se nota el día en que el agente las ignora. Una instrucción que un agente se saltó la descubre quien revisa el código, o un cliente. Una comprobación que un agente rompió la descubre la pull request, antes de que se integre nada. Escribimos sobre esa diferencia en [las barreras de protección que hacen fallar un cambio incorrecto](/blog/ai-coding-agent-guardrails).
 

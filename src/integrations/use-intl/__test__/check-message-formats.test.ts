@@ -77,6 +77,28 @@ describe("check-message-formats", () => {
     ])
   })
 
+  it("fails a space before a percent sign that its locale writes without one, after a number argument and inside a plural too", () => {
+    expect(
+      messageProblems({
+        locale: "pl-PL",
+        original: "{coverage, number}% coverage, {count, plural, one {# point} other {#% of the points}}",
+        value: `{coverage, number} % pokrycia, {count, plural, one {#${NO_BREAK_SPACE}punkt} other {#${NO_BREAK_SPACE}% punktów}}`,
+      }),
+    ).toEqual([
+      "puts U+0020 before “%” where pl-PL writes it right after its number",
+      "puts U+00A0 before “%” where pl-PL writes it right after its number",
+    ])
+  })
+
+  it("fails an ordinary space before a percent sign that its locale keeps with its number through a no-break space", () => {
+    const original = "Coverage of {coverage, number}%"
+
+    expect(messageProblems({ locale: "de-DE", original, value: "Abdeckung von {coverage, number} %" })).toEqual([
+      "puts U+0020 before “%” where de-DE needs a no-break space, U+00A0",
+    ])
+    expect(messageProblems({ locale: "de-DE", original, value: `Abdeckung von {coverage, number}${NO_BREAK_SPACE}%` })).toEqual([])
+  })
+
   it("fails a message that writes a product name with an ordinary space, inside a tag and a plural too", () => {
     expect(
       messageProblems({

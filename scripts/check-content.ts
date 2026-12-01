@@ -13,7 +13,7 @@ import { BLOG_TAG } from "~/src/data/blog"
 
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
-import { noBreakSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
+import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems } from "~/src/lib/seo"
 
@@ -343,7 +343,7 @@ const spaceProblems = ({ label, locale, target }: Translation): string[] => {
     .replaceAll(TABLE_DELIMITER_PATTERN, "")
     .replaceAll(LINE_BREAK_PATTERN, " ")
 
-  return noBreakSpaceProblems({ locale, text }).map((problem) => `${label} ${problem}`)
+  return [...noBreakSpaceProblems({ locale, text }), ...percentSpaceProblems({ locale, text })].map((problem) => `${label} ${problem}`)
 }
 
 const hasSearchSnippet = (label: string, post: zod.infer<typeof snippetSchema>): boolean =>

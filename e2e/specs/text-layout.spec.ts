@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test"
 
 import gridLabels from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import labels from "../../messages/en-US/pages.admin.json" with { type: "json" }
+import { DATA_GRID_MIN_SCROLL_WIDTH } from "../../src/data/data-grid"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { ROUTES } from "../../src/routes"
@@ -82,9 +83,26 @@ test("the admin course form and tables keep every line of text whole, clear of t
 const overflowingHeaders = (page: Page): Promise<string[]> =>
   page
     .locator("[data-slot=data-grid-header-label]")
-    .evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent))
+    .evaluateAll((labels) =>
+      labels
+        .filter((label) => label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight)
+        .map((label) => label.textContent),
+    )
 
-test("every admin grid fits each header label in its column on one line, in every locale, on a phone, where no column takes the room left over", async ({
+const scrollingRoom = (page: Page): Promise<number[]> =>
+  page.locator("[data-slot=table-container]").evaluateAll((scrollers) =>
+    scrollers
+      .filter((scroller) => scroller.scrollWidth > scroller.clientWidth)
+      .map((scroller) => {
+        const pinned = [...scroller.querySelectorAll("thead th")].filter((cell) => {
+          const { left, right } = getComputedStyle(cell)
+          return left !== "auto" || right !== "auto"
+        })
+        return scroller.clientWidth - pinned.reduce((width, cell) => width + cell.getBoundingClientRect().width, 0)
+      }),
+  )
+
+test("every admin grid fits each header label in its column on at most two lines, in every locale, on a phone, where no column takes the room left over", async ({
   appPage,
   authPage,
   page,
@@ -106,7 +124,7 @@ test("every admin grid fits each header label in its column on one line, in ever
   }
 })
 
-test("the users grid fits the header of every column it hides by default in its column on one line, in every locale, on a phone", async ({
+test("the users grid fits the header of every column it hides by default in its column on at most two lines, in every locale, on a phone", async ({
   appPage,
   authPage,
   page,
@@ -133,6 +151,24 @@ test("the users grid fits the header of every column it hides by default in its 
     await fontsLoaded(page)
 
     expect(await overflowingHeaders(page), locale).toStrictEqual([])
+  }
+})
+
+test("every admin grid on a phone keeps its columns pinned only while they leave the others room to scroll into view", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * PAGE_LAYOUT_TIMEOUT_MS))
+  await signInAsAdmin(page, authPage)
+  await page.setViewportSize(PHONE_VIEWPORT)
+
+  for (const path of GRID_PAGES) {
+    await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
+
+    await expect.poll(async () => (await scrollingRoom(page)).filter((room) => room < DATA_GRID_MIN_SCROLL_WIDTH), path).toStrictEqual([])
   }
 })
 

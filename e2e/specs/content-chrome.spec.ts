@@ -10,6 +10,7 @@ import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { APP_NAME } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import { TEST_COURSE } from "../data/courses"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, tabToLinksKey } from "../pages/base-page"
 
@@ -50,6 +51,9 @@ const JAPANESE_HEADING_PAGES = [
   `${ROUTES.DOCS.INDEX}/features/password-reset`,
   `${ROUTES.DOCS.INDEX}/architecture/delivery-layer`,
 ] as const
+const JAPANESE_HEADINGS = ":is(.prose, .typeset) > :is(h2, h3)"
+const JAPANESE_TITLES = "[data-slot=lesson-title], [data-slot=chapter-title]"
+const COURSE_BLOCK = "#toolkit article"
 const DOCS_MENU = "nd-sidebar-mobile"
 const SONNER_HOTKEY = "alt+T"
 const STICKY_BARS = 2
@@ -133,8 +137,8 @@ const visit = async (page: Page, path: string): Promise<void> => {
   await app.waitForHydration(page.getByRole("main"))
 }
 
-const japaneseWordBreaks = (scope: Locator): Promise<string[]> =>
-  scope.evaluate((root) => {
+const japaneseWordBreaks = (scope: Locator, selector: string): Promise<string[]> =>
+  scope.evaluate((root, titles) => {
     const LEADING_PARTICLES = new Set(["に", "と", "を", "で"])
     const words = new Intl.Segmenter("ja", { granularity: "word" })
     const range = document.createRange()
@@ -170,7 +174,7 @@ const japaneseWordBreaks = (scope: Locator): Promise<string[]> =>
       return starts
     }
 
-    return [...root.querySelectorAll<HTMLElement>(":is(.prose, .typeset) > :is(h2, h3)")].flatMap((heading) => {
+    return [...root.querySelectorAll<HTMLElement>(titles)].flatMap((heading) => {
       const text = heading.textContent ?? ""
       const phrases = phraseBreaks(heading)
       const starts = lineStarts(heading).filter((start) => phrases.includes(start))
@@ -183,7 +187,7 @@ const japaneseWordBreaks = (scope: Locator): Promise<string[]> =>
             .map((start) => `${text}: ${segment.slice(0, start - index)}|${segment.slice(start - index)}`),
         )
     })
-  })
+  }, selector)
 
 const edgesOf = (locator: Locator): Promise<{ bottom: number; left: number; right: number; top: number }> =>
   locator.evaluate((element) => {
@@ -426,7 +430,7 @@ test.describe("docs on a phone", () => {
         await document.fonts.ready
       })
 
-      expect(await japaneseWordBreaks(page.getByRole("main")), pathname).toStrictEqual([])
+      expect(await japaneseWordBreaks(page.getByRole("main"), JAPANESE_HEADINGS), pathname).toStrictEqual([])
     }
   })
 
@@ -443,5 +447,40 @@ test.describe("docs on a phone", () => {
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), pathname).toBeLessThanOrEqual(0)
     }
+  })
+})
+
+test.describe("course titles on a phone", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(PHONE_VIEWPORT)
+  })
+
+  test("break no Japanese lesson or chapter title of the landing page's course block or a course page inside a word", async ({
+    browserName,
+    page,
+  }) => {
+    test.skip(browserName !== "chromium", "Only Chromium breaks Japanese between phrases, with word-break: auto-phrase")
+    const fontsReady = (): Promise<void> =>
+      page.evaluate(async () => {
+        await document.fonts.ready
+      })
+    const [, quality] = TEST_COURSE.chapters
+
+    await visit(page, localizePathname({ locale: "ja-JP", pathname: ROUTES.HOME }))
+    await page.locator(COURSE_BLOCK).nth(1).scrollIntoViewIfNeeded()
+    const tile = page
+      .locator(COURSE_BLOCK)
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["ja-JP"] }) })
+    await expect(tile.locator(JAPANESE_TITLES).first()).toBeVisible()
+    await fontsReady()
+    expect(await japaneseWordBreaks(tile, JAPANESE_TITLES), "the landing page's course block").toStrictEqual([])
+
+    const coursePath = localizePathname({ locale: "ja-JP", pathname: `${ROUTES.COURSES}/${TEST_COURSE.slug}` })
+    await visit(page, coursePath)
+    await page.getByRole("button", { name: quality.title["ja-JP"] }).click()
+    await expect(page.getByRole("main").locator(JAPANESE_TITLES).last()).toBeVisible()
+    await fontsReady()
+    expect(await japaneseWordBreaks(page.getByRole("main"), JAPANESE_TITLES), coursePath).toStrictEqual([])
   })
 })

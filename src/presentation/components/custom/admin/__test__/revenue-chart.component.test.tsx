@@ -1,6 +1,8 @@
 import { act, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeAll, describe, expect, it } from "vite-plus/test"
+import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test"
+
+import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { TIME_BUCKET, TIME_RANGE, type TimeBucket, type TimeRange, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-series"
@@ -15,7 +17,13 @@ import { RevenueChart } from "~/src/presentation/components/custom/admin/payment
 import dashboardMessages from "~/messages/en-US/dashboard.payments.json"
 import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
 
+const CHART_SIZE = { height: 200, width: 320 } as const
+
 beforeAll(() => TimeSeriesBars.preload?.())
+
+beforeEach(() => {
+  reportElementSize(CHART_SIZE)
+})
 
 const labels = dashboardMessages.revenue
 const ranges = pagesAdminDashboardMessages.chart.range

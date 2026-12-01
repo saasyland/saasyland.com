@@ -9,7 +9,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { workspacePages } from "../data/pages"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage, openInNewTab } from "../pages/base-page"
 
 const PAGE_AUDIT_TIMEOUT_MS = 10_000
 
@@ -66,9 +66,9 @@ for (const preference of PREFERENCES) {
 
 
 for (const account of TEST_ACCOUNTS) {
-  test(`${account.role} can sign in and load the permitted workspace`, async ({ appPage, authPage, page }, testInfo) => {
+  test(`${account.role} can sign in and load the permitted workspace`, async ({ appPage, authPage, context, page }, testInfo) => {
     const errors: string[] = []
-    page.on("pageerror", (error) => errors.push(error.message))
+    context.on("weberror", (webError) => errors.push(webError.error().message))
     await authPage.signIn(account.email)
     const workspace = account.role === ROLE_CODES.ADMIN ? "/admin" : "/app"
     await expect(page).toHaveURL(new RegExp(`${workspace}/?$`, "u"))
@@ -100,30 +100,28 @@ for (const account of TEST_ACCOUNTS) {
     }
 
     for (const { heading, path } of workspacePages(account.role)) {
-      await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
-      await expect(page.getByRole("heading").first()).toBeVisible()
-      await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
-      await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading !== undefined) await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
-      await page.waitForLoadState("networkidle")
+      const { tab } = await openInNewTab(context, path)
+      await expect(tab.getByRole("heading").first()).toBeVisible()
+      await expect(tab.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
+      await expect(tab.getByText("Page not found", { exact: true })).toHaveCount(0)
+      if (heading !== undefined) await expect(tab.getByRole("heading", { level: 1 })).toHaveText(heading)
+      await tab.close()
     }
     if (account.role === ROLE_CODES.CUSTOMER) {
-      await page.goto("/pl-PL/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
-      await expect(page.getByRole("heading").first()).toBeVisible()
-      const navigation = page.getByRole("navigation", { name: "Nawigacja aplikacji", exact: true })
+      const { tab: polish } = await openInNewTab(context, "/pl-PL/app")
+      await expect(polish.getByRole("heading").first()).toBeVisible()
+      const navigation = polish.getByRole("navigation", { name: "Nawigacja aplikacji", exact: true })
       await expect(navigation.getByRole("link", { name: "Przegląd", exact: true })).toHaveAttribute("aria-current", "page")
       await navigation.getByRole("link", { name: "Ustawienia", exact: true }).click()
-      await expect(page).toHaveURL(/\/pl-PL\/app\/settings$/u)
+      await expect(polish).toHaveURL(/\/pl-PL\/app\/settings$/u)
       await expect(navigation.getByRole("link", { name: "Ustawienia", exact: true })).toHaveAttribute("aria-current", "page")
-      await expect(page.getByRole("heading", { level: 1, name: "Ustawienia", exact: true })).toBeVisible()
-      await page.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
-      await page.waitForLoadState("networkidle")
+      await expect(polish.getByRole("heading", { level: 1, name: "Ustawienia", exact: true })).toBeVisible()
+      await polish.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
+      await polish.close()
 
-      await page.goto("/admin", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await expect(page).toHaveURL(/\/app\/?$/u)
-      await appPage.waitForAppReady()
+      const { tab: redirected } = await openInNewTab(context, "/admin")
+      await expect(redirected).toHaveURL(/\/app\/?$/u)
+      await redirected.close()
     }
     expect(errors).toEqual([])
   })

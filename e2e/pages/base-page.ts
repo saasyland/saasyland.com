@@ -1,4 +1,4 @@
-import { type Locator, type Page, type Route, expect } from "@playwright/test"
+import { type BrowserContext, type Locator, type Page, type Response, type Route, expect } from "@playwright/test"
 import type { AnyRouter } from "@tanstack/react-router"
 
 export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
@@ -49,7 +49,7 @@ export class BasePage {
     await this.waitForRender()
   }
 
-  async leaveWhileLoading(loading: Route, destination: string): Promise<void> {
+  async leaveWhileLoading(loading: Route, destination: string, whileLeaving = async (): Promise<void> => {}): Promise<void> {
     const departing = Promise.withResolvers<void>()
     const departed = Promise.withResolvers<void>()
     await this.page.route(`**${destination}`, async (route) => {
@@ -60,6 +60,7 @@ export class BasePage {
     const leaving = this.page.goto(destination, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await departing.promise
     await loading.abort()
+    await whileLeaving()
     departed.resolve()
     await leaving
   }
@@ -112,4 +113,11 @@ export class BasePage {
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }
+}
+
+export const openInNewTab = async (context: BrowserContext, path: string): Promise<{ response: Response | null; tab: Page }> => {
+  const tab = await context.newPage()
+  const response = await tab.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await new BasePage(tab).waitForAppReady()
+  return { response, tab }
 }

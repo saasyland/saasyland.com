@@ -11,10 +11,10 @@ index 51d7e69e3b1ad5a656d4c4e6f3ef690520effbf5..5d2d4a9d4e6a22bb70830a85b3992bd7
  		});
  		if (trimPathRight(location.publicHref) !== trimPathRight(nextLocation.publicHref)) {
 diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
-index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa9221719dd9 100644
+index 7788648a35e73af6625769575ec15596b4abe2ee..2b28490027bb1759608c06b0d3c08e785a2fc543 100644
 --- a/dist/esm/lazyRouteComponent.js
 +++ b/dist/esm/lazyRouteComponent.js
-@@ -3,6 +3,41 @@ import { isModuleNotFoundError } from "@tanstack/router-core";
+@@ -3,6 +3,43 @@ import { isModuleNotFoundError } from "@tanstack/router-core";
  import * as React$1 from "react";
  import { isServer } from "@tanstack/router-core/isServer";
  //#region src/lazyRouteComponent.tsx
@@ -23,13 +23,14 @@ index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa92
 +	"pointerdown",
 +	"keydown"
 +];
++const showsPageStayed = (event) => event.type !== "pageshow" || event.persisted === true;
 +let pageIsLeaving = false;
 +if (typeof window !== "undefined") {
 +	window.addEventListener("beforeunload", () => {
 +		pageIsLeaving = true;
 +	});
-+	for (const event of stayEvents) window.addEventListener(event, () => {
-+		pageIsLeaving = false;
++	for (const event of stayEvents) window.addEventListener(event, (stayed) => {
++		if (showsPageStayed(stayed)) pageIsLeaving = false;
 +	}, true);
 +}
 +function watchPageUnload() {
@@ -46,8 +47,9 @@ index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa92
 +}
 +function waitForPageToStay() {
 +	return new Promise((resolve) => {
-+		const stay = () => {
-+			for (const event of stayEvents) window.removeEventListener(event, stay, true);
++		const stay = (event) => {
++			if (!showsPageStayed(event)) return;
++			for (const stayEvent of stayEvents) window.removeEventListener(stayEvent, stay, true);
 +			resolve();
 +		};
 +		for (const event of stayEvents) window.addEventListener(event, stay, true);
@@ -56,7 +58,7 @@ index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa92
  /**
  * Wrap a dynamic import to create a route component that supports
  * `.preload()` and friendly reload-on-module-missing behavior.
-@@ -16,10 +51,15 @@ function lazyRouteComponent(importer, exportName) {
+@@ -16,10 +53,15 @@ function lazyRouteComponent(importer, exportName) {
  	let loadPromise;
  	let comp;
  	let error;
@@ -72,7 +74,7 @@ index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa92
  				if (!(isServer ?? typeof window === "undefined")) {
  					loadPromise = void 0;
  					lazyComp.preload = void 0;
-@@ -27,6 +67,7 @@ function lazyRouteComponent(importer, exportName) {
+@@ -27,6 +69,7 @@ function lazyRouteComponent(importer, exportName) {
  				comp = res[exportName ?? "default"];
  			}).catch((err) => {
  				loadPromise = void 0;
@@ -80,7 +82,7 @@ index 7788648a35e73af6625769575ec15596b4abe2ee..ec1469bf6ed00bfabbdf33f67688fa92
  				error = err;
  			});
  		}
-@@ -34,6 +75,14 @@ function lazyRouteComponent(importer, exportName) {
+@@ -34,6 +77,14 @@ function lazyRouteComponent(importer, exportName) {
  	};
  	const lazyComp = function Lazy(props) {
  		if (error) {

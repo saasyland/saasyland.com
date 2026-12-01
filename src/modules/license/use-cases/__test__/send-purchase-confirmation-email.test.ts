@@ -16,6 +16,7 @@ import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
+import enMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import coursesStep from "~/messages/en-US/purchase-email.courses.json"
 import plMessages from "~/messages/pl-PL/emails.purchase-confirmation-email.json"
 import plCoursesStep from "~/messages/pl-PL/purchase-email.courses.json"
@@ -52,7 +53,7 @@ const onlyEmail = () => {
   if (email === undefined) {
     throw new Error(`No email was sent to ${RECIPIENT}`)
   }
-  return { ...email, text: spaced(email.html) }
+  return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
 afterEach(() => {
@@ -182,6 +183,6 @@ describe("the purchase confirmation", () => {
 
     await expect(
       sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: true }),
-    ).rejects.toThrow(`Failed to send "Your SaaSy Land Core licence" to ${RECIPIENT}`)
+    ).rejects.toThrow(`Failed to send "${enMessages.subject.replace("{tier}", "Core")}" to ${RECIPIENT}`)
   })
 })

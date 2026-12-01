@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Conditions d’utilisation",
-    "description": "Conditions d’utilisation de saasyland.com, d’achat de la CLI propriétaire SaaSy Land et de gestion de votre compte et de votre clé de licence."
+    "description": "Conditions d’utilisation de saasyland.com, d’achat de la CLI propriétaire SaaSy Land et de gestion de votre compte et de votre clé de licence."
   },
   "title": "Conditions d’utilisation.",
   "lastUpdated": "Dernière mise à jour : 22 novembre 2026",
-  "description": "Conditions d’utilisation de saasyland.com, d’achat de la CLI propriétaire SaaSy Land et de gestion de votre compte et de votre clé de licence.",
+  "description": "Conditions d’utilisation de saasyland.com, d’achat de la CLI propriétaire SaaSy Land et de gestion de votre compte et de votre clé de licence.",
   "sections": {
     "operator": {
       "title": "Le service et son exploitant.",
-      "body": "SaaSy Land est exploité par Piotr Borowiecki. Vous pouvez nous contacter à {email}. Ces conditions s’appliquent au site, aux comptes et aux achats. La description du produit et les informations du parcours d’achat précisent le contenu du forfait choisi."
+      "body": "SaaSy Land est exploité par Piotr Borowiecki. Vous pouvez nous contacter à {email}. Ces conditions s’appliquent au site, aux comptes et aux achats. La description du produit et les informations du parcours d’achat précisent le contenu du forfait choisi."
     },
     "accounts": {
       "title": "Comptes et sécurité.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Achats et accès.",
-      "body": "Core, Complete et Agency sont des forfaits à paiement unique dont le contenu est décrit sur la page des tarifs et lors de l’achat. Complete ajoute les supports de formation annoncés ; Agency ajoute l’offre pour les projets clients et l’assistance annoncées. Les mises à jour à vie du socle désignent les mises à jour du code principal tant que SaaSy Land continue à les fournir. Cela ne garantit pas que chaque service, intégration ou futur produit distinct restera disponible indéfiniment.\n\nLa fourniture commence à l’émission de votre clé de licence, juste après le paiement. Lors de l’achat, vous nous demandez de commencer la fourniture immédiatement et reconnaissez perdre alors votre droit de rétractation ; nous vous confirmons les deux par e-mail.\n\nL’abonnement à la newsletter est gratuit et n’entraîne aucune obligation d’achat. Les services que vous connectez à votre propre déploiement peuvent facturer leurs propres frais."
+      "body": "Core, Complete et Agency sont des forfaits à paiement unique dont le contenu est décrit sur la page des tarifs et lors de l’achat. Complete ajoute les supports de formation annoncés ; Agency ajoute l’offre pour les projets clients et l’assistance annoncées. Les mises à jour à vie du socle désignent les mises à jour du code principal tant que SaaSy Land continue à les fournir. Cela ne garantit pas que chaque service, intégration ou futur produit distinct restera disponible indéfiniment.\n\nLa fourniture commence à l’émission de votre clé de licence, juste après le paiement. Lors de l’achat, vous nous demandez de commencer la fourniture immédiatement et reconnaissez perdre alors votre droit de rétractation ; nous vous confirmons les deux par e-mail.\n\nL’abonnement à la newsletter est gratuit et n’entraîne aucune obligation d’achat. Les services que vous connectez à votre propre déploiement peuvent facturer leurs propres frais."
     },
     "payments": {
       "title": "Paiements et taxes.",

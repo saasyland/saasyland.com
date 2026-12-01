@@ -5,8 +5,10 @@ import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import type { APIRequestContext, Page } from "@playwright/test"
 import authErrorMessages from "../../messages/en-US/auth.errors.json" with { type: "json" }
+import authFormMessages from "../../messages/en-US/auth.form.json" with { type: "json" }
 import globalErrorMessages from "../../messages/en-US/errors.global.json" with { type: "json" }
 import resetPasswordMessages from "../../messages/en-US/pages.auth.reset-password.json" with { type: "json" }
+import signInMessages from "../../messages/en-US/pages.auth.sign-in.json" with { type: "json" }
 import verifyEmailMessages from "../../messages/en-US/pages.auth.verify-email.json" with { type: "json" }
 import {
   expectExistingAccountEmail,
@@ -15,6 +17,7 @@ import {
   expectResetPasswordEmail,
   expectVerificationEmail,
 } from "../fixtures/emails"
+import { PHONE_VIEWPORT } from "../data/viewports"
 import { approveGoogle } from "../fixtures/google"
 import { expect, test } from "../fixtures/auth"
 import { AuthPage } from "../pages"
@@ -27,6 +30,7 @@ const POLISH_LOCALE = "pl-PL"
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const SERVER_FUNCTION_PATH = "/_serverFn/"
 const MS_PER_SECOND = 1000
+const MIN_TARGET_SIZE = 44
 
 const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MS_PER_SECOND)
 
@@ -91,6 +95,19 @@ test.describe("auth", () => {
     await expect(authPage.emailField()).toBeVisible()
     await expect(authPage.passwordField()).toBeVisible()
     await expect(authPage.signInSubmitButton()).toBeVisible()
+  })
+
+  test("on a phone, the forgot-password link and the show-password button are whole targets that do not overlap", async ({ authPage, page }) => {
+    await page.setViewportSize(PHONE_VIEWPORT)
+    await authPage.gotoSignIn()
+
+    const link = await page.getByRole("link", { name: signInMessages.form.forgotPassword }).boundingBox()
+    const button = await page.getByRole("button", { name: authFormMessages.showPassword }).boundingBox()
+
+    expect(link?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect(button?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect(button?.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE)
+    expect((link?.y ?? 0) + (link?.height ?? 0)).toBeLessThanOrEqual(button?.y ?? 0)
   })
 
   test("/auth/sign-in renders its heading before JavaScript runs", async ({ pageWithoutJavaScript }) => {

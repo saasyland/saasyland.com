@@ -90,6 +90,8 @@ Komponenten folgen derselben Regel. Ein Trennzeichen zwischen den Elementen eine
 
 Eine Zahl, die ein Bindestrich mit ihrem Wort verbindet, etwa `60-minute` oder `9-language` im Englischen, kann nach dem Bindestrich umbrechen und allein am Zeilenende stehen bleiben. Der geschützte Bindestrich, U+2011, hielte beides zusammen, doch Geist hat für ihn keine Glyphe. Eine Nachricht stellt die Zahl deshalb vor ihr Wort (`a call of {callMinutes, number} minutes`), und `scripts/check-message-formats.ts` schlägt fehl, wenn ein gewöhnlicher Bindestrich eine Zahl im Text, ein Argument `{name, number}` oder das `#` einer Pluralform mit dem folgenden Wort verbindet.
 
+Ein Produktname aus mehreren Wörtern wie SaaSy Land oder TanStack Start bleibt ebenfalls in einer Zeile. Der Text verbindet seine Wörter mit einem geschützten Leerzeichen: `PRODUCT_NAMES` in `src/lib/product-names.ts` listet die Namen auf, und `scripts/check-message-formats.ts` lehnt eine Nachricht, `scripts/check-content.ts` einen `title` oder `metaTitle` einer Docs-Seite oder eines Blogbeitrags ab, die einen davon mit einem anderen Leerzeichen schreiben. Im Fließtext einer Seite darf ein Name wie andere Wörter umbrechen. Cloudflare Workers steht nicht auf der Liste, weil es zusammengehalten auf einem Smartphone breiter wäre als eine Zeile eines Beitragstitels, und ein Name mit Bindestrichen wie Better-T-Stack kann aus dem oben genannten Grund weiterhin nach einem Bindestrich umbrechen.
+
 ## Überschriften [#headings]
 
 Jede Überschrift und jeder Kartentitel auf den Marketingseiten beendet einen Satz: mit einem Punkt oder, wo die Überschrift fragt oder ausruft, mit einem Frage- oder Ausrufezeichen, und zwar in den Zeichen ihrer Locale.

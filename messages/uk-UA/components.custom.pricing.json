@@ -18,10 +18,10 @@
       "whoFor": "Для засновника, який сам випускає продукт і читає кожен рядок.",
       "cta": "Придбати Core",
       "features": {
-        "cli": "CLI і ваш ліцензійний ключ: activate, whoami і deactivate",
+        "cli": "CLI і ваш ліцензійний ключ: <code>activate</code>, <code>whoami</code> і <code>deactivate</code>",
         "updates": "Довічні оновлення основи",
         "source": "Згенерований код застосунку лише з вибраними модулями",
-        "providers": "Better Auth і Resend уже підключені",
+        "providers": "Better Auth і Resend уже підключені",
         "billing": "Платежі в згенерованому застосунку, з платіжним провайдером на ваш вибір",
         "tests": "Повний набір тестів і поріг покриття коду {coverageThreshold, number}%",
         "projects": "Необмежена кількість проєктів, комерційна ліцензія"

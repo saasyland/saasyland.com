@@ -97,6 +97,7 @@ const withFacts = (message: string): string =>
     ...TIER_SUPPORT_VALUES,
     authCost: new Intl.NumberFormat(I18N.DEFAULT_LOCALE, CURRENCY_FORMAT).format(AUTH_COST_PER_USER),
     billing: BILLING_GENERATION,
+    code: (chunks) => chunks,
     command: () => CLI_INIT_COMMAND,
     days: REFUND_TERMS.WITHDRAWAL_DAYS,
     firstRevenue: new Intl.NumberFormat(I18N.DEFAULT_LOCALE, CURRENCY_FORMAT).format(FIRST_REVENUE_MILESTONE),
@@ -371,8 +372,9 @@ describe("marketing content and purchase links", () => {
       for (const link of screen.getAllByRole("link", { name: tier.cta })) {
         expect(link).toHaveAttribute("href", `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(`${ROUTES.APP.INDEX}?tier=${id}`)}`)
       }
+      const items = screen.getAllByRole("listitem").map((item) => matchedText(item.textContent))
       for (const feature of Object.values(tier.features)) {
-        expect(screen.getAllByText(factText(feature)).length).toBeGreaterThan(0)
+        expect(items).toContain(factText(feature))
       }
     }
     expect(screen.getAllByText(pricing.recommended)).toHaveLength(1)

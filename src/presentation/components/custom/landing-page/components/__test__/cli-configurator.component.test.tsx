@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER, SCAFFOLD_TARGET } from "~/src/data/cli"
@@ -233,12 +233,12 @@ describe("CLI configurator UI library", () => {
       choices.framework.options["solid-start"],
     )
     expect(libraryGroup(choices.library.options.solid)).toHaveTextContent(
-      english.cli.shared.replace("{option}", choices.framework.options.tanstack),
+      matchedText(english.cli.shared.replace("{option}", choices.framework.options.tanstack)),
     )
     expect(answer(choices.framework.label, choices.framework.options.analog)).toHaveAccessibleDescription(
       `${coming} ${choices.framework.note}`,
     )
     expect(answer(choices.framework.label, choices.framework.options.next)).toHaveAccessibleDescription(coming)
-    expect(screen.getByText(choices.framework.note)).toBeVisible()
+    expect(screen.getByText(matchedText(choices.framework.note))).toBeVisible()
   })
 })

@@ -18,7 +18,7 @@
   "auth": {
     "label": "Uwierzytelnianie",
     "options": {
-      "better-auth": "Better Auth",
+      "better-auth": "Better Auth",
       "none": "Brak"
     }
   },
@@ -84,15 +84,15 @@
     "label": "Framework",
     "options": {
       "next": "Next.js",
-      "tanstack": "TanStack Start",
-      "react-router": "React Router",
+      "tanstack": "TanStack Start",
+      "react-router": "React Router",
       "analog": "Analog",
       "angular-ssr": "Angular SSR",
       "nuxt": "Nuxt",
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "Każdy framework działa na bibliotece UI, pod którą jest wymieniony, więc można wybrać tylko frameworki Twojej biblioteki. TanStack Start działa zarówno z Reactem, jak i z Solidem."
+    "note": "Każdy framework działa na bibliotece UI, pod którą jest wymieniony, więc można wybrać tylko frameworki Twojej biblioteki. TanStack Start działa zarówno z Reactem, jak i z Solidem."
   },
   "orm": {
     "label": "ORM",
@@ -107,11 +107,11 @@
       "neon": "Neon",
       "supabase": "Supabase",
       "self-postgres": "Własny",
-      "d1": "Cloudflare D1",
+      "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "Plik lokalny"
     },
-    "note": "Cloudflare D1, Turso i plik lokalny obsługują SQLite, pozostali dostawcy Postgres. D1 wymaga Cloudflare, a plik lokalny własnego serwera."
+    "note": "Cloudflare D1, Turso i plik lokalny obsługują SQLite, pozostali dostawcy Postgres. D1 wymaga Cloudflare, a plik lokalny własnego serwera."
   },
   "tenancy": {
     "label": "Wielodostępność",

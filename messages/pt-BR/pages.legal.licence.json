@@ -1,19 +1,19 @@
 {
   "metadata": {
     "title": "Licença",
-    "description": "Como você pode usar o código-fonte do saasyland.com sob licença MIT, a CLI proprietária do SaaSy Land com sua chave de licença e a marca SaaSy Land."
+    "description": "Como você pode usar o código-fonte do saasyland.com sob licença MIT, a CLI proprietária do SaaSy Land com sua chave de licença e a marca SaaSy Land."
   },
   "title": "Licença.",
   "lastUpdated": "Última atualização: 17 de novembro de 2026",
-  "description": "O código-fonte do site tem licença MIT. A CLI separada do SaaSy Land é proprietária e exige uma compra e uma chave de licença válida. Os direitos de marca são reservados.",
+  "description": "O código-fonte do site tem licença MIT. A CLI separada do SaaSy Land é proprietária e exige uma compra e uma chave de licença válida. Os direitos de marca são reservados.",
   "sections": {
     "publicCode": {
       "title": "Site público e versões MIT anteriores.",
-      "body": "O código-fonte e a documentação técnica associada do site público saasyland.com, incluindo a implementação de contas, pagamentos e gerenciamento de licenças, têm licença MIT conforme LICENSE, no escopo definido em LICENSING.md. Você pode usar, modificar e redistribuir esse código, inclusive comercialmente, mantendo os avisos exigidos pela licença MIT. Nenhum direito de marca é concedido sobre o nome SaaSy Land, nomes de produtos, logotipos ou outros identificadores da marca. Os logotipos originais e as artes da marca SaaSy Land estão excluídos da licença de direitos autorais MIT, salvo licença separada; isso não se aplica a componentes genéricos de interface nem a recursos de terceiros. Reutilizar o código não permite apresentar uma versão derivada como o serviço oficial do SaaSy Land nem sugerir nosso apoio. Referências verdadeiras, atribuições obrigatórias e usos permitidos por lei continuam autorizados. As permissões MIT e de outras licenças de código aberto já concedidas continuam válidas, inclusive para recursos anteriormente licenciados. Não é necessário comprar um pacote para usar código sob MIT."
+      "body": "O código-fonte e a documentação técnica associada do site público saasyland.com, incluindo a implementação de contas, pagamentos e gerenciamento de licenças, têm licença MIT conforme LICENSE, no escopo definido em LICENSING.md. Você pode usar, modificar e redistribuir esse código, inclusive comercialmente, mantendo os avisos exigidos pela licença MIT. Nenhum direito de marca é concedido sobre o nome SaaSy Land, nomes de produtos, logotipos ou outros identificadores da marca. Os logotipos originais e as artes da marca SaaSy Land estão excluídos da licença de direitos autorais MIT, salvo licença separada; isso não se aplica a componentes genéricos de interface nem a recursos de terceiros. Reutilizar o código não permite apresentar uma versão derivada como o serviço oficial do SaaSy Land nem sugerir nosso apoio. Referências verdadeiras, atribuições obrigatórias e usos permitidos por lei continuam autorizados. As permissões MIT e de outras licenças de código aberto já concedidas continuam válidas, inclusive para recursos anteriormente licenciados. Não é necessário comprar um pacote para usar código sob MIT."
     },
     "paidMaterial": {
       "title": "Produto comercial e contrato.",
-      "body": "Esta licença comercial é um contrato entre Piotr Borowiecki, que atua como SaaSy Land, e a pessoa física ou jurídica identificada na compra. Ela cobre a CLI proprietária fornecida separadamente, seus modelos privados de geração e os materiais pagos de aprendizado ou design (o Produto). A CLI é mantida em um repositório separado e privado e não é fornecida sob a licença MIT deste site. A compra de uma licença não transfere a propriedade do Produto nem concede acesso ao repositório privado. Todos os direitos não expressamente concedidos são reservados."
+      "body": "Esta licença comercial é um contrato entre Piotr Borowiecki, que atua como SaaSy Land, e a pessoa física ou jurídica identificada na compra. Ela cobre a CLI proprietária fornecida separadamente, seus modelos privados de geração e os materiais pagos de aprendizado ou design (o Produto). A CLI é mantida em um repositório separado e privado e não é fornecida sob a licença MIT deste site. A compra de uma licença não transfere a propriedade do Produto nem concede acesso ao repositório privado. Todos os direitos não expressamente concedidos são reservados."
     },
     "keys": {
       "title": "Compra, conta e chave de licença.",
@@ -21,11 +21,11 @@
     },
     "packages": {
       "title": "Projetos, usuários e atualizações.",
-      "body": "Core e Complete permitem um número ilimitado de aplicativos gerados para produtos de propriedade do comprador. Agency também permite aplicativos desenvolvidos para clientes. A licença cobre a pessoa física ou jurídica compradora e seu pessoal autorizado atuando em seu nome, respeitando os limites de assentos e de máquinas informados antes da compra. Os clientes não recebem licença para executar a CLI. Complete e Agency incluem o material adicional descrito no pagamento. O pagamento é único; as atualizações do núcleo incluídas são fornecidas enquanto o SaaSy Land as oferecer. Isso não garante o funcionamento perpétuo de serviços de terceiros ou serviços online."
+      "body": "Core e Complete permitem um número ilimitado de aplicativos gerados para produtos de propriedade do comprador. Agency também permite aplicativos desenvolvidos para clientes. A licença cobre a pessoa física ou jurídica compradora e seu pessoal autorizado atuando em seu nome, respeitando os limites de assentos e de máquinas informados antes da compra. Os clientes não recebem licença para executar a CLI. Complete e Agency incluem o material adicional descrito no pagamento. O pagamento é único; as atualizações do núcleo incluídas são fornecidas enquanto o SaaSy Land as oferecer. Isso não garante o funcionamento perpétuo de serviços de terceiros ou serviços online."
     },
     "output": {
       "title": "Direitos sobre aplicativos gerados.",
-      "body": "Você pode inspecionar, modificar, executar, hospedar e explorar comercialmente aplicativos gerados sob sua licença, inclusive cobrando dos usuários finais. Agency também permite entregar um aplicativo e seu código-fonte ao cliente para o qual foi desenvolvido, para uso e modificação pelo próprio cliente. Esses direitos cobrem o código dos modelos incorporado aos aplicativos e não transferem a propriedade da CLI nem dos modelos subjacentes. Os aplicativos gerados não precisam de uma chave de licença SaaSy Land para funcionar. Você mantém a propriedade de suas contribuições originais. Aplicativos gerados com uma licença paga podem continuar a ser usados e mantidos após o encerramento do acesso à CLI, a menos que a compra seja reembolsada ou sofra chargeback, como explica mais abaixo a seção sobre suspensão, encerramento, reembolsos e chargebacks."
+      "body": "Você pode inspecionar, modificar, executar, hospedar e explorar comercialmente aplicativos gerados sob sua licença, inclusive cobrando dos usuários finais. Agency também permite entregar um aplicativo e seu código-fonte ao cliente para o qual foi desenvolvido, para uso e modificação pelo próprio cliente. Esses direitos cobrem o código dos modelos incorporado aos aplicativos e não transferem a propriedade da CLI nem dos modelos subjacentes. Os aplicativos gerados não precisam de uma chave de licença SaaSy Land para funcionar. Você mantém a propriedade de suas contribuições originais. Aplicativos gerados com uma licença paga podem continuar a ser usados e mantidos após o encerramento do acesso à CLI, a menos que a compra seja reembolsada ou sofra chargeback, como explica mais abaixo a seção sobre suspensão, encerramento, reembolsos e chargebacks."
     },
     "restrictions": {
       "title": "Proteção da CLI e dos materiais privados.",
@@ -45,7 +45,7 @@
     },
     "questions": {
       "title": "Dúvidas e pedidos de autorização.",
-      "body": "Para dúvidas sobre a licença, um pacote diferente ou permissões além das concedidas aqui, entre em contato com {email} antes do uso pretendido. Qualquer permissão adicional deve ser concedida expressamente e por escrito pelo SaaSy Land."
+      "body": "Para dúvidas sobre a licença, um pacote diferente ou permissões além das concedidas aqui, entre em contato com {email} antes do uso pretendido. Qualquer permissão adicional deve ser concedida expressamente e por escrito pelo SaaSy Land."
     }
   }
 }

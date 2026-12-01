@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Withdraw from a contract",
-    "description": "Withdraw from a purchase from SaaSy Land online, and get an acknowledgement of receipt by email."
+    "description": "Withdraw from a purchase from SaaSy Land online, and get an acknowledgement of receipt by email."
   },
   "title": "Withdraw from a contract.",
-  "description": "Tell us here that you withdraw from a contract you concluded with SaaSy Land on this website, such as the purchase of a licence. You do not need to give a reason.",
+  "description": "Tell us here that you withdraw from a contract you concluded with SaaSy Land on this website, such as the purchase of a licence. You do not need to give a reason.",
   "rights": "Consumers in the EU may withdraw within {days, number} days of the purchase. For digital content, the right of withdrawal ends once supply begins if you asked for immediate supply and acknowledged that you would lose the right, which you do with the checkbox on Polar’s payment page. Within the same {days, number} days we also refund a purchase in full before its first use. You can send a withdrawal statement in any case: we check the order and reply. The <refunds>Refund Policy</refunds> explains the details.",
   "account": "Signed in? On your <license>licence page</license> your details are already filled in.",
   "form": {

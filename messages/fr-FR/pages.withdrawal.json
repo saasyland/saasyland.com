@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Se rétracter d’un contrat",
-    "description": "Rétractez-vous en ligne d’un achat effectué auprès de SaaSy Land et recevez un accusé de réception par e-mail."
+    "description": "Rétractez-vous en ligne d’un achat effectué auprès de SaaSy Land et recevez un accusé de réception par e-mail."
   },
   "title": "Se rétracter d’un contrat.",
-  "description": "Indiquez-nous ici que vous vous rétractez d’un contrat conclu avec SaaSy Land sur ce site, comme l’achat d’une licence. Vous n’avez pas à donner de motif.",
+  "description": "Indiquez-nous ici que vous vous rétractez d’un contrat conclu avec SaaSy Land sur ce site, comme l’achat d’une licence. Vous n’avez pas à donner de motif.",
   "rights": "Les consommateurs de l’UE peuvent se rétracter dans un délai de {days, number} jours après l’achat. Pour les contenus numériques, le droit de rétractation prend fin dès le début de la fourniture si vous avez demandé une fourniture immédiate et reconnu que vous perdriez ce droit, ce que vous faites avec la case à cocher de la page de paiement de Polar. Dans ces mêmes {days, number} jours, nous remboursons aussi intégralement un achat avant sa première utilisation. Vous pouvez dans tous les cas envoyer une déclaration de rétractation : nous vérifions la commande et vous répondons. La <refunds>Politique de remboursement</refunds> en explique les détails.",
   "account": "Vous êtes connecté ? Sur votre <license>page de licence</license>, vos informations sont déjà renseignées.",
   "form": {

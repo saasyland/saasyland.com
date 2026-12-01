@@ -18,10 +18,10 @@
       "whoFor": "For the founder who ships alone and reads every line.",
       "cta": "Get Core",
       "features": {
-        "cli": "The CLI and your licence key: activate, whoami and deactivate",
+        "cli": "The CLI and your licence key: <code>activate</code>, <code>whoami</code> and <code>deactivate</code>",
         "updates": "Lifetime core updates",
         "source": "Generated app source, only the modules you choose",
-        "providers": "Better Auth and Resend wired in",
+        "providers": "Better Auth and Resend wired in",
         "billing": "Billing wired into the generated app, with the provider you choose",
         "tests": "The complete test suite and its {coverageThreshold, number}% code-coverage gate",
         "projects": "Unlimited projects, commercial licence"

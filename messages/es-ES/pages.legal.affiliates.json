@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Programa de afiliados",
-    "description": "Cómo paga comisiones el programa de afiliados de SaaSy Land, cómo se registran los referidos y cómo puedes comprobar cada venta por tu cuenta."
+    "description": "Cómo paga comisiones el programa de afiliados de SaaSy Land, cómo se registran los referidos y cómo puedes comprobar cada venta por tu cuenta."
   },
   "title": "Programa de afiliados.",
   "lastUpdated": "Última actualización: 17 de noviembre de 2026",
-  "description": "{program, select, available {Recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.} other {Cuando se abra el programa, recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.}} Affonso, una plataforma de afiliación independiente, registra los clics, los pedidos, los reembolsos y los pagos, para que puedas comprobar cada cifra por tu cuenta.",
+  "description": "{program, select, available {Recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.} other {Cuando se abra el programa, recomienda SaaSy Land y gana el {commission} % de cada venta que nos traigas.}} Affonso, una plataforma de afiliación independiente, registra los clics, los pedidos, los reembolsos y los pagos, para que puedas comprobar cada cifra por tu cuenta.",
   "sections": {
     "commission": {
       "title": "Comisión.",
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Cómo se registran los referidos.",
-      "body": "Tu enlace puede apuntar a cualquier página de SaaSy Land, por ejemplo saasyland.com/?via=tu-nombre. Cuando alguien lo abre, Affonso registra el clic y guarda en su navegador una cookie de referido durante {cookieDays, number} días. Todos los pedidos que esa persona haga en ese plazo se te atribuyen, porque el proceso de compra añade el referido al pedido de Polar. Si más tarde abre el enlace de otro afiliado, cuenta el enlace más reciente."
+      "body": "Tu enlace puede apuntar a cualquier página de SaaSy Land, por ejemplo saasyland.com/?via=tu-nombre. Cuando alguien lo abre, Affonso registra el clic y guarda en su navegador una cookie de referido durante {cookieDays, number} días. Todos los pedidos que esa persona haga en ese plazo se te atribuyen, porque el proceso de compra añade el referido al pedido de Polar. Si más tarde abre el enlace de otro afiliado, cuenta el enlace más reciente."
     },
     "verification": {
       "title": "Cifras que puedes comprobar.",
@@ -29,11 +29,11 @@
     },
     "rules": {
       "title": "Juego limpio.",
-      "body": "Una comisión se rechaza cuando el referido incumple alguna de estas reglas: comprar a través de tu propio enlace, pujar por el nombre SaaSy Land en anuncios de búsqueda de pago, prometer descuentos o funciones que no existen, o enviar mensajes no solicitados. Todo lo demás es bienvenido, como reseñas, tutoriales, vídeos, boletines, fichas en marketplaces y páginas comparativas."
+      "body": "Una comisión se rechaza cuando el referido incumple alguna de estas reglas: comprar a través de tu propio enlace, pujar por el nombre SaaSy Land en anuncios de búsqueda de pago, prometer descuentos o funciones que no existen, o enviar mensajes no solicitados. Todo lo demás es bienvenido, como reseñas, tutoriales, vídeos, boletines, fichas en marketplaces y páginas comparativas."
     },
     "buyers": {
       "title": "Lo que pagan los compradores.",
-      "body": "Los compradores pagan el mismo precio con tu enlace o sin él, y el precio regional se sigue aplicando. Tu enlace solo registra quién recomendó SaaSy Land."
+      "body": "Los compradores pagan el mismo precio con tu enlace o sin él, y el precio regional se sigue aplicando. Tu enlace solo registra quién recomendó SaaSy Land."
     },
     "changes": {
       "title": "Cambios en estas condiciones.",
@@ -41,7 +41,7 @@
     },
     "join": {
       "title": "Cómo unirte.",
-      "body": "{program, select, available {Regístrate en <link>{portal}</link>. Obtienes tu enlace en cuanto te unes y eliges cómo cobrar en tu panel de Affonso. Escribe a {email} si tienes alguna pregunta.} other {{generation, select, available {El programa abrirá pronto.} other {El programa abrirá cuando la CLI de SaaSy Land empiece a generar proyectos.}} Escribe a {email} y te avisaremos cuando puedas unirte.}}"
+      "body": "{program, select, available {Regístrate en <link>{portal}</link>. Obtienes tu enlace en cuanto te unes y eliges cómo cobrar en tu panel de Affonso. Escribe a {email} si tienes alguna pregunta.} other {{generation, select, available {El programa abrirá pronto.} other {El programa abrirá cuando la CLI de SaaSy Land empiece a generar proyectos.}} Escribe a {email} y te avisaremos cuando puedas unirte.}}"
     }
   }
 }

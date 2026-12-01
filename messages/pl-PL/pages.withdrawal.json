@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "Odstąpienie od umowy",
-    "description": "Odstąp online od zakupu w SaaSy Land i otrzymaj e-mailem potwierdzenie otrzymania oświadczenia."
+    "description": "Odstąp online od zakupu w SaaSy Land i otrzymaj e-mailem potwierdzenie otrzymania oświadczenia."
   },
   "title": "Odstąpienie od umowy.",
-  "description": "Poinformuj nas tutaj, że odstępujesz od umowy zawartej z SaaSy Land w tej witrynie, na przykład od zakupu licencji. Nie musisz podawać przyczyny.",
+  "description": "Poinformuj nas tutaj, że odstępujesz od umowy zawartej z SaaSy Land w tej witrynie, na przykład od zakupu licencji. Nie musisz podawać przyczyny.",
   "rights": "Konsumenci w UE mogą odstąpić od umowy w ciągu {days, number} dni od zakupu. W przypadku treści cyfrowych prawo odstąpienia od umowy wygasa z chwilą rozpoczęcia dostarczania, jeśli poprosisz o natychmiastowe dostarczenie i przyjmiesz do wiadomości, że tracisz to prawo; robisz to, zaznaczając pole wyboru na stronie płatności Polara. W ciągu tych samych {days, number} dni zwracamy też pełną kwotę za zakup, który nie został jeszcze użyty. Oświadczenie o odstąpieniu od umowy możesz wysłać w każdym przypadku: sprawdzamy zamówienie i odpowiadamy. Szczegóły wyjaśniają <refunds>Zasady zwrotów</refunds>.",
   "account": "Po zalogowaniu się Twoje dane są już wpisane na <license>stronie licencji</license>.",
   "form": {

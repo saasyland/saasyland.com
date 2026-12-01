@@ -38,6 +38,7 @@ import {
   POLAR_WEBHOOK_EVENT,
   polarCheckoutOrigin,
 } from "~/src/integrations/polar/polar.constants"
+import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/currency"
@@ -346,7 +347,7 @@ describe("Polar webhooks", () => {
     const confirmations = getSentEmails(buyer.account.email).filter(
       ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
     )
-    expect(confirmations).toStrictEqual([expect.objectContaining({ subject: "Twoja licencja SaaSy Land na pakiet Komplet" })])
+    expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual(["Twoja licencja SaaSy Land na pakiet Komplet"])
     expect(confirmations[0]?.html).toContain('lang="pl-PL"')
     expect(confirmations[0]?.html).toContain("prawo odstąpienia od umowy nie dotyczy tego zamówienia")
     expect(confirmations[0]?.html).toContain(CLI_INIT_COMMAND)
@@ -752,7 +753,10 @@ describe("upgrades", () => {
     const confirmations = getSentEmails(buyer.account.email).filter(
       ({ idempotencyKey }) => idempotencyKey?.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`) === true,
     )
-    expect(confirmations.map(({ subject }) => subject)).toStrictEqual(["Your SaaSy Land Core licence", "Your SaaSy Land Complete licence"])
+    expect(confirmations.map(({ subject }) => matchedText(subject))).toStrictEqual([
+      "Your SaaSy Land Core licence",
+      "Your SaaSy Land Complete licence",
+    ])
   })
 
   it("keeps the higher tier when Polar delivers the upgrade again, and when an older upgrade arrives after a newer one", async () => {

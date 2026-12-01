@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Partnerprogramm",
-    "description": "Wie das Partnerprogramm von SaaSy Land Provisionen zahlt, wie Empfehlungen erfasst werden und wie du jeden Verkauf selbst überprüfen kannst."
+    "description": "Wie das Partnerprogramm von SaaSy Land Provisionen zahlt, wie Empfehlungen erfasst werden und wie du jeden Verkauf selbst überprüfen kannst."
   },
   "title": "Partnerprogramm.",
   "lastUpdated": "Zuletzt aktualisiert am 17. November 2026",
-  "description": "{program, select, available {Empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.} other {Sobald das Programm startet, empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.}} Klicks, Bestellungen, Erstattungen und Auszahlungen erfasst Affonso, eine unabhängige Affiliate-Plattform, sodass du jede Zahl selbst überprüfen kannst.",
+  "description": "{program, select, available {Empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.} other {Sobald das Programm startet, empfiehl SaaSy Land weiter und erhalte {commission} % jedes Verkaufs, den du vermittelst.}} Klicks, Bestellungen, Erstattungen und Auszahlungen erfasst Affonso, eine unabhängige Affiliate-Plattform, sodass du jede Zahl selbst überprüfen kannst.",
   "sections": {
     "commission": {
       "title": "Provision.",
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Wie Empfehlungen erfasst werden.",
-      "body": "Dein Link kann auf jede Seite von SaaSy Land verweisen, zum Beispiel saasyland.com/?via=dein-name. Wenn jemand ihn öffnet, erfasst Affonso den Klick und legt im Browser dieser Person für {cookieDays, number} Tage ein Empfehlungscookie ab. Jede Bestellung, die sie in diesem Zeitraum aufgibt, wird dir gutgeschrieben, weil der Checkout die Empfehlung an die Polar-Bestellung anhängt. Öffnet sie später den Link eines anderen Partners, zählt der zuletzt geöffnete Link."
+      "body": "Dein Link kann auf jede Seite von SaaSy Land verweisen, zum Beispiel saasyland.com/?via=dein-name. Wenn jemand ihn öffnet, erfasst Affonso den Klick und legt im Browser dieser Person für {cookieDays, number} Tage ein Empfehlungscookie ab. Jede Bestellung, die sie in diesem Zeitraum aufgibt, wird dir gutgeschrieben, weil der Checkout die Empfehlung an die Polar-Bestellung anhängt. Öffnet sie später den Link eines anderen Partners, zählt der zuletzt geöffnete Link."
     },
     "verification": {
       "title": "Zahlen, die du prüfen kannst.",
@@ -29,11 +29,11 @@
     },
     "rules": {
       "title": "Fair Play.",
-      "body": "Eine Provision wird abgelehnt, wenn die Empfehlung gegen eine dieser Regeln verstößt: Kauf über den eigenen Link, Gebote auf den Namen SaaSy Land in bezahlten Suchanzeigen, Versprechen von Rabatten oder Funktionen, die es nicht gibt, oder unaufgeforderte Nachrichten. Alles andere ist willkommen, etwa Rezensionen, Tutorials, Videos, Newsletter, Einträge auf Marktplätzen und Vergleichsseiten."
+      "body": "Eine Provision wird abgelehnt, wenn die Empfehlung gegen eine dieser Regeln verstößt: Kauf über den eigenen Link, Gebote auf den Namen SaaSy Land in bezahlten Suchanzeigen, Versprechen von Rabatten oder Funktionen, die es nicht gibt, oder unaufgeforderte Nachrichten. Alles andere ist willkommen, etwa Rezensionen, Tutorials, Videos, Newsletter, Einträge auf Marktplätzen und Vergleichsseiten."
     },
     "buyers": {
       "title": "Was Käufer zahlen.",
-      "body": "Käufer zahlen mit oder ohne deinen Link denselben Preis, und regionale Preise gelten weiterhin. Dein Link hält nur fest, wer SaaSy Land empfohlen hat."
+      "body": "Käufer zahlen mit oder ohne deinen Link denselben Preis, und regionale Preise gelten weiterhin. Dein Link hält nur fest, wer SaaSy Land empfohlen hat."
     },
     "changes": {
       "title": "Änderungen dieser Bedingungen.",
@@ -41,7 +41,7 @@
     },
     "join": {
       "title": "So nimmst du teil.",
-      "body": "{program, select, available {Melde dich unter <link>{portal}</link> an. Du erhältst deinen Link, sobald du teilnimmst, und legst in deinem Affonso-Dashboard fest, wie du deine Auszahlungen erhältst. Schreibe an {email}, wenn du eine Frage hast.} other {{generation, select, available {Das Programm startet in Kürze.} other {Das Programm startet, sobald die SaaSy Land CLI Projekte generiert.}} Schreibe an {email}, und wir sagen dir Bescheid, sobald du teilnehmen kannst.}}"
+      "body": "{program, select, available {Melde dich unter <link>{portal}</link> an. Du erhältst deinen Link, sobald du teilnimmst, und legst in deinem Affonso-Dashboard fest, wie du deine Auszahlungen erhältst. Schreibe an {email}, wenn du eine Frage hast.} other {{generation, select, available {Das Programm startet in Kürze.} other {Das Programm startet, sobald die SaaSy Land CLI Projekte generiert.}} Schreibe an {email}, und wir sagen dir Bescheid, sobald du teilnehmen kannst.}}"
     }
   }
 }

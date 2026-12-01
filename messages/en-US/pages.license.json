@@ -7,7 +7,7 @@
   "pending": "Your key is being issued. It appears here by itself in a few seconds.",
   "revoked": "This licence is no longer active. Write to us if that looks wrong.",
   "refunded": "This licence was refunded, so its key no longer works. Write to us if that looks wrong.",
-  "usage": "Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.",
+  "usage": "Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.",
   "commands": {
     "activate": "Activates the key on this machine. Paste the key when the CLI asks for it; it stays hidden while you type.",
     "init": "Generates a project in the {dir} folder. Generating a project is first use under the <refunds>Refund Policy</refunds>, so the refund within {days, number} days no longer applies after it.",

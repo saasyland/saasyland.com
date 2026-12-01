@@ -28,6 +28,7 @@ import { CLI_COMMAND, CLI_KEY_LINES } from "../../src/data/cli"
 import { TIER_PRICES } from "../../src/data/license"
 
 import { checkoutOverlay } from "../fixtures/polar-checkout"
+import purchaseEmailMessages from "../../messages/en-US/emails.purchase-confirmation-email.json" with { type: "json" }
 import { CLI_ERROR, CLI_RESULT, type Machine, createMachine, runCli, storedCredentials } from "./cli"
 import { deliveredEmailHtml, inboxAddress, verificationLink } from "./inbox"
 import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "./polar-checkout-page"
@@ -271,7 +272,7 @@ for (const tier of LICENSE_TIERS) {
     await test.step("pay the regional price with the Stripe test card", async () => buy(pages, buyer, price))
     const order = await test.step("Polar records the order of the tier", async () => paidOrder(buyer, price))
     await test.step("the buyer receives the confirmation of the consent to immediate supply by email", async () => {
-      expect(await deliveredEmailHtml(buyer.email, `Your SaaSy Land ${TIER_NAMES[tier]} licence`)).toContain(
+      expect(await deliveredEmailHtml(buyer.email, purchaseEmailMessages.subject.replace("{tier}", TIER_NAMES[tier]))).toContain(
         "so the right of withdrawal does not apply to this order",
       )
     })

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "Cosa è cambiato a SaaSy Land, perché e a quale costo."
+    "description": "Cosa è cambiato a SaaSy Land, perché e a quale costo."
   },
   "index": {
     "title": "Note dalla build",
@@ -61,9 +61,9 @@
   },
   "authors": {
     "piotr-borowiecki": {
-      "role": "Fondatore di SaaSy Land · Ingegnere software full-stack",
-      "bio": "Piotr è un ingegnere software full-stack che lavora su sistemi di pagamento (ISO 20022) e il fondatore di SaaSy Land, dove sviluppa lo starter kit e scrive di come portare in produzione un SaaS con TypeScript, React e Cloudflare. BSc (Hons) in Informatica, Durham University.",
-      "description": "Piotr J. Borowiecki, fondatore di SaaSy Land e ingegnere full-stack, scrive di come portare in produzione un SaaS con TypeScript, React e Cloudflare."
+      "role": "Fondatore di SaaSy Land · Ingegnere software full-stack",
+      "bio": "Piotr è un ingegnere software full-stack che lavora su sistemi di pagamento (ISO 20022) e il fondatore di SaaSy Land, dove sviluppa lo starter kit e scrive di come portare in produzione un SaaS con TypeScript, React e Cloudflare. BSc (Hons) in Informatica, Durham University.",
+      "description": "Piotr J. Borowiecki, fondatore di SaaSy Land e ingegnere full-stack, scrive di come portare in produzione un SaaS con TypeScript, React e Cloudflare."
     }
   },
   "post": {
@@ -73,7 +73,7 @@
     "published": "Pubblicato il <time>{date}</time>",
     "updated": "Aggiornato il <time>{date}</time>",
     "cta": {
-      "label": "SaaSy Land",
+      "label": "SaaSy Land",
       "title": "Le fondamenta SaaS che il tuo agente AI non può rompere",
       "body": "Autenticazione sul tuo database, email, area amministrativa e {languages, plural, one {# lingua} other {# lingue}}. Tipi rigorosi, regole di lint e una soglia di copertura al {coverageThreshold, number}% fanno fallire ogni pull request che rompe qualcosa, e un AGENTS.md spiega le regole al tuo agente. {generation, select, available {La CLI scrive tutto come codice standard nello stack che scegli.} other {Quando arriva la generazione dei progetti, la CLI lo scrive come codice standard nello stack che scegli.}}",
       "primary": "Vedi i prezzi",
@@ -109,7 +109,7 @@
     "rows": {
       "toolchain": "Strumenti: formatter, lint con i tipi, hook Git, messaggi di commit, progetti Vitest e Playwright",
       "worker": "Ingresso del Worker: reindirizzamenti per lingua, header di sicurezza, riscrittura HTML, prerendering e gli ambienti Wrangler",
-      "database": "Cloudflare D1 con Drizzle, le migrazioni e un database di test con i suoi dati iniziali",
+      "database": "Cloudflare D1 con Drizzle, le migrazioni e un database di test con i suoi dati iniziali",
       "deploy": "Script di deploy che controllano i binding, preparano i secret, migrano e verificano il sito online",
       "i18n": "Internazionalizzazione: routing per lingua, formattatori e i controlli che fanno fallire la CI per una traduzione mancante o errata",
       "translations": "L’interfaccia in ogni lingua supportata",
@@ -120,14 +120,14 @@
       "contentChecks": "Controlli che tengono la documentazione di ogni lingua allineata a quella inglese",
       "docsWriting": "Le convenzioni e la documentazione per iniziare",
       "docsTranslations": "La documentazione in ogni lingua supportata",
-      "auth": "Better Auth: verifica dell’email, reimpostazione della password, accesso con GitHub e Google, ruoli e autenticazione a due fattori con codici di backup",
+      "auth": "Better Auth: verifica dell’email, reimpostazione della password, accesso con GitHub e Google, ruoli e autenticazione a due fattori con codici di backup",
       "rateLimits": "Rate limiting su D1 per l’accesso, le funzioni server e le email",
       "authModules": "Middleware, guard delle route e i moduli di autenticazione con i loro casi d’uso",
       "authPages": "Pagine di accesso, registrazione, verifica, reimpostazione della password e due fattori",
       "accountSettings": "Impostazioni dell’account: password, due fattori e sessioni per gli amministratori, e il fuso orario per ogni account",
       "admin": "Console di amministrazione: dashboard, tabella utenti con le sue azioni, impostazioni",
       "workspace": "Struttura dell’area clienti",
-      "email": "Template React Email localizzati, inviati tramite Resend",
+      "email": "Template React Email localizzati, inviati tramite Resend",
       "unitTests": "Test unitari, di integrazione e dei componenti al {coverageThreshold, number}% di copertura del codice",
       "browserTests": "Suite Playwright in Chromium e WebKit, con controlli di accessibilità",
       "hardening": "Lavoro su accessibilità e prestazioni"
@@ -145,7 +145,7 @@
     "saas": "SaaS",
     "security": "Sicurezza",
     "stack": "Stack",
-    "tanstack-start": "TanStack Start",
+    "tanstack-start": "TanStack Start",
     "testing": "Test",
     "tooling": "Strumenti",
     "typescript": "TypeScript"

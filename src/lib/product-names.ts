@@ -1,0 +1,16 @@
+export const PRODUCT_NAMES = [
+  "Better Auth",
+  "Cloudflare D1",
+  "Cloudflare KV",
+  "Cloudflare R2",
+  "Drizzle ORM",
+  "Drizzle Studio",
+  "Lemon Squeezy",
+  "Open SaaS",
+  "React Aria",
+  "React Email",
+  "React Router",
+  "SaaSy Land",
+  "TanStack Start",
+  "TanStack Table",
+] as const

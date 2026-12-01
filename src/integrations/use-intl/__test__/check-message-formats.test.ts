@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { messageFormatProblems, messageProblems } from "~/scripts/check-message-formats"
 
+const NO_BREAK_SPACE = "\u00A0"
 const TRANSLATIONS_CHECK = "Every string lives in messages/en-US, checked by bun run check:i18n"
 const INTEGRATION_SOURCE = "src/integrations/use-intl, loaded on demand"
 
@@ -73,6 +74,19 @@ describe("check-message-formats", () => {
       "puts U+0020 before “!” where fr-FR needs a no-break space, U+00A0",
       "puts another space than U+00A0 in “0 leçon”, where a no-break space keeps the number with the word after it",
       "puts another space than U+00A0 in “0 leçons”, where a no-break space keeps the number with the word after it",
+    ])
+  })
+
+  it("fails a message that writes a product name with an ordinary space, inside a tag and a plural too", () => {
+    expect(
+      messageProblems({
+        locale: "pl-PL",
+        original: `Compare <link>SaaSy${NO_BREAK_SPACE}Land and Open${NO_BREAK_SPACE}SaaS</link> {count, select, one {with Better${NO_BREAK_SPACE}Auth} other {without it}}.`,
+        value: `Porównaj <link>SaaSy Land i Open${NO_BREAK_SPACE}SaaS</link> {count, select, one {z Better Auth} other {bez niego}}.`,
+      }),
+    ).toEqual([
+      "puts U+0020 in “SaaSy Land”, where a no-break space, U+00A0, keeps the product name on one line",
+      "puts U+0020 in “Better Auth”, where a no-break space, U+00A0, keeps the product name on one line",
     ])
   })
 

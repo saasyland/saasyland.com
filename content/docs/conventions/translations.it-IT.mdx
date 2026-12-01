@@ -90,6 +90,8 @@ I componenti seguono la stessa regola. Un separatore tra gli elementi di una rig
 
 Un numero unito alla sua parola da un trattino, come `60-minute` o `9-language` in inglese, può restare da solo a fine riga se la riga va a capo dopo il trattino. Il trattino indivisibile, U+2011, li terrebbe insieme, ma Geist non ha un glifo per questo carattere, quindi il messaggio mette il numero prima della sua parola (`a call of {callMinutes, number} minutes`) e `scripts/check-message-formats.ts` rifiuta un numero nel testo, un argomento `{name, number}` o il `#` di un plurale che un trattino normale unisce alla parola successiva.
 
+Anche il nome di un prodotto composto da più parole, come SaaSy Land o TanStack Start, resta su una sola riga. Il testo ne unisce le parole con uno spazio indivisibile: `PRODUCT_NAMES` in `src/lib/product-names.ts` elenca i nomi, e `scripts/check-message-formats.ts` rifiuta un messaggio, `scripts/check-content.ts` un `title` o un `metaTitle` di una pagina della documentazione o di un articolo del blog, che ne scriva uno con un altro spazio. Nella prosa di una pagina un nome può andare a capo come qualsiasi altra parola. Cloudflare Workers non è nell’elenco, perché tenuto insieme sarebbe più largo di una riga del titolo di un articolo sullo smartphone, e un nome unito da trattini, come Better-T-Stack, può ancora andare a capo dopo un trattino, per il motivo visto sopra.
+
 ## Titoli [#headings]
 
 Ogni titolo e ogni titolo di scheda delle pagine di marketing chiude una frase: con un punto oppure, quando il titolo pone una domanda o esclama, con un punto interrogativo o esclamativo, nei segni della sua lingua.

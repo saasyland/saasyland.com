@@ -90,6 +90,8 @@ Komponenty stosują tę samą regułę. Separator między elementami wiersza nal
 
 Liczba połączona ze swoim wyrazem dywizem, na przykład angielskie `60-minute` albo `9-language`, może zostać sama na końcu wiersza, gdy wiersz złamie się po dywizie. Łącznik nierozdzielający, U+2011, utrzymałby całość, ale Geist nie ma dla niego glifu, więc komunikat stawia liczbę przed wyrazem (`a call of {callMinutes, number} minutes`), a `scripts/check-message-formats.ts` odrzuca liczbę w tekście, argument `{name, number}` albo `#` formy mnogiej, które zwykły dywiz łączy z następnym wyrazem.
 
+Nazwa produktu złożona z kilku słów, taka jak SaaSy Land czy TanStack Start, także zostaje w jednym wierszu. Tekst łączy jej słowa spacją nierozdzielającą: `PRODUCT_NAMES` w `src/lib/product-names.ts` wymienia te nazwy, a `scripts/check-message-formats.ts` odrzuca komunikat, `scripts/check-content.ts` zaś `title` lub `metaTitle` strony dokumentacji albo wpisu na blogu, który zapisuje którąś z nich inną spacją. W tekście strony nazwa może się złamać jak każde inne słowa. Cloudflare Workers nie ma na liście, bo w całości byłoby na telefonie szersze niż wiersz tytułu wpisu, a nazwa łączona dywizami, taka jak Better-T-Stack, z podanego wyżej powodu nadal może się złamać po dywizie.
+
 ## Nagłówki [#headings]
 
 Każdy nagłówek i każdy tytuł karty na stronach marketingowych kończy się jak zdanie: kropką albo, gdy nagłówek pyta lub wykrzykuje, znakiem zapytania lub wykrzyknikiem, i to w znakach swojego języka.

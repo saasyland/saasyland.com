@@ -559,7 +559,7 @@ const CellCode = ({ value }: { readonly value: string }): JSX.Element => (
 const LabelValue = ({ label, values }: Label): JSX.Element => {
   const t = useTranslations()
 
-  return <>{t(label, values)}</>
+  return <>{t.rich(label, { ...values, code: (chunks) => <code>{chunks}</code> })}</>
 }
 
 const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {

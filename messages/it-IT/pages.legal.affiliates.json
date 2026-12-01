@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Programma di affiliazione",
-    "description": "Come il programma di affiliazione di SaaSy Land paga le commissioni, come vengono registrati i referral e come puoi verificare tu stesso ogni vendita."
+    "description": "Come il programma di affiliazione di SaaSy Land paga le commissioni, come vengono registrati i referral e come puoi verificare tu stesso ogni vendita."
   },
   "title": "Programma di affiliazione.",
   "lastUpdated": "Ultimo aggiornamento: 17 novembre 2026",
-  "description": "{program, select, available {Consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.} other {Quando il programma aprirà, consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.}} Clic, ordini, rimborsi e pagamenti sono registrati da Affonso, una piattaforma di affiliazione indipendente, così puoi verificare tu stesso ogni numero.",
+  "description": "{program, select, available {Consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.} other {Quando il programma aprirà, consiglia SaaSy Land e guadagna il {commission}% di ogni vendita che porti.}} Clic, ordini, rimborsi e pagamenti sono registrati da Affonso, una piattaforma di affiliazione indipendente, così puoi verificare tu stesso ogni numero.",
   "sections": {
     "commission": {
       "title": "Commissione.",
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Come vengono registrati i referral.",
-      "body": "Il tuo link può puntare a qualsiasi pagina di SaaSy Land, ad esempio saasyland.com/?via=tuo-nome. Quando qualcuno lo apre, Affonso registra il clic e salva nel suo browser un cookie di referral per {cookieDays, number} giorni. Ogni ordine che quella persona effettua in quel periodo ti viene attribuito, perché il checkout associa il referral all’ordine Polar. Se in seguito apre il link di un altro affiliato, conta il link più recente."
+      "body": "Il tuo link può puntare a qualsiasi pagina di SaaSy Land, ad esempio saasyland.com/?via=tuo-nome. Quando qualcuno lo apre, Affonso registra il clic e salva nel suo browser un cookie di referral per {cookieDays, number} giorni. Ogni ordine che quella persona effettua in quel periodo ti viene attribuito, perché il checkout associa il referral all’ordine Polar. Se in seguito apre il link di un altro affiliato, conta il link più recente."
     },
     "verification": {
       "title": "Numeri verificabili.",
@@ -29,11 +29,11 @@
     },
     "rules": {
       "title": "Fair play.",
-      "body": "Una commissione viene rifiutata quando il referral viola una di queste regole: acquistare tramite il proprio link, fare offerte sul nome SaaSy Land negli annunci a pagamento sui motori di ricerca, promettere sconti o funzionalità che non esistono, o inviare messaggi non richiesti. Tutto il resto è benvenuto, comprese recensioni, tutorial, video, newsletter, schede nei marketplace e pagine di confronto."
+      "body": "Una commissione viene rifiutata quando il referral viola una di queste regole: acquistare tramite il proprio link, fare offerte sul nome SaaSy Land negli annunci a pagamento sui motori di ricerca, promettere sconti o funzionalità che non esistono, o inviare messaggi non richiesti. Tutto il resto è benvenuto, comprese recensioni, tutorial, video, newsletter, schede nei marketplace e pagine di confronto."
     },
     "buyers": {
       "title": "Quanto pagano gli acquirenti.",
-      "body": "Gli acquirenti pagano lo stesso prezzo con o senza il tuo link, e il prezzo regionale continua ad applicarsi. Il tuo link registra soltanto chi ha consigliato SaaSy Land."
+      "body": "Gli acquirenti pagano lo stesso prezzo con o senza il tuo link, e il prezzo regionale continua ad applicarsi. Il tuo link registra soltanto chi ha consigliato SaaSy Land."
     },
     "changes": {
       "title": "Modifiche alle presenti condizioni.",
@@ -41,7 +41,7 @@
     },
     "join": {
       "title": "Come partecipare.",
-      "body": "{program, select, available {Iscriviti su <link>{portal}</link>. Ottieni il tuo link non appena entri nel programma e scegli come ricevere i pagamenti nella tua dashboard Affonso. Scrivi a {email} se hai una domanda.} other {{generation, select, available {Il programma aprirà a breve.} other {Il programma aprirà quando la CLI di SaaSy Land inizierà a generare progetti.}} Scrivi a {email} e ti avviseremo quando potrai partecipare.}}"
+      "body": "{program, select, available {Iscriviti su <link>{portal}</link>. Ottieni il tuo link non appena entri nel programma e scegli come ricevere i pagamenti nella tua dashboard Affonso. Scrivi a {email} se hai una domanda.} other {{generation, select, available {Il programma aprirà a breve.} other {Il programma aprirà quando la CLI di SaaSy Land inizierà a generare progetti.}} Scrivi a {email} e ti avviseremo quando potrai partecipare.}}"
     }
   }
 }

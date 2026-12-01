@@ -240,18 +240,23 @@ afterEach(() => {
 })
 
 const withFeatureValues = (message: string): string =>
-  matchedText(createTranslator({ locale: "en-US", messages: { message } })("message", TIER_FEATURE_VALUES))
+  matchedText(
+    createTranslator({ locale: "en-US", messages: { message } }).markup("message", { ...TIER_FEATURE_VALUES, code: (chunks) => chunks }),
+  )
 
 describe("buying a license", () => {
   it.each([ROUTES.APP.INDEX, ROUTES.APP.LICENSE])("offers every tier with its price and features on %s", async (path) => {
     await renderApp(path)
 
     const region = await offer()
+    const items = within(region)
+      .getAllByRole("listitem")
+      .map((item) => matchedText(item.textContent))
     for (const tier of Object.values(pricingMessages.tiers)) {
       expect(within(region).getByRole("heading", { level: 3, name: tier.name })).toBeVisible()
       expect(within(region).getByRole("button", { name: tier.cta })).toBeEnabled()
       for (const feature of Object.values(tier.features)) {
-        expect(within(region).getByText(withFeatureValues(feature))).toBeVisible()
+        expect(items).toContain(withFeatureValues(feature))
       }
     }
     expect(within(region).getAllByText(pricingMessages.status.available)).toHaveLength(Object.keys(pricingMessages.tiers).length)
@@ -651,7 +656,7 @@ describe("the licence key, its commands and its machines", () => {
     activationsMock.mockResolvedValue({ activations: [], limitActivations: 2 })
     await renderApp(ROUTES.APP.LICENSE)
 
-    expect(await screen.findByText(pagesLicenseMessages.usage)).toBeVisible()
+    expect(await screen.findByText(matchedText(pagesLicenseMessages.usage))).toBeVisible()
     expect(screen.getByRole("button", { name: copy.key })).toBeEnabled()
     const terms = screen.getAllByRole("term")
     expect(terms).toHaveLength(CLI_KEY_LINES.length)

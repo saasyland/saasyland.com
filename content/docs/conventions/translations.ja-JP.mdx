@@ -82,6 +82,8 @@ const t = useTranslations("pages.admin.courses.form")
 
 `60-minute` や `9-language` のように数字と語をハイフンでつないだ英語の複合語は、ハイフンの後で改行されると、行末に数字だけが残ることがあります。改行しないハイフン（U+2011）を使えばつながったままになりますが、Geist にはこの文字のグリフがありません。そのためメッセージでは数字を語の前に置き（`a call of {callMinutes, number} minutes`）、`scripts/check-message-formats.ts` は、本文の数字、`{name, number}` 引数、複数形の `#` が通常のハイフンで次の語とつながっているメッセージを不合格にします。
 
+SaaSy Land や TanStack Start のように複数の語からなる製品名も、1 行に収めます。文言では語と語をノーブレークスペースでつなぎます。対象の名前は `src/lib/product-names.ts` の `PRODUCT_NAMES` に並んでおり、そのいずれかを別のスペースで書いたメッセージは `scripts/check-message-formats.ts` が、ドキュメントのページやブログ記事の `title` と `metaTitle` は `scripts/check-content.ts` が不合格にします。ページの本文では、製品名もほかの語と同じように改行されることがあります。Cloudflare Workers は、つなげるとスマートフォンで記事タイトルの 1 行より長くなるため、リストに含めていません。Better-T-Stack のようにハイフンでつながる名前は、前述の理由でハイフンの後で改行されることがあります。
+
 ## 見出し [#headings]
 
 マーケティングページの見出しとカードのタイトルは、すべて文として終えます。ふつうは句点で終え、見出しが問いかけや感嘆である場合は疑問符か感嘆符で終えます。記号はロケールのものを使います。

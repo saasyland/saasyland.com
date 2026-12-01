@@ -2,7 +2,7 @@
   "items": {
     "compare": {
       "question": "Qual è la migliore alternativa a ShipFast, Supastarter o MakerKit?",
-      "answer": "Dipende da cosa stai costruendo, perciò ogni confronto sul blog è verificato sulle pagine ufficiali dell’altro prodotto e indica quando conviene sceglierlo: <shipfast>l’alternativa a ShipFast</shipfast>, <supastarter>l’alternativa a Supastarter</supastarter>, <makerkit>l’alternativa a MakerKit</makerkit>, <openSaas>SaaSy Land vs Open SaaS</openSaas>, <betterTStack>Better-T-Stack vs uno starter kit a pagamento</betterTStack> e <kits>i migliori starter kit per TanStack Start</kits>. Lo stesso vale per lo stack: <framework>TanStack Start vs Next.js</framework>, <auth>Better Auth vs Clerk vs Auth.js</auth>, <payments>Polar vs Stripe vs Lemon Squeezy</payments> e <hosting>Vercel vs Cloudflare</hosting>."
+      "answer": "Dipende da cosa stai costruendo, perciò ogni confronto sul blog è verificato sulle pagine ufficiali dell’altro prodotto e indica quando conviene sceglierlo: <shipfast>l’alternativa a ShipFast</shipfast>, <supastarter>l’alternativa a Supastarter</supastarter>, <makerkit>l’alternativa a MakerKit</makerkit>, <openSaas>SaaSy Land vs Open SaaS</openSaas>, <betterTStack>Better-T-Stack vs uno starter kit a pagamento</betterTStack> e <kits>i migliori starter kit per TanStack Start</kits>. Lo stesso vale per lo stack: <framework>TanStack Start vs Next.js</framework>, <auth>Better Auth vs Clerk vs Auth.js</auth>, <payments>Polar vs Stripe vs Lemon Squeezy</payments> e <hosting>Vercel vs Cloudflare</hosting>."
     }
   }
 }

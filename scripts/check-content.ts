@@ -13,7 +13,7 @@ import { BLOG_TAG } from "~/src/data/blog"
 
 import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src/lib/changelog"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
-import { noBreakSpaceProblems } from "~/src/lib/no-break-spaces"
+import { noBreakSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 import { buildTitle, sharedSnippetProblems, snippetLengthProblems } from "~/src/lib/seo"
 
@@ -28,6 +28,7 @@ const CONTENT_DIR = join(REPOSITORY_DIR, "content")
 const SOURCE_MDX_SUFFIX = `.${I18N.DEFAULT_LOCALE}.mdx`
 const SOURCE_META_SUFFIX = `.${I18N.DEFAULT_LOCALE}.json`
 const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "imageAlt", "unreleased"]
+const TITLE_FIELDS = ["title", "metaTitle"]
 const DATE_FIELDS = ["date", "updated"] as const
 const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG_DIRECTORY))}/`
 
@@ -298,6 +299,16 @@ const titleProblems = ({ label, target }: Translation): string[] => {
   return typeof title === "string" && title.trim().length > 0 ? [] : [`Missing title in ${label}`]
 }
 
+const productNameProblems = ({ label, target }: Translation): string[] => {
+  const metadata = readFrontmatter(target)
+
+  return TITLE_FIELDS.flatMap((field) => {
+    const value = metadata[field]
+
+    return typeof value === "string" ? productNameSpaceProblems(value).map((problem) => `${label} ${field} ${problem}`) : []
+  })
+}
+
 const ENTRY_ITEM = /^- \S/u
 
 const entryKeyProblems = ({ label, locale }: Translation): string[] => {
@@ -363,7 +374,11 @@ export const duplicateSnippetProblems = (pages: readonly Translation[]): string[
 
 const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
 
-const frontmatterProblems = (translation: Translation): string[] => [...titleProblems(translation), ...searchSnippetProblems(translation)]
+const frontmatterProblems = (translation: Translation): string[] => [
+  ...titleProblems(translation),
+  ...productNameProblems(translation),
+  ...searchSnippetProblems(translation),
+]
 
 export const mdxProblems = (translation: Translation): string[] => {
   const { label, locale, source, target } = translation
@@ -470,6 +485,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, and the docs quote the code's own values.`,
+    `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, and no title or metaTitle breaks a product name.`,
   )
 }

@@ -1,8 +1,8 @@
 {
-  "subject": "SaaSy Land {tier}ライセンス",
+  "subject": "SaaSy Land {tier}ライセンス",
   "heading": "{tier}をご購入いただきありがとうございます",
-  "intro": "このメールは、Piotr Borowieckiが運営するSaaSy Landでのご購入を確認するものです。記録として保管してください。",
-  "details": "注文 {reference} · {date} · SaaSy Land {tier}ライセンス · {amount}お支払い済み。領収書と請求書は、Merchant of RecordであるPolarから別途届きます。",
+  "intro": "このメールは、Piotr Borowieckiが運営するSaaSy Landでのご購入を確認するものです。記録として保管してください。",
+  "details": "注文 {reference} · {date} · SaaSy Land {tier}ライセンス · {amount}お支払い済み。領収書と請求書は、Merchant of RecordであるPolarから別途届きます。",
   "getStarted": {
     "title": "はじめに",
     "key": "ライセンスキーはアカウントに用意してあり、すぐにコピーできます。",

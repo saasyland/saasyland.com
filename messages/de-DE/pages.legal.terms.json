@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Nutzungsbedingungen",
-    "description": "Bedingungen für die Nutzung von saasyland.com, den Kauf der proprietären SaaSy Land CLI sowie die Verwaltung deines Kontos und deines Lizenzschlüssels."
+    "description": "Bedingungen für die Nutzung von saasyland.com, den Kauf der proprietären SaaSy Land CLI sowie die Verwaltung deines Kontos und deines Lizenzschlüssels."
   },
   "title": "Nutzungsbedingungen.",
   "lastUpdated": "Zuletzt aktualisiert am 22. November 2026",
-  "description": "Bedingungen für die Nutzung von saasyland.com, den Kauf der proprietären SaaSy Land CLI sowie die Verwaltung deines Kontos und deines Lizenzschlüssels.",
+  "description": "Bedingungen für die Nutzung von saasyland.com, den Kauf der proprietären SaaSy Land CLI sowie die Verwaltung deines Kontos und deines Lizenzschlüssels.",
   "sections": {
     "operator": {
       "title": "Der Dienst und sein Betreiber.",
-      "body": "SaaSy Land wird von Piotr Borowiecki betrieben. Du erreichst uns unter {email}. Diese Bedingungen gelten für die Website, Konten und Käufe. Die Produktbeschreibung und die Angaben im Checkout erläutern das jeweils erworbene Paket."
+      "body": "SaaSy Land wird von Piotr Borowiecki betrieben. Du erreichst uns unter {email}. Diese Bedingungen gelten für die Website, Konten und Käufe. Die Produktbeschreibung und die Angaben im Checkout erläutern das jeweils erworbene Paket."
     },
     "accounts": {
       "title": "Konten und Sicherheit.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Käufe und Zugang.",
-      "body": "Core, Complete und Agency sind einmalig bezahlte Pakete mit den auf der Preisseite und im Checkout beschriebenen Inhalten. Complete ergänzt die beworbenen Lernmaterialien; Agency ergänzt das beworbene Paket für Kundenprojekte und den Support. „Lebenslange Core-Updates“ bedeutet Aktualisierungen des Kerncodes, solange SaaSy Land diese weiterhin bereitstellt. Dies ist keine Zusage, dass jeder Dienst, jede Integration oder jedes künftige eigenständige Produkt unbegrenzt verfügbar bleibt.\n\nDie Bereitstellung beginnt mit der Ausstellung deines Lizenzschlüssels direkt nach der Zahlung. Beim Checkout verlangst du, dass wir sofort mit der Bereitstellung beginnen, und nimmst zur Kenntnis, dass du dadurch dein Widerrufsrecht verlierst; wir bestätigen beides per E-Mail.\n\nEin Newsletterabonnement ist kostenlos und verpflichtet nicht zum Kauf. Dienste, die du mit deinem eigenen Deployment verbindest, können eigene Gebühren erheben."
+      "body": "Core, Complete und Agency sind einmalig bezahlte Pakete mit den auf der Preisseite und im Checkout beschriebenen Inhalten. Complete ergänzt die beworbenen Lernmaterialien; Agency ergänzt das beworbene Paket für Kundenprojekte und den Support. „Lebenslange Core-Updates“ bedeutet Aktualisierungen des Kerncodes, solange SaaSy Land diese weiterhin bereitstellt. Dies ist keine Zusage, dass jeder Dienst, jede Integration oder jedes künftige eigenständige Produkt unbegrenzt verfügbar bleibt.\n\nDie Bereitstellung beginnt mit der Ausstellung deines Lizenzschlüssels direkt nach der Zahlung. Beim Checkout verlangst du, dass wir sofort mit der Bereitstellung beginnen, und nimmst zur Kenntnis, dass du dadurch dein Widerrufsrecht verlierst; wir bestätigen beides per E-Mail.\n\nEin Newsletterabonnement ist kostenlos und verpflichtet nicht zum Kauf. Dienste, die du mit deinem eigenen Deployment verbindest, können eigene Gebühren erheben."
     },
     "payments": {
       "title": "Zahlungen und Steuern.",

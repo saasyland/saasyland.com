@@ -4,7 +4,7 @@
       "question": "具体的に何が手に入りますか？"
     },
     "q2": {
-      "question": "ClerkやAuth0ではなくBetter Authを使う理由は？"
+      "question": "ClerkやAuth0ではなくBetter Authを使う理由は？"
     },
     "q3": {
       "question": "本当にコードカバレッジ{coverageThreshold, number}%なのですか？"

@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Terms of Service",
-    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
   },
   "title": "Terms of Service.",
   "lastUpdated": "Last updated 22 November 2026",
-  "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key.",
+  "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key.",
   "sections": {
     "operator": {
       "title": "The service and its operator.",
-      "body": "SaaSy Land is operated by Piotr Borowiecki. Contact {email}. These terms apply to the website, accounts, and purchases. The product description and checkout information explain the specific package you buy."
+      "body": "SaaSy Land is operated by Piotr Borowiecki. Contact {email}. These terms apply to the website, accounts, and purchases. The product description and checkout information explain the specific package you buy."
     },
     "accounts": {
       "title": "Accounts and security.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Purchases and access.",
-      "body": "Core, Complete, and Agency are one-time packages with the contents described on the pricing page and at checkout. Complete adds the advertised learning material; Agency adds the advertised client-work package and support. Lifetime core updates means updates to the core codebase for as long as SaaSy Land continues to provide them. It is not a promise that every service, integration, or future separate product will be available indefinitely.\n\nSupply begins when your licence key is issued, right after payment. At checkout you ask us to start supplying immediately and acknowledge that you then lose the right of withdrawal; we confirm both by email.\n\nA newsletter subscription is free and does not create an obligation to buy. Services you connect to your own deployment can charge their own fees."
+      "body": "Core, Complete, and Agency are one-time packages with the contents described on the pricing page and at checkout. Complete adds the advertised learning material; Agency adds the advertised client-work package and support. Lifetime core updates means updates to the core codebase for as long as SaaSy Land continues to provide them. It is not a promise that every service, integration, or future separate product will be available indefinitely.\n\nSupply begins when your licence key is issued, right after payment. At checkout you ask us to start supplying immediately and acknowledge that you then lose the right of withdrawal; we confirm both by email.\n\nA newsletter subscription is free and does not create an obligation to buy. Services you connect to your own deployment can charge their own fees."
     },
     "payments": {
       "title": "Payments and taxes.",

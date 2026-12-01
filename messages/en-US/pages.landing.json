@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copied",
       "copy": "Copy the install command",
-      "imageAlt": "The SaaSy Land admin dashboard: registered users, products and pending verifications along the top, a revenue chart below them and the newest users underneath, then the user management table"
+      "imageAlt": "The SaaSy Land admin dashboard: registered users, products and pending verifications along the top, a revenue chart below them and the newest users underneath, then the user management table"
     }
   },
   "manifesto": {
@@ -53,7 +53,7 @@
     "description": "Four things every SaaS needs on day one. Every one of them already runs, and every one of them is work you are not doing.",
     "stations": {
       "auth": {
-        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way."
+        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way."
       },
       "tests": {
         "body": "Not vibe-coded on a weekend. {testFiles, number} test files and {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}} run on every pull request, and the merge is blocked when a test fails or coverage drops. Deploy on a Friday and actually take the weekend."
@@ -62,7 +62,7 @@
         "body": "Locale routing, translations, timezones and currency formatting are native to the codebase, not bolted on. A catalogue of {languages, number} languages with {timezones, number} timezones and {currencies, number} currencies is configured before you write a line, and a parity check fails CI the moment a translation goes missing."
       },
       "edge": {
-        "body": "{generation, select, available {The CLI takes what you are building as its answers and writes that, instead of handing you one opinionated shape to fight; today it writes the options you can pick in the configurator, and the others are arriving.} other {The CLI will ask what you are building and write that, instead of handing you one opinionated shape to fight; project generation arrives in a later release.}} Plain code in the stack you choose, today TanStack Start on Vite+: instant HMR and strict types while you work, a runtime built for the edge once you ship."
+        "body": "{generation, select, available {The CLI takes what you are building as its answers and writes that, instead of handing you one opinionated shape to fight; today it writes the options you can pick in the configurator, and the others are arriving.} other {The CLI will ask what you are building and write that, instead of handing you one opinionated shape to fight; project generation arrives in a later release.}} Plain code in the stack you choose, today TanStack Start on Vite+: instant HMR and strict types while you work, a runtime built for the edge once you ship."
       }
     }
   },
@@ -88,11 +88,11 @@
     "items": {
       "auth": {
         "label": "Authentication.",
-        "body": "Better Auth with email and password, OAuth, email verification, password reset, two-factor and admin user management, running on your database."
+        "body": "Better Auth with email and password, OAuth, email verification, password reset, two-factor and admin user management, running on your database."
       },
       "data": {
         "label": "Database.",
-        "body": "Drizzle ORM against Cloudflare D1, typed end to end, with generate and migrate scripts for every environment, plus Drizzle Studio and introspection for the deployed databases."
+        "body": "Drizzle ORM against Cloudflare D1, typed end to end, with generate and migrate scripts for every environment, plus Drizzle Studio and introspection for the deployed databases."
       },
       "billing": {
         "label": "Billing.",
@@ -100,7 +100,7 @@
       },
       "email": {
         "label": "Email.",
-        "body": "React Email templates delivered through Resend, with the authentication flows already sending real mail on day one."
+        "body": "React Email templates delivered through Resend, with the authentication flows already sending real mail on day one."
       },
       "admin": {
         "label": "Admin console.",
@@ -124,7 +124,7 @@
       },
       "tooling": {
         "label": "Tooling.",
-        "body": "Vite+, TanStack Start, strict TypeScript, Zod schemas, rate limiting on D1, and a formatter, linter and type check that all run before anything merges."
+        "body": "Vite+, TanStack Start, strict TypeScript, Zod schemas, rate limiting on D1, and a formatter, linter and type check that all run before anything merges."
       }
     }
   },
@@ -148,7 +148,7 @@
   },
   "cases": {
     "title": "Real products, not made-up testimonials.",
-    "description": "There are no customer quotes on this page, because a quote proves nothing you can check. These are real products built on the SaaSy Land codebase before the CLI generated projects, with the modules they use and, once they are live, a link to go and look.",
+    "description": "There are no customer quotes on this page, because a quote proves nothing you can check. These are real products built on the SaaSy Land codebase before the CLI generated projects, with the modules they use and, once they are live, a link to go and look.",
     "status": {
       "waitlist": "Waitlist open",
       "later": "Later"
@@ -157,12 +157,12 @@
     "items": {
       "reactprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
+        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
         "modules": "auth · billing · content · admin · email"
       },
       "angularprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {angularprojectsBuilds, number} production Angular applications with authentication, billing, multi-tenancy and background jobs, each with its complete source, a written specification and video lessons. It runs on the Cloudflare, D1, Better Auth, Polar and Resend stack of SaaSy Land with Angular and Analog, which the CLI does not generate yet.",
+        "body": "A course platform for {angularprojectsBuilds, number} production Angular applications with authentication, billing, multi-tenancy and background jobs, each with its complete source, a written specification and video lessons. It runs on the Cloudflare, D1, Better Auth, Polar and Resend stack of SaaSy Land with Angular and Analog, which the CLI does not generate yet.",
         "modules": "auth · billing · content · email · i18n"
       },
       "marte": {
@@ -193,7 +193,7 @@
     },
     "columns": {
       "market": "The market",
-      "saasyland": "SaaSy Land"
+      "saasyland": "SaaSy Land"
     },
     "dimensions": {
       "model": {
@@ -250,10 +250,10 @@
     "contactNote": "{email}. One person reads it.",
     "items": {
       "q1": {
-        "answer": "A licence to the proprietary SaaSy Land CLI and the key that activates it. {generation, select, available {The CLI activates, shows and frees the machines your key runs on, and <command></command> writes a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, from the options you can pick in the configurator; billing and the other options are arriving.} other {Today the CLI activates, shows and frees the machines your key runs on. Project generation arrives in a later release: it will write a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, starting with the options you can pick in the configurator; billing and the other options are arriving.}} Each tier’s card lists what is available now and what is arriving; Agency also covers client projects."
+        "answer": "A licence to the proprietary SaaSy Land CLI and the key that activates it. {generation, select, available {The CLI activates, shows and frees the machines your key runs on, and <command></command> writes a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, from the options you can pick in the configurator; billing and the other options are arriving.} other {Today the CLI activates, shows and frees the machines your key runs on. Project generation arrives in a later release: it will write a SaaS application with TanStack Start, React, Vite+, Better Auth, Drizzle with Cloudflare D1, Resend and use-intl, as editable source with its tests and documentation, starting with the options you can pick in the configurator; billing and the other options are arriving.}} Each tier’s card lists what is available now and what is arriving; Agency also covers client projects."
       },
       "q2": {
-        "answer": "Ownership. Hosted auth charges you per monthly active user, which means your costs scale exactly when your revenue should. Better Auth lives in your codebase and your database. Your users are rows you own, not line items on someone else's invoice."
+        "answer": "Ownership. Hosted auth charges you per monthly active user, which means your costs scale exactly when your revenue should. Better Auth lives in your codebase and your database. Your users are rows you own, not line items on someone else's invoice."
       },
       "q3": {
         "answer": "Yes, for the application code: statements, branches, functions and lines, measured from the unit, integration and component tests under Vitest and enforced as a CI gate on every pull request, not reported as a screenshot. {e2eTests, plural, one {The # end-to-end test in real Chromium and WebKit does not count} other {The # end-to-end tests in real Chromium and WebKit do not count}} toward that number: the docs report them on their own, with every user and admin flow and the test that proves it or what is still missing. Both come from this public website repository."
@@ -271,7 +271,7 @@
         "answer": "No. You pay once. Lifetime core updates are included, the code sits in your repository, and there is no per-seat price, no monthly active user meter and no renewal date. {teamSeatsAccess, select, available {The only seats are the team seats for the course, {reactprojects} and {angularprojects} that come with Agency.} other {The only seats will be the team seats for the course, {reactprojects} and {angularprojects} that come with Agency, which are arriving.}} Each tier's card shows how many machines its key activates on at a time. A CI repository counts as one machine, and a slot you free on your licence page can be used again."
       },
       "q8": {
-        "answer": "Every release of the CLI and of the code it generates, including framework upgrades and security patches, for as long as SaaSy Land exists. Bringing an existing project up to a newer release with one command is arriving. You buy once and the machine keeps getting better."
+        "answer": "Every release of the CLI and of the code it generates, including framework upgrades and security patches, for as long as SaaSy Land exists. Bringing an existing project up to a newer release with one command is arriving. You buy once and the machine keeps getting better."
       },
       "q9": {
         "answer": "Core and Complete cover unlimited generated applications for your own products; Agency also covers client projects. The private CLI requires a purchase and valid key and cannot be modified or redistributed, subject to mandatory legal exceptions. You may edit and deploy generated applications. This public website and previous MIT releases remain MIT licensed."
@@ -280,7 +280,7 @@
         "answer": "Because the claims are checkable. The coverage report is generated by the repository, the CI workflow that enforces it is in the repository, and the person who wrote it builds production software for a living. Read the documentation before you pay and hold this page to it."
       },
       "q11": {
-        "answer": "No. Today the CLI writes projects in TanStack Start and React on Vite+, so if you know React and TypeScript you can read the code from day one: TanStack Start handles routing and server functions, Vite+ provides the development tools, and the application runs on Cloudflare Workers. Next.js, Nuxt, SvelteKit, Analog and the other frameworks in the configurator are on the roadmap. The video course, which is arriving, will cover the whole flow step by step."
+        "answer": "No. Today the CLI writes projects in TanStack Start and React on Vite+, so if you know React and TypeScript you can read the code from day one: TanStack Start handles routing and server functions, Vite+ provides the development tools, and the application runs on Cloudflare Workers. Next.js, Nuxt, SvelteKit, Analog and the other frameworks in the configurator are on the roadmap. The video course, which is arriving, will cover the whole flow step by step."
       }
     }
   },

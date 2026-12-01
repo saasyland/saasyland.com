@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Program partnerski",
-    "description": "Jak program partnerski SaaSy Land wypłaca prowizje, jak rejestrowane są polecenia i jak możesz samodzielnie sprawdzić każdą sprzedaż."
+    "description": "Jak program partnerski SaaSy Land wypłaca prowizje, jak rejestrowane są polecenia i jak możesz samodzielnie sprawdzić każdą sprzedaż."
   },
   "title": "Program partnerski.",
   "lastUpdated": "Ostatnia aktualizacja: 17 listopada 2026",
-  "description": "{program, select, available {Polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.} other {Gdy program wystartuje, polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.}} Kliknięcia, zamówienia, zwroty i wypłaty rejestruje Affonso, niezależna platforma afiliacyjna, więc każdą liczbę możesz sprawdzić samodzielnie.",
+  "description": "{program, select, available {Polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.} other {Gdy program wystartuje, polecaj SaaSy Land i zarabiaj {commission}% od każdej sprzedaży z Twojego polecenia.}} Kliknięcia, zamówienia, zwroty i wypłaty rejestruje Affonso, niezależna platforma afiliacyjna, więc każdą liczbę możesz sprawdzić samodzielnie.",
   "sections": {
     "commission": {
       "title": "Prowizja.",
@@ -13,7 +13,7 @@
     },
     "attribution": {
       "title": "Jak rejestrujemy polecenia.",
-      "body": "Twój link może prowadzić do dowolnej strony SaaSy Land, na przykład saasyland.com/?via=twoja-nazwa. Gdy ktoś go otworzy, Affonso rejestruje kliknięcie i zapisuje w przeglądarce tej osoby plik cookie polecenia na {cookieDays, number} dni. Każde zamówienie, które ta osoba złoży w tym czasie, zostaje przypisane Tobie, ponieważ proces zakupu dołącza polecenie do zamówienia w Polarze. Jeśli później otworzy link innego partnera, liczy się najnowszy link."
+      "body": "Twój link może prowadzić do dowolnej strony SaaSy Land, na przykład saasyland.com/?via=twoja-nazwa. Gdy ktoś go otworzy, Affonso rejestruje kliknięcie i zapisuje w przeglądarce tej osoby plik cookie polecenia na {cookieDays, number} dni. Każde zamówienie, które ta osoba złoży w tym czasie, zostaje przypisane Tobie, ponieważ proces zakupu dołącza polecenie do zamówienia w Polarze. Jeśli później otworzy link innego partnera, liczy się najnowszy link."
     },
     "verification": {
       "title": "Liczby, które możesz sprawdzić.",
@@ -29,11 +29,11 @@
     },
     "rules": {
       "title": "Uczciwe zasady.",
-      "body": "Prowizja zostaje odrzucona, gdy polecenie narusza jedną z tych zasad: zakup przez własny link, licytowanie nazwy SaaSy Land w płatnych reklamach w wyszukiwarkach, obiecywanie nieistniejących rabatów lub funkcji albo wysyłanie niezamówionych wiadomości. Wszystko inne jest mile widziane, w tym recenzje, poradniki, filmy, newslettery, oferty na platformach sprzedażowych i strony z porównaniami."
+      "body": "Prowizja zostaje odrzucona, gdy polecenie narusza jedną z tych zasad: zakup przez własny link, licytowanie nazwy SaaSy Land w płatnych reklamach w wyszukiwarkach, obiecywanie nieistniejących rabatów lub funkcji albo wysyłanie niezamówionych wiadomości. Wszystko inne jest mile widziane, w tym recenzje, poradniki, filmy, newslettery, oferty na platformach sprzedażowych i strony z porównaniami."
     },
     "buyers": {
       "title": "Ile płacą kupujący.",
-      "body": "Kupujący płacą tę samą cenę z Twoim linkiem i bez niego, a cena regionalna nadal obowiązuje. Twój link rejestruje jedynie, kto polecił SaaSy Land."
+      "body": "Kupujący płacą tę samą cenę z Twoim linkiem i bez niego, a cena regionalna nadal obowiązuje. Twój link rejestruje jedynie, kto polecił SaaSy Land."
     },
     "changes": {
       "title": "Zmiany warunków.",
@@ -41,7 +41,7 @@
     },
     "join": {
       "title": "Jak dołączyć.",
-      "body": "{program, select, available {Zarejestruj się na <link>{portal}</link>. Swój link otrzymasz od razu po dołączeniu, a sposób wypłaty wybierzesz w swoim panelu Affonso. Jeśli masz pytanie, napisz na {email}.} other {{generation, select, available {Program wkrótce wystartuje.} other {Program wystartuje, gdy SaaSy Land CLI zacznie generować projekty.}} Napisz na {email}, a damy Ci znać, gdy będzie można dołączyć.}}"
+      "body": "{program, select, available {Zarejestruj się na <link>{portal}</link>. Swój link otrzymasz od razu po dołączeniu, a sposób wypłaty wybierzesz w swoim panelu Affonso. Jeśli masz pytanie, napisz na {email}.} other {{generation, select, available {Program wkrótce wystartuje.} other {Program wystartuje, gdy SaaSy Land CLI zacznie generować projekty.}} Napisz na {email}, a damy Ci znać, gdy będzie można dołączyć.}}"
     }
   }
 }

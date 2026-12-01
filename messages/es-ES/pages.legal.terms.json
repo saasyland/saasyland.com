@@ -1,15 +1,15 @@
 {
   "metadata": {
     "title": "Condiciones de servicio",
-    "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia."
+    "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia."
   },
   "title": "Condiciones de servicio.",
   "lastUpdated": "Última actualización: 22 de noviembre de 2026",
-  "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia.",
+  "description": "Condiciones para el uso de saasyland.com, la compra de la CLI propietaria de SaaSy Land y la gestión de tu cuenta y tu clave de licencia.",
   "sections": {
     "operator": {
       "title": "El servicio y su responsable.",
-      "body": "SaaSy Land está gestionado por Piotr Borowiecki. Puedes contactar con nosotros en {email}. Estas condiciones se aplican al sitio web, las cuentas y las compras. La descripción del producto y la información del proceso de compra detallan el paquete que adquieres."
+      "body": "SaaSy Land está gestionado por Piotr Borowiecki. Puedes contactar con nosotros en {email}. Estas condiciones se aplican al sitio web, las cuentas y las compras. La descripción del producto y la información del proceso de compra detallan el paquete que adquieres."
     },
     "accounts": {
       "title": "Cuentas y seguridad.",
@@ -17,7 +17,7 @@
     },
     "purchases": {
       "title": "Compras y acceso.",
-      "body": "Core, Complete y Agency son paquetes de pago único con el contenido descrito en la página de precios y durante la compra. Complete añade los materiales de aprendizaje anunciados; Agency añade el paquete para proyectos de clientes y la asistencia anunciados. Las actualizaciones de por vida del núcleo se refieren a las actualizaciones del código principal mientras SaaSy Land siga proporcionándolas. No garantizan que todos los servicios, integraciones o futuros productos independientes estén disponibles indefinidamente.\n\nEl suministro comienza cuando se emite tu clave de licencia, justo después del pago. Durante la compra nos pides que empecemos el suministro de inmediato y reconoces que, en consecuencia, pierdes el derecho de desistimiento; te confirmamos ambas cosas por correo electrónico.\n\nLa suscripción al boletín es gratuita y no obliga a comprar. Los servicios que conectes a tu propia aplicación pueden cobrar sus propias tarifas."
+      "body": "Core, Complete y Agency son paquetes de pago único con el contenido descrito en la página de precios y durante la compra. Complete añade los materiales de aprendizaje anunciados; Agency añade el paquete para proyectos de clientes y la asistencia anunciados. Las actualizaciones de por vida del núcleo se refieren a las actualizaciones del código principal mientras SaaSy Land siga proporcionándolas. No garantizan que todos los servicios, integraciones o futuros productos independientes estén disponibles indefinidamente.\n\nEl suministro comienza cuando se emite tu clave de licencia, justo después del pago. Durante la compra nos pides que empecemos el suministro de inmediato y reconoces que, en consecuencia, pierdes el derecho de desistimiento; te confirmamos ambas cosas por correo electrónico.\n\nLa suscripción al boletín es gratuita y no obliga a comprar. Los servicios que conectes a tu propia aplicación pueden cobrar sus propias tarifas."
     },
     "payments": {
       "title": "Pagos e impuestos.",

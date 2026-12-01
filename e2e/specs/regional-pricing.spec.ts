@@ -9,9 +9,9 @@ import { expect, test } from "../fixtures/test"
 
 const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>[^<]+)<\/script>/gu
 
-const productGraphSchema = zod.object({
-  "@graph": zod.array(zod.object({ "@type": zod.literal("Product"), offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }) })),
-})
+const graphSchema = zod.object({ "@graph": zod.array(zod.unknown()) })
+
+const productSchema = zod.object({ "@type": zod.literal("Product"), offers: zod.object({ price: zod.number(), priceCurrency: zod.string() }) })
 
 const expectRegionalPrice = (scope: Locator, price: string): Promise<void> =>
   expect(scope.locator(".pv.ppp-text:visible").first()).toHaveCSS("content", JSON.stringify(price), { pseudo: "before" })
@@ -22,8 +22,9 @@ test("the prerendered landing page describes each tier as a product at its regul
   request,
 }) => {
   const html = await (await request.get(ROUTES.HOME)).text()
-  const products = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => productGraphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")))
+  const products = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => graphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")))
     .flatMap(({ data }) => data?.["@graph"] ?? [])
+    .flatMap((node) => productSchema.safeParse(node).data ?? [])
 
   expect(products.map(({ offers }) => [offers.price, offers.priceCurrency])).toStrictEqual(
     LICENSE_TIERS.map((tier) => [TIER_PRICES[tier], CURRENCY_FORMAT.currency]),

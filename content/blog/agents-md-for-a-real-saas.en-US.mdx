@@ -1,0 +1,506 @@
+---
+title: "An AGENTS.md for a Real SaaS: An Annotated Template"
+description: "How to write an AGENTS.md that coding agents follow: what belongs in it and what belongs in CI, rules with reasons, the definition of done, human-review paths, commands, upkeep and an annotated template to copy."
+metaTitle: "Writing an AGENTS.md: An Annotated Template"
+metaDescription: "How to write an AGENTS.md agents follow: what goes in it and what in CI, rules with reasons, done, review paths and a template from a production SaaS."
+excerpt: "An instruction file is the one text every agent session reads. This guide covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/agents-md-for-a-real-saas.webp
+imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
+tags:
+  - ai-agents
+  - tooling
+  - architecture
+faq:
+  - question: What is AGENTS.md?
+    answer: >-
+      A Markdown file at the root of a repository that tells coding agents how to work in it: the
+      commands that build and verify the code, the rules the code follows, where new code goes and
+      what the agent must not change without a person. The agents.md site calls it "a README for
+      agents". Claude Code, Codex, GitHub Copilot, Cursor, Devin, Zed, Junie, Amp and Kiro read it,
+      among others, and Gemini CLI when configured to, and since December 2025 the format is stewarded by the Agentic AI Foundation under
+      the Linux Foundation.
+  - question: Does Claude Code read AGENTS.md?
+    answer: >-
+      Yes, since version 2.1.277, but by default only when the repository has no CLAUDE.md or
+      CLAUDE.local.md in the working directory or above it. Add a personal CLAUDE.local.md and Claude
+      stops reading AGENTS.md. A CLAUDE.md whose only line is @AGENTS.md also works on older versions,
+      and the Project instructions setting can load both files.
+  - question: How long should an AGENTS.md be?
+    answer: >-
+      As short as what the agent cannot work out from the code. Anthropic recommends under 200 lines
+      per instruction file, and Codex stops adding instruction files once they reach 32 KiB together by
+      default. Count words as well as lines: saasyland.com’s AGENTS.md has {agentsFileLines, number}
+      lines but {agentsFileWords, number} words, because a single bullet can hold a paragraph.
+  - question: What should not go in AGENTS.md?
+    answer: >-
+      Rules a check already enforces, beyond one line that names the command; a tour of directories the
+      agent can read for itself; framework documentation; rules the code does not follow yet; numbers
+      that will change; secrets; and emphasis such as IMPORTANT or capitals, which Anthropic says makes
+      a model over-apply the rule rather than follow it better.
+  - question: Should I generate AGENTS.md with an AI agent?
+    answer: >-
+      Use a generated file as a draft to cut, not as the result. In the Evaluating AGENTS.md study from ETH Zurich and LogicStar.ai, context
+      files did not generally improve task success and raised inference cost by over 20%, and
+      repository overviews did not help, while the instructions in the files were well followed.
+      Anthropic’s advice for its own init command is that after it the work "is mostly removing lines".
+  - question: What is the difference between AGENTS.md, CLAUDE.md, Cursor rules and copilot-instructions.md?
+    answer: >-
+      AGENTS.md is the shared format most agents read. CLAUDE.md is Claude Code’s own file, which can
+      import AGENTS.md. Cursor’s .cursor/rules files and Copilot’s .github/instructions files add rules
+      that apply only to matching paths, and .github/copilot-instructions.md holds Copilot’s
+      repository-wide instructions. Keep one source, AGENTS.md, and use the tool-specific files only
+      for what is specific to that tool or to a part of the codebase.
+  - question: How do I keep AGENTS.md up to date?
+    answer: >-
+      Change it in the same pull request as the code it describes, never in a later cleanup. Print no
+      number the code can change, write every temporary exception together with its end, move each rule
+      a check can decide into that check and keep one line that names it, and add a test that fails
+      when the file names a command or a path that no longer exists.
+  - question: Do coding agents follow the rules in AGENTS.md?
+    answer: >-
+      Mostly, and not always. The ETH Zurich study found the instructions in context files well
+      followed, and Anthropic still calls them context rather than enforced configuration: the model
+      may decide a guideline does not apply. Anything that must hold every time belongs in a check, a
+      hook, a permission rule or a branch rule, with the instruction file naming it.
+---
+
+<Callout title="What this article is">
+
+A practical guide to writing the instruction file of a production codebase that AI coding agents change every day. It is written for any stack and any agent, and it complements [our guide to guardrails](/blog/ai-coding-agent-guardrails), which moves every rule it can into checks; this one is about the file that remains. Each section gives the general practice first and then shows how saasyland.com applies it, with the history of its own `AGENTS.md`. It covers:
+
+1. What `AGENTS.md` is, which tools read it today and what research says it is worth.
+2. What belongs in the file and what belongs in CI.
+3. How to write a rule an agent follows, with its reason.
+4. The definition of done, the paths that need a person, where code goes and the commands.
+5. Keeping the file short and true, and how ours grew in 48 changes.
+6. A ready-to-copy, annotated template.
+
+</Callout>
+
+_Last checked 1 December 2026. What agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and the other tools do comes from their own documentation, read that day; the research comes from the papers linked at the bottom. Everything about saasyland.com comes from its public repository: its `AGENTS.md` and that file’s Git history, its pull requests, its checks and its [conventions](/docs/conventions). Every code block whose title is a path is an excerpt of that file in the repository; the other blocks are generic examples to adapt. This post belongs to a series on building software with AI coding agents, which starts with [guardrails, not prompts](/blog/ai-coding-agent-guardrails); our earlier [repository readiness guide](/blog/ai-coding-agents-repository-readiness) has a short `AGENTS.md` sample, and this post is the long version._
+
+## The short answer
+
+Write the instruction file for what an agent cannot learn from the code and cannot be stopped from doing by a check: the commands that verify a change, the decisions that are not visible in the code, the paths that need a person, and what "done" means. Give every rule its reason in a clause and the command that checks it, if one does. Move every rule a program can decide into a check, and keep one line in the file that names that check. Leave out tours of the directory tree, framework documentation, emphasis and anything you would have to update by hand. Change the file in the same pull request as the code it describes, measure it in words as well as lines, and give it a test of its own, because it is configuration that every session loads, not documentation that someone might read.
+
+## What AGENTS.md is, and who reads it
+
+The format is deliberately plain. The agents.md site describes it as "a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project". It is Markdown with no required sections, and its stated use is "over 60k open-source projects". Since 9 December 2025 the format has been stewarded by the Agentic AI Foundation, which the Linux Foundation formed with three founding projects: Anthropic’s Model Context Protocol, Block’s goose and OpenAI’s `AGENTS.md`. On 1 December 2026 the agents.md site listed 23 agents and tools that read it.
+
+Two rules from the format matter for everything below. Nested files are allowed, and "the closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." And the commands are meant to be run: asked whether agents execute the commands in the file, the site answers "Yes—if you list them. The agent will attempt to execute relevant programmatic checks and fix failures before finishing the task."
+
+What each tool does with the file differs in ways that decide what you write and where:
+
+| Tool                         | Reads                                                                                                                                                    | What to know                                                                                                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex                        | `AGENTS.md`, or `AGENTS.override.md` in its place, in the Codex home directory and in each directory from the project root down to the working directory | It joins the files from the root down, so closer files override earlier guidance, and "stops adding files once the combined size reaches the limit defined by project_doc_max_bytes (32 KiB by default)" |
+| Claude Code                  | `CLAUDE.md` files, and since version 2.1.277 `AGENTS.md`                                                                                                 | By default it reads `AGENTS.md` "only when you have no CLAUDE.md in your working directory or above it", and a personal `CLAUDE.local.md` counts                                                         |
+| GitHub Copilot               | `.github/copilot-instructions.md`, path-specific `.github/instructions/*.instructions.md` files, and `AGENTS.md`                                         | For `AGENTS.md`, "the nearest AGENTS.md file in the directory tree will take precedence"; the cloud agent, the CLI, code review and Copilot Chat in VS Code read it                                      |
+| Cursor                       | Rules in `.cursor/rules` as `.mdc` files, and `AGENTS.md` "in the project root and subdirectories"                                                       | A rule applies always, when the agent decides it is relevant, to files that match a pattern, or when mentioned; the docs advise keeping rules under 500 lines                                            |
+| Gemini CLI                   | `GEMINI.md` by default; `AGENTS.md` when the `context.fileName` setting names it                                                                         | It "concatenates the contents of all found files, and sends them to the model with every prompt"                                                                                                         |
+| Devin, Junie, Amp, Kiro, Zed | `AGENTS.md`, with tool-specific files beside it                                                                                                          | Zed "uses the first matching file" of its list, and a `.rules` file comes before `AGENTS.md` in it                                                                                                       |
+
+Three practical consequences follow, and each one is a mistake we have seen or nearly made.
+
+**Keep one source and make the others point at it.** If you also need a `CLAUDE.md`, make its only line `@AGENTS.md`. Claude Code expanded `@` imports long before it read `AGENTS.md` itself, so the import also works on older versions, while the native support stops reading `AGENTS.md` the moment anyone adds a `CLAUDE.md` or a personal `CLAUDE.local.md`. Anthropic documents the trap itself: "adding one to keep your own uncommitted instructions in a project that relies on AGENTS.md stops Claude from reading AGENTS.md for you."
+
+**Know your size budget.** Codex counts the instruction files it joins along the path against one limit, and stops adding files when they reach it. Claude Code loads every instruction file it finds into the context of every session. A file that grows past the budget is not rejected; its last part is simply not there.
+
+**Know which file wins.** Nested files, overrides and a shadowing `.rules` file mean that the text an agent reads may not be the text you edited. When an agent ignores a rule, first check which file it loaded: Claude Code lists the files it loaded with `/context all`.
+
+Our repository has one `AGENTS.md` at the root and no `CLAUDE.md`. Our agents run in Claude Code, which loads the file as the project’s instructions, and the CLI repository, which is private, has an `AGENTS.md` of its own.
+
+## What the research says it is worth
+
+Instruction files are now common enough to be studied, and four studies are worth knowing before you write one.
+
+**Context files cost more than they obviously return.** In "Evaluating AGENTS.md", researchers at ETH Zurich and LogicStar.ai ran coding agents with and without context files, both generated ones and files that developers had committed to their repositories. In the current version of the paper, revised on 29 September 2026, "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average." The same abstract adds the part that should shape your file: "while instructions in the context files are well followed by coding agents, repository overviews, although popular and recommended by model providers, are not helpful." Its conclusion is that context files "are useful for specifying non-standard coding practices".
+
+**They can make agents faster.** A smaller study from January 2026 ran agents on 124 pull requests in 10 repositories with and without an `AGENTS.md`, and found "a lower median runtime (Δ28.64%) and reduced output token consumption (Δ16.58%), while maintaining a comparable task completion behavior."
+
+**Real files grow like configuration.** A study of 2,303 context files from 1,925 repositories found that they "are not static documentation but complex, difficult-to-read artifacts that evolve like configuration code through frequent, small additions." Most describe test procedures (75.9%), implementation details (70.8%) and architecture (68.1%); few say anything about security (14.8%) or performance (14.5%).
+
+**Vague files fail.** GitHub analysed more than 2,500 `agents.md` files in November 2025 and concluded that "most agent files fail because they’re too vague." Its advice: put "relevant executable commands in an early section", show rather than describe ("one real code snippet showing your style beats three paragraphs describing it"), and cover six areas: "commands, testing, project structure, code style, git workflow, and boundaries". The most common helpful constraint it found was "Never commit secrets".
+
+Read together, the studies say the same thing as our history below. The instructions are followed, so their content matters. Tours of the repository cost context and buy nothing. What pays is what an agent cannot infer: unusual rules, the commands, the boundaries. And the file grows by small additions, so without a habit of removing lines it gets longer and less true.
+
+## What belongs in AGENTS.md and what belongs in CI
+
+[The first post in this series](/blog/ai-coding-agent-guardrails) sorts rules by asking whether a program can decide them from an artifact; the ones it can belong in checks. That leaves the instruction file five jobs, and nothing else:
+
+1. **Say how to verify a change.** The exact commands, their order, the one command that runs a single test, and which commands never to run. The agent needs them to check its own work as it goes.
+2. **Record the decisions the code does not show.** Which of two patterns in the code is the current one, where new code of each kind goes, which directory looks unused but is not, which library version is newer than the model’s training data.
+3. **Name the boundaries.** The paths that need a person, the actions that are human steps, with a reason for each.
+4. **Define done.** The commands that must exit 0, in order, and what does not count.
+5. **Point at the rest.** The canonical example to copy, the long-form conventions, the installed documentation, and for each rule a check enforces, the command that fails.
+
+Anthropic’s Claude Code documentation draws the same line between the two kinds of control. An instruction in `CLAUDE.md` is non-deterministic: "The model then decides what to do with this information." A hook, a deny rule or a managed setting is deterministic: "Claude Code applies this every time, no matter what the model decided to do." Its advice is blunt: "If something has to happen every time, make it a hook, a deny rule, or a managed setting. CLAUDE.md is for guidelines, and Claude is allowed to decide a guideline doesn’t apply." OpenAI’s Codex documentation, writing about review rules in `AGENTS.md`, says the same in one clause: "reserve formatting and lint checks for CI".
+
+That does not make the instruction file a list of what checks miss. A rule that a check enforces still earns one line, because an agent that knows `bun run check` fails on a comment writes fewer comments and fixes the rest in seconds rather than after a CI run. What it does not earn is a paragraph of explanation, an example and a warning in capitals. The check is the explanation.
+
+### Worked example: our rules and what holds each one
+
+Our `AGENTS.md` has a section called "Rules without exceptions". This is what held each rule on 1 December 2026:
+
+| Rule                                                                  | Held by                                                                                                                                    | Kind           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| 1. No comment but a one-line link                                     | `code-style/no-comments` and `bun run check:comments`                                                                                      | Check          |
+| 2. No disable comments, `as` casts or `any`                           | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` and `typescript/no-explicit-any`; a disable directive is a comment    | Check          |
+| 3. No multi-line ternaries; conditional classes through `cn`          | `code-style/no-multiline-ternary`; the `cn` object syntax in review                                                                        | Mostly a check |
+| 4. No `?? undefined`, and `null` only where an API defines it         | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` and `unicorn/no-null`                                                 | Check          |
+| 5. Domain values and lengths as named constants                       | `no-magic-numbers` for numbers; repeated string values in review                                                                           | Partly         |
+| 6. Server functions validate, type and authorize their input          | `src/__test__/module-tables.test.ts` reads the `authorized(...)` call of every use case for the docs; whether one may be public, in review | Partly         |
+| 7. The shadcn form pattern and the one `DataGrid`                     | The older table component is deleted, so only one exists; the form pattern in review                                                       | Partly         |
+| 8. Every string in every locale; numbers measured, never typed        | `bun run check:i18n` and `bun run check:content`; a number typed into prose, in review                                                     | Partly         |
+| 9. Coverage at 100%, and every user flow listed with its browser test | The coverage thresholds, and `bun run check:flows` for tests that no longer exist                                                          | Check          |
+| 10. README, docs and changelog in the same pull request               | `bun run check:content` for the changelog entry; the README and the docs, in review                                                        | Partly         |
+| 11. Conventional commits, no AI attribution, linear history           | The commit hooks, `scripts/enqueue-pr.ts` and the branch rules                                                                             | Check          |
+| 12. The latest dependency versions                                    | `bun run check:skills` for agent skills that drift; a scheduled job reports outdated packages                                              | Partly         |
+
+Five of the twelve are held entirely by checks, and the other seven partly. That is the honest state of a file that calls its rules "without exceptions": the name describes the intent, the table describes the enforcement. Writing the table is the most useful hour you can spend on an existing instruction file, because each "Partly" is a candidate for the next check, and each "Check" is a line you can shorten.
+
+## How to write a rule an agent follows
+
+A rule in an instruction file is read in the middle of a task, next to the code, the error message and the user’s request, by a reader who has no other way to ask you what you meant. Seven habits make the difference.
+
+**Make it concrete enough to verify.** Anthropic’s documentation gives the pattern in three pairs: "Use 2-space indentation" instead of "Format code properly", "Run npm test before committing" instead of "Test your changes", and "API handlers live in src/api/handlers/" instead of "Keep files organized". If you cannot tell from a diff whether the rule was followed, the agent cannot either.
+
+**Name the thing.** "Use constants for domain values" lets an agent invent a new constant for every string. Our rule 5 names the shape it wants, `COURSE_STATUS.DRAFT` and `HTTP_STATUS.NOT_FOUND`, and the places agents skip: "in tests, e2e data and the seed too".
+
+**Say what to do instead.** "No comments" tells an agent what not to write and leaves it to choose where the explanation goes. Our rule 1 ends with the destination: "explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request."
+
+**Give the reason in a clause, and link the rest.** A reason lets an agent apply a rule to a case the rule did not list, and recognise the rare case it was never meant for. Anthropic’s prompting guide says that "providing context or motivation behind your instructions, such as explaining to Claude why such behavior is important, can give Claude more information about your goals". Our human-review list gives each path its reason, as in "applied to production databases and irreversible", and our `src/routes.ts` rule says why it has no import: "because every runtime reads it". Keep the reason to a clause; the full argument goes in the docs, with a link.
+
+**Do not shout.** Capitals and IMPORTANT do not make a line stick. Anthropic’s documentation lists them under advice that is no longer needed: "Current ones follow a plainly worded line, and piling on emphasis mostly makes Claude over-apply the rule." And: "If Claude keeps ignoring a line that is in CLAUDE.md, adding IMPORTANT probably won’t fix it. Either the file has grown long enough that the line gets lost, or the line is a rule that can’t have exceptions, in which case it belongs in a hook."
+
+**Remove contradictions, including the ones across files.** "If two instructions contradict each other, Claude may pick one arbitrarily." Ours had one that took a while to notice: for a week our Git conventions page told contributors to merge `main` into a pull request branch and never to force-push it, while the project’s rule was a linear history with no merge commits, not even on a pull request branch. Two texts gave two answers, and an agent follows whichever it read. #256 rewrote the page to describe rebasing onto `main` and pushing with `--force-with-lease`, and added the same rule to `AGENTS.md`, `CONTRIBUTING.md` and the contributing guide, so that four texts say one thing.
+
+**Write invariants, not history.** "We had a problem with X last week, so be careful" tells the agent a story and leaves the rule implicit. Write the rule as it holds today, and keep the story in the pull request that introduced it.
+
+| Instead of                           | Write                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| "Write clean, well-documented code." | Nothing: it is not checkable. If you mean "no comments", say what a comment may be and which command fails on the others. |
+| "IMPORTANT: NEVER use any!!!"        | "No `as` casts or `any` to get past a rule. Fix the cause." Then make the linter fail on both.                            |
+| "Keep translations in sync."         | "Every user-facing string in every locale", and the command that fails on a missing key.                                  |
+| "Be careful with the database."      | The migrations folder in the human-review list, with its reason: applied to production and irreversible.                  |
+| "Follow the existing patterns."      | "Copy `src/modules/course`": the one example to copy, by path.                                                            |
+
+### Worked example: one rule, three versions
+
+The first rule of our file shows how a rule matures. When #122 restored the file on 13 November 2026, the rule was absolute: "No comments anywhere: code, tests, scripts, configuration, CSS." The next day, #133 met the first exception the rule had not foreseen, generated files that a tool writes with its own comments, and the rule gained one sentence: "Only generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt." On 25 November the owner decided that a comment is acceptable when it is really needed and points somewhere else, and #396 changed the rule, the lint rule and the content check in one pull request:
+
+```md title="AGENTS.md"
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+```
+
+The text and the check changed together, so there was never a day when the file allowed what the check refused. The check allows at most <RepositoryFact name="linkCommentWords" /> words before the link, and the file says "a few words" rather than the number, because the number lives in the code.
+
+## The definition of done
+
+"Done" is where an agent’s work becomes someone else’s time, so the file should define it as precisely as a test. A good definition of done has five parts:
+
+- **Commands, in order, from fastest to slowest,** each catching a kind of failure the previous ones cannot.
+- **Where they run:** on the branch about to be pushed, not on the working tree an hour earlier.
+- **What the agent runs and what CI runs,** when they differ, and why.
+- **When the work is really finished:** pushed, green, queued or merged.
+- **What does not count,** said outright.
+
+Anthropic’s documentation explains why the commands belong in the file even when a hook enforces them: "Claude needs to know the command so it can check its own work as it goes." It also explains the limit of the line: "A line like Always typecheck before you finish in this file works most of the time, not every time." The part that must hold every time is a required CI check or a hook; the file tells the agent what that check will ask.
+
+### Worked example: our definition of done, in three versions
+
+When #122 restored our file, done was four commands that "all exit 0 on the branch you are about to push": `check`, `test:coverage`, `build:test` and the whole browser suite. #204 added the changelog entry, because the content check now failed a pull request without one. Then the repository changed under the rule: several agents were working at once, each running the whole browser suite on the same machine, and their test servers collided on shared ports, which [the second post in this series](/blog/running-ai-coding-agents-in-parallel) tells in full. On 21 November #277 moved the whole suite into CI and the merge queue, and the definition of done changed with it:
+
+```md title="AGENTS.md"
+`bun run check`, `bun run test:coverage` and `bun run build:test`, in that order, exit 0 on the branch you are about to push, then so do the browser specs your change touches (`bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium`, with `PLAYWRIGHT_BASE_URL` on a free port of 3020 to 3029), and the pull request carries its changelog entry (rule 10). CI runs the full browser suite on the pull request and again in the merge queue, and the pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue; never merge by hand. `bun run test:e2e:pr` runs the full suite locally. A documentation-only change may skip the browser specs, not the build. Nothing else counts as done, including a summary that says it is.
+```
+
+Four details in that paragraph are deliberate, and each generalises.
+
+- **The local subset is named, and so is the full run.** The agent runs the specs its change touches; CI runs everything, twice. Neither replaces the other, and the paragraph says which is which, so an agent does not skip the specs because "CI will catch it" or run the whole suite on a shared machine.
+- **The exceptions are narrow and stated.** A documentation-only change skips the browser specs, "not the build", because a build once broke on a change that passed every unit test.
+- **The end is an action, not a state.** Done is a green run plus a queued pull request, with the command that queues it. "Never merge by hand" closes the shortcut.
+- **The last sentence is aimed at the agent’s summary.** An agent’s description of its own work is the least reliable thing it produces; the file says in advance that it does not count.
+
+## Human-review paths
+
+Some changes are wrong in ways that pass every test: a migration that loses data in production, a webhook handler that is right until the refund arrives, a permission that is right until a role changes, a contract that a client you do not deploy depends on. Those paths need a person’s yes before they change, whoever wrote the change. The instruction file is where the agent learns which paths those are; [the first post](/blog/ai-coding-agent-guardrails) covers how to back the list with code owners and a separate identity, so that it does not rest on the agent’s good behaviour alone.
+
+GitHub’s analysis recommends three tiers of boundary, "Always", "Ask first" and "Never", and a real file needs all three. In ours, the rules without exceptions are the first tier, the human-review list is the second, and one sentence after the list is the third:
+
+```md title="AGENTS.md"
+Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+```
+
+Writing the list well takes four practices.
+
+**Give every path its reason.** "Payments, licences and affiliate referrals" tells an agent why the path is listed, which helps it notice a file that should be on the list and is not.
+
+**Put sensitive code where the list already points.** A path list describes where code is, and refactors move code. When #143 to #183 split our permissions, Better Auth plugins and course access into per-feature files under `src/data/`, those files left the protected `src/integrations/better-auth/` folder, and the list had to follow them: #178 added three entries for the moved files, beside one for the CLI licence API, and by 23 November the list had nine. When #376 moved that code back into the protected folders and into `src/modules/lesson/lesson.access.ts`, the list shrank to six. The general rule: when a refactor moves security-relevant code, move it into a path the list already protects, rather than teaching the list a new path.
+
+**Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what the owner had approved. Every brief now pastes the section word for word, with the exact files a task is approved to change, and a summary of a boundary is treated as a different boundary.
+
+**Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`. It still does not name `vite.config.ts`, where the lint rules and the coverage thresholds live, or `scripts/`, where the content checks live, although [the first post](/blog/ai-coding-agent-guardrails) said they belong on it. That is the gap we close next.
+
+## Where code goes
+
+This is the section the research is most sceptical about, and the one that grew most in our file, so it deserves care.
+
+Anthropic now lists "Describe your architecture and file layout in CLAUDE.md" among the advice it says current models have made unnecessary: "Claude reads the repo itself. Only write down what isn’t in there." The ETH Zurich study found repository overviews unhelpful. Both are right about tours: a list of what each directory contains is something an agent can see with one command, and every session pays to read it.
+
+What an agent cannot see is the decision behind the layout. A codebase that is being migrated holds two patterns, and only one is current. A folder may exist only for a reason that is not in the code, such as our rule that a folder in `src/modules` exists only for a real database table. A directory may look unused and not be. Write those down as rules, each with the example to copy:
+
+- **Rules, not descriptions.** "One folder per database table, and only for real tables" is a decision. "The modules folder contains our modules" is a tour.
+- **One example to copy, by path.** "Copy `src/modules/course`" is worth a page of description, and it is GitHub’s finding too.
+- **The direction of dependencies,** where it is a rule: what may import what.
+- **What must not come back,** after a migration, by name.
+
+### Worked example: the section that grew sevenfold
+
+Our "Where code goes" section had 115 words when #122 restored the file. On 1 December 2026 it had 860, in the same number of bullets, and 36 of the 48 changes to the file since #122 touched it. Most of that growth came from one design that arrived and left within ten days. From #143 on 14 November, each optional feature, which we called an area, declared its routes, permissions, menu entries and Worker handlers in files of its own, joined by barrel files, and every pull request that added a kind of contribution added a sentence to the section. Then the owner reversed the design: a list lives once, in the file that renders or runs it. On 24 and 25 November, pull requests #371 to #384 deleted `src/areas` and every barrel, and rewrote the section again.
+
+Two things went right, and they are the lessons. The section changed in the same pull request as the code every time, so it never described a layout that did not exist. And the rules that mattered became tests, so the sentences that describe them now end by naming the test:
+
+```ts title="src/__test__/source-layout.test.ts"
+describe("the source layout", () => {
+  it(`keeps ${ROUTES_FILE} free of imports, so every runtime can load the paths`, () => {
+    expect(importsOf(ROUTES_FILE)).toStrictEqual([])
+  })
+
+  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
+    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  })
+
+  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
+    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  })
+```
+
+The same file also fails on any `*.entries.ts` barrel and on any function in `src/data/`, and `src/__test__/module-tables.test.ts` fails on a module folder that owns no table. The section is still the longest in our file, and too long: some of its sentences list files that an agent would find by reading the code. The decision rule we follow, and recommend, is simple. If a layout rule can be a test, make it one and keep one line that names the test. If it needs judgement, such as "components read their own translations and data", keep it, with the path of an example.
+
+For a monorepo or a codebase with distinct parts, use the scoping the tools offer instead of a longer root file: a nested `AGENTS.md` in each package, Cursor rules or Copilot instructions that apply to a glob, or Claude Code rules in `.claude/rules/` with a `paths:` filter, which "only load into context when Claude works with matching files". We keep one root file and a separate [conventions section](/docs/conventions) in the docs, published in every language, and the file tells the agent to read the page for the kind of code it is about to write. The file is the summary; the docs are the reference.
+
+## Commands
+
+The commands section is the part of the file an agent uses most, and the part most likely to be wrong in small ways that waste a whole run.
+
+- **Put it first.** GitHub’s analysis puts "relevant executable commands in an early section", and so does ours.
+- **Make every command copy-pasteable,** with its flags, and include the one that runs a single test file, because an agent runs it dozens of times.
+- **Say which commands never to run, and why.** Ours says to run the tests with `bun run test`, never `bun test`, because the second starts Bun’s own test runner instead of Vitest, and never to run `bun run check:fix` over the repository, because it reformats files the change does not own.
+- **Write down what the environment adds.** An agent cannot infer that other processes share its machine.
+
+That last point is where our commands section grew most. On 21 November, after parallel agents’ test runs collided, #269 added a paragraph that no reader of the code could have derived:
+
+```md title="AGENTS.md"
+Run tests with `bun run test`, never `bun test`. `bun run db:reset:test` recreates and seeds the local test database that the browser suite uses. Other worktrees run browser suites on this machine too, so run yours on a free port from 3020 to 3029, the range the test build trusts: `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing for a free port, then `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Never stop or reuse a server you did not start; the run stops before the first test when the server on its port belongs to another worktree. Format and lint only the files you changed with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`; never run `bun run check:fix` or `vp check --fix` over the repository. The formatter keeps `package.json` scripts sorted by name, and `vp check` fails when one is out of order.
+```
+
+Every command a file names must exist, and this is easy to check. The SaaSy Land CLI holds itself to that rule for the projects it generates; its public [release notes](/docs/cli/releases) for 0.1.0-beta.2 say: "The README and AGENTS.md describe the stack you chose, so a project made with --no-auth has no sign-in instructions, and every command they give is one of the project’s own scripts." Our website’s own `AGENTS.md` has no such test yet. Our docs page of scripts does, because `bun run check:content` compares its table with `package.json`; the file every agent reads first does not. The template at the end includes a test that closes the gap.
+
+## Keeping it short and true
+
+An instruction file decays in two directions at once: it grows, because every incident adds a line, and it drifts, because the code moves and the sentences do not. Both cost something every session.
+
+### Measure it in words
+
+Our `AGENTS.md` has <RepositoryFact name="agentsFileLines" /> lines, well within Anthropic’s advice of under 200, and <RepositoryFact name="agentsFileWords" /> words in <RepositoryFact name="agentsFileBytes" /> bytes. Lines are the wrong measure for a file whose bullets are paragraphs: when #122 restored ours on 13 November it had 64 lines and 777 words, and by 26 November, the last change before this post, it had 69 lines and 2,099 words. The line count barely moved while the text nearly tripled. Count words or bytes, and remember what the budget is for: Codex’s default limit of 32 KiB covers all the instruction files it joins, and in Claude Code "every line in it takes a little of Claude’s attention on every task, whether it’s relevant or not".
+
+### Habits that keep it true
+
+These six habits are what kept our file true through 48 changes in two weeks.
+
+1. **Change it in the same pull request as the code.** Every one of those 48 changes came in a pull request that also changed code. None was a later cleanup, so there was never a merged state in which the file described a codebase that did not exist. Our rule 10 makes this a requirement for the docs and the README too.
+2. **Print no number the code can change.** The first version said "use-intl in nine locales" and "every string in all nine locales". #137 took every "nine" out of the file when the docs started printing numbers from the code, because the file has no way to print a number and the number had nothing to do with the rule.
+3. **Write a temporary exception with its end.** When #318 introduced the `DataGrid`, rule 7 said: "tables use the one `DataGrid` with an `<entity>-columns.tsx` file (the tables not moved yet still use the older `DataTable`)." When #350 deleted the last `DataTable` the next day, the parenthesis went with it. An exception without an end becomes a permanent second pattern.
+4. **Keep the long version elsewhere.** The file is a summary that links to the conventions, and the conventions carry the reasons, the examples and the history. When a rule needs more than a clause of reasoning, the reasoning goes there.
+5. **Shrink a rule once a check holds it.** The rule keeps a line and the command; its explanation moves to the check’s error message, which the agent reads at the moment it matters.
+6. **Audit it.** Claude Code’s `/doctor prompt-audit` looks for "references to files or commands that don’t exist, and files that contradict each other". Better still, write a test, because an audit you run by hand is a rule you only tell.
+
+### Where ours is not true
+
+Writing this post was an audit, and it found drift. Our conventions page has its own list of "Rules without exceptions", shorter and grouped differently: it calls the modules rule a rule, where `AGENTS.md` puts it under "Where code goes", and it leaves out rules the file has, such as the server function middleware. Both lists say the same things in substance, and nothing checks that they keep doing so. Two lists with one title are a contradiction waiting to happen, and the fix is the same as for every other duplicate: one source, and the other a link.
+
+## How ours evolved
+
+The history of an instruction file is the best record of what agents get wrong in a codebase, because almost every line is a response to something. Ours has had three lives.
+
+| Date           | Change                                                                                                                           | Why                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 6 April        | The first `AGENTS.md`: a block written by the Next.js dev server and a block written by a tool that downloads dependency sources | Tools wrote it; nobody had decided what it should say                            |
+| 6 September    | Deleted in the migration from Next.js to TanStack Start                                                                          | The tool-written blocks described a framework the code no longer used            |
+| 13 November    | #122 restores it with six sections, beside a new conventions section of the docs in every language                               | The conventions existed only in the code and in review                           |
+| 14 November    | #133 makes the code follow the rules, and exempts generated files from the comment rule                                          | #122 had listed the places where the code broke its own rules                    |
+| 14 November    | #137 takes every "nine" out of the file                                                                                          | Numbers come from the code, and the file cannot print one                        |
+| 15 November    | #178 adds the moved permission, plugin and course access files to the human-review list                                          | A refactor had moved them out of the protected folders                           |
+| 16 November    | #204 adds the changelog entry to the definition of done                                                                          | Each pull request now gets its own entry, and the content check fails without it |
+| 20 November    | #253 adds the flow inventory; #256 adds linear history                                                                           | Untested user flows; docs that told agents to merge `main` into their branches   |
+| 21 November    | #269 adds the port range; #277 rewrites the definition of done                                                                   | Parallel test runs collided; the merge queue replaced local full runs            |
+| 22 November    | #316 adds the skills check to rule 12                                                                                            | The agent skills documented package versions that had moved                      |
+| 24–25 November | #371 to #384 delete `src/areas`, and the file says so                                                                            | The owner reversed the plug-in design                                            |
+| 25 November    | #396 allows a one-line link comment                                                                                              | The owner relaxed the comment ban for comments that point somewhere              |
+| 26 November    | #422 adds the German style guide and glossary next to the Polish ones                                                            | The owner rejected word-for-word translations                                    |
+
+Four lessons come out of the table, and none of them is specific to our stack.
+
+**Tool-written files are drafts.** Our first file was written by tools for their own purposes, and the Next.js block said of itself that it "is written and re-added by `next dev`". It was accurate for one framework version and described nothing about our code. Treat generated text, including an agent’s `/init` output, as a draft to cut. Anthropic says the same of its own generator: "From there the work is mostly removing lines."
+
+**Rules arrive with incidents and rarely leave.** Almost every row above is a response to a mistake. Few lines were ever removed for being obsolete, which matches the research: files grow "through frequent, small additions". Schedule removals: each time a check takes over a rule, shorten the rule in the same pull request.
+
+**The largest growth was in the least useful part.** The research says layout tours help least, and our layout section grew most. Not all of it is a tour, as the section above argues, but the parts that are cost every session something.
+
+**A file that is absent is also a decision.** For two months our repository had no `AGENTS.md` at all, while our own [readiness guide](/blog/ai-coding-agents-repository-readiness) recommended one. #122 restored it, in its own words, so that "it matches what the blog posts say about it". The cheapest instruction file is the one that exists.
+
+## What an AGENTS.md costs, and what it does not do
+
+It costs context in every session. The ETH Zurich study measured more than 20% higher inference cost; the efficiency study measured shorter runs. Both can be true at once: a file that tells the agent the test command saves the exploration it would have done, and a file that describes the directory tree pays for text the agent did not need.
+
+It costs maintenance. Our 48 changes in two weeks were each small, but each was a sentence someone had to write correctly, in a file that agents treat as truth.
+
+And it does not enforce anything. The file tells an agent what you want; the checks make a change fail when it does something else; a person holds the paths where a passing change can still be wrong. [Reviewing AI-generated code](/blog/reviewing-ai-generated-code) covers what that person looks for. An instruction file that tries to do the checks’ job gets long and is still ignored some of the time, and one that tries to do the reviewer’s job gives an agent confidence it has not earned.
+
+## An annotated template you can copy
+
+This template is generic: it uses npm, ESLint, Vitest and Playwright because they are the most common, and every line maps to other tools. Replace the placeholders, delete the sections you do not need, and keep the order: commands first, then done, then the rules, then the boundaries.
+
+```md
+# AGENTS.md
+
+Acme is a B2B invoicing SaaS: a Next.js app with a Postgres database through Prisma, Stripe billing and email through Postmark. The coding standard is docs/conventions/; read the page for the kind of code you are about to write. This file is the summary.
+
+## Commands
+
+npm ci
+npm run dev
+npm run check
+npm run test -- path/to/file.test.ts
+npm run test:coverage
+npm run build
+npx playwright test e2e/<spec>.spec.ts
+
+Run a single test file while you work, the whole suite before you push. Never run `npm run lint -- --fix` over the repository; fix the files you changed. Integration tests need the database from `docker compose up db`.
+
+## Definition of done
+
+`npm run check`, `npm run test:coverage` and `npm run build`, in that order, exit 0 on the branch you are about to push, then so do the Playwright specs your change touches. CI runs every spec on the pull request. The pull request is done when CI is green. Nothing else counts as done, including a summary that says it is.
+
+## Where code goes
+
+- `src/server/<entity>/`: one folder per database table, with its schema, validation and queries. Copy `src/server/invoice/`.
+- `src/app/`: routes that compose pages and load data; no queries written inline.
+- `src/components/<area>/`: one component per file, named after it. Copy `src/components/invoices/invoice-table.tsx`.
+- `src/legacy/` is still served, but new code never copies its patterns.
+
+## Rules
+
+1. No `any`, no `as` casts, no `@ts-ignore` or lint disable comments: fix the cause. `npm run check` fails on each.
+2. Validate every external input with the Zod schema next to its handler: request bodies, webhooks, environment variables.
+3. Statuses, roles and plan names are constants from `src/server/<entity>/constants.ts`, never string literals, in tests too.
+4. Money is an integer number of cents; never a float.
+5. Every behaviour change has a test; coverage stays at 100%, and `npm run test:coverage` fails below it.
+6. A change updates the docs and the README it makes wrong, in the same pull request.
+7. Commits follow Conventional Commits, `fix(billing): round VAT per line`, and carry no AI attribution.
+
+## Human review required
+
+Do not change these without a maintainer's written yes that names the paths:
+
+- `prisma/migrations/`: applied to production and irreversible.
+- `src/server/billing/` and `src/app/api/webhooks/`: money; a handler must stay idempotent.
+- `src/server/auth/`: sessions and permissions.
+- `.github/`, `eslint.config.js` and `vitest.config.ts`: the checks themselves.
+- `.env*` and anything that reads a secret.
+
+Never deploy, run a migration against production or change a secret; those are human steps.
+
+## Current library documentation
+
+Next.js and Prisma here are newer than most training data. Read `node_modules/next/dist/docs/` and the Prisma docs for the installed version before using an API.
+```
+
+### Annotations, section by section
+
+1. **The opening paragraph** names the product and the stack, because "a Next.js app" with its database and payment provider tells the agent which documentation applies. It points at the long-form conventions and calls itself a summary, so the agent knows there is more and where it is. Leave out the history of the company and the architecture diagram.
+2. **Commands come first** and are runnable as written, including the single-file test the agent will run most. The paragraph after them holds what the commands do not say: the command never to run with its reason, and the service a test needs. If your agents share a machine, this is where ports and shared resources go.
+3. **The definition of done** lists commands in order and ends with the sentence about summaries. If CI runs more than the agent does, say both, as ours does. If done includes a merge queue or a deploy step only a person may take, say who takes it.
+4. **Where code goes** has three kinds of lines, and only three: a rule with an example to copy, a rule about what each layer may do, and a warning about the pattern not to copy. Every bullet is a decision; none is a tour. When a bullet can become a test, make it one and add "and the test fails when…" to the bullet.
+5. **The rules** are numbered so that a review comment, a brief and a commit can cite "rule 4". Each says what to do and, where a check holds it, which command fails. Rule 4 is the kind of domain rule nobody can infer from the code and every payment bug teaches; your codebase has its own, and they are worth more than any style rule.
+6. **Human review required** names paths, not topics, and gives each its reason. It includes the files that define the checks, and the last sentence names the actions that are a person’s alone. Paste this section word for word into every brief you give an agent.
+7. **Current library documentation** is for versions newer than the model’s training data. Point at the installed documentation rather than pasting it; it changes with every upgrade.
+
+Two small files complete it. If anyone on the team uses Claude Code and might add a `CLAUDE.md`, commit one now whose only line imports the shared file, so the native support cannot be switched off by accident:
+
+```md
+@AGENTS.md
+```
+
+And give the file a test, so it cannot name a command that does not exist. This one, for Vitest, fails when the instruction file runs an npm script that `package.json` does not define:
+
+```ts
+import { readFileSync } from "node:fs"
+import { expect, it } from "vitest"
+import { z } from "zod"
+
+const agents = readFileSync("AGENTS.md", "utf8")
+const { scripts } = z.object({ scripts: z.record(z.string(), z.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+
+it("names only npm scripts that package.json defines", () => {
+  const named = [...agents.matchAll(/npm run ([\w:-]+)/g)].map(([, script]) => script)
+
+  expect(named.filter((script) => !(script in scripts))).toEqual([])
+})
+```
+
+Extend it the same way for paths: collect every backticked path in the human-review list and fail when one matches no file, so a refactor that moves sensitive code cannot leave the list pointing at nothing.
+
+## Related reading
+
+<Cards>
+
+<Card title="Guardrails, Not Prompts: How We Keep AI-Written Code Shippable" href="/blog/ai-coding-agent-guardrails">
+  The first post in this series: which rules belong in checks, how to turn a style rule into one, and how to back a human-review list with a
+  second key.
+</Card>
+
+<Card title="Lessons From Running a Team of AI Coding Agents on One Codebase" href="/blog/running-ai-coding-agents-in-parallel">
+  The incidents behind our port range and our definition of done: worktrees, shared test servers, one merge queue and briefing an agent.
+</Card>
+
+<Card title="How to Review AI-Generated Code: What Tests Cannot Catch" href="/blog/reviewing-ai-generated-code">
+  What a person checks after the instruction file and the checks have done their part, human-review paths in the diff included.
+</Card>
+
+<Card title="Documentation Drift: Every Number on Our Site Comes From Code" href="/blog/documentation-drift-numbers-from-code">
+  Why our instruction file says "every locale" instead of a number, and how the docs print the numbers it leaves out.
+</Card>
+
+<Card title="AI Coding Agents for SaaS in 2026: Why the Repository Decides" href="/blog/ai-coding-agents-repository-readiness">
+  Time to No and the twenty-point scorecard, with the short AGENTS.md sample that this post expands.
+</Card>
+
+</Cards>
+
+<Callout title="Read the real file">
+
+Our `AGENTS.md` and the [conventions](/docs/conventions) it summarises are in saasyland.com’s public source, in every language, and the checks that hold its rules are next to them. Projects that the CLI generates get an `AGENTS.md` of their own, written for the stack you choose: pick it in the [configurator](/#cli), then [see what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
+
+</Callout>
+
+## Frequently asked questions
+
+<PostFaq entries={frontmatter.faq} />
+
+### Sources
+
+- The format: [agents.md](https://agents.md), and the Linux Foundation’s [announcement of the Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) (9 December 2025)
+- Claude Code: [How Claude remembers your project](https://code.claude.com/docs/en/memory), including its AGENTS.md section, and [Best practices](https://code.claude.com/docs/en/best-practices); Anthropic’s [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+- Codex: [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), which developers.openai.com/codex/guides/agents-md redirected to on 1 December 2026
+- Cursor: [Rules](https://cursor.com/docs/context/rules), which on 1 December 2026 redirected to the same documentation at docs.grok.com
+- GitHub: [Adding repository custom instructions for GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions), [Support for different types of custom instructions](https://docs.github.com/en/copilot/reference/custom-instructions-support) and Matt Nigh, [How to write a great agents.md: Lessons from over 2,500 repositories](https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/) (November 2025)
+- Gemini CLI: [Provide context with GEMINI.md files](https://geminicli.com/docs/cli/gemini-md/); Zed: [AI rules](https://zed.dev/docs/ai/instructions); Devin: [AGENTS.md](https://docs.devin.ai/desktop/cascade/agents-md); Junie: [Guidelines and memory](https://junie.jetbrains.com/docs/guidelines-and-memory.html); Amp: [AGENTS.md](https://ampcode.com/docs/customize/agents-md); Kiro: [Steering](https://kiro.dev/docs/steering/)
+- Research: Gloaguen and others, [Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?](https://arxiv.org/abs/2602.11988) (February 2026, revised September 2026); Lulla and others, [On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents](https://arxiv.org/abs/2601.20404) (January 2026); Chatlatanagulchai and others, [Agent READMEs: An Empirical Study of Context Files for Agentic Coding](https://arxiv.org/abs/2511.12884) (November 2025)
+- SaaSy Land: [`AGENTS.md`](https://github.com/saasyland/saasyland.com/blob/main/AGENTS.md) and [its history](https://github.com/saasyland/saasyland.com/commits/main/AGENTS.md), the [Conventions](/docs/conventions), the CLI’s [release notes](/docs/cli/releases), and pull requests [#122](https://github.com/saasyland/saasyland.com/pull/122), [#133](https://github.com/saasyland/saasyland.com/pull/133), [#137](https://github.com/saasyland/saasyland.com/pull/137), [#178](https://github.com/saasyland/saasyland.com/pull/178), [#204](https://github.com/saasyland/saasyland.com/pull/204), [#256](https://github.com/saasyland/saasyland.com/pull/256), [#269](https://github.com/saasyland/saasyland.com/pull/269), [#277](https://github.com/saasyland/saasyland.com/pull/277), [#318](https://github.com/saasyland/saasyland.com/pull/318), [#350](https://github.com/saasyland/saasyland.com/pull/350), [#376](https://github.com/saasyland/saasyland.com/pull/376), [#378](https://github.com/saasyland/saasyland.com/pull/378) and [#396](https://github.com/saasyland/saasyland.com/pull/396)
+
+_Written by Piotr J. Borowiecki, who runs saasyland.com and the agents that work on it. The tools’ documentation and the research were read on 1 December 2026 and may have changed since; the links go to the source. If anything here is out of date or wrong, tell me and I will correct it._

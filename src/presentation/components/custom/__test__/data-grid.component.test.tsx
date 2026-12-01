@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
+import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -42,19 +43,10 @@ const VISIBLE_COLUMNS = 5
 
 const PINNED_COLUMNS = 2
 
+const GRID_HEIGHT = 480
+
 const reportGridWidth = (width: number): void => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    vi.fn(function resizeObserver(
-      this: Pick<ResizeObserver, "disconnect" | "observe">,
-      report: (entries: readonly { readonly contentRect: { readonly width: number } }[]) => void,
-    ) {
-      this.disconnect = vi.fn<() => void>()
-      this.observe = vi.fn<(target: Element) => void>(() => {
-        report([{ contentRect: { width } }])
-      })
-    }),
-  )
+  reportElementSize({ height: GRID_HEIGHT, width })
 }
 
 const pinnedCells = (): string[] =>

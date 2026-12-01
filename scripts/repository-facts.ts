@@ -46,11 +46,13 @@ const CLI_CONTRACT_PACKAGE = "@saasyland/stack"
 const JOURNEY_SPEC = "journey.spec.ts"
 const GLOBAL_STYLESHEET = "src/presentation/styles/globals.css"
 const STATIC_HEADERS = "public/_headers"
+const AGENTS_FILE = "AGENTS.md"
 const PIXELS_PER_REM = 16
 const MODULES_PATH = "src/modules"
 const SERVER_FUNCTION = "createServerFn"
 
 const BUN_PACKAGE_MANAGER = /^bun@(?<version>\S+)$/u
+const WHITESPACE = /\s+/u
 const WORKFLOW_CRON = /cron:\s*"(?<schedule>[^"]+)"/u
 const ASSET_MAX_AGE = /^\/assets\/\*\n\s+Cache-Control:[^\n]*\bmax-age=(?<seconds>\d+)/mu
 const SHARD_MATRIX = /^ +shard: \[(?<shards>[\d, ]+)\]$/mu
@@ -139,6 +141,16 @@ const readShards = (path: string): number => {
   const workflow = readFileSync(path, "utf8")
 
   return shardsMatchSchema.parse(SHARD_MATRIX.exec(workflow)?.groups).shards.split(",").length
+}
+
+const readAgentsFile = () => {
+  const source = readFileSync(AGENTS_FILE, "utf8")
+
+  return {
+    agentsFileBytes: Buffer.byteLength(source),
+    agentsFileLines: source.trimEnd().split("\n").length,
+    agentsFileWords: source.trim().split(WHITESPACE).length,
+  }
 }
 
 const readAssetCacheDays = (): number =>
@@ -303,6 +315,7 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
   const smallText = readSmallText()
 
   return {
+    ...readAgentsFile(),
     assetCacheDays: readAssetCacheDays(),
     authIntegrationPath: AUTH_INTEGRATION_PATH,
     buildYear: new Date().getUTCFullYear(),

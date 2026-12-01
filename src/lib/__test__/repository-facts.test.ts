@@ -90,6 +90,16 @@ describe("collectRepositoryFacts", () => {
     })
   })
 
+  it("measures AGENTS.md as wc does, so the blog prints the size of the file agents read", () => {
+    const source = readFileSync("AGENTS.md", "utf8")
+
+    expect(collectRepositoryFacts(configWith(), [])).toMatchObject({
+      agentsFileBytes: new TextEncoder().encode(source).length,
+      agentsFileLines: source.match(/\n/gu)?.length,
+      agentsFileWords: source.match(/\S+/gu)?.length,
+    })
+  })
+
   it("counts the browser tests that Playwright lists", () => {
     const tests = [
       { skipped: false, spec: "a.spec.ts", title: "one" },

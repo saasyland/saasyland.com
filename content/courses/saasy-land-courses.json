@@ -50,7 +50,7 @@
                 "ja-JP": "saasylandをインストールし、端末とCIでライセンスを有効化して、有効化枠を管理します。",
                 "pl-PL": "Zainstaluj saasyland, aktywuj licencję na urządzeniu i w CI oraz zarządzaj miejscami aktywacji.",
                 "pt-BR": "Instale a CLI saasyland, ative sua licença em uma máquina e na CI e gerencie as máquinas em uso.",
-                "uk-UA": "Встановіть saasyland, активуйте ліцензію на своєму пристрої та в CI і керуйте місцями активації."
+                "uk-UA": "Встановіть saasyland, активуйте ліцензію на пристрої та в CI і керуйте місцями активації."
               },
               "title": {
                 "de-DE": "Die CLI installieren und deine Lizenz aktivieren",
@@ -2207,7 +2207,7 @@
         "de-DE": "Entwickeln mit KI-Coding-Agenten",
         "en-US": "Building with AI coding agents",
         "es-ES": "Programar con agentes de IA",
-        "fr-FR": "Développer avec des agents de programmation IA",
+        "fr-FR": "Développer avec des agents IA",
         "it-IT": "Sviluppare con gli agenti di programmazione AI",
         "ja-JP": "AIコーディングエージェントで開発する",
         "pl-PL": "Programowanie z agentami AI",

@@ -208,7 +208,7 @@ function CourseLayer({ course, offerTier }: TourProps) {
           style={{
             display: "grid",
             gap: 40,
-            gridTemplateColumns: "1fr 270px",
+            gridTemplateColumns: "minmax(0, 1fr) 270px",
             padding: `${COURSE_PADDING}px 64px`,
             translate: `0px ${scroll.toFixed(2)}px`,
           }}
@@ -218,7 +218,9 @@ function CourseLayer({ course, offerTier }: TourProps) {
             <div style={{ marginTop: 28 }}>
               <AccentLabel>{t(`kinds.${course.kind}`)}</AccentLabel>
             </div>
-            <div style={{ fontFamily: SANS, fontSize: 50, fontWeight: 600, letterSpacing: "-0.035em", marginTop: 14 }}>{course.title}</div>
+            <div style={{ fontFamily: SANS, fontSize: 50, fontWeight: 600, letterSpacing: "-0.035em", marginTop: 14, textWrap: "balance" }}>
+              {course.title}
+            </div>
             <div style={{ color: THEME.mutedForeground, fontFamily: SANS, fontSize: 17, marginTop: 12 }}>{course.summary}</div>
             <div style={{ display: "flex", marginTop: 28 }}>
               <PrimaryButton focus={0} press={0}>
@@ -303,7 +305,7 @@ function LessonLayer({ course, offerTier }: TourProps) {
       }}
     >
       <View>
-        <div style={{ display: "grid", gap: 32, gridTemplateColumns: "1fr 250px", padding: "34px 48px" }}>
+        <div style={{ display: "grid", gap: 32, gridTemplateColumns: "minmax(0, 1fr) 250px", padding: "34px 48px" }}>
           <div>
             <div style={{ aspectRatio: "16 / 9", position: "relative" }}>
               <div style={{ inset: 0, opacity: 1 - locked, position: "absolute" }}>

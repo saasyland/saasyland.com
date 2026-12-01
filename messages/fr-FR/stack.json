@@ -131,10 +131,5 @@
       "realtime": "Temps réel"
     },
     "note": "Une boutique et un cours par abonnement ont besoin d’un prestataire de facturation. L’éditeur visuel de publication a besoin de contenu MDX, et le temps réel, de la connexion."
-  },
-  "answer": "{question} : {option}",
-  "schedules": {
-    "pull-requests": "À chaque pull request",
-    "nightly": "Chaque nuit"
   }
 }

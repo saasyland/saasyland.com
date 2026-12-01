@@ -131,10 +131,5 @@
       "realtime": "Echtzeit"
     },
     "note": "Ein Shop und ein Abonnementkurs brauchen einen Abrechnungsanbieter. Der visuelle Editor für Beiträge braucht MDX-Inhalte, Echtzeit die Anmeldung."
-  },
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "Bei jedem Pull-Request",
-    "nightly": "Jede Nacht"
   }
 }

@@ -131,10 +131,5 @@
       "realtime": "Tempo real"
     },
     "note": "Uma loja e um curso por assinatura precisam de um provedor de cobrança. O editor visual de posts precisa de conteúdo MDX, e o tempo real, de login."
-  },
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "Em cada pull request",
-    "nightly": "Toda noite"
   }
 }

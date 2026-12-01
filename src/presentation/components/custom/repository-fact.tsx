@@ -571,7 +571,7 @@ const LabelValue = ({ label, values }: Label): JSX.Element => {
 const ScheduleValue = ({ schedule }: Schedule): JSX.Element => {
   const t = useTranslations("stack")
 
-  return <>{t(`schedules.${schedule}`)}</>
+  return <>{t(`repository-facts.schedules.${schedule}`)}</>
 }
 
 const answersByQuestion = (answers: readonly Stack["answer"][]): readonly (readonly [string, readonly string[]])[] =>
@@ -587,7 +587,7 @@ const AnswersValue = ({ answers }: Answers): JSX.Element => {
     <>
       {format.list(
         answersByQuestion(answers).map(([choiceId, optionIds]) =>
-          t("answer", {
+          t("repository-facts.answer", {
             option: format.list(optionIds.map((optionId) => t(`${choiceId}.options.${optionId}`))),
             question: t(`${choiceId}.label`),
           }),

@@ -35,7 +35,7 @@ const translator = (locale: SupportedLocale) => createTranslator<Messages>({ loc
 const answerOf = (locale: SupportedLocale, choiceId: string, optionId: string): string => {
   const t = translator(locale)
 
-  return t("stack.answer", { option: t(`stack.${choiceId}.options.${optionId}`), question: t(`stack.${choiceId}.label`) })
+  return t("stack.repository-facts.answer", { option: t(`stack.${choiceId}.options.${optionId}`), question: t(`stack.${choiceId}.label`) })
 }
 
 const englishAnswer = (choiceId: string, optionId: string): string => answerOf("en-US", choiceId, optionId)
@@ -201,7 +201,10 @@ describe("the roadmap tables", () => {
     )
 
     const clouds = [t("stack.deployment.options.cloudflare"), t("stack.deployment.options.vercel")]
-    const denoRuledOutBy = t("stack.answer", { option: new Intl.ListFormat("en-US").format(clouds), question: t("stack.deployment.label") })
+    const denoRuledOutBy = t("stack.repository-facts.answer", {
+      option: new Intl.ListFormat("en-US").format(clouds),
+      question: t("stack.deployment.label"),
+    })
     const rows = groupedRows()
     expect(rows).toContainEqual([
       t("stack.orm.options.prisma"),
@@ -232,7 +235,7 @@ describe("the roadmap tables", () => {
     const stacks = Object.values(TESTED_STACKS)
     const schedules = [...new Set(stacks.map(({ schedule }) => schedule))]
     expect(screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
-      schedules.map((schedule) => t(`stack.schedules.${schedule}`)),
+      schedules.map((schedule) => t(`stack.repository-facts.schedules.${schedule}`)),
     )
     expect(groupedRows().map(([id]) => id)).toStrictEqual(
       schedules.flatMap((schedule) => stacks.filter((stack) => stack.schedule === schedule).map(({ id }) => id)),

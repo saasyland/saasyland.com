@@ -131,10 +131,5 @@
       "realtime": "Czas rzeczywisty"
     },
     "note": "Sklep i kurs w subskrypcji wymagają operatora płatności, wizualny edytor wpisów – treści MDX, a czas rzeczywisty – logowania."
-  },
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "Przy każdym pull requeście",
-    "nightly": "Co noc"
   }
 }

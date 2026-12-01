@@ -131,10 +131,5 @@
       "realtime": "Realtime"
     },
     "note": "A store and a subscription course need a billing provider, the visual post editor needs MDX content, and realtime needs sign-in."
-  },
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "On every pull request",
-    "nightly": "Every night"
   }
 }

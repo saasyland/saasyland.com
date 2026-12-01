@@ -131,10 +131,5 @@
       "realtime": "Tempo reale"
     },
     "note": "Un negozio e un corso in abbonamento richiedono un fornitore di fatturazione. L’editor visuale per i contenuti richiede contenuti MDX, il tempo reale l’accesso."
-  },
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "A ogni pull request",
-    "nightly": "Ogni notte"
   }
 }

@@ -42,7 +42,7 @@ bun run build:test
 bun run test:e2e:pr
 ```
 
-`check` とテストは Cloudflare と TanStack Start のビルドを行わずに実行されるため、ビルドが壊れていても成功することがあります。実際、1 回のアップグレードでそれが 2 度起きました。新しい `@polar-sh/sdk` がバンドルできなかったことと、TanStack Start のリリースで、`optimize-prerendered-html.ts` が書き換える `modulepreload` のマークアップが変わったことです。どちらも `build:test` でしか表面化しませんでした。ビルドの後、`find dist/server -name '*.map'` は何も出力してはいけません。`wrangler.jsonc` に `upload_source_maps: false` があるのは、ソースマップを含めた Worker が、Cloudflare がアップロードで受け付けるサイズを超えてしまうためです（[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照）。
+`check` とテストは Cloudflare と TanStack Start のビルドを行わずに実行されるため、ビルドが壊れていても成功することがあります。実際、1 回のアップグレードでそれが 2 度起きました。新しい `@polar-sh/sdk` がバンドルできなかったことと、TanStack Start のリリースで、当時ビルドスクリプトが書き換えていた `modulepreload` のマークアップが変わったことです。どちらも `build:test` でしか表面化しませんでした。ビルドの後、`find dist/server -name '*.map'` は何も出力してはいけません。`wrangler.jsonc` に `upload_source_maps: false` があるのは、ソースマップを含めた Worker が、Cloudflare がアップロードで受け付けるサイズを超えてしまうためです（[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照）。
 
 破壊的変更を避けるためにパッケージを古いリリースに固定してはいけません。また、ライブラリのバグを回避するコードをアプリケーションに追加してはいけません。
 

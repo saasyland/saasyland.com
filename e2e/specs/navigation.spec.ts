@@ -11,12 +11,15 @@ import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
 import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/idle-preload"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "../../src/lib/module-preloads"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "../pages/base-page"
 
 const CLIENT_SCRIPT = /\/assets\/[\w.-]+\.js$/u
+const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
+const ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="(?<entry>[^"]+)")[^>]*>/u
 const SERVER_FUNCTION = "**/_serverFn/**"
 const MOBILE_VIEWPORT = { height: 844, width: 390 }
 const WIDEST_VIEWPORT = { height: 1440, width: 2560 }
@@ -640,6 +643,20 @@ test.describe("the header's pages", () => {
       await page.waitForLoadState("networkidle")
 
       expect(requests).toEqual([])
+    })
+  }
+})
+
+test.describe("script hints", () => {
+  for (const path of [...PUBLIC_PAGES, ROUTES.AUTH.SIGN_IN]) {
+    test(`${path} hints its entry script alone, at low priority`, async ({ request }) => {
+      const html = await (await request.get(path)).text()
+      const entry = ENTRY_SCRIPT.exec(html)?.groups?.["entry"]
+      const hints = Array.from(html.matchAll(MODULE_PRELOAD_TAG), ([tag]) => tag)
+
+      expect(hints).toHaveLength(1)
+      expect(hints[0]).toContain(` href="${String(entry)}"`)
+      expect(hints[0]?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
     })
   }
 })

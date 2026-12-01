@@ -1,0 +1,39 @@
+import type { Manifest, RouterManagedTag } from "@tanstack/react-router"
+import * as zod from "zod"
+
+export const MODULE_PRELOAD = "modulepreload"
+
+export const ENTRY_PRELOAD_PRIORITY = "low"
+
+const modulePreloadSchema = zod.object({ href: zod.string(), rel: zod.literal(MODULE_PRELOAD) })
+
+const scriptSourceSchema = zod.object({ src: zod.string() })
+
+const entryScriptsOf = (manifest: Manifest | undefined): Set<string> =>
+  new Set(
+    Object.values(manifest?.routes ?? {})
+      .flatMap((route) => route.scripts ?? [])
+      .flatMap(({ attrs }) => {
+        const script = scriptSourceSchema.safeParse(attrs)
+
+        return script.success ? [script.data.src] : []
+      }),
+  )
+
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}

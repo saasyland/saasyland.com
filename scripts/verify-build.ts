@@ -12,7 +12,9 @@ import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { CLIENT_DIR } from "./prerendered-pages.ts"
+import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
+
+import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
 import { scriptArguments } from "./run-command.ts"
 import { readWranglerEnvironment } from "./wrangler-config.ts"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
@@ -28,6 +30,8 @@ const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 const CLIENT_ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="\/(?<entry>assets\/[^"]+)")[^>]*>/u
+const MODULE_PRELOAD_HINT = new RegExp(`<link\\b(?=[^>]*\\brel="${MODULE_PRELOAD}")[^>]*>`, "gu")
+const ENTRY_HINT_PRIORITY = new RegExp(`\\bfetchpriority="${ENTRY_PRELOAD_PRIORITY}"`, "iu")
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
@@ -127,6 +131,20 @@ for (const route of REQUEST_RENDERED_ROUTES) {
   if (prerendered.length > 0) {
     throw new Error(`Unexpected prerendered page under ${route}, which the Worker renders on each request: ${prerendered.join(", ")}`)
   }
+}
+
+const pagesWithDependencyHints = listPrerenderedPages().filter((page) => {
+  const html = readFileSync(join(CLIENT_DIR, page), "utf8")
+  const entry = CLIENT_ENTRY_SCRIPT.exec(html)?.groups?.["entry"]
+  const hints = [...html.matchAll(MODULE_PRELOAD_HINT)].map(([tag]) => tag)
+
+  return hints.length !== 1 || !hints.every((hint) => hint.includes(` href="/${String(entry)}"`) && ENTRY_HINT_PRIORITY.test(hint))
+})
+
+if (pagesWithDependencyHints.length > 0) {
+  throw new Error(
+    `Prerendered pages must carry one modulepreload hint, for their entry script at low priority: ${pagesWithDependencyHints.join(", ")}`,
+  )
 }
 
 for (const { directory, route } of CONTENT_ROUTES) {
@@ -306,5 +324,5 @@ const serverBytes = bytesOf(serverChunks)
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(
-  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, and one docs search index per locale with every docs page of that locale.\n`,
+  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content, and one docs search index per locale with every docs page of that locale.\n`,
 )

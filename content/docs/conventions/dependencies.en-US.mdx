@@ -42,7 +42,7 @@ bun run build:test
 bun run test:e2e:pr
 ```
 
-`check` and the tests run without the Cloudflare and TanStack Start build, so they can pass while the build is broken. That happened twice in one upgrade: a new `@polar-sh/sdk` could not be bundled, and a TanStack Start release changed the `modulepreload` markup that `optimize-prerendered-html.ts` rewrites. Both surfaced only in `build:test`. After a build, `find dist/server -name '*.map'` must print nothing; `upload_source_maps: false` in `wrangler.jsonc` exists because the Worker with its source maps is larger than Cloudflare accepts for an upload (see [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
+`check` and the tests run without the Cloudflare and TanStack Start build, so they can pass while the build is broken. That happened twice in one upgrade: a new `@polar-sh/sdk` could not be bundled, and a TanStack Start release changed the `modulepreload` markup that a build script rewrote at the time. Both surfaced only in `build:test`. After a build, `find dist/server -name '*.map'` must print nothing; `upload_source_maps: false` in `wrangler.jsonc` exists because the Worker with its source maps is larger than Cloudflare accepts for an upload (see [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
 
 Never pin a package back to an older release to avoid a breaking change, and never add code to the application that works around a library bug.
 

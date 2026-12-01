@@ -1,0 +1,1 @@
+- Changed: the browser test jobs refresh the runner's package index before Playwright installs its browser's system packages, so a stale or empty index fails that step with apt's own error instead of a missing package. See [CI/CD](/docs/tooling/ci-cd).

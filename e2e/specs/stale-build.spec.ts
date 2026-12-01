@@ -24,16 +24,28 @@ const WAITING_FOR_VISITOR_KEY = "__e2eWaitingForVisitor"
 
 const markWaitingForVisitor = (key: string): void => {
   let leaving = false
+  const waiting = Promise.withResolvers<void>()
+  Reflect.set(globalThis, key, waiting.promise)
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
   })
   const listen = EventTarget.prototype.addEventListener
   EventTarget.prototype.addEventListener = function (this: EventTarget, ...listener: Parameters<EventTarget["addEventListener"]>) {
     if (leaving && this === globalThis && listener[0] === "pageshow") {
-      Reflect.set(globalThis, key, true)
+      waiting.resolve()
     }
     Reflect.apply(listen, this, listener)
   }
+}
+
+const waitUntilWaitingForVisitor = async (page: Page): Promise<void> => {
+  await page.evaluate(async (key) => {
+    const waiting: unknown = Reflect.get(globalThis, key)
+    if (!(waiting instanceof Promise)) {
+      throw new TypeError(`${key} holds no promise`)
+    }
+    await waiting
+  }, WAITING_FOR_VISITOR_KEY)
 }
 
 const isDocument = (request: Request, pathname: string): boolean =>
@@ -148,7 +160,7 @@ test.describe("a visitor leaving a page", () => {
 
     await appPage.leaveWhileLoading(await code.promise, ROUTES.PRIVACY, async () => {
       await page.unroute(LESSON_CODE)
-      await page.waitForFunction((key) => Reflect.get(globalThis, key) === true, WAITING_FOR_VISITOR_KEY)
+      await waitUntilWaitingForVisitor(page)
       await page.evaluate(() => {
         globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
       })

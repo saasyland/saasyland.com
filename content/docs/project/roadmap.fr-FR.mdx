@@ -4,13 +4,14 @@ description: "Ce sur quoi SaaSy Land travaille, ce qui vient ensuite et ce qui a
 metaDescription: "Ce sur quoi SaaSy Land travaille, ce qui vient ensuite et ce qui arrive pour la CLI, les offres, l’application, les cours et la documentation."
 ---
 
-Rien sur cette page n’a de date. Chaque liste suit l’ordre de construction : un élément attend en général ceux qui le précèdent. Les tableaux sont affichés à partir du code, si bien qu’une option, une fonctionnalité d’une offre ou un parcours change ici dans le même commit que dans le produit. Quand un élément est livré, il quitte cette page et apparaît dans le [journal des modifications](/docs/project/changelog) ou dans les [notes de version de la CLI](/docs/cli/releases).
+Hormis le lancement, rien sur cette page n’a de date. Chaque liste suit l’ordre de construction : un élément attend en général ceux qui le précèdent. Les tableaux sont affichés à partir du code, si bien qu’une option, une fonctionnalité d’une offre ou un parcours change ici dans le même commit que dans le produit. Quand un élément est livré, il quitte cette page et apparaît dans le [journal des modifications](/docs/project/changelog) ou dans les [notes de version de la CLI](/docs/cli/releases).
 
 ## En cours
 
 - La prochaine bêta de la CLI, avec la facturation avec Polar et l’e-mail avec Plunk, déjà construits tous les deux, ainsi que des README et une documentation de version corrigés. La facturation avec Polar génère le paiement de n’importe quel produit, des webhooks qui copient les commandes et les abonnements, le portail client et les pages de facturation, à partir de la facturation sur laquelle tourne ce site. Le configurateur et les tableaux ci-dessous lisent la version publiée : ils affichent donc ces deux options comme « À venir » jusqu’à sa sortie.
 - La facturation avec Stripe, et l’auto-hébergement avec Docker, dans la CLI.
-- Des tests de captures d’écran qui comparent la page d’accueil, un article de blog, une page de documentation et les deux espaces de travail à des captures approuvées, en largeur ordinateur et téléphone, pour qu’un changement de mise en page fasse échouer la vérification dans le navigateur.
+- La publication de la prochaine bêta sur npm en version 0.1.0-beta.6, avec ses [notes de version](/docs/cli/releases).
+- Le lancement du 9 décembre 2026.
 
 ## Ensuite
 
@@ -75,14 +76,13 @@ Listes d’attente et enregistrements :
 3. Émettre des remboursements depuis la page de la commande, qui affiche déjà les remboursements enregistrés dans Polar ; un e-mail à l’acheteur quand une licence est remboursée ou révoquée ; et les litiges de paiement sur la page de la commande, avec leur issue appliquée à la licence.
 4. Passer à une offre inférieure depuis la page de la licence. Aujourd’hui, cela se fait par e-mail au support.
 5. Une mesure de l’entonnoir d’inscription et de paiement respectueuse de la vie privée, et un écran d’analytique avec les pages vues, les visiteurs, la rétention et l’attrition.
-6. L’activation ou la désactivation de la newsletter dans l’espace client.
-7. Les permissions : un rôle de rédacteur, des menus filtrés selon les permissions et un éditeur de rôles.
-8. Les organisations et les équipes, puis les places d’équipe d’Agency.
-9. Un journal d’audit des bannissements, des suppressions et des emprunts d’identité.
-10. La modification du blog depuis l’administration, dans un éditeur visuel qui commite dans Git via une pull request ; puis la modification de la documentation.
-11. La page d’accueil construite à partir d’un registre de sections, puis le concepteur visuel de pages, une page de tarifs, une bibliothèque de sections et des pages de campagne.
-12. L’ouverture du programme d’affiliation.
-13. Apple Pay et Google Pay dans le checkout intégré, que Polar doit activer pour les checkouts intégrés.
+6. Les permissions : un rôle de rédacteur, des menus filtrés selon les permissions et un éditeur de rôles.
+7. Les organisations et les équipes, puis les places d’équipe d’Agency.
+8. Un journal d’audit des bannissements, des suppressions et des emprunts d’identité.
+9. La modification du blog depuis l’administration, dans un éditeur visuel qui commite dans Git via une pull request ; puis la modification de la documentation.
+10. La page d’accueil construite à partir d’un registre de sections, puis le concepteur visuel de pages, une page de tarifs, une bibliothèque de sections et des pages de campagne.
+11. L’ouverture du programme d’affiliation.
+12. Apple Pay et Google Pay dans le checkout intégré, que Polar doit activer pour les checkouts intégrés.
 
 Plus tard :
 
@@ -101,18 +101,18 @@ Plus tard :
 - La série sur l’ingénierie IA continue avec un article de plus.
 - Chaque chiffre sur SaaSy Land dans les articles affiché à partir du code, avec des garde-fous contre les extraits de code sans titre, les lignes « Dernière mise à jour » et les statuts saisis à la main.
 - Les décomptes de fonctionnalités de la page d’accueil affichés à partir de ce que contient un projet généré, à côté des décomptes de ce dépôt.
-- De plus petites corrections dans quelques chaînes de messages.
 - Un README plus court, avec une capture d’écran à jour et des badges générés à partir du code.
-- Une relecture de chaque traduction pour une qualité native, avec un guide de style et un glossaire par langue, l’allemand en premier. Le polonais est terminé.
+- Un guide de style et un glossaire pour l’espagnol, le français, l’italien, le japonais, le portugais et l’ukrainien, comme ceux de l’[allemand](/docs/conventions/german-style) et du [polonais](/docs/conventions/polish-style), pour que la vérification du glossaire couvre aussi ces langues.
+- Une relecture pour une qualité native du reste de la documentation dans ces langues, comme celle qu’ont déjà eue les sections Premiers pas, CLI et Fonctionnalités, ainsi que des questions et des options du configurateur en espagnol, en italien, en japonais et en portugais.
 
 ## Qualité et ingénierie
 
-- La suite de parcours client nocturne, qui réussit déjà contre le site de preview et la sandbox de Polar, étendue pour générer un projet avec la CLI, le construire et exécuter ses tests avec chaque gestionnaire de paquets.
+- La suite de parcours client nocturne au vert à chaque exécution contre le site de preview et la sandbox de Polar, puis étendue pour générer un projet avec la CLI, le construire et exécuter ses tests avec chaque gestionnaire de paquets.
 - Un test dans le navigateur pour chaque parcours listé plus bas comme manquant, et pour les parcours encore à construire à mesure que leurs fonctionnalités sont livrées.
 - Des tests de mutation sur le code des licences, des paiements et des accès, et la couverture de code dans le navigateur de la suite Playwright.
 - Des règles de lint pour les assertions non nulles et les blocs `catch` vides, et des garde-fous pour les agents de codage : un registre des règles avec leurs vérifications, des skills du dépôt générées à partir des conventions avec un contrôle de dérive, et des hooks versionnés dans le dépôt.
 - Une règle de lint sur les frontières entre modules dans les projets générés, et des projets générés construits chaque nuit sur les dernières dépendances.
-- Performance : les sections les plus lentes de la console d’administration, de la page des produits et de la page de facturation diffusées en continu dans leurs squelettes, les pages de cours mises en cache en périphérie pour les visiteurs non connectés, un test A/B de la suppression des indications modulepreload, Server-Timing sur le Worker, et les activations de licence diffusées en continu vers la page.
+- Performance : les pages de cours mises en cache en périphérie pour les visiteurs non connectés, Server-Timing sur le Worker, et les activations de licence diffusées en continu vers la page.
 - Des dépendances maintenues sur leurs dernières versions, chaque patch étant retiré dès que son correctif sort en amont.
 - Les anciennes issues de la précédente base de code Next.js fermées avec une note.
 
@@ -132,10 +132,10 @@ Partiel aujourd’hui :
 - Les remboursements s’affichent sur la page de la commande ; on les émet depuis le tableau de bord de Polar.
 - Le passage à une offre inférieure se fait par e-mail.
 - Les vidéos des leçons sont encodées après le téléversement sur une machine équipée de FFmpeg, et les sous-titres s’ajoutent en ligne de commande.
-- Les abonnés ne peuvent pas activer ou désactiver la newsletter depuis l’espace client ; ils la quittent par le lien de désinscription de chaque numéro.
 - Chaque leçon de cours affiche « Enregistrement en cours ».
 - Chaque commande de la CLI qui a besoin de la licence la vérifie en ligne ; il n’y a pas de mode hors ligne.
 - Le programme d’affiliation n’est pas encore ouvert ; la page Affiliation invite les partenaires à nous écrire.
+- La suite de parcours client nocturne a réussi quand on l’a lancée à la main, mais pas encore à chaque exécution planifiée.
 - `updates.yml` cherche les mises à jour des dépendances selon le planning <RepositoryFact name="updatesSchedule" /> en UTC. Entre deux exécutions, quelques paquets ont du retard sur leur dernière version, et un paquet patché reste épinglé jusqu’à ce que son correctif sorte en amont.
 
 Les contributions sont les bienvenues via les issues et les pull requests GitHub.

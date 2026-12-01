@@ -3,13 +3,14 @@ title: "Plan rozwoju"
 description: "Nad czym trwa praca w SaaSy Land, co będzie dalej i co jest w przygotowaniu w CLI, pakietach, aplikacji, kursach i dokumentacji – w kolejności realizacji."
 ---
 
-Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realizacji: pozycja zwykle czeka na te, które stoją nad nią. Tabele są generowane z kodu, więc opcja, funkcja pakietu czy przepływ zmienia się tutaj w tym samym commicie co w produkcie. Wydana pozycja znika z tej strony i pojawia się na [liście zmian](/docs/project/changelog) albo w [informacjach o wydaniach CLI](/docs/cli/releases).
+Poza premierą nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realizacji: pozycja zwykle czeka na te, które stoją nad nią. Tabele są generowane z kodu, więc opcja, funkcja pakietu czy przepływ zmienia się tutaj w tym samym commicie co w produkcie. Wydana pozycja znika z tej strony i pojawia się na [liście zmian](/docs/project/changelog) albo w [informacjach o wydaniach CLI](/docs/cli/releases).
 
 ## Prace w toku
 
 - Kolejne wydanie beta CLI z płatnościami przez Polar i e-mailem przez Plunk, które są już gotowe, oraz z poprawionymi plikami README i dokumentacją wydań. Opcja płatności przez Polar generuje płatność za dowolny produkt, webhooki kopiujące zamówienia i subskrypcje, portal klienta i strony rozliczeń, na wzór płatności, na których działa ten serwis. Konfigurator i tabele poniżej czytają opublikowane wydanie, dlatego do jego premiery pokazują obie opcje jako „W przygotowaniu”.
 - Płatności przez Stripe i własny serwer z Dockerem w CLI.
-- Testy zrzutów ekranu, które porównują stronę główną, wpis na blogu, stronę dokumentacji i oba panele z zatwierdzonymi zrzutami w szerokości komputera i telefonu, dzięki czemu zmiana układu strony nie przejdzie kontroli w przeglądarce.
+- Publikacja kolejnego wydania beta w npm jako 0.1.0-beta.6, razem z [informacjami o wydaniu](/docs/cli/releases).
+- Premiera 9 grudnia 2026 roku.
 
 ## Następnie
 
@@ -74,14 +75,13 @@ Listy oczekujących i nagrania:
 3. Zwroty pieniędzy zlecane ze strony zamówienia, która już pokazuje zwroty zapisane w Polarze; e-mail do kupującego, gdy licencja zostanie zwrócona albo cofnięta; spory o płatności na stronie zamówienia, z rozstrzygnięciem przenoszonym na licencję.
 4. Przejście na niższy pakiet ze strony licencji. Dziś odbywa się to przez e-mail do pomocy technicznej.
 5. Pomiar lejka rejestracji i płatności z poszanowaniem prywatności oraz ekran analityki z odsłonami, odwiedzającymi, retencją i odpływem klientów.
-6. Włączanie i wyłączanie newslettera w panelu klienta.
-7. Uprawnienia: rola redaktora, menu filtrowane według uprawnień i edytor ról.
-8. Organizacje i zespoły, a po nich stanowiska dla zespołu w pakiecie Agencja.
-9. Dziennik audytu blokad, usunięć kont i logowania jako użytkownik.
-10. Edycja bloga z panelu administracyjnego w wizualnym edytorze, który zapisuje zmiany w Gicie przez pull request; potem edycja dokumentacji.
-11. Strona główna składana z rejestru sekcji, potem wizualny kreator stron, strona cennika, biblioteka sekcji i strony kampanii.
-12. Start programu partnerskiego.
-13. Apple Pay i Google Pay w płatności osadzonej na stronie; Polar musi je najpierw włączyć dla płatności osadzonych.
+6. Uprawnienia: rola redaktora, menu filtrowane według uprawnień i edytor ról.
+7. Organizacje i zespoły, a po nich stanowiska dla zespołu w pakiecie Agencja.
+8. Dziennik audytu blokad, usunięć kont i logowania jako użytkownik.
+9. Edycja bloga z panelu administracyjnego w wizualnym edytorze, który zapisuje zmiany w Gicie przez pull request; potem edycja dokumentacji.
+10. Strona główna składana z rejestru sekcji, potem wizualny kreator stron, strona cennika, biblioteka sekcji i strony kampanii.
+11. Start programu partnerskiego.
+12. Apple Pay i Google Pay w płatności osadzonej na stronie; Polar musi je najpierw włączyć dla płatności osadzonych.
 
 Później:
 
@@ -100,18 +100,18 @@ Później:
 - Kolejny wpis z serii o programowaniu z AI.
 - Każda liczba o SaaSy Land we wpisach wyświetlana z kodu, wraz z kontrolami, które nie przepuszczą fragmentów kodu bez tytułu, linijek „Ostatnia aktualizacja” ani statusów wpisanych ręcznie.
 - Liczby funkcji na stronie głównej wyliczane z tego, co zawiera wygenerowany projekt, obok liczb z tego repozytorium.
-- Mniejsze poprawki w kilku komunikatach.
 - Krótsze README z aktualnym zrzutem ekranu i plakietkami generowanymi z kodu.
-- Dopracowanie każdego tłumaczenia do poziomu rodzimego użytkownika języka, z przewodnikiem stylu i słownikiem dla każdego języka, zaczynając od niemieckiego. Polskie tłumaczenie jest już gotowe.
+- Przewodnik stylu i słownik dla hiszpańskiego, francuskiego, włoskiego, japońskiego, portugalskiego i ukraińskiego, takie jak dla [niemieckiego](/docs/conventions/german-style) i [polskiego](/docs/conventions/polish-style), żeby kontrola słownika objęła też te języki.
+- Dopracowanie pozostałej dokumentacji w tych językach do poziomu rodzimego użytkownika języka, tak jak wcześniej sekcji Pierwsze kroki, CLI i Funkcje, oraz pytań i opcji konfiguratora po hiszpańsku, włosku, japońsku i portugalsku.
 
 ## Jakość i inżynieria
 
-- Nocny zestaw testów ścieżki klienta, który już przechodzi na wdrożeniu podglądowym i w sandboksie Polara, rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
+- Nocny zestaw testów ścieżki klienta, który na wdrożeniu podglądowym i w sandboksie Polara będzie przechodził przy każdym uruchomieniu, a potem zostanie rozszerzony tak, żeby generował projekt przez CLI, budował go i uruchamiał jego testy z każdym menedżerem pakietów.
 - Test w przeglądarce dla każdego przepływu, który niżej figuruje jako brakujący, a dla przepływów, które dopiero powstaną – w miarę wydawania ich funkcji.
 - Testy mutacyjne kodu licencji, płatności i dostępu oraz pomiar pokrycia kodu przez testy Playwright w przeglądarce.
 - Reguły lintera dla asercji non-null i pustych bloków `catch` oraz zabezpieczenia dla agentów AI do programowania: rejestr reguł z kontrolami, umiejętności agentów w repozytorium generowane z konwencji wraz z kontrolą, że się od nich nie rozjechały, oraz hooki zapisane w repozytorium.
 - Reguła lintera pilnująca granic między modułami w generowanych projektach oraz generowane projekty budowane co noc na najnowszych wersjach zależności.
-- Wydajność: wolniejsze sekcje panelu administracyjnego, strony produktów i strony płatności przesyłane strumieniowo do ich szkieletów, strony kursów w cache na serwerach brzegowych dla niezalogowanych odwiedzających, test A/B usuwania wskazówek modulepreload, Server-Timing w Workerze i aktywacje licencji przesyłane na stronę strumieniowo.
+- Wydajność: strony kursów w cache na serwerach brzegowych dla niezalogowanych odwiedzających, Server-Timing w Workerze i aktywacje licencji przesyłane na stronę strumieniowo.
 - Zależności utrzymywane na najnowszych wydaniach, a każda łatka usuwana, gdy jej poprawka trafi do wydania projektu źródłowego.
 - Stare zgłoszenia z dawnej bazy kodu na Next.js zamknięte z komentarzem.
 
@@ -131,10 +131,10 @@ Dziś tylko częściowo:
 - Zwroty pieniędzy widać na stronie zamówienia; zwrotu dokonuje się w panelu Polara.
 - Przejście na niższy pakiet odbywa się przez e-mail.
 - Nagrania lekcji są kodowane po przesłaniu, na komputerze z FFmpeg, a napisy dodaje się z wiersza poleceń.
-- Subskrybent nie może włączyć ani wyłączyć newslettera w panelu klienta; wypisuje się linkiem, który jest w każdym numerze.
 - Każda lekcja kursu pokazuje „Trwa nagrywanie”.
 - Każde polecenie CLI, które wymaga licencji, sprawdza ją online; nie ma trybu offline.
 - Program partnerski jeszcze nie ruszył; strona programu partnerskiego prosi partnerów o kontakt.
+- Nocny zestaw testów ścieżki klienta przeszedł po ręcznym uruchomieniu, ale jeszcze nie przy każdym uruchomieniu z harmonogramu.
 - `updates.yml` szuka aktualizacji zależności według harmonogramu <RepositoryFact name="updatesSchedule" /> w UTC. Między uruchomieniami kilka pakietów zostaje w tyle za swoim najnowszym wydaniem, a pakiet z łatką pozostaje przypięty, dopóki jego poprawka nie trafi do wydania projektu źródłowego.
 
 Zgłoszenia i pull requesty na GitHubie są mile widziane.

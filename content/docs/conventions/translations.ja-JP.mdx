@@ -84,6 +84,8 @@ const t = useTranslations("pages.admin.courses.form")
 
 `60-minute` や `9-language` のように数字と語をハイフンでつないだ英語の複合語は、ハイフンの後で改行されると、行末に数字だけが残ることがあります。改行しないハイフン（U+2011）を使えばつながったままになりますが、Geist にはこの文字のグリフがありません。そのためメッセージでは数字を語の前に置き（`a call of {callMinutes, number} minutes`）、`scripts/check-message-formats.ts` は、本文の数字、`{name, number}` 引数、複数形の `#` が通常のハイフンで次の語とつながっているメッセージを不合格にします。
 
+ドイツ語の `USt-IdNr.` やスペイン語の `NIF-IVA` のように略語同士をハイフンでつないだ語も、同じ理由でハイフンの後で改行されることがあります。そのためメッセージでは、語の切れ目でしか改行されない長い形（`Umsatzsteuer-ID`、`NIF intracomunitario`）を使います。`scripts/check-message-formats.ts` は、略語（大文字を二つ以上含み、小文字が連続しない語）同士を通常のハイフンでつないだメッセージを不合格にします。
+
 SaaSy Land や TanStack Start のように複数の語からなる製品名も、1 行に収めます。文言では語と語をノーブレークスペースでつなぎます。対象の名前は `src/lib/product-names.ts` の `PRODUCT_NAMES` に並んでおり、そのいずれかを別のスペースで書いたメッセージは `scripts/check-message-formats.ts` が、ドキュメントのページやブログ記事の `title` と `metaTitle` は `scripts/check-content.ts` が不合格にします。ページの本文では、製品名もほかの語と同じように改行されることがあります。Cloudflare Workers は、つなげるとスマートフォンで記事タイトルの 1 行より長くなるため、リストに含めていません。Better-T-Stack のようにハイフンでつながる名前は、前述の理由でハイフンの後で改行されることがあります。
 
 ## 見出し [#headings]

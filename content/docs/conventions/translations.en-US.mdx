@@ -84,6 +84,8 @@ Components follow the same rule. A separator between the items of a row belongs 
 
 A number joined to its word by a hyphen, such as `60-minute` or `9-language`, can break after the hyphen and leave the number alone at the end of a line. The non-breaking hyphen, U+2011, would keep the pair together, but Geist has no glyph for it, so a message puts the number before its word instead (`a call of {callMinutes, number} minutes`), and `scripts/check-message-formats.ts` fails a number in the text, a `{name, number}` argument or the `#` of a plural that an ordinary hyphen joins to the word after it.
 
+Two abbreviations that a hyphen joins, such as `USt-IdNr.` in German or `NIF-IVA` in Spanish, can break at the hyphen for the same reason, so a message uses the term's longer form, which breaks only after a whole word (`Umsatzsteuer-ID`, `NIF intracomunitario`), and `scripts/check-message-formats.ts` fails an ordinary hyphen between two abbreviations, words with at least two capitals and no two lowercase letters in a row.
+
 A product name of several words, such as SaaSy Land or TanStack Start, stays on one line as well. The copy joins its words with a no-break space: `PRODUCT_NAMES` in `src/lib/product-names.ts` lists the names, and `scripts/check-message-formats.ts` fails a message, and `scripts/check-content.ts` a `title` or `metaTitle` of a docs page or blog post, that writes one of them with another space. The prose of a page may break a name like any other words. Cloudflare Workers is not on the list, because joined it is wider than a line of a post title on a phone, and a name joined by hyphens, such as Better-T-Stack, can still break after a hyphen, for the reason above.
 
 ## Headings

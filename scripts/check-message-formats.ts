@@ -14,6 +14,7 @@ import process from "node:process"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { abbreviationHyphenProblems } from "~/src/lib/abbreviation-hyphens"
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { literalTextOf } from "~/src/lib/glossary-copy"
 import { noBreakSpaceProblems, numberSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
@@ -128,6 +129,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
       ...numberProbesOf(parsed).flatMap((probe) => numberSpaceProblems(probe)),
       ...numberProbesOf(parsed).flatMap((probe) => percentSpaceProblems({ locale, text: probe })),
       ...numberHyphenProblems(parsed),
+      ...literalsOf(parsed).flatMap((literal) => abbreviationHyphenProblems(literal)),
     )
     if (locale !== I18N.DEFAULT_LOCALE && value === original && (text.match(/\p{L}+/gu)?.length ?? 0) >= MIN_UNTRANSLATED_WORDS) {
       problems.push("untranslated English text")
@@ -173,6 +175,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word with an ordinary hyphen.",
+    "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen.",
   )
 }

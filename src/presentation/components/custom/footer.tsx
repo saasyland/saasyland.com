@@ -21,7 +21,7 @@ import { APP_FOUNDED_YEAR, APP_GITHUB_URL, APP_INSTAGRAM_URL, APP_NAME, CONTACT_
 import { ROUTES } from "~/src/routes"
 
 const LINK_CLASSNAME =
-  "inline-block rounded-sm py-1.5 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  "inline-block rounded-sm py-1.5 text-body-sm text-balance text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 const HEADING_CLASSNAME = "text-label text-muted-foreground uppercase"
 

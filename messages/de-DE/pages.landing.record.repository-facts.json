@@ -2,7 +2,7 @@
   "lead": "Es gibt keine Erfahrungsberichte, da es in einem Zitat nichts zu überprüfen gibt. Jede Anzahl auf dieser Seite wird aus diesem öffentlichen Repository ermittelt, und hier steht, wo du sie findest.",
   "items": {
     "coverage": {
-      "claim": "{coverageThreshold, number} % Codeabdeckung",
+      "claim": "{coverageThreshold, number} % Codeabdeckung",
       "evidence": "{coverageSummaryPath}, erzeugt von {coverageCommand}"
     },
     "gate": {

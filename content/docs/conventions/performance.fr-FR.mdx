@@ -339,17 +339,57 @@ Trois autres façons d’alléger la page d’accueil ont été mesurées et éc
 - **Un sprite SVG.** Les 122 icônes intégrées au HTML en représentent 52 Ko, mais seulement 1,8 Ko avec Brotli, car elles se répètent. Un sprite économiserait au mieux cela et ajouterait une requête.
 - **Moins de messages dans le HTML.** TanStack Start transmet le cache des requêtes au navigateur dans un script de 94 Ko, 14,3 Ko avec Brotli. Il ne contient que la langue de la page : les espaces de noms que chargent la route racine et la page d’accueil, dont l’hydratation a besoin, et le nombre d’étoiles GitHub. La page d’accueil n’affiche pas tous les espaces de noms racine, mais chaque composant lit son propre espace de noms sur n’importe quelle page (voir [Traductions et contenu](/docs/conventions/translations)) : en charger moins changerait cette convention.
 
-## Les pages prérendues chargent d’abord le CSS et les polices
+## Les pages chargent d’abord le CSS et les polices [#pages-load-css-and-fonts-first]
 
-Les pages publiques sont prérendues et n’ont besoin d’aucun JavaScript pour leur premier affichage. TanStack Start émet une indication `modulepreload` pour chaque chunk dont une page peut avoir besoin, plus d’une centaine sur la page d’accueil, et sur un réseau mobile simulé elles entrent en concurrence avec la feuille de style et les polices. `scripts/optimize-prerendered-html.ts`, qu’exécute chaque script de build, supprime toutes les indications de dépendances et ne conserve que celle du script d’entrée de la page, avec `fetchpriority="low"` :
+Aucune page n’a besoin de JavaScript pour son premier affichage : les pages publiques sont prérendues, et le Worker diffuse en streaming le HTML des pages qu’il rend à chaque requête. TanStack Start émet une indication `modulepreload` pour chaque chunk dont une page peut avoir besoin, plus d’une centaine sur la page d’accueil et 200 sur `/courses`, et sur un réseau mobile simulé elles entrent en concurrence avec la feuille de style et les polices. La route racine rend son head avec `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) au lieu du `HeadContent` de TanStack Router : ce composant lit les mêmes balises avec `useTags` et les fait passer par `stripDependencyPreloads`, qui retire toutes les indications sauf celle du script d’entrée de la page, le script de module que nomme le manifeste de TanStack Start, et lui donne `fetchpriority="low"` :
 
-```ts
-moduleEntries.has(hint) ? `<link rel="modulepreload" href="${hint}" fetchpriority="low"/>` : ""
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
 ```
 
-Supprimer les indications a réduit le First Contentful Paint d’environ un tiers ; conserver l’indication d’entrée en basse priorité a réduit le First Contentful Paint mobile de 375 ms supplémentaires. Ne rajoutez jamais d’indications de préchargement, ni pour les dépendances ni pour les chunks de route. Le script fait échouer le build lorsqu’il ne trouve aucune indication à supprimer ou aucune à conserver : un changement dans la sortie du build est ainsi détecté au lieu d’annuler silencieusement cette optimisation.
+Supprimer les indications a réduit le First Contentful Paint d’environ un tiers ; conserver l’indication d’entrée en basse priorité a réduit le First Contentful Paint mobile de 375 ms supplémentaires. Ne rajoutez jamais d’indications de préchargement, ni pour les dépendances ni pour les chunks de route.
+
+Le prérendu, le Worker et le navigateur rendent tous le head avec ce composant : une page prérendue et une page rendue à chaque requête portent donc la même indication unique, et l’hydratation ne rajoute plus les indications retirées. Auparavant, React les remettait dans le head de chaque page prérendue en l’hydratant : `/` contenait 357 liens `modulepreload` après l’hydratation, et n’en contient plus que 154, ceux qu’ajoute le chargeur de Vite pour les chunks que la page importe pendant son hydratation. `scripts/verify-build.ts` fait échouer le build lorsqu’une page prérendue porte une autre indication, et `e2e/specs/navigation.spec.ts` vérifie le HTML des pages publiques et de la page de connexion : un changement dans ce qu’émet TanStack Start est ainsi détecté au lieu d’annuler silencieusement cette optimisation.
 
 TanStack Start émet désormais chaque indication avec `fetchpriority="low"`, la règle a donc été mesurée à nouveau en novembre 2026 sur la page d’accueil, cinq exécutions alternées par variante. Garder les 156 indications a permis au navigateur de charger les chunks de la page en une vague au lieu de onze et d’hydrater le configurateur de la CLI 250 ms plus tôt sur ordinateur et 315 ms plus tôt sur un téléphone bridé, mais le First Contentful Paint est arrivé 68 ms plus tard sur ordinateur et 77 ms plus tard sur mobile. Les indications restent supprimées.
+
+Jusqu’en décembre 2026, un script de build ne retirait les indications que des pages prérendues, si bien que les pages que le Worker rend à chaque requête les envoyaient encore toutes : 200 sur `/courses` et 206 sur la page d’un cours. Lighthouse 13.6 a mesuré des builds `bun run build:test` d’avant et d’après le changement derrière un proxy HTTP/2 avec compression, le preset ordinateur avec un processeur ralenti 7 fois, en 9 tours alternés par page et par preset ; le tableau donne les médianes. Chaque passage a commencé avec une charge moyenne comprise entre 7 et 20. La page d’accueil, prérendue sans les indications avant comme après, sert de témoin :
+
+| Mesure                                                    | Avant    | Après    |
+| --------------------------------------------------------- | -------- | -------- |
+| `/courses`, indications `modulepreload` dans le HTML      | 200      | 1        |
+| `/courses`, score sur mobile                              | 100      | 100      |
+| `/courses`, Largest Contentful Paint sur mobile           | 1 200 ms | 1 123 ms |
+| `/courses`, Speed Index sur mobile                        | 1 438 ms | 1 151 ms |
+| `/courses`, score sur ordinateur                          | 96       | 97       |
+| `/courses`, Largest Contentful Paint sur ordinateur       | 463 ms   | 395 ms   |
+| `/courses`, Total Blocking Time sur ordinateur            | 163 ms   | 146 ms   |
+| Page d’un cours, indications `modulepreload` dans le HTML | 206      | 1        |
+| Page d’un cours, Largest Contentful Paint sur mobile      | 1 170 ms | 1 130 ms |
+| Page d’un cours, Speed Index sur mobile                   | 1 528 ms | 1 148 ms |
+| Page d’un cours, score sur ordinateur                     | 96       | 97       |
+| Page d’un cours, Largest Contentful Paint sur ordinateur  | 460 ms   | 408 ms   |
+| `/`, score sur mobile                                     | 100      | 100      |
+| `/`, Largest Contentful Paint sur mobile                  | 1 284 ms | 1 281 ms |
+| `/`, score sur ordinateur                                 | 89       | 89       |
+| `/`, Largest Contentful Paint sur ordinateur              | 570 ms   | 543 ms   |
+| `/`, Total Blocking Time sur ordinateur                   | 271 ms   | 274 ms   |
 
 La politique de scripts préserve cet ordre. Le Worker fait passer chaque page prérendue en flux par `withNonce`, un `HTMLRewriter` qui ajoute le nonce de la réponse au `<script type="module">` de l’entrée et à son indication sans rien changer d’autre : l’indication dans le head continue donc de lancer le téléchargement en basse priorité, et le module s’exécute toujours lorsque l’analyseur atteint la fin du body. La réécriture se fait en flux, si bien qu’elle ne retient aucun octet, mais les réponses HTML ne portent pas d'`ETag` : un navigateur télécharge donc de nouveau une page au lieu de la revalider.
 

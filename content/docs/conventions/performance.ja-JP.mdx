@@ -339,17 +339,57 @@ const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loade
 - **SVG スプライト。** HTML に埋め込まれた 122 個のアイコンは 52 KB を占めますが、繰り返しが多いため Brotli では 1.8 KB にすぎません。スプライトにしても節約できるのは最大でその分で、リクエストが 1 つ増えます。
 - **HTML 内のメッセージを減らす。** TanStack Start はクエリキャッシュを 94 KB（Brotli で 14.3 KB）のスクリプトでブラウザーに渡します。中身はページのロケールだけで、ハイドレーションに必要な、ルートルートとランディングページが読み込む名前空間と、GitHub のスター数です。ランディングページはルートの名前空間をすべて描画するわけではありませんが、どのコンポーネントもどのページでも自分の名前空間を読むため（[翻訳とコンテンツ](/docs/conventions/translations)を参照）、読み込みを減らすとこの規約が変わります。
 
-## プリレンダリングされたページは CSS とフォントを先に読み込む
+## ページは CSS とフォントを先に読み込む [#pages-load-css-and-fonts-first]
 
-公開ページはプリレンダリングされており、最初の描画に JavaScript を必要としません。TanStack Start は、ページが必要としうるすべてのチャンクに対して `modulepreload` ヒントを出力し、ランディングページではその数が 100 を超えます。シミュレートされたモバイルネットワークでは、これらがスタイルシートやフォントと帯域を奪い合います。すべてのビルドスクリプトが実行する `scripts/optimize-prerendered-html.ts` は、依存関係のヒントをすべて削除し、ページ自身のエントリースクリプトのヒントだけを `fetchpriority="low"` で残します。
+最初の描画に JavaScript を必要とするページはありません。公開ページはプリレンダリングされ、リクエストごとにレンダリングするページの HTML は Worker がストリーミングします。TanStack Start は、ページが必要としうるすべてのチャンクに対して `modulepreload` ヒントを出力し、その数はランディングページで 100 を超え、`/courses` では 200 個になります。シミュレートされたモバイルネットワークでは、これらがスタイルシートやフォントと帯域を奪い合います。root ルートは TanStack Router の `HeadContent` の代わりに `DocumentHead`（`src/presentation/components/custom/document-head.tsx`）で head をレンダリングします。このコンポーネントは同じタグを `useTags` で読み、`stripDependencyPreloads` に通します。`stripDependencyPreloads` は、TanStack Start のマニフェストが示すモジュールスクリプト、つまりページ自身のエントリースクリプトのヒントだけを残して `fetchpriority="low"` を付け、それ以外のヒントをすべて取り除きます。
 
-```ts
-moduleEntries.has(hint) ? `<link rel="modulepreload" href="${hint}" fetchpriority="low"/>` : ""
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
 ```
 
-ヒントを削除したことで First Contentful Paint は約 3 分の 1 短くなり、エントリーのヒントを低い優先度で残したことで、モバイルの First Contentful Paint がさらに 375 ms 短くなりました。依存関係のものでもルートのチャンクのものでも、プリロードヒントを戻してはいけません。このスクリプトは、削除するヒントや残すヒントが見つからない場合にビルドを失敗させます。そのため、ビルド出力が変わっても、この最適化が気づかないうちに元に戻ることはなく、確実に検出されます。
+ヒントを削除したことで First Contentful Paint は約 3 分の 1 短くなり、エントリーのヒントを低い優先度で残したことで、モバイルの First Contentful Paint がさらに 375 ms 短くなりました。依存関係のものでもルートのチャンクのものでも、プリロードヒントを戻してはいけません。
+
+プリレンダリング、Worker、ブラウザーのいずれもこのコンポーネントで head をレンダリングするので、プリレンダリングされたページとリクエストごとにレンダリングされたページは同じ 1 つのヒントだけを持ち、ハイドレーションで、削除したヒントが戻ることもありません。以前は React がハイドレーション時に、プリレンダリングされた各ページの head へそれらを戻していました。ハイドレーション後の `/` の `modulepreload` リンクは 357 個でしたが、現在は 154 個で、これはページがハイドレーション中にインポートするチャンクのために Vite のローダーが追加するものです。プリレンダリングされたページがほかのヒントを持っていれば `scripts/verify-build.ts` がビルドを失敗させ、`e2e/specs/navigation.spec.ts` は公開ページとログインページの HTML を確認します。そのため、TanStack Start の出力が変わっても、この最適化が気づかないうちに元に戻ることはなく、確実に検出されます。
 
 TanStack Start は現在すべてのヒントを `fetchpriority="low"` で出力するため、2026 年 11 月にランディングページでこのルールを測り直しました。各バリアントで交互に 5 回ずつ実行しています。156 個のヒントをすべて残すと、ブラウザーはページのチャンクを 11 回ではなく 1 回の波で取得し、CLI コンフィギュレーターのハイドレーションはデスクトップで 250 ms、スロットリングしたスマートフォンで 315 ms 早まりましたが、First Contentful Paint はデスクトップで 68 ms、モバイルで 77 ms 遅くなりました。ヒントは引き続き削除します。
+
+2026 年 12 月までは、ビルドスクリプトがプリレンダリングされたページからだけヒントを削除していたため、Worker がリクエストごとにレンダリングするページはすべてのヒントを送り続けていました。`/courses` では 200 個、コースページでは 206 個です。変更前と変更後の `bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシの背後に置いて Lighthouse 13.6 で計測し、デスクトップのプリセットは CPU を 7 倍遅くして、ページとプリセットごとに交互に 9 ラウンド実行しました。表には中央値を示します。どの実行もロードアベレージが 7〜20 の状態で始めました。変更の前後どちらもヒントなしでプリレンダリングされているランディングページを対照とします。
+
+| 指標                                                  | 変更前   | 変更後   |
+| ----------------------------------------------------- | -------- | -------- |
+| `/courses`、HTML の `modulepreload` ヒント            | 200      | 1        |
+| `/courses`、モバイルのスコア                          | 100      | 100      |
+| `/courses`、モバイルの Largest Contentful Paint       | 1,200 ms | 1,123 ms |
+| `/courses`、モバイルの Speed Index                    | 1,438 ms | 1,151 ms |
+| `/courses`、デスクトップのスコア                      | 96       | 97       |
+| `/courses`、デスクトップの Largest Contentful Paint   | 463 ms   | 395 ms   |
+| `/courses`、デスクトップの Total Blocking Time        | 163 ms   | 146 ms   |
+| コースページ、HTML の `modulepreload` ヒント          | 206      | 1        |
+| コースページ、モバイルの Largest Contentful Paint     | 1,170 ms | 1,130 ms |
+| コースページ、モバイルの Speed Index                  | 1,528 ms | 1,148 ms |
+| コースページ、デスクトップのスコア                    | 96       | 97       |
+| コースページ、デスクトップの Largest Contentful Paint | 460 ms   | 408 ms   |
+| `/`、モバイルのスコア                                 | 100      | 100      |
+| `/`、モバイルの Largest Contentful Paint              | 1,284 ms | 1,281 ms |
+| `/`、デスクトップのスコア                             | 89       | 89       |
+| `/`、デスクトップの Largest Contentful Paint          | 570 ms   | 543 ms   |
+| `/`、デスクトップの Total Blocking Time               | 271 ms   | 274 ms   |
 
 スクリプトのポリシーもこの順序を保ちます。Worker は、すべてのプリレンダリングされたページを `withNonce` に通してストリーミングします。この `HTMLRewriter` は、エントリーの `<script type="module">` とそのヒントにレスポンスの nonce を追加するだけで、ほかには何も変更しません。そのため、head にあるヒントは引き続き低い優先度でダウンロードを開始し、モジュールも引き続き、パーサーが body の終わりに達した時点で実行されます。書き換えはストリーミングで行われるので、バイトを溜め込むことはありません。ただし、HTML レスポンスには `ETag` が付かないため、ブラウザーはページを再検証せずに、もう一度ダウンロードします。
 

@@ -339,17 +339,57 @@ Altri tre modi di alleggerire la landing page sono stati misurati e scartati:
 - **Uno sprite SVG.** Le 122 icone incorporate nell’HTML ne occupano 52 KB, ma solo 1,8 KB con Brotli, perché si ripetono. Uno sprite risparmierebbe al massimo questo e aggiungerebbe una richiesta.
 - **Meno messaggi nell’HTML.** TanStack Start passa la cache delle query al browser in uno script di 94 KB, 14,3 KB con Brotli. Contiene solo la lingua della pagina: i namespace che caricano la route radice e la landing page, che servono all’idratazione, e il numero di stelle su GitHub. La landing page non renderizza ogni namespace radice, ma ogni componente legge il proprio namespace su qualsiasi pagina (vedi [Traduzioni e contenuti](/docs/conventions/translations)), quindi caricarne meno cambierebbe questa convenzione.
 
-## Le pagine prerenderizzate caricano prima CSS e font
+## Le pagine caricano prima CSS e font [#pages-load-css-and-fonts-first]
 
-Le pagine pubbliche sono prerenderizzate e non hanno bisogno di JavaScript per il primo rendering. TanStack Start emette un hint `modulepreload` per ogni chunk di cui una pagina potrebbe avere bisogno, più di cento sulla landing page, e su una rete mobile simulata questi competono con il foglio di stile e i font. `scripts/optimize-prerendered-html.ts`, eseguito da ogni script di build, rimuove ogni hint delle dipendenze e mantiene solo quello dello script di ingresso della pagina, con `fetchpriority="low"`:
+Nessuna pagina ha bisogno di JavaScript per il primo rendering: le pagine pubbliche sono prerenderizzate, e il Worker trasmette in streaming l’HTML delle pagine che renderizza a ogni richiesta. TanStack Start emette un hint `modulepreload` per ogni chunk di cui una pagina potrebbe avere bisogno, più di cento sulla landing page e 200 su `/courses`, e su una rete mobile simulata questi competono con il foglio di stile e i font. La route radice renderizza il suo head con `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) invece che con `HeadContent` di TanStack Router: il componente legge gli stessi tag con `useTags` e li passa a `stripDependencyPreloads`, che rimuove ogni hint tranne quello dello script di ingresso della pagina, lo script di modulo indicato dal manifest di TanStack Start, e gli assegna `fetchpriority="low"`:
 
-```ts
-moduleEntries.has(hint) ? `<link rel="modulepreload" href="${hint}" fetchpriority="low"/>` : ""
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
 ```
 
-Rimuovere gli hint ha ridotto il First Contentful Paint di circa un terzo; mantenere l’hint di ingresso a bassa priorità ha ridotto di altri 375 ms il First Contentful Paint su mobile. Non aggiungere mai di nuovo hint di preload, né per le dipendenze né per i chunk delle route. Lo script fa fallire la build quando non trova alcun hint da rimuovere o nessuno da mantenere, così un cambiamento nell’output della build viene intercettato invece di annullare in silenzio questa ottimizzazione.
+Rimuovere gli hint ha ridotto il First Contentful Paint di circa un terzo; mantenere l’hint di ingresso a bassa priorità ha ridotto di altri 375 ms il First Contentful Paint su mobile. Non aggiungere mai di nuovo hint di preload, né per le dipendenze né per i chunk delle route.
+
+Il prerendering, il Worker e il browser renderizzano tutti l’head con questo componente, quindi una pagina prerenderizzata e una pagina renderizzata a ogni richiesta portano lo stesso unico hint, e l’idratazione non aggiunge più di nuovo gli hint rimossi. Prima React li rimetteva nell’head di ogni pagina prerenderizzata durante l’idratazione: dopo l’idratazione `/` conteneva 357 link `modulepreload`, ora ne contiene 154, quelli che il loader di Vite aggiunge per i chunk che la pagina importa mentre si idrata. `scripts/verify-build.ts` fa fallire la build quando una pagina prerenderizzata porta qualsiasi altro hint, e `e2e/specs/navigation.spec.ts` controlla l’HTML delle pagine pubbliche e della pagina di accesso, così un cambiamento in ciò che emette TanStack Start viene intercettato invece di annullare in silenzio questa ottimizzazione.
 
 TanStack Start ora emette ogni hint con `fetchpriority="low"`, quindi la regola è stata misurata di nuovo a novembre 2026 sulla landing page, cinque esecuzioni alternate per variante. Tenere tutti i 156 hint ha permesso al browser di scaricare i chunk della pagina in un’unica ondata invece di undici e di idratare il configuratore della CLI 250 ms prima su desktop e 315 ms prima su un telefono rallentato, ma il First Contentful Paint è arrivato 68 ms più tardi su desktop e 77 ms più tardi su mobile. Gli hint restano rimossi.
+
+Fino a dicembre 2026 uno script di build rimuoveva gli hint solo dalle pagine prerenderizzate, quindi le pagine che il Worker renderizza a ogni richiesta li inviavano ancora tutti: 200 su `/courses` e 206 sulla pagina di un corso. Lighthouse 13.6 ha misurato le build di `bun run build:test` di prima e dopo la modifica dietro un proxy HTTP/2 con compressione, con il preset desktop con la CPU rallentata 7 volte, in 9 turni alternati per pagina e preset; la tabella riporta le mediane. Ogni esecuzione è partita con un carico medio tra 7 e 20. La landing page, prerenderizzata senza gli hint sia prima sia dopo, fa da controllo:
+
+| Misura                                                  | Prima   | Dopo    |
+| ------------------------------------------------------- | ------- | ------- |
+| `/courses`, hint `modulepreload` nell’HTML              | 200     | 1       |
+| `/courses`, punteggio su mobile                         | 100     | 100     |
+| `/courses`, Largest Contentful Paint su mobile          | 1200 ms | 1123 ms |
+| `/courses`, Speed Index su mobile                       | 1438 ms | 1151 ms |
+| `/courses`, punteggio su desktop                        | 96      | 97      |
+| `/courses`, Largest Contentful Paint su desktop         | 463 ms  | 395 ms  |
+| `/courses`, Total Blocking Time su desktop              | 163 ms  | 146 ms  |
+| Pagina di un corso, hint `modulepreload` nell’HTML      | 206     | 1       |
+| Pagina di un corso, Largest Contentful Paint su mobile  | 1170 ms | 1130 ms |
+| Pagina di un corso, Speed Index su mobile               | 1528 ms | 1148 ms |
+| Pagina di un corso, punteggio su desktop                | 96      | 97      |
+| Pagina di un corso, Largest Contentful Paint su desktop | 460 ms  | 408 ms  |
+| `/`, punteggio su mobile                                | 100     | 100     |
+| `/`, Largest Contentful Paint su mobile                 | 1284 ms | 1281 ms |
+| `/`, punteggio su desktop                               | 89      | 89      |
+| `/`, Largest Contentful Paint su desktop                | 570 ms  | 543 ms  |
+| `/`, Total Blocking Time su desktop                     | 271 ms  | 274 ms  |
 
 La policy degli script mantiene questo ordine. Il Worker fa passare in streaming ogni pagina prerenderizzata attraverso `withNonce`, un `HTMLRewriter` che aggiunge il nonce della risposta al `<script type="module">` di ingresso e al suo hint e non cambia nient’altro, così l’hint nell’head avvia ancora il download a bassa priorità e il modulo viene ancora eseguito quando il parser raggiunge la fine del body. La riscrittura avviene in streaming, quindi non trattiene alcun byte, ma poiché le risposte HTML non hanno `ETag`, un browser scarica di nuovo una pagina invece di rivalidarla.
 

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from "react"
 
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
+import { Outlet, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
 import { ThemeScript } from "@wrksz/themes/script"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
@@ -23,6 +23,7 @@ import { listenForStaleBuilds } from "~/src/lib/stale-build"
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
 
 import { AffiliateReferral } from "~/src/presentation/components/custom/affiliate-referral"
+import { DocumentHead } from "~/src/presentation/components/custom/document-head"
 import { OfflineBanner } from "~/src/presentation/components/custom/offline-banner"
 
 import { DOCUMENT_STYLESHEET, fontPreloads } from "~/src/presentation/document-assets"
@@ -59,7 +60,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
       <head>
         <meta charSet="utf-8" />
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
-        <HeadContent />
+        <DocumentHead />
         {I18N.SUPPORTED_LOCALES.filter((supported) => supported !== locale).map((alternate) => (
           <meta content={toOpenGraphLocale(alternate)} key={alternate} property="og:locale:alternate" />
         ))}

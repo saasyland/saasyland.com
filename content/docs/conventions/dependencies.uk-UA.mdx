@@ -42,7 +42,7 @@ bun run build:test
 bun run test:e2e:pr
 ```
 
-`check` і тести виконуються без збірки Cloudflare і TanStack Start, тож можуть проходити, коли збірка зламана. Під час одного оновлення це сталося двічі: новий `@polar-sh/sdk` не вдавалося зібрати в бандл, а реліз TanStack Start змінив розмітку `modulepreload`, яку переписує `optimize-prerendered-html.ts`. Обидві проблеми проявилися лише в `build:test`. Після збірки `find dist/server -name '*.map'` не має нічого виводити; `upload_source_maps: false` у `wrangler.jsonc` існує тому, що Worker разом із source maps більший, ніж Cloudflare приймає для завантаження (див. [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
+`check` і тести виконуються без збірки Cloudflare і TanStack Start, тож можуть проходити, коли збірка зламана. Під час одного оновлення це сталося двічі: новий `@polar-sh/sdk` не вдавалося зібрати в бандл, а реліз TanStack Start змінив розмітку `modulepreload`, яку тоді переписував скрипт збірки. Обидві проблеми проявилися лише в `build:test`. Після збірки `find dist/server -name '*.map'` не має нічого виводити; `upload_source_maps: false` у `wrangler.jsonc` існує тому, що Worker разом із source maps більший, ніж Cloudflare приймає для завантаження (див. [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
 
 Ніколи не фіксуйте пакет на старішому релізі, щоб уникнути несумісної зміни, і ніколи не додавайте до застосунку код, що обходить помилку бібліотеки.
 

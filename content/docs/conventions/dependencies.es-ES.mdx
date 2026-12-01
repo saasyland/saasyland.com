@@ -42,7 +42,7 @@ bun run build:test
 bun run test:e2e:pr
 ```
 
-`check` y las pruebas se ejecutan sin el build de Cloudflare y TanStack Start, así que pueden pasar mientras el build está roto. Ocurrió dos veces en una misma actualización: un `@polar-sh/sdk` nuevo no se podía empaquetar, y una versión de TanStack Start cambió el marcado `modulepreload` que reescribe `optimize-prerendered-html.ts`. Ambos problemas solo aparecieron en `build:test`. Después de un build, `find dist/server -name '*.map'` no debe imprimir nada; `upload_source_maps: false` en `wrangler.jsonc` existe porque el Worker con sus source maps supera el tamaño que Cloudflare acepta en una subida (consulta [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
+`check` y las pruebas se ejecutan sin el build de Cloudflare y TanStack Start, así que pueden pasar mientras el build está roto. Ocurrió dos veces en una misma actualización: un `@polar-sh/sdk` nuevo no se podía empaquetar, y una versión de TanStack Start cambió el marcado `modulepreload` que entonces reescribía un script de build. Ambos problemas solo aparecieron en `build:test`. Después de un build, `find dist/server -name '*.map'` no debe imprimir nada; `upload_source_maps: false` en `wrangler.jsonc` existe porque el Worker con sus source maps supera el tamaño que Cloudflare acepta en una subida (consulta [Cloudflare Workers](/docs/integrations/cloudflare-workers)).
 
 Nunca fijes un paquete a una versión anterior para evitar un cambio incompatible, y nunca añadas a la aplicación código que sortee un bug de una biblioteca.
 

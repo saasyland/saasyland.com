@@ -13,7 +13,7 @@
       "hono": "Hono",
       "elysia": "Elysia"
     },
-    "note": "Окремий API мають лише розділений API та мікросервіси. Elysia працює з Bun, якого Cloudflare не запускає."
+    "note": "Власний API є лише в архітектурах із розділеним API та мікросервісами. Elysia розрахована на Bun, а Cloudflare його не запускає."
   },
   "auth": {
     "label": "Автентифікація",
@@ -23,7 +23,7 @@
     }
   },
   "billing": {
-    "label": "Виставлення рахунків",
+    "label": "Платежі",
     "options": {
       "stripe": "Stripe",
       "polar": "Polar",
@@ -31,9 +31,9 @@
     }
   },
   "content": {
-    "label": "Зміст",
+    "label": "Контент",
     "options": {
-      "mdx": "Блоги та документація MDX",
+      "mdx": "Блог і документація на MDX",
       "none": "Немає"
     }
   },
@@ -43,14 +43,14 @@
       "postgres": "Postgres",
       "sqlite": "SQLite"
     },
-    "note": "SQLite потрібна постійна файлова система або binding D1, а Vercel не надає жодного з них."
+    "note": "Для SQLite потрібна постійна файлова система або binding D1, а Vercel не надає ні того, ні іншого."
   },
   "deployment": {
     "label": "Розгортання",
     "options": {
       "vercel": "Vercel",
       "cloudflare": "Cloudflare",
-      "self": "Самостійно розміщений"
+      "self": "Власний сервер"
     }
   },
   "runtime": {
@@ -60,10 +60,10 @@
       "bun": "Bun",
       "deno": "Deno"
     },
-    "note": "Cloudflare запускає Workers, а не Bun чи Deno. Bun працює на Vercel чи на власному сервері, а Deno — на власному сервері."
+    "note": "Cloudflare запускає Workers, а не Bun чи Deno. Bun працює на Vercel або на власному сервері, а Deno — лише на власному сервері."
   },
   "email": {
-    "label": "Електронний лист",
+    "label": "Пошта",
     "options": {
       "resend": "Resend",
       "plunk": "Plunk",
@@ -92,7 +92,7 @@
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "Кожен фреймворк працює на UI-бібліотеці, під якою його вказано, тож вибрати можна лише фреймворки вашої бібліотеки. TanStack Start працює і на React, і на Solid."
+    "note": "Кожен фреймворк працює на тій UI-бібліотеці, під якою він стоїть у списку, тож вибрати можна лише фреймворки вашої бібліотеки. TanStack Start працює і з React, і з Solid."
   },
   "orm": {
     "label": "ORM",
@@ -102,28 +102,28 @@
     }
   },
   "provider": {
-    "label": "Постачальник",
+    "label": "Провайдер",
     "options": {
       "neon": "Neon",
       "supabase": "Supabase",
-      "self-postgres": "Ваша власна",
+      "self-postgres": "Власний",
       "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "Локальний файл"
     },
-    "note": "Cloudflare D1, Turso та локальний файл обслуговують SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
+    "note": "Cloudflare D1, Turso і локальний файл — це SQLite, решта — Postgres. D1 потребує Cloudflare, а локальний файл — власного сервера."
   },
   "tenancy": {
-    "label": "Клієнтська архітектура",
+    "label": "Тенанти",
     "options": {
-      "multi": "Кілька тенантів",
+      "multi": "Багато тенантів",
       "single": "Один тенант"
     }
   },
   "extras": {
-    "label": "Характеристики",
+    "label": "Можливості",
     "options": {
-      "commerce": "Магазин із зразками продукції",
+      "commerce": "Магазин із демонстраційними товарами",
       "courses": "Курс за підпискою",
       "page-builder": "Візуальний конструктор сторінок",
       "post-editor": "Візуальний редактор публікацій"

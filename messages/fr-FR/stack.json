@@ -13,7 +13,7 @@
       "hono": "Hono",
       "elysia": "Elysia"
     },
-    "note": "Seuls une API séparée ou des microservices ont leur propre API. Elysia cible Bun, que Cloudflare n’exécute pas."
+    "note": "Seules les architectures API séparée et microservices ont leur propre API. Elysia est conçu pour Bun, que Cloudflare n’exécute pas."
   },
   "auth": {
     "label": "Authentification",
@@ -33,7 +33,7 @@
   "content": {
     "label": "Contenu",
     "options": {
-      "mdx": "MDX blog et documentation",
+      "mdx": "Blog et documentation en MDX",
       "none": "Aucun"
     }
   },
@@ -43,14 +43,14 @@
       "postgres": "Postgres",
       "sqlite": "SQLite"
     },
-    "note": "SQLite exige un système de fichiers persistant ou une liaison D1, et Vercel n’offre ni l’un ni l’autre."
+    "note": "SQLite a besoin d’un système de fichiers persistant ou d’une liaison D1, et Vercel ne propose ni l’un ni l’autre."
   },
   "deployment": {
     "label": "Déploiement",
     "options": {
       "vercel": "Vercel",
       "cloudflare": "Cloudflare",
-      "self": "Autohébergé"
+      "self": "Votre serveur"
     }
   },
   "runtime": {
@@ -60,7 +60,7 @@
       "bun": "Bun",
       "deno": "Deno"
     },
-    "note": "Cloudflare exécute des Workers, ni Bun ni Deno. Bun tourne sur Vercel ou sur votre propre serveur, et Deno sur votre propre serveur."
+    "note": "Cloudflare exécute des Workers, et non Bun ou Deno. Bun tourne sur Vercel ou sur votre propre serveur, Deno uniquement sur votre propre serveur."
   },
   "email": {
     "label": "E-mail",
@@ -92,7 +92,7 @@
       "sveltekit": "SvelteKit",
       "solid-start": "SolidStart"
     },
-    "note": "Chaque framework tourne sur la bibliothèque UI sous laquelle il figure, donc seuls les frameworks de votre bibliothèque peuvent être choisis. TanStack Start tourne sur React et sur Solid."
+    "note": "Chaque framework repose sur la bibliothèque UI sous laquelle il est rangé : vous ne pouvez donc choisir que les frameworks de votre bibliothèque. TanStack Start fonctionne avec React comme avec Solid."
   },
   "orm": {
     "label": "ORM",
@@ -106,24 +106,24 @@
     "options": {
       "neon": "Neon",
       "supabase": "Supabase",
-      "self-postgres": "Votre propre",
+      "self-postgres": "Le vôtre",
       "d1": "Cloudflare D1",
       "turso": "Turso",
       "file": "Fichier local"
     },
-    "note": "Cloudflare D1, Turso et un fichier local servent SQLite ; les autres, Postgres. D1 exige Cloudflare, et un fichier local, votre propre serveur."
+    "note": "Cloudflare D1, Turso et un fichier local fournissent SQLite ; les autres, Postgres. D1 nécessite Cloudflare, et un fichier local, votre propre serveur."
   },
   "tenancy": {
     "label": "Gestion des locataires",
     "options": {
-      "multi": "Multitenant",
-      "single": "Tenant unique"
+      "multi": "Multi-locataire",
+      "single": "Mono-locataire"
     }
   },
   "extras": {
-    "label": "Caractéristiques",
+    "label": "Fonctionnalités",
     "options": {
-      "commerce": "Magasin avec des produits d'échantillon",
+      "commerce": "Boutique avec produits de démonstration",
       "courses": "Cours par abonnement",
       "page-builder": "Constructeur de pages visuel",
       "post-editor": "Éditeur visuel de publication"

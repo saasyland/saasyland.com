@@ -11,9 +11,17 @@ import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/less
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
 import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
-import { SCHEMA_CONTEXT, type ShareImage, type StructuredDataNode, absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import {
+  ORGANIZATION,
+  SCHEMA_CONTEXT,
+  type ShareImage,
+  type StructuredDataNode,
+  absoluteUrl,
+  localizedUrl,
+  toStructuredDataHtml,
+} from "~/src/lib/seo"
 
-import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 type Lesson = Course["pageLesson"]
@@ -60,8 +68,6 @@ export const courseShareImage = (course: { readonly cover: string | null; readon
   shareImageSchema.safeParse(course).data
 
 export const coursePath = (slug: string): string => `${ROUTES.COURSES}/${slug}`
-
-const PROVIDER: StructuredDataNode = { "@type": "Organization", name: APP_NAME, sameAs: APP_URL }
 
 const offerCategory = (lessons: readonly Lesson[]): string => {
   const paid = lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PAID).length
@@ -112,7 +118,7 @@ export const courseStructuredDataHtml = ({
     isAccessibleForFree: category === COURSE_OFFER_CATEGORY.FREE,
     name: page.course.title,
     offers: courseOffers({ category, url }),
-    provider: PROVIDER,
+    provider: ORGANIZATION,
     url,
     ...(image === undefined ? {} : { image: absoluteUrl(APP_URL, image.path) }),
     ...optionalList("teaches", page.course.outcomes),

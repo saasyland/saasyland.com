@@ -249,7 +249,7 @@ describe("regional pricing", () => {
 })
 
 describe("tier structured data", () => {
-  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows and the refund window of the refunds page", () => {
+  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once", () => {
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
@@ -257,38 +257,41 @@ describe("tier structured data", () => {
 
     expect(JSON.parse(script?.textContent ?? "")).toStrictEqual({
       "@context": "https://schema.org",
-      "@graph": LICENSE_TIERS.map((tier) => ({
-        "@id": `${home}#${tier}`,
-        "@type": "Product",
-        brand: { "@type": "Brand", name: APP_NAME },
-        description: translate(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
-        image: `${APP_URL}${SOCIAL_IMAGE.SITE_PATH}`,
-        name: `${APP_NAME} ${pricing.tiers[tier].name}`,
-        offers: {
-          "@type": "Offer",
-          availability: SCHEMA_AVAILABILITY.IN_STOCK,
-          itemCondition: SCHEMA_ITEM_CONDITION.NEW,
-          price: TIER_PRICES[tier],
-          priceCurrency: CURRENCY_FORMAT.currency,
-          seller: {
-            "@id": ORGANIZATION_ID,
-            "@type": "Organization",
-            hasMerchantReturnPolicy: {
-              "@type": "MerchantReturnPolicy",
-              itemCondition: SCHEMA_ITEM_CONDITION.NEW,
-              merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
-              merchantReturnLink: `${APP_URL}${ROUTES.REFUNDS}`,
-              refundType: SCHEMA_RETURN_POLICY.FULL_REFUND,
-              returnFees: SCHEMA_RETURN_POLICY.FREE_RETURN,
-              returnPolicyCategory: SCHEMA_RETURN_POLICY.FINITE_RETURN_WINDOW,
-            },
-            name: APP_NAME,
-            url: APP_URL,
+      "@graph": [
+        {
+          "@id": ORGANIZATION_ID,
+          "@type": "Organization",
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+            merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
+            merchantReturnLink: `${APP_URL}${ROUTES.REFUNDS}`,
+            refundType: SCHEMA_RETURN_POLICY.FULL_REFUND,
+            returnFees: SCHEMA_RETURN_POLICY.FREE_RETURN,
+            returnPolicyCategory: SCHEMA_RETURN_POLICY.FINITE_RETURN_WINDOW,
           },
-          url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+          name: APP_NAME,
+          url: APP_URL,
         },
-        sku: tier,
-      })),
+        ...LICENSE_TIERS.map((tier) => ({
+          "@id": `${home}#${tier}`,
+          "@type": "Product",
+          brand: { "@type": "Brand", name: APP_NAME },
+          description: translate(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
+          image: `${APP_URL}${SOCIAL_IMAGE.SITE_PATH}`,
+          name: `${APP_NAME} ${pricing.tiers[tier].name}`,
+          offers: {
+            "@type": "Offer",
+            availability: SCHEMA_AVAILABILITY.IN_STOCK,
+            itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+            price: TIER_PRICES[tier],
+            priceCurrency: CURRENCY_FORMAT.currency,
+            seller: { "@id": ORGANIZATION_ID },
+            url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+          },
+          sku: tier,
+        })),
+      ],
     })
   })
 })

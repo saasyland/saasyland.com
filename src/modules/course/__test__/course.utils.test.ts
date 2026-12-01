@@ -26,7 +26,9 @@ import {
 } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
-import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { ORGANIZATION } from "~/src/lib/seo"
+
+import { APP_URL } from "~/src/presentation/branding"
 
 vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
@@ -256,7 +258,7 @@ describe("courseStructuredDataHtml", () => {
       offers: [
         { "@type": "Offer", category: COURSE_OFFER_CATEGORY.PARTIALLY_FREE, price: 100, priceCurrency: CURRENCY_FORMAT.currency, url },
       ],
-      provider: { "@type": "Organization", name: APP_NAME, sameAs: APP_URL },
+      provider: ORGANIZATION,
       teaches: ["Follow a request"],
       url,
     })

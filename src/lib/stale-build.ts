@@ -4,7 +4,9 @@ const PRELOAD_ERROR_EVENT = "vite:preloadError"
 
 const LEAVE_EVENT = "beforeunload"
 
-const STAY_EVENTS = ["pageshow", "pointerdown", "keydown"] as const
+const RESTORE_EVENT = "pageshow"
+
+const STAY_EVENTS = [RESTORE_EVENT, "pointerdown", "keydown"] as const
 
 const RELOAD_KEY_PREFIX = "stale-build-reload:"
 
@@ -22,8 +24,12 @@ const leave = (): void => {
   isLeaving = true
 }
 
-const stay = (): void => {
-  isLeaving = false
+const showsVisitorStayed = (event: Event): boolean => event.type !== RESTORE_EVENT || ("persisted" in event && event.persisted === true)
+
+const stay = (event: Event): void => {
+  if (showsVisitorStayed(event)) {
+    isLeaving = false
+  }
 }
 
 export const listenForStaleBuilds = (): (() => void) => {
@@ -57,9 +63,11 @@ export const whenPageStays = (run: () => void): (() => void) => {
   for (const event of STAY_EVENTS) {
     globalThis.addEventListener(
       event,
-      () => {
-        stopWaiting()
-        run()
+      (stayed) => {
+        if (showsVisitorStayed(stayed)) {
+          stopWaiting()
+          run()
+        }
       },
       { capture: true, signal: waiting.signal },
     )

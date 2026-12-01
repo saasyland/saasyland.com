@@ -173,6 +173,8 @@ it("leaves a visitor who is going to another page alone and loads the page again
   })
   expect(navigate).not.toHaveBeenCalled()
   globalThis.dispatchEvent(new Event("pageshow"))
+  expect(navigate).not.toHaveBeenCalled()
+  globalThis.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }))
   expect(navigate).toHaveBeenCalledWith(RELOAD)
 })
 

@@ -49,7 +49,7 @@ export class BasePage {
     await this.waitForRender()
   }
 
-  async leaveWhileLoading(loading: Route, destination: string): Promise<void> {
+  async leaveWhileLoading(loading: Route, destination: string, whileLeaving = async (): Promise<void> => {}): Promise<void> {
     const departing = Promise.withResolvers<void>()
     const departed = Promise.withResolvers<void>()
     await this.page.route(`**${destination}`, async (route) => {
@@ -60,6 +60,7 @@ export class BasePage {
     const leaving = this.page.goto(destination, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await departing.promise
     await loading.abort()
+    await whileLeaving()
     departed.resolve()
     await leaving
   }

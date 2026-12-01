@@ -19,6 +19,24 @@ const dispatch = (event: string): void => {
   globalThis.dispatchEvent(new Event(event))
 }
 
+const restorePage = (): void => {
+  globalThis.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }))
+}
+
+const pressPointer = (): void => {
+  dispatch("pointerdown")
+}
+
+const pressKey = (): void => {
+  dispatch("keydown")
+}
+
+const STAYS = [
+  ["the page comes back from the back-forward cache", restorePage],
+  ["the visitor presses a pointer", pressPointer],
+  ["the visitor presses a key", pressKey],
+] as const
+
 afterEach(() => {
   vi.restoreAllMocks()
   sessionStorage.clear()
@@ -61,19 +79,33 @@ it("runs at once while the visitor stays on the page", () => {
   expect(run).toHaveBeenCalledOnce()
 })
 
-it.each(["pageshow", "pointerdown", "keydown"])("waits while the visitor leaves the page and runs once a %s shows they stayed", (event) => {
+it.each(STAYS)("waits while the visitor leaves the page and runs once %s", (_stay, stay) => {
   onTestFinished(listenForStaleBuilds())
   const run = vi.fn<() => void>()
   dispatch("beforeunload")
 
   whenPageStays(run)
   expect(run).not.toHaveBeenCalled()
-  dispatch(event)
-  dispatch(event)
+  stay()
+  stay()
 
   expect(run).toHaveBeenCalledOnce()
   whenPageStays(run)
   expect(run).toHaveBeenCalledTimes(2)
+})
+
+it("keeps waiting when the page finishes loading after the visitor started to leave it", () => {
+  onTestFinished(listenForStaleBuilds())
+  const run = vi.fn<() => void>()
+  dispatch("beforeunload")
+  dispatch("pageshow")
+
+  whenPageStays(run)
+  dispatch("pageshow")
+  expect(run).not.toHaveBeenCalled()
+  dispatch("pointerdown")
+
+  expect(run).toHaveBeenCalledOnce()
 })
 
 it("runs nothing once its wait is cancelled", () => {
@@ -82,7 +114,7 @@ it("runs nothing once its wait is cancelled", () => {
   dispatch("beforeunload")
 
   whenPageStays(run)()
-  dispatch("pageshow")
+  restorePage()
 
   expect(run).not.toHaveBeenCalled()
 })

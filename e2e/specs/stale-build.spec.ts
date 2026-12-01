@@ -18,6 +18,24 @@ const LESSON = `${ROUTES.COURSES}/${TEST_COURSE.slug}/${freeLesson.slug}`
 
 const RELOADS_BEFORE_THE_ERROR_PAGE = 2
 
+const WEBKIT = "webkit"
+
+const WAITING_FOR_VISITOR_KEY = "__e2eWaitingForVisitor"
+
+const markWaitingForVisitor = (key: string): void => {
+  let leaving = false
+  globalThis.addEventListener("beforeunload", () => {
+    leaving = true
+  })
+  const listen = EventTarget.prototype.addEventListener
+  EventTarget.prototype.addEventListener = function (this: EventTarget, ...listener: Parameters<EventTarget["addEventListener"]>) {
+    if (leaving && this === globalThis && listener[0] === "pageshow") {
+      Reflect.set(globalThis, key, true)
+    }
+    Reflect.apply(listen, this, listener)
+  }
+}
+
 const isDocument = (request: Request, pathname: string): boolean =>
   request.isNavigationRequest() && new URL(request.url()).pathname === pathname
 
@@ -113,6 +131,28 @@ test.describe("a visitor leaving a page", () => {
     await page.goto(LESSON, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await appPage.leaveWhileLoading(await code.promise, ROUTES.PRIVACY)
+
+    await expect(page).toHaveURL(ROUTES.PRIVACY)
+    expect(lessons).toHaveLength(1)
+  })
+
+  test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, browserName, page }) => {
+    test.skip(browserName !== WEBKIT, "WebKit, where the browser suite saw it, fires the load event of a page that the visitor has begun to leave")
+    const lessons = recordDocuments(page, LESSON)
+    await page.addInitScript(markWaitingForVisitor, WAITING_FOR_VISITOR_KEY)
+    const code = Promise.withResolvers<Route>()
+    await page.route(LESSON_CODE, (route) => {
+      code.resolve(route)
+    })
+    await page.goto(LESSON, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+
+    await appPage.leaveWhileLoading(await code.promise, ROUTES.PRIVACY, async () => {
+      await page.unroute(LESSON_CODE)
+      await page.waitForFunction((key) => Reflect.get(globalThis, key) === true, WAITING_FOR_VISITOR_KEY)
+      await page.evaluate(() => {
+        globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
+      })
+    })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)
     expect(lessons).toHaveLength(1)

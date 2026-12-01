@@ -1,4 +1,4 @@
-import { type Locator, type Page, type Route, expect } from "@playwright/test"
+import { type BrowserContext, type Locator, type Page, type Response, type Route, expect } from "@playwright/test"
 import type { AnyRouter } from "@tanstack/react-router"
 
 export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
@@ -112,4 +112,11 @@ export class BasePage {
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }
+}
+
+export const openInNewTab = async (context: BrowserContext, path: string): Promise<{ response: Response | null; tab: Page }> => {
+  const tab = await context.newPage()
+  const response = await tab.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await new BasePage(tab).waitForAppReady()
+  return { response, tab }
 }

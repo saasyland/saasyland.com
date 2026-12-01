@@ -20,8 +20,8 @@ import { expect, test } from "../fixtures/auth"
 import { signUpVerifiedBuyer } from "../fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
 import { buyLicense } from "../fixtures/license"
-import type { AuthPage, BasePage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { type AuthPage, BasePage } from "../pages"
+import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "../pages/base-page"
 import { ROUTES } from "../../src/routes"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -30,10 +30,7 @@ const REGIONAL_COUNTRY = "IN"
 const KEPT_MACHINE = "Kept laptop"
 const FREED_MACHINE = "Old desktop"
 
-const openSettings = async (page: Page, appPage: BasePage): Promise<void> => {
-  await page.goto("/app/settings", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
+const timeZoneField = (page: Page) => page.getByRole("combobox", { name: "Time zone", exact: true })
 
 const saveAndWait = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: "Save preferences", exact: true }).click()
@@ -204,62 +201,65 @@ test.describe("cached data when the account changes", () => {
 test.describe("display preferences", () => {
   test.use({ timezoneId: BROWSER_TIMEZONE })
 
-  test("a saved time zone moves every time in the app and names the zone", async ({ appPage, authPage, page }) => {
+  test("a saved time zone moves every time in the app and names the zone", async ({ authPage, context, page }) => {
     const errors: string[] = []
-    page.on("pageerror", (error) => errors.push(error.message))
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    context.on("weberror", (webError) => errors.push(webError.error().message))
+    await context.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
     await authPage.gotoSignIn()
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    await openSettings(page, appPage)
-    const timezone = page.getByRole("combobox", { name: "Time zone", exact: true })
-    await timezone.fill("New York")
-    await page.getByRole("option", { name: "New York (Eastern Time)", exact: true }).click()
-    await expect(timezone).toHaveValue("New York (Eastern Time)")
-    await saveAndWait(page)
+    const { tab: settings } = await openInNewTab(context, "/app/settings")
+    await timeZoneField(settings).fill("New York")
+    await settings.getByRole("option", { name: "New York (Eastern Time)", exact: true }).click()
+    await expect(timeZoneField(settings)).toHaveValue("New York (Eastern Time)")
+    await saveAndWait(settings)
+    await settings.close()
 
-    await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-    await expect(activation(page)).toContainText("Activated Jan 1, 2025, 7:00 AM EST")
+    const { tab: license } = await openInNewTab(context, "/app/license")
+    await expect(activation(license)).toContainText("Activated Jan 1, 2025, 7:00 AM EST")
+    await license.close()
 
-    await openSettings(page, appPage)
-    await expect(timezone).toHaveValue("New York (Eastern Time)")
-    await page.getByRole("button", { name: "Detect from this browser", exact: true }).click()
-    await expect(timezone).toHaveValue("Tokyo (Japan Standard Time)")
+    const { tab: settingsAgain } = await openInNewTab(context, "/app/settings")
+    await expect(timeZoneField(settingsAgain)).toHaveValue("New York (Eastern Time)")
+    await settingsAgain.getByRole("button", { name: "Detect from this browser", exact: true }).click()
+    await expect(timeZoneField(settingsAgain)).toHaveValue("Tokyo (Japan Standard Time)")
     for (const colorScheme of COLOR_SCHEMES) {
-      await page.emulateMedia({ colorScheme })
-      expect(await accessibilityViolations(page)).toEqual([])
+      await settingsAgain.emulateMedia({ colorScheme })
+      expect(await accessibilityViolations(settingsAgain)).toEqual([])
     }
-    await saveAndWait(page)
+    await saveAndWait(settingsAgain)
 
-    await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Licence", exact: true }).click()
-    await expect(page).toHaveURL("/app/license")
-    await expect(activation(page)).toContainText("Activated Jan 1, 2025, 9:00 PM GMT+9")
+    await settingsAgain
+      .getByRole("navigation", { name: "App navigation", exact: true })
+      .getByRole("link", { name: "Licence", exact: true })
+      .click()
+    await expect(settingsAgain).toHaveURL("/app/license")
+    await expect(activation(settingsAgain)).toContainText("Activated Jan 1, 2025, 9:00 PM GMT+9")
     expect(errors).toEqual([])
   })
 
-  test("every locale hydrates the date and time the server printed", async ({ appPage, baseURL, page }) => {
+  test("every locale hydrates the date and time the server printed", async ({ baseURL, context }) => {
     const errors: string[] = []
-    page.on("pageerror", (error) => errors.push(error.message))
-    const signedIn = await page.request.post("/api/auth/sign-in/email", {
+    context.on("weberror", (webError) => errors.push(webError.error().message))
+    const signedIn = await context.request.post("/api/auth/sign-in/email", {
       data: { email: TEST_LICENSED_ACCOUNT.email, password: TEST_PASSWORD },
       headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
     for (const locale of I18N.SUPPORTED_LOCALES) {
       const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-      const response = await page.goto(`${prefix}/app/license`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      const { response, tab } = await openInNewTab(context, `${prefix}/app/license`)
       const html = (await response?.text()) ?? ""
-      await appPage.waitForAppReady()
-      await appPage.waitForHydration(activation(page))
-      const texts = await activation(page)
+      await new BasePage(tab).waitForHydration(activation(tab))
+      const texts = await activation(tab)
         .locator("span")
         .evaluateAll((spans) => spans.filter((span) => span.childElementCount === 0).map((span) => span.textContent ?? ""))
       expect(texts).toHaveLength(2)
       for (const text of texts) expect(html.includes(text), `${locale}: the server printed "${text}"`).toBe(true)
+      await tab.close()
     }
     expect(errors).toEqual([])
   })

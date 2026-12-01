@@ -20,15 +20,15 @@ import { ROUTES } from "~/src/routes"
 
 const ENTRY = "/assets/index-NYoZ0-AK.js"
 const NONCE = "0123456789abcdef0123456789abcdef"
-const PAGE_TITLE = "Courses"
+const PAGE_TITLE = "SaaSy Land"
 const MODULE_PRELOAD_TAG = /<link\b[^>]*\brel="modulepreload"[^>]*>/gu
 
-const createCoursesRouter = async () => {
+const createPageRouter = async () => {
   const rootRoute = createRootRoute({ head: () => ({ meta: [{ title: PAGE_TITLE }] }) })
-  const coursesRoute = createRoute({ getParentRoute: () => rootRoute, path: ROUTES.COURSES })
+  const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: ROUTES.HOME })
   const manifest: Manifest = {
     routes: {
-      [coursesRoute.id]: { preloads: ["/assets/courses-B1yvD2kQ.js", "/assets/data-grid-Dq0nXhSx.js"] },
+      [pageRoute.id]: { preloads: ["/assets/_landing-B1yvD2kQ.js", "/assets/cli-configurator-Dq0nXhSx.js"] },
       [rootRouteId]: {
         preloads: [ENTRY, "/assets/react-DlmbjZJV.js"],
         scripts: [{ attrs: { async: true, src: ENTRY, type: "module" } }],
@@ -36,8 +36,8 @@ const createCoursesRouter = async () => {
     },
   }
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [ROUTES.COURSES] }),
-    routeTree: rootRoute.addChildren([coursesRoute]),
+    history: createMemoryHistory({ initialEntries: [ROUTES.HOME] }),
+    routeTree: rootRoute.addChildren([pageRoute]),
     ssr: { nonce: NONCE },
   })
   router.ssr = { manifest }
@@ -47,7 +47,7 @@ const createCoursesRouter = async () => {
 }
 
 it("renders the page's head with its entry script hint alone, at low priority and with the response's nonce", async () => {
-  const router = await createCoursesRouter()
+  const router = await createPageRouter()
 
   const html = renderToStaticMarkup(
     <RouterContextProvider router={router}>
@@ -62,7 +62,7 @@ it("renders the page's head with its entry script hint alone, at low priority an
 })
 
 it("renders the same single hint in the browser, so hydration adds none of the hints the server left out", async () => {
-  const router = await createCoursesRouter()
+  const router = await createPageRouter()
 
   render(
     <RouterContextProvider router={router}>

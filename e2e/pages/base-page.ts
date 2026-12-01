@@ -104,12 +104,47 @@ export class BasePage {
   }
 
   private async waitForRender(): Promise<void> {
-    await this.page.waitForFunction(
-      (key) =>
-        Reflect.get(window, key) === `${location.pathname}${location.search}${location.hash}` &&
-        [...document.querySelectorAll('div[id^="S:"]')].every((node) => globalThis.getComputedStyle(node).display !== "none"),
-      RENDERED_LOCATION_KEY,
-      { timeout: APP_READY_TIMEOUT_MS },
-    )
+    const started = Date.now()
+    try {
+      await this.page.waitForFunction(
+        (key) =>
+          Reflect.get(window, key) === `${location.pathname}${location.search}${location.hash}` &&
+          [...document.querySelectorAll('div[id^="S:"]')].every((node) => globalThis.getComputedStyle(node).display !== "none"),
+        RENDERED_LOCATION_KEY,
+        { timeout: APP_READY_TIMEOUT_MS },
+      )
+    } catch (error) {
+      const state = await this.page
+        .evaluate(async (key) => {
+          const frames = await new Promise<number>((resolve) => {
+            let count = 0
+            const tick = (): void => {
+              count += 1
+              requestAnimationFrame(tick)
+            }
+            requestAnimationFrame(tick)
+            setTimeout(() => {
+              resolve(count)
+            }, 1000)
+          })
+          const batch: unknown = Reflect.get(window, "$RB")
+          return JSON.stringify({
+            batch: Array.isArray(batch) ? batch.length : "none",
+            bodyText: document.body.innerText.length,
+            focus: document.hasFocus(),
+            fonts: document.fonts.status,
+            framesInOneSecond: frames,
+            hiddenSegments: [...document.querySelectorAll('div[id^="S:"]')].map((node) => `${node.id}:${globalThis.getComputedStyle(node).display}`),
+            href: `${location.pathname}${location.search}${location.hash}`,
+            lastReveal: typeof Reflect.get(window, "$RT"),
+            readyState: document.readyState,
+            rendered: String(Reflect.get(window, key)),
+            router: Reflect.get(window, "__TSR_ROUTER__") !== undefined,
+            visibility: document.visibilityState,
+          })
+        }, RENDERED_LOCATION_KEY)
+        .catch((failure: unknown) => `evaluate failed: ${String(failure)}`)
+      throw new Error(`waitForRender gave up after ${String(Date.now() - started)} ms; page state ${state}; ${String(error)}`)
+    }
   }
 }

@@ -35,3 +35,14 @@ index 32ebc2a06f53bc72d18584e4f4462b26d0d9ee02..ba6e7176dc1e128ab8b898914f58c4ac
  	if (hydrationOutput) stopHydrationOutputListener = hydrationOutput.subscribe(() => {
  		if (hydrationOutput.state === HydrationScriptOutputState.Failed) {
  			terminate("failure", hydrationOutput.error);
+diff --git a/dist/esm/ssr/tsrScript.js b/dist/esm/ssr/tsrScript.js
+index 2390c4609fc5c05f8e224947d47702ebe7bd879f..910de3860d5c5173ad11087c75b023ce5164b43e 100644
+--- a/dist/esm/ssr/tsrScript.js
++++ b/dist/esm/ssr/tsrScript.js
+@@ -1,5 +1,5 @@
+ //#region src/ssr/tsrScript.ts?script-string
+-var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
++var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
+ //#endregion
+ export { tsrScript_default as default };
+ 

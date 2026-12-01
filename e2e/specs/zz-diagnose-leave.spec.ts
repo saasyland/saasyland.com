@@ -24,13 +24,15 @@ const WAITING_FOR_VISITOR_KEY = "__e2eWaitingForVisitor"
 
 const markWaitingForVisitor = (key: string): void => {
   let leaving = false
+  const waiting = Promise.withResolvers<void>()
+  Reflect.set(globalThis, key, waiting.promise)
   globalThis.addEventListener("beforeunload", () => {
     leaving = true
   })
   const listen = EventTarget.prototype.addEventListener
   EventTarget.prototype.addEventListener = function (this: EventTarget, ...listener: Parameters<EventTarget["addEventListener"]>) {
     if (leaving && this === globalThis && listener[0] === "pageshow") {
-      Reflect.set(globalThis, key, true)
+      waiting.resolve()
     }
     Reflect.apply(listen, this, listener)
   }
@@ -117,12 +119,20 @@ test.describe('diagnose', () => {
       await appPage.leaveWhileLoading(held, ROUTES.PRIVACY, async () => {
         step("left and aborted the lesson code")
         await page.unroute(LESSON_CODE)
-        const waited = await page
-          .waitForFunction((key) => Reflect.get(globalThis, key) === true, WAITING_FOR_VISITOR_KEY, { timeout: 15_000 })
-          .then(
-            () => "waiting for the visitor",
-            () => "NEVER WAITED FOR THE VISITOR",
-          )
+        const waited = await page.evaluate(async (key) => {
+          const waiting: unknown = Reflect.get(globalThis, key)
+          if (!(waiting instanceof Promise)) {
+            return "NO PROMISE"
+          }
+          return Promise.race([
+            waiting.then(() => "waiting for the visitor"),
+            new Promise<string>((resolve) => {
+              setTimeout(() => {
+                resolve("NEVER WAITED FOR THE VISITOR")
+              }, 15_000)
+            }),
+          ])
+        }, WAITING_FOR_VISITOR_KEY)
         step(waited)
         const pageLog = await page.evaluate((key) => {
           const router: unknown = Reflect.get(globalThis, "__TSR_ROUTER__")

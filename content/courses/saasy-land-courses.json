@@ -181,7 +181,7 @@
                 "de-DE": "D1 auf deinem Rechner, Drizzle-Migrationen und Testdaten.",
                 "en-US": "D1 on your machine, Drizzle migrations and test data.",
                 "es-ES": "D1 en local, las migraciones de Drizzle y los datos de prueba.",
-                "fr-FR": "D1 sur votre machine, les migrations Drizzle et les données de test.",
+                "fr-FR": "D1 sur votre machine, les migrations Drizzle et les données de test.",
                 "it-IT": "D1 sul tuo computer, migrazioni Drizzle e dati di test.",
                 "ja-JP": "手元のマシンで動くD1、Drizzleのマイグレーション、テストデータ。",
                 "pl-PL": "D1 na Twoim komputerze, migracje Drizzle i dane testowe.",
@@ -916,14 +916,14 @@
       "slug": "empty-folder-to-production",
       "status": "published",
       "summary": {
-        "de-DE": "Von npx saasyland init bis zu einem SaaS, das live auf deiner eigenen Domain läuft, mit Konten, E-Mail, Adminbereich, 9 Sprachen und CI/CD.",
+        "de-DE": "Von npx saasyland init bis zu einem SaaS, das live auf deiner eigenen Domain läuft, mit Konten, E-Mail, Adminbereich, 9 Sprachen und CI/CD.",
         "en-US": "From npx saasyland init to a live SaaS on your own domain, with accounts, email, admin, 9 languages and CI/CD.",
-        "es-ES": "De npx saasyland init a un SaaS publicado en tu propio dominio, con cuentas, correo, consola de administración, 9 idiomas y CI/CD.",
-        "fr-FR": "De npx saasyland init à un SaaS en ligne sur votre propre domaine, avec comptes, e-mail, administration, 9 langues et CI/CD.",
-        "it-IT": "Da npx saasyland init a un SaaS online sul tuo dominio, con account, email, console di amministrazione, 9 lingue e CI/CD.",
+        "es-ES": "De npx saasyland init a un SaaS publicado en tu propio dominio, con cuentas, correo, consola de administración, 9 idiomas y CI/CD.",
+        "fr-FR": "De npx saasyland init à un SaaS en ligne sur votre propre domaine, avec comptes, administration, e-mails, 9 langues et CI/CD.",
+        "it-IT": "Da npx saasyland init a un SaaS online sul tuo dominio, con account, email, console di amministrazione, 9 lingue e CI/CD.",
         "ja-JP": "npx saasyland initから、独自ドメインで動くSaaSまで。アカウント、メール、管理画面、9言語対応、CI/CDを備えています。",
-        "pl-PL": "Od npx saasyland init do działającego SaaS-a na Twojej własnej domenie, z kontami, e-mailem, panelem administracyjnym, 9 językami i CI/CD.",
-        "pt-BR": "Do npx saasyland init a um SaaS no ar, no seu próprio domínio, com contas, e-mail, painel administrativo, 9 idiomas e CI/CD.",
+        "pl-PL": "Od npx saasyland init do SaaS-a działającego na własnej domenie, z kontami, e-mailem, panelem administracyjnym, 9 językami i CI/CD.",
+        "pt-BR": "Do npx saasyland init a um SaaS no ar, no seu próprio domínio, com contas, e-mail, painel administrativo, 9 idiomas e CI/CD.",
         "uk-UA": "Від npx saasyland init до SaaS, що працює на вашому власному домені: облікові записи, пошта, адмінпанель, 9 мов і CI/CD."
       },
       "title": {
@@ -1581,9 +1581,9 @@
                 "uk-UA": "Видаляйте недосяжний код, а не обходьте його заглушками."
               },
               "title": {
-                "de-DE": "100 % Testabdeckung, ohne dass es wehtut",
+                "de-DE": "100 % Testabdeckung, ohne dass es wehtut",
                 "en-US": "Keeping 100% coverage without pain",
-                "es-ES": "Mantener el 100 % de cobertura sin sufrir",
+                "es-ES": "Mantener el 100 % de cobertura sin sufrir",
                 "fr-FR": "Tenir 100 % de couverture sans souffrir",
                 "it-IT": "Mantenere la copertura al 100% senza fatica",
                 "ja-JP": "無理なく100%のカバレッジを保つ",
@@ -1677,7 +1677,7 @@
           "Jede Serverfunktion mit der passenden Middleware und den passenden Berechtigungen schützen",
           "Seiten, Formulare und Tabellen mit den gemeinsamen Mustern bauen",
           "Mit neun Sprachen, dem Blog, der Dokumentation und den E-Mails arbeiten",
-          "Die Testabdeckung bei 100 %, die Sicherheit lückenlos und die Website schnell halten"
+          "Die Testabdeckung bei 100 %, die Sicherheit lückenlos und die Website schnell halten"
         ],
         "en-US": [
           "Follow one request from the Worker to the database and back",
@@ -1693,7 +1693,7 @@
           "Proteger cada función de servidor con el middleware y los permisos adecuados",
           "Construir páginas, formularios y tablas con los patrones compartidos",
           "Trabajar con nueve idiomas, el blog, la documentación y los correos",
-          "Mantener las pruebas al 100 %, una seguridad estricta y un sitio rápido"
+          "Mantener las pruebas al 100 %, una seguridad estricta y un sitio rápido"
         ],
         "fr-FR": [
           "Suivre une requête du Worker à la base de données, aller et retour",
@@ -1912,9 +1912,9 @@
               "slug": "the-gate",
               "status": "published",
               "summary": {
-                "de-DE": "Checks, 100 % Testabdeckung, E2E-Tests und CodeQL.",
+                "de-DE": "Checks, 100 % Testabdeckung, E2E-Tests und CodeQL.",
                 "en-US": "Checks, 100% coverage, e2e and CodeQL.",
-                "es-ES": "Comprobaciones, 100 % de cobertura, e2e y CodeQL.",
+                "es-ES": "Comprobaciones, 100 % de cobertura, e2e y CodeQL.",
                 "fr-FR": "Vérifications, couverture à 100 %, e2e et CodeQL.",
                 "it-IT": "Controlli, copertura al 100%, e2e e CodeQL.",
                 "ja-JP": "チェック、100%のカバレッジ、E2E、CodeQL。",
@@ -2524,9 +2524,9 @@
                 "uk-UA": "Кожна гілка коду й сценарій користувача в Playwright."
               },
               "title": {
-                "de-DE": "Tests bis 100 % und eine E2E-Journey",
+                "de-DE": "Tests bis 100 % und eine E2E-Journey",
                 "en-US": "Tests to 100% and an e2e journey",
-                "es-ES": "Pruebas al 100 % y un recorrido e2e",
+                "es-ES": "Pruebas al 100 % y un recorrido e2e",
                 "fr-FR": "Des tests à 100 % et un parcours e2e",
                 "it-IT": "Test al 100% e un percorso e2e",
                 "ja-JP": "カバレッジ100%のテストとE2Eジャーニー",
@@ -2688,11 +2688,11 @@
         ]
       },
       "prerequisites": {
-        "de-DE": ["Kurs 1, Kapitel 1–2", "Kurs 2 empfohlen"],
+        "de-DE": ["Kurs 1, Kapitel 1–2", "Kurs 2 empfohlen"],
         "en-US": ["Course 1, chapters 1–2", "Course 2 recommended"],
         "es-ES": ["Curso 1, capítulos 1–2", "Se recomienda el curso 2"],
         "fr-FR": ["Cours 1, chapitres 1 et 2", "Cours 2 recommandé"],
-        "it-IT": ["Corso 1, capitoli 1–2", "Corso 2 consigliato"],
+        "it-IT": ["Corso 1, capitoli 1–2", "Corso 2 consigliato"],
         "ja-JP": ["コース1の第1〜2章", "コース2の受講を推奨"],
         "pl-PL": ["Kurs 1, rozdziały 1–2", "Zalecany kurs 2"],
         "pt-BR": ["Curso 1, capítulos 1–2", "Curso 2 (recomendado)"],
@@ -2701,14 +2701,14 @@
       "slug": "build-a-feedback-board",
       "status": "published",
       "summary": {
-        "de-DE": "Ein echtes Produkt auf dem Kit, von Anfang bis Ende: öffentliches Board, Stimmen, Kommentare, Roadmap, E-Mail-Zusammenfassungen, Moderation im Adminbereich, 9 Sprachen und 100 % Tests.",
+        "de-DE": "Ein echtes Produkt auf dem Kit, von Anfang bis Ende: öffentliches Board, Stimmen, Kommentare, Roadmap, E-Mail-Zusammenfassungen, Moderation im Adminbereich, 9 Sprachen und 100 % Tests.",
         "en-US": "A real product on the kit, end to end: public board, votes, comments, roadmap, email digests, admin moderation, 9 languages and 100% tests.",
-        "es-ES": "Un producto real sobre el kit, de principio a fin: tablero público, votos, comentarios, hoja de ruta, resúmenes por correo, moderación en la consola de administración, 9 idiomas y pruebas al 100 %.",
+        "es-ES": "Un producto real sobre el kit, de principio a fin: tablero público, votos, comentarios, hoja de ruta, resúmenes por correo, moderación en la consola de administración, 9 idiomas y pruebas al 100 %.",
         "fr-FR": "Un vrai produit bâti sur le kit, de bout en bout : tableau public, votes, commentaires, feuille de route, récapitulatifs par e-mail, modération dans la console d’administration, 9 langues et couverture de tests à 100 %.",
-        "it-IT": "Un prodotto reale costruito sul kit, dall’inizio alla fine: bacheca pubblica, voti, commenti, roadmap, riepiloghi via email, moderazione nella console di amministrazione, 9 lingue e test al 100%.",
+        "it-IT": "Un prodotto reale costruito sul kit, dall’inizio alla fine: bacheca pubblica, voti, commenti, roadmap, riepiloghi via email, moderazione nella console di amministrazione, 9 lingue e test al 100%.",
         "ja-JP": "キットを土台に、本物のプロダクトを最初から最後まで作ります。公開ボード、投票、コメント、ロードマップ、メールのダイジェスト、管理画面でのモデレーション、9言語対応、カバレッジ100%のテストまで扱います。",
-        "pl-PL": "Prawdziwy produkt na zestawie startowym, od początku do końca: publiczna tablica, głosy, komentarze, plan rozwoju, podsumowania e-mailem, moderacja w panelu administracyjnym, 9 języków i 100% pokrycia testami.",
-        "pt-BR": "Um produto real sobre o kit, de ponta a ponta: quadro público, votos, comentários, roadmap, resumos por e-mail, moderação no painel administrativo, 9 idiomas e testes com 100% de cobertura.",
+        "pl-PL": "Prawdziwy produkt na zestawie startowym, od początku do końca: publiczna tablica, głosy, komentarze, plan rozwoju, podsumowania e-mailem, moderacja w panelu administracyjnym, 9 języków i 100% pokrycia testami.",
+        "pt-BR": "Um produto real sobre o kit, de ponta a ponta: quadro público, votos, comentários, roadmap, resumos por e-mail, moderação no painel administrativo, 9 idiomas e testes com 100% de cobertura.",
         "uk-UA": "Справжній продукт на основі стартового набору, від початку до кінця: публічна дошка, голосування, коментарі, дорожня карта, дайджести електронною поштою, модерація в адмінпанелі, 9 мов і 100% покриття тестами."
       },
       "title": {

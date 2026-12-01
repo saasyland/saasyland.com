@@ -45,6 +45,7 @@ test("customer opens the licence from the app navigation in English and Polish",
   await authPage.signIn(customer.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(page.getByRole("main"))
 
   const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
   await navigation.getByRole("link", { name: "Licence", exact: true }).click()
@@ -60,6 +61,7 @@ test("customer opens the licence from the app navigation in English and Polish",
 
   await page.goto("/pl-PL/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(page.getByRole("main"))
   const polishNavigation = page.getByRole("navigation", { name: "Nawigacja aplikacji", exact: true })
   await polishNavigation.getByRole("link", { name: "Licencja", exact: true }).click()
   await expect(page).toHaveURL(/\/pl-PL\/app\/license$/u)

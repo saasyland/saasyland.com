@@ -3,13 +3,14 @@ title: "Roadmap"
 description: "What SaaSy Land is working on, what comes next, and what is arriving for the CLI, the tiers, the application, the courses and the docs, in build order."
 ---
 
-Nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
+Apart from the launch, nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
 
 ## Currently working on
 
 - The next beta of the CLI, which adds billing with Polar and email with Plunk, both already built, and corrects its READMEs and release documentation. Billing with Polar generates a checkout for any product, webhooks that copy orders and subscriptions, the customer portal and the billing pages, from the billing this site runs on. The configurator and the tables below read the published release, so they show both options as arriving until it is out.
 - Billing with Stripe, and self-hosting with Docker, in the CLI.
-- Screenshot tests that compare the landing page, a blog post, a docs page and both workspaces with approved screenshots at desktop and phone widths, so a layout change fails the browser check.
+- Publishing the next beta to npm as 0.1.0-beta.6, with its [release notes](/docs/cli/releases).
+- The launch on 9 December 2026.
 
 ## Next
 
@@ -74,14 +75,13 @@ Waitlists and recordings:
 3. Issuing refunds from the order page, which already shows refunds recorded in Polar; an email to the buyer when a licence is refunded or revoked; and payment disputes on the order page, with their outcome applied to the licence.
 4. Moving to a lower tier from the licence page. Today it is done by email to support.
 5. Sign-up and checkout funnel measurement that respects privacy, and an analytics screen with page views, visitors, retention and churn.
-6. Turning the newsletter on and off in the customer workspace.
-7. Permissions: an editor role, menus filtered by permission, and a role editor.
-8. Organizations and teams, then Agency's team seats.
-9. An audit log of bans, deletions and impersonation.
-10. Editing the blog from the admin, in a visual editor that commits to Git through a pull request; then editing the docs.
-11. The landing page built from a section registry, then the visual page designer, a pricing page, a section library and campaign pages.
-12. The affiliate programme opens.
-13. Apple Pay and Google Pay in the embedded checkout, which Polar has to enable for embedded checkouts.
+6. Permissions: an editor role, menus filtered by permission, and a role editor.
+7. Organizations and teams, then Agency's team seats.
+8. An audit log of bans, deletions and impersonation.
+9. Editing the blog from the admin, in a visual editor that commits to Git through a pull request; then editing the docs.
+10. The landing page built from a section registry, then the visual page designer, a pricing page, a section library and campaign pages.
+11. The affiliate programme opens.
+12. Apple Pay and Google Pay in the embedded checkout, which Polar has to enable for embedded checkouts.
 
 Later:
 
@@ -100,18 +100,18 @@ Later:
 - The AI engineering series continues with a further post.
 - Every number about SaaSy Land in the posts printed from the code, with guards against untitled code excerpts, "Last updated" lines and typed statuses.
 - The landing page's feature counts printed from what a generated project contains, beside the counts of this repository.
-- Smaller corrections to a few message strings.
 - A shorter README with a current screenshot and badges generated from the code.
-- A native-quality review of every translation with a style guide and glossary per language, German first. Polish is done.
+- A style guide and a glossary for Spanish, French, Italian, Japanese, Portuguese and Ukrainian, as [German](/docs/conventions/german-style) and [Polish](/docs/conventions/polish-style) have, so that the glossary check covers those languages too.
+- A native-quality review of the rest of the docs in those languages, as the getting-started, CLI and feature docs have had, and of the configurator's questions and options in Spanish, Italian, Japanese and Portuguese.
 
 ## Quality and engineering
 
-- The nightly journey suite, which passes against the preview site and Polar's sandbox, extended to generate a project with the CLI, build it and run its tests with each package manager.
+- The nightly journey suite against the preview site and Polar's sandbox passing on every run, then extended to generate a project with the CLI, build it and run its tests with each package manager.
 - A browser test for every flow listed below as missing, and the flows still to build as their features ship.
 - Mutation testing on the licence, payments and access code, and browser code coverage of the Playwright suite.
 - Lint rules for non-null assertions and empty `catch` blocks, and guardrails for coding agents: a registry of the rules with checks, repository skills generated from the conventions with a drift check, and committed hooks.
 - A boundary lint rule in generated projects, and generated projects built every night on the latest dependencies.
-- Performance: the slower sections of the admin console, the products page and the billing page streamed into their skeletons, course pages cached at the edge for signed-out visitors, an A/B test of the modulepreload strip, Server-Timing on the Worker, and licence activations streamed to the page.
+- Performance: course pages cached at the edge for signed-out visitors, Server-Timing on the Worker, and licence activations streamed to the page.
 - Dependencies kept on their latest releases, with each patch dropped when its fix is released upstream.
 - Old issues from the earlier Next.js codebase closed with a note.
 
@@ -131,10 +131,10 @@ Partial today:
 - Refunds show on the order page; issuing one happens in Polar's dashboard.
 - Moving to a lower tier is done by email.
 - Lesson videos are encoded after the upload on a machine with FFmpeg, and captions are added from the command line.
-- Subscribers cannot turn the newsletter on or off from the customer workspace; they leave it through the unsubscribe link in each issue.
 - Every course lesson shows "Recording now".
 - Every CLI command that needs the licence checks it online; there is no offline mode.
 - The affiliate programme is not open yet; the affiliates page asks partners to write in.
+- The nightly journey suite has passed when started by hand, but not yet on every scheduled run.
 - `updates.yml` looks for dependency updates on the schedule <RepositoryFact name="updatesSchedule" /> in UTC. Between runs a few packages trail their latest release, and a patched package stays pinned until its fix is released upstream.
 
 Contributions are welcome through GitHub issues and pull requests.

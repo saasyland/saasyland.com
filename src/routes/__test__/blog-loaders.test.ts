@@ -1,5 +1,6 @@
 import { createMemoryHistory } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
+import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -186,6 +187,11 @@ describe("blog archive loader", () => {
     const router = await load("/fr-FR/blog/page/2")
     const archive = router.state.matches.at(-1)
     const title = `${frPagesBlogMessages.metadata.title}, page 2`
+    const description = createTranslator({ locale: "fr-FR", messages: frPagesBlogMessages, namespace: "archive" })("pageLead", {
+      page: 2,
+      pages: 2,
+      total: BLOG_ARCHIVE.PAGE_SIZE + 1,
+    })
 
     expect(archive?.routeId).toBe(BlogArchiveRoute.id)
     expect(archive?.loaderData).toMatchObject({
@@ -197,13 +203,15 @@ describe("blog archive loader", () => {
         },
       ],
       locale: "fr-FR",
-      metadata: { description: frPagesBlogMessages.metadata.description, title },
+      metadata: { description, title },
       offset: BLOG_ARCHIVE.PAGE_SIZE,
       page: 2,
       pages: 2,
       total: BLOG_ARCHIVE.PAGE_SIZE + 1,
     })
     expect(archive?.meta).toContainEqual({ title: buildTitle({ locale: "fr-FR", title }) })
+    expect(archive?.meta).toContainEqual({ content: description, name: "description" })
+    expect(description).not.toBe(frPagesBlogMessages.metadata.description)
     expect(archive?.links).toContainEqual({ href: `${APP_URL}/fr-FR${ROUTES.BLOG.INDEX}/page/2`, rel: "canonical" })
     expect(archive?.links).toContainEqual({ href: `${APP_URL}/fr-FR${ROUTES.BLOG.INDEX}`, rel: "prev" })
     expect(archive?.links?.filter((link) => link?.rel === "next")).toStrictEqual([])
@@ -338,14 +346,14 @@ describe("author loader", () => {
 
     expect(author?.loaderData).toMatchObject({
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
-      description: plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].bio,
+      description: plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].description,
       locale: "pl-PL",
       posts: [{ title: "Przewodnik", url: "/pl-PL/blog/guide" }],
     })
     expect(author?.meta).toStrictEqual(
       expect.arrayContaining([
         { title: buildTitle({ locale: "pl-PL", title: BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI].name }) },
-        { content: plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].bio, name: "description" },
+        { content: plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].description, name: "description" },
         { content: "profile", property: "og:type" },
         { content: `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`, property: "og:url" },
       ]),

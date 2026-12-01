@@ -126,6 +126,7 @@ const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
           description: page.data.description ?? "",
           locale,
           metaDescription: page.data.metaDescription,
+          metaTitle: page.data.metaTitle,
           path: page.path,
           pathname: page.url,
           section: sectionSchema.parse(getBreadcrumbItems(page.url, tree).at(PARENT_BREADCRUMB_INDEX)?.name),

@@ -54,7 +54,7 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
     locale: loaderData?.locale,
     pathname: loaderData?.pathname ?? ROUTES.DOCS.INDEX,
     section: loaderData?.section,
-    title: loaderData?.title,
+    title: loaderData?.metaTitle ?? loaderData?.title,
     type: "article",
   })
 }

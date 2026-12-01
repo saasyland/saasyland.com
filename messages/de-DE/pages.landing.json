@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Ein SaaS-Starterkit, das dein KI-Coding-Agent nicht unbemerkt kaputtmachen kann",
-    "description": "Dein Agent schreibt den Code; eine verbindliche Codeabdeckung von {coverageThreshold, number} %, strikte Typen und eine AGENTS.md entscheiden, was gemergt wird. Reiner Code im Stack deiner Wahl, Anmeldung in deiner eigenen Datenbank, ein Adminbereich und {languages, number} Sprachen. Ab {price}, einmalig."
+    "title": "SaaS-Starterkit, das kein KI-Agent kaputtmacht",
+    "description": "Dein Agent schreibt den Code; über den Merge entscheiden {coverageThreshold, number} % Codeabdeckung, strikte Typen und AGENTS.md. Reiner Code in deinem Stack, ab {price} einmalig."
   },
   "hero": {
     "title": "Die SaaS-Basis, die dein <accent>KI-Agent nicht kaputtmacht</accent>.",

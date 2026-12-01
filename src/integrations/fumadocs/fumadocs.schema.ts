@@ -9,6 +9,7 @@ const blogFaqSchema = zod.array(zod.object({ answer: zod.string(), question: zod
 
 export const docsSchema = pageSchema.extend({
   metaDescription: zod.string().optional(),
+  metaTitle: zod.string().optional(),
 })
 
 export const blogSchema = pageSchema

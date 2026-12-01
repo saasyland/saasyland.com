@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Um kit inicial de SaaS que seu agente de IA não quebra sem você perceber",
-    "description": "Seu agente escreve o código; um gate de cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que é integrado. Código puro no stack que você escolher, login no seu próprio banco de dados, painel administrativo e {languages, number} idiomas. A partir de {price}, pagamento único."
+    "title": "Um kit inicial de SaaS à prova de agentes de IA",
+    "description": "Seu agente programa; cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que entra. Código puro no seu stack, a partir de {price}, pagamento único."
   },
   "hero": {
     "title": "A base SaaS que <accent>seu agente de IA não quebra</accent>.",

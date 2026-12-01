@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "AIコーディングエージェントがこっそり壊せないSaaSスターターキット",
-    "description": "コードを書くのはエージェント、マージできるかを決めるのは{coverageThreshold, number}%のカバレッジゲート、厳格な型、AGENTS.mdです。選んだスタックで書かれた素のコード、自分のデータベースで動くログイン、管理画面、{languages, number}言語対応。{price}からの買い切りです。"
+    "title": "AIエージェントでも壊せないSaaSスターターキット",
+    "description": "コードはエージェントが書き、マージの可否は{coverageThreshold, number}%のカバレッジゲート、厳格な型、AGENTS.mdが決めます。選んだスタックの素のコードが{price}からの買い切りです。"
   },
   "hero": {
     "title": "AIエージェントが<accent>壊せない</accent>SaaSの土台。",

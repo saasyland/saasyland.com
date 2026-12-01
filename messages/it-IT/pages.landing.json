@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Uno starter kit SaaS che il tuo agente AI non può rompere di nascosto",
-    "description": "Il tuo agente scrive il codice; una soglia di copertura del {coverageThreshold, number}%, la tipizzazione rigorosa e un AGENTS.md decidono che cosa arriva su main. Codice standard nello stack che scegli, autenticazione sul tuo database, una console di amministrazione e {languages, number} lingue. Da {price}, una tantum."
+    "title": "Uno starter kit SaaS a prova del tuo agente AI",
+    "description": "Il tuo agente scrive il codice; copertura al {coverageThreshold, number}%, tipi rigorosi e un AGENTS.md decidono cosa entra. Codice standard nel tuo stack, da {price}, una tantum."
   },
   "hero": {
     "title": "Le fondamenta SaaS che il tuo <accent>agente AI non può rompere</accent>.",

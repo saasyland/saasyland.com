@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
+import { createTranslator } from "use-intl"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 import * as zod from "zod"
@@ -90,7 +91,7 @@ const NAMESPACE = "pages.blog"
 
 const authorSchema = zod.enum(BLOG_AUTHOR)
 
-const authorMessageSchema = zod.object({ bio: zod.string() })
+const authorMessageSchema = zod.object({ description: zod.string() })
 
 const authorMessagesSchema = zod.object({ authors: zod.record(authorSchema, authorMessageSchema) })
 
@@ -110,9 +111,15 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
 
+    const t = createTranslator({
+      locale,
+      messages: { pages: { blog: authorMessagesSchema.parse(messages) } },
+      namespace: "pages.blog.authors",
+    })
+
     return {
       author,
-      description: authorMessagesSchema.parse(messages).authors[author].bio,
+      description: t(`${author}.description`),
       locale,
       posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary(post, locale)),
     }

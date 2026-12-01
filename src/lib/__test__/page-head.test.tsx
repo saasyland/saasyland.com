@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { readPageHead } from "~/src/lib/page-head"
-import { ROBOTS, SOCIAL_IMAGE, buildPageHead } from "~/src/lib/seo"
+import { ROBOTS, SOCIAL_IMAGE, buildPageHead, buildTitle } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -45,6 +45,7 @@ describe("readPageHead", () => {
       author: undefined,
       canonical: `${APP_URL}/ja-JP${DOCS_PAGE}`,
       description: "",
+      documentTitle: buildTitle({ locale: "ja-JP", title: "ファイルと命名" }),
       image: `${APP_URL}/images/og/ja-JP${DOCS_PAGE}.${SOCIAL_IMAGE.FORMAT}`,
       lang: "ja-JP",
       modified: undefined,
@@ -87,12 +88,12 @@ describe("readPageHead", () => {
     })
   })
 
-  it("decodes the characters React escapes in attribute values", () => {
+  it("decodes the characters React escapes in attribute values and in the document title", () => {
     const title = `Tom & Jerry's "quoted" <tags>`
 
     const document = renderDocument(buildPageHead({ pathname: ROUTES.BLOG.INDEX, title }), "en-US")
 
-    expect(readPageHead(document).title).toBe(title)
+    expect(readPageHead(document)).toMatchObject({ documentTitle: buildTitle({ locale: "en-US", title }), title })
   })
 
   it("reads the robots directive of a page that asks not to be indexed", () => {

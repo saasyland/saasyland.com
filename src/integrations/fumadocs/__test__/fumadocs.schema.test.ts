@@ -48,10 +48,12 @@ describe("blog post cover", () => {
 })
 
 describe("docs page", () => {
-  it("keeps a search description beside the visible description", () => {
-    expect(docsSchema.parse({ description: "Lead", metaDescription: "Snippet", title: "Page" })).toMatchObject({
+  it("keeps a search title and description beside the visible title and description", () => {
+    expect(docsSchema.parse({ description: "Lead", metaDescription: "Snippet", metaTitle: "Search title", title: "Page" })).toMatchObject({
       description: "Lead",
       metaDescription: "Snippet",
+      metaTitle: "Search title",
+      title: "Page",
     })
   })
 })

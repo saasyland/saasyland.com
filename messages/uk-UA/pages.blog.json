@@ -62,7 +62,8 @@
   "authors": {
     "piotr-borowiecki": {
       "role": "Засновник SaaSy Land · Full-stack інженер-програміст",
-      "bio": "Piotr — full-stack інженер-програміст, який працює з платіжними системами (ISO 20022), і засновник SaaSy Land, де він створює стартовий набір і пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare. BSc (Hons) з комп’ютерних наук, Даремський університет."
+      "bio": "Piotr — full-stack інженер-програміст, який працює з платіжними системами (ISO 20022), і засновник SaaSy Land, де він створює стартовий набір і пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare. BSc (Hons) з комп’ютерних наук, Даремський університет.",
+      "description": "Piotr J. Borowiecki, засновник SaaSy Land і full-stack інженер-програміст, пише про те, як випускати SaaS у продакшн на TypeScript, React і Cloudflare."
     }
   },
   "post": {

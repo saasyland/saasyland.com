@@ -47,7 +47,7 @@ Der Route-Guard entscheidet nur, welche Seiten gerendert werden. Server-Funktion
 ## Berechtigung hinzufügen
 
 1. Die Aktion zum Statement der Ressource in `APP_STATEMENTS` hinzufügen oder die Ressource an ihrer sortierten Stelle ergänzen, zum Beispiel `report: ["read", "export"]`. Ein Feature, das wegfallen kann, nennt eine neue Ressource in seinen `names` in `scripts/features.ts`, etwa `APP_STATEMENTS.report`.
-2. Sie in `ROLES` gewähren: `admin` erhält das gesamte `APP_STATEMENTS`, und einer Rolle, die weniger erhalten soll, wird eine Teilmenge gewährt.
+2. Die Berechtigung in `ROLES` gewähren: `admin` erhält das gesamte `APP_STATEMENTS`, und einer Rolle, die weniger erhalten soll, wird eine Teilmenge gewährt.
 3. In der Server-Funktion verlangen: `.middleware([authorized({ report: ["export"] })])`.
 4. Sowohl den erlaubten als auch den `FORBIDDEN`-Fall testen, in `src/integrations/better-auth/__test__/auth.access.<feature>.test.ts` und in den Tests des Use-Cases.
 

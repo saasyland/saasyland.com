@@ -1,19 +1,19 @@
 {
   "metadata": {
     "title": "Cours",
-    "description": "Cours, tutoriels et projets enregistrés sur le code de SaaSy Land, avec des leçons gratuites pour commencer."
+    "description": "Cours, tutoriels et projets en vidéo, réalisés sur le code de SaaSy Land, avec des leçons gratuites pour commencer."
   },
   "catalogue": {
-    "title": "Regardez-le se construire.",
-    "description": "Cours, tutoriels et projets enregistrés sur le code que vous recevez. Les leçons sont publiées au fur et à mesure de leur enregistrement ; les leçons gratuites sont ouvertes à tous et {offer} débloque le reste.",
+    "title": "Regardez le produit prendre forme.",
+    "description": "Des cours, tutoriels et projets en vidéo, réalisés sur le code même que vous recevez. Les leçons sont publiées au fur et à mesure de leur enregistrement ; les leçons gratuites sont ouvertes à tous et {offer} débloque le reste.",
     "empty": {
-      "title": "Les premiers cours sont en cours d’enregistrement.",
-      "body": "Aucun cours n’est encore publié. Inscrivez-vous au journal de développement ci-dessous. {sending, select, available {Il vous annoncera le jour où le premier cours sera publié.} other {Son envoi est à venir ; une fois en place, le journal de développement vous annoncera le jour où le premier cours sera publié.}}"
+      "title": "Nous enregistrons les premiers cours.",
+      "body": "Aucun cours n’est encore publié. Abonnez-vous au journal de développement ci-dessous. {sending, select, available {Il vous annoncera le jour où le premier cours sera publié.} other {Ses envois commenceront bientôt ; il vous annoncera alors le jour où le premier cours sera publié.}}"
     },
     "lessons": "{count, plural, one {# leçon} other {# leçons}}",
     "minutes": "{minutes, number} min",
     "previews": "{count, plural, =0 {Aucune leçon gratuite} one {# leçon gratuite} other {# leçons gratuites}}",
-    "recorded": "{recorded, number} {total, plural, one {leçon prête sur #} other {leçons prêtes sur #}}",
+    "recorded": "Leçons prêtes : {recorded, number} sur {total, plural, one {#} other {#}}",
     "recordingNow": "Enregistrement en cours",
     "progress": "{completed, number} sur {total, number} terminées",
     "view": "Voir le cours"
@@ -26,14 +26,14 @@
   "course": {
     "breadcrumb": "Cours",
     "curriculum": "Programme",
-    "progress": "{completed, number} leçons terminées sur {total, number}",
+    "progress": "Leçons terminées : {completed, number} sur {total, number}",
     "start": "Commencer le cours",
     "continue": "Continuer avec {title}",
     "unlock": {
       "title": "Chaque leçon est incluse avec {offer}.",
-      "body": "{offer} débloque toutes les leçons de tous les cours ici, y compris chaque nouvelle leçon dès le jour de sa publication, et votre progression est enregistrée pendant que vous regardez."
+      "body": "{offer} débloque toutes les leçons de tous les cours proposés ici, y compris chaque nouvelle leçon dès le jour de sa publication, et votre progression est enregistrée pendant que vous regardez."
     },
-    "recording": "Ce cours est en cours d’enregistrement. Le programme présente ce qu’il couvrira, et chaque leçon pourra être regardée ici dès que son enregistrement sera publié.",
+    "recording": "Nous enregistrons ce cours. Le programme montre ce qu’il abordera, et chaque leçon pourra être regardée ici dès la publication de son enregistrement.",
     "outcomes": "Ce que vous apprendrez",
     "prerequisites": "Avant de commencer",
     "panel": {
@@ -42,7 +42,7 @@
     "includes": {
       "title": "Ce qui est inclus",
       "video": "{minutes, number} min de vidéo",
-      "materials": "{count, plural, one {# téléchargement ou lien} other {# téléchargements et liens}}",
+      "materials": "{count, plural, one {# fichier ou lien} other {# fichiers et liens}}",
       "captions": "Sous-titres et transcriptions",
       "progress": "Progression enregistrée pendant le visionnage",
       "level": "Niveau : {level}",
@@ -58,20 +58,20 @@
     "noVideo": "L’enregistrement de cette leçon arrive bientôt.",
     "locked": {
       "account": {
-        "title": "Créez un compte gratuit pour regarder",
+        "title": "Créez un compte gratuit pour la regarder",
         "body": "Elle est gratuite avec un compte, et votre progression est enregistrée pendant que vous regardez.",
         "cta": "Créer un compte gratuit",
         "signIn": "Vous avez déjà un compte ? <link>Connectez-vous</link>"
       },
       "paid": {
         "title": "Cette leçon est incluse avec {offer}",
-        "body": "{offer} débloque toutes les leçons de tous les cours ici, et votre progression est enregistrée pendant que vous regardez.",
-        "cta": "Obtenir {offer}",
+        "body": "{offer} débloque toutes les leçons de tous les cours proposés ici, et votre progression est enregistrée pendant que vous regardez.",
+        "cta": "Acheter {offer}",
         "price": "{offer} · {price} en une fois",
         "signIn": "Vous avez déjà {offer} ? <link>Connectez-vous</link>"
       },
       "confirm": {
-        "title": "Confirmez votre adresse e-mail pour regarder",
+        "title": "Confirmez votre adresse e-mail pour la regarder",
         "body": "Les leçons payantes se débloquent dès que vous confirmez votre adresse e-mail. Ouvrez le lien envoyé à <address>{email}</address>.",
         "bodyWithoutEmail": "Les leçons payantes se débloquent dès que vous confirmez votre adresse e-mail. Ouvrez le lien que nous vous avons envoyé.",
         "resend": "Renvoyer le lien",
@@ -80,13 +80,13 @@
     },
     "materials": {
       "title": "Ressources",
-      "locked": "Disponibles dès que vous pouvez ouvrir cette leçon"
+      "locked": "Disponibles dès que vous aurez accès à cette leçon"
     },
     "keyMoments": "Moments clés",
     "transcript": "Transcription",
     "neighbours": "Leçons précédente et suivante",
     "number": "Leçon {number, number}",
-    "upNext": "Ensuite",
+    "upNext": "À suivre",
     "about": "À propos de cette leçon",
     "onThisPage": "Sur cette page",
     "hideContents": "Masquer le sommaire",

@@ -8,7 +8,7 @@
     "description": "Cursos, tutoriales y proyectos grabados sobre el código que recibes. Las lecciones se publican a medida que se graban; las lecciones gratuitas están abiertas a todos y {offer} desbloquea el resto.",
     "empty": {
       "title": "Estamos grabando los primeros cursos.",
-      "body": "Todavía no hay cursos publicados. Suscríbete al diario de desarrollo aquí abajo. {sending, select, available {Te contará el día en que se publique el primer curso.} other {Su envío está en camino; cuando empiece, el diario de desarrollo te contará el día en que se publique el primer curso.}}"
+      "body": "Todavía no hay cursos publicados. Suscríbete al diario de desarrollo aquí abajo. {sending, select, available {Te avisará el día en que se publique el primer curso.} other {Los envíos del diario están en camino; en cuanto empiecen, te avisará el día en que se publique el primer curso.}}"
     },
     "lessons": "{count, plural, one {# lección} other {# lecciones}}",
     "minutes": "{minutes, number} min",
@@ -30,8 +30,8 @@
     "start": "Empezar el curso",
     "continue": "Continuar con {title}",
     "unlock": {
-      "title": "Todas las lecciones se incluyen con {offer}.",
-      "body": "{offer} desbloquea todas las lecciones de todos los cursos de aquí, incluida cada lección nueva desde el día en que se publica, y tu progreso se guarda mientras ves."
+      "title": "Todas las lecciones están incluidas en {offer}.",
+      "body": "{offer} desbloquea todas las lecciones de todos los cursos, incluida cada lección nueva desde el día en que se publica, y tu progreso se guarda a medida que avanzas."
     },
     "recording": "Este curso está en grabación. El temario muestra lo que tratará, y cada lección se reproducirá aquí en cuanto se publique su grabación.",
     "outcomes": "Lo que aprenderás",
@@ -44,7 +44,7 @@
       "video": "{minutes, number} min de vídeo",
       "materials": "{count, plural, one {# descarga o enlace} other {# descargas y enlaces}}",
       "captions": "Subtítulos y transcripciones",
-      "progress": "Tu progreso se guarda mientras ves",
+      "progress": "Tu progreso se guarda a medida que avanzas",
       "level": "Nivel: {level}",
       "updates": "Cada lección nueva el día que se publica, con {offer}"
     }
@@ -58,22 +58,22 @@
     "noVideo": "La grabación de esta lección llegará pronto.",
     "locked": {
       "account": {
-        "title": "Crea una cuenta gratis para ver",
-        "body": "Es gratis con una cuenta, y tu progreso se guarda mientras ves.",
+        "title": "Crea una cuenta gratis para verla",
+        "body": "Es gratis si tienes una cuenta, y tu progreso se guarda a medida que avanzas.",
         "cta": "Crear una cuenta gratis",
         "signIn": "¿Ya tienes una cuenta? <link>Inicia sesión</link>"
       },
       "paid": {
-        "title": "Esta lección se incluye con {offer}",
-        "body": "{offer} desbloquea todas las lecciones de todos los cursos de aquí, y tu progreso se guarda mientras ves.",
-        "cta": "Obtener {offer}",
+        "title": "Esta lección está incluida en {offer}",
+        "body": "{offer} desbloquea todas las lecciones de todos los cursos, y tu progreso se guarda a medida que avanzas.",
+        "cta": "Comprar {offer}",
         "price": "{offer} · {price} pago único",
         "signIn": "¿Ya tienes {offer}? <link>Inicia sesión</link>"
       },
       "confirm": {
-        "title": "Confirma tu correo para ver",
-        "body": "Las lecciones de pago se desbloquean en cuanto confirmas tu correo electrónico. Abre el enlace que enviamos a <address>{email}</address>.",
-        "bodyWithoutEmail": "Las lecciones de pago se desbloquean en cuanto confirmas tu correo electrónico. Abre el enlace que te enviamos.",
+        "title": "Confirma tu correo para verla",
+        "body": "Las lecciones de pago se desbloquean en cuanto confirmes tu dirección de correo. Abre el enlace que te hemos enviado a <address>{email}</address>.",
+        "bodyWithoutEmail": "Las lecciones de pago se desbloquean en cuanto confirmes tu dirección de correo. Abre el enlace que te hemos enviado.",
         "resend": "Reenviar el enlace",
         "change": "Usar otro correo electrónico"
       }

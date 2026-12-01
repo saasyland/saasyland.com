@@ -2,7 +2,7 @@ import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
 const SHEBANG = "Shebang"
 
-const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)/u
+const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
 
 export const LINK_COMMENT_WORDS = 6
 
@@ -12,7 +12,8 @@ const LINK_COMMENT = new RegExp(String.raw`^(?:[\p{L}\p{N}'’,.:-]+ ){0,${LINK_
 
 export const COMMENT_MESSAGES = {
   comment: `Remove this comment, or make it one line that links to where the reason lives, an https:// URL or a /docs/ path after at most ${LINK_COMMENT_WORDS} words. Say the rest in a name, a named constant or a smaller function, and put the reasoning in the commit message, the pull request or the docs.`,
-  directive: "Remove this directive comment, which switches a check off, and fix the cause the rule or the compiler reports instead.",
+  directive:
+    "Remove this directive comment, which switches a check off, and fix the cause the rule, the compiler or the coverage report shows instead.",
 } as const
 
 export interface CommentSpan {

@@ -331,6 +331,7 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
     cliNodeEngine: readCliNodeEngine(),
     countries: COUNTRIES.length,
     coverageCommand: COVERAGE_COMMAND,
+    coverageFiles: globSync(test.coverage.include, { exclude: test.coverage.exclude }).length,
     coverageSummaryPath: posix.join(test.coverage.reportsDirectory, COVERAGE_SUMMARY_FILE),
     coverageThreshold: test.coverage.thresholds.lines,
     currencies: CURRENCY_CODES.length,

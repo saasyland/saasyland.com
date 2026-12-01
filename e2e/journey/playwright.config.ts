@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "../../src/modules/_core/constants/api"
-import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
 import type { AppOptions } from "../fixtures/test"
 
 const isCI = Boolean(process.env["CI"])
@@ -13,7 +12,6 @@ export default defineConfig<AppOptions>({
     timeout: 30_000,
   },
   forbidOnly: isCI,
-  fullyParallel: true,
   outputDir: "../../test-results/journey",
   projects: [{ name: "journey", use: { ...devices["Desktop Chrome"] } }],
   reporter: [
@@ -32,5 +30,5 @@ export default defineConfig<AppOptions>({
     trace: "retain-on-failure",
     video: "retain-on-failure",
   },
-  workers: LICENSE_TIERS.length,
+  workers: 1,
 })

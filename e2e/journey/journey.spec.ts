@@ -89,6 +89,8 @@ const logOverlayEvents = ({ prefix, type }: { prefix: string; type: string }): v
   })
 }
 
+const overlayPhases = (events: readonly string[]): string[] => events.filter((event, index) => event !== events[index - 1])
+
 const overlayEvents = async (page: Page): Promise<string[]> => {
   const events: string[] = []
   page.on("console", (message) => {
@@ -173,8 +175,8 @@ const checkOut = async (
   await page.waitForURL(/\/app\?checkoutId=/u, { timeout: WEBHOOK_TIMEOUT_MS })
   expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({ tier })
   await expect(checkoutOverlay(page)).toHaveCount(0)
-  expect(events).toEqual([OVERLAY_EVENT.LOADED, OVERLAY_EVENT.CONFIRMED, OVERLAY_EVENT.SUCCESS])
   test.info().annotations.push({ description: `${TIER_NAMES[tier]}: ${events.join(", ")}`, type: "overlay events" })
+  expect(overlayPhases(events)).toEqual([OVERLAY_EVENT.LOADED, OVERLAY_EVENT.CONFIRMED, OVERLAY_EVENT.SUCCESS])
   await appPage.waitForAppReady()
   await expect(page.getByRole("heading", { name: "Your licence is active" })).toBeVisible({ timeout: WEBHOOK_TIMEOUT_MS })
   await expect(page.getByText(`Thank you for buying ${TIER_NAMES[tier]}.`, { exact: false })).toBeVisible()

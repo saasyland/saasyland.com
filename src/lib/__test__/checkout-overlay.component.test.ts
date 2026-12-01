@@ -144,6 +144,18 @@ describe("closing Polar's checkout", () => {
     expect(callbacks.onClose).not.toHaveBeenCalled()
   })
 
+  it("shows the payment once when Polar confirms it again from its confirmation page before it reports success", async () => {
+    const { callbacks, checkout } = await openOverlay()
+
+    checkout.emit("confirmed")
+    checkout.emit("confirmed")
+    checkout.emit("success")
+
+    expect(checkout.close).toHaveBeenCalledOnce()
+    expect(callbacks.onPaid).toHaveBeenCalledOnce()
+    expect(callbacks.onClose).not.toHaveBeenCalled()
+  })
+
   it("counts a close after Polar confirmed the payment as paid, so the buyer sees the activation", async () => {
     const { callbacks, checkout } = await openOverlay()
 

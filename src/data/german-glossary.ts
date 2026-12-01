@@ -48,6 +48,7 @@ export const GERMAN_TERMS = [
   ["tier", ["Paket", "Pakete", "das Paket Complete"], ["Stufe|", "Lizenzstufe|", "Preisstufe|", "Tier|"]],
   ["type guard", ["Type-Guard"], ["Type Guard|"]],
   ["use case (a server function and its options)", ["Use-Case", "Use-Cases"], ["Use Case|"]],
+  ["VAT ID", ["Umsatzsteuer-ID"], ["USt-IdNr", "USt-ID"]],
   ["webhook", ["Webhook", "Webhook-Ereignis"], ["Web-Hook|", "Webhaken|"]],
   ["website", ["Website", "Websites"], ["Webseite|"]],
   ["workspace (Bun, npm)", ["Bun-Workspace", "Workspaces"], NOTHING],

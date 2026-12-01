@@ -124,6 +124,16 @@ describe("check-message-formats", () => {
     ])
   })
 
+  it("fails a translation that joins two abbreviations with an ordinary hyphen, inside a tag too", () => {
+    expect(
+      messageProblems({
+        locale: "es-ES",
+        original: "Buying for a company? Add your <strong>VAT ID</strong> at checkout.",
+        value: "¿Compras para una empresa? Añade tu <strong>NIF-IVA</strong> al pagar.",
+      }),
+    ).toEqual(["joins the abbreviations “NIF-IVA” with an ordinary hyphen, where a line can break inside the term; use its longer form"])
+  })
+
   it("fails Markdown backticks in a translation of plain text", () => {
     expect(
       messageProblems({ locale: "es-ES", original: "Loaded on demand, not bundled", value: "Cargado bajo demanda, no `bundled`" }),

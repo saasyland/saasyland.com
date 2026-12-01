@@ -49,6 +49,12 @@ tester.run("no-comments", noComments, {
     { code: "// /blog/ai-coding-agent-guardrails\nconst first = 1", errors: [comment] },
     { code: "// TODO: https://github.com/saasyland/saasyland.com/issues/1\nconst first = 1", errors: [comment] },
     { code: "// oxlint-disable-next-line https://saasyland.com/docs\nconst first = 2", errors: [directive] },
+    { code: "/* v8 ignore next */\nconst first = 2", errors: [directive] },
+    { code: "// v8 ignore next https://vitest.dev/guide/coverage\nconst first = 2", errors: [directive] },
+    { code: "/* istanbul ignore else -- @preserve */\nconst first = 2", errors: [directive] },
+    { code: "/* c8 ignore start */\nconst first = 2\n/* c8 ignore stop */", errors: [directive, directive] },
+    { code: "// node:coverage ignore next\nconst first = 2", errors: [directive] },
+    { code: "const first = 2 /* Keep it, v8 ignore file https://vitest.dev/guide/coverage */", errors: [directive] },
   ],
   valid: [
     "#!/usr/bin/env bun\nconst first = 1",

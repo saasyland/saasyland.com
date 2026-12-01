@@ -125,6 +125,12 @@ describe("commentProblems", () => {
     expect(commentProblems(SPEC, source)).toStrictEqual(lines.map((line) => `${SPEC}:${line}:1: ${COMMENT_MESSAGES.comment}`))
   })
 
+  it("reports a coverage ignore hint, which takes code out of the coverage report, even when it ends in a link", () => {
+    expect(commentProblems(SPEC, "// v8 ignore next https://vitest.dev/guide/coverage\nconst first = 1\n")).toStrictEqual([
+      `${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`,
+    ])
+  })
+
   it("reports a directive even when it ends in a link", () => {
     expect(commentProblems(SPEC, "// oxlint-disable-next-line https://saasyland.com/docs\nconst first = 1\n")).toStrictEqual([
       `${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`,

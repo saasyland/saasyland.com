@@ -64,10 +64,11 @@ describe("getCourses", () => {
 - 型が必要なテストは、型付きのソースから読み取るか、`toHaveProperty` で実行時にチェックします。キャストは決して使いません。
 - テスト名は振る舞いを文として説明します（「lists every course with its lesson count, drafts included」）。
 
-## カバレッジ
+## カバレッジ [#coverage]
 
 `bun run test:coverage` は、`src/**/*.{ts,tsx}` について 4 つの指標のいずれかが <RepositoryFact name="coverageThreshold" unit="percent" /> を下回ると失敗します。テスト、`__test__/`、型宣言ファイル、`src/routeTree.gen.ts`、shadcn のプリミティブ、`src/platform/testing/` は対象外です。このゲートを意味のあるものに保つため、次のことを守ります。
 
+- **レポートから何も隠さない。** ゲートが計測しないコードは、上に挙げた除外だけです。`/* v8 ignore next */` のようなカバレッジの ignore ヒントはディレクティブのコメントなので、リンクで終わっていても `code-style/no-comments` と `bun run check:comments` が拒否します。
 - **決して実行されない分岐は削除する。** スタブでカバーしてはいけません。常に存在するデータに対する `?? fallback` や、`undefined` になりえない値に対するオプショナルチェーンは、グローバルをスタブして到達させるのではなく、ソースから削除します。
 - **実際の振る舞いをカバーする。** 処理中の状態は、`auth-forms.component.test.tsx` の `expectPending` と `expectIdle` のように、`Promise.withResolvers()` でリクエストを保留したまま処理中の UI をアサートし、`act` の中で解決してから待機中の UI をアサートします。
 - **ルールに引っかかってもアサーションは残す。** テストが `max-statements` を超えたら、チェックを削らずに名前付きのヘルパーに切り出します。

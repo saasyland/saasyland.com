@@ -64,10 +64,11 @@ describe("getCourses", () => {
 - Um teste que precisa de um tipo o lê de uma fonte tipada ou o verifica em tempo de execução com `toHaveProperty`; ele nunca faz cast.
 - Os nomes dos testes descrevem o comportamento como uma frase: "lists every course with its lesson count, drafts included".
 
-## Cobertura
+## Cobertura [#coverage]
 
 `bun run test:coverage` falha abaixo de <RepositoryFact name="coverageThreshold" unit="percent" /> em qualquer uma das quatro métricas para `src/**/*.{ts,tsx}`. Ficam de fora os testes, `__test__/`, os arquivos de declaração, `src/routeTree.gen.ts`, os primitivos do shadcn e `src/platform/testing/`. A exigência continua significativa assim:
 
+- **Não esconda nada do relatório.** O código que essas exclusões deixam de fora é o único que a exigência não mede. Um comentário de ignore da cobertura, como `/* v8 ignore next */`, é um comentário de diretiva, que `code-style/no-comments` e `bun run check:comments` rejeitam mesmo quando ele termina em um link.
 - **Exclua os branches que nunca podem ser executados** em vez de cobri-los com stubs. Um `?? fallback` sobre dados que estão sempre presentes, ou um optional chaining sobre um valor que não pode ser `undefined`, é removido do código-fonte, e não alcançado com o stub de um global.
 - **Cubra comportamento real.** Os estados pendentes mantêm a requisição aberta com `Promise.withResolvers()`, verificam a UI pendente, resolvem dentro de `act` e verificam a UI ociosa, como fazem `expectPending` e `expectIdle` em `auth-forms.component.test.tsx`.
 - **Mantenha as asserções quando uma regra apertar.** Quando um teste ultrapassa `max-statements`, extraia um helper nomeado em vez de remover verificações.

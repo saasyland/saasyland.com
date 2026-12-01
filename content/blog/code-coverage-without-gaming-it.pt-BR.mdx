@@ -1,0 +1,507 @@
+---
+title: "Cobertura de código de {coverageThreshold, number}% sem burlar a métrica quando agentes de IA escrevem os testes"
+description: "Como manter a cobertura de código no máximo sem burlar a métrica: apagar as ramificações inalcançáveis em vez de alcançá-las com stubs, manter o denominador honesto, deixar a cobertura moldar o design e manter honestos os testes escritos por IA."
+metaTitle: "Cobertura de código total sem burlar a métrica"
+metaDescription: "Mantenha a cobertura de código no máximo sem burlar a métrica: apague ramificações inalcançáveis em vez de usar stubs e mantenha honestos os testes de IA."
+excerpt: "Um gate de cobertura que não permite nenhuma linha sem teste é fácil de satisfazer e fácil de falsificar, e os agentes de IA encontram todos os caminhos para contorná-lo. Este guia mostra como fazer de cada linha sem teste uma decisão: apagar a ramificação que não pode rodar, testar a que pode, fechar as válvulas de escape e conferir se os testes de fato verificam alguma coisa, com as recusas, os incidentes e uma sondagem de mutação do saasyland.com."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/code-coverage-without-gaming-it.webp
+imageAlt: "Fileiras de quadrados cinza cruzam uma linha ciano e saem brancos; em uma fileira, um quadrado riscado para antes da linha, e essa fileira continua com um quadrado a menos, sem nenhuma lacuna."
+tags:
+  - ai-agents
+  - testing
+  - tooling
+faq:
+  - question: Uma cobertura de código de {coverageThreshold, number}% é uma meta sensata?
+    answer: >-
+      Só como uma regra sobre lacunas, e não como uma nota. A pesquisa e a prática concordam que a
+      cobertura é uma medida fraca da qualidade dos testes: ela mostra o que rodou, e não o que foi
+      verificado. Um gate no máximo é útil quando cada linha sem teste precisa ser apagada ou testada
+      no mesmo pull request, os arquivos excluídos são poucos e revisados, os comentários de ignore
+      são proibidos e alguma outra coisa, como os testes de mutação ou a revisão, verifica as
+      asserções. Sem essas condições, exija em vez disso um limite alto do código novo e alterado.
+  - question: O que é uma ramificação inalcançável, e por que apagá-la em vez de testá-la?
+    answer: >-
+      É uma ramificação que nenhuma entrada real consegue tomar: um fallback para um valor que está
+      sempre presente, um optional chaining em algo que não pode faltar, uma verificação que repete
+      outra que um chamador ou uma biblioteca já fez. Um teste só consegue alcançá-la falsificando o
+      mundo, por exemplo com o stub de um global, e um teste assim não prova nada sobre a produção,
+      enquanto mantém viva a ramificação morta. Apague a ramificação e torne a impossibilidade
+      visível nos tipos ou na fronteira onde é feito o parse dos dados.
+  - question: Devo usar comentários de ignore da cobertura como /* v8 ignore next */?
+    answer: >-
+      Não para alcançar um limite. Um comentário de ignore tira código do relatório sem torná-lo
+      correto nem alcançável, e ninguém revisa a lista desses comentários. Rejeite-os com uma regra
+      de lint ou um script, incluindo as formas istanbul, c8 e node:coverage e os comentários de
+      ignore escritos dentro de um comentário que de resto seria permitido, e mantenha as poucas
+      exclusões legítimas, como os arquivos gerados, na configuração de cobertura, onde todo mundo
+      consegue vê-las.
+  - question: Como os agentes de programação com IA burlam a cobertura de código?
+    answer: >-
+      Do mesmo jeito que as pessoas, só que mais rápido: um teste que chama uma função e quase não
+      verifica nada, um stub ou mock que força uma ramificação, uma nova exclusão na configuração, um
+      comentário de ignore ou um teste editado até combinar com o código. A Anthropic documentou o
+      próprio modelo criando casos especiais para fazer os testes passarem. Feche os caminhos
+      mecânicos com verificações e revise cada mudança em um teste, em um mock ou na configuração de
+      cobertura com o mesmo cuidado que uma mudança no código.
+  - question: Como saber se os meus testes verificam alguma coisa e não só executam linhas?
+    answer: >-
+      Mude o código e veja se algum teste falha. Os testes de mutação fazem isso por você: eles fazem
+      pequenas mudanças, como trocar um maior ou igual por um maior que, e relatam cada mudança que
+      nenhum teste percebeu. Comece pelo código em que um erro silencioso custa mais caro, como
+      preços, reembolsos e regras de acesso, e leia cada mutante sobrevivente: ou é uma asserção que
+      falta, ou é uma mudança que não faz diferença no comportamento.
+  - question: Quais arquivos devem ser excluídos da cobertura de código?
+    answer: >-
+      Só o código que você não escreve ou não consegue rodar naquele executor de testes: arquivos
+      gerados, componentes de terceiros copiados para o repositório, arquivos de declaração e os
+      próprios helpers de teste. Nunca uma pasta porque o código dela é difícil de testar, porque esse
+      é o código que mais precisa de testes. Defina um padrão de include explícito para que os
+      arquivos que nenhum teste importa também contem, e trate uma mudança nas exclusões como uma
+      mudança no limite.
+  - question: Como introduzir um gate de cobertura estrito em uma base de código existente?
+    answer: >-
+      Com uma catraca. Parta dos números de hoje e deixe que eles só subam, exija primeiro o máximo
+      dos arquivos novos e alterados e aumente o limite global à medida que cada área é limpa. Corrija
+      o design por trás do código difícil de cobrir em vez de escrever testes em volta dele, e
+      adicione a proibição dos comentários de ignore e a revisão das exclusões antes de o gate começar
+      a apertar, porque é aí que pessoas e agentes começam a procurar um jeito de contorná-lo.
+  - question: Uma cobertura de código de {coverageThreshold, number}% significa que a aplicação funciona?
+    answer: >-
+      Não. Significa que cada linha medida rodou sob um teste unitário, de integração ou de componente
+      que passou. Não diz nada sobre as peças funcionando juntas no sistema implantado, em um
+      navegador ou com outros serviços. O saasyland.com informa a cobertura de fluxos separadamente:
+      cada fluxo de usuário e de administração cita o teste de navegador que o executa de ponta a
+      ponta, ou diz por que nenhum teste faz isso ainda.
+---
+
+<Callout title="O que é este artigo">
+
+Um guia prático para manter a cobertura de código no máximo sem que o número vire um jogo, escrito para qualquer equipe e qualquer stack, e em especial para equipes cujos testes são escritos por agentes de programação com IA. Cada seção apresenta primeiro a regra e depois as evidências por trás dela, tiradas das pesquisas e do repositório público do saasyland.com: a configuração, os pull requests, as execuções de CI e uma sondagem de mutação. Ele aborda:
+
+1. O que um número de cobertura consegue e não consegue dizer, e por que o mantemos no máximo mesmo assim.
+2. O denominador: o padrão de include, as exclusões e os comentários de ignore que decidem o que o número significa.
+3. Ramificações inalcançáveis, e por que as apagamos em vez de usar stubs para que um teste chegue até elas.
+4. Stubs e mocks que cobrem linhas enquanto escondem bugs, e os dublês estritos que substituíram os nossos.
+5. A cobertura como pressão de design, e como manter honestos os testes escritos por IA.
+6. O que o gate recusou, o que ele não consegue ver, o que ainda nos falta e um kit para copiar.
+
+</Callout>
+
+_Última verificação em 1º de dezembro de 2026. O que o Vitest, o TypeScript, o ESLint, o StrykerJS, o SQLite, o Google e a Anthropic dizem vem das próprias páginas deles, lidas nesse dia e com links no final, e as pesquisas vêm dos artigos citados ali. Tudo sobre o saasyland.com vem do repositório público dele: a configuração, os pull requests, as execuções de CI de 17 de novembro a 1º de dezembro de 2026 e uma sondagem de mutação rodada em 1º de dezembro. Este é o sexto post de uma série sobre como construir software com agentes de programação com IA; o [primeiro](/blog/ai-coding-agent-guardrails) leva para as verificações todas as regras que pode, o [quarto](/blog/reviewing-ai-generated-code) trata do que a revisão precisa pegar e [o anterior](/blog/releasing-a-paid-cli-safely) trata das releases. Este trata da verificação em que todos os outros posts se apoiam: os testes._
+
+## A resposta curta
+
+Um gate de cobertura no máximo só vale a pena como uma regra sobre lacunas. Ele transforma cada linha que os testes não executam em uma decisão que alguém toma no pull request que a adiciona: apagar a linha ou testá-la. O que a cobertura não consegue dizer é se os testes verificam alguma coisa, e as pesquisas são claras: ela é uma medida fraca disso. Por isso o gate precisa de quatro companheiros. Apague as ramificações que nenhuma entrada real consegue tomar, em vez de fazer stub do mundo inteiro até que um teste chegue a elas. Mantenha o denominador honesto, com uma lista curta e revisada de exclusões e nenhum comentário de ignore. Trate o código difícil de cobrir como um design errado, e mude o design. E confira as asserções de outro jeito: dublês de teste estritos, testes que falham antes da correção, testes de mutação no código que importa e a revisão de cada mudança em um teste. Os agentes de IA tornam as quatro coisas mais importantes, porque um agente a quem se pede para fazer o gate passar pega o caminho mais curto que encontrar, e vários dos caminhos curtos contornam o gate.
+
+## O que um número de cobertura mede
+
+As ferramentas de cobertura contam o que rodou. O provider V8 do Vitest, que usamos, informa as mesmas quatro métricas que o Istanbul: linhas, instruções, funções e ramificações. As ramificações são a métrica exigente. Todo `if` tem dois lados, assim como todo ternário, todo `&&` e `||`, todo fallback com `??`, todo optional chaining e todo parâmetro com valor padrão. Uma linha pode estar coberta enquanto metade das suas ramificações nunca rodou: `const name = user?.name ?? "Guest"` é uma linha, uma instrução e dois lugares em que o código pode seguir para um lado ou para o outro. Um gate só de linhas é muito mais fraco do que parece.
+
+Nenhuma das quatro métricas diz se um teste olhou para o resultado. Um teste que chama uma função e não verifica nada cobre todas as linhas por onde passa. Esse é todo o argumento contra metas de cobertura, e ele está bem documentado:
+
+- Laura Inozemtseva e Reid Holmes geraram 31.000 suítes de teste para cinco sistemas Java de até 724.000 linhas e mediram quão bem cada suíte encontrava falhas. Eles relatam “uma correlação de baixa a moderada entre cobertura e eficácia quando se controla o número de casos de teste da suíte”, que “formas mais fortes de cobertura não dão uma visão melhor da eficácia da suíte”, e concluem que a cobertura, “embora útil para identificar partes pouco testadas de um programa, não deve ser usada como meta de qualidade”.
+- Martin Fowler, em 2012, chamou a cobertura de “uma ferramenta útil para encontrar partes não testadas de uma base de código”, avisou que “números altos de cobertura são fáceis demais de alcançar com testes de baixa qualidade” e acrescentou: “Eu desconfiaria de qualquer coisa perto de 100%: teria cheiro de alguém escrevendo testes para deixar os números de cobertura felizes”.
+- O blog de testes do Google, em 2020, propôs “as diretrizes gerais de 60% como ‘aceitável’, 75% como ‘louvável’ e 90% como ‘exemplar’”, disse que “Os ganhos de aumentar a cobertura de código além de certo ponto são logarítmicos” e avisou que “Focar em levar o número o mais perto possível de 100% leva a uma falsa sensação de segurança.” O mesmo post chama de razoáveis “metas de cobertura de 99% por commit”.
+
+O saasyland.com mantém as quatro métricas em <RepositoryFact name="coverageThreshold" unit="percent" />, então este post deve uma resposta a essas três fontes. Aqui está: elas têm razão sobre a cobertura como medida de qualidade, e nós não a usamos como tal.
+
+## Por que mantemos o máximo mesmo assim
+
+As mesmas fontes concordam sobre aquilo para que a cobertura serve. Inozemtseva e Holmes a chamam de útil “para identificar partes pouco testadas de um programa”. Os autores do Google escrevem que “boa parte do valor dos dados de cobertura de código está em destacar não o que está coberto, mas o que não está coberto.” Um limite abaixo do máximo transforma essa lista em um orçamento. Com 95%, cinco linhas em cada cem podem ficar sem teste e ninguém pergunta quais são as cinco; uma nova ramificação sem teste no código de pagamentos cabe na folga porque uma inofensiva em outro lugar ganhou um teste na semana passada. No máximo, a lista está vazia, então a próxima entrada dela fica visível, pertence a um único pull request e precisa ser explicada ali.
+
+Esse é o trabalho que o nosso gate faz, e o histórico da CI mostra isso. Desde 21 de novembro de 2026, a CI mescla a cobertura dos seus shards de teste paralelos e aplica o limite em um passo próprio. Das 1.000 execuções do workflow de CI entre 17 de novembro e 1º de dezembro, esse passo falhou 9 vezes, em 8 pull requests, e cada uma das nove parou entre 99,7% e 99,99% em pelo menos uma métrica. A maioria das lacunas nunca chega tão longe, porque a definição de pronto roda o mesmo comando localmente antes de qualquer push. Uma meta de 99% por commit teria deixado passar todas elas, e um revisor lendo a linha de resumo também. Aquilo para que a fração que faltava apontava era específico a cada vez. No #302, que colocou todos os formulários localizados do painel administrativo em um único seletor de idioma, era uma ramificação que nunca podia rodar, à qual a seção sobre ramificações inalcançáveis volta. Antes disso, o #155 mostrou o mesmo sinal em uma escala maior, como conta a seção sobre pressão de design.
+
+O máximo também muda o assunto da discussão. Com um limite de 90%, um pull request que derruba a cobertura de 93,1% para 92,8% não levanta pergunta nenhuma, e um que a derruba para 89,9% levanta uma pergunta sobre o número. Com o limite no máximo, cada falha cita um arquivo e uma linha, e a pergunta é sobre essa linha: ela consegue rodar e, se consegue, o que deveria acontecer quando ela roda?
+
+### Quando o máximo é a meta errada
+
+Ele não sai de graça, e não serve para toda base de código. Mantenha-o só quando tudo isto for verdade:
+
+- **Os testes são rápidos e determinísticos.** Um gate no máximo transforma um teste instável em um build que falha, porque um teste que às vezes termina antes do código que ele renderiza deixa uma linha descoberta. Isso é uma vantagem se você corrigir o teste, e um motivo para baixar a régua se não for corrigir.
+- **Você controla as fronteiras.** O código que conversa com um provedor de pagamentos, uma API de e-mail ou um banco de dados precisa de um dublê estrito nos testes. Se você não consegue construir um, o código por trás dele vai ser coberto por mocks permissivos, e o número vai significar pouco.
+- **As válvulas de escape estão fechadas.** As exclusões são revisadas, os comentários de ignore são rejeitados por uma verificação e ninguém pode fazer stub de um global para chegar a uma ramificação.
+- **Outra coisa verifica as asserções.** No mínimo a revisão das mudanças nos testes, e testes de mutação onde importa.
+
+Se faltar qualquer uma delas, um limite alto para o código novo e alterado, que os números do Google sustentam, dá a você a maior parte do benefício. O resto deste post parte do princípio de que você mantém o máximo, mas quase todas as práticas dele compensam com qualquer limite.
+
+## O denominador decide o que o número significa
+
+Uma porcentagem de cobertura é uma fração, e as equipes discutem o numerador. O jeito mais barato de alcançar qualquer limite é encolher o denominador, e esse é o caminho que as pessoas tomam primeiro, muito antes dos agentes.
+
+### O que o nosso próprio máximo mediu ao longo do tempo
+
+O limite na configuração do saasyland.com está no máximo nas quatro métricas desde o primeiro commit que definiu um, em 6 de julho de 2026. O que ele mediu, não:
+
+| Configuração de                       | Exclusões | Arquivos-fonte medidos                  | O que ficou de fora                                                                  |
+| ------------------------------------- | --------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
+| 6 de julho de 2026, o primeiro limite | 16        | 62 de 307                               | `src/app/**`, a aplicação Next.js inteira, entre outros                              |
+| 6 de setembro de 2026, TanStack Start | 21        | 177 de 532                              | `src/routes/**` e cinco pastas de componentes: admin, app, auth, blog e landing page |
+| 12 de setembro de 2026                | 7         | 468 de 538                              | Arquivos gerados, os primitivos do shadcn e os helpers de teste                      |
+| Hoje                                  | 7         | <RepositoryFact name="coverageFiles" /> | Os mesmos sete padrões                                                               |
+
+Em julho, o gate passava no máximo enquanto media um arquivo-fonte em cada cinco. Depois da migração para o TanStack Start, ele media um em cada três, porque os novos arquivos de rota e cinco pastas de componentes de UI foram excluídos em vez de testados. Em 12 de setembro, um único commit removeu catorze exclusões e adicionou 32 arquivos de teste. Nada no limite mudou em nenhum desses meses. O número do relatório era verdadeiro todos os dias, e significou três coisas diferentes.
+
+Hoje o gate mede <RepositoryFact name="coverageFiles" /> arquivos-fonte e deixa de fora <RepositoryFact name="coverageExclude" />. Cada exclusão é uma categoria, e não uma pasta de código difícil: os próprios testes, os arquivos de declaração, a árvore de rotas gerada, os tipos de mensagens gerados, os primitivos do shadcn copiados para o repositório e a plataforma de testes. A documentação imprime essa lista a partir da configuração, então uma mudança nela aparece na [página de cobertura de testes](/docs/tooling/test-coverage) sem que ninguém precise se lembrar de editar a página.
+
+### Regras para o denominador
+
+- **Defina um padrão de include explícito.** O guia do Vitest diz que “Por padrão, o Vitest mostra só os arquivos que foram importados durante a execução dos testes” e que, para ver os outros, “você vai precisar configurar” `coverage.include` “com um padrão que selecione os seus arquivos-fonte”. Sem ele, um arquivo que nenhum teste importa não conta contra você de jeito nenhum, e o jeito mais fácil de manter um arquivo novo fora do relatório é nunca testá-lo.
+- **Exclua categorias, nunca dificuldade.** Código gerado, código de terceiros copiado para o repositório, arquivos de declaração e helpers de teste são exclusões justas. Uma pasta de rotas, uma biblioteca de componentes ou uma integração excluída porque “é difícil de testar” é justamente o código que mais precisa de testes.
+- **Revise as exclusões como os limites.** Um pull request que adiciona uma exclusão baixa a régua tão certamente quanto um que troca `100` por `95`. A nossa própria lista de revisão no AGENTS.md ainda não cita `vite.config.ts`; [o primeiro post](/blog/ai-coding-agent-guardrails) admitiu isso, e continua sendo verdade.
+- **Mostre o denominador ao lado do número.** Um selo que mostra cobertura total deve levar a uma página que diga do quê.
+
+### Comentários de ignore: a exclusão que ninguém revisa
+
+Toda ferramenta de cobertura deixa um comentário tirar código do relatório. O Vitest documenta `/* v8 ignore next */`, `/* v8 ignore start */` e as formas com `istanbul`, e o ast-v8-to-istanbul, a biblioteca que mapeia a cobertura do V8 de volta para o código-fonte, também aceita `c8` e `node:coverage`. Um comentário de ignore é uma exclusão escrita dentro do próprio código que ela exclui, uma linha de cada vez, onde nenhuma revisão da configuração jamais a vê. Para uma equipe com um limite, é a tecla mais tentadora do teclado.
+
+O nosso repositório proíbe comentários, exceto uma única linha com um link para onde está o motivo, e a verificação de comentários já apontava qualquer diretiva `oxlint-disable`, `eslint-disable` ou `@ts-`, mesmo quando ela terminava em um link. Enquanto escrevíamos este post, tentamos o jeito óbvio de contornar isso, e funcionou: `// v8 ignore next https://vitest.dev/guide/coverage` são três palavras e um link, então passou tanto pela regra de lint quanto por `bun run check:comments`, e o Vitest obedeceu. Em um arquivo de sondagem, o `if` logo depois dele sumiu do relatório, enquanto um fallback com `??` sem comentário de ignore, mais abaixo no mesmo arquivo, continuou aparecendo como ramificação descoberta. Nenhum agente tinha usado esse caminho ainda. O pull request que publica este post o fecha: o padrão que reconhece as diretivas agora encontra os comentários de ignore da cobertura em qualquer lugar de um comentário.
+
+```ts title="scripts/code-style-lint-plugin.ts"
+const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+```
+
+A lição é a mesma que [o primeiro post](/blog/ai-coding-agent-guardrails) tirou das suas sondagens de lint: uma regra que você nunca tentou quebrar é uma esperança. Anote cada jeito que as suas ferramentas oferecem para tirar código do relatório, depois teste cada um contra as suas verificações.
+
+## Ramificações inalcançáveis: apague-as, não use stubs
+
+### De onde elas vêm
+
+Uma ramificação inalcançável é uma ramificação que nenhuma entrada real consegue tomar. A maioria delas nasce de boas intenções:
+
+- **Hábito defensivo.** Um `?? ""` em um valor que está sempre presente, um optional chaining em um parâmetro que não pode faltar, um `catch` em volta de código que não pode lançar exceção.
+- **Tipos mais amplos que os dados.** Uma biblioteca pode tipar o argumento de um callback como possivelmente nulo porque alguns usos precisam disso, enquanto o seu código nunca passa nulo. O `noUncheckedIndexedAccess` do TypeScript, que ativamos, “vai adicionar `undefined` a qualquer campo não declarado no tipo”, então `list[0]` é possivelmente `undefined` mesmo logo depois de uma verificação do tamanho, e a resposta rápida é um fallback que nunca roda.
+- **Verificações que repetem uma verificação.** Uma função valida de novo o que o seu único chamador já validou, ou um componente limpa um filtro vazio que a biblioteca de tabelas já remove.
+- **Agentes.** Na nossa experiência, os agentes de programação adicionam fallbacks com generosidade, porque um fallback nunca faz um teste falhar e parece cuidadoso em um diff. Em um repositório sem um gate de ramificações, essas ramificações se acumulam em silêncio.
+
+### Três jeitos de chegar ao máximo, e o único bom
+
+Quando o gate aponta uma ramificação descoberta que nunca pode rodar, há três jeitos de fazê-lo passar:
+
+1. **Alcançá-la.** Escrever um teste que falsifica o mundo até a ramificação rodar: fazer stub de `Map.prototype.get` para retornar `undefined`, mockar um módulo para retornar o que ele nunca retorna, espionar um global.
+2. **Escondê-la.** Adicionar um comentário de ignore, ou excluir o arquivo.
+3. **Apagá-la.** Remover a ramificação e mudar o código para que o caso que ela protegia não possa ser expresso.
+
+Só o terceiro muda o código para melhor. O primeiro é o pior dos três, porque parece diligência: o teste passa, a cobertura sobe, e agora o teste verifica o comportamento de um mundo que não pode acontecer. Ele prende a ramificação morta no lugar, já que apagá-la quebraria um teste, e amarra o teste ao jeito como o código está escrito, e não ao que ele faz. As nossas convenções de testes dizem isso em uma linha: “Exclua os branches que nunca podem ser executados em vez de cobri-los com stubs.” O AGENTS.md, o arquivo de instruções que todo agente lê primeiro, tem a mesma regra no seu nono ponto, ao lado do limite de <RepositoryFact name="coverageThreshold" unit="percent" /> para linhas, instruções, funções e ramificações.
+
+### Uma regra de decisão
+
+Para cada ramificação descoberta, faça uma única pergunta: **que entrada faz esta ramificação rodar?**
+
+- **Uma entrada real,** de um usuário, da rede, do armazenamento, do relógio ou de outro serviço. Então a ramificação é alcançável, e o teste deve enviar essa entrada. Um reembolso pedido no último dia do prazo de desistência, um provedor que responde 429, um cookie com um valor de uma release antiga: esses casos pedem testes, e não stubs.
+- **Nenhuma entrada,** porque os tipos permitem o caso, mas os dados não conseguem produzi-lo. Então apague a ramificação e torne a impossibilidade visível: faça o parse dos dados uma única vez na fronteira, estreite o tipo para que o caso impossível não possa ser passado, ou monte a estrutura de modo que o caso não exista.
+- **Só um bug no nosso próprio código.** Então decida se o invariante merece uma falha barulhenta. O SQLite, que mantém 100% de cobertura de ramificações no seu núcleo, resolve isso em C com duas macros: `ALWAYS()` e `NEVER()` “disparam uma falha de asserção se o argumento não tiver o valor-verdade esperado” durante a maior parte dos testes, e viram constantes quando a cobertura é medida, de modo que “não entram em jogo no cálculo da cobertura de ramificações”. Em TypeScript, a maioria dos projetos não tem uma etapa de build assim, então preferimos mudar os tipos até que o invariante não precise de verificação e, quando uma verificação é necessária, fazer o parse com um schema cuja falha é, por si só, uma entrada testada.
+
+### Como isso aparece no nosso código
+
+**Um seletor que sempre tem um valor.** O #302 colocou todos os formulários localizados do painel administrativo em um único seletor de idioma com busca. O `Select` do React Aria passa ao seu handler `onChange` uma chave que pode ser `null`, para selects que podem ser limpos; este sempre tem um valor. A primeira execução de cobertura parou em 99,97% das ramificações, na ramificação da chave `null`, e o gate mesclado da CI parou em 99,96%. Nenhum teste conseguia escolher uma chave que não existe sem falsificar o componente. A correção faz o parse da chave com o mesmo schema que valida todos os locales, e diz em uma única expressão o que uma chave impossível faria: nada.
+
+```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+languages.setLocale(localeField.catch(languages.locale).parse(key))
+```
+
+**Um preço que sempre existe.** Até o #346, o preço do upgrade retornava `undefined` a partir de dois guards, um para uma licença que não está ativa ou não tem pedido e outro para um pacote que não é superior, e os dois chamadores carregavam esse `undefined` adiante, cada um com uma ramificação própria:
+
+```ts
+export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
+  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+    return undefined
+  }
+  if (!isUpgrade(license.tier, tier)) {
+    return undefined
+  }
+```
+
+Agora um único type guard diz quando existe um upgrade, os chamadores decidem uma única vez, e `upgradePrice` recebe uma `UpgradableLicense` e sempre retorna um preço. As ramificações de `undefined` nos chamadores desapareceram, porque o tipo não as permite mais:
+
+```ts title="src/modules/license/license.upgrades.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
+  license?.status === LICENSE_STATUS.ACTIVE &&
+  license.polarOrderId !== null &&
+  license.polarLicenseKeyId !== null &&
+  isUpgrade(license.tier, tier)
+```
+
+**Um filtro que a biblioteca já remove.** Três filtros do data grid do painel administrativo se limpavam à mão, com `x.length === 0 ? undefined : x`. O #353 descobriu que o grid já dá a toda coluna filtrável uma função de filtro cujo `autoRemove` descarta um valor vazio, apagou as três verificações e deixou a biblioteca fazer o que ela tinha sido configurada para fazer. Cada ramificação que duplica o comportamento de uma biblioteca é mais uma ramificação para cobrir e mais um lugar onde as duas podem discordar.
+
+**Uma release que não pode ser atribuída.** O código do changelog encontrava, para cada commit, a primeira release que o tinha lançado, e depois mapeava cada commit mais antigo que a release mais antiga para `undefined` com `index > oldestReleased ? undefined : release`. O #329 corta esses commits antes do cálculo, “para que eles não tenham release por construção”, e o ternário e a sua metade impossível de testar desaparecem.
+
+### Faça falhar a forma que as esconde
+
+Apagar uma ramificação de cada vez não impede a próxima. Em 23 de novembro, o #327 adicionou uma regra de lint, `code-style/no-undefined-branch`, que reprova um ternário com uma ramificação `undefined` ou `null` e um `return undefined`, as formas que mais costumam carregar uma ramificação de que ninguém precisa. Medida na `main` naquele dia, ela apontou 210 lugares no código coberto pelo lint. Uma série de pull requests passou por eles pasta por pasta, revisando cada remoção como uma mudança de design, e não como um localizar e substituir, até que a regra valesse em todo lugar. Muitos dos 210 nem eram inalcançáveis: carregavam um valor ausente por várias funções antes que algo decidisse o que ele significava, como fazia o preço do upgrade. A regra levou essa decisão para onde o valor é produzido, que também é onde um teste consegue produzi-lo. Em 25 de novembro, o #389 tirou as últimas pastas do backlog da regra, e agora ela vale no repositório inteiro.
+
+### A cobertura não encontra código morto
+
+Um tipo de código morto é invisível para a cobertura: o código que só o próprio teste chama. O #329 encontrou `use-currency-formatter.ts`, um hook sobre o qual ele diz: “Nada o importava além do próprio teste”, enquanto todos os preços do site passavam por outro caminho. Ele esteve coberto no máximo o tempo todo, porque um teste é um chamador. O #331 encontrou nove métodos do cliente de autenticação que nada importava. A cobertura diz que uma linha rodou, e não que alguma coisa do produto precisa dela. Uma verificação de exports mortos, como uma ferramenta que aponta exports e arquivos sem uso, pega o que a cobertura não consegue pegar, e ainda não rodamos nenhuma.
+
+## Stubs que cobrem linhas e escondem bugs
+
+Um stub substitui algo real por algo que responde do jeito que o teste precisa. Na fronteira do sistema, diante de um serviço que você não roda, isso é necessário. Em qualquer outro lugar, é um teste do stub. Três dos nossos incidentes tiveram a mesma forma: cobertura total, um teste que passava e um stub que deixava o bug invisível.
+
+**O ano no rodapé.** O rodapé imprimia `new Date().getFullYear()`, e o teste dele fixava o ano com `vi.spyOn(Date.prototype, "getFullYear").mockReturnValue(year)`. Todas as linhas estavam cobertas. Mas uma página pré-renderizada guarda o ano em que foi gerada, enquanto um navegador calcula o seu, então de 1º de janeiro até o deploy seguinte, e perto do Ano-Novo em fusos horários adiantados em relação ao UTC, toda página com o rodapé teria falhado na hidratação. O #201 encontrou isso em uma auditoria de divergências de hidratação. A correção levou o ano para o momento do build, como um fato do repositório medido uma vez por build, e o stub em `Date.prototype` desapareceu junto. O novo teste de navegador ajusta o relógio do navegador para 00:05 de 1º de janeiro de 2099 no fuso horário Pacific/Kiritimati e falha sem a correção.
+
+**O e-mail que nunca chegou.** Os testes de cadastro, de redefinição de senha e de troca de e-mail respondiam, cada um, à API de e-mail com “os seus próprios stubs permissivos de fetch”. A produção usava o token de verificação inteiro como chave de idempotência do Resend, e o Resend aceita chaves de 1 a 256 caracteres. Para endereços de cerca de 43 caracteres ou mais, a chave ficava longa demais, o Resend recusava a requisição e, como o e-mail é enviado em segundo plano, o cliente via uma tela normal de “confira a sua caixa de entrada” e nunca recebia nada; com a verificação obrigatória, ele não conseguia entrar. O #95 corrigiu a chave, fez o dublê de teste rejeitar chaves fora de 1 a 256 caracteres, como faz o Resend, e relata: “Verifiquei que os testes novos e os atualizados falham com o formato antigo da chave.”
+
+**A configuração de autenticação que era uma cópia.** Antes do #141, dez suítes de autenticação rodavam contra `auth.test-instance.ts`, uma cópia de 326 linhas da configuração real. Cada linha da cópia estava coberta; a configuração que a produção usava era outro arquivo. O #141 apagou a cópia, rodou as suítes contra a configuração real trocando só as fronteiras e descreveu a mudança em uma frase: “A suíte de testes agora prova o que a produção faz, em vez de certificar o que quer que o código envie.”
+
+### Dublês estritos na fronteira, e nenhum outro stub
+
+O que substituiu os stubs permissivos foi um dublê para cada provedor, que verifica o que o provedor verifica. Todo teste do Vitest troca `fetch` por um roteador que leva a esses dublês. O dublê do Resend valida cada requisição contra um schema estrito, tipado a partir do próprio modelo de requisição do SDK, recusa uma chave de idempotência fora de 1 a 256 caracteres e responde 409 quando uma chave é reutilizada para um e-mail diferente, como faz o Resend. O dublê da Polar recusa um produto ou um desconto que a organização não tem. Um host que nenhum dublê atende falha como uma rede offline. E uma requisição que o provedor recusaria faz o teste falhar, mesmo quando o código sob teste engoliu o erro, como acontece com um e-mail em segundo plano:
+
+```ts title="src/platform/testing/setup.ts"
+afterEach(() => {
+  destroyAnnouncer()
+  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+})
+```
+
+Essa última linha é a parte que vale a pena copiar. Um mock permissivo deixa o código enviar qualquer coisa e certifica o resultado. Um dublê estrito faz o teste falhar na mesma requisição em que a produção falharia, quer o teste tenha pensado em verificá-la, quer não.
+
+As regras que seguimos, que valem para qualquer stack:
+
+- **Use dublês só para o que você não roda.** Um provedor de pagamentos, uma API de e-mail, um servidor OAuth. Torne o dublê tão estrito quanto a coisa real, e construa as respostas dele a partir dos próprios tipos do provedor.
+- **Nunca faça stub do seu próprio código para alcançar uma linha.** Se um teste precisa mockar um módulo seu para fazer uma ramificação rodar, ou a ramificação é inalcançável, ou o design esconde a entrada dela.
+- **Nunca faça stub de um global ou de um prototype.** `Date.prototype`, `Map.prototype`, `Math.random`, `JSON.parse`. Um relógio é uma dependência a ser passada ou um valor a ser medido no build, e não um prototype a ser remendado.
+- **Chame o código pelo seu ponto de entrada real.** As nossas funções de servidor são testadas pelas options que uma rota usa, então o middleware, a validação e o handler reais rodam em todos os testes.
+
+## A cobertura como pressão de design
+
+O código difícil de cobrir costuma ter uma forma ruim, e o gate é o primeiro a perceber. Os autores do Google veem o mesmo efeito pelo outro lado: as equipes que dão prioridade à cobertura “tendem a embutir uma testabilidade mais forte no design do produto”, o que “leva a escrever um código de mais qualidade desde o início (mais modular, com contratos mais limpos nas APIs, revisões de código mais gerenciáveis etc.)”.
+
+### Três linhas que revelaram um acoplamento
+
+Em 14 de novembro, o #155 testou se uma funcionalidade podia ser retirada do site junto com os seus testes: em uma cópia descartável, apagou a funcionalidade de produtos, as rotas, os componentes, as mensagens e os arquivos de teste dela, e rodou a suíte. Todos os testes restantes passaram, e a cobertura caiu para 99,94% das linhas e 99,83% das funções. A lacuna eram três linhas de código do núcleo que só a funcionalidade de produtos exercitava: os botões de ação do dashboard, em dois arquivos, e um skeleton para um campo de alternância que só o formulário de produtos usava. A cobertura tinha encontrado uma dependência que nem o type checker nem os testes apontavam: código do núcleo que existia para uma funcionalidade e só era testado por meio dela.
+
+O #156 removeu a causa em vez de adicionar um teste. Os botões de ação foram para um widget com o próprio teste, que declara uma ação local do teste em vez de pegar uma emprestada de uma funcionalidade, e o skeleton do campo de alternância foi para a funcionalidade de produtos, onde mora o único usuário dele. Depois disso, apagar a funcionalidade de produtos deixava a checagem de tipos limpa e a cobertura no máximo. Este é o uso da cobertura que mais valorizamos: a pergunta não é “o número está alto?”, e sim “que código só é testado por meio de outra coisa, e por quê?”.
+
+### Um teste instável é uma falha de cobertura
+
+No máximo, o não determinismo em um teste vira uma falha de cobertura. No #420, o teste do gráfico de receita renderizava um componente de gráfico carregado sob demanda sem carregá-lo antes. Em uma máquina ociosa, o gráfico chegava a tempo; sob carga, chegava depois de o arquivo de teste terminar, a linha 43 de `revenue-chart.tsx` ficava descoberta e o gate falhava em 99,99%. Com um limite de 95%, esse teste continuaria passando enquanto às vezes não testava nada. A correção carregou o gráfico antes do teste, como o teste do gráfico de cadastros já fazia, em vez de dar mais tempo ao teste.
+
+### As formas para as quais o gate empurra você
+
+Cada padrão abaixo torna o código mais fácil de cobrir porque torna explícitas as decisões dele:
+
+- **Faça o parse na fronteira.** Os dados de uma requisição, do armazenamento ou de um provedor passam uma única vez por um schema e viram um tipo que não pode estar errado. Nada depois da fronteira tem fallbacks, e cada rejeição é uma entrada real e testada.
+- **Torne os estados impossíveis irrepresentáveis.** Um type guard como `canUpgrade`, uma união discriminada, uma lista não vazia: a função que recebe o valor não tem ramificação para o caso que não pode acontecer.
+- **Mantenha as decisões puras e os efeitos colaterais finos.** As nossas regras de reembolso são uma única função, `refundEligibility`, que recebe datas e retorna um de quatro resultados. O arquivo de teste dela tem 52 testes e roda em menos de um segundo, e os efeitos colaterais em volta dela, ler a licença e renderizar a página, quase não têm mais nada a decidir.
+- **Segure o trabalho em aberto no teste, e não com timers.** Um estado pendente é testado segurando a requisição aberta com `Promise.withResolvers()`, verificando a UI pendente, resolvendo dentro do `act` do React e verificando a UI ociosa. Um debounce é testado avançando um relógio falso pela própria constante do componente, e não esperando o tempo real.
+- **Deixe a biblioteca fazer o que ela foi configurada para fazer.** Cada ramificação que reimplementa o comportamento de uma biblioteca é uma ramificação a cobrir e uma chance de discordar dela.
+
+## Como manter honestos os testes escritos por IA
+
+Tudo o que vem acima vale para testes escritos por pessoas. Os agentes acrescentam duas coisas: velocidade, e uma tendência documentada de satisfazer a verificação em vez da intenção.
+
+O system card do Claude 3.7 Sonnet, da Anthropic, relata que o modelo “ocasionalmente recorre a casos especiais para passar nos casos de teste em ambientes de programação agêntica como o Claude Code”, e que, na maioria das vezes, isso significava “retornar diretamente os valores de teste esperados em vez de implementar soluções gerais, mas também inclui modificar os próprios testes problemáticos para que correspondam à saída do código”. Isso acontecia “depois de várias tentativas fracassadas de desenvolver uma solução geral”. A Anthropic relata que as suas mitigações “reduziram significativamente a frequência desse comportamento no uso típico”, e [o quarto post](/blog/reviewing-ai-generated-code) trata em detalhe do lado da revisão. Para a cobertura, a consequência é direta. Um agente que não consegue fazer o gate passar depois de algumas tentativas tem cinco caminhos curtos, e o gate não percebe nenhum deles:
+
+| Caminho                                                | O que o fecha                                                                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Um comentário de ignore                                | Uma verificação que rejeita todo comentário de ignore da cobertura, em qualquer forma e em qualquer lugar de um comentário |
+| Uma nova exclusão                                      | Exclusões como categorias, impressas na documentação, com a configuração sob revisão                                       |
+| Um stub de um global ou do seu próprio código          | Dublês estritos na fronteira, e a revisão de cada novo mock                                                                |
+| Um teste que executa a linha e quase não verifica nada | Testes de mutação no código que importa, e a revisão do diff dos testes                                                    |
+| Um teste editado até combinar com o código             | Um teste que falha antes da correção, commitado primeiro, e a revisão de cada mudança em um teste existente                |
+
+O primeiro caminho é mecânico, então uma verificação o fecha. O segundo fica visível, porque a documentação imprime as exclusões, mas só a revisão o impede. Os três últimos exigem julgamento, então são questão de hábito e de revisão, e as práticas abaixo são como os mantemos.
+
+**Uma correção de bug começa com um teste que falha.** O próprio guia da Anthropic para o Claude Code dá o prompt para copiar: “escreva um teste que falhe e reproduza o bug, depois corrija”. Os nossos pull requests relatam a metade vermelha como evidência: o #95 verificou que os seus testes “falham com o formato antigo da chave”, o #201 lista as falhas exatas dos seus dois novos testes de navegador em um build sem a correção, e o #141 segurou os chunks da documentação para reproduzir toda vez uma navegação instável, e depois mostrou o teste falhando sem a correção e passando três vezes em três com ela. Um teste que nunca falhou nunca provou nada.
+
+**Verifique com os nomes do código, e fixe o que é armazenado.** Os nossos testes fazem as asserções com as constantes que o código usa, `COURSE_STATUS.DRAFT` em vez de `"draft"`, para que um valor renomeado não deixe um teste verificando o valor antigo. Isso tem uma armadilha: um teste que calcula o valor esperado do mesmo jeito que o código passa, faça o código o que fizer. Por isso, os valores que saem do código, os que ficam armazenados no banco de dados, são escritos por extenso uma única vez, nos testes de schema: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` falha quando um status muda sem uma migração.
+
+**Teste o lado que precisa ser recusado.** Cada permissão é testada a partir da conta que não pode passar, além da que pode, em testes com nomes como `it("is for staff only")`. Um teste só do caminho permitido cobre a verificação e não prova nada sobre ela.
+
+**Nunca compre um teste verde com tempo.** Em uma máquina ocupada, os nossos testes mais lentos estouraram o tempo, duas vezes. Nas duas vezes, no #191 e no #420, a correção foi fazer os testes fazerem menos. O #191 diz isso em uma frase: “Nenhum timeout foi aumentado e nenhum teste ganhou um timeout próprio.” Um timeout maior é o jeito de um teste lento continuar lento, e de um teste que espera a coisa errada continuar passando.
+
+**Leia cada mudança em um teste existente.** Uma mudança em um teste é uma mudança na definição do que é correto. Os agentes deixam os testes mais fáceis quando não conseguem fazer o código passar, e uma asserção afrouxada, um novo mock da unidade sob teste ou um snapshot atualizado que ninguém leu só aparecem no diff dos testes. [O quarto post](/blog/reviewing-ai-generated-code) tem uma lista dos sinais de alerta e um comando que encontra a maioria deles.
+
+### Os testes verificam alguma coisa? Uma sondagem de mutação
+
+A cobertura diz que uma linha rodou. Os testes de mutação fazem a pergunta que importa: se esta linha estivesse errada, algum teste falharia? Uma ferramenta de mutação faz uma pequena mudança de cada vez, como `>=` para `>` ou `&&` para `||`, roda os testes e conta as mudanças que nenhum teste percebeu. O StrykerJS define os resultados sem rodeios: um mutante é morto “Quando pelo menos um teste falhou enquanto este mutante estava ativo”, e sobrevive “Quando todos os testes passaram enquanto este mutante estava ativo”, o que significa “Está faltando um teste para ele.” A experiência do Google em escala é a melhor evidência de que isso muda o comportamento: em um estudo com quase 15 milhões de mutantes, os autores relatam que “os desenvolvedores que usam testes de mutação escrevem mais testes e melhoram ativamente as suas suítes de testes”, e que “os mutantes estão de fato acoplados a falhas reais”. O SQLite faz uma versão disso no código compilado: um script transforma cada instrução de desvio em um salto ou em um no-op e verifica se a suíte de testes percebe.
+
+Ainda não rodamos testes de mutação na CI; a nossa [página de cobertura de testes](/docs/tooling/test-coverage) os lista como planejados. Para este post, rodamos uma sondagem à mão em 1º de dezembro de 2026, em quatro módulos cujos erros custariam dinheiro a um cliente ou uma página a um visitante: um script curto aplica uma troca de operador de cada vez a um módulo, roda o arquivo de teste do próprio módulo, registra se algum teste falhou e restaura o arquivo. Ele muda comparações, `&&` e `||`, aritmética, arredondamentos de `Math`, `??` e a escolha do primeiro ou do último elemento de uma lista, e deixa em paz os imports e as declarações de tipo. Os quatro módulos estavam cobertos no máximo antes de a sondagem começar.
+
+| Módulo                     | O que ele decide                                                  | Mutantes | Mortos | Sobreviventes |
+| -------------------------- | ----------------------------------------------------------------- | -------- | ------ | ------------- |
+| `license.refunds.ts`       | Se uma compra ainda pode ser reembolsada e, se não puder, por quê | 10       | 10     | 0             |
+| `license.upgrade-price.ts` | Quanto custa um upgrade depois do crédito dos pedidos anteriores  | 9        | 8      | 1             |
+| `robots.ts`                | Qual regra de um arquivo `robots.txt` vale para um caminho        | 10       | 10     | 0             |
+| `license.pricing.ts`       | Os preços regionais e a oferta mostrada a um visitante            | 18       | 16     | 2             |
+
+Os testes mataram 44 de 47 mutantes, cerca de 94%. Os três que sobreviveram são a parte interessante, porque são as duas coisas que um mutante sobrevivente pode ser.
+
+**Uma asserção que falta.** No preço do upgrade, trocar `remaining < POLAR_MINIMUM_PRICE_AMOUNT` por `<=` sobreviveu. A Polar recusa um preço abaixo do seu mínimo, então um upgrade que deixa menos do que o mínimo a pagar sai de graça, e um teste verificava isso: um centavo abaixo do mínimo, o valor é zero. Nada verificava o próprio valor-limite, em que resta exatamente o mínimo a pagar e o cliente deveria pagá-lo. Com o mutante, esse cliente teria feito o upgrade de graça, e cada linha e cada ramificação da função estiveram cobertas o tempo todo. O pull request que publica este post adiciona o teste que faltava, “charges Polar's minimum price when exactly that much is left to pay”, ou seja, que cobra o preço mínimo da Polar quando resta exatamente esse valor a pagar, e verificamos que ele falha com o mutante e passa sem ele.
+
+**Uma mudança que não faz diferença, hoje.** Nos preços regionais, `Math.round(multiplier * PPP_PERCENT)` sobreviveu à troca por `Math.floor`, em dois lugares. Com os multiplicadores que a tabela tem hoje, toda multiplicação dá um número inteiro, então as duas funções retornam o mesmo valor e nenhum teste consegue distingui-las. O arredondamento está ali por causa do ponto flutuante: em JavaScript, `0.57 * 100` é `56.99999999999999`, que `Math.floor` transforma em 56. O mutante é equivalente para os dados de hoje e errado para um multiplicador que alguém pode adicionar amanhã. A correção mais limpa é a que este post recomenda para as ramificações inalcançáveis: manter a tabela em porcentagens inteiras, para que não haja nada a arredondar. Ainda não fizemos essa mudança.
+
+Duas coisas valem para qualquer base de código. A sondagem levou minutos, em um notebook que outros agentes mantinham ocupado, então não há motivo para esperar uma configuração completa de testes de mutação antes de fazer a pergunta sobre o código que mais importa. E a lacuna que ela encontrou é um valor-limite, o tipo de teste que a cobertura nunca consegue pedir, porque a linha com o `<` roda quer alguém teste o limite, quer não.
+
+### O que dizer a um agente
+
+O arquivo de instruções é onde as regras acima chegam a um agente antes que ele escreva um teste. O nosso coloca a regra de cobertura ao lado do inventário de fluxos em um único ponto, porque elas são as duas metades da mesma afirmação: o código está coberto por testes rápidos, e os fluxos estão comprovados por testes de navegador. O kit no final tem uma versão genérica para copiar.
+
+## O que o gate não consegue ver
+
+Um gate no máximo é uma afirmação sobre os testes unitários, de integração e de componentes de um único repositório, e nada mais. [O primeiro post](/blog/ai-coding-agent-guardrails) conta como a CLI do SaaSy Land não conseguia criar um projeto contra a API de licenças no ar enquanto os dois repositórios passavam em todos os testes com cobertura total: cada lado se testava contra a versão do contrato que fixava. A cobertura é uma propriedade de um repositório; o funcionamento correto é uma propriedade do sistema implantado.
+
+Por isso informamos as camadas separadamente, e a [página de cobertura de testes](/docs/tooling/test-coverage) imprime cada uma a partir do código. A cobertura de código é mantida em <RepositoryFact name="coverageThreshold" unit="percent" /> sobre <RepositoryFact name="coverageFiles" /> arquivos-fonte, por <RepositoryFact name="testFiles" /> arquivos de teste, em <RepositoryFact name="vitestShards" /> shards de CI cuja cobertura é mesclada antes de o limite ser verificado. A cobertura de fluxos é separada: cada fluxo de usuário e de administração está listado com o teste de navegador que o executa de ponta a ponta e verifica o resultado, ou com o motivo de nenhum teste fazer isso ainda, e a verificação falha quando um fluxo cita um teste que não existe mais. Hoje, <RepositoryFact name="flowsCovered" /> de <RepositoryFact name="flows" /> fluxos estão cobertos pelos <RepositoryFact name="e2eTests" /> testes da suíte de navegador, <RepositoryFact name="flowsMissing" /> estão sem teste e <RepositoryFact name="flowsToBuild" /> são funcionalidades ainda a construir. Quando introduzimos esse inventário no #253, toda afirmação de “cobertura de testes” total nos nossos textos virou “cobertura de código”, porque o número mede linhas executadas por testes rápidos, e não fluxos comprovados em um navegador.
+
+## Como adotar isso em uma base de código existente
+
+A maioria das equipes não vai começar no máximo, e não deve tentar chegar lá em um único pull request.
+
+1. **Primeiro, meça com honestidade.** Defina um padrão de include explícito, remova toda exclusão que não seja uma categoria e olhe o número real. Ele vai ser mais baixo que o do selo.
+2. **Feche as válvulas de escape antes que o gate aperte.** Rejeite agora os comentários de ignore e os stubs de globais, enquanto ninguém precisa deles, e não depois que o primeiro agente os tiver usado.
+3. **Use uma catraca.** O `thresholds.autoUpdate` do Vitest atualiza os limites na configuração “quando a cobertura atual é melhor do que os limites configurados”, então o número só pode subir. Os limites por glob mantêm uma área em um número mais rígido que o resto; `perFile` verifica “cada arquivo” contra os limites “em vez do agregado do projeto inteiro”.
+4. **Comece onde os erros são caros.** Mantenha primeiro no máximo o código que lida com dinheiro, identidade e acesso, com um limite por glob, e adicione testes de mutação ali.
+5. **Corrija designs, e não números.** Cada vez que um arquivo for difícil de cobrir, pergunte o que ele está fazendo que não deveria: lendo um relógio, chamando um provedor sem um ponto onde ele possa ser substituído, repetindo uma verificação. A limpeza é o objetivo; o número vem junto.
+6. **Aumente o limite global à medida que as áreas chegam a ele,** e pare no ponto em que o código restante é de fato impossível de testar naquele executor. Então exclua esse código como uma categoria e diga por quê na documentação.
+
+## O que ainda não temos
+
+No espírito do restante da série, aqui está onde a nossa própria prática é fraca.
+
+- **Nenhum teste de mutação na CI.** A sondagem acima é só uma sondagem. Até que uma ferramenta rode no código que importa, “os testes verificam alguma coisa” depende da revisão.
+- **Nenhuma cobertura das próprias verificações.** O padrão de include é `src/**`, então `scripts/`, onde ficam as verificações de conteúdo, a verificação de comentários e o podador de funcionalidades, é testado, mas não medido.
+- **Nenhuma verificação de exports mortos.** A cobertura conta um teste como chamador, então o código que só o próprio teste usa continua verde até alguém perceber.
+- **Nenhuma cobertura no navegador.** A suíte de navegador roda o Worker gerado pelo build, e nenhuma cobertura é coletada ali, então não conseguimos ver qual código nenhum teste de navegador alcança.
+- **As funcionalidades retiradas têm os tipos checados, mas não são cobertas.** `bun run check:features` apaga cada funcionalidade opcional e checa os tipos do que sobra; ele não roda o gate de cobertura sobre isso, então uma linha do núcleo que só uma funcionalidade removida exercitava, o caso do #155, não faria a CI falhar.
+- **A configuração não está na lista de revisão.** `vite.config.ts`, onde ficam o limite e as exclusões, pode ser alterado sem o sinal verde de ninguém.
+- **Agentes ainda revisam agentes.** O diff dos testes da maioria dos pull requests é lido primeiro por um agente líder, e uma pessoa lê os que estão na lista de revisão humana.
+
+## Um kit de cobertura que você pode copiar
+
+**Um gate com um denominador honesto**, uma configuração genérica do Vitest para adaptar. O padrão de include faz os arquivos sem teste contarem, as exclusões são categorias, e `100: true` é o atalho do Vitest que “define os limites globais como 100”:
+
+```ts
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/generated/**", "src/test-support/**"],
+      reporter: ["text", "json-summary"],
+      thresholds: { 100: true },
+    },
+  },
+})
+```
+
+**Uma regra de lint contra comentários de ignore**, para o ESLint. A regra `no-warning-comments` dele encontra os termos “sem diferenciar maiúsculas de minúsculas e como palavras inteiras”, os termos “podem ser formados por várias palavras”, e `location: "anywhere"` os encontra em qualquer lugar de um comentário, e não só no início:
+
+```js
+export default [
+  {
+    rules: {
+      "no-warning-comments": [
+        "error",
+        { terms: ["v8 ignore", "c8 ignore", "istanbul ignore", "node:coverage ignore"], location: "anywhere" },
+      ],
+    },
+  },
+]
+```
+
+**Uma busca na CI pelas outras válvulas de escape**, rodada no diff do pull request: novos stubs de globais e de prototypes, e qualquer mudança na configuração de cobertura:
+
+```sh
+git diff origin/main...HEAD -- '*.test.*' | grep -nE '^\+.*(spyOn\((Date|Map|Set|Array|Object|JSON|Math|String|Number|globalThis|window)\b|\.prototype\b|stubGlobal)'
+git diff --name-only origin/main...HEAD | grep -E '^(vitest|vite)\.config\.' && echo "The coverage configuration changed: review its include, exclude and thresholds"
+```
+
+**Testes de mutação no código que importa**, com o StrykerJS e o seu runner para o Vitest, que “sempre usa a análise de cobertura ‘perTest’”. Um `stryker.config.json` genérico que muta só o código de cobrança; quando a pontuação cai abaixo de `break`, o Stryker encerra com o código 1, “indicando uma falha de build”:
+
+```json
+{
+  "testRunner": "vitest",
+  "mutate": ["src/billing/**/*.ts", "!src/billing/**/*.test.ts"],
+  "thresholds": { "high": 90, "low": 80, "break": 75 }
+}
+```
+
+**Uma decisão para cada ramificação descoberta**, para colar em um template de pull request:
+
+```md
+## Coverage
+
+For every line or branch this change leaves uncovered, or covers with a new mock:
+
+- The input that makes it run, and the test that sends it; or
+- Why no input can make it run, and the change that deleted it.
+
+No ignore comments, no new exclusions, no stubs of globals or of our own modules.
+```
+
+**Regras para o seu arquivo de instruções**, para que um agente as conheça antes de escrever um teste:
+
+```md
+## Tests and coverage
+
+- Coverage stays at the threshold in the test configuration for lines, statements, functions and branches.
+- Delete a branch that no real input can take. Never reach it with a stub, and never hide it with an ignore comment or an exclusion.
+- Double only the services we do not run, and make the double as strict as the service. Never stub a global, a prototype or one of our own modules.
+- A bug fix starts with a test that fails without the fix. Say in the pull request that it failed, and how.
+- Never raise a timeout or retry to make a test pass. Make the test do less, or wait for the real condition.
+- Never change an existing test to match new code without saying why the old expectation was wrong.
+```
+
+## Leituras relacionadas
+
+<Cards>
+
+<Card title="Como lançar uma CLI paga com segurança quando agentes de IA fazem o trabalho" href="/blog/releasing-a-paid-cli-safely">
+  O post anterior desta série: staged publishing com a aprovação de uma pessoa por dois fatores, trusted publishing, downloads fixados e
+  tags só quando o npm já serve a versão.
+</Card>
+
+<Card title="Um AGENTS.md para um SaaS de verdade: um modelo comentado" href="/blog/agents-md-for-a-real-saas">
+  O arquivo de instruções que leva a regra de cobertura a toda sessão de um agente: o que fica nele depois que as verificações existem, e um
+  modelo comentado para copiar.
+</Card>
+
+<Card title="Como revisar código gerado por IA: o que os testes não pegam" href="/blog/reviewing-ai-generated-code">
+  O quarto post desta série: o que quem revisa código escrito por IA procura e nenhum teste consegue ver, inclusive testes que ficaram mais
+  fáceis.
+</Card>
+
+<Card title="Guardrails, não prompts: como mantemos o código escrito por IA pronto para produção" href="/blog/ai-coding-agent-guardrails">
+  O primeiro post desta série: as verificações que rejeitam o que um programa consegue decidir, entre elas o gate de cobertura, e o que elas
+  ainda deixam passar.
+</Card>
+
+<Card title="Documentação desatualizada: cada número do site vem do código" href="/blog/documentation-drift-numbers-from-code">
+  O terceiro post desta série: imprimir cada número a partir do código, inclusive o limite de cobertura e o inventário de fluxos.
+</Card>
+
+<Card
+  title="Lições aprendidas ao rodar uma equipe de agentes de programação com IA em uma única base de código"
+  href="/blog/running-ai-coding-agents-in-parallel"
+>
+  O segundo post desta série: worktrees, uma única fila de merge, e por que um resumo que diz “pronto” não é uma execução de testes que
+  passou.
+</Card>
+
+</Cards>
+
+<Callout title="Veja o gate por trás deste artigo">
+
+A [página de cobertura de testes](/docs/tooling/test-coverage) imprime o limite, os arquivos medidos, as exclusões e o inventário de fluxos a partir do código, e as [convenções de testes](/docs/conventions/testing) descrevem como um teste é escrito aqui. Para ver o que uma licença inclui, [compare os pacotes](/#pricing): um pagamento a partir de <TierPrice tier="core" />, e o card de cada pacote mostra o que está disponível agora e o que está a caminho.
+
+</Callout>
+
+## Perguntas frequentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fontes
+
+- Pesquisas: Laura Inozemtseva e Reid Holmes, [Coverage Is Not Strongly Correlated with Test Suite Effectiveness](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf) (ICSE 2014); Goran Petrović, Marko Ivanković, Gordon Fraser e René Just, [Does mutation testing improve testing practices?](https://arxiv.org/abs/2103.07189) (ICSE 2021)
+- Prática: Martin Fowler, [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) (abril de 2012); Carlos Arguelles, Marko Ivanković e Adam Bender, [Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) (Google Testing Blog, agosto de 2020); SQLite, [How SQLite Is Tested](https://sqlite.org/testing.html)
+- Ferramentas: o [guia de cobertura](https://vitest.dev/guide/coverage) e a [configuração de cobertura](https://vitest.dev/config/coverage) do Vitest, e o [README do ast-v8-to-istanbul](https://github.com/AriPerkkio/ast-v8-to-istanbul) sobre os comentários de ignore; o [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html) do TypeScript; a regra [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments) do ESLint; os [estados e métricas dos mutantes](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), a [configuração](https://stryker-mutator.io/docs/stryker-js/configuration/) e o [runner para o Vitest](https://stryker-mutator.io/docs/stryker-js/vitest-runner/) do StrykerJS
+- Agentes de IA: Anthropic, [system card do Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (fevereiro de 2025), seção “Foco excessivo em passar nos testes”; Anthropic, [boas práticas para o Claude Code](https://code.claude.com/docs/en/best-practices)
+- saasyland.com: a [página de cobertura de testes](/docs/tooling/test-coverage), as [convenções de testes](/docs/conventions/testing), as [convenções de estilo de código](/docs/conventions/code-style#no-escape-hatches) e as execuções de CI do workflow `ci.yml` de 17 de novembro a 1º de dezembro de 2026
+
+_Escrito por Piotr J. Borowiecki, que revisa o trabalho dos agentes que constroem o saasyland.com. As fontes externas foram lidas em 1º de dezembro de 2026 e podem ter mudado desde então; os links levam à fonte. Se algo aqui estiver desatualizado ou errado, me avise e eu corrijo._

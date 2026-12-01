@@ -64,10 +64,11 @@ describe("getCourses", () => {
 - Un test che ha bisogno di un tipo lo legge da una sorgente tipizzata o lo verifica a runtime con `toHaveProperty`; non fa mai cast.
 - I nomi dei test descrivono il comportamento con una frase: "lists every course with its lesson count, drafts included".
 
-## Copertura
+## Copertura [#coverage]
 
 `bun run test:coverage` fallisce quando una qualsiasi delle quattro metriche per `src/**/*.{ts,tsx}` è inferiore a <RepositoryFact name="coverageThreshold" unit="percent" />. Sono esclusi i test, `__test__/`, i file di dichiarazione, `src/routeTree.gen.ts`, le primitive shadcn e `src/platform/testing/`. La soglia viene mantenuta significativa:
 
+- **Non nascondere niente al report.** Le esclusioni elencate sopra sono l’unico codice che la soglia non misura. Un commento che esclude codice dalla copertura, come `/* v8 ignore next */`, è una direttiva, e `code-style/no-comments` e `bun run check:comments` rifiutano le direttive anche quando terminano con un link.
 - **Elimina i branch che non possono mai essere eseguiti** invece di coprirli con degli stub. Un `?? fallback` su dati sempre presenti, o un optional chaining su un valore che non può essere `undefined`, viene rimosso dal sorgente, non raggiunto facendo lo stub di una variabile globale.
 - **Copri il comportamento reale.** Gli stati di attesa tengono aperta la richiesta con `Promise.withResolvers()`, verificano la UI di attesa, risolvono dentro `act` e verificano la UI inattiva, come fanno `expectPending` ed `expectIdle` in `auth-forms.component.test.tsx`.
 - **Mantieni le asserzioni quando una regola si fa sentire.** Quando un test supera `max-statements`, estrai un helper con un nome invece di eliminare dei controlli.

@@ -1,5 +1,5 @@
 import { API_BASE_PATH, API_HEADER, API_LIMIT, RATE_LIMIT } from "@saasyland/stack/api"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, globSync, readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createNonce } from "~/src/lib/content-security-policy"
@@ -20,10 +20,11 @@ import {
 } from "~/scripts/repository-facts"
 
 const configWith = ({
+  exclude = ["src/generated/**"],
   hookTimeout = 4000,
   lines = 90,
   reporter = ["text", "json-summary"],
-}: { hookTimeout?: number; lines?: number; reporter?: string[] } = {}) => ({
+}: { exclude?: string[]; hookTimeout?: number; lines?: number; reporter?: string[] } = {}) => ({
   fmt: { printWidth: 120, tabWidth: 4 },
   lint: {
     rules: {
@@ -34,7 +35,7 @@ const configWith = ({
   },
   test: {
     coverage: {
-      exclude: ["src/generated/**"],
+      exclude,
       include: ["src/**/*.ts"],
       reporter,
       reportsDirectory: "./reports",
@@ -43,6 +44,8 @@ const configWith = ({
     projects: [{ test: { name: "node" } }, { test: { hookTimeout, name: "integration", testTimeout: 4000 } }],
   },
 })
+
+const measured = (exclude: string[]): number => collectRepositoryFacts(configWith({ exclude }), []).coverageFiles
 
 afterEach(() => {
   vi.useRealTimers()
@@ -120,6 +123,11 @@ describe("collectRepositoryFacts", () => {
 
   it("prints the password of the seeded accounts from the browser test data", () => {
     expect(collectRepositoryFacts(configWith(), []).testPassword).toBe(TEST_PASSWORD)
+  })
+
+  it("counts the source files the coverage gate measures, without the files it leaves out", () => {
+    expect(measured([])).toBe(globSync("src/**/*.ts").length)
+    expect(measured([]) - measured(["src/lib/**"])).toBe(globSync("src/lib/**/*.ts").length)
   })
 
   it("finds the coverage summary in the configured reports directory", () => {

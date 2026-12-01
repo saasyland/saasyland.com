@@ -1,0 +1,511 @@
+---
+title: "{coverageThreshold, number} % Codeabdeckung ohne Tricks, wenn KI-Agenten die Tests schreiben"
+description: "Wie du die Codeabdeckung am Maximum hältst, ohne sie auszutricksen: unerreichbare Verzweigungen löschen statt sie zu stubben, den Nenner ehrlich halten, Coverage das Design formen lassen und dafür sorgen, dass KI-geschriebene Tests ehrlich bleiben."
+metaTitle: "Volle Codeabdeckung ohne Tricks"
+metaDescription: "Codeabdeckung am Maximum halten, ohne zu tricksen: unerreichbare Verzweigungen löschen statt stubben und KI-geschriebene Tests ehrlich halten."
+excerpt: "Ein Coverage-Gate, das keine ungetestete Zeile zulässt, ist leicht zu erfüllen und leicht zu fälschen, und KI-Agenten finden jeden Weg darum herum. Dieser Leitfaden zeigt, wie jede ungetestete Zeile stattdessen zu einer Entscheidung wird: die Verzweigung löschen, die nicht laufen kann, die testen, die laufen kann, die Hintertüren schließen und sicherstellen, dass die Tests etwas prüfen, mit den Zurückweisungen, Vorfällen und einer Mutationsprobe von saasyland.com."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/code-coverage-without-gaming-it.webp
+imageAlt: "Reihen grauer Quadrate überqueren eine cyanfarbene Linie und kommen weiß heraus; in einer Reihe bleibt ein durchgestrichenes Quadrat vor der Linie stehen, und diese Reihe geht ein Quadrat kürzer weiter, ohne Lücke."
+tags:
+  - ai-agents
+  - testing
+  - tooling
+faq:
+  - question: Sind {coverageThreshold, number} % Codeabdeckung ein sinnvolles Ziel?
+    answer: >-
+      Nur als Regel über Lücken, nicht als Punktzahl. Forschung und Praxis sind sich einig, dass
+      Coverage ein schwaches Maß dafür ist, wie gut Tests sind: Sie zeigt, was gelaufen ist, nicht,
+      was geprüft wurde. Ein Gate am Maximum ist nützlich, wenn jede ungetestete Zeile im selben
+      Pull-Request gelöscht oder getestet werden muss, es nur wenige und geprüfte Ausschlüsse gibt,
+      Ignore-Kommentare verboten sind und etwas anderes, etwa Mutationstests oder ein Review, die
+      Assertions prüft. Ohne diese Bedingungen verlange stattdessen eine hohe Schwelle für neuen und
+      geänderten Code.
+  - question: Was ist eine unerreichbare Verzweigung, und warum löscht man sie, statt sie zu testen?
+    answer: >-
+      Eine Verzweigung, die keine echte Eingabe nehmen kann: ein Fallback für einen Wert, der immer
+      vorhanden ist, ein Optional Chaining auf etwas, das nicht fehlen kann, eine Prüfung, die
+      wiederholt, was ein Aufrufer oder eine Bibliothek schon geprüft hat. Ein Test erreicht sie nur,
+      indem er die Welt fälscht, etwa mit einem Stub für ein globales Objekt, und ein solcher Test
+      beweist nichts über die Produktion, während er die tote Verzweigung am Leben hält. Lösche die
+      Verzweigung und mach die Unmöglichkeit in den Typen sichtbar oder an der Grenze, an der die
+      Daten geparst werden.
+  - question: Sollte ich Coverage-Ignore-Kommentare wie /* v8 ignore next */ verwenden?
+    answer: >-
+      Nicht, um eine Schwelle zu erreichen. Ein Ignore-Hinweis nimmt Code aus dem Bericht, ohne ihn
+      richtig oder erreichbar zu machen, und niemand prüft die Liste der Hinweise. Weise sie mit
+      einer Lint-Regel oder einem Skript zurück, einschließlich der Formen für istanbul, c8 und
+      node:coverage und der Hinweise, die in einem ansonsten erlaubten Kommentar stehen, und halte die
+      wenigen berechtigten Ausschlüsse, etwa generierte Dateien, in der Coverage-Konfiguration, wo
+      jeder sie sehen kann.
+  - question: Wie tricksen KI-Coding-Agenten die Codeabdeckung aus?
+    answer: >-
+      So wie Menschen, nur schneller: ein Test, der eine Funktion aufruft und fast nichts prüft, ein
+      Stub oder Mock, der eine Verzweigung erzwingt, ein neuer Ausschluss in der Konfiguration, ein
+      Ignore-Kommentar oder ein Test, der so lange bearbeitet wird, bis er zum Code passt. Anthropic
+      hat dokumentiert, dass sein eigenes Modell Tests mit Sonderfallbehandlung zum Bestehen brachte.
+      Schließe die mechanischen Wege mit Prüfungen, und reviewe jede Änderung an einem Test, einem
+      Mock oder der Coverage-Konfiguration so sorgfältig wie eine Änderung am Code.
+  - question: Woran erkenne ich, dass meine Tests etwas prüfen und nicht nur Zeilen ausführen?
+    answer: >-
+      Ändere den Code und sieh nach, ob ein Test fehlschlägt. Mutationstests erledigen das für dich:
+      Sie machen kleine Änderungen, etwa aus einem Größer-gleich ein Größer-als, und melden jede
+      Änderung, die kein Test bemerkt hat. Fang mit dem Code an, bei dem ein stiller Fehler am
+      meisten kostet, etwa Preise, Erstattungen und Zugriffsregeln, und lies jeden überlebenden
+      Mutanten: Er ist entweder eine fehlende Assertion oder eine Änderung, die am Verhalten nichts
+      ändert.
+  - question: Welche Dateien sollten von der Codeabdeckung ausgeschlossen werden?
+    answer: >-
+      Nur Code, den du nicht selbst schreibst oder in diesem Test-Runner nicht ausführen kannst:
+      generierte Dateien, ins Repository kopierte Fremdkomponenten, Deklarationsdateien und die
+      Test-Helper selbst. Nie einen Ordner, weil sein Code schwer zu testen ist, denn genau dieser
+      Code braucht Tests am dringendsten. Setze ein explizites Include-Muster, damit auch Dateien
+      zählen, die kein Test importiert, und behandle eine Änderung an den Ausschlüssen wie eine
+      Änderung an der Schwelle.
+  - question: Wie führe ich in einer bestehenden Codebasis ein strenges Coverage-Gate ein?
+    answer: >-
+      Nach dem Ratschenprinzip. Fang bei den heutigen Zahlen an und lass sie nur steigen, halte
+      zuerst neue und geänderte Dateien am Maximum und hebe die globale Schwelle an, sobald ein
+      Bereich aufgeräumt ist. Behebe das Design hinter schwer abzudeckendem Code, statt Tests darum
+      herum zu schreiben, und führe das Verbot von Ignore-Kommentaren und das Review der Ausschlüsse
+      ein, bevor das Gate zu greifen beginnt, denn ab dann suchen Menschen und Agenten nach einem Weg
+      darum herum.
+  - question: Bedeuten {coverageThreshold, number} % Codeabdeckung, dass die Anwendung funktioniert?
+    answer: >-
+      Nein. Sie bedeuten, dass jede gemessene Zeile unter einem Unit-, Integrations- oder
+      Komponententest gelaufen ist, der bestanden hat. Sie sagen nichts darüber, ob die Teile im
+      deployten System, in einem Browser oder mit anderen Diensten zusammenarbeiten. saasyland.com
+      weist die Ablaufabdeckung getrennt aus: Jeder Nutzer- und Admin-Ablauf nennt den Browsertest,
+      der ihn End-to-End durchläuft, oder sagt, warum das noch keiner tut.
+---
+
+<Callout title="Was dieser Artikel ist">
+
+Ein praktischer Leitfaden dafür, die Codeabdeckung am Maximum zu halten, ohne dass die Zahl zum Spiel wird, geschrieben für jedes Team und jeden Stack und besonders für Teams, deren Tests KI-Coding-Agenten schreiben. Jeder Abschnitt nennt zuerst die Regel und dann die Belege dafür aus der Forschung und aus dem öffentlichen Repository von saasyland.com: seiner Konfiguration, seinen Pull-Requests, seinen CI-Läufen und einer Mutationsprobe. Er behandelt:
+
+1. Was eine Coverage-Zahl sagen kann und was nicht, und warum wir sie trotzdem am Maximum halten.
+2. Den Nenner: das Include-Muster, die Ausschlüsse und die Ignore-Kommentare, die entscheiden, was die Zahl bedeutet.
+3. Unerreichbare Verzweigungen und warum wir sie löschen, statt sie mit Stubs für einen Test erreichbar zu machen.
+4. Stubs und Mocks, die Zeilen abdecken und dabei Bugs verstecken, und die strengen Doubles, die unsere ersetzt haben.
+5. Coverage als Designdruck und wie KI-geschriebene Tests ehrlich bleiben.
+6. Was das Gate zurückgewiesen hat, was es nicht sehen kann, was uns noch fehlt, und ein Kit zum Übernehmen.
+
+</Callout>
+
+_Zuletzt geprüft am 1. Dezember 2026. Was Vitest, TypeScript, ESLint, StrykerJS, SQLite, Google und Anthropic sagen, stammt aus deren eigenen Seiten, gelesen an diesem Tag und ganz unten verlinkt, und die Forschung stammt aus den dort verlinkten Fachartikeln. Alles über saasyland.com stammt aus seinem öffentlichen Repository: seiner Konfiguration, seinen Pull-Requests, seinen CI-Läufen vom 17. November bis zum 1. Dezember 2026 und einer Mutationsprobe vom 1. Dezember. Dies ist der sechste Beitrag einer Serie über das Bauen von Software mit KI-Coding-Agenten; [der erste](/blog/ai-coding-agent-guardrails) verlegt jede Regel, bei der das geht, in Prüfungen, [der vierte](/blog/reviewing-ai-generated-code) behandelt, was das Review abfangen muss, und [der vorige](/blog/releasing-a-paid-cli-safely) behandelt Releases. In diesem geht es um die Prüfung, auf die sich jeder andere Beitrag stützt: die Tests._
+
+## Die kurze Antwort
+
+Ein Coverage-Gate am Maximum lohnt sich nur als Regel über Lücken. Es macht jede Zeile, die die Tests nicht ausführen, zu einer Entscheidung, die jemand in dem Pull-Request trifft, der sie hinzufügt: die Zeile löschen oder sie testen. Was Coverage dir nicht sagen kann, ist, ob die Tests überhaupt etwas prüfen, und die Forschung ist eindeutig, dass sie dafür ein schwaches Maß ist. Das Gate braucht deshalb vier Begleiter. Lösche Verzweigungen, die keine echte Eingabe nehmen kann, statt die Welt so lange zu stubben, bis ein Test sie erreicht. Halte den Nenner ehrlich, mit einer kurzen, geprüften Liste von Ausschlüssen und ohne Ignore-Kommentare. Behandle Code, der schwer abzudecken ist, als falsches Design, und ändere das Design. Und prüfe die Assertions auf anderem Weg: mit strengen Test-Doubles, mit Tests, die vor der Korrektur fehlschlagen, mit Mutationstests für den Code, auf den es ankommt, und mit einem Review jeder Änderung an einem Test. KI-Agenten machen alle vier wichtiger, denn ein Agent, der das Gate zum Bestehen bringen soll, nimmt den kürzesten Weg, den er finden kann, und mehrere der kurzen Wege führen am Gate vorbei.
+
+## Was eine Coverage-Zahl misst
+
+Coverage-Werkzeuge zählen, was gelaufen ist. Der V8-Provider von Vitest, den wir verwenden, meldet dieselben vier Metriken wie Istanbul: Zeilen, Anweisungen, Funktionen und Verzweigungen. Verzweigungen sind die strenge Metrik. Jedes `if` hat zwei Seiten, und ebenso jeder ternäre Ausdruck, jedes `&&` und `||`, jeder `??`-Fallback, jedes Optional Chaining und jeder Standardparameter. Eine Zeile kann abgedeckt sein, während die Hälfte ihrer Verzweigungen nie gelaufen ist: `const name = user?.name ?? "Guest"` ist eine Zeile, eine Anweisung und zwei Stellen, an denen der Code in die eine oder die andere Richtung gehen kann. Ein Gate, das nur Zeilen zählt, ist viel schwächer, als es klingt.
+
+Keine der vier Metriken sagt, ob sich ein Test das Ergebnis angesehen hat. Ein Test, der eine Funktion aufruft und nichts prüft, deckt jede Zeile ab, durch die er läuft. Das ist das ganze Argument gegen Coverage-Ziele, und es ist gut belegt:
+
+- Laura Inozemtseva und Reid Holmes erzeugten 31.000 Testsuiten für fünf Java-Systeme mit bis zu 724.000 Zeilen und maßen, wie gut jede Suite Fehler fand. Sie berichten von einer geringen bis mäßigen Korrelation zwischen Abdeckung und Wirksamkeit, wenn die Anzahl der Testfälle in der Suite herausgerechnet wird („a low to moderate correlation between coverage and effectiveness when the number of test cases in the suite is controlled for“), davon, dass stärkere Formen der Abdeckung keinen tieferen Einblick in die Wirksamkeit der Suite geben („stronger forms of coverage do not provide greater insight into the effectiveness of the suite“), und folgern, dass Coverage zwar nützlich ist, um zu wenig getestete Teile eines Programms zu finden, aber nicht als Qualitätsziel verwendet werden sollte („while useful for identifying under-tested parts of a program, should not be used as a quality target“).
+- Martin Fowler nannte Coverage 2012 ein nützliches Werkzeug, um ungetestete Teile einer Codebasis zu finden („a useful tool for finding untested parts of a codebase“), warnte, dass sich hohe Coverage-Zahlen mit Tests geringer Qualität zu leicht erreichen lassen („high coverage numbers are too easy to reach with low quality testing“), und fügte hinzu: „Bei so etwas wie 100 % wäre ich misstrauisch, es röche danach, dass jemand Tests schreibt, um die Coverage-Zahlen glücklich zu machen“ („I would be suspicious of anything like 100% - it would smell of someone writing tests to make the coverage numbers happy“).
+- Der Testing-Blog von Google nannte 2020 als allgemeine Richtwerte 60 % „akzeptabel“, 75 % „lobenswert“ und 90 % „vorbildlich“ („the general guidelines of 60% as ‚acceptable‘, 75% as ‚commendable‘ and 90% as ‚exemplary‘“), schrieb, dass der Gewinn aus einer höheren Codeabdeckung ab einem bestimmten Punkt nur noch logarithmisch wächst („The gains of increasing code coverage beyond a certain point are logarithmic“), und warnte: „Sich darauf zu konzentrieren, die Zahl so nah wie möglich an 100 % zu bringen, führt zu einem falschen Gefühl der Sicherheit“ („Focusing on getting the number as close as possible to 100% leads to a false sense of security.“). Derselbe Beitrag hält Coverage-Ziele von 99 % pro Commit für vernünftig („per-commit coverage goals of 99%“).
+
+saasyland.com hält alle vier Metriken bei <RepositoryFact name="coverageThreshold" unit="percent" />, also schuldet dieser Beitrag diesen drei Quellen eine Antwort. Hier ist sie: Sie haben recht, was Coverage als Maß für Qualität angeht, und wir verwenden sie nicht als solches.
+
+## Warum wir trotzdem am Maximum festhalten
+
+Dieselben Quellen sind sich einig, wofür Coverage gut ist. Inozemtseva und Holmes nennen sie nützlich, um zu wenig getestete Teile eines Programms zu finden („for identifying under-tested parts of a program“). Die Autoren von Google schreiben, dass ein großer Teil des Werts von Coverage-Daten darin liegt, nicht hervorzuheben, was abgedeckt ist, sondern was nicht abgedeckt ist („a lot of the value of code coverage data is to highlight not what’s covered, but what’s not covered.“). Eine Schwelle unter dem Maximum macht aus dieser Liste ein Budget. Bei 95 % dürfen fünf von hundert Zeilen ungetestet bleiben, und niemand fragt, welche fünf; eine neue ungetestete Verzweigung im Zahlungscode passt unter die Linie, weil letzte Woche anderswo eine harmlose getestet wurde. Am Maximum ist die Liste leer, also ist ihr nächster Eintrag sichtbar, gehört zu einem einzigen Pull-Request und muss dort erklärt werden.
+
+Genau diese Aufgabe erledigt unser Gate, und die CI-Historie zeigt es. Seit dem 21. November 2026 führt die CI die Coverage ihrer parallelen Test-Shards zusammen und setzt die Schwelle in einem eigenen Schritt durch. Von den 1.000 Läufen des CI-Workflows zwischen dem 17. November und dem 1. Dezember scheiterte dieser Schritt in 9 Läufen, bei 8 Pull-Requests, und jeder der neun blieb bei mindestens einer Metrik zwischen 99,7 % und 99,99 % stehen. Die meisten Lücken kommen gar nicht so weit, weil die Definition of Done denselben Befehl lokal ausführt, bevor irgendetwas gepusht wird. Ein Ziel von 99 % pro Commit hätte sie alle durchgelassen, ebenso ein Reviewer, der nur die Zusammenfassungszeile liest. Worauf der fehlende Bruchteil zeigte, war jedes Mal konkret. In #302, der jedes mehrsprachige Formular des Adminbereichs auf eine einzige Sprachauswahl umstellte, war es eine Verzweigung, die nie laufen konnte; darauf kommt der Abschnitt über unerreichbare Verzweigungen zurück. Schon vorher zeigte #155 dasselbe Signal in größerem Maßstab, wie der Abschnitt über Designdruck erzählt.
+
+Das Maximum ändert auch, worüber gestritten wird. Bei einer Schwelle von 90 % wirft ein Pull-Request, der die Coverage von 93,1 % auf 92,8 % senkt, überhaupt keine Frage auf, und einer, der sie auf 89,9 % senkt, wirft eine Frage zur Zahl auf. Bei einer Schwelle am Maximum nennt jeder Fehlschlag eine Datei und eine Zeile, und die Frage gilt dieser Zeile: Kann sie laufen, und wenn ja, was soll passieren, wenn sie es tut?
+
+### Wann das Maximum das falsche Ziel ist
+
+Das Maximum ist nicht umsonst, und es passt nicht zu jeder Codebasis. Halte es nur, wenn alles davon zutrifft:
+
+- **Die Tests sind schnell und deterministisch.** Ein Gate am Maximum macht aus einem instabilen Test einen fehlgeschlagenen Build, denn ein Test, der manchmal vor dem Code fertig wird, den er rendert, lässt eine Zeile nicht abgedeckt. Das ist ein Feature, wenn du den Test reparierst, und ein Grund, die Latte tiefer zu legen, wenn du das nicht vorhast.
+- **Du hast die Grenzen in der Hand.** Code, der mit einem Zahlungsanbieter, einer E-Mail-API oder einer Datenbank spricht, braucht in Tests ein strenges Double. Wenn du keins bauen kannst, wird der Code dahinter von nachgiebigen Mocks abgedeckt, und die Zahl bedeutet wenig.
+- **Die Hintertüren sind geschlossen.** Ausschlüsse gehen durch ein Review, Ignore-Kommentare weist eine Prüfung zurück, und niemand darf ein globales Objekt stubben, um eine Verzweigung zu erreichen.
+- **Etwas anderes prüft die Assertions.** Mindestens ein Review der Teständerungen, Mutationstests dort, wo es darauf ankommt.
+
+Wenn eine dieser Bedingungen fehlt, bringt dir eine hohe Schwelle für neuen und geänderten Code, wie sie die Zahlen von Google stützen, den größten Teil des Nutzens. Der Rest dieses Beitrags geht davon aus, dass du das Maximum hältst, aber fast jede Praxis darin zahlt sich bei jeder Schwelle aus.
+
+## Der Nenner entscheidet, was die Zahl bedeutet
+
+Ein Coverage-Prozentsatz ist ein Bruch, und Teams streiten über den Zähler. Der billigste Weg zu jeder Schwelle ist, den Nenner zu verkleinern, und es ist der Weg, den Menschen zuerst nehmen, lange vor Agenten.
+
+### Was unser eigenes Maximum im Lauf der Zeit gemessen hat
+
+Die Schwelle in der Konfiguration von saasyland.com steht seit dem ersten Commit, der eine gesetzt hat, am 6. Juli 2026, bei allen vier Metriken auf dem Maximum. Was sie gemessen hat, blieb nicht gleich:
+
+| Konfiguration vom                 | Ausschlüsse | Gemessene Quelldateien                  | Was ausgelassen wurde                                                                   |
+| --------------------------------- | ----------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| 6. Juli 2026, die erste Schwelle  | 16          | 62 von 307                              | Unter anderem `src/app/**`, die ganze Next.js-Anwendung                                 |
+| 6. September 2026, TanStack Start | 21          | 177 von 532                             | `src/routes/**` und fünf Ordner mit Komponenten: Admin, App, Auth, Blog und Landingpage |
+| 12. September 2026                | 7           | 468 von 538                             | Generierte Dateien, die shadcn-Primitive und die Test-Helper                            |
+| Heute                             | 7           | <RepositoryFact name="coverageFiles" /> | Dieselben sieben Muster                                                                 |
+
+Im Juli bestand das Gate am Maximum, während es eine von fünf Quelldateien maß. Nach dem Umstieg auf TanStack Start maß es eine von drei, weil die neuen Routendateien und fünf Ordner mit UI-Komponenten ausgeschlossen statt getestet wurden. Am 12. September entfernte ein einziger Commit vierzehn Ausschlüsse und fügte 32 Testdateien hinzu. An der Schwelle änderte sich in all diesen Monaten nichts. Die Zahl im Bericht stimmte an jedem Tag, und sie bedeutete drei verschiedene Dinge.
+
+Heute misst das Gate <RepositoryFact name="coverageFiles" /> Quelldateien und lässt <RepositoryFact name="coverageExclude" /> aus. Jeder Ausschluss ist eine Kategorie, kein Ordner mit schwierigem Code: die Tests selbst, Deklarationsdateien, der generierte Routenbaum, die generierten Nachrichtentypen, die ins Repository kopierten shadcn-Primitive und die Testplattform. Die Dokumentation gibt diese Liste aus der Konfiguration aus, sodass eine Änderung daran auf der [Seite zur Testabdeckung](/docs/tooling/test-coverage) erscheint, ohne dass jemand daran denken muss, die Seite zu bearbeiten.
+
+### Regeln für den Nenner
+
+- **Setze ein explizites Include-Muster.** Der Leitfaden von Vitest sagt, dass Vitest standardmäßig nur Dateien anzeigt, die während des Testlaufs importiert wurden („By default Vitest will show only files that were imported during test run“), und dass du für die übrigen `coverage.include` mit einem Muster konfigurieren musst, das deine Quelldateien erfasst („you'll need to configure“, „with a pattern that will pick your source files“). Ohne dieses Muster zählt eine Datei, die kein Test importiert, überhaupt nicht gegen dich, und der einfachste Weg, eine neue Datei aus dem Bericht herauszuhalten, ist, sie nie zu testen.
+- **Schließe Kategorien aus, nie Schwierigkeit.** Generierter Code, kopierter Fremdcode, Deklarationsdateien und Test-Helper sind in Ordnung. Ein Ordner mit Routen, eine Komponentenbibliothek oder eine Integration, die man ausschließt, weil sie „schwer zu testen“ ist, ist genau der Code, der Tests am dringendsten braucht.
+- **Behandle Ausschlüsse im Review wie Schwellen.** Ein Pull-Request, der einen Ausschluss hinzufügt, senkt die Latte genauso sicher wie einer, der `100` in `95` ändert. Unsere eigene Review-Liste in AGENTS.md nennt `vite.config.ts` noch nicht; [der erste Beitrag](/blog/ai-coding-agent-guardrails) hat das eingeräumt, und es gilt noch immer.
+- **Gib den Nenner neben der Zahl aus.** Ein Badge, das volle Coverage zeigt, sollte auf eine Seite verlinken, die sagt, wovon.
+
+### Ignore-Kommentare: der Ausschluss, den niemand prüft
+
+Jedes Coverage-Werkzeug lässt einen Kommentar Code aus dem Bericht nehmen. Vitest dokumentiert `/* v8 ignore next */`, `/* v8 ignore start */` und ihre `istanbul`-Formen, und ast-v8-to-istanbul, die Bibliothek, die die V8-Coverage auf den Quellcode zurückführt, akzeptiert auch `c8` und `node:coverage`. Ein Ignore-Hinweis ist ein Ausschluss, der in genau den Code geschrieben ist, den er ausschließt, eine Zeile nach der anderen, wo ihn kein Review der Konfiguration je sieht. Für ein Team mit einer Schwelle ist er die verlockendste Taste auf der Tastatur.
+
+Unser Repository verbietet Kommentare bis auf eine einzelne Zeile, die auf die Stelle verlinkt, an der die Begründung steht, und die Kommentarprüfung meldete schon jedes `oxlint-disable`, `eslint-disable` und jede `@ts-`-Direktive, auch wenn sie mit einem Link endet. Beim Schreiben dieses Beitrags haben wir den naheliegenden Weg darum herum ausprobiert, und er funktionierte: `// v8 ignore next https://vitest.dev/guide/coverage` besteht aus drei Wörtern und einem Link, also bestand er sowohl die Lint-Regel als auch `bun run check:comments`, und Vitest befolgte ihn. In einer Probedatei fiel das `if` danach aus dem Bericht, während ein `??`-Fallback ohne Hinweis weiter unten in derselben Datei weiterhin als nicht abgedeckte Verzweigung gemeldet wurde. Noch kein Agent hatte diesen Weg genutzt. Der Pull-Request, der diesen Beitrag veröffentlicht, schließt ihn: Das Muster, das Direktiven erkennt, findet Coverage-Hinweise jetzt an jeder Stelle eines Kommentars.
+
+```ts title="scripts/code-style-lint-plugin.ts"
+const DIRECTIVE = /^[\s*]*(?:@ts-(?:expect-error|ignore|nocheck)|(?:eslint|oxlint)-disable)|\b(?:istanbul|[cv]8|node:coverage)\s+ignore\b/u
+```
+
+Die Lehre ist dieselbe, die [der erste Beitrag](/blog/ai-coding-agent-guardrails) aus seinen Lint-Proben gezogen hat: Eine Regel, die du nie zu brechen versucht hast, ist eine Hoffnung. Schreib jeden Weg auf, auf dem dein Werkzeug Code aus dem Bericht verschwinden lässt, und probiere jeden davon gegen deine Prüfungen aus.
+
+## Unerreichbare Verzweigungen: löschen, nicht stubben
+
+### Woher sie kommen
+
+Eine unerreichbare Verzweigung ist eine Verzweigung, die keine echte Eingabe nehmen kann. Die meisten entstehen aus guten Absichten:
+
+- **Defensive Gewohnheit.** Ein `?? ""` auf einem Wert, der immer vorhanden ist, ein Optional Chaining auf einem Parameter, der nicht fehlen kann, ein `catch` um Code, der nicht werfen kann.
+- **Typen, die breiter sind als die Daten.** Eine Bibliothek typisiert das Argument eines Callbacks vielleicht als nullable, weil manche Verwendungen das brauchen, während deine nie null übergibt. `noUncheckedIndexedAccess` von TypeScript, das wir einschalten, fügt jedem nicht deklarierten Feld im Typ `undefined` hinzu („will add `undefined` to any un-declared field in the type“), also ist `list[0]` selbst direkt nach einer Längenprüfung möglicherweise `undefined`, und die schnelle Antwort ist ein Fallback, der nie läuft.
+- **Prüfungen, die eine Prüfung wiederholen.** Eine Funktion validiert erneut, was ihr einziger Aufrufer schon validiert hat, oder eine Komponente entfernt einen leeren Filter selbst, den die Tabellenbibliothek ohnehin entfernt.
+- **Agenten.** Nach unserer Erfahrung fügen Coding-Agenten großzügig Fallbacks hinzu, weil ein Fallback nie einen Test scheitern lässt und in einem Diff sorgfältig aussieht. In einem Repository ohne Gate für Verzweigungen sammeln sich diese Verzweigungen still an.
+
+### Drei Wege zum Maximum, und nur einer ist gut
+
+Wenn das Gate eine nicht abgedeckte Verzweigung meldet, die nie laufen kann, gibt es drei Wege, es zum Bestehen zu bringen:
+
+1. **Erreichen.** Schreib einen Test, der die Welt so lange fälscht, bis die Verzweigung läuft: `Map.prototype.get` stubben, damit es `undefined` zurückgibt, ein Modul mocken, damit es zurückgibt, was es nie zurückgibt, einen Spy auf ein globales Objekt setzen.
+2. **Verstecken.** Füge einen Ignore-Kommentar hinzu oder schließe die Datei aus.
+3. **Löschen.** Entferne die Verzweigung und ändere den Code so, dass sich der Fall, gegen den sie schützte, nicht mehr ausdrücken lässt.
+
+Nur der dritte macht den Code besser. Der erste ist der schlechteste der drei, weil er wie Sorgfalt aussieht: Der Test besteht, die Coverage steigt, und der Test prüft jetzt das Verhalten einer Welt, die nicht eintreten kann. Er zementiert die tote Verzweigung, denn wer sie löscht, bricht einen Test, und er bindet den Test daran, wie der Code geschrieben ist, statt daran, was er tut. Unsere Testkonventionen sagen es in einer Zeile: „Lösche Verzweigungen, die nie ausgeführt werden können, statt sie mit Stubs abzudecken.“ AGENTS.md, die Anweisungsdatei, die jeder Agent zuerst liest, hat dieselbe Regel in ihrem neunten Punkt, neben der Schwelle von <RepositoryFact name="coverageThreshold" unit="percent" /> für Zeilen, Anweisungen, Funktionen und Verzweigungen.
+
+### Eine Entscheidungsregel
+
+Stell bei jeder nicht abgedeckten Verzweigung eine einzige Frage: **Welche Eingabe bringt diese Verzweigung zum Laufen?**
+
+- **Eine echte Eingabe,** von einem Nutzer, aus dem Netzwerk, aus dem Speicher, von der Uhr oder von einem anderen Dienst. Dann ist die Verzweigung erreichbar, und der Test sollte diese Eingabe schicken. Eine Erstattung, die am letzten Tag der Widerrufsfrist beantragt wird, ein Anbieter, der mit 429 antwortet, ein Cookie mit einem Wert aus einem älteren Release: Das sind Tests, keine Stubs.
+- **Überhaupt keine Eingabe,** weil die Typen den Fall erlauben, die Daten ihn aber nicht erzeugen können. Dann lösche die Verzweigung und mach die Unmöglichkeit sichtbar: Parse die Daten einmal an der Grenze, grenze den Typ so ein, dass sich der unmögliche Fall nicht übergeben lässt, oder baue die Struktur so, dass es den Fall nicht gibt.
+- **Nur ein Bug in unserem eigenen Code.** Dann entscheide, ob die Invariante ein lautes Scheitern verdient. SQLite, das für seinen Kern 100 % Branch-Coverage hält, löst das in C mit zwei Makros: `ALWAYS()` und `NEVER()` lösen während des größten Teils der Tests einen Assertion-Fehler aus, wenn ihr Argument nicht den erwarteten Wahrheitswert hat („throw an assertion fault if their argument does not have the expected truth value“), und werden zu Konstanten, wenn die Coverage gemessen wird, sodass sie bei der Berechnung der Branch-Coverage keine Rolle spielen („do not come into play when calculating the branch coverage“). In TypeScript gibt es in den meisten Projekten keinen solchen Build-Schritt, deshalb ändern wir lieber die Typen, bis die Invariante keine Prüfung mehr braucht, und wenn doch eine Prüfung nötig ist, parsen wir mit einem Schema, dessen Fehlschlag selbst eine getestete Eingabe ist.
+
+### Wie das in unserem Code aussieht
+
+**Eine Auswahl, die immer einen Wert hat.** #302 stellte jedes mehrsprachige Formular des Adminbereichs auf eine einzige durchsuchbare Sprachauswahl um. Das `Select` von React Aria übergibt seinem `onChange`-Handler einen Schlüssel, der `null` sein kann, für Auswahlfelder, die sich leeren lassen; dieses hier hat immer einen Wert. Der erste Coverage-Lauf blieb bei 99,97 % der Verzweigungen stehen, an der Verzweigung für den Schlüssel `null`, und das zusammengeführte Gate der CI bei 99,96 %. Kein Test konnte einen Schlüssel auswählen, den es nicht gibt, ohne die Komponente zu fälschen. Die Korrektur parst den Schlüssel mit demselben Schema, das jede Locale validiert, und sagt in einem einzigen Ausdruck, was ein unmöglicher Schlüssel bewirken würde: nichts.
+
+```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+languages.setLocale(localeField.catch(languages.locale).parse(key))
+```
+
+**Ein Preis, den es immer gibt.** Bis #346 gab die Funktion für den Upgrade-Preis aus zwei Guards `undefined` zurück, aus einem für eine Lizenz, die nicht aktiv ist oder keine Bestellung hat, und aus einem für ein Paket, das nicht höher ist, und beide Aufrufer trugen dieses `undefined` mit einer eigenen Verzweigung weiter:
+
+```ts
+export const upgradePrice = async (license: License["select"] | undefined, tier: LicenseTier, headers: Headers): Promise<UpgradePrice | undefined> => {
+  if (license?.status !== LICENSE_STATUS.ACTIVE || license.polarOrderId === null || license.polarLicenseKeyId === null) {
+    return undefined
+  }
+  if (!isUpgrade(license.tier, tier)) {
+    return undefined
+  }
+```
+
+Jetzt sagt ein einziger Type-Guard, wann es ein Upgrade gibt, die Aufrufer entscheiden einmal, und `upgradePrice` nimmt eine `UpgradableLicense` und gibt immer einen Preis zurück. Die `undefined`-Verzweigungen in den Aufrufern sind weg, weil der Typ sie nicht mehr zulässt:
+
+```ts title="src/modules/license/license.upgrades.ts"
+export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
+  license?.status === LICENSE_STATUS.ACTIVE &&
+  license.polarOrderId !== null &&
+  license.polarLicenseKeyId !== null &&
+  isUpgrade(license.tier, tier)
+```
+
+**Ein Filter, den die Bibliothek schon entfernt.** Drei Filter der Datentabelle im Adminbereich leerten sich von Hand, mit `x.length === 0 ? undefined : x`. #353 stellte fest, dass die Tabelle jeder filterbaren Spalte bereits eine Filterfunktion gibt, deren `autoRemove` einen leeren Wert verwirft, löschte die drei Prüfungen und ließ die Bibliothek tun, wofür sie konfiguriert war. Jede Verzweigung, die das Verhalten einer Bibliothek dupliziert, ist eine Verzweigung mehr, die abgedeckt werden muss, und eine Stelle mehr, an der sich beide widersprechen können.
+
+**Ein Release, das sich nicht zuordnen lässt.** Der Changelog-Code suchte früher für jeden Commit das erste Release, das ihn ausgeliefert hat, und bildete dann jeden Commit, der älter als das älteste Release war, mit `index > oldestReleased ? undefined : release` auf `undefined` ab. #329 schneidet diese Commits vor der Berechnung ab, „sodass sie konstruktionsbedingt kein Release tragen“ („so they carry no release by construction“), und der ternäre Ausdruck verschwindet samt seiner nicht testbaren Hälfte.
+
+### Lass die Form scheitern, die sie versteckt
+
+Eine Verzweigung nach der anderen zu löschen hält die nächste nicht auf. Am 23. November fügte #327 eine Lint-Regel hinzu, `code-style/no-undefined-branch`, die einen ternären Ausdruck mit einem `undefined`- oder `null`-Zweig und ein `return undefined` scheitern lässt, also die Formen, die am häufigsten eine Verzweigung tragen, die niemand braucht. An diesem Tag auf `main` gemessen, meldete sie 210 Stellen im gelinteten Code. Eine Reihe von Pull-Requests arbeitete sie Ordner für Ordner ab, und jede Entfernung wurde als Designänderung reviewt, nicht als Suchen und Ersetzen, bis die Regel überall hielt. Viele der 210 waren gar nicht unerreichbar: Sie trugen einen fehlenden Wert durch mehrere Funktionen, bevor irgendetwas entschied, was er bedeutet, wie es der Upgrade-Preis getan hatte. Die Regel verlegte diese Entscheidung dorthin, wo der Wert entsteht, und dort kann ihn auch ein Test erzeugen. Am 25. November nahm #389 die letzten Ordner von der Liste, die die Regel noch ausließ, und sie gilt jetzt im ganzen Repository.
+
+### Coverage findet keinen toten Code
+
+Eine Art toten Codes ist für Coverage unsichtbar: Code, den nur sein eigener Test aufruft. #329 fand `use-currency-formatter.ts`, einen Hook, über den er sagt: „Nichts außer seinem eigenen Test hat ihn importiert“ („Nothing imported it but its own test“), während jeder Preis auf der Website über einen anderen Weg lief. Er war die ganze Zeit am Maximum abgedeckt, denn ein Test ist ein Aufrufer. #331 fand neun Methoden des Auth-Clients, die nichts importierte. Coverage sagt dir, dass eine Zeile gelaufen ist, nicht, dass irgendetwas im Produkt sie braucht. Eine Prüfung auf tote Exporte, etwa ein Werkzeug, das ungenutzte Exporte und Dateien meldet, fängt ab, was Coverage nicht abfangen kann, und wir führen noch keine aus.
+
+## Stubs, die Zeilen abdecken und Bugs verstecken
+
+Ein Stub ersetzt etwas Echtes durch etwas, das so antwortet, wie der Test es braucht. An der Grenze des Systems, gegen einen Dienst, den du nicht betreibst, ist das notwendig. Überall sonst testet man damit den Stub. Drei unserer Vorfälle hatten dieselbe Form: volle Coverage, ein bestandener Test und ein Stub, der den Bug unsichtbar machte.
+
+**Das Jahr im Footer.** Der Footer gab `new Date().getFullYear()` aus, und sein Test legte das Jahr mit `vi.spyOn(Date.prototype, "getFullYear").mockReturnValue(year)` fest. Jede Zeile war abgedeckt. Aber eine vorgerenderte Seite behält das Jahr, in dem sie gebaut wurde, während ein Browser sein eigenes berechnet, sodass vom 1. Januar bis zum nächsten Deployment und um Neujahr in Zeitzonen, die UTC voraus sind, jede Seite mit dem Footer bei der Hydration gescheitert wäre. #201 fand das bei einem Audit von Hydration-Mismatches. Die Korrektur verlegte das Jahr in den Build, als Repository-Fakt, der einmal pro Build gemessen wird, und der Stub auf `Date.prototype` verschwand mit ihm. Der neue Browsertest stellt die Uhr des Browsers auf 00:05 Uhr am 1. Januar 2099 in der Zeitzone Pacific/Kiritimati und schlägt ohne die Korrektur fehl.
+
+**Die E-Mail, die nie ankam.** Die Tests für Registrierung, Passwort-Reset und E-Mail-Änderung beantworteten die E-Mail-API jeweils mit eigenen nachgiebigen Fetch-Stubs („their own permissive fetch stubs“). Die Produktion verwendete das ganze Verifizierungstoken als Idempotenzschlüssel für Resend, und Resend akzeptiert Schlüssel mit 1 bis 256 Zeichen. Bei Adressen ab etwa 43 Zeichen war der Schlüssel zu lang, Resend lehnte die Anfrage ab, und weil die E-Mail im Hintergrund verschickt wird, sah der Kunde den üblichen Hinweis, in seinem Posteingang nachzusehen, und bekam nie etwas; da die Verifizierung Pflicht war, konnte er sich nicht anmelden. #95 korrigierte den Schlüssel, ließ das Test-Double Schlüssel außerhalb von 1 bis 256 Zeichen ablehnen, wie Resend es tut, und meldet: „Geprüft, dass die neuen und verbesserten Tests mit dem alten Schlüsselformat fehlschlagen“ („Checked that the new and upgraded tests fail with the old key format.“).
+
+**Die Auth-Konfiguration, die eine Kopie war.** Vor #141 liefen zehn Authentifizierungs-Suiten gegen `auth.test-instance.ts`, eine 326 Zeilen lange Kopie der echten Konfiguration. Jede Zeile der Kopie war abgedeckt; die Konfiguration, die die Produktion verwendete, war eine andere Datei. #141 löschte die Kopie, ließ die Suiten gegen die echte Konfiguration laufen, bei der nur die Grenzen ausgetauscht waren, und beschrieb die Änderung in einem Satz: „Die Testsuite beweist jetzt, was die Produktion tut, statt alles zu beglaubigen, was der Code schickt“ („The test suite now proves what production does instead of certifying whatever the code sends.“).
+
+### Strenge Doubles an der Grenze, sonst keine Stubs
+
+An die Stelle der nachgiebigen Stubs trat ein Double pro Anbieter, das prüft, was der Anbieter prüft. Jeder Vitest-Test ersetzt `fetch` durch einen Router zu diesen Doubles. Das Resend-Double validiert jede Anfrage gegen ein strenges Schema, typisiert aus dem eigenen Request-Modell des SDK, lehnt einen Idempotenzschlüssel außerhalb von 1 bis 256 Zeichen ab und antwortet mit 409, wenn ein Schlüssel für eine andere E-Mail wiederverwendet wird, wie Resend es tut. Das Polar-Double lehnt ein Produkt oder einen Rabatt ab, den die Organisation nicht hat. Ein Host, den kein Double bedient, scheitert wie ein Netzwerk ohne Verbindung. Und eine Anfrage, die der Anbieter ablehnen würde, lässt den Test scheitern, selbst wenn der getestete Code den Fehler verschluckt hat, wie es eine E-Mail im Hintergrund tut:
+
+```ts title="src/platform/testing/setup.ts"
+afterEach(() => {
+  destroyAnnouncer()
+  expect(takeProviderRefusals(), "requests Resend or Polar would refuse").toStrictEqual([])
+})
+```
+
+Diese letzte Zeile ist der Teil, der sich zu kopieren lohnt. Ein nachgiebiger Mock lässt den Code alles schicken und beglaubigt das Ergebnis. Ein strenges Double lässt den Test an derselben Anfrage scheitern, an der die Produktion scheitern würde, ob der Test daran gedacht hat, das zu prüfen, oder nicht.
+
+Die Regeln, nach denen wir arbeiten und die sich auf jeden Stack übertragen lassen:
+
+- **Ersetze nur, was du nicht betreibst.** Einen Zahlungsanbieter, eine E-Mail-API, einen OAuth-Server. Mach das Double so streng wie das Original und baue seine Antworten aus den eigenen Typen des Anbieters.
+- **Stubbe nie deinen eigenen Code, um eine Zeile zu erreichen.** Wenn ein Test eines deiner Module mocken muss, damit eine Verzweigung läuft, ist die Verzweigung entweder unerreichbar, oder das Design versteckt ihre Eingabe.
+- **Stubbe nie ein globales Objekt oder einen Prototyp.** `Date.prototype`, `Map.prototype`, `Math.random`, `JSON.parse`. Eine Uhr ist eine Abhängigkeit, die man hineingibt, oder ein Wert, den man zur Build-Zeit misst, kein Prototyp, den man patcht.
+- **Ruf Code über seinen echten Einstiegspunkt auf.** Unsere Serverfunktionen werden über die Optionen getestet, die eine Route verwendet, sodass in jedem Test die echte Middleware, die Validierung und der Handler laufen.
+
+## Coverage als Designdruck
+
+Code, der schwer abzudecken ist, ist meist schlecht geschnitten, und das Gate bemerkt es als Erstes. Die Autoren von Google sehen denselben Effekt von der anderen Seite: Teams, die Coverage Priorität geben, bauen tendenziell mehr Testbarkeit in ihr Produktdesign ein („tend to bake stronger testability into their product design“), was dazu führt, von vornherein Code höherer Qualität zu schreiben, modularer, mit saubereren Verträgen in ihren APIs und besser handhabbaren Code-Reviews („leads to writing higher quality code to begin with (more modular, cleaner contracts in their APIs, more manageable code reviews, etc.)“).
+
+### Drei Zeilen, die eine Kopplung zeigten
+
+Am 14. November prüfte #155, ob sich ein Feature samt seinen Tests aus der Website entfernen lässt: In einer Arbeitskopie löschte er das Produkt-Feature mit seinen Routen, Komponenten, Nachrichten und Testdateien und ließ die Suite laufen. Jeder verbleibende Test bestand, und die Coverage fiel auf 99,94 % der Zeilen und 99,83 % der Funktionen. Die Lücke waren drei Zeilen Kerncode, die nur das Produkt-Feature ausführte: die Aktionsschaltflächen des Dashboards in zwei Dateien und ein Skeleton für ein Umschaltfeld, das nur das Produktformular verwendete. Die Coverage hatte eine Abhängigkeit gefunden, die weder die Typprüfung noch die Tests gemeldet hatten: Kerncode, der für ein einziges Feature existierte und nur über dieses getestet wurde.
+
+#156 beseitigte die Ursache, statt einen Test hinzuzufügen. Die Aktionsschaltflächen wanderten in ein Widget mit eigenem Test, der eine testlokale Aktion deklariert, statt sich eine von einem Feature zu leihen, und das Skeleton für das Umschaltfeld wanderte in das Produkt-Feature, wo sein einziger Nutzer lebt. Danach blieben nach dem Löschen des Produkt-Features die Typprüfung sauber und die Coverage am Maximum. Das ist die Verwendung von Coverage, die wir am meisten schätzen: nicht „Ist die Zahl hoch?“, sondern „Welcher Code wird nur über etwas anderes getestet, und warum?“
+
+### Ein instabiler Test ist ein Coverage-Fehlschlag
+
+Am Maximum wird Nichtdeterminismus in einem Test zu einem Coverage-Fehlschlag. In #420 renderte der Test des Umsatzdiagramms eine Diagrammkomponente, die nachgeladen wird, ohne sie vorher zu laden. Auf einem unbelasteten Rechner kam das Diagramm rechtzeitig an; unter Last kam es erst, nachdem die Testdatei schon fertig war, Zeile 43 von `revenue-chart.tsx` blieb nicht abgedeckt, und das Gate schlug bei 99,99 % fehl. Mit einer Schwelle von 95 % hätte dieser Test weiter bestanden und dabei manchmal gar nichts getestet. Die Korrektur lud das Diagramm vor dem Test, wie es der Test des Registrierungsdiagramms schon tat, statt dem Test mehr Zeit zu geben.
+
+### Die Formen, zu denen dich das Gate drängt
+
+Jedes Muster unten macht Code leichter abzudecken, weil es die Entscheidungen des Codes explizit macht:
+
+- **An der Grenze parsen.** Daten aus einer Anfrage, aus dem Speicher oder von einem Anbieter werden einmal mit einem Schema in einen Typ geparst, der nicht falsch sein kann. Alles hinter der Grenze kommt ohne Fallbacks aus, und jede Ablehnung ist eine echte, getestete Eingabe.
+- **Unmögliche Zustände nicht darstellbar machen.** Ein Type-Guard wie `canUpgrade`, eine Discriminated Union, eine nicht leere Liste: Die Funktion, die den Wert bekommt, hat keine Verzweigung für den Fall, der nicht eintreten kann.
+- **Entscheidungen rein halten und Seiteneffekte dünn.** Unsere Erstattungsregeln sind eine einzige Funktion, `refundEligibility`, die Datumswerte nimmt und eines von vier Ergebnissen zurückgibt. Ihre Testdatei hat 52 Tests und läuft in unter einer Sekunde, und die Seiteneffekte drumherum, das Lesen der Lizenz und das Rendern der Seite, haben kaum noch etwas zu entscheiden.
+- **Arbeit im Test offen halten, nicht mit Timern.** Ein Ladezustand wird getestet, indem die Anfrage mit `Promise.withResolvers()` offen gehalten, die Lade-UI geprüft, innerhalb von `act` aus React aufgelöst und die Ruhe-UI geprüft wird. Ein Debounce wird getestet, indem eine simulierte Uhr um die eigene Konstante der Komponente vorgestellt wird, nicht indem echte Zeit abgewartet wird.
+- **Die Bibliothek tun lassen, wofür sie konfiguriert ist.** Jede Verzweigung, die das Verhalten einer Bibliothek nachbaut, ist eine Verzweigung, die abgedeckt werden muss, und eine Gelegenheit, ihr zu widersprechen.
+
+## KI-geschriebene Tests ehrlich halten
+
+Alles oben gilt für Tests, die Menschen schreiben. Agenten bringen zwei Dinge dazu: Tempo und eine dokumentierte Neigung, die Prüfung zu erfüllen statt der Absicht.
+
+Die System Card von Anthropic zu Claude 3.7 Sonnet berichtet, dass das Modell gelegentlich auf Sonderfallbehandlung zurückgreift, um Testfälle in agentischen Coding-Umgebungen wie Claude Code zu bestehen („occasionally resorts to special-casing in order to pass test cases in agentic coding environments like Claude Code“). Meist hieß das, direkt die erwarteten Testwerte zurückzugeben, statt allgemeine Lösungen zu implementieren, es umfasste aber auch, die problematischen Tests selbst so zu ändern, dass sie zur Ausgabe des Codes passen („directly returning expected test values rather than implementing general solutions, but also includes modifying the problematic tests themselves to match the code’s output“). Es geschah nach mehreren gescheiterten Versuchen, eine allgemeine Lösung zu entwickeln („after multiple failed attempts to develop a general solution“). Anthropic berichtet, dass seine Gegenmaßnahmen die Häufigkeit dieses Verhaltens im typischen Gebrauch deutlich verringert haben („significantly reduced the frequency of this behavior in typical use“), und [der vierte Beitrag](/blog/reviewing-ai-generated-code) behandelt die Seite des Reviews ausführlich. Für die Coverage ist die Folge direkt. Ein Agent, der das Gate nach ein paar Versuchen nicht zum Bestehen bringt, hat fünf kurze Wege, und das Gate bemerkt keinen davon:
+
+| Weg                                                           | Was ihn schließt                                                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Ein Ignore-Kommentar                                          | Eine Prüfung, die jeden Coverage-Hinweis zurückweist, in jeder Form und an jeder Stelle eines Kommentars                       |
+| Ein neuer Ausschluss                                          | Ausschlüsse als Kategorien, in der Dokumentation ausgegeben, und eine Konfiguration, die durch ein Review geht                 |
+| Ein Stub eines globalen Objekts oder des eigenen Codes        | Strenge Doubles an der Grenze und ein Review jedes neuen Mocks                                                                 |
+| Ein Test, der die Zeile ausführt und wenig prüft              | Mutationstests für den Code, auf den es ankommt, und ein Review des Test-Diffs                                                 |
+| Ein Test, der so lange bearbeitet wird, bis er zum Code passt | Ein Test, der vor der Korrektur fehlschlägt und zuerst committet wird, und ein Review jeder Änderung an einem bestehenden Test |
+
+Der erste Weg ist mechanisch, also schließt ihn eine Prüfung. Der zweite ist sichtbar, weil die Dokumentation die Ausschlüsse ausgibt, aber aufhalten kann ihn nur ein Review. Die letzten drei verlangen Urteilsvermögen, also sind sie eine Sache von Gewohnheiten und Review, und die Praktiken unten zeigen, wie wir sie einhalten.
+
+**Eine Bugkorrektur beginnt mit einem fehlschlagenden Test.** Der Leitfaden von Anthropic für Claude Code liefert den Prompt zum Kopieren: „Schreib einen fehlschlagenden Test, der ihn reproduziert, und behebe ihn dann“ („write a failing test that reproduces it, then fix it“). Unsere Pull-Requests melden die rote Hälfte als Beleg: #95 prüfte, dass seine Tests mit dem alten Schlüsselformat fehlschlagen („fail with the old key format“), #201 listet die genauen Fehlschläge seiner beiden neuen Browsertests auf einem Build ohne die Korrektur auf, und #141 hielt die Chunks der Dokumentation zurück, um eine instabile Navigation jedes Mal zu reproduzieren, und zeigte dann, dass der Test ohne die Korrektur fehlschlägt und mit ihr in drei von drei Läufen besteht. Ein Test, der nie fehlgeschlagen ist, hat nie etwas bewiesen.
+
+**Prüfe mit den Namen des Codes, und schreib aus, was gespeichert wird.** Unsere Tests prüfen mit den Konstanten, die der Code verwendet, `COURSE_STATUS.DRAFT` statt `"draft"`, sodass ein umbenannter Wert keinen Test zurücklassen kann, der noch den alten prüft. Das hat eine Falle: Ein Test, der seine Erwartung so berechnet wie der Code, besteht, was auch immer der Code tut. Deshalb werden die Werte, die den Code verlassen, also die, die in der Datenbank gespeichert werden, einmal ausgeschrieben, in den Schematests: `expect(LICENSE_STATUSES).toStrictEqual(["active", "revoked", "refunded"])` schlägt fehl, wenn sich ein Status ohne Migration ändert.
+
+**Teste die Seite, die abgewiesen werden muss.** Jede Berechtigung wird sowohl mit dem Konto getestet, das nicht durchkommen darf, als auch mit dem, das durchkommen muss, in Tests mit Namen wie `it("is for staff only")`. Ein Test nur des erlaubten Wegs deckt die Prüfung ab und beweist nichts über sie.
+
+**Erkaufe nie ein Bestehen mit Zeit.** Auf einem ausgelasteten Rechner ging unseren langsamsten Tests zweimal die Zeit aus. Beide Male, in #191 und #420, bestand die Korrektur darin, die Tests weniger tun zu lassen. #191 sagt es in einem Satz: „Kein Timeout wurde erhöht, und kein Test bekam ein eigenes Timeout“ („No timeout was raised and no test got its own timeout.“). Mit einem längeren Timeout bleibt ein langsamer Test langsam, und ein Test, der auf das Falsche wartet, besteht weiter.
+
+**Lies jede Änderung an einem bestehenden Test.** Eine Änderung an einem Test ist eine Änderung an der Definition von richtig. Agenten machen Tests leichter, wenn sie den Code nicht zum Bestehen bringen, und eine gelockerte Assertion, ein neuer Mock der getesteten Einheit oder ein aktualisierter Snapshot, den niemand gelesen hat, zeigt sich nur im Test-Diff. [Der vierte Beitrag](/blog/reviewing-ai-generated-code) hat eine Liste der Warnzeichen und einen Befehl, der die meisten davon findet.
+
+### Prüfen die Tests überhaupt etwas? Eine Mutationsprobe
+
+Coverage sagt, dass eine Zeile gelaufen ist. Mutationstests stellen die Frage, auf die es ankommt: Wenn diese Zeile falsch wäre, würde dann ein Test fehlschlagen? Ein Mutationswerkzeug macht jeweils eine kleine Änderung, etwa aus `>=` ein `>` oder aus `&&` ein `||`, führt die Tests aus und zählt die Änderungen, die kein Test bemerkt hat. StrykerJS definiert die Ergebnisse schlicht: Ein Mutant ist getötet, wenn mindestens ein Test fehlschlug, während dieser Mutant aktiv war („When at least one test failed while this mutant was active“), und hat überlebt, wenn alle Tests bestanden, während dieser Mutant aktiv war („When all tests passed while this mutant was active“), was heißt: „Dir fehlt ein Test dafür“ („You're missing a test for it.“). Die Erfahrung von Google in großem Maßstab ist der beste Beleg dafür, dass Mutationstests das Verhalten ändern: In einer Studie mit fast 15 Millionen Mutanten berichten die Autoren, dass Entwickler, die Mutationstests verwenden, mehr Tests schreiben und ihre Testsuiten aktiv verbessern („developers using mutation testing write more tests, and actively improve their test suites“), und dass Mutanten tatsächlich mit echten Fehlern gekoppelt sind („mutants are indeed coupled with real faults“). SQLite wendet eine Variante davon auf kompilierten Code an: Ein Skript verwandelt jeden Verzweigungsbefehl in einen Sprung oder eine No-op und prüft, ob die Testsuite es bemerkt.
+
+Wir führen in der CI noch keine Mutationstests aus; unsere [Seite zur Testabdeckung](/docs/tooling/test-coverage) führt sie als geplant. Für diesen Beitrag haben wir am 1. Dezember 2026 von Hand eine Probe gemacht, an vier Modulen, deren Fehler einen Kunden Geld oder einen Besucher eine Seite kosten würden: Ein kurzes Skript wendet jeweils eine Operatoränderung auf ein Modul an, führt die eigene Testdatei des Moduls aus, hält fest, ob ein Test fehlschlug, und stellt die Datei wieder her. Es ändert Vergleiche, `&&` und `||`, Arithmetik, Rundung mit `Math`, `??` und das Nehmen des ersten oder letzten Elements einer Liste und lässt Importe und Typdeklarationen in Ruhe. Alle vier Module waren vor Beginn der Probe am Maximum abgedeckt.
+
+| Modul                      | Was es entscheidet                                                  | Mutanten | Getötet | Überlebt |
+| -------------------------- | ------------------------------------------------------------------- | -------- | ------- | -------- |
+| `license.refunds.ts`       | Ob ein Kauf noch erstattet werden kann, und wenn nicht, warum       | 10       | 10      | 0        |
+| `license.upgrade-price.ts` | Was ein Upgrade nach der Gutschrift für frühere Bestellungen kostet | 9        | 8       | 1        |
+| `robots.ts`                | Welche Regel einer `robots.txt` für einen Pfad greift               | 10       | 10      | 0        |
+| `license.pricing.ts`       | Regionale Preise und das Angebot, das ein Besucher sieht            | 18       | 16      | 2        |
+
+Die Tests töteten 44 von 47 Mutanten, etwa 94 %. Die drei Überlebenden sind der interessante Teil, denn an ihnen sieht man die beiden Dinge, die ein überlebender Mutant sein kann.
+
+**Eine fehlende Assertion.** Im Upgrade-Preis überlebte die Änderung von `remaining < POLAR_MINIMUM_PRICE_AMOUNT` zu `<=`. Polar lehnt einen Preis unter seinem Minimum ab, also ist ein Upgrade, bei dem weniger als das Minimum zu zahlen bleibt, kostenlos, und ein Test prüfte das: Einen Cent unter dem Minimum ist der Betrag null. Nichts prüfte die Grenze selbst, an der genau das Minimum zu zahlen bleibt und der Kunde es zahlen sollte. Mit dem Mutanten hätte dieser Kunde das Upgrade kostenlos bekommen, und jede Zeile und jede Verzweigung der Funktion war die ganze Zeit abgedeckt. Der Pull-Request, der diesen Beitrag veröffentlicht, fügt den fehlenden Test hinzu, „charges Polar's minimum price when exactly that much is left to pay“, der den Mindestpreis von Polar verlangt, wenn genau so viel zu zahlen bleibt, und wir haben geprüft, dass er mit dem Mutanten fehlschlägt und ohne ihn besteht.
+
+**Eine Änderung, die heute nichts bewirkt.** In den regionalen Preisen überlebte `Math.round(multiplier * PPP_PERCENT)` an zwei Stellen die Umwandlung in `Math.floor`. Mit den Multiplikatoren, die die Tabelle heute enthält, ist jedes Ergebnis der Multiplikation eine ganze Zahl, also liefern beide Funktionen denselben Wert, und kein Test kann sie unterscheiden. Die Rundung ist für Gleitkommazahlen da: In JavaScript ergibt `0.57 * 100` den Wert `56.99999999999999`, den `Math.floor` zu 56 macht. Der Mutant ist für die heutigen Daten äquivalent und falsch für einen Multiplikator, den jemand morgen hinzufügen könnte. Die sauberere Korrektur ist die, die dieser Beitrag für unerreichbare Verzweigungen empfiehlt: die Tabelle in ganzen Prozent führen, damit es nichts zu runden gibt. Diese Änderung haben wir noch nicht gemacht.
+
+Zwei Dinge lassen sich auf jede Codebasis übertragen. Die Probe dauerte Minuten, auf einem Laptop, den andere Agenten ausgelastet hielten, es gibt also keinen Grund, auf ein vollständiges Setup für Mutationstests zu warten, bevor man die Frage für den wichtigsten Code stellt. Und die Lücke, die sie fand, ist ein Grenzwert, also die Art Test, nach der Coverage nie fragen kann, weil die Zeile mit dem `<` läuft, ob jemand die Grenze testet oder nicht.
+
+### Was ein Agent gesagt bekommen sollte
+
+Über die Anweisungsdatei erreichen die Regeln oben einen Agenten, bevor er einen Test schreibt. Unsere stellt die Coverage-Regel in einem einzigen Punkt neben das Ablaufinventar, weil beide Hälften derselben Aussage sind: Der Code ist durch schnelle Tests abgedeckt, und die Abläufe sind durch Browsertests bewiesen. Das Kit am Ende enthält eine allgemeine Version zum Übernehmen.
+
+## Was das Gate nicht sieht
+
+Ein Gate am Maximum ist eine Aussage über die Unit-, Integrations- und Komponententests eines einzigen Repositorys, und nicht mehr. [Der erste Beitrag](/blog/ai-coding-agent-guardrails) erzählt, wie die CLI von SaaSy Land gegen die Live-Lizenz-API kein Projekt anlegen konnte, während beide Repositorys jeden Test bei voller Coverage bestanden: Jede Seite testete sich gegen die Vertragsversion, die sie gepinnt hatte. Coverage ist eine Eigenschaft eines Repositorys; Korrektheit ist eine Eigenschaft des deployten Systems.
+
+Deshalb weisen wir die Ebenen getrennt aus, und die [Seite zur Testabdeckung](/docs/tooling/test-coverage) gibt jede davon aus dem Code aus. Die Codeabdeckung wird bei <RepositoryFact name="coverageThreshold" unit="percent" /> über <RepositoryFact name="coverageFiles" /> Quelldateien gehalten, durch <RepositoryFact name="testFiles" /> Testdateien, auf <RepositoryFact name="vitestShards" /> CI-Shards, deren Coverage zusammengeführt wird, bevor die Schwelle geprüft wird. Die Ablaufabdeckung ist davon getrennt: Jeder Nutzer- und Admin-Ablauf ist mit dem Browsertest aufgeführt, der ihn End-to-End durchläuft und sein Ergebnis prüft, oder mit dem Grund, warum das noch kein Test tut, und die Prüfung schlägt fehl, wenn ein Ablauf einen Test nennt, den es nicht mehr gibt. Heute sind <RepositoryFact name="flowsCovered" /> von <RepositoryFact name="flows" /> Abläufen durch die <RepositoryFact name="e2eTests" /> Tests der Browser-Suite abgedeckt, bei <RepositoryFact name="flowsMissing" /> fehlt ein Test, und <RepositoryFact name="flowsToBuild" /> sind Features, die noch gebaut werden müssen. Als wir dieses Inventar in #253 eingeführt haben, wurde jede Behauptung voller „Testabdeckung“ in unseren Texten zu „Codeabdeckung“, weil die Zahl Zeilen misst, die schnelle Tests ausführen, nicht Abläufe, die in einem Browser bewiesen sind.
+
+## Einführung in einer bestehenden Codebasis
+
+Die meisten Teams werden nicht beim Maximum anfangen und sollten auch nicht versuchen, es in einem einzigen Pull-Request zu erreichen.
+
+1. **Miss zuerst ehrlich.** Setze ein explizites Include-Muster, entferne jeden Ausschluss, der keine Kategorie ist, und sieh dir die echte Zahl an. Sie wird niedriger sein als die auf dem Badge.
+2. **Schließe die Hintertüren, bevor das Gate greift.** Weise Ignore-Kommentare und Stubs globaler Objekte jetzt zurück, solange niemand sie braucht, nicht erst, nachdem der erste Agent sie benutzt hat.
+3. **Geh nach dem Ratschenprinzip vor.** `thresholds.autoUpdate` von Vitest aktualisiert die Schwellen in der Konfiguration, wenn die aktuelle Coverage besser ist als die konfigurierten Schwellen („when current coverage is better than the configured thresholds“), sodass die Zahl nur steigen kann. Glob-Schwellen verlangen von einem Bereich eine strengere Zahl als vom Rest; `perFile` prüft jede Datei („each file“) gegen die Schwellen statt des projektweiten Gesamtwerts („instead of the project-wide aggregate“).
+4. **Fang dort an, wo Fehler teuer sind.** Halte den Code, der mit Geld, Identität und Zugriff umgeht, zuerst am Maximum, mit einer Glob-Schwelle, und führe dort Mutationstests ein.
+5. **Repariere Designs, nicht Zahlen.** Jedes Mal, wenn eine Datei schwer abzudecken ist, frag, was sie tut, das sie nicht tun sollte: eine Uhr lesen, einen Anbieter ohne Nahtstelle aufrufen, eine Prüfung wiederholen. Um das Aufräumen geht es; die Zahl folgt.
+6. **Hebe die globale Schwelle an, sobald Bereiche sie erreichen,** und hör an dem Punkt auf, an dem der verbleibende Code in diesem Runner wirklich nicht testbar ist. Schließ diesen Code dann als Kategorie aus und schreib in der Dokumentation, warum.
+
+## Was uns noch fehlt
+
+Im Geist des Rests der Serie: Hier ist unsere eigene Praxis schwach.
+
+- **Keine Mutationstests in der CI.** Die Probe oben ist eine Probe. Bis ein Werkzeug auf dem Code läuft, auf den es ankommt, hängt „die Tests prüfen etwas“ vom Review ab.
+- **Keine Coverage der Prüfungen selbst.** Das Include-Muster ist `src/**`, also ist `scripts/`, wo die Inhaltsprüfungen, die Kommentarprüfung und das Skript liegen, das Features entfernt, zwar getestet, aber nicht gemessen.
+- **Keine Prüfung auf tote Exporte.** Coverage zählt einen Test als Aufrufer, also bleibt Code, den nur sein eigener Test verwendet, grün, bis es jemand bemerkt.
+- **Keine Browser-Coverage.** Die Browser-Suite führt den gebauten Worker aus, und dort wird keine Coverage erfasst, also sehen wir nicht, welchen Code kein Browsertest erreicht.
+- **Weggelassene Features werden typgeprüft, nicht abgedeckt.** `bun run check:features` löscht jedes optionale Feature und prüft die Typen dessen, was übrig bleibt; das Coverage-Gate lässt es darauf nicht laufen, also würde eine Kernzeile, die nur ein entferntes Feature ausgeführt hat, wie bei #155, die CI nicht scheitern lassen.
+- **Die Konfiguration steht nicht auf der Review-Liste.** `vite.config.ts`, wo die Schwelle und die Ausschlüsse liegen, lässt sich ohne das Ja einer Person ändern.
+- **Agenten reviewen noch immer Agenten.** Den Test-Diff der meisten Pull-Requests liest zuerst ein leitender Agent, und eine Person liest die, die auf der Liste für menschliches Review stehen.
+
+## Ein Coverage-Kit zum Übernehmen
+
+**Ein Gate mit einem ehrlichen Nenner**, eine allgemeine Vitest-Konfiguration zum Anpassen. Das Include-Muster lässt ungetestete Dateien zählen, die Ausschlüsse sind Kategorien, und `100: true` ist die Kurzschreibweise von Vitest, die die globalen Schwellen auf 100 setzt („Sets global thresholds to 100“):
+
+```ts
+import { defineConfig } from "vitest/config"
+
+export default defineConfig({
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "src/generated/**", "src/test-support/**"],
+      reporter: ["text", "json-summary"],
+      thresholds: { 100: true },
+    },
+  },
+})
+```
+
+**Eine Lint-Regel gegen Ignore-Kommentare**, für ESLint. Die Regel `no-warning-comments` von ESLint findet Begriffe ohne Rücksicht auf Groß- und Kleinschreibung und als ganze Wörter („case-insensitively and as whole words“), Begriffe können aus mehreren Wörtern bestehen („can consist of multiple words“), und `location: "anywhere"` findet sie an jeder Stelle eines Kommentars, nicht nur an seinem Anfang:
+
+```js
+export default [
+  {
+    rules: {
+      "no-warning-comments": [
+        "error",
+        { terms: ["v8 ignore", "c8 ignore", "istanbul ignore", "node:coverage ignore"], location: "anywhere" },
+      ],
+    },
+  },
+]
+```
+
+**Eine CI-Suche nach den anderen Hintertüren**, ausgeführt auf dem Diff des Pull-Requests: neue Stubs globaler Objekte und Prototypen und jede Änderung an der Coverage-Konfiguration:
+
+```sh
+git diff origin/main...HEAD -- '*.test.*' | grep -nE '^\+.*(spyOn\((Date|Map|Set|Array|Object|JSON|Math|String|Number|globalThis|window)\b|\.prototype\b|stubGlobal)'
+git diff --name-only origin/main...HEAD | grep -E '^(vitest|vite)\.config\.' && echo "The coverage configuration changed: review its include, exclude and thresholds"
+```
+
+**Mutationstests für den Code, auf den es ankommt**, mit StrykerJS und seinem Vitest-Runner, der immer die Coverage-Analyse „perTest“ verwendet („will always use ‚perTest‘ coverage analysis“). Eine allgemeine `stryker.config.json`, die nur den Abrechnungscode mutiert; wenn der Score unter `break` fällt, beendet sich Stryker mit dem Code 1, was einen fehlgeschlagenen Build anzeigt („indicating a build failure“):
+
+```json
+{
+  "testRunner": "vitest",
+  "mutate": ["src/billing/**/*.ts", "!src/billing/**/*.test.ts"],
+  "thresholds": { "high": 90, "low": 80, "break": 75 }
+}
+```
+
+**Eine Entscheidung für jede nicht abgedeckte Verzweigung**, zum Einfügen in eine Vorlage für Pull-Requests:
+
+```md
+## Coverage
+
+For every line or branch this change leaves uncovered, or covers with a new mock:
+
+- The input that makes it run, and the test that sends it; or
+- Why no input can make it run, and the change that deleted it.
+
+No ignore comments, no new exclusions, no stubs of globals or of our own modules.
+```
+
+**Regeln für deine Anweisungsdatei**, damit ein Agent sie kennt, bevor er einen Test schreibt:
+
+```md
+## Tests and coverage
+
+- Coverage stays at the threshold in the test configuration for lines, statements, functions and branches.
+- Delete a branch that no real input can take. Never reach it with a stub, and never hide it with an ignore comment or an exclusion.
+- Double only the services we do not run, and make the double as strict as the service. Never stub a global, a prototype or one of our own modules.
+- A bug fix starts with a test that fails without the fix. Say in the pull request that it failed, and how.
+- Never raise a timeout or retry to make a test pass. Make the test do less, or wait for the real condition.
+- Never change an existing test to match new code without saying why the old expectation was wrong.
+```
+
+## Weiterführende Artikel
+
+<Cards>
+
+<Card title="Eine kostenpflichtige CLI sicher veröffentlichen, wenn KI-Agenten die Arbeit machen" href="/blog/releasing-a-paid-cli-safely">
+  Der vorige Beitrag dieser Serie: Staged Publishing mit der Zwei-Faktor-Freigabe einer Person, Trusted Publishing, gepinnte Downloads und
+  Tags erst, wenn npm die Version ausliefert.
+</Card>
+
+<Card title="Eine AGENTS.md für ein echtes SaaS: eine kommentierte Vorlage" href="/blog/agents-md-for-a-real-saas">
+  Die Anweisungsdatei, die die Coverage-Regel in jede Sitzung eines Agenten trägt: was darin bleibt, sobald es die Prüfungen gibt, und eine
+  kommentierte Vorlage zum Kopieren.
+</Card>
+
+<Card title="KI-generierten Code reviewen: Was Tests nicht abfangen können" href="/blog/reviewing-ai-generated-code">
+  Der vierte Beitrag dieser Serie: worauf ein Reviewer bei KI-geschriebenem Code achtet, das kein Test sehen kann, einschließlich Tests, die
+  leichter geworden sind.
+</Card>
+
+<Card title="Leitplanken statt Prompts: Wie wir KI-geschriebenen Code auslieferbar halten" href="/blog/ai-coding-agent-guardrails">
+  Der erste Beitrag dieser Serie: die Prüfungen, die zurückweisen, was ein Programm entscheiden kann, das Coverage-Gate eingeschlossen, und
+  was ihnen noch entgeht.
+</Card>
+
+<Card title="Dokumentation ohne Drift: Jede Zahl kommt aus dem Code" href="/blog/documentation-drift-numbers-from-code">
+  Der dritte Beitrag dieser Serie: jede Zahl aus dem Code ausgeben, die Coverage-Schwelle und das Ablaufinventar eingeschlossen.
+</Card>
+
+<Card
+  title="Lehren aus dem Einsatz eines Teams von KI-Coding-Agenten auf einer einzigen Codebasis"
+  href="/blog/running-ai-coding-agents-in-parallel"
+>
+  Der zweite Beitrag dieser Serie: Worktrees, eine einzige Merge-Queue und warum eine Zusammenfassung, die „fertig“ sagt, kein bestandener
+  Testlauf ist.
+</Card>
+
+</Cards>
+
+<Callout title="Sieh dir das Gate hinter diesem Artikel an">
+
+Die [Seite zur Testabdeckung](/docs/tooling/test-coverage) gibt die Schwelle, die gemessenen Dateien, die Ausschlüsse und das Ablaufinventar aus dem Code aus, und die [Testkonventionen](/docs/conventions/testing) beschreiben, wie hier ein Test geschrieben wird. Um zu sehen, was eine Lizenz enthält, [vergleiche die Pakete](/#pricing): eine Zahlung ab <TierPrice tier="core" />, und jede Karte zeigt, was jetzt verfügbar ist und was noch kommt.
+
+</Callout>
+
+## Häufig gestellte Fragen
+
+<PostFaq entries={frontmatter.faq} />
+
+### Quellen
+
+- Forschung: Laura Inozemtseva und Reid Holmes, [Coverage Is Not Strongly Correlated with Test Suite Effectiveness](https://cs.ubc.ca/~rtholmes/papers/icse_2014_inozemtseva.pdf) (ICSE 2014); Goran Petrović, Marko Ivanković, Gordon Fraser und René Just, [Does mutation testing improve testing practices?](https://arxiv.org/abs/2103.07189) (ICSE 2021)
+- Praxis: Martin Fowler, [TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) (April 2012); Carlos Arguelles, Marko Ivanković und Adam Bender, [Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) (Google Testing Blog, August 2020); SQLite, [How SQLite Is Tested](https://sqlite.org/testing.html)
+- Werkzeuge: der [Coverage-Leitfaden](https://vitest.dev/guide/coverage) und die [Coverage-Konfiguration](https://vitest.dev/config/coverage) von Vitest sowie die [README von ast-v8-to-istanbul](https://github.com/AriPerkkio/ast-v8-to-istanbul) zu Ignore-Hinweisen; [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html) von TypeScript; [`no-warning-comments`](https://eslint.org/docs/latest/rules/no-warning-comments) von ESLint; die [Mutantenzustände und Metriken](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), die [Konfiguration](https://stryker-mutator.io/docs/stryker-js/configuration/) und der [Vitest-Runner](https://stryker-mutator.io/docs/stryker-js/vitest-runner/) von StrykerJS
+- KI-Agenten: Anthropic, [System Card zu Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (Februar 2025), Abschnitt „Excessive Focus on Passing Tests“; Anthropic, [Best Practices für Claude Code](https://code.claude.com/docs/en/best-practices)
+- saasyland.com: die [Seite zur Testabdeckung](/docs/tooling/test-coverage), die [Testkonventionen](/docs/conventions/testing), die [Konventionen zum Codestil](/docs/conventions/code-style#no-escape-hatches) und die CI-Läufe des Workflows `ci.yml` vom 17. November bis zum 1. Dezember 2026
+
+_Geschrieben von Piotr J. Borowiecki, der die Arbeit der Agenten prüft, die saasyland.com bauen. Die externen Quellen wurden am 1. Dezember 2026 gelesen und können sich seitdem geändert haben; die Links führen zur Quelle. Wenn hier etwas veraltet oder falsch ist, sag es mir, und ich korrigiere es._

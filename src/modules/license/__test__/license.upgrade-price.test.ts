@@ -142,6 +142,14 @@ describe("the price of an upgrade", () => {
 
     await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ amount: 0 })
   })
+
+  it("charges Polar's minimum price when exactly that much is left to pay", async () => {
+    const license = coreHolder()
+    const paid = COMPLETE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT
+    await copyOrder(license.polarCustomerId, { netAmount: paid, subtotalAmount: paid, totalAmount: paid })
+
+    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ amount: POLAR_MINIMUM_PRICE_AMOUNT })
+  })
 })
 
 const copyWithoutAmounts = async (license: ReturnType<typeof coreHolder>) => {

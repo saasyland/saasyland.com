@@ -64,10 +64,11 @@ describe("getCourses", () => {
 - Test, który potrzebuje typu, odczytuje go z typowanego źródła lub sprawdza w czasie działania przez `toHaveProperty`; nigdy nie rzutuje.
 - Nazwy testów opisują zachowanie pełnym zdaniem: „lists every course with its lesson count, drafts included”.
 
-## Pokrycie
+## Pokrycie [#coverage]
 
 `bun run test:coverage` kończy się błędem, gdy którakolwiek z czterech metryk dla `src/**/*.{ts,tsx}` spadnie poniżej <RepositoryFact name="coverageThreshold" unit="percent" />. Wykluczone są testy, `__test__/`, pliki deklaracji, `src/routeTree.gen.ts`, prymitywy shadcn i `src/platform/testing/`. Próg pokrycia zachowuje sens dzięki tym zasadom:
 
+- **Niczego nie ukrywaj przed raportem.** Jedyny kod, którego próg nie mierzy, to wykluczenia wymienione wyżej. Komentarz wyłączający kod z pokrycia, taki jak `/* v8 ignore next */`, to komentarz-dyrektywa, a `code-style/no-comments` i `bun run check:comments` odrzucają go nawet wtedy, gdy kończy się linkiem.
 - **Usuwaj gałęzie, które nigdy nie mogą się wykonać**, zamiast pokrywać je zaślepkami. `?? fallback` na danych, które zawsze są obecne, czy opcjonalne łańcuchowanie na wartości, która nie może być `undefined`, usuwa się z kodu źródłowego, a nie osiąga przez podmianę obiektu globalnego.
 - **Pokrywaj rzeczywiste zachowanie.** Stany oczekiwania utrzymują żądanie otwarte za pomocą `Promise.withResolvers()`, sprawdzają UI oczekiwania, rozwiązują obietnicę wewnątrz `act` i sprawdzają UI bezczynności, tak jak `expectPending` i `expectIdle` w `auth-forms.component.test.tsx`.
 - **Zachowuj asercje, gdy reguła zgłasza błąd.** Gdy test przekracza `max-statements`, wydziel nazwaną funkcję pomocniczą, zamiast usuwać sprawdzenia.

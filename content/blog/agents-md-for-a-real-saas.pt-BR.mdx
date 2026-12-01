@@ -1,0 +1,524 @@
+---
+title: "Um AGENTS.md para um SaaS de verdade: um modelo comentado"
+description: "Como escrever um AGENTS.md que os agentes de programação seguem: o que vai nele e o que vai na CI, regras com motivo, a definição de pronto, caminhos de revisão humana, comandos, manutenção e um modelo comentado para copiar."
+metaTitle: "Como escrever um AGENTS.md: modelo comentado"
+metaDescription: "Como escrever um AGENTS.md que os agentes seguem: o que vai nele e na CI, regras com motivo, pronto, revisão humana e um modelo de um SaaS em produção."
+excerpt: "Um arquivo de instruções é o único texto que toda sessão de um agente lê. Este guia mostra o que colocar nele e o que passar para as verificações, como escrever regras que um agente segue, a definição de pronto, os caminhos que precisam de uma pessoa e como manter o arquivo curto e fiel ao código, com a história do nosso próprio AGENTS.md e um modelo para copiar."
+author: piotr-borowiecki
+date: 2026-12-01
+updated: 2026-12-01
+image: /images/blog/agents-md-for-a-real-saas.webp
+imageAlt: "Cinco fileiras de quadrados cinza, de comprimentos diferentes como as linhas de um arquivo curto, cruzam uma linha ciano e se tornam dois quadrados brancos cada uma; uma fileira é riscada antes da linha, e o último quadrado branco tem uma moldura ciano."
+tags:
+  - ai-agents
+  - tooling
+  - architecture
+faq:
+  - question: O que é o AGENTS.md?
+    answer: >-
+      Um arquivo Markdown na raiz de um repositório que diz aos agentes de programação como
+      trabalhar nele: os comandos que fazem o build e verificam o código, as regras que o código
+      segue, onde fica o código novo e o que o agente não pode alterar sem uma pessoa. O site
+      agents.md o chama de “um README para agentes”. Claude Code, Codex, GitHub Copilot, Cursor,
+      Devin, Zed, Junie, Amp e Kiro o leem, entre outros, e o Gemini CLI também, quando configurado
+      para isso, e desde dezembro de 2025 o formato fica a cargo da Agentic AI Foundation, no
+      âmbito da Linux Foundation.
+  - question: O Claude Code lê o AGENTS.md?
+    answer: >-
+      Sim, desde a versão 2.1.277, mas por padrão só quando o repositório não tem um CLAUDE.md nem
+      um CLAUDE.local.md no diretório de trabalho ou acima dele. Basta adicionar um CLAUDE.local.md
+      pessoal para o Claude deixar de ler o AGENTS.md. Um CLAUDE.md cuja única linha é @AGENTS.md
+      também funciona em versões mais antigas, e a configuração Project instructions consegue
+      carregar os dois arquivos.
+  - question: Qual deve ser o tamanho de um AGENTS.md?
+    answer: >-
+      Tão curto quanto aquilo que o agente não consegue deduzir do código. A Anthropic recomenda
+      menos de 200 linhas por arquivo de instruções, e o Codex, por padrão, para de acrescentar
+      arquivos de instruções quando eles somam 32 KiB. Conte as palavras, e não só as linhas: o
+      AGENTS.md do saasyland.com tem {agentsFileLines, number} linhas, mas {agentsFileWords, number}
+      palavras, porque um único item de lista pode conter um parágrafo inteiro.
+  - question: O que não deve ir no AGENTS.md?
+    answer: >-
+      Regras que uma verificação já impõe, além de uma linha que cite o comando; um tour pelos
+      diretórios que o agente consegue ler sozinho; documentação de framework; regras que o código
+      ainda não segue; números que vão mudar; secrets; e ênfases como IMPORTANT ou letras
+      maiúsculas, que, segundo a Anthropic, fazem o modelo aplicar a regra em excesso em vez de
+      segui-la melhor.
+  - question: Devo gerar o AGENTS.md com um agente de IA?
+    answer: >-
+      Use um arquivo gerado como um rascunho para cortar, e não como o resultado. No estudo
+      Evaluating AGENTS.md, da ETH Zurique e da LogicStar.ai, os arquivos de contexto em geral não
+      aumentaram a taxa de sucesso nas tarefas e elevaram o custo de inferência em mais de 20%, e
+      as visões gerais do repositório não ajudaram, enquanto as instruções contidas nos arquivos
+      foram bem seguidas. O conselho da Anthropic para o seu próprio comando init é que, depois
+      dele, o trabalho “consiste principalmente em remover linhas”.
+  - question: Qual é a diferença entre AGENTS.md, CLAUDE.md, as regras do Cursor e o copilot-instructions.md?
+    answer: >-
+      O AGENTS.md é o formato compartilhado que a maioria dos agentes lê. O CLAUDE.md é o arquivo
+      próprio do Claude Code, que pode importar o AGENTS.md. Os arquivos .cursor/rules do Cursor e
+      os arquivos .github/instructions do Copilot acrescentam regras que valem só para os caminhos
+      correspondentes, e o .github/copilot-instructions.md guarda as instruções do Copilot para o
+      repositório inteiro. Mantenha uma única fonte, o AGENTS.md, e use os arquivos de cada
+      ferramenta só para o que é específico dela ou de uma parte da base de código.
+  - question: Como manter o AGENTS.md atualizado?
+    answer: >-
+      Altere-o no mesmo pull request que o código que ele descreve, nunca em uma limpeza posterior.
+      Não escreva nenhum número que o código possa mudar, registre toda exceção temporária junto com
+      o seu fim, leve para uma verificação cada regra que uma verificação consiga decidir, mantendo
+      uma linha que a cite, e acrescente um teste que falhe quando o arquivo citar um comando ou um
+      caminho que não existe mais.
+  - question: Os agentes de programação seguem as regras do AGENTS.md?
+    answer: >-
+      Na maior parte das vezes, mas não sempre. O estudo da ETH Zurique concluiu que as instruções
+      dos arquivos de contexto são bem seguidas, e a Anthropic continua a chamá-las de contexto, e
+      não de configuração imposta: o modelo pode decidir que uma diretriz não se aplica. Tudo o que
+      precisa valer sempre pertence a uma verificação, a um hook, a uma regra de permissão ou a uma
+      regra de branch, com o arquivo de instruções apontando para ela.
+---
+
+<Callout title="O que é este artigo">
+
+Um guia prático para escrever o arquivo de instruções de uma base de código em produção que agentes de programação com IA alteram todos os dias. Ele foi escrito para qualquer stack e qualquer agente, e complementa [o nosso guia de guardrails](/blog/ai-coding-agent-guardrails), que leva para as verificações todas as regras que pode; este trata do arquivo que sobra. Cada seção apresenta primeiro a prática geral e depois mostra como o saasyland.com a aplica, com a história do seu próprio `AGENTS.md`. Ele aborda:
+
+1. O que é o `AGENTS.md`, quais ferramentas o leem hoje e quanto ele vale, segundo as pesquisas.
+2. O que pertence ao arquivo e o que pertence à CI.
+3. Como escrever uma regra que um agente segue, com o seu motivo.
+4. A definição de pronto, os caminhos que precisam de uma pessoa, onde fica o código e os comandos.
+5. Como manter o arquivo curto e fiel ao código, e como o nosso cresceu ao longo de 48 mudanças.
+6. Um modelo comentado, pronto para copiar.
+
+</Callout>
+
+_Última verificação em 1º de dezembro de 2026. O que o agents.md, o Claude Code, o Codex, o Cursor, o GitHub Copilot, o Gemini CLI e as outras ferramentas fazem vem da documentação de cada um, lida nesse dia; as pesquisas vêm dos artigos com links no final. Tudo sobre o saasyland.com vem do repositório público dele: o seu `AGENTS.md` e o histórico desse arquivo no Git, os seus pull requests, as suas verificações e as suas [convenções](/docs/conventions). Todo bloco de código cujo título é um caminho é um trecho desse arquivo no repositório; os outros blocos são exemplos genéricos para adaptar. Este post faz parte de uma série sobre como construir software com agentes de programação com IA, que começa com [guardrails, não prompts](/blog/ai-coding-agent-guardrails); o nosso [guia de prontidão do repositório](/blog/ai-coding-agents-repository-readiness), publicado antes, traz um exemplo curto de `AGENTS.md`, e este post é a versão longa._
+
+## A resposta curta
+
+Escreva o arquivo de instruções para aquilo que um agente não consegue aprender com o código e que nenhuma verificação consegue impedir: os comandos que verificam uma mudança, as decisões que não aparecem no código, os caminhos que precisam de uma pessoa e o que significa “pronto”. Dê a cada regra o seu motivo, em poucas palavras, e o comando que a verifica, se houver um. Leve para uma verificação toda regra que um programa consiga decidir, e mantenha no arquivo uma linha que cite essa verificação. Deixe de fora tours pela árvore de diretórios, documentação de framework, ênfases e tudo o que você teria de atualizar à mão. Altere o arquivo no mesmo pull request que o código que ele descreve, meça-o em palavras, e não só em linhas, e dê a ele um teste próprio, porque ele é configuração que toda sessão carrega, e não documentação que alguém talvez leia.
+
+## O que é o AGENTS.md, e quem o lê
+
+O formato é simples de propósito. O site agents.md o descreve como “um README para agentes: um lugar dedicado e previsível para fornecer o contexto e as instruções que ajudam os agentes de programação com IA a trabalhar no seu projeto”. É Markdown, sem nenhuma seção obrigatória, e, segundo o próprio site, é usado por “mais de 60 mil projetos de código aberto”. Desde 9 de dezembro de 2025, o formato fica a cargo da Agentic AI Foundation, que a Linux Foundation criou com três projetos fundadores: o Model Context Protocol, da Anthropic, o goose, da Block, e o `AGENTS.md`, da OpenAI. Em 1º de dezembro de 2026, o site agents.md listava 23 agentes e ferramentas que o leem.
+
+Duas regras do formato importam para tudo o que vem a seguir. Arquivos aninhados são permitidos, e “o AGENTS.md mais próximo do arquivo editado prevalece; prompts explícitos do usuário no chat se sobrepõem a tudo.” E os comandos existem para ser executados: à pergunta se os agentes executam os comandos do arquivo, o site responde “Sim, se você os listar. O agente vai tentar executar as verificações programáticas relevantes e corrigir as falhas antes de concluir a tarefa.”
+
+O que cada ferramenta faz com o arquivo varia de maneiras que decidem o que você escreve, e onde:
+
+| Ferramenta                   | Lê                                                                                                                                                | O que saber                                                                                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex                        | `AGENTS.md`, ou `AGENTS.override.md` no lugar dele, no diretório home do Codex e em cada diretório da raiz do projeto até o diretório de trabalho | Ele junta os arquivos da raiz para baixo, então os arquivos mais próximos se sobrepõem às orientações anteriores, e “para de acrescentar arquivos quando o tamanho somado atinge o limite definido por project_doc_max_bytes (32 KiB por padrão)” |
+| Claude Code                  | Arquivos `CLAUDE.md` e, desde a versão 2.1.277, o `AGENTS.md`                                                                                     | Por padrão, ele só lê o `AGENTS.md` “quando você não tem nenhum CLAUDE.md no seu diretório de trabalho nem acima dele”, e um `CLAUDE.local.md` pessoal conta                                                                                      |
+| GitHub Copilot               | `.github/copilot-instructions.md`, arquivos `.github/instructions/*.instructions.md` específicos de caminhos e o `AGENTS.md`                      | No caso do `AGENTS.md`, “o arquivo AGENTS.md mais próximo na árvore de diretórios tem precedência”; o agente na nuvem, a CLI, a revisão de código e o Copilot Chat no VS Code o leem                                                              |
+| Cursor                       | Regras em `.cursor/rules`, como arquivos `.mdc`, e o `AGENTS.md` “na raiz do projeto e nos subdiretórios”                                         | Uma regra vale sempre, quando o agente decide que ela é relevante, para os arquivos que correspondem a um padrão ou quando é mencionada; a documentação recomenda manter as regras abaixo de 500 linhas                                           |
+| Gemini CLI                   | `GEMINI.md` por padrão; o `AGENTS.md` quando a configuração `context.fileName` o indica                                                           | Ele “concatena o conteúdo de todos os arquivos encontrados e o envia ao modelo a cada prompt”                                                                                                                                                     |
+| Devin, Junie, Amp, Kiro, Zed | `AGENTS.md`, com arquivos específicos de cada ferramenta ao lado                                                                                  | O Zed “usa o primeiro arquivo correspondente” da sua lista, e nela um arquivo `.rules` vem antes do `AGENTS.md`                                                                                                                                   |
+
+Daí saem três consequências práticas, e cada uma é um erro que já vimos ou que quase cometemos.
+
+**Mantenha uma única fonte e faça as outras apontarem para ela.** Se você também precisa de um `CLAUDE.md`, faça com que a única linha dele seja `@AGENTS.md`. O Claude Code já expandia imports com `@` muito antes de ler o `AGENTS.md` por conta própria, então o import funciona também nas versões mais antigas, enquanto o suporte nativo deixa de ler o `AGENTS.md` no momento em que alguém adiciona um `CLAUDE.md` ou um `CLAUDE.local.md` pessoal. A própria Anthropic documenta a armadilha: “adicionar um para guardar as suas próprias instruções, que não vão para o commit, em um projeto que depende do AGENTS.md faz o Claude parar de ler o AGENTS.md para você.”
+
+**Conheça o seu orçamento de tamanho.** O Codex soma o tamanho dos arquivos de instruções que junta ao longo do caminho, compara a soma com um único limite e para de acrescentar arquivos quando chega a ele. O Claude Code carrega no contexto de toda sessão todo arquivo de instruções que encontra. Um arquivo que passa do orçamento não é rejeitado; a parte final dele simplesmente não está lá.
+
+**Saiba qual arquivo prevalece.** Arquivos aninhados, overrides e um arquivo `.rules` que encobre os outros fazem com que o texto que um agente lê possa não ser o texto que você editou. Quando um agente ignorar uma regra, confira primeiro qual arquivo ele carregou: o Claude Code lista os arquivos carregados com `/context all`.
+
+O nosso repositório tem um único `AGENTS.md`, na raiz, e nenhum `CLAUDE.md`. Os nossos agentes rodam no Claude Code, que carrega o arquivo como as instruções do projeto, e o repositório da CLI, que é privado, tem um `AGENTS.md` próprio.
+
+## Quanto ele vale, segundo as pesquisas
+
+Os arquivos de instruções já são comuns o bastante para serem estudados, e vale conhecer quatro estudos antes de escrever um.
+
+**Os arquivos de contexto custam mais do que comprovadamente rendem.** Em “Evaluating AGENTS.md”, pesquisadores da ETH Zurique e da LogicStar.ai rodaram agentes de programação com e sem arquivos de contexto, tanto gerados quanto escritos por desenvolvedores e incluídos nos seus repositórios. Na versão atual do artigo, revisada em 29 de setembro de 2026, “fornecer arquivos de contexto não melhora, em geral, as taxas de sucesso nas tarefas, e aumenta o custo de inferência em mais de 20% em média.” O mesmo resumo acrescenta a parte que deveria moldar o seu arquivo: “embora as instruções dos arquivos de contexto sejam bem seguidas pelos agentes de programação, as visões gerais do repositório, apesar de populares e recomendadas pelos provedores de modelos, não ajudam.” A conclusão do artigo é que os arquivos de contexto “são úteis para especificar práticas de programação fora do padrão”.
+
+**Eles podem deixar os agentes mais rápidos.** Um estudo menor, de janeiro de 2026, rodou agentes em 124 pull requests de 10 repositórios, com e sem um `AGENTS.md`, e encontrou “um tempo de execução mediano menor (Δ28,64%) e um consumo reduzido de tokens de saída (Δ16,58%), mantendo um comportamento comparável na conclusão das tarefas.”
+
+**Os arquivos reais crescem como configuração.** Um estudo de 2.303 arquivos de contexto de 1.925 repositórios constatou que eles “não são documentação estática, mas artefatos complexos e difíceis de ler, que evoluem como código de configuração por meio de acréscimos pequenos e frequentes.” A maioria descreve procedimentos de teste (75,9%), detalhes de implementação (70,8%) e arquitetura (68,1%); poucos dizem algo sobre segurança (14,8%) ou desempenho (14,5%).
+
+**Arquivos vagos falham.** O GitHub analisou mais de 2.500 arquivos `agents.md` em novembro de 2025 e concluiu que “a maioria dos arquivos de agentes falha porque é vaga demais.” O conselho dele: colocar “os comandos executáveis relevantes em uma seção logo no início”, mostrar em vez de descrever (“um trecho de código real que mostre o seu estilo vale mais do que três parágrafos que o descrevam”) e cobrir seis áreas: “comandos, testes, estrutura do projeto, estilo de código, fluxo de trabalho do Git e limites”. A restrição útil mais comum que ele encontrou foi “Nunca faça commit de secrets”.
+
+Lidos juntos, os estudos dizem o mesmo que a nossa história, mais abaixo. As instruções são seguidas, então o conteúdo delas importa. Tours pelo repositório custam contexto e não compram nada. O que compensa é o que um agente não consegue deduzir: regras incomuns, os comandos, os limites. E o arquivo cresce por pequenos acréscimos, então, sem o hábito de remover linhas, ele fica mais longo e menos fiel ao código.
+
+## O que pertence ao AGENTS.md e o que pertence à CI
+
+[O primeiro post desta série](/blog/ai-coding-agent-guardrails) classifica as regras perguntando se um programa consegue decidi-las a partir de um artefato; as que ele consegue decidir pertencem às verificações. Isso deixa ao arquivo de instruções cinco funções, e nada mais:
+
+1. **Dizer como verificar uma mudança.** Os comandos exatos, a ordem deles, o comando que roda um único teste e os comandos que nunca devem ser executados. O agente precisa deles para conferir o próprio trabalho à medida que avança.
+2. **Registrar as decisões que o código não mostra.** Qual de dois padrões presentes no código é o atual, onde fica o código novo de cada tipo, qual diretório parece sem uso mas não está, qual versão de biblioteca é mais nova do que os dados de treinamento do modelo.
+3. **Nomear os limites.** Os caminhos que precisam de uma pessoa e as ações que são passos humanos, com um motivo para cada um.
+4. **Definir pronto.** Os comandos que precisam sair com código 0, em ordem, e o que não conta.
+5. **Apontar para o resto.** O exemplo canônico a copiar, as convenções completas, a documentação instalada e, para cada regra que uma verificação impõe, o comando que falha.
+
+A documentação do Claude Code, da Anthropic, traça a mesma linha entre os dois tipos de controle. Uma instrução no `CLAUDE.md` não é determinística: “O modelo então decide o que fazer com essa informação.” Um hook, uma regra de negação ou uma configuração gerenciada é determinística: “O Claude Code aplica isso todas as vezes, não importa o que o modelo tenha decidido fazer.” O conselho é direto: “Se algo precisa acontecer todas as vezes, transforme isso em um hook, uma regra de negação ou uma configuração gerenciada. O CLAUDE.md é para diretrizes, e o Claude tem permissão para decidir que uma diretriz não se aplica.” A documentação do Codex, da OpenAI, ao falar de regras de revisão no `AGENTS.md`, diz o mesmo em meia frase: “deixe as verificações de formatação e de lint para a CI”.
+
+Isso não faz do arquivo de instruções uma lista do que as verificações deixam passar. Uma regra que uma verificação impõe ainda merece uma linha, porque um agente que sabe que `bun run check` falha diante de um comentário escreve menos comentários e corrige o resto em segundos, e não depois de uma execução da CI. O que ela não merece é um parágrafo de explicação, um exemplo e um aviso em maiúsculas. A verificação é a explicação.
+
+### Exemplo prático: as nossas regras e o que sustenta cada uma
+
+O nosso `AGENTS.md` tem uma seção chamada “Rules without exceptions” (regras sem exceções). Isto era o que sustentava cada regra em 1º de dezembro de 2026:
+
+| Regra                                                                              | Sustentada por                                                                                                                                           | Tipo                        |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1. Nenhum comentário além de um link de uma linha                                  | `code-style/no-comments` e `bun run check:comments`                                                                                                      | Verificação                 |
+| 2. Nenhum comentário de desativação, cast com `as` nem `any`                       | `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` e `typescript/no-explicit-any`; uma diretiva de desativação é um comentário         | Verificação                 |
+| 3. Nenhum ternário de várias linhas; classes condicionais por meio do `cn`         | `code-style/no-multiline-ternary`; a sintaxe de objeto do `cn`, na revisão                                                                               | Verificação, na maior parte |
+| 4. Nenhum `?? undefined`, e `null` só onde uma API o define                        | `code-style/no-undefined-fallback`, `code-style/no-undefined-branch` e `unicorn/no-null`                                                                 | Verificação                 |
+| 5. Valores de domínio e comprimentos como constantes nomeadas                      | `no-magic-numbers` para os números; valores de string repetidos, na revisão                                                                              | Em parte                    |
+| 6. As funções de servidor validam, tipam e autorizam a sua entrada                 | `src/__test__/module-tables.test.ts` lê, para a documentação, a chamada `authorized(...)` de cada caso de uso; se uma delas pode ser pública, na revisão | Em parte                    |
+| 7. O padrão de formulários do shadcn e o único `DataGrid`                          | O componente de tabela antigo foi apagado, então só existe um; o padrão de formulários, na revisão                                                       | Em parte                    |
+| 8. Todo texto em todos os locales; números medidos, nunca digitados                | `bun run check:i18n` e `bun run check:content`; um número digitado na prosa, na revisão                                                                  | Em parte                    |
+| 9. Cobertura em 100%, e todo fluxo de usuário listado com o seu teste de navegador | Os limites de cobertura, e `bun run check:flows` para testes que não existem mais                                                                        | Verificação                 |
+| 10. README, documentação e changelog no mesmo pull request                         | `bun run check:content` para a entrada do changelog; o README e a documentação, na revisão                                                               | Em parte                    |
+| 11. Conventional Commits, nenhuma atribuição a IA, histórico linear                | Os hooks de commit, `scripts/enqueue-pr.ts` e as regras de branch                                                                                        | Verificação                 |
+| 12. As versões mais recentes das dependências                                      | `bun run check:skills` para as skills de agente que ficam defasadas; um job agendado informa os pacotes desatualizados                                   | Em parte                    |
+
+Cinco das doze regras são sustentadas inteiramente por verificações, e as outras sete, em parte. Esse é o estado honesto de um arquivo que diz que as suas regras são “sem exceções”: o nome descreve a intenção, e a tabela descreve a imposição. Montar essa tabela é a hora mais útil que você pode dedicar a um arquivo de instruções que já existe, porque cada “Em parte” é candidato à próxima verificação, e cada “Verificação” é uma linha que você pode encurtar.
+
+## Como escrever uma regra que um agente segue
+
+Uma regra em um arquivo de instruções é lida no meio de uma tarefa, ao lado do código, da mensagem de erro e do pedido do usuário, por um leitor que não tem outro jeito de perguntar o que você quis dizer. Sete hábitos fazem a diferença.
+
+**Torne-a concreta o bastante para ser verificada.** A documentação da Anthropic mostra o padrão em três pares: “Use indentação de 2 espaços” em vez de “Formate o código adequadamente”, “Rode npm test antes de fazer commit” em vez de “Teste as suas mudanças” e “Os handlers da API ficam em src/api/handlers/” em vez de “Mantenha os arquivos organizados”. Se você não consegue dizer, olhando um diff, se a regra foi seguida, o agente também não consegue.
+
+**Dê nome à coisa.** “Use constantes para valores de domínio” deixa um agente inventar uma constante nova para cada string. A nossa regra 5 dá nome à forma que ela quer, `COURSE_STATUS.DRAFT` e `HTTP_STATUS.NOT_FOUND`, e aos lugares que os agentes pulam: “nos testes, nos dados de e2e e no seed também”.
+
+**Diga o que fazer em vez disso.** “Nada de comentários” diz a um agente o que não escrever e deixa por conta dele escolher para onde vai a explicação. A nossa regra 1 termina com o destino: “explicações, banners, TODOs e código comentado vão para a documentação, para a mensagem de commit ou para o pull request.”
+
+**Dê o motivo em poucas palavras, e ponha um link para o resto.** Um motivo permite que um agente aplique uma regra a um caso que ela não listou, e que reconheça o caso raro a que ela nunca se destinou. O guia de boas práticas de prompts da Anthropic diz que “fornecer contexto ou a motivação por trás das suas instruções, como explicar ao Claude por que esse comportamento é importante, pode dar ao Claude mais informações sobre os seus objetivos”. A nossa lista de revisão humana dá a cada caminho o seu motivo, como em “aplicadas a bancos de dados de produção e irreversíveis”, e a nossa regra sobre `src/routes.ts` diz por que ele não tem nenhum import: “porque todo runtime o lê”. Limite o motivo a poucas palavras; o argumento completo vai para a documentação, com um link.
+
+**Não grite.** Maiúsculas e IMPORTANT não fazem uma linha ser mais seguida. A documentação da Anthropic as coloca entre os conselhos que não são mais necessários: “Os modelos atuais seguem uma linha escrita de forma simples, e acumular ênfase faz principalmente o Claude aplicar a regra em excesso.” E também: “Se o Claude continua ignorando uma linha que está no CLAUDE.md, acrescentar IMPORTANT provavelmente não vai resolver. Ou o arquivo ficou longo o bastante para a linha se perder, ou a linha é uma regra que não pode ter exceções, e nesse caso ela pertence a um hook.”
+
+**Elimine as contradições, inclusive as que ficam entre arquivos.** “Se duas instruções se contradizem, o Claude pode escolher uma delas arbitrariamente.” Nós tivemos uma que demorou a ser notada: durante uma semana, a nossa página de convenções do Git mandava os colaboradores fazer merge da `main` na branch de um pull request e nunca fazer force-push dela, enquanto a regra do projeto era um histórico linear, sem commits de merge, nem mesmo na branch de um pull request. Dois textos davam duas respostas, e um agente segue a que tiver lido. O #256 reescreveu a página para descrever o rebase sobre a `main` e o push com `--force-with-lease`, e acrescentou a mesma regra ao `AGENTS.md`, ao `CONTRIBUTING.md` e ao guia de contribuição, para que quatro textos digam uma única coisa.
+
+**Escreva invariantes, e não histórias.** “Tivemos um problema com X na semana passada, então tome cuidado” conta uma história ao agente e deixa a regra implícita. Escreva a regra como ela vale hoje, e guarde a história no pull request que a introduziu.
+
+| Em vez de                                 | Escreva                                                                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| “Escreva código limpo e bem documentado.” | Nada: isso não é verificável. Se você quer dizer “nada de comentários”, diga o que um comentário pode ser e qual comando falha diante dos outros. |
+| “IMPORTANTE: NUNCA use any!!!”            | “Nada de casts com `as` nem `any` para contornar uma regra. Corrija a causa.” Depois, faça o linter falhar diante dos dois.                       |
+| “Mantenha as traduções sincronizadas.”    | “Todo texto exibido ao usuário em todos os locales”, e o comando que falha quando falta uma chave.                                                |
+| “Cuidado com o banco de dados.”           | A pasta de migrações na lista de revisão humana, com o seu motivo: aplicadas em produção e irreversíveis.                                         |
+| “Siga os padrões existentes.”             | “Copie `src/modules/course`”: o único exemplo a copiar, pelo caminho.                                                                             |
+
+### Exemplo prático: uma regra, três versões
+
+A primeira regra do nosso arquivo mostra como uma regra amadurece. Quando o #122 restaurou o arquivo, em 13 de novembro de 2026, a regra era absoluta: “Nenhum comentário em lugar nenhum: código, testes, scripts, configuração, CSS.” No dia seguinte, o #133 deu com a primeira exceção que a regra não tinha previsto, os arquivos gerados que uma ferramenta escreve com os seus próprios comentários, e a regra ganhou uma frase: “Só os arquivos gerados (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) estão isentos.” Em 25 de novembro, o dono decidiu que um comentário é aceitável quando é realmente necessário e aponta para outro lugar, e o #396 mudou a regra, a regra de lint e a verificação de conteúdo em um único pull request:
+
+```md title="AGENTS.md"
+1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
+```
+
+O texto e a verificação mudaram juntos, então nunca houve um dia em que o arquivo permitisse o que a verificação recusava. A verificação permite no máximo <RepositoryFact name="linkCommentWords" /> palavras antes do link, e o arquivo diz “algumas palavras” em vez do número, porque o número vive no código.
+
+## A definição de pronto
+
+“Pronto” é o ponto em que o trabalho de um agente vira o tempo de outra pessoa, então o arquivo deve defini-lo com a precisão de um teste. Uma boa definição de pronto tem cinco partes:
+
+- **Comandos, em ordem, do mais rápido ao mais lento,** cada um pegando um tipo de falha que os anteriores não conseguem pegar.
+- **Onde eles rodam:** na branch prestes a ser enviada, e não na árvore de trabalho de uma hora antes.
+- **O que o agente roda e o que a CI roda,** quando são diferentes, e por quê.
+- **Quando o trabalho está realmente concluído:** enviado, verde, na fila ou mesclado.
+- **O que não conta,** dito com todas as letras.
+
+A documentação da Anthropic explica por que os comandos pertencem ao arquivo mesmo quando um hook os impõe: “O Claude precisa conhecer o comando para conseguir conferir o próprio trabalho à medida que avança.” Ela também explica o limite dessa linha: “Neste arquivo, uma linha como Sempre faça a checagem de tipos antes de terminar funciona na maioria das vezes, mas não todas as vezes.” A parte que precisa valer todas as vezes é uma verificação obrigatória da CI ou um hook; o arquivo diz ao agente o que essa verificação vai exigir.
+
+### Exemplo prático: a nossa definição de pronto, em três versões
+
+Quando o #122 restaurou o nosso arquivo, pronto eram quatro comandos que “saem todos com código 0 na branch que você está prestes a enviar”: `check`, `test:coverage`, `build:test` e a suíte de navegador inteira. O #204 acrescentou a entrada do changelog, porque a verificação de conteúdo passou a reprovar um pull request sem ela. Depois, o repositório mudou por baixo da regra: vários agentes trabalhavam ao mesmo tempo, cada um rodando a suíte de navegador inteira na mesma máquina, e os servidores de teste deles colidiam em portas compartilhadas, o que [o segundo post desta série](/blog/running-ai-coding-agents-in-parallel) conta em detalhes. Em 21 de novembro, o #277 levou a suíte inteira para a CI e para a fila de merge, e a definição de pronto mudou junto:
+
+```md title="AGENTS.md"
+`bun run check`, `bun run test:coverage` and `bun run build:test`, in that order, exit 0 on the branch you are about to push, then so do the browser specs your change touches (`bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium`, with `PLAYWRIGHT_BASE_URL` on a free port of 3020 to 3029), and the pull request carries its changelog entry (rule 10). CI runs the full browser suite on the pull request and again in the merge queue, and the pull request is done only when it is green there and `bun scripts/enqueue-pr.ts <number>` has put it in the queue; never merge by hand. `bun run test:e2e:pr` runs the full suite locally. A documentation-only change may skip the browser specs, not the build. Nothing else counts as done, including a summary that says it is.
+```
+
+Quatro detalhes desse parágrafo são deliberados, e cada um vale para qualquer projeto.
+
+- **O subconjunto local tem nome, e a execução completa também.** O agente roda as specs que a sua mudança toca; a CI roda tudo, duas vezes. Uma não substitui a outra, e o parágrafo diz qual é qual, para que um agente não pule as specs porque “a CI vai pegar” nem rode a suíte inteira em uma máquina compartilhada.
+- **As exceções são estreitas e explícitas.** Uma mudança só de documentação pula as specs de navegador, “mas não o build”, porque um build já quebrou com uma mudança que passava em todos os testes unitários.
+- **O fim é uma ação, e não um estado.** Pronto é uma execução verde mais um pull request na fila, com o comando que o coloca lá. “Nunca faça merge à mão” fecha o atalho.
+- **A última frase mira o resumo do agente.** A descrição que um agente faz do próprio trabalho é a coisa menos confiável que ele produz; o arquivo diz de antemão que ela não conta.
+
+## Caminhos de revisão humana
+
+Algumas mudanças estão erradas de maneiras que passam em todos os testes: uma migração que perde dados em produção, um handler de webhook que está certo até chegar o reembolso, uma permissão que está certa até um papel mudar, um contrato de que depende um cliente que você não implanta. Esses caminhos precisam do sim de uma pessoa antes de mudar, seja quem for que escreveu a mudança. O arquivo de instruções é onde o agente fica sabendo quais são esses caminhos; [o primeiro post](/blog/ai-coding-agent-guardrails) mostra como sustentar a lista com code owners e uma identidade separada, para que ela não dependa só do bom comportamento do agente.
+
+A análise do GitHub recomenda três níveis de limite, “Sempre”, “Pergunte antes” e “Nunca”, e um arquivo real precisa dos três. No nosso, as regras sem exceções são o primeiro nível, a lista de revisão humana é o segundo, e uma frase depois da lista é o terceiro:
+
+```md title="AGENTS.md"
+Never deploy, apply remote migrations or change secrets (`wrangler deploy`, `--remote`, `wrangler secret`); those are human steps.
+```
+
+Escrever bem a lista exige quatro práticas.
+
+**Dê a cada caminho o seu motivo.** “Pagamentos, licenças e indicações de afiliados” diz a um agente por que o caminho está na lista, o que o ajuda a notar um arquivo que deveria estar nela e não está.
+
+**Coloque o código sensível onde a lista já aponta.** Uma lista de caminhos descreve onde o código está, e refatorações movem código. Quando os pull requests de #143 a #183 dividiram as nossas permissões, os plugins do Better Auth e o acesso aos cursos em arquivos por funcionalidade dentro de `src/data/`, esses arquivos saíram da pasta protegida `src/integrations/better-auth/`, e a lista teve de ir atrás deles: o #178 acrescentou três entradas para os arquivos movidos, ao lado de uma para a API de licenças da CLI, e em 23 de novembro a lista tinha nove. Quando o #376 trouxe esse código de volta para as pastas protegidas e para `src/modules/lesson/lesson.access.ts`, a lista encolheu para seis. A regra geral: quando uma refatoração move código relevante para a segurança, leve-o para um caminho que a lista já protege, em vez de ensinar um caminho novo à lista.
+
+**Nunca a parafraseie.** Na nossa configuração, um agente líder escreve um briefing para cada executor, e os briefings costumavam resumir a lista. Um briefing descreveu `src/integrations/polar/` como o código da Polar que lê secrets, um conjunto mais estreito do que a pasta inteira que o arquivo lista. O executor alterou de boa-fé um arquivo de build nessa pasta (#378) e disse isso no seu pull request; o arquivo não lê nenhum secret, e mesmo assim estava fora do que o dono tinha aprovado. Todo briefing agora cola a seção palavra por palavra, com os arquivos exatos que uma tarefa está aprovada a alterar, e o resumo de um limite é tratado como um limite diferente.
+
+**Inclua as próprias verificações.** Um agente a quem se pede para fazer passar uma verificação que falha pode corrigir o código ou enfraquecer a verificação, e a segunda opção costuma ser mais curta. A nossa lista cita `.github/workflows/`. Ela ainda não cita `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, nem `scripts/`, onde ficam as verificações de conteúdo, embora [o primeiro post](/blog/ai-coding-agent-guardrails) tenha dito que eles pertencem a ela. Essa é a próxima lacuna que vamos fechar.
+
+## Onde fica o código
+
+Esta é a seção da qual as pesquisas mais desconfiam, e a que mais cresceu no nosso arquivo, então ela merece cuidado.
+
+A Anthropic agora coloca “Descreva a sua arquitetura e o layout dos arquivos no CLAUDE.md” entre os conselhos que, segundo ela, os modelos atuais tornaram desnecessários: “O Claude lê o repositório sozinho. Só escreva o que não está lá.” O estudo da ETH Zurique concluiu que as visões gerais do repositório não ajudam. Os dois têm razão quanto aos tours: uma lista do que cada diretório contém é algo que um agente vê com um único comando, e toda sessão paga para lê-la.
+
+O que um agente não consegue ver é a decisão por trás do layout. Uma base de código em migração tem dois padrões, e só um deles é o atual. Uma pasta pode existir apenas por um motivo que não está no código, como a nossa regra de que uma pasta em `src/modules` só existe para uma tabela real do banco de dados. Um diretório pode parecer sem uso e não estar. Escreva essas coisas como regras, cada uma com o exemplo a copiar:
+
+- **Regras, e não descrições.** “Uma pasta por tabela do banco de dados, e só para tabelas reais” é uma decisão. “A pasta modules contém os nossos módulos” é um tour.
+- **Um exemplo a copiar, pelo caminho.** “Copie `src/modules/course`” vale uma página de descrição, e essa também é a conclusão do GitHub.
+- **A direção das dependências,** onde ela for uma regra: o que pode importar o quê.
+- **O que não pode voltar,** depois de uma migração, pelo nome.
+
+### Exemplo prático: a seção que cresceu sete vezes
+
+A nossa seção “Where code goes” (onde fica o código) tinha 115 palavras quando o #122 restaurou o arquivo. Em 1º de dezembro de 2026, tinha 860, no mesmo número de itens, e 36 das 48 mudanças no arquivo desde o #122 mexeram nela. A maior parte desse crescimento veio de um design que chegou e foi embora em dez dias. A partir do #143, em 14 de novembro, cada funcionalidade opcional, que chamávamos de área, declarava as suas rotas, permissões, entradas de menu e handlers do Worker em arquivos próprios, reunidos por arquivos barrel, e todo pull request que acrescentava um tipo de contribuição acrescentava uma frase à seção. Depois, o dono reverteu o design: uma lista vive uma única vez, no arquivo que a renderiza ou executa. Em 24 e 25 de novembro, os pull requests de #371 a #384 apagaram `src/areas` e todos os barrels, e reescreveram a seção mais uma vez.
+
+Duas coisas deram certo, e elas são as lições. A seção mudou no mesmo pull request que o código todas as vezes, então nunca descreveu um layout que não existia. E as regras que importavam viraram testes, então as frases que as descrevem agora terminam citando o teste:
+
+```ts title="src/__test__/source-layout.test.ts"
+describe("the source layout", () => {
+  it(`keeps ${ROUTES_FILE} free of imports, so every runtime can load the paths`, () => {
+    expect(importsOf(ROUTES_FILE)).toStrictEqual([])
+  })
+
+  it(`lets ${NAVIGATION_FILE} import only what the Remotion project can load`, () => {
+    expect(importsOf(NAVIGATION_FILE).filter((source) => !NAVIGATION_IMPORTS.has(source))).toStrictEqual([])
+  })
+
+  it(`has no ${AREAS_FOLDER}, because each list lives in the file that renders or runs it`, () => {
+    expect(existsSync(AREAS_FOLDER)).toBe(false)
+  })
+```
+
+O mesmo arquivo também falha diante de qualquer barrel `*.entries.ts` e de qualquer função em `src/data/`, e `src/__test__/module-tables.test.ts` falha diante de uma pasta de módulo que não corresponde a nenhuma tabela. A seção ainda é a mais longa do nosso arquivo, e longa demais: algumas das suas frases listam arquivos que um agente encontraria lendo o código. A regra de decisão que seguimos, e recomendamos, é simples. Se uma regra de layout pode ser um teste, transforme-a em um e mantenha uma linha que cite o teste. Se ela exige julgamento, como “os componentes leem as suas próprias traduções e dados”, mantenha-a, com o caminho de um exemplo.
+
+Para um monorepo ou uma base de código com partes distintas, use o escopo que as ferramentas oferecem em vez de um arquivo raiz mais longo: um `AGENTS.md` aninhado em cada pacote, regras do Cursor ou instruções do Copilot que valem para um glob, ou regras do Claude Code em `.claude/rules/` com um filtro `paths:`, que “só são carregadas no contexto quando o Claude trabalha com arquivos correspondentes”. Nós mantemos um único arquivo na raiz e uma [seção de convenções](/docs/conventions) separada na documentação, publicada em todos os idiomas, e o arquivo diz ao agente para ler a página do tipo de código que ele está prestes a escrever. O arquivo é o resumo; a documentação é a referência.
+
+## Comandos
+
+A seção de comandos é a parte do arquivo que um agente mais usa, e a que tem mais chance de estar errada em pequenos detalhes que desperdiçam uma execução inteira.
+
+- **Coloque-a primeiro.** A análise do GitHub recomenda pôr “os comandos executáveis relevantes em uma seção logo no início”, e o nosso arquivo faz isso.
+- **Faça com que todo comando possa ser copiado e colado,** com as suas flags, e inclua o que roda um único arquivo de teste, porque um agente o executa dezenas de vezes.
+- **Diga quais comandos nunca executar, e por quê.** O nosso diz para rodar os testes com `bun run test`, nunca `bun test`, porque o segundo inicia o executor de testes do próprio Bun em vez do Vitest, e para nunca rodar `bun run check:fix` no repositório inteiro, porque ele reformata arquivos que não pertencem à mudança.
+- **Registre o que o ambiente acrescenta.** Um agente não consegue deduzir que outros processos compartilham a máquina dele.
+
+Foi nesse último ponto que a nossa seção de comandos mais cresceu. Em 21 de novembro, depois que as execuções de teste de agentes em paralelo colidiram, o #269 acrescentou um parágrafo que nenhum leitor do código poderia ter deduzido:
+
+```md title="AGENTS.md"
+Run tests with `bun run test`, never `bun test`. `bun run db:reset:test` recreates and seeds the local test database that the browser suite uses. Other worktrees run browser suites on this machine too, so run yours on a free port from 3020 to 3029, the range the test build trusts: `lsof -nP -iTCP:3027 -sTCP:LISTEN` prints nothing for a free port, then `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr`. Never stop or reuse a server you did not start; the run stops before the first test when the server on its port belongs to another worktree. Format and lint only the files you changed with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`; never run `bun run check:fix` or `vp check --fix` over the repository. The formatter keeps `package.json` scripts sorted by name, and `vp check` fails when one is out of order.
+```
+
+Todo comando que um arquivo cita precisa existir, e isso é fácil de verificar. A CLI do SaaSy Land cumpre essa regra nos projetos que gera; as suas [notas de versão](/docs/cli/releases) públicas da 0.1.0-beta.2 dizem: “O README e o AGENTS.md descrevem o stack que você escolheu, então um projeto feito com --no-auth não tem instruções de login, e todo comando que eles dão é um dos scripts do próprio projeto.” O `AGENTS.md` do nosso próprio site ainda não tem um teste assim. A nossa página de scripts na documentação tem, porque `bun run check:content` compara a tabela dela com o `package.json`; o arquivo que todo agente lê primeiro, não. O modelo no final inclui um teste que fecha essa lacuna.
+
+## Como mantê-lo curto e fiel ao código
+
+Um arquivo de instruções se degrada em duas direções ao mesmo tempo: ele cresce, porque todo incidente acrescenta uma linha, e se desvia do código, porque o código muda e as frases não. As duas coisas custam algo em toda sessão.
+
+### Meça-o em palavras
+
+O nosso `AGENTS.md` tem <RepositoryFact name="agentsFileLines" /> linhas, bem dentro da recomendação da Anthropic de menos de 200, e <RepositoryFact name="agentsFileWords" /> palavras em <RepositoryFact name="agentsFileBytes" /> bytes. Linhas são a medida errada para um arquivo cujos itens são parágrafos: quando o #122 restaurou o nosso, em 13 de novembro, ele tinha 64 linhas e 777 palavras, e em 26 de novembro, na última mudança antes deste post, tinha 69 linhas e 2.099 palavras. O número de linhas quase não se mexeu, enquanto o texto quase triplicou. Conte palavras ou bytes, e lembre-se de para que serve o orçamento: o limite padrão de 32 KiB do Codex cobre todos os arquivos de instruções que ele junta, e, no Claude Code, “cada linha dele consome um pouco da atenção do Claude em toda tarefa, seja ela relevante ou não”.
+
+### Hábitos que o mantêm fiel ao código
+
+Estes seis hábitos mantiveram o nosso arquivo fiel ao código ao longo de 48 mudanças em duas semanas.
+
+1. **Altere-o no mesmo pull request que o código.** Cada uma dessas 48 mudanças veio em um pull request que também alterava código. Nenhuma foi uma limpeza posterior, então nunca houve um estado mesclado em que o arquivo descrevesse uma base de código que não existia. A nossa regra 10 torna isso obrigatório também para a documentação e o README.
+2. **Não escreva nenhum número que o código possa mudar.** A primeira versão dizia “use-intl em nove locales” e “todo texto em todos os nove locales”. O #137 tirou todo “nove” do arquivo quando a documentação passou a imprimir os números a partir do código, porque o arquivo não tem como imprimir um número, e o número não tinha nada a ver com a regra.
+3. **Escreva uma exceção temporária com o seu fim.** Quando o #318 introduziu o `DataGrid`, a regra 7 dizia: “as tabelas usam o único `DataGrid` com um arquivo `<entity>-columns.tsx` (as tabelas que ainda não migraram continuam usando o `DataTable` antigo).” Quando o #350 apagou o último `DataTable`, no dia seguinte, o parêntese foi junto. Uma exceção sem fim vira um segundo padrão permanente.
+4. **Mantenha a versão longa em outro lugar.** O arquivo é um resumo com links para as convenções, e as convenções trazem os motivos, os exemplos e a história. Quando uma regra precisa de mais do que poucas palavras de justificativa, a justificativa vai para lá.
+5. **Encolha uma regra quando uma verificação passar a sustentá-la.** A regra fica com uma linha e o comando; a explicação passa para a mensagem de erro da verificação, que o agente lê no momento em que ela importa.
+6. **Audite-o.** O `/doctor prompt-audit` do Claude Code procura “referências a arquivos ou comandos que não existem, e arquivos que se contradizem”. Melhor ainda, escreva um teste, porque uma auditoria que você roda à mão é uma regra que você só diz, e não impõe.
+
+### Onde o nosso não é fiel ao código
+
+Escrever este post foi uma auditoria, e ela encontrou desvios. A nossa página de convenções tem a sua própria lista de “Regras sem exceções”, mais curta e agrupada de outro jeito: ela trata a regra dos módulos como uma regra, enquanto o `AGENTS.md` a coloca em “Where code goes”, e deixa de fora regras que o arquivo tem, como o middleware das funções de servidor. As duas listas dizem as mesmas coisas em essência, e nada verifica se continuam dizendo. Duas listas com o mesmo título são uma contradição esperando para acontecer, e a correção é a mesma de qualquer outra duplicata: uma única fonte, e a outra vira um link.
+
+## Como o nosso evoluiu
+
+A história de um arquivo de instruções é o melhor registro do que os agentes erram em uma base de código, porque quase toda linha é uma resposta a alguma coisa. O nosso teve três vidas.
+
+| Data                | Mudança                                                                                                                                                           | Por quê                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 6 de abril          | O primeiro `AGENTS.md`: um bloco escrito pelo servidor de desenvolvimento do Next.js e outro escrito por uma ferramenta que baixa o código-fonte das dependências | Ferramentas o escreveram; ninguém tinha decidido o que ele deveria dizer                                 |
+| 6 de setembro       | Apagado na migração do Next.js para o TanStack Start                                                                                                              | Os blocos escritos pelas ferramentas descreviam um framework que o código não usava mais                 |
+| 13 de novembro      | O #122 o restaura com seis seções, ao lado de uma nova seção de convenções na documentação, em todos os idiomas                                                   | As convenções só existiam no código e na revisão                                                         |
+| 14 de novembro      | O #133 faz o código seguir as regras e isenta os arquivos gerados da regra dos comentários                                                                        | O #122 tinha listado os lugares em que o código quebrava as próprias regras                              |
+| 14 de novembro      | O #137 tira todo “nove” do arquivo                                                                                                                                | Os números vêm do código, e o arquivo não consegue imprimir um                                           |
+| 15 de novembro      | O #178 acrescenta à lista de revisão humana os arquivos de permissões, de plugins e de acesso aos cursos que tinham sido movidos                                  | Uma refatoração os tinha tirado das pastas protegidas                                                    |
+| 16 de novembro      | O #204 acrescenta a entrada do changelog à definição de pronto                                                                                                    | Cada pull request passa a ter a sua própria entrada, e a verificação de conteúdo falha sem ela           |
+| 20 de novembro      | O #253 acrescenta o inventário de fluxos; o #256 acrescenta o histórico linear                                                                                    | Fluxos de usuário sem teste; documentação que mandava os agentes fazer merge da `main` nas suas branches |
+| 21 de novembro      | O #269 acrescenta a faixa de portas; o #277 reescreve a definição de pronto                                                                                       | Execuções de teste em paralelo colidiam; a fila de merge substituiu as execuções completas locais        |
+| 22 de novembro      | O #316 acrescenta a verificação de skills à regra 12                                                                                                              | As skills de agente documentavam versões de pacotes que tinham mudado                                    |
+| 24 e 25 de novembro | Os pull requests de #371 a #384 apagam `src/areas`, e o arquivo registra isso                                                                                     | O dono reverteu o design de plug-ins                                                                     |
+| 25 de novembro      | O #396 permite um comentário de uma linha com um link                                                                                                             | O dono flexibilizou a proibição para os comentários que apontam para outro lugar                         |
+| 26 de novembro      | O #422 acrescenta o guia de estilo e o glossário de alemão ao lado dos de polonês                                                                                 | O dono rejeitou traduções palavra por palavra                                                            |
+
+Quatro lições saem da tabela, e nenhuma delas é específica do nosso stack.
+
+**Arquivos escritos por ferramentas são rascunhos.** O nosso primeiro arquivo foi escrito por ferramentas para os seus próprios fins, e o bloco do Next.js dizia de si mesmo que “é escrito e readicionado pelo `next dev`”. Ele estava correto para uma versão do framework e não descrevia nada do nosso código. Trate texto gerado, inclusive a saída do `/init` de um agente, como um rascunho para cortar. A Anthropic diz o mesmo do seu próprio gerador: “A partir daí, o trabalho consiste principalmente em remover linhas.”
+
+**As regras chegam com incidentes e raramente vão embora.** Quase toda linha da tabela acima é uma resposta a um erro. Poucas linhas foram removidas por estarem obsoletas, o que bate com as pesquisas: os arquivos crescem “por meio de acréscimos pequenos e frequentes”. Agende as remoções: toda vez que uma verificação assumir uma regra, encurte a regra no mesmo pull request.
+
+**O maior crescimento foi na parte menos útil.** As pesquisas dizem que os tours pelo layout são o que menos ajuda, e a nossa seção de layout foi a que mais cresceu. Nem tudo nela é tour, como a seção acima argumenta, mas as partes que são tour cobram um preço de toda sessão.
+
+**Um arquivo ausente também é uma decisão.** Durante dois meses, o nosso repositório não teve nenhum `AGENTS.md`, enquanto o nosso próprio [guia de prontidão](/blog/ai-coding-agents-repository-readiness) recomendava um. O #122 o restaurou, nas palavras do próprio pull request, para que “ele corresponda ao que os posts do blog dizem sobre ele”. O arquivo de instruções mais barato é o que existe.
+
+## O que um AGENTS.md custa, e o que ele não faz
+
+Ele custa contexto em toda sessão. O estudo da ETH Zurique mediu um custo de inferência mais de 20% maior; o estudo de eficiência mediu execuções mais curtas. As duas coisas podem ser verdade ao mesmo tempo: um arquivo que diz ao agente qual é o comando de teste poupa a exploração que ele teria feito, e um arquivo que descreve a árvore de diretórios paga por um texto de que o agente não precisava.
+
+Ele custa manutenção. As nossas 48 mudanças em duas semanas foram pequenas, uma a uma, mas cada uma era uma frase que alguém precisava escrever corretamente, em um arquivo que os agentes tratam como verdade.
+
+E ele não impõe nada. O arquivo diz a um agente o que você quer; as verificações fazem uma mudança falhar quando ela faz outra coisa; uma pessoa protege os caminhos em que uma mudança que passa em tudo ainda pode estar errada. [Como revisar código gerado por IA](/blog/reviewing-ai-generated-code) mostra o que essa pessoa procura. Um arquivo de instruções que tenta fazer o trabalho das verificações fica longo e continua sendo ignorado parte do tempo, e um que tenta fazer o trabalho do revisor dá a um agente uma confiança que ele não conquistou.
+
+## Um modelo comentado para copiar
+
+Este modelo é genérico: ele usa npm, ESLint, Vitest e Playwright porque são os mais comuns, e cada linha tem equivalente em outras ferramentas. Substitua os placeholders, apague as seções de que você não precisa e mantenha a ordem: primeiro os comandos, depois a definição de pronto, depois as regras e, por fim, os limites.
+
+```md
+# AGENTS.md
+
+Acme is a B2B invoicing SaaS: a Next.js app with a Postgres database through Prisma, Stripe billing and email through Postmark. The coding standard is docs/conventions/; read the page for the kind of code you are about to write. This file is the summary.
+
+## Commands
+
+npm ci
+npm run dev
+npm run check
+npm run test -- path/to/file.test.ts
+npm run test:coverage
+npm run build
+npx playwright test e2e/<spec>.spec.ts
+
+Run a single test file while you work, the whole suite before you push. Never run `npm run lint -- --fix` over the repository; fix the files you changed. Integration tests need the database from `docker compose up db`.
+
+## Definition of done
+
+`npm run check`, `npm run test:coverage` and `npm run build`, in that order, exit 0 on the branch you are about to push, then so do the Playwright specs your change touches. CI runs every spec on the pull request. The pull request is done when CI is green. Nothing else counts as done, including a summary that says it is.
+
+## Where code goes
+
+- `src/server/<entity>/`: one folder per database table, with its schema, validation and queries. Copy `src/server/invoice/`.
+- `src/app/`: routes that compose pages and load data; no queries written inline.
+- `src/components/<area>/`: one component per file, named after it. Copy `src/components/invoices/invoice-table.tsx`.
+- `src/legacy/` is still served, but new code never copies its patterns.
+
+## Rules
+
+1. No `any`, no `as` casts, no `@ts-ignore` or lint disable comments: fix the cause. `npm run check` fails on each.
+2. Validate every external input with the Zod schema next to its handler: request bodies, webhooks, environment variables.
+3. Statuses, roles and plan names are constants from `src/server/<entity>/constants.ts`, never string literals, in tests too.
+4. Money is an integer number of cents; never a float.
+5. Every behaviour change has a test; coverage stays at 100%, and `npm run test:coverage` fails below it.
+6. A change updates the docs and the README it makes wrong, in the same pull request.
+7. Commits follow Conventional Commits, `fix(billing): round VAT per line`, and carry no AI attribution.
+
+## Human review required
+
+Do not change these without a maintainer's written yes that names the paths:
+
+- `prisma/migrations/`: applied to production and irreversible.
+- `src/server/billing/` and `src/app/api/webhooks/`: money; a handler must stay idempotent.
+- `src/server/auth/`: sessions and permissions.
+- `.github/`, `eslint.config.js` and `vitest.config.ts`: the checks themselves.
+- `.env*` and anything that reads a secret.
+
+Never deploy, run a migration against production or change a secret; those are human steps.
+
+## Current library documentation
+
+Next.js and Prisma here are newer than most training data. Read `node_modules/next/dist/docs/` and the Prisma docs for the installed version before using an API.
+```
+
+### Notas, seção por seção
+
+1. **O parágrafo de abertura** nomeia o produto e o stack, porque “um app Next.js”, com o seu banco de dados e o seu provedor de pagamentos, diz ao agente qual documentação se aplica. Ele aponta para as convenções completas e se apresenta como um resumo, para que o agente saiba que existe mais e onde está. Deixe de fora a história da empresa e o diagrama de arquitetura.
+2. **Os comandos (Commands) vêm primeiro** e rodam como estão escritos, inclusive o teste de um único arquivo, que o agente vai rodar mais do que qualquer outro. O parágrafo depois deles reúne o que os comandos não dizem: o comando que nunca deve ser executado, com o seu motivo, e o serviço de que um teste precisa. Se os seus agentes compartilham uma máquina, é aqui que entram as portas e os recursos compartilhados.
+3. **A definição de pronto (Definition of done)** lista os comandos em ordem e termina com a frase sobre os resumos. Se a CI roda mais do que o agente, diga as duas coisas, como o nosso arquivo faz. Se pronto inclui uma fila de merge ou um passo de deploy que só uma pessoa pode dar, diga quem o dá.
+4. **Onde fica o código (Where code goes)** tem três tipos de linha, e só três: uma regra com um exemplo a copiar, uma regra sobre o que cada camada pode fazer e um aviso sobre o padrão que não se deve copiar. Todo item é uma decisão; nenhum é um tour. Quando um item puder virar um teste, transforme-o em um e acrescente ao item “e o teste falha quando…”.
+5. **As regras (Rules)** são numeradas para que um comentário de revisão, um briefing e um commit possam citar “a regra 4”. Cada uma diz o que fazer e, quando uma verificação a sustenta, qual comando falha. A regra 4 é o tipo de regra de domínio que ninguém consegue deduzir do código e que todo bug de pagamento ensina; a sua base de código tem as suas, e elas valem mais do que qualquer regra de estilo.
+6. **A revisão humana obrigatória (Human review required)** nomeia caminhos, e não assuntos, e dá a cada um o seu motivo. Ela inclui os arquivos que definem as verificações, e a última frase nomeia as ações que cabem só a uma pessoa. Cole essa seção palavra por palavra em todo briefing que você der a um agente.
+7. **A documentação atual das bibliotecas (Current library documentation)** serve para as versões mais novas do que os dados de treinamento do modelo. Aponte para a documentação instalada em vez de colá-la; ela muda a cada atualização.
+
+Dois arquivos pequenos completam o modelo. Se alguém da equipe usa o Claude Code e pode vir a adicionar um `CLAUDE.md`, faça agora o commit de um cuja única linha importa o arquivo compartilhado, para que o suporte nativo não possa ser desligado por acidente:
+
+```md
+@AGENTS.md
+```
+
+E dê ao arquivo um teste, para que ele não possa citar um comando que não existe. Este, para o Vitest, falha quando o arquivo de instruções roda um script npm que o `package.json` não define:
+
+```ts
+import { readFileSync } from "node:fs"
+import { expect, it } from "vitest"
+import { z } from "zod"
+
+const agents = readFileSync("AGENTS.md", "utf8")
+const { scripts } = z.object({ scripts: z.record(z.string(), z.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
+
+it("names only npm scripts that package.json defines", () => {
+  const named = [...agents.matchAll(/npm run ([\w:-]+)/g)].map(([, script]) => script)
+
+  expect(named.filter((script) => !(script in scripts))).toEqual([])
+})
+```
+
+Estenda-o da mesma forma para os caminhos: colete todo caminho entre crases na lista de revisão humana e faça o teste falhar quando algum deles não corresponder a nenhum arquivo, para que uma refatoração que move código sensível não deixe a lista apontando para o nada.
+
+## Leituras relacionadas
+
+<Cards>
+
+<Card title="Guardrails, não prompts: como mantemos o código escrito por IA pronto para produção" href="/blog/ai-coding-agent-guardrails">
+  O primeiro post desta série: quais regras pertencem às verificações, como transformar uma regra de estilo em uma verificação e como
+  sustentar uma lista de revisão humana com uma segunda chave.
+</Card>
+
+<Card
+  title="Lições aprendidas ao rodar uma equipe de agentes de programação com IA em uma única base de código"
+  href="/blog/running-ai-coding-agents-in-parallel"
+>
+  Os incidentes por trás da nossa faixa de portas e da nossa definição de pronto: worktrees, servidores de teste compartilhados, uma única
+  fila de merge e o briefing de um agente.
+</Card>
+
+<Card title="Como revisar código gerado por IA: o que os testes não pegam" href="/blog/reviewing-ai-generated-code">
+  O que uma pessoa confere depois que o arquivo de instruções e as verificações fizeram a sua parte, inclusive os caminhos de revisão humana
+  no diff.
+</Card>
+
+<Card title="Documentação desatualizada: cada número do site vem do código" href="/blog/documentation-drift-numbers-from-code">
+  Por que o nosso arquivo de instruções diz “todos os locales” em vez de um número, e como a documentação imprime os números que ele deixa
+  de fora.
+</Card>
+
+<Card
+  title="Agentes de programação com IA para SaaS em 2026: por que o repositório decide"
+  href="/blog/ai-coding-agents-repository-readiness"
+>
+  O Time to No e o scorecard de vinte pontos, com o exemplo curto de AGENTS.md que este post amplia.
+</Card>
+
+</Cards>
+
+<Callout title="Leia o arquivo de verdade">
+
+O nosso `AGENTS.md` está no código-fonte público do saasyland.com, junto com as [convenções](/docs/conventions) que ele resume, publicadas em todos os idiomas, e as verificações que sustentam as suas regras ficam ao lado deles. Os projetos que a CLI gera ganham um `AGENTS.md` próprio, escrito para o stack que você escolher: monte o seu no [configurador](/#cli) e depois [veja quanto custa cada pacote](/#pricing), com um pagamento a partir de <TierPrice tier="core" />, e o card de cada pacote mostra o que está disponível agora e o que está a caminho.
+
+</Callout>
+
+## Perguntas frequentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fontes
+
+- O formato: [agents.md](https://agents.md) e o [anúncio da Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) pela Linux Foundation (9 de dezembro de 2025)
+- Claude Code: [Como o Claude se lembra do seu projeto](https://code.claude.com/docs/en/memory), inclusive a seção sobre o AGENTS.md, e [Boas práticas](https://code.claude.com/docs/en/best-practices); as [boas práticas de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) da Anthropic
+- Codex: [Instruções personalizadas com o AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), para onde developers.openai.com/codex/guides/agents-md redirecionava em 1º de dezembro de 2026
+- Cursor: [Regras](https://cursor.com/docs/context/rules), que em 1º de dezembro de 2026 redirecionava para a mesma documentação em docs.grok.com
+- GitHub: [Adicionar instruções personalizadas de repositório para o GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions), [Suporte a diferentes tipos de instruções personalizadas](https://docs.github.com/en/copilot/reference/custom-instructions-support) e Matt Nigh, [How to write a great agents.md: Lessons from over 2,500 repositories](https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/) (novembro de 2025)
+- Gemini CLI: [Forneça contexto com arquivos GEMINI.md](https://geminicli.com/docs/cli/gemini-md/); Zed: [Regras de IA](https://zed.dev/docs/ai/instructions); Devin: [AGENTS.md](https://docs.devin.ai/desktop/cascade/agents-md); Junie: [Diretrizes e memória](https://junie.jetbrains.com/docs/guidelines-and-memory.html); Amp: [AGENTS.md](https://ampcode.com/docs/customize/agents-md); Kiro: [Steering](https://kiro.dev/docs/steering/)
+- Pesquisas: Gloaguen e outros, [Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?](https://arxiv.org/abs/2602.11988) (fevereiro de 2026, revisado em setembro de 2026); Lulla e outros, [On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents](https://arxiv.org/abs/2601.20404) (janeiro de 2026); Chatlatanagulchai e outros, [Agent READMEs: An Empirical Study of Context Files for Agentic Coding](https://arxiv.org/abs/2511.12884) (novembro de 2025)
+- SaaSy Land: [`AGENTS.md`](https://github.com/saasyland/saasyland.com/blob/main/AGENTS.md) e [o seu histórico](https://github.com/saasyland/saasyland.com/commits/main/AGENTS.md), as [Convenções](/docs/conventions), as [notas de versão](/docs/cli/releases) da CLI e os pull requests [#122](https://github.com/saasyland/saasyland.com/pull/122), [#133](https://github.com/saasyland/saasyland.com/pull/133), [#137](https://github.com/saasyland/saasyland.com/pull/137), [#178](https://github.com/saasyland/saasyland.com/pull/178), [#204](https://github.com/saasyland/saasyland.com/pull/204), [#256](https://github.com/saasyland/saasyland.com/pull/256), [#269](https://github.com/saasyland/saasyland.com/pull/269), [#277](https://github.com/saasyland/saasyland.com/pull/277), [#318](https://github.com/saasyland/saasyland.com/pull/318), [#350](https://github.com/saasyland/saasyland.com/pull/350), [#376](https://github.com/saasyland/saasyland.com/pull/376), [#378](https://github.com/saasyland/saasyland.com/pull/378) e [#396](https://github.com/saasyland/saasyland.com/pull/396)
+
+_Escrito por Piotr J. Borowiecki, que mantém o saasyland.com e roda os agentes que trabalham nele. A documentação das ferramentas e as pesquisas foram lidas em 1º de dezembro de 2026 e podem ter mudado desde então; os links levam à fonte. Se algo aqui estiver desatualizado ou errado, me avise e eu corrijo._

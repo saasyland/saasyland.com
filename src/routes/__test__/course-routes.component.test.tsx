@@ -372,7 +372,8 @@ describe("course page panel and lists", () => {
     await renderCourses({ data, path: "/courses/the-walkthrough" })
 
     expect(screen.getByText("Foundations in short.")).toBeVisible()
-    expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("fetchpriority", "high")
+    expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("loading", "lazy")
+    expect(document.querySelector("[data-slot=course-cover][alt='']")).toHaveAttribute("fetchpriority", "high")
     expect(screen.getAllByText("3 of 4 lessons ready")).toHaveLength(3)
     const outcomes = screen.getByRole("heading", { level: 2, name: messages.course.outcomes }).nextElementSibling
     expect(outcomes).toHaveTextContent("Ship it")

@@ -1,1 +1,2 @@
 - Fixed: the CI checkouts that date the changelog clone the whole history in one request, which the checkout retries, instead of fetching their files in a second request that GitHub sometimes answered with 504, failing a shard. See [CI/CD](/docs/tooling/ci-cd).
+- Fixed: the browser test shards and the visual tests start only once the test build has finished, so they no longer hold runners while they wait for it, and a build that waited long for a runner no longer makes every shard give up waiting. See [CI/CD](/docs/tooling/ci-cd).

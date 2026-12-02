@@ -163,7 +163,6 @@ jobs:
   e2e:
     name: Build and E2E
     permissions:
-      actions: read
       contents: read
     uses: ./.github/workflows/e2e-reusable.yml
     with:
@@ -172,7 +171,6 @@ jobs:
   e2e-webkit:
     name: Build and E2E
     permissions:
-      actions: read
       contents: read
     uses: ./.github/workflows/e2e-reusable.yml
     with:

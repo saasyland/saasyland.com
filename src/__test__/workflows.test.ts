@@ -57,11 +57,9 @@ const BLOB_REPORT_ARTIFACT = `name: blob-report-${BROWSER}-${expression("matrix.
 const AGGREGATE_CHECK = `name: Build and E2E (${BROWSER})`
 const SHARD_COMMAND = `bunx playwright test e2e/specs --project=${BROWSER} --shard=${expression("matrix.shard")}/${expression("strategy.job-total")}`
 const REQUIRED_CHECK = "name: Format, lint, types, i18n, tests"
-const BUILD_JOB = `Build the test Worker (${BROWSER})`
-const BUILD_STEP = "Upload the test build"
-const BUILD_ARTIFACT = `BUILD_ARTIFACT: ${TEST_WORKER_ARCHIVE}`
-const WAIT_FOR_BUILD = 'run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst'
-const UNPACK_BUILD = "tar --zstd --extract --file test-worker.tar.zst"
+const UNPACK_BUILD = `tar --zstd --extract --file ${TEST_WORKER_ARCHIVE}`
+const AFTER_BUILD = "\n    needs: build\n"
+const AFTER_IMAGE_AND_BUILD = "\n    needs: [image, build]\n"
 const SETUP_STEP = "- uses: ./.github/actions/setup"
 const NAME_IMAGE = `run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"`
 const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${expression(`steps.image.outputs.${PLAYWRIGHT_IMAGE_OUTPUT}`)}`
@@ -70,8 +68,7 @@ const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --
 const INSTALLED_PLAYWRIGHT = "node_modules/@playwright/test/package.json"
 const BROWSER_PROVISIONING = ["playwright install", "apt-get", "cloud-init", "ms-playwright", "sudo", "unzip -q"]
 const VISUAL_COMMAND = "run: bun run test:visual"
-const ACTIONS_READ = "\n      actions: read\n"
-const JOBS_WITH_ACTIONS_READ = 6
+const ACTIONS_READ = "actions: read"
 const TEST_SHARD_COMMAND = `bun run test:coverage\n          --shard=${expression("matrix.shard")}/${expression("strategy.job-total")}\n          --reporter=default --reporter=blob`
 const TEST_BLOB_ARTIFACT = `name: vitest-blob-${expression("matrix.shard")}`
 const DEPENDENCY_SCAN = "run: bun run deps:audit"
@@ -113,6 +110,7 @@ const JOB_HEADER = /^ {2}(?<id>[\w-]+):\n/gmu
 const WORKFLOW_CONCURRENCY = /^concurrency:\n(?<settings>(?: {2}.+\n)+)/mu
 const SHARD_MATRIX = /matrix:\n +shard: \[(?<shards>[\d, ]+)\]\n/u
 const SCENARIO_MATRIX = /matrix:\n +scenario: \[(?<scenarios>[\w, -]+)\]\n/u
+const DOWNLOAD_ACTION = /uses: actions\/download-artifact@[\da-f]{40} # v[\d.]+\n/u
 const ENVIRONMENT_URL = /url: \$\{\{ inputs\.target == '(?<target>[^']+)' && '(?<targetUrl>[^']+)' \|\| '(?<fallbackUrl>[^']+)' \}\}/u
 
 const entriesSchema = zod.object({ entries: zod.string() })
@@ -193,6 +191,8 @@ const scenariosOf = (job: string): string[] =>
     .scenarios.split(",")
     .map((scenario) => scenario.trim())
 
+const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_ACTION.exec(jobOf(E2E, "report"))?.[0])}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
+
 const isWatched = (file: string): boolean => WEBSITE_PATHS.some((glob) => posix.matchesGlob(file, glob))
 const isImported = (glob: string): boolean => IMPORTED_WEBSITE_FILES.some((file) => posix.matchesGlob(file, glob))
 
@@ -249,40 +249,26 @@ describe(E2E_WORKFLOW, () => {
     expect(build).toContain("git tag --list | LC_ALL=C sort > test-worker.tags")
     expect(build).toContain(`tar --zstd --create --file ${TEST_WORKER_ARCHIVE} dist .wrangler/deploy .wrangler/test test-worker.tags`)
     expect(build).toContain(TEST_WORKER_ARTIFACT)
-    expect(shard).toContain(BUILD_ARTIFACT)
+    expect(shard).toContain(DOWNLOAD_BUILD)
     expect(shard).not.toContain("build:test")
   })
 
-  it("starts the shards beside the build and has each one wait for the build's upload only once its toolchain is set up", () => {
-    const shard = jobOf(E2E, "shard")
+  it.each([
+    { job: "shard", needs: AFTER_IMAGE_AND_BUILD },
+    { job: "visual", needs: AFTER_BUILD },
+  ])(
+    "starts the $job job only after the build, so it never holds a runner while it waits, and downloads the build with the report's pinned action",
+    ({ job, needs }) => {
+      expect(jobOf(E2E, job)).toContain(needs)
+      expect(jobOf(E2E, job)).toContain(DOWNLOAD_BUILD)
+      expect(jobOf(E2E, job).indexOf(SETUP_STEP)).toBeLessThan(jobOf(E2E, job).indexOf(DOWNLOAD_BUILD))
+      expect(jobOf(E2E, job).indexOf(DOWNLOAD_BUILD)).toBeLessThan(jobOf(E2E, job).indexOf(UNPACK_BUILD))
+      expect(jobOf(E2E, job)).toContain(`rm ${TEST_WORKER_ARCHIVE} test-worker.tags`)
+    },
+  )
 
-    expect(shard).toContain("needs: image\n")
-    expect(jobOf(E2E, "build")).toContain(`name: ${BUILD_JOB}`)
-    expect(jobOf(E2E, "build")).toContain(`- name: ${BUILD_STEP}\n        uses: actions/upload-artifact@`)
-    expect(shard).toContain(`BUILD_JOB: ${BUILD_JOB}`)
-    expect(shard).toContain(`BUILD_STEP: ${BUILD_STEP}`)
-    expect(shard).toContain(WAIT_FOR_BUILD)
-    expect(shard.indexOf(SETUP_STEP)).toBeLessThan(shard.indexOf(WAIT_FOR_BUILD))
-    expect(shard.indexOf(WAIT_FOR_BUILD)).toBeLessThan(shard.indexOf(UNPACK_BUILD))
-  })
-
-  it("has the wait download the build itself, so no other step can ask for it before GitHub serves it", () => {
-    const shard = jobOf(E2E, "shard")
-
-    expect(shard).not.toContain("actions/download-artifact")
-    expect(shard).toContain("rm test-worker.tar.zst test-worker.tags")
-  })
-
-  it("gives only the shards and the visual tests actions: read, which the wait needs to read the run's jobs, and every caller grants it", () => {
-    expect(jobOf(E2E, "shard")).toContain(ACTIONS_READ)
-    expect(jobOf(E2E, "visual")).toContain(ACTIONS_READ)
-    expect(jobOf(E2E, "build")).not.toContain(ACTIONS_READ)
-    expect(jobOf(E2E, "report")).not.toContain(ACTIONS_READ)
-    expect(jobOf(CI, "e2e")).toContain(ACTIONS_READ)
-    expect(jobOf(CI, "e2e-webkit")).toContain(ACTIONS_READ)
-    expect(jobOf(E2E_FULL, "e2e")).toContain(ACTIONS_READ)
-    expect(jobOf(MAIN, "checks")).toContain(ACTIONS_READ)
-    expect([CI, E2E_FULL, MAIN, E2E].join("\n").split(ACTIONS_READ)).toHaveLength(JOBS_WITH_ACTIONS_READ + 1)
+  it("asks for actions: read in no job, because the shards download the build of their own run", () => {
+    expect([CI, E2E_FULL, MAIN, E2E].join("\n")).not.toContain(ACTIONS_READ)
   })
 
   it("gives the shards the release tags the build read, so a release tagged in between cannot change the changelog they expect", () => {
@@ -312,8 +298,7 @@ describe(E2E_WORKFLOW, () => {
     const visual = jobOf(E2E, "visual")
 
     expect(visual).toContain("if: inputs.browser == 'chromium'")
-    expect(visual).toContain(BUILD_ARTIFACT)
-    expect(visual).toContain(WAIT_FOR_BUILD)
+    expect(visual).toContain(DOWNLOAD_BUILD)
     expect(visual).not.toContain("build:test")
     expect(visual.indexOf(UNPACK_BUILD)).toBeLessThan(visual.indexOf(VISUAL_COMMAND))
     expect(visual).toContain("name: visual-differences")
@@ -327,15 +312,15 @@ describe(E2E_WORKFLOW, () => {
 
 describe("the jobs that drive a browser", () => {
   it.each([
-    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}`, workflow: E2E },
-    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}`, workflow: JOURNEY },
-  ])("run $name in the Playwright image of the version in package.json, which a job beside them names", ({ job, workflow }) => {
+    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}`, needs: AFTER_IMAGE_AND_BUILD, workflow: E2E },
+    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}`, needs: "\n    needs: image\n", workflow: JOURNEY },
+  ])("run $name in the Playwright image of the version in package.json, which a job beside them names", ({ job, needs, workflow }) => {
     const image = jobOf(workflow, "image")
 
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
     expect(image).toContain("sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n")
-    expect(job).toContain("needs: image\n")
+    expect(job).toContain(needs)
     expect(job).toContain(IMAGE_CONTAINER)
   })
 
@@ -521,7 +506,7 @@ describe(JOURNEY_WORKFLOW, () => {
     expect(job).toContain(JOURNEY_SUMMARY)
     expect(job).toContain("name: journey-report")
     expect(job.split(UNLESS_CANCELLED)).toHaveLength(3)
-    expect(job).not.toContain("actions: read")
+    expect(job).not.toContain(ACTIONS_READ)
   })
 })
 

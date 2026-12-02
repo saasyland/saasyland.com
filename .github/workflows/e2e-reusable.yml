@@ -61,7 +61,7 @@ jobs:
 
   shard:
     name: E2E shard ${{ matrix.shard }} of ${{ strategy.job-total }} (${{ inputs.browser }})
-    needs: image
+    needs: [image, build]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
@@ -70,9 +70,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    permissions:
-      actions: read
-      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -85,19 +82,15 @@ jobs:
       - name: Install Bun from npm, because setup-bun needs unzip, which the image lacks
         run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"
       - uses: ./.github/actions/setup
-      - name: Wait for the test build and download it
-        timeout-minutes: 16
-        env:
-          BUILD_JOB: Build the test Worker (${{ inputs.browser }})
-          BUILD_STEP: Upload the test build
-          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}.tar.zst
-          GH_TOKEN: ${{ github.token }}
-        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst
+      - name: Download the test build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-worker-${{ inputs.browser }}.tar.zst
       - name: Unpack the build and keep only the release tags it read
         run: |
-          tar --zstd --extract --file test-worker.tar.zst
+          tar --zstd --extract --file test-worker-${{ inputs.browser }}.tar.zst
           git tag --list | LC_ALL=C sort | comm -13 test-worker.tags - | xargs --no-run-if-empty git tag --delete
-          rm test-worker.tar.zst test-worker.tags
+          rm test-worker-${{ inputs.browser }}.tar.zst test-worker.tags
       - name: E2E suite
         run: bunx playwright test e2e/specs --project=${{ inputs.browser }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -110,29 +103,23 @@ jobs:
 
   visual:
     name: Visual tests
+    needs: build
     if: inputs.browser == 'chromium'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    permissions:
-      actions: read
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Wait for the test build and download it
-        timeout-minutes: 16
-        env:
-          BUILD_JOB: Build the test Worker (${{ inputs.browser }})
-          BUILD_STEP: Upload the test build
-          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}.tar.zst
-          GH_TOKEN: ${{ github.token }}
-        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst
+      - name: Download the test build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-worker-${{ inputs.browser }}.tar.zst
       - name: Unpack the build
         run: |
-          tar --zstd --extract --file test-worker.tar.zst
-          rm test-worker.tar.zst test-worker.tags
+          tar --zstd --extract --file test-worker-${{ inputs.browser }}.tar.zst
+          rm test-worker-${{ inputs.browser }}.tar.zst test-worker.tags
       - name: Compare the screenshots with the approved baselines
         run: bun run test:visual
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

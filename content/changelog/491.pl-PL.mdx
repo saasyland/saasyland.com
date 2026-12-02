@@ -1,1 +1,2 @@
 - Naprawiono: pobieranie repozytorium w CI, które datuje listę zmian, klonuje całą historię jednym żądaniem, które akcja pobierania ponawia, zamiast pobierać pliki drugim żądaniem, na które GitHub czasem odpowiadał błędem 504, przez co padał jeden z shardów. Zobacz [CI/CD](/docs/tooling/ci-cd).
+- Naprawiono: shardy testów w przeglądarce i testy wizualne startują dopiero po zakończeniu buildu testowego, więc nie zajmują już runnerów, czekając na niego, a długie czekanie buildu na runnera nie kończy się już błędem każdego sharda. Zobacz [CI/CD](/docs/tooling/ci-cd).

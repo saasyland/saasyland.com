@@ -62,14 +62,13 @@ test("the sitemap lists the docs in every language", async ({ request }) => {
   expect(listed).toContain(`${APP_URL}/ja-JP${DOCS_PAGE}`)
 })
 
-test("the sitemap dates every published blog post in every locale by its last update and leaves every other page undated", async ({
-  request,
-}) => {
+test("the sitemap dates every published blog post in every locale by its last update", async ({ request }) => {
   const response = await request.get(PAGES_SITEMAP_PATH)
-  const dated = Array.from((await response.text()).matchAll(URL_ENTRY), ({ groups }) => [groups?.["url"], groups?.["lastmod"]]).filter(
-    ([, lastmod]) => lastmod !== undefined,
-  )
   const posts = publishedPostDates()
+  const postUrls = new Set(posts.map(([url]) => url))
+  const dated = Array.from((await response.text()).matchAll(URL_ENTRY), ({ groups }) => [groups?.["url"], groups?.["lastmod"]]).filter(
+    ([url]) => postUrls.has(url ?? ""),
+  )
 
   expect(posts.length).toBeGreaterThan(0)
   expect(Object.fromEntries(dated)).toStrictEqual(Object.fromEntries(posts))

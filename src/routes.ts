@@ -82,6 +82,7 @@ export const ROUTES = {
     CLI: "/docs/cli",
     INDEX: "/docs",
     PROJECT: {
+      CHANGELOG: "/docs/project/changelog",
       ROADMAP: "/docs/project/roadmap",
       SECURITY_POLICY: "/docs/project/security-policy",
     },

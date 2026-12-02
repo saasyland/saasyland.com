@@ -10,11 +10,17 @@ const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 
 const NOINDEX = /\b(?:noindex|none)\b/iu
 const W3C_DATE_LENGTH = "YYYY-MM-DD".length
+const NEWEST = -1
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
 
 export const SITEMAP_CONTENT_TYPE = "application/xml; charset=utf-8"
 
-export type SitemapPage = Pick<PageHead, "alternates" | "canonical" | "modified">
+export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonly modified: string }
+
+export interface SitemapReference {
+  readonly location: string
+  readonly modified?: string | undefined
+}
 
 export const escapeXml = (value: string): string =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
@@ -71,11 +77,13 @@ const findProblems = (pages: readonly SitemapPage[]): string[] => {
   return [...duplicates.map(({ canonical }) => `${canonical} is listed twice`), ...pages.flatMap((page) => clusterProblems(page, listed))]
 }
 
+const lastmodElement = (modified: string): string => `    <lastmod>${modified.slice(0, W3C_DATE_LENGTH)}</lastmod>`
+
 const urlEntry = ({ alternates, canonical, modified }: SitemapPage): string =>
   [
     "  <url>",
     `    <loc>${escapeXml(canonical)}</loc>`,
-    ...(modified === undefined ? [] : [`    <lastmod>${modified.slice(0, W3C_DATE_LENGTH)}</lastmod>`]),
+    lastmodElement(modified),
     ...alternates.map(
       ({ href, hreflang }) => `    <xhtml:link rel="alternate" hreflang="${escapeXml(hreflang)}" href="${escapeXml(href)}"/>`,
     ),
@@ -116,11 +124,25 @@ export const localizedSitemapPages = ({
     return { alternates, canonical, modified: modified.toISOString() }
   })
 
-export const buildSitemapIndex = (locations: readonly string[]): string =>
+export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]): string | undefined =>
+  pages
+    .map(({ modified }) => modified)
+    .toSorted()
+    .at(NEWEST)
+
+const sitemapEntry = ({ location, modified }: SitemapReference): string =>
+  [
+    "  <sitemap>",
+    `    <loc>${escapeXml(location)}</loc>`,
+    ...(modified === undefined ? [] : [lastmodElement(modified)]),
+    "  </sitemap>",
+  ].join("\n")
+
+export const buildSitemapIndex = (sitemaps: readonly SitemapReference[]): string =>
   [
     XML_DECLARATION,
     `<sitemapindex xmlns="${SITEMAP_NAMESPACE}">`,
-    ...locations.map((location) => ["  <sitemap>", `    <loc>${escapeXml(location)}</loc>`, "  </sitemap>"].join("\n")),
+    ...sitemaps.map((sitemap) => sitemapEntry(sitemap)),
     "</sitemapindex>",
     "",
   ].join("\n")

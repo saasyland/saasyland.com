@@ -1,0 +1,1 @@
+- Fixed: `engine.io` and `socket.io-adapter`, which the React Email preview server pulls in through `socket.io`, are on 6.6.13 and 2.5.9, the releases that bring `ws` 8.23.1 with the fix for the `ws` denial-of-service advisory GHSA-37g9-w4hg-h9qr. No code the site deploys uses them. See [Dependencies](/docs/conventions/dependencies).

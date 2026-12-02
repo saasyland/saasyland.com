@@ -128,7 +128,7 @@ const PanelIncludes = ({ data }: { readonly data: Course["page"] }): JSX.Element
 
 export const CoursePanel = ({ className, data }: { readonly className?: string; readonly data: Course["page"] }): JSX.Element => (
   <section aria-label={data.course.title} className={cn("overflow-hidden rounded-lg border border-border bg-card", className)}>
-    <CourseCover className="w-full" course={data.course} isPriority sizes={PANEL_COVER_SIZES} />
+    <CourseCover className="w-full" course={data.course} sizes={PANEL_COVER_SIZES} />
     <div className="p-6">
       <PanelStatus lessons={courseLessons(data)} />
       <PanelActions data={data} />

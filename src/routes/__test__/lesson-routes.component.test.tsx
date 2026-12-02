@@ -20,6 +20,7 @@ import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verificat
 import {
   CATALOGUE,
   COURSE_SLUG,
+  COVER_KEY,
   CUSTOMER_PAGE,
   GUEST_PAGE,
   LEARNER_PAGE,
@@ -418,15 +419,21 @@ describe("lesson page while recording, and its materials", () => {
     expect(screen.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeVisible()
   })
 
-  it("shows a lesson without a video as being recorded and never plays it", async () => {
+  it("shows a lesson without a video as being recorded, never plays it and loads the cover behind it first", async () => {
     const recording = page({
       lessons: [lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null })],
       viewer: { mustConfirmEmail: false, signedIn: false },
     })
-    await renderCourses({ data: recording, path: "/courses/the-walkthrough/boundaries" })
+    await renderCourses({
+      data: { ...recording, course: { ...recording.course, cover: COVER_KEY } },
+      path: "/courses/the-walkthrough/boundaries",
+    })
 
     expect(screen.getByText(messages.lesson.noVideo)).toBeVisible()
     expect(screen.queryByTestId("video-player")).toBeNull()
+    const backdrop = document.querySelector("[data-slot=course-cover]")
+    expect(backdrop).toHaveAttribute("loading", "eager")
+    expect(backdrop).toHaveAttribute("fetchpriority", "high")
   })
 
   it("says a locked lesson is being recorded instead of selling it", async () => {

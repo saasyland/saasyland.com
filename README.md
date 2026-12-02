@@ -468,11 +468,11 @@ Fumadocs generates `.source/`; edit the source MDX and catalogues instead of gen
 
 ## Performance
 
-PageSpeed Insights results for `https://saasyland.com/`, measured on 25 September 2026 with Lighthouse 13.5.0. They are a snapshot from that date, before the November 2026 dependency and security-header changes.
+PageSpeed Insights results for `https://saasyland.com/`, measured on 2 December 2026 with Lighthouse 13.6.0.
 
 **Mobile** (emulated Moto G Power, Slow 4G throttling)
 
-![PageSpeed Insights mobile scores: Performance 98, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png)
+![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png)
 
 **Desktop**
 
@@ -480,11 +480,11 @@ PageSpeed Insights results for `https://saasyland.com/`, measured on 25 Septembe
 
 | Metric                   | Mobile | Desktop |
 | ------------------------ | ------ | ------- |
-| First Contentful Paint   | 1.2 s  | 0.4 s   |
-| Largest Contentful Paint | 2.3 s  | 0.7 s   |
-| Total Blocking Time      | 0 ms   | 10 ms   |
+| First Contentful Paint   | 1.2 s  | 0.3 s   |
+| Largest Contentful Paint | 1.2 s  | 0.4 s   |
+| Total Blocking Time      | 40 ms  | 50 ms   |
 | Cumulative Layout Shift  | 0      | 0       |
-| Speed Index              | 2.4 s  | 0.6 s   |
+| Speed Index              | 1.9 s  | 0.8 s   |
 
 These are lab results. PageSpeed Insights runs on shared hardware, so scores vary between runs; compare several runs before judging a change. [Run the analysis](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsaasyland.com%2F) for current results.
 

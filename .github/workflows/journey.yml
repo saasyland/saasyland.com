@@ -26,10 +26,38 @@ permissions:
   contents: read
 
 jobs:
+  image:
+    name: Name the Playwright image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            scripts/playwright-image.ts
+          sparse-checkout-cone-mode: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Name the image of the Playwright version in package.json
+        id: image
+        run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"
+
   journey:
     name: Journey on preview
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    container:
+      image: ${{ needs.image.outputs.image }}
+      options: --init --ipc=host --user 1001
+    defaults:
+      run:
+        shell: bash
     environment:
       name: Preview
       deployment: false
@@ -39,19 +67,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install Bun from npm, because setup-bun needs unzip, which the image lacks
+        run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"
       - uses: ./.github/actions/setup
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('node_modules/playwright-core/package.json') }}
-      - name: Wait for cloud-init, remove the Microsoft package source no step uses, and refresh the package index
-        run: |
-          timeout 120 cloud-init status --wait || true
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
-          ls /etc/apt/sources.list.d
-          sudo apt-get update
-      - name: Install Playwright browser
-        run: bunx playwright install --with-deps chromium
       - name: Journey suite
         env:
           POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}

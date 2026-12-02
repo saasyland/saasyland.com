@@ -5,13 +5,11 @@ import * as zod from "zod"
 
 import { VISUAL_BROWSER_VARIABLE, VISUAL_PROJECT } from "../e2e/data/visual.ts"
 import { SERVER_URL } from "../playwright.config.ts"
+import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE, playwrightImage } from "./playwright-image.ts"
 import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts"
 
 const VISUAL_BROWSER = {
-  DISTRIBUTION: "noble",
-  PLATFORM: "linux/amd64",
   PORT: 3000,
-  REGISTRY: "mcr.microsoft.com/playwright",
   USER: "pwuser",
 } as const
 
@@ -24,8 +22,6 @@ const PLAYWRIGHT_PACKAGE = "node_modules/@playwright/test/package.json"
 const packageSchema = zod.object({ version: zod.string().regex(/^\d+\.\d+\.\d+$/u) })
 const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
 
-export const visualBrowserImage = (version: string): string => `${VISUAL_BROWSER.REGISTRY}:v${version}-${VISUAL_BROWSER.DISTRIBUTION}`
-
 const docker = (args: readonly string[]): string => {
   const { status, stdout } = runCommand("docker", args, { capture: true })
   if (status !== 0) {
@@ -36,8 +32,8 @@ const docker = (args: readonly string[]): string => {
 }
 
 const startBrowser = (version: string): string => {
-  const image = visualBrowserImage(version)
-  if (runCommand("docker", ["pull", "--quiet", "--platform", VISUAL_BROWSER.PLATFORM, image]).status !== 0) {
+  const image = playwrightImage(version, PLAYWRIGHT_DISTRIBUTION.VISUAL)
+  if (runCommand("docker", ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image]).status !== 0) {
     throw new Error(`docker could not pull ${image}; start Docker and try again`)
   }
 
@@ -47,7 +43,7 @@ const startBrowser = (version: string): string => {
     "--rm",
     "--init",
     "--platform",
-    VISUAL_BROWSER.PLATFORM,
+    PLAYWRIGHT_IMAGE.PLATFORM,
     "--publish",
     `127.0.0.1::${String(VISUAL_BROWSER.PORT)}`,
     "--user",

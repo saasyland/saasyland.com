@@ -1,0 +1,1 @@
+- Changed: the browser test shards and the journey run in Playwright's own Docker image for the installed version, which already holds the browsers and their system packages, so no job downloads them from Ubuntu's mirrors any more and a slow mirror can no longer hold a shard up until it times out. See [CI/CD](/docs/tooling/ci-cd).

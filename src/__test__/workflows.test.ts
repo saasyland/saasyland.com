@@ -12,6 +12,7 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 
 import { FEATURE_SCENARIO } from "~/scripts/features"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/scripts/github-actions"
+import { PLAYWRIGHT_DISTRIBUTION, PLAYWRIGHT_IMAGE_OUTPUT, declaredPlaywrightImage, playwrightImage } from "~/scripts/playwright-image"
 import { REPORT_MODE } from "~/scripts/report-updates"
 
 const REMOTION_WORKFLOW = ".github/workflows/remotion.yml"
@@ -49,16 +50,24 @@ const REMOTION_SOURCES = "remotion/src/**/*.{ts,tsx}"
 const expression = (body: string): string => `\${{ ${body} }}`
 
 const BROWSER = expression("inputs.browser")
-const TEST_WORKER_ARTIFACT = `name: test-worker-${BROWSER}`
+const TEST_WORKER_ARCHIVE = `test-worker-${BROWSER}.tar.zst`
+const TEST_WORKER_ARTIFACT = `path: ${TEST_WORKER_ARCHIVE}\n          archive: false\n`
 const BLOB_REPORT_ARTIFACT = `name: blob-report-${BROWSER}-${expression("matrix.shard")}`
 const AGGREGATE_CHECK = `name: Build and E2E (${BROWSER})`
 const SHARD_COMMAND = `bunx playwright test e2e/specs --project=${BROWSER} --shard=${expression("matrix.shard")}/${expression("strategy.job-total")}`
 const REQUIRED_CHECK = "name: Format, lint, types, i18n, tests"
 const BUILD_JOB = `Build the test Worker (${BROWSER})`
 const BUILD_STEP = "Upload the test build"
-const BUILD_ARTIFACT = `BUILD_ARTIFACT: test-worker-${BROWSER}`
-const WAIT_FOR_BUILD = 'run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.zip'
-const UNZIP_BUILD = "unzip -q test-worker.zip"
+const BUILD_ARTIFACT = `BUILD_ARTIFACT: ${TEST_WORKER_ARCHIVE}`
+const WAIT_FOR_BUILD = 'run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst'
+const UNPACK_BUILD = "tar --zstd --extract --file test-worker.tar.zst"
+const SETUP_STEP = "- uses: ./.github/actions/setup"
+const NAME_IMAGE = `run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"`
+const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${expression(`steps.image.outputs.${PLAYWRIGHT_IMAGE_OUTPUT}`)}`
+const IMAGE_CONTAINER = `container:\n      image: ${expression(`needs.image.outputs.${PLAYWRIGHT_IMAGE_OUTPUT}`)}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
+const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"`
+const INSTALLED_PLAYWRIGHT = "node_modules/@playwright/test/package.json"
+const BROWSER_PROVISIONING = ["playwright install", "apt-get", "cloud-init", "ms-playwright", "sudo", "unzip -q"]
 const VISUAL_COMMAND = "run: bun run test:visual"
 const ACTIONS_READ = "\n      actions: read\n"
 const JOBS_WITH_ACTIONS_READ = 6
@@ -236,30 +245,30 @@ describe(E2E_WORKFLOW, () => {
     expect(build).toContain("run: bun run db:reset:test")
     expect(build).toContain("run: bun run build:test")
     expect(build).toContain("git tag --list | LC_ALL=C sort > test-worker.tags")
-    expect(build).toContain("tar --zstd --create --file test-worker.tar.zst dist .wrangler/deploy .wrangler/test test-worker.tags")
+    expect(build).toContain(`tar --zstd --create --file ${TEST_WORKER_ARCHIVE} dist .wrangler/deploy .wrangler/test test-worker.tags`)
     expect(build).toContain(TEST_WORKER_ARTIFACT)
     expect(shard).toContain(BUILD_ARTIFACT)
     expect(shard).not.toContain("build:test")
   })
 
-  it("starts the shards beside the build and has each one wait for the build's upload only once its browser is installed", () => {
+  it("starts the shards beside the build and has each one wait for the build's upload only once its toolchain is set up", () => {
     const shard = jobOf(E2E, "shard")
 
-    expect(shard).not.toContain("needs:")
+    expect(shard).toContain("needs: image\n")
     expect(jobOf(E2E, "build")).toContain(`name: ${BUILD_JOB}`)
     expect(jobOf(E2E, "build")).toContain(`- name: ${BUILD_STEP}\n        uses: actions/upload-artifact@`)
     expect(shard).toContain(`BUILD_JOB: ${BUILD_JOB}`)
     expect(shard).toContain(`BUILD_STEP: ${BUILD_STEP}`)
     expect(shard).toContain(WAIT_FOR_BUILD)
-    expect(shard.indexOf("bunx playwright install")).toBeLessThan(shard.indexOf(WAIT_FOR_BUILD))
-    expect(shard.indexOf(WAIT_FOR_BUILD)).toBeLessThan(shard.indexOf(UNZIP_BUILD))
+    expect(shard.indexOf(SETUP_STEP)).toBeLessThan(shard.indexOf(WAIT_FOR_BUILD))
+    expect(shard.indexOf(WAIT_FOR_BUILD)).toBeLessThan(shard.indexOf(UNPACK_BUILD))
   })
 
   it("has the wait download the build itself, so no other step can ask for it before GitHub serves it", () => {
     const shard = jobOf(E2E, "shard")
 
     expect(shard).not.toContain("actions/download-artifact")
-    expect(shard).toContain("rm test-worker.zip test-worker.tar.zst test-worker.tags")
+    expect(shard).toContain("rm test-worker.tar.zst test-worker.tags")
   })
 
   it("gives only the shards and the visual tests actions: read, which the wait needs to read the run's jobs, and every caller grants it", () => {
@@ -304,13 +313,43 @@ describe(E2E_WORKFLOW, () => {
     expect(visual).toContain(BUILD_ARTIFACT)
     expect(visual).toContain(WAIT_FOR_BUILD)
     expect(visual).not.toContain("build:test")
-    expect(visual.indexOf(UNZIP_BUILD)).toBeLessThan(visual.indexOf(VISUAL_COMMAND))
+    expect(visual.indexOf(UNPACK_BUILD)).toBeLessThan(visual.indexOf(VISUAL_COMMAND))
     expect(visual).toContain("name: visual-differences")
   })
 
   it("merges the shards' blob reports into one HTML report when a shard fails", () => {
     expect(jobOf(E2E, "shard")).toContain(BLOB_REPORT_ARTIFACT)
     expect(jobOf(E2E, "report")).toContain("run: bunx playwright merge-reports --reporter html all-blob-reports")
+  })
+})
+
+describe("the jobs that drive a browser", () => {
+  it.each([
+    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}`, workflow: E2E },
+    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}`, workflow: JOURNEY },
+  ])("run $name in the Playwright image of the version in package.json, which a job beside them names", ({ job, workflow }) => {
+    const image = jobOf(workflow, "image")
+
+    expect(image).toContain(NAME_IMAGE)
+    expect(image).toContain(IMAGE_OUTPUT)
+    expect(image).toContain("sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n")
+    expect(job).toContain("needs: image\n")
+    expect(job).toContain(IMAGE_CONTAINER)
+  })
+
+  it.each([
+    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}` },
+    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}` },
+  ])("install no browser and no system package in $name, and Bun from npm before the setup action", ({ job }) => {
+    expect(BROWSER_PROVISIONING.filter((command) => job.includes(command))).toStrictEqual([])
+    expect(job.indexOf(BUN_FROM_NPM)).toBeGreaterThan(0)
+    expect(job.indexOf(BUN_FROM_NPM)).toBeLessThan(job.indexOf(SETUP_STEP))
+  })
+
+  it("use the image of the installed @playwright/test, which package.json pins", () => {
+    const { version } = zod.object({ version: zod.string() }).parse(JSON.parse(readFileSync(INSTALLED_PLAYWRIGHT, "utf8")))
+
+    expect(declaredPlaywrightImage()).toBe(playwrightImage(version, PLAYWRIGHT_DISTRIBUTION.E2E))
   })
 })
 

@@ -54,7 +54,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 
 `lsof` prints nothing when the port is free. If it prints a process, take another port and leave that server alone: stop only the servers you started.
 
-Locally Playwright reuses a server that already answers at the URL and then skips the database reset and the build, so the suite must never reach another worktree's server. `e2e/global-setup.ts` makes sure of it: before the first test it looks up the processes listening on the port with `lsof` and stops the run when one of them runs in another directory than this worktree. A server you started from this worktree passes and is reused as it is, so stop it when the suite should test a fresh build.
+Locally Playwright reuses a server that already answers at the URL and then skips the database reset and the build, so the suite must never reach another worktree's server. `e2e/global-setup.ts` makes sure of it: before the first test it looks up the processes listening on the port with `lsof` and stops the run when one of them runs in another directory than this worktree. A server you started from this worktree passes and is reused as it is, so stop it when the suite should test a fresh build. In CI Playwright never reuses a server and stops when the port is taken, so the configuration runs the global setup only outside CI.
 
 ## Layout
 
@@ -112,7 +112,7 @@ The locales are <RepositoryFact name="visualLocales" /> and the widths <Reposito
 
 ### The same browser on every machine
 
-Fonts render differently on macOS and on Linux, and even between Linux images, so the visual tests never use a browser on the host. `scripts/visual-tests.ts` starts Playwright's browser server in the `<RepositoryFact name="visualBrowserImage" />` Docker image for `linux/amd64`, which Docker Desktop on Apple silicon emulates, passes its address in `PLAYWRIGHT_VISUAL_BROWSER` and runs `playwright test --project=visual`. The tests connect through `connectOptions`, and its `exposeNetwork: "<loopback>"` lets the browser reach the test server on the host's loopback. The image tag follows the installed `@playwright/test`, so `bun run deps:update` moves the browser and the test runner together. A laptop and CI render the same pixels, so baselines taken locally pass in CI. `test:visual` needs Docker running.
+Fonts render differently on macOS and on Linux, and even between Linux images, so the visual tests never use a browser on the host. `scripts/visual-tests.ts` starts Playwright's browser server in the `<RepositoryFact name="visualBrowserImage" />` Docker image for `linux/amd64`, which Docker Desktop on Apple silicon emulates, passes its address in `PLAYWRIGHT_VISUAL_BROWSER` and runs `playwright test --project=visual`. The tests connect through `connectOptions`, and its `exposeNetwork: "<loopback>"` lets the browser reach the test server on the host's loopback. The image tag follows the installed `@playwright/test` through `scripts/playwright-image.ts`, which also names the image the [E2E shards and the journey run in](/docs/tooling/ci-cd), so `bun run deps:update` moves the browser and the test runner together. A laptop and CI render the same pixels, so baselines taken locally pass in CI. `test:visual` needs Docker running.
 
 ### Threshold
 

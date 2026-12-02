@@ -54,7 +54,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 
 ポートが空いていれば、`lsof` は何も出力しません。プロセスが表示されたら別のポートを使い、そのサーバーには手を触れないでください。停止してよいのは、自分で起動したサーバーだけです。
 
-ローカルの Playwright は、URL ですでに応答しているサーバーを再利用し、その場合はデータベースのリセットとビルドを省略します。そのため、スイートが別のワークツリーのサーバーに接続することがあってはなりません。`e2e/global-setup.ts` がこれを保証します。最初のテストの前に、ポートで待ち受けているプロセスを `lsof` で調べ、そのいずれかがこのワークツリー以外のディレクトリで動いていれば実行を停止します。このワークツリーから自分で起動したサーバーは確認を通り、そのまま再利用されます。新しいビルドをテストしたいときは、そのサーバーを停止してください。
+ローカルの Playwright は、URL ですでに応答しているサーバーを再利用し、その場合はデータベースのリセットとビルドを省略します。そのため、スイートが別のワークツリーのサーバーに接続することがあってはなりません。`e2e/global-setup.ts` がこれを保証します。最初のテストの前に、ポートで待ち受けているプロセスを `lsof` で調べ、そのいずれかがこのワークツリー以外のディレクトリで動いていれば実行を停止します。このワークツリーから自分で起動したサーバーは確認を通り、そのまま再利用されます。新しいビルドをテストしたいときは、そのサーバーを停止してください。CI の Playwright はサーバーを再利用せず、ポートが使用中なら停止するので、設定はグローバルセットアップを CI の外でだけ実行します。
 
 ## 構成
 
@@ -112,7 +112,7 @@ bun run test:visual:update
 
 ### どのマシンでも同じブラウザー [#the-same-browser-on-every-machine]
 
-フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグはインストール済みの `@playwright/test` に合わせるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
+フォントの描画は macOS と Linux で違い、Linux のイメージ同士でも違うため、ビジュアルテストは実行するマシンのブラウザーを使いません。`scripts/visual-tests.ts` は Playwright のブラウザーサーバーを `linux/amd64` 向けの Docker イメージ `<RepositoryFact name="visualBrowserImage" />` で起動し（Apple シリコンの Docker Desktop はこれをエミュレートします）、そのアドレスを `PLAYWRIGHT_VISUAL_BROWSER` で渡して `playwright test --project=visual` を実行します。テストは `connectOptions` で接続し、その `exposeNetwork: "<loopback>"` によってブラウザーはマシンのループバック上のテストサーバーに届きます。イメージのタグは `scripts/playwright-image.ts` を通じてインストール済みの `@playwright/test` に合わせます。このスクリプトは [E2E のシャードとジャーニースイートが動くイメージ](/docs/tooling/ci-cd)の名前も決めるので、`bun run deps:update` はブラウザーとテストランナーを一緒に更新します。ノートパソコンと CI は同じピクセルを描くので、ローカルで撮った基準画像は CI でも通ります。`test:visual` には起動中の Docker が必要です。
 
 ### しきい値 [#threshold]
 

@@ -22,8 +22,8 @@ import { type BrowserTest, FLOWS, TITLE_SEPARATOR, listBrowserTests, testLabel }
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
+import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
-import { visualBrowserImage } from "./visual-tests.ts"
 import { readBucketNames } from "./wrangler-config.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
@@ -364,6 +364,7 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
     nodeVersion: readFileSync(".nvmrc", "utf8").trim(),
     playwrightCiRetries: CI_RETRIES,
     playwrightCiWorkers: CI_WORKERS,
+    playwrightImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.E2E),
     playwrightLocalRetries: DEV_RETRIES,
     playwrightLocalWorkers: LOCAL_WORKERS,
     printWidth: fmt.printWidth,
@@ -382,7 +383,7 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
     uiComponents: countFiles("src/presentation/components/shadcn/*.tsx"),
     updatesIssueTitle: ISSUE_TITLE,
     updatesSchedule: readSchedule(UPDATES_WORKFLOW),
-    visualBrowserImage: visualBrowserImage(versionOf("@playwright/test")),
+    visualBrowserImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.VISUAL),
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,
     visualScreenshots: countFiles(VISUAL_SCREENSHOTS),
     vitestShards: readShards(CI_WORKFLOW),

@@ -20,7 +20,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          filter: tree:0
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Create and seed the local D1 database
@@ -82,7 +81,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          filter: tree:0
           persist-credentials: false
       - name: Install Bun from npm, because setup-bun needs unzip, which the image lacks
         run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"

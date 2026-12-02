@@ -43,7 +43,8 @@ const TEST_SHARDS = [1, 2, 3, 4]
 const JOBS_SECTION = "\njobs:\n"
 const TRIGGERS_SECTION = /^on:\n(?<triggers>(?: {2}.+\n| {4}.+\n)+)/mu
 const QUEUED = ["cancel-in-progress: false", "queue: max"]
-const WHOLE_COMMIT_HISTORY = ["fetch-depth: 0", "filter: tree:0"]
+const WHOLE_COMMIT_HISTORY = ["fetch-depth: 0"]
+const PARTIAL_CLONE = "filter:"
 const REMOTION_PATHS = "remotion/**"
 const REMOTION_SOURCES = "remotion/src/**/*.{ts,tsx}"
 
@@ -231,9 +232,10 @@ describe("checkouts that read the changelog", () => {
     { checkouts: checkoutsOf(jobOf(E2E, "shard")), job: `the shards in ${E2E_WORKFLOW}, whose content spec reads the changelog` },
     { checkouts: checkoutsOf(DEPLOY), job: `the build in ${DEPLOY_WORKFLOW}` },
     { checkouts: checkoutsOf(jobOf(MAIN, "release")), job: `the release job in ${MAIN_WORKFLOW}` },
-  ])("fetch every commit without its trees for $job, which dates the changelog entries", ({ checkouts }) => {
+  ])("clone the whole history in one request for $job, which dates the changelog entries", ({ checkouts }) => {
     expect(checkouts).toHaveLength(1)
     expect(checkouts.flat()).toEqual(expect.arrayContaining(WHOLE_COMMIT_HISTORY))
+    expect(checkouts.flat().join("\n")).not.toContain(PARTIAL_CLONE)
   })
 })
 

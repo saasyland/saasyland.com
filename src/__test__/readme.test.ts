@@ -223,8 +223,9 @@ const CLAIMS: readonly Claim[] = [
   },
   {
     name: "the full checkout",
-    pattern: /\(`(?<depth>fetch-depth: 0)` and `(?<filter>filter: tree:0)`\)/gu,
-    value: ({ depth = "", filter = "" }) => WORKFLOWS.some((workflow) => workflow.includes(depth) && workflow.includes(filter)),
+    pattern: /\(`(?<depth>fetch-depth: 0)`, in one request/gu,
+    value: ({ depth = "" }) =>
+      WORKFLOWS.some((workflow) => workflow.includes(depth)) && !WORKFLOWS.some((workflow) => workflow.includes("filter: tree:0")),
   },
   { name: "the local admin", pattern: /Sign in as `(?<email>[^`]+)` and open/gu, value: equals({ email: LOCAL_ADMIN.EMAIL }) },
 ]

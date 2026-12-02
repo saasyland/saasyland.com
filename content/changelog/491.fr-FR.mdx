@@ -1,0 +1,1 @@
+- Corrigé : les checkouts de CI qui datent le journal des modifications clonent tout l’historique en une seule requête, que le checkout relance, au lieu de récupérer leurs fichiers par une seconde requête à laquelle GitHub répondait parfois par une erreur 504, ce qui faisait échouer un shard. Voir [CI/CD](/docs/tooling/ci-cd).

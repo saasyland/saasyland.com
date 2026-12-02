@@ -1,0 +1,1 @@
+- Fixed: the CI checkouts that date the changelog clone the whole history in one request, which the checkout retries, instead of fetching their files in a second request that GitHub sometimes answered with 504, failing a shard. See [CI/CD](/docs/tooling/ci-cd).

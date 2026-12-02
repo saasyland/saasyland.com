@@ -5,6 +5,23 @@ description: "Ce qui a changé dans chaque version de la CLI saasyland, de creat
 
 La CLI `saasyland`, `create-saasyland` et `@saasyland/stack` sont publiés ensemble sous un même numéro de version, et chaque préversion ci-dessous a été publiée sur le tag `beta` de npm, sauf 0.1.0-beta.3. Le [guide de la CLI](/docs/cli) décrit la version actuelle, et le [journal des modifications](/docs/project/changelog) liste les changements de ce site.
 
+## 0.1.0-beta.7
+
+### saasyland
+
+- Dans Safari, une page d’un nouveau projet ne reste plus blanche quand le visiteur quitte la page précédente pendant qu’elle charge encore : le projet corrige `@tanstack/react-start-client` et `@tanstack/router-core`, si bien qu’une page que Safari a déjà quittée ne peut plus toucher aux données de la page qui l’a remplacée.
+- Un visiteur qui quitte une page au moment où arrivent ses derniers fichiers n’y est plus renvoyé : seul un `pageshow` venu du cache de navigation arrière/avant compte comme un visiteur qui reste.
+- Avec `--arch split`, `bun run check` se termine aussi par `bun run check:types`, qui vérifie les types de l’application web, de l’API et de `packages/contract`, tests navigateur compris, chacun dans son propre environnement.
+- Un nouveau projet sans connexion retrouve deux tests navigateur : la page d’erreur quand le code d’une page manque encore après un rechargement, et les pages de l’en-tête qui se chargent dès que la page d’accueil est inactive.
+
+### create-saasyland
+
+- Les mêmes changements que `saasyland` : la correction pour Safari et la vérification des types des projets séparés.
+
+### @saasyland/stack
+
+Aucun changement dans cette version.
+
 ## 0.1.0-beta.6
 
 ### saasyland

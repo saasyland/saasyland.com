@@ -5,6 +5,23 @@ description: "saasyland CLI、create-saasyland、@saasyland/stack の各リリ�
 
 CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョン番号でまとめてリリースされ、以下のプレリリースは 0.1.0-beta.3 を除いてすべて npm の `beta` タグで公開されました。現在のリリースは [CLI ガイド](/docs/cli)で、このウェブサイトの変更点は[変更履歴](/docs/project/changelog)で説明しています。
 
+## 0.1.0-beta.7
+
+### saasyland
+
+- Safari で、前のページの読み込み中に訪問者がそのページを離れても、新しいプロジェクトのページが真っ白なままにならなくなりました。プロジェクトは `@tanstack/react-start-client` と `@tanstack/router-core` にパッチを当て、Safari がすでに離れたページが、それに代わって表示されたページのデータに触れないようにします。
+- ページの最後のファイルが届いた瞬間にそのページを離れた訪問者が、そのページに戻されなくなりました。訪問者がとどまったとみなすのは、バックフォワードキャッシュからの `pageshow` だけです。
+- `--arch split` でも `bun run check` の最後に `bun run check:types` が実行され、Web アプリ、API、`packages/contract` の型を、ブラウザのテストも含めてそれぞれ自身の環境でチェックします。
+- ログインのない新しいプロジェクトに、2 つのブラウザのテストが戻りました。再読み込み後もページのコードが見つからないときのエラーページと、ホームページがアイドルになると読み込まれるヘッダーのページです。
+
+### create-saasyland
+
+- `saasyland` と同じ変更です。Safari の修正と、分割プロジェクトの型チェックです。
+
+### @saasyland/stack
+
+このリリースでの変更はありません。
+
 ## 0.1.0-beta.6
 
 ### saasyland

@@ -82,11 +82,17 @@ export const CORE_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "sitemap",
     outcome:
-      "The sitemap index names the pages' sitemap and every sitemap a feature serves, the pages' sitemap lists every indexable prerendered page, and every address in them answers 200 without a redirect",
+      "The sitemap index names the pages' sitemap, dated by its newest page, and every sitemap a feature serves, the pages' sitemap lists every indexable prerendered page with the day its content last changed, and every address in them answers 200 without a redirect",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML" },
       { spec: "seo.spec.ts", title: "the sitemap lists every prerendered page that allows indexing and nothing else" },
+      {
+        spec: "seo.spec.ts",
+        title:
+          "every page of the sitemap carries the day its content last changed, and the index dates the pages' sitemap by the newest of them",
+      },
+      { spec: "content-seo.spec.ts", title: "the sitemap dates every published blog post in every locale by its last update" },
       {
         spec: "seo.spec.ts",
         title: "every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results",

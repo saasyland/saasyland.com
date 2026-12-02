@@ -20,6 +20,7 @@ const git = (cwd: string, args: readonly string[], env: Readonly<Record<string, 
 
 export interface GitRepository {
   readonly cloneShallow: () => string
+  readonly cloneWithoutTrees: () => string
   readonly commit: (subject: string, committedAt: string) => string
   readonly path: string
   readonly tag: (name: string) => void
@@ -29,10 +30,12 @@ export interface GitRepository {
 export const createGitRepository = (): GitRepository => {
   const path = mkdtempSync(join(tmpdir(), "changelog-"))
   const clone = `${path}-shallow`
+  const treeless = `${path}-treeless`
 
   onTestFinished(() => {
-    rmSync(path, { force: true, recursive: true })
-    rmSync(clone, { force: true, recursive: true })
+    for (const directory of [path, clone, treeless]) {
+      rmSync(directory, { force: true, recursive: true })
+    }
   })
   git(path, ["init", "--quiet", "--initial-branch=main"])
 
@@ -41,6 +44,12 @@ export const createGitRepository = (): GitRepository => {
       git(tmpdir(), ["clone", "--quiet", "--depth=1", `file://${path}`, clone])
 
       return clone
+    },
+    cloneWithoutTrees: () => {
+      git(path, ["config", "uploadpack.allowFilter", "true"])
+      git(tmpdir(), ["clone", "--quiet", "--filter=tree:0", "--no-checkout", `file://${path}`, treeless])
+
+      return treeless
     },
     commit: (subject, committedAt) => {
       git(path, ["add", "--all"])

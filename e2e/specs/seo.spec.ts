@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 
@@ -25,6 +26,7 @@ import {
   SOCIAL_IMAGE,
   toOpenGraphLocale,
 } from "../../src/lib/seo"
+import { MILLISECONDS_PER_SECOND } from "../../src/lib/duration"
 import { SITEMAP_CONTENT_TYPE, isIndexable, listedPages } from "../../src/lib/sitemap"
 import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
@@ -106,6 +108,32 @@ test("the sitemap lists every prerendered page that allows indexing and nothing 
   expect(listed.toSorted()).toStrictEqual(expected.toSorted())
   expect(listed).toContain(`${APP_URL}${ROUTES.HOME}`)
   expect(listed.filter((url) => unindexed.has(url))).toStrictEqual([])
+})
+
+const DATED_ENTRY = /<(?<kind>url|sitemap)>\s*<loc>(?<url>[^<]+)<\/loc>\s*(?:<lastmod>(?<lastmod>[^<]+)<\/lastmod>)?/gu
+const W3C_DATE = /^\d{4}-\d{2}-\d{2}$/u
+
+const readDates = async (request: Requester, path: string): Promise<Map<string, string | undefined>> =>
+  new Map(
+    Array.from((await (await request.get(path)).text()).matchAll(DATED_ENTRY), ({ groups }) => [groups?.["url"] ?? "", groups?.["lastmod"]]),
+  )
+
+const builtCommitDay = (): string => {
+  const seconds = execFileSync("git", ["show", "--no-patch", "--format=%ct", "HEAD"], { encoding: "utf8" }).trim()
+
+  return new Date(Number(seconds) * MILLISECONDS_PER_SECOND).toISOString().slice(0, "YYYY-MM-DD".length)
+}
+
+test("every page of the sitemap carries the day its content last changed, and the index dates the pages' sitemap by the newest of them", async ({
+  request,
+}) => {
+  const pages = await readDates(request, PAGES_SITEMAP_PATH)
+  const days = [...pages.values()].map((day) => day ?? "")
+  const lastCommit = builtCommitDay()
+
+  expect(pages.size).toBeGreaterThan(0)
+  expect(days.filter((day) => !W3C_DATE.test(day) || day > lastCommit)).toStrictEqual([])
+  expect((await readDates(request, SITEMAP_PATH)).get(`${APP_URL}${PAGES_SITEMAP_PATH}`)).toBe(days.toSorted().at(-1))
 })
 
 const URL_ENTRY = /<url>(?<entry>[\s\S]*?)<\/url>/gu

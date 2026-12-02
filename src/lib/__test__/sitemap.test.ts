@@ -4,9 +4,19 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ROBOTS } from "~/src/lib/seo"
-import { type SitemapPage, buildSitemap, buildSitemapIndex, isIndexable, listedPages, localizedSitemapPages } from "~/src/lib/sitemap"
+import {
+  type SitemapPage,
+  buildSitemap,
+  buildSitemapIndex,
+  isIndexable,
+  listedPages,
+  localizedSitemapPages,
+  newestModified,
+} from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
+
+const MODIFIED = "2026-11-17T09:30:00.000Z"
 
 const page = (path: string, robots?: string) => ({
   alternates: [
@@ -14,6 +24,7 @@ const page = (path: string, robots?: string) => ({
     { href: `${APP_URL}${path}`, hreflang: "x-default" },
   ],
   canonical: `${APP_URL}${path}`,
+  modified: MODIFIED,
   robots,
 })
 
@@ -47,18 +58,20 @@ describe("listedPages", () => {
 })
 
 describe("buildSitemap", () => {
-  it("lists every page once, sorted, with its language alternates", () => {
+  it("lists every page once, sorted, with the day it last changed and its language alternates", () => {
     expect(buildSitemap([page("/docs"), page("/")])).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
         "  <url>",
         `    <loc>${APP_URL}/</loc>`,
+        "    <lastmod>2026-11-17</lastmod>",
         `    <xhtml:link rel="alternate" hreflang="en-US" href="${APP_URL}/"/>`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${APP_URL}/"/>`,
         "  </url>",
         "  <url>",
         `    <loc>${APP_URL}/docs</loc>`,
+        "    <lastmod>2026-11-17</lastmod>",
         `    <xhtml:link rel="alternate" hreflang="en-US" href="${APP_URL}/docs"/>`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${APP_URL}/docs"/>`,
         "  </url>",
@@ -68,17 +81,12 @@ describe("buildSitemap", () => {
     )
   })
 
-  it("dates a page that names its last modification and leaves the others undated", () => {
-    const sitemap = buildSitemap([{ ...page("/blog/post"), modified: "2026-11-17T00:00:00.000Z" }, page("/docs")])
+  it("dates every page by the UTC day of its own last change", () => {
+    const sitemap = buildSitemap([{ ...page("/blog/post"), modified: "2026-11-20T23:59:59.000Z" }, page("/docs")])
 
-    expect(sitemap).toContain(
-      [
-        `    <loc>${APP_URL}/blog/post</loc>`,
-        "    <lastmod>2026-11-17</lastmod>",
-        `    <xhtml:link rel="alternate" hreflang="en-US" href="${APP_URL}/blog/post"/>`,
-      ].join("\n"),
-    )
-    expect(sitemap.match(/<lastmod>/gu)).toHaveLength(1)
+    expect(sitemap).toContain(`    <loc>${APP_URL}/blog/post</loc>\n    <lastmod>2026-11-20</lastmod>`)
+    expect(sitemap).toContain(`    <loc>${APP_URL}/docs</loc>\n    <lastmod>2026-11-17</lastmod>`)
+    expect(sitemap.match(/<lastmod>/gu)).toHaveLength(2)
   })
 
   it("escapes the characters XML reserves", () => {
@@ -144,14 +152,22 @@ describe("localizedSitemapPages", () => {
   })
 })
 
+describe("newestModified", () => {
+  it("names the latest change of the pages, and nothing for no pages", () => {
+    expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toBe("2026-11-20T10:00:00.000Z")
+    expect(newestModified([])).toBeUndefined()
+  })
+})
+
 describe("buildSitemapIndex", () => {
-  it("names each sitemap by its escaped address", () => {
-    expect(buildSitemapIndex([`${APP_URL}/sitemap-pages.xml`, `${APP_URL}/a&b.xml`])).toBe(
+  it("names each sitemap by its escaped address, with the day it last changed when that is known", () => {
+    expect(buildSitemapIndex([{ location: `${APP_URL}/sitemap-pages.xml`, modified: MODIFIED }, { location: `${APP_URL}/a&b.xml` }])).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         "  <sitemap>",
         `    <loc>${APP_URL}/sitemap-pages.xml</loc>`,
+        "    <lastmod>2026-11-17</lastmod>",
         "  </sitemap>",
         "  <sitemap>",
         `    <loc>${APP_URL}/a&amp;b.xml</loc>`,

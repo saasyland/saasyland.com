@@ -1,0 +1,4 @@
+{
+  "openSource": "Open Source unter der MIT-Lizenz",
+  "stars": "{count, plural, one {# Stern auf GitHub} other {# Sterne auf GitHub}}"
+}

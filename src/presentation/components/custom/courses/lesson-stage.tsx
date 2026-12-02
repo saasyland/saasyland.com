@@ -37,6 +37,7 @@ export const LessonStage = ({ course, lesson, number, viewer }: LessonStageProps
         className="absolute inset-0 -z-20 size-full scale-110 opacity-40 blur-md"
         course={course}
         isDecorative
+        isPriority
         sizes={BACKDROP_SIZES}
       />
       <span aria-hidden className="absolute inset-0 -z-10 bg-radial from-background/50 to-background/95 to-75%" />

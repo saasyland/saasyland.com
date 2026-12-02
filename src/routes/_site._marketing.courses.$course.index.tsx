@@ -78,7 +78,7 @@ const CoursePage = (): JSX.Element => {
         type="application/ld+json"
       />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38rem] overflow-hidden mask-b-from-20% opacity-40">
-        <CourseCover className="size-full scale-110 blur-3xl" course={data.course} isDecorative sizes="10vw" />
+        <CourseCover className="size-full scale-110 blur-3xl" course={data.course} isDecorative isPriority sizes="10vw" />
       </div>
       <div className="mx-auto grid w-full max-w-site px-6 pt-16 pb-24 md:px-10 md:pt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_0.75rem_23rem] lg:grid-rows-[auto_1fr] lg:gap-x-10 xl:gap-x-14">
         <header className="min-w-0 lg:col-start-1 lg:row-start-1">

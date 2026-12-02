@@ -52,7 +52,7 @@ export default defineConfig({
   },
   forbidOnly: isCI,
   fullyParallel: true,
-  globalSetup: "./e2e/global-setup.ts",
+  ...(isCI ? {} : { globalSetup: "./e2e/global-setup.ts" }),
   projects: [
     { name: "chromium", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", testIgnore: VISUAL_SPECS, use: { ...devices["Desktop Safari"] } },

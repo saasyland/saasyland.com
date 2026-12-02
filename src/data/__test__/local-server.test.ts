@@ -58,7 +58,21 @@ describe("browser suite port", () => {
     await expect(import("~/playwright.config")).rejects.toThrow(`The test build does not trust ${host}.`)
   })
 
-  it("checks the server on that port before the first test", () => {
-    expect(playwrightConfig.globalSetup).toBe("./e2e/global-setup.ts")
+  it("checks the server on that port before the first test when Playwright may reuse it, outside CI", async () => {
+    vi.stubEnv("CI", "")
+
+    const { default: config } = await import("~/playwright.config")
+
+    expect(config.webServer).toHaveProperty("reuseExistingServer", true)
+    expect(config.globalSetup).toBe("./e2e/global-setup.ts")
+  })
+
+  it("leaves the check out in CI, where Playwright never reuses a server", async () => {
+    vi.stubEnv("CI", "true")
+
+    const { default: config } = await import("~/playwright.config")
+
+    expect(config.webServer).toHaveProperty("reuseExistingServer", false)
+    expect(config.globalSetup).toBeUndefined()
   })
 })

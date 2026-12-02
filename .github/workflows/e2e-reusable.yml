@@ -30,20 +30,47 @@ jobs:
       - name: Pack the build, the seeded test state and the release tags the build read
         run: |
           git tag --list | LC_ALL=C sort > test-worker.tags
-          tar --zstd --create --file test-worker.tar.zst dist .wrangler/deploy .wrangler/test test-worker.tags
+          tar --zstd --create --file test-worker-${{ inputs.browser }}.tar.zst dist .wrangler/deploy .wrangler/test test-worker.tags
       - name: Upload the test build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-worker-${{ inputs.browser }}
-          path: test-worker.tar.zst
-          compression-level: 0
+          path: test-worker-${{ inputs.browser }}.tar.zst
+          archive: false
           retention-days: 1
           if-no-files-found: error
 
+  image:
+    name: Name the Playwright image (${{ inputs.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            scripts/playwright-image.ts
+          sparse-checkout-cone-mode: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Name the image of the Playwright version in package.json
+        id: image
+        run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"
+
   shard:
     name: E2E shard ${{ matrix.shard }} of ${{ strategy.job-total }} (${{ inputs.browser }})
+    needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    container:
+      image: ${{ needs.image.outputs.image }}
+      options: --init --ipc=host --user 1001
+    defaults:
+      run:
+        shell: bash
     permissions:
       actions: read
       contents: read
@@ -57,33 +84,22 @@ jobs:
           fetch-depth: 0
           filter: tree:0
           persist-credentials: false
+      - name: Install Bun from npm, because setup-bun needs unzip, which the image lacks
+        run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"
       - uses: ./.github/actions/setup
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ inputs.browser }}-${{ hashFiles('node_modules/playwright-core/package.json') }}
-      - name: Wait for cloud-init, remove the Microsoft package source no step uses, and refresh the package index
-        run: |
-          timeout 120 cloud-init status --wait || true
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
-          ls /etc/apt/sources.list.d
-          sudo apt-get update
-      - name: Install Playwright browser
-        run: bunx playwright install --with-deps ${{ inputs.browser }}
       - name: Wait for the test build and download it
         timeout-minutes: 16
         env:
           BUILD_JOB: Build the test Worker (${{ inputs.browser }})
           BUILD_STEP: Upload the test build
-          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}
+          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}.tar.zst
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.zip
+        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst
       - name: Unpack the build and keep only the release tags it read
         run: |
-          unzip -q test-worker.zip
           tar --zstd --extract --file test-worker.tar.zst
           git tag --list | LC_ALL=C sort | comm -13 test-worker.tags - | xargs --no-run-if-empty git tag --delete
-          rm test-worker.zip test-worker.tar.zst test-worker.tags
+          rm test-worker.tar.zst test-worker.tags
       - name: E2E suite
         run: bunx playwright test e2e/specs --project=${{ inputs.browser }} --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -112,14 +128,13 @@ jobs:
         env:
           BUILD_JOB: Build the test Worker (${{ inputs.browser }})
           BUILD_STEP: Upload the test build
-          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}
+          BUILD_ARTIFACT: test-worker-${{ inputs.browser }}.tar.zst
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.zip
+        run: bun scripts/download-artifact.ts "$BUILD_JOB" "$BUILD_STEP" "$BUILD_ARTIFACT" test-worker.tar.zst
       - name: Unpack the build
         run: |
-          unzip -q test-worker.zip
           tar --zstd --extract --file test-worker.tar.zst
-          rm test-worker.zip test-worker.tar.zst test-worker.tags
+          rm test-worker.tar.zst test-worker.tags
       - name: Compare the screenshots with the approved baselines
         run: bun run test:visual
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

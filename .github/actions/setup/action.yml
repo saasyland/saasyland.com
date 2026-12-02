@@ -11,6 +11,7 @@ runs:
       with:
         node-version-file: .nvmrc
         cache: true
+        cache-toolchain: true
         run-install: false
     - name: Install dependencies
       shell: bash

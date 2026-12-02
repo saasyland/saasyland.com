@@ -485,8 +485,9 @@ describe(JOURNEY_WORKFLOW, () => {
 })
 
 describe(SETUP_ACTION, () => {
-  it("restores the dependency cache once, through setup-vp", () => {
+  it("restores the dependency cache and the toolchain once, through setup-vp", () => {
     expect(SETUP).toContain("cache: true")
+    expect(SETUP).toContain("cache-toolchain: true")
     expect(SETUP).not.toContain("actions/cache")
   })
 })

@@ -1,0 +1,2 @@
+- Corretto: i checkout di CI che datano il changelog clonano tutta la cronologia in una sola richiesta, che il checkout ripete, invece di scaricare i loro file con una seconda richiesta a cui GitHub a volte rispondeva con un 504, facendo fallire uno shard. Vedi [CI/CD](/docs/tooling/ci-cd).
+- Corretto: gli shard dei test nel browser e i test visivi partono solo quando la build di test è finita, quindi non occupano più runner mentre la aspettano, e una build che ha atteso a lungo un runner non fa più fallire ogni shard per l’attesa. Vedi [CI/CD](/docs/tooling/ci-cd).

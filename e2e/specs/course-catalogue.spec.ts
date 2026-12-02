@@ -8,7 +8,15 @@ import { VIDEO_FILES } from "../../src/modules/video/video.constants"
 import { ROUTES } from "../../src/routes"
 import { TEST_VIDEO } from "../data/videos"
 import { expect, test } from "../fixtures/auth"
-import { createCourse, deleteCourse, moveCourseToTop, saveCourseMove, signInAsAdmin } from "../fixtures/course-admin"
+import {
+  courseRow,
+  createCourse,
+  deleteCourse,
+  moveCourseToTop,
+  openCatalogueOrder,
+  saveCourseMove,
+  signInAsAdmin,
+} from "../fixtures/course-admin"
 import { gridMessages, gridOf } from "../fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
@@ -19,8 +27,6 @@ const DRAG_STEPS = 10
 const COVER_FILE = join(TEST_VIDEO.fixture, VIDEO_FILES.POSTER)
 
 const COVER_SOURCE = new RegExp(`^${COURSE_COVER_PATH_PREFIX}/[\\da-f-]{36}/[\\da-f-]{36}(?:-\\d+)?\\.webp$`, "u")
-
-const courseRow = (page: Page, slug: string): Locator => page.getByRole("row").filter({ hasText: slug })
 
 const showcaseOf = async (visitor: Page): Promise<Locator> => {
   await visitor.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -57,8 +63,7 @@ test("an administrator orders the catalogue by dragging a course and with the ke
   const isAbove = async (upper: { readonly slug: string }, lower: { readonly slug: string }): Promise<boolean> =>
     (await rowIndex(upper)) < (await rowIndex(lower))
   const openCatalogue = async (): Promise<void> => {
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await openCatalogueOrder(page, appPage)
     await appPage.waitForHydration(handleOf(second))
   }
 
@@ -119,8 +124,7 @@ test("a course created and renamed in the admin reaches the landing page and the
   const editor = page.url()
 
   try {
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await openCatalogueOrder(page, appPage)
     await moveCourseToTop(appPage, courseRow(page, slug))
 
     await landingShows(title)
@@ -172,8 +176,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     expect(served.headers()["content-type"]).toBe(COURSE_COVER_STORED_TYPES.webp)
     expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
 
-    await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await openCatalogueOrder(page, appPage)
     await moveCourseToTop(appPage, courseRow(page, slug))
 
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

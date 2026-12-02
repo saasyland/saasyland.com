@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 
 import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
+import { MAX_PAGE_SIZE } from "../../src/modules/_core/utils/pagination"
 import { expect } from "./test"
 
 export { gridMessages }
@@ -48,6 +49,12 @@ export const resetLayout = async (grid: Locator): Promise<void> => {
 }
 
 export const filteredEmpty = (grid: Locator): Locator => grid.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })
+
+export const showLargestPage = async (grid: Locator): Promise<void> => {
+  await grid.getByRole("button", { name: new RegExp(gridMessages.pagination.rowsPerPage, "u") }).click()
+  await grid.page().getByRole("option", { exact: true, name: String(MAX_PAGE_SIZE) }).click()
+  await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
+}
 
 export const chooseRowAction = async (row: Locator, menu: RegExp | string, item: string): Promise<void> => {
   await row.getByRole("button", { exact: true, name: menu }).click()

@@ -18,6 +18,7 @@ import {
   removeFilter,
   resetLayout,
 } from "../fixtures/data-grid"
+import { findCourse } from "../fixtures/course-admin"
 import { dragOnto } from "../fixtures/drag"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
@@ -97,9 +98,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   expect((await playlist).status()).toBe(200)
   await visitor.close()
 
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const row = page.getByRole("row").filter({ hasText: slug })
+  const row = await findCourse(page, appPage, slug)
   const menu = "Actions for Shipping the first release"
   const opened = page.waitForEvent("popup")
   await chooseRowAction(row, menu, coursesMessages.actions.view)
@@ -113,12 +112,10 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   await chooseRowAction(row, menu, coursesMessages.actions.edit)
   await expect(page.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
 
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await chooseRowAction(row, menu, coursesMessages.actions.delete)
+  await chooseRowAction(await findCourse(page, appPage, slug), menu, coursesMessages.actions.delete)
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
   await expect(page.getByText("“Shipping the first release” was deleted")).toBeVisible()
-  await expect(page.getByRole("row").filter({ hasText: slug })).toHaveCount(0)
+  await expect(row).toHaveCount(0)
 })
 
 test("an administrator translates a course from one language control and visitors read it in their language", async ({ appPage, authPage, page }) => {
@@ -155,11 +152,10 @@ test("an administrator translates a course from one language control and visitor
   await page.goto(`/de-DE/courses/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page.getByRole("heading", { level: 1, name: "Die erste Version" })).toBeVisible()
 
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await chooseRowAction(page.getByRole("row").filter({ hasText: slug }), "Actions for Shipping the first release", "Delete")
+  const row = await findCourse(page, appPage, slug)
+  await chooseRowAction(row, "Actions for Shipping the first release", "Delete")
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-  await expect(page.getByRole("row").filter({ hasText: slug })).toHaveCount(0)
+  await expect(row).toHaveCount(0)
 })
 
 test("an administrator writes a lesson, swaps its video and adds materials that visitors download", async ({
@@ -253,11 +249,10 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
   expect((await playlist).status()).toBe(200)
   await visitor.close()
 
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await chooseRowAction(page.getByRole("row").filter({ hasText: slug }), "Actions for Materials and recordings", "Delete")
+  const row = await findCourse(page, appPage, slug)
+  await chooseRowAction(row, "Actions for Materials and recordings", "Delete")
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-  await expect(page.getByRole("row").filter({ hasText: slug })).toHaveCount(0)
+  await expect(row).toHaveCount(0)
   expect((await page.request.get(download ?? "")).status()).toBe(404)
 })
 

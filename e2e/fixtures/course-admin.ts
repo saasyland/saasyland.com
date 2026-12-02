@@ -5,7 +5,7 @@ import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
 import type { AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
-import { chooseRowAction, gridMessages } from "./data-grid"
+import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "./data-grid"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "./server-functions"
 import { expect } from "./test"
 
@@ -97,10 +97,30 @@ export const addLesson = async (
   return dialog
 }
 
-export const deleteCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
+export const courseGrid = (page: Page): Locator => gridOf(page, coursesMessages.title)
+
+export const courseRow = (page: Page, slug: string): Locator => courseGrid(page).getByRole("row").filter({ hasText: slug })
+
+export const findCourse = async (page: Page, appPage: BasePage, slug: string): Promise<Locator> => {
   await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  const row = page.getByRole("row").filter({ hasText: slug })
+  const grid = courseGrid(page)
+  await grid.getByRole("searchbox", { name: coursesMessages.table.search }).fill(slug)
+  await expect(grid.locator("tbody tr")).toHaveCount(1)
+  const row = courseRow(page, slug)
+  await expect(row).toBeVisible()
+
+  return row
+}
+
+export const openCatalogueOrder = async (page: Page, appPage: BasePage): Promise<void> => {
+  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await showLargestPage(courseGrid(page))
+}
+
+export const deleteCourse = async (page: Page, appPage: BasePage, { slug }: Pick<DraftCourse, "slug">): Promise<void> => {
+  const row = await findCourse(page, appPage, slug)
   await chooseRowAction(row, /^Actions for /u, coursesMessages.actions.delete)
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
   await expect(row).toHaveCount(0)

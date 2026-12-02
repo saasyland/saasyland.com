@@ -1,0 +1,1 @@
+- 変更: React Aria の読み込みで、ハイドレーションの途中にブラウザがページのスタイルを再計算させられることはなくなりました。`patches/react-aria@3.53.1.patch` は画面上のキーボードの追跡が最初のフレームの後にビューポートを測るようにし、デスクトップのランディングページの Total Blocking Time を約 30 ms 減らしました。パッチが適用され続けるよう、`react-aria-components` は 1.22.1 に固定しています。[依存関係](/docs/conventions/dependencies)を参照してください。

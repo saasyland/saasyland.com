@@ -118,7 +118,7 @@ The row actions column is <RepositoryFact name="dataGridActionsSize" /> pixels w
 
 With `onReorder`, the grid starts with a narrow column of handles, after the checkboxes when the grid has them. A handle is a muted grip:
 
-- **Dragging.** A row dragged by its handle moves through the others as the pointer passes over them, and dropping it saves its new place. Escape, or a drop outside the rows, puts it back.
+- **Dragging.** A row dragged by its handle moves through the others as the pointer passes over them, and dropping it saves its new place. The drag keeps its own record of the row and of the place the pointer chose, so a drop saves that place even when the browser fires the drag faster than React draws the rows. Escape, or a drop outside the rows, puts it back.
 - **Keyboard.** On a focused handle the up and down arrows move the row one place. A move past the first or last row of the page opens the page the row moves onto and focuses its handle there.
 - **Saving.** `onReorder` gets the row and how many places it moved, negative toward the top, so the server moves it from wherever it is in the stored order by then, across pages too, and a row that another administrator added or deleted elsewhere in the meantime does not change where it lands. The new order shows at once and stays while moves are saved, one after the other, until the refreshed rows arrive; when the promise `onReorder` returns rejects, the rows go back. `/admin/courses` passes `moveCourse` with a mutation `scope`, so moves are saved in the order they were made.
 - **When it is off.** While the rows are sorted, filtered or searched a row's place on screen is not its place in the stored order, so the handles are disabled.

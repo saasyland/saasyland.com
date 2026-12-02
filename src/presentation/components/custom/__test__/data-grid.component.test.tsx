@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -379,6 +379,38 @@ describe("data grid row order", () => {
     expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
     expect(bodyRows()[2]).not.toHaveClass("opacity-40")
     expect(matchedText(announced())).toBe("Moved to position 3 of 3.")
+  })
+
+  it("saves a drop when the browser fires the whole drag before React draws the rows it moved", () => {
+    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    renderGrid({ onReorder })
+    const last = bodyRows()[2] ?? document.body
+
+    act(() => {
+      fireEvent.dragStart(dragSourceOf(0), transfer("move"))
+      expect(fireEvent.dragEnter(last, transfer("none"))).toBe(false)
+      fireEvent.dragEnd(dragSourceOf(0), transfer("move"))
+    })
+
+    expect(onReorder).toHaveBeenCalledWith({ offset: 2, row: PEOPLE[0] })
+    expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
+  })
+
+  it("places the row by the rows on screen when the browser enters the same rows again before React draws the move", () => {
+    const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
+    renderGrid({ onReorder })
+    const [first, second] = bodyRows()
+
+    act(() => {
+      fireEvent.dragStart(dragSourceOf(2), transfer("move"))
+      for (const row of [second, second, first, first]) {
+        fireEvent.dragEnter(row ?? document.body, transfer("none"))
+      }
+      fireEvent.dragEnd(dragSourceOf(2), transfer("move"))
+    })
+
+    expect(onReorder).toHaveBeenCalledWith({ offset: -2, row: PEOPLE[2] })
+    expect(columnTexts("Name")).toStrictEqual(["Alan", "Ada", "Grace"])
   })
 
   it("puts a row back when the drag is cancelled and saves nothing for a row dropped where it was", () => {

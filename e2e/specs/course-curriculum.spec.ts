@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { expect, test } from "../fixtures/auth"
+import { findCourse } from "../fixtures/course-admin"
 import { chooseRowAction } from "../fixtures/data-grid"
 import { dragOnto } from "../fixtures/drag"
 import type { AuthPage } from "../pages"
@@ -101,9 +102,8 @@ test("an administrator orders chapters and lessons by dragging them, a lesson in
   await expect(neighbours.getByRole("link", { name: /Monitor/u })).toBeVisible()
   await visitor.close()
 
-  await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  await chooseRowAction(page.getByRole("row").filter({ hasText: slug }), `Actions for ${COURSE_TITLE}`, "Delete")
+  const row = await findCourse(page, appPage, slug)
+  await chooseRowAction(row, `Actions for ${COURSE_TITLE}`, "Delete")
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete course" }).click()
-  await expect(page.getByRole("row").filter({ hasText: slug })).toHaveCount(0)
+  await expect(row).toHaveCount(0)
 })

@@ -1,4 +1,4 @@
-import { type ComponentType, type JSX, type ReactNode, useMemo, useState } from "react"
+import { type ComponentType, type JSX, type ReactNode, useMemo, useRef, useState } from "react"
 
 import { type QueryClient, type UseQueryOptions, keepPreviousData, skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -101,6 +101,7 @@ export interface DataGridProps<TData extends DataGridRow> {
 export interface DataGridRowDrag<TData> {
   readonly dragged: TData | undefined
   readonly focused: string | undefined
+  readonly isDragging: () => boolean
   readonly isEnabled: boolean
   readonly onDragEnd: (row: TData, from: number, isDropped: boolean) => void
   readonly onDragOver: (row: TData) => void
@@ -430,6 +431,8 @@ const useRowDrag = <TData extends DataGridRow>({
   readonly table: ReactTable<DataGridFeatures, TData>
 }): DataGridRowDrag<TData> => {
   const t = useTranslations("components.custom.data-grid.rows")
+  const draggedRow = useRef<TData>(undefined)
+  const draggedRows = useRef<readonly TData[]>(NO_ROWS)
   const { pageIndex, pageSize } = table.state.pagination
   const total = table.getRowCount()
   const start = pageIndex * pageSize
@@ -450,26 +453,32 @@ const useRowDrag = <TData extends DataGridRow>({
   return {
     dragged: order.dragged,
     focused: order.focused,
+    isDragging: () => draggedRow.current !== undefined,
     isEnabled,
     onDragEnd: (row, from, isDropped) => {
+      const rows = draggedRows.current
+      draggedRow.current = undefined
       order.setDragged(undefined)
       if (!isDropped) {
-        order.place(moveRow(order.rows, row, from + firstRow))
+        order.place(moveRow(rows, row, from + firstRow))
         return
       }
-      const index = order.rows.indexOf(row) - firstRow
+      const index = rows.indexOf(row) - firstRow
       if (index !== from) {
         persist(row, start + index + FIRST_POSITION, index - from)
       }
     },
     onDragOver: (row) => {
-      const { dragged } = order
+      const dragged = draggedRow.current
       if (dragged === undefined || dragged === row) {
         return
       }
-      order.place(moveRow(order.rows, dragged, order.rows.indexOf(row)))
+      draggedRows.current = moveRow(draggedRows.current, dragged, order.rows.indexOf(row))
+      order.place(draggedRows.current)
     },
     onDragStart: (row) => {
+      draggedRow.current = row
+      draggedRows.current = order.rows
       order.setDragged(row)
     },
     onFocused: () => {

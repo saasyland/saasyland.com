@@ -153,7 +153,7 @@
     "lucide-react": "^1.77.0",
     "motion": "14.14.0",
     "react": "19.3.1",
-    "react-aria-components": "^1.22.1",
+    "react-aria-components": "1.22.1",
     "react-dom": "19.3.1",
     "react-email": "^6.11.16",
     "react-resizable-panels": "^4.24.1",
@@ -223,7 +223,8 @@
     "better-auth@1.7.27": "patches/better-auth@1.7.27.patch",
     "playwright-core@1.65.1": "patches/playwright-core@1.65.1.patch",
     "fumadocs-core@16.19.7": "patches/fumadocs-core@16.19.7.patch",
-    "@tanstack/react-start-client@1.168.45": "patches/@tanstack%2Freact-start-client@1.168.45.patch"
+    "@tanstack/react-start-client@1.168.45": "patches/@tanstack%2Freact-start-client@1.168.45.patch",
+    "react-aria@3.53.1": "patches/react-aria@3.53.1.patch"
   },
   "trustedDependencies": [
     "sharp"

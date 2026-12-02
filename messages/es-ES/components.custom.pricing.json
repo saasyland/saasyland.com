@@ -4,7 +4,8 @@
   "machines": "La CLI en {limit, plural, one {# dispositivo} other {# dispositivos}} a la vez",
   "status": {
     "available": "Disponible ya",
-    "arriving": "En camino"
+    "arriving": "En camino",
+    "planned": "Previsto"
   },
   "regional": {
     "offer": "¿Compras desde <region></region>? Activa un <percent></percent> de descuento con el precio regional.",

@@ -32,6 +32,7 @@
     },
     "generates": "{generation, select, available {Hoy <command></command> escribe todas las opciones que puedes elegir.} other {La primera versión con generación de proyectos escribe todas las opciones que puedes elegir.}}",
     "coming": "Llega en una versión posterior.",
+    "arriving": "{option} con {answers}: en camino.",
     "shared": "y {option}",
     "choicesLabel": "Cada respuesta reescribe los flags. Copia el comando cuando coincida con tu arquitectura.",
     "reuse": {

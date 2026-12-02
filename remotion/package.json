@@ -13,7 +13,7 @@
   "dependencies": {
     "@remotion/cli": "4.0.545",
     "@remotion/google-fonts": "4.0.545",
-    "@saasyland/stack": "0.1.0-beta.5",
+    "@saasyland/stack": "0.1.0-beta.6",
     "lucide-react": "1.77.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

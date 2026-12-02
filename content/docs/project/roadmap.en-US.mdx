@@ -7,45 +7,42 @@ Apart from the launch, nothing on this page has a date. Each list is in build or
 
 ## Currently working on
 
-- The next beta of the CLI, which adds billing with Polar and email with Plunk, both already built, and corrects its READMEs and release documentation. Billing with Polar generates a checkout for any product, webhooks that copy orders and subscriptions, the customer portal and the billing pages, from the billing this site runs on. The configurator and the tables below read the published release, so they show both options as arriving until it is out.
-- Billing with Stripe, and self-hosting with Docker, in the CLI.
-- Publishing the next beta to npm as 0.1.0-beta.6, with its [release notes](/docs/cli/releases).
+- In the CLI, the combinations of options that the table below lists under _Not yet with_.
 - The launch on 9 December 2026.
 
 ## Next
 
-- The options that follow, in the order of the list below: Prisma, the split architecture, the realtime extra, MongoDB, then the subscription course extra.
+- The options that follow, in the order of the list below: MongoDB, then the subscription course extra.
 
-## CLI: every option in the configurator
+## CLI: what it generates
 
-The [configurator](/#cli) shows every option and extra of the CLI's stack package, and the CLI will generate all of them. Two more are planned and join the configurator with a release of that package: MongoDB and the realtime extra. An option is enabled in the configurator, and accepted by `init`, only when a project generated with it installs, type-checks, passes its tests at <RepositoryFact name="coverageThreshold" />% coverage, builds and starts, in CI, on every change that can reach it. Until then the configurator shows it disabled and `init` refuses it with exit code <RepositoryFact name="cliExitNotAvailable" />, before any licence check.
+**Available now** means that `init` generates the option today with every other available answer except those under _Not yet with_, which arrive in a later release; **Arriving** marks an option the CLI builds next, and **Planned** one that follows in the order below. An answer under _Not applicable with_ never goes with the option, because that stack cannot run, so the [configurator](/#cli) disables both kinds of combination and `init` refuses them with exit code <RepositoryFact name="cliExitNotAvailable" />, before any licence check.
+
+### Stacks tested on every change and every night
+
+CI generates each of these stacks, on every pull request whose change can reach it or every night, and installs it, checks it, runs its tests at <RepositoryFact name="coverageThreshold" />% coverage, builds and starts it and runs its browser tests; together they hold every pair of available answers. A stack that lists every answer is the one `init --yes` generates, and the others list only the answers they change.
+
+<RepositoryTable columns={["Stack", "Answers"]} grouped name="cliTestedStacks" />
+
+### Every option
 
 The CLI does not ask about languages: whatever the other answers, every generated project has locale routing, the translation checks and its built-in screens in <RepositoryFact name="languages" /> languages.
 
-<RepositoryTable columns={["Question", "Option", "Status"]} name="cliOptions" />
-
-<RepositoryTable columns={["Extra", "Status"]} name="cliExtras" />
-
-Some answers depend on others. The API question applies only to the split and microservices architectures, and some runtimes and providers do not run on every deployment target, such as the Bun runtime on Cloudflare Workers. The configurator disables a combination the target cannot run.
+<RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />
 
 The options arrive in this order:
 
-1. Billing with Polar, with a checkout for any product, the copies of orders and subscriptions, the customer portal and the billing pages; and email with Plunk. Both are built and ship in the next beta (Currently working on).
-2. Billing with Stripe (Currently working on).
-3. Your own server with Docker: a production image that runs as a non-root user, has a health check and keeps every secret out of its layers, a Compose setup with the database and a TLS proxy, the image built and scanned in CI, and guides for upgrades and backups (Currently working on).
-4. Prisma, first on Cloudflare D1 and then on each database as it arrives.
-5. The split architecture: a monorepo with the web app, a Hono API and a shared contract, from which oRPC serves typed calls to the web app and a REST API with its OpenAPI description.
-6. Realtime, as an extra: streaming from the server to the browser on every runtime, two-way WebSockets, with Durable Objects on Cloudflare Workers and Hono's WebSocket helpers on Node and Bun, and a live demo of both in the generated admin console.
-7. MongoDB, which the configurator never pairs with Drizzle, because Drizzle does not support it.
-8. The subscription course extra, with courses in the generated admin console. It needs billing.
-9. Leaving email out, and leaving content out. Without email, sign-in needs a flow that sends no mail; without content, the coding conventions that a generated project's agent instructions point to must live outside the docs.
-10. Postgres with Neon, Supabase or your own server; Turso; a local SQLite file.
-11. Deploying to Vercel; the Bun and Deno runtimes.
-12. An Elysia API, then microservices.
-13. Next.js and React Router on React.
-14. Solid with SolidStart and TanStack Start, Vue with Nuxt, Svelte with SvelteKit, and Angular with Analog and Angular SSR.
-15. Multi-tenancy, once organizations and roles are in the application.
-16. The store with sample products, the visual page builder and the visual post editor, each after the application ships the feature it generates.
+1. The combinations under _Not yet with_.
+2. MongoDB, which the configurator never pairs with Drizzle, because Drizzle does not support it.
+3. The subscription course extra, with courses in the generated admin console. It needs billing.
+4. Leaving email out, and leaving content out. Without email, sign-in needs a flow that sends no mail; without content, the coding conventions that a generated project's agent instructions point to must live outside the docs.
+5. Postgres with Neon, Supabase or your own server, and Turso.
+6. Deploying to Vercel; the Bun and Deno runtimes.
+7. An Elysia API, then microservices.
+8. Next.js and React Router on React.
+9. Solid with SolidStart and TanStack Start, Vue with Nuxt, Svelte with SvelteKit, and Angular with Analog and Angular SSR.
+10. Multi-tenancy, once organizations and roles are in the application.
+11. The store with sample products, the visual page builder and the visual post editor, each after the application ships the feature it generates.
 
 ### Commands and releases
 
@@ -127,7 +124,7 @@ Flows whose feature is still to build:
 
 Partial today:
 
-- A generated project's admin console has the dashboard, users and settings. Leaving sign-in out leaves the admin console out too.
+- A generated project's admin console has the dashboard, users and settings, and with billing the products, orders and customers. Leaving sign-in out leaves the admin console out too.
 - Refunds show on the order page; issuing one happens in Polar's dashboard.
 - Moving to a lower tier is done by email.
 - Lesson videos are encoded after the upload on a machine with FFmpeg, and captions are added from the command line.

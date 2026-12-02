@@ -13,7 +13,7 @@ import { PPP_COOKIE, PPP_DECLINED, PPP_KEYS, PPP_PERCENT, regionalPrice } from "
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { TIER_PRICES } from "~/src/data/license"
-import { FEATURE_STATUS, FEATURE_STATUSES, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
@@ -29,7 +29,7 @@ import {
   localizedUrl,
   toStructuredDataHtml,
 } from "~/src/lib/seo"
-import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
+import { TIER_FEATURE_VALUES, tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 
@@ -119,7 +119,7 @@ const TierFeatures = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element =>
 
   return (
     <div className="mt-7 space-y-6 border-t border-border pt-7">
-      {FEATURE_STATUSES.map((status) => (
+      {tierFeatureStatuses(tier).map((status) => (
         <div key={status}>
           <p className="text-label text-muted-foreground uppercase" id={`${id}-${status}`}>
             {t(`status.${status}`)}

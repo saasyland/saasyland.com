@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Nenhum"
-    }
+    },
+    "note": "Um provedor de cobrança exige login, porque cada pedido e cada assinatura pertencem a uma conta."
   },
   "content": {
     "label": "Conteúdo",
@@ -126,8 +127,9 @@
       "commerce": "Loja com produtos de demonstração",
       "courses": "Curso por assinatura",
       "page-builder": "Construtor visual de páginas",
-      "post-editor": "Editor visual de posts"
+      "post-editor": "Editor visual de posts",
+      "realtime": "Tempo real"
     },
-    "note": "Uma loja e um curso por assinatura precisam de um provedor de cobrança. O editor visual de posts precisa de conteúdo MDX."
+    "note": "Uma loja e um curso por assinatura precisam de um provedor de cobrança. O editor visual de posts precisa de conteúdo MDX, e o tempo real, de login."
   }
 }

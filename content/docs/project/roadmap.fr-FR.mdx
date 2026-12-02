@@ -8,45 +8,42 @@ Hormis le lancement, rien sur cette page n’a de date. Chaque liste suit l’or
 
 ## En cours
 
-- La prochaine bêta de la CLI, avec la facturation avec Polar et l’e-mail avec Plunk, déjà construits tous les deux, ainsi que des README et une documentation de version corrigés. La facturation avec Polar génère le paiement de n’importe quel produit, des webhooks qui copient les commandes et les abonnements, le portail client et les pages de facturation, à partir de la facturation sur laquelle tourne ce site. Le configurateur et les tableaux ci-dessous lisent la version publiée : ils affichent donc ces deux options comme « À venir » jusqu’à sa sortie.
-- La facturation avec Stripe, et l’auto-hébergement avec Docker, dans la CLI.
-- La publication de la prochaine bêta sur npm en version 0.1.0-beta.6, avec ses [notes de version](/docs/cli/releases).
+- Dans la CLI, les combinaisons d’options que le tableau ci-dessous indique sous _Pas encore avec_.
 - Le lancement du 9 décembre 2026.
 
 ## Ensuite
 
-- Les options qui suivent, dans l’ordre de la liste ci-dessous : Prisma, l’architecture API séparée, l’extra Temps réel, MongoDB, puis l’extra Cours par abonnement.
+- Les options qui suivent, dans l’ordre de la liste ci-dessous : MongoDB, puis l’extra Cours par abonnement.
 
-## CLI : chaque option du configurateur
+## CLI : ce qu’elle génère
 
-Le [configurateur](/#cli) affiche chaque option et chaque extra du paquet de stack de la CLI, et la CLI les générera tous. Deux autres sont prévus et rejoindront le configurateur avec une version de ce paquet : MongoDB et l’extra Temps réel. Une option n’est activée dans le configurateur, et acceptée par `init`, que lorsqu’un projet généré avec elle s’installe, passe la vérification des types, réussit ses tests à <RepositoryFact name="coverageThreshold" /> % de couverture, se construit et démarre, en CI, à chaque modification susceptible de l’atteindre. D’ici là, le configurateur l’affiche désactivée et `init` la refuse avec le code de sortie <RepositoryFact name="cliExitNotAvailable" />, avant toute vérification de licence.
+**Disponible maintenant** signifie que `init` génère l’option dès aujourd’hui avec toute autre réponse disponible, sauf celles sous _Pas encore avec_, qui arrivent dans une version ultérieure ; **À venir** désigne une option que la CLI construit ensuite, et **Prévu** une option qui suit dans l’ordre ci-dessous. Une réponse sous _Non applicable avec_ ne va jamais avec l’option, car cette stack ne peut pas tourner : le [configurateur](/#cli) désactive donc les deux types de combinaison, et `init` les refuse avec le code de sortie <RepositoryFact name="cliExitNotAvailable" />, avant toute vérification de licence.
+
+### Stacks testées à chaque modification et chaque nuit
+
+La CI génère chacune de ces stacks à chaque pull request dont la modification peut l’atteindre, ou chaque nuit, puis l’installe, la vérifie, exécute ses tests à <RepositoryFact name="coverageThreshold" /> % de couverture, la construit, la démarre et exécute ses tests dans le navigateur ; ensemble, elles contiennent chaque paire de réponses disponibles. La stack qui affiche toutes les réponses est celle que génère `init --yes`, et les autres n’affichent que les réponses qu’elles changent.
+
+<RepositoryTable columns={["Stack", "Réponses"]} grouped name="cliTestedStacks" />
+
+### Toutes les options
 
 La CLI ne pose aucune question sur les langues : quelles que soient les autres réponses, chaque projet généré a le routage par langue, les vérifications des traductions et ses écrans intégrés en <RepositoryFact name="languages" /> langues.
 
-<RepositoryTable columns={["Question", "Option", "Statut"]} name="cliOptions" />
-
-<RepositoryTable columns={["Extra", "Statut"]} name="cliExtras" />
-
-Certaines réponses dépendent d’autres. La question de l’API ne concerne que les architectures API séparée et microservices, et certains environnements d’exécution et fournisseurs ne tournent pas sur toutes les cibles de déploiement, comme l’environnement d’exécution Bun sur Cloudflare Workers. Le configurateur désactive toute combinaison que la cible ne peut pas exécuter.
+<RepositoryTable columns={["Option", "Statut", "Pas encore avec", "Non applicable avec"]} grouped name="cliOptions" stacked />
 
 Les options arrivent dans cet ordre :
 
-1. La facturation avec Polar, avec le paiement de n’importe quel produit, les copies des commandes et des abonnements, le portail client et les pages de facturation ; et l’e-mail avec Plunk. Les deux sont construits et sortent avec la prochaine bêta (En cours).
-2. La facturation avec Stripe (En cours).
-3. Votre propre serveur avec Docker : une image de production qui tourne avec un utilisateur non root, dispose d’un contrôle de santé et ne garde aucun secret dans ses couches, une configuration Compose avec la base de données et un proxy TLS, l’image construite et analysée en CI, et des guides pour les mises à niveau et les sauvegardes (En cours).
-4. Prisma, d’abord sur Cloudflare D1, puis sur chaque base de données à mesure qu’elle arrive.
-5. L’architecture API séparée : un monorepo avec l’application web, une API Hono et un contrat partagé, à partir duquel oRPC sert des appels typés à l’application web et une API REST avec sa description OpenAPI.
-6. Le temps réel, en extra : le streaming du serveur vers le navigateur sur chaque environnement d’exécution, les WebSockets bidirectionnels, avec les Durable Objects sur Cloudflare Workers et les utilitaires WebSocket de Hono sur Node et Bun, et une démo en direct des deux dans la console d’administration générée.
-7. MongoDB, que le configurateur n’associe jamais à Drizzle, parce que Drizzle ne le prend pas en charge.
-8. L’extra Cours par abonnement, avec les cours dans la console d’administration générée. Il a besoin de la facturation.
-9. Se passer de l’e-mail, et se passer du contenu. Sans e-mail, la connexion a besoin d’un parcours qui n’envoie aucun message ; sans contenu, les conventions de code vers lesquelles renvoient les instructions pour agents d’un projet généré doivent se trouver en dehors de la documentation.
-10. Postgres avec Neon, Supabase ou votre propre serveur ; Turso ; un fichier SQLite local.
-11. Le déploiement sur Vercel ; les environnements d’exécution Bun et Deno.
-12. Une API Elysia, puis les microservices.
-13. Next.js et React Router sur React.
-14. Solid avec SolidStart et TanStack Start, Vue avec Nuxt, Svelte avec SvelteKit, et Angular avec Analog et Angular SSR.
-15. L’option Multitenant, une fois que les organisations et les rôles seront dans l’application.
-16. La boutique avec des produits d’exemple, le constructeur de pages visuel et l’éditeur visuel de publication, chacun après que l’application aura livré la fonctionnalité qu’il génère.
+1. Les combinaisons sous _Pas encore avec_.
+2. MongoDB, que le configurateur n’associe jamais à Drizzle, parce que Drizzle ne le prend pas en charge.
+3. L’extra Cours par abonnement, avec les cours dans la console d’administration générée. Il a besoin de la facturation.
+4. Se passer de l’e-mail, et se passer du contenu. Sans e-mail, la connexion a besoin d’un parcours qui n’envoie aucun message ; sans contenu, les conventions de code vers lesquelles renvoient les instructions pour agents d’un projet généré doivent se trouver en dehors de la documentation.
+5. Postgres avec Neon, Supabase ou votre propre serveur ; Turso.
+6. Le déploiement sur Vercel ; les environnements d’exécution Bun et Deno.
+7. Une API Elysia, puis les microservices.
+8. Next.js et React Router sur React.
+9. Solid avec SolidStart et TanStack Start, Vue avec Nuxt, Svelte avec SvelteKit, et Angular avec Analog et Angular SSR.
+10. L’option Multitenant, une fois que les organisations et les rôles seront dans l’application.
+11. La boutique avec des produits d’exemple, le constructeur de pages visuel et l’éditeur visuel de publication, chacun après que l’application aura livré la fonctionnalité qu’il génère.
 
 ### Commandes et versions
 
@@ -128,7 +125,7 @@ Parcours dont la fonctionnalité reste à construire :
 
 Partiel aujourd’hui :
 
-- La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres. Sans connexion, la console d’administration disparaît aussi.
+- La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres, et avec la facturation, les produits, les commandes et les clients. Sans connexion, la console d’administration disparaît aussi.
 - Les remboursements s’affichent sur la page de la commande ; on les émet depuis le tableau de bord de Polar.
 - Le passage à une offre inférieure se fait par e-mail.
 - Les vidéos des leçons sont encodées après le téléversement sur une machine équipée de FFmpeg, et les sous-titres s’ajoutent en ligne de commande.

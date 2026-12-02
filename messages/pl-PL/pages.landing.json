@@ -32,6 +32,7 @@
     },
     "generates": "{generation, select, available {Już dziś <command></command> generuje każdą opcję, którą możesz wybrać.} other {Pierwsze wydanie z generowaniem projektów obsłuży każdą opcję, którą możesz wybrać.}}",
     "coming": "Pojawi się w jednym z kolejnych wydań.",
+    "arriving": "W przygotowaniu: {option} razem z opcją {answers}.",
     "shared": "oraz {option}",
     "choicesLabel": "Każda odpowiedź zmienia flagi. Skopiuj polecenie, gdy pasuje do Twojej architektury.",
     "reuse": {

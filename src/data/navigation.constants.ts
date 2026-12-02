@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react"
 export const FEATURE_STATUS = {
   ARRIVING: "arriving",
   AVAILABLE: "available",
+  PLANNED: "planned",
 } as const
 
 export const FEATURE_STATUSES = [FEATURE_STATUS.AVAILABLE, FEATURE_STATUS.ARRIVING] as const

@@ -1,0 +1,7 @@
+{
+  "answer": "{question}：{option}",
+  "schedules": {
+    "pull-requests": "プルリクエストごと",
+    "nightly": "毎晩"
+  }
+}

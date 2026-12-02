@@ -1,0 +1,7 @@
+{
+  "answer": "{question}: {option}",
+  "schedules": {
+    "pull-requests": "На кожному pull request",
+    "nightly": "Щоночі"
+  }
+}

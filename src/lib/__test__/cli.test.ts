@@ -1,29 +1,44 @@
 import {
   ARCHITECTURE,
   AUTH,
+  BILLING,
+  CHOICE,
   CHOICE_GROUP,
   CONTENT,
   DATABASE,
   DEPLOYMENT,
   EMAIL,
+  EXTRA,
   FRAMEWORK,
   LIBRARY,
-  NONE,
   ORM,
   PROVIDER,
   RUNTIME,
+  STACK_CHOICES,
+  STACK_EXTRAS,
+  type Stack,
   TENANCY,
 } from "@saasyland/stack"
+import { TESTED_STACK, TESTED_STACKS } from "@saasyland/stack/cli"
 import { expect, it } from "vite-plus/test"
 
-import { CLI_COMMAND, CLI_PACKAGE_SPEC, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER } from "~/src/data/cli"
+import { CLI_ARRIVING_OPTIONS, CLI_COMMAND, CLI_PACKAGE_SPEC, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER } from "~/src/data/cli"
+import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
-import { cliCommand, resolveCliAnswers } from "~/src/lib/cli"
+import {
+  cliAnswersOf,
+  cliArrivingWith,
+  cliCommand,
+  cliOptionStatus,
+  cliTestedAnswers,
+  cliUnavailableWith,
+  resolveCliAnswers,
+} from "~/src/lib/cli"
 
 const INIT_YES_ANSWERS = {
   architecture: ARCHITECTURE.MONOLITH,
   auth: AUTH.BETTER_AUTH,
-  billing: NONE,
+  billing: BILLING.POLAR,
   content: CONTENT.MDX,
   database: DATABASE.SQLITE,
   deployment: DEPLOYMENT.CLOUDFLARE,
@@ -35,6 +50,23 @@ const INIT_YES_ANSWERS = {
   provider: PROVIDER.D1,
   runtime: RUNTIME.NODE,
   tenancy: TENANCY.SINGLE,
+}
+
+const SPLIT: Stack["answer"] = [CHOICE.ARCHITECTURE, ARCHITECTURE.SPLIT]
+
+const OPTIONS: readonly (readonly [string, Stack["option"]])[] = [
+  ...STACK_CHOICES.flatMap((choice) => choice.options.map((option): readonly [string, Stack["option"]] => [choice.id, option])),
+  ...STACK_EXTRAS.map((extra): readonly [string, Stack["option"]] => [CHOICE_GROUP.EXTRAS, extra]),
+]
+
+const optionOf = (choiceId: string, optionId: string): Stack["option"] => {
+  const found = OPTIONS.find(([questionId, option]) => questionId === choiceId && option.id === optionId)
+
+  if (found === undefined) {
+    throw new Error(`${choiceId} has no option ${optionId}`)
+  }
+
+  return found[1]
 }
 
 it("runs each command with npx from the release channel of the CLI", () => {
@@ -49,4 +81,45 @@ it("opens on the answers init --yes resolves, and re-resolves only the answers a
     deployment: DEPLOYMENT.VERCEL,
     provider: PROVIDER.NEON,
   })
+})
+
+it("lists the answers of a stack in the order of the questions, its extras last", () => {
+  expect(
+    cliAnswersOf({ [CHOICE.EMAIL]: EMAIL.PLUNK, [CHOICE.ARCHITECTURE]: ARCHITECTURE.SPLIT, [CHOICE_GROUP.EXTRAS]: [EXTRA.REALTIME] }),
+  ).toStrictEqual([SPLIT, [CHOICE.EMAIL, EMAIL.PLUNK], [CHOICE_GROUP.EXTRAS, EXTRA.REALTIME]])
+  expect(cliAnswersOf({})).toStrictEqual([])
+})
+
+it("marks an option the templates generate as available, one the CLI builds next as arriving, and every other one as planned", () => {
+  expect(cliOptionStatus(SPLIT)).toBe(FEATURE_STATUS.AVAILABLE)
+  expect(cliOptionStatus([CHOICE_GROUP.EXTRAS, EXTRA.REALTIME])).toBe(FEATURE_STATUS.AVAILABLE)
+  expect(CLI_ARRIVING_OPTIONS.map((answer) => cliOptionStatus(answer))).toStrictEqual(
+    CLI_ARRIVING_OPTIONS.map(() => FEATURE_STATUS.ARRIVING),
+  )
+  expect(cliOptionStatus([CHOICE.FRAMEWORK, FRAMEWORK.NEXT])).toBe(FEATURE_STATUS.PLANNED)
+})
+
+it("names the answers an option is not generated with yet, from the arriving rules of the templates", () => {
+  expect(cliArrivingWith([CHOICE.ORM, ORM.PRISMA])).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
+  expect(cliArrivingWith([CHOICE.DEPLOYMENT, DEPLOYMENT.SELF])).toStrictEqual([[CHOICE.ORM, ORM.PRISMA]])
+  expect(cliArrivingWith([CHOICE.BILLING, BILLING.POLAR])).toStrictEqual([])
+})
+
+it("names the answers that rule an option out, from its unavailableWhen rule", () => {
+  expect(cliUnavailableWith(optionOf(CHOICE.PROVIDER, PROVIDER.D1))).toStrictEqual([[CHOICE.DEPLOYMENT, DEPLOYMENT.SELF]])
+  expect(cliUnavailableWith(optionOf(CHOICE_GROUP.EXTRAS, EXTRA.REALTIME))).toStrictEqual([[CHOICE.AUTH, AUTH.NONE]])
+  expect(cliUnavailableWith(optionOf(CHOICE.ORM, ORM.PRISMA))).toStrictEqual([])
+})
+
+it("lists every answer of the stack init --yes generates, and only the changed answers of every other tested stack", () => {
+  expect(cliTestedAnswers(TESTED_STACKS[TESTED_STACK.WEBSITE].answers)).toStrictEqual(cliAnswersOf(INIT_YES_ANSWERS))
+  expect(cliTestedAnswers(TESTED_STACKS[TESTED_STACK.SELF_HOSTED].answers)).toStrictEqual([
+    [CHOICE.DEPLOYMENT, DEPLOYMENT.SELF],
+    [CHOICE.PROVIDER, PROVIDER.FILE],
+    [CHOICE_GROUP.EXTRAS, EXTRA.REALTIME],
+  ])
+  expect(cliTestedAnswers(TESTED_STACKS[TESTED_STACK.NO_AUTH].answers)).toStrictEqual([
+    [CHOICE.AUTH, AUTH.NONE],
+    [CHOICE.BILLING, BILLING.NONE],
+  ])
 })

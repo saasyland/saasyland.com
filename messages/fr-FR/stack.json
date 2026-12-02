@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Aucun"
-    }
+    },
+    "note": "Un prestataire de facturation exige la connexion, car chaque commande et chaque abonnement appartiennent à un compte."
   },
   "content": {
     "label": "Contenu",
@@ -126,8 +127,9 @@
       "commerce": "Boutique avec produits de démonstration",
       "courses": "Cours par abonnement",
       "page-builder": "Constructeur de pages visuel",
-      "post-editor": "Éditeur visuel de publication"
+      "post-editor": "Éditeur visuel de publication",
+      "realtime": "Temps réel"
     },
-    "note": "Une boutique et un cours par abonnement ont besoin d’un prestataire de facturation. L’éditeur visuel de publication a besoin de contenu MDX."
+    "note": "Une boutique et un cours par abonnement ont besoin d’un prestataire de facturation. L’éditeur visuel de publication a besoin de contenu MDX, et le temps réel, de la connexion."
   }
 }

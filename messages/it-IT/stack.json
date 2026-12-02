@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Nessuno"
-    }
+    },
+    "note": "Un fornitore di fatturazione richiede l’accesso, perché ogni ordine e ogni abbonamento appartengono a un account."
   },
   "content": {
     "label": "Contenuto",
@@ -126,8 +127,9 @@
       "commerce": "Negozio con prodotti in prova",
       "courses": "Corso in abbonamento",
       "page-builder": "Costruttore visivo di pagine",
-      "post-editor": "Editor visuale per i contenuti"
+      "post-editor": "Editor visuale per i contenuti",
+      "realtime": "Tempo reale"
     },
-    "note": "Un negozio e un corso in abbonamento richiedono un fornitore di fatturazione. L’editor visuale per i contenuti richiede contenuti MDX."
+    "note": "Un negozio e un corso in abbonamento richiedono un fornitore di fatturazione. L’editor visuale per i contenuti richiede contenuti MDX, il tempo reale l’accesso."
   }
 }

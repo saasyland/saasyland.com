@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Keine"
-    }
+    },
+    "note": "Ein Abrechnungsanbieter setzt die Anmeldung voraus, denn jede Bestellung und jedes Abonnement gehört zu einem Konto."
   },
   "content": {
     "label": "Inhalt",
@@ -126,8 +127,9 @@
       "commerce": "Geschäft mit Beispielprodukten",
       "courses": "Abonnementkurs",
       "page-builder": "Visueller Seitenaufbau",
-      "post-editor": "Visueller Editor für Beiträge"
+      "post-editor": "Visueller Editor für Beiträge",
+      "realtime": "Echtzeit"
     },
-    "note": "Ein Shop und ein Abonnementkurs brauchen einen Abrechnungsanbieter. Der visuelle Editor für Beiträge braucht MDX-Inhalte."
+    "note": "Ein Shop und ein Abonnementkurs brauchen einen Abrechnungsanbieter. Der visuelle Editor für Beiträge braucht MDX-Inhalte, Echtzeit die Anmeldung."
   }
 }

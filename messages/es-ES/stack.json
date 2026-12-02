@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "Ninguno"
-    }
+    },
+    "note": "Un proveedor de facturación necesita inicio de sesión, porque cada pedido y cada suscripción pertenecen a una cuenta."
   },
   "content": {
     "label": "Contenido",
@@ -126,8 +127,9 @@
       "commerce": "Tienda con productos de muestra",
       "courses": "Curso de suscripción",
       "page-builder": "Constructor visual de páginas",
-      "post-editor": "Editor visual de publicaciones"
+      "post-editor": "Editor visual de publicaciones",
+      "realtime": "Tiempo real"
     },
-    "note": "Una tienda y un curso por suscripción necesitan un proveedor de facturación. El editor visual de publicaciones necesita contenido MDX."
+    "note": "Una tienda y un curso por suscripción necesitan un proveedor de facturación. El editor visual de publicaciones necesita contenido MDX, y el tiempo real, inicio de sesión."
   }
 }

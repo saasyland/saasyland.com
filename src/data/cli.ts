@@ -1,4 +1,4 @@
-import type { Stack } from "@saasyland/stack"
+import { CHOICE_GROUP, EXTRA, type Stack } from "@saasyland/stack"
 import { CLI_NAME, TEMPLATE_SUPPORT } from "@saasyland/stack/cli"
 
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
@@ -61,3 +61,5 @@ export const CLI_GENERATION_VALUES: { readonly generation: FeatureStatus; readon
 }
 
 export const CLI_TEMPLATE_SUPPORT: Stack["support"] = TEMPLATE_SUPPORT
+
+export const CLI_ARRIVING_OPTIONS: readonly Stack["answer"][] = [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]]

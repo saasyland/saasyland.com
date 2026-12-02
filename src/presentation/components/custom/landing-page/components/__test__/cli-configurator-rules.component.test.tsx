@@ -23,6 +23,7 @@ vi.mock(import("~/src/data/cli"), async (importOriginal) => {
   return {
     ...actual,
     CLI_TEMPLATE_SUPPORT: {
+      arriving: [],
       choices: {
         ...actual.CLI_TEMPLATE_SUPPORT.choices,
         ...Object.fromEntries(stack.STACK_CHOICES.map((choice) => [choice.id, choice.options.map((option) => option.id)])),

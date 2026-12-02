@@ -30,7 +30,7 @@ const INIT_YES_ANSWERS = [
   { label: choices.tenancy.label, option: choices.tenancy.options.single },
   { label: choices.auth.label, option: choices.auth.options["better-auth"] },
   { label: choices.email.label, option: choices.email.options.resend },
-  { label: choices.billing.label, option: choices.billing.options.none },
+  { label: choices.billing.label, option: choices.billing.options.polar },
   { label: choices.content.label, option: choices.content.options.mdx },
 ]
 
@@ -47,6 +47,12 @@ const COMING_OPTIONS = STACK_CHOICES.flatMap((choice) => {
 })
 
 const EXTRA_NAMES: Readonly<Record<string, string>> = choices.extras.options
+
+const GENERATED_EXTRAS: readonly string[] = CLI_TEMPLATE_SUPPORT.extras
+
+const COMING_EXTRAS = STACK_EXTRAS.filter(({ id }) => !GENERATED_EXTRAS.includes(id)).map(({ id }) => EXTRA_NAMES[id])
+
+const arriving = (option: string, answers: string): string => english.cli.arriving.replace("{option}", option).replace("{answers}", answers)
 
 const isComing = (description: string): boolean => description.startsWith(coming)
 
@@ -92,7 +98,7 @@ describe("CLI configurator", () => {
     }
     expect(within(question(choices.api.label)).queryByRole("radio", { checked: true })).not.toBeInTheDocument()
     expect(command()).toMatch(/--library react.+--framework tanstack/u)
-    expect(command()).toContain("--no-billing")
+    expect(command()).toContain("--billing polar")
     for (const { flag } of COMING_OPTIONS) {
       expect(command()).not.toContain(flag)
     }
@@ -111,7 +117,7 @@ describe("CLI configurator", () => {
       expect(option).not.toBeChecked()
     }
     const comingExtras = screen.getAllByRole("button", { description: isComing })
-    expect(comingExtras.map((option) => option.textContent)).toStrictEqual(STACK_EXTRAS.map(({ id }) => EXTRA_NAMES[id]))
+    expect(comingExtras.map((option) => option.textContent)).toStrictEqual(COMING_EXTRAS)
     for (const option of comingExtras) {
       expect(option).toBeDisabled()
       expect(option).toHaveAttribute("aria-pressed", "false")
@@ -128,8 +134,9 @@ describe("CLI configurator", () => {
     expect(answer(choices.runtime.label, choices.runtime.options.deno)).toHaveAccessibleDescription(`${coming} ${choices.runtime.note}`)
     for (const option of within(question(choices.api.label)).getAllByRole("radio")) {
       expect(option).toBeDisabled()
-      expect(option).toHaveAccessibleDescription(`${coming} ${choices.api.note}`)
     }
+    expect(answer(choices.api.label, choices.api.options.hono)).toHaveAccessibleDescription(choices.api.note)
+    expect(answer(choices.api.label, choices.api.options.elysia)).toHaveAccessibleDescription(`${coming} ${choices.api.note}`)
     expect(screen.getByText(choices.api.note)).toBeVisible()
     expect(command()).not.toContain("--api")
   })
@@ -139,11 +146,11 @@ describe("CLI configurator", () => {
     const before = command()
 
     await user.click(answer(choices.framework.label, choices.framework.options.next))
-    await user.click(answer(choices.billing.label, choices.billing.options.polar))
+    await user.click(answer(choices.deployment.label, choices.deployment.options.vercel))
     await user.click(extra(choices.extras.options.commerce))
 
     expect(answer(choices.framework.label, choices.framework.options.tanstack)).toBeChecked()
-    expect(answer(choices.billing.label, choices.billing.options.none)).toBeChecked()
+    expect(answer(choices.deployment.label, choices.deployment.options.cloudflare)).toBeChecked()
     expect(extra(choices.extras.options.commerce)).toHaveAttribute("aria-pressed", "false")
     expect(command()).toBe(before)
   })
@@ -202,9 +209,50 @@ describe("CLI configurator", () => {
     await user.click(screen.getByRole("button", { name: english.cli.copy }))
     const copied = await navigator.clipboard.readText()
     expect(copied).toContain(`${PACKAGE_MANAGER.PNPM.exec} ${SCAFFOLD_TARGET}`)
-    expect(copied).toContain("--no-billing")
+    expect(copied).toContain("--billing polar")
     expect(copied).not.toContain("--with")
     expect(screen.getByText(PACKAGE_MANAGER.PNPM.dev)).toBeVisible()
+  })
+})
+
+describe("CLI configurator arriving combinations", () => {
+  it("names under each question the answers an option is not generated with yet, before any of them is chosen", () => {
+    renderConfigurator()
+
+    expect(screen.getByText(arriving(choices.orm.options.prisma, choices.deployment.options.self))).toBeVisible()
+    expect(screen.getByText(arriving(choices.deployment.options.self, choices.orm.options.prisma))).toBeVisible()
+    expect(answer(choices.orm.label, choices.orm.options.prisma)).toBeEnabled()
+    expect(answer(choices.orm.label, choices.orm.options.prisma)).not.toHaveAccessibleDescription()
+  })
+
+  it("disables an answer the templates do not generate with the current answers yet, and points it at the answers it waits for", async () => {
+    const user = renderConfigurator()
+
+    await user.click(answer(choices.deployment.label, choices.deployment.options.self))
+
+    const prisma = answer(choices.orm.label, choices.orm.options.prisma)
+    expect(prisma).toBeDisabled()
+    expect(prisma).toHaveAccessibleDescription(arriving(choices.orm.options.prisma, choices.deployment.options.self))
+    expect(prisma).toHaveTextContent(choices.orm.options.prisma)
+    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
+    expect(command()).toContain("--deploy self")
+
+    await user.click(prisma)
+    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
+  })
+
+  it("enables the answer again once the answer it waits for is no longer chosen", async () => {
+    const user = renderConfigurator()
+
+    await user.click(answer(choices.orm.label, choices.orm.options.prisma))
+    const self = answer(choices.deployment.label, choices.deployment.options.self)
+    expect(self).toBeDisabled()
+    expect(self).toHaveAccessibleDescription(arriving(choices.deployment.options.self, choices.orm.options.prisma))
+    expect(command()).toContain("--orm prisma")
+
+    await user.click(answer(choices.orm.label, choices.orm.options.drizzle))
+    expect(self).toBeEnabled()
+    expect(self).not.toHaveAccessibleDescription()
   })
 })
 

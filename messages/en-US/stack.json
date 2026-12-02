@@ -28,7 +28,8 @@
       "stripe": "Stripe",
       "polar": "Polar",
       "none": "None"
-    }
+    },
+    "note": "A billing provider needs sign-in, because every order and subscription belongs to an account."
   },
   "content": {
     "label": "Content",
@@ -126,8 +127,9 @@
       "commerce": "Store with sample products",
       "courses": "Subscription course",
       "page-builder": "Visual page builder",
-      "post-editor": "Visual post editor"
+      "post-editor": "Visual post editor",
+      "realtime": "Realtime"
     },
-    "note": "A store and a subscription course need a billing provider, and the visual post editor needs MDX content."
+    "note": "A store and a subscription course need a billing provider, the visual post editor needs MDX content, and realtime needs sign-in."
   }
 }

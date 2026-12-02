@@ -9,10 +9,10 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { FEATURE_STATUS, FEATURE_STATUSES } from "~/src/data/navigation.constants"
+import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
-import { tierFeaturesWith } from "~/src/lib/tier-features"
+import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -90,7 +90,7 @@ const ChosenTierPending = (): JSX.Element => (
 
 const TierFeaturesPending = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => (
   <div className="mt-7 space-y-6 border-t border-border pt-7">
-    {FEATURE_STATUSES.map((status) => (
+    {tierFeatureStatuses(tier).map((status) => (
       <div key={status}>
         <Skeleton className="h-lh w-24 scale-y-70 text-label" />
         <div className="mt-3 space-y-3">

@@ -6,7 +6,7 @@ metaDescription: "TanStack Start 1.0 と Next.js 16 の SaaS 向け比較。レ�
 excerpt: "TanStack Start は 2026年10月に 1.0 に到達し、Next.js 16 には安定版の Adapter API が加わりました。そのため、出回っている比較記事のほとんどは、すでに過去の姿になったフレームワークを説明しています。ここでは、TanStack Start を選び、それでも Next.js が勝る点を説明できるチームが、両者の現在の姿をそれぞれの公式ページで確認して紹介します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-01
 image: /images/blog/tanstack-start-vs-nextjs-for-saas.webp
 imageAlt: "枠で囲まれた 9 つのグレーの正方形のグリッドと、白い正方形が輪郭だけの正方形を経由してシアンの正方形につながる、まばらなグリッドが並んでいます。"
 tags:
@@ -38,7 +38,7 @@ faq:
       移行そのものを目的とするなら、たいていは不要です。TanStack 自身の比較ページも、ルーティングモデルが違うことはそれだけでは健全なアプリケーションを書き直す理由にならない、としています。型のない URL の状態、Server Components のモデル、ホスティング先といった具体的な問題のコストが、書き直しのコストを上回るときに移行してください。
   - question: SaaSy Land は Next.js に対応していますか？
     answer: >-
-      {generation, select, available {まだ対応していません。現在 {initCommand} が生成するのは Cloudflare Workers 向けの TanStack Start プロジェクトで、コンフィギュレーターでは Next.js を提供予定としています。} other {まだ対応していません。SaaSy Land のプロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まり、コンフィギュレーターでは Next.js を提供予定としています。現在の CLI はライセンスを有効化し、saasyland.com 自身の TanStack Start のソースは MIT ライセンスで公開されています。}}
+      {generation, select, available {まだ対応していません。現在 {initCommand} が生成するのは Cloudflare Workers 向けか自前のサーバー向けの TanStack Start プロジェクトで、コンフィギュレーターでは Next.js を提供予定としています。} other {まだ対応していません。SaaSy Land のプロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まり、コンフィギュレーターでは Next.js を提供予定としています。現在の CLI はライセンスを有効化し、saasyland.com 自身の TanStack Start のソースは MIT ライセンスで公開されています。}}
 ---
 
 <Callout title="この記事の内容">
@@ -178,7 +178,7 @@ saasyland.com は、まさに上で最初に挙げた種類の SaaS です。顧
 
 コストも確かにあります。Server Components がないため、マーケティングページのすべてのコンポーネントが、決して変わらない部分も含めてブラウザーでハイドレーションされます。その代わりに何を計測して削っているかは、[パフォーマンスの規約](/docs/conventions/performance)に記録しています。`next/image` がないため、画像と動画のポスターは自分たちで用意しています。そして、より若いフレームワークを間近で追いかけています。その安定版のリリースでは私たちが使っている API が変わりましたが、私たちは常に最新のリリースを使っています。
 
-SaaSy Land の CLI はベータ版です。ライセンスを有効化し、Cloudflare Workers 向けの TanStack Start プロジェクトを生成します。[コンフィギュレーター](/#cli)では Next.js を提供予定としています。saasyland.com の全体が MIT ライセンスで公開されているので、ジェネレーターがプロジェクトを書き出す元になる TanStack Start のアプリを購入前に読めます。
+SaaSy Land の CLI はベータ版です。ライセンスを有効化し、Cloudflare Workers 向け、または Docker による自前のサーバー向けの TanStack Start プロジェクトを生成します。[コンフィギュレーター](/#cli)では Next.js を提供予定としています。saasyland.com の全体が MIT ライセンスで公開されているので、ジェネレーターがプロジェクトを書き出す元になる TanStack Start のアプリを購入前に読めます。
 
 ## 関連記事
 

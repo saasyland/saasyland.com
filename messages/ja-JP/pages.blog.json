@@ -128,6 +128,7 @@
       "admin": "管理コンソール：ダッシュボード、操作付きのユーザーテーブル、設定",
       "workspace": "顧客ワークスペースのシェル",
       "email": "Resend で送信する多言語の React Email テンプレート",
+      "billing": "Polar による課金：チェックアウト、カスタマーポータル、すべての注文とサブスクリプションを保存する Webhook、請求書付きの課金ページ、管理コンソールの製品・注文・顧客",
       "unitTests": "コードカバレッジ {coverageThreshold, number}% のユニットテスト、統合テスト、コンポーネントテスト",
       "browserTests": "Chromium と WebKit で動く Playwright スイート（アクセシビリティスキャン付き）",
       "hardening": "アクセシビリティとパフォーマンスの改善"

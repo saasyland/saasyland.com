@@ -6,7 +6,7 @@ metaDescription: "Enrayer la dérive de la documentation écrite par des agents 
 excerpt: "Un nombre saisi dans une page est une copie de quelque chose que le code sait, et toute copie dérive. Quand des agents écrivent la documentation, les articles et les traductions, elle dérive dans toutes les langues à la fois. Ce guide classe chaque type d’énoncé d’un site selon l’endroit où se trouve sa vérité, et montre l’étape de build, les composants, les vérifications et les statuts qui empêchent saasyland.com d’affirmer ce que le code ne fait pas."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un carré cyan alimente cinq rangées de carrés blancs par des lignes ramifiées : chaque chiffre du site tiré d’une source unique."
 tags:
@@ -269,7 +269,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Quand `CLI_GENERATION` a basculé, la facturation est restée sous **À venir**, car aucun modèle ne générait encore la facturation (#233). Personne n’a eu à se souvenir que la facturation était une exception : c’est la version des modèles qui générera la facturation qui la fera basculer.
+Quand `CLI_GENERATION` a basculé, la facturation est restée sous **À venir**, car aucun modèle ne générait encore la facturation (#233). Personne n’a eu à se souvenir que la facturation était une exception, ni à la faire basculer plus tard : la 0.1.0-beta.6, première version dont les modèles génèrent la facturation, l’a fait passer sous **Disponible maintenant** sans que personne ne modifie une page.
 
 ### Écrivez des phrases qui renvoient à la source
 
@@ -283,7 +283,7 @@ Les nombres marketing sont souvent dérivés : les heures gagnées, l’argent 
 2. **Arrondissez à votre propre détriment**, et plafonnez le chiffre phare pour que l’affirmation ne puisse pas grossir d’elle-même quand une ligne est ajoutée.
 3. **Publiez les lignes** partout où le chiffre phare apparaît sous une forme longue.
 
-Notre affirmation d’« avance », les heures de travail senior qu’économise un projet généré, suit ces trois règles depuis #184. `HEAD_START_ROWS` dans `src/data/head-start.ts` liste chaque partie du projet par défaut que génèrent les modèles, la couche de modèle dans laquelle elle est livrée, et une estimation basse et une estimation haute des heures qu’elle demanderait à la main. La facturation, les organisations, le multi-locataire et le commerce d’exemple n’ont pas de ligne, car aucun modèle ne les génère encore. Les lignes totalisent aujourd’hui de <RepositoryFact name="headStartLowHours" /> à <RepositoryFact name="headStartHighHours" /> heures, et le chiffre phare retient le bas de la fourchette :
+Notre affirmation d’« avance », les heures de travail senior qu’économise un projet généré, suit ces trois règles depuis #184. `HEAD_START_ROWS` dans `src/data/head-start.ts` liste chaque partie du projet par défaut que génèrent les modèles, la couche de modèle dans laquelle elle est livrée, et une estimation basse et une estimation haute des heures qu’elle demanderait à la main. La facturation a une ligne depuis que les modèles la génèrent, dans les couches `billing.any` et `billing.polar`, car le projet par défaut utilise Polar. Les organisations, le multi-locataire et le commerce d’exemple n’ont pas de ligne, car aucun modèle ne les génère encore. Les lignes totalisent aujourd’hui de <RepositoryFact name="headStartLowHours" /> à <RepositoryFact name="headStartHighHours" /> heures, et le chiffre phare retient le bas de la fourchette :
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

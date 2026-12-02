@@ -1,11 +1,15 @@
+import { TEMPLATE_LAYER } from "@saasyland/stack/cli"
+
 export const HEAD_START_LAYER = {
-  AUTH: "auth.better-auth",
-  AUTH_EMAIL: "auth.better-auth+email.resend",
-  BASE: "base",
-  CONTENT: "content.mdx",
-  DEPLOYMENT: "deployment.cloudflare",
-  ORM: "orm.drizzle",
-  PROVIDER: "provider.d1",
+  AUTH: TEMPLATE_LAYER.AUTH_BETTER_AUTH,
+  AUTH_EMAIL: TEMPLATE_LAYER.AUTH_BETTER_AUTH_WITH_EMAIL_RESEND,
+  BASE: TEMPLATE_LAYER.BASE,
+  BILLING: TEMPLATE_LAYER.BILLING_ANY,
+  BILLING_POLAR: TEMPLATE_LAYER.BILLING_POLAR,
+  CONTENT: TEMPLATE_LAYER.CONTENT_MDX,
+  DEPLOYMENT: TEMPLATE_LAYER.DEPLOYMENT_CLOUDFLARE,
+  ORM: TEMPLATE_LAYER.ORM_DRIZZLE,
+  PROVIDER: TEMPLATE_LAYER.PROVIDER_D1,
 } as const
 
 type HeadStartLayer = (typeof HEAD_START_LAYER)[keyof typeof HEAD_START_LAYER]
@@ -38,6 +42,7 @@ export const HEAD_START_ROWS = [
   { high: 40, id: "admin", layers: [HEAD_START_LAYER.AUTH], low: 25 },
   { high: 8, id: "workspace", layers: [HEAD_START_LAYER.AUTH], low: 4 },
   { high: 14, id: "email", layers: [HEAD_START_LAYER.AUTH_EMAIL], low: 8 },
+  { high: 55, id: "billing", layers: [HEAD_START_LAYER.BILLING, HEAD_START_LAYER.BILLING_POLAR], low: 30 },
   { high: 140, id: "unitTests", layers: EVERY_LAYER, low: 80 },
   { high: 40, id: "browserTests", layers: EVERY_LAYER, low: 25 },
   { high: 16, id: "hardening", layers: EVERY_LAYER, low: 8 },

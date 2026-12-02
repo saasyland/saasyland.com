@@ -128,6 +128,7 @@
       "admin": "Adminbereich: Dashboard, Benutzertabelle mit ihren Aktionen, Einstellungen",
       "workspace": "Gerüst des Kundenbereichs",
       "email": "Lokalisierte React-Email-Vorlagen, versendet über Resend",
+      "billing": "Abrechnung mit Polar: Checkout, Kundenportal, Webhooks, die jede Bestellung und jedes Abonnement festhalten, die Abrechnungsseite mit ihren Rechnungen sowie Produkte, Bestellungen und Kunden im Adminbereich",
       "unitTests": "Unit-, Integrations- und Komponententests mit {coverageThreshold, number} % Codeabdeckung",
       "browserTests": "Playwright-Suites in Chromium und WebKit, mit Barrierefreiheitsprüfungen",
       "hardening": "Arbeit an Barrierefreiheit und Performance"

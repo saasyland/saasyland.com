@@ -25,7 +25,7 @@ A CI gera cada um desses stacks em cada pull request cuja mudança possa afetá-
 
 <RepositoryTable columns={["Stack", "Respostas"]} grouped name="cliTestedStacks" />
 
-### Todas as opções
+### Todas as opções [#every-option]
 
 A CLI não pergunta sobre idiomas: sejam quais forem as outras respostas, todo projeto gerado tem rotas por idioma, as verificações das traduções e as telas que já vêm com ele em <RepositoryFact name="languages" /> idiomas.
 
@@ -52,7 +52,7 @@ As opções chegam nesta ordem:
 - `change`, que roda a CLI de novo em um projeto existente com outras respostas: primeiro os módulos, mais adiante as trocas de plataforma.
 - `update`, que leva um projeto a uma versão mais nova com um só comando, com um merge de três vias que preserva as suas próprias edições. Os cenários de atualização e de mudança rodam toda noite nas versões recentes.
 - Uma referência gerada de todos os comandos e flags no [guia da CLI](/docs/cli), e guias para atualizar a CLI, rotacionar uma chave de licença, resolver problemas e atualizar ou mudar um projeto. Cada comando do guia roda no CI contra a CLI em teste.
-- A versão estável na tag padrão do npm. Até lá, rode a CLI como <RepositoryFact name="cliPackageSpec" />. A versão estável sai quando a cobrança e o extra de curso estiverem prontos, e quando a jornada noturna gerar um projeto com cada gerenciador de pacotes, fizer o build, rodar os testes e verificar a licença de ponta a ponta. Aí o site passa os comandos para a tag padrão e publica as notas de versão e um post sobre o lançamento.
+- A versão estável na tag padrão do npm. Até lá, rode a CLI como <RepositoryFact name="cliPackageSpec" />. A versão estável sai quando o extra de curso estiver pronto, e quando a jornada noturna gerar um projeto com cada gerenciador de pacotes, fizer o build, rodar os testes e verificar a licença de ponta a ponta. Aí o site passa os comandos para a tag padrão e publica as notas de versão e um post sobre o lançamento.
 
 ## Planos
 

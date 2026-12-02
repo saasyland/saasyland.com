@@ -6,7 +6,7 @@ metaDescription: "Як запустити SaaS на Cloudflare Workers із D1, 
 excerpt: "Workers, D1, KV і R2 можуть обслуговувати справжній SaaS, якщо будувати з урахуванням їхньої специфіки: база даних SQLite, яка відповідає на один запит за раз, кеш із кінцевою узгодженістю, бакети без плати за вихідний трафік і скрипт, який має завантажитися перед кожним холодним запитом. Цей посібник перетворює цю специфіку на правила, які можна застосувати, і перевіряє кожне з них на продакшн-коді saasyland.com, з його інцидентами, вимірюваннями й вартістю за сьогоднішніми цінами."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-29
+updated: 2026-12-01
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Від бірюзового квадрата відгалужуються три ряди квадратів, кожен заповнений на різну довжину."
 tags:
@@ -85,7 +85,8 @@ faq:
   - question: Чи генерує SaaSy Land проєкти для Cloudflare Workers?
     answer: >-
       {generation, select, available {Так. {initCommand} генерує проєкт на TanStack Start для
-      Cloudflare Workers із D1 через Drizzle — як ви оберете в конфігураторі.} other {Поки що ні.
+      Cloudflare Workers із D1 через Drizzle або Prisma ORM — як ви оберете в конфігураторі, а його
+      додаток реального часу запускає один Durable Object на канал.} other {Поки що ні.
       Генерація проєктів з’явиться в одному з наступних випусків і почнеться з TanStack Start на
       Cloudflare Workers. Сьогодні CLI активує вашу ліцензію, а описаний тут Worker публічний за
       ліцензією MIT.}}
@@ -724,7 +725,7 @@ D1 не бере окремої плати за вихідний трафік ч
 - Перевірки конфігурації, перевірки збірки, міграція, розгортання й перевірка живого сайту виконуються саме в такому порядку.
 - Workers Logs увімкнено, за потреби з вибіркою, і в логи потрапляють ідентифікатори, але ніколи не секрети чи підписані URL-адреси.
 
-CLI SaaSy Land публікується в npm під тегом <RepositoryFact name="cliReleaseChannel" />. Він активує вашу ліцензію й генерує стек, який його конфігуратор дає вибрати сьогодні, — React із TanStack Start на Cloudflare Workers, а [дорожня карта](/docs/project/roadmap) називає інші фреймворки; [конфігуратор](/#cli) показує, які варіанти він уже генерує, а які готуються. Описаний тут Worker публічний за ліцензією MIT, а сторінки [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv) і [R2](/docs/integrations/cloudflare-r2) документують кожну його частину.
+CLI SaaSy Land публікується в npm під тегом <RepositoryFact name="cliReleaseChannel" />. Він активує вашу ліцензію й генерує стек, який його конфігуратор дає вибрати сьогодні, — React із TanStack Start на Cloudflare Workers або на власному сервері, з додатком реального часу, який у Cloudflare запускає один Durable Object на канал, а [дорожня карта](/docs/project/roadmap) називає інші фреймворки; [конфігуратор](/#cli) показує, які варіанти він уже генерує, а які готуються. Описаний тут Worker публічний за ліцензією MIT, а сторінки [Cloudflare Workers](/docs/integrations/cloudflare-workers), [D1](/docs/integrations/cloudflare-d1), [KV](/docs/integrations/cloudflare-kv) і [R2](/docs/integrations/cloudflare-r2) документують кожну його частину.
 
 ## Що ще почитати
 

@@ -5,6 +5,58 @@ description: "saasyland CLI、create-saasyland、@saasyland/stack の各リリ�
 
 CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョン番号でまとめてリリースされ、以下のプレリリースは 0.1.0-beta.3 を除いてすべて npm の `beta` タグで公開されました。現在のリリースは [CLI ガイド](/docs/cli)で、このウェブサイトの変更点は[変更履歴](/docs/project/changelog)で説明しています。
 
+## 0.1.0-beta.7
+
+### saasyland
+
+- Safari で、前のページの読み込み中に訪問者がそのページを離れても、新しいプロジェクトのページが真っ白なままにならなくなりました。プロジェクトは `@tanstack/react-start-client` と `@tanstack/router-core` にパッチを当て、Safari がすでに離れたページが、それに代わって表示されたページのデータに触れないようにします。
+- ページの最後のファイルが届いた瞬間にそのページを離れた訪問者が、そのページに戻されなくなりました。訪問者がとどまったとみなすのは、バックフォワードキャッシュからの `pageshow` だけです。
+- `--arch split` でも `bun run check` の最後に `bun run check:types` が実行され、Web アプリ、API、`packages/contract` の型を、ブラウザのテストも含めてそれぞれ自身の環境でチェックします。
+- ログインのない新しいプロジェクトに、2 つのブラウザのテストが戻りました。再読み込み後もページのコードが見つからないときのエラーページと、ホームページがアイドルになると読み込まれるヘッダーのページです。
+
+### create-saasyland
+
+- `saasyland` と同じ変更です。Safari の修正と、分割プロジェクトの型チェックです。
+
+### @saasyland/stack
+
+このリリースでの変更はありません。
+
+## 0.1.0-beta.6
+
+### saasyland
+
+- `init --billing polar` が Polar による課金を生成し、`--yes` も課金の質問にこれを選ぶようになりました。Polar の組織にある任意の製品のチェックアウト、カスタマーポータル、すべての注文とサブスクリプションのコピーをデータベースに保持する Webhook、各注文の請求書を表示する `/app/billing` の課金ページ、管理画面の製品・注文・顧客が含まれます。`bun run polar:verify:<environment>` は、デプロイのたびに事前に Polar の設定を確認します。`--no-billing` は引き続き課金を省きます。課金にはサインインが必要なので、`--no-auth` を指定すると課金の回答は `--no-billing` になります。
+- `init --billing stripe` は同じ課金を Stripe で生成します。アカウントの任意の製品または価格に対する、一回払いまたは継続課金の Stripe Checkout、**お支払いの管理**から開くカスタマーポータル、各注文の Stripe ホスト型請求書、そして署名シークレットで検証され、Stripe がどの順序で配信しても注文とサブスクリプションごとにコピーを 1 つだけ保持する Webhook が含まれます。プロジェクトに必要なのは `STRIPE_SECRET_KEY` と `STRIPE_WEBHOOK_SECRET` だけで、`bun run stripe:verify:<environment>` はデプロイのたびに事前に Stripe の設定を確認します。既定は引き続き Polar です。
+- `init --email plunk` は、プロジェクトのすべてのメールを Resend ではなく Plunk 経由で送ります。React Email のテンプレート、サインインのメール、メールアドレスごとのレート制限はそのままで、`PLUNK_SECRET_KEY` と `PLUNK_EMAIL_FROM` で設定します。既定は引き続き Resend です。
+- `init --orm prisma` は同じプロジェクトを Prisma ORM で生成します。各テーブルは `src/modules/<table>/<table>.prisma` の独立したモデルになり、各ユースケースは Prisma クライアントを、Better Auth は Prisma アダプターを使います。`bun run db:generate` はクライアントを再生成し、スキーマ変更の SQL を Wrangler が適用するマイグレーションに書き出します。`bun run db:check` は、スキーマとマイグレーションが食い違っている間は失敗します。既定は引き続き Drizzle です。
+- `init --deploy self` は、自分でホストするプロジェクトを生成します。distroless の Docker イメージに入った Node.js サーバーで、非特権ユーザーとして動き、独自のヘルスチェックを持ち、シークレットを一切保持しません。データベースはボリューム上の SQLite ファイルにあり、`docker compose up -d` で Caddy の背後から自動 HTTPS 付きで配信します。サーバーは起動時に `.env.production` の変数を検証し、`docker compose run --rm migrate` がリリース手順としてマイグレーションを適用し、`backup` と `restore` のサービスがデータベースをバックアップ・復元します。プロジェクトの CI はイメージをビルドし、Trivy でスキャンして、そのイメージに対してブラウザのスイートを実行します。
+- `init --with realtime` は、サインインのあるプロジェクトにリアルタイムを追加します。Server-Sent Events と双方向の WebSocket で、Cloudflare ではチャネルごとに 1 つの Durable Object を WebSocket Hibernation API で使うため、アイドル状態のチャネルには実行時間の料金がかかりません。すべての接続でオリジン、レート制限、セッション、チャネルの権限を確認し、サインアウト、セッションの取り消し、パスワードのリセット、利用停止、ロールの剥奪、アカウントの削除があると、そのユーザーの接続をすぐに閉じます。管理画面には「ライブ」ページが加わり、オンラインのユーザー、開いているすべてのセッションへのメッセージ送信、新規登録と注文のフィードを表示します。
+- `init --deploy self --with realtime` は、同じリアルタイム機能を crossws で自前のサーバー上で動かします。`REALTIME_PUBSUB_URL` を設定し、Valkey を加える `compose.yaml` の `scale` プロファイルを使うと、複数のインスタンスが Caddy の背後で同じチャネルを提供します。
+- `init --arch split --api hono` は、3 つのパッケージからなる Bun ワークスペースを生成します。TanStack Start のサイトである `apps/web`、専用の Cloudflare Worker で動き、Better Auth、データベース、課金、メールを受け持つ Hono API の `apps/api`、そして両者が共有する Zod スキーマ、定数、パスをまとめた `packages/contract` です。Web アプリは、サイト自身のオリジンにある `/api/rpc` の型付き oRPC クライアントで API を呼び出し、同じプロシージャが `/api/v1` で REST にも応答します。その仕様は `/api/openapi.json` の OpenAPI ドキュメントに記述されています。分割プロジェクトはリアルタイム、Stripe、Prisma、`--deploy self` とも組み合わせて生成でき、`--deploy self` では 2 つのアプリを Node.js サーバーとして 2 つの Docker イメージで Caddy の背後に置いて動かします。
+- `init --deploy self --orm prisma` は、どちらのアーキテクチャでもまだ生成できません。ライセンスが確認される前にコード <RepositoryFact name="cliExitNotAvailable" /> で終了し、`--json` を付けると、エラーは拒否された回答を `field` に、組み合わせられない回答を `related` に示します。
+- まだ利用できない追加機能が、代わりに別の追加機能を提案することはなくなりました。
+- 新しいプロジェクトは 2026年11月26日時点の saasyland.com に準じます。すべてのパスを 1 つの `ROUTES` オブジェクトにまとめ、管理画面と課金のページは時間のかかるセクションをスケルトンの位置にストリーミングし、管理画面の一覧は検索、フィルター、並べ替え、列レイアウトの記憶、CSV エクスポートを備えた 1 つのデータグリッドに統一し、`bun run check` にはコメントのチェック、このサイトの lint ルール、ブラウザのテストも型チェックする `bun run check:types` が加わります。
+- 新しいプロジェクトでは、デプロイされるビルドに Worker のシークレットが一切入りません。`dist/server/.dev.vars` を書き出すのは `build:test` だけで、`bun run start` は廃止されたため、ビルドをローカルで動かすには `bun run build:test` と `bun run start:test` を使います。
+- 新しいプロジェクトの管理画面では、なりすましの開始や終了の際に、すでに進行中のセッションの読み込みを待つようになりました。遅れて届いた応答によって管理者がサインアウトされたり、別のアカウントが表示されたりすることはありません。
+- 新しいプロジェクトのドキュメントは、そのプロジェクトにあるファイルだけを挙げるようになり、ドキュメントのページは目次の読み込み時にずれなくなりました。
+- 新しいプロジェクトのブラウザのスイートは、CI の小さなランナーで Playwright のワーカー数を減らして実行するため、WebKit の最も長いテストがそこでタイムアウトしなくなりました。
+- `LICENSE.md` には、このウェブサイトで公開している[ライセンス条項](/licence)が含まれます。
+
+### create-saasyland
+
+- `saasyland` と同じ変更です。Polar による課金を既定とし、Stripe による課金、Plunk によるメール、Prisma、`--deploy self`、リアルタイムの追加機能、Hono API を分けたプロジェクト、2026年11月26日時点の saasyland.com に準じた新しいプロジェクトが加わります。
+
+### @saasyland/stack
+
+- **破壊的変更：** `Stack["support"]` に `arriving` が加わりました。対応している回答のうち、テンプレートがまだ同時に生成できない組み合わせで、それぞれ `Stack["rule"]` の形のルールです。独自に組み立てるサポート定義には `arriving: []` が必要です。`TEMPLATE_SUPPORT` はそこに `--deploy self` と `--orm prisma` の組み合わせを挙げます。新しい `optionCoverage(support, selection, [choiceId, optionId])` は、テンプレートがあるオプションをほかの回答と一緒に生成するかどうかを示し、それを妨げている提供予定のルールを返します。これにより構成ツールは、利用できるオプションを提供予定のものと区別でき、`isOptionLegal` と組み合わせればスタックが除外するものとも区別できます。
+- **破壊的変更：** `TEMPLATE_LAYER.CONTENT_MDX_WITH_PROVIDER_D1`（`content.mdx+provider.d1`）を削除しました。そのデプロイのセクションは、`architecture.monolith+content.mdx+provider.d1` と `architecture.split+content.mdx+provider.d1` に移りました。
+- `@saasyland/stack/cli` の `TEMPLATE_SUPPORT` は、課金として `none` に加えて Polar と Stripe、Resend に加えて Plunk、Drizzle に加えて Prisma、`--provider file` と組み合わせた `--deploy self`、`--api hono` と組み合わせた `--arch split`、そして `realtime` の追加機能を挙げ、`TEMPLATE_LAYER` はそれらを生成するレイヤーを示します。
+- スタックに `realtime` の追加機能（`EXTRA.REALTIME`、`MODULE.REALTIME`）が加わりました。サインインがなければ利用できず、Polar と Stripe も同様です。`--no-auth --billing polar` は `--no-auth` を示す `unavailableOption` で拒否され、`resolveAnswers` はサインインが `none` なら課金を `none` と回答します。
+- `@saasyland/stack/cli` は `TESTED_STACKS` をエクスポートします。CLI の CI が生成してエンドツーエンドでテストするスタックの一覧で、それぞれに `TESTED_STACK` の ID、`saasyland init` に渡す回答、`TESTED_STACK_SCHEDULE` のスケジュール（変更が影響するすべてのプルリクエスト、または毎晩）があります。`Stack["testedStack"]` はその 1 件の形で、[ロードマップ](/docs/project/roadmap)に一覧があります。
+- `SPLIT_WORKSPACE` と `SPLIT_PACKAGE` は、分割プロジェクトの 3 つのパッケージのフォルダー（`apps/web`、`apps/api`、`packages/contract`）とパッケージ名（`@workspace/web`、`@workspace/api`、`@workspace/contract`）を示します。
+- `TEMPLATE_LAYER` は、プロジェクトのドキュメントからサインインと課金を除く 2 つのレイヤー、`auth.none+content.mdx` と `billing.none+content.mdx` を示します。
+
 ## 0.1.0-beta.5
 
 ### saasyland

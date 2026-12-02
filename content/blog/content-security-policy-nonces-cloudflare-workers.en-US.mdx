@@ -6,7 +6,7 @@ metaDescription: "A strict, nonce-based Content Security Policy on Cloudflare Wo
 excerpt: "A Content Security Policy only stops injected scripts if your own scripts can prove they belong, and most policies on the web cannot. This guide explains how a strict, nonce-based policy works, how to choose between nonces and hashes, how to get the nonce into your framework, static pages and third-party scripts, how to roll it out and test it, and the mistakes that quietly turn it off, with the code, the incident and the tests behind saasyland.com’s policy on Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-01
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Two rows of grey squares that each carry the cyan mark of the white square starting their row; the one square without the mark is crossed out."
 tags:
@@ -543,7 +543,7 @@ Replace `{RANDOM}` with a new value of at least 128 random bits for every respon
 
 The policy is about scripts. It does not restrict styles, images, fonts or connections, it has no Trusted Types, and it collects no violation reports from visitors’ browsers, so a violation that the test suite does not reach would go unseen. A reporting endpoint is the most useful next step, then Trusted Types; both are tracked as not implemented on the [Security](/docs/features/security) page.
 
-SaaSy Land’s CLI is published on npm’s <RepositoryFact name="cliReleaseChannel" /> tag. It activates your licence and writes the stack its configurator enables today, React with TanStack Start on Cloudflare Workers, and the [roadmap](/docs/project/roadmap) lists the other frameworks; the [configurator](/#cli) shows which options it writes today and which are arriving. The policy, the rewriter and the tests described here are public under the MIT licence.
+SaaSy Land’s CLI is published on npm’s <RepositoryFact name="cliReleaseChannel" /> tag. It activates your licence and writes the stack its configurator enables today, React with TanStack Start on Cloudflare Workers or on your own server, and the [roadmap](/docs/project/roadmap) lists the other frameworks; the [configurator](/#cli) shows which options it writes today and which are arriving. The policy, the rewriter and the tests described here are public under the MIT licence.
 
 ## Related reading
 

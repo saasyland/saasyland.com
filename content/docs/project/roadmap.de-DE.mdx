@@ -25,7 +25,7 @@ Die CI generiert jeden dieser Stacks bei jedem Pull-Request, dessen Änderung ih
 
 <RepositoryTable columns={["Stack", "Antworten"]} grouped name="cliTestedStacks" />
 
-### Jede Option
+### Jede Option [#every-option]
 
 Nach Sprachen fragt die CLI nicht: Unabhängig von den übrigen Antworten hat jedes generierte Projekt ein Routing nach Sprache, die Übersetzungsprüfungen und seine mitgelieferten Seiten in <RepositoryFact name="languages" /> Sprachen.
 
@@ -52,7 +52,7 @@ Die Optionen kommen in dieser Reihenfolge:
 - `change`, das die CLI mit anderen Antworten erneut auf einem bestehenden Projekt ausführt: zuerst Module, später Wechsel der Plattform.
 - `update`, das ein Projekt mit einem Befehl auf ein neueres Release bringt, mit einem Drei-Wege-Merge, der deine eigenen Änderungen erhält. Update- und Change-Szenarien laufen jede Nacht über die letzten Releases.
 - Eine generierte Referenz aller Befehle und Flags im [CLI-Leitfaden](/docs/cli) sowie Anleitungen zum Aktualisieren der CLI, zum Rotieren eines Lizenzschlüssels, zur Fehlersuche und zum Aktualisieren oder Ändern eines Projekts. Jeder Befehl im Leitfaden läuft in der CI gegen die getestete CLI.
-- Das stabile Release auf dem Standard-Tag von npm. Bis dahin führst du die CLI als <RepositoryFact name="cliPackageSpec" /> aus. Das stabile Release erscheint, wenn die Abrechnung und das Kurs-Extra enthalten sind und die nächtliche Journey-Suite mit jedem Paketmanager ein Projekt generiert, baut, seine Tests ausführt und die Lizenz von Anfang bis Ende prüft. Danach stellt die Website ihre Befehle auf den Standard-Tag um und veröffentlicht die Release-Notes und einen Beitrag zum Release.
+- Das stabile Release auf dem Standard-Tag von npm. Bis dahin führst du die CLI als <RepositoryFact name="cliPackageSpec" /> aus. Das stabile Release erscheint, wenn das Kurs-Extra enthalten ist und die nächtliche Journey-Suite mit jedem Paketmanager ein Projekt generiert, baut, seine Tests ausführt und die Lizenz von Anfang bis Ende prüft. Danach stellt die Website ihre Befehle auf den Standard-Tag um und veröffentlicht die Release-Notes und einen Beitrag zum Release.
 
 ## Pakete
 

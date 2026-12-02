@@ -128,6 +128,7 @@
       "admin": "Admin console: dashboard, user table with its actions, settings",
       "workspace": "Customer workspace shell",
       "email": "Localized React Email templates sent through Resend",
+      "billing": "Polar billing: checkout, the customer portal, webhooks that keep every order and subscription, the billing page with its invoices, and the admin’s products, orders and customers",
       "unitTests": "Unit, integration and component tests at {coverageThreshold, number}% code coverage",
       "browserTests": "Playwright suites in Chromium and WebKit, with accessibility scans",
       "hardening": "Accessibility and performance work"

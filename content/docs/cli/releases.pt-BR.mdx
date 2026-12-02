@@ -5,6 +5,58 @@ description: "O que mudou em cada versão da CLI saasyland, do create-saasyland 
 
 A CLI `saasyland`, o `create-saasyland` e o `@saasyland/stack` são lançados juntos com um único número de versão, e cada pré-release abaixo foi publicada na tag `beta` do npm, exceto a 0.1.0-beta.3. O [guia da CLI](/docs/cli) descreve a versão atual, e o [changelog](/docs/project/changelog) lista as mudanças neste site.
 
+## 0.1.0-beta.7
+
+### saasyland
+
+- No Safari, uma página de um novo projeto não fica mais em branco quando o visitante sai da página anterior enquanto ela ainda carrega: o projeto aplica patches no `@tanstack/react-start-client` e no `@tanstack/router-core`, para que uma página que o Safari já deixou não possa mais mexer nos dados da página que a substituiu.
+- Um visitante que sai de uma página bem quando chegam os últimos arquivos dela não é mais mandado de volta: só um `pageshow` vindo do cache de voltar e avançar conta como o visitante ficando.
+- Com `--arch split`, o `bun run check` também termina com `bun run check:types`, que verifica os tipos do app web, da API e do `packages/contract`, testes de navegador incluídos, cada um com o próprio ambiente.
+- Um novo projeto sem login volta a ter dois testes de navegador: a página de erro quando o código de uma página ainda falta depois de recarregar, e as páginas do cabeçalho que carregam assim que a página inicial fica ociosa.
+
+### create-saasyland
+
+- As mesmas mudanças do `saasyland`: a correção para o Safari e a verificação de tipos dos projetos divididos.
+
+### @saasyland/stack
+
+Nenhuma mudança nesta versão.
+
+## 0.1.0-beta.6
+
+### saasyland
+
+- `init --billing polar` gera a cobrança com Polar, que agora é também a resposta de `--yes` à pergunta de cobrança: checkout para qualquer produto da sua organização na Polar, o portal do cliente, webhooks que guardam no seu banco de dados uma cópia de cada pedido e assinatura, uma página de cobrança em `/app/billing` com a fatura de cada pedido, e os produtos, pedidos e clientes do console de administração. `bun run polar:verify:<environment>` verifica a sua configuração da Polar antes de cada deploy. `--no-billing` continua deixando a cobrança de fora, e a cobrança precisa de login, então, com `--no-auth`, a resposta de cobrança é `--no-billing`.
+- `init --billing stripe` gera a mesma cobrança no Stripe: Stripe Checkout para qualquer produto ou preço da sua conta, avulso ou recorrente, o portal do cliente por trás de **Gerenciar cobrança**, a fatura hospedada pelo Stripe de cada pedido, e webhooks verificados com o seu segredo de assinatura que guardam uma única cópia de cada pedido e assinatura, seja qual for a ordem em que o Stripe os entregue. Um projeto só precisa de `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`, e `bun run stripe:verify:<environment>` verifica a sua configuração do Stripe antes de cada deploy. A Polar continua sendo o padrão.
+- `init --email plunk` envia todo o e-mail de um projeto pelo Plunk em vez do Resend: os mesmos templates do React Email, os e-mails de login e os limites de envio por endereço, configurados por `PLUNK_SECRET_KEY` e `PLUNK_EMAIL_FROM`. O Resend continua sendo o padrão.
+- `init --orm prisma` gera o mesmo projeto com o Prisma ORM: cada tabela como um modelo próprio em `src/modules/<table>/<table>.prisma`, cada caso de uso sobre o cliente do Prisma e o Better Auth com o adaptador do Prisma. `bun run db:generate` regenera o cliente e escreve o SQL de uma mudança de schema nas migrações que o Wrangler aplica, e `bun run db:check` falha enquanto o schema e as migrações forem diferentes. O Drizzle continua sendo o padrão.
+- `init --deploy self` gera um projeto que você mesmo hospeda: um servidor Node.js em uma imagem Docker distroless que roda como usuário sem privilégios, tem o próprio health check e não guarda nenhum segredo, com o banco de dados em um arquivo SQLite em um volume, que o `docker compose up -d` serve atrás do Caddy com HTTPS automático. Ao iniciar, o servidor valida as variáveis de `.env.production`, `docker compose run --rm migrate` aplica as migrações como etapa de release, os serviços `backup` e `restore` fazem o backup e a restauração do banco de dados, e o CI do projeto faz o build da imagem, escaneia a imagem com o Trivy e roda contra ela a suíte de navegador.
+- `init --with realtime` adiciona tempo real a um projeto com login: server-sent events e WebSockets bidirecionais, na Cloudflare por meio de um Durable Object por canal com a WebSocket Hibernation API, de modo que um canal ocioso não gera custo de duração. Cada conexão é verificada quanto à origem, a um limite de requisições, à sessão e à permissão do canal, e sair da conta, uma sessão revogada, uma redefinição de senha, um banimento, um papel removido ou uma conta excluída encerram na hora as conexões desse usuário. O console de administração ganha uma página Ao vivo: quem está online, uma mensagem para todas as sessões abertas e um feed de novos cadastros e pedidos.
+- `init --deploy self --with realtime` roda o mesmo tempo real no seu próprio servidor por meio do crossws. Com `REALTIME_PUBSUB_URL` definida e o perfil `scale` do `compose.yaml`, que adiciona o Valkey, várias instâncias servem os mesmos canais atrás do Caddy.
+- `init --arch split --api hono` gera um workspace do Bun com três pacotes: `apps/web`, o site em TanStack Start; `apps/api`, uma API Hono no seu próprio Cloudflare Worker que concentra o Better Auth, o banco de dados, a cobrança e o e-mail; e `packages/contract`, os schemas do Zod, as constantes e os caminhos que os dois compartilham. O app web chama a API por um cliente oRPC tipado em `/api/rpc`, na mesma origem do site, e os mesmos procedimentos respondem via REST em `/api/v1`, descritos por um documento OpenAPI em `/api/openapi.json`. Um projeto com API separada também é gerado com tempo real, Stripe, Prisma ou `--deploy self`, que roda os dois apps como servidores Node.js em duas imagens Docker atrás do Caddy.
+- `init --deploy self --orm prisma` ainda não é gerado em nenhuma das duas arquiteturas: encerra com o código <RepositoryFact name="cliExitNotAvailable" /> antes de a sua licença ser verificada, e com `--json` o erro nomeia a resposta recusada em `field` e as respostas com que ela não pode ser combinada em `related`.
+- Um extra que ainda não está disponível não sugere mais outro extra no lugar dele.
+- Os novos projetos seguem o saasyland.com como estava em 26 de novembro de 2026: todos os caminhos em um único objeto `ROUTES`, páginas de administração e de cobrança que fazem streaming das seções lentas no lugar dos esqueletos, as listas do console de administração em uma única tabela de dados com busca, filtros, ordenação, layouts de colunas memorizados e exportação para CSV, e um `bun run check` que adiciona a verificação de comentários, as regras de lint do site e `bun run check:types`, que também verifica os tipos dos testes de navegador.
+- Os novos projetos mantêm os segredos do Worker fora de todo build que vai para deploy: só `build:test` escreve `dist/server/.dev.vars`, e `bun run start` deixou de existir, então sirva um build localmente com `bun run build:test` e `bun run start:test`.
+- No console de administração de um novo projeto, iniciar ou encerrar uma personificação espera as leituras de sessão que já estão a caminho, então uma resposta atrasada não consegue mais deslogar o administrador nem mostrar a conta errada.
+- A documentação de um novo projeto cita só os arquivos que o projeto tem, e uma página da documentação não se desloca mais quando o sumário dela é carregado.
+- A suíte de navegador de um novo projeto roda no CI com menos workers do Playwright em um runner pequeno, então os testes mais longos do WebKit não estouram mais o tempo limite lá.
+- `LICENSE.md` traz os [termos da licença](/licence) publicados neste site.
+
+### create-saasyland
+
+- As mesmas mudanças do `saasyland`: cobrança com Polar por padrão e com Stripe, e-mail pelo Plunk, Prisma, `--deploy self`, o extra de tempo real, projetos com API Hono separada e novos projetos que seguem o saasyland.com como estava em 26 de novembro de 2026.
+
+### @saasyland/stack
+
+- **Mudança incompatível:** `Stack["support"]` tem `arriving`, as combinações de respostas suportadas que os templates ainda não geram juntas, cada uma descrita como uma regra no formato de `Stack["rule"]`; um objeto de suporte que você mesmo monta precisa de `arriving: []`. `TEMPLATE_SUPPORT` lista ali `--deploy self` com `--orm prisma`, e a nova `optionCoverage(support, selection, [choiceId, optionId])` diz se os templates geram uma opção junto com as outras respostas e devolve a regra a caminho que a bloqueia, então um configurador consegue distinguir uma opção disponível de uma a caminho e, com `isOptionLegal`, de uma que o stack descarta.
+- **Mudança incompatível:** `TEMPLATE_LAYER.CONTENT_MDX_WITH_PROVIDER_D1` (`content.mdx+provider.d1`) foi removido: a seção de deploy dele agora está em `architecture.monolith+content.mdx+provider.d1` e `architecture.split+content.mdx+provider.d1`.
+- `TEMPLATE_SUPPORT` em `@saasyland/stack/cli` lista Polar e Stripe ao lado de `none` para cobrança, Plunk ao lado de Resend, Prisma ao lado de Drizzle, `--deploy self` com `--provider file`, `--arch split` com `--api hono` e o extra `realtime`, e `TEMPLATE_LAYER` nomeia as camadas que os geram.
+- O stack tem um extra `realtime` (`EXTRA.REALTIME`, `MODULE.REALTIME`). Ele não está disponível sem login, assim como Polar e Stripe: `--no-auth --billing polar` é recusado com `unavailableOption`, que nomeia `--no-auth`, e `resolveAnswers` responde a cobrança com `none` quando o login é `none`.
+- `@saasyland/stack/cli` exporta `TESTED_STACKS`, os stacks que o CI da CLI gera e testa de ponta a ponta, cada um com o id de `TESTED_STACK`, as respostas que passa para `saasyland init` e a frequência de `TESTED_STACK_SCHEDULE`: a cada pull request cujas mudanças o alcançam, ou toda noite. `Stack["testedStack"]` é o formato de um deles, e o [roadmap](/docs/project/roadmap) mostra todos.
+- `SPLIT_WORKSPACE` e `SPLIT_PACKAGE` nomeiam as pastas (`apps/web`, `apps/api` e `packages/contract`) e os nomes de pacote (`@workspace/web`, `@workspace/api` e `@workspace/contract`) dos três pacotes de um projeto com API separada.
+- `TEMPLATE_LAYER` nomeia as duas camadas que deixam o login e a cobrança fora da documentação de um projeto, `auth.none+content.mdx` e `billing.none+content.mdx`.
+
 ## 0.1.0-beta.5
 
 ### saasyland

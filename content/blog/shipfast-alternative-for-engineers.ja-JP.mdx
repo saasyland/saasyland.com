@@ -5,7 +5,7 @@ metaDescription: "ShipFast が節約するのは、自身の計算で 22 時間�
 excerpt: ShipFast は、何を節約できるかについて正直です。ホームページには 22 時間分の内訳が並んでいます。誰も公開しない数字は、ローンチから 2 番目の有料顧客コホートまでに費やす時間であり、ボイラープレートが本当に評価されるのはそこです。
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "目盛りの付いた長いトラックの始点にある短い白い棒。ボイラープレートが節約する時間と、その後に続く 1 年との対比です。"
 tags:
@@ -71,9 +71,9 @@ ShipFast は、ほとんどのボイラープレートが避けていること�
 | 主な約束           | 数日でスタートアップをリリース                              | AI エージェントが壊せない SaaS の土台                                                                                                                                                     |
 | 提供形態           | リポジトリへのアクセス、JavaScript **または** TypeScript 版 | 現在そのコンフィギュレーターが提供するオプションから、選択したモジュールだけを書き出す CLI                                                                                                |
 | フレームワーク     | Next.js（App Router または Pages Router）                   | 最初は React の TanStack Start で、React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定 |
-| データベース       | MongoDB または Supabase                                     | Cloudflare D1 上の SQLite と型付き Drizzle スキーマ。Postgres などのプロバイダーは提供予定                                                                                                |
+| データベース       | MongoDB または Supabase                                     | Cloudflare D1 上またはファイルの SQLite と、型付きの Drizzle か Prisma のスキーマ。Postgres などのプロバイダーは提供予定                                                                  |
 | 認証               | NextAuth、Google OAuth、マジックリンク                      | リポジトリ内の Better Auth、2FA、OAuth、ソースを読めるセッション                                                                                                                          |
-| 決済               | Stripe または Lemon Squeezy                                 | 2026年11月22日時点では生成されず、Polar と Stripe は提供予定でした                                                                                                                        |
+| 決済               | Stripe または Lemon Squeezy                                 | Polar または Stripe                                                                                                                                                                       |
 | 自動テスト         | ドキュメントにセクションなし                                | このサイトの公開ソースに <RepositoryFact name="testFiles" /> 個のテストファイル、ステートメント・ブランチ・関数・行で <RepositoryFact name="coverageThreshold" />% のゲート               |
 | マルチテナンシー   | ドキュメントにセクションなし                                | シングルテナント。マルチテナンシーは提供予定                                                                                                                                              |
 | ロールと権限       | ドキュメントにセクションなし                                | 搭載                                                                                                                                                                                      |
@@ -162,7 +162,7 @@ ShipFast の目次は Tutorials、Features、Components、Security、Deployment�
 
 <HeadStartTable />
 
-表の行はデフォルトのプロジェクトの範囲までです。2026年11月22日時点では、組織と招待、テナントの分離、課金、サンプルのコマースは生成されなかったため、表には含まれていません。企業に売るプロダクトでは、どちらの基盤を選んでもこれらを自分で作る必要があります。
+表の行はデフォルトのプロジェクトの範囲までです。組織と招待、テナントの分離、サンプルのコマースはまだ生成されないため、表には含まれていません。企業に売るプロダクトでは、どちらの基盤を選んでもこれらを自分で作る必要があります。
 
 時給 <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> で計算すると、この範囲の下限でも 5 桁の金額になります。それに比べれば、$199 のボイラープレートと <TierPrice tier="core" /> のボイラープレートの差は、1 秒以上考える価値のある数字ではありません。
 
@@ -209,7 +209,7 @@ lint: {
 
 <Step>
 
-**新規に生成します。** 回答を指定して CLI を実行します。回答は[コンフィギュレーター](/#cli)が 1 つのコマンドにまとめます。現在はそこで選択できるオプションを書き出し、リレーショナルデータベースには Cloudflare D1 上の SQLite を使います。Postgres は提供予定です。選択したモジュールだけが手に入るので、今離れようとしているものより小さな状態から始められます。
+**新規に生成します。** 回答を指定して CLI を実行します。回答は[コンフィギュレーター](/#cli)が 1 つのコマンドにまとめます。現在はそこで選択できるオプションを書き出し、リレーショナルデータベースには、Cloudflare D1 上か自前のサーバー上のファイルの SQLite を使います。Postgres は提供予定です。選択したモジュールだけが手に入るので、今離れようとしているものより小さな状態から始められます。
 
 </Step>
 

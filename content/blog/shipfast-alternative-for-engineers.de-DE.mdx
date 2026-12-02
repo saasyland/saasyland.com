@@ -6,7 +6,7 @@ metaDescription: "ShipFast spart nach eigener Rechnung 22 Stunden. Diese ShipFas
 excerpt: ShipFast ist ehrlich darüber, was es dir spart. Zweiundzwanzig Stunden, auf der Startseite einzeln aufgeschlüsselt. Die Zahl, die niemand veröffentlicht, ist das, was du zwischen dem Launch und der zweiten zahlenden Kundenkohorte aufwendest, und genau dort wird eine Boilerplate tatsächlich beurteilt.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-01
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Ein kurzer weißer Balken am Anfang einer langen, eingeteilten Strecke: die Zeit, die eine Boilerplate spart, gegen das Jahr danach."
 tags:
@@ -72,9 +72,9 @@ Stunde 22 ist eine Boilerplate-Frage. **Stunde <RepositoryFact name="headStartHo
 | Zentrales Versprechen     | Dein Startup in Tagen ausliefern                             | Die SaaS-Basis, die dein KI-Agent nicht kaputtmacht                                                                                                                                                   |
 | Auslieferung              | Repository-Zugang, Version in JavaScript **oder** TypeScript | Eine CLI, die nur die gewählten Module schreibt, aus den Optionen, die ihr Konfigurator heute anbietet                                                                                                |
 | Framework                 | Next.js, mit dem App Router oder dem Pages Router            | Zuerst TanStack Start auf React; Next.js und React Router auf React, Analog und Angular SSR auf Angular, Nuxt auf Vue, SvelteKit auf Svelte sowie SolidStart und TanStack Start auf Solid kommen noch |
-| Datenbank                 | MongoDB oder Supabase                                        | SQLite auf Cloudflare D1 mit typisiertem Drizzle-Schema; Postgres und weitere Anbieter kommen noch                                                                                                    |
+| Datenbank                 | MongoDB oder Supabase                                        | SQLite auf Cloudflare D1 oder in einer Datei, mit typisiertem Drizzle- oder Prisma-Schema; Postgres und weitere Anbieter kommen noch                                                                  |
 | Authentifizierung         | NextAuth, Google OAuth und Magic Links                       | Better Auth in deinem Repository, 2FA, OAuth, Sessions, die du lesen kannst                                                                                                                           |
-| Zahlungen                 | Stripe oder Lemon Squeezy                                    | Am 22. November 2026 nicht generiert; Polar und Stripe kamen noch                                                                                                                                     |
+| Zahlungen                 | Stripe oder Lemon Squeezy                                    | Polar oder Stripe                                                                                                                                                                                     |
 | Automatisierte Tests      | Kein Dokumentationsabschnitt                                 | <RepositoryFact name="testFiles" /> Testdateien im öffentlichen Quellcode dieser Website, <RepositoryFact name="coverageThreshold" />-%-Gate für Anweisungen, Verzweigungen, Funktionen und Zeilen    |
 | Mandantenfähigkeit        | Kein Dokumentationsabschnitt                                 | Ein Mandant; Mehrmandantenfähigkeit kommt noch                                                                                                                                                        |
 | Rollen und Berechtigungen | Kein Dokumentationsabschnitt                                 | Enthalten                                                                                                                                                                                             |
@@ -163,7 +163,7 @@ Hier ist die zweite Rechnung, im selben Geist wie die erste, für das, was das S
 
 <HeadStartTable />
 
-Die Zeilen enden dort, wo das Standardprojekt endet. Am 22. November 2026 wurden Organisationen und Einladungen, Mandantentrennung, Abrechnung und Beispiel-Commerce nicht erzeugt und stehen deshalb nicht in der Tabelle: Ein Produkt für Unternehmen braucht sie auf beiden Fundamenten.
+Die Zeilen enden dort, wo das Standardprojekt endet. Organisationen und Einladungen, Mandantentrennung und Beispiel-Commerce werden noch nicht erzeugt und stehen deshalb nicht in der Tabelle: Ein Produkt für Unternehmen braucht sie auf beiden Fundamenten.
 
 Bei <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> pro Stunde ist schon das untere Ende dieser Spanne eine fünfstellige Rechnung. Dagegen ist der Unterschied zwischen einer Boilerplate für 199 $ und einer für <TierPrice tier="core" /> keine Zahl, über die es sich länger als eine Sekunde nachzudenken lohnt.
 
@@ -210,7 +210,7 @@ Der ehrliche Weg ist keine Migration, und wer dir etwas anderes erzählt, will d
 
 <Step>
 
-**Neu erzeugen.** Führe die CLI mit deinen Antworten aus, die der [Konfigurator](/#cli) in einen einzigen Befehl verwandelt. Sie schreibt die Optionen, die du dort heute wählen kannst, mit SQLite auf Cloudflare D1 als relationaler Datenbank; Postgres kommt noch. Du erhältst dann nur die Module, die du ausgewählt hast, und damit eine kleinere Ausgangsfläche als die, die du verlässt.
+**Neu erzeugen.** Führe die CLI mit deinen Antworten aus, die der [Konfigurator](/#cli) in einen einzigen Befehl verwandelt. Sie schreibt die Optionen, die du dort heute wählen kannst, mit SQLite als relationaler Datenbank, auf Cloudflare D1 oder in einer Datei auf deinem eigenen Server; Postgres kommt noch. Du erhältst dann nur die Module, die du ausgewählt hast, und damit eine kleinere Ausgangsfläche als die, die du verlässt.
 
 </Step>
 

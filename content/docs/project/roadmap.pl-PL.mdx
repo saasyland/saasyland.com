@@ -24,7 +24,7 @@ CI generuje każdy z tych stacków przy każdym pull requeście, którego zmiana
 
 <RepositoryTable columns={["Stack", "Odpowiedzi"]} grouped name="cliTestedStacks" />
 
-### Wszystkie opcje
+### Wszystkie opcje [#every-option]
 
 CLI nie pyta o języki: niezależnie od pozostałych odpowiedzi każdy wygenerowany projekt ma adresy stron z kodem języka, kontrole tłumaczeń i wbudowane ekrany w <RepositoryFact name="languages" /> językach.
 
@@ -51,7 +51,7 @@ Opcje pojawią się w tej kolejności:
 - Polecenie `change`, które ponownie uruchamia CLI na istniejącym projekcie z innymi odpowiedziami: najpierw moduły, później zmiany platformy.
 - Polecenie `update`, które w jednym kroku przenosi projekt na nowsze wydanie, ze scaleniem trójstronnym, które zachowuje Twoje zmiany. Scenariusze aktualizacji i zmiany projektu będą uruchamiane co noc na ostatnich wydaniach.
 - Generowana dokumentacja referencyjna każdego polecenia i każdej flagi w [przewodniku po CLI](/docs/cli) oraz poradniki: aktualizacja CLI, wymiana klucza licencyjnego, rozwiązywanie problemów oraz aktualizacja i zmiana projektu. Każde polecenie z przewodnika będzie uruchamiane w CI na testowanej wersji CLI.
-- Stabilne wydanie pod domyślnym tagiem npm. Do tego czasu uruchamiaj CLI jako <RepositoryFact name="cliPackageSpec" />. Stabilne wydanie pojawi się, gdy będą gotowe płatności i dodatek „Kurs w subskrypcji”, a nocny zestaw testów ścieżki klienta wygeneruje projekt z każdym menedżerem pakietów, zbuduje go, uruchomi jego testy i sprawdzi licencję end-to-end. Wtedy strona przełączy swoje polecenia na domyślny tag i opublikuje informacje o wydaniu oraz wpis na blogu.
+- Stabilne wydanie pod domyślnym tagiem npm. Do tego czasu uruchamiaj CLI jako <RepositoryFact name="cliPackageSpec" />. Stabilne wydanie pojawi się, gdy będzie gotowy dodatek „Kurs w subskrypcji”, a nocny zestaw testów ścieżki klienta wygeneruje projekt z każdym menedżerem pakietów, zbuduje go, uruchomi jego testy i sprawdzi licencję end-to-end. Wtedy strona przełączy swoje polecenia na domyślny tag i opublikuje informacje o wydaniu oraz wpis na blogu.
 
 ## Pakiety
 

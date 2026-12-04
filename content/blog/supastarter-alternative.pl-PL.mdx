@@ -6,7 +6,7 @@ metaDescription: "Supastarter i SaaSy Land uczciwie porównane: sklonować całe
 excerpt: "Supastarter to najmocniejszy płatny konkurent w tej kategorii i zasługuje na uczciwą ocenę. Oba produkty różni jedna decyzja architektoniczna, która zapada przed pierwszym commitem, i to ona przesądza, jak przez najbliższe dwa lata będzie wyglądać każda aktualizacja."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "Siatka szarych kwadratów, z których kilka jest przekreślonych, obok mniejszej siatki białych kwadratów z jednym turkusowym: przycinanie kopii wobec generowania tylko tego, czego potrzebujesz."
 tags:
@@ -23,7 +23,8 @@ faq:
       wybrane moduły, zamiast pełnego klona, z którego trzeba usuwać zbędny kod, wymuszanym progu
       pokrycia zamiast testów bez żadnego progu i jednej cenie, niezależnej od liczby stanowisk
       programistów i od frameworka. CLI SaaSy Land już dziś generuje projekty według opcji, które
-      możesz wybrać w jego konfiguratorze; płatności i pozostałe opcje są w przygotowaniu.
+      możesz wybrać w jego konfiguratorze, w tym płatności przez Polar albo Stripe; Postgres,
+      obsługa wielu najemców i pozostałe frameworki są w przygotowaniu.
   - question: Jak Supastarter jest dostarczany i instalowany?
     answer: >-
       Przez CLI, które klonuje repozytorium. Dokumentacja podaje polecenie npx supastarter new
@@ -122,18 +123,18 @@ Kto twierdzi, że Supastarter to rozdmuchany weekendowy kod, nie czytał go. Res
 
 ## W skrócie
 
-Na początek jedna uwaga: CLI SaaSy Land jest w wersji beta. Aktywuje Twój klucz licencyjny na Twoich urządzeniach (`activate`, `whoami`, `deactivate`), a `init` zapisuje projekt według opcji, które możesz wybrać w [konfiguratorze](/#cli): React z TanStack Start na Cloudflare Workers z D1, z Better Auth albo bez logowania. Kolumna SaaSy Land mówi, które opcje CLI zapisuje już dziś, a które są w przygotowaniu.
+Na początek jedna uwaga: CLI SaaSy Land jest w wersji beta. Aktywuje Twój klucz licencyjny na Twoich urządzeniach (`activate`, `whoami`, `deactivate`), a `init` zapisuje projekt według opcji, które możesz wybrać w [konfiguratorze](/#cli): React z TanStack Start na Cloudflare Workers albo na własnym serwerze z Dockerem, SQLite z Drizzle albo Prisma ORM, z Better Auth albo bez logowania, z płatnościami przez Polar albo Stripe albo bez nich. Kolumna SaaSy Land mówi, które opcje CLI zapisuje już dziś, a które są w przygotowaniu.
 
 | Kryterium                 | Supastarter                                                              | SaaSy Land                                                                                                                                                                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Dostarczanie              | CLI klonuje całe monorepo, a Ty usuwasz zbędne części                    | CLI generuje tylko wybrane moduły                                                                                                                                                                                                                                                    |
-| Struktura projektu        | Cztery aplikacje w wersji Next.js                                        | Najpierw monolit; osobne API i mikroserwisy w przygotowaniu                                                                                                                                                                                                                          |
+| Struktura projektu        | Cztery aplikacje w wersji Next.js                                        | Monolit albo aplikacja webowa i API w Hono w jednym monorepo na Bunie; mikroserwisy w przygotowaniu                                                                                                                                                                                  |
 | Aktualizacje              | `git remote add upstream` i scalanie                                     | W przygotowaniu: diff względem wygenerowanych modułów                                                                                                                                                                                                                                |
 | Framework                 | Next.js, Nuxt albo TanStack Start, jeden na licencję                     | Najpierw TanStack Start dla Reacta; Next.js i React Router dla Reacta, Analog i Angular SSR dla Angulara, Nuxt dla Vue, SvelteKit dla Svelte oraz SolidStart i TanStack Start dla Solid w przygotowaniu                                                                              |
 | Środowisko uruchomieniowe | Node                                                                     | Najpierw Node; Bun i Deno w przygotowaniu                                                                                                                                                                                                                                            |
-| Baza danych               | Domyślnie Postgres, przez Prismę albo Drizzle                            | Najpierw SQLite w Cloudflare D1 z Drizzle; Postgres, Neon, Supabase, Turso, własna baza danych i Prisma w przygotowaniu                                                                                                                                                              |
+| Baza danych               | Domyślnie Postgres, przez Prismę albo Drizzle                            | SQLite w Cloudflare D1 albo w pliku, z Drizzle albo Prismą; Postgres w Neon, Supabase albo na własnym serwerze oraz Turso w przygotowaniu                                                                                                                                            |
 | Uwierzytelnianie          | Better Auth: hasła, klucze dostępu, linki do logowania, 2FA, OAuth, role | Better Auth w Twoim repozytorium, 2FA, OAuth, role, sesje, które możesz odczytać                                                                                                                                                                                                     |
-| Płatności                 | Stripe, Lemon Squeezy, Polar, Creem, Dodo                                | 22 listopada 2026 jeszcze niegenerowane; Polar i Stripe były w przygotowaniu                                                                                                                                                                                                         |
+| Płatności                 | Stripe, Lemon Squeezy, Polar, Creem, Dodo                                | Polar albo Stripe                                                                                                                                                                                                                                                                    |
 | Organizacje               | Wielu najemców z organizacjami i rozliczaniem za stanowiska              | Jeden najemca; wielu najemców w przygotowaniu                                                                                                                                                                                                                                        |
 | Testy                     | E2E z Playwrightem; testy jednostkowe w pull requestach                  | Plików testowych w kodzie tej strony: <RepositoryFact name="testFiles" />; próg <RepositoryFact name="coverageThreshold" />% dla instrukcji, gałęzi, funkcji i linii                                                                                                                 |
 | Reguły architektury       | Konwencja i struktura                                                    | Importy kodu wyłącznie serwerowego przerywają build; reszta to konwencja                                                                                                                                                                                                             |
@@ -219,7 +220,7 @@ Monorepo z czterema aplikacjami wymieniono wyżej jako zaletę Supastartera i dl
 
 Cztery aplikacje to cztery pliki `package.json`, cztery pliki `tsconfig.json`, cztery konfiguracje Nexta, cztery procesy buildu i cztery zestawy aktualizacji zależności. Jeśli w pojedynkę budujesz jeden produkt, utrzymujesz strukturę zespołu platformowego w czasie, którym dysponuje samotny założyciel.
 
-Alternatywą nie jest „brak monorepo”. Jest nią **świadoma decyzja zamiast dziedziczenia.** [Konfigurator CLI](/#cli) zadaje pytanie o strukturę wprost: monolit, osobne API czy mikroserwisy. Monolit, czyli jedna wdrażana aplikacja i jedno drzewo zależności, to właśnie to, co CLI zapisuje dziś; wariant z osobnym API, czyli frontend i oddzielne API, oraz mikroserwisy są w przygotowaniu. Architektura jest Twoją odpowiedzią na pytanie, a nie cechą kupionego produktu.
+Alternatywą nie jest „brak monorepo”. Jest nią **świadoma decyzja zamiast dziedziczenia.** [Konfigurator CLI](/#cli) zadaje pytanie o strukturę wprost: monolit, osobne API czy mikroserwisy. Monolit, czyli jedna wdrażana aplikacja i jedno drzewo zależności, to właśnie to, co CLI zapisuje domyślnie. Wariant z osobnym API, który CLI też zapisuje, to monorepo na Bunie z trzema pakietami: stroną w TanStack Start, API w Hono na osobnym Workerze albo serwerze Node i kontraktem, który obie części współdzielą, z typowanym klientem oRPC oraz REST pod `/api/v1` z dokumentem OpenAPI. Mikroserwisy są w przygotowaniu. Architektura jest Twoją odpowiedzią na pytanie, a nie cechą kupionego produktu.
 
 ## Podział odpowiedzialności, który pozostaje czytelny
 
@@ -262,7 +263,7 @@ Ale jeśli chodzi Ci o kod źródłowy, liczba stanowisk to decyzja licencyjna, 
 
 ## Kto powinien kupić Supastarter
 
-Kup Supastarter, jeśli chcesz mieć od razu monorepo z czterema aplikacjami, które i tak było w Twoich planach. Jeśli potrzebujesz właśnie Creem albo Dodo Payments, bo prawie nikt inny ich nie obsługuje. Jeśli kompletna implementacja referencyjna, którą możesz przeczytać i samodzielnie odchudzić, jest dla Ciebie cenniejsza niż generator, który decyduje za Ciebie. Jeśli godzinna rozmowa z autorem jest dla Ciebie warta kilkuset dolarów, a dla części kupujących wyraźnie jest. Jeśli korzystasz z Prismy i zamierzasz przy niej zostać. Jeśli piszesz w Vue, bo Supastarter ma wersję z Nuxtem, a CLI SaaSy Land generuje tylko projekty w Reakcie.
+Kup Supastarter, jeśli chcesz mieć od razu monorepo z czterema aplikacjami, które i tak było w Twoich planach. Jeśli potrzebujesz właśnie Creem albo Dodo Payments, bo prawie nikt inny ich nie obsługuje. Jeśli kompletna implementacja referencyjna, którą możesz przeczytać i samodzielnie odchudzić, jest dla Ciebie cenniejsza niż generator, który decyduje za Ciebie. Jeśli godzinna rozmowa z autorem jest dla Ciebie warta kilkuset dolarów, a dla części kupujących wyraźnie jest. Jeśli korzystasz z Prismy z Postgresem i zamierzasz przy niej zostać. Jeśli piszesz w Vue, bo Supastarter ma wersję z Nuxtem, a CLI SaaSy Land generuje tylko projekty w Reakcie.
 
 To dobry produkt z prawdziwymi klientami i nie przyniesie Ci wstydu.
 

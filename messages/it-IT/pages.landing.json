@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Console di amministrazione.",
-        "body": "{adminSections, number} sezioni su questo sito: {sections}. Prodotti elenca il catalogo letto da Polar con le vendite di ogni prodotto, e le altre usano i dati del sito stesso. La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni. Rimborsi, modelli di prezzo, la modifica del blog e l’editor della landing page sono in arrivo."
+        "body": "{adminSections, number} sezioni su questo sito: {sections}. Prodotti elenca il catalogo letto da Polar con le vendite di ogni prodotto, e le altre usano i dati del sito stesso. {billing, select, available {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni e, con la fatturazione, anche prodotti, ordini e clienti.} other {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni.}} Rimborsi, modelli di prezzo, la modifica del blog e l’editor della landing page sono in arrivo."
       },
       "ui": {
         "label": "Interfaccia.",
@@ -251,7 +251,7 @@
     "contactNote": "{email}. La legge una sola persona.",
     "items": {
       "q1": {
-        "answer": "Una licenza per la CLI proprietaria di SaaSy Land e la chiave che la attiva. {generation, select, available {La CLI attiva, mostra e libera i dispositivi su cui funziona la tua chiave, e <command></command> scrive un’applicazione SaaS con TanStack Start, React, Vite+, Better Auth, Drizzle con Cloudflare D1, Resend e use-intl, come codice sorgente modificabile con i suoi test e la sua documentazione, con le opzioni che puoi scegliere nel configuratore; la fatturazione e le altre opzioni sono in arrivo.} other {Oggi la CLI attiva, mostra e libera i dispositivi su cui funziona la tua chiave. La generazione dei progetti arriva in una versione successiva: scriverà un’applicazione SaaS con TanStack Start, React, Vite+, Better Auth, Drizzle con Cloudflare D1, Resend e use-intl, come codice sorgente modificabile con i suoi test e la sua documentazione, a partire dalle opzioni che puoi scegliere nel configuratore; la fatturazione e le altre opzioni sono in arrivo.}} La scheda di ogni pacchetto indica cosa è disponibile ora e cosa è in arrivo; Agency copre anche i progetti per i clienti."
+        "answer": "Una licenza per la CLI proprietaria di SaaSy Land e la chiave che la attiva. {generation, select, available {La CLI attiva, mostra e libera i dispositivi su cui funziona la tua chiave, e <command></command> scrive un’applicazione SaaS con TanStack Start, React, Vite+, Better Auth e use-intl, come codice sorgente modificabile con i suoi test e la sua documentazione, con le opzioni che puoi scegliere nel configuratore: fatturazione con Polar o Stripe, email con Resend o Plunk, Drizzle o Prisma, Cloudflare o il tuo server con Docker, un’unica app o un’API Hono separata, e il tempo reale. Le altre opzioni sono in arrivo.} other {Oggi la CLI attiva, mostra e libera i dispositivi su cui funziona la tua chiave. La generazione dei progetti arriva in una versione successiva: scriverà un’applicazione SaaS con TanStack Start, React, Vite+, Better Auth, Drizzle con Cloudflare D1, Resend e use-intl, come codice sorgente modificabile con i suoi test e la sua documentazione, a partire dalle opzioni che puoi scegliere nel configuratore; la fatturazione e le altre opzioni sono in arrivo.}} La scheda di ogni pacchetto indica cosa è disponibile ora e cosa è in arrivo; Agency copre anche i progetti per i clienti."
       },
       "q2": {
         "answer": "Per avere il controllo. L’autenticazione in hosting ti fa pagare ogni utente attivo mensile, quindi i costi crescono proprio quando dovrebbero crescere i ricavi. Better Auth vive nel tuo codice e nel tuo database. I tuoi utenti sono record che possiedi, non voci sulla fattura di qualcun altro."
@@ -281,7 +281,7 @@
         "answer": "Perché puoi verificare le affermazioni. Il repository genera il rapporto di copertura e contiene il workflow CI che la impone. Chi lo ha scritto sviluppa software di produzione per professione. Leggi la documentazione prima di pagare e verifica che questa pagina la rispecchi."
       },
       "q11": {
-        "answer": "No. Oggi la CLI scrive progetti con TanStack Start e React su Vite+, quindi se conosci React e TypeScript puoi leggere il codice dal primo giorno: TanStack Start gestisce routing e funzioni server, Vite+ fornisce gli strumenti di sviluppo e l’applicazione gira su Cloudflare Workers. Next.js, Nuxt, SvelteKit, Analog e gli altri framework del configuratore sono nella roadmap. Il corso video, in arrivo, spiegherà l’intero percorso passo dopo passo."
+        "answer": "No. Oggi la CLI scrive progetti con TanStack Start e React su Vite+, quindi se conosci React e TypeScript puoi leggere il codice dal primo giorno: TanStack Start gestisce routing e funzioni server, Vite+ fornisce gli strumenti di sviluppo e l’applicazione gira su Cloudflare Workers oppure, con Docker, sul tuo server. Next.js, Nuxt, SvelteKit, Analog e gli altri framework del configuratore sono nella roadmap. Il corso video, in arrivo, spiegherà l’intero percorso passo dopo passo."
       }
     }
   },

@@ -6,7 +6,7 @@ metaDescription: "¿Merchant of Record o procesador de pagos? Polar, Stripe y Le
 excerpt: "Casi toda esta elección se reduce a una pregunta: ¿quién le vende tu software a tu cliente? Respóndela y lo demás viene detrás: las declaraciones de IVA, los reembolsos, las comisiones y las claves de licencia. El aviso de cierre de Lemon Squeezy del 16 de noviembre de 2026 hace que la respuesta sea más urgente."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Tres opciones una junto a otra: una cuadrícula de cuadrados grises, una pareja enmarcada de un cuadrado blanco y otro cian, y una cuadrícula desvaída de cuadrados tachados."
 tags:
@@ -78,9 +78,10 @@ faq:
       obligatoria en la página de pago de Polar y lo confirma por correo electrónico.
   - question: ¿La CLI de SaaSy Land me configura la facturación con Polar?
     answer: >-
-      {billingGeneration, select, available {Sí: {initCommand} escribe el módulo de facturación a
-      partir de las opciones que eliges en el configurador, con la página de pago, los webhooks y el portal
-      de clientes que usa saasyland.com.} other {Todavía no. {generation, select, available {La CLI ya
+      {billingGeneration, select, available {Sí: {initCommand} escribe la facturación con Polar, la
+      opción por defecto, o con Stripe si así lo eliges en el configurador: la página de pago, el
+      portal de clientes, una página de facturación con la factura de cada pedido y webhooks que
+      guardan una copia de cada pedido y cada suscripción.} other {Todavía no. {generation, select, available {La CLI ya
       genera proyectos, y la generación de la facturación está en camino.} other {Hoy la CLI activa
       tu licencia; la generación de proyectos, facturación incluida, está en camino.}} La página de pago
       de Polar, los webhooks, las claves de licencia y el paso de consentimiento que se describen aquí
@@ -226,7 +227,7 @@ Elige Stripe Managed Payments cuando quieras la página de pago y el panel de St
 
 El código fuente público de saasyland.com, con licencia MIT en [GitHub](https://github.com/saasyland/saasyland.com), implementa hoy todo lo descrito aquí: la página de pago de Polar vinculada a la cuenta con la sesión iniciada, el paso de consentimiento, los webhooks que conceden y revocan licencias, las copias de los pedidos y las suscripciones de Polar en D1 y el correo de confirmación de compra. Las páginas [Licencias](/docs/features/licences) y [Pagos](/docs/features/payments) documentan cada parte.
 
-A 20 de noviembre de 2026, la CLI de SaaSy Land genera proyectos a partir de las opciones que puedes elegir en el [configurador](/#cli), y la generación de la facturación con la CLI está en camino; el configurador ya plantea la pregunta de la facturación. Un único pago desde <TierPrice tier="core" /> compra la licencia, con actualizaciones de por vida del núcleo, y las [tarjetas de precios](/#pricing) indican qué incluye ya cada paquete y qué está en camino. Para enterarte de cuándo llega la generación de la facturación, suscríbete al diario de desarrollo al pie de esta página.
+La CLI de SaaSy Land genera proyectos a partir de las opciones que puedes elegir en el [configurador](/#cli), entre ellas la facturación: Polar, que es lo que elige `--yes`, Stripe o ninguna. Un proyecto generado con facturación recibe la página de pago y el portal de clientes, una página de facturación con la factura de cada pedido, webhooks que guardan una copia de cada pedido y cada suscripción, los productos, pedidos y clientes en su consola de administración, y una comprobación con `polar:verify` o `stripe:verify` antes de cada despliegue. Un único pago desde <TierPrice tier="core" /> compra la licencia, con actualizaciones de por vida del núcleo, y las [tarjetas de precios](/#pricing) indican qué incluye ya cada paquete y qué está en camino. Para enterarte de lo próximo que llegue, suscríbete al diario de desarrollo al pie de esta página.
 
 ## Lecturas relacionadas
 

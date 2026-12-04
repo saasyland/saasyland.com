@@ -5,6 +5,58 @@ description: "What changed in each release of the saasyland CLI, create-saasylan
 
 The `saasyland` CLI, `create-saasyland` and `@saasyland/stack` are released together under one version, and each prerelease below was published on npm's `beta` tag, except 0.1.0-beta.3. The [CLI guide](/docs/cli) describes the current release, and the [changelog](/docs/project/changelog) lists the changes to this website.
 
+## 0.1.0-beta.7
+
+### saasyland
+
+- In Safari, a page of a new project no longer stays blank when the visitor leaves the previous page while it is still loading: the project patches `@tanstack/react-start-client` and `@tanstack/router-core`, so a page that Safari has already left can no longer touch the data of the page that replaced it.
+- A visitor who leaves a page just as its last files arrive is no longer sent back to it: only a `pageshow` from the back-forward cache counts as the visitor staying.
+- With `--arch split`, `bun run check` ends with `bun run check:types` too, which checks the types of the web app, the API and `packages/contract`, browser tests included, each with its own environment.
+- A new project without sign-in has two browser tests back: the error page when a page's code is still missing after a reload, and the header's pages that load once the home page is idle.
+
+### create-saasyland
+
+- The same changes as `saasyland`: the Safari fix and the type check of split projects.
+
+### @saasyland/stack
+
+No changes in this release.
+
+## 0.1.0-beta.6
+
+### saasyland
+
+- `init --billing polar` generates Polar billing, and `--yes` now answers the billing question with it: checkout for any product of your Polar organisation, the customer portal, webhooks that keep a copy of every order and subscription in your database, a billing page at `/app/billing` with each order's invoice, and the admin console's products, orders and customers. `bun run polar:verify:<environment>` checks your Polar setup before every deploy. `--no-billing` still leaves billing out, and billing needs sign-in, so `--no-auth` answers `--no-billing`.
+- `init --billing stripe` generates the same billing on Stripe: Stripe Checkout for any product or price of your account, one-time or recurring, the customer portal behind **Manage billing**, each order's hosted Stripe invoice, and webhooks verified with your signing secret that keep one copy of every order and subscription in whatever order Stripe delivers them. A project needs only `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, and `bun run stripe:verify:<environment>` checks your Stripe setup before every deploy. Polar stays the default.
+- `init --email plunk` sends all of a project's email through Plunk instead of Resend: the same React Email templates, sign-in emails and per-address rate limits, configured by `PLUNK_SECRET_KEY` and `PLUNK_EMAIL_FROM`. Resend stays the default.
+- `init --orm prisma` generates the same project on Prisma ORM: every table as a model of its own in `src/modules/<table>/<table>.prisma`, every use case on the Prisma client and Better Auth on its Prisma adapter. `bun run db:generate` regenerates the client and writes the SQL of a schema change into the migrations Wrangler applies, and `bun run db:check` fails while the schema and the migrations differ. Drizzle stays the default.
+- `init --deploy self` generates a project you host yourself: a Node.js server in a distroless Docker image that runs as an unprivileged user, checks its own health and holds no secret, with its database in a SQLite file on a volume, which `docker compose up -d` serves behind Caddy with automatic HTTPS. The server validates its variables from `.env.production` when it starts, `docker compose run --rm migrate` applies the migrations as a release step, the `backup` and `restore` services back up and restore the database, and the project's CI builds the image, scans it with Trivy and runs the browser suite against it.
+- `init --with realtime` adds realtime to a project with sign-in: server-sent events and two-way WebSockets, on Cloudflare through one Durable Object per channel on the WebSocket Hibernation API, so an idle channel costs no duration. Every connection is checked for its origin, a rate limit, a session and the channel's permission, and signing out, a revoked session, a password reset, a ban, a lost role or a deleted account closes that user's connections at once. The admin console gets a Live page: who is online, a broadcast to every open session, and a feed of new sign-ups and orders.
+- `init --deploy self --with realtime` runs the same realtime on your own server through crossws. With `REALTIME_PUBSUB_URL` set and the `scale` profile of `compose.yaml`, which adds Valkey, several instances serve the same channels behind Caddy.
+- `init --arch split --api hono` generates a Bun workspace of three packages: `apps/web`, the TanStack Start site; `apps/api`, a Hono API on its own Cloudflare Worker that holds Better Auth, the database, billing and email; and `packages/contract`, the Zod schemas, constants and paths the two share. The web app calls the API through a typed oRPC client at `/api/rpc` on the site's own origin, and the same procedures answer REST at `/api/v1`, described by an OpenAPI document at `/api/openapi.json`. A split project also generates with realtime, Stripe, Prisma or `--deploy self`, which runs the two apps as Node.js servers in two Docker images behind Caddy.
+- `init --deploy self --orm prisma` is not generated yet, in either architecture: it exits with code <RepositoryFact name="cliExitNotAvailable" /> before your licence is checked, and with `--json` the error names the refused answer in `field` and the answers it cannot be combined with in `related`.
+- An extra that is not available yet no longer suggests another extra in its place.
+- New projects follow saasyland.com as of 26 November 2026: every path in one `ROUTES` object, admin and billing pages that stream their slow sections into their skeletons, the admin console's lists in one data grid with search, filters, sorting, remembered column layouts and CSV export, and a `bun run check` that adds the comment check, the website's lint rules and `bun run check:types`, which type-checks the browser tests too.
+- New projects keep the Worker's secrets out of every build that is deployed: only `build:test` writes `dist/server/.dev.vars`, and `bun run start` is gone, so serve a build locally with `bun run build:test` and `bun run start:test`.
+- In a new project's admin console, starting or stopping an impersonation waits for the session reads already on their way, so a late answer can no longer sign the admin out or show the wrong account.
+- A new project's docs name only the files the project has, and a docs page no longer shifts when its table of contents arrives.
+- A new project's browser suite runs in CI with fewer Playwright workers on a small runner, so WebKit's longest tests no longer run out of time there.
+- `LICENSE.md` carries the [licence terms](/licence) published on this website.
+
+### create-saasyland
+
+- The same changes as `saasyland`: Polar billing by default and Stripe billing, Plunk email, Prisma, `--deploy self`, the realtime extra, split projects with a Hono API, and new projects that follow saasyland.com as of 26 November 2026.
+
+### @saasyland/stack
+
+- **Breaking:** `Stack["support"]` has `arriving`, the combinations of supported answers that the templates do not generate together yet, each a rule in the shape of `Stack["rule"]`; a support you build yourself needs `arriving: []`. `TEMPLATE_SUPPORT` lists `--deploy self` with `--orm prisma`, and the new `optionCoverage(support, selection, [choiceId, optionId])` says whether the templates generate an option together with the other answers and returns the arriving rule that blocks it, so a configurator can tell an available option from an arriving one and, with `isOptionLegal`, from one the stack rules out.
+- **Breaking:** `TEMPLATE_LAYER.CONTENT_MDX_WITH_PROVIDER_D1` (`content.mdx+provider.d1`) is gone: its deploy section is now in `architecture.monolith+content.mdx+provider.d1` and `architecture.split+content.mdx+provider.d1`.
+- `TEMPLATE_SUPPORT` in `@saasyland/stack/cli` lists Polar and Stripe beside `none` for billing, Plunk beside Resend, Prisma beside Drizzle, `--deploy self` with `--provider file`, `--arch split` with `--api hono`, and the `realtime` extra, and `TEMPLATE_LAYER` names the layers that generate them.
+- The stack has a `realtime` extra (`EXTRA.REALTIME`, `MODULE.REALTIME`). It is unavailable without sign-in, and so are Polar and Stripe: `--no-auth --billing polar` is refused with `unavailableOption`, which names `--no-auth`, and `resolveAnswers` answers billing with `none` once sign-in is `none`.
+- `@saasyland/stack/cli` exports `TESTED_STACKS`, the stacks the CLI's CI generates and tests end to end, each with its id from `TESTED_STACK`, the answers it gives `saasyland init` and its schedule from `TESTED_STACK_SCHEDULE`: every pull request whose changes reach it, or every night. `Stack["testedStack"]` is the shape of one, and the [roadmap](/docs/project/roadmap) prints them.
+- `SPLIT_WORKSPACE` and `SPLIT_PACKAGE` name the folders (`apps/web`, `apps/api` and `packages/contract`) and the package names (`@workspace/web`, `@workspace/api` and `@workspace/contract`) of a split project's three packages.
+- `TEMPLATE_LAYER` names the two layers that leave sign-in and billing out of a project's docs, `auth.none+content.mdx` and `billing.none+content.mdx`.
+
 ## 0.1.0-beta.5
 
 ### saasyland

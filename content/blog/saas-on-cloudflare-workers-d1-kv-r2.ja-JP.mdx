@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers と D1、KV、R2 で SaaS を動かす方�
 excerpt: "Workers、D1、KV、R2 は、その形に合わせて作れば本物の SaaS を動かせます。一度に 1 つのクエリにしか応答しない SQLite データベース、結果整合性のキャッシュ、エグレス料金のないバケット、そしてコールドリクエストのたびに読み込まれなければならないスクリプトです。このガイドでは、その形を実際に適用できるルールに落とし込み、一つひとつを saasyland.com の本番コードと照らし合わせます。実際に起きたインシデント、計測値、現在の価格でのコストも示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-29
+updated: 2026-12-04
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "1 つのシアンの正方形から、長さの異なる 3 列の正方形が枝分かれしています。"
 tags:
@@ -46,7 +46,7 @@ faq:
       2026年9月4日以降は、すべてのプランで非圧縮 64 MiB で、圧縮後のサイズの上限はありません。それ以前は、Free で圧縮後 3 MB、Paid で 10 MB でした。グローバルスコープは 1 秒以内に実行を終える必要があります。それでもサイズは時間に響きます。新しいアイソレートは最初のリクエストの前にスクリプト全体を読み込む必要があるため、saasyland.com はドキュメントとブログのコンテンツを Worker の外に移し、アップロードのサイズを半分以下にしました。
   - question: SaaSy Land は Cloudflare Workers 向けのプロジェクトを生成しますか？
     answer: >-
-      {generation, select, available {はい。{initCommand} は、コンフィギュレーターでの選択に応じて、Drizzle 経由の D1 を使う Cloudflare Workers 向けの TanStack Start プロジェクトを書き出します。} other {まだ生成しません。プロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まります。現在の CLI はライセンスを有効化し、ここで説明した Worker は MIT ライセンスで公開されています。}}
+      {generation, select, available {はい。{initCommand} は、コンフィギュレーターでの選択に応じて、Drizzle か Prisma ORM 経由の D1 を使う Cloudflare Workers 向けの TanStack Start プロジェクトを書き出します。リアルタイムの追加機能は、チャネルごとに 1 つの Durable Object を使います。} other {まだ生成しません。プロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まります。現在の CLI はライセンスを有効化し、ここで説明した Worker は MIT ライセンスで公開されています。}}
 ---
 
 <Callout title="この記事の内容">
@@ -682,7 +682,7 @@ saasyland.com のトラフィックは公開していないので、私たちの
 - 設定のチェック、ビルドのチェック、マイグレーション、デプロイ、稼働中のサイトのチェックがこの順に実行される
 - Workers Logs が有効で、必要に応じてサンプリングされ、識別子を記録し、シークレットや署名付き URL は決して記録しない
 
-SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タグで公開されています。ライセンスを有効化し、コンフィギュレーターが現在選べるようにしているスタック、つまり Cloudflare Workers 上の React と TanStack Start を書き出します。ほかのフレームワークは[ロードマップ](/docs/project/roadmap)に載っています。現在書き出せるオプションと提供予定のオプションは[コンフィギュレーター](/#cli)で確認できます。ここで説明した Worker は MIT ライセンスで公開されており、[Cloudflare Workers](/docs/integrations/cloudflare-workers)、[D1](/docs/integrations/cloudflare-d1)、[KV](/docs/integrations/cloudflare-kv)、[R2](/docs/integrations/cloudflare-r2) のページで、そのすべてを説明しています。
+SaaSy Land の CLI は npm の <RepositoryFact name="cliReleaseChannel" /> タグで公開されています。ライセンスを有効化し、コンフィギュレーターが現在選べるようにしているスタック、つまり Cloudflare Workers または自前のサーバー上の React と TanStack Start を書き出し、Cloudflare ではチャネルごとに 1 つの Durable Object を使うリアルタイムの追加機能も選べます。ほかのフレームワークは[ロードマップ](/docs/project/roadmap)に載っています。現在書き出せるオプションと提供予定のオプションは[コンフィギュレーター](/#cli)で確認できます。ここで説明した Worker は MIT ライセンスで公開されており、[Cloudflare Workers](/docs/integrations/cloudflare-workers)、[D1](/docs/integrations/cloudflare-d1)、[KV](/docs/integrations/cloudflare-kv)、[R2](/docs/integrations/cloudflare-r2) のページで、そのすべてを説明しています。
 
 ## 関連記事
 

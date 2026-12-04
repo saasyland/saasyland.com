@@ -4,7 +4,7 @@ description: "Supastarter と SaaSy Land を公平に比較します。モノレ
 excerpt: Supastarter はこのカテゴリで最も強力な有料の競合製品であり、公平に評価されるべきです。2 つの製品の違いは、最初のコミットより前に下される 1 つのアーキテクチャ上の決定にあり、その決定が今後 2 年間のすべてのアップデートの手間を左右します。
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "いくつかの正方形に×印が付いたグレーのグリッドと、シアンの正方形を 1 つ含む小さな白いグリッド。コピーを削っていく方法と、必要なものだけを生成する方法の対比です。"
 tags:
@@ -14,7 +14,7 @@ tags:
   - nextjs
 faq:
   - question: Supastarter の代替として最適なものは何ですか？
-    answer: "Supastarter を検討しているほとんどの人にとって、正直な答えは Supastarter です。1,520 人の開発者に支持されている、本格的でしっかりとメンテナンスされた製品です。次の 3 点が重要な場合は、ほかの選択肢を検討してください。不要な部分を削る完全なクローンではなく、選んだモジュールだけを書き出すジェネレーター。しきい値のないテストではなく、強制されるカバレッジゲート。そして、開発者のシート数やフレームワークごとに決まるのではない、1 つの価格です。SaaSy Land の CLI は現在、そのコンフィギュレーターで選択できるオプションからプロジェクトを生成し、課金とその他のオプションは提供予定です。"
+    answer: "Supastarter を検討しているほとんどの人にとって、正直な答えは Supastarter です。1,520 人の開発者に支持されている、本格的でしっかりとメンテナンスされた製品です。次の 3 点が重要な場合は、ほかの選択肢を検討してください。不要な部分を削る完全なクローンではなく、選んだモジュールだけを書き出すジェネレーター。しきい値のないテストではなく、強制されるカバレッジゲート。そして、開発者のシート数やフレームワークごとに決まるのではない、1 つの価格です。SaaSy Land の CLI は現在、そのコンフィギュレーターで選択できるオプションからプロジェクトを生成し、その中には Polar か Stripe による課金も含まれます。Postgres、マルチテナンシー、その他のフレームワークは提供予定です。"
   - question: Supastarter はどのように提供され、インストールされますか？
     answer: "リポジトリをクローンする CLI を通じて提供されます。ドキュメントには npx supastarter new my-awesome-project が記載されており、このコマンドがクローン、設定、インストールを行います。代替手段として手動の git clone も用意されています。セットアップでは続いて Supastarter のリポジトリを git の upstream リモートとして追加するため、今後のバージョンはプロジェクトへのマージとして届きます。"
   - question: git の upstream によるアップデートモデルの何が問題なのですか？
@@ -67,19 +67,19 @@ Supastarter を肥大化した週末仕立てのコードだと言う人は、�
 
 ## ひと目で比較
 
-最初にお伝えしておくと、SaaSy Land の CLI はベータ版です。お使いの端末でライセンスキーを有効化し（`activate`、`whoami`、`deactivate`）、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。D1 を使う Cloudflare Workers 上の React と TanStack Start で、Better Auth 付きかログインなしです。SaaSy Land の列には、現在書き出される選択肢と、提供予定の選択肢を示しています。
+最初にお伝えしておくと、SaaSy Land の CLI はベータ版です。お使いの端末でライセンスキーを有効化し（`activate`、`whoami`、`deactivate`）、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上の React と TanStack Start で、SQLite には Drizzle か Prisma ORM を使い、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列には、現在書き出される選択肢と、提供予定の選択肢を示しています。
 
 | 観点                   | Supastarter                                                           | SaaSy Land                                                                                                                                                                                                                                                          |
 | ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 提供方法               | CLI がモノレポ全体をクローンし、あなたが削る                          | CLI が選択したモジュールだけを生成                                                                                                                                                                                                                                  |
-| プロジェクト構成       | Next.js 版では 4 つのアプリ                                           | まずモノリス。API 分離とマイクロサービスは提供予定                                                                                                                                                                                                                  |
+| プロジェクト構成       | Next.js 版では 4 つのアプリ                                           | モノリス、または 1 つの Bun ワークスペースに収めた Web アプリと Hono API。マイクロサービスは提供予定                                                                                                                                                                |
 | アップデート           | `git remote add upstream` とマージ                                    | 提供予定：生成したモジュールに対する差分                                                                                                                                                                                                                            |
 | フレームワーク         | Next.js、Nuxt、TanStack Start のいずれか。ライセンスごとに 1 つ       | まず React の TanStack Start。React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定                                                                                |
 | ランタイム             | Node                                                                  | まず Node。Bun と Deno は提供予定                                                                                                                                                                                                                                   |
-| データベース           | デフォルトは Prisma または Drizzle 経由の Postgres                    | まず Cloudflare D1 上の SQLite と Drizzle。Postgres、Neon、Supabase、Turso、独自のデータベース、Prisma は提供予定                                                                                                                                                   |
+| データベース           | デフォルトは Prisma または Drizzle 経由の Postgres                    | Cloudflare D1 上またはファイルの SQLite と、Drizzle か Prisma。Neon、Supabase、独自のサーバーの Postgres と Turso は提供予定                                                                                                                                        |
 | 認証                   | Better Auth：パスワード、パスキー、マジックリンク、2FA、OAuth、ロール | リポジトリ内の Better Auth、2FA、OAuth、ロール、読めるセッション                                                                                                                                                                                                    |
 | 組織                   | 組織とシート単位の課金によるマルチテナンシー                          | シングルテナント。マルチテナンシーは提供予定                                                                                                                                                                                                                        |
-| 決済                   | Stripe、Lemon Squeezy、Polar、Creem、Dodo                             | 2026年11月22日時点では生成されず、Polar と Stripe は提供予定でした                                                                                                                                                                                                  |
+| 決済                   | Stripe、Lemon Squeezy、Polar、Creem、Dodo                             | Polar または Stripe                                                                                                                                                                                                                                                 |
 | テスト                 | Playwright による E2E。プルリクエストでのユニットテスト               | このサイトのソースに <RepositoryFact name="testFiles" /> 個のテストファイル、ステートメント・分岐・関数・行で <RepositoryFact name="coverageThreshold" />% のゲート                                                                                                 |
 | アーキテクチャのルール | 規約と構造                                                            | サーバー専用の import はビルドを失敗させ、それ以外は規約                                                                                                                                                                                                            |
 | 型の厳格さ             | TypeScript                                                            | `strict` に加えて `exactOptionalPropertyTypes` と `noUncheckedIndexedAccess`、`any` なし                                                                                                                                                                            |
@@ -164,7 +164,7 @@ Supastarter のドキュメントには Playwright による E2E テストが記
 
 4 つのアプリとは、4 つの `package.json` ファイル、4 つの `tsconfig.json` ファイル、4 つの Next の設定、4 つのビルドパイプライン、4 組の依存関係のアップグレードを意味します。1 人で 1 つの製品を作っているなら、ソロ創業者の時間でプラットフォームチームの構造を運用することになります。
 
-代替案は「モノレポにしない」ことではありません。**継承するのではなく、決めること**です。[CLI コンフィギュレーター](/#cli) は構成について、モノリス、API 分離、マイクロサービスのどれにするかを直接尋ねます。現在 CLI が書き出すのは、デプロイ単位も依存関係ツリーも 1 つのモノリスです。フロントエンドと独立した API に分ける分離構成と、マイクロサービスは提供予定です。アーキテクチャは、購入した製品の性質ではなく、質問に対するあなたの答えになります。
+代替案は「モノレポにしない」ことではありません。**継承するのではなく、決めること**です。[CLI コンフィギュレーター](/#cli) は構成について、モノリス、API 分離、マイクロサービスのどれにするかを直接尋ねます。CLI がデフォルトで書き出すのは、デプロイ単位も依存関係ツリーも 1 つのモノリスです。分離構成も書き出せます。3 つのパッケージからなる Bun ワークスペースで、TanStack Start のサイト、専用の Worker または Node サーバーで動く Hono API、そして両者が共有するコントラクトです。型付きの oRPC クライアントと、OpenAPI ドキュメント付きで `/api/v1` に応答する REST を備えています。マイクロサービスは提供予定です。アーキテクチャは、購入した製品の性質ではなく、質問に対するあなたの答えになります。
 
 ## 読みやすさが保たれる責任範囲
 
@@ -207,7 +207,7 @@ SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPric
 
 ## Supastarter を買うべき人
 
-4 アプリ構成のモノレポを最初から使いたい、どのみち自分でもそう作るという人は Supastarter を買ってください。Creem や Dodo Payments が特に必要な場合も同様です。ほかにサポートしているところはほとんどありません。代わりに決めてくれるジェネレーターよりも、自分で読んで削れる完全なリファレンス実装を重視する場合。作者との 60 分の通話に数百ドルの価値がある場合。購入者によっては明らかにそうです。Prisma を使っていて、今後も使い続けるつもりの場合。Vue で開発する場合。Supastarter には Nuxt 版があり、SaaSy Land の CLI が書き出すのは React だけだからです。
+4 アプリ構成のモノレポを最初から使いたい、どのみち自分でもそう作るという人は Supastarter を買ってください。Creem や Dodo Payments が特に必要な場合も同様です。ほかにサポートしているところはほとんどありません。代わりに決めてくれるジェネレーターよりも、自分で読んで削れる完全なリファレンス実装を重視する場合。作者との 60 分の通話に数百ドルの価値がある場合。購入者によっては明らかにそうです。Postgres と Prisma を使っていて、今後も使い続けるつもりの場合。Vue で開発する場合。Supastarter には Nuxt 版があり、SaaSy Land の CLI が書き出すのは React だけだからです。
 
 実際の顧客を持つ良い製品であり、選んで恥ずかしい思いをすることはありません。
 

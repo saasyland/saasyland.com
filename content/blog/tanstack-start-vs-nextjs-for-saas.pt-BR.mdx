@@ -6,7 +6,7 @@ metaDescription: "TanStack Start 1.0 vs. Next.js 16 para SaaS: renderização, r
 excerpt: "O TanStack Start chegou à versão 1.0 em outubro de 2026, e o Next.js 16 agora tem uma Adapter API estável, então a maioria das comparações que você vai encontrar descreve frameworks que já não existem. Aqui estão os dois como estão hoje, conferidos nas próprias páginas de cada um, por uma equipe que escolheu o TanStack Start e pode dizer onde o Next.js vence."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-04
 image: /images/blog/tanstack-start-vs-nextjs-for-saas.webp
 imageAlt: "Uma grade emoldurada de nove quadrados cinza ao lado de uma grade esparsa em que um quadrado branco se liga a um ciano por meio de quadrados contornados."
 tags:
@@ -64,7 +64,8 @@ faq:
   - question: O SaaSy Land suporta Next.js?
     answer: >-
       {generation, select, available {Ainda não. {initCommand} gera projetos TanStack Start para o
-      Cloudflare Workers hoje, e o configurador lista o Next.js como a caminho.} other {Ainda não. A
+      Cloudflare Workers ou para o seu próprio servidor hoje, e o configurador lista o Next.js como a
+      caminho.} other {Ainda não. A
       geração de projetos do SaaSy Land chega em uma versão posterior e começa com o TanStack Start
       no Cloudflare Workers, e o configurador lista o Next.js como a caminho. Hoje a CLI ativa a sua
       licença, e o código-fonte TanStack Start do próprio saasyland.com é público sob a licença
@@ -208,7 +209,7 @@ O saasyland.com é um SaaS exatamente do primeiro tipo: uma área do cliente, um
 
 Os custos são reais. Não temos Server Components, então todo componente das nossas páginas de marketing é hidratado no navegador, inclusive as partes que nunca mudam, e a [convenção de desempenho](/docs/conventions/performance) registra o que medimos e enxugamos em vez disso. Não temos `next/image`, então preparamos nós mesmos as nossas imagens e os pôsteres dos vídeos. E acompanhamos de perto um framework mais jovem: a versão estável dele mudou APIs que usamos, e ficamos sempre na versão mais recente.
 
-A CLI do SaaSy Land está em beta. Ela ativa a sua licença e gera projetos TanStack Start para o Cloudflare Workers, e o [configurador](/#cli) lista o Next.js como a caminho. Todo o saasyland.com é público sob a licença MIT, então você pode ler, antes de comprar, o app TanStack Start a partir do qual o gerador escreve os projetos.
+A CLI do SaaSy Land está em beta. Ela ativa a sua licença e gera projetos TanStack Start para o Cloudflare Workers ou para o seu próprio servidor com Docker, e o [configurador](/#cli) lista o Next.js como a caminho. Todo o saasyland.com é público sob a licença MIT, então você pode ler, antes de comprar, o app TanStack Start a partir do qual o gerador escreve os projetos.
 
 ## Leituras relacionadas
 

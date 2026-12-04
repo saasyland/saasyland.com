@@ -6,7 +6,7 @@ metaDescription: "Comment le droit de rétractation de l’UE s’applique au nu
 excerpt: "Un consommateur de l’UE qui achète votre logiciel en ligne peut généralement se rétracter dans un délai de 14 jours. Pour un contenu numérique, ce droit peut prendre fin dès que vous le fournissez, mais seulement si trois conditions sont d’abord remplies. Voici la loi, ce qui tourne mal quand une étape manque, et le code qui les met en œuvre sur ce site."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/eu-right-of-withdrawal-digital-products.webp
 imageAlt: "Une case cochée et une enveloppe au début d’une longue frise chronologique graduée en jours."
 tags:
@@ -264,7 +264,7 @@ Le pied de page de chaque page contient le lien **Renoncer au contrat ici** vers
 
 Un cours sur ce sujet, « Vendre des logiciels dans l’UE », est en cours d’enregistrement ; inscrivez-vous au journal de développement en bas de cette page pour savoir quand il sera publié. D’ici là, la documentation [Licences](/docs/features/licences) décrit chaque élément du parcours ci-dessus, et la page [Configurer Polar](/docs/getting-started/polar-setup#consent-checkbox) montre comment configurer la case de consentement dans Polar.
 
-La licence SaaSy Land commence à <TierPrice tier="core" />, en un seul paiement avec les mises à jour à vie du socle ; les [cartes tarifaires](/#pricing) indiquent ce que chaque forfait comprend aujourd’hui et ce qui est à venir. La génération de la facturation par la CLI a son propre statut : `BILLING_GENERATION` dans `src/data/marketing.ts` vaut aujourd’hui <RepositoryFact name="billingGeneration" />, et le [configurateur](/#cli) pose déjà la question de la facturation.
+La licence SaaSy Land commence à <TierPrice tier="core" />, en un seul paiement avec les mises à jour à vie du socle ; les [cartes tarifaires](/#pricing) indiquent ce que chaque forfait comprend aujourd’hui et ce qui est à venir. La génération de la facturation par la CLI a son propre statut : `BILLING_GENERATION` dans `src/data/marketing.ts` vaut aujourd’hui <RepositoryFact name="billingGeneration" />, et le [configurateur](/#cli) pose la question de la facturation : Polar, Stripe ou aucune facturation.
 
 ## À lire aussi
 

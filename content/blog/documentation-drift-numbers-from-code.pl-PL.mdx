@@ -6,7 +6,7 @@ metaDescription: "Jak powstrzymać dryf dokumentacji, gdy piszą ją agenci AI: 
 excerpt: "Liczba wpisana na stronę to kopia czegoś, co wie kod, a każda kopia z czasem się rozjeżdża. Gdy dokumentację, wpisy i tłumaczenia piszą agenci, rozjeżdża się we wszystkich językach naraz. Ten przewodnik dzieli wszystko, co mówi serwis, według tego, gdzie leży źródło prawdy, i pokazuje krok builda, komponenty, kontrole i statusy, dzięki którym saasyland.com nie twierdzi niczego, czego nie robi kod."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Jeden turkusowy kwadrat zasila rozgałęzionymi liniami pięć rzędów białych kwadratów: każda liczba w serwisie pochodzi z jednego źródła."
 tags:
@@ -265,7 +265,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Gdy `CLI_GENERATION` zmieniło wartość, płatności zostały pod **W przygotowaniu**, bo żaden szablon nie generował jeszcze płatności (#233). Nikt nie musiał pamiętać, że płatności są wyjątkiem; przeniesie je to wydanie szablonów, które zacznie generować płatności.
+Gdy `CLI_GENERATION` zmieniło wartość, płatności zostały pod **W przygotowaniu**, bo żaden szablon nie generował jeszcze płatności (#233). Nikt nie musiał pamiętać, że płatności są wyjątkiem, ani przenosić ich później: 0.1.0-beta.6, pierwsze wydanie, którego szablony generują płatności, przeniosło je do **Dostępne teraz** bez edytowania jakiejkolwiek strony.
 
 ### Pisz zdania, które odwołują się do źródła
 
@@ -279,7 +279,7 @@ Liczby marketingowe to często liczby pochodne: zaoszczędzone godziny, zaoszcz�
 2. **Zaokrąglaj na własną niekorzyść** i ogranicz główną liczbę pułapem, żeby twierdzenie nie mogło samo urosnąć, gdy przybędzie wiersz.
 3. **Publikuj wiersze** wszędzie tam, gdzie główna liczba pojawia się w dłuższym tekście.
 
-Nasze twierdzenie o „przewadze na starcie”, czyli o godzinach pracy doświadczonego programisty, które oszczędza wygenerowany projekt, od #184 spełnia wszystkie trzy. `HEAD_START_ROWS` w `src/data/head-start.ts` wymienia każdą część domyślnego projektu, którą generują szablony, warstwę szablonów, w której się pojawia, oraz dolne i górne oszacowanie godzin, jakich wymagałoby zrobienie jej ręcznie. Płatności, organizacje, wielodostępność i przykładowy sklep nie mają wiersza, bo żaden szablon jeszcze ich nie generuje. Wiersze sumują się dziś do przedziału od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" /> godzin, a główna liczba to dolna granica:
+Nasze twierdzenie o „przewadze na starcie”, czyli o godzinach pracy doświadczonego programisty, które oszczędza wygenerowany projekt, od #184 spełnia wszystkie trzy. `HEAD_START_ROWS` w `src/data/head-start.ts` wymienia każdą część domyślnego projektu, którą generują szablony, warstwę szablonów, w której się pojawia, oraz dolne i górne oszacowanie godzin, jakich wymagałoby zrobienie jej ręcznie. Płatności mają wiersz, odkąd szablony zaczęły je generować, w warstwach `billing.any` i `billing.polar`, bo domyślny projekt korzysta z Polara. Organizacje, wielodostępność i przykładowy sklep nie mają wiersza, bo żaden szablon jeszcze ich nie generuje. Wiersze sumują się dziś do przedziału od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" /> godzin, a główna liczba to dolna granica:
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

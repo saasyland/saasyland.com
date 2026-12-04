@@ -6,7 +6,7 @@ metaDescription: "Formalny sprzedawca czy operator płatności? Polar, Stripe i 
 excerpt: "Ten wybór sprowadza się w dużej mierze do jednego pytania: kto sprzedaje Twoje oprogramowanie Twojemu klientowi? Odpowiedź na nie przesądza o reszcie: o deklaracjach VAT, zwrotach, opłatach i kluczach licencyjnych. Od 16 listopada 2026 roku, kiedy Lemon Squeezy zapowiedział zamknięcie, ta odpowiedź jest pilniejsza."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Trzy możliwości obok siebie: siatka szarych kwadratów, para białego i turkusowego kwadratu w ramce oraz wyblakła siatka przekreślonych kwadratów."
 tags:
@@ -77,9 +77,10 @@ faq:
       obowiązkowym polem wyboru w formularzu płatności Polara i potwierdza ją e-mailem.
   - question: Czy CLI SaaSy Land skonfiguruje za mnie płatności przez Polar?
     answer: >-
-      {billingGeneration, select, available {Tak: {initCommand} tworzy moduł płatności na podstawie
-      opcji wybranych w konfiguratorze, z formularzem płatności, webhookami i portalem klienta, z
-      których korzysta saasyland.com.} other {Jeszcze nie. {generation, select, available {CLI już
+      {billingGeneration, select, available {Tak: {initCommand} tworzy płatności przez Polar, który
+      jest domyślny, albo przez Stripe, jeśli wybierzesz go w konfiguratorze: stronę płatności,
+      portal klienta, stronę rozliczeń z fakturą do każdego zamówienia i webhooki, które przechowują
+      kopię każdego zamówienia i każdej subskrypcji.} other {Jeszcze nie. {generation, select, available {CLI już
       dziś generuje projekty, a generowanie płatności jest w przygotowaniu.} other {Dziś CLI aktywuje
       licencję; generowanie projektów, łącznie z płatnościami, jest w przygotowaniu.}} Formularz
       płatności Polara, webhooki, klucze licencyjne i krok zgody, opisane w tym artykule, działają
@@ -225,7 +226,7 @@ Wybierz Stripe Managed Payments, gdy chcesz mieć formularz płatności i pulpit
 
 Publiczny kod źródłowy saasyland.com, udostępniony na licencji MIT na [GitHubie](https://github.com/saasyland/saasyland.com), już dziś zawiera wszystko, co tu opisano: formularz płatności Polara powiązany z zalogowanym kontem, krok zgody, webhooki, które przyznają i odbierają licencje, kopie zamówień i subskrypcji Polara w D1 oraz e-mail z potwierdzeniem zakupu. Strony [Licencje](/docs/features/licences) i [Płatności](/docs/features/payments) opisują każdą z tych części.
 
-Według stanu na 20 listopada 2026 roku CLI SaaSy Land generuje projekty z opcji, które możesz wybrać w [konfiguratorze](/#cli), a generowanie płatności przez CLI jest w przygotowaniu; konfigurator już zadaje pytanie o płatności. Za jednorazową płatność od <TierPrice tier="core" /> dostajesz licencję z dożywotnimi aktualizacjami rdzenia, a [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje już teraz, a co jest w przygotowaniu. Jeśli chcesz wiedzieć, kiedy pojawi się generowanie płatności, zapisz się do dziennika prac na dole tej strony.
+CLI SaaSy Land generuje projekty z opcji, które możesz wybrać w [konfiguratorze](/#cli), w tym płatności: przez Polar, którego wybiera `--yes`, przez Stripe albo bez nich. Wygenerowany projekt z płatnościami dostaje stronę płatności i portal klienta, stronę rozliczeń z fakturą do każdego zamówienia, webhooki, które przechowują kopię każdego zamówienia i każdej subskrypcji, produkty, zamówienia i klientów w panelu administracyjnym oraz kontrolę `polar:verify` albo `stripe:verify` przed każdym wdrożeniem. Za jednorazową płatność od <TierPrice tier="core" /> dostajesz licencję z dożywotnimi aktualizacjami rdzenia, a [karty cenowe](/#pricing) pokazują, co każdy pakiet obejmuje już teraz, a co jest w przygotowaniu. Jeśli chcesz wiedzieć, co pojawi się jako następne, zapisz się do dziennika prac na dole tej strony.
 
 ## Powiązane wpisy
 

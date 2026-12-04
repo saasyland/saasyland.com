@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack is free, MIT licensed and the best TypeScript s
 excerpt: "A free CLI scaffolds a stack. A paid starter kit scaffolds a product. Those are different jobs, and confusing them is the most expensive mistake in this category. This is the bill, line by line, with an honest recommendation to use the free one."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "A checklist with two items ticked in cyan and ten still open below them."
 tags:
@@ -68,9 +68,9 @@ faq:
   - question: How many hours does a paid starter kit actually save?
     answer: >-
       For what SaaSy Land's default project contains, auth with roles and two-factor, an admin
-      console, email, every language, the docs and a test suite with a {coverageThreshold, number}% code-coverage gate, the itemised range in this
+      console, Polar billing, email, every language, the docs and a test suite with a {coverageThreshold, number}% code-coverage gate, the itemised range in this
       article is {headStartLowHours, number} to {headStartHighHours, number} hours of senior work by
-      hand. Organizations, multi-tenancy and billing are not in it. For a single-user
+      hand. Organizations and multi-tenancy are not in it. For a single-user
       tool with one Stripe checkout, it is closer to 20. The honest number depends entirely on what
       you are building, which is why the table is itemised.
   - question: Should I just build it myself?
@@ -149,7 +149,7 @@ Here is what sits between `bun create better-t-stack@latest` and a product you c
 
 At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, even the low end of that range is a five-figure bill. Put your own rate on it and the number moves, but not the conclusion. Against a one-time price of <TierPrice tier="core" />, the comparison is not close for anyone whose time has a price.
 
-The table stops where the default project stops, so be precise about what that leaves. SaaSy Land's CLI writes the options you can pick in the [configurator](/#cli), which offer a single tenant only. On 22 November 2026, organizations and invitations, multi-tenant isolation, billing and the sample store and course were not generated, so they are not rows: a product sold to companies still builds them on either foundation. Every row is in the project the CLI generates and in this site's public source, where you can read it before you buy.
+The table stops where the default project stops, so be precise about what that leaves. SaaSy Land's CLI writes the options you can pick in the [configurator](/#cli), which offer a single tenant only. Organizations and invitations, multi-tenant isolation and the sample store and course are not generated yet, so they are not rows: a product sold to companies still builds them on either foundation. Every row is in the project the CLI generates and in this site's public source, where you can read it before you buy.
 
 But the hours are the boring argument, and I would rather make the interesting one.
 
@@ -190,7 +190,7 @@ Route files coordinate navigation; feature use cases live in `src/modules`; vend
 
 **Strictness with no escape hatch.** `strict`, plus `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` and `noImplicitReturns`. `typescript/no-explicit-any` is an error, and the lint categories are configured as errors, so the check has a failing exit code.
 
-**Optional features, as a plan.** The [configurator](/#cli) asks about your stack and lists <RepositoryFact name="cliExtras" /> extras: a store with sample products, a subscription course, a visual page builder and a visual post editor. A realtime extra, with streaming from the server, two-way WebSockets and a live demo in the generated admin console, is planned and joins the configurator later, as the [roadmap](/docs/project/roadmap) says. All of them are arriving; the CLI generates projects today, from the options you can pick in the configurator. Once the extras ship, turning one on adds its module, and leaving it off means that code never exists in your repository.
+**Optional features, as extras.** The [configurator](/#cli) asks about your stack and lists <RepositoryFact name="cliExtras" /> extras. Realtime is generated today: server-sent events and two-way WebSockets, one Durable Object per channel on Cloudflare or crossws with Valkey on your own server, and a Live page in the generated admin console that shows who is online, sends a broadcast and follows sign-ups and orders. A store with sample products, a subscription course, a visual page builder and a visual post editor are arriving, as the [roadmap](/docs/project/roadmap) says. Turning an extra on adds its module, and leaving it off means that code never exists in your repository.
 
 None of this is a criticism of Better-T-Stack. It is a description of where the two products stop.
 

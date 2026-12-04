@@ -6,7 +6,7 @@ metaDescription: "MakerKit ist ein ausgereiftes SaaS-Starterkit, jetzt auch für
 excerpt: "MakerKit wird seit 2022 hauptberuflich gepflegt, liefert heute Teams und Abrechnung pro Nutzerplatz und hat inzwischen auch ein TanStack-Start-Kit. Wenn du eine Alternative suchst, lautet die nützliche Frage nicht, welches Kit mehr Features auflistet. Sie lautet, was du lesen, ausführen und lizenzieren kannst, bevor du dich festlegst, und mit wessen Code du in den nächsten zwei Jahren mergen wirst."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/makerkit-alternative-for-engineers.webp
 imageAlt: "Ein umrahmtes Raster aus neun Quadraten neben einer Checkliste mit zwei cyanfarben abgehakten Punkten."
 tags:
@@ -17,10 +17,10 @@ tags:
 faq:
   - question: Was ist die beste MakerKit-Alternative?
     answer: >-
-      Für die meisten Käufer, die heute Teams und Abrechnung brauchen, lautet die ehrliche Antwort:
-      MakerKit selbst, oder supastarter, wenn du mehr Zahlungsanbieter willst. SaaSy Land ist die
-      Alternative, wenn du vor dem Kauf eine vollständige Produktions-App lesen, auf Cloudflare
-      Workers mit D1 deployen und den Code mit einem {coverageThreshold, number}-%-Coverage-Gate in
+      Für die meisten Käufer, die heute Teams und Abrechnung pro Nutzerplatz brauchen, lautet die
+      ehrliche Antwort: MakerKit selbst, oder supastarter, wenn du mehr Zahlungsanbieter willst.
+      SaaSy Land ist die Alternative, wenn du vor dem Kauf eine vollständige Produktions-App lesen,
+      auf Cloudflare Workers mit D1 oder auf deinem eigenen Server deployen und den Code mit einem {coverageThreshold, number}-%-Coverage-Gate in
       {languages, number} Sprachen absichern willst. {generation, select, available {Seine CLI
       generiert dieses Projekt heute mit {initCommand}.} other {Seine Projektgenerierung kommt mit
       einer späteren Version; heute aktiviert die CLI deine Lizenz.}}
@@ -93,7 +93,7 @@ faq:
       hat außerdem ein separates Cloudflare-Kit angekündigt, das am 17. November 2026 als demnächst
       erscheinend markiert war und getrennt vom Drizzle-Kit verkauft wird. Die Website von SaaSy Land
       läuft heute auf einem Cloudflare Worker mit D1, {generation, select, available {und die CLI
-      generiert Projekte für dasselbe Ziel.} other {und die Projektgenerierung, die mit einer
+      generiert Projekte für dasselbe Ziel oder für deinen eigenen Server mit Docker.} other {und die Projektgenerierung, die mit einer
       späteren Version kommt, beginnt mit demselben Ziel.}}
   - question: Wie funktionieren Updates bei MakerKit?
     answer: >-
@@ -142,7 +142,7 @@ Wer dir erzählt, MakerKit sei ein Template mit Preisschild, hat es nicht gelese
 
 ## MakerKit und SaaSy Land auf einen Blick
 
-Vorweg: Die CLI von SaaSy Land ist in der Beta. Sie aktiviert deinen Lizenzschlüssel auf deinen Geräten, und `init` schreibt dein Projekt aus den Optionen, die du im [Konfigurator](/#cli) wählen kannst: React mit TanStack Start auf Cloudflare Workers mit D1, mit Better Auth oder ohne Anmeldung. Die Spalte SaaSy Land zeigt, was heute im öffentlichen Quellcode dieser Website läuft und was für generierte Projekte noch kommt.
+Vorweg: Die CLI von SaaSy Land ist in der Beta. Sie aktiviert deinen Lizenzschlüssel auf deinen Geräten, und `init` schreibt dein Projekt aus den Optionen, die du im [Konfigurator](/#cli) wählen kannst: React mit TanStack Start auf Cloudflare Workers oder auf deinem eigenen Server mit Docker, SQLite über Drizzle oder Prisma ORM, Better Auth oder keine Anmeldung sowie Polar, Stripe oder keine Abrechnung. Die Spalte SaaSy Land zeigt, was heute im öffentlichen Quellcode dieser Website läuft und was für generierte Projekte noch kommt.
 
 | Dimension           | MakerKit, TanStack-Start-Kit                                                                | SaaSy Land                                                                                                                                                                                                                                 |
 | ------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -150,11 +150,11 @@ Vorweg: Die CLI von SaaSy Land ist in der Beta. Sie aktiviert deinen Lizenzschl�
 | Was du erhältst     | Eine Einladung in ein privates GitHub-Repository, ein Turborepo-Monorepo                    | Die CLI und dein Lizenzschlüssel sowie der Quellcode, den sie in dein Repository generiert                                                                                                                                                 |
 | Vor dem Kauf lesbar | MakerKit Lite, MIT, ohne Abrechnung, Teams und Admin-Panel                                  | Der vollständige Quellcode dieser Website, MIT, mit Authentifizierung, Adminbereich und Abrechnung über Polar                                                                                                                              |
 | Framework           | TanStack Start, React 19, Vite und Nitro; Next.js in derselben Lizenz                       | TanStack Start, React <RepositoryFact name="reactMajor" /> und Vite+; Next.js und React Router auf React, Analog und Angular SSR auf Angular, Nuxt auf Vue, SvelteKit auf Svelte sowie SolidStart und TanStack Start auf Solid kommen noch |
-| Läuft auf           | Node-Hosts, mit Anleitungen für Railway und Docker; ein Cloudflare-Kit ist angekündigt      | Cloudflare Workers mit D1, KV und R2; Vercel und Self-Hosting kommen noch                                                                                                                                                                  |
-| Datenbank           | PostgreSQL mit Drizzle, Prisma 7 oder Supabase                                              | SQLite auf D1 mit Drizzle; Postgres und Prisma kommen noch                                                                                                                                                                                 |
+| Läuft auf           | Node-Hosts, mit Anleitungen für Railway und Docker; ein Cloudflare-Kit ist angekündigt      | Cloudflare Workers mit D1, KV und R2 oder dein eigener Server mit Docker; Vercel kommt noch                                                                                                                                                |
+| Datenbank           | PostgreSQL mit Drizzle, Prisma 7 oder Supabase                                              | SQLite auf D1 oder in einer Datei, mit Drizzle oder Prisma ORM; Postgres kommt noch                                                                                                                                                        |
 | Authentifizierung   | Better Auth oder Supabase Auth: Passwort, Magic Link, Passkeys, OAuth und MFA               | Better Auth: Passwort, Anmeldung mit GitHub und Google, Zwei-Faktor mit Backup-Codes, Rollen                                                                                                                                               |
 | Teams               | Persönliche und Team-Konten, Einladungen, rollenbasierte Zugriffskontrolle                  | Ein Mandant; Mehrmandantenfähigkeit kommt noch                                                                                                                                                                                             |
-| Abrechnung          | Stripe oder Polar; Stripe bei der Supabase-Variante; pro Nutzerplatz und nutzungsbasiert    | Diese Website nutzt Polar; die CLI generierte am 22. November 2026 keine Abrechnung                                                                                                                                                        |
+| Abrechnung          | Stripe oder Polar; Stripe bei der Supabase-Variante; pro Nutzerplatz und nutzungsbasiert    | Polar oder Stripe: Checkout, Kundenportal, Rechnungen und Webhooks                                                                                                                                                                         |
 | Sprachen            | use-intl, standardmäßig Englisch aktiviert                                                  | use-intl, <RepositoryFact name="languages" /> Sprachen, in der CI geprüft                                                                                                                                                                  |
 | Tests               | End-to-End-Tests mit Playwright und Vitest pro Paket; kein repositoryweites Coverage-Skript | Ein <RepositoryFact name="coverageThreshold" />-%-Gate über <RepositoryFact name="testFiles" /> Testdateien und <RepositoryFact name="e2eSpecs" /> Playwright-Specs                                                                        |
 | Coding-Agenten      | `AGENTS.md`, Skills für Claude Code und ein MCP-Server                                      | `AGENTS.md` und gepinnte Anbieter-Skills                                                                                                                                                                                                   |
@@ -169,7 +169,7 @@ Um diesen Unterschied geht es im Titel, und er ist ein Unterschied der Art, nich
 
 Die kostenpflichtigen Kits von MakerKit liegen in privaten GitHub-Repositorys. Du wirst nach dem Checkout eingeladen, und die Lizenz verbietet, den Code unter einer Open-Source-Lizenz zu veröffentlichen oder ihn in irgendeiner Form öffentlich zugänglich zu machen („publicly available in any form“). Vor dem Kauf kannst du die Dokumentation lesen, die Demo ausprobieren und **MakerKit Lite** klonen, das kostenlos und MIT-lizenziert ist und dieselbe Turborepo-Struktur und dieselben Konventionen wie die kostenpflichtigen Kits hat, nur ohne Abrechnung, Teams und Admin-Panel: „the same Turborepo structure and conventions as the paid kits, without billing, teams, or the admin panel“. Das ist eine faire Stichprobe der Konventionen. Es ist nicht der Code, für den du bezahlen wirst, und MakerKit erstattet keine Käufe von Quellcode, also entscheidest du anhand der Stichprobe.
 
-Auch die CLI von SaaSy Land und ihre Vorlagen sind proprietär. Öffentlich ist alles andere: Der Quellcode von saasyland.com steht unter der MIT-Lizenz, und es ist die ganze Anwendung statt einer reduzierten Ausgabe. TanStack Start auf einem Cloudflare Worker, D1 über Drizzle, Better Auth mit Zwei-Faktor, der Adminbereich, der Kundenbereich, Polar-Checkout und -Webhooks, die Lizenz-API, React Email über Resend, die Dokumentation in <RepositoryFact name="languages" /> Sprachen und die Tests hinter dem Coverage-Gate. Die CLI generiert Projekte aus demselben Code: heute die Plattform, die Anmeldung, Dashboard, Nutzer und Einstellungen des Adminbereichs, Übersicht und Einstellungen des Kundenbereichs, E-Mail sowie Dokumentation und Blog. Der Polar-Checkout, die Webhooks und die Lizenzseiten des Kundenbereichs kommen mit der Abrechnung in die CLI. Du kannst alles davon lesen, ausführen und entscheiden, ob du darin arbeiten wollen würdest, und wenn du kaufst und deine Lizenz noch nicht genutzt hast, bekommst du dein Geld voll zurück; die Frist dafür beträgt <RepositoryFact name="refundWithdrawalDays" unit="day" />.
+Auch die CLI von SaaSy Land und ihre Vorlagen sind proprietär. Öffentlich ist alles andere: Der Quellcode von saasyland.com steht unter der MIT-Lizenz, und es ist die ganze Anwendung statt einer reduzierten Ausgabe. TanStack Start auf einem Cloudflare Worker, D1 über Drizzle, Better Auth mit Zwei-Faktor, der Adminbereich, der Kundenbereich, Polar-Checkout und -Webhooks, die Lizenz-API, React Email über Resend, die Dokumentation in <RepositoryFact name="languages" /> Sprachen und die Tests hinter dem Coverage-Gate. Die CLI generiert Projekte aus demselben Code: heute die Plattform, die Anmeldung, Dashboard, Nutzer und Einstellungen des Adminbereichs, Übersicht und Einstellungen des Kundenbereichs, E-Mail sowie Dokumentation und Blog. Mit der Abrechnung kommen Checkout und Kundenportal hinzu, mit Polar oder Stripe, außerdem eine Abrechnungsseite mit der Rechnung jeder Bestellung, die Webhooks sowie Produkte, Bestellungen und Kunden im Adminbereich. Du kannst alles davon lesen, ausführen und entscheiden, ob du darin arbeiten wollen würdest, und wenn du kaufst und deine Lizenz noch nicht genutzt hast, bekommst du dein Geld voll zurück; die Frist dafür beträgt <RepositoryFact name="refundWithdrawalDays" unit="day" />.
 
 Wenn du zu den Entwicklern gehörst, die den Quellcode lesen, bevor sie eine Abhängigkeit übernehmen, ist das eine andere Art, ein Starterkit zu kaufen.
 
@@ -206,7 +206,7 @@ Alle vier werden durchgesetzt, heute über <RepositoryFact name="testFiles" /> T
 
 Das TanStack-Start-Kit von MakerKit baut über Vite und Nitro ein Server-Bundle, das du mit Node ausführst („builds a server bundle (via Vite + Nitro) that you run with Node“), mit Anleitungen für Railway und Docker bei den Varianten Drizzle und Prisma und Anleitungen für Vercel, Cloudflare und VPS bei Supabase. MakerKit hat außerdem ein Cloudflare-Kit auf Basis von Void, React, Vite+, Better Auth und Drizzle auf Postgres angekündigt, das getrennt vom Drizzle-Kit verkauft wird und am Tag der Prüfung als „Coming soon“ markiert war.
 
-SaaSy Land ist schon heute für Cloudflare Workers gebaut. Diese Website läuft auf einem Worker mit D1 als Datenbank und KV und R2 daneben, und die Projekte, die die CLI generiert, zielen auf dieselbe Plattform. Es gibt keinen Server, den du bereitstellen oder patchen musst, und das Datenmodell ist ab der ersten Migration für SQLite auf D1 geschrieben. Wenn dein Hosting schon feststeht und es ein Node-Host ist, passt MakerKit besser dazu; wenn es Cloudflare ist, ist SaaSy Land dafür gebaut statt daran angepasst. Die [Dokumentation zu Cloudflare Workers](/docs/integrations/cloudflare-workers) zeigt, wie diese Website es nutzt.
+SaaSy Land ist in erster Linie für Cloudflare Workers gebaut. Diese Website läuft auf einem Worker mit D1 als Datenbank und KV und R2 daneben, und die Projekte, die die CLI generiert, zielen standardmäßig auf dieselbe Plattform, ohne Server, den du einrichten oder patchen musst. Mit `--deploy self` schreibt die CLI dasselbe Projekt stattdessen für deinen eigenen Server: einen Node.js-Server in einem Distroless-Docker-Image, die Datenbank in einer SQLite-Datei auf einem Volume und `docker compose` hinter Caddy mit automatischem HTTPS. So oder so ist das Datenmodell ab der ersten Migration für SQLite geschrieben. Wenn dein Hosting schon feststeht und es ein Node-Host mit PostgreSQL ist, passt MakerKit besser dazu; wenn es Cloudflare ist, ist SaaSy Land dafür gebaut statt daran angepasst. Die [Dokumentation zu Cloudflare Workers](/docs/integrations/cloudflare-workers) zeigt, wie diese Website es nutzt.
 
 ## Sprachen
 
@@ -222,13 +222,13 @@ Die CLI von SaaSy Land sieht einen Befehl `update` für ein anderes Modell vor: 
 
 ## Wer MakerKit kaufen sollte
 
-Kaufe MakerKit, wenn dein erstes Release Teams, Rollen und Abrechnung pro Nutzerplatz braucht, denn MakerKit hat das heute und SaaSy Land nicht. Kaufe es, wenn du Supabase mit Row-Level Security und pgTAP-Tests willst oder Next.js und TanStack Start unter einer Lizenz. Kaufe es, wenn du auf einen Node-Host deployst, wenn du die vollständigste Dokumentation der Kategorie willst oder wenn dir ein direkter Draht zum Autor auf Discord Geld wert ist. Und kaufe es, wenn du diese Woche anfangen musst, denn seine Kits gibt es heute.
+Kaufe MakerKit, wenn dein erstes Release Teams, Rollen und Abrechnung pro Nutzerplatz braucht, denn MakerKit hat das heute und SaaSy Land nicht. Kaufe es, wenn du Supabase mit Row-Level Security und pgTAP-Tests willst oder Next.js und TanStack Start unter einer Lizenz. Kaufe es, wenn du auf einen Node-Host mit PostgreSQL deployst, wenn du die vollständigste Dokumentation der Kategorie willst oder wenn dir ein direkter Draht zum Autor auf Discord Geld wert ist. Und kaufe es, wenn du diese Woche anfangen musst, denn seine Kits gibt es heute.
 
 Es ist ein gutes Produkt, gepflegt von jemandem, der hauptberuflich daran arbeitet, und es wird dich nicht blamieren.
 
 ## Wer sich stattdessen SaaSy Land ansehen sollte
 
-Sieh dir SaaSy Land an, wenn du den vollständigen Quellcode einer Produktions-App lesen willst, bevor du dich entscheidest, und dein Geld zurückbekommen willst, falls du es dir vor der Nutzung anders überlegst. Wenn Cloudflare Workers mit D1 dein Ziel ist. Wenn ein <RepositoryFact name="coverageThreshold" />-%-Coverage-Gate und <RepositoryFact name="languages" /> Sprachen der Ausgangspunkt deines Projekts sein sollen. Wenn eine Lizenz, die nach Geräten zählt, besser zu deinem Team passt als eine, die nach Entwicklern zählt, oder wenn du für Kunden baust und nicht willst, dass jeder von ihnen eine eigene Lizenz braucht.
+Sieh dir SaaSy Land an, wenn du den vollständigen Quellcode einer Produktions-App lesen willst, bevor du dich entscheidest, und dein Geld zurückbekommen willst, falls du es dir vor der Nutzung anders überlegst. Wenn Cloudflare Workers mit D1 oder dein eigener Server mit Docker und SQLite dein Ziel ist. Wenn ein <RepositoryFact name="coverageThreshold" />-%-Coverage-Gate und <RepositoryFact name="languages" /> Sprachen der Ausgangspunkt deines Projekts sein sollen. Wenn eine Lizenz, die nach Geräten zählt, besser zu deinem Team passt als eine, die nach Entwicklern zählt, oder wenn du für Kunden baust und nicht willst, dass jeder von ihnen eine eigene Lizenz braucht.
 
 Und sieh es dir in dem Wissen an, was es heute ist: eine Lizenz für eine CLI in der Beta, die die Optionen generiert, die du im Konfigurator wählen kannst, neben einer MIT-Codebasis, die du jetzt lesen kannst. Die [CLI-Dokumentation](/docs/cli) sagt, was heute funktioniert, und die [Roadmap](/docs/project/roadmap) sagt, was folgt.
 
@@ -257,7 +257,7 @@ Und sieh es dir in dem Wissen an, was es heute ist: eine Lizenz für eine CLI in
 
 <Callout title="Lies es, bevor du dafür bezahlst">
 
-Die [Dokumentation](/docs) ist öffentlich, und der [Konfigurator](/#cli) auf der Startseite zeigt den Stack, den die CLI heute schreibt. Lies beides und [sieh dir dann an, was jedes Paket kostet](/#pricing): eine Zahlung ab <TierPrice tier="core" />, und jede Karte zeigt, was jetzt verfügbar ist und was noch kommt. Wenn du erfahren willst, wann die Abrechnung und die übrigen Optionen erscheinen, trag dich unten auf dieser Seite in das Entwicklungsjournal ein.
+Die [Dokumentation](/docs) ist öffentlich, und der [Konfigurator](/#cli) auf der Startseite zeigt den Stack, den die CLI heute schreibt. Lies beides und [sieh dir dann an, was jedes Paket kostet](/#pricing): eine Zahlung ab <TierPrice tier="core" />, und jede Karte zeigt, was jetzt verfügbar ist und was noch kommt. Wenn du erfahren willst, wann die übrigen Optionen erscheinen, trag dich unten auf dieser Seite in das Entwicklungsjournal ein.
 
 </Callout>
 

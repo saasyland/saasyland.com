@@ -6,7 +6,7 @@ metaDescription: "Vercel と Cloudflare Workers をフルスタックアプリ�
 excerpt: "どちらのプラットフォームも、今ではコードが待っている時間ではなく使った CPU に課金し、どちらも上限で支出を止められ、どちらもフルスタックアプリをうまく動かせます。それでも両者を分けているのは、何を計量するか、コードがユーザーとデータからどれだけ離れた場所で動くか、プラットフォームのどれだけをノートパソコンで動かせるか、そしてそれぞれが成長にどう対応するかです。それぞれの違いを、各社自身のページで確認し、2026年9月に Vercel から Cloudflare へ移行したサイトで計測して紹介します。"
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-11-29
+updated: 2026-12-04
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "2 つの積み重ねが並んでいます。グレーの正方形を高く積んだものと、シアンと白の正方形を 1 つずつ置き、つながった正方形の小さな鎖を添えた低いものです。"
 tags:
@@ -53,7 +53,7 @@ faq:
       コンピューティングについては Cloudflare です。Worker は管理すべきリージョンもインスタンスもなくあらゆるロケーションで動き、私たちのモデルでは、短いリクエストが 100 万回増えるごとのコストは約 $0.50 です。Vercel も、選んだリージョンの中でインスタンスを自動的にスケールします。どちらでも本当の限界はデータ層です。D1 のデータベースは一度に 1 つのクエリを実行し、容量は 10 GB で、Vercel の背後にある Postgres のデータベースにも独自の接続数と CPU の上限があります。
   - question: SaaSy Land は Vercel 向けのプロジェクトを生成しますか？
     answer: >-
-      {generation, select, available {まだ生成しません。現在 {initCommand} が生成するのは Cloudflare Workers 向けの TanStack Start プロジェクトで、コンフィギュレーターでは Vercel とセルフホスティングを提供予定としています。} other {まだ生成しません。プロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まり、コンフィギュレーターでは Vercel とセルフホスティングを提供予定としています。現在の CLI はライセンスを有効化し、saasyland.com 自身の Worker は MIT ライセンスで公開されています。}}
+      {generation, select, available {まだ生成しません。{initCommand} が生成するのは、Cloudflare Workers 向け、または Docker による自前のサーバー向けの TanStack Start プロジェクトで、コンフィギュレーターでは Vercel を提供予定としています。} other {まだ生成しません。プロジェクト生成は今後のリリースで提供予定で、Cloudflare Workers 上の TanStack Start から始まり、コンフィギュレーターでは Vercel とセルフホスティングを提供予定としています。現在の CLI はライセンスを有効化し、saasyland.com 自身の Worker は MIT ライセンスで公開されています。}}
 ---
 
 <Callout title="この記事の内容">

@@ -5,7 +5,7 @@ metaTitle: "Supastarter Alternative: Generate What You Need"
 excerpt: "Supastarter is the strongest paid competitor in this category and deserves a fair hearing. The difference between the two products is a single architectural decision made before your first commit, and it decides what every update for the next two years feels like."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "A grid of grey squares with several crossed out, beside a smaller grid of white squares with one cyan square: pruning a copy against generating only what you need."
 tags:
@@ -21,8 +21,8 @@ faq:
       things matter to you: a generator that writes only the modules you chose rather than a full
       clone you prune, an enforced coverage gate rather than tests without a threshold, and one
       price that is not set per developer seat or per framework. SaaSy Land’s CLI generates projects
-      today from the options you can pick in its configurator; billing and the other options are
-      arriving.
+      today from the options you can pick in its configurator, Polar or Stripe billing among them;
+      Postgres, multi-tenancy and the other frameworks are arriving.
   - question: How is Supastarter delivered and installed?
     answer: >-
       Through a CLI that clones the repository. Its documentation gives npx supastarter new
@@ -117,18 +117,18 @@ Anyone telling you Supastarter is bloated weekend code has not read it. The rest
 
 ## At a glance
 
-One thing first: SaaSy Land’s CLI is in beta. It activates your licence key on your machines (`activate`, `whoami`, `deactivate`), and `init` writes your project from the options you can pick in the [configurator](/#cli): React with TanStack Start on Cloudflare Workers with D1, with Better Auth or without sign-in. The SaaSy Land column says which options it writes today and which are arriving.
+One thing first: SaaSy Land’s CLI is in beta. It activates your licence key on your machines (`activate`, `whoami`, `deactivate`), and `init` writes your project from the options you can pick in the [configurator](/#cli): React with TanStack Start on Cloudflare Workers or on your own server with Docker, SQLite through Drizzle or Prisma ORM, Better Auth or no sign-in, and Polar, Stripe or no billing. The SaaSy Land column says which options it writes today and which are arriving.
 
 | Dimension          | Supastarter                                                     | SaaSy Land                                                                                                                                                                                                                                         |
 | ------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Delivery           | CLI clones the full monorepo, you prune                         | CLI generates only the modules you select                                                                                                                                                                                                          |
-| Project shape      | Four apps in the Next.js version                                | Monolith first; split API and microservices are arriving                                                                                                                                                                                           |
+| Project shape      | Four apps in the Next.js version                                | A monolith, or a web app and a Hono API in one Bun workspace; microservices are arriving                                                                                                                                                           |
 | Updates            | `git remote add upstream` and merge                             | Arriving: a diff against the modules you generated                                                                                                                                                                                                 |
 | Framework          | Next.js, Nuxt or TanStack Start, one per licence                | TanStack Start on React first; Next.js and React Router on React, Analog and Angular SSR on Angular, Nuxt on Vue, SvelteKit on Svelte, and SolidStart and TanStack Start on Solid are arriving                                                     |
 | Runtime            | Node                                                            | Node first; Bun and Deno are arriving                                                                                                                                                                                                              |
-| Database           | Postgres by default, via Prisma or Drizzle                      | SQLite on Cloudflare D1 with Drizzle first; Postgres, Neon, Supabase, Turso, your own database and Prisma are arriving                                                                                                                             |
+| Database           | Postgres by default, via Prisma or Drizzle                      | SQLite on Cloudflare D1 or in a file, with Drizzle or Prisma; Postgres on Neon, Supabase or your own server, and Turso, are arriving                                                                                                               |
 | Auth               | Better Auth: passwords, passkeys, magic link, 2FA, OAuth, roles | Better Auth in your repository, 2FA, OAuth, roles, sessions you can read                                                                                                                                                                           |
-| Payments           | Stripe, Lemon Squeezy, Polar, Creem, Dodo                       | Not generated on 22 November 2026; Polar and Stripe were arriving                                                                                                                                                                                  |
+| Payments           | Stripe, Lemon Squeezy, Polar, Creem, Dodo                       | Polar or Stripe                                                                                                                                                                                                                                    |
 | Organizations      | Multi-tenancy with organizations and seat-based billing         | Single tenant; multi-tenant is arriving                                                                                                                                                                                                            |
 | Tests              | Playwright E2E; unit tests on pull requests                     | <RepositoryFact name="testFiles" /> test files in this site’s source, <RepositoryFact name="coverageThreshold" />% gate on statements, branches, functions and lines                                                                               |
 | Architecture rules | Convention and structure                                        | Server-only imports fail the build; the rest is convention                                                                                                                                                                                         |
@@ -214,7 +214,7 @@ The four-app monorepo is listed above as a Supastarter advantage, and for the ri
 
 Four apps means four `package.json` files, four `tsconfig.json` files, four Next configs, four build pipelines and four sets of dependency upgrades. If you are one person building one product, you are now operating a platform team's structure with a solo founder's time.
 
-The alternative is not "no monorepo." It is **deciding, rather than inheriting.** The [CLI configurator](/#cli) asks the shape question directly: monolith, split API, or microservices. A monolith, one deployable and one dependency tree, is what the CLI writes today; split, a frontend and a separate API, and microservices are arriving. The architecture is your answer to a question rather than a property of the product you bought.
+The alternative is not "no monorepo." It is **deciding, rather than inheriting.** The [CLI configurator](/#cli) asks the shape question directly: monolith, split API, or microservices. A monolith, one deployable and one dependency tree, is what the CLI writes by default. Split, which it writes too, is a Bun workspace of three packages: the TanStack Start site, a Hono API on its own Worker or Node server, and the contract the two share, with a typed oRPC client and REST at `/api/v1` with an OpenAPI document. Microservices are arriving. The architecture is your answer to a question rather than a property of the product you bought.
 
 ## Ownership that stays readable
 
@@ -257,7 +257,7 @@ But if what you want is source code, the seat count is a licensing decision rath
 
 ## Who should buy Supastarter
 
-Buy Supastarter if you want a four-app monorepo out of the box and would build one anyway. If you need Creem or Dodo Payments specifically, because almost nobody else supports them. If you value a complete reference implementation you can read and prune yourself over a generator that decides for you. If a sixty-minute call with the author is worth several hundred dollars to you, which for some buyers it clearly is. If you are on Prisma and intend to stay there. If you build in Vue, because Supastarter has a Nuxt version and SaaSy Land’s CLI writes React only.
+Buy Supastarter if you want a four-app monorepo out of the box and would build one anyway. If you need Creem or Dodo Payments specifically, because almost nobody else supports them. If you value a complete reference implementation you can read and prune yourself over a generator that decides for you. If a sixty-minute call with the author is worth several hundred dollars to you, which for some buyers it clearly is. If you are on Prisma with Postgres and intend to stay there. If you build in Vue, because Supastarter has a Nuxt version and SaaSy Land’s CLI writes React only.
 
 It is a good product with real customers and it will not embarrass you.
 

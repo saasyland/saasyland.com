@@ -6,7 +6,7 @@ metaDescription: "Merchant of Record oder Zahlungsabwickler? Polar, Stripe und L
 excerpt: "Diese Wahl hängt größtenteils an einer einzigen Frage: Wer verkauft deine Software an deinen Kunden? Beantworte sie, und Umsatzsteuererklärungen, Erstattungen, Gebühren und Lizenzschlüssel ergeben sich daraus. Die Ankündigung von Lemon Squeezy vom 16. November 2026, den Betrieb einzustellen, macht die Antwort dringlicher."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Drei Optionen nebeneinander: ein Raster grauer Quadrate, ein umrahmtes Paar aus einem weißen und einem cyanfarbenen Quadrat und ein verblasstes Raster durchgestrichener Quadrate."
 tags:
@@ -78,9 +78,10 @@ faq:
       Pflicht-Checkbox im Checkout von Polar ab und bestätigt sie per E-Mail.
   - question: Richtet die CLI von SaaSy Land die Abrechnung mit Polar für mich ein?
     answer: >-
-      {billingGeneration, select, available {Ja: {initCommand} schreibt das Abrechnungsmodul aus den
-      Optionen, die du im Konfigurator wählst, mit dem Checkout, den Webhooks und dem Kundenportal,
-      die saasyland.com betreibt.} other {Noch nicht. {generation, select, available {Die CLI erzeugt
+      {billingGeneration, select, available {Ja: {initCommand} schreibt die Abrechnung mit Polar, der
+      Voreinstellung, oder mit Stripe, wenn du es im Konfigurator wählst: Checkout, Kundenportal,
+      eine Abrechnungsseite mit der Rechnung jeder Bestellung und Webhooks, die jede Bestellung und
+      jedes Abonnement als Kopie speichern.} other {Noch nicht. {generation, select, available {Die CLI erzeugt
       heute schon Projekte, und die Erzeugung der Abrechnung kommt noch.} other {Heute aktiviert die
       CLI deine Lizenz; die Projekterzeugung, die Abrechnung eingeschlossen, kommt noch.}} Der
       Polar-Checkout, die Webhooks, die Lizenzschlüssel und der hier beschriebene Zustimmungsschritt
@@ -226,7 +227,7 @@ Wähle Stripe Managed Payments, wenn du den Checkout und das Dashboard von Strip
 
 Der öffentliche Quellcode von saasyland.com, MIT-lizenziert auf [GitHub](https://github.com/saasyland/saasyland.com), setzt schon heute alles um, was hier beschrieben ist: den an das angemeldete Konto gebundenen Polar-Checkout, den Zustimmungsschritt, die Webhooks, die Lizenzen vergeben und widerrufen, die Kopien der Bestellungen und Abonnements von Polar in D1 und die E-Mail mit der Kaufbestätigung. Die Seiten [Lizenzen](/docs/features/licences) und [Zahlungen](/docs/features/payments) dokumentieren jeden Teil.
 
-Stand 20. November 2026 erzeugt die CLI von SaaSy Land Projekte aus den Optionen, die du im [Konfigurator](/#cli) wählen kannst, und die Erzeugung der Abrechnung über die CLI kommt noch; der Konfigurator stellt die Frage nach der Abrechnung bereits. Eine Zahlung ab <TierPrice tier="core" /> kauft die Lizenz, mit lebenslangen Core-Updates, und die [Preiskarten](/#pricing) zeigen, was jedes Paket jetzt enthält und was noch kommt. Wenn du erfahren willst, wann die Erzeugung der Abrechnung erscheint, trag dich unten auf dieser Seite in das Entwicklungsjournal ein.
+Die CLI von SaaSy Land erzeugt Projekte aus den Optionen, die du im [Konfigurator](/#cli) wählen kannst, darunter die Abrechnung: Polar, das `--yes` wählt, Stripe oder keine. Ein generiertes Projekt mit Abrechnung bekommt Checkout und Kundenportal, eine Abrechnungsseite mit der Rechnung jeder Bestellung, Webhooks, die jede Bestellung und jedes Abonnement als Kopie speichern, Produkte, Bestellungen und Kunden in seinem Adminbereich und vor jedem Deployment eine Prüfung mit `polar:verify` oder `stripe:verify`. Eine Zahlung ab <TierPrice tier="core" /> kauft die Lizenz, mit lebenslangen Core-Updates, und die [Preiskarten](/#pricing) zeigen, was jedes Paket jetzt enthält und was noch kommt. Wenn du erfahren willst, was als Nächstes erscheint, trag dich unten auf dieser Seite in das Entwicklungsjournal ein.
 
 ## Weiterführende Artikel
 

@@ -6,7 +6,7 @@ metaDescription: "Como evitar documentação desatualizada com agentes de IA: me
 excerpt: "Um número digitado em uma página é uma cópia de algo que o código sabe, e toda cópia se desatualiza. Com agentes escrevendo documentação, posts e traduções, ela se desatualiza em todos os idiomas ao mesmo tempo. Este guia classifica cada tipo de afirmação de um site pelo lugar onde a verdade dela vive e mostra a etapa de build, os componentes, as verificações e os status que impedem o saasyland.com de afirmar qualquer coisa que o código não faça."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Um quadrado ciano alimenta cinco fileiras de quadrados brancos por linhas que se ramificam: cada número do site tirado de uma única fonte."
 tags:
@@ -265,7 +265,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Quando `CLI_GENERATION` mudou, a cobrança continuou em **A caminho**, porque nenhum template gerava cobrança ainda (#233). Ninguém precisou lembrar que a cobrança era uma exceção; uma release dos templates que gere cobrança vai mudá-la de lugar.
+Quando `CLI_GENERATION` mudou, a cobrança continuou em **A caminho**, porque nenhum template gerava cobrança ainda (#233). Ninguém precisou lembrar que a cobrança era uma exceção, nem mudá-la de lugar depois: a 0.1.0-beta.6, a primeira release cujos templates geram cobrança, a levou para **Disponível agora** sem que ninguém editasse uma página.
 
 ### Escreva frases que remetem à fonte
 
@@ -279,7 +279,7 @@ Os números de marketing costumam ser derivados: horas economizadas, dinheiro ec
 2. **Arredonde contra a sua própria afirmação**, e limite o número de destaque, para que a afirmação não cresça sozinha quando uma linha for adicionada.
 3. **Publique as linhas** onde quer que o número de destaque apareça em um texto longo.
 
-A nossa afirmação de “vantagem inicial”, as horas de trabalho sênior que um projeto gerado economiza, segue as três regras desde o #184. `HEAD_START_ROWS` em `src/data/head-start.ts` lista cada parte do projeto padrão que os templates geram, a camada de template em que ela é entregue e uma estimativa baixa e uma alta das horas que ela levaria à mão. Cobrança, organizações, multitenancy e comércio de exemplo não têm linha, porque nenhum template os gera ainda. Hoje as linhas somam de <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> horas, e o número de destaque fica com o limite inferior:
+A nossa afirmação de “vantagem inicial”, as horas de trabalho sênior que um projeto gerado economiza, segue as três regras desde o #184. `HEAD_START_ROWS` em `src/data/head-start.ts` lista cada parte do projeto padrão que os templates geram, a camada de template em que ela é entregue e uma estimativa baixa e uma alta das horas que ela levaria à mão. A cobrança tem uma linha desde que os templates passaram a gerá-la, nas camadas `billing.any` e `billing.polar`, porque o projeto padrão usa a Polar. Organizações, multitenancy e comércio de exemplo não têm linha, porque nenhum template os gera ainda. Hoje as linhas somam de <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> horas, e o número de destaque fica com o limite inferior:
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

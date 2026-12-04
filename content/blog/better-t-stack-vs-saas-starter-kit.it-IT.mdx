@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack è gratuito, con licenza MIT ed è il miglior g
 excerpt: Una CLI gratuita genera uno stack. Uno starter kit a pagamento genera un prodotto. Sono due lavori diversi, e confonderli è l’errore più costoso in questa categoria. Questo è il conto, voce per voce, con il consiglio onesto di usare quello gratuito.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Una checklist con due voci spuntate in ciano e altre dieci ancora aperte sotto di esse."
 tags:
@@ -32,7 +32,7 @@ faq:
   - question: Quale dei due è migliore per gli agenti di programmazione AI?
     answer: "Entrambi sono buoni punti di partenza, per motivi diversi. Uno scaffold minimale dà a un agente un contesto ridotto e niente che possa confonderlo. Delle fondamenta più ampie con confini imposti gli danno esempi funzionanti e una build che fallisce quando l’agente devia. L’opzione peggiore è quella che nessuno dei due offre: una codebase grande le cui regole esistono solo in un readme."
   - question: Quante ore fa risparmiare davvero uno starter kit a pagamento?
-    answer: Per ciò che contiene il progetto predefinito di SaaSy Land (autenticazione con ruoli e due fattori, una console di amministrazione, email, tutte le lingue, la documentazione e una suite di test con una soglia di copertura del codice al {coverageThreshold, number}%), l’intervallo stimato voce per voce in questo articolo è da {headStartLowHours, number} a {headStartHighHours, number} ore di lavoro a mano di uno sviluppatore senior. Organizzazioni, multi-tenancy e fatturazione non sono comprese. Per uno strumento a utente singolo con un solo checkout Stripe, siamo più vicini alle 20. La cifra onesta dipende interamente da cosa stai costruendo, ed è per questo che la tabella è dettagliata voce per voce.
+    answer: Per ciò che contiene il progetto predefinito di SaaSy Land (autenticazione con ruoli e due fattori, una console di amministrazione, la fatturazione con Polar, email, tutte le lingue, la documentazione e una suite di test con una soglia di copertura del codice al {coverageThreshold, number}%), l’intervallo stimato voce per voce in questo articolo è da {headStartLowHours, number} a {headStartHighHours, number} ore di lavoro a mano di uno sviluppatore senior. Organizzazioni e multi-tenancy non sono comprese. Per uno strumento a utente singolo con un solo checkout Stripe, siamo più vicini alle 20. La cifra onesta dipende interamente da cosa stai costruendo, ed è per questo che la tabella è dettagliata voce per voce.
   - question: Non faccio prima a costruirlo io?
     answer: Costruiscilo tu quando l’infrastruttura di base è ciò che vuoi imparare, quando il tuo prodotto è abbastanza particolare da far sì che le ipotesi di uno starter kit ti ostacolino, o quando il tuo tempo non ha davvero alcun costo opportunità. Compra quando l’hai già costruito una volta e ricordi esattamente quanto tempo hanno richiesto i tre quarti noiosi.
 ---
@@ -105,7 +105,7 @@ Ecco cosa c’è tra `bun create better-t-stack@latest` e un prodotto che puoi f
 
 A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> l’ora, anche il limite inferiore di questa forbice è un conto a cinque cifre. Applica la tua tariffa e il numero cambia, ma non la conclusione. Rispetto a un prezzo una tantum di <TierPrice tier="core" />, per chi dà un prezzo al proprio tempo non c’è partita.
 
-La tabella si ferma dove si ferma il progetto predefinito, quindi conviene essere precisi su ciò che resta fuori. La CLI di SaaSy Land scrive le opzioni che puoi scegliere nel [configuratore](/#cli), che offrono solo il single tenant. Il 22 novembre 2026 organizzazioni e inviti, isolamento multi-tenant, fatturazione e il negozio e il corso di esempio non venivano generati, quindi non sono righe: un prodotto venduto alle aziende deve ancora costruirli su entrambe le basi. Ogni riga è nel progetto che la CLI genera e nel codice pubblico di questo sito, dove puoi leggerla prima di comprare.
+La tabella si ferma dove si ferma il progetto predefinito, quindi conviene essere precisi su ciò che resta fuori. La CLI di SaaSy Land scrive le opzioni che puoi scegliere nel [configuratore](/#cli), che offrono solo il single tenant. Organizzazioni e inviti, isolamento multi-tenant e il negozio e il corso di esempio non vengono ancora generati, quindi non sono righe: un prodotto venduto alle aziende deve ancora costruirli su entrambe le basi. Ogni riga è nel progetto che la CLI genera e nel codice pubblico di questo sito, dove puoi leggerla prima di comprare.
 
 Ma le ore sono l’argomento noioso, e preferisco quello interessante.
 
@@ -146,7 +146,7 @@ I file delle route coordinano la navigazione; i casi d’uso delle funzionalità
 
 **Rigore senza vie di fuga.** `strict`, più `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` e `noImplicitReturns`. `typescript/no-explicit-any` è un errore, e le categorie di lint sono configurate come errori, quindi il controllo termina con un codice di uscita di errore.
 
-**Funzionalità opzionali, in programma.** Il [configuratore](/#cli) ti chiede quale stack usi ed elenca <RepositoryFact name="cliExtras" /> extra: un negozio con prodotti di esempio, un corso in abbonamento, un page builder visuale e un editor visuale di articoli. Un extra realtime, con streaming dal server, WebSocket bidirezionali e una demo dal vivo nella console di amministrazione generata, è previsto ed entrerà nel configuratore più avanti, come indica la [roadmap](/docs/project/roadmap). Sono tutti in arrivo; la CLI genera progetti già oggi, dalle opzioni che puoi scegliere nel configuratore. Quando arriveranno gli extra, attivarne uno aggiungerà il suo modulo, e lasciarlo disattivato vorrà dire che quel codice non entra mai nel tuo repository.
+**Funzionalità opzionali, come extra.** Il [configuratore](/#cli) ti chiede quale stack usi ed elenca <RepositoryFact name="cliExtras" /> extra. Il realtime viene generato già oggi: server-sent events e WebSocket bidirezionali, un Durable Object per canale su Cloudflare o crossws con Valkey sul tuo server, e una pagina Live nella console di amministrazione generata che mostra chi è online, invia un messaggio a tutti e segue iscrizioni e ordini. Un negozio con prodotti di esempio, un corso in abbonamento, un page builder visuale e un editor visuale di articoli sono in arrivo, come indica la [roadmap](/docs/project/roadmap). Attivare un extra aggiunge il suo modulo, e lasciarlo disattivato vuol dire che quel codice non entra mai nel tuo repository.
 
 Niente di tutto questo è una critica a Better-T-Stack. È una descrizione di dove si fermano i due prodotti.
 

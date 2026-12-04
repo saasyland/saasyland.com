@@ -128,6 +128,7 @@
       "admin": "Panel administracyjny: pulpit, tabela użytkowników z akcjami, ustawienia",
       "workspace": "Powłoka panelu klienta",
       "email": "Zlokalizowane szablony React Email wysyłane przez Resend",
+      "billing": "Płatności przez Polar: strona płatności, portal klienta, webhooki, które zapisują każde zamówienie i każdą subskrypcję, strona rozliczeń z fakturami oraz produkty, zamówienia i klienci w panelu administracyjnym",
       "unitTests": "Testy jednostkowe, integracyjne i testy komponentów z {coverageThreshold, number}% pokrycia kodu",
       "browserTests": "Zestawy Playwright w Chromium i WebKit, ze skanami dostępności",
       "hardening": "Praca nad dostępnością i wydajnością"

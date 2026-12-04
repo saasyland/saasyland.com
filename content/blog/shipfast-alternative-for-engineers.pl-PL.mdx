@@ -6,7 +6,7 @@ metaDescription: "ShipFast, jak sam wylicza, oszczędza 22 godziny. Ta alternaty
 excerpt: "ShipFast uczciwie mówi, ile czasu oszczędza. Dwadzieścia dwie godziny, rozpisane na stronie głównej. Nikt natomiast nie publikuje liczby godzin między premierą a drugą grupą płacących klientów, a właśnie tam naprawdę ocenia się szablon."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Krótki biały pasek na początku długiej ścieżki z podziałką: czas, który oszczędza szablon, wobec roku, który przychodzi potem."
 tags:
@@ -121,9 +121,9 @@ Godzina 22 to pytanie o szablon. **Godzina <RepositoryFact name="headStartHours"
 | Główna obietnica      | Wystartuj w kilka dni                                             | Fundament SaaS, którego agent AI nie zepsuje                                                                                                                                                             |
 | Forma dostarczenia    | Dostęp do repozytorium, wersja JavaScript **lub** TypeScript      | CLI, które zapisuje tylko wybrane moduły, z opcji dostępnych dziś w konfiguratorze                                                                                                                       |
 | Framework             | Next.js z App Routerem albo Pages Routerem                        | Najpierw TanStack Start dla Reacta; w przygotowaniu Next.js i React Router dla Reacta, Analog i Angular SSR dla Angulara, Nuxt dla Vue, SvelteKit dla Svelte oraz SolidStart i TanStack Start dla Solida |
-| Baza danych           | MongoDB albo Supabase                                             | SQLite na Cloudflare D1 ze schematem Drizzle z typami; Postgres i inni dostawcy w przygotowaniu                                                                                                          |
+| Baza danych           | MongoDB albo Supabase                                             | SQLite na Cloudflare D1 albo w pliku, ze schematem Drizzle albo Prismy z typami; Postgres i inni dostawcy w przygotowaniu                                                                                |
 | Uwierzytelnianie      | NextAuth, Google OAuth i linki do logowania                       | Better Auth w Twoim repozytorium, 2FA, OAuth, sesje, których kod możesz przeczytać                                                                                                                       |
-| Płatności             | Stripe albo Lemon Squeezy                                         | Niegenerowane 22 listopada 2026 roku; Polar i Stripe były w przygotowaniu                                                                                                                                |
+| Płatności             | Stripe albo Lemon Squeezy                                         | Polar albo Stripe                                                                                                                                                                                        |
 | Testy automatyczne    | Brak sekcji w dokumentacji                                        | Testy w <RepositoryFact name="testFiles" /> plikach w publicznym kodzie tej strony, próg <RepositoryFact name="coverageThreshold" />% dla instrukcji, gałęzi, funkcji i linii                            |
 | Wielu najemców        | Brak sekcji w dokumentacji                                        | Jeden najemca; wielu najemców w przygotowaniu                                                                                                                                                            |
 | Role i uprawnienia    | Brak sekcji w dokumentacji                                        | W zestawie                                                                                                                                                                                               |
@@ -212,7 +212,7 @@ Oto drugi rachunek, w tym samym duchu co pierwszy, dla tego, co zawiera domyśln
 
 <HeadStartTable />
 
-Wiersze kończą się tam, gdzie kończy się domyślny projekt. 22 listopada 2026 roku organizacje i zaproszenia, izolacja najemców, płatności i przykładowy sklep nie były generowane, więc nie ma ich w tabeli: produkt sprzedawany firmom nadal musi je zbudować, niezależnie od wybranego fundamentu.
+Wiersze kończą się tam, gdzie kończy się domyślny projekt. Organizacje i zaproszenia, izolacja najemców i przykładowy sklep nie są jeszcze generowane, więc nie ma ich w tabeli: produkt sprzedawany firmom nadal musi je zbudować, niezależnie od wybranego fundamentu.
 
 Przy stawce <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> za godzinę nawet dolna granica tego zakresu to rachunek pięciocyfrowy. Wobec tego różnica między szablonem za 199 USD a takim za <TierPrice tier="core" /> nie jest warta więcej niż sekundy zastanowienia.
 
@@ -259,7 +259,7 @@ Uczciwa droga to nie migracja i każdy, kto twierdzi inaczej, próbuje coś sprz
 
 <Step>
 
-**Wygeneruj projekt od nowa.** Uruchom CLI ze swoimi odpowiedziami, które [konfigurator](/#cli) zamienia w jedno polecenie. CLI tworzy opcje, które możesz tam dziś wybrać, z SQLite na Cloudflare D1 jako relacyjną bazą danych; Postgres jest w przygotowaniu. Dostaniesz tylko wybrane moduły, czyli mniej kodu na start niż w projekcie, który zostawiasz.
+**Wygeneruj projekt od nowa.** Uruchom CLI ze swoimi odpowiedziami, które [konfigurator](/#cli) zamienia w jedno polecenie. CLI tworzy opcje, które możesz tam dziś wybrać, z SQLite jako relacyjną bazą danych, na Cloudflare D1 albo w pliku na własnym serwerze; Postgres jest w przygotowaniu. Dostaniesz tylko wybrane moduły, czyli mniej kodu na start niż w projekcie, który zostawiasz.
 
 </Step>
 

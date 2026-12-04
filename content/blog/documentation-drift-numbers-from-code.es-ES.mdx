@@ -6,7 +6,7 @@ metaDescription: "Cómo frenar la deriva de la documentación con agentes de IA:
 excerpt: "Una cifra escrita a mano en una página es una copia de algo que sabe el código, y toda copia acaba desviándose. Con agentes que escriben la documentación, los artículos y las traducciones, se desvía en todos los idiomas a la vez. Esta guía clasifica cada tipo de afirmación de un sitio según dónde vive su verdad, y muestra el paso del build, los componentes, las comprobaciones y los estados que impiden que saasyland.com afirme nada que el código no haga."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-04
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un cuadrado cian alimenta cinco filas de cuadrados blancos mediante líneas que se ramifican: cada cifra del sitio sale de una única fuente."
 tags:
@@ -266,7 +266,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Cuando cambió `CLI_GENERATION`, la facturación se quedó en **En camino**, porque ninguna plantilla generaba todavía la facturación (#233). Nadie tuvo que acordarse de que la facturación era una excepción; la versión de las plantillas que genere la facturación la moverá.
+Cuando cambió `CLI_GENERATION`, la facturación se quedó en **En camino**, porque ninguna plantilla generaba todavía la facturación (#233). Nadie tuvo que acordarse de que la facturación era una excepción, ni de moverla después: 0.1.0-beta.6, la primera versión cuyas plantillas generan la facturación, la pasó a **Disponible ya** sin que nadie editara una página.
 
 ### Escribe frases que remitan a la fuente
 
@@ -280,7 +280,7 @@ Las cifras de marketing suelen ser derivadas: horas ahorradas, dinero ahorrado, 
 2. **Redondea en tu contra**, y pon un tope al titular para que la afirmación no pueda crecer sola cuando se añade una fila.
 3. **Publica las filas** allí donde el titular aparezca en un texto largo.
 
-Nuestra afirmación de la «ventaja inicial», las horas de trabajo sénior que ahorra un proyecto generado, sigue las tres desde la #184. `HEAD_START_ROWS` en `src/data/head-start.ts` enumera cada parte del proyecto por defecto que generan las plantillas, la capa de plantillas en la que sale y una estimación baja y otra alta de las horas que costaría hacerla a mano. La facturación, las organizaciones, el multiinquilino y el comercio de ejemplo no tienen fila, porque ninguna plantilla los genera todavía. Hoy las filas suman entre <RepositoryFact name="headStartLowHours" /> y <RepositoryFact name="headStartHighHours" /> horas, y el titular toma el extremo bajo:
+Nuestra afirmación de la «ventaja inicial», las horas de trabajo sénior que ahorra un proyecto generado, sigue las tres desde la #184. `HEAD_START_ROWS` en `src/data/head-start.ts` enumera cada parte del proyecto por defecto que generan las plantillas, la capa de plantillas en la que sale y una estimación baja y otra alta de las horas que costaría hacerla a mano. La facturación tiene fila desde que las plantillas la generan, en las capas `billing.any` y `billing.polar`, porque el proyecto por defecto usa Polar. Las organizaciones, el multiinquilino y el comercio de ejemplo no tienen fila, porque ninguna plantilla los genera todavía. Hoy las filas suman entre <RepositoryFact name="headStartLowHours" /> y <RepositoryFact name="headStartHighHours" /> horas, y el titular toma el extremo bajo:
 
 ```ts title="src/data/head-start.ts"
 export const HEAD_START_HOURS = Math.min(

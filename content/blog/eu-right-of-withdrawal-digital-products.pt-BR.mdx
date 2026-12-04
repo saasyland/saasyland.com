@@ -6,7 +6,7 @@ metaDescription: "O direito de desistência da UE em software e conteúdos digit
 excerpt: "Um consumidor da UE que compra o seu software on-line geralmente pode desistir em até 14 dias. Para conteúdo digital, esse direito pode se extinguir no momento em que você o fornece, mas só se três coisas acontecerem antes. Veja aqui a lei, o que dá errado quando falta cada etapa e o código que faz isso neste site."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/eu-right-of-withdrawal-digital-products.webp
 imageAlt: "Uma caixa de seleção marcada e um envelope no início de uma longa linha do tempo dividida em dias."
 tags:
@@ -259,7 +259,7 @@ O rodapé de todas as páginas leva **Desistir do contrato aqui** para [`/withdr
 
 Um curso sobre este tema, “Selling software in the EU”, está sendo gravado; inscreva-se no diário de desenvolvimento, no rodapé desta página, para saber quando ele for publicado. Até lá, a documentação de [Licenças](/docs/features/licences) descreve cada parte do fluxo acima, e a página de [configuração da Polar](/docs/getting-started/polar-setup#consent-checkbox) mostra como configurar a caixa de seleção de consentimento na Polar.
 
-A licença do SaaSy Land começa em <TierPrice tier="core" />, um único pagamento com atualizações vitalícias do núcleo; os [cards de preço](/#pricing) mostram o que cada pacote inclui agora e o que está a caminho. A geração da cobrança pela CLI tem um status próprio: `BILLING_GENERATION` em `src/data/marketing.ts` é <RepositoryFact name="billingGeneration" /> hoje, e o [configurador](/#cli) já faz a pergunta sobre cobrança.
+A licença do SaaSy Land começa em <TierPrice tier="core" />, um único pagamento com atualizações vitalícias do núcleo; os [cards de preço](/#pricing) mostram o que cada pacote inclui agora e o que está a caminho. A geração da cobrança pela CLI tem um status próprio: `BILLING_GENERATION` em `src/data/marketing.ts` é <RepositoryFact name="billingGeneration" /> hoje, e o [configurador](/#cli) faz a pergunta sobre cobrança: Polar, Stripe ou nenhuma.
 
 ## Leituras relacionadas
 

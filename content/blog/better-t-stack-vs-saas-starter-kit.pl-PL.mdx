@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack jest darmowy, ma licencję MIT i jest najlepszy
 excerpt: "Darmowe CLI generuje stack. Płatny zestaw startowy generuje produkt. To dwa różne zadania, a mylenie ich to najdroższy błąd w tej kategorii. Oto rachunek, pozycja po pozycji, z uczciwą rekomendacją, żeby wybrać darmowe narzędzie."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Lista kontrolna: dwie pozycje odhaczone na turkusowo, a pod nimi dziesięć jeszcze otwartych."
 tags:
@@ -69,10 +69,10 @@ faq:
   - question: Ile godzin naprawdę oszczędza płatny zestaw startowy?
     answer: >-
       Dla tego, co zawiera domyślny projekt SaaSy Land, czyli uwierzytelniania z rolami i 2FA,
-      panelu administracyjnego, e-maili, wszystkich języków, dokumentacji i zestawu testów z progiem pokrycia kodu na poziomie {coverageThreshold, number}%,
+      panelu administracyjnego, płatności przez Polar, e-maili, wszystkich języków, dokumentacji i zestawu testów z progiem pokrycia kodu na poziomie {coverageThreshold, number}%,
       rozpisany w tym artykule zakres to od {headStartLowHours, number} do {headStartHighHours, number}
-      godzin ręcznej pracy doświadczonego programisty. Nie obejmuje on organizacji, wielodostępności
-      ani płatności. Dla narzędzia dla jednego użytkownika z jedną stroną płatności Stripe to bliżej
+      godzin ręcznej pracy doświadczonego programisty. Nie obejmuje on organizacji ani
+      wielodostępności. Dla narzędzia dla jednego użytkownika z jedną stroną płatności Stripe to bliżej
       20. Uczciwa liczba zależy wyłącznie od tego, co budujesz, i dlatego tabela jest rozpisana na
       pozycje.
   - question: Czy nie lepiej zbudować to samemu?
@@ -151,7 +151,7 @@ Oto, co dzieli `bun create better-t-stack@latest` od produktu, za który możesz
 
 Przy stawce <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> za godzinę nawet dolna granica tego zakresu to rachunek pięciocyfrowy. Podstaw własną stawkę, a liczba się zmieni, ale wniosek nie. Przy jednorazowej cenie <TierPrice tier="core" /> wynik porównania nie budzi wątpliwości u nikogo, czyj czas ma swoją cenę.
 
-Tabela kończy się tam, gdzie kończy się domyślny projekt, więc trzeba jasno powiedzieć, co zostaje poza nią. CLI SaaSy Land generuje opcje, które możesz wybrać w [konfiguratorze](/#cli), a te przewidują tylko jednego najemcę. 22 listopada 2026 organizacje i zaproszenia, izolacja najemców, płatności oraz przykładowy sklep i kurs nie były generowane, więc nie są wierszami tabeli: produkt sprzedawany firmom nadal musi je zbudować, niezależnie od fundamentu. Każdy wiersz jest w projekcie, który generuje CLI, i w publicznym kodzie źródłowym tej strony, gdzie możesz go przeczytać przed zakupem.
+Tabela kończy się tam, gdzie kończy się domyślny projekt, więc trzeba jasno powiedzieć, co zostaje poza nią. CLI SaaSy Land generuje opcje, które możesz wybrać w [konfiguratorze](/#cli), a te przewidują tylko jednego najemcę. Organizacje i zaproszenia, izolacja najemców oraz przykładowy sklep i kurs nie są jeszcze generowane, więc nie są wierszami tabeli: produkt sprzedawany firmom nadal musi je zbudować, niezależnie od fundamentu. Każdy wiersz jest w projekcie, który generuje CLI, i w publicznym kodzie źródłowym tej strony, gdzie możesz go przeczytać przed zakupem.
 
 Ale godziny to nudny argument, a wolę przedstawić ten ciekawszy.
 
@@ -192,7 +192,7 @@ Pliki tras odpowiadają za nawigację; przypadki użycia poszczególnych funkcji
 
 **Rygor bez furtek.** `strict` oraz `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` i `noImplicitReturns`. `typescript/no-explicit-any` to błąd, a kategorie reguł lintera są ustawione jako błędy, więc kontrola kończy się kodem wyjścia oznaczającym niepowodzenie.
 
-**Funkcje opcjonalne jako plan.** [Konfigurator](/#cli) pyta o Twój stack i wymienia dodatki (łącznie <RepositoryFact name="cliExtras" />): sklep z przykładowymi produktami, kurs w subskrypcji, wizualny kreator stron i wizualny edytor wpisów. Planowany jest też dodatek czasu rzeczywistego, ze strumieniowaniem z serwera, dwukierunkowymi WebSocketami i demem na żywo w wygenerowanym panelu administracyjnym, który trafi do konfiguratora później, jak podaje [plan rozwoju](/docs/project/roadmap). Wszystkie są w drodze; CLI już dziś generuje projekty z opcji, które możesz wybrać w konfiguratorze. Gdy dodatki zostaną wydane, włączenie któregoś doda jego moduł, a pozostawienie go wyłączonym będzie oznaczać, że tego kodu nigdy nie będzie w Twoim repozytorium.
+**Funkcje opcjonalne jako dodatki.** [Konfigurator](/#cli) pyta o Twój stack i wymienia dodatki (łącznie <RepositoryFact name="cliExtras" />). Dodatek czasu rzeczywistego jest generowany już dziś: server-sent events (SSE) i dwukierunkowe połączenia WebSocket, jeden Durable Object na kanał na Cloudflare albo crossws z Valkey na własnym serwerze oraz strona Live w wygenerowanym panelu administracyjnym, która pokazuje, kto jest online, wysyła wiadomość do wszystkich i śledzi rejestracje oraz zamówienia. Sklep z przykładowymi produktami, kurs w subskrypcji, wizualny kreator stron i wizualny edytor wpisów są w przygotowaniu, jak podaje [plan rozwoju](/docs/project/roadmap). Włączenie dodatku dodaje jego moduł, a pozostawienie go wyłączonym oznacza, że tego kodu nigdy nie będzie w Twoim repozytorium.
 
 Nic z tego nie jest krytyką Better-T-Stack. To opis miejsc, w których oba produkty kończą pracę.
 

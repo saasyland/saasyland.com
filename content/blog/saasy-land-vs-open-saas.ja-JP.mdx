@@ -5,6 +5,7 @@ metaDescription: "Open SaaS は無料で人気があり、Wasp フレームワ�
 excerpt: "Open SaaS は GitHub で最も人気のある無料の SaaS スターターであり、多くのプロジェクトにとって正しい選択です。SaaSy Land が選んだのは別のトレードオフです。選んだスタックで書かれた素のコードで、下に独自のフレームワークを挟まず、コーディングエージェントが何かを壊せばプルリクエストを失敗させるチェックを備えています。あなたのプロジェクトにどちらが必要かを見分ける方法を紹介します。"
 author: piotr-borowiecki
 date: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "土台の上に載ったグレーの正方形のグリッドと、シアンの正方形を 1 つ含み、土台なしで立つ白い正方形のグリッドが並んでいます。"
 tags:
@@ -16,7 +17,7 @@ faq:
   - question: Open SaaS は本当に無料ですか？
     answer: "はい。Open SaaS は MIT ライセンスで公開されており、README では完全に無料で利用、配布できるとしています。Wasp CLI をインストールして wasp new -t saas を実行すると、テンプレートのコピーが手に入ります。決済プロバイダー、AWS S3、メールプロバイダーなど、接続するサービスにはそれぞれの料金がかかります。"
   - question: Open SaaS と SaaSy Land の主な違いは何ですか？
-    answer: "コードの下に何があるかです。Open SaaS はフルスタックフレームワークの Wasp の上に作られています。アプリを main.wasp.ts で宣言すると、Wasp が認証、バックグラウンドジョブ、RPC、メール、デプロイを提供します。SaaSy Land の CLI は、選んだスタックで書かれた素のコードを、下に独自のフレームワークを挟まずに書き出し、そのコードを {coverageThreshold, number}% のカバレッジゲートで守ります。{generation, select, available {現在は Cloudflare Workers と D1 上で動く TanStack Start の React を生成し、その他のフレームワークやホスティング先はロードマップにあります。} other {そのプロジェクト生成は今後のリリースで提供予定です。}}"
+    answer: "コードの下に何があるかです。Open SaaS はフルスタックフレームワークの Wasp の上に作られています。アプリを main.wasp.ts で宣言すると、Wasp が認証、バックグラウンドジョブ、RPC、メール、デプロイを提供します。SaaSy Land の CLI は、選んだスタックで書かれた素のコードを、下に独自のフレームワークを挟まずに書き出し、そのコードを {coverageThreshold, number}% のカバレッジゲートで守ります。{generation, select, available {現在は TanStack Start の React を、D1 を使う Cloudflare Workers 向けか、Docker による自前のサーバー向けに生成します。その他のフレームワーク、Postgres、Vercel はロードマップにあります。} other {そのプロジェクト生成は今後のリリースで提供予定です。}}"
   - question: AI コーディングエージェントにはどちらが適していますか？
     answer: "どちらも AGENTS.md を備えています。Open SaaS はさらにエージェントスキル、LLM 向けのドキュメント、Claude Code プラグインを加えており、エージェントが Wasp を学ぶ助けになります。SaaSy Land はチェックに重きを置いています。厳格な型、リントルール、翻訳チェック、{coverageThreshold, number}% のカバレッジゲートが、エージェントの変更で何かが壊れたときにプルリクエストを失敗させます。指示はエージェントに何をすべきかを伝え、チェックはその指示を無視した変更を止めます。"
   - question: Open SaaS はまだ Lemon Squeezy に対応していますか？
@@ -63,7 +64,7 @@ Open SaaS は、ほとんどの開発者がすでに名前を聞いたことの�
 
 ## ひと目でわかる比較
 
-まずお断りしておくと、SaaSy Land の CLI はベータ版です。ライセンスキーを端末で有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers と D1 上で動く TanStack Start の React で、Better Auth を使うか、ログインなしかを選べます。SaaSy Land の列は、生成されるプロジェクトに現在あるものと、[ロードマップ](/docs/project/roadmap)にあるものを示しています。
+まずお断りしておくと、SaaSy Land の CLI はベータ版です。ライセンスキーを端末で有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上で動く TanStack Start の React で、SQLite には Drizzle か Prisma ORM を使い、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列は、生成されるプロジェクトに現在あるものと、[ロードマップ](/docs/project/roadmap)にあるものを示しています。
 
 | 項目                         | Open SaaS                                                                | SaaSy Land                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,10 +72,10 @@ Open SaaS は、ほとんどの開発者がすでに名前を聞いたことの�
 | 受け取るもの                 | `wasp new -t saas` によるテンプレートのコピー                            | 回答に合わせて CLI が書き出すソース。あなたのリポジトリに入ります                                                                                                               |
 | 下にあるもの                 | フルスタックフレームワークの Wasp。README によればベータ版               | 独自のフレームワークはなし。選んだスタックの素のコードで、現在は TanStack Start、React <RepositoryFact name="reactMajor" />、Vite+                                              |
 | スタック                     | React、Node.js、Prisma と PostgreSQL                                     | 現在は React 上の TanStack Start。Next.js、React Router、Analog による Angular、Nuxt による Vue、Svelte、Solid はロードマップに                                                 |
-| デプロイ                     | `wasp deploy` で Fly.io か Railway へ、または手動でどこにでも            | 現在は D1 を使う Cloudflare Workers。Vercel と Docker による自前のサーバーはロードマップに                                                                                      |
+| デプロイ                     | `wasp deploy` で Fly.io か Railway へ、または手動でどこにでも            | D1 を使う Cloudflare Workers、または Docker と SQLite ファイルによる自前のサーバー。Vercel はロードマップに                                                                     |
 | 認証                         | Wasp の認証：メール。Google、GitHub、Discord もすぐに有効化可能          | 自分のデータベース上の Better Auth：メールとパスワード、GitHub、Google、二段階認証、ロール、代理ログイン                                                                        |
-| 決済                         | Stripe、Lemon Squeezy、Polar、Paddle                                     | 2026年11月25日時点では生成されない。Polar と Stripe はロードマップに                                                                                                            |
-| メール                       | SendGrid、Mailgun、SMTP                                                  | Resend。Plunk はロードマップに                                                                                                                                                  |
+| 決済                         | Stripe、Lemon Squeezy、Polar、Paddle                                     | Polar または Stripe。チェックアウト、カスタマーポータル、Webhook 付き                                                                                                           |
+| メール                       | SendGrid、Mailgun、SMTP                                                  | Resend または Plunk                                                                                                                                                             |
 | ジョブとアップロード         | PgBoss によるバックグラウンドジョブ。AWS S3 へのアップロード             | 現在、生成されるプロジェクトにはどちらもなし                                                                                                                                    |
 | 言語                         | テンプレートに翻訳はなし                                                 | <RepositoryFact name="languages" /> 言語。翻訳が欠けると CI を失敗させるチェック付き                                                                                            |
 | テスト                       | Playwright による E2E テスト。テンプレート自体には CI ワークフローがない | 生成されたプロジェクトの CI は、プルリクエストごとにチェック、カバレッジ付きのテスト、ブラウザーテストを実行。このサイトのゲートは <RepositoryFact name="coverageThreshold" />% |
@@ -90,9 +91,9 @@ Open SaaS は、ほとんどの開発者がすでに名前を聞いたことの�
 
 これはどれも欠点ではありません。トレードオフであり、多くのプロジェクトにとっては良いトレードオフです。基盤部分の制御を一部手放す代わりに、多くの基盤機能を無料で手に入れられます。
 
-**SaaSy Land の下には、独自のものは何もありません。** CLI は、選んだスタックの普通のコードを書き出します。現在は TanStack Start、React と Vite+、Better Auth、Cloudflare D1 を使う Drizzle、Resend、use-intl です。SaaSy Land のランタイムも、アプリがインポートする SaaSy Land のパッケージも、覚える必要のある独自の設定言語もありません。生成した翌日に CLI を削除しても、プロジェクトはそのままインストール、ビルド、テスト、デプロイできます。すべての行があなたのものだからです。
+**SaaSy Land の下には、独自のものは何もありません。** CLI は、選んだスタックの普通のコードを書き出します。現在は TanStack Start、React と Vite+、Better Auth、SQLite 上の Drizzle または Prisma ORM、Polar または Stripe、Resend または Plunk、use-intl で、Cloudflare Workers か自前のサーバーで動きます。SaaSy Land のランタイムも、アプリがインポートする SaaSy Land のパッケージも、覚える必要のある独自の設定言語もありません。生成した翌日に CLI を削除しても、プロジェクトはそのままインストール、ビルド、テスト、デプロイできます。すべての行があなたのものだからです。
 
-この選択にも、現実のコストがあります。Wasp なら代わりに書いてくれた部分を、CLI はあなたが所有するコードとしてプロジェクトに書き込まなければなりません。現在それは認証、メール、管理画面、ドキュメントとブログ、テストと CI ワークフローで、課金、ジョブ、アップロードはまだです。そして「選んだスタック」は、現時点では 1 つのスタックです。[ロードマップ](/docs/project/roadmap)は残りを提供順に並べています。Polar による課金と Plunk によるメール、Stripe、Docker による自前のサーバー、Prisma、分割 API、リアルタイムと MongoDB、そして Postgres、Vercel、Next.js、React Router、Solid、Nuxt による Vue、SvelteKit による Svelte、Analog または Angular SSR による Angular です。各オプションは、それで生成したプロジェクトが CI でインストール、型チェック、テストの合格、ビルド、起動まで通ったときにだけ有効になります。
+この選択にも、現実のコストがあります。Wasp なら代わりに書いてくれた部分を、CLI はあなたが所有するコードとしてプロジェクトに書き込まなければなりません。現在それは認証、課金、メール、管理画面、ドキュメントとブログ、テストと CI ワークフローで、ジョブとアップロードはまだです。そして「選んだスタック」は、現時点では SQLite 上の React の TanStack Start という 1 つのフレームワークです。[ロードマップ](/docs/project/roadmap)は残りを提供順に並べています。MongoDB、そして Postgres、Vercel、Elysia による API、Next.js、React Router、Solid、Nuxt による Vue、SvelteKit による Svelte、Analog または Angular SSR による Angular です。各オプションは、それで生成したプロジェクトが CI でインストール、型チェック、テストの合格、ビルド、起動まで通ったときにだけ有効になります。
 
 ## それぞれがコーディングエージェントに与えるもの
 
@@ -116,7 +117,7 @@ Open SaaS は Stripe、Lemon Squeezy、Polar、Paddle の 4 つの決済プロ�
 
 そのうちの 1 つはサービスを終了します。Lemon Squeezy は 2026年11月16日に新規ストアの登録を締め切り、2027年3月31日に決済処理を停止します。その告知では、対応国の事業者に Stripe の Managed Payments を勧めています。2026年11月25日時点で、Open SaaS は README と決済ガイドにまだ Lemon Squeezy を記載しています。いま Open SaaS で始めるなら、Stripe、Polar、Paddle のいずれかを選んでください。
 
-2026年11月25日時点で、SaaSy Land が生成するプロジェクトには課金がありません。このサイトは自身のライセンスを Polar で販売しており、Polar による課金、続いて Stripe による課金がロードマップの最初にあります。最初の 1 週間で決済が必要で、それを自分で書きたくないなら、それだけで今日 Open SaaS を選ぶ理由になります。
+SaaSy Land の CLI は、デフォルトの Polar か Stripe で課金を生成します。チェックアウトとカスタマーポータル、注文ごとの請求書を表示する課金ページ、すべての注文とサブスクリプションのコピーを保存する Webhook、そして管理画面の商品、注文、顧客です。Open SaaS は Paddle を含むより多くのプロバイダーに対応しており、しかも無料です。Paddle が必要なら、それだけで Open SaaS を選ぶ理由になります。
 
 ## アップデート
 
@@ -133,7 +134,7 @@ SaaSy Land にも無料の入り口があります。認証、顧客ワークス
 ## Open SaaS を選ぶべきとき
 
 - お金をかけたくなく、MIT ライセンスで十分なとき。
-- 自分で書かずに、最初の 1 週間でバックグラウンドジョブ、ファイルアップロード、決済が必要なとき。
+- 自分で書かずに、最初の 1 週間でバックグラウンドジョブやファイルアップロードが必要なとき、または決済に Paddle を使いたいとき。
 - Wasp の上に構築し、そのリリースに追従することに抵抗がなく、アプリを 1 つの設定ファイルで宣言するのが好きなとき。
 - PostgreSQL を使い、1 つのコマンドで Fly.io や Railway にデプロイしたいとき。
 - 製品が 1 つの言語だけで提供されるか、翻訳は自分で加えるとき。
@@ -143,7 +144,7 @@ SaaSy Land にも無料の入り口があります。認証、顧客ワークス
 - 独自のフレームワークを下に挟まない素のコードがほしく、プロジェクトとそのスタック自身のリリースとの間に何も立たせたくないとき。
 - コードのほとんどをコーディングエージェントが書き、エージェントが飛ばすかもしれない指示だけでなく、何かを壊せばプルリクエストを失敗させるチェックがほしいとき。
 - 複数の言語で販売し、すべての文字列、日付、価格を初日から翻訳し、キーが欠ければ CI を失敗させたいとき。
-- 現在 D1 を使う Cloudflare Workers にデプロイするか、望むスタックがロードマップに沿って提供されるのを待てるとき。
+- D1 を使う Cloudflare Workers か Docker による自前のサーバーにデプロイするか、望むスタックがロードマップに沿って提供されるのを待てるとき。
 - クライアント案件を手がけ、それを明記したライセンスがほしいとき。Agency はクライアント案件を無制限にカバーします。
 
 まだ決めかねているなら、無料の部分から始めてください。このサイトのソースを読み、テストを実行し、それがエージェントに作業させたいコードベースかどうかを確かめてください。

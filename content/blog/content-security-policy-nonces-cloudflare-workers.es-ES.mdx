@@ -6,7 +6,7 @@ metaDescription: "Content Security Policy estricta con nonces en Cloudflare Work
 excerpt: "Una Content Security Policy solo detiene los scripts inyectados si tus propios scripts pueden demostrar que son legítimos, y la mayoría de las políticas de la web no pueden. Esta guía explica cómo funciona una política estricta basada en nonces, cómo elegir entre nonces y hashes, cómo llevar el nonce a tu framework, a las páginas estáticas y a los scripts de terceros, cómo desplegarla de forma gradual y probarla, y qué errores la desactivan sin que te des cuenta, con el código, el incidente y las pruebas que hay detrás de la política de saasyland.com en Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-04
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Dos filas de cuadrados grises que llevan la marca cian del cuadrado blanco que abre su fila; el único cuadrado sin la marca está tachado."
 tags:
@@ -548,7 +548,7 @@ Sustituye `{RANDOM}` por un valor nuevo de al menos 128 bits aleatorios en cada 
 
 La política se centra en los scripts. No restringe los estilos, las imágenes, las fuentes ni las conexiones, no tiene Trusted Types y no recoge informes de infracciones de los navegadores de los visitantes, así que una infracción a la que no llegue la suite de pruebas pasaría desapercibida. Un endpoint de informes es el siguiente paso más útil, y después los Trusted Types; los dos figuran como no implementados en la página [Seguridad](/docs/features/security).
 
-La CLI de SaaSy Land se publica en npm con la etiqueta <RepositoryFact name="cliReleaseChannel" />. Activa tu licencia y escribe el stack que su configurador habilita hoy, React con TanStack Start en Cloudflare Workers, y la [hoja de ruta](/docs/project/roadmap) recoge los demás frameworks; el [configurador](/#cli) muestra qué opciones escribe hoy y cuáles están en camino. La política, el reescritor y las pruebas que se describen aquí son públicos bajo la licencia MIT.
+La CLI de SaaSy Land se publica en npm con la etiqueta <RepositoryFact name="cliReleaseChannel" />. Activa tu licencia y escribe el stack que su configurador habilita hoy, React con TanStack Start en Cloudflare Workers o en tu propio servidor, y la [hoja de ruta](/docs/project/roadmap) recoge los demás frameworks; el [configurador](/#cli) muestra qué opciones escribe hoy y cuáles están en camino. La política, el reescritor y las pruebas que se describen aquí son públicos bajo la licencia MIT.
 
 ## Lecturas relacionadas
 

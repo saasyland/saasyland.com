@@ -148,7 +148,7 @@ Better Auth vende anche **Better Auth Infrastructure**, un servizio gestito di d
 
 ## Chi possiede la tabella degli utenti
 
-**Con Clerk, la detiene Clerk.** I tuoi utenti, le sessioni e le credenziali vivono nel servizio di Clerk, e la sua pagina sulla sicurezza dice che Clerk «non offre residenza dei dati regionale né selezione della regione. I dati sono ospitati su infrastruttura statunitense». Ogni piano include «esportazioni complete dei dati», ed è nell’esportazione che si vede il lock-in: secondo la documentazione di Clerk, «solo l’esportazione dalla Dashboard di Clerk include i digest delle password e i segreti delle password monouso basate sul tempo (TOTP)», le esportazioni tramite CLI e Backend API non possono includere i digest delle password, e «nessuna esportazione include i codici di backup». Lasciare Clerk è possibile con l’esportazione dalla Dashboard, e gli utenti che si affidano ai codici di backup dovranno riceverne di nuovi.
+**Con Clerk, la detiene Clerk.** I tuoi utenti, le sessioni e le credenziali vivono nel servizio di Clerk, e la sua pagina sulla sicurezza dice che Clerk «non offre residenza dei dati regionale né selezione della regione. I dati sono ospitati su infrastruttura statunitense». Ogni piano include «esportazioni complete dei dati», ed è nell’esportazione che si vede il lock-in: secondo la documentazione di Clerk, «solo l’esportazione dalla Dashboard di Clerk include i digest delle password e i segreti delle password monouso basate sul tempo (TOTP)», le esportazioni tramite CLI e Backend API non possono includere i digest delle password, e «nessuna esportazione include i codici di backup». Lasciare Clerk è possibile con l’esportazione dalla Dashboard, e gli utenti che si affidano ai codici di backup dovranno riceverne di nuovi; la nostra [guida alla migrazione a Better Auth](/blog/migrate-to-better-auth) illustra passo per passo l’esportazione, l’importazione e il passaggio.
 
 Clerk esegue l’hash delle password con bcrypt. La guida alla migrazione da Clerk di Better Auth fa notare che Better Auth usa scrypt per impostazione predefinita, quindi gli utenti migrati possono accedere con le vecchie password solo dopo che hai configurato Better Auth per verificare gli hash bcrypt.
 
@@ -227,6 +227,10 @@ La CLI di SaaSy Land è in beta: attiva la tua licenza e genera un progetto con 
 ## Letture correlate
 
 <Cards>
+
+<Card title="Come migrare a Better Auth da Clerk o Auth.js" href="/blog/migrate-to-better-auth">
+  Il trasloco passo per passo: esportare gli utenti, mantenere password e ID, due fattori, organizzazioni e il passaggio.
+</Card>
 
 <Card title="TanStack Start vs Next.js per un SaaS" href="/blog/tanstack-start-vs-nextjs-for-saas">
   Entrambi i framework come sono dopo TanStack Start 1.0 e Next.js 16, e dove vince Next.js.

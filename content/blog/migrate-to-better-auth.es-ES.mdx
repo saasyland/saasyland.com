@@ -1,0 +1,466 @@
+---
+title: "Cómo migrar a Better Auth desde Clerk o Auth.js"
+description: "Pasa un SaaS de Clerk o Auth.js a Better Auth: exporta usuarios, conserva contraseñas e ID, cuentas sociales, dos factores, organizaciones y un cambio seguro."
+metaTitle: "Migrar a Better Auth desde Clerk o Auth.js"
+metaDescription: "Pasa un SaaS de Clerk o Auth.js a Better Auth: exporta usuarios, conserva contraseñas e ID, dos factores, organizaciones, sesiones y un cambio seguro."
+excerpt: "Pasarse a Better Auth es, sobre todo, una migración de datos con fecha límite: los usuarios, los hashes de las contraseñas, las cuentas sociales y los segundos factores tienen que llegar intactos, y todo el mundo vuelve a iniciar sesión una vez. Esta guía cubre los dos puntos de partida, Clerk y Auth.js, con la correspondencia de los campos, el detalle de bcrypt que decide si las contraseñas sobreviven, las organizaciones, el plan del cambio y una lista para comprobar el resultado."
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/migrate-to-better-auth.webp
+imageAlt: "Un bloque de cuadrados grises a la izquierda se une con una línea cian a un bloque de cuadrados blancos a la derecha; todas las filas cruzan salvo una fila de cuadrados solo con contorno y tachados, que se queda atrás."
+tags:
+  - auth
+  - saas
+  - tanstack-start
+faq:
+  - question: ¿Puedo migrar de Clerk a Better Auth sin restablecer las contraseñas?
+    answer: >-
+      Sí. Exporta tus usuarios desde el Clerk Dashboard, la única exportación de Clerk que incluye
+      los hashes de las contraseñas, y configura Better Auth para que verifique hashes bcrypt,
+      porque Clerk genera los hashes con bcrypt y Better Auth usa scrypt por defecto. Así tus
+      usuarios inician sesión con sus contraseñas de siempre. Las exportaciones de la CLI y de la
+      Backend API no pueden incluir los hashes de las contraseñas.
+  - question: ¿Los usuarios siguen con la sesión iniciada después de migrar a Better Auth?
+    answer: >-
+      No. Better Auth lee su propia cookie de sesión, así que para él una sesión de Clerk o de
+      Auth.js no es una sesión, y la guía de migración desde Clerk de Better Auth dice que la
+      migración invalida todas las sesiones activas. Cuenta con que cada usuario tenga que iniciar
+      sesión una vez después del cambio, y avísales antes de que ocurra.
+  - question: ¿Puedo conservar los ID de usuario de Clerk en Better Auth?
+    answer: >-
+      Sí. El script de migración de Better Auth crea cada usuario con su ID original de Clerk y la
+      opción forceAllowId, así que todas tus tablas que guardan un ID de usuario de Clerk siguen
+      apuntando al usuario correcto. Los usuarios nuevos reciben después ID de tu propio generador,
+      y unos y otros conviven en la misma columna de texto.
+  - question: ¿La exportación de Clerk incluye los secretos de dos factores y los códigos de respaldo?
+    answer: >-
+      La exportación del Dashboard incluye los secretos TOTP, así que las apps de autenticación
+      siguen funcionando después del cambio. Ninguna exportación de Clerk incluye los códigos de
+      respaldo; el script de migración de Better Auth genera unos nuevos, y los usuarios que
+      dependen de ellos tienen que guardar el juego nuevo.
+  - question: ¿Cómo migro las organizaciones de Clerk a Better Auth?
+    answer: >-
+      La guía de Better Auth no cubre las organizaciones. Léelas de la Backend API de Clerk con sus
+      membresías, instala el plugin de organizaciones de Better Auth y crea tú mismo las filas de
+      organizaciones, miembros e invitaciones, haciendo corresponder los roles de administrador y
+      de miembro de Clerk con los roles de propietario, administrador y miembro del plugin.
+  - question: ¿Auth.js está obsoleto?
+    answer: >-
+      No, pero está en mantenimiento. Desde septiembre de 2025 lo mantiene el equipo de Better Auth,
+      que promete parches de seguridad y correcciones urgentes, y los dos equipos recomiendan Better
+      Auth para los proyectos nuevos. Una aplicación con Auth.js que funciona no tiene ninguna prisa
+      por cambiar; una que necesita organizaciones, dos factores o passkeys, sí.
+  - question: ¿Qué cambia en la base de datos al pasar de Auth.js a Better Auth?
+    answer: >-
+      Cuatro tablas se corresponden una a una, con columnas renombradas: emailVerified pasa a ser un
+      booleano, sessionToken pasa a ser token, provider y providerAccountId pasan a ser providerId y
+      accountId, y la tabla de tokens de verificación recibe un único id. Las contraseñas pasan de
+      donde las guardaras a una fila de account con el providerId credential; sin esa fila, el
+      inicio de sesión con contraseña falla.
+  - question: ¿Better Auth con bcrypt funciona en Cloudflare Workers?
+    answer: >-
+      Usa un bcrypt escrito en JavaScript puro, como bcryptjs, porque los módulos nativos no
+      funcionan en Workers, y comprueba tu límite de CPU: el plan Free permite 10 ms de tiempo de
+      CPU por petición, que una comprobación de bcrypt puede superar, mientras que el plan Paid
+      permite 30 segundos por defecto. Si vuelves a generar el hash de cada contraseña con el
+      algoritmo por defecto de Better Auth en el siguiente inicio de sesión, bcrypt desaparece con
+      el tiempo.
+---
+
+<Callout title="Sobre este artículo">
+
+Una guía práctica para pasar un SaaS existente a Better Auth, desde Clerk o desde Auth.js, sin perder usuarios, contraseñas ni segundos factores. Sirve para cualquier framework, con notas para TanStack Start y Cloudflare Workers, donde saasyland.com ejecuta Better Auth. Cubre:
+
+1. Qué se traslada, qué no, y la única decisión sobre las sesiones que no puedes evitar.
+2. Un plan para el cambio: ensayo, congelación, importación, cambio de proveedor y reversión.
+3. Desde Clerk: la exportación, la correspondencia de los campos, las contraseñas bcrypt, las cuentas sociales, los dos factores, los metadatos, las organizaciones y los webhooks.
+4. Desde Auth.js: la correspondencia de las tablas, las credenciales, los callbacks y la API del cliente.
+5. Cómo comprobar el resultado, y de qué te haces cargo cuando Clerk o Auth.js ya no lo hacen por ti.
+
+</Callout>
+
+_Última comprobación: 4 de diciembre de 2026. Lo que exporta Clerk, lo que hacen las guías de migración de Better Auth y cuáles son los límites de Cloudflare sale de su propia documentación, leída ese día y enlazada al final; las versiones salen del registro de npm. Cada bloque de código cuyo título es una ruta es un extracto de ese archivo en el repositorio público de saasyland.com; los demás bloques son esbozos que tendrás que adaptar a tu aplicación. Si todavía estás decidiendo si cambiar o no, empieza por nuestra [comparación de Better Auth, Clerk y Auth.js](/blog/better-auth-vs-clerk-vs-authjs); este artículo da por hecho que ya lo has decidido._
+
+## En resumen
+
+Migrar a Better Auth es una migración de datos con fecha límite. Instala Better Auth junto a tu proveedor actual, genera sus cuatro tablas (`user`, `session`, `account`, `verification`) y escribe un script que copie en ellas los usuarios y sus métodos de inicio de sesión, conservando los ID de usuario originales para que tus propias tablas sigan apuntando a las personas correctas. Desde Clerk, los hashes de las contraseñas solo vienen en la exportación del Dashboard y son bcrypt, así que configura Better Auth para que verifique bcrypt; desde Auth.js, las filas ya están en tu base de datos y casi todo se reduce a renombrar. Los secretos de dos factores pueden venir contigo; los códigos de respaldo de Clerk y las sesiones activas no, así que cada usuario inicia sesión una vez después del cambio. Ensaya sobre una copia, congela los registros durante los pocos minutos de la importación final, cambia de proveedor y mantén el anterior listo durante un plazo breve por si tienes que dar marcha atrás.
+
+## Quién debería cambiar y quién no
+
+Cambiar cuesta trabajo, y los motivos para hacerlo son concretos. Los más habituales:
+
+- **Desde Clerk:** la factura crece con tus usuarios y tus organizaciones, quieres la tabla de usuarios en tu propia base de datos para cruzarla con los pedidos y los planes, necesitas una residencia de datos que un servicio alojado en una sola región no puede darte, o quieres cambiar comportamientos del inicio de sesión que un producto alojado no expone.
+- **Desde Auth.js:** necesitas organizaciones, dos factores, passkeys o una administración con bloqueos y suplantación, que Auth.js no incluye, o quieres una biblioteca con un desarrollo activo de funcionalidades. Desde el 22 de septiembre de 2025, Auth.js lo mantiene el equipo de Better Auth, que prometió «seguir atendiendo los parches de seguridad y los problemas urgentes» y recomienda Better Auth para los proyectos nuevos.
+
+Y los motivos para quedarte. Better Auth no incluye pantallas: las páginas de inicio de sesión, registro, restablecimiento, verificación, dos factores y perfil que los componentes de Clerk dibujan por ti pasan a ser tuyas, y te toca construirlas, traducirlas y probarlas. Si el precio por usuario de Clerk está lejos de preocuparte y sus componentes te ahorran semanas, el cambio cuesta más de lo que ahorra. La propia guía de Better Auth para Auth.js lo dice sin rodeos: «Si tu configuración actual funciona bien, no hay ninguna prisa por migrar».
+
+## Qué se traslada y qué no
+
+Antes de escribir código, ten claro qué va a llegar al otro lado. Esta tabla es la migración entera en un solo sitio:
+
+| Datos                               | Desde Clerk                                                                | Desde Auth.js                                | En Better Auth                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Usuarios y sus ID                   | Exportación del Dashboard y Backend API; ID conservados con `forceAllowId` | Tu tabla `User`; ID conservados              | Filas de `user`                                                              |
+| Verificación del correo             | Direcciones verificadas en la exportación                                  | Fecha `emailVerified`                        | Booleano `emailVerified`                                                     |
+| Hashes de las contraseñas           | Solo en la exportación del Dashboard, en bcrypt                            | Donde los guardara tu código de credenciales | Fila de `account` con `providerId` `credential`                              |
+| Inicio de sesión social             | Cuentas externas de la Backend API                                         | Filas de `Account`                           | Filas de `account` identificadas por proveedor e ID de usuario del proveedor |
+| Dos factores (app de autenticación) | Secretos TOTP, solo en la exportación del Dashboard                        | Nada integrado                               | Filas de `twoFactor`, con el plugin de dos factores                          |
+| Códigos de respaldo                 | Ningún método los exporta                                                  | Nada integrado                               | Se generan de nuevo                                                          |
+| Sesiones activas                    | No se pueden transferir                                                    | Better Auth no puede leerlas                 | Todo el mundo inicia sesión una vez                                          |
+| Metadatos y roles                   | Solo en las exportaciones de la CLI y de la Backend API                    | Lo que hayan añadido tus callbacks           | Campos adicionales, o el `role` del plugin de administración                 |
+| Organizaciones                      | Backend API, no en la exportación de usuarios                              | Nada integrado                               | Tablas del plugin de organizaciones                                          |
+
+Tres filas merecen atención antes de planificar nada más.
+
+**Las sesiones no sobreviven.** Better Auth lee su propia cookie, con su propio nombre, así que para Better Auth un navegador con una sesión de Clerk o de Auth.js no tiene ninguna sesión iniciada. La guía de migración desde Clerk de Better Auth lo dice directamente: «Esta migración invalidará todas las sesiones activas». No hay ningún truco para evitarlo que compense su riesgo. Asume como un coste más del cambio que todo el mundo vuelva a iniciar sesión una vez, y dedica el esfuerzo a que ese inicio de sesión funcione a la primera.
+
+**Las contraseñas solo sobreviven si sobreviven los hashes.** Si los hashes llegan y Better Auth puede verificarlos, nadie nota el cambio. Si no, cada usuario con contraseña tendrá que restablecerla, y algunos no se molestarán y simplemente se irán.
+
+**Los códigos de respaldo de Clerk no sobreviven.** La documentación de exportación de Clerk dice que «ninguna exportación incluye los códigos de respaldo». Los usuarios que dependen de ellos necesitan un juego nuevo, y tienes que decírselo.
+
+## Planifica el cambio antes de escribir el script
+
+El script es la parte fácil. Lo que falla en las migraciones de autenticación es el orden de lo que ocurre a su alrededor. Un plan que sirve para la mayoría de los productos SaaS:
+
+1. **Instala Better Auth junto al proveedor anterior**, con sus tablas en tu base de datos, los plugins que necesites y todavía nada a la vista de los usuarios.
+2. **Escribe el script de importación** y ejecútalo sobre una copia de los datos de producción tantas veces como haga falta hasta que salga limpio.
+3. **Ensaya el cambio** en un despliegue de staging con esa copia: cambia las pantallas de inicio de sesión, inicia sesión con cada método que admitas y cronometra la importación.
+4. **Anúncialo.** Un correo unos días antes que diga que se pedirá a todo el mundo que vuelva a iniciar sesión, y que quienes usan dos factores deben comprobar su app de autenticación y guardar después los nuevos códigos de respaldo, convierte un posible aluvión de consultas al soporte en un día cualquiera.
+5. **Congela e importa.** Detén brevemente los registros y los cambios de perfil en el proveedor anterior, haz la exportación final, ejecuta la importación y pasa las comprobaciones que se describen más abajo.
+6. **Cambia.** Despliega la versión de tu aplicación que lee las sesiones de Better Auth.
+7. **Mantén un plazo para dar marcha atrás.** Deja configurado el proveedor anterior, con sus claves, durante unos días. Volver atrás solo es limpio antes de que empiecen a registrarse usuarios nuevos en Better Auth, así que decide de antemano cuánto vas a esperar y qué te haría volver atrás.
+
+La exportación del Dashboard de Clerk incluye los hashes de las contraseñas, y con Auth.js los hashes ya están en tu base de datos, así que rara vez necesitas el enfoque más lento «por goteo», en el que el proveedor anterior verifica el primer inicio de sesión de cada usuario y el usuario se traslada en ese momento. El enfoque por goteo mantiene vivos dos sistemas de autenticación durante meses; un único cambio los mantiene a los dos durante días.
+
+## Configura Better Auth junto al proveedor anterior
+
+Instala Better Auth, configura el adaptador de base de datos de tu ORM y genera el esquema con su CLI: la guía de migración desde Clerk de Better Auth ejecuta `npx auth generate` para un adaptador personalizado y `npx auth migrate` para el integrado. Después toma tres decisiones de las que depende la importación.
+
+**Conserva los ID de usuario anteriores.** Es casi seguro que tus propias tablas guardan el ID de usuario del proveedor anterior: un `orders.userId`, un `projects.ownerId`, una columna `clerkUserId`. Si los usuarios migrados reciben ID nuevos, todas esas referencias se rompen. El script de Clerk de Better Auth crea cada usuario con su ID original y `forceAllowId: true`, que indica al adaptador que acepte un ID que no ha generado él. Los usuarios nuevos reciben después ID de tu propio generador. saasyland.com genera ID UUIDv7:
+
+```ts title="src/integrations/better-auth/auth.server.ts"
+    database: { generateId: () => uuidv7(), joins: true },
+```
+
+Un usuario migrado conserva un ID de Clerk como `user_…` junto a los nuevos, y todos son simplemente texto en la misma columna. No intentes que se parezcan; nadie sale ganando.
+
+**Instala los plugins de lo que vas a traer.** El script de importación necesita las tablas y los campos de cada plugin cuyos datos escribe: `twoFactor` para los secretos de las apps de autenticación, `admin` para los roles y los bloqueos, `username` y `phoneNumber` si los usabas, y el plugin de organizaciones para las organizaciones. El script de Clerk de Better Auth lee `auth.$context` para comprobar cuáles están activados y omite los campos de los demás, así que un plugin que falta descarta datos en silencio en lugar de fallar. Instálalos primero.
+
+**Activa los métodos de inicio de sesión que usan tus usuarios.** Correo y contraseña con la verificación de hashes adecuada, cada proveedor social con su client ID y su secreto, y los correos de verificación y de restablecimiento de contraseña a través de tu proveedor de correo. Better Auth no envía nada por su cuenta: los correos de restablecimiento y de verificación son funciones que escribes tú, que es también donde se traducen.
+
+## Migrar desde Clerk
+
+### Exporta dos veces: el archivo del Dashboard y la API
+
+Clerk documenta tres formas de salir, y necesitas dos. La **exportación del Dashboard**, en los ajustes de la instancia, en la sección User exports, es un CSV que incluye los hashes de las contraseñas y es la única de las tres que incluye los secretos TOTP. No incluye los metadatos. La **CLI** (`clerk migrate export clerk`) y la **Backend API** incluyen los metadatos públicos, privados y no seguros y los bloqueos, pero «no pueden incluir los hashes de las contraseñas, porque la Backend API no los devuelve».
+
+Así que la importación lee de las dos: del CSV, las credenciales y los segundos factores; de la API, todo lo demás. El script oficial de Better Auth hace exactamente eso. Analiza el CSV, recorre la API en páginas de 500 usuarios y combina las dos fuentes por ID de usuario. Antes de iniciar o descargar una exportación, Clerk te pide que vuelvas a verificar tu identidad si no lo has hecho en los últimos 10 minutos, así que la persona que hace la exportación tiene que estar delante del teclado.
+
+Las organizaciones no están ni en el CSV de usuarios ni en la lista de usuarios. Léelas aparte, con sus membresías, de la Backend API.
+
+### Haz corresponder los campos
+
+La correspondencia del script oficial, con lo que pasa a ser cada campo:
+
+| Campo de Clerk                          | Better Auth                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `id`                                    | `user.id`, creado con `forceAllowId`                                                  |
+| `primary_email_address`                 | `user.email`                                                                          |
+| `verified_email_addresses` no vacío     | `user.emailVerified` a true                                                           |
+| Nombre y apellidos                      | `user.name`                                                                           |
+| `image_url`                             | `user.image`                                                                          |
+| `password_digest`                       | `account.password`, en una cuenta con `providerId` `credential`                       |
+| `external_accounts`                     | Una fila de `account` por cada una, con el proveedor y el ID de usuario del proveedor |
+| `totp_secret`                           | Una fila de `twoFactor`, cifrada con tu secreto, y `twoFactorEnabled` activado        |
+| `banned` y `lockout_expires_in_seconds` | `banned` y `banExpires`, con el plugin de administración                              |
+| `username`, números de teléfono         | Los campos de los plugins de nombre de usuario y de número de teléfono                |
+
+Dos detalles del script merecen copiarse aunque escribas el tuyo. Convierte las marcas de tiempo a la defensiva y recurre a la fecha actual cuando un valor no es válido o queda fuera de los años 2000 a 2100, porque una fecha corrupta no debería detener la importación de cincuenta mil usuarios. Y cuando falla la creación de un usuario, lo busca por ID y sigue, lo que permite volver a ejecutar el script sin riesgo después de un fallo parcial. Haz que tu script sea idempotente de la misma manera: lo ejecutarás muchas veces en los ensayos, y una vez de verdad después de una congelación durante la que algo puede haber cambiado todavía.
+
+### Contraseñas: verifica bcrypt y después abandónalo
+
+La guía de Better Auth resume el dato decisivo en un solo aviso: «Clerk usa bcrypt para generar los hashes de las contraseñas, mientras que Better Auth usa `scrypt` por defecto». Si importas los hashes tal cual, Better Auth los rechazará todos, porque los comprueba con el algoritmo equivocado.
+
+La solución de la guía es pasar Better Auth a bcrypt para todo el mundo. Funciona, pero también significa que cada contraseña cuyo hash generes a partir de entonces será bcrypt. Una opción más limpia es verificar los dos formatos y generar los hashes de las contraseñas nuevas con el algoritmo por defecto de Better Auth, ya que un hash bcrypt se delata con un prefijo `$2a$`, `$2b$` o `$2y$`:
+
+```ts
+import { betterAuth } from "better-auth"
+import { hashPassword, verifyPassword } from "better-auth/crypto"
+import bcrypt from "bcryptjs"
+
+const BCRYPT_HASH = /^\$2[aby]\$/
+
+export const auth = betterAuth({
+  emailAndPassword: {
+    enabled: true,
+    password: {
+      hash: hashPassword,
+      verify: ({ hash, password }) => (BCRYPT_HASH.test(hash) ? bcrypt.compare(password, hash) : verifyPassword({ hash, password })),
+    },
+  },
+})
+```
+
+Para retirar bcrypt del todo, vuelve a generar el hash en el siguiente inicio de sesión correcto, el breve momento en que tienes la contraseña en claro. Un hook posterior en la ruta de inicio de sesión por correo puede encontrar la cuenta de credenciales y sustituir un hash bcrypt por uno nuevo:
+
+```ts
+import { createAuthMiddleware } from "better-auth/api"
+
+const rehashOnSignIn = createAuthMiddleware(async (ctx) => {
+  const signedIn = ctx.context.newSession
+  if (ctx.path !== "/sign-in/email" || !signedIn) {
+    return
+  }
+  const accounts = await ctx.context.internalAdapter.findAccounts(signedIn.user.id)
+  const credential = accounts.find(({ providerId }) => providerId === "credential")
+  if (credential?.password && BCRYPT_HASH.test(credential.password)) {
+    await ctx.context.internalAdapter.updatePassword(signedIn.user.id, await ctx.context.password.hash(ctx.body.password))
+  }
+})
+```
+
+Regístralo como `hooks: { after: rehashOnSignIn }`, compruébalo con la versión de Better Auth que uses y prueba las dos ramas. Al cabo de unos meses, los usuarios que todavía tengan hashes bcrypt serán los que nunca volvieron.
+
+**Revisa primero la columna del algoritmo.** El CSV de Clerk tiene una columna `password_hasher` junto al hash. Clerk acepta varios formatos de hash cuando se importan usuarios en él, y su documentación indica que puede actualizar los hashes a bcrypt, así que una instancia que en algún momento importó usuarios de otro sitio puede contener más de un formato. Cuenta los valores de esa columna antes de escribir `verify` y trata cada formato que encuentres, o decide de antemano a qué usuarios se les pedirá que restablezcan la contraseña.
+
+**En Cloudflare Workers,** usa una implementación en JavaScript puro como `bcryptjs`, porque los módulos nativos de Node.js no funcionan allí, y ten en cuenta el límite de CPU. La página de límites de Cloudflare da al plan Free 10 ms de tiempo de CPU por petición HTTP y al plan Paid 30 segundos por defecto, ampliables hasta cinco minutos. Una comparación bcrypt con el coste habitual tarda decenas de milisegundos en JavaScript, así que en el plan Free los inicios de sesión pueden fallar con un error de límite de CPU. No bajes el coste para que quepa: ejecuta la autenticación en un plan cuyo límite lo admita, y deja que el nuevo hash al iniciar sesión lleve a los usuarios, con el tiempo, al algoritmo por defecto de Better Auth.
+
+### Cuentas sociales y URL de callback
+
+Cada entrada de `external_accounts` de Clerk pasa a ser una fila de `account`: el nombre del proveedor sin el prefijo `oauth_` de Clerk como `providerId`, y el ID de usuario del propio proveedor como `accountId`. Cuando un usuario migrado inicia sesión con GitHub después del cambio, Better Auth encuentra la cuenta por ese par e inicia la sesión del usuario existente, en lugar de crear uno nuevo.
+
+Eso solo funciona si la app de OAuth es la misma. En producción le diste a Clerk tus propios client ID y secretos; dale los mismos a Better Auth y añade la URL de callback de Better Auth a la app de cada proveedor, junto a la de Clerk. En saasyland.com esa ruta es <RepositoryFact name="oauthCallbackPath" />. Quita la URL de callback de Clerk solo cuando se cierre el plazo para dar marcha atrás. Si tu instancia de Clerk usaba en producción las credenciales de desarrollo compartidas de Clerk, cosa que no debería haber hecho, los ID de usuario del proveedor pertenecen a la app de Clerk, y esos usuarios tendrán que iniciar sesión con el correo una vez y volver a vincular el proveedor.
+
+No necesitas los tokens de acceso y de actualización de OAuth salvo que tu producto llame a la API del proveedor en nombre del usuario. La mayoría de los productos usan el inicio de sesión social solo para iniciar sesión, y el siguiente inicio de sesión escribe tokens nuevos.
+
+### Dos factores y códigos de respaldo
+
+Con el plugin `twoFactor` instalado, el script escribe una fila de `twoFactor` por cada usuario con un secreto TOTP, cifra el secreto con tu secreto de Better Auth y lo marca como Base32, porque «Clerk exporta secretos en Base32, así que márcalos para que se decodifiquen». También activa `twoFactorEnabled`, de modo que a esos usuarios se les pide un código en su primer inicio de sesión, y sus apps de autenticación siguen funcionando sin un código QR nuevo.
+
+Los códigos de respaldo son la excepción. El script genera diez nuevos por usuario y los guarda cifrados, pero el usuario nunca los ha visto. Después del cambio, muestra una sola vez a los usuarios con dos factores un aviso para que vean y guarden sus nuevos códigos de respaldo, y menciónalo en el correo de aviso. En saasyland.com, los ajustes de dos factores muestran los códigos a petición del usuario; la [documentación de la autenticación de dos factores](/docs/features/two-factor) describe el flujo.
+
+### Metadatos, roles y el webhook que puedes borrar
+
+Las aplicaciones con Clerk suelen guardar sus propios datos en dos sitios: los metadatos del usuario y una copia de cada usuario en su propia base de datos, que un webhook mantiene al día con `user.created` y `user.updated`.
+
+**Metadatos.** Pasa lo que uses a columnas de verdad. Un rol en `publicMetadata` pasa a ser el `role` del plugin de administración, o un campo adicional que declaras en el usuario, de modo que tenga tipo, se pueda consultar y lo vea la sesión de Better Auth. Los metadatos privados que en realidad son datos de la aplicación, como el ID de cliente de facturación, van en tus propias tablas.
+
+**El webhook de sincronización.** En cuanto la tabla de usuarios está en tu base de datos, la copia sobra. Lleva las columnas que contenga a la tabla `user` de Better Auth como campos adicionales, haz que tus claves foráneas apunten a `user.id` y borra el endpoint del webhook después del cambio, junto con su secreto de firma. Lo que hacía el webhook en el registro, como crear un proyecto por defecto o enviar un correo de bienvenida, pasa a un hook de base de datos de Better Auth que se ejecuta al crear el usuario.
+
+### Organizaciones
+
+La guía de Better Auth reconoce con franqueza que «por ahora no muestra cómo migrar las organizaciones», y dice que «debería ser posible con pasos adicionales y el plugin de organizaciones». Los pasos:
+
+1. Instala el plugin de organizaciones y genera sus tablas: organizaciones, miembros e invitaciones.
+2. Lee cada organización de la Backend API de Clerk, con sus membresías y sus invitaciones pendientes.
+3. Crea cada organización con su ID de Clerk, como hiciste con los usuarios, para que tus tablas por inquilino conserven sus claves foráneas.
+4. Haz corresponder los roles. Los roles por defecto de Clerk son administrador y miembro; los del plugin, propietario, administrador y miembro. Haz propietario de cada organización a uno de sus miembros, por ejemplo al que la creó o a su administrador más antiguo, y haz corresponder los demás uno a uno. Los roles personalizados de Clerk pasan a ser roles personalizados en el control de acceso del plugin.
+5. Vuelve a crear las invitaciones pendientes, o deja que caduquen y pide a los administradores que inviten de nuevo. Los enlaces de invitación de Clerk no funcionarán con Better Auth.
+
+Si tu aplicación usa dominios verificados o SSO empresarial en Clerk, trátalos como proyectos aparte: Better Auth tiene un plugin de SSO, y hay que comunicar la nueva URL de callback al proveedor de identidad de cada cliente.
+
+### Sustituye los componentes y el middleware
+
+Aquí es donde se concentra de verdad la mayor parte del trabajo de una migración desde Clerk, y depende más de tu framework que de Better Auth.
+
+**Pantallas.** Cada `<SignIn />`, `<SignUp />`, `<UserProfile />` y `<OrganizationSwitcher />` pasa a ser una página o un componente tuyo que llama al cliente de Better Auth: `authClient.signIn.email`, `authClient.signIn.social`, `authClient.twoFactor.verifyTotp`, etcétera. Constrúyelos antes del cambio, ocultos tras un feature flag o en staging, porque esta es la parte que lleva semanas, no horas.
+
+**Comprobaciones en el servidor.** El `auth()` de Clerk pasa a ser `auth.api.getSession({ headers })`. En TanStack Start, Clerk registra `clerkMiddleware()` como middleware de peticiones en `src/start.ts`; con Better Auth, montas su handler en una ruta de API comodín y lees la sesión donde la necesites. En saasyland.com, la ruta es este archivo entero:
+
+```ts title="src/routes/api/auth.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
+
+import { auth } from "~/src/integrations/better-auth/auth.server"
+
+export const Route = createFileRoute("/api/auth/$")({
+  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+})
+```
+
+y cada función de servidor que necesita un usuario con la sesión iniciada ejecuta un middleware que lee la sesión y comprueba el permiso antes de que empiece el handler:
+
+```ts title="src/integrations/better-auth/auth.middleware.ts"
+export const authorized = (permission?: Permission) =>
+  createMiddleware({ type: "function" })
+    .middleware([withRequest])
+    .server(async ({ next }) => {
+      const session = await getRequestSession(getRequest())
+      if (!session) {
+        throw new AppError(ERROR_CODES.UNAUTHORIZED)
+      }
+      if (permission && !hasPermission({ permission, role: session.user.role })) {
+        throw new AppError(ERROR_CODES.FORBIDDEN)
+      }
+      return next({ context: { auth: session } })
+    })
+```
+
+Una protección de ruta que redirige a los visitantes sin sesión es una comodidad para ellos; lo que protege los datos es la comprobación de la función de servidor. Nuestra [guía de funciones de servidor](/docs/guides/server-functions) explica el patrón, y la [guía de roles y permisos](/docs/guides/roles-and-permissions), cómo se declaran los permisos.
+
+**Cookies.** Better Auth establece las cookies a través de tu framework, y para eso TanStack Start necesita su plugin `tanstackStartCookies()`. La guía de TanStack Start de Better Auth pide que te «asegures de que sea el último plugin del array», y la configuración de saasyland.com termina con él. En Next.js, el plugin equivalente es `nextCookies()`.
+
+**Quita Clerk** solo cuando haya pasado el plazo para dar marcha atrás: los paquetes, el componente proveedor, las variables de entorno y el webhook.
+
+## Migrar desde Auth.js
+
+Auth.js ya guarda sus datos en tu base de datos, así que la parte de datos de esta migración es más pequeña y la parte de código, parecida.
+
+### Haz corresponder las tablas
+
+La guía de migración desde Auth.js de Better Auth hace corresponder los cuatro modelos. Su tabla, resumida:
+
+| Auth.js             | Better Auth    | Qué cambia                                                                                                                            |
+| ------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `User`              | `user`         | `emailVerified` pasa de fecha a booleano; `name`, `email` y `emailVerified` pasan a ser obligatorios; se añaden marcas de tiempo      |
+| `Session`           | `session`      | `sessionToken` pasa a ser `token` y `expires` pasa a ser `expiresAt`; se añaden la dirección IP, el user agent y las marcas de tiempo |
+| `Account`           | `account`      | `provider` pasa a ser `providerId` y `providerAccountId` pasa a ser `accountId`, las columnas pasan a camelCase y desaparece `type`   |
+| `VerificationToken` | `verification` | La clave compuesta pasa a ser un único `id`, `token` pasa a ser `value` y `expires` pasa a ser `expiresAt`                            |
+
+En la práctica, crea las tablas de Better Auth junto a las antiguas y copia los datos con SQL o con un script, en lugar de renombrar las tablas existentes: la copia se puede repetir, y las tablas antiguas son tu vía para dar marcha atrás. Hay tres detalles en los que mucha gente tropieza:
+
+- **`emailVerified`** pasa a true cuando la fecha antigua no es nula. Los usuarios cuyo nombre es nulo necesitan un valor, como la parte del correo anterior a la `@`, porque Better Auth lo exige.
+- **Caducidad de los tokens.** Auth.js guarda `expires_at` en segundos; el `accessTokenExpiresAt` de Better Auth es una fecha. Como con Clerk, puedes dejar fuera los tokens si nunca llamas a la API del proveedor.
+- **Sesiones.** Si usas sesiones en base de datos, la guía dice que tendrás que migrar la tabla, y puedes hacerlo. Aun así, eso no inicia la sesión de nadie: Better Auth busca su propia cookie, que todavía no tiene ningún navegador. Copiar las sesiones solo compensa si además escribes código para leer la cookie antigua, y eso rara vez merece la pena. Con sesiones JWT no hay nada que copiar.
+
+### Las credenciales necesitan una fila de cuenta
+
+Si usabas el proveedor Credentials, Auth.js no guardaba ninguna contraseña: lo hacía tu propio código, en una columna y con un algoritmo que elegiste tú. Better Auth guarda el hash en una fila de `account` con `providerId` `credential` y `accountId` igual al ID del usuario, y su guía advierte: «Sin este registro, los inicios de sesión con contraseña fallarán». Lo mismo vale para el plugin de número de teléfono.
+
+Así que, por cada usuario con contraseña, inserta esa fila con el hash existente y configura `password.verify` para tu algoritmo, como en el ejemplo de bcrypt de arriba. Si generabas los hashes con argon2 o scrypt, se aplica el mismo patrón: detecta el formato por su prefijo, verifica con la biblioteca correspondiente y vuelve a generar el hash al iniciar sesión.
+
+### Los callbacks pasan a ser campos, hooks y plugins
+
+Las aplicaciones con Auth.js ponen su lógica en callbacks. Cada uno tiene su sitio en Better Auth:
+
+- **Los callbacks `jwt` y `session` que añaden un rol o un plan** pasan a ser campos adicionales del usuario, o el `role` del plugin de administración, que Better Auth devuelve con la sesión. Los valores que se calculan en cada petición van en el plugin `customSession`.
+- **El callback `signIn`** que solo admite algunos correos pasa a ser un hook que se ejecuta antes del registro, o un hook de base de datos que se ejecuta antes de crear un usuario.
+- **Los `events`** como `createUser` pasan a ser hooks de base de datos.
+- **El callback `authorized` del middleware** pasa a ser una comprobación allí donde se leen los datos. La guía de Better Auth recomienda comprobar la autenticación «en cada página o ruta» y no en un proxy o un layout, y cita el propio consejo de Next.js: «Proxy (Middleware) no está pensado para la obtención lenta de datos».
+
+### La API del cliente y del servidor
+
+La correspondencia de las llamadas de todos los días, según la guía:
+
+| Auth.js                   | Better Auth                                        |
+| ------------------------- | -------------------------------------------------- |
+| `signIn("github")`        | `authClient.signIn.social({ provider: "github" })` |
+| `signOut()`               | `authClient.signOut()`                             |
+| `useSession()`            | `authClient.useSession()`                          |
+| `auth()` en el servidor   | `auth.api.getSession({ headers })`                 |
+| `/api/auth/[...nextauth]` | `/api/auth/[...all]` con `toNextJsHandler(auth)`   |
+
+`useSession()` devuelve `data`, `error`, `isPending`, `isRefetching` y `refetch` en lugar de `data`, `status` y `update`, así que cada componente que se ramifica según `status === "loading"` necesita un pequeño cambio. Busca cada llamada antes de empezar y cuéntalas; ese recuento es tu estimación.
+
+## Ejecútalo y demuestra que ha funcionado
+
+### El script de importación
+
+Dejes el proveedor que dejes, el script tiene la misma forma:
+
+1. Lee el origen: el CSV y la API en el caso de Clerk, las tablas antiguas en el de Auth.js.
+2. Para cada usuario, crea el usuario con su ID original y después su cuenta de credenciales, sus cuentas sociales, su fila de dos factores y los campos de sus plugins, y omite lo que no exista.
+3. Registra cada usuario que no haya podido importar, con el motivo, y sigue adelante.
+4. Haz que se pueda volver a ejecutar sin riesgo: busca antes de insertar, o haz un upsert.
+5. Muestra los recuentos al final.
+
+El script de Clerk de Better Auth escribe a través de `ctx.adapter`, así que funciona con cualquier adaptador, y la guía lo ejecuta con `bun run scripts/migrate-clerk.ts`. Sus advertencias son la lista de comprobación adecuada: «Prueba primero la migración en un entorno de desarrollo», vigílala, verifica los datos y «Mantén Clerk instalado y configurado hasta que la migración haya terminado».
+
+### Comprueba antes de cambiar
+
+No juzgues la importación por la ausencia de errores. Compara cifras e inicia sesión:
+
+- **Recuentos.** Usuarios en el origen y en `user`. Usuarios con hash de contraseña y filas de `account` con `providerId` `credential`. Cuentas externas por proveedor y filas de `account` por proveedor. Usuarios con secreto TOTP y filas de `twoFactor`. Organizaciones y miembros, si los has trasladado.
+- **Referencias.** Cada clave foránea de tus propias tablas que contenía un ID de usuario sigue encontrando una fila de `user`. Basta una consulta por tabla para saberlo.
+- **Inicios de sesión, uno por método.** Un usuario con contraseña, un usuario de cada proveedor social, un usuario con dos factores, un usuario con el correo sin verificar, un usuario bloqueado. Mantén unas cuantas cuentas de prueba en producción precisamente para esto.
+- **Correos.** Un correo de restablecimiento de contraseña y uno de verificación llegan y sus enlaces funcionan, en cada idioma que admitas.
+- **Tus propios flujos.** Registrarse, comprar, abrir el portal de clientes, invitar a un compañero: lo que haga tu producto justo después de iniciar sesión.
+
+Si tienes pruebas de extremo a extremo de estos flujos, ejecútalas contra staging después de la importación de ensayo. saasyland.com enumera cada flujo de usuario y de administrador con el test de Playwright que lo recorre, y eso es lo que permite comprobar un cambio así en lugar de cruzar los dedos.
+
+### Vigila la primera semana
+
+Después del cambio, vigila los inicios de sesión fallidos por método, las peticiones de restablecimiento de contraseña y los mensajes al soporte. Un pico de inicios de sesión con contraseña fallidos delata un formato de hash que no has tratado; un pico de cuentas nuevas con correos conocidos delata cuentas sociales que no han coincidido, normalmente porque la app de OAuth es otra. Las dos cosas tienen arreglo mientras los datos antiguos sigan a mano, y para eso existe el plazo para dar marcha atrás.
+
+## En TanStack Start y Cloudflare Workers
+
+saasyland.com ejecuta Better Auth en un Cloudflare Worker con D1, así que esto es lo que se aplica en concreto a esa configuración.
+
+- **El adaptador de base de datos.** Usamos el adaptador de Drizzle con SQLite en D1. Las tablas de Better Auth son tablas normales de Drizzle en el mismo esquema que todo lo demás, y eso es lo que permite a la consola de administración cruzar los usuarios con los pedidos y las licencias.
+
+```ts title="src/integrations/better-auth/auth.server.ts"
+  database: drizzleAdapter(db, { provider: "sqlite", schema }),
+```
+
+- **La importación se ejecuta fuera del Worker.** Una migración que recorre decenas de miles de usuarios va en un script que se ejecuta contra la base de datos, no en una petición. Con D1, ejecútalo en local contra una copia exportada y aplica después el resultado con Wrangler, o escribe la importación como lotes de SQL.
+- **Tiempo de CPU.** Generar y comprobar hashes es la parte cara de la autenticación en Workers. Las notas sobre bcrypt de arriba se aplican, y lo mismo vale para el algoritmo por defecto de Better Auth: mide un inicio de sesión en tu plan antes del cambio, no después.
+- **Límites de peticiones.** El limitador de frecuencia de Better Auth necesita almacenamiento. La guía de Cloudflare de Better Auth desaconseja Workers KV como `secondaryStorage`, porque KV «no puede cumplir el contrato de `secondaryStorage`»; saasyland.com guarda sus contadores en D1. Cuenta con que la primera hora después del cambio parezca una avalancha de inicios de sesión de todos los usuarios a la vez, y asegúrate de que tus límites lo permiten.
+
+La [página de la integración de Better Auth](/docs/integrations/better-auth) recorre toda la configuración, y las páginas de [autenticación](/docs/features/authentication), [OAuth](/docs/features/oauth) y [sesiones](/docs/features/sessions) documentan cada parte. Si al mismo tiempo estás llevando el resto del stack a Workers, nuestra guía sobre [un SaaS en Cloudflare Workers con D1, KV y R2 en producción](/blog/saas-on-cloudflare-workers-d1-kv-r2) cubre lo que va más allá de la autenticación.
+
+## De qué te haces cargo después del cambio
+
+Dejar un proveedor alojado te pasa trabajo a ti, y es mejor enumerarlo ahora que descubrirlo sobre la marcha.
+
+- **Cada pantalla y cada correo.** Inicio de sesión, registro, restablecimiento de contraseña, verificación del correo, configuración y comprobación de los dos factores, códigos de respaldo, eliminación de la cuenta y los correos que hay detrás, en cada idioma en el que vendas. saasyland.com los construye y los traduce todos a <RepositoryFact name="languages" /> idiomas, y fue una parte importante del trabajo.
+- **Protección contra abusos.** Clerk incluye protección contra ataques de fuerza bruta y contra bots en todos los planes. Con Better Auth configuras tú los límites de peticiones y añades un plugin de captcha o una comprobación contra contraseñas filtradas si los necesitas; nosotros usamos el plugin `haveIBeenPwned` de Better Auth en cada ruta que establece una contraseña nueva.
+- **Actualizaciones.** Leer, probar y publicar una versión de Better Auth que cambia un plugin es cosa tuya. Fija la versión, lee el registro de cambios y mantén tests de los flujos de arriba.
+- **Organizaciones y SSO.** Si vendes a empresas, las pantallas de organizaciones, las invitaciones y la incorporación al SSO te toca construirlas a ti, aunque el modelo de datos venga con los plugins.
+
+A cambio, tienes la tabla de usuarios en tu propia base de datos, ninguna cuota por usuario a ninguna escala y un inicio de sesión cuyo comportamiento es código que puedes leer. Ese intercambio es la razón por la que usamos Better Auth, y nuestra [comparación](/blog/better-auth-vs-clerk-vs-authjs) le pone precio con 10.000, 100.000 y 1.000.000 de usuarios.
+
+## Una lista de comprobación para copiar
+
+- Decide: un único cambio o el enfoque por goteo (casi siempre, un único cambio).
+- Instala Better Auth y cada plugin cuyos datos importes; genera las tablas.
+- Conserva los ID originales de usuarios y organizaciones con `forceAllowId`.
+- Clerk: haz la exportación del Dashboard para las contraseñas y los TOTP, y la exportación de la API o de la CLI para los metadatos y las cuentas externas.
+- Cuenta los formatos de hash de las contraseñas; configura `verify` para cada uno y vuelve a generar el hash al iniciar sesión.
+- Registra la URL de callback de Better Auth en cada app de OAuth, con los mismos client ID.
+- Lleva los roles y los metadatos a campos reales; traslada las organizaciones si las tienes.
+- Construye cada pantalla y cada correo; tradúcelos.
+- Ensaya sobre una copia de producción; cronométralo; corrige hasta que cuadren los recuentos.
+- Escribe a los usuarios: un inicio de sesión más y nuevos códigos de respaldo.
+- Congela, importa, comprueba recuentos y referencias, inicia sesión con cada método.
+- Cambia, vigila los fallos por método y conserva el proveedor anterior durante el plazo para dar marcha atrás.
+- Quita los paquetes, las claves y los webhooks antiguos.
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="Better Auth vs Clerk vs Auth.js en 2026" href="/blog/better-auth-vs-clerk-vs-authjs">
+  La decisión previa a esta guía: lo que cuesta cada opción a escala, quién guarda tu tabla de usuarios y cuándo Clerk sigue siendo la
+  decisión correcta.
+</Card>
+
+<Card title="Un SaaS en Cloudflare Workers, D1, KV y R2" href="/blog/saas-on-cloudflare-workers-d1-kv-r2">
+  El resto del stack sobre el que funciona Better Auth aquí, con los límites que le dan forma.
+</Card>
+
+<Card title="TanStack Start vs Next.js para un SaaS en 2026" href="/blog/tanstack-start-vs-nextjs-for-saas">
+  Dónde ponen la frontera de seguridad las funciones de servidor y el middleware, en los dos frameworks.
+</Card>
+
+</Cards>
+
+<Callout title="Empieza con Better Auth ya configurado">
+
+Toda la configuración de Better Auth de saasyland.com es pública bajo la licencia MIT: correo y contraseña, GitHub y Google, dos factores con códigos de respaldo, roles, bloqueos y las pantallas traducidas. La CLI de SaaSy Land escribe un proyecto nuevo de TanStack Start con esa configuración, o sin inicio de sesión si lo prefieres, en Cloudflare Workers o en tu propio servidor, con Drizzle o Prisma y con Polar, Stripe o sin facturación, como código normal en tu repositorio y sin ningún framework nuestro por debajo. Elige tus opciones en el [configurador](/#cli) y después [mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué todavía no.
+
+</Callout>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+- Better Auth: [Migrar de Clerk a Better Auth](https://better-auth.com/docs/guides/clerk-migration-guide), [Migrar de Auth.js a Better Auth](https://better-auth.com/docs/guides/next-auth-migration-guide), [integración con TanStack Start](https://better-auth.com/docs/integrations/tanstack), [guía de Cloudflare](https://better-auth.com/docs/guides/cloudflare), [plugin de organizaciones](https://better-auth.com/docs/plugins/organization), [plugin de dos factores](https://better-auth.com/docs/plugins/2fa), [gestión de sesiones](https://better-auth.com/docs/concepts/session-management) y el [anuncio de que Auth.js se une a Better Auth](https://better-auth.com/blog/authjs-joins-better-auth) (22 de septiembre de 2025)
+- Clerk: [Exportar tus usuarios de Clerk](https://clerk.com/docs/guides/development/migrating/export-from-clerk) y el [inicio rápido de TanStack Start](https://clerk.com/docs/tanstack-react-start/getting-started/quickstart)
+- Auth.js: [Migrar a Better Auth](https://authjs.dev/getting-started/migrate-to-better-auth) y la [discusión de los mantenedores](https://github.com/nextauthjs/next-auth/discussions/13252)
+- Cloudflare: [límites de Workers](https://developers.cloudflare.com/workers/platform/limits/)
+- npm, consultado el 4 de diciembre de 2026: [better-auth](https://www.npmjs.com/package/better-auth) 1.7.29, con la 1.8.0 en beta; [next-auth](https://www.npmjs.com/package/next-auth) 4.24.15 y 5.0.0-beta.32; [@clerk/tanstack-react-start](https://www.npmjs.com/package/@clerk/tanstack-react-start) 1.7.26; [bcryptjs](https://www.npmjs.com/package/bcryptjs) 3.0.3
+- SaaSy Land: `src/integrations/better-auth/auth.server.ts`, `src/integrations/better-auth/auth.middleware.ts` y `src/routes/api/auth.$.ts` en [el repositorio público](https://github.com/saasyland/saasyland.com), y la página de la [integración de Better Auth](/docs/integrations/better-auth)
+
+_Escrito por Piotr J. Borowiecki, que gestiona saasyland.com sobre Better Auth. La documentación de los proveedores se leyó el 4 de diciembre de 2026 y cambia a menudo, sobre todo las guías versionadas de Better Auth; los enlaces llevan a la fuente. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

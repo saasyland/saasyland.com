@@ -425,7 +425,7 @@ Indexes are not free either: "indexes will add an additional written row when wr
 
 ### Worked example: one schema, one database
 
-`src/integrations/drizzle-orm/drizzle.database.ts` creates a server-only Drizzle client over `env.DB`, and each table has its own module in `src/modules/<table>/`, with its schema, its Zod schemas and its use cases. IDs are UUID v7 strings, except in the tables that copy Polar’s orders and subscriptions under Polar’s own IDs, and dates are integer milliseconds. Better Auth writes its users, sessions, accounts, verification tokens and two-factor secrets to the same database through the Drizzle adapter, so the admin console joins them to licences and orders like any other table. The site has one database per environment, because its data is shared rather than per tenant and nowhere near 10 GB.
+`src/integrations/drizzle-orm/drizzle.database.ts` creates a server-only Drizzle client over `env.DB`, and each table has its own module in `src/modules/<table>/`, with its schema, its Zod schemas and its use cases. IDs are UUID v7 strings, except in the tables that copy Polar’s orders and subscriptions under Polar’s own IDs, and dates are integer milliseconds. Better Auth writes its users, sessions, accounts, verification tokens and two-factor secrets to the same database through the Drizzle adapter, so the admin console joins them to licences and orders like any other table; to bring an existing app’s users onto this setup from Clerk or Auth.js, see our [migration guide](/blog/migrate-to-better-auth). The site has one database per environment, because its data is shared rather than per tenant and nowhere near 10 GB.
 
 ## Migrations without downtime
 

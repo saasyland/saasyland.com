@@ -141,7 +141,7 @@ Better Auth also sells **Better Auth Infrastructure**, a managed dashboard, audi
 
 ## Who owns the user table
 
-**With Clerk, Clerk holds it.** Your users, sessions and credentials live in Clerk’s service, and its security page says Clerk "does not offer regional data residency or region selection. Data is hosted on US infrastructure". Every plan includes "full data exports", and the export is where lock-in shows: according to Clerk’s documentation, "only the Clerk Dashboard export includes password digests and time-based one-time password (TOTP) secrets", the CLI and Backend API exports cannot include password digests, and "no export includes backup codes". Moving off Clerk is possible with the Dashboard export, and users who rely on backup codes will need new ones.
+**With Clerk, Clerk holds it.** Your users, sessions and credentials live in Clerk’s service, and its security page says Clerk "does not offer regional data residency or region selection. Data is hosted on US infrastructure". Every plan includes "full data exports", and the export is where lock-in shows: according to Clerk’s documentation, "only the Clerk Dashboard export includes password digests and time-based one-time password (TOTP) secrets", the CLI and Backend API exports cannot include password digests, and "no export includes backup codes". Moving off Clerk is possible with the Dashboard export, and users who rely on backup codes will need new ones; our [guide to migrating to Better Auth](/blog/migrate-to-better-auth) walks through the export, the import and the cutover.
 
 Clerk hashes passwords with bcrypt. Better Auth’s Clerk migration guide notes that Better Auth uses scrypt by default, so migrated users can sign in with their old passwords only once you configure Better Auth to verify bcrypt hashes.
 
@@ -220,6 +220,10 @@ SaaSy Land’s CLI is in beta: it activates your licence and generates a project
 ## Related reading
 
 <Cards>
+
+<Card title="How to Migrate to Better Auth From Clerk or Auth.js" href="/blog/migrate-to-better-auth">
+  The step-by-step move: exporting users, keeping passwords and IDs, two-factor, organizations and the cutover.
+</Card>
 
 <Card title="TanStack Start vs Next.js for SaaS" href="/blog/tanstack-start-vs-nextjs-for-saas">
   Both frameworks as they stand after TanStack Start 1.0 and Next.js 16, and where Next.js wins.

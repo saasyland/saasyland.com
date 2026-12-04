@@ -147,7 +147,7 @@ O **Auth.js** tem licença ISC e é gratuito da mesma forma.
 
 ## Quem é dono da tabela de usuários
 
-**Com o Clerk, quem guarda é o Clerk.** Os seus usuários, sessões e credenciais vivem no serviço do Clerk, e a página de segurança dele diz que o Clerk “não oferece residência regional de dados nem seleção de região. Os dados ficam hospedados em infraestrutura nos EUA”. Todos os planos incluem “exportações completas de dados”, e é na exportação que o lock-in aparece: segundo a documentação do Clerk, “apenas a exportação pelo Clerk Dashboard inclui os hashes das senhas e os segredos de senha de uso único baseada em tempo (TOTP)”, as exportações pela CLI e pela Backend API não podem incluir hashes de senha, e “nenhuma exportação inclui códigos de backup”. Sair do Clerk é possível com a exportação pelo Dashboard, e os usuários que dependem de códigos de backup vão precisar de novos.
+**Com o Clerk, quem guarda é o Clerk.** Os seus usuários, sessões e credenciais vivem no serviço do Clerk, e a página de segurança dele diz que o Clerk “não oferece residência regional de dados nem seleção de região. Os dados ficam hospedados em infraestrutura nos EUA”. Todos os planos incluem “exportações completas de dados”, e é na exportação que o lock-in aparece: segundo a documentação do Clerk, “apenas a exportação pelo Clerk Dashboard inclui os hashes das senhas e os segredos de senha de uso único baseada em tempo (TOTP)”, as exportações pela CLI e pela Backend API não podem incluir hashes de senha, e “nenhuma exportação inclui códigos de backup”. Sair do Clerk é possível com a exportação pelo Dashboard, e os usuários que dependem de códigos de backup vão precisar de novos; o nosso [guia de migração para o Better Auth](/blog/migrate-to-better-auth) percorre a exportação, a importação e a virada.
 
 O Clerk faz o hash das senhas com bcrypt. O guia do Better Auth para migrar do Clerk observa que o Better Auth usa scrypt por padrão, então os usuários migrados só conseguem entrar com as senhas antigas depois que você configura o Better Auth para verificar hashes bcrypt.
 
@@ -226,6 +226,10 @@ A CLI do SaaSy Land está em beta: ela ativa a sua licença e gera um projeto co
 ## Leituras relacionadas
 
 <Cards>
+
+<Card title="Como migrar do Clerk ou do Auth.js para o Better Auth" href="/blog/migrate-to-better-auth">
+  A migração passo a passo: exportar os usuários, manter senhas e IDs, dois fatores, organizações e a virada.
+</Card>
 
 <Card title="TanStack Start vs. Next.js para SaaS" href="/blog/tanstack-start-vs-nextjs-for-saas">
   Os dois frameworks como estão depois do TanStack Start 1.0 e do Next.js 16, e onde o Next.js vence.

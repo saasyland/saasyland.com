@@ -1,0 +1,438 @@
+---
+title: "Clerk または Auth.js から Better Auth へ移行する方法"
+description: "Clerk や Auth.js から Better Auth へ SaaS を移す方法。ユーザーのエクスポート、パスワードと ID の維持、ソーシャルアカウント、二段階認証、組織、安全な切り替え。"
+metaTitle: "Clerk または Auth.js から Better Auth への移行"
+metaDescription: "SaaS を Clerk や Auth.js から Better Auth へ移す方法。ユーザーのエクスポート、パスワードと ID の維持、二段階認証、組織、セッション、安全な切り替え。"
+excerpt: "Better Auth への移行は、その大半が期限付きのデータ移行です。ユーザー、パスワードハッシュ、ソーシャルアカウント、2 つ目の認証要素を無傷で移し、全員にもう一度ログインしてもらう必要があります。このガイドでは、Clerk と Auth.js という 2 つの出発点の両方について、フィールドの対応関係、パスワードを引き継げるかどうかを左右する bcrypt の注意点、組織、切り替えの計画、そして結果を検証するためのチェックリストを説明します。"
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/migrate-to-better-auth.webp
+imageAlt: "左のグレーの正方形のブロックが、シアンの線で右の白い正方形のブロックとつながっています。どの行も向こう側へ渡りますが、輪郭だけで×印の付いた正方形の 1 行だけが後に残っています。"
+tags:
+  - auth
+  - saas
+  - tanstack-start
+faq:
+  - question: パスワードをリセットせずに Clerk から Better Auth へ移行できますか？
+    answer: >-
+      はい。Clerk Dashboard からユーザーをエクスポートしてください。パスワードダイジェストを含む Clerk のエクスポートはこれだけです。そのうえで、bcrypt のハッシュを検証するよう Better Auth を設定します。Clerk は bcrypt でハッシュ化しており、Better Auth はデフォルトで scrypt を使うからです。こうすれば、ユーザーは以前のパスワードでログインできます。CLI と Backend API によるエクスポートには、パスワードダイジェストを含められません。
+  - question: Better Auth に移行したあとも、ユーザーはログインしたままでいられますか？
+    answer: >-
+      いいえ。Better Auth は自分のセッション Cookie を読み取るので、Clerk や Auth.js のセッションは Better Auth にとってセッションではありません。Better Auth の Clerk ガイドにも、移行によってすべてのアクティブなセッションが無効になると書かれています。切り替えのあとに全ユーザーが一度ログインし直す前提で計画し、事前にそのことを伝えてください。
+  - question: Clerk のユーザー ID を Better Auth でもそのまま使えますか？
+    answer: >-
+      はい。Better Auth の移行スクリプトは、元の Clerk の ID と forceAllowId オプションを使って各ユーザーを作成するので、Clerk のユーザー ID を保存している自分のテーブルは、どれも正しいユーザーを指したままになります。新しいユーザーには自分の ID ジェネレーターで生成した ID が付き、どちらも同じテキストのカラムに収まります。
+  - question: Clerk のエクスポートには、二段階認証のシークレットとバックアップコードが含まれますか？
+    answer: >-
+      Dashboard からのエクスポートには TOTP シークレットが含まれるので、移行後も認証アプリはそのまま使えます。バックアップコードはどの Clerk のエクスポートにも含まれません。Better Auth の移行スクリプトが新しいコードを生成するので、バックアップコードを使っているユーザーには新しいセットを保存してもらう必要があります。
+  - question: Clerk の組織を Better Auth に移行するにはどうすればよいですか？
+    answer: >-
+      Better Auth のガイドは組織を扱っていません。Clerk の Backend API から組織をメンバーシップとともに読み取り、Better Auth の組織プラグインをインストールして、組織、メンバー、招待の行を自分で作成します。その際、Clerk の admin と member のロールを、プラグインの owner、admin、member のロールに対応付けます。
+  - question: Auth.js は非推奨になったのですか？
+    answer: >-
+      いいえ。ただし、メンテナンスモードにあります。2025年9月から Better Auth のチームが Auth.js をメンテナンスしており、セキュリティパッチと緊急の修正を約束しています。両チームとも、新しいプロジェクトには Better Auth を推奨しています。問題なく動いている Auth.js のアプリに急いで移行する理由はありませんが、組織、二段階認証、パスキーが必要なアプリには移行する理由があります。
+  - question: Auth.js から Better Auth に移ると、データベースでは何が変わりますか？
+    answer: >-
+      4 つのテーブルが 1 対 1 で対応し、カラム名が変わります。emailVerified はブール値になり、sessionToken は token に、provider と providerAccountId は providerId と accountId になり、検証トークンのテーブルには単一の id が付きます。パスワードは、それまで保存していた場所から、providerId が credential の account 行に移ります。この行がないと、パスワードでのログインは失敗します。
+  - question: bcrypt を使う Better Auth は Cloudflare Workers で動きますか？
+    answer: >-
+      ネイティブモジュールは Workers では動かないため、bcryptjs のような純粋な JavaScript の bcrypt を使い、CPU の上限を確認してください。Free プランではリクエストあたりの CPU 時間が 10 ms で、bcrypt の照合はこれを超えることがあります。一方、Paid プランではデフォルトで 30 秒です。次回のログイン時に各パスワードを Better Auth のデフォルトで再ハッシュすれば、bcrypt は時間とともになくなっていきます。
+---
+
+<Callout title="この記事の内容">
+
+既存の SaaS を、ユーザー、パスワード、2 つ目の認証要素を失うことなく、Clerk または Auth.js から Better Auth へ移すための実践ガイドです。どのフレームワークにも当てはまる内容で、saasyland.com が Better Auth を動かしている TanStack Start と Cloudflare Workers については補足を加えています。次の内容を扱います。
+
+1. 移るもの、移らないもの、そしてセッションについて避けられない 1 つの判断。
+2. 切り替えの計画：リハーサル、凍結、インポート、切り替え、ロールバック。
+3. Clerk から：エクスポート、フィールドの対応、bcrypt のパスワード、ソーシャルアカウント、二段階認証、メタデータ、組織、Webhook。
+4. Auth.js から：テーブルの対応、Credentials、コールバック、クライアント API。
+5. 結果の検証と、Clerk や Auth.js が担わなくなったあとに自分で引き受けること。
+
+</Callout>
+
+_最終確認日：2026年12月4日。Clerk が何をエクスポートするか、Better Auth の移行ガイドが何をするか、Cloudflare の上限がどうなっているかは、同日に各社自身のドキュメントで確認したもので、出典は末尾にリンクしています。バージョンは npm レジストリによるものです。タイトルがパスになっているコードブロックはすべて saasyland.com の公開リポジトリにあるそのファイルからの抜粋で、それ以外のブロックは自分のアプリに合わせて調整するためのスケッチです。そもそも移行するかどうかをまだ決めていないなら、まず [Better Auth、Clerk、Auth.js の比較](/blog/better-auth-vs-clerk-vs-authjs)を読んでください。この記事は、移行を決めたことを前提にしています。_
+
+## 結論から
+
+Better Auth への移行は、期限付きのデータ移行です。現在のプロバイダーと並べて Better Auth をインストールし、4 つのテーブル（`user`、`session`、`account`、`verification`）を生成して、ユーザーとそのログイン方法をそこにコピーするスクリプトを書きます。その際は元のユーザー ID を保持し、自分のテーブルが引き続き正しい人を指すようにします。Clerk の場合、パスワードハッシュは Dashboard からのエクスポートにしか含まれず、形式は bcrypt なので、bcrypt を検証するよう Better Auth を設定します。Auth.js の場合、行はすでに自分のデータベースにあり、ほとんどは名前を変えるだけです。二段階認証のシークレットは引き継げますが、Clerk のバックアップコードとアクティブなセッションはどれも引き継げないため、切り替えのあとに全ユーザーが一度ログインすることになります。コピーでリハーサルし、最後のインポートにかかる数分間だけ新規登録を止めてから切り替え、短いロールバック期間のあいだは古いプロバイダーにすぐ戻せる状態にしておきます。
+
+## 移行すべき人と、すべきでない人
+
+移行には手間がかかるため、移行するのは具体的な理由があるときです。よくある理由は次のとおりです。
+
+- **Clerk から：** 請求額がユーザー数と組織数とともに増えていく、ユーザーテーブルを自分のデータベースに置いて注文やプランと結合したい、1 つのリージョンで動くホスト型サービスでは満たせないデータレジデンシーが必要、あるいはホスト型の製品が公開していないログインの動作を変えたい。
+- **Auth.js から：** Auth.js にはない組織、二段階認証、パスキー、利用停止と代理ログインを備えた管理機能が必要、あるいは機能開発が活発なライブラリを使いたい。2025年9月22日から Auth.js は Better Auth のチームがメンテナンスしており、同チームは「セキュリティパッチと緊急の問題への対応を続ける」と約束し、新しいプロジェクトには Better Auth を推奨しています。
+
+一方で、とどまる理由もあります。Better Auth は画面を一切提供しません。Clerk のコンポーネントが描いてくれるログイン、新規登録、パスワードリセット、メールアドレスの確認、二段階認証、プロフィールのページは、自分で作り、翻訳し、テストするものになります。Clerk のユーザー単位の料金が気になる水準にはほど遠く、そのコンポーネントのおかげで何週間も節約できているなら、移行で失うもののほうが得るものより大きくなります。Better Auth 自身の Auth.js ガイドも、「現在のセットアップがうまく動いているなら、急いで移行する必要はありません」とはっきり書いています。
+
+## 移るもの、移らないもの
+
+コードを書く前に、移行先に何が届くのかを把握しておきましょう。次の表に、移行の全体を 1 か所にまとめました。
+
+| データ                   | Clerk から                                                          | Auth.js から                       | Better Auth では                                                  |
+| ------------------------ | ------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------- |
+| ユーザーとその ID        | Dashboard のエクスポートと Backend API。ID は `forceAllowId` で保持 | 自分の `User` テーブル。ID は保持  | `user` の行                                                       |
+| メールアドレスの確認     | エクスポート内の確認済みアドレス                                    | `emailVerified` の日付             | `emailVerified` のブール値                                        |
+| パスワードハッシュ       | Dashboard のエクスポートのみ。bcrypt                                | Credentials のコードが保存した場所 | `providerId` が `credential` の `account` 行                      |
+| ソーシャルログイン       | Backend API の外部アカウント                                        | `Account` の行                     | プロバイダーとプロバイダーのユーザー ID をキーとする `account` 行 |
+| 二段階認証（認証アプリ） | TOTP シークレット。Dashboard のエクスポートのみ                     | 組み込みなし                       | 二段階認証プラグインによる `twoFactor` 行                         |
+| バックアップコード       | どの方法でもエクスポートされない                                    | 組み込みなし                       | 新たに生成                                                        |
+| アクティブなセッション   | 移行できない                                                        | Better Auth からは読み取れない     | 全員が一度ログイン                                                |
+| メタデータとロール       | CLI と Backend API のエクスポートのみ                               | コールバックで追加したもの         | 追加フィールド、または管理プラグインの `role`                     |
+| 組織                     | Backend API。ユーザーのエクスポートには含まれない                   | 組み込みなし                       | 組織プラグインのテーブル                                          |
+
+このうち 3 つの行は、ほかの計画を立てる前に押さえておくべきです。
+
+**セッションは引き継がれません。** Better Auth は独自の名前で独自の Cookie を読み取るので、Clerk や Auth.js のセッションを持つブラウザーは、Better Auth から見るとログアウトした状態です。Better Auth の Clerk ガイドは「この移行により、すべてのアクティブなセッションが無効になります」と明言しています。リスクに見合うような巧妙な回避策はありません。全員にもう一度ログインしてもらうことは移行のコストと割り切り、その 1 回のログインが最初からうまくいくようにすることに力を注いでください。
+
+**パスワードが引き継がれるのは、ハッシュが引き継がれた場合だけです。** ハッシュが届き、Better Auth がそれを検証できれば、移行に気づく人はいません。そうでなければ、パスワードを使うユーザー全員がリセットしなければならず、その一部は面倒がってそのまま去っていきます。
+
+**Clerk のバックアップコードは引き継がれません。** Clerk のエクスポートのドキュメントには「バックアップコードはどのエクスポートにも含まれません」とあります。バックアップコードに頼っているユーザーには新しいセットが必要で、そのことを本人に伝えなければなりません。
+
+## スクリプトを書く前に切り替えを計画する
+
+スクリプトは簡単な部分です。認証の移行でうまくいかないのは、その前後の出来事の順序です。ほとんどの SaaS プロダクトで通用する計画は次のとおりです。
+
+1. **古いプロバイダーと並べて Better Auth をインストールする。** テーブルを自分のデータベースに作り、必要なプラグインを入れますが、ユーザーにはまだ何も公開しません。
+2. **インポートスクリプトを書き**、本番データのコピーに対して、問題なく最後まで通るまで何度でも実行します。
+3. **切り替えをリハーサルする。** そのコピーを使ったステージング環境で、ログイン画面を切り替え、対応しているすべての方法でログインし、インポートにかかる時間を計ります。
+4. **告知する。** 数日前にメールで、全員にもう一度ログインしてもらうこと、二段階認証を使っているユーザーは認証アプリを確認し、切り替え後に新しいバックアップコードを保存してほしいことを伝えておけば、サポートへの問い合わせが急増することもなく済みます。
+5. **凍結してインポートする。** 古いプロバイダーで新規登録とプロフィールの変更を一時的に止め、最後のエクスポートを取得してインポートを実行し、後述の検証を行います。
+6. **切り替える。** Better Auth からセッションを読み取るバージョンのアプリをデプロイします。
+7. **ロールバック期間を確保する。** 古いプロバイダーは、キーも含めて数日間は設定したままにしておきます。きれいにロールバックできるのは新しいユーザーが Better Auth で登録し始める前だけなので、どれだけ待つか、何が起きたらロールバックするかを事前に決めておいてください。
+
+Clerk の Dashboard のエクスポートにはパスワードダイジェストが含まれ、Auth.js ならハッシュはすでに自分のデータベースにあるので、より時間のかかる「トリクル」方式が必要になることはまれです。これは、各ユーザーの最初のログインを古いプロバイダーが検証し、その時点でユーザーを移す方式です。トリクル方式では 2 つの認証システムを何か月も動かし続けることになりますが、一度に切り替えるなら、両方を動かしておくのは数日で済みます。
+
+## 古いプロバイダーと並べて Better Auth をセットアップする
+
+Better Auth をインストールし、使っている ORM のデータベースアダプターを設定して、CLI でスキーマを生成します。Better Auth の Clerk ガイドでは、カスタムアダプターには `npx auth generate`、組み込みのアダプターには `npx auth migrate` を実行しています。そのうえで、インポートの前提になる 3 つのことを決めます。
+
+**古いユーザー ID を保持する。** 自分のテーブルには、ほぼ確実に古いプロバイダーのユーザー ID が保存されています。`orders.userId`、`projects.ownerId`、`clerkUserId` カラムといったものです。移行したユーザーに新しい ID が付けば、そうした参照はすべて壊れます。Better Auth の Clerk スクリプトは、元の ID と `forceAllowId: true` を使って各ユーザーを作成します。これは、自分で生成していない ID を受け入れるようアダプターに指示するものです。新しいユーザーには、自分の ID ジェネレーターで生成した ID が付きます。saasyland.com は UUIDv7 の ID を生成しています。
+
+```ts title="src/integrations/better-auth/auth.server.ts"
+    database: { generateId: () => uuidv7(), joins: true },
+```
+
+移行したユーザーは `user_…` のような Clerk の ID のまま新しいユーザーと並びますが、どちらも同じカラムに入った単なるテキストです。見た目をそろえようとはしないでください。そうしても得をするものは何もありません。
+
+**移行するデータに必要なプラグインをインストールする。** インポートスクリプトには、書き込むデータを持つすべてのプラグインのテーブルとフィールドが必要です。認証アプリのシークレットには `twoFactor`、ロールと利用停止には `admin`、使っていたなら `username` と `phoneNumber`、組織には組織プラグインです。Better Auth の Clerk スクリプトは `auth.$context` を読み取ってこれらのどれが有効かを確認し、有効でないもののフィールドはスキップするので、プラグインが欠けているとエラーにならずにデータが黙って失われます。先にインストールしておいてください。
+
+**ユーザーが使っているログイン方法を有効にする。** 正しいハッシュ検証を設定したメールとパスワード、クライアント ID とシークレットを設定した各ソーシャルプロバイダー、そしてメールプロバイダー経由で送るメールアドレスの確認とパスワードリセットのメールです。Better Auth は自分からは何も送りません。リセットと確認のメールは自分で書く関数で、翻訳もそこで行います。
+
+## Clerk からの移行
+
+### 2 回エクスポートする：Dashboard のファイルと API
+
+Clerk はデータを取り出す方法を 3 つ用意しており、そのうち 2 つが必要です。インスタンスの Settings の User exports セクションにある **Dashboard のエクスポート**は CSV で、パスワードダイジェストと、3 つの中でこれだけが TOTP シークレットを含みます。メタデータは含まれません。**CLI**（`clerk migrate export clerk`）と **Backend API** は、public、private、unsafe のメタデータと利用停止の情報を含みますが、「Backend API がパスワードダイジェストを返さないため、パスワードダイジェストを含めることはできません」。
+
+そのため、インポートでは両方を読み取ります。認証情報と 2 つ目の認証要素には CSV を、それ以外のすべてには API を使います。Better Auth の公式スクリプトはまさにそうしています。CSV を解析し、API から 500 人ずつページングして取得し、両者をユーザー ID で突き合わせます。エクスポートを開始またはダウンロードする前の 10 分以内に本人確認をしていない場合、Clerk は再度の本人確認を求めるので、エクスポートを実行する人はキーボードの前にいる必要があります。
+
+組織は、ユーザーの CSV にもユーザーの一覧にも含まれません。Backend API から、メンバーシップとともに別途読み取ってください。
+
+### フィールドを対応付ける
+
+公式スクリプトの対応関係と、各フィールドの移行先です。
+
+| Clerk のフィールド                       | Better Auth                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `id`                                     | `forceAllowId` で作成した `user.id`                                            |
+| `primary_email_address`                  | `user.email`                                                                   |
+| 空でない `verified_email_addresses`      | true に設定した `user.emailVerified`                                           |
+| 名と姓                                   | `user.name`                                                                    |
+| `image_url`                              | `user.image`                                                                   |
+| `password_digest`                        | `providerId` が `credential` のアカウントの `account.password`                 |
+| `external_accounts`                      | それぞれ 1 つの `account` 行。プロバイダーとプロバイダーのユーザー ID 付き     |
+| `totp_secret`                            | 自分のシークレットで暗号化した `twoFactor` 行と、設定済みの `twoFactorEnabled` |
+| `banned` と `lockout_expires_in_seconds` | 管理プラグインの `banned` と `banExpires`                                      |
+| `username`、電話番号                     | ユーザー名プラグインと電話番号プラグインのフィールド                           |
+
+スクリプトの細部のうち 2 つは、自分で書く場合でも真似する価値があります。1 つは、タイムスタンプを慎重に変換し、値が無効だったり 2000年から2100年の範囲外だったりすると現在の日付で代用することです。壊れた日付が 1 つあるだけで 50,000 人のインポートが止まってはいけないからです。もう 1 つは、ユーザーの作成に失敗するとそのユーザーを ID で検索して処理を続けることで、これにより、途中で失敗したあとにスクリプトを再実行しても安全になります。自分のスクリプトも同じように冪等にしてください。リハーサルで何度も実行し、本番では、まだ何かが変わっていたかもしれない凍結のあとに 1 回実行することになるからです。
+
+### パスワード：bcrypt を検証し、そのうえで bcrypt から離れる
+
+Better Auth のガイドは、決定的な事実を 1 つの注記で示しています。「Clerk はパスワードのハッシュ化に bcrypt を使いますが、Better Auth はデフォルトで `scrypt` を使います」。ダイジェストをそのままインポートすると、Better Auth は間違ったアルゴリズムで照合するため、そのすべてを拒否します。
+
+ガイドが示す解決策は、全員について Better Auth を bcrypt に切り替えることです。これでも動きますが、今後ハッシュ化するパスワードもすべて bcrypt になります。よりすっきりした方法は、両方を検証し、新しいパスワードは Better Auth のデフォルトでハッシュ化することです。bcrypt のハッシュは `$2a$`、`$2b$`、`$2y$` のいずれかの接頭辞で見分けられます。
+
+```ts
+import { betterAuth } from "better-auth"
+import { hashPassword, verifyPassword } from "better-auth/crypto"
+import bcrypt from "bcryptjs"
+
+const BCRYPT_HASH = /^\$2[aby]\$/
+
+export const auth = betterAuth({
+  emailAndPassword: {
+    enabled: true,
+    password: {
+      hash: hashPassword,
+      verify: ({ hash, password }) => (BCRYPT_HASH.test(hash) ? bcrypt.compare(password, hash) : verifyPassword({ hash, password })),
+    },
+  },
+})
+```
+
+bcrypt を完全にやめるには、平文のパスワードが一時的に手元にある、次回のログイン成功時に再ハッシュします。メールでのログインのパスに after フックを設定すれば、認証情報のアカウントを見つけて、bcrypt のハッシュを新しいハッシュに置き換えられます。
+
+```ts
+import { createAuthMiddleware } from "better-auth/api"
+
+const rehashOnSignIn = createAuthMiddleware(async (ctx) => {
+  const signedIn = ctx.context.newSession
+  if (ctx.path !== "/sign-in/email" || !signedIn) {
+    return
+  }
+  const accounts = await ctx.context.internalAdapter.findAccounts(signedIn.user.id)
+  const credential = accounts.find(({ providerId }) => providerId === "credential")
+  if (credential?.password && BCRYPT_HASH.test(credential.password)) {
+    await ctx.context.internalAdapter.updatePassword(signedIn.user.id, await ctx.context.password.hash(ctx.body.password))
+  }
+})
+```
+
+`hooks: { after: rehashOnSignIn }` として登録し、使っている Better Auth のバージョンで動作を確認して、両方の分岐をテストしてください。数か月経っても bcrypt のハッシュが残っているのは、一度も戻ってこなかったユーザーです。
+
+**まずハッシャーのカラムを確認する。** Clerk の CSV には、ダイジェストの横に `password_hasher` カラムがあります。Clerk はユーザーを取り込むときに複数のハッシュ形式を受け付け、ドキュメントにはハッシュを bcrypt にアップグレードする場合があると書かれているので、かつてほかの場所からユーザーを取り込んだインスタンスには、複数の形式が混在していることがあります。`verify` を書く前にこのカラムの値を数え、見つかったすべての形式に対応するか、どのユーザーにリセットをお願いするかを事前に決めておいてください。
+
+**Cloudflare Workers では、** ネイティブの Node.js モジュールが動かないため、`bcryptjs` のような純粋な JavaScript の実装を使い、CPU の上限に注意してください。Cloudflare の上限のページによれば、CPU 時間は Free プランでは HTTP リクエストあたり 10 ms、Paid プランではデフォルトで 30 秒で、最大 5 分まで設定できます。一般的なコストでの bcrypt の照合は JavaScript では数十ミリ秒かかるため、Free プランではログインが CPU 上限のエラーで失敗することがあります。上限に収めるためにコストを下げるのはやめてください。上限が足りるプランで認証を動かし、前述の再ハッシュによって、時間をかけてユーザーを Better Auth のデフォルトに移していきます。
+
+### ソーシャルアカウントとコールバック URL
+
+Clerk の `external_accounts` の各エントリーは `account` 行になります。Clerk の `oauth_` 接頭辞を除いたプロバイダー名が `providerId` に、プロバイダー自身のユーザー ID が `accountId` になります。移行したユーザーが切り替え後に GitHub でログインすると、Better Auth はこの組み合わせでアカウントを見つけ、新しいユーザーを作るのではなく、既存のユーザーとしてログインさせます。
+
+これが機能するのは、OAuth アプリが同じ場合だけです。本番環境では Clerk に自分のクライアント ID とシークレットを渡していたはずなので、同じものを Better Auth に渡し、各プロバイダーのアプリに、Clerk のコールバック URL と並べて Better Auth のコールバック URL を追加します。saasyland.com では、そのパスは <RepositoryFact name="oauthCallbackPath" /> です。Clerk のコールバックを削除するのは、ロールバック期間が終わってからにしてください。Clerk のインスタンスが本番環境で Clerk の共有の開発用認証情報を使っていた場合（本来そうすべきではありません）、プロバイダーのユーザー ID は Clerk のアプリに属しているため、そうしたユーザーには一度メールでログインして、プロバイダーを連携し直してもらう必要があります。
+
+OAuth のアクセストークンとリフレッシュトークンは、プロダクトがユーザーに代わってプロバイダーの API を呼び出すのでない限り不要です。ほとんどのプロダクトはソーシャルログインをログインにしか使わず、次回のログインで新しいトークンが書き込まれます。
+
+### 二段階認証とバックアップコード
+
+`twoFactor` プラグインをインストールしておくと、スクリプトは TOTP シークレットを持つすべてのユーザーについて `twoFactor` 行を書き込み、Better Auth のシークレットでシークレットを暗号化したうえで、Base32 であることを示す印を付けます。スクリプトにあるとおり、「Clerk は Base32 のシークレットをエクスポートするので、デコードするよう印を付ける」必要があるからです。さらに `twoFactorEnabled` も設定するので、そうしたユーザーは最初のログインでコードを求められ、認証アプリは新しい QR コードなしでそのまま使えます。
+
+バックアップコードは例外です。スクリプトはユーザーごとに新しいコードを 10 個生成して暗号化して保存しますが、ユーザーはそれを一度も目にしていません。切り替えのあと、二段階認証を使っているユーザーに、新しいバックアップコードを表示して保存するよう一度だけ促し、告知メールでもそのことに触れてください。saasyland.com では、二段階認証の設定画面で求めに応じてコードを表示します。その流れは[二段階認証のドキュメント](/docs/features/two-factor)で説明しています。
+
+### メタデータ、ロール、そして削除できる Webhook
+
+Clerk のアプリは、たいてい独自のデータを 2 か所に置いています。ユーザーのメタデータと、`user.created` と `user.updated` の Webhook で最新に保たれる、自分のデータベース内の各ユーザーのコピーです。
+
+**メタデータ。** 使っているものは本物のカラムに移します。`publicMetadata` にあるロールは、管理プラグインの `role` か、ユーザーに宣言する追加フィールドにします。そうすれば型が付き、クエリでき、Better Auth のセッションからも見えるようになります。課金サービスの顧客 ID のように、実際にはアプリケーションのデータであるプライベートメタデータは、自分のテーブルに置くべきです。
+
+**同期用の Webhook。** ユーザーテーブルが自分のデータベースに入れば、コピーは不要になります。コピーが持っているカラムを追加フィールドとして Better Auth の `user` テーブルにまとめ、外部キーの参照先を `user.id` に変えて、切り替えのあとに Webhook のエンドポイントを署名シークレットとともに削除します。デフォルトのプロジェクトの作成やウェルカムメールの送信など、新規登録時に Webhook が行っていた処理は、ユーザー作成時の Better Auth のデータベースフックに移します。
+
+### 組織
+
+Better Auth のガイドは、「組織の移行方法は現在示していない」と正直に認め、「追加の手順と組織プラグインを使えば可能なはず」だとしています。手順は次のとおりです。
+
+1. 組織プラグインをインストールし、そのテーブル（組織、メンバー、招待）を生成します。
+2. Clerk の Backend API からすべての組織を、メンバーシップと保留中の招待とともに読み取ります。
+3. ユーザーのときと同じように各組織を Clerk の ID で作成し、テナント単位のテーブルの外部キーを保ちます。
+4. ロールを対応付けます。Clerk のデフォルトのロールは admin と member で、プラグインのロールは owner、admin、member です。各組織のメンバーの 1 人、たとえば組織を作成したメンバーや最も古くからの管理者をオーナーにし、残りは 1 対 1 で対応付けます。Clerk のカスタムロールは、プラグインのアクセス制御のカスタムロールになります。
+5. 保留中の招待を作り直すか、失効させて管理者に招待し直してもらいます。Clerk の招待リンクは Better Auth では機能しません。
+
+アプリが Clerk で検証済みドメインやエンタープライズ SSO を使っているなら、それは別のプロジェクトとして扱ってください。Better Auth には SSO プラグインがありますが、顧客ごとのアイデンティティプロバイダーに新しいコールバックを登録してもらう必要があります。
+
+### コンポーネントとミドルウェアを置き換える
+
+Clerk からの移行で実際に作業の大半が集まるのはここで、その量は Better Auth よりもフレームワークに左右されます。
+
+**画面。** すべての `<SignIn />`、`<SignUp />`、`<UserProfile />`、`<OrganizationSwitcher />` は、Better Auth のクライアントを呼び出す自分のページやコンポーネントになります。`authClient.signIn.email`、`authClient.signIn.social`、`authClient.twoFactor.verifyTotp` などです。何時間ではなく何週間もかかる部分なので、切り替えの前に、フラグの裏側やステージング環境で作っておいてください。
+
+**サーバー側のチェック。** Clerk の `auth()` は `auth.api.getSession({ headers })` になります。TanStack Start では、Clerk は `src/start.ts` で `clerkMiddleware()` をリクエストミドルウェアとして登録します。Better Auth では、そのハンドラーをキャッチオールの API ルートにマウントし、必要な場所でセッションを読み取ります。saasyland.com では、そのルートはこのファイルがすべてです。
+
+```ts title="src/routes/api/auth.$.ts"
+import { createFileRoute } from "@tanstack/react-router"
+
+import { auth } from "~/src/integrations/better-auth/auth.server"
+
+export const Route = createFileRoute("/api/auth/$")({
+  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
+})
+```
+
+そして、ログイン済みのユーザーを必要とするすべてのサーバー関数は、ハンドラーが始まる前にセッションを読み取って権限を確認するミドルウェアを実行します。
+
+```ts title="src/integrations/better-auth/auth.middleware.ts"
+export const authorized = (permission?: Permission) =>
+  createMiddleware({ type: "function" })
+    .middleware([withRequest])
+    .server(async ({ next }) => {
+      const session = await getRequestSession(getRequest())
+      if (!session) {
+        throw new AppError(ERROR_CODES.UNAUTHORIZED)
+      }
+      if (permission && !hasPermission({ permission, role: session.user.role })) {
+        throw new AppError(ERROR_CODES.FORBIDDEN)
+      }
+      return next({ context: { auth: session } })
+    })
+```
+
+ログアウトした訪問者をリダイレクトするルートガードは、訪問者のための便宜にすぎません。データを守るのは、サーバー関数の中のチェックです。この仕組みは[サーバー関数のガイド](/docs/guides/server-functions)で、権限の宣言方法は[ロールと権限のガイド](/docs/guides/roles-and-permissions)で説明しています。
+
+**Cookie。** Better Auth はフレームワークを通じて Cookie を設定し、TanStack Start ではそのために `tanstackStartCookies()` プラグインが必要です。Better Auth の TanStack Start ガイドは「これが配列の最後のプラグインになるようにしてください」と述べており、saasyland.com の設定もこのプラグインで終わっています。Next.js では、対応するプラグインは `nextCookies()` です。
+
+**Clerk の削除**は、ロールバック期間が終わってから行います。パッケージ、プロバイダーコンポーネント、環境変数、Webhook のすべてです。
+
+## Auth.js からの移行
+
+Auth.js はもともと自分のデータベースにデータを置いているので、この移行はデータの面では小さく、コードの面では Clerk の場合と同程度です。
+
+### テーブルを対応付ける
+
+Better Auth の Auth.js ガイドは 4 つのモデルを対応付けています。その表を要約すると次のとおりです。
+
+| Auth.js             | Better Auth    | 変わる点                                                                                                                      |
+| ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `User`              | `user`         | `emailVerified` が日付からブール値になり、`name`、`email`、`emailVerified` が必須になり、タイムスタンプが追加される           |
+| `Session`           | `session`      | `sessionToken` が `token` に、`expires` が `expiresAt` になり、IP アドレス、ユーザーエージェント、タイムスタンプが追加される  |
+| `Account`           | `account`      | `provider` が `providerId` に、`providerAccountId` が `accountId` になり、カラム名がキャメルケースになり、`type` が削除される |
+| `VerificationToken` | `verification` | 複合キーが単一の `id` になり、`token` が `value` に、`expires` が `expiresAt` になる                                          |
+
+実際には、既存のテーブルの名前をその場で変えるのではなく、古いテーブルの横に Better Auth のテーブルを作り、SQL かスクリプトでコピーします。コピーは再実行でき、古いテーブルはロールバックの手段になるからです。つまずきやすい点が 3 つあります。
+
+- **`emailVerified`** は、古い日付が null でなければ true になります。Better Auth は名前を必須とするので、名前が null のユーザーには、メールアドレスの `@` より前の部分などの値が必要です。
+- **トークンの有効期限。** Auth.js は `expires_at` を秒単位で保存しますが、Better Auth の `accessTokenExpiresAt` は日付です。Clerk の場合と同じく、プロバイダーの API を呼び出さないならトークンは省いてかまいません。
+- **セッション。** データベースセッションを使っている場合、ガイドにはテーブルを移行する必要があるとあり、実際に移行できます。それでも、誰もログインした状態にはなりません。Better Auth は独自の Cookie を探しますが、それを持っているブラウザーはまだないからです。セッションのコピーが報われるのは、古い Cookie を読み取るコードも書く場合だけで、その手間に見合うことはめったにありません。JWT セッションなら、コピーするものは何もありません。
+
+### Credentials にはアカウントの行が必要
+
+Credentials プロバイダーを使っていた場合、Auth.js はパスワードを保存していません。保存していたのは自分のコードで、カラムもアルゴリズムも自分で選んだものです。Better Auth は、`providerId` が `credential` で、`accountId` にユーザーの ID が入った `account` 行にハッシュを置きます。ガイドは「このレコードがないと、パスワードによるログインは失敗します」と警告しています。電話番号プラグインについても同じです。
+
+そのため、パスワードを持つすべてのユーザーについて既存のハッシュを入れたこの行を挿入し、上の bcrypt の例のように、使っているアルゴリズムに合わせて `password.verify` を設定します。argon2 や scrypt でハッシュ化していた場合も同じパターンです。接頭辞で形式を判別し、対応するライブラリで検証し、ログイン時に再ハッシュします。
+
+### コールバックはフィールド、フック、プラグインになる
+
+Auth.js のアプリは、ロジックをコールバックに置いています。そのそれぞれに、Better Auth での置き場所があります。
+
+- **ロールやプランを追加する `jwt` と `session` のコールバック**は、ユーザーの追加フィールドか、Better Auth がセッションとともに返す管理プラグインの `role` になります。リクエストごとに計算する値は `customSession` プラグインに置きます。
+- **一部のメールアドレスだけを許可する `signIn` コールバック**は、新規登録の前に実行されるフックか、ユーザーが作成される前のデータベースフックになります。
+- **`createUser` などの `events`** は、データベースフックになります。
+- **ミドルウェアの `authorized` コールバック**は、データを読み取る場所でのチェックになります。Better Auth のガイドは、プロキシやレイアウトではなく「各ページやルートで」認証を確認するよう勧めており、「Proxy（Middleware）は、時間のかかるデータ取得のためのものではありません」という Next.js 自身の助言を引用しています。
+
+### クライアントとサーバーの API
+
+ガイドによる、日常的に使う呼び出しの対応表です。
+
+| Auth.js                   | Better Auth                                         |
+| ------------------------- | --------------------------------------------------- |
+| `signIn("github")`        | `authClient.signIn.social({ provider: "github" })`  |
+| `signOut()`               | `authClient.signOut()`                              |
+| `useSession()`            | `authClient.useSession()`                           |
+| サーバー上の `auth()`     | `auth.api.getSession({ headers })`                  |
+| `/api/auth/[...nextauth]` | `toNextJsHandler(auth)` を使う `/api/auth/[...all]` |
+
+`useSession()` は `data`、`status`、`update` の代わりに `data`、`error`、`isPending`、`isRefetching`、`refetch` を返すので、`status === "loading"` で分岐しているコンポーネントにはすべて小さな修正が必要です。始める前にそれぞれの呼び出しを検索して数えてください。その数がそのまま見積もりになります。
+
+## 実行し、うまくいったことを確かめる
+
+### インポートスクリプト
+
+どちらのプロバイダーから離れる場合でも、スクリプトの形は同じです。
+
+1. 移行元を読み取る。Clerk なら CSV と API、Auth.js なら古いテーブル。
+2. 各ユーザーについて、元の ID でユーザーを作成し、続いて認証情報のアカウント、ソーシャルアカウント、二段階認証の行、プラグインのフィールドを作成する。存在しないものはそれぞれスキップする。
+3. インポートできなかったユーザーを理由とともにすべてログに記録し、処理を続ける。
+4. 再実行しても安全にする。挿入の前に検索するか、upsert を使う。
+5. 最後に件数を出力する。
+
+Better Auth の Clerk スクリプトは `ctx.adapter` を通じて書き込むので、どのアダプターでも動き、ガイドでは `bun run scripts/migrate-clerk.ts` で実行しています。その警告は、そのままチェックリストとして使えます。「まず開発環境で移行をテストする」こと、移行を監視すること、データを検証すること、そして「移行が完了するまで Clerk をインストールして設定したままにしておく」ことです。
+
+### 切り替える前に検証する
+
+エラーが出なかったことでインポートの成否を判断しないでください。数を比べ、実際にログインします。
+
+- **件数。** 移行元のユーザー数と `user` の行数。パスワードダイジェストを持つユーザー数と、`providerId` が `credential` の `account` 行の数。プロバイダーごとの外部アカウント数と、プロバイダーごとの `account` 行の数。TOTP シークレットを持つユーザー数と `twoFactor` 行の数。組織を移行したなら、組織とメンバーの数。
+- **参照。** ユーザー ID を持っていた自分のテーブルの外部キーが、どれも `user` の行を見つけられること。テーブルごとに 1 つのクエリで確認できます。
+- **方法ごとに 1 回のログイン。** パスワードを使うユーザー、各ソーシャルプロバイダーのユーザー、二段階認証を使うユーザー、メールアドレスが未確認のユーザー、利用停止中のユーザー。まさにこのために、本番環境にテスト用のアカウントをいくつか用意しておきます。
+- **メール。** パスワードリセットと確認のメールが届き、そのリンクが機能すること。対応しているすべての言語で確認します。
+- **自分のフロー。** 新規登録、購入、カスタマーポータルを開く、チームメイトを招待するなど、ログイン直後にプロダクトで行うことすべて。
+
+これらのフローの E2E テストがあるなら、リハーサルのインポート後にステージング環境に対して実行してください。saasyland.com は、すべてのユーザーと管理者のフローを、それを実行する Playwright のテストとともに一覧にしています。そのおかげで、こうした変更をうまくいくよう祈るのではなく、確かめられるようになっています。
+
+### 最初の 1 週間を見守る
+
+切り替えのあとは、方法ごとのログイン失敗、パスワードリセットの要求、サポートへの問い合わせを監視します。パスワードでのログイン失敗が急増したら、対応していないハッシュ形式があるということです。見覚えのあるメールアドレスでの新規アカウントが急増したら、ソーシャルアカウントが一致しなかったということで、たいていは OAuth アプリが異なることが原因です。どちらも古いデータが手元にあるうちなら修正でき、それこそがロールバック期間を設ける理由です。
+
+## TanStack Start と Cloudflare Workers の場合
+
+saasyland.com は D1 を使って Cloudflare Worker 上で Better Auth を動かしているので、その構成に特に当てはまることをまとめます。
+
+- **データベースアダプター。** D1 上の SQLite で Drizzle アダプターを使っています。Better Auth のテーブルは、ほかのすべてと同じスキーマにある普通の Drizzle テーブルで、だからこそ管理画面はユーザーを注文やライセンスと結合できます。
+
+```ts title="src/integrations/better-auth/auth.server.ts"
+  database: drizzleAdapter(db, { provider: "sqlite", schema }),
+```
+
+- **インポートは Worker の外で実行する。** 何万人ものユーザーをループする移行スクリプトは、リクエストの中ではなく、データベースに対して実行するスクリプトとして動かすべきです。D1 なら、エクスポートしたコピーに対してローカルで実行してから結果を Wrangler で適用するか、インポートを SQL のバッチとして書きます。
+- **CPU 時間。** Workers 上の認証で重いのはハッシュ化です。前述の bcrypt についての注意が当てはまり、Better Auth のデフォルトのハッシュ化にも同じことが言えます。切り替えの後ではなく前に、自分のプランでログインを計測してください。
+- **レート制限。** Better Auth のレートリミッターにはストレージが必要です。Better Auth の Cloudflare ガイドは、KV が「`secondaryStorage` の契約を満たせない」ため、Workers KV を `secondaryStorage` として使わないよう警告しています。saasyland.com はカウンターを D1 に保存しています。切り替え後の最初の 1 時間は、全ユーザーが一斉にログインしてくる洪水のように見えるはずなので、制限がそれを受け止められるようにしておいてください。
+
+[Better Auth のインテグレーションのページ](/docs/integrations/better-auth)で設定全体を順に説明しており、[認証](/docs/features/authentication)、[OAuth](/docs/features/oauth)、[セッション](/docs/features/sessions)のページで各部分を説明しています。スタックの残りも同時に Workers に移すなら、[D1、KV、R2 を使って Cloudflare Workers で本番の SaaS を動かす](/blog/saas-on-cloudflare-workers-d1-kv-r2)ためのガイドで、認証以外の部分を扱っています。
+
+## 移行後に引き受けること
+
+ホスト型のプロバイダーを離れると、その仕事が自分に移ってきます。あとで気づくより、いまのうちに挙げておくほうがよいでしょう。
+
+- **すべての画面とすべてのメール。** ログイン、新規登録、パスワードリセット、メールアドレスの確認、二段階認証の設定と入力、バックアップコード、アカウントの削除、そしてその裏にあるメールを、販売しているすべての言語で用意します。saasyland.com はそのすべてを作って <RepositoryFact name="languages" /> 言語に翻訳しており、それは作業のかなりの部分を占めました。
+- **不正利用への対策。** Clerk はすべてのプランにブルートフォース攻撃とボットへの対策を含めています。Better Auth では自分でレート制限を設定し、必要ならキャプチャのプラグインや流出パスワードとの照合を追加します。私たちは、新しいパスワードを設定するすべてのパスで Better Auth の `haveIBeenPwned` プラグインを実行しています。
+- **アップグレード。** プラグインに手を入れる Better Auth のリリースを読み、テストし、出荷するのは自分です。バージョンを固定し、変更履歴を読み、上のフローのテストを維持してください。
+- **組織と SSO。** 企業に販売するなら、データモデルはプラグインに付いてくるものの、組織の画面、招待、SSO のオンボーディングは自分で作ることになります。
+
+その代わりに、ユーザーテーブルを自分のデータベースに置け、どんな規模でもユーザー単位の料金はかからず、ログインの動作は読めるコードになります。このトレードオフこそが私たちが Better Auth を使っている理由で、[比較記事](/blog/better-auth-vs-clerk-vs-authjs)では、ユーザーが 10,000 人、100,000 人、1,000,000 人のときの金額を示しています。
+
+## コピーして使えるチェックリスト
+
+- 決める：一度に切り替えるか、トリクル方式か（ほぼ常に一度の切り替え）。
+- Better Auth と、インポートするデータを持つすべてのプラグインをインストールし、テーブルを生成する。
+- `forceAllowId` で元のユーザー ID と組織 ID を保持する。
+- Clerk：パスワードと TOTP には Dashboard のエクスポートを、メタデータと外部アカウントには API か CLI のエクスポートを使う。
+- パスワードハッシュの形式を数え、それぞれに対応する `verify` を設定し、ログイン時に再ハッシュする。
+- 同じクライアント ID のまま、各 OAuth アプリに Better Auth のコールバック URL を登録する。
+- ロールとメタデータを本物のフィールドに対応付け、組織があれば移行する。
+- すべての画面とメールを作り、翻訳する。
+- 本番環境のコピーでリハーサルし、時間を計り、件数が一致するまで修正する。
+- ユーザーにメールで知らせる：もう一度のログインと、新しいバックアップコード。
+- 凍結し、インポートし、件数と参照を検証し、すべての方法でログインする。
+- 切り替え、方法ごとの失敗を監視し、ロールバック期間のあいだは古いプロバイダーを残しておく。
+- 古いパッケージ、キー、Webhook を削除する。
+
+## 関連記事
+
+<Cards>
+
+<Card title="Better Auth vs Clerk vs Auth.js：2026年の比較" href="/blog/better-auth-vs-clerk-vs-authjs">
+  このガイドの前にする判断：大規模になったときのそれぞれのコスト、ユーザーテーブルを持つのは誰か、そして Clerk
+  がいまでも正しい選択になる場合。
+</Card>
+
+<Card title="Cloudflare WorkersとD1、KV、R2で動くSaaS" href="/blog/saas-on-cloudflare-workers-d1-kv-r2">
+  ここで Better Auth が動いているスタックの残りの部分と、それを形作る上限。
+</Card>
+
+<Card title="TanStack Start vs Next.js：2026年のSaaS開発" href="/blog/tanstack-start-vs-nextjs-for-saas">
+  両フレームワークで、サーバー関数とミドルウェアがセキュリティの境界をどこに置くか。
+</Card>
+
+</Cards>
+
+<Callout title="Better Auth を組み込んだ状態から始める">
+
+saasyland.com の Better Auth のセットアップは、すべて MIT ライセンスで公開されています。メールとパスワード、GitHub と Google、バックアップコード付きの二段階認証、ロール、利用停止、そして翻訳済みの画面です。SaaSy Land の CLI は、このセットアップを備えた、あるいはお望みならログインなしの新しい TanStack Start プロジェクトを、Cloudflare Workers 向けか自分のサーバー向けに、Drizzle か Prisma で、Polar、Stripe、または課金なしで、私たちのフレームワークを下に一切挟まないプレーンなコードとしてリポジトリに書き出します。[コンフィギュレーター](/#cli)でオプションを選び、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものとまだ使えないものが示されています。
+
+</Callout>
+
+## よくある質問
+
+<PostFaq entries={frontmatter.faq} />
+
+### 出典
+
+- Better Auth：[Clerk から Better Auth への移行](https://better-auth.com/docs/guides/clerk-migration-guide)、[Auth.js から Better Auth への移行](https://better-auth.com/docs/guides/next-auth-migration-guide)、[TanStack Start とのインテグレーション](https://better-auth.com/docs/integrations/tanstack)、[Cloudflare ガイド](https://better-auth.com/docs/guides/cloudflare)、[組織プラグイン](https://better-auth.com/docs/plugins/organization)、[二段階認証プラグイン](https://better-auth.com/docs/plugins/2fa)、[セッション管理](https://better-auth.com/docs/concepts/session-management)、[Auth.js が Better Auth に加わったことの発表](https://better-auth.com/blog/authjs-joins-better-auth)（2025年9月22日）
+- Clerk：[Clerk からのユーザーのエクスポート](https://clerk.com/docs/guides/development/migrating/export-from-clerk)、[TanStack Start のクイックスタート](https://clerk.com/docs/tanstack-react-start/getting-started/quickstart)
+- Auth.js：[Better Auth への移行](https://authjs.dev/getting-started/migrate-to-better-auth)、[メンテナーによるディスカッション](https://github.com/nextauthjs/next-auth/discussions/13252)
+- Cloudflare：[Workers の上限](https://developers.cloudflare.com/workers/platform/limits/)
+- npm（2026年12月4日に確認）：[better-auth](https://www.npmjs.com/package/better-auth) 1.7.29（1.8.0 がベータ版）、[next-auth](https://www.npmjs.com/package/next-auth) 4.24.15 と 5.0.0-beta.32、[@clerk/tanstack-react-start](https://www.npmjs.com/package/@clerk/tanstack-react-start) 1.7.26、[bcryptjs](https://www.npmjs.com/package/bcryptjs) 3.0.3
+- SaaSy Land：[公開リポジトリ](https://github.com/saasyland/saasyland.com)の `src/integrations/better-auth/auth.server.ts`、`src/integrations/better-auth/auth.middleware.ts`、`src/routes/api/auth.$.ts`、そして [Better Auth のインテグレーション](/docs/integrations/better-auth)のページ
+
+_執筆者は、saasyland.com を Better Auth で運営している Piotr J. Borowiecki です。各ベンダーのドキュメントは 2026年12月4日に読んだもので、頻繁に変わります。特に Better Auth のバージョンごとのガイドはそうです。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

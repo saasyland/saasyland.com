@@ -106,6 +106,10 @@ Die Kursseiten werden bei jedem Request aus D1 gelesen und nicht vorgerendert, d
 
 Jedes `<lastmod>` ist der Tag des jüngsten `updatedAt`, das für den Inhalt der Seite gespeichert ist: bei einer Lektion ihre Zeile und die ihres Videos, bei einem Kurs seine Zeile, seine Kapitel und seine veröffentlichten Lektionen mit ihren Videos, beim Katalog der zuletzt geänderte Kurs. Eine Änderung im Admin erreicht die Sitemap daher mit dem nächsten Request. Die Antwort ist `application/xml` mit `Cache-Control: public, max-age=3600`, und `HEAD` erhält nur die Header. Solange kein Kurs veröffentlicht ist, ist die Sitemap leer, und `/courses` trägt `noindex`.
 
+### IndexNow [#indexnow]
+
+Eine Textdatei in `public/`, die nach dem IndexNow-Schlüssel der Website benannt ist, enthält diesen Schlüssel, wie [IndexNow](https://www.indexnow.org/documentation) es verlangt. So lassen sich die URLs eines Deployments auf einmal an Bing, Yandex und die anderen Suchmaschinen melden, die IndexNow lesen. Der Schlüssel ist bewusst öffentlich: Er belegt nur, dass eine Meldung vom Inhaber der Domain kommt.
+
 ## Was ein Crawler lädt
 
 Der Googlebot rendert die Seiten, die er crawlt, und jedes Skript, das eine Seite lädt, ist eine weitere Crawling-Anfrage: In der Search Console waren 92 % der Anfragen des Googlebots an saasyland.com JavaScript-Dateien. Erkennt `isbot` im User-Agent des Browsers einen Crawler, lädt der Header seine Seiten erst nach einer Interaktion vorab, und ein Crawler interagiert nie; ein Crawler, der eine Seite rendert, holt deshalb nur die Skripte dieser Seite und ruft keine Serverfunktion auf. [Performance](/docs/conventions/performance#the-headers-pages-load-before-a-click) zählt, wie viele Skripte das auf jeder Seite spart.

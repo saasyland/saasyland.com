@@ -106,6 +106,10 @@ The course pages are read from D1 for each request and are not prerendered, so t
 
 Each `<lastmod>` is the day of the latest `updatedAt` stored for what the page shows: for a lesson, its row and its video's; for a course, its row, its chapters and its published lessons with their videos; for the catalogue, the latest course. An admin's change therefore reaches the sitemap with the next request. The response is `application/xml` with `Cache-Control: public, max-age=3600`, and `HEAD` gets the headers alone. While no course is published the sitemap is empty, and `/courses` carries `noindex`.
 
+### IndexNow
+
+A text file in `public/` named after the site's IndexNow key holds that key, as [IndexNow](https://www.indexnow.org/documentation) requires, so the URLs of a deploy can be submitted at once to Bing, Yandex and the other search engines that read IndexNow. The key is public by design: it only proves that a submission comes from the owner of the domain.
+
 ## What a crawler loads
 
 Googlebot renders the pages it crawls, and every script a page loads is one more crawl request: in Search Console, 92% of Googlebot's requests for saasyland.com were JavaScript files. When `isbot` recognises a crawler in the browser's user agent, the header preloads its pages only after an interaction, which a crawler never makes, so a crawler that renders a page fetches only the page's own scripts and calls no server function. [Performance](/docs/conventions/performance#the-headers-pages-load-before-a-click) counts the scripts that saves on each page.

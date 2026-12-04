@@ -106,6 +106,10 @@ As páginas dos cursos são lidas do D1 a cada requisição e não são pré-ren
 
 Cada `<lastmod>` é o dia do `updatedAt` mais recente guardado para o que a página mostra: numa aula, a linha dela e a do vídeo dela; num curso, a linha dele, os capítulos e as aulas publicadas com os vídeos delas; no catálogo, o curso alterado por último. Por isso, uma alteração de um administrador chega ao sitemap já na requisição seguinte. A resposta é `application/xml` com `Cache-Control: public, max-age=3600`, e `HEAD` recebe só os cabeçalhos. Enquanto nenhum curso está publicado, o sitemap fica vazio e `/courses` traz `noindex`.
 
+### IndexNow [#indexnow]
+
+Um arquivo de texto em `public/`, com o nome da chave IndexNow do site, contém essa chave, como o [IndexNow](https://www.indexnow.org/documentation) exige. Assim, as URLs de um deploy podem ser enviadas de uma vez ao Bing, ao Yandex e aos outros buscadores que leem o IndexNow. A chave é pública por design: ela só prova que um envio vem do dono do domínio.
+
 ## O que um rastreador carrega
 
 O Googlebot renderiza as páginas que rastreia, e cada script que uma página carrega é mais uma requisição de rastreamento: no Search Console, 92% das requisições do Googlebot ao saasyland.com eram arquivos JavaScript. Quando o `isbot` reconhece um rastreador no user agent do navegador, o cabeçalho pré-carrega suas páginas só depois de uma interação, que um rastreador nunca faz, então um rastreador que renderiza uma página baixa só os scripts dessa página e não chama nenhuma função de servidor. [Desempenho](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta os scripts que isso economiza em cada página.

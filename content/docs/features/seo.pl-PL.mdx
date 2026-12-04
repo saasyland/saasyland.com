@@ -106,6 +106,10 @@ Strony kursów są odczytywane z D1 przy każdym żądaniu i nie są prerenderow
 
 Każdy `<lastmod>` to dzień najpóźniejszej wartości `updatedAt` zapisanej dla tego, co pokazuje strona: dla lekcji – jej wiersza i jej nagrania; dla kursu – jego wiersza, rozdziałów i opublikowanych lekcji z ich nagraniami; dla katalogu – ostatnio zmienionego kursu. Zmiana wprowadzona przez administratora trafia więc do mapy witryny już przy następnym żądaniu. Odpowiedź ma typ `application/xml` i nagłówek `Cache-Control: public, max-age=3600`, a `HEAD` dostaje same nagłówki. Dopóki żaden kurs nie jest opublikowany, mapa witryny jest pusta, a `/courses` ma `noindex`.
 
+### IndexNow [#indexnow]
+
+Plik tekstowy w `public/`, nazwany kluczem IndexNow witryny, zawiera ten klucz, tak jak wymaga tego [IndexNow](https://www.indexnow.org/documentation). Dzięki temu adresy URL z wdrożenia można zgłosić naraz do Binga, Yandeksu i innych wyszukiwarek obsługujących IndexNow. Klucz jest z założenia publiczny: potwierdza tylko, że zgłoszenie pochodzi od właściciela domeny.
+
 ## Co ładuje robot wyszukiwarki
 
 Googlebot renderuje indeksowane strony, a każdy skrypt, który strona ładuje, to kolejne żądanie indeksowania: w Search Console 92% żądań Googlebota do saasyland.com dotyczyło plików JavaScript. Gdy `isbot` rozpozna robota w user agencie przeglądarki, nagłówek ładuje wstępnie swoje strony dopiero po interakcji, a robot wyszukiwarki nigdy nie wchodzi w interakcję, więc robot, który renderuje stronę, pobiera tylko jej własne skrypty i nie wywołuje żadnej funkcji serwerowej. [Wydajność](/docs/conventions/performance#the-headers-pages-load-before-a-click) podaje, ile skryptów oszczędza to na każdej stronie.

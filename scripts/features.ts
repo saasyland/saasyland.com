@@ -123,7 +123,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/{navigation.content,pages.landing.notes}.json",
       "messages/*/{pages.app,pages.landing.compare,pages.landing.faq,pages.landing.gate,pages.landing.quality}.content.json",
       "messages/*/pages.landing.notes.repository-facts.json",
-      "src/data/{blog,docs,head-start}.ts",
+      "src/data/{blog,head-start}.ts",
       "src/data/__test__/{blog,head-start}.test.ts",
       "src/integrations/fumadocs/**",
       "src/routes/_site.docs.tsx",

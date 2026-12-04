@@ -228,6 +228,13 @@ it("canonicalizes locale aliases before rendering", async () => {
   expect(response.headers.get("link")).toBeNull()
   expect(fetchHandler).not.toHaveBeenCalled()
 })
+it("sends a request for a page that moved to its successor before locale handling and rendering", async () => {
+  const response = await worker.fetch(new Request("http://localhost/pl/signup?ref=old"), env)
+  expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+  expect(response.headers.get("location")).toBe(`http://localhost/pl-PL${ROUTES.AUTH.SIGN_UP}?ref=old`)
+  expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
 it("renders a page without a prerendered asset through TanStack Start", async () => {
   const request = new Request("http://localhost/")
   const response = await worker.fetch(request, env)

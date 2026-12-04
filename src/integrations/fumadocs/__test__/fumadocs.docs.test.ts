@@ -1,14 +1,9 @@
 import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
-import { existsSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-import { MOVED_DOCS_PAGES } from "~/src/data/docs"
 
 import { ROBOTS, buildTitle } from "~/src/lib/seo"
 
@@ -70,36 +65,10 @@ describe("documentation loader", () => {
     expect(preload).not.toHaveBeenCalled()
   })
 
-  it.each([
-    { from: "reference/conventions", location: "/docs/conventions", request: "http://127.0.0.1:3000/docs/reference/conventions" },
-    {
-      from: "reference/file-naming",
-      location: "/uk-UA/docs/conventions/files-and-naming",
-      request: "http://127.0.0.1:3000/uk-UA/docs/reference/file-naming",
-    },
-  ])("redirects $from, a page that moved, permanently to its successor in the same locale", async ({ from, location, request }) => {
-    vi.mocked(getRequest).mockReturnValueOnce(new Request(request)).mockReturnValueOnce(new Request(request))
-
-    await expect(loadDocsPage(from)).rejects.toMatchObject({ options: { href: location, statusCode: HTTP_STATUS.MOVED_PERMANENTLY } })
-    expect(preload).not.toHaveBeenCalled()
-  })
-
   it("loads the docs index of the page's locale", async () => {
     vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/getting-started"))
     await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: "pl-PL" })
     expect(loadDocsIndex).toHaveBeenCalledExactlyOnceWith("pl-PL")
-  })
-})
-
-const docsFile = (slug: string, locale: string): boolean =>
-  existsSync(`content/docs/${slug}.${locale}.mdx`) || existsSync(`content/docs/${slug}/index.${locale}.mdx`)
-
-describe("moved documentation pages", () => {
-  it.each(MOVED_DOCS_PAGES)("$from is gone and its successor $to exists in every locale", ({ from, to }) => {
-    for (const locale of I18N.SUPPORTED_LOCALES) {
-      expect(docsFile(from, locale), `${from} in ${locale}`).toBe(false)
-      expect(docsFile(to, locale), `${to} in ${locale}`).toBe(true)
-    }
   })
 })
 

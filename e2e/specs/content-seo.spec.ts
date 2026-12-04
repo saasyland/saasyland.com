@@ -6,7 +6,6 @@ import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import * as zod from "zod"
 
 import { BLOG_ARCHIVE, BLOG_TAG } from "../../src/data/blog"
-import { MOVED_DOCS_PAGES } from "../../src/data/docs"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
@@ -157,21 +156,6 @@ for (const locale of BREADCRUMB_LOCALES) {
       { "@type": "ListItem", item: url(BREADCRUMB_PAGE), name: page.title, position: 4 },
     ])
   })
-}
-
-for (const { from, to } of MOVED_DOCS_PAGES) {
-  for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
-    const path = localizePathname({ locale, pathname: `${ROUTES.DOCS.INDEX}/${from}` })
-    const successor = localizePathname({ locale, pathname: `${ROUTES.DOCS.INDEX}/${to}` })
-
-    test(`${path}, a docs page that moved, answers 301 with the address of ${successor}`, async ({ baseURL, request }) => {
-      const response = await request.get(path, { headers: { accept: "text/html" }, maxRedirects: 0 })
-
-      expect(response.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
-      expect(new URL(response.headers()["location"] ?? "", baseURL).pathname).toBe(successor)
-      expect((await request.get(successor, { maxRedirects: 0 })).status()).toBe(HTTP_STATUS.OK)
-    })
-  }
 }
 
 const COVER = (image: string): RegExp => new RegExp(`<img\\b[^>]*\\bsrc="${image}"[^>]*>`, "u")

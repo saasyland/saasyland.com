@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /_landing
+Disallow: /_site
 
 Sitemap: https://saasyland.com/sitemap.xml

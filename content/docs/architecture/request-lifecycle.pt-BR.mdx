@@ -5,7 +5,7 @@ description: "As etapas pelas quais passam uma requisição de página e uma cha
 
 ## Requisição de página
 
-1. **Canonicalização do locale.** `src/server.ts` chama `resolveLocale` para as requisições de documento `GET` e `HEAD` fora de `/api` e `/_serverFn`. Um prefixo só de idioma ou do locale padrão (`/pl/docs`, `/en-US/docs`) é redirecionado com `308` para a forma canônica (`/pl-PL/docs`, `/docs`). Quando o locale da URL difere do cookie de locale, o cookie é atualizado na resposta.
+1. **Canonicalização do locale.** Antes de tudo, a requisição de um endereço que mudou de lugar (`MOVED_PAGES` em `src/data/moved-pages.ts`) recebe, em qualquer idioma, um `301` para a página que o substitui; veja [Busca e prévias em redes sociais](/docs/features/seo). `src/server.ts` chama `resolveLocale` para as requisições de documento `GET` e `HEAD` fora de `/api` e `/_serverFn`. Um prefixo só de idioma ou do locale padrão (`/pl/docs`, `/en-US/docs`) é redirecionado com `308` para a forma canônica (`/pl-PL/docs`, `/docs`). Quando o locale da URL difere do cookie de locale, o cookie é atualizado na resposta.
 2. **Assets estáticos primeiro.** O Worker pede o caminho ao binding `ASSETS`. Arquivos estáticos são retornados sem alteração, e uma página pré-renderizada é transmitida por meio de `withNonce`, que coloca nos scripts dela um nonce criado para esta resposta. Só quando recebe um `404` ele carrega o handler do TanStack Start com um `import()` dinâmico.
 3. **Roteamento.** `getRouter` cria um novo router e um novo `QueryClient`. O `rewrite` do router remove o prefixo de locale, então `/pl-PL/docs` corresponde às rotas de `/docs`.
 4. **O `beforeLoad` da raiz** pré-carrega os namespaces de tradução raiz (`common`, `components.*`, `errors*`).

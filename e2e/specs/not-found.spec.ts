@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test"
 import type { SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { ROBOTS, buildTitle } from "../../src/lib/seo"
 import { ROUTES } from "../../src/routes"
 import enCommon from "../../messages/en-US/common.json" with { type: "json" }
@@ -95,9 +96,11 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
-test("has no /premium page any more", async ({ page }) => {
-  expect(await visit(page, "/premium")).toBe(HTTP_STATUS.NOT_FOUND)
-  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
+test("sends /premium, the pricing page of an earlier site, to the pricing section instead of the not-found page", async ({ page }) => {
+  expect(await visit(page, "/premium")).toBe(HTTP_STATUS.OK)
+  expect(new URL(page.url()).hash).toBe(`#${MARKETING_SECTION_IDS.PRICING}`)
+  await expect(page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)).toBeVisible()
+  await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toHaveCount(0)
 })
 
 test("navigating to a missing page in the browser shows the same page and title", async ({ page }) => {

@@ -17,9 +17,11 @@ import { Hourglass } from "lucide-react"
 import { AnimatePresence, animate, useMotionValue, useTransform } from "motion/react"
 import * as m from "motion/react-m"
 import type { ToggleButtonGroupProps } from "react-aria-components"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useTranslations } from "use-intl/react"
 
 import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
+
+import { useStackNames } from "~/src/hooks/use-stack-names"
 
 import { CLI_GENERATION_VALUES, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGERS, SCAFFOLD_DIR, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { TEXT_SEPARATOR } from "~/src/data/typography"
@@ -119,10 +121,10 @@ interface ArrivingOption {
 const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ...selection }: ChoiceRowProps): JSX.Element => {
   const t = useTranslations("stack")
   const tCli = useTranslations("pages.landing.cli")
-  const format = useFormatter()
   const labelId = useId()
   const noteId = useId()
   const arrivingId = useId()
+  const { list, name } = useStackNames()
   const parent = STACK_CHOICES.find((choice) => choice.id === LISTED_UNDER[choiceId])
   const arriving: readonly ArrivingOption[] = options
     .map((option) => ({ arrivesWith: cliArrivingWith([choiceId, option.id]), option }))
@@ -181,13 +183,7 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
         </ToggleGroup>
         {arriving.map(({ arrivesWith, option }) => (
           <p className="text-spec text-pretty text-muted-foreground" id={`${arrivingId}-${option.id}`} key={option.id}>
-            {tCli("arriving", {
-              answers: format.list(
-                arrivesWith.map((answer) => optionLabel(answer)),
-                { type: "disjunction" },
-              ),
-              option: optionLabel([choiceId, option.id]),
-            })}
+            {tCli("arriving", { answers: list(arrivesWith, "disjunction"), option: name([choiceId, option.id]) })}
           </p>
         ))}
         {options.some((option) => isRuled(option)) && (

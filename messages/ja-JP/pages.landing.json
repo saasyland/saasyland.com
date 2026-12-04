@@ -32,7 +32,7 @@
     },
     "generates": "{generation, select, available {現在<command></command>は、選択できるすべてのオプションを書き出します。} other {プロジェクト生成の最初のリリースは、選択できるすべてのオプションを書き出します。}}",
     "coming": "今後のリリースで提供予定です。",
-    "arriving": "{option}と{answers}の組み合わせは提供予定です。",
+    "arriving": "{option}と{answers}はまだ併用できません。",
     "shared": "{option}も",
     "choicesLabel": "回答するたびにフラグが書き換わります。希望する構成になったらコマンドをコピーしてください。",
     "reuse": {

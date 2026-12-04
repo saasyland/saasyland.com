@@ -32,7 +32,7 @@
     },
     "generates": "{generation, select, available {Heute schreibt <command></command> jede Option, die du wählen kannst.} other {Die erste Version mit Projektgenerierung schreibt jede Option, die du wählen kannst.}}",
     "coming": "Kommt mit einer späteren Version.",
-    "arriving": "{option} mit {answers} kommt noch.",
+    "arriving": "{option} und {answers} funktionieren noch nicht zusammen.",
     "shared": "und {option}",
     "choicesLabel": "Jede Antwort aktualisiert die Optionen. Kopiere den Befehl, sobald er zu deiner Architektur passt.",
     "reuse": {

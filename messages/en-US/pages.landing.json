@@ -32,7 +32,7 @@
     },
     "generates": "{generation, select, available {Today <command></command> writes every option you can pick.} other {The first release of project generation writes every option you can pick.}}",
     "coming": "Coming in a later release.",
-    "arriving": "{option} with {answers} is arriving.",
+    "arriving": "{option} and {answers} don’t work together yet.",
     "shared": "and {option}",
     "choicesLabel": "Every answer rewrites the flags. Copy the command when it matches your architecture.",
     "reuse": {

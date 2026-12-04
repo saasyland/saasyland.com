@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test"
-import { STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
+import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
+import { createTranslator } from "use-intl"
 
 import { CLI_EXEC } from "../../src/data/cli"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
+import { I18N } from "../../src/integrations/use-intl/i18n.config"
 
 import landing from "../../messages/en-US/pages.landing.json" with { type: "json" }
 import choices from "../../messages/en-US/stack.json" with { type: "json" }
@@ -172,7 +174,11 @@ test("an answer the templates do not generate with the chosen answers yet stays 
   await landingPage.goto()
   const self = question(page, choices.deployment.label).getByRole("radio", { name: choices.deployment.options.self, exact: true })
   const prisma = question(page, choices.orm.label).getByRole("radio", { name: choices.orm.options.prisma, exact: true })
-  const prismaWithSelf = landing.cli.arriving.replace("{option}", choices.orm.options.prisma).replace("{answers}", choices.deployment.options.self)
+  const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { cli: landing.cli, stack: choices } })
+  const prismaWithSelf = t("cli.arriving", {
+    answers: t("stack.phrases.name", { label: choices[CHOICE.DEPLOYMENT].options[DEPLOYMENT.SELF], option: DEPLOYMENT.SELF }),
+    option: t("stack.phrases.name", { label: choices[CHOICE.ORM].options[ORM.PRISMA], option: ORM.PRISMA }),
+  })
   await expect(configurator(page).getByText(prismaWithSelf, { exact: true })).toBeVisible()
   await expect(prisma).toBeEnabled()
   const boxes = await optionBoxes(page)

@@ -1,48 +1,41 @@
 ---
 title: "Roadmap"
-description: "What SaaSy Land is working on, what comes next, and what is arriving for the CLI, the tiers, the application, the courses and the docs, in build order."
+description: "What SaaSy Land is working on, what comes next, and what is planned for the CLI, the tiers, the application, the courses and the docs, in build order."
 ---
 
-Apart from the launch, nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
+Nothing on this page has a date. Each list is in build order: an item usually waits on the ones above it. The tables print from the code, so an option, a tier feature or a flow changes here in the same commit that changes it in the product. When an item ships it leaves this page and appears in the [changelog](/docs/project/changelog) or the [CLI release notes](/docs/cli/releases).
 
 ## Currently working on
 
-- In the CLI, the combinations of options that the table below lists under _Not yet with_.
-- The launch on 9 December 2026.
+- <CliRoadmapWorkingOn />
 
 ## Next
 
-- The options that follow, in the order of the list below: MongoDB, then the subscription course extra.
+- In the CLI, the options under “Coming next, in order” below.
 
 ## CLI: what it generates
 
-**Available now** means that `init` generates the option today with every other available answer except those under _Not yet with_, which arrive in a later release; **Arriving** marks an option the CLI builds next, and **Planned** one that follows in the order below. An answer under _Not applicable with_ never goes with the option, because that stack cannot run, so the [configurator](/#cli) disables both kinds of combination and `init` refuses them with exit code <RepositoryFact name="cliExitNotAvailable" />, before any licence check.
+### What it generates today
 
-### Stacks tested on every change and every night
+<CliRoadmapToday />
 
-CI generates each of these stacks, on every pull request whose change can reach it or every night, and installs it, checks it, runs its tests at <RepositoryFact name="coverageThreshold" />% coverage, builds and starts it and runs its browser tests; together they hold every pair of available answers. A stack that lists every answer is the one `init --yes` generates, and the others list only the answers they change.
+Every generated project ships in <RepositoryFact name="languages" /> languages, with <RepositoryFact name="coverageThreshold" />% test coverage and agent instructions in `AGENTS.md`.
 
-<RepositoryTable columns={["Stack", "Answers"]} grouped name="cliTestedStacks" />
+<CliRoadmapNotes />
 
-### Every option
+[Try any combination in the configurator](/#cli).
 
-The CLI does not ask about languages: whatever the other answers, every generated project has locale routing, the translation checks and its built-in screens in <RepositoryFact name="languages" /> languages.
+### Coming next, in order
 
-<RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />
+<CliRoadmapNext />
 
-The options arrive in this order:
+### Later
 
-1. The combinations under _Not yet with_.
-2. MongoDB, which the configurator never pairs with Drizzle, because Drizzle does not support it.
-3. The subscription course extra, with courses in the generated admin console. It needs billing.
-4. Leaving email out, and leaving content out. Without email, sign-in needs a flow that sends no mail; without content, the coding conventions that a generated project's agent instructions point to must live outside the docs.
-5. Postgres with Neon, Supabase or your own server, and Turso.
-6. Deploying to Vercel; the Bun and Deno runtimes.
-7. An Elysia API, then microservices.
-8. Next.js and React Router on React.
-9. Solid with SolidStart and TanStack Start, Vue with Nuxt, Svelte with SvelteKit, and Angular with Analog and Angular SSR.
-10. Multi-tenancy, once organizations and roles are in the application.
-11. The store with sample products, the visual page builder and the visual post editor, each after the application ships the feature it generates.
+<CliRoadmapLater />
+
+### Tested stacks
+
+CI generates <RepositoryFact name="cliTestedStacks" /> stacks, each on every pull request it affects or every night: it installs, checks and builds each one, then runs its tests at <RepositoryFact name="coverageThreshold" />% coverage and its browser tests. Together they cover every pair of available answers.
 
 ### Commands and releases
 

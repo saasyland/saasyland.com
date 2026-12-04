@@ -1,7 +1,7 @@
-import { STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
+import { CHOICE, DEPLOYMENT, ORM, STACK_CHOICES, STACK_EXTRAS, stackArguments, stackZodSchemas } from "@saasyland/stack"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
-import { IntlProvider } from "use-intl"
+import { IntlProvider, type Messages, createTranslator } from "use-intl"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
@@ -52,7 +52,16 @@ const GENERATED_EXTRAS: readonly string[] = CLI_TEMPLATE_SUPPORT.extras
 
 const COMING_EXTRAS = STACK_EXTRAS.filter(({ id }) => !GENERATED_EXTRAS.includes(id)).map(({ id }) => EXTRA_NAMES[id])
 
-const arriving = (option: string, answers: string): string => english.cli.arriving.replace("{option}", option).replace("{answers}", answers)
+const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
+
+const nameOf = (choiceId: string, optionId: string): string =>
+  t("stack.phrases.name", { label: t(`stack.${choiceId}.options.${optionId}`), option: optionId })
+
+const PRISMA = nameOf(CHOICE.ORM, ORM.PRISMA)
+
+const SELF_HOSTED = nameOf(CHOICE.DEPLOYMENT, DEPLOYMENT.SELF)
+
+const arriving = (option: string, answers: string): string => t("pages.landing.cli.arriving", { answers, option })
 
 const isComing = (description: string): boolean => description.startsWith(coming)
 
@@ -219,8 +228,8 @@ describe("CLI configurator arriving combinations", () => {
   it("names under each question the answers an option is not generated with yet, before any of them is chosen", () => {
     renderConfigurator()
 
-    expect(screen.getByText(arriving(choices.orm.options.prisma, choices.deployment.options.self))).toBeVisible()
-    expect(screen.getByText(arriving(choices.deployment.options.self, choices.orm.options.prisma))).toBeVisible()
+    expect(screen.getByText(arriving(PRISMA, SELF_HOSTED))).toBeVisible()
+    expect(screen.getByText(arriving(SELF_HOSTED, PRISMA))).toBeVisible()
     expect(answer(choices.orm.label, choices.orm.options.prisma)).toBeEnabled()
     expect(answer(choices.orm.label, choices.orm.options.prisma)).not.toHaveAccessibleDescription()
   })
@@ -232,7 +241,7 @@ describe("CLI configurator arriving combinations", () => {
 
     const prisma = answer(choices.orm.label, choices.orm.options.prisma)
     expect(prisma).toBeDisabled()
-    expect(prisma).toHaveAccessibleDescription(arriving(choices.orm.options.prisma, choices.deployment.options.self))
+    expect(prisma).toHaveAccessibleDescription(arriving(PRISMA, SELF_HOSTED))
     expect(prisma).toHaveTextContent(choices.orm.options.prisma)
     expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
     expect(command()).toContain("--deploy self")
@@ -247,7 +256,7 @@ describe("CLI configurator arriving combinations", () => {
     await user.click(answer(choices.orm.label, choices.orm.options.prisma))
     const self = answer(choices.deployment.label, choices.deployment.options.self)
     expect(self).toBeDisabled()
-    expect(self).toHaveAccessibleDescription(arriving(choices.deployment.options.self, choices.orm.options.prisma))
+    expect(self).toHaveAccessibleDescription(arriving(SELF_HOSTED, PRISMA))
     expect(command()).toContain("--orm prisma")
 
     await user.click(answer(choices.orm.label, choices.orm.options.drizzle))

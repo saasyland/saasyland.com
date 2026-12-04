@@ -1,7 +1,29 @@
 {
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "На кожному pull request",
-    "nightly": "Щоночі"
+  "roadmap": {
+    "groups": {
+      "libraries": "UI-бібліотеки ({options})",
+      "frameworks": "фреймворки ({options})",
+      "databases": "бази даних ({options})",
+      "hosting": "хостинг ({options})",
+      "runtimes": "середовища виконання ({options})",
+      "other": "інші варіанти ({options})"
+    },
+    "later": "Далі з’являться {groups}.",
+    "needs": "{count, plural, one {{subjects} потребує {requirement}.} few {{subjects} потребують {requirement}.} many {{subjects} потребують {requirement}.} other {{subjects} потребують {requirement}.}}",
+    "notYet": "{answers} поки не працюють разом.",
+    "notes": "Варто знати: {sentences}",
+    "today": {
+      "architecture": "<b>Архітектура:</b> {architecture}",
+      "framework": "<b>Фреймворк:</b> {framework} на {library}",
+      "database": "<b>База даних:</b> {database} ({provider}) з {orm}",
+      "deployment": "<b>Хостинг:</b> {deployment}",
+      "auth": "<b>Вхід:</b> {auth}",
+      "billing": "<b>Платежі:</b> {billing}",
+      "email": "<b>Пошта:</b> {email}",
+      "extras": "<b>Додатково:</b> {extras}"
+    },
+    "together": "{answers} в одному проєкті",
+    "without": "Проєкти без {requirements}",
+    "workingOn": "У CLI: {pairs} в одному проєкті."
   }
 }

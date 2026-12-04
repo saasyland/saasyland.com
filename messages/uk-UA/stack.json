@@ -131,5 +131,10 @@
       "realtime": "Реальний час"
     },
     "note": "Магазину та курсу за підпискою потрібен платіжний провайдер. Візуальному редактору публікацій потрібен MDX-вміст, а функціям реального часу — вхід в обліковий запис."
+  },
+  "phrases": {
+    "name": "{option, select, none {немає} self {Docker на власному сервері} cloudflare {Cloudflare Workers} file {локальний файл} self_postgres {власний сервер Postgres} realtime {реальний час} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {входу в обліковий запис} billing {платіжного провайдера} content {MDX-вмісту} email {поштового провайдера} other {{question}}}",
+    "topic": "{choice, select, auth {Вхід} billing {Платежі} content {MDX-вміст} email {Пошта} other {{question}}}"
   }
 }

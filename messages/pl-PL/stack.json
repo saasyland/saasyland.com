@@ -131,5 +131,10 @@
       "realtime": "Czas rzeczywisty"
     },
     "note": "Sklep i kurs w subskrypcji wymagają operatora płatności, wizualny edytor wpisów – treści MDX, a czas rzeczywisty – logowania."
+  },
+  "phrases": {
+    "name": "{option, select, none {brak} self {Docker na własnym serwerze} cloudflare {Cloudflare Workers} file {plik lokalny} self_postgres {własny serwer Postgres} realtime {czas rzeczywisty} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {logowania} billing {operatora płatności} content {treści MDX} email {dostawcy poczty e-mail} other {{question}}}",
+    "topic": "{choice, select, auth {Logowanie} billing {Płatności} content {Treści MDX} email {E-mail} other {{question}}}"
   }
 }

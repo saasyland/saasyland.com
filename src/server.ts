@@ -14,6 +14,7 @@ import { markSession } from "~/src/modules/session/session.rewrite"
 import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-security-policy"
 import { serializeCookie } from "~/src/lib/cookie"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
+import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
 
 import { fontPreloads } from "~/src/presentation/document-assets"
 import { ROUTES } from "~/src/routes"
@@ -175,10 +176,16 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
 
 export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    const { pathname, protocol } = new URL(request.url)
+    const url = new URL(request.url)
+    const { pathname, protocol } = url
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
     if (handler !== undefined) {
       return withSecurityHeaders(await handler.fetch(request), { policy: BASE_POLICY, protocol })
+    }
+
+    const moved = findMovedPage(pathname)
+    if (moved !== undefined) {
+      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_POLICY, protocol })
     }
 
     const { policy, response } = await respond(request, env)

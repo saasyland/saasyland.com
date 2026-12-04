@@ -142,7 +142,6 @@ import {
 } from "~/src/data/cli"
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
-import { MOVED_DOCS_PAGES } from "~/src/data/docs"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { CORE_PRICE_IN_HOURS, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
@@ -153,6 +152,7 @@ import {
   REACTPROJECTS_ACCESS,
   TEAM_SEATS_ACCESS,
 } from "~/src/data/marketing"
+import { MOVED_PAGES } from "~/src/data/moved-pages"
 import {
   FEATURE_STATUSES,
   type FeatureStatus,
@@ -362,7 +362,6 @@ const FACTS = {
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
   localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
   modules: moduleTables.modules.map(([module]) => module),
-  movedDocsPages: MOVED_DOCS_PAGES.map(({ from }) => `${ROUTES.DOCS.INDEX}/${from}`),
   nameMaxLength: NAME_MAX_LENGTH,
   navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,
   navigationPendingMs: NAVIGATION_PENDING_MS,
@@ -483,6 +482,7 @@ const TABLES = {
       [flowFeature(feature), id, { text: outcome }, { text: reason }, { text: tests.join(LINE_SEPARATOR) }] as const,
   ),
   moduleUseCases: moduleTables.modules,
+  movedPages: MOVED_PAGES.map(({ from, hash, to }) => [from, hash === undefined ? to : `${to}#${hash}`] as const),
   noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
     const { after, before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
 

@@ -5,7 +5,7 @@ description: "Etapy, przez które przechodzi żądanie strony i wywołanie funkc
 
 ## Żądanie strony
 
-1. **Kanoniczny prefiks języka.** `src/server.ts` wywołuje `resolveLocale` dla żądań dokumentów `GET` i `HEAD` poza `/api` i `/_serverFn`. Prefiks z samym kodem języka albo z językiem domyślnym (`/pl/docs`, `/en-US/docs`) jest przekierowywany kodem `308` do postaci kanonicznej (`/pl-PL/docs`, `/docs`). Gdy język w adresie różni się od języka zapisanego w cookie, odpowiedź aktualizuje cookie.
+1. **Kanoniczny prefiks języka.** Najpierw żądanie adresu, który się zmienił (`MOVED_PAGES` w `src/data/moved-pages.ts`), dostaje w każdym języku przekierowanie `301` do strony, która go zastąpiła; zobacz [SEO i podglądy w mediach społecznościowych](/docs/features/seo). `src/server.ts` wywołuje `resolveLocale` dla żądań dokumentów `GET` i `HEAD` poza `/api` i `/_serverFn`. Prefiks z samym kodem języka albo z językiem domyślnym (`/pl/docs`, `/en-US/docs`) jest przekierowywany kodem `308` do postaci kanonicznej (`/pl-PL/docs`, `/docs`). Gdy język w adresie różni się od języka zapisanego w cookie, odpowiedź aktualizuje cookie.
 2. **Najpierw zasoby statyczne.** Worker pyta binding `ASSETS` o ścieżkę. Pliki statyczne są zwracane bez zmian, a prerenderowana strona przechodzi strumieniowo przez `withNonce`, który umieszcza w jej skryptach nonce utworzony dla tej odpowiedzi. Dopiero przy `404` Worker ładuje handler TanStack Start dynamicznym `import()`.
 3. **Routing.** `getRouter` tworzy nowy router i `QueryClient`. `rewrite` routera usuwa prefiks języka, więc `/pl-PL/docs` pasuje do tras `/docs`.
 4. **`beforeLoad` trasy głównej** wstępnie ładuje główne przestrzenie nazw tłumaczeń (`common`, `components.*`, `errors*`).

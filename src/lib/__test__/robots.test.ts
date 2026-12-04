@@ -6,6 +6,10 @@ import { SITEMAP_PATH } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 
+const ROUTE_ID = /^\s+'(?<id>\/[^']*)': typeof /gmu
+const PATHLESS_PREFIX = /^(?<prefix>(?:\/[^/_][^/]*)*\/_[^/]+)/u
+const PATHLESS_SEGMENT_START = "/_"
+
 const ROBOTS_TXT = [
   "User-agent: Googlebot",
   "Disallow: /",
@@ -71,11 +75,34 @@ describe("isAllowedByRobots", () => {
   })
 })
 
-it("points crawlers to the sitemap and lets them read the whole site", () => {
+describe("public/robots.txt", () => {
   const robotsTxt = readFileSync("public/robots.txt", "utf8")
+  const rules = parseRobotsRules(robotsTxt)
+  const pathlessPrefixes = [
+    ...new Set(
+      [...readFileSync("src/routeTree.gen.ts", "utf8").matchAll(ROUTE_ID)].flatMap(
+        ({ groups }) => PATHLESS_PREFIX.exec(groups?.["id"] ?? "")?.groups?.["prefix"] ?? [],
+      ),
+    ),
+  ]
 
-  expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${SITEMAP_PATH}\n`)
-  expect(parseRobotsRules(robotsTxt).filter(({ allow }) => !allow)).toStrictEqual([])
+  it("points crawlers to the sitemap", () => {
+    expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${SITEMAP_PATH}\n`)
+  })
+
+  it("keeps crawlers off every route ID of a pathless layout, which TanStack Start writes into each page's route manifest", () => {
+    expect(pathlessPrefixes).not.toStrictEqual([])
+
+    for (const prefix of pathlessPrefixes) {
+      expect(isAllowedByRobots(rules, prefix), prefix).toBe(false)
+      expect(isAllowedByRobots(rules, `${prefix}/blog`), prefix).toBe(false)
+    }
+  })
+
+  it("lets crawlers read every address that is not such a route ID", () => {
+    expect(rules.filter(({ allow, path }) => !allow && !path.startsWith(PATHLESS_SEGMENT_START))).toStrictEqual([])
+    expect(isAllowedByRobots(rules, "/_serverFn/example")).toBe(true)
+  })
 })
 
 it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {

@@ -13,6 +13,7 @@ import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
 import { PPP_TIERS } from "../../src/modules/license/license.pricing"
 import { TIER_PRICES } from "../../src/data/license"
 import { CONSULTING_HOURLY_RATE } from "../../src/data/marketing"
+import { MOVED_PAGES } from "../../src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { readPageHead } from "../../src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "../../src/lib/robots"
@@ -255,6 +256,22 @@ test("a build for a mode other than production serves a robots.txt that keeps cr
   expect(response.status()).toBe(HTTP_STATUS.OK)
   expect(await response.text()).toBe(NON_PRODUCTION_ROBOTS_TXT)
 })
+
+for (const { from, hash = "", to } of MOVED_PAGES) {
+  for (const locale of [I18N.DEFAULT_LOCALE, "uk-UA"] as const) {
+    const path = localizePathname({ locale, pathname: from })
+    const successor = localizePathname({ locale, pathname: to })
+
+    test(`${path}, an address that moved, answers 301 with the address of ${successor}`, async ({ baseURL, request }) => {
+      const response = await request.get(path, { headers: { accept: "text/html" }, maxRedirects: 0 })
+      const location = new URL(response.headers()["location"] ?? "", baseURL)
+
+      expect(response.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+      expect(`${location.pathname}${location.hash}`).toBe(`${successor}${hash === "" ? "" : `#${hash}`}`)
+      expect((await request.get(successor)).ok()).toBe(true)
+    })
+  }
+}
 
 test("serves security.txt as UTF-8 plain text at its well-known path, without a redirect", async ({ request }) => {
   const response = await request.get(ROUTES.WELL_KNOWN.SECURITY_TXT, { maxRedirects: 0 })

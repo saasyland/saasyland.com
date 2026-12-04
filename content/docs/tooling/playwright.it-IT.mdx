@@ -109,6 +109,7 @@ Le lingue sono <RepositoryFact name="visualLocales" />, le larghezze <Repository
 - Prima del primo screenshot, `openForScreenshots` di `e2e/fixtures/visual.ts` aspetta che la pagina sia renderizzata e idratata, carica e decodifica ogni immagine, anche quelle a caricamento differito, e aspetta `document.fonts.ready`.
 - `expectRegion` ritaglia una sezione dalla pagina intera nel punto in cui si trova, così l’intestazione fissa non la copre mai.
 - Le maschere coprono ciò che cambia senza alcun cambiamento di layout: i dati che contano file del repository e stelle su GitHub, e gli anni della nota di copyright nel footer.
+- Un conteggio del repository cambia il modo in cui la sua frase va a capo, e con esso l’altezza della pagina sopra una sezione. Per questo, prima degli screenshot della landing page, `fixCounts` in `e2e/fixtures/visual.ts` sostituisce con `0000` ogni dato contato e ogni frase della landing page che mostra uno dei `VISUAL_COUNTS` di `e2e/data/visual.ts`, che trova tramite il messaggio della frase in ogni lingua, e gli screenshot non dipendono più dai conteggi.
 - I dati vengono dal database di test con i suoi dati iniziali. `scripts/visual-tests.ts` si ferma prima del primo test quando all’URL della suite risponde già un server, quindi Playwright reimposta il database, compila e avvia il server da sé; in CI il job scompatta la propria copia della build con i suoi dati.
 
 ### Lo stesso browser su ogni macchina [#the-same-browser-on-every-machine]

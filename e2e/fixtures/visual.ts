@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
+import { globSync, readFileSync } from "node:fs"
 
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import type { VisualLocale, VisualViewport } from "../data/visual"
+import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "../data/visual"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "../pages/base-page"
 import { expect } from "./test"
 
@@ -31,7 +32,86 @@ export const openForScreenshots = async (page: Page, { locale, path, viewport }:
   await loadEveryImage(page)
 }
 
+const ARGUMENT = /\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/gu
+const ARGUMENT_PARTS = /^\{\s*(?<name>\w+)\s*(?:,\s*(?<kind>\w+)\s*(?:,(?<rest>[\s\S]*))?)?\}$/u
+const BRANCH = /(?:=\d+|\w+)\s*\{(?<text>[^{}]*)\}/gu
+const TAG = /<\/?[\w-]+>/gu
+const WHITESPACE = /\s+/gu
+const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu
+const COUNTED_ARGUMENT = new RegExp(`\\{(?:${VISUAL_COUNTS.join("|")})\\s*,`, "u")
+const NUMBER_PATTERN = String.raw`\d[\d.,\s]*`
+const ANY_PATTERN = String.raw`[\s\S]*?`
+const NUMBER_KINDS: ReadonlySet<string> = new Set(["number"])
+const BRANCH_KINDS: ReadonlySet<string> = new Set(["plural", "select", "selectordinal"])
+
+const literalPattern = (text: string): string => text.replaceAll(TAG, "").replaceAll(REGEXP_SYNTAX, String.raw`\$&`).replaceAll(WHITESPACE, String.raw`\s+`)
+
+const argumentPattern = (argument: string): string => {
+  const { kind = "", rest = "" } = ARGUMENT_PARTS.exec(argument)?.groups ?? {}
+  if (NUMBER_KINDS.has(kind)) {
+    return NUMBER_PATTERN
+  }
+  if (!BRANCH_KINDS.has(kind)) {
+    return ANY_PATTERN
+  }
+  const branches = [...rest.matchAll(BRANCH)].map(({ groups }) => literalPattern(groups?.["text"] ?? "").replaceAll("#", NUMBER_PATTERN))
+
+  return `(?:${branches.join("|")})`
+}
+
+const messagePattern = (message: string): string => {
+  const literals = message.split(ARGUMENT).map((literal) => literalPattern(literal))
+  const argumentPatterns = [...message.matchAll(ARGUMENT)].map(([argument]) => argumentPattern(argument))
+
+  return `^\\s*${literals.map((literal, index) => `${literal}${argumentPatterns[index] ?? ""}`).join("")}\\s*$`
+}
+
+const BARE_NUMBER = messagePattern("{count, number}")
+
+const messagesOf = (value: unknown): string[] => {
+  if (typeof value === "string") {
+    return [value]
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.values(value).flatMap((child) => messagesOf(child))
+  }
+  return []
+}
+
+const countedPatterns = (locale: VisualLocale): string[] =>
+  globSync(`messages/${locale}/pages.landing*.json`)
+    .map((file): unknown => JSON.parse(readFileSync(file, "utf8")))
+    .flatMap((messages) => messagesOf(messages))
+    .filter((message) => COUNTED_ARGUMENT.test(message))
+    .map((message) => messagePattern(message))
+    .filter((pattern) => pattern !== BARE_NUMBER)
+
 export const sectionWith = (page: Page, content: Locator): Locator => page.locator("section").filter({ has: content })
+
+export const fixCounts = async (page: Page, locale: VisualLocale, elements: readonly Locator[] = []): Promise<void> => {
+  await page.waitForLoadState("networkidle")
+  await page.evaluate(
+    ({ patterns, placeholder }) => {
+      const expressions = patterns.map((pattern) => new RegExp(pattern, "u"))
+      const replaceCounts = (): void => {
+        const counted = [...document.body.querySelectorAll("*")].filter((element) =>
+          expressions.some((expression) => expression.test(element.textContent ?? "")),
+        )
+        for (const element of counted.filter((element) => !counted.some((other) => other !== element && element.contains(other)))) {
+          element.textContent = placeholder
+        }
+      }
+      replaceCounts()
+      new MutationObserver(replaceCounts).observe(document.body, { characterData: true, childList: true, subtree: true })
+    },
+    { patterns: countedPatterns(locale), placeholder: VISUAL_COUNT_PLACEHOLDER },
+  )
+  for (const element of elements) {
+    await element.evaluate((node, placeholder) => {
+      node.textContent = placeholder
+    }, VISUAL_COUNT_PLACEHOLDER)
+  }
+}
 
 export const expectRegion = async (page: Page, region: Locator, name: string, mask: readonly Locator[] = []): Promise<void> => {
   const clip = await region.boundingBox()

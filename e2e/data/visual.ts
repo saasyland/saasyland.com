@@ -14,6 +14,10 @@ export const VISUAL_COLOR_SCHEME = "dark"
 
 export const VISUAL_TIMEZONE = "UTC"
 
+export const VISUAL_COUNTS = ["adminSections", "e2eSpecs", "e2eTests", "testFiles", "uiComponents"] as const
+
+export const VISUAL_COUNT_PLACEHOLDER = "0000"
+
 export const VISUAL_VIEWPORTS = {
   DESKTOP: { height: 900, width: 1440 },
   PHONE: { height: 844, width: 390 },

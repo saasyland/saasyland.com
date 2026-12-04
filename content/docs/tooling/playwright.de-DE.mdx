@@ -109,6 +109,7 @@ Die Locales sind <RepositoryFact name="visualLocales" />, die Breiten <Repositor
 - Vor dem ersten Screenshot wartet `openForScreenshots` aus `e2e/fixtures/visual.ts`, bis die Seite gerendert und hydriert ist, lädt und dekodiert jedes Bild, auch die per Lazy Loading geladenen, und wartet auf `document.fonts.ready`.
 - `expectRegion` schneidet einen Abschnitt an seiner Stelle aus der ganzen Seite aus, sodass der fixierte Header ihn nie verdeckt.
 - Masken verdecken, was sich ohne jede Änderung am Layout ändert: die Fakten, die Dateien des Repositorys und GitHub-Sterne zählen, und die Jahreszahlen des Copyright-Hinweises im Footer.
+- Eine Zahl aus dem Repository ändert, wie ihr Satz umbricht, und damit die Höhe der Seite über einem Abschnitt. Deshalb ersetzt `fixCounts` in `e2e/fixtures/visual.ts` vor den Screenshots der Landingpage jeden gezählten Fakt und jeden Satz der Landingpage, der eine der `VISUAL_COUNTS` aus `e2e/data/visual.ts` ausgibt, durch `0000`; den Satz findet es über seine Nachricht in jeder Sprache. So hängen die Screenshots nicht mehr von den Zahlen ab.
 - Die Daten stammen aus der befüllten Testdatenbank. `scripts/visual-tests.ts` bricht vor dem ersten Test ab, wenn unter der URL der Suite schon ein Server antwortet, deshalb gilt: Playwright setzt die Datenbank selbst zurück, baut und startet den Server; in CI entpackt der Job seine eigene Kopie des befüllten Builds.
 
 ### Derselbe Browser auf jedem Rechner [#the-same-browser-on-every-machine]

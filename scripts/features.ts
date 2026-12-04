@@ -362,6 +362,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/pages.landing.proof.json",
       "messages/*/pages.landing.{faq,line,manifesto,notes,pricing,quality,record}.repository-facts.json",
       "messages/*/stack.repository-facts.json",
+      "e2e/fixtures/visual-facts.ts",
       "e2e/specs/visual-facts.spec.ts",
       "e2e/specs/__screenshots__/visual-facts.spec.ts/**",
       "src/presentation/components/custom/landing-page/sections/proof-section.tsx",

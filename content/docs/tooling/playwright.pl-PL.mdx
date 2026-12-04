@@ -109,6 +109,7 @@ Języki to <RepositoryFact name="visualLocales" />, szerokości to <RepositoryFa
 - Przed pierwszym zrzutem `openForScreenshots` z `e2e/fixtures/visual.ts` czeka, aż strona się wyrenderuje i zostanie zhydratowana, wczytuje i dekoduje każdy obraz, także te ładowane leniwie, i czeka na `document.fonts.ready`.
 - `expectRegion` wycina sekcję z całej strony w miejscu, w którym na niej stoi, więc nieruchomy nagłówek nigdy jej nie zasłania.
 - Maski zakrywają to, co zmienia się bez żadnej zmiany układu: fakty, które liczą pliki repozytorium i gwiazdki na GitHubie, oraz lata w nocie o prawach autorskich w stopce.
+- Liczba policzona w repozytorium zmienia to, jak łamie się jej zdanie, a z nim wysokość strony nad sekcją. Dlatego przed zrzutami strony głównej `fixCounts` z `e2e/fixtures/visual.ts` zastępuje tekstem `0000` każdy liczony fakt i każde zdanie strony głównej, które wypisuje jedną z `VISUAL_COUNTS` z `e2e/data/visual.ts`; zdanie znajduje po jego komunikacie w każdym języku. Dzięki temu zrzuty nie zależą już od tych liczb.
 - Dane pochodzą z testowej bazy danych z danymi początkowymi. `scripts/visual-tests.ts` zatrzymuje się przed pierwszym testem, gdy pod adresem testów odpowiada już jakiś serwer, więc Playwright sam czyści bazę, buduje aplikację i uruchamia serwer; w CI zadanie rozpakowuje własną kopię buildu z danymi początkowymi.
 
 ### Ta sama przeglądarka na każdym komputerze [#the-same-browser-on-every-machine]

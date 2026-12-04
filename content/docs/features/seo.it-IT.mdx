@@ -106,6 +106,10 @@ Le pagine dei corsi vengono lette da D1 a ogni richiesta e non sono prerenderizz
 
 Ogni `<lastmod>` è il giorno dell’`updatedAt` più recente salvato per ciò che la pagina mostra: per una lezione, la sua riga e quella del suo video; per un corso, la sua riga, i suoi capitoli e le sue lezioni pubblicate con i loro video; per il catalogo, il corso modificato più di recente. La modifica di un amministratore arriva quindi nella sitemap con la richiesta successiva. La risposta è `application/xml` con `Cache-Control: public, max-age=3600`, e `HEAD` riceve solo gli header. Finché nessun corso è pubblicato la sitemap è vuota e `/courses` ha `noindex`.
 
+### IndexNow [#indexnow]
+
+Un file di testo in `public/`, che prende il nome dalla chiave IndexNow del sito, contiene quella chiave, come richiede [IndexNow](https://www.indexnow.org/documentation). Così gli URL di un deploy si possono inviare in una volta a Bing, Yandex e agli altri motori di ricerca che leggono IndexNow. La chiave è pubblica per scelta: dimostra solo che un invio viene dal proprietario del dominio.
+
 ## Cosa carica un crawler
 
 Googlebot renderizza le pagine che scansiona, e ogni script che una pagina carica è una richiesta di scansione in più: in Search Console il 92% delle richieste di Googlebot a saasyland.com erano file JavaScript. Quando `isbot` riconosce un crawler nello user agent del browser, l’intestazione precarica le sue pagine solo dopo un’interazione, che un crawler non fa mai, quindi un crawler che renderizza una pagina scarica solo gli script di quella pagina e non chiama nessuna funzione server. [Prestazioni](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta gli script che questo risparmia su ogni pagina.

@@ -106,6 +106,10 @@ Les pages de cours sont lues dans D1 à chaque requête et ne sont pas prérendu
 
 Chaque `<lastmod>` est le jour du `updatedAt` le plus récent enregistré pour ce que la page affiche : pour une leçon, sa ligne et celle de sa vidéo ; pour un cours, sa ligne, ses chapitres et ses leçons publiées avec leurs vidéos ; pour le catalogue, le cours modifié en dernier. La modification d’un administrateur atteint donc le sitemap dès la requête suivante. La réponse est en `application/xml` avec `Cache-Control: public, max-age=3600`, et `HEAD` ne reçoit que les en-têtes. Tant qu’aucun cours n’est publié, le sitemap est vide et `/courses` porte `noindex`.
 
+### IndexNow [#indexnow]
+
+Un fichier texte dans `public/`, nommé d’après la clé IndexNow du site, contient cette clé, comme l’exige [IndexNow](https://www.indexnow.org/documentation). Les URL d’un déploiement peuvent ainsi être soumises en une fois à Bing, Yandex et aux autres moteurs de recherche qui lisent IndexNow. La clé est publique par conception : elle prouve seulement qu’une soumission vient du propriétaire du domaine.
+
 ## Ce que charge un robot d’exploration
 
 Googlebot rend les pages qu’il explore, et chaque script qu’une page charge est une requête d’exploration de plus : dans la Search Console, 92 % des requêtes de Googlebot vers saasyland.com étaient des fichiers JavaScript. Quand `isbot` reconnaît un robot dans le user agent du navigateur, l’en-tête ne précharge ses pages qu’après une interaction, qu’un robot d’exploration ne fait jamais : un robot qui rend une page ne récupère donc que les scripts de cette page et n’appelle aucune fonction serveur. [Performances](/docs/conventions/performance#the-headers-pages-load-before-a-click) compte les scripts que cela économise sur chaque page.

@@ -1,6 +1,8 @@
 ---
 title: "Vite+"
 description: "Die vp-Toolchain: Dev-Server, Builds, Tests, Linting, Formatierung und Git-Hooks."
+metaTitle: "Was ist Vite+? Die vp-Toolchain in der Praxis"
+metaDescription: "Vite+ bündelt Vite, Vitest, oxlint und oxfmt in einem vp-Befehl. So laufen in einem SaaS in Produktion Dev-Server, Builds, Tests, Linting und Git-Hooks."
 ---
 
 Vite+ (`vite-plus`, Befehl `vp`) bündelt Vite, Vitest, oxlint und oxfmt hinter einer CLI, und `vite.config.ts` konfiguriert sie alle. `package.json` überschreibt `vite` mit `@voidzero-dev/vite-plus-core` und fixiert `vitest` auf 5.1.0. Auch `vite-plus` ist auf eine exakte Version festgelegt; aktualisiere alle drei gemeinsam mit `vp migrate`, nicht mit `bun update`. Die Paketskripte rufen `vp` auf; außerhalb davon verwendest du die globale Vite+ CLI oder `bunx vp`.

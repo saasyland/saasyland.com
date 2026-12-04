@@ -1,6 +1,8 @@
 ---
 title: "Vite+"
 description: "vp ツールチェーン: 開発サーバー、ビルド、テスト、リント、フォーマット、Git フックです。"
+metaTitle: "Vite+ とは？ vp ツールチェーンの実践"
+metaDescription: "Vite+ は Vite、Vitest、oxlint、oxfmt を 1 つの vp コマンドにまとめたツールです。本番の SaaS での開発サーバー、ビルド、テスト、リントの使い方を説明します。"
 ---
 
 Vite+（`vite-plus`、コマンドは `vp`）は、Vite、Vitest、oxlint、oxfmt を 1 つの CLI にまとめたもので、`vite.config.ts` でそのすべてを設定します。`package.json` は `vite` を `@voidzero-dev/vite-plus-core` で上書きし、`vitest` を 5.1.0 に固定しています。`vite-plus` も正確なバージョンに固定しています。この 3 つは `bun update` ではなく `vp migrate` でまとめて更新します。パッケージのスクリプトは `vp` を呼び出します。スクリプト以外からは、グローバルの Vite+ CLI または `bunx vp` を使います。

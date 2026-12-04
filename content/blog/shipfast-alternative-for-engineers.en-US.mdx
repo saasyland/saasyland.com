@@ -1,7 +1,8 @@
 ---
-title: "The ShipFast Alternative for Founders Planning for Year Two"
-description: "ShipFast saves 22 hours, by its own count. This ShipFast alternative works out the next bill line by line: seats, roles, tests and a relational data model."
-metaTitle: "ShipFast Alternative: Planning for Year Two"
+title: "The Best ShipFast Alternatives in 2026, and the One for Founders Planning for Year Two"
+description: "The best ShipFast alternatives in 2026, from Supastarter and MakerKit to free Open SaaS, compared on price, stack, tests and teams, and the bill ShipFast leaves for year two."
+metaTitle: "Best ShipFast Alternatives in 2026, Compared"
+metaDescription: "ShipFast alternatives compared on price, stack, tests and teams: Supastarter, MakerKit, Open SaaS, Better-T-Stack and more, and when ShipFast still wins."
 excerpt: "ShipFast is honest about what it saves you. Twenty-two hours, itemised on the homepage. The number nobody publishes is what you spend between launch and the second paying cohort, and that is where a boilerplate is actually judged."
 author: piotr-borowiecki
 date: 2026-08-15
@@ -18,9 +19,18 @@ faq:
     answer: >-
       It depends on what you are building. If you want to validate an idea this weekend and move on,
       ShipFast is already the right tool and no alternative beats it on time to first deploy. If you
-      intend to charge teams, add seats, pass a security review or still be maintaining the codebase
-      in two years, you want a foundation with a relational data model, strict types and a test gate.
-      That is the trade this article works through.
+      sell to teams, Supastarter and MakerKit ship organizations and seat-based billing; if you need a
+      mobile app, TurboStarter adds one; if the budget is zero, Open SaaS and Better-T-Stack are free.
+      If you intend to pass a security review and still be maintaining the codebase in two years, you
+      want a relational data model, strict types and a test gate, which is the trade this article
+      works through.
+  - question: Is there a free ShipFast alternative?
+    answer: >-
+      Yes, two good ones, both under the MIT licence. Open SaaS, built on the Wasp framework, ships
+      an admin dashboard, file uploads, Playwright tests and checkout with Stripe, Polar or Lemon
+      Squeezy. Better-T-Stack is a CLI that scaffolds a typed TypeScript stack of your choosing, with
+      Better Auth or Clerk, and leaves billing and the admin to you. Free buys the code; the hours to
+      finish it are the real price, and the head start table in this article itemises them.
   - question: Is ShipFast written in TypeScript?
     answer: >-
       Both. ShipFast ships a JavaScript repository and a TypeScript repository as separate options,
@@ -63,7 +73,7 @@ faq:
       and the data model, are the parts a starter kit was supposed to give you anyway.
   - question: How many customers does ShipFast have?
     answer: >-
-      Its homepage counter read 8,448 makers on 17 November 2026, beside a $100 discount for the
+      Its homepage counter read 8,454 makers on 4 December 2026, beside a $100 discount for the
       first 8,460 customers. That is real validation of the offer and it should be taken
       seriously. It measures how many people wanted a fast start, which is a different question from
       how many of those projects were still being maintained a year later.
@@ -82,21 +92,38 @@ faq:
 
 A technical comparison, written the way a code review is written. It covers:
 
-1. The number ShipFast publishes, and the second one that decides whether the company survives.
-2. Four architectural decisions in ShipFast, and what each one costs at hour <RepositoryFact name="headStartHours" /> rather than hour 22.
-3. The head start, itemised: what the default project contains, and what it still leaves you to build.
-4. Where each piece of code belongs, which part of that the build enforces and which part is convention.
-5. Who should buy ShipFast, stated plainly, because for a large number of readers that is the right answer.
+1. The ShipFast alternatives worth a look, in one table, with the case for each.
+2. The number ShipFast publishes, and the second one that decides whether the company survives.
+3. Four architectural decisions in ShipFast, and what each one costs at hour <RepositoryFact name="headStartHours" /> rather than hour 22.
+4. The head start, itemised: what the default project contains, and what it still leaves you to build.
+5. Where each piece of code belongs, which part of that the build enforces and which part is convention.
+6. Who should buy ShipFast, stated plainly, because for a large number of readers that is the right answer.
 
 </Callout>
 
-_Last checked 17 November 2026, when every claim about ShipFast was read again from its public homepage and documentation, linked at the bottom. Every count about this codebase is measured from its own repository, and the [documentation](/docs) is public so you can check it._
+_Last checked 4 December 2026, when every claim about ShipFast and the alternatives was read again from their public sites and documentation, linked at the bottom. Every count about this codebase is measured from its own repository, and the [documentation](/docs) is public so you can check it._
+
+## The best ShipFast alternatives in 2026
+
+The short answer first. ShipFast is the fastest way from an empty folder to a Next.js checkout, and for a product sold to one person with one credit card it is hard to beat. The alternatives win when something else matters more: teams and organizations, another framework, a mobile app, a free licence or a test gate. Every row was read from the product’s own site on 4 December 2026.
+
+| Alternative                                   | Price                                                                                     | Stack                                                                                                                      | Pick it when                                                                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Supastarter](https://supastarter.dev/)       | $349 one-time for one developer, $799 for five, $1,499 for ten; one framework per licence | Next.js or TanStack Start, Better Auth, Prisma or Drizzle, five payment providers                                          | You sell to teams and want organizations, seat-based billing and a full monorepo you prune                                                      |
+| [MakerKit](https://makerkit.dev/)             | $349 one-time for one developer, $649 for five, both discounted at launch                 | Next.js 16 or TanStack Start, with Supabase, Drizzle or Prisma; a separate Cloudflare kit                                  | You want team accounts and a kit maintained full time                                                                                           |
+| [TurboStarter](https://www.turbostarter.dev/) | $249 one-time per developer for the Core kit, $349 list                                   | A Next.js web app, an Expo mobile app and a WXT browser extension, with Better Auth and a Hono API                         | You need an iOS and Android app or a browser extension beside the web app                                                                       |
+| [Open SaaS](https://opensaas.sh/)             | Free, MIT licence                                                                         | Wasp, on React, Node.js and Prisma; Stripe, Polar or Lemon Squeezy                                                         | You want free, open-source code with an admin dashboard, file uploads and Playwright tests                                                      |
+| [Better-T-Stack](https://better-t-stack.dev/) | Free, MIT licence                                                                         | A CLI that scaffolds the TypeScript stack you pick, with Better Auth or Clerk                                              | You want a free, typed scaffold and will build billing and the admin yourself                                                                   |
+| [Stacknaut](https://stacknaut.com/)           | $199 one-time at launch, then $299, one developer, 12 months of updates                   | Vue 3, Fastify, Postgres with Drizzle and Stripe, deployed to Hetzner with Kamal 2 and Terraform                           | You build in Vue and want your own servers rather than a platform                                                                               |
+| SaaSy Land                                    | <TierPrice tier="core" /> one-time, not per seat, lifetime core updates                   | A CLI that writes TanStack Start on React, Better Auth, Drizzle or Prisma, Polar or Stripe, on Cloudflare or a Node server | You sell to companies and want roles, an admin, tests behind a <RepositoryFact name="coverageThreshold" />% gate and only the modules you chose |
+
+Four of them have a comparison of their own here: [Supastarter](/blog/supastarter-alternative), [MakerKit](/blog/makerkit-alternative-for-engineers), [Open SaaS](/blog/saasy-land-vs-open-saas) and [Better-T-Stack](/blog/better-t-stack-vs-saas-starter-kit), and [the best TanStack Start starter kits](/blog/best-tanstack-start-saas-starter-kits) puts six kits on one framework side by side. The rest of this article is the long version of the last row: what ShipFast saves, what it leaves for year two, and who should still buy it.
 
 ## The number ShipFast publishes, and the one it does not
 
 ShipFast does something most boilerplates avoid: it shows its arithmetic. Its homepage itemises the work it removes and totals it. Emails, four hours. Landing page, six. Stripe webhooks, four. SEO tags, two. Google OAuth, one. DNS, three. Protected API routes, two. **"22+ hours of headaches."**
 
-That number is honest, and the market agrees with it. Its counter showed **8,448 makers** on 17 November 2026. One testimonial on the page puts the personal figure at "15+ hrs." I have no argument with any of this. If your goal is to have a landing page, a login and a working checkout live before Monday, ShipFast is the correct purchase and this article will not talk you out of it.
+That number is honest, and the market agrees with it. Its counter showed **8,454 makers** on 4 December 2026. One testimonial on the page puts the personal figure at "15+ hrs." I have no argument with any of this. If your goal is to have a landing page, a login and a working checkout live before Monday, ShipFast is the correct purchase and this article will not talk you out of it.
 
 The second number is the one no starter kit publishes, because it is harder to itemise and much larger:
 
@@ -106,7 +133,7 @@ Not between an empty folder and a deploy. Between a deploy and a business. That 
 
 Hour 22 is a boilerplate question. **Hour <RepositoryFact name="headStartHours" /> is an architecture question**, and the two have almost nothing to do with each other.
 
-## At a glance
+## ShipFast vs SaaSy Land at a glance
 
 | Dimension                | ShipFast                                                | SaaSy Land                                                                                                                                                                                     |
 | ------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -277,7 +304,7 @@ The honest path is not a migration and anyone who tells you otherwise is selling
 
 ## Price, honestly
 
-ShipFast is $199 for the Starter tier and $249 for All-in on 17 November 2026, discounted from $299 and $349, both one-time and both for unlimited projects. Lifetime updates come with All-in.
+ShipFast is $199 for the Starter tier and $249 for All-in on 4 December 2026, discounted from $299 and $349, both one-time and both for unlimited projects. Lifetime updates come with All-in.
 
 SaaSy Land is <TierPrice tier="core" /> one-time, with lifetime core updates, no per-seat fee and no per-monthly-active-user fee. That buys the licence key the CLI activates on your machines, and unlimited projects under a commercial licence, which the CLI generates today.
 
@@ -293,8 +320,16 @@ The [documentation](/docs) is public, and every count about this codebase is mea
 
 <Cards>
 
-<Card title="Supastarter vs SaaSy Land" href="/blog/supastarter-alternative">
+<Card title="Supastarter alternatives, compared" href="/blog/supastarter-alternative">
   The closest paid competitor, compared on the one decision that happens before you type a command.
+</Card>
+
+<Card title="The MakerKit alternative for engineers" href="/blog/makerkit-alternative-for-engineers">
+  A kit maintained full time, with teams and per-seat billing, and how to decide against it.
+</Card>
+
+<Card title="SaaSy Land vs Open SaaS" href="/blog/saasy-land-vs-open-saas">
+  The most popular free SaaS starter, and the cases where free is the better choice.
 </Card>
 
 <Card title="Better-T-Stack vs a paid starter kit" href="/blog/better-t-stack-vs-saas-starter-kit">
@@ -319,7 +354,8 @@ The [documentation](/docs) is public, and every count about this codebase is mea
 
 - [ShipFast homepage](https://shipfa.st/), for pricing, the stack line, the 22-hour breakdown and the customer count
 - [ShipFast documentation](https://shipfa.st/docs), for the documentation structure and the JavaScript and TypeScript repository options
+- [Supastarter pricing](https://supastarter.dev/pricing), [MakerKit pricing](https://makerkit.dev/pricing), [TurboStarter pricing](https://www.turbostarter.dev/pricing), [Open SaaS](https://opensaas.sh/), [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack) and [Stacknaut pricing](https://stacknaut.com/pricing), for the alternatives’ prices, licences and stacks
 - [SaaSy Land documentation](/docs), for the configuration, the module list and the test gate
 - This repository's `tsconfig.json` and `vite.config.ts`, for the compiler flags and lint rules quoted above
 
-_Written by Piotr J. Borowiecki, who builds SaaSy Land. Figures for ShipFast were read from its public pages on 17 November 2026 and may have changed since; the links above go to the source rather than to a screenshot._
+_Written by Piotr J. Borowiecki, who builds SaaSy Land. Figures for ShipFast and the alternatives were read from their public pages on 4 December 2026 and may have changed since; the links above go to the source rather than to a screenshot._

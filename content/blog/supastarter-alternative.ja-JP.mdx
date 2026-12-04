@@ -1,6 +1,8 @@
 ---
-title: "Supastarterの代替：必要なものだけを生成する"
-description: "Supastarter と SaaSy Land を公平に比較します。モノレポ全体をクローンして不要な部分を削るか、回答をフラグで渡して選んだモジュールだけを生成するかです。"
+title: "2026年のSupastarter代替：必要なものだけを生成する"
+description: "検討に値する Supastarter の代替を、MakerKit や TurboStarter から SaaSy Land まで公平に比較します。モノレポ全体をクローンして不要な部分を削るか、選んだモジュールだけを生成するかです。"
+metaTitle: "2026年のSupastarter代替を比較"
+metaDescription: "Supastarter の代替を比較。MakerKit、TurboStarter、ShipFast、Open SaaS、SaaSy Land を価格、シート、スタック、テストで比べ、Supastarter が勝つ場面も。"
 excerpt: Supastarter はこのカテゴリで最も強力な有料の競合製品であり、公平に評価されるべきです。2 つの製品の違いは、最初のコミットより前に下される 1 つのアーキテクチャ上の決定にあり、その決定が今後 2 年間のすべてのアップデートの手間を左右します。
 author: piotr-borowiecki
 date: 2026-08-15
@@ -15,6 +17,8 @@ tags:
 faq:
   - question: Supastarter の代替として最適なものは何ですか？
     answer: "Supastarter を検討しているほとんどの人にとって、正直な答えは Supastarter です。1,520 人の開発者に支持されている、本格的でしっかりとメンテナンスされた製品です。次の 3 点が重要な場合は、ほかの選択肢を検討してください。不要な部分を削る完全なクローンではなく、選んだモジュールだけを書き出すジェネレーター。しきい値のないテストではなく、強制されるカバレッジゲート。そして、開発者のシート数やフレームワークごとに決まるのではない、1 つの価格です。SaaSy Land の CLI は現在、そのコンフィギュレーターで選択できるオプションからプロジェクトを生成し、その中には Polar か Stripe による課金も含まれます。Postgres、マルチテナンシー、その他のフレームワークは提供予定です。"
+  - question: TurboStarter は Supastarter と比べてどうですか？
+    answer: "解決する問題が異なります。TurboStarter の Core キットは、2026年12月4日時点で定価 $349 に対して $249 の買い切りです。Next.js の Web アプリ、Expo のモバイルアプリ、WXT のブラウザー拡張機能を 1 つのコードベースにまとめ、Better Auth と Hono の API を備えており、開発者ごとに 1 つのライセンスが必要です。Supastarter は開発者 1 シートで $349 の、Next.js または TanStack Start 上の Web 向けキットで、組織、招待、シート単位の課金がすでにモデル化されています。ストアに並ぶアプリが必要なら TurboStarter を、顧客が Web 上のチームなら Supastarter を選んでください。"
   - question: Supastarter はどのように提供され、インストールされますか？
     answer: "リポジトリをクローンする CLI を通じて提供されます。ドキュメントには npx supastarter new my-awesome-project が記載されており、このコマンドがクローン、設定、インストールを行います。代替手段として手動の git clone も用意されています。セットアップでは続いて Supastarter のリポジトリを git の upstream リモートとして追加するため、今後のバージョンはプロジェクトへのマージとして届きます。"
   - question: git の upstream によるアップデートモデルの何が問題なのですか？
@@ -47,11 +51,26 @@ faq:
 
 </Callout>
 
-_最終確認：2026年11月17日。Supastarter に関する記述はすべて、この日に公式サイト、公開ドキュメント、変更履歴から改めて読み取ったもので、末尾にリンクを掲載しています。このコードベースに関する数値はすべて、このコードベース自身のリポジトリで計測したものです。_
+_最終確認：2026年12月4日。Supastarter とほかのキットに関する記述はすべて、この日にそれぞれの公式サイト、公開ドキュメント、変更履歴から改めて読み取ったもので、末尾にリンクを掲載しています。このコードベースに関する数値はすべて、このコードベース自身のリポジトリで計測したものです。_
+
+## Supastarter の代替をひと目で比較
+
+Supastarter の代替を探す検索のほとんどは、5 つのキットのどれかに行き着きます。ここでは Supastarter が売りにしている価格とシートの観点で、2026年12月4日時点でそれぞれの公式サイトに掲載されていた内容を並べ、それぞれが Supastarter に勝る場面を添えています。
+
+| キット                                        | 価格（買い切り）                                                                      | ライセンス                                                                                | スタック                                                                                             | Supastarter より選ぶべき場面                                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [Supastarter](https://supastarter.dev/)       | $349、$799、$1,499                                                                    | 開発者 1 人、5 人、10 人。フレームワークは 1 つ                                           | Next.js または TanStack Start、Better Auth、Prisma または Drizzle                                    | この表の基準                                                                                                                    |
+| [MakerKit](https://makerkit.dev/)             | 定価 $349 または $649。どちらもローンチ割引あり                                       | 開発者 1 人または 5 人                                                                    | Next.js 16 または TanStack Start に、Supabase、Drizzle、Prisma のいずれか                            | Supabase ネイティブのキット、または MakerKit 独自のドキュメントとサポートが欲しい場合                                           |
+| [TurboStarter](https://www.turbostarter.dev/) | Core キットは $249、定価 $349                                                         | 開発者ごとに 1 ライセンス                                                                 | Next.js の Web アプリ、Expo のモバイルアプリ、WXT のブラウザー拡張機能に、Better Auth と Hono の API | 同じコードベースから iOS と Android のアプリ、またはブラウザー拡張機能が必要な場合                                              |
+| [ShipFast](https://shipfa.st/)                | $199 または $249                                                                      | プロジェクト数無制限                                                                      | Next.js、MongoDB または Supabase、NextAuth、Stripe または Lemon Squeezy                              | 個人に販売し、より安く今週中にローンチしたい場合                                                                                |
+| [Open SaaS](https://opensaas.sh/)             | 無料                                                                                  | MIT ライセンス                                                                            | React、Node.js、Prisma 上の Wasp。Stripe、Polar、Lemon Squeezy                                       | 予算がゼロで、Wasp フレームワークで問題ない場合                                                                                 |
+| SaaSy Land                                    | <TierPrice tier="core" />、<TierPrice tier="complete" />、<TierPrice tier="agency" /> | シート単位の価格なし。各キーは同時に最大 <ActivationLimit tier="agency" /> 台の端末で動作 | React の TanStack Start、Better Auth、Drizzle または Prisma、Polar または Stripe を書き出す CLI      | 選んだモジュールだけ、<RepositoryFact name="coverageThreshold" />% のカバレッジゲート、そしてシート単位ではない価格が欲しい場合 |
+
+[ShipFast の代替](/blog/shipfast-alternative-for-engineers)、[MakerKit](/blog/makerkit-alternative-for-engineers)、[Open SaaS](/blog/saasy-land-vs-open-saas) にはそれぞれ個別の比較記事があり、[TanStack Start のおすすめスターターキット](/blog/best-tanstack-start-saas-starter-kits) では、Supastarter が追加したフレームワーク上の 6 つのキットを比較しています。この記事の残りは、最後の行を詳しく説明したものです。
 
 ## まずは批判ではない点から
 
-Supastarter を候補に挙げているなら、あなたの目は確かです。このカテゴリで最も本格的な有料の競合製品であり、検索結果を占める週末仕立てのテンプレートとはまったくの別物です。ホームページによれば、**1,520 人の開発者**が購入しています。何年にもわたってきちんとメンテナンスされてきました。作者はマーケターではなくエンジニアであり、それはコードにもドキュメントにも表れています。
+Supastarter を候補に挙げているなら、あなたの目は確かです。このカテゴリで最も本格的な有料の競合製品であり、検索結果を占める週末仕立てのテンプレートとはまったくの別物です。2026年12月4日時点のホームページによれば、**1,523 人の開発者**が購入しています。何年にもわたってきちんとメンテナンスされてきました。作者はマーケターではなくエンジニアであり、それはコードにもドキュメントにも表れています。
 
 このカテゴリのほとんどの製品がまったく行っていないことを、4 つ行っています。
 
@@ -65,7 +84,7 @@ Supastarter を候補に挙げているなら、あなたの目は確かです�
 
 Supastarter を肥大化した週末仕立てのコードだと言う人は、そのコードを読んでいません。この記事の残りは、信頼できる 2 つの選択肢の比較であり、こき下ろしではありません。
 
-## ひと目で比較
+## Supastarter と SaaSy Land をひと目で比較
 
 最初にお伝えしておくと、SaaSy Land の CLI はベータ版です。お使いの端末でライセンスキーを有効化し（`activate`、`whoami`、`deactivate`）、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上の React と TanStack Start で、SQLite には Drizzle か Prisma ORM を使い、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列には、現在書き出される選択肢と、提供予定の選択肢を示しています。
 
@@ -74,7 +93,7 @@ Supastarter を肥大化した週末仕立てのコードだと言う人は、�
 | 提供方法               | CLI がモノレポ全体をクローンし、あなたが削る                          | CLI が選択したモジュールだけを生成                                                                                                                                                                                                                                  |
 | プロジェクト構成       | Next.js 版では 4 つのアプリ                                           | モノリス、または 1 つの Bun ワークスペースに収めた Web アプリと Hono API。マイクロサービスは提供予定                                                                                                                                                                |
 | アップデート           | `git remote add upstream` とマージ                                    | 提供予定：生成したモジュールに対する差分                                                                                                                                                                                                                            |
-| フレームワーク         | Next.js、Nuxt、TanStack Start のいずれか。ライセンスごとに 1 つ       | まず React の TanStack Start。React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定                                                                                |
+| フレームワーク         | Next.js または TanStack Start。ライセンスごとに 1 つ                  | まず React の TanStack Start。React の Next.js と React Router、Angular の Analog と Angular SSR、Vue の Nuxt、Svelte の SvelteKit、Solid の SolidStart と TanStack Start は提供予定                                                                                |
 | ランタイム             | Node                                                                  | まず Node。Bun と Deno は提供予定                                                                                                                                                                                                                                   |
 | データベース           | デフォルトは Prisma または Drizzle 経由の Postgres                    | Cloudflare D1 上またはファイルの SQLite と、Drizzle か Prisma。Neon、Supabase、独自のサーバーの Postgres と Turso は提供予定                                                                                                                                        |
 | 認証                   | Better Auth：パスワード、パスキー、マジックリンク、2FA、OAuth、ロール | リポジトリ内の Better Auth、2FA、OAuth、ロール、読めるセッション                                                                                                                                                                                                    |
@@ -187,7 +206,7 @@ lint: {
 
 ## それぞれの製品の実際のコスト
 
-Supastarter のプランは、開発者 1 シートで **$349** の Solo、最大 5 シートでコンサルティング通話と優先サポートが付く **$799** の Startup、最大 10 シートでホワイトラベル対応、プライベートな Discord チャンネル付きの **$1,499** の Agency です。各ライセンスが対象とするフレームワーク版は 1 つで、Next.js、Nuxt、TanStack Start のいずれかです。
+Supastarter のプランは、開発者 1 シートで **$349** の Solo、最大 5 シートでコンサルティング通話と優先サポートが付く **$799** の Startup、最大 10 シートでホワイトラベル対応、プライベートな Discord チャンネル付きの **$1,499** の Agency です。各ライセンスが対象とするフレームワーク版は 1 つで、Next.js か TanStack Start のどちらかです。2026年12月4日時点の料金ページで販売されていたのは、この 2 つでした。
 
 SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPrice tier="complete" />**、Agency が **<TierPrice tier="agency" />** です。いずれも買い切りの商用 CLI ライセンスで、CLI は編集可能なアプリケーションのソースをあなた自身のリポジトリに書き出します。Core と Complete は購入者自身の製品をカバーし、Agency はクライアント案件もカバーします。どのプランも開発者のシート数に応じた価格ではありません。シートがあるとすれば、Agency に含まれるコース、reactprojects.com、angularprojects.com のチーム用シートだけで、これらは提供予定です。一方で、キーごとに数えるのは端末です。同時に有効化できるのは Core で <ActivationLimit tier="core" /> 台、Complete で <ActivationLimit tier="complete" /> 台、Agency で <ActivationLimit tier="agency" /> 台で、ライセンスページで解放した端末の有効化枠は別の端末に使えます。
 
@@ -207,7 +226,7 @@ SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPric
 
 ## Supastarter を買うべき人
 
-4 アプリ構成のモノレポを最初から使いたい、どのみち自分でもそう作るという人は Supastarter を買ってください。Creem や Dodo Payments が特に必要な場合も同様です。ほかにサポートしているところはほとんどありません。代わりに決めてくれるジェネレーターよりも、自分で読んで削れる完全なリファレンス実装を重視する場合。作者との 60 分の通話に数百ドルの価値がある場合。購入者によっては明らかにそうです。Postgres と Prisma を使っていて、今後も使い続けるつもりの場合。Vue で開発する場合。Supastarter には Nuxt 版があり、SaaSy Land の CLI が書き出すのは React だけだからです。
+4 アプリ構成のモノレポを最初から使いたい、どのみち自分でもそう作るという人は Supastarter を買ってください。Creem や Dodo Payments が特に必要な場合も同様です。ほかにサポートしているところはほとんどありません。代わりに決めてくれるジェネレーターよりも、自分で読んで削れる完全なリファレンス実装を重視する場合。作者との 60 分の通話に数百ドルの価値がある場合。購入者によっては明らかにそうです。Postgres と Prisma を使っていて、今後も使い続けるつもりの場合。Vue で開発する場合。Supastarter のドキュメントには今も Nuxt 版が記載されていますが、2026年12月4日時点の料金ページで販売されていたのは Next.js と TanStack Start だけだったので、購入前に問い合わせてください。なお、SaaSy Land の CLI が書き出すのは React だけです。
 
 実際の顧客を持つ良い製品であり、選んで恥ずかしい思いをすることはありません。
 
@@ -221,9 +240,13 @@ SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPric
 
 <Cards>
 
-<Card title="ShipFast の代替" href="/blog/shipfast-alternative-for-engineers">
+<Card title="ShipFast のおすすめ代替" href="/blog/shipfast-alternative-for-engineers">
   市場のもう一方の端。節約した 22 時間が、
   <RepositoryFact name="headStartHours" /> 時間目にどれだけのコストになるか。
+</Card>
+
+<Card title="エンジニアのための MakerKit 代替" href="/blog/makerkit-alternative-for-engineers">
+  最も近い同種のキット。フルタイムで保守され、チームとシート単位の課金を備えています。
 </Card>
 
 <Card title="Better-T-Stack と有料スターターキットの比較" href="/blog/better-t-stack-vs-saas-starter-kit">
@@ -257,7 +280,8 @@ SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPric
 - [Supastarter のセットアップドキュメント](https://supastarter.dev/docs/nextjs/setup)：CLI コマンドと git の upstream によるアップデートモデル
 - [Supastarter の FAQ](https://supastarter.dev/faq)：ライセンスごとに 1 つのフレームワーク版
 - [Supastarter の変更履歴](https://supastarter.dev/changelog)：プルリクエストで実行されるチェック
+- [MakerKit の料金](https://makerkit.dev/pricing)、[TurboStarter の料金](https://www.turbostarter.dev/pricing)、[ShipFast](https://shipfa.st/)、[Open SaaS](https://opensaas.sh/)：ほかのキットの価格、ライセンス、スタック
 - [SaaSy Land のドキュメント](/docs) と [コンフィギュレーター](/#cli)：モジュール一覧とスキャフォールドの質問
 - このリポジトリの `vite.config.ts`：上で引用したカバレッジのしきい値と lint オプション
 
-_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Supastarter の数値は 2026年11月17日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Supastarter とほかのキットの数値は 2026年12月4日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vite-plus/test"
+
+import { createTestRouter } from "~/src/platform/testing/lib/render"
+
+import { isNoindexRoute } from "~/src/lib/seo"
+
+import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
+import { routeTree } from "~/src/routeTree.gen"
+
+const PUBLIC_REQUEST_RENDERED_ROUTES = [ROUTES.API.INDEX, ROUTES.COURSES]
+
+const ROUTE_PATHS = Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath)
+
+const isPublicRequestRendered = (path: string): boolean =>
+  PUBLIC_REQUEST_RENDERED_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))
+
+describe("which pages search engines may index", () => {
+  it("keeps every page the Worker renders per request out of search results, except the API and the course pages", () => {
+    const rendered = ROUTE_PATHS.filter((path) => isRequestRenderedRoute(path) && !isPublicRequestRendered(path))
+
+    expect(rendered).toContain(ROUTES.AUTH.SIGN_IN)
+    expect(rendered.filter((path) => !isNoindexRoute(path))).toStrictEqual([])
+  })
+
+  it("lets every prerendered page and every course page be indexed", () => {
+    const indexable = ROUTE_PATHS.filter((path) => !isRequestRenderedRoute(path) || path.startsWith(ROUTES.COURSES))
+
+    expect(indexable).toContain(ROUTES.DOCS.INDEX)
+    expect(indexable.filter((path) => isNoindexRoute(path))).toStrictEqual([])
+  })
+})

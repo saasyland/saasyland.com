@@ -20,10 +20,11 @@ import { SECURITY_TXT_CONTENT } from "../../src/lib/security-txt"
 import {
   NOFOLLOW,
   ORGANIZATION_LOGO,
-  ORGANIZATION_STRUCTURED_DATA_HTML,
+  SITE_STRUCTURED_DATA_HTML,
   PAGES_SITEMAP_PATH,
   SITEMAP_PATH,
   SOCIAL_IMAGE,
+  isNoindexRoute,
   toOpenGraphLocale,
 } from "../../src/lib/seo"
 import { MILLISECONDS_PER_SECOND } from "../../src/lib/duration"
@@ -140,6 +141,7 @@ const URL_ENTRY = /<url>(?<entry>[\s\S]*?)<\/url>/gu
 const ENTRY_LOCATION = /<loc>(?<url>[^<]+)<\/loc>/u
 const ALTERNATE_ENTRY = /<xhtml:link rel="alternate" hreflang="(?<hreflang>[^"]+)" href="(?<href>[^"]+)"\/>/gu
 const REDIRECT_LINK = /<a\b[^>]*\bhref="[^"]*[?&]redirect=[^"]*"[^>]*>/gu
+const INTERNAL_LINK = /<a\b[^>]*\bhref="(?<href>\/(?!\/)[^"]*)"[^>]*>/gu
 const LOCALIZED_DOCS_PAGE = "/de-DE/docs/tooling/testing"
 
 const clusters = (xml: string): Map<string, string[]> =>
@@ -188,6 +190,17 @@ test("every prerendered link that carries a redirect back is nofollow, so crawle
 
   expect(links.length).toBeGreaterThan(0)
   expect(links.filter((link) => !link.includes(`rel="${NOFOLLOW}"`))).toStrictEqual([])
+})
+
+test("every prerendered link to a page kept out of search results, such as sign-in or the licence page, is nofollow", () => {
+  const links = globSync("**/index.html", { cwd: CLIENT_DIR }).flatMap((file) =>
+    Array.from(readFileSync(join(CLIENT_DIR, file), "utf8").matchAll(INTERNAL_LINK)).filter(({ groups }) =>
+      isNoindexRoute(groups?.["href"] ?? ROUTES.HOME),
+    ),
+  )
+
+  expect(links.length).toBeGreaterThan(0)
+  expect(links.map(([link]) => link).filter((link) => !link.includes(`rel="${NOFOLLOW}"`))).toStrictEqual([])
 })
 
 test("every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results", async ({
@@ -252,7 +265,7 @@ test("serves security.txt as UTF-8 plain text at its well-known path, without a 
 })
 
 test("the prerendered home page describes the organisation in structured data", async ({ request }) => {
-  const { __html: html } = ORGANIZATION_STRUCTURED_DATA_HTML
+  const { __html: html } = SITE_STRUCTURED_DATA_HTML
   const response = await request.get(ROUTES.HOME)
 
   expect(response.status()).toBe(HTTP_STATUS.OK)

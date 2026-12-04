@@ -10,6 +10,7 @@ import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, type SiteEntry } from "~/src/data/navigation.constants"
 
 import { preloadWhenIdle } from "~/src/lib/idle-preload"
+import { followAttributes } from "~/src/lib/seo"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
 import { MobileMenu } from "~/src/presentation/components/custom/mobile-menu"
@@ -97,6 +98,7 @@ export const Navigation = (): JSX.Element => {
               {header.map((entry, position) => (
                 <Link
                   {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
+                  {...followAttributes(entry.to)}
                   className="relative rounded-md px-2 py-1.5 text-body-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[status=active]:text-foreground"
                   key={position}
                   to={entry.to}

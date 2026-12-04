@@ -1,6 +1,8 @@
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
 import { toScriptJson } from "~/src/lib/script-json"
 
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -31,6 +33,24 @@ export const ORGANIZATION_LOGO = {
   PATH: `/images/logo.${SOCIAL_IMAGE_FORMAT}`,
   SIZE: 512,
 } as const
+
+const NOINDEX_ROUTES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX, ROUTES.AUTH.BASE, ROUTES.NEWSLETTER.BASE]
+
+export const isNoindexRoute = (href: string): boolean => {
+  const pathname = deLocalizePathname(new URL(href, APP_URL).pathname)
+
+  return NOINDEX_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+}
+
+export const documentRobots = ({ mode, pathnames }: { readonly mode: string; readonly pathnames: readonly string[] }): string => {
+  if (mode !== ENVIRONMENT.PRODUCTION) {
+    return ROBOTS.NON_PRODUCTION
+  }
+
+  return pathnames.some((pathname) => isNoindexRoute(pathname)) ? ROBOTS.NOINDEX : ROBOTS.FULL_PREVIEWS
+}
+
+export const followAttributes = (href: string): { readonly rel?: typeof NOFOLLOW } => (isNoindexRoute(href) ? { rel: NOFOLLOW } : {})
 
 export const SITEMAP_PATH = "/sitemap.xml"
 
@@ -327,4 +347,12 @@ export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string
   __html: toScriptJson(data),
 })
 
-export const ORGANIZATION_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, ...ORGANIZATION })
+const WEBSITE: StructuredDataNode = {
+  "@id": `${APP_URL}/#website`,
+  "@type": "WebSite",
+  name: APP_NAME,
+  publisher: { "@id": ORGANIZATION_ID },
+  url: absoluteUrl(APP_URL, ROUTES.HOME),
+}
+
+export const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] })

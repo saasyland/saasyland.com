@@ -9,6 +9,8 @@ import defaultMdxComponents from "@fumadocs/base-ui/mdx"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { followAttributes } from "~/src/lib/seo"
+
 import { Alert, AlertDescription, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -39,7 +41,7 @@ const TASK_LIST_ITEM = "task-list-item"
 
 const MdxLink = ({ href, ...props }: ComponentProps<"a">): JSX.Element => {
   if (href?.startsWith(INTERNAL_PREFIX) === true) {
-    return <a href={localizeHref({ href, locale: getCurrentLocale() })} {...props} />
+    return <a href={localizeHref({ href, locale: getCurrentLocale() })} {...followAttributes(href)} {...props} />
   }
 
   return <a href={href} {...props} />

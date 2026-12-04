@@ -31,7 +31,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 
 import { starCountQuery } from "~/src/lib/github"
-import { ORGANIZATION_STRUCTURED_DATA_HTML, ROBOTS } from "~/src/lib/seo"
+import { ROBOTS, SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
 
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 
@@ -258,7 +258,7 @@ describe("public route content", () => {
   })
 
   it("describes the organisation in the landing page's structured data", async () => {
-    const { __html: html } = ORGANIZATION_STRUCTURED_DATA_HTML
+    const { __html: html } = SITE_STRUCTURED_DATA_HTML
     await renderRoute("/")
     expect(document.querySelector('script[type="application/ld+json"]')?.innerHTML).toBe(html)
   })

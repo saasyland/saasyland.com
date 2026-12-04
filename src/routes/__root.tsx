@@ -11,13 +11,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { getLocaleDirection } from "~/src/modules/_core/constants/locale"
 
 import { THEME } from "~/src/presentation/theme"
 
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
-import { ROBOTS, toOpenGraphLocale } from "~/src/lib/seo"
+import { documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
@@ -77,11 +76,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: ({ context }) =>
     preloadNamespaces({ locale: getCurrentLocale(), namespaces: ROOT_NAMESPACES, queryClient: context.queryClient }),
   component: RootComponent,
-  head: () => ({
+  head: ({ matches }) => ({
     links: [DOCUMENT_STYLESHEET, ...fontPreloads(getCurrentLocale())],
     meta: [
       { content: "width=device-width, initial-scale=1", name: "viewport" },
-      { content: import.meta.env.MODE === ENVIRONMENT.PRODUCTION ? ROBOTS.FULL_PREVIEWS : ROBOTS.NON_PRODUCTION, name: "robots" },
+      { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
     ],
   }),
   shellComponent: RootDocument,

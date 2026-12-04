@@ -11,6 +11,7 @@ import { CTA_CLASSES } from "~/src/data/cta"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
+import { followAttributes } from "~/src/lib/seo"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -67,6 +68,7 @@ export const MobileMenu = (): JSX.Element => {
                       <li key={position}>
                         <Link
                           {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
+                          {...followAttributes(entry.to)}
                           className="group flex items-center justify-between gap-6 py-4 text-lead font-medium tracking-tight text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground"
                           onClick={close}
                           to={entry.to}

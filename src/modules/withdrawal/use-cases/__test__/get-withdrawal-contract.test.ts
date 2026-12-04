@@ -103,11 +103,9 @@ describe("get-withdrawal-contract", () => {
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({ contract: { receivedAt: undefined } })
 
-    await db.insert(withdrawal).values(statementFor(WITHDRAWAL_LICENSES.BUYER, WITHDRAWAL_ORDERS.BUYER.id))
-    const [received] = await db
-      .select({ createdAt: withdrawal.createdAt })
-      .from(withdrawal)
-      .where(eq(withdrawal.polarOrderId, WITHDRAWAL_ORDERS.BUYER.id))
+    const current = statementFor(WITHDRAWAL_LICENSES.BUYER, WITHDRAWAL_ORDERS.BUYER.id)
+    await db.insert(withdrawal).values(current)
+    const [received] = await db.select({ createdAt: withdrawal.createdAt }).from(withdrawal).where(eq(withdrawal.id, current.id))
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({ contract: { receivedAt: received?.createdAt } })
   })

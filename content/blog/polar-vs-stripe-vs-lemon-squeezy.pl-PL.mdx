@@ -1,8 +1,8 @@
 ---
-title: "Polar kontra Stripe kontra Lemon Squeezy dla niezależnego SaaS-a w 2026 roku"
-description: "Formalny sprzedawca czy operator płatności? Polar, Stripe i Lemon Squeezy porównane pod kątem VAT, zwrotów, opłat, kluczy licencyjnych i wypłat, teraz gdy Lemon Squeezy kończy działalność."
-metaTitle: "Polar kontra Stripe kontra Lemon Squeezy w 2026"
-metaDescription: "Formalny sprzedawca czy operator płatności? Polar, Stripe i Lemon Squeezy porównane pod kątem VAT, zwrotów, opłat, kluczy licencyjnych i wypłat."
+title: "Polar kontra Stripe kontra Lemon Squeezy kontra Creem dla niezależnego SaaS-a w 2026 roku"
+description: "Formalny sprzedawca czy operator płatności? Polar, Stripe, Lemon Squeezy i Creem porównane pod kątem VAT, zwrotów, opłat, kluczy licencyjnych i wypłat, teraz gdy Lemon Squeezy kończy działalność."
+metaTitle: "Polar, Stripe, Creem czy Lemon Squeezy w 2026"
+metaDescription: "Formalny sprzedawca czy operator płatności? Polar, Stripe, Creem i Lemon Squeezy: VAT, opłaty, klucze licencyjne i wypłaty, gdy Lemon Squeezy się zamyka."
 excerpt: "Ten wybór sprowadza się w dużej mierze do jednego pytania: kto sprzedaje Twoje oprogramowanie Twojemu klientowi? Odpowiedź na nie przesądza o reszcie: o deklaracjach VAT, zwrotach, opłatach i kluczach licencyjnych. Od 16 listopada 2026 roku, kiedy Lemon Squeezy zapowiedział zamknięcie, ta odpowiedź jest pilniejsza."
 author: piotr-borowiecki
 date: 2026-11-17
@@ -37,14 +37,25 @@ faq:
       płatności 31 marca 2027 roku. Poleca Stripe Managed Payments, formalnego sprzedawcę, którego
       jego zespół stworzył w Stripe, o ile Twoja firma ma siedzibę w obsługiwanym kraju. Drugim
       formalnym sprzedawcą stworzonym z myślą o programistach jest Polar, z kluczami licencyjnymi,
-      portalem klienta i platformą open source; z niego korzysta saasyland.com. Zacznij od kluczy
-      licencyjnych i subskrypcji, bo te najtrudniej przenieść.
+      portalem klienta i platformą open source; z niego korzysta saasyland.com. Trzecim do
+      porównania jest Creem, formalny sprzedawca, który pobiera 3,9% + 0,40 USD od transakcji. Zacznij
+      od kluczy licencyjnych i subskrypcji, bo te najtrudniej przenieść.
+  - question: Polar czy Creem, co lepiej sprawdzi się w niezależnym SaaS-ie?
+    answer: >-
+      Obie firmy są formalnymi sprzedawcami bez miesięcznego abonamentu w podstawowych planach. 4 grudnia
+      2026 roku Creem pobierał 3,9% + 0,40 USD od transakcji i nie podawał opłaty za karty
+      zagraniczne, a darmowy plan Starter w Polarze pobierał 5% + 0,50 USD oraz 1,5% za karty wydane
+      poza USA, więc sprzedaż za 100 USD opłacona europejską kartą kosztuje 4,30 USD w Creem i 7,00
+      USD w planie Starter Polara. Creem wypłaca pieniądze 1. i 15. dnia każdego miesiąca i obsługuje
+      podział przychodów; Polar wypłaca je, gdy o to poprosisz, i ogranicza liczbę urządzeń, na
+      których można aktywować klucz licencyjny. Wybieraj najpierw według potrzebnych funkcji, a
+      dopiero potem według opłaty.
   - question: Czy Paddle to dobra alternatywa dla Lemon Squeezy?
     answer: >-
       Paddle również jest formalnym sprzedawcą: bez abonamentu pobiera 5% + 0,50 USD od każdej
       transakcji w formularzu płatności, a do tego pobiera podatek, pilnuje terminów i składa za
       Ciebie deklaracje podatku od sprzedaży. Powinien trafić na listę kandydatów obok Polara i Stripe
-      Managed Payments; to porównanie obejmuje trzech dostawców wymienionych w tytule.
+      Managed Payments; to porównanie obejmuje dostawców wymienionych w tytule.
   - question: Czy Stripe rozlicza za mnie VAT?
     answer: >-
       W Stripe Payments sprzedawcą jesteś Ty, więc podatek od każdej sprzedaży jest Twoim
@@ -56,7 +67,8 @@ faq:
   - question: Którzy dostawcy płatności wydają klucze licencyjne?
     answer: >-
       Polar i Lemon Squeezy wydają klucz licencyjny przy każdym zakupie, z limitami aktywacji i API
-      do aktywowania i weryfikowania kluczy. Stripe nie ma kluczy licencyjnych; jego Entitlements
+      do aktywowania i weryfikowania kluczy, a dokumentacja Creem wymienia klucze licencyjne wśród
+      jego podstawowych funkcji. Stripe nie ma kluczy licencyjnych; jego Entitlements
       przyznają i odbierają dostęp do funkcji, a wydawanie kluczy trzeba zbudować samodzielnie. CLI
       SaaSy Land aktywuje urządzenia przez klucze licencyjne Polara: do {coreMachines, number} naraz
       w pakiecie Podstawa, do {completeMachines, number} w pakiecie Komplet i do
@@ -101,7 +113,7 @@ Porównanie Polara, Stripe i Lemon Squeezy dla niezależnego SaaS-a, napisane pr
 1. Pytanie, które rozstrzyga większą część wyboru: formalny sprzedawca czy operator płatności.
 2. Kto u każdego z dostawców zajmuje się VAT i podatkiem od sprzedaży, fakturami, zwrotami i obciążeniami zwrotnymi.
 3. Opłaty, wypłaty, klucze licencyjne, portale klienta i webhooki według stron samych dostawców.
-4. Zamknięcie Lemon Squeezy, ogłoszone 16 listopada 2026 roku, i to, dokąd mogą przejść jego sprzedawcy.
+4. Zamknięcie Lemon Squeezy, ogłoszone 16 listopada 2026 roku, to, dokąd mogą przejść jego sprzedawcy, i porównanie Polara z Creem.
 5. Dlaczego saasyland.com korzysta z Polara i kiedy lepszym wyborem jest Stripe.
 
 </Callout>
@@ -112,7 +124,7 @@ Ten artykuł wyjaśnia, jak działają formalny sprzedawca, VAT i podatek od spr
 
 </Callout>
 
-_Ostatnio sprawdzono 17 listopada 2026 roku. Każdą opłatę i funkcję Polara, Stripe i Lemon Squeezy opisaną niżej sprawdzono tego dnia w cenniku, dokumentacji lub warunkach samego dostawcy, a linki do źródeł są na dole strony. Ceny się zmieniają, więc przed rejestracją sprawdź linki. Każda cena i każdy limit SaaSy Land na tej stronie pochodzą wprost z kodu strony._
+_Ostatnio sprawdzono 17 listopada 2026 roku. Każdą opłatę i funkcję Polara, Stripe i Lemon Squeezy opisaną niżej sprawdzono tego dnia w cenniku, dokumentacji lub warunkach samego dostawcy, a opłaty Polara i wszystkie dane o Creem 4 grudnia 2026 roku; linki do źródeł są na dole strony. Ceny się zmieniają, więc przed rejestracją sprawdź linki. Każda cena i każdy limit SaaSy Land na tej stronie pochodzą wprost z kodu strony._
 
 ## Pytanie, które rozstrzyga prawie wszystko: kto sprzedaje Twoje oprogramowanie?
 
@@ -196,9 +208,25 @@ Jeśli dziś sprzedajesz przez Lemon Squeezy:
 
 1. **Zacznij od kluczy licencyjnych i subskrypcji.** Historię płatności można wyeksportować; kłopoty klientom sprawiają dopiero aktywne klucze, które sprawdza Twoje oprogramowanie, i odnowienia, które nie mogą wygasnąć.
 2. **Sprawdź warunki, zanim oprzesz plan na Managed Payments.** Usługa obsługuje firmy z siedzibą w krajach z listy, która obejmuje wszystkie 27 państw UE i Wielką Brytanię, a przy tym wyłącznie produkty cyfrowe sprzedawane przez Stripe Checkout lub Payment Links.
-3. **Porównaj z Polarem, jeśli zależy Ci na kluczach licencyjnych.** Spośród formalnych sprzedawców, którzy wciąż przyjmują nowych sprzedawców, to Polar ma wbudowane klucze licencyjne.
+3. **Porównaj Polara i Creem, jeśli zależy Ci na kluczach licencyjnych.** Managed Payments ich nie ma; Polar ma wbudowane klucze licencyjne z limitami aktywacji, a Creem wymienia klucze licencyjne wśród swoich funkcji.
 
-Dla nowego produktu Lemon Squeezy nie wchodzi już w grę, więc z porównania trzech dostawców robi się wybór jednej z dwóch dróg: formalny sprzedawca (Polar lub Stripe Managed Payments) albo operator płatności (Stripe).
+Dla nowego produktu Lemon Squeezy nie wchodzi już w grę, więc to porównanie sprowadza się do wyboru jednej z dwóch dróg: formalny sprzedawca (Polar, Creem lub Stripe Managed Payments) albo operator płatności (Stripe).
+
+## Polar kontra Creem
+
+Creem to drugi formalny sprzedawca, z którym niezależni programiści porównują Polara. Oto obie firmy obok siebie, tak jak przedstawiały ich własne strony 4 grudnia 2026 roku:
+
+| Pytanie                  | Polar                                                                                       | Creem                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Kto sprzedaje kupującemu | Polar jako odsprzedawca                                                                     | Creem jako formalny sprzedawca                                          |
+| Opłata                   | 5% + 0,50 USD w darmowym planie Starter; 3,8% + 0,40 USD w planie Pro za 20 USD miesięcznie | 3,9% + 0,40 USD, bez miesięcznego abonamentu                            |
+| Karty spoza USA          | 1,5% więcej w każdym planie                                                                 | Według cennika bez opłat za karty zagraniczne                           |
+| Podatki                  | Przejmuje odpowiedzialność, składa deklaracje i odprowadza podatek                          | Pobiera i odprowadza VAT, GST i podatek od sprzedaży w ponad 50 krajach |
+| Wypłaty                  | Zlecane przez Ciebie                                                                        | 1. i 15. dnia każdego miesiąca, na konto bankowe lub do portfela USDC   |
+| Klucze licencyjne        | Wbudowane, z limitami aktywacji                                                             | Wymienione wśród podstawowych funkcji                                   |
+| Poza tym                 | Portal klienta, wtyczka dla Better Auth, platforma open source                              | Portal klienta, podział przychodów i programy partnerskie               |
+
+Pod względem ceny Creem kosztuje mniej przy sprzedaży poza USA: sprzedaż za 100 USD opłacona europejską kartą kosztuje w Creem 4,30 USD opłat, wobec 7,00 USD w planie Starter Polara i 5,70 USD w planie Pro, nie licząc opłat za wypłaty i przewalutowanie. Wybierz Creem, gdy ta marża liczy się najbardziej albo gdy dzielisz przychody ze wspólnikami i partnerami afiliacyjnymi. Wybierz Polara, gdy potrzebujesz kluczy licencyjnych, które ograniczają liczbę aktywacji na urządzeniach, albo chcesz, żeby Better Auth znał Twoich klientów; właśnie z tych dwóch powodów saasyland.com z niego korzysta.
 
 ## Dlaczego saasyland.com korzysta z Polara
 
@@ -244,6 +272,10 @@ CLI SaaSy Land generuje projekty z opcji, które możesz wybrać w [konfigurator
   Dwa płatne zestawy startowe dla Reacta porównane pod kątem decyzji, która zapada przed pierwszym poleceniem.
 </Card>
 
+<Card title="Better Auth kontra Clerk kontra Auth.js" href="/blog/better-auth-vs-clerk-vs-authjs">
+  Ile kosztuje każda opcja uwierzytelniania przy dużej skali, kto trzyma Twoją tabelę użytkowników i jak przeprowadzić migrację z Clerk.
+</Card>
+
 </Cards>
 
 ## Najczęstsze pytania
@@ -262,8 +294,9 @@ CLI SaaSy Land generuje projekty z opcji, które możesz wybrać w [konfigurator
 - [Cennik Lemon Squeezy](https://www.lemonsqueezy.com/pricing), [opłaty](https://docs.lemonsqueezy.com/help/getting-started/fees), [klucze licencyjne](https://docs.lemonsqueezy.com/help/licensing/generating-license-keys), [portal klienta](https://docs.lemonsqueezy.com/help/online-store/customer-portal) i [webhooki](https://docs.lemonsqueezy.com/help/webhooks)
 - [Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy) – ogłoszenie o zamknięciu z 16 listopada 2026 roku
 - [Cennik Paddle](https://www.paddle.com/pricing) – opłaty Paddle i obsługa podatków
+- [Cennik Creem](https://www.creem.io/pricing) i [dokumentacja Creem](https://docs.creem.io/llms.txt) – opłata Creem, zakres obsługi podatków, wypłaty, klucze licencyjne i podział przychodów
 - [Twoja Europa: VAT w transakcjach transgranicznych](https://europa.eu/youreurope/business/taxation/vat/cross-border-vat/index_en.htm) i [unijna procedura OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/declare-and-pay-oss_en) – miejsce opodatkowania usług cyfrowych i próg 10 000 euro
 - [South Dakota v. Wayfair, Inc. (2018)](https://www.supremecourt.gov/opinions/17pdf/17-494_j4el.pdf) – amerykański podatek od sprzedaży bez fizycznej obecności
 - [Polar na GitHubie](https://github.com/polarsource/polar) – licencja platformy
 
-_Autor: Piotr J. Borowiecki, twórca SaaSy Land. Dane o Polarze, Stripe i Lemon Squeezy sprawdzono na ich publicznych stronach 17 listopada 2026 roku i mogły się od tego czasu zmienić; linki prowadzą do źródła, a nie do zrzutu ekranu. Ten artykuł nie jest poradą prawną ani podatkową. Jeśli coś tutaj jest nieaktualne albo błędne, daj znać, a poprawię._
+_Autor: Piotr J. Borowiecki, twórca SaaSy Land. Dane o Polarze, Stripe i Lemon Squeezy sprawdzono na ich publicznych stronach 17 listopada 2026 roku, a opłaty Polara i dane o Creem 4 grudnia 2026 roku, i mogły się od tego czasu zmienić; linki prowadzą do źródła, a nie do zrzutu ekranu. Ten artykuł nie jest poradą prawną ani podatkową. Jeśli coś tutaj jest nieaktualne albo błędne, daj znać, a poprawię._

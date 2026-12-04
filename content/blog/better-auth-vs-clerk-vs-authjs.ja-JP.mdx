@@ -1,8 +1,8 @@
 ---
 title: "Better Auth vs Clerk vs Auth.js：2026年の認証税、ロックイン、自分で所有できるもの"
-description: "Better Auth、Clerk、Auth.js を SaaS の観点から、大規模になったときの価格、データの所有とエクスポート、セルフホスティング、組織、二段階認証とパスキーで比較します。Clerk の現在の料金と、ホスト型の認証にお金を払う価値がある場合も示します。"
+description: "Better Auth、Clerk、Auth.js を SaaS の観点から、大規模になったときの価格、データの所有とエクスポート、セルフホスティング、組織、二段階認証とパスキーで比較します。Clerk の現在の料金、Clerk から Better Auth への移行方法、そしてホスト型の認証にお金を払う価値がある場合も示します。"
 metaTitle: "Better Auth vs Clerk vs Auth.js：2026年の比較"
-metaDescription: "Better Auth、Clerk、Auth.js を SaaS 向けに、大規模になったときの価格、ユーザーデータの所有、セルフホスティング、組織、二段階認証とパスキーで比較します。"
+metaDescription: "Better Auth、Clerk、Auth.js を SaaS 向けに、規模に応じた価格、データの所有、組織、パスキーで比較し、Clerk から Better Auth への移行方法も説明します。"
 excerpt: "ホスト型の認証は、プロダクトがうまくいくまでは無料です。Clerk は現在、ユーザー単位の課金が始まる前に月間継続ユーザー 50,000 人分を無料で提供しており、Auth.js は Better Auth のチームがメンテナンスし、Better Auth には独自の有料製品があります。ここでは、それぞれが大規模になったときにいくらかかるか、ユーザーテーブルを持つのは誰か、そして Clerk がいまでも正しい選択になる場合を説明します。"
 author: piotr-borowiecki
 date: 2026-11-20
@@ -29,6 +29,9 @@ faq:
   - question: Clerk からユーザーをパスワードごとエクスポートできますか？
     answer: >-
       はい、Clerk Dashboard からできます。パスワードダイジェストと TOTP シークレットを含むのはこのエクスポートだけで、CLI と Backend API によるエクスポートにはパスワードダイジェストを含められません。バックアップコードはどのエクスポートにも含まれません。Clerk はパスワードを bcrypt でハッシュ化しているため、移行先のライブラリは bcrypt のハッシュを検証できる必要があります。その方法は Better Auth の Clerk 移行ガイドで説明されています。
+  - question: Clerk から Better Auth に移行するにはどうすればよいですか？
+    answer: >-
+      まず Clerk Dashboard からユーザーをエクスポートします。パスワードダイジェストと TOTP シークレットを含むのは、このエクスポートだけです。次に、Better Auth の Clerk 移行ガイドにあるとおり、各ユーザーを同じ ID で、パスワードのアカウント、連携済みの OAuth アカウント、二段階認証のレコードとともに Better Auth に作成するスクリプトを実行します。以前のパスワードが引き続き使えるよう、bcrypt のハッシュを検証するように Better Auth を設定し、Clerk のコンポーネントとミドルウェアを置き換え、最後に Clerk を削除します。有効なセッションはすべて終了するため、ユーザーはもう一度ログインする必要があり、バックアップコードは新たに発行され、組織には別の手順が必要です。
   - question: パスキーと二段階認証に対応しているのはどれですか？
     answer: >-
       Clerk は多要素認証とパスキーを Pro プランと Business プランに含めており、無料の Hobby プランには含めていません。Better Auth には、TOTP、ワンタイムコード、バックアップコード、信頼済みデバイスに対応した二段階認証プラグインと、パスキープラグインがあります。Auth.js には二段階認証が組み込まれておらず、WebAuthn とパスキーのプロバイダーは実験的なもので本番環境には推奨しないとしています。
@@ -51,14 +54,14 @@ faq:
 SaaS の認証を選ぼうとしている人に向けた、Better Auth、Clerk、Auth.js の比較です。次の内容を扱います。
 
 1. 認証税：ユーザーが 10,000 人、100,000 人、1,000,000 人のとき、それぞれいくらかかるか。
-2. ユーザーテーブルを持つのは誰か、そして離れるときに何を持ち出せるか。
+2. ユーザーテーブルを持つのは誰か、離れるときに何を持ち出せるか、そして Clerk から Better Auth へ移行する手順。
 3. セルフホスティング、データレジデンシー、それぞれが動く場所。Cloudflare Workers も含みます。
 4. 組織、二段階認証、パスキー。
 5. 2026年の Auth.js の状況、Clerk のほうが良い選択になる場合、そして saasyland.com が Better Auth を使っている理由。
 
 </Callout>
 
-_最終確認日：2026年11月20日。以下に記載した Clerk、Better Auth、Auth.js の価格、上限、機能はすべて、同日に各ベンダー自身の料金ページ、ドキュメント、変更履歴、セキュリティページ、または npm レジストリで確認したもので、出典は末尾にリンクしています。SaaSy Land に関する数値はすべて、そのコードから出力しています。私たちは Better Auth を使い、それを基にした製品を販売しているので、以下の Clerk を支持する論点も、私たちの論点と同じくらい注意深く読んでください。_
+_最終確認日：2026年11月20日。以下に記載した Clerk、Better Auth、Auth.js の価格、上限、機能はすべて、同日に各ベンダー自身の料金ページ、ドキュメント、変更履歴、セキュリティページ、または npm レジストリで確認したもので、出典は末尾にリンクしています。Clerk の価格、npm のリリース、Better Auth の Clerk 移行ガイドは、2026年12月4日にあらためて確認しました。SaaSy Land に関する数値はすべて、そのコードから出力しています。私たちは Better Auth を使い、それを基にした製品を販売しているので、以下の Clerk を支持する論点も、私たちの論点と同じくらい注意深く読んでください。_
 
 ## 結論から
 
@@ -114,6 +117,48 @@ Better Auth は **Better Auth Infrastructure** も販売しています。セル
 Clerk はパスワードを bcrypt でハッシュ化しています。Better Auth の Clerk 移行ガイドによれば、Better Auth はデフォルトで scrypt を使うため、移行したユーザーが以前のパスワードでログインできるのは、bcrypt のハッシュを検証するよう Better Auth を設定してからです。
 
 **Better Auth や Auth.js では、あなたが持ちます。** ユーザー、セッション、アカウント、検証のテーブルは、Drizzle、Prisma、Kysely、MongoDB などのアダプターを通じて自分のデータベースに置かれ、ほかのデータと同じように、バックアップし、クエリし、自分のテーブルと結合できます。ロックインの相手はベンダーからライブラリに移ります。そのスキーマと API に依存することにはなりますが、ソースを読んでフォークでき、Better Auth は Auth.js からの移行ガイドを公開しています。
+
+## Clerk から Better Auth への移行
+
+Clerk から離れるには、データの移行とコードの変更の両方が必要で、Better Auth の Clerk 移行ガイドはその両方を扱っています。2026年12月4日時点で、その手順は次のとおりでした。
+
+<Steps>
+
+<Step>
+
+**Better Auth を Clerk と並べて導入します。** データベースに接続し、メールとパスワードを有効にし、Clerk で使っていたソーシャルプロバイダーを追加したうえで、`twoFactor`、`admin`、`phoneNumber`、`username` など、ユーザーが頼っているプラグインを追加します。ガイドも勧めているとおり、移行が終わるまでは Clerk を動かし続けてください。
+
+</Step>
+
+<Step>
+
+**以前のパスワードを使えるようにします。** Clerk はパスワードを bcrypt でハッシュ化し、Better Auth はデフォルトで scrypt を使うため、Better Auth の `password` オプションに、bcrypt を使う `hash` 関数と `verify` 関数を渡します。これがないと、移行したユーザー全員がパスワードをリセットしなければなりません。
+
+</Step>
+
+<Step>
+
+**Clerk Dashboard からエクスポートします。** パスワードダイジェストと TOTP シークレットを含むのはこのエクスポートだけで、CSV ファイルとしてダウンロードされます。バックアップコードはどのエクスポートにも含まれないため、ガイドのスクリプトが新しいコードを発行します。
+
+</Step>
+
+<Step>
+
+**移行スクリプトを実行します。** ガイドのスクリプトは CSV を読み込み、各ユーザーの OAuth アカウント、画像、利用停止の状態を Clerk の API から取得して、同じ ID のユーザーを作成します。あわせて、エクスポートしたダイジェストからパスワードのアカウントを、OAuth プロバイダーごとに連携済みのアカウントを、そして二段階認証のレコードを作成します。ID が変わらないので、自分のテーブルの外部キーは引き続き正しいユーザーを指します。まずは開発用のデータベースで実行してください。
+
+</Step>
+
+<Step>
+
+**コードを置き換えます。** Clerk のコンポーネントを、Better Auth のクライアントを呼び出す自前の画面に置き換え、Clerk のミドルウェアをセッションのチェックに置き換えます。すべてが動くようになったら、Clerk のパッケージを削除します。
+
+</Step>
+
+</Steps>
+
+ガイドが扱っておらず、自分で対応することになる点が 2 つあります。1 つは組織です。ガイドは、組織プラグインを使えば追加の手順で移行できるはずだとしているだけなので、B2B プロダクトはその部分を自分で計画する必要があります。もう 1 つは、有効なセッションがすべて終了することです。すべてのユーザーがもう一度ログインすることになるので、切り替える前に知らせてください。Auth.js から移行する場合は、Better Auth が別のガイドを公開しており、下にリンクしています。
+
+Clerk や Auth.js からの移行の全体は、組織や切り替えも含めて、[Clerk または Auth.js から Better Auth へ移行する方法](/blog/migrate-to-better-auth)で説明しています。
 
 ## セルフホスティングと実行環境
 
@@ -229,4 +274,4 @@ saasyland.com の Better Auth のセットアップは 1 行残らず公開さ�
 - npm：[better-auth](https://registry.npmjs.org/better-auth)、[next-auth](https://registry.npmjs.org/next-auth)、[@clerk/tanstack-react-start](https://registry.npmjs.org/@clerk/tanstack-react-start) のレジストリエントリー
 - SaaSy Land：[認証](/docs/features/authentication)、[二段階認証](/docs/features/two-factor)、[セッション](/docs/features/sessions)、[組織](/docs/features/organizations)の各ページと、このリポジトリの `src/integrations/better-auth/auth.server.ts`
 
-_執筆者は、Better Auth で SaaSy Land を開発している Piotr J. Borowiecki です。Clerk、Better Auth、Auth.js の価格と機能は 2026年11月20日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は、Better Auth で SaaSy Land を開発している Piotr J. Borowiecki です。Clerk、Better Auth、Auth.js の価格と機能は 2026年11月20日に、Clerk の価格と移行ガイドは 2026年12月4日にあらためて、公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

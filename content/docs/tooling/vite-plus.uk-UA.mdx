@@ -1,6 +1,8 @@
 ---
 title: "Vite+"
 description: "Інструментарій vp: dev-сервер, збірки, тести, лінтинг, форматування та Git-хуки."
+metaTitle: "Що таке Vite+? Інструментарій vp на практиці"
+metaDescription: "Vite+ об'єднує Vite, Vitest, oxlint і oxfmt в одній команді vp. Як продакшн-SaaS запускає з ним dev-сервер, збірки, тести, лінтинг і Git-хуки."
 ---
 
 Vite+ (`vite-plus`, команда `vp`) об'єднує Vite, Vitest, oxlint і oxfmt за одним CLI, а `vite.config.ts` налаштовує їх усі. `package.json` перевизначає `vite` на `@voidzero-dev/vite-plus-core` і фіксує `vitest` на версії 5.1.0. `vite-plus` також закріплено на точній версії; оновлюйте всі три разом через `vp migrate`, а не `bun update`. Скрипти пакета викликають `vp`; поза ними використовуйте глобальний Vite+ CLI або `bunx vp`.

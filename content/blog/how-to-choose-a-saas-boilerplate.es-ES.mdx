@@ -1,0 +1,341 @@
+---
+title: "Cómo elegir un boilerplate SaaS: la lista antes de comprar"
+description: "Catorce comprobaciones antes de comprar un boilerplate SaaS: stack, qué incluye de verdad, pruebas, autenticación, webhooks, actualizaciones, licencia y salida."
+metaTitle: "Elegir un boilerplate SaaS: 14 comprobaciones"
+metaDescription: "Catorce comprobaciones antes de comprar un boilerplate SaaS: stack, qué incluye hoy, pruebas, autenticación, webhooks, actualizaciones, licencia y salida."
+excerpt: "Un boilerplate SaaS es una decisión con la que convives durante años, y la mayoría de las comparaciones se quedan en la lista de funcionalidades. Esta lista recoge lo que debes comprobar por tu cuenta antes de pagar: si puedes leer el código, si encaja con tu stack, qué incluye hoy, si sus pruebas se ejecutan, cómo gestiona el inicio de sesión y los webhooks de facturación, cómo te llegan las actualizaciones, qué cuenta la licencia y cuánto costaría irte, con una tabla de puntuación para copiar."
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/how-to-choose-a-saas-boilerplate.webp
+imageAlt: "Seis filas, cada una con una casilla seguida de una línea de cuadrados grises; cuatro casillas son blancas, la última es cian y está enmarcada, y una fila es una casilla con una línea de contornos tachados."
+tags:
+  - boilerplate
+  - saas
+  - architecture
+faq:
+  - question: ¿Merece la pena un boilerplate SaaS?
+    answer: >-
+      Normalmente sí, si está en el stack que ya usas y, sin él, tendrías que construir tú mismo el
+      inicio de sesión, la facturación, el correo, un área de administración y sus pruebas, algo que
+      a un desarrollador sénior le lleva semanas. No merece la pena si tendrías que cambiar de
+      framework para usarlo, si la arquitectura de tu producto es lo bastante inusual como para
+      chocar con las suposiciones del kit, o si lo que buscas es precisamente aprender a construir
+      esas piezas.
+  - question: ¿Qué debería incluir un boilerplate SaaS?
+    answer: >-
+      Como mínimo, inicio de sesión con verificación del correo y restablecimiento de contraseña,
+      inicio de sesión social, roles comprobados en el servidor, facturación con webhooks que se
+      puedan recibir dos veces sin problemas, correo transaccional, un área de administración, una
+      forma de desplegar en tu host y pruebas que se ejecuten en la CI. El multiinquilino, la
+      internacionalización y la documentación importan si vendes a equipos o en varios idiomas.
+  - question: ¿Cuánto cuesta un boilerplate SaaS?
+    answer: >-
+      Desde nada, en el caso de los kits de código abierto y los generadores de proyectos, hasta unos
+      1.500 dólares estadounidenses por una licencia de agencia de un kit de pago, normalmente en un
+      único pago con actualizaciones de por vida. El 17 de noviembre de 2026, los kits de pago de
+      TanStack Start que comparamos costaban entre 199 y 1.499 dólares estadounidenses a precio de
+      catálogo. Lo que cuenta la licencia, desarrolladores, proyectos o dispositivos, importa tanto
+      como el precio.
+  - question: ¿Debería elegir un boilerplate en un framework que no conozco?
+    answer: >-
+      No. Un boilerplate solo ahorra tiempo en un trabajo que entiendes lo bastante bien como para
+      cambiarlo. Si primero tuvieras que aprender su framework, pagarías dos veces: una por aprender
+      y otra por sortear decisiones que no podías valorar cuando lo compraste. Elige un kit en tu
+      framework, o un generador que escriba tu framework.
+  - question: ¿Puedo usar un boilerplate SaaS en proyectos para clientes?
+    answer: >-
+      Solo si su licencia lo permite. Muchos kits de pago solo permiten trabajar para clientes en un
+      plan de agencia o de equipo, y algunos exigen que cada cliente que recibe el código tenga su
+      propia licencia. Antes de comprar, busca en la licencia las palabras cliente, redistribuir y
+      código abierto.
+  - question: ¿Cómo funcionan las actualizaciones en un boilerplate SaaS?
+    answer: >-
+      Hay tres modelos. La mayoría de los kits de pago te dan un repositorio git privado desde el
+      que hacer merge, lo que funciona hasta que personalizas; a partir de ahí, cada actualización es
+      un merge contra tus cambios. Algunos kits desaconsejan directamente actualizar. Los
+      generadores pueden comparar lo que escribirían hoy con lo que escribieron para ti. Pregunta qué
+      modelo usa un kit antes de comprarlo.
+  - question: ¿Los boilerplates SaaS funcionan bien con agentes de programación con IA?
+    answer: >-
+      Unos mucho mejor que otros. Busca un AGENTS.md o un archivo de instrucciones parecido,
+      convenciones coherentes, tipos estrictos y pruebas que fallen cuando un cambio rompe algo,
+      porque un agente comprueba su trabajo con los mismos comandos que tú. Un kit sin pruebas no le
+      da a un agente nada contra lo que comprobarlo.
+  - question: ¿Cuáles son las señales de alarma en un boilerplate SaaS?
+    answer: >-
+      Un código que no puedes ver antes de pagar, una demo que nunca muestra un pago cancelado o
+      fallido, ninguna prueba o pruebas que no se ejecutan, comprobaciones de permisos solo en la
+      interfaz, funcionalidades que figuran como incluidas y en realidad están en una hoja de ruta,
+      una licencia que no dice qué cuenta, y ninguna versión ni entrada en el registro de cambios en
+      los últimos meses.
+---
+
+<Callout title="Sobre este artículo">
+
+Una lista de comprobación para elegir un boilerplate SaaS, un kit de inicio o un generador de código, válida para cualquier framework. Cada comprobación explica por qué importa, cómo verificarla tú mismo en minutos en lugar de leyendo la página de ventas y qué aspecto tiene una señal de alarma. Cubre:
+
+1. Si conviene comprar, construir o generar.
+2. Catorce comprobaciones, desde leer el código y encajar con tu stack hasta las pruebas, la autenticación, la facturación, las actualizaciones, las condiciones de la licencia y el coste de salida.
+3. Una tabla de puntuación para copiar, con pesos que puedes cambiar.
+4. Qué puntuación saca SaaSy Land en su propia lista, incluido dónde todavía no la supera.
+
+</Callout>
+
+_Última comprobación: 4 de diciembre de 2026. Vendo un kit de inicio SaaS, así que lee esto también como una lista con la que puedes pedirme cuentas: la última sección se la aplica a SaaSy Land, con sus carencias. Los datos sobre otros kits salen de nuestras comparaciones fechadas, enlazadas donde aparecen; los datos sobre los webhooks de los proveedores salen de su documentación, enlazada al final; cada cifra sobre SaaSy Land se imprime desde su código._
+
+## En resumen
+
+Elige un boilerplate SaaS como revisarías una pull request de un desconocido que va a ser dueño de tu base de código durante años. Lee el código antes de pagar; si no puedes, tómalo como la primera respuesta. Exige tu propio framework y tu propio host. Separa lo que se incluye hoy de lo que se promete. Clónalo y ejecuta tú mismo su comprobación de tipos, sus pruebas y su compilación. Comprueba que los permisos se aplican en el servidor y que los webhooks de facturación se pueden recibir dos veces y fuera de orden sin problemas. Pregunta cómo te llegan las actualizaciones cuando ya has cambiado el código, y qué cuenta la licencia: desarrolladores, proyectos o dispositivos, y si permite trabajar para clientes. Por último, borra una funcionalidad que no necesites y mira cuánto se rompe. Un kit que supera esas comprobaciones te ahorrará meses; uno que no las supera te costará esos mismos meses más adelante, con intereses.
+
+## Lo primero: ¿comprar, construir o generar?
+
+Hay cuatro formas de empezar un SaaS, y la lista se aplica de forma distinta a cada una.
+
+| Opción                                       | Qué obtienes                                                                                             | Cuándo conviene                                                          |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Construir desde cero                         | Exactamente lo que escribes                                                                              | La arquitectura es tu producto, o aprenderla es el objetivo              |
+| Generador de proyectos o plantilla gratuitos | Un stack conectado: framework, base de datos y quizá autenticación                                       | Quieres la fontanería hecha y vas a construir tú las partes del producto |
+| Boilerplate de pago                          | El esqueleto de un producto: autenticación, facturación, correo, administración y a menudo documentación | Tu stack coincide y, si no, construirías esas mismas partes              |
+| Generador de código estándar                 | Un proyecto escrito para las opciones que eliges, sin ninguna capa en tiempo de ejecución                | Quieres el alcance de un kit sin heredar partes que no elegiste          |
+
+**Constrúyelo tú** cuando las partes que te da un boilerplate son justo las que quieres aprender, cuando tu producto es tan inusual que las suposiciones de un kit chocarían contigo, o cuando ya las has construido antes y tienes tu propia plantilla. Sé sincero sobre el tamaño del trabajo: desglosamos las horas de un stack por defecto en [nuestra comparación de un generador gratuito y un kit de pago](/blog/better-t-stack-vs-saas-starter-kit), y hasta la estimación más baja son semanas de un desarrollador sénior.
+
+**Un generador de proyectos gratuito** es la respuesta correcta más a menudo de lo que admiten los proveedores de pago. Conecta el stack y ahí se detiene; las pantallas de inicio de sesión, la facturación, los correos, la administración y las pruebas te toca añadirlos a ti. Si eso es lo que quieres, las comprobaciones de abajo sobre el encaje con el stack, las actualizaciones y el coste de salida siguen aplicándose.
+
+**Un boilerplate de pago o un generador** solo vale lo que cuesta si supera las comprobaciones de abajo. El resto del artículo trata de distinguir los que lo hacen de los que no.
+
+## La lista de un vistazo
+
+| #   | Comprobación                                            | Prueba de cinco minutos                                                                         | Señal de alarma                                                                  |
+| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1   | Puedes leer el código antes de pagar                    | Busca el código fuente, un repositorio de demostración público o una lista completa de archivos | Solo capturas de pantalla y una tabla de funcionalidades                         |
+| 2   | Encaja con tu stack y tu host                           | El framework, el runtime, la base de datos y el host coinciden con lo que usas                  | «Fácil de cambiar», sin ningún ejemplo de alguien que lo haya hecho              |
+| 3   | Lo que se incluye está separado de lo que se promete    | El registro de cambios o la documentación dicen qué funcionalidades existen hoy                 | Elementos de la hoja de ruta en la lista de funcionalidades, sin etiqueta        |
+| 4   | Sus comprobaciones se ejecutan y pasan                  | Clona, instala, comprueba los tipos, prueba, compila                                            | Sin pruebas, o pruebas que necesitan una configuración que nadie documentó       |
+| 5   | La autenticación se comprueba en el servidor            | Busca dónde comprueba una acción protegida el rol del usuario                                   | Comprobaciones solo en componentes o en protecciones de rutas                    |
+| 6   | La facturación aguanta reintentos y desorden            | Busca el handler de los webhooks y qué hace con un evento repetido                              | Una demo que nunca muestra un pago cancelado o fallido                           |
+| 7   | Los inquilinos están aislados en las consultas          | Busca el filtro por inquilino en una consulta de datos, si vendes a equipos                     | El filtrado por inquilino está en la interfaz                                    |
+| 8   | Los idiomas, el correo y el SEO son reales              | Cambia el idioma; provoca un correo de restablecimiento; mira el sitemap                        | Textos en inglés dentro de los componentes; correos en texto plano               |
+| 9   | Las actualizaciones llegan a un proyecto personalizado  | Lee cómo entrega el proveedor una actualización a quien ha cambiado el código                   | «Descarga la última versión» y nada sobre los conflictos                         |
+| 10  | La licencia dice qué cuenta                             | Busca en la licencia cliente, puesto, proyecto, redistribuir                                    | Ningún texto de licencia antes de la compra                                      |
+| 11  | Los agentes y los recién llegados pueden trabajar en él | Un `AGENTS.md`, convenciones escritas, carpetas coherentes                                      | Un README que termina en la instalación                                          |
+| 12  | Está vivo                                               | Versiones publicadas, versiones de las dependencias y fechas del registro de cambios            | Última versión hace meses, en un framework que avanza deprisa                    |
+| 13  | Las piezas se quitan limpiamente                        | Borra una funcionalidad que no necesites y ejecuta las comprobaciones                           | Importaciones de la funcionalidad borrada en archivos que no tienen nada que ver |
+| 14  | Irse sale barato                                        | Qué sigue funcionando si el proveedor desaparece mañana                                         | Una dependencia en tiempo de ejecución del servicio del proveedor                |
+
+Las secciones siguientes repasan cada comprobación: por qué importa, cómo verificarla y qué hacemos nosotros.
+
+## 1. Puedes leer el código antes de pagar
+
+Todo lo demás de esta lista es más fácil cuando puedes leer el código, e imposible de verificar cuando no. Un kit de pago no tiene por qué ser de código abierto, pero deberías poder ver lo suficiente para juzgarlo: un repositorio de demostración público, una vista previa de solo lectura, el árbol completo de archivos o una política de reembolso generosa que te deje mirar e irte.
+
+**Cómo comprobarlo.** Busca el código fuente, un repositorio de demostración o una lista de archivos en el sitio del proveedor. Si la única prueba es una tabla de funcionalidades y unas capturas de pantalla, pide una lista de archivos; cómo responda el proveedor también te dice algo. Una política de reembolso sustituye esto solo en parte: comprueba si abrir el código cuenta como usarlo, porque en los productos digitales a menudo es así.
+
+**Qué hacemos nosotros.** Todo el código fuente de saasyland.com es público bajo la licencia MIT: el sitio web, el área de clientes, la consola de administración, las pruebas y las comprobaciones. Es la referencia de lo que genera la CLI, así que puedes leer los patrones antes de comprar, y quien compra y no ha usado la CLI puede obtener un reembolso en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />, como indican las [condiciones de reembolso](/refunds).
+
+## 2. Encaja con tu stack, y no al revés
+
+Un boilerplate solo ahorra tiempo en un trabajo que entiendes lo bastante bien como para cambiarlo. Cambiar de framework para usar un kit significa pagar dos veces: una para aprender el framework y otra para deshacer decisiones que no podías valorar cuando lo compraste.
+
+Comprueba cuatro capas, no una: el framework (Next.js, TanStack Start, React Router, SvelteKit, Nuxt), el runtime y el host (un servidor de Node, Vercel, Cloudflare Workers, un contenedor), la base de datos y el ORM, y los servicios que el kit da por hechos (proveedor de autenticación, proveedor de pagos, correo). Un kit puede coincidir con tu framework y aun así dar por hecho un host que no quieres, como un servidor de Node siempre en marcha cuando despliegas en Workers, o una base de datos alojada cuando quieres a tus usuarios en la tuya.
+
+Hay otra capa más que buscar: **lo que hay por debajo de tu código**. Algunos kits son código estándar en un framework común. Otros funcionan sobre un framework o un runtime propio del proveedor, que puede ser excelente, pero del que pasas a depender en cada actualización. Ninguna de las dos cosas está mal; lo importante es saber cuál estás comprando.
+
+**Cómo comprobarlo.** Lee el `package.json` y la configuración de despliegue. Cada dependencia que no reconozcas es algo que vas a mantener tú. Busca el archivo de configuración propio del host (`wrangler.jsonc`, `vercel.json`, un `Dockerfile`) para ver dónde espera ejecutarse de verdad.
+
+**Qué hacemos nosotros.** La CLI de SaaSy Land escribe código estándar en el stack que elijas, sin ningún framework nuestro por debajo. Hoy ese stack es TanStack Start sobre React, en Cloudflare Workers con D1 a través de Drizzle, Better Auth o ninguna autenticación, Resend y MDX; otros frameworks y hosts están en la [hoja de ruta](/docs/project/roadmap), y el [configurador](/#cli) solo te deja elegir lo que se genera hoy. Si tu stack es Next.js en Vercel, todavía no somos tu kit, y una página que fingiera lo contrario suspendería la comprobación 3. Nuestra [comparación de kits de inicio de TanStack Start](/blog/best-tanstack-start-saas-starter-kits) recoge las alternativas en ese framework.
+
+## 3. Lo que se incluye está separado de lo que se promete
+
+La mayoría de las decepciones con los kits de inicio vienen de una funcionalidad que estaba en la lista y no en el código, o que estaba en el código como una demo que no sobrevive al contacto con producción. Una hoja de ruta está bien; una sin etiquetar dentro de una lista de funcionalidades, no.
+
+**Cómo comprobarlo.** Elige las tres funcionalidades que más necesitas y busca cada una en el código, en la documentación y en el registro de cambios. Pregunta si cada una se genera, se configura o solo está documentada. En la facturación, pregunta en concreto qué flujos existen: el pago, la mejora de plan, la reducción de plan, la cancelación, una renovación fallida, un reembolso. En los equipos, pregunta si existen las invitaciones, los roles por equipo y el cambio de un equipo a otro.
+
+**Qué hacemos nosotros.** Cada tarjeta de precios indica qué está disponible ya y qué está en camino, y el configurador desactiva cada opción que la CLI todavía no puede generar. El 4 de diciembre de 2026, la CLI generaba el stack de arriba sin facturación; la facturación, el multiinquilino, otros frameworks y otros hosts estaban en camino. Este sitio web usa la facturación de Polar en producción, así que el código existe en la aplicación de referencia, pero el generador todavía no lo escribe, y lo decimos.
+
+## 4. Sus comprobaciones se ejecutan, y pasan
+
+Las pruebas son el indicio de calidad más barato que puedes reunir, y puedes reunirlo en media hora. Un kit cuyas pruebas no se ejecutan en un clon recién hecho tampoco se ejecutarán en el tuyo.
+
+**Cómo comprobarlo.** Clónalo y ejecuta, por este orden: la instalación con el lockfile, la comprobación de tipos, el linter, las pruebas con cobertura, la compilación y, si la hay, la suite de navegador. Apunta cada paso que necesite un secreto o un servicio sin documentar. Después mira la configuración de la CI: ¿se ejecutan estas comprobaciones en cada pull request, y falla algo cuando baja la cobertura? Una insignia de cobertura sin un umbral en la configuración es decoración.
+
+Lee también unas cuantas pruebas. Una prueba que afirma algo concreto sobre un comportamiento (un usuario bloqueado no puede iniciar sesión; una segunda entrega de un webhook no cambia nada) vale por diez que renderizan un componente y comprueban que se ha renderizado.
+
+**Qué hacemos nosotros.** La aplicación de referencia tiene <RepositoryFact name="testFiles" /> archivos de prueba tras un umbral del <RepositoryFact name="coverageThreshold" unit="percent" /> para líneas, instrucciones, funciones y ramas, y <RepositoryFact name="e2eSpecs" /> suites de Playwright que se ejecutan en Chromium y WebKit. Cada flujo de usuario y de administrador figura en una lista con la prueba de navegador que lo recorre, y una comprobación falla cuando desaparece una prueba de la lista. Los proyectos generados incluyen sus pruebas y un flujo de trabajo de CI que ejecuta la comprobación, las pruebas con cobertura y la suite de navegador en cada pull request. Nuestro artículo sobre la [cobertura completa sin hacer trampas](/blog/code-coverage-without-gaming-it) explica cómo se mantiene honesto el umbral.
+
+## 5. Autenticación: dónde viven los usuarios y dónde se hacen las comprobaciones
+
+Dos preguntas deciden la mayor parte del coste a largo plazo de una autenticación. **¿Dónde viven los usuarios?** En tu base de datos, mediante una biblioteca como Better Auth, o en un servicio alojado como Clerk, que cobra por usuario por encima de su cupo gratuito y guarda los datos. Las dos opciones son defendibles; nuestra [comparación de Better Auth, Clerk y Auth.js](/blog/better-auth-vs-clerk-vs-authjs) les pone precio a escala. **¿Dónde se comprueban los permisos?** Un rol que solo se comprueba en un componente o en una protección de ruta no protege nada, porque las funciones de servidor y las rutas de API se pueden llamar directamente.
+
+**Cómo comprobarlo.** Busca una acción protegida, como borrar un usuario en la administración, y síguela hasta el servidor. La comprobación debería estar en la función de servidor o en el handler de la API, antes de leer o escribir ningún dato. Después busca los flujos que son tediosos de construir y fáciles de olvidar: la verificación del correo, el restablecimiento de contraseña, la revocación de las sesiones tras un cambio de contraseña, los dos factores con códigos de respaldo y la eliminación de la cuenta.
+
+**Qué hacemos nosotros.** Cada función de servidor de la aplicación de referencia ejecuta un middleware que lee la sesión y comprueba el permiso antes de que empiece su handler, y la [guía de roles y permisos](/docs/guides/roles-and-permissions) muestra cómo se declaran los permisos. El inicio de sesión incluye la verificación del correo, el restablecimiento de contraseña, GitHub y Google, y los dos factores con códigos de respaldo.
+
+## 6. Facturación: los caminos que una demo nunca enseña
+
+Un pago que funciona en una demo demuestra muy poco. Los caminos que cuestan dinero son los que una demo nunca enseña: la renovación que falla, la suscripción cancelada al final del periodo, el reembolso y el mismo webhook entregado dos veces. La documentación de Stripe es explícita sobre esto último: «Los endpoints de webhook pueden recibir ocasionalmente el mismo evento más de una vez», y «Stripe no garantiza la entrega de los eventos en el orden en que se generan». Reintenta las entregas fallidas durante un máximo de tres días en el modo real. Un handler que no esté escrito para eso acabará, tarde o temprano, concediendo un plan dos veces o aplicando un estado antiguo sobre uno nuevo.
+
+**Cómo comprobarlo.** Busca el handler de los webhooks. Por cada evento que gestiona, pregúntate qué pasa si el evento llega dos veces, y qué pasa si un evento antiguo llega después de uno más reciente. Busca un ID de evento guardado, un upsert por el ID del proveedor o una comparación de versiones. Después comprueba qué hace el kit con los impuestos: un procesador de pagos te deja a ti el impuesto sobre las ventas y el IVA, y un Merchant of Record se encarga de ellos. Nuestra [comparación de Polar, Stripe y Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explica la diferencia.
+
+**Qué hacemos nosotros.** saasyland.com copia los pedidos de Polar en su base de datos con una sola sentencia que inserta cada pedido con el ID de Polar y, si la fila ya existe, solo la actualiza cuando la versión guardada no es más reciente que la entrante:
+
+```ts title="src/modules/order/use-cases/record-order.ts"
+    .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
+```
+
+Una entrega repetida vuelve a escribir los mismos valores, y una más antigua que llega tarde no cambia nada. La [documentación de pagos](/docs/features/payments) describe cada handler. Como dice la comprobación 3, la CLI todavía no genera la facturación.
+
+## 7. Los inquilinos están aislados en las consultas, si vendes a equipos
+
+Si vendes a empresas, el modelo de organizaciones importa más que el formulario de inicio de sesión: los miembros, los roles por organización, las invitaciones, el cambio de una organización a otra y, sobre todo, que cada consulta se limite a la organización actual. El aislamiento entre inquilinos es el tipo de trabajo en el que una implementación equivocada pasa la revisión, funciona en desarrollo y falla delante de tu segundo cliente.
+
+**Cómo comprobarlo.** Busca una consulta que liste los datos de un inquilino y busca el filtro por inquilino en la propia consulta, no en el componente que muestra el resultado. Busca una prueba que inicie sesión como miembro de una organización e intente leer los datos de otra. Si el kit usa seguridad a nivel de fila en la base de datos, lee las políticas.
+
+**Qué hacemos nosotros.** saasyland.com es de un solo inquilino: vende a particulares y no tiene organizaciones, y la [página de organizaciones](/docs/features/organizations) lo dice. El multiinquilino está en camino en el configurador. Si necesitas equipos hoy, debería ganar esta comprobación un kit que ya los incluya.
+
+## 8. Los idiomas, el correo y el resto de la producción
+
+La diferencia entre una demo y un producto está sobre todo en las partes que nadie pone en una tabla de funcionalidades: correos que se ven bien en todos los clientes de correo y en todos los idiomas, errores de inicio de sesión traducidos, títulos de página y un sitemap que los buscadores puedan usar, una página de error y documentación.
+
+**Cómo comprobarlo.** Cambia el idioma y mira los errores de inicio de sesión y los correos, no solo la página de inicio. Provoca un restablecimiento de contraseña y lee el correo. Abre el sitemap y el `<head>` de una página. Busca textos escritos directamente en los componentes: cada uno es una traducción que tendrás que añadir más adelante a mano.
+
+**Qué hacemos nosotros.** La aplicación de referencia y su documentación existen en <RepositoryFact name="languages" /> idiomas, con cada texto en archivos de mensajes y una comprobación que hace fallar la CI cuando falta una traducción. Los correos son plantillas de React Email en todos los idiomas, y el sitemap incluye alternativas `hreflang` para cada página.
+
+## 9. Las actualizaciones llegan a un proyecto personalizado
+
+Todos los kits prometen actualizaciones. Lo que importa es cómo llegan a un proyecto que has cambiado, porque al segundo mes todos los proyectos han cambiado.
+
+Hay tres modelos, y cada uno tiene un coste:
+
+- **Un upstream git.** Añades el repositorio privado del proveedor como remoto y haces merge o rebase. Funciona bien antes de personalizar; después, cada actualización es un merge contra tus propios cambios, y cuanto más hayas cambiado, más conflictos tendrás que resolver.
+- **Ninguna actualización después de la configuración inicial.** Algunos kits te aconsejan tratar la plantilla como un punto de partida y no volver a descargarla nunca. Es honesto y sencillo; las correcciones de seguridad y las actualizaciones de dependencias pasan a ser cosa tuya.
+- **Un generador que compara.** Un generador puede registrar lo que escribió y compararlo con lo que escribiría hoy, así que ves el cambio del proveedor como un diff contra tus archivos en lugar de como un merge de dos historiales.
+
+**Cómo comprobarlo.** Lee la guía de actualización del proveedor antes de comprar. Si no la hay, pregunta cómo aplica una corrección de seguridad un cliente que ha renombrado una carpeta.
+
+**Qué hacemos nosotros.** Cada proyecto generado registra en `saasyland.json` la versión de la CLI, tus respuestas y el SHA-256 de cada archivo que escribió, así que puedes generar un proyecto limpio con las mismas respuestas y comparar. El comando `update`, que hará esa comparación por ti, está en camino; hasta entonces, la comparación es manual, y la [documentación de la CLI](/docs/cli) lo dice.
+
+## 10. La licencia dice qué cuenta
+
+Dos kits al mismo precio pueden costar cantidades muy distintas, porque las licencias cuentan cosas distintas: desarrolladores, proyectos o dispositivos. Luego están las cláusulas que importan en situaciones concretas: el trabajo para clientes, publicar tu propio producto como código abierto y qué pasa con las actualizaciones si el proveedor cambia de planes.
+
+**Cómo comprobarlo.** Lee la licencia antes de comprar y busca en ella: desarrollador o puesto, proyecto, cliente, redistribuir, código abierto, transferencia y de por vida. El 17 de noviembre de 2026, la mayoría de los kits de pago de TanStack Start que comparamos contaban desarrolladores o puestos, y dos de ellos solo permitían trabajar para clientes en un plan de equipo o de agencia, uno de ellos exigiendo que cada cliente que recibe el código tenga su propia licencia. Nuestra [comparación de kits de inicio](/blog/best-tanstack-start-saas-starter-kits) tiene la tabla.
+
+**Qué hacemos nosotros.** Una licencia de SaaSy Land cuenta dispositivos en lugar de personas: una clave ejecuta la CLI en <ActivationLimit tier="core" /> dispositivos en Core, <ActivationLimit tier="complete" /> en Complete y <ActivationLimit tier="agency" /> en Agency, la CI cuenta como un dispositivo por repositorio y puedes liberar una plaza desde la página de tu licencia. Core y Complete cubren tus propios productos; Agency añade los proyectos de clientes. La [licencia](/licence) recoge las condiciones completas.
+
+## 11. Los agentes y los recién llegados pueden trabajar en él
+
+En 2026, lo más probable es que quien cambie tu base de código la próxima vez sea un agente de programación, y lo que ayuda a un agente ayuda a un desarrollador nuevo: convenciones escritas, una sola forma de hacer cada cosa, tipos estrictos y comandos que te dicen si un cambio es correcto. Un kit con tres patrones para la misma tarea recibirá un cuarto del agente.
+
+**Cómo comprobarlo.** Busca un `AGENTS.md` o un archivo de instrucciones parecido, una página de convenciones y coherencia entre dos funcionalidades del mismo tipo: ¿están en el mismo tipo de carpeta, construidas de la misma forma? Pide a un agente que añada una funcionalidad pequeña en tu clon de prueba y mira si las comprobaciones detectan sus errores.
+
+**Qué hacemos nosotros.** Los proyectos generados reciben un `AGENTS.md` escrito para el stack que elegiste, y las [convenciones](/docs/conventions) de la aplicación de referencia son públicas. Nuestros artículos sobre [cómo escribir un AGENTS.md](/blog/agents-md-for-a-real-saas) y sobre las [barreras de protección para el código escrito por IA](/blog/ai-coding-agent-guardrails) explican el enfoque.
+
+## 12. Está vivo
+
+Un kit de inicio es una instantánea de un conjunto de dependencias que avanza deprisa. En el año siguiente a que un proveedor deje de dar señales de vida, su framework, su biblioteca de autenticación y su SDK de pagos habrán sacado cada uno una versión mayor, y la actualización te toca a ti.
+
+**Cómo comprobarlo.** Mira las fechas de la última versión y del registro de cambios, y compara las versiones de las dependencias del kit con las últimas de npm. Un registro de cambios que explica los cambios con frases y fechas es buena señal; un historial de commits de «fix» y «update», no.
+
+**Qué hacemos nosotros.** El [registro de cambios](/docs/project/changelog) fecha cada cambio por el commit que lo introdujo, en todos los idiomas, y las [notas de versión de la CLI](/docs/cli/releases) recogen cada versión. La aplicación de referencia se mantiene en las últimas versiones de sus dependencias, y una tarea semanal informa de lo que ha cambiado.
+
+## 13. Las piezas se quitan limpiamente
+
+No vas a usar todo lo que incluye un kit, y las partes que no usas también te cuestan: se ejecutan en tus pruebas, aparecen en tu bundle y confunden al siguiente agente. En un kit cuyas funcionalidades están enredadas entre sí, quitar una se convierte en un proyecto.
+
+**Cómo comprobarlo.** En tu clon de prueba, borra una funcionalidad que no necesites, como el blog o un proveedor de pagos, y ejecuta la comprobación de tipos y las pruebas. Cuenta los archivos que has tenido que tocar fuera de la carpeta de la propia funcionalidad.
+
+**Qué hacemos nosotros.** Un generador evita el problema porque no escribe lo que no elegiste: un proyecto creado sin autenticación no tiene ningún código de inicio de sesión, en lugar de tener código de inicio de sesión desactivado. En la aplicación de referencia, cada funcionalidad opcional figura en una lista con sus archivos, y una comprobación borra cada una y comprueba los tipos de lo que queda.
+
+## 14. Irse sale barato
+
+La última comprobación es la que los compradores se saltan: ¿qué sigue funcionando si el proveedor desaparece, sube los precios o cambia de rumbo? El código de tu repositorio sigue funcionando. Una dependencia en tiempo de ejecución del servicio del proveedor, una comprobación de licencia dentro de tu aplicación en marcha o un framework que solo mantiene el proveedor, no.
+
+**Cómo comprobarlo.** Busca en el código el dominio del proveedor y los nombres de sus paquetes. Todo lo que tu aplicación llama en tiempo de ejecución es una dependencia del proveedor; todo lo que está en tu compilación o tus herramientas es una dependencia de la herramienta.
+
+**Qué hacemos nosotros.** Un proyecto generado es código estándar sin ninguna dependencia de SaaSy Land en tiempo de ejecución: ninguna comprobación de licencia en tu aplicación y ningún paquete nuestro entre tus dependencias. La propia CLI comprueba tu licencia en línea cada vez que genera, y no tiene modo sin conexión, como dice [su documentación](/docs/cli); una vez escrito el código, es tuyo.
+
+## Una tabla de puntuación para copiar
+
+Puntúa cada comprobación de 0 a 2: 0 no la supera, 1 la supera en parte, 2 la supera. Multiplica por un peso que refleje tu producto y compara los totales. Los pesos de abajo se ajustan a un SaaS B2B con suscripciones; cámbialos para el tuyo.
+
+| Comprobación                     | Peso | Kit A | Kit B | Notas |
+| -------------------------------- | ---- | ----- | ----- | ----- |
+| 1. Legible antes de comprar      | 2    |       |       |       |
+| 2. Encaja con tu stack y tu host | 3    |       |       |       |
+| 3. Incluye lo que anuncia        | 3    |       |       |       |
+| 4. Las comprobaciones pasan      | 3    |       |       |       |
+| 5. Autenticación en el servidor  | 3    |       |       |       |
+| 6. Webhooks de facturación       | 3    |       |       |       |
+| 7. Aislamiento entre inquilinos  | 3    |       |       |       |
+| 8. Idiomas, correo, SEO          | 1    |       |       |       |
+| 9. Actualizaciones               | 2    |       |       |       |
+| 10. Condiciones de la licencia   | 2    |       |       |       |
+| 11. Agentes y convenciones       | 2    |       |       |       |
+| 12. Señales de vida              | 2    |       |       |       |
+| 13. Prueba de eliminación        | 1    |       |       |       |
+| 14. Coste de salida              | 2    |       |       |       |
+
+Dos reglas hacen útil la tabla. Un 0 en la comprobación 2 o en la 3 da por terminada la evaluación, sea cual sea el total: un kit en el stack equivocado, o uno que no incluye lo que necesitas, no se salva con buenas pruebas. Y puntúa a partir de lo que has verificado, no de lo que dice la página de ventas.
+
+## SaaSy Land frente a su propia lista
+
+Esta es la misma lista aplicada a nosotros, a 4 de diciembre de 2026, empezando por las carencias.
+
+**Donde todavía no la superamos:**
+
+- **Comprobación 2, para la mayoría de los stacks.** La CLI genera TanStack Start en Cloudflare Workers. Next.js, React Router, SvelteKit, otros hosts y Postgres están en camino.
+- **Comprobación 6, en los proyectos generados.** La facturación funciona en este sitio web, pero la CLI todavía no la genera.
+- **Comprobación 7.** Ni la aplicación de referencia ni los proyectos generados tienen organizaciones; el multiinquilino está en camino.
+- **Comprobación 9, en parte.** Las actualizaciones son una comparación manual hasta que llegue el comando `update`.
+
+**Donde la superamos:**
+
+- **Comprobación 1:** toda la aplicación de referencia es pública bajo la licencia MIT.
+- **Comprobación 3:** cada tarjeta de precios y el configurador separan lo disponible de lo que está en camino.
+- **Comprobación 4:** un umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> suites de navegador y CI en cada proyecto generado.
+- **Comprobaciones 5, 8, 10, 11, 13 y 14:** comprobaciones de permisos en el servidor, <RepositoryFact name="languages" /> idiomas, una licencia que cuenta dispositivos, un `AGENTS.md` en cada proyecto, ningún código para las opciones que no elegiste y ninguna dependencia de nosotros en tiempo de ejecución.
+
+Si las carencias son justo las partes que necesitas este mes, debería ganar un kit que ya las incluya, y nuestras comparaciones con [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) y [supastarter](/blog/supastarter-alternative) cuentan qué hace bien cada uno.
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="Mejores kits SaaS para TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+  Seis kits comparados en precio, licencia, actualizaciones, stack y lo que incluye cada uno.
+</Card>
+
+<Card title="Better-T-Stack vs un kit de inicio SaaS de pago" href="/blog/better-t-stack-vs-saas-starter-kit">
+  La factura desglosada entre un stack generado y un producto por el que puedes cobrar.
+</Card>
+
+<Card title="Better Auth vs Clerk vs Auth.js en 2026" href="/blog/better-auth-vs-clerk-vs-authjs">
+  La comprobación 5 a fondo: lo que cuesta cada opción de autenticación a escala y quién guarda tus usuarios.
+</Card>
+
+<Card title="Cobertura de código completa sin hacer trampas" href="/blog/code-coverage-without-gaming-it">
+  La comprobación 4 a fondo: qué demuestra un umbral de cobertura y cómo mantenerlo honesto.
+</Card>
+
+</Cards>
+
+<Callout title="Ponnos a prueba con esta lista">
+
+Lee el código fuente de la aplicación de referencia y después elige tus opciones en el [configurador](/#cli): solo te deja elegir lo que la CLI genera hoy. [Mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué está en camino.
+
+</Callout>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+- Stripe: [Recibir eventos de Stripe en tu endpoint de webhooks](https://docs.stripe.com/webhooks), con los eventos duplicados, el orden de los eventos y los reintentos automáticos, consultado el 4 de diciembre de 2026
+- El formato agents.md: [agents.md](https://agents.md)
+- Precios, licencias y modelos de actualización de otros kits: nuestra [comparación de kits de inicio de TanStack Start](/blog/best-tanstack-start-saas-starter-kits), comprobada el 17 de noviembre de 2026, y nuestras comparaciones con [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) y [Open SaaS](/blog/saasy-land-vs-open-saas), cada una con sus propias fuentes y su fecha
+- SaaSy Land: las páginas de la [documentación de la CLI](/docs/cli), las [notas de versión](/docs/cli/releases), la [licencia](/licence), las [condiciones de reembolso](/refunds), los [pagos](/docs/features/payments) y las [organizaciones](/docs/features/organizations), la [hoja de ruta](/docs/project/roadmap) y `src/modules/order/use-cases/record-order.ts` en [el repositorio público](https://github.com/saasyland/saasyland.com)
+
+_Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. El estado de SaaSy Land es el del 4 de diciembre de 2026, y la hoja de ruta avanza; las tarjetas de precios y el configurador muestran siempre el estado actual. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
 
-import { API, ARCHITECTURE, AUTH, BILLING, CHOICE, CHOICE_GROUP, DEPLOYMENT, STACK_CHOICES, STACK_EXTRAS } from "@saasyland/stack"
-import { TESTED_STACK, TESTED_STACKS } from "@saasyland/stack/cli"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { type Messages, createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
@@ -31,14 +29,6 @@ const renderTranslated = (locale: SupportedLocale, children: ReactNode) =>
   )
 
 const translator = (locale: SupportedLocale) => createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
-
-const answerOf = (locale: SupportedLocale, choiceId: string, optionId: string): string => {
-  const t = translator(locale)
-
-  return t("stack.repository-facts.answer", { option: t(`stack.${choiceId}.options.${optionId}`), question: t(`stack.${choiceId}.label`) })
-}
-
-const englishAnswer = (choiceId: string, optionId: string): string => answerOf("en-US", choiceId, optionId)
 
 const statusOf = ([id]: readonly (string | null)[]) => FLOWS.find((flow) => flow.id === id)?.status
 
@@ -173,82 +163,6 @@ describe("the flow inventory", () => {
 })
 
 describe("the roadmap tables", () => {
-  it.each(["en-US", "pl-PL"] as const)(
-    "lists every option of the stack in %s under its question, with its status and the answers it does not go with",
-    (locale) => {
-      const t = translator(locale)
-      renderTranslated(
-        locale,
-        <RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />,
-      )
-
-      const captions = screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)
-      expect(captions).toStrictEqual([
-        ...STACK_CHOICES.map((choice) => t(`stack.${choice.id}.label`)),
-        t(`stack.${CHOICE_GROUP.EXTRAS}.label`),
-      ])
-      expect(groupedRows()).toHaveLength(
-        STACK_CHOICES.reduce<number>((count, choice) => count + choice.options.length, STACK_EXTRAS.length),
-      )
-    },
-  )
-
-  it("names each answer an option is not generated with yet, or never goes with, by its question and option", () => {
-    const t = translator("en-US")
-    renderTranslated(
-      "en-US",
-      <RepositoryTable columns={["Option", "Status", "Not yet with", "Not applicable with"]} grouped name="cliOptions" stacked />,
-    )
-
-    const clouds = [t("stack.deployment.options.cloudflare"), t("stack.deployment.options.vercel")]
-    const denoRuledOutBy = t("stack.repository-facts.answer", {
-      option: new Intl.ListFormat("en-US").format(clouds),
-      question: t("stack.deployment.label"),
-    })
-    const rows = groupedRows()
-    expect(rows).toContainEqual([
-      t("stack.orm.options.prisma"),
-      t("components.custom.pricing.status.available"),
-      englishAnswer(CHOICE.DEPLOYMENT, DEPLOYMENT.SELF),
-      "",
-    ])
-    expect(rows).toContainEqual([
-      t("stack.billing.options.stripe"),
-      t("components.custom.pricing.status.available"),
-      "",
-      englishAnswer(CHOICE.AUTH, AUTH.NONE),
-    ])
-    expect(rows).toContainEqual([t("stack.billing.options.none"), t("components.custom.pricing.status.available"), "", ""])
-    expect(rows).toContainEqual([t("stack.runtime.options.deno"), t("components.custom.pricing.status.planned"), "", denoRuledOutBy])
-    expect(rows).toContainEqual([
-      t("stack.extras.options.courses"),
-      t("components.custom.pricing.status.arriving"),
-      "",
-      englishAnswer(CHOICE.BILLING, BILLING.NONE),
-    ])
-  })
-
-  it.each(["en-US", "pl-PL"] as const)("lists every stack CI tests in %s under the runs that test it, with its answers", (locale) => {
-    const t = translator(locale)
-    renderTranslated(locale, <RepositoryTable columns={["Stack", "Answers"]} grouped name="cliTestedStacks" />)
-
-    const stacks = Object.values(TESTED_STACKS)
-    const schedules = [...new Set(stacks.map(({ schedule }) => schedule))]
-    expect(screen.getAllByRole("table").map((table) => table.querySelector("caption")?.textContent)).toStrictEqual(
-      schedules.map((schedule) => t(`stack.repository-facts.schedules.${schedule}`)),
-    )
-    expect(groupedRows().map(([id]) => id)).toStrictEqual(
-      schedules.flatMap((schedule) => stacks.filter((stack) => stack.schedule === schedule).map(({ id }) => id)),
-    )
-    expect(groupedRows()).toContainEqual([
-      TESTED_STACK.SPLIT,
-      new Intl.ListFormat(locale).format([
-        answerOf(locale, CHOICE.ARCHITECTURE, ARCHITECTURE.SPLIT),
-        answerOf(locale, CHOICE.API, API.HONO),
-      ]),
-    ])
-  })
-
   it.each(["en-US", "pl-PL"] as const)(
     "lists every tier's features in %s, available first and then arriving, as its pricing card does",
     (locale) => {

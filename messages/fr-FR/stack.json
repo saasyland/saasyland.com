@@ -131,5 +131,10 @@
       "realtime": "Temps réel"
     },
     "note": "Une boutique et un cours par abonnement ont besoin d’un prestataire de facturation. L’éditeur visuel de publication a besoin de contenu MDX, et le temps réel, de la connexion."
+  },
+  "phrases": {
+    "name": "{option, select, none {aucun} self {Docker sur votre propre serveur} cloudflare {Cloudflare Workers} file {un fichier local} self_postgres {votre propre serveur Postgres} realtime {le temps réel} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {la connexion} billing {un prestataire de facturation} content {du contenu MDX} email {un prestataire d’e-mail} other {{question}}}",
+    "topic": "{choice, select, auth {La connexion} billing {La facturation} content {Le contenu MDX} email {L’e-mail} other {{question}}}"
   }
 }

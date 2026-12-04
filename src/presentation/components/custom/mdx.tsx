@@ -27,6 +27,13 @@ import { ActivationLimit } from "~/src/presentation/components/custom/activation
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
 import { ChangelogLinks } from "~/src/presentation/components/custom/changelog-links"
+import {
+  CliRoadmapLater,
+  CliRoadmapNext,
+  CliRoadmapNotes,
+  CliRoadmapToday,
+  CliRoadmapWorkingOn,
+} from "~/src/presentation/components/custom/cli-roadmap"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { RegionalDiscounts } from "~/src/presentation/components/custom/regional-discounts"
@@ -92,6 +99,11 @@ export const mdxComponents = {
   CardHeader,
   CardTitle,
   ChangelogLinks,
+  CliRoadmapLater,
+  CliRoadmapNext,
+  CliRoadmapNotes,
+  CliRoadmapToday,
+  CliRoadmapWorkingOn,
   HeadStartTable,
   LegalNotice,
   PostFaq,

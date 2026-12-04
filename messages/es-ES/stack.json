@@ -131,5 +131,10 @@
       "realtime": "Tiempo real"
     },
     "note": "Una tienda y un curso por suscripción necesitan un proveedor de facturación. El editor visual de publicaciones necesita contenido MDX, y el tiempo real, inicio de sesión."
+  },
+  "phrases": {
+    "name": "{option, select, none {ninguno} self {Docker en tu propio servidor} cloudflare {Cloudflare Workers} file {un archivo local} self_postgres {tu propio servidor de Postgres} realtime {tiempo real} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {inicio de sesión} billing {un proveedor de facturación} content {contenido MDX} email {un proveedor de correo electrónico} other {{question}}}",
+    "topic": "{choice, select, auth {El inicio de sesión} billing {La facturación} content {El contenido MDX} email {El correo electrónico} other {{question}}}"
   }
 }

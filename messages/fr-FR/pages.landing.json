@@ -32,7 +32,7 @@
     },
     "generates": "{generation, select, available {Aujourd’hui, <command></command> génère toutes les options que vous pouvez choisir.} other {La première version de la génération de projets génère toutes les options que vous pouvez choisir.}}",
     "coming": "Prévu dans une version ultérieure.",
-    "arriving": "{option} avec {answers} : à venir.",
+    "arriving": "{option} et {answers} ne fonctionnent pas encore ensemble.",
     "shared": "et {option}",
     "choicesLabel": "Chaque réponse actualise les options. Copiez la commande lorsqu’elle correspond à votre architecture.",
     "reuse": {

@@ -7,41 +7,35 @@ description: "SaaSy Land がいま取り組んでいること、次に取り組�
 
 ## いま取り組んでいること
 
-- CLI では、下の表で「未対応の組み合わせ」に挙げたオプションの組み合わせ。
+- <CliRoadmapWorkingOn />
 
 ## 次に取り組むこと
 
-- 続くオプション。下のリストの順に、MongoDB、そのあと追加機能のサブスクリプション型コースです。
+- CLI では、下の「次に対応するもの（順番どおり）」に挙げたオプション。
 
 ## CLI：生成できるもの
 
-**提供中**は、`init` がそのオプションを、今後のリリースで対応する「未対応の組み合わせ」の回答を除くすべての提供中の回答と組み合わせて、いま生成できることを示します。**提供予定**は CLI が次に作るオプション、**計画中**は下のリストの順にそのあと続くオプションで、「併用不可」の回答はその構成が動かないため決してそのオプションと組み合わせられず、[コンフィギュレーター](/#cli)はどちらの組み合わせも無効にし、`init` はライセンスを確認する前に終了コード <RepositoryFact name="cliExitNotAvailable" /> で拒否します。
+### 現在生成できるもの [#what-it-generates-today]
 
-### 変更のたびと毎晩テストされるスタック
+<CliRoadmapToday />
 
-CI は、変更が影響しうるプルリクエストごと、または毎晩、これらのスタックをそれぞれ生成し、インストール、チェック、カバレッジ <RepositoryFact name="coverageThreshold" />% でのテスト、ビルド、起動、ブラウザーテストを行います。これらのスタックを合わせると、提供中の回答のどの 2 つの組み合わせも含まれます。すべての回答が並んでいるスタックは `init --yes` が生成するもので、ほかのスタックには変更する回答だけを示しています。
+生成されるすべてのプロジェクトは <RepositoryFact name="languages" /> 言語に対応し、テストカバレッジ <RepositoryFact name="coverageThreshold" />% と、`AGENTS.md` のエージェント向け指示を備えています。
 
-<RepositoryTable columns={["スタック", "回答"]} grouped name="cliTestedStacks" />
+<CliRoadmapNotes />
 
-### すべてのオプション [#every-option]
+[コンフィギュレーターで好きな組み合わせを試せます](/#cli)。
 
-CLI は言語について質問しません。ほかの回答にかかわらず、生成されるすべてのプロジェクトに、言語ごとのルーティング、翻訳のチェック、<RepositoryFact name="languages" /> 言語に対応した組み込みの画面が含まれます。
+### 次に対応するもの（順番どおり） [#coming-next-in-order]
 
-<RepositoryTable columns={["オプション", "状態", "未対応の組み合わせ", "併用不可"]} grouped name="cliOptions" stacked />
+<CliRoadmapNext />
 
-オプションは次の順で提供します。
+### その後 [#later]
 
-1. 「未対応の組み合わせ」に挙げた組み合わせ。
-2. MongoDB。Drizzle は MongoDB に対応していないため、コンフィギュレーターが Drizzle と組み合わせることはありません。
-3. 追加機能のサブスクリプション型コースと、生成される管理画面のコース。課金が前提です。
-4. メールを外す回答と、コンテンツを外す回答。メールがない場合、サインインにはメールを送らないフローが必要です。コンテンツがない場合、生成されたプロジェクトのエージェント向け指示が参照するコーディング規約を、ドキュメントの外に置く必要があります。
-5. Neon、Supabase、または自前のサーバー上の Postgres。Turso。
-6. Vercel へのデプロイ。Bun と Deno のランタイム。
-7. Elysia の API、続いてマイクロサービス。
-8. React 向けの Next.js と React Router。
-9. Solid と SolidStart・TanStack Start、Vue と Nuxt、Svelte と SvelteKit、Angular と Analog・Angular SSR。
-10. マルチテナント。アプリケーションに組織とロールが入ってからです。
-11. サンプル商品付きストア、ビジュアルページビルダー、ビジュアル投稿エディター。いずれも、それぞれが生成する機能をアプリケーションがリリースした後です。
+<CliRoadmapLater />
+
+### テスト済みのスタック [#tested-stacks]
+
+CI は <RepositoryFact name="cliTestedStacks" /> 個のスタックを、影響するプルリクエストごと、または毎晩生成し、それぞれをインストール、チェック、ビルドしたうえで、カバレッジ <RepositoryFact name="coverageThreshold" />% でのテストとブラウザーテストを実行します。これらを合わせると、提供中の回答のあらゆるペアを網羅します。
 
 ### コマンドとリリース
 

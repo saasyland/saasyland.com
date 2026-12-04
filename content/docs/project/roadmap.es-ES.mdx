@@ -8,41 +8,35 @@ Nada en esta página tiene fecha. Cada lista va en orden de construcción: un el
 
 ## En curso
 
-- En la CLI, las combinaciones de opciones que la tabla de abajo recoge en _Aún no con_.
+- <CliRoadmapWorkingOn />
 
 ## Después
 
-- Las opciones que siguen, en el orden de la lista de más abajo: MongoDB y, después, el extra de curso de suscripción.
+- En la CLI, las opciones de «Lo siguiente, en orden», más abajo.
 
 ## CLI: lo que genera
 
-**Disponible ya** significa que `init` genera la opción hoy con cualquier otra respuesta disponible, salvo las de _Aún no con_, que llegan en una versión posterior; **En camino** marca una opción que la CLI construye a continuación, y **Previsto**, una que viene después, en el orden de la lista de abajo. Una respuesta de _No aplicable con_ nunca va con la opción, porque ese stack no puede funcionar, así que el [configurador](/#cli) desactiva los dos tipos de combinación e `init` los rechaza con el código de salida <RepositoryFact name="cliExitNotAvailable" />, antes de comprobar la licencia.
+### Lo que genera hoy [#what-it-generates-today]
 
-### Stacks probados en cada cambio y cada noche
+<CliRoadmapToday />
 
-La CI genera cada uno de estos stacks en cada pull request cuyo cambio pueda afectarle, o cada noche, y lo instala, lo comprueba, pasa sus pruebas con un <RepositoryFact name="coverageThreshold" /> % de cobertura, lo compila, lo arranca y pasa sus pruebas en el navegador; entre todos reúnen cada par de respuestas disponibles. El stack que muestra todas las respuestas es el que genera `init --yes`, y los demás muestran solo las respuestas que cambian.
+Cada proyecto generado llega en <RepositoryFact name="languages" /> idiomas, con un <RepositoryFact name="coverageThreshold" /> % de cobertura de pruebas e instrucciones para agentes en `AGENTS.md`.
 
-<RepositoryTable columns={["Stack", "Respuestas"]} grouped name="cliTestedStacks" />
+<CliRoadmapNotes />
 
-### Todas las opciones [#every-option]
+[Prueba cualquier combinación en el configurador](/#cli).
 
-La CLI no pregunta por los idiomas: sean cuales sean las demás respuestas, cada proyecto generado tiene rutas por idioma, las comprobaciones de las traducciones y sus pantallas incluidas en <RepositoryFact name="languages" /> idiomas.
+### Lo siguiente, en orden [#coming-next-in-order]
 
-<RepositoryTable columns={["Opción", "Estado", "Aún no con", "No aplicable con"]} grouped name="cliOptions" stacked />
+<CliRoadmapNext />
 
-Las opciones llegan en este orden:
+### Más adelante [#later]
 
-1. Las combinaciones de _Aún no con_.
-2. MongoDB, que el configurador nunca combina con Drizzle, porque Drizzle no lo admite.
-3. El extra de curso de suscripción, con los cursos en la consola de administración generada. Necesita la facturación.
-4. Prescindir del correo electrónico y prescindir del contenido. Sin correo, el inicio de sesión necesita un flujo que no envíe correos; sin contenido, las convenciones de código a las que remiten las instrucciones para agentes de un proyecto generado tienen que estar fuera de la documentación.
-5. Postgres con Neon, Supabase o tu propio servidor; Turso.
-6. El despliegue en Vercel; los entornos de ejecución Bun y Deno.
-7. Una API en Elysia y, después, los microservicios.
-8. Next.js y React Router con React.
-9. Solid con SolidStart y TanStack Start, Vue con Nuxt, Svelte con SvelteKit, y Angular con Analog y Angular SSR.
-10. El modo multitenant, cuando la aplicación tenga organizaciones y roles.
-11. La tienda con productos de muestra, el constructor visual de páginas y el editor visual de publicaciones, cada uno cuando la aplicación incorpore la funcionalidad que genera.
+<CliRoadmapLater />
+
+### Stacks probados [#tested-stacks]
+
+La CI genera <RepositoryFact name="cliTestedStacks" /> stacks, cada uno en cada pull request que le afecta o cada noche: los instala, los comprueba y los compila, y después pasa sus pruebas con un <RepositoryFact name="coverageThreshold" /> % de cobertura y sus pruebas en el navegador. Entre todos cubren cada par de respuestas disponibles.
 
 ### Comandos y versiones
 

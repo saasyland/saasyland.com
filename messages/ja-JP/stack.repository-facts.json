@@ -1,7 +1,29 @@
 {
-  "answer": "{question}：{option}",
-  "schedules": {
-    "pull-requests": "プルリクエストごと",
-    "nightly": "毎晩"
+  "roadmap": {
+    "groups": {
+      "libraries": "UIライブラリ（{options}）",
+      "frameworks": "フレームワーク（{options}）",
+      "databases": "データベース（{options}）",
+      "hosting": "ホスティング（{options}）",
+      "runtimes": "ランタイム（{options}）",
+      "other": "その他のオプション（{options}）"
+    },
+    "later": "その後、{groups}に対応します。",
+    "needs": "{count, plural, other {{subjects}には{requirement}が必要です。}}",
+    "notYet": "{answers}はまだ併用できません。",
+    "notes": "補足：{sentences}",
+    "today": {
+      "architecture": "<b>アーキテクチャ：</b>{architecture}",
+      "framework": "<b>フレームワーク：</b>{library}上の{framework}",
+      "database": "<b>データベース：</b>{provider}上の{database}、ORMは{orm}",
+      "deployment": "<b>ホスティング：</b>{deployment}",
+      "auth": "<b>サインイン：</b>{auth}",
+      "billing": "<b>課金：</b>{billing}",
+      "email": "<b>メール：</b>{email}",
+      "extras": "<b>追加機能：</b>{extras}"
+    },
+    "together": "{answers}を同じプロジェクトで併用",
+    "without": "{requirements}なしのプロジェクト",
+    "workingOn": "CLI：{pairs}を同じプロジェクトで併用。"
   }
 }

@@ -7,41 +7,35 @@ Nic na tej stronie nie ma daty. Każda lista jest ułożona w kolejności realiz
 
 ## Prace w toku
 
-- W CLI połączenia opcji, które tabela poniżej wymienia w kolumnie _Jeszcze nie razem z_.
+- <CliRoadmapWorkingOn />
 
 ## Następnie
 
-- Opcje, które przyjdą potem, w kolejności z listy poniżej: MongoDB, a następnie dodatek „Kurs w subskrypcji”.
+- W CLI opcje z listy „Następne, po kolei” poniżej.
 
 ## CLI: co generuje
 
-**Dostępne teraz** oznacza, że `init` generuje tę opcję już dziś z każdą inną dostępną odpowiedzią poza tymi z kolumny _Jeszcze nie razem z_, które dojdą w jednym z kolejnych wydań; **W przygotowaniu** oznacza opcję, którą CLI dostanie jako następną, a **Planowane** – taką, która przyjdzie później, w kolejności z listy poniżej. Odpowiedź z kolumny _Wyklucza się z_ nigdy nie idzie w parze z tą opcją, bo taki stack nie mógłby działać, dlatego [konfigurator](/#cli) wyłącza oba rodzaje połączeń, a `init` odrzuca je z kodem wyjścia <RepositoryFact name="cliExitNotAvailable" />, zanim sprawdzi licencję.
+### Co generuje dziś [#what-it-generates-today]
 
-### Stacki testowane przy każdej zmianie i co noc
+<CliRoadmapToday />
 
-CI generuje każdy z tych stacków przy każdym pull requeście, którego zmiana może na niego wpłynąć, albo co noc, a potem go instaluje i sprawdza, przeprowadza jego testy przy pokryciu <RepositoryFact name="coverageThreshold" />%, buduje go, uruchamia i przeprowadza testy w przeglądarce; razem te stacki zawierają każdą parę dostępnych odpowiedzi. Stack, który wymienia wszystkie odpowiedzi, to ten, który generuje `init --yes`, a pozostałe wymieniają tylko odpowiedzi, które zmieniają.
+Każdy wygenerowany projekt działa w <RepositoryFact name="languages" /> językach, ma pokrycie testami <RepositoryFact name="coverageThreshold" />% i instrukcje dla agentów w `AGENTS.md`.
 
-<RepositoryTable columns={["Stack", "Odpowiedzi"]} grouped name="cliTestedStacks" />
+<CliRoadmapNotes />
 
-### Wszystkie opcje [#every-option]
+[Wypróbuj dowolne połączenie w konfiguratorze](/#cli).
 
-CLI nie pyta o języki: niezależnie od pozostałych odpowiedzi każdy wygenerowany projekt ma adresy stron z kodem języka, kontrole tłumaczeń i wbudowane ekrany w <RepositoryFact name="languages" /> językach.
+### Następne, po kolei [#coming-next-in-order]
 
-<RepositoryTable columns={["Opcja", "Stan", "Jeszcze nie razem z", "Wyklucza się z"]} grouped name="cliOptions" stacked />
+<CliRoadmapNext />
 
-Opcje pojawią się w tej kolejności:
+### Później [#later]
 
-1. Połączenia z kolumny _Jeszcze nie razem z_.
-2. MongoDB, którego konfigurator nigdy nie łączy z Drizzle, bo Drizzle go nie obsługuje.
-3. Dodatek „Kurs w subskrypcji”, z kursami w wygenerowanym panelu administracyjnym. Wymaga płatności.
-4. Projekt bez e-maila i projekt bez treści. Bez e-maila logowanie potrzebuje procesu, który nie wysyła wiadomości; bez treści konwencje kodu, do których odsyłają instrukcje dla agentów AI w wygenerowanym projekcie, muszą znaleźć się poza dokumentacją.
-5. Postgres: Neon, Supabase albo własny serwer; Turso.
-6. Wdrożenie na Vercelu; środowiska uruchomieniowe Bun i Deno.
-7. API we frameworku Elysia, a potem mikroserwisy.
-8. Next.js i React Router na Reakcie.
-9. Solid z SolidStartem i TanStack Start, Vue z Nuxtem, Svelte ze SvelteKitem oraz Angular z Analogiem i Angular SSR.
-10. Wielodostępność, gdy aplikacja będzie miała organizacje i role.
-11. Sklep z przykładowymi produktami, wizualny kreator stron i wizualny edytor wpisów, każdy dopiero wtedy, gdy aplikacja udostępni funkcję, którą on generuje.
+<CliRoadmapLater />
+
+### Testowane stacki [#tested-stacks]
+
+CI generuje <RepositoryFact name="cliTestedStacks" /> stacków, każdy przy pull requeście, który go dotyczy, albo co noc: instaluje je, sprawdza i buduje, a potem przeprowadza ich testy przy pokryciu <RepositoryFact name="coverageThreshold" />% i testy w przeglądarce. Razem obejmują każdą parę dostępnych odpowiedzi.
 
 ### Polecenia i wydania
 

@@ -131,5 +131,10 @@
       "realtime": "Echtzeit"
     },
     "note": "Ein Shop und ein Abonnementkurs brauchen einen Abrechnungsanbieter. Der visuelle Editor für Beiträge braucht MDX-Inhalte, Echtzeit die Anmeldung."
+  },
+  "phrases": {
+    "name": "{option, select, none {keine} self {Docker auf deinem eigenen Server} cloudflare {Cloudflare Workers} file {eine lokale Datei} self_postgres {dein eigener Postgres-Server} realtime {Echtzeit} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {die Anmeldung} billing {einen Abrechnungsanbieter} content {MDX-Inhalte} email {einen E-Mail-Anbieter} other {{question}}}",
+    "topic": "{choice, select, auth {Anmeldung} billing {Abrechnung} content {MDX-Inhalte} email {E-Mail} other {{question}}}"
   }
 }

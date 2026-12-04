@@ -131,5 +131,10 @@
       "realtime": "リアルタイム"
     },
     "note": "ストアとサブスクリプション型コースには課金プロバイダーが必要です。ビジュアル投稿エディターにはMDXコンテンツが、リアルタイムにはサインインが必要です。"
+  },
+  "phrases": {
+    "name": "{option, select, none {なし} self {自分のサーバー上のDocker} cloudflare {Cloudflare Workers} file {ローカルファイル} self_postgres {自分のPostgresサーバー} realtime {リアルタイム} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {サインイン} billing {課金プロバイダー} content {MDXコンテンツ} email {メールプロバイダー} other {{question}}}",
+    "topic": "{choice, select, auth {サインイン} billing {課金} content {MDXコンテンツ} email {メール} other {{question}}}"
   }
 }

@@ -367,6 +367,8 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/landing-page/sections/proof-section.tsx",
       "src/presentation/components/custom/landing-page/sections/__test__/proof-section.component.test.tsx",
       "src/presentation/components/custom/repository-fact.tsx",
+      "src/presentation/components/custom/cli-roadmap.tsx",
+      "src/presentation/components/custom/__test__/cli-roadmap.component.test.tsx",
       "src/presentation/components/custom/__test__/repository-fact.component.test.tsx",
       "src/lib/{github,repository-facts}.ts",
       "src/lib/__test__/{github,repository-facts}.test.ts",

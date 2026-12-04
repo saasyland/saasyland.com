@@ -1,7 +1,29 @@
 {
-  "answer": "{question}: {option}",
-  "schedules": {
-    "pull-requests": "Przy każdym pull requeście",
-    "nightly": "Co noc"
+  "roadmap": {
+    "groups": {
+      "libraries": "biblioteki UI ({options})",
+      "frameworks": "frameworki ({options})",
+      "databases": "bazy danych ({options})",
+      "hosting": "hosting ({options})",
+      "runtimes": "środowiska uruchomieniowe ({options})",
+      "other": "inne opcje ({options})"
+    },
+    "later": "Potem dojdą {groups}.",
+    "needs": "{count, plural, one {{subjects} wymaga {requirement}.} few {{subjects} wymagają {requirement}.} many {{subjects} wymagają {requirement}.} other {{subjects} wymagają {requirement}.}}",
+    "notYet": "{answers} jeszcze nie działają razem.",
+    "notes": "Warto wiedzieć: {sentences}",
+    "today": {
+      "architecture": "<b>Architektura:</b> {architecture}",
+      "framework": "<b>Framework:</b> {framework} z biblioteką {library}",
+      "database": "<b>Baza danych:</b> {database} ({provider}) z biblioteką {orm}",
+      "deployment": "<b>Hosting:</b> {deployment}",
+      "auth": "<b>Logowanie:</b> {auth}",
+      "billing": "<b>Płatności:</b> {billing}",
+      "email": "<b>E-mail:</b> {email}",
+      "extras": "<b>Dodatki:</b> {extras}"
+    },
+    "together": "{answers} w jednym projekcie",
+    "without": "Projekty bez {requirements}",
+    "workingOn": "W CLI: {pairs} w jednym projekcie."
   }
 }

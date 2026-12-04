@@ -8,41 +8,35 @@ Nichts auf dieser Seite hat ein Datum. Jede Liste steht in der Reihenfolge, in d
 
 ## Aktuell in Arbeit
 
-- In der CLI die Kombinationen von Optionen, die die Tabelle unten unter _Noch nicht mit_ aufführt.
+- <CliRoadmapWorkingOn />
 
 ## Als Nächstes
 
-- Die Optionen, die danach folgen, in der Reihenfolge der Liste unten: MongoDB und danach das Extra Abonnementkurs.
+- In der CLI die Optionen unter „Als Nächstes, der Reihe nach“ weiter unten.
 
 ## CLI: was sie generiert
 
-**Jetzt verfügbar** heißt, dass `init` die Option heute mit jeder anderen verfügbaren Antwort generiert, außer mit denen unter _Noch nicht mit_, die mit einem späteren Release kommen; **Kommt noch** kennzeichnet eine Option, die die CLI als Nächstes baut, und **Geplant** eine, die in der Reihenfolge unten folgt. Eine Antwort unter _Nicht möglich mit_ passt nie zu der Option, weil dieser Stack nicht laufen kann; deshalb deaktiviert der [Konfigurator](/#cli) beide Arten von Kombination, und `init` lehnt sie mit dem Exit-Code <RepositoryFact name="cliExitNotAvailable" /> ab, noch vor jeder Lizenzprüfung.
+### Was sie heute generiert [#what-it-generates-today]
 
-### Bei jeder Änderung und jede Nacht getestete Stacks
+<CliRoadmapToday />
 
-Die CI generiert jeden dieser Stacks bei jedem Pull-Request, dessen Änderung ihn erreichen kann, oder jede Nacht. Sie installiert und prüft ihn, führt seine Tests bei <RepositoryFact name="coverageThreshold" /> % Abdeckung aus, baut und startet ihn und führt seine Browsertests aus; zusammen enthalten die Stacks jedes Paar verfügbarer Antworten. Ein Stack, der jede Antwort aufführt, ist der, den `init --yes` generiert, die anderen führen nur die Antworten auf, die sie ändern.
+Jedes generierte Projekt gibt es in <RepositoryFact name="languages" /> Sprachen, mit <RepositoryFact name="coverageThreshold" /> % Testabdeckung und Anweisungen für Agenten in `AGENTS.md`.
 
-<RepositoryTable columns={["Stack", "Antworten"]} grouped name="cliTestedStacks" />
+<CliRoadmapNotes />
 
-### Jede Option [#every-option]
+[Probiere jede Kombination im Konfigurator aus](/#cli).
 
-Nach Sprachen fragt die CLI nicht: Unabhängig von den übrigen Antworten hat jedes generierte Projekt ein Routing nach Sprache, die Übersetzungsprüfungen und seine mitgelieferten Seiten in <RepositoryFact name="languages" /> Sprachen.
+### Als Nächstes, der Reihe nach [#coming-next-in-order]
 
-<RepositoryTable columns={["Option", "Status", "Noch nicht mit", "Nicht möglich mit"]} grouped name="cliOptions" stacked />
+<CliRoadmapNext />
 
-Die Optionen kommen in dieser Reihenfolge:
+### Später [#later]
 
-1. Die Kombinationen unter _Noch nicht mit_.
-2. MongoDB, das der Konfigurator nie mit Drizzle kombiniert, weil Drizzle es nicht unterstützt.
-3. Das Extra Abonnementkurs, mit Kursen im generierten Adminbereich. Es setzt die Abrechnung voraus.
-4. Projekte ohne E-Mail und Projekte ohne Inhalte. Ohne E-Mail braucht die Anmeldung einen Ablauf, der keine Mail verschickt; ohne Inhalte müssen die Code-Konventionen, auf die die Anweisungen für Coding-Agenten in einem generierten Projekt verweisen, außerhalb der Dokumentation liegen.
-5. Postgres mit Neon, Supabase oder deinem eigenen Server; Turso.
-6. Deployment auf Vercel; die Laufzeitumgebungen Bun und Deno.
-7. Eine API auf Elysia, danach Mikroservices.
-8. Next.js und React Router auf React.
-9. Solid mit SolidStart und TanStack Start, Vue mit Nuxt, Svelte mit SvelteKit und Angular mit Analog und Angular SSR.
-10. Mandantenfähigkeit, sobald es Organisationen und Rollen in der Anwendung gibt.
-11. Der Shop mit Beispielprodukten, der visuelle Seitenaufbau und der visuelle Editor für Beiträge, jeweils, nachdem die Anwendung die Funktion ausgeliefert hat, die das Extra generiert.
+<CliRoadmapLater />
+
+### Getestete Stacks [#tested-stacks]
+
+Die CI generiert <RepositoryFact name="cliTestedStacks" /> Stacks, jeden bei jedem Pull-Request, der ihn betrifft, oder jede Nacht: Sie installiert, prüft und baut jeden davon und führt dann seine Tests bei <RepositoryFact name="coverageThreshold" /> % Abdeckung und seine Browsertests aus. Zusammen decken sie jedes Paar verfügbarer Antworten ab.
 
 ### Befehle und Releases
 

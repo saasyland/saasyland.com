@@ -1,7 +1,6 @@
 import type { JSX } from "react"
 
 import defaultMdxComponents from "@fumadocs/base-ui/mdx"
-import { CHOICE_GROUP, STACK_CHOICES, STACK_EXTRAS, type Stack } from "@saasyland/stack"
 import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE, PLATFORM } from "@saasyland/stack/api"
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saasyland/stack/cli"
 import { adminAc } from "better-auth/plugins/admin/access"
@@ -156,6 +155,7 @@ import {
 } from "~/src/data/marketing"
 import {
   FEATURE_STATUSES,
+  type FeatureStatus,
   NAVIGATION_PENDING_MIN_MS,
   NAVIGATION_PENDING_MS,
   NAVIGATION_PRELOAD_DELAY_MS,
@@ -167,7 +167,7 @@ import { SKILL_SOURCES } from "~/src/data/skills"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
-import { type CliOptionStatus, cliArrivingWith, cliCommand, cliOptionStatus, cliTestedAnswers, cliUnavailableWith } from "~/src/lib/cli"
+import { cliCommand } from "~/src/lib/cli"
 import { cn } from "~/src/lib/cn"
 import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy-secrets"
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/lib/deployment"
@@ -208,15 +208,7 @@ interface Text {
   readonly text: string
 }
 
-interface Answers {
-  readonly answers: readonly Stack["answer"][]
-}
-
-interface Schedule {
-  readonly schedule: Stack["testedStack"]["schedule"]
-}
-
-type Cell = Answers | Label | Schedule | Text | Value
+type Cell = Label | Text | Value
 
 type Row = readonly [Cell, ...Cell[]]
 
@@ -227,18 +219,9 @@ const FILE_MODE_DIGITS = 4
 
 const renditionName = (height: number): string => `${String(height)}p`
 
-const statusLabel = (status: CliOptionStatus): Label => ({
+const statusLabel = (status: FeatureStatus): Label => ({
   label: `components.custom.pricing.status.${status}`,
 })
-
-const optionRow = (choiceId: string, option: Stack["option"]) =>
-  [
-    { label: `stack.${choiceId}.label` },
-    { label: `stack.${choiceId}.options.${option.id}` },
-    statusLabel(cliOptionStatus([choiceId, option.id])),
-    { answers: cliArrivingWith([choiceId, option.id]) },
-    { answers: cliUnavailableWith(option) },
-  ] as const
 
 const flowFeature = (feature: string): Label => ({ label: `flow-features.${feature}` })
 
@@ -315,6 +298,7 @@ const FACTS = {
   cliPackageSpec: CLI_PACKAGE_SPEC,
   cliReleaseChannel: CLI_RELEASE_CHANNEL,
   cliSetupCommands: CLI_SETUP_LINES.map(({ command }) => command),
+  cliTestedStacks: Object.keys(TESTED_STACKS).length,
   cliWhoami: cliCommand(CLI_COMMAND.WHOAMI),
   corePriceInHours: CORE_PRICE_IN_HOURS,
   courseCoverHeight: COURSE_COVER_SIZE.height,
@@ -478,14 +462,7 @@ const TABLES = {
     [PLATFORM.MACOS, CREDENTIALS_STORE.DIRECTORY.MACOS],
     [PLATFORM.WINDOWS, CREDENTIALS_STORE.DIRECTORY.WINDOWS],
   ],
-  cliOptions: [
-    ...STACK_CHOICES.flatMap((choice) => choice.options.map((option) => optionRow(choice.id, option))),
-    ...STACK_EXTRAS.map((extra) => optionRow(CHOICE_GROUP.EXTRAS, extra)),
-  ],
   cliRunners: PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`] as const),
-  cliTestedStacks: Object.values(TESTED_STACKS).map(
-    ({ answers, id, schedule }) => [{ schedule }, id, { answers: cliTestedAnswers(answers) }] as const,
-  ),
   commitTypes: Object.entries(commitEmojis),
   coveredFlowTable: flowTables.covered.map(
     ([id, feature, outcome, tests]) => [flowFeature(feature), id, { text: outcome }, { text: tests.join(LINE_SEPARATOR) }] as const,
@@ -568,48 +545,11 @@ const LabelValue = ({ label, values }: Label): JSX.Element => {
   return <>{t.rich(label, { ...values, code: (chunks) => <code>{chunks}</code> })}</>
 }
 
-const ScheduleValue = ({ schedule }: Schedule): JSX.Element => {
-  const t = useTranslations("stack")
-
-  return <>{t(`repository-facts.schedules.${schedule}`)}</>
-}
-
-const answersByQuestion = (answers: readonly Stack["answer"][]): readonly (readonly [string, readonly string[]])[] =>
-  [...Map.groupBy(answers, ([choiceId]) => choiceId)].map(
-    ([choiceId, grouped]) => [choiceId, grouped.map(([, optionId]) => optionId)] as const,
-  )
-
-const AnswersValue = ({ answers }: Answers): JSX.Element => {
-  const t = useTranslations("stack")
-  const format = useFormatter()
-
-  return (
-    <>
-      {format.list(
-        answersByQuestion(answers).map(([choiceId, optionIds]) =>
-          t("repository-facts.answer", {
-            option: format.list(optionIds.map((optionId) => t(`${choiceId}.options.${optionId}`))),
-            question: t(`${choiceId}.label`),
-          }),
-        ),
-      )}
-    </>
-  )
-}
-
 const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {
   const format = useFormatter()
 
   if (typeof value === "object" && "label" in value) {
     return <LabelValue {...value} />
-  }
-
-  if (typeof value === "object" && "answers" in value) {
-    return <AnswersValue {...value} />
-  }
-
-  if (typeof value === "object" && "schedule" in value) {
-    return <ScheduleValue {...value} />
   }
 
   if (typeof value === "object" && "text" in value) {
@@ -640,13 +580,8 @@ const groupRows = (rows: readonly Row[]): readonly { readonly heading: Cell; rea
   return [...groups.values()]
 }
 
-interface TableLayout {
-  readonly columns: readonly string[]
-  readonly stacked: boolean
-}
-
-const TableHead = ({ columns, stacked }: TableLayout): JSX.Element => (
-  <thead className={cn({ "max-sm:sr-only": stacked })}>
+const TableHead = ({ columns }: { readonly columns: readonly string[] }): JSX.Element => (
+  <thead>
     <tr>
       {columns.map((column) => (
         <th key={column}>{column}</th>
@@ -655,27 +590,18 @@ const TableHead = ({ columns, stacked }: TableLayout): JSX.Element => (
   </thead>
 )
 
-const TableBody = ({ columns, rows, stacked }: TableLayout & { readonly rows: readonly (readonly Cell[])[] }): JSX.Element => (
-  <tbody className={cn({ "max-sm:block": stacked })}>
+const TableBody = ({
+  columns,
+  rows,
+}: {
+  readonly columns: readonly string[]
+  readonly rows: readonly (readonly Cell[])[]
+}): JSX.Element => (
+  <tbody>
     {rows.map((row) => (
-      <tr
-        className={cn({
-          "max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-t max-sm:border-fd-border max-sm:px-2.5 max-sm:py-2.5":
-            stacked,
-        })}
-        key={JSON.stringify(row)}
-      >
+      <tr key={JSON.stringify(row)}>
         {row.map((value, index) => (
-          <td
-            className={cn({
-              "max-sm:border-0 max-sm:p-0 max-sm:font-medium": stacked && index === 0,
-              "max-sm:border-0 max-sm:p-0 max-sm:text-right max-sm:text-fd-muted-foreground": stacked && index === 1,
-              "max-sm:col-span-2 max-sm:grid max-sm:grid-cols-[9rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:border-0 max-sm:p-0 max-sm:before:text-fd-muted-foreground max-sm:before:content-[attr(data-column)] max-sm:empty:hidden":
-                stacked && index > 1,
-            })}
-            data-column={columns[index]}
-            key={columns[index]}
-          >
+          <td key={columns[index]}>
             <CellValue value={value} />
           </td>
         ))}
@@ -696,27 +622,21 @@ export const RepositoryTable = ({
   columns,
   grouped = false,
   name,
-  stacked = false,
 }: {
   readonly columns: readonly string[]
   readonly grouped?: boolean
   readonly name: keyof typeof TABLES
-  readonly stacked?: boolean
 }): JSX.Element => {
   if (grouped) {
     return (
       <>
         {groupRows(TABLES[name]).map(({ heading, rows }) => (
-          <defaultMdxComponents.table className={cn({ "max-sm:block sm:table-fixed": stacked })} key={JSON.stringify(heading)}>
-            <caption
-              className={cn("caption-top pb-2 text-left font-medium text-fd-foreground", {
-                "max-sm:block max-sm:px-2.5 max-sm:pt-2.5": stacked,
-              })}
-            >
+          <defaultMdxComponents.table key={JSON.stringify(heading)}>
+            <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
               <CellValue value={heading} />
             </caption>
-            <TableHead columns={columns} stacked={stacked} />
-            <TableBody columns={columns} rows={rows} stacked={stacked} />
+            <TableHead columns={columns} />
+            <TableBody columns={columns} rows={rows} />
           </defaultMdxComponents.table>
         ))}
       </>
@@ -724,9 +644,9 @@ export const RepositoryTable = ({
   }
 
   return (
-    <defaultMdxComponents.table className={cn({ "max-sm:block sm:table-fixed": stacked })}>
-      <TableHead columns={columns} stacked={stacked} />
-      <TableBody columns={columns} rows={TABLES[name]} stacked={stacked} />
+    <defaultMdxComponents.table>
+      <TableHead columns={columns} />
+      <TableBody columns={columns} rows={TABLES[name]} />
     </defaultMdxComponents.table>
   )
 }

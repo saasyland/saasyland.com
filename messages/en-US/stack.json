@@ -131,5 +131,10 @@
       "realtime": "Realtime"
     },
     "note": "A store and a subscription course need a billing provider, the visual post editor needs MDX content, and realtime needs sign-in."
+  },
+  "phrases": {
+    "name": "{option, select, none {none} self {Docker on your own server} cloudflare {Cloudflare Workers} file {a local file} self_postgres {your own Postgres server} realtime {realtime} mongodb {MongoDB} other {{label}}}",
+    "requirement": "{choice, select, auth {sign-in} billing {billing} content {MDX content} email {email} other {{question}}}",
+    "topic": "{choice, select, auth {Sign-in} billing {Billing} content {MDX content} email {Email} other {{question}}}"
   }
 }

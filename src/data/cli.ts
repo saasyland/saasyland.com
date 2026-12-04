@@ -1,4 +1,4 @@
-import { CHOICE_GROUP, EXTRA, type Stack } from "@saasyland/stack"
+import { CHOICE, CHOICE_GROUP, EXTRA, NONE, type Stack } from "@saasyland/stack"
 import { CLI_NAME, TEMPLATE_SUPPORT } from "@saasyland/stack/cli"
 
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
@@ -62,4 +62,15 @@ export const CLI_GENERATION_VALUES: { readonly generation: FeatureStatus; readon
 
 export const CLI_TEMPLATE_SUPPORT: Stack["support"] = TEMPLATE_SUPPORT
 
-export const CLI_ARRIVING_OPTIONS: readonly Stack["answer"][] = [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]]
+export const CLI_UPCOMING_OPTION = {
+  MONGODB: "mongodb",
+} as const
+
+export const CLI_NEXT: readonly (readonly Stack["answer"][])[] = [
+  [[CHOICE.DATABASE, CLI_UPCOMING_OPTION.MONGODB]],
+  [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]],
+  [
+    [CHOICE.EMAIL, NONE],
+    [CHOICE.CONTENT, NONE],
+  ],
+]

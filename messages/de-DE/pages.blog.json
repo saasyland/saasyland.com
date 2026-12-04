@@ -1,11 +1,12 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "Was sich in SaaSy Land verändert hat, warum und zu welchem Preis."
+    "description": "Notizen aus dem Bau von SaaSy Land: was sich geändert hat, warum und was es gekostet hat, zu SaaS-Stacks, KI-Coding-Agenten, Zahlungen und Tests."
   },
   "index": {
     "title": "Notizen zum Bauprozess",
     "description": "Was sich geändert hat, warum und was es gekostet hat. Geschrieben während der Arbeit an dem Produkt, das diese Website verkauft: Jeder Artikel beschreibt Code, der ausgeliefert ist, und sagt klar, was noch kommt.",
+    "metaTitle": "Blog: SaaS mit KI-Agenten bauen",
     "empty": "Noch keine Veröffentlichungen.",
     "feed": "RSS-Feed",
     "featured": "Empfohlen",
@@ -41,9 +42,10 @@
     "indexCount": "{shown, number} von {total, number}",
     "showing": "{shown, number} von {total, number} angezeigt",
     "loadMore": "Weitere Beiträge laden",
-    "pageTitle": "{title}, Seite {page, number}",
+    "pageTitle": "Ältere Beiträge aus dem Blog, Seite {page, number}",
     "pageHeading": "Alle Beiträge, Seite {page, number}",
     "pageLead": "Seite {page, number} von {pages, number} des Archivs, die neuesten zuerst: insgesamt {total, plural, one {# Beitrag} other {# Beiträge}}.",
+    "pageDescription": "Seite {page, number} von {pages, number} des Blogarchivs, die neuesten zuerst: {total, plural, one {# Beitrag} other {# Beiträge}} über den Bau von SaaS mit TypeScript, Cloudflare und KI-Agenten.",
     "pagination": "Archivseiten",
     "pageOf": "Seite {page, number} von {pages, number}",
     "newer": "Neuere Beiträge",
@@ -51,6 +53,7 @@
   },
   "author": {
     "label": "Autor",
+    "metaTitle": "{name}: Beiträge und Profil",
     "writtenBy": "Geschrieben von",
     "profiles": {
       "github": "{name} auf GitHub",

@@ -1,6 +1,8 @@
 ---
 title: "リントとフォーマット"
 description: "Vite+ 経由の oxlint と oxfmt、およびチェック用スクリプトです。"
+metaTitle: "oxlint と oxfmt によるリントとフォーマット"
+metaDescription: "Vite+ 経由の oxfmt によるフォーマットと oxlint によるリント、CI で bun run check が実行するゲート、報告された問題の直し方。"
 ---
 
 Vite+ はフォーマットに oxfmt を、リントに oxlint を使います。どちらも `vite.config.ts` の `fmt` セクションと `lint` セクションで設定します。CI が実行するゲートは `bun run check` です。

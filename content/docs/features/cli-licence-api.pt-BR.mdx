@@ -1,6 +1,7 @@
 ---
 title: "API de licenças da CLI"
 description: "A API em saasyland.com que a CLI saasyland chama para ler uma licença, ativar, verificar e liberar máquinas e baixar os templates de uma versão."
+metaTitle: "API de licenças da CLI: ativar e verificar"
 ---
 
 A CLI paga `saasyland` verifica a chave de licença dela com saasyland.com. O Worker responde em <RepositoryFact name="cliApiBasePath" />, confere a chave na tabela `license` do D1, mantém as máquinas como ativações da chave na Polar e serve o bundle de templates de cada versão a partir do R2, então a CLI nunca chama a Polar diretamente.

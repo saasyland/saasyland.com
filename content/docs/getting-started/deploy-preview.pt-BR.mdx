@@ -1,6 +1,8 @@
 ---
 title: "Deploy de um preview"
 description: "Provisione os recursos da Cloudflare e faça o deploy do Worker de preview."
+metaDescription: "Provisione na Cloudflare o banco D1, o namespace KV e os buckets R2 próprios do ambiente de preview e depois faça o deploy do Worker de preview."
+metaTitle: "Deploy de um Worker de preview na Cloudflare"
 ---
 
 O ambiente `preview` faz o deploy do Worker `saasyland-preview` em `preview.saasyland.com`. Ele tem o próprio banco de dados D1, o próprio namespace KV e dois buckets R2 próprios; `development` usa recursos locais e não compartilha nada com ele.

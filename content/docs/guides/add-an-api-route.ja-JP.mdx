@@ -1,6 +1,7 @@
 ---
 title: "API ルートを追加する"
 description: "Webhook やその他の外部の呼び出し元のために、/api 配下に HTTP ハンドラーを追加します。"
+metaTitle: "Webhook や外部呼び出し向けの API ルートを追加"
 ---
 
 API ルートは、`src/routes/api/` にある TanStack Start のサーバーハンドラーです。アプリケーション自身の画面はサーバー関数を呼び出すため、API ルートを必要としません。API ルートは、Webhook、サードパーティのクライアント、クローラーなど、アプリ外部の呼び出し元のためだけに追加します。

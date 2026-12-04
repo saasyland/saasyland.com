@@ -70,6 +70,8 @@ const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
 
 export const SEARCH_SNIPPET_COLUMNS = {
   DESCRIPTION: 155,
+  MIN_DESCRIPTION: 70,
+  MIN_TITLE: 30,
   TITLE: 60,
 } as const
 
@@ -92,19 +94,44 @@ export interface SearchSnippet {
   readonly title: string
 }
 
+export interface LocalizedSnippet extends SearchSnippet {
+  readonly page: string
+}
+
 const SNIPPET_FIELDS = ["title", "description"] as const
+
+const columnProblems = ({
+  field,
+  label,
+  max,
+  min,
+  text,
+}: {
+  readonly field: string
+  readonly label: string
+  readonly max: number
+  readonly min: number
+  readonly text: string
+}): string[] => {
+  const columns = snippetColumns(text)
+
+  if (columns > max) {
+    return [`${label} has a search ${field} of ${String(columns)} columns, more than ${String(max)}`]
+  }
+
+  return columns < min && columns > 0 ? [`${label} has a search ${field} of ${String(columns)} columns, fewer than ${String(min)}`] : []
+}
 
 export const snippetLengthProblems = ({ description, label, title }: SearchSnippet): string[] => [
   ...(description.length === 0 ? [`${label} has no search description`] : []),
-  ...[
-    { columns: SEARCH_SNIPPET_COLUMNS.TITLE, field: "title", text: title },
-    { columns: SEARCH_SNIPPET_COLUMNS.DESCRIPTION, field: "description", text: description },
-  ]
-    .filter(({ columns, text }) => snippetColumns(text) > columns)
-    .map(
-      ({ columns, field, text }) =>
-        `${label} has a search ${field} of ${String(snippetColumns(text))} columns, more than ${String(columns)}`,
-    ),
+  ...columnProblems({ field: "title", label, max: SEARCH_SNIPPET_COLUMNS.TITLE, min: SEARCH_SNIPPET_COLUMNS.MIN_TITLE, text: title }),
+  ...columnProblems({
+    field: "description",
+    label,
+    max: SEARCH_SNIPPET_COLUMNS.DESCRIPTION,
+    min: SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION,
+    text: description,
+  }),
 ]
 
 export const sharedSnippetProblems = (snippets: readonly SearchSnippet[]): string[] =>
@@ -113,6 +140,20 @@ export const sharedSnippetProblems = (snippets: readonly SearchSnippet[]): strin
       .filter((group) => group.length > 1)
       .map((group) => `${group.map(({ label }) => label).join(", ")} share one search ${field}`),
   )
+
+export const untranslatedSnippetProblems = (snippets: readonly LocalizedSnippet[]): string[] => {
+  const sources = new Map(snippets.filter(({ locale }) => locale === I18N.DEFAULT_LOCALE).map((snippet) => [snippet.page, snippet]))
+
+  return snippets
+    .filter(({ locale }) => locale !== I18N.DEFAULT_LOCALE)
+    .flatMap((snippet) => {
+      const source = sources.get(snippet.page)
+
+      return SNIPPET_FIELDS.filter((field) => snippet[field] === source?.[field]).map(
+        (field) => `${snippet.label} repeats the ${I18N.DEFAULT_LOCALE} search ${field}`,
+      )
+    })
+}
 
 export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.replace("-", "_")
 

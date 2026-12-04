@@ -1,6 +1,7 @@
 ---
 title: "CLI ライセンス API"
 description: "saasyland CLI がライセンスの読み取り、端末の有効化・確認・解除、リリースのテンプレートのダウンロードのために呼び出す saasyland.com の API です。"
+metaTitle: "CLI ライセンス API：マシンの有効化と確認"
 ---
 
 有料の `saasyland` CLI は、ライセンスキーを saasyland.com で確認します。Worker は <RepositoryFact name="cliApiBasePath" /> 配下で応答し、キーを D1 の `license` テーブルと照合し、端末を Polar 上のキーの有効化として管理し、各リリースのテンプレートバンドルを R2 から配信します。そのため、CLI が Polar を直接呼び出すことはありません。

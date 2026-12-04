@@ -17,7 +17,8 @@ const ENGLISH_ENTRY = "- Fixed: the checkout keeps the buyer's email address whe
 
 const readApiSurface = (locale: string): string => readFileSync(`${API_SURFACE}.${locale}.mdx`, "utf8")
 
-const page = (body: string): string => `---\ntitle: "Page"\ndescription: "Short."\n---\n\n${body}\n`
+const page = (body: string): string =>
+  `---\ntitle: "Pagina di prova nei risultati"\ndescription: "Descrizione di prova della pagina, abbastanza lunga da superare il minimo dei risultati di ricerca."\n---\n\n${body}\n`
 
 const post = (dates: Readonly<Record<string, string>>): string =>
   `---\ntitle: "Post"\n${Object.entries(dates)
@@ -337,7 +338,7 @@ describe("check-content product names", () => {
   })
 })
 
-const docsPage = (fields: string): string => `---\ntitle: "Page"\n${fields}---\n\nBody.\n`
+const docsPage = (fields: string): string => `---\ntitle: "A page title that search results show"\n${fields}---\n\nBody.\n`
 
 const LONG_LEAD = `description: "${"A lead that reads well on the page. ".repeat(6)}"\n`
 
@@ -358,10 +359,19 @@ describe("check-content docs search snippets", () => {
   })
 
   it("passes a long lead when the page gives a metaDescription that fits", () => {
-    expect(docsProblems(`${LONG_LEAD}metaDescription: "What the page covers, in one line."\n`)).toEqual([])
+    expect(
+      docsProblems(`${LONG_LEAD}metaDescription: "What the page covers, in one line that tells a searcher what they will find."\n`),
+    ).toEqual([])
   })
 
-  it("fails docs pages of one locale that share a search title or description, and lets two locales share them", () => {
+  it("fails a search title or description too short to tell a searcher what the page covers", () => {
+    expect(docsProblems('metaTitle: "Short"\ndescription: "Short."\n')).toEqual([
+      "docs/example.en-US.mdx has a search title of 18 columns, fewer than 30",
+      "docs/example.en-US.mdx has a search description of 6 columns, fewer than 70",
+    ])
+  })
+
+  it("fails docs pages of one locale that share a search title or description, and a translation that repeats the English one", () => {
     expect(
       duplicateSnippetProblems([
         docsTranslation("docs/a.en-US.mdx", "en-US", 'description: "Same."\n'),
@@ -372,6 +382,8 @@ describe("check-content docs search snippets", () => {
     ).toEqual([
       "docs/a.en-US.mdx, docs/b.en-US.mdx share one search title",
       "docs/a.en-US.mdx, docs/b.en-US.mdx share one search description",
+      "docs/a.de-DE.mdx repeats the en-US search title",
+      "docs/a.de-DE.mdx repeats the en-US search description",
     ])
   })
 

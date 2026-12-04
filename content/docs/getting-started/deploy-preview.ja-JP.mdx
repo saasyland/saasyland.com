@@ -1,6 +1,8 @@
 ---
 title: "プレビューをデプロイする"
 description: "Cloudflare のリソースを用意し、プレビュー用 Worker をデプロイします。"
+metaTitle: "Cloudflare にプレビュー用 Worker をデプロイ"
+metaDescription: "プレビュー環境専用の D1 データベース、KV 名前空間、R2 バケットを Cloudflare に用意し、プレビュー用 Worker をデプロイします。"
 ---
 
 `preview` 環境は、Worker `saasyland-preview` を `preview.saasyland.com` にデプロイします。`preview` は専用の D1 データベース、KV 名前空間、2 つの R2 バケットを持ちます。`development` はローカルのものを使い、`preview` とは何も共有しません。

@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { Rss } from "lucide-react"
+import { createTranslator } from "use-intl"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 import * as zod from "zod"
@@ -15,7 +16,7 @@ import {
   blogHighlights,
   toBlogPostSummary,
 } from "~/src/integrations/fumadocs/fumadocs.blog"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { loadNamespace, loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_SORTS, BLOG_TAGS } from "~/src/data/blog"
@@ -92,6 +93,8 @@ const LOADED_PAGES = zod
 
 const TOPIC = zod.enum(BLOG_TAGS)
 
+const indexMessagesSchema = zod.object({ index: zod.object({ metaTitle: zod.string() }) })
+
 export const Route = createFileRoute("/_site/_marketing/blog/")({
   validateSearch: zod.object({
     page: searchParam(LOADED_PAGES),
@@ -102,11 +105,17 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
   component: BlogIndexPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    const [metadata, index] = await Promise.all([
+    const [metadata, messages, index] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
+      loadNamespace({ locale, namespace: NAMESPACE }),
       loadBlogIndex(locale),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+    const t = createTranslator({
+      locale,
+      messages: { pages: { blog: indexMessagesSchema.parse(messages) } },
+      namespace: "pages.blog.index",
+    })
     const { featured, latest, updated } = blogHighlights(index)
     const summarize = (posts: typeof index) => posts.map((post) => toBlogPostSummary(post, locale))
 
@@ -115,6 +124,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
       latest: summarize(latest),
       locale,
       metadata,
+      metaTitle: t("metaTitle"),
       pages: blogArchivePageCount(index.length),
       posts: summarize(index),
       updated: summarize(updated),
@@ -122,10 +132,11 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
   },
   head: ({ loaderData }) =>
     buildPageHead({
-      ...loaderData?.metadata,
+      description: loaderData?.metadata.description,
       locale: loaderData?.locale,
       pathname: ROUTES.BLOG.INDEX,
       sequence: blogArchiveSequence({ page: BLOG_ARCHIVE.FIRST_PAGE, pages: loaderData?.pages ?? BLOG_ARCHIVE.FIRST_PAGE }),
+      title: loaderData?.metaTitle,
     }),
   pendingComponent: BlogIndexPending,
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },

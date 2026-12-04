@@ -1,6 +1,8 @@
 ---
 title: "Deploy a preview"
 description: "Provision Cloudflare resources and deploy the preview Worker."
+metaDescription: "Provision the preview environment's own D1 database, KV namespace and R2 buckets on Cloudflare, then deploy the preview Worker."
+metaTitle: "Deploy a preview Worker to Cloudflare"
 ---
 
 The `preview` environment deploys the Worker `saasyland-preview` to `preview.saasyland.com`. It has its own D1 database, KV namespace and two R2 buckets; `development` uses local ones and shares nothing with it.

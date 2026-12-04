@@ -1,11 +1,12 @@
 {
   "metadata": {
     "title": "ブログ",
-    "description": "SaaSy Landで何が変わったのか、その理由と費用。"
+    "description": "SaaSy Landの開発記録。何がなぜ変わり、どれだけのコストがかかったのかを、SaaSのスタック、AIコーディングエージェント、決済、テストについて書いています。"
   },
   "index": {
     "title": "ビルドに関するメモ",
     "description": "何が変わり、なぜ変わり、どれだけのコストがかかったのか。このサイトで販売している製品を開発しながら書いているため、どの記事もリリース済みのコードを扱い、まだ提供予定のものはそうと明記しています。",
+    "metaTitle": "ブログ：AIエージェントでSaaSを作る開発メモ",
     "empty": "まだ公開されたものはありません。",
     "feed": "RSSフィード",
     "featured": "注目の記事",
@@ -41,9 +42,10 @@
     "indexCount": "{shown, number} / {total, number}",
     "showing": "{total, number}件中{shown, number}件を表示",
     "loadMore": "さらに読み込む",
-    "pageTitle": "{title}（{page, number}ページ目）",
+    "pageTitle": "ブログの過去の記事（{page, number}ページ目）",
     "pageHeading": "すべての投稿（{page, number}ページ目）",
     "pageLead": "アーカイブの{pages, number}ページ中{page, number}ページ目です。全{total, plural, other {#件}}の投稿を新しい順に並べています。",
+    "pageDescription": "ブログのアーカイブ{pages, number}ページ中{page, number}ページ目。TypeScript、Cloudflare、AIエージェントによるSaaS開発の記事全{total, plural, other {#件}}を新しい順に掲載しています。",
     "pagination": "アーカイブのページ",
     "pageOf": "{pages, number}ページ中{page, number}ページ目",
     "newer": "新しい投稿",
@@ -51,6 +53,7 @@
   },
   "author": {
     "label": "著者",
+    "metaTitle": "{name}：記事とプロフィール",
     "writtenBy": "執筆者",
     "profiles": {
       "github": "{name}のGitHub",

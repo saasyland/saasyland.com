@@ -1,6 +1,7 @@
 ---
 title: "Routes"
 description: "Every page and API path, its ROUTES constant, its route file and its guard."
+metaTitle: "Routes reference: pages, API paths and guards"
 ---
 
 Every path has a constant in `ROUTES`, declared in `src/routes.ts`, which imports nothing (see [Paths and navigation](/docs/conventions/routes#paths-and-navigation)). Its keys follow the URL: `INDEX` names a path that is both a page and the parent of others, and `BASE` a parent that is no page. Links use the constant, for example `<Link to={ROUTES.AUTH.SIGN_IN}>`, and the router adds the locale prefix. Each page below is also served under every non-default locale prefix, for example `/pl-PL/terms`.

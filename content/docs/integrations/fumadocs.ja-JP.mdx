@@ -1,6 +1,8 @@
 ---
 title: "Fumadocs"
 description: "ドキュメントとブログの MDX コレクション、ローカライズされたソース、検索です。"
+metaTitle: "Fumadocs：検索付きの MDX ドキュメントとブログ"
+metaDescription: "Fumadocs は content/docs と content/blog をローカライズされたページにします。MDX のビルド、コンテンツのインデックス、コンポーネント、コンテンツのルール。"
 ---
 
 Fumadocs は `content/docs` と `content/blog` を、ローカライズされたページに変換します。`bun run content` は `fumadocs-mdx` を実行して `.source/` を書き出します。`dev`、`typegen`、すべてのビルドスクリプトは、最初にこれを実行します。アプリは、ページのコンパイル済み MDX をブラウザーでもプリレンダリング中も `.source/browser.ts` から読み、コンテンツに関するそれ以外のすべてを以下のインデックスから読みます。そのため、デプロイされた Worker はコンテンツを一切保持しません（[パフォーマンス](/docs/conventions/performance#the-worker-holds-no-docs-or-blog-content)を参照）。

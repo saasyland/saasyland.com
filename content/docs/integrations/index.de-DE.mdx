@@ -1,6 +1,8 @@
 ---
 title: "Integrationen"
 description: "Anbieter-Adapter unter src/integrations."
+metaDescription: "Die Anbieter-Adapter unter src/integrations: TanStack Start, Better Auth, Cloudflare D1, KV, R2 und Workers, Resend, Fumadocs, use-intl und weitere."
+metaTitle: "Integrationen: Anbieter und ihre Adapter"
 ---
 
 Jeder Ordner in `src/integrations/<vendor>/` kapselt einen Anbieter in `<prefix>.<concern>.ts`-Dateien, wobei das Präfix der Kurzname des Anbieters ist (`auth`, `drizzle`, `i18n`, `form`): Konfiguration, Clients und schlanke Adapter. Geschäftsregeln und Datenbankoperationen bleiben in `src/modules`, und Komponenten importieren nie direkt einen Anbieter-Client.

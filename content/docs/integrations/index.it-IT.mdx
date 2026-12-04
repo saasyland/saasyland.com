@@ -1,6 +1,8 @@
 ---
 title: "Integrazioni"
 description: "Adattatori dei fornitori in src/integrations."
+metaTitle: "Integrazioni: i fornitori e i loro adattatori"
+metaDescription: "Gli adattatori dei fornitori in src/integrations: TanStack Start, Better Auth, Cloudflare D1, KV, R2 e Workers, Resend, Fumadocs, use-intl e altri."
 ---
 
 Ogni cartella in `src/integrations/<vendor>/` incapsula un fornitore in file `<prefix>.<concern>.ts`, dove il prefisso è il nome breve del fornitore (`auth`, `drizzle`, `i18n`, `form`): configurazione, client e adattatori leggeri. Le regole di business e le operazioni sul database restano in `src/modules`, e i componenti non importano mai direttamente il client di un fornitore.

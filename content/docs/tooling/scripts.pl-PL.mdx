@@ -1,6 +1,8 @@
 ---
 title: "Skrypty w package.json"
 description: "Wszystkie skrypty z package.json i to, co uruchamiają."
+metaDescription: "Każdy skrypt z package.json i to, co uruchamia, od serwera deweloperskiego i kontroli po buildy, testy, bazę danych i wdrożenia."
+metaTitle: "Skrypty package.json i to, co uruchamiają"
 ---
 
 Uruchamiaj skrypty z katalogu głównego repozytorium poleceniem `bun run <script>`. Skrypty, które wywołują Wranglera, i `db:generate`, który wywołuje drizzle-kit, uruchamiają te narzędzia przez `vp exec`, a ono bierze plik binarny z `node_modules/.bin`, więc zawsze działają wersje przypięte w `bun.lock`.

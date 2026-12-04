@@ -1,6 +1,7 @@
 ---
 title: "CI/CD"
 description: "Workflow GitHub Actions для перевірок, браузерних тестів, розгортань і релізів."
+metaTitle: "CI/CD із робочими процесами GitHub Actions"
 ---
 
 Workflow-файли розміщено в `.github/workflows/`. Workflow-файли застосунку (`ci.yml`, `deploy.yml`, `preview.yml`, `journey.yml`, `updates.yml`, `e2e-reusable.yml` і `deploy-reusable.yml`) налаштовують інструментарій через складену дію `.github/actions/setup`: Bun <RepositoryFact name="bunVersion" />, Vite+ з версією Node з `.nvmrc` і кешем встановлення Bun, який `setup-vp` відновлює один раз, `bun install --frozen-lockfile --ignore-scripts` і `bun run typegen`. `setup-vp` також відновлює Vite+, його Node.js і менеджер пакетів зі свого кешу інструментів, перш ніж запустити інсталятор, тож завдання завантажує їх лише після зміни версії. Натомість `remotion.yml` налаштовує Node з `.nvmrc` і npm.

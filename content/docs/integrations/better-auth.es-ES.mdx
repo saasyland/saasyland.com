@@ -1,6 +1,7 @@
 ---
 title: "Better Auth"
 description: "Sesiones de Better Auth, guardas de ruta, middleware de funciones de servidor y roles."
+metaTitle: "Better Auth: sesiones, guardas y roles"
 ---
 
 Better Auth almacena usuarios, cuentas, sesiones y tokens de verificación en D1 mediante el adaptador de Drizzle. Ofrece registro con correo electrónico y contraseña que inicia la sesión de una cuenta nueva al momento y deja para después lo que necesita una dirección confirmada, inicio de sesión con GitHub y Google, restablecimiento de contraseña, cambio de correo electrónico, autenticación en dos pasos TOTP, gestión de usuarios para administradores y, mediante su plugin de Polar, el portal de clientes y los webhooks de Polar. Los checkouts no forman parte de Better Auth: los crea `createCheckout` (`src/modules/order/order.checkout.ts`). Su API HTTP la sirve `src/routes/api/auth.$.ts`. `auth.server.ts` y `auth.client.ts` fijan el `basePath` de Better Auth en `ROUTES.API.AUTH.BASE`, la ruta que sirve ese archivo, así que el servidor y el cliente del navegador la toman de una sola constante.

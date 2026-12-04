@@ -1,6 +1,7 @@
 ---
 title: "Better Auth"
 description: "Better Auth のセッション、ルートガード、サーバー関数のミドルウェア、ロールです。"
+metaTitle: "Better Auth：セッション、ガード、ロール"
 ---
 
 Better Auth は、ユーザー、アカウント、セッション、検証トークンを Drizzle アダプター経由で D1 に保存します。メールアドレスとパスワードによるサインアップ（新しいアカウントはすぐにサインインし、確認済みのアドレスが必要なものは後回しにします）、GitHub と Google によるサインイン、パスワードリセット、メールアドレスの変更、TOTP による二段階認証、管理者によるユーザー管理、そして Polar プラグインによる Polar のカスタマーポータルと Webhook を提供します。チェックアウトは Better Auth の機能ではなく、`createCheckout` (`src/modules/order/order.checkout.ts`) が作成します。HTTP API は `src/routes/api/auth.$.ts` から提供されます。`auth.server.ts` と `auth.client.ts` は、Better Auth の `basePath` をこのファイルが提供するパス `ROUTES.API.AUTH.BASE` に設定します。そのため、サーバーとブラウザのクライアントは 1 つの定数からパスを取得します。

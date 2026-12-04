@@ -1,6 +1,8 @@
 ---
 title: "Fumadocs"
 description: "Coleções MDX para a documentação e o blog, fontes localizadas e busca."
+metaDescription: "O Fumadocs transforma content/docs e content/blog em páginas localizadas: o build do MDX, os índices de conteúdo, os componentes e as regras de conteúdo."
+metaTitle: "Fumadocs: documentação MDX, blog e busca"
 ---
 
 O Fumadocs transforma `content/docs` e `content/blog` em páginas localizadas. `bun run content` executa `fumadocs-mdx` e grava `.source/`; `dev`, `typegen` e todos os scripts de build o executam antes. O app lê o MDX compilado de uma página em `.source/browser.ts`, no navegador e durante a pré-renderização, e todo o resto sobre o conteúdo nos índices descritos abaixo, então o Worker do deploy não contém nenhum conteúdo (veja [Desempenho](/docs/conventions/performance#the-worker-holds-no-docs-or-blog-content)).

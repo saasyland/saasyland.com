@@ -1,6 +1,8 @@
 ---
 title: "TanStack Start"
 description: "Trasy plikowe, loadery, prerendering i handlery HTTP."
+metaDescription: "TanStack Start w tej aplikacji: trasy plikowe, loadery, strony prerenderowane podczas buildu i handlery HTTP pod /api."
+metaTitle: "TanStack Start: trasy, loadery i prerendering"
 ---
 
 Aplikacja jest zbudowana na TanStack Start. `src/router.tsx` tworzy router z osobnym QueryClient dla każdego żądania, integracją zapytań z SSR, domyślnymi komponentami błędu i „nie znaleziono”, wstępnym ładowaniem po wskazaniu linku, czasem świeżości wstępnie załadowanych danych równym <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, żeby o świeżości decydował wyłącznie TanStack Query, oraz `rewrite` dla języka. Nie ma domyślnego komponentu ładowania: każda trasa ustawia własny szkielet (zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeletons)). `src/routes.ts` eksportuje `ROUTES`, czyli stałe ścieżek używane przez linki, guardy i znaczniki w sekcji head.

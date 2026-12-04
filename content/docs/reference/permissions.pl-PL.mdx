@@ -1,6 +1,7 @@
 ---
 title: "Macierz uprawnień"
 description: "Role, deklaracje uprawnień i funkcje serwerowe, które je sprawdzają."
+metaDescription: "Role, deklaracje uprawnień i funkcje serwerowe, które je sprawdzają, oraz to, jak sprawdzić uprawnienie we własnym kodzie."
 ---
 
 `src/integrations/better-auth/auth.access.ts` deklaruje uprawnienia w `APP_STATEMENTS`, przyznaje je rolom i buduje z nich mechanizm kontroli dostępu Better Auth (zobacz [Role i uprawnienia](/docs/guides/roles-and-permissions)). Z tych samych definicji korzysta serwer (`authorized`, guardy tras) i klient Better Auth.

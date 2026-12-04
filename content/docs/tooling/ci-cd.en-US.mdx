@@ -1,6 +1,7 @@
 ---
 title: "CI/CD"
 description: "GitHub Actions workflows for checks, browser tests, deployments and releases."
+metaTitle: "CI/CD with GitHub Actions workflows"
 ---
 
 Workflows live in `.github/workflows/`. The application workflows (`ci.yml`, `deploy.yml`, `preview.yml`, `journey.yml`, `updates.yml`, `e2e-reusable.yml` and `deploy-reusable.yml`) set up the toolchain with the composite action `.github/actions/setup`: Bun <RepositoryFact name="bunVersion" />, Vite+ with the Node version from `.nvmrc` and Bun's install cache, which `setup-vp` restores once, `bun install --frozen-lockfile --ignore-scripts` and `bun run typegen`. `setup-vp` also restores Vite+, its Node.js and its package manager from its toolchain cache before its installer runs, so a job downloads them only after a version changes. `remotion.yml` sets up Node from `.nvmrc` and npm instead.

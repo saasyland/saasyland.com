@@ -1,6 +1,7 @@
 ---
 title: "Playwright"
 description: "Testes no navegador no Worker de testes isolado e a suíte da jornada do cliente no deploy de preview."
+metaTitle: "Testes no navegador com Playwright"
 ---
 
 O Playwright testa a aplicação compilada em navegadores reais. A suíte roda no ambiente `test` do Wrangler: D1, KV e R2 locais em `.wrangler/test`, credenciais fictícias de `.env.test` e a entrada de testes `src/platform/testing/worker.ts`, que intercepta as requisições ao Resend e à Polar.

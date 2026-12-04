@@ -1,6 +1,7 @@
 ---
 title: "API licencji CLI"
 description: "API w saasyland.com, które wywołuje CLI saasyland, aby odczytać licencję, aktywować, sprawdzać i zwalniać urządzenia oraz pobierać szablony danego wydania."
+metaTitle: "API licencji CLI: aktywacja urządzeń"
 ---
 
 Płatne CLI `saasyland` sprawdza swój klucz licencyjny w saasyland.com. Worker odpowiada pod <RepositoryFact name="cliApiBasePath" />, sprawdza klucz w tabeli `license` w D1, przechowuje urządzenia jako aktywacje klucza w Polarze i udostępnia z R2 paczkę szablonów każdego wydania, więc CLI nigdy samo nie łączy się z Polarem.

@@ -1,11 +1,12 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "Co się zmieniło w SaaSy Land, dlaczego i ile to kosztowało."
+    "description": "Notatki z budowy SaaSy Land: co się zmieniło, dlaczego i ile to kosztowało, o stackach SaaS, agentach AI do programowania, płatnościach i testach."
   },
   "index": {
     "title": "Notatki z warsztatu",
     "description": "Co się zmieniło, dlaczego i ile to kosztowało. Pisane w trakcie budowania tego, co sprzedaje ta strona, więc każdy wpis opisuje kod, który już działa na produkcji, i jasno mówi, co jest jeszcze w przygotowaniu.",
+    "metaTitle": "Blog: budowanie aplikacji SaaS z agentami AI",
     "empty": "Nic jeszcze nie opublikowano.",
     "feed": "Kanał RSS",
     "featured": "Wyróżnione",
@@ -41,9 +42,10 @@
     "indexCount": "{shown, number} z {total, number}",
     "showing": "Wyświetlono {shown, number} z {total, number}",
     "loadMore": "Wczytaj więcej wpisów",
-    "pageTitle": "{title}, strona {page, number}",
+    "pageTitle": "Starsze wpisy z bloga, strona {page, number}",
     "pageHeading": "Wszystkie wpisy, strona {page, number}",
     "pageLead": "Strona {page, number} z {pages, number} archiwum, od najnowszych: łącznie {total, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}.",
+    "pageDescription": "Strona {page, number} z {pages, number} archiwum bloga, od najnowszych: {total, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}} o budowaniu aplikacji SaaS z TypeScriptem, Cloudflare i agentami AI.",
     "pagination": "Strony archiwum",
     "pageOf": "Strona {page, number} z {pages, number}",
     "newer": "Nowsze wpisy",
@@ -51,6 +53,7 @@
   },
   "author": {
     "label": "Autor",
+    "metaTitle": "{name}: wpisy i profil autora",
     "writtenBy": "Autor",
     "profiles": {
       "github": "{name} na GitHubie",

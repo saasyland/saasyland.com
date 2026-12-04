@@ -1,6 +1,8 @@
 ---
 title: "Skripte in package.json"
 description: "Jedes Skript aus package.json und was es ausführt."
+metaDescription: "Jedes Skript in package.json und was es ausführt, vom Dev-Server und den Prüfungen bis zu Builds, Tests, der Datenbank und Deployments."
+metaTitle: "Skripte in package.json und was sie ausführen"
 ---
 
 Führe Skripte im Stammverzeichnis des Repositorys mit `bun run <script>` aus. Die Skripte, die Wrangler aufrufen, und `db:generate`, das drizzle-kit aufruft, starten diese Werkzeuge über `vp exec`, das die Binärdatei aus `node_modules/.bin` nimmt, sodass sie immer die in `bun.lock` festgelegten Versionen verwenden.

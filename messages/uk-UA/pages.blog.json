@@ -1,11 +1,12 @@
 {
   "metadata": {
     "title": "Блог",
-    "description": "Що змінилося в SaaSy Land, чому і скільки це коштувало."
+    "description": "Нотатки зі створення SaaSy Land: що змінилося, чому і скільки це коштувало, про стеки для SaaS, ШІ-агентів для програмування, платежі й тестування."
   },
   "index": {
     "title": "Зауваження щодо процесу розробки",
     "description": "Що змінилося, чому і скільки це коштувало. Написано під час створення продукту, який продає цей сайт: кожна публікація описує код, що вже вийшов, і прямо каже, що ще готується.",
+    "metaTitle": "Блог: нотатки про створення SaaS з ШІ-агентами",
     "empty": "Поки що нічого не опубліковано.",
     "feed": "RSS-стрічка",
     "featured": "Рекомендовані",
@@ -41,9 +42,10 @@
     "indexCount": "{shown, number} з {total, number}",
     "showing": "Показано {shown, number} з {total, number}",
     "loadMore": "Завантажити ще",
-    "pageTitle": "{title}, сторінка {page, number}",
+    "pageTitle": "Старіші записи блогу, сторінка {page, number}",
     "pageHeading": "Усі записи, сторінка {page, number}",
     "pageLead": "Сторінка {page, number} з {pages, number} архіву, від найновіших: усього {total, plural, one {# запис} few {# записи} many {# записів} other {# запису}}.",
+    "pageDescription": "Блог, сторінка {page, number} з {pages, number}: {total, plural, one {# запис} few {# записи} many {# записів} other {# запису}} про SaaS на TypeScript, Cloudflare і ШІ-агентів.",
     "pagination": "Сторінки архіву",
     "pageOf": "Сторінка {page, number} з {pages, number}",
     "newer": "Новіші записи",
@@ -51,6 +53,7 @@
   },
   "author": {
     "label": "Автор",
+    "metaTitle": "{name}: дописи й профіль автора",
     "writtenBy": "Автор",
     "profiles": {
       "github": "{name} на GitHub",

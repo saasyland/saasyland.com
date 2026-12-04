@@ -14,8 +14,12 @@ import { expect, test } from "../fixtures/test"
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
 const archivePath = (page: number): string => `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${String(page)}`
-const SECOND_PAGE = archivePath(BLOG_ARCHIVE.FIRST_PAGE + 1)
+const SECOND_PAGE_NUMBER = BLOG_ARCHIVE.FIRST_PAGE + 1
+const SECOND_PAGE = archivePath(SECOND_PAGE_NUMBER)
+const THIRD_PAGE = archivePath(SECOND_PAGE_NUMBER + 1)
 const LAST_PAGE = Math.ceil(POSTS / BLOG_ARCHIVE.PAGE_SIZE)
+const postsThrough = (page: number): number => Math.min(POSTS, page * BLOG_ARCHIVE.PAGE_SIZE)
+const PAGES_AFTER_SECOND = Math.min(1, LAST_PAGE - SECOND_PAGE_NUMBER)
 const WIDE = { height: 900, width: 1280 }
 const PHONE = { height: 844, width: 390 }
 const PANEL_TOP = 96
@@ -137,9 +141,10 @@ test("loads the next posts in place without moving the page", async ({ page }) =
 
   await more.click()
 
-  await expect.poll(() => archiveTitles(page)).toHaveLength(POSTS)
-  await expect(page).toHaveURL(`${ROUTES.BLOG.INDEX}?page=2`)
-  await expect(more).toBeHidden()
+  await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
+  await expect(page).toHaveURL(`${ROUTES.BLOG.INDEX}?page=${String(SECOND_PAGE_NUMBER)}`)
+  await expect(more).toHaveCount(PAGES_AFTER_SECOND)
+  await expect(page.locator(`a[href="${THIRD_PAGE}"]`, { hasText: archive.loadMore })).toHaveCount(PAGES_AFTER_SECOND)
   expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
 })
 
@@ -151,7 +156,7 @@ test("follows the archive's pages without JavaScript", async ({ pageWithoutJavaS
 
   await expect(pageWithoutJavaScript).toHaveURL(SECOND_PAGE)
   await expect(pageWithoutJavaScript.getByRole("heading", { level: 1 })).toHaveText(archive.pageHeading.replace(PAGE_NUMBER, "2"))
-  await expect(archiveSection(pageWithoutJavaScript).getByRole("heading", { level: 3 })).toHaveCount(POSTS - BLOG_ARCHIVE.PAGE_SIZE)
+  await expect(archiveSection(pageWithoutJavaScript).getByRole("heading", { level: 3 })).toHaveCount(postsThrough(SECOND_PAGE_NUMBER) - BLOG_ARCHIVE.PAGE_SIZE)
 
   await pageWithoutJavaScript.getByRole("link", { name: archive.newer }).click()
 
@@ -166,7 +171,8 @@ for (const prefix of ["", "/ja-JP"]) {
     expect(second.status()).toBe(HTTP_STATUS.OK)
     expect(readPageHead(html).canonical).toBe(`${APP_URL}${prefix}${SECOND_PAGE}`)
     expect(html).toContain(`<link href="${APP_URL}${prefix}${ROUTES.BLOG.INDEX}" rel="prev"`)
-    expect(html).not.toContain('rel="next"')
+    expect(html.match(/<link[^>]* rel="next"/gu) ?? []).toHaveLength(PAGES_AFTER_SECOND)
+    expect(html.includes(`<link href="${APP_URL}${prefix}${THIRD_PAGE}" rel="next"`)).toBe(PAGES_AFTER_SECOND > 0)
     expect(await first.text()).toContain(`<link href="${APP_URL}${prefix}${SECOND_PAGE}" rel="next"`)
   })
 }
@@ -184,9 +190,9 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await openBlog(page, `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=2`)
+  await openBlog(page, `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=${String(SECOND_PAGE_NUMBER)}`)
 
-  await expect.poll(() => archiveTitles(page)).toHaveLength(POSTS)
+  await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
   await expect(page.getByRole("radio", { name: archive.sorts["reading-time"] })).toBeChecked()
   expect(errors).toEqual([])
 })

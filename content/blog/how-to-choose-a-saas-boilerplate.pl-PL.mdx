@@ -1,0 +1,339 @@
+---
+title: "Jak wybrać szablon SaaS: lista kontrolna przed zakupem"
+description: "Czternaście kontroli przed zakupem szablonu SaaS: stack, co naprawdę zawiera, testy, logowanie, webhooki płatności, aktualizacje, licencja i koszt odejścia."
+metaTitle: "Jak wybrać szablon SaaS: lista kontrolna"
+metaDescription: "Czternaście kontroli przed zakupem szablonu SaaS: stack, co działa już dziś, testy, logowanie, webhooki płatności, aktualizacje, licencja i koszt odejścia."
+excerpt: "Szablon SaaS to decyzja, z którą żyjesz latami, a większość porównań kończy się na liście funkcji. Ta lista kontrolna mówi, co sprawdzić samodzielnie, zanim zapłacisz: czy możesz przeczytać kod, czy pasuje do Twojego stacku, co działa już dziś, czy jego testy przechodzą, jak obsługuje logowanie i webhooki płatności, jak docierają do Ciebie aktualizacje, co liczy licencja i ile kosztowałoby odejście. Na końcu jest karta oceny do skopiowania."
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/how-to-choose-a-saas-boilerplate.webp
+imageAlt: "Sześć rzędów, w każdym pole, a za nim linia szarych kwadratów; cztery pola są białe, ostatnie jest turkusowe i obramowane, a jeden rząd to pole i linia przekreślonych konturów."
+tags:
+  - boilerplate
+  - saas
+  - architecture
+faq:
+  - question: Czy szablon SaaS się opłaca?
+    answer: >-
+      Zwykle tak, jeśli jest w stacku, którego już używasz, a w przeciwnym razie logowanie,
+      płatności, e-maile, panel administracyjny i ich testy trzeba by zbudować samodzielnie, co
+      doświadczonemu programiście zajmuje tygodnie. Nie opłaca się, jeśli trzeba by dla niego
+      zmienić framework, jeśli architektura Twojego produktu jest na tyle nietypowa, że będzie walczyć
+      z założeniami zestawu, albo jeśli właśnie nauka budowania tych części jest celem.
+  - question: Co powinien zawierać szablon SaaS?
+    answer: >-
+      Co najmniej logowanie z weryfikacją adresu e-mail i resetem hasła, logowanie kontem
+      zewnętrznym, role sprawdzane na serwerze, płatności z webhookami, które można bezpiecznie
+      odebrać dwa razy, e-maile transakcyjne, panel administracyjny, ścieżkę wdrożenia na Twoją
+      platformę i testy uruchamiane w CI. Wielodostępność, obsługa wielu języków i dokumentacja mają
+      znaczenie, jeśli sprzedajesz zespołom albo w kilku językach.
+  - question: Ile kosztuje szablon SaaS?
+    answer: >-
+      Od zera w przypadku zestawów startowych open source i generatorów projektów do około 1500 USD
+      za licencję dla agencji na płatny zestaw, zwykle jako jednorazowa płatność z dożywotnimi
+      aktualizacjami. 17 listopada 2026 roku płatne zestawy na TanStack Start, które porównaliśmy,
+      kosztowały według cen katalogowych od 199 do 1499 USD. To, co liczy licencja, czyli
+      programistów, projekty albo urządzenia, ma takie samo znaczenie jak cena.
+  - question: Czy wybierać szablon we frameworku, którego nie znam?
+    answer: >-
+      Nie. Szablon oszczędza czas tylko przy pracy, którą rozumiesz na tyle dobrze, żeby ją zmieniać.
+      Jeśli najpierw musisz poznać jego framework, płacisz dwa razy: raz za naukę i drugi raz za
+      obchodzenie decyzji, których w chwili zakupu nie dało się ocenić. Wybierz zestaw w swoim
+      frameworku albo generator, który pisze kod w Twoim frameworku.
+  - question: Czy mogę używać szablonu SaaS w projektach dla klientów?
+    answer: >-
+      Tylko jeśli pozwala na to jego licencja. Wiele płatnych zestawów dopuszcza pracę dla klientów
+      tylko w pakiecie dla agencji albo zespołów, a niektóre wymagają, żeby każdy klient, który
+      dostaje kod, miał własną licencję. Przed zakupem poszukaj w licencji słów client,
+      redistribute i open source.
+  - question: Jak działają aktualizacje w szablonie SaaS?
+    answer: >-
+      Są trzy modele. Większość płatnych zestawów daje prywatne repozytorium Git, z którego scalasz
+      zmiany, co działa do chwili, w której zaczniesz dostosowywać kod; potem każda aktualizacja to
+      scalanie z Twoimi zmianami. Niektóre zestawy startowe w ogóle odradzają aktualizowanie.
+      Generatory mogą porównać to, co napisałyby dziś, z tym, co napisały dla Ciebie. Przed zakupem
+      zapytaj, którego modelu używa dany zestaw.
+  - question: Czy szablony SaaS dobrze współpracują z agentami AI?
+    answer: >-
+      Niektóre dużo lepiej niż inne. Szukaj pliku AGENTS.md albo podobnego pliku z instrukcjami,
+      spójnych konwencji, ścisłych typów i testów, które kończą się błędem, gdy zmiana coś psuje, bo
+      agent sprawdza swoją pracę tymi samymi poleceniami co Ty. Zestaw bez testów nie daje agentowi
+      niczego, względem czego mógłby się sprawdzić.
+  - question: Jakie sygnały ostrzegawcze widać w szablonie SaaS?
+    answer: >-
+      Kod, którego nie da się zobaczyć przed zapłatą, demo, które nigdy nie pokazuje anulowanej ani
+      nieudanej płatności, brak testów albo testy, które się nie uruchamiają, sprawdzanie uprawnień
+      tylko w interfejsie, funkcje wymienione jako dostępne, które w rzeczywistości są w planie
+      rozwoju, licencja, która nie mówi, co liczy, i brak wydań lub wpisów na liście zmian w
+      ostatnich miesiącach.
+---
+
+<Callout title="O tym artykule">
+
+Lista kontrolna do wyboru szablonu SaaS, zestawu startowego albo generatora kodu, niezależna od frameworka. Przy każdym punkcie piszę, dlaczego ma znaczenie, jak sprawdzić go samodzielnie w kilka minut zamiast czytać stronę sprzedażową i jak wygląda sygnał ostrzegawczy. Artykuł omawia:
+
+1. Czy w ogóle kupować, budować samodzielnie, czy generować.
+2. Czternaście punktów kontrolnych, od czytania kodu i zgodności ze stackiem po testy, logowanie, płatności, aktualizacje, warunki licencji i koszt odejścia.
+3. Kartę oceny do skopiowania, z wagami, które możesz zmienić.
+4. Wynik SaaSy Land według własnej listy kontrolnej, łącznie z punktami, których jeszcze nie spełnia.
+
+</Callout>
+
+_Stan na 4 grudnia 2026 roku. Sprzedaję zestaw startowy SaaS, więc traktuj ten tekst również jako listę, według której możesz rozliczyć mnie: ostatnia sekcja stosuje ją do SaaSy Land, razem z brakami. Informacje o innych zestawach pochodzą z naszych datowanych porównań, do których linki są tam, gdzie się pojawiają; informacje o webhookach dostawców pochodzą z ich dokumentacji, do której linki są na dole; każda liczba dotycząca SaaSy Land pochodzi z jego kodu._
+
+## Krótka odpowiedź
+
+Wybieraj szablon SaaS tak, jak przegląda się pull request od obcej osoby, która przez lata będzie rządzić Twoją bazą kodu. Przeczytaj kod, zanim zapłacisz; jeśli nie możesz, to już jest pierwsza odpowiedź. Upieraj się przy własnym frameworku i własnej platformie. Oddziel to, co działa dziś, od tego, co jest obiecane. Sklonuj repozytorium i samodzielnie uruchom kontrolę typów, testy i build. Sprawdź, czy uprawnienia są egzekwowane na serwerze i czy webhooki płatności można bezpiecznie odebrać dwa razy i w innej kolejności. Zapytaj, jak docierają do Ciebie aktualizacje, gdy kod jest już zmieniony, i co liczy licencja: programistów, projekty czy urządzenia, oraz czy dopuszcza pracę dla klientów. Na koniec usuń funkcję, której nie potrzebujesz, i zobacz, ile się zepsuje. Zestaw, który przejdzie te testy, zaoszczędzi Ci miesiące; zestaw, który ich nie przejdzie, kosztuje Cię te same miesiące później, z odsetkami.
+
+## Najpierw: kupić, zbudować czy wygenerować?
+
+Są cztery sposoby na rozpoczęcie SaaS-a, a lista kontrolna ma dla każdego z nich inne zastosowanie.
+
+| Opcja                                   | Co dostajesz                                                                         | Najlepsza, gdy                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Budowa od zera                          | Dokładnie to, co napiszesz                                                           | Architektura jest Twoim produktem albo jej poznanie jest celem          |
+| Darmowy generator projektów lub szablon | Połączony stack: framework, baza danych, może logowanie                              | Chcesz mieć gotowe podstawy, a części produktowe zbudujesz samodzielnie |
+| Płatny szablon                          | Szkielet produktu: logowanie, płatności, e-maile, administracja, często dokumentacja | Twój stack się zgadza, a te same części i tak trzeba by zbudować        |
+| Generator zwykłego kodu                 | Projekt napisany pod wybrane opcje, bez warstwy działającej w czasie wykonywania     | Chcesz zakresu zestawu bez dziedziczenia części, których nie wybrano    |
+
+**Buduj samodzielnie**, gdy części, które daje szablon, to właśnie te, których chcesz się nauczyć, gdy Twój produkt jest na tyle nietypowy, że założenia zestawu by Ci przeszkadzały, albo gdy masz je już za sobą i masz własny szablon. Uczciwie oceń skalę: dla jednego domyślnego stacku rozpisaliśmy godziny w [naszym porównaniu darmowego generatora projektów z płatnym zestawem](/blog/better-t-stack-vs-saas-starter-kit) i nawet dolna granica to tygodnie pracy doświadczonego programisty.
+
+**Darmowy generator projektów** to właściwa odpowiedź częściej, niż przyznają płatni dostawcy. Łączy stack i na tym kończy; ekrany logowania, płatności, e-maile, administrację i testy dodajesz samodzielnie. Jeśli właśnie tego chcesz, punkty poniżej o zgodności ze stackiem, aktualizacjach i koszcie odejścia nadal Cię dotyczą.
+
+**Płatny szablon albo generator** jest wart swojej ceny tylko wtedy, gdy przechodzi opisane niżej punkty kontrolne. Reszta artykułu pomaga odróżnić jedne od drugich.
+
+## Lista kontrolna w skrócie
+
+| #   | Punkt kontrolny                                  | Test na pięć minut                                                                  | Sygnał ostrzegawczy                                                      |
+| --- | ------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | Kod można przeczytać przed zapłatą               | Znajdź kod źródłowy, publiczne repozytorium demo albo pełną listę plików            | Tylko zrzuty ekranu i tabela funkcji                                     |
+| 2   | Pasuje do Twojego stacku i platformy             | Framework, środowisko uruchomieniowe, baza danych i platforma zgadzają się z Twoimi | „Łatwo zmienić” bez przykładu, żeby ktoś to zrobił                       |
+| 3   | To, co działa, jest oddzielone od obietnic       | Lista zmian albo dokumentacja mówi, które funkcje istnieją już dziś                 | Pozycje z planu rozwoju na liście funkcji, bez oznaczenia                |
+| 4   | Jego kontrole się uruchamiają i przechodzą       | Sklonuj, zainstaluj, sprawdź typy, uruchom testy, zbuduj                            | Brak testów albo testy wymagające nieopisanej konfiguracji               |
+| 5   | Uprawnienia są sprawdzane na serwerze            | Znajdź miejsce, w którym chroniona akcja sprawdza rolę użytkownika                  | Kontrole tylko w komponentach albo guardach tras                         |
+| 6   | Płatności znoszą ponowienia i zmianę kolejności  | Znajdź obsługę webhooków i to, co robi z powtórzonym zdarzeniem                     | Demo, które nigdy nie pokazuje anulowanej ani nieudanej płatności        |
+| 7   | Najemcy są odizolowani w zapytaniach             | Znajdź filtr najemcy w zapytaniu o dane, jeśli sprzedajesz zespołom                 | Filtrowanie najemców w interfejsie                                       |
+| 8   | Języki, e-maile i SEO działają naprawdę          | Zmień język; wywołaj e-mail resetu hasła; obejrzyj mapę witryny                     | Angielskie teksty w komponentach; e-maile jako zwykły tekst              |
+| 9   | Aktualizacje docierają do dostosowanego projektu | Przeczytaj, jak dostawca dostarcza aktualizację komuś, kto zmienił kod              | „Pobierz najnowszą wersję” i ani słowa o konfliktach                     |
+| 10  | Licencja mówi, co liczy                          | Poszukaj w licencji słów „client”, „seat”, „project”, „redistribute”                | Brak tekstu licencji przed zakupem                                       |
+| 11  | Agenci AI i nowe osoby potrafią w nim pracować   | Plik `AGENTS.md`, spisane konwencje, spójne foldery                                 | README, które kończy się na instalacji                                   |
+| 12  | Projekt żyje                                     | Wydania, wersje zależności i daty na liście zmian                                   | Ostatnie wydanie sprzed miesięcy przy szybko zmieniającym się frameworku |
+| 13  | Części dają się czysto usunąć                    | Usuń jedną niepotrzebną funkcję i uruchom kontrole                                  | Importy usuniętej funkcji w niezwiązanych plikach                        |
+| 14  | Odejście jest tanie                              | Co nadal działa, jeśli dostawca jutro zniknie                                       | Zależność od usługi dostawcy w czasie działania aplikacji                |
+
+Sekcje poniżej omawiają każdy punkt: dlaczego ma znaczenie, jak go sprawdzić i co robimy my.
+
+## 1. Kod można przeczytać przed zapłatą
+
+Wszystko inne na tej liście łatwiej ocenić, gdy możesz przeczytać kod, a nie da się tego zweryfikować, gdy nie możesz. Płatny zestaw nie musi być open source, ale powinno dać się zobaczyć wystarczająco dużo, żeby go ocenić: publiczne repozytorium demo, podgląd tylko do odczytu, pełne drzewo plików albo hojną politykę zwrotów, która pozwala obejrzeć kod i zrezygnować.
+
+**Jak sprawdzić.** Poszukaj na stronie dostawcy kodu źródłowego, repozytorium demo albo listy plików. Jeśli jedynym dowodem jest tabela funkcji i zrzuty ekranu, poproś o listę plików; sposób, w jaki dostawca odpowie, też coś mówi. Polityka zwrotów częściowo to zastępuje: sprawdź, czy otwarcie kodu liczy się jako korzystanie z niego, bo w przypadku produktów cyfrowych często tak jest.
+
+**Co robimy my.** Cały kod źródłowy saasyland.com jest publiczny na licencji MIT: strona, panel klienta, panel administracyjny, testy i kontrole. To wzorzec tego, co generuje CLI, więc możesz przeczytać przyjęte rozwiązania, zanim kupisz, a kupujący, którzy nie użyli CLI, mogą dostać zwrot pieniędzy w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />, jak podają [zasady zwrotów](/refunds).
+
+## 2. Zestaw pasuje do Twojego stacku, a nie odwrotnie
+
+Szablon oszczędza czas tylko przy pracy, którą rozumiesz na tyle dobrze, żeby ją zmieniać. Zmiana frameworka na potrzeby zestawu oznacza, że płacisz dwa razy: raz za naukę frameworka i drugi raz za odkręcanie decyzji, których nie dało się ocenić w chwili zakupu.
+
+Sprawdź cztery warstwy, a nie jedną: framework (Next.js, TanStack Start, React Router, SvelteKit, Nuxt), środowisko uruchomieniowe i platformę (serwer Node, Vercel, Cloudflare Workers, kontener), bazę danych i ORM oraz usługi, które zestaw zakłada (dostawcę uwierzytelniania, dostawcę płatności, e-maile). Zestaw może pasować do Twojego frameworka, a mimo to zakładać platformę, której nie chcesz, na przykład stale działający serwer Node, gdy wdrażasz na Workers, albo hostowaną bazę danych, gdy chcesz mieć użytkowników we własnej.
+
+Jest jeszcze jedna warstwa, której trzeba szukać: **to, co leży pod Twoim kodem**. Niektóre zestawy startowe to zwykły kod w popularnym frameworku. Inne działają na własnym frameworku albo środowisku uruchomieniowym dostawcy, co może być świetne, ale wtedy od dostawcy zależy każda aktualizacja. Żadna z tych opcji nie jest zła; po prostu wiedz, którą kupujesz.
+
+**Jak sprawdzić.** Przeczytaj `package.json` i konfigurację wdrożenia. Każda zależność, której nie rozpoznajesz, to coś, co będziesz utrzymywać. Poszukaj pliku konfiguracyjnego platformy (`wrangler.jsonc`, `vercel.json`, `Dockerfile`), żeby zobaczyć, gdzie zestaw naprawdę spodziewa się działać.
+
+**Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś oznacza to TanStack Start na Reakcie, na Cloudflare Workers z D1 albo na Twoim własnym serwerze jako obraz Dockera z SQLite za serwerem Caddy; Drizzle albo Prismę; jedną aplikację albo projekt podzielony na aplikację i osobne API na Hono; Better Auth albo brak logowania; Polar, Stripe albo brak płatności; Resend albo Plunk do e-maili; oraz dodatek do komunikacji w czasie rzeczywistym. Inne frameworki, Vercel i Postgres są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku.
+
+## 3. To, co działa, jest oddzielone od obietnic
+
+Większość rozczarowań zestawami startowymi bierze się z funkcji, która była na liście, ale nie w kodzie, albo była w kodzie jako demo, które nie przetrwa zderzenia z produkcją. Plan rozwoju jest w porządku; nieoznaczony plan rozwoju wewnątrz listy funkcji już nie.
+
+**Jak sprawdzić.** Wybierz trzy funkcje, których potrzebujesz najbardziej, i znajdź każdą w kodzie, w dokumentacji i na liście zmian. Zapytaj, czy każda z nich jest generowana, konfigurowana, czy tylko opisana w dokumentacji. W przypadku płatności zapytaj konkretnie, które procesy istnieją: płatność, przejście na wyższy plan, przejście na niższy plan, anulowanie, nieudane odnowienie, zwrot pieniędzy. W przypadku zespołów zapytaj, czy istnieją zaproszenia, role w zespole i przełączanie się między zespołami.
+
+**Co robimy my.** Każda karta w cenniku oznacza, co jest dostępne teraz, a czego jeszcze nie ma, a konfigurator wyłącza każdą opcję, której CLI jeszcze nie generuje. 4 grudnia 2026 roku CLI generowało opcje wymienione w punkcie 2, łącznie z płatnościami; wielodostępność, inne frameworki i Postgres były zaplanowane, a [informacje o wydaniach](/docs/cli/releases) mówią, co dodało każde wydanie.
+
+## 4. Jego kontrole się uruchamiają i przechodzą
+
+Testy to najtańszy dowód jakości, jaki możesz zebrać, a zbierzesz go w pół godziny. Zestaw, którego testy nie przechodzą na świeżym klonie, nie przejdzie ich też u Ciebie.
+
+**Jak sprawdzić.** Sklonuj repozytorium i uruchom po kolei: instalację z pliku blokady zależności, kontrolę typów, linter, testy z pokryciem, build i, jeśli jest, zestaw testów przeglądarkowych. Zanotuj każdy krok, który wymaga nieopisanego sekretu albo usługi. Potem zajrzyj do konfiguracji CI: czy te kontrole działają przy każdym pull requeście i czy coś kończy się błędem, gdy pokrycie spada? Plakietka z pokryciem bez progu w konfiguracji to tylko ozdoba.
+
+Przeczytaj też kilka testów. Test, który sprawdza coś konkretnego w zachowaniu (zablokowany użytkownik nie może się zalogować; drugie dostarczenie webhooka niczego nie zmienia), jest wart dziesięciu, które renderują komponent i sprawdzają, że się wyrenderował.
+
+**Co robimy my.** Aplikacja wzorcowa ma <RepositoryFact name="testFiles" /> plików testowych z progiem <RepositoryFact name="coverageThreshold" unit="percent" /> dla linii, instrukcji, funkcji i gałęzi oraz <RepositoryFact name="e2eSpecs" /> zestawów testów Playwright, które działają w Chromium i WebKit. Każdy proces użytkownika i administratora jest wymieniony razem z testem przeglądarkowym, który go wykonuje, a kontrola kończy się błędem, gdy wymieniony test zniknie. Wygenerowane projekty dostają swoje testy i workflow CI, który przy każdym pull requeście uruchamia kontrolę, testy z pokryciem i zestaw testów przeglądarkowych. Nasz wpis o [pełnym pokryciu kodu testami bez oszukiwania](/blog/code-coverage-without-gaming-it) wyjaśnia, jak próg pozostaje uczciwy.
+
+## 5. Uwierzytelnianie: gdzie są użytkownicy i gdzie działają kontrole
+
+O większości długoterminowych kosztów uwierzytelniania decydują dwa pytania. **Gdzie są użytkownicy?** W Twojej bazie danych, przez bibliotekę taką jak Better Auth, albo w hostowanej usłudze takiej jak Clerk, która powyżej darmowego limitu pobiera opłatę za każdego użytkownika i przechowuje dane. Obie opcje da się obronić; nasze [porównanie Better Auth, Clerk i Auth.js](/blog/better-auth-vs-clerk-vs-authjs) wycenia je przy dużej skali. **Gdzie sprawdzane są uprawnienia?** Rola sprawdzana tylko w komponencie albo w guardzie trasy niczego nie chroni, bo funkcje serwerowe i trasy API można wywołać bezpośrednio.
+
+**Jak sprawdzić.** Znajdź chronioną akcję, na przykład usunięcie użytkownika w panelu administracyjnym, i prześledź ją aż do serwera. Kontrola powinna być w funkcji serwerowej albo w handlerze API, zanim jakiekolwiek dane zostaną odczytane lub zapisane. Potem poszukaj procesów, które są żmudne w budowie i łatwo o nich zapomnieć: weryfikacji adresu e-mail, resetu hasła, unieważniania sesji po zmianie hasła, uwierzytelniania dwuskładnikowego z kodami zapasowymi i usuwania konta.
+
+**Co robimy my.** Każda funkcja serwerowa w aplikacji wzorcowej uruchamia middleware, który odczytuje sesję i sprawdza uprawnienie, zanim ruszy jej handler, a [przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia. Logowanie obejmuje weryfikację adresu e-mail, reset hasła, GitHuba i Google oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi.
+
+## 6. Płatności: ścieżki, których demo nigdy nie pokazuje
+
+Płatność, która działa w demo, dowodzi bardzo niewiele. Pieniądze kosztują te ścieżki, których demo nigdy nie pokazuje: nieudane odnowienie, subskrypcja anulowana z końcem okresu, zwrot pieniędzy i ten sam webhook dostarczony dwa razy. Dokumentacja Stripe mówi o tym ostatnim wprost: „Webhook endpoints might occasionally receive the same event more than once” i „Stripe doesn’t guarantee the delivery of events in the order that they’re generated”. W trybie produkcyjnym Stripe ponawia nieudane dostarczenia nawet przez trzy dni. Obsługa, która nie jest na to przygotowana, prędzej czy później przyzna plan dwa razy albo nadpisze nowy stan starym.
+
+**Jak sprawdzić.** Znajdź obsługę webhooków. Dla każdego obsługiwanego zdarzenia zapytaj, co się stanie, jeśli zdarzenie dotrze dwa razy, i co się stanie, jeśli starsze zdarzenie dotrze po nowszym. Poszukaj zapisanego identyfikatora zdarzenia, upsertu z kluczem w postaci identyfikatora dostawcy albo porównania wersji. Potem sprawdź, co zestaw robi z podatkami: operator płatności zostawia podatek od sprzedaży i VAT Tobie, a formalny sprzedawca (Merchant of Record) zajmuje się nimi sam. Nasze [porównanie Polar, Stripe i Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) wyjaśnia tę różnicę.
+
+**Co robimy my.** saasyland.com kopiuje zamówienia z Polara do swojej bazy danych jedną instrukcją, która wstawia każde zamówienie pod identyfikatorem z Polara, a gdy taki wiersz już istnieje, aktualizuje go tylko wtedy, gdy zapisana wersja nie jest nowsza od przychodzącej:
+
+```ts title="src/modules/order/use-cases/record-order.ts"
+    .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
+```
+
+Powtórzone dostarczenie zapisuje jeszcze raz te same wartości, a spóźnione, starsze niczego nie zmienia. [Dokumentacja płatności](/docs/features/payments) opisuje każdą obsługę zdarzeń. Wygenerowane projekty dostają to samo rozwiązanie z Polarem albo Stripe: stronę płatności, portal klienta, stronę rozliczeń z fakturą do każdego zamówienia i webhooki, które trzymają kopię każdego zamówienia i każdej subskrypcji w Twojej bazie danych, a do tego skrypt, który przed każdym wdrożeniem sprawdza konfigurację u dostawcy płatności.
+
+## 7. Najemcy są odizolowani w zapytaniach, jeśli sprzedajesz zespołom
+
+Jeśli sprzedajesz firmom, model organizacji ma większe znaczenie niż formularz logowania: członkowie, role w organizacji, zaproszenia, przełączanie się między organizacjami i przede wszystkim każde zapytanie ograniczone do bieżącej organizacji. Izolacja najemców to praca, w której zła implementacja przechodzi przegląd kodu, działa w środowisku deweloperskim i zawodzi przy drugim kliencie.
+
+**Jak sprawdzić.** Znajdź zapytanie, które wyświetla dane najemcy, i poszukaj filtra najemcy w samym zapytaniu, a nie w komponencie, który renderuje wynik. Poszukaj testu, który loguje się jako członek jednej organizacji i próbuje odczytać dane innej. Jeśli zestaw używa zabezpieczeń na poziomie wierszy w bazie danych, przeczytaj polityki.
+
+**Co robimy my.** saasyland.com obsługuje jednego najemcę: sprzedaje osobom prywatnym i nie ma organizacji, co mówi wprost [strona o organizacjach](/docs/features/organizations). Wielodostępność jest zaplanowana w konfiguratorze, ale jeszcze niedostępna. Jeśli potrzebujesz zespołów już dziś, ten punkt powinien wygrać zestaw, który je ma.
+
+## 8. Języki, e-maile i reszta produkcji
+
+Różnica między demo a produktem leży głównie w częściach, których nikt nie umieszcza w tabeli funkcji: e-mailach, które wyglądają dobrze w każdym programie pocztowym i każdym języku, przetłumaczonych błędach logowania, tytułach stron i mapie witryny, z której wyszukiwarki mogą skorzystać, stronie błędu i dokumentacji.
+
+**Jak sprawdzić.** Zmień język i obejrzyj błędy logowania oraz e-maile, a nie tylko stronę główną. Wywołaj reset hasła i przeczytaj e-mail. Otwórz mapę witryny i `<head>` dowolnej strony. Poszukaj tekstów wpisanych bezpośrednio w komponentach: każdy z nich to tłumaczenie, które później dodasz ręcznie.
+
+**Co robimy my.** Aplikacja wzorcowa i jej dokumentacja istnieją w <RepositoryFact name="languages" /> językach, z każdym tekstem w plikach komunikatów i kontrolą, która przerywa CI, gdy brakuje tłumaczenia. E-maile to szablony React Email w każdym języku, a mapa witryny zawiera alternatywne wersje `hreflang` dla każdej strony.
+
+## 9. Aktualizacje docierają do dostosowanego projektu
+
+Każdy zestaw obiecuje aktualizacje. Liczy się to, jak docierają do projektu, który został zmieniony, bo w drugim miesiącu zmieniony jest każdy projekt.
+
+Są trzy modele i każdy ma swój koszt:
+
+- **Repozytorium Git dostawcy jako źródło.** Dodajesz prywatne repozytorium dostawcy jako zdalne repozytorium i scalasz zmiany albo robisz rebase. Działa to dobrze, zanim zaczniesz dostosowywać kod; potem każda aktualizacja to scalanie z Twoimi zmianami, a im więcej zmieniono, tym więcej konfliktów rozwiązujesz.
+- **Brak aktualizacji po konfiguracji.** Niektóre zestawy startowe radzą traktować szablon jako punkt wyjścia i nigdy więcej go nie pobierać. To uczciwe i proste; poprawki bezpieczeństwa i aktualizacje zależności spadają na Ciebie.
+- **Generator, który porównuje.** Generator może zapisać, co napisał, i porównać to z tym, co napisałby dziś, więc zmianę dostawcy widzisz jako diff względem Twoich plików, a nie jako scalanie dwóch historii.
+
+**Jak sprawdzić.** Przeczytaj przewodnik po aktualizacjach dostawcy, zanim kupisz. Jeśli go nie ma, zapytaj, jak klient, który zmienił nazwę folderu, ma wprowadzić poprawkę bezpieczeństwa.
+
+**Co robimy my.** Każdy wygenerowany projekt zapisuje w `saasyland.json` wydanie CLI, Twoje odpowiedzi i skrót SHA-256 każdego zapisanego pliku, więc możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać. Polecenie `update`, które zrobi to porównanie za Ciebie, jest zaplanowane; do tego czasu porównuje się ręcznie, o czym mówi [dokumentacja CLI](/docs/cli).
+
+## 10. Licencja mówi, co liczy
+
+Dwa zestawy w tej samej cenie mogą kosztować zupełnie różne kwoty, bo licencje liczą różne rzeczy: programistów, projekty albo urządzenia. Do tego dochodzą klauzule, które mają znaczenie w konkretnych sytuacjach: praca dla klientów, udostępnienie własnego produktu jako open source i to, co dzieje się z aktualizacjami, gdy dostawca zmieni plany.
+
+**Jak sprawdzić.** Przeczytaj licencję, zanim kupisz, i poszukaj w niej słów: „developer” lub „seat”, „project”, „client”, „redistribute”, „open source”, „transfer” i „lifetime”. 17 listopada 2026 roku większość płatnych zestawów na TanStack Start, które porównaliśmy, liczyła programistów albo stanowiska, a dwa z nich dopuszczały pracę dla klientów tylko w pakiecie dla zespołów lub agencji, przy czym jeden wymagał, żeby każdy klient, który dostaje kod, miał własną licencję. Tabela jest w naszym [porównaniu zestawów startowych](/blog/best-tanstack-start-saas-starter-kits).
+
+**Co robimy my.** Licencja SaaSy Land liczy urządzenia, a nie ludzi: klucz uruchamia CLI na <ActivationLimit tier="core" /> urządzeniach w pakiecie Podstawa, na <ActivationLimit tier="complete" /> w pakiecie Komplet i na <ActivationLimit tier="agency" /> w pakiecie Agencja, CI liczy się jako jedno urządzenie na repozytorium, a miejsce aktywacji możesz zwolnić na stronie licencji. Podstawa i Komplet obejmują Twoje własne produkty; Agencja dodaje projekty dla klientów. Pełne warunki są w [licencji](/licence).
+
+## 11. Agenci AI i nowe osoby potrafią w nim pracować
+
+W 2026 roku kolejną osobą, która zmieni Twoją bazę kodu, będzie najpewniej agent AI do programowania, a to, co pomaga agentowi, pomaga też nowemu programiście: spisane konwencje, jeden sposób na każdą rzecz, ścisłe typy i polecenia, które mówią, czy zmiana jest poprawna. Zestaw z trzema wzorcami na to samo zadanie dostanie od agenta czwarty.
+
+**Jak sprawdzić.** Poszukaj pliku `AGENTS.md` albo podobnego pliku z instrukcjami, strony z konwencjami i spójności między dwiema funkcjami tego samego rodzaju: czy są w takich samych folderach i zbudowane w ten sam sposób? Poproś agenta o dodanie małej funkcji w próbnym klonie i zobacz, czy kontrole wyłapią jego błędy.
+
+**Co robimy my.** Wygenerowane projekty dostają `AGENTS.md` napisany pod wybrany stack, a [konwencje](/docs/conventions) aplikacji wzorcowej są publiczne. Nasze wpisy o [pisaniu AGENTS.md](/blog/agents-md-for-a-real-saas) i [barierach ochronnych dla kodu pisanego przez AI](/blog/ai-coding-agent-guardrails) wyjaśniają to podejście.
+
+## 12. Projekt żyje
+
+Zestaw startowy to migawka szybko zmieniającego się zbioru zależności. W ciągu roku od chwili, gdy dostawca ucichnie, jego framework, biblioteka uwierzytelniania i SDK płatności doczekają się nowego głównego wydania, a aktualizacja spadnie na Ciebie.
+
+**Jak sprawdzić.** Spójrz na daty ostatniego wydania i listy zmian i porównaj wersje zależności zestawu z najnowszymi w npm. Lista zmian, która opisuje zmiany pełnymi zdaniami, z datami, to dobry znak; historia commitów złożona z „fix” i „update” już nie.
+
+**Co robimy my.** [Lista zmian](/docs/project/changelog) datuje każdą zmianę commitem, który ją wprowadził, w każdym języku, a [informacje o wydaniach CLI](/docs/cli/releases) wymieniają każde wydanie. Aplikacja wzorcowa używa najnowszych wersji zależności, a cotygodniowe zadanie raportuje, co się zmieniło.
+
+## 13. Części dają się czysto usunąć
+
+Nie wykorzystasz wszystkiego, co zawiera zestaw, a nieużywane części i tak kosztują: działają w Twoich testach, trafiają do paczki wynikowej i mylą kolejnego agenta. W zestawie, którego funkcje są ze sobą splątane, usunięcie jednej z nich staje się osobnym projektem.
+
+**Jak sprawdzić.** W próbnym klonie usuń jedną niepotrzebną funkcję, na przykład bloga albo dostawcę płatności, a potem uruchom kontrolę typów i testy. Policz pliki, które trzeba było zmienić poza własnym folderem tej funkcji.
+
+**Co robimy my.** Generator omija ten problem, bo nie pisze tego, czego nie wybrano: projekt bez uwierzytelniania nie ma żadnego kodu logowania, a nie kod logowania, który jest wyłączony. W aplikacji wzorcowej każda opcjonalna funkcja jest wymieniona razem ze swoimi plikami, a kontrola usuwa każdą z nich i sprawdza typy tego, co zostaje.
+
+## 14. Odejście jest tanie
+
+Ostatni punkt to ten, który kupujący pomijają: co nadal działa, jeśli dostawca zniknie, podniesie ceny albo zmieni kierunek? Kod w Twoim repozytorium działa dalej. Zależność od usługi dostawcy w czasie działania aplikacji, sprawdzanie licencji wewnątrz działającej aplikacji albo framework utrzymywany tylko przez dostawcę już nie.
+
+**Jak sprawdzić.** Przeszukaj kod pod kątem domeny dostawcy i nazw jego pakietów. Wszystko, co Twoja działająca aplikacja wywołuje w czasie działania, to zależność od dostawcy; wszystko w buildzie i narzędziach to zależność od narzędzia.
+
+**Co robimy my.** Wygenerowany projekt to zwykły kod, który edytujesz i wdrażasz w ramach swojej licencji, bez subskrypcji i bez klucza licencyjnego, którego Twoja aplikacja potrzebowałaby w czasie działania. Samo CLI sprawdza licencję online przy każdym generowaniu i nie ma trybu offline, o czym mówi [jego dokumentacja](/docs/cli); gdy kod jest już zapisany, należy do Ciebie.
+
+## Karta oceny do skopiowania
+
+Oceń każdy punkt w skali od 0 do 2: 0 to niezaliczony, 1 częściowo zaliczony, 2 zaliczony. Pomnóż ocenę przez wagę, która odpowiada Twojemu produktowi, a potem porównaj sumy. Wagi poniżej pasują do SaaS-a B2B z subskrypcjami; dostosuj je do swojego.
+
+| Punkt kontrolny                       | Waga | Zestaw A | Zestaw B | Uwagi |
+| ------------------------------------- | ---- | -------- | -------- | ----- |
+| 1. Kod do przeczytania przed zakupem  | 2    |          |          |       |
+| 2. Pasuje do stacku i platformy       | 3    |          |          |       |
+| 3. Zawiera to, co wymienia            | 3    |          |          |       |
+| 4. Kontrole działają i przechodzą     | 3    |          |          |       |
+| 5. Uprawnienia sprawdzane na serwerze | 3    |          |          |       |
+| 6. Webhooki płatności                 | 3    |          |          |       |
+| 7. Izolacja najemców                  | 3    |          |          |       |
+| 8. Języki, e-maile, SEO               | 1    |          |          |       |
+| 9. Aktualizacje                       | 2    |          |          |       |
+| 10. Warunki licencji                  | 2    |          |          |       |
+| 11. Agenci AI i konwencje             | 2    |          |          |       |
+| 12. Oznaki życia                      | 2    |          |          |       |
+| 13. Test usuwania                     | 1    |          |          |       |
+| 14. Koszt odejścia                    | 2    |          |          |       |
+
+Dwie zasady sprawiają, że karta oceny jest przydatna. Zero w punkcie 2 albo 3 kończy ocenę, niezależnie od sumy: zestawu w złym stacku albo takiego, który nie ma tego, czego potrzebujesz, nie uratują dobre testy. I oceniaj na podstawie tego, co zweryfikowano, a nie tego, co mówi strona sprzedażowa.
+
+## SaaSy Land według własnej listy kontrolnej
+
+Oto ta sama lista kontrolna zastosowana do nas, według stanu na 4 grudnia 2026 roku, z brakami na początku.
+
+**Czego jeszcze nie spełniamy:**
+
+- **Punkt 2, dla większości stacków.** CLI generuje TanStack Start na Cloudflare Workers albo na Twoim własnym serwerze. Next.js, React Router, SvelteKit, Vercel i Postgres są zaplanowane, ale jeszcze niedostępne.
+- **Punkt 7.** Ani aplikacja wzorcowa, ani wygenerowane projekty nie mają organizacji; wielodostępność jest zaplanowana.
+- **Punkt 9, częściowo.** Dopóki nie powstanie zaplanowane polecenie `update`, aktualizacje to ręczne porównanie.
+
+**Co spełniamy:**
+
+- **Punkt 1:** cała aplikacja wzorcowa jest publiczna na licencji MIT.
+- **Punkt 3:** każda karta w cenniku i konfigurator oddzielają to, co dostępne, od tego, czego jeszcze nie ma.
+- **Punkt 4:** próg pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> zestawów testów przeglądarkowych i CI w każdym wygenerowanym projekcie.
+- **Punkt 6:** płatności przez Polar albo Stripe w wygenerowanych projektach: strona płatności, portal klienta, faktury i webhooki, które kopiują każde zamówienie i każdą subskrypcję do Twojej bazy danych.
+- **Punkty 5, 8, 10, 11, 13 i 14:** sprawdzanie uprawnień na serwerze, <RepositoryFact name="languages" /> języków, licencja, która liczy urządzenia, `AGENTS.md` w każdym projekcie, brak kodu dla opcji, których nie wybrano, i brak klucza licencyjnego w Twojej aplikacji.
+
+Jeśli braki dotyczą części, których potrzebujesz w tym miesiącu, powinien wygrać zestaw, który je ma, a nasze porównania z [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) i [supastarterem](/blog/supastarter-alternative) mówią, w czym każdy z nich jest dobry.
+
+## Powiązane wpisy
+
+<Cards>
+
+<Card title="Zestawy startowe SaaS na TanStack Start w 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+  Sześć zestawów porównanych pod kątem ceny, licencji, aktualizacji, stacku i tego, co każdy zawiera.
+</Card>
+
+<Card title="Better-T-Stack czy płatny zestaw startowy SaaS" href="/blog/better-t-stack-vs-saas-starter-kit">
+  Rachunek pozycja po pozycji między wygenerowanym stackiem a produktem, za który można brać pieniądze.
+</Card>
+
+<Card title="Better Auth kontra Clerk kontra Auth.js w 2026" href="/blog/better-auth-vs-clerk-vs-authjs">
+  Punkt 5 dokładniej: ile każda opcja uwierzytelniania kosztuje przy dużej skali i kto trzyma Twoich użytkowników.
+</Card>
+
+<Card title="Pełne pokrycie kodu testami bez oszukiwania" href="/blog/code-coverage-without-gaming-it">
+  Punkt 4 dokładniej: czego dowodzi próg pokrycia, który blokuje scalenie, i jak utrzymać go w uczciwości.
+</Card>
+
+</Cards>
+
+<Callout title="Sprawdź nas według tej listy">
+
+Przeczytaj kod źródłowy aplikacji wzorcowej, a potem wybierz opcje w [konfiguratorze](/#cli): pozwala wybrać tylko to, co CLI generuje już dziś. [Sprawdź ceny pakietów](/#pricing): jednorazowa płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a czego jeszcze nie ma.
+
+</Callout>
+
+## Najczęstsze pytania
+
+<PostFaq entries={frontmatter.faq} />
+
+### Źródła
+
+- Stripe: [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks), łącznie ze zduplikowanymi zdarzeniami, kolejnością zdarzeń i automatycznymi ponowieniami, stan na 4 grudnia 2026 roku
+- Format agents.md: [agents.md](https://agents.md)
+- Ceny, licencje i modele aktualizacji innych zestawów: nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits), sprawdzone 17 listopada 2026 roku, oraz nasze porównania z [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarterem](/blog/supastarter-alternative) i [Open SaaS](/blog/saasy-land-vs-open-saas), każde z własnymi źródłami i datą
+- SaaSy Land: strony [dokumentacja CLI](/docs/cli), [informacje o wydaniach](/docs/cli/releases), [licencja](/licence), [zasady zwrotów](/refunds), [płatności](/docs/features/payments) i [organizacje](/docs/features/organizations), [plan rozwoju](/docs/project/roadmap) oraz plik `src/modules/order/use-cases/record-order.ts` w [publicznym repozytorium](https://github.com/saasyland/saasyland.com)
+
+_Autor: Piotr J. Borowiecki, który buduje SaaSy Land. Stan SaaSy Land opisano według 4 grudnia 2026 roku, a plan rozwoju się zmienia; karty w cenniku i konfigurator zawsze pokazują stan bieżący. Jeśli coś tutaj jest nieaktualne albo błędne, daj znać, a poprawię._

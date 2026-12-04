@@ -359,12 +359,15 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   [FEATURE.REPOSITORY_FACTS]: {
     files: [
       "src/data/__test__/navigation.website.test.ts",
+      "messages/*/components.custom.repository-stars.json",
       "messages/*/pages.landing.proof.json",
       "messages/*/pages.landing.{faq,line,manifesto,notes,pricing,quality,record}.repository-facts.json",
       "messages/*/stack.repository-facts.json",
       "e2e/fixtures/visual-facts.ts",
-      "e2e/specs/visual-facts.spec.ts",
+      "e2e/specs/{repository-stars,visual-facts}.spec.ts",
       "e2e/specs/__screenshots__/visual-facts.spec.ts/**",
+      "src/presentation/components/custom/landing-page/components/{open-source-link-pending,repository-stars}.tsx",
+      "src/presentation/components/custom/landing-page/components/__test__/repository-stars.component.test.tsx",
       "src/presentation/components/custom/landing-page/sections/proof-section.tsx",
       "src/presentation/components/custom/landing-page/sections/__test__/proof-section.component.test.tsx",
       "src/presentation/components/custom/repository-fact.tsx",

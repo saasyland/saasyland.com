@@ -14,6 +14,7 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
+import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/components/runner-tabs"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
 
@@ -63,6 +64,8 @@ export const HeroSection = (): JSX.Element => {
       <div aria-hidden className="field-signal pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto w-full max-w-site px-6 pt-32 pb-16 md:px-10 md:pt-40 md:pb-20">
+        <OpenSourceLink className="-mt-10 mb-6 sm:motion-safe:animate-rise md:-mt-14" />
+
         <h1 className="max-w-[14em] text-display-hero text-balance text-foreground sm:motion-safe:animate-rise">
           {t.rich("title", { ...HERO_TAGS, ...REPOSITORY_FACTS })}
         </h1>

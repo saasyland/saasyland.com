@@ -11,6 +11,7 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 
 import { cn } from "~/src/lib/cn"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { followAttributes } from "~/src/lib/seo"
 
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter-form"
@@ -75,7 +76,7 @@ export const Footer = (): JSX.Element => {
                   ))}
                 {column.links.map((link, position) => (
                   <li key={position}>
-                    <Link className={LINK_CLASSNAME} to={link.to}>
+                    <Link {...followAttributes(link.to)} className={LINK_CLASSNAME} to={link.to}>
                       <SiteEntryLabel entry={link} />
                     </Link>
                   </li>

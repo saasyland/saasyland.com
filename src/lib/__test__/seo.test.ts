@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
 import {
+  NOFOLLOW,
   ORGANIZATION_LOGO,
-  ORGANIZATION_STRUCTURED_DATA_HTML,
   ROBOTS,
   SEARCH_SNIPPET_COLUMNS,
+  SITE_STRUCTURED_DATA_HTML,
   SOCIAL_IMAGE,
   buildPageHead,
+  documentRobots,
+  followAttributes,
+  isNoindexRoute,
   pageHead,
   sharedSnippetProblems,
   snippetColumns,
@@ -47,9 +53,50 @@ describe("page sequences", () => {
   })
 })
 
-it("describes the organisation with its logo and its profiles on other sites", () => {
-  const { __html: html } = ORGANIZATION_STRUCTURED_DATA_HTML
-  expect(JSON.parse(html)).toStrictEqual({ "@context": "https://schema.org", ...ORGANIZATION })
+it("describes the organisation with its logo and its profiles on other sites, and the website it publishes", () => {
+  const { __html: html } = SITE_STRUCTURED_DATA_HTML
+  expect(JSON.parse(html)).toStrictEqual({
+    "@context": "https://schema.org",
+    "@graph": [
+      ORGANIZATION,
+      { "@id": `${APP_URL}/#website`, "@type": "WebSite", name: APP_NAME, publisher: { "@id": ORGANIZATION["@id"] }, url: `${APP_URL}/` },
+    ],
+  })
+})
+
+describe("pages kept out of search results", () => {
+  it.each([
+    ROUTES.AUTH.SIGN_IN,
+    "/pt-BR/auth/sign-in",
+    ROUTES.AUTH.SIGN_UP,
+    `${ROUTES.APP.LICENSE}?tier=core`,
+    "/de-DE/app",
+    ROUTES.ADMIN.USERS.ALL,
+    ROUTES.NEWSLETTER.CONFIRM,
+  ])("keeps %s out of the index in production and marks links to it nofollow", (href) => {
+    expect(isNoindexRoute(href)).toBe(true)
+    expect(documentRobots({ mode: ENVIRONMENT.PRODUCTION, pathnames: [ROUTES.HOME, href] })).toBe(ROBOTS.NOINDEX)
+    expect(followAttributes(href)).toStrictEqual({ rel: NOFOLLOW })
+  })
+
+  it.each([
+    ROUTES.HOME,
+    "/pt-BR",
+    ROUTES.DOCS.INDEX,
+    ROUTES.COURSES,
+    ROUTES.AUTHORS,
+    "/application",
+    "/authors/piotr-borowiecki",
+    "/de-DE/docs/cli",
+  ])("lets %s be indexed with full previews and followed", (href) => {
+    expect(isNoindexRoute(href)).toBe(false)
+    expect(documentRobots({ mode: ENVIRONMENT.PRODUCTION, pathnames: [ROUTES.HOME, href] })).toBe(ROBOTS.FULL_PREVIEWS)
+    expect(followAttributes(href)).toStrictEqual({})
+  })
+
+  it("keeps every page of a build for another mode out of search results", () => {
+    expect(documentRobots({ mode: ENVIRONMENT.PREVIEW, pathnames: [ROUTES.HOME] })).toBe(ROBOTS.NON_PRODUCTION)
+  })
 })
 
 it("leaves og:locale:alternate to the root document, because route heads keep only one tag per property", () => {

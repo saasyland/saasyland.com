@@ -15,7 +15,7 @@ import { TIER_PRICES } from "~/src/data/license"
 
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { ORGANIZATION_STRUCTURED_DATA_HTML, pageHead } from "~/src/lib/seo"
+import { SITE_STRUCTURED_DATA_HTML, pageHead } from "~/src/lib/seo"
 
 import { ComparedPosts, loadComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
 import { ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
@@ -42,7 +42,7 @@ import { ROUTES } from "~/src/routes"
 
 const LandingPage = (): JSX.Element => (
   <MotionProvider>
-    <script dangerouslySetInnerHTML={ORGANIZATION_STRUCTURED_DATA_HTML} type="application/ld+json" />
+    <script dangerouslySetInnerHTML={SITE_STRUCTURED_DATA_HTML} type="application/ld+json" />
     <HeroSection />
     <ProofSection />
     <StackSection />

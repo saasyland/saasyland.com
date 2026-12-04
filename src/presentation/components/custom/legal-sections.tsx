@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
+import { followAttributes } from "~/src/lib/seo"
+
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -17,7 +19,7 @@ export const LegalLink = ({
   readonly children: ReactNode
   readonly to: typeof ROUTES.APP.LICENSE | typeof ROUTES.REFUNDS | typeof ROUTES.WITHDRAWAL
 }): JSX.Element => (
-  <Link className={LINK_CLASS} to={to}>
+  <Link {...followAttributes(to)} className={LINK_CLASS} to={to}>
     {children}
   </Link>
 )

@@ -272,7 +272,7 @@ Correggere quattro bug avrebbe lasciato il quinto al prossimo agente. La pull re
 
 ### Esempio concreto: un risultato dell’audit diventa un controllo dei contenuti
 
-I controlli non servono solo per il codice. Il nostro sito, la documentazione e il blog esistono in <RepositoryFact name="languages" /> lingue, e la traduzione è esattamente il tipo di lavoro che gli agenti fanno in fretta e un po’ male.
+I controlli non servono solo per il codice. Il nostro sito, la documentazione e il blog esistono in <RepositoryFact name="languages" /> lingue, e la traduzione è esattamente il tipo di lavoro che gli agenti fanno in fretta e un po’ male. La nostra [guida all’i18n in TanStack Start](/blog/tanstack-start-i18n) descrive la configurazione che questi controlli proteggono.
 
 Un audit di coerenza del 15 novembre ha trovato percorsi di file e comandi tradotti all’interno dell’elenco delle prove della landing page: `bun run テスト` in giapponese, `src/intégrations/` in francese e `copertura/copertura-riepilogo.json` in italiano. La causa era del codice finito dentro testo traducibile. La pull request #169 ha spostato i percorsi e i comandi in valori forniti dal codice, e ha fatto fallire il controllo dei contenuti per qualsiasi traduzione che aggiunge, omette o modifica un frammento di codice inline, un componente, un link o una riga di tabella rispetto alla pagina inglese. Un traduttore, umano o agente, non può più tradurre un comando, perché il controllo confronta ogni frammento di codice byte per byte.
 

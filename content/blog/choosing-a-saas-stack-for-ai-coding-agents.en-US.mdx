@@ -255,7 +255,7 @@ This generalizes past styling. The same argument favours colocated tests and col
 
 Translations are the archetypal silent failure. An agent adds a feature, writes English strings, and the other locales are now missing keys. Nothing crashes. Tests pass. The bug ships to exactly the customers who cannot report it clearly.
 
-The fix is not a better library, it is that `bun run check:i18n` fails CI on a missing key. Any part of your system with that shape (present in one place, silently absent in another) needs the same treatment, and until it has one it is invisible to your agent and to you.
+The fix is not a better library, it is that `bun run check:i18n` fails CI on a missing key. Any part of your system with that shape (present in one place, silently absent in another) needs the same treatment, and until it has one it is invisible to your agent and to you. Our [guide to TanStack Start i18n](/blog/tanstack-start-i18n) lists every translation check we run, with the routing and loading they protect.
 
 ### Payments and email: Polar, Resend
 

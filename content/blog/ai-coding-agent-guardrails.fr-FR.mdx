@@ -275,7 +275,7 @@ Corriger quatre bugs aurait laissé le cinquième au prochain agent. La pull req
 
 ### Exemple concret : un constat d’audit devient une vérification du contenu
 
-Les vérifications ne concernent pas que le code. Notre site, notre documentation et notre blog existent en <RepositoryFact name="languages" /> langues, et la traduction est exactement le genre de travail que les agents font vite et un peu de travers.
+Les vérifications ne concernent pas que le code. Notre site, notre documentation et notre blog existent en <RepositoryFact name="languages" /> langues, et la traduction est exactement le genre de travail que les agents font vite et un peu de travers. Notre [guide de l’i18n avec TanStack Start](/blog/tanstack-start-i18n) décrit la configuration que ces vérifications protègent.
 
 Un audit de cohérence mené le 15 novembre a trouvé des chemins de fichiers et des commandes traduits dans la liste de preuves de la page d’accueil : `bun run テスト` en japonais, `src/intégrations/` en français et `copertura/copertura-riepilogo.json` en italien. La cause était du code placé dans du texte traduisible. La pull request #169 a déplacé les chemins et les commandes dans des valeurs que fournit le code, et a fait échouer la vérification du contenu sur toute traduction qui ajoute, retire ou modifie un extrait de code en ligne, un composant, un lien ou une ligne de tableau par rapport à la page anglaise. Un traducteur, humain ou agent, ne peut plus traduire une commande, car la vérification compare chaque extrait de code octet par octet.
 

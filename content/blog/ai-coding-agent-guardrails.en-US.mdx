@@ -263,7 +263,7 @@ Fixing four bugs would have left the fifth to the next agent. Pull request #201 
 
 ### Worked example: an audit finding becomes a content check
 
-Checks are not only for code. Our site, docs and blog exist in <RepositoryFact name="languages" /> languages, and translation is exactly the kind of work agents do fast and slightly wrong.
+Checks are not only for code. Our site, docs and blog exist in <RepositoryFact name="languages" /> languages, and translation is exactly the kind of work agents do fast and slightly wrong. Our [TanStack Start i18n guide](/blog/tanstack-start-i18n) describes the setup these checks protect.
 
 A consistency audit on 15 November found file paths and commands translated inside the landing page’s evidence list: `bun run テスト` in Japanese, `src/intégrations/` in French and `copertura/copertura-riepilogo.json` in Italian. The cause was code living in translatable text. Pull request #169 moved the paths and commands into values the code supplies, and made the content check fail any translation that adds, drops or changes an inline code span, a component, a link or a table row compared with the English page. A translator, human or agent, can no longer translate a command, because the check compares every code span byte for byte.
 

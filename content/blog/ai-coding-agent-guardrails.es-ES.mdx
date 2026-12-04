@@ -271,7 +271,7 @@ Corregir cuatro bugs habría dejado el quinto para el siguiente agente. La pull 
 
 ### Ejemplo práctico: un hallazgo de auditoría se convierte en una comprobación de contenido
 
-Las comprobaciones no son solo para el código. Nuestro sitio, la documentación y el blog existen en <RepositoryFact name="languages" /> idiomas, y traducir es justo el tipo de trabajo que los agentes hacen rápido y un poco mal.
+Las comprobaciones no son solo para el código. Nuestro sitio, la documentación y el blog existen en <RepositoryFact name="languages" /> idiomas, y traducir es justo el tipo de trabajo que los agentes hacen rápido y un poco mal. Nuestra [guía de i18n en TanStack Start](/blog/tanstack-start-i18n) describe la configuración que protegen estas comprobaciones.
 
 Una auditoría de coherencia del 15 de noviembre encontró rutas de archivo y comandos traducidos dentro de la lista de evidencias de la página de inicio: `bun run テスト` en japonés, `src/intégrations/` en francés y `copertura/copertura-riepilogo.json` en italiano. La causa era código que vivía en texto traducible. La pull request #169 pasó las rutas y los comandos a valores que proporciona el código, e hizo que la comprobación de contenido rechazara cualquier traducción que añada, quite o cambie un fragmento de código en línea, un componente, un enlace o una fila de tabla respecto a la página en inglés. Un traductor, humano o agente, ya no puede traducir un comando, porque la comprobación compara cada fragmento de código byte a byte.
 

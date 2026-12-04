@@ -258,7 +258,7 @@ Ta zasada wykracza poza style. Ten sam argument przemawia za testami i typami tr
 
 Tłumaczenia to wzorcowy przykład cichej awarii. Agent dodaje funkcję, pisze teksty po angielsku i w pozostałych językach brakuje teraz kluczy. Nic się nie wysypuje. Testy przechodzą. Błąd trafia akurat do tych klientów, którzy najtrudniej go jasno zgłoszą.
 
-Rozwiązaniem nie jest lepsza biblioteka, tylko to, że `bun run check:i18n` zatrzymuje CI, gdy brakuje klucza. Każda część systemu o takim kształcie (jest w jednym miejscu, a w innym po cichu jej brak) wymaga tego samego, a dopóki tego nie dostanie, pozostaje niewidoczna i dla agenta, i dla Ciebie.
+Rozwiązaniem nie jest lepsza biblioteka, tylko to, że `bun run check:i18n` zatrzymuje CI, gdy brakuje klucza. Każda część systemu o takim kształcie (jest w jednym miejscu, a w innym po cichu jej brak) wymaga tego samego, a dopóki tego nie dostanie, pozostaje niewidoczna i dla agenta, i dla Ciebie. Nasz [przewodnik po i18n w TanStack Start](/blog/tanstack-start-i18n) wymienia każdą kontrolę tłumaczeń, którą uruchamiamy, razem z routingiem i ładowaniem, których pilnują.
 
 ### Płatności i e-maile: Polar, Resend
 

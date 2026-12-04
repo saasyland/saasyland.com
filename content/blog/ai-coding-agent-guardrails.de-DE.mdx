@@ -273,7 +273,7 @@ Vier Bugs zu beheben hätte den fünften dem nächsten Agenten überlassen. Pull
 
 ### Praxisbeispiel: Aus einem Audit-Befund wird eine Inhaltsprüfung
 
-Prüfungen sind nicht nur für Code da. Unsere Website, die Dokumentation und der Blog existieren in <RepositoryFact name="languages" /> Sprachen, und Übersetzung ist genau die Art von Arbeit, die Agenten schnell und leicht falsch erledigen.
+Prüfungen sind nicht nur für Code da. Unsere Website, die Dokumentation und der Blog existieren in <RepositoryFact name="languages" /> Sprachen, und Übersetzung ist genau die Art von Arbeit, die Agenten schnell und leicht falsch erledigen. Unser [Leitfaden zu i18n mit TanStack Start](/blog/tanstack-start-i18n) beschreibt das Setup, das diese Prüfungen schützen.
 
 Ein Konsistenz-Audit am 15. November fand übersetzte Dateipfade und Befehle in der Belegliste der Landingpage: `bun run テスト` auf Japanisch, `src/intégrations/` auf Französisch und `copertura/copertura-riepilogo.json` auf Italienisch. Die Ursache war Code, der in übersetzbarem Text lebte. Pull-Request #169 verlagerte die Pfade und Befehle in Werte, die der Code liefert, und ließ die Inhaltsprüfung jede Übersetzung scheitern, die im Vergleich zur englischen Seite einen Inline-Code, eine Komponente, einen Link oder eine Tabellenzeile hinzufügt, weglässt oder ändert. Ein Übersetzer, ob Mensch oder Agent, kann keinen Befehl mehr übersetzen, weil die Prüfung jeden Code-Span Byte für Byte vergleicht.
 

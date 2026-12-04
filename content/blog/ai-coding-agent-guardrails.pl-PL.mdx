@@ -266,7 +266,7 @@ Naprawienie czterech błędów zostawiłoby piąty kolejnemu agentowi. Pull requ
 
 ### Przykład z praktyki: wynik audytu staje się kontrolą treści
 
-Kontrole nie są tylko dla kodu. Nasz serwis, dokumentacja i blog istnieją w <RepositoryFact name="languages" /> językach, a tłumaczenie to dokładnie ten rodzaj pracy, który agenci wykonują szybko i odrobinę źle.
+Kontrole nie są tylko dla kodu. Nasz serwis, dokumentacja i blog istnieją w <RepositoryFact name="languages" /> językach, a tłumaczenie to dokładnie ten rodzaj pracy, który agenci wykonują szybko i odrobinę źle. Nasz [przewodnik po i18n w TanStack Start](/blog/tanstack-start-i18n) opisuje konfigurację, której chronią te kontrole.
 
 Audyt spójności z 15 listopada znalazł ścieżki plików i polecenia przetłumaczone na liście dowodów na stronie głównej: `bun run テスト` po japońsku, `src/intégrations/` po francusku i `copertura/copertura-riepilogo.json` po włosku. Przyczyną był kod umieszczony w tekście do tłumaczenia. Pull request #169 przeniósł ścieżki i polecenia do wartości dostarczanych przez kod i sprawił, że kontrola treści odrzuca każde tłumaczenie, które w porównaniu ze stroną angielską dodaje, pomija albo zmienia fragment kodu inline, komponent, link albo wiersz tabeli. Tłumacz, człowiek czy agent, nie może już przetłumaczyć polecenia, bo kontrola porównuje każdy fragment kodu bajt po bajcie.
 

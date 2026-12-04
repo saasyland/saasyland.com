@@ -215,7 +215,7 @@ Questo vale anche oltre lo styling. Lo stesso argomento favorisce test e tipi co
 
 Le traduzioni sono l’esempio tipico di fallimento silenzioso. Un agente aggiunge una funzionalità, scrive le stringhe in inglese, e ora nelle altre lingue mancano delle chiavi. Niente va in crash. I test passano. Il bug arriva proprio ai clienti che non possono segnalarlo chiaramente.
 
-La soluzione non è una libreria migliore, è che `bun run check:i18n` faccia fallire la CI quando manca una chiave. Qualsiasi parte del tuo sistema con quella forma (presente in un posto, silenziosamente assente in un altro) ha bisogno dello stesso trattamento e, finché non lo ha, resta invisibile al tuo agente e a te.
+La soluzione non è una libreria migliore, è che `bun run check:i18n` faccia fallire la CI quando manca una chiave. Qualsiasi parte del tuo sistema con quella forma (presente in un posto, silenziosamente assente in un altro) ha bisogno dello stesso trattamento e, finché non lo ha, resta invisibile al tuo agente e a te. La nostra [guida all’i18n in TanStack Start](/blog/tanstack-start-i18n) elenca ogni controllo sulle traduzioni che eseguiamo, insieme al routing e al caricamento che proteggono.
 
 ### Pagamenti ed email: Polar, Resend
 

@@ -6,7 +6,8 @@ import { APP_NAME } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { COPY_MATRIX, type VisualLocale, visualName } from "../data/visual"
 import { test } from "../fixtures/test"
-import { expectRegion, openForScreenshots, sectionWith } from "../fixtures/visual"
+import { expectRegion, fixCounts, openForScreenshots, sectionWith } from "../fixtures/visual"
+import { countedFacts } from "../fixtures/visual-facts"
 
 const LANDING = { "de-DE": germanLanding, "en-US": englishLanding, "pl-PL": polishLanding } as const satisfies Record<
   VisualLocale,
@@ -20,6 +21,7 @@ for (const target of COPY_MATRIX) {
     page,
   }) => {
     await openForScreenshots(page, { locale, path: ROUTES.HOME, viewport })
+    await fixCounts(page, locale, countedFacts(page, locale))
     const copy = LANDING[locale]
     const footer = page.getByRole("contentinfo")
 

@@ -109,6 +109,7 @@ The locales are <RepositoryFact name="visualLocales" /> and the widths <Reposito
 - Before the first screenshot, `openForScreenshots` in `e2e/fixtures/visual.ts` waits until the page has rendered and hydrated, loads and decodes every image, lazy ones too, and waits for `document.fonts.ready`.
 - `expectRegion` cuts a section out of the full page where it stands on the page, so the fixed header never covers it.
 - Masks cover what changes without any change to the layout: the facts that count files of the repository and GitHub stars, and the copyright years in the footer.
+- A count of the repository changes how its sentence wraps, and with it the height of the page above a section. So before the landing page's screenshots, `fixCounts` in `e2e/fixtures/visual.ts` replaces with `0000` every counted fact and every landing sentence that prints one of `VISUAL_COUNTS` from `e2e/data/visual.ts`, which it finds by the sentence's message in each language, and the screenshots no longer depend on the counts.
 - The data comes from the seeded test database. `scripts/visual-tests.ts` stops before the first test when a server already answers at the suite's URL, so Playwright resets the database, builds and starts the server itself; in CI the job unpacks its own copy of the seeded build.
 
 ### The same browser on every machine

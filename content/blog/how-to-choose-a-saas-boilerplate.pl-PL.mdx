@@ -142,7 +142,7 @@ Jest jeszcze jedna warstwa, której trzeba szukać: **to, co leży pod Twoim kod
 
 **Jak sprawdzić.** Przeczytaj `package.json` i konfigurację wdrożenia. Każda zależność, której nie rozpoznajesz, to coś, co będziesz utrzymywać. Poszukaj pliku konfiguracyjnego platformy (`wrangler.jsonc`, `vercel.json`, `Dockerfile`), żeby zobaczyć, gdzie zestaw naprawdę spodziewa się działać.
 
-**Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś ten stack to TanStack Start na Reakcie, na Cloudflare Workers z D1 przez Drizzle, Better Auth albo brak logowania, Resend i MDX; inne frameworki i platformy są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku.
+**Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś oznacza to TanStack Start na Reakcie, na Cloudflare Workers z D1 albo na Twoim własnym serwerze jako obraz Dockera z SQLite za serwerem Caddy; Drizzle albo Prismę; jedną aplikację albo projekt podzielony na aplikację i osobne API na Hono; Better Auth albo brak logowania; Polar, Stripe albo brak płatności; Resend albo Plunk do e-maili; oraz dodatek do komunikacji w czasie rzeczywistym. Inne frameworki, Vercel i Postgres są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku.
 
 ## 3. To, co działa, jest oddzielone od obietnic
 
@@ -150,7 +150,7 @@ Większość rozczarowań zestawami startowymi bierze się z funkcji, która by�
 
 **Jak sprawdzić.** Wybierz trzy funkcje, których potrzebujesz najbardziej, i znajdź każdą w kodzie, w dokumentacji i na liście zmian. Zapytaj, czy każda z nich jest generowana, konfigurowana, czy tylko opisana w dokumentacji. W przypadku płatności zapytaj konkretnie, które procesy istnieją: płatność, przejście na wyższy plan, przejście na niższy plan, anulowanie, nieudane odnowienie, zwrot pieniędzy. W przypadku zespołów zapytaj, czy istnieją zaproszenia, role w zespole i przełączanie się między zespołami.
 
-**Co robimy my.** Każda karta w cenniku oznacza, co jest dostępne teraz, a co jest w przygotowaniu, a konfigurator wyłącza każdą opcję, której CLI jeszcze nie generuje. 4 grudnia 2026 roku CLI generowało opisany wyżej stack bez płatności; płatności, wielodostępność, inne frameworki i inne platformy były w przygotowaniu. Ten serwis obsługuje płatności przez Polar na produkcji, więc kod istnieje w aplikacji wzorcowej, ale generator jeszcze go nie pisze, i mówimy o tym wprost.
+**Co robimy my.** Każda karta w cenniku oznacza, co jest dostępne teraz, a czego jeszcze nie ma, a konfigurator wyłącza każdą opcję, której CLI jeszcze nie generuje. 4 grudnia 2026 roku CLI generowało opcje wymienione w punkcie 2, łącznie z płatnościami; wielodostępność, inne frameworki i Postgres były zaplanowane, a [informacje o wydaniach](/docs/cli/releases) mówią, co dodało każde wydanie.
 
 ## 4. Jego kontrole się uruchamiają i przechodzą
 
@@ -182,7 +182,7 @@ Płatność, która działa w demo, dowodzi bardzo niewiele. Pieniądze kosztuj�
     .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
 ```
 
-Powtórzone dostarczenie zapisuje jeszcze raz te same wartości, a spóźnione, starsze niczego nie zmienia. [Dokumentacja płatności](/docs/features/payments) opisuje każdą obsługę zdarzeń. Jak mówi punkt 3, CLI jeszcze nie generuje płatności.
+Powtórzone dostarczenie zapisuje jeszcze raz te same wartości, a spóźnione, starsze niczego nie zmienia. [Dokumentacja płatności](/docs/features/payments) opisuje każdą obsługę zdarzeń. Wygenerowane projekty dostają to samo rozwiązanie z Polarem albo Stripe: stronę płatności, portal klienta, stronę rozliczeń z fakturą do każdego zamówienia i webhooki, które trzymają kopię każdego zamówienia i każdej subskrypcji w Twojej bazie danych, a do tego skrypt, który przed każdym wdrożeniem sprawdza konfigurację u dostawcy płatności.
 
 ## 7. Najemcy są odizolowani w zapytaniach, jeśli sprzedajesz zespołom
 
@@ -190,7 +190,7 @@ Jeśli sprzedajesz firmom, model organizacji ma większe znaczenie niż formular
 
 **Jak sprawdzić.** Znajdź zapytanie, które wyświetla dane najemcy, i poszukaj filtra najemcy w samym zapytaniu, a nie w komponencie, który renderuje wynik. Poszukaj testu, który loguje się jako członek jednej organizacji i próbuje odczytać dane innej. Jeśli zestaw używa zabezpieczeń na poziomie wierszy w bazie danych, przeczytaj polityki.
 
-**Co robimy my.** saasyland.com obsługuje jednego najemcę: sprzedaje osobom prywatnym i nie ma organizacji, co mówi wprost [strona o organizacjach](/docs/features/organizations). Wielodostępność jest w konfiguratorze w przygotowaniu. Jeśli potrzebujesz zespołów już dziś, ten punkt powinien wygrać zestaw, który je ma.
+**Co robimy my.** saasyland.com obsługuje jednego najemcę: sprzedaje osobom prywatnym i nie ma organizacji, co mówi wprost [strona o organizacjach](/docs/features/organizations). Wielodostępność jest zaplanowana w konfiguratorze, ale jeszcze niedostępna. Jeśli potrzebujesz zespołów już dziś, ten punkt powinien wygrać zestaw, który je ma.
 
 ## 8. Języki, e-maile i reszta produkcji
 
@@ -212,7 +212,7 @@ Są trzy modele i każdy ma swój koszt:
 
 **Jak sprawdzić.** Przeczytaj przewodnik po aktualizacjach dostawcy, zanim kupisz. Jeśli go nie ma, zapytaj, jak klient, który zmienił nazwę folderu, ma wprowadzić poprawkę bezpieczeństwa.
 
-**Co robimy my.** Każdy wygenerowany projekt zapisuje w `saasyland.json` wydanie CLI, Twoje odpowiedzi i skrót SHA-256 każdego zapisanego pliku, więc możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać. Polecenie `update`, które zrobi to porównanie za Ciebie, jest w przygotowaniu; do tego czasu porównuje się ręcznie, o czym mówi [dokumentacja CLI](/docs/cli).
+**Co robimy my.** Każdy wygenerowany projekt zapisuje w `saasyland.json` wydanie CLI, Twoje odpowiedzi i skrót SHA-256 każdego zapisanego pliku, więc możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać. Polecenie `update`, które zrobi to porównanie za Ciebie, jest zaplanowane; do tego czasu porównuje się ręcznie, o czym mówi [dokumentacja CLI](/docs/cli).
 
 ## 10. Licencja mówi, co liczy
 
@@ -252,7 +252,7 @@ Ostatni punkt to ten, który kupujący pomijają: co nadal działa, jeśli dosta
 
 **Jak sprawdzić.** Przeszukaj kod pod kątem domeny dostawcy i nazw jego pakietów. Wszystko, co Twoja działająca aplikacja wywołuje w czasie działania, to zależność od dostawcy; wszystko w buildzie i narzędziach to zależność od narzędzia.
 
-**Co robimy my.** Wygenerowany projekt to zwykły kod bez żadnej zależności od SaaSy Land w czasie działania: bez sprawdzania licencji w Twojej aplikacji i bez naszego pakietu w Twoich zależnościach. Samo CLI sprawdza licencję online przy każdym generowaniu i nie ma trybu offline, o czym mówi [jego dokumentacja](/docs/cli); gdy kod jest już zapisany, należy do Ciebie.
+**Co robimy my.** Wygenerowany projekt to zwykły kod, który edytujesz i wdrażasz w ramach swojej licencji, bez subskrypcji i bez klucza licencyjnego, którego Twoja aplikacja potrzebowałaby w czasie działania. Samo CLI sprawdza licencję online przy każdym generowaniu i nie ma trybu offline, o czym mówi [jego dokumentacja](/docs/cli); gdy kod jest już zapisany, należy do Ciebie.
 
 ## Karta oceny do skopiowania
 
@@ -283,17 +283,17 @@ Oto ta sama lista kontrolna zastosowana do nas, według stanu na 4 grudnia 2026 
 
 **Czego jeszcze nie spełniamy:**
 
-- **Punkt 2, dla większości stacków.** CLI generuje TanStack Start na Cloudflare Workers. Next.js, React Router, SvelteKit, inne platformy i Postgres są w przygotowaniu.
-- **Punkt 6, w wygenerowanych projektach.** Płatności działają w tym serwisie, ale CLI jeszcze ich nie generuje.
-- **Punkt 7.** Ani aplikacja wzorcowa, ani wygenerowane projekty nie mają organizacji; wielodostępność jest w przygotowaniu.
-- **Punkt 9, częściowo.** Dopóki nie pojawi się polecenie `update`, aktualizacje to ręczne porównanie.
+- **Punkt 2, dla większości stacków.** CLI generuje TanStack Start na Cloudflare Workers albo na Twoim własnym serwerze. Next.js, React Router, SvelteKit, Vercel i Postgres są zaplanowane, ale jeszcze niedostępne.
+- **Punkt 7.** Ani aplikacja wzorcowa, ani wygenerowane projekty nie mają organizacji; wielodostępność jest zaplanowana.
+- **Punkt 9, częściowo.** Dopóki nie powstanie zaplanowane polecenie `update`, aktualizacje to ręczne porównanie.
 
 **Co spełniamy:**
 
 - **Punkt 1:** cała aplikacja wzorcowa jest publiczna na licencji MIT.
-- **Punkt 3:** każda karta w cenniku i konfigurator oddzielają to, co dostępne, od tego, co w przygotowaniu.
+- **Punkt 3:** każda karta w cenniku i konfigurator oddzielają to, co dostępne, od tego, czego jeszcze nie ma.
 - **Punkt 4:** próg pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> zestawów testów przeglądarkowych i CI w każdym wygenerowanym projekcie.
-- **Punkty 5, 8, 10, 11, 13 i 14:** sprawdzanie uprawnień na serwerze, <RepositoryFact name="languages" /> języków, licencja, która liczy urządzenia, `AGENTS.md` w każdym projekcie, brak kodu dla opcji, których nie wybrano, i brak zależności od nas w czasie działania.
+- **Punkt 6:** płatności przez Polar albo Stripe w wygenerowanych projektach: strona płatności, portal klienta, faktury i webhooki, które kopiują każde zamówienie i każdą subskrypcję do Twojej bazy danych.
+- **Punkty 5, 8, 10, 11, 13 i 14:** sprawdzanie uprawnień na serwerze, <RepositoryFact name="languages" /> języków, licencja, która liczy urządzenia, `AGENTS.md` w każdym projekcie, brak kodu dla opcji, których nie wybrano, i brak klucza licencyjnego w Twojej aplikacji.
 
 Jeśli braki dotyczą części, których potrzebujesz w tym miesiącu, powinien wygrać zestaw, który je ma, a nasze porównania z [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) i [supastarterem](/blog/supastarter-alternative) mówią, w czym każdy z nich jest dobry.
 
@@ -321,7 +321,7 @@ Jeśli braki dotyczą części, których potrzebujesz w tym miesiącu, powinien 
 
 <Callout title="Sprawdź nas według tej listy">
 
-Przeczytaj kod źródłowy aplikacji wzorcowej, a potem wybierz opcje w [konfiguratorze](/#cli): pozwala wybrać tylko to, co CLI generuje już dziś. [Sprawdź ceny pakietów](/#pricing): jednorazowa płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a co jest w przygotowaniu.
+Przeczytaj kod źródłowy aplikacji wzorcowej, a potem wybierz opcje w [konfiguratorze](/#cli): pozwala wybrać tylko to, co CLI generuje już dziś. [Sprawdź ceny pakietów](/#pricing): jednorazowa płatność od <TierPrice tier="core" />, a każda karta pokazuje, co jest dostępne teraz, a czego jeszcze nie ma.
 
 </Callout>
 

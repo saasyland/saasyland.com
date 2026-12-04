@@ -141,7 +141,7 @@ C’è un altro livello da cercare: **cosa c’è sotto il tuo codice**. Alcuni 
 
 **Come verificarlo.** Leggi `package.json` e la configurazione del deploy. Ogni dipendenza che non riconosci è qualcosa che dovrai mantenere. Cerca il file di configurazione dell’host (`wrangler.jsonc`, `vercel.json`, un `Dockerfile`) per capire dove si aspetta davvero di girare.
 
-**Cosa facciamo noi.** La CLI di SaaSy Land scrive codice standard nello stack che scegli, senza alcun nostro framework sotto. Oggi quello stack è TanStack Start su React, su Cloudflare Workers con D1 tramite Drizzle, Better Auth o nessuna autenticazione, Resend e MDX; altri framework e host sono nella [roadmap](/docs/project/roadmap), e il [configuratore](/#cli) ti lascia scegliere solo ciò che viene generato oggi. Se il tuo stack è Next.js su Vercel, non siamo ancora il kit per te, e una pagina che facesse finta del contrario non supererebbe la verifica 3. Il nostro [confronto tra starter kit per TanStack Start](/blog/best-tanstack-start-saas-starter-kits) elenca le alternative in quel framework.
+**Cosa facciamo noi.** La CLI di SaaSy Land scrive codice standard nello stack che scegli, senza alcun nostro framework sotto. Oggi questo significa TanStack Start su React, su Cloudflare Workers con D1 oppure sul tuo server come immagine Docker con SQLite dietro Caddy; Drizzle o Prisma; un’unica app, o un workspace diviso con un’API Hono; Better Auth o nessun accesso; Polar, Stripe o nessuna fatturazione; Resend o Plunk per le email; e un extra per il realtime. Altri framework, Vercel e Postgres sono nella [roadmap](/docs/project/roadmap), e il [configuratore](/#cli) ti lascia scegliere solo ciò che viene generato oggi. Se il tuo stack è Next.js su Vercel, non siamo ancora il kit per te, e una pagina che facesse finta del contrario non supererebbe la verifica 3. Il nostro [confronto tra starter kit per TanStack Start](/blog/best-tanstack-start-saas-starter-kits) elenca le alternative in quel framework.
 
 ## 3. Ciò che c’è è separato da ciò che è promesso
 
@@ -149,7 +149,7 @@ La maggior parte delle delusioni con gli starter kit nasce da una funzionalità 
 
 **Come verificarlo.** Scegli le tre funzionalità che ti servono di più e trova ciascuna nel codice, nella documentazione e nel changelog. Chiediti se ciascuna è generata, configurata o soltanto documentata. Per la fatturazione, chiedi nello specifico quali flussi esistono: checkout, upgrade, downgrade, cancellazione, rinnovo fallito, rimborso. Per i team, chiedi se esistono gli inviti, i ruoli per team e il passaggio da un team all’altro.
 
-**Cosa facciamo noi.** Ogni scheda prezzi indica cosa è disponibile ora e cosa è in arrivo, e il configuratore disattiva ogni opzione che la CLI non sa ancora generare. Il 4 dicembre 2026 la CLI generava lo stack descritto sopra senza fatturazione; fatturazione, multi-tenancy, altri framework e altri host erano in arrivo. Questo sito usa in produzione la fatturazione Polar, quindi il codice esiste nell’app di riferimento, ma il generatore non lo scrive ancora, e lo diciamo.
+**Cosa facciamo noi.** Ogni scheda prezzi indica cosa è disponibile ora e cosa non lo è ancora, e il configuratore disattiva ogni opzione che la CLI non sa ancora generare. Il 4 dicembre 2026 la CLI generava le opzioni elencate alla verifica 2, fatturazione compresa; multi-tenancy, altri framework e Postgres erano pianificati, e le [note di rilascio](/docs/cli/releases) dicono cosa ha aggiunto ogni release.
 
 ## 4. I suoi controlli girano, e passano
 
@@ -181,7 +181,7 @@ Un checkout che funziona in una demo dimostra ben poco. I percorsi che costano d
     .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
 ```
 
-Una consegna ripetuta riscrive gli stessi valori, e una consegna tardiva e più vecchia non cambia nulla. La [documentazione sui pagamenti](/docs/features/payments) descrive ogni handler. Come dice la verifica 3, la CLI non genera ancora la fatturazione.
+Una consegna ripetuta riscrive gli stessi valori, e una consegna tardiva e più vecchia non cambia nulla. La [documentazione sui pagamenti](/docs/features/payments) descrive ogni handler. I progetti generati ricevono lo stesso schema con Polar o Stripe: il checkout, il portale clienti, una pagina di fatturazione con la fattura di ogni ordine, e webhook che mantengono nel tuo database una copia di ogni ordine e abbonamento, più uno script che verifica la configurazione del tuo provider prima di ogni deploy.
 
 ## 7. I tenant sono isolati nelle query, se vendi a team
 
@@ -189,7 +189,7 @@ Se vendi ad aziende, il modello delle organizzazioni conta più del modulo di ac
 
 **Come verificarlo.** Trova una query che elenca i dati di un tenant e cerca il filtro per tenant nella query stessa, non nel componente che mostra il risultato. Cerca un test che accede come membro di un’organizzazione e prova a leggere i dati di un’altra. Se il kit usa la row-level security nel database, leggi le policy.
 
-**Cosa facciamo noi.** saasyland.com è single tenant: vende a privati e non ha organizzazioni, e la [pagina Organizzazioni](/docs/features/organizations) lo dice. La multi-tenancy è in arrivo nel configuratore. Se ti servono i team oggi, questa verifica dovrebbe vincerla un kit che li offre.
+**Cosa facciamo noi.** saasyland.com è single tenant: vende a privati e non ha organizzazioni, e la [pagina Organizzazioni](/docs/features/organizations) lo dice. La multi-tenancy è pianificata per il configuratore, ma non è ancora disponibile. Se ti servono i team oggi, questa verifica dovrebbe vincerla un kit che li offre.
 
 ## 8. Lingue, email e il resto della produzione
 
@@ -211,7 +211,7 @@ Esistono tre modelli, e ognuno ha un costo:
 
 **Come verificarlo.** Leggi la guida agli aggiornamenti del fornitore prima di comprare. Se non c’è, chiedi come fa a ricevere una correzione di sicurezza un cliente che ha rinominato una cartella.
 
-**Cosa facciamo noi.** Ogni progetto generato registra in `saasyland.json` la release della CLI, le tue risposte e lo SHA-256 di ogni file che ha scritto, così puoi generare un progetto pulito con le stesse risposte e confrontarli. Il comando `update` che farà quel confronto al posto tuo è in arrivo; fino ad allora il confronto è manuale, e la [documentazione della CLI](/docs/cli) lo dice.
+**Cosa facciamo noi.** Ogni progetto generato registra in `saasyland.json` la release della CLI, le tue risposte e lo SHA-256 di ogni file che ha scritto, così puoi generare un progetto pulito con le stesse risposte e confrontarli. Il comando `update` che farà quel confronto al posto tuo è pianificato; fino ad allora il confronto è manuale, e la [documentazione della CLI](/docs/cli) lo dice.
 
 ## 10. La licenza dice cosa conta
 
@@ -251,7 +251,7 @@ L’ultima verifica è quella che chi compra salta: cosa funziona ancora se il f
 
 **Come verificarlo.** Cerca nel codice il dominio e i nomi dei pacchetti del fornitore. Tutto ciò che la tua app chiama a runtime è una dipendenza dal fornitore; tutto ciò che sta nella build o negli strumenti è una dipendenza dallo strumento.
 
-**Cosa facciamo noi.** Un progetto generato è codice standard senza alcuna dipendenza da SaaSy Land a runtime: nessun controllo della licenza nella tua app, nessun nostro pacchetto tra le tue dipendenze. La CLI stessa verifica la tua licenza online ogni volta che genera, e non ha una modalità offline, come dice [la sua documentazione](/docs/cli); una volta scritto, il codice è tuo.
+**Cosa facciamo noi.** Un progetto generato è codice standard che modifichi e pubblichi con la tua licenza, senza abbonamento e senza alcuna chiave di licenza a runtime nella tua app. La CLI stessa verifica la tua licenza online ogni volta che genera, e non ha una modalità offline, come dice [la sua documentazione](/docs/cli); una volta scritto, il codice è tuo.
 
 ## Una scheda di valutazione da copiare
 
@@ -282,17 +282,17 @@ Ecco la stessa checklist applicata a noi, al 4 dicembre 2026, cominciando dalle 
 
 **Dove non la superiamo ancora:**
 
-- **Verifica 2, per la maggior parte degli stack.** La CLI genera TanStack Start su Cloudflare Workers. Next.js, React Router, SvelteKit, altri host e Postgres sono in arrivo.
-- **Verifica 6, nei progetti generati.** La fatturazione funziona su questo sito, ma la CLI non la genera ancora.
-- **Verifica 7.** Né l’app di riferimento né i progetti generati hanno le organizzazioni; la multi-tenancy è in arrivo.
-- **Verifica 9, in parte.** Gli aggiornamenti sono un confronto manuale finché non arriva il comando `update`.
+- **Verifica 2, per la maggior parte degli stack.** La CLI genera TanStack Start, su Cloudflare Workers o sul tuo server. Next.js, React Router, SvelteKit, Vercel e Postgres sono pianificati, ma non ancora disponibili.
+- **Verifica 7.** Né l’app di riferimento né i progetti generati hanno le organizzazioni; la multi-tenancy è pianificata.
+- **Verifica 9, in parte.** Gli aggiornamenti sono un confronto manuale finché non esisterà il comando `update` pianificato.
 
 **Dove la superiamo:**
 
 - **Verifica 1:** l’intera app di riferimento è pubblica con licenza MIT.
-- **Verifica 3:** ogni scheda prezzi e il configuratore separano ciò che è disponibile da ciò che è in arrivo.
+- **Verifica 3:** ogni scheda prezzi e il configuratore separano ciò che è disponibile da ciò che non lo è ancora.
 - **Verifica 4:** una soglia di copertura del <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> suite per il browser e la CI in ogni progetto generato.
-- **Verifiche 5, 8, 10, 11, 13 e 14:** controlli dei permessi lato server, <RepositoryFact name="languages" /> lingue, una licenza che conta i dispositivi, un `AGENTS.md` in ogni progetto, nessun codice per le opzioni che non hai scelto e nessuna dipendenza da noi a runtime.
+- **Verifica 6:** fatturazione Polar o Stripe nei progetti generati: il checkout, il portale clienti, le fatture e webhook che copiano nel tuo database ogni ordine e abbonamento.
+- **Verifiche 5, 8, 10, 11, 13 e 14:** controlli dei permessi lato server, <RepositoryFact name="languages" /> lingue, una licenza che conta i dispositivi, un `AGENTS.md` in ogni progetto, nessun codice per le opzioni che non hai scelto e nessuna chiave di licenza a runtime nella tua app.
 
 Se le lacune riguardano proprio le parti che ti servono questo mese, dovrebbe vincere un kit che le offre, e i nostri confronti con [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) e [supastarter](/blog/supastarter-alternative) dicono in cosa ciascuno eccelle.
 
@@ -320,7 +320,7 @@ Se le lacune riguardano proprio le parti che ti servono questo mese, dovrebbe vi
 
 <Callout title="Mettici alla prova con la checklist">
 
-Leggi il sorgente dell’app di riferimento, poi scegli le tue opzioni nel [configuratore](/#cli): ti lascia scegliere solo ciò che la CLI genera oggi. [Scopri quanto costa ogni pacchetto](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, e ogni scheda indica cosa è disponibile ora e cosa è in arrivo.
+Leggi il sorgente dell’app di riferimento, poi scegli le tue opzioni nel [configuratore](/#cli): ti lascia scegliere solo ciò che la CLI genera oggi. [Scopri quanto costa ogni pacchetto](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, e ogni scheda indica cosa è disponibile ora e cosa non lo è ancora.
 
 </Callout>
 

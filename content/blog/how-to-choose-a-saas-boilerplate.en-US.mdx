@@ -136,7 +136,7 @@ There is one more layer to look for: **what sits underneath your code**. Some st
 
 **How to check.** Read `package.json` and the deploy configuration. Every dependency you do not recognise is something you will maintain. Look for the host’s own configuration file (`wrangler.jsonc`, `vercel.json`, a `Dockerfile`) to see where it really expects to run.
 
-**What we do.** The SaaSy Land CLI writes plain code in the stack you choose, with no framework of ours underneath. Today that stack is TanStack Start on React, on Cloudflare Workers with D1 through Drizzle, Better Auth or no auth, Resend and MDX; other frameworks and hosts are on the [roadmap](/docs/project/roadmap), and the [configurator](/#cli) lets you pick only what generates today. If your stack is Next.js on Vercel, we are not your kit yet, and a page that pretended otherwise would fail check 3. Our [TanStack Start starter kit comparison](/blog/best-tanstack-start-saas-starter-kits) lists the alternatives in that framework.
+**What we do.** The SaaSy Land CLI writes plain code in the stack you choose, with no framework of ours underneath. Today that means TanStack Start on React, either on Cloudflare Workers with D1 or on your own server as a Docker image with SQLite behind Caddy; Drizzle or Prisma; one app, or a split workspace with a Hono API; Better Auth or no sign-in; Polar, Stripe or no billing; Resend or Plunk for email; and a realtime extra. Other frameworks, Vercel and Postgres are on the [roadmap](/docs/project/roadmap), and the [configurator](/#cli) lets you pick only what generates today. If your stack is Next.js on Vercel, we are not your kit yet, and a page that pretended otherwise would fail check 3. Our [TanStack Start starter kit comparison](/blog/best-tanstack-start-saas-starter-kits) lists the alternatives in that framework.
 
 ## 3. What ships is separate from what is promised
 
@@ -144,7 +144,7 @@ Most disappointment with starter kits comes from a feature that was in the list 
 
 **How to check.** Pick the three features you need most and find each in the code, the docs and the changelog. Ask whether each is generated, configured or documented only. For billing, ask specifically which flows exist: checkout, upgrade, downgrade, cancellation, a failed renewal, a refund. For teams, ask whether invitations, roles per team and switching between teams exist.
 
-**What we do.** Each pricing card marks what is available now and what is arriving, and the configurator disables every option the CLI cannot generate yet. On 4 December 2026 the CLI generated the stack above without billing; billing, multi-tenancy, other frameworks and other hosts were arriving. This website runs Polar billing in production, so the code exists in the reference app, but the generator does not write it yet, and we say so.
+**What we do.** Each pricing card marks what is available now and what is not yet, and the configurator disables every option the CLI cannot generate yet. On 4 December 2026 the CLI generated the options listed under check 2, billing included; multi-tenancy, other frameworks and Postgres were planned, and the [release notes](/docs/cli/releases) say what each release added.
 
 ## 4. Its checks run, and pass
 
@@ -176,7 +176,7 @@ A checkout that works in a demo proves very little. The paths that cost money ar
     .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
 ```
 
-A repeated delivery writes the same values again, and a late, older one changes nothing. The [payments documentation](/docs/features/payments) describes every handler. As check 3 says, the CLI does not generate billing yet.
+A repeated delivery writes the same values again, and a late, older one changes nothing. The [payments documentation](/docs/features/payments) describes every handler. Generated projects get the same design with Polar or Stripe: checkout, the customer portal, a billing page with each order’s invoice, and webhooks that keep a copy of every order and subscription in your database, plus a script that checks your provider’s setup before every deploy.
 
 ## 7. Tenants are isolated in queries, if you sell to teams
 
@@ -184,7 +184,7 @@ If you sell to companies, the organization model matters more than the sign-in f
 
 **How to check.** Find a query that lists a tenant’s data and look for the tenant filter in the query itself, not in the component that renders the result. Look for a test that signs in as a member of one organization and tries to read another’s data. If the kit uses row-level security in the database, read the policies.
 
-**What we do.** saasyland.com is single-tenant: it sells to individuals and has no organizations, and the [organizations page](/docs/features/organizations) says so. Multi-tenancy is arriving in the configurator. If you need teams today, a kit that ships them should win this check.
+**What we do.** saasyland.com is single-tenant: it sells to individuals and has no organizations, and the [organizations page](/docs/features/organizations) says so. Multi-tenancy is planned for the configurator, not available yet. If you need teams today, a kit that ships them should win this check.
 
 ## 8. Languages, email and the rest of production
 
@@ -206,7 +206,7 @@ There are three models, and each has a cost:
 
 **How to check.** Read the vendor’s update guide before you buy. If there is none, ask how a customer who renamed a folder takes a security fix.
 
-**What we do.** Each generated project records the CLI release, your answers and the SHA-256 of every file it wrote in `saasyland.json`, so you can generate a clean project with the same answers and compare. The `update` command that will do that comparison for you is arriving; until then, the comparison is manual, and the [CLI documentation](/docs/cli) says so.
+**What we do.** Each generated project records the CLI release, your answers and the SHA-256 of every file it wrote in `saasyland.json`, so you can generate a clean project with the same answers and compare. The `update` command that will do that comparison for you is planned; until then, the comparison is manual, and the [CLI documentation](/docs/cli) says so.
 
 ## 10. The licence says what it counts
 
@@ -246,7 +246,7 @@ The last check is the one buyers skip: what still works if the vendor disappears
 
 **How to check.** Search the code for the vendor’s domain and package names. Anything your running app calls at runtime is a dependency on the vendor; anything in your build or tooling is a dependency on the tool.
 
-**What we do.** A generated project is plain code with no dependency on SaaSy Land at runtime: no licence check in your app, no package of ours in your dependencies. The CLI itself checks your licence online each time it generates, and has no offline mode, as [its documentation](/docs/cli) says; once the code is written, it is yours.
+**What we do.** A generated project is plain code that you edit and deploy under your licence, with no subscription and no runtime licence key for your app. The CLI itself checks your licence online each time it generates, and has no offline mode, as [its documentation](/docs/cli) says; once the code is written, it is yours.
 
 ## A scorecard to copy
 
@@ -277,17 +277,17 @@ Here is the same checklist applied to us, as of 4 December 2026, with the gaps f
 
 **Where we do not pass yet:**
 
-- **Check 2, for most stacks.** The CLI generates TanStack Start on Cloudflare Workers. Next.js, React Router, SvelteKit, other hosts and Postgres are arriving.
-- **Check 6, in generated projects.** Billing runs on this website, but the CLI does not generate it yet.
-- **Check 7.** Neither the reference app nor generated projects have organizations; multi-tenancy is arriving.
-- **Check 9, partly.** Updates are a manual comparison until the `update` command arrives.
+- **Check 2, for most stacks.** The CLI generates TanStack Start, on Cloudflare Workers or on your own server. Next.js, React Router, SvelteKit, Vercel and Postgres are planned, not available yet.
+- **Check 7.** Neither the reference app nor generated projects have organizations; multi-tenancy is planned.
+- **Check 9, partly.** Updates are a manual comparison until the planned `update` command exists.
 
 **Where we pass:**
 
 - **Check 1:** the whole reference app is public under the MIT licence.
-- **Check 3:** every pricing card and the configurator separate available from arriving.
+- **Check 3:** every pricing card and the configurator separate what is available from what is not yet.
 - **Check 4:** a <RepositoryFact name="coverageThreshold" unit="percent" /> coverage threshold, <RepositoryFact name="e2eSpecs" /> browser suites, and CI in every generated project.
-- **Checks 5, 8, 10, 11, 13 and 14:** server-side permission checks, <RepositoryFact name="languages" /> languages, a licence that counts machines, an `AGENTS.md` in each project, no code for options you did not choose, and no runtime dependency on us.
+- **Check 6:** Polar or Stripe billing in generated projects: checkout, the customer portal, invoices and webhooks that copy every order and subscription into your database.
+- **Checks 5, 8, 10, 11, 13 and 14:** server-side permission checks, <RepositoryFact name="languages" /> languages, a licence that counts machines, an `AGENTS.md` in each project, no code for options you did not choose, and no runtime licence key in your app.
 
 If the gaps are the parts you need this month, a kit that ships them should win, and our comparisons of [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) and [supastarter](/blog/supastarter-alternative) say what each does well.
 
@@ -315,7 +315,7 @@ If the gaps are the parts you need this month, a kit that ships them should win,
 
 <Callout title="Run the checklist on us">
 
-Read the reference app’s source, then pick your options in the [configurator](/#cli): it only lets you choose what the CLI generates today. [See what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is arriving.
+Read the reference app’s source, then pick your options in the [configurator](/#cli): it only lets you choose what the CLI generates today. [See what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is not yet.
 
 </Callout>
 

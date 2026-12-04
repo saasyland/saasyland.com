@@ -145,7 +145,7 @@ Il reste une couche à examiner : **ce qui se trouve sous votre code**. Certain
 
 **Comment vérifier.** Lisez le `package.json` et la configuration de déploiement. Chaque dépendance que vous ne reconnaissez pas est une chose que vous maintiendrez. Cherchez le fichier de configuration propre à l’hébergeur (`wrangler.jsonc`, `vercel.json`, un `Dockerfile`) pour voir où le projet s’attend réellement à tourner.
 
-**Ce que nous faisons.** La CLI de SaaSy Land écrit du code ordinaire dans la stack que vous choisissez, sans aucun framework de notre cru en dessous. Aujourd’hui, cette stack, c’est TanStack Start sur React, sur Cloudflare Workers avec D1 via Drizzle, Better Auth ou pas d’authentification, Resend et MDX ; les autres frameworks et hébergeurs figurent sur la [feuille de route](/docs/project/roadmap), et le [configurateur](/#cli) ne vous laisse choisir que ce qui se génère aujourd’hui. Si votre stack est Next.js sur Vercel, nous ne sommes pas encore votre kit, et une page qui prétendrait le contraire échouerait à la vérification 3. Notre [comparatif des kits de démarrage TanStack Start](/blog/best-tanstack-start-saas-starter-kits) liste les alternatives dans ce framework.
+**Ce que nous faisons.** La CLI de SaaSy Land écrit du code ordinaire dans la stack que vous choisissez, sans aucun framework de notre cru en dessous. Aujourd’hui, cela veut dire TanStack Start sur React, soit sur Cloudflare Workers avec D1, soit sur votre propre serveur sous forme d’image Docker avec SQLite derrière Caddy ; Drizzle ou Prisma ; une seule application, ou un workspace scindé avec une API Hono ; Better Auth ou pas de connexion ; Polar, Stripe ou pas de facturation ; Resend ou Plunk pour les e-mails ; et une option temps réel. Les autres frameworks, Vercel et Postgres figurent sur la [feuille de route](/docs/project/roadmap), et le [configurateur](/#cli) ne vous laisse choisir que ce qui se génère aujourd’hui. Si votre stack est Next.js sur Vercel, nous ne sommes pas encore votre kit, et une page qui prétendrait le contraire échouerait à la vérification 3. Notre [comparatif des kits de démarrage TanStack Start](/blog/best-tanstack-start-saas-starter-kits) liste les alternatives dans ce framework.
 
 ## 3. Ce qui est livré est distinct de ce qui est promis
 
@@ -153,7 +153,7 @@ La plupart des déceptions avec les kits de démarrage viennent d’une fonction
 
 **Comment vérifier.** Choisissez les trois fonctionnalités dont vous avez le plus besoin et retrouvez chacune dans le code, la documentation et le changelog. Demandez si chacune est générée, configurée ou seulement documentée. Pour la facturation, demandez précisément quels parcours existent : paiement, passage à une formule supérieure, passage à une formule inférieure, résiliation, renouvellement échoué, remboursement. Pour les équipes, demandez si les invitations, les rôles par équipe et le passage d’une équipe à l’autre existent.
 
-**Ce que nous faisons.** Chaque carte tarifaire indique ce qui est disponible maintenant et ce qui est à venir, et le configurateur désactive chaque option que la CLI ne sait pas encore générer. Le 4 décembre 2026, la CLI générait la stack ci-dessus sans facturation ; la facturation, le multi-locataire, les autres frameworks et les autres hébergeurs étaient à venir. Ce site fait tourner la facturation Polar en production : le code existe donc dans l’application de référence, mais le générateur ne l’écrit pas encore, et nous le disons.
+**Ce que nous faisons.** Chaque carte tarifaire indique ce qui est disponible maintenant et ce qui ne l’est pas encore, et le configurateur désactive chaque option que la CLI ne sait pas encore générer. Le 4 décembre 2026, la CLI générait les options listées à la vérification 2, facturation comprise ; le multi-locataire, les autres frameworks et Postgres étaient prévus, et les [notes de version](/docs/cli/releases) indiquent ce que chaque version a ajouté.
 
 ## 4. Ses vérifications s’exécutent, et passent
 
@@ -185,7 +185,7 @@ Un paiement qui fonctionne dans une démo ne prouve pas grand-chose. Les parcour
     .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
 ```
 
-Une livraison répétée réécrit les mêmes valeurs, et une livraison tardive et plus ancienne ne change rien. La [documentation des paiements](/docs/features/payments) décrit chaque gestionnaire. Comme le dit la vérification 3, la CLI ne génère pas encore la facturation.
+Une livraison répétée réécrit les mêmes valeurs, et une livraison tardive et plus ancienne ne change rien. La [documentation des paiements](/docs/features/payments) décrit chaque gestionnaire. Les projets générés reçoivent la même conception avec Polar ou Stripe : le paiement, le portail client, une page de facturation avec la facture de chaque commande, et des webhooks qui gardent une copie de chaque commande et de chaque abonnement dans votre base de données, ainsi qu’un script qui vérifie la configuration de votre fournisseur avant chaque déploiement.
 
 ## 7. Les locataires sont isolés dans les requêtes, si vous vendez à des équipes
 
@@ -193,7 +193,7 @@ Si vous vendez à des entreprises, le modèle d’organisation compte plus que l
 
 **Comment vérifier.** Trouvez une requête qui liste les données d’un locataire et cherchez le filtre par locataire dans la requête elle-même, pas dans le composant qui affiche le résultat. Cherchez un test qui se connecte en tant que membre d’une organisation et tente de lire les données d’une autre. Si le kit utilise la sécurité au niveau des lignes de la base de données, lisez les politiques.
 
-**Ce que nous faisons.** saasyland.com est mono-locataire : il vend à des particuliers et n’a pas d’organisations, et la [page Organisations](/docs/features/organizations) le dit. Le multi-locataire est à venir dans le configurateur. Si vous avez besoin d’équipes aujourd’hui, un kit qui les livre devrait l’emporter sur ce point.
+**Ce que nous faisons.** saasyland.com est mono-locataire : il vend à des particuliers et n’a pas d’organisations, et la [page Organisations](/docs/features/organizations) le dit. Le multi-locataire est prévu dans le configurateur, mais n’est pas encore disponible. Si vous avez besoin d’équipes aujourd’hui, un kit qui les livre devrait l’emporter sur ce point.
 
 ## 8. Les langues, les e-mails et le reste de la production
 
@@ -215,7 +215,7 @@ Il existe trois modèles, et chacun a un coût :
 
 **Comment vérifier.** Lisez le guide de mise à jour du vendeur avant d’acheter. S’il n’y en a pas, demandez comment un client qui a renommé un dossier récupère un correctif de sécurité.
 
-**Ce que nous faisons.** Chaque projet généré enregistre dans `saasyland.json` la version de la CLI, vos réponses et le SHA-256 de chaque fichier écrit : vous pouvez donc générer un projet propre avec les mêmes réponses et comparer. La commande `update`, qui fera cette comparaison pour vous, est à venir ; d’ici là, la comparaison est manuelle, et la [documentation de la CLI](/docs/cli) le dit.
+**Ce que nous faisons.** Chaque projet généré enregistre dans `saasyland.json` la version de la CLI, vos réponses et le SHA-256 de chaque fichier écrit : vous pouvez donc générer un projet propre avec les mêmes réponses et comparer. La commande `update`, qui fera cette comparaison pour vous, est prévue ; d’ici là, la comparaison est manuelle, et la [documentation de la CLI](/docs/cli) le dit.
 
 ## 10. La licence dit ce qu’elle compte
 
@@ -255,7 +255,7 @@ La dernière vérification est celle que les acheteurs sautent : qu’est-ce qu
 
 **Comment vérifier.** Cherchez dans le code le domaine du vendeur et les noms de ses paquets. Tout ce que votre application appelle à l’exécution est une dépendance au vendeur ; tout ce qui se trouve dans votre build ou votre outillage est une dépendance à l’outil.
 
-**Ce que nous faisons.** Un projet généré est du code ordinaire, sans aucune dépendance à SaaSy Land à l’exécution : aucune vérification de licence dans votre application, aucun paquet de notre cru dans vos dépendances. La CLI elle-même vérifie votre licence en ligne à chaque génération et n’a pas de mode hors ligne, comme l’indique [sa documentation](/docs/cli) ; une fois le code écrit, il est à vous.
+**Ce que nous faisons.** Un projet généré est du code ordinaire que vous modifiez et déployez sous votre licence, sans abonnement ni clé de licence à l’exécution pour votre application. La CLI elle-même vérifie votre licence en ligne à chaque génération et n’a pas de mode hors ligne, comme l’indique [sa documentation](/docs/cli) ; une fois le code écrit, il est à vous.
 
 ## Une grille d’évaluation à copier
 
@@ -286,17 +286,17 @@ Voici la même liste de contrôle appliquée à nous, au 4 décembre 2026, en co
 
 **Là où nous ne passons pas encore :**
 
-- **Vérification 2, pour la plupart des stacks.** La CLI génère TanStack Start sur Cloudflare Workers. Next.js, React Router, SvelteKit, d’autres hébergeurs et Postgres sont à venir.
-- **Vérification 6, dans les projets générés.** La facturation tourne sur ce site, mais la CLI ne la génère pas encore.
-- **Vérification 7.** Ni l’application de référence ni les projets générés n’ont d’organisations ; le multi-locataire est à venir.
-- **Vérification 9, en partie.** Les mises à jour se font par comparaison manuelle jusqu’à l’arrivée de la commande `update`.
+- **Vérification 2, pour la plupart des stacks.** La CLI génère TanStack Start, sur Cloudflare Workers ou sur votre propre serveur. Next.js, React Router, SvelteKit, Vercel et Postgres sont prévus, mais pas encore disponibles.
+- **Vérification 7.** Ni l’application de référence ni les projets générés n’ont d’organisations ; le multi-locataire est prévu.
+- **Vérification 9, en partie.** Les mises à jour se font par comparaison manuelle tant que la commande `update` prévue n’existe pas.
 
 **Là où nous passons :**
 
 - **Vérification 1 :** toute l’application de référence est publique sous licence MIT.
-- **Vérification 3 :** chaque carte tarifaire et le configurateur distinguent ce qui est disponible de ce qui est à venir.
+- **Vérification 3 :** chaque carte tarifaire et le configurateur distinguent ce qui est disponible de ce qui ne l’est pas encore.
 - **Vérification 4 :** un seuil de couverture de <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> suites navigateur et une CI dans chaque projet généré.
-- **Vérifications 5, 8, 10, 11, 13 et 14 :** des vérifications de permissions côté serveur, <RepositoryFact name="languages" /> langues, une licence qui compte des machines, un `AGENTS.md` dans chaque projet, aucun code pour les options que vous n’avez pas choisies, et aucune dépendance d’exécution envers nous.
+- **Vérification 6 :** la facturation Polar ou Stripe dans les projets générés, avec le paiement, le portail client, les factures et des webhooks qui copient chaque commande et chaque abonnement dans votre base de données.
+- **Vérifications 5, 8, 10, 11, 13 et 14 :** des vérifications de permissions côté serveur, <RepositoryFact name="languages" /> langues, une licence qui compte des machines, un `AGENTS.md` dans chaque projet, aucun code pour les options que vous n’avez pas choisies, et aucune clé de licence à l’exécution dans votre application.
 
 Si les lacunes correspondent aux éléments dont vous avez besoin ce mois-ci, un kit qui les livre devrait l’emporter, et nos comparatifs de [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) et [supastarter](/blog/supastarter-alternative) disent ce que chacun fait bien.
 
@@ -324,7 +324,7 @@ Si les lacunes correspondent aux éléments dont vous avez besoin ce mois-ci, un
 
 <Callout title="Passez-nous au crible de cette liste">
 
-Lisez le code source de l’application de référence, puis choisissez vos options dans le [configurateur](/#cli) : il ne vous laisse choisir que ce que la CLI génère aujourd’hui. [Voyez ce que coûte chaque forfait](/#pricing) : un paiement unique à partir de <TierPrice tier="core" />, chaque carte indiquant ce qui est disponible maintenant et ce qui est à venir.
+Lisez le code source de l’application de référence, puis choisissez vos options dans le [configurateur](/#cli) : il ne vous laisse choisir que ce que la CLI génère aujourd’hui. [Voyez ce que coûte chaque forfait](/#pricing) : un paiement unique à partir de <TierPrice tier="core" />, chaque carte indiquant ce qui est disponible maintenant et ce qui ne l’est pas encore.
 
 </Callout>
 

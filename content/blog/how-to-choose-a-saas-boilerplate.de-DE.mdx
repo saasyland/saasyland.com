@@ -142,7 +142,7 @@ Auf eine weitere Schicht solltest du achten: **was unter deinem Code liegt**. Ma
 
 **So prüfst du es.** Lies die `package.json` und die Deployment-Konfiguration. Jede Abhängigkeit, die du nicht kennst, wirst du pflegen müssen. Such nach der Konfigurationsdatei des Hosts (`wrangler.jsonc`, `vercel.json`, ein `Dockerfile`), um zu sehen, wo das Projekt wirklich laufen soll.
 
-**Wie wir es halten.** Die CLI von SaaSy Land schreibt einfachen Code in dem Stack, den du wählst, ohne ein Framework von uns darunter. Heute ist dieser Stack TanStack Start auf React, auf Cloudflare Workers mit D1 über Drizzle, Better Auth oder keine Authentifizierung, Resend und MDX; weitere Frameworks und Hosts stehen auf der [Roadmap](/docs/project/roadmap), und im [Konfigurator](/#cli) kannst du nur wählen, was heute generiert wird. Wenn dein Stack Next.js auf Vercel ist, sind wir noch nicht dein Kit, und eine Seite, die etwas anderes behauptet, würde an Prüfung 3 scheitern. Unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits) führt die Alternativen in diesem Framework auf.
+**Wie wir es halten.** Die CLI von SaaSy Land schreibt einfachen Code in dem Stack, den du wählst, ohne ein Framework von uns darunter. Heute heißt das TanStack Start auf React, entweder auf Cloudflare Workers mit D1 oder auf deinem eigenen Server als Docker-Image mit SQLite hinter Caddy; Drizzle oder Prisma; eine einzige App oder ein in Workspaces aufgeteiltes Projekt mit einer Hono-API; Better Auth oder keine Anmeldung; Polar, Stripe oder keine Abrechnung; Resend oder Plunk für E-Mails; und ein Realtime-Extra. Weitere Frameworks, Vercel und Postgres stehen auf der [Roadmap](/docs/project/roadmap), und im [Konfigurator](/#cli) kannst du nur wählen, was heute generiert wird. Wenn dein Stack Next.js auf Vercel ist, sind wir noch nicht dein Kit, und eine Seite, die etwas anderes behauptet, würde an Prüfung 3 scheitern. Unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits) führt die Alternativen in diesem Framework auf.
 
 ## 3. Was enthalten ist, ist von Versprechen getrennt
 
@@ -150,7 +150,7 @@ Die meisten Enttäuschungen mit Starterkits kommen von einer Funktion, die in de
 
 **So prüfst du es.** Nimm die drei Funktionen, die du am dringendsten brauchst, und such jede im Code, in der Dokumentation und im Changelog. Frag, ob sie jeweils generiert, konfiguriert oder nur dokumentiert wird. Bei der Abrechnung frag gezielt, welche Abläufe es gibt: Checkout, Upgrade, Downgrade, Kündigung, eine fehlgeschlagene Verlängerung, eine Rückerstattung. Bei Teams frag, ob es Einladungen, Rollen pro Team und den Wechsel zwischen Teams gibt.
 
-**Wie wir es halten.** Jede Preiskarte kennzeichnet, was jetzt verfügbar ist und was noch kommt, und der Konfigurator deaktiviert jede Option, die die CLI noch nicht generieren kann. Am 4. Dezember 2026 generierte die CLI den Stack oben ohne Abrechnung; Abrechnung, Mehrmandantenfähigkeit, weitere Frameworks und weitere Hosts kamen noch. Diese Website rechnet in Produktion über Polar ab, der Code existiert in der Referenz-App also, aber der Generator schreibt ihn noch nicht, und das sagen wir auch.
+**Wie wir es halten.** Jede Preiskarte kennzeichnet, was jetzt verfügbar ist und was noch nicht, und der Konfigurator deaktiviert jede Option, die die CLI noch nicht generieren kann. Am 4. Dezember 2026 generierte die CLI die unter Prüfung 2 genannten Optionen, die Abrechnung eingeschlossen; Mehrmandantenfähigkeit, weitere Frameworks und Postgres waren geplant, und die [Release-Notes](/docs/cli/releases) sagen, was jedes Release ergänzt hat.
 
 ## 4. Seine Prüfungen laufen und bestehen
 
@@ -182,7 +182,7 @@ Ein Checkout, der in einer Demo funktioniert, beweist sehr wenig. Die Wege, die 
     .onConflictDoUpdate({ set: copy, setWhere: lte(order.changedAt, copy.changedAt), target: order.id })
 ```
 
-Eine wiederholte Zustellung schreibt dieselben Werte noch einmal, und eine verspätete, ältere ändert nichts. Die [Dokumentation zu Zahlungen](/docs/features/payments) beschreibt jeden Handler. Wie Prüfung 3 sagt, generiert die CLI die Abrechnung noch nicht.
+Eine wiederholte Zustellung schreibt dieselben Werte noch einmal, und eine verspätete, ältere ändert nichts. Die [Dokumentation zu Zahlungen](/docs/features/payments) beschreibt jeden Handler. Generierte Projekte bekommen dasselbe Design mit Polar oder Stripe: den Checkout, das Kundenportal, eine Abrechnungsseite mit der Rechnung zu jeder Bestellung und Webhooks, die eine Kopie jeder Bestellung und jedes Abonnements in deiner Datenbank halten, dazu ein Skript, das vor jedem Deployment die Einrichtung bei deinem Anbieter prüft.
 
 ## 7. Mandanten sind in den Abfragen getrennt, wenn du an Teams verkaufst
 
@@ -190,7 +190,7 @@ Wenn du an Unternehmen verkaufst, zählt das Organisationsmodell mehr als das An
 
 **So prüfst du es.** Finde eine Abfrage, die die Daten eines Mandanten auflistet, und such den Mandantenfilter in der Abfrage selbst, nicht in der Komponente, die das Ergebnis rendert. Such nach einem Test, der sich als Mitglied einer Organisation anmeldet und versucht, die Daten einer anderen zu lesen. Wenn das Kit Row-Level Security in der Datenbank nutzt, lies die Policies.
 
-**Wie wir es halten.** saasyland.com hat nur einen Mandanten: Es verkauft an Einzelpersonen und hat keine Organisationen, und die [Seite zu Organisationen](/docs/features/organizations) sagt das auch. Mehrmandantenfähigkeit kommt noch in den Konfigurator. Wenn du heute Teams brauchst, sollte ein Kit, das sie liefert, diese Prüfung gewinnen.
+**Wie wir es halten.** saasyland.com hat nur einen Mandanten: Es verkauft an Einzelpersonen und hat keine Organisationen, und die [Seite zu Organisationen](/docs/features/organizations) sagt das auch. Mehrmandantenfähigkeit ist für den Konfigurator geplant, aber noch nicht verfügbar. Wenn du heute Teams brauchst, sollte ein Kit, das sie liefert, diese Prüfung gewinnen.
 
 ## 8. E-Mail, Sprachen und der Rest der Produktion
 
@@ -212,7 +212,7 @@ Es gibt drei Modelle, und jedes hat seinen Preis:
 
 **So prüfst du es.** Lies die Update-Anleitung des Anbieters, bevor du kaufst. Gibt es keine, frag, wie ein Kunde, der einen Ordner umbenannt hat, eine Sicherheitskorrektur übernimmt.
 
-**Wie wir es halten.** Jedes generierte Projekt hält in `saasyland.json` das Release der CLI, deine Antworten und den SHA-256 jeder geschriebenen Datei fest, sodass du ein sauberes Projekt mit denselben Antworten generieren und vergleichen kannst. Der Befehl `update`, der diesen Vergleich für dich erledigen wird, kommt noch; bis dahin vergleichst du von Hand, und die [Dokumentation der CLI](/docs/cli) sagt das auch.
+**Wie wir es halten.** Jedes generierte Projekt hält in `saasyland.json` das Release der CLI, deine Antworten und den SHA-256 jeder geschriebenen Datei fest, sodass du ein sauberes Projekt mit denselben Antworten generieren und vergleichen kannst. Der Befehl `update`, der diesen Vergleich für dich erledigen wird, ist geplant; bis dahin vergleichst du von Hand, und die [Dokumentation der CLI](/docs/cli) sagt das auch.
 
 ## 10. Die Lizenz sagt, was sie zählt
 
@@ -252,7 +252,7 @@ Die letzte Prüfung ist die, die Käufer überspringen: Was funktioniert noch, w
 
 **So prüfst du es.** Durchsuche den Code nach der Domain und den Paketnamen des Anbieters. Alles, was deine laufende App zur Laufzeit aufruft, ist eine Abhängigkeit vom Anbieter; alles in deinem Build oder deinen Werkzeugen ist eine Abhängigkeit vom Werkzeug.
 
-**Wie wir es halten.** Ein generiertes Projekt ist einfacher Code ohne Laufzeitabhängigkeit von SaaSy Land: keine Lizenzprüfung in deiner App, kein Paket von uns in deinen Abhängigkeiten. Die CLI selbst prüft deine Lizenz bei jeder Generierung online und hat keinen Offline-Modus, wie [ihre Dokumentation](/docs/cli) sagt; sobald der Code geschrieben ist, gehört er dir.
+**Wie wir es halten.** Ein generiertes Projekt ist einfacher Code, den du im Rahmen deiner Lizenz bearbeitest und deployst, ohne Abonnement und ohne Lizenzschlüssel, den deine App zur Laufzeit braucht. Die CLI selbst prüft deine Lizenz bei jeder Generierung online und hat keinen Offline-Modus, wie [ihre Dokumentation](/docs/cli) sagt; sobald der Code geschrieben ist, gehört er dir.
 
 ## Eine Bewertungstabelle zum Übernehmen
 
@@ -283,17 +283,17 @@ Hier ist dieselbe Checkliste, auf uns angewendet, Stand 4. Dezember 2026, mit de
 
 **Wo wir noch nicht bestehen:**
 
-- **Prüfung 2, für die meisten Stacks.** Die CLI generiert TanStack Start auf Cloudflare Workers. Next.js, React Router, SvelteKit, weitere Hosts und Postgres kommen noch.
-- **Prüfung 6, in generierten Projekten.** Diese Website rechnet ab, aber die CLI generiert die Abrechnung noch nicht.
-- **Prüfung 7.** Weder die Referenz-App noch generierte Projekte haben Organisationen; Mehrmandantenfähigkeit kommt noch.
-- **Prüfung 9, teilweise.** Updates sind ein Vergleich von Hand, bis der Befehl `update` kommt.
+- **Prüfung 2, für die meisten Stacks.** Die CLI generiert TanStack Start, auf Cloudflare Workers oder auf deinem eigenen Server. Next.js, React Router, SvelteKit, Vercel und Postgres sind geplant, aber noch nicht verfügbar.
+- **Prüfung 7.** Weder die Referenz-App noch generierte Projekte haben Organisationen; Mehrmandantenfähigkeit ist geplant.
+- **Prüfung 9, teilweise.** Updates sind ein Vergleich von Hand, bis es den geplanten Befehl `update` gibt.
 
 **Wo wir bestehen:**
 
 - **Prüfung 1:** Die gesamte Referenz-App ist unter der MIT-Lizenz öffentlich.
-- **Prüfung 3:** Jede Preiskarte und der Konfigurator trennen Verfügbares von dem, was noch kommt.
+- **Prüfung 3:** Jede Preiskarte und der Konfigurator trennen, was verfügbar ist, von dem, was es noch nicht ist.
 - **Prüfung 4:** eine Coverage-Schwelle von <RepositoryFact name="coverageThreshold" unit="percent" />, <RepositoryFact name="e2eSpecs" /> Browser-Suites und CI in jedem generierten Projekt.
-- **Prüfungen 5, 8, 10, 11, 13 und 14:** Berechtigungsprüfungen auf dem Server, <RepositoryFact name="languages" /> Sprachen, eine Lizenz, die Geräte zählt, eine `AGENTS.md` in jedem Projekt, kein Code für Optionen, die du nicht gewählt hast, und keine Laufzeitabhängigkeit von uns.
+- **Prüfung 6:** Abrechnung mit Polar oder Stripe in generierten Projekten: Checkout, Kundenportal, Rechnungen und Webhooks, die jede Bestellung und jedes Abonnement in deine Datenbank kopieren.
+- **Prüfungen 5, 8, 10, 11, 13 und 14:** Berechtigungsprüfungen auf dem Server, <RepositoryFact name="languages" /> Sprachen, eine Lizenz, die Geräte zählt, eine `AGENTS.md` in jedem Projekt, kein Code für Optionen, die du nicht gewählt hast, und kein Lizenzschlüssel in deiner laufenden App.
 
 Wenn die Lücken genau die Teile sind, die du diesen Monat brauchst, sollte ein Kit gewinnen, das sie liefert, und unsere Vergleiche mit [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) und [supastarter](/blog/supastarter-alternative) sagen, was jedes davon gut macht.
 
@@ -321,7 +321,7 @@ Wenn die Lücken genau die Teile sind, die du diesen Monat brauchst, sollte ein 
 
 <Callout title="Wende die Checkliste auf uns an">
 
-Lies den Quellcode der Referenz-App und wähle dann deine Optionen im [Konfigurator](/#cli): Er lässt dich nur wählen, was die CLI heute generiert. [Sieh dir an, was jedes Paket kostet](/#pricing): eine Zahlung ab <TierPrice tier="core" />, und jede Karte zeigt, was jetzt verfügbar ist und was noch kommt.
+Lies den Quellcode der Referenz-App und wähle dann deine Optionen im [Konfigurator](/#cli): Er lässt dich nur wählen, was die CLI heute generiert. [Sieh dir an, was jedes Paket kostet](/#pricing): eine Zahlung ab <TierPrice tier="core" />, und jede Karte zeigt, was jetzt verfügbar ist und was noch nicht.
 
 </Callout>
 

@@ -1,8 +1,8 @@
 ---
-title: "Alternativa a Supastarter: genera solo lo que necesitas"
-description: "Supastarter y SaaSy Land, comparados con justicia: clonar un monorepo completo y podarlo, o dar tus respuestas como flags y generar solo los módulos que elegiste."
-metaTitle: "Alternativa a Supastarter: genera lo necesario"
-metaDescription: "Supastarter y SaaSy Land, comparados con justicia: clonar un monorepo completo y podarlo, o responder con flags y generar solo los módulos que elegiste."
+title: "Alternativas a Supastarter en 2026: genera solo lo que necesitas"
+description: "Las alternativas a Supastarter que merecen una mirada, de MakerKit y TurboStarter a SaaSy Land, comparadas con justicia: clonar un monorepo completo y podarlo, o generar solo los módulos que elegiste."
+metaTitle: "Alternativas a Supastarter en 2026, comparadas"
+metaDescription: "Alternativas a Supastarter: MakerKit, TurboStarter, ShipFast, Open SaaS y SaaSy Land por precio, puestos, stack y pruebas, y cuándo gana Supastarter."
 excerpt: Supastarter es el competidor de pago más sólido de esta categoría y merece un análisis justo. La diferencia entre los dos productos es una única decisión arquitectónica tomada antes de tu primer commit, y decide cómo se vivirá cada actualización durante los próximos dos años.
 author: piotr-borowiecki
 date: 2026-08-15
@@ -17,6 +17,8 @@ tags:
 faq:
   - question: ¿Cuál es la mejor alternativa a Supastarter?
     answer: "Para la mayoría de las personas que evalúan Supastarter, la respuesta honesta es Supastarter. Es un producto serio y bien mantenido, con 1.520 desarrolladores detrás. Busca otra opción si te importan tres cosas concretas: un generador que escriba solo los módulos que elegiste en lugar de un clon completo que tienes que podar, un umbral de cobertura obligatorio en lugar de pruebas sin umbral, y un único precio que no se fija por puesto de desarrollador ni por framework. La CLI de SaaSy Land genera hoy proyectos a partir de las opciones que puedes elegir en su configurador, entre ellas la facturación con Polar o Stripe; Postgres, el multiinquilino y los demás frameworks están en camino."
+  - question: ¿Cómo se compara TurboStarter con Supastarter?
+    answer: "Resuelven problemas distintos. El kit Core de TurboStarter, a 249 $ en un único pago frente a un precio de catálogo de 349 $ el 4 de diciembre de 2026, reúne en una sola base de código una aplicación web en Next.js, una aplicación móvil en Expo y una extensión de navegador en WXT, con Better Auth y una API en Hono, y necesita una licencia por desarrollador. Supastarter, a 349 $ por un puesto de desarrollador, es un kit web sobre Next.js o TanStack Start con las organizaciones, las invitaciones y la facturación por puesto ya modeladas. Elige TurboStarter cuando necesites una aplicación en las tiendas; elige Supastarter cuando tus clientes sean equipos en la web."
   - question: ¿Cómo se entrega e instala Supastarter?
     answer: "Mediante una CLI que clona el repositorio. Su documentación indica npx supastarter new my-awesome-project, que clona, configura e instala, con un git clone manual como alternativa. Después, la configuración añade el repositorio de Supastarter como remoto git upstream para que las versiones futuras lleguen a tu proyecto mediante merges."
   - question: ¿Qué tiene de malo el modelo de actualización mediante git upstream?
@@ -49,11 +51,26 @@ Una comparación justa de los dos kits de inicio SaaS de React de pago, escrita 
 
 </Callout>
 
-_Última comprobación: 17 de noviembre de 2026, cuando se volvió a leer cada afirmación sobre Supastarter en su sitio, su documentación y su registro de cambios públicos, enlazados al final. Cada cifra sobre esta base de código se mide en su propio repositorio._
+_Última comprobación: 4 de diciembre de 2026, cuando se volvió a leer cada afirmación sobre Supastarter y los demás kits en sus sitios, su documentación y sus registros de cambios públicos, enlazados al final. Cada cifra sobre esta base de código se mide en su propio repositorio._
+
+## Las alternativas a Supastarter, de un vistazo
+
+La mayoría de las búsquedas de una alternativa a Supastarter acaban en uno de cinco kits. Aquí están en los términos con los que vende Supastarter, precio y puestos, tal como los mostraba el sitio de cada uno el 4 de diciembre de 2026, con el caso en el que cada uno lo supera.
+
+| Kit                                           | Precio, pago único                                                                     | Licencia                                                                                                   | Stack                                                                                                                              | Elígelo antes que Supastarter cuando                                                                                                                  |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Supastarter](https://supastarter.dev/)       | 349 $, 799 $ o 1.499 $                                                                 | 1, 5 o 10 desarrolladores, un framework                                                                    | Next.js o TanStack Start, Better Auth, Prisma o Drizzle                                                                            | Es el punto de referencia de esta tabla                                                                                                               |
+| [MakerKit](https://makerkit.dev/)             | 349 $ o 649 $ a precio de catálogo, ambos con descuento de lanzamiento                 | 1 o 5 desarrolladores                                                                                      | Next.js 16 o TanStack Start, con Supabase, Drizzle o Prisma                                                                        | Quieres un kit nativo de Supabase, o la documentación y el soporte propios de MakerKit                                                                |
+| [TurboStarter](https://www.turbostarter.dev/) | 249 $ por el kit Core, 349 $ a precio de catálogo                                      | Una licencia por desarrollador                                                                             | Una aplicación web en Next.js, una aplicación móvil en Expo y una extensión de navegador en WXT, con Better Auth y una API en Hono | Necesitas una aplicación para iOS y Android o una extensión de navegador desde la misma base de código                                                |
+| [ShipFast](https://shipfa.st/)                | 199 $ o 249 $                                                                          | Proyectos ilimitados                                                                                       | Next.js, MongoDB o Supabase, NextAuth, Stripe o Lemon Squeezy                                                                      | Vendes a particulares y quieres lanzar esta semana por menos dinero                                                                                   |
+| [Open SaaS](https://opensaas.sh/)             | Gratis                                                                                 | MIT                                                                                                        | Wasp, sobre React, Node.js y Prisma; Stripe, Polar o Lemon Squeezy                                                                 | El presupuesto es cero y te sientes cómodo con el framework Wasp                                                                                      |
+| SaaSy Land                                    | <TierPrice tier="core" />, <TierPrice tier="complete" /> o <TierPrice tier="agency" /> | Sin precio por plaza; cada clave funciona en hasta <ActivationLimit tier="agency" /> dispositivos a la vez | Una CLI que escribe TanStack Start con React, Better Auth, Drizzle o Prisma, Polar o Stripe                                        | Quieres solo los módulos que elegiste, un umbral de cobertura del <RepositoryFact name="coverageThreshold" /> % y un precio que no se fija por puesto |
+
+Las [alternativas a ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers) y [Open SaaS](/blog/saasy-land-vs-open-saas) tienen cada una su propia comparación, y [los mejores kits de inicio para TanStack Start](/blog/best-tanstack-start-saas-starter-kits) compara seis kits del framework que añadió Supastarter. El resto de este artículo es la versión larga de la última fila.
 
 ## Empecemos por la parte que no es una crítica
 
-Si Supastarter está en tu lista de candidatos, tienes criterio. Es el competidor de pago más serio de esta categoría y no se parece en nada a las plantillas de fin de semana que dominan los resultados de búsqueda. **1.520 desarrolladores** lo han comprado, según su página de inicio. Lleva años bien mantenido. Su autor es un ingeniero y no un marketero, y se nota en el código y en la documentación.
+Si Supastarter está en tu lista de candidatos, tienes criterio. Es el competidor de pago más serio de esta categoría y no se parece en nada a las plantillas de fin de semana que dominan los resultados de búsqueda. **1.523 desarrolladores** lo han comprado, según su página de inicio el 4 de diciembre de 2026. Lleva años bien mantenido. Su autor es un ingeniero y no un marketero, y se nota en el código y en la documentación.
 
 Cuatro cosas que hace y que la mayor parte de la categoría no hace en absoluto:
 
@@ -67,7 +84,7 @@ Cuatro cosas que hace y que la mayor parte de la categoría no hace en absoluto:
 
 Quien te diga que Supastarter es código de fin de semana inflado no lo ha leído. El resto de este artículo es una comparación entre dos opciones creíbles, no un ataque.
 
-## De un vistazo
+## Supastarter frente a SaaSy Land, de un vistazo
 
 Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia en tus dispositivos (`activate`, `whoami`, `deactivate`), y `init` escribe tu proyecto a partir de las opciones que puedes elegir en el [configurador](/#cli): React con TanStack Start en Cloudflare Workers o en tu propio servidor con Docker, SQLite mediante Drizzle o Prisma ORM, Better Auth o sin inicio de sesión, y Polar, Stripe o sin facturación. La columna de SaaSy Land indica qué opciones escribe hoy y cuáles están en camino.
 
@@ -76,7 +93,7 @@ Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia e
 | Entrega                | La CLI clona el monorepo completo y tú podas                         | La CLI genera solo los módulos que selecciones                                                                                                                                                                                                                                 |
 | Forma del proyecto     | Cuatro aplicaciones en la versión de Next.js                         | Un monolito, o una aplicación web y una API de Hono en un mismo workspace de Bun; los microservicios están en camino                                                                                                                                                           |
 | Actualizaciones        | `git remote add upstream` y merge                                    | En camino: un diff frente a los módulos que generaste                                                                                                                                                                                                                          |
-| Framework              | Next.js, Nuxt o TanStack Start, uno por licencia                     | Primero TanStack Start con React; Next.js y React Router con React, Analog y Angular SSR con Angular, Nuxt con Vue, SvelteKit con Svelte, y SolidStart y TanStack Start con Solid están en camino                                                                              |
+| Framework              | Next.js o TanStack Start, uno por licencia                           | Primero TanStack Start con React; Next.js y React Router con React, Analog y Angular SSR con Angular, Nuxt con Vue, SvelteKit con Svelte, y SolidStart y TanStack Start con Solid están en camino                                                                              |
 | Entorno de ejecución   | Node                                                                 | Primero Node; Bun y Deno están en camino                                                                                                                                                                                                                                       |
 | Base de datos          | Postgres por defecto, mediante Prisma o Drizzle                      | SQLite en Cloudflare D1 o en un archivo, con Drizzle o Prisma; Postgres en Neon, Supabase o tu propio servidor, y Turso, están en camino                                                                                                                                       |
 | Autenticación          | Better Auth: contraseñas, passkeys, enlace mágico, 2FA, OAuth, roles | Better Auth en tu repositorio, 2FA, OAuth, roles, sesiones que puedes leer                                                                                                                                                                                                     |
@@ -189,7 +206,7 @@ Esto importa más cada mes, por una razón que no tiene nada que ver con los des
 
 ## Lo que cuesta realmente cada producto
 
-Los planes de Supastarter son Solo a **349 $** por un puesto de desarrollador, Startup a **799 $** por hasta cinco puestos con una llamada de consultoría y soporte prioritario, y Agency a **1.499 $** por hasta diez puestos, preparado para marca blanca, con un canal privado de Discord. Cada licencia cubre la versión de un solo framework: Next.js, Nuxt o TanStack Start.
+Los planes de Supastarter son Solo a **349 $** por un puesto de desarrollador, Startup a **799 $** por hasta cinco puestos con una llamada de consultoría y soporte prioritario, y Agency a **1.499 $** por hasta diez puestos, preparado para marca blanca, con un canal privado de Discord. Cada licencia cubre la versión de un solo framework: Next.js o TanStack Start, los dos que vendía su página de precios el 4 de diciembre de 2026.
 
 SaaSy Land Core cuesta **<TierPrice tier="core" />**, Complete **<TierPrice tier="complete" />** y Agency **<TierPrice tier="agency" />**. Cada uno es una licencia comercial de la CLI de pago único, y la CLI escribe el código fuente editable de la aplicación en tu propio repositorio. Core y Complete cubren los productos propios del comprador; Agency también cubre proyectos de clientes. Ninguno se cobra por desarrollador: las únicas plazas serán las plazas de equipo en el curso, en reactprojects.com y en angularprojects.com que añade Agency, y todavía están en camino. Lo que sí cuenta cada clave son dispositivos: funciona en <ActivationLimit tier="core" /> dispositivos a la vez con Core, en <ActivationLimit tier="complete" /> con Complete y en <ActivationLimit tier="agency" /> con Agency, y un dispositivo liberado en la página de la licencia deja su activación libre para otro.
 
@@ -209,7 +226,7 @@ Pero si lo que quieres es código fuente, el número de puestos es una decisión
 
 ## Quién debería comprar Supastarter
 
-Compra Supastarter si quieres un monorepo de cuatro aplicaciones listo para usar y lo construirías de todos modos. Si necesitas específicamente Creem o Dodo Payments, porque casi nadie más los admite. Si valoras más una implementación de referencia completa que puedes leer y podar por tu cuenta que un generador que decide por ti. Si una llamada de sesenta minutos con el autor vale para ti varios cientos de dólares, como claramente ocurre con algunos compradores. Si usas Prisma con Postgres y piensas seguir con él. Si construyes con Vue, porque Supastarter tiene una versión de Nuxt y la CLI de SaaSy Land solo escribe React.
+Compra Supastarter si quieres un monorepo de cuatro aplicaciones listo para usar y lo construirías de todos modos. Si necesitas específicamente Creem o Dodo Payments, porque casi nadie más los admite. Si valoras más una implementación de referencia completa que puedes leer y podar por tu cuenta que un generador que decide por ti. Si una llamada de sesenta minutos con el autor vale para ti varios cientos de dólares, como claramente ocurre con algunos compradores. Si usas Prisma con Postgres y piensas seguir con él. Si construyes con Vue: Supastarter sigue documentando una versión de Nuxt, aunque su página de precios solo vendía Next.js y TanStack Start el 4 de diciembre de 2026, así que pregunta antes de comprar, y la CLI de SaaSy Land solo escribe React.
 
 Es un buen producto con clientes reales y no te dejará en mal lugar.
 
@@ -223,8 +240,12 @@ Y compra esto si pasas buena parte del día trabajando con agentes de programaci
 
 <Cards>
 
-<Card title="La alternativa a ShipFast" href="/blog/shipfast-alternative-for-engineers">
+<Card title="Las mejores alternativas a ShipFast" href="/blog/shipfast-alternative-for-engineers">
   El otro extremo del mercado: lo que te cuestan en la hora <RepositoryFact name="headStartHours" /> las 22 horas ahorradas.
+</Card>
+
+<Card title="La alternativa a MakerKit para ingenieros" href="/blog/makerkit-alternative-for-engineers">
+  El kit más equiparable, mantenido a tiempo completo, con equipos y facturación por puesto.
 </Card>
 
 <Card title="Better-T-Stack frente a un kit de inicio de pago" href="/blog/better-t-stack-vs-saas-starter-kit">
@@ -258,7 +279,8 @@ La [documentación](/docs) es pública, el [configurador](/#cli) funciona en dir
 - [Documentación de instalación de Supastarter](https://supastarter.dev/docs/nextjs/setup), para el comando de la CLI y el modelo de actualización mediante git upstream
 - [Preguntas frecuentes de Supastarter](https://supastarter.dev/faq), para la versión de un solo framework por licencia
 - [Registro de cambios de Supastarter](https://supastarter.dev/changelog), para las comprobaciones que se ejecutan en las pull requests
+- [Precios de MakerKit](https://makerkit.dev/pricing), [precios de TurboStarter](https://www.turbostarter.dev/pricing), [ShipFast](https://shipfa.st/) y [Open SaaS](https://opensaas.sh/), para los precios, las licencias y los stacks de los demás kits
 - [Documentación de SaaSy Land](/docs) y el [configurador](/#cli), para la lista de módulos y las preguntas de generación
 - El `vite.config.ts` de este repositorio, para los umbrales de cobertura y las opciones de lint citados más arriba
 
-_Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. Las cifras de Supastarter se tomaron de sus páginas públicas el 17 de noviembre de 2026 y pueden haber cambiado desde entonces; los enlaces llevan a la fuente y no a una captura de pantalla. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._
+_Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. Las cifras de Supastarter y de los demás kits se tomaron de sus páginas públicas el 4 de diciembre de 2026 y pueden haber cambiado desde entonces; los enlaces llevan a la fuente y no a una captura de pantalla. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

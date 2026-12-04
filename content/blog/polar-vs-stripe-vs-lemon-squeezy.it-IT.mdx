@@ -1,8 +1,8 @@
 ---
-title: "Polar vs Stripe vs Lemon Squeezy per un SaaS indipendente nel 2026"
-description: "Merchant of Record o processore di pagamento? Polar, Stripe e Lemon Squeezy a confronto su IVA, rimborsi, commissioni, chiavi di licenza e versamenti, ora che Lemon Squeezy chiude."
-metaTitle: "Polar vs Stripe vs Lemon Squeezy nel 2026"
-metaDescription: "Merchant of Record o processore di pagamento? Polar, Stripe e Lemon Squeezy a confronto su IVA, rimborsi, commissioni, chiavi di licenza e versamenti."
+title: "Polar vs Stripe vs Lemon Squeezy vs Creem per un SaaS indipendente nel 2026"
+description: "Merchant of Record o processore di pagamento? Polar, Stripe, Lemon Squeezy e Creem a confronto su IVA, rimborsi, commissioni, chiavi di licenza e versamenti, ora che Lemon Squeezy chiude."
+metaTitle: "Polar vs Stripe vs Creem vs Lemon Squeezy 2026"
+metaDescription: "Merchant of Record o processore? Polar, Stripe, Creem e Lemon Squeezy: IVA, commissioni, chiavi di licenza e versamenti, ora che Lemon Squeezy chiude."
 excerpt: "Questa scelta si riduce quasi tutta a una domanda: chi vende il tuo software al tuo cliente? Rispondi a questa, e il resto ne discende: le dichiarazioni IVA, i rimborsi, le commissioni e le chiavi di licenza. L’avviso di chiusura di Lemon Squeezy del 16 novembre 2026 rende la risposta più urgente."
 author: piotr-borowiecki
 date: 2026-11-17
@@ -37,14 +37,25 @@ faq:
       pagamenti il 31 marzo 2027. Consiglia Stripe Managed Payments, il Merchant of Record che il suo
       team ha costruito in Stripe, se la tua attività ha sede in un paese supportato. Polar è l’altro
       Merchant of Record pensato per gli sviluppatori, con chiavi di licenza, un portale clienti e una
-      piattaforma open source; è quello che usa saasyland.com. Controlla prima le chiavi di licenza e
-      gli abbonamenti, perché sono la parte più difficile da trasferire.
+      piattaforma open source; è quello che usa saasyland.com. Creem, un Merchant of Record al 3,9% + 40¢
+      per transazione, è il terzo da confrontare. Controlla prima le chiavi di licenza e gli
+      abbonamenti, perché sono la parte più difficile da trasferire.
+  - question: Polar o Creem, qual è il migliore per un SaaS indipendente?
+    answer: >-
+      Sono entrambi Merchant of Record senza canone mensile nei piani di base. Al 4 dicembre 2026
+      Creem applicava il 3,9% + 40¢ per transazione e non indicava commissioni per le carte
+      internazionali, mentre il piano gratuito Starter di Polar applicava il 5% + 50¢, più l’1,5% per
+      le carte emesse fuori dagli Stati Uniti, quindi una vendita da $100 pagata con una carta europea
+      costa $4,30 con Creem e $7,00 con Polar Starter. Creem effettua i versamenti il 1° e il 15 di
+      ogni mese e supporta la ripartizione dei ricavi; Polar effettua i versamenti quando lo chiedi tu
+      e limita il numero di dispositivi su cui si attiva una chiave di licenza. Scegli in base alle
+      funzionalità che ti servono, poi in base alla commissione.
   - question: Paddle è una buona alternativa a Lemon Squeezy?
     answer: >-
       Anche Paddle è un Merchant of Record: il suo prezzo a consumo è del 5% + 50¢ per ogni
       transazione di checkout, e si occupa per te di riscuotere l’imposta, tenere traccia delle
       scadenze e presentare le dichiarazioni delle imposte sulle vendite. Merita un posto nella rosa
-      dei candidati accanto a Polar e Stripe Managed Payments; questo confronto tratta i tre fornitori
+      dei candidati accanto a Polar e Stripe Managed Payments; questo confronto tratta i fornitori
       del titolo.
   - question: Stripe si occupa dell’IVA per me?
     answer: >-
@@ -57,7 +68,8 @@ faq:
   - question: Quali fornitori di pagamento emettono chiavi di licenza?
     answer: >-
       Polar e Lemon Squeezy emettono una chiave di licenza per ogni acquisto, con limiti di
-      attivazione e un’API per attivare e convalidare le chiavi. Stripe non ha chiavi di licenza; i
+      attivazione e un’API per attivare e convalidare le chiavi, e la documentazione di Creem elenca
+      le chiavi di licenza tra le sue funzionalità principali. Stripe non ha chiavi di licenza; i
       suoi Entitlements concedono e revocano l’accesso alle funzionalità, e l’emissione delle chiavi
       dovresti costruirla tu. La CLI di SaaSy Land attiva i dispositivi tramite le chiavi di licenza
       di Polar, {coreMachines, number} contemporaneamente con Core, {completeMachines, number} con
@@ -102,7 +114,7 @@ Un confronto tra Polar, Stripe e Lemon Squeezy per un SaaS indipendente, scritto
 1. La domanda che decide quasi tutta la scelta: Merchant of Record o processore di pagamento.
 2. Chi gestisce IVA e imposte sulle vendite, fatture, rimborsi e storni con ciascun fornitore.
 3. Commissioni, versamenti, chiavi di licenza, portali clienti e webhook, dalle pagine dei fornitori stessi.
-4. La chiusura di Lemon Squeezy, annunciata il 16 novembre 2026, e dove possono andare i suoi venditori.
+4. La chiusura di Lemon Squeezy, annunciata il 16 novembre 2026, dove possono andare i suoi venditori, e il confronto tra Polar e Creem.
 5. Perché saasyland.com usa Polar, e quando Stripe è la scelta migliore.
 
 </Callout>
@@ -113,7 +125,7 @@ Questo articolo spiega come funzionano un Merchant of Record, l’IVA e le impos
 
 </Callout>
 
-_Ultima verifica: 17 novembre 2026. Ogni commissione e funzionalità di Polar, Stripe e Lemon Squeezy riportata qui sotto è stata letta quel giorno sulla pagina dei prezzi, nella documentazione o nelle condizioni del fornitore stesso, e le fonti sono linkate in fondo. I prezzi cambiano, quindi controlla i link prima di registrarti. Ogni prezzo e limite di SaaSy Land in questa pagina è letto direttamente dal codice del sito._
+_Ultima verifica: 17 novembre 2026. Ogni commissione e funzionalità di Polar, Stripe e Lemon Squeezy riportata qui sotto è stata letta quel giorno sulla pagina dei prezzi, nella documentazione o nelle condizioni del fornitore stesso, e le commissioni di Polar e ogni dato di Creem sono stati letti il 4 dicembre 2026; le fonti sono linkate in fondo. I prezzi cambiano, quindi controlla i link prima di registrarti. Ogni prezzo e limite di SaaSy Land in questa pagina è letto direttamente dal codice del sito._
 
 ## La domanda che decide quasi tutto: chi vende il tuo software?
 
@@ -197,9 +209,25 @@ Se oggi vendi su Lemon Squeezy:
 
 1. **Parti dalle chiavi di licenza e dagli abbonamenti.** La cronologia dei pagamenti si può esportare; sono le chiavi attive che il tuo software convalida e i rinnovi che non devono saltare a mettere in difficoltà i clienti.
 2. **Verifica l’idoneità prima di fare piani su Managed Payments.** Supporta attività con sede in un elenco di paesi che comprende tutti i 27 paesi dell’UE e il Regno Unito, e solo prodotti digitali, venduti tramite Stripe Checkout o Payment Links.
-3. **Valuta Polar se le chiavi di licenza contano per te.** Tra i Merchant of Record che accettano ancora nuovi venditori, Polar è quello con le chiavi di licenza integrate.
+3. **Valuta Polar e Creem se le chiavi di licenza contano per te.** Managed Payments non ne ha; Polar ha chiavi di licenza integrate con limiti di attivazione, e Creem elenca le chiavi di licenza tra le sue funzionalità.
 
-Per un nuovo prodotto, Lemon Squeezy non è più un’opzione, e questo trasforma il confronto a tre in un confronto a due: un Merchant of Record (Polar o Stripe Managed Payments) o un processore (Stripe).
+Per un nuovo prodotto, Lemon Squeezy non è più un’opzione, e questo riduce il confronto a una scelta tra due strade: un Merchant of Record (Polar, Creem o Stripe Managed Payments) o un processore (Stripe).
+
+## Polar vs Creem
+
+Creem è l’altro Merchant of Record che gli sviluppatori indipendenti confrontano con Polar. Ecco i due fianco a fianco, come li descrivevano le loro pagine il 4 dicembre 2026:
+
+| Domanda                              | Polar                                                                    | Creem                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Chi vende all’acquirente             | Polar, come rivenditore                                                  | Creem, come Merchant of Record                                                   |
+| Commissione                          | 5% + 50¢ con il piano gratuito Starter; 3,8% + 40¢ con Pro a $20 al mese | 3,9% + 40¢, senza canone mensile                                                 |
+| Carte emesse fuori dagli Stati Uniti | 1,5% in più con ogni piano                                               | Nessuna commissione sulle carte internazionali, secondo la sua pagina dei prezzi |
+| Imposte                              | Se ne assume la responsabilità e si occupa di dichiarazioni e versamenti | Riscuote e versa IVA, GST e imposte sulle vendite in più di 50 paesi             |
+| Versamenti                           | Prelievi che avvii tu                                                    | Il 1° e il 15 di ogni mese, su un conto bancario o un wallet USDC                |
+| Chiavi di licenza                    | Integrate, con limiti di attivazione                                     | Elencate tra le sue funzionalità principali                                      |
+| Inoltre                              | Portale clienti, plugin Better Auth, piattaforma open source             | Portale clienti, ripartizione dei ricavi e programmi di affiliazione             |
+
+Sul prezzo, fuori dagli Stati Uniti Creem costa meno per vendita: una vendita da $100 pagata con una carta europea costa $4,30 di commissioni con Creem, contro $7,00 con Polar Starter e $5,70 con Polar Pro, prima delle commissioni sui versamenti e sulla conversione di valuta. Scegli Creem quando quel margine conta più di tutto o quando dividi i ricavi con cofondatori e affiliati. Scegli Polar quando ti servono chiavi di licenza che limitano le attivazioni per dispositivo, o quando vuoi che Better Auth conosca i tuoi clienti; sono questi due motivi a far sì che saasyland.com usi Polar.
 
 ## Perché saasyland.com usa Polar
 
@@ -245,6 +273,10 @@ La CLI di SaaSy Land genera progetti dalle opzioni che puoi scegliere nel [confi
   Due starter kit React a pagamento messi a confronto sulla decisione che si prende prima del primo comando.
 </Card>
 
+<Card title="Better Auth vs Clerk vs Auth.js" href="/blog/better-auth-vs-clerk-vs-authjs">
+  Quanto costa su larga scala ciascuna opzione di autenticazione, chi detiene la tua tabella degli utenti e come migrare da Clerk.
+</Card>
+
 </Cards>
 
 ## Domande frequenti
@@ -263,8 +295,9 @@ La CLI di SaaSy Land genera progetti dalle opzioni che puoi scegliere nel [confi
 - [Prezzi di Lemon Squeezy](https://www.lemonsqueezy.com/pricing), [commissioni](https://docs.lemonsqueezy.com/help/getting-started/fees), [chiavi di licenza](https://docs.lemonsqueezy.com/help/licensing/generating-license-keys), [portale clienti](https://docs.lemonsqueezy.com/help/online-store/customer-portal) e [webhook](https://docs.lemonsqueezy.com/help/webhooks)
 - [Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy), l’annuncio di chiusura del 16 novembre 2026
 - [Prezzi di Paddle](https://www.paddle.com/pricing), per la commissione di Paddle e la gestione delle imposte
+- [Prezzi di Creem](https://www.creem.io/pricing) e [documentazione di Creem](https://docs.creem.io/llms.txt), per la commissione di Creem, la copertura fiscale, i versamenti, le chiavi di licenza e la ripartizione dei ricavi
 - [La tua Europa: IVA transfrontaliera](https://europa.eu/youreurope/business/taxation/vat/cross-border-vat/index_en.htm) e lo [sportello unico IVA dell’UE](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/declare-and-pay-oss_en), per il luogo in cui sono tassati i servizi digitali e la soglia di 10.000 euro
 - [South Dakota v. Wayfair, Inc. (2018)](https://www.supremecourt.gov/opinions/17pdf/17-494_j4el.pdf), per l’imposta sulle vendite statunitense senza presenza fisica
 - [Polar su GitHub](https://github.com/polarsource/polar), per la licenza della piattaforma
 
-_Scritto da Piotr J. Borowiecki, che sviluppa SaaSy Land. I dati di Polar, Stripe e Lemon Squeezy sono stati letti dalle loro pagine pubbliche il 17 novembre 2026 e potrebbero essere cambiati da allora; i link portano alla fonte e non a uno screenshot. Questo articolo non è una consulenza legale o fiscale; se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._
+_Scritto da Piotr J. Borowiecki, che sviluppa SaaSy Land. I dati di Polar, Stripe e Lemon Squeezy sono stati letti dalle loro pagine pubbliche il 17 novembre 2026, e le commissioni di Polar e i dati di Creem il 4 dicembre 2026, e potrebbero essere cambiati da allora; i link portano alla fonte e non a uno screenshot. Questo articolo non è una consulenza legale o fiscale; se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._

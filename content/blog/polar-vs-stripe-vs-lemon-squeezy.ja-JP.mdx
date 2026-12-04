@@ -1,8 +1,8 @@
 ---
-title: "Polar vs Stripe vs Lemon Squeezy：2026年の個人開発SaaSのための比較"
-description: "Merchant of Record か、決済プロセッサーか。Lemon Squeezy のサービス終了が決まったいま、Polar、Stripe、Lemon Squeezy を VAT、返金、手数料、ライセンスキー、売上の受け取りで比較します。"
-metaTitle: "Polar vs Stripe vs Lemon Squeezy：2026年の比較"
-metaDescription: "Merchant of Record か、決済プロセッサーか。Polar、Stripe、Lemon Squeezy を VAT、返金、手数料、ライセンスキー、売上の受け取りで比較します。"
+title: "Polar vs Stripe vs Lemon Squeezy vs Creem：2026年の個人開発SaaSのための比較"
+description: "Merchant of Record か、決済プロセッサーか。Lemon Squeezy のサービス終了が決まったいま、Polar、Stripe、Lemon Squeezy、Creem を VAT、返金、手数料、ライセンスキー、売上の受け取りで比較します。"
+metaTitle: "Polar vs Stripe vs Creem vs Lemon Squeezy 2026年"
+metaDescription: "Merchant of Record か、決済プロセッサーか。Polar、Stripe、Creem、そして終了する Lemon Squeezy を、VAT、手数料、ライセンスキー、売上の受け取りで比較します。"
 excerpt: "この選択のほとんどは、1 つの問いに集約されます。あなたのソフトウェアを顧客に販売するのは誰か、という問いです。その答えが決まれば、VAT の申告、返金、手数料、ライセンスキーもおのずと決まります。2026年11月16日に Lemon Squeezy がサービス終了を告知したことで、この問いへの答えはいっそう急を要するものになりました。"
 author: piotr-borowiecki
 date: 2026-11-17
@@ -22,16 +22,19 @@ faq:
       取引ごとの手数料で見れば、安くありません。Polar の無料の Starter プランは 5% + 50¢ で、米国外で発行されたカードにはさらに 1.5% がかかり、有料プランでは月額料金と引き換えに料率が下がります。Stripe のカード手数料はアカウントの国によって異なり、たとえばアイルランドのアカウントで標準的な EEA のカードなら 1.5% + €0.25 です。ただし、税務登録している地域の取引には Stripe Tax が 0.5% を、サブスクリプションには Billing が 0.7% を上乗せし、税務登録と申告は引き続きあなたの仕事です。表面上の料率ではなく、販売にかかる総コストで比較してください。
   - question: 2026年に Lemon Squeezy の代わりとして最適なのは何ですか？
     answer: >-
-      Lemon Squeezy は 2026年11月16日に新規登録を締め切り、2027年3月31日に決済処理を停止します。同社は、事業が対応国にある場合、自社のチームが Stripe で構築した Merchant of Record である Stripe Managed Payments を推奨しています。もう 1 つの開発者向けの Merchant of Record が Polar で、ライセンスキー、カスタマーポータル、オープンソースのプラットフォームを備えており、saasyland.com も Polar を使っています。最も移行が難しいのはライセンスキーとサブスクリプションなので、まずそれらを確認してください。
+      Lemon Squeezy は 2026年11月16日に新規登録を締め切り、2027年3月31日に決済処理を停止します。同社は、事業が対応国にある場合、自社のチームが Stripe で構築した Merchant of Record である Stripe Managed Payments を推奨しています。もう 1 つの開発者向けの Merchant of Record が Polar で、ライセンスキー、カスタマーポータル、オープンソースのプラットフォームを備えており、saasyland.com も Polar を使っています。取引ごとに 3.9% + 40¢ の Merchant of Record である Creem も、比較すべき 3 つ目の候補です。最も移行が難しいのはライセンスキーとサブスクリプションなので、まずそれらを確認してください。
+  - question: Polar と Creem、個人開発の SaaS にはどちらが良いですか？
+    answer: >-
+      どちらも、エントリープランに月額料金のない Merchant of Record です。2026年12月4日時点で、Creem は取引ごとに 3.9% + 40¢ を請求し、海外カードの手数料は記載していませんでした。一方、Polar の無料の Starter プランは 5% + 50¢ で、米国外で発行されたカードにはさらに 1.5% がかかるため、ヨーロッパのカードによる $100 の販売にかかる手数料は、Creem で $4.30、Polar Starter で $7.00 です。Creem は毎月 1 日と 15 日に売上を支払い、収益分配に対応しています。Polar はあなたが求めたときに支払い、1 つのライセンスキーを有効化できる端末の数に上限を設けられます。まず必要な機能で選び、そのうえで手数料で選んでください。
   - question: Paddle は Lemon Squeezy の代わりとして良い選択肢ですか？
     answer: >-
-      Paddle も Merchant of Record です。従量課金の料金は決済 1 件ごとに 5% + 50¢ で、税金を徴収し、申告期限を管理し、売上税の申告を代わりに行います。Polar や Stripe Managed Payments と並んで候補に入れるべきサービスですが、この比較ではタイトルにある 3 つのサービスを扱っています。
+      Paddle も Merchant of Record です。従量課金の料金は決済 1 件ごとに 5% + 50¢ で、税金を徴収し、申告期限を管理し、売上税の申告を代わりに行います。Polar や Stripe Managed Payments と並んで候補に入れるべきサービスですが、この比較ではタイトルにあるサービスを扱っています。
   - question: Stripe は VAT を代わりに処理してくれますか？
     answer: >-
       Stripe Payments では販売者はあなたなので、各販売の税金はあなたが負います。Stripe Tax は税額を計算して徴収し、登録が必要になる基準額を追跡し、登録と申告を支援します。料金はノーコードプランで、税務登録している地域の取引ごとに 0.5% です。Stripe に販売者となって税金を引き受けてもらいたいなら、それは Stripe Managed Payments で、決済手数料に加えて 3.5% がかかり、対象はデジタル製品と条件を満たす事業者です。
   - question: ライセンスキーを発行できる決済サービスはどれですか？
     answer: >-
-      Polar と Lemon Squeezy は購入ごとにライセンスキーを発行し、有効化数の上限と、キーを有効化・検証する API を備えています。Stripe にはライセンスキーがありません。Stripe の Entitlements は機能へのアクセスを付与・取り消すもので、キーの発行は自分で構築することになります。SaaSy Land の CLI は Polar のライセンスキーで端末を有効化し、同時に有効化できるのは Core で {coreMachines, number} 台、Complete で {completeMachines, number} 台、Agency で {agencyMachines, number} 台です。
+      Polar と Lemon Squeezy は購入ごとにライセンスキーを発行し、有効化数の上限と、キーを有効化・検証する API を備えています。Creem のドキュメントも、ライセンスキーを中核機能の 1 つに挙げています。Stripe にはライセンスキーがありません。Stripe の Entitlements は機能へのアクセスを付与・取り消すもので、キーの発行は自分で構築することになります。SaaSy Land の CLI は Polar のライセンスキーで端末を有効化し、同時に有効化できるのは Core で {coreMachines, number} 台、Complete で {completeMachines, number} 台、Agency で {agencyMachines, number} 台です。
   - question: Merchant of Record は、私に確認せずに顧客へ返金できますか？
     answer: >-
       はい、規約に定められた範囲内で可能です。Polar はチャージバックを防ぐため、返金不可のポリシーのもとでも、購入から 60 日以内の注文を独自の判断で返金することがあります。Stripe Managed Payments も、一定の場合には 60 日以内に返金できます。いずれにせよ守るつもりの返金ポリシーを書いておけば、顧客の前で Merchant of Record とあなたの意見が食い違うことはありません。
@@ -53,7 +56,7 @@ faq:
 1. 選択の大部分を決める問い：Merchant of Record か、決済プロセッサーか。
 2. 各サービスで、VAT と売上税、請求書、返金、チャージバックを誰が扱うのか。
 3. 手数料、売上の受け取り、ライセンスキー、カスタマーポータル、Webhook（各サービス自身のページに基づく）。
-4. 2026年11月16日に発表された Lemon Squeezy のサービス終了と、その販売者の移行先。
+4. 2026年11月16日に発表された Lemon Squeezy のサービス終了と、その販売者の移行先、そして Polar と Creem の比較。
 5. saasyland.com が Polar で動いている理由と、Stripe のほうが良い選択になる場合。
 
 </Callout>
@@ -64,7 +67,7 @@ faq:
 
 </Callout>
 
-_最終確認日：2026年11月17日。以下に記載した Polar、Stripe、Lemon Squeezy の手数料と機能はすべて、同日に各サービス自身の料金ページ、ドキュメント、規約で確認したもので、出典は末尾にリンクしています。料金は変わるため、登録する前にリンク先を確認してください。このページに記載している SaaSy Land の価格と上限はすべて、サイトのコードから出力しています。_
+_最終確認日：2026年11月17日。以下に記載した Polar、Stripe、Lemon Squeezy の手数料と機能はすべて、同日に各サービス自身の料金ページ、ドキュメント、規約で確認したもので、Polar の手数料と Creem のすべての数値は 2026年12月4日に確認しました。出典は末尾にリンクしています。料金は変わるため、登録する前にリンク先を確認してください。このページに記載している SaaSy Land の価格と上限はすべて、サイトのコードから出力しています。_
 
 ## 選択の大部分を決める問い：あなたのソフトウェアを販売するのは誰か
 
@@ -148,9 +151,25 @@ Merchant of Record を使う場合、各販売の税金を負うのは販売者�
 
 1. **ライセンスキーとサブスクリプションから始めてください。** 支払い履歴はエクスポートできます。顧客にとって問題になるのは、ソフトウェアが検証している有効なキーと、途切れてはならない更新です。
 2. **Managed Payments を前提に計画する前に、利用条件を確認してください。** 対応しているのは、EU 27 か国すべてと英国を含む国のリストに拠点を置く事業者で、Stripe Checkout または Payment Links で販売するデジタル製品に限られます。
-3. **ライセンスキーが重要なら、Polar も比較してください。** 新しい販売者をまだ受け入れている Merchant of Record のうち、ライセンスキーを標準で備えているのは Polar です。
+3. **ライセンスキーが重要なら、Polar と Creem を比較してください。** Managed Payments にはライセンスキーがありません。Polar は有効化数の上限付きのライセンスキーを標準で備えており、Creem もライセンスキーを機能の 1 つに挙げています。
 
-新しい製品にとって、Lemon Squeezy はもはや選択肢ではありません。そのため、この三者比較は二者択一になります。Merchant of Record（Polar または Stripe Managed Payments）か、決済プロセッサー（Stripe）かです。
+新しい製品にとって、Lemon Squeezy はもはや選択肢ではありません。そのため、この比較は二者択一になります。Merchant of Record（Polar、Creem、または Stripe Managed Payments）か、決済プロセッサー（Stripe）かです。
+
+## Polar vs Creem
+
+Creem は、個人開発者が Polar と比べるもう 1 つの Merchant of Record です。2026年12月4日時点で各社のページに記載されていた内容を並べると、次のとおりです。
+
+| 項目                     | Polar                                                                        | Creem                                                  |
+| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 購入者に販売するのは誰か | 再販売者としての Polar                                                       | Merchant of Record としての Creem                      |
+| 手数料                   | 無料の Starter プランで 5% + 50¢、月額 $20 の Pro で 3.8% + 40¢              | 3.9% + 40¢、月額料金なし                               |
+| 米国外で発行されたカード | どのプランでも 1.5% を加算                                                   | 料金ページによれば、海外カードの手数料なし             |
+| 税金                     | 納税義務を引き受け、申告と納付を行う                                         | 50 か国以上で VAT、GST、売上税を徴収して納付           |
+| 売上の受け取り           | あなたが開始する出金                                                         | 毎月 1 日と 15 日に、銀行口座または USDC ウォレットへ  |
+| ライセンスキー           | 標準搭載、有効化数の上限あり                                                 | 中核機能の 1 つとして記載                              |
+| その他                   | カスタマーポータル、Better Auth プラグイン、オープンソースのプラットフォーム | カスタマーポータル、収益分配、アフィリエイトプログラム |
+
+価格の面では、米国外への販売 1 件あたりのコストは Creem のほうが低くなります。ヨーロッパのカードによる $100 の販売にかかる手数料は、出金と通貨換算の手数料を除いて、Creem で $4.30、Polar Starter で $7.00、Polar Pro で $5.70 です。その差額が何より重要な場合や、共同創業者やアフィリエイトと収益を分け合う場合は、Creem を選んでください。端末ごとに有効化数を制限できるライセンスキーが必要な場合や、Better Auth が顧客を把握できるようにしたい場合は、Polar を選んでください。saasyland.com が Polar で動いているのは、まさにこの 2 つの理由からです。
 
 ## saasyland.com が Polar で動いている理由
 
@@ -196,6 +215,10 @@ SaaSy Land の CLI は[コンフィギュレーター](/#cli)で選択できる�
   2 つの有料 React スターターキットを、最初のコマンドを入力する前に下す決定で比較します。
 </Card>
 
+<Card title="Better Auth、Clerk、Auth.js の比較" href="/blog/better-auth-vs-clerk-vs-authjs">
+  それぞれの認証が大規模になったときにいくらかかるか、ユーザーテーブルを持つのは誰か、そして Clerk から移行する方法。
+</Card>
+
 </Cards>
 
 ## よくある質問
@@ -214,8 +237,9 @@ SaaSy Land の CLI は[コンフィギュレーター](/#cli)で選択できる�
 - Lemon Squeezy の[料金](https://www.lemonsqueezy.com/pricing)、[手数料](https://docs.lemonsqueezy.com/help/getting-started/fees)、[ライセンスキー](https://docs.lemonsqueezy.com/help/licensing/generating-license-keys)、[カスタマーポータル](https://docs.lemonsqueezy.com/help/online-store/customer-portal)、[Webhook](https://docs.lemonsqueezy.com/help/webhooks)
 - [Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy)：2026年11月16日のサービス終了の告知
 - [Paddle の料金](https://www.paddle.com/pricing)：Paddle の手数料と税金の扱い
+- [Creem の料金](https://www.creem.io/pricing)と [Creem のドキュメント](https://docs.creem.io/llms.txt)：Creem の手数料、税金の対応範囲、売上の受け取り、ライセンスキー、収益分配
 - [Your Europe：国境を越えた VAT](https://europa.eu/youreurope/business/taxation/vat/cross-border-vat/index_en.htm) と [EU VAT ワンストップショップ](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/declare-and-pay-oss_en)：デジタルサービスの課税地と 10,000 ユーロのしきい値
 - [South Dakota v. Wayfair, Inc.（2018年）](https://www.supremecourt.gov/opinions/17pdf/17-494_j4el.pdf)：物理的な拠点を持たない販売者に対する米国の売上税
 - [GitHub の Polar](https://github.com/polarsource/polar)：プラットフォームのライセンス
 
-_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Polar、Stripe、Lemon Squeezy の数値は 2026年11月17日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。この記事は法律や税務の助言ではありません。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Polar、Stripe、Lemon Squeezy の数値は 2026年11月17日に、Polar の手数料と Creem の数値は 2026年12月4日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。この記事は法律や税務の助言ではありません。古くなっている情報や誤りがあればお知らせください。修正します。_

@@ -1,8 +1,8 @@
 ---
 title: "Better Auth vs Clerk vs Auth.js en 2026 : la taxe d’authentification, la dépendance au fournisseur et ce qui vous appartient"
-description: "Better Auth, Clerk et Auth.js comparés pour un SaaS sur le prix à grande échelle, la propriété et l’export des données, l’auto-hébergement, les organisations, l’authentification à deux facteurs et les passkeys, avec les tarifs actuels de Clerk et les cas où l’authentification hébergée vaut son prix."
+description: "Better Auth, Clerk et Auth.js comparés pour un SaaS sur le prix à grande échelle, la propriété et l’export des données, l’auto-hébergement, les organisations, l’authentification à deux facteurs et les passkeys, avec les tarifs actuels de Clerk, la marche à suivre pour migrer de Clerk vers Better Auth et les cas où l’authentification hébergée vaut son prix."
 metaTitle: "Better Auth vs Clerk vs Auth.js en 2026"
-metaDescription: "Better Auth, Clerk et Auth.js comparés pour un SaaS : prix à grande échelle, propriété des données, auto-hébergement, organisations, 2FA et passkeys."
+metaDescription: "Better Auth vs Clerk vs Auth.js pour un SaaS : prix à grande échelle, propriété des données, organisations, passkeys, et comment migrer depuis Clerk."
 excerpt: "L’authentification hébergée est gratuite jusqu’à ce que votre produit décolle. Clerk vous accorde désormais 50 000 utilisateurs retenus mensuels avant de facturer par utilisateur, Auth.js est maintenu par l’équipe de Better Auth, et Better Auth a son propre produit payant. Voici ce que chacun coûte à grande échelle, qui détient votre table des utilisateurs, et quand Clerk reste le bon choix."
 author: piotr-borowiecki
 date: 2026-11-20
@@ -51,6 +51,17 @@ faq:
       secours. Clerk hache les mots de passe avec bcrypt : la bibliothèque vers laquelle vous migrez
       doit donc vérifier les hachages bcrypt ; le guide de migration depuis Clerk de Better Auth
       montre comment.
+  - question: Comment migrer de Clerk vers Better Auth ?
+    answer: >-
+      Exportez vos utilisateurs depuis le tableau de bord de Clerk, le seul export qui inclut les
+      empreintes des mots de passe et les secrets TOTP, puis lancez un script qui crée chaque
+      utilisateur dans Better Auth avec le même identifiant, un compte à mot de passe, ses comptes
+      OAuth liés et un enregistrement d’authentification à deux facteurs, comme le montre le guide de
+      migration depuis Clerk de Better Auth. Configurez Better Auth pour qu’il vérifie les hachages
+      bcrypt, afin que les anciens mots de passe continuent de fonctionner, remplacez les composants
+      et le middleware de Clerk, et retirez Clerk en dernier. Toutes les sessions actives prennent
+      fin : les utilisateurs se reconnectent donc une fois, de nouveaux codes de secours sont émis, et
+      les organisations demandent des étapes à part.
   - question: Lesquels prennent en charge les passkeys et l’authentification à deux facteurs ?
     answer: >-
       Clerk inclut l’authentification multifacteur et les passkeys dans ses formules Pro et
@@ -93,14 +104,14 @@ faq:
 Une comparaison de Better Auth, Clerk et Auth.js pour quiconque choisit l’authentification d’un SaaS. Elle couvre :
 
 1. La taxe d’authentification : ce que coûte chaque option à 10 000, 100 000 et 1 000 000 d’utilisateurs.
-2. Qui détient votre table des utilisateurs, et ce que vous pouvez emporter en partant.
+2. Qui détient votre table des utilisateurs, ce que vous pouvez emporter en partant, et comment migrer de Clerk vers Better Auth, étape par étape.
 3. L’auto-hébergement, la résidence des données et les environnements où chacun tourne, Cloudflare Workers compris.
 4. Les organisations, l’authentification à deux facteurs et les passkeys.
 5. L’état d’Auth.js en 2026, les cas où Clerk est le meilleur choix, et pourquoi saasyland.com utilise Better Auth.
 
 </Callout>
 
-_Dernière vérification le 20 novembre 2026. Chaque prix, chaque limite et chaque fonctionnalité de Clerk, Better Auth et Auth.js cités ci-dessous ont été relevés ce jour-là sur la page tarifaire, la documentation, le changelog ou la page consacrée à la sécurité du fournisseur lui-même, ou sur le registre npm, et les sources sont liées en bas de page. Chaque chiffre concernant SaaSy Land est affiché à partir de son code. Nous utilisons Better Auth et vendons un produit construit dessus : lisez donc les arguments en faveur de Clerk ci-dessous avec autant d’attention que les nôtres._
+_Dernière vérification le 20 novembre 2026. Chaque prix, chaque limite et chaque fonctionnalité de Clerk, Better Auth et Auth.js cités ci-dessous ont été relevés ce jour-là sur la page tarifaire, la documentation, le changelog ou la page consacrée à la sécurité du fournisseur lui-même, ou sur le registre npm, et les sources sont liées en bas de page ; les prix de Clerk, les versions publiées sur npm et le guide de migration depuis Clerk de Better Auth ont été relus le 4 décembre 2026. Chaque chiffre concernant SaaSy Land est affiché à partir de son code. Nous utilisons Better Auth et vendons un produit construit dessus : lisez donc les arguments en faveur de Clerk ci-dessous avec autant d’attention que les nôtres._
 
 ## En bref
 
@@ -156,6 +167,46 @@ Better Auth vend aussi **Better Auth Infrastructure**, un service géré de tabl
 Clerk hache les mots de passe avec bcrypt. Le guide de migration depuis Clerk de Better Auth note que Better Auth utilise scrypt par défaut : les utilisateurs migrés ne peuvent donc se connecter avec leur ancien mot de passe qu’une fois Better Auth configuré pour vérifier les hachages bcrypt.
 
 **Avec Better Auth ou Auth.js, c’est vous qui la détenez.** Les tables des utilisateurs, des sessions, des comptes et des vérifications se trouvent dans votre propre base de données, via des adaptateurs pour Drizzle, Prisma, Kysely, MongoDB et d’autres, et vous les sauvegardez, les interrogez et les joignez à vos propres tables comme n’importe quelles autres données. La dépendance passe d’un fournisseur à une bibliothèque : vous dépendez de son schéma et de son API, mais vous pouvez lire son code source et le forker, et Better Auth publie un guide de migration depuis Auth.js.
+
+## Migrer de Clerk vers Better Auth
+
+Quitter Clerk, c’est à la fois une migration de données et une modification du code, et le guide de migration depuis Clerk de Better Auth couvre les deux. Le 4 décembre 2026, ses étapes étaient les suivantes :
+
+<Steps>
+
+<Step>
+
+**Installez Better Auth à côté de Clerk.** Connectez-le à votre base de données, activez l’e-mail et le mot de passe, ajoutez les fournisseurs sociaux que vous aviez dans Clerk, ainsi que les plugins sur lesquels comptent vos utilisateurs, comme `twoFactor`, `admin`, `phoneNumber` et `username`. Laissez Clerk tourner jusqu’à la fin de la migration, comme le conseille aussi le guide.
+
+</Step>
+
+<Step>
+
+**Gardez les anciens mots de passe valides.** Clerk hache les mots de passe avec bcrypt et Better Auth utilise scrypt par défaut : donnez donc à l’option `password` de Better Auth des fonctions `hash` et `verify` qui utilisent bcrypt. Sans elles, chaque utilisateur migré devrait réinitialiser son mot de passe.
+
+</Step>
+
+<Step>
+
+**Exportez depuis le tableau de bord de Clerk.** C’est le seul export qui inclut les empreintes des mots de passe et les secrets TOTP, et il se télécharge sous forme de fichier CSV. Aucun export n’inclut les codes de secours : le script du guide en émet donc de nouveaux.
+
+</Step>
+
+<Step>
+
+**Lancez le script de migration.** Le script du guide lit le CSV, récupère auprès de l’API de Clerk les comptes OAuth, l’image et le statut de bannissement de chaque utilisateur, puis crée l’utilisateur avec le même identifiant, un compte à mot de passe à partir de l’empreinte exportée, un compte lié pour chaque fournisseur OAuth et un enregistrement d’authentification à deux facteurs. Comme les identifiants sont conservés, les clés étrangères de vos propres tables pointent toujours vers les bons utilisateurs. Lancez-le d’abord sur une base de données de développement.
+
+</Step>
+
+<Step>
+
+**Changez le code.** Remplacez les composants de Clerk par vos propres écrans qui appellent le client Better Auth, le middleware de Clerk par une vérification de session, et supprimez les paquets Clerk une fois que tout fonctionne.
+
+</Step>
+
+</Steps>
+
+Le guide vous laisse deux points à régler. Il ne couvre pas les organisations : il indique que le plugin d’organisation devrait rendre la migration possible moyennant des étapes supplémentaires, si bien qu’un produit B2B doit planifier cette partie lui-même. Et toutes les sessions actives prennent fin, donc chaque utilisateur se reconnecte une fois ; prévenez-les avant la bascule. Pour migrer depuis Auth.js, Better Auth publie un guide distinct, lié ci-dessous.
 
 ## Auto-hébergement et environnements d’exécution
 
@@ -272,4 +323,4 @@ Chaque ligne de la configuration Better Auth de saasyland.com est publique, et l
 - npm : les entrées du registre pour [better-auth](https://registry.npmjs.org/better-auth), [next-auth](https://registry.npmjs.org/next-auth) et [@clerk/tanstack-react-start](https://registry.npmjs.org/@clerk/tanstack-react-start)
 - SaaSy Land : les pages [Authentification](/docs/features/authentication), [Authentification à deux facteurs](/docs/features/two-factor), [Sessions](/docs/features/sessions) et [Organisations](/docs/features/organizations), et `src/integrations/better-auth/auth.server.ts` dans ce dépôt
 
-_Écrit par Piotr J. Borowiecki, qui construit SaaSy Land sur Better Auth. Les prix et les fonctionnalités de Clerk, Better Auth et Auth.js ont été relevés sur leurs pages publiques le 20 novembre 2026 et peuvent avoir changé depuis ; les liens mènent à la source plutôt qu’à une capture d’écran. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._
+_Écrit par Piotr J. Borowiecki, qui construit SaaSy Land sur Better Auth. Les prix et les fonctionnalités de Clerk, Better Auth et Auth.js ont été relevés sur leurs pages publiques le 20 novembre 2026, puis les prix de Clerk et le guide de migration le 4 décembre 2026, et peuvent avoir changé depuis ; les liens mènent à la source plutôt qu’à une capture d’écran. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._

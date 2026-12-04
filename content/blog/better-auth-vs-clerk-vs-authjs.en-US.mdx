@@ -1,8 +1,8 @@
 ---
 title: "Better Auth vs Clerk vs Auth.js in 2026: The Auth Tax, Lock-in and What You Own"
-description: "Better Auth, Clerk and Auth.js compared for a SaaS on price at scale, data ownership and export, self-hosting, organizations, two-factor and passkeys, with Clerk’s current pricing and the cases where hosted auth is worth paying for."
+description: "Better Auth, Clerk and Auth.js compared for a SaaS on price at scale, data ownership and export, self-hosting, organizations, two-factor and passkeys, with Clerk’s current pricing, how to migrate from Clerk to Better Auth and the cases where hosted auth is worth paying for."
 metaTitle: "Better Auth vs Clerk vs Auth.js in 2026"
-metaDescription: "Better Auth, Clerk and Auth.js compared for a SaaS: price at scale, who holds your user data, self-hosting, organizations, two-factor and passkeys."
+metaDescription: "Better Auth vs Clerk vs Auth.js for a SaaS: price at scale, who holds your user data, organizations, passkeys, and how to migrate from Clerk."
 excerpt: "Hosted auth is free until your product works. Clerk now gives you 50,000 monthly retained users before it charges per user, Auth.js is maintained by the Better Auth team, and Better Auth has a paid product of its own. Here is what each one costs at scale, who holds your user table, and when Clerk is still the right call."
 author: piotr-borowiecki
 date: 2026-11-20
@@ -45,6 +45,14 @@ faq:
       secrets, while the CLI and Backend API exports cannot include password digests. No export
       includes backup codes. Clerk hashes passwords with bcrypt, so the library you move to must
       verify bcrypt hashes; Better Auth’s Clerk migration guide shows how.
+  - question: How do I migrate from Clerk to Better Auth?
+    answer: >-
+      Export your users from the Clerk Dashboard, the only export with password digests and TOTP
+      secrets, then run a script that creates each user in Better Auth with the same ID, a password
+      account, linked OAuth accounts and a two-factor record, as Better Auth’s Clerk migration guide
+      shows. Configure Better Auth to verify bcrypt hashes so old passwords keep working, replace
+      Clerk’s components and middleware, and remove Clerk last. Every active session ends, so users
+      sign in once more, backup codes are issued anew, and organizations need steps of their own.
   - question: Which supports passkeys and two-factor authentication?
     answer: >-
       Clerk includes multi-factor authentication and passkeys on its Pro and Business plans, not on
@@ -83,14 +91,14 @@ faq:
 A comparison of Better Auth, Clerk and Auth.js for anyone choosing authentication for a SaaS. It covers:
 
 1. The auth tax: what each option costs at 10,000, 100,000 and 1,000,000 users.
-2. Who holds your user table, and what you can take with you when you leave.
+2. Who holds your user table, what you can take with you when you leave, and how to migrate from Clerk to Better Auth, step by step.
 3. Self-hosting, data residency and where each one runs, Cloudflare Workers included.
 4. Organizations, two-factor authentication and passkeys.
 5. The state of Auth.js in 2026, where Clerk is the better choice, and why saasyland.com runs Better Auth.
 
 </Callout>
 
-_Last checked 20 November 2026. Every price, limit and feature of Clerk, Better Auth and Auth.js below was read on the vendor’s own pricing page, documentation, changelog, security page or the npm registry that day, and the sources are linked at the bottom. Every figure about SaaSy Land is printed from its code. We use Better Auth and sell a product built on it, so read Clerk’s case below as carefully as ours._
+_Last checked 20 November 2026. Every price, limit and feature of Clerk, Better Auth and Auth.js below was read on the vendor’s own pricing page, documentation, changelog, security page or the npm registry that day, and the sources are linked at the bottom; Clerk’s prices, the npm releases and Better Auth’s Clerk migration guide were read again on 4 December 2026. Every figure about SaaSy Land is printed from its code. We use Better Auth and sell a product built on it, so read Clerk’s case below as carefully as ours._
 
 ## The short answer
 
@@ -146,6 +154,46 @@ Better Auth also sells **Better Auth Infrastructure**, a managed dashboard, audi
 Clerk hashes passwords with bcrypt. Better Auth’s Clerk migration guide notes that Better Auth uses scrypt by default, so migrated users can sign in with their old passwords only once you configure Better Auth to verify bcrypt hashes.
 
 **With Better Auth or Auth.js, you hold it.** The users, sessions, accounts and verification tables sit in your own database, through adapters for Drizzle, Prisma, Kysely, MongoDB and others, and you back them up, query them and join them to your own tables like any other data. The lock-in moves from a vendor to a library: you depend on its schema and its API, but you can read its source and fork it, and Better Auth publishes a migration guide from Auth.js.
+
+## Migrating from Clerk to Better Auth
+
+Leaving Clerk is a data migration and a code change, and Better Auth’s Clerk migration guide covers both. On 4 December 2026 its steps were these:
+
+<Steps>
+
+<Step>
+
+**Install Better Auth beside Clerk.** Connect it to your database, turn on email and password, add the social providers you had in Clerk, and add the plugins your users rely on, such as `twoFactor`, `admin`, `phoneNumber` and `username`. Keep Clerk running until the move is finished, as the guide also advises.
+
+</Step>
+
+<Step>
+
+**Keep the old passwords working.** Clerk hashes passwords with bcrypt and Better Auth uses scrypt by default, so give Better Auth’s `password` option `hash` and `verify` functions that use bcrypt. Without them, every migrated user would have to reset their password.
+
+</Step>
+
+<Step>
+
+**Export from the Clerk Dashboard.** It is the only export with password digests and TOTP secrets, and it downloads as a CSV file. No export includes backup codes, so the guide’s script issues new ones.
+
+</Step>
+
+<Step>
+
+**Run the migration script.** The guide’s script reads the CSV, fetches each user’s OAuth accounts, image and ban status from Clerk’s API, and creates the user with the same ID, a password account from the exported digest, a linked account for each OAuth provider and a two-factor record. Keeping the IDs means the foreign keys in your own tables still point at the right users. Run it against a development database first.
+
+</Step>
+
+<Step>
+
+**Swap the code.** Replace Clerk’s components with your own screens that call the Better Auth client, replace Clerk’s middleware with a session check, and remove the Clerk packages once everything works.
+
+</Step>
+
+</Steps>
+
+The guide leaves two things to you. It does not cover organizations: it says the organization plugin should make the move possible with extra steps, so a B2B product plans that part itself. And every active session ends, so every user signs in once more; tell them before the switch. Moving from Auth.js instead, Better Auth publishes a separate guide, linked below.
 
 ## Self-hosting and where it runs
 
@@ -261,4 +309,4 @@ Every line of saasyland.com’s Better Auth setup is public, and the [Better Aut
 - npm: the registry entries for [better-auth](https://registry.npmjs.org/better-auth), [next-auth](https://registry.npmjs.org/next-auth) and [@clerk/tanstack-react-start](https://registry.npmjs.org/@clerk/tanstack-react-start)
 - SaaSy Land: the [Authentication](/docs/features/authentication), [Two-factor authentication](/docs/features/two-factor), [Sessions](/docs/features/sessions) and [Organizations](/docs/features/organizations) pages, and `src/integrations/better-auth/auth.server.ts` in this repository
 
-_Written by Piotr J. Borowiecki, who builds SaaSy Land on Better Auth. The prices and features of Clerk, Better Auth and Auth.js were read from their public pages on 20 November 2026 and may have changed since; the links go to the source rather than to a screenshot. If anything here is out of date or wrong, tell me and I will correct it._
+_Written by Piotr J. Borowiecki, who builds SaaSy Land on Better Auth. The prices and features of Clerk, Better Auth and Auth.js were read from their public pages on 20 November 2026, and Clerk’s prices and the migration guide again on 4 December 2026, and may have changed since; the links go to the source rather than to a screenshot. If anything here is out of date or wrong, tell me and I will correct it._

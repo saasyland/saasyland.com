@@ -1,0 +1,389 @@
+---
+title: "i18n en TanStack Start: rutas por idioma, use-intl y SEO"
+description: "Cómo internacionalizar TanStack Start: URL por idioma con rewrites del router, mensajes por ruta, zonas horarias, hreflang y traducciones comprobadas en CI."
+metaTitle: "i18n en TanStack Start: rutas, use-intl y SEO"
+metaDescription: "Internacionaliza TanStack Start: URL por idioma con rewrites, mensajes de use-intl por ruta, zonas horarias, hreflang y traducciones comprobadas en CI."
+excerpt: "TanStack Start no incluye ninguna capa de i18n, así que cada aplicación monta la suya con las primitivas del router y una biblioteca de mensajes. Esta guía muestra una configuración de producción que sirve nueve idiomas: el esquema de URL y por qué el locale por defecto no lleva prefijo, rewrites del router en lugar de un parámetro de locale en cada ruta, mensajes cargados por ruta y enviados con el HTML, fechas y zonas horarias sin discrepancias de hidratación, hreflang y el sitemap, y las comprobaciones de CI que fallan cuando falta una traducción."
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/tanstack-start-i18n.webp
+imageAlt: "Un cuadrado cian a la izquierda se une con tres líneas a un bloque de nueve cuadrados blancos, en tres filas de tres, a la derecha."
+tags:
+  - tanstack-start
+  - architecture
+  - saas
+faq:
+  - question: ¿TanStack Start tiene i18n integrado?
+    answer: >-
+      No. TanStack Router aporta las primitivas de enrutamiento, los parámetros de ruta opcionales y
+      la reescritura de URL, y su guía dice que el router funciona con cualquier biblioteca de i18n.
+      Tú añades una biblioteca de mensajes como use-intl, Paraglide, i18next o Lingui, y decides cómo
+      llega el locale a la URL, al renderizado en el servidor y al HTML.
+  - question: ¿Qué biblioteca de i18n debería usar con TanStack Start?
+    answer: >-
+      La guía de TanStack dedica el ejemplo más detallado a Paraglide, que compila los mensajes en
+      funciones durante la compilación. use-intl funciona bien si quieres mensajes ICU cargados en
+      tiempo de ejecución por ruta, sin un paso de compilación; es la que usa saasyland.com. i18next
+      y Lingui también son opciones. Elige según el formato de los mensajes, cómo se cargan y cuánta
+      seguridad de tipos quieres para las claves.
+  - question: ¿Cómo añado un prefijo de locale a las rutas de TanStack Router?
+    answer: >-
+      O empiezas las rutas con un parámetro de locale opcional, de modo que una misma ruta coincida
+      con la URL sin prefijo y con la URL con prefijo, o dejas las rutas sin locale y le das al router un rewrite cuya entrada quita el prefijo de la
+      URL del navegador y cuya salida lo vuelve a añadir. El rewrite deja intactos todos los
+      archivos de ruta y todos los Link.
+  - question: ¿Debería llevar prefijo en la URL el locale por defecto?
+    answer: >-
+      Las dos opciones funcionan si cada locale tiene una única URL canónica. Dejar el locale por
+      defecto sin prefijo mantiene estables las URL existentes cuando añades idiomas. Elijas lo que
+      elijas, redirige las demás variantes, como un prefijo solo de idioma o el prefijo del locale
+      por defecto, a la URL canónica con una redirección permanente.
+  - question: ¿Debería redirigir a los visitantes según el idioma del navegador?
+    answer: >-
+      Google lo desaconseja: recomienda una URL distinta para cada versión de idioma y pide evitar
+      redirigir automáticamente a los usuarios de una versión de idioma a otra. Googlebot suele
+      rastrear desde Estados Unidos sin cabecera Accept-Language, así que puede que nunca vea las
+      demás versiones. Ofrece en su lugar un selector de idioma.
+  - question: ¿Cómo añado etiquetas hreflang en TanStack Start?
+    answer: >-
+      Devuelve etiquetas link desde el head de cada ruta: un enlace canónico a la propia URL de la
+      página, un enlace alternate por cada locale y un alternate x-default. Google exige que cada
+      versión de idioma se incluya a sí misma y a todas las demás con URL completas. Pon los mismos
+      alternates en el sitemap.
+  - question: ¿Cómo evito discrepancias de hidratación con las fechas en una aplicación multilingüe?
+    answer: >-
+      Formatea las fechas con una zona horaria explícita que compartan el servidor y el navegador,
+      como la zona horaria guardada del usuario con sesión iniciada o UTC, en lugar de la zona por
+      defecto del navegador. Pásala al proveedor de i18n para que la usen todos los formateadores, y
+      formatea las fechas de calendario en UTC.
+  - question: ¿Cómo mantengo completas las traducciones a medida que crece la aplicación?
+    answer: >-
+      Haz que la CI falle con los problemas que a la gente se le olvidan: una clave que falta en un
+      locale, una clave usada en el código que no existe, una clave que ya nada renderiza, una
+      sintaxis ICU rota y páginas de documentación cuyas traducciones se han alejado del original.
+      Revisa el texto en sí con una guía de estilo y un glosario por idioma.
+---
+
+<Callout title="Sobre este artículo">
+
+Una guía para internacionalizar una aplicación de TanStack Start para producción, escrita desde saasyland.com, que sirve <RepositoryFact name="languages" /> idiomas desde una sola aplicación de TanStack Start en Cloudflare Workers. Cubre:
+
+1. Lo que te da TanStack Start y cómo elegir una biblioteca de mensajes.
+2. El esquema de URL, y los rewrites del router en lugar de un parámetro de locale en cada ruta.
+3. Cómo resolver el locale en el servidor, y el atributo `lang`.
+4. Cómo cargar los mensajes por ruta y enviarlos con el HTML.
+5. Fechas, números y zonas horarias sin discrepancias de hidratación.
+6. Los enlaces y los correos, hreflang y el sitemap.
+7. Las comprobaciones de CI que mantienen completas las traducciones, y cómo conseguir que suenen nativas.
+
+</Callout>
+
+_Última comprobación: 4 de diciembre de 2026. Lo que recomiendan TanStack Router y Google sale de su documentación, leída ese día y enlazada al final. Cada bloque de código cuyo título es una ruta es un extracto de ese archivo en el repositorio público de saasyland.com, con TanStack Start y use-intl; la misma estructura sirve con otra biblioteca de mensajes._
+
+## En resumen
+
+TanStack Start no tiene una capa de i18n propia, así que tienes que construirla con cuatro piezas. **URL:** da a cada locale su propia URL, con el locale por defecto sin prefijo y cada uno de los demás bajo su etiqueta completa (`/pl-PL/docs`), y redirige cualquier otra variante a esa URL canónica. **Enrutamiento:** deja tus rutas sin locale y dale al router un `rewrite` que quite el prefijo a la entrada y lo añada a la salida, para que cada `<Link>` se quede como está. **Mensajes:** divídelos en un namespace por página, carga el namespace de cada página en su loader y deja que la caché de consultas lleve los mensajes al navegador junto con el HTML. **Garantías:** pon `lang` en `<html>`, formatea las fechas en una zona horaria que compartan el servidor y el navegador, emite alternates hreflang en el head y en el sitemap, y haz que la CI falle con una clave que falta, un mensaje roto o una página sin traducir. No redirijas según el idioma del navegador: Google recomienda URL separadas y lo desaconseja.
+
+## Lo que te da TanStack Start y lo que deja en tus manos
+
+La guía de i18n de TanStack Router dice que ofrece «primitivas flexibles y muy personalizables que se pueden combinar para admitir los patrones habituales de enrutamiento de internacionalización (i18n)», y que el router no depende de ninguna biblioteca. En la práctica tienes dos herramientas de enrutamiento:
+
+- **Parámetros de ruta opcionales.** Una ruta como `/{-$locale}/about` coincide tanto con `/about` como con `/fr/about`, y el locale llega como parámetro.
+- **Reescritura de URL.** La opción `rewrite` del router transforma las URL en los dos sentidos, algo que la guía califica de «perfecto para los prefijos de locale».
+
+Todo lo demás lo eliges tú: la biblioteca de mensajes, cómo se cargan los mensajes, cómo decide el servidor el locale antes de renderizar y las etiquetas de SEO. Es más trabajo que con un framework que trae un módulo de i18n, y también es la razón por la que el resultado puede ajustarse exactamente a tu aplicación.
+
+### Cómo elegir una biblioteca de mensajes
+
+| Biblioteca | Cómo funciona                                                                             | Qué hay que sopesar                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Paraglide  | Compila los mensajes en funciones durante la compilación                                  | El ejemplo más detallado de la guía de TanStack; un paso de compilación; los mensajes sin usar desaparecen |
+| use-intl   | Mensajes ICU en JSON, cargados en tiempo de ejecución, con hooks de React y formateadores | Sin paso de compilación; tú decides cómo dividir y cargar el JSON                                          |
+| i18next    | Un gran ecosistema de plugins y backends, con su propio formato de mensajes               | Madura y flexible; ICU necesita un plugin                                                                  |
+| Lingui     | Unas macros extraen los mensajes del código; mensajes ICU compilados por locale           | Los mensajes viven junto al código; un paso de compilación para la extracción                              |
+
+saasyland.com usa use-intl. Sus mensajes son ICU sin más, que entiende cualquier traductor y cualquier herramienta de traducción, sus formateadores envuelven `Intl`, y la carga es código normal que controlas tú: encaja con un router cuyos loaders ya precargan los datos. Las funciones compiladas de Paraglide son una buena opción si prefieres llamadas a mensajes con comprobación de tipos y tree shaking antes que la carga en tiempo de ejecución. El resto de esta guía vale para las dos; solo la sección sobre la carga es específica de los mensajes en tiempo de ejecución.
+
+## Elige el esquema de URL antes que nada
+
+Las URL sobreviven a todas las demás decisiones de esta guía, porque los buscadores y los enlaces las recuerdan. La recomendación de Google es directa: Google «recomienda usar URL diferentes para cada versión de idioma de una página en lugar de usar cookies o la configuración del navegador para ajustar el idioma del contenido de la página». Así que el locale va en la URL, como prefijo, subdominio o dominio. El prefijo es lo más sencillo de mantener en un solo despliegue.
+
+Quedan dos decisiones.
+
+**Poner prefijo al locale por defecto o no.** Dejar el locale por defecto sin prefijo (`/docs` en inglés, `/pl-PL/docs` en polaco) conserva las URL que ya tienes cuando añades idiomas, y es lo que hace saasyland.com. Poner prefijo a todos los locales es más uniforme. Las dos opciones funcionan, siempre que cada página tenga exactamente una URL canónica por locale.
+
+**Etiquetas completas o códigos de idioma.** `pl-PL` deja sitio para variantes regionales como `pt-BR` junto a un futuro `pt-PT`, y coincide con lo que esperan `Intl` y hreflang. Los códigos solo de idioma son más cortos. Nosotros usamos etiquetas completas y redirigimos de forma permanente un prefijo solo de idioma (`/pl/docs`) y el prefijo del locale por defecto (`/en-US/docs`) a la URL canónica, para que los enlaces que la gente escribe o copia sigan llegando al sitio correcto.
+
+**No redirijas según el idioma del navegador.** Google aconseja: «Evita redirigir automáticamente a los usuarios de una versión de idioma de un sitio a otra versión de idioma del sitio». Y añade que «el rastreador de Googlebot suele operar desde EE. UU.» y «envía las solicitudes HTTP sin la cabecera Accept-Language», así que un sitio que elige el idioma a partir de la petición puede que nunca vea rastreadas sus demás versiones. Un selector de idioma visible es mejor para las personas y para los buscadores.
+
+## Pon el locale en la URL con un rewrite del router
+
+Puedes añadir `{-$locale}` a cada ruta, o puedes dejar las rutas como están y dejar que el router traduzca entre la URL del navegador y la URL que ven las rutas. saasyland.com hace lo segundo. El árbol de rutas se escribe sin locales, y el rewrite quita el prefijo a la entrada y añade el locale actual a la salida:
+
+```ts title="src/integrations/use-intl/i18n.utils.ts"
+export const LOCALE_REWRITE: LocationRewrite = {
+  input: ({ url }) => deLocalizeUrl(url),
+  output: ({ url }) => localizeUrl(url),
+}
+```
+
+El router lo recibe como `rewrite: LOCALE_REWRITE` en `createRouter`. Sus consecuencias son las que hacen que merezca la pena:
+
+- **Ningún archivo de ruta menciona un locale.** `/pl-PL/docs` y `/docs` coinciden con la misma ruta.
+- **Los enlaces no tienen que ocuparse del locale.** `<Link to={ROUTES.AUTH.SIGN_IN}>` recibe el prefijo del rewrite, así que una página en polaco enlaza a páginas en polaco sin pasar nada.
+- **Las URL generadas también se localizan.** `router.buildLocation` aplica el mismo rewrite, y así es como saasyland.com construye una URL de callback localizada para Better Auth.
+
+El parámetro opcional encaja mejor cuando las rutas necesitan el locale para obtener datos, por ejemplo para cargar contenido por locale en un loader, y quieres tenerlo tipado en los parámetros de la ruta. Con un rewrite, en cambio, lo lees de la URL, mediante una única función isomórfica:
+
+```ts title="src/integrations/use-intl/i18n.utils.ts"
+export const getCurrentLocale = createIsomorphicFn()
+  .server((): SupportedLocale => extractLocaleFromPath(new URL(getRequest().url).pathname) ?? I18N.DEFAULT_LOCALE)
+  .client((): SupportedLocale => extractLocaleFromPath(globalThis.location.pathname) ?? I18N.DEFAULT_LOCALE)
+```
+
+El servidor lee la URL de la petición, el navegador lee `location`, y los dos recurren al locale por defecto cuando la ruta no tiene prefijo. Hay una sola fuente de verdad, la URL, y ningún estado que mantener sincronizado.
+
+## Resuelve el locale en el servidor, antes de renderizar
+
+Las redirecciones canónicas tienen que ocurrir antes de que se renderice la página, así que van en el punto de entrada del servidor y no en una ruta. En saasyland.com, el Worker de Cloudflare llama a `resolveLocale` en cada petición de documento:
+
+```ts title="src/integrations/use-intl/i18n.middleware.ts"
+export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+  const url = new URL(request.url)
+  const { pathname } = url
+
+  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+    return {}
+  }
+
+  const canonical = canonicalizePathname(pathname)
+
+  if (canonical !== pathname) {
+    url.pathname = canonical
+
+    return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
+
+  if (urlLocale === cookieLocale) {
+    return {}
+  }
+
+  return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
+}
+```
+
+Hay tres detalles deliberados. Solo se ejecuta en las peticiones `GET` y `HEAD` de documentos, y nunca en las rutas de `/api` ni en las de las funciones de servidor, que no llevan locale. Redirige de forma permanente, para que los buscadores consoliden las variantes. Y la cookie sigue a la URL, no al revés: el Worker registra el locale de la página en la que estás, pero ningún código elige un locale a partir de la cookie, así que un enlace compartido siempre se abre en el idioma del enlace.
+
+**Pon `lang` en el documento.** La ruta raíz renderiza `<html lang={locale} dir={getLocaleDirection(locale)}>`, para que los lectores de pantalla pronuncien la página en el idioma correcto, los navegadores ofrezcan la traducción adecuada y la página esté preparada para un locale de derecha a izquierda. Es una sola línea, y es la que más a menudo se olvida.
+
+## Carga los mensajes por ruta y envíalos con el HTML
+
+Un SaaS tiene mucho texto, y enviar todos los mensajes de todas las páginas a cada visitante desperdicia bytes en todos los idiomas. saasyland.com divide los mensajes en namespaces, un archivo JSON por namespace y por locale: `messages/pl-PL/pages.admin.users.json`, `messages/de-DE/emails.verify-email.json`, `messages/ja-JP/common.json`. Los namespaces compartidos, como `common`, los mensajes de los componentes y las etiquetas de navegación, se cargan en la raíz. Cada página carga el suyo en su loader, junto a sus datos y sus metadatos:
+
+```tsx title="src/routes/admin.courses.index.tsx"
+const NAMESPACE = "pages.admin.courses"
+
+export const Route = createFileRoute("/admin/courses/")({
+  component: CoursesPage,
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
+    ])
+    return { locale, metadata }
+  },
+```
+
+Tres piezas hacen que esto funcione:
+
+- **Los mensajes son consultas.** `preloadNamespaces` mete cada namespace en la caché de TanStack Query, con el locale y el namespace como clave y sin caducar nunca. En el renderizado en el servidor, la caché viaja al navegador con el HTML, así que la primera página no necesita ninguna petición para sus mensajes. En una navegación posterior, la precarga del router obtiene el namespace de la página siguiente antes de que llegue el clic.
+- **La ruta declara lo que usa.** `staticData: { namespaces: [NAMESPACE] }` le dice al proveedor qué namespaces necesitan las rutas coincidentes.
+- **Un único proveedor los combina.** El proveedor de traducciones combina los namespaces raíz con los de cada ruta coincidente y le da a use-intl un solo árbol de mensajes:
+
+```tsx title="src/providers/translations-provider.tsx"
+export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
+  const locale = getCurrentLocale()
+  const matches = useMatches()
+  const [timeZone = I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS.map((useTimeZone) => useTimeZone())
+
+  const namespaces = useMemo(
+    () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
+    [matches],
+  )
+
+  const messages = useSuspenseQueries({
+    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
+
+  return (
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+      {children}
+    </IntlProvider>
+  )
+}
+```
+
+Los loaders de todos los archivos de mensajes salen de un único `import.meta.glob`, que solo se importa cuando una navegación necesita un namespace que todavía no está en la caché, así que el bundle no lleva ningún mensaje hasta que una página lo pide. Cada namespace de página empieza con su propio `metadata.title` y `metadata.description`, que el loader convierte en el `<title>` y la descripción traducidos de la página.
+
+En los componentes, la regla es un traductor por componente: `const t = useTranslations("pages.admin.courses")`, y después `t("title")`. Un componente que necesita dos namespaces usa su padre común. Esa regla existe tanto para las herramientas como para las personas: permite que una comprobación resuelva cada llamada a `t()` en una clave, algo de lo que depende la sección de CI de más abajo.
+
+## Fechas, números y zonas horarias
+
+`Intl` hace la parte difícil de formatear números, monedas y fechas para cada locale. Lo que no puede hacer es elegir la zona horaria, y ahí es donde fallan las aplicaciones renderizadas en el servidor: el servidor formatea una fecha en su propia zona horaria, el navegador la vuelve a formatear en la del usuario, el texto no coincide y React informa de una discrepancia de hidratación.
+
+La solución es elegir la zona horaria de forma explícita y dársela al proveedor de i18n, para que el servidor y el navegador formateen con la misma. saasyland.com guarda una zona horaria en cada cuenta, usa UTC para los visitantes sin sesión iniciada y la pasa al `IntlProvider` de use-intl con formatos con nombre:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+const FORMATS = {
+  dateTime: {
+    calendarDate: { day: "numeric", month: "short", timeZone: CALENDAR_TIMEZONE, year: "numeric" },
+    calendarMonth: { month: "short", timeZone: CALENDAR_TIMEZONE },
+    date: { day: "numeric", month: "short", year: "numeric" },
+    time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+  },
+```
+
+Las fechas de calendario, como una fecha de publicación que es el mismo día en todas partes, se formatean en UTC sea cual sea la zona del usuario, así que el 4 de diciembre nunca se convierte en el 3 de diciembre para un lector de California. Las horas de los eventos usan la zona del usuario e indican de qué zona se trata. Los componentes llaman a `format.dateTime(date, "date")` con un formato con nombre en lugar de pasar opciones, así que el mismo tipo de fecha se ve igual en todas las páginas.
+
+Detrás de esos formatos hay catálogos que todo SaaS internacional acaba necesitando: saasyland.com tiene <RepositoryFact name="timezones" /> zonas horarias, <RepositoryFact name="currencies" /> monedas y <RepositoryFact name="countries" /> países, con sus nombres traducidos a todos los idiomas, para los formularios de ajustes y de facturación.
+
+## Enlaces, correos y código fuera de los componentes
+
+Dentro de los componentes, el router se ocupa de los enlaces. Fuera de ellos no hay router, y cada sitio que construye una URL tiene que localizarla a propósito:
+
+- **Correos.** Un correo de verificación o de restablecimiento de contraseña se construye en el servidor, a menudo a partir de una petición sin prefijo de locale, como una llamada a la API de autenticación. saasyland.com lee el locale de la URL de callback del flujo, carga el namespace del correo con el mismo loader que usan las páginas y construye cada enlace del correo con `localizePathname({ locale, pathname })`.
+- **Funciones de servidor.** La URL de una función de servidor tampoco lleva locale. Una función de servidor que devuelve contenido localizado recibe el locale como entrada, validado como cualquier otra.
+- **El selector de idioma.** Renderiza un enlace normal a la misma ruta en cada locale, así que cambiar de idioma carga un documento nuevo, el renderizado en el servidor usa el nuevo locale, y la cookie y `lang` lo siguen.
+- **Contenido.** Los enlaces de MDX de la documentación y el blog pasan por `localizeHref`, que conserva una query o un fragmento tras la ruta localizada.
+
+La página [Arquitectura de la internacionalización](/docs/architecture/i18n-architecture) enumera cada uno de estos helpers, y la guía [Añadir mensajes traducidos](/docs/guides/i18n-messages) muestra cómo añadir un namespace.
+
+## SEO: hreflang, URL canónicas y el sitemap
+
+Los buscadores necesitan saber qué páginas son traducciones unas de otras. Los requisitos de Google son estrictos: «Cada versión de idioma debe incluirse a sí misma y a todas las demás versiones de idioma», «Si dos páginas no se enlazan mutuamente, las etiquetas se ignorarán» y «Las URL alternativas deben ser completas». El valor reservado `x-default` indica la página para los usuarios cuyo idioma no coincide con ninguno de los tuyos.
+
+saasyland.com construye todo esto desde una sola función, que usan el head de cada ruta y el sitemap, así que los dos nunca pueden contradecirse:
+
+```ts title="src/integrations/use-intl/i18n.paths.ts"
+export const localeLinks = ({ origin, pathname }: { origin: string; pathname: string }): LocaleLink[] => {
+  const basePath = deLocalizePathname(pathname)
+
+  return [
+    { href: `${origin}${pathname}`, rel: "canonical" },
+    ...I18N.SUPPORTED_LOCALES.map((locale) => ({
+      href: `${origin}${localizePathname({ locale, pathname: basePath })}`,
+      hrefLang: locale,
+      rel: "alternate" as const,
+    })),
+    { href: `${origin}${basePath}`, hrefLang: X_DEFAULT_HREFLANG, rel: "alternate" },
+  ]
+}
+```
+
+El enlace canónico de cada página apunta a sí misma en su propio idioma, cada locale aparece como alternate y `x-default` apunta a la URL sin prefijo. El sitemap incluye cada página una vez por locale con los mismos alternates, y su fecha de última modificación sale del último commit que cambió el código fuente de ese locale, así que una corrección de una traducción no marca todos los idiomas como cambiados. El título y la descripción traducidos de cada namespace de página completan el cuadro: un resultado en polaco muestra en el buscador un título en polaco.
+
+Las URL traducidas, como `/de-DE/preise` para `/pricing`, también son posibles con un rewrite, y la guía de TanStack muestra rutas traducidas con Paraglide. Ayudan un poco en los buscadores y obligan a mantener una correspondencia para cada ruta; nosotros dejamos las rutas en inglés.
+
+## Que las traducciones no se pudran: comprobaciones en CI
+
+Añadir un segundo idioma es la parte fácil. Mantener nueve completos mientras el producto cambia cada día es la parte difícil, y es trabajo para comprobaciones, no para la memoria. El `bun run check` de saasyland.com hace fallar la compilación con cada uno de estos casos:
+
+| Comprobación                          | Qué falla                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Paridad de claves                     | Una clave que existe en un locale y no en otro                                                          |
+| Resolución de claves por ámbito       | Una llamada a `t("key")` cuya clave no existe en el namespace para el que se creó su traductor          |
+| Claves sin usar                       | Un mensaje que ya no renderiza ningún archivo fuente                                                    |
+| Formatos de mensajes ICU              | Una sintaxis ICU rota, o una traducción cuyos argumentos o etiquetas difieren de los del inglés         |
+| Texto sin traducir                    | Un mensaje o un párrafo de la documentación que sigue en inglés                                         |
+| Forma de tratamiento                  | Un locale que se dirige al lector con una forma que no usa, como Sie en un texto en alemán              |
+| Paridad de la documentación y el blog | Una página traducida cuyos bloques de código, enlaces, componentes o filas de tabla difieren del inglés |
+| Glosarios                             | Un texto en alemán o en polaco que usa un término que su glosario prohíbe                               |
+
+Dos de ellas se amortizan enseguida. **La resolución de claves por ámbito** detecta la errata que, si no, mostraría en producción una clave sin traducir como `pages.admin.courses.actions.creat`. Funciona porque cada componente tiene un solo traductor, así que la comprobación sabe qué namespace lee cada llamada a `t()`. **Las claves sin usar** impiden que los archivos de mensajes se llenen de textos de funcionalidades que ya no existen, que los traductores seguirían traduciendo.
+
+La documentación y el blog tienen su propia comprobación de paridad, porque una página traducida a la que le falta un bloque de código, un enlace o una fila de una tabla está mal de una forma que puede que ningún lector note nunca. Cada artículo que estás leyendo existe en <RepositoryFact name="languages" /> idiomas y la ha superado.
+
+## Traduce para lectores nativos, no para la comprobación
+
+Las comprobaciones garantizan que una traducción existe; no pueden decir si se lee bien. Las traducciones correctas palabra por palabra pero fallidas como lengua son el problema de calidad más común de los productos multilingües, y la traducción automática y la traducción con IA hacen que salgan baratas.
+
+Lo que ayuda:
+
+- **Una sola forma de tratamiento por idioma,** decidida una vez: du informal en alemán, tú en español, etcétera, y una comprobación que la haga cumplir.
+- **Una guía de estilo y un glosario por idioma** para los términos que tu producto usa a diario, con los términos que nunca hay que usar. Las guías de estilo de saasyland.com para el [alemán](/docs/conventions/german-style) y el [polaco](/docs/conventions/polish-style) incluyen cada una un glosario que la CI hace cumplir.
+- **Tipografía por idioma:** espacios de no separación antes de los dos puntos en francés, el signo de porcentaje escrito como lo escribe cada locale, las comillas propias del idioma.
+- **Revisión por un lector nativo** para el texto que vende: la página de inicio, los precios y la incorporación.
+
+La página de convenciones de [traducciones](/docs/conventions/translations) recoge todas las reglas que usamos, y nuestro artículo sobre las [barreras de protección para el código escrito por IA](/blog/ai-coding-agent-guardrails) explica cómo las comprobaciones mantienen honestas las traducciones que escriben los agentes.
+
+## Lo que cuesta
+
+La internacionalización no es una tarea que se hace una vez, y conviene tener claro el coste continuo antes de comprometerse con nueve idiomas.
+
+- **Cada cambio sale en todos los idiomas.** Un botón nuevo es un mensaje nuevo en cada locale, y una página de documentación nueva es una página por locale. Las comprobaciones hacen imposible olvidarlo; no lo hacen gratis.
+- **La revisión crece con los idiomas.** Cada idioma necesita a alguien, o un proceso cuidadoso, que lo lea.
+- **Algunos diseños necesitan cuidado.** Las palabras en alemán y en polaco son largas, el japonés necesita su propia fuente y un idioma de derecha a izquierda cambia el diseño. Prueba el locale más largo con el ancho de un teléfono.
+
+A cambio, un producto que se lee con naturalidad en el idioma de sus clientes convierte mejor y se posiciona en las búsquedas en ese idioma, un mercado que la mayoría de los competidores que solo están en inglés dejan libre.
+
+## Una lista de comprobación para copiar
+
+- Da a cada locale su propia URL; deja el locale por defecto sin prefijo o pon prefijo a todos, y redirige las demás variantes de forma permanente.
+- Mantén las rutas sin locale con un `rewrite` del router, o usa `{-$locale}` si las rutas necesitan el locale como parámetro tipado.
+- Lee el locale de la URL, en el servidor y en el navegador, mediante una sola función.
+- Resuelve las redirecciones canónicas en el punto de entrada del servidor, antes de renderizar; nunca redirijas según el idioma del navegador.
+- Pon `lang` y `dir` en `<html>`.
+- Divide los mensajes por página, cárgalos en los loaders y deja que la caché de consultas los envíe con el HTML.
+- Traduce el título y la descripción de cada página.
+- Formatea las fechas con una zona horaria explícita y compartida; las fechas de calendario, en UTC.
+- Localiza a propósito los enlaces de los correos y las demás URL que construye el servidor.
+- Emite el canónico, cada alternate hreflang y `x-default`, en el head y en el sitemap, desde una sola función.
+- Haz que la CI falle con claves que faltan, sin resolver, sin usar o mal formadas, y con páginas sin traducir.
+- Mantén una guía de estilo y un glosario por idioma, y haz que lectores nativos revisen el texto que vende.
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="TanStack Start vs Next.js para un SaaS en 2026" href="/blog/tanstack-start-vs-nextjs-for-saas">
+  La decisión de framework previa a esta guía, incluido lo que un SaaS necesita y no le da ninguno de los dos frameworks.
+</Card>
+
+<Card title="Deriva de la documentación: cifras del código" href="/blog/documentation-drift-numbers-from-code">
+  Cómo la documentación en todos los idiomas imprime los valores del código en lugar de escribirlos a mano.
+</Card>
+
+<Card
+  title="Barreras de protección, no prompts: cómo mantenemos listo para producción el código escrito por IA"
+  href="/blog/ai-coding-agent-guardrails"
+>
+  Las comprobaciones que hay detrás de esta guía, y por qué una regla que un agente no puede saltarse vale más que una que se le pide.
+</Card>
+
+</Cards>
+
+<Callout title="Empieza con nueve idiomas ya configurados">
+
+La configuración de esta guía es pública en el código fuente de saasyland.com bajo la licencia MIT. La CLI de SaaSy Land escribe con ella un proyecto nuevo de TanStack Start en Cloudflare Workers: enrutamiento por locale, mensajes de use-intl por ruta, la interfaz y la documentación traducidas a <RepositoryFact name="languages" /> idiomas, hreflang y el sitemap, y las comprobaciones que hacen fallar la CI cuando falta una traducción, como código estándar en tu repositorio y sin ningún framework nuestro por debajo. Elige tus opciones en el [configurador](/#cli) y después [mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué está en camino.
+
+</Callout>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+- TanStack Router: [Internacionalización (i18n)](https://tanstack.com/router/latest/docs/guide/internationalization-i18n), consultado el 4 de diciembre de 2026
+- Google Search Central: [Gestionar sitios multirregionales y multilingües](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) e [Informar a Google sobre las versiones localizadas de tu página](https://developers.google.com/search/docs/specialty/international/localized-versions), consultados el 4 de diciembre de 2026
+- use-intl: la [documentación](https://next-intl.dev/docs/environments/core-library) y el [paquete de npm](https://www.npmjs.com/package/use-intl), 4.15.1 el 4 de diciembre de 2026
+- SaaSy Land: las páginas [Arquitectura de la internacionalización](/docs/architecture/i18n-architecture), [use-intl](/docs/integrations/use-intl), [Añadir mensajes traducidos](/docs/guides/i18n-messages), [Internacionalización e idiomas](/docs/features/internationalization) y [Traducciones y contenido](/docs/conventions/translations), y los archivos citados más arriba en [el repositorio público](https://github.com/saasyland/saasyland.com)
+
+_Escrito por Piotr J. Borowiecki, que gestiona saasyland.com en nueve idiomas. TanStack Router y Google cambian sus recomendaciones de vez en cuando; los enlaces llevan a la fuente. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

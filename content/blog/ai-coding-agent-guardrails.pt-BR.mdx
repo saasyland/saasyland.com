@@ -269,7 +269,7 @@ Corrigir quatro bugs teria deixado o quinto para o próximo agente. O pull reque
 
 ### Exemplo prático: um achado de auditoria vira uma verificação de conteúdo
 
-As verificações não servem só para código. O nosso site, a documentação e o blog existem em <RepositoryFact name="languages" /> idiomas, e a tradução é exatamente o tipo de trabalho que os agentes fazem rápido e um pouco errado.
+As verificações não servem só para código. O nosso site, a documentação e o blog existem em <RepositoryFact name="languages" /> idiomas, e a tradução é exatamente o tipo de trabalho que os agentes fazem rápido e um pouco errado. O nosso [guia de i18n no TanStack Start](/blog/tanstack-start-i18n) descreve a configuração que essas verificações protegem.
 
 Uma auditoria de consistência em 15 de novembro encontrou caminhos de arquivo e comandos traduzidos dentro da lista de evidências da página inicial: `bun run テスト` em japonês, `src/intégrations/` em francês e `copertura/copertura-riepilogo.json` em italiano. A causa era haver código dentro de texto traduzível. O pull request #169 passou os caminhos e os comandos para valores que o código fornece e fez a verificação de conteúdo falhar em qualquer tradução que adicione, omita ou altere um trecho de código inline, um componente, um link ou uma linha de tabela em relação à página em inglês. Um tradutor, humano ou agente, não consegue mais traduzir um comando, porque a verificação compara cada trecho de código byte a byte.
 

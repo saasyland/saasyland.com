@@ -215,7 +215,7 @@ Isso vale para além dos estilos. O mesmo argumento favorece testes e tipos colo
 
 Traduções são o arquétipo da falha silenciosa. Um agente adiciona um recurso, escreve as strings em inglês, e os outros idiomas agora estão com chaves faltando. Nada quebra. Os testes passam. O bug chega exatamente aos clientes que não conseguem relatá-lo com clareza.
 
-A solução não é uma biblioteca melhor, e sim fazer `bun run check:i18n` derrubar a CI quando falta uma chave. Qualquer parte do seu sistema com esse formato (presente em um lugar, silenciosamente ausente em outro) precisa do mesmo tratamento e, até tê-lo, fica invisível para o seu agente e para você.
+A solução não é uma biblioteca melhor, e sim fazer `bun run check:i18n` derrubar a CI quando falta uma chave. Qualquer parte do seu sistema com esse formato (presente em um lugar, silenciosamente ausente em outro) precisa do mesmo tratamento e, até tê-lo, fica invisível para o seu agente e para você. O nosso [guia de i18n no TanStack Start](/blog/tanstack-start-i18n) lista todas as verificações de tradução que rodamos, com o roteamento e o carregamento que elas protegem.
 
 ### Pagamentos e e-mail: Polar, Resend
 

@@ -215,7 +215,7 @@ Das gilt über das Styling hinaus. Dasselbe Argument spricht für Tests und Type
 
 Übersetzungen sind der Prototyp des stillen Fehlers. Ein Agent fügt ein Feature hinzu, schreibt englische Strings, und in den anderen Sprachen fehlen nun Schlüssel. Nichts stürzt ab. Die Tests laufen durch. Der Fehler erreicht genau die Kunden, die ihn nicht klar melden können.
 
-Die Lösung ist keine bessere Bibliothek, sondern dass `bun run check:i18n` die CI bei einem fehlenden Schlüssel scheitern lässt. Jeder Teil deines Systems mit dieser Form (an einer Stelle vorhanden, an einer anderen still abwesend) braucht dieselbe Behandlung, und solange er keine hat, ist er für deinen Agenten und für dich unsichtbar.
+Die Lösung ist keine bessere Bibliothek, sondern dass `bun run check:i18n` die CI bei einem fehlenden Schlüssel scheitern lässt. Jeder Teil deines Systems mit dieser Form (an einer Stelle vorhanden, an einer anderen still abwesend) braucht dieselbe Behandlung, und solange er keine hat, ist er für deinen Agenten und für dich unsichtbar. Unser [Leitfaden zu i18n mit TanStack Start](/blog/tanstack-start-i18n) führt jede Übersetzungsprüfung auf, die wir ausführen, samt dem Routing und dem Laden, die sie absichern.
 
 ### Zahlungen und E-Mail: Polar, Resend
 

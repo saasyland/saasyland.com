@@ -1,0 +1,361 @@
+---
+title: "TanStack Startのi18n：ロケールルート、use-intl、SEO"
+description: "TanStack Start アプリを国際化する方法：ルーターの rewrite によるロケール付き URL、ルートごとのメッセージ、タイムゾーン、hreflang、翻訳の CI チェック。"
+metaTitle: "TanStack Startのi18n：ルート、use-intl、SEO"
+metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite によるロケール付き URL、ルートごとの use-intl メッセージ、タイムゾーン、hreflang、翻訳の CI チェック。"
+excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、9 つの言語を配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
+author: piotr-borowiecki
+date: 2026-12-04
+updated: 2026-12-04
+image: /images/blog/tanstack-start-i18n.webp
+imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
+tags:
+  - tanstack-start
+  - architecture
+  - saas
+faq:
+  - question: TanStack Start には i18n が組み込まれていますか？
+    answer: >-
+      いいえ。TanStack Router が提供するのはルーティングのプリミティブ、つまり省略可能なパスパラメーターと URL の rewrite で、そのガイドには、ルーターはどの i18n ライブラリとも組み合わせられるとあります。use-intl、Paraglide、i18next、Lingui などのメッセージライブラリを加え、ロケールを URL、サーバーレンダリング、HTML にどう反映させるかを自分で決めます。
+  - question: TanStack Start ではどの i18n ライブラリを使うべきですか？
+    answer: >-
+      TanStack のガイドで最も詳しい例があるのは Paraglide で、ビルド時にメッセージを関数にコンパイルします。コンパイルの手順なしに、ICU メッセージを実行時にルートごとに読み込みたいなら use-intl が適しており、saasyland.com はこれを使っています。i18next と Lingui も選択肢です。メッセージの形式、メッセージの読み込み方、キーにどこまで型安全性を求めるかで選んでください。
+  - question: TanStack Router のルートにロケールのプレフィックスを付けるにはどうすればよいですか？
+    answer: >-
+      ルートのパスを省略可能なロケールのパラメーターで始め、1 つのルートがプレフィックスのない URL とプレフィックス付きの URL の両方にマッチするようにする方法と、ルートからロケールを外したまま、ブラウザーの URL からプレフィックスを取り除く input と、それを付け直す output を持つ rewrite をルーターに渡す方法があります。rewrite なら、どのルートファイルもどの Link も変更せずに済みます。
+  - question: デフォルトロケールに URL のプレフィックスを付けるべきですか？
+    answer: >-
+      各ロケールに正規の URL が 1 つあれば、どちらでもかまいません。デフォルトにプレフィックスを付けなければ、言語を追加しても既存の URL は変わりません。どちらを選ぶにしても、言語コードのみのプレフィックスやデフォルトロケールのプレフィックスといったほかの書き方は、恒久的なリダイレクトで正規の URL に転送してください。
+  - question: ブラウザーの言語で訪問者をリダイレクトすべきですか？
+    answer: >-
+      Google はそれを勧めていません。言語のバージョンごとに別々の URL を使うよう推奨し、ある言語のバージョンから別の言語のバージョンへユーザーを自動的にリダイレクトしないよう求めています。Googlebot は通常、Accept-Language ヘッダーを付けずに米国からクロールするので、ほかのバージョンを一度も目にしない可能性があります。代わりに言語の切り替えを用意してください。
+  - question: TanStack Start で hreflang タグを追加するにはどうすればよいですか？
+    answer: >-
+      各ルートの head から link タグを返します。ページ自身の URL を指す canonical のリンク、すべてのロケールの alternate のリンク、そして x-default の alternate です。Google は、各言語のバージョンが完全修飾 URL で自分自身とほかのすべてのバージョンを列挙することを求めています。同じ alternate をサイトマップにも入れてください。
+  - question: i18n アプリで日付によるハイドレーションの不一致を避けるにはどうすればよいですか？
+    answer: >-
+      ブラウザーのデフォルトではなく、ログインしているユーザーが保存したタイムゾーンや UTC のように、サーバーとブラウザーが共有する明示的なタイムゾーンで日付をフォーマットします。それを i18n のプロバイダーに渡してすべてのフォーマッターが使うようにし、暦の上の日付は UTC でフォーマットします。
+  - question: アプリが成長しても翻訳を欠けのない状態に保つにはどうすればよいですか？
+    answer: >-
+      人が忘れがちな問題で CI が失敗するようにします。あるロケールで欠けているキー、コードで使われているのに存在しないキー、もう何もレンダリングしていないキー、壊れた ICU の構文、そして翻訳が元の文章からずれてしまったドキュメントのページです。文章そのものは、言語ごとのスタイルガイドと用語集でレビューします。
+---
+
+<Callout title="この記事の内容">
+
+TanStack Start のアプリケーションを本番向けに国際化するためのガイドです。Cloudflare Workers 上の 1 つの TanStack Start アプリから <RepositoryFact name="languages" /> 言語を配信している saasyland.com をもとに書いています。次の内容を扱います。
+
+1. TanStack Start が提供するものと、メッセージライブラリの選び方。
+2. URL の設計と、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite。
+3. サーバーでのロケールの決定と、`lang` 属性。
+4. ルートごとのメッセージの読み込みと、HTML と一緒に送る方法。
+5. ハイドレーションの不一致を起こさない日付、数値、タイムゾーン。
+6. リンクとメール、hreflang とサイトマップ。
+7. 翻訳を欠けのない状態に保つ CI チェックと、自然な翻訳を保つ方法。
+
+</Callout>
+
+_最終確認日：2026年12月4日。TanStack Router と Google が推奨している内容は、同日に読んだそれぞれのドキュメントによるもので、出典は末尾にリンクしています。タイトルがパスになっているコードブロックはすべて、use-intl を使う TanStack Start で書かれた saasyland.com の公開リポジトリにあるそのファイルからの抜粋です。同じ構成は、ほかのメッセージライブラリでも使えます。_
+
+## 結論から
+
+TanStack Start には独自の i18n レイヤーがないので、4 つの部品から組み立てます。**URL：** ロケールごとに専用の URL を用意し、デフォルトロケールにはプレフィックスを付けず、それ以外のロケールは完全なタグの下に置き（`/pl-PL/docs`）、ほかの書き方はすべてその正規の URL にリダイレクトします。**ルーティング：** ルートからロケールを外したまま、入ってくるときにプレフィックスを取り除き、出ていくときに付け直す `rewrite` をルーターに渡します。こうすれば、どの `<Link>` もそのままで済みます。**メッセージ：** ページごとに 1 つの名前空間に分け、ページの名前空間をそのローダーで読み込み、クエリキャッシュにメッセージを HTML と一緒にブラウザーへ運ばせます。**保証：** `<html>` に `lang` を設定し、サーバーとブラウザーが共有するタイムゾーンで日付をフォーマットし、head とサイトマップに hreflang の alternate を出力し、キーの欠落、壊れたメッセージ、翻訳されていないページで CI が失敗するようにします。ブラウザーの言語でリダイレクトしてはいけません。Google は別々の URL を推奨しており、リダイレクトは勧めていません。
+
+## TanStack Start が提供するものと、任されるもの
+
+TanStack Router の i18n ガイドには、ルーターは「一般的な国際化（i18n）のルーティングパターンに対応するために組み合わせられる、柔軟で高度にカスタマイズ可能なプリミティブ」を提供するとあり、ルーターは特定のライブラリに依存しません。実際に使えるルーティングの道具は 2 つです。
+
+- **省略可能なパスパラメーター。** `/{-$locale}/about` のようなルートは `/about` にも `/fr/about` にもマッチし、ロケールはパラメーターとして渡されます。
+- **URL の rewrite。** ルーターの `rewrite` オプションは URL を双方向に変換するもので、ガイドはこれを「ロケールのプレフィックスに最適」と呼んでいます。
+
+それ以外はすべて自分で選びます。メッセージライブラリ、メッセージの読み込み方、サーバーがレンダリングの前にロケールを決める方法、そして SEO のタグです。i18n モジュールを持つフレームワークより手間はかかりますが、だからこそ結果をアプリにぴったり合わせられます。
+
+### メッセージライブラリの選び方
+
+| ライブラリ | 仕組み                                                                               | 検討すべき点                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Paraglide  | ビルド時にメッセージを関数にコンパイルする                                           | TanStack のガイドで最も詳しい例がある。コンパイルの手順が必要。使われないメッセージは除かれる |
+| use-intl   | JSON に書いた ICU メッセージを実行時に読み込み、React のフックとフォーマッターを使う | コンパイルの手順は不要。JSON の分け方と読み込み方は自分で決める                               |
+| i18next    | プラグインとバックエンドの大きなエコシステムがあり、独自のメッセージ形式を使う       | 成熟していて柔軟。ICU にはプラグインが必要                                                    |
+| Lingui     | マクロがコードからメッセージを抽出し、ICU メッセージをロケールごとにコンパイルする   | メッセージがコードの横に置かれる。抽出のためのビルド手順が必要                                |
+
+saasyland.com は use-intl を使っています。メッセージは素の ICU なので、どの翻訳者にもどの翻訳ツールにも通じ、フォーマッターは `Intl` をラップしており、読み込みは自分で制御できる普通のコードです。ローダーがすでにデータをプリフェッチしているルーターにうまく合います。実行時の読み込みより、型チェックされたメッセージの呼び出しとツリーシェイキングを好むなら、Paraglide のコンパイルされた関数は有力な選択肢です。このガイドの残りはどちらにも当てはまり、実行時のメッセージに固有なのは読み込みのセクションだけです。
+
+## 何よりも先に URL の設計を決める
+
+URL はここで扱うほかのどの決定よりも長く残ります。検索エンジンとリンクがそれを覚えているからです。Google のガイダンスは明快で、「ページのコンテンツの言語を Cookie やブラウザーの設定で切り替えるのではなく、ページの言語のバージョンごとに異なる URL を使うことを推奨します」としています。つまり、ロケールはプレフィックス、サブドメイン、ドメインのいずれかの形で URL に入れるべきです。1 つのデプロイで運用するなら、プレフィックスが最も簡単です。
+
+残る選択は 2 つです。
+
+**デフォルトロケールにプレフィックスを付けるかどうか。** デフォルトにプレフィックスを付けなければ（英語は `/docs`、ポーランド語は `/pl-PL/docs`）、言語を追加しても既存の URL はそのまま残ります。saasyland.com はこの方式です。すべてのロケールにプレフィックスを付けるほうが統一感はあります。どちらでも、各ページがロケールごとに正規の URL をちょうど 1 つ持っていれば問題ありません。
+
+**完全なタグか、言語コードか。** `pl-PL` なら、将来の `pt-PT` と並ぶ `pt-BR` のような地域ごとのバリエーションの余地が残り、`Intl` と hreflang が期待する形とも一致します。言語コードのみのほうが短くなります。私たちは完全なタグを使い、言語コードのみのプレフィックス（`/pl/docs`）とデフォルトロケールのプレフィックス（`/en-US/docs`）を正規の URL に恒久的にリダイレクトしているので、人が入力したりコピーしたりしたリンクも正しい場所にたどり着きます。
+
+**ブラウザーの言語でリダイレクトしない。** Google は「サイトのある言語のバージョンから別の言語のバージョンへ、ユーザーを自動的にリダイレクトしないでください」と助言しています。さらに、「Googlebot のクローラーは通常、米国からアクセスする」こと、そして「リクエストヘッダーに Accept-Language を設定せずに HTTP リクエストを送る」ことを付け加えています。そのため、リクエストから言語を選ぶサイトでは、ほかのバージョンが一度もクロールされない可能性があります。目に見える言語の切り替えのほうが、人にとっても検索エンジンにとっても優れています。
+
+## ルーターの rewrite でロケールを URL に入れる
+
+すべてのルートに `{-$locale}` を加えることもできますし、ルートには手を付けず、ブラウザーの URL とルートが見る URL のあいだをルーターに変換させることもできます。saasyland.com は後者です。ルートツリーはロケールなしで書かれ、rewrite が入ってくるときにプレフィックスを取り除き、出ていくときに現在のロケールを付けます。
+
+```ts title="src/integrations/use-intl/i18n.utils.ts"
+export const LOCALE_REWRITE: LocationRewrite = {
+  input: ({ url }) => deLocalizeUrl(url),
+  output: ({ url }) => localizeUrl(url),
+}
+```
+
+ルーターはこれを `createRouter` の中で `rewrite: LOCALE_REWRITE` として受け取ります。この方式の価値は、次のような結果にあります。
+
+- **どのルートファイルもロケールに触れない。** `/pl-PL/docs` と `/docs` は同じルートにマッチします。
+- **リンクでロケールを扱う必要がない。** `<Link to={ROUTES.AUTH.SIGN_IN}>` には rewrite がプレフィックスを付けるので、ポーランド語のページは何も渡さなくてもポーランド語のページにリンクします。
+- **生成した URL もローカライズされる。** `router.buildLocation` も同じ rewrite を適用します。saasyland.com はこれを使って、Better Auth のためのローカライズされたコールバック URL を組み立てています。
+
+ルートがデータのためにロケールを必要とする場合、たとえばローダーでロケールに応じたコンテンツを読み込み、ルートのパラメーターとして型付けしたい場合は、省略可能なパラメーターのほうが合っています。rewrite を使う場合は、代わりに 1 つのアイソモーフィックな関数で URL からロケールを読み取ります。
+
+```ts title="src/integrations/use-intl/i18n.utils.ts"
+export const getCurrentLocale = createIsomorphicFn()
+  .server((): SupportedLocale => extractLocaleFromPath(new URL(getRequest().url).pathname) ?? I18N.DEFAULT_LOCALE)
+  .client((): SupportedLocale => extractLocaleFromPath(globalThis.location.pathname) ?? I18N.DEFAULT_LOCALE)
+```
+
+サーバーはリクエストの URL を読み、ブラウザーは `location` を読み、どちらもプレフィックスのないパスではデフォルトロケールにフォールバックします。信頼できる情報源は URL の 1 つだけで、同期を保たなければならない状態はありません。
+
+## レンダリングの前に、サーバーでロケールを決める
+
+正規の URL へのリダイレクトはページのレンダリングより前に行う必要があるので、ルートではなくサーバーのエントリーに置きます。saasyland.com では、Cloudflare Worker がドキュメントへのリクエストごとに `resolveLocale` を呼び出します。
+
+```ts title="src/integrations/use-intl/i18n.middleware.ts"
+export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+  const url = new URL(request.url)
+  const { pathname } = url
+
+  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+    return {}
+  }
+
+  const canonical = canonicalizePathname(pathname)
+
+  if (canonical !== pathname) {
+    url.pathname = canonical
+
+    return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
+
+  if (urlLocale === cookieLocale) {
+    return {}
+  }
+
+  return { setCookie: { name: I18N.COOKIE_NAME, value: urlLocale } }
+}
+```
+
+3 つの点は意図したものです。これはドキュメントへの `GET` と `HEAD` のリクエストでだけ実行され、ロケールを持たない `/api` やサーバー関数のパスでは決して実行されません。リダイレクトは恒久的なものなので、検索エンジンはバリエーションを 1 つにまとめます。そして、Cookie が URL に従うのであって、その逆ではありません。Worker は今いるページのロケールを記録しますが、Cookie からロケールを選ぶコードはないので、共有されたリンクは常にそのリンクの言語で開きます。
+
+**ドキュメントに `lang` を設定する。** root のルートは `<html lang={locale} dir={getLocaleDirection(locale)}>` をレンダリングします。そのため、スクリーンリーダーはページを正しい言語で読み上げ、ブラウザーは正しい翻訳を提案し、ページは右から左に書くロケールにも対応できます。たった 1 行ですが、最も忘れられがちな 1 行です。
+
+## メッセージをルートごとに読み込み、HTML と一緒に送る
+
+SaaS には大量の文章があり、すべてのページのすべてのメッセージをすべての訪問者に送れば、どの言語でもバイトが無駄になります。saasyland.com はメッセージを名前空間に分け、ロケールごと、名前空間ごとに 1 つの JSON ファイルにしています。`messages/pl-PL/pages.admin.users.json`、`messages/de-DE/emails.verify-email.json`、`messages/ja-JP/common.json` といった具合です。`common`、コンポーネントのメッセージ、ナビゲーションのラベルのような共有の名前空間は root で読み込みます。各ページは自分の名前空間を、データやメタデータと並べてローダーで読み込みます。
+
+```tsx title="src/routes/admin.courses.index.tsx"
+const NAMESPACE = "pages.admin.courses"
+
+export const Route = createFileRoute("/admin/courses/")({
+  component: CoursesPage,
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
+    ])
+    return { locale, metadata }
+  },
+```
+
+これを機能させているのは 3 つの部品です。
+
+- **メッセージはクエリ。** `preloadNamespaces` は各名前空間を TanStack Query のキャッシュに入れます。キーはロケールと名前空間で、古くなることはありません。サーバーレンダリングでは、キャッシュが HTML と一緒にブラウザーへ渡るので、最初のページはメッセージのためのリクエストを必要としません。その後のナビゲーションでは、クリックが届く前にルーターのプリロードが次のページの名前空間を取得します。
+- **ルートが使うものを宣言する。** `staticData: { namespaces: [NAMESPACE] }` が、マッチしたルートに必要な名前空間をプロバイダーに伝えます。
+- **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を組み合わせ、use-intl に 1 つのメッセージツリーを渡します。
+
+```tsx title="src/providers/translations-provider.tsx"
+export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
+  const locale = getCurrentLocale()
+  const matches = useMatches()
+  const [timeZone = I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS.map((useTimeZone) => useTimeZone())
+
+  const namespaces = useMemo(
+    () => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
+    [matches],
+  )
+
+  const messages = useSuspenseQueries({
+    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
+  })
+
+  return (
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+      {children}
+    </IntlProvider>
+  )
+}
+```
+
+すべてのメッセージファイルのローダーは 1 つの `import.meta.glob` から作られ、キャッシュにまだない名前空間がナビゲーションで必要になったときにだけインポートされるので、ページが求めるまでバンドルにはメッセージが入りません。各ページの名前空間は自分の `metadata.title` と `metadata.description` から始まり、ローダーがそれをページの翻訳された `<title>` と説明文にします。
+
+コンポーネントでのルールは、1 つのコンポーネントに 1 つの翻訳関数です。`const t = useTranslations("pages.admin.courses")` として、`t("title")` を呼び出します。2 つの名前空間が必要なコンポーネントは、それらに共通する親を使います。このルールは人のためだけでなくツールのためにもあります。チェックがすべての `t()` の呼び出しをキーに解決できるようになり、後述の CI のセクションはそれに頼っています。
+
+## 日付、数値、タイムゾーン
+
+数値、通貨、日付をロケールごとにフォーマットする難しい部分は `Intl` がこなしてくれます。`Intl` にできないのはタイムゾーンを選ぶことで、サーバーレンダリングするアプリがつまずくのはそこです。サーバーは自分のタイムゾーンで日付をフォーマットし、ブラウザーはユーザーのタイムゾーンでもう一度フォーマットするので、テキストが食い違い、React がハイドレーションの不一致を報告します。
+
+解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存し、ログインしていない訪問者には UTC を使い、それを名前付きのフォーマットとともに use-intl の `IntlProvider` に渡しています。
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+const FORMATS = {
+  dateTime: {
+    calendarDate: { day: "numeric", month: "short", timeZone: CALENDAR_TIMEZONE, year: "numeric" },
+    calendarMonth: { month: "short", timeZone: CALENDAR_TIMEZONE },
+    date: { day: "numeric", month: "short", year: "numeric" },
+    time: { hour: "numeric", minute: "2-digit", timeZoneName: "short" },
+  },
+```
+
+どこでも同じ日になる公開日のような暦の上の日付は、ユーザーのタイムゾーンにかかわらず UTC でフォーマットするので、カリフォルニアの読者にとって 12月4日が 12月3日になることはありません。出来事の時刻はユーザーのタイムゾーンを使い、それがどのタイムゾーンかを示します。コンポーネントはオプションを渡すのではなく、名前付きのフォーマットで `format.dateTime(date, "date")` を呼び出すので、同じ種類の日付はどのページでも同じ見た目になります。
+
+こうしたフォーマットの裏には、国際的な SaaS ならいずれ必要になるカタログがあります。saasyland.com には、設定と課金のフォームのために、すべての言語に名前が翻訳された <RepositoryFact name="timezones" /> 個のタイムゾーン、<RepositoryFact name="currencies" /> 個の通貨、<RepositoryFact name="countries" /> か国の国があります。
+
+## リンク、メール、コンポーネントの外のコード
+
+コンポーネントの中では、ルーターがリンクを扱います。その外にはルーターがないので、URL を組み立てる場所ではどこでも、意図してローカライズしなければなりません。
+
+- **メール。** 確認メールやパスワードリセットのメールはサーバーで組み立てられ、多くの場合、認証 API の呼び出しのようにロケールのプレフィックスがないリクエストから作られます。saasyland.com はフローのコールバック URL からロケールを読み取り、ページと同じローダーでメールの名前空間を読み込み、メール内のすべてのリンクを `localizePathname({ locale, pathname })` で組み立てます。
+- **サーバー関数。** サーバー関数の URL にもロケールはありません。ローカライズされたコンテンツを返すサーバー関数は、ロケールを入力として受け取り、ほかの入力と同じように検証します。
+- **言語の切り替え。** 各ロケールの同じパスへのプレーンなリンクをレンダリングするので、言語を切り替えると新しいドキュメントが読み込まれ、サーバーレンダリングが新しいロケールを使い、Cookie と `lang` もそれに従います。
+- **コンテンツ。** ドキュメントとブログの中の MDX のリンクは `localizeHref` を通り、ローカライズしたパスの後ろにクエリやフラグメントを残します。
+
+[国際化のアーキテクチャ](/docs/architecture/i18n-architecture)のページにはこれらのヘルパーをすべて挙げており、[翻訳メッセージ](/docs/guides/i18n-messages)のガイドでは名前空間の追加方法を示しています。
+
+## SEO：hreflang、正規の URL、サイトマップ
+
+検索エンジンは、どのページが互いの翻訳なのかを知る必要があります。Google の要件は厳格です。「各言語のバージョンは、自分自身とほかのすべての言語のバージョンを列挙しなければなりません」、「2 つのページが互いを指していない場合、タグは無視されます」、そして「代替 URL は完全修飾でなければなりません」。予約された値 `x-default` は、言語がどれにも当てはまらないユーザー向けのページを示します。
+
+saasyland.com はこれらすべてを、すべてのルートの head とサイトマップが使う 1 つの関数から作っているので、両者が食い違うことはありません。
+
+```ts title="src/integrations/use-intl/i18n.paths.ts"
+export const localeLinks = ({ origin, pathname }: { origin: string; pathname: string }): LocaleLink[] => {
+  const basePath = deLocalizePathname(pathname)
+
+  return [
+    { href: `${origin}${pathname}`, rel: "canonical" },
+    ...I18N.SUPPORTED_LOCALES.map((locale) => ({
+      href: `${origin}${localizePathname({ locale, pathname: basePath })}`,
+      hrefLang: locale,
+      rel: "alternate" as const,
+    })),
+    { href: `${origin}${basePath}`, hrefLang: X_DEFAULT_HREFLANG, rel: "alternate" },
+  ]
+}
+```
+
+各ページの canonical のリンクはその言語の自分自身を指し、すべてのロケールが alternate として列挙され、`x-default` はプレフィックスのない URL を指します。サイトマップは各ページをロケールごとに 1 回、同じ alternate とともに列挙し、その最終更新日は、そのロケールのソースを変更した最後のコミットから取るので、翻訳を直してもすべての言語が変更されたことにはなりません。各ページの名前空間にある翻訳されたタイトルと説明文が全体を仕上げます。ポーランド語の検索結果にはポーランド語のタイトルが表示されます。
+
+`/pricing` に対する `/de-DE/preise` のような翻訳された URL も rewrite で実現でき、TanStack のガイドでは Paraglide を使った翻訳されたパス名を紹介しています。検索では少し役に立ちますが、すべてのルートについて対応表を保守するコストがかかるので、私たちはパスを英語のままにしています。
+
+## 翻訳を腐らせない：CI でのチェック
+
+2 つ目の言語を追加するのは簡単な部分です。プロダクトが毎日変わるなかで 9 つの言語を欠けのない状態に保つのが難しい部分で、それは記憶ではなくチェックに任せる仕事です。saasyland.com の `bun run check` は、次のそれぞれでビルドを失敗させます。
+
+| チェック                   | 失敗するもの                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| キーの一致                 | あるロケールには存在し、別のロケールには存在しないキー                              |
+| スコープ付きキーの解決     | 翻訳関数を作成したときの名前空間に、キーが存在しない `t("key")` の呼び出し          |
+| 使われていないキー         | もうどのソースファイルもレンダリングしていないメッセージ                            |
+| ICU メッセージの形式       | 壊れた ICU の構文、または引数やタグが英語と異なる翻訳                               |
+| 翻訳されていないテキスト   | まだ英語のままのメッセージやドキュメントの段落                                      |
+| 呼びかけの形               | ドイツ語の文章での Sie のように、そのロケールが使わない形で読者に呼びかけているもの |
+| ドキュメントとブログの一致 | コードブロック、リンク、コンポーネント、表の行が英語と異なる翻訳ページ              |
+| 用語集                     | 用語集が禁止している用語を使ったドイツ語やポーランド語の文章                        |
+
+このうち 2 つはすぐに元が取れます。**スコープ付きキーの解決**は、そのままなら本番環境で `pages.admin.courses.actions.creat` のような生のキーを表示してしまうタイプミスを捕まえます。これが機能するのは、どのコンポーネントも翻訳関数を 1 つしか持たないので、チェックが各 `t()` の呼び出しがどの名前空間を読むのかを判断できるからです。**使われていないキー**のチェックは、もう存在しない機能の文章でメッセージファイルが埋まるのを防ぎます。そうでなければ、翻訳者はそれを翻訳し続けることになります。
+
+ドキュメントとブログには専用の一致チェックがあります。コードブロック、リンク、表の行が欠けた翻訳ページは、読者が気づかないかもしれない形で間違っているからです。いまお読みの記事もすべて <RepositoryFact name="languages" /> 言語で存在し、このチェックに合格しています。
+
+## チェックのためではなく、ネイティブの読者のために翻訳する
+
+チェックが保証できるのは翻訳が存在することで、それが読みやすいかどうかは判断できません。単語ごとには正しいのに言葉としては不自然な翻訳は、多言語のプロダクトで最もよくある品質の問題で、機械翻訳や AI による翻訳は、それを安く大量に生み出します。
+
+役に立つのは次のようなことです。
+
+- **言語ごとに 1 つの呼びかけの形を**一度決めておくこと。ドイツ語ならくだけた du、スペイン語なら tú といった具合で、それを強制するチェックも用意します。
+- **言語ごとのスタイルガイドと用語集。** プロダクトが日常的に使う用語と、決して使わない用語をまとめます。saasyland.com の[ドイツ語](/docs/conventions/german-style)と[ポーランド語](/docs/conventions/polish-style)のスタイルガイドには、それぞれ CI が強制する用語集が付いています。
+- **言語ごとのタイポグラフィ：** フランス語のコロンの前のノーブレークスペース、各ロケールの書き方に従ったパーセント記号、その言語の引用符。
+- **ネイティブの読者によるレビュー。** ランディングページ、料金、オンボーディングといった、売るための文章が対象です。
+
+[翻訳の規約](/docs/conventions/translations)のページに私たちが使っているルールをすべて載せており、[AI が書いたコードのためのガードレール](/blog/ai-coding-agent-guardrails)についての記事では、チェックがエージェントの書いた翻訳をどう正直に保っているかを説明しています。
+
+## かかるコスト
+
+国際化は一度きりの作業ではないので、9 つの言語に踏み切る前に継続的なコストをはっきりさせておく価値があります。
+
+- **どの変更もすべての言語で出荷する。** 新しいボタンはロケールごとに新しいメッセージになり、新しいドキュメントのページはロケールごとに 1 ページになります。チェックはそれを忘れられないようにしますが、手間をなくしてくれるわけではありません。
+- **レビューは言語の数とともに増える。** 各言語に、それを読む人か、慎重なプロセスが必要です。
+- **気を配るべきレイアウトがある。** ドイツ語とポーランド語は単語が長く、日本語には専用のフォントが必要で、右から左に書く言語ではレイアウトが変わります。最も長いロケールをスマートフォンの幅でテストしてください。
+
+その代わりに、顧客の言語で自然に読めるプロダクトはコンバージョンが高く、その言語での検索で上位に表示されます。英語だけの競合のほとんどが手を付けていない市場です。
+
+## コピーして使えるチェックリスト
+
+- ロケールごとに専用の URL を用意する。デフォルトにはプレフィックスを付けないか、すべてに付け、ほかの書き方は恒久的にリダイレクトする。
+- ルーターの `rewrite` でルートからロケールを外す。ルートがロケールを型付きのパラメーターとして必要とするなら `{-$locale}` を使う。
+- サーバーでもブラウザーでも、1 つの関数で URL からロケールを読み取る。
+- 正規の URL へのリダイレクトは、レンダリングの前にサーバーのエントリーで行う。ブラウザーの言語では決してリダイレクトしない。
+- `<html>` に `lang` と `dir` を設定する。
+- メッセージをページごとに分け、ローダーで読み込み、クエリキャッシュに HTML と一緒に送らせる。
+- 各ページのタイトルと説明文を翻訳する。
+- 共有された明示的なタイムゾーンで日付をフォーマットする。暦の上の日付は UTC で。
+- メール内のリンクなど、サーバーで組み立てる URL は意図してローカライズする。
+- canonical、すべての hreflang の alternate、`x-default` を、1 つの関数から head とサイトマップに出力する。
+- 欠けているキー、解決できないキー、使われていないキー、不正な形式のキー、そして翻訳されていないページで CI を失敗させる。
+- 言語ごとにスタイルガイドと用語集を用意し、売るための文章はネイティブの読者にレビューしてもらう。
+
+## 関連記事
+
+<Cards>
+
+<Card title="TanStack Start vs Next.js：2026年のSaaS開発" href="/blog/tanstack-start-vs-nextjs-for-saas">
+  このガイドの前にするフレームワークの判断。どちらのフレームワークも提供しない、SaaS に必要なものも含みます。
+</Card>
+
+<Card title="ドキュメントのドリフトを防ぐ：数値はコードから" href="/blog/documentation-drift-numbers-from-code">
+  すべての言語のドキュメントが、値を手で書かずにコードから出力する仕組み。
+</Card>
+
+<Card title="プロンプトではなくガードレール：AIが書いたコードを出荷できる状態に保つ方法" href="/blog/ai-coding-agent-guardrails">
+  このガイドを支えるチェックと、エージェントが破れないルールが、言い聞かせたルールに勝る理由。
+</Card>
+
+</Cards>
+
+<Callout title="9 つの言語が組み込まれた状態から始める">
+
+このガイドの構成は、saasyland.com のソースとして MIT ライセンスで公開されています。SaaSy Land の CLI は、それを備えた Cloudflare Workers 上の新しい TanStack Start プロジェクトを、私たちのフレームワークを下に一切挟まないプレーンなコードとしてリポジトリに書き出します。ロケールのルーティング、ルートごとの use-intl のメッセージ、<RepositoryFact name="languages" /> 言語に翻訳されたインターフェースとドキュメント、hreflang とサイトマップ、そして翻訳が欠けると CI を失敗させるチェックです。[コンフィギュレーター](/#cli)でオプションを選び、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものと提供予定のものが示されています。
+
+</Callout>
+
+## よくある質問
+
+<PostFaq entries={frontmatter.faq} />
+
+### 出典
+
+- TanStack Router：[Internationalization (i18n)](https://tanstack.com/router/latest/docs/guide/internationalization-i18n)、2026年12月4日に確認
+- Google 検索セントラル：[多地域、多言語のサイトの管理](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)と[ページのローカライズ版について Google に知らせる](https://developers.google.com/search/docs/specialty/international/localized-versions)、2026年12月4日に確認
+- use-intl：[ドキュメント](https://next-intl.dev/docs/environments/core-library)と [npm パッケージ](https://www.npmjs.com/package/use-intl)、2026年12月4日時点で 4.15.1
+- SaaSy Land：[国際化のアーキテクチャ](/docs/architecture/i18n-architecture)、[use-intl のインテグレーション](/docs/integrations/use-intl)、[翻訳メッセージ](/docs/guides/i18n-messages)、[国際化](/docs/features/internationalization)、[翻訳とコンテンツの規約](/docs/conventions/translations)の各ページと、[公開リポジトリ](https://github.com/saasyland/saasyland.com)にある上記のファイル
+
+_執筆者は、saasyland.com を 9 つの言語で運営している Piotr J. Borowiecki です。TanStack Router と Google はガイダンスを時折変更します。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

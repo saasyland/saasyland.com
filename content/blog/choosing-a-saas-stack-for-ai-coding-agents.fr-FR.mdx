@@ -215,7 +215,7 @@ Cela va au-delà des styles. Le même argument plaide pour des tests colocalisé
 
 Les traductions sont l’archétype de l’échec silencieux. Un agent ajoute une fonctionnalité, écrit les chaînes en anglais, et il manque désormais des clés dans les autres langues. Rien ne plante. Les tests passent. Le bug atteint précisément les clients qui ne peuvent pas le signaler clairement.
 
-La solution n’est pas une meilleure bibliothèque, c’est que `bun run check:i18n` fasse échouer la CI sur une clé manquante. Toute partie de votre système qui a cette forme (présente à un endroit, silencieusement absente à un autre) a besoin du même traitement et, tant qu’elle ne l’a pas, elle reste invisible pour votre agent comme pour vous.
+La solution n’est pas une meilleure bibliothèque, c’est que `bun run check:i18n` fasse échouer la CI sur une clé manquante. Toute partie de votre système qui a cette forme (présente à un endroit, silencieusement absente à un autre) a besoin du même traitement et, tant qu’elle ne l’a pas, elle reste invisible pour votre agent comme pour vous. Notre [guide de l’i18n avec TanStack Start](/blog/tanstack-start-i18n) liste toutes les vérifications de traduction que nous exécutons, avec le routage et le chargement qu’elles protègent.
 
 ### Paiements et e-mails : Polar, Resend
 

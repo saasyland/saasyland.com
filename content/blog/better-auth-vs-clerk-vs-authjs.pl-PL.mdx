@@ -148,7 +148,7 @@ Better Auth sprzedaje też **Better Auth Infrastructure**, czyli zarządzany pan
 
 ## Do kogo należy tabela użytkowników
 
-**W Clerk trzyma ją Clerk.** Twoi użytkownicy, sesje i dane uwierzytelniające są przechowywane w usłudze Clerk, a jego strona o bezpieczeństwie podaje, że Clerk „does not offer regional data residency or region selection. Data is hosted on US infrastructure”. Każdy plan obejmuje „full data exports”, i to właśnie przy eksporcie widać uzależnienie od dostawcy: według dokumentacji Clerk „only the Clerk Dashboard export includes password digests and time-based one-time password (TOTP) secrets”, eksporty przez CLI i Backend API nie mogą zawierać skrótów haseł, a „no export includes backup codes”. Odejście od Clerk jest możliwe dzięki eksportowi z panelu, a użytkownicy, którzy korzystają z kodów zapasowych, będą potrzebowali nowych.
+**W Clerk trzyma ją Clerk.** Twoi użytkownicy, sesje i dane uwierzytelniające są przechowywane w usłudze Clerk, a jego strona o bezpieczeństwie podaje, że Clerk „does not offer regional data residency or region selection. Data is hosted on US infrastructure”. Każdy plan obejmuje „full data exports”, i to właśnie przy eksporcie widać uzależnienie od dostawcy: według dokumentacji Clerk „only the Clerk Dashboard export includes password digests and time-based one-time password (TOTP) secrets”, eksporty przez CLI i Backend API nie mogą zawierać skrótów haseł, a „no export includes backup codes”. Odejście od Clerk jest możliwe dzięki eksportowi z panelu, a użytkownicy, którzy korzystają z kodów zapasowych, będą potrzebowali nowych; nasz [przewodnik po migracji na Better Auth](/blog/migrate-to-better-auth) omawia krok po kroku eksport, import i przełączenie.
 
 Clerk haszuje hasła algorytmem bcrypt. Przewodnik Better Auth po migracji z Clerk zaznacza, że Better Auth domyślnie używa scrypt, więc przeniesieni użytkownicy mogą logować się starymi hasłami dopiero wtedy, gdy Better Auth zostanie skonfigurowany do weryfikowania skrótów bcrypt.
 
@@ -227,6 +227,11 @@ CLI SaaSy Land jest w wersji beta: aktywuje licencję i generuje projekt z Bette
 ## Powiązane wpisy
 
 <Cards>
+
+<Card title="Jak przejść na Better Auth z Clerk lub Auth.js" href="/blog/migrate-to-better-auth">
+  Przenosiny krok po kroku: eksport użytkowników, zachowanie haseł i identyfikatorów, uwierzytelnianie dwuskładnikowe, organizacje i
+  przełączenie.
+</Card>
 
 <Card title="TanStack Start kontra Next.js dla SaaS-a" href="/blog/tanstack-start-vs-nextjs-for-saas">
   Oba frameworki w obecnym kształcie, po TanStack Start 1.0 i Next.js 16, i to, gdzie wygrywa Next.js.

@@ -257,7 +257,7 @@ const snippet = (overrides: Partial<Parameters<typeof untranslatedSnippetProblem
   description: "What the page covers, said plainly enough that a searcher knows what they will find.",
   label: `${APP_URL}/blog`,
   locale: "en-US",
-  page: ROUTES.BLOG.INDEX,
+  page: "/notes",
   title: "Blog: notes on building SaaS — SaaSy Land",
   ...overrides,
 })

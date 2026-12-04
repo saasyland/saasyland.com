@@ -21,6 +21,7 @@ import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-p
 import { ROBOTS, buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
+import coursesMessages from "~/messages/en-US/pages.courses.json"
 import { APP_URL } from "~/src/presentation/branding"
 import { getRouter } from "~/src/router"
 import { ROUTES } from "~/src/routes"
@@ -52,7 +53,7 @@ describe("course route loaders", () => {
     const router = await load("/courses")
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "Courses")
+    expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", coursesMessages.metadata.title)
   })
 
   it("keeps the catalogue out of search results while no course is published", async () => {

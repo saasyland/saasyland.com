@@ -1,6 +1,8 @@
 ---
 title: "Integraciones"
 description: "Adaptadores de proveedores en src/integrations."
+metaDescription: "Los adaptadores de proveedores de src/integrations: TanStack Start, Better Auth, Cloudflare D1, KV, R2 y Workers, Resend, Fumadocs, use-intl y más."
+metaTitle: "Integraciones: proveedores y sus adaptadores"
 ---
 
 Cada carpeta de `src/integrations/<vendor>/` encapsula un proveedor en archivos `<prefix>.<concern>.ts`, donde el prefijo es el nombre corto del proveedor (`auth`, `drizzle`, `i18n`, `form`): configuración, clientes y adaptadores ligeros. Las reglas de negocio y las operaciones de base de datos permanecen en `src/modules`, y los componentes nunca importan directamente un cliente de un proveedor.

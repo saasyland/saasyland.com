@@ -1,6 +1,7 @@
 ---
 title: "Playwright"
 description: "Tests dans le navigateur contre le Worker de test isolé, et la suite de parcours client contre le déploiement de preview."
+metaTitle: "Tests navigateur et parcours avec Playwright"
 ---
 
 Playwright teste l’application construite dans de vrais navigateurs. La suite s’exécute sur l’environnement Wrangler `test` : D1, KV et R2 locaux dans `.wrangler/test`, identifiants factices issus de `.env.test` et point d’entrée de test `src/platform/testing/worker.ts`, qui intercepte les requêtes vers Resend et Polar.

@@ -1,6 +1,8 @@
 ---
 title: "Features"
 description: "What each feature does today and where it lives."
+metaDescription: "What each feature of SaaSy Land does today, from sign-in, payments and licences to courses, the blog and the admin console, and where it lives."
+metaTitle: "Features: what each one does and where it lives"
 ---
 
 Every page in this chapter describes the code of saasyland.com as it is: the site, customer app and admin console that sell SaaSy Land. A project that the CLI generates contains what the CLI's templates support today, which [CLI](/docs/cli) lists, and billing in generated projects is `BILLING_GENERATION` in `src/data/marketing.ts`, <RepositoryFact name="billingGeneration" /> today. A feature is **live** when it reads or writes real data through a module use case, Better Auth or Polar. Every admin screen is live: a screen whose data has no source yet is not built, and a lint rule keeps demo data out of admin code (see [Admin dashboard](/docs/features/admin-dashboard#real-data-only)).

@@ -1,6 +1,8 @@
 ---
 title: "Fonctionnalités"
 description: "Ce que fait chaque fonctionnalité aujourd’hui et où elle se trouve."
+metaTitle: "Fonctionnalités : ce que fait chacune et où"
+metaDescription: "Ce que fait aujourd’hui chaque fonctionnalité de SaaSy Land, de la connexion, des paiements et des licences aux cours, au blog et à l’administration."
 ---
 
 Chaque page de ce chapitre décrit le code de saasyland.com tel qu’il est : le site, l’espace client et la console d’administration qui vendent SaaSy Land. Un projet généré par la CLI contient ce que les modèles de la CLI prennent en charge aujourd’hui, que liste la page [CLI](/docs/cli), et, dans les projets générés, la facturation dépend de `BILLING_GENERATION` dans `src/data/marketing.ts`, qui vaut aujourd’hui <RepositoryFact name="billingGeneration" />. Une fonctionnalité est **active** lorsqu’elle lit ou écrit de vraies données via un cas d’usage de module, Better Auth ou Polar. Chaque écran d’administration est actif : un écran dont les données n’ont pas encore de source n’est pas construit, et une règle de lint exclut les données de démonstration du code de l’administration (voir [Tableau de bord d’administration](/docs/features/admin-dashboard#real-data-only)).

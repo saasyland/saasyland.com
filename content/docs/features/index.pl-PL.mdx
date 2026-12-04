@@ -1,6 +1,8 @@
 ---
 title: "Funkcje"
 description: "Co dziś robi każda funkcja i gdzie leży jej kod."
+metaDescription: "Co dziś robi każda funkcja SaaSy Land, od logowania, płatności i licencji po kursy, blog i panel administracyjny, i gdzie leży jej kod."
+metaTitle: "Funkcje: co robi każda i gdzie jest jej kod"
 ---
 
 Każda strona tego rozdziału opisuje kod saasyland.com w jego obecnym stanie: serwis, panel klienta i panel administracyjny, przez które sprzedawany jest SaaSy Land. Projekt wygenerowany przez CLI zawiera to, co dziś obsługują szablony CLI, wymienione na stronie [CLI](/docs/cli), a o płatnościach w wygenerowanych projektach decyduje `BILLING_GENERATION` w `src/data/marketing.ts`, który dziś ma wartość <RepositoryFact name="billingGeneration" />. Funkcja **działa**, gdy odczytuje lub zapisuje prawdziwe dane przez przypadek użycia modułu, Better Auth albo Polar. Działa każdy ekran panelu administracyjnego: ekran, którego dane nie mają jeszcze źródła, w ogóle nie powstaje, a reguła lintera nie wpuszcza danych demonstracyjnych do kodu panelu (zobacz [Panel administracyjny](/docs/features/admin-dashboard#real-data-only)).

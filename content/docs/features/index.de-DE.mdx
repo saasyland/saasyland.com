@@ -1,6 +1,8 @@
 ---
 title: "Funktionen"
 description: "Was jede Funktion heute leistet und wo sie liegt."
+metaDescription: "Was jede Funktion von SaaSy Land heute leistet, von Anmeldung, Zahlungen und Lizenzen bis zu Kursen, Blog und Adminbereich, und wo sie im Code liegt."
+metaTitle: "Funktionen: was jede leistet und wo sie liegt"
 ---
 
 Jede Seite in diesem Kapitel beschreibt den Code von saasyland.com so, wie er ist: die Website, den Kundenbereich und den Adminbereich, über die SaaSy Land verkauft wird. Ein Projekt, das die CLI generiert, enthält, was die Vorlagen der CLI heute unterstützen, aufgeführt unter [CLI](/docs/cli), und für die Abrechnung in generierten Projekten steht `BILLING_GENERATION` in `src/data/marketing.ts` heute auf <RepositoryFact name="billingGeneration" />. Eine Funktion ist **live**, wenn sie über einen Anwendungsfall eines Moduls, Better Auth oder Polar echte Daten liest oder schreibt. Jede Admin-Ansicht ist live: Eine Ansicht, deren Daten noch keine Quelle haben, wird nicht gebaut, und eine Lint-Regel hält Demo-Daten aus dem Admin-Code fern (siehe [Admin-Dashboard](/docs/features/admin-dashboard#real-data-only)).

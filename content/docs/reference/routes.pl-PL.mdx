@@ -1,6 +1,7 @@
 ---
 title: "Trasy"
 description: "Wszystkie ścieżki stron i API wraz ze stałą ROUTES, plikiem trasy i guardem."
+metaTitle: "Trasy: strony, ścieżki API i guardy"
 ---
 
 Każda ścieżka ma stałą w `ROUTES`, zadeklarowaną w `src/routes.ts`, który niczego nie importuje (zobacz [Ścieżki i nawigacja](/docs/conventions/routes#paths-and-navigation)). Jego klucze odpowiadają adresowi URL: `INDEX` oznacza ścieżkę, która jest jednocześnie stroną i rodzicem innych, a `BASE` rodzica, który nie jest stroną. Linki używają tej stałej, na przykład `<Link to={ROUTES.AUTH.SIGN_IN}>`, a router dodaje prefiks języka. Każda z poniższych stron jest też serwowana pod prefiksem każdego języka innego niż domyślny, na przykład `/pl-PL/terms`.

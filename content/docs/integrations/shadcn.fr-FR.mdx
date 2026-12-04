@@ -1,6 +1,7 @@
 ---
 title: "shadcn/ui et React Aria"
 description: "Primitives React Aria, components.json et le modèle de formulaire."
+metaDescription: "Les primitives React Aria derrière les composants shadcn, le fichier components.json qui les ajoute et le modèle que suit chaque formulaire."
 ---
 
 Les primitives de `src/presentation/components/shadcn/` sont des composants shadcn/ui construits sur React Aria Components ; elles utilisent donc des props React Aria comme `onPress`, `isDisabled`, `isPending` et `isSelected`. Quelques-unes encapsulent d’autres bibliothèques : `input-otp`, `embla-carousel-react`, `react-resizable-panels`, `recharts`, `sonner` et, pour le message scroller, `@shadcn/react`. Le drawer utilise `@base-ui/react`, comme celui du registre `aria-lyra` de shadcn. Les composants de l’application se trouvent dans `src/presentation/components/custom/` ; le dossier shadcn est exclu de la couverture de tests.

@@ -1,6 +1,7 @@
 ---
 title: "データグリッドを追加する"
 description: "絞り込み、非表示と固定のカラム、CSV の値を持つカラムのフックを書き、クライアントサイドの行かサーバーのクエリから DataGrid でレンダリングします。"
+metaTitle: "絞り込みと CSV 出力付きのデータグリッドを追加"
 ---
 
 新しいテーブルはすべて、`src/presentation/components/custom/data-grid.tsx` の `DataGrid` でレンダリングします（[データグリッド](/docs/ui/data-grid)）。検索、絞り込み、並べ替え、管理者ごとに並べ替えて保持できるレイアウト、選択、CSV の書き出し、スケルトン行、空の状態がすべて含まれています。テーブルに必要なのは、カラムのフックと 1 つの `<DataGrid />` だけです。完全な例は `/admin/orders` で、`src/presentation/components/custom/admin/payments/order-columns.tsx` と `src/routes/admin.orders.index.tsx` です。

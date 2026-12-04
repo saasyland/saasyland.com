@@ -1,6 +1,8 @@
 ---
 title: "package.json のスクリプト"
 description: "package.json のすべてのスクリプトと、その実行内容です。"
+metaTitle: "package.json のスクリプトと実行内容"
+metaDescription: "package.json のすべてのスクリプトと、その実行内容。開発サーバーやチェックから、ビルド、テスト、データベース、デプロイまで。"
 ---
 
 スクリプトはリポジトリのルートで `bun run <script>` として実行します。Wrangler を呼び出すスクリプトと、drizzle-kit を呼び出す `db:generate` は、それらを `vp exec` 経由で実行します。`vp exec` は `node_modules/.bin` のバイナリを使うため、常に `bun.lock` で固定されたバージョンが使われます。

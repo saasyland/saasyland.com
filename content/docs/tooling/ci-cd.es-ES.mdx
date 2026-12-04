@@ -1,6 +1,7 @@
 ---
 title: "CI/CD"
 description: "Flujos de trabajo de GitHub Actions para comprobaciones, pruebas en el navegador, despliegues y publicación de versiones."
+metaTitle: "CI/CD con flujos de trabajo de GitHub Actions"
 ---
 
 Los flujos de trabajo se encuentran en `.github/workflows/`. Los flujos de trabajo de la aplicación (`ci.yml`, `deploy.yml`, `preview.yml`, `journey.yml`, `updates.yml`, `e2e-reusable.yml` y `deploy-reusable.yml`) configuran la cadena de herramientas con la acción compuesta `.github/actions/setup`: Bun <RepositoryFact name="bunVersion" />, Vite+ con la versión de Node de `.nvmrc` y la caché de instalación de Bun, que `setup-vp` restaura una sola vez, `bun install --frozen-lockfile --ignore-scripts` y `bun run typegen`. `setup-vp` también restaura Vite+, su Node.js y su gestor de paquetes desde su caché de herramientas antes de que se ejecute su instalador, así que un job solo los descarga tras un cambio de versión. `remotion.yml`, en cambio, configura Node desde `.nvmrc` y npm.

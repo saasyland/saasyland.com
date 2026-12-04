@@ -1,11 +1,12 @@
 {
   "metadata": {
     "title": "Blog",
-    "description": "What changed in SaaSy Land, why, and what it cost."
+    "description": "Notes from building SaaSy Land: what changed, why it changed and what it cost, on SaaS stacks, AI coding agents, payments and testing."
   },
   "index": {
     "title": "Notes from the build",
     "description": "What changed, why it changed, and what it cost. Written while building the thing this site sells, so every post describes code that shipped and says plainly what is still arriving.",
+    "metaTitle": "Blog: notes on building SaaS with AI agents",
     "empty": "Nothing published yet.",
     "feed": "RSS feed",
     "featured": "Featured",
@@ -41,9 +42,10 @@
     "indexCount": "{shown, number} of {total, number}",
     "showing": "Showing {shown, number} of {total, number}",
     "loadMore": "Load more posts",
-    "pageTitle": "{title}, page {page, number}",
+    "pageTitle": "Older posts from the blog, page {page, number}",
     "pageHeading": "All posts, page {page, number}",
     "pageLead": "Page {page, number} of {pages, number} of the archive, newest first: {total, plural, one {# post} other {# posts}} in all.",
+    "pageDescription": "Page {page, number} of {pages, number} of the blog archive, newest first: {total, plural, one {# post} other {# posts}} on building SaaS with TypeScript, Cloudflare and AI agents.",
     "pagination": "Archive pages",
     "pageOf": "Page {page, number} of {pages, number}",
     "newer": "Newer posts",
@@ -51,6 +53,7 @@
   },
   "author": {
     "label": "Author",
+    "metaTitle": "{name}: posts and profile",
     "writtenBy": "Written by",
     "profiles": {
       "github": "{name} on GitHub",

@@ -15,7 +15,7 @@ import { CHANGELOG_DIRECTORY, ENTRY_KEY, entryItems, pullRequestOf } from "~/src
 import { formOfAddressProblems } from "~/src/lib/forms-of-address"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/lib/no-break-spaces"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
-import { buildTitle, sharedSnippetProblems, snippetLengthProblems } from "~/src/lib/seo"
+import { buildTitle, sharedSnippetProblems, snippetLengthProblems, untranslatedSnippetProblems } from "~/src/lib/seo"
 
 import { FAILURE_EXIT_CODE } from "./run-command.ts"
 import { readWranglerEnvironment } from "./wrangler-config"
@@ -369,8 +369,20 @@ const searchSnippetProblems = (translation: Translation): string[] => {
   return hasSearchSnippet(translation.label, post) ? snippetLengthProblems(snippet) : []
 }
 
-export const duplicateSnippetProblems = (pages: readonly Translation[]): string[] =>
-  sharedSnippetProblems(pages.filter(({ label }) => label.startsWith(DOCS_PREFIX)).map((page) => searchSnippetOf(page).snippet))
+const localizedSnippetOf = (page: Pick<Translation, "label" | "locale" | "target">) => {
+  const { post, snippet } = searchSnippetOf(page)
+
+  return { ...snippet, page: page.label.slice(0, -`.${page.locale}.mdx`.length), title: post.metaTitle ?? post.title }
+}
+
+export const duplicateSnippetProblems = (pages: readonly Translation[]): string[] => {
+  const docs = pages.filter(({ label }) => label.startsWith(DOCS_PREFIX))
+
+  return [
+    ...sharedSnippetProblems(docs.map((page) => searchSnippetOf(page).snippet)),
+    ...untranslatedSnippetProblems(docs.map((page) => localizedSnippetOf(page))),
+  ]
+}
 
 const changelogEntryProblems = (translation: Translation): string[] => [...entryKeyProblems(translation), ...entryItemProblems(translation)]
 

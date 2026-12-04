@@ -1,6 +1,8 @@
 ---
 title: "Fumadocs"
 description: "Колекції MDX для документації та блогу, локалізовані джерела й пошук."
+metaTitle: "Fumadocs: документація й блог на MDX із пошуком"
+metaDescription: "Fumadocs перетворює content/docs і content/blog на локалізовані сторінки: збірка MDX, індекси вмісту, компоненти й правила для вмісту."
 ---
 
 Fumadocs перетворює `content/docs` і `content/blog` на локалізовані сторінки. `bun run content` запускає `fumadocs-mdx` і записує `.source/`; `dev`, `typegen` і кожен скрипт збірки спершу запускають його. Застосунок читає скомпільований MDX сторінки з `.source/browser.ts` — у браузері та під час попереднього рендерингу, а все інше про вміст — з індексів, описаних нижче, тож розгорнутий Worker узагалі не містить вмісту (див. [Продуктивність](/docs/conventions/performance#the-worker-holds-no-docs-or-blog-content)).

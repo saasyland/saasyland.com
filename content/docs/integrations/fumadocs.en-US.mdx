@@ -1,6 +1,8 @@
 ---
 title: "Fumadocs"
 description: "MDX collections for the docs and blog, localized sources and search."
+metaDescription: "Fumadocs turns content/docs and content/blog into localized pages: the MDX build, the content indexes, the components and the content rules."
+metaTitle: "Fumadocs: MDX docs and blog with search"
 ---
 
 Fumadocs turns `content/docs` and `content/blog` into localized pages. `bun run content` runs `fumadocs-mdx` and writes `.source/`; `dev`, `typegen` and every build script run it first. The app reads the compiled MDX of a page from `.source/browser.ts`, in the browser and while prerendering, and everything else about the content from the indexes below, so the deployed Worker holds no content at all (see [Performance](/docs/conventions/performance#the-worker-holds-no-docs-or-blog-content)).

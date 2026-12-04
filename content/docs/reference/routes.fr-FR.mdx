@@ -1,6 +1,7 @@
 ---
 title: "Routes"
 description: "Chaque chemin de page et d’API, sa constante ROUTES, son fichier de route et son guard."
+metaTitle: "Routes : pages, chemins d’API et gardes"
 ---
 
 Chaque chemin a une constante dans `ROUTES`, déclarée dans `src/routes.ts`, qui n’importe rien (voir [Chemins et navigation](/docs/conventions/routes#paths-and-navigation)). Ses clés suivent l’URL : `INDEX` désigne un chemin qui est à la fois une page et le parent d’autres chemins, et `BASE` un parent qui n’est pas une page. Les liens utilisent la constante, par exemple `<Link to={ROUTES.AUTH.SIGN_IN}>`, et le routeur ajoute le préfixe de locale. Chaque page ci-dessous est aussi servie sous le préfixe de chaque locale autre que la locale par défaut, par exemple `/pl-PL/terms`.

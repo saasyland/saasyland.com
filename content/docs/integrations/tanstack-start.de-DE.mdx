@@ -1,6 +1,8 @@
 ---
 title: "TanStack Start"
 description: "Dateirouten, Loader, Prerendering und HTTP-Handler."
+metaDescription: "TanStack Start in dieser App: Dateirouten, Loader, welche Seiten beim Build vorgerendert werden, und die HTTP-Handler unter /api."
+metaTitle: "TanStack Start: Routen, Loader, Prerendering"
 ---
 
 Die Anwendung ist eine TanStack Start-App. `src/router.tsx` erstellt den Router mit einem QueryClient pro Request, der SSR-Query-Integration, Standardkomponenten für Fehler und Not-found, Preloading bei Interaktionsabsicht, einer Stale-Time von <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> für vorab geladene Seiten, sodass allein TanStack Query entscheidet, was frisch ist, und dem Sprach-`rewrite`. Es gibt keine Standardkomponente für Ladezustände: Jede Route legt ihr eigenes Skeleton fest (siehe [Lade-Skeletons](/docs/architecture/delivery-layer#lade-skeletons)). `src/routes.ts` exportiert `ROUTES`, die Pfadkonstanten, die Links, Guards und Head-Tags verwenden.

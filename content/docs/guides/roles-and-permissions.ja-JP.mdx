@@ -1,6 +1,7 @@
 ---
 title: "ロールと権限"
 description: "Better Auth のアクセスファイルで権限ステートメントとロールへの付与を宣言し、ルートガードとサーバー関数でチェックします。"
+metaTitle: "ロールと権限：宣言とチェックの方法"
 ---
 
 アクセス制御には Better Auth の admin プラグインを使います。`src/integrations/better-auth/auth.access.ts` は、すべてのリソースの権限ステートメントを `APP_STATEMENTS` で宣言してロールに付与し、そこから Better Auth のアクセス制御と権限チェックを組み立てます。これらはすべて、人がレビューする 1 つのファイルにまとまっています。ロールコードは `src/integrations/better-auth/auth.roles.ts` にあります。

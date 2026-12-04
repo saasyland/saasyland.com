@@ -73,7 +73,7 @@ const NAMESPACE = "pages.blog"
 
 const PAGE_NUMBER = /^[1-9]\d*$/u
 
-const archiveMessagesSchema = zod.object({ archive: zod.object({ pageLead: zod.string(), pageTitle: zod.string() }) })
+const archiveMessagesSchema = zod.object({ archive: zod.object({ pageDescription: zod.string(), pageTitle: zod.string() }) })
 
 export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
   component: BlogArchivePage,
@@ -105,8 +105,8 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
       listed: blogArchivePage(posts, page),
       locale,
       metadata: {
-        description: t("pageLead", { page, pages, total: index.length }),
-        title: t("pageTitle", { page, title: metadata.title }),
+        description: t("pageDescription", { page, pages, total: index.length }),
+        title: t("pageTitle", { page }),
       },
       offset: (page - BLOG_ARCHIVE.FIRST_PAGE) * BLOG_ARCHIVE.PAGE_SIZE,
       page,

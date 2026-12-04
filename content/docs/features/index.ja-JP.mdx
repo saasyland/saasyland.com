@@ -1,6 +1,8 @@
 ---
 title: "機能"
 description: "各機能が現在何をしているか、どこにあるかをまとめます。"
+metaTitle: "機能一覧：各機能の役割とコードの場所"
+metaDescription: "SaaSy Land の各機能が現在何をするのか、ログイン、決済、ライセンスからコース、ブログ、管理画面まで、その役割とコードの場所をまとめます。"
 ---
 
 この章の各ページは、SaaSy Land を販売するサイト、顧客アプリ、管理画面である saasyland.com のコードの現状をそのまま説明します。CLI が生成するプロジェクトに含まれるのは、現在の CLI のテンプレートが対応するものだけで、その一覧は [CLI](/docs/cli) にあります。生成したプロジェクトの課金は `src/data/marketing.ts` の `BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。モジュールのユースケース、Better Auth、Polar を通じて実データを読み書きする機能は**稼働中**です。管理画面はすべて稼働中です。データの取得元がまだない画面は作られず、lint ルールが管理画面のコードからデモデータを締め出します（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。

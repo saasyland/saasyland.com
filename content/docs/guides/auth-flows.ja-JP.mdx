@@ -1,6 +1,7 @@
 ---
 title: "認証フロー"
 description: "サインイン、メール認証を伴うサインアップ、パスワードリセット、二段階認証、OAuth、サインアウトの仕組みを説明します。"
+metaTitle: "認証フロー：ログイン、登録、パスワードリセット"
 ---
 
 Better Auth（`src/integrations/better-auth/auth.server.ts`）は、ユーザー、セッション、検証トークンを D1 に保存し、そのエンドポイントを `/api/auth` 配下で提供します。認証ページは `/auth` レイアウトの下にあり、そのフォームは `src/presentation/components/custom/auth/` にあります。

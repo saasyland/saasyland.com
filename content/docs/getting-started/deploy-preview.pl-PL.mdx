@@ -1,6 +1,8 @@
 ---
 title: "Wdrożenie środowiska podglądowego"
 description: "Przygotowanie zasobów Cloudflare i wdrożenie Workera w środowisku podglądowym."
+metaDescription: "Utwórz na Cloudflare osobną bazę D1, przestrzeń nazw KV i buckety R2 środowiska podglądowego, a potem wdróż Workera tego środowiska."
+metaTitle: "Wdrożenie podglądowego Workera na Cloudflare"
 ---
 
 W środowisku `preview` Worker `saasyland-preview` jest wdrażany pod adres `preview.saasyland.com`. Ma własną bazę D1, przestrzeń nazw KV i dwa buckety R2; `development` używa lokalnych zasobów i niczego z nim nie współdzieli.

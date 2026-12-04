@@ -4,6 +4,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
+import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
@@ -20,6 +21,7 @@ import {
   SOCIAL_IMAGE,
   sharedSnippetProblems,
   snippetLengthProblems,
+  untranslatedSnippetProblems,
 } from "~/src/lib/seo"
 import { buildSitemap, buildSitemapIndex, listedPages, newestModified } from "~/src/lib/sitemap"
 
@@ -48,10 +50,23 @@ const snippets = listed.map(({ canonical, description = "", documentTitle, lang 
   locale: lang,
   title: documentTitle,
 }))
-const snippetProblems = [...snippets.flatMap((snippet) => snippetLengthProblems(snippet)), ...sharedSnippetProblems(snippets)]
+const localized = listed.map(({ canonical, description = "", lang, title }) => ({
+  description,
+  label: canonical,
+  locale: lang,
+  page: deLocalizePathname(new URL(canonical).pathname),
+  title,
+}))
+const snippetProblems = [
+  ...snippets.flatMap((snippet) => snippetLengthProblems(snippet)),
+  ...sharedSnippetProblems(snippets),
+  ...untranslatedSnippetProblems(localized),
+]
 
 if (snippetProblems.length > 0) {
-  throw new Error(`Search results would cut or repeat the title or description of these pages:\n${snippetProblems.join("\n")}`)
+  throw new Error(
+    `Search results would cut, shorten or repeat the title or description of these pages, or show a localized page with the English one:\n${snippetProblems.join("\n")}`,
+  )
 }
 
 if (environment !== ENVIRONMENT.PRODUCTION) {

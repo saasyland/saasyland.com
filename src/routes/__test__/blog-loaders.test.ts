@@ -186,12 +186,9 @@ describe("blog archive loader", () => {
   it("lists one page of the archive under its own title, address and neighbours", async () => {
     const router = await load("/fr-FR/blog/page/2")
     const archive = router.state.matches.at(-1)
-    const title = `${frPagesBlogMessages.metadata.title}, page 2`
-    const description = createTranslator({ locale: "fr-FR", messages: frPagesBlogMessages, namespace: "archive" })("pageLead", {
-      page: 2,
-      pages: 2,
-      total: BLOG_ARCHIVE.PAGE_SIZE + 1,
-    })
+    const archiveMessages = createTranslator({ locale: "fr-FR", messages: frPagesBlogMessages, namespace: "archive" })
+    const title = archiveMessages("pageTitle", { page: 2 })
+    const description = archiveMessages("pageDescription", { page: 2, pages: 2, total: BLOG_ARCHIVE.PAGE_SIZE + 1 })
 
     expect(archive?.routeId).toBe(BlogArchiveRoute.id)
     expect(archive?.loaderData).toMatchObject({
@@ -343,6 +340,8 @@ describe("author loader", () => {
   it("loads the author with every post of the page's language by that author", async () => {
     const router = await load(`/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`)
     const author = router.state.matches.find((match) => match.routeId === AuthorRoute.id)
+    const authorMessages = createTranslator({ locale: "pl-PL", messages: plPagesBlogMessages, namespace: "author" })
+    const metaTitle = authorMessages("metaTitle", { name: BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI].name })
 
     expect(author?.loaderData).toMatchObject({
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
@@ -352,7 +351,7 @@ describe("author loader", () => {
     })
     expect(author?.meta).toStrictEqual(
       expect.arrayContaining([
-        { title: buildTitle({ locale: "pl-PL", title: BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI].name }) },
+        { title: buildTitle({ locale: "pl-PL", title: metaTitle }) },
         { content: plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI].description, name: "description" },
         { content: "profile", property: "og:type" },
         { content: `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`, property: "og:url" },

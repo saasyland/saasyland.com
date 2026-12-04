@@ -93,7 +93,10 @@ const authorSchema = zod.enum(BLOG_AUTHOR)
 
 const authorMessageSchema = zod.object({ description: zod.string() })
 
-const authorMessagesSchema = zod.object({ authors: zod.record(authorSchema, authorMessageSchema) })
+const authorMessagesSchema = zod.object({
+  author: zod.object({ metaTitle: zod.string() }),
+  authors: zod.record(authorSchema, authorMessageSchema),
+})
 
 export const Route = createFileRoute("/_site/_marketing/authors/$author")({
   component: AuthorPage,
@@ -114,14 +117,15 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     const t = createTranslator({
       locale,
       messages: { pages: { blog: authorMessagesSchema.parse(messages) } },
-      namespace: "pages.blog.authors",
+      namespace: "pages.blog",
     })
 
     return {
       author,
-      description: t(`${author}.description`),
+      description: t(`authors.${author}.description`),
       locale,
       posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary(post, locale)),
+      title: t("author.metaTitle", { name: BLOG_AUTHORS[author].name }),
     }
   },
   head: ({ loaderData, match }) => {
@@ -133,7 +137,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       description: loaderData.description,
       locale: loaderData.locale,
       pathname: blogAuthorPath(loaderData.author),
-      title: BLOG_AUTHORS[loaderData.author].name,
+      title: loaderData.title,
       type: "profile",
     })
   },

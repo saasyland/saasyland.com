@@ -1,6 +1,7 @@
 ---
 title: "Cloudflare R2"
 description: "Бакети MEDIA і BUNDLES: приватне сховище відео, матеріалів уроків і обкладинок курсів та бандли шаблонів CLI, які віддає Worker."
+metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 ---
 
 Кожне середовище прив'язує бакет R2 як `MEDIA` у `wrangler.jsonc`: `saasyland` у production, `saasyland-preview` для preview, локальний бакет `saasyland-local` для `bun run dev` і локальний бакет `saasyland-test` для тестової збірки. Бакети приватні: публічний доступ і URL-адреса `r2.dev` залишаються вимкненими, а кожне читання проходить через Worker. Можливість ліцензій прив'язує другий бакет, `BUNDLES`, для бандлів шаблонів CLI (див. [Бандли шаблонів](#template-bundles)).

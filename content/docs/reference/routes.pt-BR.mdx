@@ -1,6 +1,7 @@
 ---
 title: "Rotas"
 description: "Todas as páginas e caminhos de API, com a constante em ROUTES, o arquivo de rota e o guard de cada um."
+metaTitle: "Referência de rotas: páginas, API e guards"
 ---
 
 Todo caminho tem uma constante em `ROUTES`, declarada em `src/routes.ts`, que não importa nada (veja [Caminhos e navegação](/docs/conventions/routes#paths-and-navigation)). As chaves seguem a URL: `INDEX` nomeia um caminho que é ao mesmo tempo uma página e o pai de outros, e `BASE`, um pai que não é uma página. Os links usam a constante, por exemplo `<Link to={ROUTES.AUTH.SIGN_IN}>`, e o router adiciona o prefixo de locale. Cada página abaixo também é servida sob todos os prefixos de locale que não são o padrão, por exemplo `/pl-PL/terms`.

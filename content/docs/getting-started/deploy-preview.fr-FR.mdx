@@ -1,6 +1,8 @@
 ---
 title: "Déployer une préversion"
 description: "Provisionner les ressources Cloudflare et déployer le Worker de préversion."
+metaTitle: "Déployer un Worker de préversion sur Cloudflare"
+metaDescription: "Provisionnez sur Cloudflare la base D1, l’espace de noms KV et les buckets R2 propres à l’environnement de préversion, puis déployez son Worker."
 ---
 
 L’environnement `preview` déploie le Worker `saasyland-preview` sur `preview.saasyland.com`. Il dispose de sa propre base de données D1, de son propre espace de noms KV et de deux buckets R2 ; `development` utilise des ressources locales et ne partage rien avec lui.

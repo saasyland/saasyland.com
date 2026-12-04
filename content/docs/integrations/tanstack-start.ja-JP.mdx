@@ -1,6 +1,8 @@
 ---
 title: "TanStack Start"
 description: "ファイルルート、ローダー、プリレンダリング、HTTP ハンドラーです。"
+metaTitle: "TanStack Start：ルートとプリレンダリング"
+metaDescription: "このアプリでの TanStack Start。ファイルルート、ローダー、ビルド時にプリレンダリングするページ、/api 配下の HTTP ハンドラー。"
 ---
 
 このアプリケーションは TanStack Start アプリです。`src/router.tsx` はルーターを作成し、リクエストごとの QueryClient、SSR のクエリ統合、デフォルトのエラー・Not Found の各コンポーネント、インテントによるプリロード、何が新しいかを TanStack Query だけが決めるための <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> のプリロードの stale time、ロケールの `rewrite` を設定します。デフォルトのペンディングコンポーネントはなく、各ルートが独自のスケルトンを設定します（[読み込み中のスケルトン](/docs/architecture/delivery-layer#loading-skeletons)を参照）。`src/routes.ts` は `ROUTES` をエクスポートします。これはリンク、ガード、head タグで使われるパス定数です。

@@ -1,6 +1,8 @@
 ---
 title: "Scripts de package.json"
 description: "Chaque script de package.json et ce qu’il exécute."
+metaTitle: "Scripts de package.json : ce que fait chacun"
+metaDescription: "Chaque script de package.json et ce qu’il exécute : serveur de développement, contrôles, builds, tests, base de données et déploiements."
 ---
 
 Exécutez les scripts depuis la racine du dépôt avec `bun run <script>`. Les scripts qui appellent Wrangler, ainsi que `db:generate`, qui appelle drizzle-kit, les lancent via `vp exec`, qui prend le binaire dans `node_modules/.bin` : ils utilisent donc toujours les versions verrouillées dans `bun.lock`.

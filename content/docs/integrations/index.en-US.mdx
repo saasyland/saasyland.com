@@ -1,6 +1,8 @@
 ---
 title: "Integrations"
 description: "Vendor adapters under src/integrations."
+metaDescription: "The vendor adapters under src/integrations: TanStack Start, Better Auth, Cloudflare D1, KV, R2 and Workers, Resend, Fumadocs, use-intl and more."
+metaTitle: "Integrations: the vendors and their adapters"
 ---
 
 Each folder in `src/integrations/<vendor>/` wraps one vendor in `<prefix>.<concern>.ts` files, where the prefix is the vendor's short name (`auth`, `drizzle`, `i18n`, `form`): configuration, clients and thin adapters. Business rules and database operations stay in `src/modules`, and components never import a vendor client directly.

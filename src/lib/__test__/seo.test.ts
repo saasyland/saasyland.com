@@ -18,6 +18,7 @@ import {
   snippetColumns,
   snippetLengthProblems,
   socialImagePath,
+  untranslatedSnippetProblems,
 } from "~/src/lib/seo"
 
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -252,11 +253,12 @@ it("names social images after the canonical path", () => {
   expect(socialImagePath("/uk-UA/blog/post")).toBe(`/images/og/uk-UA/blog/post.${SOCIAL_IMAGE.FORMAT}`)
 })
 
-const snippet = (overrides: Partial<Parameters<typeof snippetLengthProblems>[0]> = {}) => ({
-  description: "What the page covers.",
+const snippet = (overrides: Partial<Parameters<typeof untranslatedSnippetProblems>[0][number]> = {}) => ({
+  description: "What the page covers, said plainly enough that a searcher knows what they will find.",
   label: `${APP_URL}/blog`,
   locale: "en-US",
-  title: "Blog — SaaSy Land",
+  page: "/notes",
+  title: "Blog: notes on building SaaS — SaaSy Land",
   ...overrides,
 })
 
@@ -272,11 +274,15 @@ describe("snippetLengthProblems", () => {
     expect(snippetLengthProblems(fitting)).toStrictEqual([])
   })
 
-  it("names a page without a description and a title or description that search results cut off", () => {
+  it("names a page without a description, and a title or description that search results cut off or that is too short", () => {
     const empty = snippet({ description: "" })
     const long = snippet({ description: LONG_DESCRIPTION, title: WIDE_TITLE })
 
     expect(snippetLengthProblems(empty)).toStrictEqual([`${APP_URL}/blog has no search description`])
+    expect(snippetLengthProblems(snippet({ description: "Short.", title: "Blog — SaaSy Land" }))).toStrictEqual([
+      `${APP_URL}/blog has a search title of 17 columns, fewer than ${String(SEARCH_SNIPPET_COLUMNS.MIN_TITLE)}`,
+      `${APP_URL}/blog has a search description of 6 columns, fewer than ${String(SEARCH_SNIPPET_COLUMNS.MIN_DESCRIPTION)}`,
+    ])
     expect(snippetLengthProblems(long)).toStrictEqual([
       `${APP_URL}/blog has a search title of ${String(SEARCH_SNIPPET_COLUMNS.TITLE + 2)} columns, more than ${String(SEARCH_SNIPPET_COLUMNS.TITLE)}`,
       `${APP_URL}/blog has a search description of ${String(SEARCH_SNIPPET_COLUMNS.DESCRIPTION + 1)} columns, more than ${String(SEARCH_SNIPPET_COLUMNS.DESCRIPTION)}`,
@@ -287,12 +293,26 @@ describe("snippetLengthProblems", () => {
 describe("sharedSnippetProblems", () => {
   it("names the pages of one locale that share a title or a description, and lets two locales share them", () => {
     const docs = snippet({ description: "Another page.", label: `${APP_URL}/docs/features/blog` })
-    const blogPage = snippet({ label: `${APP_URL}/blog/page/2`, title: "Blog, page 2 — SaaSy Land" })
+    const blogPage = snippet({ label: `${APP_URL}/blog/page/2`, title: "Older posts from the blog, page 2 — SaaSy Land" })
     const german = snippet({ label: `${APP_URL}/de-DE/blog`, locale: "de-DE" })
 
     expect(sharedSnippetProblems([snippet(), docs, blogPage, german])).toStrictEqual([
       `${APP_URL}/blog, ${APP_URL}/docs/features/blog share one search title`,
       `${APP_URL}/blog, ${APP_URL}/blog/page/2 share one search description`,
+    ])
+  })
+})
+
+describe("untranslatedSnippetProblems", () => {
+  it("names a localized page whose search title or description is the English page's, and passes pages with no English source", () => {
+    const english = snippet({ title: "Blog: notes on building SaaS" })
+    const german = snippet({ label: `${APP_URL}/de-DE/blog`, locale: "de-DE", title: "Blog: Notizen vom Bau eines SaaS" })
+    const polish = snippet({ description: "Notatki z budowy.", label: `${APP_URL}/pl-PL/blog`, locale: "pl-PL", title: english.title })
+    const orphan = snippet({ label: `${APP_URL}/uk-UA/draft`, locale: "uk-UA", page: "/draft" })
+
+    expect(untranslatedSnippetProblems([english, german, polish, orphan])).toStrictEqual([
+      `${APP_URL}/de-DE/blog repeats the en-US search description`,
+      `${APP_URL}/pl-PL/blog repeats the en-US search title`,
     ])
   })
 })

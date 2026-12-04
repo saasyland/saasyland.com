@@ -1,6 +1,8 @@
 ---
 title: "Інтеграції"
 description: "Адаптери постачальників у src/integrations."
+metaTitle: "Інтеграції: постачальники та їхні адаптери"
+metaDescription: "Адаптери постачальників у src/integrations: TanStack Start, Better Auth, Cloudflare D1, KV, R2 і Workers, Resend, Fumadocs, use-intl та інші."
 ---
 
 Кожна папка в `src/integrations/<vendor>/` обгортає одного постачальника у файли `<prefix>.<concern>.ts`, де префікс — коротка назва постачальника (`auth`, `drizzle`, `i18n`, `form`): конфігурацію, клієнти й тонкі адаптери. Бізнес-правила та операції з базою даних залишаються в `src/modules`, а компоненти ніколи не імпортують клієнт постачальника напряму.

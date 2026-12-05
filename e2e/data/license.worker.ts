@@ -1,7 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUSES, POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIERS, LICENSE_WEBHOOK_EVENTS } from "../../src/modules/license/license.constants"
 import { TEST_LICENSES, TEST_MACHINES_LICENSE } from "./licenses"
@@ -14,6 +14,8 @@ const guestPurchaseSchema = zod.object({ email: zod.email(), name: zod.string().
 const refundSchema = zod.object({ amount: zod.coerce.number().int().positive().optional(), order: zod.string().min(1) })
 
 const orderSchema = zod.object({ order: zod.string().min(1) })
+
+const disputeSchema = orderSchema.extend({ status: zod.enum(POLAR_DISPUTE_STATUSES) })
 
 const keySchema = zod.object({ key: zod.string().min(1) })
 
@@ -167,6 +169,21 @@ export const LICENSE_TEST_WORKER = [
       const { polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
       const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
       const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(revocation.data.order))
+      return Response.json(signedPolarWebhook({ data: revoked, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }))
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/polar/dispute",
+    respond: async (url, env) => {
+      const closed = disputeSchema.safeParse(Object.fromEntries(url.searchParams))
+      if (!closed.success) {
+        return invalid("An order ID and the status the dispute closed with are required")
+      }
+      const { createPolarDispute, polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      createPolarDispute(closed.data.order, closed.data.status)
+      const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(closed.data.order))
       return Response.json(signedPolarWebhook({ data: revoked, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }))
     },
   },

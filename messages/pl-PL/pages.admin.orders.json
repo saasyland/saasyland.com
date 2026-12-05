@@ -97,6 +97,30 @@
         "title": "Nie udało się połączyć z Polarem",
         "description": "Sekcja zamówienia pokazuje kopię zachowaną z webhooków Polara. Odśwież stronę, aby ponownie pobrać dane z Polara."
       }
+    },
+    "disputes": {
+      "title": "Spory o płatność",
+      "description": "Obciążenia zwrotne, które bank kupującego otworzył dla tej płatności, pobrane z Polara przy wczytaniu strony.",
+      "none": "Dla tej płatności nie otwarto żadnego sporu.",
+      "licence": "Przegrany spór kończy licencję kupioną w tym zamówieniu, a wygrany ją zachowuje.",
+      "fields": {
+        "amount": "Kwota sporu",
+        "openedAt": "Otwarto",
+        "reason": "Powód podany przez organizację kartową",
+        "evidenceDueBy": "Dowody do"
+      },
+      "status": {
+        "early_warning": "Wczesne ostrzeżenie",
+        "needs_response": "Wymaga odpowiedzi",
+        "under_review": "W trakcie rozpatrywania",
+        "prevented": "Zapobieżono zwrotem pieniędzy",
+        "won": "Wygrany",
+        "lost": "Przegrany"
+      },
+      "unavailable": {
+        "title": "Polar nie przekazał sporów",
+        "description": "Polar odmówił podania sporów dla tej płatności albo nie udało się ich pobrać. Token dostępu potrzebuje zakresu disputes:read, jak wyjaśnia przewodnik po konfiguracji Polara; potem odśwież stronę."
+      }
     }
   }
 }

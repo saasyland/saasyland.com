@@ -4,13 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
 import { executeQuery } from "~/src/platform/testing/lib/query"
-import { createPolarOrder, polarInvoiceUrl } from "~/src/platform/testing/mocks/polar"
+import { createPolarDispute, createPolarOrder, polarInvoiceUrl, revokePolarScope } from "~/src/platform/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_DASHBOARD_HOSTS, POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_DASHBOARD_HOSTS,
+  POLAR_DISPUTE_STATUS,
+  POLAR_ORDER_STATUS,
+  POLAR_ORGANIZATION_SLUG,
+  POLAR_SCOPE,
+} from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
@@ -151,5 +158,59 @@ describe("get-order", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
     await expect(executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+  })
+})
+
+describe("get-order disputes", () => {
+  it("lists the order's payment disputes from Polar, newest first, with the amount and tax disputed", async () => {
+    createPolarOrder(
+      { externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] },
+      { id: PAID_CORE.id, net_amount: 19_900 },
+    )
+    const lost = createPolarDispute(PAID_CORE.id, POLAR_DISPUTE_STATUS.LOST, {
+      created_at: "2026-11-02T10:00:00.000Z",
+      reason: "product_not_received",
+      tax_amount: 3781,
+    })
+    const open = createPolarDispute(PAID_CORE.id, POLAR_DISPUTE_STATUS.NEEDS_RESPONSE, {
+      created_at: "2026-11-20T10:00:00.000Z",
+      evidence_due_by: "2026-11-27T10:00:00.000Z",
+      reason: null,
+    })
+
+    const { disputes } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+
+    expect(disputes).toStrictEqual({
+      disputes: [
+        {
+          amount: { amount: 199, currency: "USD" },
+          evidenceDueBy: "2026-11-27T10:00:00.000Z",
+          id: open.id,
+          openedAt: new Date("2026-11-20T10:00:00.000Z"),
+          reason: null,
+          status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
+        },
+        {
+          amount: { amount: 236.81, currency: "USD" },
+          evidenceDueBy: null,
+          id: lost.id,
+          openedAt: new Date("2026-11-02T10:00:00.000Z"),
+          reason: "product_not_received",
+          status: POLAR_DISPUTE_STATUS.LOST,
+        },
+      ],
+      read: POLAR_READ.AVAILABLE,
+    })
+  })
+
+  it("shows the order and its live payment without the disputes while the token lacks the disputes:read scope", async () => {
+    createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
+    revokePolarScope(POLAR_SCOPE.DISPUTES)
+
+    const { disputes, polar } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
+
+    expect(disputes).toStrictEqual({ read: POLAR_READ.UNAVAILABLE })
+    expect(polar).toMatchObject({ read: POLAR_READ.AVAILABLE })
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISPUTES} scope`)])
   })
 })

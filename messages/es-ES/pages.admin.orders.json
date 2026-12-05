@@ -97,6 +97,30 @@
         "title": "No se ha podido contactar con Polar",
         "description": "La tarjeta del pedido muestra la copia guardada de los webhooks de Polar. Recarga la página para volver a consultar a Polar."
       }
+    },
+    "disputes": {
+      "title": "Disputas de pago",
+      "description": "Contracargos que el banco del comprador abrió sobre este pago, leídos de Polar al cargar esta página.",
+      "none": "No se ha abierto ninguna disputa sobre este pago.",
+      "licence": "Una disputa perdida pone fin a una licencia comprada con este pedido; una ganada la conserva.",
+      "fields": {
+        "amount": "Importe disputado",
+        "openedAt": "Abierta",
+        "reason": "Motivo según la red de tarjetas",
+        "evidenceDueBy": "Pruebas antes del"
+      },
+      "status": {
+        "early_warning": "Alerta temprana",
+        "needs_response": "Requiere respuesta",
+        "under_review": "En revisión",
+        "prevented": "Evitada con un reembolso",
+        "won": "Ganada",
+        "lost": "Perdida"
+      },
+      "unavailable": {
+        "title": "Polar no ha devuelto las disputas",
+        "description": "Polar ha rechazado o no ha podido listar las disputas de este pago. El token de acceso necesita el permiso disputes:read, como explica la guía de configuración de Polar; después, recarga la página."
+      }
     }
   }
 }

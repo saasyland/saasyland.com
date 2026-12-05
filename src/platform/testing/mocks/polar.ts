@@ -35,6 +35,8 @@ import { polarCore } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_CHECKOUT_ID_PLACEHOLDER,
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
+  POLAR_DISPUTE_NEWEST_FIRST,
+  POLAR_DISPUTE_STATUS,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
@@ -55,11 +57,15 @@ const METADATA_VALUE_MAX_LENGTH = 500
 const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
+const DISPUTE_REASON = "fraudulent"
+const RESOLVED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
+const CLOSED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.PREVENTED, ...RESOLVED_DISPUTE_STATUSES])
 
 export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   ...POLAR_DISCOUNTS_API,
+  DISPUTES: "/v1/disputes/",
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
@@ -79,6 +85,7 @@ const licenseKeys = new Map<string, models.LicenseKeyWithActivations>()
 const activationConditions = new Map<string, models.LicenseKeyActivate["conditions"]>()
 const customers = new Map<string, models.CustomerIndividual>()
 const licenseKeyGrants = new Map<string, models.BenefitGrantLicenseKeysWebhook>()
+const disputes = new Map<string, models.Dispute>()
 const unreachableLicenseKeys = new Set<string>()
 const grantedScopes = new Set<PolarScope>()
 
@@ -103,6 +110,7 @@ const resetPolar = (): void => {
   activationConditions.clear()
   customers.clear()
   licenseKeyGrants.clear()
+  disputes.clear()
   unreachableLicenseKeys.clear()
   for (const scope of Object.values(POLAR_SCOPE)) {
     grantedScopes.add(scope)
@@ -249,6 +257,31 @@ export const polarLicenseKeyGrantOf = (orderId: string): models.BenefitGrantLice
   found(licenseKeyGrants.get(orderId), "licence-key grant of order", orderId)
 
 export const polarOrderOf = (orderId: string): models.Order => found(orders.get(orderId), "order", orderId)
+
+export const createPolarDispute = (orderId: string, status: models.DisputeStatus, fields: Partial<models.Dispute> = {}): models.Dispute => {
+  const order = polarOrderOf(orderId)
+  const dispute = {
+    amount: order.net_amount,
+    case_id: null,
+    closed: CLOSED_DISPUTE_STATUSES.has(status),
+    created_at: new Date().toISOString(),
+    currency: order.currency,
+    customer: customerOf(order),
+    evidence_due_by: null,
+    id: crypto.randomUUID(),
+    modified_at: null,
+    order_id: orderId,
+    past_due: false,
+    payment_id: crypto.randomUUID(),
+    reason: DISPUTE_REASON,
+    resolved: RESOLVED_DISPUTE_STATUSES.has(status),
+    status,
+    tax_amount: order.tax_amount,
+    ...fields,
+  } satisfies models.Dispute
+  disputes.set(dispute.id, dispute)
+  return dispute
+}
 
 export const cutOffPolarLicenseKey = (key: string): void => {
   const licenseKey = found(
@@ -400,6 +433,13 @@ const productUpdateSchema = zod.strictObject({
   name: productNameSchema.nullable().optional(),
   visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
 } satisfies RequestSchema<models.ProductUpdate>)
+
+const disputesQuerySchema = zod.strictObject({
+  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
+  order_id: zod.string().min(1),
+  page: zod.coerce.number().int().min(1),
+  sorting: zod.literal(POLAR_DISPUTE_NEWEST_FIRST),
+})
 
 const customerSessionCreateSchema = zod.strictObject({
   external_customer_id: zod.string().min(1),
@@ -649,6 +689,21 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
   return productReply(HTTP_STATUS.OK, updated)
 }
 
+const listDisputes = (request: Request) => {
+  const query = disputesQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
+  if (!query.success) {
+    return invalid("query", zod.prettifyError(query.error))
+  }
+  const { limit, order_id: orderId, page } = query.data
+  const items = [...disputes.values()]
+    .filter((dispute) => dispute.order_id === orderId)
+    .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
+  return respond(HTTP_STATUS.OK, {
+    items: items.slice((page - 1) * limit, page * limit),
+    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+  } satisfies models.ListResourceDispute)
+}
+
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
 const readInvoice = (_request: Request, match: URLPatternResult): Response => {
@@ -696,6 +751,7 @@ const ENDPOINTS: readonly Endpoint[] = [
     respond: deactivateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
+  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.DISPUTES }), respond: listDisputes, scope: POLAR_SCOPE.DISPUTES },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }), respond: readLicenseKey, scope: POLAR_SCOPE.LICENSE_KEYS },
   {
     method: "PATCH",

@@ -1,4 +1,5 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test"
+import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
 import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
@@ -104,6 +105,10 @@ export const signRefund = (request: APIRequestContext, orderId: string): Promise
 
 export const revokeLicenseKey = async (request: APIRequestContext, orderId: string): Promise<void> => {
   await post(request, await signRevocation(request, orderId))
+}
+
+export const closeDispute = async (request: APIRequestContext, orderId: string, status: models.DisputeStatus): Promise<void> => {
+  await post(request, await signedWebhookFrom(request, "/__test/polar/dispute", { order: orderId, status }))
 }
 
 export const cutOffPolar = async (request: APIRequestContext, key: string): Promise<void> => {

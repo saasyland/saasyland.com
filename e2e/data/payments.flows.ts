@@ -43,6 +43,19 @@ export const PAYMENTS_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
+    id: "admin-order-disputes",
+    outcome:
+      "An order page lists the payment disputes Polar records on the order, newest first, with their status, amount, opening time, reason and evidence deadline and what a lost or won dispute means for a licence, says when there is none, and says without an error when Polar does not share them",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-orders.spec.ts",
+        title: "the admin reads the payment dispute Polar records on an order, and that an order without one has none",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-orders-discount-country",
     outcome:
       "/admin/orders shows each order's discount and billing country from the copy, filters by any discount, no discount, one discount and the billing country on the server, and says nothing matches a filter that finds no order",

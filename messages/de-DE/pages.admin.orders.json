@@ -97,6 +97,30 @@
         "title": "Polar war nicht erreichbar",
         "description": "Die Bestellkarte zeigt die Kopie aus den Webhooks von Polar. Lade die Seite neu, um Polar erneut zu fragen."
       }
+    },
+    "disputes": {
+      "title": "Zahlungsstreitigkeiten",
+      "description": "Rückbuchungen, die die Bank des Käufers zu dieser Zahlung eröffnet hat, beim Laden dieser Seite von Polar gelesen.",
+      "none": "Zu dieser Zahlung wurde keine Streitigkeit eröffnet.",
+      "licence": "Eine verlorene Streitigkeit beendet eine mit dieser Bestellung gekaufte Lizenz, eine gewonnene behält sie.",
+      "fields": {
+        "amount": "Streitbetrag",
+        "openedAt": "Eröffnet",
+        "reason": "Grund laut Kartennetzwerk",
+        "evidenceDueBy": "Nachweise fällig bis"
+      },
+      "status": {
+        "early_warning": "Frühwarnung",
+        "needs_response": "Antwort nötig",
+        "under_review": "In Prüfung",
+        "prevented": "Durch Erstattung abgewendet",
+        "won": "Gewonnen",
+        "lost": "Verloren"
+      },
+      "unavailable": {
+        "title": "Polar hat die Streitigkeiten nicht geliefert",
+        "description": "Polar hat die Liste der Streitigkeiten zu dieser Zahlung abgelehnt oder nicht geliefert. Das Zugriffstoken braucht den Scope disputes:read, wie die Anleitung zur Polar-Einrichtung erklärt; lade die Seite danach neu."
+      }
     }
   }
 }

@@ -132,3 +132,175 @@ test("a day of the changelog links every bullet to its pull request or commit an
     expect(links.toSorted(byEntry)).toStrictEqual(expected.toSorted(byEntry))
   }
 })
+
+test("blog opens a published article without browser errors", async ({ appPage, page }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto("/blog")
+  await appPage.waitForAppReady()
+  await page.locator('main h3 a[href^="/blog/"]').first().click()
+  await expect(page).toHaveURL(/\/blog\/.+/u)
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test.describe("server rendering and client navigation", () => {
+  test("/blog renders its heading before JavaScript runs", async ({ pageWithoutJavaScript }) => {
+    await pageWithoutJavaScript.goto("/blog")
+    await expect(pageWithoutJavaScript.getByRole("heading", { level: 1 })).toBeVisible()
+    await expect(pageWithoutJavaScript.locator('main h3 a[href^="/blog/"]').first()).toBeVisible()
+  })
+
+  for (const prefix of ["", "/ja-JP", "/pt-BR"]) {
+    test(`${prefix || "/"} docs navigation during hydration keeps the next page intact`, async ({ appPage, browserName, page }) => {
+      test.skip(browserName !== "chromium", "CPU throttling uses the Chrome DevTools Protocol")
+      const errors: string[] = []
+      page.on("pageerror", (error) => errors.push(error.message))
+      const devtools = await page.context().newCDPSession(page)
+      await devtools.send("Emulation.setCPUThrottlingRate", { rate: 6 })
+      await page.goto(`${prefix}/docs/getting-started`)
+      await appPage.waitForAppReady()
+      await page.locator(`a[href="${prefix}/docs/getting-started/installation"]`).first().click()
+      await expect(page).toHaveURL(new RegExp(`${prefix}/docs/getting-started/installation$`, "u"))
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+      await expect(page.locator("html")).toHaveAttribute("lang", prefix === "" ? "en-US" : prefix.slice(1))
+      expect(errors).toEqual([])
+    })
+  }
+
+  test("a docs page whose content is still loading gives way to the page skeleton, and the next page brings its own previous and next links", async ({
+    appPage,
+    browser,
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    const current = Promise.withResolvers<void>()
+    const next = Promise.withResolvers<void>()
+    await page.route(ENGLISH_MDX_CHUNK, async (route) => {
+      await (route.request().url().includes(INSTALLATION_CHUNK) ? next.promise : current.promise)
+      await route.continue()
+    })
+    await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+
+    await page.locator(`a[href="${INSTALLATION_PATH}"]`).first().click()
+    await expect(page).toHaveURL(INSTALLATION_PATH)
+    await expect(page.locator('main[aria-busy="true"]')).toBeVisible()
+    current.resolve()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0)
+
+    next.resolve()
+    await appPage.waitForAppReady()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+    const reference = await browser.newPage()
+    await reference.goto(INSTALLATION_PATH)
+    await expect(reference.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+    const pages = await reference.locator(PAGER).evaluateAll((links) => links.map((link) => link.getAttribute("href")))
+    await reference.close()
+    expect(pages.length).toBeGreaterThan(0)
+    expect(await page.locator(PAGER).evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(pages)
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe("a slow navigation to the docs", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(turnOnDataSaver)
+  })
+
+  test("shows the docs skeleton below the site header until the docs layout and page have loaded", async ({ appPage, page }) => {
+    const loaded = Promise.withResolvers<void>()
+    await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await page.route(ENGLISH_DOCS_INDEX_CHUNK, async (route) => {
+      await loaded.promise
+      await route.continue()
+    })
+
+    await page.locator(`header a[href="${ROUTES.DOCS.INDEX}"]`).first().click()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0)
+    await expect(page.locator('[aria-busy="true"] [data-slot="skeleton"]').filter({ visible: true }).first()).toBeVisible()
+    await expect(page.getByRole("banner")).toBeVisible()
+
+    loaded.resolve()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DOCS_TITLE ?? "")
+    await expect(page.locator('[aria-busy="true"]').filter({ visible: true })).toHaveCount(0)
+  })
+
+  test("keeps the docs sidebar and shows the page skeleton until the next docs page has loaded", async ({ appPage, page }) => {
+    const loaded = Promise.withResolvers<void>()
+    await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await page.route(ENGLISH_MDX_CHUNK, async (route) => {
+      if (route.request().url().includes(INSTALLATION_CHUNK)) {
+        await loaded.promise
+      }
+      await route.continue()
+    })
+
+    await page.locator(`#nd-sidebar a[href="${INSTALLATION_PATH}"]`).click()
+    await expect(page.locator('main[aria-busy="true"]')).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0)
+    await expect(page.locator(`#nd-sidebar a[href="${INSTALLATION_PATH}"]`)).toBeVisible()
+
+    loaded.resolve()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+    await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0)
+  })
+})
+
+test.describe("content without the Worker", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(turnOnDataSaver)
+  })
+
+  test("client navigations through the docs and the blog request nothing but static files", async ({ appPage, page }) => {
+    await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const requests: string[] = []
+    page.on("request", (request) => requests.push(new URL(request.url()).pathname))
+
+    await page.locator(`header a[href="${ROUTES.DOCS.INDEX}"]`).first().click()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DOCS_TITLE ?? "")
+    await page.locator(`a[href="${GETTING_STARTED_PATH}"]`).first().click()
+    await expect(page).toHaveURL(GETTING_STARTED_PATH)
+    await page.locator(`a[href="${INSTALLATION_PATH}"]`).first().click()
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(INSTALLATION_TITLE ?? "")
+    await page.locator(`header a[href="${ROUTES.BLOG.INDEX}"]`).first().click()
+    await expect(page).toHaveURL(ROUTES.BLOG.INDEX)
+    await page.locator('main h3 a[href^="/blog/"]').first().click()
+    await expect(page).toHaveURL(/\/blog\/.+/u)
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+
+    expect(requests.length).toBeGreaterThan(0)
+    expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
+  })
+
+  for (const { label, locale, prefix, query } of [
+    { label: englishFumadocs.search.label, locale: "en-US", prefix: "", query: "installation" },
+    { label: polishFumadocs.search.label, locale: "pl-PL", prefix: "/pl-PL", query: "instalacja" },
+  ]) {
+    test(`the ${locale} docs search downloads its own static index and finds pages in it`, async ({ appPage, page }) => {
+      await page.goto(`${prefix}${GETTING_STARTED_PATH}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await appPage.waitForAppReady()
+      const requests: string[] = []
+      page.on("request", (request) => requests.push(new URL(request.url()).pathname))
+
+      const trigger = page.getByRole("button", { name: new RegExp(`^${label}`, "u") }).first()
+      const dialog = page.getByRole("dialog")
+      await expect(async () => {
+        if (!(await dialog.isVisible())) {
+          await trigger.click({ timeout: SEARCH_OPEN_TIMEOUT_MS })
+        }
+        await expect(dialog).toBeVisible({ timeout: SEARCH_OPEN_TIMEOUT_MS })
+      }).toPass()
+      expect(requests.filter((pathname) => SEARCH_INDEX.test(pathname))).toEqual([])
+      await dialog.getByRole("combobox").fill(query)
+
+      await expect(dialog.getByRole("option").first()).toBeVisible()
+      expect(requests.flatMap((pathname) => SEARCH_INDEX.exec(pathname)?.groups?.["locale"] ?? [])).toEqual([locale])
+      expect(requests.filter((pathname) => !STATIC_FILE.test(pathname))).toEqual([])
+    })
+  }
+})

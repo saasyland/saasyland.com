@@ -162,7 +162,9 @@ test.describe("landing page", () => {
       "href",
       `/courses/${TEST_COURSE.slug}`,
     )
-    const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+    const tile = showcase
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
     await expect(tile.getByText(`3 of ${String(TEST_LESSONS.length)} lessons ready`)).toBeVisible()
     await expect(tile.getByRole("link", { name: `${freeLesson.title["en-US"]} Free preview` })).toBeVisible()
     await expect(tile.getByRole("link", { name: `${accountLesson.title["en-US"]} Locked: free with an account` })).toContainText(
@@ -189,7 +191,9 @@ test.describe("landing page", () => {
     const showcase = landingPage.courseShowcase()
     await showcase.scrollIntoViewIfNeeded()
     const title = showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })
-    const tile = showcase.getByRole("listitem").filter({ has: title })
+    const tile = showcase
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
     const free = tile.getByRole("listitem").filter({ hasText: freeLesson.title["en-US"] })
     const recording = tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })
     const freeLink = free.getByRole("link")
@@ -230,7 +234,9 @@ test.describe("landing page", () => {
         await document.fonts.ready
       })
 
-      const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+      const tile = showcase
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
       const layout = await badgeLayout(tile)
       const label = `${String(viewport.width)}px`
       expect(layout.badges, label).toBeGreaterThan(0)

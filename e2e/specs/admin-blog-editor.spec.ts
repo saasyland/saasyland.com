@@ -53,7 +53,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
 
   await page.getByRole("button", { name: editor.save }).click()
   await expect(page.getByText(editor.saved)).toBeVisible()
-  await expect(page.getByText(editor.status.draftSaved)).toBeVisible()
+  await expect(page.getByText(editor.status.draftSaved, { exact: true })).toBeVisible()
 
   await page.getByRole("button", { exact: true, name: editor.publish }).click()
   await expect(page.getByText(new RegExp(`^${editor.published.replace("{number}", String.raw`\d+`)}$`, "u"))).toBeVisible()
@@ -70,5 +70,7 @@ test("the admin writes a new post in every language, saves it as a draft on its 
   expect(repository.files[`content/changelog/${String(pullRequest?.number)}.en-US.mdx`]).toBe(
     `- Added: the blog post [Notes from the editor](/blog/${slug}).\n`,
   )
-  await expect(page.getByText(editor.status.pullRequestOpen.replace("{number}", String(pullRequest?.number)))).toBeVisible()
+  await expect(
+    page.getByText(editor.status.pullRequestOpen.replace("{number}", String(pullRequest?.number)), { exact: true }),
+  ).toBeVisible()
 })

@@ -1,0 +1,34 @@
+{
+  "title": "Registro de auditoría",
+  "description": "Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, o cambió su rol, y cuándo. Una cuenta eliminada aparece con su ID.",
+  "empty": "Aún no hay nada registrado",
+  "emptyDescription": "Los bloqueos, cambios de rol, suplantaciones y eliminaciones de cuentas aparecen aquí en cuanto ocurren.",
+  "search": "Buscar por cuenta, ID o motivo del bloqueo",
+  "table": {
+    "headers": {
+      "createdAt": "Fecha",
+      "action": "Acción",
+      "actor": "Por",
+      "target": "Cuenta",
+      "details": "Detalles",
+      "country": "País"
+    },
+    "deletedAccount": "Cuenta eliminada",
+    "noCountry": "Desconocido",
+    "none": "Ninguno"
+  },
+  "actions": {
+    "ban": "Bloqueada",
+    "unban": "Desbloqueada",
+    "set-role": "Rol cambiado",
+    "impersonate": "Suplantación iniciada",
+    "stop-impersonating": "Suplantación terminada",
+    "delete": "Cuenta eliminada"
+  },
+  "details": {
+    "noReason": "Sin motivo",
+    "permanent": "Sin fecha de fin",
+    "until": "Hasta el {value, date, date}",
+    "role": "Nuevo rol: {role}"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Registro di controllo",
+  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, e quando. Un account eliminato compare con il suo ID.",
+  "empty": "Ancora nessuna registrazione",
+  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente ed eliminazioni di account compaiono qui non appena avvengono.",
+  "search": "Cerca per account, ID o motivo del blocco",
+  "table": {
+    "headers": {
+      "createdAt": "Data",
+      "action": "Azione",
+      "actor": "Da",
+      "target": "Account",
+      "details": "Dettagli",
+      "country": "Paese"
+    },
+    "deletedAccount": "Account eliminato",
+    "noCountry": "Sconosciuto",
+    "none": "Nessuno"
+  },
+  "actions": {
+    "ban": "Bloccato",
+    "unban": "Sbloccato",
+    "set-role": "Ruolo cambiato",
+    "impersonate": "Accesso come utente iniziato",
+    "stop-impersonating": "Accesso come utente terminato",
+    "delete": "Account eliminato"
+  },
+  "details": {
+    "noReason": "Nessun motivo indicato",
+    "permanent": "Senza scadenza",
+    "until": "Fino al {value, date, date}",
+    "role": "Nuovo ruolo: {role}"
+  }
+}

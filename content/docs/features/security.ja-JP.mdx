@@ -9,6 +9,7 @@ metaDescription: "アプリが実装しているセッション、Cookie、レ�
 - **セッション**: D1 に保存される Better Auth のセッション、Cookie プレフィックス `saasyland`、ローカル以外のモードでのセキュア Cookie、モード別の許可ホスト、クライアントアドレスとしての `cf-connecting-ip`。クライアント側のセッションにトークンは含まれません。
 - **アカウント**: 必須のメール確認、Better Auth の `haveIBeenPwned` プラグインによる既知のデータ漏洩とのパスワードの照合、パスワードのリセット、変更、設定の際のほかのセッションの失効と通知メールの送信、バックアップコード付きの任意の TOTP、ハッシュ化して保存される確認用識別子、暗号化された OAuth トークン。アカウントの最後のログイン方法は連携を解除できません。アカウントの削除には、そのパスワードと、アカウントのアドレスにメールで届くリンクが必要です。このリンクは、ログインが必要なページで削除を承認するためだけに使われます（[設定](/docs/features/settings)）。
 - **認可**: ルートでは `requireSignedIn` と `requireAdmin`、サーバー関数では、`auth.access.ts` が宣言するロールとステートメントを使う `authorized(permission)`。
+- **監査ログ**: 利用停止、利用停止の解除、ロールの変更、代理ログインの開始と終了、アカウントの削除は、どれも D1 の `audit_log` テーブルにエントリーを追加します。記録するのは変更を行った Better Auth エンドポイントの after フックで、管理画面から呼ばれた場合も、直接のリクエストで呼ばれた場合も同じです。エントリーには、操作、操作したアカウントと対象アカウントの ID、利用停止の理由と終了日時または新しいロール、日時、リクエストの国が入り、IP アドレス、ブラウザー、名前、メールアドレスは保持しません。管理者は **ユーザー管理 → 監査ログ** で閲覧でき、これには `auditLog: ["read"]` が必要です（[ユーザー（管理）](/docs/features/users-admin#audit-log)）。
 - **レート制限**: Better Auth のリミッターと `withRateLimit` ミドルウェアが D1 の `rate_limit` テーブルを共有します。`RATE_LIMITS.SENSITIVE` は <RepositoryFact name="sensitiveRateLimit" /> 回、`RATE_LIMITS.TOKEN` は <RepositoryFact name="tokenRateLimit" /> 回の呼び出しを、クライアントとアクションごとに <RepositoryFact name="rateLimitWindowSeconds" unit="second" /> あたり許可します。確認メール、パスワードリセットメール、ニュースレターの確認メールも、種類ごとにアドレスあたり 1 時間に <RepositoryFact name="recipientEmailsPerHour" /> 通までに制限されます（`withinRecipientRateLimit`、アドレスの SHA-256 ハッシュがキー）。上限を超えると、エラーを返さずにメールの送信を省略します。決済の開始は、どのサーバー関数が開始するかにかかわらず、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までに制限されます（[決済](/docs/features/payments#checkout)）。[CLI ライセンス API](/docs/features/cli-licence-api) は、そのリクエストをアドレスごととライセンスキーごとに同じテーブルでカウントします。
 - **エラー**: リクエストミドルウェアが失敗を `AppError` のコード（`src/modules/_core/constants/errors.ts`）に変換するため、クライアントがサーバーの生のメッセージを受け取ることはありません。コンポーネントは `useErrorMessage` で表示します。
 - **Webhook とフォーム**: Polar の Webhook は `POLAR_WEBHOOK_SECRET` で検証されます。ニュースレターの購読（`subscribeToNewsletter`）と決済セッション（`createCheckout`。リクエストのオリジンを、決済画面をフレームに表示できる唯一のページとして Polar に送ります）は、`appHostsForMode` が返すビルドモードのホスト上で、HTTPS 経由、または development と test では HTTP 経由で送られたものだけを受け付けます（`src/lib/request-origin.ts` の `trustedRequestOrigin`）。
@@ -22,7 +23,7 @@ metaDescription: "アプリが実装しているセッション、Cookie、レ�
 ## 未実装
 
 - スタイル、画像、メディア、フォント、接続に対する Content Security Policy のディレクティブ、Trusted Types、違反のレポート。ポリシーが制限するのは、スクリプト、ページが開くフレーム、プラグイン、ベース URL、フレームへの埋め込みです。
-- 利用停止、削除、代理ログインを含む監査ログ。セッション一覧には、各ログインの国、IP アドレス、ブラウザーが表示されます。
+- ほかの管理操作（パスワードのリセット、セッションの取り消し、設定の変更など）の監査ログ。[監査ログ](/docs/features/users-admin#audit-log)は利用停止、ロールの変更、代理ログイン、アカウントの削除を記録し、セッション一覧には各ログインの国、IP アドレス、ブラウザーが表示されます。
 - 公開フォームのボット対策や CAPTCHA。
 
 ## 関連ガイド

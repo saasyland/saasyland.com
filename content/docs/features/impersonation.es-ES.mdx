@@ -34,7 +34,7 @@ Ambas mutaciones esperan primero a `settleQueries` (`src/lib/settle-queries.ts`)
 - La tarjeta de sesiones del perfil de un usuario sí las muestra, así que un administrador puede revocar una sesión de suplantación que otro administrador dejó abierta.
 - Las guardas de ruta eliminan de la caché de consultas los datos del usuario anterior cuando cambia el usuario de la sesión, así que cada navegación posterior al inicio o al fin de la suplantación carga los datos del usuario correcto.
 
-No existe un registro de auditoría de la suplantación.
+Iniciar y terminar una suplantación añade, cada vez, una entrada al [registro de auditoría](/docs/features/users-admin#audit-log) a nombre del administrador que suplantó, ya venga el cambio del menú, del banner o de una petición enviada directamente a los endpoints de Better Auth. Una sesión de suplantación que caduca, o que un administrador revoca desde la tarjeta de sesiones, no registra ningún fin.
 
 ## Guías relacionadas
 

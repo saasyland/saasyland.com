@@ -1,0 +1,34 @@
+{
+  "title": "Audit-Log",
+  "description": "Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat, und wann. Ein gelöschtes Konto erscheint mit seiner ID.",
+  "empty": "Noch nichts aufgezeichnet",
+  "emptyDescription": "Sperren, Rollenänderungen, Identitätswechsel und Kontolöschungen erscheinen hier, sobald sie passieren.",
+  "search": "Konto, ID oder Sperrgrund suchen",
+  "table": {
+    "headers": {
+      "createdAt": "Zeitpunkt",
+      "action": "Aktion",
+      "actor": "Von",
+      "target": "Konto",
+      "details": "Details",
+      "country": "Land"
+    },
+    "deletedAccount": "Gelöschtes Konto",
+    "noCountry": "Unbekannt",
+    "none": "Keine"
+  },
+  "actions": {
+    "ban": "Gesperrt",
+    "unban": "Freigeschaltet",
+    "set-role": "Rolle geändert",
+    "impersonate": "Identitätswechsel begonnen",
+    "stop-impersonating": "Identitätswechsel beendet",
+    "delete": "Konto gelöscht"
+  },
+  "details": {
+    "noReason": "Kein Grund angegeben",
+    "permanent": "Unbefristet",
+    "until": "Bis {value, date, date}",
+    "role": "Neue Rolle: {role}"
+  }
+}

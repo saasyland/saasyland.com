@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, RefAttributes } from "react"
 
 import { useRouter } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
@@ -38,7 +38,7 @@ const TabsList = ({ className, variant = "default", ...props }: TabListProps<obj
   <TabListPrimitive className={cn(tabsListVariants({ variant }), className)} data-slot="tabs-list" data-variant={variant} {...props} />
 )
 
-const TabsTrigger = ({ className, ...props }: Omit<TabProps, "className"> & { className?: string }) => (
+const TabsTrigger = ({ className, ...props }: Omit<TabProps, "className"> & RefAttributes<HTMLDivElement> & { className?: string }) => (
   <TabPrimitive
     className={cn(
       "relative inline-flex h-[calc(100%-1px)] flex-1 cursor-default items-center justify-center gap-1.5 rounded-sm border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -52,7 +52,15 @@ const TabsTrigger = ({ className, ...props }: Omit<TabProps, "className"> & { cl
   />
 )
 
-type TabsLinkProps = Omit<ComponentProps<typeof TabsTrigger>, "href" | "onFocus" | "onHoverStart"> & { href: string }
+type TabsLinkProps = Omit<ComponentProps<typeof TabsTrigger>, "href" | "onFocus" | "onHoverStart" | "ref"> & { href: string }
+
+const revealSelected = (tab: HTMLDivElement | null): void => {
+  const list = tab?.parentElement
+  if (tab?.getAttribute("aria-selected") !== "true" || list === null || list === undefined) {
+    return
+  }
+  list.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - list.getBoundingClientRect().right)
+}
 
 const TabsLink = ({ href, ...props }: TabsLinkProps) => {
   const router = useRouter()
@@ -61,7 +69,7 @@ const TabsLink = ({ href, ...props }: TabsLinkProps) => {
     void router.preloadRoute({ to: href })
   }
 
-  return <TabsTrigger {...props} href={href} onFocus={preload} onHoverStart={preload} />
+  return <TabsTrigger {...props} href={href} onFocus={preload} onHoverStart={preload} ref={revealSelected} />
 }
 
 const TabsContent = ({ className, ...props }: Omit<TabPanelProps, "className"> & { className?: string }) => (

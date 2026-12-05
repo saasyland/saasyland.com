@@ -7,13 +7,14 @@ metaDescription: "Gestión de usuarios en /admin/users: una cuadrícula filtrada
 
 ## Rutas
 
-`src/routes/admin.users.tsx` es un layout cuyas pestañas enlazadas son `USER_TABS` de `custom/admin/users/user-tabs.tsx`, en el orden en que se muestran, que renderiza `UserTabs`. Una pestaña indica su ruta y la clave completa de su etiqueta, la ruta de su página fija el esqueleto que `AdminUsersPending` dibuja bajo las pestañas, y su etiqueta también nombra la página en las migas de pan. **Todos los usuarios** pertenece a la [funcionalidad](/docs/conventions/testing#tests-follow-the-features) de autenticación, **Clientes** a la de pagos (consulta [Pedidos y clientes](/docs/features/orders#customers)) e **Invitaciones** a la de equipo, y cada una lleva su etiqueta en el `navigation.<feature>.json` de su funcionalidad, así que un sitio creado sin alguna de esas funcionalidades no tiene su pestaña. `/admin/users` redirige a `/admin/users/all`. Cada pestaña toma el título de su página de `pages.admin.users`.
+`src/routes/admin.users.tsx` es un layout cuyas pestañas enlazadas son `USER_TABS` de `custom/admin/users/user-tabs.tsx`, en el orden en que se muestran, que renderiza `UserTabs`. Una pestaña indica su ruta y la clave completa de su etiqueta, la ruta de su página fija el esqueleto que `AdminUsersPending` dibuja bajo las pestañas, y su etiqueta también nombra la página en las migas de pan. **Todos los usuarios** y **Registro de auditoría** pertenecen a la [funcionalidad](/docs/conventions/testing#tests-follow-the-features) de autenticación, **Clientes** a la de pagos (consulta [Pedidos y clientes](/docs/features/orders#customers)) e **Invitaciones** a la de equipo, y cada una lleva su etiqueta en el `navigation.<feature>.json` de su funcionalidad, así que un sitio creado sin alguna de esas funcionalidades no tiene su pestaña. `/admin/users` redirige a `/admin/users/all`. Cada pestaña toma el título de su página de `pages.admin.users`.
 
 | Ruta                       | Contenido                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | `/admin/users/all`         | Todas las cuentas en la cuadrícula de datos, con búsqueda y filtros en el servidor                 |
 | `/admin/users/customers`   | Cada cliente de Polar con su cuenta, sus pedidos y lo que pagó tras los reembolsos                 |
 | `/admin/users/invitations` | Las invitaciones pendientes, con **Invitar usuario**, **Reenviar** y **Revocar**                   |
+| `/admin/users/audit-log`   | Quién bloqueó, desbloqueó, suplantó o eliminó una cuenta, o cambió su rol                          |
 | `/admin/users/$userId`     | Perfil de un usuario: datos de la cuenta, sesiones y las tarjetas que añaden otras funcionalidades |
 
 ## Todos los usuarios
@@ -71,7 +72,7 @@ La cabecera muestra el nombre y el correo del usuario y el mismo menú de accion
 - Eliminar al usuario cuyo perfil está abierto vuelve a `/admin/users/all`.
 - Cada acción correcta invalida `USER_QUERY_KEYS.ALL`, o `SESSION_QUERY_KEYS.USER` en el caso de las sesiones, y muestra un aviso; los errores, entre ellos la falta de un permiso, pasan por `useErrorMessage`. Un bloqueo invalida además `SESSION_QUERY_KEYS.USER`, porque cierra las sesiones del usuario. El botón del menú indica que está ocupado, y no responde a las pulsaciones, mientras se ejecuta una de sus acciones.
 
-Cada función de servidor comprueba su propio permiso con `authorized(...)` de `auth.middleware.ts`. Las declaraciones `user` y `session` son los `defaultStatements` de Better Auth, y el rol `admin` recibe el `adminAc` de Better Auth, así que `APP_STATEMENTS`, en `src/integrations/better-auth/auth.access.ts`, añade `admin` y `settings` para la propia consola; sus demás declaraciones, `category`, `course`, `order`, `product` y `video`, protegen las demás pantallas. La guarda de ruta de `/admin` solo admite los roles que tienen `admin: ["access"]`.
+Cada función de servidor comprueba su propio permiso con `authorized(...)` de `auth.middleware.ts`. Las declaraciones `user` y `session` son los `defaultStatements` de Better Auth, y el rol `admin` recibe el `adminAc` de Better Auth, así que `APP_STATEMENTS`, en `src/integrations/better-auth/auth.access.ts`, añade `admin` y `settings` para la propia consola y `auditLog` para el [registro de auditoría](#audit-log); sus demás declaraciones, `category`, `course`, `order`, `product` y `video`, protegen las demás pantallas. La guarda de ruta de `/admin` solo admite los roles que tienen `admin: ["access"]`.
 
 ## Invitaciones [#invitations]
 
@@ -100,6 +101,22 @@ El enlace abre `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvi
 - **Caducada, revocada, aceptada o desconocida:** qué ha pasado y una forma de iniciar sesión.
 
 Cada aceptación marca la invitación como aceptada solo mientras sigue pendiente y su enlace no ha caducado, de modo que un enlace abre una sola cuenta. Los roles en sí son `admin` y `customer`, que después se asignan a cada usuario con **Cambiar rol**.
+
+## Registro de auditoría [#audit-log]
+
+Cada bloqueo, desbloqueo, cambio de rol, inicio y fin de una suplantación y eliminación de cuenta añade una fila a la tabla `audit_log` de D1 (`src/modules/audit-log`). `auditLogPlugin` (`audit-log.plugin.ts`), incluido en `plugins` de `auth.server.ts`, la registra en un hook que se ejecuta después del endpoint de Better Auth que hizo el cambio, así que el menú de acciones y una petición enviada directamente a `/api/auth` quedan registrados igual:
+
+| Acción                 | Endpoints                                                                                     | Se registra como autor                       |
+| ---------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Bloqueo, desbloqueo    | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` con `banned`                     | El administrador con la sesión iniciada      |
+| Cambio de rol          | `/admin/set-role`, `/admin/update-user` con `role`                                            | El administrador con la sesión iniciada      |
+| Suplantación iniciada  | `/admin/impersonate-user`                                                                     | El administrador con la sesión iniciada      |
+| Suplantación terminada | `/admin/stop-impersonating`                                                                   | El administrador que indica `impersonatedBy` |
+| Cuenta eliminada       | `/admin/remove-user`, `/delete-user` con el token enviado por correo, `/delete-user/callback` | El administrador o el titular de la cuenta   |
+
+Un endpoint que rechaza la petición no registra nada, y tampoco `/delete-user` cuando solo envía por correo el enlace de confirmación. Una fila guarda la acción (`AUDIT_LOG_ACTION` de `audit-log.constants.ts`), los ID de la cuenta que actuó y de la cuenta afectada, el motivo y el fin de un bloqueo, el nuevo rol, la fecha y hora y el país de la petición según `cf-ipcountry`. Guarda ID en lugar de nombres o direcciones de correo, y ninguna dirección IP ni navegador, así que una entrada sobrevive a las cuentas que nombra sin guardar más datos sobre ellas; la escribe `recordAuditEvent` (`use-cases/record-audit-event.ts`). Un bloqueo que caduca se levanta solo en el siguiente inicio de sesión y no registra ningún desbloqueo, y una sesión de suplantación que caduca o se revoca no registra ningún fin.
+
+La pestaña **Registro de auditoría** muestra las entradas de la más reciente a la más antigua con `getAuditLog` (`auditLog: ["read"]`) en el `DataGrid` con `useAuditLogColumns` (`audit-log-columns.tsx`), que busca en los nombres, las direcciones de correo y los ID de las cuentas y en el motivo del bloqueo, y filtra en el servidor por fecha, acción, autor y cuenta. Una cuenta que aún existe enlaza a su perfil; una eliminada muestra **Cuenta eliminada** y su ID. La columna del país permanece oculta hasta que el administrador la muestra.
 
 ## Guías relacionadas
 

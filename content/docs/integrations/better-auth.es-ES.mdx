@@ -43,24 +43,25 @@ Las guardas de página solo protegen la navegación, por lo que cada función de
 
 ## Roles y permisos
 
-`auth.roles.ts` define dos roles: `admin` y `customer` (el predeterminado para las cuentas nuevas). `auth.access.ts` define las declaraciones de cada recurso en `APP_STATEMENTS`: `admin` y `settings` para la consola de administración y sus ajustes, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos. Las concede todas a los administradores, que reciben además las declaraciones de administración de Better Auth, y construye a partir de ellas el control de acceso y los roles. `hasPermission({ permission, role })` lo comparten las guardas, el middleware y la UI. Consulta [Roles y permisos](/docs/guides/roles-and-permissions).
+`auth.roles.ts` define dos roles: `admin` y `customer` (el predeterminado para las cuentas nuevas). `auth.access.ts` define las declaraciones de cada recurso en `APP_STATEMENTS`: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su registro de auditoría, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos. Las concede todas a los administradores, que reciben además las declaraciones de administración de Better Auth, y construye a partir de ellas el control de acceso y los roles. `hasPermission({ permission, role })` lo comparten las guardas, el middleware y la UI. Consulta [Roles y permisos](/docs/guides/roles-and-permissions).
 
 ## Plugins
 
 `plugins`, en `auth.server.ts`, enumera todos los plugins de Better Auth, en el orden en que Better Auth los aplica:
 
-| Plugin                    | Qué añade                                                                                                                                    |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `admin`                   | La administración de usuarios y sesiones con `ac` y `ROLES` de `auth.access.ts`                                                              |
-| `twoFactor`               | La autenticación de dos factores                                                                                                             |
-| `lastLoginMethod`         | La cookie que recuerda el último método de inicio de sesión                                                                                  |
-| `invitationPlugin`        | Las invitaciones (`src/modules/invitation/invitation.plugin.ts`)                                                                             |
-| `haveIBeenPwned`          | La comprobación de filtraciones de cada contraseña nueva (`NEW_PASSWORD_PATHS`)                                                              |
-| `password-change-notice`  | `notifyPasswordChange` tras un cambio de contraseña                                                                                          |
-| `license-retention`       | El hook `user.delete.before` que revoca la licencia de una cuenta eliminada                                                                  |
-| `polar`                   | El plugin de Polar con el portal de cliente y los webhooks, que entregan cada evento a `handlePolarEvent` ([Pagos](/docs/features/payments)) |
-| `polar-verified-customer` | `requireVerifiedEmail` antes de cada endpoint de `/customer/`                                                                                |
-| `tanstackStartCookies`    | Pone las cookies de Better Auth en las respuestas de TanStack Start, y debe ir el último                                                     |
+| Plugin                    | Qué añade                                                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin`                   | La administración de usuarios y sesiones con `ac` y `ROLES` de `auth.access.ts`                                                                                                       |
+| `twoFactor`               | La autenticación de dos factores                                                                                                                                                      |
+| `lastLoginMethod`         | La cookie que recuerda el último método de inicio de sesión                                                                                                                           |
+| `invitationPlugin`        | Las invitaciones (`src/modules/invitation/invitation.plugin.ts`)                                                                                                                      |
+| `auditLogPlugin`          | Los hooks que se ejecutan después de los endpoints y registran los bloqueos, los cambios de rol, las suplantaciones y las eliminaciones (`src/modules/audit-log/audit-log.plugin.ts`) |
+| `haveIBeenPwned`          | La comprobación de filtraciones de cada contraseña nueva (`NEW_PASSWORD_PATHS`)                                                                                                       |
+| `password-change-notice`  | `notifyPasswordChange` tras un cambio de contraseña                                                                                                                                   |
+| `license-retention`       | El hook `user.delete.before` que revoca la licencia de una cuenta eliminada                                                                                                           |
+| `polar`                   | El plugin de Polar con el portal de cliente y los webhooks, que entregan cada evento a `handlePolarEvent` ([Pagos](/docs/features/payments))                                          |
+| `polar-verified-customer` | `requireVerifiedEmail` antes de cada endpoint de `/customer/`                                                                                                                         |
+| `tanstackStartCookies`    | Pone las cookies de Better Auth en las respuestas de TanStack Start, y debe ir el último                                                                                              |
 
 Cada plugin está escrito explícitamente en la lista, así que los tipos de Better Auth incluyen los campos de usuario y de sesión que añade cada uno. Un elemento que nombra un archivo de una funcionalidad, como `revokeAccountLicense` o `polarCore`, desaparece con esa funcionalidad, igual que `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` en `rateLimit.customRules`, que deja las entregas de Polar fuera del limitador de frecuencia de Better Auth.
 

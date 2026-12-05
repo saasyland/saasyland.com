@@ -7,14 +7,15 @@ metaDescription: "Gerenciamento de usuários em /admin/users: grade filtrada no 
 
 ## Rotas
 
-`src/routes/admin.users.tsx` é um layout cujas abas em forma de link são `USER_TABS` em `custom/admin/users/user-tabs.tsx`, na ordem em que aparecem, renderizadas por `UserTabs`. Uma aba informa seu caminho e a chave completa do seu rótulo, a rota da sua página define o esqueleto que `AdminUsersPending` desenha abaixo das abas, e seu rótulo também dá nome à página na trilha de navegação. A aba **Todos os usuários** pertence à [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de autenticação, **Clientes** à de pagamentos (veja [Pedidos e clientes](/docs/features/orders#customers)) e **Convites** à de equipe, e cada uma tem o seu rótulo no `navigation.<feature>.json` da sua funcionalidade, então um site construído sem uma dessas funcionalidades não tem a aba dela. `/admin/users` redireciona para `/admin/users/all`. Cada aba usa o título de página de `pages.admin.users`.
+`src/routes/admin.users.tsx` é um layout cujas abas em forma de link são `USER_TABS` em `custom/admin/users/user-tabs.tsx`, na ordem em que aparecem, renderizadas por `UserTabs`. Uma aba informa seu caminho e a chave completa do seu rótulo, a rota da sua página define o esqueleto que `AdminUsersPending` desenha abaixo das abas, e seu rótulo também dá nome à página na trilha de navegação. As abas **Todos os usuários** e **Registro de auditoria** pertencem à [funcionalidade](/docs/conventions/testing#tests-follow-the-features) de autenticação, **Clientes** à de pagamentos (veja [Pedidos e clientes](/docs/features/orders#customers)) e **Convites** à de equipe, e cada uma tem o seu rótulo no `navigation.<feature>.json` da sua funcionalidade, então um site construído sem uma dessas funcionalidades não tem a aba dela. `/admin/users` redireciona para `/admin/users/all`. Cada aba usa o título de página de `pages.admin.users`.
 
-| Rota                       | Conteúdo                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Todas as contas na grade de dados, com busca e filtros no servidor                            |
-| `/admin/users/customers`   | Cada cliente da Polar com a conta, os pedidos e o que pagou após os reembolsos                |
-| `/admin/users/invitations` | Os convites em aberto, com **Convidar usuário**, **Reenviar** e **Revogar**                   |
-| `/admin/users/$userId`     | Perfil de um usuário: dados da conta, sessões e os cards que outras funcionalidades adicionam |
+| Rota                       | Conteúdo                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/admin/users/all`         | Todas as contas na grade de dados, com busca e filtros no servidor                               |
+| `/admin/users/customers`   | Cada cliente da Polar com a conta, os pedidos e o que pagou após os reembolsos                   |
+| `/admin/users/invitations` | Os convites em aberto, com **Convidar usuário**, **Reenviar** e **Revogar**                      |
+| `/admin/users/audit-log`   | Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função ou acessou como esse usuário |
+| `/admin/users/$userId`     | Perfil de um usuário: dados da conta, sessões e os cards que outras funcionalidades adicionam    |
 
 ## Todos os usuários
 
@@ -71,7 +72,7 @@ O cabeçalho mostra o nome e o e-mail do usuário e o mesmo menu de ações da l
 - Excluir o usuário cujo perfil está aberto volta para `/admin/users/all`.
 - Cada sucesso invalida `USER_QUERY_KEYS.ALL`, ou `SESSION_QUERY_KEYS.USER` no caso das sessões, e mostra uma notificação; os erros, entre eles a falta de uma permissão, passam por `useErrorMessage`. Um bloqueio também invalida `SESSION_QUERY_KEYS.USER`, porque encerra as sessões do usuário. Enquanto uma das suas ações está em andamento, o botão do menu mostra que está ocupado e não responde quando pressionado.
 
-Cada função de servidor verifica a própria permissão com `authorized(...)` de `auth.middleware.ts`. As declarações `user` e `session` são os `defaultStatements` do Better Auth, e a função `admin` recebe o `adminAc` do Better Auth, então `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`, adiciona `admin` e `settings` para o próprio painel administrativo; suas outras declarações, `category`, `course`, `order`, `product` e `video`, protegem as outras telas. O guard de `/admin` só admite funções que tenham `admin: ["access"]`.
+Cada função de servidor verifica a própria permissão com `authorized(...)` de `auth.middleware.ts`. As declarações `user` e `session` são os `defaultStatements` do Better Auth, e a função `admin` recebe o `adminAc` do Better Auth, então `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`, adiciona `admin` e `settings` para o próprio painel administrativo e `auditLog` para o [registro de auditoria](#audit-log); suas outras declarações, `category`, `course`, `order`, `product` e `video`, protegem as outras telas. O guard de `/admin` só admite funções que tenham `admin: ["access"]`.
 
 ## Convites [#invitations]
 
@@ -100,6 +101,22 @@ O link abre `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvitat
 - **Expirado, revogado, aceito ou desconhecido:** o que aconteceu e uma forma de entrar.
 
 Cada aceitação marca o convite como aceito apenas enquanto ele está em aberto e seu link não expirou, então um link abre uma única conta. As funções em si são `admin` e `customer`, definidos depois por usuário com **Alterar função**.
+
+## Registro de auditoria [#audit-log]
+
+Cada bloqueio, desbloqueio, alteração de função, início e fim de um acesso como usuário e exclusão de conta adiciona uma linha à tabela `audit_log` do D1 (`src/modules/audit-log`). `auditLogPlugin` (`audit-log.plugin.ts`), listado em `plugins` no `auth.server.ts`, a registra em um hook executado depois do endpoint do Better Auth que fez a alteração, então o menu de ações e uma requisição enviada direto para `/api/auth` são registrados da mesma forma:
+
+| Ação                          | Endpoints                                                                                    | Registrado como autor                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Bloqueio, desbloqueio         | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` com `banned`                    | O administrador conectado                    |
+| Alteração de função           | `/admin/set-role`, `/admin/update-user` com `role`                                           | O administrador conectado                    |
+| Acesso como usuário iniciado  | `/admin/impersonate-user`                                                                    | O administrador conectado                    |
+| Acesso como usuário encerrado | `/admin/stop-impersonating`                                                                  | O administrador indicado em `impersonatedBy` |
+| Conta excluída                | `/admin/remove-user`, `/delete-user` com o token enviado por e-mail, `/delete-user/callback` | O administrador ou o dono da conta           |
+
+Um endpoint que recusa a requisição não registra nada, e o mesmo vale para `/delete-user` quando ele apenas envia o link de confirmação por e-mail. Uma linha guarda a ação (`AUDIT_LOG_ACTION` em `audit-log.constants.ts`), os IDs da conta que agiu e da conta afetada, o motivo e o fim de um bloqueio, a nova função, o horário e o país da requisição a partir de `cf-ipcountry`. Ela guarda IDs em vez de nomes ou endereços de e-mail, e nenhum endereço IP ou navegador, então uma entrada sobrevive às contas que cita sem guardar mais nada sobre elas; quem a grava é `recordAuditEvent` (`use-cases/record-audit-event.ts`). Um bloqueio que expira se desfaz sozinho no login seguinte e não registra desbloqueio, e uma sessão de acesso como usuário que expira ou é revogada não registra o fim.
+
+A aba **Registro de auditoria** lista as entradas da mais recente para a mais antiga com `getAuditLog` (`auditLog: ["read"]`) no `DataGrid` com `useAuditLogColumns` (`audit-log-columns.tsx`), que busca nos nomes, endereços de e-mail e IDs das contas e no motivo do bloqueio, e filtra no servidor por data, ação, autor e conta. Uma conta que ainda existe leva ao seu perfil; uma excluída mostra **Conta excluída** e o seu ID. A coluna do país fica oculta até que o administrador a exiba.
 
 ## Guias relacionados
 

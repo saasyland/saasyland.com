@@ -16,6 +16,7 @@ export const ROUTES = {
     SETTINGS: "/admin/settings",
     USERS: {
       ALL: "/admin/users/all",
+      AUDIT_LOG: "/admin/users/audit-log",
       CUSTOMERS: "/admin/users/customers",
       INDEX: "/admin/users",
       INVITATIONS: "/admin/users/invitations",
@@ -25,14 +26,22 @@ export const ROUTES = {
   API: {
     AUTH: {
       ACCEPT_INVITATION: "/invitation/accept",
+      ADMIN_BAN_USER: "/admin/ban-user",
       ADMIN_CREATE_USER: "/admin/create-user",
+      ADMIN_IMPERSONATE_USER: "/admin/impersonate-user",
+      ADMIN_REMOVE_USER: "/admin/remove-user",
+      ADMIN_SET_ROLE: "/admin/set-role",
       ADMIN_SET_USER_PASSWORD: "/admin/set-user-password",
+      ADMIN_STOP_IMPERSONATING: "/admin/stop-impersonating",
+      ADMIN_UNBAN_USER: "/admin/unban-user",
       ADMIN_UPDATE_USER: "/admin/update-user",
       BASE: "/api/auth",
       CALLBACK: "/callback",
       CHANGE_EMAIL: "/change-email",
       CHANGE_PASSWORD: "/change-password",
       CUSTOMER_PORTAL: "/api/auth/customer/portal",
+      DELETE_USER: "/delete-user",
+      DELETE_USER_CALLBACK: "/delete-user/callback",
       GET_SESSION: "/get-session",
       POLAR: {
         CUSTOMER: "/customer/",

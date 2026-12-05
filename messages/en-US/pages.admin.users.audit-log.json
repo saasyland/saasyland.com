@@ -1,0 +1,34 @@
+{
+  "title": "Audit log",
+  "description": "Who banned, unbanned, impersonated or deleted an account, or changed its role, and when. A deleted account appears by its ID.",
+  "empty": "Nothing recorded yet",
+  "emptyDescription": "Bans, role changes, impersonations and account deletions appear here as they happen.",
+  "search": "Search by account, ID or ban reason",
+  "table": {
+    "headers": {
+      "createdAt": "Time",
+      "action": "Action",
+      "actor": "By",
+      "target": "Account",
+      "details": "Details",
+      "country": "Country"
+    },
+    "deletedAccount": "Deleted account",
+    "noCountry": "Unknown",
+    "none": "None"
+  },
+  "actions": {
+    "ban": "Banned",
+    "unban": "Unbanned",
+    "set-role": "Role changed",
+    "impersonate": "Impersonation started",
+    "stop-impersonating": "Impersonation ended",
+    "delete": "Account deleted"
+  },
+  "details": {
+    "noReason": "No reason given",
+    "permanent": "No end date",
+    "until": "Until {value, date, date}",
+    "role": "New role: {role}"
+  }
+}

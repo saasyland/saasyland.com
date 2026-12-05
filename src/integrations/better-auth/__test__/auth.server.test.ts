@@ -106,6 +106,7 @@ describe("Cloudflare auth configuration", () => {
       "two-factor",
       "last-login-method",
       "invitation",
+      "audit-log",
       "have-i-been-pwned",
       "password-change-notice",
       "license-retention",

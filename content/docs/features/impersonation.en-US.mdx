@@ -33,7 +33,7 @@ Both mutations first wait for `settleQueries` (`src/lib/settle-queries.ts`), whi
 - The sessions card on a user's profile lists them, so an admin can revoke an impersonation session that another admin left open.
 - The route guards remove the previous user's data from the query cache when the session user changes, so every navigation after starting or stopping loads the right user's data.
 
-There is no audit log of impersonation.
+Starting and ending an impersonation each add an entry to the [audit log](/docs/features/users-admin#audit-log) under the admin who impersonated, whether the menu, the banner or a request sent straight to Better Auth's endpoints made the change. An impersonation session that expires, or that an admin revokes from the sessions card, records no end.
 
 ## Related guides
 

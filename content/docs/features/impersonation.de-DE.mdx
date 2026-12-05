@@ -34,7 +34,7 @@ Beide Mutationen warten zuerst auf `settleQueries` (`src/lib/settle-queries.ts`)
 - Die Sitzungskarte im Profil eines Benutzers listet sie auf, sodass ein Admin die Sitzung eines Identitätswechsels widerrufen kann, die ein anderer Admin offen gelassen hat.
 - Die Route-Guards entfernen die Daten des vorherigen Benutzers aus dem Query-Cache, wenn sich der Benutzer der Sitzung ändert, sodass jede Navigation nach dem Beginnen oder Beenden die Daten des richtigen Benutzers lädt.
 
-Es gibt kein Audit-Log für Identitätswechsel.
+Beginn und Ende eines Identitätswechsels fügen dem [Audit-Log](/docs/features/users-admin#audit-log) je einen Eintrag unter dem Admin hinzu, der sich als Benutzer angemeldet hat, gleich ob das Menü, das Banner oder eine Anfrage direkt an die Endpunkte von Better Auth die Änderung ausgelöst hat. Läuft die Sitzung eines Identitätswechsels ab oder widerruft ein Admin sie über die Sitzungskarte, wird kein Ende aufgezeichnet.
 
 ## Verwandte Anleitungen
 

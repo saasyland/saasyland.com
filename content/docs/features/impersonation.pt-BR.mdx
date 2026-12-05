@@ -33,7 +33,7 @@ As duas mutações primeiro aguardam `settleQueries` (`src/lib/settle-queries.ts
 - O card de sessões no perfil de um usuário as lista, então um administrador pode encerrar uma sessão de acesso como usuário que outro administrador deixou aberta.
 - Os guards de rota removem os dados do usuário anterior do cache de queries quando o usuário da sessão muda, então cada navegação depois de iniciar ou encerrar carrega os dados do usuário certo.
 
-Não existe log de auditoria dos acessos como usuário.
+Iniciar e encerrar um acesso como usuário adicionam, cada um, uma entrada ao [registro de auditoria](/docs/features/users-admin#audit-log) em nome do administrador que acessou como o usuário, seja a alteração feita pelo menu, pelo banner ou por uma requisição enviada direto aos endpoints do Better Auth. Uma sessão de acesso como usuário que expira, ou que um administrador revoga pelo card de sessões, não registra o fim.
 
 ## Guias relacionados
 

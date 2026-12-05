@@ -712,6 +712,31 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-audit-log",
+    outcome:
+      "Banning, unbanning, impersonating, changing the role of and deleting an account each add an entry to the audit log that names the admin, and the log filters by action",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-audit-log.spec.ts",
+        title: "the audit log names the admin who banned, unbanned, impersonated, promoted and deleted an account, and filters by action",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-audit-log-refused",
+    outcome: "A customer and a signed-out visitor are refused the audit log's server function, and a customer who opens the page lands in the workspace",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-audit-log.spec.ts",
+        title: "a customer and a signed-out visitor are refused the audit log, and the page sends a customer to the workspace",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-users-refused",
     outcome:
       "A customer and a signed-out visitor are refused by every user-management server function (list, read, create, update, role, ban, unban, password, impersonate, sessions, delete), and nothing changes",

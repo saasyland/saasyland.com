@@ -7,13 +7,14 @@ metaDescription: "Gestion des utilisateurs sous /admin/users : grille filtrée 
 
 ## Routes
 
-`src/routes/admin.users.tsx` est un layout dont les onglets sous forme de liens sont `USER_TABS` dans `custom/admin/users/user-tabs.tsx`, dans l’ordre où ils apparaissent, et `UserTabs` les affiche. Un onglet indique son chemin et la clé complète de son libellé, la route de sa page définit le squelette que `AdminUsersPending` dessine sous les onglets, et son libellé nomme aussi la page dans le fil d’Ariane. **Tous les utilisateurs** appartient à la [fonctionnalité](/docs/conventions/testing#tests-follow-the-features) d’authentification, **Clients** à celle des paiements (voir [Commandes et clients](/docs/features/orders#customers)) et **Invitations** à celle de l’équipe, et chacun a son libellé dans le `navigation.<feature>.json` de sa fonctionnalité, si bien qu’un site construit sans l’une de ces fonctionnalités n’a pas l’onglet correspondant. `/admin/users` redirige vers `/admin/users/all`. Chaque onglet prend le titre de sa page dans `pages.admin.users`.
+`src/routes/admin.users.tsx` est un layout dont les onglets sous forme de liens sont `USER_TABS` dans `custom/admin/users/user-tabs.tsx`, dans l’ordre où ils apparaissent, et `UserTabs` les affiche. Un onglet indique son chemin et la clé complète de son libellé, la route de sa page définit le squelette que `AdminUsersPending` dessine sous les onglets, et son libellé nomme aussi la page dans le fil d’Ariane. **Tous les utilisateurs** et **Journal d’audit** appartiennent à la [fonctionnalité](/docs/conventions/testing#tests-follow-the-features) d’authentification, **Clients** à celle des paiements (voir [Commandes et clients](/docs/features/orders#customers)) et **Invitations** à celle de l’équipe, et chacun a son libellé dans le `navigation.<feature>.json` de sa fonctionnalité, si bien qu’un site construit sans l’une de ces fonctionnalités n’a pas l’onglet correspondant. `/admin/users` redirige vers `/admin/users/all`. Chaque onglet prend le titre de sa page dans `pages.admin.users`.
 
 | Route                      | Contenu                                                                                               |
 | -------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `/admin/users/all`         | Tous les comptes dans la grille de données, avec recherche et filtres côté serveur                    |
 | `/admin/users/customers`   | Chaque client Polar avec son compte, ses commandes et ce qu’il a payé après remboursements            |
 | `/admin/users/invitations` | Les invitations en attente, avec **Inviter un utilisateur**, **Renvoyer** et **Révoquer**             |
+| `/admin/users/audit-log`   | Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité                |
 | `/admin/users/$userId`     | Profil d’un utilisateur : détails du compte, sessions et cartes ajoutées par d’autres fonctionnalités |
 
 ## Tous les utilisateurs
@@ -71,7 +72,7 @@ L’en-tête affiche le nom et l’e-mail de l’utilisateur ainsi que le même 
 - Supprimer l’utilisateur dont le profil est ouvert ramène à `/admin/users/all`.
 - Chaque succès invalide `USER_QUERY_KEYS.ALL`, ou `SESSION_QUERY_KEYS.USER` pour les sessions, et affiche une notification ; les erreurs, dont une permission manquante, passent par `useErrorMessage`. Un blocage invalide aussi `SESSION_QUERY_KEYS.USER`, car il met fin aux sessions de l’utilisateur. Le bouton du menu indique qu’il est occupé, et ne réagit à aucun clic, pendant qu’une de ses actions s’exécute.
 
-Chaque fonction serveur vérifie sa propre permission avec `authorized(...)` de `auth.middleware.ts`. Les déclarations `user` et `session` sont les `defaultStatements` de Better Auth, et le rôle `admin` reçoit `adminAc` de Better Auth : `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`, ajoute donc `admin` et `settings` pour la console elle-même ; ses autres déclarations, `category`, `course`, `order`, `product` et `video`, protègent les autres écrans. La garde de `/admin` n’admet que les rôles qui détiennent `admin: ["access"]`.
+Chaque fonction serveur vérifie sa propre permission avec `authorized(...)` de `auth.middleware.ts`. Les déclarations `user` et `session` sont les `defaultStatements` de Better Auth, et le rôle `admin` reçoit `adminAc` de Better Auth : `APP_STATEMENTS`, dans `src/integrations/better-auth/auth.access.ts`, ajoute donc `admin` et `settings` pour la console elle-même et `auditLog` pour le [journal d’audit](#audit-log) ; ses autres déclarations, `category`, `course`, `order`, `product` et `video`, protègent les autres écrans. La garde de `/admin` n’admet que les rôles qui détiennent `admin: ["access"]`.
 
 ## Invitations [#invitations]
 
@@ -100,6 +101,22 @@ Le lien ouvre `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvit
 - **Expirée, révoquée, acceptée ou inconnue :** ce qui s’est passé et un moyen de se connecter.
 
 Chaque acceptation ne marque l’invitation comme acceptée que tant qu’elle est en attente et que son lien n’a pas expiré, si bien qu’un lien n’ouvre qu’un seul compte. Les rôles eux-mêmes sont `admin` et `customer`, attribués ensuite à chaque utilisateur avec **Changer le rôle**.
+
+## Journal d’audit [#audit-log]
+
+Chaque blocage, déblocage, changement de rôle, début et fin d’emprunt d’identité et suppression de compte ajoute une ligne à la table D1 `audit_log` (`src/modules/audit-log`). `auditLogPlugin` (`audit-log.plugin.ts`), inscrit dans `plugins` dans `auth.server.ts`, l’enregistre dans un hook exécuté après l’endpoint Better Auth qui a fait la modification, si bien que le menu d’actions et une requête envoyée directement à `/api/auth` sont enregistrés de la même façon :
+
+| Action                      | Endpoints                                                                                   | Auteur enregistré                             |
+| --------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Blocage, déblocage          | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` avec `banned`                  | L’administrateur connecté                     |
+| Changement de rôle          | `/admin/set-role`, `/admin/update-user` avec `role`                                         | L’administrateur connecté                     |
+| Emprunt d’identité commencé | `/admin/impersonate-user`                                                                   | L’administrateur connecté                     |
+| Emprunt d’identité terminé  | `/admin/stop-impersonating`                                                                 | L’administrateur désigné par `impersonatedBy` |
+| Compte supprimé             | `/admin/remove-user`, `/delete-user` avec le jeton reçu par e-mail, `/delete-user/callback` | L’administrateur ou le titulaire du compte    |
+
+Un endpoint qui refuse la requête n’enregistre rien, pas plus que `/delete-user` lorsqu’il se contente d’envoyer le lien de confirmation par e-mail. Une ligne contient l’action (`AUDIT_LOG_ACTION` dans `audit-log.constants.ts`), les identifiants du compte qui a agi et du compte concerné, le motif et la fin d’un blocage, le nouveau rôle, la date et l’heure et le pays de la requête d’après `cf-ipcountry`. Elle conserve des identifiants plutôt que des noms ou des adresses e-mail, et ni adresse IP ni navigateur, si bien qu’une entrée survit aux comptes qu’elle désigne sans rien conserver de plus à leur sujet ; `recordAuditEvent` (`use-cases/record-audit-event.ts`) l’écrit. Un blocage qui expire se lève de lui-même à la connexion suivante et n’enregistre aucun déblocage, et une session d’emprunt d’identité qui expire ou est révoquée n’enregistre aucune fin.
+
+L’onglet **Journal d’audit** liste les entrées de la plus récente à la plus ancienne avec `getAuditLog` (`auditLog: ["read"]`) dans le `DataGrid` avec `useAuditLogColumns` (`audit-log-columns.tsx`), qui cherche dans les noms, les adresses e-mail et les identifiants des comptes ainsi que dans le motif du blocage, et filtre côté serveur par date, action, auteur et compte. Un compte qui existe encore renvoie vers son profil ; un compte supprimé affiche **Compte supprimé** et son identifiant. La colonne du pays reste masquée tant que l’administrateur ne l’affiche pas.
 
 ## Guides associés
 

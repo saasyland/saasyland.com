@@ -4,6 +4,8 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
+import { getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
@@ -34,6 +36,16 @@ describe("admin user route loaders", () => {
 
     expectLocalizedAdminPage(router)
     expectPrefetched(router, listInvitationsQuery, [])
+  })
+
+  it("loads localized metadata and the first page of the audit log before rendering /admin/users/audit-log", async () => {
+    await db.delete(auditLog)
+    vi.spyOn(getAuditLogQuery, "queryFn")
+
+    const router = await loadAsAdmin("/admin/users/audit-log")
+
+    expectLocalizedAdminPage(router)
+    expectPrefetched(router, getAuditLogQuery, EMPTY_PAGE)
   })
 
   it("titles a user's profile after them and loads their account and sessions", async () => {

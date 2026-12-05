@@ -5,6 +5,7 @@ import { ROLE_CODES, isRole } from "~/src/integrations/better-auth/auth.roles"
 
 export const APP_STATEMENTS = {
   admin: ["access"],
+  auditLog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   order: ["read", "update", "refund"],

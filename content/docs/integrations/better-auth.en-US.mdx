@@ -43,7 +43,7 @@ Page guards only protect navigation, so every protected server function checks t
 
 ## Roles and permissions
 
-`auth.roles.ts` defines two roles: `admin` and `customer` (the default for new accounts). `auth.access.ts` declares the statements of every resource in `APP_STATEMENTS`: `admin` and `settings` for the admin console and its settings, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. It grants them all to admins, who also receive Better Auth's admin statements, and builds the access control and the roles from them. `hasPermission({ permission, role })` is shared by guards, middleware and the UI. See [Roles and permissions](/docs/guides/roles-and-permissions).
+`auth.roles.ts` defines two roles: `admin` and `customer` (the default for new accounts). `auth.access.ts` declares the statements of every resource in `APP_STATEMENTS`: `admin` and `settings` for the admin console and its settings, `auditLog` for its audit log, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. It grants them all to admins, who also receive Better Auth's admin statements, and builds the access control and the roles from them. `hasPermission({ permission, role })` is shared by guards, middleware and the UI. See [Roles and permissions](/docs/guides/roles-and-permissions).
 
 ## Plugins
 
@@ -55,6 +55,7 @@ Page guards only protect navigation, so every protected server function checks t
 | `twoFactor`               | Two-factor authentication                                                                                                                     |
 | `lastLoginMethod`         | The cookie that remembers the last sign-in method                                                                                             |
 | `invitationPlugin`        | Invitations (`src/modules/invitation/invitation.plugin.ts`)                                                                                   |
+| `auditLogPlugin`          | The after hooks that record bans, role changes, impersonation and deletions (`src/modules/audit-log/audit-log.plugin.ts`)                     |
 | `haveIBeenPwned`          | The breach check of every new password (`NEW_PASSWORD_PATHS`)                                                                                 |
 | `password-change-notice`  | `notifyPasswordChange` after a password change                                                                                                |
 | `license-retention`       | The `user.delete.before` hook that revokes a deleted account's licence                                                                        |

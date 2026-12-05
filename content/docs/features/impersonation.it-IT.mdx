@@ -33,7 +33,7 @@ Entrambe le mutazioni attendono prima `settleQueries` (`src/lib/settle-queries.t
 - La card delle sessioni nel profilo di un utente le elenca, così un amministratore può revocare una sessione di accesso come utente lasciata aperta da un altro amministratore.
 - Le guard delle route rimuovono dalla cache delle query i dati dell’utente precedente quando cambia l’utente della sessione, quindi ogni navigazione dopo l’avvio o l’interruzione carica i dati dell’utente giusto.
 
-Non esiste un registro di audit degli accessi come utente.
+L’inizio e la fine di un accesso come utente aggiungono ciascuno una voce al [registro di controllo](/docs/features/users-admin#audit-log) a nome dell’amministratore che ha effettuato l’accesso, che la modifica arrivi dal menu, dal banner o da una richiesta inviata direttamente agli endpoint di Better Auth. Una sessione di accesso come utente che scade, o che un amministratore revoca dalla card delle sessioni, non ne registra la fine.
 
 ## Guide correlate
 

@@ -43,24 +43,25 @@ Better Auth зберігає користувачів, облікові запи
 
 ## Ролі та дозволи
 
-`auth.roles.ts` визначає дві ролі: `admin` і `customer` (типова для нових облікових записів). `auth.access.ts` оголошує декларації дозволів кожного ресурсу в `APP_STATEMENTS`: `admin` і `settings` для адмінпанелі та її налаштувань, `product` для сторінки продуктів, яка показує каталог Polar, і для модуля продуктів, `category` для сценаріїв використання модуля категорій, яких не використовує жоден екран, `course` і `video` для курсів, а `order` — для замовлень. Він надає їх усі адміністраторам, які також отримують адміністративні декларації Better Auth, і будує з них контроль доступу та ролі. `hasPermission({ permission, role })` спільно використовують гарди, middleware та UI. Див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
+`auth.roles.ts` визначає дві ролі: `admin` і `customer` (типова для нових облікових записів). `auth.access.ts` оголошує декларації дозволів кожного ресурсу в `APP_STATEMENTS`: `admin` і `settings` для адмінпанелі та її налаштувань, `auditLog` для її журналу аудиту, `product` для сторінки продуктів, яка показує каталог Polar, і для модуля продуктів, `category` для сценаріїв використання модуля категорій, яких не використовує жоден екран, `course` і `video` для курсів, а `order` — для замовлень. Він надає їх усі адміністраторам, які також отримують адміністративні декларації Better Auth, і будує з них контроль доступу та ролі. `hasPermission({ permission, role })` спільно використовують гарди, middleware та UI. Див. [Ролі та дозволи](/docs/guides/roles-and-permissions).
 
 ## Плагіни
 
 `plugins` в `auth.server.ts` перелічує всі плагіни Better Auth у тому порядку, в якому Better Auth їх застосовує:
 
-| Плагін                    | Що додає                                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `admin`                   | Адміністрування користувачів і сесій з `ac` і `ROLES` з `auth.access.ts`                                                         |
-| `twoFactor`               | Двофакторна автентифікація                                                                                                       |
-| `lastLoginMethod`         | Cookie, яке запам'ятовує останній спосіб входу                                                                                   |
-| `invitationPlugin`        | Запрошення (`src/modules/invitation/invitation.plugin.ts`)                                                                       |
-| `haveIBeenPwned`          | Перевірка кожного нового пароля на витоки (`NEW_PASSWORD_PATHS`)                                                                 |
-| `password-change-notice`  | `notifyPasswordChange` після зміни пароля                                                                                        |
-| `license-retention`       | Хук `user.delete.before`, який відкликає ліцензію видаленого облікового запису                                                   |
-| `polar`                   | Плагін Polar з порталом клієнта й вебхуками, які передають кожну подію в `handlePolarEvent` ([Платежі](/docs/features/payments)) |
-| `polar-verified-customer` | `requireVerifiedEmail` перед кожним ендпоінтом під `/customer/`                                                                  |
-| `tanstackStartCookies`    | Встановлює cookie Better Auth у відповідях TanStack Start і має бути останнім                                                    |
+| Плагін                    | Що додає                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin`                   | Адміністрування користувачів і сесій з `ac` і `ROLES` з `auth.access.ts`                                                                             |
+| `twoFactor`               | Двофакторна автентифікація                                                                                                                           |
+| `lastLoginMethod`         | Cookie, яке запам'ятовує останній спосіб входу                                                                                                       |
+| `invitationPlugin`        | Запрошення (`src/modules/invitation/invitation.plugin.ts`)                                                                                           |
+| `auditLogPlugin`          | Хуки, що виконуються після ендпоінтів і записують блокування, зміни ролей, вхід від імені та видалення (`src/modules/audit-log/audit-log.plugin.ts`) |
+| `haveIBeenPwned`          | Перевірка кожного нового пароля на витоки (`NEW_PASSWORD_PATHS`)                                                                                     |
+| `password-change-notice`  | `notifyPasswordChange` після зміни пароля                                                                                                            |
+| `license-retention`       | Хук `user.delete.before`, який відкликає ліцензію видаленого облікового запису                                                                       |
+| `polar`                   | Плагін Polar з порталом клієнта й вебхуками, які передають кожну подію в `handlePolarEvent` ([Платежі](/docs/features/payments))                     |
+| `polar-verified-customer` | `requireVerifiedEmail` перед кожним ендпоінтом під `/customer/`                                                                                      |
+| `tanstackStartCookies`    | Встановлює cookie Better Auth у відповідях TanStack Start і має бути останнім                                                                        |
 
 Кожен плагін записано в списку явно, тож типи Better Auth містять поля користувача й сесії, які додає кожен із них. Елемент, що називає файл можливості, як-от `revokeAccountLicense` чи `polarCore`, зникає разом із цією можливістю, як і `[ROUTES.API.AUTH.POLAR.WEBHOOKS]: false` у `rateLimit.customRules`, що звільняє доставки вебхуків Polar від обмежувача частоти запитів Better Auth.
 

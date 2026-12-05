@@ -43,7 +43,7 @@ Better Auth は、ユーザー、アカウント、セッション、検証ト�
 
 ## ロールと権限
 
-`auth.roles.ts` は 2 つのロールを定義します。`admin` と `customer`（新規アカウントのデフォルト）です。`auth.access.ts` は、すべてのリソースのステートメントを `APP_STATEMENTS` で宣言します。管理画面とその設定には `admin` と `settings`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。これらはすべて管理者に付与され、管理者には Better Auth の管理者用ステートメントも付与されます。`auth.access.ts` はこれらからアクセス制御とロールを組み立てます。`hasPermission({ permission, role })` はガード、ミドルウェア、UI で共有されます。[ロールと権限](/docs/guides/roles-and-permissions)を参照してください。
+`auth.roles.ts` は 2 つのロールを定義します。`admin` と `customer`（新規アカウントのデフォルト）です。`auth.access.ts` は、すべてのリソースのステートメントを `APP_STATEMENTS` で宣言します。管理画面とその設定には `admin` と `settings`、その監査ログには `auditLog`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。これらはすべて管理者に付与され、管理者には Better Auth の管理者用ステートメントも付与されます。`auth.access.ts` はこれらからアクセス制御とロールを組み立てます。`hasPermission({ permission, role })` はガード、ミドルウェア、UI で共有されます。[ロールと権限](/docs/guides/roles-and-permissions)を参照してください。
 
 ## プラグイン
 
@@ -55,6 +55,7 @@ Better Auth は、ユーザー、アカウント、セッション、検証ト�
 | `twoFactor`               | 二段階認証                                                                                                                        |
 | `lastLoginMethod`         | 最後に使ったサインイン方法を記憶する Cookie                                                                                       |
 | `invitationPlugin`        | 招待（`src/modules/invitation/invitation.plugin.ts`）                                                                             |
+| `auditLogPlugin`          | 利用停止、ロールの変更、代理ログイン、削除を記録する after フック（`src/modules/audit-log/audit-log.plugin.ts`）                  |
 | `haveIBeenPwned`          | すべての新しいパスワードの漏洩チェック（`NEW_PASSWORD_PATHS`）                                                                    |
 | `password-change-notice`  | パスワード変更後の `notifyPasswordChange`                                                                                         |
 | `license-retention`       | 削除されたアカウントのライセンスを取り消す `user.delete.before` フック                                                            |

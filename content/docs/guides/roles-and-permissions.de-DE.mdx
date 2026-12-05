@@ -10,6 +10,7 @@ Die Zugriffskontrolle nutzt das Admin-Plugin von Better Auth. `src/integrations/
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const APP_STATEMENTS = {
   admin: ["access"],
+  auditLog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   order: ["read", "update", "refund"],
@@ -26,7 +27,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` führt ein Statement pro Ressource auf, nach Ressource sortiert: `admin` und `settings` für den Adminbereich und seine Einstellungen, `product` für die Produktseite, die den Polar-Katalog auflistet, und für das Produktmodul, `category` für die Use-Cases des Kategoriemoduls, die kein Bildschirm verwendet, `course` und `video` für die Kurse und `order` für die Bestellungen.
+- `APP_STATEMENTS` führt ein Statement pro Ressource auf, nach Ressource sortiert: `admin` und `settings` für den Adminbereich und seine Einstellungen, `auditLog` für sein [Audit-Log](/docs/features/users-admin#audit-log), `product` für die Produktseite, die den Polar-Katalog auflistet, und für das Produktmodul, `category` für die Use-Cases des Kategoriemoduls, die kein Bildschirm verwendet, `course` und `video` für die Kurse und `order` für die Bestellungen.
 - `defaultStatements` von Better Auth fügen die Ressourcen `user` und `session` hinzu (etwa `user: ["list", "set-role", "ban", "impersonate", "delete"]` und `session: ["list", "revoke"]`).
 - Der Rolle `admin` werden alle Statements und die Admin-Statements von Better Auth gewährt; der Rolle `customer`, der Standardrolle für neue Benutzer, wird keines gewährt.
 - Ein Feature, das ein Projekt weglässt, nimmt seine Statements mit: `scripts/features.ts` nennt sie, etwa `APP_STATEMENTS.course`, und die Bereinigungsregel löscht sie aus dem Objekt ([Testen](/docs/conventions/testing#tests-follow-the-features)).

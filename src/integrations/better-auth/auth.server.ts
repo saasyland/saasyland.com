@@ -31,6 +31,7 @@ import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-cases/send-change-email-confirmation-email"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
@@ -152,6 +153,7 @@ export const auth = betterAuth({
     twoFactor({ issuer: APP_NAME }),
     lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
     invitationPlugin(),
+    auditLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
     {
       hooks: { after: [{ handler: notifyPasswordChange, matcher: ({ path }) => path === ROUTES.API.AUTH.CHANGE_PASSWORD }] },

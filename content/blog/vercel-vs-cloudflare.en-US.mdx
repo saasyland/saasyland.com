@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers for a full-stack app: worked bill
 excerpt: "Both platforms now bill the CPU your code uses rather than the time it waits, both can stop your spending at a limit, and both run a full-stack app well. What still separates them is what they meter, how far your code runs from your users and your data, how much of the platform you can run on your laptop, and how each one grows. Here is each difference, checked on the vendors’ own pages and measured on a site that moved from Vercel to Cloudflare in September 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Two stacks side by side: a tall stack of grey squares, and a short one with a cyan and a white square and a small chain of linked squares."
 tags:
@@ -48,7 +48,7 @@ faq:
     answer: >-
       Yes, on both, with a delay. On Vercel Pro, a team or project budget in Spend Management can
       pause production deployments when spend reaches it, checked every few minutes. Cloudflare
-      added spending limits for Workers and Durable Objects on 13 November 2026, in beta: at the
+      added spending limits for Workers and Durable Objects on 13 November 2026: at the
       limit, new invocations are rejected until the next billing period. Neither stops the bill
       instantly, and Cloudflare says a limit does not guarantee a maximum invoice amount.
   - question: Is Cloudflare Workers faster than Vercel?
@@ -145,7 +145,7 @@ Five facts drive most of that:
 - **Both bill CPU, not waiting.** Vercel’s Active CPU and Cloudflare’s CPU time both stop counting while your code waits on I/O. The difference is everything around it: Vercel also bills provisioned memory for the whole time a request is in flight, invocations, and CDN traffic; Cloudflare bills requests and CPU, and nothing for wall time, memory or bandwidth.
 - **Static files are free on Cloudflare and metered on Vercel.** Every file Vercel’s CDN serves is a CDN request, and the bytes count towards data transfer; on Workers, "requests to static assets are free and unlimited".
 - **Vercel runs your functions in one region by default; Cloudflare runs a Worker where the request arrives.** Neither is automatically faster: what matters is how far your code is from your data.
-- **Both now have hard spending limits, with delays.** Vercel’s pause is checked every few minutes; Cloudflare’s limits launched in beta on 13 November 2026 and cover Workers and Durable Objects only.
+- **Both now have hard spending limits, with delays.** Vercel’s pause is checked every few minutes; Cloudflare’s limits launched on 13 November 2026 and cover Workers and Durable Objects only.
 - **Vercel’s database is someone else’s.** Postgres and Redis come from Marketplace providers such as Neon, Upstash and Supabase. Cloudflare’s D1, KV, R2, Queues and Durable Objects are its own, reached through bindings rather than connection strings.
 
 ## Vercel and Cloudflare at a glance
@@ -164,7 +164,7 @@ Five facts drive most of that:
 | SQL database        | Marketplace: Neon, Supabase and others                                                  | D1 (SQLite), or your Postgres or MySQL through Hyperdrive                                                |
 | Object storage      | Vercel Blob                                                                             | R2, with no egress fees                                                                                  |
 | Preview deployments | Automatic per push, with branch and commit URLs and protection by default               | Version URLs on every upload; Worker Previews per branch since September 2026                            |
-| Hard spending limit | Spend Management can pause production deployments (Pro)                                 | Spending limits for Workers and Durable Objects (beta since 13 November 2026)                            |
+| Hard spending limit | Spend Management can pause production deployments (Pro)                                 | Spending limits for Workers and Durable Objects (since 13 November 2026)                                 |
 | Next.js             | Maintained by Vercel; no adapter needed                                                 | vinext (beta) or the OpenNext adapter                                                                    |
 | Cold starts         | Rare in production: shared instances, bytecode caching and pre-warming                  | Isolates start fast, but each new one loads your whole Worker                                            |
 | Local development   | Your framework’s dev server in Node.js                                                  | `workerd` through Wrangler or the Vite plugin, with D1, KV and R2 simulated                              |
@@ -227,8 +227,6 @@ On 8 September 2026, Vercel made [Flat Rate CDN](https://vercel.com/docs/pricing
 | $300 a month    | 150 million          | 50 TB                 |
 
 Traffic above the tier in a spike is, in [the announcement’s](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams) words, "served normally, without degraded performance, and isn’t billed"; sustained usage above it moves you to the next tier at the start of the next billing cycle. Two caveats belong next to that. Fast Origin Transfer is not covered, so the bytes your functions return are still billed per GB. And the tiers are not for "large-scale delivery of media or files where such delivery constitutes a majority of bandwidth usage", which rules out a video course on the flat rate.
-
-One inconsistency to know about: on 21 November 2026, Vercel’s pricing page listed 10 million CDN requests included with Pro, while its documentation and the September changelog list 1 million. We use the documentation’s figure below; your team’s billing page is the final word.
 
 ### Cloudflare: five dollars and two meters
 
@@ -375,14 +373,14 @@ Cloudflare’s DDoS protection is "unmetered" on every plan, and its WAF can sto
 
 ### Spend controls compared
 
-| Control                      | Vercel Pro                                                                                      | Cloudflare                                                                                         |
-| ---------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Default alert                | Notifications at $200 of on-demand spend per billing cycle                                      | A $10 account-wide budget alert for pay-as-you-go accounts that have none                          |
-| Alerts you set               | Budgets per team, project or product; email and web at 50%, 75% and 100%, SMS at 100%; webhooks | Budget alerts on account-wide spend; email at 80% and 100% of a spending limit                     |
-| Hard stop                    | Team or project budget pauses production deployments                                            | Spending limit for Workers or Durable Objects rejects new invocations until the next period (beta) |
-| Delay                        | Checked "every few minutes"                                                                     | "Blocking is not instantaneous"; spend data arrives in under 10 minutes                            |
-| What the stop leaves running | Storage charges; AI Gateway and v0 usage                                                        | Static assets keep serving; KV, R2, D1 and other products are not covered by a Workers limit       |
-| Per-request guard            | `maxDuration` per function                                                                      | `limits.cpu_ms` per Worker                                                                         |
+| Control                      | Vercel Pro                                                                                      | Cloudflare                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Default alert                | Notifications at $200 of on-demand spend per billing cycle                                      | A $10 account-wide budget alert for pay-as-you-go accounts that have none                    |
+| Alerts you set               | Budgets per team, project or product; email and web at 50%, 75% and 100%, SMS at 100%; webhooks | Budget alerts on account-wide spend; email at 80% and 100% of a spending limit               |
+| Hard stop                    | Team or project budget pauses production deployments                                            | Spending limit for Workers or Durable Objects rejects new invocations until the next period  |
+| Delay                        | Checked "every few minutes"                                                                     | "Blocking is not instantaneous"; spend data arrives in under 10 minutes                      |
+| What the stop leaves running | Storage charges; AI Gateway and v0 usage                                                        | Static assets keep serving; KV, R2, D1 and other products are not covered by a Workers limit |
+| Per-request guard            | `maxDuration` per function                                                                      | `limits.cpu_ms` per Worker                                                                   |
 
 ### How to cap spend on Vercel
 
@@ -402,7 +400,7 @@ A paused project stays paused: "Projects won’t automatically unpause if you in
 ### How to cap spend on Cloudflare
 
 1. **Keep the default budget alert** or set your own under **Billable Usage**, and add a recipient: spending limits created in the dashboard have no email recipient by default.
-2. **Set a spending limit for Workers** if downtime until you raise the limit is cheaper than an open-ended bill. It is in beta, it excludes the $5 subscription and the other products, and Cloudflare is explicit that "a limit does not guarantee a maximum invoice amount".
+2. **Set a spending limit for Workers** if downtime until you raise the limit is cheaper than an open-ended bill. It excludes the $5 subscription and the other products, and Cloudflare is explicit that "a limit does not guarantee a maximum invoice amount".
 3. **Set a CPU limit per invocation**, so one pathological request cannot run for 30 seconds:
 
 ```jsonc

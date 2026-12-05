@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { PostDate, PostTags } from "~/src/presentation/components/custom/blog/post-facts"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight"
@@ -26,6 +26,11 @@ export const PostRow = ({ isUpdated = false, post }: PostRowProps): JSX.Element 
         <p>
           <PostDate isUpdated={isUpdated} post={post} />
         </p>
+        {!isUpdated && isRevised(post) && (
+          <p className="mt-1">
+            <PostDate isUpdated post={post} />
+          </p>
+        )}
         <p className="mt-1">{t("post.readingTime", { minutes: post.readingTimeMinutes })}</p>
       </div>
       <div className="min-w-0">

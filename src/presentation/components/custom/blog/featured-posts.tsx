@@ -4,7 +4,7 @@ import { Link, getRouteApi } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
 import { cn } from "~/src/lib/cn"
 
@@ -39,7 +39,7 @@ const LeadPost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
       <span aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-transparent via-transparent to-card/80 xl:block" />
     </div>
     <div className="flex flex-col p-7 md:p-10">
-      <PostFacts post={post} />
+      <PostFacts isUpdated={isRevised(post)} post={post} />
       <h3 className="mt-5 text-headline-support text-balance text-foreground">
         <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
           {post.title}
@@ -62,7 +62,7 @@ const SidePost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
       <PostCover alt={post.imageAlt} className={COVER_CLASSNAME} image={post.image} />
     </div>
     <div className="flex flex-1 flex-col p-6 md:p-8">
-      <PostFacts post={post} />
+      <PostFacts isUpdated={isRevised(post)} post={post} />
       <h3 className="mt-4 text-title text-balance text-foreground md:text-lead md:font-semibold">
         <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
           {post.title}

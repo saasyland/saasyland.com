@@ -71,9 +71,9 @@ export const BLOG_COVER = {
 } as const
 
 export const FEATURED_BLOG_POSTS = [
-  "better-t-stack-vs-saas-starter-kit",
+  "best-tanstack-start-saas-starter-kits",
   "shipfast-alternative-for-engineers",
-  "supastarter-alternative",
+  "ai-coding-agent-guardrails",
 ] as const
 
 export const BLOG_ARCHIVE = {

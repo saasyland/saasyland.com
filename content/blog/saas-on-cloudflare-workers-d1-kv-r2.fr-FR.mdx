@@ -6,7 +6,7 @@ metaDescription: "Un SaaS sur Cloudflare Workers avec D1, KV et R2 : quelles do
 excerpt: "Workers, D1, KV et R2 peuvent faire tourner un vrai SaaS, à condition de construire en fonction de leurs contraintes : une base de données SQLite qui répond à une requête à la fois, un cache à cohérence à terme, des buckets sans frais de sortie et un script qui doit être chargé avant chaque requête à froid. Ce guide traduit ces contraintes en règles applicables, et confronte chacune d’elles au code de production de saasyland.com, avec ses incidents, ses mesures et ses coûts aux prix actuels."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un carré cyan se ramifie en trois rangées de carrés, chacune remplie sur une longueur différente."
 tags:
@@ -612,7 +612,7 @@ Un déploiement sur Workers prend quelques secondes, ce qui pousse à sauter les
 
 Faites passer les préversions par le même pipeline, sur leurs propres ressources. Et connaissez vos angles morts : chez saasyland.com, le Bot Fight Mode de Cloudflare répondait `403` aux requêtes des runners de CI ; pendant un temps, la vérification du site en ligne ne s’exécutait donc qu’avec les déploiements locaux. Le Bot Fight Mode est désormais désactivé, car l’offre Free ne permet de l’ignorer ni pour un nom d’hôte ni pour un chemin, et les déploiements de la CI lancent aussi la vérification du site en ligne.
 
-**Journaux.** Workers Logs exige que `observability` soit activé dans votre configuration ; Cloudflare conserve les journaux 3 jours sur Free et 7 sur Paid, inclut 20 millions d’événements de journal par mois sur Paid, puis facture 0,60 $ par million, et passe à la tarification de Cloudflare Observability le 1er décembre 2026. `head_sampling_rate` permet à un Worker très sollicité de ne garder qu’une part des requêtes. Journalisez les identifiants dont vous avez besoin pour reconstituer un incident, comme le `cf-ray` de la requête, l’identifiant de l’utilisateur et celui de la commande, et jamais les secrets, les URL signées ou les adresses e-mail complètes.
+**Journaux.** Workers Logs exige que `observability` soit activé dans votre configuration. Depuis le 1er décembre 2026, il est facturé avec les traces de Workers selon la tarification de [Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/) : Free inclut 0,5 Go d’ingestion par jour, et Paid 50 Go d’ingestion et 10 Go-mois de stockage par période de facturation, puis 0,25 $ par Go ingéré et 0,10 $ par Go-mois. Les journaux sont conservés 7 jours sur les deux formules. `head_sampling_rate` permet à un Worker très sollicité de ne garder qu’une part des requêtes. Journalisez les identifiants dont vous avez besoin pour reconstituer un incident, comme le `cf-ray` de la requête, l’identifiant de l’utilisateur et celui de la commande, et jamais les secrets, les URL signées ou les adresses e-mail complètes.
 
 ### Exemple concret : le script de déploiement
 

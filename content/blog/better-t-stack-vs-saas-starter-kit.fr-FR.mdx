@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack est gratuit, sous licence MIT et le meilleur g�
 excerpt: Une CLI gratuite génère une stack. Un kit de démarrage payant génère un produit. Ce ne sont pas les mêmes tâches, et les confondre est l’erreur la plus coûteuse de cette catégorie. Voici la facture, ligne par ligne, avec une recommandation honnête d’utiliser l’outil gratuit.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Une liste de contrôle avec deux éléments cochés en cyan et dix autres encore à cocher en dessous."
 tags:
@@ -22,7 +22,7 @@ faq:
   - question: Qu’est-ce que Better-T-Stack n’inclut pas ?
     answer: "L’e-mail transactionnel, un panneau d’administration, les rôles et permissions, le multi-locataire, l’internationalisation et une suite de tests. Il peut intégrer les paiements Polar, et le reste de la facturation, comme les factures et les changements de formule, reste à votre charge. C’est un choix de conception, pas un oubli : la philosophie affichée du projet est « modèles minimaux : des squelettes dépouillés, sans aucun superflu », et ses seuls exemples fournis sont une application Todo et un chat IA."
   - question: Un boilerplate SaaS payant vaut-il le coup quand une CLI gratuite existe ?
-    answer: Seulement si le travail qu’il vous épargne est un travail que vous feriez de toute façon. Si vous aimez construire des flux d’authentification, si votre produit n’a pas besoin de facturation, ou si vous avez déjà une bibliothèque interne pour tout cela, la CLI gratuite est clairement le meilleur choix. Si vous deviez reconstruire les organisations, les rôles, les webhooks et une administration pour la troisième fois, quelques centaines de dollars contre {headStartHours, number} heures ou plus, cela ne se discute même pas.
+    answer: Seulement si le travail qu’il vous épargne est un travail que vous feriez de toute façon. Si vous aimez construire des flux d’authentification, si votre produit n’a pas besoin de facturation, ou si vous avez déjà une bibliothèque interne pour tout cela, la CLI gratuite est clairement le meilleur choix. Si vous deviez reconstruire les rôles, les webhooks, la facturation et une administration pour la troisième fois, quelques centaines de dollars contre {headStartHours, number} heures ou plus, cela ne se discute même pas.
   - question: Combien de temps faut-il pour ajouter la facturation à un projet généré ?
     answer: "Brancher une page de paiement prend un après-midi. La facturation prend 25 à 40 heures, car la page de paiement n’en est que le dixième facile : le reste, c’est le prorata, les changements de formule à la hausse ou à la baisse, les relances de paiement, l’historique des factures, le traitement idempotent des webhooks et la tâche de rapprochement qui rattrape le webhook que vous n’avez jamais reçu. Encaisser le premier paiement n’est pas la même chose que savoir facturer de manière fiable."
   - question: Puis-je utiliser Better-T-Stack et un kit de démarrage payant ensemble ?
@@ -95,7 +95,7 @@ Présenter les choses honnêtement, ce n’est donc pas dire « un outil gratui
 
 Les deux sont des générateurs. Ils ne s’arrêtent simplement pas au même endroit. Better-T-Stack s’arrête quand le frontend peut appeler le backend et que le backend peut atteindre la base de données, avec un typage sûr, en vous laissant le choix entre neuf frontends et six backends. C’est un point d’arrêt défendable, et c’est là que la plupart des générateurs devraient s’arrêter.
 
-Un kit de démarrage SaaS s’arrête ailleurs : quand une personne peut s’inscrire, rejoindre une organisation, se voir attribuer un rôle, être facturée chaque mois, recevoir un e-mail à ce sujet, et que vous pouvez retrouver son compte dans un panneau d’administration quand elle vous écrit, perdue. Tout ce qui sépare ces deux points, c’est la facture.
+Un kit de démarrage SaaS s’arrête ailleurs : quand une personne peut s’inscrire, confirmer son adresse e-mail, activer l’authentification à deux facteurs, payer et recevoir son reçu, et que vous pouvez retrouver son compte dans la console d’administration quand elle vous écrit, perdue. Tout ce qui sépare ces deux points, c’est la facture.
 
 ## La facture détaillée
 
@@ -111,19 +111,21 @@ Mais les heures sont l’argument ennuyeux, et je préfère défendre le plus in
 
 ## La partie qui ne se compte pas en heures
 
-Regardez quatre parties de ce travail, dans le tableau et juste à côté : **isolation multi-locataire, rôles et permissions, idempotence des webhooks et révocation de sessions.**
+Regardez trois parties de ce travail : **idempotence des webhooks, vérification des autorisations côté serveur et révocation de sessions.**
 
 Elles ont un point commun que n’a pas le reste de la facture, ou presque. **La mauvaise implémentation passe la revue, fonctionne en développement et fait une démo parfaite.**
 
-Un filtre de locataire appliqué dans la couche de vue au lieu de la couche de requête fonctionne parfaitement avec un seul locataire. Il fonctionne parfaitement dans vos tests, parce que vos fixtures n’ont qu’un locataire. Il échoue le jour où les données de votre deuxième client apparaissent dans le tableau de bord de votre premier client, et là, ce n’est pas un ticket de bug qui arrive, c’est un coup de téléphone.
+Un gestionnaire de webhook sans clé d’idempotence fonctionne à chaque fois que vous le testez, parce que vous n’envoyez jamais deux fois le même événement. Stripe, lui, le fait quand il réessaie, et quelqu’un se voit alors attribuer une formule deux fois ou reçoit deux reçus.
 
-Un gestionnaire de webhook sans clé d’idempotence fonctionne à chaque fois que vous le testez, parce que vous n’envoyez jamais deux fois le même événement. Stripe, lui, le fait quand il réessaie, et quelqu’un se retrouve alors facturé deux fois ou se voit attribuer une formule deux fois.
+Une vérification d’autorisation qui lit le rôle depuis une session mise en cache plutôt que depuis la base de données fonctionne jusqu’au jour où quelqu’un est rétrogradé et conserve son ancienne session.
 
-Une vérification d’autorisation qui lit le rôle depuis la session plutôt que de le relire depuis la base de données fonctionne jusqu’au jour où quelqu’un est rétrogradé et conserve son ancienne session.
+Une déconnexion qui se contente d’effacer le cookie du navigateur courant fonctionne jusqu’au jour où un ordinateur portable est volé et où la session qu’il contient ne peut être fermée de nulle part ailleurs.
 
 Ce ne sont pas des problèmes difficiles. Ce sont des problèmes où **l’erreur est invisible jusqu’à ce qu’elle coûte cher**, ce qui est un profil de risque complètement différent de « cela prend 40 heures ». Vous ne pouvez pas vous en sortir en achetant plus d’heures, parce que vous ne savez pas que vous en avez besoin. Vous les évitez en partant d’une base où quelqu’un a déjà commis l’erreur et l’a corrigée, et où un test échoue désormais si elle revient.
 
 C’est cela, bien plus que le nombre d’heures, qui justifie un kit de démarrage payant.
+
+L’isolation multi-locataire appartient à la même catégorie : un filtre de locataire dans la couche de vue au lieu de la couche de requête fonctionne parfaitement tant que vous n’avez qu’un locataire. SaaSy Land ne génère pas encore d’organisations ni de locataires : sur l’une comme sur l’autre base, cette partie reste donc à construire vous-même.
 
 ## À quoi ressemble concrètement l’option payante
 
@@ -133,16 +135,7 @@ Pour être concret plutôt qu’abstrait, voici ce que signifie « déjà réso
 
 Les branches d’erreur de la section précédente sont exactement ce qu’un seuil de couverture des branches à <RepositoryFact name="coverageThreshold" unit="percent" /> vous oblige à tester. C’est le mécanisme qui compte, pas le chiffre.
 
-**Des responsabilités claires et des vérifications typées.** L’application de référence publique regroupe les opérations par fonctionnalité et configure Vite+ pour vérifier à la fois les règles de lint et les types :
-
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-Les fichiers de routes coordonnent la navigation ; les cas d’usage des fonctionnalités se trouvent dans `src/modules` ; la configuration des fournisseurs, dans `src/integrations` ; l’interface, dans `src/presentation`. Les modules réservés au serveur gardent les bindings du Worker hors du client. La répartition des responsabilités au sein de ces dossiers est une convention à vérifier en revue, pas une restriction d’import imposée par cet extrait.
+**Des contrôles qui font échouer le build.** La CI fait échouer une pull request dont le code ne passe plus la vérification des types une fois une fonctionnalité optionnelle supprimée (`bun run check:features`), qui retire le test navigateur qu’indique un parcours utilisateur ou administrateur (`bun run check:flows`), qui laisse manquer une clé de traduction dans l’une des <RepositoryFact name="languages" /> langues (`bun run check:i18n`) ou qui importe du code réservé au serveur dans un bundle client. La place d’une opération entre les dossiers de fonctionnalités relève d’une convention écrite qu’un relecteur vérifie.
 
 **Rigueur sans échappatoire.** `strict`, plus `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` et `noImplicitReturns`. `typescript/no-explicit-any` est une erreur, et les catégories de lint sont configurées en erreur, si bien que la vérification se termine par un code de sortie d’échec.
 
@@ -165,10 +158,10 @@ Disons-le clairement, car une comparaison qui recommande toujours l’option pay
 
 **Envisagez de payer si :**
 
-- Vous construisez un seul produit que vous comptez facturer à des entreprises, avec, à l’horizon, des sièges, des rôles, des factures et un questionnaire de sécurité.
-- Vous avez déjà construit les organisations et la facturation une fois et vous vous souvenez exactement du temps qu’ont pris les parties ennuyeuses.
+- Vous construisez un seul produit que vous comptez faire payer et maintenir pendant des années. SaaSy Land est aujourd’hui destiné à un produit vendu à des particuliers ou à des comptes individuels ; les organisations et les équipes figurent sur la [feuille de route](/docs/project/roadmap).
+- Vous avez déjà construit l’authentification, la facturation et une administration une fois et vous vous souvenez exactement du temps qu’ont pris les parties ennuyeuses.
 - Vous voulez un seuil de tests bloquant que vous n’avez pas eu à écrire, parce qu’écrire une suite de couverture à partir de zéro est la tâche que personne ne trouve jamais le temps de faire.
-- Vous voulez des vérifications typées et une frontière réservée au serveur qui font échouer le build, avec le reste de l’architecture écrit noir sur blanc plutôt que laissé à la mémoire de chacun.
+- Vous voulez des vérifications typées, des contrôles de traduction et une frontière réservée au serveur qui font échouer le build, plutôt que des règles laissées à la mémoire de chacun.
 - Votre temps a un prix et <RepositoryFact name="headStartLowHours" /> à <RepositoryFact name="headStartHighHours" /> heures de ce temps coûtent plus de quelques centaines de dollars.
 
 ## Ils ne sont pas vraiment concurrents
@@ -177,7 +170,7 @@ La chose la plus utile que je puisse vous dire, c’est qu’il ne s’agit pas 
 
 Better-T-Stack est un générateur pour _n’importe quel_ projet TypeScript, avec neuf frontends et six backends. Un kit de démarrage SaaS est une base pour _un seul type_ d’activité. Les deux ne se recoupent que pendant les dix premières minutes, quand chacun écrit un projet. Ensuite, ils ne font plus le même travail.
 
-L’erreur à éviter n’est pas de « choisir le gratuit ». C’est de choisir l’un ou l’autre sans savoir lequel des deux travaux il vous fallait. Si c’est le second, [notre liste de contrôle pour choisir un boilerplate SaaS](/blog/how-to-choose-a-saas-boilerplate) recense ce qu’il faut vérifier avant d’en payer un. Un fondateur qui génère une belle stack typée puis passe six mois à construire les organisations et la facturation n’a pas économisé d’argent. Il a payé, dans une monnaie qui n’apparaît sur aucune facture.
+L’erreur à éviter n’est pas de « choisir le gratuit ». C’est de choisir l’un ou l’autre sans savoir lequel des deux travaux il vous fallait. Si c’est le second, [notre liste de contrôle pour choisir un boilerplate SaaS](/blog/how-to-choose-a-saas-boilerplate) recense ce qu’il faut vérifier avant d’en payer un. Un fondateur qui génère une belle stack typée puis passe six mois à construire l’authentification, la facturation et une administration n’a pas économisé d’argent. Il a payé, dans une monnaie qui n’apparaît sur aucune facture.
 
 ## À lire aussi
 

@@ -6,7 +6,7 @@ metaDescription: "Como rodar um SaaS no Cloudflare Workers com D1, KV e R2: que 
 excerpt: "O Workers, o D1, o KV e o R2 conseguem rodar um SaaS de verdade, se você construir respeitando o formato deles: um banco de dados SQLite que responde a uma consulta por vez, um cache com consistência eventual, buckets sem taxas de saída de dados e um script que precisa ser carregado antes de cada requisição em cold start. Este guia transforma esse formato em regras que você pode aplicar e confere cada uma delas no código de produção do saasyland.com, com os incidentes, as medições e os custos dele aos preços de hoje."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Um quadrado ciano se ramifica em três fileiras de quadrados, cada uma preenchida até um comprimento diferente."
 tags:
@@ -615,7 +615,7 @@ Um deploy no Workers leva segundos, o que dá vontade de pular as etapas em volt
 
 Faça os previews passarem pelo mesmo pipeline, com recursos próprios. E conheça os seus pontos cegos: no saasyland.com, o Bot Fight Mode da Cloudflare respondia com `403` às requisições dos runners de CI, por isso, durante um tempo, a verificação do site no ar só rodou nos deploys locais. Agora o Bot Fight Mode está desativado, porque no plano Free não dá para ignorá-lo para um hostname ou um caminho, e os deploys do CI também rodam essa verificação.
 
-**Logs.** O Workers Logs precisa de `observability` ativado na sua configuração; a Cloudflare guarda os logs por 3 dias no Free e 7 no Paid, inclui 20 milhões de eventos de log por mês no Paid, depois cobra US$ 0,60 por milhão, e passa para os preços do Cloudflare Observability em 1º de dezembro de 2026. `head_sampling_rate` permite que um Worker movimentado guarde só uma parte das requisições. Registre os identificadores de que você precisa para correlacionar um incidente, como o `cf-ray` da requisição, o ID do usuário e o ID do pedido, e nunca secrets, URLs assinadas nem endereços de e-mail completos.
+**Logs.** O Workers Logs precisa de `observability` ativado na sua configuração. Desde 1º de dezembro de 2026, ele é cobrado junto com os traces do Workers pelos preços do [Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/): o Free inclui 0,5 GB de ingestão por dia, e o Paid, 50 GB de ingestão e 10 GB-mês de armazenamento por ciclo de cobrança, depois US$ 0,25 por GB ingerido e US$ 0,10 por GB-mês. Os logs ficam guardados por 7 dias nos dois planos. `head_sampling_rate` permite que um Worker movimentado guarde só uma parte das requisições. Registre os identificadores de que você precisa para correlacionar um incidente, como o `cf-ray` da requisição, o ID do usuário e o ID do pedido, e nunca secrets, URLs assinadas nem endereços de e-mail completos.
 
 ### Exemplo prático: o script de deploy
 

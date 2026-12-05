@@ -15,7 +15,11 @@ interface PostDateProps {
 
 const timeTag =
   (value: Date) =>
-  (chunks: ReactNode): JSX.Element => <time dateTime={value.toISOString()}>{chunks}</time>
+  (chunks: ReactNode): JSX.Element => (
+    <time className="whitespace-nowrap" dateTime={value.toISOString()}>
+      {chunks}
+    </time>
+  )
 
 export const PostDate = ({ isUpdated = false, post }: PostDateProps): ReactNode => {
   const t = useTranslations("pages.blog.post")
@@ -45,7 +49,7 @@ export const PostFacts = ({ className, isUpdated = false, post }: PostFactsProps
       <span aria-hidden className="mx-2 text-border">
         &middot;
       </span>
-      {t("readingTime", { minutes: post.readingTimeMinutes })}
+      <span className="whitespace-nowrap">{t("readingTime", { minutes: post.readingTimeMinutes })}</span>
     </p>
   )
 }

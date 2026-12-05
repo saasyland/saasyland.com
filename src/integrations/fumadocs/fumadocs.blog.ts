@@ -60,7 +60,7 @@ export const blogNotes = (posts: BlogIndex) => {
 
 const lastChange = ({ date, updated = date }: Pick<BlogPost, "date" | "updated">): number => new Date(updated).getTime()
 
-const isRevised = (post: Pick<BlogPost, "date" | "updated">): boolean => lastChange(post) > new Date(post.date).getTime()
+export const isRevised = (post: Pick<BlogPost, "date" | "updated">): boolean => lastChange(post) > new Date(post.date).getTime()
 
 export const blogHighlights = (posts: BlogIndex) => {
   const featured = featuredBlogPosts(posts)

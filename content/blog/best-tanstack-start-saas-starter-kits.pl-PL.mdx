@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS i Saa
 excerpt: "Kto w 2026 roku szuka szablonu dla TanStack Start, znajduje płatne zestawy, darmowe szablony, popularny zestaw, który w ogóle nie jest zbudowany na TanStack Start, i jedną nazwę, która należy dziś do dwóch różnych produktów. Oto fakty, które rozstrzygają między nimi, każdy sprawdzony na stronach samego projektu, łącznie z tym, kiedy SaaSy Land nie jest właściwym wyborem."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "Sześć kolumn kwadratów wypełnionych do różnej wysokości i porównanych obok siebie; ostatnia, odsunięta od reszty, jest biała z jednym turkusowym kwadratem."
 tags:
@@ -56,8 +56,8 @@ faq:
   - question: Które zestawy startowe TanStack Start można wdrożyć na Cloudflare Workers?
     answer: >-
       TanStarter i SaaSy Land są zbudowane pod Cloudflare Workers z D1. Wariant Supabase w MakerKit
-      ma przewodnik dla Cloudflare, a MakerKit zapowiedział osobny zestaw dla Cloudflare, który 17
-      listopada 2026 był oznaczony jako dostępny wkrótce. Wydanie supastarter dla TanStack Start
+      ma przewodnik dla Cloudflare, a 24 listopada 2026 MakerKit wydał osobny zestaw dla
+      Cloudflare, oparty na Void, a nie na TanStack Start, z Postgresem przez Hyperdrive zamiast D1. Wydanie supastarter dla TanStack Start
       opisuje platformy z Node, takie jak Vercel, Netlify i Railway. {generation, select, available
       {CLI SaaSy Land generuje projekty dla Cloudflare Workers albo na własny serwer z Dockerem.} other {Strona SaaSy Land
       już dziś działa na Workerze; generowanie projektu dla Workers pojawi się razem z generowaniem
@@ -174,7 +174,7 @@ Dwie kolumny tej tabeli ważą więcej niż ceny.
 | Open SaaS   | Wasp: React, React Router i Node.js; nie TanStack Start              | PostgreSQL z Prismą                                                              | Własne uwierzytelnianie Waspa                       | Fly.io albo Railway przez `wasp deploy` albo ręczne wdrożenie                                             |
 | SaaSy Land  | TanStack Start, React <RepositoryFact name="reactMajor" /> i Vite+   | D1 z KV i R2 albo plik SQLite; Drizzle albo Prisma ORM; Postgres w przygotowaniu | Better Auth                                         | Cloudflare Workers albo własny serwer z Dockerem; Vercel w przygotowaniu                                  |
 
-Najważniejszy podział przebiega według tego, **gdzie działa aplikacja**. Zestawy TanStack Start od MakerKit i supastarter budują serwer Node przez Nitro i opisują platformy z Node: Railway i Dockera dla wariantów Drizzle i Prisma w MakerKit oraz siedem platform w supastarter. Wariant Supabase w MakerKit dodaje przewodniki dla Vercel, Cloudflare i VPS, a MakerKit zapowiedział osobny zestaw dla Cloudflare, sprzedawany oddzielnie od zestawu z Drizzle i oznaczony w dniu sprawdzania jako „Coming soon”.
+Najważniejszy podział przebiega według tego, **gdzie działa aplikacja**. Zestawy TanStack Start od MakerKit i supastarter budują serwer Node przez Nitro i opisują platformy z Node: Railway i Dockera dla wariantów Drizzle i Prisma w MakerKit oraz siedem platform w supastarter. Wariant Supabase w MakerKit dodaje przewodniki dla Vercel, Cloudflare i VPS, a 24 listopada 2026 MakerKit wydał osobny zestaw dla Cloudflare, sprzedawany oddzielnie od zestawu z Drizzle, oparty na Void, a nie na TanStack Start, i łączący się z Postgresem przez Hyperdrive zamiast korzystać z D1.
 
 TanStarter i SaaSy Land są od początku zbudowane pod Cloudflare Workers, z D1 jako bazą danych oraz KV i R2 obok niej. To coś więcej niż preset wdrożenia. Nie ma serwera, który trzeba przygotować i łatać, a D1 to SQLite, więc model danych od pierwszej migracji powstaje pod SQLite, zamiast być później przenoszony z Postgresa. CLI SaaSy Land potrafi też zapisać ten sam projekt na własny serwer, jako serwer Node.js w obrazie Dockera z bazą danych w pliku SQLite na wolumenie. [Dokumentacja Cloudflare Workers](/docs/integrations/cloudflare-workers) w SaaSy Land pokazuje, jak ta strona z nich korzysta.
 

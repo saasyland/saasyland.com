@@ -6,7 +6,7 @@ metaDescription: "Alternatywy dla ShipFast: Supastarter, MakerKit, Open SaaS, Be
 excerpt: "ShipFast uczciwie mówi, ile czasu oszczędza. Dwadzieścia dwie godziny, rozpisane na stronie głównej. Nikt natomiast nie publikuje liczby godzin między premierą a drugą grupą płacących klientów, a właśnie tam naprawdę ocenia się szablon."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/shipfast-alternative-for-engineers.webp
 imageAlt: "Krótki biały pasek na początku długiej ścieżki z podziałką: czas, który oszczędza szablon, wobec roku, który przychodzi potem."
 tags:
@@ -64,10 +64,10 @@ faq:
     answer: >-
       Różnica w cenie nie przesądza o decyzji. Obie ceny to drobiazg w porównaniu z pracą. Decyzja
       dotyczy tego, który zestaw problemów wolisz wziąć na siebie: za 199 USD bierzesz na siebie
-      obsługę wielu najemców, role, panel administracyjny, zestaw testów i przepisanie modelu
-      danych. SaaSy Land za {corePrice} ma role, panel administracyjny, relacyjny model danych i
-      zestaw testów już napisane i pokryte testami, a jego CLI już dziś zapisuje je w Twoim
-      repozytorium; obsługa wielu najemców jest w przygotowaniu. Wyceń tę różnicę we własnych
+      role, panel administracyjny, zestaw testów i przepisanie modelu danych. SaaSy Land za
+      {corePrice} ma role, panel administracyjny, relacyjny model danych i zestaw testów już
+      napisane i pokryte testami, a jego CLI już dziś zapisuje je w Twoim repozytorium. Organizacje
+      i zespoły są w planie rozwoju, więc dziś na obu fundamentach budujesz je jeszcze sam. Wyceń tę różnicę we własnych
       godzinach, a porównanie przestanie dotyczyć ceny.
   - question: Czy mogę przenieść istniejący projekt z ShipFast?
     answer: >-
@@ -83,11 +83,13 @@ faq:
       pytanie niż to, ile z tych projektów było wciąż rozwijanych rok później.
   - question: Które części architektury wymusza build?
     answer: >-
-      Publiczna aplikacja referencyjna rozdziela trasy, przypadki użycia funkcji, integracje z
-      dostawcami i warstwę prezentacji. Vite+ uruchamia kontrole lintera z informacją o typach,
-      testy pilnują zachowania, a granice kodu tylko serwerowego trzymają kod Workera z dala od
-      przeglądarki. Podział kodu według funkcji pozostaje udokumentowaną konwencją, którą muszą
-      sprawdzać recenzenci; build nie wymusza każdej relacji między folderami.
+      W repozytorium tej strony, na którym opierają się szablony CLI, CI odrzuca pull request,
+      który obniża pokrycie instrukcji, gałęzi, funkcji lub linii poniżej {coverageThreshold,
+      number}%, którego kod przestaje przechodzić kontrolę typów po usunięciu opcjonalnej funkcji,
+      który usuwa test przeglądarkowy wskazany przez przepływ użytkownika lub administratora, w
+      którym brakuje klucza tłumaczenia w którymkolwiek z {languages, number} języków albo który
+      importuje kod tylko serwerowy do paczki klienta. To, gdzie należy operacja wśród folderów
+      funkcji, jest spisaną konwencją, którą sprawdza recenzent.
   - question: Czy w ogóle kupować szablon, czy zacząć od create-next-app?
     answer: >-
       Zacznij od zera, gdy chcesz się nauczyć właśnie tej infrastruktury albo gdy Twój produkt jest
@@ -104,7 +106,7 @@ Techniczne porównanie, napisane tak, jak pisze się przegląd kodu. Omawia:
 2. Liczbę, którą publikuje ShipFast, i drugą, od której zależy, czy firma przetrwa.
 3. Cztery decyzje architektoniczne w ShipFast i koszt każdej z nich w godzinie <RepositoryFact name="headStartHours" />, a nie w godzinie 22.
 4. Przewagę na starcie, rozpisaną pozycja po pozycji: co zawiera domyślny projekt i co nadal trzeba zbudować samodzielnie.
-5. To, gdzie należy każdy fragment kodu, którą część tego podziału wymusza build, a która jest konwencją.
+5. Co wymusza build, kontrola po kontroli, a co wciąż zostaje dla recenzenta.
 6. Kto powinien kupić ShipFast – wprost, bo dla wielu czytelników to właściwa odpowiedź.
 
 </Callout>
@@ -115,15 +117,15 @@ _Stan na 4 grudnia 2026 roku, kiedy każde twierdzenie o ShipFast i alternatywac
 
 Najpierw krótka odpowiedź. ShipFast to najszybsza droga od pustego folderu do działających płatności w Next.js, a przy produkcie sprzedawanym jednej osobie z jedną kartą trudno go pobić. Alternatywy wygrywają, gdy ważniejsze jest coś innego: zespoły i organizacje, inny framework, aplikacja mobilna, darmowa licencja albo próg pokrycia. Każdy wiersz pochodzi z własnej strony danego produktu, sprawdzonej 4 grudnia 2026 roku.
 
-| Alternatywa                                   | Cena                                                                                                               | Stack                                                                                                                                       | Wybierz, gdy                                                                                                                                               |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Supastarter](https://supastarter.dev/)       | 349 USD jednorazowo za jednego programistę, 799 USD za pięciu, 1499 USD za dziesięciu; jeden framework na licencję | Next.js albo TanStack Start, Better Auth, Prisma albo Drizzle, pięciu dostawców płatności                                                   | sprzedajesz zespołom i chcesz mieć organizacje, rozliczanie za stanowiska i pełne monorepo, z którego usuwasz zbędne części                                |
-| [MakerKit](https://makerkit.dev/)             | 349 USD jednorazowo za jednego programistę, 649 USD za pięciu, obie ceny z rabatem na start                        | Next.js 16 albo TanStack Start, z Supabase, Drizzle albo Prismą; osobny zestaw dla Cloudflare                                               | chcesz mieć konta zespołowe i zestaw, którym ktoś zajmuje się na pełny etat                                                                                |
-| [TurboStarter](https://www.turbostarter.dev/) | 249 USD jednorazowo za programistę za zestaw Core, cena katalogowa 349 USD                                         | Aplikacja webowa w Next.js, aplikacja mobilna w Expo i rozszerzenie przeglądarki w WXT, z Better Auth i API w Hono                          | obok aplikacji webowej potrzebujesz aplikacji na iOS i Androida albo rozszerzenia przeglądarki                                                             |
-| [Open SaaS](https://opensaas.sh/)             | Darmowy, licencja MIT                                                                                              | Wasp oparty na Reakcie, Node.js i Prismie; Stripe, Polar albo Lemon Squeezy                                                                 | chcesz darmowego kodu open source z panelem administracyjnym, przesyłaniem plików i testami Playwrighta                                                    |
-| [Better-T-Stack](https://better-t-stack.dev/) | Darmowy, licencja MIT                                                                                              | CLI, które generuje wybrany przez Ciebie stack w TypeScripcie, z Better Auth albo Clerkiem                                                  | chcesz darmowego szkieletu projektu z typami, a płatności i panel administracyjny zbudujesz samodzielnie                                                   |
-| [Stacknaut](https://stacknaut.com/)           | 199 USD jednorazowo na start, potem 299 USD, jeden programista, 12 miesięcy aktualizacji                           | Vue 3, Fastify, Postgres z Drizzle i Stripe, wdrażany na serwery Hetznera za pomocą Kamal 2 i Terraform                                     | piszesz w Vue i wolisz własne serwery od platformy                                                                                                         |
-| SaaSy Land                                    | <TierPrice tier="core" /> jednorazowo, nie za stanowisko, dożywotnie aktualizacje rdzenia                          | CLI, które zapisuje TanStack Start dla Reacta, z Better Auth, Drizzle albo Prismą, Polarem albo Stripe, na Cloudflare albo na serwerze Node | sprzedajesz firmom i chcesz mieć role, panel administracyjny, testy z progiem pokrycia <RepositoryFact name="coverageThreshold" />% i tylko wybrane moduły |
+| Alternatywa                                   | Cena                                                                                                               | Stack                                                                                                                                       | Wybierz, gdy                                                                                                                                                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Supastarter](https://supastarter.dev/)       | 349 USD jednorazowo za jednego programistę, 799 USD za pięciu, 1499 USD za dziesięciu; jeden framework na licencję | Next.js albo TanStack Start, Better Auth, Prisma albo Drizzle, pięciu dostawców płatności                                                   | sprzedajesz zespołom i chcesz mieć organizacje, rozliczanie za stanowiska i pełne monorepo, z którego usuwasz zbędne części                                                                                                                 |
+| [MakerKit](https://makerkit.dev/)             | 349 USD jednorazowo za jednego programistę, 649 USD za pięciu, obie ceny z rabatem na start                        | Next.js 16 albo TanStack Start, z Supabase, Drizzle albo Prismą; osobny zestaw dla Cloudflare                                               | chcesz mieć konta zespołowe i zestaw, którym ktoś zajmuje się na pełny etat                                                                                                                                                                 |
+| [TurboStarter](https://www.turbostarter.dev/) | 249 USD jednorazowo za programistę za zestaw Core, cena katalogowa 349 USD                                         | Aplikacja webowa w Next.js, aplikacja mobilna w Expo i rozszerzenie przeglądarki w WXT, z Better Auth i API w Hono                          | obok aplikacji webowej potrzebujesz aplikacji na iOS i Androida albo rozszerzenia przeglądarki                                                                                                                                              |
+| [Open SaaS](https://opensaas.sh/)             | Darmowy, licencja MIT                                                                                              | Wasp oparty na Reakcie, Node.js i Prismie; Stripe, Polar albo Lemon Squeezy                                                                 | chcesz darmowego kodu open source z panelem administracyjnym, przesyłaniem plików i testami Playwrighta                                                                                                                                     |
+| [Better-T-Stack](https://better-t-stack.dev/) | Darmowy, licencja MIT                                                                                              | CLI, które generuje wybrany przez Ciebie stack w TypeScripcie, z Better Auth albo Clerkiem                                                  | chcesz darmowego szkieletu projektu z typami, a płatności i panel administracyjny zbudujesz samodzielnie                                                                                                                                    |
+| [Stacknaut](https://stacknaut.com/)           | 199 USD jednorazowo na start, potem 299 USD, jeden programista, 12 miesięcy aktualizacji                           | Vue 3, Fastify, Postgres z Drizzle i Stripe, wdrażany na serwery Hetznera za pomocą Kamal 2 i Terraform                                     | piszesz w Vue i wolisz własne serwery od platformy                                                                                                                                                                                          |
+| SaaSy Land                                    | <TierPrice tier="core" /> jednorazowo, nie za stanowisko, dożywotnie aktualizacje rdzenia                          | CLI, które zapisuje TanStack Start dla Reacta, z Better Auth, Drizzle albo Prismą, Polarem albo Stripe, na Cloudflare albo na serwerze Node | sprzedajesz jeden produkt osobom prywatnym albo pojedynczym kontom i chcesz mieć role, panel administracyjny, testy z progiem pokrycia <RepositoryFact name="coverageThreshold" />% i tylko wybrane moduły; organizacje są w planie rozwoju |
 
 Cztery z nich mają tu osobne porównania: [Supastarter](/blog/supastarter-alternative), [MakerKit](/blog/makerkit-alternative-for-engineers), [Open SaaS](/blog/saasy-land-vs-open-saas) i [Better-T-Stack](/blog/better-t-stack-vs-saas-starter-kit), a wpis o [najlepszych zestawach startowych SaaS na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) zestawia obok siebie sześć zestawów na jednym frameworku. Reszta artykułu to długa wersja ostatniego wiersza: co ShipFast oszczędza, co zostawia na drugi rok i kto mimo to powinien go kupić.
 
@@ -172,11 +174,11 @@ Trzy rzeczy, wcale nie drobne.
 
 **Zakres jest zdyscyplinowany.** ShipFast nie udaje platformy dla korporacji. Powstał, słowami twórcy, „to let you launch projects fast”, a produkt jest spójny z tym celem. Narzędzie, które wie, czym nie jest, to rzadkość większa, niż powinna być.
 
-Jeśli uruchamiasz płatny newsletter, nakładkę na AI dla pojedynczych użytkowników, katalog albo cokolwiek, gdzie klientem jest jedna osoba z jedną kartą, przestań czytać. Kup ShipFast. Szybciej wystartujesz, a ten artykuł nie jest dla Ciebie.
+Jeśli uruchamiasz płatny newsletter, nakładkę na AI dla pojedynczych użytkowników, katalog albo cokolwiek, co raczej zastąpisz za kilka miesięcy, niż będziesz utrzymywać latami, przestań czytać. Kup ShipFast. Szybciej wystartujesz, a ten artykuł nie jest dla Ciebie.
 
 ## Cztery decyzje i ich koszt po premierze
 
-Reszta tekstu jest dla drugiego czytelnika: kogoś, kto buduje coś, za co zapłaci firma, z więcej niż jednym stanowiskiem, i zamierza to dalej rozwijać, gdy pojawią się klienci.
+Reszta tekstu jest dla drugiego czytelnika: kogoś, kto zamierza dalej rozwijać produkt, gdy pojawią się płacący klienci.
 
 ### 1. Baza dokumentowa pod relacyjnym produktem
 
@@ -197,6 +199,8 @@ NextAuth rozwiązuje problem „pozwól komuś zalogować się przez Google” i
 Żadna z tych rzeczy nie jest egzotyczna. Każda z nich pojawia się w pierwszej ankiecie bezpieczeństwa, którą przyśle Ci pierwszy klient biznesowy. A każda, dodana późno, dotyka modelu sesji, a więc wszystkiego, co tę sesję odczytuje.
 
 Alternatywą jest nie tyle inna biblioteka, ile inne założenie wyjściowe: kod uwierzytelniania leży w Twoim repozytorium, jako czytelny kod źródłowy, z [rolami](/docs/guides/roles-and-permissions), [uwierzytelnianiem dwuskładnikowym](/docs/features/two-factor), [logowaniem jako użytkownik](/docs/features/impersonation) i [sesjami, które można unieważnić](/docs/features/sessions), już w schemacie. To właśnie oznacza „Better Auth w Twoim repozytorium” w tabeli powyżej. To także powód, dla którego w drugim roku w kosztach nie ma pozycji naliczanej od miesięcznie aktywnego użytkownika.
+
+Organizacje z zaproszeniami to jedyna pozycja z tej listy, której SaaSy Land jeszcze nie generuje. Dziś jest przeznaczony dla jednego produktu sprzedawanego osobom prywatnym albo pojedynczym kontom, a organizacje i zespoły są w [planie rozwoju](/docs/project/roadmap). Jeśli Twoi klienci potrzebują ich od pierwszego dnia, Supastarter i MakerKit mają je już dziś.
 
 ### 3. Dwa repozytoria i system typów jako kwestia wyboru
 
@@ -247,34 +251,27 @@ A godziny to tania część. Drogie jest to, że część tej pracy, w tym upraw
 
 ## Różnica, która nie jest funkcją
 
-Tabele funkcji to najsłabsza forma porównania, bo każdy może dopisać wiersz. Oto różnica, której konkurent nie dopisze do tabeli w przyszłym tygodniu, bo wynika z tego, jak zbudowany jest kod.
+Tabele funkcji to najsłabsza forma porównania, bo każdy może dopisać wiersz. Kontrolę, która przerywa build, trudniej skopiować, bo musi przejść na każdej już napisanej linii. Repozytorium tej strony, na którym opierają się szablony CLI, odrzuca pull request na każdej z tych kontroli:
 
-**W tej bazie kodu podział odpowiedzialności jest jawny.** Trasy, operacje funkcji, konfiguracja dostawców i warstwa prezentacji mają osobne miejsca, a tę strukturę wzmacniają kontrole z typami i testy zachowania.
+- **Próg pokrycia, który blokuje scalenie.** Instrukcje, gałęzie, funkcje i linie mają po <RepositoryFact name="coverageThreshold" unit="percent" /> w <RepositoryFact name="testFiles" /> plikach testów, więc nieprzetestowana gałąź kodu nie przechodzi CI, zanim ktokolwiek zrobi przegląd.
+- **`bun run check:features`.** Usuwa opcjonalne funkcje, czyści każde odwołanie do nich, a potem formatuje to, co zostało, sprawdza typy i tłumaczenia. Funkcja, która sięga do kodu, który nie należy do niej, nie przechodzi tej kontroli.
+- **`bun run check:flows`.** Każdy przepływ użytkownika i administratora jest na liście razem z testem przeglądarkowym, który przechodzi go od początku do końca, albo z powodem, dla którego takiego testu jeszcze nie ma, a kontrola kończy się błędem, gdy przepływ wskazuje test, którego już nie ma.
+- **Tłumaczenia w <RepositoryFact name="languages" /> językach.** `bun run check:i18n` kończy się błędem, gdy w którymś języku brakuje klucza, gdy klucza nie renderuje żaden kod i gdy argumenty ICU komunikatu różnią się od angielskich.
+- **Importy kodu tylko serwerowego.** Kod, który czyta sekrety albo bindingi Workera, przerywa build, gdy importuje go paczka klienta.
 
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-`src/routes` koordynuje żądania i nawigację. `src/modules` odpowiada za przypadki użycia funkcji i walidację, `src/integrations` za konfigurację dostawców, a `src/presentation` za komponenty i ich części pomocnicze. Katalog `src/platform` zawiera narzędzia do lokalnego testowania. Ten podział odpowiedzialności jest udokumentowany i sprawdzany w przeglądzie razem z kodem.
-
-To rozróżnienie ma znaczenie: kontrole typów i granice kodu tylko serwerowego są wymuszane, a podział według funkcji wciąż wymaga przeglądu. Inny programista albo agent AI może pójść za istniejącą operacją w tej samej funkcji i przetestować jej zachowanie bez wymyślania kolejnej warstwy.
-
-Diagram folderów to punkt wyjścia. Strukturę utrzymuje z czasem dopiero trzymanie powiązanych operacji i komponentów razem, korzystanie z granic opartych na typach i przegląd nowego kodu pod kątem istniejącego wzorca.
+To, gdzie należy operacja wśród `src/routes`, `src/modules`, `src/integrations` i `src/presentation`, wciąż jest spisaną konwencją, którą sprawdza recenzent. Lista powyżej to ta część, o której nikt nie musi pamiętać.
 
 ## Kto powinien kupić ShipFast
 
 Bez owijania w bawełnę, bo porównaniu, w którym konkurent wypada bezwartościowo, nikt nie wierzy.
 
-Kup ShipFast, jeśli sprawdzasz pomysł, a realnie oczekiwany czas życia kodu to mniej niż pół roku. Kup, jeśli Twoim klientem jest osoba, a nie firma. Kup, jeśli masz już za sobą produkt na tym stacku i wiesz dokładnie, które części wymienisz. Kup, jeśli w tym miesiącu liczy się tylko czas do działających płatności, bo pod tym względem ShipFast jest doskonały i ponad 8400 osób to potwierdza.
+Kup ShipFast, jeśli sprawdzasz pomysł, a realnie oczekiwany czas życia kodu to mniej niż pół roku. Kup, jeśli masz już za sobą produkt na tym stacku i wiesz dokładnie, które części wymienisz. Kup, jeśli w tym miesiącu liczy się tylko czas do działających płatności, bo pod tym względem ShipFast jest doskonały i ponad 8400 osób to potwierdza.
 
 Strategia, która za nim stoi, jest spójna: wypuszczaj wiele rzeczy szybko, zostaw tę, która zadziała, resztę porzuć. Jeśli to Twoja strategia, kup narzędzie zbudowane z myślą o niej.
 
 ## Kto powinien raczej kupić ten zestaw
 
-Kup go, jeśli budujesz jedną rzecz i zamierzasz rozwijać ją jeszcze za dwa lata. Jeśli Twoim klientem jest firma, czyli stanowiska, faktury, role i ankieta bezpieczeństwa. Jeśli wolisz mieć uwierzytelnianie na własność, niż płacić za nie od każdego aktywnego użytkownika. Jeśli zdarzyło Ci się odziedziczyć bazę kodu bez testów i pamiętasz, jak to było. Jeśli chcesz, żeby naruszenie granicy kodu tylko serwerowego przerywało build, a reszta architektury była opisana tam, gdzie recenzent może ją sprawdzić.
+Kup go, jeśli budujesz jeden produkt, który sprzedajesz osobom prywatnym albo pojedynczym kontom, i zamierzasz rozwijać go jeszcze za dwa lata. Jeśli wolisz mieć uwierzytelnianie na własność, niż płacić za nie od każdego aktywnego użytkownika. Jeśli zdarzyło Ci się odziedziczyć bazę kodu bez testów i pamiętasz, jak to było. Jeśli chcesz, żeby kontrole opisane wyżej przerywały build, zamiast polegać na pamięci recenzenta. Jeśli Twoimi klientami są firmy, które od pierwszego dnia potrzebują organizacji i stanowisk, Supastarter i MakerKit mają je już dziś; w SaaSy Land organizacje i zespoły są w [planie rozwoju](/docs/project/roadmap).
 
 I kup go, jeśli masz już za sobą pierwszą wersję tej historii, bo to najczęstszy powód, dla którego ludzie tu trafiają.
 

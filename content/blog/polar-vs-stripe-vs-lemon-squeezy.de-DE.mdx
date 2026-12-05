@@ -6,7 +6,7 @@ metaDescription: "Merchant of Record oder Zahlungsabwickler? Polar, Stripe, Cree
 excerpt: "Diese Wahl hängt größtenteils an einer einzigen Frage: Wer verkauft deine Software an deinen Kunden? Beantworte sie, und Umsatzsteuererklärungen, Erstattungen, Gebühren und Lizenzschlüssel ergeben sich daraus. Die Ankündigung von Lemon Squeezy vom 16. November 2026, den Betrieb einzustellen, macht die Antwort dringlicher."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Drei Optionen nebeneinander: ein Raster grauer Quadrate, ein umrahmtes Paar aus einem weißen und einem cyanfarbenen Quadrat und ein verblasstes Raster durchgestrichener Quadrate."
 tags:
@@ -176,7 +176,7 @@ Auf dem Verkauf steht der Name des Merchant of Record. Bei Stripe Managed Paymen
 
 ## Gebühren, laut der Preisseite jedes Anbieters
 
-**Polar** hat vier Tarife. Starter ist kostenlos und berechnet 5 % + 0,50 $ pro Transaktion. Pro kostet 20 $ im Monat und berechnet 3,8 % + 0,40 $, Growth 100 $ im Monat und 3,6 % + 0,35 $, Scale 400 $ im Monat und 3,4 % + 0,30 $. Für Karten, die außerhalb der USA ausgegeben wurden, kommen in jedem Tarif 1,5 % hinzu, ein Verkauf an eine europäische Karte kostet im Starter-Tarif also 6,5 % + 0,50 $. Organisationen, die vor dem 27. Mai 2026 angelegt wurden, behalten den Early-Member-Satz von 4 % + 0,40 $, mit 0,5 % mehr für Abonnements; Vergleiche, die Polar mit 4 % + 0,40 $ angeben, beschreiben diesen Satz und nicht das, was eine neue Organisation zahlt. Bei Auszahlungen gibt Polar die Gebühren von Stripe ohne Aufschlag weiter: 2 $ für jeden Monat mit einer aktiven Auszahlung, 0,25 % + 0,25 $ pro Auszahlung und 0,25 % (in der EU) bis 1 % für die Währungsumrechnung.
+**Polar** hat vier Tarife. Starter ist kostenlos und berechnet 5 % + 0,50 $ pro Transaktion. Pro kostet 20 $ im Monat und berechnet 3,8 % + 0,40 $, Growth 100 $ im Monat und 3,6 % + 0,35 $, Scale 400 $ im Monat und 3,4 % + 0,30 $. Für Karten, die außerhalb der USA ausgegeben wurden, kommen in jedem Tarif 1,5 % hinzu, ein Verkauf an eine europäische Karte kostet im Starter-Tarif also 6,5 % + 0,50 $. Organisationen, die vor dem 27. Mai 2026 angelegt wurden, behalten den Early-Member-Satz von 4 % + 0,40 $, mit 0,5 % mehr für Abonnements; Vergleiche, die Polar mit 4 % + 0,40 $ angeben, beschreiben diesen Satz und nicht das, was eine neue Organisation zahlt. Bei Auszahlungen gibt Polar die Gebühren von Stripe ohne Aufschlag weiter: 0,25 % + 0,25 $ pro Auszahlung, eine Gebühr für grenzüberschreitende Überweisungen von bis zu 1,25 % der Auszahlung (0,25 % für Euroländer und das Vereinigte Königreich) und 2 $ auf eine Auszahlung, wenn es in den 30 Tagen davor keine andere gab.
 
 **Stripe** bepreist Kartenzahlungen nach dem Land deines Kontos. Ein irisches Konto zahlt 1,5 % + 0,25 € für Standardkarten aus dem EWR, 2,5 % + 0,25 € für britische Karten und 3,15 % + 0,25 € für andere internationale Karten, zuzüglich 2 %, wenn die Währung umgerechnet werden muss. Ein polnisches Konto zahlt 1,5 % + 1,00 zł für Standardkarten aus dem EWR. Hinzu kommen beim No-Code-Tarif von Stripe Tax 0,5 % pro Transaktion dort, wo du zur Steuererhebung registriert bist, bei Billing im Pay-as-you-go-Modell 0,7 % des Abrechnungsvolumens und bei Managed Payments 3,5 % pro erfolgreicher Transaktion zusätzlich zu den Zahlungsgebühren.
 
@@ -186,7 +186,7 @@ Die Kartengebühr eines Zahlungsabwicklers ist nicht das, was das Verkaufen kost
 
 ## Auszahlungen
 
-**Polar** zahlt aus, wenn du es verlangst. Du hebst dein Guthaben ab, sobald es das Minimum für deine Währung erreicht (10 $ bei US-Dollar), Polar bearbeitet Abhebungen gesammelt 24 Stunden nach der Anfrage, und das Geld kommt nach etwa 4 bis 7 Werktagen an. Organisationen, die am oder nach dem 12. Mai 2026 angelegt wurden, warten eine 7-tägige Abwicklungsfrist ab, bevor eine Transaktion ausgezahlt werden kann, und Polar kann bestimmte Transaktionen länger zurückhalten, meist passend zu deinen Erstattungsbedingungen.
+**Polar** zahlt aus, wenn du es verlangst. Du hebst dein Guthaben ab, sobald es das Minimum für deine Währung erreicht (10 $ bei US-Dollar), Polar schickt die Überweisung los, sobald du sie anforderst, eine Anforderung alle 24 Stunden, und das Geld kommt nach etwa 4 bis 7 Werktagen an. Organisationen, die am oder nach dem 12. Mai 2026 angelegt wurden, warten eine 7-tägige Abwicklungsfrist ab, bevor eine Transaktion ausgezahlt werden kann, und Polar kann bestimmte Transaktionen länger zurückhalten, meist passend zu deinen Erstattungsbedingungen.
 
 **Stripe** zahlt täglich, wöchentlich, monatlich oder auf Anfrage aus, je nach deinen Einstellungen und deinem Land. Die erste Auszahlung kommt in der Regel 7 bis 14 Tage nach deiner ersten Live-Zahlung an, und die Abwicklung dauert in vielen europäischen Ländern 7 Kalendertage.
 
@@ -240,7 +240,7 @@ saasyland.com verkauft drei Lizenzpakete, Core für <TierPrice tier="core" />, C
 4. **Der Checkout nimmt benutzerdefinierte Felder an.** Über eine Pflicht-Checkbox, die an der Bestellung gespeichert wird, hält Polar die Zustimmung des Käufers zur sofortigen Bereitstellung fest, die das EU-Verbraucherrecht verlangt. Der [Begleitartikel](/blog/eu-right-of-withdrawal-digital-products) geht diesen ganzen Ablauf durch.
 5. **Die Plattform ist Open Source.** Der Code von Polar liegt unter der Apache-2.0-Lizenz auf [GitHub](https://github.com/polarsource/polar), sodass man nachlesen kann, wie Polar mit Bestellungen, Erstattungen und Zahlungsstreitigkeiten umgeht, statt es erraten zu müssen.
 
-Die Kosten sind ebenso real. Der Satz von Polar liegt über der Kartengebühr eines Zahlungsabwicklers. Auszahlungen sind Abhebungen, die du selbst anstößt, und die Gebühren von Stripe werden weitergegeben. Die Lokalisierung des Checkouts ist in der Beta und umfasst 15 Sprachen, darunter nicht Ukrainisch, eine der Sprachen dieser Website. Und Polar kann eine Bestellung innerhalb von 60 Tagen erstatten, ohne zu fragen, deshalb legt die [kommerzielle Lizenz](/licence) der Website fest, was jede volle Erstattung bewirkt: Sie beendet die Lizenz für diesen Kauf.
+Die Kosten sind ebenso real. Der Satz von Polar liegt über der Kartengebühr eines Zahlungsabwicklers. Auszahlungen sind Abhebungen, die du selbst anstößt, und die Gebühren von Stripe werden weitergegeben. Die Lokalisierung des Checkouts ist in der Vorschau („in preview“) und umfasst 15 Sprachen, darunter nicht Ukrainisch, eine der Sprachen dieser Website. Und Polar kann eine Bestellung innerhalb von 60 Tagen erstatten, ohne zu fragen, deshalb legt die [kommerzielle Lizenz](/licence) der Website fest, was jede volle Erstattung bewirkt: Sie beendet die Lizenz für diesen Kauf.
 
 ## Wann Stripe die bessere Wahl ist
 

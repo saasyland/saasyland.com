@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers と D1、KV、R2 で SaaS を動かす方�
 excerpt: "Workers、D1、KV、R2 は、その形に合わせて作れば本物の SaaS を動かせます。一度に 1 つのクエリにしか応答しない SQLite データベース、結果整合性のキャッシュ、エグレス料金のないバケット、そしてコールドリクエストのたびに読み込まれなければならないスクリプトです。このガイドでは、その形を実際に適用できるルールに落とし込み、一つひとつを saasyland.com の本番コードと照らし合わせます。実際に起きたインシデント、計測値、現在の価格でのコストも示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "1 つのシアンの正方形から、長さの異なる 3 列の正方形が枝分かれしています。"
 tags:
@@ -566,7 +566,7 @@ Workers でのデプロイは数秒で終わるので、その前後の手順を
 
 プレビューも、専用のリソースに対して同じパイプラインで実行してください。そして、自分の死角を知っておいてください。saasyland.com では、Cloudflare の Bot Fight Mode が CI ランナーからのリクエストに `403` で応答していたため、稼働中のサイトのチェックは、しばらくローカルからのデプロイでしか実行していませんでした。Free プランではホスト名やパスごとに除外できないので、Bot Fight Mode は現在オフにしており、CI からのデプロイでもこのチェックを実行します。
 
-**ログ。** Workers Logs を使うには、設定で `observability` を有効にする必要があります。Cloudflare はログを Free で 3 日間、Paid で 7 日間保持し、Paid には月 2,000 万件のログイベントが含まれ、それを超えると 100 万件あたり $0.60 がかかります。2026年12月1日からは Cloudflare Observability の料金体系に移行します。`head_sampling_rate` を使えば、リクエストの多い Worker でも一部のリクエストだけを残せます。リクエストの `cf-ray`、ユーザー ID、注文 ID など、インシデントを突き合わせるのに必要な識別子をログに記録し、シークレット、署名付き URL、メールアドレスの全体は決して記録しないでください。
+**ログ。** Workers Logs を使うには、設定で `observability` を有効にする必要があります。2026年12月1日からは、Workers のトレースとあわせて [Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/) の料金体系で課金されます。Free には 1 日 0.5 GB の取り込み、Paid には請求期間ごとに 50 GB の取り込みと 10 GB-月の保存が含まれ、それを超えると取り込み 1 GB あたり $0.25、保存 1 GB-月あたり $0.10 がかかります。ログはどちらのプランでも 7 日間保持されます。`head_sampling_rate` を使えば、リクエストの多い Worker でも一部のリクエストだけを残せます。リクエストの `cf-ray`、ユーザー ID、注文 ID など、インシデントを突き合わせるのに必要な識別子をログに記録し、シークレット、署名付き URL、メールアドレスの全体は決して記録しないでください。
 
 ### 実例：デプロイスクリプト
 

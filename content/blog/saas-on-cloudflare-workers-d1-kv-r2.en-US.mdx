@@ -6,7 +6,7 @@ metaDescription: "Running a SaaS on Cloudflare Workers with D1, KV and R2: which
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "A cyan square branches into three rows of squares, each filled to a different length."
 tags:
@@ -607,7 +607,7 @@ A deploy on Workers takes seconds, which makes it tempting to skip the steps aro
 
 Run previews through the same pipeline against their own resources. And know your blind spots: at saasyland.com, Cloudflare’s Bot Fight Mode answered requests from CI runners with `403`, so for a while the live check ran only with local deploys. Bot Fight Mode is off now, because on the Free plan it cannot be skipped for a hostname or a path, and CI deploys run the live check too.
 
-**Logs.** Workers Logs needs `observability` enabled in your configuration; Cloudflare keeps logs for 3 days on Free and 7 on Paid, includes 20 million log events a month on Paid, then charges $0.60 per million, and moves to Cloudflare Observability pricing on 1 December 2026. `head_sampling_rate` lets a busy Worker keep a share of requests. Log the identifiers you need to correlate an incident, such as the request’s `cf-ray`, the user ID and the order ID, and never secrets, signed URLs or full email addresses.
+**Logs.** Workers Logs needs `observability` enabled in your configuration. Since 1 December 2026 it is billed under [Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/), together with Workers traces: Free includes 0.5 GB of ingestion a day, and Paid includes 50 GB of ingestion and 10 GB-month of storage per billing cycle, then charges $0.25 per GB ingested and $0.10 per GB-month. Logs are kept for 7 days on either plan. `head_sampling_rate` lets a busy Worker keep a share of requests. Log the identifiers you need to correlate an incident, such as the request’s `cf-ray`, the user ID and the order ID, and never secrets, signed URLs or full email addresses.
 
 ### Worked example: the deploy script
 

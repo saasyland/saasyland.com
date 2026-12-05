@@ -6,7 +6,7 @@ metaDescription: "TanStack Start 1.0 と Next.js 16 の SaaS 向け比較。レ�
 excerpt: "TanStack Start は 2026年10月に 1.0 に到達し、Next.js 16 には安定版の Adapter API が加わりました。そのため、出回っている比較記事のほとんどは、すでに過去の姿になったフレームワークを説明しています。ここでは、TanStack Start を選び、それでも Next.js が勝る点を説明できるチームが、両者の現在の姿をそれぞれの公式ページで確認して紹介します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/tanstack-start-vs-nextjs-for-saas.webp
 imageAlt: "枠で囲まれた 9 つのグレーの正方形のグリッドと、白い正方形が輪郭だけの正方形を経由してシアンの正方形につながる、まばらなグリッドが並んでいます。"
 tags:
@@ -67,7 +67,7 @@ _最終確認日：2026年11月20日。TanStack Start、Next.js、Vercel、Cloud
 
 **TanStack Start は安定版です。** TanStack は 2026年10月13日に「TanStack Start 1.0 がついに安定版になった」と発表しました。安定版は 1.0.0 ではなく `@tanstack/react-start` のバージョン 1.169 として公開され、TanStack の移行ガイドは 1.169 を「最初の安定版リリース」と呼んでいます。そのため、それより前のバージョン番号はリリース候補です。10月より前に書かれた比較記事は、まだ安定版ではなかったフレームワークを説明しています。
 
-**Next.js はバージョン 16 です。** Next.js 16 は Turbopack をデフォルトのバンドラーにし、`middleware.ts` を Node.js ランタイムで動く `proxy.ts` に置き換え、React Compiler との統合を安定版にし、`"use cache"` ディレクティブを使う Cache Components を導入しました。Next.js 16.2 は 2026年3月に Adapter API を安定版にしました。16.4 では、`create-next-app` で作成した新しいアプリで Cache Components がデフォルトで有効になり、Next.js はこのモデルが「Next.js 17 でデフォルトになる」としています。2026年11月20日時点で、npm 上の最新リリースは 16.4.6 でした。
+**Next.js はバージョン 16 です。** Next.js 16 は Turbopack をデフォルトのバンドラーにし、`middleware.ts` を Node.js ランタイムで動く `proxy.ts` に置き換え、React Compiler との統合を安定版にし、`"use cache"` ディレクティブを使う Cache Components を導入しました。Next.js 16.2 は 2026年3月に Adapter API を安定版にしました。16.4 では、`create-next-app` で作成した新しいアプリで Cache Components がデフォルトで有効になり、Next.js はこのモデルが「Next.js 17 でデフォルトになる」としています。2026年12月2日に公開された Next.js 16.5 は、Vercel 自身のベンチマークで Turbopack のコールドコンパイルが約 4.2 倍速くなり、`'use cache: remote'` のエントリーをデプロイをまたいで再利用できるようにし、`next build --analyze`、リンク単位の `prefetch="navigation"`、そしてコーディングエージェントがアプリをアップグレードする定期ワークフローを設定する `next upgrade --ci` を追加しました。破壊的変更は挙げられていません。2026年12月5日時点で、npm 上の最新リリースはこの 16.5 です。
 
 **公式の比較は異例なほど公平です。** 2026年9月11日に Next.js 16.3 を対象に確認された TanStack 自身の比較ページは、Next.js のセルフホスティングには「画像最適化と ISR の設定が含まれており、これらの機能を Vercel 専用と表示すべきではない」こと、そしてこのページが「パフォーマンスの勝者を決めるものではない」ことを述べています。TanStack Start のほうが速い、あるいは Next.js は Vercel でしか動かない、と伝える記事は、TanStack 自身よりも踏み込んだことを言っています。
 
@@ -75,7 +75,7 @@ _最終確認日：2026年11月20日。TanStack Start、Next.js、Vercel、Cloud
 
 | 項目                             | TanStack Start                                                                   | Next.js                                                                              |
 | -------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| ステータス                       | 2026年10月13日から 1.0 安定版。`@tanstack/react-start` 1.169 として公開          | 16.4.6。2026年11月20日時点の npm 上の最新リリース                                    |
+| ステータス                       | 2026年10月13日から 1.0 安定版。`@tanstack/react-start` 1.169 として公開          | 16.5.0。2026年12月5日時点の npm 上の最新リリース                                     |
 | デフォルトのコンポーネントモデル | サーバーでレンダリングされるクライアントコンポーネントと、ローダーとサーバー関数 | App Router ではデフォルトで Server Components                                        |
 | React Server Components          | 実験的、オプトイン                                                               | App Router の中核となるモデル                                                        |
 | ルーティング                     | TanStack Router：推論されるルートの型、検証される検索パラメーター                | ファイルシステムベースの App Router、型付きルートはオプション                        |
@@ -216,7 +216,7 @@ saasyland.com のソースはここで説明した TanStack Start のアプリ�
 
 - TanStack Start：[1.0 の発表](https://tanstack.com/blog/tanstack-start-1-0)、[概要](https://tanstack.com/start/latest/docs/framework/react/overview)、[リリース候補からの移行](https://tanstack.com/start/latest/docs/framework/react/migrate-from-release-candidate)、[比較](https://tanstack.com/start/latest/docs/framework/react/comparison)、[Start と Next.js の比較](https://tanstack.com/start/latest/docs/framework/react/start-vs-nextjs)、[サーバー関数](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions)、[ミドルウェア](https://tanstack.com/start/latest/docs/framework/react/guide/middleware)、[選択的 SSR](https://tanstack.com/start/latest/docs/framework/react/guide/selective-ssr)、[Server Components](https://tanstack.com/start/latest/docs/framework/react/guide/server-components)、[ISR](https://tanstack.com/start/latest/docs/framework/react/guide/isr)、[ホスティング](https://tanstack.com/start/latest/docs/framework/react/guide/hosting)、[CVE-2026-102989 のセキュリティアップデート](https://tanstack.com/blog/tanstack-start-security-update-cve-2026-102989)
 - TanStack Router：[型安全性](https://tanstack.com/router/latest/docs/framework/react/guide/type-safety)、[検索パラメーター](https://tanstack.com/router/latest/docs/framework/react/guide/search-params)、[国際化](https://tanstack.com/router/latest/docs/framework/react/guide/internationalization-i18n)
-- Next.js：[Next.js 16](https://nextjs.org/blog/next-16)、[Next.js 16.4](https://nextjs.org/blog/next-16-4)、[プラットフォームをまたぐ Next.js](https://nextjs.org/blog/nextjs-across-platforms)、[デプロイ](https://nextjs.org/docs/app/getting-started/deploying)、[プラットフォームへのデプロイ](https://nextjs.org/docs/app/guides/deploying-to-platforms)、[セルフホスティング](https://nextjs.org/docs/app/guides/self-hosting)、[Server Components と Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components)、[データの変更](https://nextjs.org/docs/app/getting-started/mutating-data)、[国際化](https://nextjs.org/docs/app/guides/internationalization)、[CVE-2025-66478 のアドバイザリ](https://nextjs.org/blog/CVE-2025-66478)
+- Next.js：[Next.js 16](https://nextjs.org/blog/next-16)、[Next.js 16.4](https://nextjs.org/blog/next-16-4)、[Next.js 16.5](https://nextjs.org/blog/next-16-5)、[プラットフォームをまたぐ Next.js](https://nextjs.org/blog/nextjs-across-platforms)、[デプロイ](https://nextjs.org/docs/app/getting-started/deploying)、[プラットフォームへのデプロイ](https://nextjs.org/docs/app/guides/deploying-to-platforms)、[セルフホスティング](https://nextjs.org/docs/app/guides/self-hosting)、[Server Components と Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components)、[データの変更](https://nextjs.org/docs/app/getting-started/mutating-data)、[国際化](https://nextjs.org/docs/app/guides/internationalization)、[CVE-2025-66478 のアドバイザリ](https://nextjs.org/blog/CVE-2025-66478)
 - セキュリティアドバイザリ：[CVE-2025-29927](https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw)、[Vercel のポストモーテム](https://vercel.com/blog/postmortem-on-next-js-middleware-bypass)、[React による CVE-2025-55182 の公表](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)
 - Vercel：[料金](https://vercel.com/pricing)、[Pro プラン](https://vercel.com/docs/plans/pro-plan)、[利用規約](https://vercel.com/legal/terms)
 - Cloudflare：[Workers 上の Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs)、[GitHub の vinext](https://github.com/cloudflare/vinext)、[OpenNext の Cloudflare アダプター](https://opennext.js.org/cloudflare)

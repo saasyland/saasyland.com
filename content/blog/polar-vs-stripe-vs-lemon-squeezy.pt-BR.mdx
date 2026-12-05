@@ -6,7 +6,7 @@ metaDescription: "Merchant of Record ou processador? Polar, Stripe, Creem e Lemo
 excerpt: "Quase toda esta escolha se resume a uma pergunta: quem vende o seu software ao seu cliente? Responda a ela, e as declarações de IVA, os reembolsos, as tarifas e as chaves de licença vêm na sequência. O aviso de encerramento da Lemon Squeezy, de 16 de novembro de 2026, torna a resposta mais urgente."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Três opções lado a lado: uma grade de quadrados cinza, um par emoldurado com um quadrado branco e um ciano e uma grade esmaecida de quadrados riscados."
 tags:
@@ -174,7 +174,7 @@ O nome do Merchant of Record está na venda. Com o Stripe Managed Payments, o cl
 
 ## Tarifas, segundo a página de preços de cada provedor
 
-A **Polar** tem quatro planos. O Starter é gratuito e cobra 5% + US$ 0,50 por transação. O Pro custa US$ 20 por mês e cobra 3,8% + US$ 0,40; o Growth, US$ 100 por mês e 3,6% + US$ 0,35; o Scale, US$ 400 por mês e 3,4% + US$ 0,30. Cartões emitidos fora dos EUA acrescentam 1,5% em todos os planos, então uma venda para um cartão europeu no Starter custa 6,5% + US$ 0,50. Organizações criadas antes de 27 de maio de 2026 mantêm a taxa Early Member de 4% + US$ 0,40, com 0,5% a mais para assinaturas; as comparações que citam a Polar a 4% + US$ 0,40 descrevem essa taxa, e não o que uma organização nova paga. Nos repasses, a Polar cobra as tarifas da Stripe sem acréscimo: US$ 2 por mês em que houver um repasse ativo, 0,25% + US$ 0,25 por repasse e de 0,25% (na UE) a 1% pela conversão de moeda.
+A **Polar** tem quatro planos. O Starter é gratuito e cobra 5% + US$ 0,50 por transação. O Pro custa US$ 20 por mês e cobra 3,8% + US$ 0,40; o Growth, US$ 100 por mês e 3,6% + US$ 0,35; o Scale, US$ 400 por mês e 3,4% + US$ 0,30. Cartões emitidos fora dos EUA acrescentam 1,5% em todos os planos, então uma venda para um cartão europeu no Starter custa 6,5% + US$ 0,50. Organizações criadas antes de 27 de maio de 2026 mantêm a taxa Early Member de 4% + US$ 0,40, com 0,5% a mais para assinaturas; as comparações que citam a Polar a 4% + US$ 0,40 descrevem essa taxa, e não o que uma organização nova paga. Nos repasses, a Polar cobra as tarifas da Stripe sem acréscimo: 0,25% + US$ 0,25 por repasse, uma tarifa de transferência internacional de até 1,25% do repasse (0,25% para os países do euro e o Reino Unido) e US$ 2 em um repasse quando não houve outro nos 30 dias anteriores.
 
 A **Stripe** define o preço dos pagamentos com cartão pelo país da sua conta. Uma conta irlandesa paga 1,5% + € 0,25 para cartões padrão do EEE, 2,5% + € 0,25 para cartões do Reino Unido e 3,15% + € 0,25 para outros cartões internacionais, mais 2% quando é preciso converter a moeda. Uma conta polonesa paga 1,5% + 1,00 zł para cartões padrão do EEE. Além disso, o plano sem código do Stripe Tax custa 0,5% por transação onde você está registrado para cobrar impostos, o Billing custa 0,7% do volume cobrado no plano pago conforme o uso, e o Managed Payments custa 3,5% por transação bem-sucedida, além das tarifas de pagamento.
 
@@ -184,7 +184,7 @@ A tarifa de cartão de um processador não é o custo de vender. Some o mecanism
 
 ## Repasses
 
-A **Polar** faz o repasse quando você pede. Você saca o saldo quando ele atinge o mínimo da sua moeda (US$ 10 para dólares americanos), a Polar processa os saques em lotes 24 horas após a solicitação, e o dinheiro chega em cerca de 4 a 7 dias úteis. Organizações criadas a partir de 12 de maio de 2026 aguardam um prazo de liquidação de 7 dias antes que uma transação possa ser repassada, e a Polar pode reter transações específicas por mais tempo, geralmente para acompanhar a sua política de reembolso.
+A **Polar** faz o repasse quando você pede. Você saca o saldo quando ele atinge o mínimo da sua moeda (US$ 10 para dólares americanos), a Polar envia a transferência assim que você a solicita, com uma solicitação a cada 24 horas, e o dinheiro chega em cerca de 4 a 7 dias úteis. Organizações criadas a partir de 12 de maio de 2026 aguardam um prazo de liquidação de 7 dias antes que uma transação possa ser repassada, e a Polar pode reter transações específicas por mais tempo, geralmente para acompanhar a sua política de reembolso.
 
 A **Stripe** faz repasses diários, semanais, mensais ou quando você pede, conforme as suas configurações e o seu país. O primeiro repasse costuma chegar de 7 a 14 dias após o seu primeiro pagamento em produção, e a liquidação leva 7 dias corridos em muitos países europeus.
 
@@ -238,7 +238,7 @@ O saasyland.com vende três pacotes de licença, o Core por <TierPrice tier="cor
 4. **O checkout aceita campos personalizados.** Uma caixa de seleção obrigatória, guardada no pedido, é como a Polar registra o consentimento do comprador ao fornecimento imediato, que a legislação de consumo da UE exige. O [artigo complementar](/blog/eu-right-of-withdrawal-digital-products) percorre esse fluxo inteiro.
 5. **A plataforma é de código aberto.** O código da Polar está no [GitHub](https://github.com/polarsource/polar) sob a licença Apache 2.0, então a forma como ela trata pedidos, reembolsos e contestações pode ser lida, em vez de adivinhada.
 
-Os custos também são reais. A taxa da Polar é mais alta que a tarifa de cartão de um processador. Os repasses são saques que você inicia, com as tarifas da Stripe repassadas. A localização do checkout dela está em beta e cobre 15 idiomas, entre os quais não está o ucraniano, um dos idiomas deste site. E a Polar pode reembolsar um pedido em até 60 dias sem perguntar, então a [Licença Comercial](/licence) do site diz o que qualquer reembolso integral faz: ele encerra a licença daquela compra.
+Os custos também são reais. A taxa da Polar é mais alta que a tarifa de cartão de um processador. Os repasses são saques que você inicia, com as tarifas da Stripe repassadas. A localização do checkout dela está em prévia (“in preview”) e cobre 15 idiomas, entre os quais não está o ucraniano, um dos idiomas deste site. E a Polar pode reembolsar um pedido em até 60 dias sem perguntar, então a [Licença Comercial](/licence) do site diz o que qualquer reembolso integral faz: ele encerra a licença daquela compra.
 
 ## Quando a Stripe é a melhor escolha
 

@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS e Saa
 excerpt: "Se nel 2026 cerchi un boilerplate per TanStack Start, trovi kit a pagamento, template gratuiti, un kit popolare che non è affatto costruito su TanStack Start e un nome che ora appartiene a due prodotti diversi. Questi sono i fatti che decidono tra loro, ciascuno verificato sulle pagine del progetto stesso, compresi i casi in cui SaaSy Land non è la scelta giusta."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "Sei colonne di quadrati riempite fino ad altezze diverse e messe a confronto una accanto all’altra; l’ultima, in disparte, è bianca con un quadrato ciano."
 tags:
@@ -56,8 +56,9 @@ faq:
   - question: Quali starter kit per TanStack Start permettono il deploy su Cloudflare Workers?
     answer: >-
       TanStarter e SaaSy Land sono costruiti per Cloudflare Workers con D1. La variante Supabase di
-      MakerKit ha una guida per Cloudflare, e MakerKit ha annunciato un kit Cloudflare separato che
-      il 17 novembre 2026 era indicato come in arrivo a breve. L’edizione TanStack Start di
+      MakerKit ha una guida per Cloudflare, e il 24 novembre 2026 MakerKit ha lanciato un kit
+      Cloudflare separato, basato su Void anziché su TanStack Start e con Postgres tramite Hyperdrive
+      anziché D1. L’edizione TanStack Start di
       supastarter documenta host Node come Vercel, Netlify e Railway. {generation, select, available
       {La CLI di SaaSy Land genera progetti per Cloudflare Workers, o per il tuo server con
       Docker.} other {Il sito stesso
@@ -175,7 +176,7 @@ Due colonne di questa tabella contano più dei prezzi.
 | Open SaaS   | Wasp: React, React Router e Node.js; non TanStack Start              | PostgreSQL con Prisma                                                      | L’autenticazione propria di Wasp              | Fly.io o Railway con `wasp deploy`, oppure un deploy manuale                                                |
 | SaaSy Land  | TanStack Start, React <RepositoryFact name="reactMajor" /> e Vite+   | D1 con KV e R2, o un file SQLite; Drizzle o Prisma ORM; Postgres in arrivo | Better Auth                                   | Cloudflare Workers, o il tuo server con Docker; Vercel in arrivo                                            |
 
-La differenza che conta è **dove gira l’app**. I kit TanStack Start di MakerKit e di supastarter compilano un server Node tramite Nitro e documentano host Node: Railway e Docker per le varianti Drizzle e Prisma di MakerKit, e sette host per supastarter. La variante Supabase di MakerKit aggiunge guide per Vercel, Cloudflare e VPS, e MakerKit ha annunciato un kit Cloudflare separato, venduto a parte rispetto al kit Drizzle e indicato come «Coming soon» il giorno della verifica.
+La differenza che conta è **dove gira l’app**. I kit TanStack Start di MakerKit e di supastarter compilano un server Node tramite Nitro e documentano host Node: Railway e Docker per le varianti Drizzle e Prisma di MakerKit, e sette host per supastarter. La variante Supabase di MakerKit aggiunge guide per Vercel, Cloudflare e VPS, e il 24 novembre 2026 MakerKit ha lanciato un kit Cloudflare separato, venduto a parte rispetto al kit Drizzle, basato su Void anziché su TanStack Start e collegato a Postgres tramite Hyperdrive anziché a D1.
 
 TanStarter e SaaSy Land sono costruiti per Cloudflare Workers fin dall’inizio, con D1 come database e KV e R2 accanto. È più di un preset di deploy. Non c’è nessun server da predisporre o da aggiornare con le patch, e D1 è SQLite, quindi il modello dei dati è scritto per D1 dalla prima migrazione invece di essere portato da Postgres in un secondo momento. La CLI di SaaSy Land può anche scrivere lo stesso progetto per il tuo server, come server Node.js in un’immagine Docker con il database in un file SQLite su un volume. La [documentazione su Cloudflare Workers](/docs/integrations/cloudflare-workers) di SaaSy Land mostra come lo usa questo sito.
 

@@ -17,34 +17,10 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 The landing page in November 2026. [View the full page](.github/assets/landing-page.jpg).
 
 > [!NOTE]
-> **This repository and the SaaSy Land CLI are separate products.**
->
-> |                | This repository                                                                                                                                              | The SaaSy Land CLI                                                                                                                                                                                                         |
-> | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-> | What it is     | The source of saasyland.com: the marketing site, docs and blog, the customer workspace and the admin console                                                 | A command-line tool that writes a new project in the stack you choose                                                                                                                                                      |
-> | Licence        | MIT ([`LICENSE`](LICENSE), scoped by [`LICENSING.md`](LICENSING.md)), except the editorial content and artwork ([Licensing](#licensing)); free to start from | Proprietary, under the [SaaSy Land Commercial Licence](https://saasyland.com/licence); needs a purchase and a licence key                                                                                                  |
-> | Stack          | React with TanStack Start on Cloudflare Workers                                                                                                              | Today React with TanStack Start, on Cloudflare Workers or on your own server with Docker, as one app or split into a web app and a Hono API; the other stacks are on the [roadmap](content/docs/project/roadmap.en-US.mdx) |
-> | What you get   | This website's code, to fork and adapt                                                                                                                       | A project with its own tests, coverage gate, CI workflow and `AGENTS.md`; the generated application needs no licence key at runtime                                                                                        |
-> | Where it lives | Here                                                                                                                                                         | A separate, private repository, installed from npm; see [the CLI](#the-saasy-land-cli)                                                                                                                                     |
+> **This repository is the website, not the CLI.** It is the MIT-licensed source of saasyland.com, free to fork. The [SaaSy Land CLI](#the-saasy-land-cli), sold separately, writes a new project in the stack you choose.
 
-## Contents
-
-- [What's inside](#whats-inside)
-- [Quick start](#quick-start)
-- [Features](#features)
-- [The SaaSy Land CLI](#the-saasy-land-cli)
-- [Technology](#technology)
-- [Develop with real services](#develop-with-real-services)
-- [Configuration and integrations](#configuration-and-integrations)
-- [Project structure and conventions](#project-structure-and-conventions)
-- [Commands](#commands)
-- [Tests and CI](#tests-and-ci)
-- [Database and deployment](#database-and-deployment)
-- [Localization and content](#localization-and-content)
-- [Performance](#performance)
-- [Landing page videos](#landing-page-videos)
-- [Contributing](#contributing)
-- [Licensing](#licensing)
+**Product:** [What's inside](#whats-inside) · [Quick start](#quick-start) · [Features](#features) · [The SaaSy Land CLI](#the-saasy-land-cli) · [Technology](#technology) · [Performance](#performance) · [Licensing](#licensing)\
+**Developers:** [Develop with real services](#develop-with-real-services) · [Configuration and integrations](#configuration-and-integrations) · [Project structure and conventions](#project-structure-and-conventions) · [Commands](#commands) · [Tests and CI](#tests-and-ci) · [Database and deployment](#database-and-deployment) · [Localization and content](#localization-and-content) · [Landing page videos](#landing-page-videos) · [Contributing](#contributing)
 
 ## What's inside
 
@@ -80,7 +56,7 @@ Open <http://127.0.0.1:3000>. Sign in with any account below; each uses the pass
 | Customer with a Complete licence | `learner@example.test`  | `/app`    |
 
 <details>
-<summary>What the test build is, and what it is not</summary>
+<summary>Details</summary>
 
 This serves a built test application; rebuild it to see source changes. It uses dummy values from [`.env.test`](.env.test), the `test` environment in [`wrangler.jsonc`](wrangler.jsonc), and isolated state under `.wrangler/test`. Provider interception is intended for local verification, not for validating real OAuth, email delivery, or payments. Keep this test configuration local.
 
@@ -96,6 +72,9 @@ To work against Cloudflare, Polar, Resend and the OAuth providers with hot reloa
 
 The landing page, pricing, legal pages and marketing copy, prerendered during builds. See [Landing page](content/docs/features/landing-page.en-US.mdx).
 
+<details>
+<summary>Details</summary>
+
 - The landing page is rendered from a section registry in the order one content file gives, `content/pages/landing.json`, with real products built on SaaSy Land in place of testimonials, linked once their sites are live (`PRODUCT_CASES`).
 - A small open-source link above the hero's headline and the free option's repository button each show the repository's GitHub star count.
 - The pricing cards list what each tier includes today and what is arriving (`TIER_FEATURES`), with the recommended tier marked, the button under the price on a phone, whole-dollar regional prices and the facts a buyer checks before paying (Merchant of Record, VAT invoice, tax, refund, beta); the Core price, lifetime updates and refund period sit under the hero's buttons.
@@ -103,17 +82,21 @@ The landing page, pricing, legal pages and marketing copy, prerendered during bu
 - Localized legal pages, responsive layouts, theme support, and reduced-motion presentations.
 - Every count about this repository on the landing page, like every file path and command it cites, comes from the repository at build time ([`scripts/repository-facts.ts`](scripts/repository-facts.ts)); the GitHub star count is read from GitHub's API and kept in KV for up to an hour, and the course block counts the lessons in D1 when the page is viewed.
 
+</details>
+
 ### Documentation and blog
 
-Localized MDX content, navigation, and documentation search through Fumadocs, whose own controls are translated in every language like the rest of the site. See [Blog](content/docs/features/blog.en-US.mdx) and [Search and social previews](content/docs/features/seo.en-US.mdx).
+Docs and a blog in MDX in every language, with a static search index, RSS feeds, author pages and a visual post editor in the admin. See [Blog](content/docs/features/blog.en-US.mdx) and [Search and social previews](content/docs/features/seo.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 - **Static indexes.** Every build turns the docs and the blog into static indexes per language, and the search into a static index the browser searches, so moving through the docs or the blog and searching the docs never reach the Worker, which holds no docs or blog content; a navigation that does take longer shows the skeleton of its page, beside the docs sidebar when it moves between docs pages.
 - **Preloading.** The site header loads its pages, the docs among them, once a page has loaded and the browser is idle, so a click on **Docs** usually waits for nothing, while a crawler, which never interacts with a page, loads none of them.
 - **Sitemaps and feeds.** Every build writes `/sitemap.xml`, an index of the site's sitemaps, and `/sitemap-pages.xml` with `hreflang` alternates and each blog post's `lastmod`, an RSS feed of the blog in every language, and a social card for every prerendered page.
 - **Publishing.** Published content is maintained in Git, and `/admin/blog` lists the published posts with the languages each one is written in and its publication and update dates, read from the build's blog indexes. `/admin/blog/<slug>` edits a post in every language in a visual editor, MDXEditor, which loads on that route only, saves the draft on the post's own branch and publishes it as a pull request with its changelog entry, through a GitHub App whose setup is in [GitHub App](content/docs/integrations/github-app.en-US.mdx).
 
-<details>
-<summary>Layout, the blog finder, dates, sharing and authors</summary>
+**Layout, the blog finder, dates, sharing and authors**
 
 - On wider screens the docs sit in the same frame as every other page, with a sidebar and a table of contents that line up with the site header and leave the article between them a comfortable line length; the header keeps its width, its place and its bottom line on every page, also while a client navigation changes the page; on a phone the docs keep the site header and one docs bar, and every docs page ends with the site footer.
 - The blog index leads with the featured posts, chosen in one data file, then the latest and the recently updated posts, and lets readers search, filter by topic and sort every post from a finder that stays in reach, a side panel with an index of every post on wide screens and a bar under the header with a filters sheet on phones, loading more in place or through archive pages that search engines and readers without JavaScript can follow.
@@ -126,7 +109,10 @@ Localized MDX content, navigation, and documentation search through Fumadocs, wh
 
 ### Accounts and authentication
 
-Better Auth with email and password, GitHub and Google. See [Authentication](content/docs/features/authentication.en-US.mdx).
+Email and password, GitHub and Google sign-in, two-factor authentication, device sessions and a breached-password check, built on Better Auth. See [Authentication](content/docs/features/authentication.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 - Email/password registration that signs a new account in at once, so a buyer reaches the checkout without visiting the inbox, with the licence key, the Polar customer portal and paid lessons waiting for a confirmed address.
 - GitHub and Google sign-in with a **Last used** badge, and password recovery that keeps the address and the return path.
@@ -135,9 +121,14 @@ Better Auth with email and password, GitHub and Google. See [Authentication](con
 - Passwords have a minimum length and no composition rules, and new ones are checked against known data breaches (Have I Been Pwned).
 - Better Auth's own endpoints enforce the same password, name, email and image rules as the forms, and verification and password-reset emails are limited per recipient.
 
+</details>
+
 ### Customer workspace
 
-The protected `/app` area, `/app/license`, `/app/billing` and `/app/settings`. See [Customer workspace](content/docs/features/customer-app.en-US.mdx).
+Where customers buy, copy their licence key and CLI commands, see their orders and invoices, and manage their account: `/app`, `/app/license`, `/app/billing` and `/app/settings`. See [Customer workspace](content/docs/features/customer-app.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 - **Buying.** Accounts without a licence see the landing page's tier cards with regional prices and the course lessons a purchase unlocks (counted from D1). A tier picked on the landing page carries through sign-up, whose page sums up the order: the tier, its price, the steps to the licence and the refund window.
 - **After payment.** The workspace, without a reload, waits for the licence to activate with the tier just bought, so an upgrade is thanked for the higher tier only once it applies, celebrates (without motion for visitors who prefer less), and lists the steps to a first project: copy the key, activate it and generate a project, each with a copy button, ticked as the licence server records the activation and the first template download.
@@ -145,8 +136,7 @@ The protected `/app` area, `/app/license`, `/app/billing` and `/app/settings`. S
 - **Billing.** `/app/billing` lists the account's subscriptions with their price, status and renewal date and its orders with their invoice number, amount, refund and status, downloads the invoice Polar has issued for a paid order, and opens the Polar customer portal, once the address is confirmed, to manage payment methods, invoices and subscriptions.
 - **Settings.** In `/app/settings` a customer picks the time zone that every date in the workspace is shown in, changes the email address, changes or sets the password, turns two-factor authentication on and off, connects and disconnects GitHub and Google, signs out other devices, and deletes the account.
 
-<details>
-<summary>The checkout, the licence card and settings in detail</summary>
+**The checkout, the licence card and settings**
 
 - A tier button opens Polar's checkout straight away over the page, in their language where Polar translates it, in the site's theme and with their email filled in; closing it unpaid leaves them where they were, focus back on the button, and a browser that cannot show it goes to Polar's checkout page, with a back button.
 - The line under the buttons says that Polar asks for the consent to immediate supply on the payment page, when the refund ends and, in a language Polar does not translate, that the payment page opens in English.
@@ -159,7 +149,10 @@ The protected `/app` area, `/app/license`, `/app/billing` and `/app/settings`. S
 
 ### Billing and licences
 
-Polar is the merchant of record. See [Licences](content/docs/features/licences.en-US.mdx) and [Payments](content/docs/features/payments.en-US.mdx).
+Polar checkout at regional prices, upgrades for the difference, licence keys with machine limits and the EU withdrawal function, with Polar as the merchant of record. See [Licences](content/docs/features/licences.en-US.mdx) and [Payments](content/docs/features/payments.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 - **Checkout.** Authenticated Polar checkout for the Core, Complete, and Agency tiers at whole-dollar regional (PPP) prices sent as the checkout's own price, and upgrades to a higher tier that charge the higher tier's price less what the customer has paid, counted from the D1 copies of their licence orders, and keep the licence key, returning the buyer to the workspace in their language.
 - **One licence per account.** Checkout is refused while a licence of the same or a higher tier is active, and Polar's checkout endpoint is reachable only through that server-side check.
@@ -168,8 +161,7 @@ Polar is the merchant of record. See [Licences](content/docs/features/licences.e
 - **Withdrawal.** The EU withdrawal function (Article 11a of the Consumer Rights Directive) is a public page at `/withdrawal`, linked as Withdraw from contract here in the footer, the legal pages and the purchase confirmation, and a card on `/app/license` that fills in the account's details; see [Withdrawal function](content/docs/features/licences.en-US.mdx#withdrawal-function).
 - Requires configured provider products and credentials.
 
-<details>
-<summary>Emails, refunds, other products, unmatched orders and withdrawals in detail</summary>
+**Emails, refunds, other products, unmatched orders and withdrawals**
 
 - The purchase confirmation repeats the consent (or, without it, the statutory right of withdrawal), the refund deadline and its conditions, and how to start: the licence page, the activate and init commands, the CLI guide and, for a tier with course access, the courses.
 - A full refund marks the licence refunded and a revoked benefit marks it revoked, and either emails the buyer once, in their language, that the licence has ended.
@@ -183,13 +175,23 @@ Polar is the merchant of record. See [Licences](content/docs/features/licences.e
 
 The API that the `saasyland` CLI calls under `/api/cli/v1` to read a licence, to activate, check and release machines and to download the template bundle of a release. See the [CLI licence API guide](content/docs/features/cli-licence-api.en-US.mdx).
 
+<details>
+<summary>Details</summary>
+
 - It is built on the `@saasyland/stack/api` contract, which the CLI imports too.
 - The key is checked against D1, and machines are Polar activations identified by an HMAC of the machine ID; activating again from the same machine reuses its slot.
 - Bundles come from a private R2 bucket through short-lived signed URLs.
 - Requests are rate-limited per IP address and per licence key.
 - The licence records its first activation and its first template download, so a refund request can be checked against what the CLI received.
 
+</details>
+
 ### Admin console
+
+A console on real data only: the dashboard, users, orders, products, discount codes, courses, the newsletter and the blog, with admin and editor roles, an audit log and a command palette. See the [Admin dashboard guide](content/docs/features/admin-dashboard.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 Every admin screen reads real data through permission-checked server functions: from D1; from Polar for the product catalogue, the discount codes, the customers and an order's live payment; and from the build's blog indexes for the blog list. A screen whose data has no source yet is not built, and the `admin-data/no-literal-data` lint rule fails `bun run check` when admin code declares demo data.
 
@@ -202,15 +204,11 @@ The console lives at `/admin`. The sidebar collapses to its icons, each dashboar
 - **Products and discount codes.** `/admin/products` lists, creates, edits, archives and restores the products of the Polar organisation, and `/admin/discounts` lists, creates and deletes its discount codes. See the [Products guide](content/docs/features/products.en-US.mdx).
 - **Roles.** The built-in application roles are `admin`, `editor` and `customer`; new accounts receive `customer`. See [Roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 
-<details>
-<summary>The dashboard's figures in detail</summary>
+**The dashboard's figures**
 
 Counters for registered users, products, pending email verifications, learners, videos and newsletter subscribers; revenue per currency from the D1 copies of Polar's orders, refunds subtracted, and new users, each over the last 7 days, 30 days or 12 months in UTC; progress per course; the licences of each tier, active, revoked and refunded; the paid licence orders that have no licence; and the newest users, searched and filtered across every account on the server.
 
-</details>
-
-<details>
-<summary>Users, invitations, the audit log, customers and settings</summary>
+**Users, invitations, the audit log, customers and settings**
 
 - The profile page per user covers adding a user, renaming, role changes, password reset, ban/unban with confirmation, deletion, impersonation with a banner to stop it, and revoking a user's sessions.
 - Admins invite people by email with a role and see, search, filter, resend, and revoke the open invitations in a grid.
@@ -219,29 +217,20 @@ Counters for registered users, products, pending email verifications, learners, 
 - A Customers tab lists every Polar customer, searched and filtered by verification, order count and dates on the server, with their account, sign-up date, email verification, order count, what they paid after refunds per currency, their last order, and the machines their licence uses against its limit, read from Polar with a short timeout and a notice when Polar cannot be reached.
 - The admin's settings share the customer's security tab (password, TOTP, connected accounts and sessions), and the general tab saves the business profile (name, support email, postal address and a logo scaled in the browser and served from R2) as well as the admin's own time zone and email address.
 
-</details>
-
-<details>
-<summary>Orders in detail</summary>
+**Orders**
 
 - `/admin/orders` shows each order's account, product, total in the order's currency, refunds, discount, billing country and status, searched and filtered by status, product, discount, billing country and period on the server, and says when no order exists yet.
 - `bun run orders:backfill:<environment>` copies the discount and billing country of orders mirrored before they were kept. `bun run orders:backfill-amounts:<environment>` does the same for the subtotal, net amount and refunded tax that the upgrade price adds up, and writes them only with `--apply`.
 - Each order's page adds Polar's live payment: subtotal, discount and its code, tax, refunds, billing name and country, and the invoice, and keeps the copy with a notice when Polar cannot be reached.
 
-</details>
-
-<details>
-<summary>Products, discount codes and categories in detail</summary>
+**Products, discount codes and categories**
 
 - `/admin/products` lists every product of the Polar organisation, read from Polar on each visit, with its prices, billing period, licence-key activation limit, status and a link to it in the Polar dashboard, beside its sales and revenue per currency from the D1 copies of the orders.
 - A new product gets one one-time price in the store currency; recurring prices, other currencies, benefits such as licence keys and images are set in the Polar dashboard, and the licence tiers keep their status and cannot be archived from the admin.
 - `/admin/discounts` lists the organisation's discount codes with what each takes off, its uses and its end. A code applies to a product whose checkout accepts codes, which the licence checkout does not, because its price can already be regional or an upgrade price.
 - The D1 `product` and `category` tables keep their schemas and permission-checked use cases, but no screen reads or writes them.
 
-</details>
-
-<details>
-<summary>What an editor may do</summary>
+**What an editor may do**
 
 An editor edits the courses, their lessons and videos, writes and sends the newsletter, reads the blog list and edits posts in the blog editor, and cannot open the users, the audit log, the orders, the products, the discount codes or the settings: the console's menus, palette and dashboard show an editor only what the role may open, and every other admin page and server function refuses it.
 
@@ -249,7 +238,12 @@ An editor edits the courses, their lessons and videos, writes and sends the news
 
 ### Courses and videos
 
-A public catalogue at `/courses` with course and lesson pages backed by D1 (`course`, `chapter`, `lesson`, `lesson_attachment`, and `lesson_progress`). See the [Courses guide](content/docs/features/courses.en-US.mdx) and the [Videos guide](content/docs/features/videos.en-US.mdx).
+Video courses with free, account-only and paid lessons, edited in the admin in every language and streamed as adaptive HLS. See the [Courses guide](content/docs/features/courses.en-US.mdx) and the [Videos guide](content/docs/features/videos.en-US.mdx).
+
+<details>
+<summary>Details</summary>
+
+A public catalogue at `/courses` with course and lesson pages backed by D1 (`course`, `chapter`, `lesson`, `lesson_attachment`, and `lesson_progress`).
 
 - **Access.** Each lesson is a free preview, free with an account, or paid (an active Complete or Agency licence); the server functions enforce access and record the first paid lesson a licence opens as the first use of the purchase, and admins can watch every lesson.
 - **Editing.** The admin at `/admin/courses` is the single place to edit all of it, in every locale, with a lesson editor for the text, key moments, video and materials.
@@ -257,8 +251,7 @@ A public catalogue at `/courses` with course and lesson pages backed by D1 (`cou
 - **Video.** Each lesson's recording is dropped into its lesson editor and uploaded to a private R2 bucket in parts through the Worker, resuming where it stopped, then encoded to adaptive HLS and streamed through signed, expiring `/media/` links.
 - **Search.** Search engines find the catalogue, every published course and every lesson a signed-out visitor may watch in `/sitemap-courses.xml`, which the Worker writes from D1 with each page's last change as `lastmod`.
 
-<details>
-<summary>Course content, pages and the editor in detail</summary>
+**Course content, pages and the editor**
 
 - Courses carry a level, an icon, a cover the admin uploads (cropped to 16:9 in the browser, stored in R2 at three widths and served from `/media/covers/` with a year-long immutable cache, with the icon on a teal glow for a course without one), outcomes and prerequisites; chapters a summary; lessons a description, key moments and materials (files in R2 and links), whose downloads are signed only for viewers who may open the lesson.
 - A video lesson without a video is listed as being recorded and does not play until its recording is encoded; a text lesson has no video by design and is read; a published course whose lessons are all being recorded says so and offers no start link.
@@ -268,10 +261,7 @@ A public catalogue at `/courses` with course and lesson pages backed by D1 (`cou
 - The landing page lists the published courses from D1 at view time, each with its first lessons open, locked or being recorded, and plays a tour of the course pages.
 - The course page describes the course as a `Course` in structured data and shares its cover as its link preview, and a lesson behind an account or a licence stays out of search results.
 
-</details>
-
-<details>
-<summary>The video pipeline in detail</summary>
+**The video pipeline**
 
 - `bun run video:encode:<environment>` encodes the uploads to adaptive HLS with FFmpeg on a machine that has it and puts each on its lesson, and `bun run video:publish:preview` or `bun run video:publish:production` encodes a local file.
 - Videos stream through signed, expiring `/media/` links with the Workers cache and range requests, one video can play in several lessons, and one no lesson uses can be deleted from the lesson editor.
@@ -282,21 +272,34 @@ A public catalogue at `/courses` with course and lesson pages backed by D1 (`cou
 
 Double opt-in subscription with localized email delivery, limited per recipient. See the [Newsletter guide](content/docs/features/newsletter.en-US.mdx).
 
+<details>
+<summary>Details</summary>
+
 - The confirmation and unsubscribe links open a page that acts only when the visitor presses its button.
 - The admin lists and exports the subscribers, writes an issue in every language with a preview and sends it to the confirmed subscribers through Resend in batches that a retry or a repeated click never sends again, each email with its own unsubscribe link and one-click `List-Unsubscribe` headers.
 - A signed-in customer turns it on and off in the workspace settings, at once and without a confirmation email for an address the account has confirmed.
+
+</details>
 
 ### Affiliates
 
 Referral links tracked by Affonso, loaded only on visits that carry a referral parameter. See the [Affiliate programme guide](content/docs/features/affiliates.en-US.mdx).
 
+<details>
+<summary>Details</summary>
+
 - Checkout passes the referral to Polar as order metadata, so commissions follow Polar's own order and refund records.
 - `/affiliates` publishes the terms.
 - Until `AFFILIATE_PROGRAM` in `src/data/affiliates.ts` opens the programme, no visit loads Affonso's script and the page asks partners to write in instead of linking the partner portal Affonso hosts; once it is open, tracking also needs the `AFFONSO_PROGRAM_ID` variable, which the production Worker sets.
 
+</details>
+
 ### Privacy, compliance and security
 
-What saasyland.com does today. See [Security](content/docs/features/security.en-US.mdx) and [Legal pages](content/docs/features/legal-pages.en-US.mdx).
+What saasyland.com does for privacy, consumer law and security today. See [Security](content/docs/features/security.en-US.mdx) and [Legal pages](content/docs/features/legal-pages.en-US.mdx).
+
+<details>
+<summary>Details</summary>
 
 - No advertising trackers and no third-party analytics on saasyland.com, and no tracking or advertising cookies.
 - Fonts, images and videos are served from the site's own domain; no Google Fonts.
@@ -312,6 +315,8 @@ What saasyland.com does today. See [Security](content/docs/features/security.en-
 - axe checks every public page against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in the light and dark themes, on every pull request.
 - Terms, privacy and refund pages in 9 languages.
 
+</details>
+
 ### Not built yet
 
 The admin has no screens for pricing models, refunds, analytics, organizations and teams, the landing page, or defining roles yet: prices are set in code and in Polar, and refunds in Polar; the [roadmap](content/docs/project/roadmap.en-US.mdx) lists them in build order.
@@ -319,6 +324,14 @@ The admin has no screens for pricing models, refunds, analytics, organizations a
 ## The SaaSy Land CLI
 
 The paid CLI writes a new project in the stack you choose, with its own tests, coverage gate, CI workflow and `AGENTS.md`. It is maintained separately and is not part of this repository; customers activate their licence and generate their projects with it as the [CLI guide](content/docs/cli/index.en-US.mdx) describes, and its [release notes](content/docs/cli/releases.en-US.mdx) and the [roadmap](content/docs/project/roadmap.en-US.mdx) say what it does today and what is arriving.
+
+|                | This repository                                                                                                                                              | The SaaSy Land CLI                                                                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What it is     | The source of saasyland.com: the marketing site, docs and blog, the customer workspace and the admin console                                                 | A command-line tool that writes a new project in the stack you choose                                                                                                                                                      |
+| Licence        | MIT ([`LICENSE`](LICENSE), scoped by [`LICENSING.md`](LICENSING.md)), except the editorial content and artwork ([Licensing](#licensing)); free to start from | Proprietary, under the [SaaSy Land Commercial Licence](https://saasyland.com/licence); needs a purchase and a licence key                                                                                                  |
+| Stack          | React with TanStack Start on Cloudflare Workers                                                                                                              | Today React with TanStack Start, on Cloudflare Workers or on your own server with Docker, as one app or split into a web app and a Hono API; the other stacks are on the [roadmap](content/docs/project/roadmap.en-US.mdx) |
+| What you get   | This website's code, to fork and adapt                                                                                                                       | A project with its own tests, coverage gate, CI workflow and `AGENTS.md`; the generated application needs no licence key at runtime                                                                                        |
+| Where it lives | Here                                                                                                                                                         | A separate, private repository, installed from npm; see [the CLI](#the-saasy-land-cli)                                                                                                                                     |
 
 What its templates generate today, from `TEMPLATE_SUPPORT` in `@saasyland/stack/cli`. Each answer is a flag of `init`, which the [configurator](https://saasyland.com/#cli) on the landing page builds from your choices:
 
@@ -362,11 +375,48 @@ The website associates purchases and issued keys with authenticated customers, e
 | Verification                     | Vite+/Vitest, Testing Library, jsdom, and Playwright with axe-core accessibility scans                                                                                                                                                                                                                                                                                                       |
 
 <details>
-<summary>Lockfiles, audits and the SBOM</summary>
+<summary>Details</summary>
 
 [`package.json`](package.json) and [`bun.lock`](bun.lock) define the application toolchain. The separate [Remotion project](remotion/README.md) uses its own npm lockfile. Check them for security advisories with `bun audit` at the root and `npm audit` inside `remotion/`; GitHub reads the npm lockfile but not `bun.lock`, so Dependabot alerts miss the application's transitive packages.
 
 CI runs `bun run deps:audit`, which fails on a high or critical advisory in a production dependency unless a dated, reviewed exception in [`src/data/dependency-audit.ts`](src/data/dependency-audit.ts) allows it, and `bun run deps:sbom`, which writes the CycloneDX SBOM of the production dependencies and uploads it as the `sbom` artifact of every run. Each `minimatch` entry under `overrides` is a security fix that waits for a parent release, and the [dependency conventions](content/docs/conventions/dependencies.en-US.mdx) name the upstream change that will let it go.
+
+</details>
+
+## Performance
+
+PageSpeed Insights results for `https://saasyland.com/`, measured on 2 December 2026 with Lighthouse 13.6.0.
+
+**Mobile** (emulated Moto G Power, Slow 4G throttling)
+
+![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png)
+
+**Desktop**
+
+![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-desktop.png)
+
+| Metric                   | Mobile | Desktop |
+| ------------------------ | ------ | ------- |
+| First Contentful Paint   | 1.2 s  | 0.3 s   |
+| Largest Contentful Paint | 1.2 s  | 0.4 s   |
+| Total Blocking Time      | 40 ms  | 50 ms   |
+| Cumulative Layout Shift  | 0      | 0       |
+| Speed Index              | 1.9 s  | 0.8 s   |
+
+These are lab results. PageSpeed Insights runs on shared hardware, so scores vary between runs; compare several runs before judging a change. [Run the analysis](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsaasyland.com%2F) for current results.
+
+<details>
+<summary>Details</summary>
+
+The following decisions produce these results. Review them before changing the related code:
+
+- **Prerendering and script hints.** Public pages are prerendered. Every page, prerendered or rendered for each request, carries one `modulepreload` hint, for its own entry script at low priority: [`DocumentHead`](src/presentation/components/custom/document-head.tsx) drops the dependency hints TanStack Start emits, so the stylesheet and fonts load first. The script policy keeps that order: the Worker only adds each response's nonce to the entry script and its hint.
+- **Early Hints.** The Worker's `Link` header names only the locale's fonts, whose file names stay the same across deploys. Cloudflare replays a page's last `Link` header as `103 Early Hints`, also after a deploy, so a hinted stylesheet, which Vite names after its content, would point at a deleted file. In the zone's Speed settings Early Hints stays on and Speed Brain is off, because Cloudflare refuses its prefetches of pages that run the Worker; see [Cloudflare Workers](content/docs/integrations/cloudflare-workers.en-US.mdx).
+- **Preloading on idle.** Once a page has loaded and the browser is idle, the site header preloads the code and data of its pages through TanStack Router, so a click on **Pricing**, **Courses**, **Blog**, **Docs** or **Sign in** waits neither for a new Worker isolate nor for its server functions. It preloads nothing with data saver on, nor for a crawler until something interacts with the page, and other links keep preloading on hover; see [Performance](content/docs/conventions/performance.en-US.mdx).
+- **Hydration.** Providers whose value changes after hydration, such as the [theme](src/providers/theme-provider.tsx) and [Motion](src/providers/motion-provider.tsx) providers, wrap only their consumers and never a route `<Outlet />`. A change above a route's Suspense boundary forces that route to hydrate synchronously in one long task, or to render on the client and shift the layout.
+- **Static text files.** `robots.txt` and `llms.txt` are static files that bypass the Worker through `run_worker_first` in [`wrangler.jsonc`](wrangler.jsonc). Lighthouse fails the SEO and Agentic Browsing audits for these files when the requests time out.
+- **A light Worker entry.** [`src/server.ts`](src/server.ts) serves prerendered pages from static assets and imports the TanStack Start handler only for other requests, so page requests do not load the full server bundle. Its static imports stay free of TanStack Start and provider SDKs, because a cold Worker evaluates them before it can answer.
+- **A small deployed Worker.** The deployed Worker leaves out what only prerendering needs: [`scripts/deployed-worker.ts`](scripts/deployed-worker.ts) rebuilds it after prerendering without the compiled docs and blog pages and without the landing and legal page translations, which keeps the upload well below Cloudflare's Worker size limit. The docs, the blog and the docs search read indexes that [`scripts/content-indexes.ts`](scripts/content-indexes.ts) builds into static assets, so they never wait for a Worker isolate; see [Performance](content/docs/conventions/performance.en-US.mdx#the-worker-holds-no-docs-or-blog-content).
 
 </details>
 
@@ -382,6 +432,9 @@ CI runs `bun run deps:audit`, which fails on a high or critical advisory in a pr
 ### Run the development server
 
 The development server supports hot reload at <http://localhost:3000>. Its `DB`, `CACHE`, `MEDIA`, and `BUNDLES` bindings are **local**, under `.wrangler/state`: development never reads or writes the preview or production data, and it needs no Cloudflare login. Local, preview, and production each have their own D1 database.
+
+<details>
+<summary>Details</summary>
 
 1. Copy the environment template and generate a secret:
 
@@ -407,11 +460,16 @@ Email/password signup requires a functioning Resend configuration: a new account
 
 On preview and production, the first admin is created with `bun run admin:grant:preview <email>` or `bun run admin:grant:production <email>`; see [The first admin](#the-first-admin).
 
+</details>
+
 ## Configuration and integrations
 
 ### Environment files
 
 Use `.env.development`, `.env.preview`, and `.env.production` for their corresponding environments. These files are ignored by Git; [`.env.example`](.env.example) lists the configuration keys. `.env.test` contains committed dummy values for isolated tests.
+
+<details>
+<summary>Details</summary>
 
 Server integrations read secrets through `env` from `cloudflare:workers`. Do not give private credentials a `VITE_` prefix, which makes values available to browser code. Deployment scripts upload only the keys that `secrets.required` in [`wrangler.jsonc`](wrangler.jsonc) declares, read from the matching environment file.
 
@@ -431,12 +489,16 @@ Server integrations read secrets through `env` from `cloudflare:workers`. Do not
 
 The development, preview, and production environments declare **every key above except `AFFONSO_PROGRAM_ID` and the `GITHUB_APP_` keys** in `secrets.required`, including the Cloudflare credentials used by Drizzle tooling. `AFFONSO_PROGRAM_ID` is public, so it is a plain Worker variable under `vars`, not a secret; `production` sets SaaSy Land's programme ID and `test` a dummy ID for the browser tests. Supply the required secrets for the selected environment; see [`wrangler.jsonc`](wrangler.jsonc) for the authoritative list.
 
+</details>
+
 ### Domains and branding
 
 The public URL is configured in source: [`src/presentation/branding/index.ts`](src/presentation/branding/index.ts) defines `APP_DOMAIN` and derives `APP_URL` as `https://${APP_DOMAIN}`, together with the contact addresses, the GitHub organisation and repository URLs and the Instagram profile, which the footer links and the home page's structured data lists. **`VITE_APP_URL` is not read by the application.** Changing an environment file alone does not change the canonical URL. Rebuild after changing branding or deployment configuration.
 
 <details>
-<summary>The files to change when adapting the application to your own domain</summary>
+<summary>Details</summary>
+
+**The files to change when adapting the application to your own domain**
 
 | Location                                                                   | What to configure                                                                                                                                                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -454,13 +516,25 @@ The branding names the preview host, `APP_PREVIEW_DOMAIN` (`preview.<APP_DOMAIN>
 
 ### Provider setup
 
+The OAuth callbacks, Resend, and the Polar products, webhook and settings that `polar:verify` compares with the code.
+
+<details>
+<summary>Details</summary>
+
 - Configure GitHub and Google callback URLs at `https://<your-host>/api/auth/callback/github` and `https://<your-host>/api/auth/callback/google`. Use the appropriate development or deployed origin.
 - Configure Resend credentials and the sender address before testing verification, password recovery, newsletter delivery, or purchase confirmations. Templates live in [`src/presentation/emails/`](src/presentation/emails).
 - Set up Polar as the [Polar setup guide](content/docs/getting-started/polar-setup.en-US.mdx) describes: separate sandbox and production organisations, an organisation token with the listed scopes, one one-time product per tier priced from `TIER_PRICES` with one licence-key benefit limited by `LICENSE_ACTIVATION_LIMITS` ([`license.constants.ts`](src/modules/license/license.constants.ts)), never expiring and without a usage limit, the required consent checkbox `withdrawal_consent` on every product with the label in `WITHDRAWAL_CONSENT_FIELD` ([`src/lib/polar.ts`](src/lib/polar.ts)), and the organisation's default tax behaviour set to location-based; regional prices need no discounts in Polar.
 - Create one Polar webhook per deployed host at `https://<your-host>/api/auth/polar/webhooks`, in the raw format, signed with `POLAR_WEBHOOK_SECRET` and subscribed to exactly `POLAR_EVENTS` from [`src/integrations/polar/polar.webhooks.ts`](src/integrations/polar/polar.webhooks.ts), the events of every handler in `POLAR_EVENT_HANDLERS`; today these are the licence's `LICENSE_WEBHOOK_EVENTS` and the order and subscription events copied into D1 (`ORDER_WEBHOOK_EVENTS` and `SUBSCRIPTION_WEBHOOK_EVENTS`). The licence [handlers](src/modules/license/license.webhooks.ts) process paid orders and upgrades, full refunds (a partial refund keeps the licence, a refunded upgrade returns the earlier tier), and licence-benefit creation and revocation.
 - Run `bun run polar:verify:<environment>` after every change in Polar. It reads the Polar keys from `.env.<environment>`, sends only GET requests, and fails with one line per difference between Polar and the code.
 
+</details>
+
 ## Project structure and conventions
+
+Where each kind of code lives, and the conventions every change follows.
+
+<details>
+<summary>Details</summary>
 
 ```text
 content/
@@ -498,7 +572,14 @@ src/
 
 Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md).
 
+</details>
+
 ### Conventions
+
+The rules every change follows, in short; the [conventions](content/docs/conventions/index.en-US.mdx) are the full standard.
+
+<details>
+<summary>Details</summary>
 
 - **Routes coordinate loading and rendering.** Business operations live in table modules and export native TanStack `createServerFn` functions with query or mutation options. Components consume those options; database and provider clients stay behind server boundaries.
 - **A route file only composes its page.** It defines the `<Name>Page` or `<Name>Layout` component, `const NAMESPACE` (page routes) or `const NAMESPACES` (layout routes), a loader that awaits metadata, messages and the data of its first flush in one `Promise.all` and streams the rest into the page's skeletons, and `head: pageHead(ROUTES.X)`.
@@ -510,7 +591,14 @@ Application documentation lives in [`content/docs/`](content/docs), including th
 - **Query and mutation keys** are readonly tuples owned by the feature's `*.constants.ts`; include inputs that change the result in the query key. Reuse exported options for cache access, and invalidate only the data a mutation changes.
 - **Domain values** such as statuses, kinds, tiers, roles and provider IDs are named once in a constant object (`PRODUCT_STATUS`, `LICENSE_TIER`, `AUTH_PROVIDER`) in the owning module's or integration's `*.constants.ts`, and code, tests and e2e data import it instead of repeating the string.
 
+</details>
+
 ### Authentication and authorization
+
+Better Auth's configuration, roles, permissions and page guards live in [`src/integrations/better-auth/`](src/integrations/better-auth), and every protected server function authorizes itself.
+
+<details>
+<summary>Details</summary>
 
 Authentication entry points are in [`src/integrations/better-auth/`](src/integrations/better-auth):
 
@@ -524,8 +612,7 @@ Authentication entry points are in [`src/integrations/better-auth/`](src/integra
 | `auth.middleware.ts` | Server-function authorization, error handling, rate limiting, and the client address Better Auth's limiter uses.                              |
 | `auth.session.ts`    | Request-scoped session lookup and UI query options.                                                                                           |
 
-<details>
-<summary>Sessions, rate limits and email links</summary>
+**Sessions, rate limits and email links**
 
 - Authorization shares a fresh session lookup within one HTTP request; a new request checks session storage again.
 - Route guards let a navigation through on a session the browser checked within the last minute (`SESSION_STALE_TIME_MS`) and check it again once it is older, or as soon as a server function answers `UNAUTHORIZED` or `FORBIDDEN`, so a console click waits for no session request.
@@ -542,7 +629,9 @@ Authentication entry points are in [`src/integrations/better-auth/`](src/integra
 [`src/server.ts`](src/server.ts) sets baseline security headers on every Worker response, defined once as `SECURITY_HEADERS` and `HTTPS_SECURITY_HEADERS` in [`src/modules/_core/constants/api.ts`](src/modules/_core/constants/api.ts), which replace any value already on the response. Static files that bypass the Worker get the same headers from the `/*` rule in [`public/_headers`](public/_headers), which a test keeps equal to those constants.
 
 <details>
-<summary>The headers, the script policy and the checkout token</summary>
+<summary>Details</summary>
+
+**The headers, the script policy and the checkout token**
 
 - A Content Security Policy that sets `base-uri`, `frame-ancestors` and `object-src` to `'none'`, and on HTML pages also a nonce for scripts and a `frame-src` that allows only Polar's checkout origin for `POLAR_SERVER`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, and HSTS on HTTPS responses.
 - Every page runs only the scripts it was served with, under a strict policy with `'strict-dynamic'`: every HTML response gets a nonce of its own in its header, which TanStack Start puts on the scripts of a page it renders and an `HTMLRewriter` puts on the scripts of a prerendered page, so Cloudflare can give it to the scripts it injects at the edge. Each spec of the browser suite fails when a page reports a violation.
@@ -567,7 +656,9 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 `bun run check` runs `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows`, `check:skills`, `vp check` and `check:types`, in that order.
 
 <details>
-<summary>Every check</summary>
+<summary>Details</summary>
+
+**Every check**
 
 | Command                  | Purpose                                                                                                                                                                                                                                                                 |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -581,10 +672,7 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 | `bun run check:glossary` | Fail on German or Polish copy that uses a term from a never column of its locale's glossary (`src/data/german-glossary.ts`, `src/data/polish-glossary.ts`), in any inflected form, with its file, line and the preferred term.                                          |
 | `bun run check:features` | Delete the optional features of each scenario in `scripts/features.ts`, or of the scenarios named, prune every reference to them, then format, type-check and check the translations of the site that is left; fails on any reference that cannot be pruned, in CI too. |
 
-</details>
-
-<details>
-<summary>Every test, build and video command</summary>
+**Every test, build and video command**
 
 | Command                                                                     | Purpose                                                                                                                                                     |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -613,11 +701,21 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 
 Unit and integration tests run in Node; component tests run in jsdom. Tests are colocated in `src/**/__test__/`. The test RPC helper exercises TanStack validation and middleware, and the D1 adapter applies the checked-in SQLite migrations. External provider operations are mocked. See the [testing guide](src/platform/testing/README.md) for fixtures and ownership conventions.
 
+<details>
+<summary>Details</summary>
+
 Coverage includes TypeScript application code under `src`, including routes, custom components, providers, and integrations. Exclusions cover tests/fixtures, test infrastructure, generated router/declaration files, and shadcn primitives. The configured gate requires **100% statements, branches, functions, and lines** for the included code. This is a test requirement, not a claim that every product workflow is complete. Read measured results in `coverage/index.html` and `coverage/coverage-summary.json`; Playwright does not contribute to this report.
 
 Flow coverage is reported on its own. Each feature lists its user and admin flows in `e2e/data/<feature>.flows.ts`, and `FLOWS` in [`scripts/check-flows.ts`](scripts/check-flows.ts) imports each of those lists: a flow is covered when it names the Playwright test that performs it end to end and asserts its outcome, missing when the feature exists without such a test, and to build when the feature does not exist yet; the last two say why. `bun run check` runs [`scripts/check-flows.ts`](scripts/check-flows.ts), which lists the browser suite and fails when a flow names a test that is gone or skipped, so renaming a test without its flow fails CI. The [Test coverage](content/docs/tooling/test-coverage.en-US.mdx) docs page prints how many flows are covered, every flow with its test, and the gaps.
 
+</details>
+
 ### Browser tests
+
+Playwright runs every spec in Chromium and WebKit, with axe accessibility checks and screenshot comparisons, and a journey suite buys each tier on preview.
+
+<details>
+<summary>Details</summary>
 
 ```sh
 bun run test:e2e:install
@@ -636,8 +734,7 @@ Leave a server you did not start alone and take another port. Outside CI, [`e2e/
 - **Visual.** [`e2e/specs/visual-landing.spec.ts`](e2e/specs/visual-landing.spec.ts) and the other `visual-*.spec.ts` specs compare the landing page's sections, header and footer, a blog post's author card and call to action, a docs page, `/admin`, `/admin/settings` and `/app/billing` with the approved screenshots in [`e2e/specs/__screenshots__/`](e2e/specs/__screenshots__), so a heading that wraps differently, an extra card or a moved section fails CI. [`scripts/visual-tests.ts`](scripts/visual-tests.ts) runs the browser in Playwright's Docker image on a laptop and in CI alike, so baselines taken locally match CI; see [Visual tests](content/docs/tooling/playwright.en-US.mdx#visual-tests).
 - **Journey.** `bun run test:journey` runs the journey suite in [`e2e/journey/`](e2e/journey/) against the preview deployment instead, by hand or through the [Journey workflow](.github/workflows/journey.yml): it signs up through Resend's test inbox, buys each tier in the Polar sandbox checkout over the licence page with Stripe's test card, and activates, fills, frees and deactivates machines with the published CLI until a refund ends the licence. A fourth test upgrades Core to Complete for the difference, checks that the key keeps working with Complete's machine limit while the upgrade order's own key is disabled, and refunds the upgrade back to Core. It reads the Polar sandbox token and product IDs and a full-access Resend key from the environment or `.env.preview`; see [Journey suite](content/docs/tooling/playwright.en-US.mdx#journey-suite).
 
-<details>
-<summary>How the browser suite runs in CI</summary>
+**How the browser suite runs in CI**
 
 `build:test` selects `env.test` in the root `wrangler.jsonc` using `CLOUDFLARE_ENV=test`. It uses the test Worker entry, local bindings, `.env.test`, and `.wrangler/test`; no separate test Wrangler file or `E2E=true` flag is needed.
 
@@ -646,6 +743,11 @@ In CI, one job runs `db:reset:test` and `build:test` and uploads the build with 
 </details>
 
 ### Workflows
+
+What each GitHub workflow runs, and when.
+
+<details>
+<summary>Details</summary>
 
 | Workflow                                               | Runs on                                                   | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -663,11 +765,16 @@ Every action from another repository is pinned to the full commit SHA of a relea
 
 The [deployment workflow](.github/workflows/deploy-reusable.yml) records actual deployment results in GitHub's `Preview` and `Production` environments. Configure its credentials as described in [Automatic GitHub deployments](#automatic-github-deployments) before enabling deployments.
 
+</details>
+
 ## Database and deployment
 
 ### Provision Cloudflare resources
 
 For a new Cloudflare account, create a preview database, KV namespace, and R2 buckets:
+
+<details>
+<summary>Details</summary>
 
 ```sh
 bunx wrangler login
@@ -681,9 +788,14 @@ Replace `database_id`, `database_name`, the KV namespace `id`, and the `bucket_n
 
 Create separate production resources with `saasyland_com_production`, `bunx wrangler kv namespace create CACHE --env production`, `bunx wrangler r2 bucket create saasyland`, and `bunx wrangler r2 bucket create saasyland-bundles`, then update the `production` bindings. The `BUNDLES` buckets hold the CLI's template bundles, each with the SHA-256 of its content as its `sha256` custom metadata, which the licence API answers with instead of reading the archive; the CLI repository's release uploads them to both; see [Publishing bundles](content/docs/features/cli-licence-api.en-US.mdx#publishing-bundles). The deployment guard rejects missing bindings, placeholder IDs, and a production environment that shares its database, namespace, or bucket with preview; it does not verify that the existing IDs belong to your account or that the R2 buckets exist, and a deploy fails while a bound bucket is missing.
 
+</details>
+
 ### Migrations
 
 Module schemas are collected by [`drizzle.schemas.ts`](src/integrations/drizzle-orm/drizzle.schemas.ts), and every table with `createdAt` and `updatedAt` spreads them from `timestamps()` in [`drizzle.columns.ts`](src/integrations/drizzle-orm/drizzle.columns.ts). Generate migrations with:
+
+<details>
+<summary>Details</summary>
 
 ```sh
 bun run db:generate
@@ -707,15 +819,25 @@ Review and commit SQL files under `src/integrations/drizzle-orm/migrations/` wit
 
 `db:migrations:local`, `db:migrations:preview`, and `db:migrations:production` list the migrations each database has not applied yet, without changing anything. `db:studio:local` opens Drizzle Studio on the local SQLite file that the dev server uses, which `scripts/studio-local.ts` locates under `.wrangler/state/v3/d1/`. `db:studio:preview` and `db:studio:production` open it on a remote database using the corresponding environment file, and the matching `db:introspect:*` scripts introspect D1 through its HTTP API; set the three `CLOUDFLARE_*` credentials to the target account/database for these tools. The full guide is [Database](content/docs/tooling/database.en-US.mdx).
 
+</details>
+
 ### Course data
 
 Locally, `bun run db:seed:local` imports `content/courses/saasy-land-courses.json`. On production an admin imports the same file: **Content → Courses**, **Import**, choose the file, **Check file**, then **Import**. Importing it twice changes nothing.
 
+<details>
+<summary>Details</summary>
+
 Preview gets production's courses from `bun run courses:sync:preview` (after `bunx wrangler login`). [`scripts/sync-courses.ts`](scripts/sync-courses.ts) reads production with `SELECT` statements only and copies every published course with its chapters, lessons and link attachments, by id, so running it again changes only what production changed. Lessons new to preview start without a video and show as being recorded, and the others keep preview's videos, because the recordings stay in production's bucket; videos, uploads, file attachments, users, sessions, licences, orders, subscriptions and progress are never copied. See [Copying the courses to preview](content/docs/tooling/database.en-US.mdx#copying-the-courses-to-preview).
+
+</details>
 
 ### The first admin
 
 The application has no endpoint, seed, or variable that grants the `admin` role. On preview and production, create the first admin with:
+
+<details>
+<summary>Details</summary>
 
 ```sh
 bunx wrangler login
@@ -724,9 +846,14 @@ bun run admin:grant:production you@example.com
 
 Sign up on the site with that address and verify it first. [`scripts/grant-admin.ts`](scripts/grant-admin.ts) reads the account with `wrangler d1 execute --remote`, prints it before and after, refuses an unknown, unverified, or banned account, and changes only that account's `role`. It is the only way to create the first admin, and it is safe: only someone who can write to that Cloudflare account's D1 database can run it, with their own `wrangler login`; the application enforces roles on the server (`authorized(...)` on every admin server function; `requireAdmin` and `requirePermission` only guard the pages); and later admins and editors are granted in **Administration → User management** with **Change role** by an existing admin, or invited there with the `admin` or `editor` role.
 
+</details>
+
 ### Automatic GitHub deployments
 
 Pull requests reach `main` only through GitHub's merge queue, which tests each one again on top of `main` and the pull requests ahead of it. Put a green pull request in the queue with `bun scripts/enqueue-pr.ts <number>`: it gives the title the commit hook's emoji, which the squash commit on `main` keeps, and runs `gh pr merge --auto --squash`. Every pull request and every merge group uploads the preview Worker as a new version without deploying it, which proves that Cloudflare accepts the upload, its size and its bindings, while the preview keeps serving `main`.
+
+<details>
+<summary>Details</summary>
 
 The Deploy and Preview workflows deploy only a commit that passed formatting, lint, types, localization, coverage, E2E in Chromium and in WebKit and the Worker upload:
 
@@ -746,8 +873,7 @@ In [repository Settings → Environments](https://github.com/saasyland/saasyland
 
 These are deployment credentials. `CLOUDFLARE_API_TOKEN` is separate from the `CLOUDFLARE_ACCESS_TOKEN` used by Drizzle Studio. Repository secrets with the same names can be used as a fallback; environment-specific secrets allow different credentials for preview and production. Follow [Cloudflare's GitHub Actions authentication guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) when creating the token.
 
-<details>
-<summary>Secrets, deployment jobs, releases and Cloudflare settings</summary>
+**Secrets, deployment jobs, releases and Cloudflare settings**
 
 The existing Workers must already have all runtime secrets required by `wrangler.jsonc`. CI builds with committed dummy credentials from `.env.test` because prerendering initializes provider clients, while still selecting the real preview/production configuration and Worker entry. It removes the generated local `.dev.vars` file before deployment. No real provider credentials are needed in GitHub, and no secrets file is uploaded: Wrangler inherits the selected Worker's existing secrets. A new Worker still needs the initial provisioning described in [Manual preview and production deployment](#manual-preview-and-production-deployment).
 
@@ -767,6 +893,9 @@ Keep this workflow the only deployment owner: disable automatic deploy triggers 
 
 After provisioning resources and configuring domains and secrets:
 
+<details>
+<summary>Details</summary>
+
 ```sh
 cp .env.example .env.preview
 # Fill in preview secrets and sandbox provider settings before continuing.
@@ -781,8 +910,7 @@ cp .env.example .env.production
 bun run deploy:production
 ```
 
-<details>
-<summary>What a deployment script does, step by step</summary>
+**What a deployment script does, step by step**
 
 Each deployment script verifies the bindings, writes the secrets that `wrangler.jsonc` declares for that environment from the environment file to `.wrangler/secrets.<environment>.json`, failing if any is empty or a placeholder such as `[UPDATE]` or `TODO`, runs every `<name>:verify:<environment>` script in `package.json` (`scripts/run-deploy-checks.ts`; today `auth:verify`, which checks that the GitHub and Google client IDs have their providers' formats, and `polar:verify`, which checks that the environment's Polar organisation matches the code), builds the selected environment, checks the generated artifacts, optimizes prerendered HTML, and writes the sitemap and social cards. It then applies the environment's D1 migrations, deploys `dist/server/wrangler.json` (the configuration the Cloudflare Vite plugin generates) with that secrets file, and finally checks the live site: it requests the paths that `LIVE_SITE_CHECKS` names in `src/lib/deployment.ts`: `/`, `/courses`, `/robots.txt`, `/.well-known/security.txt`, `/sitemap.xml`, `/sitemap-pages.xml`, `/sitemap-courses.xml`, `/blog/rss.xml`, `/images/og/site.png`, `/images/logo.png`, `/api` and `/api/auth/get-session`, and starts the GitHub and Google sign-in through `/api/auth/sign-in/social` as the browser does, failing unless each provider's authorize URL is on that provider's host and carries a client ID in that provider's format and a callback to the same host. It retries each failing check twice. Builds alone do not apply remote migrations or deploy resources.
 
@@ -796,6 +924,9 @@ Public pages are prerendered to `dist/client`; protected, authentication, newsle
 
 The supported locales are `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `ja-JP`, `pl-PL`, `pt-BR`, and `uk-UA`, defined in [`i18n.config.ts`](src/integrations/use-intl/i18n.config.ts).
 
+<details>
+<summary>Details</summary>
+
 English uses unprefixed paths. Other languages use the full locale, such as `/de-DE/docs` or `/pl-PL/blog`; short aliases redirect to canonical paths. Switching language opens the current path in the chosen language; the query string and fragment are not carried over. The locale always comes from the URL path, so server functions that need it receive it as input, because their `/_serverFn` URLs carry no locale prefix.
 
 Fumadocs generates `.source/`; edit the source MDX and catalogues instead of generated output. The public legal routes are `/privacy`, `/terms`, `/refunds`, `/withdrawal`, `/licence`, and `/affiliates`. Review their content when adapting the application to a different business.
@@ -806,8 +937,7 @@ Fumadocs generates `.source/`; edit the source MDX and catalogues instead of gen
 - **Links.** Write internal links in content as the paths the site serves, such as `/docs/cli` or `/#pricing`: no locale, no trailing slash, `/index` or `.html`. MDX links add the page's locale with `localizeHref`, which keeps the query and fragment, and `bun run check:content` rejects a link the site would redirect.
 - Run `bun run check:i18n`, `bun run check:content` and `bun run check:glossary` after changes. Builds additionally verify localized home and legal-page output.
 
-<details>
-<summary>Namespaces, translators, links in code, typography and glossaries</summary>
+**Namespaces, translators, links in code, typography and glossaries**
 
 - Every page route owns one namespace (`const NAMESPACE = "pages.x"`, with `metadata.title` and `metadata.description` for its head); layout routes preload the namespaces their subtree shares. Root namespaces (`common`, `components.*`, `errors*`) load for every page, and the translations provider wraps the whole document so error screens are translated too.
 - Use one `useTranslations` per component and name the translator `t`. A later `useTranslations` call re-scopes every following `t()` for i18n-ally, and `bun run check:i18n` fails on keys that do not resolve in their scope.
@@ -822,35 +952,12 @@ Fumadocs generates `.source/`; edit the source MDX and catalogues instead of gen
 
 </details>
 
-## Performance
-
-PageSpeed Insights results for `https://saasyland.com/`, measured on 2 December 2026 with Lighthouse 13.6.0.
-
-| Mobile (emulated Moto G Power, Slow 4G throttling)                                                                                                              | Desktop                                                                                                                                                           |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png) | ![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-desktop.png) |
-
-| Metric                   | Mobile | Desktop |
-| ------------------------ | ------ | ------- |
-| First Contentful Paint   | 1.2 s  | 0.3 s   |
-| Largest Contentful Paint | 1.2 s  | 0.4 s   |
-| Total Blocking Time      | 40 ms  | 50 ms   |
-| Cumulative Layout Shift  | 0      | 0       |
-| Speed Index              | 1.9 s  | 0.8 s   |
-
-These are lab results. PageSpeed Insights runs on shared hardware, so scores vary between runs; compare several runs before judging a change. [Run the analysis](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fsaasyland.com%2F) for current results.
-
-The following decisions produce these results. Review them before changing the related code:
-
-- **Prerendering and script hints.** Public pages are prerendered. Every page, prerendered or rendered for each request, carries one `modulepreload` hint, for its own entry script at low priority: [`DocumentHead`](src/presentation/components/custom/document-head.tsx) drops the dependency hints TanStack Start emits, so the stylesheet and fonts load first. The script policy keeps that order: the Worker only adds each response's nonce to the entry script and its hint.
-- **Early Hints.** The Worker's `Link` header names only the locale's fonts, whose file names stay the same across deploys. Cloudflare replays a page's last `Link` header as `103 Early Hints`, also after a deploy, so a hinted stylesheet, which Vite names after its content, would point at a deleted file. In the zone's Speed settings Early Hints stays on and Speed Brain is off, because Cloudflare refuses its prefetches of pages that run the Worker; see [Cloudflare Workers](content/docs/integrations/cloudflare-workers.en-US.mdx).
-- **Preloading on idle.** Once a page has loaded and the browser is idle, the site header preloads the code and data of its pages through TanStack Router, so a click on **Pricing**, **Courses**, **Blog**, **Docs** or **Sign in** waits neither for a new Worker isolate nor for its server functions. It preloads nothing with data saver on, nor for a crawler until something interacts with the page, and other links keep preloading on hover; see [Performance](content/docs/conventions/performance.en-US.mdx).
-- **Hydration.** Providers whose value changes after hydration, such as the [theme](src/providers/theme-provider.tsx) and [Motion](src/providers/motion-provider.tsx) providers, wrap only their consumers and never a route `<Outlet />`. A change above a route's Suspense boundary forces that route to hydrate synchronously in one long task, or to render on the client and shift the layout.
-- **Static text files.** `robots.txt` and `llms.txt` are static files that bypass the Worker through `run_worker_first` in [`wrangler.jsonc`](wrangler.jsonc). Lighthouse fails the SEO and Agentic Browsing audits for these files when the requests time out.
-- **A light Worker entry.** [`src/server.ts`](src/server.ts) serves prerendered pages from static assets and imports the TanStack Start handler only for other requests, so page requests do not load the full server bundle. Its static imports stay free of TanStack Start and provider SDKs, because a cold Worker evaluates them before it can answer.
-- **A small deployed Worker.** The deployed Worker leaves out what only prerendering needs: [`scripts/deployed-worker.ts`](scripts/deployed-worker.ts) rebuilds it after prerendering without the compiled docs and blog pages and without the landing and legal page translations, which keeps the upload well below Cloudflare's Worker size limit. The docs, the blog and the docs search read indexes that [`scripts/content-indexes.ts`](scripts/content-indexes.ts) builds into static assets, so they never wait for a Worker isolate; see [Performance](content/docs/conventions/performance.en-US.mdx#the-worker-holds-no-docs-or-blog-content).
-
 ## Landing page videos
+
+The landing page's videos are Remotion compositions in [`remotion/`](remotion/README.md), rendered in every language and kept in Git with their posters.
+
+<details>
+<summary>Details</summary>
 
 [`remotion/`](remotion/README.md) contains editable video compositions with a separate npm toolchain. Install it only when editing videos:
 
@@ -864,9 +971,14 @@ npm run check
 
 Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition or the messages it shows, and regenerate its video and posters together.
 
+</details>
+
 ## Contributing
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before contributing, and [`SUPPORT.md`](SUPPORT.md) for where to get help. Report vulnerabilities privately as [`SECURITY.md`](SECURITY.md) describes, not in a public issue.
+
+<details>
+<summary>Details</summary>
 
 Before opening a pull request, run the checks relevant to your change. The application verification sequence is:
 
@@ -884,6 +996,8 @@ The last command builds the local test application when it starts its own server
 - **Docs and changelog.** Keep tests beside their owner, update localized content and documentation under `content/docs/` when changing user-facing behavior, and add the pull request's changelog entry, `content/changelog/<number>.<locale>.mdx` in every locale, once it has its number (see [Changelog entries](content/docs/conventions/git-workflow.en-US.mdx#changelog-entries)).
 - **Agent skills.** Optional agent guidance can be restored with `bun run skills:sync`. It rebuilds `.agents/skills` from `skills-lock.json`, groups skills by vendor, and links them into `.claude/skills`; `bun run skills:update` moves every skill to the latest commit of its source first. `bun run deps:update` updates the dependencies and the skills together, and `bun run check` fails when a package that a skill documents moved without a skills update or when the installed skills differ from the lock; see [Agent skills](content/docs/tooling/agent-skills.en-US.mdx). The command replaces those local skill directories; keep custom guidance elsewhere.
 - **Pull requests.** For documentation corrections, verify commands and links against the implementation. For feature changes, describe the resulting behavior, relevant validation, and any workflow left incomplete in the pull request. An admin screen ships only with a real source for its data.
+
+</details>
 
 ## Licensing
 

@@ -201,10 +201,10 @@ describe("collectFlowTables", () => {
       ["auth.spec.ts › auth › signs a new account in straight away, and its link confirms the address"],
     ])
     expect(missing).toContainEqual([
-      "hsts",
-      FLOW_FEATURE.SECURITY,
+      "cli-init-project",
+      FLOW_FEATURE.CLI_API,
       expect.any(String),
-      expect.stringMatching(/^The browser suite reaches the local Worker over HTTP only/u),
+      expect.stringMatching(/^The published CLI asks for the bundle of its own release/u),
       [],
     ])
   })

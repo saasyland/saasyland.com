@@ -373,9 +373,14 @@ export const COURSES_FLOWS = [
     feature: FLOW_FEATURE.COURSES,
     id: "course-showcase-rest",
     outcome: "A course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest",
-    reason:
-      "The seeded course has exactly as many lessons as the block lists, so the browser suite never sees the count; course-showcase.component.test.tsx covers the link.",
-    status: FLOW_STATUS.MISSING,
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "course-catalogue.spec.ts",
+        title:
+          "a course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.COURSES,

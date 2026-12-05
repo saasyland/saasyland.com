@@ -101,12 +101,12 @@ describe("the flow inventory", () => {
     expect(rows).toHaveLength(FLOWS.filter(({ status }) => status === FLOW_STATUS.MISSING).length)
     expect(rows.map((row) => statusOf(row))).toEqual(rows.map(() => FLOW_STATUS.MISSING))
     expect(rows).toContainEqual([
-      "hsts",
+      "cli-init-project",
       expect.any(String),
-      expect.stringMatching(/^The browser suite reaches the local Worker over HTTP only/u),
+      expect.stringMatching(/^The published CLI asks for the bundle of its own release/u),
       "",
     ])
-    expect(captionOf("hsts")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.SECURITY}`))
+    expect(captionOf("cli-init-project")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.CLI_API}`))
   })
 
   it("lists each flow still to build under its feature with the reason it cannot be tested yet", () => {

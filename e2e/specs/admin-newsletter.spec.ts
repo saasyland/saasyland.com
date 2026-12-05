@@ -9,6 +9,8 @@ import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
 import { TEST_NEWSLETTER_READERS } from "../data/newsletter"
 import { expect, test } from "../fixtures/auth"
+import { chooseRowAction } from "../fixtures/data-grid"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "../fixtures/server-functions"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
 import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -20,6 +22,8 @@ import newsletterMessages from "../../messages/en-US/pages.admin.newsletter.json
 const [admin] = TEST_ACCOUNTS
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS
 const { subscribers, issues } = newsletterMessages
+const SEND_ISSUE_FUNCTION = "sendNewsletterIssue"
+const NOTHING_SENT = new RegExp(`^${issues.recipients.replace("{sent, number}", "0").replace("{recipients, number}", "\\d+")}$`, "u")
 
 const emailsSchema = zod.array(
   zod.object({ headers: zod.record(zod.string(), zod.string()), html: zod.string(), subject: zod.string() }),
@@ -146,4 +150,49 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   expect(unsubscribed.ok()).toBe(true)
   await expect.poll(async () => (await readSubscriber(request, polishReader)).status).toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
   expect((await readSubscriber(request, reader.email)).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
+})
+
+test("an issue that stopped while sending is resumed from its row menu under Issues and sends each remaining email once", async ({
+  appPage,
+  authPage,
+  page,
+  request,
+}) => {
+  const subject = `Resumed issue ${crypto.randomUUID()}`
+  const sendPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(SEND_ISSUE_FUNCTION)).id}`
+  const issueFor = async (recipient: string) => (await readEmails(request, recipient)).filter((email) => email.subject === subject)
+
+  await signInAsAdmin({ appPage, authPage, page })
+  await page.goto(ROUTES.ADMIN.NEWSLETTER.COMPOSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await page.getByLabel(composeMessages.form.subject).fill(subject)
+  await page.getByLabel(composeMessages.form.body).fill("What shipped this week.")
+
+  const stopped = page.waitForRequest((sent) => new URL(sent.url()).pathname === sendPath)
+  await page.route((url) => url.pathname === sendPath, async (route) => route.abort("connectionfailed"), { times: 1 })
+  await page.getByRole("button", { name: composeMessages.form.send }).click()
+  await page.getByRole("alertdialog", { name: composeMessages.confirm.title }).getByRole("button", { name: composeMessages.confirm.send }).click()
+  await stopped
+  await expect(page).toHaveURL(ROUTES.ADMIN.NEWSLETTER.COMPOSE)
+
+  await page.goto(ROUTES.ADMIN.NEWSLETTER.ISSUES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const row = page.getByRole("row").filter({ hasText: subject })
+  await expect(row).toContainText(issues.status.sending)
+  await expect(row.getByText(NOTHING_SENT)).toBeVisible()
+  expect(await issueFor(reader.email)).toHaveLength(0)
+
+  const resumed = page.waitForResponse((answer) => new URL(answer.url()).pathname === sendPath)
+  await appPage.waitForHydration(row)
+  await chooseRowAction(row, issues.menu.replace("{subject}", subject), issues.resume)
+  expect((await resumed).ok()).toBe(true)
+  await expect(row).toContainText(issues.status.sent)
+  await expect(row.getByRole("button", { name: issues.menu.replace("{subject}", subject) })).toHaveCount(0)
+
+  await expect.poll(async () => (await issueFor(reader.email)).length).toBe(1)
+  expect(await issueFor(formulaReader.email)).toHaveLength(0)
+  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await expect(row).toContainText(issues.status.sent)
+  expect(await issueFor(reader.email)).toHaveLength(1)
 })

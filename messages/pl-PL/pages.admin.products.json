@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Produkty",
-    "description": "Wszystkie produkty organizacji w Polarze z cenami, kluczem licencyjnym, sprzedażą i kwotami zapłaconymi przez kupujących."
+    "description": "Twórz, edytuj i archiwizuj produkty organizacji w Polarze oraz sprawdzaj ich ceny, klucze licencyjne, sprzedaż i kwoty zapłacone przez kupujących."
   },
   "title": "Produkty",
-  "description": "Wszystkie produkty organizacji w Polarze, pobrane z Polara. Sprzedaż liczy opłacone zamówienia, także te ze zwrotem pieniędzy; kwoty pokazują, ile kupujący zapłacili po odliczeniu zwrotów, w walucie każdego zamówienia.",
+  "description": "Wszystkie produkty organizacji w Polarze, pobrane z Polara; to, co tu utworzysz, zmienisz lub zarchiwizujesz, zapisuje się w Polarze. Sprzedaż liczy opłacone zamówienia, także te ze zwrotem pieniędzy; kwoty pokazują, ile kupujący zapłacili po odliczeniu zwrotów, w walucie każdego zamówienia.",
+  "actions": {
+    "new": "Nowy produkt",
+    "menu": "Działania dla produktu {product}",
+    "edit": "Edytuj",
+    "archive": "Archiwizuj",
+    "restore": "Przywróć"
+  },
   "unavailable": {
     "title": "Polar nie przesłał produktów",
     "description": "Lista pojawi się, gdy Polar odpowie. Jeśli nadal będzie pusta, sprawdź, czy POLAR_ACCESS_TOKEN ma zakres products:read."
@@ -46,6 +53,43 @@
     "openInPolar": "Otwórz {product} w Polarze",
     "search": "Szukaj po nazwie",
     "empty": "Organizacja w Polarze nie ma jeszcze produktów",
-    "emptyDescription": "Utwórz produkt w panelu Polara, a pojawi się tutaj."
+    "emptyDescription": "Utwórz produkt przyciskiem powyżej albo w panelu Polara, a pojawi się tutaj."
+  },
+  "form": {
+    "createTitle": "Nowy produkt",
+    "createDescription": "Tworzy w Polarze produkt z jedną stałą ceną płaconą jednorazowo. Subskrypcje, klucze licencyjne i zdjęcia ustawisz w panelu Polara.",
+    "editTitle": "Edycja: {product}",
+    "editDescription": "Zapisuje w Polarze nazwę, opis i status. Ceny, klucze licencyjne i zdjęcia zostają bez zmian.",
+    "name": "Nazwa",
+    "description": "Opis",
+    "price": "Cena",
+    "priceHint": "Płatna jednorazowo, w {currency}.",
+    "status": "Status",
+    "statusLocked": "Ten produkt sprzedaje się na stronie cennika przez własną stronę płatności, więc jego status się nie zmienia.",
+    "cancel": "Anuluj",
+    "create": "Utwórz produkt",
+    "save": "Zapisz zmiany",
+    "created": "Utworzono produkt {product} w Polarze",
+    "saved": "Zapisano produkt {product} w Polarze",
+    "validations": {
+      "nameTooShort": "Minimalna liczba znaków: {min, number}.",
+      "descriptionRequired": "Opisz produkt dla kupujących.",
+      "priceTooLow": "Podaj cenę co najmniej {min}."
+    }
+  },
+  "archive": {
+    "cancel": "Anuluj",
+    "archive": {
+      "title": "Zarchiwizować produkt {product}?",
+      "body": "Nikt nie będzie mógł go już kupić. Sprzedane zamówienia, subskrypcje i klucze licencyjne zostają bez zmian, a produkt możesz w każdej chwili przywrócić.",
+      "confirm": "Archiwizuj",
+      "success": "Zarchiwizowano produkt {product}"
+    },
+    "restore": {
+      "title": "Przywrócić produkt {product}?",
+      "body": "Wróci z poprzednim statusem i znów będzie można go kupić, jeśli ten status na to pozwala.",
+      "confirm": "Przywróć",
+      "success": "Przywrócono produkt {product}"
+    }
   }
 }

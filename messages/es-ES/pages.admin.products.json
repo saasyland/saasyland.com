@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Productos",
-    "description": "Todos los productos de la organización de Polar, con sus precios, su clave de licencia, sus ventas y lo que han pagado los compradores."
+    "description": "Crea, edita y archiva los productos de la organización de Polar, y consulta sus precios, claves de licencia, ventas y lo que han pagado los compradores."
   },
   "title": "Productos",
-  "description": "Todos los productos de la organización de Polar, leídos de Polar. Las ventas cuentan los pedidos pagados, incluidos los reembolsados; los importes son lo que pagaron los compradores, descontados los reembolsos, en la moneda de cada pedido.",
+  "description": "Todos los productos de la organización de Polar, leídos de Polar; lo que crees, edites o archives aquí se guarda en Polar. Las ventas cuentan los pedidos pagados, incluidos los reembolsados; los importes son lo que pagaron los compradores, descontados los reembolsos, en la moneda de cada pedido.",
+  "actions": {
+    "new": "Nuevo producto",
+    "menu": "Acciones de {product}",
+    "edit": "Editar",
+    "archive": "Archivar",
+    "restore": "Restaurar"
+  },
   "unavailable": {
     "title": "Polar no ha enviado los productos",
     "description": "La lista aparecerá en cuanto Polar responda. Si sigue vacía, comprueba que POLAR_ACCESS_TOKEN tiene el ámbito products:read."
@@ -46,6 +53,43 @@
     "openInPolar": "Abrir {product} en Polar",
     "search": "Buscar por nombre",
     "empty": "La organización de Polar todavía no tiene productos",
-    "emptyDescription": "Crea un producto en el panel de Polar y aparecerá aquí."
+    "emptyDescription": "Crea un producto con el botón de arriba o en el panel de Polar y aparecerá aquí."
+  },
+  "form": {
+    "createTitle": "Nuevo producto",
+    "createDescription": "Crea en Polar un producto con un precio fijo de pago único. Las suscripciones, las claves de licencia y las imágenes se configuran en el panel de Polar.",
+    "editTitle": "Editar {product}",
+    "editDescription": "Guarda en Polar el nombre, la descripción y el estado. Los precios, las claves de licencia y las imágenes no cambian.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "price": "Precio",
+    "priceHint": "Pago único, en {currency}.",
+    "status": "Estado",
+    "statusLocked": "Este producto se vende en la página de precios con su propio pago, así que su estado no cambia.",
+    "cancel": "Cancelar",
+    "create": "Crear producto",
+    "save": "Guardar cambios",
+    "created": "{product} se ha creado en Polar",
+    "saved": "{product} se ha guardado en Polar",
+    "validations": {
+      "nameTooShort": "Usa al menos {min, number} caracteres.",
+      "descriptionRequired": "Describe el producto para los compradores.",
+      "priceTooLow": "Introduce un precio de al menos {min}."
+    }
+  },
+  "archive": {
+    "cancel": "Cancelar",
+    "archive": {
+      "title": "¿Archivar {product}?",
+      "body": "Nadie podrá comprarlo. Los pedidos, las suscripciones y las claves de licencia ya vendidos siguen como están, y puedes restaurarlo cuando quieras.",
+      "confirm": "Archivar",
+      "success": "{product} se ha archivado"
+    },
+    "restore": {
+      "title": "¿Restaurar {product}?",
+      "body": "Vuelve con el estado que tenía y se podrá comprar de nuevo si ese estado lo permite.",
+      "confirm": "Restaurar",
+      "success": "{product} se ha restaurado"
+    }
   }
 }

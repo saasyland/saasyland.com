@@ -1,11 +1,11 @@
-import { type JSX, useCallback, useMemo } from "react"
+import { type JSX, useCallback, useMemo, useState } from "react"
 
 import { type CellContext, createColumnHelper } from "@tanstack/react-table"
-import { ExternalLink } from "lucide-react"
+import { Archive, ArchiveRestore, ExternalLink, Pencil } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUSES } from "~/src/integrations/polar/polar.constants"
+import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_PRODUCT_STATUSES } from "~/src/integrations/polar/polar.constants"
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
@@ -16,8 +16,12 @@ import { POLAR_PRODUCT_COLUMN_SIZES, POLAR_PRODUCT_STATUS_BADGES } from "~/src/d
 import type { PolarCataloguePrice, PolarCatalogueProduct } from "~/src/lib/polar-catalogue"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
+import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
+import { ArchivePolarProductDialog } from "~/src/presentation/components/custom/admin/products/archive-polar-product-dialog"
+import { EditPolarProductDialog } from "~/src/presentation/components/custom/admin/products/polar-product-dialog"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 
 export type PolarProductRow = PolarCatalogueProduct & Pick<Order["productSales"], "revenue" | "sales">
 
@@ -78,6 +82,47 @@ const NameCell = ({ row }: CellContext<DataGridFeatures, PolarProductRow, string
     {row.original.description !== undefined && <span className="truncate text-spec text-muted-foreground">{row.original.description}</span>}
   </div>
 )
+
+export const PolarProductActions = ({ row }: { readonly row: PolarProductRow }): JSX.Element => {
+  const t = useTranslations("pages.admin.products.actions")
+  const [isEditing, setEditing] = useState(false)
+  const [isArchiving, setArchiving] = useState(false)
+  const isArchived = row.status === POLAR_PRODUCT_STATUS.ARCHIVED
+
+  return (
+    <div className="flex justify-end">
+      <RowMenu label={t("menu", { product: row.name })}>
+        <DropdownMenuItem
+          onAction={() => {
+            setEditing(true)
+          }}
+          textValue={t("edit")}
+        >
+          <Pencil aria-hidden />
+          {t("edit")}
+        </DropdownMenuItem>
+        {!row.statusLocked && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onAction={() => {
+                setArchiving(true)
+              }}
+              textValue={t(isArchived ? "restore" : "archive")}
+              variant={isArchived ? "default" : "destructive"}
+            >
+              {isArchived && <ArchiveRestore aria-hidden />}
+              {!isArchived && <Archive aria-hidden />}
+              {t(isArchived ? "restore" : "archive")}
+            </DropdownMenuItem>
+          </>
+        )}
+      </RowMenu>
+      <EditPolarProductDialog isOpen={isEditing} onOpenChange={setEditing} product={row} />
+      <ArchivePolarProductDialog isOpen={isArchiving} onOpenChange={setArchiving} product={row} />
+    </div>
+  )
+}
 
 const PricesCell = ({ row }: CellContext<DataGridFeatures, PolarProductRow, PolarProductRow["prices"]>): JSX.Element => {
   const t = useTranslations("pages.admin.products.table")

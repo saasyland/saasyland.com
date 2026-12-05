@@ -1,8 +1,8 @@
 ---
 title: "Products"
-description: "The admin's product list: every product of the Polar organisation, read from Polar, with its prices, licence key and status, and its sales and revenue from the copies of the orders."
+description: "The admin's products: every product of the Polar organisation, read from Polar and created, edited and archived through it, with its prices, licence key and status, and its sales and revenue from the copies of the orders."
 metaTitle: "Products: the admin's Polar product list"
-metaDescription: "The admin's product list, read from Polar: every product with its prices, licence key and status, and its sales and revenue from the copied orders."
+metaDescription: "The admin's products, read from Polar and changed through it: create, edit and archive them, with prices, licence keys, status, sales and revenue."
 ---
 
 This page describes saasyland.com's own billing. Billing in a generated project is `BILLING_GENERATION` in `src/data/marketing.ts`, <RepositoryFact name="billingGeneration" /> today.
@@ -38,6 +38,7 @@ When Polar refuses or fails the request, `getPolarProducts` logs the error and a
   emptyDescription={t("table.emptyDescription")}
   id={POLAR_PRODUCT_GRID_ID}
   label={t("title")}
+  rowActions={PolarProductActions}
   search={t("table.search")}
   selectable
 />
@@ -45,7 +46,17 @@ When Polar refuses or fails the request, `getPolarProducts` logs the error and a
 
 The columns are the product with its description, its prices with the billing period, the number of machines its licence key activates, its status, its sales, what buyers paid after refunds in each currency, and its Polar ID linked to its page in the Polar dashboard. The whole catalogue is in the browser, so the search by name, the status filter, the range of sales and the sorting by name, status and sales run there. The checkboxes select products to export as CSV.
 
-The list is read-only: products are created, edited and archived in the Polar dashboard, which each row links to.
+## Creating, editing and archiving
+
+The page changes products in Polar through three server functions in `src/lib/polar-catalogue.ts`, which validate their input with `polarProductZodSchemas` and need the `products:write` scope on `POLAR_ACCESS_TOKEN`:
+
+- `createPolarProduct` (`product: ["create"]`), behind **New product** in the page header, creates a product with its name, description and status, public, private or draft, and one fixed price in `DEFAULT_CURRENCY_CODE`, paid once. A price below Polar's minimum, `POLAR_MINIMUM_PRICE_AMOUNT` in minor units, is refused before it reaches Polar.
+- `updatePolarProduct` (`product: ["update"]`), behind **Edit** in each row's menu, saves the name, the description and the status.
+- `archivePolarProduct` (`product: ["delete"]`), behind **Archive** and **Restore** in the menu, archives a product after a confirmation, so that nobody can buy it any more, or restores it with the status it had. Polar keeps an archived product with its orders, subscriptions and licence keys.
+
+A name needs at least `POLAR_PRODUCT_NAME_MIN_LENGTH` characters and a description cannot be empty. The products the pricing page sells, those `hasOwnCheckout` in `src/modules/order/order.checkout.ts` recognises, keep their status: the form shows it without letting it change, their menu has no **Archive**, and the server functions answer `FORBIDDEN`. A product Polar no longer has answers `NOT_FOUND`. After each change the page refetches `polarProductsQuery`.
+
+Recurring prices, other currencies, benefits such as licence keys, and images are set in the Polar dashboard, which each row links to.
 
 ## The product table in D1
 

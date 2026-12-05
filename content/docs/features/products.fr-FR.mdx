@@ -1,8 +1,8 @@
 ---
 title: "Produits"
-description: "La liste des produits de l’administration : tous les produits de l’organisation Polar, lus depuis Polar, avec leurs prix, leur clé de licence et leur statut, ainsi que leurs ventes et leur chiffre d’affaires d’après les copies des commandes."
+description: "Les produits de l’administration : tous les produits de l’organisation Polar, lus depuis Polar et créés, modifiés et archivés par son intermédiaire, avec leurs prix, leur clé de licence et leur statut, ainsi que leurs ventes et leur chiffre d’affaires tirés des copies des commandes."
 metaTitle: "Produits : la liste Polar de l’administration"
-metaDescription: "La liste des produits de l’administration, lue depuis Polar : prix, clé de licence, statut, ventes et chiffre d’affaires de chaque produit."
+metaDescription: "Les produits de l’administration, lus depuis Polar : créez-les, modifiez-les, archivez-les, avec prix, clés de licence, statut et ventes."
 ---
 
 Cette page décrit la facturation de saasyland.com lui-même. Dans un projet généré, la facturation dépend de `BILLING_GENERATION` dans `src/data/marketing.ts`, qui vaut aujourd’hui <RepositoryFact name="billingGeneration" />.
@@ -38,6 +38,7 @@ Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’err
   emptyDescription={t("table.emptyDescription")}
   id={POLAR_PRODUCT_GRID_ID}
   label={t("title")}
+  rowActions={PolarProductActions}
   search={t("table.search")}
   selectable
 />
@@ -45,7 +46,17 @@ Quand Polar refuse la requête ou échoue, `getPolarProducts` journalise l’err
 
 Les colonnes sont le produit avec sa description, ses prix avec la période de facturation, le nombre de machines qu’active sa clé de licence, son statut, ses ventes, ce que les acheteurs ont payé après remboursements dans chaque devise, et son identifiant Polar, qui renvoie vers sa page dans le tableau de bord de Polar. Tout le catalogue est dans le navigateur, si bien que la recherche par nom, le filtre de statut, la plage de ventes et le tri par nom, statut et ventes s’y exécutent. Les cases à cocher sélectionnent des produits à exporter en CSV.
 
-La liste est en lecture seule : les produits se créent, se modifient et s’archivent dans le tableau de bord de Polar, vers lequel renvoie chaque ligne.
+## Créer, modifier et archiver
+
+La page modifie les produits dans Polar avec trois fonctions serveur de `src/lib/polar-catalogue.ts`, qui valident leur entrée avec `polarProductZodSchemas` et ont besoin du scope `products:write` sur `POLAR_ACCESS_TOKEN` :
+
+- `createPolarProduct` (`product: ["create"]`), derrière **Nouveau produit** dans l’en-tête de la page, crée un produit avec son nom, sa description et son statut (public, privé ou brouillon) et un prix fixe en `DEFAULT_CURRENCY_CODE`, payé une seule fois. Un prix inférieur au minimum de Polar, `POLAR_MINIMUM_PRICE_AMOUNT` en unités mineures, est refusé avant d’atteindre Polar.
+- `updatePolarProduct` (`product: ["update"]`), derrière **Modifier** dans le menu de chaque ligne, enregistre le nom, la description et le statut.
+- `archivePolarProduct` (`product: ["delete"]`), derrière **Archiver** et **Restaurer** dans le menu, archive un produit après une confirmation, pour que plus personne ne puisse l’acheter, ou le restaure avec le statut qu’il avait. Polar conserve le produit archivé avec ses commandes, ses abonnements et ses clés de licence.
+
+Un nom compte au moins `POLAR_PRODUCT_NAME_MIN_LENGTH` caractères et une description ne peut pas être vide. Les produits que vend la page des tarifs, ceux que reconnaît `hasOwnCheckout` dans `src/modules/order/order.checkout.ts`, gardent leur statut : le formulaire l’affiche sans permettre de le changer, leur menu n’a pas d’**Archiver**, et les fonctions serveur répondent `FORBIDDEN`. Un produit que Polar n’a plus répond `NOT_FOUND`. Après chaque modification, la page recharge `polarProductsQuery`.
+
+Les prix récurrents, les autres devises, les avantages comme les clés de licence et les images se configurent dans le tableau de bord de Polar, vers lequel renvoie chaque ligne.
 
 ## La table des produits dans D1
 

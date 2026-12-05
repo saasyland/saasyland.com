@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Prodotti",
-    "description": "Tutti i prodotti dell’organizzazione Polar, con prezzi, chiave di licenza, vendite e quanto hanno pagato gli acquirenti."
+    "description": "Crea, modifica e archivia i prodotti dell’organizzazione Polar, con prezzi, chiavi di licenza, vendite e quanto hanno pagato gli acquirenti."
   },
   "title": "Prodotti",
-  "description": "Tutti i prodotti dell’organizzazione Polar, letti da Polar. Le vendite contano gli ordini pagati, compresi quelli rimborsati; gli importi sono quanto hanno pagato gli acquirenti al netto dei rimborsi, nella valuta di ciascun ordine.",
+  "description": "Tutti i prodotti dell’organizzazione Polar, letti da Polar; ciò che crei, modifichi o archivi qui viene salvato in Polar. Le vendite contano gli ordini pagati, compresi quelli rimborsati; gli importi sono quanto hanno pagato gli acquirenti al netto dei rimborsi, nella valuta di ciascun ordine.",
+  "actions": {
+    "new": "Nuovo prodotto",
+    "menu": "Azioni per {product}",
+    "edit": "Modifica",
+    "archive": "Archivia",
+    "restore": "Ripristina"
+  },
   "unavailable": {
     "title": "Polar non ha inviato i prodotti",
     "description": "L’elenco compare appena Polar risponde. Se resta vuoto, controlla che POLAR_ACCESS_TOKEN abbia lo scope products:read."
@@ -46,6 +53,43 @@
     "openInPolar": "Apri {product} su Polar",
     "search": "Cerca per nome",
     "empty": "L’organizzazione Polar non ha ancora prodotti",
-    "emptyDescription": "Crea un prodotto nella dashboard di Polar e comparirà qui."
+    "emptyDescription": "Crea un prodotto con il pulsante qui sopra o nella dashboard di Polar e comparirà qui."
+  },
+  "form": {
+    "createTitle": "Nuovo prodotto",
+    "createDescription": "Crea in Polar un prodotto con un prezzo fisso, pagato una sola volta. Abbonamenti, chiavi di licenza e immagini si configurano nella dashboard di Polar.",
+    "editTitle": "Modifica {product}",
+    "editDescription": "Salva in Polar nome, descrizione e stato. Prezzi, chiavi di licenza e immagini restano invariati.",
+    "name": "Nome",
+    "description": "Descrizione",
+    "price": "Prezzo",
+    "priceHint": "Pagato una sola volta, in {currency}.",
+    "status": "Stato",
+    "statusLocked": "Questo prodotto si vende nella pagina dei prezzi con un pagamento proprio, quindi il suo stato resta invariato.",
+    "cancel": "Annulla",
+    "create": "Crea prodotto",
+    "save": "Salva le modifiche",
+    "created": "{product} è stato creato in Polar",
+    "saved": "{product} è stato salvato in Polar",
+    "validations": {
+      "nameTooShort": "Usa almeno {min, number} caratteri.",
+      "descriptionRequired": "Descrivi il prodotto per gli acquirenti.",
+      "priceTooLow": "Inserisci un prezzo di almeno {min}."
+    }
+  },
+  "archive": {
+    "cancel": "Annulla",
+    "archive": {
+      "title": "Archiviare {product}?",
+      "body": "Nessuno potrà più acquistarlo. Ordini, abbonamenti e chiavi di licenza già venduti restano come sono, e puoi ripristinarlo in qualsiasi momento.",
+      "confirm": "Archivia",
+      "success": "{product} è stato archiviato"
+    },
+    "restore": {
+      "title": "Ripristinare {product}?",
+      "body": "Torna con lo stato che aveva prima e si può acquistare di nuovo se quello stato lo consente.",
+      "confirm": "Ripristina",
+      "success": "{product} è stato ripristinato"
+    }
   }
 }

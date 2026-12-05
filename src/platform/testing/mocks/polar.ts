@@ -25,7 +25,9 @@ import {
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
+  POLAR_PRODUCT_NAME_MIN_LENGTH,
   POLAR_PRODUCT_SORTING,
+  POLAR_PRODUCT_VISIBILITY,
   POLAR_SCOPE,
   type PolarScope,
   polarCheckoutOrigin,
@@ -52,6 +54,7 @@ export const POLAR_API = {
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
   ORDER: "/v1/orders/:id",
   ORDER_INVOICE: "/v1/orders/:id/invoice",
+  PRODUCT: "/v1/products/:id",
   PRODUCTS: "/v1/products/",
 } as const
 
@@ -390,6 +393,22 @@ const productsQuerySchema = zod.strictObject({
   sorting: zod.literal(POLAR_PRODUCT_SORTING.NAME),
 })
 
+const productNameSchema = zod.string().min(POLAR_PRODUCT_NAME_MIN_LENGTH)
+
+const productCreateSchema = zod.strictObject({
+  description: zod.string().nullable().optional(),
+  name: productNameSchema,
+  prices: zod.tuple([adHocPriceSchema]),
+  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).optional(),
+} satisfies RequestSchema<models.ProductCreateOneTime>)
+
+const productUpdateSchema = zod.strictObject({
+  description: zod.string().nullable().optional(),
+  is_archived: zod.boolean().nullable().optional(),
+  name: productNameSchema.nullable().optional(),
+  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
+} satisfies RequestSchema<models.ProductUpdate>)
+
 const customerSessionCreateSchema = zod.strictObject({
   external_customer_id: zod.string().min(1),
   return_url: zod.url().nullable().optional(),
@@ -592,6 +611,52 @@ const listProducts = (request: Request) => {
   } satisfies models.ListResourceProduct)
 }
 
+const productReply = (status: number, product: PolarProduct): Reply => {
+  const benefit = licenseKeyBenefits.get(product.id)
+  return respond(status, polarProduct(env.POLAR_ORGANIZATION_ID, product, benefit === undefined ? [] : [benefit]))
+}
+
+const createProduct = async (request: Request) => {
+  const body = productCreateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const { description, name, prices, visibility } = body.data
+  const [price] = prices
+  const product: PolarProduct = {
+    ...(description !== undefined && description !== null && { description }),
+    id: crypto.randomUUID(),
+    name,
+    price: { amount: price.price_amount, currency: price.price_currency },
+    recurringInterval: null,
+    ...(visibility !== undefined && { visibility }),
+  }
+  products.set(product.id, product)
+  return productReply(HTTP_STATUS.CREATED, product)
+}
+
+const updateProduct = async (request: Request, match: URLPatternResult) => {
+  const productId = resourceId(match)
+  const body = productUpdateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const product = products.get(productId)
+  if (product === undefined) {
+    return notFound()
+  }
+  const { description, is_archived: isArchived, name, visibility } = body.data
+  const updated: PolarProduct = {
+    ...product,
+    ...(description !== undefined && description !== null && { description }),
+    ...(isArchived !== undefined && isArchived !== null && { isArchived }),
+    ...(name !== undefined && name !== null && { name }),
+    ...(visibility !== undefined && visibility !== null && { visibility }),
+  }
+  products.set(productId, updated)
+  return productReply(HTTP_STATUS.OK, updated)
+}
+
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
 const readInvoice = (_request: Request, match: URLPatternResult): Response => {
@@ -660,6 +725,8 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: listProducts, scope: POLAR_SCOPE.PRODUCTS },
+  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
+  { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
 ]
 
 const isCutOff = (request: Request): boolean => {

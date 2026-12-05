@@ -7,7 +7,12 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
-import { POLAR_PRICE_TYPE, POLAR_PRODUCT_STATUS, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_PRICE_TYPE,
+  POLAR_PRODUCT_STATUS,
+  POLAR_PRODUCT_VISIBILITY,
+  POLAR_RECURRING_INTERVAL,
+} from "~/src/integrations/polar/polar.constants"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 
 import { POLAR_READ } from "~/src/modules/order/order.constants"
@@ -46,6 +51,7 @@ const PLAN = {
     ],
     recurrence: { count: 1, interval: POLAR_RECURRING_INTERVAL.MONTH },
     status: POLAR_PRODUCT_STATUS.PRIVATE,
+    visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
   }),
   description: undefined,
 }
@@ -58,6 +64,7 @@ const TIP = adminPolarProduct({
   polarUrl: "https://sandbox.polar.sh/dashboard/saasyland/products/prod_tip",
   prices: [{ amountType: POLAR_PRICE_TYPE.CUSTOM, id: "price_tip", money: { amount: 5, currency: "USD" } }],
   status: POLAR_PRODUCT_STATUS.DRAFT,
+  visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
 })
 
 const SEATS = adminPolarProduct({
@@ -172,6 +179,7 @@ describe("admin products", () => {
       headers.sales,
       headers.revenue,
       headers.polar,
+      gridMessages.actions.header,
     ])
     expect(screen.getByRole("table", { name: productsMessages.title })).toBeVisible()
   })

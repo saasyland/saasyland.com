@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Painel administrativo.",
-        "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. {billing, select, available {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações e, com cobrança, também Produtos, Pedidos e Clientes.} other {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações.}} Reembolsos, modelos de preço, a edição do blog e o editor da página inicial estão a caminho."
+        "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. {billing, select, available {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações e, com cobrança, também Produtos, Pedidos e Clientes.} other {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações.}} Reembolsos, modelos de preço e o editor da página inicial estão a caminho."
       },
       "ui": {
         "label": "Interface.",
@@ -117,7 +117,7 @@
       },
       "content": {
         "label": "Conteúdo.",
-        "body": "Um blog MDX e um site de documentação com Fumadocs, mantidos no Git, indexados e localizados como o restante do aplicativo. A edição pelo painel administrativo está a caminho."
+        "body": "Um blog MDX e um site de documentação com Fumadocs, mantidos no Git, indexados e localizados como o restante do aplicativo. Os posts do blog são escritos no editor visual do painel administrativo, que abre um pull request; a edição da documentação está a caminho."
       },
       "tests": {
         "label": "Testes.",

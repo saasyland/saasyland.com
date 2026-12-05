@@ -22,6 +22,148 @@
     "view": "Voir sur le site",
     "copyLink": "Copier le lien",
     "copied": "Lien copié",
-    "copyFailed": "Impossible de copier le lien"
+    "copyFailed": "Impossible de copier le lien",
+    "edit": "Modifier"
+  },
+  "newPost": {
+    "open": "Nouvel article",
+    "title": "Nouvel article",
+    "description": "L’adresse de l’article sur le site, en minuscules, chiffres et tirets. Elle est la même dans toutes les langues.",
+    "slug": "Adresse",
+    "create": "Écrire l’article",
+    "cancel": "Annuler"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Nouvel article",
+    "save": "Enregistrer le brouillon",
+    "publish": "Publier",
+    "saved": "Brouillon enregistré sur sa branche",
+    "unchanged": "Rien n’a changé depuis le dernier enregistrement",
+    "conflict": "Le brouillon a changé ailleurs depuis le chargement de cette page. Rechargez la page pour modifier la dernière version.",
+    "invalid": "Ces langues ne forment pas encore un article valide : {languages}. Vérifiez les détails et corrigez l’article dans la vue source.",
+    "incomplete": "Chaque langue doit avoir un fichier enregistré avant la publication de l’article. Manquent : {languages}.",
+    "published": "La pull request n°{number} est ouverte",
+    "unconfigured": {
+      "title": "La GitHub App n’est pas configurée",
+      "description": "L’éditeur commite les articles dans Git au moyen d’une GitHub App. Ajoutez les secrets de l’app au Worker, puis rechargez cette page.",
+      "docs": "Lire le guide de configuration"
+    },
+    "content": "Contenu",
+    "details": "Détails",
+    "fields": {
+      "title": "Titre",
+      "description": "Description",
+      "excerpt": "Extrait",
+      "body": "Article",
+      "metaTitle": "Titre pour les moteurs de recherche",
+      "metaDescription": "Description pour les moteurs de recherche",
+      "date": "Première publication",
+      "revision": "Cette modification touche aux faits ou au fond",
+      "revisionHint": "Met la date de mise à jour à aujourd’hui dans toutes les langues.",
+      "tags": "Thèmes",
+      "image": "Image de couverture",
+      "imageAlt": "Description de la couverture",
+      "source": "En {language} :"
+    },
+    "validation": {
+      "titleRequired": "Saisissez un titre.",
+      "dateInvalid": "Saisissez la date sous la forme année, mois et jour séparés par des tirets.",
+      "imageInvalid": "Saisissez un chemin de ce site qui commence par /, ou laissez le champ vide.",
+      "slugInvalid": "Utilisez des minuscules, des chiffres et des tirets simples.",
+      "tooLong": "Ce texte est trop long.",
+      "slugTooLong": "Cette adresse est trop longue."
+    },
+    "status": {
+      "title": "Publication",
+      "draft": "Brouillon",
+      "draftSaved": "Enregistré sur sa branche",
+      "draftNone": "Pas encore enregistré",
+      "openBranch": "Ouvrir la branche sur GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "La n°{number} est ouverte",
+      "pullRequestClosed": "La n°{number} a été fermée sans fusion",
+      "pullRequestNone": "S’ouvre à la publication",
+      "openPullRequest": "Ouvrir la pull request sur GitHub",
+      "checks": "Vérifications",
+      "checksPending": "{pending, plural, one {# vérification en cours} other {# vérifications en cours}}",
+      "checksPassed": "{passed, plural, one {# vérification réussie} other {Les # vérifications réussies}}",
+      "checksFailed": "{failed, plural, one {# vérification en échec} other {# vérifications en échec}}",
+      "merge": "Fusion",
+      "merged": "Fusionnée dans main ; l’article est en ligne après le déploiement en production",
+      "notMerged": "Attend les vérifications et une fusion par la file",
+      "loading": "Lecture de la pull request sur GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Article"
+      },
+      "toolbar": {
+        "undo": "Annuler {shortcut}",
+        "redo": "Rétablir {shortcut}",
+        "bold": "Gras",
+        "removeBold": "Retirer le gras",
+        "italic": "Italique",
+        "removeItalic": "Retirer l’italique",
+        "bulletedList": "Liste à puces",
+        "numberedList": "Liste numérotée",
+        "link": "Créer un lien",
+        "richText": "Texte mis en forme",
+        "source": "Source",
+        "diffMode": "Modifications",
+        "toggleGroup": "Affichage",
+        "blockTypeSelect": {
+          "placeholder": "Type de bloc",
+          "selectBlockTypeTooltip": "Choisir le type de bloc"
+        },
+        "blockTypes": {
+          "paragraph": "Paragraphe",
+          "quote": "Citation",
+          "heading": "Titre {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Choisissez ou collez une URL",
+        "text": "Texte du lien",
+        "textTooltip": "Le texte affiché pour le lien",
+        "title": "Titre du lien",
+        "titleTooltip": "Le titre affiché quand le pointeur reste sur le lien",
+        "saveTooltip": "Appliquer l’URL",
+        "cancelTooltip": "Annuler la modification"
+      },
+      "dialogControls": {
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "linkPreview": {
+        "edit": "Modifier le lien",
+        "remove": "Retirer le lien",
+        "copyToClipboard": "Copier le lien",
+        "copied": "Copié"
+      },
+      "codeBlock": {
+        "selectLanguage": "Choisir le langage du bloc de code",
+        "inlineLanguage": "Langage"
+      },
+      "codeblock": {
+        "delete": "Supprimer le bloc de code"
+      },
+      "table": {
+        "deleteTable": "Supprimer le tableau",
+        "columnMenu": "Menu de colonne",
+        "textAlignment": "Alignement du texte",
+        "alignLeft": "Aligner à gauche",
+        "alignCenter": "Centrer",
+        "alignRight": "Aligner à droite",
+        "insertColumnLeft": "Insérer une colonne à gauche",
+        "insertColumnRight": "Insérer une colonne à droite",
+        "deleteColumn": "Supprimer la colonne",
+        "rowMenu": "Menu de ligne",
+        "insertRowAbove": "Insérer une ligne au-dessus",
+        "insertRowBelow": "Insérer une ligne en dessous",
+        "deleteRow": "Supprimer la ligne"
+      }
+    }
   }
 }

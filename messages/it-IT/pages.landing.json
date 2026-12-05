@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Console di amministrazione.",
-        "body": "{adminSections, number} sezioni su questo sito: {sections}. Prodotti elenca il catalogo letto da Polar con le vendite di ogni prodotto, e le altre usano i dati del sito stesso. {billing, select, available {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni e, con la fatturazione, anche prodotti, ordini e clienti.} other {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni.}} Rimborsi, modelli di prezzo, la modifica del blog e l’editor della landing page sono in arrivo."
+        "body": "{adminSections, number} sezioni su questo sito: {sections}. Prodotti elenca il catalogo letto da Polar con le vendite di ogni prodotto, e le altre usano i dati del sito stesso. {billing, select, available {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni e, con la fatturazione, anche prodotti, ordini e clienti.} other {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni.}} Rimborsi, modelli di prezzo e l’editor della landing page sono in arrivo."
       },
       "ui": {
         "label": "Interfaccia.",
@@ -117,7 +117,7 @@
       },
       "content": {
         "label": "Contenuto.",
-        "body": "Un blog MDX e un sito di documentazione con Fumadocs, conservati in Git, indicizzati e localizzati come il resto dell’app. La loro modifica dalla console di amministrazione è in arrivo."
+        "body": "Un blog MDX e un sito di documentazione con Fumadocs, conservati in Git, indicizzati e localizzati come il resto dell’app. Gli articoli del blog si scrivono nell’editor visuale della console di amministrazione, che apre una pull request; la modifica della documentazione è in arrivo."
       },
       "tests": {
         "label": "Test.",

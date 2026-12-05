@@ -22,6 +22,148 @@
     "view": "Ver no site",
     "copyLink": "Copiar link",
     "copied": "Link copiado",
-    "copyFailed": "Não foi possível copiar o link"
+    "copyFailed": "Não foi possível copiar o link",
+    "edit": "Editar"
+  },
+  "newPost": {
+    "open": "Novo post",
+    "title": "Novo post",
+    "description": "O endereço do post no site, com letras minúsculas, algarismos e hifens. Ele é o mesmo em todos os idiomas.",
+    "slug": "Endereço",
+    "create": "Escrever o post",
+    "cancel": "Cancelar"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Novo post",
+    "save": "Salvar rascunho",
+    "publish": "Publicar",
+    "saved": "Rascunho salvo no branch dele",
+    "unchanged": "Nada mudou desde o último salvamento",
+    "conflict": "O rascunho mudou em outro lugar depois que esta página foi carregada. Recarregue a página para editar a versão mais recente.",
+    "invalid": "Estes idiomas ainda não formam um post válido: {languages}. Confira os detalhes e corrija o post na visualização de código.",
+    "incomplete": "Cada idioma precisa de um arquivo salvo antes de o post ser publicado. Faltam: {languages}.",
+    "published": "O pull request #{number} está aberto",
+    "unconfigured": {
+      "title": "O GitHub App não está configurado",
+      "description": "O editor faz commit dos posts no Git por meio de um GitHub App. Adicione os secrets do app ao Worker e recarregue esta página.",
+      "docs": "Ler o guia de configuração"
+    },
+    "content": "Conteúdo",
+    "details": "Detalhes",
+    "fields": {
+      "title": "Título",
+      "description": "Descrição",
+      "excerpt": "Resumo",
+      "body": "Post",
+      "metaTitle": "Título para buscadores",
+      "metaDescription": "Descrição para buscadores",
+      "date": "Primeira publicação",
+      "revision": "Esta edição muda fatos ou o conteúdo",
+      "revisionHint": "Define a data de atualização como hoje em todos os idiomas.",
+      "tags": "Temas",
+      "image": "Imagem de capa",
+      "imageAlt": "Descrição da capa",
+      "source": "Em {language}:"
+    },
+    "validation": {
+      "titleRequired": "Digite um título.",
+      "dateInvalid": "Digite a data como ano, mês e dia separados por hifens.",
+      "imageInvalid": "Digite um caminho deste site que comece com / ou deixe o campo vazio.",
+      "slugInvalid": "Use letras minúsculas, algarismos e hifens simples.",
+      "tooLong": "Este texto é longo demais.",
+      "slugTooLong": "Este endereço é longo demais."
+    },
+    "status": {
+      "title": "Publicação",
+      "draft": "Rascunho",
+      "draftSaved": "Salvo no branch dele",
+      "draftNone": "Ainda não salvo",
+      "openBranch": "Abrir o branch no GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "O #{number} está aberto",
+      "pullRequestClosed": "O #{number} foi fechado sem merge",
+      "pullRequestNone": "Abre quando você publicar",
+      "openPullRequest": "Abrir o pull request no GitHub",
+      "checks": "Verificações",
+      "checksPending": "{pending, plural, one {# verificação em andamento} other {# verificações em andamento}}",
+      "checksPassed": "{passed, plural, one {# verificação aprovada} other {Todas as # verificações aprovadas}}",
+      "checksFailed": "{failed, plural, one {# verificação falhou} other {# verificações falharam}}",
+      "merge": "Merge",
+      "merged": "Merge feito na main; o post fica no ar depois do deploy em produção",
+      "notMerged": "Aguarda as verificações e um merge pela fila",
+      "loading": "Lendo o pull request no GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Post"
+      },
+      "toolbar": {
+        "undo": "Desfazer {shortcut}",
+        "redo": "Refazer {shortcut}",
+        "bold": "Negrito",
+        "removeBold": "Remover negrito",
+        "italic": "Itálico",
+        "removeItalic": "Remover itálico",
+        "bulletedList": "Lista com marcadores",
+        "numberedList": "Lista numerada",
+        "link": "Criar link",
+        "richText": "Texto formatado",
+        "source": "Código",
+        "diffMode": "Alterações",
+        "toggleGroup": "Visualização",
+        "blockTypeSelect": {
+          "placeholder": "Tipo de bloco",
+          "selectBlockTypeTooltip": "Escolher o tipo de bloco"
+        },
+        "blockTypes": {
+          "paragraph": "Parágrafo",
+          "quote": "Citação",
+          "heading": "Título {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Escolha ou cole uma URL",
+        "text": "Texto do link",
+        "textTooltip": "O texto exibido para o link",
+        "title": "Título do link",
+        "titleTooltip": "O título exibido quando o ponteiro fica sobre o link",
+        "saveTooltip": "Aplicar a URL",
+        "cancelTooltip": "Descartar a alteração"
+      },
+      "dialogControls": {
+        "save": "Salvar",
+        "cancel": "Cancelar"
+      },
+      "linkPreview": {
+        "edit": "Editar o link",
+        "remove": "Remover o link",
+        "copyToClipboard": "Copiar o link",
+        "copied": "Copiado"
+      },
+      "codeBlock": {
+        "selectLanguage": "Escolher a linguagem do bloco de código",
+        "inlineLanguage": "Linguagem"
+      },
+      "codeblock": {
+        "delete": "Excluir o bloco de código"
+      },
+      "table": {
+        "deleteTable": "Excluir a tabela",
+        "columnMenu": "Menu da coluna",
+        "textAlignment": "Alinhamento do texto",
+        "alignLeft": "Alinhar à esquerda",
+        "alignCenter": "Centralizar",
+        "alignRight": "Alinhar à direita",
+        "insertColumnLeft": "Inserir uma coluna à esquerda",
+        "insertColumnRight": "Inserir uma coluna à direita",
+        "deleteColumn": "Excluir a coluna",
+        "rowMenu": "Menu da linha",
+        "insertRowAbove": "Inserir uma linha acima",
+        "insertRowBelow": "Inserir uma linha abaixo",
+        "deleteRow": "Excluir a linha"
+      }
+    }
   }
 }

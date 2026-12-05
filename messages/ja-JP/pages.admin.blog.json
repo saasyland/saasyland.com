@@ -22,6 +22,148 @@
     "view": "サイトで表示",
     "copyLink": "リンクをコピー",
     "copied": "リンクをコピーしました",
-    "copyFailed": "リンクをコピーできませんでした"
+    "copyFailed": "リンクをコピーできませんでした",
+    "edit": "編集"
+  },
+  "newPost": {
+    "open": "新しい記事",
+    "title": "新しい記事",
+    "description": "サイト上の記事のアドレスです。小文字、数字、ハイフンで書き、すべての言語で共通です。",
+    "slug": "アドレス",
+    "create": "記事を書く",
+    "cancel": "キャンセル"
+  },
+  "editor": {
+    "back": "ブログ",
+    "newTitle": "新しい記事",
+    "save": "下書きを保存",
+    "publish": "公開",
+    "saved": "下書きをブランチに保存しました",
+    "unchanged": "前回の保存から変更はありません",
+    "conflict": "このページを読み込んだ後に、下書きが別の場所で変更されました。最新の版を編集するには、ページを再読み込みしてください。",
+    "invalid": "次の言語はまだ有効な記事になっていません：{languages}。詳細を確認し、ソース表示で記事を修正してください。",
+    "incomplete": "記事を公開する前に、すべての言語のファイルを保存する必要があります。未保存：{languages}。",
+    "published": "プルリクエスト #{number} を作成しました",
+    "unconfigured": {
+      "title": "GitHub App が設定されていません",
+      "description": "エディターは GitHub App を通じて記事を Git にコミットします。アプリのシークレットを Worker に追加してから、このページを再読み込みしてください。",
+      "docs": "セットアップガイドを読む"
+    },
+    "content": "内容",
+    "details": "詳細",
+    "fields": {
+      "title": "タイトル",
+      "description": "説明",
+      "excerpt": "抜粋",
+      "body": "本文",
+      "metaTitle": "検索用タイトル",
+      "metaDescription": "検索用の説明",
+      "date": "初回公開日",
+      "revision": "この編集で事実や内容が変わる",
+      "revisionHint": "すべての言語で更新日を今日に設定します。",
+      "tags": "トピック",
+      "image": "カバー画像",
+      "imageAlt": "カバー画像の説明",
+      "source": "{language}："
+    },
+    "validation": {
+      "titleRequired": "タイトルを入力してください。",
+      "dateInvalid": "日付は年、月、日をハイフンでつないで入力してください。",
+      "imageInvalid": "/ で始まるこのサイトのパスを入力するか、空欄のままにしてください。",
+      "slugInvalid": "小文字、数字、単独のハイフンを使ってください。",
+      "tooLong": "このテキストは長すぎます。",
+      "slugTooLong": "このアドレスは長すぎます。"
+    },
+    "status": {
+      "title": "公開",
+      "draft": "下書き",
+      "draftSaved": "ブランチに保存済み",
+      "draftNone": "まだ保存されていません",
+      "openBranch": "GitHub でブランチを開く",
+      "pullRequest": "プルリクエスト",
+      "pullRequestOpen": "#{number} がオープン中",
+      "pullRequestClosed": "#{number} はマージされずにクローズされました",
+      "pullRequestNone": "公開すると作成されます",
+      "openPullRequest": "GitHub でプルリクエストを開く",
+      "checks": "チェック",
+      "checksPending": "{pending, plural, other {# 件のチェックを実行中}}",
+      "checksPassed": "{passed, plural, other {# 件のチェックに合格}}",
+      "checksFailed": "{failed, plural, other {# 件のチェックが失敗}}",
+      "merge": "マージ",
+      "merged": "main にマージ済み。本番デプロイ後に記事が公開されます",
+      "notMerged": "チェックとキュー経由のマージを待っています",
+      "loading": "GitHub からプルリクエストを読み込んでいます"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "本文"
+      },
+      "toolbar": {
+        "undo": "元に戻す {shortcut}",
+        "redo": "やり直す {shortcut}",
+        "bold": "太字",
+        "removeBold": "太字を解除",
+        "italic": "斜体",
+        "removeItalic": "斜体を解除",
+        "bulletedList": "箇条書き",
+        "numberedList": "番号付きリスト",
+        "link": "リンクを作成",
+        "richText": "リッチテキスト",
+        "source": "ソース",
+        "diffMode": "変更点",
+        "toggleGroup": "表示",
+        "blockTypeSelect": {
+          "placeholder": "ブロックの種類",
+          "selectBlockTypeTooltip": "ブロックの種類を選択"
+        },
+        "blockTypes": {
+          "paragraph": "段落",
+          "quote": "引用",
+          "heading": "見出し {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "URL を選択または貼り付け",
+        "text": "リンクテキスト",
+        "textTooltip": "リンクとして表示するテキスト",
+        "title": "リンクのタイトル",
+        "titleTooltip": "ポインターをリンクに重ねたときに表示されるタイトル",
+        "saveTooltip": "URL を設定",
+        "cancelTooltip": "変更を取り消す"
+      },
+      "dialogControls": {
+        "save": "保存",
+        "cancel": "キャンセル"
+      },
+      "linkPreview": {
+        "edit": "リンクを編集",
+        "remove": "リンクを削除",
+        "copyToClipboard": "リンクをコピー",
+        "copied": "コピーしました"
+      },
+      "codeBlock": {
+        "selectLanguage": "コードブロックの言語を選択",
+        "inlineLanguage": "言語"
+      },
+      "codeblock": {
+        "delete": "コードブロックを削除"
+      },
+      "table": {
+        "deleteTable": "表を削除",
+        "columnMenu": "列のメニュー",
+        "textAlignment": "テキストの配置",
+        "alignLeft": "左揃え",
+        "alignCenter": "中央揃え",
+        "alignRight": "右揃え",
+        "insertColumnLeft": "左に列を挿入",
+        "insertColumnRight": "右に列を挿入",
+        "deleteColumn": "列を削除",
+        "rowMenu": "行のメニュー",
+        "insertRowAbove": "上に行を挿入",
+        "insertRowBelow": "下に行を挿入",
+        "deleteRow": "行を削除"
+      }
+    }
   }
 }

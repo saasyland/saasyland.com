@@ -46,6 +46,7 @@ import { Route as SiteMarketingWithdrawalRouteImport } from './routes/_site._mar
 import { Route as SiteDocsIndexRouteImport } from './routes/_site.docs.index'
 import { Route as SiteDocsSplatRouteImport } from './routes/_site.docs.$'
 import { Route as AdminBlogIndexRouteImport } from './routes/admin.blog.index'
+import { Route as AdminBlogSlugRouteImport } from './routes/admin.blog.$slug'
 import { Route as AdminCoursesIndexRouteImport } from './routes/admin.courses.index'
 import { Route as AdminCoursesCourseIdRouteImport } from './routes/admin.courses.$courseId'
 import { Route as AdminCoursesCreateRouteImport } from './routes/admin.courses.create'
@@ -262,6 +263,11 @@ const AdminBlogIndexRoute = AdminBlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBlogSlugRoute = AdminBlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -468,6 +474,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof SiteMarketingTermsRoute
   '/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/docs/$': typeof SiteDocsSplatRoute
+  '/admin/blog/$slug': typeof AdminBlogSlugRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/create': typeof AdminCoursesCreateRoute
   '/admin/newsletter/issues': typeof AdminNewsletterIssuesRoute
@@ -529,6 +536,7 @@ export interface FileRoutesByTo {
   '/terms': typeof SiteMarketingTermsRoute
   '/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/docs/$': typeof SiteDocsSplatRoute
+  '/admin/blog/$slug': typeof AdminBlogSlugRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/create': typeof AdminCoursesCreateRoute
   '/admin/newsletter/issues': typeof AdminNewsletterIssuesRoute
@@ -600,6 +608,7 @@ export interface FileRoutesById {
   '/_site/_marketing/terms': typeof SiteMarketingTermsRoute
   '/_site/_marketing/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/_site/docs/$': typeof SiteDocsSplatRoute
+  '/admin/blog/$slug': typeof AdminBlogSlugRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/create': typeof AdminCoursesCreateRoute
   '/admin/newsletter/issues': typeof AdminNewsletterIssuesRoute
@@ -672,6 +681,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/withdrawal'
     | '/docs/$'
+    | '/admin/blog/$slug'
     | '/admin/courses/$courseId'
     | '/admin/courses/create'
     | '/admin/newsletter/issues'
@@ -733,6 +743,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/withdrawal'
     | '/docs/$'
+    | '/admin/blog/$slug'
     | '/admin/courses/$courseId'
     | '/admin/courses/create'
     | '/admin/newsletter/issues'
@@ -803,6 +814,7 @@ export interface FileRouteTypes {
     | '/_site/_marketing/terms'
     | '/_site/_marketing/withdrawal'
     | '/_site/docs/$'
+    | '/admin/blog/$slug'
     | '/admin/courses/$courseId'
     | '/admin/courses/create'
     | '/admin/newsletter/issues'
@@ -1110,6 +1122,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/admin/blog/'
       preLoaderRoute: typeof AdminBlogIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/blog/$slug': {
+      id: '/admin/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/admin/blog/$slug'
+      preLoaderRoute: typeof AdminBlogSlugRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/courses/': {
@@ -1493,6 +1512,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminBlogSlugRoute: typeof AdminBlogSlugRoute
   AdminNewsletterComposeRoute: typeof AdminNewsletterComposeRoute
   AdminOrdersOrderIdRoute: typeof AdminOrdersOrderIdRoute
   AdminBlogIndexRoute: typeof AdminBlogIndexRoute
@@ -1507,6 +1527,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
+  AdminBlogSlugRoute: AdminBlogSlugRoute,
   AdminNewsletterComposeRoute: AdminNewsletterComposeRoute,
   AdminOrdersOrderIdRoute: AdminOrdersOrderIdRoute,
   AdminBlogIndexRoute: AdminBlogIndexRoute,

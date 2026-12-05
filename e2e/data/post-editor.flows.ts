@@ -16,8 +16,15 @@ export const POST_EDITOR_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_BLOG,
     id: "admin-blog-write",
-    outcome: "The admin writes and publishes a post, and it appears on /blog",
-    reason: "There is no post editor; posts are MDX files in content/blog.",
-    status: FLOW_STATUS.TO_BUILD,
+    outcome:
+      "The admin writes a new post in every language in the editor, saves the draft on the post's own branch and publishes it as a pull request with its changelog entry in every language, through the GitHub App",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-blog-editor.spec.ts",
+        title:
+          "the admin writes a new post in every language, saves it as a draft on its branch and publishes it as a pull request with its changelog entry",
+      },
+    ],
   },
 ] as const satisfies readonly Flow[]

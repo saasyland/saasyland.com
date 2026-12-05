@@ -1,0 +1,62 @@
+---
+title: "GitHub App"
+description: "La GitHub App avec laquelle l’éditeur du blog commite les articles : comment la créer, ses permissions, ses secrets du Worker et ce que l’éditeur en fait."
+metaTitle: "GitHub App pour l’éditeur de blog"
+metaDescription: "La GitHub App de l’éditeur du blog : ses permissions, une clé PKCS #8, ses secrets du Worker et le passage d’un brouillon à une pull request."
+---
+
+L’éditeur du blog sur `/admin/blog/<slug>` garde Git comme seul lieu des articles. Il lit les fichiers d’un article dans le dépôt et commite les modifications de l’administrateur au moyen d’une GitHub App, si bien que chaque modification atteint le site par une pull request et passe les mêmes vérifications que tout autre changement. `src/integrations/github-app/` contient le client : `github-app.config.ts` lit les identifiants, `github-app.auth.ts` signe le JWT de l’app avec WebCrypto et l’échange contre un jeton d’installation, qu’il garde dans KV jusqu’à peu avant son expiration, et `github-app.api.ts` envoie les appels REST.
+
+## Créer l’app [#create-the-app]
+
+Le propriétaire du dépôt crée l’app une fois, dans l’organisation à laquelle appartient le dépôt : **Settings**, **Developer settings**, **GitHub Apps**, **New GitHub App**.
+
+- Nommez-la d’après l’éditeur du site et indiquez l’adresse du site comme page d’accueil.
+- Désactivez le webhook. L’éditeur lit l’état de la pull request quand l’administrateur ouvre l’article, GitHub n’a donc rien à envoyer.
+- Donnez-lui ces permissions de dépôt et aucune autre, ni Workflows ni Administration :
+
+| Permission    | Accès               | L’éditeur s’en sert pour                                          |
+| ------------- | ------------------- | ----------------------------------------------------------------- |
+| Contents      | Lecture et écriture | lire les fichiers d’un article et commiter sur sa branche         |
+| Pull requests | Lecture et écriture | ouvrir la pull request et lire son état                           |
+| Checks        | Lecture seule       | afficher les vérifications de la pull request dans la chronologie |
+| Metadata      | Lecture seule       | lire le dépôt, ce que GitHub exige toujours                       |
+
+- Ne laissez que ce compte l’installer, puis installez-la sur le seul dépôt du site.
+
+L’ID de l’app figure sur sa page **General**, et l’ID d’installation est le nombre à la fin de l’adresse des réglages de l’installation, `/settings/installations/<id>`.
+
+## La clé privée [#the-private-key]
+
+Générez une clé privée sur la page de l’app. GitHub la délivre au format PKCS #1, qui commence par `BEGIN RSA PRIVATE KEY`, et WebCrypto dans le Worker n’importe que des clés PKCS #8, convertissez-la donc une fois :
+
+```sh
+openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
+```
+
+`githubAppCredentials()` accepte une clé PKCS #8 avec ou sans ses lignes `BEGIN PRIVATE KEY` et traite une clé PKCS #1 comme absente, si bien que l’éditeur indique qu’il n’est pas configuré au lieu d’échouer au premier enregistrement.
+
+## Les secrets du Worker [#the-worker-secrets]
+
+Le propriétaire définit les secrets de l’app sur le Worker de chaque environnement qui doit modifier des articles, ici la production :
+
+```sh
+bunx wrangler secret put GITHUB_APP_ID --env production
+bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
+bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+```
+
+Supprimez ensuite les deux fichiers de clé. Les environnements déployés ne listent pas ces noms dans `secrets.required` de `wrangler.jsonc`, si bien qu’un déploiement n’en dépend jamais : tant que l’un manque ou n’est pas valide, `/admin/blog/<slug>` indique que la GitHub App n’est pas configurée et renvoie à cette page, et le reste du site fonctionne comme avant. L’environnement de test les liste, avec des valeurs factices dans `.env.test`, afin que les tests de navigateur atteignent le double de GitHub dans `src/platform/testing/mocks/github.ts`, qui n’accepte qu’un JWT signé avec la clé de test.
+
+## Ce que l’éditeur en fait [#what-the-editor-does-with-it]
+
+- **Lecture.** `getPostEditor` lit le fichier de chaque langue, `content/blog/<slug>.<locale>.mdx`, sur la branche `blog/<slug>` quand elle existe et sur `main` sinon, ainsi que les fichiers de `main`, avec lesquels la vue des modifications de l’éditeur compare.
+- **Enregistrement.** `savePostDraft` vérifie chaque fichier qu’il reçoit, son frontmatter par rapport au schéma du blog et son corps en tant que MDX, puis commite les fichiers modifiés par-dessus `blog/<slug>` avec la Git Data API : un arbre, un commit, puis la branche, qu’il crée d’abord à partir de `main` pour un nouvel article. Si la branche a bougé depuis que l’éditeur l’a chargée, rien n’est écrit et l’administrateur est invité à recharger la page. Un brouillon est une branche : il ne lance aucune CI et n’atteint pas le site.
+- **Publication.** `publishPost` a besoin d’un fichier enregistré dans chaque langue. Il ouvre la pull request `docs(blog): publish <slug>` depuis la branche et commite son entrée du changelog, `content/changelog/<number>.<locale>.mdx`, dans chaque langue : **Ajouté** pour un nouvel article, **Modifié** pour un article que `main` contient déjà. Ensuite, la pull request suit le chemin de tout autre changement : les vérifications, le déploiement de prévisualisation et la file de fusion.
+- **La chronologie.** `getPublishStatus` lit la pull request et les vérifications de son dernier commit, et l’éditeur redemande tant que la pull request est ouverte.
+
+L’éditeur n’écrit que `content/blog/<slug>.<locale>.mdx` et `content/changelog/<number>.<locale>.mdx`, avec des chemins qu’il construit à partir de l’adresse de l’article et du numéro de la pull request, jamais à partir de ce que le navigateur envoie. Chacune de ces fonctions serveur s’exécute derrière `authorized({ admin: ["access"] })`.
+
+## Tests [#tests]
+
+`github-app.test.ts`, `post-editor.test.ts` et `post-mdx.test.ts` exécutent le client et les fonctions serveur face au double de GitHub. `post-mdx.test.ts` formate aussi chaque article de `content/blog` avec les imprimeurs Markdown et YAML de Prettier et attend le fichier inchangé, ce qui garde la sortie de l’éditeur identique au formateur du dépôt. Dans le navigateur, `admin-blog-editor.spec.ts` écrit un article dans chaque langue face au double du Worker de test et lit ce qu’il a reçu dans `/__test/github/repository`.

@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Consola de administración.",
-        "body": "{adminSections, number} secciones en este sitio: {sections}. Productos muestra el catálogo de Polar con las ventas de cada producto, y las demás funcionan con los datos del propio sitio. {billing, select, available {La consola de administración de un proyecto generado tiene el panel de control, los usuarios y los ajustes y, con facturación, también los productos, los pedidos y los clientes.} other {La consola de administración de un proyecto generado tiene el panel de control, los usuarios y los ajustes.}} Los reembolsos, los modelos de precios, la edición del blog y el editor de la página de inicio están en camino."
+        "body": "{adminSections, number} secciones en este sitio: {sections}. Productos muestra el catálogo de Polar con las ventas de cada producto, y las demás funcionan con los datos del propio sitio. {billing, select, available {La consola de administración de un proyecto generado tiene el panel de control, los usuarios y los ajustes y, con facturación, también los productos, los pedidos y los clientes.} other {La consola de administración de un proyecto generado tiene el panel de control, los usuarios y los ajustes.}} Los reembolsos, los modelos de precios y el editor de la página de inicio están en camino."
       },
       "ui": {
         "label": "Interfaz.",
@@ -117,7 +117,7 @@
       },
       "content": {
         "label": "Contenido.",
-        "body": "Un blog MDX y una web de documentación con Fumadocs, guardados en Git, indexados y localizados como el resto de la aplicación. La edición desde la consola de administración está en camino."
+        "body": "Un blog MDX y una web de documentación con Fumadocs, guardados en Git, indexados y localizados como el resto de la aplicación. Las entradas del blog se escriben en el editor visual de la consola de administración, que abre una pull request; la edición de la documentación está en camino."
       },
       "tests": {
         "label": "Pruebas.",

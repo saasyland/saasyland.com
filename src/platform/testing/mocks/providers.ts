@@ -1,4 +1,5 @@
 import { AUTH_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/auth.providers"
+import { GITHUB_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/github"
 import { POLAR_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/polar"
 import { RESEND_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/resend"
 
@@ -13,7 +14,12 @@ export interface ProviderDouble {
   readonly respond: (request: Request) => Promise<Refusal | Response>
 }
 
-const DOUBLES: readonly ProviderDouble[] = [...AUTH_PROVIDER_DOUBLES, ...POLAR_PROVIDER_DOUBLES, ...RESEND_PROVIDER_DOUBLES]
+const DOUBLES: readonly ProviderDouble[] = [
+  ...AUTH_PROVIDER_DOUBLES,
+  ...GITHUB_PROVIDER_DOUBLES,
+  ...POLAR_PROVIDER_DOUBLES,
+  ...RESEND_PROVIDER_DOUBLES,
+]
 
 const PROVIDER_DOUBLES = new Map(DOUBLES.map(({ origin, respond }) => [origin, respond]))
 

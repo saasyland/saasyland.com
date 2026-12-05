@@ -1,0 +1,78 @@
+.post-body-editor {
+  --baseBase: var(--background);
+  --baseBgSubtle: var(--muted);
+  --baseBg: var(--muted);
+  --baseBgHover: var(--accent);
+  --baseBgActive: var(--accent);
+  --baseLine: var(--border);
+  --baseBorder: var(--border);
+  --baseBorderHover: var(--input);
+  --baseSolid: var(--muted-foreground);
+  --baseSolidHover: var(--foreground);
+  --baseText: var(--muted-foreground);
+  --baseTextContrast: var(--foreground);
+  --basePageBg: var(--background);
+  --accentBase: var(--background);
+  --accentBgSubtle: var(--accent);
+  --accentBg: var(--accent);
+  --accentBgHover: var(--accent);
+  --accentBgActive: var(--accent);
+  --accentLine: var(--ring);
+  --accentBorder: var(--ring);
+  --accentBorderHover: var(--ring);
+  --accentSolid: var(--ring);
+  --accentSolidHover: var(--ring);
+  --accentText: var(--foreground);
+  --accentTextContrast: var(--foreground);
+}
+
+.post-body-editor-content {
+  min-height: 24rem;
+  color: var(--foreground);
+  line-height: 1.7;
+}
+
+.post-body-editor-content h2 {
+  margin-top: 1.75em;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.post-body-editor-content h3 {
+  margin-top: 1.5em;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.post-body-editor-content p,
+.post-body-editor-content ul,
+.post-body-editor-content ol,
+.post-body-editor-content blockquote {
+  margin-top: 0.75em;
+}
+
+.post-body-editor-content ul {
+  padding-left: 1.5em;
+  list-style: disc;
+}
+
+.post-body-editor-content ol {
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.post-body-editor-content blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.post-body-editor-content a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.post-body-editor-content code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}

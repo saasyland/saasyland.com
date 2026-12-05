@@ -5,6 +5,7 @@ import { COURSES_TEST_WORKER } from "~/e2e/data/courses.worker"
 import { LICENSE_TEST_WORKER } from "~/e2e/data/license.worker"
 import { NEWSLETTER_TEST_WORKER } from "~/e2e/data/newsletter.worker"
 import { PAYMENTS_TEST_WORKER } from "~/e2e/data/payments.worker"
+import { POST_EDITOR_TEST_WORKER } from "~/e2e/data/post-editor.worker"
 import { PRODUCTS_TEST_WORKER } from "~/e2e/data/products.worker"
 import { RESEND_TEST_WORKER } from "~/e2e/data/resend.worker"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
@@ -18,6 +19,7 @@ const ENTRIES: readonly TestWorkerEntry[] = [
   ...LICENSE_TEST_WORKER,
   ...NEWSLETTER_TEST_WORKER,
   ...PAYMENTS_TEST_WORKER,
+  ...POST_EDITOR_TEST_WORKER,
   ...PRODUCTS_TEST_WORKER,
   ...RESEND_TEST_WORKER,
 ]

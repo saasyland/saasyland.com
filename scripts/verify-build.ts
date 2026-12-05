@@ -35,6 +35,7 @@ const ENTRY_HINT_PRIORITY = new RegExp(`\\bfetchpriority="${ENTRY_PRELOAD_PRIORI
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
+const POST_EDITOR = /mdxeditor-root-contenteditable/u
 
 const LOCALIZED_PAGES = [ROUTES.HOME, ROUTES.PRIVACY, ROUTES.TERMS, ROUTES.REFUNDS, ROUTES.LICENCE, ROUTES.AFFILIATES]
 const LOCALE_ALIASES = [...I18N.SUPPORTED_LOCALES.map((locale) => `/${locale.split("-")[0]}`), `/${I18N.DEFAULT_LOCALE}`]
@@ -240,6 +241,14 @@ if (eagerTables.length > 0) {
   throw new Error(
     `Every page loads the repository tables in ${eagerTables.join(", ")}; import virtual:repository-tables only where a table is printed`,
   )
+}
+
+const eagerPostEditors = staticClosureOf(resolve(CLIENT_DIR, clientEntry))
+  .filter((file) => POST_EDITOR.test(readFileSync(file, "utf8")))
+  .map((file) => relative(process.cwd(), file))
+
+if (eagerPostEditors.length > 0) {
+  throw new Error(`Every page loads the blog post editor in ${eagerPostEditors.join(", ")}; load it only on the admin's editor route`)
 }
 
 const serverChunks = globSync("**/*.js", { cwd: SERVER_DIR }).map((file) => resolve(SERVER_DIR, file))

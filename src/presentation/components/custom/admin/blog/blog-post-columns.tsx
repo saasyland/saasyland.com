@@ -1,7 +1,7 @@
 import { type JSX, useMemo } from "react"
 
 import { type CellContext, createColumnHelper } from "@tanstack/react-table"
-import { ExternalLink, Link2 } from "lucide-react"
+import { ExternalLink, Link2, Pencil } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
@@ -88,6 +88,10 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title: localize(row.title, locale) })}>
+        <DropdownMenuItem href={`${ROUTES.ADMIN.BLOG}/${row.id}`} textValue={t("edit")}>
+          <Pencil aria-hidden />
+          {t("edit")}
+        </DropdownMenuItem>
         <DropdownMenuItem href={href} target="_blank" textValue={t("view")}>
           <ExternalLink aria-hidden />
           {t("view")}

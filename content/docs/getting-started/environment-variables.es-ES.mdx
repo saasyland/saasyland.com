@@ -13,19 +13,22 @@ openssl rand -base64 48
 
 Usa el valor generado como `AUTH_SECRET`, con un secreto distinto para cada entorno desplegado.
 
-| Variables                                                                       | Para qué sirve                                                                                       |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`                                                                   | Secreto de firma y cifrado de Better Auth                                                            |
-| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | Aplicación OAuth de GitHub; también autentica la solicitud del recuento de estrellas de GitHub       |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Aplicación OAuth de Google                                                                           |
-| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Clave de API de Resend y dirección de remitente predeterminada                                       |
-| `POLAR_SERVER`                                                                  | `sandbox` para desarrollo y preview, `production` para producción                                    |
-| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Acceso a la API de Polar y la organización de las claves de licencia y los pedidos                   |
-| `POLAR_WEBHOOK_SECRET`                                                          | Verifica los webhooks de Polar en `/api/auth/polar/webhooks`                                         |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Productos de Polar de los tres paquetes a la venta                                                   |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Acceso a la API HTTP de D1 para Drizzle Studio y la introspección; la aplicación usa el binding `DB` |
+| Variables                                                                       | Para qué sirve                                                                                                                        |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_SECRET`                                                                   | Secreto de firma y cifrado de Better Auth                                                                                             |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | Aplicación OAuth de GitHub; también autentica la solicitud del recuento de estrellas de GitHub                                        |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Aplicación OAuth de Google                                                                                                            |
+| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Clave de API de Resend y dirección de remitente predeterminada                                                                        |
+| `POLAR_SERVER`                                                                  | `sandbox` para desarrollo y preview, `production` para producción                                                                     |
+| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Acceso a la API de Polar y la organización de las claves de licencia y los pedidos                                                    |
+| `POLAR_WEBHOOK_SECRET`                                                          | Verifica los webhooks de Polar en `/api/auth/polar/webhooks`                                                                          |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Productos de Polar de los tres paquetes a la venta                                                                                    |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`         | La GitHub App con la que el editor del blog hace commits; solo `test` las exige, consulta [GitHub App](/docs/integrations/github-app) |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Acceso a la API HTTP de D1 para Drizzle Studio y la introspección; la aplicación usa el binding `DB`                                  |
 
 Los entornos `development`, `preview` y `production` de `wrangler.jsonc` exigen todas las claves anteriores como secretos (`secrets.required`). El código del servidor las lee con `import { env } from "cloudflare:workers"`. Ninguna lleva el prefijo `VITE_`, porque Vite expone esos valores al navegador. `.env.example` enumera las claves en bloques, uno por módulo, en el mismo orden que `secrets.required`, y `src/__test__/wrangler.test.ts` falla cuando no coinciden.
+
+Las tres claves `GITHUB_APP_` son la excepción: solo `test` las exige, con valores ficticios y una clave solo para pruebas en `.env.test`, y un Worker desplegado sin ellas muestra el aviso de configuración del editor del blog en lugar de fallar.
 
 `.env.development` también puede definir `LOCAL_ADMIN_PASSWORD`, la contraseña que `bun run db:seed:local` da al administrador local; no es un secreto del Worker y nunca sale de tu ordenador. Consulta [El seed local](/docs/tooling/database#the-local-seed).
 

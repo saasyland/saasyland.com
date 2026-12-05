@@ -22,6 +22,148 @@
     "view": "Vedi sul sito",
     "copyLink": "Copia il link",
     "copied": "Link copiato",
-    "copyFailed": "Impossibile copiare il link"
+    "copyFailed": "Impossibile copiare il link",
+    "edit": "Modifica"
+  },
+  "newPost": {
+    "open": "Nuovo articolo",
+    "title": "Nuovo articolo",
+    "description": "L’indirizzo dell’articolo sul sito, in lettere minuscole, cifre e trattini. È lo stesso in tutte le lingue.",
+    "slug": "Indirizzo",
+    "create": "Scrivi l’articolo",
+    "cancel": "Annulla"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Nuovo articolo",
+    "save": "Salva la bozza",
+    "publish": "Pubblica",
+    "saved": "Bozza salvata nel suo branch",
+    "unchanged": "Non è cambiato nulla dall’ultimo salvataggio",
+    "conflict": "La bozza è cambiata altrove da quando questa pagina è stata caricata. Ricarica la pagina per modificare l’ultima versione.",
+    "invalid": "Queste lingue non sono ancora un articolo valido: {languages}. Controlla i dettagli e correggi l’articolo nella vista sorgente.",
+    "incomplete": "Ogni lingua deve avere un file salvato prima di pubblicare l’articolo. Mancano: {languages}.",
+    "published": "La pull request #{number} è aperta",
+    "unconfigured": {
+      "title": "La GitHub App non è configurata",
+      "description": "L’editor fa commit degli articoli su Git tramite una GitHub App. Aggiungi i secret dell’app al Worker, poi ricarica questa pagina.",
+      "docs": "Leggi la guida alla configurazione"
+    },
+    "content": "Contenuto",
+    "details": "Dettagli",
+    "fields": {
+      "title": "Titolo",
+      "description": "Descrizione",
+      "excerpt": "Estratto",
+      "body": "Articolo",
+      "metaTitle": "Titolo per i motori di ricerca",
+      "metaDescription": "Descrizione per i motori di ricerca",
+      "date": "Prima pubblicazione",
+      "revision": "Questa modifica cambia fatti o contenuti",
+      "revisionHint": "Imposta la data di aggiornamento a oggi in tutte le lingue.",
+      "tags": "Argomenti",
+      "image": "Immagine di copertina",
+      "imageAlt": "Descrizione della copertina",
+      "source": "In {language}:"
+    },
+    "validation": {
+      "titleRequired": "Inserisci un titolo.",
+      "dateInvalid": "Inserisci la data come anno, mese e giorno separati da trattini.",
+      "imageInvalid": "Inserisci un percorso di questo sito che inizia con /, oppure lascia il campo vuoto.",
+      "slugInvalid": "Usa lettere minuscole, cifre e trattini singoli.",
+      "tooLong": "Questo testo è troppo lungo.",
+      "slugTooLong": "Questo indirizzo è troppo lungo."
+    },
+    "status": {
+      "title": "Pubblicazione",
+      "draft": "Bozza",
+      "draftSaved": "Salvata nel suo branch",
+      "draftNone": "Non ancora salvata",
+      "openBranch": "Apri il branch su GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "La #{number} è aperta",
+      "pullRequestClosed": "La #{number} è stata chiusa senza merge",
+      "pullRequestNone": "Si apre quando pubblichi",
+      "openPullRequest": "Apri la pull request su GitHub",
+      "checks": "Controlli",
+      "checksPending": "{pending, plural, one {# controllo in corso} other {# controlli in corso}}",
+      "checksPassed": "{passed, plural, one {# controllo superato} other {Tutti i # controlli superati}}",
+      "checksFailed": "{failed, plural, one {# controllo non superato} other {# controlli non superati}}",
+      "merge": "Merge",
+      "merged": "Unita in main; l’articolo è online dopo il deploy in produzione",
+      "notMerged": "Attende i controlli e un merge tramite la coda",
+      "loading": "Lettura della pull request da GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Articolo"
+      },
+      "toolbar": {
+        "undo": "Annulla {shortcut}",
+        "redo": "Ripeti {shortcut}",
+        "bold": "Grassetto",
+        "removeBold": "Togli il grassetto",
+        "italic": "Corsivo",
+        "removeItalic": "Togli il corsivo",
+        "bulletedList": "Elenco puntato",
+        "numberedList": "Elenco numerato",
+        "link": "Crea un link",
+        "richText": "Testo formattato",
+        "source": "Sorgente",
+        "diffMode": "Modifiche",
+        "toggleGroup": "Vista",
+        "blockTypeSelect": {
+          "placeholder": "Tipo di blocco",
+          "selectBlockTypeTooltip": "Scegli il tipo di blocco"
+        },
+        "blockTypes": {
+          "paragraph": "Paragrafo",
+          "quote": "Citazione",
+          "heading": "Titolo {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Scegli o incolla un URL",
+        "text": "Testo del link",
+        "textTooltip": "Il testo mostrato per il link",
+        "title": "Titolo del link",
+        "titleTooltip": "Il titolo mostrato quando il puntatore resta sul link",
+        "saveTooltip": "Applica l’URL",
+        "cancelTooltip": "Annulla la modifica"
+      },
+      "dialogControls": {
+        "save": "Salva",
+        "cancel": "Annulla"
+      },
+      "linkPreview": {
+        "edit": "Modifica il link",
+        "remove": "Rimuovi il link",
+        "copyToClipboard": "Copia il link",
+        "copied": "Copiato"
+      },
+      "codeBlock": {
+        "selectLanguage": "Scegli il linguaggio del blocco di codice",
+        "inlineLanguage": "Linguaggio"
+      },
+      "codeblock": {
+        "delete": "Elimina il blocco di codice"
+      },
+      "table": {
+        "deleteTable": "Elimina la tabella",
+        "columnMenu": "Menu della colonna",
+        "textAlignment": "Allineamento del testo",
+        "alignLeft": "Allinea a sinistra",
+        "alignCenter": "Centra",
+        "alignRight": "Allinea a destra",
+        "insertColumnLeft": "Inserisci una colonna a sinistra",
+        "insertColumnRight": "Inserisci una colonna a destra",
+        "deleteColumn": "Elimina la colonna",
+        "rowMenu": "Menu della riga",
+        "insertRowAbove": "Inserisci una riga sopra",
+        "insertRowBelow": "Inserisci una riga sotto",
+        "deleteRow": "Elimina la riga"
+      }
+    }
   }
 }

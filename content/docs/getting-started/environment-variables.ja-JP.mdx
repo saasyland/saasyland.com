@@ -14,19 +14,22 @@ openssl rand -base64 48
 
 生成された値を `AUTH_SECRET` に使います。デプロイする環境ごとに別のシークレットを使ってください。
 
-| 変数                                                                            | 目的                                                                                                                 |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`                                                                   | Better Auth の署名と暗号化に使うシークレット                                                                         |
-| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | GitHub OAuth アプリ。GitHub のスター数を取得するリクエストの認証にも使います                                         |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Google OAuth アプリ                                                                                                  |
-| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Resend の API キーとデフォルトの送信元アドレス                                                                       |
-| `POLAR_SERVER`                                                                  | 開発とプレビューでは `sandbox`、本番では `production`                                                                |
-| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Polar API へのアクセスと、ライセンスキーおよび注文に使う組織                                                         |
-| `POLAR_WEBHOOK_SECRET`                                                          | `/api/auth/polar/webhooks` で Polar の Webhook を検証します                                                          |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | 決済画面で購入できる 3 つのプランの Polar 製品                                                                       |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Drizzle Studio とイントロスペクション用の D1 HTTP API へのアクセス。アプリケーションは `DB` バインディングを使います |
+| 変数                                                                            | 目的                                                                                                                                   |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_SECRET`                                                                   | Better Auth の署名と暗号化に使うシークレット                                                                                           |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | GitHub OAuth アプリ。GitHub のスター数を取得するリクエストの認証にも使います                                                           |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | Google OAuth アプリ                                                                                                                    |
+| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Resend の API キーとデフォルトの送信元アドレス                                                                                         |
+| `POLAR_SERVER`                                                                  | 開発とプレビューでは `sandbox`、本番では `production`                                                                                  |
+| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Polar API へのアクセスと、ライセンスキーおよび注文に使う組織                                                                           |
+| `POLAR_WEBHOOK_SECRET`                                                          | `/api/auth/polar/webhooks` で Polar の Webhook を検証します                                                                            |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | 決済画面で購入できる 3 つのプランの Polar 製品                                                                                         |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`         | ブログエディターがコミットに使う GitHub App。必須なのは `test` だけです。[GitHub App](/docs/integrations/github-app)を参照してください |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Drizzle Studio とイントロスペクション用の D1 HTTP API へのアクセス。アプリケーションは `DB` バインディングを使います                   |
 
 `wrangler.jsonc` の `development`、`preview`、`production` の各環境では、上記のすべてのキーがシークレットとして必須です（`secrets.required`）。サーバーのコードは `import { env } from "cloudflare:workers"` でこれらを読み込みます。Vite は `VITE_` プレフィックスの付いた値をブラウザーに公開するため、どのキーにもこのプレフィックスは付いていません。`.env.example` はキーをモジュールごとのブロックに分け、`secrets.required` と同じ順序で並べています。両者が異なると `src/__test__/wrangler.test.ts` が失敗します。
+
+3 つの `GITHUB_APP_` キーは例外です。必須なのは `test` だけで、`.env.test` にダミー値とテスト専用の鍵があり、これらのないデプロイ済みの Worker は失敗せず、ブログエディターの設定案内を表示します。
 
 `.env.development` には `LOCAL_ADMIN_PASSWORD` も設定できます。これは `bun run db:seed:local` がローカルの管理者に設定するパスワードで、Worker のシークレットではなく、手元のマシンの外に出ることはありません。[ローカルのシード](/docs/tooling/database#the-local-seed)を参照してください。
 

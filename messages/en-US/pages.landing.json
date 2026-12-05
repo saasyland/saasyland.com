@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Admin console.",
-        "body": "{adminSections, number} sections on this site: {sections}. Products lists the catalogue read from Polar with each product’s sales, and the others work on the site’s own data. {billing, select, available {A generated project’s admin console has the dashboard, users and settings, and with billing its products, orders and customers.} other {A generated project’s admin console has the dashboard, users and settings.}} Refunds, pricing models, blog editing and the landing page editor are arriving."
+        "body": "{adminSections, number} sections on this site: {sections}. Products lists the catalogue read from Polar with each product’s sales, and the others work on the site’s own data. {billing, select, available {A generated project’s admin console has the dashboard, users and settings, and with billing its products, orders and customers.} other {A generated project’s admin console has the dashboard, users and settings.}} Refunds, pricing models and the landing page editor are arriving."
       },
       "ui": {
         "label": "Interface.",
@@ -117,7 +117,7 @@
       },
       "content": {
         "label": "Content.",
-        "body": "An MDX blog and a documentation site on Fumadocs, kept in Git, indexed and localized like the rest of the app. Editing them from the admin is arriving."
+        "body": "An MDX blog and a documentation site on Fumadocs, kept in Git, indexed and localized like the rest of the app. Blog posts are written in the admin console’s visual editor, which opens a pull request; editing the docs there is arriving."
       },
       "tests": {
         "label": "Tests.",

@@ -14,6 +14,7 @@ import { pageHead } from "~/src/lib/seo"
 import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog-pending"
 import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
+import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/new-post-dialog"
 
 import { ROUTES } from "~/src/routes"
 
@@ -22,7 +23,7 @@ const BlogPage = (): JSX.Element => {
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
-      <AdminPageHeader description={t("description")} title={t("title")} />
+      <AdminPageHeader actions={<NewPostDialog />} description={t("description")} title={t("title")} />
 
       <BlogPostGrid />
     </div>

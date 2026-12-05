@@ -105,7 +105,7 @@
       },
       "admin": {
         "label": "Console d’administration.",
-        "body": "{adminSections, number} sections sur ce site : {sections}. La section Produits liste le catalogue lu depuis Polar avec les ventes de chaque produit, et les autres fonctionnent sur les données du site lui-même. {billing, select, available {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres et, avec la facturation, les produits, les commandes et les clients.} other {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres.}} Les remboursements, les modèles tarifaires, l’édition du blog et l’éditeur de la page d’accueil sont à venir."
+        "body": "{adminSections, number} sections sur ce site : {sections}. La section Produits liste le catalogue lu depuis Polar avec les ventes de chaque produit, et les autres fonctionnent sur les données du site lui-même. {billing, select, available {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres et, avec la facturation, les produits, les commandes et les clients.} other {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres.}} Les remboursements, les modèles tarifaires et l’éditeur de la page d’accueil sont à venir."
       },
       "ui": {
         "label": "Interface.",
@@ -117,7 +117,7 @@
       },
       "content": {
         "label": "Contenu.",
-        "body": "Un blog MDX et un site de documentation avec Fumadocs, conservés dans Git, indexés et localisés comme le reste de l’application. Leur modification depuis la console d’administration est à venir."
+        "body": "Un blog MDX et un site de documentation avec Fumadocs, conservés dans Git, indexés et localisés comme le reste de l’application. Les articles du blog s’écrivent dans l’éditeur visuel de l’administration, qui ouvre une pull request ; la modification de la documentation est à venir."
       },
       "tests": {
         "label": "Tests.",

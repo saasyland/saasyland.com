@@ -172,6 +172,10 @@
           "POLAR_PRODUCT_ID_CORE",
           "POLAR_PRODUCT_ID_COMPLETE",
           "POLAR_PRODUCT_ID_AGENCY",
+
+          "GITHUB_APP_ID",
+          "GITHUB_APP_INSTALLATION_ID",
+          "GITHUB_APP_PRIVATE_KEY",
         ],
       },
       "vars": {

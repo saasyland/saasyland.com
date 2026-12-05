@@ -29,6 +29,7 @@ Diese Seiten liegen im Layout `_site`, das den Website-Header rendert. Alle auß
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
 | `/docs`                         | `DOCS.INDEX`                   | `_site.docs.tsx`, `_site.docs.index.tsx`                       |
 | `/docs/cli`                     | `DOCS.CLI`                     | `_site.docs.$.tsx`                                             |
+| `/docs/integrations/github-app` | `DOCS.INTEGRATIONS.GITHUB_APP` | `_site.docs.$.tsx`                                             |
 | `/docs/project/changelog`       | `DOCS.PROJECT.CHANGELOG`       | `_site.docs.$.tsx`                                             |
 | `/docs/project/roadmap`         | `DOCS.PROJECT.ROADMAP`         | `_site.docs.$.tsx`                                             |
 | `/docs/project/security-policy` | `DOCS.PROJECT.SECURITY_POLICY` | `_site.docs.$.tsx`                                             |
@@ -88,6 +89,7 @@ Das `/admin`-Layout (`admin.tsx`) verwendet `requireAdmin`, und jede Admin-Seite
 | ---------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
 | `/admin`                                       | `ADMIN.INDEX`              | `admin.index.tsx`                                                                    |
 | `/admin/blog`                                  | `ADMIN.BLOG`               | `admin.blog.index.tsx`                                                               |
+| `/admin/blog/<slug>`                           | keine                      | `admin.blog.$slug.tsx`                                                               |
 | `/admin/courses`                               | `ADMIN.COURSES.INDEX`      | `admin.courses.tsx` (Layout), `admin.courses.index.tsx`                              |
 | `/admin/courses/create`                        | `ADMIN.COURSES.CREATE`     | `admin.courses.create.tsx`                                                           |
 | `/admin/courses/<courseId>`                    | keine                      | `admin.courses.$courseId.tsx`                                                        |

@@ -23,7 +23,6 @@ import {
   LICENSE_API_RETRY_AFTER_SECONDS,
   LICENSE_CHECKOUT_FIELD,
 } from "~/src/modules/license/license.constants"
-import { PPP_TIERS } from "~/src/modules/license/license.pricing"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 
@@ -277,17 +276,6 @@ describe("RepositoryTable", () => {
       [TEST_LICENSED_ACCOUNT.email, TEST_LICENSED_ACCOUNT.role, TEST_LICENSE.tier],
       [TEST_COURSE_LICENSE.user.email, TEST_COURSE_LICENSE.user.role, TEST_COURSE_LICENSE.tier],
     ])
-  })
-
-  it("prints the regional price multipliers formatted for the page locale", () => {
-    renderInLocale("pl-PL", <RepositoryTable columns={["Mnożnik", "Kraje"]} name="pppTiers" />)
-
-    expect(tableRows().slice(1)).toEqual(
-      PPP_TIERS.map(({ countries, multiplier }) => [
-        new Intl.NumberFormat("pl-PL").format(multiplier),
-        new Intl.ListFormat("pl-PL").format(countries),
-      ]),
-    )
   })
 
   it("prints the marks that take a no-break space in every locale", () => {

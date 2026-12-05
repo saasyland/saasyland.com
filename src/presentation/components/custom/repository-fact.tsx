@@ -90,7 +90,6 @@ import {
   LICENSE_TIERS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { PPP_TIERS } from "~/src/modules/license/license.pricing"
 import {
   NEWSLETTER_ISSUE_BATCHES_PER_STEP,
   NEWSLETTER_ISSUE_BODY_MAX_LENGTH,
@@ -143,7 +142,7 @@ import {
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
-import { CORE_PRICE_IN_HOURS, TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import {
   ANGULARPROJECTS_ACCESS,
@@ -300,7 +299,6 @@ const FACTS = {
   cliSetupCommands: CLI_SETUP_LINES.map(({ command }) => command),
   cliTestedStacks: Object.keys(TESTED_STACKS).length,
   cliWhoami: cliCommand(CLI_COMMAND.WHOAMI),
-  corePriceInHours: CORE_PRICE_IN_HOURS,
   courseCoverHeight: COURSE_COVER_SIZE.height,
   courseCoverMaxMegabytes: COURSE_COVER_MAX_MEGABYTES,
   courseCoverSourceTypes: Object.keys(COURSE_COVER_SOURCE_TYPES),
@@ -491,7 +489,6 @@ const TABLES = {
     return [locale, before, after] as const
   }),
   permissionChecks: moduleTables.permissions,
-  pppTiers: PPP_TIERS.map(({ countries, multiplier }) => [multiplier, countries] as const),
   seededAccounts,
   sentenceEndings: [...new Set(Object.values(SENTENCE_ENDINGS))].map(
     (endings) =>

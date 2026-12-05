@@ -89,7 +89,15 @@ export const POLAR_DISCOUNT_CODE_MIN_LENGTH = 3
 
 export const POLAR_DISCOUNT_CODE_MAX_LENGTH = 256
 
+export const POLAR_DISCOUNT_METADATA = {
+  REGIONAL_COUNTRIES: "regional_pricing_countries",
+} as const
+
+export const POLAR_BASIS_POINTS_PER_WHOLE = 10_000
+
 export const POLAR_PAGE_SIZE = 100
+
+export const POLAR_REQUEST_TIMEOUT_SECONDS = 3
 
 export const POLAR_SCOPE = {
   CHECKOUTS: "checkouts:write",
@@ -143,10 +151,15 @@ export const POLAR_LICENSE_KEY_STATUS = {
 } as const satisfies Record<string, models.LicenseKeyStatus>
 
 export const POLAR_WEBHOOK_EVENT = {
+  DISCOUNT_CREATED: "discount.created",
+  DISCOUNT_DELETED: "discount.deleted",
+  DISCOUNT_UPDATED: "discount.updated",
   ORDER_CREATED: "order.created",
   ORDER_PAID: "order.paid",
   ORDER_REFUNDED: "order.refunded",
   ORDER_UPDATED: "order.updated",
+  PRODUCT_CREATED: "product.created",
+  PRODUCT_UPDATED: "product.updated",
   SUBSCRIPTION_CREATED: "subscription.created",
   SUBSCRIPTION_UPDATED: "subscription.updated",
 } as const satisfies Record<string, models.WebhookEventType>

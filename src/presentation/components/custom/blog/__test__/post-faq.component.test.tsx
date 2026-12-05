@@ -7,16 +7,16 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER } from "~/src/modules/license/license.constants"
-
-import { TIER_PRICES } from "~/src/data/license"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
 
 const ENTRIES = [
-  { answer: "Core costs {corePrice} and runs on {coreMachines, number} machines.", question: "What does Core cost?" },
+  { answer: "Core costs <corePrice></corePrice> and runs on {coreMachines, number} machines.", question: "What does Core cost?" },
   { answer: "The site has {testFiles, number} test files.", question: "Is coverage held at {coverageThreshold, number}%?" },
 ]
 
@@ -35,17 +35,21 @@ describe("PostFaq", () => {
     async (locale) => {
       const user = userEvent.setup({ delay: null })
       const number = new Intl.NumberFormat(locale)
-      const price = new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(TIER_PRICES[LICENSE_TIER.CORE])
+      const price = new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[LICENSE_TIER.CORE])
       const answers = [
         `Core costs ${price} and runs on ${number.format(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])} machines.`,
         `The site has ${number.format(REPOSITORY_FACTS.testFiles)} test files.`,
       ]
+      stampTierPrices()
       renderFaq(ENTRIES, locale)
 
       const questions = ["What does Core cost?", `Is coverage held at ${number.format(REPOSITORY_FACTS.coverageThreshold)}%?`]
       for (const [index, question] of questions.entries()) {
         await user.click(screen.getByRole("button", { name: question }))
-        expect(screen.getByText(answers[index]?.replaceAll(/\s/gu, " ") ?? "")).toBeVisible()
+        const answer = answers[index]?.replaceAll(/\s/gu, " ")
+        expect(
+          screen.getByText((_, element) => element?.tagName === "P" && element.textContent.replaceAll(/\s/gu, " ") === answer),
+        ).toBeVisible()
       }
     },
   )

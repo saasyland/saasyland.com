@@ -1,5 +1,7 @@
 import type { models, webhooks } from "@polar-sh/sdk/2026-10"
 
+import { POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+
 import { LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
@@ -55,6 +57,19 @@ export const POLAR_EVENT_HANDLERS = [
       if (event.type === LICENSE_WEBHOOK_EVENTS.onOrderRefunded) {
         await licenseWebhookHandlers.onOrderRefunded(event)
       }
+    },
+  },
+  {
+    events: [
+      POLAR_WEBHOOK_EVENT.DISCOUNT_CREATED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_UPDATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_CREATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
+    ],
+    handle: async () => {
+      const { refreshPriceSnapshot } = await import("~/src/lib/polar-prices")
+      await refreshPriceSnapshot()
     },
   },
 ] as const satisfies readonly PolarEventHandler[]

@@ -38,10 +38,9 @@ import {
 } from "~/src/presentation/components/custom/cli-roadmap"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
-import { RegionalDiscounts } from "~/src/presentation/components/custom/regional-discounts"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
 import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-command"
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
 
 const INTERNAL_PREFIX = "/"
 const TASK_LIST_ITEM = "task-list-item"
@@ -109,7 +108,6 @@ export const mdxComponents = {
   HeadStartTable,
   LegalNotice,
   PostFaq,
-  RegionalDiscounts,
   RepositoryFact,
   RepositoryTable,
   ScaffoldCommand,
@@ -127,6 +125,7 @@ export const mdxComponents = {
   TableRow,
   Tabs,
   TierPrice,
+  TierPriceInHours,
   a: MdxLink,
   code: MdxCode,
   li: MdxListItem,

@@ -6,7 +6,7 @@ metaDescription: "Jak powstrzymać dryf dokumentacji, gdy piszą ją agenci AI: 
 excerpt: "Liczba wpisana na stronę to kopia czegoś, co wie kod, a każda kopia z czasem się rozjeżdża. Gdy dokumentację, wpisy i tłumaczenia piszą agenci, rozjeżdża się we wszystkich językach naraz. Ten przewodnik dzieli wszystko, co mówi serwis, według tego, gdzie leży źródło prawdy, i pokazuje krok builda, komponenty, kontrole i statusy, dzięki którym saasyland.com nie twierdzi niczego, czego nie robi kod."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Jeden turkusowy kwadrat zasila rozgałęzionymi liniami pięć rzędów białych kwadratów: każda liczba w serwisie pochodzi z jednego źródła."
 tags:
@@ -201,7 +201,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 Liczba jest formatowana z separatorami danego języka, a z `unit` także ze słowem tego języka na sekundy, godziny, dni albo procenty, w odpowiedniej formie liczby mnogiej. Ciąg znaków jest wyświetlany jako kod, bo każdy fakt tekstowy to ścieżka, polecenie albo identyfikator, który musi wyglądać tak samo w każdym języku. Lista staje się listą elementów kodu w danym języku: „a, b and c” po angielsku, „a, b et c” po francusku.
 
-Tabele są traktowane tak samo. `<RepositoryTable>` wyświetla wiersze, które buduje kod, pod nazwami kolumn, które tłumaczy strona: deklaracje uprawnień każdej roli, typy commitów i ich emoji, regionalne mnożniki cen z ich krajami, formy zwracania się, których dany język nie może używać. Tabela wpisana w <RepositoryFact name="languages" /> językach to <RepositoryFact name="languages" /> kopii struktury danych; tabela wyświetlona ze struktury to jedna.
+Tabele są traktowane tak samo. `<RepositoryTable>` wyświetla wiersze, które buduje kod, pod nazwami kolumn, które tłumaczy strona: deklaracje uprawnień każdej roli, typy commitów i ich emoji, przeniesione strony i ich nowe adresy, formy zwracania się, których dany język nie może używać. Tabela wpisana w <RepositoryFact name="languages" /> językach to <RepositoryFact name="languages" /> kopii struktury danych; tabela wyświetlona ze struktury to jedna.
 
 Trzy miejsca nie potrafią wyrenderować komponentu i każde potrzebuje własnej odpowiedzi:
 
@@ -237,7 +237,7 @@ Każdy zatytułowany blok kodu w tym artykule jest sprawdzany w ten sposób, we 
 
 **Pilnuj, żeby tłumaczenia zachowywały strukturę strony angielskiej.** Tłumaczenie musi mieć te same fragmenty kodu w linii, te same komponenty z tymi samymi propsami, te same linki i tę samą liczbę wierszy tabel co strona angielska. To ta kontrola na dobre skończyła z tłumaczeniem poleceń i ścieżek: tłumacz, człowiek czy agent, może przeformułować każde zdanie, ale nie może zmienić ani jednego znaku między grawisami.
 
-**Sprawdzaj systemy zewnętrzne względem kodu przed wdrożeniem.** Ceny są zadeklarowane w `TIER_PRICES`; operator płatności trzyma ich własną kopię w swoim katalogu produktów, a niezgodność oznaczałaby pobranie jednej ceny, gdy strona pokazuje inną. Nasz skrypt wdrożenia, `bun run deploy:<environment>`, uruchamia `polar:verify` przed buildem i kończy się błędem, gdy cena produktu w Polarze różni się od stałej albo gdy jego klucze licencyjne dopuszczają inną liczbę urządzeń niż `LICENSE_ACTIVATION_LIMITS`. Wdrożenie, które CI uruchamia po każdym pushu do `main`, go nie uruchamia, bo CI nie ma żadnego `.env.<environment>` do odczytania, więc po każdej zmianie w Polarze uruchamiamy go też ręcznie. Komunikat błędu wymienia stałą, więc ten, kto go czyta, wie, która strona jest źródłem.
+**Liczby zostaw systemowi zewnętrznemu, który je ustala, a każdą kopię sprawdzaj przed wdrożeniem.** Ceny są w katalogu produktów operatora płatności, a strony odczytują je stamtąd: Worker wpisuje każdą cenę w stronę z migawki katalogu, którą odświeżają webhooki operatora, więc cenę zmienia się w jednym miejscu. Płatność za licencję wciąż trzyma własną kopię w `TIER_PRICES`, a niezgodność oznaczałaby pobranie jednej ceny, gdy strona pokazuje inną. Nasz skrypt wdrożenia, `bun run deploy:<environment>`, uruchamia `polar:verify` przed buildem i kończy się błędem, gdy cena produktu w Polarze różni się od tej kopii albo gdy jego klucze licencyjne dopuszczają inną liczbę urządzeń niż `LICENSE_ACTIVATION_LIMITS`. Wdrożenie, które CI uruchamia po każdym pushu do `main`, go nie uruchamia, bo CI nie ma żadnego `.env.<environment>` do odczytania, więc po każdej zmianie w Polarze uruchamiamy go też ręcznie. Komunikat błędu wymienia stałą, więc ten, kto go czyta, wie, która strona jest źródłem.
 
 ## Statusy zamiast czasów gramatycznych
 
@@ -290,7 +290,7 @@ export const HEAD_START_HOURS = Math.min(
 
 Główna liczba wynosi <RepositoryFact name="headStartHours" />. Pułap to liczba, którą serwis podawał już, zanim powstały wiersze, więc rozpisanie mogło twierdzenie tylko potwierdzić albo obniżyć. Jeśli wiersz zostanie usunięty, liczba spadnie, choć nikt nie poprawi żadnej strony. Wpisy, które o niej piszą, wyświetlają każdy wiersz z jego oszacowaniem, więc czytelnik, który nie zgadza się z oszacowaniem, widzi, z którym i o ile.
 
-To samo dotyczy każdej liczby obliczanej z ceny. Twierdzenie, że Podstawa kosztuje mniej niż <RepositoryFact name="corePriceInHours" unit="hour" /> pracy doświadczonego programisty, to stała `CORE_PRICE_IN_HOURS`, obliczana z ceny i przykładowej stawki godzinowej zadeklarowanej obok niej, a test kończy się błędem, jeśli cena kiedykolwiek przestanie mieścić się w tej liczbie godzin. #132 usunął z prozy każdą wpisaną sumę wyprowadzoną z cen, na przykład różnicę między dwoma pakietami, bo wpisana różnica jest błędna w dniu, w którym zmieni się którakolwiek z cen.
+To samo dotyczy każdej liczby obliczanej z ceny. Twierdzenie, że Podstawa kosztuje mniej niż <TierPriceInHours tier="core" /> pracy doświadczonego programisty, wszędzie, gdzie się pojawia, jest obliczane z ceny i przykładowej stawki godzinowej: Worker dzieli cenę, którą wpisuje w stronę, przez `ILLUSTRATIVE_HOURLY_RATE` i zaokrągla w górę, więc liczba godzin zmienia się razem z ceną. #132 usunął z prozy każdą wpisaną sumę wyprowadzoną z cen, na przykład różnicę między dwoma pakietami, bo wpisana różnica jest błędna w dniu, w którym zmieni się którakolwiek z cen.
 
 ## Jeden kontrakt między dwoma repozytoriami
 

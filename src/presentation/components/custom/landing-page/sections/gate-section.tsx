@@ -8,7 +8,6 @@ import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { CTA_CLASSES } from "~/src/data/cta"
-import { TIER_PRICES } from "~/src/data/license"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
@@ -55,7 +54,7 @@ export const GateSection = (): JSX.Element => {
         <Reveal className="mt-12 w-full" delay={TERMS_DELAY_MS} variant="quiet">
           <p className="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1">
             <span className="text-price text-foreground tabular-nums">
-              <Price amount={TIER_PRICES[LICENSE_TIER.CORE]} />
+              <Price tier={LICENSE_TIER.CORE} />
             </span>{" "}
             <span className="text-spec text-muted-foreground">{t("terms")}</span>
           </p>

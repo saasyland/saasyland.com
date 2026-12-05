@@ -28,7 +28,7 @@ metaTitle: "テストの構成：Vitest、Playwright、CI"
 - プロバイダーと同じ項目をチェックします。API キーまたはアクセストークン、エンドポイントとメソッド、ボディまたはクエリを、SDK 自身のリクエストモデル（`EmailApiOptions`、`models.CheckoutCreate`、`models.LicenseKeyDeactivate`）に合わせて型付けした厳密な Zod スキーマで検証します。Polar のテストダブルは、組織に存在しない商品も、別の商品に付けたチェックアウト価格や Polar の最低価格を下回るチェックアウト価格も拒否します。
 - プロバイダーと同じように応答します。Resend は、同じ `Idempotency-Key` が繰り返されると二重に送信せずに最初の結果を返し、そのキーが別のメールとともに再び届くと 409 を返します。Polar は完全な `models.Checkout`、`models.Order`、`models.LicenseKeyWithActivations` オブジェクトを返し、保持していない注文やキーには 404 を返します。
 - Polar のダブルは、各機能が販売する商品とライセンスキー特典を提供します。それぞれのモジュールの `__test__/fixtures/<feature>.polar-catalogue.ts` にあり、`src/platform/testing/mocks/polar.ts` の `CATALOGUES` がインポートします。商品は ID、名前、通貨の最小単位で表した価格とその通貨、請求間隔からなり、買い切りの商品には請求間隔がありません。テストダブルはリセットのたびにカタログを投入し直すため、テストが `seedPolarCatalogue` で追加した月額プランなどの商品は、次のテストには残りません。
-- ライセンスの機能のカタログはコードから作られます。プランごとの商品は ID を `POLAR_PRODUCT_IDS`、価格を `TIER_PRICES` から取り、商品ごとのライセンスキーの特典はアクティベーション数の上限を `LICENSE_ACTIVATION_LIMITS` から取ります。チェックアウトは `prices` に商品の固定価格を独自に指定でき、注文ではその価格が請求されます。
+- ライセンスの機能のカタログ。プランごとの商品は ID を `POLAR_PRODUCT_IDS`、価格を `LICENSE_TEST_PRICES`（`src/modules/license/__test__/fixtures/polar-product.ts`）から取り、商品ごとのライセンスキーの特典はアクティベーション数の上限を `LICENSE_ACTIVATION_LIMITS` から取り、`LICENSE_TEST_REGIONAL_BANDS` の区分ごとに地域割引が 1 つあります。サイトは Polar から読み取るのと同じように、このカタログから価格を読み取ります。チェックアウトは `prices` に商品の固定価格を独自に指定でき、注文ではその価格が請求されます。
 - プロバイダーが拒否するリクエストや、アプリが呼び出さないエンドポイントへのリクエストは記録され、アプリがそのエラーを捕捉した場合でも、共通の `afterEach` がテストを失敗させます。
 
 ## 統合テストのスイート [#integration-suites]

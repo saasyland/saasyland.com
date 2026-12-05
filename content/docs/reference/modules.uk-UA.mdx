@@ -28,8 +28,9 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.api.ts`: `licenseApiHandlers`, API ліцензій для CLI, який обслуговують `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: ключ R2 і підписана URL-адреса бандла шаблонів випуску (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, який відповідає на запити `/bundles/` з R2
-- `license/license.ppp.ts`: `buyerTierPrice`, ціна, яку оплата стягує з покупця за план, з урахуванням регіональної ціни
-- `license/license.pricing.ts`: діапазони регіональних цін (`PPP_TIERS`), їхні множники й відсотки та cookie відмови
+- `license/license.ppp.ts`: ціни планів для покупця зі знімка цін Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`) і `buyerTierPrice`, ціна з `TIER_PRICES`, яку стягує оплата ліцензії
+- `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
+- `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент

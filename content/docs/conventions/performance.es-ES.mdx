@@ -260,6 +260,25 @@ Un navegador cuya sesión terminó en otro lugar ve ahora **Tu cuenta** hasta qu
 
 `e2e/specs/header-session.spec.ts` comprueba, en Chromium y WebKit, que una página muestra la etiqueta correcta antes de que se ejecute ningún script, que ningún enlace de la cabecera se mueve mientras carga una página sin sesión o con sesión y que el enlace de la cuenta queda a la misma distancia de sus vecinos que los demás enlaces, en inglés y en polaco, que un navegador sin sesión no pide ninguna sesión, que una sesión terminada devuelve la etiqueta a **Iniciar sesión**, colocada como en cualquier página sin sesión, y no vuelve a preguntar, y que una pulsación en **Tu cuenta** llega al espacio de trabajo, antes de que se ejecuten los scripts o mientras se carga la sesión.
 
+## El Worker escribe los precios en la página [#the-worker-writes-the-prices-into-the-page]
+
+Los precios viven en Polar, así que una página prerenderizada no puede contenerlos, y tampoco puede conocer el país del visitante. Pedirlos desde el navegador costaría a cada página con precios una petición y un segundo renderizado, y renderizar la página de inicio en cada petición echaría a perder lo que el prerenderizado ahorra en el tiempo hasta el primer byte. En su lugar, `rewriteTierPrices` los escribe cuando el HTML sale del Worker: lee de KV la instantánea de precios de Polar, que cada ubicación de Cloudflare guarda en caché durante `PRICE_SNAPSHOT_CACHE_SECONDS`, rellena cada hueco de precio y marca `<body>` con los precios de la página. Los componentes leen esa marca al hidratarse, así que React renderiza el texto que escribió el Worker y no renderiza nada una segunda vez, y la página de inicio no hace ninguna petición ni carga ningún script para sus precios (consulta [Página de inicio](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- La reescritura espera a la lectura de KV en `<body>`, cuando el head ya ha salido, así que la hoja de estilos y las fuentes empiezan a cargarse antes.
+- `src/server.ts` carga la reescritura con un `import()` dinámico, así que ni ella ni Zod entran en las importaciones estáticas del arranque, que pasaron de 45.196 a 43.326 bytes cuando esta reescritura sustituyó a la de los precios regionales, que se importaba de forma estática.
+- El precio regional, su etiqueta y la oferta son texto que escribe el Worker, no `content` de CSS, así que los lectores de pantalla los leen, y un visitante de fuera de un tramo regional no recibe nada de ese texto.
+
+Medido sobre builds de `bun run build:test` servidas por `vp preview` detrás de un proxy HTTP/2 con Brotli, Lighthouse 13 en `/`, 5 ejecuciones intercaladas por celda, medianas, en una máquina muy cargada por otras builds (`benchmarkIndex` de unos 3400), así que las puntuaciones absolutas son más bajas que las que da PageSpeed Insights:
+
+| Medida                                                           | Antes   | Después |
+| ---------------------------------------------------------------- | ------- | ------- |
+| Puntuación de rendimiento en móvil                               | 97      | 97      |
+| Largest Contentful Paint en móvil                                | 2442 ms | 2433 ms |
+| Total Blocking Time en móvil                                     | 75 ms   | 44 ms   |
+| Puntuación de rendimiento en escritorio, CPU ralentizada 7 veces | 78      | 81      |
+| Total Blocking Time en escritorio                                | 505 ms  | 427 ms  |
+| Cumulative Layout Shift                                          | 0       | 0       |
+
 ## Los enlaces de React Aria precargan como los del router [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` pertenece al `<Link>` de TanStack Router. Las barras laterales, `LinkButton` y los demás botones de enlace eran `Link`s de React Aria que navegan a través del `RouterProvider` de React Aria, así que dejar el puntero sobre ellos no cargaba nada y un clic esperaba el código y las funciones de servidor de la página. Ahora `LinkButton` es `createLink(AnchorButton)` y `SidebarMenuLink` es `createLink(SidebarMenuButton)`, como TanStack Router documenta para React Aria Components: aceptan `to`, con `params` y `search`, y precargan por intención, al recibir el foco y al tocarlos como `<Link>`. `AnchorButton` se queda para direcciones fuera del árbol de rutas. `TabsLink`, las pestañas de `/admin/users`, llama a `router.preloadRoute` cuando el puntero se detiene sobre una pestaña o esta recibe el foco, y un resultado de `AdminCommandPalette` hace lo mismo cuando el puntero se detiene sobre él.

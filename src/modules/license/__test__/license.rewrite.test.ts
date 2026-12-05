@@ -1,0 +1,251 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
+import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
+
+import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { PPP_ATTRIBUTE, PPP_COOKIE, PPP_DECLINED, TIER_PRICE_SLOT, parseTierPrices } from "~/src/modules/license/license.pricing"
+import { rewriteTierPrices } from "~/src/modules/license/license.rewrite"
+
+import { toScriptJson } from "~/src/lib/script-json"
+
+type Handlers = HTMLRewriterElementContentHandlers
+
+const rewriteHandlers = new Map<string, Handlers>()
+const transformPage = vi.fn<(page: Response) => Response>()
+
+class TestHTMLRewriter {
+  on(selector: string, handlers: Handlers): this {
+    rewriteHandlers.set(selector, handlers)
+    return this
+  }
+
+  transform(page: Response): Response {
+    return transformPage(page)
+  }
+}
+
+const OFFERS_SCRIPT = `script[${TIER_PRICE_SLOT.OFFERS}]`
+
+const spaced = (text: string): string => text.replaceAll(/\s/gu, " ")
+
+const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
+  const content: string[] = []
+  const removed: string[] = []
+  const set: [string, string][] = []
+
+  return {
+    content,
+    element: {
+      getAttribute: (name: string) => attributes[name] ?? null,
+      removeAttribute: (name: string) => {
+        removed.push(name)
+      },
+      setAttribute: (name: string, value: string) => {
+        set.push([name, value])
+      },
+      setInnerContent: (text: string) => {
+        content.push(text)
+      },
+    },
+    removed,
+    set,
+  }
+}
+
+const runElement = async (selector: string, element: object): Promise<void> => {
+  const handlers = rewriteHandlers.get(selector)
+  if (handlers?.element === undefined) {
+    throw new Error(`The price rewrite registered no ${selector} element handler`)
+  }
+  await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
+}
+
+const fill = async (attribute: string, attributes: Readonly<Record<string, string>>): Promise<string[]> => {
+  const { content, element } = fakeElement(attributes)
+  await runElement(`[${attribute}]`, element)
+  return content.map((text) => spaced(text))
+}
+
+const rewrite = ({ cookie, country, locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) => {
+  const headers = new Headers()
+  if (country !== undefined) {
+    headers.set(COUNTRY_HEADER, country)
+  }
+  if (cookie !== undefined) {
+    headers.set("Cookie", cookie)
+  }
+  return rewriteTierPrices(new Response("<html><body></body></html>"), { locale, request: new Request("https://localhost/", { headers }) })
+}
+
+const stampOf = async () => {
+  const { element, set } = fakeElement()
+  await runElement("body", element)
+  return set
+}
+
+const runOffers = async (json: string): Promise<{ removed: number; replaced: string[] }> => {
+  const handlers = rewriteHandlers.get(OFFERS_SCRIPT)
+  if (handlers?.text === undefined) {
+    throw new Error("The price rewrite registered no structured data handler")
+  }
+  const replaced: string[] = []
+  const removed: string[] = []
+  const half = Math.floor(json.length / 2)
+  const chunks = [
+    [json.slice(0, half), false],
+    [json.slice(half), false],
+    ["", true],
+  ] as const
+  const chunkOf = ([text, lastInTextNode]: (typeof chunks)[number]) => ({
+    lastInTextNode,
+    remove: () => {
+      removed.push(text)
+    },
+    replace: (content: string) => {
+      replaced.push(content)
+    },
+    text,
+  })
+  for (const chunk of chunks) {
+    await Reflect.apply(handlers.text.bind(handlers), handlers, [chunkOf(chunk)])
+  }
+  return { removed: removed.length, replaced }
+}
+
+const offersFrom = async (json: string): Promise<string[]> => {
+  const { replaced } = await runOffers(json)
+  return replaced
+}
+
+const productNode = (sku: string) => ({ "@type": "Product", name: `<${sku}>`, offers: { "@type": "Offer" }, sku })
+
+beforeEach(() => {
+  rewriteHandlers.clear()
+  transformPage.mockReset()
+  transformPage.mockImplementation((page) => page)
+  vi.stubGlobal("HTMLRewriter", TestHTMLRewriter)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+describe("the tier prices the Worker writes into a page", () => {
+  it("stamps the body with the regular prices from Polar and fills each price slot in the page's locale", async () => {
+    rewrite({ country: "US", locale: "de-DE" })
+
+    const [[name, stamp] = []] = await stampOf()
+    expect(name).toBe(TIER_PRICE_SLOT.STAMP)
+    expect(parseTierPrices(stamp ?? "")).toStrictEqual({
+      currency: "USD",
+      tiers: {
+        [LICENSE_TIER.AGENCY]: { regular: LICENSE_TEST_PRICES.agency },
+        [LICENSE_TIER.COMPLETE]: { regular: LICENSE_TEST_PRICES.complete },
+        [LICENSE_TIER.CORE]: { regular: LICENSE_TEST_PRICES.core },
+      },
+    })
+    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE })).toStrictEqual(["249 $"])
+    expect(await fill(TIER_PRICE_SLOT.HOURS, { [TIER_PRICE_SLOT.HOURS]: LICENSE_TIER.CORE })).toStrictEqual(["2 Stunden"])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_PRICE, { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE })).toStrictEqual([])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" })).toStrictEqual([])
+    expect(await fill(TIER_PRICE_SLOT.REGION, {})).toStrictEqual([])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_DISCOUNT, {})).toStrictEqual([])
+  })
+
+  it.each([
+    { discount: "30%", locale: "en-US", price: "$174", region: "Poland" },
+    { discount: "30%", locale: "pl-PL", price: "174 USD", region: "Polska" },
+  ] as const)("adds the regional price, the region and its discount for a buyer in Poland in $locale", async (expected) => {
+    rewrite({ country: "pl", locale: expected.locale })
+
+    const set = await stampOf()
+    expect(set.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
+    expect(parseTierPrices(set[0]?.[1] ?? "")).toMatchObject({
+      region: { country: "PL", discount: 0.3 },
+      tiers: { [LICENSE_TIER.CORE]: { regional: 174, regular: LICENSE_TEST_PRICES.core } },
+    })
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_PRICE, { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE })).toStrictEqual([
+      expected.price,
+    ])
+    expect(await fill(TIER_PRICE_SLOT.REGION, {})).toStrictEqual([expected.region])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_DISCOUNT, {})).toStrictEqual([expected.discount])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" })).toStrictEqual([
+      "Regional pricing",
+    ])
+    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, {})).toStrictEqual([""])
+  })
+
+  it("fills no slot that names no tier", async () => {
+    rewrite()
+
+    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: "enterprise" })).toStrictEqual([])
+    expect(await fill(TIER_PRICE_SLOT.PRICE, {})).toStrictEqual([])
+  })
+
+  it("leaves the page as it is, and says why, when Polar's prices cannot be read", async () => {
+    const report = vi.spyOn(console, "error").mockImplementation(() => {})
+    revokePolarScope(POLAR_SCOPE.DISCOUNTS)
+    rewrite({ country: "PL" })
+
+    expect(await stampOf()).toStrictEqual([])
+    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE })).toStrictEqual([])
+    expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
+    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
+    expect(takeProviderRefusals()).toHaveLength(1)
+  })
+
+  it.each([
+    { checked: true, cookie: undefined },
+    { checked: false, cookie: `${PPP_COOKIE}=${PPP_DECLINED}` },
+  ])("keeps the regional pricing checkbox checked: $checked, for the cookie $cookie", async ({ checked, cookie }) => {
+    rewrite({ country: "PL", ...(cookie !== undefined && { cookie }) })
+
+    const { element, removed } = fakeElement()
+    await runElement(".ppp-offer input", element)
+    expect(removed).toStrictEqual(checked ? [] : ["checked"])
+  })
+
+  it("gives each tier's offer in the structured data its regular price and currency, and leaves every other node alone", async () => {
+    rewrite({ country: "PL" })
+    const organization = { "@id": "#organization", "@type": "Organization" }
+    const json = toScriptJson({
+      "@context": "https://schema.org",
+      "@graph": [organization, productNode(LICENSE_TIER.CORE), productNode("other")],
+    })
+
+    const { removed, replaced } = await runOffers(json)
+
+    expect(removed).toBe(2)
+    expect(replaced).toHaveLength(1)
+    expect(replaced[0]).not.toContain("<")
+    expect(JSON.parse(replaced[0] ?? "")).toStrictEqual({
+      "@context": "https://schema.org",
+      "@graph": [
+        organization,
+        { ...productNode(LICENSE_TIER.CORE), offers: { "@type": "Offer", price: LICENSE_TEST_PRICES.core, priceCurrency: "USD" } },
+        productNode("other"),
+      ],
+    })
+  })
+
+  it("leaves structured data it cannot read as it is", async () => {
+    rewrite()
+
+    expect(await offersFrom("{not json")).toStrictEqual(["{not json"])
+    expect(await offersFrom('{"name":"no graph"}')).toStrictEqual(['{"name":"no graph"}'])
+  })
+
+  it("transforms the page it is given", () => {
+    const page = rewrite()
+
+    expect(transformPage).toHaveBeenCalledOnce()
+    expect(page).toBeInstanceOf(Response)
+  })
+})

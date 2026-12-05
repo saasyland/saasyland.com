@@ -5,8 +5,9 @@ import { Check } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { CORE_PRICE_IN_HOURS, TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { CONSULTING_HOURLY_RATE, ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -19,6 +20,7 @@ import { Github } from "~/src/presentation/components/custom/icons"
 import { RepositoryStars } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { PRICE_TAGS, PricingTiers, type TierAction, TierStructuredData } from "~/src/presentation/components/custom/pricing"
+import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_GITHUB_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -159,8 +161,8 @@ export const PricingSection = (): JSX.Element => {
               {t.rich("ledger.body", {
                 ...PRICE_TAGS,
                 ...REPOSITORY_FACTS,
-                coreHours: CORE_PRICE_IN_HOURS,
                 hourlyRate: format.number(ILLUSTRATIVE_HOURLY_RATE, CURRENCY_FORMAT),
+                hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} />,
               })}
             </p>
           </div>

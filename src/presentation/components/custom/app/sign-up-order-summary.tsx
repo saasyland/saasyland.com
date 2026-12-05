@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { redirectTierSchema } from "~/src/modules/license/license.zod"
 
-import { PURCHASE_STEP, PURCHASE_STEP_COUNT, TIER_PRICES } from "~/src/data/license"
+import { PURCHASE_STEP, PURCHASE_STEP_COUNT } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -24,7 +24,6 @@ export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | u
   const headingId = useId()
 
   const tier = redirectTierSchema.parse(redirect)
-  const amount = TIER_PRICES[tier]
 
   return (
     <section aria-labelledby={headingId} className="mt-6 rounded-lg border border-ring/40 bg-card p-5">
@@ -32,7 +31,7 @@ export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | u
         <span>{tTier(`tiers.${tier}.name`)}</span>{" "}
         <span className="flex items-baseline gap-2">
           <span className="tabular-nums">
-            <Price amount={amount} />
+            <Price tier={tier} />
           </span>{" "}
           <span className="text-spec font-normal text-muted-foreground">{tTier(`tiers.${tier}.period`)}</span>
         </span>
@@ -40,7 +39,7 @@ export const SignUpOrderSummary = ({ redirect }: Readonly<{ redirect: string | u
       <p className="mt-2 text-body-sm text-pretty text-muted-foreground">
         {t.rich("steps", {
           current: PURCHASE_STEP.ACCOUNT,
-          price: () => <Price amount={amount} />,
+          price: () => <Price tier={tier} />,
           step: (chunks: ReactNode) => <span className="font-medium text-foreground">{chunks}</span>,
           total: PURCHASE_STEP_COUNT,
         })}

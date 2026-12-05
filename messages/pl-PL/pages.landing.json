@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Zestaw startowy SaaS, którego AI nie zepsuje",
-    "description": "Kod pisze Twój agent AI, a o scaleniu decydują próg {coverageThreshold, number}% pokrycia testami, ścisłe typy i AGENTS.md. Zwykły kod w wybranym stacku, od {price} jednorazowo."
+    "description": "Kod pisze Twój agent AI, a o scaleniu decydują próg {coverageThreshold, number}% pokrycia testami, ścisłe typy i AGENTS.md. Zwykły kod w wybranym stacku, za jednorazową opłatą."
   },
   "hero": {
     "title": "Fundament SaaS, którego <accent>agent AI nie zepsuje</accent>.",
@@ -240,7 +240,7 @@
     "description": "Zacznij za darmo od kodu źródłowego tej strony na licencji MIT albo zapłać raz za generator: dożywotnie aktualizacje rdzenia, bez opłat za użytkownika. Ten sam model, który ten kod pozwala zaoferować Twoim klientom.",
     "ledger": {
       "lead": "Nie kupujesz kodu. Odzyskujesz czas.",
-      "body": "Policz to w swoich godzinach. Przy stawce {hourlyRate} za godzinę <price></price> to mniej niż {coreHours, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}} Twojej pracy. Praca, którą to zastępuje, trwa dużo dłużej: logowanie z uwierzytelnianiem dwuskładnikowym i OAuth, warstwa danych z typami, e-maile transakcyjne, panel administracyjny, warstwa i18n dla {languages, number} języków i zestaw testów, który naprawdę blokuje scalenie. Każda z tych rzeczy to problem rozwiązany już wiele razy, który przyszłoby Ci rozwiązywać od nowa, a żadna nie jest powodem, dla którego ktokolwiek Ci zapłaci."
+      "body": "Policz to w swoich godzinach. Przy stawce {hourlyRate} za godzinę <price></price> to mniej niż <hours></hours> Twojej pracy. Praca, którą to zastępuje, trwa dużo dłużej: logowanie z uwierzytelnianiem dwuskładnikowym i OAuth, warstwa danych z typami, e-maile transakcyjne, panel administracyjny, warstwa i18n dla {languages, number} języków i zestaw testów, który naprawdę blokuje scalenie. Każda z tych rzeczy to problem rozwiązany już wiele razy, który przyszłoby Ci rozwiązywać od nowa, a żadna nie jest powodem, dla którego ktokolwiek Ci zapłaci."
     },
     "otherOptions": "Inne możliwości"
   },

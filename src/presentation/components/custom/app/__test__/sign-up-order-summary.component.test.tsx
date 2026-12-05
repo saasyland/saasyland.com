@@ -1,6 +1,6 @@
 import { cleanup, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -8,9 +8,12 @@ import { getTestMessages, nameMatching } from "~/src/integrations/use-intl/__tes
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
 import { LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 
-import { PURCHASE_STEP, PURCHASE_STEP_COUNT, TIER_PRICES } from "~/src/data/license"
+import { PURCHASE_STEP, PURCHASE_STEP_COUNT } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { SignUpOrderSummary, SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary"
@@ -19,12 +22,10 @@ import pricing from "~/messages/en-US/components.custom.pricing.json"
 import plPricing from "~/messages/pl-PL/components.custom.pricing.json"
 import { ROUTES } from "~/src/routes"
 
-const LIST_PRICE_CLASS = "pv-100"
-
 const tierRedirect = (tier: LicenseTier): string => `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier }).toString()}`
 
 const listPrice = (locale: SupportedLocale, tier: LicenseTier): string =>
-  new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(TIER_PRICES[tier]).replaceAll(/\s/gu, " ")
+  new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[tier]).replaceAll(/\s/gu, " ")
 
 const renderSummary = (tier: LicenseTier, locale: SupportedLocale = I18N.DEFAULT_LOCALE) =>
   renderWithRouter(
@@ -33,16 +34,20 @@ const renderSummary = (tier: LicenseTier, locale: SupportedLocale = I18N.DEFAULT
     </IntlProvider>,
   )
 
+beforeEach(() => {
+  stampTierPrices()
+})
+
 afterEach(cleanup)
 
 describe("SignUpOrderSummary", () => {
-  it.each(LICENSE_TIERS)("heads the order with the name of %s, its price from TIER_PRICES and its one-time period", (tier) => {
+  it.each(LICENSE_TIERS)("heads the order with the name of %s, its price from Polar and its one-time period", (tier) => {
     renderSummary(tier)
 
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${pricing.tiers[tier].name}`, "u") })
 
     expect(screen.getByRole("region")).toContainElement(heading)
-    expect(within(heading).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveClass(LIST_PRICE_CLASS)
+    expect(within(heading).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
     expect(within(heading).getByText(pricing.tiers[tier].period)).toBeInTheDocument()
   })
 
@@ -54,7 +59,7 @@ describe("SignUpOrderSummary", () => {
 
     expect(steps).toContainElement(step)
     expect(steps).toHaveTextContent(/once with Polar\.$/u)
-    expect(within(steps).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveClass(LIST_PRICE_CLASS)
+    expect(within(steps).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
   })
 
   it("links the refund window from REFUND_TERMS to the refund policy", () => {
@@ -71,7 +76,7 @@ describe("SignUpOrderSummary", () => {
 
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${plPricing.tiers.core.name}`, "u") })
 
-    expect(within(heading).getAllByText(listPrice("pl-PL", LICENSE_TIER.CORE)).at(0)).toHaveClass(LIST_PRICE_CLASS)
+    expect(within(heading).getAllByText(listPrice("pl-PL", LICENSE_TIER.CORE)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
     const refund = nameMatching(`Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni`)
     expect(screen.getByRole("link", { name: refund })).toHaveAttribute("href", ROUTES.REFUNDS)
   })

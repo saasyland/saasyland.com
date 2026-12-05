@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Un kit de inicio SaaS a prueba de agentes de IA",
-    "description": "Tu agente escribe el código; una cobertura del {coverageThreshold, number} %, tipos estrictos y AGENTS.md deciden qué entra. Código estándar en tu stack, pago único desde {price}."
+    "description": "Tu agente escribe el código; una cobertura del {coverageThreshold, number} %, tipos estrictos y AGENTS.md deciden qué entra. Código estándar en tu stack, con un pago único."
   },
   "hero": {
     "title": "La base SaaS que tu <accent>agente de IA no puede romper</accent>.",
@@ -240,7 +240,7 @@
     "description": "Empieza gratis con el código fuente MIT de este sitio o paga una sola vez por el generador: actualizaciones de por vida del núcleo y ninguna tarifa por usuario. La misma estructura de costes que esta base de código busca ofrecer a tus clientes.",
     "ledger": {
       "lead": "No compras código: recuperas tu tiempo.",
-      "body": "Calcula el precio en horas de trabajo. A {hourlyRate} por hora, <price></price> son menos de {coreHours, plural, one {# hora} other {# horas}} de tu tiempo. El trabajo que te ahorras dura mucho más: autenticación con dos factores y OAuth, una capa de datos tipada, correo transaccional, una consola de administración, internacionalización en {languages, number} idiomas y pruebas que realmente bloquean la integración de código defectuoso. Son problemas ya resueltos que tendrías que resolver otra vez. Ninguno es el motivo por el que alguien te pagará."
+      "body": "Calcula el precio en horas de trabajo. A {hourlyRate} por hora, <price></price> son menos de <hours></hours> de tu tiempo. El trabajo que te ahorras dura mucho más: autenticación con dos factores y OAuth, una capa de datos tipada, correo transaccional, una consola de administración, internacionalización en {languages, number} idiomas y pruebas que realmente bloquean la integración de código defectuoso. Son problemas ya resueltos que tendrías que resolver otra vez. Ninguno es el motivo por el que alguien te pagará."
     },
     "otherOptions": "Otras opciones"
   },

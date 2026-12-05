@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { TIER_PRICES } from "../../src/data/license"
+import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { LESSON_ACCESS } from "../../src/modules/lesson/lesson.constants"
 import { LICENSE_TIER } from "../../src/modules/license/license.constants"
@@ -15,7 +15,7 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 const [, , paid] = TEST_LESSONS
 const [, , checklist] = TEST_MATERIALS
 const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON_ACCESS.PAID)
-const COMPLETE_OFFER = `Complete · $${String(TIER_PRICES[LICENSE_TIER.COMPLETE])} one-time`
+const COMPLETE_OFFER = `Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`
 
 const lessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
 

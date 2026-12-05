@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "site": "Ce site",
+    "cli": "Généré par la CLI"
+  },
+  "groups": {
+    "accounts": {
+      "title": "Comptes et connexion.",
+      "features": {
+        "password": "Inscription par e-mail avec lien de confirmation.",
+        "oauth": "Connexion avec Google et GitHub.",
+        "twoFactor": "Authentification à deux facteurs.",
+        "breachedPasswords": "Réinitialisation et mots de passe compromis.",
+        "sessions": "Sessions actives.",
+        "emails": "E-mails de compte dans la langue du destinataire.",
+        "invitations": "Invitations dans l’équipe."
+      }
+    },
+    "payments": {
+      "title": "Paiements, licences et facturation.",
+      "features": {
+        "checkout": "Paiement avec Polar.",
+        "stripe": "Stripe à la place de Polar.",
+        "licences": "Clés de licence limitées en machines.",
+        "licenceApi": "API de licence pour la ligne de commande.",
+        "regionalPricing": "Tarifs régionaux.",
+        "upgrades": "Passage à un forfait supérieur.",
+        "discounts": "Codes de réduction."
+      }
+    },
+    "admin": {
+      "title": "Console d’administration.",
+      "features": {
+        "dashboard": "Tableau de bord des revenus et des inscriptions.",
+        "users": "Gestion des utilisateurs.",
+        "impersonation": "Emprunt d’identité.",
+        "dataGrid": "Une seule grille de données pour tous les tableaux.",
+        "orders": "Commandes et clients.",
+        "commandPalette": "Palette de commandes.",
+        "products": "Produits dans Polar.",
+        "roles": "Rôles d’administrateur et d’éditeur.",
+        "auditLog": "Journal d’audit.",
+        "live": "Console en temps réel."
+      }
+    },
+    "workspace": {
+      "title": "Espace client.",
+      "features": {
+        "billing": "Page de facturation.",
+        "settings": "Paramètres du compte.",
+        "deleteAccount": "Suppression du compte en libre-service.",
+        "timeZone": "Choix du fuseau horaire.",
+        "licencePage": "Page de la licence."
+      }
+    },
+    "content": {
+      "title": "Documentation, blog et cours.",
+      "features": {
+        "docs": "Site de documentation.",
+        "blog": "Blog en MDX.",
+        "courses": "Cours vidéo.",
+        "courseEditor": "Éditeur de cours.",
+        "newsletter": "Newsletter."
+      }
+    },
+    "quality": {
+      "title": "Qualité et ingénierie.",
+      "features": {
+        "coverage": "Seuil de couverture de {coverageThreshold, number} %.",
+        "tests": "Tests unitaires, de composants et dans le navigateur.",
+        "agents": "AGENTS.md et conventions.",
+        "ci": "CI sur chaque pull request.",
+        "strictCode": "Types, lint et formatage stricts.",
+        "selfHosting": "Cloudflare ou votre propre serveur.",
+        "splitApi": "Une API Hono séparée.",
+        "prisma": "Drizzle ou Prisma."
+      }
+    },
+    "languages": {
+      "title": "Langues et référencement.",
+      "features": {
+        "languages": "{languages, number} langues.",
+        "translatedDocs": "Documentation dans toutes les langues.",
+        "styleGuides": "Guides de style et glossaires.",
+        "searchSnippets": "Titres pour la recherche et aperçus sociaux.",
+        "sitemap": "Sitemap daté dans toutes les langues.",
+        "indexNow": "IndexNow."
+      }
+    },
+    "compliance": {
+      "title": "Conformité et sécurité.",
+      "features": {
+        "noTrackers": "Aucun traceur ni outil d’analyse tiers.",
+        "securityHeaders": "En-têtes de sécurité stricts.",
+        "accessibility": "Contrôles d’accessibilité.",
+        "withdrawal": "Rétractation en ligne.",
+        "consent": "Consentement à la fourniture immédiate.",
+        "legalPages": "Pages légales en {languages, number} langues.",
+        "disclosure": "Politique de divulgation des vulnérabilités."
+      }
+    }
+  }
+}

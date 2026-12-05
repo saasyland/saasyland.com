@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "site": "Цей сайт",
+    "cli": "Генерує CLI"
+  },
+  "groups": {
+    "accounts": {
+      "title": "Облікові записи та вхід.",
+      "features": {
+        "password": "Реєстрація за поштою з посиланням для підтвердження.",
+        "oauth": "Вхід через Google і GitHub.",
+        "twoFactor": "Двофакторна автентифікація.",
+        "breachedPasswords": "Скидання пароля й перевірка на витоки.",
+        "sessions": "Активні сесії.",
+        "emails": "Листи облікового запису мовою отримувача.",
+        "invitations": "Запрошення для команди."
+      }
+    },
+    "payments": {
+      "title": "Платежі, ліцензії та розрахунки.",
+      "features": {
+        "checkout": "Оплата через Polar.",
+        "stripe": "Stripe замість Polar.",
+        "licences": "Ліцензійні ключі з місцями активації.",
+        "licenceApi": "API ліцензій для CLI.",
+        "regionalPricing": "Регіональні ціни.",
+        "upgrades": "Перехід на вищий пакет.",
+        "discounts": "Коди знижок."
+      }
+    },
+    "admin": {
+      "title": "Адмінпанель.",
+      "features": {
+        "dashboard": "Панель доходу й реєстрацій.",
+        "users": "Керування користувачами.",
+        "impersonation": "Вхід від імені користувача.",
+        "dataGrid": "Одна сітка даних для всіх таблиць.",
+        "orders": "Замовлення і клієнти.",
+        "commandPalette": "Палітра команд.",
+        "products": "Продукти в Polar.",
+        "roles": "Ролі адміністратора й редактора.",
+        "auditLog": "Журнал аудиту.",
+        "live": "Адмінпанель у реальному часі."
+      }
+    },
+    "workspace": {
+      "title": "Кабінет клієнта.",
+      "features": {
+        "billing": "Сторінка платежів.",
+        "settings": "Налаштування облікового запису.",
+        "deleteAccount": "Самостійне видалення облікового запису.",
+        "timeZone": "Вибір часового поясу.",
+        "licencePage": "Сторінка ліцензії."
+      }
+    },
+    "content": {
+      "title": "Документація, блог і курси.",
+      "features": {
+        "docs": "Сайт документації.",
+        "blog": "Блог на MDX.",
+        "courses": "Відеокурси.",
+        "courseEditor": "Редактор курсів.",
+        "newsletter": "Розсилка."
+      }
+    },
+    "quality": {
+      "title": "Якість і розробка.",
+      "features": {
+        "coverage": "Поріг покриття {coverageThreshold, number}%.",
+        "tests": "Модульні, компонентні й браузерні тести.",
+        "agents": "AGENTS.md і конвенції.",
+        "ci": "CI для кожного pull request.",
+        "strictCode": "Суворі типи, лінтер і форматування.",
+        "selfHosting": "Cloudflare або власний сервер.",
+        "splitApi": "Окремий API на Hono.",
+        "prisma": "Drizzle або Prisma."
+      }
+    },
+    "languages": {
+      "title": "Мови та SEO.",
+      "features": {
+        "languages": "{languages, number} мов.",
+        "translatedDocs": "Документація кожною мовою.",
+        "styleGuides": "Посібники зі стилю та глосарії.",
+        "searchSnippets": "Заголовки для пошуку й попередній перегляд у соцмережах.",
+        "sitemap": "Карта сайту з датами й усіма мовами.",
+        "indexNow": "IndexNow."
+      }
+    },
+    "compliance": {
+      "title": "Відповідність вимогам і безпека.",
+      "features": {
+        "noTrackers": "Без трекерів і сторонньої аналітики.",
+        "securityHeaders": "Суворі заголовки безпеки.",
+        "accessibility": "Перевірка доступності.",
+        "withdrawal": "Відмова від договору онлайн.",
+        "consent": "Згода на негайне постачання.",
+        "legalPages": "Юридичні сторінки {languages, number} мовами.",
+        "disclosure": "Політика розкриття вразливостей."
+      }
+    }
+  }
+}

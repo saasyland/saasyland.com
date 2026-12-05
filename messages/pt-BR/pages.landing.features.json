@@ -1,0 +1,10 @@
+{
+  "title": "O que vem na caixa.",
+  "lead": "Tudo abaixo já funciona hoje, e os rótulos dizem onde: no próprio código deste site, gratuito sob a licença MIT, ou nos projetos que a CLI escreve para quem tem licença.",
+  "all": "Ver todos os recursos",
+  "stack": {
+    "cli": "A CLI gera",
+    "roadmap": "No roadmap",
+    "roadmapLink": "Roadmap"
+  }
+}

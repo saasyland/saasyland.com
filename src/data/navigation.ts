@@ -94,10 +94,11 @@ export const APP_RESOURCE_NAVIGATION: readonly IconEntry[] = [
 ]
 
 export const HEADER_NAVIGATION: readonly SiteEntry[] = [
+  { hash: MARKETING_SECTION_IDS.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
   { hash: MARKETING_SECTION_IDS.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
-  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
-  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
   { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
+  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
+  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
   { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
 ]
 
@@ -105,8 +106,10 @@ export const FOOTER_NAVIGATION: readonly FooterNavigationColumn[] = [
   {
     key: FOOTER_COLUMN.PRODUCT,
     links: [
+      { label: "navigation.catalogue.footer.features", to: ROUTES.FEATURES },
       { label: "navigation.content.footer.docs", to: ROUTES.DOCS.INDEX },
       { label: "navigation.content.footer.blog", to: ROUTES.BLOG.INDEX },
+      { label: "navigation.content.footer.about", to: ROUTES.DOCS.PROJECT.ABOUT },
       { label: "navigation.affiliates.footer.affiliates", to: ROUTES.AFFILIATES },
       { label: "navigation.auth.footer.signIn", signedIn: { label: "navigation.auth.footer.account" }, to: ROUTES.AUTH.SIGN_IN },
     ],

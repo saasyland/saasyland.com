@@ -7,6 +7,7 @@ import { AFFILIATES_FLOWS } from "../e2e/data/affiliates.flows.ts"
 import { ANALYTICS_FLOWS } from "../e2e/data/analytics.flows.ts"
 import { AUTH_FLOWS } from "../e2e/data/auth.flows.ts"
 import { BILLING_FLOWS } from "../e2e/data/billing.flows.ts"
+import { CATALOGUE_FLOWS } from "../e2e/data/catalogue.flows.ts"
 import { CONTENT_FLOWS } from "../e2e/data/content.flows.ts"
 import { CORE_FLOWS } from "../e2e/data/core.flows.ts"
 import { COURSES_FLOWS } from "../e2e/data/courses.flows.ts"
@@ -39,6 +40,7 @@ export const FLOWS: readonly Flow[] = [
   ...ANALYTICS_FLOWS,
   ...AUTH_FLOWS,
   ...BILLING_FLOWS,
+  ...CATALOGUE_FLOWS,
   ...CONTENT_FLOWS,
   ...CORE_FLOWS,
   ...COURSES_FLOWS,

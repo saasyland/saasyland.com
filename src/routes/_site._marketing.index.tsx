@@ -37,6 +37,7 @@ const NAMESPACES = [
   "pages.landing.compare.content",
   "pages.landing.faq.content",
   "pages.landing.faq.repository-facts",
+  "pages.landing.features",
   "pages.landing.gate.content",
   "pages.landing.line.repository-facts",
   "pages.landing.manifesto.repository-facts",
@@ -50,6 +51,7 @@ const NAMESPACES = [
   "pages.landing.record.repository-facts",
   "pages.landing.studio.masterclass",
   "stack",
+  "feature-catalogue",
 ] as const
 
 export const Route = createFileRoute("/_site/_marketing/")({

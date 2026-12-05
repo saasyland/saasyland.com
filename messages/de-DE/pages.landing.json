@@ -87,52 +87,6 @@
     "ctaPrimary": "CLI ausprobieren",
     "ctaSecondary": "Preise ansehen"
   },
-  "manifest": {
-    "title": "Das ist enthalten.",
-    "lead": "{generation, select, available {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. <command></command> generiert aus demselben Code ein Projekt mit nur den Modulen deiner Wahl, zuerst mit den Optionen, die du im Konfigurator wählen kannst.} other {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. Die Projektgenerierung kommt mit einer späteren Version und wird aus demselben Code ein Projekt schreiben, zuerst mit den Optionen, die du im Konfigurator wählen kannst.}} Keine Erweiterungen, keine kostenpflichtigen Module, kein zweiter Kaufvorgang. Alles ist typisiert, getestet und so lesbar, dass du oder dein Agent ab dem ersten Tag damit arbeiten kann.",
-    "items": {
-      "auth": {
-        "label": "Authentifizierung.",
-        "body": "Better Auth mit E-Mail und Passwort, OAuth, E-Mail-Verifizierung, Passwortzurücksetzung, Zwei-Faktor-Authentifizierung und Nutzerverwaltung für Administratoren – in deiner Datenbank."
-      },
-      "data": {
-        "label": "Datenbank.",
-        "body": "Drizzle ORM mit Cloudflare D1, durchgehend typisiert. Skripte für Generierung und Migration gibt es für jede Umgebung, dazu Drizzle Studio und Introspektion für die bereitgestellten Datenbanken."
-      },
-      "billing": {
-        "label": "Abrechnung.",
-        "body": "Diese Website verkauft über Polar: Checkout, Kundenportal und Webhooks, mit regionalen Preisen und Upgrades zum Differenzbetrag. Die Verwaltung von Produkten und Preismodellen im Adminbereich kommt noch. {billing, select, available {Ein generiertes Projekt hat die Abrechnung integriert, mit dem Anbieter deiner Wahl.} other {Ein generiertes Projekt hat noch keine Abrechnung; sie wird künftig mit dem Anbieter deiner Wahl mitgeneriert.}}"
-      },
-      "email": {
-        "label": "E-Mail.",
-        "body": "React-Email-Vorlagen, versendet über Resend. Die Authentifizierungsabläufe verschicken ab dem ersten Tag echte E-Mails."
-      },
-      "admin": {
-        "label": "Adminbereich.",
-        "body": "{adminSections, number} Bereiche auf dieser Website: {sections}. Der Bereich Produkte listet den aus Polar gelesenen Katalog mit den Verkäufen jedes Produkts; die übrigen arbeiten mit den eigenen Daten der Website. {billing, select, available {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen, mit Abrechnung zusätzlich die Produkte, Bestellungen und Kunden.} other {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen.}} Erstattungen, Preismodelle und der Landingpage-Editor folgen."
-      },
-      "ui": {
-        "label": "Oberfläche.",
-        "body": "{uiComponents, plural, one {# Komponente} other {# Komponenten}} mit Tailwind und shadcn/ui, direkt in deinem Repository. Du kannst sie selbst bearbeiten, ohne an eine Paketgrenze zu stoßen."
-      },
-      "i18n": {
-        "label": "Internationalisierung.",
-        "body": "Sprachabhängige Routen mit einem Katalog aus {languages, number} Sprachen, {timezones, number} Zeitzonen, {currencies, number} Währungen und {countries, number} Ländern. Eine Vollständigkeitsprüfung lässt die CI fehlschlagen, wenn eine Übersetzung fehlt."
-      },
-      "content": {
-        "label": "Inhalt.",
-        "body": "Ein MDX-Blog und eine Dokumentationswebsite mit Fumadocs, in Git gepflegt, indiziert und wie der Rest der Anwendung lokalisiert. Blogbeiträge entstehen im visuellen Editor des Adminbereichs, der einen Pull-Request öffnet; die Bearbeitung der Dokumentation kommt noch."
-      },
-      "tests": {
-        "label": "Tests.",
-        "body": "{testFiles, number} Unit-, Integrations- und Komponententestdateien mit einer in CI erzwungenen Abdeckung von {coverageThreshold, number} % für Anweisungen, Verzweigungen, Funktionen und Zeilen sowie {e2eTests, plural, one {# End-to-End-Browsertest} other {# End-to-End-Browsertests}} in {e2eSpecs, plural, one {# Playwright-Suite} other {# Playwright-Suites}}."
-      },
-      "tooling": {
-        "label": "Entwicklungswerkzeuge.",
-        "body": "Vite+, TanStack Start, striktes TypeScript, Zod-Schemas und Rate-Limiting auf D1. Formatierung, Linting und Typprüfung laufen vor jedem Merge."
-      }
-    }
-  },
   "studio": {
     "title": "Alles, was andere Starterkits auslassen.",
     "description": "Vor allem zwei Dinge, und beide kommen noch: ein Seitendesigner, den dein Team ohne zusätzliches Abonnement nutzen kann, und Kurse zum Code, aufgenommen von der Person, die ihn geschrieben hat.",

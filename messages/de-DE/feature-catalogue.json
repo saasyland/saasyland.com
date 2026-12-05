@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "site": "Diese Website",
+    "cli": "CLI-generiert"
+  },
+  "groups": {
+    "accounts": {
+      "title": "Konten und Anmeldung.",
+      "features": {
+        "password": "Registrierung per E-Mail mit Bestätigungslink.",
+        "oauth": "Anmeldung mit Google und GitHub.",
+        "twoFactor": "Zwei-Faktor-Authentifizierung.",
+        "breachedPasswords": "Passwort-Reset und Leak-Prüfung.",
+        "sessions": "Aktive Sitzungen.",
+        "emails": "Konto-E-Mails in der Sprache des Empfängers.",
+        "invitations": "Einladungen ins Team."
+      }
+    },
+    "payments": {
+      "title": "Zahlungen, Lizenzen und Abrechnung.",
+      "features": {
+        "checkout": "Polar-Checkout.",
+        "stripe": "Stripe statt Polar.",
+        "licences": "Lizenzschlüssel mit Aktivierungsplätzen.",
+        "licenceApi": "Lizenz-API für eine CLI.",
+        "regionalPricing": "Regionale Preise.",
+        "upgrades": "Paket-Upgrades.",
+        "discounts": "Rabattcodes."
+      }
+    },
+    "admin": {
+      "title": "Adminbereich.",
+      "features": {
+        "dashboard": "Dashboard für Umsatz und Registrierungen.",
+        "users": "Benutzerverwaltung.",
+        "impersonation": "Identitätswechsel.",
+        "dataGrid": "Ein Datenraster für jede Tabelle.",
+        "orders": "Bestellungen und Kunden.",
+        "commandPalette": "Befehlspalette.",
+        "products": "Produkte in Polar.",
+        "roles": "Rollen für Verwaltung und Redaktion.",
+        "auditLog": "Audit-Log.",
+        "live": "Adminbereich in Echtzeit."
+      }
+    },
+    "workspace": {
+      "title": "Kundenbereich.",
+      "features": {
+        "billing": "Abrechnungsseite.",
+        "settings": "Kontoeinstellungen.",
+        "deleteAccount": "Konto selbst löschen.",
+        "timeZone": "Bevorzugte Zeitzone.",
+        "licencePage": "Lizenzseite."
+      }
+    },
+    "content": {
+      "title": "Dokumentation, Blog und Kurse.",
+      "features": {
+        "docs": "Dokumentationswebsite.",
+        "blog": "MDX-Blog.",
+        "courses": "Videokurse.",
+        "courseEditor": "Kurseditor.",
+        "newsletter": "Newsletter."
+      }
+    },
+    "quality": {
+      "title": "Qualität und Entwicklung.",
+      "features": {
+        "coverage": "Verbindliche Codeabdeckung von {coverageThreshold, number} %.",
+        "tests": "Unit-, Komponenten- und Browsertests.",
+        "agents": "AGENTS.md und Konventionen.",
+        "ci": "CI bei jedem Pull-Request.",
+        "strictCode": "Strikte Typen, Linting und Formatierung.",
+        "selfHosting": "Cloudflare oder dein eigener Server.",
+        "splitApi": "Eine separate Hono-API.",
+        "prisma": "Drizzle oder Prisma."
+      }
+    },
+    "languages": {
+      "title": "Sprachen und SEO.",
+      "features": {
+        "languages": "{languages, number} Sprachen.",
+        "translatedDocs": "Dokumentation in jeder Sprache.",
+        "styleGuides": "Styleguides und Glossare.",
+        "searchSnippets": "Suchtitel und Social-Media-Vorschauen.",
+        "sitemap": "Datierte Sitemap mit allen Sprachen.",
+        "indexNow": "IndexNow."
+      }
+    },
+    "compliance": {
+      "title": "Compliance und Sicherheit.",
+      "features": {
+        "noTrackers": "Keine Tracker, keine Analysedienste Dritter.",
+        "securityHeaders": "Strenge Sicherheits-Header.",
+        "accessibility": "Prüfung der Barrierefreiheit.",
+        "withdrawal": "Widerruf online.",
+        "consent": "Zustimmung zur sofortigen Bereitstellung.",
+        "legalPages": "Rechtstexte in {languages, number} Sprachen.",
+        "disclosure": "Richtlinie zur Meldung von Sicherheitslücken."
+      }
+    }
+  }
+}

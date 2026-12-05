@@ -44,7 +44,6 @@ const GENERATION_MESSAGES = [
   "pages.landing.json:gate.assurance",
   "pages.landing.json:hero.description",
   "pages.landing.json:line.stations.edge.body",
-  "pages.landing.json:manifest.lead",
   "pages.legal.affiliates.json:sections.join.body",
 ]
 

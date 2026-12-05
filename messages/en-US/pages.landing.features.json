@@ -1,0 +1,10 @@
+{
+  "title": "What’s in the box.",
+  "lead": "Every line below runs today, and its labels say where: in this site’s own code, free under the MIT licence, or in the projects the CLI writes for licence holders.",
+  "all": "See every feature",
+  "stack": {
+    "cli": "The CLI generates",
+    "roadmap": "On the roadmap",
+    "roadmapLink": "Roadmap"
+  }
+}

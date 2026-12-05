@@ -38,6 +38,7 @@ import { Route as SiteMarketingSplatRouteImport } from './routes/_site._marketin
 import { Route as SiteMarketingAffiliatesRouteImport } from './routes/_site._marketing.affiliates'
 import { Route as SiteMarketingBlogRouteImport } from './routes/_site._marketing.blog'
 import { Route as SiteMarketingCoursesRouteImport } from './routes/_site._marketing.courses'
+import { Route as SiteMarketingFeaturesRouteImport } from './routes/_site._marketing.features'
 import { Route as SiteMarketingLicenceRouteImport } from './routes/_site._marketing.licence'
 import { Route as SiteMarketingPrivacyRouteImport } from './routes/_site._marketing.privacy'
 import { Route as SiteMarketingRefundsRouteImport } from './routes/_site._marketing.refunds'
@@ -222,6 +223,11 @@ const SiteMarketingBlogRoute = SiteMarketingBlogRouteImport.update({
 const SiteMarketingCoursesRoute = SiteMarketingCoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
+  getParentRoute: () => SiteMarketingRoute,
+} as any)
+const SiteMarketingFeaturesRoute = SiteMarketingFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
   getParentRoute: () => SiteMarketingRoute,
 } as any)
 const SiteMarketingLicenceRoute = SiteMarketingLicenceRouteImport.update({
@@ -475,6 +481,7 @@ export interface FileRoutesByFullPath {
   '/affiliates': typeof SiteMarketingAffiliatesRoute
   '/blog': typeof SiteMarketingBlogRouteWithChildren
   '/courses': typeof SiteMarketingCoursesRouteWithChildren
+  '/features': typeof SiteMarketingFeaturesRoute
   '/licence': typeof SiteMarketingLicenceRoute
   '/privacy': typeof SiteMarketingPrivacyRoute
   '/refunds': typeof SiteMarketingRefundsRoute
@@ -538,6 +545,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/$': typeof SiteMarketingSplatRoute
   '/affiliates': typeof SiteMarketingAffiliatesRoute
+  '/features': typeof SiteMarketingFeaturesRoute
   '/licence': typeof SiteMarketingLicenceRoute
   '/privacy': typeof SiteMarketingPrivacyRoute
   '/refunds': typeof SiteMarketingRefundsRoute
@@ -611,6 +619,7 @@ export interface FileRoutesById {
   '/_site/_marketing/affiliates': typeof SiteMarketingAffiliatesRoute
   '/_site/_marketing/blog': typeof SiteMarketingBlogRouteWithChildren
   '/_site/_marketing/courses': typeof SiteMarketingCoursesRouteWithChildren
+  '/_site/_marketing/features': typeof SiteMarketingFeaturesRoute
   '/_site/_marketing/licence': typeof SiteMarketingLicenceRoute
   '/_site/_marketing/privacy': typeof SiteMarketingPrivacyRoute
   '/_site/_marketing/refunds': typeof SiteMarketingRefundsRoute
@@ -685,6 +694,7 @@ export interface FileRouteTypes {
     | '/affiliates'
     | '/blog'
     | '/courses'
+    | '/features'
     | '/licence'
     | '/privacy'
     | '/refunds'
@@ -748,6 +758,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/$'
     | '/affiliates'
+    | '/features'
     | '/licence'
     | '/privacy'
     | '/refunds'
@@ -820,6 +831,7 @@ export interface FileRouteTypes {
     | '/_site/_marketing/affiliates'
     | '/_site/_marketing/blog'
     | '/_site/_marketing/courses'
+    | '/_site/_marketing/features'
     | '/_site/_marketing/licence'
     | '/_site/_marketing/privacy'
     | '/_site/_marketing/refunds'
@@ -1079,6 +1091,13 @@ declare module '@tanstack/react-router' {
       path: '/courses'
       fullPath: '/courses'
       preLoaderRoute: typeof SiteMarketingCoursesRouteImport
+      parentRoute: typeof SiteMarketingRoute
+    }
+    '/_site/_marketing/features': {
+      id: '/_site/_marketing/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof SiteMarketingFeaturesRouteImport
       parentRoute: typeof SiteMarketingRoute
     }
     '/_site/_marketing/licence': {
@@ -1413,6 +1432,7 @@ interface SiteMarketingRouteChildren {
   SiteMarketingAffiliatesRoute: typeof SiteMarketingAffiliatesRoute
   SiteMarketingBlogRoute: typeof SiteMarketingBlogRouteWithChildren
   SiteMarketingCoursesRoute: typeof SiteMarketingCoursesRouteWithChildren
+  SiteMarketingFeaturesRoute: typeof SiteMarketingFeaturesRoute
   SiteMarketingLicenceRoute: typeof SiteMarketingLicenceRoute
   SiteMarketingPrivacyRoute: typeof SiteMarketingPrivacyRoute
   SiteMarketingRefundsRoute: typeof SiteMarketingRefundsRoute
@@ -1429,6 +1449,7 @@ const SiteMarketingRouteChildren: SiteMarketingRouteChildren = {
   SiteMarketingAffiliatesRoute: SiteMarketingAffiliatesRoute,
   SiteMarketingBlogRoute: SiteMarketingBlogRouteWithChildren,
   SiteMarketingCoursesRoute: SiteMarketingCoursesRouteWithChildren,
+  SiteMarketingFeaturesRoute: SiteMarketingFeaturesRoute,
   SiteMarketingLicenceRoute: SiteMarketingLicenceRoute,
   SiteMarketingPrivacyRoute: SiteMarketingPrivacyRoute,
   SiteMarketingRefundsRoute: SiteMarketingRefundsRoute,

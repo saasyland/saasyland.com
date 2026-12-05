@@ -96,6 +96,7 @@ export const ROUTES = {
       GITHUB_APP: "/docs/integrations/github-app",
     },
     PROJECT: {
+      ABOUT: "/docs/project/about",
       CHANGELOG: "/docs/project/changelog",
       ROADMAP: "/docs/project/roadmap",
       SECURITY_POLICY: "/docs/project/security-policy",
@@ -104,6 +105,7 @@ export const ROUTES = {
       TEST_COVERAGE: "/docs/tooling/test-coverage",
     },
   },
+  FEATURES: "/features",
   HOME: "/",
   LICENCE: "/licence",
   NEWSLETTER: {

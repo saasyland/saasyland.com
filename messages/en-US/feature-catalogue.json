@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "site": "This site",
+    "cli": "CLI generates"
+  },
+  "groups": {
+    "accounts": {
+      "title": "Accounts and sign-in.",
+      "features": {
+        "password": "Email sign-up with a confirmation link.",
+        "oauth": "Google and GitHub sign-in.",
+        "twoFactor": "Two-factor authentication.",
+        "breachedPasswords": "Password reset and breach check.",
+        "sessions": "Active sessions.",
+        "emails": "Account emails in the reader’s language.",
+        "invitations": "Staff invitations."
+      }
+    },
+    "payments": {
+      "title": "Payments, licences and billing.",
+      "features": {
+        "checkout": "Polar checkout.",
+        "stripe": "Stripe instead of Polar.",
+        "licences": "Licence keys with machine slots.",
+        "licenceApi": "Licence API for a command line.",
+        "regionalPricing": "Regional pricing.",
+        "upgrades": "Tier upgrades.",
+        "discounts": "Discount codes."
+      }
+    },
+    "admin": {
+      "title": "Admin console.",
+      "features": {
+        "dashboard": "Revenue and sign-up dashboard.",
+        "users": "User management.",
+        "impersonation": "Impersonation.",
+        "dataGrid": "One data grid for every table.",
+        "orders": "Orders and customers.",
+        "commandPalette": "Command palette.",
+        "products": "Products in Polar.",
+        "roles": "Admin and editor roles.",
+        "auditLog": "Audit log.",
+        "live": "Live console."
+      }
+    },
+    "workspace": {
+      "title": "Customer workspace.",
+      "features": {
+        "billing": "Billing page.",
+        "settings": "Account settings.",
+        "deleteAccount": "Self-service account deletion.",
+        "timeZone": "Time zone preference.",
+        "licencePage": "Licence page."
+      }
+    },
+    "content": {
+      "title": "Docs, blog and courses.",
+      "features": {
+        "docs": "Documentation site.",
+        "blog": "MDX blog.",
+        "courses": "Video courses.",
+        "courseEditor": "Course editor.",
+        "newsletter": "Newsletter."
+      }
+    },
+    "quality": {
+      "title": "Quality and engineering.",
+      "features": {
+        "coverage": "{coverageThreshold, number}% coverage gate.",
+        "tests": "Unit, component and browser tests.",
+        "agents": "AGENTS.md and conventions.",
+        "ci": "CI on every pull request.",
+        "strictCode": "Strict types, lint and format.",
+        "selfHosting": "Cloudflare or your own server.",
+        "splitApi": "A separate Hono API.",
+        "prisma": "Drizzle or Prisma."
+      }
+    },
+    "languages": {
+      "title": "Languages and SEO.",
+      "features": {
+        "languages": "{languages, number} languages.",
+        "translatedDocs": "Docs in every language.",
+        "styleGuides": "Style guides and glossaries.",
+        "searchSnippets": "Search titles and social previews.",
+        "sitemap": "Dated sitemap with every language.",
+        "indexNow": "IndexNow."
+      }
+    },
+    "compliance": {
+      "title": "Compliance and security.",
+      "features": {
+        "noTrackers": "No trackers or third-party analytics.",
+        "securityHeaders": "Strict security headers.",
+        "accessibility": "Accessibility checks.",
+        "withdrawal": "Withdrawal online.",
+        "consent": "Consent to immediate supply.",
+        "legalPages": "Legal pages in {languages, number} languages.",
+        "disclosure": "Vulnerability disclosure policy."
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@ export const NAVIGATION_PENDING_MIN_MS = 0
 export const MARKETING_SECTION_IDS = {
   CLI: "cli",
   FAQ: "faq",
+  FEATURES: "features",
   FOUNDATION: "foundation",
   PRICING: "pricing",
   QUALITY: "quality",

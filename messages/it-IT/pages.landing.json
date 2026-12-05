@@ -87,52 +87,6 @@
     "ctaPrimary": "Prova la CLI",
     "ctaSecondary": "Vedi i prezzi"
   },
-  "manifest": {
-    "title": "Cosa include.",
-    "lead": "{generation, select, available {Tutto ciò che segue funziona oggi nel codice pubblico di questo sito, e i conteggi sono misurati lì. <command></command> genera un progetto dallo stesso codice, con i soli moduli che decidi tu, a partire dalle opzioni che puoi scegliere nel configuratore.} other {Tutto ciò che segue funziona oggi nel codice pubblico di questo sito, e i conteggi sono misurati lì. La generazione dei progetti, in arrivo in una versione successiva, scriverà un progetto dallo stesso codice, a partire dalle opzioni che puoi scegliere nel configuratore.}} Nessun componente aggiuntivo, nessun modulo a pagamento, nessun secondo acquisto. Tutto è tipizzato, testato e abbastanza leggibile perché tu o il tuo agente possiate lavorarci dal primo giorno.",
-    "items": {
-      "auth": {
-        "label": "Autenticazione.",
-        "body": "Better Auth con email e password, OAuth, verifica dell’email, reimpostazione della password, autenticazione a due fattori e gestione degli utenti per gli amministratori, sul tuo database."
-      },
-      "data": {
-        "label": "Database.",
-        "body": "Drizzle ORM con Cloudflare D1, tipizzato da un capo all’altro, con script di generazione e migrazione per ogni ambiente, più Drizzle Studio e l’introspezione per i database remoti."
-      },
-      "billing": {
-        "label": "Fatturazione.",
-        "body": "Questo sito vende tramite Polar: checkout, portale clienti e webhook, con prezzi regionali e upgrade pagando la differenza. La gestione di prodotti e modelli di prezzo dalla console di amministrazione è in arrivo. {billing, select, available {Un progetto generato ha la fatturazione integrata, con il fornitore che scegli.} other {Un progetto generato non ha ancora la fatturazione: la sua generazione, con il fornitore che scegli, è in arrivo.}}"
-      },
-      "email": {
-        "label": "Email.",
-        "body": "Modelli React Email inviati tramite Resend, con i flussi di autenticazione che inviano già email reali dal primo giorno."
-      },
-      "admin": {
-        "label": "Console di amministrazione.",
-        "body": "{adminSections, number} sezioni su questo sito: {sections}. Prodotti elenca il catalogo letto da Polar con le vendite di ogni prodotto, e le altre usano i dati del sito stesso. {billing, select, available {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni e, con la fatturazione, anche prodotti, ordini e clienti.} other {La console di amministrazione di un progetto generato ha la dashboard, gli utenti e le impostazioni.}} Rimborsi, modelli di prezzo e l’editor della landing page sono in arrivo."
-      },
-      "ui": {
-        "label": "Interfaccia.",
-        "body": "{uiComponents, plural, one {# componente} other {# componenti}} con Tailwind e shadcn/ui, direttamente nel tuo repository e modificabili da te, senza dipendere da un pacchetto che non puoi cambiare."
-      },
-      "i18n": {
-        "label": "Internazionalizzazione.",
-        "body": "Routing per lingua con un catalogo di {languages, number} lingue, {timezones, number} fusi orari, {currencies, number} valute e {countries, number} paesi. Un controllo di completezza fa fallire la CI se manca una traduzione."
-      },
-      "content": {
-        "label": "Contenuto.",
-        "body": "Un blog MDX e un sito di documentazione con Fumadocs, conservati in Git, indicizzati e localizzati come il resto dell’app. Gli articoli del blog si scrivono nell’editor visuale della console di amministrazione, che apre una pull request; la modifica della documentazione è in arrivo."
-      },
-      "tests": {
-        "label": "Test.",
-        "body": "{testFiles, number} file di test unitari, di integrazione e dei componenti, con una copertura del {coverageThreshold, number}% di istruzioni, rami, funzioni e righe imposta come controllo obbligatorio nella CI, e {e2eTests, plural, one {# test end-to-end nel browser} other {# test end-to-end nel browser}} in {e2eSpecs, plural, one {# suite Playwright} other {# suite Playwright}}."
-      },
-      "tooling": {
-        "label": "Strumenti di sviluppo.",
-        "body": "Vite+, TanStack Start, TypeScript in modalità strict, schemi Zod e limitazione delle richieste su D1, più formattazione, lint e controllo dei tipi eseguiti prima di ogni merge."
-      }
-    }
-  },
   "studio": {
     "title": "Tutto ciò che altri starter kit lasciano fuori.",
     "description": "Due cose in particolare, entrambe in arrivo: un editor di pagine che il tuo team potrà usare senza un altro abbonamento, e corsi sul codice, registrati dalla persona che l’ha scritto.",

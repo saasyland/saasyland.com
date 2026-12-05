@@ -6,10 +6,10 @@ import { CasesSection } from "~/src/presentation/components/custom/landing-page/
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
 import { CompareSection } from "~/src/presentation/components/custom/landing-page/sections/compare-section"
 import { FaqSection } from "~/src/presentation/components/custom/landing-page/sections/faq-section"
+import { FeaturesSection } from "~/src/presentation/components/custom/landing-page/sections/features-section"
 import { GateSection } from "~/src/presentation/components/custom/landing-page/sections/gate-section"
 import { HeroSection } from "~/src/presentation/components/custom/landing-page/sections/hero-section"
 import { LineSection } from "~/src/presentation/components/custom/landing-page/sections/line-section"
-import { ManifestSection } from "~/src/presentation/components/custom/landing-page/sections/manifest-section"
 import { ManifestoSection } from "~/src/presentation/components/custom/landing-page/sections/manifesto-section"
 import { NotesSection } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 import { PricingSection } from "~/src/presentation/components/custom/landing-page/sections/pricing-section"
@@ -39,10 +39,10 @@ export const LANDING_SECTIONS: Readonly<Record<string, () => JSX.Element>> = {
   cli: CliSection,
   compare: ComparisonSection,
   faq: QuestionsSection,
+  features: FeaturesSection,
   gate: GateSection,
   hero: HeroSection,
   line: LineSection,
-  manifest: ManifestSection,
   manifesto: ManifestoSection,
   notes: NotesSection,
   pricing: PricingSection,

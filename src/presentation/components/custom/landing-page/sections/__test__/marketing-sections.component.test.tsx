@@ -59,7 +59,6 @@ import { FaqSection } from "~/src/presentation/components/custom/landing-page/se
 import { GateSection } from "~/src/presentation/components/custom/landing-page/sections/gate-section"
 import { HeroSection } from "~/src/presentation/components/custom/landing-page/sections/hero-section"
 import { LineSection } from "~/src/presentation/components/custom/landing-page/sections/line-section"
-import { ManifestSection } from "~/src/presentation/components/custom/landing-page/sections/manifest-section"
 import { ManifestoSection } from "~/src/presentation/components/custom/landing-page/sections/manifesto-section"
 import { PricingSection } from "~/src/presentation/components/custom/landing-page/sections/pricing-section"
 import { QualitySection } from "~/src/presentation/components/custom/landing-page/sections/quality-section"
@@ -428,18 +427,13 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
   })
 
-  it("preserves the product manifest and evidence behind each claim", () => {
+  it("preserves the evidence behind each claim", () => {
     renderSection(
       <>
-        <ManifestSection />
         <RecordSection />
         <QualitySection />
       </>,
     )
-    for (const item of Object.values(english.manifest.items)) {
-      expect(screen.getByText(item.label, { selector: "dt" })).toBeVisible()
-      expect(screen.getByText(factText(item.body))).toBeVisible()
-    }
     for (const item of Object.values(recordFacts.items)) {
       expect(screen.getByText(factText(item.claim), { selector: "dt" })).toBeVisible()
       expect(screen.getByText(factText(item.evidence))).toBeVisible()
@@ -516,8 +510,9 @@ describe("closing call to action", () => {
     expect(closing).toBeVisible()
     expect(closing.querySelector("code")).toHaveTextContent(CLI_INIT_COMMAND)
     expect(closing.querySelector("code .inline-block")).toHaveTextContent(SCAFFOLD_DIR)
-    const stack = screen.getByRole("region", { name: english.stack.title })
-    expect(within(stack).getAllByText("Cloudflare")).toHaveLength(2)
+    const stack = screen.getByText(english.stack.title).parentElement
+    expect(stack).not.toBeNull()
+    expect(within(stack ?? document.body).getAllByText("Cloudflare")).toHaveLength(2)
     expect(container.querySelector('linearGradient[id="accent-stroke-manifesto"]')).toBeInTheDocument()
   })
 })

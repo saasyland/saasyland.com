@@ -1,0 +1,103 @@
+{
+  "sources": {
+    "site": "このサイト",
+    "cli": "CLIで生成"
+  },
+  "groups": {
+    "accounts": {
+      "title": "アカウントとログイン。",
+      "features": {
+        "password": "確認リンク付きのメール登録。",
+        "oauth": "GoogleとGitHubでのログイン。",
+        "twoFactor": "二段階認証。",
+        "breachedPasswords": "パスワード再設定と漏えいチェック。",
+        "sessions": "ログイン中のセッション。",
+        "emails": "受信者の言語で届くアカウントメール。",
+        "invitations": "スタッフの招待。"
+      }
+    },
+    "payments": {
+      "title": "決済、ライセンス、課金。",
+      "features": {
+        "checkout": "Polarの決済。",
+        "stripe": "Polarの代わりにStripe。",
+        "licences": "有効化枠付きのライセンスキー。",
+        "licenceApi": "コマンドライン向けライセンスAPI。",
+        "regionalPricing": "地域別価格。",
+        "upgrades": "上位プランへのアップグレード。",
+        "discounts": "割引コード。"
+      }
+    },
+    "admin": {
+      "title": "管理画面。",
+      "features": {
+        "dashboard": "売上と登録数のダッシュボード。",
+        "users": "ユーザー管理。",
+        "impersonation": "代理ログイン。",
+        "dataGrid": "全テーブル共通のデータグリッド。",
+        "orders": "注文と顧客。",
+        "commandPalette": "コマンドパレット。",
+        "products": "Polarの製品。",
+        "roles": "管理者と編集者のロール。",
+        "auditLog": "監査ログ。",
+        "live": "リアルタイムの管理画面。"
+      }
+    },
+    "workspace": {
+      "title": "顧客ワークスペース。",
+      "features": {
+        "billing": "お支払いページ。",
+        "settings": "アカウント設定。",
+        "deleteAccount": "ユーザー自身によるアカウント削除。",
+        "timeZone": "タイムゾーンの設定。",
+        "licencePage": "ライセンスページ。"
+      }
+    },
+    "content": {
+      "title": "ドキュメント、ブログ、コース。",
+      "features": {
+        "docs": "ドキュメントサイト。",
+        "blog": "MDXブログ。",
+        "courses": "動画コース。",
+        "courseEditor": "コースエディター。",
+        "newsletter": "ニュースレター。"
+      }
+    },
+    "quality": {
+      "title": "品質とエンジニアリング。",
+      "features": {
+        "coverage": "{coverageThreshold, number}%のカバレッジゲート。",
+        "tests": "ユニット・コンポーネント・ブラウザーのテスト。",
+        "agents": "AGENTS.mdと規約。",
+        "ci": "すべてのプルリクエストでCI。",
+        "strictCode": "厳格な型、リント、フォーマット。",
+        "selfHosting": "Cloudflareか自前のサーバー。",
+        "splitApi": "独立したHono API。",
+        "prisma": "DrizzleかPrisma。"
+      }
+    },
+    "languages": {
+      "title": "多言語とSEO。",
+      "features": {
+        "languages": "{languages, number}言語。",
+        "translatedDocs": "全言語のドキュメント。",
+        "styleGuides": "スタイルガイドと用語集。",
+        "searchSnippets": "検索タイトルとソーシャルプレビュー。",
+        "sitemap": "日付と全言語入りのサイトマップ。",
+        "indexNow": "IndexNow。"
+      }
+    },
+    "compliance": {
+      "title": "コンプライアンスとセキュリティ。",
+      "features": {
+        "noTrackers": "トラッカーも外部の解析ツールもなし。",
+        "securityHeaders": "厳格なセキュリティヘッダー。",
+        "accessibility": "アクセシビリティチェック。",
+        "withdrawal": "オンラインでの契約撤回。",
+        "consent": "即時提供への同意。",
+        "legalPages": "{languages, number}言語の法務ページ。",
+        "disclosure": "脆弱性開示ポリシー。"
+      }
+    }
+  }
+}

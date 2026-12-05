@@ -220,10 +220,11 @@ Le Worker et le build tiennent leurs listes de la même façon : `REQUEST_HANDL
 
 ```ts title="src/data/navigation.ts"
 export const HEADER_NAVIGATION: readonly SiteEntry[] = [
+  { hash: MARKETING_SECTION_IDS.FEATURES, label: "navigation.catalogue.header.features", to: ROUTES.HOME },
   { hash: MARKETING_SECTION_IDS.PRICING, label: "navigation.core.header.pricing", to: ROUTES.HOME },
-  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
-  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
   { label: "navigation.content.header.docs", to: ROUTES.DOCS.INDEX },
+  { label: "navigation.content.header.blog", to: ROUTES.BLOG.INDEX },
+  { label: "navigation.courses.header.courses", to: ROUTES.COURSES },
   { label: "navigation.auth.header.signIn", signedIn: { label: "navigation.auth.header.account" }, to: ROUTES.AUTH.SIGN_IN },
 ]
 ```

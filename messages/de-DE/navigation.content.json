@@ -5,7 +5,8 @@
   },
   "footer": {
     "docs": "Dokumentation",
-    "blog": "Blog"
+    "blog": "Blog",
+    "about": "Über das Projekt"
   },
   "appResources": {
     "docs": "Dokumentation"

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter } from "~/src/platform/testing/lib/render"
@@ -14,7 +15,7 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
 } from "~/src/data/navigation"
-import type { NavigationEntry } from "~/src/data/navigation.constants"
+import type { SiteEntry } from "~/src/data/navigation.constants"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
 import { USER_TABS } from "~/src/presentation/components/custom/admin/users/user-tabs"
@@ -26,7 +27,7 @@ const ADMIN_ITEMS = ADMIN_NAVIGATION.flatMap(({ items }) => items)
 
 const FOOTER_LINKS = FOOTER_NAVIGATION.flatMap(({ links }) => links)
 
-const MENUS: readonly { readonly entries: readonly NavigationEntry[]; readonly menu: string }[] = [
+const MENUS: readonly { readonly entries: readonly SiteEntry[]; readonly menu: string }[] = [
   { entries: ADMIN_ITEMS, menu: "admin" },
   { entries: ADMIN_COMMAND_ACTIONS, menu: "command" },
   { entries: ADMIN_DASHBOARD_ACTIONS, menu: "dashboard" },
@@ -48,10 +49,14 @@ const LABELS = [
 
 const ROUTE_PATHS = new Set(Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath))
 
+const isDocsPage = (to: string): boolean => to.startsWith(`${ROUTES.DOCS.INDEX}/`) && existsSync(`content${to}.${I18N.DEFAULT_LOCALE}.mdx`)
+
+const destination = ({ hash = "", to }: SiteEntry): string => `${to}#${hash}`
+
 describe("the menus", () => {
   it.each(MENUS)("gives every $menu entry its own label and page", ({ entries }) => {
     expect(new Set(entries.map(({ label }) => label)).size).toBe(entries.length)
-    expect(new Set(entries.map(({ to }) => to)).size).toBe(entries.length)
+    expect(new Set(entries.map((entry) => destination(entry))).size).toBe(entries.length)
   })
 
   it("keeps each admin group and footer column once, and none of them empty", () => {
@@ -62,8 +67,8 @@ describe("the menus", () => {
     ).toStrictEqual([])
   })
 
-  it("points every entry at a page of the route tree", () => {
-    expect(ENTRIES.map(({ to }) => to).filter((to) => !ROUTE_PATHS.has(to))).toStrictEqual([])
+  it("points every entry at a page of the route tree or a docs page", () => {
+    expect(ENTRIES.map(({ to }) => to).filter((to) => !ROUTE_PATHS.has(to) && !isDocsPage(to))).toStrictEqual([])
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("labels every entry, signed-in variant, breadcrumb and command palette search in %s", (locale) => {

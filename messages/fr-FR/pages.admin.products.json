@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Produits",
-    "description": "Tous les produits de l’organisation Polar, avec leurs prix, leur clé de licence, leurs ventes et ce que les acheteurs ont payé."
+    "description": "Créez, modifiez et archivez les produits de l’organisation Polar, et consultez leurs prix, leurs clés de licence, leurs ventes et ce que les acheteurs ont payé."
   },
   "title": "Produits",
-  "description": "Tous les produits de l’organisation Polar, récupérés auprès de Polar. Les ventes comptent les commandes payées, remboursées comprises ; les montants correspondent à ce que les acheteurs ont payé, déduction faite des remboursements, dans la devise de chaque commande.",
+  "description": "Tous les produits de l’organisation Polar, récupérés auprès de Polar ; ce que vous créez, modifiez ou archivez ici est enregistré dans Polar. Les ventes comptent les commandes payées, remboursées comprises ; les montants correspondent à ce que les acheteurs ont payé, déduction faite des remboursements, dans la devise de chaque commande.",
+  "actions": {
+    "new": "Nouveau produit",
+    "menu": "Actions pour {product}",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "restore": "Restaurer"
+  },
   "unavailable": {
     "title": "Polar n’a pas envoyé les produits",
     "description": "La liste s’affiche dès que Polar répond. Si elle reste vide, vérifiez que POLAR_ACCESS_TOKEN dispose du scope products:read."
@@ -46,6 +53,43 @@
     "openInPolar": "Ouvrir {product} dans Polar",
     "search": "Rechercher par nom",
     "empty": "L’organisation Polar n’a encore aucun produit",
-    "emptyDescription": "Créez un produit dans le tableau de bord de Polar et il apparaîtra ici."
+    "emptyDescription": "Créez un produit avec le bouton ci-dessus ou dans le tableau de bord de Polar et il apparaîtra ici."
+  },
+  "form": {
+    "createTitle": "Nouveau produit",
+    "createDescription": "Crée dans Polar un produit à prix fixe, payé une seule fois. Les abonnements, les clés de licence et les images se configurent dans le tableau de bord de Polar.",
+    "editTitle": "Modifier {product}",
+    "editDescription": "Enregistre le nom, la description et le statut dans Polar. Les prix, les clés de licence et les images restent inchangés.",
+    "name": "Nom",
+    "description": "Description",
+    "price": "Prix",
+    "priceHint": "Payé une seule fois, en {currency}.",
+    "status": "Statut",
+    "statusLocked": "Ce produit est vendu sur la page des tarifs avec son propre paiement : son statut reste donc inchangé.",
+    "cancel": "Annuler",
+    "create": "Créer le produit",
+    "save": "Enregistrer les modifications",
+    "created": "{product} est créé dans Polar",
+    "saved": "{product} est enregistré dans Polar",
+    "validations": {
+      "nameTooShort": "Saisissez au moins {min, number} caractères.",
+      "descriptionRequired": "Décrivez le produit pour les acheteurs.",
+      "priceTooLow": "Saisissez un prix d’au moins {min}."
+    }
+  },
+  "archive": {
+    "cancel": "Annuler",
+    "archive": {
+      "title": "Archiver {product} ?",
+      "body": "Plus personne ne pourra l’acheter. Les commandes, abonnements et clés de licence déjà vendus restent tels quels, et vous pouvez le restaurer à tout moment.",
+      "confirm": "Archiver",
+      "success": "{product} est archivé"
+    },
+    "restore": {
+      "title": "Restaurer {product} ?",
+      "body": "Il retrouve le statut qu’il avait avant et peut de nouveau être acheté si ce statut le permet.",
+      "confirm": "Restaurer",
+      "success": "{product} est restauré"
+    }
   }
 }

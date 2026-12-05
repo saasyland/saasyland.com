@@ -32,6 +32,8 @@ export const POLAR_PRODUCT_VISIBILITY = {
   PUBLIC: "public",
 } as const satisfies Record<string, models.ProductVisibility>
 
+export const POLAR_PRODUCT_NAME_MIN_LENGTH = 3
+
 export const POLAR_PRODUCT_STATUS = {
   ARCHIVED: "archived",
   ...POLAR_PRODUCT_VISIBILITY,
@@ -59,6 +61,7 @@ export const POLAR_SCOPE = {
   ORDERS: "orders:read",
   ORGANIZATIONS: "organizations:read",
   PRODUCTS: "products:read",
+  PRODUCTS_WRITE: "products:write",
   WEBHOOKS: "webhooks:read",
 } as const
 

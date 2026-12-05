@@ -124,6 +124,7 @@
     "@base-ui/react": "^1.9.0",
     "@fumadocs/base-ui": "^16.19.11",
     "@internationalized/date": "^3.12.4",
+    "@internationalized/number": "^3.6.10",
     "@polar-sh/better-auth": "^3.0.0",
     "@polar-sh/checkout": "^0.6.0",
     "@polar-sh/sdk": "^1.5.0",

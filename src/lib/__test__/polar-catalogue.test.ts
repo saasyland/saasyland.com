@@ -4,7 +4,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
-import { executeQuery } from "~/src/platform/testing/lib/query"
+import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -26,7 +26,15 @@ import {
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 
-import { polarProductsQuery } from "~/src/lib/polar-catalogue"
+import {
+  POLAR_PRODUCT_MINIMUM_PRICE,
+  POLAR_PRODUCT_VALIDATION,
+  archivePolarProductMutation,
+  createPolarProductMutation,
+  polarProductZodSchemas,
+  polarProductsQuery,
+  updatePolarProductMutation,
+} from "~/src/lib/polar-catalogue"
 
 const ADMIN_ID = "01900000-0000-7000-8000-000000000061"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"
@@ -123,10 +131,26 @@ const SEATS: PolarProduct = {
   recurringInterval: POLAR_RECURRING_INTERVAL.YEAR,
 }
 
+const TIER: PolarProduct = {
+  description: "The tier the pricing page sells",
+  id: env.POLAR_PRODUCT_ID_CORE,
+  name: "Catalogue tier",
+  price: { amount: 24_900, currency: "usd" },
+  recurringInterval: null,
+}
+
 const SEEDED = [KIT, PLAN, TIP, SEATS]
+
+const MISSING_PRODUCT_ID = "00000000-0000-4000-8000-0000000000ff"
 
 const dashboardUrl = (productId: string): string =>
   `https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/products/${productId}`
+
+const catalogueProduct = async (name: string) => {
+  const { products } = await executeQuery(polarProductsQuery)
+
+  return products.find((product) => product.name === name)
+}
 
 const seededProducts = async (ids: readonly string[]) => {
   const { products, read } = await executeQuery(polarProductsQuery)
@@ -140,7 +164,7 @@ beforeEach(() => {
       { activationLimit: 3, id: "benefit-kit", prefix: "KIT", products: [KIT] },
       { activationLimit: null, id: "benefit-plan", prefix: "PLAN", products: [PLAN] },
     ],
-    products: SEEDED,
+    products: [...SEEDED, TIER],
   })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
@@ -165,6 +189,8 @@ describe("polar-catalogue", () => {
           ],
           recurrence: undefined,
           status: POLAR_PRODUCT_STATUS.PUBLIC,
+          statusLocked: false,
+          visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC,
         },
         {
           description: undefined,
@@ -175,6 +201,8 @@ describe("polar-catalogue", () => {
           prices: [{ amountType: POLAR_PRICE_TYPE.FIXED, id: `${PLAN.id}-price`, money: { amount: 19, currency: "USD" } }],
           recurrence: { count: 1, interval: POLAR_RECURRING_INTERVAL.MONTH },
           status: POLAR_PRODUCT_STATUS.PRIVATE,
+          statusLocked: false,
+          visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
         },
         {
           description: undefined,
@@ -185,6 +213,8 @@ describe("polar-catalogue", () => {
           prices: [{ amountType: POLAR_PRICE_TYPE.SEAT_BASED, currency: "USD", id: "price-seats" }],
           recurrence: { count: 1, interval: POLAR_RECURRING_INTERVAL.YEAR },
           status: POLAR_PRODUCT_STATUS.ARCHIVED,
+          statusLocked: false,
+          visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC,
         },
         {
           description: undefined,
@@ -195,6 +225,8 @@ describe("polar-catalogue", () => {
           prices: [{ amountType: POLAR_PRICE_TYPE.CUSTOM, id: "price-tip", money: { amount: 5, currency: "USD" } }],
           recurrence: undefined,
           status: POLAR_PRODUCT_STATUS.DRAFT,
+          statusLocked: false,
+          visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
         },
       ],
       read: POLAR_READ.AVAILABLE,
@@ -234,5 +266,127 @@ describe("polar-catalogue", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
     await expect(executeQuery(polarProductsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+  })
+})
+
+describe("polar product changes", () => {
+  it("marks the products the pricing page sells as locked", async () => {
+    await expect(catalogueProduct(TIER.name)).resolves.toMatchObject({ id: TIER.id, statusLocked: true })
+  })
+
+  it("creates a one-time product with a fixed price in the store currency", async () => {
+    const { id } = await executeMutation(createPolarProductMutation, {
+      description: " A one-time add-on ",
+      name: " Catalogue add-on ",
+      price: 19.5,
+      visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+    })
+
+    await expect(catalogueProduct("Catalogue add-on")).resolves.toMatchObject({
+      description: "A one-time add-on",
+      id,
+      prices: [{ amountType: POLAR_PRICE_TYPE.FIXED, money: { amount: 19.5, currency: "USD" } }],
+      recurrence: undefined,
+      status: POLAR_PRODUCT_STATUS.PRIVATE,
+      statusLocked: false,
+    })
+  })
+
+  it.each([
+    { field: { name: "ab" }, message: POLAR_PRODUCT_VALIDATION.NAME_TOO_SHORT },
+    { field: { description: "  " }, message: POLAR_PRODUCT_VALIDATION.DESCRIPTION_REQUIRED },
+    { field: { price: POLAR_PRODUCT_MINIMUM_PRICE / 2 }, message: POLAR_PRODUCT_VALIDATION.PRICE_TOO_LOW },
+    { field: { price: Number.NaN }, message: POLAR_PRODUCT_VALIDATION.PRICE_TOO_LOW },
+  ])("refuses to create a product when $message", async ({ field, message }) => {
+    const product = { description: "An add-on", name: "Catalogue add-on", price: 19, visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC, ...field }
+
+    expect(polarProductZodSchemas.createProduct.safeParse(product).error?.issues.map((issue) => issue.message)).toStrictEqual([message])
+    await expect(executeMutation(createPolarProductMutation, product)).rejects.toThrow(ERROR_CODES.VALIDATION)
+  })
+
+  it("renames, describes and hides a product in Polar", async () => {
+    await expect(
+      executeMutation(updatePolarProductMutation, {
+        description: "Every module, renamed",
+        name: "Catalogue kit, renamed",
+        productId: KIT.id,
+        visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+      }),
+    ).resolves.toStrictEqual({ id: KIT.id })
+
+    await expect(catalogueProduct("Catalogue kit, renamed")).resolves.toMatchObject({
+      description: "Every module, renamed",
+      status: POLAR_PRODUCT_STATUS.DRAFT,
+      visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+    })
+  })
+
+  it("edits the text of a locked product and keeps its status", async () => {
+    await executeMutation(updatePolarProductMutation, { description: "The tier, described again", name: TIER.name, productId: TIER.id })
+
+    await expect(catalogueProduct(TIER.name)).resolves.toMatchObject({
+      description: "The tier, described again",
+      status: POLAR_PRODUCT_STATUS.PUBLIC,
+    })
+  })
+
+  it("refuses to change the status of a locked product", async () => {
+    await expect(
+      executeMutation(updatePolarProductMutation, {
+        description: TIER.description ?? "",
+        name: TIER.name,
+        productId: TIER.id,
+        visibility: POLAR_PRODUCT_VISIBILITY.DRAFT,
+      }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation(archivePolarProductMutation, { archived: true, productId: TIER.id })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
+  })
+
+  it("archives a product and restores it", async () => {
+    await executeMutation(archivePolarProductMutation, { archived: true, productId: PLAN.id })
+
+    await expect(catalogueProduct(PLAN.name)).resolves.toMatchObject({
+      status: POLAR_PRODUCT_STATUS.ARCHIVED,
+      visibility: POLAR_PRODUCT_VISIBILITY.PRIVATE,
+    })
+
+    await executeMutation(archivePolarProductMutation, { archived: false, productId: PLAN.id })
+
+    await expect(catalogueProduct(PLAN.name)).resolves.toMatchObject({ status: POLAR_PRODUCT_STATUS.PRIVATE })
+  })
+
+  it("says a product Polar no longer has is not found", async () => {
+    await expect(executeMutation(archivePolarProductMutation, { archived: true, productId: MISSING_PRODUCT_ID })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
+  })
+
+  it("passes on any other refusal from Polar", async () => {
+    revokePolarScope(POLAR_SCOPE.PRODUCTS_WRITE)
+
+    await expect(
+      executeMutation(updatePolarProductMutation, { description: "Every module", name: KIT.name, productId: KIT.id }),
+    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.PRODUCTS_WRITE} scope`)])
+  })
+
+  it.each([
+    {
+      mutation: () =>
+        executeMutation(createPolarProductMutation, {
+          description: "An add-on",
+          name: "Add-on",
+          price: 19,
+          visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC,
+        }),
+    },
+    { mutation: () => executeMutation(updatePolarProductMutation, { description: "Every module", name: KIT.name, productId: KIT.id }) },
+    { mutation: () => executeMutation(archivePolarProductMutation, { archived: true, productId: KIT.id }) },
+  ])("refuses a change from a caller who may only read products", async ({ mutation }) => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID }))
+
+    await expect(mutation()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

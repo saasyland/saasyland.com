@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Produkte",
-    "description": "Alle Produkte der Polar-Organisation mit ihren Preisen, ihrem Lizenzschlüssel, ihren Verkäufen und dem, was Käufer dafür bezahlt haben."
+    "description": "Produkte der Polar-Organisation anlegen, bearbeiten und archivieren, mit ihren Preisen, Lizenzschlüsseln, Verkäufen und dem, was Käufer dafür bezahlt haben."
   },
   "title": "Produkte",
-  "description": "Alle Produkte der Polar-Organisation, direkt aus Polar gelesen. Verkäufe zählen bezahlte Bestellungen, erstattete eingeschlossen; Beträge sind das, was Käufer nach Erstattungen bezahlt haben, in der Währung jeder Bestellung.",
+  "description": "Alle Produkte der Polar-Organisation, direkt aus Polar gelesen; was du hier anlegst, bearbeitest oder archivierst, wird in Polar gespeichert. Verkäufe zählen bezahlte Bestellungen, erstattete eingeschlossen; Beträge sind das, was Käufer nach Erstattungen bezahlt haben, in der Währung jeder Bestellung.",
+  "actions": {
+    "new": "Neues Produkt",
+    "menu": "Aktionen für {product}",
+    "edit": "Bearbeiten",
+    "archive": "Archivieren",
+    "restore": "Wiederherstellen"
+  },
   "unavailable": {
     "title": "Polar hat die Produkte nicht geliefert",
     "description": "Die Liste erscheint, sobald Polar antwortet. Bleibt sie leer, prüfe, ob POLAR_ACCESS_TOKEN den Scope products:read hat."
@@ -46,6 +53,43 @@
     "openInPolar": "{product} in Polar öffnen",
     "search": "Nach Name suchen",
     "empty": "Die Polar-Organisation hat noch keine Produkte",
-    "emptyDescription": "Lege im Polar-Dashboard ein Produkt an, dann erscheint es hier."
+    "emptyDescription": "Lege über die Schaltfläche oben oder im Polar-Dashboard ein Produkt an, dann erscheint es hier."
+  },
+  "form": {
+    "createTitle": "Neues Produkt",
+    "createDescription": "Legt in Polar ein Produkt mit einem festen Preis an, der einmal bezahlt wird. Abonnements, Lizenzschlüssel und Bilder richtest du im Polar-Dashboard ein.",
+    "editTitle": "{product} bearbeiten",
+    "editDescription": "Speichert Name, Beschreibung und Status in Polar. Preise, Lizenzschlüssel und Bilder bleiben, wie sie sind.",
+    "name": "Name",
+    "description": "Beschreibung",
+    "price": "Preis",
+    "priceHint": "Einmal zu zahlen, in {currency}.",
+    "status": "Status",
+    "statusLocked": "Dieses Produkt wird auf der Preisseite über einen eigenen Checkout verkauft, deshalb bleibt sein Status, wie er ist.",
+    "cancel": "Abbrechen",
+    "create": "Produkt anlegen",
+    "save": "Änderungen speichern",
+    "created": "{product} ist in Polar angelegt",
+    "saved": "{product} ist in Polar gespeichert",
+    "validations": {
+      "nameTooShort": "Verwende mindestens {min, number} Zeichen.",
+      "descriptionRequired": "Beschreibe das Produkt für Käufer.",
+      "priceTooLow": "Gib einen Preis von mindestens {min} ein."
+    }
+  },
+  "archive": {
+    "cancel": "Abbrechen",
+    "archive": {
+      "title": "{product} archivieren?",
+      "body": "Danach kann es niemand mehr kaufen. Bereits verkaufte Bestellungen, Abonnements und Lizenzschlüssel bleiben bestehen, und du kannst es jederzeit wiederherstellen.",
+      "confirm": "Archivieren",
+      "success": "{product} ist archiviert"
+    },
+    "restore": {
+      "title": "{product} wiederherstellen?",
+      "body": "Es bekommt den Status zurück, den es vorher hatte, und lässt sich wieder kaufen, wenn dieser Status es erlaubt.",
+      "confirm": "Wiederherstellen",
+      "success": "{product} ist wiederhergestellt"
+    }
   }
 }

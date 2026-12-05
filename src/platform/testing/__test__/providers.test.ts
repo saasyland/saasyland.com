@@ -230,10 +230,9 @@ describe("Polar test double", () => {
   })
 
   it("refuses an endpoint the application never calls", async () => {
-    const response = await fetch(`${polarApi.origin}${POLAR_API.PRODUCTS}`, {
-      body: JSON.stringify({ name: "Unused" }),
+    const response = await fetch(`${polarApi.origin}${POLAR_API.PRODUCTS}unused-product`, {
       headers: { authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}` },
-      method: "POST",
+      method: "DELETE",
     })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)

@@ -10,6 +10,7 @@ import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 
 import {
   POLAR_PRODUCT_GRID_ID,
+  PolarProductActions,
   type PolarProductRow,
   usePolarProductColumns,
 } from "~/src/presentation/components/custom/admin/products/polar-product-columns"
@@ -55,6 +56,7 @@ export const PolarProductGrid = (): JSX.Element => {
       emptyDescription={t("table.emptyDescription")}
       id={POLAR_PRODUCT_GRID_ID}
       label={t("title")}
+      rowActions={PolarProductActions}
       search={t("table.search")}
       selectable
     />

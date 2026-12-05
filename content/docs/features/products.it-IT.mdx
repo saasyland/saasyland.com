@@ -1,8 +1,8 @@
 ---
 title: "Prodotti"
-description: "L’elenco dei prodotti della console di amministrazione: tutti i prodotti dell’organizzazione Polar, letti da Polar, con prezzi, chiave di licenza e stato, e con vendite e ricavi dalle copie degli ordini."
+description: "I prodotti dell’admin: tutti i prodotti dell’organizzazione Polar, letti da Polar e creati, modificati e archiviati tramite Polar, con prezzi, chiave di licenza e stato, e con vendite e ricavi dalle copie degli ordini."
 metaTitle: "Prodotti: l’elenco Polar della console admin"
-metaDescription: "L’elenco dei prodotti della console di amministrazione, letto da Polar: ogni prodotto con prezzi, chiave di licenza e stato, e le sue vendite e ricavi."
+metaDescription: "I prodotti dell’admin, letti da Polar: creali, modificali e archiviali, con prezzi, chiavi di licenza, stato, vendite e ricavi."
 ---
 
 Questa pagina descrive la fatturazione di saasyland.com stesso. In un progetto generato la fatturazione dipende da `BILLING_GENERATION` in `src/data/marketing.ts`, che oggi vale <RepositoryFact name="billingGeneration" />.
@@ -38,6 +38,7 @@ Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l�
   emptyDescription={t("table.emptyDescription")}
   id={POLAR_PRODUCT_GRID_ID}
   label={t("title")}
+  rowActions={PolarProductActions}
   search={t("table.search")}
   selectable
 />
@@ -45,7 +46,17 @@ Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l�
 
 Le colonne sono il prodotto con la sua descrizione, i prezzi con il periodo di fatturazione, il numero di dispositivi che la sua chiave di licenza attiva, lo stato, le vendite, quanto hanno pagato gli acquirenti al netto dei rimborsi in ogni valuta e il suo ID Polar, collegato alla sua pagina nella dashboard di Polar. L’intero catalogo è nel browser, quindi la ricerca per nome, il filtro per stato, l’intervallo di vendite e l’ordinamento per nome, stato e vendite avvengono lì. Le caselle di controllo selezionano i prodotti da esportare in CSV.
 
-L’elenco è di sola lettura: i prodotti si creano, si modificano e si archiviano nella dashboard di Polar, a cui rimanda ogni riga.
+## Creare, modificare e archiviare
+
+La pagina modifica i prodotti in Polar con tre funzioni server di `src/lib/polar-catalogue.ts`, che validano l’input con `polarProductZodSchemas` e richiedono lo scope `products:write` su `POLAR_ACCESS_TOKEN`:
+
+- `createPolarProduct` (`product: ["create"]`), dietro **Nuovo prodotto** nell’intestazione della pagina, crea un prodotto con nome, descrizione e stato (pubblico, privato o bozza) e un prezzo fisso in `DEFAULT_CURRENCY_CODE`, pagato una sola volta. Un prezzo sotto il minimo di Polar, `POLAR_MINIMUM_PRICE_AMOUNT` in unità minori, viene rifiutato prima di arrivare a Polar.
+- `updatePolarProduct` (`product: ["update"]`), dietro **Modifica** nel menu di ogni riga, salva nome, descrizione e stato.
+- `archivePolarProduct` (`product: ["delete"]`), dietro **Archivia** e **Ripristina** nel menu, archivia un prodotto dopo una conferma, così che nessuno possa più acquistarlo, oppure lo ripristina con lo stato che aveva. Polar conserva il prodotto archiviato con i suoi ordini, abbonamenti e chiavi di licenza.
+
+Un nome richiede almeno `POLAR_PRODUCT_NAME_MIN_LENGTH` caratteri e una descrizione non può essere vuota. I prodotti venduti dalla pagina dei prezzi, quelli che `hasOwnCheckout` in `src/modules/order/order.checkout.ts` riconosce, mantengono il loro stato: il modulo lo mostra senza permettere di cambiarlo, il loro menu non ha **Archivia** e le funzioni server rispondono `FORBIDDEN`. Un prodotto che Polar non ha più risponde `NOT_FOUND`. Dopo ogni modifica la pagina ricarica `polarProductsQuery`.
+
+Prezzi ricorrenti, altre valute, benefit come le chiavi di licenza e immagini si configurano nella dashboard di Polar, a cui rimanda ogni riga.
 
 ## La tabella dei prodotti in D1
 

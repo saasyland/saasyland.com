@@ -5,13 +5,17 @@ import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
 import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "../data/products"
 import { expect, test } from "../fixtures/auth"
-import { filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "../fixtures/data-grid"
+import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "../fixtures/data-grid"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
+import gridMessages from "../../messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import productsMessages from "../../messages/en-US/pages.admin.products.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const { headers, statusLabels } = productsMessages.table
+const { actions, archive, form } = productsMessages
+
+const named = (message: string, product: string): string => message.replace("{product}", product)
 
 const openProducts = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<Locator> => {
   await authPage.signIn(admin.email)
@@ -86,7 +90,7 @@ test("the admin searches the products, filters them by status, sorts them by sal
 
   const headerNames = grid.getByRole("columnheader")
   await hideColumn(grid, headers.licenseKeys)
-  const arranged = ["", headers.product, headers.prices, headers.status, headers.sales, headers.revenue, headers.polar]
+  const arranged = ["", headers.product, headers.prices, headers.status, headers.sales, headers.revenue, headers.polar, gridMessages.actions.header]
   await expect(headerNames).toHaveText(arranged)
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -101,5 +105,49 @@ test("the admin searches the products, filters them by status, sorts them by sal
     headers.sales,
     headers.revenue,
     headers.polar,
+    gridMessages.actions.header,
   ])
+})
+
+test("the admin creates a product in Polar, edits its name, description and status, archives it and restores it", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  const grid = await openProducts({ appPage, authPage, page })
+  const name = `Course add-on ${crypto.randomUUID().slice(0, 8)}`
+  const renamed = `${name}, renamed`
+
+  await page.getByRole("button", { exact: true, name: actions.new }).click()
+  const creator = page.getByRole("dialog", { name: form.createTitle })
+  await creator.getByLabel(form.name).fill(name)
+  await creator.getByLabel(form.description).fill("Lifetime access to one course")
+  await creator.getByLabel(form.price).fill("19.50")
+  await creator.getByRole("button", { exact: true, name: form.create }).click()
+  await expect(creator).toBeHidden()
+  const created = rowOf(grid, name)
+  await expect(created).toContainText("Lifetime access to one course")
+  await expect(created).toContainText("$19.50")
+  await expect(created).toContainText(statusLabels.public)
+
+  await chooseRowAction(created, named(actions.menu, name), actions.edit)
+  const editor = page.getByRole("dialog", { name: named(form.editTitle, name) })
+  await expect(editor.getByLabel(form.price)).toHaveCount(0)
+  await editor.getByLabel(form.name).fill(renamed)
+  await editor.getByLabel(form.description).fill("Lifetime access to one course and its updates")
+  await editor.getByRole("button", { name: new RegExp(form.status, "u") }).click()
+  await page.getByRole("option", { exact: true, name: statusLabels.private }).click()
+  await editor.getByRole("button", { exact: true, name: form.save }).click()
+  await expect(editor).toBeHidden()
+  const edited = rowOf(grid, renamed)
+  await expect(edited).toContainText("Lifetime access to one course and its updates")
+  await expect(edited).toContainText(statusLabels.private)
+
+  await chooseRowAction(edited, named(actions.menu, renamed), actions.archive)
+  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.archive.confirm }).click()
+  await expect(edited).toContainText(statusLabels.archived)
+
+  await chooseRowAction(edited, named(actions.menu, renamed), actions.restore)
+  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.restore.confirm }).click()
+  await expect(edited).toContainText(statusLabels.private)
 })

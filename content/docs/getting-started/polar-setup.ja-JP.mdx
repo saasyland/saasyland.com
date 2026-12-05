@@ -37,7 +37,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 | `license_keys:write`      | キーとその有効化の読み取り、端末の有効化、有効化の解除（`deactivateLicense` と [CLI ライセンス API](/docs/features/cli-licence-api)）、さらにアップグレード時の、キーの有効化数の上限の引き上げと、アップグレードの注文に Polar が発行するキーの無効化                                                                                                                                    |
 | `orders:read`             | ライセンスの元になった注文と、イベントがどのアカウントにも対応しない注文の現在の顧客を読み取る Webhook ハンドラー、コピーに金額が保存されるようになる前のライセンス注文を読み取る、アップグレード価格の計算、注文とその請求書を読み取る管理画面の注文ページ、各注文の割引と請求先の国をコピーする `orders:backfill`、注文の小計、純額、返金された税をコピーする `orders:backfill-amounts` |
 | `organizations:read`      | 決済画面のローカライズがオンかどうか、デフォルトの税の扱い、決済画面を埋め込めるホストを読み取る `polar:verify`                                                                                                                                                                                                                                                                           |
-| `products:read`           | `/admin/products` に製品を一覧表示し、ダッシュボードで数える `getPolarProducts`（[製品](/docs/features/products)）と `polar:verify`                                                                                                                                                                                                                                                       |
+| `products:write`          | `/admin/products` に製品を一覧表示し、ダッシュボードで数える `getPolarProducts`、そこで製品を作成、編集、アーカイブ、復元する `createPolarProduct`、`updatePolarProduct`、`archivePolarProduct`（[製品](/docs/features/products)）と `polar:verify`                                                                                                                                       |
 | `webhooks:read`           | `polar:verify`                                                                                                                                                                                                                                                                                                                                                                            |
 
 書き込みスコープには読み取りも含まれるため、`license_keys:write` でキーの読み取りもできます。組織トークンは、最初からその組織の権限で動作します。それでも `polar:verify` は、アップグレードのための注文の一覧取得や `getPolarProducts` と同じように `POLAR_ORGANIZATION_ID` を `organization_id` クエリパラメーターとして送信するため、別の組織の ID を指定していると、製品が見つからないという結果になります。デプロイ済みの Worker は、最後の `deploy:preview` または `deploy:production` がアップロードしたトークンを使い続けるため、新しいトークンがサイトに反映されるのは次の手動デプロイのときです。
@@ -77,7 +77,7 @@ Polar は価格を通貨の補助単位（米ドルではセント）で保存�
 
 3 つのプランの決済を開始するライセンスの `startCheckout` (`src/modules/license/use-cases/start-checkout.ts`) はこのフィールドに値を送らないため、ボックスは空の状態で始まり、購入者がチェックを入れます。必須のボックスが空のままでは Polar は支払いを受け付けません。Polar は、製品が求めるフィールドの値しか保持しません。そのため、フィールドを付ける前でも決済はできますが、注文には同意が記録されず、[購入確認メール](/docs/features/licences#purchase-confirmation)では代わりに法定の撤回権が案内されます。
 
-フィールドを作成して製品に付けるには `custom_fields:write` と `products:write` のスコープが必要ですが、上記のトークンにはこれらのスコープがありません。Polar のダッシュボードで作成して付けるか、これらのスコープを持つ別のトークンを使って API で行ってください。`polar:verify` は製品の一覧から付いているフィールドを読み取るため、ほかのスコープは必要ありません。
+フィールドを作成するには `custom_fields:write` スコープが必要ですが、上記のトークンにはこのスコープがありません。Polar のダッシュボードで作成して付けるか、`custom_fields:write` と `products:write` を持つ別のトークンを使って API で行ってください。`polar:verify` は製品の一覧から付いているフィールドを読み取るため、ほかのスコープは必要ありません。
 
 ## 決済画面の言語 [#checkout-language]
 

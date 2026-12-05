@@ -1,8 +1,8 @@
 ---
 title: "製品"
-description: "管理画面の製品一覧です。Polar の組織にあるすべての製品を Polar から読み込み、価格、ライセンスキー、ステータスとともに、注文のコピーから集計した販売数と売上を表示します。"
+description: "管理画面の製品です。Polar の組織にあるすべての製品を Polar から読み込み、Polar を通じて作成、編集、アーカイブでき、価格、ライセンスキー、ステータスとともに、注文のコピーから集計した販売数と売上を表示します。"
 metaTitle: "製品：Polar から読み込む管理画面の製品一覧"
-metaDescription: "管理画面の製品一覧です。Polar から読み込んだすべての製品を、価格、ライセンスキー、ステータス、注文のコピーから集計した販売数と売上とともに表示します。"
+metaDescription: "Polar から読み込む管理画面の製品。作成、編集、アーカイブと、価格、ライセンスキー、ステータス、販売数、売上の表示。"
 ---
 
 このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/data/marketing.ts` の `BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
@@ -38,6 +38,7 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
   emptyDescription={t("table.emptyDescription")}
   id={POLAR_PRODUCT_GRID_ID}
   label={t("title")}
+  rowActions={PolarProductActions}
   search={t("table.search")}
   selectable
 />
@@ -45,7 +46,17 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 列は、説明付きの製品、請求期間付きの価格、ライセンスキーで有効化できる端末の台数、ステータス、販売数、通貨ごとの返金後の支払額、そして Polar のダッシュボードにある製品ページへのリンク付きの Polar ID です。カタログ全体がブラウザーにあるため、名前での検索、ステータスでの絞り込み、販売数の範囲指定、名前・ステータス・販売数での並べ替えはブラウザー側で行います。チェックボックスで製品を選択して CSV にエクスポートできます。
 
-一覧は読み取り専用です。製品の作成、編集、アーカイブは Polar のダッシュボードで行い、各行からそこへリンクしています。
+## 作成、編集、アーカイブ
+
+このページは `src/lib/polar-catalogue.ts` の 3 つのサーバー関数で Polar の製品を変更します。どれも入力を `polarProductZodSchemas` で検証し、`POLAR_ACCESS_TOKEN` に `products:write` スコープが必要です。
+
+- `createPolarProduct`（`product: ["create"]`）はページヘッダーの **新しい製品** から呼ばれ、名前、説明、ステータス（公開、非公開、下書き）と、`DEFAULT_CURRENCY_CODE` 建てで一度だけ支払う固定価格を 1 つ持つ製品を作成します。Polar の最低価格（最小通貨単位の `POLAR_MINIMUM_PRICE_AMOUNT`）を下回る価格は、Polar に届く前に拒否されます。
+- `updatePolarProduct`（`product: ["update"]`）は各行のメニューの **編集** から呼ばれ、名前、説明、ステータスを保存します。
+- `archivePolarProduct`（`product: ["delete"]`）はメニューの **アーカイブ** と **復元** から呼ばれ、確認のうえ製品をアーカイブして誰も購入できないようにするか、以前のステータスで復元します。Polar はアーカイブした製品を、その注文、サブスクリプション、ライセンスキーとともに保持します。
+
+名前は `POLAR_PRODUCT_NAME_MIN_LENGTH` 文字以上が必要で、説明は空にできません。料金ページで販売する製品、つまり `src/modules/order/order.checkout.ts` の `hasOwnCheckout` が判定する製品は、ステータスが変わりません。フォームはステータスを表示しますが変更はできず、メニューに **アーカイブ** はなく、サーバー関数は `FORBIDDEN` を返します。Polar にもう存在しない製品には `NOT_FOUND` を返します。変更のたびに、ページは `polarProductsQuery` を読み込み直します。
+
+定期払いの価格、ほかの通貨、ライセンスキーなどの特典、画像は Polar のダッシュボードで設定します。各行からそこへリンクしています。
 
 ## D1 の製品テーブル
 

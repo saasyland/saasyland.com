@@ -1,10 +1,17 @@
 {
   "metadata": {
     "title": "Products",
-    "description": "Every product of the Polar organisation, with its prices, its licence key, its sales and what buyers paid for it."
+    "description": "Create, edit and archive the products of the Polar organisation, and see their prices, licence keys, sales and what buyers paid for them."
   },
   "title": "Products",
-  "description": "Every product of the Polar organisation, read from Polar. Sales count paid orders, refunded ones included; amounts are what buyers paid after refunds, in each order's currency.",
+  "description": "Every product of the Polar organisation, read from Polar; what you create, edit or archive here is saved in Polar. Sales count paid orders, refunded ones included; amounts are what buyers paid after refunds, in each order's currency.",
+  "actions": {
+    "new": "New product",
+    "menu": "Actions for {product}",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore"
+  },
   "unavailable": {
     "title": "Polar did not send the products",
     "description": "The list appears once Polar answers. If it stays empty, check that POLAR_ACCESS_TOKEN has the products:read scope."
@@ -46,6 +53,43 @@
     "openInPolar": "Open {product} in Polar",
     "search": "Search by name",
     "empty": "The Polar organisation has no products yet",
-    "emptyDescription": "Create a product in the Polar dashboard and it appears here."
+    "emptyDescription": "Create a product with the button above or in the Polar dashboard, and it appears here."
+  },
+  "form": {
+    "createTitle": "New product",
+    "createDescription": "Creates a product in Polar with one fixed price, paid once. Subscriptions, licence keys and images are set up in the Polar dashboard.",
+    "editTitle": "Edit {product}",
+    "editDescription": "Saves the name, the description and the status in Polar. Prices, licence keys and images stay as they are.",
+    "name": "Name",
+    "description": "Description",
+    "price": "Price",
+    "priceHint": "Paid once, in {currency}.",
+    "status": "Status",
+    "statusLocked": "This product is sold on the pricing page through its own checkout, so its status stays as it is.",
+    "cancel": "Cancel",
+    "create": "Create product",
+    "save": "Save changes",
+    "created": "{product} is created in Polar",
+    "saved": "{product} is saved in Polar",
+    "validations": {
+      "nameTooShort": "Use at least {min, number} characters.",
+      "descriptionRequired": "Describe the product for buyers.",
+      "priceTooLow": "Enter a price of at least {min}."
+    }
+  },
+  "archive": {
+    "cancel": "Cancel",
+    "archive": {
+      "title": "Archive {product}?",
+      "body": "Nobody can buy it any more. Orders, subscriptions and licence keys already sold stay as they are, and you can restore it at any time.",
+      "confirm": "Archive",
+      "success": "{product} is archived"
+    },
+    "restore": {
+      "title": "Restore {product}?",
+      "body": "It comes back with the status it had before, and can be bought again if that status allows it.",
+      "confirm": "Restore",
+      "success": "{product} is restored"
+    }
   }
 }

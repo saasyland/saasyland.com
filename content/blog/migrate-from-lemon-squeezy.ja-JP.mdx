@@ -1,0 +1,195 @@
+---
+title: "Lemon Squeezy から Polar・Stripe への移行：移るもの、動かなくなるもの、日付入りのチェックリスト"
+description: "Lemon Squeezy は 2027年3月31日に決済処理を停止します。Stripe Managed Payments、Polar、Stripe Billing にそれぞれ何が移り、何が動かなくなるのか、ライセンスキーと Webhook がどう変わるのかを、日付入りのチェックリストとともに説明します。"
+metaTitle: "Lemon Squeezy から Polar・Stripe への移行"
+metaDescription: "Lemon Squeezy は 2027年3月31日に決済を停止します。Stripe や Polar に移るもの、動かなくなるもの、ライセンスキー、Webhook、日付入りのチェックリスト。"
+excerpt: "Lemon Squeezy は 2026年11月16日に新規登録を締め切り、2027年3月31日には更新を含むすべての決済処理を停止します。サブスクリプションの移行先は Stripe Managed Payments、Polar、Stripe Billing の 3 つで、移せるものはそれぞれ異なります。各移行先に何が引き継がれるのか、ライセンスキーを検証するソフトウェアで何が動かなくなるのか、そして日付入りのチェックリストをまとめました。"
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/migrate-from-lemon-squeezy.webp
+imageAlt: "左側に×印の付いた輪郭線のグリッド、右へ続く正方形の列、そして白い正方形 8 つとシアンの正方形 1 つを収めたシアンの枠があります。"
+tags:
+  - payments
+  - saas
+faq:
+  - question: Lemon Squeezy はいつ決済処理を停止しますか？
+    answer: >-
+      2027年3月31日で、サブスクリプションの更新も対象です。Lemon Squeezy はサービス終了を発表した
+      2026年11月16日に新しいストアの登録を締め切っており、この期限は延長できないとしています。License
+      API やあなたのファイルを含め、その日以降も Lemon Squeezy に残っているものには、すべてアクセスできなくなります。
+  - question: Lemon Squeezy のストアはどこに移すべきですか？
+    answer: >-
+      Lemon Squeezy は、対応国に拠点を置き、デジタル製品を販売している事業者には Stripe Managed Payments
+      を推奨しています。公式の移行手段を持つもう 1 つの Merchant of Record が Polar で、Managed Payments
+      では移せないライセンスキーとファイルも移行できます。Managed Payments を使わない Stripe Billing
+      も選べますが、その場合はあなたが Merchant of Record になり、税金はあなたの負担になります。
+  - question: 顧客はカード情報を入力し直す必要がありますか？
+    answer: >-
+      ほとんどの顧客は必要ありません。Lemon Squeezy によれば、対象となるカードのサブスクリプションの大半は、新しいカード情報なしで
+      Managed Payments に移行でき、Polar も、ほとんどの顧客はカードを入力し直す必要がないとしています。PayPal
+      で支払われているサブスクリプションは PayPal のサブスクリプションとしては移行できず、インドで発行されたカード、Cash App
+      Pay、Link は Polar に移行できないため、これらの顧客には改めて申し込んでもらう必要があります。
+  - question: Lemon Squeezy のライセンスキーはそのまま使えますか？
+    answer: >-
+      Polar なら使えます。Polar の移行では、顧客ごとのキー、有効期限、有効化数の上限、有効化済みの端末が保持されます。Stripe
+      Managed Payments にはライセンスキーがないため、Stripe に移る場合は、Lemon Squeezy の API でキー、上限、有効化の記録を自分のデータベースにコピーし、自分で検証します。
+  - question: Lemon Squeezy からの移行にはどのくらいかかりますか？
+    answer: >-
+      Lemon Squeezy によれば、プロセス全体には最大 8 週間かかることがあり、2027年1月中旬までに始めることが推奨されています。サブスクリプションを移す
+      14 日前までに購読者へ通知する必要があり、顧客の移行には最大 72 時間、Stripe へのカードデータのインポートには通常 10 営業日かかります。
+  - question: Lemon Squeezy のライセンスキーを検証するソフトウェアはどうなりますか？
+    answer: >-
+      License API にアクセスできなくなるため、2027年3月31日以降は検証できなくなります。それまでに、新しいサービスで検証し、期限までは
+      Lemon Squeezy をフォールバックとして使うアップデートを配布してください。そうすれば、顧客がアップデートした後も、インストール済みのコピーは動き続けます。
+---
+
+<Callout title="この記事の内容">
+
+Lemon Squeezy で販売していて、決済処理が停止する前に移行しなければならない方のためのガイドです。次の内容を扱います。
+
+1. Lemon Squeezy 自身の移行ページに基づく、重要な日付。
+2. サブスクリプションの 3 つの移行先と、それぞれで移せるもの。
+3. 課金ではなくソフトウェアを動かなくする 2 つの部分、ライセンスキーと Webhook。
+4. 日付入りで、順を追ったチェックリスト。
+
+</Callout>
+
+_最終確認日：2026年12月5日。すべての事実は Lemon Squeezy、Stripe、Polar のドキュメントに基づいており、末尾にリンクしています。saasyland.com は Polar で決済を受け付けており、SaaSy Land は Polar または Stripe の課金を生成するため、あなたがどこに移るかについて私には利害関係があります。このガイドでは各サービスがドキュメントに記載していることだけを扱い、移行以外の違いについては [Polar、Stripe、Lemon Squeezy の比較](/blog/polar-vs-stripe-vs-lemon-squeezy)で説明しています。ここに書かれていることは、法律や税務の助言ではありません。_
+
+## 要点
+
+Lemon Squeezy は 2026年11月16日に新しいストアの登録を締め切り、2027年3月31日にはサブスクリプションの更新を含む決済処理を停止します。この期限は延長されません。その日以降、License API やあなたのファイルを含め、Lemon Squeezy に残っているものにはすべてアクセスできなくなります。移行は 2027年1月中旬までに始めることが推奨されており、プロセス全体には最大 8 週間かかることがあります。
+
+サブスクリプションの移行先は 3 つあります。
+
+- **Stripe Managed Payments**：Lemon Squeezy が推奨する移行先で、製品、顧客、カードのサブスクリプションを移す移行ツールを使います。Lemon Squeezy と同じく Merchant of Record ですが、対象は対応国の事業者に限られ、ライセンスキーとファイル配信はありません。
+- **Polar**：Polar 独自の Lemon Squeezy 移行機能を使い、サブスクリプション、顧客、ライセンスキー、ファイルを移します。こちらも Merchant of Record です。
+- **Managed Payments を使わない Stripe Billing**：Lemon Squeezy の移行申請フォームと、Stripe のカードデータのインポートを使います。あなたの事業が Merchant of Record になるため、売上税と VAT はあなたの負担になります。
+
+ライセンスキーを確認するソフトウェアを販売しているなら、サブスクリプションではなくキーから始めてください。Lemon Squeezy の License API を呼び出しているインストール済みのコピーは、2027年3月31日にすべて検証できなくなります。
+
+## 重要な日付
+
+| 日付           | 出来事                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------- |
+| 2026年11月16日 | Lemon Squeezy がサービス終了を発表し、新しいストアの登録を締め切る                     |
+| 2026年12月2日  | Stripe Managed Payments への移行ツールが、対象となるストアに公開される                 |
+| 2027年1月中旬  | Lemon Squeezy が推奨する、移行を始める最終時期                                         |
+| 2027年3月31日  | Lemon Squeezy が更新を含む取引の処理を停止し、License API とファイルが利用できなくなる |
+| 2027年12月1日  | 移行したストア向けの Managed Payments の優待手数料が終了する                           |
+
+Lemon Squeezy によれば、アカウントに問題がない限り、完了した取引の売上は全額支払われます。
+
+## 3 つの移行先の比較
+
+|                           | Stripe Managed Payments                                                    | Polar                                                                                                      | Stripe Billing（Managed Payments なし）                                          |
+| ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 顧客に販売するのは誰か    | Merchant of Record としての Stripe                                         | Merchant of Record としての Polar                                                                          | あなた                                                                           |
+| 売上税と VAT              | Stripe が対応                                                              | Polar が対応                                                                                               | 登録、徴収、申告はあなたが行う                                                   |
+| 利用できる事業者          | 対応国でデジタル製品を販売する事業者                                       | Polar が受け入れる販売者                                                                                   | Stripe が受け入れる事業者                                                        |
+| 移行で移るもの            | 製品、顧客、カードのサブスクリプション。新しい ID の対応レポート付き       | サブスクリプション、顧客、ライセンスキー、ファイル                                                         | 顧客とカードは Stripe のインポートで、サブスクリプションは Stripe の移行ツールで |
+| ライセンスキーとファイル  | 提供なし                                                                   | 有効化数の上限付きのライセンスキーと、ファイルのダウンロード                                               | 含まれない。自分で構築する                                                       |
+| 決済画面                  | Stripe Checkout または Payment Links。独自ドメインは使えない               | Polar の決済画面                                                                                           | Stripe のあらゆる決済画面                                                        |
+| 2026年12月5日時点の手数料 | 3.5% に加えて Stripe の決済手数料。移行したストアは 2027年12月1日まで 1.5% | 無料プランの 5% + 50¢ から、月額 $400 のプランの 3.4% + 30¢ まで。米国外で発行されたカードには 1.5% を加算 | Stripe の決済手数料。Billing と Tax を使う場合はその料金も                       |
+
+参考までに、Lemon Squeezy の手数料は取引ごとに 5% + 50¢ で、ほかにもいくつかの追加手数料がかかります。
+
+**Stripe Managed Payments** の利用条件のページには、2026年12月5日時点で 37 の事業拠点が記載されていました。米国、カナダ、EU 27 か国、英国、スイス、ノルウェー、リヒテンシュタイン、オーストラリア、香港、日本、シンガポールです。販売できるのはデジタル製品だけで、Stripe Checkout または Payment Links を使い、サブスクリプションは Stripe Billing で利用できます。Lemon Squeezy 自身も、Managed Payments は「同等の代替」ではないと注意を促し、「デジタル配信やストアフロントなどの機能には別のツールが必要」だとしています。また、移行ドキュメントには「Managed Payments はファイル、リンク、ライセンスキーを配信しません」と書かれています。
+
+**Polar** は、ソフトウェアを販売する Lemon Squeezy の事業者が頼りにしているものを移せる移行先です。Polar の移行ガイドには「Polar はサブスクリプション、顧客、ライセンスキー、ファイルを移行し、ほとんどの顧客はカードを入力し直す必要がありません」とあります。
+
+**Stripe Billing 単体**は、Stripe の API をすべて使い、決済画面を自由に選び、独自ドメインで運用したいときに、税金を自分で処理する準備ができていれば選べる移行先です。Lemon Squeezy は、この場合「あなたの事業が Merchant of Record になる」と指摘しています。それが何を意味するかは、[Polar と Stripe の比較](/blog/polar-vs-stripe-vs-lemon-squeezy)で説明しています。
+
+## 項目ごとに見る、移るもの
+
+**顧客。** Managed Payments の移行ツールは顧客を自動で移行し、Lemon Squeezy の各顧客を Stripe の顧客に対応付けたレポートを作成します。Stripe にすでにいる顧客とは照合しないため、重複が生じることがあります。顧客の移行には最大 72 時間かかります。Polar の場合は、依頼すると Lemon Squeezy が顧客と保存済みのカードをコピーします。
+
+**サブスクリプションと保存済みのカード。** 作業の大半と例外のほとんどはここにあります。
+
+- Managed Payments へ移す場合、移行したサブスクリプションは定期請求額、請求サイクル、割引、トライアルと請求の日付、対応する支払い方法を引き継ぎます。対象となるカードの移行の大半では、顧客がカードを入力し直す必要はありません。サブスクリプションを移す 14 日前までに購読者へ通知する必要があります。
+- Polar へ移す場合は、Lemon Squeezy で移行先に Polar を指定してカードのコピーを依頼します。Lemon Squeezy は顧客と保存済みのカードをコピーし、通常は 1 週間以内に作業を始めます。サブスクリプションが切り替わると、Polar は Lemon Squeezy 側のサブスクリプションを解約し、次回の更新を Polar で請求します。この切り替えは取り消せません。
+- Stripe Billing へ移す場合、Lemon Squeezy が移行申請フォームを通じて移すのはカード払いのサブスクリプションだけです。Stripe がカードデータをインポートし（通常 10 営業日以内）、Stripe Billing の移行ツールが CSV ファイルからサブスクリプションを作成し直します。
+- PayPal のサブスクリプションは、どの移行先にも PayPal のサブスクリプションとしては移行できず、従量課金のサブスクリプションは Managed Payments に移行できません。Cash App Pay のサブスクリプションは Managed Payments には移せますが、ほかのサービスには移せません。また、インドで発行されたカードと Link も Polar には移せません。
+
+これらに該当する顧客には、次回の更新日より前に、新しい決済画面で改めて申し込んでもらう必要があります。
+
+**ライセンスキーとその有効化。** Polar は引き継ぎますが、Stripe にはライセンスキーがありません。詳しくは次のセクションで説明します。
+
+**ファイル。** Polar はファイルを移行します。Managed Payments はファイルを配信しないため、Lemon Squeezy の API でダウンロードして自分でホストしてください。ダウンロード URL は署名付きで、1 時間で失効し、1 つの IP アドレスから各ファイルを 1 日 10 回までダウンロードできます。
+
+**注文履歴。** Lemon Squeezy のダッシュボードの Orders ページから、すべての注文を CSV ファイルとしてエクスポートでき、ファイルはストアのオーナーにメールで届きます。顧客、サブスクリプション、ライセンスキー、有効化、割引、ファイルはダッシュボードからエクスポートできないため、API でコピーしてください。API は 1 分あたり 300 回まで呼び出せます。
+
+**割引コード。** API で一覧を取得できます。まだ使っているものは、新しいサービスで作成し直してください。Managed Payments に移行したサブスクリプションには、すでに適用されている割引が引き継がれます。
+
+**決済リンクと Webhook。** これらは自動では移りません。サイトのすべての決済ボタンと、コードのすべての Webhook ハンドラーを変更する必要があります。Managed Payments へのサブスクリプションの移行を始めると、Lemon Squeezy は新しい注文を作成する API リクエストもブロックするため、先に決済画面を切り替えてください。
+
+## ライセンスキー：インストール済みのソフトウェアが動かなくなる部分
+
+デスクトップアプリ、CLI、プラグインが Lemon Squeezy でライセンスを確認している場合、サブスクリプションを移しただけでは移行は終わりません。`activate`、`validate`、`deactivate` のエンドポイントを持つ Lemon Squeezy の License API は 2027年3月31日以降アクセスできなくなり、それを呼び出し続けているインストール済みのコピーはすべて検証できなくなります。
+
+解決策は、両方のサービスが動いている間に配布する、ソフトウェアのアップデートです。
+
+1. **新しいサービスで先に検証し、期限までは Lemon Squeezy をフォールバックにしてください。** Polar の移行ガイドもまさにこの順序を「Polar を先に、Lemon Squeezy をフォールバックに」と説明しており、そのための公開エンドポイントは `POST /v1/customer-portal/license-keys/validate` で、`activate` と `deactivate` も用意されています。
+2. **アプリが保存した有効化の記録を残してください。** Polar では、顧客がキー、その有効期限、有効化済みの端末を引き継ぎ、「アプリが保存した `instance_id` は `activation_id` として機能します」。使用回数と検証回数は 0 から始まります。
+3. **例外を把握してください。** キーは Polar の組織内で一意であるため、既存のキーと重複するキーを持つ顧客には、新しいキーが発行されます。
+4. **Stripe では、キーを自分でホストしてください。** Lemon Squeezy のデジタル配信のガイドは、API でキー、有効化の記録、ファイルをコピーし、「既存のキーが引き続き機能するよう、元のキーの値、有効化数の上限、有効化 ID を保持する」よう勧めています。さらに、自前のサービスを License API と同じ形にすれば「ソフトウェアに必要なのは新しいベース URL だけです」と付け加えています。
+
+アップデートされないコピーは、あなたの側では直せません。ライセンスサーバーに接続できないときにソフトウェアがどう動くかを決め、その動作を同じアップデートに含めて配布してください。そうすれば、アップデートが遅れた顧客も、支払った製品を使えなくなることはありません。
+
+## Webhook：3 種類の署名方式
+
+ハンドラーはサービスに合わせて変わり、しばらくは 2 つを並行して動かすことになります。
+
+- **Lemon Squeezy** は、各リクエストの `X-Signature` ヘッダーに HMAC-SHA256 の 16 進ダイジェストで署名します。Managed Payments への移行中は `subscription_migrated` を送信し、`meta.migration` に新しい Stripe のサブスクリプション ID、顧客 ID、アカウント ID を含めます。
+- **Stripe** は `Stripe-Signature` ヘッダーで署名し、本番モードでは配信に失敗したイベントを最大 3 日間再試行し、イベントの順序は保証しません。そのため、ハンドラーは同じイベントを 2 回受け取っても、順序が入れ替わったイベントを受け取っても、正しく処理できる必要があります。
+- **Polar** は、2026年9月8日以降に作成されたシークレットについては Standard Webhooks で署名し、`webhook-id`、`webhook-timestamp`、`webhook-signature` のヘッダーを使います。移行によって移ってきたサブスクリプションについては `subscription.migrated` が送信され、移行元の `provider` と `provider_subscription_id` が含まれます。
+
+移行イベントを使って、自分のデータベース内の参照を Lemon Squeezy のサブスクリプションから新しいサブスクリプションに更新し、アクセス権、更新、解約が正しい顧客を指し続けるようにしてください。Lemon Squeezy のハンドラーは、最後のサブスクリプションの移行が終わり、最後の返金期間が終了するまで残しておいてください。
+
+## チェックリスト
+
+1. **今すぐ：データをコピーしてください。** ダッシュボードから注文の CSV をエクスポートします。顧客、サブスクリプション、ライセンスキー、有効化の記録、割引、ファイルを、API で自分が管理するストレージにコピーします。ファイルのリンクは 1 時間で失効するため、一覧を取得したらすぐにダウンロードしてください。
+2. **移行先を選んでください。** 事業が Managed Payments の対応国にあるか、デジタル製品だけを販売しているかを確認します。ライセンスキーやファイルを提供している場合、Polar ならそれらを移せますが、Stripe では自分で構築することになります。税金を自分で扱いたいなら、Stripe Billing 単体という選択肢もあります。
+3. **移行先を設定してください。** 製品と価格、Webhook エンドポイントとそのシークレットを用意し、サンドボックスでテスト購入を行います。Managed Payments の移行ツールは、製品を Stripe に自動で作成します。
+4. **ソフトウェアのアップデートを配布してください。** 新しいサービスでライセンスを検証し、Lemon Squeezy をフォールバックにするアップデートです。新しい Webhook ハンドラーも、古いハンドラーと並べて追加します。
+5. **決済画面を新しいサービスに切り替えてください。** 新規顧客が Lemon Squeezy にたどり着かないようにします。
+6. **2027年1月中旬までにサブスクリプションの移行を始めてください。** Managed Payments の移行で求められる 14 日前の通知を購読者に送るか、Polar 向けにカードのコピーを依頼するか、Stripe Billing 向けに申請フォームの提出とカードのインポートを行います。Stripe Billing では、二重請求を避けるため、古いサブスクリプションが課金される前に解約してください。
+7. **ID を対応付けてください。** `subscription_migrated`、`subscription.migrated`、または移行ツールのレポートの ID を、データベースに反映します。
+8. **移行できない顧客に連絡してください。** PayPal と従量課金のサブスクリプション、そして Polar の場合はインドで発行されたカード、Cash App Pay、Link の顧客です。次回の更新日より前に、それぞれに決済リンクを送ります。
+9. **これから誰が請求するのかを顧客に伝えてください。** 領収書と明細には新しい Merchant of Record の名前が記載されるので、規約にも記載してください。
+10. **2027年3月31日より前に**、Lemon Squeezy に残っている更新がないこと、そして届く範囲のインストール済みのコピーにすべてアップデートが行き渡っていることを確認してください。
+11. **期限が過ぎたら**、Lemon Squeezy のフォールバックとその Webhook ハンドラーを削除してください。
+
+## SaaSy Land の位置付け
+
+SaaSy Land は Lemon Squeezy のデータを移行しません。課金を移すのではなく作り直すのであれば、SaaSy Land で生成したプロジェクトは、デフォルトの Polar か Stripe を使えます。決済画面とカスタマーポータル、注文ごとの請求書を表示する課金ページ、そしてすべての注文とサブスクリプションのコピーをデータベースに保存する Webhook です。自らのライセンスキーを Polar で販売している saasyland.com のソースは MIT ライセンスで公開されており、その仕組みは[決済](/docs/features/payments)と[ライセンス](/docs/features/licences)のページに記載しています。CLI は <TierPrice tier="core" /> からの一回払いで購入できます。
+
+## 関連記事
+
+<Cards>
+
+<Card title="Polar vs Stripe vs Lemon Squeezy vs Creem" href="/blog/polar-vs-stripe-vs-lemon-squeezy">
+  Merchant of Record か決済プロセッサーか。VAT、手数料、ライセンスキー、売上の受け取りの比較。
+</Card>
+
+<Card title="デジタル製品に対する EU の撤回権" href="/blog/eu-right-of-withdrawal-digital-products">
+  どのサービスで決済を受け付けるにしても、EU の決済画面に必要な同意。
+</Card>
+
+</Cards>
+
+## よくある質問
+
+<PostFaq entries={frontmatter.faq} />
+
+### 出典
+
+いずれも 2026年12月5日に確認しました。
+
+- Lemon Squeezy：[Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy)（2026年11月16日のサービス終了の告知）、[移行の概要と主な日付](https://docs.lemonsqueezy.com/migration)、[移行に関する FAQ](https://docs.lemonsqueezy.com/migration/faq)、[移行ツールの FAQ](https://docs.lemonsqueezy.com/migration/guide/faqs)、[サブスクリプションの移行](https://docs.lemonsqueezy.com/migration/guide/subscriptions)、[デジタル配信](https://docs.lemonsqueezy.com/migration/digital-fulfillment)の各ページ、[注文のエクスポート](https://docs.lemonsqueezy.com/help/orders/exporting-orders)、[API](https://docs.lemonsqueezy.com/api)、[ファイルオブジェクト](https://docs.lemonsqueezy.com/api/files/the-file-object)、[License API](https://docs.lemonsqueezy.com/api/license-api)、[リクエストの署名](https://docs.lemonsqueezy.com/help/webhooks/signing-requests)、[Webhook のイベントタイプ](https://docs.lemonsqueezy.com/help/webhooks/event-types)
+- Stripe：[Managed Payments](https://docs.stripe.com/payments/managed-payments)、[その仕組み](https://docs.stripe.com/payments/managed-payments/how-it-works)、[利用条件](https://docs.stripe.com/payments/managed-payments/eligibility)、[料金](https://stripe.com/pricing)、[サブスクリプションの移行](https://docs.stripe.com/billing/subscriptions/migrate-subscriptions)、[Billing の移行ツール](https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit)、[カードデータのインポート](https://docs.stripe.com/get-started/data-migrations/pan-import)、[Webhook](https://docs.stripe.com/webhooks)
+- Polar：[Lemon Squeezy からの移行](https://polar.sh/docs/migrate-lemon-squeezy)、[手数料](https://polar.sh/docs/merchant-of-record/fees)、[ライセンスキー](https://polar.sh/docs/features/benefits/license-keys)、[ライセンスキーの検証](https://polar.sh/docs/features/benefits/validate-license-keys)、[Webhook エンドポイント](https://polar.sh/docs/integrate/webhooks/endpoints)、[Webhook の配信](https://polar.sh/docs/integrate/webhooks/delivery)、[Webhook イベント](https://polar.sh/docs/integrate/webhooks/events)
+- SaaSy Land：[決済](/docs/features/payments)と[ライセンス](/docs/features/licences)のドキュメント、[CLI のドキュメント](/docs/cli)
+
+_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。上記の日付と手数料は 2026年12月5日に各サービス自身のページから読み取ったもので、移行ツールは新しく、まだ変わり続けています。行動する前にリンク先を確認してください。古くなっている情報や誤りがあればお知らせください。修正します。_

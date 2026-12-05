@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
@@ -64,7 +64,7 @@ describe("the features page", () => {
 
         expect(within(section).getByRole("link", { name })).toHaveAttribute("href", feature.docs)
         expect(item).toHaveTextContent(
-          copy(`features.${feature.id}`, { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal }),
+          matchedText(copy(`features.${feature.id}`, { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal })),
         )
         expect([...(item?.querySelectorAll("[data-slot=badge]") ?? [])].map(({ textContent }) => textContent)).toStrictEqual(
           feature.sources.map((source) => titles(`sources.${source}`)),

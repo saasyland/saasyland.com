@@ -6,7 +6,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { FEATURE_CATALOGUE, FEATURE_SOURCE } from "~/src/data/feature-catalogue"
@@ -58,7 +58,7 @@ describe("the landing page's features section", () => {
     )
 
     for (const { group, id, sources } of HIGHLIGHTS) {
-      const feature = screen.getByText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS))
+      const feature = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS)))
       const labels = [...(feature.nextElementSibling?.querySelectorAll("li") ?? [])].map(({ textContent }) => textContent)
 
       expect(labels).toStrictEqual(sources.map((source) => t(`feature-catalogue.sources.${source}`)))

@@ -51,6 +51,8 @@ Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the 
 
 ## Product
 
+- [TanStack Start SaaS starter kit](https://saasyland.com/tanstack-start): the command, the project it writes with the default answers, what each module does, what the CLI generates today, and a comparison with supastarter and MakerKit
+- [Open source](https://saasyland.com/open-source): what the MIT-licensed source of this site includes, what the paid CLI adds, and what the licence covers
 - [Pricing](https://saasyland.com/#pricing): Core, Complete and Agency licences, each card split into what is available now and what is arriving
 - [Blog](https://saasyland.com/blog): release notes and articles
 

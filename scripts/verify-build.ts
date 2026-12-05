@@ -37,7 +37,16 @@ const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
 const POST_EDITOR = /mdxeditor-root-contenteditable/u
 
-const LOCALIZED_PAGES = [ROUTES.HOME, ROUTES.PRIVACY, ROUTES.TERMS, ROUTES.REFUNDS, ROUTES.LICENCE, ROUTES.AFFILIATES]
+const LOCALIZED_PAGES = [
+  ROUTES.HOME,
+  ROUTES.PRIVACY,
+  ROUTES.TERMS,
+  ROUTES.REFUNDS,
+  ROUTES.LICENCE,
+  ROUTES.AFFILIATES,
+  ROUTES.OPEN_SOURCE,
+  ROUTES.TANSTACK_START,
+]
 const LOCALE_ALIASES = [...I18N.SUPPORTED_LOCALES.map((locale) => `/${locale.split("-")[0]}`), `/${I18N.DEFAULT_LOCALE}`]
 
 const SEO_LINKS = localeLinks({ origin: "", pathname: ROUTES.HOME })

@@ -105,6 +105,8 @@ export const FOOTER_NAVIGATION: readonly FooterNavigationColumn[] = [
   {
     key: FOOTER_COLUMN.PRODUCT,
     links: [
+      { label: "navigation.license.footer.tanstackStart", to: ROUTES.TANSTACK_START },
+      { label: "navigation.license.footer.openSource", to: ROUTES.OPEN_SOURCE },
       { label: "navigation.content.footer.docs", to: ROUTES.DOCS.INDEX },
       { label: "navigation.content.footer.blog", to: ROUTES.BLOG.INDEX },
       { label: "navigation.affiliates.footer.affiliates", to: ROUTES.AFFILIATES },

@@ -39,8 +39,10 @@ import { Route as SiteMarketingAffiliatesRouteImport } from './routes/_site._mar
 import { Route as SiteMarketingBlogRouteImport } from './routes/_site._marketing.blog'
 import { Route as SiteMarketingCoursesRouteImport } from './routes/_site._marketing.courses'
 import { Route as SiteMarketingLicenceRouteImport } from './routes/_site._marketing.licence'
+import { Route as SiteMarketingOpenSourceRouteImport } from './routes/_site._marketing.open-source'
 import { Route as SiteMarketingPrivacyRouteImport } from './routes/_site._marketing.privacy'
 import { Route as SiteMarketingRefundsRouteImport } from './routes/_site._marketing.refunds'
+import { Route as SiteMarketingTanstackStartRouteImport } from './routes/_site._marketing.tanstack-start'
 import { Route as SiteMarketingTermsRouteImport } from './routes/_site._marketing.terms'
 import { Route as SiteMarketingWithdrawalRouteImport } from './routes/_site._marketing.withdrawal'
 import { Route as SiteDocsIndexRouteImport } from './routes/_site.docs.index'
@@ -229,6 +231,11 @@ const SiteMarketingLicenceRoute = SiteMarketingLicenceRouteImport.update({
   path: '/licence',
   getParentRoute: () => SiteMarketingRoute,
 } as any)
+const SiteMarketingOpenSourceRoute = SiteMarketingOpenSourceRouteImport.update({
+  id: '/open-source',
+  path: '/open-source',
+  getParentRoute: () => SiteMarketingRoute,
+} as any)
 const SiteMarketingPrivacyRoute = SiteMarketingPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -239,6 +246,12 @@ const SiteMarketingRefundsRoute = SiteMarketingRefundsRouteImport.update({
   path: '/refunds',
   getParentRoute: () => SiteMarketingRoute,
 } as any)
+const SiteMarketingTanstackStartRoute =
+  SiteMarketingTanstackStartRouteImport.update({
+    id: '/tanstack-start',
+    path: '/tanstack-start',
+    getParentRoute: () => SiteMarketingRoute,
+  } as any)
 const SiteMarketingTermsRoute = SiteMarketingTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -476,8 +489,10 @@ export interface FileRoutesByFullPath {
   '/blog': typeof SiteMarketingBlogRouteWithChildren
   '/courses': typeof SiteMarketingCoursesRouteWithChildren
   '/licence': typeof SiteMarketingLicenceRoute
+  '/open-source': typeof SiteMarketingOpenSourceRoute
   '/privacy': typeof SiteMarketingPrivacyRoute
   '/refunds': typeof SiteMarketingRefundsRoute
+  '/tanstack-start': typeof SiteMarketingTanstackStartRoute
   '/terms': typeof SiteMarketingTermsRoute
   '/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/docs/$': typeof SiteDocsSplatRoute
@@ -539,8 +554,10 @@ export interface FileRoutesByTo {
   '/$': typeof SiteMarketingSplatRoute
   '/affiliates': typeof SiteMarketingAffiliatesRoute
   '/licence': typeof SiteMarketingLicenceRoute
+  '/open-source': typeof SiteMarketingOpenSourceRoute
   '/privacy': typeof SiteMarketingPrivacyRoute
   '/refunds': typeof SiteMarketingRefundsRoute
+  '/tanstack-start': typeof SiteMarketingTanstackStartRoute
   '/terms': typeof SiteMarketingTermsRoute
   '/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/docs/$': typeof SiteDocsSplatRoute
@@ -612,8 +629,10 @@ export interface FileRoutesById {
   '/_site/_marketing/blog': typeof SiteMarketingBlogRouteWithChildren
   '/_site/_marketing/courses': typeof SiteMarketingCoursesRouteWithChildren
   '/_site/_marketing/licence': typeof SiteMarketingLicenceRoute
+  '/_site/_marketing/open-source': typeof SiteMarketingOpenSourceRoute
   '/_site/_marketing/privacy': typeof SiteMarketingPrivacyRoute
   '/_site/_marketing/refunds': typeof SiteMarketingRefundsRoute
+  '/_site/_marketing/tanstack-start': typeof SiteMarketingTanstackStartRoute
   '/_site/_marketing/terms': typeof SiteMarketingTermsRoute
   '/_site/_marketing/withdrawal': typeof SiteMarketingWithdrawalRoute
   '/_site/docs/$': typeof SiteDocsSplatRoute
@@ -686,8 +705,10 @@ export interface FileRouteTypes {
     | '/blog'
     | '/courses'
     | '/licence'
+    | '/open-source'
     | '/privacy'
     | '/refunds'
+    | '/tanstack-start'
     | '/terms'
     | '/withdrawal'
     | '/docs/$'
@@ -749,8 +770,10 @@ export interface FileRouteTypes {
     | '/$'
     | '/affiliates'
     | '/licence'
+    | '/open-source'
     | '/privacy'
     | '/refunds'
+    | '/tanstack-start'
     | '/terms'
     | '/withdrawal'
     | '/docs/$'
@@ -821,8 +844,10 @@ export interface FileRouteTypes {
     | '/_site/_marketing/blog'
     | '/_site/_marketing/courses'
     | '/_site/_marketing/licence'
+    | '/_site/_marketing/open-source'
     | '/_site/_marketing/privacy'
     | '/_site/_marketing/refunds'
+    | '/_site/_marketing/tanstack-start'
     | '/_site/_marketing/terms'
     | '/_site/_marketing/withdrawal'
     | '/_site/docs/$'
@@ -1088,6 +1113,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteMarketingLicenceRouteImport
       parentRoute: typeof SiteMarketingRoute
     }
+    '/_site/_marketing/open-source': {
+      id: '/_site/_marketing/open-source'
+      path: '/open-source'
+      fullPath: '/open-source'
+      preLoaderRoute: typeof SiteMarketingOpenSourceRouteImport
+      parentRoute: typeof SiteMarketingRoute
+    }
     '/_site/_marketing/privacy': {
       id: '/_site/_marketing/privacy'
       path: '/privacy'
@@ -1100,6 +1132,13 @@ declare module '@tanstack/react-router' {
       path: '/refunds'
       fullPath: '/refunds'
       preLoaderRoute: typeof SiteMarketingRefundsRouteImport
+      parentRoute: typeof SiteMarketingRoute
+    }
+    '/_site/_marketing/tanstack-start': {
+      id: '/_site/_marketing/tanstack-start'
+      path: '/tanstack-start'
+      fullPath: '/tanstack-start'
+      preLoaderRoute: typeof SiteMarketingTanstackStartRouteImport
       parentRoute: typeof SiteMarketingRoute
     }
     '/_site/_marketing/terms': {
@@ -1414,8 +1453,10 @@ interface SiteMarketingRouteChildren {
   SiteMarketingBlogRoute: typeof SiteMarketingBlogRouteWithChildren
   SiteMarketingCoursesRoute: typeof SiteMarketingCoursesRouteWithChildren
   SiteMarketingLicenceRoute: typeof SiteMarketingLicenceRoute
+  SiteMarketingOpenSourceRoute: typeof SiteMarketingOpenSourceRoute
   SiteMarketingPrivacyRoute: typeof SiteMarketingPrivacyRoute
   SiteMarketingRefundsRoute: typeof SiteMarketingRefundsRoute
+  SiteMarketingTanstackStartRoute: typeof SiteMarketingTanstackStartRoute
   SiteMarketingTermsRoute: typeof SiteMarketingTermsRoute
   SiteMarketingWithdrawalRoute: typeof SiteMarketingWithdrawalRoute
   SiteMarketingIndexRoute: typeof SiteMarketingIndexRoute
@@ -1430,8 +1471,10 @@ const SiteMarketingRouteChildren: SiteMarketingRouteChildren = {
   SiteMarketingBlogRoute: SiteMarketingBlogRouteWithChildren,
   SiteMarketingCoursesRoute: SiteMarketingCoursesRouteWithChildren,
   SiteMarketingLicenceRoute: SiteMarketingLicenceRoute,
+  SiteMarketingOpenSourceRoute: SiteMarketingOpenSourceRoute,
   SiteMarketingPrivacyRoute: SiteMarketingPrivacyRoute,
   SiteMarketingRefundsRoute: SiteMarketingRefundsRoute,
+  SiteMarketingTanstackStartRoute: SiteMarketingTanstackStartRoute,
   SiteMarketingTermsRoute: SiteMarketingTermsRoute,
   SiteMarketingWithdrawalRoute: SiteMarketingWithdrawalRoute,
   SiteMarketingIndexRoute: SiteMarketingIndexRoute,

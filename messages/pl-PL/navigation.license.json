@@ -3,6 +3,8 @@
     "license": "Licencja"
   },
   "footer": {
+    "openSource": "Open source",
+    "tanstackStart": "Zestaw na TanStack Start",
     "withdrawal": "Odstąp od umowy tutaj"
   }
 }

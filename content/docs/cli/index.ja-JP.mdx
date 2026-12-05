@@ -10,7 +10,9 @@ SaaSy Land のライセンスは、コマンドライン `saasyland` のライ�
 ## 現在使える機能
 
 - <RepositoryFact name="cliInit" /> はプロジェクトを作成します。Cloudflare Worker 上の React と TanStack Start で、Drizzle 経由の Cloudflare
-  D1 を使い、Better Auth によるログインの有無を選べます。書き出す内容は[プロジェクトを作成する](#create-a-project)で説明します。
+  D1 を使い、Better Auth
+  によるログインの有無を選べます。書き出す内容は[プロジェクトを作成する](#create-a-project)で説明します。既定の回答で書き出されるフォルダは
+  [TanStack Start スターターキットのページ](/tanstack-start)で確認できます。
 - `activate`、`whoami`、`deactivate` で端末上のライセンスキーを管理します。
 - `--help` と `--version` はすべて動作し、どのコマンドも `--json` と `--locale` を受け付けます。
 - `change`、`update`、`status` はまだ利用できません。フラグを検証したうえでコード <RepositoryFact name="cliExitNotAvailable" /> で終了します。ランディングページの[コンフィギュレーター](/#cli)では、`init` が現在書き出すものだけを選択でき、それ以外のオプションは無効として表示されます。`init` はそれらのオプションを同じコードで拒否します。今後の予定は[ロードマップ](/docs/project/roadmap)にあります。

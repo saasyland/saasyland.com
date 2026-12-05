@@ -43,8 +43,21 @@ export const PAGE_SOURCES: readonly PageSources[] = [
   { pathname: ROUTES.DOCS.INDEX, sources: [`content/docs${PATH}.${LOCALE}.mdx`, `content/docs${PATH}/index.${LOCALE}.mdx`] },
   { pathname: ROUTES.DOCS.PROJECT.CHANGELOG, sources: [`content/changelog/*.${LOCALE}.mdx`] },
   { pathname: ROUTES.LICENCE, sources: [`messages/${LOCALE}/pages.legal.licence.json`] },
+  {
+    pathname: ROUTES.OPEN_SOURCE,
+    sources: [`messages/${LOCALE}/pages.open-source.json`, "src/presentation/components/custom/product-pages/clone-or-generate.tsx"],
+  },
   { pathname: ROUTES.PRIVACY, sources: [`messages/${LOCALE}/pages.legal.privacy.json`, "src/data/affiliates.ts", "src/data/sidebar.ts"] },
   { pathname: ROUTES.REFUNDS, sources: [`messages/${LOCALE}/pages.legal.refunds.json`] },
+  {
+    pathname: ROUTES.TANSTACK_START,
+    sources: [
+      `messages/${LOCALE}/pages.tanstack-start.json`,
+      `messages/${LOCALE}/stack.repository-facts.json`,
+      "src/data/cli.ts",
+      "src/presentation/components/custom/product-pages/{generated-tree,kit-comparison}.tsx",
+    ],
+  },
   { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
   { pathname: ROUTES.WITHDRAWAL, sources: [`messages/${LOCALE}/pages.withdrawal.json`, "src/data/refunds.ts"] },
 ]

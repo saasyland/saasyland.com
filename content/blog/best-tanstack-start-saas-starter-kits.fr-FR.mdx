@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS et Sa
 excerpt: "Cherchez un boilerplate TanStack Start en 2026 et vous trouverez des kits payants, des modèles gratuits, un kit populaire qui n’est pas du tout construit sur TanStack Start, et un nom qui désigne désormais deux produits différents. Voici les faits qui permettent de les départager, chacun vérifié sur les propres pages du projet, y compris là où SaaSy Land n’est pas le bon choix."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "Six colonnes de carrés remplies à des hauteurs différentes et comparées côte à côte ; la dernière, un peu à l’écart, est blanche avec un carré cyan."
 tags:
@@ -59,8 +59,9 @@ faq:
   - question: Quels kits de démarrage TanStack Start se déploient sur Cloudflare Workers ?
     answer: >-
       TanStarter et SaaSy Land sont conçus pour Cloudflare Workers avec D1. La variante Supabase de
-      MakerKit dispose d’un guide Cloudflare, et MakerKit a annoncé un kit Cloudflare distinct,
-      signalé comme bientôt disponible le 17 novembre 2026. L’édition TanStack Start de supastarter
+      MakerKit dispose d’un guide Cloudflare, et le 24 novembre 2026, MakerKit a lancé un kit
+      Cloudflare distinct, construit sur Void plutôt que sur TanStack Start, avec Postgres via
+      Hyperdrive plutôt que D1. L’édition TanStack Start de supastarter
       documente des hébergeurs Node comme Vercel, Netlify et Railway. {generation, select, available
       {La CLI de SaaSy Land génère des projets pour Cloudflare Workers, ou pour votre
       propre serveur avec Docker.} other {Le
@@ -180,7 +181,7 @@ Deux colonnes de ce tableau comptent plus que les prix.
 | Open SaaS   | Wasp : React, React Router et Node.js ; pas TanStack Start             | PostgreSQL avec Prisma                                                            | L’authentification propre à Wasp           | Fly.io ou Railway avec `wasp deploy`, ou un déploiement manuel                                                        |
 | SaaSy Land  | TanStack Start, React <RepositoryFact name="reactMajor" /> et Vite+    | D1 avec KV et R2, ou un fichier SQLite ; Drizzle ou Prisma ORM ; Postgres à venir | Better Auth                                | Cloudflare Workers, ou votre propre serveur avec Docker ; Vercel à venir                                              |
 
-La ligne de partage qui compte, c’est **l’endroit où l’application s’exécute**. Les kits TanStack Start de MakerKit et de supastarter construisent un serveur Node via Nitro et documentent des hébergeurs Node : Railway et Docker pour les variantes Drizzle et Prisma de MakerKit, et sept hébergeurs pour supastarter. La variante Supabase de MakerKit ajoute des guides Vercel, Cloudflare et VPS, et MakerKit a annoncé un kit Cloudflare distinct, vendu séparément du kit Drizzle et marqué « Coming soon » (bientôt disponible) le jour de la vérification.
+La ligne de partage qui compte, c’est **l’endroit où l’application s’exécute**. Les kits TanStack Start de MakerKit et de supastarter construisent un serveur Node via Nitro et documentent des hébergeurs Node : Railway et Docker pour les variantes Drizzle et Prisma de MakerKit, et sept hébergeurs pour supastarter. La variante Supabase de MakerKit ajoute des guides Vercel, Cloudflare et VPS, et le 24 novembre 2026, MakerKit a lancé un kit Cloudflare distinct, vendu séparément du kit Drizzle, construit sur Void plutôt que sur TanStack Start et relié à Postgres via Hyperdrive plutôt qu’à D1.
 
 TanStarter et SaaSy Land sont conçus pour Cloudflare Workers dès le départ, avec D1 comme base de données et KV et R2 à côté. C’est plus qu’un preset de déploiement. Il n’y a aucun serveur à provisionner ni à patcher, et D1 est du SQLite : le modèle de données est donc écrit pour lui dès la première migration au lieu d’être porté depuis Postgres plus tard. La CLI de SaaSy Land peut aussi écrire le même projet pour votre propre serveur, sous forme de serveur Node.js dans une image Docker, avec la base de données dans un fichier SQLite sur un volume. La [documentation Cloudflare Workers](/docs/integrations/cloudflare-workers) de SaaSy Land montre comment ce site l’utilise.
 

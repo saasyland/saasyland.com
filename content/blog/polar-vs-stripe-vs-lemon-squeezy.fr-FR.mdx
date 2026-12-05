@@ -6,7 +6,7 @@ metaDescription: "Merchant of Record ou processeur ? Polar, Stripe, Creem et Le
 excerpt: "L’essentiel de ce choix tient en une question : qui vend votre logiciel à votre client ? Répondez-y, et les déclarations de TVA, les remboursements, les frais et les clés de licence en découlent. L’annonce de fermeture publiée par Lemon Squeezy le 16 novembre 2026 rend la réponse plus urgente."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Trois options côte à côte : une grille de carrés gris, une paire encadrée formée d’un carré blanc et d’un carré cyan, et une grille estompée de carrés barrés."
 tags:
@@ -176,7 +176,7 @@ C’est le nom du Merchant of Record qui figure sur la vente. Avec Stripe Manage
 
 ## Les frais, d’après la page tarifaire de chaque prestataire
 
-**Polar** propose quatre formules. Starter est gratuite et prélève 5 % + 0,50 $ par transaction. Pro coûte 20 $ par mois et prélève 3,8 % + 0,40 $, Growth 100 $ par mois et 3,6 % + 0,35 $, Scale 400 $ par mois et 3,4 % + 0,30 $. Les cartes émises hors des États-Unis ajoutent 1,5 % dans toutes les formules : une vente payée avec une carte européenne coûte donc 6,5 % + 0,50 $ avec Starter. Les organisations créées avant le 27 mai 2026 conservent le tarif Early Member de 4 % + 0,40 $, avec 0,5 % de plus pour les abonnements ; les comparatifs qui annoncent Polar à 4 % + 0,40 $ décrivent ce tarif, et non ce que paie une nouvelle organisation. Les versements répercutent les frais de Stripe sans marge : 2 $ pour chaque mois comportant un versement actif, 0,25 % + 0,25 $ par versement, et de 0,25 % (dans l’UE) à 1 % pour la conversion de devises.
+**Polar** propose quatre formules. Starter est gratuite et prélève 5 % + 0,50 $ par transaction. Pro coûte 20 $ par mois et prélève 3,8 % + 0,40 $, Growth 100 $ par mois et 3,6 % + 0,35 $, Scale 400 $ par mois et 3,4 % + 0,30 $. Les cartes émises hors des États-Unis ajoutent 1,5 % dans toutes les formules : une vente payée avec une carte européenne coûte donc 6,5 % + 0,50 $ avec Starter. Les organisations créées avant le 27 mai 2026 conservent le tarif Early Member de 4 % + 0,40 $, avec 0,5 % de plus pour les abonnements ; les comparatifs qui annoncent Polar à 4 % + 0,40 $ décrivent ce tarif, et non ce que paie une nouvelle organisation. Les versements répercutent les frais de Stripe sans marge : 0,25 % + 0,25 $ par versement, des frais de virement transfrontalier allant jusqu’à 1,25 % du versement (0,25 % pour les pays de la zone euro et le Royaume-Uni), et 2 $ sur un versement quand aucun autre n’a eu lieu dans les 30 jours précédents.
 
 **Stripe** fixe le prix des paiements par carte selon le pays de votre compte. Un compte irlandais paie 1,5 % + 0,25 € pour les cartes standard de l’EEE, 2,5 % + 0,25 € pour les cartes britanniques et 3,15 % + 0,25 € pour les autres cartes internationales, plus 2 % lorsque la devise doit être convertie. Un compte polonais paie 1,5 % + 1,00 zł pour les cartes standard de l’EEE. À cela s’ajoutent la formule sans code de Stripe Tax, qui coûte 0,5 % par transaction là où vous avez une immatriculation pour collecter la taxe, Billing, qui coûte 0,7 % du volume facturé en paiement à l’usage, et Managed Payments, qui coûte 3,5 % par transaction réussie en plus des frais de paiement.
 
@@ -186,7 +186,7 @@ Les frais de carte d’un processeur ne sont pas le coût de la vente. Ajoutez l
 
 ## Versements
 
-**Polar** verse quand vous le lui demandez. Vous retirez votre solde dès qu’il atteint le minimum de votre devise (10 $ pour le dollar américain), Polar traite les retraits par lots 24 heures après la demande, et l’argent arrive en 4 à 7 jours ouvrés environ. Les organisations créées à partir du 12 mai 2026 doivent attendre la fin d’un délai de règlement de 7 jours avant qu’une transaction puisse être versée, et Polar peut retenir certaines transactions plus longtemps, généralement pour s’aligner sur votre politique de remboursement.
+**Polar** verse quand vous le lui demandez. Vous retirez votre solde dès qu’il atteint le minimum de votre devise (10 $ pour le dollar américain), Polar envoie le virement dès que vous le demandez, à raison d’une demande toutes les 24 heures, et l’argent arrive en 4 à 7 jours ouvrés environ. Les organisations créées à partir du 12 mai 2026 doivent attendre la fin d’un délai de règlement de 7 jours avant qu’une transaction puisse être versée, et Polar peut retenir certaines transactions plus longtemps, généralement pour s’aligner sur votre politique de remboursement.
 
 **Stripe** verse chaque jour, chaque semaine, chaque mois ou à votre demande, selon vos paramètres et votre pays. Le premier versement arrive généralement 7 à 14 jours après votre premier paiement en mode production, et le règlement prend 7 jours calendaires dans de nombreux pays européens.
 
@@ -240,7 +240,7 @@ saasyland.com vend trois forfaits de licence, Core à <TierPrice tier="core" />,
 4. **Le paiement accepte des champs personnalisés.** Une case obligatoire, enregistrée sur la commande, est la façon dont Polar consigne le consentement de l’acheteur à la fourniture immédiate, qu’exige le droit de la consommation de l’UE. L’[article complémentaire](/blog/eu-right-of-withdrawal-digital-products) détaille l’ensemble de ce parcours.
 5. **La plateforme est open source.** Le code de Polar est sur [GitHub](https://github.com/polarsource/polar) sous licence Apache 2.0 : la façon dont il traite les commandes, les remboursements et les litiges peut donc être lue plutôt que devinée.
 
-Les contreparties sont réelles elles aussi. Le taux de Polar est plus élevé que les frais de carte d’un processeur. Les versements sont des retraits que vous déclenchez, avec répercussion des frais de Stripe. La localisation de son paiement est en bêta et couvre 15 langues, parmi lesquelles ne figure pas l’ukrainien, l’une des langues de ce site. Enfin, Polar peut rembourser une commande dans les 60 jours sans demander votre avis : la [Licence commerciale](/licence) du site précise donc l’effet de tout remboursement intégral, qui met fin à la licence pour cet achat.
+Les contreparties sont réelles elles aussi. Le taux de Polar est plus élevé que les frais de carte d’un processeur. Les versements sont des retraits que vous déclenchez, avec répercussion des frais de Stripe. La localisation de son paiement est en préversion (« in preview ») et couvre 15 langues, parmi lesquelles ne figure pas l’ukrainien, l’une des langues de ce site. Enfin, Polar peut rembourser une commande dans les 60 jours sans demander votre avis : la [Licence commerciale](/licence) du site précise donc l’effet de tout remboursement intégral, qui met fin à la licence pour cet achat.
 
 ## Quand Stripe est le meilleur choix
 

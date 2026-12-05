@@ -6,7 +6,7 @@ metaDescription: "Merchant of record or payment processor? Polar, Stripe, Creem 
 excerpt: "Most of this choice is one question: who sells your software to your customer? Answer it and the VAT returns, the refunds, the fees and the licence keys follow. Lemon Squeezy’s shutdown notice of 16 November 2026 makes the answer more urgent."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Three options side by side: a grid of grey squares, a framed pair of a white and a cyan square, and a faded grid of crossed-out squares."
 tags:
@@ -165,7 +165,7 @@ The merchant of record's name is on the sale. With Stripe Managed Payments the c
 
 ## Fees, from each provider's own pricing page
 
-**Polar** has four plans. Starter is free and charges 5% + 50¢ per transaction. Pro costs $20 a month and charges 3.8% + 40¢, Growth $100 a month and 3.6% + 35¢, Scale $400 a month and 3.4% + 30¢. Cards issued outside the US add 1.5% on every plan, so a sale to a European card on Starter costs 6.5% + 50¢. Organisations created before 27 May 2026 keep the Early Member rate of 4% + 40¢, with 0.5% more for subscriptions; comparisons that quote Polar at 4% + 40¢ describe that rate, not what a new organisation pays. Payouts pass on Stripe's fees without a markup: $2 for each month with an active payout, 0.25% + $0.25 per payout, and 0.25% (in the EU) to 1% for currency conversion.
+**Polar** has four plans. Starter is free and charges 5% + 50¢ per transaction. Pro costs $20 a month and charges 3.8% + 40¢, Growth $100 a month and 3.6% + 35¢, Scale $400 a month and 3.4% + 30¢. Cards issued outside the US add 1.5% on every plan, so a sale to a European card on Starter costs 6.5% + 50¢. Organisations created before 27 May 2026 keep the Early Member rate of 4% + 40¢, with 0.5% more for subscriptions; comparisons that quote Polar at 4% + 40¢ describe that rate, not what a new organisation pays. Payouts pass on Stripe's fees without a markup: 0.25% + $0.25 per payout, a cross-border fee of up to 1.25% of the payout (0.25% for euro countries and the UK), and $2 on a payout when there was no other payout in the previous 30 days.
 
 **Stripe** prices card payments by the country of your account. An Irish account pays 1.5% + €0.25 for standard EEA cards, 2.5% + €0.25 for UK cards and 3.15% + €0.25 for other international cards, plus 2% when the currency has to be converted. A Polish account pays 1.5% + 1.00 zł for standard EEA cards. On top of that, Stripe Tax's no-code plan costs 0.5% per transaction where you are registered to collect tax, Billing costs 0.7% of billing volume on pay-as-you-go, and Managed Payments costs 3.5% per successful transaction in addition to the payment fees.
 
@@ -175,7 +175,7 @@ A processor's card fee is not the cost of selling. Add the tax engine, the billi
 
 ## Payouts
 
-**Polar** pays out when you ask it to. You withdraw your balance once it reaches the minimum for your currency ($10 for US dollars), Polar processes withdrawals in batches 24 hours after the request, and the money arrives in about 4 to 7 business days. Organisations created on or after 12 May 2026 wait out a 7-day settlement delay before a transaction can be paid out, and Polar may hold specific transactions longer, usually to match your refund policy.
+**Polar** pays out when you ask it to. You withdraw your balance once it reaches the minimum for your currency ($10 for US dollars), Polar sends the transfer as soon as you request it, one request every 24 hours, and the money arrives in about 4 to 7 business days. Organisations created on or after 12 May 2026 wait out a 7-day settlement delay before a transaction can be paid out, and Polar may hold specific transactions longer, usually to match your refund policy.
 
 **Stripe** pays out daily, weekly, monthly or when you ask, depending on your settings and your country. The first payout typically arrives 7 to 14 days after your first live payment, and settlement takes 7 calendar days in many European countries.
 
@@ -229,7 +229,7 @@ saasyland.com sells three licence tiers, Core at <TierPrice tier="core" />, Comp
 4. **Checkout takes custom fields.** A required checkbox, stored on the order, is how Polar records the buyer's consent to immediate supply, which EU consumer law asks for. The [companion article](/blog/eu-right-of-withdrawal-digital-products) walks through that whole flow.
 5. **The platform is open source.** Polar's code is on [GitHub](https://github.com/polarsource/polar) under the Apache 2.0 licence, so how it handles orders, refunds and disputes can be read rather than guessed.
 
-The costs are real too. Polar's rate is higher than a processor's card fee. Payouts are withdrawals you start, with Stripe's fees passed on. Its checkout localisation is in beta and covers 15 languages, which do not include Ukrainian, one of the languages this site speaks. And Polar can refund an order within 60 days without asking, so the site's [Commercial Licence](/licence) states what any full refund does: it ends the licence for that purchase.
+The costs are real too. Polar's rate is higher than a processor's card fee. Payouts are withdrawals you start, with Stripe's fees passed on. Its checkout localisation is in preview and covers 15 languages, which do not include Ukrainian, one of the languages this site speaks. And Polar can refund an order within 60 days without asking, so the site's [Commercial Licence](/licence) states what any full refund does: it ends the licence for that purchase.
 
 ## When Stripe is the better choice
 

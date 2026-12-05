@@ -6,7 +6,7 @@ metaDescription: "Formalny sprzedawca czy operator płatności? Polar, Stripe, C
 excerpt: "Ten wybór sprowadza się w dużej mierze do jednego pytania: kto sprzedaje Twoje oprogramowanie Twojemu klientowi? Odpowiedź na nie przesądza o reszcie: o deklaracjach VAT, zwrotach, opłatach i kluczach licencyjnych. Od 16 listopada 2026 roku, kiedy Lemon Squeezy zapowiedział zamknięcie, ta odpowiedź jest pilniejsza."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/polar-vs-stripe-vs-lemon-squeezy.webp
 imageAlt: "Trzy możliwości obok siebie: siatka szarych kwadratów, para białego i turkusowego kwadratu w ramce oraz wyblakła siatka przekreślonych kwadratów."
 tags:
@@ -174,7 +174,7 @@ Sprzedaż odbywa się pod nazwą formalnego sprzedawcy. W Stripe Managed Payment
 
 ## Opłaty według cenników samych dostawców
 
-**Polar** ma cztery plany. Plan Starter jest darmowy i pobiera 5% + 0,50 USD od transakcji. Pro kosztuje 20 USD miesięcznie i pobiera 3,8% + 0,40 USD, Growth 100 USD miesięcznie i 3,6% + 0,35 USD, a Scale 400 USD miesięcznie i 3,4% + 0,30 USD. Za karty wydane poza USA każdy plan dolicza 1,5%, więc sprzedaż opłacona europejską kartą w planie Starter kosztuje 6,5% + 0,50 USD. Organizacje utworzone przed 27 maja 2026 roku zachowują stawkę Early Member 4% + 0,40 USD, z dodatkowymi 0,5% przy subskrypcjach; porównania, które podają dla Polara stawkę 4% + 0,40 USD, opisują właśnie ją, a nie to, ile płaci nowa organizacja. Przy wypłatach Polar przenosi opłaty Stripe bez marży: 2 USD za każdy miesiąc z aktywną wypłatą, 0,25% + 0,25 USD za wypłatę i od 0,25% (w UE) do 1% za przewalutowanie.
+**Polar** ma cztery plany. Plan Starter jest darmowy i pobiera 5% + 0,50 USD od transakcji. Pro kosztuje 20 USD miesięcznie i pobiera 3,8% + 0,40 USD, Growth 100 USD miesięcznie i 3,6% + 0,35 USD, a Scale 400 USD miesięcznie i 3,4% + 0,30 USD. Za karty wydane poza USA każdy plan dolicza 1,5%, więc sprzedaż opłacona europejską kartą w planie Starter kosztuje 6,5% + 0,50 USD. Organizacje utworzone przed 27 maja 2026 roku zachowują stawkę Early Member 4% + 0,40 USD, z dodatkowymi 0,5% przy subskrypcjach; porównania, które podają dla Polara stawkę 4% + 0,40 USD, opisują właśnie ją, a nie to, ile płaci nowa organizacja. Przy wypłatach Polar przenosi opłaty Stripe bez marży: 0,25% + 0,25 USD za wypłatę, opłatę za przelew zagraniczny do 1,25% wypłaty (0,25% w krajach strefy euro i w Wielkiej Brytanii) oraz 2 USD od wypłaty, jeśli w ciągu poprzednich 30 dni nie było innej.
 
 **Stripe** wycenia płatności kartą według kraju Twojego konta. Konto irlandzkie płaci 1,5% + 0,25 EUR za standardowe karty z EOG, 2,5% + 0,25 EUR za karty z Wielkiej Brytanii i 3,15% + 0,25 EUR za pozostałe karty zagraniczne oraz 2% przy przewalutowaniu. Polskie konto płaci 1,5% + 1,00 zł za standardowe karty z EOG. Do tego plan no-code Stripe Tax kosztuje 0,5% od transakcji w krajach, w których masz rejestrację do poboru podatku, Billing bez abonamentu kosztuje 0,7% wolumenu rozliczeń, a Managed Payments kosztuje 3,5% od każdej udanej transakcji ponad opłaty za płatności.
 
@@ -184,7 +184,7 @@ Opłata kartowa operatora płatności to jeszcze nie koszt sprzedaży. Dolicz si
 
 ## Wypłaty
 
-**Polar** wypłaca pieniądze wtedy, gdy o to poprosisz. Saldo wypłacasz, gdy osiągnie minimum dla Twojej waluty (10 USD dla dolarów amerykańskich), Polar realizuje wypłaty partiami 24 godziny po zleceniu, a pieniądze docierają po mniej więcej 4–7 dniach roboczych. W organizacjach utworzonych 12 maja 2026 roku lub później obowiązuje 7-dniowy okres rozliczenia, zanim transakcję będzie można wypłacić, a Polar może dłużej wstrzymać konkretne transakcje, zwykle tak, żeby zgadzało się to z Twoimi zasadami zwrotów.
+**Polar** wypłaca pieniądze wtedy, gdy o to poprosisz. Saldo wypłacasz, gdy osiągnie minimum dla Twojej waluty (10 USD dla dolarów amerykańskich), Polar wysyła przelew od razu po zleceniu, przy czym wypłatę można zlecić raz na 24 godziny, a pieniądze docierają po mniej więcej 4–7 dniach roboczych. W organizacjach utworzonych 12 maja 2026 roku lub później obowiązuje 7-dniowy okres rozliczenia, zanim transakcję będzie można wypłacić, a Polar może dłużej wstrzymać konkretne transakcje, zwykle tak, żeby zgadzało się to z Twoimi zasadami zwrotów.
 
 **Stripe** wypłaca pieniądze codziennie, co tydzień, co miesiąc albo na żądanie, zależnie od Twoich ustawień i kraju. Pierwsza wypłata przychodzi zwykle 7–14 dni po pierwszej płatności w trybie produkcyjnym, a w wielu krajach europejskich rozliczenie trwa 7 dni kalendarzowych.
 
@@ -238,7 +238,7 @@ saasyland.com sprzedaje trzy pakiety licencji: pakiet Podstawa za <TierPrice tie
 4. **Formularz płatności przyjmuje pola niestandardowe.** Polar zapisuje zgodę kupującego na natychmiastowe dostarczenie, której wymaga unijne prawo konsumenckie, jako obowiązkowe pole wyboru przechowywane w zamówieniu. [Powiązany artykuł](/blog/eu-right-of-withdrawal-digital-products) omawia cały ten proces krok po kroku.
 5. **Platforma jest open source.** Kod Polara jest na [GitHubie](https://github.com/polarsource/polar) na licencji Apache 2.0, więc to, jak obsługuje zamówienia, zwroty i spory, można przeczytać, zamiast zgadywać.
 
-Ma to jednak swoją cenę. Stawka Polara jest wyższa niż opłata kartowa operatora płatności. Wypłaty trzeba zlecać samodzielnie, a opłaty Stripe przechodzą na Ciebie. Lokalizacja formularza płatności jest w wersji beta i obejmuje 15 języków, wśród których nie ma ukraińskiego, jednego z języków tej strony. Polar może też zwrócić pieniądze za zamówienie w ciągu 60 dni bez pytania, dlatego [Licencja komercyjna](/licence) strony określa, co oznacza każdy pełny zwrot: koniec licencji z tego zakupu.
+Ma to jednak swoją cenę. Stawka Polara jest wyższa niż opłata kartowa operatora płatności. Wypłaty trzeba zlecać samodzielnie, a opłaty Stripe przechodzą na Ciebie. Lokalizacja formularza płatności jest w wersji zapoznawczej („in preview”) i obejmuje 15 języków, wśród których nie ma ukraińskiego, jednego z języków tej strony. Polar może też zwrócić pieniądze za zamówienie w ciągu 60 dni bez pytania, dlatego [Licencja komercyjna](/licence) strony określa, co oznacza każdy pełny zwrot: koniec licencji z tego zakupu.
 
 ## Kiedy lepszym wyborem jest Stripe
 

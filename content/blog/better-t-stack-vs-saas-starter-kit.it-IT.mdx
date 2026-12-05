@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack è gratuito, con licenza MIT ed è il miglior g
 excerpt: Una CLI gratuita genera uno stack. Uno starter kit a pagamento genera un prodotto. Sono due lavori diversi, e confonderli è l’errore più costoso in questa categoria. Questo è il conto, voce per voce, con il consiglio onesto di usare quello gratuito.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Una checklist con due voci spuntate in ciano e altre dieci ancora aperte sotto di esse."
 tags:
@@ -22,7 +22,7 @@ faq:
   - question: Cosa non include Better-T-Stack?
     answer: "Email transazionali, un pannello di amministrazione, ruoli e permessi, multi-tenancy, internazionalizzazione e una suite di test. Può collegare i pagamenti con Polar, e il resto della fatturazione, come le fatture e i cambi di piano, devi costruirlo tu. È una scelta di design, non una dimenticanza: la filosofia dichiarata del progetto è «template minimali: scheletri essenziali senza nulla di superfluo», e i suoi unici esempi inclusi sono un’app Todo e una chat AI."
   - question: Vale la pena comprare un boilerplate SaaS quando esiste una CLI gratuita?
-    answer: Solo se il lavoro che elimina è lavoro che altrimenti faresti tu. Se ti piace costruire i flussi di autenticazione, se il tuo prodotto non ha bisogno di fatturazione o se hai già una libreria interna per tutto questo, la CLI gratuita è senz’altro la scelta migliore. Se dovessi ricostruire organizzazioni, ruoli, webhook e un pannello di amministrazione per la terza volta, tra qualche centinaio di dollari e {headStartHours, number} ore o più non c’è partita.
+    answer: Solo se il lavoro che elimina è lavoro che altrimenti faresti tu. Se ti piace costruire i flussi di autenticazione, se il tuo prodotto non ha bisogno di fatturazione o se hai già una libreria interna per tutto questo, la CLI gratuita è senz’altro la scelta migliore. Se dovessi ricostruire ruoli, webhook, fatturazione e un pannello di amministrazione per la terza volta, tra qualche centinaio di dollari e {headStartHours, number} ore o più non c’è partita.
   - question: Quanto tempo ci vuole per aggiungere la fatturazione a un progetto generato?
     answer: "Il checkout richiede un pomeriggio. La fatturazione richiede dalle 25 alle 40 ore, perché il checkout è solo il decimo più facile del lavoro: il resto sono calcoli pro rata, upgrade, downgrade, solleciti di pagamento, storico delle fatture, gestione idempotente dei webhook e il job di riconciliazione che intercetta il webhook che non hai mai ricevuto. Incassare il primo pagamento non equivale a saper fatturare in modo affidabile."
   - question: Posso usare Better-T-Stack e uno starter kit a pagamento insieme?
@@ -95,7 +95,7 @@ Quindi, a dirla tutta, il punto non è «uno strumento gratuito a cui mancano fu
 
 Entrambi sono generatori, ma si fermano in punti diversi. Better-T-Stack si ferma quando il frontend può chiamare il backend e il backend può raggiungere il database, in modo type-safe, con la scelta tra nove frontend e sei backend. È un punto ragionevole in cui fermarsi, ed è dove la maggior parte dei generatori dovrebbe fermarsi.
 
-Uno starter SaaS si ferma altrove: quando una persona può registrarsi, entrare in un’organizzazione, ricevere un ruolo, pagare ogni mese, ricevere un’email al riguardo e, quando ti scrive perché qualcosa non le torna, comparire nella tua console di amministrazione. Tutto ciò che sta tra questi due punti è il conto.
+Uno starter SaaS si ferma altrove: quando una persona può registrarsi, confermare la propria email, attivare l’autenticazione a due fattori, pagare e ricevere la ricevuta e, quando ti scrive perché qualcosa non le torna, comparire nella tua console di amministrazione. Tutto ciò che sta tra questi due punti è il conto.
 
 ## Il conto voce per voce
 
@@ -111,19 +111,21 @@ Ma le ore sono l’argomento noioso, e preferisco quello interessante.
 
 ## La parte che non si misura in ore
 
-Guarda quattro parti di quel lavoro, dentro la tabella e appena fuori: **isolamento multi-tenant, ruoli e permessi, idempotenza dei webhook e revoca delle sessioni.**
+Guarda tre parti di quel lavoro: **idempotenza dei webhook, controllo dei permessi sul server e revoca delle sessioni.**
 
 Condividono una proprietà che la maggior parte del conto non ha. **L’implementazione sbagliata supera la revisione, funziona in sviluppo e fa una demo perfetta.**
 
-Un filtro per tenant applicato al livello delle viste anziché a quello delle query funziona perfettamente con un solo tenant. Funziona perfettamente nei tuoi test, perché le tue fixture hanno un solo tenant. Fallisce il giorno in cui i dati del tuo secondo cliente compaiono nella dashboard del tuo primo cliente, e quella non è una segnalazione di bug, è una telefonata.
+Un gestore di webhook senza chiave di idempotenza funziona ogni volta che lo testi, perché non invii mai lo stesso evento due volte. Stripe sì, quando ritenta, e a quel punto qualcuno si è visto assegnare un piano due volte o ha ricevuto due ricevute.
 
-Un gestore di webhook senza chiave di idempotenza funziona ogni volta che lo testi, perché non invii mai lo stesso evento due volte. Stripe sì, quando ritenta, e a quel punto qualcuno ha ricevuto un doppio addebito o si è visto assegnare un piano due volte.
+Un controllo dei permessi che legge il ruolo da una sessione in cache invece che dal database funziona finché qualcuno non viene declassato e mantiene la sua vecchia sessione.
 
-Un controllo dei permessi che legge il ruolo dalla sessione invece di rileggerlo dal database funziona finché qualcuno non viene declassato e mantiene la sua vecchia sessione.
+Un logout che cancella soltanto il cookie nel browser corrente funziona finché qualcuno non ruba un portatile e la sessione al suo interno non si può chiudere da nessun’altra parte.
 
 Non sono problemi difficili. Sono problemi in cui **sbagliare è invisibile finché non diventa costoso**, che è un profilo di rischio completamente diverso da «ci vogliono 40 ore». Non puoi uscirne comprando più ore, perché non sai di averne bisogno. Li eviti partendo da fondamenta in cui qualcuno ha già commesso l’errore e l’ha corretto, e in cui ora esiste un test che fallisce se l’errore ritorna.
 
 Questo, più del conteggio delle ore, è ciò a cui serve davvero uno starter kit a pagamento.
+
+L’isolamento multi-tenant appartiene alla stessa categoria: un filtro per tenant al livello delle viste anziché a quello delle query funziona perfettamente finché hai un solo tenant. SaaSy Land non genera ancora organizzazioni né tenant, quindi, con l’una o con l’altra base, quella parte resta da costruire a te.
 
 ## Come appare concretamente il lato a pagamento
 
@@ -133,16 +135,7 @@ Per essere concreti anziché astratti, ecco cosa significa «già risolto» in q
 
 I rami di errore della sezione precedente sono esattamente ciò che una soglia di copertura dei rami al <RepositoryFact name="coverageThreshold" unit="percent" /> ti obbliga a testare. È questo il meccanismo, non il numero.
 
-**Responsabilità chiare e controlli tipizzati.** L’app di riferimento pubblica raggruppa le operazioni per funzionalità e configura Vite+ per controllare sia le regole di lint sia i tipi:
-
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-I file delle route coordinano la navigazione; i casi d’uso delle funzionalità stanno in `src/modules`; la configurazione dei fornitori sta in `src/integrations`; l’interfaccia sta in `src/presentation`. I moduli solo server tengono i binding del Worker fuori dal client. La suddivisione delle responsabilità all’interno di queste cartelle è una convenzione da verificare in revisione, non una restrizione sugli import imposta da questo snippet.
+**Controlli che fanno fallire la build.** La CI fa fallire una pull request il cui codice non supera più il controllo dei tipi dopo l’eliminazione di una funzionalità opzionale (`bun run check:features`), che rimuove il test nel browser indicato da un flusso utente o di amministrazione (`bun run check:flows`), che lascia mancare una chiave di traduzione in una delle <RepositoryFact name="languages" /> lingue (`bun run check:i18n`) o che importa codice riservato al server in un bundle client. Dove va un’operazione tra le cartelle delle funzionalità è una convenzione scritta che verifica un revisore.
 
 **Rigore senza vie di fuga.** `strict`, più `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` e `noImplicitReturns`. `typescript/no-explicit-any` è un errore, e le categorie di lint sono configurate come errori, quindi il controllo termina con un codice di uscita di errore.
 
@@ -165,10 +158,10 @@ Detto come si deve, perché un confronto che raccomanda sempre l’opzione a pag
 
 **Valuta di pagare se:**
 
-- Stai costruendo un unico prodotto che intendi far pagare alle aziende, con posti, ruoli, fatture e, prima o poi, un questionario di sicurezza da compilare.
-- Hai già costruito organizzazioni e fatturazione una volta e ricordi esattamente quanto tempo hanno richiesto le parti noiose.
+- Stai costruendo un unico prodotto che intendi far pagare e mantenere per anni. Oggi SaaSy Land è pensato per un prodotto venduto a privati o a singoli account; organizzazioni e team sono nella [roadmap](/docs/project/roadmap).
+- Hai già costruito autenticazione, fatturazione e un pannello di amministrazione una volta e ricordi esattamente quanto tempo hanno richiesto le parti noiose.
 - Vuoi una soglia sui test che non devi scrivere tu, perché scrivere una suite di copertura da zero è la voce a cui nessuno arriva mai.
-- Vuoi controlli tipizzati e un confine server-only che facciano fallire la build, con il resto dell’architettura messo per iscritto invece che affidato alla memoria.
+- Vuoi controlli tipizzati, controlli sulle traduzioni e un confine server-only che facciano fallire la build, invece di regole affidate alla memoria.
 - Il tuo tempo ha un prezzo e da <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" /> ore costano più di qualche centinaio di dollari.
 
 ## Non sono davvero concorrenti
@@ -177,7 +170,7 @@ La cosa più utile che posso dirti è che i due non sono in gara tra loro.
 
 Better-T-Stack è un generatore per _qualsiasi_ progetto TypeScript, con nove frontend e sei backend. Uno starter kit SaaS è una base per _un solo tipo_ di attività. La sovrapposizione si limita ai dieci minuti iniziali in cui entrambi scrivono un progetto. Dopo, fanno lavori diversi.
 
-L’errore da evitare non è «scegliere quello gratuito». È scegliere l’uno o l’altro senza sapere quale dei due lavori ti serviva. Se è il secondo, la [nostra checklist per scegliere un boilerplate SaaS](/blog/how-to-choose-a-saas-boilerplate) elenca cosa verificare prima di pagarne uno. Un fondatore che genera uno splendido stack type-safe e poi passa sei mesi a costruire organizzazioni e fatturazione non ha risparmiato denaro. Ha pagato il conto in una valuta che non compare su nessuna fattura.
+L’errore da evitare non è «scegliere quello gratuito». È scegliere l’uno o l’altro senza sapere quale dei due lavori ti serviva. Se è il secondo, la [nostra checklist per scegliere un boilerplate SaaS](/blog/how-to-choose-a-saas-boilerplate) elenca cosa verificare prima di pagarne uno. Un fondatore che genera uno splendido stack type-safe e poi passa sei mesi a costruire autenticazione, fatturazione e un pannello di amministrazione non ha risparmiato denaro. Ha pagato il conto in una valuta che non compare su nessuna fattura.
 
 ## Letture correlate
 

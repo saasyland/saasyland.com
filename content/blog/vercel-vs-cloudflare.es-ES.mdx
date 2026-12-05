@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers para una aplicación full-stack: 
 excerpt: "Las dos plataformas facturan ya la CPU que usa tu código y no el tiempo que pasa esperando, las dos pueden frenar tu gasto al llegar a un límite y las dos ejecutan bien una aplicación full-stack. Lo que todavía las separa es lo que miden, a qué distancia de tus usuarios y de tus datos se ejecuta tu código, qué parte de la plataforma puedes ejecutar en tu portátil y cómo crece cada una. Aquí tienes cada diferencia, comprobada en las propias páginas de los proveedores y medida en un sitio que pasó de Vercel a Cloudflare en septiembre de 2026."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Dos pilas una junto a otra: una alta de cuadrados grises y otra baja con un cuadrado cian, uno blanco y una pequeña cadena de cuadrados enlazados."
 tags:
@@ -51,7 +51,7 @@ faq:
       Sí, en los dos, con cierto retraso. En Vercel Pro, un presupuesto de equipo o de proyecto en
       Spend Management puede pausar los despliegues de producción cuando el gasto lo alcanza, y se
       comprueba cada pocos minutos. Cloudflare añadió límites de gasto para Workers y Durable Objects
-      el 13 de noviembre de 2026, en beta: al llegar al límite, las invocaciones nuevas se rechazan
+      el 13 de noviembre de 2026: al llegar al límite, las invocaciones nuevas se rechazan
       hasta el siguiente periodo de facturación. Ninguno de los dos detiene la factura al instante, y
       Cloudflare dice que un límite no garantiza un importe máximo de factura.
   - question: ¿Es Cloudflare Workers más rápido que Vercel?
@@ -154,7 +154,7 @@ Cinco hechos explican casi todo eso:
 - **Las dos facturan la CPU, no la espera.** Tanto Active CPU de Vercel como el tiempo de CPU de Cloudflare dejan de contar mientras tu código espera operaciones de E/S. La diferencia está en todo lo demás: Vercel factura además la memoria aprovisionada durante todo el tiempo que una petición está en curso, las invocaciones y el tráfico de la CDN; Cloudflare factura las peticiones y la CPU, y nada por el tiempo de reloj (wall time), la memoria o el ancho de banda.
 - **Los archivos estáticos son gratuitos en Cloudflare y se facturan por uso en Vercel.** Cada archivo que sirve la CDN de Vercel es una petición a la CDN, y sus bytes cuentan como transferencia de datos; en Workers, «las peticiones de assets estáticos son gratuitas e ilimitadas».
 - **Vercel ejecuta tus funciones en una sola región por defecto; Cloudflare ejecuta un Worker donde llega la petición.** Ninguna de las dos es más rápida de forma automática: lo que importa es la distancia entre tu código y tus datos.
-- **Las dos tienen ya límites de gasto estrictos, con retrasos.** La pausa de Vercel se comprueba cada pocos minutos; los límites de Cloudflare se lanzaron en beta el 13 de noviembre de 2026 y solo cubren Workers y Durable Objects.
+- **Las dos tienen ya límites de gasto estrictos, con retrasos.** La pausa de Vercel se comprueba cada pocos minutos; los límites de Cloudflare se lanzaron el 13 de noviembre de 2026 y solo cubren Workers y Durable Objects.
 - **La base de datos de Vercel es de terceros.** Postgres y Redis vienen de proveedores del Marketplace como Neon, Upstash y Supabase. D1, KV, R2, Queues y Durable Objects son productos propios de Cloudflare, a los que se accede mediante bindings y no con cadenas de conexión.
 
 ## Vercel y Cloudflare de un vistazo
@@ -173,7 +173,7 @@ Cinco hechos explican casi todo eso:
 | Base de datos SQL           | Marketplace: Neon, Supabase y otros                                                                                             | D1 (SQLite), o tu Postgres o MySQL a través de Hyperdrive                                                   |
 | Almacenamiento de objetos   | Vercel Blob                                                                                                                     | R2, sin tarifas de salida de datos                                                                          |
 | Despliegues de vista previa | Automáticos en cada push, con URL de rama y de commit, y protegidos por defecto                                                 | Version URLs en cada subida; Worker Previews por rama desde septiembre de 2026                              |
-| Límite de gasto estricto    | Spend Management puede pausar los despliegues de producción (Pro)                                                               | Límites de gasto para Workers y Durable Objects (beta desde el 13 de noviembre de 2026)                     |
+| Límite de gasto estricto    | Spend Management puede pausar los despliegues de producción (Pro)                                                               | Límites de gasto para Workers y Durable Objects (desde el 13 de noviembre de 2026)                          |
 | Next.js                     | Mantenido por Vercel; no necesita adaptador                                                                                     | vinext (beta) o el adaptador de OpenNext                                                                    |
 | Arranques en frío           | Raros en producción: instancias compartidas, caché de bytecode y precalentamiento                                               | Los isolates arrancan rápido, pero cada uno nuevo carga todo tu Worker                                      |
 | Desarrollo local            | El servidor de desarrollo de tu framework en Node.js                                                                            | `workerd` a través de Wrangler o del plugin de Vite, con D1, KV y R2 simulados                              |
@@ -236,8 +236,6 @@ El 8 de septiembre de 2026, Vercel lanzó [Flat Rate CDN](https://vercel.com/doc
 | 300 $ al mes    | 150 millones               | 50 TB                         |
 
 El tráfico que supera el nivel durante un pico, en palabras del [anuncio](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams), «se sirve con normalidad, sin pérdida de rendimiento, y no se factura»; el uso sostenido por encima del nivel te pasa al nivel superior al empezar el siguiente ciclo de facturación. Eso sí, hay dos salvedades. Fast Origin Transfer no está cubierto, así que los bytes que devuelven tus funciones se siguen facturando por GB. Y los niveles no son para «la entrega a gran escala de contenido multimedia o de archivos cuando esa entrega constituye la mayor parte del uso de ancho de banda», lo que deja fuera de la tarifa plana a un curso en vídeo.
-
-Una incoherencia que conviene conocer: el 21 de noviembre de 2026, la página de precios de Vercel indicaba 10 millones de peticiones a la CDN incluidas en Pro, mientras que su documentación y la entrada de septiembre del registro de cambios indican 1 millón. Más abajo usamos la cifra de la documentación; la última palabra la tiene la página de facturación de tu equipo.
 
 ### Cloudflare: cinco dólares y dos medidores
 
@@ -384,14 +382,14 @@ La protección DDoS de Cloudflare no se mide ni se factura por uso («unmetered�
 
 ### Los controles de gasto, comparados
 
-| Control                                 | Vercel Pro                                                                                               | Cloudflare                                                                                                          |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Alerta por defecto                      | Notificaciones al llegar a 200 $ de gasto según el consumo por ciclo de facturación                      | Una alerta de presupuesto de 10 $ para toda la cuenta en las cuentas de pago por uso que no tienen ninguna          |
-| Alertas que configuras                  | Presupuestos por equipo, proyecto o producto; correo y web al 50 %, 75 % y 100 %, SMS al 100 %; webhooks | Alertas de presupuesto sobre el gasto de toda la cuenta; correo al 80 % y al 100 % de un límite de gasto            |
-| Parada estricta                         | Un presupuesto de equipo o de proyecto pausa los despliegues de producción                               | Un límite de gasto para Workers o Durable Objects rechaza las invocaciones nuevas hasta el siguiente periodo (beta) |
-| Retraso                                 | Se comprueba «cada pocos minutos»                                                                        | «El bloqueo no es instantáneo»; los datos de gasto llegan en menos de 10 minutos                                    |
-| Lo que sigue funcionando tras la parada | Los cargos de almacenamiento; el uso de AI Gateway y de v0                                               | Los assets estáticos se siguen sirviendo; un límite de Workers no cubre KV, R2, D1 ni los demás productos           |
-| Protección por petición                 | `maxDuration` por función                                                                                | `limits.cpu_ms` por Worker                                                                                          |
+| Control                                 | Vercel Pro                                                                                               | Cloudflare                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Alerta por defecto                      | Notificaciones al llegar a 200 $ de gasto según el consumo por ciclo de facturación                      | Una alerta de presupuesto de 10 $ para toda la cuenta en las cuentas de pago por uso que no tienen ninguna   |
+| Alertas que configuras                  | Presupuestos por equipo, proyecto o producto; correo y web al 50 %, 75 % y 100 %, SMS al 100 %; webhooks | Alertas de presupuesto sobre el gasto de toda la cuenta; correo al 80 % y al 100 % de un límite de gasto     |
+| Parada estricta                         | Un presupuesto de equipo o de proyecto pausa los despliegues de producción                               | Un límite de gasto para Workers o Durable Objects rechaza las invocaciones nuevas hasta el siguiente periodo |
+| Retraso                                 | Se comprueba «cada pocos minutos»                                                                        | «El bloqueo no es instantáneo»; los datos de gasto llegan en menos de 10 minutos                             |
+| Lo que sigue funcionando tras la parada | Los cargos de almacenamiento; el uso de AI Gateway y de v0                                               | Los assets estáticos se siguen sirviendo; un límite de Workers no cubre KV, R2, D1 ni los demás productos    |
+| Protección por petición                 | `maxDuration` por función                                                                                | `limits.cpu_ms` por Worker                                                                                   |
 
 ### Cómo poner un tope al gasto en Vercel
 
@@ -411,7 +409,7 @@ Un proyecto pausado sigue pausado: «los proyectos no se reactivan automáticame
 ### Cómo poner un tope al gasto en Cloudflare
 
 1. **Mantén la alerta de presupuesto por defecto** o configura la tuya en **Billable Usage**, y añade un destinatario: los límites de gasto creados en el panel no tienen destinatario de correo por defecto.
-2. **Fija un límite de gasto para Workers** si quedarte sin servicio hasta que subas el límite te sale más barato que una factura sin techo. Está en beta, excluye la suscripción de 5 $ y los demás productos, y Cloudflare deja claro que «un límite no garantiza un importe máximo de factura».
+2. **Fija un límite de gasto para Workers** si quedarte sin servicio hasta que subas el límite te sale más barato que una factura sin techo. Excluye la suscripción de 5 $ y los demás productos, y Cloudflare deja claro que «un límite no garantiza un importe máximo de factura».
 3. **Fija un límite de CPU por invocación**, para que una petición patológica no pueda ejecutarse durante 30 segundos:
 
 ```jsonc

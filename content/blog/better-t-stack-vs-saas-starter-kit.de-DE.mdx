@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack ist kostenlos, MIT-lizenziert und der beste Typ
 excerpt: Eine kostenlose CLI erzeugt einen Stack. Ein kostenpflichtiges Starterkit erzeugt ein Produkt. Das sind verschiedene Aufgaben, und sie zu verwechseln ist der teuerste Fehler in dieser Kategorie. Das hier ist die Rechnung, Posten für Posten, mit der ehrlichen Empfehlung, die kostenlose Variante zu nutzen.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Eine Checkliste mit zwei cyanfarben abgehakten Punkten und zehn noch offenen darunter."
 tags:
@@ -22,7 +22,7 @@ faq:
   - question: Was enthält Better-T-Stack nicht?
     answer: "Transaktions-E-Mails, ein Admin-Panel, Rollen und Berechtigungen, Mandantenfähigkeit, Internationalisierung und eine Testsuite. Polar-Zahlungen kann es einbinden, den Rest der Abrechnung, etwa Rechnungen und Tarifwechsel, baust du selbst. Das ist Absicht und kein Versehen: Die erklärte Philosophie des Projekts lautet „minimale Vorlagen: schlanke Grundgerüste ohne jeden Ballast“, und die einzigen mitgelieferten Beispiele sind eine Todo-App und ein KI-Chat."
   - question: Lohnt sich ein kostenpflichtiges SaaS-Boilerplate, wenn es eine kostenlose CLI gibt?
-    answer: Nur wenn die Arbeit, die es dir abnimmt, Arbeit ist, die du sonst selbst erledigen würdest. Wenn du gern Auth-Abläufe baust, dein Produkt keine Abrechnung braucht oder du für all das bereits eine interne Bibliothek hast, ist die kostenlose CLI klar die bessere Wahl. Wenn du Organisationen, Rollen, Webhooks und einen Adminbereich zum dritten Mal neu bauen würdest, sind ein paar hundert Dollar gegenüber {headStartHours, number} oder mehr Stunden keine knappe Entscheidung.
+    answer: Nur wenn die Arbeit, die es dir abnimmt, Arbeit ist, die du sonst selbst erledigen würdest. Wenn du gern Auth-Abläufe baust, dein Produkt keine Abrechnung braucht oder du für all das bereits eine interne Bibliothek hast, ist die kostenlose CLI klar die bessere Wahl. Wenn du Rollen, Webhooks, Abrechnung und einen Adminbereich zum dritten Mal neu bauen würdest, sind ein paar hundert Dollar gegenüber {headStartHours, number} oder mehr Stunden keine knappe Entscheidung.
   - question: Wie lange dauert es, einem erzeugten Projekt eine Abrechnung hinzuzufügen?
     answer: "Der Checkout dauert einen Nachmittag. Die Abrechnung dauert 25 bis 40 Stunden, denn der Checkout ist das leichte Zehntel: Der Rest sind anteilige Verrechnung, Upgrades, Downgrades, Mahnwesen, Rechnungshistorie, idempotente Webhook-Verarbeitung und der Abgleichsjob, der den Webhook auffängt, den du nie erhalten hast. Die erste Zahlung zu bekommen ist nicht dasselbe, wie zuverlässig abrechnen zu können."
   - question: Kann ich Better-T-Stack und ein kostenpflichtiges Starterkit zusammen verwenden?
@@ -95,7 +95,7 @@ Die ehrliche Einordnung lautet also nicht „einem kostenlosen Werkzeug fehlen F
 
 Beide sind Scaffolder. Sie hören an unterschiedlichen Linien auf. Better-T-Stack hört auf, wenn das Frontend das Backend aufrufen kann und das Backend die Datenbank erreicht, typsicher, mit deiner Wahl aus neun Frontends und sechs Backends. Das ist ein vertretbarer Punkt, um aufzuhören, und dort sollten die meisten Scaffolder aufhören.
 
-Ein SaaS-Starter-Kit hört woanders auf: wenn sich eine Person registrieren, einer Organisation beitreten, eine Rolle zugewiesen bekommen, monatlich belastet werden, eine E-Mail darüber erhalten und von dir im Admin-Panel angesehen werden kann, wenn sie sich verwirrt meldet. Alles zwischen diesen beiden Linien ist die Rechnung.
+Ein SaaS-Starterkit hört woanders auf: wenn sich eine Person registrieren, ihre E-Mail-Adresse bestätigen, die Zwei-Faktor-Authentifizierung einschalten, bezahlen und die Kaufbestätigung erhalten kann und du sie im Adminbereich nachschlagen kannst, wenn sie sich verwirrt meldet. Alles zwischen diesen beiden Linien ist die Rechnung.
 
 ## Die aufgeschlüsselte Rechnung
 
@@ -111,19 +111,21 @@ Aber die Stunden sind das langweilige Argument, und ich bringe lieber das intere
 
 ## Der Teil, der sich nicht in Stunden messen lässt
 
-Sieh dir vier Teile dieser Arbeit an, in der Tabelle und knapp außerhalb davon: **Mandantenisolation, Rollen und Berechtigungen, Webhook-Idempotenz und das Widerrufen von Sessions.**
+Sieh dir drei Teile dieser Arbeit an: **Webhook-Idempotenz, Berechtigungsprüfungen auf dem Server und das Widerrufen von Sessions.**
 
 Sie teilen eine Eigenschaft, die der größte Teil der Rechnung nicht hat. **Die falsche Implementierung besteht das Review, funktioniert in der Entwicklung und lässt sich korrekt vorführen.**
 
-Ein Mandantenfilter, der in der View-Schicht statt in der Abfrageschicht angewendet wird, funktioniert mit einem Mandanten perfekt. Er funktioniert in deinen Tests perfekt, weil deine Fixtures nur einen Mandanten haben. Er versagt an dem Tag, an dem die Daten deines zweiten Kunden im Dashboard deines ersten Kunden auftauchen, und das ist dann kein Bug-Report, sondern ein Anruf.
+Ein Webhook-Handler ohne Idempotenzschlüssel funktioniert bei jedem Test, weil du nie dasselbe Event zweimal sendest. Stripe tut das bei einem Retry, und dann hat jemand einen Plan doppelt erhalten oder zwei Kaufbestätigungen bekommen.
 
-Ein Webhook-Handler ohne Idempotenzschlüssel funktioniert bei jedem Test, weil du nie dasselbe Event zweimal sendest. Stripe tut das bei einem Retry, und dann wurde jemand doppelt belastet oder hat einen Plan doppelt erhalten.
+Eine Berechtigungsprüfung, die die Rolle aus einer zwischengespeicherten Session liest statt aus der Datenbank, funktioniert so lange, bis jemand herabgestuft wird und seine alte Session behält.
 
-Eine Berechtigungsprüfung, die die Rolle aus der Session liest, statt sie erneut aus der Datenbank zu lesen, funktioniert so lange, bis jemand herabgestuft wird und seine alte Session behält.
+Eine Abmeldung, die nur das Cookie im aktuellen Browser löscht, funktioniert so lange, bis ein Laptop gestohlen wird und sich die Session darauf von nirgendwo sonst beenden lässt.
 
 Das sind keine schwierigen Probleme. Es sind Probleme, bei denen **ein Fehler unsichtbar bleibt, bis er teuer wird**, und das ist ein völlig anderes Risikoprofil als „das dauert 40 Stunden“. Mit mehr Stunden kaufst du dich da nicht heraus, weil du nicht weißt, dass du die Stunden brauchst. Du vermeidest diese Probleme, indem du auf einem Fundament beginnst, auf dem jemand den Fehler bereits gemacht und behoben hat und auf dem es jetzt einen Test gibt, der fehlschlägt, wenn der Fehler zurückkehrt.
 
 Dafür ist ein kostenpflichtiges Starterkit eigentlich da, nicht für die Stundenzahl.
+
+Die Mandantenisolation gehört in dieselbe Klasse: Ein Mandantenfilter in der View-Schicht statt in der Abfrageschicht funktioniert perfekt, solange du nur einen Mandanten hast. SaaSy Land generiert noch keine Organisationen oder Mandanten, also bleibt dieser Teil auf beiden Grundlagen deine Aufgabe.
 
 ## Wie die kostenpflichtige Seite konkret aussieht
 
@@ -133,16 +135,7 @@ Um konkret statt abstrakt zu bleiben: Das bedeutet „bereits gelöst“ in dies
 
 Ein Branch-Coverage-Gate bei <RepositoryFact name="coverageThreshold" unit="percent" /> zwingt dich, genau die Fehlerzweige aus dem vorigen Abschnitt zu testen. Das ist der Mechanismus, nicht die Zahl.
 
-**Klare Zuständigkeiten und typisierte Prüfungen.** Die öffentliche Referenz-App gruppiert Operationen nach Feature und konfiguriert Vite+ so, dass es sowohl Lint-Regeln als auch Typen prüft:
-
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-Routendateien koordinieren die Navigation; Feature-Use-Cases liegen in `src/modules`; die Einrichtung von Drittanbietern liegt in `src/integrations`; die UI liegt in `src/presentation`. Server-only-Module halten Worker-Bindings vom Client fern. Die Zuständigkeit innerhalb dieser Ordner ist eine Konvention, die im Review geprüft wird, keine Importbeschränkung, die dieser Ausschnitt durchsetzt.
+**Prüfungen, die den Build scheitern lassen.** CI lässt einen Pull-Request scheitern, dessen Code nicht mehr durch die Typprüfung kommt, sobald ein optionales Feature gelöscht ist (`bun run check:features`), der den Browsertest entfernt, den ein Ablauf für Nutzer oder Admins nennt (`bun run check:flows`), der in einer von <RepositoryFact name="languages" /> Sprachen einen Übersetzungsschlüssel fehlen lässt (`bun run check:i18n`) oder der reinen Server-Code in ein Client-Bundle importiert. Wohin eine Operation zwischen den Feature-Ordnern gehört, ist eine schriftliche Konvention, die ein Reviewer prüft.
 
 **Strenge ohne Hintertür.** `strict`, dazu `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` und `noImplicitReturns`. `typescript/no-explicit-any` ist ein Fehler, und die Lint-Kategorien sind als Fehler konfiguriert, sodass die Prüfung mit einem Fehler-Exit-Code endet.
 
@@ -165,10 +158,10 @@ Ordentlich formuliert, denn ein Vergleich, der immer die kostenpflichtige Option
 
 **Ziehe in Betracht zu bezahlen, wenn:**
 
-- du ein einziges Produkt baust, für das du Unternehmen zur Kasse bitten willst, mit Nutzerplätzen, Rollen, Rechnungen und einem Sicherheitsfragebogen in deiner Zukunft.
-- du Organisationen und Abrechnung schon einmal gebaut hast und noch genau weißt, wie lange die langweiligen Teile gedauert haben.
+- du ein einziges Produkt baust, für das du Geld verlangen und das du jahrelang pflegen willst. Heute ist SaaSy Land für ein Produkt gedacht, das an Einzelpersonen oder einzelne Konten verkauft wird; Organisationen und Teams stehen auf der [Roadmap](/docs/project/roadmap).
+- du Authentifizierung, Abrechnung und einen Adminbereich schon einmal gebaut hast und noch genau weißt, wie lange die langweiligen Teile gedauert haben.
 - du ein Test-Gate willst, das du nicht selbst schreiben musstest, denn eine Coverage-Suite von null zu schreiben ist der Punkt, zu dem nie jemand kommt.
-- du typisierte Prüfungen und eine Server-only-Grenze willst, die den Build scheitern lassen, und den Rest der Architektur lieber aufgeschrieben haben möchtest, als ihn dem Gedächtnis zu überlassen.
+- du typisierte Prüfungen, Übersetzungsprüfungen und eine Server-only-Grenze willst, die den Build scheitern lassen, statt Regeln dem Gedächtnis zu überlassen.
 - deine Zeit einen Preis hat und <RepositoryFact name="headStartLowHours" /> bis <RepositoryFact name="headStartHighHours" /> Stunden davon mehr kosten als ein paar hundert Dollar.
 
 ## Sie sind eigentlich keine Konkurrenten
@@ -177,7 +170,7 @@ Das Nützlichste, was ich dir sagen kann: Das hier ist kein Zweikampf.
 
 Better-T-Stack ist ein Scaffolder für _jedes_ TypeScript-Projekt, über neun Frontends und sechs Backends hinweg. Ein SaaS-Starter-Kit ist ein Fundament für _eine Art_ von Geschäft. Die Überschneidung sind die zehn Minuten am Anfang, in denen beide ein Projekt schreiben. Danach erledigen sie unterschiedliche Aufgaben.
 
-Der Fehler, den du vermeiden solltest, ist nicht, „das kostenlose zu wählen“. Es ist, eines von beiden zu wählen, ohne zu wissen, welche der beiden Aufgaben du erledigt haben wolltest. Wenn es die zweite ist, führt [unsere Checkliste für die Wahl einer SaaS-Boilerplate](/blog/how-to-choose-a-saas-boilerplate) auf, was du prüfen solltest, bevor du für eine bezahlst. Ein Gründer, der einen schönen typsicheren Stack erzeugt und dann sechs Monate damit verbringt, Organisationen und Abrechnung zu bauen, hat kein Geld gespart. Er hat die Rechnung in der Währung bezahlt, die auf keiner Rechnung auftaucht.
+Der Fehler, den du vermeiden solltest, ist nicht, „das kostenlose zu wählen“. Es ist, eines von beiden zu wählen, ohne zu wissen, welche der beiden Aufgaben du erledigt haben wolltest. Wenn es die zweite ist, führt [unsere Checkliste für die Wahl einer SaaS-Boilerplate](/blog/how-to-choose-a-saas-boilerplate) auf, was du prüfen solltest, bevor du für eine bezahlst. Ein Gründer, der einen schönen typsicheren Stack erzeugt und dann sechs Monate damit verbringt, Authentifizierung, Abrechnung und einen Adminbereich zu bauen, hat kein Geld gespart. Er hat die Rechnung in der Währung bezahlt, die auf keiner Rechnung auftaucht.
 
 ## Weiterführende Artikel
 

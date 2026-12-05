@@ -6,7 +6,7 @@ metaDescription: "Jak prowadzić SaaS-a na Cloudflare Workers z D1, KV i R2: jak
 excerpt: "Workers, D1, KV i R2 udźwigną prawdziwego SaaS-a, jeśli budujesz pod ich kształt: baza danych SQLite, która odpowiada na jedno zapytanie naraz, cache, który jest ostatecznie spójny, buckety bez opłat za transfer wychodzący i skrypt, który musi się załadować przed każdym zimnym żądaniem. Ten przewodnik zamienia ten kształt w zasady, które możesz zastosować, i sprawdza każdą z nich na kodzie, który obsługuje saasyland.com na produkcji, razem z incydentami, pomiarami i kosztami według dzisiejszych cen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Z turkusowego kwadratu rozgałęziają się trzy rzędy kwadratów, każdy wypełniony do innej długości."
 tags:
@@ -611,7 +611,7 @@ Wdrożenie w Workers trwa kilka sekund, co kusi, żeby pominąć kroki wokół n
 
 Uruchamiaj wdrożenia preview przez ten sam proces, na ich własnych zasobach. I znaj swoje martwe pola: w saasyland.com Bot Fight Mode w Cloudflare odpowiadał `403` na żądania z runnerów CI, dlatego przez jakiś czas kontrola działającej witryny działała tylko przy lokalnych wdrożeniach. Teraz Bot Fight Mode jest wyłączony, bo w planie Free nie da się go pominąć dla nazwy hosta ani ścieżki, a wdrożenia z CI też uruchamiają tę kontrolę.
 
-**Logi.** Workers Logs wymaga włączenia `observability` w konfiguracji; Cloudflare przechowuje logi przez 3 dni w planie Free i 7 w Paid, w Paid obejmuje 20 milionów zdarzeń logów miesięcznie, potem pobiera 0,60 USD za milion, a 1 grudnia 2026 przechodzi na cennik Cloudflare Observability. `head_sampling_rate` pozwala obciążonemu Workerowi zachować tylko część żądań. Loguj identyfikatory potrzebne do powiązania incydentu, takie jak `cf-ray` żądania, identyfikator użytkownika i identyfikator zamówienia, a nigdy sekrety, podpisane adresy URL ani pełne adresy e-mail.
+**Logi.** Workers Logs wymaga włączenia `observability` w konfiguracji. Od 1 grudnia 2026 rozlicza się je razem ze śladami Workers według cennika [Cloudflare Observability](https://developers.cloudflare.com/observability/pricing/): plan Free obejmuje 0,5 GB przyjętych danych dziennie, a Paid 50 GB przyjętych danych i 10 GB-miesięcy przechowywania w okresie rozliczeniowym, potem 0,25 USD za każdy kolejny GB i 0,10 USD za GB-miesiąc. Logi są przechowywane przez 7 dni w obu planach. `head_sampling_rate` pozwala obciążonemu Workerowi zachować tylko część żądań. Loguj identyfikatory potrzebne do powiązania incydentu, takie jak `cf-ray` żądania, identyfikator użytkownika i identyfikator zamówienia, a nigdy sekrety, podpisane adresy URL ani pełne adresy e-mail.
 
 ### Przykład z praktyki: skrypt wdrożenia
 

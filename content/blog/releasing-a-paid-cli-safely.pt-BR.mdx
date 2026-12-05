@@ -6,7 +6,7 @@ metaDescription: "Como lançar uma CLI paga no npm com segurança: staged publis
 excerpt: "Uma versão no npm é permanente, e uma CLI paga também baixa o que gera e conversa com um servidor de licenças. Este guia mostra o pipeline de release que deixa os agentes de IA fazerem tudo até o registro do npm, enquanto uma pessoa aprova o único passo que não pode ser desfeito, com os incidentes que o moldaram."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-05
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Três fileiras de quadrados cruzam uma linha ciano e passam de cinza a branco, e o último quadrado de cada fileira tem uma moldura ciano."
 tags:
@@ -102,7 +102,7 @@ Um merge pode ser revertido com outro merge. Uma release, não, por três motivo
 
 Os agentes de IA mudam o lugar onde o risco está. Eles são rápidos e minuciosos nas partes reversíveis: escrever changesets, manter um pull request de versão atualizado, editar workflows, escrever notas de versão em <RepositoryFact name="languages" /> idiomas, conferir o registro depois. E demonstram exatamente a mesma confiança na parte irreversível que em todo o resto. Por isso, o princípio de design deste post é simples: deixe os agentes fazerem tudo até o registro, torne cada passo antes dele seguro para rodar duas vezes e coloque uma chave humana no único passo que não é nem reversível nem repetível.
 
-Um pouco sobre a configuração, para você compará-la com a sua. A CLI do SaaSy Land é formada por três pacotes npm, `saasyland`, `create-saasyland` e `@saasyland/stack`, lançados a partir de um repositório privado no GitHub com o Changesets 3 e o GitHub Actions. Em 25 de novembro de 2026, as prévias saem na tag <RepositoryFact name="cliReleaseChannel" /> do npm, sendo a mais recente a 0.1.0-beta.5, de 20 de novembro, e os clientes rodam <RepositoryFact name="cliPackageSpec" />; `latest` ainda contém a versão provisória `0.0.0` que reservou os nomes. Os agentes são sessões do Claude Code, um líder e os executores que ele orienta com briefings, e eles cuidam da CLI de ponta a ponta. Quando o dono a entregou a eles, pediu “versionamento, changelog e tudo o mais profissional possível”, com releases “em lotes que façam sentido de verdade”. Ele aprova cada publicação.
+Um pouco sobre a configuração, para você compará-la com a sua. A CLI do SaaSy Land é formada por três pacotes npm, `saasyland`, `create-saasyland` e `@saasyland/stack`, lançados a partir de um repositório privado no GitHub com o Changesets 3 e o GitHub Actions. Em 25 de novembro de 2026, as prévias saem na tag <RepositoryFact name="cliReleaseChannel" /> do npm, sendo a mais recente a 0.1.0-beta.5, de 20 de novembro (as [notas de versão](/docs/cli/releases) listam cada prévia publicada desde então), e os clientes rodam <RepositoryFact name="cliPackageSpec" />; `latest` ainda contém a versão provisória `0.0.0` que reservou os nomes. Os agentes são sessões do Claude Code, um líder e os executores que ele orienta com briefings, e eles cuidam da CLI de ponta a ponta. Quando o dono a entregou a eles, pediu “versionamento, changelog e tudo o mais profissional possível”, com releases “em lotes que façam sentido de verdade”. Ele aprova cada publicação.
 
 ## O pipeline em resumo
 
@@ -141,6 +141,8 @@ Antes da 1.0, uma versão minor traz funcionalidades novas ou uma mudança incom
 Todo pull request que altera um pacote publicado adiciona um changeset, e a CI recusa o que não adiciona: `changeset status --since=origin/<base>` falha quando um pacote mudou sem changeset. A regra que importa mais é sobre o conteúdo. Um changeset é a nota de versão do cliente: uma ou duas frases simples sobre o que muda para ele e o que ele precisa fazer, com comandos e flags escritos do jeito que ele os digita. “Corrige bug no parser de flags” não diz nada a um cliente. Esta é a nota da 0.1.0-beta.5, como a imprimem as [notas de versão](/docs/cli/releases) públicas:
 
 > **Mudança incompatível:** `--billing lemonsqueezy` foi removido, porque a Lemon Squeezy está encerrando as atividades: ele não aceita novos cadastros desde 16 de novembro de 2026 e será desativado em 31 de março de 2027. `--billing polar` e `--billing stripe` continuam sendo valores que `--billing` conhece, e o `init` ainda recusa os dois com o código <RepositoryFact name="cliExitNotAvailable" />, porque os projetos gerados ainda não têm cobrança. `init --billing lemonsqueezy` agora encerra com o código <RepositoryFact name="cliExitUsage" />, como qualquer outro valor que `--billing` não tem.
+
+_Atualização de 5 de dezembro de 2026: essa nota descreve a 0.1.0-beta.5. Desde a 0.1.0-beta.6, publicada em 1º de dezembro, `init --billing polar` e `init --billing stripe` geram a cobrança, e <RepositoryFact name="cliPackageSpec" /> instala a prévia mais recente._
 
 O jeito como a regra está escrita decide o que os agentes produzem. Quando a instrução diz só “adicione um changeset”, um agente tende a escrever “Refatora o parser de flags”. Quando ela diz que o changeset é o que um cliente lê no changelog, ele escreve a nota acima. Uma mudança que os clientes não conseguem perceber, como uma refatoração ou um teste novo, leva um changeset vazio. Essa válvula de escape é a origem do segundo incidente deste post.
 

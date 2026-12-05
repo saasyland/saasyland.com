@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack jest darmowy, ma licencję MIT i jest najlepszy
 excerpt: "Darmowe CLI generuje stack. Płatny zestaw startowy generuje produkt. To dwa różne zadania, a mylenie ich to najdroższy błąd w tej kategorii. Oto rachunek, pozycja po pozycji, z uczciwą rekomendacją, żeby wybrać darmowe narzędzie."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "Lista kontrolna: dwie pozycje odhaczone na turkusowo, a pod nimi dziesięć jeszcze otwartych."
 tags:
@@ -37,7 +37,7 @@ faq:
     answer: >-
       Tylko wtedy, gdy praca, którą Ci oszczędza, i tak by Cię czekała. Jeśli lubisz budować
       uwierzytelnianie, Twój produkt nie potrzebuje płatności albo masz już na to wszystko
-      wewnętrzną bibliotekę, darmowe CLI jest po prostu lepsze. Jeśli organizacje, role, webhooki
+      wewnętrzną bibliotekę, darmowe CLI jest po prostu lepsze. Jeśli role, webhooki, płatności
       i panel administracyjny budujesz już trzeci raz, kilkaset dolarów wobec
       {headStartHours, number} lub więcej godzin pracy to żaden dylemat.
   - question: Ile trwa dodanie płatności do wygenerowanego projektu?
@@ -141,7 +141,7 @@ Uczciwe ujęcie nie brzmi więc „darmowe narzędzie, któremu brakuje funkcji�
 
 Oba są generatorami. Kończą pracę w różnych miejscach. Better-T-Stack kończy, gdy frontend może wywołać backend, a backend sięgnąć do bazy danych, z zachowaniem bezpieczeństwa typów, przy dziewięciu frontendach i sześciu backendach do wyboru. To rozsądne miejsce na koniec i większość generatorów powinna kończyć właśnie tam.
 
-Zestaw startowy SaaS kończy gdzie indziej: gdy ktoś może się zarejestrować, dołączyć do organizacji, dostać rolę, płacić co miesiąc, dostać o tym e-mail, a Ty możesz go obejrzeć w panelu administracyjnym, gdy napisze do Ciebie zdezorientowany. Wszystko pomiędzy tymi dwiema granicami to rachunek.
+Zestaw startowy SaaS kończy gdzie indziej: gdy ktoś może się zarejestrować, potwierdzić adres e-mail, włączyć uwierzytelnianie dwuskładnikowe, zapłacić i dostać potwierdzenie zakupu, a Ty możesz go znaleźć w panelu administracyjnym, gdy napisze do Ciebie zdezorientowany. Wszystko pomiędzy tymi dwiema granicami to rachunek.
 
 ## Rachunek pozycja po pozycji
 
@@ -157,19 +157,21 @@ Ale godziny to nudny argument, a wolę przedstawić ten ciekawszy.
 
 ## To, czego nie mierzy się w godzinach
 
-Spójrz na cztery elementy tej pracy, w tabeli i tuż obok niej: **izolację najemców, role i uprawnienia, idempotencję webhooków i unieważnianie sesji.**
+Spójrz na trzy elementy tej pracy: **idempotencję webhooków, sprawdzanie uprawnień na serwerze i unieważnianie sesji.**
 
 Łączy je cecha, której nie ma większość pozycji rachunku. **Błędna implementacja przechodzi przegląd kodu, działa w środowisku deweloperskim i dobrze wypada na demo.**
 
-Filtr najemcy zastosowany w warstwie widoku zamiast w warstwie zapytań działa bez zarzutu przy jednym najemcy. Działa bez zarzutu w Twoich testach, bo Twoje dane testowe mają jednego najemcę. Zawodzi w dniu, w którym dane drugiego klienta pojawiają się na pulpicie pierwszego, a to już nie zgłoszenie błędu, tylko telefon.
+Obsługa webhooka bez klucza idempotencji działa przy każdym teście, bo nigdy nie wysyłasz tego samego zdarzenia dwa razy. Stripe wysyła, gdy ponawia dostarczenie, i wtedy ktoś dwukrotnie dostaje plan albo dwa potwierdzenia zakupu.
 
-Obsługa webhooka bez klucza idempotencji działa przy każdym teście, bo nigdy nie wysyłasz tego samego zdarzenia dwa razy. Stripe wysyła, gdy ponawia dostarczenie, i wtedy ktoś zostaje obciążony dwa razy albo dwukrotnie dostaje plan.
+Sprawdzenie uprawnień, które czyta rolę z sesji zapisanej w pamięci podręcznej, a nie z bazy danych, działa do czasu, aż ktoś straci uprawnienia i zachowa starą sesję.
 
-Sprawdzenie uprawnień, które czyta rolę z sesji, zamiast odczytać ją ponownie z bazy danych, działa do czasu, aż ktoś straci uprawnienia i zachowa starą sesję.
+Wylogowanie, które tylko usuwa plik cookie w bieżącej przeglądarce, działa do czasu, aż ktoś ukradnie laptopa, a sesji na nim nie da się zakończyć z żadnego innego miejsca.
 
 To nie są trudne problemy. To problemy, w których **pomyłki nie widać, dopóki nie stanie się kosztowna**, a to zupełnie inny profil ryzyka niż „to zajmie 40 godzin”. Nie wykupisz się z nich dodatkowymi godzinami, bo nie wiesz, że ich potrzebujesz. Unikasz ich, zaczynając od fundamentu, na którym ktoś już popełnił ten błąd i go naprawił, i w którym jest teraz test, który nie przejdzie, jeśli błąd wróci.
 
 To, a nie liczba godzin, jest prawdziwym przeznaczeniem płatnego zestawu startowego.
+
+Izolacja najemców należy do tej samej kategorii: filtr najemcy w warstwie widoku zamiast w warstwie zapytań działa bez zarzutu, dopóki masz jednego najemcę. SaaSy Land nie generuje jeszcze organizacji ani najemców, więc na obu fundamentach tę część wciąż budujesz sam.
 
 ## Płatna strona w konkretach
 
@@ -179,16 +181,7 @@ Konkretnie, a nie abstrakcyjnie: oto, co znaczy „już rozwiązane” w tej baz
 
 Gałęzie obsługi błędów z poprzedniej sekcji to dokładnie to, do czego przetestowania zmusza Cię próg pokrycia gałęzi na poziomie <RepositoryFact name="coverageThreshold" unit="percent" />. Liczy się mechanizm, nie liczba.
 
-**Jasny podział odpowiedzialności i kontrola typów.** Publiczna aplikacja referencyjna grupuje operacje według funkcji i konfiguruje Vite+ tak, żeby sprawdzał zarówno reguły lintera, jak i typy:
-
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-Pliki tras odpowiadają za nawigację; przypadki użycia poszczególnych funkcji są w `src/modules`; konfiguracja dostawców w `src/integrations`; interfejs w `src/presentation`. Moduły działające tylko na serwerze trzymają bindingi Workera z dala od klienta. Podział odpowiedzialności w tych folderach to konwencja pilnowana w przeglądzie kodu, a nie ograniczenie importów wymuszane przez ten fragment konfiguracji.
+**Kontrole, które przerywają build.** CI odrzuca pull request, którego kod przestaje przechodzić kontrolę typów po usunięciu opcjonalnej funkcji (`bun run check:features`), który usuwa test przeglądarkowy wskazany przez przepływ użytkownika lub administratora (`bun run check:flows`), w którym brakuje klucza tłumaczenia w którymś z <RepositoryFact name="languages" /> języków (`bun run check:i18n`) albo który importuje kod tylko serwerowy do paczki klienta. To, gdzie należy operacja wśród folderów funkcji, jest spisaną konwencją, którą sprawdza recenzent.
 
 **Rygor bez furtek.** `strict` oraz `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` i `noImplicitReturns`. `typescript/no-explicit-any` to błąd, a kategorie reguł lintera są ustawione jako błędy, więc kontrola kończy się kodem wyjścia oznaczającym niepowodzenie.
 
@@ -211,10 +204,10 @@ Wymieniam to porządnie, bo porównanie, które zawsze poleca płatną opcję, j
 
 **Rozważ zakup, jeśli:**
 
-- Budujesz jeden produkt, za który chcesz brać pieniądze od firm, a w przyszłości czekają Cię stanowiska, role, faktury i kwestionariusz bezpieczeństwa.
-- Organizacje i płatności masz już raz za sobą i dokładnie pamiętasz, ile trwały nudne części.
+- Budujesz jeden produkt, za który chcesz brać pieniądze i który zamierzasz utrzymywać latami. Dziś SaaSy Land jest przeznaczony dla produktu sprzedawanego osobom prywatnym albo pojedynczym kontom; organizacje i zespoły są w [planie rozwoju](/docs/project/roadmap).
+- Uwierzytelnianie, płatności i panel administracyjny masz już raz za sobą i dokładnie pamiętasz, ile trwały nudne części.
 - Chcesz próg pokrycia, którego nie musisz pisać samodzielnie, bo napisanie od zera testów pod pełne pokrycie to pozycja, do której nikt nigdy nie dochodzi.
-- Chcesz, żeby kontrola typów i granica kodu działającego tylko na serwerze przerywały build, a reszta architektury była spisana, a nie trzymana w pamięci.
+- Chcesz, żeby kontrola typów, kontrola tłumaczeń i granica kodu działającego tylko na serwerze przerywały build, zamiast trzymać zasady w pamięci.
 - Twój czas ma cenę, a od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" /> godzin Twojej pracy kosztuje więcej niż kilkaset dolarów.
 
 ## To właściwie nie są konkurenci
@@ -223,7 +216,7 @@ Najbardziej przydatne, co mogę Ci powiedzieć, to że te dwa narzędzia wcale z
 
 Better-T-Stack to generator _dowolnego_ projektu w TypeScripcie, z dziewięcioma frontendami i sześcioma backendami do wyboru. Zestaw startowy SaaS to fundament pod _jeden rodzaj_ biznesu. Wspólne mają tylko pierwsze dziesięć minut, gdy oba zapisują projekt. Potem robią zupełnie co innego.
 
-Błędem nie jest „wybranie darmowego”. Błędem jest wybranie któregokolwiek bez wiedzy, które z tych dwóch zadań trzeba było wykonać. Jeśli chodzi o to drugie, [nasza lista kontrolna do wyboru szablonu SaaS](/blog/how-to-choose-a-saas-boilerplate) wymienia, co sprawdzić, zanim za niego zapłacisz. Założyciel, który wygeneruje piękny stack z bezpiecznymi typami, a potem przez pół roku buduje organizacje i płatności, wcale nie zaoszczędził. Zapłacił rachunek w walucie, której nie widać na fakturze.
+Błędem nie jest „wybranie darmowego”. Błędem jest wybranie któregokolwiek bez wiedzy, które z tych dwóch zadań trzeba było wykonać. Jeśli chodzi o to drugie, [nasza lista kontrolna do wyboru szablonu SaaS](/blog/how-to-choose-a-saas-boilerplate) wymienia, co sprawdzić, zanim za niego zapłacisz. Założyciel, który wygeneruje piękny stack z bezpiecznymi typami, a potem przez pół roku buduje uwierzytelnianie, płatności i panel administracyjny, wcale nie zaoszczędził. Zapłacił rachunek w walucie, której nie widać na fakturze.
 
 ## Powiązane wpisy
 

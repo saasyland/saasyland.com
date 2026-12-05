@@ -6,7 +6,7 @@ metaDescription: "Vercel vs Cloudflare Workers dla aplikacji full-stack: przelic
 excerpt: "Obie platformy rozliczają dziś CPU, którego Twój kod faktycznie używa, a nie czas, w którym czeka, obie potrafią zatrzymać Twoje wydatki na ustalonym limicie i na obu dobrze działa aplikacja full-stack. Różni je wciąż to, co mierzą, jak daleko od Twoich użytkowników i Twoich danych działa Twój kod, jaką część platformy możesz uruchomić na swoim laptopie i jak każda z nich się skaluje. Oto każda z tych różnic, sprawdzona na stronach samych dostawców i zmierzona na serwisie, który we wrześniu 2026 przeniósł się z Vercela na Cloudflare."
 author: piotr-borowiecki
 date: 2026-11-21
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/vercel-vs-cloudflare.webp
 imageAlt: "Dwie wieże obok siebie: wysoka z szarych kwadratów i niska z turkusowego i białego kwadratu, obok której stoi krótki łańcuch połączonych kwadratów."
 tags:
@@ -50,8 +50,8 @@ faq:
     answer: >-
       Tak, na obu, z opóźnieniem. W planie Vercel Pro budżet zespołu lub projektu w Spend Management może
       wstrzymać wdrożenia na produkcję, gdy wydatki go osiągną, a sprawdzane jest to co kilka minut.
-      Cloudflare dodał limity wydatków dla Workers i Durable Objects 13 listopada 2026, w wersji
-      beta: po osiągnięciu limitu nowe wywołania są odrzucane do następnego okresu rozliczeniowego.
+      Cloudflare dodał limity wydatków dla Workers i Durable Objects 13 listopada 2026: po
+      osiągnięciu limitu nowe wywołania są odrzucane do następnego okresu rozliczeniowego.
       Żaden z nich nie zatrzymuje rachunku natychmiast, a Cloudflare zaznacza, że limit nie
       gwarantuje maksymalnej kwoty faktury.
   - question: Czy Cloudflare Workers jest szybszy niż Vercel?
@@ -150,7 +150,7 @@ Większość z tego wynika z pięciu faktów:
 - **Obie rozliczają CPU, a nie czekanie.** Active CPU w Vercelu i czas CPU w Cloudflare przestają się naliczać, gdy Twój kod czeka na I/O. Różnica tkwi we wszystkim dookoła: Vercel rozlicza też przydzieloną pamięć przez cały czas obsługi żądania, wywołania i ruch CDN; Cloudflare rozlicza żądania i CPU, a za czas rzeczywisty, pamięć i przepustowość nie pobiera nic.
 - **Pliki statyczne są na Cloudflare darmowe, a na Vercelu rozliczane.** Każdy plik, który udostępnia CDN Vercela, to żądanie CDN, a bajty wliczają się do transferu danych; w Workers „requests to static assets are free and unlimited”.
 - **Vercel domyślnie uruchamia Twoje funkcje w jednym regionie; Cloudflare uruchamia Workera tam, gdzie przychodzi żądanie.** Żadna z platform nie jest automatycznie szybsza: liczy się to, jak daleko Twój kod jest od Twoich danych.
-- **Obie mają dziś twarde limity wydatków, z opóźnieniami.** Wstrzymanie w Vercelu jest sprawdzane co kilka minut; limity Cloudflare wystartowały w wersji beta 13 listopada 2026 i obejmują tylko Workers i Durable Objects.
+- **Obie mają dziś twarde limity wydatków, z opóźnieniami.** Wstrzymanie w Vercelu jest sprawdzane co kilka minut; limity Cloudflare wystartowały 13 listopada 2026 i obejmują tylko Workers i Durable Objects.
 - **Baza danych w Vercelu należy do kogoś innego.** Postgres i Redis pochodzą od dostawców z Marketplace, takich jak Neon, Upstash i Supabase. D1, KV, R2, Queues i Durable Objects w Cloudflare są jego własne i dostępne przez bindingi, a nie przez ciągi połączenia.
 
 ## Vercel i Cloudflare w skrócie
@@ -169,7 +169,7 @@ Większość z tego wynika z pięciu faktów:
 | Baza SQL                    | Marketplace: Neon, Supabase i inni                                                                                                                     | D1 (SQLite) albo Twój Postgres lub MySQL przez Hyperdrive                                                    |
 | Magazyn obiektów            | Vercel Blob                                                                                                                                            | R2, bez opłat za transfer wychodzący                                                                         |
 | Wdrożenia podglądowe        | Automatyczne przy każdym pushu, z adresami URL gałęzi i commita i domyślną ochroną                                                                     | Version URLs przy każdym przesłaniu; Worker Previews dla każdej gałęzi od września 2026                      |
-| Twardy limit wydatków       | Spend Management może wstrzymać wdrożenia na produkcję (Pro)                                                                                           | Limity wydatków dla Workers i Durable Objects (beta od 13 listopada 2026)                                    |
+| Twardy limit wydatków       | Spend Management może wstrzymać wdrożenia na produkcję (Pro)                                                                                           | Limity wydatków dla Workers i Durable Objects (od 13 listopada 2026)                                         |
 | Next.js                     | Rozwijany przez firmę Vercel; adapter niepotrzebny                                                                                                     | vinext (beta) albo adapter OpenNext                                                                          |
 | Zimne starty                | Rzadkie na produkcji: współdzielone instancje, cache bytecode i wstępne rozgrzewanie                                                                   | Izolaty startują szybko, ale każdy nowy ładuje całego Twojego Workera                                        |
 | Praca lokalna               | Serwer deweloperski Twojego frameworka w Node.js                                                                                                       | `workerd` przez Wranglera albo wtyczkę Vite, z symulowanymi D1, KV i R2                                      |
@@ -232,8 +232,6 @@ Dostarczanie to druga połowa rachunku Vercela. Składają się na nie trzy zaso
 | 300 USD miesięcznie | 150 milionów            | 50 TB                       |
 
 Ruch powyżej pakietu podczas skoku jest, jak mówi [ogłoszenie](https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams), „served normally, without degraded performance, and isn’t billed”; trwałe zużycie powyżej pakietu przenosi Cię do następnego pakietu na początku kolejnego cyklu rozliczeniowego. Obok tego warto postawić dwa zastrzeżenia. Fast Origin Transfer nie jest objęty pakietem, więc bajty zwracane przez Twoje funkcje nadal są rozliczane za GB. A pakiety nie są przeznaczone do „large-scale delivery of media or files where such delivery constitutes a majority of bandwidth usage”, co wyklucza kurs wideo ze stawki ryczałtowej.
-
-Jedna niespójność, o której warto wiedzieć: 21 listopada 2026 cennik Vercela podawał 10 milionów żądań CDN w cenie Pro, a jego dokumentacja i wrześniowy wpis na liście zmian podają 1 milion. Niżej używamy liczby z dokumentacji; ostatnie słowo należy do strony rozliczeń Twojego zespołu.
 
 ### Cloudflare: pięć dolarów i dwa liczniki
 
@@ -380,14 +378,14 @@ Ochrona przed DDoS w Cloudflare jest „unmetered” w każdym planie, a jego WA
 
 ### Porównanie kontroli wydatków
 
-| Kontrola                       | Vercel Pro                                                                                                                | Cloudflare                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Domyślny alert                 | Powiadomienia przy 200 USD wydatków rozliczanych na bieżąco w cyklu rozliczeniowym                                        | Alert budżetowy na 10 USD dla całego konta, dla kont pay-as-you-go, które nie mają żadnego        |
-| Alerty, które ustawiasz        | Budżety dla zespołu, projektu lub produktu; e-mail i powiadomienie w panelu przy 50%, 75% i 100%, SMS przy 100%; webhooki | Alerty budżetowe dla wydatków całego konta; e-mail przy 80% i 100% limitu wydatków                |
-| Twarde zatrzymanie             | Budżet zespołu lub projektu wstrzymuje wdrożenia na produkcję                                                             | Limit wydatków dla Workers lub Durable Objects odrzuca nowe wywołania do następnego okresu (beta) |
-| Opóźnienie                     | Sprawdzane „every few minutes”                                                                                            | „Blocking is not instantaneous”; dane o wydatkach przychodzą w mniej niż 10 minut                 |
-| Co działa dalej po zatrzymaniu | Opłaty za przechowywanie; zużycie AI Gateway i v0                                                                         | Zasoby statyczne nadal są udostępniane; KV, R2, D1 i inne produkty nie są objęte limitem Workers  |
-| Ochrona na poziomie żądania    | `maxDuration` dla każdej funkcji                                                                                          | `limits.cpu_ms` dla każdego Workera                                                               |
+| Kontrola                       | Vercel Pro                                                                                                                | Cloudflare                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Domyślny alert                 | Powiadomienia przy 200 USD wydatków rozliczanych na bieżąco w cyklu rozliczeniowym                                        | Alert budżetowy na 10 USD dla całego konta, dla kont pay-as-you-go, które nie mają żadnego       |
+| Alerty, które ustawiasz        | Budżety dla zespołu, projektu lub produktu; e-mail i powiadomienie w panelu przy 50%, 75% i 100%, SMS przy 100%; webhooki | Alerty budżetowe dla wydatków całego konta; e-mail przy 80% i 100% limitu wydatków               |
+| Twarde zatrzymanie             | Budżet zespołu lub projektu wstrzymuje wdrożenia na produkcję                                                             | Limit wydatków dla Workers lub Durable Objects odrzuca nowe wywołania do następnego okresu       |
+| Opóźnienie                     | Sprawdzane „every few minutes”                                                                                            | „Blocking is not instantaneous”; dane o wydatkach przychodzą w mniej niż 10 minut                |
+| Co działa dalej po zatrzymaniu | Opłaty za przechowywanie; zużycie AI Gateway i v0                                                                         | Zasoby statyczne nadal są udostępniane; KV, R2, D1 i inne produkty nie są objęte limitem Workers |
+| Ochrona na poziomie żądania    | `maxDuration` dla każdej funkcji                                                                                          | `limits.cpu_ms` dla każdego Workera                                                              |
 
 ### Jak ograniczyć wydatki na Vercelu
 
@@ -407,7 +405,7 @@ Wstrzymany projekt pozostaje wstrzymany: „Projects won’t automatically unpau
 ### Jak ograniczyć wydatki na Cloudflare
 
 1. **Zostaw domyślny alert budżetowy** albo ustaw własny w **Billable Usage** i dodaj odbiorcę: limity wydatków utworzone w pulpicie domyślnie nie mają odbiorcy e-maili.
-2. **Ustaw limit wydatków dla Workers**, jeśli przestój do czasu podniesienia limitu jest tańszy niż rachunek bez górnej granicy. Jest w wersji beta, nie obejmuje subskrypcji za 5 USD ani pozostałych produktów, a Cloudflare wprost zaznacza, że „a limit does not guarantee a maximum invoice amount”.
+2. **Ustaw limit wydatków dla Workers**, jeśli przestój do czasu podniesienia limitu jest tańszy niż rachunek bez górnej granicy. Nie obejmuje subskrypcji za 5 USD ani pozostałych produktów, a Cloudflare wprost zaznacza, że „a limit does not guarantee a maximum invoice amount”.
 3. **Ustaw limit CPU na wywołanie**, żeby jedno patologiczne żądanie nie mogło działać przez 30 sekund:
 
 ```jsonc

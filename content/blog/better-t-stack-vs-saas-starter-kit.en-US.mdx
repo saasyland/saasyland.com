@@ -6,7 +6,7 @@ metaDescription: "Better-T-Stack is free, MIT licensed and the best TypeScript s
 excerpt: "A free CLI scaffolds a stack. A paid starter kit scaffolds a product. Those are different jobs, and confusing them is the most expensive mistake in this category. This is the bill, line by line, with an honest recommendation to use the free one."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/better-t-stack-vs-saas-starter-kit.webp
 imageAlt: "A checklist with two items ticked in cyan and ten still open below them."
 tags:
@@ -38,8 +38,8 @@ faq:
     answer: >-
       Only if the work it removes is work you would otherwise do. If you enjoy building auth flows,
       or your product does not need billing, or you already have an internal library for all of it,
-      the free CLI is strictly better. If you would be rebuilding organizations, roles, webhooks and
-      an admin for the third time, a few hundred dollars against {headStartHours, number} or more hours
+      the free CLI is strictly better. If you would be rebuilding roles, webhooks, billing and an
+      admin for the third time, a few hundred dollars against {headStartHours, number} or more hours
       is not a close call.
   - question: How long does it take to add billing to a scaffolded project?
     answer: >-
@@ -139,7 +139,7 @@ So the honest framing is not "free tool missing features." It is:
 
 Both are scaffolders. They stop at different lines. Better-T-Stack stops when the frontend can call the backend and the backend can reach the database, type-safely, with your choice of nine frontends and six backends. That is a defensible place to stop, and it is where most scaffolders should stop.
 
-A SaaS starter stops somewhere else: when a person can sign up, join an organization, be assigned a role, be charged monthly, receive an email about it, and be looked at by you in an admin panel when they write in confused. Everything between those two lines is the bill.
+A SaaS starter stops somewhere else: when a person can sign up, verify their email, turn on two-factor, pay, receive the receipt, and be looked up by you in an admin console when they write in confused. Everything between those two lines is the bill.
 
 ## The itemised bill
 
@@ -155,19 +155,21 @@ But the hours are the boring argument, and I would rather make the interesting o
 
 ## The part that is not hours
 
-Look at four pieces of that work, inside the table and just outside it: **multi-tenant isolation, roles and permissions, webhook idempotency, and session revocation.**
+Look at three pieces of that work: **webhook idempotency, permission checks on the server, and session revocation.**
 
 They share a property that most of the bill does not have. **The wrong implementation passes review, works in development, and demos correctly.**
 
-A tenant filter applied in the view layer instead of the query layer works perfectly with one tenant. It works perfectly in your tests, because your fixtures have one tenant. It fails on the day your second customer's data appears in your first customer's dashboard, and that is not a bug report, it is a phone call.
+A webhook handler without an idempotency key works every time you test it, because you never send the same event twice. Stripe does, on retry, and then somebody has been granted a plan twice or sent two receipts.
 
-A webhook handler without an idempotency key works every time you test it, because you never send the same event twice. Stripe does, on retry, and then somebody has been charged twice or granted a plan twice.
+A permission check that reads the role from a cached session rather than from the database works until somebody is demoted and keeps their old session.
 
-A permission check that reads the role from the session rather than re-reading it from the database works until somebody is demoted and keeps their old session.
+A sign-out that only clears the cookie in the current browser works until a laptop is stolen and the session on it cannot be ended from anywhere else.
 
 These are not hard problems. They are problems where **being wrong is invisible until it is expensive**, which is a completely different risk profile from "this takes 40 hours." You cannot buy your way out of them with more hours, because you do not know you need the hours. You avoid them by starting from a foundation where somebody already made the mistake and fixed it, and where a test now exists that fails if it comes back.
 
 That, rather than the hour count, is what a paid starter kit is actually for.
+
+Multi-tenant isolation belongs to the same class: a tenant filter in the view layer instead of the query layer works perfectly while you have one tenant. SaaSy Land does not generate organizations or tenants yet, so on either foundation that one is still yours to build.
 
 ## What the paid side looks like concretely
 
@@ -177,16 +179,7 @@ To be specific rather than abstract, here is what "already solved" means in this
 
 The error branches in the previous section are exactly what a branch-coverage gate at <RepositoryFact name="coverageThreshold" unit="percent" /> forces you to test. That is the mechanism, not the number.
 
-**Clear ownership and typed checks.** The public reference app groups operations by feature and configures Vite+ to check both lint rules and types:
-
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-Route files coordinate navigation; feature use cases live in `src/modules`; vendor setup lives in `src/integrations`; UI lives in `src/presentation`. Server-only modules keep Worker bindings out of the client. Ownership within those folders is a convention to review, not an import restriction enforced by this snippet.
+**Checks that fail the build.** CI fails a pull request whose code stops type-checking once an optional feature is deleted (`bun run check:features`), that removes the browser test a user or admin flow names (`bun run check:flows`), that leaves a translation key missing in one of <RepositoryFact name="languages" /> languages (`bun run check:i18n`), or that imports server-only code into a client bundle. Where an operation belongs among the feature folders is a written convention that a reviewer checks.
 
 **Strictness with no escape hatch.** `strict`, plus `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature` and `noImplicitReturns`. `typescript/no-explicit-any` is an error, and the lint categories are configured as errors, so the check has a failing exit code.
 
@@ -209,10 +202,10 @@ Stated properly, because a comparison that always recommends the paid option is 
 
 **Consider paying if:**
 
-- You are building one product you intend to charge companies for, with seats, roles, invoices and a security questionnaire in your future.
-- You have already built organizations and billing once and remember exactly how long the boring parts took.
+- You are building one product you intend to charge for and maintain for years. Today SaaSy Land is for a product sold to individuals or single accounts; organizations and teams are on the [roadmap](/docs/project/roadmap).
+- You have already built auth, billing and an admin once and remember exactly how long the boring parts took.
 - You want a test gate you did not have to write, because writing a coverage suite from zero is the item nobody ever gets to.
-- You want typed checks and a server-only boundary that fail the build, with the rest of the architecture written down rather than left to memory.
+- You want typed checks, translation checks and a server-only boundary that fail the build, rather than rules left to memory.
 - Your time has a price and <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" /> hours of it costs more than a few hundred dollars.
 
 ## They are not really competitors
@@ -221,7 +214,7 @@ The most useful thing I can tell you is that this is not a two-horse race.
 
 Better-T-Stack is a scaffolder for _any_ TypeScript project, across nine frontends and six backends. A SaaS starter kit is a foundation for _one kind_ of business. The overlap is the ten minutes at the start where both of them write a project. After that they are doing different jobs.
 
-The mistake to avoid is not "choosing the free one." It is choosing either one without knowing which of the two jobs you needed doing. If it is the second, [our checklist for choosing a SaaS boilerplate](/blog/how-to-choose-a-saas-boilerplate) lists what to verify before you pay for one. A founder who scaffolds a beautiful type-safe stack and then spends six months building organizations and billing has not saved money. They have paid the bill in the currency that does not show up on an invoice.
+The mistake to avoid is not "choosing the free one." It is choosing either one without knowing which of the two jobs you needed doing. If it is the second, [our checklist for choosing a SaaS boilerplate](/blog/how-to-choose-a-saas-boilerplate) lists what to verify before you pay for one. A founder who scaffolds a beautiful type-safe stack and then spends six months building auth, billing and an admin has not saved money. They have paid the bill in the currency that does not show up on an invoice.
 
 ## Related reading
 

@@ -6,7 +6,7 @@ metaDescription: "Alternatywy dla Supastartera: MakerKit, TurboStarter, ShipFast
 excerpt: "Supastarter to najmocniejszy płatny konkurent w tej kategorii i zasługuje na uczciwą ocenę. Oba produkty różni jedna decyzja architektoniczna, która zapada przed pierwszym commitem, i to ona przesądza, jak przez najbliższe dwa lata będzie wyglądać każda aktualizacja."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "Siatka szarych kwadratów, z których kilka jest przekreślonych, obok mniejszej siatki białych kwadratów z jednym turkusowym: przycinanie kopii wobec generowania tylko tego, czego potrzebujesz."
 tags:
@@ -42,13 +42,15 @@ faq:
       Przez CLI, które klonuje repozytorium. Dokumentacja podaje polecenie npx supastarter new
       my-awesome-project, które klonuje, konfiguruje i instaluje projekt, a awaryjnie ręczny git
       clone. Konfiguracja dodaje potem repozytorium Supastartera jako zdalne repozytorium upstream w
-      Gicie, więc kolejne wersje trafiają do Twojego projektu przez scalenie.
+      Gicie, a przewodnik aktualizacji przenosi każdą nową wersję do Twojego projektu przez rebase
+      poleceniem git pull upstream main --allow-unrelated-histories --rebase.
   - question: Co jest nie tak z aktualizacjami przez upstream w Gicie?
     answer: >-
-      Nic, dopóki nie zaczniesz zmieniać kodu. Obszar konfliktów przy scaleniu to część wspólna
-      ich zmian i Twoich, a ten obszar tylko rośnie. Co gorsza, usunięcia nie są zapamiętywane:
-      kod usunięty jako zbędny wciąż jest w upstreamie, więc każde kolejne scalenie proponuje go od
-      nowa, a Ty w nieskończoność rozstrzygasz tę samą kwestię.
+      Nic, dopóki nie zaczniesz zmieniać kodu. Obszar konfliktów przy aktualizacji to część wspólna
+      ich zmian i Twoich, a ten obszar tylko rośnie, bo rebase nakłada każdy Twój commit na ich kod.
+      Co gorsza, usunięcia nie są zapamiętywane: kod usunięty jako zbędny wciąż jest w upstreamie,
+      więc każda aktualizacja, która go zmienia, znów koliduje z Twoim usunięciem, a Ty w
+      nieskończoność rozstrzygasz tę samą kwestię.
   - question: Ile kosztuje Supastarter w porównaniu z SaaSy Land?
     answer: >-
       Supastarter podaje 349 dolarów za jedno stanowisko programisty, 799 za maksymalnie pięć i
@@ -84,16 +86,19 @@ faq:
       na uruchamianie CLI.
   - question: Który lepiej sprawdza się z agentami AI?
     answer: >-
-      Szukaj jasnego podziału odpowiedzialności, ścisłych typów, czytelnych przykładów i kontroli,
-      które agent może uruchomić. Ta publiczna aplikacja referencyjna ma kontrole Vite+
-      uwzględniające typy, testy zachowania i granice kodu wyłącznie serwerowego. Przypisanie kodu
-      do folderów funkcji jest udokumentowane i nadal wymaga przeglądu; reguły importów nie
-      egzekwują wszystkiego.
+      Ten, którego zasady przerywają build, zamiast leżeć w README, bo agent uczy się bazy kodu z
+      tego, co kończy się błędem. Supastarter uruchamia lintera, kontrolę typów i testy jednostkowe
+      przy każdym pull requeście. Repozytorium tej strony, na którym opierają się szablony SaaSy
+      Land, dodatkowo odrzuca pull request, który obniża pokrycie poniżej {coverageThreshold,
+      number}%, którego kod przestaje przechodzić kontrolę typów po usunięciu opcjonalnej funkcji,
+      który usuwa test przeglądarkowy wskazany przez przepływ użytkownika lub administratora albo w
+      którym brakuje klucza tłumaczenia w którymkolwiek z {languages, number} języków. To, gdzie
+      należy plik w folderze funkcji, wciąż jest konwencją, którą sprawdza recenzent.
   - question: Czy oba produkty dają dożywotnie aktualizacje?
     answer: >-
       Oba reklamują dożywotni dostęp bez subskrypcji. Różnica nie leży w uprawnieniu, tylko w
-      sposobie dostarczania. Scalenie upstreamowego monorepo z projektem dostosowanym do własnych
-      potrzeb to coś innego niż przyjęcie diffa tylko dla modułów, które faktycznie wygenerowano, a
+      sposobie dostarczania. Rebase projektu dostosowanego do własnych potrzeb na upstreamowe
+      monorepo to coś innego niż przyjęcie diffa tylko dla modułów, które faktycznie wygenerowano, a
       różnica narasta z każdym miesiącem pracy. CLI SaaSy Land już dziś generuje projekty; jego
       polecenie update pojawi się w jednym z kolejnych wydań.
   - question: Czy warto przejść, jeśli mam już Supastarter?
@@ -144,7 +149,7 @@ Cztery rzeczy, których większość produktów w tej kategorii w ogóle nie ofe
 
 **Uwierzytelnianie, które jest naprawdę gotowe.** Zbudowane na Better Auth: hasła, klucze dostępu, linki do logowania, uwierzytelnianie dwuskładnikowe, OAuth, przypomnienie i reset hasła, role i uprawnienia, superadministrator i logowanie jako użytkownik. Ta lista to nie marketing. Zwłaszcza logowanie jako użytkownik to funkcja, o którą każdy zespół wsparcia prosi czterdziestego dnia, a której nikt nie buduje pierwszego.
 
-**Wybór ORM-a.** Prisma albo Drizzle, decyzja należy do Ciebie. Wielu kupujących ma tu wyraźne preferencje, a narzucony wybór naprawdę irytuje.
+**Wybór ORM-a.** W wydaniu dla Next.js Prisma albo Drizzle, decyzja należy do Ciebie; wydanie dla TanStack Start opisuje tylko Drizzle. Wielu kupujących ma tu wyraźne preferencje, a narzucony wybór naprawdę irytuje.
 
 Kto twierdzi, że Supastarter to rozdmuchany weekendowy kod, nie czytał go. Reszta artykułu porównuje dwie wiarygodne opcje i nie jest rozprawą z konkurencją.
 
@@ -152,25 +157,25 @@ Kto twierdzi, że Supastarter to rozdmuchany weekendowy kod, nie czytał go. Res
 
 Na początek jedna uwaga: CLI SaaSy Land jest w wersji beta. Aktywuje Twój klucz licencyjny na Twoich urządzeniach (`activate`, `whoami`, `deactivate`), a `init` zapisuje projekt według opcji, które możesz wybrać w [konfiguratorze](/#cli): React z TanStack Start na Cloudflare Workers albo na własnym serwerze z Dockerem, SQLite z Drizzle albo Prisma ORM, z Better Auth albo bez logowania, z płatnościami przez Polar albo Stripe albo bez nich. Kolumna SaaSy Land mówi, które opcje CLI zapisuje już dziś, a które są w przygotowaniu.
 
-| Kryterium                 | Supastarter                                                              | SaaSy Land                                                                                                                                                                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Dostarczanie              | CLI klonuje całe monorepo, a Ty usuwasz zbędne części                    | CLI generuje tylko wybrane moduły                                                                                                                                                                                                                                                    |
-| Struktura projektu        | Cztery aplikacje w wersji Next.js                                        | Monolit albo aplikacja webowa i API w Hono w jednym monorepo na Bunie; mikroserwisy w przygotowaniu                                                                                                                                                                                  |
-| Aktualizacje              | `git remote add upstream` i scalanie                                     | W przygotowaniu: diff względem wygenerowanych modułów                                                                                                                                                                                                                                |
-| Framework                 | Next.js albo TanStack Start, jeden na licencję                           | Najpierw TanStack Start dla Reacta; Next.js i React Router dla Reacta, Analog i Angular SSR dla Angulara, Nuxt dla Vue, SvelteKit dla Svelte oraz SolidStart i TanStack Start dla Solid w przygotowaniu                                                                              |
-| Środowisko uruchomieniowe | Node                                                                     | Najpierw Node; Bun i Deno w przygotowaniu                                                                                                                                                                                                                                            |
-| Baza danych               | Domyślnie Postgres, przez Prismę albo Drizzle                            | SQLite w Cloudflare D1 albo w pliku, z Drizzle albo Prismą; Postgres w Neon, Supabase albo na własnym serwerze oraz Turso w przygotowaniu                                                                                                                                            |
-| Uwierzytelnianie          | Better Auth: hasła, klucze dostępu, linki do logowania, 2FA, OAuth, role | Better Auth w Twoim repozytorium, 2FA, OAuth, role, sesje, które możesz odczytać                                                                                                                                                                                                     |
-| Płatności                 | Stripe, Lemon Squeezy, Polar, Creem, Dodo                                | Polar albo Stripe                                                                                                                                                                                                                                                                    |
-| Organizacje               | Wielu najemców z organizacjami i rozliczaniem za stanowiska              | Jeden najemca; wielu najemców w przygotowaniu                                                                                                                                                                                                                                        |
-| Testy                     | E2E z Playwrightem; testy jednostkowe w pull requestach                  | Plików testowych w kodzie tej strony: <RepositoryFact name="testFiles" />; próg <RepositoryFact name="coverageThreshold" />% dla instrukcji, gałęzi, funkcji i linii                                                                                                                 |
-| Reguły architektury       | Konwencja i struktura                                                    | Importy kodu wyłącznie serwerowego przerywają build; reszta to konwencja                                                                                                                                                                                                             |
-| Ścisłość typów            | TypeScript                                                               | `strict` oraz `exactOptionalPropertyTypes` i `noUncheckedIndexedAccess`, bez `any`                                                                                                                                                                                                   |
-| i18n                      | W zestawie, z przełącznikiem języka                                      | W zestawie, kompletność kluczy pilnowana przez kontrolę, która przerywa CI                                                                                                                                                                                                           |
-| Przykładowe produkty      | Nie wymieniono                                                           | W przygotowaniu: sklep z przykładowymi produktami i kurs w subskrypcji, oba opcjonalne                                                                                                                                                                                               |
-| Edycja wizualna           | Nie wymieniono                                                           | W przygotowaniu: kreator stron i edytor wpisów, oba opcjonalne                                                                                                                                                                                                                       |
-| Licencja                  | Za stanowisko: 1, 5 albo 10 programistów, jeden framework                | Komercyjna, nie za stanowisko; do <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> albo <ActivationLimit tier="agency" /> urządzeń jednocześnie; Agencja dokłada stanowiska dla zespołu w kursie, na reactprojects.com i na angularprojects.com, w przygotowaniu |
-| Cena                      | 349 / 799 / 1499 USD                                                     | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                                                                              |
+| Kryterium                 | Supastarter                                                                                                      | SaaSy Land                                                                                                                                                                                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dostarczanie              | CLI klonuje całe monorepo, a Ty usuwasz zbędne części                                                            | CLI generuje tylko wybrane moduły                                                                                                                                                                                                                                                    |
+| Struktura projektu        | Cztery aplikacje w wersji Next.js                                                                                | Monolit albo aplikacja webowa i API w Hono w jednym monorepo na Bunie; mikroserwisy w przygotowaniu                                                                                                                                                                                  |
+| Aktualizacje              | `git remote add upstream`, potem rebase poleceniem `git pull upstream main --allow-unrelated-histories --rebase` | W przygotowaniu: diff względem wygenerowanych modułów                                                                                                                                                                                                                                |
+| Framework                 | Next.js albo TanStack Start, jeden na licencję                                                                   | Najpierw TanStack Start dla Reacta; Next.js i React Router dla Reacta, Analog i Angular SSR dla Angulara, Nuxt dla Vue, SvelteKit dla Svelte oraz SolidStart i TanStack Start dla Solid w przygotowaniu                                                                              |
+| Środowisko uruchomieniowe | Node                                                                                                             | Najpierw Node; Bun i Deno w przygotowaniu                                                                                                                                                                                                                                            |
+| Baza danych               | Domyślnie Postgres, przez Prismę albo Drizzle; w wydaniu dla TanStack Start tylko Drizzle                        | SQLite w Cloudflare D1 albo w pliku, z Drizzle albo Prismą; Postgres w Neon, Supabase albo na własnym serwerze oraz Turso w przygotowaniu                                                                                                                                            |
+| Uwierzytelnianie          | Better Auth: hasła, klucze dostępu, linki do logowania, 2FA, OAuth, role                                         | Better Auth w Twoim repozytorium, 2FA, OAuth, role, sesje, które możesz odczytać                                                                                                                                                                                                     |
+| Płatności                 | Stripe, Lemon Squeezy, Polar, Creem, Dodo                                                                        | Polar albo Stripe                                                                                                                                                                                                                                                                    |
+| Organizacje               | Wielu najemców z organizacjami i rozliczaniem za stanowiska                                                      | Jeden najemca; wielu najemców w przygotowaniu                                                                                                                                                                                                                                        |
+| Testy                     | E2E z Playwrightem; testy jednostkowe w pull requestach                                                          | Plików testowych w kodzie tej strony: <RepositoryFact name="testFiles" />; próg <RepositoryFact name="coverageThreshold" />% dla instrukcji, gałęzi, funkcji i linii                                                                                                                 |
+| Reguły architektury       | Konwencja i struktura                                                                                            | Importy kodu wyłącznie serwerowego przerywają build; reszta to konwencja                                                                                                                                                                                                             |
+| Ścisłość typów            | TypeScript                                                                                                       | `strict` oraz `exactOptionalPropertyTypes` i `noUncheckedIndexedAccess`, bez `any`                                                                                                                                                                                                   |
+| i18n                      | W zestawie, z przełącznikiem języka                                                                              | W zestawie, kompletność kluczy pilnowana przez kontrolę, która przerywa CI                                                                                                                                                                                                           |
+| Przykładowe produkty      | Nie wymieniono                                                                                                   | W przygotowaniu: sklep z przykładowymi produktami i kurs w subskrypcji, oba opcjonalne                                                                                                                                                                                               |
+| Edycja wizualna           | Nie wymieniono                                                                                                   | W przygotowaniu: kreator stron i edytor wpisów, oba opcjonalne                                                                                                                                                                                                                       |
+| Licencja                  | Za stanowisko: 1, 5 albo 10 programistów, jeden framework                                                        | Komercyjna, nie za stanowisko; do <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> albo <ActivationLimit tier="agency" /> urządzeń jednocześnie; Agencja dokłada stanowiska dla zespołu w kursie, na reactprojects.com i na angularprojects.com, w przygotowaniu |
+| Cena                      | 349 / 799 / 1499 USD                                                                                             | <TierPrice tier="core" /> / <TierPrice tier="complete" /> / <TierPrice tier="agency" />                                                                                                                                                                                              |
 
 ## Decyzja, która zapada przed pierwszym poleceniem
 
@@ -190,13 +195,13 @@ Oto dlaczego ma większe znaczenie, niż mogłoby się wydawać.
 
 Najprościej ujmując: jeśli generujesz projekt z jednym najemcą, na ile masz pewność, że nigdzie nie działa jeszcze zapytanie zawężone do organizacji? Przy drugiej odpowiedzi to pytanie traci sens, bo takiego kodu po prostu nie ma.
 
-## Dlaczego scalanie z upstreamu staje się trudniejsze, a nie łatwiejsze
+## Dlaczego aktualizacje z upstreamu stają się trudniejsze, a nie łatwiejsze
 
 Tę część porównania chciałbym mieć wyjaśnioną przed jakimkolwiek zakupem, a rzadko się o niej mówi.
 
-Dokumentacja Supastartera mówi o tym mechanizmie wprost i, trzeba przyznać, uczciwie. Ustawiasz repozytorium Supastartera jako upstream swojego projektu, „so you can pull in updates in the future”, poleceniem `git remote add upstream https://github.com/supastarter/supastarter-nextjs.git`. Pobierasz, scalasz, rozwiązujesz konflikty.
+Dokumentacja Supastartera mówi o tym mechanizmie wprost i, trzeba przyznać, uczciwie. Ustawiasz repozytorium Supastartera jako upstream swojego projektu, „so you can pull in updates in the future”, poleceniem `git remote add upstream https://github.com/supastarter/supastarter-nextjs.git`. [Przewodnik aktualizacji](https://supastarter.dev/docs/nextjs/codebase/update) pobiera potem każdą nową wersję poleceniem `git pull upstream main --allow-unrelated-histories --rebase`, bo w praktyce „you are essentially rebasing your code on top of the latest supastarter code”.
 
-Pierwszego dnia działa to znakomicie. Prawie nic nie jest jeszcze zmienione, więc scalenie to zwykły fast-forward.
+Pierwszego dnia działa to znakomicie. Prawie nic nie jest jeszcze zmienione, więc prawie nie ma czego nakładać od nowa.
 
 Weźmy osiemnasty miesiąc. Pulpit jest przepisany, interfejs płatności przebudowany, schemat użytkownika zmieniony, a dwie nigdy nieużywane aplikacje usunięte. I wtedy przychodzi nowa wersja.
 
@@ -204,15 +209,15 @@ Prawdą są wtedy trzy rzeczy, które wynikają ze struktury, a nie z czyjejkolw
 
 **Obszar konfliktów to część wspólna ich zmian i Twoich, a ten obszar tylko rośnie.** Każdy zmieniony przez Ciebie plik może wejść w konflikt. Im więcej budujesz, tym trudniej o aktualizację, a takiej zachęty nikt nie chce.
 
-**Usunięcia nie są zapamiętywane.** Usuwasz `apps/docs`, bo korzystasz z hostowanego narzędzia do dokumentacji. W upstreamie ta aplikacja wciąż jest. Każde kolejne scalenie proponuje ją od nowa. W nieskończoność podejmujesz tę samą decyzję, aż pewnego dnia, przy dużym scaleniu, przez przypadek ją przyjmiesz i odkryjesz aplikację dokumentacji na produkcji.
+**Usunięcia nie są zapamiętywane.** Usuwasz `apps/docs`, bo korzystasz z hostowanego narzędzia do dokumentacji. W upstreamie ta aplikacja wciąż jest. Każda aktualizacja, która zmienia jej pliki, zatrzymuje rebase na konflikcie z Twoim usunięciem, a każdy plik, który w niej dodają, trafia do Twojego projektu. W nieskończoność podejmujesz tę samą decyzję, aż pewnego dnia, przy dużej aktualizacji, przez przypadek ją przepuścisz i odkryjesz aplikację dokumentacji na produkcji.
 
-**Scalenie działa na zasadzie wszystko albo nic na poziomie commita.** Aktualizacja zawiera poprawkę bezpieczeństwa w uwierzytelnianiu i nowy projekt strony ustawień, którą masz już przeprojektowaną. Pierwszą chcesz, drugiego nie, a Git nie pomoże ich rozdzielić.
+**Rebase nakłada każdy Twój commit na ich kod.** Zmieniony plik może kolidować raz dla każdego Twojego commita, który go dotknął, a opisane w dokumentacji polecenie bierze naraz wszystko z ich gałęzi `main`. Gdy aktualizacja zawiera poprawkę bezpieczeństwa w uwierzytelnianiu i nowy projekt strony ustawień, którą masz już przeprojektowaną, dostajesz jedno i drugie, a rozdzielenie ich zostaje Twoją ręczną pracą.
 
-Alternatywa to nie magia i chcę być tu precyzyjny. Generator nie likwiduje pracy przy aktualizacjach. Zmienia jej charakter: ponieważ narzędzie zapisało, które moduły wygenerowano, aktualizację można wyrazić jako diff dokładnie dla tych modułów, względem punktu odniesienia zgodnego z tym, co faktycznie trafiło do projektu. Możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać go ze swoim. To czytelna operacja. Scalanie osiemnastomiesięcznego forka monorepo z czterema aplikacjami – już nie. CLI SaaSy Land rezerwuje do tego polecenie `update`; nie jest jeszcze dostępne, a `saasyland.json` w każdym wygenerowanym projekcie już zapisuje odpowiedzi, z których można go wygenerować ponownie.
+Alternatywa to nie magia i chcę być tu precyzyjny. Generator nie likwiduje pracy przy aktualizacjach. Zmienia jej charakter: ponieważ narzędzie zapisało, które moduły wygenerowano, aktualizację można wyrazić jako diff dokładnie dla tych modułów, względem punktu odniesienia zgodnego z tym, co faktycznie trafiło do projektu. Możesz wygenerować czysty projekt z tymi samymi odpowiedziami i porównać go ze swoim. To czytelna operacja. Rebase osiemnastu miesięcy Twoich commitów na monorepo z czterema aplikacjami – już nie. CLI SaaSy Land rezerwuje do tego polecenie `update`; nie jest jeszcze dostępne, a `saasyland.json` w każdym wygenerowanym projekcie już zapisuje odpowiedzi, z których można go wygenerować ponownie.
 
 <Callout type="info" title="Uczciwe zastrzeżenie">
 
-Żaden zestaw startowy nie rozwiązuje aktualizacji do końca. Gdy tylko zmienisz plik, ktoś musi pogodzić dwie jego wersje. Twierdzę tu coś węższego i, jak sądzę, da się tego bronić: pogodzenie wybranego modułu z punktem odniesienia, który można wygenerować od nowa, to mniejsze i lepiej określone zadanie niż scalanie upstreamu, w którym wciąż jest wszystko, co usunięto.
+Żaden zestaw startowy nie rozwiązuje aktualizacji do końca. Gdy tylko zmienisz plik, ktoś musi pogodzić dwie jego wersje. Twierdzę tu coś węższego i, jak sądzę, da się tego bronić: pogodzenie wybranego modułu z punktem odniesienia, który można wygenerować od nowa, to mniejsze i lepiej określone zadanie niż rebase na upstream, w którym wciąż jest wszystko, co usunięto.
 
 </Callout>
 
@@ -249,24 +254,13 @@ Cztery aplikacje to cztery pliki `package.json`, cztery pliki `tsconfig.json`, c
 
 Alternatywą nie jest „brak monorepo”. Jest nią **świadoma decyzja zamiast dziedziczenia.** [Konfigurator CLI](/#cli) zadaje pytanie o strukturę wprost: monolit, osobne API czy mikroserwisy. Monolit, czyli jedna wdrażana aplikacja i jedno drzewo zależności, to właśnie to, co CLI zapisuje domyślnie. Wariant z osobnym API, który CLI też zapisuje, to monorepo na Bunie z trzema pakietami: stroną w TanStack Start, API w Hono na osobnym Workerze albo serwerze Node i kontraktem, który obie części współdzielą, z typowanym klientem oRPC oraz REST pod `/api/v1` z dokumentem OpenAPI. Mikroserwisy są w przygotowaniu. Architektura jest Twoją odpowiedzią na pytanie, a nie cechą kupionego produktu.
 
-## Podział odpowiedzialności, który pozostaje czytelny
+## Co wymusza build
 
-Oba produkty mają architekturę. Porównaj, gdzie należy dana operacja i jak recenzent może sprawdzić, że tam zostaje.
+Oba produkty mają architekturę. Warto porównać, które z ich zasad przerywają build.
 
-Publiczna aplikacja referencyjna stosuje płaski podział według funkcji i kontrole Vite+ uwzględniające typy:
+Według listy zmian Supastartera lint, kontrola typów i testy jednostkowe działają przy każdym pull requeście. Repozytorium tej strony, na którym opierają się szablony SaaSy Land, dodatkowo odrzuca pull request, którego kod przestaje przechodzić kontrolę typów po usunięciu opcjonalnej funkcji (`bun run check:features`), który usuwa test przeglądarkowy wskazany przez przepływ użytkownika lub administratora (`bun run check:flows`), w którym brakuje klucza tłumaczenia w którymś z <RepositoryFact name="languages" /> języków (`bun run check:i18n`) albo który importuje kod tylko serwerowy do paczki klienta. To, gdzie należy operacja wśród `src/routes`, `src/modules`, `src/integrations` i `src/presentation`, jest spisaną konwencją, którą sprawdza recenzent.
 
-```ts
-// vite.config.ts, abridged
-lint: {
-  options: { typeAware: true, typeCheck: true },
-}
-```
-
-`src/routes` koordynuje żądania i nawigację. `src/modules` odpowiada za przypadki użycia funkcji i walidację, `src/integrations` za konfigurację dostawców, a `src/presentation` za komponenty i części, które leżą obok nich. Katalog `src/platform` zawiera narzędzia do lokalnych testów. Ten podział jest udokumentowany i sprawdzany podczas przeglądu kodu.
-
-Kompilator sprawdza typy, a importy kodu wyłącznie serwerowego chronią kod Workera przed trafieniem do kodu klienta. Nie egzekwuje jednak każdej granicy między funkcjami. Przy dodawaniu operacji sprawdzaj w przeglądzie kodu, gdzie ona należy, a testy skupiaj na zachowaniu, które może ulec regresji.
-
-Z każdym miesiącem ma to większe znaczenie, z powodu, który nie ma nic wspólnego z ludźmi. Agenci AI uczą się zasad bazy kodu z tego, co kończy się błędem, a nie z README. Granicę, której naruszenie przerywa build, agent uszanuje przy drugiej próbie. Granicę, która jest tylko konwencją, będzie uprzejmie i wielokrotnie naruszał. Pisaliśmy o tym we wpisie o [przygotowaniu repozytorium dla agentów AI](/blog/ai-coding-agents-repository-readiness).
+Z każdym miesiącem ma to większe znaczenie, z powodu, który nie ma nic wspólnego z ludźmi. Agenci AI uczą się zasad bazy kodu z tego, co kończy się błędem, a nie z README. Granicę, której naruszenie przerywa build, agent uszanuje przy drugiej próbie. Granicę, która jest tylko konwencją, będzie uprzejmie i wielokrotnie naruszał, i dlatego zasady opisane wyżej są kontrolami, a nie poradnikiem stylu. Pisaliśmy o tym we wpisie o [przygotowaniu repozytorium dla agentów AI](/blog/ai-coding-agents-repository-readiness).
 
 ## Ile naprawdę kosztuje każdy z produktów
 
@@ -290,13 +284,13 @@ Ale jeśli chodzi Ci o kod źródłowy, liczba stanowisk to decyzja licencyjna, 
 
 ## Kto powinien kupić Supastarter
 
-Kup Supastarter, jeśli chcesz mieć od razu monorepo z czterema aplikacjami, które i tak było w Twoich planach. Jeśli potrzebujesz właśnie Creem albo Dodo Payments, bo prawie nikt inny ich nie obsługuje. Jeśli kompletna implementacja referencyjna, którą możesz przeczytać i samodzielnie odchudzić, jest dla Ciebie cenniejsza niż generator, który decyduje za Ciebie. Jeśli godzinna rozmowa z autorem jest dla Ciebie warta kilkuset dolarów, a dla części kupujących wyraźnie jest. Jeśli korzystasz z Prismy z Postgresem i zamierzasz przy niej zostać. Jeśli piszesz w Vue: Supastarter wciąż opisuje w dokumentacji wersję z Nuxtem, choć 4 grudnia 2026 jego cennik oferował tylko Next.js i TanStack Start, więc zapytaj przed zakupem, a CLI SaaSy Land generuje tylko projekty w Reakcie.
+Kup Supastarter, jeśli chcesz mieć od razu monorepo z czterema aplikacjami, które i tak było w Twoich planach. Jeśli potrzebujesz właśnie Creem albo Dodo Payments, bo prawie nikt inny ich nie obsługuje. Jeśli kompletna implementacja referencyjna, którą możesz przeczytać i samodzielnie odchudzić, jest dla Ciebie cenniejsza niż generator, który decyduje za Ciebie. Jeśli godzinna rozmowa z autorem jest dla Ciebie warta kilkuset dolarów, a dla części kupujących wyraźnie jest. Jeśli korzystasz z Prismy z Postgresem i zamierzasz przy niej zostać. Jeśli piszesz w Vue: Supastarter wciąż opisuje w dokumentacji wersję z Nuxtem, choć 4 grudnia 2026 jego cennik oferował tylko Next.js i TanStack Start, więc zapytaj przed zakupem, a CLI SaaSy Land generuje tylko projekty w Reakcie. Jeśli Twoimi klientami są zespoły, które od pierwszego dnia potrzebują organizacji i rozliczeń za stanowiska: Supastarter je ma, a SaaSy Land jest dziś przeznaczony dla jednego produktu sprzedawanego osobom prywatnym albo pojedynczym kontom, z organizacjami i zespołami w [planie rozwoju](/docs/project/roadmap).
 
 To dobry produkt z prawdziwymi klientami i nie przyniesie Ci wstydu.
 
 ## Kto powinien wybrać raczej ten produkt
 
-Kup go, jeśli chcesz repozytorium zawierające tylko kod, o który prosisz – a właśnie to zapisuje CLI, według opcji dostępnych dziś w konfiguratorze. Jeśli próg pokrycia na poziomie <RepositoryFact name="coverageThreshold" />% to coś, co naprawdę będziesz utrzymywać, bo dla kogoś, kto wyłączy go w drugim tygodniu, nie ma żadnej wartości. Jeśli zależy Ci na jasnym podziale kodu według funkcji, kontrolach uwzględniających typy i testach skupionych na zachowaniu. Jeśli Twój zespół ma więcej niż jedną osobę, bo już klucz pakietu Podstawa działa na <ActivationLimit tier="core" /> urządzeniach, a plan Solo w Supastarterze ma jedno stanowisko. Jeśli chcesz zmieniać bibliotekę UI albo framework między projektami bez kupowania kolejnej licencji: CLI przyjmuje bibliotekę UI i framework każdego projektu jako odpowiedzi, na początek React i TanStack Start, a Next.js, React Router, Angular z Analogiem albo Angular SSR, Vue z Nuxtem, Svelte ze SvelteKitem oraz Solid z SolidStartem albo TanStack Start są w przygotowaniu. Jeśli chcesz sklep z przykładowymi produktami, kurs w subskrypcji, kreator stron albo wizualny edytor wpisów, które są tu w przygotowaniu jako opcjonalne dodatki, a tam nie ma ich w ofercie.
+Kup go, jeśli chcesz repozytorium zawierające tylko kod, o który prosisz – a właśnie to zapisuje CLI, według opcji dostępnych dziś w konfiguratorze. Jeśli próg pokrycia na poziomie <RepositoryFact name="coverageThreshold" />% to coś, co naprawdę będziesz utrzymywać, bo dla kogoś, kto wyłączy go w drugim tygodniu, nie ma żadnej wartości. Jeśli chcesz, żeby kontrola typów, kontrola tłumaczeń i próg pokrycia przerywały build, zamiast polegać na przeglądzie. Jeśli Twój zespół ma więcej niż jedną osobę, bo już klucz pakietu Podstawa działa na <ActivationLimit tier="core" /> urządzeniach, a plan Solo w Supastarterze ma jedno stanowisko. Jeśli chcesz zmieniać bibliotekę UI albo framework między projektami bez kupowania kolejnej licencji: CLI przyjmuje bibliotekę UI i framework każdego projektu jako odpowiedzi, na początek React i TanStack Start, a Next.js, React Router, Angular z Analogiem albo Angular SSR, Vue z Nuxtem, Svelte ze SvelteKitem oraz Solid z SolidStartem albo TanStack Start są w przygotowaniu. Jeśli chcesz sklep z przykładowymi produktami, kurs w subskrypcji, kreator stron albo wizualny edytor wpisów, które są tu w przygotowaniu jako opcjonalne dodatki, a tam nie ma ich w ofercie.
 
 I kup go, jeśli dużą część dnia pracujesz z agentami AI, bo wszystko, co napisałem wyżej o kontrolach uwzględniających typy, progu pokrycia i mniejszym repozytorium, jest warte więcej dla agenta niż dla Ciebie.
 
@@ -340,11 +334,11 @@ I kup go, jeśli dużą część dnia pracujesz z agentami AI, bo wszystko, co n
 
 - [Strona główna Supastartera](https://supastarter.dev/) – plany cenowe, liczba stanowisk, lista funkcji i liczba klientów
 - [Dokumentacja Supastartera](https://supastarter.dev/docs/nextjs) – struktura monorepo i cztery aplikacje
-- [Dokumentacja instalacji Supastartera](https://supastarter.dev/docs/nextjs/setup) – polecenie CLI i aktualizacje przez upstream w Gicie
+- [Dokumentacja instalacji Supastartera](https://supastarter.dev/docs/nextjs/setup) i [przewodnik aktualizacji](https://supastarter.dev/docs/nextjs/codebase/update) – polecenie CLI i aktualizacje przez upstream w Gicie
 - [FAQ Supastartera](https://supastarter.dev/faq) – jedna wersja frameworka na licencję
 - [Lista zmian Supastartera](https://supastarter.dev/changelog) – kontrole uruchamiane w pull requestach
 - [Cennik MakerKit](https://makerkit.dev/pricing), [cennik TurboStartera](https://www.turbostarter.dev/pricing), [ShipFast](https://shipfa.st/) i [Open SaaS](https://opensaas.sh/) – ceny, licencje i stacki pozostałych zestawów
 - [Dokumentacja SaaSy Land](/docs) i [konfigurator](/#cli) – lista modułów i pytania generatora
-- Plik `vite.config.ts` w tym repozytorium – progi pokrycia i cytowane wyżej opcje lintera
+- Plik `vite.config.ts` w tym repozytorium – cytowane wyżej progi pokrycia
 
 _Autor: Piotr J. Borowiecki, twórca SaaSy Land. Dane o Supastarterze i pozostałych zestawach pochodzą z ich publicznych stron z 4 grudnia 2026 i mogły się od tego czasu zmienić; linki prowadzą do źródeł, a nie do zrzutów ekranu. Jeśli coś tu jest nieaktualne albo błędne, daj znać, a poprawię._

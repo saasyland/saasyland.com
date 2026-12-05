@@ -1,0 +1,170 @@
+---
+title: "¿Qué es un boilerplate SaaS (kit de inicio)? Qué incluye, cuánto cuesta y cuándo usar uno"
+description: "Un boilerplate SaaS, o kit de inicio, es el código fuente de una aplicación web que funciona, con el inicio de sesión, la facturación, el correo y un área de administración ya construidos. Qué incluye, cuánto cuesta y cuándo es mejor construirlo tú mismo."
+metaTitle: "¿Qué es un boilerplate SaaS o kit de inicio?"
+metaDescription: "Un boilerplate SaaS o kit de inicio es el código de una aplicación con inicio de sesión, facturación, correo y administración. Qué incluye y cuánto cuesta."
+excerpt: "Un boilerplate SaaS es la parte de un producto de suscripción que necesita todo producto de suscripción: el inicio de sesión, la facturación, el correo, un área de administración y las pruebas que lo mantienen todo unido, escrita una sola vez para que puedas empezar por la parte que es tuya. Aquí verás qué contiene, cuánto cuesta en 2026, los tipos que encontrarás y cuándo te conviene más prescindir de uno."
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/what-is-a-saas-starter-kit.webp
+imageAlt: "Dos filas de cuadrados grises y una fila de cuatro cuadrados blancos apiladas como base, con un cuadrado cian enmarcado apoyado encima."
+tags:
+  - boilerplate
+  - saas
+  - stack
+faq:
+  - question: ¿Qué es un boilerplate SaaS?
+    answer: >-
+      Un boilerplate SaaS, también llamado kit de inicio SaaS, es el código fuente de una aplicación
+      web que funciona y que ya hace lo que necesita casi cualquier producto de suscripción: inicio de
+      sesión, facturación, correo transaccional y un área de administración, normalmente con pruebas
+      y una configuración de despliegue. Lo copias o lo generas una vez, esa copia es tuya y
+      construyes tu propio producto encima.
+  - question: ¿Un boilerplate SaaS es lo mismo que un kit de inicio?
+    answer: >-
+      En la práctica, sí. Los proveedores llaman boilerplate, kit de inicio, starter o plantilla al
+      mismo tipo de producto. Plantilla a veces se reserva para algo más pequeño, como una página de
+      aterrizaje o un proyecto que conecta un framework con una base de datos y ahí se detiene.
+  - question: ¿Cuánto cuesta un boilerplate SaaS?
+    answer: >-
+      Desde nada, en el caso de los kits de código abierto con licencia MIT, hasta unos 1.500 dólares
+      estadounidenses por una licencia de agencia. El 5 de diciembre de 2026, los kits de pago que
+      comparamos costaban entre 99 y 1.499 dólares estadounidenses, casi siempre en un único pago;
+      unos pocos productos de Rails, Django y Laravel cobran cada año o por cada año adicional de
+      actualizaciones.
+  - question: ¿Qué incluye un boilerplate SaaS?
+    answer: >-
+      Normalmente, inicio de sesión con verificación del correo, restablecimiento de contraseña y
+      cuentas sociales; facturación de suscripciones con sus webhooks; correo transaccional; un área
+      de administración; una página de aterrizaje, y pruebas y configuración para un host. Los kits
+      para clientes empresariales añaden organizaciones con miembros y roles. Algunos añaden
+      traducciones, un blog, documentación o una aplicación móvil.
+  - question: ¿Debería construir mi propio boilerplate SaaS?
+    answer: >-
+      Constrúyelo tú si aprender esas piezas es precisamente el objetivo, si tu producto es tan
+      inusual que las suposiciones de un kit chocarían contigo, o si ya tienes una plantilla de
+      productos anteriores. Si no, un kit en tu propio framework suele ahorrar semanas de trabajo de
+      un desarrollador sénior.
+  - question: ¿El código de un kit de inicio es mío?
+    answer: >-
+      Tu copia es tuya y puedes cambiarla, pero la licencia decide qué más puedes hacer: cuántos
+      desarrolladores o dispositivos cubre, si puedes hacer proyectos para clientes y si puedes
+      publicar el código. Los kits de código abierto con licencia MIT te permiten hacer casi
+      cualquier cosa.
+  - question: ¿SaaSy Land es un boilerplate SaaS?
+    answer: >-
+      Es un generador: su CLI escribe un proyecto de TanStack Start a partir de las opciones que
+      eliges, con inicio de sesión, facturación con Polar o Stripe, correo, una consola de
+      administración y pruebas, como código estándar que es tuyo. Hoy es de un solo inquilino, sin
+      organizaciones, y cuesta {corePrice}, {completePrice} o {agencyPrice}, en un único pago.
+---
+
+Un boilerplate SaaS, también llamado kit de inicio SaaS, es el código fuente de una aplicación web que funciona y que ya hace lo que necesita casi cualquier producto de suscripción: inicio de sesión, facturación, correo transaccional y un área de administración, normalmente con pruebas y una configuración de despliegue. Lo compras, lo descargas o lo generas una vez, esa copia es tuya y sobre ella escribes tu propio producto.
+
+_Última comprobación: 5 de diciembre de 2026. Vendo un boilerplate SaaS, SaaSy Land, así que esta guía dice dónde encaja y dónde no. Los precios de otros kits salen de [nuestra comparación de catorce kits](/blog/best-saas-boilerplates-and-starter-kits), consultados ese día en sus propias páginas. Cada cifra sobre SaaSy Land se imprime desde su código._
+
+## Para qué sirve un boilerplate SaaS
+
+Todo producto de suscripción, haga lo que haga, tiene que permitir que la gente se registre, confirme su correo, restablezca una contraseña olvidada e inicie sesión con Google o GitHub. Tiene que cobrar un pago, mantener la suscripción sincronizada con el proveedor de pagos mediante webhooks, enviar un recibo, dejar que el cliente cancele y permitirte buscar a un cliente cuando te escribe. Nada de eso es por lo que te pagan los clientes, y todo tiene que funcionar antes de que puedan pagarte.
+
+Un kit de inicio es esa parte común, escrita una vez y probada. Empiezas el primer día con un producto que ya tiene cuentas y una página de pago, y dedicas tu tiempo a la parte que es tuya.
+
+## Qué incluye un kit de inicio
+
+Los detalles cambian, pero la mayoría de los kits cubren las mismas capas:
+
+| Capa              | Lo que suele incluir                                                                                          | Por qué lleva más tiempo de lo que parece                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Inicio de sesión  | Correo y contraseña, verificación, restablecimiento de contraseña, cuentas sociales y, a menudo, dos factores | Cada flujo necesita sus correos, sus estados de error y sus límites de frecuencia         |
+| Facturación       | Pago, suscripciones, un portal de clientes y webhooks que actualizan tu base de datos                         | Los webhooks llegan dos veces o fuera de orden, y las renovaciones fallan                 |
+| Correo            | Correos transaccionales como la verificación, el restablecimiento y los recibos                               | Plantillas que se vean bien en todos los clientes de correo, y un proveedor que las envíe |
+| Administración    | Una lista de usuarios y sus suscripciones, a menudo con bloqueos o suplantación                               | Comprobaciones de permisos en el servidor para cada acción                                |
+| Marketing         | Una página de aterrizaje, precios y, a veces, un blog y documentación                                         | Títulos, descripciones y un mapa del sitio que los buscadores puedan usar                 |
+| Pruebas y entrega | Pruebas unitarias y de navegador, un workflow de CI y configuración para un host                              | Pruebas que cubran los caminos anteriores, y un despliegue que funcione a la primera      |
+
+**Las organizaciones** marcan la frontera entre los kits para particulares y los kits para empresas. Un producto que se vende a empresas necesita miembros, invitaciones, roles dentro de cada organización y que cada consulta se limite a la organización actual. MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro y Bullet Train las incluyen; muchos kits más pequeños, no.
+
+**Lo que suele faltar:** traducciones, un área de administración que vaya más allá de una lista de usuarios, pruebas que cubran la facturación y una forma documentada de recibir actualizaciones cuando ya has cambiado el código. Comprueba cada una de estas cosas antes de comprar.
+
+## Los tipos de kit de inicio
+
+| Tipo                          | Qué obtienes                                                                                              | Ejemplos, diciembre de 2026                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Boilerplate de pago           | El esqueleto completo de un producto, desde un repositorio privado o como descarga                        | ShipFast, MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro  |
+| Plantilla de código abierto   | Un repositorio público que copias con licencia MIT                                                        | Open SaaS, Bullet Train, Wave, el Next.js SaaS Starter        |
+| Generador de proyectos        | Un comando que escribe un stack conectado y se detiene: framework, base de datos y quizá inicio de sesión | Better-T-Stack, el comando de creación de tu propio framework |
+| Generador de código           | Un comando que escribe un proyecto completo a partir de las opciones que eliges                           | SaaSy Land                                                    |
+| Complemento para un framework | Una sola capa, como la facturación, para un framework que ya usas                                         | Laravel Spark                                                 |
+
+La diferencia entre un boilerplate y un generador importa más adelante, no el primer día. Un boilerplate da a todos el mismo código, y tú borras lo que no necesitas. Un generador escribe solo las opciones que elegiste, así que un proyecto sin facturación no tiene código de facturación que quitar. Nuestra [comparación de Better-T-Stack y un kit de pago](/blog/better-t-stack-vs-saas-starter-kit) muestra lo que un generador de proyectos te deja por escribir.
+
+Un kit de inicio tampoco es un servicio alojado. Clerk, que guarda tus usuarios, o Stripe y Polar, que cobran tus pagos, son servicios a los que llamas; un kit de inicio es código que los llama por ti. Muchos kits usan uno o varios de esos servicios, y nuestros artículos sobre [inicio de sesión](/blog/better-auth-vs-clerk-vs-authjs) y [pagos](/blog/polar-vs-stripe-vs-lemon-squeezy) comparan las opciones que hay detrás.
+
+## Cuánto cuesta un boilerplate SaaS
+
+El 5 de diciembre de 2026, entre los [catorce kits que comparamos](/blog/best-saas-boilerplates-and-starter-kits):
+
+- **Gratis:** siete de ellos, los kits de código abierto con licencia MIT y una edición gratuita de SaaS Pegasus.
+- **Pago único:** la mayoría de los kits de pago de JavaScript, desde 139 $ por TanStarter con su precio rebajado hasta 1.499 $ por el plan Agency de supastarter. A precio de catálogo, una licencia para un desarrollador costaba entre 199 $ y 349 $ en cada uno de ellos.
+- **Anual:** Jumpstart Pro, a 249 $ o 749 $ al año. Laravel Spark y SaaS Pegasus incluyen un año de actualizaciones y cobran de nuevo por los siguientes.
+
+El precio es solo la mitad. Las licencias cuentan cosas distintas, desarrolladores, proyectos, sitios o dispositivos, y algunas solo permiten trabajar para clientes en un plan superior, así que dos kits con el mismo precio pueden costarle a un equipo cantidades muy distintas. Lee la licencia antes que el precio.
+
+## ¿Construirlo tú o comprar un kit?
+
+**Construir tú mismo la parte común** cuesta más tiempo que dinero. Nuestra propia estimación desglosada para un stack por defecto, con inicio de sesión, facturación, correo, administración, traducciones, documentación y pruebas, va de <RepositoryFact name="headStartLowHours" /> a <RepositoryFact name="headStartHighHours" unit="hour" /> de trabajo sénior, y [la comparación con un generador de proyectos gratuito](/blog/better-t-stack-vs-saas-starter-kit) recoge cada partida para que puedas ponerle tus propias cifras. Otras estimaciones difieren, pero ninguna cabe en un fin de semana.
+
+Constrúyelo tú cuando:
+
+- aprender cómo funcionan el inicio de sesión, la facturación y los webhooks es precisamente el objetivo;
+- tu producto es tan inusual que las suposiciones de un kit chocarían contigo, como un producto sin cuentas o con una facturación que ningún proveedor admite;
+- ya lo has construido antes y tienes tu propia plantilla.
+
+Compra o genera un kit cuando:
+
+- existe uno en el framework que ya usas;
+- de lo contrario escribirías el mismo inicio de sesión, la misma facturación y la misma administración que incluye;
+- puedes leer su código, o una parte suficiente, antes de pagar.
+
+No elijas un kit en un framework que no conoces para ahorrar tiempo. Pagas dos veces: una para aprender el framework y otra para deshacer decisiones que no podías juzgar cuando lo compraste.
+
+## Cómo elegir uno
+
+La mayoría de los kits se parecen en su página de ventas. Las diferencias aparecen en el código: si sus pruebas se ejecutan, si los permisos se comprueban en el servidor, si sus webhooks de facturación aguantan una entrega repetida, cómo llegan las actualizaciones a un proyecto que has cambiado y qué cuenta la licencia. Nuestra [lista de comprobaciones antes de comprar](/blog/how-to-choose-a-saas-boilerplate) tiene catorce comprobaciones con una prueba de cinco minutos para cada una, y [la comparación entre stacks](/blog/best-saas-boilerplates-and-starter-kits) pone catorce kits uno al lado del otro.
+
+## Dónde encaja SaaSy Land
+
+SaaSy Land es un generador. Su CLI escribe un proyecto de TanStack Start a partir de las opciones que eliges en el [configurador](/#cli): Cloudflare Workers o tu propio servidor, Drizzle o Prisma, Better Auth o ningún inicio de sesión, Polar, Stripe o ninguna facturación, Resend o Plunk, con una consola de administración, sus pruebas y un workflow de CI, como código estándar que es tuyo. Hoy es de un solo inquilino, sin organizaciones, y todavía no genera ningún otro framework; la [documentación de la CLI](/docs/cli) recoge lo que ya funciona. Core cuesta <TierPrice tier="core" />, en un único pago.
+
+Si este mes necesitas organizaciones u otro framework, uno de los kits de [la comparación](/blog/best-saas-boilerplates-and-starter-kits) que ya los incluya es mejor punto de partida.
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="Mejores boilerplates y kits de inicio SaaS en 2026" href="/blog/best-saas-boilerplates-and-starter-kits">
+  Catorce kits de Next.js, TanStack Start, SvelteKit, Laravel, Django y Rails en una sola tabla.
+</Card>
+
+<Card title="Cómo elegir un boilerplate SaaS" href="/blog/how-to-choose-a-saas-boilerplate">
+  Catorce comprobaciones antes de pagar, con una tabla de puntuación para copiar.
+</Card>
+
+<Card title="Better-T-Stack vs un kit de inicio SaaS de pago" href="/blog/better-t-stack-vs-saas-starter-kit">
+  Lo que escribe un generador de proyectos gratuito, y una lista desglosada de lo que deja en tus manos.
+</Card>
+
+</Cards>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+- Kits, precios y licencias: nuestra [comparación de catorce boilerplates SaaS](/blog/best-saas-boilerplates-and-starter-kits), con todas las fuentes enlazadas allí, consultadas el 5 de diciembre de 2026
+- La estimación de horas: la tabla desglosada de nuestra [comparación de Better-T-Stack y un kit de pago](/blog/better-t-stack-vs-saas-starter-kit)
+- SaaSy Land: la [documentación de la CLI](/docs/cli), el [configurador](/#cli) y la [hoja de ruta](/docs/project/roadmap)
+
+_Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

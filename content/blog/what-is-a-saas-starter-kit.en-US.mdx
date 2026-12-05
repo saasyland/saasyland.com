@@ -1,0 +1,165 @@
+---
+title: "What Is a SaaS Starter Kit (Boilerplate)? What It Includes, What It Costs and When to Use One"
+description: "A SaaS starter kit, or boilerplate, is the source code of a working web app with sign-in, billing, email and an admin area already built. What one includes, what it costs, and when building it yourself is the better choice."
+metaTitle: "What Is a SaaS Starter Kit or Boilerplate?"
+metaDescription: "A SaaS starter kit, or boilerplate, is the code of a working app with sign-in, billing, email and admin built in. What it includes, costs and replaces."
+excerpt: "A SaaS starter kit is the part of a subscription product that every subscription product needs: sign-in, billing, email, an admin area and the tests that hold them together, written once so you can start on the part that is yours. Here is what one contains, what it costs in 2026, the kinds you will find, and when you are better off without one."
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/what-is-a-saas-starter-kit.webp
+imageAlt: "Two rows of grey squares and a row of four white squares stacked as a base, with one framed cyan square resting above them."
+tags:
+  - boilerplate
+  - saas
+  - stack
+faq:
+  - question: What is a SaaS starter kit?
+    answer: >-
+      A SaaS starter kit, also called a SaaS boilerplate, is the source code of a working web
+      application that already does what almost every subscription product needs: sign-in, billing,
+      transactional email and an admin area, usually with tests and a deploy setup. You copy or
+      generate it once, own that copy, and build your own product on top of it.
+  - question: Is a SaaS boilerplate the same as a starter kit?
+    answer: >-
+      In practice, yes. Vendors use boilerplate, starter kit, starter and template for the same kind
+      of product. Template is sometimes kept for something smaller, such as a landing page or a
+      project that wires a framework to a database and stops there.
+  - question: How much does a SaaS starter kit cost?
+    answer: >-
+      From nothing, for open-source kits under the MIT licence, to about 1,500 US dollars for an
+      agency licence. On 5 December 2026, the paid kits we compared charged from 99 to 1,499 US
+      dollars, mostly once; a few Rails, Django and Laravel products charge every year or for each
+      further year of updates.
+  - question: What does a SaaS starter kit include?
+    answer: >-
+      Usually sign-in with email verification, password reset and social accounts; subscription
+      billing with its webhooks; transactional email; an admin area; a landing page; and tests and
+      configuration for one host. Kits for business customers add organizations with members and
+      roles. Some add translations, a blog, documentation or a mobile app.
+  - question: Should I build my own SaaS boilerplate instead?
+    answer: >-
+      Build it yourself if learning those parts is the point, if your product is unusual enough that a
+      kit’s assumptions would fight you, or if you already have a template from earlier products.
+      Otherwise a kit in your own framework usually saves weeks of a senior developer’s time.
+  - question: Do I own the code of a starter kit?
+    answer: >-
+      You own your copy and may change it, but the licence decides what else you may do: how many
+      developers or machines it covers, whether you may build client projects, and whether you may
+      publish the code. Open-source kits under the MIT licence let you do almost anything.
+  - question: Is SaaSy Land a SaaS starter kit?
+    answer: >-
+      It is a generator: its CLI writes a TanStack Start project from the options you choose, with
+      sign-in, Polar or Stripe billing, email, an admin console and tests, as plain code you own. It
+      is single tenant today, with no organizations, and it costs {corePrice}, {completePrice} or
+      {agencyPrice}, once.
+---
+
+A SaaS starter kit, also called a SaaS boilerplate, is the source code of a working web application that already does what almost every subscription product needs: sign-in, billing, transactional email and an admin area, usually with tests and a deploy setup. You buy, download or generate it once, own that copy, and write your own product on top of it.
+
+_Last checked 5 December 2026. I sell a SaaS starter kit, SaaSy Land, so this guide says where it fits and where it does not. Prices of other kits come from [our comparison of fourteen kits](/blog/best-saas-boilerplates-and-starter-kits), read on their own pages that day. Every figure about SaaSy Land is printed from its code._
+
+## What a SaaS starter kit is for
+
+Every subscription product, whatever it does, has to let people sign up, confirm their email, reset a forgotten password and sign in with Google or GitHub. It has to take a payment, keep the subscription in step with the payment provider through webhooks, send a receipt, let the customer cancel, and let you look a customer up when they write to you. None of that is what customers pay you for, and all of it has to work before they can.
+
+A starter kit is that shared part, written once and tested. You start on the first day with a product that has accounts and a checkout, and spend your time on the part that is yours.
+
+## What a starter kit includes
+
+The details differ, but most kits cover the same layers:
+
+| Layer              | What it usually includes                                                            | Why it takes longer than it looks                                        |
+| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Sign-in            | Email and password, verification, password reset, social accounts, often two-factor | Every flow needs its emails, its error states and its rate limits        |
+| Billing            | Checkout, subscriptions, a customer portal, and webhooks that update your database  | Webhooks arrive twice or out of order, and renewals fail                 |
+| Email              | Transactional emails such as verification, reset and receipts                       | Templates that render in every mail client, and a provider to send them  |
+| Admin              | A list of users and their subscriptions, often with bans or impersonation           | Permission checks on the server for every action                         |
+| Marketing          | A landing page, pricing, sometimes a blog and documentation                         | Titles, descriptions and a sitemap that search engines can use           |
+| Tests and delivery | Unit and browser tests, a CI workflow, configuration for a host                     | Tests that cover the paths above, and a deploy that works the first time |
+
+**Organizations** are the line between kits for individuals and kits for businesses. A product sold to companies needs members, invitations, roles inside each organization and every query limited to the current one. MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro and Bullet Train ship them; many smaller kits do not.
+
+**What is often missing:** translations, an admin area beyond a user list, tests that cover billing, and a documented way to take updates once you have changed the code. Check for each of them before you buy.
+
+## The kinds of starter kit
+
+| Kind                   | What you get                                                                      | Examples, December 2026                                      |
+| ---------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Paid boilerplate       | A full product skeleton, from a private repository or a download                  | ShipFast, MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro |
+| Open-source template   | A public repository you copy under the MIT licence                                | Open SaaS, Bullet Train, Wave, the Next.js SaaS Starter      |
+| Scaffolder             | A command that writes a wired stack and stops: framework, database, maybe sign-in | Better-T-Stack, your framework’s own create command          |
+| Generator              | A command that writes a full project from the options you choose                  | SaaSy Land                                                   |
+| Add-on for a framework | One layer, such as billing, for a framework you already use                       | Laravel Spark                                                |
+
+The difference between a boilerplate and a generator matters later rather than on the first day. A boilerplate gives everyone the same code, and you delete what you do not need. A generator writes only the options you picked, so a project without billing has no billing code to remove. Our [comparison of Better-T-Stack and a paid kit](/blog/better-t-stack-vs-saas-starter-kit) shows what a scaffolder leaves for you to write.
+
+A starter kit is also not a hosted service. Clerk, which keeps your users, or Stripe and Polar, which take your payments, are services you call; a starter kit is code that calls them for you. Many kits use one or more such services, and our posts on [sign-in](/blog/better-auth-vs-clerk-vs-authjs) and [payments](/blog/polar-vs-stripe-vs-lemon-squeezy) compare the choices behind them.
+
+## What a SaaS starter kit costs
+
+On 5 December 2026, across the [fourteen kits we compared](/blog/best-saas-boilerplates-and-starter-kits):
+
+- **Free:** seven of them, the open-source kits under the MIT licence and a free edition of SaaS Pegasus.
+- **One-time:** most paid JavaScript kits, from $139 for TanStarter at its discounted price to $1,499 for supastarter’s Agency tier. At list price, a licence for one developer cost between $199 and $349 for each of them.
+- **Yearly:** Jumpstart Pro, at $249 or $749 a year. Laravel Spark and SaaS Pegasus include a year of updates and charge again for more.
+
+The price is only half of it. Licences count different things, developers, projects, sites or machines, and some allow client work only on a higher tier, so two kits at the same price can cost a team very different amounts. Read the licence before the price.
+
+## Build it yourself or buy a kit?
+
+**Building the shared part yourself** costs time more than money. Our own itemised estimate for one default stack, sign-in, billing, email, an admin, translations, documentation and tests, comes to <RepositoryFact name="headStartLowHours" /> to <RepositoryFact name="headStartHighHours" unit="hour" /> of senior work, and [the comparison with a free scaffolder](/blog/better-t-stack-vs-saas-starter-kit) lists every line so you can put your own numbers on it. Other estimates differ, but none is a weekend.
+
+Build it yourself when:
+
+- learning how sign-in, billing and webhooks work is the point;
+- your product is unusual enough that a kit’s assumptions would fight you, such as a product with no accounts or with billing that no provider supports;
+- you have built it before and have your own template.
+
+Buy or generate a kit when:
+
+- one exists in the framework you already use;
+- you would otherwise write the same sign-in, billing and admin that it ships;
+- you can read its code, or enough of it, before you pay.
+
+Do not choose a kit in a framework you do not know to save time. You pay twice: once to learn the framework, and once to undo decisions you could not judge when you bought it.
+
+## How to choose one
+
+Most kits look alike on their sales page. The differences show up in the code: whether its tests run, whether permissions are checked on the server, whether its billing webhooks survive a repeated delivery, how updates reach a project you have changed, and what the licence counts. Our [buyer’s checklist](/blog/how-to-choose-a-saas-boilerplate) has fourteen checks with a five-minute test for each, and [the comparison across stacks](/blog/best-saas-boilerplates-and-starter-kits) puts fourteen kits side by side.
+
+## Where SaaSy Land fits
+
+SaaSy Land is a generator. Its CLI writes a TanStack Start project from the options you pick in the [configurator](/#cli): Cloudflare Workers or your own server, Drizzle or Prisma, Better Auth or no sign-in, Polar, Stripe or no billing, Resend or Plunk, with an admin console, its tests and a CI workflow, as plain code you own. It is single tenant today, with no organizations, and it generates no other framework yet; the [CLI documentation](/docs/cli) lists what works now. Core costs <TierPrice tier="core" />, once.
+
+If you need organizations or another framework this month, one of the kits in [the comparison](/blog/best-saas-boilerplates-and-starter-kits) that ships them is the better start.
+
+## Related reading
+
+<Cards>
+
+<Card title="Best SaaS boilerplates and starter kits in 2026" href="/blog/best-saas-boilerplates-and-starter-kits">
+  Fourteen kits across Next.js, TanStack Start, SvelteKit, Laravel, Django and Rails in one table.
+</Card>
+
+<Card title="How to choose a SaaS boilerplate" href="/blog/how-to-choose-a-saas-boilerplate">
+  Fourteen checks to run before you pay, with a scorecard to copy.
+</Card>
+
+<Card title="Better-T-Stack vs a paid SaaS starter kit" href="/blog/better-t-stack-vs-saas-starter-kit">
+  What a free scaffolder writes, and an itemised list of what it leaves to you.
+</Card>
+
+</Cards>
+
+## Frequently asked questions
+
+<PostFaq entries={frontmatter.faq} />
+
+### Sources
+
+- Kits, prices and licences: our [comparison of fourteen SaaS boilerplates](/blog/best-saas-boilerplates-and-starter-kits), with every source linked there, read on 5 December 2026
+- The hours estimate: the itemised table in our [comparison of Better-T-Stack and a paid kit](/blog/better-t-stack-vs-saas-starter-kit)
+- SaaSy Land: the [CLI documentation](/docs/cli), the [configurator](/#cli) and the [roadmap](/docs/project/roadmap)
+
+_Written by Piotr J. Borowiecki, who builds SaaSy Land. If anything here is out of date or wrong, tell me and I will correct it._

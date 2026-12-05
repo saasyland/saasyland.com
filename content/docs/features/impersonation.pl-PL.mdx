@@ -34,7 +34,7 @@ Obie mutacje najpierw czekają na `settleQueries` (`src/lib/settle-queries.ts`),
 - Karta sesji w profilu użytkownika je pokazuje, więc administrator może unieważnić sesję logowania jako użytkownik, którą inny administrator zostawił otwartą.
 - Guardy tras usuwają dane poprzedniego użytkownika z pamięci podręcznej zapytań, gdy zmienia się użytkownik sesji, więc każda nawigacja po rozpoczęciu lub zakończeniu ładuje dane właściwego użytkownika.
 
-Nie ma dziennika audytu logowania jako użytkownik.
+Rozpoczęcie i zakończenie logowania jako użytkownik dodają po jednym wpisie do [dziennika audytu](/docs/features/users-admin#audit-log), a jako wykonawcę zapisują administratora, który zalogował się jako użytkownik – niezależnie od tego, czy zmianę wprowadziło menu, pasek, czy żądanie wysłane bezpośrednio do endpointów Better Auth. Sesja logowania jako użytkownik, która wygasa albo którą administrator unieważnia na karcie sesji, nie zapisuje zakończenia.
 
 ## Powiązane przewodniki
 

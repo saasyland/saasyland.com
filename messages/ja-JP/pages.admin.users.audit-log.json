@@ -1,0 +1,34 @@
+{
+  "title": "監査ログ",
+  "description": "誰がいつ、アカウントを利用停止・解除・削除し、ロールを変更し、代理ログインしたかを表示します。削除されたアカウントはIDで表示されます。",
+  "empty": "まだ記録はありません",
+  "emptyDescription": "利用停止、ロールの変更、代理ログイン、アカウントの削除は、行われるとすぐにここに表示されます。",
+  "search": "アカウント、ID、利用停止の理由で検索",
+  "table": {
+    "headers": {
+      "createdAt": "日時",
+      "action": "操作",
+      "actor": "実行者",
+      "target": "対象アカウント",
+      "details": "詳細",
+      "country": "国"
+    },
+    "deletedAccount": "削除済みアカウント",
+    "noCountry": "不明",
+    "none": "なし"
+  },
+  "actions": {
+    "ban": "利用停止",
+    "unban": "利用停止を解除",
+    "set-role": "ロールを変更",
+    "impersonate": "代理ログインを開始",
+    "stop-impersonating": "代理ログインを終了",
+    "delete": "アカウントを削除"
+  },
+  "details": {
+    "noReason": "理由の記載なし",
+    "permanent": "期限なし",
+    "until": "{value, date, date}まで",
+    "role": "新しいロール：{role}"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Journal d’audit",
+  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, et quand. Un compte supprimé apparaît sous son identifiant.",
+  "empty": "Rien n’a encore été enregistré",
+  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité et suppressions de compte apparaissent ici dès qu’ils ont lieu.",
+  "search": "Rechercher par compte, ID ou motif",
+  "table": {
+    "headers": {
+      "createdAt": "Date",
+      "action": "Action",
+      "actor": "Par",
+      "target": "Compte",
+      "details": "Détails",
+      "country": "Pays"
+    },
+    "deletedAccount": "Compte supprimé",
+    "noCountry": "Inconnu",
+    "none": "Aucun"
+  },
+  "actions": {
+    "ban": "Bloqué",
+    "unban": "Débloqué",
+    "set-role": "Rôle changé",
+    "impersonate": "Emprunt d’identité commencé",
+    "stop-impersonating": "Emprunt d’identité terminé",
+    "delete": "Compte supprimé"
+  },
+  "details": {
+    "noReason": "Aucun motif indiqué",
+    "permanent": "Sans date de fin",
+    "until": "Jusqu’au {value, date, date}",
+    "role": "Nouveau rôle : {role}"
+  }
+}

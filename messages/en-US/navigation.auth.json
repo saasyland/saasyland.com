@@ -17,7 +17,8 @@
     "account": "Your account"
   },
   "userTabs": {
-    "allUsers": "All users"
+    "allUsers": "All users",
+    "auditLog": "Audit log"
   },
   "command": {
     "viewSite": "Open the website"

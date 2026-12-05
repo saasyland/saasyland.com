@@ -58,6 +58,7 @@ import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as AdminUsersAllRouteImport } from './routes/admin.users.all'
+import { Route as AdminUsersAuditLogRouteImport } from './routes/admin.users.audit-log'
 import { Route as AdminUsersCustomersRouteImport } from './routes/admin.users.customers'
 import { Route as AdminUsersInvitationsRouteImport } from './routes/admin.users.invitations'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
@@ -320,6 +321,11 @@ const AdminUsersAllRoute = AdminUsersAllRouteImport.update({
   path: '/all',
   getParentRoute: () => AdminUsersRoute,
 } as any)
+const AdminUsersAuditLogRoute = AdminUsersAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AdminUsersRoute,
+} as any)
 const AdminUsersCustomersRoute = AdminUsersCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -463,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/all': typeof AdminUsersAllRoute
+  '/admin/users/audit-log': typeof AdminUsersAuditLogRoute
   '/admin/users/customers': typeof AdminUsersCustomersRoute
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -522,6 +529,7 @@ export interface FileRoutesByTo {
   '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/all': typeof AdminUsersAllRoute
+  '/admin/users/audit-log': typeof AdminUsersAuditLogRoute
   '/admin/users/customers': typeof AdminUsersCustomersRoute
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -591,6 +599,7 @@ export interface FileRoutesById {
   '/admin/orders/$orderId': typeof AdminOrdersOrderIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/all': typeof AdminUsersAllRoute
+  '/admin/users/audit-log': typeof AdminUsersAuditLogRoute
   '/admin/users/customers': typeof AdminUsersCustomersRoute
   '/admin/users/invitations': typeof AdminUsersInvitationsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/users/$userId'
     | '/admin/users/all'
+    | '/admin/users/audit-log'
     | '/admin/users/customers'
     | '/admin/users/invitations'
     | '/api/auth/$'
@@ -720,6 +730,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/users/$userId'
     | '/admin/users/all'
+    | '/admin/users/audit-log'
     | '/admin/users/customers'
     | '/admin/users/invitations'
     | '/api/auth/$'
@@ -788,6 +799,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/users/$userId'
     | '/admin/users/all'
+    | '/admin/users/audit-log'
     | '/admin/users/customers'
     | '/admin/users/invitations'
     | '/api/auth/$'
@@ -1172,6 +1184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersAllRouteImport
       parentRoute: typeof AdminUsersRoute
     }
+    '/admin/users/audit-log': {
+      id: '/admin/users/audit-log'
+      path: '/audit-log'
+      fullPath: '/admin/users/audit-log'
+      preLoaderRoute: typeof AdminUsersAuditLogRouteImport
+      parentRoute: typeof AdminUsersRoute
+    }
     '/admin/users/customers': {
       id: '/admin/users/customers'
       path: '/customers'
@@ -1430,6 +1449,7 @@ const AdminNewsletterRouteWithChildren = AdminNewsletterRoute._addFileChildren(
 interface AdminUsersRouteChildren {
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminUsersAllRoute: typeof AdminUsersAllRoute
+  AdminUsersAuditLogRoute: typeof AdminUsersAuditLogRoute
   AdminUsersCustomersRoute: typeof AdminUsersCustomersRoute
   AdminUsersInvitationsRoute: typeof AdminUsersInvitationsRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
@@ -1438,6 +1458,7 @@ interface AdminUsersRouteChildren {
 const AdminUsersRouteChildren: AdminUsersRouteChildren = {
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminUsersAllRoute: AdminUsersAllRoute,
+  AdminUsersAuditLogRoute: AdminUsersAuditLogRoute,
   AdminUsersCustomersRoute: AdminUsersCustomersRoute,
   AdminUsersInvitationsRoute: AdminUsersInvitationsRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,

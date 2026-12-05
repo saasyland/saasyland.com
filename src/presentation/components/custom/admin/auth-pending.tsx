@@ -3,6 +3,7 @@ import type { JSX } from "react"
 import {
   ADMIN_DASHBOARD_PREVIEW_PAGINATION,
   ADMIN_USER_DETAILS,
+  AUDIT_LOG_COLUMN_SIZES,
   DASHBOARD_COLUMN_SIZES,
   INVITATION_COLUMN_SIZES,
   USER_COLUMN_SIZES,
@@ -160,5 +161,30 @@ export const AdminUsersInvitationsPending = (): JSX.Element => (
       </div>
     </div>
     <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={INVITATION_PENDING_COLUMNS} isSelectable />
+  </div>
+)
+
+const AccountPending = (): JSX.Element => (
+  <div className="flex flex-col">
+    <Skeleton className="h-lh w-28 scale-y-70 text-sm" />
+    <Skeleton className="h-lh w-40 scale-y-70 text-spec" />
+  </div>
+)
+
+const AUDIT_LOG_PENDING_COLUMNS = [
+  { cell: <Skeleton className="h-lh w-36 scale-y-70 text-sm" />, id: "createdAt", width: AUDIT_LOG_COLUMN_SIZES.createdAt },
+  { cell: <Skeleton className="h-5.5 w-24 rounded-md" />, id: "action", width: AUDIT_LOG_COLUMN_SIZES.action },
+  { cell: <AccountPending />, id: "actor", width: AUDIT_LOG_COLUMN_SIZES.account },
+  { cell: <AccountPending />, id: "target", width: AUDIT_LOG_COLUMN_SIZES.account },
+  { cell: <Skeleton className="h-lh w-32 scale-y-70 text-sm" />, id: "details", width: AUDIT_LOG_COLUMN_SIZES.details },
+] as const
+
+export const AdminUsersAuditLogPending = (): JSX.Element => (
+  <div aria-busy="true" className="flex min-h-0 w-full flex-1 flex-col gap-4">
+    <div>
+      <Skeleton className="h-lh w-32 scale-y-70 text-title" />
+      <Skeleton className="mt-0.5 h-lh w-96 max-w-full scale-y-70 text-body-sm" />
+    </div>
+    <DataGridPending columns={AUDIT_LOG_PENDING_COLUMNS} isSelectable />
   </div>
 )

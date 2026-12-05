@@ -7,13 +7,14 @@ metaDescription: "User management under /admin/users: a users grid filtered on t
 
 ## Routes
 
-`src/routes/admin.users.tsx` is a layout whose link tabs are `USER_TABS` in `custom/admin/users/user-tabs.tsx`, in the order they are shown, which `UserTabs` renders. A tab names its path and the full key of its label, its page's route sets the skeleton that `AdminUsersPending` draws below the tabs, and its label also names the page in the breadcrumbs. **All users** belongs to the auth [feature](/docs/conventions/testing#tests-follow-the-features), **Customers** to the payments feature (see [Orders and customers](/docs/features/orders#customers)) and **Invitations** to the team feature, and each is labelled in its feature's `navigation.<feature>.json`, so a site built without one of those features has no tab for it. `/admin/users` redirects to `/admin/users/all`. Every tab takes its page title from `pages.admin.users`.
+`src/routes/admin.users.tsx` is a layout whose link tabs are `USER_TABS` in `custom/admin/users/user-tabs.tsx`, in the order they are shown, which `UserTabs` renders. A tab names its path and the full key of its label, its page's route sets the skeleton that `AdminUsersPending` draws below the tabs, and its label also names the page in the breadcrumbs. **All users** and **Audit log** belong to the auth [feature](/docs/conventions/testing#tests-follow-the-features), **Customers** to the payments feature (see [Orders and customers](/docs/features/orders#customers)) and **Invitations** to the team feature, and each is labelled in its feature's `navigation.<feature>.json`, so a site built without one of those features has no tab for it. `/admin/users` redirects to `/admin/users/all`. Every tab takes its page title from `pages.admin.users`.
 
 | Route                      | Content                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------- |
 | `/admin/users/all`         | Every account in the data grid, searched and filtered on the server              |
 | `/admin/users/customers`   | Every Polar customer with their account, orders and what they paid after refunds |
 | `/admin/users/invitations` | The open invitations, with **Invite user**, **Resend** and **Revoke**            |
+| `/admin/users/audit-log`   | Who banned, unbanned, impersonated or deleted an account, or changed its role    |
 | `/admin/users/$userId`     | A user's profile: account details, sessions and the cards other features add     |
 
 ## All users
@@ -71,7 +72,7 @@ The header shows the user's name and email and the same actions menu as the tabl
 - Deleting the user whose profile is open returns to `/admin/users/all`.
 - Every success invalidates `USER_QUERY_KEYS.ALL`, or `SESSION_QUERY_KEYS.USER` for sessions, and shows a toast; errors, a missing permission among them, go through `useErrorMessage`. A ban also invalidates `SESSION_QUERY_KEYS.USER`, because it ends the user's sessions. The menu button shows that it is busy, and takes no press, while one of its actions runs.
 
-Each server function checks its own permission with `authorized(...)` from `auth.middleware.ts`. The `user` and `session` statements are Better Auth's `defaultStatements`, and the `admin` role holds Better Auth's `adminAc`, so `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` adds `admin` and `settings` for the console itself; its other statements, `category`, `course`, `order`, `product` and `video`, guard the other screens. The `/admin` guard admits only roles that hold `admin: ["access"]`.
+Each server function checks its own permission with `authorized(...)` from `auth.middleware.ts`. The `user` and `session` statements are Better Auth's `defaultStatements`, and the `admin` role holds Better Auth's `adminAc`, so `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` adds `admin` and `settings` for the console itself and `auditLog` for the [audit log](#audit-log); its other statements, `category`, `course`, `order`, `product` and `video`, guard the other screens. The `/admin` guard admits only roles that hold `admin: ["access"]`.
 
 ## Invitations
 
@@ -100,6 +101,22 @@ The link opens `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvi
 - **Expired, revoked, accepted or unknown:** what happened and a way to sign in.
 
 Each acceptance marks the invitation accepted only while it is open and its link has not expired, so one link opens one account. The roles themselves are `admin` and `customer`, set later per user with **Change role**.
+
+## Audit log
+
+Every ban, unban, role change, start and end of an impersonation and account deletion adds a row to the D1 `audit_log` table (`src/modules/audit-log`). `auditLogPlugin` (`audit-log.plugin.ts`), listed in `plugins` in `auth.server.ts`, records it in an after hook of the Better Auth endpoint that made the change, so the actions menu and a request sent straight to `/api/auth` are recorded alike:
+
+| Action                | Endpoints                                                                            | Recorded as the actor               |
+| --------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
+| Ban, unban            | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` with `banned`           | The signed-in admin                 |
+| Role change           | `/admin/set-role`, `/admin/update-user` with `role`                                  | The signed-in admin                 |
+| Impersonation started | `/admin/impersonate-user`                                                            | The signed-in admin                 |
+| Impersonation ended   | `/admin/stop-impersonating`                                                          | The admin named by `impersonatedBy` |
+| Account deleted       | `/admin/remove-user`, `/delete-user` with the emailed token, `/delete-user/callback` | The admin, or the account's owner   |
+
+An endpoint that refuses the request records nothing, and so does `/delete-user` when it only emails the confirmation link. A row holds the action (`AUDIT_LOG_ACTION` in `audit-log.constants.ts`), the IDs of the account that acted and of the account it concerned, the reason and the end of a ban, the new role, the time and the request's country from `cf-ipcountry`. It keeps IDs rather than names or email addresses, and no IP address or browser, so an entry outlives the accounts it names without holding more about them; `recordAuditEvent` (`use-cases/record-audit-event.ts`) writes it. A ban that expires lifts itself at the next sign-in and records no unban, and an impersonation session that expires or is revoked records no end.
+
+The **Audit log** tab lists the entries newest first with `getAuditLog` (`auditLog: ["read"]`) in the `DataGrid` with `useAuditLogColumns` (`audit-log-columns.tsx`), which searches the accounts' names, email addresses and IDs and the ban reason, and filters by time, action, actor and account on the server. An account that still exists links to its profile; a deleted one shows **Deleted account** and its ID. The country column is hidden until the admin shows it.
 
 ## Related guides
 

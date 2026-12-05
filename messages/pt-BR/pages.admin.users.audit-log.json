@@ -1,0 +1,34 @@
+{
+  "title": "Registro de auditoria",
+  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função ou acessou como esse usuário, e quando. Uma conta excluída aparece pelo seu ID.",
+  "empty": "Nada registrado ainda",
+  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário e exclusões de conta aparecem aqui assim que acontecem.",
+  "search": "Buscar por conta, ID ou motivo do bloqueio",
+  "table": {
+    "headers": {
+      "createdAt": "Data",
+      "action": "Ação",
+      "actor": "Por",
+      "target": "Conta",
+      "details": "Detalhes",
+      "country": "País"
+    },
+    "deletedAccount": "Conta excluída",
+    "noCountry": "Desconhecido",
+    "none": "Nenhum"
+  },
+  "actions": {
+    "ban": "Bloqueado",
+    "unban": "Desbloqueado",
+    "set-role": "Função alterada",
+    "impersonate": "Acesso como usuário iniciado",
+    "stop-impersonating": "Acesso como usuário encerrado",
+    "delete": "Conta excluída"
+  },
+  "details": {
+    "noReason": "Nenhum motivo informado",
+    "permanent": "Sem data de término",
+    "until": "Até {value, date, date}",
+    "role": "Nova função: {role}"
+  }
+}

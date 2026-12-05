@@ -16,6 +16,7 @@ describe("the website's access control", () => {
           "user",
           "session",
           "admin",
+          "auditLog",
           "category",
           "course",
           "order",
@@ -27,6 +28,9 @@ describe("the website's access control", () => {
           "admin": {
             "admin": [
               "access",
+            ],
+            "auditLog": [
+              "read",
             ],
             "category": [
               "create",
@@ -83,6 +87,9 @@ describe("the website's access control", () => {
         "statements": {
           "admin": [
             "access",
+          ],
+          "auditLog": [
+            "read",
           ],
           "category": [
             "create",
@@ -146,6 +153,7 @@ describe("the order of the website's access control", () => {
       ["user", [...defaultStatements.user]],
       ["session", [...defaultStatements.session]],
       ["admin", ["access"]],
+      ["auditLog", ["read"]],
       ["category", ["create", "read", "update", "delete"]],
       ["course", ["create", "read", "update", "delete"]],
       ["order", ["read", "update", "refund"]],
@@ -155,6 +163,7 @@ describe("the order of the website's access control", () => {
     ])
     expect(Object.keys(ROLES[ROLE_CODES.ADMIN].statements)).toStrictEqual([
       "admin",
+      "auditLog",
       "category",
       "course",
       "order",

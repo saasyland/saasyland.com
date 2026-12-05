@@ -17,7 +17,8 @@
     "account": "マイアカウント"
   },
   "userTabs": {
-    "allUsers": "全ユーザー"
+    "allUsers": "全ユーザー",
+    "auditLog": "監査ログ"
   },
   "command": {
     "viewSite": "サイトを開く"

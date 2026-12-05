@@ -7,14 +7,15 @@ metaDescription: "Zarządzanie użytkownikami w /admin/users: siatka filtrowana 
 
 ## Trasy
 
-`src/routes/admin.users.tsx` to layout, którego zakładki-linki to `USER_TABS` w `custom/admin/users/user-tabs.tsx`, w kolejności wyświetlania; renderuje je `UserTabs`. Zakładka podaje swoją ścieżkę i pełny klucz swojej etykiety, trasa jej strony ustawia szkielet, który `AdminUsersPending` rysuje pod zakładkami, a jej etykieta nazywa też stronę w ścieżce nawigacyjnej. Zakładka **Wszyscy użytkownicy** należy do [funkcji](/docs/conventions/testing#tests-follow-the-features) uwierzytelniania, **Klienci** – do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders#customers)), a **Zaproszenia** – do funkcji zespołu. Każda ma etykietę w pliku `navigation.<feature>.json` swojej funkcji, więc witryna zbudowana bez którejś z tych funkcji nie ma jej zakładki. `/admin/users` przekierowuje do `/admin/users/all`. Każda zakładka bierze tytuł strony z `pages.admin.users`.
+`src/routes/admin.users.tsx` to layout, którego zakładki-linki to `USER_TABS` w `custom/admin/users/user-tabs.tsx`, w kolejności wyświetlania; renderuje je `UserTabs`. Zakładka podaje swoją ścieżkę i pełny klucz swojej etykiety, trasa jej strony ustawia szkielet, który `AdminUsersPending` rysuje pod zakładkami, a jej etykieta nazywa też stronę w ścieżce nawigacyjnej. Zakładki **Wszyscy użytkownicy** i **Dziennik audytu** należą do [funkcji](/docs/conventions/testing#tests-follow-the-features) uwierzytelniania, **Klienci** – do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders#customers)), a **Zaproszenia** – do funkcji zespołu. Każda ma etykietę w pliku `navigation.<feature>.json` swojej funkcji, więc witryna zbudowana bez którejś z tych funkcji nie ma jej zakładki. `/admin/users` przekierowuje do `/admin/users/all`. Każda zakładka bierze tytuł strony z `pages.admin.users`.
 
-| Trasa                      | Zawartość                                                                                      |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Wszystkie konta w siatce danych, z wyszukiwaniem i filtrami po stronie serwera                 |
-| `/admin/users/customers`   | Każdy klient z Polara wraz z kontem, zamówieniami i kwotą zapłaconą po zwrotach                |
-| `/admin/users/invitations` | Otwarte zaproszenia z przyciskami **Zaproś użytkownika**, **Wyślij ponownie** i **Unieważnij** |
-| `/admin/users/$userId`     | Profil użytkownika: dane konta, sesje i karty dodawane przez inne funkcje                      |
+| Trasa                      | Zawartość                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Wszystkie konta w siatce danych, z wyszukiwaniem i filtrami po stronie serwera                        |
+| `/admin/users/customers`   | Każdy klient z Polara wraz z kontem, zamówieniami i kwotą zapłaconą po zwrotach                       |
+| `/admin/users/invitations` | Otwarte zaproszenia z przyciskami **Zaproś użytkownika**, **Wyślij ponownie** i **Unieważnij**        |
+| `/admin/users/audit-log`   | Kto zablokował, odblokował lub usunął konto, zmienił jego rolę albo zalogował się jako ten użytkownik |
+| `/admin/users/$userId`     | Profil użytkownika: dane konta, sesje i karty dodawane przez inne funkcje                             |
 
 ## Wszyscy użytkownicy
 
@@ -71,7 +72,7 @@ Nagłówek pokazuje imię i nazwisko oraz e-mail użytkownika i to samo menu akc
 - Usunięcie użytkownika, którego profil jest otwarty, przenosi z powrotem do `/admin/users/all`.
 - Każda udana akcja unieważnia `USER_QUERY_KEYS.ALL`, a w przypadku sesji `SESSION_QUERY_KEYS.USER`, i wyświetla komunikat; błędy, w tym brak uprawnienia, przechodzą przez `useErrorMessage`. Blokada unieważnia też `SESSION_QUERY_KEYS.USER`, bo kończy sesje użytkownika. Dopóki trwa jedna z akcji, przycisk menu pokazuje, że jest zajęty, i nie reaguje na naciśnięcie.
 
-Każda funkcja serwerowa sprawdza własne uprawnienie przez `authorized(...)` z `auth.middleware.ts`. Uprawnienia `user` i `session` to `defaultStatements` z Better Auth, a rola `admin` otrzymuje `adminAc` z Better Auth, więc `APP_STATEMENTS` w `src/integrations/better-auth/auth.access.ts` dodaje dla samego panelu administracyjnego `admin` i `settings`; pozostałe uprawnienia, `category`, `course`, `order`, `product` i `video`, chronią pozostałe ekrany. Guard `/admin` wpuszcza tylko role, które mają `admin: ["access"]`.
+Każda funkcja serwerowa sprawdza własne uprawnienie przez `authorized(...)` z `auth.middleware.ts`. Uprawnienia `user` i `session` to `defaultStatements` z Better Auth, a rola `admin` otrzymuje `adminAc` z Better Auth, więc `APP_STATEMENTS` w `src/integrations/better-auth/auth.access.ts` dodaje dla samego panelu administracyjnego `admin` i `settings`, a dla [dziennika audytu](#audit-log) `auditLog`; pozostałe uprawnienia, `category`, `course`, `order`, `product` i `video`, chronią pozostałe ekrany. Guard `/admin` wpuszcza tylko role, które mają `admin: ["access"]`.
 
 ## Zaproszenia [#invitations]
 
@@ -100,6 +101,22 @@ Link otwiera `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvita
 - **Wygasłe, unieważnione, przyjęte lub nieznane:** informacja, co się stało, i możliwość zalogowania się.
 
 Każde przyjęcie oznacza zaproszenie jako przyjęte tylko wtedy, gdy jest ono otwarte, a jego link nie wygasł, więc jeden link otwiera jedno konto. Same role to `admin` i `customer`, które później nadaje się każdemu użytkownikowi przez **Zmień rolę**.
+
+## Dziennik audytu [#audit-log]
+
+Każda blokada i odblokowanie konta, zmiana roli, rozpoczęcie i zakończenie logowania jako użytkownik oraz usunięcie konta dodaje wiersz do tabeli D1 `audit_log` (`src/modules/audit-log`). Zapisuje go `auditLogPlugin` (`audit-log.plugin.ts`), wymieniony w `plugins` w `auth.server.ts`, w hooku uruchamianym po endpoincie Better Auth, który wprowadził zmianę, więc akcja z menu i żądanie wysłane bezpośrednio do `/api/auth` trafiają do dziennika tak samo:
+
+| Działanie                             | Endpointy                                                                         | Zapisany jako wykonawca                   |
+| ------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| Blokada, odblokowanie                 | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` z `banned`           | Zalogowany administrator                  |
+| Zmiana roli                           | `/admin/set-role`, `/admin/update-user` z `role`                                  | Zalogowany administrator                  |
+| Rozpoczęcie logowania jako użytkownik | `/admin/impersonate-user`                                                         | Zalogowany administrator                  |
+| Zakończenie logowania jako użytkownik | `/admin/stop-impersonating`                                                       | Administrator wskazany w `impersonatedBy` |
+| Usunięcie konta                       | `/admin/remove-user`, `/delete-user` z tokenem z e-maila, `/delete-user/callback` | Administrator albo właściciel konta       |
+
+Endpoint, który odrzuca żądanie, niczego nie zapisuje; to samo dotyczy `/delete-user`, gdy tylko wysyła e-mailem link potwierdzający. Wiersz zawiera działanie (`AUDIT_LOG_ACTION` w `audit-log.constants.ts`), identyfikatory konta, które wykonało działanie, i konta, którego ono dotyczy, powód i koniec blokady, nową rolę, czas oraz kraj żądania według `cf-ipcountry`. Przechowuje identyfikatory zamiast imion i nazwisk czy adresów e-mail i nie zapisuje adresu IP ani przeglądarki, więc wpis przetrwa konta, które wymienia, nie przechowując o nich nic więcej; zapisuje go `recordAuditEvent` (`use-cases/record-audit-event.ts`). Blokada, która wygasa, znika sama przy następnym logowaniu i nie zapisuje odblokowania, a sesja logowania jako użytkownik, która wygasa lub zostaje unieważniona, nie zapisuje zakończenia.
+
+Zakładka **Dziennik audytu** wyświetla wpisy od najnowszych przez `getAuditLog` (`auditLog: ["read"]`) w `DataGrid` z `useAuditLogColumns` (`audit-log-columns.tsx`). Wyszukiwanie obejmuje imiona i nazwiska, adresy e-mail i identyfikatory kont oraz powód blokady, a filtry według czasu, działania, wykonawcy i konta działają po stronie serwera. Konto, które nadal istnieje, prowadzi do swojego profilu; usunięte pokazuje **Usunięte konto** i swój identyfikator. Kolumna kraju jest ukryta, dopóki administrator jej nie pokaże.
 
 ## Powiązane przewodniki
 

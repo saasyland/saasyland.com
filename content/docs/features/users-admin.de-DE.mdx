@@ -7,14 +7,15 @@ metaDescription: "Benutzerverwaltung unter /admin/users: ein serverseitig gefilt
 
 ## Routen
 
-`src/routes/admin.users.tsx` ist ein Layout, dessen Link-Tabs `USER_TABS` in `custom/admin/users/user-tabs.tsx` sind, in der Reihenfolge, in der sie erscheinen, und `UserTabs` rendert sie. Ein Tab nennt seinen Pfad und den vollständigen Schlüssel seiner Beschriftung, die Route seiner Seite setzt das Skeleton, das `AdminUsersPending` unter den Tabs zeichnet, und seine Beschriftung benennt die Seite auch in den Breadcrumbs. **Alle Benutzer** gehört zum [Auth-Feature](/docs/conventions/testing#tests-follow-the-features), **Kunden** zum Zahlungs-Feature (siehe [Bestellungen und Kunden](/docs/features/orders#customers)) und **Einladungen** zum Team-Feature, und jeder Tab ist in der `navigation.<feature>.json` seines Features beschriftet, sodass eine Website, die ohne eines dieser Features gebaut ist, keinen Tab dafür hat. `/admin/users` leitet zu `/admin/users/all` weiter. Jeder Tab nimmt seinen Seitentitel aus `pages.admin.users`.
+`src/routes/admin.users.tsx` ist ein Layout, dessen Link-Tabs `USER_TABS` in `custom/admin/users/user-tabs.tsx` sind, in der Reihenfolge, in der sie erscheinen, und `UserTabs` rendert sie. Ein Tab nennt seinen Pfad und den vollständigen Schlüssel seiner Beschriftung, die Route seiner Seite setzt das Skeleton, das `AdminUsersPending` unter den Tabs zeichnet, und seine Beschriftung benennt die Seite auch in den Breadcrumbs. **Alle Benutzer** und **Audit-Log** gehören zum [Auth-Feature](/docs/conventions/testing#tests-follow-the-features), **Kunden** zum Zahlungs-Feature (siehe [Bestellungen und Kunden](/docs/features/orders#customers)) und **Einladungen** zum Team-Feature, und jeder Tab ist in der `navigation.<feature>.json` seines Features beschriftet, sodass eine Website, die ohne eines dieser Features gebaut ist, keinen Tab dafür hat. `/admin/users` leitet zu `/admin/users/all` weiter. Jeder Tab nimmt seinen Seitentitel aus `pages.admin.users`.
 
-| Route                      | Inhalt                                                                                       |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Jedes Konto im Datenraster, auf dem Server durchsucht und gefiltert                          |
-| `/admin/users/customers`   | Jeder Polar-Kunde mit Konto, Bestellungen und dem, was er nach Erstattungen bezahlt hat      |
-| `/admin/users/invitations` | Die offenen Einladungen, mit **Benutzer einladen**, **Erneut senden** und **Widerrufen**     |
-| `/admin/users/$userId`     | Profil eines Benutzers: Kontodaten, Sitzungen und die Karten, die andere Features hinzufügen |
+| Route                      | Inhalt                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Jedes Konto im Datenraster, auf dem Server durchsucht und gefiltert                                                     |
+| `/admin/users/customers`   | Jeder Polar-Kunde mit Konto, Bestellungen und dem, was er nach Erstattungen bezahlt hat                                 |
+| `/admin/users/invitations` | Die offenen Einladungen, mit **Benutzer einladen**, **Erneut senden** und **Widerrufen**                                |
+| `/admin/users/audit-log`   | Wer ein Konto gesperrt, freigeschaltet oder gelöscht, seine Rolle geändert oder sich als dieser Benutzer angemeldet hat |
+| `/admin/users/$userId`     | Profil eines Benutzers: Kontodaten, Sitzungen und die Karten, die andere Features hinzufügen                            |
 
 ## Alle Benutzer
 
@@ -71,7 +72,7 @@ Der Header zeigt Name und E-Mail-Adresse des Benutzers und dasselbe Aktionsmenü
 - Wer den Benutzer löscht, dessen Profil gerade geöffnet ist, kehrt zu `/admin/users/all` zurück.
 - Jeder Erfolg invalidiert `USER_QUERY_KEYS.ALL` bzw. bei Sitzungen `SESSION_QUERY_KEYS.USER` und zeigt einen Toast; Fehler, darunter eine fehlende Berechtigung, laufen über `useErrorMessage`. Eine Sperre invalidiert zusätzlich `SESSION_QUERY_KEYS.USER`, weil sie die Sitzungen des Nutzers beendet. Die Menüschaltfläche zeigt an, dass sie beschäftigt ist, und reagiert nicht auf Klicks, solange eine ihrer Aktionen läuft.
 
-Jede Serverfunktion prüft ihre eigene Berechtigung mit `authorized(...)` aus `auth.middleware.ts`. Die Statements `user` und `session` sind die `defaultStatements` von Better Auth, und die Rolle `admin` erhält `adminAc` von Better Auth, deshalb ergänzt `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` für die Konsole selbst `admin` und `settings`; seine übrigen Statements, `category`, `course`, `order`, `product` und `video`, schützen die anderen Ansichten. Der Guard von `/admin` lässt nur Rollen zu, die `admin: ["access"]` besitzen.
+Jede Serverfunktion prüft ihre eigene Berechtigung mit `authorized(...)` aus `auth.middleware.ts`. Die Statements `user` und `session` sind die `defaultStatements` von Better Auth, und die Rolle `admin` erhält `adminAc` von Better Auth, deshalb ergänzt `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` für die Konsole selbst `admin` und `settings` und für das [Audit-Log](#audit-log) `auditLog`; seine übrigen Statements, `category`, `course`, `order`, `product` und `video`, schützen die anderen Ansichten. Der Guard von `/admin` lässt nur Rollen zu, die `admin: ["access"]` besitzen.
 
 ## Einladungen [#invitations]
 
@@ -100,6 +101,22 @@ Der Link öffnet `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getIn
 - **Abgelaufen, widerrufen, angenommen oder unbekannt:** was passiert ist, und eine Möglichkeit zur Anmeldung.
 
 Jede Annahme markiert die Einladung nur dann als angenommen, wenn sie offen ist und ihr Link nicht abgelaufen ist, sodass ein Link genau ein Konto eröffnet. Die Rollen selbst sind `admin` und `customer`; sie werden später pro Benutzer mit **Rolle ändern** festgelegt.
+
+## Audit-Log [#audit-log]
+
+Jede Sperre und Entsperrung, jede Rollenänderung, Beginn und Ende jedes Identitätswechsels und jede Kontolöschung fügt der D1-Tabelle `audit_log` (`src/modules/audit-log`) eine Zeile hinzu. `auditLogPlugin` (`audit-log.plugin.ts`), das in `plugins` in `auth.server.ts` eingetragen ist, schreibt sie in einem After-Hook des Better-Auth-Endpunkts, der die Änderung vorgenommen hat. Eine Aktion aus dem Aktionsmenü wird deshalb genauso aufgezeichnet wie eine Anfrage, die direkt an `/api/auth` geht:
+
+| Aktion                     | Endpunkte                                                                                         | Als Urheber erfasst                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Sperren, Entsperren        | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` mit `banned`                         | Der angemeldete Admin                  |
+| Rollenänderung             | `/admin/set-role`, `/admin/update-user` mit `role`                                                | Der angemeldete Admin                  |
+| Identitätswechsel begonnen | `/admin/impersonate-user`                                                                         | Der angemeldete Admin                  |
+| Identitätswechsel beendet  | `/admin/stop-impersonating`                                                                       | Der in `impersonatedBy` genannte Admin |
+| Konto gelöscht             | `/admin/remove-user`, `/delete-user` mit dem per E-Mail gesendeten Token, `/delete-user/callback` | Der Admin oder der Inhaber des Kontos  |
+
+Ein Endpunkt, der die Anfrage ablehnt, zeichnet nichts auf, ebenso wenig `/delete-user`, solange es nur den Bestätigungslink per E-Mail verschickt. Eine Zeile enthält die Aktion (`AUDIT_LOG_ACTION` in `audit-log.constants.ts`), die IDs des handelnden und des betroffenen Kontos, Grund und Ende einer Sperre, die neue Rolle, den Zeitpunkt und das Land der Anfrage aus `cf-ipcountry`. Sie speichert IDs statt Namen oder E-Mail-Adressen und weder IP-Adresse noch Browser, sodass ein Eintrag die Konten, die er nennt, überdauert, ohne mehr über sie festzuhalten; `recordAuditEvent` (`use-cases/record-audit-event.ts`) schreibt ihn. Eine abgelaufene Sperre hebt sich bei der nächsten Anmeldung selbst auf, ohne eine Entsperrung aufzuzeichnen, und wenn die Sitzung eines Identitätswechsels abläuft oder widerrufen wird, wird kein Ende aufgezeichnet.
+
+Der Tab **Audit-Log** listet die Einträge mit `getAuditLog` (`auditLog: ["read"]`) im `DataGrid` mit `useAuditLogColumns` (`audit-log-columns.tsx`) auf, die neuesten zuerst. Die Suche findet Namen, E-Mail-Adressen und IDs der Konten sowie den Sperrgrund, und gefiltert wird auf dem Server nach Zeitpunkt, Aktion, Urheber und Konto. Ein Konto, das noch existiert, verlinkt auf sein Profil; ein gelöschtes zeigt **Gelöschtes Konto** und seine ID. Die Spalte Land bleibt ausgeblendet, bis der Admin sie einblendet.
 
 ## Verwandte Anleitungen
 

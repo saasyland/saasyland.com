@@ -43,7 +43,7 @@ Seiten-Guards schützen nur die Navigation, deshalb prüft jede geschützte Serv
 
 ## Rollen und Berechtigungen
 
-`auth.roles.ts` definiert zwei Rollen: `admin` und `customer` (die Standardrolle für neue Konten). `auth.access.ts` deklariert die Berechtigungsdefinitionen aller Ressourcen in `APP_STATEMENTS`: `admin` und `settings` für den Adminbereich und seine Einstellungen, `product` für die Produktseite, die den Polar-Katalog auflistet, und für das Produktmodul, `category` für die Use-Cases des Kategoriemoduls, die kein Bildschirm verwendet, `course` und `video` für die Kurse und `order` für die Bestellungen. Es gewährt sie alle den Admins, die zusätzlich die Admin-Berechtigungen von Better Auth erhalten, und baut daraus die Zugriffskontrolle und die Rollen auf. `hasPermission({ permission, role })` wird von Guards, Middleware und der Oberfläche gemeinsam genutzt. Siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
+`auth.roles.ts` definiert zwei Rollen: `admin` und `customer` (die Standardrolle für neue Konten). `auth.access.ts` deklariert die Berechtigungsdefinitionen aller Ressourcen in `APP_STATEMENTS`: `admin` und `settings` für den Adminbereich und seine Einstellungen, `auditLog` für sein Audit-Log, `product` für die Produktseite, die den Polar-Katalog auflistet, und für das Produktmodul, `category` für die Use-Cases des Kategoriemoduls, die kein Bildschirm verwendet, `course` und `video` für die Kurse und `order` für die Bestellungen. Es gewährt sie alle den Admins, die zusätzlich die Admin-Berechtigungen von Better Auth erhalten, und baut daraus die Zugriffskontrolle und die Rollen auf. `hasPermission({ permission, role })` wird von Guards, Middleware und der Oberfläche gemeinsam genutzt. Siehe [Rollen und Berechtigungen](/docs/guides/roles-and-permissions).
 
 ## Plugins
 
@@ -55,6 +55,7 @@ Seiten-Guards schützen nur die Navigation, deshalb prüft jede geschützte Serv
 | `twoFactor`               | Zwei-Faktor-Authentifizierung                                                                                                                     |
 | `lastLoginMethod`         | Das Cookie, das sich die letzte Anmeldemethode merkt                                                                                              |
 | `invitationPlugin`        | Einladungen (`src/modules/invitation/invitation.plugin.ts`)                                                                                       |
+| `auditLogPlugin`          | Die After-Hooks, die Sperren, Rollenänderungen, Identitätswechsel und Löschungen aufzeichnen (`src/modules/audit-log/audit-log.plugin.ts`)        |
 | `haveIBeenPwned`          | Die Prüfung jedes neuen Passworts auf Datenlecks (`NEW_PASSWORD_PATHS`)                                                                           |
 | `password-change-notice`  | `notifyPasswordChange` nach einer Passwortänderung                                                                                                |
 | `license-retention`       | Der Hook `user.delete.before`, der die Lizenz eines gelöschten Kontos widerruft                                                                   |

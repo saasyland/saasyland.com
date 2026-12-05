@@ -7,14 +7,15 @@ metaDescription: "Gestione utenti in /admin/users: una griglia filtrata sul serv
 
 ## Route
 
-`src/routes/admin.users.tsx` è un layout le cui schede sotto forma di link sono `USER_TABS` in `custom/admin/users/user-tabs.tsx`, nell’ordine in cui compaiono, che `UserTabs` renderizza. Una scheda indica il proprio percorso e la chiave completa della sua etichetta, la route della sua pagina imposta lo scheletro che `AdminUsersPending` disegna sotto le schede, e la sua etichetta dà il nome alla pagina anche nelle breadcrumb. **Tutti gli utenti** appartiene alla [funzionalità](/docs/conventions/testing#tests-follow-the-features) di autenticazione, **Clienti** a quella dei pagamenti (vedi [Ordini e clienti](/docs/features/orders#customers)) e **Inviti** a quella del team, e ciascuna ha la sua etichetta nel `navigation.<feature>.json` della sua funzionalità, così un sito costruito senza una di queste funzionalità non ha la scheda corrispondente. `/admin/users` reindirizza a `/admin/users/all`. Ogni scheda prende il titolo della pagina da `pages.admin.users`.
+`src/routes/admin.users.tsx` è un layout le cui schede sotto forma di link sono `USER_TABS` in `custom/admin/users/user-tabs.tsx`, nell’ordine in cui compaiono, che `UserTabs` renderizza. Una scheda indica il proprio percorso e la chiave completa della sua etichetta, la route della sua pagina imposta lo scheletro che `AdminUsersPending` disegna sotto le schede, e la sua etichetta dà il nome alla pagina anche nelle breadcrumb. **Tutti gli utenti** e **Registro di controllo** appartengono alla [funzionalità](/docs/conventions/testing#tests-follow-the-features) di autenticazione, **Clienti** a quella dei pagamenti (vedi [Ordini e clienti](/docs/features/orders#customers)) e **Inviti** a quella del team, e ciascuna ha la sua etichetta nel `navigation.<feature>.json` della sua funzionalità, così un sito costruito senza una di queste funzionalità non ha la scheda corrispondente. `/admin/users` reindirizza a `/admin/users/all`. Ogni scheda prende il titolo della pagina da `pages.admin.users`.
 
-| Route                      | Contenuto                                                                                     |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `/admin/users/all`         | Tutti gli account nella griglia dati, con ricerca e filtri sul server                         |
-| `/admin/users/customers`   | Ogni cliente Polar con il suo account, i suoi ordini e quanto ha pagato al netto dei rimborsi |
-| `/admin/users/invitations` | Gli inviti aperti, con **Invita utente**, **Invia di nuovo** e **Revoca**                     |
-| `/admin/users/$userId`     | Profilo di un utente: dati dell’account, sessioni e card aggiunte da altre funzionalità       |
+| Route                      | Contenuto                                                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/admin/users/all`         | Tutti gli account nella griglia dati, con ricerca e filtri sul server                                                  |
+| `/admin/users/customers`   | Ogni cliente Polar con il suo account, i suoi ordini e quanto ha pagato al netto dei rimborsi                          |
+| `/admin/users/invitations` | Gli inviti aperti, con **Invita utente**, **Invia di nuovo** e **Revoca**                                              |
+| `/admin/users/audit-log`   | Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o ha effettuato l’accesso come quell’utente |
+| `/admin/users/$userId`     | Profilo di un utente: dati dell’account, sessioni e card aggiunte da altre funzionalità                                |
 
 ## Tutti gli utenti
 
@@ -71,7 +72,7 @@ L’intestazione mostra nome ed email dell’utente e lo stesso menu delle azion
 - Eliminare l’utente di cui è aperto il profilo riporta a `/admin/users/all`.
 - Ogni operazione riuscita invalida `USER_QUERY_KEYS.ALL`, o `SESSION_QUERY_KEYS.USER` per le sessioni, e mostra una notifica; gli errori, compreso un permesso mancante, passano da `useErrorMessage`. Un blocco invalida anche `SESSION_QUERY_KEYS.USER`, perché chiude le sessioni dell’utente. Il pulsante del menu mostra di essere occupato, e non risponde ai clic, mentre una delle sue azioni è in corso.
 
-Ogni funzione server controlla il proprio permesso con `authorized(...)` di `auth.middleware.ts`. Le dichiarazioni di permesso `user` e `session` sono i `defaultStatements` di Better Auth, e il ruolo `admin` riceve `adminAc` di Better Auth, quindi `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` aggiunge `admin` e `settings` per la console di amministrazione stessa; le sue altre dichiarazioni, `category`, `course`, `order`, `product` e `video`, proteggono le altre schermate. La guard di `/admin` ammette solo i ruoli che hanno `admin: ["access"]`.
+Ogni funzione server controlla il proprio permesso con `authorized(...)` di `auth.middleware.ts`. Le dichiarazioni di permesso `user` e `session` sono i `defaultStatements` di Better Auth, e il ruolo `admin` riceve `adminAc` di Better Auth, quindi `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` aggiunge `admin` e `settings` per la console di amministrazione stessa e `auditLog` per il [registro di controllo](#audit-log); le sue altre dichiarazioni, `category`, `course`, `order`, `product` e `video`, proteggono le altre schermate. La guard di `/admin` ammette solo i ruoli che hanno `admin: ["access"]`.
 
 ## Inviti [#invitations]
 
@@ -100,6 +101,22 @@ Il link apre `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvita
 - **Scaduto, revocato, accettato o sconosciuto:** che cosa è successo e un modo per accedere.
 
 Ogni accettazione segna l’invito come accettato solo finché è aperto e il suo link non è scaduto, così un link apre un solo account. I ruoli in sé sono `admin` e `customer`, assegnati poi a ogni utente con **Cambia ruolo**.
+
+## Registro di controllo [#audit-log]
+
+Ogni blocco, sblocco, cambio di ruolo, inizio e fine di un accesso come utente ed eliminazione di un account aggiunge una riga alla tabella D1 `audit_log` (`src/modules/audit-log`). `auditLogPlugin` (`audit-log.plugin.ts`), elencato in `plugins` in `auth.server.ts`, la registra in un hook eseguito dopo l’endpoint di Better Auth che ha apportato la modifica, così il menu delle azioni e una richiesta inviata direttamente a `/api/auth` vengono registrati allo stesso modo:
+
+| Azione                        | Endpoint                                                                                      | Registrato come autore                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Blocco, sblocco               | `/admin/ban-user`, `/admin/unban-user`, `/admin/update-user` con `banned`                     | L’amministratore connesso                     |
+| Cambio di ruolo               | `/admin/set-role`, `/admin/update-user` con `role`                                            | L’amministratore connesso                     |
+| Accesso come utente iniziato  | `/admin/impersonate-user`                                                                     | L’amministratore connesso                     |
+| Accesso come utente terminato | `/admin/stop-impersonating`                                                                   | L’amministratore indicato da `impersonatedBy` |
+| Account eliminato             | `/admin/remove-user`, `/delete-user` con il token ricevuto via email, `/delete-user/callback` | L’amministratore o il titolare dell’account   |
+
+Un endpoint che rifiuta la richiesta non registra nulla, e lo stesso vale per `/delete-user` quando si limita a inviare via email il link di conferma. Una riga contiene l’azione (`AUDIT_LOG_ACTION` in `audit-log.constants.ts`), gli ID dell’account che ha agito e dell’account interessato, il motivo e la scadenza di un blocco, il nuovo ruolo, la data e l’ora e il paese della richiesta ricavato da `cf-ipcountry`. Conserva gli ID invece dei nomi o degli indirizzi email, e nessun indirizzo IP o browser, così una voce sopravvive agli account che cita senza conservare altro su di loro; la scrive `recordAuditEvent` (`use-cases/record-audit-event.ts`). Un blocco che scade si rimuove da solo al successivo accesso e non registra alcuno sblocco, e una sessione di accesso come utente che scade o viene revocata non ne registra la fine.
+
+La scheda **Registro di controllo** elenca le voci dalla più recente con `getAuditLog` (`auditLog: ["read"]`) nel `DataGrid` con `useAuditLogColumns` (`audit-log-columns.tsx`), che cerca nei nomi, negli indirizzi email e negli ID degli account e nel motivo del blocco, e filtra sul server per data, azione, autore e account. Un account che esiste ancora rimanda al suo profilo; uno eliminato mostra **Account eliminato** e il suo ID. La colonna del paese resta nascosta finché l’amministratore non la mostra.
 
 ## Guide correlate
 

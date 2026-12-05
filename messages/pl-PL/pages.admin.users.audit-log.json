@@ -1,0 +1,34 @@
+{
+  "title": "Dziennik audytu",
+  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę albo zalogował się jako ten użytkownik – i kiedy. Usunięte konto widać po jego identyfikatorze.",
+  "empty": "Nic jeszcze nie zapisano",
+  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik i usunięcia kont pojawią się tutaj, gdy tylko nastąpią.",
+  "search": "Szukaj konta, ID lub powodu blokady",
+  "table": {
+    "headers": {
+      "createdAt": "Czas",
+      "action": "Działanie",
+      "actor": "Kto",
+      "target": "Konto",
+      "details": "Szczegóły",
+      "country": "Kraj"
+    },
+    "deletedAccount": "Usunięte konto",
+    "noCountry": "Nieznany",
+    "none": "Brak"
+  },
+  "actions": {
+    "ban": "Zablokowano",
+    "unban": "Odblokowano",
+    "set-role": "Zmieniono rolę",
+    "impersonate": "Rozpoczęto logowanie jako użytkownik",
+    "stop-impersonating": "Zakończono logowanie jako użytkownik",
+    "delete": "Usunięto konto"
+  },
+  "details": {
+    "noReason": "Nie podano powodu",
+    "permanent": "Bezterminowo",
+    "until": "Do {value, date, date}",
+    "role": "Nowa rola: {role}"
+  }
+}

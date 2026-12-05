@@ -34,7 +34,7 @@ Les deux mutations attendent d’abord `settleQueries` (`src/lib/settle-queries.
 - La carte des sessions du profil d’un utilisateur les affiche, si bien qu’un administrateur peut révoquer une session d’emprunt d’identité qu’un autre administrateur a laissée ouverte.
 - Les gardes de route suppriment du cache des requêtes les données de l’utilisateur précédent lorsque l’utilisateur de la session change : chaque navigation après le début ou la fin de l’emprunt d’identité charge donc les données du bon utilisateur.
 
-Il n’existe pas de journal d’audit des emprunts d’identité.
+Le début et la fin d’un emprunt d’identité ajoutent chacun une entrée au [journal d’audit](/docs/features/users-admin#audit-log) au nom de l’administrateur qui a emprunté l’identité, que la modification vienne du menu, du bandeau ou d’une requête envoyée directement aux endpoints de Better Auth. Une session d’emprunt d’identité qui expire, ou qu’un administrateur révoque depuis la carte des sessions, n’enregistre aucune fin.
 
 ## Guides associés
 

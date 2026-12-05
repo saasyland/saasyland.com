@@ -53,6 +53,7 @@ La mayoría de los módulos solo contienen `<table>.schema.ts`, `.zod.ts`, `.con
 - `order/order.polar.ts`: `polarOrderTerms`, el descuento y el país de facturación de un pedido de Polar, y `polarOrderAmounts`, su subtotal, su importe neto y los impuestos reembolsados
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` y `afterRecipient`, los suscriptores confirmados a los que va un número y los que siguen al último alcanzado
 - `session/session.rewrite.ts`: `markSession`, la reescritura de documentos que pone `data-session` (`SESSION_ATTRIBUTE`) en `<html>` para una petición que lleva la cookie de sesión, `carriesSessionCookie`, que busca la cookie sin leer la base de datos, y los nombres de la cookie tal como los pone Better Auth (`SESSION_COOKIE_NAMES`)
+- `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, los hooks de Better Auth solo de servidor que se ejecutan después de los endpoints y registran los bloqueos, los desbloqueos, los cambios de rol, el inicio y el fin de una suplantación y las eliminaciones de cuentas
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, el endpoint de Better Auth solo de servidor que crea la cuenta invitada, consume la invitación e inicia la sesión
 
 ## Casos de uso solo de servidor

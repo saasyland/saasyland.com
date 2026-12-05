@@ -17,7 +17,8 @@
     "account": "Il tuo account"
   },
   "userTabs": {
-    "allUsers": "Tutti gli utenti"
+    "allUsers": "Tutti gli utenti",
+    "auditLog": "Registro di controllo"
   },
   "command": {
     "viewSite": "Apri il sito"

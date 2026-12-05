@@ -68,7 +68,7 @@ const { archive: archiveMessages, index: indexMessages } = pagesBlogMessages
 describe("the blog index", () => {
   it("leads with the featured posts, then the latest and the most recently updated posts", async () => {
     const [lead, side, plain] = [
-      indexPost("lead-post", { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON] }),
+      indexPost("lead-post", { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }),
       indexPost("side-post", { image: "/images/blog/side.webp" }),
       indexPost("plain-post", { summary: undefined }),
     ]
@@ -91,6 +91,11 @@ describe("the blog index", () => {
     expect(document.querySelector('img[src="/images/blog/lead.webp"]')).toHaveAttribute("loading", "eager")
     expect(document.querySelector('img[src="/images/blog/side.webp"]')).toHaveAttribute("loading", "lazy")
     expect(featured.queryByText("plain-post summary")).toBeNull()
+    expect(featured.getByText("Dec 5, 2026")).toHaveAttribute("datetime", "2026-12-05T00:00:00.000Z")
+    expect(featured.getByText("Dec 5, 2026").parentElement).toHaveTextContent(/^Updated Dec 5, 2026/u)
+    for (const date of featured.getAllByText("Sep 1, 2026")) {
+      expect(date.parentElement).not.toHaveTextContent(/Updated/u)
+    }
 
     const latest = within(section(screen.getByRole("heading", { level: 2, name: indexMessages.latest }), "section"))
     expect(latest.getByRole("link", { name: "better-auth-vs-clerk" })).toHaveAttribute("href", "/blog/better-auth-vs-clerk")
@@ -120,6 +125,16 @@ describe("the blog index", () => {
     expect(screen.queryByRole("heading", { level: 2, name: indexMessages.featured })).toBeNull()
     expect(screen.queryByRole("heading", { level: 2, name: indexMessages.latest })).toBeNull()
     expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk", "polar-vs-stripe", "release-notes"])
+  })
+
+  it("dates each archive row by its publication, with the update under it when the post changed later", async () => {
+    await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
+
+    const rows = within(archiveSection())
+    expect(rows.getByText("Aug 15, 2026")).toHaveAttribute("datetime", "2026-08-15T00:00:00.000Z")
+    expect(rows.getByText("Nov 21, 2026").parentElement).toHaveTextContent(/^Updated Nov 21, 2026$/u)
+    expect(rows.getByText("Nov 19, 2026").parentElement).toHaveTextContent(/^Updated Nov 19, 2026$/u)
+    expect(rows.getByText("Nov 20, 2026").closest("div")).not.toHaveTextContent(/Updated/u)
   })
 
   it("says so when nothing is published yet", async () => {

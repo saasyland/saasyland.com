@@ -34,11 +34,11 @@ const CompleteBand = ({ signedIn }: { readonly signedIn: boolean }): JSX.Element
         <h2 className="text-headline-support text-balance text-foreground">{t("title", { offer })}</h2>
         <p className="mt-3 text-body text-pretty text-muted-foreground">{t("body", { offer })}</p>
       </div>
-      <div className="flex shrink-0 flex-col items-start gap-4 md:items-center">
-        <div className="flex flex-wrap gap-3">
+      <div className="flex shrink-0 flex-col items-start gap-4 md:items-stretch">
+        <div className="flex flex-col gap-3 [&>a]:w-full">
           <UnlockLink access={LESSON_ACCESS.PAID} signedIn={signedIn} />
         </div>
-        {!signedIn && <SignInInstead access={LESSON_ACCESS.PAID} />}
+        {!signedIn && <SignInInstead access={LESSON_ACCESS.PAID} className="md:text-center" />}
       </div>
     </aside>
   )

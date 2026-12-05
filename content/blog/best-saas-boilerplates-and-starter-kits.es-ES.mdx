@@ -1,0 +1,233 @@
+---
+title: "Los mejores boilerplates y kits de inicio SaaS en 2026, comparados en distintos stacks"
+description: "Catorce boilerplates y kits de inicio SaaS para Next.js, TanStack Start, SvelteKit, Laravel, Django y Rails, comparados en precio, licencia, facturación, equipos y actualizaciones, con cada dato comprobado en las propias páginas del kit."
+metaTitle: "Mejores boilerplates y kits SaaS en 2026"
+metaDescription: "Catorce boilerplates SaaS para Next.js, TanStack Start, SvelteKit, Laravel, Django y Rails, comparados en precio, licencia, facturación y equipos."
+excerpt: "Ya hay un boilerplate SaaS para cada stack, desde una plantilla gratuita de Next.js hasta un kit de Rails que se paga cada año. Esta comparación reúne catorce en una sola tabla, con cada dato leído el mismo día en las propias páginas del kit, y dice cuál encaja con qué equipo, incluidos los casos en que el nuestro no encaja."
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/best-saas-boilerplates-and-starter-kits.webp
+imageAlt: "Catorce columnas de cuadrados en siete grupos, cada una con cuadrados grises mezclados con contornos tachados; una columna, enmarcada en cian, es blanca, con un solo cuadrado tachado y un cuadrado cian al pie."
+tags:
+  - comparison
+  - boilerplate
+  - saas
+  - stack
+faq:
+  - question: ¿Cuál es el mejor boilerplate SaaS en 2026?
+    answer: >-
+      El que está escrito en el framework que ya usas. Para Next.js con equipos desde el primer día, MakerKit y supastarter son los kits de pago más completos; para Django, SaaS Pegasus; para Rails, Jumpstart Pro o el gratuito Bullet Train, y para Laravel, los kits de inicio oficiales con Spark o el gratuito Wave. Open SaaS es el kit gratuito más completo, pero funciona sobre el framework Wasp.
+  - question: ¿Qué boilerplates SaaS son gratuitos?
+    answer: >-
+      De los catorce comparados el 5 de diciembre de 2026, siete no cuestan nada: el Next.js SaaS Starter, Open SaaS, CMSaasStarter, los kits de inicio de Laravel, Wave y Bullet Train tienen licencia MIT, y SaaS Pegasus tiene una edición gratuita de código abierto con menos funciones. De los kits gratuitos, Bullet Train es el que más incluye para equipos: organizaciones, inicio de sesión con dos factores y una suite de pruebas de sistema.
+  - question: ¿Cuánto cuesta un kit de inicio SaaS?
+    answer: >-
+      El 5 de diciembre de 2026, los kits de pago de esta comparación iban de 99 dólares estadounidenses, por Laravel Spark para un proyecto, a 1.499 dólares estadounidenses, por el plan Agency de supastarter. Los kits de JavaScript cobran una sola vez; Jumpstart Pro cobra cada año, y Spark y SaaS Pegasus incluyen un año de actualizaciones. SaaSy Land cuesta {corePrice}, {completePrice} o {agencyPrice}, en un único pago.
+  - question: ¿Qué kits de inicio SaaS incluyen equipos y multiinquilino?
+    answer: >-
+      MakerKit, supastarter, el kit principal de TurboStarter, SaaS Pegasus, Jumpstart Pro y Bullet Train incluyen organizaciones o cuentas con miembros y roles. El Next.js SaaS Starter tiene equipos básicos con roles de propietario y de miembro, y los kits de inicio de Laravel pueden generarse con equipos. ShipFast, Open SaaS, CMSaasStarter, Wave y SaaSy Land no mencionan ninguno, y TanStarter solo tiene roles de administrador y de usuario.
+  - question: ¿Los kits de inicio SaaS siguen admitiendo Lemon Squeezy?
+    answer: >-
+      Cinco de los catorce lo seguían mencionando el 5 de diciembre de 2026: ShipFast, la variante de Supabase de MakerKit, supastarter, TurboStarter y Open SaaS. Lemon Squeezy dejó de admitir el alta de tiendas nuevas el 16 de noviembre de 2026 y dejará de procesar pagos el 31 de marzo de 2027, así que para un producto nuevo elige Stripe, Polar u otro proveedor que el kit admita.
+  - question: ¿Hay algún boilerplate SaaS para Laravel, Django o Rails?
+    answer: >-
+      Sí. Laravel tiene sus propios kits de inicio gratuitos para la autenticación, además de Spark, de pago, para la facturación de suscripciones, y el gratuito Wave. Django tiene SaaS Pegasus, de pago y con una edición gratuita. Rails tiene Jumpstart Pro, que se vende por años, y Bullet Train, gratuito con licencia MIT.
+  - question: ¿SaaSy Land es un boilerplate SaaS multiinquilino?
+    answer: >-
+      No. Hoy SaaSy Land es de un solo inquilino: no tiene organizaciones, invitaciones ni puestos, y el multiinquilino está en su hoja de ruta. Su CLI genera proyectos de TanStack Start para Cloudflare Workers o tu propio servidor, con Better Auth, facturación con Polar o Stripe y una suite de pruebas, sujeta en la aplicación de referencia a un umbral de cobertura del {coverageThreshold, number} %.
+---
+
+<Callout title="Sobre este artículo">
+
+Una comparación de boilerplates y kits de inicio SaaS en distintos stacks, para quien vaya a elegir uno en diciembre de 2026. Cubre:
+
+1. Catorce kits en una sola tabla: stack, precio, licencia, facturación y equipos.
+2. Una nota breve sobre cada uno, agrupados por framework.
+3. Lo que la tabla muestra del mercado: precios, licencias, actualizaciones y Lemon Squeezy.
+4. Qué es SaaSy Land hoy y qué no es.
+5. Qué kit encaja en cada situación.
+
+</Callout>
+
+_Última comprobación: 5 de diciembre de 2026. Cada dato sobre otro kit se leyó ese día en su propio sitio web, su documentación, su licencia o su repositorio, enlazados al final; ninguno procede de un sitio de reseñas ni de otra lista. Yo desarrollo SaaSy Land, uno de los catorce, así que aparece en la tabla con las mismas columnas, y su propia sección cuenta lo que le falta. Cada cifra sobre SaaSy Land sale de su código. Los precios cambian, y cuatro de los kits mostraban un descuento el día de la comprobación._
+
+## En resumen
+
+Elige un boilerplate en el framework que ya conoces: un buen kit en el stack equivocado cuesta más de lo que ahorra. Dentro de tu stack:
+
+- **Next.js:** **MakerKit** o **supastarter** si vendes a equipos y quieres organizaciones, roles y facturación por puesto desde el primer día. **TurboStarter** si además necesitas una app móvil o una extensión de navegador. **ShipFast** si quieres el comienzo de pago más barato y puedes prescindir de los equipos y, en el plan Starter, de las actualizaciones. El **Next.js SaaS Starter**, gratuito, es una plantilla mínima para aprender más que el esqueleto de un producto.
+- **TanStack Start:** MakerKit, supastarter y TurboStarter venden ediciones para él, **TanStarter** está construido para Cloudflare Workers y **SaaSy Land** genera proyectos para Workers o tu propio servidor. Nuestra [comparación de TanStack Start](/blog/best-tanstack-start-saas-starter-kits) entra en más detalle.
+- **Gratis y completo:** **Open SaaS** sobre el framework Wasp, **Bullet Train** sobre Rails y **Wave** sobre Laravel.
+- **Laravel:** los kits de inicio oficiales para el inicio de sesión, con **Spark** para las suscripciones.
+- **Django:** **SaaS Pegasus**.
+- **Rails:** **Jumpstart Pro** si quieres cuatro opciones de pago y un kit de pago, **Bullet Train** si quieres equipos y pruebas sin pagar nada.
+- **SvelteKit:** **CMSaasStarter**, gratuito y pequeño, con su último commit en marzo de 2026.
+
+Después, pasa tu lista corta por [nuestra lista de comprobación para compradores](/blog/how-to-choose-a-saas-boilerplate) antes de pagar: una tabla puede decir lo que un kit anuncia, no si sus webhooks sobreviven a un reintento.
+
+## Cómo se eligieron los kits
+
+Un kit está en esta lista si te da un esqueleto de SaaS que funciona, como mínimo inicio de sesión y una forma de cobrar, y si ha cambiado en 2026 o viene del propio equipo de su framework. La selección es mía: los kits de pago y gratuitos que yo pondría en la lista corta de cada framework, varios para Next.js y TanStack Start y uno o dos para los demás. Las plantillas que solo son una página de aterrizaje se quedan fuera. Una entrada es una combinación, porque así responde Laravel a la pregunta: sus kits de inicio gratuitos para el inicio de sesión más Spark, de pago, para la facturación.
+
+Los generadores que escriben un stack y se detienen ahí, como Better-T-Stack, son otra decisión y no están en la tabla. Better-T-Stack es gratuito con licencia MIT y ofrece Polar como única opción de pagos; nuestra [comparación con un kit de pago](/blog/better-t-stack-vs-saas-starter-kit) recoge lo que deja en tus manos.
+
+## La tabla comparativa
+
+| Kit                               | Stack                                                                                                               | Precio el 5 de diciembre de 2026                                                                                                 | Licencia                                                                                                                                                       | Facturación                                                | Equipos                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| ShipFast                          | Next.js; MongoDB o Supabase                                                                                         | Starter 199 $, All-in 249 $, pago único; precio de catálogo 299 $ y 349 $                                                        | Personal o de equipo; proyectos ilimitados                                                                                                                     | Stripe, Lemon Squeezy                                      | No figuran                                                         |
+| MakerKit                          | Next.js, TanStack Start o React Router; Postgres mediante Supabase, Drizzle o Prisma                                | Pro 349 $, Teams 649 $ por kit, pago único; mostrados a 226,85 $ y 421,85 $. Kit de Cloudflare a 199 $ y 399 $ en el lanzamiento | Pro: un desarrollador. Teams: hasta cinco; el trabajo para clientes requiere Teams                                                                             | Stripe o Polar; Stripe, Lemon Squeezy o Paddle en Supabase | Sí                                                                 |
+| supastarter                       | Next.js o TanStack Start, uno por compra; Postgres con Prisma o Drizzle                                             | Solo 349 $, Startup 799 $, Agency 1.499 $, pago único                                                                            | Uno, cinco o diez puestos de desarrollador; la página de precios menciona proyectos de clientes en Agency                                                      | Stripe, Lemon Squeezy, Polar, Creem, Dodo Payments         | Sí                                                                 |
+| TurboStarter                      | Next.js, una app móvil con Expo y una extensión de navegador; Postgres con Drizzle. Edge: TanStack Start en Workers | 249 $ por kit, precio de catálogo 349 $; todos los kits 549 $; pago único                                                        | Un puesto por desarrollador; trabajo para clientes si el cliente no recibe el código fuente                                                                    | Stripe, Lemon Squeezy, Polar, Dodo Payments; Edge: Stripe  | Sí; Edge: no                                                       |
+| Next.js SaaS Starter              | Next.js; Postgres con Drizzle                                                                                       | Gratuito                                                                                                                         | MIT                                                                                                                                                            | Stripe                                                     | Básicos: roles de propietario y de miembro                         |
+| TanStarter                        | TanStack Start en Cloudflare Workers; D1 con Drizzle                                                                | 139 $, precio de catálogo 199 $, pago único                                                                                      | Proyectos ilimitados; condiciones de puestos y clientes sin publicar                                                                                           | Stripe, Creem, Waffo                                       | No: roles de administrador y de usuario                            |
+| SaaSy Land (el nuestro)           | TanStack Start; Workers con D1, o tu propio servidor con SQLite; Drizzle o Prisma                                   | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" />, pago único           | Cuenta dispositivos: <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> o <ActivationLimit tier="agency" />; proyectos de clientes en Agency | Polar o Stripe                                             | No: un solo inquilino                                              |
+| Open SaaS                         | Wasp: React y Node.js; Postgres con Prisma                                                                          | Gratuito                                                                                                                         | MIT                                                                                                                                                            | Stripe, Polar, Lemon Squeezy                               | No figuran                                                         |
+| CMSaasStarter                     | SvelteKit; Supabase                                                                                                 | Gratuito                                                                                                                         | MIT                                                                                                                                                            | Stripe                                                     | No figuran                                                         |
+| Kits de inicio de Laravel + Spark | Laravel con React, Vue, Svelte o Livewire                                                                           | Kits de inicio gratuitos; Spark 99 $ por proyecto o 199 $ ilimitado, con un año de actualizaciones                               | MIT; Spark por aplicación o ilimitado                                                                                                                          | Stripe o Paddle, mediante Spark                            | Los kits de inicio pueden generarse con equipos; Spark los factura |
+| Wave                              | Laravel, Livewire y Filament; SQLite o MySQL                                                                        | Gratuito                                                                                                                         | MIT                                                                                                                                                            | Stripe o Paddle                                            | No figuran                                                         |
+| SaaS Pegasus                      | Django con HTMX o React; Postgres                                                                                   | Edición gratuita de código abierto; Unlimited 649 $ con un año de actualizaciones, después 149 $ al año                          | Tantas bases de código como quieras; cada cliente necesita su propia licencia                                                                                  | Stripe                                                     | Sí                                                                 |
+| Jumpstart Pro                     | Ruby on Rails; PostgreSQL                                                                                           | 249 $ al año por un sitio, 749 $ al año ilimitado                                                                                | Un sitio o ilimitado; se permite el trabajo para clientes                                                                                                      | Stripe, Paddle, Braintree, PayPal                          | Sí                                                                 |
+| Bullet Train                      | Ruby on Rails; PostgreSQL y Redis                                                                                   | Gratuito                                                                                                                         | MIT                                                                                                                                                            | Stripe                                                     | Sí                                                                 |
+
+«No figuran» significa que las propias páginas del kit no mencionan organizaciones ni equipos; no demuestra que el código no los tenga. Todos los precios están en dólares estadounidenses y, salvo que la fila diga otra cosa, son un pago único.
+
+## Kits de Next.js
+
+**ShipFast** es uno de los nombres más conocidos de la categoría y el kit de pago de Next.js más barato de esta lista: 199 $ por Starter y 249 $ por All-in el día de la comprobación, con 100 $ de descuento para sus primeros clientes, disponible en JavaScript o TypeScript y para el App Router o el Pages Router. Usa NextAuth con inicio de sesión con Google y enlaces mágicos, MongoDB o Supabase, y Stripe o Lemon Squeezy. Dos cosas que debes saber antes de comprar: el plan Starter no incluye actualizaciones de por vida, y la página de inicio decía «Last update 10 months ago» (última actualización hace 10 meses) el 5 de diciembre de 2026. Nuestra [comparación con ShipFast](/blog/shipfast-alternative-for-engineers) repasa lo que cubre.
+
+**MakerKit** vende una licencia por capa de datos, Supabase, Drizzle o Prisma, cada una para Next.js 16 y TanStack Start; el kit de Supabase añade React Router. Desde el 24 de noviembre de 2026 hay también un kit de Cloudflare, sobre Postgres mediante Hyperdrive en lugar de D1, con Better Auth y Stripe. Todos los kits incluyen multiinquilino B2B, y las pruebas incluyen Playwright, con pgTAP en Supabase y pruebas de base de datos sobre PGlite para Drizzle. Pro cubre a un desarrollador y Teams hasta a cinco; el trabajo para clientes requiere Teams, y las preguntas frecuentes de precios añaden que cada cliente necesita su propia licencia. Las actualizaciones llegan desde sus repositorios git privados. Nuestra [comparación con MakerKit](/blog/makerkit-alternative-for-engineers) lo analiza en detalle.
+
+**supastarter** vende un framework por compra, Next.js o TanStack Start, con Better Auth, organizaciones desde el primer día y la mayor variedad de proveedores de pago de esta lista: Stripe, Lemon Squeezy, Creem, Polar y Dodo Payments. Sus planes cuentan puestos de desarrollador, uno, cinco o diez, y su página de precios menciona proyectos de clientes solo en Agency, aunque la licencia permite desarrollar para clientes con cualquier plan. Las actualizaciones llegan de un upstream privado que descargas y sobre el que haces rebase. Su changelog tenía una entrada del 1 de diciembre de 2026. Nuestra [comparación con supastarter](/blog/supastarter-alternative) da más detalles.
+
+**TurboStarter** es el kit para un producto que necesita algo más que un sitio web. Su kit Core reúne una aplicación de Next.js, una app móvil con Expo y una extensión de navegador con WXT en un solo repositorio, con Better Auth, Drizzle, Hono y organizaciones, y RevenueCat o Superwall para los pagos dentro de la app. Su kit Edge es TanStack Start en Cloudflare Workers con D1, solo Stripe y sin organizaciones. Quien compra conserva el acceso a su repositorio privado de GitHub y a todas las actualizaciones futuras. Cada kit costaba 249 $ el 5 de diciembre de 2026, con un precio de catálogo de 349 $, y la licencia permite trabajar para clientes siempre que el cliente no reciba el código fuente.
+
+**El Next.js SaaS Starter**, del equipo de Next.js, es gratuito con licencia MIT: Postgres con Drizzle, Stripe, inicio de sesión con correo y contraseña con JWT en cookies, y equipos con roles de propietario y de miembro. Su README lo describe como «intencionadamente mínimo y pensado para usarse como recurso de aprendizaje», no tiene script de pruebas y su último commit es del 11 de diciembre de 2025. Léelo para ver cómo encajan las piezas; construye sobre él solo si piensas escribir el resto por tu cuenta.
+
+## Kits de TanStack Start
+
+Además de las ediciones de TanStack Start de MakerKit, supastarter y TurboStarter, hay dos kits construidos para TanStack Start desde el principio.
+
+**TanStarter**, en tanstarter.dev, es un kit de pago para Cloudflare Workers con D1, Drizzle, Better Auth y Stripe, Creem o Waffo, por 139 $ el día de la comprobación y con un precio de catálogo de 199 $. Documenta suites de Vitest, de Playwright y contra sandboxes de pago reales. Tiene roles de administrador y de usuario, pero no organizaciones, y su sitio no publica condiciones sobre puestos ni clientes. Las actualizaciones llegan desde un repositorio privado que añades como remoto upstream. Es un producto distinto de la plantilla gratuita que antes se llamaba TanStarter y que ahora es Cove Stack.
+
+**SaaSy Land** es el nuestro, y tiene su propia sección más abajo. Para las seis opciones de TanStack Start comparadas a fondo, incluidos Cove Stack y Open SaaS, lee nuestra [comparación de kits de inicio de TanStack Start](/blog/best-tanstack-start-saas-starter-kits).
+
+## Open SaaS, sobre el framework Wasp
+
+**Open SaaS** es el kit gratuito más completo de la tabla: inicio de sesión con correo, Google, GitHub y Discord, Stripe, Polar o Lemon Squeezy, un panel de administración, pruebas end-to-end con Playwright y un pipeline de CI, con licencia MIT y más de 16.500 estrellas en GitHub. Funciona sobre Wasp, un framework que pone React y Node.js detrás de su propia configuración y despliega en Railway o Fly.io con un solo comando. La documentación lo dice sin rodeos: «en general, desaconsejamos actualizar las aplicaciones basadas en Open SaaS después de la configuración inicial», así que trátalo como un punto de partida que a partir de ahí es tuyo. Nuestra [comparación con Open SaaS](/blog/saasy-land-vs-open-saas) explica lo que supone adoptar Wasp.
+
+## SvelteKit: CMSaasStarter
+
+**CMSaasStarter** es un kit gratuito de SvelteKit: SvelteKit con Supabase para la base de datos y el inicio de sesión, Stripe Checkout y el portal de clientes de Stripe, con licencia MIT, y un README que sugiere Cloudflare Pages o Workers. Es pequeño por diseño, con unos pocos archivos de Vitest y sin equipos, y su último commit es del 21 de marzo de 2026. Si eliges SvelteKit para un producto por el que vas a cobrar, cuenta con escribir por tu cuenta el área de administración, los correos y la mayoría de las pruebas.
+
+## Laravel: los kits de inicio con Spark, o Wave
+
+**Los kits de inicio oficiales de Laravel**, para React, Vue, Svelte o Livewire, te dan autenticación, registro y ajustes de usuario con workflows de CI, y la documentación de Laravel 13 dice que «también pueden generarse con soporte para equipos». No incluyen facturación. Para eso está **Laravel Spark**, «la solución completa de facturación recurrente para Laravel», sobre Stripe o Paddle, por 99 $ para un proyecto o 199 $ para proyectos ilimitados, en ambos casos con un año de actualizaciones. Spark no tiene inicio de sesión propio; se monta encima de un kit de inicio.
+
+**Wave**, de DevDojo, es la alternativa gratuita: Laravel con Livewire y un panel de administración con Filament, Stripe o Paddle, SQLite por defecto y pruebas con Pest, con licencia MIT. Su última versión, la 3.7.5, salió el 2 de diciembre de 2026. Las actualizaciones son manuales: descargas la versión y sustituyes la carpeta `wave`.
+
+## Django: SaaS Pegasus
+
+**SaaS Pegasus** es un kit de pago para Django con una edición gratuita: django-allauth con dos factores, equipos con invitaciones y roles, suscripciones de Stripe con precios por puesto y por uso, HTMX o React en el front-end, y pruebas con CI. Desde la versión 2026.11, Postgres es la única base de datos que admite. Una edición gratuita de código abierto tiene menos funciones y actualizaciones limitadas; la licencia Unlimited costaba 649 $ en un pago único el 5 de diciembre de 2026, con un año de actualizaciones y 149 $ al año para seguir recibiéndolas. Su licencia te permite crear tantas bases de código como quieras, y cada cliente necesita su propia licencia. Las actualizaciones llegan como una pull request con el código nuevo, como una rama de git o como un parche; la última versión, la 2026.11.1, es del 26 de noviembre de 2026.
+
+## Rails: Jumpstart Pro o Bullet Train
+
+**Jumpstart Pro** es el kit de pago para Rails: la autenticación integrada de Rails 8 con OmniAuth y dos factores, multiinquilino mediante cuentas y la gema Pay para Stripe, Paddle, Braintree y PayPal. Se vende por años, 249 $ por un sitio o 749 $ por sitios ilimitados, y las actualizaciones están incluidas mientras dure la suscripción; las integras desde su repositorio git. Su última entrada del changelog es del 21 de septiembre de 2026.
+
+**Bullet Train** es el gratuito, con licencia MIT: Devise con dos factores activado por defecto, equipos que su página de inicio califica de «líderes del sector», facturación con Stripe cuyo código, antes de pago, ahora es público y una suite completa de pruebas de sistema. Una GitHub Action abre una pull request por cada actualización. La versión 1.46.0 salió el 25 de noviembre de 2026.
+
+## Qué es SaaSy Land hoy, y qué no es
+
+SaaSy Land es mi producto, así que aquí está, empezando por lo que le falta.
+
+**Lo que todavía no es.** Es de un solo inquilino: sin organizaciones, sin invitaciones, sin puestos. No genera ningún proyecto de Next.js, SvelteKit, Laravel, Django o Rails, ninguna base de datos Postgres ni ningún despliegue en Vercel. Todo eso está en la [hoja de ruta](/docs/project/roadmap), no en la CLI. Si tu producto necesita alguna de esas cosas este mes, un kit de los anteriores que ya la incluya es mejor opción, y la [página de organizaciones](/docs/features/organizations) dice lo mismo.
+
+**Lo que es.** Con la licencia compras una CLI, que se ejecuta desde la etiqueta <RepositoryFact name="cliReleaseChannel" /> de npm y cuyo comando `init` escribe un proyecto de TanStack Start a partir de las opciones que eliges en el [configurador](/#cli): Cloudflare Workers con D1, o tu propio servidor como imagen de Docker con un archivo SQLite; Drizzle o Prisma; una sola aplicación, o una aplicación web y una API de Hono en un mismo workspace; Better Auth o ningún inicio de sesión; Polar, Stripe o ninguna facturación; Resend o Plunk; contenido MDX, y un extra de tiempo real. El proyecto es código estándar con sus pruebas, su workflow de CI y un `AGENTS.md`, y registra lo que escribió en `saasyland.json` para que puedas compararlo con una versión posterior; el comando `update`, que hará esa comparación por ti, está en camino. El código fuente de saasyland.com, la referencia que sigue lo que genera la CLI, es público con licencia MIT, está sujeto a un umbral de cobertura del <RepositoryFact name="coverageThreshold" unit="percent" /> y está traducido a <RepositoryFact name="languages" /> idiomas, así que puedes leerlo antes de pagar.
+
+**Lo que cuesta.** Core cuesta <TierPrice tier="core" />, Complete <TierPrice tier="complete" /> y Agency <TierPrice tier="agency" />, cada uno en un único pago. La licencia cuenta dispositivos, no personas, y Agency añade los proyectos de clientes. Si compras y todavía no has generado ningún proyecto ni abierto ninguna lección de pago, puedes obtener un reembolso completo en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />, como indican las [condiciones de reembolso](/refunds).
+
+## Lo que muestra la tabla
+
+**Cada licencia cuenta algo distinto.** MakerKit, supastarter y TurboStarter cuentan desarrolladores; Spark, Jumpstart Pro y SaaS Pegasus cuentan aplicaciones, sitios o bases de código; SaaSy Land cuenta dispositivos; los kits con licencia MIT no cuentan nada. Dos kits con el mismo precio pueden costarle cantidades muy distintas a un equipo de cinco personas, así que lee la licencia antes que el precio.
+
+**El pago único es lo habitual en JavaScript, no en otros lenguajes.** Todos los kits de pago de JavaScript de esta lista cobran una sola vez. Jumpstart Pro cobra cada año, y Spark y SaaS Pegasus incluyen un año de actualizaciones y cobran por los siguientes. Ningún modelo es mejor que el otro; compara lo que te cuestan tres años de actualizaciones.
+
+**La mayoría de los kits de pago venden equipos; la mayoría de los gratuitos, no.** Las organizaciones con miembros y roles son estándar en MakerKit, supastarter, el kit principal de TurboStarter, SaaS Pegasus y Jumpstart Pro. Entre los gratuitos, Bullet Train las incluye, los kits de inicio de Laravel pueden generarse con ellas y el Next.js SaaS Starter tiene equipos básicos.
+
+**Las actualizaciones son casi siempre un merge de git.** La mayoría de los kits de pago entregan las actualizaciones desde un repositorio privado que integras en tu propio código con un merge o un rebase, lo que funciona bien hasta que personalizas. Open SaaS y Wave esperan que actualices a mano o que no actualices, Bullet Train te abre una pull request y SaaSy Land registra lo que generó para que una versión futura pueda compararse con ello.
+
+**Cinco siguen mencionando Lemon Squeezy.** ShipFast, la variante de Supabase de MakerKit, supastarter, TurboStarter y Open SaaS incluían Lemon Squeezy entre sus proveedores el 5 de diciembre de 2026. Lemon Squeezy dejó de admitir el alta de tiendas nuevas el 16 de noviembre de 2026 y dejará de procesar pagos el 31 de marzo de 2027, así que en un proyecto nuevo elige otro de los proveedores que admita el kit. Nuestra [comparación de Polar, Stripe y Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explica adónde ir.
+
+**Mira el último commit.** Tres kits de la tabla llevaban meses sin cambios el día de la comprobación: el Next.js SaaS Starter desde diciembre de 2025, CMSaasStarter desde marzo de 2026 y el código de ShipFast desde hacía diez meses, según su propia página de inicio. Un kit es una instantánea de dependencias que cambian deprisa, y las actualizaciones posteriores a su última versión corren de tu cuenta.
+
+## ¿Cuál deberías elegir?
+
+**Vendes a equipos, con Next.js.** MakerKit o supastarter. MakerKit si quieres Supabase con seguridad a nivel de fila o varios frameworks con una sola licencia; supastarter si quieres cinco proveedores de pago y planes por puestos de hasta diez desarrolladores. TurboStarter si una app móvil forma parte del producto.
+
+**Eres un solo desarrollador y lanzas tu primer producto con Next.js.** ShipFast es el comienzo de pago más barato; compra All-in si quieres actualizaciones. Si prefieres leer una base de código pequeña y construir el resto por tu cuenta, el Next.js SaaS Starter es gratuito.
+
+**Quieres algo gratuito y completo.** Open SaaS si aceptas Wasp, Bullet Train si trabajas con Rails, Wave si trabajas con Laravel.
+
+**Trabajas con Laravel, Django o Rails.** Los kits de inicio de Laravel con Spark, SaaS Pegasus, o Jumpstart Pro y Bullet Train. Los kits de JavaScript no son motivo para cambiar de lenguaje.
+
+**Despliegas en Cloudflare Workers.** TanStarter, el kit Edge de TurboStarter y SaaSy Land funcionan en Workers con D1; el kit de Cloudflare de MakerKit funciona en Workers con Postgres mediante Hyperdrive.
+
+**Quieres TanStack Start, de un solo inquilino, generado a partir de tus elecciones y con pruebas.** Ese es el caso de SaaSy Land: Workers o tu propio servidor, Polar o Stripe, y un umbral de cobertura en la aplicación de referencia. Si necesitas organizaciones ya, todavía no es tu kit.
+
+Elijas el que elijas, [la lista de comprobación para compradores](/blog/how-to-choose-a-saas-boilerplate) tiene catorce comprobaciones que una tabla no puede hacer por ti, desde los webhooks de facturación hasta lo que costaría irte.
+
+## Lecturas relacionadas
+
+<Cards>
+
+<Card title="Cómo elegir un boilerplate SaaS" href="/blog/how-to-choose-a-saas-boilerplate">
+  Catorce comprobaciones para tu lista corta antes de pagar, con una tabla de puntuación para copiar.
+</Card>
+
+<Card title="Mejores kits SaaS para TanStack Start" href="/blog/best-tanstack-start-saas-starter-kits">
+  Las opciones de TanStack Start comparadas a fondo: licencia, stack, pruebas y administración.
+</Card>
+
+<Card title="Polar, Stripe o Lemon Squeezy" href="/blog/polar-vs-stripe-vs-lemon-squeezy">
+  La elección de facturación que hay detrás de cada kit, ahora que Lemon Squeezy cierra.
+</Card>
+
+<Card title="Better Auth vs Clerk vs Auth.js" href="/blog/better-auth-vs-clerk-vs-authjs">
+  La elección de inicio de sesión que hay detrás de la mayoría de los kits de JavaScript, con su coste a escala.
+</Card>
+
+</Cards>
+
+<Callout title="Mira lo que genera SaaSy Land">
+
+Elige tus opciones en el [configurador](/#cli): solo ofrece lo que la CLI genera hoy. Lee la [documentación de la CLI](/docs/cli) y después [mira lo que cuesta cada paquete](/#pricing), un único pago desde <TierPrice tier="core" />, con cada tarjeta indicando qué está disponible ya y qué todavía no.
+
+</Callout>
+
+## Preguntas frecuentes
+
+<PostFaq entries={frontmatter.faq} />
+
+### Fuentes
+
+Todas consultadas el 5 de diciembre de 2026.
+
+- ShipFast: [página de inicio y precios](https://shipfa.st), [licencia](https://shipfa.st/license), [documentación](https://shipfa.st/docs) y [despliegue](https://shipfa.st/docs/deployment)
+- MakerKit: [precios](https://makerkit.dev/pricing), [kit de TanStack Start](https://makerkit.dev/tanstack-start), [kit de React Router](https://makerkit.dev/react-router-saas-starter-kit), [kit de Cloudflare](https://makerkit.dev/cloudflare), [kit de Supabase](https://makerkit.dev/supabase), [kit de Drizzle](https://makerkit.dev/drizzle), [licencia](https://makerkit.dev/license) y [changelog](https://makerkit.dev/changelog)
+- supastarter: [página de inicio](https://supastarter.dev), [precios](https://supastarter.dev/pricing), [licencia](https://supastarter.dev/legal/license), [pagos](https://supastarter.dev/docs/nextjs/payments/overview), [configuración](https://supastarter.dev/docs/nextjs/setup), [actualizaciones](https://supastarter.dev/docs/tanstack-start/codebase/update) y [changelog](https://supastarter.dev/changelog)
+- TurboStarter: [precios](https://www.turbostarter.dev/pricing), [stack](https://www.turbostarter.dev/docs/web/stack), [licencia](https://www.turbostarter.dev/legal/license) y [changelog](https://www.turbostarter.dev/changelog)
+- Next.js SaaS Starter: [repositorio y README](https://github.com/nextjs/saas-starter)
+- TanStarter: [página de inicio](https://tanstarter.dev), [documentación](https://docs.tanstarter.dev), [gestión de usuarios](https://docs.tanstarter.dev/user-management), [actualizaciones](https://docs.tanstarter.dev/updates) y [pruebas](https://docs.tanstarter.dev/test)
+- Open SaaS: [página de inicio](https://opensaas.sh), [repositorio](https://github.com/wasp-lang/open-saas), [primeros pasos](https://docs.opensaas.sh/start/getting-started) y [actualización](https://docs.opensaas.sh/guides/updating-opensaas)
+- CMSaasStarter: [repositorio y README](https://github.com/scosman/CMSaasStarter) y [sitio de demostración](https://saasstarter.work)
+- Laravel: [kits de inicio](https://laravel.com/starter-kits), [documentación de los kits de inicio](https://laravel.com/php/docs/13.x/starter-kits), [repositorio del kit de inicio de React](https://github.com/laravel/react-starter-kit), [Spark](https://spark.laravel.com), [introducción a Spark](https://spark.laravel.com/docs/introduction.md) y [preguntas frecuentes de Spark](https://spark.laravel.com/docs/kb/faq.md)
+- Wave: [página de inicio](https://devdojo.com/wave), [repositorio](https://github.com/thedevdojo/wave), [facturación](https://devdojo.com/wave/docs/features/billing) y [actualización](https://devdojo.com/docs/open-source/wave/upgrading)
+- SaaS Pegasus: [página de inicio](https://www.saaspegasus.com), [precios](https://www.saaspegasus.com/pricing), [licencia](https://www.saaspegasus.com/license), [actualización](https://docs.saaspegasus.com/upgrading) y [notas de la versión](https://docs.saaspegasus.com/release-notes)
+- Jumpstart Pro: [página de inicio y changelog](https://jumpstartrails.com), [precios](https://jumpstartrails.com/pricing), [condiciones](https://jumpstartrails.com/terms), [autenticación](https://jumpstartrails.com/docs/authentication), [facturación](https://jumpstartrails.com/docs/billing), [multiinquilino](https://jumpstartrails.com/docs/multitenancy) y [actualización](https://jumpstartrails.com/docs/upgrading)
+- Bullet Train: [página de inicio](https://bullettrain.co), [repositorio y versiones](https://github.com/bullet-train-co/bullet_train), [autenticación](https://bullettrain.co/docs/authentication), [facturación](https://bullettrain.co/docs/billing/stripe) y [actualizaciones](https://bullettrain.co/docs/upgrades)
+- Better-T-Stack: [página de inicio](https://better-t-stack.dev) y [opciones de la CLI](https://better-t-stack.dev/docs/cli/options)
+- Lemon Squeezy: [Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy), el anuncio del 16 de noviembre de 2026
+- SaaSy Land: la [documentación de la CLI](/docs/cli), el [configurador](/#cli), la [hoja de ruta](/docs/project/roadmap), la [licencia](/licence), las [condiciones de reembolso](/refunds) y [el repositorio público](https://github.com/saasyland/saasyland.com)
+
+_Escrito por Piotr J. Borowiecki, que desarrolla SaaSy Land. Los datos sobre los demás kits se tomaron de sus propias páginas el 5 de diciembre de 2026 y cambiarán; los enlaces llevan a la fuente y no a una captura de pantalla. Si algo de lo que aparece aquí está desactualizado o es incorrecto, dímelo y lo corregiré._

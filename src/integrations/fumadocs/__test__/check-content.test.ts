@@ -182,6 +182,28 @@ describe("check-content", () => {
 const mergeGroupRef = (pullRequest: string): string =>
   `refs/heads/gh-readonly-queue/main/pr-${pullRequest}-0b9a1b9865859643bedbbb41c3f26b3ff6a1eede`
 
+describe("check-content MDX expressions", () => {
+  it("fails a brace outside code, which MDX runs as an expression, as the French environment variables page's {N} did", () => {
+    const sentence = "Les trois clés `GITHUB_APP_` font exception{N}: seul `test` les exige."
+
+    expect(mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source: page(sentence), target: page(sentence) })).toContain(
+      `A brace outside code in ${EXAMPLE_LABEL} is an MDX expression, which fails when the page renders`,
+    )
+  })
+
+  it.each([
+    "Links use `<Link to={ROUTES.X}>`.",
+    '<RepositoryTable name="commitTypes" columns={["Type", "Emoji"]} />',
+    '<Callout items={[{ label: "x" }]}>Text</Callout>',
+    String.raw`A literal \{ brace \}.`,
+    "```ts\nconst value = { key: 1 }\n```",
+  ])("passes braces in code, in component props and escaped ones: %s", (sentence) => {
+    expect(mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source: page(sentence), target: page(sentence) })).not.toContainEqual(
+      expect.stringContaining("A brace outside code"),
+    )
+  })
+})
+
 describe("pullRequestEntryProblems", () => {
   it("passes a pull request that adds its changelog entry, and a run that is not for a pull request", () => {
     expect(pullRequestEntryProblems(`refs/pull/${MERGED_PULL_REQUEST}/merge`)).toEqual([])

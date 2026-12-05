@@ -28,7 +28,7 @@ Utilisez la valeur générée comme `AUTH_SECRET`, avec un secret différent pou
 
 Les environnements `development`, `preview` et `production` de `wrangler.jsonc` exigent toutes les clés ci-dessus en tant que secrets (`secrets.required`). Le code serveur les lit avec `import { env } from "cloudflare:workers"`. Aucune n’a de préfixe `VITE_`, car Vite expose ces valeurs au navigateur. `.env.example` liste les clés par blocs, un par module, dans le même ordre que `secrets.required`, et `src/__test__/wrangler.test.ts` échoue lorsque les deux diffèrent.
 
-Les trois clés `GITHUB_APP_` font exception{N}: seul `test` les exige, avec des valeurs factices et une clé réservée aux tests dans `.env.test`, et un Worker déployé sans elles affiche l’avis de configuration de l’éditeur du blog au lieu d’échouer.
+Les trois clés `GITHUB_APP_` font exception : seul `test` les exige, avec des valeurs factices et une clé réservée aux tests dans `.env.test`, et un Worker déployé sans elles affiche l’avis de configuration de l’éditeur du blog au lieu d’échouer.
 
 `.env.development` peut aussi définir `LOCAL_ADMIN_PASSWORD`, le mot de passe que `bun run db:seed:local` donne à l’administrateur local ; ce n’est pas un secret du Worker et il ne quitte jamais votre machine. Voir [Le seed local](/docs/tooling/database#the-local-seed).
 

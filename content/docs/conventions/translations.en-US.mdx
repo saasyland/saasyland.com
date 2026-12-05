@@ -122,6 +122,7 @@ Every page under `content/docs`, every post under `content/blog` and every chang
 - a title, description or paragraph is still in English;
 - a translation of a blog post has a different `date` or `updated` from the English post;
 - a machine-translation marker is left in the text;
+- a brace stands outside code and outside a component's props, where MDX reads it as an expression and the page fails to render;
 - a translation addresses the reader in a form that its locale does not use (see [One form of address](#one-form-of-address));
 - a docs page or a blog post puts an ordinary space where its locale needs a no-break space (see [No-break spaces](#no-break-spaces));
 - a bare URL runs straight into the text after it, as one before a full-width bracket or full stop in Japanese does, so its link would take that text too;

@@ -34,6 +34,9 @@ const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG
 
 const CODE_BLOCK_PATTERN = /^(?<fence>`{3,}|~{3,})[^\n]*\n[\s\S]*?^\k<fence>\s*$/gmu
 const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
+const JSX_TAG_PATTERN = /<\/?[A-Za-z][^<>{}]*(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}[^<>{}]*)*>/gu
+const ESCAPED_BRACE_PATTERN = /\\[{}]/gu
+const BRACE_PATTERN = /[{}]/u
 const QUOTED_SOURCE_PATTERN = /^(?<fence>`{3,})[^\n]*\btitle="(?<path>[^"]+)"[^\n]*\n(?<code>[\s\S]*?)^\k<fence>\s*$/gmu
 const TABLE_ROW_PATTERN = /^\|(?<cells>.*)\|[ \t]*$/gmu
 const INLINE_CODE_PATTERN = /`(?<code>[^`\n]+)`/gu
@@ -403,6 +406,10 @@ export const mdxProblems = (translation: Translation): string[] => {
 
   if (TRANSLATION_MARKER_PATTERN.test(target)) {
     problems.push(`Unresolved translation marker in ${label}`)
+  }
+
+  if (BRACE_PATTERN.test(proseWithoutCode(target).replaceAll(JSX_TAG_PATTERN, "").replaceAll(ESCAPED_BRACE_PATTERN, ""))) {
+    problems.push(`A brace outside code in ${label} is an MDX expression, which fails when the page renders`)
   }
 
   problems.push(

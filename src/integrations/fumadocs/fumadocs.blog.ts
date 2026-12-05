@@ -12,6 +12,7 @@ import { ROUTES } from "~/src/routes"
 export const toBlogPostSummary = (post: BlogPost, locale: SupportedLocale) => ({
   date: post.date,
   image: post.image,
+  imageAlt: post.imageAlt,
   readingTimeMinutes: post.readingTimeMinutes,
   summary: post.summary,
   tags: post.tags,

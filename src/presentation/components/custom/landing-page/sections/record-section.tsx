@@ -52,7 +52,13 @@ export const RecordSection = (): JSX.Element => {
             ))}
           </HighlightGroup>
 
-          <ConceptLoop className="mt-12 max-w-2xl max-sm:hidden" name="record-audit" sizes="(min-width: 48rem) 42rem, calc(100vw - 3rem)" />
+          <ConceptLoop
+            className="mt-12 max-w-2xl max-sm:hidden"
+            isDecorative
+            label={t("title")}
+            name="record-audit"
+            sizes="(min-width: 48rem) 42rem, calc(100vw - 3rem)"
+          />
         </Reveal>
       </div>
     </section>

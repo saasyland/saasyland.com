@@ -125,7 +125,8 @@ const CourseTour = (): JSX.Element => {
       <picture className={cn("pointer-events-none absolute inset-0", { invisible: isPlaying })}>
         <source sizes={TOUR_SIZES} srcSet={posterSet("avif")} type="image/avif" />
         <img
-          alt=""
+          alt={t("label")}
+          aria-hidden
           className="size-full"
           decoding="async"
           height={TOUR.height}

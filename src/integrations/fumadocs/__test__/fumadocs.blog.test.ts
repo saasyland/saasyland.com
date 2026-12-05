@@ -45,6 +45,7 @@ describe("blog post summary", () => {
     expect(toBlogPostSummary(POST, "pl-PL")).toStrictEqual({
       date: "2026-09-01",
       image: "/images/blog/release.webp",
+      imageAlt: "A release diagram",
       readingTimeMinutes: 7,
       summary: "Summary",
       tags: [BLOG_TAG.RELEASE],

@@ -21,16 +21,27 @@ interface VideoPlayerProps {
   readonly playback: Video["playback"]
   readonly sizes: string
   readonly startAt?: number
+  readonly title: string
 }
 
-export const VideoPlayer = ({ className, onEnded, onPause, onProgress, playback, sizes, startAt = 0 }: VideoPlayerProps): JSX.Element => {
+export const VideoPlayer = ({
+  className,
+  onEnded,
+  onPause,
+  onProgress,
+  playback,
+  sizes,
+  startAt = 0,
+  title,
+}: VideoPlayerProps): JSX.Element => {
   const locale = useLocale()
   const hydrated = useHydrated()
 
   const renderPoster = (props: ComponentProps<"img">): JSX.Element => (
     <img
       {...props}
-      alt=""
+      alt={title}
+      aria-hidden
       sizes={sizes}
       src={playback.poster}
       srcSet={`${playback.posterSmall} ${String(POSTER_SMALL_WIDTH)}w, ${playback.poster} ${String(POSTER_WIDTH)}w`}

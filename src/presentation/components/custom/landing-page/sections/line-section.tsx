@@ -60,7 +60,14 @@ export const LineSection = (): JSX.Element => {
                     })}
                   </span>
                 </p>
-                <ConceptLoop className="mt-7 max-sm:hidden md:mt-9" name={loop} offsetSeconds={offsetSeconds} sizes={STATION_IMAGE_SIZES} />
+                <ConceptLoop
+                  className="mt-7 max-sm:hidden md:mt-9"
+                  isDecorative
+                  label={t(`repository-facts.stations.${id}.title`, REPOSITORY_FACTS)}
+                  name={loop}
+                  offsetSeconds={offsetSeconds}
+                  sizes={STATION_IMAGE_SIZES}
+                />
               </HighlightItem>
             ))}
           </HighlightGroup>

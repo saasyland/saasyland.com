@@ -494,10 +494,10 @@
                 "de-DE": "Dein Adminbereich: Rollen, Benutzer, Identitätswechsel",
                 "en-US": "Your admin: roles, users, impersonation",
                 "es-ES": "Tu consola de administración: roles, usuarios y suplantación",
-                "fr-FR": "Votre console d’administration : rôles, utilisateurs, emprunt d’identité",
+                "fr-FR": "Votre administration : rôles, utilisateurs, emprunt d’identité",
                 "it-IT": "La tua console di amministrazione: ruoli, utenti, accesso come utente",
                 "ja-JP": "管理画面：ロール、ユーザー、代理ログイン",
-                "pl-PL": "Twój panel administracyjny: role, użytkownicy, logowanie jako użytkownik",
+                "pl-PL": "Panel administracyjny: role, użytkownicy, logowanie jako użytkownik",
                 "pt-BR": "Seu painel administrativo: funções, usuários, acesso como usuário",
                 "uk-UA": "Ваша адмінпанель: ролі, користувачі, вхід від імені користувача"
               }
@@ -659,11 +659,11 @@
               "title": {
                 "de-DE": "CI/CD: eine Preview pro Pull-Request, Produktion beim Merge",
                 "en-US": "CI/CD: a preview per pull request, production on merge",
-                "es-ES": "CI/CD: un despliegue de preview por pull request y producción al fusionar",
-                "fr-FR": "CI/CD : une préversion par pull request, la mise en production à la fusion",
+                "es-ES": "CI/CD: una preview por pull request y producción al fusionar",
+                "fr-FR": "CI/CD : une préversion par pull request, la production à la fusion",
                 "it-IT": "CI/CD: una preview per ogni pull request, la produzione al merge",
                 "ja-JP": "CI/CD：プルリクエストごとにプレビュー、マージで本番環境へ",
-                "pl-PL": "CI/CD: wdrożenie podglądowe dla każdego pull requesta, produkcja po scaleniu",
+                "pl-PL": "CI/CD: wdrożenie podglądowe dla pull requesta, produkcja po scaleniu",
                 "pt-BR": "CI/CD: um preview por pull request, produção no merge",
                 "uk-UA": "CI/CD: preview для кожного pull request, продакшн після злиття"
               }
@@ -1021,10 +1021,10 @@
                 "uk-UA": "Списки, до яких можливість додається одним елементом, тож її можна додати чи прибрати, не залишивши слідів."
               },
               "title": {
-                "de-DE": "Optionale Features: wie sie sich einklinken und wieder entfernen lassen",
+                "de-DE": "Optionale Features: einklinken und wieder entfernen",
                 "en-US": "Optional features: how they plug in and out",
                 "es-ES": "Funcionalidades opcionales: cómo se añaden y se quitan",
-                "fr-FR": "Fonctionnalités optionnelles : comment elles se branchent et se débranchent",
+                "fr-FR": "Fonctionnalités optionnelles : les brancher et les débrancher",
                 "it-IT": "Funzionalità opzionali: come si aggiungono e si tolgono",
                 "ja-JP": "オプション機能：抜き差しする仕組み",
                 "pl-PL": "Funkcje opcjonalne: jak je dołączać i odłączać",

@@ -35,7 +35,7 @@ const ReadPost = (): JSX.Element => {
 const LeadPost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
   <article className={cn(CARD_CLASSNAME, "flex-col xl:grid xl:grid-cols-[1.3fr_1fr]")}>
     <div className="relative overflow-hidden border-b border-border xl:border-r xl:border-b-0">
-      <PostCover className={COVER_CLASSNAME} image={post.image} isPriority />
+      <PostCover alt={post.imageAlt} className={COVER_CLASSNAME} image={post.image} isPriority />
       <span aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-transparent via-transparent to-card/80 xl:block" />
     </div>
     <div className="flex flex-col p-7 md:p-10">
@@ -59,7 +59,7 @@ const LeadPost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
 const SidePost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
   <article className={cn(CARD_CLASSNAME, "h-full flex-col")}>
     <div className="relative overflow-hidden border-b border-border">
-      <PostCover className={COVER_CLASSNAME} image={post.image} />
+      <PostCover alt={post.imageAlt} className={COVER_CLASSNAME} image={post.image} />
     </div>
     <div className="flex flex-1 flex-col p-6 md:p-8">
       <PostFacts post={post} />

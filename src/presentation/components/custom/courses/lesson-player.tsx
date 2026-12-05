@@ -33,6 +33,7 @@ const PlaybackPlayer = ({ courseSlug, lesson, signedIn }: LessonPlayerProps): JS
       playback={data}
       sizes={PLAYER_SIZES}
       startAt={lesson.positionMs / MILLISECONDS_PER_SECOND}
+      title={lesson.title}
     />
   )
 }

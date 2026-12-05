@@ -18,6 +18,7 @@ import {
   isOpenToVisitors,
   isPlayable,
   lessonNumber,
+  lessonPageTitle,
 } from "~/src/modules/course/course.utils"
 import type { Lesson as LessonDetail } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
@@ -261,7 +262,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
       locale,
       pathname: `${coursePath(data.course.slug)}/${lesson.slug}`,
       summary: lesson.summary,
-      title: `${lesson.title} · ${data.course.title}`,
+      title: lessonPageTitle({ course: data.course.title, lesson: lesson.title }),
       ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),
     }
   },

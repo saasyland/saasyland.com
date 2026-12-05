@@ -29,14 +29,23 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
 
 interface ConceptLoopProps {
   readonly className?: string
-  readonly label?: string
+  readonly isDecorative?: boolean
+  readonly label: string
   readonly name: Exclude<LandingVideoId, "course-tour">
   readonly offsetSeconds?: number
   readonly preloadMedia?: string
   readonly sizes: string
 }
 
-export const ConceptLoop = ({ className, label, name, offsetSeconds = 0, preloadMedia, sizes }: ConceptLoopProps): JSX.Element => {
+export const ConceptLoop = ({
+  className,
+  isDecorative = false,
+  label,
+  name,
+  offsetSeconds = 0,
+  preloadMedia,
+  sizes,
+}: ConceptLoopProps): JSX.Element => {
   const [hasPlayed, setHasPlayed] = useState(false)
 
   const locale = getCurrentLocale()
@@ -82,7 +91,7 @@ export const ConceptLoop = ({ className, label, name, offsetSeconds = 0, preload
     <div className={cn("relative block w-full", className)}>
       <video
         ref={observeVideo}
-        {...(label === undefined && DECORATIVE)}
+        {...(isDecorative && DECORATIVE)}
         aria-label={label}
         className="block h-auto w-full"
         disablePictureInPicture
@@ -103,7 +112,7 @@ export const ConceptLoop = ({ className, label, name, offsetSeconds = 0, preload
         <source src={media(`${name}.webm`)} type="video/webm" />
       </video>
       <img
-        alt=""
+        alt={label}
         aria-hidden
         className={cn("pointer-events-none absolute inset-0 size-full", { invisible: hasPlayed })}
         decoding="async"

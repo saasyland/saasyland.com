@@ -1,17 +1,43 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_DOCUMENT_MAX_LENGTH, COURSE_STATUS } from "~/src/modules/course/course.constants"
+import { lessonPageTitle } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+
+import { buildTitle } from "~/src/lib/seo"
 
 const CURRICULUM = readFileSync("content/courses/saasy-land-courses.json", "utf8")
 
 const parsed = courseZodSchemas.courseDocument.parse(JSON.parse(CURRICULUM))
 
 const lessons = parsed.courses.flatMap(({ chapters }) => chapters.flatMap((chapter) => chapter.lessons))
+
+const BING_TITLE_LIMIT = 70
+
+const catalogueTitle = (locale: SupportedLocale): string =>
+  zod
+    .object({ metadata: zod.object({ title: zod.string() }) })
+    .parse(JSON.parse(readFileSync(`messages/${locale}/pages.courses.json`, "utf8"))).metadata.title
+
+const pageTitles = (locale: SupportedLocale): string[] =>
+  [
+    catalogueTitle(locale),
+    ...parsed.courses.flatMap((course) => {
+      const courseTitle = course.title[locale] ?? ""
+
+      return [
+        courseTitle,
+        ...course.chapters.flatMap((chapter) =>
+          chapter.lessons.map((lesson) => lessonPageTitle({ course: courseTitle, lesson: lesson.title[locale] ?? "" })),
+        ),
+      ]
+    }),
+  ].map((title) => buildTitle({ locale, title }))
 
 const texts = parsed.courses.flatMap((course) => [
   course.title,
@@ -41,5 +67,15 @@ describe("the curriculum file", () => {
         expect(lengths).toStrictEqual(I18N.SUPPORTED_LOCALES.map(() => list[I18N.DEFAULT_LOCALE]?.length))
       }
     }
+  })
+
+  it("titles the catalogue, every course page and every lesson page in at most 70 characters in every locale, with the lesson's name", () => {
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      expect(pageTitles(locale).filter((title) => title.length > BING_TITLE_LIMIT)).toStrictEqual([])
+    }
+    expect(lessonPageTitle({ course: "The code walkthrough", lesson: "Middleware: authorized, withRequest, withRateLimit" })).toBe(
+      "Middleware: authorized, withRequest, withRateLimit",
+    )
+    expect(lessonPageTitle({ course: "The code walkthrough", lesson: "Tests" })).toBe("Tests · The code walkthrough")
   })
 })

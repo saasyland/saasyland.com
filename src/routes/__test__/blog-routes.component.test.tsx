@@ -161,6 +161,7 @@ describe("blog routes", () => {
     const post: BlogPostSummary = {
       date: "2026-09-01",
       image: undefined,
+      imageAlt: "",
       readingTimeMinutes: 14,
       summary: "A post with a reading time calculated by the server.",
       tags: [],
@@ -172,7 +173,10 @@ describe("blog routes", () => {
     const segment = vi.spyOn(Intl.Segmenter.prototype, "segment").mockReturnValue(browserWords)
     await renderBlog({ locale, path: `/${locale}/blog`, posts: [post] })
     expect(screen.getByText(label)).toBeVisible()
-    expect(segment).not.toHaveBeenCalled()
+    const granularities = segment.mock.contexts.flatMap((context) =>
+      context instanceof Intl.Segmenter ? [context.resolvedOptions().granularity] : [],
+    )
+    expect(granularities).not.toContain("word")
   })
 })
 

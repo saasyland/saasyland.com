@@ -31,7 +31,7 @@ describe("VideoPlayer on the server", () => {
     const html = renderToString(
       <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
         <Player poster={PLAYBACK.poster} title="Module boundaries">
-          <VideoPlayer playback={PLAYBACK} sizes="100vw" />
+          <VideoPlayer playback={PLAYBACK} sizes="100vw" title="Lesson" />
         </Player>
       </IntlProvider>,
     )

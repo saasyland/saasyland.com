@@ -281,7 +281,8 @@ describe("course showcase data", () => {
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
     expect(screen.getByRole("link", { name: nameMatching("+ 5 more lessons") })).toHaveAttribute("href", "/courses/code-walkthrough")
     expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
-    expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", "")
+    expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", WALKTHROUGH.title)
+    expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("aria-hidden", "true")
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
   })
 

@@ -141,7 +141,8 @@ describe("course catalogue", () => {
     expect(tutorial).toHaveTextContent(`${messages.kinds.tutorial}${messages.levels.advanced}`)
     expect(tutorial).toHaveTextContent(`${messages.catalogue.recordingNow}0 lessons`)
     expect(tutorial).not.toHaveTextContent("min")
-    expect(tutorial.querySelector("img")).toHaveAttribute("alt", "")
+    expect(tutorial.querySelector("img")).toHaveAttribute("alt", "One-off tutorial")
+    expect(tutorial.querySelector("img")).toHaveAttribute("aria-hidden", "true")
     expect(tutorial.querySelector("img")).toHaveAttribute("loading", "lazy")
     const band = within(
       screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) }).closest("aside") ?? document.body,
@@ -373,7 +374,8 @@ describe("course page panel and lists", () => {
 
     expect(screen.getByText("Foundations in short.")).toBeVisible()
     expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("loading", "lazy")
-    expect(document.querySelector("[data-slot=course-cover][alt='']")).toHaveAttribute("fetchpriority", "high")
+    expect(document.querySelector("[data-slot=course-cover][aria-hidden=true]")).toHaveAttribute("fetchpriority", "high")
+    expect(document.querySelector("[data-slot=course-cover][aria-hidden=true]")).toHaveAttribute("alt", "The walkthrough")
     expect(screen.getAllByText("3 of 4 lessons ready")).toHaveLength(3)
     const outcomes = screen.getByRole("heading", { level: 2, name: messages.course.outcomes }).nextElementSibling
     expect(outcomes).toHaveTextContent("Ship it")

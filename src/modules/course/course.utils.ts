@@ -17,6 +17,7 @@ import {
   type ShareImage,
   type StructuredDataNode,
   absoluteUrl,
+  fittingTitle,
   localizedUrl,
   toStructuredDataHtml,
 } from "~/src/lib/seo"
@@ -68,6 +69,9 @@ export const courseShareImage = (course: { readonly cover: string | null; readon
   shareImageSchema.safeParse(course).data
 
 export const coursePath = (slug: string): string => `${ROUTES.COURSES}/${slug}`
+
+export const lessonPageTitle = ({ course, lesson }: { course: string; lesson: string }): string =>
+  fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
 
 const offerCategory = (lessons: readonly Lesson[]): string => {
   const paid = lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PAID).length

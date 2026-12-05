@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Blog",
+    "description": "Every published blog post, with the languages it is written in, the day it was published and the day it was last updated."
+  },
+  "title": "Blog",
+  "description": "Every post the deployed build publishes, with the languages it is written in. Posts are MDX files in Git, so a new post appears here once its build is deployed.",
+  "table": {
+    "headers": {
+      "post": "Post",
+      "languages": "Languages",
+      "published": "Published",
+      "updated": "Updated"
+    },
+    "notUpdated": "Not updated",
+    "search": "Search by title",
+    "empty": "No post is published yet",
+    "emptyDescription": "A post appears here once a build that includes its MDX files is deployed."
+  },
+  "actions": {
+    "menu": "Actions for {title}",
+    "view": "View on site",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "The link could not be copied"
+  }
+}

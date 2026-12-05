@@ -115,7 +115,11 @@ As tags classificam os posts, filtram o arquivo em `/blog` e preenchem os `artic
 
 ## Edição
 
-Os posts são arquivos MDX no Git. O painel administrativo não tem editor de blog: um post é escrito, revisado e publicado como um pull request.
+Os posts são arquivos MDX no Git, e um post é escrito, revisado e publicado como um pull request; o painel administrativo ainda não tem editor.
+
+`/admin/blog` (`src/routes/admin.blog.index.tsx`) lista os posts publicados, do mais recente ao mais antigo, com os idiomas em que cada um foi escrito, o dia da primeira publicação e, se mudou depois, o da última atualização, e o menu de cada linha abre o post no site ou copia o link dele. `getBlogPosts`, em `src/lib/blog-posts.ts`, uma função de servidor protegida por `authorized({ admin: ["access"] })`, lê os posts do índice do blog de cada idioma que o build gerou (`loadBlogIndex`) e junta o que cada índice diz de cada post, então a lista não precisa de banco de dados nem de chamadas ao GitHub e mostra exatamente o que o build implantado publica. Um idioma conta para um post só quando o post tem um arquivo próprio nele. Um post não publicado não está em nenhum índice, então a lista o deixa de fora.
+
+`blog-posts.test.ts` verifica a junção e quem pode ler a lista, `admin-blog-routes.component.test.tsx` a lista, a busca, o menu e o esqueleto dela, e `admin-blog.spec.ts` a lista no navegador em comparação com os posts de `content/blog`.
 
 ## Verificações
 

@@ -6,6 +6,7 @@ import { LEGAL_PAGES } from "./legal.pages"
 import { LICENSE_PAGES } from "./license.pages"
 import { NEWSLETTER_PAGES } from "./newsletter.pages"
 import { PAYMENTS_PAGES } from "./payments.pages"
+import { POST_EDITOR_PAGES } from "./post-editor.pages"
 import { PRODUCTS_PAGES } from "./products.pages"
 
 export interface PageEntry {
@@ -25,6 +26,7 @@ const ENTRIES: readonly PageEntry[] = [
   ...LICENSE_PAGES,
   ...NEWSLETTER_PAGES,
   ...PAYMENTS_PAGES,
+  ...POST_EDITOR_PAGES,
   ...PRODUCTS_PAGES,
 ]
 

@@ -115,7 +115,11 @@ Les étiquettes classent les articles, filtrent les archives sur `/blog` et alim
 
 ## Rédaction
 
-Les articles sont des fichiers MDX dans Git. L’administration n’a pas d’éditeur de blog : un article est écrit, relu et publié sous forme de pull request.
+Les articles sont des fichiers MDX dans Git, et un article est écrit, relu et publié sous forme de pull request ; l’administration n’a pas encore d’éditeur.
+
+`/admin/blog` (`src/routes/admin.blog.index.tsx`) liste les articles publiés, du plus récent au plus ancien, avec les langues dans lesquelles chacun est écrit, le jour de sa première publication et, s’il a changé depuis, celui de sa dernière mise à jour, et le menu de chaque ligne ouvre l’article sur le site ou copie son lien. `getBlogPosts`, dans `src/lib/blog-posts.ts`, une fonction serveur protégée par `authorized({ admin: ["access"] })`, les lit dans l’index du blog de chaque langue que le build a écrit (`loadBlogIndex`) et réunit ce que chaque index dit de chaque article : la liste n’a besoin ni d’une base de données ni d’un appel à GitHub, et montre exactement ce que publie le build déployé. Une langue ne compte pour un article que si l’article y a son propre fichier. Un article non publié ne figure dans aucun index, donc la liste l’ignore.
+
+`blog-posts.test.ts` vérifie la fusion et qui peut lire la liste, `admin-blog-routes.component.test.tsx` la liste, sa recherche, son menu et son squelette, et `admin-blog.spec.ts` la liste dans le navigateur par rapport aux articles de `content/blog`.
 
 ## Vérifications
 

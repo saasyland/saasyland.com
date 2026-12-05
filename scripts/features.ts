@@ -333,7 +333,22 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
     names: { [ROUTES_FILE]: ["ROUTES.API.AUTH.CUSTOMER_PORTAL", "ROUTES.API.AUTH.POLAR"] },
     requires: [FEATURE.AUTH],
   },
-  [FEATURE.POST_EDITOR]: { files: ["e2e/data/post-editor.flows.ts"], requires: [FEATURE.AUTH] },
+  [FEATURE.POST_EDITOR]: {
+    files: [
+      "e2e/data/post-editor.{flows,pages}.ts",
+      "e2e/specs/admin-blog.spec.ts",
+      "messages/*/{navigation.post-editor,pages.admin.blog}.json",
+      "src/data/admin-blog.ts",
+      "src/lib/blog-posts.ts",
+      "src/lib/__test__/blog-posts.test.ts",
+      "src/routes/admin.blog.*.tsx",
+      "src/routes/__test__/admin-blog-*",
+      "src/presentation/components/custom/admin/blog/**",
+      "src/presentation/components/custom/admin/blog-pending.tsx",
+    ],
+    names: { [ROUTES_FILE]: ["ROUTES.ADMIN.BLOG"] },
+    requires: [FEATURE.AUTH, FEATURE.CONTENT],
+  },
   [FEATURE.PRODUCTS]: {
     files: [
       "e2e/data/products.{flows,pages,seed}.ts",

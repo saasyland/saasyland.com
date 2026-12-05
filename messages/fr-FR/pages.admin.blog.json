@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Blog",
+    "description": "Tous les articles publiés du blog, avec les langues dans lesquelles ils sont écrits, le jour de leur publication et celui de leur dernière mise à jour."
+  },
+  "title": "Blog",
+  "description": "Chaque article que publie le build déployé, avec les langues dans lesquelles il est écrit. Les articles sont des fichiers MDX dans Git, donc un nouvel article apparaît ici dès que son build est déployé.",
+  "table": {
+    "headers": {
+      "post": "Article",
+      "languages": "Langues",
+      "published": "Publié le",
+      "updated": "Mis à jour le"
+    },
+    "notUpdated": "Pas de mise à jour",
+    "search": "Rechercher par titre",
+    "empty": "Aucun article publié pour l’instant",
+    "emptyDescription": "Un article apparaît ici dès qu’un build qui inclut ses fichiers MDX est déployé."
+  },
+  "actions": {
+    "menu": "Actions pour {title}",
+    "view": "Voir sur le site",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "copyFailed": "Impossible de copier le lien"
+  }
+}

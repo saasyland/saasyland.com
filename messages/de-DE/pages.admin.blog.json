@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Blog",
+    "description": "Alle veröffentlichten Blogbeiträge mit ihren Sprachen, dem Tag der Veröffentlichung und dem Tag der letzten Aktualisierung."
+  },
+  "title": "Blog",
+  "description": "Jeder Beitrag, den der deployte Build veröffentlicht, mit den Sprachen, in denen er vorliegt. Beiträge sind MDX-Dateien in Git, ein neuer Beitrag erscheint hier also, sobald sein Build deployt ist.",
+  "table": {
+    "headers": {
+      "post": "Beitrag",
+      "languages": "Sprachen",
+      "published": "Veröffentlicht",
+      "updated": "Aktualisiert"
+    },
+    "notUpdated": "Nicht aktualisiert",
+    "search": "Nach Titel suchen",
+    "empty": "Noch kein Beitrag veröffentlicht",
+    "emptyDescription": "Ein Beitrag erscheint hier, sobald ein Build mit seinen MDX-Dateien deployt ist."
+  },
+  "actions": {
+    "menu": "Aktionen für {title}",
+    "view": "Auf der Website ansehen",
+    "copyLink": "Link kopieren",
+    "copied": "Link kopiert",
+    "copyFailed": "Der Link konnte nicht kopiert werden"
+  }
+}

@@ -45,6 +45,7 @@ import { Route as SiteMarketingTermsRouteImport } from './routes/_site._marketin
 import { Route as SiteMarketingWithdrawalRouteImport } from './routes/_site._marketing.withdrawal'
 import { Route as SiteDocsIndexRouteImport } from './routes/_site.docs.index'
 import { Route as SiteDocsSplatRouteImport } from './routes/_site.docs.$'
+import { Route as AdminBlogIndexRouteImport } from './routes/admin.blog.index'
 import { Route as AdminCoursesIndexRouteImport } from './routes/admin.courses.index'
 import { Route as AdminCoursesCourseIdRouteImport } from './routes/admin.courses.$courseId'
 import { Route as AdminCoursesCreateRouteImport } from './routes/admin.courses.create'
@@ -254,6 +255,11 @@ const SiteDocsSplatRoute = SiteDocsSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => SiteDocsRoute,
 } as any)
+const AdminBlogIndexRoute = AdminBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -462,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/settings/delete-account': typeof AppSettingsDeleteAccountRoute
   '/docs/': typeof SiteDocsIndexRoute
+  '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/courses/': typeof AdminCoursesIndexRoute
   '/admin/newsletter/': typeof AdminNewsletterIndexRoute
   '/admin/orders/': typeof AdminOrdersIndexRoute
@@ -520,6 +527,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/settings/delete-account': typeof AppSettingsDeleteAccountRoute
   '/docs': typeof SiteDocsIndexRoute
+  '/admin/blog': typeof AdminBlogIndexRoute
   '/admin/courses': typeof AdminCoursesIndexRoute
   '/admin/newsletter': typeof AdminNewsletterIndexRoute
   '/admin/orders': typeof AdminOrdersIndexRoute
@@ -589,6 +597,7 @@ export interface FileRoutesById {
   '/app/settings_/delete-account': typeof AppSettingsDeleteAccountRoute
   '/_site/_marketing/': typeof SiteMarketingIndexRoute
   '/_site/docs/': typeof SiteDocsIndexRoute
+  '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/courses/': typeof AdminCoursesIndexRoute
   '/admin/newsletter/': typeof AdminNewsletterIndexRoute
   '/admin/orders/': typeof AdminOrdersIndexRoute
@@ -657,6 +666,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/app/settings/delete-account'
     | '/docs/'
+    | '/admin/blog/'
     | '/admin/courses/'
     | '/admin/newsletter/'
     | '/admin/orders/'
@@ -715,6 +725,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/app/settings/delete-account'
     | '/docs'
+    | '/admin/blog'
     | '/admin/courses'
     | '/admin/newsletter'
     | '/admin/orders'
@@ -783,6 +794,7 @@ export interface FileRouteTypes {
     | '/app/settings_/delete-account'
     | '/_site/_marketing/'
     | '/_site/docs/'
+    | '/admin/blog/'
     | '/admin/courses/'
     | '/admin/newsletter/'
     | '/admin/orders/'
@@ -1068,6 +1080,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/docs/$'
       preLoaderRoute: typeof SiteDocsSplatRouteImport
       parentRoute: typeof SiteDocsRoute
+    }
+    '/admin/blog/': {
+      id: '/admin/blog/'
+      path: '/blog'
+      fullPath: '/admin/blog/'
+      preLoaderRoute: typeof AdminBlogIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/courses/': {
       id: '/admin/courses/'
@@ -1436,6 +1455,7 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminNewsletterComposeRoute: typeof AdminNewsletterComposeRoute
   AdminOrdersOrderIdRoute: typeof AdminOrdersOrderIdRoute
+  AdminBlogIndexRoute: typeof AdminBlogIndexRoute
   AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
 }
@@ -1448,6 +1468,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminNewsletterComposeRoute: AdminNewsletterComposeRoute,
   AdminOrdersOrderIdRoute: AdminOrdersOrderIdRoute,
+  AdminBlogIndexRoute: AdminBlogIndexRoute,
   AdminOrdersIndexRoute: AdminOrdersIndexRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
 }

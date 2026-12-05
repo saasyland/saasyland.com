@@ -2,7 +2,16 @@ import { execFileSync } from "node:child_process"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder, polarSubscription } from "~/src/platform/testing/lib/polar"
+import {
+  POLAR_API_VERSION,
+  type PolarProduct,
+  polarCustomer,
+  polarDiscount,
+  polarOrder,
+  polarProduct,
+  polarSubscription,
+} from "~/src/platform/testing/lib/polar"
+import { seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
 import {
   POLAR_ORDER_STATUS,
@@ -10,13 +19,15 @@ import {
   POLAR_SUBSCRIPTION_STATUS,
   POLAR_WEBHOOK_EVENT,
 } from "~/src/integrations/polar/polar.constants"
-import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
+import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, type PolarEventHandler, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { ORDER_WEBHOOK_EVENTS } from "~/src/modules/order/order.constants"
 import type { recordOrder } from "~/src/modules/order/use-cases/record-order"
 import { SUBSCRIPTION_WEBHOOK_EVENTS } from "~/src/modules/subscription/subscription.constants"
 import type { recordSubscription } from "~/src/modules/subscription/use-cases/record-subscription"
+
+import { readPriceSnapshot } from "~/src/lib/polar-prices"
 
 const recorders = vi.hoisted(() => ({
   recordOrder: vi.fn<typeof recordOrder>(),
@@ -48,6 +59,10 @@ const SUBSCRIPTION = polarSubscription({ customer: CUSTOMER, product: PRODUCT, s
 const SENT = { api_version: POLAR_API_VERSION, timestamp: "2026-11-16T12:00:00.000Z" }
 
 const [ORDERS, SUBSCRIPTIONS] = POLAR_EVENT_HANDLERS
+
+const PRICES = POLAR_EVENT_HANDLERS.find(({ events }: PolarEventHandler) => events.includes(POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED))
+
+const NEW_PRICE = 1900
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -125,5 +140,48 @@ describe("the copies of Polar's orders and subscriptions", () => {
 
     expect(recorders.recordOrder).not.toHaveBeenCalled()
     expect(recorders.recordSubscription).not.toHaveBeenCalled()
+  })
+})
+
+describe("the snapshot of Polar's prices", () => {
+  it("listens to every event that creates or changes a product or a discount", () => {
+    expect(PRICES?.events).toStrictEqual([
+      POLAR_WEBHOOK_EVENT.DISCOUNT_CREATED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_UPDATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_CREATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
+    ])
+  })
+
+  it("stores the price a product has in Polar now when Polar says the product changed", async () => {
+    seedPolarCatalogue({ licenseKeyBenefits: [], products: [PRODUCT] })
+    await readPriceSnapshot()
+    setPolarProductPrice(PRODUCT.id, NEW_PRICE)
+
+    await handlePolarEvent({ ...SENT, data: polarProduct("organization", PRODUCT), type: POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED })
+    const snapshot = await readPriceSnapshot()
+
+    expect(snapshot?.products).toContainEqual({
+      amount: NEW_PRICE,
+      currency: DEFAULT_CURRENCY_CODE,
+      id: PRODUCT.id,
+    })
+  })
+
+  it("stores the prices again when Polar says a discount was deleted", async () => {
+    seedPolarCatalogue({ licenseKeyBenefits: [], products: [PRODUCT] })
+    await readPriceSnapshot()
+    setPolarProductPrice(PRODUCT.id, NEW_PRICE)
+    const discount = polarDiscount("organization", { basisPoints: 1000, id: "gone", metadata: {}, name: "Gone", products: [] })
+
+    await handlePolarEvent({ ...SENT, data: discount, type: POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED })
+    const snapshot = await readPriceSnapshot()
+
+    expect(snapshot?.products).toContainEqual({
+      amount: NEW_PRICE,
+      currency: DEFAULT_CURRENCY_CODE,
+      id: PRODUCT.id,
+    })
   })
 })

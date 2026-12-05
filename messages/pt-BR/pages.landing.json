@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Um kit inicial de SaaS à prova de agentes de IA",
-    "description": "Seu agente programa; cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que entra. Código puro no seu stack, a partir de {price}, pagamento único."
+    "description": "Seu agente programa; cobertura de {coverageThreshold, number}%, tipos estritos e um AGENTS.md decidem o que entra. Código puro no seu stack, com pagamento único."
   },
   "hero": {
     "title": "A base SaaS que <accent>seu agente de IA não quebra</accent>.",
@@ -240,7 +240,7 @@
     "description": "Comece de graça com o código-fonte deste site, sob licença MIT, ou pague uma vez pelo gerador: atualizações vitalícias do núcleo e nenhuma taxa por usuário. A mesma lógica de custos que esta base de código foi feita para você oferecer aos seus próprios clientes.",
     "ledger": {
       "lead": "Você não está comprando código. Está comprando seu tempo de volta.",
-      "body": "Converta o preço em horas de trabalho. A {hourlyRate} por hora, <price></price> são menos de {coreHours, plural, one {# hora} other {# horas}} do seu tempo. O trabalho que a compra substitui leva muito mais: autenticação com dois fatores e OAuth, camada de dados tipada, e-mails transacionais, um painel administrativo, internacionalização em {languages, number} idiomas e uma suíte de testes que barra o merge de verdade. Cada um deles é um problema já resolvido que você resolveria de novo, e nenhum é o motivo pelo qual alguém vai pagar você."
+      "body": "Converta o preço em horas de trabalho. A {hourlyRate} por hora, <price></price> são menos de <hours></hours> do seu tempo. O trabalho que a compra substitui leva muito mais: autenticação com dois fatores e OAuth, camada de dados tipada, e-mails transacionais, um painel administrativo, internacionalização em {languages, number} idiomas e uma suíte de testes que barra o merge de verdade. Cada um deles é um problema já resolvido que você resolveria de novo, e nenhum é o motivo pelo qual alguém vai pagar você."
     },
     "otherOptions": "Outras opções"
   },

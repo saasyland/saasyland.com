@@ -7,11 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-
-import { TIER_PRICES } from "~/src/data/license"
-
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -94,7 +89,6 @@ describe("landing page star count during server rendering", () => {
       metadata: {
         ...english.metadata,
         description: english.metadata.description
-          .replace("{price}", new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(TIER_PRICES[LICENSE_TIER.CORE]))
           .replace("{coverageThreshold, number}", String(REPOSITORY_FACTS.coverageThreshold))
           .replace("{languages, number}", String(REPOSITORY_FACTS.languages)),
       },

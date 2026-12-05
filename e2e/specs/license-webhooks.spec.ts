@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import type { APIRequestContext, Page } from "@playwright/test"
 import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
-import { TIER_PRICES } from "../../src/data/license"
+import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
 import { REFUND_TERMS } from "../../src/data/refunds"
 import { polarDashboardUrl } from "../../src/integrations/polar/polar.constants"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
@@ -162,7 +162,7 @@ test.describe("licence webhooks", () => {
     const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
     const { key, orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
 
-    await refundOrder(request, orderId, toMinorUnits(TIER_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) / HALF)
+    await refundOrder(request, orderId, toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) / HALF)
 
     await openLicence(appPage, page)
     await expect(page.getByText(key, { exact: true })).toBeVisible()
@@ -230,7 +230,7 @@ test.describe("licence webhooks", () => {
 
     const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.REFUND_NOTICE, 1)
     const amount = new Intl.NumberFormat("en-US", { currency: DEFAULT_CURRENCY_CODE, style: "currency" }).format(
-      TIER_PRICES[LICENSE_TIER.COMPLETE],
+      LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE],
     )
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Complete licence was refunded`)
     expect(notice.html).toContain(`We refunded ${amount} for order`)

@@ -6,7 +6,7 @@ metaDescription: "Dokumentationsdrift stoppen, wenn KI-Agenten Dokumentation sch
 excerpt: "Eine Zahl, die in eine Seite eingetippt wird, ist eine Kopie von etwas, das der Code weiß, und jede Kopie driftet. Wenn Agenten Dokumentation, Beiträge und Übersetzungen schreiben, driftet sie in jeder Sprache zugleich. Dieser Leitfaden ordnet jede Art von Aussage auf einer Website danach, wo ihre Wahrheit liegt, und zeigt den Build-Schritt, die Komponenten, die Prüfungen und die Status, die saasyland.com davon abhalten, etwas zu behaupten, was der Code nicht tut."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Ein cyanfarbenes Quadrat speist über verzweigte Linien fünf Reihen weißer Quadrate: jede Zahl der Website aus einer einzigen Quelle."
 tags:
@@ -207,7 +207,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 Eine Zahl wird mit den Trennzeichen der Locale formatiert und, mit einer `unit`, mit dem Wort der Locale für Sekunden, Stunden, Tage oder Prozent, im richtigen Plural. Ein String wird als Code ausgegeben, weil jeder String-Fakt ein Pfad, ein Befehl oder ein Bezeichner ist, der in jeder Sprache gleich aussehen muss. Eine Liste wird zur Liste von Code in der Locale: „a, b and c“ auf Englisch, „a, b et c“ auf Französisch.
 
-Tabellen werden genauso behandelt. `<RepositoryTable>` gibt Zeilen aus, die der Code baut, unter Spaltennamen, die die Seite übersetzt: die Berechtigungs-Statements jeder Rolle, die Commit-Typen und ihre Emoji, die regionalen Preismultiplikatoren mit ihren Ländern, die Anredeformen, die jede Sprache nicht verwenden darf. Eine Tabelle, die in <RepositoryFact name="languages" /> Sprachen eingetippt ist, sind <RepositoryFact name="languages" /> Kopien einer Datenstruktur; eine Tabelle, die aus der Struktur ausgegeben wird, ist eine.
+Tabellen werden genauso behandelt. `<RepositoryTable>` gibt Zeilen aus, die der Code baut, unter Spaltennamen, die die Seite übersetzt: die Berechtigungs-Statements jeder Rolle, die Commit-Typen und ihre Emoji, die verschobenen Seiten und ihre neuen Adressen, die Anredeformen, die jede Sprache nicht verwenden darf. Eine Tabelle, die in <RepositoryFact name="languages" /> Sprachen eingetippt ist, sind <RepositoryFact name="languages" /> Kopien einer Datenstruktur; eine Tabelle, die aus der Struktur ausgegeben wird, ist eine.
 
 An drei Orten lässt sich keine Komponente rendern, und jeder braucht seine eigene Antwort:
 
@@ -243,7 +243,7 @@ Jeder Codeblock mit Titel in diesem Artikel wird so geprüft, in allen <Reposito
 
 **Halte Übersetzungen an die Struktur der englischen Seite.** Eine Übersetzung muss dieselben Inline-Code-Spans, dieselben Komponenten mit denselben Props, dieselben Links und dieselbe Zahl von Tabellenzeilen haben wie die englische Seite. Das ist die Prüfung, die übersetzten Befehlen und Pfaden endgültig ein Ende gemacht hat: Ein Übersetzer, Mensch oder Agent, kann jeden Satz umformulieren, aber kein einziges Zeichen zwischen Backticks ändern.
 
-**Prüfe externe Systeme vor einem Deploy gegen den Code.** Preise sind in `TIER_PRICES` deklariert; der Zahlungsanbieter hat eine eigene Kopie in seinem Produktkatalog, und eine Abweichung dort würde einen Preis berechnen, während die Seite einen anderen zeigt. Unser Deploy-Skript, `bun run deploy:<environment>`, führt vor dem Build `polar:verify` aus und schlägt fehl, wenn der Preis eines Polar-Produkts von der Konstante abweicht oder seine Lizenzschlüssel eine andere Zahl von Geräten erlauben als `LICENSE_ACTIVATION_LIMITS`. Der Deploy, den die CI bei jedem Push nach `main` ausführt, führt es nicht aus, weil die CI keine `.env.<environment>` lesen kann; deshalb führen wir es nach jeder Änderung in Polar auch von Hand aus. Die Fehlermeldung nennt die Konstante, sodass jeder, der sie liest, weiß, welche Seite die Quelle ist.
+**Überlass die Zahlen dem externen System und prüfe jede Kopie vor einem Deploy.** Preise liegen im Produktkatalog des Zahlungsanbieters, und die Seiten lesen sie von dort: Der Worker schreibt jeden Preis aus einem Snapshot des Katalogs in die Seite, den die Webhooks des Anbieters aktualisieren, sodass sich ein Preis an einer Stelle ändert. Der Lizenz-Checkout hält noch eine eigene Kopie in `TIER_PRICES`, und eine Abweichung dort würde einen Preis berechnen, während die Seite einen anderen zeigt. Unser Deploy-Skript, `bun run deploy:<environment>`, führt vor dem Build `polar:verify` aus und schlägt fehl, wenn der Preis eines Polar-Produkts von dieser Kopie abweicht oder seine Lizenzschlüssel eine andere Zahl von Geräten erlauben als `LICENSE_ACTIVATION_LIMITS`. Der Deploy, den die CI bei jedem Push nach `main` ausführt, führt es nicht aus, weil die CI keine `.env.<environment>` lesen kann; deshalb führen wir es nach jeder Änderung in Polar auch von Hand aus. Die Fehlermeldung nennt die Konstante, sodass jeder, der sie liest, weiß, welche Seite die Quelle ist.
 
 ## Status statt Zeitformen
 
@@ -296,7 +296,7 @@ export const HEAD_START_HOURS = Math.min(
 
 Die Hauptzahl lautet <RepositoryFact name="headStartHours" />. Die Obergrenze ist die Zahl, die die Website schon behauptete, bevor es die Zeilen gab, sodass die Aufschlüsselung die Behauptung nur bestätigen oder senken konnte. Wird eine Zeile entfernt, fällt die Zahl, ohne dass jemand eine Seite bearbeitet. Beiträge, die sie besprechen, geben jede Zeile mit ihrer Schätzung aus, sodass ein Leser, der einer Schätzung nicht zustimmt, sieht, welcher und um wie viel.
 
-Dasselbe gilt für jede Zahl, die aus einem Preis abgeleitet ist. Die Behauptung, dass Core weniger kostet als <RepositoryFact name="corePriceInHours" unit="hour" /> Arbeitszeit eines Senior-Entwicklers, ist `CORE_PRICE_IN_HOURS`, berechnet aus dem Preis und einem beispielhaften Stundensatz, der daneben deklariert ist, und ein Test schlägt fehl, falls der Preis je nicht mehr unter so vielen Stunden bleibt. #132 entfernte jede in Prosa eingetippte Summe, die aus Preisen abgeleitet war, etwa die Differenz zwischen zwei Paketen, weil eine eingetippte Differenz an dem Tag falsch ist, an dem sich einer der beiden Preise ändert.
+Dasselbe gilt für jede Zahl, die aus einem Preis abgeleitet ist. Die Behauptung, dass Core weniger kostet als <TierPriceInHours tier="core" /> Arbeitszeit eines Senior-Entwicklers, wird überall, wo sie steht, aus dem Preis und einem beispielhaften Stundensatz berechnet: Der Worker teilt den Preis, den er in die Seite schreibt, durch `ILLUSTRATIVE_HOURLY_RATE` und rundet auf, sodass die Zahl der Stunden dem Preis folgt. #132 entfernte jede in Prosa eingetippte Summe, die aus Preisen abgeleitet war, etwa die Differenz zwischen zwei Paketen, weil eine eingetippte Differenz an dem Tag falsch ist, an dem sich einer der beiden Preise ändert.
 
 ## Ein einziger Vertrag zwischen zwei Repositorys
 

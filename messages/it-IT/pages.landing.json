@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Uno starter kit SaaS a prova del tuo agente AI",
-    "description": "Il tuo agente scrive il codice; copertura al {coverageThreshold, number}%, tipi rigorosi e un AGENTS.md decidono cosa entra. Codice standard nel tuo stack, da {price}, una tantum."
+    "description": "Il tuo agente scrive il codice; copertura al {coverageThreshold, number}%, tipi rigorosi e un AGENTS.md decidono cosa entra. Codice standard nel tuo stack, con pagamento unico."
   },
   "hero": {
     "title": "Le fondamenta SaaS che il tuo <accent>agente AI non può rompere</accent>.",
@@ -240,7 +240,7 @@
     "description": "Parti gratis dal codice sorgente MIT di questo sito, oppure paga una volta sola il generatore: aggiornamenti a vita del codice di base e nessun costo per utente. Le stesse condizioni che questa codebase è pensata per farti offrire ai tuoi clienti.",
     "ledger": {
       "lead": "Non stai comprando codice: stai ricomprando il tuo tempo.",
-      "body": "Misura il prezzo in ore di lavoro. A {hourlyRate} l’ora, <price></price> sono meno di {coreHours, plural, one {# ora} other {# ore}} del tuo tempo. Il lavoro che sostituisce richiede molto di più: autenticazione a due fattori e OAuth, un livello dati tipizzato, email transazionali, una console di amministrazione, l’internazionalizzazione in {languages, number} lingue e una suite di test che blocca davvero il merge. Sono tutti problemi già risolti che risolveresti di nuovo, e nessuno di essi è il motivo per cui qualcuno ti pagherà."
+      "body": "Misura il prezzo in ore di lavoro. A {hourlyRate} l’ora, <price></price> sono meno di <hours></hours> del tuo tempo. Il lavoro che sostituisce richiede molto di più: autenticazione a due fattori e OAuth, un livello dati tipizzato, email transazionali, una console di amministrazione, l’internazionalizzazione in {languages, number} lingue e una suite di test che blocca davvero il merge. Sono tutti problemi già risolti che risolveresti di nuovo, e nessuno di essi è il motivo per cui qualcuno ti pagherà."
     },
     "otherOptions": "Altre opzioni"
   },

@@ -6,7 +6,7 @@ metaDescription: "Enrayer la dérive de la documentation écrite par des agents 
 excerpt: "Un nombre saisi dans une page est une copie de quelque chose que le code sait, et toute copie dérive. Quand des agents écrivent la documentation, les articles et les traductions, elle dérive dans toutes les langues à la fois. Ce guide classe chaque type d’énoncé d’un site selon l’endroit où se trouve sa vérité, et montre l’étape de build, les composants, les vérifications et les statuts qui empêchent saasyland.com d’affirmer ce que le code ne fait pas."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un carré cyan alimente cinq rangées de carrés blancs par des lignes ramifiées : chaque chiffre du site tiré d’une source unique."
 tags:
@@ -205,7 +205,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 Un nombre est formaté avec les séparateurs de la locale et, avec une `unit`, avec le mot de la locale pour les secondes, les heures, les jours ou le pourcentage, au bon pluriel. Une chaîne est affichée comme du code, car chaque fait de type chaîne est un chemin, une commande ou un identifiant qui doit être identique dans toutes les langues. Une liste devient une liste de code mise en forme selon la locale : « a, b and c » en anglais, « a, b et c » en français.
 
-Les tableaux reçoivent le même traitement. `<RepositoryTable>` affiche des lignes que le code construit, sous des noms de colonnes que la page traduit : les déclarations de permissions de chaque rôle, les types de commit et leurs émojis, les multiplicateurs de prix régionaux avec leurs pays, les formes d’adresse que chaque langue ne doit pas employer. Un tableau saisi dans <RepositoryFact name="languages" /> langues, ce sont <RepositoryFact name="languages" /> copies d’une structure de données ; un tableau affiché à partir de la structure n’en est qu’une.
+Les tableaux reçoivent le même traitement. `<RepositoryTable>` affiche des lignes que le code construit, sous des noms de colonnes que la page traduit : les déclarations de permissions de chaque rôle, les types de commit et leurs émojis, les pages qui ont été déplacées et leur nouvelle adresse, les formes d’adresse que chaque langue ne doit pas employer. Un tableau saisi dans <RepositoryFact name="languages" /> langues, ce sont <RepositoryFact name="languages" /> copies d’une structure de données ; un tableau affiché à partir de la structure n’en est qu’une.
 
 Trois endroits ne peuvent pas rendre un composant, et chacun demande sa propre réponse :
 
@@ -241,7 +241,7 @@ Chaque bloc de code titré de cet article est vérifié ainsi, dans les <Reposit
 
 **Imposez aux traductions la structure de la page anglaise.** Une traduction doit avoir les mêmes extraits de code en ligne, les mêmes composants avec les mêmes props, les mêmes liens et le même nombre de lignes de tableau que la page anglaise. C’est la vérification qui a mis fin pour de bon aux commandes et aux chemins traduits : un traducteur, humain ou agent, peut reformuler chaque phrase, mais ne peut pas changer un seul caractère entre accents graves.
 
-**Vérifiez les systèmes externes par rapport au code avant un déploiement.** Les prix sont déclarés dans `TIER_PRICES` ; le prestataire de paiement en garde sa propre copie dans son catalogue de produits, et un écart à cet endroit facturerait un prix pendant que la page en affiche un autre. Notre script de déploiement, `bun run deploy:<environment>`, lance `polar:verify` avant le build, et il échoue quand le prix d’un produit Polar diffère de la constante ou que ses clés de licence autorisent un autre nombre de machines que `LICENSE_ACTIVATION_LIMITS`. Le déploiement que la CI lance à chaque push sur `main` ne l’exécute pas, car la CI n’a aucun `.env.<environment>` à lire ; nous le lançons donc aussi à la main après chaque changement dans Polar. Le message d’erreur nomme la constante : quiconque le lit sait donc quel côté fait foi.
+**Laissez le système externe maître de ses chiffres, et vérifiez chaque copie avant un déploiement.** Les prix vivent dans le catalogue de produits du prestataire de paiement, et les pages les y lisent : le Worker écrit chaque prix dans la page à partir d’un instantané du catalogue que rafraîchissent les webhooks du prestataire, si bien qu’un prix change à un seul endroit. Le paiement des licences garde encore sa propre copie dans `TIER_PRICES`, et un écart à cet endroit facturerait un prix pendant que la page en affiche un autre. Notre script de déploiement, `bun run deploy:<environment>`, lance `polar:verify` avant le build, et il échoue quand le prix d’un produit Polar diffère de cette copie ou que ses clés de licence autorisent un autre nombre de machines que `LICENSE_ACTIVATION_LIMITS`. Le déploiement que la CI lance à chaque push sur `main` ne l’exécute pas, car la CI n’a aucun `.env.<environment>` à lire ; nous le lançons donc aussi à la main après chaque changement dans Polar. Le message d’erreur nomme la constante : quiconque le lit sait donc quel côté fait foi.
 
 ## Des statuts, pas des temps verbaux
 
@@ -294,7 +294,7 @@ export const HEAD_START_HOURS = Math.min(
 
 Le chiffre phare affiche <RepositoryFact name="headStartHours" />. Le plafond est le nombre que le site affirmait déjà avant que les lignes n’existent : le détail ne pouvait donc que confirmer l’affirmation ou la revoir à la baisse. Si une ligne est supprimée, le chiffre baisse sans que personne ne modifie une page. Les articles qui en parlent affichent chaque ligne avec son estimation : un lecteur en désaccord avec une estimation peut voir laquelle, et de combien.
 
-La même règle vaut pour tout chiffre dérivé d’un prix. L’affirmation selon laquelle Core coûte moins de <RepositoryFact name="corePriceInHours" unit="hour" /> du temps d’un ingénieur senior est `CORE_PRICE_IN_HOURS`, calculé à partir du prix et d’un taux horaire indicatif déclaré à côté, et un test échoue si le prix cesse un jour de rester sous ce nombre d’heures. #132 a supprimé chaque somme dérivée de prix qui était saisie dans la prose, comme la différence entre deux forfaits, car une différence saisie est fausse le jour où l’un des deux prix change.
+La même règle vaut pour tout chiffre dérivé d’un prix. L’affirmation selon laquelle Core coûte moins de <TierPriceInHours tier="core" /> du temps d’un ingénieur senior est calculée à partir du prix et d’un taux horaire indicatif partout où elle apparaît : le Worker divise le prix qu’il écrit dans la page par `ILLUSTRATIVE_HOURLY_RATE` et arrondit au supérieur, si bien que le nombre d’heures suit le prix. #132 a supprimé chaque somme dérivée de prix qui était saisie dans la prose, comme la différence entre deux forfaits, car une différence saisie est fausse le jour où l’un des deux prix change.
 
 ## Un seul contrat entre deux dépôts
 

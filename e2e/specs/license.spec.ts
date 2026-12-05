@@ -4,13 +4,12 @@ import type { Page } from "@playwright/test"
 import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
 import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
-import { TIER_PRICES } from "../../src/data/license"
 import { POLAR_DASHBOARD_HOSTS, POLAR_ORGANIZATION_SLUG } from "../../src/integrations/polar/polar.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { COUNTRY_HEADER } from "../../src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "../../src/modules/license/license.constants"
-import { pppMultiplierKey, regionalPrice } from "../../src/modules/license/license.pricing"
+import { LICENSE_TEST_PRICES, testRegionalPrice } from "../../src/modules/license/__test__/fixtures/polar-product"
 import { SESSION_STALE_TIME_MS } from "../../src/modules/session/session.constants"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT, TEST_UNLICENSED_ORDER } from "../data/licenses"
@@ -125,7 +124,7 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
   await expect(row).toContainText(TEST_UNLICENSED_ORDER.customerId)
   await expect(row).toContainText(
     new Intl.NumberFormat(I18N.DEFAULT_LOCALE, { currency: DEFAULT_CURRENCY_CODE, style: "currency" }).format(
-      TIER_PRICES[TEST_UNLICENSED_ORDER.tier],
+      LICENSE_TEST_PRICES[TEST_UNLICENSED_ORDER.tier],
     ),
   )
   expect(errors).toEqual([])
@@ -344,7 +343,7 @@ test.describe("the licence offer", () => {
     await openOffer({ appPage, authPage, page })
 
     for (const tier of LICENSE_TIERS) {
-      await expect(price(page, TIER_PRICES[tier])).toHaveCount(1)
+      await expect(price(page, LICENSE_TEST_PRICES[tier])).toHaveCount(1)
     }
     await expect(offer(page).locator("s").filter({ visible: true })).toHaveCount(0)
   })
@@ -352,7 +351,7 @@ test.describe("the licence offer", () => {
   test.describe("in a regional-pricing country", () => {
     test.use({ extraHTTPHeaders: { [COUNTRY_HEADER]: REGIONAL_COUNTRY } })
 
-    test("shows each tier's regional price beside its struck-through full price", async ({
+    test("shows each tier's regional price beside a regional pricing label, with nothing struck through", async ({
       appPage,
       authPage,
       page,
@@ -360,10 +359,10 @@ test.describe("the licence offer", () => {
       await openOffer({ appPage, authPage, page })
 
       for (const tier of LICENSE_TIERS) {
-        const regular = `$${String(TIER_PRICES[tier])}`
-        const regional = `$${String(regionalPrice(TIER_PRICES[tier], pppMultiplierKey(REGIONAL_COUNTRY)))}`
-        await expect.poll(async () => offer(page).ariaSnapshot()).toContain(`- paragraph: ${regional} Regular price ${regular} one-time`)
+        const regional = `$${String(testRegionalPrice(LICENSE_TEST_PRICES[tier], REGIONAL_COUNTRY))}`
+        await expect.poll(async () => offer(page).ariaSnapshot()).toContain(`- paragraph: ${regional} one-time Regional pricing`)
       }
+      await expect(offer(page).locator("s")).toHaveCount(0)
     })
   })
 })

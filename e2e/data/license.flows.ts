@@ -161,7 +161,7 @@ export const LICENSE_FLOWS = [
     tests: [
       {
         spec: "sign-up-order-summary.spec.ts",
-        title: "sign-up order summary › a tier in the redirect sums up the order with the price from TIER_PRICES in place of the description",
+        title: "sign-up order summary › a tier in the redirect sums up the order with the price from Polar in place of the description",
       },
       { spec: "sign-up-order-summary.spec.ts", title: "sign-up order summary › without a tier the page keeps the description" },
     ],
@@ -280,12 +280,12 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "tier-structured-data",
-    outcome: "The prerendered landing page describes each tier to search engines as a product whose offer carries its regular price in the currency the page shows",
+    outcome: "The landing page describes each tier to search engines as a product whose offer carries its regular price from Polar in the currency the page shows",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "regional-pricing.spec.ts",
-        title: "the prerendered landing page describes each tier as a product at its regular price in the currency the page shows",
+        title: "the landing page describes each tier as a product at its regular price from Polar in the currency the page shows",
       },
     ],
   },
@@ -293,10 +293,17 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.PURCHASE,
     id: "regional-price-display",
     outcome:
-      "A visitor from a regional-pricing country sees the regional price beside the struck-through full price, can decline it, and the choice survives a reload and a client-side visit",
+      "A visitor from a regional-pricing country sees the regional price as text beside a regional pricing label, with nothing struck through, before any script runs, can decline it, and the choice survives a reload and a client-side visit",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "regional-pricing.spec.ts", title: "shows the regional price next to the struck-through regular price and remembers a decline" },
+      {
+        spec: "regional-pricing.spec.ts",
+        title: "shows the regional price beside a regional pricing label, strikes nothing through and remembers a decline",
+      },
+      {
+        spec: "regional-pricing.spec.ts",
+        title: "writes the regional price, its label and the offer into the page as text before any script runs",
+      },
       { spec: "regional-pricing.spec.ts", title: "keeps regional pricing on a client-side visit to the landing page" },
     ],
   },
@@ -649,7 +656,7 @@ export const LICENSE_FLOWS = [
       { spec: "license.spec.ts", title: "the licence offer › shows each tier's full price outside the regional-pricing countries" },
       {
         spec: "license.spec.ts",
-        title: "the licence offer › in a regional-pricing country › shows each tier's regional price beside its struck-through full price",
+        title: "the licence offer › in a regional-pricing country › shows each tier's regional price beside a regional pricing label, with nothing struck through",
       },
       REGIONAL_CHECKOUT,
     ],

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Kit de démarrage SaaS à l’épreuve des agents IA",
-    "description": "Votre agent code ; une couverture de {coverageThreshold, number} %, des types stricts et AGENTS.md décident de la fusion. Code standard dans votre stack, dès {price}, en une fois."
+    "description": "Votre agent code ; une couverture de {coverageThreshold, number} %, des types stricts et AGENTS.md décident de la fusion. Code standard dans votre stack, en un seul paiement."
   },
   "hero": {
     "title": "Le socle SaaS que votre <accent>agent IA ne peut pas casser</accent>.",
@@ -240,7 +240,7 @@
     "description": "Commencez gratuitement avec le code source MIT de ce site, ou payez une fois pour le générateur : mises à jour à vie du socle, sans frais par utilisateur. Le même modèle économique que cette base de code vous permet d’offrir à vos propres clients.",
     "ledger": {
       "lead": "Vous n’achetez pas du code. Vous rachetez du temps.",
-      "body": "Comptez en heures de travail. À {hourlyRate} de l’heure, <price></price> représentent moins de {coreHours, plural, one {# heure} other {# heures}} de votre temps. Le travail remplacé prend bien plus longtemps : une authentification avec double facteur et OAuth, une couche de données typée, des e-mails transactionnels, une console d’administration, une couche i18n en {languages, number} langues et une suite de tests qui bloque vraiment la fusion. Ce sont autant de problèmes déjà résolus que vous résoudriez une fois de plus, et aucun n’est la raison pour laquelle on vous paiera."
+      "body": "Comptez en heures de travail. À {hourlyRate} de l’heure, <price></price> représentent moins de <hours></hours> de votre temps. Le travail remplacé prend bien plus longtemps : une authentification avec double facteur et OAuth, une couche de données typée, des e-mails transactionnels, une console d’administration, une couche i18n en {languages, number} langues et une suite de tests qui bloque vraiment la fusion. Ce sont autant de problèmes déjà résolus que vous résoudriez une fois de plus, et aucun n’est la raison pour laquelle on vous paiera."
     },
     "otherOptions": "Autres options"
   },

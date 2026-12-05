@@ -66,7 +66,7 @@ export interface PolarEventHandler {
 - いずれかが失敗しても、`handlePolarEvent` は他のハンドラーの完了を待ち、どのハンドラーも書き込みの途中で止まらないようにしてから、すべての失敗をまとめた `AggregateError` で reject します。プラグインは 500 を返し、Polar は後でイベントを再送します。そのため、各ハンドラーは同じイベントで 2 回実行されても安全でなければなりません。Polar は失敗し続けるエンドポイントを無効にし、`polar:verify` は無効になったエンドポイントを報告します。
 - どの要素にも列挙されていないイベントは受領され、どこにも渡されません。
 - `POLAR_EVENTS` は、すべての要素のイベントを重複なく並べ替えてまとめたものです。Polar の Webhook エンドポイントはこれらのイベントだけを過不足なく送信する必要があり、`polar:verify` が両者を比較します。
-- 最初の 2 つの要素は、`ORDER_WEBHOOK_EVENTS`（`order.constants.ts`）と `SUBSCRIPTION_WEBHOOK_EVENTS`（`subscription.constants.ts`）のイベントで注文とサブスクリプションを D1 にコピーし（[コピーの書き込み](#writing-the-copies)を参照）、3 つ目は `LICENSE_WEBHOOK_EVENTS` のイベントでライセンスを付与し、取り消します（[ライセンス](/docs/features/licences#webhooks-and-licences)を参照）。`license` 機能、または注文のコピーを持つ `billing` 機能を外してビルドしたサイトでは、それらのファイルを指す要素が外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。
+- 最初の 2 つの要素は、`ORDER_WEBHOOK_EVENTS`（`order.constants.ts`）と `SUBSCRIPTION_WEBHOOK_EVENTS`（`subscription.constants.ts`）のイベントで注文とサブスクリプションを D1 にコピーし（[コピーの書き込み](#writing-the-copies)を参照）、3 つ目は `LICENSE_WEBHOOK_EVENTS` のイベントでライセンスを付与し、取り消します（[ライセンス](/docs/features/licences#webhooks-and-licences)を参照）。4 つ目は、製品と割引のすべてのイベント（`product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted`）で価格を読み直し、ページのために KV に保存します（[料金モデル](/docs/features/pricing-models)を参照）。`license` 機能、または注文のコピーを持つ `billing` 機能を外してビルドしたサイトでは、それらのファイルを指す要素が外れます（[テストは機能に従う](/docs/conventions/testing#tests-follow-the-features)を参照）。
 
 `polar:verify` は Worker の外の Bun で実行され、`POLAR_EVENTS` を読み取ります。そのため、`polar.webhooks.ts` は定数だけをインポートします。ハンドラーは、イベントが届いたときに自分のコードを読み込みます。
 

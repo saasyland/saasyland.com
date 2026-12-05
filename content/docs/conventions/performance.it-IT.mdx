@@ -260,6 +260,25 @@ Un browser la cui sessione è terminata altrove ora vede **Il tuo account** finc
 
 `e2e/specs/header-session.spec.ts` verifica, in Chromium e WebKit, che una pagina mostri l’etichetta giusta prima che venga eseguito qualsiasi script, che nessun link dell’intestazione si sposti mentre si carica una pagina senza sessione o con l’accesso effettuato e che il link dell’account stia alla stessa distanza dai vicini degli altri link, in inglese e in polacco, che un browser senza sessione non chieda alcuna sessione, che una sessione terminata riporti l’etichetta ad **Accedi**, disposta come in ogni pagina senza sessione, e non chieda più nulla, e che una pressione su **Il tuo account** arrivi all’area di lavoro, prima che gli script vengano eseguiti o mentre la sessione si carica.
 
+## Il Worker scrive i prezzi nella pagina [#the-worker-writes-the-prices-into-the-page]
+
+I prezzi stanno in Polar, quindi una pagina prerenderizzata non può contenerli, e non può nemmeno conoscere il paese del visitatore. Recuperarli nel browser costerebbe a ogni pagina con i prezzi una richiesta e un secondo rendering, e renderizzare la landing page a ogni richiesta vanificherebbe il tempo al primo byte che il prerendering fa risparmiare. `rewriteTierPrices` li scrive invece mentre l’HTML lascia il Worker: legge da KV lo snapshot dei prezzi di Polar, che ogni location di Cloudflare tiene in cache per `PRICE_SNAPSHOT_CACHE_SECONDS`, riempie ogni slot di prezzo e marca `<body>` con i prezzi della pagina. I componenti leggono quel marcatore mentre si idratano, così React renderizza il testo scritto dal Worker e non renderizza nulla una seconda volta, e la landing page non carica alcuna richiesta né alcuno script per i suoi prezzi (vedi [Landing page](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- La riscrittura attende la lettura da KV a `<body>`, quando l’head è già partito, così il foglio di stile e i font iniziano a caricarsi prima.
+- `src/server.ts` carica la riscrittura con un `import()` dinamico, così né la riscrittura né Zod entrano negli import statici dell’avvio, che sono passati da 45.196 a 43.326 byte quando questa riscrittura ha sostituito quella dei prezzi regionali, importata staticamente.
+- Il prezzo regionale, la sua etichetta e l’offerta sono testo scritto dal Worker, non `content` CSS, quindi gli screen reader li leggono, e un visitatore fuori da ogni fascia regionale non riceve nulla di quel testo.
+
+Misurato su build di `bun run build:test` servite da `vp preview` dietro un proxy HTTP/2 con Brotli, Lighthouse 13 su `/`, 5 esecuzioni alternate per cella, mediane, su una macchina molto carica per altre build (`benchmarkIndex` intorno a 3400), quindi i punteggi assoluti sono più bassi di quelli che riporta PageSpeed Insights:
+
+| Misura                                                      | Prima   | Dopo    |
+| ----------------------------------------------------------- | ------- | ------- |
+| Punteggio di prestazioni su mobile                          | 97      | 97      |
+| Largest Contentful Paint su mobile                          | 2442 ms | 2433 ms |
+| Total Blocking Time su mobile                               | 75 ms   | 44 ms   |
+| Punteggio di prestazioni su desktop, CPU rallentata 7 volte | 78      | 81      |
+| Total Blocking Time su desktop                              | 505 ms  | 427 ms  |
+| Cumulative Layout Shift                                     | 0       | 0       |
+
 ## I link di React Aria precaricano come i link del router [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` appartiene al `<Link>` di TanStack Router. Le barre laterali, `LinkButton` e gli altri pulsanti-link erano `Link` di React Aria che navigano tramite il `RouterProvider` di React Aria, quindi tenere il puntatore sopra non caricava nulla e un clic aspettava il codice e le funzioni server della pagina. Ora `LinkButton` è `createLink(AnchorButton)` e `SidebarMenuLink` è `createLink(SidebarMenuButton)`, come TanStack Router documenta per React Aria Components: accettano `to`, con `params` e `search`, e precaricano all’intenzione, al focus e al tocco come `<Link>`. `AnchorButton` resta per gli indirizzi fuori dall’albero delle route. `TabsLink`, le schede di `/admin/users`, chiama `router.preloadRoute` quando il puntatore si ferma su una scheda o questa riceve il focus, e un risultato di `AdminCommandPalette` fa lo stesso quando il puntatore si ferma su di esso.

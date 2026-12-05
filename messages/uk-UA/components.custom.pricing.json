@@ -1,6 +1,5 @@
 {
   "recommended": "Рекомендовано",
-  "regularPrice": "Звичайна ціна",
   "machines": "CLI на {limit, plural, one {# пристрої} few {# пристроях} many {# пристроях} other {# пристрою}} одночасно",
   "status": {
     "available": "Доступно зараз",
@@ -8,8 +7,8 @@
     "planned": "Заплановано"
   },
   "regional": {
-    "offer": "Регіональна ціна для вашої країни (<region></region>): увімкніть знижку <percent></percent>.",
-    "save": "Економія <percent></percent>"
+    "label": "Регіональна ціна",
+    "offer": "Регіональна ціна для вашої країни (<region></region>): увімкніть знижку <percent></percent>."
   },
   "tiers": {
     "core": {

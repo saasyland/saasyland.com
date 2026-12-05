@@ -11,8 +11,8 @@ import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
+import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
-import { buyerTierPrice } from "~/src/modules/license/license.ppp"
 import { upgradePrice } from "~/src/modules/license/license.upgrade-price"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
@@ -25,10 +25,13 @@ const ANYWHERE = new Headers()
 const FROM_REGION = new Headers({ [COUNTRY_HEADER]: REGIONAL_COUNTRY })
 const FIRST_ORDER_ID = "polar-order-first"
 
-const priceIn = (headers: Headers, tier: LicenseTier): number => toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE)
+const listPrice = (tier: LicenseTier): number => toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE)
 
-const CORE_PRICE = priceIn(ANYWHERE, LICENSE_TIER.CORE)
-const COMPLETE_PRICE = priceIn(ANYWHERE, LICENSE_TIER.COMPLETE)
+const regionalPrice = (tier: LicenseTier): number =>
+  toMinorUnits(testRegionalPrice(LICENSE_TEST_PRICES[tier], REGIONAL_COUNTRY), DEFAULT_CURRENCY_CODE)
+
+const CORE_PRICE = listPrice(LICENSE_TIER.CORE)
+const COMPLETE_PRICE = listPrice(LICENSE_TIER.COMPLETE)
 
 const coreHolder = () => ({
   ...licenseRow({ polarCustomerId: crypto.randomUUID() }),
@@ -124,9 +127,9 @@ describe("the price of an upgrade", () => {
 
   it("charges a regional buyer the regional price of the higher tier less the regional price paid", async () => {
     const license = coreHolder()
-    const paid = priceIn(FROM_REGION, LICENSE_TIER.CORE)
+    const paid = regionalPrice(LICENSE_TIER.CORE)
     await copyOrder(license.polarCustomerId, { netAmount: paid, subtotalAmount: paid, totalAmount: paid })
-    const price = priceIn(FROM_REGION, LICENSE_TIER.AGENCY)
+    const price = regionalPrice(LICENSE_TIER.AGENCY)
 
     await expect(upgradePrice(license, LICENSE_TIER.AGENCY, FROM_REGION)).resolves.toMatchObject({
       amount: price - paid,

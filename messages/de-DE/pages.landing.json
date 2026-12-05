@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "SaaS-Starterkit, das kein KI-Agent kaputtmacht",
-    "description": "Dein Agent schreibt den Code; über den Merge entscheiden {coverageThreshold, number} % Codeabdeckung, strikte Typen und AGENTS.md. Reiner Code in deinem Stack, ab {price} einmalig."
+    "description": "Dein Agent schreibt den Code; über den Merge entscheiden {coverageThreshold, number} % Codeabdeckung, strikte Typen und AGENTS.md. Reiner Code in deinem Stack, einmalig bezahlt."
   },
   "hero": {
     "title": "Die SaaS-Basis, die dein <accent>KI-Agent nicht kaputtmacht</accent>.",
@@ -240,7 +240,7 @@
     "description": "Starte kostenlos mit dem MIT-lizenzierten Quellcode dieser Website oder bezahle einmal für den Generator: lebenslange Core-Updates und keine Gebühren pro Nutzer. Dieselbe Kostenstruktur, die diese Codebasis auch deinen eigenen Kunden bieten soll.",
     "ledger": {
       "lead": "Du kaufst vor allem deine Zeit zurück.",
-      "body": "Rechne es in deinen eigenen Arbeitsstunden. Bei {hourlyRate} pro Stunde entsprechen <price></price> weniger als {coreHours, plural, one {# Stunde} other {# Stunden}}. Die eingesparte Arbeit dauert deutlich länger: Authentifizierung mit zwei Faktoren und OAuth, eine typisierte Datenschicht, Transaktions-E-Mails, einen Adminbereich, Internationalisierung in {languages, number} Sprachen und eine Testsuite, die den Merge bei Fehlern blockiert. Alles sind bereits gelöste Aufgaben, die du sonst erneut lösen müsstest. Keine davon ist der Grund, weshalb jemand dich bezahlt."
+      "body": "Rechne es in deinen eigenen Arbeitsstunden. Bei {hourlyRate} pro Stunde entsprechen <price></price> weniger als <hours></hours>. Die eingesparte Arbeit dauert deutlich länger: Authentifizierung mit zwei Faktoren und OAuth, eine typisierte Datenschicht, Transaktions-E-Mails, einen Adminbereich, Internationalisierung in {languages, number} Sprachen und eine Testsuite, die den Merge bei Fehlern blockiert. Alles sind bereits gelöste Aufgaben, die du sonst erneut lösen müsstest. Keine davon ist der Grund, weshalb jemand dich bezahlt."
     },
     "otherOptions": "Weitere Möglichkeiten"
   },

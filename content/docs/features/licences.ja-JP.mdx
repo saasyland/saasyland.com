@@ -24,7 +24,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 `startCheckout`（`src/modules/license/use-cases/start-checkout.ts`）は `{ locale, redirect, returnPath, tier }` を受け取ります。`returnPath` は購入者がボタンを押したページ、任意の `redirect` は購入後に有効化のパネルが戻る先のページで、どちらもサイト内にとどまるよう `callbackPathSchema` で検証します。レート制限はサイトのすべての決済と共有し（[決済](/docs/features/payments#checkout)）、次の処理を行います。
 
 1. アカウントにすでに同じプランか上位プランの `active` なライセンスがある場合は、決済セッションの代わりに `{ alreadyActive: true }` を返します。ボタンは `pages.license` の `buy.alreadyActive` を表示してライセンスを再取得するため、購入後も開いたままだったページはライセンスの表示に切り替わります。
-2. `buyerTierPrice`（`license.ppp.ts`）でプランの価格を決めます。`TIER_PRICES` の金額に、`regional_pricing` Cookie が `off` でない限り `PPP_TIERS` にある `cf-ipcountry` の国の倍率を掛け、`regionalPrice`（`license.pricing.ts`）でドル未満を切り捨てます。`regionalPrice` は、プランのカードが価格の表示に使うのと同じ関数です。有効なライセンスのプランがより下位のアカウントでは、代わりに[アップグレード](#upgrades)の価格になります。
+2. `buyerTierPrice`（`license.ppp.ts`）でプランの価格を決めます。`TIER_PRICES` の金額に、`regional_pricing` Cookie が `off` でない限り `PPP_TIERS` にある `cf-ipcountry` の国の倍率を掛け、`regionalPrice`（`license.pricing.ts`）でドル未満を切り捨てます。`TIER_PRICES` と `PPP_TIERS` は、プランのカードが表示する Polar の価格と地域割引をそのまま写したもので、Polar と食い違う間は `polar:verify` が失敗します（[料金モデル](/docs/features/pricing-models)）。有効なライセンスのプランがより下位のアカウントでは、代わりに[アップグレード](#upgrades)の価格になります。
 3. サイトのすべての決済が通る `createCheckout`（`src/modules/order/order.checkout.ts`）で、プランの製品の決済を開始します（[決済](/docs/features/payments#checkout)）。`createCheckout` は、ビルドモードが扱わないホストを拒否し、決済セッションをアカウントに紐付けてそのメールアドレス、名前、IP アドレスを渡し、購入者の言語で Polar のページを開いて `returnPath` への戻るボタンを表示させ、リクエストのオリジンを `embed_origin` に指定し、購入者の言語とアフィリエイトの紹介情報を `metadata` に書き込みます。ライセンスはこれに独自の条件を加えます。無効にした割引コード、`TIER_PRICES` と異なる場合にこの決済セッションに限って有効なプランの製品の固定価格として `prices` に入れた手順 2 の価格、アップグレードでは `metadata` の `upgrade_from_order` と `upgrade_from_tier`（`LICENSE_CHECKOUT_METADATA`）に入れたアップグレード元の注文とプラン、そして購入者の言語での成功 URL `/app?checkoutId={CHECKOUT_ID}&tier=<tier>`（入力に `redirect` があれば `tier` の前に入ります）です。Polar はメタデータと購入者が与えた同意を注文にコピーします。
 4. 決済セッションの ID と URL を返し、`CheckoutButton` がそれをページに重ねて開きます。
 
@@ -48,7 +48,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 
 アカウントが持つライセンスは 1 つだけで、所有者は差額を支払ってライセンスを上位のプランに移します。`LicenseCard` は、ライセンスのプランより上位の各プランについて `/app/license?tier=<tier>` にリンクします（`license.upgrades.ts` の `higherTiers`）。有効なライセンスがあり、`tier` がそれより上位のプランの場合、`/app` と `/app/license` は `UpgradeOffer`（`src/presentation/components/custom/app/upgrade-offer.tsx`）を表示します。支払う金額、その内訳、アップグレードの前と後にキーで有効化できる端末数、そして `CheckoutButton` とその下の `CheckoutNotice` です。`upgradePriceQuery`（`get-upgrade-price.ts`）は、金額を `upgradePrice`（`license.upgrade-price.ts`）から読み取ります。
 
-- この購入者にとっての上位プランの価格。`buyerTierPrice` から求め、地域価格を含みます。
+- この購入者にとっての上位プランの価格。Polar の価格のスナップショットを読み取る `buyerTierAmount`（`license.ppp.ts`）から求め、地域価格を含みます。
 - そこから充当額を差し引きます。充当額は、Polar にリクエストせずに [D1 の注文のコピー](/docs/features/payments#orders-and-subscriptions-in-d1)から読み取った Polar の顧客の、`DEFAULT_CURRENCY_CODE` 建ての支払い済みまたは一部返金済みのライセンス注文すべてについて、請求した価格（`subtotal_amount` から `discount_amount` を引いた額）から、`refunded_amount` と、価格が税込みだった場合はあわせて返金された `refunded_tax_amount` を引いた額です。`net_amount` では EU の価格に含まれる VAT が抜け、購入者が支払った額より少なく差し引くことになります。`subtotal_amount`、`net_amount`、`refunded_tax_amount` が保存されるようになる前に作られたコピーは、`orders:backfill-amounts` が埋めるまで `polar.orders.get` で Polar から読み取ります（[データベース](/docs/tooling/database#amounts-of-older-orders)）。Polar が応答できない間は、購入者が支払った額より少なく差し引くのではなく、価格の計算が失敗します。
 - 残りが Polar の米ドルでの最低価格である `POLAR_MINIMUM_PRICE_AMOUNT`（`polar.constants.ts`）未満なら、無料になります。Polar は無料の決済は受け付けますが、それより小さい価格は受け付けないためです。
 

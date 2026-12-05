@@ -260,6 +260,25 @@ Przeglądarka, której sesja zakończyła się gdzie indziej, widzi teraz **Twoj
 
 `e2e/specs/header-session.spec.ts` sprawdza w Chromium i WebKit, że strona pokazuje właściwą etykietę, zanim uruchomi się jakikolwiek skrypt, że żaden link nagłówka nie przesuwa się podczas ładowania strony bez sesji ani strony po zalogowaniu, a link do konta stoi w takiej samej odległości od sąsiadów jak pozostałe linki, po angielsku i po polsku, że przeglądarka po wylogowaniu nie pyta o sesję, że zakończona sesja przywraca etykietę **Zaloguj się**, ułożoną tak jak na każdej stronie bez sesji, i więcej nie pyta oraz że naciśnięcie **Twoje konto** prowadzi do panelu, zanim uruchomią się skrypty albo gdy sesja się wczytuje.
 
+## Worker wpisuje ceny w stronę [#the-worker-writes-the-prices-into-the-page]
+
+Ceny są w Polarze, więc prerenderowana strona nie może ich zawierać, tak jak nie może znać kraju odwiedzającego. Pobieranie ich w przeglądarce kosztowałoby każdą stronę z cenami dodatkowe żądanie i drugie renderowanie, a renderowanie strony głównej przy każdym żądaniu zaprzepaściłoby czas do pierwszego bajtu, który oszczędza prerendering. Zamiast tego `rewriteTierPrices` wpisuje je w HTML, gdy ten opuszcza Workera: odczytuje z KV migawkę cen z Polara, którą każda lokalizacja Cloudflare trzyma w pamięci podręcznej przez `PRICE_SNAPSHOT_CACHE_SECONDS`, wypełnia każde miejsce na cenę i dopisuje do `<body>` znacznik z cenami strony. Komponenty odczytują ten znacznik podczas hydratacji, więc React renderuje tekst wpisany przez Workera i niczego nie renderuje drugi raz, a strona główna nie wysyła dla swoich cen żadnego żądania ani nie ładuje żadnego skryptu (zobacz [Strona główna](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- Przekształcenie czeka na odczyt z KV dopiero przy `<body>`, gdy sekcja head jest już wysłana, więc arkusz stylów i czcionki zaczynają się ładować wcześniej.
+- `src/server.ts` ładuje przekształcenie dynamicznym `import()`, więc ani ono, ani Zod nie trafia do domknięcia importów ładowanego przy starcie, które zmalało z 45 196 do 43 326 bajtów, gdy to przekształcenie zastąpiło statycznie importowane przekształcenie cen regionalnych.
+- Cena regionalna, jej etykieta i oferta to tekst wpisany przez Workera, a nie CSS `content`, więc czytniki ekranu je odczytują, a odwiedzający spoza przedziału regionalnego w ogóle nie dostaje tego tekstu.
+
+Zmierzone na buildach `bun run build:test` serwowanych przez `vp preview` za proxy HTTP/2 z Brotli, Lighthouse 13 na `/`, 5 przebiegów na przemian na komórkę, mediany, na maszynie mocno obciążonej innymi buildami (`benchmarkIndex` około 3400), więc wyniki bezwzględne są niższe niż w PageSpeed Insights:
+
+| Pomiar                                                      | Przed   | Po      |
+| ----------------------------------------------------------- | ------- | ------- |
+| Wynik wydajności na telefonie                               | 97      | 97      |
+| Largest Contentful Paint na telefonie                       | 2442 ms | 2433 ms |
+| Total Blocking Time na telefonie                            | 75 ms   | 44 ms   |
+| Wynik wydajności na komputerze, procesor spowolniony 7 razy | 78      | 81      |
+| Total Blocking Time na komputerze                           | 505 ms  | 427 ms  |
+| Cumulative Layout Shift                                     | 0       | 0       |
+
 ## Linki React Aria ładują się wstępnie jak linki routera [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` to ustawienie `<Link>` z TanStack Router. Paski boczne, `LinkButton` i pozostałe przyciski będące linkami były `Link`ami z React Aria, które nawigują przez `RouterProvider` z React Aria, więc kursor spoczywający na nich niczego nie ładował, a kliknięcie czekało na kod i funkcje serwerowe strony. Teraz `LinkButton` to `createLink(AnchorButton)`, a `SidebarMenuLink` to `createLink(SidebarMenuButton)`, czyli rozwiązanie, które TanStack Router opisuje dla React Aria Components: przyjmują `to` razem z `params` i `search` i ładują stronę wstępnie, gdy kursor na nich spocznie, przy fokusie i przy dotknięciu, tak jak `<Link>`. `AnchorButton` zostaje dla adresów spoza drzewa tras. `TabsLink`, czyli zakładki `/admin/users`, wywołuje `router.preloadRoute`, gdy kursor spocznie na zakładce albo zakładka dostanie fokus, a wynik w `AdminCommandPalette` robi to samo, gdy spocznie na nim kursor.

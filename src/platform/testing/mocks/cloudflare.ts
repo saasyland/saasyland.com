@@ -190,11 +190,12 @@ export const env = {
     delete: async (key: string) => {
       cache.delete(key)
     },
-    get: async (key: string, type?: string) => {
+    get: async (key: string, options?: string | { readonly cacheTtl?: number; readonly type?: string }) => {
       const value = cache.get(key)
       if (value === undefined) {
         return null
       }
+      const type = typeof options === "string" ? options : options?.type
       const decoded: unknown = type === "json" ? JSON.parse(value) : value
       return decoded
     },

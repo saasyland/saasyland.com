@@ -8,7 +8,6 @@ import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/busine
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
-import { rewritePppOffer } from "~/src/modules/license/license.pricing"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
 import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-security-policy"
@@ -35,7 +34,7 @@ interface RequestHandler {
   readonly pathPrefix: string
 }
 
-type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; request: Request }) => Response
+type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; request: Request }) => Promise<Response> | Response
 
 const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
@@ -88,7 +87,14 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
   },
 ]
 
-const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [rewritePppOffer, markSession]
+const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
+  async (document, context) => {
+    const { rewriteTierPrices } = await import("~/src/modules/license/license.rewrite")
+
+    return rewriteTierPrices(document, context)
+  },
+  markSession,
+]
 
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
@@ -171,7 +177,12 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   const locale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
   setDocumentHeaders(page.headers, locale)
 
-  return { policy, response: DOCUMENT_REWRITES.reduce((document, rewrite) => rewrite(document, { locale, request }), page) }
+  const document = await DOCUMENT_REWRITES.reduce<Promise<Response>>(
+    async (rewritten, rewrite) => rewrite(await rewritten, { locale, request }),
+    Promise.resolve(page),
+  )
+
+  return { policy, response: document }
 }
 
 export default {

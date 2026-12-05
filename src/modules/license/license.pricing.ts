@@ -1,9 +1,12 @@
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import * as zod from "zod"
 
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import type { CountryCode } from "~/src/modules/_core/constants/country"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 
-import { readCookie } from "~/src/lib/cookie"
+import { ILLUSTRATIVE_HOURLY_RATE } from "~/src/data/marketing"
+
+import { decodeJson } from "~/src/lib/script-json"
 
 const FULL_PRICE_MULTIPLIER = 1
 
@@ -20,55 +23,63 @@ const PPP_MULTIPLIERS: ReadonlyMap<string, number> = new Map(
   PPP_TIERS.flatMap(({ countries, multiplier }) => countries.map((country) => [country, multiplier] as const)),
 )
 
-export const getPppMultiplier = (countryCode: string | undefined): number =>
+const getPppMultiplier = (countryCode: string | undefined): number =>
   PPP_MULTIPLIERS.get(countryCode?.toUpperCase() ?? "") ?? FULL_PRICE_MULTIPLIER
-
-const percentOff = (multiplier: number): number => Math.round((FULL_PRICE_MULTIPLIER - multiplier) * PPP_PERCENT)
-
-export const getPppPercentOff = (countryCode: string | undefined): number => percentOff(getPppMultiplier(countryCode))
-
-export const PPP_PERCENTS_OFF: readonly number[] = PPP_TIERS.map(({ multiplier }) => percentOff(multiplier))
-
-export const PPP_ATTRIBUTE = "data-ppp"
-
-export const PPP_KEYS: readonly number[] = [
-  FULL_PRICE_MULTIPLIER * PPP_PERCENT,
-  ...PPP_TIERS.map(({ multiplier }) => Math.round(multiplier * PPP_PERCENT)),
-]
 
 export const pppMultiplierKey = (countryCode: string | undefined): number => Math.round(getPppMultiplier(countryCode) * PPP_PERCENT)
 
 export const regionalPrice = (amount: number, multiplierKey: number): number => Math.floor((amount * multiplierKey) / PPP_PERCENT)
 
+export const PPP_ATTRIBUTE = "data-ppp"
+
 export const PPP_COOKIE = "regional_pricing"
 
 export const PPP_DECLINED = "off"
 
-export const rewritePppOffer = (page: Response, { locale, request }: { locale: SupportedLocale; request: Request }): Response => {
-  const country = request.headers.get(COUNTRY_HEADER)?.toUpperCase()
-  const multiplierKey = pppMultiplierKey(country)
+export const TIER_PRICE_SLOT = {
+  HOURS: "data-tier-hours",
+  OFFERS: "data-tier-offers",
+  PRICE: "data-tier-price",
+  REGION: "data-regional-region",
+  REGIONAL_DISCOUNT: "data-regional-discount",
+  REGIONAL_PRICE: "data-tier-regional-price",
+  REGIONAL_TEXT: "data-regional-text",
+  STAMP: "data-tier-prices",
+} as const
 
-  if (country === undefined || multiplierKey === PPP_PERCENT) {
-    return page
-  }
+const CURRENCY_CODE = /^[A-Z]{3}$/u
 
-  const region = new Intl.DisplayNames([locale], { type: "region" }).of(country)
-  const percent = new Intl.NumberFormat(locale, { style: "percent" }).format(getPppPercentOff(country) / PPP_PERCENT)
-  const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
+const COUNTRY_CODE = /^[A-Z]{2}$/u
 
-  return new HTMLRewriter()
-    .on("html", {
-      element: (html) => {
-        html.setAttribute(PPP_ATTRIBUTE, String(multiplierKey))
-        html.setAttribute("style", `--ppp-region:${JSON.stringify(region)};--ppp-percent:${JSON.stringify(percent)}`)
-      },
-    })
-    .on(".ppp-offer input", {
-      element: (input) => {
-        if (declined) {
-          input.removeAttribute("checked")
-        }
-      },
-    })
-    .transform(page)
+const tierAmountsSchema = zod.object({ regional: zod.number().nonnegative().optional(), regular: zod.number().nonnegative() })
+
+const regionSchema = zod.object({ country: zod.string().regex(COUNTRY_CODE), discount: zod.number().positive().max(FULL_PRICE_MULTIPLIER) })
+
+export const tierPricesSchema = zod.object({
+  currency: zod.string().regex(CURRENCY_CODE),
+  region: regionSchema.optional(),
+  tiers: zod.partialRecord(zod.enum(LICENSE_TIERS), tierAmountsSchema),
+})
+
+export type TierPrices = zod.output<typeof tierPricesSchema>
+
+export const parseTierPrices = (stamp: string): TierPrices | undefined => {
+  const [prices] = decodeJson(stamp)
+
+  return tierPricesSchema.safeParse(prices).data
 }
+
+export const tierOf = (value: string | null): LicenseTier | undefined => LICENSE_TIERS.find((tier) => tier === value)
+
+export const tierPriceFormat = (currency: string) => ({ ...CURRENCY_FORMAT, currency })
+
+export const TIER_HOURS_FORMAT = { style: "unit", unit: "hour", unitDisplay: "long" } as const
+
+export const REGIONAL_DISCOUNT_FORMAT = { style: "percent" } as const
+
+export const priceInHours = (amount: number): number => Math.ceil(amount / ILLUSTRATIVE_HOURLY_RATE)
+
+const REGION_NAME_OPTIONS = { fallback: "code", type: "region" } as const
+
+export const regionName = (locale: string, country: string): string =>
+  String(new Intl.DisplayNames([locale], REGION_NAME_OPTIONS).of(country))

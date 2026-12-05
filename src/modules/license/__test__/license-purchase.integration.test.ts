@@ -45,6 +45,7 @@ import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/constants/curr
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { type BrowserState, type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
+import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
 import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
@@ -55,7 +56,7 @@ import {
   LICENSE_WEBHOOK_EVENTS,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED, pppMultiplierKey, regionalPrice as roundedRegionalPrice } from "~/src/modules/license/license.pricing"
+import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
@@ -68,7 +69,6 @@ import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
-import { TIER_PRICES } from "~/src/data/license"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -105,10 +105,10 @@ const currentLicense = async (buyer: Buyer) => {
   return license && { ...license, key }
 }
 
-const listPrice = (tier: LicenseTier): number => toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE)
+const listPrice = (tier: LicenseTier): number => toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE)
 
 const regionalPrice = (tier: LicenseTier, country: string): number =>
-  toMinorUnits(roundedRegionalPrice(TIER_PRICES[tier], pppMultiplierKey(country)), DEFAULT_CURRENCY_CODE)
+  toMinorUnits(testRegionalPrice(LICENSE_TEST_PRICES[tier], country), DEFAULT_CURRENCY_CODE)
 
 const buyLicense = async (tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}) => {
   const buyer = await signUpAndVerify()
@@ -623,10 +623,10 @@ describe("upgrade prices", () => {
     const { buyer } = await buyLicense(LICENSE_TIER.CORE)
 
     await expect(priceOf(buyer, LICENSE_TIER.COMPLETE)).resolves.toStrictEqual({
-      amount: TIER_PRICES[LICENSE_TIER.COMPLETE] - TIER_PRICES[LICENSE_TIER.CORE],
-      credit: TIER_PRICES[LICENSE_TIER.CORE],
+      amount: LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE],
+      credit: LICENSE_TEST_PRICES[LICENSE_TIER.CORE],
       fromTier: LICENSE_TIER.CORE,
-      price: TIER_PRICES[LICENSE_TIER.COMPLETE],
+      price: LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE],
     })
   })
 

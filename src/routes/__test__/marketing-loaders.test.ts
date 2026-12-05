@@ -2,14 +2,9 @@ import { createMemoryHistory, rootRouteId } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
-
-import { TIER_PRICES } from "~/src/data/license"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ROBOTS } from "~/src/lib/seo"
@@ -34,13 +29,12 @@ const load = async (path: string) => {
 }
 
 describe("landing loader", () => {
-  it("describes the page with the entry price from TIER_PRICES", async () => {
+  it("describes the page without a price, which only the Worker knows", async () => {
     const router = await load("/")
-    const price = new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(TIER_PRICES[LICENSE_TIER.CORE])
+    expect(pagesLandingMessages.metadata.description).not.toContain("{price}")
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
       metadata: {
         description: pagesLandingMessages.metadata.description
-          .replace("{price}", price)
           .replace("{coverageThreshold, number}", String(REPOSITORY_FACTS.coverageThreshold))
           .replace("{languages, number}", String(REPOSITORY_FACTS.languages)),
         title: pagesLandingMessages.metadata.title,

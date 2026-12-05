@@ -23,19 +23,19 @@ faq:
       your own database, billing, transactional email, an admin console and internationalization in
       {languages, number} locales.} other {authentication on your own database, transactional email, an
       admin console and internationalization in {languages, number} locales; billing is arriving.}} This site's public source holds the same code, with {testFiles, number} test files and a {coverageThreshold, number}% coverage
-      gate enforcing them in CI. One payment from {corePrice}, no per-user fees.
+      gate enforcing them in CI. One payment from <corePrice></corePrice>, no per-user fees.
   - question: How much does SaaSy Land cost?
     answer: >-
-      Three one-time tiers. Core, at {corePrice}, gives you the CLI and your licence key on
+      Three one-time tiers. Core, at <corePrice></corePrice>, gives you the CLI and your licence key on
       {coreMachines, number} machines at a time, lifetime core updates, the generated app source with
       only the modules you choose, Better Auth and Resend wired in, {billingGeneration, select, available {the
       complete test suite with its {coverageThreshold, number}% gate, unlimited projects and billing
       wired in with the provider you choose today.} other {the complete test suite with its
       {coverageThreshold, number}% gate and unlimited projects today, and billing wired in with the
       provider you choose as it arrives.}} Complete,
-      at {completePrice}, adds priority support and {completeMachines, number} machines today, and
+      at <completePrice></completePrice>, adds priority support and {completeMachines, number} machines today, and
       free lifetime access to reactprojects.com and angularprojects.com, the video course from an
-      empty folder to production and a module-by-module code walkthrough as they arrive. Agency, at {agencyPrice},
+      empty folder to production and a module-by-module code walkthrough as they arrive. Agency, at <agencyPrice></agencyPrice>,
       adds a {callMinutes, number}-minute architecture call, {agencyMachines, number} machines and unlimited white-label
       client projects today, and team seats for the course, reactprojects.com and angularprojects.com, a private Discord channel with
       the author and Figma files for the page designer as they arrive. There is no subscription, no
@@ -66,7 +66,7 @@ faq:
       your users are rows you own, your auth logic is source you can read and extend, and there is no per-user authentication licence fee; hosting and database costs still depend on usage.
   - question: Can I use SaaSy Land for client projects?
     answer: >-
-      The Agency tier, at {agencyPrice}, covers unlimited client projects and is white-label ready, so
+      The Agency tier, at <agencyPrice></agencyPrice>, covers unlimited client projects and is white-label ready, so
       you can generate a project for every client you bill and deliver it with its source. The Core and
       Complete tiers cover your own products. All three are one-time payments with lifetime core
       updates.
@@ -212,7 +212,7 @@ All of it except the page designer is in this site's repository today. Lifetime 
 
 You are not buying code. You are buying back the calendar.
 
-At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, <TierPrice tier="core" /> is less than <RepositoryFact name="corePriceInHours" unit="hour" /> of your time. The work it replaces is not <RepositoryFact name="corePriceInHours" unit="hour" />. It is authentication with two-factor and OAuth, a typed data layer, transactional email, an admin console, a catalog in <RepositoryFact name="languages" /> locales, a marketing site, and a test suite that proves all of it still works after the next change.
+At <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> an hour, <TierPrice tier="core" /> is less than <TierPriceInHours tier="core" /> of your time. The work it replaces is not <TierPriceInHours tier="core" />. It is authentication with two-factor and OAuth, a typed data layer, transactional email, an admin console, a catalog in <RepositoryFact name="languages" /> locales, a marketing site, and a test suite that proves all of it still works after the next change.
 
 | Tier         | Price                                  | For                                                       | Includes                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------ | -------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

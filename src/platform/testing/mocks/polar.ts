@@ -10,13 +10,19 @@ import {
   type PolarProduct,
   polarCheckoutProduct,
   polarCustomer,
+  polarDiscount,
   polarLicenseKey,
   polarLicenseKeyGrant,
   polarOrder,
   polarProduct,
   polarProductPrice,
 } from "~/src/platform/testing/lib/polar"
-import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
+import {
+  POLAR_DISCOUNTS_API,
+  POLAR_DISCOUNT_ENDPOINTS,
+  resetPolarDiscounts,
+  seedPolarDiscount,
+} from "~/src/platform/testing/mocks/polar-discounts"
 import {
   type Endpoint,
   MAX_PAGE_SIZE,
@@ -86,6 +92,9 @@ export const seedPolarCatalogue = (catalogue: PolarCatalogue): void => {
   for (const product of catalogue.products) {
     products.set(product.id, product)
   }
+  for (const discount of catalogue.discounts ?? []) {
+    seedPolarDiscount(polarDiscount(env.POLAR_ORGANIZATION_ID, discount))
+  }
   for (const benefit of catalogue.licenseKeyBenefits) {
     for (const { id } of benefit.products) {
       licenseKeyBenefits.set(id, benefit)
@@ -110,6 +119,11 @@ const resetPolar = (): void => {
   for (const catalogue of CATALOGUES) {
     seedPolarCatalogue(catalogue)
   }
+}
+
+export const setPolarProductPrice = (productId: string, amount: number): void => {
+  const product = productOf(productId)
+  products.set(productId, { ...product, price: { ...product.price, amount } })
 }
 
 export const revokePolarScope = (scope: PolarScope): void => {
@@ -378,10 +392,15 @@ const licenseKeyUpdateSchema = zod.strictObject({
   status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
 } satisfies RequestSchema<models.LicenseKeyUpdate>)
 
-const productsQuerySchema = zod.strictObject({
+const pageQuery = {
   limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
   organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
   page: zod.coerce.number().int().min(1),
+}
+
+const productsQuerySchema = zod.strictObject({
+  ...pageQuery,
+  is_archived: zod.stringbool().optional(),
   sorting: zod.literal(POLAR_PRODUCT_SORTING.NAME),
 })
 
@@ -590,8 +609,9 @@ const listProducts = (request: Request) => {
   if (!query.success) {
     return invalid("query", zod.prettifyError(query.error))
   }
-  const { limit, page } = query.data
+  const { is_archived: archived, limit, page } = query.data
   const items = [...products.values()]
+    .filter(({ isArchived = false }) => archived === undefined || isArchived === archived)
     .toSorted((first, second) => first.name.localeCompare(second.name))
     .map((product) => {
       const benefit = licenseKeyBenefits.get(product.id)

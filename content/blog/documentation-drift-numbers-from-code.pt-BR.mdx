@@ -6,7 +6,7 @@ metaDescription: "Como evitar documentação desatualizada com agentes de IA: me
 excerpt: "Um número digitado em uma página é uma cópia de algo que o código sabe, e toda cópia se desatualiza. Com agentes escrevendo documentação, posts e traduções, ela se desatualiza em todos os idiomas ao mesmo tempo. Este guia classifica cada tipo de afirmação de um site pelo lugar onde a verdade dela vive e mostra a etapa de build, os componentes, as verificações e os status que impedem o saasyland.com de afirmar qualquer coisa que o código não faça."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Um quadrado ciano alimenta cinco fileiras de quadrados brancos por linhas que se ramificam: cada número do site tirado de uma única fonte."
 tags:
@@ -201,7 +201,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 Um número é formatado com os separadores do locale e, com um `unit`, com a palavra do locale para segundos, horas, dias ou porcentagem, no plural certo. Uma string é impressa como código, porque todo fato em forma de string é um caminho, um comando ou um identificador que precisa ter a mesma aparência em todos os idiomas. Uma lista vira a lista de código do locale: “a, b and c” em inglês, “a, b et c” em francês.
 
-As tabelas recebem o mesmo tratamento. `<RepositoryTable>` imprime linhas que o código monta, sob nomes de colunas que a página traduz: as declarações de permissão de cada papel, os tipos de commit e os seus emojis, os multiplicadores regionais de preço com os seus países, as formas de tratamento que cada idioma não pode usar. Uma tabela digitada em <RepositoryFact name="languages" /> idiomas são <RepositoryFact name="languages" /> cópias de uma estrutura de dados; uma tabela impressa a partir da estrutura é uma só.
+As tabelas recebem o mesmo tratamento. `<RepositoryTable>` imprime linhas que o código monta, sob nomes de colunas que a página traduz: as declarações de permissão de cada papel, os tipos de commit e os seus emojis, as páginas que mudaram de lugar e para onde foram, as formas de tratamento que cada idioma não pode usar. Uma tabela digitada em <RepositoryFact name="languages" /> idiomas são <RepositoryFact name="languages" /> cópias de uma estrutura de dados; uma tabela impressa a partir da estrutura é uma só.
 
 Três lugares não conseguem renderizar um componente, e cada um precisa de uma resposta própria:
 
@@ -237,7 +237,7 @@ Todo bloco de código com título neste artigo é verificado assim, nos <Reposit
 
 **Exija das traduções a mesma estrutura da página em inglês.** Uma tradução precisa ter os mesmos trechos de código inline, os mesmos componentes com as mesmas props, os mesmos links e o mesmo número de linhas de tabela que a página em inglês. Foi essa verificação que acabou de vez com os comandos e os caminhos traduzidos: um tradutor, humano ou agente, pode reformular cada frase, mas não consegue mudar um único caractere dentro das crases.
 
-**Confira os sistemas externos com o código antes de um deploy.** Os preços são declarados em `TIER_PRICES`; o provedor de pagamentos guarda a sua própria cópia no catálogo de produtos, e uma divergência ali cobraria um preço enquanto a página mostra outro. O nosso script de deploy, `bun run deploy:<environment>`, roda `polar:verify` antes do build, e ele falha quando o preço de um produto na Polar difere da constante ou quando as chaves de licença dele permitem um número de máquinas diferente do de `LICENSE_ACTIVATION_LIMITS`. O deploy que a CI roda a cada push na `main` não o roda, porque a CI não tem nenhum `.env.<environment>` para ler, então também o rodamos à mão depois de cada mudança na Polar. A mensagem de erro cita a constante, então quem a lê sabe qual dos lados é a fonte.
+**Deixe o sistema externo ser o dono dos números dele, e confira cada cópia antes de um deploy.** Os preços ficam no catálogo de produtos do provedor de pagamentos, e as páginas os leem de lá: o Worker escreve cada preço na página a partir de um snapshot do catálogo que os webhooks do provedor atualizam, então um preço muda em um só lugar. O checkout de licenças ainda guarda a sua própria cópia em `TIER_PRICES`, e uma divergência ali cobraria um preço enquanto a página mostra outro. O nosso script de deploy, `bun run deploy:<environment>`, roda `polar:verify` antes do build, e ele falha quando o preço de um produto na Polar difere dessa cópia ou quando as chaves de licença dele permitem um número de máquinas diferente do de `LICENSE_ACTIVATION_LIMITS`. O deploy que a CI roda a cada push na `main` não o roda, porque a CI não tem nenhum `.env.<environment>` para ler, então também o rodamos à mão depois de cada mudança na Polar. A mensagem de erro cita a constante, então quem a lê sabe qual dos lados é a fonte.
 
 ## Status, e não tempos verbais
 
@@ -290,7 +290,7 @@ export const HEAD_START_HOURS = Math.min(
 
 O número de destaque imprime <RepositoryFact name="headStartHours" />. O teto é o número que o site já afirmava antes de as linhas existirem, então discriminar as partes só podia confirmar a afirmação ou reduzi-la. Se uma linha for removida, o número cai sem que ninguém edite uma página. Os posts que o discutem imprimem todas as linhas com a sua estimativa, para que um leitor que discorde de uma estimativa veja qual é e por quanto.
 
-O mesmo vale para qualquer número derivado de um preço. A afirmação de que o Core custa menos do que <RepositoryFact name="corePriceInHours" unit="hour" /> do tempo de um engenheiro sênior é `CORE_PRICE_IN_HOURS`, calculada a partir do preço e de um valor-hora ilustrativo declarado ao lado dele, e um teste falha se o preço deixar de ficar abaixo dessa quantidade de horas. O #132 removeu todas as somas derivadas de preços que estavam digitadas na prosa, como a diferença entre dois pacotes, porque uma diferença digitada fica errada no dia em que qualquer um dos preços muda.
+O mesmo vale para qualquer número derivado de um preço. A afirmação de que o Core custa menos do que <TierPriceInHours tier="core" /> do tempo de um engenheiro sênior é calculada a partir do preço e de um valor-hora ilustrativo onde quer que apareça: o Worker divide o preço que escreve na página por `ILLUSTRATIVE_HOURLY_RATE` e arredonda para cima, então o número de horas acompanha o preço. O #132 removeu todas as somas derivadas de preços que estavam digitadas na prosa, como a diferença entre dois pacotes, porque uma diferença digitada fica errada no dia em que qualquer um dos preços muda.
 
 ## Um contrato entre dois repositórios
 

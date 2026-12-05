@@ -24,13 +24,13 @@ faq:
   - question: git の upstream によるアップデートモデルの何が問題なのですか？
     answer: "カスタマイズするまでは何も問題ありません。マージでコンフリクトが起こりうる範囲は、相手の変更とあなたの変更が重なる部分であり、それは広がる一方です。さらに悪いことに、削除は記憶されません。不要だったので削除したコードは upstream にはまだ残っているため、今後のマージのたびに再び提案され、同じ判断を永遠にやり直すことになります。"
   - question: Supastarter の価格は SaaSy Land と比べてどうですか？
-    answer: "Supastarter は 1 つのフレームワークについて、開発者 1 シートで $349、最大 5 シートで $799、最大 10 シートで $1,499 としています。SaaSy Land はシート単位の価格ではありません。Core は {corePrice} で購入者自身の製品をカバーします。Complete は {completePrice} で、いま優先サポートが加わり、reactprojects.com、angularprojects.com、動画コースは提供され次第加わります。Agency は {agencyPrice} でクライアント案件もカバーし、コース、reactprojects.com、angularprojects.com のチーム用シートは提供予定です。いずれも商用ライセンスに基づく一回払いで、料金カードにあるとおり、各キーは同時に {coreMachines, number} 台、{completeMachines, number} 台、{agencyMachines, number} 台の端末で使えます。"
+    answer: "Supastarter は 1 つのフレームワークについて、開発者 1 シートで $349、最大 5 シートで $799、最大 10 シートで $1,499 としています。SaaSy Land はシート単位の価格ではありません。Core は <corePrice></corePrice> で購入者自身の製品をカバーします。Complete は <completePrice></completePrice> で、いま優先サポートが加わり、reactprojects.com、angularprojects.com、動画コースは提供され次第加わります。Agency は <agencyPrice></agencyPrice> でクライアント案件もカバーし、コース、reactprojects.com、angularprojects.com のチーム用シートは提供予定です。いずれも商用ライセンスに基づく一回払いで、料金カードにあるとおり、各キーは同時に {coreMachines, number} 台、{completeMachines, number} 台、{agencyMachines, number} 台の端末で使えます。"
   - question: Supastarter にはテストがありますか？
     answer: "ドキュメントには Playwright による E2E テストが記載されており、これは確かに役立つものです。また、変更履歴によれば、プルリクエストごとにリント、型チェック、ユニットテストが実行されます。公開ドキュメントに記載されていないのは、強制されるカバレッジのしきい値です。重要なのはこの違いです。E2E テストは正常系が今日動くことを証明し、カバレッジゲートはテストされていない分岐がマージされることそのものを防ぎます。"
   - question: 4 つのアプリを含むモノレポは良いものですか？
     answer: "マーケティングサイト、アプリ、ドキュメント、メールプレビューを初日から別々にデプロイしたいなら、本当の利点です。デプロイ単位を 1 つにしたかったのであればコストになります。1 人で書いている製品のために、4 つの package.json ファイル、4 つの tsconfig、4 つのビルドパイプラインを保守することになるからです。"
   - question: Supastarter をクライアント案件に使えますか？
-    answer: "はい。最大 10 シートで $1,499 の Agency プランで使え、ホワイトラベル対応が明記されています。SaaSy Land の Agency プランも {agencyPrice} でクライアント案件をカバーし、その CLI は現在ホワイトラベルのプロジェクトを生成します。ライセンスの対象は購入した個人または法人とその許可された従業員で、シート単位の料金はかかりません。同時に使える端末は最大 {agencyMachines, number} 台です。クライアントには CLI を実行するライセンスは付与されません。"
+    answer: "はい。最大 10 シートで $1,499 の Agency プランで使え、ホワイトラベル対応が明記されています。SaaSy Land の Agency プランも <agencyPrice></agencyPrice> でクライアント案件をカバーし、その CLI は現在ホワイトラベルのプロジェクトを生成します。ライセンスの対象は購入した個人または法人とその許可された従業員で、シート単位の料金はかかりません。同時に使える端末は最大 {agencyMachines, number} 台です。クライアントには CLI を実行するライセンスは付与されません。"
   - question: AI コーディングエージェントにはどちらが適していますか？
     answer: "明確な責任範囲、厳格な型、読みやすい例、エージェントが実行できるチェックがあるかを確認してください。この公開リファレンスアプリには、型付きの Vite+ チェック、振る舞いのテスト、サーバー専用の境界があります。機能フォルダーの責任範囲はドキュメント化されていますが、引き続きレビューが必要で、すべてがインポートルールで強制されているわけではありません。"
   - question: どちらの製品も無期限のアップデートを提供していますか？

@@ -16,6 +16,7 @@ export const APP_STATEMENTS = {
   course: ["create", "read", "update", "delete"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
+  page: ["update"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
   video: ["read", "delete"],
@@ -31,15 +32,16 @@ export const ROLES = {
     category: APP_STATEMENTS.category,
     course: APP_STATEMENTS.course,
     newsletter: APP_STATEMENTS.newsletter,
+    page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 ```
 
-- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the list of blog posts, `newsletter` for the subscribers and the issues, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders.
+- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the list of blog posts, `newsletter` for the subscribers and the issues, `page` for the landing preview that the page designer frames, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders.
 - `defaultStatements` from Better Auth add the `user` and `session` resources (such as `user: ["list", "set-role", "ban", "impersonate", "delete"]` and `session: ["list", "revoke"]`).
-- `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter` and `video`: an editor works on the blog, the courses and the newsletter in the admin console and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
+- `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter`, `page` and `video`: an editor works on the blog, the courses and the newsletter in the admin console, opens the landing preview and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
 - A feature that a project leaves out takes its statements with it: `scripts/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` types the `user.role` column and the role schemas in `user.zod.ts`.
 - `Permission`, the type `authorized` and `hasPermission` take, is built from `APP_STATEMENTS`, so a statement or action that it does not declare does not compile.

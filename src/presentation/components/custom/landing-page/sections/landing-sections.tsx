@@ -1,6 +1,15 @@
 import type { JSX } from "react"
 
-import { ComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
+import type { QueryClient } from "@tanstack/react-query"
+
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+
+import { LANDING_NAMESPACES } from "~/src/data/landing"
+
+import { starCountQuery } from "~/src/lib/github"
+
+import { ComparedPosts, comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { ComparisonsFaqItem } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
@@ -11,7 +20,7 @@ import { HeroSection } from "~/src/presentation/components/custom/landing-page/s
 import { LineSection } from "~/src/presentation/components/custom/landing-page/sections/line-section"
 import { ManifestSection } from "~/src/presentation/components/custom/landing-page/sections/manifest-section"
 import { ManifestoSection } from "~/src/presentation/components/custom/landing-page/sections/manifesto-section"
-import { NotesSection } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
+import { NotesSection, landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 import { PricingSection } from "~/src/presentation/components/custom/landing-page/sections/pricing-section"
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/sections/proof-section"
 import { QualitySection } from "~/src/presentation/components/custom/landing-page/sections/quality-section"
@@ -54,12 +63,35 @@ export const LANDING_SECTIONS: Readonly<Record<string, () => JSX.Element>> = {
   studio: StudioSection,
 }
 
-const PAGE_SECTIONS = LANDING_PAGE.sections.flatMap(({ kind }) => Object.entries(LANDING_SECTIONS).filter(([key]) => key === kind))
+export const preloadLandingSections = async ({
+  locale,
+  queryClient,
+}: {
+  readonly locale: SupportedLocale
+  readonly queryClient: QueryClient
+}): Promise<void> => {
+  await Promise.all([
+    queryClient.query(landingNotesQuery(locale)),
+    queryClient.query(comparedPostsQuery(locale)),
+    preloadNamespaces({ locale, namespaces: LANDING_NAMESPACES, queryClient }),
+    queryClient.query(starCountQuery).catch(() => {}),
+  ])
+}
 
-export const LandingSections = (): JSX.Element => (
+export interface LandingSection {
+  readonly kind: string
+}
+
+export const LandingSections = ({
+  sections = LANDING_PAGE.sections,
+}: {
+  readonly sections?: readonly LandingSection[] | undefined
+}): JSX.Element => (
   <>
-    {PAGE_SECTIONS.map(([kind, Section]) => (
-      <Section key={kind} />
-    ))}
+    {sections
+      .flatMap(({ kind }) => Object.entries(LANDING_SECTIONS).filter(([key]) => key === kind))
+      .map(([kind, Section]) => (
+        <Section key={kind} />
+      ))}
   </>
 )

@@ -36,7 +36,7 @@ const withoutFrench = (entry: SitemapPage): SitemapPage => ({
 describe("isIndexable", () => {
   it.each([
     [undefined, true],
-    [ROBOTS.NON_PRODUCTION, true],
+    [ROBOTS.NOINDEX_NOFOLLOW, true],
     ["max-image-preview:large", true],
     [ROBOTS.NOINDEX, false],
     ["NOINDEX, follow", false],
@@ -48,7 +48,7 @@ describe("isIndexable", () => {
 
 describe("listedPages", () => {
   it("leaves out pages that ask not to be indexed and paths robots.txt disallows", () => {
-    const pages = [page("/"), page("/draft", ROBOTS.NOINDEX), page("/private/report"), page("/docs", ROBOTS.NON_PRODUCTION)]
+    const pages = [page("/"), page("/draft", ROBOTS.NOINDEX), page("/private/report"), page("/docs", ROBOTS.NOINDEX_NOFOLLOW)]
 
     expect(listedPages(pages, "User-agent: *\nDisallow: /private/").map(({ canonical }) => canonical)).toStrictEqual([
       `${APP_URL}/`,

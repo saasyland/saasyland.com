@@ -17,6 +17,7 @@ export const APP_STATEMENTS = {
   course: ["create", "read", "update", "delete"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
+  page: ["update"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
   video: ["read", "delete"],
@@ -32,15 +33,16 @@ export const ROLES = {
     category: APP_STATEMENTS.category,
     course: APP_STATEMENTS.course,
     newsletter: APP_STATEMENTS.newsletter,
+    page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 ```
 
-- `APP_STATEMENTS` lista uma declaração por recurso, em ordem de recurso: `admin` e `settings` para o console de administração e as suas configurações, `auditLog` para o seu [registro de auditoria](/docs/features/users-admin#audit-log), `blog` para a lista de posts do blog, `newsletter` para os assinantes e as edições, `product` para a página de produtos, que lista o catálogo da Polar, e para o módulo de produtos, `category` para os casos de uso do módulo de categorias, que nenhuma tela usa, `course` e `video` para os cursos, e `order` para os pedidos.
+- `APP_STATEMENTS` lista uma declaração por recurso, em ordem de recurso: `admin` e `settings` para o console de administração e as suas configurações, `auditLog` para o seu [registro de auditoria](/docs/features/users-admin#audit-log), `blog` para a lista de posts do blog, `newsletter` para os assinantes e as edições, `page` para a prévia da página inicial que o designer de páginas incorpora, `product` para a página de produtos, que lista o catálogo da Polar, e para o módulo de produtos, `category` para os casos de uso do módulo de categorias, que nenhuma tela usa, `course` e `video` para os cursos, e `order` para os pedidos.
 - Os `defaultStatements` do Better Auth adicionam os recursos `user` e `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
-- `admin` recebe todas as declarações e as declarações de administração do Better Auth. `editor` recebe `admin`, `blog`, `category`, `course`, `newsletter` e `video`: um editor cuida do blog, dos cursos e da newsletter no console de administração e nunca chega aos usuários, aos pedidos, aos produtos nem ao perfil da empresa. `customer`, o papel padrão de novos usuários, não recebe nenhuma.
+- `admin` recebe todas as declarações e as declarações de administração do Better Auth. `editor` recebe `admin`, `blog`, `category`, `course`, `newsletter`, `page` e `video`: um editor cuida do blog, dos cursos e da newsletter no console de administração, abre a prévia da página inicial e nunca chega aos usuários, aos pedidos, aos produtos nem ao perfil da empresa. `customer`, o papel padrão de novos usuários, não recebe nenhuma.
 - Uma funcionalidade que um projeto deixa de fora leva junto as suas declarações: `scripts/features.ts` as nomeia, como `APP_STATEMENTS.course`, e a regra de poda as apaga do objeto ([Testes](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` tipa a coluna `user.role` e os schemas de papel em `user.zod.ts`.
 - `Permission`, o tipo que `authorized` e `hasPermission` recebem, é montado a partir de `APP_STATEMENTS`, então uma declaração ou ação que ele não declara não compila.

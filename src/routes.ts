@@ -108,6 +108,10 @@ export const ROUTES = {
     CONFIRM: "/newsletter/confirm",
     UNSUBSCRIBE: "/newsletter/unsubscribe",
   },
+  PREVIEW: {
+    BASE: "/preview",
+    LANDING: "/preview/landing",
+  },
   PRIVACY: "/privacy",
   REFUNDS: "/refunds",
   SITEMAPS: {
@@ -127,6 +131,7 @@ export const REQUEST_RENDERED_ROUTES: readonly string[] = [
   ROUTES.AUTH.BASE,
   ROUTES.COURSES,
   ROUTES.NEWSLETTER.BASE,
+  ROUTES.PREVIEW.BASE,
 ]
 
 export const isRequestRenderedRoute = (pathname: string): boolean =>

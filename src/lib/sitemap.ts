@@ -26,7 +26,7 @@ export const escapeXml = (value: string): string =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
 
 export const isIndexable = (robots: string | undefined): boolean =>
-  robots === undefined || robots === ROBOTS.NON_PRODUCTION || !NOINDEX.test(robots)
+  robots === undefined || robots === ROBOTS.NOINDEX_NOFOLLOW || !NOINDEX.test(robots)
 
 export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">>(pages: readonly TPage[], robotsTxt: string): TPage[] => {
   const rules = parseRobotsRules(robotsTxt)

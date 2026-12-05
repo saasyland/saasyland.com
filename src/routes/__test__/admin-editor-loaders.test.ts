@@ -25,6 +25,7 @@ const routeSchema = zod.object({
 })
 
 const GUARDED_ROUTES = [
+  "/_site/_marketing/preview/landing",
   "/admin/blog/",
   "/admin/courses",
   "/admin/courses/create",

@@ -10,16 +10,18 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
-import { loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { loadChangelogDay, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
 import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
+import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
+import { changelogDay } from "~/src/presentation/components/custom/changelog-day"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
@@ -36,7 +38,11 @@ const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
 
 vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   ...(await original<typeof docsIntegration>()),
+  loadChangelogDay: vi.fn(),
   loadDocsPage: vi.fn(),
+}))
+vi.mock("~/src/presentation/components/custom/changelog-day", () => ({
+  changelogDay: { useContent: vi.fn(() => <p>Changes of the day</p>) },
 }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({
   docsContent: { useContent: vi.fn(() => <p>Documentation content</p>) },
@@ -64,7 +70,12 @@ const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknow
   Object.assign(DocsRoute.options, { getParentRoute: () => SiteRoute, id: "/docs", loader: layout, path: "/docs" })
   Object.assign(DocsIndexRoute.options, { getParentRoute: () => DocsRoute, id: "/", path: "/" })
   Object.assign(DocsPageRoute.options, { getParentRoute: () => DocsRoute, id: "/$", path: "/$" })
-  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute])
+  Object.assign(ChangelogDayRoute.options, {
+    getParentRoute: () => DocsRoute,
+    id: "/project/changelog/$day",
+    path: "/project/changelog/$day",
+  })
+  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute])
   return createRouter({
     context: { queryClient },
     defaultPendingMs: 0,
@@ -198,5 +209,32 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
   expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
   expect(router.state.matches.at(-1)?.status).toBe("notFound")
+  router.options.context.queryClient.clear()
+})
+
+it("gives a day of the changelog its own page in the docs layout, with its breadcrumb and its entries", async () => {
+  const day = {
+    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG }],
+    changelog: { name: "Changelog", url: ROUTES.DOCS.PROJECT.CHANGELOG },
+    description: "The changes of the day",
+    footer: { items: {} },
+    locale: "en-US" as const,
+    metaDescription: "The changes of the day",
+    metaTitle: "Changelog: November 15, 2026",
+    path: "en-US/2026-11-15.mdx",
+    pathname: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`,
+    section: "Project",
+    title: "Changelog: November 15, 2026",
+  }
+  vi.mocked(loadChangelogDay).mockResolvedValue(day)
+  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, layout: () => LAYOUT_DATA })
+  renderDocs(router)
+  await act(() => router.load())
+
+  expect(screen.getByText("Changes of the day")).toBeVisible()
+  expect(loadChangelogDay).toHaveBeenCalledWith("2026-11-15")
+  expect(changelogDay.useContent).toHaveBeenCalledWith(day.path, day)
+  expect(loadDocsPage).not.toHaveBeenCalled()
+  expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })

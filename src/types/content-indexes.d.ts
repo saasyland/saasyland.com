@@ -9,6 +9,6 @@ declare module "virtual:docs-search" {
 }
 
 declare module "virtual:changelog-days" {
-  export const CHANGELOG_DAYS: Readonly<Partial<Record<import("~/src/integrations/use-intl/i18n.config").SupportedLocale, readonly string[]>>>
+  export const CHANGELOG_DAYS: Readonly<Record<import("~/src/integrations/use-intl/i18n.config").SupportedLocale, readonly string[]>>
   export const CHANGELOG_DAY_PAGES: Readonly<Record<string, () => Promise<import("fumadocs-mdx").CompiledMDXProperties>>>
 }

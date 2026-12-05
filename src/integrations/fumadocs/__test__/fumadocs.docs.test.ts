@@ -2,12 +2,13 @@ import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredDataHtml, loadChangelogDay, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ROBOTS, buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
+import changelogMessages from "~/messages/en-US/pages.changelog.json"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -21,11 +22,23 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
   }
 
   return {
-    loadDocsIndex: vi.fn((locale: string) =>
+    loadDocsIndex: vi.fn((locale: string): Promise<{ pages: Readonly<Record<string, object>>; tree: object }> =>
       Promise.resolve({
         pages: {
           "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
           "getting-started": { ...page, locale },
+          "project/changelog": {
+            breadcrumbs: [
+              { name: "Docs", pathname: "/docs" },
+              { name: "Changelog", pathname: "/docs/project/changelog" },
+            ],
+            description: "Notable changes",
+            locale,
+            path: `project/changelog.${locale}.mdx`,
+            pathname: "/docs/project/changelog",
+            section: "Project",
+            title: "Changelog",
+          },
         },
         tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } },
       }),
@@ -36,6 +49,7 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
 
 vi.mock("virtual:content-indexes", () => ({ loadDocsIndex }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({ docsContent: { preload } }))
+vi.mock("~/src/presentation/components/custom/changelog-day", () => ({ changelogDay: { preload } }))
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -69,6 +83,56 @@ describe("documentation loader", () => {
     vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/getting-started"))
     await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: "pl-PL" })
     expect(loadDocsIndex).toHaveBeenCalledExactlyOnceWith("pl-PL")
+  })
+})
+
+describe("changelog day loader", () => {
+  it("titles a day of the changelog by its date, links the changelog and the days before and after it, and preloads its entries", async () => {
+    const day = await loadChangelogDay("2026-11-15")
+
+    expect(day).toStrictEqual({
+      breadcrumbs: [
+        { name: "Docs", pathname: "/docs" },
+        { name: "Changelog", pathname: "/docs/project/changelog" },
+        { name: "November 15, 2026", pathname: "/docs/project/changelog/2026-11-15" },
+      ],
+      changelog: { name: "Changelog", url: "/docs/project/changelog" },
+      description: changelogMessages.metadata.description.replace("{appName}", APP_NAME).replace("{date}", "November 15, 2026"),
+      footer: {
+        items: {
+          next: { name: "November 16, 2026", url: "/docs/project/changelog/2026-11-16" },
+          previous: { name: "November 13, 2026", url: "/docs/project/changelog/2026-11-13" },
+        },
+      },
+      locale: "en-US",
+      metaDescription: day.description,
+      metaTitle: "Changelog: November 15, 2026",
+      path: "en-US/2026-11-15.mdx",
+      pathname: "/docs/project/changelog/2026-11-15",
+      section: "Project",
+      title: "Changelog: November 15, 2026",
+    })
+    expect(preload).toHaveBeenCalledExactlyOnceWith("en-US/2026-11-15.mdx")
+  })
+
+  it("links only the day after the oldest and only the day before the newest, in the page's locale", async () => {
+    await expect(loadChangelogDay("2026-11-13")).resolves.toMatchObject({
+      footer: { items: { next: { name: "November 15, 2026" } } },
+    })
+    vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/project/changelog/2026-11-16"))
+    const newest = await loadChangelogDay("2026-11-16")
+
+    expect(newest.footer).toStrictEqual({
+      items: { previous: { name: "15 listopada 2026", url: "/pl-PL/docs/project/changelog/2026-11-15" } },
+    })
+    expect(newest.changelog).toStrictEqual({ name: "Changelog", url: "/pl-PL/docs/project/changelog" })
+  })
+
+  it("returns not found for a day without changes, and for every day while the docs have no changelog", async () => {
+    await expect(loadChangelogDay("2026-11-14")).rejects.toMatchObject({ isNotFound: true })
+    loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })
+    await expect(loadChangelogDay("2026-11-15")).rejects.toMatchObject({ isNotFound: true })
+    expect(preload).not.toHaveBeenCalled()
   })
 })
 

@@ -48,7 +48,7 @@ export interface ChangelogDayPage extends DocsPage {
 
 export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> => {
   const locale = getCurrentLocale()
-  const days = CHANGELOG_DAYS[locale] ?? []
+  const days = CHANGELOG_DAYS[locale]
   const index = days.indexOf(date)
   const [{ changelogDay }, { pages }] = await Promise.all([
     import("~/src/presentation/components/custom/changelog-day"),
@@ -56,7 +56,7 @@ export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> 
   ])
   const changelog = new Map(Object.entries(pages)).get(CHANGELOG_SPLAT)
 
-  if (index === -1 || changelog === undefined) {
+  if (!days.includes(date) || changelog === undefined) {
     throw notFound()
   }
 
@@ -65,7 +65,8 @@ export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> 
     name: format.dateTime(new Date(day), CHANGELOG_DATE),
     url: localizePathname({ locale, pathname: changelogDayPath(day) }),
   })
-  const [older, newer] = [days[index + 1], days[index - 1]]
+  const older = days[index + 1]
+  const newer = days.find((_, position) => position + 1 === index)
   const path = `${locale}/${date}.mdx`
   const [{ description, title }] = await Promise.all([
     loadPageMetadata({ locale, namespace: CHANGELOG_NAMESPACE, values: { date: link(date).name } }),

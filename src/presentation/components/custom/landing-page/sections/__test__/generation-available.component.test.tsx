@@ -24,7 +24,6 @@ import { FaqSection } from "~/src/presentation/components/custom/landing-page/se
 import { GateSection } from "~/src/presentation/components/custom/landing-page/sections/gate-section"
 import { HeroSection } from "~/src/presentation/components/custom/landing-page/sections/hero-section"
 import { LineSection } from "~/src/presentation/components/custom/landing-page/sections/line-section"
-import { ManifestSection } from "~/src/presentation/components/custom/landing-page/sections/manifest-section"
 import { PricingSection } from "~/src/presentation/components/custom/landing-page/sections/pricing-section"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"
@@ -98,7 +97,6 @@ describe("copy once project generation is available", () => {
         <HeroSection />
         <CliSection />
         <LineSection />
-        <ManifestSection />
         <FaqSection />
         <GateSection />
         <PostCta />
@@ -112,7 +110,6 @@ describe("copy once project generation is available", () => {
       landing.cli.generates,
       landing.cli.reuse.body,
       landing.line.stations.edge.body,
-      landing.manifest.lead,
       landing.faq.items.q1.answer,
       landing.gate.assurance,
       blog.post.cta.body,

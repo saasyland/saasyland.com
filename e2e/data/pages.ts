@@ -1,5 +1,6 @@
 import { AUTH_PAGES } from "./auth.pages"
 import { BILLING_PAGES } from "./billing.pages"
+import { CATALOGUE_PAGES } from "./catalogue.pages"
 import { CONTENT_PAGES } from "./content.pages"
 import { COURSES_PAGES } from "./courses.pages"
 import { LEGAL_PAGES } from "./legal.pages"
@@ -20,6 +21,7 @@ const ENTRIES: readonly PageEntry[] = [
   { path: "/pl-PL" },
   ...AUTH_PAGES,
   ...BILLING_PAGES,
+  ...CATALOGUE_PAGES,
   ...CONTENT_PAGES,
   ...COURSES_PAGES,
   ...LEGAL_PAGES,

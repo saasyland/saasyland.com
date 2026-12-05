@@ -87,52 +87,6 @@
     "ctaPrimary": "Essayer la CLI",
     "ctaSecondary": "Voir les tarifs"
   },
-  "manifest": {
-    "title": "Ce qui est inclus.",
-    "lead": "{generation, select, available {Tout ce qui suit tourne aujourd’hui dans le code public de ce site, et les chiffres y sont mesurés. <command></command> génère un projet à partir du même code, avec uniquement les modules de votre choix, en commençant par les options que vous pouvez choisir dans le configurateur.} other {Tout ce qui suit tourne aujourd’hui dans le code public de ce site, et les chiffres y sont mesurés. La génération de projets arrive dans une version ultérieure et écrira un projet à partir du même code, en commençant par les options que vous pouvez choisir dans le configurateur.}} Aucune extension, aucun module payant, aucun second paiement. Tout est typé, testé et assez lisible pour que vous ou votre agent puissiez y travailler dès le premier jour.",
-    "items": {
-      "auth": {
-        "label": "Authentification.",
-        "body": "Better Auth avec e-mail et mot de passe, OAuth, vérification de l’adresse e-mail, réinitialisation du mot de passe, authentification à deux facteurs et gestion des utilisateurs par les administrateurs, sur votre base de données."
-      },
-      "data": {
-        "label": "Base de données.",
-        "body": "Drizzle ORM avec Cloudflare D1, typé de bout en bout. Des scripts de génération et de migration pour chaque environnement, plus Drizzle Studio et l’introspection pour les bases de données déployées."
-      },
-      "billing": {
-        "label": "Facturation.",
-        "body": "Ce site vend via Polar : page de paiement, portail client et webhooks, avec des prix régionaux et le passage à un forfait supérieur pour la seule différence. La gestion des produits et des modèles tarifaires depuis la console d’administration est à venir. {billing, select, available {Un projet généré intègre la facturation, avec le prestataire de votre choix.} other {Un projet généré n’a pas encore de facturation : sa génération, avec le prestataire de votre choix, est à venir.}}"
-      },
-      "email": {
-        "label": "E-mail.",
-        "body": "Des modèles React Email envoyés via Resend, avec des parcours d’authentification qui envoient de vrais e-mails dès le premier jour."
-      },
-      "admin": {
-        "label": "Console d’administration.",
-        "body": "{adminSections, number} sections sur ce site : {sections}. La section Produits liste le catalogue lu depuis Polar avec les ventes de chaque produit, et les autres fonctionnent sur les données du site lui-même. {billing, select, available {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres et, avec la facturation, les produits, les commandes et les clients.} other {La console d’administration d’un projet généré comporte le tableau de bord, les utilisateurs et les paramètres.}} Les remboursements, les modèles tarifaires et l’éditeur de la page d’accueil sont à venir."
-      },
-      "ui": {
-        "label": "Interface.",
-        "body": "{uiComponents, plural, one {# composant} other {# composants}} sur Tailwind et shadcn/ui, directement dans votre dépôt plutôt que derrière un paquet que vous ne pouvez pas modifier."
-      },
-      "i18n": {
-        "label": "Internationalisation.",
-        "body": "Routage par langue avec un catalogue de {languages, number} langues, {timezones, number} fuseaux horaires, {currencies, number} devises et {countries, number} pays. Un contrôle de complétude fait échouer la CI si une traduction manque."
-      },
-      "content": {
-        "label": "Contenu.",
-        "body": "Un blog MDX et un site de documentation avec Fumadocs, conservés dans Git, indexés et localisés comme le reste de l’application. Les articles du blog s’écrivent dans l’éditeur visuel de l’administration, qui ouvre une pull request ; la modification de la documentation est à venir."
-      },
-      "tests": {
-        "label": "Tests.",
-        "body": "{testFiles, number} fichiers de tests unitaires, d’intégration et de composants avec une couverture de {coverageThreshold, number} % des instructions, branches, fonctions et lignes, imposée par la CI, et {e2eSpecs, plural, one {# suite Playwright} other {# suites Playwright}} totalisant {e2eTests, plural, one {# test de bout en bout dans le navigateur} other {# tests de bout en bout dans le navigateur}}."
-      },
-      "tooling": {
-        "label": "Outillage.",
-        "body": "Vite+, TanStack Start, TypeScript strict, schémas Zod et limitation des requêtes sur D1. Le formatage, le lint et la vérification des types s’exécutent avant chaque fusion."
-      }
-    }
-  },
   "studio": {
     "title": "Tout ce que les autres kits laissent de côté.",
     "description": "Deux choses en particulier, toutes deux à venir : un éditeur de pages que votre équipe pourra utiliser sans abonnement supplémentaire, et des cours sur le code, enregistrés par la personne qui l’a écrit.",

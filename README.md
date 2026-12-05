@@ -76,6 +76,7 @@ The landing page, pricing, legal pages and marketing copy, prerendered during bu
 <summary>Details</summary>
 
 - The landing page is rendered from a section registry in the order one content file gives, `content/pages/landing.json`, with real products built on SaaSy Land in place of testimonials, linked once their sites are live (`PRODUCT_CASES`).
+- A **What’s in the box** section groups the features by outcome and labels each one as part of this site’s code, of what the CLI generates today, or both, and links to `/features`, which lists every feature with a line on what it does and a link to its docs page; both read one list, `FEATURE_CATALOGUE` in `src/data/feature-catalogue.ts`. Under the strip of the site’s own stack, another row prints what the CLI generates today from `TEMPLATE_SUPPORT` and the frameworks on the roadmap.
 - A small open-source link above the hero's headline and the free option's repository button each show the repository's GitHub star count.
 - The pricing cards list what each tier includes today and what is arriving (`TIER_FEATURES`), with the recommended tier marked, the button under the price on a phone, whole-dollar regional prices and the facts a buyer checks before paying (Merchant of Record, VAT invoice, tax, refund, beta); the Core price, lifetime updates and refund period sit under the hero's buttons.
 - Each tier is described to search engines as a `Product` whose `Offer` carries its price from `TIER_PRICES`.

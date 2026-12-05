@@ -87,52 +87,6 @@
     "ctaPrimary": "Experimentar a CLI",
     "ctaSecondary": "Ver preços"
   },
-  "manifest": {
-    "title": "O que está incluído.",
-    "lead": "{generation, select, available {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. <command></command> gera um projeto a partir do mesmo código, só com os módulos que você escolher, começando pelas opções que você pode escolher no configurador.} other {Tudo abaixo já roda hoje no código público deste site, e as contagens são medidas lá. A geração de projetos chega em uma versão futura e vai escrever um projeto a partir do mesmo código, começando pelas opções que você pode escolher no configurador.}} Sem complementos, sem módulos pagos, sem uma segunda compra. Tudo tipado, testado e legível o suficiente para que você ou seu agente trabalhem nele desde o primeiro dia.",
-    "items": {
-      "auth": {
-        "label": "Autenticação.",
-        "body": "Better Auth com e-mail e senha, OAuth, verificação de e-mail, redefinição de senha, dois fatores e gerenciamento de usuários pelo administrador, rodando no seu banco de dados."
-      },
-      "data": {
-        "label": "Banco de dados.",
-        "body": "Drizzle ORM com Cloudflare D1, tipado de ponta a ponta. Scripts de geração e migração para todos os ambientes, além do Drizzle Studio e da introspecção para os bancos de dados implantados."
-      },
-      "billing": {
-        "label": "Cobrança.",
-        "body": "Este site vende pela Polar: checkout, portal do cliente e webhooks, com preços regionais e upgrades pela diferença. O gerenciamento de produtos e de modelos de preço pelo painel administrativo está a caminho. {billing, select, available {Um projeto gerado vem com a cobrança integrada, com o provedor que você escolher.} other {Um projeto gerado ainda não tem cobrança: a geração dela, com o provedor que você escolher, está a caminho.}}"
-      },
-      "email": {
-        "label": "E-mail.",
-        "body": "Modelos React Email enviados pelo Resend, com os fluxos de autenticação já mandando e-mails reais desde o primeiro dia."
-      },
-      "admin": {
-        "label": "Painel administrativo.",
-        "body": "{adminSections, number} seções neste site: {sections}. A seção Produtos lista o catálogo lido da Polar com as vendas de cada produto, e as outras funcionam com os dados do próprio site. {billing, select, available {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações e, com cobrança, também Produtos, Pedidos e Clientes.} other {O painel administrativo de um projeto gerado tem as seções Painel, Gerenciamento de usuários e Configurações.}} Reembolsos, modelos de preço e o editor da página inicial estão a caminho."
-      },
-      "ui": {
-        "label": "Interface.",
-        "body": "{uiComponents, plural, one {# componente} other {# componentes}} com Tailwind e shadcn/ui, direto no seu repositório, e não atrás de um pacote que você não pode editar."
-      },
-      "i18n": {
-        "label": "Internacionalização.",
-        "body": "Rotas por idioma com um catálogo de {languages, number} idiomas, {timezones, number} fusos horários, {currencies, number} moedas e {countries, number} países, além de uma verificação de paridade que faz a CI falhar quando falta uma tradução."
-      },
-      "content": {
-        "label": "Conteúdo.",
-        "body": "Um blog MDX e um site de documentação com Fumadocs, mantidos no Git, indexados e localizados como o restante do aplicativo. Os posts do blog são escritos no editor visual do painel administrativo, que abre um pull request; a edição da documentação está a caminho."
-      },
-      "tests": {
-        "label": "Testes.",
-        "body": "{testFiles, number} arquivos de testes unitários, de integração e de componentes com cobertura de {coverageThreshold, number}% de instruções, ramificações, funções e linhas exigida como gate na CI, e {e2eTests, plural, one {# teste end-to-end no navegador} other {# testes end-to-end no navegador}} em {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}}."
-      },
-      "tooling": {
-        "label": "Ferramentas de desenvolvimento.",
-        "body": "Vite+, TanStack Start, TypeScript estrito, esquemas Zod, limitação de requisições no D1 e um formatador, um linter e uma verificação de tipos que rodam antes de qualquer merge."
-      }
-    }
-  },
   "studio": {
     "title": "Tudo o que outros kits iniciais deixam de fora.",
     "description": "Duas coisas em especial, e as duas estão a caminho: um editor de páginas que sua equipe poderá usar sem outra assinatura, e cursos sobre o código, gravados por quem o escreveu.",

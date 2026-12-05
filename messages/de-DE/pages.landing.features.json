@@ -1,0 +1,10 @@
+{
+  "title": "Was alles drinsteckt.",
+  "lead": "Jede Zeile unten läuft schon heute, und ihre Badges zeigen, wo: im eigenen Code dieser Website, kostenlos unter der MIT-Lizenz, oder in den Projekten, die die CLI für Lizenzinhaber schreibt.",
+  "all": "Alle Funktionen ansehen",
+  "stack": {
+    "cli": "Die CLI generiert",
+    "roadmap": "Auf der Roadmap",
+    "roadmapLink": "Roadmap"
+  }
+}

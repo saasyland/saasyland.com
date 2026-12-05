@@ -38,7 +38,6 @@ export const MOVED_PAGES: readonly MovedPage[] = [
   { from: "/docs/tooling/opensrc", to: `${ROUTES.DOCS.INDEX}/tooling/agent-skills` },
   { from: "/docs/ui/data-table", to: `${ROUTES.DOCS.INDEX}/ui/data-grid` },
   { from: "/faq", hash: MARKETING_SECTION_IDS.FAQ, to: ROUTES.HOME },
-  { from: "/features", to: ROUTES.HOME },
   { from: "/login", to: ROUTES.AUTH.SIGN_IN },
   { from: "/premium", hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME },
   { from: "/pricing", hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME },

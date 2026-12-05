@@ -4,6 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
 
+import { CliStack } from "~/src/presentation/components/custom/landing-page/components/cli-stack"
+
 const LINE_STACK = [
   "Bun",
   "TanStack Start",
@@ -33,8 +35,8 @@ export const StackSection = (): JSX.Element => {
 
   return (
     <section aria-label={t("title")} className="relative border-t border-border">
-      <div className="mx-auto flex w-full max-w-site items-stretch overflow-hidden">
-        <p className="hidden shrink-0 items-center border-r border-border px-6 text-label text-muted-foreground uppercase md:flex md:px-8">
+      <div className="mx-auto flex w-full max-w-site flex-col overflow-hidden md:flex-row md:items-stretch">
+        <p className="px-6 pt-4 text-label text-muted-foreground uppercase md:flex md:w-56 md:shrink-0 md:items-center md:border-r md:border-border md:px-8 md:pt-0">
           {t("title")}
         </p>
 
@@ -67,6 +69,8 @@ export const StackSection = (): JSX.Element => {
           />
         </div>
       </div>
+
+      <CliStack />
     </section>
   )
 }

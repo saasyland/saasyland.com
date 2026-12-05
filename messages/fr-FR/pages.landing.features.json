@@ -1,0 +1,10 @@
+{
+  "title": "Ce qu’il y a dans la boîte.",
+  "lead": "Tout ce qui suit tourne aujourd’hui, et les étiquettes indiquent où : dans le code de ce site, gratuit sous licence MIT, ou dans les projets que la CLI génère pour les titulaires d’une licence.",
+  "all": "Voir toutes les fonctionnalités",
+  "stack": {
+    "cli": "La CLI génère",
+    "roadmap": "Dans la feuille de route",
+    "roadmapLink": "Feuille de route"
+  }
+}

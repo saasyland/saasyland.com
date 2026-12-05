@@ -1,0 +1,96 @@
+import { createMemoryHistory } from "@tanstack/react-router"
+import { getRequest } from "@tanstack/react-start/server"
+import { cleanup, render, screen, within } from "@testing-library/react"
+import { IntlProvider, type Messages, type TranslationValues, createTranslator } from "use-intl"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
+
+import { FEATURE_CATALOGUE, FEATURE_SOURCES } from "~/src/data/feature-catalogue"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+
+import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
+
+import catalogue from "~/messages/en-US/feature-catalogue.json"
+import licenseNavigation from "~/messages/en-US/navigation.license.json"
+import page from "~/messages/en-US/pages.features.json"
+import { getRouter } from "~/src/router"
+import { ROUTES } from "~/src/routes"
+
+vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn(() => Promise.resolve([])) }))
+
+const messages = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
+
+const titles = (key: string, values?: TranslationValues): string => messages(`feature-catalogue.${key}`, values)
+
+const copy = (key: string, values?: TranslationValues): string => messages(`pages.features.${key}`, values)
+
+const FeaturesPage = FeaturesRoute.options.component
+
+afterEach(() => {
+  cleanup()
+})
+
+describe("the features page", () => {
+  it("lists every feature under its group, with its description, where it lives and a link to its docs", () => {
+    if (FeaturesPage === undefined) {
+      throw new Error("The features route has no page component")
+    }
+
+    renderWithRouter(
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <FeaturesPage />
+      </IntlProvider>,
+    )
+
+    expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
+    for (const source of FEATURE_SOURCES) {
+      expect(screen.getByText(copy(`legend.${source}`))).toBeVisible()
+    }
+
+    for (const group of FEATURE_CATALOGUE) {
+      const section = screen.getByRole("region", { name: titles(`groups.${group.id}.title`) })
+
+      for (const feature of group.features) {
+        const name = titles(`groups.${group.id}.features.${feature.id}`, REPOSITORY_FACTS)
+        const item = within(section).getByRole("link", { name }).closest("li")
+
+        expect(within(section).getByRole("link", { name })).toHaveAttribute("href", feature.docs)
+        expect(item).toHaveTextContent(
+          matchedText(copy(`features.${feature.id}`, { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal })),
+        )
+        expect([...(item?.querySelectorAll("[data-slot=badge]") ?? [])].map(({ textContent }) => textContent)).toStrictEqual(
+          feature.sources.map((source) => titles(`sources.${source}`)),
+        )
+      }
+    }
+
+    expect(screen.getByText(copy("cta.body", { cli: catalogue.sources.cli }))).toBeVisible()
+    expect(screen.getByRole("link", { name: page.cta.pricing })).toHaveAttribute("href", `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
+    expect(screen.getByRole("link", { name: page.cta.roadmap })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
+  })
+
+  it("shows a skeleton of the groups while the page loads", () => {
+    const { container } = render(<FeaturesPending />)
+
+    expect(container.querySelector("[aria-busy=true]")).toBeInTheDocument()
+  })
+
+  it("describes the page for search with the number of languages", async () => {
+    vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${ROUTES.FEATURES}`))
+    const router = getRouter()
+    router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [ROUTES.FEATURES] }) })
+    await router.load()
+
+    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+      metadata: { description: copy("metadata.description", { languages: REPOSITORY_FACTS.languages }), title: page.metadata.title },
+    })
+  })
+})

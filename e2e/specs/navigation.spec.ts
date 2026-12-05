@@ -68,7 +68,7 @@ const FRAMED_PAGES = [ROUTES.HOME, ROUTES.BLOG.INDEX, ROUTES.COURSES, ROUTES.DOC
 
 const POLISH_PAGES = HEADER_PAGES.map((pathname) => localizePathname({ locale: POLISH, pathname }))
 
-const HEADER_LABELS = ["SaaSy Land", "Pricing", "Courses", "Blog", "Docs", "Sign in", "Start building"]
+const HEADER_LABELS = ["SaaSy Land", "Features", "Pricing", "Docs", "Blog", "Courses", "Sign in", "Start building"]
 
 const CURRENT_ENTRIES = [
   { current: [], path: ROUTES.HOME },

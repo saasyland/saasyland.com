@@ -52,9 +52,10 @@ const PROJECT = { generated: new Set([GENERATED]), read: (file: string): string 
 
 describe("removedFeatures", () => {
   it("removes every feature that requires a removed one, directly or through another, and sorts them", () => {
-    expect(removedFeatures([FEATURE.LEGAL])).toStrictEqual([FEATURE.LEGAL, FEATURE.LICENSE])
+    expect(removedFeatures([FEATURE.LEGAL])).toStrictEqual([FEATURE.CATALOGUE, FEATURE.LEGAL, FEATURE.LICENSE])
     expect(removedFeatures([FEATURE.POLAR])).toStrictEqual([
       FEATURE.BILLING,
+      FEATURE.CATALOGUE,
       FEATURE.LICENSE,
       FEATURE.PAYMENTS,
       FEATURE.POLAR,

@@ -11,7 +11,7 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
 } from "~/src/data/navigation"
-import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN } from "~/src/data/navigation.constants"
+import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
@@ -76,15 +76,19 @@ describe("the website's navigation", () => {
       ROUTES.COURSES,
       ROUTES.APP.SETTINGS.INDEX,
     ])
-    expect(HEADER_NAVIGATION.map(({ to }) => to)).toStrictEqual([
-      ROUTES.HOME,
-      ROUTES.COURSES,
-      ROUTES.BLOG.INDEX,
-      ROUTES.DOCS.INDEX,
-      ROUTES.AUTH.SIGN_IN,
+    expect(HEADER_NAVIGATION.map(({ hash = "", to }) => `${to}#${hash}`)).toStrictEqual([
+      `${ROUTES.HOME}#${MARKETING_SECTION_IDS.FEATURES}`,
+      `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
+      `${ROUTES.DOCS.INDEX}#`,
+      `${ROUTES.BLOG.INDEX}#`,
+      `${ROUTES.COURSES}#`,
+      `${ROUTES.AUTH.SIGN_IN}#`,
     ])
     expect(FOOTER_NAVIGATION.map(({ key, links }) => [key, links.map(({ to }) => to)])).toStrictEqual([
-      [FOOTER_COLUMN.PRODUCT, [ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX, ROUTES.AFFILIATES, ROUTES.AUTH.SIGN_IN]],
+      [
+        FOOTER_COLUMN.PRODUCT,
+        [ROUTES.FEATURES, ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX, ROUTES.DOCS.PROJECT.ABOUT, ROUTES.AFFILIATES, ROUTES.AUTH.SIGN_IN],
+      ],
       [FOOTER_COLUMN.LEGAL, [ROUTES.PRIVACY, ROUTES.TERMS, ROUTES.REFUNDS, ROUTES.WITHDRAWAL, ROUTES.LICENCE]],
     ])
   })

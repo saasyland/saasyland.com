@@ -30,9 +30,9 @@
       "expired": "Abgelaufen"
     },
     "durations": {
-      "once": "Die erste Zahlung",
-      "forever": "Jede Zahlung",
-      "repeating": "{count, plural, one {Zahlungen für # Monat} other {Zahlungen für # Monate}}"
+      "once": "Erste Zahlung",
+      "forever": "Alle Zahlungen",
+      "repeating": "{count, plural, one {Zahlungen über # Monat} other {Zahlungen über # Monate}}"
     },
     "redemptions": {
       "unlimited": "{count, number}",
@@ -53,8 +53,8 @@
     "codeHint": "Nur Buchstaben und Ziffern; Käufer tippen ihn im Checkout ein.",
     "type": "Rabatt",
     "types": {
-      "percentage": "Ein Prozentsatz",
-      "fixed": "Ein fester Betrag"
+      "percentage": "Prozentsatz",
+      "fixed": "Fester Betrag"
     },
     "amounts": {
       "percentage": "Rabatt in Prozent",
@@ -66,14 +66,14 @@
     },
     "duration": "Gilt für",
     "durations": {
-      "once": "Die erste Zahlung",
-      "forever": "Jede Zahlung",
-      "repeating": "Zahlungen für einige Monate"
+      "once": "Erste Zahlung",
+      "forever": "Alle Zahlungen",
+      "repeating": "Zahlungen über mehrere Monate"
     },
     "months": "Monate",
-    "maxRedemptions": "Höchstzahl an Einlösungen",
-    "maxRedemptionsHint": "Leer lassen für keine Grenze.",
-    "endsOn": "Letzter Tag",
+    "maxRedemptions": "Maximale Einlösungen",
+    "maxRedemptionsHint": "Leer lassen für unbegrenzte Einlösungen.",
+    "endsOn": "Letzter Gültigkeitstag",
     "endsOnHint": "Leer lassen, damit der Code gültig bleibt.",
     "cancel": "Abbrechen",
     "create": "Code anlegen",

@@ -1,0 +1,40 @@
+import type { JSX, ReactNode } from "react"
+
+import { Link } from "@tanstack/react-router"
+import { Link as AriaLink } from "react-aria-components"
+import { useTranslations } from "use-intl/react"
+
+import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+
+import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
+import { TEXT_LINK_CLASSNAME } from "~/src/presentation/components/custom/product-pages/product-page"
+
+import { ROUTES } from "~/src/routes"
+
+const QUESTIONS = ["free", "nextjs"] as const
+
+const TAGS = {
+  ...REPOSITORY_FACTS,
+  open: (chunks: ReactNode) => (
+    <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.OPEN_SOURCE}>
+      {chunks}
+    </Link>
+  ),
+  roadmap: (chunks: ReactNode) => (
+    <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.PROJECT.ROADMAP}>
+      {chunks}
+    </AriaLink>
+  ),
+}
+
+export const ProductFaqItems = (): JSX.Element => {
+  const t = useTranslations("pages.landing.faq.license.items")
+
+  return (
+    <>
+      {QUESTIONS.map((id) => (
+        <FaqItem answer={t.rich(`${id}.answer`, TAGS)} id={id} key={id} question={t(`${id}.question`)} />
+      ))}
+    </>
+  )
+}

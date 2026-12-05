@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "SaaS-Starterkit, das kein KI-Agent kaputtmacht",
-    "description": "Dein Agent schreibt den Code; über den Merge entscheiden {coverageThreshold, number} % Codeabdeckung, strikte Typen und AGENTS.md. Reiner Code in deinem Stack, ab {price} einmalig."
+    "description": "SaaS-Starterkit und Boilerplate für TanStack Start: Login, Abrechnung, Admin und Doku in {languages, number} Sprachen, {coverageThreshold, number} % Codeabdeckung als Pflicht. Einmalig ab {price}."
   },
   "hero": {
-    "title": "Die SaaS-Basis, die dein <accent>KI-Agent nicht kaputtmacht</accent>.",
-    "description": "{generation, select, available {Die CLI schreibt ein <strong>Full-Stack-SaaS</strong> mit {billing, select, available {Authentifizierung, Abrechnung, E-Mail und Adminbereich} other {Authentifizierung, E-Mail und Adminbereich}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln.} other {Die CLI wird ein <strong>Full-Stack-SaaS</strong> mit Authentifizierung, E-Mail und Adminbereich schreiben, abgesichert durch strikte Typen, Lint-Regeln, eine verbindliche Codeabdeckung von {coverageThreshold, number} % und eine AGENTS.md. Die Projektgenerierung kommt mit einer späteren Version.}}",
+    "title": "Das SaaS-Starterkit, das dein <accent>KI-⁠Agent nicht kaputtmacht</accent>.",
+    "description": "{generation, select, available {Die CLI schreibt ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit {billing, select, available {Authentifizierung, Abrechnung, E-Mail und Adminbereich} other {Authentifizierung, E-Mail und Adminbereich}} in {languages, number} Sprachen. Es ist reiner, getesteter Code in deinem eigenen Repository, den du und dein Agent nach Belieben ändern könnt.} other {Die CLI wird ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit Authentifizierung, E-Mail und Adminbereich in {languages, number} Sprachen schreiben, als reinen, getesteten Code in deinem eigenen Repository. Die Projektgenerierung kommt mit einer späteren Version.}}",
     "ctaPrimary": "Jetzt loslegen",
     "ctaSecondary": "Den Umfang ansehen",
     "anchor": "Ab <price></price> einmalig · lebenslange Updates · volle Erstattung innerhalb von {days, number} Tagen vor der ersten Nutzung",
@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Du weißt, wie man es baut. Du solltest es nur nicht noch einmal bauen müssen.",
-    "p3": "<accent>Bau auf Code, den dein Agent nicht kaputtmacht</accent>."
+    "p3": "<accent>Fang mit dem Teil an, den nur du bauen kannst</accent>."
   },
   "cli": {
     "title": "Wähle deinen Stack. Kopiere einen Befehl.",
@@ -50,7 +50,7 @@
     "nextLabel": "Dann"
   },
   "line": {
-    "title": "Das stabile Fundament.",
+    "title": "Der Boilerplate-Code, den du ohnehin schreiben müsstest.",
     "description": "Vier Dinge, die jedes SaaS-Produkt ab dem ersten Tag braucht. Alle funktionieren bereits. Um keines davon musst du dich von Grund auf kümmern.",
     "stations": {
       "auth": {
@@ -134,7 +134,7 @@
     "inviteCta": "Dein Produkt präsentieren"
   },
   "compare": {
-    "title": "Der Rest des Marktes.",
+    "title": "Der Rest des Boilerplate-Marktes.",
     "description": "Drei Wege, um ein SaaS-Unternehmen zu gründen, und welche Verpflichtungen sich daraus jeweils ergeben.",
     "options": {
       "free": {

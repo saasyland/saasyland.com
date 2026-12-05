@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "A SaaS starter kit your AI agent can’t break",
-    "description": "Your agent writes the code; a {coverageThreshold, number}% coverage gate, strict types and an AGENTS.md decide what merges. Plain code in the stack you choose, from {price}, once."
+    "description": "TanStack Start SaaS starter kit and boilerplate: auth, billing, admin and docs in {languages, number} languages, behind a {coverageThreshold, number}% coverage gate. Plain code, from {price}, once."
   },
   "hero": {
-    "title": "The SaaS foundation <accent>your AI agent can’t break</accent>.",
-    "description": "{generation, select, available {The CLI writes a <strong>full-stack SaaS</strong> with {billing, select, available {auth, billing, email and an admin} other {auth, email and an admin}}. Strict types, lint rules and a {coverageThreshold, number}% coverage gate fail any pull request that breaks it, and an AGENTS.md tells your agent the rules.} other {The CLI will write a <strong>full-stack SaaS</strong> with auth, email and an admin, guarded by strict types, lint rules, a {coverageThreshold, number}% coverage gate and an AGENTS.md. Project generation arrives in a later release.}}",
+    "title": "The SaaS starter kit <accent>your AI agent can’t break</accent>.",
+    "description": "{generation, select, available {The CLI writes a <strong>full-stack TanStack Start SaaS</strong> with {billing, select, available {auth, billing, email and an admin} other {auth, email and an admin}}, in {languages, number} languages. It’s plain, tested code in your own repository, so you and your agent can change anything.} other {The CLI will write a <strong>full-stack TanStack Start SaaS</strong> with auth, email and an admin, in {languages, number} languages, as plain, tested code in your own repository. Project generation arrives in a later release.}}",
     "ctaPrimary": "Start building",
     "ctaSecondary": "See what ships",
     "anchor": "From <price></price> once · lifetime updates · full refund within {days, number} days before first use",
@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "You know how to build it. You just shouldn’t have to.",
-    "p3": "<accent>Build on code your agent can’t break</accent>."
+    "p3": "<accent>Start on the part only you can build</accent>."
   },
   "cli": {
     "title": "Pick your stack. Copy one command.",
@@ -50,7 +50,7 @@
     "nextLabel": "Then"
   },
   "line": {
-    "title": "The strong foundation.",
+    "title": "The boilerplate you would write anyway.",
     "description": "Four things every SaaS needs on day one. Every one of them already runs, and every one of them is work you are not doing.",
     "stations": {
       "auth": {
@@ -134,7 +134,7 @@
     "inviteCta": "Get your product featured"
   },
   "compare": {
-    "title": "The rest of the market.",
+    "title": "The rest of the boilerplate market.",
     "description": "Three ways to start a SaaS, and what each one leaves you owing.",
     "options": {
       "free": {

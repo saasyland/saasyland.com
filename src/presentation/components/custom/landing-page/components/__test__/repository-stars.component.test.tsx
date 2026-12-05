@@ -1,9 +1,11 @@
 import type { ReactElement } from "react"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { cleanup, getDefaultNormalizer, render, screen } from "@testing-library/react"
+import { QueryClient } from "@tanstack/react-query"
+import { cleanup, getDefaultNormalizer, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -14,7 +16,7 @@ import { OpenSourceLink, RepositoryStars } from "~/src/presentation/components/c
 import german from "~/messages/de-DE/components.custom.repository-stars.json"
 import english from "~/messages/en-US/components.custom.repository-stars.json"
 import polish from "~/messages/pl-PL/components.custom.repository-stars.json"
-import { APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const fetchStarsMock = vi.hoisted(() => vi.fn<() => Promise<number>>())
 
@@ -34,12 +36,11 @@ const EXACT = getDefaultNormalizer({ collapseWhitespace: false })
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const renderStars = (ui: ReactElement, locale: keyof typeof MESSAGES = "en-US") =>
-  render(
-    <QueryClientProvider client={queryClient}>
-      <IntlProvider locale={locale} messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }} timeZone="UTC">
-        {ui}
-      </IntlProvider>
-    </QueryClientProvider>,
+  renderWithRouter(
+    <IntlProvider locale={locale} messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }} timeZone="UTC">
+      {ui}
+    </IntlProvider>,
+    { queryClient },
   )
 
 afterEach(() => {
@@ -72,14 +73,14 @@ describe("repository stars", () => {
     expect(container.firstElementChild).toBeEmptyDOMElement()
   })
 
-  it("links the hero's open-source note to the repository with its star count", () => {
+  it("links the hero's open-source note to the open-source page with the repository's star count", () => {
     queryClient.setQueryData(starCountQuery.queryKey, 442)
 
     renderStars(<OpenSourceLink />)
 
     expect(screen.getByRole("link", { name: `${english.openSource} 442${NO_BREAK_SPACE}stars on GitHub` })).toHaveAttribute(
       "href",
-      APP_GITHUB_URL,
+      ROUTES.OPEN_SOURCE,
     )
   })
 

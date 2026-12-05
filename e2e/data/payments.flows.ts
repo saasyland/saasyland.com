@@ -24,7 +24,7 @@ export const PAYMENTS_FLOWS = [
     tests: [
       {
         spec: "admin-dashboard.spec.ts",
-        title: "the admin menu files orders under Sales and keeps only the products under Catalog, on a desktop and a phone",
+        title: "the admin menu files orders under Sales and keeps the products and discount codes under Catalog, on a desktop and a phone",
       },
     ],
   },

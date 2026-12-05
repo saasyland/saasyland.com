@@ -1,0 +1,359 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { toast } from "sonner"
+import { IntlProvider } from "use-intl/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { fill } from "~/src/platform/testing/lib/fill"
+import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
+
+import { POLAR_DISCOUNT_DURATION, POLAR_DISCOUNT_STATUS, POLAR_DISCOUNT_TYPE } from "~/src/integrations/polar/polar.constants"
+import { formattedText, getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { POLAR_READ } from "~/src/modules/order/order.constants"
+
+import { Route as DiscountsRoute } from "~/src/routes/admin.discounts.index"
+
+import * as download from "~/src/lib/download"
+import {
+  POLAR_DISCOUNTS_QUERY_KEY,
+  type PolarDiscountCode,
+  type PolarDiscountCodes,
+  type createPolarDiscountMutation,
+  type deletePolarDiscountMutation,
+  polarDiscountsQuery,
+} from "~/src/lib/polar-discounts"
+
+import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+import { AdminDiscountsPending } from "~/src/presentation/components/custom/admin/products-pending"
+import { NewPolarDiscountButton } from "~/src/presentation/components/custom/admin/products/polar-discount-dialog"
+
+import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
+import errorsMessages from "~/messages/en-US/errors.json"
+import discountsMessages from "~/messages/en-US/pages.admin.discounts.json"
+import { routeTree } from "~/src/routeTree.gen"
+
+const mutations = vi.hoisted(() => ({
+  create: vi.fn<NonNullable<typeof createPolarDiscountMutation.mutationFn>>(),
+  delete: vi.fn<NonNullable<typeof deletePolarDiscountMutation.mutationFn>>(),
+}))
+
+vi.mock(import("~/src/lib/polar-discounts"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    createPolarDiscountMutation: { ...actual.createPolarDiscountMutation, mutationFn: mutations.create },
+    deletePolarDiscountMutation: { ...actual.deletePolarDiscountMutation, mutationFn: mutations.delete },
+  }
+})
+
+const { actions, delete: removal, form, table } = discountsMessages
+
+const SPRING: PolarDiscountCode = {
+  amount: { percent: 15, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
+  code: "SPRING",
+  duration: POLAR_DISCOUNT_DURATION.ONCE,
+  id: "disc_spring",
+  name: "Spring sale",
+  products: [],
+  redemptions: 2,
+  status: POLAR_DISCOUNT_STATUS.ACTIVE,
+}
+
+const TEAM: PolarDiscountCode = {
+  amount: { amounts: [{ amount: 10, currency: "USD" }], type: POLAR_DISCOUNT_TYPE.FIXED },
+  code: "TEAM",
+  duration: POLAR_DISCOUNT_DURATION.REPEATING,
+  endsAt: "2026-12-31T12:00:00.000Z",
+  id: "disc_team",
+  maxRedemptions: 5,
+  months: 3,
+  name: "Team plan",
+  products: ["Team plan"],
+  redemptions: 5,
+  status: POLAR_DISCOUNT_STATUS.USED_UP,
+}
+
+const WINTER: PolarDiscountCode = {
+  amount: { percent: 10, type: POLAR_DISCOUNT_TYPE.PERCENTAGE },
+  code: "WINTER",
+  duration: POLAR_DISCOUNT_DURATION.FOREVER,
+  id: "disc_winter",
+  name: "Winter",
+  products: [],
+  redemptions: 0,
+  status: POLAR_DISCOUNT_STATUS.EXPIRED,
+}
+
+const LISTED: PolarDiscountCodes = { discounts: [SPRING, TEAM, WINTER], read: POLAR_READ.AVAILABLE }
+
+type User = ReturnType<typeof userEvent.setup>
+
+const renderDiscounts = (codes: PolarDiscountCodes = LISTED) => {
+  const queryClient = adminQueryClient()
+  queryClient.setQueryData(polarDiscountsQuery.queryKey, codes)
+  const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+  renderAdminPage(DiscountsRoute.options.component, { path: "/admin/discounts", queryClient })
+  return { invalidateQueries, user: userEvent.setup({ delay: null }) }
+}
+
+const rowOf = (code: string): HTMLElement => {
+  const row = screen.getByText(code, { selector: "span" }).closest("tr")
+  if (row === null) {
+    throw new Error(`No row shows ${code}`)
+  }
+  return row
+}
+
+const openCreator = async (user: User): Promise<HTMLElement> => {
+  await user.click(await screen.findByRole("button", { name: actions.new }))
+  return screen.findByRole("dialog", { name: form.title })
+}
+
+const choose = async (user: User, dialog: HTMLElement, [label, option]: readonly [string, string]): Promise<void> => {
+  await user.click(within(dialog).getByRole("button", { name: new RegExp(label, "u") }))
+  await user.click(await screen.findByRole("option", { name: option }))
+}
+
+beforeEach(() => {
+  mutations.create.mockReset().mockResolvedValue({ id: "disc_new" })
+  mutations.delete.mockReset().mockResolvedValue({ id: SPRING.id })
+  vi.spyOn(toast, "success").mockReturnValue(0)
+  vi.spyOn(toast, "error").mockReturnValue(0)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("admin discount codes", () => {
+  it("lists each code with what it takes off, the payments it applies to, its uses, its end and its status", async () => {
+    renderDiscounts()
+
+    expect(await screen.findByRole("heading", { name: discountsMessages.title })).toBeVisible()
+    expect(rowOf("SPRING")).toHaveTextContent(
+      ["SPRING", "Spring sale", "15%", table.durations.once, "2", table.noEnd, table.statusLabels.active].join(""),
+    )
+    expect(rowOf("TEAM")).toHaveTextContent(
+      [
+        "TEAM",
+        "Team plan",
+        "$10.00",
+        matchableText(table.durations.repeating, { count: 3 }),
+        "5 of 5",
+        "Dec 31, 2026",
+        table.statusLabels.usedUp,
+      ].join(""),
+    )
+    expect(rowOf("WINTER")).toHaveTextContent([table.durations.forever, "0", table.noEnd, table.statusLabels.expired].join(""))
+  })
+
+  it("says when Polar did not send the codes, and when there are none yet", () => {
+    renderDiscounts({ discounts: [], read: POLAR_READ.UNAVAILABLE })
+
+    expect(screen.getByRole("status")).toHaveTextContent(discountsMessages.unavailable.title + discountsMessages.unavailable.description)
+  })
+
+  it("says when the organisation has no codes yet", () => {
+    renderDiscounts({ discounts: [], read: POLAR_READ.AVAILABLE })
+
+    expect(screen.getByText(table.empty)).toBeVisible()
+    expect(screen.getByText(table.emptyDescription)).toBeVisible()
+  })
+
+  it("exports the codes as the table shows them", async () => {
+    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    const { user } = renderDiscounts()
+
+    await user.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
+
+    await waitFor(() => {
+      expect(download.downloadFile).toHaveBeenCalledOnce()
+    })
+    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").split("\r\n").slice(1, 3)).toStrictEqual([
+      ["SPRING", "15%", table.durations.once, "2", table.noEnd, table.statusLabels.active].join(","),
+      [
+        "TEAM",
+        "$10.00",
+        formattedText(table.durations.repeating, { count: 3 }),
+        formattedText(table.redemptions.limited, { count: 5, max: 5 }),
+        '"Dec 31, 2026"',
+        table.statusLabels.usedUp,
+      ].join(","),
+    ])
+  })
+})
+
+describe("creating a discount code", () => {
+  it("creates a percentage code for the first payment, with a use limit and a last day", async () => {
+    const { invalidateQueries, user } = renderDiscounts()
+
+    const dialog = await openCreator(user)
+    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
+    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
+    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
+    await fill(user, within(dialog).getByLabelText(form.maxRedemptions), "100")
+    await fill(user, within(dialog).getByLabelText(form.endsOn), "2026-12-31")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(form.created, { code: "LAUNCH20" }))
+    })
+    expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
+      {
+        amount: 20,
+        amountType: POLAR_DISCOUNT_TYPE.PERCENTAGE,
+        code: "LAUNCH20",
+        duration: POLAR_DISCOUNT_DURATION.ONCE,
+        endsAt: "2026-12-31T23:59:59.999Z",
+        maxRedemptions: 100,
+        name: "Launch week",
+      },
+      expect.anything(),
+    )
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+  })
+
+  it("creates a fixed amount off a number of months of payments", async () => {
+    const { user } = renderDiscounts()
+
+    const dialog = await openCreator(user)
+    await fill(user, within(dialog).getByLabelText(form.name), "Team offer")
+    await fill(user, within(dialog).getByLabelText(form.code), "TEAM6")
+    await choose(user, dialog, [form.type, form.types.fixed])
+    await fill(user, within(dialog).getByLabelText(form.amounts.fixed), "12.50")
+    expect(within(dialog).getByText(formattedText(form.amountHints.fixed, { currency: "USD" }))).toBeVisible()
+    await choose(user, dialog, [form.duration, form.durations.repeating])
+    await fill(user, within(dialog).getByLabelText(form.months), "6")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
+        {
+          amount: 12.5,
+          amountType: POLAR_DISCOUNT_TYPE.FIXED,
+          code: "TEAM6",
+          duration: POLAR_DISCOUNT_DURATION.REPEATING,
+          months: 6,
+          name: "Team offer",
+        },
+        expect.anything(),
+      )
+    })
+  })
+
+  it("says what a code still needs before anything goes to Polar", async () => {
+    const { user } = renderDiscounts()
+
+    const dialog = await openCreator(user)
+    await fill(user, within(dialog).getByLabelText(form.code), "spring")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    expect(await within(dialog).findByText(form.validations.nameRequired)).toBeVisible()
+    expect(within(dialog).getByText(form.validations.codeTaken)).toBeVisible()
+    expect(within(dialog).getByText(matchableText(form.validations.percentRange, { max: 100, min: 1 }))).toBeVisible()
+
+    await user.clear(within(dialog).getByLabelText(form.code))
+    await fill(user, within(dialog).getByLabelText(form.code), "S P")
+    await choose(user, dialog, [form.type, form.types.fixed])
+    await choose(user, dialog, [form.duration, form.durations.repeating])
+    await fill(user, within(dialog).getByLabelText(form.maxRedemptions), "0")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    expect(await within(dialog).findByText(matchableText(form.validations.codeFormat, { max: 256, min: 3 }))).toBeVisible()
+    expect(within(dialog).getByText(formattedText(form.validations.amountTooLow, { min: "$0.01" }))).toBeVisible()
+    expect(within(dialog).getAllByText(form.validations.countInvalid)).toHaveLength(2)
+    expect(mutations.create).not.toHaveBeenCalled()
+  })
+
+  it("says why Polar refused the code and keeps the form open", async () => {
+    mutations.create.mockRejectedValueOnce(new AppError(ERROR_CODES.FORBIDDEN))
+    const { user } = renderDiscounts()
+
+    const dialog = await openCreator(user)
+    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
+    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
+    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.FORBIDDEN)
+    })
+    expect(screen.getByRole("dialog", { name: form.title })).toBeVisible()
+  })
+})
+
+describe("deleting a discount code", () => {
+  it("deletes a code after confirmation and refreshes the list", async () => {
+    const { invalidateQueries, user } = renderDiscounts()
+
+    await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { code: SPRING.code }) }))
+    await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: actions.delete }))
+    const confirm = await screen.findByRole("alertdialog")
+    expect(within(confirm).getByRole("heading", { name: formattedText(removal.title, { code: SPRING.code }) })).toBeVisible()
+    expect(within(confirm).getByText(removal.body)).toBeVisible()
+    await user.click(within(confirm).getByRole("button", { name: removal.confirm }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(removal.success, { code: SPRING.code }))
+    })
+    expect(mutations.delete).toHaveBeenCalledExactlyOnceWith({ discountId: SPRING.id }, expect.anything())
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
+  })
+
+  it("says why Polar refused to delete a code", async () => {
+    mutations.delete.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
+    const { user } = renderDiscounts()
+
+    await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { code: SPRING.code }) }))
+    await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: actions.delete }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: removal.confirm }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.NOT_FOUND)
+    })
+  })
+})
+
+describe("a discount code's last day", () => {
+  it("ends the last day at midnight in UTC when the page knows no time zone", async () => {
+    const queryClient = adminQueryClient()
+    queryClient.setQueryData(polarDiscountsQuery.queryKey, LISTED)
+    vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+    renderWithRouter(
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")}>
+        <NewPolarDiscountButton />
+      </IntlProvider>,
+      { queryClient },
+    )
+    const user = userEvent.setup({ delay: null })
+
+    const dialog = await openCreator(user)
+    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
+    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
+    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
+    await fill(user, within(dialog).getByLabelText(form.endsOn), "2026-12-31")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(mutations.create).toHaveBeenCalledWith(expect.objectContaining({ endsAt: "2026-12-31T23:59:59.999Z" }), expect.anything())
+    })
+  })
+})
+
+describe("admin discount codes skeleton", () => {
+  it("renders the skeleton of the discount codes page", () => {
+    const page = markupOf(<AdminDiscountsPending />)
+    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/discounts", routeTree) })
+
+    expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
+    expect(busyMarkup(container)).toBe(page)
+  })
+})

@@ -58,6 +58,16 @@ A name needs at least `POLAR_PRODUCT_NAME_MIN_LENGTH` characters and a descripti
 
 Recurring prices, other currencies, benefits such as licence keys, and images are set in the Polar dashboard, which each row links to.
 
+## Discount codes
+
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) lists the discount codes of the Polar organisation, creates them and deletes them, through three server functions in `src/lib/polar-discounts.ts` that need the `discounts:write` scope on `POLAR_ACCESS_TOKEN`:
+
+- `getPolarDiscounts` (`product: ["read"]`) reads the organisation's discounts and keeps those with a code; a discount without one, which only the API applies, is not a code. Each row shows what the code takes off (a percentage, or a fixed amount in each currency), the payments it applies to (the first, every one, or a number of months of a subscription), how often it was used out of its limit, its last day and its status: active, scheduled before its start, used up at its limit, or expired after its end, from `POLAR_DISCOUNT_STATUS` in `src/integrations/polar/polar.constants.ts`. When Polar refuses or fails, the page says so and names the scope to check.
+- `createPolarDiscount` (`product: ["create"]`), behind **New discount code**, creates a code with a name, the code itself, a whole percentage or a fixed amount in `DEFAULT_CURRENCY_CODE`, the payments it applies to, and optionally a use limit and a last day, which ends at midnight in the admin's time zone. `polarDiscountZodSchemas.createDiscount` checks the code against Polar's rules, `POLAR_DISCOUNT_CODE_MIN_LENGTH` to `POLAR_DISCOUNT_CODE_MAX_LENGTH` letters and digits, and the form refuses a code another discount already uses.
+- `deletePolarDiscount` (`product: ["delete"]`), behind **Delete** in each row's menu, deletes a code after a confirmation; orders that used it keep their discount.
+
+A code applies to every product whose checkout accepts codes. `createCheckout` lets buyers enter one unless the caller turns codes off, and the licence's checkout does, because the tier price may already be regional or an upgrade price ([Licences](/docs/features/licences#checkout)). Products a code is limited to and a start date are set in the Polar dashboard.
+
 ## The product table in D1
 
 `src/modules/product` still defines a `product` table with its use cases, and `src/modules/category` a `category` table (see [Categories](/docs/features/categories)), but no screen reads or writes them, and checkout never used them: what a buyer purchases is a Polar product (see [Licences](/docs/features/licences)).

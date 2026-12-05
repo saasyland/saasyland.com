@@ -58,6 +58,16 @@ Nazwa musi mieć co najmniej `POLAR_PRODUCT_NAME_MIN_LENGTH` znaków, a opis nie
 
 Ceny cykliczne, inne waluty, świadczenia takie jak klucze licencyjne oraz zdjęcia ustawia się w panelu Polara, do którego prowadzi każdy wiersz.
 
+## Kody rabatowe [#discount-codes]
+
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) wyświetla kody rabatowe organizacji w Polarze, tworzy je i usuwa trzema funkcjami serwerowymi z `src/lib/polar-discounts.ts`, które wymagają zakresu `discounts:write` w `POLAR_ACCESS_TOKEN`:
+
+- `getPolarDiscounts` (`product: ["read"]`) pobiera rabaty organizacji i zostawia te z kodem; rabat bez kodu, który stosuje tylko API, nie jest kodem. Każdy wiersz pokazuje, ile odejmuje kod (procent albo stałą kwotę w każdej walucie), które płatności obejmuje (pierwszą, każdą albo płatności przez kilka miesięcy subskrypcji), ile razy go użyto wobec limitu, jego ostatni dzień i status: aktywny, zaplanowany przed początkiem, wykorzystany po dojściu do limitu albo wygasły po końcu, według `POLAR_DISCOUNT_STATUS` w `src/integrations/polar/polar.constants.ts`. Gdy Polar odmówi albo zawiedzie, strona to mówi i podaje zakres do sprawdzenia.
+- `createPolarDiscount` (`product: ["create"]`) pod przyciskiem **Nowy kod rabatowy** tworzy kod z nazwą, samym kodem, procentem w liczbie całkowitej albo stałą kwotą w `DEFAULT_CURRENCY_CODE`, płatnościami, które obejmuje, oraz opcjonalnie limitem użyć i ostatnim dniem, który kończy się o północy w strefie czasowej administratora. `polarDiscountZodSchemas.createDiscount` sprawdza kod według zasad Polara, od `POLAR_DISCOUNT_CODE_MIN_LENGTH` do `POLAR_DISCOUNT_CODE_MAX_LENGTH` liter i cyfr, a formularz odrzuca kod, którego używa już inny rabat.
+- `deletePolarDiscount` (`product: ["delete"]`) pod pozycją **Usuń** w menu każdego wiersza usuwa kod po potwierdzeniu; zamówienia, w których go użyto, zachowują rabat.
+
+Kod obejmuje każdy produkt, którego strona płatności przyjmuje kody. `createCheckout` pozwala kupującemu wpisać kod, chyba że wywołujący wyłączy kody, a płatność licencji to robi, bo cena pakietu może już być ceną regionalną albo ceną przejścia na wyższy pakiet ([Licencje](/docs/features/licences#checkout)). Produkty, do których kod jest ograniczony, i datę początku ustawia się w panelu Polara.
+
 ## Tabela produktów w D1
 
 `src/modules/product` nadal definiuje tabelę `product` z jej przypadkami użycia, a `src/modules/category` tabelę `category` (zobacz [Kategorie](/docs/features/categories)), ale żaden ekran ich nie odczytuje ani nie zapisuje, a płatność nigdy z nich nie korzystała: kupujący kupuje produkt w Polarze (zobacz [Licencje](/docs/features/licences)).

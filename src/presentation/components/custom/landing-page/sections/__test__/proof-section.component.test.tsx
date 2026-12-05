@@ -37,7 +37,7 @@ vi.mock(import("~/src/integrations/better-auth/auth.session"), async (importOrig
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-const shownStars = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent
+const shownValue = (label: string) => screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent
 
 const renderProof = (locale: "en-US" | "de-DE" = "en-US") =>
   render(
@@ -63,13 +63,15 @@ describe("landing page proof statistics", () => {
 
     renderProof(locale)
 
-    for (const count of [
-      REPOSITORY_FACTS.testFiles,
-      REPOSITORY_FACTS.uiComponents,
-      REPOSITORY_FACTS.adminSections,
-      REPOSITORY_FACTS.languages,
-    ]) {
-      expect(screen.getByText(number.format(count), { selector: "dd" })).toBeVisible()
+    const { facts } = locale === "de-DE" ? german : english
+
+    for (const [label, count] of [
+      [facts.tests.label, REPOSITORY_FACTS.testFiles],
+      [facts.components.label, REPOSITORY_FACTS.uiComponents],
+      [facts.admin.label, REPOSITORY_FACTS.adminSections],
+      [facts.languages.label, REPOSITORY_FACTS.languages],
+    ] as const) {
+      expect(shownValue(label)).toBe(number.format(count))
     }
     expect(screen.getByText(`React ${String(REPOSITORY_FACTS.reactMajor)}`, { selector: "dd" })).toBeVisible()
     expect(screen.getByText(`TanStack v${String(REPOSITORY_FACTS.tanstackTableMajor)}`, { selector: "dd" })).toBeVisible()
@@ -97,7 +99,7 @@ describe("landing page proof statistics", () => {
     renderProof(locale)
 
     expect(await screen.findByText(formatted, { selector: "dd" })).toBeVisible()
-    expect(shownStars(label)).toBe(formatted)
+    expect(shownValue(label)).toBe(formatted)
   })
 
   it("shows a genuine zero-star count", async () => {
@@ -161,6 +163,6 @@ describe("landing page proof statistics", () => {
     expect(screen.getByText("100%", { selector: "dd" })).toBeVisible()
     expect(screen.getByText("54,321", { selector: "dd" })).toBeVisible()
     expect(screen.queryByText("—", { selector: "dd" })).not.toBeInTheDocument()
-    expect(shownStars(english.facts.stars.label)).toBe("54,321")
+    expect(shownValue(english.facts.stars.label)).toBe("54,321")
   })
 })

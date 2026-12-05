@@ -78,8 +78,21 @@ export const PRODUCTS_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,
     id: "admin-discounts",
-    outcome: "The admin creates a discount code, and a checkout with the code charges the discounted price",
-    reason: "There is no discount screen; the regional discounts are set in Polar and checked by polar:verify.",
+    outcome:
+      "The admin creates a discount code in Polar from /admin/discounts with what it takes off, the payments it applies to, a use limit and a last day, sees it listed with its uses and status, and deletes it",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-discounts.spec.ts",
+        title: "the admin creates a discount code in Polar, sees it with its uses, end and status, and deletes it",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.PURCHASE,
+    id: "checkout-discount-code",
+    outcome: "A buyer enters a discount code on the licence checkout and pays the discounted price",
+    reason: "The licence checkout turns discount codes off, because the tier price can already be a regional or an upgrade price.",
     status: FLOW_STATUS.TO_BUILD,
   },
 ] as const satisfies readonly Flow[]

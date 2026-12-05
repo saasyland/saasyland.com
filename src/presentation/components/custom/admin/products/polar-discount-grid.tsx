@@ -1,0 +1,49 @@
+import type { JSX } from "react"
+
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { useTranslations } from "use-intl/react"
+
+import { POLAR_READ } from "~/src/modules/order/order.constants"
+
+import { polarDiscountsQuery } from "~/src/lib/polar-discounts"
+
+import {
+  POLAR_DISCOUNT_GRID_ID,
+  PolarDiscountActions,
+  usePolarDiscountColumns,
+} from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+
+const PolarDiscountsUnavailable = (): JSX.Element => {
+  const t = useTranslations("pages.admin.discounts.unavailable")
+
+  return (
+    <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-4 text-sm" role="status">
+      <p className="font-medium text-foreground">{t("title")}</p>
+      <p className="mt-1 text-muted-foreground">{t("description")}</p>
+    </div>
+  )
+}
+
+export const PolarDiscountGrid = (): JSX.Element => {
+  const t = useTranslations("pages.admin.discounts")
+  const columns = usePolarDiscountColumns()
+  const { discounts, read } = useSuspenseQuery(polarDiscountsQuery).data
+
+  if (read === POLAR_READ.UNAVAILABLE) {
+    return <PolarDiscountsUnavailable />
+  }
+
+  return (
+    <DataGrid
+      columns={columns}
+      data={discounts}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_DISCOUNT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarDiscountActions}
+      search={t("table.search")}
+    />
+  )
+}

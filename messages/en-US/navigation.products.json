@@ -1,5 +1,6 @@
 {
   "admin": {
-    "products": "Products"
+    "products": "Products",
+    "discounts": "Discount codes"
   }
 }

@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "Kody rabatowe",
+    "description": "Twórz i usuwaj kody rabatowe organizacji w Polarze oraz sprawdzaj, ile odejmuje każdy kod, ile razy go użyto i kiedy wygasa."
+  },
+  "title": "Kody rabatowe",
+  "description": "Kody rabatowe organizacji w Polarze, pobrane z Polara; to, co tu utworzysz lub usuniesz, zapisuje się w Polarze. Kupujący wpisują kod na stronie płatności Polara produktu, który przyjmuje kody.",
+  "unavailable": {
+    "title": "Polar nie przesłał kodów rabatowych",
+    "description": "Lista pojawi się, gdy Polar odpowie. Jeśli nadal będzie pusta, sprawdź, czy POLAR_ACCESS_TOKEN ma zakres discounts:write."
+  },
+  "actions": {
+    "new": "Nowy kod rabatowy",
+    "menu": "Działania dla kodu {code}",
+    "delete": "Usuń"
+  },
+  "table": {
+    "headers": {
+      "code": "Kod",
+      "amount": "Rabat",
+      "duration": "Obejmuje",
+      "redemptions": "Użycia",
+      "endsAt": "Koniec",
+      "status": "Status"
+    },
+    "statusLabels": {
+      "active": "Aktywny",
+      "scheduled": "Zaplanowany",
+      "usedUp": "Wykorzystany",
+      "expired": "Wygasły"
+    },
+    "durations": {
+      "once": "Pierwszą płatność",
+      "forever": "Każdą płatność",
+      "repeating": "{count, plural, one {Płatności przez # miesiąc} few {Płatności przez # miesiące} many {Płatności przez # miesięcy} other {Płatności przez # miesiąca}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} z {max, number}"
+    },
+    "noEnd": "Bez daty końca",
+    "endsAt": "{date, date, date}",
+    "search": "Szukaj po kodzie lub nazwie",
+    "empty": "Organizacja w Polarze nie ma jeszcze kodów rabatowych",
+    "emptyDescription": "Utwórz kod przyciskiem powyżej albo w panelu Polara, a pojawi się tutaj."
+  },
+  "form": {
+    "title": "Nowy kod rabatowy",
+    "description": "Tworzy kod rabatowy w Polarze. Obejmuje każdy produkt, którego strona płatności przyjmuje kody; produkty i datę początku ustawia się w panelu Polara.",
+    "name": "Nazwa",
+    "nameHint": "Kupujący widzą ją na stronie płatności po użyciu kodu.",
+    "code": "Kod",
+    "codeHint": "Tylko litery i cyfry; kupujący wpisują go na stronie płatności.",
+    "type": "Rabat",
+    "types": {
+      "percentage": "Procent",
+      "fixed": "Stała kwota"
+    },
+    "amounts": {
+      "percentage": "Rabat w procentach",
+      "fixed": "Kwota rabatu"
+    },
+    "amountHints": {
+      "percentage": "Liczba całkowita od 1 do 100.",
+      "fixed": "W {currency}."
+    },
+    "duration": "Obejmuje",
+    "durations": {
+      "once": "Pierwszą płatność",
+      "forever": "Każdą płatność",
+      "repeating": "Płatności przez kilka miesięcy"
+    },
+    "months": "Miesiące",
+    "maxRedemptions": "Maksymalna liczba użyć",
+    "maxRedemptionsHint": "Zostaw puste, aby nie ustawiać limitu.",
+    "endsOn": "Ostatni dzień",
+    "endsOnHint": "Zostaw puste, aby kod pozostał ważny.",
+    "cancel": "Anuluj",
+    "create": "Utwórz kod",
+    "created": "Utworzono kod {code} w Polarze",
+    "validations": {
+      "amountTooLow": "Podaj kwotę co najmniej {min}.",
+      "codeFormat": "Kod musi mieć od {min, number} do {max, number} liter i cyfr, bez spacji.",
+      "codeTaken": "Inny rabat używa już tego kodu.",
+      "countInvalid": "Podaj liczbę całkowitą większą od zera.",
+      "nameRequired": "Nadaj rabatowi nazwę.",
+      "percentRange": "Podaj liczbę całkowitą od {min, number} do {max, number}."
+    }
+  },
+  "delete": {
+    "title": "Usunąć kod {code}?",
+    "body": "Kupujący nie będą mogli już użyć kodu. Zamówienia, w których go użyto, zachowują rabat.",
+    "cancel": "Anuluj",
+    "confirm": "Usuń kod",
+    "success": "Usunięto kod {code}"
+  }
+}

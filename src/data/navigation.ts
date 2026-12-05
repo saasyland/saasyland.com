@@ -11,6 +11,7 @@ import {
   ReceiptText,
   Settings,
   SquarePen,
+  TicketPercent,
   Users,
   UsersRound,
 } from "lucide-react"
@@ -33,7 +34,10 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationGroup[] = [
     key: ADMIN_NAVIGATION_GROUP.OVERVIEW,
   },
   {
-    items: [{ icon: Package, label: "navigation.products.admin.products", to: ROUTES.ADMIN.PRODUCTS }],
+    items: [
+      { icon: Package, label: "navigation.products.admin.products", to: ROUTES.ADMIN.PRODUCTS },
+      { icon: TicketPercent, label: "navigation.products.admin.discounts", to: ROUTES.ADMIN.DISCOUNTS },
+    ],
     key: ADMIN_NAVIGATION_GROUP.CATALOG,
   },
   {

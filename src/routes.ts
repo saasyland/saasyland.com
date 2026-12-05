@@ -5,6 +5,7 @@ export const ROUTES = {
       CREATE: "/admin/courses/create",
       INDEX: "/admin/courses",
     },
+    DISCOUNTS: "/admin/discounts",
     INDEX: "/admin",
     NEWSLETTER: {
       COMPOSE: "/admin/newsletter/compose",

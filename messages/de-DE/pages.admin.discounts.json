@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "Rabattcodes",
+    "description": "Rabattcodes der Polar-Organisation anlegen und löschen und sehen, was jeder Code abzieht, wie oft er genutzt wurde und wann er endet."
+  },
+  "title": "Rabattcodes",
+  "description": "Die Rabattcodes der Polar-Organisation, direkt aus Polar gelesen; was du hier anlegst oder löschst, wird in Polar gespeichert. Käufer geben einen Code im Polar-Checkout eines Produkts ein, das Codes annimmt.",
+  "unavailable": {
+    "title": "Polar hat die Rabattcodes nicht geliefert",
+    "description": "Die Liste erscheint, sobald Polar antwortet. Bleibt sie leer, prüfe, ob POLAR_ACCESS_TOKEN den Scope discounts:write hat."
+  },
+  "actions": {
+    "new": "Neuer Rabattcode",
+    "menu": "Aktionen für {code}",
+    "delete": "Löschen"
+  },
+  "table": {
+    "headers": {
+      "code": "Code",
+      "amount": "Rabatt",
+      "duration": "Gilt für",
+      "redemptions": "Einlösungen",
+      "endsAt": "Endet",
+      "status": "Status"
+    },
+    "statusLabels": {
+      "active": "Aktiv",
+      "scheduled": "Geplant",
+      "usedUp": "Aufgebraucht",
+      "expired": "Abgelaufen"
+    },
+    "durations": {
+      "once": "Erste Zahlung",
+      "forever": "Alle Zahlungen",
+      "repeating": "{count, plural, one {Zahlungen über # Monat} other {Zahlungen über # Monate}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} von {max, number}"
+    },
+    "noEnd": "Kein Enddatum",
+    "endsAt": "{date, date, date}",
+    "search": "Nach Code oder Name suchen",
+    "empty": "Die Polar-Organisation hat noch keine Rabattcodes",
+    "emptyDescription": "Lege über die Schaltfläche oben oder im Polar-Dashboard einen an, dann erscheint er hier."
+  },
+  "form": {
+    "title": "Neuer Rabattcode",
+    "description": "Legt in Polar einen Rabattcode an. Er gilt für jedes Produkt, dessen Checkout Codes annimmt; Produkte und ein Startdatum legst du im Polar-Dashboard fest.",
+    "name": "Name",
+    "nameHint": "Käufer sehen ihn im Checkout, sobald der Code gilt.",
+    "code": "Code",
+    "codeHint": "Nur Buchstaben und Ziffern; Käufer tippen ihn im Checkout ein.",
+    "type": "Rabatt",
+    "types": {
+      "percentage": "Prozentsatz",
+      "fixed": "Fester Betrag"
+    },
+    "amounts": {
+      "percentage": "Rabatt in Prozent",
+      "fixed": "Rabattbetrag"
+    },
+    "amountHints": {
+      "percentage": "Eine ganze Zahl von 1 bis 100.",
+      "fixed": "In {currency}."
+    },
+    "duration": "Gilt für",
+    "durations": {
+      "once": "Erste Zahlung",
+      "forever": "Alle Zahlungen",
+      "repeating": "Zahlungen über mehrere Monate"
+    },
+    "months": "Monate",
+    "maxRedemptions": "Maximale Einlösungen",
+    "maxRedemptionsHint": "Leer lassen für unbegrenzte Einlösungen.",
+    "endsOn": "Letzter Gültigkeitstag",
+    "endsOnHint": "Leer lassen, damit der Code gültig bleibt.",
+    "cancel": "Abbrechen",
+    "create": "Code anlegen",
+    "created": "{code} ist in Polar angelegt",
+    "validations": {
+      "amountTooLow": "Gib einen Betrag von mindestens {min} ein.",
+      "codeFormat": "Verwende {min, number} bis {max, number} Buchstaben und Ziffern ohne Leerzeichen.",
+      "codeTaken": "Ein anderer Rabatt nutzt diesen Code schon.",
+      "countInvalid": "Gib eine ganze Zahl über null ein.",
+      "nameRequired": "Gib dem Rabatt einen Namen.",
+      "percentRange": "Gib eine ganze Zahl von {min, number} bis {max, number} ein."
+    }
+  },
+  "delete": {
+    "title": "{code} löschen?",
+    "body": "Käufer können den Code danach nicht mehr nutzen. Bestellungen, die ihn genutzt haben, behalten ihren Rabatt.",
+    "cancel": "Abbrechen",
+    "confirm": "Code löschen",
+    "success": "{code} ist gelöscht"
+  }
+}

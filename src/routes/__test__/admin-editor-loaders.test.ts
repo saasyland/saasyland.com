@@ -28,6 +28,7 @@ const GUARDED_ROUTES = [
   "/admin/blog/",
   "/admin/courses",
   "/admin/courses/create",
+  "/admin/discounts/",
   "/admin/newsletter",
   "/admin/newsletter_/compose",
   "/admin/orders/",

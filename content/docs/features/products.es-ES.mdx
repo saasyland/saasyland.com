@@ -58,6 +58,16 @@ Un nombre necesita al menos `POLAR_PRODUCT_NAME_MIN_LENGTH` caracteres y una des
 
 Los precios recurrentes, otras monedas, los beneficios como las claves de licencia y las imágenes se configuran en el panel de Polar, al que enlaza cada fila.
 
+## Códigos de descuento [#discount-codes]
+
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) lista los códigos de descuento de la organización de Polar, los crea y los elimina con tres funciones de servidor de `src/lib/polar-discounts.ts` que necesitan el ámbito `discounts:write` en `POLAR_ACCESS_TOKEN`:
+
+- `getPolarDiscounts` (`product: ["read"]`) lee los descuentos de la organización y se queda con los que tienen código; un descuento sin código, que solo aplica la API, no es un código. Cada fila muestra lo que descuenta el código (un porcentaje o un importe fijo en cada moneda), los pagos a los que se aplica (el primero, todos o los de varios meses de una suscripción), cuántas veces se ha usado frente a su límite, su último día y su estado: activo, programado antes de su inicio, agotado al llegar al límite o caducado tras su fin, según `POLAR_DISCOUNT_STATUS` de `src/integrations/polar/polar.constants.ts`. Si Polar rechaza la petición o falla, la página lo indica y nombra el ámbito que hay que revisar.
+- `createPolarDiscount` (`product: ["create"]`), detrás de **Nuevo código de descuento**, crea un código con un nombre, el propio código, un porcentaje entero o un importe fijo en `DEFAULT_CURRENCY_CODE`, los pagos a los que se aplica y, si se quiere, un límite de usos y un último día, que termina a medianoche en la zona horaria del administrador. `polarDiscountZodSchemas.createDiscount` comprueba el código según las reglas de Polar, de `POLAR_DISCOUNT_CODE_MIN_LENGTH` a `POLAR_DISCOUNT_CODE_MAX_LENGTH` letras y números, y el formulario rechaza un código que ya usa otro descuento.
+- `deletePolarDiscount` (`product: ["delete"]`), detrás de **Eliminar** en el menú de cada fila, elimina un código tras una confirmación; los pedidos que lo usaron conservan su descuento.
+
+Un código se aplica a todos los productos cuyo pago acepta códigos. `createCheckout` deja que el comprador introduzca uno salvo que quien lo llama desactive los códigos, y el pago de la licencia lo hace, porque el precio del paquete puede ser ya regional o un precio de paso a un paquete superior ([Licencias](/docs/features/licences#checkout)). Los productos a los que se limita un código y una fecha de inicio se configuran en el panel de Polar.
+
 ## La tabla de productos en D1
 
 `src/modules/product` sigue definiendo una tabla `product` con sus casos de uso, y `src/modules/category` una tabla `category` (consulta [Categorías](/docs/features/categories)), pero ninguna pantalla las lee ni las escribe, y el pago nunca las usó: lo que se compra es un producto de Polar (consulta [Licencias](/docs/features/licences)).

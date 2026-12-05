@@ -16,6 +16,19 @@ import {
   polarProduct,
   polarProductPrice,
 } from "~/src/platform/testing/lib/polar"
+import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
+import {
+  type Endpoint,
+  MAX_PAGE_SIZE,
+  type Reply,
+  type RequestSchema,
+  invalid,
+  notFound,
+  notPermitted,
+  refuse,
+  resourceId,
+  respond,
+} from "~/src/platform/testing/mocks/polar-http"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { polarCore } from "~/src/integrations/polar/polar.config"
@@ -36,9 +49,6 @@ import {
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 
-type RequestSchema<Model> = { readonly [Key in keyof Model]?: zod.ZodType<Model[Key]> }
-
-const MAX_PAGE_SIZE = 100
 const METADATA_MAX_KEYS = 50
 const METADATA_KEY_MAX_LENGTH = 40
 const METADATA_VALUE_MAX_LENGTH = 500
@@ -49,6 +59,7 @@ const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
 export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
+  ...POLAR_DISCOUNTS_API,
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
@@ -84,6 +95,7 @@ export const seedPolarCatalogue = (catalogue: PolarCatalogue): void => {
 
 const resetPolar = (): void => {
   products.clear()
+  resetPolarDiscounts()
   licenseKeyBenefits.clear()
   checkouts.clear()
   orders.clear()
@@ -309,26 +321,6 @@ export const activatePolarLicenseKey = (
   label: string,
   meta: models.LicenseKeyActivationBase["meta"] = {},
 ): models.LicenseKeyActivationBase => addActivation(polarLicenseKeyOf(grant), { label, meta })
-
-const respond = (status: number, body?: unknown): Response =>
-  body === undefined ? new Response(undefined, { status }) : Response.json(body, { status })
-
-const notFound = (): Response =>
-  respond(HTTP_STATUS.NOT_FOUND, { detail: "Not found", error: "ResourceNotFound" } satisfies models.ResourceNotFound)
-
-const notPermitted = (detail: string): Response =>
-  respond(HTTP_STATUS.FORBIDDEN, { detail, error: "NotPermitted" } satisfies models.NotPermitted)
-
-const refuse = (status: number, body: unknown, reason: string) => ({ reason, response: respond(status, body) })
-
-type Reply = ReturnType<typeof refuse> | Response
-
-const invalid = (location: string, issues: string) =>
-  refuse(
-    HTTP_STATUS.UNPROCESSABLE_CONTENT,
-    { detail: [{ loc: [location], msg: issues, type: "value_error" }] } satisfies models.HTTPValidationError,
-    `${location}: ${issues}`,
-  )
 
 const metadataSchema = zod
   .record(zod.string().max(METADATA_KEY_MAX_LENGTH), zod.union([zod.string().max(METADATA_VALUE_MAX_LENGTH), zod.number(), zod.boolean()]))
@@ -684,17 +676,6 @@ const readOrder = (_request: Request, match: URLPatternResult): Response => {
   return respond(HTTP_STATUS.OK, { ...order, customer: customerOf(order) })
 }
 
-interface Endpoint {
-  method: string
-  pattern: URLPattern
-  respond: (request: Request, match: URLPatternResult) => Promise<Reply> | Reply
-  scope: PolarScope
-}
-
-const resourceSchema = zod.object({ id: zod.string() })
-
-const resourceId = (match: URLPatternResult): string => resourceSchema.parse(match.pathname.groups).id
-
 const ENDPOINTS: readonly Endpoint[] = [
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.CHECKOUTS }), respond: createCheckout, scope: POLAR_SCOPE.CHECKOUTS },
   {
@@ -727,6 +708,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: listProducts, scope: POLAR_SCOPE.PRODUCTS },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
+  ...POLAR_DISCOUNT_ENDPOINTS,
 ]
 
 const isCutOff = (request: Request): boolean => {

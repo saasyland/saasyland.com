@@ -85,8 +85,8 @@ The licence's element of `POLAR_EVENT_HANDLERS` in `src/integrations/polar/polar
 
 - `onOrderPaid` → `grantLicense`: upserts the user's single licence with the tier of the purchased product and the buyer's consent to immediate delivery (see [Records and refunds](#records-and-refunds)); a newer purchase replaces an older one. An order with `upgrade_from_order` in its metadata goes to `upgradeLicense` instead and is granted only when the licence it upgrades is no longer active ([Upgrades](#upgrades)). Then `sendPurchaseConfirmationEmail` confirms the purchase (see [Purchase confirmation](#purchase-confirmation)); when it fails, the handler fails, so Polar delivers the event again. An order for another product is ignored without a log, because the site sells other Polar products too ([Payments](/docs/features/payments#checkout)), and a licence order whose customer matches no account is logged and reported (see [Orders that match no account](#orders-that-match-no-account)).
 - `onBenefitGrantCreated` → `attachLicenseKey`: stores the Polar licence key on the licence, or, for an upgrade order whose licence kept its key, disables the order's own key in Polar (`POLAR_LICENSE_KEY_STATUS.DISABLED`). While the paid order is not recorded yet it fails, so Polar retries it; a key for a refunded order or for a product that is not a licence is acknowledged.
-- `onOrderRefunded` → `revokeLicense` with the status `refunded`, only once the order is fully refunded; a partial refund keeps the licence. For an upgrade order, `revertLicenseUpgrade` first puts back the earlier tier and activation limit.
-- `onBenefitGrantRevoked` → `revokeLicense` with the status `revoked`.
+- `onOrderRefunded` → `revokeLicense` with the status `refunded`, only once the order is fully refunded; a partial refund keeps the licence. For an upgrade order, `revertLicenseUpgrade` first puts back the earlier tier and activation limit. Then `sendLicenseRevocationEmail` tells the buyer (see [Refund and revocation notices](#refund-and-revocation-notices)).
+- `onBenefitGrantRevoked` → `revokeLicense` with the status `revoked`, then `sendLicenseRevocationEmail`.
 
 `revokeLicense` sets the status of the licence bought with that order and records the order in `revoked_license_order`, so a late webhook cannot grant it again. It never replaces `refunded`: Polar also revokes the benefit of a refunded order, and the two events can arrive in either order. The [CLI licence API](/docs/features/cli-licence-api) answers `licenseRefunded` or `licenseRevoked` from this status.
 
@@ -129,6 +129,18 @@ After `grantLicense`, `onOrderPaid` sends the buyer the confirmation that the co
 - **Brand**: `EmailBrandHeader` puts the site's name above the email, as in the auth emails.
 
 Dates are printed in UTC. The idempotency key is `LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION` (`license.constants.ts`) with the Polar order ID, so Resend sends one email per order however often Polar delivers `order.paid`, and the email is built from the order alone, so a repeated delivery sends the same request. An order that maps to no account or tier gets no confirmation; a licence order without an account sends the site an alert instead (see [Orders that match no account](#orders-that-match-no-account)). See [Email](/docs/features/email).
+
+## Refund and revocation notices
+
+After `revokeLicense`, `onOrderRefunded` and `onBenefitGrantRevoked` call `sendLicenseRevocationEmail` (`src/modules/license/use-cases/send-license-revocation-email.ts`), which renders `LicenseRevocationEmail` (`src/presentation/emails/license-revocation-email.tsx`, namespace `emails.license-revocation-email`) and sends it to the address of the account that holds the licence:
+
+- **When**: only while the account's licence was bought with the event's order and holds the status the event set, `refunded` or `revoked`. A refunded upgrade order, whose licence keeps the order it was bought with, and an account without a licence get no notice. Nor does a revoked key whose order Polar has refunded: Polar revokes the benefit of a refunded order, and the refund notice speaks for both, whichever event arrives first.
+- **Order**: the email reads the order with `polar.orders.get` and names it by its invoice number, or its Polar order ID before it has one, with its date and the tier as the pricing cards name it.
+- **Refunded**: the amount refunded, `refunded_amount` plus `refunded_tax_amount` in the order's currency, that Polar pays it back to the payment method used, and that the refund ends the licence and the right to use applications generated with it, with links to the Commercial Licence and the Refund Policy.
+- **Revoked**: that the licence is no longer active and its key no longer works, with a link to the Commercial Licence, which says what that means for the applications generated with it.
+- **Language and links**: the order's `metadata.locale`, as for the purchase confirmation, or English without one; a button to the licence page with `EmailFallbackLink` under it, and the contact address.
+
+The idempotency key is `LICENSE_EMAIL_PURPOSE.REFUND_NOTICE` or `LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE` (`license.constants.ts`) with the Polar order ID, so Resend sends one notice of each kind per order however often Polar delivers the event. When the email fails, the handler fails, so Polar delivers the event again, and `revokeLicense` changes nothing the second time.
 
 ## Orders that match no account
 

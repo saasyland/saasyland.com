@@ -96,8 +96,14 @@ export const refundOrder = async (request: APIRequestContext, orderId: string, a
   await post(request, await signedWebhookFrom(request, "/__test/polar/refund", params))
 }
 
+export const signRevocation = (request: APIRequestContext, orderId: string): Promise<SignedWebhook> =>
+  signedWebhookFrom(request, "/__test/polar/revoke", { order: orderId })
+
+export const signRefund = (request: APIRequestContext, orderId: string): Promise<SignedWebhook> =>
+  signedWebhookFrom(request, "/__test/polar/refund", { order: orderId })
+
 export const revokeLicenseKey = async (request: APIRequestContext, orderId: string): Promise<void> => {
-  await post(request, await signedWebhookFrom(request, "/__test/polar/revoke", { order: orderId }))
+  await post(request, await signRevocation(request, orderId))
 }
 
 export const cutOffPolar = async (request: APIRequestContext, key: string): Promise<void> => {

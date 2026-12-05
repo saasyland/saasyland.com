@@ -114,16 +114,16 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 ホストは `DEPLOYED_HOSTS` から、パスは `ROUTES` から取得されます。形式は Raw を選び、エンドポイントを有効のままにして、`POLAR_EVENTS`（`src/integrations/polar/polar.webhooks.ts`）のイベントだけを過不足なく購読させます。`POLAR_EVENTS` は、`POLAR_EVENT_HANDLERS` のすべてのハンドラーのイベントをまとめたものです（[決済](/docs/features/payments#webhooks)を参照）。現在は、ライセンスが `LICENSE_WEBHOOK_EVENTS`（`src/modules/license/license.constants.ts`）のイベントを、注文とサブスクリプションのコピーが `ORDER_WEBHOOK_EVENTS` と `SUBSCRIPTION_WEBHOOK_EVENTS` のイベントを処理します。
 
-| イベント                | ライセンス機能                                         | 請求機能                               |
-| ----------------------- | ------------------------------------------------------ | -------------------------------------- |
-| `benefit_grant.created` | ライセンスキーを保存します                             |                                        |
-| `benefit_grant.revoked` | ライセンスを取り消します                               |                                        |
-| `order.created`         |                                                        | 注文を D1 にコピーします               |
-| `order.paid`            | ライセンスを付与します                                 | 注文のコピーを更新します               |
-| `order.refunded`        | 注文が全額返金された時点でライセンスを返金済みにします | 注文のコピーを更新します               |
-| `order.updated`         |                                                        | 注文のコピーを更新します               |
-| `subscription.created`  |                                                        | サブスクリプションを D1 にコピーします |
-| `subscription.updated`  |                                                        | サブスクリプションのコピーを更新します |
+| イベント                | ライセンス機能                                                         | 請求機能                               |
+| ----------------------- | ---------------------------------------------------------------------- | -------------------------------------- |
+| `benefit_grant.created` | ライセンスキーを保存します                                             |                                        |
+| `benefit_grant.revoked` | ライセンスを取り消し、購入者に知らせます                               |                                        |
+| `order.created`         |                                                                        | 注文を D1 にコピーします               |
+| `order.paid`            | ライセンスを付与します                                                 | 注文のコピーを更新します               |
+| `order.refunded`        | 注文が全額返金された時点でライセンスを返金済みにし、購入者に知らせます | 注文のコピーを更新します               |
+| `order.updated`         |                                                                        | 注文のコピーを更新します               |
+| `subscription.created`  |                                                                        | サブスクリプションを D1 にコピーします |
+| `subscription.updated`  |                                                                        | サブスクリプションのコピーを更新します |
 
 ある機能が新しいイベントを処理し始めるときは、そのコードをデプロイする前に、各エンドポイントにそのイベントを追加してください。それまでデプロイされているコードは、どの機能も処理しないイベントに 200 を返して何もしないため、先にイベントを追加しても問題ありません。また、エンドポイントが `POLAR_EVENTS` のすべてのイベントを送らない限り、`polar:verify` はデプロイを失敗させます。
 

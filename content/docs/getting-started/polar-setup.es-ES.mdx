@@ -114,16 +114,16 @@ Crea un endpoint de webhook para cada entorno desplegado, en la organización qu
 
 El host sale de `DEPLOYED_HOSTS` y la ruta, de `ROUTES`. Elige el formato raw, mantén el endpoint activado y suscríbelo exactamente a los eventos de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), que reúne los eventos de cada handler de `POLAR_EVENT_HANDLERS` (consulta [Pagos](/docs/features/payments#webhooks)). Hoy la licencia gestiona los eventos de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), y las copias de los pedidos y de las suscripciones, los de `ORDER_WEBHOOK_EVENTS` y `SUBSCRIPTION_WEBHOOK_EVENTS`:
 
-| Evento                  | Funcionalidad de licencias                                                         | Funcionalidad de facturación         |
-| ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------------ |
-| `benefit_grant.created` | Guarda la clave de licencia                                                        |                                      |
-| `benefit_grant.revoked` | Revoca la licencia                                                                 |                                      |
-| `order.created`         |                                                                                    | Copia el pedido en D1                |
-| `order.paid`            | Concede la licencia                                                                | Actualiza la copia del pedido        |
-| `order.refunded`        | Marca la licencia como reembolsada cuando el pedido se ha reembolsado por completo | Actualiza la copia del pedido        |
-| `order.updated`         |                                                                                    | Actualiza la copia del pedido        |
-| `subscription.created`  |                                                                                    | Copia la suscripción en D1           |
-| `subscription.updated`  |                                                                                    | Actualiza la copia de la suscripción |
+| Evento                  | Funcionalidad de licencias                                                                              | Funcionalidad de facturación         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `benefit_grant.created` | Guarda la clave de licencia                                                                             |                                      |
+| `benefit_grant.revoked` | Revoca la licencia y avisa al comprador                                                                 |                                      |
+| `order.created`         |                                                                                                         | Copia el pedido en D1                |
+| `order.paid`            | Concede la licencia                                                                                     | Actualiza la copia del pedido        |
+| `order.refunded`        | Marca la licencia como reembolsada cuando el pedido se ha reembolsado por completo y avisa al comprador | Actualiza la copia del pedido        |
+| `order.updated`         |                                                                                                         | Actualiza la copia del pedido        |
+| `subscription.created`  |                                                                                                         | Copia la suscripción en D1           |
+| `subscription.updated`  |                                                                                                         | Actualiza la copia de la suscripción |
 
 Cuando una funcionalidad empiece a gestionar un evento, añade el evento a cada endpoint antes de desplegar ese código. El código desplegado hasta entonces responde 200 a un evento que ninguna funcionalidad gestiona y no hace nada con él, así que añadir antes el evento es inofensivo, y `polar:verify` hace fallar el despliegue mientras un endpoint no envíe todos los eventos de `POLAR_EVENTS`.
 

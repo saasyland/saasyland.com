@@ -1,0 +1,17 @@
+{
+  "refunded": {
+    "subject": "Votre licence SaaSy Land {tier} a été remboursée",
+    "heading": "Votre licence {tier} a été remboursée",
+    "details": "Nous vous avons remboursé {amount} pour la commande {reference} du {date}. Polar, notre Merchant of Record, crédite ce montant sur le moyen de paiement utilisé lors de l’achat, et le délai dépend de votre banque ou de l’émetteur de votre carte.",
+    "effect": "Le remboursement met fin à la licence pour cet achat : sa clé ne fonctionne plus, la CLI la refuse donc, et le droit d’utiliser les applications générées avec elle prend fin, comme l’expliquent la <licence>Licence commerciale</licence> et la <refunds>Politique de remboursement</refunds>."
+  },
+  "revoked": {
+    "subject": "Votre licence SaaSy Land {tier} n’est plus active",
+    "heading": "Votre licence {tier} n’est plus active",
+    "details": "La licence de la commande {reference} du {date} a été révoquée : sa clé ne fonctionne plus et la CLI la refuse.",
+    "effect": "La <licence>Licence commerciale</licence> explique ce que cela signifie pour les applications que vous avez générées avec elle."
+  },
+  "button": "Ouvrir votre licence",
+  "fallback": "Si le bouton ne fonctionne pas, ouvrez ce lien :",
+  "contact": "Si vous pensez qu’il s’agit d’une erreur, écrivez à <mail>{email}</mail> en indiquant le numéro de commande."
+}

@@ -1,0 +1,17 @@
+{
+  "refunded": {
+    "subject": "SaaSy Land {tier}ライセンスを返金しました",
+    "heading": "{tier}ライセンスを返金しました",
+    "details": "注文 {reference}（{date}）の{amount}を返金しました。Merchant of RecordであるPolarが、ご購入時のお支払い方法に返金します。返金が反映されるまでの期間は、ご利用の銀行やカード会社によって異なります。",
+    "effect": "返金により、この購入に対するライセンスは終了します。ライセンスキーは使用できなくなり、CLIはキーを拒否します。また、<licence>商用ライセンス</licence>と<refunds>返金ポリシー</refunds>に記載のとおり、そのキーで生成したアプリケーションを使用する権利も終了します。"
+  },
+  "revoked": {
+    "subject": "SaaSy Land {tier}ライセンスは無効になりました",
+    "heading": "{tier}ライセンスは無効になりました",
+    "details": "注文 {reference}（{date}）のライセンスは取り消されました。キーは使用できなくなり、CLIはキーを拒否します。",
+    "effect": "このライセンスで生成したアプリケーションへの影響については、<licence>商用ライセンス</licence>をご確認ください。"
+  },
+  "button": "ライセンスを開く",
+  "fallback": "ボタンが使えない場合は、次のリンクを開いてください：",
+  "contact": "誤りと思われる場合は、注文番号を添えて<mail>{email}</mail>までご連絡ください。"
+}

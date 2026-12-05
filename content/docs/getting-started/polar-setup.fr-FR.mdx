@@ -114,16 +114,16 @@ Créez un point de terminaison de webhook pour chaque environnement déployé, d
 
 L’hôte provient de `DEPLOYED_HOSTS` et le chemin de `ROUTES`. Choisissez le format Raw, laissez le point de terminaison activé et abonnez-le exactement aux événements de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), qui réunit les événements de chaque handler de `POLAR_EVENT_HANDLERS` (voir [Paiements](/docs/features/payments#webhooks)). Aujourd’hui, la licence traite les événements de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), et les copies des commandes et des abonnements ceux de `ORDER_WEBHOOK_EVENTS` et de `SUBSCRIPTION_WEBHOOK_EVENTS` :
 
-| Événement               | Fonctionnalité des licences                                                    | Fonctionnalité de facturation       |
-| ----------------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
-| `benefit_grant.created` | Enregistre la clé de licence                                                   |                                     |
-| `benefit_grant.revoked` | Révoque la licence                                                             |                                     |
-| `order.created`         |                                                                                | Copie la commande dans D1           |
-| `order.paid`            | Accorde la licence                                                             | Met à jour la copie de la commande  |
-| `order.refunded`        | Marque la licence comme remboursée une fois la commande remboursée en totalité | Met à jour la copie de la commande  |
-| `order.updated`         |                                                                                | Met à jour la copie de la commande  |
-| `subscription.created`  |                                                                                | Copie l’abonnement dans D1          |
-| `subscription.updated`  |                                                                                | Met à jour la copie de l’abonnement |
+| Événement               | Fonctionnalité des licences                                                                           | Fonctionnalité de facturation       |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `benefit_grant.created` | Enregistre la clé de licence                                                                          |                                     |
+| `benefit_grant.revoked` | Révoque la licence et prévient l’acheteur                                                             |                                     |
+| `order.created`         |                                                                                                       | Copie la commande dans D1           |
+| `order.paid`            | Accorde la licence                                                                                    | Met à jour la copie de la commande  |
+| `order.refunded`        | Marque la licence comme remboursée une fois la commande remboursée en totalité et prévient l’acheteur | Met à jour la copie de la commande  |
+| `order.updated`         |                                                                                                       | Met à jour la copie de la commande  |
+| `subscription.created`  |                                                                                                       | Copie l’abonnement dans D1          |
+| `subscription.updated`  |                                                                                                       | Met à jour la copie de l’abonnement |
 
 Quand une fonctionnalité commence à traiter un événement, ajoutez l’événement à chaque point de terminaison avant de déployer ce code. Le code déployé jusque-là répond 200 à un événement qu’aucune fonctionnalité ne traite et n’en fait rien : ajouter l’événement d’abord ne pose donc aucun problème, et `polar:verify` fait échouer le déploiement tant qu’un point de terminaison n’envoie pas tous les événements de `POLAR_EVENTS`.
 

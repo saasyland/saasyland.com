@@ -85,6 +85,14 @@ const REFUND_STOPS_KEY = webhookTest("a refund stops the key: the licence page s
 
 const REVOKED_KEY = webhookTest("a revoked licence key marks the licence inactive, and the CLI licence API refuses the key with licenseRevoked")
 
+const REFUND_NOTICE = webhookTest(
+  "a full refund emails the buyer once that the licence has ended, whether Polar's revocation of the key arrives before or after it",
+)
+
+const REVOCATION_NOTICE = webhookTest(
+  "a revoked licence key emails the buyer once that the licence is no longer active, with the Commercial Licence",
+)
+
 const publishedCliTest = (title: string) => ({ spec: "published-cli.spec.ts", title: `published CLI › ${title}` }) as const
 
 const SLOT_LIMIT = cliApiTest("refuses the machine after the tier's limit with activationLimitReached and the machines that hold the slots")
@@ -501,6 +509,22 @@ export const LICENSE_FLOWS = [
     outcome: "A benefit_grant.revoked webhook marks the licence revoked, /app/license says so, and the CLI is refused with licenseRevoked",
     status: FLOW_STATUS.COVERED,
     tests: [REVOKED_KEY],
+  },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "refund-notice",
+    outcome:
+      "A full refund emails the buyer once that the licence has ended, with the amount refunded and a link to the licence page, however often Polar delivers it, and Polar's revocation of the refunded key sends no second email",
+    status: FLOW_STATUS.COVERED,
+    tests: [REFUND_NOTICE],
+  },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "revocation-notice",
+    outcome:
+      "A benefit_grant.revoked webhook for an order that was not refunded emails the buyer once that the licence is no longer active, with a link to the Commercial Licence",
+    status: FLOW_STATUS.COVERED,
+    tests: [REVOCATION_NOTICE],
   },
   {
     feature: FLOW_FEATURE.AFTER_SALE,

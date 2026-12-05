@@ -20,6 +20,7 @@ import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import type { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
 import type { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import type { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
+import type { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import type { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import type { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { user } from "~/src/modules/user/user.schema"
@@ -35,6 +36,7 @@ const useCaseMocks = vi.hoisted(() => ({
   attachLicenseKey: vi.fn<typeof attachLicenseKey>(),
   grantLicense: vi.fn<typeof grantLicense>(),
   revokeLicense: vi.fn<typeof revokeLicense>(),
+  sendLicenseRevocationEmail: vi.fn<typeof sendLicenseRevocationEmail>(),
   sendPurchaseConfirmationEmail: vi.fn<typeof sendPurchaseConfirmationEmail>(),
   sendUnmatchedOrderAlert: vi.fn<typeof sendUnmatchedOrderAlert>(),
 }))
@@ -48,6 +50,10 @@ vi.mock(import("~/src/modules/license/use-cases/attach-license-key"), () => ({
 vi.mock(import("~/src/modules/license/use-cases/grant-license"), () => ({ grantLicense: useCaseMocks.grantLicense }))
 
 vi.mock(import("~/src/modules/license/use-cases/revoke-license"), () => ({ revokeLicense: useCaseMocks.revokeLicense }))
+
+vi.mock(import("~/src/modules/license/use-cases/send-license-revocation-email"), () => ({
+  sendLicenseRevocationEmail: useCaseMocks.sendLicenseRevocationEmail,
+}))
 
 vi.mock(import("~/src/modules/license/use-cases/send-purchase-confirmation-email"), () => ({
   sendPurchaseConfirmationEmail: useCaseMocks.sendPurchaseConfirmationEmail,
@@ -95,6 +101,7 @@ const resetUseCases = (): void => {
   useCaseMocks.attachLicenseKey.mockClear()
   useCaseMocks.grantLicense.mockClear()
   useCaseMocks.revokeLicense.mockClear()
+  useCaseMocks.sendLicenseRevocationEmail.mockClear()
   useCaseMocks.sendPurchaseConfirmationEmail.mockReset()
   useCaseMocks.sendUnmatchedOrderAlert.mockReset()
 }
@@ -282,9 +289,10 @@ describe("license webhooks on keys, refunds and revocations", () => {
     })
   })
 
-  it("marks a fully refunded order refunded and a revoked grant revoked", async () => {
+  it("marks a fully refunded order refunded and a revoked grant revoked, then tells the buyer each time", async () => {
     expect.hasAssertions()
     resetUseCases()
+    const recipient = { email: BUYER_EMAIL, id: USER_ID }
 
     await licenseWebhookHandlers.onOrderRefunded(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID, POLAR_ORDER_STATUS.REFUNDED))
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
@@ -292,6 +300,10 @@ describe("license webhooks on keys, refunds and revocations", () => {
     expect(useCaseMocks.revokeLicense.mock.calls).toStrictEqual([
       [{ polarOrderId: "ord_1", status: LICENSE_STATUS.REFUNDED, userId: USER_ID }],
       [{ polarOrderId: "ord_1", status: LICENSE_STATUS.REVOKED, userId: USER_ID }],
+    ])
+    expect(useCaseMocks.sendLicenseRevocationEmail.mock.calls).toStrictEqual([
+      [{ polarOrderId: "ord_1", recipient, status: LICENSE_STATUS.REFUNDED }],
+      [{ polarOrderId: "ord_1", recipient, status: LICENSE_STATUS.REVOKED }],
     ])
   })
 
@@ -302,6 +314,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     await licenseWebhookHandlers.onOrderRefunded(orderPayload(env.POLAR_PRODUCT_ID_CORE, USER_ID, POLAR_ORDER_STATUS.PARTIALLY_REFUNDED))
 
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -324,6 +337,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT))
 
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
   })
 
   it("alerts about a paid order of an account that no longer exists and acknowledges its other events without touching licenses", async () => {
@@ -343,6 +357,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     expect(useCaseMocks.sendPurchaseConfirmationEmail).not.toHaveBeenCalled()
     expect(useCaseMocks.attachLicenseKey).not.toHaveBeenCalled()
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
     expect(consoleError.mock.calls).toStrictEqual([
       [`[license] paid order ${paid.id} maps to no account`],
       [`[license] benefit grant ${grant.id} does not belong to a known account`],

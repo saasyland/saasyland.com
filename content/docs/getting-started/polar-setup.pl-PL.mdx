@@ -114,16 +114,16 @@ Utwórz po jednym endpoincie webhooka dla każdego wdrożonego środowiska, w or
 
 Host pochodzi z `DEPLOYED_HOSTS`, a ścieżka z `ROUTES`. Wybierz format Raw, pozostaw endpoint włączony i zasubskrybuj w nim dokładnie zdarzenia z `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), które łączy zdarzenia wszystkich handlerów z `POLAR_EVENT_HANDLERS` (zobacz [Płatności](/docs/features/payments#webhooks)). Obecnie kod licencji obsługuje zdarzenia z `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), a kopie zamówień i subskrypcji te z `ORDER_WEBHOOK_EVENTS` i `SUBSCRIPTION_WEBHOOK_EVENTS`:
 
-| Zdarzenie               | Funkcja licencji                                                      | Funkcja rozliczeń             |
-| ----------------------- | --------------------------------------------------------------------- | ----------------------------- |
-| `benefit_grant.created` | Zapisuje klucz licencyjny                                             |                               |
-| `benefit_grant.revoked` | Cofa licencję                                                         |                               |
-| `order.created`         |                                                                       | Kopiuje zamówienie do D1      |
-| `order.paid`            | Przyznaje licencję                                                    | Aktualizuje kopię zamówienia  |
-| `order.refunded`        | Oznacza licencję jako zwróconą, gdy całe zamówienie zostanie zwrócone | Aktualizuje kopię zamówienia  |
-| `order.updated`         |                                                                       | Aktualizuje kopię zamówienia  |
-| `subscription.created`  |                                                                       | Kopiuje subskrypcję do D1     |
-| `subscription.updated`  |                                                                       | Aktualizuje kopię subskrypcji |
+| Zdarzenie               | Funkcja licencji                                                                               | Funkcja rozliczeń             |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------- |
+| `benefit_grant.created` | Zapisuje klucz licencyjny                                                                      |                               |
+| `benefit_grant.revoked` | Cofa licencję i powiadamia kupującego                                                          |                               |
+| `order.created`         |                                                                                                | Kopiuje zamówienie do D1      |
+| `order.paid`            | Przyznaje licencję                                                                             | Aktualizuje kopię zamówienia  |
+| `order.refunded`        | Oznacza licencję jako zwróconą, gdy całe zamówienie zostanie zwrócone, i powiadamia kupującego | Aktualizuje kopię zamówienia  |
+| `order.updated`         |                                                                                                | Aktualizuje kopię zamówienia  |
+| `subscription.created`  |                                                                                                | Kopiuje subskrypcję do D1     |
+| `subscription.updated`  |                                                                                                | Aktualizuje kopię subskrypcji |
 
 Gdy funkcja zaczyna obsługiwać nowe zdarzenie, dodaj je do każdego endpointu, zanim wdrożysz ten kod. Wdrożony do tego czasu kod odpowiada 200 na zdarzenie, którego nie obsługuje żadna funkcja, i nic z nim nie robi, więc wcześniejsze dodanie zdarzenia niczego nie psuje, a `polar:verify` przerywa wdrożenie, dopóki któryś endpoint nie wysyła wszystkich zdarzeń z `POLAR_EVENTS`.
 

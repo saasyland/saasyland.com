@@ -6,15 +6,24 @@ import { type SQL, inArray, sql } from "drizzle-orm"
 import * as zod from "zod"
 
 import { polarDashboardUrl } from "~/src/integrations/polar/polar.constants"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRIES, type CountryCode } from "~/src/modules/_core/constants/country"
 import { type CurrencyCode, fromMinorUnits } from "~/src/modules/_core/constants/currency"
-import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
-import { REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
+import { currencyCodeField, localeField } from "~/src/modules/_core/utils/zod-fields"
+import { ORDER_CHECKOUT_METADATA, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { user } from "~/src/modules/user/user.schema"
 
 export const polarOrderUrl = (orderId: string): string => polarDashboardUrl(env.POLAR_SERVER, "sales", orderId)
+
+const orderLocaleSchema = zod.object({ [ORDER_CHECKOUT_METADATA.LOCALE]: localeField })
+
+export const orderLocale = (metadata: unknown): SupportedLocale => {
+  const parsed = orderLocaleSchema.safeParse(metadata)
+
+  return parsed.success ? parsed.data.locale : I18N.DEFAULT_LOCALE
+}
 
 export const netAmount: SQL<number> = sql<number>`coalesce(sum(${order.totalAmount} - ${order.refundedAmount}), 0)`.mapWith(Number)
 

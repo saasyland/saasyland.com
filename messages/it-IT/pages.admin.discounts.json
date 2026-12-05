@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "Codici sconto",
+    "description": "Crea ed elimina i codici sconto dell’organizzazione Polar e guarda quanto toglie ciascuno, quante volte è stato usato e quando scade."
+  },
+  "title": "Codici sconto",
+  "description": "I codici sconto dell’organizzazione Polar, letti da Polar; ciò che crei o elimini qui viene salvato in Polar. Gli acquirenti inseriscono il codice nel pagamento Polar di un prodotto che accetta codici.",
+  "unavailable": {
+    "title": "Polar non ha inviato i codici sconto",
+    "description": "L’elenco comparirà appena Polar risponde. Se resta vuoto, verifica che POLAR_ACCESS_TOKEN abbia lo scope discounts:write."
+  },
+  "actions": {
+    "new": "Nuovo codice sconto",
+    "menu": "Azioni per {code}",
+    "delete": "Elimina"
+  },
+  "table": {
+    "headers": {
+      "code": "Codice",
+      "amount": "Sconto",
+      "duration": "Si applica a",
+      "redemptions": "Utilizzi",
+      "endsAt": "Scade",
+      "status": "Stato"
+    },
+    "statusLabels": {
+      "active": "Attivo",
+      "scheduled": "Programmato",
+      "usedUp": "Esaurito",
+      "expired": "Scaduto"
+    },
+    "durations": {
+      "once": "Il primo pagamento",
+      "forever": "Ogni pagamento",
+      "repeating": "{count, plural, one {I pagamenti di # mese} other {I pagamenti di # mesi}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} su {max, number}"
+    },
+    "noEnd": "Nessuna scadenza",
+    "endsAt": "{date, date, date}",
+    "search": "Cerca per codice o nome",
+    "empty": "L’organizzazione Polar non ha ancora codici sconto",
+    "emptyDescription": "Creane uno con il pulsante qui sopra o nella dashboard di Polar e comparirà qui."
+  },
+  "form": {
+    "title": "Nuovo codice sconto",
+    "description": "Crea un codice sconto in Polar. Vale per ogni prodotto il cui pagamento accetta codici; prodotti e data di inizio si impostano nella dashboard di Polar.",
+    "name": "Nome",
+    "nameHint": "Gli acquirenti lo vedono nel pagamento quando il codice si applica.",
+    "code": "Codice",
+    "codeHint": "Solo lettere e cifre; gli acquirenti lo digitano nel pagamento.",
+    "type": "Sconto",
+    "types": {
+      "percentage": "Una percentuale",
+      "fixed": "Un importo fisso"
+    },
+    "amounts": {
+      "percentage": "Percentuale di sconto",
+      "fixed": "Importo dello sconto"
+    },
+    "amountHints": {
+      "percentage": "Un numero intero da 1 a 100.",
+      "fixed": "In {currency}."
+    },
+    "duration": "Si applica a",
+    "durations": {
+      "once": "Il primo pagamento",
+      "forever": "Ogni pagamento",
+      "repeating": "I pagamenti di alcuni mesi"
+    },
+    "months": "Mesi",
+    "maxRedemptions": "Utilizzi massimi",
+    "maxRedemptionsHint": "Lascialo vuoto per nessun limite.",
+    "endsOn": "Ultimo giorno",
+    "endsOnHint": "Lascialo vuoto perché il codice resti valido.",
+    "cancel": "Annulla",
+    "create": "Crea codice",
+    "created": "{code} è stato creato in Polar",
+    "validations": {
+      "amountTooLow": "Inserisci un importo di almeno {min}.",
+      "codeFormat": "Usa da {min, number} a {max, number} lettere e cifre, senza spazi.",
+      "codeTaken": "Un altro sconto usa già questo codice.",
+      "countInvalid": "Inserisci un numero intero maggiore di zero.",
+      "nameRequired": "Dai un nome allo sconto.",
+      "percentRange": "Inserisci un numero intero da {min, number} a {max, number}."
+    }
+  },
+  "delete": {
+    "title": "Eliminare {code}?",
+    "body": "Gli acquirenti non potranno più usare il codice. Gli ordini che lo hanno usato mantengono il loro sconto.",
+    "cancel": "Annulla",
+    "confirm": "Elimina codice",
+    "success": "{code} è stato eliminato"
+  }
+}

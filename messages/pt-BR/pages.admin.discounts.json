@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "Cupons de desconto",
+    "description": "Crie e exclua os cupons de desconto da organização na Polar e veja quanto cada um desconta, quantas vezes foi usado e quando termina."
+  },
+  "title": "Cupons de desconto",
+  "description": "Os cupons de desconto da organização na Polar, lidos diretamente dela; o que você cria ou exclui aqui é salvo na Polar. Os compradores digitam o cupom no checkout da Polar de um produto que aceita cupons.",
+  "unavailable": {
+    "title": "A Polar não enviou os cupons de desconto",
+    "description": "A lista aparece assim que a Polar responder. Se continuar vazia, confira se o POLAR_ACCESS_TOKEN tem o escopo discounts:write."
+  },
+  "actions": {
+    "new": "Novo cupom de desconto",
+    "menu": "Ações de {code}",
+    "delete": "Excluir"
+  },
+  "table": {
+    "headers": {
+      "code": "Cupom",
+      "amount": "Desconto",
+      "duration": "Vale para",
+      "redemptions": "Usos",
+      "endsAt": "Termina",
+      "status": "Status"
+    },
+    "statusLabels": {
+      "active": "Ativo",
+      "scheduled": "Agendado",
+      "usedUp": "Esgotado",
+      "expired": "Expirado"
+    },
+    "durations": {
+      "once": "O primeiro pagamento",
+      "forever": "Todos os pagamentos",
+      "repeating": "{count, plural, one {Os pagamentos de # mês} other {Os pagamentos de # meses}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} de {max, number}"
+    },
+    "noEnd": "Sem data de término",
+    "endsAt": "{date, date, date}",
+    "search": "Buscar por cupom ou nome",
+    "empty": "A organização na Polar ainda não tem cupons de desconto",
+    "emptyDescription": "Crie um com o botão acima ou no painel da Polar e ele aparecerá aqui."
+  },
+  "form": {
+    "title": "Novo cupom de desconto",
+    "description": "Cria um cupom de desconto na Polar. Ele vale para todo produto cujo checkout aceita cupons; produtos e uma data de início são configurados no painel da Polar.",
+    "name": "Nome",
+    "nameHint": "Os compradores o veem no checkout quando o cupom é aplicado.",
+    "code": "Cupom",
+    "codeHint": "Somente letras e números; os compradores o digitam no checkout.",
+    "type": "Desconto",
+    "types": {
+      "percentage": "Uma porcentagem",
+      "fixed": "Um valor fixo"
+    },
+    "amounts": {
+      "percentage": "Porcentagem de desconto",
+      "fixed": "Valor do desconto"
+    },
+    "amountHints": {
+      "percentage": "Um número inteiro de 1 a 100.",
+      "fixed": "Em {currency}."
+    },
+    "duration": "Vale para",
+    "durations": {
+      "once": "O primeiro pagamento",
+      "forever": "Todos os pagamentos",
+      "repeating": "Os pagamentos de alguns meses"
+    },
+    "months": "Meses",
+    "maxRedemptions": "Usos máximos",
+    "maxRedemptionsHint": "Deixe em branco para não ter limite.",
+    "endsOn": "Último dia",
+    "endsOnHint": "Deixe em branco para o cupom continuar valendo.",
+    "cancel": "Cancelar",
+    "create": "Criar cupom",
+    "created": "{code} foi criado na Polar",
+    "validations": {
+      "amountTooLow": "Informe um valor de pelo menos {min}.",
+      "codeFormat": "Use de {min, number} a {max, number} letras e números, sem espaços.",
+      "codeTaken": "Outro desconto já usa este cupom.",
+      "countInvalid": "Informe um número inteiro maior que zero.",
+      "nameRequired": "Dê um nome ao desconto.",
+      "percentRange": "Informe um número inteiro de {min, number} a {max, number}."
+    }
+  },
+  "delete": {
+    "title": "Excluir {code}?",
+    "body": "Os compradores não poderão mais usar o cupom. Os pedidos que o usaram mantêm o desconto.",
+    "cancel": "Cancelar",
+    "confirm": "Excluir cupom",
+    "success": "{code} foi excluído"
+  }
+}

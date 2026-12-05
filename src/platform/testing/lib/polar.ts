@@ -62,6 +62,44 @@ export const polarOrderProduct = (organizationId: string, product: PolarProduct)
   metadata: {},
 })
 
+const FIXED_DISCOUNT_CURRENCY = "usd"
+
+export interface PolarDiscountRequest {
+  readonly amounts?: Readonly<Record<string, number>> | undefined
+  readonly basis_points?: number | undefined
+  readonly code: string
+  readonly duration: models.DiscountDuration
+  readonly duration_in_months?: number | undefined
+  readonly ends_at?: string | undefined
+  readonly max_redemptions?: number | undefined
+  readonly name: string
+}
+
+export const polarDiscountFrom = (organizationId: string, body: PolarDiscountRequest): models.Discount => {
+  const common = {
+    code: body.code,
+    created_at: new Date().toISOString(),
+    ends_at: body.ends_at ?? null,
+    id: crypto.randomUUID(),
+    max_redemptions: body.max_redemptions ?? null,
+    max_redemptions_per_customer: null,
+    metadata: {},
+    modified_at: null,
+    name: body.name,
+    organization_id: organizationId,
+    products: [],
+    redemptions_count: 0,
+    starts_at: null,
+  }
+  const months = body.duration === "repeating" ? { duration_in_months: body.duration_in_months ?? 1 } : {}
+  if (body.basis_points !== undefined) {
+    return { ...common, ...months, basis_points: body.basis_points, duration: body.duration, type: "percentage" }
+  }
+  const amounts = { ...body.amounts }
+  const [[currency, amount] = [FIXED_DISCOUNT_CURRENCY, 0]] = Object.entries(amounts)
+  return { ...common, ...months, amount, amounts, currency, duration: body.duration, type: "fixed" }
+}
+
 export const polarProductPrice = ({ id, price }: PolarProduct): models.ProductPriceFixed => ({
   amount_type: "fixed",
   created_at: CATALOGUE_CREATED_AT,

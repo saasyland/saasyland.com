@@ -52,11 +52,50 @@ export const POLAR_PRODUCT_SORTING = {
   NAME: "name",
 } as const satisfies Record<string, models.ProductSortProperty>
 
+export const POLAR_DISCOUNT_SORTING = {
+  NAME: "name",
+} as const satisfies Record<string, models.DiscountSortProperty>
+
+export const POLAR_DISCOUNT_TYPE = {
+  FIXED: "fixed",
+  PERCENTAGE: "percentage",
+} as const satisfies Record<string, models.DiscountType>
+
+export const POLAR_DISCOUNT_DURATION = {
+  FOREVER: "forever",
+  ONCE: "once",
+  REPEATING: "repeating",
+} as const satisfies Record<string, models.DiscountDuration>
+
+export const POLAR_DISCOUNT_STATUS = {
+  ACTIVE: "active",
+  EXPIRED: "expired",
+  SCHEDULED: "scheduled",
+  USED_UP: "usedUp",
+} as const
+
+export const POLAR_DISCOUNT_STATUSES = [
+  POLAR_DISCOUNT_STATUS.ACTIVE,
+  POLAR_DISCOUNT_STATUS.SCHEDULED,
+  POLAR_DISCOUNT_STATUS.USED_UP,
+  POLAR_DISCOUNT_STATUS.EXPIRED,
+] as const
+
+export type PolarDiscountStatus = (typeof POLAR_DISCOUNT_STATUSES)[number]
+
+export const POLAR_BASIS_POINTS_PER_PERCENT = 100
+
+export const POLAR_DISCOUNT_CODE_MIN_LENGTH = 3
+
+export const POLAR_DISCOUNT_CODE_MAX_LENGTH = 256
+
 export const POLAR_PAGE_SIZE = 100
 
 export const POLAR_SCOPE = {
   CHECKOUTS: "checkouts:write",
   CUSTOMER_SESSIONS: "customer_sessions:write",
+  DISCOUNTS: "discounts:read",
+  DISCOUNTS_WRITE: "discounts:write",
   LICENSE_KEYS: "license_keys:write",
   ORDERS: "orders:read",
   ORGANIZATIONS: "organizations:read",

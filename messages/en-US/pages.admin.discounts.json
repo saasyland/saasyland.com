@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "Discount codes",
+    "description": "Create and delete the discount codes of the Polar organisation, and see what each takes off, how often it was used and when it ends."
+  },
+  "title": "Discount codes",
+  "description": "The discount codes of the Polar organisation, read from Polar; a code you create or delete here is saved in Polar. Buyers enter a code on Polar's checkout of a product that accepts codes.",
+  "unavailable": {
+    "title": "Polar did not send the discount codes",
+    "description": "The list appears once Polar answers. If it stays empty, check that POLAR_ACCESS_TOKEN has the discounts:write scope."
+  },
+  "actions": {
+    "new": "New discount code",
+    "menu": "Actions for {code}",
+    "delete": "Delete"
+  },
+  "table": {
+    "headers": {
+      "code": "Code",
+      "amount": "Discount",
+      "duration": "Applies to",
+      "redemptions": "Uses",
+      "endsAt": "Ends",
+      "status": "Status"
+    },
+    "statusLabels": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "usedUp": "Used up",
+      "expired": "Expired"
+    },
+    "durations": {
+      "once": "The first payment",
+      "forever": "Every payment",
+      "repeating": "{count, plural, one {# month of payments} other {# months of payments}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} of {max, number}"
+    },
+    "noEnd": "No end date",
+    "endsAt": "{date, date, date}",
+    "search": "Search by code or name",
+    "empty": "The Polar organisation has no discount codes yet",
+    "emptyDescription": "Create one with the button above or in the Polar dashboard, and it appears here."
+  },
+  "form": {
+    "title": "New discount code",
+    "description": "Creates a discount code in Polar. It applies to every product whose checkout accepts codes; products and a start date are set in the Polar dashboard.",
+    "name": "Name",
+    "nameHint": "Buyers see it on the checkout once the code applies.",
+    "code": "Code",
+    "codeHint": "Letters and digits only; buyers type it on the checkout.",
+    "type": "Discount",
+    "types": {
+      "percentage": "A percentage",
+      "fixed": "A fixed amount"
+    },
+    "amounts": {
+      "percentage": "Percentage off",
+      "fixed": "Amount off"
+    },
+    "amountHints": {
+      "percentage": "A whole number from 1 to 100.",
+      "fixed": "In {currency}."
+    },
+    "duration": "Applies to",
+    "durations": {
+      "once": "The first payment",
+      "forever": "Every payment",
+      "repeating": "A number of months of payments"
+    },
+    "months": "Months",
+    "maxRedemptions": "Maximum uses",
+    "maxRedemptionsHint": "Leave it empty for no limit.",
+    "endsOn": "Last day",
+    "endsOnHint": "Leave it empty to keep the code valid.",
+    "cancel": "Cancel",
+    "create": "Create code",
+    "created": "{code} is created in Polar",
+    "validations": {
+      "amountTooLow": "Enter an amount of at least {min}.",
+      "codeFormat": "Use {min, number} to {max, number} letters and digits, without spaces.",
+      "codeTaken": "Another discount already uses this code.",
+      "countInvalid": "Enter a whole number above zero.",
+      "nameRequired": "Give the discount a name.",
+      "percentRange": "Enter a whole number from {min, number} to {max, number}."
+    }
+  },
+  "delete": {
+    "title": "Delete {code}?",
+    "body": "Buyers can no longer use the code. Orders that used it keep their discount.",
+    "cancel": "Cancel",
+    "confirm": "Delete code",
+    "success": "{code} is deleted"
+  }
+}

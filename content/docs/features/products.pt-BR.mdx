@@ -58,6 +58,16 @@ Um nome precisa de pelo menos `POLAR_PRODUCT_NAME_MIN_LENGTH` caracteres e uma d
 
 Preços recorrentes, outras moedas, benefícios como chaves de licença e imagens são configurados no painel da Polar, para o qual cada linha leva.
 
+## Cupons de desconto [#discount-codes]
+
+`/admin/discounts` (`src/routes/admin.discounts.index.tsx`) lista os cupons de desconto da organização na Polar, cria e exclui cupons com três funções de servidor de `src/lib/polar-discounts.ts`, que precisam do escopo `discounts:write` no `POLAR_ACCESS_TOKEN`:
+
+- `getPolarDiscounts` (`product: ["read"]`) lê os descontos da organização e fica com os que têm cupom; um desconto sem cupom, que só a API aplica, não é um cupom. Cada linha mostra o que o cupom desconta (uma porcentagem ou um valor fixo em cada moeda), os pagamentos em que vale (o primeiro, todos ou os de alguns meses de uma assinatura), quantas vezes foi usado diante do limite, o último dia e o status: ativo, agendado antes do início, esgotado no limite ou expirado depois do fim, segundo `POLAR_DISCOUNT_STATUS` em `src/integrations/polar/polar.constants.ts`. Quando a Polar recusa ou falha, a página avisa e indica o escopo a conferir.
+- `createPolarDiscount` (`product: ["create"]`), atrás de **Novo cupom de desconto**, cria um cupom com nome, o próprio cupom, uma porcentagem inteira ou um valor fixo em `DEFAULT_CURRENCY_CODE`, os pagamentos em que vale e, se quiser, um limite de usos e um último dia, que termina à meia-noite no fuso horário do admin. `polarDiscountZodSchemas.createDiscount` confere o cupom pelas regras da Polar, de `POLAR_DISCOUNT_CODE_MIN_LENGTH` a `POLAR_DISCOUNT_CODE_MAX_LENGTH` letras e números, e o formulário recusa um cupom que outro desconto já usa.
+- `deletePolarDiscount` (`product: ["delete"]`), atrás de **Excluir** no menu de cada linha, exclui um cupom depois de uma confirmação; os pedidos que o usaram mantêm o desconto.
+
+Um cupom vale para todo produto cujo checkout aceita cupons. `createCheckout` deixa o comprador digitar um, a menos que quem o chama desative os cupons, e o checkout da licença faz isso, porque o preço do pacote já pode ser regional ou um preço de passagem para um pacote superior ([Licenças](/docs/features/licences#checkout)). Os produtos a que um cupom se limita e uma data de início são configurados no painel da Polar.
+
 ## A tabela de produtos no D1
 
 `src/modules/product` ainda define uma tabela `product` com seus casos de uso, e `src/modules/category` uma tabela `category` (veja [Categorias](/docs/features/categories)), mas nenhuma tela as lê ou grava, e o checkout nunca as usou: o que um comprador compra é um produto da Polar (veja [Licenças](/docs/features/licences)).

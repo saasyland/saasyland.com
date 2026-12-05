@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "title": "割引コード",
+    "description": "Polar の組織の割引コードを作成、削除し、それぞれの割引額、使用回数、終了日を確認できます。"
+  },
+  "title": "割引コード",
+  "description": "Polar の組織の割引コードを Polar から読み込んで表示します。ここで作成、削除した内容は Polar に保存されます。購入者は、コードを受け付ける製品の Polar のチェックアウトでコードを入力します。",
+  "unavailable": {
+    "title": "Polar から割引コードが届きませんでした",
+    "description": "Polar が応答すると一覧が表示されます。空のままの場合は、POLAR_ACCESS_TOKEN に discounts:write スコープがあるか確認してください。"
+  },
+  "actions": {
+    "new": "新しい割引コード",
+    "menu": "{code}の操作",
+    "delete": "削除"
+  },
+  "table": {
+    "headers": {
+      "code": "コード",
+      "amount": "割引",
+      "duration": "対象",
+      "redemptions": "使用回数",
+      "endsAt": "終了日",
+      "status": "ステータス"
+    },
+    "statusLabels": {
+      "active": "有効",
+      "scheduled": "開始前",
+      "usedUp": "上限到達",
+      "expired": "期限切れ"
+    },
+    "durations": {
+      "once": "最初の支払い",
+      "forever": "すべての支払い",
+      "repeating": "{count, plural, other {#か月分の支払い}}"
+    },
+    "redemptions": {
+      "unlimited": "{count, number}",
+      "limited": "{count, number} / {max, number}"
+    },
+    "noEnd": "終了日なし",
+    "endsAt": "{date, date, date}",
+    "search": "コードまたは名前で検索",
+    "empty": "Polar の組織にはまだ割引コードがありません",
+    "emptyDescription": "上のボタンまたは Polar のダッシュボードで作成すると、ここに表示されます。"
+  },
+  "form": {
+    "title": "新しい割引コード",
+    "description": "Polar に割引コードを作成します。コードを受け付けるチェックアウトのすべての製品に適用されます。対象製品と開始日は Polar のダッシュボードで設定します。",
+    "name": "名前",
+    "nameHint": "コードが適用されると、購入者にチェックアウトで表示されます。",
+    "code": "コード",
+    "codeHint": "英字と数字のみ。購入者がチェックアウトで入力します。",
+    "type": "割引の種類",
+    "types": {
+      "percentage": "割合",
+      "fixed": "固定額"
+    },
+    "amounts": {
+      "percentage": "割引率（%）",
+      "fixed": "割引額"
+    },
+    "amountHints": {
+      "percentage": "1から100までの整数。",
+      "fixed": "{currency}建て。"
+    },
+    "duration": "対象",
+    "durations": {
+      "once": "最初の支払い",
+      "forever": "すべての支払い",
+      "repeating": "数か月分の支払い"
+    },
+    "months": "月数",
+    "maxRedemptions": "最大使用回数",
+    "maxRedemptionsHint": "上限を設けない場合は空のままにします。",
+    "endsOn": "最終日",
+    "endsOnHint": "コードを有効なままにする場合は空のままにします。",
+    "cancel": "キャンセル",
+    "create": "コードを作成",
+    "created": "{code}を Polar に作成しました",
+    "validations": {
+      "amountTooLow": "{min}以上の金額を入力してください。",
+      "codeFormat": "空白を含まない{min, number}〜{max, number}文字の英数字を入力してください。",
+      "codeTaken": "このコードはほかの割引で使われています。",
+      "countInvalid": "0より大きい整数を入力してください。",
+      "nameRequired": "割引の名前を入力してください。",
+      "percentRange": "{min, number}から{max, number}までの整数を入力してください。"
+    }
+  },
+  "delete": {
+    "title": "{code}を削除しますか？",
+    "body": "購入者はこのコードを使えなくなります。このコードを使った注文の割引はそのまま残ります。",
+    "cancel": "キャンセル",
+    "confirm": "コードを削除",
+    "success": "{code}を削除しました"
+  }
+}

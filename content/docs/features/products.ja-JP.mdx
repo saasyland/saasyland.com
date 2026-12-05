@@ -58,6 +58,16 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 定期払いの価格、ほかの通貨、ライセンスキーなどの特典、画像は Polar のダッシュボードで設定します。各行からそこへリンクしています。
 
+## 割引コード [#discount-codes]
+
+`/admin/discounts`（`src/routes/admin.discounts.index.tsx`）は、Polar の組織の割引コードを一覧表示し、作成と削除を行います。使うのは `src/lib/polar-discounts.ts` の 3 つのサーバー関数で、`POLAR_ACCESS_TOKEN` に `discounts:write` スコープが必要です。
+
+- `getPolarDiscounts`（`product: ["read"]`）は組織の割引を読み込み、コードのあるものだけを残します。API からしか適用できないコードなしの割引は、コードではありません。各行には、コードの割引内容（割合、または通貨ごとの固定額）、対象の支払い（最初の支払い、すべての支払い、またはサブスクリプションの数か月分）、上限に対する使用回数、最終日、ステータスを表示します。ステータスは `src/integrations/polar/polar.constants.ts` の `POLAR_DISCOUNT_STATUS` に従い、有効、開始前、上限到達、期限切れのいずれかです。Polar が拒否するか失敗すると、ページはその旨と確認すべきスコープを表示します。
+- `createPolarDiscount`（`product: ["create"]`）は **新しい割引コード** から呼ばれ、名前、コード、整数の割合または `DEFAULT_CURRENCY_CODE` 建ての固定額、対象の支払いを指定してコードを作成します。必要に応じて使用回数の上限と最終日も設定でき、最終日は管理者のタイムゾーンの深夜に終わります。`polarDiscountZodSchemas.createDiscount` は Polar のルールに沿ってコードを検証し（`POLAR_DISCOUNT_CODE_MIN_LENGTH` から `POLAR_DISCOUNT_CODE_MAX_LENGTH` 文字の英数字）、フォームはほかの割引が使っているコードを拒否します。
+- `deletePolarDiscount`（`product: ["delete"]`）は各行のメニューの **削除** から呼ばれ、確認のうえコードを削除します。このコードを使った注文の割引はそのまま残ります。
+
+コードは、チェックアウトでコードを受け付けるすべての製品に適用されます。`createCheckout` は、呼び出し側がコードを無効にしない限り購入者にコードの入力を許します。ライセンスのチェックアウトは、プランの価格がすでに地域価格やアップグレード価格である場合があるため、コードを無効にしています（[ライセンス](/docs/features/licences#checkout)）。コードの対象製品と開始日は Polar のダッシュボードで設定します。
+
 ## D1 の製品テーブル
 
 `src/modules/product` には今も `product` テーブルとそのユースケースが、`src/modules/category` には `category` テーブルがあります（[カテゴリー](/docs/features/categories)を参照）。ただし、どの画面もこれらを読み書きせず、決済でも一度も使われていません。購入者が買うのは Polar の製品です（[ライセンス](/docs/features/licences)を参照）。

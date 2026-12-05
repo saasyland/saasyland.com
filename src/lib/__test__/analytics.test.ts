@@ -1,0 +1,95 @@
+import { env } from "cloudflare:workers"
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { executeQuery } from "~/src/platform/testing/lib/query"
+import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { auth } from "~/src/integrations/better-auth/auth.server"
+
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/utils/time-series"
+
+import { ANALYTICS_STATUS, trafficQuery } from "~/src/lib/analytics"
+
+import { TEST_TRAFFIC } from "~/e2e/data/analytics"
+
+const NOW = new Date("2026-11-20T15:00:00.000Z")
+const WEEK_START = new Date("2026-11-14T00:00:00.000Z")
+const TOKEN = String(env.CLOUDFLARE_ANALYTICS_TOKEN)
+
+const signInAs = (role: string): void => {
+  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role }))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+  signInAs(ROLE_CODES.ADMIN)
+})
+
+afterEach(() => {
+  env.CLOUDFLARE_ANALYTICS_TOKEN = TOKEN
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe("getTraffic", () => {
+  it("reads the page views, visits, funnel events, top pages, sources and countries of this host from Analytics Engine", async () => {
+    const traffic = await executeQuery(trafficQuery())
+
+    expect(traffic).toMatchObject({
+      bucket: TIME_BUCKET.DAY,
+      countries: TEST_TRAFFIC.countries.map((row) => ({ ...row, id: row.country })),
+      pages: TEST_TRAFFIC.pages.map((row) => ({ ...row, id: row.page })),
+      sources: TEST_TRAFFIC.sources.map((row) => ({ ...row, id: `${row.source} ${row.campaign}` })),
+      status: ANALYTICS_STATUS.READY,
+      totals: TEST_TRAFFIC.totals,
+    })
+    expect(traffic).toHaveProperty("points.length", 30)
+    expect(traffic).toHaveProperty(["points", 29, "value"], TEST_TRAFFIC.totals.views)
+    expect(traffic).toHaveProperty(["points", 0, "value"], 0)
+  })
+
+  it("filters every query on this host and the first day of the period", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch")
+
+    await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+
+    const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
+    expect(bodies).toHaveLength(4)
+    for (const body of bodies) {
+      expect(body).toContain(
+        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / 1000)}) AND blob1 = '127.0.0.1:3000'`,
+      )
+    }
+  })
+
+  it("groups a 12-month period by month", async () => {
+    const traffic = await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_12_MONTHS }))
+
+    expect(traffic).toMatchObject({ bucket: TIME_BUCKET.MONTH, totals: TEST_TRAFFIC.totals })
+    expect(traffic).toHaveProperty(["points", 11, "value"], TEST_TRAFFIC.totals.views)
+  })
+
+  it("says the counts are not configured when the deployment has no Analytics Engine token", async () => {
+    env.CLOUDFLARE_ANALYTICS_TOKEN = ""
+
+    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNCONFIGURED })
+  })
+
+  it("says the counts are unavailable and logs the cause when Analytics Engine fails", async () => {
+    const log = vi.spyOn(console, "error").mockReturnValue()
+    failAnalyticsEngine()
+
+    await expect(executeQuery(trafficQuery())).resolves.toStrictEqual({ status: ANALYTICS_STATUS.UNAVAILABLE })
+    expect(log).toHaveBeenCalledWith("Analytics Engine query failed", new Error("The Analytics Engine SQL API answered 503"))
+  })
+
+  it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
+    signInAs(role)
+
+    await expect(executeQuery(trafficQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+  })
+})

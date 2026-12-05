@@ -1,3 +1,4 @@
+import { ANALYTICS_PAGES } from "./analytics.pages"
 import { AUTH_PAGES } from "./auth.pages"
 import { BILLING_PAGES } from "./billing.pages"
 import { CONTENT_PAGES } from "./content.pages"
@@ -18,6 +19,7 @@ export interface PageEntry {
 const ENTRIES: readonly PageEntry[] = [
   { path: "/" },
   { path: "/pl-PL" },
+  ...ANALYTICS_PAGES,
   ...AUTH_PAGES,
   ...BILLING_PAGES,
   ...CONTENT_PAGES,

@@ -1,3 +1,5 @@
+import { waitUntil } from "cloudflare:workers"
+
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
@@ -90,7 +92,19 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
   },
 ]
 
-const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [rewritePppOffer, markSession]
+const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
+  rewritePppOffer,
+  markSession,
+  (document, context) => {
+    waitUntil(
+      import("~/src/lib/page-view-counter").then(({ countPageView }) => {
+        countPageView(context)
+      }),
+    )
+
+    return document
+  },
+]
 
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 

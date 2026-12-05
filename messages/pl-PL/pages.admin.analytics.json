@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Analityka",
+    "description": "Odsłony i wizyty liczone bez plików cookie, lejek od rejestracji do płatności oraz to, jak kupujący zachowują i wykorzystują licencje."
+  },
+  "title": "Analityka",
+  "description": "Worker liczy strony bez plików cookie i bez identyfikatorów, więc to liczby stron i wizyt, a nie osób. Utrzymanie i odpływ klientów wynikają z zamówień, licencji i subskrypcji zapisanych w bazie danych.",
+  "range": {
+    "label": "Okres",
+    "7d": "7 dni",
+    "30d": "30 dni"
+  },
+  "traffic": {
+    "title": "Ruch",
+    "description": "Odsłony to strony wczytane z serwera: otwarte z innej witryny, po wpisaniu adresu, odświeżone lub otwarte w nowej karcie. Strony otwarte linkiem wewnątrz witryny nie są liczone. Wizyta to strona otwarta z innej witryny lub po wpisaniu adresu. Liczby pochodzą z Cloudflare Workers Analytics Engine, który przechowuje je przez trzy miesiące.",
+    "views": "Odsłony",
+    "visits": "Wizyty",
+    "series": "Odsłony",
+    "empty": "W tym okresie nie wyświetlono żadnej strony.",
+    "unconfigured": "Liczba odsłon nie jest pokazywana, bo dla tego wdrożenia nie ustawiono CLOUDFLARE_ANALYTICS_TOKEN.",
+    "unavailable": "Nie udało się pobrać liczby odsłon z Cloudflare. Spróbuj ponownie za minutę.",
+    "setUp": "Jak to skonfigurować"
+  },
+  "pages": {
+    "title": "Najczęściej odwiedzane strony",
+    "description": "Strony wyświetlane najczęściej w tym okresie.",
+    "page": "Strona",
+    "views": "Odsłony",
+    "empty": "W tym okresie nie wyświetlono żadnej strony."
+  },
+  "sources": {
+    "title": "Źródła",
+    "description": "Skąd przyszły wizyty: tag kampanii w linku, a gdy go brak, witryna, która tu prowadzi.",
+    "source": "Źródło",
+    "campaign": "Kampania",
+    "visits": "Wizyty",
+    "direct": "Bezpośrednio",
+    "noCampaign": "Brak",
+    "empty": "W tym okresie nie zliczono żadnej wizyty."
+  },
+  "countries": {
+    "title": "Kraje",
+    "description": "Kraj, z którego przyszła wizyta, ustalony przez Cloudflare na podstawie żądania.",
+    "country": "Kraj",
+    "visits": "Wizyty",
+    "unknown": "Nieznany",
+    "empty": "W tym okresie nie zliczono żadnej wizyty."
+  },
+  "funnel": {
+    "title": "Lejek od rejestracji do płatności",
+    "description": "Ile razy w tym okresie osiągnięto każdy krok. Każdy krok to suma z całego okresu, a nie te same osoby śledzone od kroku do kroku.",
+    "steps": {
+      "visits": "Wizyty",
+      "signUps": "Rejestracja otwarta z wybranym pakietem",
+      "accounts": "Utworzone konta",
+      "verified": "Potwierdzone adresy e-mail",
+      "checkouts": "Rozpoczęte płatności",
+      "orders": "Opłacone zamówienia",
+      "activated": "Aktywowane licencje",
+      "generated": "Wygenerowane projekty"
+    },
+    "ofPrevious": "{rate} poprzedniego kroku",
+    "notCounted": "Niezliczane"
+  },
+  "retention": {
+    "title": "Utrzymanie kupujących",
+    "description": "Licencje kupione w każdym miesiącu oraz to, ile z nich aktywowano, użyto do wygenerowania projektu i ile jest nadal aktywnych. Powrotów odwiedzających nie mierzymy, bo wymagałoby to śledzenia.",
+    "month": "Miesiąc",
+    "buyers": "Kupione licencje",
+    "activated": "Aktywowane",
+    "generated": "Wygenerowano projekt",
+    "active": "Nadal aktywne"
+  },
+  "churn": {
+    "title": "Odpływ",
+    "description": "Subskrypcje, które zakończyły się w tym okresie, i zamówienia, za które zwrócono pieniądze.",
+    "subscriptions": "Odpływ subskrypcji",
+    "subscriptionsDetail": "Zakończyło się {churned, number} z {active, plural, one {# subskrypcji aktywnej} few {# subskrypcji aktywnych} many {# subskrypcji aktywnych} other {# subskrypcji aktywnej}} na początku okresu",
+    "cancelling": "Zaplanowane anulowanie",
+    "cancellingDetail": "Aktywne subskrypcje, które zakończą się wraz z bieżącym okresem",
+    "refunds": "Odsetek zwrotów",
+    "refundsDetail": "Zwrot pieniędzy objął {refunded, number} z {orders, plural, one {# zamówienia} few {# zamówień} many {# zamówień} other {# zamówienia}} złożonych w tym okresie",
+    "noBase": "Brak danych do porównania"
+  }
+}

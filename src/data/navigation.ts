@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ChartLine,
   CreditCard,
   Globe,
   GraduationCap,
@@ -30,7 +31,10 @@ import { ROUTES } from "~/src/routes"
 
 export const ADMIN_NAVIGATION: readonly AdminNavigationGroup[] = [
   {
-    items: [{ icon: Home, label: "navigation.auth.admin.dashboard", to: ROUTES.ADMIN.INDEX }],
+    items: [
+      { icon: Home, label: "navigation.auth.admin.dashboard", to: ROUTES.ADMIN.INDEX },
+      { icon: ChartLine, label: "navigation.analytics.admin.analytics", to: ROUTES.ADMIN.ANALYTICS },
+    ],
     key: ADMIN_NAVIGATION_GROUP.OVERVIEW,
   },
   {

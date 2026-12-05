@@ -1,13 +1,78 @@
 ---
 title: "Analytics"
-description: "No page analytics are collected; the admin dashboard reports revenue and sign-ups from D1, and Workers observability keeps the logs."
-metaTitle: "Analytics without trackers: revenue, sign-ups"
+description: "Page views and visits counted by the Worker without cookies, the sign-up and checkout funnel, and buyer retention and churn from D1, on one admin screen."
+metaTitle: "Analytics without cookies or trackers"
 ---
 
 ## In the admin
 
-There is no analytics screen. The [admin dashboard](/docs/features/admin-dashboard) reports what D1 holds: revenue from the copies of Polar's orders, new accounts, course progress and newsletter subscribers. Page views, visitors, retention and churn need an analytics source that the app does not have, so no screen shows them.
+`/admin/analytics`, under **Analytics** in the admin menu, shows the last 7 or 30 days, chosen at the top of the page and kept in the address as `?range=7d`:
 
-## What is collected
+- **Traffic**: the page views and visits of the period, and the page views per day.
+- **Top pages**, **Sources** and **Countries**: the ten pages viewed most often, where visits came from, by campaign tag or else by the site that linked here, and the country of each visit.
+- **Sign-up and checkout funnel**: how many times each step was reached in the period, from visits to generated projects, with each step's share of the step before.
+- **Buyer retention**: the licences bought in each of the last 12 months, and how many of them were activated, used to generate a project and are still active.
+- **Churn**: the share of subscriptions active at the start of the period that ended, the active subscriptions set to cancel, and the share of the period's orders that were refunded.
 
-No analytics script is installed, and no events are stored. The only third-party script is Affonso's referral pixel, which loads only on a visit whose URL carries a referral parameter and only when `AFFONSO_PROGRAM_ID` is set and `AFFILIATE_PROGRAM` says the programme is open ([Affiliate programme](/docs/features/affiliates)). `wrangler.jsonc` enables Workers `observability`, so Worker logs, including the `console.error` output of failed server functions, appear in the Cloudflare dashboard.
+Every section loads on its own and shows its skeleton until its data arrives. The server functions run `authorized({ order: ["read"] })`, so only an administrator reads them.
+
+## What is counted
+
+Nothing is stored in the browser and no script is added to the pages. Two kinds of events reach Cloudflare Workers Analytics Engine, in the `saasyland_page_views` dataset:
+
+- **A page loaded from the Worker.** `run_worker_first` in `wrangler.jsonc` sends every HTML request to the Worker, prerendered pages included, and `countPageView` in `src/lib/page-view-counter.ts`, which an entry of `DOCUMENT_REWRITES` in `src/server.ts` loads with `waitUntil` once the page is on its way, counts each HTML page it returns to a browser navigation: a `GET` with `Sec-Fetch-Mode: navigate` and `Sec-Fetch-Dest: document`, without a prefetch header, from a browser whose user agent does not call itself a crawler or Lighthouse. These are the pages opened from another site or loaded directly: the first page of a visit, a reload or a page opened in a new tab. A link inside the site renders the next page in the browser without asking the Worker for it, so pages reached that way are not counted and the browser sends nothing about them. The admin console and the workspace are not counted.
+- **A started checkout.** `createCheckout` in `src/modules/order/order.checkout.ts` counts every checkout it starts at Polar, with the tier of the product.
+
+Each event records these fields and nothing else:
+
+| Field         | Value                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| host          | The host of the site, so preview and production share the dataset and each reads its own                                |
+| path          | The page's path without its locale prefix or query string                                                               |
+| locale        | The locale of the page                                                                                                  |
+| entrance      | Whether the page was opened from another site or typed in                                                               |
+| referrer      | For an entrance, the host name of the site that linked here                                                             |
+| campaign tags | For an entrance, `utm_source`, `utm_medium` and `utm_campaign`, cut to 64 letters, digits, dots, dashes and underscores |
+| country       | The two-letter country in Cloudflare's `cf-ipcountry` header                                                            |
+| tier          | The tier a pricing link or a checkout chose                                                                             |
+
+No IP address, user agent, cookie or identifier is recorded, so no two events can be linked to each other or to a person. The user agent is read only to leave crawlers out. Analytics Engine keeps the events for three months, then deletes them.
+
+## Visits, not visitors
+
+Counting unique visitors needs something that recognises a browser again: a cookie, or a hash of the IP address and the user agent. The site uses neither, so it counts visits: a page opened from another site or with a typed-in address, the definition Cloudflare Web Analytics uses for its own visits. A visitor who comes back the next day counts as a second visit.
+
+## The funnel
+
+The funnel lists totals for the period, not the same people followed from step to step:
+
+1. **Visits**, from Analytics Engine.
+2. **Sign-up opened with a tier**: views of the sign-up page whose `redirect` carries the tier a pricing link chose, from Analytics Engine.
+3. **Accounts created**, from the `user` table.
+4. **Email addresses verified**, from the same accounts.
+5. **Checkouts started**, from Analytics Engine.
+6. **Orders paid**, from the D1 copies of Polar's orders.
+7. **Licences activated**, from each licence's first activation.
+8. **Projects generated**, from each licence's first template download.
+
+`getSalesFunnel` in `src/modules/order/use-cases/get-sales-funnel.ts` reads the database steps, and `getTraffic` in `src/lib/analytics.ts` the Analytics Engine ones.
+
+## Retention and churn
+
+Both come from the database, without tracking. `getBuyerRetention` groups the licences by the month they were bought, and `getChurn` reads the subscriptions and orders of the period. Return visits by an account are not measured, because that would need tracking.
+
+## Setting it up
+
+1. `wrangler.jsonc` binds the dataset as `ANALYTICS` in every environment. Analytics Engine creates `saasyland_page_views` on the first write, so there is nothing to provision. In `development` and `test` the binding is local, and Wrangler drops the writes.
+2. In the Cloudflare dashboard, create an API token with the **Account Analytics Read** permission for the account.
+3. Add it to the Worker as `CLOUDFLARE_ANALYTICS_TOKEN`, for example with `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --env production`. Deploys keep secrets they do not upload, so it stays across deploys. The SQL API also needs `CLOUDFLARE_ACCOUNT_ID`, the secret Drizzle Kit already uses.
+
+Until the token is set, the traffic sections say so and link here, and the funnel marks the steps it cannot count; retention and churn still show. The `test` environment requires both secrets, and `.env.test` holds dummy values that the provider double in `src/platform/testing/mocks/analytics-engine.ts` checks, so no test reaches Cloudflare.
+
+`wrangler.jsonc` also enables Workers `observability`, so Worker logs, including the `console.error` output of failed server functions and of a failed Analytics Engine query, appear in the Cloudflare dashboard.
+
+## Related pages
+
+- [Admin dashboard](/docs/features/admin-dashboard)
+- [Environment](/docs/reference/environment)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "アナリティクス",
+    "description": "Cookie を使わずに数えたページビューと訪問、登録から決済までのファネル、購入者がライセンスを保持し利用している状況を確認できます。"
+  },
+  "title": "アナリティクス",
+  "description": "Worker が Cookie も識別子も使わずにページを数えるため、ここにあるのは人数ではなくページと訪問の数です。リテンションとチャーンはデータベースの注文、ライセンス、サブスクリプションから集計します。",
+  "range": {
+    "label": "期間",
+    "7d": "7日間",
+    "30d": "30日間"
+  },
+  "traffic": {
+    "title": "トラフィック",
+    "description": "ページビューは、サーバーから読み込まれたページの数です。他のサイトから開いたページ、アドレスを入力して開いたページ、再読み込みしたページ、新しいタブで開いたページが含まれ、サイト内のリンクで移動したページは含まれません。訪問とは、他のサイトから、またはアドレスを入力して開かれたページです。数値は Cloudflare Workers Analytics Engine から取得し、3か月間保存されます。",
+    "views": "ページビュー",
+    "visits": "訪問",
+    "series": "ページビュー",
+    "empty": "この期間に表示されたページはありません。",
+    "unconfigured": "このデプロイには CLOUDFLARE_ANALYTICS_TOKEN が設定されていないため、ページ数は表示されません。",
+    "unavailable": "Cloudflare からページ数を読み込めませんでした。1分後にもう一度お試しください。",
+    "setUp": "設定方法"
+  },
+  "pages": {
+    "title": "よく見られたページ",
+    "description": "この期間に最も多く表示されたページです。",
+    "page": "ページ",
+    "views": "ページビュー",
+    "empty": "この期間に表示されたページはありません。"
+  },
+  "sources": {
+    "title": "参照元",
+    "description": "訪問の参照元です。リンクのキャンペーンタグ、なければリンク元のサイトを示します。",
+    "source": "参照元",
+    "campaign": "キャンペーン",
+    "visits": "訪問",
+    "direct": "直接",
+    "noCampaign": "なし",
+    "empty": "この期間に数えられた訪問はありません。"
+  },
+  "countries": {
+    "title": "国",
+    "description": "Cloudflare がリクエストから判定した、各訪問の国です。",
+    "country": "国",
+    "visits": "訪問",
+    "unknown": "不明",
+    "empty": "この期間に数えられた訪問はありません。"
+  },
+  "funnel": {
+    "title": "登録から決済までのファネル",
+    "description": "この期間に各ステップに到達した回数です。各ステップは期間内の合計で、同じ人をステップごとに追跡したものではありません。",
+    "steps": {
+      "visits": "訪問",
+      "signUps": "プランを選んで開かれた登録ページ",
+      "accounts": "作成されたアカウント",
+      "verified": "確認されたメールアドレス",
+      "checkouts": "開始された決済",
+      "orders": "支払い済みの注文",
+      "activated": "有効化されたライセンス",
+      "generated": "生成されたプロジェクト"
+    },
+    "ofPrevious": "前のステップの {rate}",
+    "notCounted": "集計対象外"
+  },
+  "retention": {
+    "title": "購入者のリテンション",
+    "description": "月ごとに購入されたライセンスと、そのうち有効化されたもの、プロジェクトの生成に使われたもの、現在も有効なものの数です。再訪問はトラッキングが必要になるため計測していません。",
+    "month": "月",
+    "buyers": "購入されたライセンス",
+    "activated": "有効化済み",
+    "generated": "プロジェクトを生成",
+    "active": "現在も有効"
+  },
+  "churn": {
+    "title": "チャーン",
+    "description": "この期間に終了したサブスクリプションと、返金された注文です。",
+    "subscriptions": "サブスクリプションのチャーン",
+    "subscriptionsDetail": "期間の開始時に有効だった {active, plural, other {#件のサブスクリプション}}のうち {churned, number}件が終了",
+    "cancelling": "解約予定",
+    "cancellingDetail": "現在の期間の終了とともに終わる有効なサブスクリプション",
+    "refunds": "返金率",
+    "refundsDetail": "この期間の {orders, plural, other {#件の注文}}のうち {refunded, number}件を返金",
+    "noBase": "基準となるデータなし"
+  }
+}

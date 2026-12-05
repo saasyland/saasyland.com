@@ -18,6 +18,13 @@
   "env": {
     "development": {
       "name": "saasyland-development",
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS",
+          "dataset": "saasyland_page_views",
+          "remote": false,
+        },
+      ],
       "d1_databases": [
         {
           "binding": "DB",
@@ -80,6 +87,12 @@
           "custom_domain": true,
         },
       ],
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS",
+          "dataset": "saasyland_page_views",
+        },
+      ],
       "d1_databases": [
         {
           "binding": "DB",
@@ -137,6 +150,13 @@
     "test": {
       "name": "saasyland-test",
       "main": "./src/platform/testing/worker.ts",
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS",
+          "dataset": "saasyland_page_views",
+          "remote": false,
+        },
+      ],
       "d1_databases": [
         {
           "binding": "DB",
@@ -155,6 +175,9 @@
       ],
       "secrets": {
         "required": [
+          "CLOUDFLARE_ACCOUNT_ID",
+          "CLOUDFLARE_ANALYTICS_TOKEN",
+
           "AUTH_SECRET",
           "AUTH_GITHUB_CLIENT_ID",
           "AUTH_GITHUB_CLIENT_SECRET",
@@ -200,6 +223,12 @@
         {
           "pattern": "saasyland.com",
           "custom_domain": true,
+        },
+      ],
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS",
+          "dataset": "saasyland_page_views",
         },
       ],
       "d1_databases": [

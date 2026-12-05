@@ -30,6 +30,7 @@ import dashboardCoursesMessages from "~/messages/en-US/dashboard.courses.json"
 import dashboardNewsletterMessages from "~/messages/en-US/dashboard.newsletter.json"
 import dashboardPaymentsMessages from "~/messages/en-US/dashboard.payments.json"
 import dashboardProductsMessages from "~/messages/en-US/dashboard.products.json"
+import navigationAnalyticsMessages from "~/messages/en-US/navigation.analytics.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json"
 import navigationNewsletterMessages from "~/messages/en-US/navigation.newsletter.json"
@@ -55,6 +56,7 @@ const EDITOR_PAGES = [
 ]
 
 const STAFF_ONLY_PAGES = [
+  navigationAnalyticsMessages.admin.analytics,
   navigationProductsMessages.admin.products,
   navigationPaymentsMessages.admin.orders,
   navigationAuthMessages.admin.userManagement,

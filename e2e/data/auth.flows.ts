@@ -669,7 +669,7 @@ export const AUTH_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "admin-dashboard.spec.ts", title: "the admin menu and the command palette list only working screens" },
-      { spec: "admin-dashboard.spec.ts", title: "/admin/analytics is gone and answers 404 to an admin" },
+      { spec: "admin-dashboard.spec.ts", title: "/admin/landing-page is gone and answers 404 to an admin" },
     ],
   },
   {

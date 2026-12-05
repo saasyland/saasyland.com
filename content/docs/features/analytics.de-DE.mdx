@@ -1,13 +1,78 @@
 ---
 title: "Analytik"
-description: "Es werden keine Seitenanalysen erfasst; das Admin-Dashboard zeigt Umsatz und Registrierungen aus D1, und Workers Observability bewahrt die Logs auf."
-metaTitle: "Analytik ohne Tracker: Umsatz, Registrierungen"
+description: "Seitenaufrufe und Besuche, die der Worker ohne Cookies zählt, der Trichter bis zum Checkout sowie Käuferbindung und Abwanderung aus D1 in einer Ansicht."
+metaTitle: "Analytik ohne Cookies: Seitenaufrufe, Trichter"
 ---
 
 ## Im Adminbereich
 
-Es gibt keine Analytik-Ansicht. Das [Admin-Dashboard](/docs/features/admin-dashboard) zeigt, was D1 enthält: den Umsatz aus den Kopien der Bestellungen von Polar, neue Konten, den Kursfortschritt und die Newsletter-Abonnenten. Seitenaufrufe, Besucher, Kundenbindung und Abwanderung brauchen eine Analytik-Quelle, die die App nicht hat, daher zeigt keine Ansicht sie.
+`/admin/analytics`, im Menü des Adminbereichs unter **Analytics**, zeigt die letzten 7 oder 30 Tage. Den Zeitraum wählst du oben auf der Seite, und die Adresse behält ihn als `?range=7d`:
 
-## Was erfasst wird
+- **Zugriffe**: die Seitenaufrufe und Besuche im Zeitraum und die Seitenaufrufe pro Tag.
+- **Meistbesuchte Seiten**, **Quellen** und **Länder**: die zehn am häufigsten aufgerufenen Seiten, woher die Besuche kamen, nach Kampagnen-Tag oder sonst nach der Website, die hierher verlinkt hat, und das Land jedes Besuchs.
+- **Trichter von der Registrierung bis zum Checkout**: wie oft jeder Schritt im Zeitraum erreicht wurde, von den Besuchen bis zu den generierten Projekten, jeweils mit dem Anteil am vorherigen Schritt.
+- **Käuferbindung**: die Lizenzen, die in jedem der letzten 12 Monate gekauft wurden, und wie viele davon aktiviert wurden, ein Projekt generiert haben und noch aktiv sind.
+- **Abwanderung**: der Anteil der zu Beginn des Zeitraums aktiven Abonnements, die geendet haben, die aktiven Abonnements mit vorgemerkter Kündigung und der Anteil der Bestellungen aus dem Zeitraum, die erstattet wurden.
 
-Es ist kein Analytics-Skript installiert, und es werden keine Ereignisse gespeichert. Das einzige Drittanbieter-Skript ist das Empfehlungspixel von Affonso, das nur bei einem Besuch lädt, dessen URL einen Empfehlungsparameter enthält, und nur, wenn `AFFONSO_PROGRAM_ID` gesetzt ist und `AFFILIATE_PROGRAM` das Programm als offen ausweist ([Partnerprogramm](/docs/features/affiliates)). `wrangler.jsonc` aktiviert Workers `observability`, sodass Worker-Logs, einschließlich der `console.error`-Ausgabe fehlgeschlagener Serverfunktionen, im Cloudflare-Dashboard erscheinen.
+Jeder Abschnitt lädt für sich und zeigt sein Skeleton, bis seine Daten da sind. Die Serverfunktionen laufen mit `authorized({ order: ["read"] })`, sodass nur ein Administrator sie lesen kann.
+
+## Was gezählt wird [#what-is-counted]
+
+Im Browser wird nichts gespeichert, und die Seiten laden kein zusätzliches Skript. Zwei Arten von Ereignissen landen in Cloudflare Workers Analytics Engine, im Dataset `saasyland_page_views`:
+
+- **Eine vom Worker geladene Seite.** `run_worker_first` in `wrangler.jsonc` schickt jede HTML-Anfrage an den Worker, auch die nach vorgerenderten Seiten, und `countPageView` in `src/lib/page-view-counter.ts`, das ein Eintrag von `DOCUMENT_REWRITES` in `src/server.ts` per `waitUntil` lädt, sobald die Seite unterwegs ist, zählt jede HTML-Seite, die der Worker auf eine Browsernavigation hin zurückgibt: ein `GET` mit `Sec-Fetch-Mode: navigate` und `Sec-Fetch-Dest: document`, ohne Prefetch-Header, von einem Browser, dessen User-Agent sich weder als Crawler noch als Lighthouse ausgibt. Das sind die Seiten, die von einer anderen Website aus geöffnet oder direkt geladen werden: die erste Seite eines Besuchs, ein Neuladen oder eine Seite in einem neuen Tab. Ein Link innerhalb der Website rendert die nächste Seite im Browser, ohne sie beim Worker anzufragen; so aufgerufene Seiten werden nicht gezählt, und der Browser sendet über sie nichts. Adminbereich und Kundenbereich werden nicht gezählt.
+- **Ein gestarteter Checkout.** `createCheckout` in `src/modules/order/order.checkout.ts` zählt jeden Checkout, den es bei Polar startet, mit dem Paket des Produkts.
+
+Jedes Ereignis speichert diese Felder und sonst nichts:
+
+| Feld     | Wert                                                                                                                                                             |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host     | Der Host der Website, sodass Preview und Produktion dasselbe Dataset nutzen und jede Umgebung nur ihre eigenen Ereignisse liest                                  |
+| Pfad     | Der Pfad der Seite ohne Locale-Präfix und ohne Query-String                                                                                                      |
+| Locale   | Die Locale der Seite                                                                                                                                             |
+| Einstieg | Ob die Seite von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde                                                                      |
+| Referrer | Bei einem Einstieg der Hostname der Website, die hierher verlinkt hat                                                                                            |
+| Kampagne | Bei einem Einstieg `utm_source`, `utm_medium` und `utm_campaign`, beschränkt auf Buchstaben, Ziffern, Punkte, Binde- und Unterstriche und gekürzt auf 64 Zeichen |
+| Land     | Der Ländercode aus zwei Buchstaben im Header `cf-ipcountry` von Cloudflare                                                                                       |
+| Paket    | Das Paket, das ein Preislink oder ein Checkout gewählt hat                                                                                                       |
+
+Weder IP-Adresse noch User-Agent, Cookie oder Kennung werden gespeichert, daher lassen sich keine zwei Ereignisse miteinander oder mit einer Person verknüpfen. Den User-Agent liest der Worker nur, um Crawler auszuschließen. Analytics Engine bewahrt die Ereignisse drei Monate lang auf und löscht sie dann.
+
+## Besuche, nicht Besucher
+
+Um eindeutige Besucher zu zählen, braucht man etwas, das einen Browser wiedererkennt: ein Cookie oder einen Hash aus IP-Adresse und User-Agent. Die Website nutzt keins von beidem und zählt deshalb Besuche: Seiten, die von einer anderen Website aus oder über eine eingetippte Adresse geöffnet wurden. Genauso definiert Cloudflare Web Analytics seine eigenen Besuche. Wer am nächsten Tag wiederkommt, zählt als zweiter Besuch.
+
+## Der Trichter
+
+Der Trichter zeigt Summen für den Zeitraum und verfolgt nicht dieselben Personen von Schritt zu Schritt:
+
+1. **Besuche**, aus Analytics Engine.
+2. **Registrierung mit gewähltem Paket geöffnet**: Aufrufe der Registrierungsseite, deren `redirect` das von einem Preislink gewählte Paket trägt, aus Analytics Engine.
+3. **Konten erstellt**, aus der Tabelle `user`.
+4. **E-Mail-Adressen bestätigt**, aus denselben Konten.
+5. **Checkouts gestartet**, aus Analytics Engine.
+6. **Bestellungen bezahlt**, aus den D1-Kopien der Bestellungen von Polar.
+7. **Lizenzen aktiviert**, aus der ersten Aktivierung jeder Lizenz.
+8. **Projekte generiert**, aus dem ersten Vorlagen-Download jeder Lizenz.
+
+`getSalesFunnel` in `src/modules/order/use-cases/get-sales-funnel.ts` liest die Schritte aus der Datenbank, `getTraffic` in `src/lib/analytics.ts` die aus Analytics Engine.
+
+## Bindung und Abwanderung
+
+Beide stammen aus der Datenbank, ohne Tracking. `getBuyerRetention` gruppiert die Lizenzen nach dem Monat, in dem sie gekauft wurden, und `getChurn` liest die Abonnements und Bestellungen des Zeitraums. Wiederkehrende Besuche eines Kontos werden nicht gemessen, weil das Tracking erfordern würde.
+
+## Einrichtung [#setting-it-up]
+
+1. `wrangler.jsonc` bindet das Dataset in jeder Umgebung als `ANALYTICS`. Analytics Engine legt `saasyland_page_views` beim ersten Schreiben an, es muss also nichts vorab angelegt werden. In `development` und `test` ist das Binding lokal, und Wrangler verwirft die Schreibvorgänge.
+2. Erstelle im Cloudflare-Dashboard ein API-Token mit der Berechtigung **Account Analytics Read** für das Konto.
+3. Hinterlege es im Worker als `CLOUDFLARE_ANALYTICS_TOKEN`, zum Beispiel mit `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --env production`. Ein Deployment behält Secrets, die es nicht hochlädt, daher bleibt das Token über alle Deployments hinweg erhalten. Die SQL-API braucht außerdem `CLOUDFLARE_ACCOUNT_ID`, das Secret, das Drizzle Kit bereits verwendet.
+
+Solange das Token fehlt, weisen die Abschnitte mit den Zugriffszahlen darauf hin und verlinken hierher, und der Trichter markiert die Schritte, die er nicht zählen kann; Bindung und Abwanderung erscheinen trotzdem. Die Umgebung `test` verlangt beide Secrets, und `.env.test` enthält Dummy-Werte, die das Test-Double des Anbieters in `src/platform/testing/mocks/analytics-engine.ts` prüft, sodass kein Test Cloudflare erreicht.
+
+`wrangler.jsonc` aktiviert außerdem Workers `observability`, sodass Worker-Logs, einschließlich der `console.error`-Ausgabe fehlgeschlagener Serverfunktionen und einer fehlgeschlagenen Abfrage an Analytics Engine, im Cloudflare-Dashboard erscheinen.
+
+## Verwandte Seiten
+
+- [Admin-Dashboard](/docs/features/admin-dashboard)
+- [Umgebung und Bindings](/docs/reference/environment)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

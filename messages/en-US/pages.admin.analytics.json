@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Analytics",
+    "description": "Page views and visits counted without cookies, the sign-up and checkout funnel, and how buyers keep and use their licences."
+  },
+  "title": "Analytics",
+  "description": "Pages are counted by the Worker without cookies or identifiers, so these are counts of pages and visits, not of people. Retention and churn come from the orders, licences and subscriptions in the database.",
+  "range": {
+    "label": "Period",
+    "7d": "7 days",
+    "30d": "30 days"
+  },
+  "traffic": {
+    "title": "Traffic",
+    "description": "Page views count the pages loaded from the server: opened from another site, typed in, reloaded or opened in a new tab. Pages reached through a link inside the site are not counted. A visit is a page opened from another site or typed in. Counts come from Cloudflare Workers Analytics Engine, which keeps them for three months.",
+    "views": "Page views",
+    "visits": "Visits",
+    "series": "Page views",
+    "empty": "No page was viewed in this period.",
+    "unconfigured": "Page counts are not shown because CLOUDFLARE_ANALYTICS_TOKEN is not set for this deployment.",
+    "unavailable": "The page counts could not be loaded from Cloudflare. Try again in a minute.",
+    "setUp": "How to set it up"
+  },
+  "pages": {
+    "title": "Top pages",
+    "description": "The pages viewed most often in this period.",
+    "page": "Page",
+    "views": "Page views",
+    "empty": "No page was viewed in this period."
+  },
+  "sources": {
+    "title": "Sources",
+    "description": "Where visits came from: the campaign tag of the link, or else the site that linked here.",
+    "source": "Source",
+    "campaign": "Campaign",
+    "visits": "Visits",
+    "direct": "Direct",
+    "noCampaign": "None",
+    "empty": "No visit was counted in this period."
+  },
+  "countries": {
+    "title": "Countries",
+    "description": "The country each visit came from, as Cloudflare derives it from the request.",
+    "country": "Country",
+    "visits": "Visits",
+    "unknown": "Unknown",
+    "empty": "No visit was counted in this period."
+  },
+  "funnel": {
+    "title": "Sign-up and checkout funnel",
+    "description": "How many times each step was reached in this period. Every step is a total for the period, not the same people followed from one step to the next.",
+    "steps": {
+      "visits": "Visits",
+      "signUps": "Sign-up opened with a tier",
+      "accounts": "Accounts created",
+      "verified": "Email addresses verified",
+      "checkouts": "Checkouts started",
+      "orders": "Orders paid",
+      "activated": "Licences activated",
+      "generated": "Projects generated"
+    },
+    "ofPrevious": "{rate} of the step before",
+    "notCounted": "Not counted"
+  },
+  "retention": {
+    "title": "Buyer retention",
+    "description": "Licences bought each month, and how many of them were activated, used to generate a project and are still active. Return visits are not measured, because that would need tracking.",
+    "month": "Month",
+    "buyers": "Licences bought",
+    "activated": "Activated",
+    "generated": "Generated a project",
+    "active": "Still active"
+  },
+  "churn": {
+    "title": "Churn",
+    "description": "Subscriptions that ended and orders that were refunded in this period.",
+    "subscriptions": "Subscription churn",
+    "subscriptionsDetail": "{churned, number} of {active, plural, one {# subscription} other {# subscriptions}} active at the start ended",
+    "cancelling": "Set to cancel",
+    "cancellingDetail": "Active subscriptions that end with their current period",
+    "refunds": "Refund rate",
+    "refundsDetail": "{refunded, number} of {orders, plural, one {# order} other {# orders}} placed in this period were refunded",
+    "noBase": "No base yet"
+  }
+}

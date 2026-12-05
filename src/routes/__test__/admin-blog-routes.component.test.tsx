@@ -13,6 +13,7 @@ import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/tab
 import { Route as BlogRoute } from "~/src/routes/admin.blog.index"
 
 import { type BlogPostRow, blogPostsQuery } from "~/src/lib/blog-posts"
+import * as download from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -24,6 +25,8 @@ import labels from "~/messages/en-US/pages.admin.blog.json"
 import { routeTree } from "~/src/routeTree.gen"
 
 const { headers } = labels.table
+
+const BYTE_ORDER_MARK = "\uFEFF"
 
 const PRICING: BlogPostRow = {
   date: new Date("2026-11-02"),
@@ -151,6 +154,24 @@ describe("admin blog", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(labels.actions.copyFailed)
     })
+  })
+})
+
+describe("admin blog export", () => {
+  it("exports the posts with their title, languages and dates as the table names them", async () => {
+    vi.spyOn(download, "downloadFile").mockImplementation(() => {})
+    renderBlog()
+
+    await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
+
+    await waitFor(() => {
+      expect(download.downloadFile).toHaveBeenCalledOnce()
+    })
+    expect(vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.split("\r\n").slice(0, 3)).toStrictEqual([
+      `${BYTE_ORDER_MARK}${[headers.post, headers.languages, headers.published, headers.updated].join(",")}`,
+      ["Pricing", "en-US de-DE pl-PL", PRICING.date.toISOString(), "2026-11-20T00:00:00.000Z"].join(","),
+      ["Launch notes", "en-US", LAUNCH.date.toISOString(), ""].join(","),
+    ])
   })
 })
 

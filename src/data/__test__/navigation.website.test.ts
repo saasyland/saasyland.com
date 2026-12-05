@@ -87,7 +87,16 @@ describe("the website's navigation", () => {
     expect(FOOTER_NAVIGATION.map(({ key, links }) => [key, links.map(({ to }) => to)])).toStrictEqual([
       [
         FOOTER_COLUMN.PRODUCT,
-        [ROUTES.FEATURES, ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX, ROUTES.DOCS.PROJECT.ABOUT, ROUTES.AFFILIATES, ROUTES.AUTH.SIGN_IN],
+        [
+          ROUTES.FEATURES,
+          ROUTES.TANSTACK_START,
+          ROUTES.OPEN_SOURCE,
+          ROUTES.DOCS.INDEX,
+          ROUTES.BLOG.INDEX,
+          ROUTES.DOCS.PROJECT.ABOUT,
+          ROUTES.AFFILIATES,
+          ROUTES.AUTH.SIGN_IN,
+        ],
       ],
       [FOOTER_COLUMN.LEGAL, [ROUTES.PRIVACY, ROUTES.TERMS, ROUTES.REFUNDS, ROUTES.WITHDRAWAL, ROUTES.LICENCE]],
     ])

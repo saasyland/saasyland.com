@@ -1,0 +1,131 @@
+{
+  "metadata": {
+    "title": "オープンソースのSaaSスターターキット（MIT）",
+    "description": "saasyland.comは、ソースをMITで公開している実働中のSaaSです。認証、Polarの課金、管理画面、ドキュメント、ブログ、{languages, number}言語対応、カバレッジ{coverageThreshold, number}%を備えています。"
+  },
+  "breadcrumb": "オープンソース",
+  "title": "サイト全体がオープンソース。",
+  "lead": "saasyland.comは実際に稼働しているSaaSで、そのソースはMITライセンスでGitHubに公開されています。ログイン、課金、管理画面、ドキュメント、ブログ、{languages, number}言語への対応に加え、カバレッジを{coverageThreshold, number}%に保つテストまで含まれます。クローンして動かし、その上に構築できます。",
+  "ctaPrimary": "リポジトリを開く",
+  "ctaSecondary": "CLIで加わるもの",
+  "command": {
+    "label": "リポジトリをクローン",
+    "copy": "コマンドをコピー",
+    "copied": "コピーしました",
+    "note": "続いて、<docs>「はじめに」ガイド</docs>に沿ってインストールから初回起動まで進めてください。"
+  },
+  "includes": {
+    "title": "MITのコードに含まれるもの。",
+    "lead": "以下はすべて現在saasyland.comで動いているもので、数値はすべてサイトのビルド時にリポジトリから計測しています。",
+    "items": {
+      "auth": {
+        "label": "認証。",
+        "body": "Better Authによるメールとパスワード、GitHubとGoogle、メールアドレス確認、パスワード再設定、二段階認証、招待、代理ログイン。アカウント停止、ロール変更、アカウント削除は監査ログに記録します。"
+      },
+      "billing": {
+        "label": "課金。",
+        "body": "Polarの決済、カスタマーポータル、署名付きWebhook。地域別価格、割引コード、管理画面から作成・アーカイブできる製品にも対応します。"
+      },
+      "license": {
+        "label": "ライセンスキー。",
+        "body": "購入時に発行され、有料CLIが呼び出すHTTP APIを通じて端末ごとに有効化されるキー。"
+      },
+      "admin": {
+        "label": "管理画面。",
+        "body": "{adminSections, number}のセクション：{sections}。各スタッフが開けるページはロールで決まります。"
+      },
+      "courses": {
+        "label": "コースとニュースレター。",
+        "body": "無料、ログイン限定、有料の動画レッスンと進捗管理を備えたコースと、管理画面から各号を配信するダブルオプトインのニュースレター。"
+      },
+      "content": {
+        "label": "ドキュメントとブログ。",
+        "body": "FumadocsのドキュメントサイトとRSSフィード付きのMDXブログ。どちらもサイトのすべての言語に翻訳されています。"
+      },
+      "i18n": {
+        "label": "多言語対応。",
+        "body": "{languages, number}言語、{timezones, number}のタイムゾーン、{currencies, number}の通貨、{countries, number}か国に対応し、翻訳が欠けるとCIのチェックが失敗します。"
+      },
+      "tests": {
+        "label": "テスト。",
+        "body": "{testFiles, number}個のテストファイルで文、分岐、関数、行のカバレッジを{coverageThreshold, number}%に保ち、{e2eSpecs, plural, other {#個のPlaywrightスペック}}に{e2eTests, plural, other {#件のブラウザテスト}}を収録しています。"
+      },
+      "platform": {
+        "label": "プラットフォーム。",
+        "body": "D1、KV、R2を使うCloudflare Workers、プリレンダリングされた公開ページ、nonceを使うContent Security Policy。"
+      },
+      "tooling": {
+        "label": "開発ツール。",
+        "body": "Vite+、厳格なTypeScript、{uiComponents, number}個のshadcn/uiコンポーネント、そしてコーディングエージェントに規約を伝えるAGENTS.md。"
+      }
+    }
+  },
+  "cli": {
+    "title": "有料CLIで加わるもの。",
+    "lead": "MITのコードは、1つのスタックで作られた完成済みの1サイトで、ライセンスショップ、コース、ニュースレター、アフィリエイトという、このサイト自身のビジネスを含んでいます。CLIは同じコードから、選んだ部分だけで新しいプロジェクトを書き出します。",
+    "label": "このサイトをクローンする場合と、CLIでプロジェクトを生成する場合の比較",
+    "feature": "比較項目",
+    "columns": {
+      "clone": "このサイトをクローン",
+      "generate": "CLIで生成"
+    },
+    "rows": {
+      "price": {
+        "label": "価格",
+        "clone": "無料",
+        "generate": "<price></price>からの買い切り"
+      },
+      "stack": {
+        "label": "スタック",
+        "clone": "このサイトのもの：TanStack Start、Cloudflare、D1、Drizzle、Better Auth、Polar、Resend",
+        "generate": "<today>CLIが現在生成できるもの</today>から選んだ回答"
+      },
+      "business": {
+        "label": "このサイトのビジネス",
+        "clone": "自分で削除が必要：ライセンス、コース、ニュースレター、アフィリエイト、文章",
+        "generate": "書き出されない"
+      },
+      "updates": {
+        "label": "アップデート",
+        "clone": "GitHubからプルして自分でマージ",
+        "generate": "コアの無期限アップデート。1つのコマンドでプロジェクトを更新する機能は提供予定"
+      },
+      "licence": {
+        "label": "ライセンス",
+        "clone": "コードはMIT。ブログ、マーケティング文章、アートワークは対象外",
+        "generate": "商用ライセンス：生成したものを、自社のすべての製品で編集・デプロイ可能"
+      }
+    }
+  },
+  "licence": {
+    "title": "MITライセンスの対象範囲。",
+    "body": "ソースコードとその技術ドキュメントはMITライセンスです。ライセンス表示を残す限り、商用を含めて使用、変更、配布できます。ブログ記事、ランディングページとその料金のマーケティング文章、コースのテキスト、サイトのイラストと動画はMITの許諾の対象外で、すべての権利を留保しています。SaaSy Landの名前とロゴもライセンスされていません。ご自身のものを用意してください。<licensing>LICENSING.md</licensing>にすべてのパスを記載しています。"
+  },
+  "faq": {
+    "title": "オープンソースのコードに関する質問。",
+    "items": {
+      "free": {
+        "question": "SaaSy Landは無料ですか？",
+        "answer": "ウェブサイトのソースは無料です。MITライセンスでクローンし、費用をかけずにその上に構築できます。選んだスタックだけで新しいプロジェクトを書き出すCLIは、買い切りの有料製品です。"
+      },
+      "commercial": {
+        "question": "このコードを商用製品に使えますか？",
+        "answer": "はい。MITライセンスは、著作権表示とライセンス表示を残す限り、商用利用、変更、再配布を認めています。SaaSy Landの名前、ロゴ、ブログ、マーケティング文章は、ご自身のものに置き換えてください。"
+      },
+      "cli": {
+        "question": "オープンソースのコードを使うのにCLIは必要ですか？",
+        "answer": "いいえ。クローンだけで動きます。<docs>「はじめに」ガイド</docs>に沿えば、インストールからローカルでのサイト起動まで進められます。CLIは、このサイト自身のビジネスを含まない、選んだスタックの新しいプロジェクトを作るためのものです。"
+      },
+      "updates": {
+        "question": "クローンを最新の状態に保つには？",
+        "answer": "GitHubからプルしてマージします。すべての変更は、変更履歴のエントリーとともに1つのコミットとしてmainブランチに入るので、取り込む前に各変更の内容を確認できます。"
+      }
+    }
+  },
+  "cta": {
+    "title": "無料で読み、自分のスタックで生成。",
+    "lead": "CLIは、回答した内容だけでTanStack Startプロジェクトを書き出します。<price></price>からの買い切りです。",
+    "primary": "料金を見る",
+    "secondary": "TanStack Startキット"
+  }
+}

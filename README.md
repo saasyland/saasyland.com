@@ -80,6 +80,7 @@ The landing page, pricing, legal pages and marketing copy, prerendered during bu
 - A small open-source link above the hero's headline and the free option's repository button each show the repository's GitHub star count.
 - The pricing cards list what each tier includes today and what is arriving (`TIER_FEATURES`), with the recommended tier marked, the button under the price on a phone, whole-dollar regional prices and the facts a buyer checks before paying (Merchant of Record, VAT invoice, tax, refund, beta); the Core price, lifetime updates and refund period sit under the hero's buttons.
 - Each tier is described to search engines as a `Product` whose `Offer` carries its price from `TIER_PRICES`.
+- A page for each search that leads to the product: `/tanstack-start` (the CLI's command, the folders its default answers write, what each module does, what the CLI generates today from `@saasyland/stack` and a dated comparison with supastarter and MakerKit) and `/open-source` (what this MIT source includes, what the paid CLI adds and what the licence covers).
 - Localized legal pages, responsive layouts, theme support, and reduced-motion presentations.
 - Every count about this repository on the landing page, like every file path and command it cites, comes from the repository at build time ([`scripts/repository-facts.ts`](scripts/repository-facts.ts)); the GitHub star count is read from GitHub's API and kept in KV for up to an hour, and the course block counts the lessons in D1 when the page is viewed.
 

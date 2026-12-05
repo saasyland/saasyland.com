@@ -400,8 +400,10 @@ export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string
   __html: toScriptJson(data),
 })
 
+export const WEBSITE_ID = `${APP_URL}/#website`
+
 const WEBSITE: StructuredDataNode = {
-  "@id": `${APP_URL}/#website`,
+  "@id": WEBSITE_ID,
   "@type": "WebSite",
   name: APP_NAME,
   publisher: { "@id": ORGANIZATION_ID },

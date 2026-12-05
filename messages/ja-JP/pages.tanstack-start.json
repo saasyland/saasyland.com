@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "title": "TanStack Start用SaaSスターターキット",
+    "description": "1つのコマンドで、Better Auth、PolarかStripe、管理画面、ドキュメント、{languages, number}言語を備えたTanStack StartのSaaSを生成し、カバレッジ{coverageThreshold, number}%をCIで強制します。"
+  },
+  "breadcrumb": "TanStack Start",
+  "title": "TanStack StartのSaaSスターターキット。",
+  "lead": "1つのコマンドで、TanStack StartとReactによるフルスタックSaaSを書き出します。ログイン、課金、メール、管理画面、ドキュメント、ブログを{languages, number}言語で備え、動作を守るテストも付いています。リポジトリに置かれる素のコードで、含まれるのは選んだ部分だけです。",
+  "ctaPrimary": "料金を見る",
+  "ctaSecondary": "CLIのドキュメントを読む",
+  "command": {
+    "label": "プロジェクトを作成",
+    "copy": "コマンドをコピー",
+    "copied": "コピーしました",
+    "note": "初回の実行ではライセンスキーを尋ね、その後<code>{directory}</code>にプロジェクトを書き出します。"
+  },
+  "tree": {
+    "title": "1つのコマンドで書き出されるもの。",
+    "lead": "これは、<code>{command}</code>が既定の回答で書き出すプロジェクトです。Cloudflare Worker上のTanStack Start、Drizzle経由のD1上のSQLite、Better Auth、Polar、Resend、MDXのドキュメントとブログで構成されます。このサイト自身のスタックから、ライセンスショップやコースなど、このサイトにしか必要ない部分を除いたものです。",
+    "label": "既定の回答で生成したプロジェクトのフォルダ構成",
+    "note": "<code>{dryRun}</code>を付けると、何かを書き込む前にすべてのファイルを一覧表示します。",
+    "entries": {
+      "workflows": "プルリクエストごとのCI：チェック、テスト、ブラウザテスト",
+      "blog": "MDXの記事、言語ごとに1ファイル",
+      "docs": "プロジェクト自身のドキュメントサイト",
+      "e2e": "Playwrightのスペック、フィクスチャ、ページオブジェクト",
+      "messages": "言語ごとに1フォルダ、名前空間ごとに1ファイル",
+      "patches": "スタックに必要な依存関係のパッチ",
+      "scripts": "シード、翻訳チェック、デプロイチェック",
+      "integrations": "Better Auth、Drizzle、Fumadocs、Polar、Resend、use-intlなど、ベンダーごとに1フォルダ",
+      "modules": "ユーザー、セッション、二段階認証、注文、サブスクリプションなど、データベースのテーブルごとに1フォルダ",
+      "presentation": "コンポーネント、メール、スタイル",
+      "routes": "ページ、レイアウト、APIルート",
+      "agents": "コーディングエージェントが最初に読むルール",
+      "manifest": "回答内容と、生成した全ファイルのチェックサム"
+    }
+  },
+  "modules": {
+    "title": "各モジュールの役割。",
+    "lead": "どのモジュールもリポジトリに置かれる素のコードで、型付けとテストが済み、プロジェクト自身のドキュメントで説明されています。",
+    "items": {
+      "auth": {
+        "label": "認証。",
+        "body": "自分のデータベースで動くBetter Authで、メールとパスワード、GitHubとGoogle、メールアドレス確認、パスワード再設定、二段階認証、アカウント削除に対応します。ユーザーは自分が所有するデータベースの行であり、月間アクティブユーザー単位の請求の対象ではありません。"
+      },
+      "billing": {
+        "label": "課金。",
+        "body": "PolarまたはStripeによる決済、カスタマーポータル、注文とサブスクリプションをデータベースに記録するWebhook。<code>{noBilling}</code>を付けると省けます。"
+      },
+      "email": {
+        "label": "メール。",
+        "body": "ResendまたはPlunkで送るReact Emailのテンプレート。メールアドレス確認、パスワード再設定、アドレス変更、アカウント削除に使います。"
+      },
+      "admin": {
+        "label": "管理画面。",
+        "body": "ダッシュボード、ユーザー管理、設定。課金を含めると、製品、注文、顧客も加わります。"
+      },
+      "data": {
+        "label": "データベース。",
+        "body": "テーブルごとに1フォルダの型付きテーブル。それぞれにスキーマ、バリデーション、ユースケースがあり、マイグレーションを生成・適用するスクリプトも備えます。"
+      },
+      "i18n": {
+        "label": "多言語対応。",
+        "body": "言語別ルーティングと、{languages, number}言語に翻訳されたページ、メール、ドキュメント。翻訳が欠けるとCIを失敗させるチェックも付いています。"
+      },
+      "content": {
+        "label": "ドキュメントとブログ。",
+        "body": "FumadocsのドキュメントサイトとMDXブログ。Gitで管理し、アプリのほかの部分と同じように翻訳します。"
+      },
+      "tests": {
+        "label": "テスト。",
+        "body": "VitestとPlaywrightを使い、文、分岐、関数、行のカバレッジ{coverageThreshold, number}%をCIで強制します。アプリを壊すプルリクエストはマージされません。"
+      },
+      "tooling": {
+        "label": "開発ツール。",
+        "body": "Vite+、厳格なTypeScript、Zod、pre-commitフックで動くフォーマッターとリンター、そしてコーディングエージェントにルールを伝えるAGENTS.md。"
+      }
+    }
+  },
+  "today": {
+    "title": "CLIが現在生成できるもの。",
+    "lead": "TanStack Startは、CLIが最初に書き出すフレームワークですが、対応を想定している唯一のフレームワークではありません。現在生成できるのは次の回答で、それ以外の回答はライセンスを確認する前に拒否します。",
+    "roadmap": "残りの対応順は<roadmap>ロードマップ</roadmap>に記載しています。"
+  },
+  "compare": {
+    "title": "TanStack Start版のSaaSy Land、supastarter、MakerKitを比較。",
+    "lead": "3つとも、TanStack Start向けのキットを買い切りで販売しています。違いは、受け取るもの、動作する環境、マージを止める仕組みです。ほかの2つは{date}に各公式ページで確認しました。",
+    "label": "TanStack StartにおけるSaaSy Land、supastarter、MakerKitの比較",
+    "feature": "比較項目",
+    "rows": {
+      "price": {
+        "label": "価格（買い切り）",
+        "saasyland": "Core <core></core>、Complete <complete></complete>、Agency <agency></agency>",
+        "supastarter": "{solo}、{startup}、{agency}（開発者1人、5人、10人向け）",
+        "makerkit": "{pro}は開発者1人向け、{teams}は最大5人のチーム向け"
+      },
+      "delivery": {
+        "label": "受け取るもの",
+        "saasyland": "選んだ回答だけでプロジェクトを書き出すCLI",
+        "supastarter": "クローンして使う非公開リポジトリへのアクセス",
+        "makerkit": "非公開リポジトリ（Turborepoのモノレポ）へのアクセス"
+      },
+      "data": {
+        "label": "データベース",
+        "saasyland": "Cloudflare D1またはファイル上のSQLite、DrizzleまたはPrisma",
+        "supastarter": "PostgreSQLとDrizzle",
+        "makerkit": "PostgreSQLと、Drizzle、Prisma、またはSupabase"
+      },
+      "hosting": {
+        "label": "動作環境",
+        "saasyland": "Cloudflare Workers、またはDockerを使った自前のサーバー",
+        "supastarter": "VercelなどのNodeホスト、またはDocker",
+        "makerkit": "Nodeホスト（RailwayとDockerのガイドあり）"
+      },
+      "billing": {
+        "label": "課金",
+        "saasyland": "PolarまたはStripe",
+        "supastarter": "Stripe、Lemon Squeezy、Polar、Creem、Dodo Payments",
+        "makerkit": "StripeまたはPolar、Supabase利用時はStripeまたはLemon Squeezy"
+      },
+      "teams": {
+        "label": "組織",
+        "saasyland": "未対応（ユーザーごとに1アカウント）",
+        "supastarter": "組織とチーム",
+        "makerkit": "チームアカウント、招待、ロール"
+      },
+      "languages": {
+        "label": "言語",
+        "saasyland": "{languages, number}言語、CIでチェック",
+        "supastarter": "アプリとマーケティングページの翻訳",
+        "makerkit": "インターフェースの翻訳ファイル"
+      },
+      "tests": {
+        "label": "テスト",
+        "saasyland": "VitestとPlaywright、カバレッジ{coverageThreshold, number}%をCIで強制",
+        "supastarter": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開",
+        "makerkit": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開"
+      },
+      "source": {
+        "label": "購入前に読めるコード",
+        "saasyland": "このサイトの全ソース（MITライセンス）",
+        "supastarter": "購入後",
+        "makerkit": "購入後"
+      }
+    },
+    "note": "定価です。{date}時点では、どちらのサイトもより安いセール価格を表示していました。",
+    "verdict": "組織、シート単位の課金、PostgreSQLが初日から必要なら、supastarterかMakerKitを選んでください。Cloudflare Workers、マージを止めるカバレッジゲート、回答した内容だけを含むプロジェクトを求めるなら、SaaSy Landを選んでください。",
+    "more": "TanStack Startのスターターキット6種を比較"
+  },
+  "faq": {
+    "title": "キットに関する質問。",
+    "items": {
+      "boilerplate": {
+        "question": "SaaSy LandはTanStack Startのボイラープレートですか？",
+        "answer": "正確には、ボイラープレートを生成するジェネレーターです。ボイラープレートは、すべてのオプションが入ったリポジトリをクローンしてから削っていくものです。SaaSy LandのCLIはスタックをフラグとして受け取り、その部分だけでプロジェクトを書き出します。回答を記録したsaasyland.jsonも書き出すので、同じプロジェクトを再生成して手元のものと比較できます。"
+      },
+      "source": {
+        "question": "購入前にコードを読めますか？",
+        "answer": "はい。このウェブサイトは同じスタックで動いており、そのソースはMITライセンスで公開されています。詳しくは<link>オープンソースのコードに含まれるもの</link>をご覧ください。生成されるプロジェクトは同じコードから作られ、このサイトのショップとコースは含まれません。"
+      },
+      "nextjs": {
+        "question": "Next.jsで使えますか？",
+        "answer": "まだ使えません。現在のCLIが書き出すのは、React上のTanStack Startです。Next.jsやコンフィギュレーターにあるその他のフレームワークは<roadmap>ロードマップ</roadmap>に載っており、それぞれが提供されるまでは、作りかけのプロジェクトを書き出す代わりにCLIが拒否します。"
+      },
+      "cloudflare": {
+        "question": "Cloudflare Workersにデプロイできますか？",
+        "answer": "はい、既定でそうなります。プロジェクトはD1とともにCloudflare Worker上で動きます。<code>{deploySelf}</code>を付けると、代わりにDockerで自前のサーバー上で動き、SQLiteはファイルになります。"
+      },
+      "teams": {
+        "question": "組織やチームに対応していますか？",
+        "answer": "まだ対応していません。生成されるプロジェクトはシングルテナントで、どのアカウントも1人のユーザーのものです。マルチテナンシーはコンフィギュレーターとロードマップにあります。初日から組織が必要なら、supastarterとMakerKitが現在対応しています。"
+      },
+      "purchase": {
+        "question": "購入後はどうなりますか？",
+        "answer": "ライセンスキーがライセンスページに表示されます。上のコマンドを実行すると、キーを有効化してプロジェクトを書き出します。支払いは一度だけで、コアのアップデートは無期限に含まれます。まだプロジェクトを生成していなければ、{days, number}日以内は全額返金を受けられます。"
+      }
+    }
+  },
+  "cta": {
+    "title": "一度の支払いで、何度でも生成。",
+    "lead": "<price></price>からの買い切りで、コアの無期限アップデート付き、ユーザー単位の料金はありません。",
+    "primary": "料金を見る",
+    "secondary": "先にソースを読む"
+  }
+}

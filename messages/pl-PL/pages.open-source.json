@@ -1,0 +1,131 @@
+{
+  "metadata": {
+    "title": "Zestaw startowy SaaS open source, licencja MIT",
+    "description": "saasyland.com działa na kodzie na licencji MIT: logowanie, płatności Polar, panel administracyjny, dokumentacja, blog, {languages, number} języków i {coverageThreshold, number}% pokrycia testami."
+  },
+  "breadcrumb": "Open source",
+  "title": "Cała strona jest open source.",
+  "lead": "saasyland.com to działająca aplikacja SaaS, a jej kod źródłowy jest publiczny na GitHubie na licencji MIT: logowanie, płatności, panel administracyjny, dokumentacja i blog w {languages, number} językach oraz testy, które utrzymują pokrycie na poziomie {coverageThreshold, number}%. Sklonuj, uruchom i buduj dalej.",
+  "ctaPrimary": "Otwórz repozytorium",
+  "ctaSecondary": "Co dodaje CLI",
+  "command": {
+    "label": "Sklonuj repozytorium",
+    "copy": "Skopiuj polecenie",
+    "copied": "Skopiowano",
+    "note": "Potem postępuj zgodnie z <docs>przewodnikiem „Pierwsze kroki”</docs> od instalacji do pierwszego uruchomienia."
+  },
+  "includes": {
+    "title": "Co zawiera kod na licencji MIT.",
+    "lead": "Wszystko poniżej działa dziś na saasyland.com, a każda liczba jest mierzona w repozytorium podczas budowania strony.",
+    "items": {
+      "auth": {
+        "label": "Logowanie.",
+        "body": "Better Auth z e-mailem i hasłem, GitHubem i Google, weryfikacją adresu e-mail, resetowaniem hasła, uwierzytelnianiem dwuskładnikowym, zaproszeniami i logowaniem jako użytkownik, z dziennikiem audytu blokad kont, zmian ról i usunięć kont."
+      },
+      "billing": {
+        "label": "Płatności.",
+        "body": "Strona płatności Polar, portal klienta i podpisane webhooki, z cenami regionalnymi, kodami rabatowymi i produktami, które tworzysz i archiwizujesz w panelu administracyjnym."
+      },
+      "license": {
+        "label": "Klucze licencyjne.",
+        "body": "Klucze wydawane przy zakupie i aktywowane osobno na każdym urządzeniu przez API HTTP, z którego korzysta płatne CLI."
+      },
+      "admin": {
+        "label": "Panel administracyjny.",
+        "body": "Panel składa się z {adminSections, number} sekcji: {sections}, a role decydują, które strony może otwierać każdy członek zespołu."
+      },
+      "courses": {
+        "label": "Kursy i newsletter.",
+        "body": "Kursy z otwartymi, dostępnymi po zalogowaniu i płatnymi lekcjami wideo oraz ze śledzeniem postępów, a także newsletter z potwierdzeniem zapisu (double opt-in), którego kolejne numery wysyłasz z panelu administracyjnego."
+      },
+      "content": {
+        "label": "Dokumentacja i blog.",
+        "body": "Dokumentacja na Fumadocs i blog w MDX z kanałem RSS, oba przetłumaczone na każdy język strony."
+      },
+      "i18n": {
+        "label": "Języki.",
+        "body": "Katalog {languages, number} języków, {timezones, number} stref czasowych, {currencies, number} walut i {countries, number} krajów oraz kontrola w CI, która kończy się błędem, gdy brakuje tłumaczenia."
+      },
+      "tests": {
+        "label": "Testy.",
+        "body": "Testy w {testFiles, number} plikach utrzymują pokrycie instrukcji, gałęzi, funkcji i linii na poziomie {coverageThreshold, number}%, a do tego {e2eTests, plural, one {# test w przeglądarce} few {# testy w przeglądarce} many {# testów w przeglądarce} other {# testu w przeglądarce}} w {e2eSpecs, plural, one {# specyfikacji Playwright} few {# specyfikacjach Playwright} many {# specyfikacjach Playwright} other {# specyfikacji Playwright}}."
+      },
+      "platform": {
+        "label": "Platforma.",
+        "body": "Cloudflare Workers z D1, KV i R2, wstępnie renderowane strony publiczne i Content Security Policy z wartościami nonce."
+      },
+      "tooling": {
+        "label": "Narzędzia.",
+        "body": "Vite+, TypeScript w trybie strict, zestaw {uiComponents, number} komponentów shadcn/ui i plik AGENTS.md, który przekazuje agentowi AI konwencje projektu."
+      }
+    }
+  },
+  "cli": {
+    "title": "Co dodaje płatne CLI.",
+    "lead": "Kod na licencji MIT to jedna gotowa strona w jednym stacku, z biznesem tej strony w środku: sklepem z licencjami, kursami, newsletterem i programem partnerskim. CLI tworzy z tego samego kodu nowy projekt tylko z częściami, które wybierzesz.",
+    "label": "Sklonowanie tej strony a wygenerowanie projektu przez CLI",
+    "feature": "Co porównujesz",
+    "columns": {
+      "clone": "Klon tej strony",
+      "generate": "Projekt z CLI"
+    },
+    "rows": {
+      "price": {
+        "label": "Cena",
+        "clone": "Za darmo",
+        "generate": "Od <price></price> jednorazowo"
+      },
+      "stack": {
+        "label": "Stack",
+        "clone": "Stack tej strony: TanStack Start, Cloudflare, D1, Drizzle, Better Auth, Polar i Resend",
+        "generate": "Twoje odpowiedzi spośród tego, <today>co CLI generuje dziś</today>"
+      },
+      "business": {
+        "label": "Biznes tej strony",
+        "clone": "Do usunięcia przez Ciebie: licencje, kursy, newsletter, program partnerski i teksty",
+        "generate": "Nigdy nie trafia do projektu"
+      },
+      "updates": {
+        "label": "Aktualizacje",
+        "clone": "Pobierasz je z GitHuba i scalasz samodzielnie",
+        "generate": "Dożywotnie aktualizacje rdzenia; aktualizacja projektu jednym poleceniem jest w przygotowaniu"
+      },
+      "licence": {
+        "label": "Licencja",
+        "clone": "MIT dla kodu; blog, teksty marketingowe i grafiki nie są nią objęte",
+        "generate": "Licencja komercyjna: edytujesz i wdrażasz to, co CLI wygeneruje, w każdym własnym produkcie"
+      }
+    }
+  },
+  "licence": {
+    "title": "Co obejmuje licencja MIT.",
+    "body": "Kod źródłowy i jego dokumentacja techniczna są na licencji MIT: możesz ich używać, zmieniać je i rozpowszechniać, także komercyjnie, o ile zachowasz informację o licencji. Wpisy na blogu, teksty marketingowe strony głównej i jej cennika, teksty kursów oraz ilustracje i nagrania strony nie są objęte licencją MIT i wszelkie prawa do nich są zastrzeżone, a licencja nie obejmuje też nazwy SaaSy Land ani logo. Napisz własne. <licensing>LICENSING.md</licensing> wymienia każdą ścieżkę."
+  },
+  "faq": {
+    "title": "Pytania o kod open source.",
+    "items": {
+      "free": {
+        "question": "Czy SaaSy Land jest darmowy?",
+        "answer": "Kod źródłowy strony tak: sklonuj go na licencji MIT i buduj na nim bez opłat. CLI, które tworzy nowy projekt tylko w wybranym przez Ciebie stacku, kupujesz jednorazowo."
+      },
+      "commercial": {
+        "question": "Czy mogę użyć kodu w komercyjnym produkcie?",
+        "answer": "Tak. Licencja MIT pozwala na użycie komercyjne, zmiany i dalsze rozpowszechnianie, o ile zachowasz informację o prawach autorskich i licencji. Nazwę SaaSy Land, logo, blog i teksty marketingowe zastąp własnymi."
+      },
+      "cli": {
+        "question": "Czy do korzystania z kodu open source potrzebuję CLI?",
+        "answer": "Nie. Klon działa samodzielnie: <docs>przewodnik „Pierwsze kroki”</docs> prowadzi od instalacji do strony działającej lokalnie. CLI służy do tworzenia nowego projektu w wybranym stacku, bez biznesu tej strony."
+      },
+      "updates": {
+        "question": "Jak aktualizować klon?",
+        "answer": "Pobierz zmiany z GitHuba i je scal. Każda zmiana trafia do gałęzi main jako jeden commit z wpisem na liście zmian, więc przed pobraniem widzisz, co zmienia."
+      }
+    }
+  },
+  "cta": {
+    "title": "Czytaj za darmo. Generuj w swoim stacku.",
+    "lead": "CLI tworzy projekt na TanStack Start tylko z Twoimi odpowiedziami, od <price></price> jednorazowo.",
+    "primary": "Zobacz cennik",
+    "secondary": "Zestaw na TanStack Start"
+  }
+}

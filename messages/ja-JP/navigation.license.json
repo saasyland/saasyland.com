@@ -3,6 +3,8 @@
     "license": "ライセンス"
   },
   "footer": {
+    "openSource": "オープンソース",
+    "tanstackStart": "TanStack Startキット",
     "withdrawal": "ここで契約を撤回する"
   }
 }

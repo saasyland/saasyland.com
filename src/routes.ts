@@ -91,6 +91,7 @@ export const ROUTES = {
   COURSES: "/courses",
   DOCS: {
     CLI: "/docs/cli",
+    GETTING_STARTED: "/docs/getting-started",
     INDEX: "/docs",
     INTEGRATIONS: {
       GITHUB_APP: "/docs/integrations/github-app",
@@ -113,11 +114,13 @@ export const ROUTES = {
     CONFIRM: "/newsletter/confirm",
     UNSUBSCRIBE: "/newsletter/unsubscribe",
   },
+  OPEN_SOURCE: "/open-source",
   PRIVACY: "/privacy",
   REFUNDS: "/refunds",
   SITEMAPS: {
     COURSES: "/sitemap-courses.xml",
   },
+  TANSTACK_START: "/tanstack-start",
   TERMS: "/terms",
   WELL_KNOWN: {
     SECURITY_TXT: "/.well-known/security.txt",

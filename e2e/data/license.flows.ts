@@ -147,6 +147,31 @@ const WITHDRAWAL_LINKS = {
 export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
+    id: "tanstack-start-page",
+    outcome:
+      "/tanstack-start, linked from the footer, shows the CLI's command, the project its default answers write and a comparison with supastarter and MakerKit, and leads to pricing",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "product-pages.spec.ts",
+        title: "the TanStack Start page shows the command, the project it writes and the comparison, and leads to pricing",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.PURCHASE,
+    id: "open-source-page",
+    outcome: "/open-source links the MIT repository, shows the clone command and compares cloning this site with generating a project",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "product-pages.spec.ts",
+        title: "the open-source page in German links the repository, shows the clone command and compares it with the CLI",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.PURCHASE,
     id: "tier-from-landing-survives-sign-up",
     outcome: "A signed-out visitor who picks a tier on the landing page signs up and lands on the offer of that tier at once, without visiting the inbox",
     status: FLOW_STATUS.COVERED,

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "free": {
+      "question": "Existe-t-il une version gratuite ?",
+      "answer": "Oui : le code source de ce site, sous licence MIT. C’est un SaaS fonctionnel sur TanStack Start, avec connexion, facturation, console d’administration, documentation et blog en {languages, number} langues ; <open>découvrez ce que contient le code open source</open>. La CLI payante écrit un nouveau projet avec uniquement la stack que vous choisissez, sans la boutique ni les cours de ce site."
+    },
+    "nextjs": {
+      "question": "Est-ce que ça fonctionne avec Next.js ?",
+      "answer": "Pas encore. Aujourd’hui, la CLI écrit du TanStack Start sur React. Next.js et les autres frameworks du configurateur figurent dans la <roadmap>feuille de route</roadmap>, et tant que chacun n’est pas disponible, la CLI le refuse au lieu d’écrire un projet à moitié fini."
+    }
+  }
+}

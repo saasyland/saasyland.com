@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Zestaw startowy SaaS, którego AI nie zepsuje",
-    "description": "Kod pisze Twój agent AI, a o scaleniu decydują próg {coverageThreshold, number}% pokrycia testami, ścisłe typy i AGENTS.md. Zwykły kod w wybranym stacku, od {price} jednorazowo."
+    "description": "Zestaw startowy i szablon SaaS na TanStack Start: logowanie, płatności, panel i dokumentacja w {languages, number} językach, próg {coverageThreshold, number}% pokrycia. Jednorazowo od {price}."
   },
   "hero": {
-    "title": "Fundament SaaS, którego <accent>agent AI nie zepsuje</accent>.",
-    "description": "{generation, select, available {CLI generuje <strong>aplikację SaaS typu full-stack</strong> z {billing, select, available {logowaniem, płatnościami, e-mailami i panelem administracyjnym} other {logowaniem, e-mailami i panelem administracyjnym}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady.} other {CLI wygeneruje <strong>aplikację SaaS typu full-stack</strong> z logowaniem, e-mailami i panelem administracyjnym, chronioną ścisłymi typami, regułami lintera, progiem {coverageThreshold, number}% pokrycia kodu testami i plikiem AGENTS.md. Generowanie projektów pojawi się w jednym z kolejnych wydań.}}",
+    "title": "Zestaw startowy SaaS, którego <accent>agent AI nie zepsuje</accent>.",
+    "description": "{generation, select, available {CLI generuje <strong>aplikację SaaS typu full-stack na TanStack Start</strong> z {billing, select, available {logowaniem, płatnościami, e-mailami i panelem administracyjnym} other {logowaniem, e-mailami i panelem administracyjnym}}. Ścisłe typy, reguły lintera i próg {coverageThreshold, number}% pokrycia kodu testami blokują scalenie każdego pull requesta, który coś psuje, a plik AGENTS.md przekazuje agentowi zasady.} other {CLI wygeneruje <strong>aplikację SaaS typu full-stack na TanStack Start</strong> z logowaniem, e-mailami i panelem administracyjnym, chronioną ścisłymi typami, regułami lintera, progiem {coverageThreshold, number}% pokrycia kodu testami i plikiem AGENTS.md. Generowanie projektów pojawi się w jednym z kolejnych wydań.}}",
     "ctaPrimary": "Zacznij budować",
     "ctaSecondary": "Zobacz, co dostajesz",
     "anchor": "Od <price></price> jednorazowo · dożywotnie aktualizacje · pełny zwrot w ciągu {days, number} dni przed pierwszym użyciem",
@@ -50,7 +50,7 @@
     "nextLabel": "Potem"
   },
   "line": {
-    "title": "Solidne fundamenty.",
+    "title": "Powtarzalny kod, który i tak trzeba napisać.",
     "description": "Cztery rzeczy, których każdy SaaS potrzebuje od pierwszego dnia. Każda z nich już działa i każdą z nich masz z głowy.",
     "stations": {
       "auth": {
@@ -88,7 +88,7 @@
     "ctaSecondary": "Zobacz cenę"
   },
   "manifest": {
-    "title": "Co jest w zestawie.",
+    "title": "Co jest w zestawie startowym.",
     "lead": "{generation, select, available {Wszystko poniżej działa już dziś w publicznym kodzie tej strony i to z niego pochodzą podane liczby. <command></command> generuje z tego samego kodu projekt tylko z wybranymi modułami, zaczynając od opcji dostępnych w konfiguratorze.} other {Wszystko poniżej działa już dziś w publicznym kodzie tej strony i to z niego pochodzą podane liczby. Generowanie projektów pojawi się w jednym z kolejnych wydań i wygeneruje projekt z tego samego kodu, zaczynając od opcji, które możesz wybrać w konfiguratorze.}} Bez dodatków, płatnych modułów i drugiej płatności. Wszystko ma typy i testy i jest na tyle czytelne, że Ty albo Twój agent możecie w tym pracować od pierwszego dnia.",
     "items": {
       "auth": {
@@ -180,7 +180,7 @@
     "inviteCta": "Zgłoś swój produkt"
   },
   "compare": {
-    "title": "Reszta rynku.",
+    "title": "Reszta rynku szablonów.",
     "description": "Trzy sposoby na start SaaS-a i to, co każdy z nich zostawia Ci do spłacenia.",
     "options": {
       "free": {

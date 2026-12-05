@@ -12,9 +12,9 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 
 </div>
 
-[![SaaSy Land landing page: the headline "The SaaS foundation your AI agent can’t break", the install command, and the admin dashboard](.github/assets/landing-page-preview.webp)](.github/assets/landing-page.jpg)
+[![SaaSy Land landing page: the headline "The SaaS starter kit your AI agent can’t break", the install command, and the admin dashboard](.github/assets/landing-page-preview.webp)](.github/assets/landing-page.jpg)
 
-The landing page in November 2026. [View the full page](.github/assets/landing-page.jpg).
+The landing page in December 2026. [View the full page](.github/assets/landing-page.jpg).
 
 > [!NOTE]
 > **This repository is the website, not the CLI.** It is the MIT-licensed source of saasyland.com, free to fork. The [SaaSy Land CLI](#the-saasy-land-cli), sold separately, writes a new project in the stack you choose.

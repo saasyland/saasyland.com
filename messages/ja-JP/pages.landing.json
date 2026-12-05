@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "AIエージェントでも壊せないSaaSスターターキット",
-    "description": "コードはエージェントが書き、マージの可否は{coverageThreshold, number}%のカバレッジゲート、厳格な型、AGENTS.mdが決めます。選んだスタックの素のコードが{price}からの買い切りです。"
+    "description": "TanStack StartのSaaSスターターキット兼ボイラープレート。認証、課金、管理画面、ドキュメントを{languages, number}言語で搭載。カバレッジ{coverageThreshold, number}%必須、素のコードが{price}から買い切り。"
   },
   "hero": {
-    "title": "AIエージェントが<accent>壊せない</accent>SaaSの土台。",
-    "description": "{generation, select, available {CLIは、{billing, select, available {認証、課金、メール、管理画面} other {認証、メール、管理画面}}を備えた<strong>フルスタックSaaS</strong>を生成します。それを壊すプルリクエストは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートで失敗し、エージェントにはAGENTS.mdがルールを伝えます。} other {CLIは、認証、メール、管理画面を備えた<strong>フルスタックSaaS</strong>を生成するようになります。それを守るのは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲート、AGENTS.mdです。プロジェクト生成は今後のリリースで提供予定です。}}",
+    "title": "AIエージェントが<accent>壊せない</accent>SaaSスターターキット。",
+    "description": "{generation, select, available {CLIは、{billing, select, available {認証、課金、メール、管理画面} other {認証、メール、管理画面}}を備えた<strong>TanStack StartのフルスタックSaaS</strong>を生成します。それを壊すプルリクエストは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートで失敗し、エージェントにはAGENTS.mdがルールを伝えます。} other {CLIは、認証、メール、管理画面を備えた<strong>TanStack StartのフルスタックSaaS</strong>を生成するようになります。それを守るのは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲート、AGENTS.mdです。プロジェクト生成は今後のリリースで提供予定です。}}",
     "ctaPrimary": "開発を始める",
     "ctaSecondary": "内容を見る",
     "anchor": "<price></price>からの買い切り · 無期限アップデート · 初回利用前なら{days, number}日以内は全額返金",
@@ -50,7 +50,7 @@
     "nextLabel": "続いて"
   },
   "line": {
-    "title": "しっかりした基盤。",
+    "title": "どうせ書くことになるボイラープレート。",
     "description": "どのSaaSにも初日から必要な4つの要素。すべて実装済みなので、同じ作業を繰り返す必要はありません。",
     "stations": {
       "auth": {
@@ -88,7 +88,7 @@
     "ctaSecondary": "料金を見る"
   },
   "manifest": {
-    "title": "含まれるもの。",
+    "title": "スターターキットに含まれるもの。",
     "lead": "{generation, select, available {以下はすべて、このサイトの公開ソースで現在動いているもので、数値もそこで計測しています。<command></command>は同じコードから、選んだモジュールだけを含むプロジェクトを生成します。まずはコンフィギュレーターで選択できるオプションからです。} other {以下はすべて、このサイトの公開ソースで現在動いているもので、数値もそこで計測しています。プロジェクト生成は今後のリリースで提供予定で、まずコンフィギュレーターで選択できるオプションを使い、同じコードからプロジェクトを書き出します。}}アドオンも有料モジュールも、追加の購入もありません。すべて型付けとテストが済んでおり、自分でもエージェントでも初日から作業できるほど読みやすいコードです。",
     "items": {
       "auth": {
@@ -180,7 +180,7 @@
     "inviteCta": "プロダクトを掲載する"
   },
   "compare": {
-    "title": "他の選択肢。",
+    "title": "他のボイラープレート。",
     "description": "SaaSを始める3つの方法と、それぞれで後から背負うもの。",
     "options": {
       "free": {

@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { Star } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
@@ -9,7 +10,7 @@ import { starCountQuery } from "~/src/lib/github"
 
 import { Github } from "~/src/presentation/components/custom/icons"
 
-import { APP_GITHUB_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 export const RepositoryStars = ({ className }: { readonly className?: string }): JSX.Element => {
   const t = useTranslations("components.custom.repository-stars")
@@ -34,17 +35,15 @@ export const OpenSourceLink = ({ className }: { readonly className?: string }): 
   const t = useTranslations("components.custom.repository-stars")
 
   return (
-    <a
+    <Link
       className={cn(
         "flex h-8 w-fit items-center gap-2 rounded-full border border-border bg-background/40 pr-3 pl-2.5 text-spec text-muted-foreground transition-[color,border-color] duration-200 ease-exp hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring",
         className,
       )}
-      href={APP_GITHUB_URL}
-      rel="noopener noreferrer"
-      target="_blank"
+      to={ROUTES.OPEN_SOURCE}
     >
       <Github className="size-3.5 shrink-0" />
       {t("openSource")} <RepositoryStars className="self-stretch border-l border-border pl-2" />
-    </a>
+    </Link>
   )
 }

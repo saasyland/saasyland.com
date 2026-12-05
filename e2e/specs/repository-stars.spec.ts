@@ -10,7 +10,7 @@ const NO_BREAK_SPACE = "\u00A0"
 
 const LINKS_WITH_STARS = 2
 
-test("the hero and the free option link the repository with the star count the facts grid shows, from the first HTML", async ({ page }) => {
+test("the hero links the open-source page and the free option the repository, with the star count the facts grid shows, from the first HTML", async ({ page }) => {
   const document = await page.request.get(ROUTES.HOME)
   await page.goto(ROUTES.HOME)
 
@@ -23,7 +23,7 @@ test("the hero and the free option link the repository with the star count the f
     .locator(`#${MARKETING_SECTION_IDS.PRICING}`)
     .getByRole("link", { name: new RegExp(`^${pricingFacts.free.cta} ${String(stars)}\\s`, "u") })
 
-  await expect(hero).toHaveAttribute("href", APP_GITHUB_URL)
+  await expect(hero).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
   await expect(free).toHaveAttribute("href", APP_GITHUB_URL)
   expect((await document.text()).split(`${String(stars)}${NO_BREAK_SPACE}stars on GitHub`)).toHaveLength(LINKS_WITH_STARS + 1)
 })

@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Kit de démarrage SaaS à l’épreuve des agents IA",
-    "description": "Votre agent code ; une couverture de {coverageThreshold, number} %, des types stricts et AGENTS.md décident de la fusion. Code standard dans votre stack, dès {price}, en une fois."
+    "description": "Starter kit et boilerplate SaaS TanStack Start : auth, facturation, admin et doc en {languages, number} langues, {coverageThreshold, number} % de couverture imposée. Paiement unique dès {price}."
   },
   "hero": {
-    "title": "Le socle SaaS que votre <accent>agent IA ne peut pas casser</accent>.",
-    "description": "{generation, select, available {La CLI écrit un <strong>SaaS full-stack</strong> avec {billing, select, available {authentification, facturation, e-mail et administration} other {authentification, e-mail et administration}}. Des types stricts, des règles de lint et une couverture de code obligatoire de {coverageThreshold, number} % font échouer toute pull request qui casse quelque chose, et un AGENTS.md explique les règles à votre agent.} other {La CLI écrira un <strong>SaaS full-stack</strong> avec authentification, e-mail et administration, protégé par des types stricts, des règles de lint, une couverture de code obligatoire de {coverageThreshold, number} % et un AGENTS.md. La génération de projets arrive dans une version ultérieure.}}",
+    "title": "Le kit de démarrage SaaS que votre <accent>agent IA ne peut pas casser</accent>.",
+    "description": "{generation, select, available {La CLI écrit un <strong>SaaS full-stack sur TanStack Start</strong> avec {billing, select, available {authentification, facturation, e-mail et administration} other {authentification, e-mail et administration}}. Des types stricts, des règles de lint et une couverture de code obligatoire de {coverageThreshold, number} % font échouer toute pull request qui casse quelque chose, et un AGENTS.md explique les règles à votre agent.} other {La CLI écrira un <strong>SaaS full-stack sur TanStack Start</strong> avec authentification, e-mail et administration, protégé par des types stricts, des règles de lint, une couverture de code obligatoire de {coverageThreshold, number} % et un AGENTS.md. La génération de projets arrive dans une version ultérieure.}}",
     "ctaPrimary": "Commencer à créer",
     "ctaSecondary": "Découvrir le contenu",
     "anchor": "À partir de <price></price> en paiement unique · mises à jour à vie · remboursement intégral sous {days, number} jours avant la première utilisation",
@@ -50,7 +50,7 @@
     "nextLabel": "Puis"
   },
   "line": {
-    "title": "Des fondations solides.",
+    "title": "Le boilerplate que vous écririez de toute façon.",
     "description": "Quatre briques dont tout SaaS a besoin dès le premier jour. Toutes fonctionnent déjà, et c’est autant de travail que vous n’avez pas à faire.",
     "stations": {
       "auth": {
@@ -88,7 +88,7 @@
     "ctaSecondary": "Voir les tarifs"
   },
   "manifest": {
-    "title": "Ce qui est inclus.",
+    "title": "Ce que contient le kit de démarrage.",
     "lead": "{generation, select, available {Tout ce qui suit tourne aujourd’hui dans le code public de ce site, et les chiffres y sont mesurés. <command></command> génère un projet à partir du même code, avec uniquement les modules de votre choix, en commençant par les options que vous pouvez choisir dans le configurateur.} other {Tout ce qui suit tourne aujourd’hui dans le code public de ce site, et les chiffres y sont mesurés. La génération de projets arrive dans une version ultérieure et écrira un projet à partir du même code, en commençant par les options que vous pouvez choisir dans le configurateur.}} Aucune extension, aucun module payant, aucun second paiement. Tout est typé, testé et assez lisible pour que vous ou votre agent puissiez y travailler dès le premier jour.",
     "items": {
       "auth": {
@@ -180,7 +180,7 @@
     "inviteCta": "Mettre votre produit en avant"
   },
   "compare": {
-    "title": "Le reste du marché.",
+    "title": "Le reste du marché des boilerplates.",
     "description": "Trois façons de lancer un SaaS, et ce que chacune vous coûte ensuite.",
     "options": {
       "free": {

@@ -68,8 +68,10 @@ import { RecordSection } from "~/src/presentation/components/custom/landing-page
 import { StackSection } from "~/src/presentation/components/custom/landing-page/sections/stack-section"
 import { StudioSection } from "~/src/presentation/components/custom/landing-page/sections/studio-section"
 import { PRICING_TRUST_ITEMS } from "~/src/presentation/components/custom/pricing"
+import { ProductFaqItems } from "~/src/presentation/components/custom/product-pages/product-faq-items"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"
+import faqLicense from "~/messages/en-US/pages.landing.faq.license.json"
 import faqFacts from "~/messages/en-US/pages.landing.faq.repository-facts.json"
 import gateContent from "~/messages/en-US/pages.landing.gate.content.json"
 import english from "~/messages/en-US/pages.landing.json"
@@ -426,6 +428,20 @@ describe("marketing content and purchase links", () => {
     }
     expect(screen.getByRole("link", { name: english.faq.contact })).toHaveAttribute("href", "mailto:hello@saasyland.com")
     expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
+  })
+
+  it("answers whether there is a free version and whether the CLI writes Next.js, with links to the open-source page and the roadmap", async () => {
+    const user = userEvent.setup({ delay: null })
+    renderSection(
+      <FaqSection>
+        <ProductFaqItems />
+      </FaqSection>,
+    )
+    await user.click(screen.getByRole("button", { name: faqLicense.items.free.question }))
+    expect(screen.getByRole("link", { name: "see what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
+
+    await user.click(screen.getByRole("button", { name: faqLicense.items.nextjs.question }))
+    expect(screen.getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
 
   it("preserves the product manifest and evidence behind each claim", () => {

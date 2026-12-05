@@ -19,6 +19,7 @@ import { RallySection } from "~/src/presentation/components/custom/landing-page/
 import { RecordSection } from "~/src/presentation/components/custom/landing-page/sections/record-section"
 import { StackSection } from "~/src/presentation/components/custom/landing-page/sections/stack-section"
 import { StudioSection } from "~/src/presentation/components/custom/landing-page/sections/studio-section"
+import { ProductFaqItems } from "~/src/presentation/components/custom/product-pages/product-faq-items"
 
 import LANDING_PAGE from "~/content/pages/landing.json"
 
@@ -30,6 +31,7 @@ const ComparisonSection = (): JSX.Element => (
 
 const QuestionsSection = (): JSX.Element => (
   <FaqSection>
+    <ProductFaqItems />
     <ComparisonsFaqItem />
   </FaqSection>
 )

@@ -16,7 +16,7 @@ Każda reguła na tej stronie wynika z pomiaru, a kilka z nich zastąpiło intui
 
 ## Mały graf startowy Workera
 
-`src/server.ts` działa przy każdym żądaniu HTML (`run_worker_first` w `wrangler.jsonc`), a wszystko, co importuje statycznie, jest wykonywane przy każdym zimnym starcie. On i handlery Workera dodawane przez funkcje importują tylko stałe i czyste funkcje pomocnicze, a resztę ładują wtedy, gdy potrzebuje jej żądanie:
+`src/server.ts` działa przy każdym żądaniu HTML (`html_handling` ma w `wrangler.jsonc` wartość `none`, więc Cloudflare nie serwuje bez niego żadnej strony), a wszystko, co importuje statycznie, jest wykonywane przy każdym zimnym starcie. On i handlery Workera dodawane przez funkcje importują tylko stałe i czyste funkcje pomocnicze, a resztę ładują wtedy, gdy potrzebuje jej żądanie:
 
 ```ts
 const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -57,9 +57,9 @@ Teraz każdy build zamienia treść w dane, które aplikacja importuje jako plik
 
 - indeks dokumentacji: drzewo stron oraz strony według sluga, z ich tytułem, opisem, sekcją i plikiem MDX;
 - indeks bloga: opublikowane wpisy, od najnowszego, z ich frontmatterem, spisem treści i czasem czytania;
-- indeks wyszukiwania: wyeksportowaną bazę wyszukiwania Fumadocs ze stronami dokumentacji, którą build zapisuje w `/assets/search-index-<locale>-<hash>.json`.
+- indeks wyszukiwania: wyeksportowaną bazę wyszukiwania Fumadocs ze stronami dokumentacji, którą build zapisuje w `/_build/search-index-<locale>-<hash>.json`.
 
-`loadDocsIndex` i `loadBlogIndex` z `virtual:content-indexes` importują indeks dokumentacji lub bloga danego języka, osobny chunk pod `/assets/`. Layout i strony dokumentacji, blog, jego wpisy i strona główna czytają je w swoich loaderach, które działają w przeglądarce przy nawigacji po stronie klienta i na serwerze podczas prerenderingu; skompilowany MDX strony pochodzi, tak jak wcześniej, z jej chunka przeglądarkowego. `run_worker_first` zostawia `/assets/*` zasobom statycznym Cloudflare, więc nawigacja po stronie klienta w dokumentacji lub na blogu nie wysyła do Workera żadnego żądania. Wyszukiwarka dokumentacji pobiera indeks swojego języka przy pierwszym zapytaniu i przeszukuje go w przeglądarce (zobacz [Serwis dokumentacji](/docs/features/docs-site#search)); `/api/search` zniknął.
+`loadDocsIndex` i `loadBlogIndex` z `virtual:content-indexes` importują indeks dokumentacji lub bloga danego języka, osobny chunk pod `/_build/`. Layout i strony dokumentacji, blog, jego wpisy i strona główna czytają je w swoich loaderach, które działają w przeglądarce przy nawigacji po stronie klienta i na serwerze podczas prerenderingu; skompilowany MDX strony pochodzi, tak jak wcześniej, z jej chunka przeglądarkowego. Cloudflare serwuje pliki pod `/_build/` jako zasoby statyczne, bez Workera, więc nawigacja po stronie klienta w dokumentacji lub na blogu nie wysyła do Workera żadnego żądania. Wyszukiwarka dokumentacji pobiera indeks swojego języka przy pierwszym zapytaniu i przeszukuje go w przeglądarce (zobacz [Serwis dokumentacji](/docs/features/docs-site#search)); `/api/search` zniknął.
 
 Wdrażany Worker serwuje każdą stronę dokumentacji i każdy wpis na blogu jako prerenderowane, więc `scripts/deployed-worker.ts` rozwiązuje każdy import skompilowanej strony do jednego modułu, który rzuca wyjątek, a build nie kompiluje żadnej z tych stron. `scripts/verify-build.ts` przerywa build, gdy którykolwiek plik wdrażanego Workera zawiera moduł dokumentacji lub bloga, gdy dla któregoś języka brakuje indeksu wyszukiwania albo gdy indeks danego języka nie zawiera dokładnie stron dokumentacji w tym języku pod ich tytułami.
 
@@ -394,7 +394,7 @@ Do grudnia 2026 skrypt budujący usuwał wskazówki tylko z prerenderowanych str
 
 Polityka skryptów zachowuje tę kolejność. Worker strumieniuje każdą prerenderowaną stronę przez `withNonce`, czyli `HTMLRewriter`, który dodaje nonce odpowiedzi do `<script type="module">` punktu wejścia i do jego wskazówki, a niczego więcej nie zmienia, więc wskazówka w sekcji head nadal rozpoczyna pobieranie z niskim priorytetem, a moduł nadal uruchamia się, gdy parser dojdzie do końca sekcji body. Przepisywanie odbywa się strumieniowo, więc nie wstrzymuje ani jednego bajtu, ale odpowiedzi HTML nie mają `ETag`, więc przeglądarka pobiera stronę ponownie, zamiast ją rewalidować.
 
-`robots.txt` i `llms.txt` to pliki statyczne w `public/`, które omijają Workera (`"!/robots.txt", "!/llms.txt"` w `run_worker_first`). Lighthouse pobiera oba z dwusekundowym limitem czasu, a wolna odpowiedź Workera powodowała niepowodzenie jego audytów SEO i gotowości dla agentów.
+`robots.txt` i `llms.txt` to pliki statyczne w `public/`, które Cloudflare serwuje bez uruchamiania Workera. Lighthouse pobiera oba z dwusekundowym limitem czasu, a wolna odpowiedź Workera powodowała niepowodzenie jego audytów SEO i gotowości dla agentów.
 
 ## Early Hints wymieniają tylko pliki, które przetrwają wdrożenie
 

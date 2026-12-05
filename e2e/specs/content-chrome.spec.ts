@@ -5,6 +5,7 @@ import { uiTranslations } from "@fumadocs/base-ui/i18n"
 import type { Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { DOCS_CONTENT_ID, SITE_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
@@ -61,8 +62,8 @@ const CONTENT_HOLD_MS = 1500
 const REMOVED_CONTENT = "__removedContent"
 const SERVER_CONTENT = "__serverContent"
 const HYDRATING_DOCS_PAGES = [
-  { chunk: /\/assets\/authentication\.en-US-[\w-]+\.js$/u, path: DOCS_PAGE },
-  { chunk: /\/assets\/index\.en-US-[\w-]+\.js$/u, path: ROUTES.DOCS.INDEX },
+  { chunk: new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}authentication\.en-US-[\w-]+\.js$`, "u"), path: DOCS_PAGE },
+  { chunk: new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}index\.en-US-[\w-]+\.js$`, "u"), path: ROUTES.DOCS.INDEX },
 ] as const
 const SKIP_LINK_PAGES = [
   { contentId: DOCS_CONTENT_ID, path: DOCS_PAGE },

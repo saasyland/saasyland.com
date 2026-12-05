@@ -89,7 +89,7 @@ Um das Design zu ändern, bearbeite `social-card.tsx`, führe `bun run build:tes
 
 Es schreibt die Sitemaps und die Feeds als eine Liste von XML-Dateien, eine Website ohne das Feature `content`, zu dem der Blog gehört, schreibt also nur die Sitemaps, und gibt die Dateien aus, die es geschrieben hat, wie viele Seiten die Sitemap aufführt, wie viele Karten es geschrieben hat und wie lange das gedauert hat. Jede `<url>` trägt ein `<lastmod>` mit dem Tag, an dem sich ihr Inhalt zuletzt geändert hat; siehe [Datum der letzten Änderung](#last-modification-dates).
 
-Takumi und das Skript laufen nur zur Build-Zeit, und `src/server.ts` liefert `sitemap.xml`, `sitemap-pages.xml` und die Karten wie jede andere Datei aus den statischen Assets aus, mit der Cache-Richtlinie, die `public/_headers` für `/images/*` festlegt. `public/_headers` gibt beiden Sitemaps außerdem den Content-Type von `SITEMAP_CONTENT_TYPE` aus `src/lib/sitemap.ts`, den der Worker auch mit der Kurs-Sitemap sendet, sodass jede Sitemap UTF-8 angibt.
+Takumi und das Skript laufen nur zur Build-Zeit, und Cloudflare liefert `sitemap.xml`, `sitemap-pages.xml` und die Karten wie jede andere statische Datei aus, ohne den Worker, die Karten mit der Cache-Richtlinie, die `public/_headers` für `/images/*` festlegt. `public/_headers` gibt beiden Sitemaps außerdem den Content-Type von `SITEMAP_CONTENT_TYPE` aus `src/lib/sitemap.ts`, den der Worker auch mit der Kurs-Sitemap sendet, sodass jede Sitemap UTF-8 angibt.
 
 ### Datum der letzten Änderung [#last-modification-dates]
 

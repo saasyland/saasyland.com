@@ -12,10 +12,10 @@ describe("locale resolution request boundary", () => {
     ["/@id/virtual:tanstack-start-dev-client-entry", "script"],
     ["/src/presentation/styles/globals.css", "style"],
     ["/@tanstack-start/styles.css?routes=__root__", "style"],
-    ["/assets/app-A123.js", "script"],
+    ["/_build/app-A123.js", "script"],
     ["/favicon.ico", "image"],
     ["/fonts/display.woff2", "font"],
-    ["/pl/assets/logo.svg", "image"],
+    ["/pl/_build/logo.svg", "image"],
   ])("does not redirect %s or overwrite the document locale", (pathname, destination) => {
     const request = new Request(`https://example.com${pathname}`, {
       headers: { accept: "*/*", cookie: polishCookie, "sec-fetch-dest": destination },

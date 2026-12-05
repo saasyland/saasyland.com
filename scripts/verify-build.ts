@@ -12,6 +12,8 @@ import { localeLinks, localizePathname } from "~/src/integrations/use-intl/i18n.
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { BUILD_FILES_DIRECTORY } from "~/src/data/static-files"
+
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preloads"
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
@@ -19,7 +21,7 @@ import { scriptArguments } from "./run-command.ts"
 import { readWranglerEnvironment } from "./wrangler-config.ts"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
-const ASSETS_DIR = join(CLIENT_DIR, "assets")
+const ASSETS_DIR = join(CLIENT_DIR, BUILD_FILES_DIRECTORY)
 const DEPLOY_CONFIG_PATH = ".wrangler/deploy/config.json"
 const WORKER_CONFIG_PATH = "dist/server/wrangler.json"
 const SERVER_DIR = "dist/server"
@@ -29,7 +31,10 @@ const CONTENT_MODULE = /^\/\/ content\/.+\?collection=[\w-]+/mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
-const CLIENT_ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="\/(?<entry>assets\/[^"]+)")[^>]*>/u
+const CLIENT_ENTRY_SCRIPT = new RegExp(
+  `<script\\b(?=[^>]*\\btype="module")(?=[^>]*\\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
+  "u",
+)
 const MODULE_PRELOAD_HINT = new RegExp(`<link\\b(?=[^>]*\\brel="${MODULE_PRELOAD}")[^>]*>`, "gu")
 const ENTRY_HINT_PRIORITY = new RegExp(`\\bfetchpriority="${ENTRY_PRELOAD_PRIORITY}"`, "iu")
 const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u

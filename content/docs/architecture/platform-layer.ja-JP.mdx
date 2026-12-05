@@ -15,7 +15,7 @@ description: "Cloudflare のランタイム：Worker のエントリー、バイ
 | `BUNDLES`      | R2 バケット     | CLI のテンプレートバンドル。`serveBundle` が `/bundles/` 配下で配信                                                                                                               |
 | `ASSETS`       | 静的アセット    | プリレンダリング済みのページと `public` のファイル                                                                                                                                |
 
-`/assets/*`、`/fonts/*`、`/robots.txt`、`/llms.txt` へのリクエストは、Worker を実行せずに静的アセットから返されます。サーバーコードは、バインディング、シークレット、`waitUntil` を `cloudflare:workers` から読み取ります。`src/server.ts` は、返すすべてのレスポンスにセキュリティヘッダーを追加します。Worker を経由せずに配信されるファイルには、`public/_headers` のサブセットが付きます（[セキュリティと堅牢化](/docs/features/security)）。
+`/_build/`、`/fonts/`、`/images/` 配下のファイルや `robots.txt`、`llms.txt` など、静的ファイルを指すリクエストは、Worker を実行せずに静的アセットから返されます。ページや存在しないファイルへのリクエストでは Worker が実行されます。サーバーコードは、バインディング、シークレット、`waitUntil` を `cloudflare:workers` から読み取ります。`src/server.ts` は、返すすべてのレスポンスにセキュリティヘッダーを追加します。Worker を経由せずに配信されるファイルには、`public/_headers` のサブセットが付きます（[セキュリティと堅牢化](/docs/features/security)）。
 
 ## Worker とビルドが実行するもの [#what-the-worker-and-the-build-run]
 

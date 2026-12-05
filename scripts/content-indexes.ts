@@ -3,6 +3,7 @@ import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import { type Plugin, runnerImport } from "vite-plus"
 
+import { BUILD_FILES_DIRECTORY } from "../src/data/static-files.ts"
 import type * as Builder from "../src/integrations/fumadocs/fumadocs.indexes.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 
@@ -25,7 +26,7 @@ const SEARCH_INDEX = "search-index-"
 const SEARCH_INDEX_EXTENSION = ".json"
 const SEARCH_INDEX_ROUTE = "/@content-indexes/"
 const SEARCH_INDEX_REQUEST = /^\/search-index-(?<locale>[\w-]+)\.json$/u
-const ASSETS_DIRECTORY = "assets/"
+const ASSETS_DIRECTORY = `${BUILD_FILES_DIRECTORY}/`
 const HASH_LENGTH = 8
 const JSON_CONTENT_TYPE = "application/json"
 const CLIENT = "client"

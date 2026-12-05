@@ -15,7 +15,7 @@ description: "Środowisko uruchomieniowe Cloudflare: punkt wejścia Workera, bin
 | `BUNDLES` | Bucket R2          | Paczki szablonów CLI serwowane przez `serveBundle` pod `/bundles/`                                                                                                               |
 | `ASSETS`  | Zasoby statyczne   | Prerenderowane strony i pliki z `public`                                                                                                                                         |
 
-Żądania do `/assets/*`, `/fonts/*`, `/robots.txt` i `/llms.txt` są obsługiwane z zasobów statycznych bez uruchamiania Workera. Kod serwerowy odczytuje bindingi, sekrety i `waitUntil` z `cloudflare:workers`. `src/server.ts` dodaje nagłówki bezpieczeństwa do każdej zwracanej odpowiedzi; pliki serwowane bez Workera dostają ich podzbiór z `public/_headers` ([Bezpieczeństwo i utwardzanie](/docs/features/security)).
+Żądanie, które wskazuje plik statyczny, na przykład plik pod `/_build/`, `/fonts/` lub `/images/`, `robots.txt` albo `llms.txt`, jest obsługiwane z zasobów statycznych bez uruchamiania Workera; żądanie strony albo brakującego pliku go uruchamia. Kod serwerowy odczytuje bindingi, sekrety i `waitUntil` z `cloudflare:workers`. `src/server.ts` dodaje nagłówki bezpieczeństwa do każdej zwracanej odpowiedzi; pliki serwowane bez Workera dostają ich podzbiór z `public/_headers` ([Bezpieczeństwo i utwardzanie](/docs/features/security)).
 
 ## Co uruchamiają Worker i build [#what-the-worker-and-the-build-run]
 

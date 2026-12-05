@@ -89,7 +89,7 @@ Worker がリクエストごとに描画するページ、つまり <RepositoryF
 
 スクリプトはサイトマップとフィードを 1 つの XML ファイルのリストとして書き出すため、ブログを含む `content` 機能を外してビルドしたサイトではサイトマップだけを書き出します。そして、書き出したファイル、サイトマップに載せたページ数、書き出したカードの数、かかった時間を出力します。すべての `<url>` には、その内容が最後に変わった日付を示す `<lastmod>` が付きます。[最終更新日](#last-modification-dates)を参照してください。
 
-Takumi とこのスクリプトはビルド時にしか実行されず、`src/server.ts` は `sitemap.xml`、`sitemap-pages.xml`、カードをほかのファイルと同じく静的アセットから、`public/_headers` が `/images/*` に設定したキャッシュポリシーで配信します。`public/_headers` は両方のサイトマップにも `src/lib/sitemap.ts` の `SITEMAP_CONTENT_TYPE` と同じ Content-Type を付けます。Worker がコースのサイトマップに付けるものと同じなので、すべてのサイトマップが UTF-8 を宣言します。
+Takumi とこのスクリプトはビルド時にしか実行されず、`sitemap.xml`、`sitemap-pages.xml`、カードは、ほかのファイルと同じく静的ファイルとして、Worker を実行せずに Cloudflare が配信します。カードには、`public/_headers` が `/images/*` に設定したキャッシュポリシーが付きます。`public/_headers` は両方のサイトマップにも `src/lib/sitemap.ts` の `SITEMAP_CONTENT_TYPE` と同じ Content-Type を付けます。Worker がコースのサイトマップに付けるものと同じなので、すべてのサイトマップが UTF-8 を宣言します。
 
 ### 最終更新日 [#last-modification-dates]
 

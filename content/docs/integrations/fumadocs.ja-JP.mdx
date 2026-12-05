@@ -25,7 +25,7 @@ Fumadocs は `content/docs` と `content/blog` を、ローカライズされた
 `scripts/content-indexes.ts` は Vite プラグインです。Vite のモジュールランナーで `fumadocs.indexes.ts` を読み込み、それが作ったものを仮想モジュールとして提供します。ビルドでも開発サーバーでも同じように動き、開発サーバーでは `content/` 配下を編集するとインデックスが作り直されます。
 
 - `virtual:content-indexes`: `loadDocsIndex(locale)` は、ロケールのシリアライズされたページツリーと、スラッグごとのページを返します。各ページはタイトル、説明、セクション、MDX ファイルを持ちます。`loadBlogIndex(locale)` は、ロケールの公開済みの記事を新しい順に、そのフロントマター、目次、読了時間とともに返します。各ロケールのインデックスはそれぞれ専用のチャンクで、ローダーが最初に必要としたときにインポートします。
-- `virtual:docs-search`: `SEARCH_INDEXES` は、各ロケールの検索インデックスの URL を返します。ビルドは Fumadocs の `createSearchAPI("advanced")` で各インデックスを `/assets/search-index-<locale>-<hash>.json` に書き出します。元になるのは Fumadocs の `structure` が各ページから読み取る見出しと本文で、変更履歴ページには最新の日々のエントリが含まれ、各ページには Fumadocs 自身の検索が付けるのと同じパンくずリストが付きます。
+- `virtual:docs-search`: `SEARCH_INDEXES` は、各ロケールの検索インデックスの URL を返します。ビルドは Fumadocs の `createSearchAPI("advanced")` で各インデックスを `/_build/search-index-<locale>-<hash>.json` に書き出します。元になるのは Fumadocs の `structure` が各ページから読み取る見出しと本文で、変更履歴ページには最新の日々のエントリが含まれ、各ページには Fumadocs 自身の検索が付けるのと同じパンくずリストが付きます。
 
 プラグインは、これらのモジュールのコードに書き込む値をすべて `src/lib/script-json.ts` の `toScriptJson` でシリアライズします。JSON-LD のシリアライズにも同じ関数を使います（[SEO](/docs/features/seo#structured-data) を参照）。
 

@@ -16,7 +16,7 @@ Jede Regel auf dieser Seite stammt aus einer Messung, und mehrere haben eine int
 
 ## Den Boot-Graph des Workers klein halten
 
-`src/server.ts` läuft bei jeder HTML-Anfrage (`run_worker_first` in `wrangler.jsonc`), und alles, was es statisch importiert, wird bei jedem Kaltstart ausgewertet. Die Datei und die Worker-Handler, die die Features beitragen, importieren nur Konstanten und reine Hilfsfunktionen und laden den Rest, wenn eine Anfrage ihn braucht:
+`src/server.ts` läuft bei jeder HTML-Anfrage (`html_handling` steht in `wrangler.jsonc` auf `none`, sodass Cloudflare keine Seite ohne den Worker ausliefert), und alles, was es statisch importiert, wird bei jedem Kaltstart ausgewertet. Die Datei und die Worker-Handler, die die Features beitragen, importieren nur Konstanten und reine Hilfsfunktionen und laden den Rest, wenn eine Anfrage ihn braucht:
 
 ```ts
 const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -57,9 +57,9 @@ Jeder Build macht die Inhalte jetzt zu Daten, die die App als statische Dateien 
 
 - den Docs-Index: den Seitenbaum und die Seiten nach Slug, jeweils mit Titel, Beschreibung, Abschnitt und MDX-Datei;
 - den Blog-Index: die veröffentlichten Beiträge, die neuesten zuerst, mit Frontmatter, Inhaltsverzeichnis und Lesezeit;
-- den Suchindex: die exportierte Suchdatenbank von Fumadocs über die Docs-Seiten, die der Build nach `/assets/search-index-<locale>-<hash>.json` schreibt.
+- den Suchindex: die exportierte Suchdatenbank von Fumadocs über die Docs-Seiten, die der Build nach `/_build/search-index-<locale>-<hash>.json` schreibt.
 
-`loadDocsIndex` und `loadBlogIndex` aus `virtual:content-indexes` importieren den Docs- oder Blog-Index einer Locale, jeweils einen eigenen Chunk unter `/assets/`. Das Docs-Layout und die Docs-Seiten, der Blog, seine Beiträge und die Landingpage lesen sie in ihren Loadern, die bei einer clientseitigen Navigation im Browser und beim Prerendering auf dem Server laufen, und das kompilierte MDX einer Seite kommt wie bisher aus ihrem Browser-Chunk. `run_worker_first` überlässt `/assets/*` den statischen Assets von Cloudflare, sodass eine clientseitige Navigation durch die Dokumentation oder den Blog überhaupt keinen Worker anfragt. Die Suche der Dokumentation lädt bei der ersten Suchanfrage den Index ihrer Locale herunter und durchsucht ihn im Browser (siehe [Dokumentationsseite](/docs/features/docs-site#search)); `/api/search` gibt es nicht mehr.
+`loadDocsIndex` und `loadBlogIndex` aus `virtual:content-indexes` importieren den Docs- oder Blog-Index einer Locale, jeweils einen eigenen Chunk unter `/_build/`. Das Docs-Layout und die Docs-Seiten, der Blog, seine Beiträge und die Landingpage lesen sie in ihren Loadern, die bei einer clientseitigen Navigation im Browser und beim Prerendering auf dem Server laufen, und das kompilierte MDX einer Seite kommt wie bisher aus ihrem Browser-Chunk. Cloudflare liefert die Dateien unter `/_build/` als statische Assets aus, ohne den Worker, sodass eine clientseitige Navigation durch die Dokumentation oder den Blog überhaupt keinen Worker anfragt. Die Suche der Dokumentation lädt bei der ersten Suchanfrage den Index ihrer Locale herunter und durchsucht ihn im Browser (siehe [Dokumentationsseite](/docs/features/docs-site#search)); `/api/search` gibt es nicht mehr.
 
 Der deployte Worker liefert jede Docs-Seite und jeden Blogbeitrag vorgerendert aus, daher löst `scripts/deployed-worker.ts` jeden Import einer kompilierten Seite in ein einziges Modul auf, das einen Fehler wirft, und der Build kompiliert keine dieser Seiten. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn eine Datei des deployten Workers ein Modul der Dokumentation oder des Blogs enthält, wenn eine Locale keinen Suchindex hat oder wenn der Index einer Locale nicht genau die Docs-Seiten dieser Locale unter ihren Titeln enthält.
 
@@ -394,7 +394,7 @@ Bis Dezember 2026 entfernte ein Build-Skript die Hinweise nur aus den vorgerende
 
 Die Skript-Richtlinie behält diese Reihenfolge bei. Der Worker streamt jede vorgerenderte Seite durch `withNonce`, einen `HTMLRewriter`, der die Nonce der Antwort dem `<script type="module">` des Entry-Moduls und seinem Hinweis hinzufügt und sonst nichts ändert, sodass der Hinweis im Head den Download weiterhin mit niedriger Priorität startet und das Modul weiterhin läuft, sobald der Parser das Ende des Body erreicht. Das Umschreiben geschieht im Stream und hält daher kein Byte zurück, aber HTML-Antworten tragen kein `ETag`, deshalb lädt ein Browser eine Seite erneut herunter, statt sie zu revalidieren.
 
-`robots.txt` und `llms.txt` sind statische Dateien in `public/`, die den Worker umgehen (`"!/robots.txt", "!/llms.txt"` in `run_worker_first`). Lighthouse ruft beide mit einem Timeout von zwei Sekunden ab, und eine langsame Antwort des Workers ließ die Audits von Lighthouse für SEO und Agent-Readiness fehlschlagen.
+`robots.txt` und `llms.txt` sind statische Dateien in `public/`, die Cloudflare ausliefert, ohne den Worker auszuführen. Lighthouse ruft beide mit einem Timeout von zwei Sekunden ab, und eine langsame Antwort des Workers ließ die Audits von Lighthouse für SEO und Agent-Readiness fehlschlagen.
 
 ## Early Hints nennen nur Dateien, die ein Deployment überdauern
 

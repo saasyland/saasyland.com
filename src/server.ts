@@ -11,6 +11,8 @@ import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { rewritePppOffer } from "~/src/modules/license/license.pricing"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
+import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+
 import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-security-policy"
 import { serializeCookie } from "~/src/lib/cookie"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
@@ -97,15 +99,30 @@ const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 const isDocument = (response: Response): boolean =>
   response.status === HTTP_STATUS.OK && HTML.test(response.headers.get("Content-Type") ?? "")
 
+const isImmutableFile = (pathname: string): boolean => IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+
+const serveImmutableFile = async (request: Request, env: Cloudflare.Env): Promise<Response> => {
+  const file = await env.ASSETS.fetch(request)
+  if (file.status !== HTTP_STATUS.NOT_FOUND) {
+    return file
+  }
+
+  return new Response("", { headers: { "Cache-Control": MISSING_FILE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND })
+}
+
+const prerenderedDocument = (request: Request): Request => {
+  const url = new URL(request.url)
+  url.pathname = `${url.pathname === ROUTES.HOME ? "" : url.pathname}/${DOCUMENT_FILE_NAME}`
+
+  return new Request(url, request)
+}
+
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(request)
+    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
-    }
-    if (asset.status !== HTTP_STATUS.NOT_FOUND) {
-      return { policy: BASE_POLICY, response: asset }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -181,6 +198,10 @@ export default {
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
     if (handler !== undefined) {
       return withSecurityHeaders(await handler.fetch(request), { policy: BASE_POLICY, protocol })
+    }
+
+    if (isImmutableFile(pathname)) {
+      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_POLICY, protocol })
     }
 
     const moved = findMovedPage(pathname)

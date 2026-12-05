@@ -1,6 +1,7 @@
 import { DEPLOYED_HOSTS, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
+import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { signInPost } from "~/src/lib/auth"
 import { ORGANIZATION_LOGO, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "~/src/lib/seo"
@@ -9,6 +10,7 @@ import { ROUTES } from "~/src/routes"
 
 export const CONTENT_TYPE = {
   HTML: "text/html",
+  JAVASCRIPT: "text/javascript",
   JSON: "application/json",
   PLAIN_TEXT: "text/plain",
   XML: "application/xml",
@@ -20,13 +22,32 @@ export interface LiveSitePost {
   readonly name: string
 }
 
-export interface LiveSiteCheck {
+export interface LiveSiteFile {
   readonly contentType: string
+  readonly name: string
+  readonly reference: RegExp
+}
+
+export interface LiveSiteCheck {
+  readonly cacheControl?: string
+  readonly contentType: string
+  readonly file?: LiveSiteFile
   readonly path: string
   readonly post?: LiveSitePost
+  readonly status?: number
 }
 
 const ROBOTS_TXT = "/robots.txt"
+
+const CACHE_CONTROL = "cache-control"
+
+export const ENTRY_SCRIPT: LiveSiteFile = {
+  contentType: CONTENT_TYPE.JAVASCRIPT,
+  name: "entry script",
+  reference: /<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(?<path>[^"]+)"/u,
+}
+
+export const MISSING_FILE_NAME = "missing"
 
 export const LIVE_SITE_CHECK_RETRY_DELAY_MS = 5000
 
@@ -35,7 +56,7 @@ export const LIVE_SITE_CHECK_RETRY_DELAYS_MS = [LIVE_SITE_CHECK_RETRY_DELAY_MS, 
 export const LIVE_SITE_CHECK_TIMEOUT_MS = 15_000
 
 export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
-  { contentType: CONTENT_TYPE.HTML, path: ROUTES.HOME },
+  { contentType: CONTENT_TYPE.HTML, file: ENTRY_SCRIPT, path: ROUTES.HOME },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROBOTS_TXT },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.WELL_KNOWN.SECURITY_TXT },
   { contentType: CONTENT_TYPE.XML, path: SITEMAP_PATH },
@@ -48,6 +69,12 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   { contentType: CONTENT_TYPE.XML, path: ROUTES.BLOG.FEED },
   { contentType: CONTENT_TYPE.HTML, path: ROUTES.COURSES },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.COURSES },
+  ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => ({
+    cacheControl: MISSING_FILE_CACHE_CONTROL,
+    contentType: CONTENT_TYPE.PLAIN_TEXT,
+    path: `${prefix}${MISSING_FILE_NAME}`,
+    status: HTTP_STATUS.NOT_FOUND,
+  })),
 ]
 
 const METHOD = { GET: "GET", POST: "POST" } as const
@@ -79,23 +106,58 @@ const requestInit = (url: URL, { post }: LiveSiteCheck): RequestInit => {
   }
 }
 
-const describeMismatch = (request: string, response: Response, { contentType }: LiveSiteCheck): string => {
-  const answer = [String(response.status), response.headers.get("content-type")].filter((part) => part !== null).join(" ")
+const UNSET = "unset"
 
-  return `${request} answered ${answer} instead of ${String(HTTP_STATUS.OK)} ${contentType}.`
+const expectedStatus = ({ status }: LiveSiteCheck): number => status ?? HTTP_STATUS.OK
+
+const describeAnswer = (status: number, contentType: string | null, caching: readonly string[]): string =>
+  [String(status), contentType, ...caching.map((value) => `with Cache-Control ${value}`)].filter((part) => part !== null).join(" ")
+
+const describeDifference = (response: Response, check: LiveSiteCheck): string => {
+  const expectedCaching = check.cacheControl === undefined ? [] : [check.cacheControl]
+  const answeredCaching = expectedCaching.map(() => response.headers.get(CACHE_CONTROL) ?? UNSET)
+  const answered = describeAnswer(response.status, response.headers.get("content-type"), answeredCaching)
+
+  return `answered ${answered} instead of ${describeAnswer(expectedStatus(check), check.contentType, expectedCaching)}`
 }
 
-const findAnswerProblems = async (url: URL, response: Response, { post }: LiveSiteCheck): Promise<readonly string[]> =>
-  post === undefined ? [] : post.findProblems(await response.json(), url.origin)
+const answersAsExpected = (response: Response, check: LiveSiteCheck): boolean =>
+  response.status === expectedStatus(check) &&
+  response.headers.get("content-type")?.startsWith(check.contentType) === true &&
+  (check.cacheControl === undefined || response.headers.get(CACHE_CONTROL) === check.cacheControl)
+
+const findFileProblems = async (url: URL, page: Response, { contentType, name, reference }: LiveSiteFile): Promise<string[]> => {
+  const path = reference.exec(await page.text())?.groups?.["path"]
+  if (path === undefined) {
+    return [`names no ${name}`]
+  }
+
+  const file: LiveSiteCheck = { contentType, path }
+
+  try {
+    const response = await fetch(new URL(path, url), requestInit(url, file))
+
+    return answersAsExpected(response, file) ? [] : [`its ${name} ${path} ${describeDifference(response, file)}`]
+  } catch (error) {
+    return [`its ${name} ${path} did not answer: ${String(error)}`]
+  }
+}
+
+const findAnswerProblems = async (url: URL, response: Response, { file, post }: LiveSiteCheck): Promise<readonly string[]> => {
+  if (post !== undefined) {
+    return post.findProblems(await response.json(), url.origin)
+  }
+
+  return file === undefined ? [] : findFileProblems(url, response, file)
+}
 
 const findProblems = async (url: URL, check: LiveSiteCheck): Promise<string[]> => {
   const request = describeRequest(url, check)
 
   try {
     const response = await fetch(url, requestInit(url, check))
-    const contentType = response.headers.get("content-type")
-    if (response.status !== HTTP_STATUS.OK || contentType?.startsWith(check.contentType) !== true) {
-      return [describeMismatch(request, response, check)]
+    if (!answersAsExpected(response, check)) {
+      return [`${request} ${describeDifference(response, check)}.`]
     }
 
     const problems = await findAnswerProblems(url, response, check)

@@ -23,7 +23,7 @@ import englishFumadocs from "~/messages/en-US/fumadocs.json"
 import polishFumadocs from "~/messages/pl-PL/fumadocs.json"
 
 const { SEARCH_INDEXES } = vi.hoisted(() => ({
-  SEARCH_INDEXES: { "en-US": "/assets/search-index-en-US-1.json", "pl-PL": "/assets/search-index-pl-PL-1.json" },
+  SEARCH_INDEXES: { "en-US": "/_build/search-index-en-US-1.json", "pl-PL": "/_build/search-index-pl-PL-1.json" },
 }))
 
 vi.mock("virtual:docs-search", () => ({ SEARCH_INDEXES }))

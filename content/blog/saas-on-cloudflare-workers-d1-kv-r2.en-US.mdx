@@ -200,16 +200,18 @@ Let the asset store answer directly when the response is the same for everyone: 
 
 ### Worked example: every page runs the Worker, on purpose
 
-saasyland.com runs its Worker in front of every path except the files that are the same for everyone:
+saasyland.com lets the asset store answer every file it has and runs its Worker for everything else, which includes every page:
 
 ```jsonc title="wrangler.jsonc"
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/robots.txt", "!/llms.txt"],
+    "html_handling": "none",
+    "run_worker_first": ["/*.html"],
   },
 ```
+
+With `html_handling` set to `none`, the asset store serves a file only under its own name. A prerendered page is stored as `<path>/index.html`, so the address of a page matches no file and reaches the Worker, and so does a request for a file that is missing. Do not exclude a path with a negative rule such as `!/assets/*` when its files are cached for a long time: Cloudflare answers a request under a negative rule itself, also when the file is missing, with the headers that `_headers` gives the path, and a browser that asks for a new script while a deploy is still spreading keeps the `404` for as long as it would keep the script.
 
 `src/server.ts` then handles a request in this order:
 
@@ -305,7 +307,7 @@ The check exists because of a mistake. One static import of a header name from a
 
 **The route tree stopped importing content.** TanStack Start loads its route tree before it handles any request, a server function call included. Before [#236](https://github.com/saasyland/saasyland.com/pull/236), merged on 17 November 2026, the route tree imported the docs search, which imported the compiled MDX of every docs page and blog post in every language. Loading each page’s MDX only when a request needed it, and the search code only when someone searched, took the route tree from 1,635 modules and 21.7 MiB to 296 modules and 4.9 MiB, and the first server function on a new isolate went from a median of 481 ms to 341 ms on the preview deployment.
 
-**The Worker stopped holding content at all.** [#239](https://github.com/saasyland/saasyland.com/pull/239), merged on 20 November 2026, turns the docs, the blog and the search index into files that the build writes under `/assets/`. Every docs page and blog post is prerendered, client navigations read those indexes in the browser, the Worker that is deployed resolves every import of a compiled page to a module that throws, and the build fails if any page’s content reaches it. The upload went from 30,115 KiB to 13,465 KiB, and on new isolates of the preview deployment the wait before the handler started fell from a median of 934 ms to 561 ms, and the time to first byte from 1,145 ms to 676 ms. A docs navigation now makes no Worker request at all, and the docs search, which had taken between 7 and 16 seconds on its first query while each isolate built an index, now answers in under two.
+**The Worker stopped holding content at all.** [#239](https://github.com/saasyland/saasyland.com/pull/239), merged on 20 November 2026, turns the docs, the blog and the search index into files that the build writes under `/_build/`. Every docs page and blog post is prerendered, client navigations read those indexes in the browser, the Worker that is deployed resolves every import of a compiled page to a module that throws, and the build fails if any page’s content reaches it. The upload went from 30,115 KiB to 13,465 KiB, and on new isolates of the preview deployment the wait before the handler started fell from a median of 934 ms to 561 ms, and the time to first byte from 1,145 ms to 676 ms. A docs navigation now makes no Worker request at all, and the docs search, which had taken between 7 and 16 seconds on its first query while each isolate built an index, now answers in under two.
 
 What measuring taught us: the number that moved was not the code a request evaluates, which stayed about the same, but the size of the script Cloudflare had to load into a new isolate. Wrangler reported a Worker startup time of 2 ms, because only the small entry runs at startup; the wait came from loading the script into the new isolate. We matched each cold sample to `wrangler tail` by its `cf-ray` header to be sure which build and which isolate answered.
 

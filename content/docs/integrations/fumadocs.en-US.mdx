@@ -25,7 +25,7 @@ The locale prefix is hidden in Fumadocs URLs because the router adds it. Blog fr
 `scripts/content-indexes.ts` is a Vite plugin that loads `fumadocs.indexes.ts` with Vite's module runner and serves what it builds as virtual modules, in the build and in the dev server, where an edit under `content/` rebuilds them:
 
 - `virtual:content-indexes`: `loadDocsIndex(locale)` gives the serialized page tree of a locale and its pages by slug, each with its title, description, section and MDX file; `loadBlogIndex(locale)` gives the published posts of a locale, newest first, with their frontmatter, their table of contents and their reading time. Each locale's index is a chunk of its own, which a loader imports when it first needs it.
-- `virtual:docs-search`: `SEARCH_INDEXES` gives the URL of each locale's search index. The build writes each index to `/assets/search-index-<locale>-<hash>.json` with Fumadocs' `createSearchAPI("advanced")`, from the headings and text that Fumadocs' `structure` reads from each page, with the entries of the newest days in the changelog page and the breadcrumbs that Fumadocs' own search would give it.
+- `virtual:docs-search`: `SEARCH_INDEXES` gives the URL of each locale's search index. The build writes each index to `/_build/search-index-<locale>-<hash>.json` with Fumadocs' `createSearchAPI("advanced")`, from the headings and text that Fumadocs' `structure` reads from each page, with the entries of the newest days in the changelog page and the breadcrumbs that Fumadocs' own search would give it.
 
 The plugin writes every value into the code of these modules with `toScriptJson` from `src/lib/script-json.ts`, which also serializes the JSON-LD (see [SEO](/docs/features/seo#structured-data)).
 

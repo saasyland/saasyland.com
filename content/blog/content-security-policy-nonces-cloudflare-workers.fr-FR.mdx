@@ -246,13 +246,10 @@ Deux règles valent pour tous. **Trouvez chaque script que vous rendez vous-mêm
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(request)
+    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
-    }
-    if (asset.status !== HTTP_STATUS.NOT_FOUND) {
-      return { policy: BASE_POLICY, response: asset }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -371,7 +368,7 @@ const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 ```
 
-`Content-Length` disparaît aussi, car la réécriture change la longueur du corps. Tout ce qui se trouve sous `/assets/` et `/fonts/` garde un `Cache-Control` immuable d’un an.
+`Content-Length` disparaît aussi, car la réécriture change la longueur du corps. Tout ce qui se trouve sous `/_build/` et `/fonts/` garde un `Cache-Control` immuable d’un an.
 
 ## Scripts tiers
 

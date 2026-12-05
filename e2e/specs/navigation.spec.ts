@@ -7,6 +7,7 @@ import coursesNavigation from "../../messages/en-US/navigation.courses.json" wit
 import signIn from "../../messages/en-US/pages.auth.sign-in.json" with { type: "json" }
 import blog from "../../messages/en-US/pages.blog.json" with { type: "json" }
 import courses from "../../messages/en-US/pages.courses.json" with { type: "json" }
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
@@ -17,7 +18,7 @@ import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "../pages/base-page"
 
-const CLIENT_SCRIPT = /\/assets\/[\w.-]+\.js$/u
+const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
 const ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="(?<entry>[^"]+)")[^>]*>/u
 const SERVER_FUNCTION = "**/_serverFn/**"

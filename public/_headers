@@ -7,7 +7,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
 
-/assets/*
+/_build/*
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*

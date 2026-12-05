@@ -34,13 +34,15 @@ import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { SECRET_PLACEHOLDER_WORDS } from "~/src/lib/deploy-secrets"
-import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/lib/deployment"
+import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS, MISSING_FILE_NAME } from "~/src/lib/deployment"
 import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/lib/duration"
 import { FORMS_OF_ADDRESS } from "~/src/lib/forms-of-address"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_AFTER_MS } from "~/src/lib/github"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/idle-preload"
+import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
 import { NO_BREAK_SPACES } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -468,13 +470,39 @@ describe("deploy checks", () => {
 })
 
 describe("live site checks", () => {
-  it("names every path the live site check requests once, though it starts a sign-in there for each provider", () => {
+  it("names every path the live site check expects an answer from once, though it starts a sign-in there for each provider", () => {
     renderInLocale("en-US", <RepositoryFact name="liveSiteCheckPaths" />)
 
-    const paths = LIVE_SITE_CHECKS.map(({ path }) => path)
+    const paths = LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path)
     const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
     expect(printed).toEqual([...new Set(paths)])
     expect(printed.length).toBeLessThan(paths.length)
+  })
+
+  it("names apart the files that no build writes, which the live site check expects to be missing", () => {
+    renderInLocale("en-US", <RepositoryFact name="liveSiteMissingFilePaths" />)
+
+    const printed = [...screen.getByTestId("fact").querySelectorAll("code")].map((code) => code.textContent)
+    expect(printed).toEqual(IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}${MISSING_FILE_NAME}`))
+  })
+
+  it("prints how often and how far apart a page asks again for a file that failed to load", () => {
+    renderInLocale(
+      "en-US",
+      <ul>
+        <li>
+          <RepositoryFact name="missingFileRecoveryRetries" />
+        </li>
+        <li>
+          <RepositoryFact name="missingFileRecoverySeconds" unit="second" />
+        </li>
+      </ul>,
+    )
+
+    expect(listItems()).toEqual([
+      String(MISSING_FILE_RECOVERY.retries),
+      inUnit("second", MISSING_FILE_RECOVERY.retryDelay / MILLISECONDS_PER_SECOND),
+    ])
   })
 })
 

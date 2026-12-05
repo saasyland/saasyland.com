@@ -466,7 +466,7 @@ Deux détails comptent en pratique. Sur Cloudflare, une réponse servie par Work
 
 ### Les ressources statiques
 
-C’est pour les fichiers statiques que le modèle de Cloudflare est le plus simple : ils sont gratuits, illimités, « toujours servis depuis l’emplacement le plus proche de la requête » et n’exécutent jamais votre code, et `run_worker_first` décide quels chemins atteignent le Worker. saasyland.com exécute le Worker pour chaque page et laisse `/assets/*` et `/fonts/*` le contourner. Les fichiers statiques sont rapides sur Vercel aussi ; la différence, là, tient au compteur, car chaque fichier est une requête CDN.
+C’est pour les fichiers statiques que le modèle de Cloudflare est le plus simple : ils sont gratuits, illimités, « toujours servis depuis l’emplacement le plus proche de la requête » et n’exécutent jamais votre code, et `run_worker_first` décide quels chemins atteignent le Worker. saasyland.com exécute le Worker pour chaque page et laisse `/_build/*` et `/fonts/*` le contourner. Les fichiers statiques sont rapides sur Vercel aussi ; la différence, là, tient au compteur, car chaque fichier est une requête CDN.
 
 Deux mesures du site montrent ce que valent les premiers kilo-octets. Annoncer les polices sous forme de `103 Early Hints` a fait passer le First Contentful Paint de 168–208 ms à 144–164 ms. Et `robots.txt` et `llms.txt` contournent le Worker, car Lighthouse les récupère avec un délai d’expiration de deux secondes, et une réponse lente du Worker a déjà fait échouer ses audits SEO et de préparation aux agents.
 

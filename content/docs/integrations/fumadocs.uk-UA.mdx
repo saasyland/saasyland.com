@@ -25,7 +25,7 @@ Fumadocs перетворює `content/docs` і `content/blog` на локалі
 `scripts/content-indexes.ts` — це плагін Vite, який завантажує `fumadocs.indexes.ts` через module runner Vite і надає те, що той будує, як віртуальні модулі — і під час збірки, і в dev-сервері, де редагування в `content/` перебудовує їх:
 
 - `virtual:content-indexes`: `loadDocsIndex(locale)` повертає серіалізоване дерево сторінок локалі та її сторінки за slug, кожну із заголовком, описом, розділом і файлом MDX; `loadBlogIndex(locale)` повертає опубліковані дописи локалі, від найновішого, з їхнім frontmatter, змістом і часом читання. Індекс кожної локалі — окремий чанк, який loader імпортує, коли той уперше знадобиться.
-- `virtual:docs-search`: `SEARCH_INDEXES` повертає URL пошукового індексу кожної локалі. Збірка записує кожен індекс у `/assets/search-index-<locale>-<hash>.json` через `createSearchAPI("advanced")` з Fumadocs — із заголовків і тексту, які `structure` з Fumadocs читає з кожної сторінки, разом із записами останніх днів на сторінці журналу змін і хлібними крихтами, які дав би сторінці власний пошук Fumadocs.
+- `virtual:docs-search`: `SEARCH_INDEXES` повертає URL пошукового індексу кожної локалі. Збірка записує кожен індекс у `/_build/search-index-<locale>-<hash>.json` через `createSearchAPI("advanced")` з Fumadocs — із заголовків і тексту, які `structure` з Fumadocs читає з кожної сторінки, разом із записами останніх днів на сторінці журналу змін і хлібними крихтами, які дав би сторінці власний пошук Fumadocs.
 
 Плагін записує кожне значення в код цих модулів функцією `toScriptJson` із `src/lib/script-json.ts`, яка також серіалізує JSON-LD (див. [SEO](/docs/features/seo#structured-data)).
 

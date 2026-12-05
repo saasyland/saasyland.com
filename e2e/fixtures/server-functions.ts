@@ -4,9 +4,10 @@ import { join } from "node:path"
 import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
+import { BUILD_FILES_DIRECTORY } from "../../src/data/static-files"
 import { ownAddress } from "./address"
 
-const SERVER_BUILD = "dist/server/assets"
+const SERVER_BUILD = `dist/server/${BUILD_FILES_DIRECTORY}`
 export const SERVER_FUNCTION_PATH = "/_serverFn/"
 const SERVER_FUNCTION_ENTRY = /id: "(?<id>[\da-f]{64}(?:_\d+)?)",\s*name: "(?<name>\w+)",\s*filename: "(?<file>[^"]+)"/gu
 const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u

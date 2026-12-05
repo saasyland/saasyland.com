@@ -407,7 +407,7 @@ vercel billing budgets set --project my-app --amount 100
 
 ### 静的アセット
 
-Cloudflare のモデルが最も単純なのは静的ファイルです。無料かつ無制限で、「常にリクエストに最も近いロケーションから配信」され、コードを実行することはなく、そもそもどのパスが Worker に届くかは `run_worker_first` が決めます。saasyland.com はすべてのページで Worker を実行し、`/assets/*` と `/fonts/*` は Worker を経由させません。Vercel でも静的ファイルは高速です。違いはメーターで、すべてのファイルが CDN リクエストになります。
+Cloudflare のモデルが最も単純なのは静的ファイルです。無料かつ無制限で、「常にリクエストに最も近いロケーションから配信」され、コードを実行することはなく、そもそもどのパスが Worker に届くかは `run_worker_first` が決めます。saasyland.com はすべてのページで Worker を実行し、`/_build/*` と `/fonts/*` は Worker を経由させません。Vercel でも静的ファイルは高速です。違いはメーターで、すべてのファイルが CDN リクエストになります。
 
 このサイトでの 2 つの計測値が、最初の数キロバイトの価値を示しています。フォントを `103 Early Hints` で先に知らせるようにしたことで、First Contentful Paint は 168〜208 ms から 144〜164 ms に下がりました。また、`robots.txt` と `llms.txt` は Worker を経由しません。Lighthouse はこれらを 2 秒のタイムアウトで取得するため、Worker の応答が遅かったことで、SEO とエージェント対応の監査に失敗したことがあるからです。
 

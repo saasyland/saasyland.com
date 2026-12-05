@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
+import { ENTRY_SCRIPT_PATH, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
+
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -83,12 +85,10 @@ const WORKING_SIGN_INS: Readonly<Record<Provider, SignIn>> = {
   [AUTH_PROVIDER.GOOGLE]: providerSignIn(AUTH_PROVIDER.GOOGLE),
 }
 
-const PAGES: Readonly<Record<string, () => Response>> = Object.fromEntries(
-  LIVE_SITE_CHECKS.map(({ contentType, path }) => [
-    path,
-    () => new Response("body", { headers: { "content-type": contentType }, status: HTTP_STATUS.OK }),
-  ]),
-)
+const PAGES: Readonly<Record<string, () => Response>> = {
+  ...Object.fromEntries(LIVE_SITE_CHECKS.map((check) => [check.path, () => workingAnswer(check)])),
+  [ENTRY_SCRIPT_PATH]: workingEntryScript,
+}
 
 const fetchMock = vi.fn<(input: URL, init: RequestInit) => Promise<Response>>()
 

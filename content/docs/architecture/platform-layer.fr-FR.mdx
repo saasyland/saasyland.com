@@ -15,7 +15,7 @@ description: "Le runtime Cloudflare : point d’entrée du Worker, bindings, en
 | `BUNDLES` | Bucket R2            | Les bundles de modèles de la CLI, servis par `serveBundle` sous `/bundles/`                                                                                                                                            |
 | `ASSETS`  | Ressources statiques | Les pages prérendues et les fichiers de `public`                                                                                                                                                                       |
 
-Les requêtes vers `/assets/*`, `/fonts/*`, `/robots.txt` et `/llms.txt` sont servies depuis les ressources statiques sans exécuter le Worker. Le code serveur lit les bindings, les secrets et `waitUntil` depuis `cloudflare:workers`. `src/server.ts` ajoute les en-têtes de sécurité à chaque réponse qu’il renvoie ; les fichiers servis sans le Worker reçoivent le sous-ensemble défini dans `public/_headers` ([Sécurité et durcissement](/docs/features/security)).
+Une requête qui désigne un fichier statique, comme un fichier sous `/_build/`, `/fonts/` ou `/images/`, `robots.txt` ou `llms.txt`, est servie depuis les ressources statiques sans exécuter le Worker ; une page ou un fichier manquant l’exécute. Le code serveur lit les bindings, les secrets et `waitUntil` depuis `cloudflare:workers`. `src/server.ts` ajoute les en-têtes de sécurité à chaque réponse qu’il renvoie ; les fichiers servis sans le Worker reçoivent le sous-ensemble défini dans `public/_headers` ([Sécurité et durcissement](/docs/features/security)).
 
 ## Ce que le Worker et le build exécutent [#what-the-worker-and-the-build-run]
 

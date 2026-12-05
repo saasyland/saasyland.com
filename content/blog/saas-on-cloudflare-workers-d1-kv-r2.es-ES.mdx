@@ -208,16 +208,18 @@ Deja que el almacén de assets responda directamente cuando la respuesta sea la 
 
 ### Ejemplo práctico: todas las páginas ejecutan el Worker, a propósito
 
-saasyland.com ejecuta su Worker delante de todas las rutas salvo los archivos que son iguales para todos:
+saasyland.com deja que el almacén de assets sirva todos los archivos que tiene y ejecuta su Worker para todo lo demás, lo que incluye todas las páginas:
 
 ```jsonc title="wrangler.jsonc"
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/robots.txt", "!/llms.txt"],
+    "html_handling": "none",
+    "run_worker_first": ["/*.html"],
   },
 ```
+
+Con `html_handling` en `none`, el almacén de assets sirve un archivo solo bajo su propio nombre. Una página prerenderizada se guarda como `<path>/index.html`, así que la dirección de una página no coincide con ningún archivo y llega al Worker, igual que la petición de un archivo que falta. No excluyas una ruta con una regla negativa como `!/assets/*` cuando sus archivos se guardan en caché durante mucho tiempo: a una petición que cae bajo una regla negativa responde el propio Cloudflare, también cuando falta el archivo, con las cabeceras que `_headers` da a la ruta, y un navegador que pide un script nuevo mientras un despliegue aún se está propagando conserva el `404` tanto tiempo como conservaría el script.
 
 Después, `src/server.ts` gestiona una petición en este orden:
 
@@ -313,7 +315,7 @@ La comprobación existe por un error. Una sola importación estática del nombre
 
 **El árbol de rutas dejó de importar contenido.** TanStack Start carga su árbol de rutas antes de gestionar cualquier petición, incluida la llamada a una función de servidor. Antes de [#236](https://github.com/saasyland/saasyland.com/pull/236), fusionada el 17 de noviembre de 2026, el árbol de rutas importaba la búsqueda de la documentación, que importaba el MDX compilado de cada página de la documentación y de cada artículo del blog en cada idioma. Cargar el MDX de cada página solo cuando una petición lo necesitaba, y el código de búsqueda solo cuando alguien buscaba, llevó el árbol de rutas de 1.635 módulos y 21,7 MiB a 296 módulos y 4,9 MiB, y la primera función de servidor en un isolate nuevo pasó de una mediana de 481 ms a 341 ms en el despliegue de preview.
 
-**El Worker dejó de contener contenido por completo.** [#239](https://github.com/saasyland/saasyland.com/pull/239), fusionada el 20 de noviembre de 2026, convierte la documentación, el blog y el índice de búsqueda en archivos que el build escribe bajo `/assets/`. Todas las páginas de la documentación y todos los artículos del blog se prerenderizan, las navegaciones en el cliente leen esos índices en el navegador, el Worker que se despliega resuelve cada importación de una página compilada a un módulo que lanza un error, y el build falla si el contenido de alguna página llega a él. La subida pasó de 30.115 KiB a 13.465 KiB y, en isolates nuevos del despliegue de preview, la espera antes de que arrancara el handler bajó de una mediana de 934 ms a 561 ms, y el tiempo hasta el primer byte, de 1.145 ms a 676 ms. Una navegación por la documentación ya no hace ninguna petición al Worker, y la búsqueda de la documentación, que tardaba entre 7 y 16 segundos en su primera consulta mientras cada isolate construía un índice, ahora responde en menos de dos.
+**El Worker dejó de contener contenido por completo.** [#239](https://github.com/saasyland/saasyland.com/pull/239), fusionada el 20 de noviembre de 2026, convierte la documentación, el blog y el índice de búsqueda en archivos que el build escribe bajo `/_build/`. Todas las páginas de la documentación y todos los artículos del blog se prerenderizan, las navegaciones en el cliente leen esos índices en el navegador, el Worker que se despliega resuelve cada importación de una página compilada a un módulo que lanza un error, y el build falla si el contenido de alguna página llega a él. La subida pasó de 30.115 KiB a 13.465 KiB y, en isolates nuevos del despliegue de preview, la espera antes de que arrancara el handler bajó de una mediana de 934 ms a 561 ms, y el tiempo hasta el primer byte, de 1.145 ms a 676 ms. Una navegación por la documentación ya no hace ninguna petición al Worker, y la búsqueda de la documentación, que tardaba entre 7 y 16 segundos en su primera consulta mientras cada isolate construía un índice, ahora responde en menos de dos.
 
 Lo que nos enseñó medir: la cifra que se movió no fue el código que evalúa una petición, que siguió más o menos igual, sino el tamaño del script que Cloudflare tenía que cargar en un isolate nuevo. Wrangler informaba de un tiempo de arranque del Worker de 2 ms, porque en el arranque solo se ejecuta la pequeña entrada; la espera venía de cargar el script en el isolate nuevo. Emparejamos cada muestra en frío con `wrangler tail` por su cabecera `cf-ray` para estar seguros de qué build y qué isolate respondían.
 

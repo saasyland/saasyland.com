@@ -44,8 +44,8 @@ afterEach(() => {
 })
 
 it.each([
-  "Failed to fetch dynamically imported module: https://saasyland.com/assets/_site._marketing.blog-BLaFCBnh.js",
-  "error loading dynamically imported module: https://saasyland.com/assets/_site._marketing.blog-BLaFCBnh.js",
+  "Failed to fetch dynamically imported module: https://saasyland.com/_build/_site._marketing.blog-BLaFCBnh.js",
+  "error loading dynamically imported module: https://saasyland.com/_build/_site._marketing.blog-BLaFCBnh.js",
   "Importing a module script failed.",
 ])("recognises the error a browser raises for a missing chunk: %s", (message) => {
   expect(isStaleBuildError(new TypeError(message))).toBe(true)
@@ -60,10 +60,10 @@ it.each([new Error("private database details"), "Failed to fetch dynamically imp
 
 it("recognises a dependency Vite failed to preload while it listens for them", () => {
   const stopListening = listenForStaleBuilds()
-  const stylesheet = new Error("Unable to preload CSS for /assets/video-player-CQyycmlF.css")
+  const stylesheet = new Error("Unable to preload CSS for /_build/video-player-CQyycmlF.css")
   failPreload(stylesheet)
   stopListening()
-  const afterwards = new Error("Unable to preload CSS for /assets/docs-B1yvD2kQ.css")
+  const afterwards = new Error("Unable to preload CSS for /_build/docs-B1yvD2kQ.css")
   failPreload(afterwards)
 
   expect(isStaleBuildError(stylesheet)).toBe(true)
@@ -130,13 +130,13 @@ it("ignores the visitor leaving once it stops listening", () => {
 })
 
 it("claims one reload for each destination in each build", () => {
-  runBuild("/assets/index-Cb2at9Gp.js")
+  runBuild("/_build/index-Cb2at9Gp.js")
 
   expect(claimReload(DESTINATION)).toBe(true)
   expect(claimReload(DESTINATION)).toBe(false)
   expect(claimReload("/docs")).toBe(true)
 
-  runBuild("/assets/index-Cynr7XPe.js")
+  runBuild("/_build/index-Cynr7XPe.js")
 
   expect(claimReload(DESTINATION)).toBe(true)
   expect(claimReload(DESTINATION)).toBe(false)

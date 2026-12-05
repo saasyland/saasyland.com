@@ -469,7 +469,7 @@ Zwei Details zählen in der Praxis. Bei Cloudflare wird eine von Workers Cache a
 
 ### Statische Assets
 
-Bei statischen Dateien ist das Modell von Cloudflare am einfachsten: Diese Dateien sind kostenlos und unbegrenzt, werden immer vom Standort ausgeliefert, der dem Request am nächsten liegt („always served from the location nearest the request“), und führen nie deinen Code aus, und `run_worker_first` entscheidet, welche Pfade den Worker überhaupt erreichen. saasyland.com führt den Worker für jede Seite aus und lässt `/assets/*` und `/fonts/*` an ihm vorbeigehen. Auch bei Vercel sind statische Dateien schnell; der Unterschied liegt dort in der Messung, denn jede Datei ist ein CDN-Request.
+Bei statischen Dateien ist das Modell von Cloudflare am einfachsten: Diese Dateien sind kostenlos und unbegrenzt, werden immer vom Standort ausgeliefert, der dem Request am nächsten liegt („always served from the location nearest the request“), und führen nie deinen Code aus, und `run_worker_first` entscheidet, welche Pfade den Worker überhaupt erreichen. saasyland.com führt den Worker für jede Seite aus und lässt `/_build/*` und `/fonts/*` an ihm vorbeigehen. Auch bei Vercel sind statische Dateien schnell; der Unterschied liegt dort in der Messung, denn jede Datei ist ein CDN-Request.
 
 Zwei Messungen der Website zeigen, was die ersten Kilobytes wert sind. Die Schriften als `103 Early Hints` anzukündigen, brachte den First Contentful Paint von 168–208 ms auf 144–164 ms. Und `robots.txt` und `llms.txt` umgehen den Worker, weil Lighthouse sie mit einem Timeout von zwei Sekunden abruft und eine langsame Antwort des Workers einmal seine Audits für SEO und Agent-Readiness scheitern ließ.
 

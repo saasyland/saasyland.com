@@ -16,7 +16,7 @@ Each rule on this page came from a measurement, and several replaced an intuitiv
 
 ## Keep the Worker's boot graph small
 
-`src/server.ts` runs for every HTML request (`run_worker_first` in `wrangler.jsonc`), and everything it imports statically is evaluated on every cold start. It and the Worker handlers that the features add import only constants and pure helpers, and load the rest when a request needs it:
+`src/server.ts` runs for every HTML request (`html_handling` is `none` in `wrangler.jsonc`, so Cloudflare serves no page without it), and everything it imports statically is evaluated on every cold start. It and the Worker handlers that the features add import only constants and pure helpers, and load the rest when a request needs it:
 
 ```ts
 const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -57,9 +57,9 @@ Every build now turns the content into data the app imports as static files. `sc
 
 - the docs index: the page tree, and the pages by slug with their title, description, section and MDX file;
 - the blog index: the published posts, newest first, with their frontmatter, table of contents and reading time;
-- the search index: Fumadocs' exported search database of the docs pages, which the build writes to `/assets/search-index-<locale>-<hash>.json`.
+- the search index: Fumadocs' exported search database of the docs pages, which the build writes to `/_build/search-index-<locale>-<hash>.json`.
 
-`loadDocsIndex` and `loadBlogIndex` from `virtual:content-indexes` import a locale's docs or blog index, a chunk of its own under `/assets/`. The docs layout and pages, the blog, its posts and the landing page read them in their loaders, which run in the browser on a client navigation and on the server while prerendering, and a page's compiled MDX comes from its browser chunk as before. `run_worker_first` leaves `/assets/*` to Cloudflare's static assets, so a client navigation through the docs or the blog requests no Worker at all. The docs search downloads its locale's index on the first query and searches it in the browser (see [Docs site](/docs/features/docs-site#search)); `/api/search` is gone.
+`loadDocsIndex` and `loadBlogIndex` from `virtual:content-indexes` import a locale's docs or blog index, a chunk of its own under `/_build/`. The docs layout and pages, the blog, its posts and the landing page read them in their loaders, which run in the browser on a client navigation and on the server while prerendering, and a page's compiled MDX comes from its browser chunk as before. Cloudflare serves the files under `/_build/` as static assets, without the Worker, so a client navigation through the docs or the blog requests no Worker at all. The docs search downloads its locale's index on the first query and searches it in the browser (see [Docs site](/docs/features/docs-site#search)); `/api/search` is gone.
 
 The deployed Worker serves every docs page and blog post prerendered, so `scripts/deployed-worker.ts` resolves every import of a compiled page to one module that throws, and the build compiles none of them. `scripts/verify-build.ts` fails the build when any file of the deployed Worker holds a docs or blog module, when a locale has no search index, or when a locale's index does not hold exactly that locale's docs pages under their titles.
 
@@ -394,7 +394,7 @@ Until December 2026 a build script removed the hints from the prerendered pages 
 
 The script policy keeps this order. The Worker streams every prerendered page through `withNonce`, an `HTMLRewriter` that adds the response's nonce to the entry's `<script type="module">` and to its hint and changes nothing else, so the hint in the head still starts the download at low priority and the module still runs when the parser reaches the end of the body. The rewrite streams, so it holds back no byte, but HTML responses carry no `ETag`, so a browser downloads a page again instead of revalidating it.
 
-`robots.txt` and `llms.txt` are static files in `public/` that bypass the Worker (`"!/robots.txt", "!/llms.txt"` in `run_worker_first`). Lighthouse fetches both with a two-second timeout, and a slow Worker response failed its SEO and agent-readiness audits.
+`robots.txt` and `llms.txt` are static files in `public/`, which Cloudflare serves without running the Worker. Lighthouse fetches both with a two-second timeout, and a slow Worker response failed its SEO and agent-readiness audits.
 
 ## Early Hints name only files that outlive a deploy
 

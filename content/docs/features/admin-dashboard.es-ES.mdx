@@ -111,7 +111,7 @@ La cuadrícula pide cada página al servidor, como la lista de `/admin/users`: `
 
 ## Solo datos reales [#real-data-only]
 
-Cada cifra y cada fila que muestra la consola de administración se lee de D1 mediante el caso de uso de un módulo protegido por `authorized(...)`. La regla de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
+Cada cifra y cada fila que muestra la consola de administración las lee una función de servidor protegida por `authorized(...)`: de D1 mediante el caso de uso de un módulo, de Polar para los productos y de los índices del blog del build para la lista del blog. La regla de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` lo mantiene así: `bun run check` falla cuando un archivo de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` declara
 
 - una lista de dos o más números, que es una serie escrita a mano;
 - una lista de dos o más registros que llevan un número, aparte de su posición de orden (`order`);

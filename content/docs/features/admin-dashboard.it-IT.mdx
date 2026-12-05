@@ -111,7 +111,7 @@ La griglia chiede ogni pagina al server, come l’elenco di `/admin/users`: `get
 
 ## Solo dati reali [#real-data-only]
 
-Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da D1 dal caso d’uso di un modulo protetto da `authorized(...)`. La regola di lint `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
+Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. La regola di lint `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
 
 - una lista di due o più numeri, cioè una serie scritta a mano;
 - una lista di due o più record che contengono un numero, oltre alla loro posizione di ordinamento (`order`);

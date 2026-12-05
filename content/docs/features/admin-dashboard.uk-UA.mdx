@@ -111,7 +111,7 @@ metaDescription: "Каркас /admin і панель керування: ліч
 
 ## Лише реальні дані [#real-data-only]
 
-Кожне число й кожен рядок, які показує адмінпанель, читає з D1 сценарій використання модуля за `authorized(...)`. Правило лінтера `admin-data/no-literal-data` у `scripts/admin-data-lint-plugin.ts` стежить, щоб так і лишалося: `bun run check` не проходить, коли файл у `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` або `src/data/admin*.ts` оголошує
+Кожне число й кожен рядок, які показує адмінпанель, читає серверна функція за `authorized(...)`: з D1 через сценарій використання модуля, з Polar для продуктів і з індексів блогу збірки для списку дописів. Правило лінтера `admin-data/no-literal-data` у `scripts/admin-data-lint-plugin.ts` стежить, щоб так і лишалося: `bun run check` не проходить, коли файл у `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` або `src/data/admin*.ts` оголошує
 
 - список із двох чи більше чисел, тобто жорстко закодований ряд;
 - список із двох чи більше записів, що містять число, крім своєї позиції сортування (`order`);

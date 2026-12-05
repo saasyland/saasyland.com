@@ -111,7 +111,7 @@ A grade pede cada página ao servidor, como a lista de `/admin/users`: `getUsers
 
 ## Somente dados reais [#real-data-only]
 
-Todo número e toda linha que o painel administrativo mostra são lidos do D1 por um caso de uso de módulo protegido por `authorized(...)`. A regra de lint `admin-data/no-literal-data` em `scripts/admin-data-lint-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
+Todo número e toda linha que o painel administrativo mostra são lidos por uma função de servidor protegida por `authorized(...)`: do D1 por um caso de uso de módulo, do Polar para os produtos e dos índices do blog do build para a lista do blog. A regra de lint `admin-data/no-literal-data` em `scripts/admin-data-lint-plugin.ts` garante que continue assim: `bun run check` falha quando um arquivo em `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` declara
 
 - uma lista de dois ou mais números, que é uma série fixa no código;
 - uma lista de dois ou mais registros que trazem um número que não seja a sua posição de ordenação (`order`);

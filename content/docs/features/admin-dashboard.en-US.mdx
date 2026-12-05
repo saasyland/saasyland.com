@@ -111,7 +111,7 @@ The grid asks the server for every page, as the list in `/admin/users` does: `ge
 
 ## Real data only
 
-Every number and row the admin shows is read from D1 by a module use case behind `authorized(...)`. The lint rule `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` keeps it that way: `bun run check` fails when a file under `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` or `src/data/admin*.ts` declares
+Every number and row the admin shows is read by a server function behind `authorized(...)`: from D1 by a module use case, from Polar for the products, and from the build's blog indexes for the blog list. The lint rule `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` keeps it that way: `bun run check` fails when a file under `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` or `src/data/admin*.ts` declares
 
 - a list of two or more numbers, which is a hardcoded series;
 - a list of two or more records that carry a number, other than their sort position (`order`);

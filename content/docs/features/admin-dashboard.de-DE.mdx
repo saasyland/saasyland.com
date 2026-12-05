@@ -111,7 +111,7 @@ Das Raster fragt jede Seite beim Server an, wie die Liste in `/admin/users`: `ge
 
 ## Nur echte Daten [#real-data-only]
 
-Jede Zahl und jede Zeile, die der Adminbereich zeigt, wird von einem Anwendungsfall eines Moduls hinter `authorized(...)` aus D1 gelesen. Die Lint-Regel `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` sorgt dafür, dass das so bleibt: `bun run check` schlägt fehl, wenn eine Datei unter `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` oder `src/data/admin*.ts` Folgendes deklariert:
+Jede Zahl und jede Zeile, die der Adminbereich zeigt, liest eine Serverfunktion hinter `authorized(...)`: aus D1 über einen Anwendungsfall eines Moduls, für die Produkte aus Polar und für die Blogliste aus den Blog-Indizes des Builds. Die Lint-Regel `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` sorgt dafür, dass das so bleibt: `bun run check` schlägt fehl, wenn eine Datei unter `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` oder `src/data/admin*.ts` Folgendes deklariert:
 
 - eine Liste aus zwei oder mehr Zahlen, also eine fest codierte Reihe;
 - eine Liste aus zwei oder mehr Datensätzen, die eine Zahl enthalten, außer ihrer Sortierposition (`order`);

@@ -111,7 +111,7 @@ La grille demande chaque page au serveur, comme la liste de `/admin/users` : `g
 
 ## Uniquement des données réelles [#real-data-only]
 
-Chaque chiffre et chaque ligne qu’affiche l’administration est lu dans D1 par un cas d’usage de module protégé par `authorized(...)`. La règle de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` y veille : `bun run check` échoue lorsqu’un fichier de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` déclare :
+Chaque chiffre et chaque ligne qu’affiche l’administration sont lus par une fonction serveur protégée par `authorized(...)` : dans D1 par un cas d’usage de module, dans Polar pour les produits et dans les index du blog du build pour la liste du blog. La règle de lint `admin-data/no-literal-data` de `scripts/admin-data-lint-plugin.ts` y veille : `bun run check` échoue lorsqu’un fichier de `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` ou `src/data/admin*.ts` déclare :
 
 - une liste de deux nombres ou plus, c’est-à-dire une série codée en dur ;
 - une liste de deux enregistrements ou plus qui portent un nombre, autre que leur position de tri (`order`) ;

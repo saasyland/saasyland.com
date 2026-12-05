@@ -111,7 +111,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ## 実データのみ [#real-data-only]
 
-管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるモジュールのユースケースが D1 から読み取ります。`scripts/admin-data-lint-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/data/admin*.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
+管理画面が表示する数値と行はすべて、`authorized(...)` の背後にあるサーバー関数が読み取ります。D1 のデータはモジュールのユースケースが、製品は Polar から、ブログ一覧はビルドのブログインデックスから読み取ります。`scripts/admin-data-lint-plugin.ts` の lint ルール `admin-data/no-literal-data` がこれを守らせます。`src/routes/admin*.tsx`、`src/presentation/components/custom/admin/`、`src/data/admin*.ts` のファイルが次のいずれかを宣言すると、`bun run check` は失敗します。
 
 - 2 つ以上の数値のリスト。これはハードコードされた系列です。
 - 並び順（`order`）以外の数値を持つ、2 つ以上のレコードのリスト。

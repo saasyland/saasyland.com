@@ -175,6 +175,17 @@ describe("changelog entries", () => {
     )
   })
 
+  it("lists no days while no entry has reached main", async () => {
+    const repository = createGitRepository()
+
+    repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
+    repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
+
+    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toBe(
+      `${INTRODUCTION}\n\n## Unreleased\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n`,
+    )
+  })
+
   it("leaves every other page as it is", async () => {
     await expect(listIn(repositoryWithEntries(), INTRODUCTION)).resolves.toBe(INTRODUCTION)
   })

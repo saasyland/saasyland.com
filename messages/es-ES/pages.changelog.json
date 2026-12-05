@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "description": "Los cambios que llegaron al sitio web de {appName} el {date}, con su pull request y la versión que los publicó primero.",
+    "title": "Registro de cambios: {date}"
+  }
+}

@@ -33,6 +33,7 @@ const { archive, tags } = pagesBlogMessages
 const summary = (slug: string, fields: Partial<BlogPostSummary>): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
+  imageAlt: "",
   readingTimeMinutes: 5,
   summary: `${slug} summary`,
   tags: [],

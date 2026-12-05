@@ -9,6 +9,7 @@ import { countBlogTags, filterBlogPosts, normalizeSearchText, searchTerms, sortB
 const post = (title: string, fields: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
   date: "2026-08-15",
   image: undefined,
+  imageAlt: "",
   readingTimeMinutes: 10,
   summary: undefined,
   tags: [],

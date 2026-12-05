@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "description": "Zmiany, które trafiły do serwisu {appName} {date}, każda z linkiem do jej pull requestu i do wydania, które jako pierwsze ją zawierało.",
+    "title": "Lista zmian: {date}"
+  }
+}

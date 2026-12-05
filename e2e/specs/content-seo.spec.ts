@@ -224,3 +224,20 @@ test("the landing page links every comparison post of its locale", () => {
 
   expect(problems).toStrictEqual([])
 })
+
+test("every section heading of a blog post and of a docs page holds its own words alone, its copy-link button outside its name and text", async ({
+  page,
+}) => {
+  for (const path of [BLOG_POST, DOCS_PAGE]) {
+    await page.goto(path)
+    const headings = page.locator("article :is(h2, h3)[id]")
+    await expect(headings.first()).toBeVisible()
+    const named = await headings.evaluateAll((elements) =>
+      elements.map((element) => ({ link: element.querySelector(":scope > a")?.textContent ?? "", text: element.textContent ?? "" })),
+    )
+    expect(named.filter(({ link, text }) => link !== text)).toStrictEqual([])
+    for (const heading of await headings.all()) {
+      await expect(heading).toHaveAccessibleName((await heading.textContent()) ?? "")
+    }
+  }
+})

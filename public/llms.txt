@@ -1,15 +1,53 @@
 # SaaSy Land
 
-> A SaaS starter kit your AI coding agent can’t quietly break: plain code in the stack you choose, with no framework of ours underneath, sign-in on your own database, an admin, a customer workspace, docs and a blog in every supported language, an AGENTS.md for coding agents, and a code-coverage gate that fails CI. Its CLI generates a React project with TanStack Start on Cloudflare Workers and D1, with or without sign-in, from the options its configurator lets you pick; billing, the other frameworks and the other options are on the roadmap. The website’s own source is MIT licensed, so you can start from it for free.
+> A SaaS starter kit your AI coding agent can’t quietly break: plain code in the stack you choose, with no framework of ours underneath, sign-in on your own database, an admin, a customer workspace, docs and a blog in every supported language, an AGENTS.md for coding agents, and a code-coverage gate that fails CI. The website’s own source is MIT licensed, so you can start from it for free.
+
+## What the CLI generates today
+
+The `saasyland` CLI writes a React project on TanStack Start from the answers you pick in its configurator:
+
+- Deployment: Cloudflare Workers with Cloudflare D1, or self-hosted on Node with a local SQLite file
+- Architecture: a monolith, or a split API on Hono
+- Database: SQLite through Drizzle or Prisma
+- Sign-in: Better Auth on your own database, or none
+- Billing: Polar or Stripe, or none
+- Email: Resend or Plunk
+- Content: an MDX blog and docs
+- Extras: Realtime
+
+Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the configurator are on the roadmap.
 
 ## Docs
 
 - [Documentation](https://saasyland.com/docs): installation, architecture, features and guides
-- [Getting started](https://saasyland.com/docs/getting-started): prerequisites, installation and first run
+- [About the project](https://saasyland.com/docs/project/about): what SaaSy Land is, with the changelog, the roadmap, contributing, the licence and the security policy
 - [CLI](https://saasyland.com/docs/cli): running the CLI, creating a project, licence activation, CI and exit codes
+- [Getting started](https://saasyland.com/docs/getting-started): from a fresh clone to a running and deployed application
+- [Architecture](https://saasyland.com/docs/architecture): routes compose pages, modules own database tables, integrations wrap vendors
+- [Conventions](https://saasyland.com/docs/conventions): the rules every change follows and the files that show them
+- [Guides](https://saasyland.com/docs/guides): task-oriented recipes for everyday work
+- [Features](https://saasyland.com/docs/features): what each feature does today and where it lives
+- [Integrations](https://saasyland.com/docs/integrations): the vendor adapters, Better Auth, Polar, Resend, Cloudflare and more
+- [UI](https://saasyland.com/docs/ui): shadcn primitives, app components, styles, theme and branding
+- [Tooling](https://saasyland.com/docs/tooling): toolchain, quality gates, environments, tests and CI
+- [Reference](https://saasyland.com/docs/reference): routes, modules, permissions, environment variables and project conventions
 - [Test coverage](https://saasyland.com/docs/tooling/test-coverage): what each layer of tests proves, and every user and admin flow with the browser test that proves it or what is missing
 - [CLI release notes](https://saasyland.com/docs/cli/releases): what each CLI release changed
 - [Roadmap](https://saasyland.com/docs/project/roadmap): what is available now and what is arriving
+
+## Comparisons
+
+- [The best TanStack Start SaaS starter kits](https://saasyland.com/blog/best-tanstack-start-saas-starter-kits)
+- [Better Auth vs Clerk vs Auth.js](https://saasyland.com/blog/better-auth-vs-clerk-vs-authjs)
+- [Better-T-Stack vs a paid SaaS starter kit](https://saasyland.com/blog/better-t-stack-vs-saas-starter-kit)
+- [How to choose a SaaS boilerplate](https://saasyland.com/blog/how-to-choose-a-saas-boilerplate)
+- [The MakerKit alternative for engineers](https://saasyland.com/blog/makerkit-alternative-for-engineers)
+- [Polar vs Stripe vs Lemon Squeezy vs Creem](https://saasyland.com/blog/polar-vs-stripe-vs-lemon-squeezy)
+- [SaaSy Land vs Open SaaS](https://saasyland.com/blog/saasy-land-vs-open-saas)
+- [The best ShipFast alternatives](https://saasyland.com/blog/shipfast-alternative-for-engineers)
+- [Supastarter alternatives](https://saasyland.com/blog/supastarter-alternative)
+- [TanStack Start vs Next.js for SaaS](https://saasyland.com/blog/tanstack-start-vs-nextjs-for-saas)
+- [Vercel vs Cloudflare](https://saasyland.com/blog/vercel-vs-cloudflare)
 
 ## Product
 

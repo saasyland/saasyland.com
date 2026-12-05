@@ -43,7 +43,14 @@ import { FEATURE_STATUS, FEATURE_STATUSES, MARKETING_SECTION_IDS } from "~/src/d
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { ORGANIZATION_ID, SCHEMA_AVAILABILITY, SCHEMA_ITEM_CONDITION, SCHEMA_RETURN_POLICY, SOCIAL_IMAGE } from "~/src/lib/seo"
+import {
+  ORGANIZATION_ID,
+  SCHEMA_APPLICATION_CATEGORY,
+  SCHEMA_AVAILABILITY,
+  SCHEMA_ITEM_CONDITION,
+  SCHEMA_RETURN_POLICY,
+  SOCIAL_IMAGE,
+} from "~/src/lib/seo"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
 import { CliSection } from "~/src/presentation/components/custom/landing-page/sections/cli-section"
@@ -250,7 +257,7 @@ describe("regional pricing", () => {
 })
 
 describe("tier structured data", () => {
-  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once", () => {
+  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once, and the kit as a developer application offered at those prices", () => {
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
@@ -292,6 +299,22 @@ describe("tier structured data", () => {
           },
           sku: tier,
         })),
+        {
+          "@id": `${home}#application`,
+          "@type": "SoftwareApplication",
+          applicationCategory: SCHEMA_APPLICATION_CATEGORY.DEVELOPER,
+          image: `${APP_URL}${SOCIAL_IMAGE.SITE_PATH}`,
+          name: APP_NAME,
+          offers: LICENSE_TIERS.map((tier) => ({
+            "@type": "Offer",
+            name: pricing.tiers[tier].name,
+            price: TIER_PRICES[tier],
+            priceCurrency: CURRENCY_FORMAT.currency,
+            url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+          })),
+          publisher: { "@id": ORGANIZATION_ID },
+          url: home,
+        },
       ],
     })
   })

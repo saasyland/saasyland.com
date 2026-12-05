@@ -38,6 +38,7 @@ import {
 } from "~/src/presentation/components/custom/cli-roadmap"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
+import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
 import { RegionalDiscounts } from "~/src/presentation/components/custom/regional-discounts"
 import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
 import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-command"
@@ -127,6 +128,7 @@ export const mdxComponents = {
   TableRow,
   Tabs,
   TierPrice,
+  ...MDX_HEADINGS,
   a: MdxLink,
   code: MdxCode,
   li: MdxListItem,

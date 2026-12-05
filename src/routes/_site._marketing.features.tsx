@@ -51,18 +51,18 @@ const FeaturesPage = (): JSX.Element => {
             >
               {catalogue(`${group.id}.title`)}
             </h2>
-            <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
+            <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2 md:[&>li:last-child:nth-child(odd)]:col-span-2">
               {group.features.map((feature) => (
                 <li className="flex flex-col bg-background p-6 md:p-7" key={feature.id}>
                   <h3 className="text-title text-balance text-foreground">
                     <AriaLink
-                      className="group inline-flex items-baseline gap-1.5 rounded-sm outline-none hover:underline hover:underline-offset-4 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
+                      className="group rounded-sm outline-none hover:underline hover:underline-offset-4 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
                       href={feature.docs}
                     >
                       {catalogue(`${group.id}.features.${feature.id}`, REPOSITORY_FACTS)}
                       <ArrowRight
                         aria-hidden
-                        className="size-3.5 shrink-0 self-center text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
+                        className="ml-1.5 inline-block size-3.5 align-[-0.125em] text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
                         strokeWidth={2}
                       />
                     </AriaLink>

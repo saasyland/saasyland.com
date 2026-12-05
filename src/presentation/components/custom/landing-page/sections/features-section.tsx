@@ -36,9 +36,9 @@ export const FeaturesSection = (): JSX.Element => {
             name="feature-group-highlight"
           >
             {FEATURE_CATALOGUE.map((group) => (
-              <HighlightItem className="bg-background" contentClassName="h-full p-7" id={group.id} key={group.id}>
+              <HighlightItem className="bg-background" contentClassName="h-full p-6 md:p-7" id={group.id} key={group.id}>
                 <h3 className="text-title text-balance text-foreground">{catalogue(`${group.id}.title`)}</h3>
-                <ul className="mt-5 flex flex-col gap-4">
+                <ul className="mt-4 flex flex-col gap-3.5 md:mt-5 md:gap-4">
                   {group.features
                     .filter(({ highlight }) => highlight)
                     .map((feature) => (

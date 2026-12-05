@@ -56,7 +56,7 @@ export const TEAM_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-roles",
     outcome: "The admin defines a role with its permissions and gives it to a user",
-    reason: "The roles are admin and customer in auth.roles.ts; there is no role editor.",
+    reason: "The roles are admin, editor and customer in auth.roles.ts; there is no role editor.",
     status: FLOW_STATUS.TO_BUILD,
   },
 ] as const satisfies readonly Flow[]

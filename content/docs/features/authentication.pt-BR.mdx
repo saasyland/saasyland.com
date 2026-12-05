@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-Existem duas funções, `admin` e `customer` (o padrão para novos usuários).
+As funções são `admin`, `editor` e `customer` (o padrão para novos usuários). Um editor cuida dos cursos, da newsletter e do blog no console de administração.
 
 ## Guias relacionados
 

@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-Il existe deux rôles, `admin` et `customer` (le rôle par défaut des nouveaux utilisateurs).
+Les rôles sont `admin`, `editor` et `customer`, le rôle par défaut des nouveaux utilisateurs. Un éditeur travaille sur les cours, la newsletter et le blog dans la console d’administration.
 
 ## Guides associés
 

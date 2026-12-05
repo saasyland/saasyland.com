@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-Es gibt zwei Rollen: `admin` und `customer` (Standard für neue Benutzer).
+Die Rollen sind `admin`, `editor` und `customer`, die Standardrolle für neue Benutzer. Ein Redakteur betreut im Adminbereich die Kurse, den Newsletter und den Blog.
 
 ## Verwandte Anleitungen
 

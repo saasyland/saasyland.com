@@ -54,16 +54,20 @@
     "description": "Quatre briques dont tout SaaS a besoin dès le premier jour. Toutes fonctionnent déjà, et c’est autant de travail que vous n’avez pas à faire.",
     "stations": {
       "auth": {
-        "body": "Better Auth fonctionne sur votre propre base de données, au lieu d’une tarification par utilisateur qui grimpe à vos dépens. Votre table utilisateurs, vos sessions, vos marges. Avec 50 000 utilisateurs actifs par mois, la facture est la même qu’avec 50 : zéro."
+        "body": "Better Auth fonctionne sur votre propre base de données, au lieu d’une tarification par utilisateur qui grimpe à vos dépens. Votre table utilisateurs, vos sessions, vos marges. Avec 50 000 utilisateurs actifs par mois, la facture est la même qu’avec 50 : zéro.",
+        "imageAlt": "Un graphique de la facture d’authentification mensuelle à mesure que les utilisateurs actifs augmentent : la facturation par utilisateur grimpe, votre propre base de données reste à zéro"
       },
       "tests": {
-        "body": "Ce n’est pas du code improvisé en un week-end. Chaque pull request exécute {testFiles, number} fichiers de tests et {e2eSpecs, plural, one {# suite Playwright} other {# suites Playwright}}, et la fusion est bloquée dès qu’un test échoue ou que la couverture baisse. Déployez un vendredi et profitez vraiment du week-end."
+        "body": "Ce n’est pas du code improvisé en un week-end. Chaque pull request exécute {testFiles, number} fichiers de tests et {e2eSpecs, plural, one {# suite Playwright} other {# suites Playwright}}, et la fusion est bloquée dès qu’un test échoue ou que la couverture baisse. Déployez un vendredi et profitez vraiment du week-end.",
+        "imageAlt": "Une pull request qui franchit la barrière de couverture en route vers main, vérifiée par des tests unitaires, d’intégration et de composants"
       },
       "i18n": {
-        "body": "Routage par langue, traductions, fuseaux horaires et formatage des devises font partie intégrante du code. Un catalogue de {languages, number} langues, {timezones, number} fuseaux horaires et {currencies, number} devises est configuré avant votre première ligne. Le contrôle de complétude fait échouer la CI dès qu’une traduction manque."
+        "body": "Routage par langue, traductions, fuseaux horaires et formatage des devises font partie intégrante du code. Un catalogue de {languages, number} langues, {timezones, number} fuseaux horaires et {currencies, number} devises est configuré avant votre première ligne. Le contrôle de complétude fait échouer la CI dès qu’une traduction manque.",
+        "imageAlt": "Un nombre et une date mis en forme pour chaque langue tour à tour"
       },
       "edge": {
-        "body": "{generation, select, available {La CLI part de vos réponses sur ce que vous construisez et génère exactement cela, au lieu de vous imposer un moule figé contre lequel lutter ; aujourd’hui, elle génère les options que vous pouvez choisir dans le configurateur, et les autres sont à venir.} other {La CLI vous demandera ce que vous construisez et générera exactement cela, au lieu de vous imposer un moule figé contre lequel lutter ; la génération de projets arrive dans une version ultérieure.}} Du code standard dans la stack de votre choix, aujourd’hui TanStack Start sur Vite+ : HMR immédiat et typage strict pendant le développement, puis un environnement d’exécution conçu pour l’edge au déploiement."
+        "body": "{generation, select, available {La CLI part de vos réponses sur ce que vous construisez et génère exactement cela, au lieu de vous imposer un moule figé contre lequel lutter ; aujourd’hui, elle génère les options que vous pouvez choisir dans le configurateur, et les autres sont à venir.} other {La CLI vous demandera ce que vous construisez et générera exactement cela, au lieu de vous imposer un moule figé contre lequel lutter ; la génération de projets arrive dans une version ultérieure.}} Du code standard dans la stack de votre choix, aujourd’hui TanStack Start sur Vite+ : HMR immédiat et typage strict pendant le développement, puis un environnement d’exécution conçu pour l’edge au déploiement.",
+        "imageAlt": "La CLI demande ce que vous construisez et organise en dossiers un SaaS sur Cloudflare"
       }
     }
   },

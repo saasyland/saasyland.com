@@ -63,7 +63,7 @@ export const LineSection = (): JSX.Element => {
                 <ConceptLoop
                   className="mt-7 max-sm:hidden md:mt-9"
                   isDecorative
-                  label={t(`repository-facts.stations.${id}.title`, REPOSITORY_FACTS)}
+                  label={t(`stations.${id}.imageAlt`)}
                   name={loop}
                   offsetSeconds={offsetSeconds}
                   sizes={STATION_IMAGE_SIZES}

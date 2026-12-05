@@ -54,16 +54,20 @@
     "description": "Four things every SaaS needs on day one. Every one of them already runs, and every one of them is work you are not doing.",
     "stations": {
       "auth": {
-        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way."
+        "body": "Better Auth runs on your own database instead of per-user pricing that scales against you. Your user table, your sessions, your margins. The bill at 50,000 monthly actives is the same as the bill at 50, and it is zero either way.",
+        "imageAlt": "A chart of the monthly auth bill as active users grow: billing per user climbs while your own database stays at zero"
       },
       "tests": {
-        "body": "Not vibe-coded on a weekend. {testFiles, number} test files and {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}} run on every pull request, and the merge is blocked when a test fails or coverage drops. Deploy on a Friday and actually take the weekend."
+        "body": "Not vibe-coded on a weekend. {testFiles, number} test files and {e2eSpecs, plural, one {# Playwright suite} other {# Playwright suites}} run on every pull request, and the merge is blocked when a test fails or coverage drops. Deploy on a Friday and actually take the weekend.",
+        "imageAlt": "A pull request passing the coverage gate on its way to main, checked by unit, integration and component tests"
       },
       "i18n": {
-        "body": "Locale routing, translations, timezones and currency formatting are native to the codebase, not bolted on. A catalogue of {languages, number} languages with {timezones, number} timezones and {currencies, number} currencies is configured before you write a line, and a parity check fails CI the moment a translation goes missing."
+        "body": "Locale routing, translations, timezones and currency formatting are native to the codebase, not bolted on. A catalogue of {languages, number} languages with {timezones, number} timezones and {currencies, number} currencies is configured before you write a line, and a parity check fails CI the moment a translation goes missing.",
+        "imageAlt": "One number and one date formatted for each language in turn"
       },
       "edge": {
-        "body": "{generation, select, available {The CLI takes what you are building as its answers and writes that, instead of handing you one opinionated shape to fight; today it writes the options you can pick in the configurator, and the others are arriving.} other {The CLI will ask what you are building and write that, instead of handing you one opinionated shape to fight; project generation arrives in a later release.}} Plain code in the stack you choose, today TanStack Start on Vite+: instant HMR and strict types while you work, a runtime built for the edge once you ship."
+        "body": "{generation, select, available {The CLI takes what you are building as its answers and writes that, instead of handing you one opinionated shape to fight; today it writes the options you can pick in the configurator, and the others are arriving.} other {The CLI will ask what you are building and write that, instead of handing you one opinionated shape to fight; project generation arrives in a later release.}} Plain code in the stack you choose, today TanStack Start on Vite+: instant HMR and strict types while you work, a runtime built for the edge once you ship.",
+        "imageAlt": "The CLI asking what you are building and laying out a SaaS on Cloudflare in its folders"
       }
     }
   },

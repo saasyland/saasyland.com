@@ -54,16 +54,20 @@
     "description": "Cztery rzeczy, których każdy SaaS potrzebuje od pierwszego dnia. Każda z nich już działa i każdą z nich masz z głowy.",
     "stations": {
       "auth": {
-        "body": "Better Auth działa na Twojej własnej bazie danych, a nie w usłudze, która pobiera opłatę od każdego użytkownika i drożeje, gdy rośniesz. Twoja tabela użytkowników, Twoje sesje, Twoje marże. Rachunek przy 50 000 aktywnych użytkowników miesięcznie jest taki sam jak przy 50 i w obu przypadkach wynosi zero."
+        "body": "Better Auth działa na Twojej własnej bazie danych, a nie w usłudze, która pobiera opłatę od każdego użytkownika i drożeje, gdy rośniesz. Twoja tabela użytkowników, Twoje sesje, Twoje marże. Rachunek przy 50 000 aktywnych użytkowników miesięcznie jest taki sam jak przy 50 i w obu przypadkach wynosi zero.",
+        "imageAlt": "Wykres miesięcznego rachunku za uwierzytelnianie przy rosnącej liczbie aktywnych użytkowników: opłata za użytkownika rośnie, a własna baza danych zostaje na zerze"
       },
       "tests": {
-        "body": "To nie kod sklejony na szybko w weekend. Każdy pull request uruchamia testy z {testFiles, number} plików oraz {e2eSpecs, plural, one {# zestaw Playwright} few {# zestawy Playwright} many {# zestawów Playwright} other {# zestawu Playwright}}, a scalenie jest blokowane, gdy test nie przejdzie albo pokrycie spadnie. Wdrażaj w piątek i spokojnie odpocznij w weekend."
+        "body": "To nie kod sklejony na szybko w weekend. Każdy pull request uruchamia testy z {testFiles, number} plików oraz {e2eSpecs, plural, one {# zestaw Playwright} few {# zestawy Playwright} many {# zestawów Playwright} other {# zestawu Playwright}}, a scalenie jest blokowane, gdy test nie przejdzie albo pokrycie spadnie. Wdrażaj w piątek i spokojnie odpocznij w weekend.",
+        "imageAlt": "Pull request w drodze do main przechodzi próg pokrycia, który blokuje scalenie, sprawdzony testami jednostkowymi, integracyjnymi i komponentów"
       },
       "i18n": {
-        "body": "Routing według języka, tłumaczenia, strefy czasowe i formatowanie walut są częścią kodu od początku, a nie doklejone później. Katalog {languages, number} języków, {timezones, number} stref czasowych i {currencies, number} walut jest skonfigurowany, zanim napiszesz pierwszą linijkę, a kontrola kompletności tłumaczeń zatrzymuje CI, gdy tylko brakuje jakiegoś tłumaczenia."
+        "body": "Routing według języka, tłumaczenia, strefy czasowe i formatowanie walut są częścią kodu od początku, a nie doklejone później. Katalog {languages, number} języków, {timezones, number} stref czasowych i {currencies, number} walut jest skonfigurowany, zanim napiszesz pierwszą linijkę, a kontrola kompletności tłumaczeń zatrzymuje CI, gdy tylko brakuje jakiegoś tłumaczenia.",
+        "imageAlt": "Jedna liczba i jedna data sformatowane po kolei dla każdego języka"
       },
       "edge": {
-        "body": "{generation, select, available {CLI przyjmuje Twoje odpowiedzi o tym, co budujesz, i generuje dokładnie to, zamiast narzucać Ci jeden gotowy układ, z którym trzeba walczyć; dziś generuje opcje, które możesz wybrać w konfiguratorze, a kolejne są w przygotowaniu.} other {CLI zapyta, co budujesz, i wygeneruje dokładnie to, zamiast narzucać Ci jeden gotowy układ, z którym trzeba walczyć; generowanie projektów pojawi się w jednym z kolejnych wydań.}} Zwykły kod w wybranym stacku, dziś TanStack Start na Vite+: natychmiastowy HMR i ścisłe typowanie podczas pracy, a po wdrożeniu środowisko uruchomieniowe zbudowane z myślą o serwerach brzegowych."
+        "body": "{generation, select, available {CLI przyjmuje Twoje odpowiedzi o tym, co budujesz, i generuje dokładnie to, zamiast narzucać Ci jeden gotowy układ, z którym trzeba walczyć; dziś generuje opcje, które możesz wybrać w konfiguratorze, a kolejne są w przygotowaniu.} other {CLI zapyta, co budujesz, i wygeneruje dokładnie to, zamiast narzucać Ci jeden gotowy układ, z którym trzeba walczyć; generowanie projektów pojawi się w jednym z kolejnych wydań.}} Zwykły kod w wybranym stacku, dziś TanStack Start na Vite+: natychmiastowy HMR i ścisłe typowanie podczas pracy, a po wdrożeniu środowisko uruchomieniowe zbudowane z myślą o serwerach brzegowych.",
+        "imageAlt": "CLI pyta, co budujesz, i rozkłada w folderach SaaS na Cloudflare"
       }
     }
   },

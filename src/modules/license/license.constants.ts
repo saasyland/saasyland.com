@@ -40,6 +40,10 @@ export const LICENSE_STATUSES = [LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED, 
 
 export type LicenseStatus = (typeof LICENSE_STATUSES)[number]
 
+export const REVOKED_LICENSE_STATUSES = [LICENSE_STATUS.REVOKED, LICENSE_STATUS.REFUNDED] as const
+
+export type RevokedLicenseStatus = (typeof REVOKED_LICENSE_STATUSES)[number]
+
 export const LICENSE_API_ENDPOINTS = [
   "LICENSE",
   "ACTIVATE",
@@ -119,5 +123,7 @@ export const LICENSE_MUTATION_KEYS = {
 
 export const LICENSE_EMAIL_PURPOSE = {
   PURCHASE_CONFIRMATION: "purchase-confirmation",
+  REFUND_NOTICE: "refund-notice",
+  REVOCATION_NOTICE: "revocation-notice",
   UNMATCHED_ORDER_ALERT: "unmatched-order-alert",
 } as const

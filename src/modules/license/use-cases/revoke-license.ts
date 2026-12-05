@@ -4,12 +4,12 @@ import { and, eq, ne } from "drizzle-orm"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { LICENSE_STATUS, type RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 import { license, revokedLicenseOrder } from "~/src/modules/license/license.schema"
 
 interface RevokeLicenseInput {
   readonly polarOrderId: string
-  readonly status: typeof LICENSE_STATUS.REFUNDED | typeof LICENSE_STATUS.REVOKED
+  readonly status: RevokedLicenseStatus
   readonly userId: string
 }
 

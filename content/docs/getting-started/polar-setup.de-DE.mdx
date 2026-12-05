@@ -114,16 +114,16 @@ Lege für jede deployte Umgebung einen Webhook-Endpunkt an, und zwar in der Orga
 
 Der Host stammt aus `DEPLOYED_HOSTS` und der Pfad aus `ROUTES`. Wähle das Raw-Format, lass den Endpunkt aktiviert und abonniere für ihn genau die Ereignisse in `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), das die Ereignisse aller Handler in `POLAR_EVENT_HANDLERS` zusammenführt (siehe [Zahlungen](/docs/features/payments#webhooks)). Derzeit verarbeitet die Lizenz die Ereignisse in `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`) und die Kopien der Bestellungen und Abonnements die in `ORDER_WEBHOOK_EVENTS` und `SUBSCRIPTION_WEBHOOK_EVENTS`:
 
-| Ereignis                | Lizenz-Feature                                                                     | Abrechnungs-Feature                    |
-| ----------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
-| `benefit_grant.created` | Speichert den Lizenzschlüssel                                                      |                                        |
-| `benefit_grant.revoked` | Widerruft die Lizenz                                                               |                                        |
-| `order.created`         |                                                                                    | Kopiert die Bestellung nach D1         |
-| `order.paid`            | Vergibt die Lizenz                                                                 | Aktualisiert die Kopie der Bestellung  |
-| `order.refunded`        | Markiert die Lizenz als erstattet, sobald die Bestellung vollständig erstattet ist | Aktualisiert die Kopie der Bestellung  |
-| `order.updated`         |                                                                                    | Aktualisiert die Kopie der Bestellung  |
-| `subscription.created`  |                                                                                    | Kopiert das Abonnement nach D1         |
-| `subscription.updated`  |                                                                                    | Aktualisiert die Kopie des Abonnements |
+| Ereignis                | Lizenz-Feature                                                                                                    | Abrechnungs-Feature                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `benefit_grant.created` | Speichert den Lizenzschlüssel                                                                                     |                                        |
+| `benefit_grant.revoked` | Widerruft die Lizenz und benachrichtigt den Käufer                                                                |                                        |
+| `order.created`         |                                                                                                                   | Kopiert die Bestellung nach D1         |
+| `order.paid`            | Vergibt die Lizenz                                                                                                | Aktualisiert die Kopie der Bestellung  |
+| `order.refunded`        | Markiert die Lizenz als erstattet, sobald die Bestellung vollständig erstattet ist, und benachrichtigt den Käufer | Aktualisiert die Kopie der Bestellung  |
+| `order.updated`         |                                                                                                                   | Aktualisiert die Kopie der Bestellung  |
+| `subscription.created`  |                                                                                                                   | Kopiert das Abonnement nach D1         |
+| `subscription.updated`  |                                                                                                                   | Aktualisiert die Kopie des Abonnements |
 
 Wenn ein Feature beginnt, ein Ereignis zu verarbeiten, füge das Ereignis jedem Endpunkt hinzu, bevor du diesen Code deployst. Der bis dahin deployte Code bestätigt ein Ereignis, das kein Feature verarbeitet, mit 200 und tut nichts damit, daher schadet es nicht, das Ereignis zuerst hinzuzufügen, und `polar:verify` lässt das Deployment fehlschlagen, solange ein Endpunkt nicht jedes Ereignis in `POLAR_EVENTS` sendet.
 

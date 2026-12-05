@@ -16,7 +16,7 @@ import { TEST_POLAR } from "../data/polar-settings"
 import { expect, test } from "../fixtures/auth"
 import { signUpBuyer, signUpVerifiedBuyer } from "../fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { getSentEmails } from "../fixtures/emails"
+import { getSentEmails, latestEmail } from "../fixtures/emails"
 import { expectPurchaseConfirmation } from "../fixtures/license-emails"
 import {
   buyLicense,
@@ -28,6 +28,8 @@ import {
   refundOrder,
   revokeLicenseKey,
   signPaidOrder,
+  signRefund,
+  signRevocation,
   signedPurchase,
   startedCheckouts,
 } from "../fixtures/license"
@@ -45,6 +47,9 @@ const isConfirmation = ({ idempotencyKey }: { idempotencyKey: string }): boolean
   idempotencyKey.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`)
 
 const purchaseConfirmations = async (request: APIRequestContext, email: string) => (await getSentEmails(request, email)).filter(isConfirmation)
+
+const emailsWithPurpose = async (request: APIRequestContext, email: string, purpose: string) =>
+  (await getSentEmails(request, email)).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`))
 
 const openLicence = async (appPage: BasePage, page: Page): Promise<void> => {
   await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -208,6 +213,47 @@ test.describe("licence webhooks", () => {
       failure: { code: API_ERROR.LICENSE_REVOKED },
       success: false,
     })
+  })
+
+  test("a full refund emails the buyer once that the licence has ended, whether Polar's revocation of the key arrives before or after it", async ({
+    baseURL,
+    request,
+  }) => {
+    const { email, userId } = await signUpBuyer(baseURL)
+    const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
+    const refunded = await signRefund(request, orderId)
+    const revoked = await signRevocation(request, orderId)
+
+    for (const webhook of [revoked, refunded, revoked, refunded]) {
+      expect((await deliverWebhook(request, webhook)).ok()).toBe(true)
+    }
+
+    const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.REFUND_NOTICE, 1)
+    const amount = new Intl.NumberFormat("en-US", { currency: DEFAULT_CURRENCY_CODE, style: "currency" }).format(
+      TIER_PRICES[LICENSE_TIER.COMPLETE],
+    )
+    expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Complete licence was refunded`)
+    expect(notice.html).toContain(`We refunded ${amount} for order`)
+    expect(notice.html).toContain(`${ROUTES.APP.LICENSE}"`)
+    expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE)).toEqual([])
+  })
+
+  test("a revoked licence key emails the buyer once that the licence is no longer active, with the Commercial Licence", async ({
+    baseURL,
+    request,
+  }) => {
+    const { email, userId } = await signUpBuyer(baseURL)
+    const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    const revoked = await signRevocation(request, orderId)
+
+    for (const webhook of [revoked, revoked]) {
+      expect((await deliverWebhook(request, webhook)).ok()).toBe(true)
+    }
+
+    const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE, 1)
+    expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Core licence is no longer active`)
+    expect(notice.html).toContain(`${ROUTES.LICENCE}"`)
+    expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REFUND_NOTICE)).toEqual([])
   })
 
   test("a full refund of an upgrade puts the licence back on Core and its machine limit, and the key still works", async ({

@@ -114,16 +114,16 @@ Crie um endpoint de webhook para cada ambiente implantado, na organização que 
 
 O host vem de `DEPLOYED_HOSTS` e o caminho, de `ROUTES`. Escolha o formato raw, mantenha o endpoint ativado e inscreva-o exatamente nos eventos de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), que reúne os eventos de todos os handlers de `POLAR_EVENT_HANDLERS` (veja [Pagamentos](/docs/features/payments#webhooks)). Hoje a licença trata os eventos de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), e as cópias dos pedidos e das assinaturas, os de `ORDER_WEBHOOK_EVENTS` e `SUBSCRIPTION_WEBHOOK_EVENTS`:
 
-| Evento                  | Funcionalidade de licenças                                                  | Funcionalidade de cobrança     |
-| ----------------------- | --------------------------------------------------------------------------- | ------------------------------ |
-| `benefit_grant.created` | Grava a chave de licença                                                    |                                |
-| `benefit_grant.revoked` | Revoga a licença                                                            |                                |
-| `order.created`         |                                                                             | Copia o pedido para o D1       |
-| `order.paid`            | Concede a licença                                                           | Atualiza a cópia do pedido     |
-| `order.refunded`        | Marca a licença como reembolsada quando o pedido é reembolsado por completo | Atualiza a cópia do pedido     |
-| `order.updated`         |                                                                             | Atualiza a cópia do pedido     |
-| `subscription.created`  |                                                                             | Copia a assinatura para o D1   |
-| `subscription.updated`  |                                                                             | Atualiza a cópia da assinatura |
+| Evento                  | Funcionalidade de licenças                                                                      | Funcionalidade de cobrança     |
+| ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------ |
+| `benefit_grant.created` | Grava a chave de licença                                                                        |                                |
+| `benefit_grant.revoked` | Revoga a licença e avisa o comprador                                                            |                                |
+| `order.created`         |                                                                                                 | Copia o pedido para o D1       |
+| `order.paid`            | Concede a licença                                                                               | Atualiza a cópia do pedido     |
+| `order.refunded`        | Marca a licença como reembolsada quando o pedido é reembolsado por completo e avisa o comprador | Atualiza a cópia do pedido     |
+| `order.updated`         |                                                                                                 | Atualiza a cópia do pedido     |
+| `subscription.created`  |                                                                                                 | Copia a assinatura para o D1   |
+| `subscription.updated`  |                                                                                                 | Atualiza a cópia da assinatura |
 
 Quando uma funcionalidade começar a tratar um evento, adicione o evento a cada endpoint antes de fazer o deploy desse código. O código implantado até lá responde 200 a um evento que nenhuma funcionalidade trata e não faz nada com ele, então adicionar o evento antes não causa problema, e o `polar:verify` faz o deploy falhar enquanto um endpoint não enviar todos os eventos de `POLAR_EVENTS`.
 

@@ -6,12 +6,14 @@ import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/bet
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
+import { REVOKED_LICENSE_STATUSES } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_CHANNELS, WITHDRAWAL_ELIGIBILITIES } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
 
 import type changeEmailMessages from "~/messages/en-US/emails.change-email-confirmation-email.json"
 import type existingAccountMessages from "~/messages/en-US/emails.existing-account-email.json"
+import type licenseRevocationMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import type newsletterNotificationMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
 import type passwordChangedMessages from "~/messages/en-US/emails.password-changed-email.json"
 import type purchaseConfirmationMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
@@ -23,6 +25,7 @@ import type withdrawalNotificationMessages from "~/messages/en-US/emails.withdra
 import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ChangeEmailConfirmationEmail } from "~/src/presentation/emails/change-email-confirmation-email"
 import { EXISTING_ACCOUNT_EMAIL_NAMESPACE, ExistingAccountEmail } from "~/src/presentation/emails/existing-account-email"
+import { LICENSE_REVOCATION_EMAIL_NAMESPACE, LicenseRevocationEmail } from "~/src/presentation/emails/license-revocation-email"
 import { NEWSLETTER_NOTIFICATION_NAMESPACE, NewsletterNotificationEmail } from "~/src/presentation/emails/newsletter-notification-email"
 import { PASSWORD_CHANGED_EMAIL_NAMESPACE, PasswordChangedEmail } from "~/src/presentation/emails/password-changed-email"
 import { PURCHASE_CONFIRMATION_EMAIL_NAMESPACE, PurchaseConfirmationEmail } from "~/src/presentation/emails/purchase-confirmation-email"
@@ -176,6 +179,39 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => [true, false].map((withdrawal
     for (const href of Object.values(PURCHASE_LINKS)) {
       expect(html).toContain(`href="${href}"`)
     }
+  },
+)
+
+const REVOCATION_LINKS = {
+  account: "https://example.com/app/license",
+  licence: "https://example.com/licence",
+  refunds: "https://example.com/refunds",
+}
+
+it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => REVOKED_LICENSE_STATUSES.map((status) => ({ locale, status }))))(
+  "renders the $status licence notice in $locale with every value filled in and its links",
+  async ({ locale, status }) => {
+    const messages = await loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE })
+
+    const html = await render(
+      <LicenseRevocationEmail
+        links={REVOCATION_LINKS}
+        locale={locale}
+        messages={messages}
+        orderedAt={new Date("2026-11-16T09:30:00.000Z")}
+        reference="SAASYLAND-0042"
+        refunded={{ amount: 279.3, currency: "EUR" }}
+        status={status}
+        tierName="Agency"
+      />,
+    )
+
+    expect(html).toContain(`lang="${locale}"`)
+    for (const value of ["SAASYLAND-0042", "Agency", `href="${REVOCATION_LINKS.account}"`, `href="${REVOCATION_LINKS.licence}"`]) {
+      expect(html).toContain(value)
+    }
+    expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
+    expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
   },
 )
 

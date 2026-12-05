@@ -5,20 +5,18 @@ import { createElement } from "react"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
-import * as zod from "zod"
 
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { fromMinorUnits } from "~/src/modules/_core/constants/currency"
-import { localeField } from "~/src/modules/_core/utils/zod-fields"
 import { holdsCourseAccess } from "~/src/modules/lesson/lesson.access"
 import { LICENSE_EMAIL_PURPOSE, type LicenseTier } from "~/src/modules/license/license.constants"
 import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
-import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
+import { orderLocale } from "~/src/modules/order/order.utils"
 
 import type purchaseConfirmationMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
 import type coursesStepMessages from "~/messages/en-US/purchase-email.courses.json"
@@ -32,8 +30,6 @@ import { ROUTES } from "~/src/routes"
 
 const COURSES_STEP_NAMESPACE = "purchase-email.courses"
 
-const orderLocaleSchema = zod.object({ [ORDER_CHECKOUT_METADATA.LOCALE]: localeField })
-
 type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
 
 interface PurchaseConfirmation {
@@ -41,12 +37,6 @@ interface PurchaseConfirmation {
   readonly recipient: Readonly<{ email: string; id: string }>
   readonly tier: LicenseTier
   readonly withdrawalConsent: boolean
-}
-
-const orderLocale = (metadata: PaidOrder["metadata"]): SupportedLocale => {
-  const parsed = orderLocaleSchema.safeParse(metadata)
-
-  return parsed.success ? parsed.data.locale : I18N.DEFAULT_LOCALE
 }
 
 const absoluteUrl = (locale: SupportedLocale, pathname: string): string =>

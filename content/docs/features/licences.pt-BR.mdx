@@ -85,8 +85,8 @@ O elemento da licença em `POLAR_EVENT_HANDLERS`, em `src/integrations/polar/pol
 
 - `onOrderPaid` → `grantLicense`: cria ou atualiza a licença única do usuário com o pacote do produto comprado e o consentimento do comprador à entrega imediata (veja [Registros e reembolsos](#records-and-refunds)); uma compra mais recente substitui uma anterior. Um pedido com `upgrade_from_order` nos metadados vai para `upgradeLicense` em vez disso e só é concedido quando a licença que ele atualiza não está mais ativa ([Upgrade de pacote](#upgrades)). Depois, `sendPurchaseConfirmationEmail` confirma a compra (veja [Confirmação da compra](#purchase-confirmation)); quando ele falha, o handler falha, então a Polar entrega o evento de novo. Um pedido de outro produto é ignorado sem registro no log, porque o site também vende outros produtos da Polar ([Pagamentos](/docs/features/payments#checkout)), e um pedido de licença cujo cliente não corresponde a nenhuma conta é registrado no log e informado (veja [Pedidos sem conta correspondente](#orders-that-match-no-account)).
 - `onBenefitGrantCreated` → `attachLicenseKey`: grava a chave de licença da Polar na licença ou, para um pedido de upgrade cuja licença manteve a chave, desativa na Polar a chave própria do pedido (`POLAR_LICENSE_KEY_STATUS.DISABLED`). Enquanto o pedido pago não está registrado ele falha, para que a Polar reenvie; a chave de um pedido reembolsado ou de um produto que não é uma licença é confirmada.
-- `onOrderRefunded` → `revokeLicense` com o status `refunded`, só quando o pedido é reembolsado por completo; um reembolso parcial mantém a licença. Para um pedido de upgrade, `revertLicenseUpgrade` primeiro restaura o pacote e o limite de ativações anteriores.
-- `onBenefitGrantRevoked` → `revokeLicense` com o status `revoked`.
+- `onOrderRefunded` → `revokeLicense` com o status `refunded`, só quando o pedido é reembolsado por completo; um reembolso parcial mantém a licença. Para um pedido de upgrade, `revertLicenseUpgrade` primeiro restaura o pacote e o limite de ativações anteriores. Depois, `sendLicenseRevocationEmail` avisa o comprador (veja [Avisos de reembolso e revogação](#refund-and-revocation-notices)).
+- `onBenefitGrantRevoked` → `revokeLicense` com o status `revoked`, e depois `sendLicenseRevocationEmail`.
 
 `revokeLicense` define o status da licença comprada com esse pedido e registra o pedido em `revoked_license_order`, para que um webhook atrasado não possa concedê-la de novo. Ele nunca substitui `refunded`: a Polar também revoga o benefício de um pedido reembolsado, e os dois eventos podem chegar em qualquer ordem. A [API de licenças da CLI](/docs/features/cli-licence-api) responde `licenseRefunded` ou `licenseRevoked` a partir desse status.
 
@@ -129,6 +129,18 @@ Depois de `grantLicense`, `onOrderPaid` envia ao comprador a confirmação em su
 - **Marca**: `EmailBrandHeader` coloca o nome do site acima do e-mail, como nos e-mails de autenticação.
 
 As datas aparecem em UTC. A chave de idempotência é `LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION` (`license.constants.ts`) com o ID do pedido na Polar, então o Resend envia um único e-mail por pedido, não importa quantas vezes a Polar entregue `order.paid`, e o e-mail é montado só a partir do pedido, então uma entrega repetida envia a mesma requisição. Um pedido que não corresponde a nenhuma conta ou pacote não recebe confirmação; em vez disso, um pedido de licença sem conta envia um alerta ao site (veja [Pedidos sem conta correspondente](#orders-that-match-no-account)). Veja [E-mail transacional](/docs/features/email).
+
+## Avisos de reembolso e revogação [#refund-and-revocation-notices]
+
+Depois de `revokeLicense`, `onOrderRefunded` e `onBenefitGrantRevoked` chamam `sendLicenseRevocationEmail` (`src/modules/license/use-cases/send-license-revocation-email.ts`), que renderiza `LicenseRevocationEmail` (`src/presentation/emails/license-revocation-email.tsx`, namespace `emails.license-revocation-email`) e o envia para o endereço da conta titular da licença:
+
+- **Quando**: só enquanto a licença da conta tiver sido comprada com o pedido do evento e tiver o status que o evento definiu, `refunded` ou `revoked`. Um pedido de upgrade reembolsado, cuja licença mantém o pedido com que foi comprada, e uma conta sem licença não recebem aviso. Uma chave revogada cujo pedido a Polar reembolsou também não recebe: a Polar revoga o benefício de um pedido reembolsado, e o aviso de reembolso vale para os dois, qualquer que seja o evento que chegue primeiro.
+- **Pedido**: o e-mail lê o pedido com `polar.orders.get` e o identifica pelo número da fatura, ou pelo ID do pedido na Polar enquanto ele ainda não tem um, com a data e o pacote com o nome que os cards de preços dão a ele.
+- **Reembolsada**: o valor reembolsado, `refunded_amount` mais `refunded_tax_amount` na moeda do pedido, que a Polar o devolve no método de pagamento usado e que o reembolso encerra a licença e o direito de usar os aplicativos gerados com ela, com links para a Licença Comercial e a Política de reembolso.
+- **Revogada**: que a licença não está mais ativa e a chave não funciona mais, com um link para a Licença Comercial, que explica o que isso significa para os aplicativos gerados com ela.
+- **Idioma e links**: o `metadata.locale` do pedido, como na confirmação da compra, ou inglês quando não há um; um botão para a página da licença com `EmailFallbackLink` embaixo, e o endereço de contato.
+
+A chave de idempotência é `LICENSE_EMAIL_PURPOSE.REFUND_NOTICE` ou `LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE` (`license.constants.ts`) com o ID do pedido na Polar, então o Resend envia um único aviso de cada tipo por pedido, não importa quantas vezes a Polar entregue o evento. Quando o e-mail falha, o handler falha, a Polar entrega o evento de novo e `revokeLicense` não muda nada na segunda vez.
 
 ## Pedidos sem conta correspondente [#orders-that-match-no-account]
 

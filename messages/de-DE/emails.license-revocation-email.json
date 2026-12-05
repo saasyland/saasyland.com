@@ -1,0 +1,17 @@
+{
+  "refunded": {
+    "subject": "Deine Lizenz für SaaSy Land {tier} wurde erstattet",
+    "heading": "Deine Lizenz für {tier} wurde erstattet",
+    "details": "Wir haben dir {amount} für die Bestellung {reference} vom {date} erstattet. Polar, unser Merchant of Record, schreibt den Betrag der Zahlungsmethode gut, mit der du bezahlt hast; wie lange das dauert, hängt von deiner Bank oder deinem Kartenanbieter ab.",
+    "effect": "Die Erstattung beendet die Lizenz für diesen Kauf: Der Lizenzschlüssel funktioniert nicht mehr, die CLI lehnt ihn ab, und das Recht, damit generierte Anwendungen zu nutzen, endet, wie die <licence>kommerzielle Lizenz</licence> und die <refunds>Erstattungsbedingungen</refunds> erklären."
+  },
+  "revoked": {
+    "subject": "Deine Lizenz für SaaSy Land {tier} ist nicht mehr aktiv",
+    "heading": "Deine Lizenz für {tier} ist nicht mehr aktiv",
+    "details": "Die Lizenz aus der Bestellung {reference} vom {date} wurde deaktiviert. Der Schlüssel funktioniert nicht mehr, und die CLI lehnt ihn ab.",
+    "effect": "Was das für die Anwendungen bedeutet, die du damit generiert hast, erklärt die <licence>kommerzielle Lizenz</licence>."
+  },
+  "button": "Lizenz öffnen",
+  "fallback": "Falls die Schaltfläche nicht funktioniert, öffne diesen Link:",
+  "contact": "Falls du das für einen Fehler hältst, schreib an <mail>{email}</mail> und nenne die Bestellnummer."
+}

@@ -15,6 +15,7 @@ import { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license
 import { grantLicense } from "~/src/modules/license/use-cases/grant-license"
 import { revertLicenseUpgrade } from "~/src/modules/license/use-cases/revert-license-upgrade"
 import { revokeLicense } from "~/src/modules/license/use-cases/revoke-license"
+import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send-license-revocation-email"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { sendUnmatchedOrderAlert } from "~/src/modules/license/use-cases/send-unmatched-order-alert"
 import { upgradeLicense } from "~/src/modules/license/use-cases/upgrade-license"
@@ -118,6 +119,7 @@ export const licenseWebhookHandlers = {
 
     if (account !== undefined) {
       await revokeLicense({ polarOrderId: data.order_id, status: LICENSE_STATUS.REVOKED, userId: account.id })
+      await sendLicenseRevocationEmail({ polarOrderId: data.order_id, recipient: account, status: LICENSE_STATUS.REVOKED })
     }
   },
 
@@ -172,5 +174,6 @@ export const licenseWebhookHandlers = {
     }
 
     await revokeLicense({ polarOrderId: data.id, status: LICENSE_STATUS.REFUNDED, userId: account.id })
+    await sendLicenseRevocationEmail({ polarOrderId: data.id, recipient: account, status: LICENSE_STATUS.REFUNDED })
   },
 } satisfies Record<keyof typeof LICENSE_WEBHOOK_EVENTS, unknown>

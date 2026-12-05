@@ -75,6 +75,7 @@ import { Route as SiteMarketingBlogSplatRouteImport } from './routes/_site._mark
 import { Route as SiteMarketingCoursesIndexRouteImport } from './routes/_site._marketing.courses.index'
 import { Route as SiteMarketingNewsletterConfirmRouteImport } from './routes/_site._marketing.newsletter.confirm'
 import { Route as SiteMarketingNewsletterUnsubscribeRouteImport } from './routes/_site._marketing.newsletter.unsubscribe'
+import { Route as SiteMarketingPreviewLandingRouteImport } from './routes/_site._marketing.preview.landing'
 import { Route as ApiCliV1ActivationsRouteImport } from './routes/api/cli.v1.activations'
 import { Route as ApiCliV1LicenseRouteImport } from './routes/api/cli.v1.license'
 import { Route as SiteMarketingBlogPagePageRouteImport } from './routes/_site._marketing.blog.page.$page'
@@ -419,6 +420,12 @@ const SiteMarketingNewsletterUnsubscribeRoute =
     path: '/newsletter/unsubscribe',
     getParentRoute: () => SiteMarketingRoute,
   } as any)
+const SiteMarketingPreviewLandingRoute =
+  SiteMarketingPreviewLandingRouteImport.update({
+    id: '/preview/landing',
+    path: '/preview/landing',
+    getParentRoute: () => SiteMarketingRoute,
+  } as any)
 const ApiCliV1ActivationsRoute = ApiCliV1ActivationsRouteImport.update({
   id: '/api/cli/v1/activations',
   path: '/api/cli/v1/activations',
@@ -535,6 +542,7 @@ export interface FileRoutesByFullPath {
   '/blog/$': typeof SiteMarketingBlogSplatRoute
   '/newsletter/confirm': typeof SiteMarketingNewsletterConfirmRoute
   '/newsletter/unsubscribe': typeof SiteMarketingNewsletterUnsubscribeRoute
+  '/preview/landing': typeof SiteMarketingPreviewLandingRoute
   '/api/cli/v1/activations': typeof ApiCliV1ActivationsRouteWithChildren
   '/api/cli/v1/license': typeof ApiCliV1LicenseRoute
   '/blog/': typeof SiteMarketingBlogIndexRoute
@@ -602,6 +610,7 @@ export interface FileRoutesByTo {
   '/blog/$': typeof SiteMarketingBlogSplatRoute
   '/newsletter/confirm': typeof SiteMarketingNewsletterConfirmRoute
   '/newsletter/unsubscribe': typeof SiteMarketingNewsletterUnsubscribeRoute
+  '/preview/landing': typeof SiteMarketingPreviewLandingRoute
   '/api/cli/v1/activations': typeof ApiCliV1ActivationsRouteWithChildren
   '/api/cli/v1/license': typeof ApiCliV1LicenseRoute
   '/blog': typeof SiteMarketingBlogIndexRoute
@@ -680,6 +689,7 @@ export interface FileRoutesById {
   '/_site/_marketing/blog/$': typeof SiteMarketingBlogSplatRoute
   '/_site/_marketing/newsletter/confirm': typeof SiteMarketingNewsletterConfirmRoute
   '/_site/_marketing/newsletter/unsubscribe': typeof SiteMarketingNewsletterUnsubscribeRoute
+  '/_site/_marketing/preview/landing': typeof SiteMarketingPreviewLandingRoute
   '/api/cli/v1/activations': typeof ApiCliV1ActivationsRouteWithChildren
   '/api/cli/v1/license': typeof ApiCliV1LicenseRoute
   '/_site/_marketing/blog/': typeof SiteMarketingBlogIndexRoute
@@ -757,6 +767,7 @@ export interface FileRouteTypes {
     | '/blog/$'
     | '/newsletter/confirm'
     | '/newsletter/unsubscribe'
+    | '/preview/landing'
     | '/api/cli/v1/activations'
     | '/api/cli/v1/license'
     | '/blog/'
@@ -824,6 +835,7 @@ export interface FileRouteTypes {
     | '/blog/$'
     | '/newsletter/confirm'
     | '/newsletter/unsubscribe'
+    | '/preview/landing'
     | '/api/cli/v1/activations'
     | '/api/cli/v1/license'
     | '/blog'
@@ -901,6 +913,7 @@ export interface FileRouteTypes {
     | '/_site/_marketing/blog/$'
     | '/_site/_marketing/newsletter/confirm'
     | '/_site/_marketing/newsletter/unsubscribe'
+    | '/_site/_marketing/preview/landing'
     | '/api/cli/v1/activations'
     | '/api/cli/v1/license'
     | '/_site/_marketing/blog/'
@@ -1389,6 +1402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteMarketingNewsletterUnsubscribeRouteImport
       parentRoute: typeof SiteMarketingRoute
     }
+    '/_site/_marketing/preview/landing': {
+      id: '/_site/_marketing/preview/landing'
+      path: '/preview/landing'
+      fullPath: '/preview/landing'
+      preLoaderRoute: typeof SiteMarketingPreviewLandingRouteImport
+      parentRoute: typeof SiteMarketingRoute
+    }
     '/api/cli/v1/activations': {
       id: '/api/cli/v1/activations'
       path: '/api/cli/v1/activations'
@@ -1502,6 +1522,7 @@ interface SiteMarketingRouteChildren {
   SiteMarketingAuthorsAuthorRoute: typeof SiteMarketingAuthorsAuthorRoute
   SiteMarketingNewsletterConfirmRoute: typeof SiteMarketingNewsletterConfirmRoute
   SiteMarketingNewsletterUnsubscribeRoute: typeof SiteMarketingNewsletterUnsubscribeRoute
+  SiteMarketingPreviewLandingRoute: typeof SiteMarketingPreviewLandingRoute
 }
 
 const SiteMarketingRouteChildren: SiteMarketingRouteChildren = {
@@ -1522,6 +1543,7 @@ const SiteMarketingRouteChildren: SiteMarketingRouteChildren = {
   SiteMarketingNewsletterConfirmRoute: SiteMarketingNewsletterConfirmRoute,
   SiteMarketingNewsletterUnsubscribeRoute:
     SiteMarketingNewsletterUnsubscribeRoute,
+  SiteMarketingPreviewLandingRoute: SiteMarketingPreviewLandingRoute,
 }
 
 const SiteMarketingRouteWithChildren = SiteMarketingRoute._addFileChildren(

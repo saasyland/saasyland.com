@@ -12,6 +12,9 @@ import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { starCountQuery } from "~/src/lib/github"
 
+import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
+import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
+
 const SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
 const PUBLIC_QUERY = "public: true"
@@ -20,6 +23,8 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
   "src/lib/github.ts": () => executeQuery(starCountQuery),
+  "src/presentation/components/custom/blog/compared-posts.tsx": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
+  "src/presentation/components/custom/landing-page/sections/notes-section.tsx": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
 afterEach(() => vi.restoreAllMocks())

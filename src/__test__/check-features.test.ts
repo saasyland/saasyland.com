@@ -85,7 +85,12 @@ describe("removedNames", () => {
         [ROUTES_FILE, [FEATURES[FEATURE.NEWSLETTER].names, FEATURES[FEATURE.TEAM].names].flatMap((names) => names?.[ROUTES_FILE] ?? [])],
       ]),
     )
-    expect(removedNames([FEATURE.PAGE_BUILDER])).toStrictEqual(new Map())
+    expect(removedNames([FEATURE.PAGE_BUILDER])).toStrictEqual(
+      new Map([
+        [ACCESS_FILE, ["APP_STATEMENTS.page"]],
+        [ROUTES_FILE, ["ROUTES.PREVIEW"]],
+      ]),
+    )
   })
 })
 
@@ -152,7 +157,9 @@ describe("featureRemoval", () => {
   })
 
   it("changes nothing when the kept files name nothing the removed features take away", () => {
-    expect(featureRemoval([FEATURE.PAGE_BUILDER], FILES, PROJECT)).toMatchObject({ problems: [], sources: new Map() })
+    const files = FILES.filter((file) => file !== ROUTES_FILE)
+
+    expect(featureRemoval([FEATURE.PAGE_BUILDER], files, PROJECT)).toMatchObject({ problems: [], sources: new Map() })
   })
 })
 

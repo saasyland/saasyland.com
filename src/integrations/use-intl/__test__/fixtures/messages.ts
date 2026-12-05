@@ -17,6 +17,16 @@ export const getTestMessages = (locale: SupportedLocale): AbstractIntlMessages =
       .map(([path, messages]): NamespaceEntry => [toNamespace(path), messages]),
   )
 
+export const getTestNamespace = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }): AbstractIntlMessages => {
+  const entry = Object.entries(fixtures).find(([path]) => path.endsWith(`/${locale}/${namespace}.json`))
+
+  if (entry === undefined) {
+    throw new Error(`No messages/${locale}/${namespace}.json`)
+  }
+
+  return entry[1]
+}
+
 export const getNavigationLabel = (locale: SupportedLocale): ((entry: Pick<SiteEntry, "label" | "signedIn">) => string) => {
   const t = createTranslator<Messages>({ locale, messages: getTestMessages(locale) })
 

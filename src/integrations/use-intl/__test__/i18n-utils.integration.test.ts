@@ -1,7 +1,13 @@
 import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it } from "vite-plus/test"
 
-import { buildMessageTree, loadNamespace, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import {
+  buildMessageTree,
+  loadNamespace,
+  messagesQueryOptions,
+  overlayMessages,
+  preloadNamespaces,
+} from "~/src/integrations/use-intl/i18n.messages"
 
 describe("bundled locale namespaces", () => {
   it("rejects missing namespace files", async () => {
@@ -33,6 +39,15 @@ describe("bundled locale namespaces", () => {
       ]),
     ).toEqual({ pages: { console: { title: "Console", users: { title: "Users" } } } })
     expect(parent).toEqual({ title: "Console" })
+  })
+  it("lays a draft namespace over loaded messages and leaves the loaded tree as it was", () => {
+    const loaded = { common: { save: "Save" }, pages: { landing: { hero: { lead: "Kept", title: "Old" } } } }
+
+    expect(overlayMessages(loaded, [["pages.landing.hero", { title: "New" }]])).toEqual({
+      common: { save: "Save" },
+      pages: { landing: { hero: { lead: "Kept", title: "New" } } },
+    })
+    expect(loaded.pages.landing.hero.title).toBe("Old")
   })
   it("keeps a namespace nested below a key of its parent, whichever of the two loads first", () => {
     const parent = { users: { title: "Users" } }

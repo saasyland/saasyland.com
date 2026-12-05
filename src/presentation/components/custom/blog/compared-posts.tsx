@@ -1,18 +1,18 @@
 import type { JSX } from "react"
 
-import { Link, getRouteApi } from "@tanstack/react-router"
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
 import { formatPostText } from "~/src/lib/post-text"
-
-const landingRoute = getRouteApi("/_site/_marketing/")
 
 export const COMPARISON_GROUP = {
   KITS: "kits",
@@ -29,8 +29,7 @@ export interface ComparedPost {
   readonly url: string
 }
 
-export const loadComparedPosts = async (): Promise<ComparedPost[]> => {
-  const locale = getCurrentLocale()
+export const loadComparedPosts = async (locale: SupportedLocale): Promise<ComparedPost[]> => {
   const posts = await loadBlogIndex(locale)
 
   return posts
@@ -42,10 +41,18 @@ export const loadComparedPosts = async (): Promise<ComparedPost[]> => {
     }))
 }
 
+export const comparedPostsQuery = (locale: SupportedLocale) =>
+  queryOptions({
+    meta: { public: true },
+    queryFn: () => loadComparedPosts(locale),
+    queryKey: ["blog", "compared", locale],
+    staleTime: Infinity,
+  })
+
 export const ComparedPosts = (): JSX.Element | undefined => {
   const t = useTranslations("pages.landing.compare.content")
 
-  const { compared } = landingRoute.useLoaderData()
+  const { data: compared } = useSuspenseQuery(comparedPostsQuery(getCurrentLocale()))
 
   const groups = COMPARISON_GROUPS.map((group) => ({ group, posts: compared.filter((post) => post.group === group) })).filter(
     ({ posts }) => posts.length > 0,

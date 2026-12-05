@@ -10,7 +10,14 @@ import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/
 import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COUNTRY_HEADER, HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import {
+  CONTENT_SECURITY_POLICY,
+  COUNTRY_HEADER,
+  HTTPS_SECURITY_HEADERS,
+  HTTP_STATUS,
+  SECURITY_HEADERS,
+  SELF_FRAMING,
+} from "~/src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
@@ -107,6 +114,26 @@ it("gives every page the Worker renders a script policy with a nonce of its own,
   expect(second.headers.get(POLICY_HEADER)).toBe(documentPolicy(renderedNonce(1), [polarCheckoutOrigin(env.POLAR_SERVER)]))
   expect(first.headers.get(POLICY_HEADER)).toContain("frame-ancestors 'none'")
 })
+
+const FRAME_OPTIONS_HEADER = "X-Frame-Options"
+
+it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
+  "lets only the site itself frame the landing preview at %s, and nothing frame any other page",
+  async (path) => {
+    const preview = await worker.fetch(new Request(`http://localhost${path}`), env)
+    const page = await worker.fetch(new Request("http://localhost/auth/sign-in"), env)
+
+    expect(preview.headers.get(POLICY_HEADER)).toBe(
+      documentPolicy(renderedNonce(0), [polarCheckoutOrigin(env.POLAR_SERVER)]).replace(
+        CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
+        SELF_FRAMING.FRAME_ANCESTORS,
+      ),
+    )
+    expect(preview.headers.get(FRAME_OPTIONS_HEADER)).toBe(SELF_FRAMING.FRAME_OPTIONS)
+    expect(page.headers.get(POLICY_HEADER)).toContain(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS)
+    expect(page.headers.get(FRAME_OPTIONS_HEADER)).toBe(SECURITY_HEADERS[FRAME_OPTIONS_HEADER])
+  },
+)
 
 it.each([
   { origin: "https://polar.sh", server: POLAR_SERVER.PRODUCTION },

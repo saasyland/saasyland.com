@@ -1,11 +1,13 @@
 import type { JSX } from "react"
 
-import { Link, getRouteApi } from "@tanstack/react-router"
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
 import { type BlogPostSummary, blogNotes, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -16,19 +18,24 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 
 import { ROUTES } from "~/src/routes"
 
-const landingRoute = getRouteApi("/_site/_marketing/")
-
 interface LandingNotes {
   readonly latest: BlogPostSummary[]
   readonly lead: BlogPostSummary | undefined
 }
 
-export const loadLandingNotes = async (): Promise<LandingNotes> => {
-  const locale = getCurrentLocale()
+export const loadLandingNotes = async (locale: SupportedLocale): Promise<LandingNotes> => {
   const { latest, lead } = blogNotes(await loadBlogIndex(locale))
 
   return { latest: latest.map((post) => toBlogPostSummary(post, locale)), lead: lead && toBlogPostSummary(lead, locale) }
 }
+
+export const landingNotesQuery = (locale: SupportedLocale) =>
+  queryOptions({
+    meta: { public: true },
+    queryFn: () => loadLandingNotes(locale),
+    queryKey: ["blog", "notes", locale],
+    staleTime: Infinity,
+  })
 
 const GRID_DELAY_MS = 100
 
@@ -84,7 +91,7 @@ const LeadNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
 export const NotesSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.notes")
 
-  const { notes } = landingRoute.useLoaderData()
+  const { data: notes } = useSuspenseQuery(landingNotesQuery(getCurrentLocale()))
 
   return (
     <section className="relative border-t border-border">

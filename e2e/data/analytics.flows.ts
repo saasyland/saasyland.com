@@ -4,8 +4,8 @@ export const ANALYTICS_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-analytics",
-    outcome: "An analytics screen shows page views, visitors, retention and churn",
-    reason: "There is no analytics screen: the app collects no page analytics. The dashboard's revenue comes from the order copies.",
-    status: FLOW_STATUS.TO_BUILD,
+    outcome: "An analytics screen shows page views, visits, the sign-up and checkout funnel, retention and churn",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "admin-analytics.spec.ts", title: "the analytics screen shows page views, visits, the funnel, buyer retention and churn" }],
   },
 ] as const satisfies readonly Flow[]

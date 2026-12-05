@@ -11,6 +11,7 @@ import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.sess
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { seedAnalyticsQueries } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
 import { seedAuthQueries } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { seedCoursesQueries } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
 import { seedLicenseQueries } from "~/src/presentation/components/custom/admin/__test__/license.fixtures"
@@ -30,6 +31,7 @@ export const adminQueryClient = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
   for (const seed of [
+    seedAnalyticsQueries,
     seedAuthQueries,
     seedCoursesQueries,
     seedLicenseQueries,

@@ -57,6 +57,8 @@ export const CHECKOUT_RATE_LIMIT = { max: 10, window: SECONDS_PER_MINUTE } as co
 
 export const ORDER_QUERY_KEYS = {
   ALL: ["order"],
+  BUYER_RETENTION: ["order", "getBuyerRetention"],
+  CHURN: ["order", "getChurn"],
   CURRENT: ["order", "current"],
   CURRENT_INVOICE: ["order", "currentInvoice"],
   CUSTOMERS: ["order", "getCustomers"],
@@ -65,6 +67,7 @@ export const ORDER_QUERY_KEYS = {
   LIST: ["order", "getOrders"],
   PRODUCT_SALES: ["order", "getProductSales"],
   REVENUE: ["order", "getRevenue"],
+  SALES_FUNNEL: ["order", "getSalesFunnel"],
   SEARCH: ["order", "searchOrders"],
   USER: ["order", "getUserOrders"],
 } as const

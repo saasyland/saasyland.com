@@ -1,14 +1,78 @@
 ---
 title: "Analítica"
-description: "No se recopila analítica de páginas; el panel de administración muestra los ingresos y las altas a partir de D1, y la observabilidad de Workers guarda los registros."
-metaTitle: "Analítica sin rastreadores: ingresos y altas"
-metaDescription: "Sin analítica de páginas: el panel de administración muestra los ingresos y las altas a partir de D1, y la observabilidad de Workers guarda los registros."
+description: "Páginas vistas y visitas contadas sin cookies, el embudo de registro y pago, y la retención y la pérdida de clientes desde D1, en una sola pantalla."
+metaTitle: "Analítica sin cookies: páginas vistas y embudo"
 ---
 
 ## En la consola de administración
 
-No hay ninguna pantalla de analítica. El [panel de administración](/docs/features/admin-dashboard) muestra lo que contiene D1: los ingresos a partir de las copias de los pedidos de Polar, las cuentas nuevas, el progreso de los cursos y los suscriptores del boletín. Las páginas vistas, los visitantes, la retención y la tasa de abandono necesitan una fuente de analítica que la aplicación no tiene, así que ninguna pantalla los muestra.
+`/admin/analytics`, en **Analítica** dentro del menú de administración, muestra los últimos 7 o 30 días. El periodo se elige arriba de la página y queda en la dirección como `?range=7d`:
 
-## Qué se recopila
+- **Tráfico**: las páginas vistas y las visitas del periodo, y las páginas vistas por día.
+- **Páginas más vistas**, **Fuentes** y **Países**: las diez páginas más vistas, de dónde vinieron las visitas, por la etiqueta de campaña o, si no la hay, por el sitio que enlazó aquí, y el país de cada visita.
+- **Embudo de registro y pago**: cuántas veces se alcanzó cada paso en el periodo, desde las visitas hasta los proyectos generados, con la proporción de cada paso respecto al anterior.
+- **Retención de compradores**: las licencias compradas en cada uno de los últimos 12 meses y cuántas de ellas se activaron, se usaron para generar un proyecto y siguen activas.
+- **Pérdida de clientes**: la proporción de suscripciones activas al inicio del periodo que terminaron, las suscripciones activas con la cancelación programada y la proporción de pedidos del periodo que se reembolsaron.
 
-No hay ningún script de analítica instalado y no se guardan eventos. El único script de terceros es el píxel de referidos de Affonso, que solo se carga en una visita cuya URL lleva un parámetro de referido y solo cuando `AFFONSO_PROGRAM_ID` está definido y `AFFILIATE_PROGRAM` marca el programa como abierto ([Programa de afiliados](/docs/features/affiliates)). `wrangler.jsonc` activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan, aparecen en el panel de Cloudflare.
+Cada sección carga por separado y muestra su esqueleto hasta que llegan sus datos. Las funciones de servidor ejecutan `authorized({ order: ["read"] })`, así que solo un administrador puede leerlas.
+
+## Qué se cuenta [#what-is-counted]
+
+No se guarda nada en el navegador ni se añade ningún script a las páginas. A Cloudflare Workers Analytics Engine llegan dos tipos de eventos, en el conjunto de datos `saasyland_page_views`:
+
+- **Una página cargada desde el Worker.** `run_worker_first` en `wrangler.jsonc` envía al Worker todas las peticiones HTML, también las de páginas prerenderizadas, y `countPageView` en `src/lib/page-view-counter.ts`, que una entrada de `DOCUMENT_REWRITES` en `src/server.ts` carga con `waitUntil` cuando la página ya está en camino, cuenta cada página HTML que el Worker devuelve a una navegación del navegador: un `GET` con `Sec-Fetch-Mode: navigate` y `Sec-Fetch-Dest: document`, sin cabecera de precarga, desde un navegador cuyo agente de usuario no se presenta como rastreador ni como Lighthouse. Son las páginas abiertas desde otro sitio o cargadas directamente: la primera página de una visita, una recarga o una página abierta en una pestaña nueva. Un enlace dentro del sitio renderiza la página siguiente en el navegador sin pedírsela al Worker, así que las páginas abiertas de esa forma no se cuentan y el navegador no envía nada sobre ellas. La consola de administración y el área de clientes no se cuentan.
+- **Un pago iniciado.** `createCheckout` en `src/modules/order/order.checkout.ts` cuenta cada pago que inicia en Polar, con el paquete del producto.
+
+Cada evento registra estos campos y nada más:
+
+| Campo     | Valor                                                                                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host      | El host del sitio, de modo que preview y producción comparten el conjunto de datos y cada uno lee solo los suyos                                          |
+| Ruta      | La ruta de la página sin el prefijo de idioma ni la cadena de consulta                                                                                    |
+| Idioma    | El idioma de la página                                                                                                                                    |
+| Entrada   | Si la página se abrió desde otro sitio o escribiendo la dirección                                                                                         |
+| Referente | En una entrada, el nombre de host del sitio que enlazó aquí                                                                                               |
+| Campaña   | En una entrada, `utm_source`, `utm_medium` y `utm_campaign`, reducidos a letras, dígitos, puntos, guiones y guiones bajos, con un máximo de 64 caracteres |
+| País      | El código de país de dos letras de la cabecera `cf-ipcountry` de Cloudflare                                                                               |
+| Paquete   | El paquete que eligió un enlace de precios o un pago                                                                                                      |
+
+No se registra ninguna dirección IP, agente de usuario, cookie ni identificador, así que no se pueden vincular dos eventos entre sí ni con una persona. El agente de usuario solo se lee para dejar fuera a los rastreadores. Analytics Engine conserva los eventos durante tres meses y después los borra.
+
+## Visitas, no visitantes
+
+Contar visitantes únicos exige algo que reconozca de nuevo un navegador: una cookie, o un hash de la dirección IP y el agente de usuario. El sitio no usa ninguna de las dos cosas, así que cuenta visitas: una página abierta desde otro sitio o escribiendo la dirección, la misma definición que aplica Cloudflare Web Analytics a sus propias visitas. Quien vuelve al día siguiente cuenta como una segunda visita.
+
+## El embudo
+
+El embudo muestra totales del periodo, no las mismas personas seguidas de un paso al siguiente:
+
+1. **Visitas**, de Analytics Engine.
+2. **Registro abierto con un paquete elegido**: vistas de la página de registro cuyo `redirect` lleva el paquete que eligió un enlace de precios, de Analytics Engine.
+3. **Cuentas creadas**, de la tabla `user`.
+4. **Correos electrónicos verificados**, de esas mismas cuentas.
+5. **Pagos iniciados**, de Analytics Engine.
+6. **Pedidos pagados**, de las copias en D1 de los pedidos de Polar.
+7. **Licencias activadas**, de la primera activación de cada licencia.
+8. **Proyectos generados**, de la primera descarga de plantilla de cada licencia.
+
+`getSalesFunnel` en `src/modules/order/use-cases/get-sales-funnel.ts` lee los pasos de la base de datos, y `getTraffic` en `src/lib/analytics.ts`, los de Analytics Engine.
+
+## Retención y pérdida de clientes
+
+Ambas salen de la base de datos, sin rastreo. `getBuyerRetention` agrupa las licencias por el mes en que se compraron, y `getChurn` lee las suscripciones y los pedidos del periodo. Las visitas repetidas de una cuenta no se miden, porque eso exigiría rastreo.
+
+## Configuración [#setting-it-up]
+
+1. `wrangler.jsonc` vincula el conjunto de datos como `ANALYTICS` en todos los entornos. Analytics Engine crea `saasyland_page_views` con la primera escritura, así que no hay nada que aprovisionar. En `development` y `test` el binding es local y Wrangler descarta las escrituras.
+2. En el panel de Cloudflare, crea un token de API con el permiso **Account Analytics Read** para la cuenta.
+3. Añádelo al Worker como `CLOUDFLARE_ANALYTICS_TOKEN`, por ejemplo con `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --env production`. Los despliegues conservan los secretos que no suben, así que el token se mantiene de un despliegue a otro. La API de SQL también necesita `CLOUDFLARE_ACCOUNT_ID`, el secreto que ya usa Drizzle Kit.
+
+Mientras falte el token, las secciones de tráfico lo indican y enlazan aquí, y el embudo marca los pasos que no puede contar; la retención y la pérdida de clientes se siguen mostrando. El entorno `test` exige ambos secretos, y `.env.test` guarda valores ficticios que comprueba el doble del proveedor en `src/platform/testing/mocks/analytics-engine.ts`, así que ninguna prueba llega a Cloudflare.
+
+`wrangler.jsonc` también activa la `observability` de Workers, de modo que los registros del Worker, incluida la salida de `console.error` de las funciones de servidor que fallan y de una consulta fallida a Analytics Engine, aparecen en el panel de Cloudflare.
+
+## Páginas relacionadas
+
+- [Panel de administración](/docs/features/admin-dashboard)
+- [Entorno y bindings](/docs/reference/environment)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

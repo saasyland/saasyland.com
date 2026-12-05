@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Statistiche",
+    "description": "Pagine viste e visite contate senza cookie, il funnel dalla registrazione al pagamento e come gli acquirenti conservano e usano le loro licenze."
+  },
+  "title": "Statistiche",
+  "description": "Il Worker conta le pagine senza cookie né identificativi, quindi sono conteggi di pagine e visite, non di persone. Fidelizzazione e abbandono vengono dagli ordini, dalle licenze e dagli abbonamenti nel database.",
+  "range": {
+    "label": "Periodo",
+    "7d": "7 giorni",
+    "30d": "30 giorni"
+  },
+  "traffic": {
+    "title": "Traffico",
+    "description": "Le pagine viste contano le pagine caricate dal server: aperte da un altro sito, digitando l’indirizzo, ricaricate o aperte in una nuova scheda. Le pagine raggiunte con un link interno non vengono contate. Una visita è una pagina aperta da un altro sito o digitando l’indirizzo. I conteggi vengono da Cloudflare Workers Analytics Engine, che li conserva per tre mesi.",
+    "views": "Pagine viste",
+    "visits": "Visite",
+    "series": "Pagine viste",
+    "empty": "Nessuna pagina è stata vista in questo periodo.",
+    "unconfigured": "I conteggi delle pagine non sono mostrati perché CLOUDFLARE_ANALYTICS_TOKEN non è impostato per questo deployment.",
+    "unavailable": "Non è stato possibile caricare i conteggi delle pagine da Cloudflare. Riprova tra un minuto.",
+    "setUp": "Come configurarlo"
+  },
+  "pages": {
+    "title": "Pagine più viste",
+    "description": "Le pagine viste più spesso in questo periodo.",
+    "page": "Pagina",
+    "views": "Pagine viste",
+    "empty": "Nessuna pagina è stata vista in questo periodo."
+  },
+  "sources": {
+    "title": "Sorgenti",
+    "description": "Da dove sono arrivate le visite: il tag della campagna nel link oppure, se manca, il sito che ha portato qui.",
+    "source": "Sorgente",
+    "campaign": "Campagna",
+    "visits": "Visite",
+    "direct": "Diretto",
+    "noCampaign": "Nessuna",
+    "empty": "Nessuna visita è stata contata in questo periodo."
+  },
+  "countries": {
+    "title": "Paesi",
+    "description": "Il paese da cui è arrivata ogni visita, come Cloudflare lo ricava dalla richiesta.",
+    "country": "Paese",
+    "visits": "Visite",
+    "unknown": "Sconosciuto",
+    "empty": "Nessuna visita è stata contata in questo periodo."
+  },
+  "funnel": {
+    "title": "Funnel dalla registrazione al pagamento",
+    "description": "Quante volte ogni passaggio è stato raggiunto in questo periodo. Ogni passaggio è un totale del periodo, non le stesse persone seguite da un passaggio all’altro.",
+    "steps": {
+      "visits": "Visite",
+      "signUps": "Registrazione aperta con un pacchetto scelto",
+      "accounts": "Account creati",
+      "verified": "Indirizzi email verificati",
+      "checkouts": "Pagamenti avviati",
+      "orders": "Ordini pagati",
+      "activated": "Licenze attivate",
+      "generated": "Progetti generati"
+    },
+    "ofPrevious": "{rate} del passaggio precedente",
+    "notCounted": "Non contato"
+  },
+  "retention": {
+    "title": "Fidelizzazione degli acquirenti",
+    "description": "Le licenze acquistate ogni mese e quante sono state attivate, usate per generare un progetto e sono ancora attive. Le visite di ritorno non sono misurate, perché richiederebbero il tracciamento.",
+    "month": "Mese",
+    "buyers": "Licenze acquistate",
+    "activated": "Attivate",
+    "generated": "Progetto generato",
+    "active": "Ancora attive"
+  },
+  "churn": {
+    "title": "Abbandono",
+    "description": "Abbonamenti terminati e ordini rimborsati in questo periodo.",
+    "subscriptions": "Abbandono degli abbonamenti",
+    "subscriptionsDetail": "Sono terminati {churned, number} su {active, plural, one {# abbonamento attivo} other {# abbonamenti attivi}} all’inizio",
+    "cancelling": "Disdetta programmata",
+    "cancellingDetail": "Abbonamenti attivi che terminano con il periodo in corso",
+    "refunds": "Tasso di rimborso",
+    "refundsDetail": "Sono stati rimborsati {refunded, number} su {orders, plural, one {# ordine effettuato} other {# ordini effettuati}} in questo periodo",
+    "noBase": "Ancora nessuna base"
+  }
+}

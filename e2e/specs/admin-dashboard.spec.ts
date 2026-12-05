@@ -36,7 +36,6 @@ import sidebarMessages from "../../messages/en-US/components.shadcn.sidebar.json
 const [admin, customer] = TEST_ACCOUNTS
 
 const REMOVED_SCREENS = [
-  "/admin/analytics",
   "/admin/landing-page",
   "/admin/payments",
   "/admin/pricing-models",
@@ -44,7 +43,7 @@ const REMOVED_SCREENS = [
   "/admin/users/roles",
 ] as const
 
-const REMOVED_LABELS = /analytics|pricing models|payments|landing page|roles/iu
+const REMOVED_LABELS = /pricing models|payments|landing page|roles/iu
 
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 

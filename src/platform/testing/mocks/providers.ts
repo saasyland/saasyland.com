@@ -1,3 +1,4 @@
+import { ANALYTICS_ENGINE_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/analytics-engine"
 import { AUTH_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/auth.providers"
 import { GITHUB_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/github"
 import { POLAR_PROVIDER_DOUBLES } from "~/src/platform/testing/mocks/polar"
@@ -15,6 +16,7 @@ export interface ProviderDouble {
 }
 
 const DOUBLES: readonly ProviderDouble[] = [
+  ...ANALYTICS_ENGINE_PROVIDER_DOUBLES,
   ...AUTH_PROVIDER_DOUBLES,
   ...GITHUB_PROVIDER_DOUBLES,
   ...POLAR_PROVIDER_DOUBLES,

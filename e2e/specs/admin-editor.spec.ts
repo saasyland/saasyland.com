@@ -78,7 +78,7 @@ test("an editor works on the courses, the newsletter and the blog, and the other
     navigationPostEditorMessages.admin.blog,
     navigationAuthMessages.admin.settings,
   ])
-  for (const path of [ROUTES.ADMIN.ORDERS, ROUTES.ADMIN.PRODUCTS, ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG]) {
+  for (const path of [ROUTES.ADMIN.ANALYTICS, ROUTES.ADMIN.ORDERS, ROUTES.ADMIN.PRODUCTS, ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG]) {
     await editor.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(editor).toHaveURL(/\/admin\/?$/u)
   }

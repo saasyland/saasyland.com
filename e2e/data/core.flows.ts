@@ -141,6 +141,11 @@ export const CORE_FLOWS = [
         title:
           "a browser that holds a file of the page as missing, as one that asked for it while a deploy was spreading › leaves the page as it is, without loading it again, when the entry script stays missing",
       },
+      {
+        spec: "missing-files.spec.ts",
+        title:
+          "a visitor who leaves a page whose entry script is still loading › goes where they asked, and the page they left neither fetches the script again nor loads again",
+      },
     ],
   },
   {

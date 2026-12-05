@@ -224,6 +224,38 @@ it("reloads for the file that came back even when another one stays missing", as
   expect(reload).toHaveBeenCalledOnce()
 })
 
+const leave = (): void => {
+  globalThis.dispatchEvent(new Event("beforeunload"))
+}
+
+it("ignores a file that fails once the visitor has begun to leave the page, as Safari cancels the files a page is still loading", async () => {
+  fetchMock.mockResolvedValue(served())
+  startRecovery()
+
+  leave()
+  failToLoad(entryScript())
+  failToLoad(stylesheet())
+  await settle()
+
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(sessionStorage).toHaveLength(0)
+  expect(reload).not.toHaveBeenCalled()
+})
+
+it("does not load the page again for a visitor who began to leave it while the file was fetched again", async () => {
+  const answer = Promise.withResolvers<Response>()
+  fetchMock.mockReturnValue(answer.promise)
+  startRecovery()
+
+  failToLoad(entryScript())
+  leave()
+  answer.resolve(served())
+  await settle()
+
+  expect(fetchMock).toHaveBeenCalledOnce()
+  expect(reload).not.toHaveBeenCalled()
+})
+
 it("recovers a file once in a tab, so a file that stays broken after the reload cannot reload the page again", async () => {
   fetchMock.mockResolvedValue(served())
   startRecovery()

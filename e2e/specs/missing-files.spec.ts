@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises"
 
-import type { APIRequestContext, Page, Request } from "@playwright/test"
+import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
 import * as zod from "zod"
 
 import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "../../src/data/static-files"
@@ -101,6 +101,26 @@ const holdAsMissing = async (page: Page, file: RegExp, { forGood }: { forGood: b
   })
 
   return requests
+}
+
+const holdUntilReleased = async (page: Page, file: RegExp): Promise<{ readonly held: Route[]; readonly release: () => void }> => {
+  const held: Route[] = []
+  let holding = true
+  await page.route(file, async (route) => {
+    if (holding) {
+      held.push(route)
+      return
+    }
+
+    await route.fallback()
+  })
+
+  return {
+    held,
+    release: () => {
+      holding = false
+    },
+  }
 }
 
 const recoveriesOf = (requests: readonly FileRequest[]): FileRequest[] => requests.filter(({ kind }) => kind === RECOVERY_REQUEST)
@@ -220,5 +240,29 @@ test.describe("a browser that holds a file of the page as missing, as one that a
     await expect.poll(() => recoveriesOf(entryRequests).length, { timeout: RECOVERY_TIMEOUT_MS }).toBe(MISSING_FILE_RECOVERY.retries + 1)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect(documents).toHaveLength(1)
+  })
+})
+
+test.describe("a visitor who leaves a page whose entry script is still loading", () => {
+  test("goes where they asked, and the page they left neither fetches the script again nor loads again", async ({ appPage, page }) => {
+    const documents = recordDocuments(page)
+    const fetches = await recordFetches(page)
+    const entry = await holdUntilReleased(page, ENTRY_CODE)
+    await openHome(page)
+    await expect.poll(() => entry.held.length).toBeGreaterThan(0)
+    const [first, ...others] = entry.held
+    if (first === undefined) {
+      throw new Error("The page asked for no entry script")
+    }
+
+    await appPage.leaveWhileLoading(first, ROUTES.PRIVACY, async () => {
+      entry.release()
+      await Promise.all(others.map((route) => route.abort()))
+    })
+
+    await expect(page).toHaveURL(ROUTES.PRIVACY)
+    await expectWorkingPage(appPage, page)
+    expect(cachesOf(fetches, ENTRY_CODE)).toStrictEqual([])
+    expect(documents.map((request) => new URL(request.url()).pathname)).toStrictEqual([ROUTES.HOME, ROUTES.PRIVACY])
   })
 })

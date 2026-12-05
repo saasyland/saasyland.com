@@ -13,6 +13,7 @@ export const NOFOLLOW = "nofollow"
 export const ROBOTS = {
   FULL_PREVIEWS: "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   NOINDEX: "noindex",
+  NOINDEX_FOLLOW: "noindex, follow",
   NON_PRODUCTION: "noindex, nofollow",
 } as const
 

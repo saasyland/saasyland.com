@@ -11,7 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { changelogDayPath } from "~/src/lib/changelog-day"
 import { notFoundHead } from "~/src/lib/not-found"
-import { SCHEMA_CONTEXT, breadcrumbList, buildPageHead, toStructuredDataHtml } from "~/src/lib/seo"
+import { ROBOTS, SCHEMA_CONTEXT, breadcrumbList, buildPageHead, toStructuredDataHtml } from "~/src/lib/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -44,6 +44,7 @@ interface PageLink {
 export interface ChangelogDayPage extends DocsPage {
   readonly changelog: PageLink
   readonly footer: { readonly items: { readonly next?: PageLink; readonly previous?: PageLink } }
+  readonly robots: string
 }
 
 export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> => {
@@ -83,12 +84,19 @@ export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> 
     metaTitle: title,
     path,
     pathname: changelogDayPath(date),
+    robots: ROBOTS.NOINDEX_FOLLOW,
     section: changelog.section,
     title,
   }
 }
 
-export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefined; match: { error: unknown } }) => {
+export const docsHead = ({
+  loaderData,
+  match,
+}: {
+  loaderData?: (DocsPage & { readonly robots?: string }) | undefined
+  match: { error: unknown }
+}) => {
   if (isNotFound(match.error)) {
     return notFoundHead(getCurrentLocale())
   }
@@ -97,6 +105,7 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
     description: loaderData?.metaDescription ?? loaderData?.description,
     locale: loaderData?.locale,
     pathname: loaderData?.pathname ?? ROUTES.DOCS.INDEX,
+    robots: loaderData?.robots,
     section: loaderData?.section,
     title: loaderData?.metaTitle ?? loaderData?.title,
     type: "article",

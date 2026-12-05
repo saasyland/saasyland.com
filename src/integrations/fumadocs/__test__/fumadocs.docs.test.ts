@@ -109,6 +109,7 @@ describe("changelog day loader", () => {
       metaTitle: "Changelog: November 15, 2026",
       path: "en-US/2026-11-15.mdx",
       pathname: "/docs/project/changelog/2026-11-15",
+      robots: ROBOTS.NOINDEX_FOLLOW,
       section: "Project",
       title: "Changelog: November 15, 2026",
     })
@@ -126,6 +127,13 @@ describe("changelog day loader", () => {
       items: { previous: { name: "15 listopada 2026", url: "/pl-PL/docs/project/changelog/2026-11-15" } },
     })
     expect(newest.changelog).toStrictEqual({ name: "Changelog", url: "/pl-PL/docs/project/changelog" })
+  })
+
+  it("keeps a day of the changelog out of search results and the sitemap while crawlers follow its links", async () => {
+    const head = await docsHead({ loaderData: await loadChangelogDay("2026-11-15"), match: { error: undefined } })
+
+    expect(head.meta).toContainEqual({ content: ROBOTS.NOINDEX_FOLLOW, name: "robots" })
+    expect(JSON.stringify(head)).toContain('"hrefLang":"pl-PL"')
   })
 
   it("returns not found for a day without changes, and for every day while the docs have no changelog", async () => {

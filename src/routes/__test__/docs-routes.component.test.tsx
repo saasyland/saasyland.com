@@ -21,6 +21,8 @@ import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.chan
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
+import { ROBOTS } from "~/src/lib/seo"
+
 import { changelogDay } from "~/src/presentation/components/custom/changelog-day"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 
@@ -223,6 +225,7 @@ it("gives a day of the changelog its own page in the docs layout, with its bread
     metaTitle: "Changelog: November 15, 2026",
     path: "en-US/2026-11-15.mdx",
     pathname: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`,
+    robots: ROBOTS.NOINDEX_FOLLOW,
     section: "Project",
     title: "Changelog: November 15, 2026",
   }

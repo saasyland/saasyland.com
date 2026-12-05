@@ -16,6 +16,7 @@ import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
+import { DocsFramework } from "~/src/presentation/components/custom/docs-framework"
 import { DocsPending } from "~/src/presentation/components/custom/docs-pending"
 import { DocsSearchDialog } from "~/src/presentation/components/custom/docs-search-dialog"
 import { DocsToolbar } from "~/src/presentation/components/custom/docs-toolbar"
@@ -81,17 +82,19 @@ const DocumentationLayout = (): JSX.Element => {
   return (
     <>
       <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
-        <DocsLayout
-          containerProps={CONTAINER}
-          links={LINKS}
-          nav={nav}
-          sidebar={SIDEBAR}
-          slots={SLOTS}
-          themeSwitch={THEME_SWITCH}
-          tree={tree}
-        >
-          <Outlet />
-        </DocsLayout>
+        <DocsFramework>
+          <DocsLayout
+            containerProps={CONTAINER}
+            links={LINKS}
+            nav={nav}
+            sidebar={SIDEBAR}
+            slots={SLOTS}
+            themeSwitch={THEME_SWITCH}
+            tree={tree}
+          >
+            <Outlet />
+          </DocsLayout>
+        </DocsFramework>
       </RootProvider>
       <Footer />
     </>

@@ -12,14 +12,14 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 
 </div>
 
-[![SaaSy Land landing page: the headline "The SaaS foundation your AI agent can’t break", the install command, and the admin dashboard](.github/assets/landing-page-preview.webp)](.github/assets/landing-page.jpg)
+[![A scroll through the SaaSy Land landing page, from the headline and the admin console tour down to the pricing](.github/assets/landing-page-tour.webp)](.github/assets/landing-page.jpg)
 
-The landing page in November 2026. [View the full page](.github/assets/landing-page.jpg).
+The landing page in December 2026. [View the full page](.github/assets/landing-page.jpg).
 
 > [!NOTE]
 > **This repository is the website, not the CLI.** It is the MIT-licensed source of saasyland.com, free to fork. The [SaaSy Land CLI](#the-saasy-land-cli), sold separately, writes a new project in the stack you choose.
 
-**Product:** [What's inside](#whats-inside) · [Quick start](#quick-start) · [Features](#features) · [The SaaSy Land CLI](#the-saasy-land-cli) · [Technology](#technology) · [Performance](#performance) · [Licensing](#licensing)\
+**Product:** [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Features](#features) · [The SaaSy Land CLI](#the-saasy-land-cli) · [Technology](#technology) · [Performance](#performance) · [Licensing](#licensing)\
 **Developers:** [Develop with real services](#develop-with-real-services) · [Configuration and integrations](#configuration-and-integrations) · [Project structure and conventions](#project-structure-and-conventions) · [Commands](#commands) · [Tests and CI](#tests-and-ci) · [Database and deployment](#database-and-deployment) · [Localization and content](#localization-and-content) · [Landing page videos](#landing-page-videos) · [Contributing](#contributing)
 
 ## What's inside
@@ -34,6 +34,96 @@ The landing page in November 2026. [View the full page](.github/assets/landing-p
 | **Quality**                 | 100% test coverage, every user and admin flow listed with the Playwright test that performs it, axe and visual tests, Chromium and WebKit on every pull request, a merge queue, lint rules for the conventions and an `AGENTS.md` for coding agents. [More](#tests-and-ci)              |
 | **Languages and SEO**       | 9 languages with localized paths, prerendered public pages, sitemaps with `hreflang` alternates, structured data and a social card for every page. [More](#localization-and-content)                                                                                                    |
 | **Compliance and security** | On saasyland.com: no advertising trackers and no third-party analytics, no tracking or advertising cookies, withdrawal online from any page, a nonce-based Content Security Policy with HSTS, and a published vulnerability disclosure policy. [More](#privacy-compliance-and-security) |
+
+## Screenshots
+
+Taken from the local test build, with fictional customers, orders and licences.
+
+### Features page
+
+Every feature of the site and of the projects the CLI writes, grouped by what it does, each labelled with where it lives.
+
+<details>
+<summary>Details</summary>
+
+![The features page: the heading "Every feature, and where it lives.", a legend for the site and the CLI, and the first group of features](.github/assets/features-page.webp)
+
+</details>
+
+### Customer workspace
+
+Where a customer copies the licence key and the CLI commands, finds orders and invoices, and manages the account.
+
+<details>
+<summary>Details</summary>
+
+**Overview,** `/app`
+
+![The workspace overview of a customer with a Complete licence](.github/assets/workspace-overview.webp)
+
+**Licence,** `/app/license`
+
+![The licence page with the key, its machine limit and the CLI commands to copy](.github/assets/workspace-license.webp)
+
+**Billing,** `/app/billing`
+
+![The billing page with the orders, their invoices and the link to the Polar customer portal](.github/assets/workspace-billing.webp)
+
+**Settings,** `/app/settings`
+
+![The settings page with the time zone, the email address and the security settings](.github/assets/workspace-settings.webp)
+
+</details>
+
+### Admin console
+
+The dashboard, the users, an order's page with **Refund**, the courses and the blog editor.
+
+<details>
+<summary>Details</summary>
+
+**Dashboard,** `/admin`
+
+![The admin dashboard with its counters and the paid orders that have no licence](.github/assets/admin-dashboard.webp)
+
+**Dashboard charts,** further down `/admin`
+
+![The revenue and new users charts, each with its range tabs](.github/assets/admin-dashboard-charts.webp)
+
+**Users,** `/admin/users/all`
+
+![The users grid with search, filters, roles and statuses](.github/assets/admin-users.webp)
+
+**An order,** opened from `/admin/orders`
+
+![An order's page with Polar's live payment and the Refund dialog](.github/assets/admin-order-refund.webp)
+
+**Courses,** `/admin/courses`
+
+![The courses list](.github/assets/admin-courses.webp)
+
+**Blog editor,** opened from `/admin/blog`
+
+![A blog post open in the visual editor](.github/assets/admin-blog-editor.webp)
+
+</details>
+
+### Docs and blog
+
+A docs page with its sidebar and table of contents, and the blog with its featured posts.
+
+<details>
+<summary>Details</summary>
+
+**Docs,** the installation page under `/docs`
+
+![A docs page with the sidebar, the article and its table of contents](.github/assets/docs-page.webp)
+
+**Blog,** `/blog`
+
+![The blog index with the featured posts and the finder](.github/assets/blog.webp)
+
+</details>
 
 ## Quick start
 

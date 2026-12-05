@@ -25,11 +25,11 @@ product.
 
 The MIT licence does not cover SaaSy Land's editorial content and artwork in this
 repository: the blog posts (text and images), the marketing copy of the landing
-page and its pricing section, the course covers, and the illustrations and videos
-made for the site. They are © Piotr Borowiecki, all rights reserved. You may quote
-short passages with attribution and a link to the original on saasyland.com. The
-website source code and its technical documentation remain covered by the MIT
-licence.
+page and its pricing section, the course texts and covers, and the illustrations
+and videos made for the site. They are © Piotr Borowiecki, all rights reserved.
+You may quote short passages with attribution and a link to the original on
+saasyland.com. The website source code and its technical documentation remain
+covered by the MIT licence.
 
 This reservation covers these paths:
 
@@ -38,7 +38,11 @@ This reservation covers these paths:
 - Marketing copy of the landing page and its pricing section:
   `messages/*/pages.landing.json`, `messages/*/pages.landing.*.json` and
   `messages/*/components.custom.pricing.json`.
-- Course covers: `content/courses/covers/`.
+- Course texts and covers: the titles, summaries, outcomes, prerequisites and
+  chapter and lesson titles and summaries in
+  `content/courses/saasy-land-courses.json`, and the covers in
+  `content/courses/covers/`. The file's slugs, statuses, levels and other fields
+  that are not text stay MIT.
 - Illustrations and videos: `src/presentation/assets/motion/`, the rendered
   landing videos and their poster images in every locale; the copy only those
   videos show, in `messages/*/landing-videos.json` and

@@ -208,6 +208,7 @@ Quando una tabella ha bisogno di logica che non è né un caso d’uso né un he
 | `lesson-attachment/lesson-attachment.objects.ts`  | Elenco e rimozione degli oggetti R2 dei materiali delle lezioni                                                                                           |
 | `lesson/lesson.viewer.ts`                         | Risolve sul server lo spettatore che ha effettuato l’accesso e il suo accesso ai corsi, e registra una lezione a pagamento che apre                       |
 | `order/order.checkout.ts`                         | Ogni checkout di Polar avviato dal sito, e i prodotti che una funzionalità vende con un checkout proprio                                                  |
+| `order/order.disputes.ts`                         | Le contestazioni di pagamento che Polar registra su un ordine, per `getOrder` e l’handler di `benefit_grant.revoked` della licenza                        |
 | `order/order.polar.ts`                            | Lo sconto, il paese di fatturazione e gli importi di un ordine Polar, per `recordOrder` ed entrambi gli script che completano gli ordini precedenti; puro |
 | `newsletter-issue/newsletter-issue.audience.ts`   | Gli iscritti a cui va un numero e quelli dopo l’ultimo raggiunto                                                                                          |
 | `license/license.webhooks.ts`                     | Handler dei webhook di Polar, chiamati dall’elemento della licenza di `POLAR_EVENT_HANDLERS` in `polar.webhooks.ts`                                       |

@@ -1,5 +1,12 @@
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
-import { TEST_BUYER_ORDERS, TEST_ORDER_BILLING, TEST_ORDER_BUYER, TEST_ORDER_DISCOUNT, TEST_ORDER_PRODUCTS } from "./payments"
+import {
+  TEST_BUYER_ORDERS,
+  TEST_ORDER_BILLING,
+  TEST_ORDER_BUYER,
+  TEST_ORDER_DISCOUNT,
+  TEST_ORDER_DISPUTE,
+  TEST_ORDER_PRODUCTS,
+} from "./payments"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
 
 export const PAYMENTS_TEST_WORKER = [
@@ -32,6 +39,8 @@ export const PAYMENTS_TEST_WORKER = [
           },
         )
       }
+      const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
+      polar.createPolarDispute(orderId, status, { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason })
     },
   },
 ] as const satisfies readonly TestWorkerEntry[]

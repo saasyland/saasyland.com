@@ -89,6 +89,12 @@ const REFUND_NOTICE = webhookTest(
   "a full refund emails the buyer once that the licence has ended, whether Polar's revocation of the key arrives before or after it",
 )
 
+const LOST_DISPUTE = webhookTest(
+  "a lost payment dispute ends the licence: the licence page says so, the CLI licence API refuses the key with licenseRevoked and the buyer is told once",
+)
+
+const WON_DISPUTE = webhookTest("a won payment dispute keeps the licence: the key that Polar revoked works again in the CLI, and no email goes out")
+
 const REVOCATION_NOTICE = webhookTest(
   "a revoked licence key emails the buyer once that the licence is no longer active, with the Commercial Licence",
 )
@@ -529,10 +535,17 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "chargeback",
-    outcome: "A chargeback revokes the licence, and the CLI is refused",
-    reason:
-      "Polar's webhooks carry no dispute event and no code reads its disputes API, so a lost dispute reaches the licence only if Polar also sends order.refunded or benefit_grant.revoked.",
-    status: FLOW_STATUS.TO_BUILD,
+    outcome:
+      "A chargeback revokes the licence, and the CLI is refused: when Polar revokes the key after a lost dispute the licence ends and the buyer is told",
+    status: FLOW_STATUS.COVERED,
+    tests: [LOST_DISPUTE],
+  },
+  {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "dispute-won",
+    outcome: "When Polar revokes the key after a dispute the seller won, the licence stays active, the key works again in the CLI and no email goes out",
+    status: FLOW_STATUS.COVERED,
+    tests: [WON_DISPUTE],
   },
   {
     feature: FLOW_FEATURE.AFTER_SALE,

@@ -96,6 +96,7 @@ export const POLAR_SCOPE = {
   CUSTOMER_SESSIONS: "customer_sessions:write",
   DISCOUNTS: "discounts:read",
   DISCOUNTS_WRITE: "discounts:write",
+  DISPUTES: "disputes:read",
   LICENSE_KEYS: "license_keys:write",
   ORDERS: "orders:read",
   ORGANIZATIONS: "organizations:read",
@@ -135,6 +136,26 @@ export const POLAR_RECURRING_INTERVAL = {
   WEEK: "week",
   YEAR: "year",
 } as const satisfies Record<string, models.RecurringInterval>
+
+export const POLAR_DISPUTE_STATUS = {
+  EARLY_WARNING: "early_warning",
+  LOST: "lost",
+  NEEDS_RESPONSE: "needs_response",
+  PREVENTED: "prevented",
+  UNDER_REVIEW: "under_review",
+  WON: "won",
+} as const satisfies Record<string, models.DisputeStatus>
+
+export const POLAR_DISPUTE_STATUSES = [
+  POLAR_DISPUTE_STATUS.EARLY_WARNING,
+  POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
+  POLAR_DISPUTE_STATUS.UNDER_REVIEW,
+  POLAR_DISPUTE_STATUS.PREVENTED,
+  POLAR_DISPUTE_STATUS.WON,
+  POLAR_DISPUTE_STATUS.LOST,
+] as const
+
+export const POLAR_DISPUTE_NEWEST_FIRST = "-created_at" satisfies models.DisputeSortProperty
 
 export const POLAR_LICENSE_KEY_STATUS = {
   DISABLED: "disabled",

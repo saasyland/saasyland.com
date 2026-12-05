@@ -10,6 +10,7 @@ import {
   TEST_BUYER_SHOWN,
   TEST_ORDER_BILLING,
   TEST_ORDER_BUYER,
+  TEST_ORDER_DISPUTE,
   TEST_ORDER_OTHER_COUNTRY,
   TEST_ORDER_PRODUCTS,
   TEST_REVENUE_ORDERS,
@@ -119,6 +120,27 @@ test("the admin finds the buyer's orders by search, status and product, and open
   for (const amount of TEST_BUYER_SHOWN.revenue) {
     await expect(page.getByRole("main").getByText(amount, { exact: true }).first()).toBeVisible()
   }
+})
+
+test("the admin reads the payment dispute Polar records on an order, and that an order without one has none", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  await signInAsAdmin({ appPage, authPage, page })
+  await page.goto(`${ROUTES.ADMIN.ORDERS}/${TEST_ORDER_DISPUTE.orderId}`)
+  await appPage.waitForAppReady()
+
+  const disputes = cardOf(page, detail.disputes.title)
+  await expect(disputes.getByText(detail.disputes.status[TEST_ORDER_DISPUTE.status], { exact: true })).toBeVisible()
+  await expect(valueIn(disputes, detail.disputes.fields.amount)).toHaveText(TEST_BUYER_SHOWN.paidOrderTotal)
+  await expect(valueIn(disputes, detail.disputes.fields.reason)).toHaveText(TEST_ORDER_DISPUTE.reason.replaceAll("_", " "))
+  await expect(valueIn(disputes, detail.disputes.fields.evidenceDueBy)).toHaveText(detail.none)
+  await expect(disputes.getByText(detail.disputes.licence)).toBeVisible()
+
+  await page.goto(`${ROUTES.ADMIN.ORDERS}/${refundedOrder.id}`)
+  await appPage.waitForAppReady()
+  await expect(cardOf(page, detail.disputes.title).getByText(detail.disputes.none)).toBeVisible()
 })
 
 test("the admin filters the buyer's orders by discount and billing country, and sees both in the list", async ({ appPage, authPage, page }) => {

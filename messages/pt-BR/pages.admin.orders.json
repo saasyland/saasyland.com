@@ -97,6 +97,30 @@
         "title": "Não foi possível acessar a Polar",
         "description": "O card do pedido mostra a cópia guardada a partir dos webhooks da Polar. Recarregue a página para consultar a Polar de novo."
       }
+    },
+    "disputes": {
+      "title": "Contestações de pagamento",
+      "description": "Chargebacks que o banco do comprador abriu sobre este pagamento, lidos da Polar ao carregar esta página.",
+      "none": "Nenhuma contestação foi aberta sobre este pagamento.",
+      "licence": "Uma contestação perdida encerra uma licença comprada com este pedido; uma vencida a mantém.",
+      "fields": {
+        "amount": "Valor contestado",
+        "openedAt": "Aberta em",
+        "reason": "Motivo informado pela bandeira",
+        "evidenceDueBy": "Provas até"
+      },
+      "status": {
+        "early_warning": "Alerta antecipado",
+        "needs_response": "Precisa de resposta",
+        "under_review": "Em análise",
+        "prevented": "Evitada com reembolso",
+        "won": "Vencida",
+        "lost": "Perdida"
+      },
+      "unavailable": {
+        "title": "A Polar não retornou as contestações",
+        "description": "A Polar recusou ou não conseguiu listar as contestações deste pagamento. O token de acesso precisa do escopo disputes:read, como explica o guia de configuração da Polar; depois, recarregue a página."
+      }
     }
   }
 }

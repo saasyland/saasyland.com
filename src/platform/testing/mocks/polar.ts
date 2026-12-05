@@ -18,6 +18,12 @@ import {
 } from "~/src/platform/testing/lib/polar"
 import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
 import {
+  POLAR_DISPUTES_API,
+  POLAR_DISPUTE_ENDPOINTS,
+  resetPolarDisputes,
+  seedPolarDispute,
+} from "~/src/platform/testing/mocks/polar-disputes"
+import {
   type Endpoint,
   MAX_PAGE_SIZE,
   type Reply,
@@ -35,6 +41,7 @@ import { polarCore } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_CHECKOUT_ID_PLACEHOLDER,
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
+  POLAR_DISPUTE_STATUS,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
@@ -55,11 +62,15 @@ const METADATA_VALUE_MAX_LENGTH = 500
 const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
+const DISPUTE_REASON = "fraudulent"
+const RESOLVED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.WON, POLAR_DISPUTE_STATUS.LOST])
+const CLOSED_DISPUTE_STATUSES: ReadonlySet<models.DisputeStatus> = new Set([POLAR_DISPUTE_STATUS.PREVENTED, ...RESOLVED_DISPUTE_STATUSES])
 
 export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   ...POLAR_DISCOUNTS_API,
+  ...POLAR_DISPUTES_API,
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
@@ -103,6 +114,7 @@ const resetPolar = (): void => {
   activationConditions.clear()
   customers.clear()
   licenseKeyGrants.clear()
+  resetPolarDisputes()
   unreachableLicenseKeys.clear()
   for (const scope of Object.values(POLAR_SCOPE)) {
     grantedScopes.add(scope)
@@ -249,6 +261,31 @@ export const polarLicenseKeyGrantOf = (orderId: string): models.BenefitGrantLice
   found(licenseKeyGrants.get(orderId), "licence-key grant of order", orderId)
 
 export const polarOrderOf = (orderId: string): models.Order => found(orders.get(orderId), "order", orderId)
+
+export const createPolarDispute = (orderId: string, status: models.DisputeStatus, fields: Partial<models.Dispute> = {}): models.Dispute => {
+  const order = polarOrderOf(orderId)
+  const dispute = {
+    amount: order.net_amount,
+    case_id: null,
+    closed: CLOSED_DISPUTE_STATUSES.has(status),
+    created_at: new Date().toISOString(),
+    currency: order.currency,
+    customer: customerOf(order),
+    evidence_due_by: null,
+    id: crypto.randomUUID(),
+    modified_at: null,
+    order_id: orderId,
+    past_due: false,
+    payment_id: crypto.randomUUID(),
+    reason: DISPUTE_REASON,
+    resolved: RESOLVED_DISPUTE_STATUSES.has(status),
+    status,
+    tax_amount: order.tax_amount,
+    ...fields,
+  } satisfies models.Dispute
+  seedPolarDispute(dispute)
+  return dispute
+}
 
 export const cutOffPolarLicenseKey = (key: string): void => {
   const licenseKey = found(
@@ -709,6 +746,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   ...POLAR_DISCOUNT_ENDPOINTS,
+  ...POLAR_DISPUTE_ENDPOINTS,
 ]
 
 const isCutOff = (request: Request): boolean => {

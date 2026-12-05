@@ -638,6 +638,8 @@ describe("verifyPolar on the webhook endpoints", () => {
     const unsent = [
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated,
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked,
+      LICENSE_WEBHOOK_EVENTS.onDisputeCreated,
+      LICENSE_WEBHOOK_EVENTS.onDisputeUpdated,
       POLAR_WEBHOOK_EVENT.ORDER_CREATED,
       POLAR_WEBHOOK_EVENT.ORDER_UPDATED,
       POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED,

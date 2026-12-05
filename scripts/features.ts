@@ -261,7 +261,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "e2e/specs/{admin-licence-machines,admin-refunds,affiliate-checkout,checkout-funnel,cli-licence-api,course-licences,license,license-webhooks,product-pages,published-cli,regional-pricing,sign-up-order-summary,withdrawal}.spec.ts",
       "messages/*/{pages.open-source,pages.tanstack-start,pages.withdrawal,purchase-email.courses,withdrawal.validations}.json",
       "messages/*/components.custom.{pricing,sign-up-order-summary}.json",
-      "messages/*/pages.landing.pricing.license.json",
+      "messages/*/pages.landing.{faq,pricing}.license.json",
       "messages/*/emails.{license-revocation-email,purchase-confirmation-email,unmatched-order-alert-email,withdrawal-acknowledgement-email,withdrawal-notification-email}.json",
     ],
     names: { [ROUTES_FILE]: ["ROUTES.APP.LICENSE", "ROUTES.OPEN_SOURCE", "ROUTES.TANSTACK_START", "ROUTES.WITHDRAWAL"] },

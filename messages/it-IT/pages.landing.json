@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Uno starter kit SaaS a prova del tuo agente AI",
-    "description": "Il tuo agente scrive il codice; copertura al {coverageThreshold, number}%, tipi rigorosi e un AGENTS.md decidono cosa entra. Codice standard nel tuo stack, da {price}, una tantum."
+    "description": "Starter kit e boilerplate SaaS TanStack Start: auth, fatturazione, admin e docs in {languages, number} lingue, copertura obbligatoria al {coverageThreshold, number}%. Pagamento unico da {price}."
   },
   "hero": {
-    "title": "Le fondamenta SaaS che il tuo <accent>agente AI non può rompere</accent>.",
-    "description": "{generation, select, available {La CLI scrive un <strong>SaaS full-stack</strong> con {billing, select, available {autenticazione, fatturazione, email e console di amministrazione} other {autenticazione, email e console di amministrazione}}. Tipizzazione rigorosa, regole di lint e una soglia di copertura del {coverageThreshold, number}% fanno fallire ogni pull request che rompe qualcosa, e un AGENTS.md spiega le regole al tuo agente.} other {La CLI scriverà un <strong>SaaS full-stack</strong> con autenticazione, email e console di amministrazione, protetto da tipizzazione rigorosa, regole di lint, una soglia di copertura del {coverageThreshold, number}% e un AGENTS.md. La generazione dei progetti arriverà in una versione successiva.}}",
+    "title": "Lo starter kit SaaS che il tuo <accent>agente AI non può rompere</accent>.",
+    "description": "{generation, select, available {La CLI scrive un <strong>SaaS full-stack su TanStack Start</strong> con {billing, select, available {autenticazione, fatturazione, email e console di amministrazione} other {autenticazione, email e console di amministrazione}}. Tipizzazione rigorosa, regole di lint e una soglia di copertura del {coverageThreshold, number}% fanno fallire ogni pull request che rompe qualcosa, e un AGENTS.md spiega le regole al tuo agente.} other {La CLI scriverà un <strong>SaaS full-stack su TanStack Start</strong> con autenticazione, email e console di amministrazione, protetto da tipizzazione rigorosa, regole di lint, una soglia di copertura del {coverageThreshold, number}% e un AGENTS.md. La generazione dei progetti arriverà in una versione successiva.}}",
     "ctaPrimary": "Inizia a creare",
     "ctaSecondary": "Scopri cosa include",
     "anchor": "Da <price></price> una tantum · aggiornamenti a vita · rimborso completo entro {days, number} giorni, prima del primo utilizzo",
@@ -50,7 +50,7 @@
     "nextLabel": "Poi"
   },
   "line": {
-    "title": "Fondamenta solide.",
+    "title": "Il boilerplate che scriveresti comunque.",
     "description": "Quattro cose di cui ogni SaaS ha bisogno dal primo giorno. Funzionano già tutte, e ognuna è lavoro che ti risparmi.",
     "stations": {
       "auth": {
@@ -88,7 +88,7 @@
     "ctaSecondary": "Vedi i prezzi"
   },
   "manifest": {
-    "title": "Cosa include.",
+    "title": "Cosa include lo starter kit.",
     "lead": "{generation, select, available {Tutto ciò che segue funziona oggi nel codice pubblico di questo sito, e i conteggi sono misurati lì. <command></command> genera un progetto dallo stesso codice, con i soli moduli che decidi tu, a partire dalle opzioni che puoi scegliere nel configuratore.} other {Tutto ciò che segue funziona oggi nel codice pubblico di questo sito, e i conteggi sono misurati lì. La generazione dei progetti, in arrivo in una versione successiva, scriverà un progetto dallo stesso codice, a partire dalle opzioni che puoi scegliere nel configuratore.}} Nessun componente aggiuntivo, nessun modulo a pagamento, nessun secondo acquisto. Tutto è tipizzato, testato e abbastanza leggibile perché tu o il tuo agente possiate lavorarci dal primo giorno.",
     "items": {
       "auth": {
@@ -180,7 +180,7 @@
     "inviteCta": "Segnala il tuo prodotto"
   },
   "compare": {
-    "title": "Il resto del mercato.",
+    "title": "Il resto del mercato dei boilerplate.",
     "description": "Tre modi per avviare un SaaS, e il conto che ognuno ti lascia.",
     "options": {
       "free": {

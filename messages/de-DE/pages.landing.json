@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "SaaS-Starterkit, das kein KI-Agent kaputtmacht",
-    "description": "Dein Agent schreibt den Code; über den Merge entscheiden {coverageThreshold, number} % Codeabdeckung, strikte Typen und AGENTS.md. Reiner Code in deinem Stack, ab {price} einmalig."
+    "description": "SaaS-Starterkit und Boilerplate für TanStack Start: Login, Abrechnung, Admin und Doku in {languages, number} Sprachen, {coverageThreshold, number} % Codeabdeckung als Pflicht. Einmalig ab {price}."
   },
   "hero": {
-    "title": "Die SaaS-Basis, die dein <accent>KI-Agent nicht kaputtmacht</accent>.",
-    "description": "{generation, select, available {Die CLI schreibt ein <strong>Full-Stack-SaaS</strong> mit {billing, select, available {Authentifizierung, Abrechnung, E-Mail und Adminbereich} other {Authentifizierung, E-Mail und Adminbereich}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln.} other {Die CLI wird ein <strong>Full-Stack-SaaS</strong> mit Authentifizierung, E-Mail und Adminbereich schreiben, abgesichert durch strikte Typen, Lint-Regeln, eine verbindliche Codeabdeckung von {coverageThreshold, number} % und eine AGENTS.md. Die Projektgenerierung kommt mit einer späteren Version.}}",
+    "title": "Das SaaS-Starterkit, das dein <accent>KI-⁠Agent nicht kaputtmacht</accent>.",
+    "description": "{generation, select, available {Die CLI schreibt ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit {billing, select, available {Authentifizierung, Abrechnung, E-Mail und Adminbereich} other {Authentifizierung, E-Mail und Adminbereich}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln.} other {Die CLI wird ein <strong>Full-Stack-SaaS auf TanStack Start</strong> mit Authentifizierung, E-Mail und Adminbereich schreiben, abgesichert durch strikte Typen, Lint-Regeln, eine verbindliche Codeabdeckung von {coverageThreshold, number} % und eine AGENTS.md. Die Projektgenerierung kommt mit einer späteren Version.}}",
     "ctaPrimary": "Jetzt loslegen",
     "ctaSecondary": "Den Umfang ansehen",
     "anchor": "Ab <price></price> einmalig · lebenslange Updates · volle Erstattung innerhalb von {days, number} Tagen vor der ersten Nutzung",
@@ -50,7 +50,7 @@
     "nextLabel": "Dann"
   },
   "line": {
-    "title": "Das stabile Fundament.",
+    "title": "Der Boilerplate-Code, den du ohnehin schreiben müsstest.",
     "description": "Vier Dinge, die jedes SaaS-Produkt ab dem ersten Tag braucht. Alle funktionieren bereits. Um keines davon musst du dich von Grund auf kümmern.",
     "stations": {
       "auth": {
@@ -88,7 +88,7 @@
     "ctaSecondary": "Preise ansehen"
   },
   "manifest": {
-    "title": "Das ist enthalten.",
+    "title": "Das steckt im Starterkit.",
     "lead": "{generation, select, available {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. <command></command> generiert aus demselben Code ein Projekt mit nur den Modulen deiner Wahl, zuerst mit den Optionen, die du im Konfigurator wählen kannst.} other {Alles hier läuft schon heute im öffentlichen Quellcode dieser Website, und dort werden auch die Zahlen gemessen. Die Projektgenerierung kommt mit einer späteren Version und wird aus demselben Code ein Projekt schreiben, zuerst mit den Optionen, die du im Konfigurator wählen kannst.}} Keine Erweiterungen, keine kostenpflichtigen Module, kein zweiter Kaufvorgang. Alles ist typisiert, getestet und so lesbar, dass du oder dein Agent ab dem ersten Tag damit arbeiten kann.",
     "items": {
       "auth": {
@@ -180,7 +180,7 @@
     "inviteCta": "Dein Produkt präsentieren"
   },
   "compare": {
-    "title": "Der Rest des Marktes.",
+    "title": "Der Rest des Boilerplate-Marktes.",
     "description": "Drei Wege, um ein SaaS-Unternehmen zu gründen, und welche Verpflichtungen sich daraus jeweils ergeben.",
     "options": {
       "free": {

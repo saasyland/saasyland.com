@@ -12,7 +12,7 @@ The featured posts are not frontmatter: `FEATURED_BLOG_POSTS` in `src/data/blog.
 
 - `description` is the post's search description: the `description` and `og:description` tags and the feed use it. `excerpt` is the longer teaser under the title and on the blog index, and stands in for a missing `description`.
 - `image` is the cover, a WebP file in `public/images/blog` of the size `BLOG_COVER` in `src/data/blog.ts` declares. The post page gives the cover that `width` and `height`, and the structured data describes it at that size; `src/data/__test__/blog.test.ts` fails when a cover has another size.
-- `imageAlt` describes the cover, in the post's language, for a reader who cannot see it. The schema refuses a cover without it, and the post page gives it to the cover as `alt`. The lists that show a cover beside the post's linked title, and the photo beside the byline, keep `alt=""`, because the text next to them already names the post or the author.
+- `imageAlt` describes the cover, in the post's language, for a reader who cannot see it. The schema refuses a cover without it, and the post page gives it to the cover as `alt`. The lists that show a cover beside the post's linked title give it the same `imageAlt`, and the photo beside the byline the author's name, both with `aria-hidden="true"`, because the text next to them already names the post or the author to a screen reader.
 - `author` names the author by an id of `BLOG_AUTHOR` in `src/data/blog.ts`, such as `piotr-borowiecki`, and the schema rejects any other value. A post carries the id alone: see [Authors](#authors).
 
 ## Dates

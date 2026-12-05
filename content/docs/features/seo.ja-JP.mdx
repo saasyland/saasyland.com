@@ -17,13 +17,15 @@ description: "ページのメタデータ、構造化データ、robots.txt、�
 
 ルートの head は名前またはプロパティごとにタグを 1 つしか保持しません。そのため、ブログ記事のタグを並べる `article:tag` のようなリストは記事ページ自身が描画し、React がそれらのタグをドキュメントの head に配置します。同じ理由で、ルートルートはほかの言語の `og:locale:alternate` をドキュメント自体に追加します。ルートルートは、URL に一致するすべてのルートのパスから `robots` ディレクティブも設定します（`src/lib/seo.ts` の `documentRobots`）。`production` ビルドでは `ROBOTS.FULL_PREVIEWS` を設定し、検索エンジンが大きな画像プレビューと完全なスニペットを表示できるようにします。ただし、訪問者が検索して探すのではなく利用するページ、つまり認証ページ、`/app` の顧客ワークスペース、`/admin` の管理画面、ニュースレターの購読確認ページと購読解除ページ（`NOINDEX_ROUTES`）は、すべての言語で `ROBOTS.NOINDEX` になります。これにより、製品を検索した人はログインフォームではなくランディングページにたどり着きます。それ以外のすべてのビルドモードでは `ROBOTS.NON_PRODUCTION`（`noindex, nofollow`）を設定し、プレビューとテストのデプロイが検索結果に表示されないようにします。
 
-ページを検索結果から除外するには、`robots` メタタグに `ROBOTS.NOINDEX`（`noindex`）を設定します。ルートがこれを `robots` として渡すと、`buildPageHead` がこのタグを書き出します。コースのカタログは公開済みのコースが 1 つもない間これを使い、ログインしていない訪問者が視聴できないすべてのレッスン、つまりアカウントやライセンスが必要なレッスンと収録中のレッスンも同様です（`src/modules/course/course.utils.ts` の `isOpenToVisitors`）。収録中のレッスンにはまだ独自のコンテンツがなく、カリキュラム上のタイトルしかないため、録画が公開されるまでは検索結果にもコースのサイトマップにも含めません。内容の薄いページとしてクロールされ、インデックスされないままになるのを避けるためです。ページが見つからない場合のページもすべてこれを使います。`src/lib/not-found.ts` の `notFoundHead` が `errors.not-found` から翻訳済みのタイトルと説明、そして `noindex` を設定し、canonical リンクとソーシャルカードは出力しません。
+ページを検索結果から除外するには、`robots` メタタグに `ROBOTS.NOINDEX`（`noindex`）を設定します。ルートがこれを `robots` として渡すと、`buildPageHead` がこのタグを書き出します。コースのカタログは公開済みのコースが 1 つもない間これを使い、ログインしていない訪問者が視聴できないすべてのレッスン、つまりアカウントやライセンスが必要なレッスンと収録中のレッスンも同様です（`src/modules/course/course.utils.ts` の `isOpenToVisitors`）。収録中のレッスンにはまだ独自のコンテンツがなく、カリキュラム上のタイトルしかないため、録画が公開されるまでは検索結果にもコースのサイトマップにも含めません。内容の薄いページとしてクロールされ、インデックスされないままになるのを避けるためです。ページが見つからない場合のページもすべてこれを使います。`src/lib/not-found.ts` の `notFoundHead` が `errors.not-found` から翻訳済みのタイトルと説明、そして `noindex` を設定し、canonical リンクとソーシャルカードは出力しません。[変更履歴](/docs/project/changelog)の各日のページは `ROBOTS.NOINDEX_FOLLOW`（`noindex, follow`）を持ちます。検索結果とサイトマップには載らず、クロールが数百の薄いページに分散しない一方、hreflang の代替リンクと、変更履歴や前後の日へのリンクは読者とクローラーのために残ります。
 
 ドキュメントページは、パンくずリストに表示されるセクションを指定します。`fumadocs.indexes.ts` がドキュメントのインデックスを作るときに Fumadocs の `getBreadcrumbItems` でセクションを読み取るため、`/docs` と各セクションの最初のページにはセクションがありません。ブログ記事は、`pages.blog` のタイトルでブログをセクションとして指定します。
 
 ### 検索結果のタイトルと説明 [#search-titles-and-descriptions]
 
 ブログ記事のフロントマターでは、`metaTitle` と `metaDescription` を指定できます。記事の head は `title` と `description` の代わりにこれらを使い、`title` と `description` は引き続き、ページに表示される見出しとリード文、そして構造化データの `headline` になります。そのため、長い見出しが、検索結果で途中から切られるタイトルになることはありません。`bun run check` の一部である `scripts/check-content.ts` は、`comparison` タグの付いたすべての記事、つまり「ShipFast 代替」のような検索で上位を競う記事が、すべてのロケールで Google に省略されずに表示される長さに収まっているかを確認します。言語ごとの区切り文字と `APP_NAME` を含めたタイトル全体は <RepositoryFact name="searchTitleColumns" /> 桁以内、説明は <RepositoryFact name="searchDescriptionColumns" /> 桁以内です（`src/lib/seo.ts` の `SEARCH_SNIPPET_COLUMNS`）。どちらにも下限があり、タイトルは <RepositoryFact name="searchTitleMinColumns" /> 桁、説明は <RepositoryFact name="searchDescriptionMinColumns" /> 桁です。**ロードマップ｜SaaSy Land** のような名前だけでは、検索した人が結果を選ぶ手がかりにならず、検索エンジンが独自のスニペットを書いてしまうためです。Google は文字数ではなくピクセル幅で切り詰めるため、`snippetColumns` は日本語のテキストで使う全角文字を 2 桁として数えます。どちらのフィールドもフロントマターのほかの部分と同じく翻訳し、上限を超えた記事とロケールは、チェックがすべて挙げて報告します。
+
+タイトルはすべて同じ規則に従います。`buildTitle` は、全体が <RepositoryFact name="searchTitleColumns" /> 桁に収まる間は言語ごとの区切り文字と `APP_NAME` を付け、それより長いタイトルでは検索結果で切られないようにサイト名を省きます。レッスンのタイトルは、両方が収まる間はレッスン名の後にコース名を続け、収まらなければレッスン名だけにします（`src/modules/course/course.utils.ts` の `lessonPageTitle`）。`course-curriculum.test.ts` は、`content/courses/saasy-land-courses.json` のカタログ、各コース、各レッスンのタイトルが、すべての言語で Bing Webmaster Tools の受け付ける長さに収まることを確かめます。
 
 ドキュメントページのフロントマターでも `metaTitle` と `metaDescription` を指定でき、ページの head は、見出しとサイドバーに表示される `title` と、ページがリード文として表示する `description` の代わりにこれらを使います（`src/integrations/fumadocs/fumadocs.docs.ts` の `docsHead`）。同じチェックが、すべてのロケールのすべてのドキュメントページに同じ 2 つの上限を適用し、説明のないドキュメントページ、同じロケールで検索用のタイトルや説明が重複する 2 つのドキュメントページ、検索用のタイトルや説明が英語のページと同じ翻訳ページを失敗にします（`duplicateSnippetProblems`）。これにより、各ページがそれぞれの言語で別の検索を競います。**Better Auth** のような製品名や、**Newsletter** のようにどの言語にも共通する語がタイトルのページは、すべてのロケールで、ページの内容を表す `metaTitle` を指定します。セクションのインデックスページは、`meta.<locale>.json` にあるセクション名をタイトルにします。
 
@@ -35,7 +37,7 @@ description: "ページのメタデータ、構造化データ、robots.txt、�
 
 ### 代替テキスト [#alt-text]
 
-コンテンツの画像は、ページの言語で自らを説明します。ブログ記事のカバー画像はフロントマターの `imageAlt` を（[ブログ](/docs/features/blog#content)を参照してください）、執筆者のページの写真は執筆者の名前を、コースのカバー画像はコースのタイトルを代替テキストにします。記事一覧のカバー画像、記事の署名欄の横の写真、ランディングページの動画のポスター画像は `alt=""` のままにします。タイトル、名前、または動画自体のラベルがすぐ横にあるからです。
+コンテンツの画像は、ページの言語で自らを説明します。ブログ記事のカバー画像はフロントマターの `imageAlt` を（[ブログ](/docs/features/blog#content)を参照してください）、執筆者のページの写真は執筆者の名前を、コースのカバー画像はコースのタイトルを代替テキストにします。記事一覧のカバー画像、記事の署名欄の横の写真、コースやレッスンの背後のぼかしたカバー画像、ランディングページやレッスンの動画のポスター画像のように、すぐ横にある内容を繰り返す画像も、その内容（記事の `imageAlt`、執筆者の名前、コースやレッスンのタイトル、動画のラベル）を `alt` に持ち、`aria-hidden="true"` を付けます。検索エンジンは説明を読み取り、スクリーンリーダーは繰り返しを読み飛ばします。公開ページに `alt` が空の画像はありません。
 
 ### ログインページへのリンク
 

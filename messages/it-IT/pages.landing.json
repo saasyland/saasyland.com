@@ -54,16 +54,20 @@
     "description": "Quattro cose di cui ogni SaaS ha bisogno dal primo giorno. Funzionano già tutte, e ognuna è lavoro che ti risparmi.",
     "stations": {
       "auth": {
-        "body": "Better Auth funziona sul tuo database, senza tariffe per utente che crescono a tuo svantaggio. La tua tabella utenti, le tue sessioni, i tuoi margini. Con 50.000 utenti attivi al mese paghi quanto con 50: zero."
+        "body": "Better Auth funziona sul tuo database, senza tariffe per utente che crescono a tuo svantaggio. La tua tabella utenti, le tue sessioni, i tuoi margini. Con 50.000 utenti attivi al mese paghi quanto con 50: zero.",
+        "imageAlt": "Un grafico della bolletta mensile di autenticazione al crescere degli utenti attivi: la tariffa per utente sale, il tuo database resta a zero"
       },
       "tests": {
-        "body": "Non è codice improvvisato in un fine settimana. Ogni pull request esegue {testFiles, number} file di test e {e2eSpecs, plural, one {# suite Playwright} other {# suite Playwright}}, e il merge viene bloccato quando un test fallisce o la copertura scende. Fai il deploy di venerdì e goditi davvero il fine settimana."
+        "body": "Non è codice improvvisato in un fine settimana. Ogni pull request esegue {testFiles, number} file di test e {e2eSpecs, plural, one {# suite Playwright} other {# suite Playwright}}, e il merge viene bloccato quando un test fallisce o la copertura scende. Fai il deploy di venerdì e goditi davvero il fine settimana.",
+        "imageAlt": "Una pull request che supera il gate di copertura verso main, verificata da test unitari, di integrazione e dei componenti"
       },
       "i18n": {
-        "body": "Routing per lingua, traduzioni, fusi orari e formattazione delle valute fanno parte del codice fin dall’inizio, non sono aggiunti dopo. Prima che tu scriva una riga è già configurato un catalogo di {languages, number} lingue con {timezones, number} fusi orari e {currencies, number} valute, e un controllo di completezza fa fallire la CI appena manca una traduzione."
+        "body": "Routing per lingua, traduzioni, fusi orari e formattazione delle valute fanno parte del codice fin dall’inizio, non sono aggiunti dopo. Prima che tu scriva una riga è già configurato un catalogo di {languages, number} lingue con {timezones, number} fusi orari e {currencies, number} valute, e un controllo di completezza fa fallire la CI appena manca una traduzione.",
+        "imageAlt": "Un numero e una data formattati per ogni lingua, una dopo l’altra"
       },
       "edge": {
-        "body": "{generation, select, available {La CLI riceve come risposte ciò che stai costruendo e scrive esattamente quello, invece di importi una struttura preconfezionata contro cui lottare; oggi scrive le opzioni che puoi scegliere nel configuratore, e le altre sono in arrivo.} other {La CLI ti chiederà che cosa stai costruendo e scriverà esattamente quello, invece di importi una struttura preconfezionata contro cui lottare; la generazione dei progetti arriverà in una versione successiva.}} Codice standard nello stack che scegli, oggi TanStack Start su Vite+: HMR istantaneo e tipizzazione rigorosa mentre sviluppi, e un runtime pensato per l’edge quando vai in produzione."
+        "body": "{generation, select, available {La CLI riceve come risposte ciò che stai costruendo e scrive esattamente quello, invece di importi una struttura preconfezionata contro cui lottare; oggi scrive le opzioni che puoi scegliere nel configuratore, e le altre sono in arrivo.} other {La CLI ti chiederà che cosa stai costruendo e scriverà esattamente quello, invece di importi una struttura preconfezionata contro cui lottare; la generazione dei progetti arriverà in una versione successiva.}} Codice standard nello stack che scegli, oggi TanStack Start su Vite+: HMR istantaneo e tipizzazione rigorosa mentre sviluppi, e un runtime pensato per l’edge quando vai in produzione.",
+        "imageAlt": "La CLI chiede cosa stai costruendo e organizza in cartelle un SaaS su Cloudflare"
       }
     }
   },

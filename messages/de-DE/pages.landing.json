@@ -54,16 +54,20 @@
     "description": "Vier Dinge, die jedes SaaS-Produkt ab dem ersten Tag braucht. Alle funktionieren bereits. Um keines davon musst du dich von Grund auf kümmern.",
     "stations": {
       "auth": {
-        "body": "Better Auth läuft in deiner eigenen Datenbank, ohne nutzerabhängige Gebühren, die mit deinem Erfolg steigen. Deine Nutzertabelle, deine Sitzungen, deine Margen. Bei 50.000 monatlich aktiven Nutzern fällt dieselbe Rechnung an wie bei 50: keine."
+        "body": "Better Auth läuft in deiner eigenen Datenbank, ohne nutzerabhängige Gebühren, die mit deinem Erfolg steigen. Deine Nutzertabelle, deine Sitzungen, deine Margen. Bei 50.000 monatlich aktiven Nutzern fällt dieselbe Rechnung an wie bei 50: keine.",
+        "imageAlt": "Ein Diagramm der monatlichen Auth-Kosten bei wachsender Nutzerzahl: Die Abrechnung pro Nutzer steigt, die eigene Datenbank bleibt bei null"
       },
       "tests": {
-        "body": "Kein Vibe-Coding-Projekt vom Wochenende. Bei jedem Pull-Request laufen {testFiles, number} Testdateien und {e2eSpecs, plural, one {# Playwright-Suite} other {# Playwright-Suites}}, und der Merge wird blockiert, sobald ein Test fehlschlägt oder die Abdeckung sinkt. Deploye am Freitag und genieße dein Wochenende."
+        "body": "Kein Vibe-Coding-Projekt vom Wochenende. Bei jedem Pull-Request laufen {testFiles, number} Testdateien und {e2eSpecs, plural, one {# Playwright-Suite} other {# Playwright-Suites}}, und der Merge wird blockiert, sobald ein Test fehlschlägt oder die Abdeckung sinkt. Deploye am Freitag und genieße dein Wochenende.",
+        "imageAlt": "Ein Pull-Request passiert auf dem Weg nach main das Coverage-Gate, geprüft von Unit-, Integrations- und Komponententests"
       },
       "i18n": {
-        "body": "Sprachabhängige Routen, Übersetzungen, Zeitzonen und Währungsformatierung gehören zur Codebasis. Ein Katalog mit {languages, number} Sprachen, {timezones, number} Zeitzonen und {currencies, number} Währungen ist eingerichtet, bevor du die erste Zeile schreibst. Sobald eine Übersetzung fehlt, lässt die Vollständigkeitsprüfung die CI fehlschlagen."
+        "body": "Sprachabhängige Routen, Übersetzungen, Zeitzonen und Währungsformatierung gehören zur Codebasis. Ein Katalog mit {languages, number} Sprachen, {timezones, number} Zeitzonen und {currencies, number} Währungen ist eingerichtet, bevor du die erste Zeile schreibst. Sobald eine Übersetzung fehlt, lässt die Vollständigkeitsprüfung die CI fehlschlagen.",
+        "imageAlt": "Eine Zahl und ein Datum, nacheinander für jede Sprache formatiert"
       },
       "edge": {
-        "body": "{generation, select, available {Die CLI nimmt als Antworten entgegen, was du entwickelst, und schreibt genau das, statt dir eine fremde Vorgabe aufzuzwingen; heute schreibt sie die Optionen, die du im Konfigurator wählen kannst, und die anderen kommen noch.} other {Die CLI wird fragen, was du entwickelst, und genau das schreiben, statt dir eine fremde Vorgabe aufzuzwingen; die Projektgenerierung kommt mit einer späteren Version.}} Reiner Code im Stack deiner Wahl, heute TanStack Start auf Vite+: sofortiges HMR und strikte Typen während der Entwicklung, eine für die Edge gebaute Laufzeitumgebung, sobald du live gehst."
+        "body": "{generation, select, available {Die CLI nimmt als Antworten entgegen, was du entwickelst, und schreibt genau das, statt dir eine fremde Vorgabe aufzuzwingen; heute schreibt sie die Optionen, die du im Konfigurator wählen kannst, und die anderen kommen noch.} other {Die CLI wird fragen, was du entwickelst, und genau das schreiben, statt dir eine fremde Vorgabe aufzuzwingen; die Projektgenerierung kommt mit einer späteren Version.}} Reiner Code im Stack deiner Wahl, heute TanStack Start auf Vite+: sofortiges HMR und strikte Typen während der Entwicklung, eine für die Edge gebaute Laufzeitumgebung, sobald du live gehst.",
+        "imageAlt": "Die CLI fragt, was du baust, und legt ein SaaS auf Cloudflare in seinen Ordnern an"
       }
     }
   },

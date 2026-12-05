@@ -1,11 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 
 import englishChangelogLinks from "../../messages/en-US/components.custom.changelog-links.json" with { type: "json" }
 import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
 import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "json" }
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
+import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, latestDays, originOf, readChangelog } from "../../src/lib/changelog"
+import { changelogDayPath } from "../../src/lib/changelog-day"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
@@ -27,6 +28,7 @@ const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
+const DAY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${CHANGELOG_PATH}/"]`
 const ENTRY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/pull/"], #${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/commit/"]`
 
 interface EntryLink {
@@ -47,10 +49,6 @@ const byHref = (first: EntryLink, second: EntryLink): number => first.href.local
 const releaseHrefOf = (release: string): string => `${APP_GITHUB_URL}/releases/tag/${release}`
 
 const byEntry = (first: { entry: string }, second: { entry: string }): number => first.entry.localeCompare(second.entry)
-
-const CHANGELOG_KEYS = readdirSync(CHANGELOG_DIRECTORY)
-  .filter((file) => file.endsWith(ENGLISH_ENTRY))
-  .map((file) => file.slice(0, -ENGLISH_ENTRY.length))
 
 const bulletsOf = (key: string): number => entryItems(readFileSync(`${CHANGELOG_DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
@@ -98,45 +96,41 @@ test("Polish documentation retains its locale during navigation", async ({ appPa
   await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
 })
 
-test("the changelog ends every bullet with a link to the pull request or commit it came from, named for screen readers", async ({
+test("the changelog shows its newest days in full, every bullet ending with a link to its pull request or commit named for screen readers, and links the page of every day", async ({
   appPage,
   page,
 }) => {
+  const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const shown = [...unreleased, ...latestDays(days).flatMap(({ entries }) => entries)]
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  for (const origin of Object.values(ENTRY_ORIGIN)) {
-    const key = CHANGELOG_KEYS.find((entry) => originOf(entry) === origin) ?? ""
-    const { href, name } = entryLinkOf(key)
-    await expect(page.getByRole("link", { exact: true, name }).first()).toHaveAttribute("href", href)
-  }
   const found = await page
     .locator(ENTRY_LINKS)
     .evaluateAll((anchors) => anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })))
-  expect(found.toSorted(byHref)).toStrictEqual(CHANGELOG_KEYS.flatMap((key) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
+  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
+  const dayLinks = await page.locator(DAY_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))
+  expect(dayLinks).toStrictEqual(days.map(({ date }) => changelogDayPath(date)))
 })
 
-test("the changelog links every bullet of a released entry to the first release that shipped it, and no entry merged before the first release", async ({
+test("a day of the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release", async ({
   appPage,
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const merged = days.flatMap(({ entries }) => entries)
-  const firstRelease = merged.findLast(({ release }) => release !== undefined)?.release ?? ""
-  expect(firstRelease).not.toBe("")
-  expect(merged.at(-1)?.release).toBeUndefined()
-  await page.goto(CHANGELOG_PATH)
-  await appPage.waitForAppReady()
-  await expect(page.getByRole("link", { exact: true, name: englishChangelogLinks.release.replace("{tag}", firstRelease) }).first()).toHaveAttribute(
-    "href",
-    releaseHrefOf(firstRelease),
-  )
-  const links = await page.locator(ENTRY_LINKS).evaluateAll((anchors) =>
-    anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
-  )
-  const expected = merged.flatMap(({ key, release }) =>
-    release === undefined ? [] : perBullet(key, { entry: entryLinkOf(key).href, release: releaseHrefOf(release) }),
-  )
-  expect(links.filter(({ release }) => release !== "").toSorted(byEntry)).toStrictEqual(expected.toSorted(byEntry))
+  const firstReleased = days.findLast(({ entries }) => entries.some(({ release }) => release !== undefined))
+  const fromCommit = days.find(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))
+  expect(days.at(-1)?.entries.every(({ release }) => release === undefined)).toBe(true)
+  for (const day of new Set([firstReleased, fromCommit, days.at(-1)])) {
+    await page.goto(changelogDayPath(day?.date ?? ""))
+    await appPage.waitForAppReady()
+    const links = await page.locator(ENTRY_LINKS).evaluateAll((anchors) =>
+      anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
+    )
+    const expected = (day?.entries ?? []).flatMap(({ key, release }) =>
+      perBullet(key, { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) }),
+    )
+    expect(links.toSorted(byEntry)).toStrictEqual(expected.toSorted(byEntry))
+  }
 })
 
 test("blog opens a published article without browser errors", async ({ appPage, page }) => {

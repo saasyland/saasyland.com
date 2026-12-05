@@ -119,7 +119,13 @@ export const QualitySection = (): JSX.Element => {
               <span className="text-spec text-muted-foreground">{t("terminalTitle")}</span>
             </div>
 
-            <ConceptLoop className="motion-reduce:hidden max-sm:hidden" name="coverage-run" sizes={TERMINAL_IMAGE_SIZES} />
+            <ConceptLoop
+              className="motion-reduce:hidden max-sm:hidden"
+              isDecorative
+              label={t("terminalTitle")}
+              name="coverage-run"
+              sizes={TERMINAL_IMAGE_SIZES}
+            />
 
             <pre className="sr-only p-5 font-mono text-spec leading-[1.9] break-words whitespace-pre-wrap motion-reduce:not-sr-only max-sm:not-sr-only md:p-7">
               {TERMINAL_LINES.map((line) => (

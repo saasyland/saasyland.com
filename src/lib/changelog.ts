@@ -33,6 +33,8 @@ export interface ChangelogRun {
 
 export const CHANGELOG_DIRECTORY = "content/changelog"
 
+export const LATEST_CHANGES = 30
+
 export const ENTRY_KEY = /^(?:[1-9]\d*|[\da-f]{40})$/u
 
 export const ENTRY_ORIGIN = { COMMIT: "commit", PULL_REQUEST: "pullRequest" } as const
@@ -177,6 +179,14 @@ export const entryItems = (source: string): string[] =>
     .trim()
     .split("\n")
     .filter((line) => line.trim().length > 0)
+
+const bulletsOf = ({ entries }: ChangelogDay): number => entries.reduce((sum, { source }) => sum + entryItems(source).length, 0)
+
+export const latestDays = (days: readonly ChangelogDay[]): ChangelogDay[] => {
+  const bullets = days.map((day) => bulletsOf(day))
+
+  return days.filter((_, index) => bullets.slice(0, index).reduce((sum, count) => sum + count, 0) < LATEST_CHANGES)
+}
 
 export const joinEntries = <Entry extends ChangelogEntry>(entries: readonly Entry[], reference: (entry: Entry) => string): string =>
   entries.flatMap((entry) => entryItems(entry.source).map((item) => `${item} ${reference(entry)}`)).join("\n")

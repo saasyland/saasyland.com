@@ -73,7 +73,7 @@ const VideoPreview = ({ video }: { readonly video: NonNullable<EditorLesson["vid
 
   return (
     <Player poster={data.poster} title={video.title}>
-      <VideoPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} />
+      <VideoPlayer className="overflow-hidden rounded-md" playback={data} sizes={PLAYER_SIZES} title={video.title} />
     </Player>
   )
 }

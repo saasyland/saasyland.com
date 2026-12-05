@@ -13,6 +13,7 @@ export const NOFOLLOW = "nofollow"
 export const ROBOTS = {
   FULL_PREVIEWS: "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   NOINDEX: "noindex",
+  NOINDEX_FOLLOW: "noindex, follow",
   NON_PRODUCTION: "noindex, nofollow",
 } as const
 
@@ -157,8 +158,15 @@ export const untranslatedSnippetProblems = (snippets: readonly LocalizedSnippet[
 
 export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.replace("-", "_")
 
-export const buildTitle = ({ locale, title }: { locale: SupportedLocale; title: string }): string =>
-  `${title}${TITLE_SEPARATORS[locale]}${APP_NAME}`
+const fitsSearchTitle = (title: string): boolean => snippetColumns(title) <= SEARCH_SNIPPET_COLUMNS.TITLE
+
+export const buildTitle = ({ locale, title }: { locale: SupportedLocale; title: string }): string => {
+  const branded = `${title}${TITLE_SEPARATORS[locale]}${APP_NAME}`
+
+  return fitsSearchTitle(branded) ? branded : title
+}
+
+export const fittingTitle = ({ full, short }: { full: string; short: string }): string => (fitsSearchTitle(full) ? full : short)
 
 export const socialImagePath = (canonicalPath: string): string => {
   const name = canonicalPath === ROUTES.HOME ? HOME_IMAGE_NAME : canonicalPath

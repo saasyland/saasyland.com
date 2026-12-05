@@ -10,7 +10,9 @@ import {
   SITE_STRUCTURED_DATA_HTML,
   SOCIAL_IMAGE,
   buildPageHead,
+  buildTitle,
   documentRobots,
+  fittingTitle,
   followAttributes,
   isNoindexRoute,
   pageHead,
@@ -325,5 +327,21 @@ describe("snippetColumns", () => {
     ["スーパー・スターター", 20],
   ])("counts %j as %i columns, a full-width character as two", (text, columns) => {
     expect(snippetColumns(text)).toBe(columns)
+  })
+})
+
+describe("buildTitle", () => {
+  it("ends a title with the site's name while the whole fits a search result, and leaves it off a longer title", () => {
+    expect(buildTitle({ locale: "de-DE", title: "Kurse" })).toBe(`Kurse – ${APP_NAME}`)
+    expect(buildTitle({ locale: "ja-JP", title: "コース" })).toBe(`コース｜${APP_NAME}`)
+
+    const long = "t".repeat(SEARCH_SNIPPET_COLUMNS.TITLE)
+
+    expect(buildTitle({ locale: "en-US", title: long })).toBe(long)
+  })
+
+  it("keeps the full title while it fits a search result with the site's name and gives the short one otherwise", () => {
+    expect(fittingTitle({ full: "Tests · The code walkthrough", short: "Tests" })).toBe("Tests · The code walkthrough")
+    expect(fittingTitle({ full: "t".repeat(SEARCH_SNIPPET_COLUMNS.TITLE + 1), short: "Tests" })).toBe("Tests")
   })
 })

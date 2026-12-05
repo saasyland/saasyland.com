@@ -49,6 +49,7 @@ describe("the Vite plugins", () => {
       "fumadocs-mdx",
       "saasyland:fumadocs-bundled",
       "saasyland:content-indexes",
+      "saasyland:changelog-days",
       "saasyland:repository-facts",
       "unused-primitives",
       "tailwindcss",

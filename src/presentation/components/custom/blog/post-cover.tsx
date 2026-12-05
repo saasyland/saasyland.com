@@ -5,12 +5,13 @@ import { BLOG_COVER } from "~/src/data/blog"
 import { cn } from "~/src/lib/cn"
 
 interface PostCoverProps {
+  readonly alt: string
   readonly className?: string
   readonly image: string | undefined
   readonly isPriority?: boolean
 }
 
-export const PostCover = ({ className, image, isPriority = false }: PostCoverProps): JSX.Element => {
+export const PostCover = ({ alt, className, image, isPriority = false }: PostCoverProps): JSX.Element => {
   if (image === undefined) {
     return (
       <div
@@ -23,7 +24,8 @@ export const PostCover = ({ className, image, isPriority = false }: PostCoverPro
 
   return (
     <img
-      alt=""
+      alt={alt}
+      aria-hidden
       className={cn("aspect-[2.4/1] object-cover", className)}
       data-slot="post-cover"
       decoding="async"

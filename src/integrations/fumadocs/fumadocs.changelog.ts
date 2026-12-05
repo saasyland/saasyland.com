@@ -2,7 +2,18 @@ import type { Plugin } from "fumadocs-mdx"
 import process from "node:process"
 import * as zod from "zod"
 
-import { type ChangelogEntry, type MergedEntry, joinEntries, originOf, readChangelog, unreleasedEntryProblems } from "../../lib/changelog"
+import {
+  type Changelog,
+  type ChangelogDay,
+  type ChangelogEntry,
+  type MergedEntry,
+  joinEntries,
+  latestDays,
+  originOf,
+  readChangelog,
+  unreleasedEntryProblems,
+} from "../../lib/changelog"
+import { changelogDayPath } from "../../lib/changelog-day"
 import { RELEASE_TAG } from "../../lib/release"
 
 interface CompiledDocument {
@@ -12,11 +23,13 @@ interface CompiledDocument {
   value: string | Uint8Array
 }
 
-const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu
+const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" days="(?<days>[^"]+)" \/>$/mu
 const PAGE_LOCALE = /\.(?<locale>[^./]+)\.mdx$/u
 const SECTION_SEPARATOR = "\n\n"
+const MONTH_LENGTH = "YYYY-MM".length
+const UTC = "UTC"
 
-const elementSchema = zod.object({ unreleased: zod.string() })
+const elementSchema = zod.object({ days: zod.string(), unreleased: zod.string() })
 const pageSchema = zod.object({ locale: zod.string() })
 const runSchema = zod.object({
   GITHUB_BASE_REF: zod.string().default(""),
@@ -35,6 +48,24 @@ const entryLinks = ({ key, release }: ChangelogEntry & Partial<Pick<MergedEntry,
 const section = (heading: string, entries: readonly ChangelogEntry[]): string[] =>
   entries.length === 0 ? [] : [`## ${heading}`, joinEntries(entries, entryLinks)]
 
+const capitalized = (text: string, locale: string): string => `${text.charAt(0).toLocaleUpperCase(locale)}${text.slice(1)}`
+
+const dayLinks = ({ days, locale }: { days: readonly ChangelogDay[]; locale: string }): string[] => {
+  const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: UTC, year: "numeric" })
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: UTC, weekday: "long" })
+
+  return [...Map.groupBy(days, ({ date }) => date.slice(0, MONTH_LENGTH))].flatMap(([key, group]) => [
+    `### ${capitalized(month.format(new Date(key)), locale)}`,
+    group.map(({ date }) => `- [${capitalized(day.format(new Date(date)), locale)}](${changelogDayPath(date)})`).join("\n"),
+  ])
+}
+
+const readSiteChangelog = ({ cwd, locale }: { cwd: string; locale: string }): Promise<Changelog> => {
+  const { RELEASE_TAG: upcomingRelease } = runSchema.parse(nonEmptyVariables(process.env))
+
+  return readChangelog({ cwd, locale, upcomingRelease })
+}
+
 export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string; path: string; source: string }): Promise<string> => {
   const element = ENTRIES_ELEMENT.exec(source)
 
@@ -42,19 +73,29 @@ export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string;
     return source
   }
 
-  const { unreleased } = elementSchema.parse(element.groups)
+  const { days, unreleased } = elementSchema.parse(element.groups)
   const { locale } = pageSchema.parse(PAGE_LOCALE.exec(path)?.groups)
-  const { GITHUB_BASE_REF, GITHUB_REF, RELEASE_TAG: upcomingRelease } = runSchema.parse(nonEmptyVariables(process.env))
-  const changelog = await readChangelog({ cwd, locale, upcomingRelease })
+  const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
+  const changelog = await readSiteChangelog({ cwd, locale })
   const problems = unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_BASE_REF, ref: GITHUB_REF } })
 
   if (problems.length > 0) {
     throw new Error(problems.join("\n"))
   }
 
-  const sections = [...section(unreleased, changelog.unreleased), ...changelog.days.flatMap(({ date, entries }) => section(date, entries))]
+  const sections = [
+    ...section(unreleased, changelog.unreleased),
+    ...latestDays(changelog.days).flatMap(({ date, entries }) => section(date, entries)),
+    ...(changelog.days.length === 0 ? [] : [`## ${days}`, ...dayLinks({ days: changelog.days, locale })]),
+  ]
 
   return source.replace(element[0], () => sections.join(SECTION_SEPARATOR))
+}
+
+export const listChangelogDays = async ({ cwd, locale }: { cwd: string; locale: string }): Promise<ReadonlyMap<string, string>> => {
+  const { days } = await readSiteChangelog({ cwd, locale })
+
+  return new Map(days.map(({ date, entries }) => [date, `${joinEntries(entries, entryLinks)}\n`]))
 }
 
 export const addChangelogEntries = async (file: CompiledDocument): Promise<void> => {

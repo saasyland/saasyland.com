@@ -18,7 +18,8 @@ export const PostAuthor = (): JSX.Element => {
   return (
     <div className="mt-10 flex flex-col gap-5 rounded-lg border border-border bg-card p-6 sm:flex-row sm:gap-6 md:p-8">
       <img
-        alt=""
+        alt={name}
+        aria-hidden
         className="size-16 shrink-0 rounded-full border border-border bg-muted object-cover"
         decoding="async"
         height={AUTHOR_IMAGE_SIZE}

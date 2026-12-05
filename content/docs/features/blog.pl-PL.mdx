@@ -12,7 +12,7 @@ Wyróżnione wpisy nie są ustawiane we frontmatterze: `FEATURED_BLOG_POSTS` w `
 
 - `description` to opis wpisu dla wyszukiwarek: korzystają z niego tagi `description` i `og:description` oraz kanał RSS. `excerpt` to dłuższa zajawka pod tytułem i na liście wpisów, która zastępuje brakujący `description`.
 - `image` to okładka, plik WebP w `public/images/blog` o rozmiarze, który deklaruje `BLOG_COVER` w `src/data/blog.ts`. Strona wpisu nadaje okładce te wartości `width` i `height`, a dane strukturalne opisują ją w tym rozmiarze; `src/data/__test__/blog.test.ts` kończy się błędem, gdy okładka ma inny rozmiar.
-- `imageAlt` opisuje okładkę w języku wpisu dla czytelnika, który jej nie widzi. Schemat odrzuca okładkę bez tego pola, a strona wpisu nadaje je okładce jako `alt`. Listy, które pokazują okładkę obok tytułu wpisu w postaci linku, oraz zdjęcie obok podpisu mają `alt=""`, bo tekst obok nich już wymienia wpis albo autora.
+- `imageAlt` opisuje okładkę w języku wpisu dla czytelnika, który jej nie widzi. Schemat odrzuca okładkę bez tego pola, a strona wpisu nadaje je okładce jako `alt`. Listy, które pokazują okładkę obok tytułu wpisu w postaci linku, nadają jej to samo `imageAlt`, a zdjęcie obok podpisu dostaje imię i nazwisko autora, oba z `aria-hidden="true"`, bo tekst obok nich już wymienia wpis albo autora czytnikowi ekranu.
 - `author` wskazuje autora identyfikatorem z `BLOG_AUTHOR` w `src/data/blog.ts`, na przykład `piotr-borowiecki`, a schemat odrzuca każdą inną wartość. Wpis zawiera sam identyfikator: zobacz [Autorzy](#authors).
 
 ## Daty [#dates]

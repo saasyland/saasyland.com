@@ -54,16 +54,20 @@
     "description": "Quatro coisas de que todo SaaS precisa desde o primeiro dia. Todas já funcionam, e todas são trabalho que você não vai precisar fazer.",
     "stations": {
       "auth": {
-        "body": "O Better Auth roda no seu próprio banco de dados, em vez de um preço por usuário que pesa mais à medida que você cresce. Sua tabela de usuários, suas sessões, suas margens. Com 50.000 usuários ativos por mês, a conta é a mesma que com 50, e nos dois casos ela é zero."
+        "body": "O Better Auth roda no seu próprio banco de dados, em vez de um preço por usuário que pesa mais à medida que você cresce. Sua tabela de usuários, suas sessões, suas margens. Com 50.000 usuários ativos por mês, a conta é a mesma que com 50, e nos dois casos ela é zero.",
+        "imageAlt": "Um gráfico da conta mensal de autenticação conforme os usuários ativos crescem: a cobrança por usuário sobe e o seu próprio banco de dados fica em zero"
       },
       "tests": {
-        "body": "Não é código improvisado em um fim de semana. {testFiles, number} arquivos de teste e {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}} rodam em cada pull request, e o merge é bloqueado quando um teste falha ou a cobertura cai. Faça o deploy na sexta-feira e aproveite o fim de semana de verdade."
+        "body": "Não é código improvisado em um fim de semana. {testFiles, number} arquivos de teste e {e2eSpecs, plural, one {# suíte Playwright} other {# suítes Playwright}} rodam em cada pull request, e o merge é bloqueado quando um teste falha ou a cobertura cai. Faça o deploy na sexta-feira e aproveite o fim de semana de verdade.",
+        "imageAlt": "Um pull request passando pelo portão de cobertura a caminho da main, verificado por testes unitários, de integração e de componentes"
       },
       "i18n": {
-        "body": "Rotas por idioma, traduções, fusos horários e formatação de moedas fazem parte do código desde o início, e não foram remendados depois. Antes de você escrever uma linha, já está configurado um catálogo de {languages, number} idiomas, {timezones, number} fusos horários e {currencies, number} moedas, e uma verificação de paridade faz a CI falhar assim que falta uma tradução."
+        "body": "Rotas por idioma, traduções, fusos horários e formatação de moedas fazem parte do código desde o início, e não foram remendados depois. Antes de você escrever uma linha, já está configurado um catálogo de {languages, number} idiomas, {timezones, number} fusos horários e {currencies, number} moedas, e uma verificação de paridade faz a CI falhar assim que falta uma tradução.",
+        "imageAlt": "Um número e uma data formatados para cada idioma, um após o outro"
       },
       "edge": {
-        "body": "{generation, select, available {A CLI recebe como respostas o que você está construindo e escreve exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; hoje ela escreve as opções que você pode escolher no configurador, e as outras estão a caminho.} other {A CLI vai perguntar o que você está construindo e escrever exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; a geração de projetos chega em uma versão futura.}} Código puro no stack que você escolher, hoje TanStack Start sobre Vite+: HMR instantâneo e tipos estritos enquanto você trabalha, e um runtime feito para a edge quando você publica."
+        "body": "{generation, select, available {A CLI recebe como respostas o que você está construindo e escreve exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; hoje ela escreve as opções que você pode escolher no configurador, e as outras estão a caminho.} other {A CLI vai perguntar o que você está construindo e escrever exatamente isso, em vez de impor uma estrutura opinativa com a qual você teria de brigar; a geração de projetos chega em uma versão futura.}} Código puro no stack que você escolher, hoje TanStack Start sobre Vite+: HMR instantâneo e tipos estritos enquanto você trabalha, e um runtime feito para a edge quando você publica.",
+        "imageAlt": "A CLI pergunta o que você está construindo e organiza em pastas um SaaS na Cloudflare"
       }
     }
   },

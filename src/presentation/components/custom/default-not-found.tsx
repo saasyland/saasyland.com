@@ -2,6 +2,8 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
+
 import { BackHomeLink } from "~/src/presentation/components/custom/back-home-link"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 
@@ -16,3 +18,9 @@ export const DefaultNotFound = (): JSX.Element => {
     </ContentPage>
   )
 }
+
+export const DocsNotFound = (): JSX.Element => (
+  <main className="[grid-area:main]" id={DOCS_CONTENT_ID}>
+    <DefaultNotFound />
+  </main>
+)

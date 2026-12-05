@@ -56,7 +56,11 @@ const LeadNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
   return (
     <article className="group relative isolate flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,translate,box-shadow] duration-300 ease-exp hover:border-ring/40 hover:shadow-[0_24px_48px_-24px_oklch(0_0_0/0.7)] motion-safe:hover:-translate-y-0.5">
       <div className="overflow-hidden border-b border-border">
-        <PostCover className="w-full transition-transform duration-700 ease-exp motion-safe:group-hover:scale-103" image={post.image} />
+        <PostCover
+          alt={post.imageAlt}
+          className="w-full transition-transform duration-700 ease-exp motion-safe:group-hover:scale-103"
+          image={post.image}
+        />
       </div>
       <div className="flex flex-1 flex-col p-7 md:p-9">
         <NoteFacts post={post} />

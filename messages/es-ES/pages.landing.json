@@ -54,16 +54,20 @@
     "description": "Cuatro cosas que todo SaaS necesita desde el primer día. Todas funcionan ya y todas son trabajo que no tienes que hacer.",
     "stations": {
       "auth": {
-        "body": "Better Auth funciona en tu propia base de datos, sin tarifas por usuario que crezcan en tu contra. Tu tabla de usuarios, tus sesiones, tus márgenes. Con 50.000 usuarios activos al mes pagas lo mismo que con 50: cero."
+        "body": "Better Auth funciona en tu propia base de datos, sin tarifas por usuario que crezcan en tu contra. Tu tabla de usuarios, tus sesiones, tus márgenes. Con 50.000 usuarios activos al mes pagas lo mismo que con 50: cero.",
+        "imageAlt": "Un gráfico de la factura mensual de autenticación a medida que crecen los usuarios activos: el cobro por usuario sube y tu propia base de datos se queda en cero"
       },
       "tests": {
-        "body": "No es código improvisado en un fin de semana. En cada pull request se ejecutan {testFiles, number} archivos de pruebas y {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}, y la integración se bloquea cuando falla una prueba o baja la cobertura. Despliega un viernes y disfruta de verdad del fin de semana."
+        "body": "No es código improvisado en un fin de semana. En cada pull request se ejecutan {testFiles, number} archivos de pruebas y {e2eSpecs, plural, one {# suite de Playwright} other {# suites de Playwright}}, y la integración se bloquea cuando falla una prueba o baja la cobertura. Despliega un viernes y disfruta de verdad del fin de semana.",
+        "imageAlt": "Una pull request que pasa la puerta de cobertura camino de main, comprobada por pruebas unitarias, de integración y de componentes"
       },
       "i18n": {
-        "body": "Las rutas por idioma, las traducciones, las zonas horarias y el formato de moneda vienen de serie en el código, no añadidos a posteriori. Antes de escribir una línea, ya tienes un catálogo de {languages, number} idiomas, {timezones, number} zonas horarias y {currencies, number} monedas. La comprobación de integridad hace fallar la CI en cuanto falta una traducción."
+        "body": "Las rutas por idioma, las traducciones, las zonas horarias y el formato de moneda vienen de serie en el código, no añadidos a posteriori. Antes de escribir una línea, ya tienes un catálogo de {languages, number} idiomas, {timezones, number} zonas horarias y {currencies, number} monedas. La comprobación de integridad hace fallar la CI en cuanto falta una traducción.",
+        "imageAlt": "Un número y una fecha con el formato de cada idioma, uno tras otro"
       },
       "edge": {
-        "body": "{generation, select, available {La CLI recibe como respuestas lo que estás construyendo y escribe exactamente eso, sin imponerte un molde contra el que luchar; hoy escribe las opciones que puedes elegir en el configurador, y las demás están en camino.} other {La CLI te preguntará qué estás construyendo y escribirá exactamente eso, sin imponerte un molde contra el que luchar; la generación de proyectos llega en una versión posterior.}} Código estándar en el stack que elijas, hoy TanStack Start sobre Vite+: HMR inmediato y tipos estrictos al desarrollar, con un entorno de ejecución pensado para el edge al publicar."
+        "body": "{generation, select, available {La CLI recibe como respuestas lo que estás construyendo y escribe exactamente eso, sin imponerte un molde contra el que luchar; hoy escribe las opciones que puedes elegir en el configurador, y las demás están en camino.} other {La CLI te preguntará qué estás construyendo y escribirá exactamente eso, sin imponerte un molde contra el que luchar; la generación de proyectos llega en una versión posterior.}} Código estándar en el stack que elijas, hoy TanStack Start sobre Vite+: HMR inmediato y tipos estrictos al desarrollar, con un entorno de ejecución pensado para el edge al publicar.",
+        "imageAlt": "La CLI pregunta qué estás construyendo y organiza en carpetas un SaaS en Cloudflare"
       }
     }
   },

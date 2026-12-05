@@ -7,6 +7,8 @@ import { COURSE_ICON_COMPONENTS } from "~/src/data/course-icons"
 
 import { cn } from "~/src/lib/cn"
 
+const DECORATIVE = { "aria-hidden": true } as const
+
 interface CourseCoverProps {
   readonly className?: string
   readonly course: { readonly cover: string | null; readonly icon: CourseIcon; readonly title: string }
@@ -37,7 +39,8 @@ export const CourseCover = ({ className, course, isDecorative = false, isPriorit
 
   return (
     <img
-      alt={isDecorative ? "" : course.title}
+      alt={course.title}
+      {...(isDecorative && DECORATIVE)}
       className={cn("aspect-video object-cover", className)}
       data-slot="course-cover"
       decoding="async"

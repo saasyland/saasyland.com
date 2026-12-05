@@ -22,11 +22,13 @@ const PLAYBACK: Video["playback"] = {
   storyboard: `${BASE}/storyboard.vtt`,
 }
 
+const PLAYER_TITLE = "Middleware"
+
 const renderPlayer = (locale: "en-US" | "pl-PL") =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
       <Player poster={PLAYBACK.poster} title="Module boundaries">
-        <VideoPlayer className="max-w-4xl" playback={PLAYBACK} sizes="100vw" />
+        <VideoPlayer className="max-w-4xl" playback={PLAYBACK} sizes="100vw" title={PLAYER_TITLE} />
       </Player>
     </IntlProvider>,
   )
@@ -62,7 +64,8 @@ describe("VideoPlayer", () => {
 
     expect(poster).toHaveAttribute("srcset", `${PLAYBACK.posterSmall} 960w, ${PLAYBACK.poster} 1920w`)
     expect(poster).toHaveAttribute("sizes", "100vw")
-    expect(poster).toHaveAttribute("alt", "")
+    expect(poster).toHaveAttribute("alt", PLAYER_TITLE)
+    expect(poster).toHaveAttribute("aria-hidden", "true")
     expect(container.firstElementChild).toHaveClass("aspect-video", "max-w-4xl")
     expect(screen.getAllByRole("button").length).toBeGreaterThan(0)
   })
@@ -74,7 +77,15 @@ describe("VideoPlayer", () => {
     const { container } = render(
       <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
         <Player poster={PLAYBACK.poster} title="Module boundaries">
-          <VideoPlayer onEnded={onEnded} onPause={onPause} onProgress={onProgress} playback={PLAYBACK} sizes="100vw" startAt={42.5} />
+          <VideoPlayer
+            onEnded={onEnded}
+            onPause={onPause}
+            onProgress={onProgress}
+            playback={PLAYBACK}
+            sizes="100vw"
+            startAt={42.5}
+            title={PLAYER_TITLE}
+          />
         </Player>
       </IntlProvider>,
     )

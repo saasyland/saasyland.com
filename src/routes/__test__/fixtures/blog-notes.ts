@@ -12,6 +12,7 @@ export interface LandingNotes {
 export const noteSummary = (title: string, slug: string): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
+  imageAlt: "",
   readingTimeMinutes: 5,
   summary: "Article summary",
   tags: [BLOG_TAG.TANSTACK_START],

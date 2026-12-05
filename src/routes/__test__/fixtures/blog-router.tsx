@@ -32,6 +32,7 @@ export const SHARED_TITLE = "React & SaaS / launch"
 export const RELATED: BlogPostSummary = {
   date: "2026-08-15",
   image: "/images/blog/related.webp",
+  imageAlt: "A related post",
   readingTimeMinutes: 9,
   summary: "Related summary",
   tags: [BLOG_TAG.SAAS],
@@ -76,6 +77,7 @@ export const POLISH_GUIDE: BlogPost = {
 export const MINIMAL: BlogPostSummary = {
   date: "2024-01-01",
   image: undefined,
+  imageAlt: "",
   readingTimeMinutes: 1,
   summary: undefined,
   tags: [],

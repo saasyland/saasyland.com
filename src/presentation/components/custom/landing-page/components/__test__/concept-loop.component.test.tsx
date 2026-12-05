@@ -72,7 +72,7 @@ describe("concept loop images", () => {
       />,
     )
     const video = screen.getByLabelText("Application preview")
-    const poster = screen.getByAltText("")
+    const poster = screen.getByAltText("Application preview")
     const preloads = document.body.querySelectorAll('link[rel="preload"][as="image"]')
 
     expect(preloads).toHaveLength(1)
@@ -80,7 +80,7 @@ describe("concept loop images", () => {
     expect(preloads[0]).toHaveAttribute("fetchpriority", "high")
     expect(preloads[0]).toHaveAttribute("imagesrcset", poster.getAttribute("srcset"))
     expect(preloads[0]).toHaveAttribute("imagesizes", poster.getAttribute("sizes"))
-    expect(screen.getAllByAltText("")).toHaveLength(1)
+    expect(screen.getAllByAltText("Application preview")).toHaveLength(1)
     expect(poster).toHaveAttribute("loading", "lazy")
     expect(poster).not.toHaveAttribute("fetchpriority")
     expect(poster).toHaveAttribute("width", "1600")
@@ -96,18 +96,23 @@ describe("concept loop images", () => {
   })
 
   it("does not server-render a preload when no media query is requested", () => {
-    document.body.innerHTML = renderToString(<ConceptLoop name="merge-gate" sizes="100vw" />)
+    document.body.innerHTML = renderToString(<ConceptLoop isDecorative label="Merge gate" name="merge-gate" sizes="100vw" />)
 
     expect(document.body.querySelector('link[rel="preload"]')).toBeNull()
-    expect(screen.getAllByAltText("")).toHaveLength(1)
-    expect(screen.getByAltText("")).toHaveAttribute("loading", "lazy")
-    expect(screen.getByAltText("")).toHaveAttribute("sizes", "auto, 100vw")
+    expect(screen.getAllByAltText("Merge gate")).toHaveLength(1)
+    expect(screen.getByAltText("Merge gate")).toHaveAttribute("aria-hidden", "true")
+    expect(document.body.querySelector("video")).toHaveAttribute("aria-hidden", "true")
+    expect(screen.getByAltText("Merge gate")).toHaveAttribute("loading", "lazy")
+    expect(screen.getByAltText("Merge gate")).toHaveAttribute("sizes", "auto, 100vw")
   })
 
   it("uses native lazy loading and automatic layout sizes for below-fold posters", () => {
     render(<ConceptLoop label="Build preview" name="merge-gate" sizes="(min-width: 64rem) 520px, 100vw" />)
     const video = screen.getByLabelText("Build preview")
-    const poster = screen.getByAltText("")
+    const poster = screen.getByAltText("Build preview")
+
+    expect(poster).toHaveAttribute("aria-hidden", "true")
+    expect(video).not.toHaveAttribute("aria-hidden")
 
     expect(poster).toHaveAttribute("loading", "lazy")
     expect(poster).not.toHaveAttribute("fetchpriority")
@@ -119,10 +124,10 @@ describe("concept loop images", () => {
 
   it("loads the video and the posters of the page's locale", () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/de-DE/"))
-    const { container } = render(<ConceptLoop name="merge-gate" sizes="100vw" />)
+    const { container } = render(<ConceptLoop isDecorative label="Merge gate" name="merge-gate" sizes="100vw" />)
 
     expect(container.querySelector("source")?.getAttribute("src")).toMatch(/\/de-DE\/merge-gate\.webm$/u)
-    expect(screen.getByAltText("").getAttribute("srcset")).toMatch(
+    expect(screen.getByAltText("Merge gate").getAttribute("srcset")).toMatch(
       /\/de-DE\/merge-gate-600\.webp 600w, .*\/de-DE\/merge-gate\.webp 1200w$/u,
     )
   })
@@ -132,7 +137,7 @@ describe("concept loop playback", () => {
   it("keeps the image visible until video playback actually starts", () => {
     render(<ConceptLoop label="Application preview" name="app-tour" sizes="100vw" />)
     const video = screen.getByLabelText("Application preview")
-    const poster = screen.getByAltText("")
+    const poster = screen.getByAltText("Application preview")
 
     fireEvent.play(video)
     expect(poster).not.toHaveClass("invisible")
@@ -147,7 +152,7 @@ describe("concept loop playback", () => {
   it("preserves the poster for unsupported media and restores it after a playback error", () => {
     render(<ConceptLoop label="Application preview" name="app-tour" sizes="100vw" />)
     const video = screen.getByLabelText("Application preview")
-    const poster = screen.getByAltText("")
+    const poster = screen.getByAltText("Application preview")
 
     fireEvent.error(video)
     expect(poster).not.toHaveClass("invisible")
@@ -190,7 +195,7 @@ describe("concept loop playback", () => {
     expect(play).not.toHaveBeenCalled()
     expect(pause).not.toHaveBeenCalled()
     expect(observe).not.toHaveBeenCalled()
-    expect(screen.getByAltText("")).not.toHaveClass("invisible")
+    expect(screen.getByAltText("Application preview")).not.toHaveClass("invisible")
   })
 
   it("keeps the poster when the browser rejects playback", async () => {
@@ -202,7 +207,7 @@ describe("concept loop playback", () => {
       await Promise.resolve()
     })
 
-    expect(screen.getByAltText("")).not.toHaveClass("invisible")
+    expect(screen.getByAltText("Application preview")).not.toHaveClass("invisible")
   })
 
   it("disconnects viewport observation on unmount", () => {

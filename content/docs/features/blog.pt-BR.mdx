@@ -12,7 +12,7 @@ Os posts em destaque não ficam no frontmatter: `FEATURED_BLOG_POSTS`, em `src/d
 
 - `description` é a descrição do post para os buscadores: as tags `description` e `og:description` e o feed a usam. `excerpt` é o resumo mais longo que aparece abaixo do título e no índice do blog, e substitui a `description` quando ela falta.
 - `image` é a capa, um arquivo WebP em `public/images/blog` do tamanho que `BLOG_COVER` declara em `src/data/blog.ts`. A página do post dá à capa esse `width` e esse `height`, e os dados estruturados a descrevem nesse tamanho; `src/data/__test__/blog.test.ts` falha quando uma capa tem outro tamanho.
-- `imageAlt` descreve a capa, no idioma do post, para um leitor que não consegue vê-la. O schema recusa uma capa sem ele, e a página do post o passa à capa como `alt`. As listas que mostram uma capa ao lado do título do post com link, e a foto ao lado da assinatura, mantêm `alt=""`, porque o texto ao lado já nomeia o post ou o autor.
+- `imageAlt` descreve a capa, no idioma do post, para um leitor que não consegue vê-la. O schema recusa uma capa sem ele, e a página do post o passa à capa como `alt`. As listas que mostram uma capa ao lado do título do post com link dão a ela o mesmo `imageAlt`, e a foto ao lado da assinatura recebe o nome do autor, ambas com `aria-hidden="true"`, porque o texto ao lado já nomeia o post ou o autor para um leitor de tela.
 - `author` identifica o autor por um id de `BLOG_AUTHOR` em `src/data/blog.ts`, como `piotr-borowiecki`, e o schema rejeita qualquer outro valor. Um post traz apenas o id: veja [Autores](#authors).
 
 ## Datas [#dates]

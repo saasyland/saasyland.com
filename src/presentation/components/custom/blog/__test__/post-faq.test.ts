@@ -10,6 +10,7 @@ import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.consta
 import { formatPostText } from "~/src/lib/post-text"
 
 const BLOG_DIR = "content/blog"
+const POST_EXTENSION = ".mdx"
 const POST_FAQ = "<PostFaq entries={frontmatter.faq} />"
 const LOCALE_PATTERN = /\.(?<locale>[a-z]{2}-[A-Z]{2})\.mdx$/u
 const STATUS_ARGUMENTS = ["generation", "billingGeneration", "affiliateProgram"] as const
@@ -24,13 +25,15 @@ const postSchema = zod.object({
   title: zod.string(),
 })
 
-const posts = readdirSync(BLOG_DIR).map((file) => {
-  const source = readFileSync(`${BLOG_DIR}/${file}`, "utf8")
-  const { content, data } = frontmatter(source)
-  const { description, excerpt, faq, title } = postSchema.parse(data)
+const posts = readdirSync(BLOG_DIR)
+  .filter((file) => file.endsWith(POST_EXTENSION))
+  .map((file) => {
+    const source = readFileSync(`${BLOG_DIR}/${file}`, "utf8")
+    const { content, data } = frontmatter(source)
+    const { description, excerpt, faq, title } = postSchema.parse(data)
 
-  return { content, description, excerpt, faq, file, locale: LOCALE_PATTERN.exec(file)?.groups?.["locale"] ?? "", title }
-})
+    return { content, description, excerpt, faq, file, locale: LOCALE_PATTERN.exec(file)?.groups?.["locale"] ?? "", title }
+  })
 
 type StatusArgument = (typeof STATUS_ARGUMENTS)[number]
 

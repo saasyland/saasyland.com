@@ -1,0 +1,46 @@
+import type { JSX } from "react"
+
+import { createFileRoute } from "@tanstack/react-router"
+import { useTranslations } from "use-intl/react"
+
+import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import { blogPostsQuery } from "~/src/lib/blog-posts"
+import { pageHead } from "~/src/lib/seo"
+
+import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
+import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
+
+import { ROUTES } from "~/src/routes"
+
+const BlogPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.blog")
+
+  return (
+    <div className="flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50">
+      <AdminPageHeader description={t("description")} title={t("title")} />
+
+      <BlogPostGrid />
+    </div>
+  )
+}
+
+const NAMESPACE = "pages.admin.blog"
+
+export const Route = createFileRoute("/admin/blog/")({
+  component: BlogPage,
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      context.queryClient.query({ ...blogPostsQuery, staleTime: "static" }),
+    ])
+    return { locale, metadata }
+  },
+  head: pageHead(ROUTES.ADMIN.BLOG),
+  pendingComponent: AdminBlogPending,
+  staticData: { namespaces: [NAMESPACE] },
+})

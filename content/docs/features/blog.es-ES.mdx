@@ -115,7 +115,11 @@ Las etiquetas clasifican las entradas, filtran el archivo en `/blog` y alimentan
 
 ## Edición
 
-Las entradas son archivos MDX en Git. La consola de administración no tiene editor de blog: una entrada se escribe, se revisa y se publica como una pull request.
+Las entradas son archivos MDX en Git, y una entrada se escribe, se revisa y se publica como una pull request; la consola de administración aún no tiene editor.
+
+`/admin/blog` (`src/routes/admin.blog.index.tsx`) lista las entradas publicadas, de la más reciente a la más antigua, con los idiomas en los que está escrita cada una, el día de su primera publicación y, si cambió después, el de su última actualización, y el menú de cada fila abre la entrada en el sitio o copia su enlace. `getBlogPosts`, en `src/lib/blog-posts.ts`, una función de servidor protegida por `authorized({ admin: ["access"] })`, las lee del índice del blog de cada idioma que escribió el build (`loadBlogIndex`) y combina lo que cada índice dice de cada entrada, así que la lista no necesita base de datos ni llamadas a GitHub y muestra exactamente lo que publica el build desplegado. Un idioma cuenta para una entrada solo cuando la entrada tiene un archivo propio en él. Una entrada sin publicar no está en ningún índice, así que la lista no la incluye.
+
+`blog-posts.test.ts` comprueba la combinación y quién puede leer la lista, `admin-blog-routes.component.test.tsx` la lista, su búsqueda, su menú y su esqueleto, y `admin-blog.spec.ts` la lista en el navegador frente a las entradas de `content/blog`.
 
 ## Comprobaciones
 

@@ -9,7 +9,7 @@ metaDescription: "Struttura di /admin e dashboard: contatori, ricavi, iscrizioni
 
 `src/routes/admin.tsx` protegge ogni pagina di amministrazione con `requireAdmin` e precarica i namespace condivisi. Il layout mostra:
 
-- `AdminSidebar`, costruita da `ADMIN_NAVIGATION` in `src/data/navigation.ts`, che raggruppa le voci aggiunte dalle [funzionalità](/docs/conventions/testing#tests-follow-the-features), ciascuna con la sua icona: Panoramica (Dashboard), Catalogo (Prodotti), Vendite (Ordini), Contenuti (Corsi) e Amministrazione (Gestione degli utenti, Impostazioni). Ogni voce apre una schermata funzionante; una schermata senza una vera fonte di dati non ha né route, né voce di menu, né voce nella palette (vedi [Solo dati reali](#real-data-only)). La voce della pagina mostrata porta `aria-current="page"` e una barra d’accento. Il pulsante accanto alle breadcrumb riduce la barra laterale alle sue icone, ciascuna con il nome in un tooltip, e sul telefono la apre come pannello.
+- `AdminSidebar`, costruita da `ADMIN_NAVIGATION` in `src/data/navigation.ts`, che raggruppa le voci aggiunte dalle [funzionalità](/docs/conventions/testing#tests-follow-the-features), ciascuna con la sua icona: Panoramica (Dashboard), Catalogo (Prodotti), Vendite (Ordini), Contenuti (Corsi, Newsletter, Blog) e Amministrazione (Gestione degli utenti, Impostazioni). Ogni voce apre una schermata funzionante; una schermata senza una vera fonte di dati non ha né route, né voce di menu, né voce nella palette (vedi [Solo dati reali](#real-data-only)). La voce della pagina mostrata porta `aria-current="page"` e una barra d’accento. Il pulsante accanto alle breadcrumb riduce la barra laterale alle sue icone, ciascuna con il nome in un tooltip, e sul telefono la apre come pannello.
 - `AdminBreadcrumbs` e il pulsante di ricerca di `AdminCommandPalette` nella barra in alto.
 - `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) in cima a ogni pagina di amministrazione: il titolo, una descrizione, le azioni della pagina a destra, sopra il titolo un link facoltativo per tornare indietro e sotto delle schede facoltative, il tutto chiuso da una linea. `AdminPageHeaderPending` disegna la stessa forma nel `pendingComponent` di ogni pagina.
 - Il widget utente in fondo alla barra laterale, con un link alle impostazioni e `SignOutButton`.
@@ -111,7 +111,7 @@ La griglia chiede ogni pagina al server, come l’elenco di `/admin/users`: `get
 
 ## Solo dati reali [#real-data-only]
 
-Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da D1 dal caso d’uso di un modulo protetto da `authorized(...)`. La regola di lint `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
+Ogni numero e ogni riga che la console di amministrazione mostra vengono letti da una funzione server protetta da `authorized(...)`: da D1 tramite il caso d’uso di un modulo, da Polar per i prodotti e dagli indici del blog della build per l’elenco del blog. La regola di lint `admin-data/no-literal-data` in `scripts/admin-data-lint-plugin.ts` fa sì che resti così: `bun run check` fallisce quando un file in `src/routes/admin*.tsx`, `src/presentation/components/custom/admin/` o `src/data/admin*.ts` dichiara
 
 - una lista di due o più numeri, cioè una serie scritta a mano;
 - una lista di due o più record che contengono un numero, oltre alla loro posizione di ordinamento (`order`);

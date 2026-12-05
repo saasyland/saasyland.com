@@ -115,7 +115,11 @@ Tagi opisują wpisy, filtrują archiwum na `/blog` i wypełniają tagi `article:
 
 ## Edycja
 
-Wpisy to pliki MDX w Gicie. Panel administracyjny nie ma edytora bloga: wpis powstaje, przechodzi recenzję i zostaje opublikowany jako pull request.
+Wpisy to pliki MDX w Gicie: wpis powstaje, przechodzi recenzję i zostaje opublikowany jako pull request, a panel administracyjny nie ma jeszcze edytora.
+
+`/admin/blog` (`src/routes/admin.blog.index.tsx`) wyświetla opublikowane wpisy od najnowszego, z językami, w których jest napisany każdy z nich, datą pierwszej publikacji i, jeśli później się zmienił, datą ostatniej aktualizacji, a menu każdego wiersza otwiera wpis w witrynie albo kopiuje link do niego. `getBlogPosts` z `src/lib/blog-posts.ts`, funkcja serwerowa chroniona przez `authorized({ admin: ["access"] })`, odczytuje je z indeksu bloga w każdym języku, który zapisał build (`loadBlogIndex`), i łączy to, co każdy indeks mówi o danym wpisie. Lista nie potrzebuje więc bazy danych ani wywołań GitHuba i pokazuje dokładnie to, co publikuje wdrożony build. Język liczy się dla wpisu tylko wtedy, gdy wpis ma w nim własny plik. Nieopublikowanego wpisu nie ma w żadnym indeksie, więc lista go pomija.
+
+`blog-posts.test.ts` sprawdza łączenie i to, kto może odczytać listę, `admin-blog-routes.component.test.tsx` listę, jej wyszukiwarkę, menu i szkielet, a `admin-blog.spec.ts` listę w przeglądarce w porównaniu z wpisami w `content/blog`.
 
 ## Kontrole
 

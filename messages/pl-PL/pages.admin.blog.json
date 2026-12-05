@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Blog",
+    "description": "Wszystkie opublikowane wpisy na blogu z językami, w których są napisane, datą publikacji i datą ostatniej aktualizacji."
+  },
+  "title": "Blog",
+  "description": "Każdy wpis publikowany przez wdrożony build, z językami, w których jest napisany. Wpisy to pliki MDX w Gicie, więc nowy wpis pojawi się tutaj, gdy zostanie wdrożony jego build.",
+  "table": {
+    "headers": {
+      "post": "Wpis",
+      "languages": "Języki",
+      "published": "Opublikowano",
+      "updated": "Zaktualizowano"
+    },
+    "notUpdated": "Bez aktualizacji",
+    "search": "Szukaj według tytułu",
+    "empty": "Nie opublikowano jeszcze żadnego wpisu",
+    "emptyDescription": "Wpis pojawi się tutaj, gdy zostanie wdrożony build z jego plikami MDX."
+  },
+  "actions": {
+    "menu": "Akcje dla wpisu „{title}”",
+    "view": "Zobacz w witrynie",
+    "copyLink": "Skopiuj link",
+    "copied": "Skopiowano link",
+    "copyFailed": "Nie udało się skopiować linku"
+  }
+}

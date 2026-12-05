@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "Blog",
+    "description": "Todos os posts publicados do blog, com os idiomas em que foram escritos, o dia da publicação e o da última atualização."
+  },
+  "title": "Blog",
+  "description": "Cada post que o build implantado publica, com os idiomas em que foi escrito. Os posts são arquivos MDX no Git, então um post novo aparece aqui assim que o build dele é implantado.",
+  "table": {
+    "headers": {
+      "post": "Post",
+      "languages": "Idiomas",
+      "published": "Publicado",
+      "updated": "Atualizado"
+    },
+    "notUpdated": "Sem atualização",
+    "search": "Buscar por título",
+    "empty": "Nenhum post publicado ainda",
+    "emptyDescription": "Um post aparece aqui assim que um build com os arquivos MDX dele é implantado."
+  },
+  "actions": {
+    "menu": "Ações para {title}",
+    "view": "Ver no site",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar o link"
+  }
+}

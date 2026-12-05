@@ -1,5 +1,6 @@
 export const ROUTES = {
   ADMIN: {
+    BLOG: "/admin/blog",
     COURSES: {
       CREATE: "/admin/courses/create",
       INDEX: "/admin/courses",

@@ -28,11 +28,12 @@ faq:
       Record e os impostos ficam por sua conta.
   - question: Os meus clientes vão precisar digitar os dados do cartão de novo?
     answer: >-
-      A maioria, não. A Lemon Squeezy diz que a maioria das assinaturas elegíveis pagas com cartão
-      passa para o Managed Payments sem novos dados de cartão, e a Polar diz que a maioria dos clientes
-      não precisa digitar o cartão de novo. Assinaturas pagas com PayPal não podem ser migradas como
-      assinaturas do PayPal, e cartões emitidos na Índia, Cash App Pay e Link não podem ir para a
-      Polar, então esses clientes precisam assinar de novo.
+      A maioria, não. Segundo a Lemon Squeezy, a maioria das assinaturas com cartão elegíveis passa
+      para o Managed Payments sem novos dados de cartão, e segundo a Polar, a maioria dos clientes
+      não precisa digitar o cartão de novo. Assinaturas do PayPal não podem migrar como assinaturas
+      do PayPal, então, no Stripe, esses clientes assinam de novo. Na Polar, assinaturas pagas com
+      PayPal, Cash App Pay, Link ou um cartão emitido na Índia migram mesmo assim, mas o cliente
+      informa os dados de pagamento de novo.
   - question: Posso manter as minhas chaves de licença da Lemon Squeezy?
     answer: >-
       Sim, na Polar: a migração dela mantém a chave, a data de expiração, o limite de ativações e os
@@ -119,9 +120,8 @@ O **Stripe Billing sozinho** é a escolha se você quer a API completa da Stripe
 - Para o Managed Payments, as assinaturas migradas mantêm o valor recorrente, a frequência de cobrança, os descontos, as datas de teste e de cobrança e a forma de pagamento aceita, e, na maioria das migrações de cartões elegíveis, os seus clientes não digitam o cartão de novo. Os assinantes precisam ser avisados com 14 dias de antecedência antes que as assinaturas deles sejam migradas.
 - Para a Polar, você solicita a cópia dos cartões na Lemon Squeezy com a Polar como destino; a Lemon Squeezy copia os clientes e os cartões salvos deles, geralmente começando em até uma semana. Quando uma assinatura muda de provedor, a Polar a cancela na Lemon Squeezy e cobra a próxima renovação na Polar, e essa troca não pode ser desfeita.
 - Para o Stripe Billing, a Lemon Squeezy transfere apenas assinaturas pagas com cartão, pelo formulário de solicitação de migração; a Stripe importa os dados dos cartões, normalmente em até dez dias úteis, e a ferramenta de migração do Billing recria as assinaturas a partir de um arquivo CSV.
-- Assinaturas do PayPal não podem ser migradas para lugar nenhum como assinaturas do PayPal, e assinaturas baseadas em uso não podem ser migradas para o Managed Payments. Assinaturas do Cash App Pay podem ir para o Managed Payments, mas não para outro provedor, e cartões emitidos na Índia e o Link também não podem ir para a Polar.
-
-Todo cliente de um desses grupos precisa assinar de novo no seu novo checkout antes da próxima renovação.
+- Assinaturas do PayPal não podem migrar como assinaturas do PayPal para lugar nenhum, e assinaturas baseadas em uso não podem migrar para o Managed Payments; no Stripe, esses clientes assinam de novo no seu novo checkout antes da próxima renovação. Assinaturas com Cash App Pay podem migrar para o Managed Payments, mas não para outro provedor.
+- Na Polar, assinaturas pagas com PayPal, Cash App Pay ou Link migram mesmo assim, mas o método de pagamento não, e um cartão emitido na Índia migra sem a autorização que a Índia exige para cobranças recorrentes. Se a Polar não tiver outro cartão copiado do cliente, a primeira renovação na Polar falha e a Polar pede os dados de pagamento de novo, então peça a esses clientes que atualizem o método de pagamento no portal do cliente depois da troca.
 
 **Chaves de licença e as ativações delas.** A Polar as mantém; a Stripe não tem chaves de licença. A próxima seção trata delas.
 
@@ -139,7 +139,7 @@ Se o seu app desktop, a sua CLI ou o seu plugin verifica a licença na Lemon Squ
 
 A solução é uma atualização do seu software, lançada enquanto os dois provedores funcionam:
 
-1. **Valide primeiro no novo provedor, com a Lemon Squeezy como fallback** até o prazo final. O guia de migração da Polar descreve exatamente essa ordem, “Polar primeiro, Lemon Squeezy como fallback”, e o endpoint público dela para isso é `POST /v1/customer-portal/license-keys/validate`, com `activate` e `deactivate` ao lado.
+1. **Valide primeiro no novo provedor, com a Lemon Squeezy como fallback** até o prazo final. O guia de migração da Polar descreve essa ordem: verificar a chave primeiro na Polar e consultar a Lemon Squeezy só quando a Polar ainda não tem a chave, não quando a Polar a tem e não a aceita mais. O endpoint público da Polar para isso é `POST /v1/customer-portal/license-keys/validate`, com `activate` e `deactivate` ao lado.
 2. **Mantenha as ativações que o seu app salvou.** Na Polar, os clientes mantêm a chave, a data de expiração dela e os dispositivos ativados, e “o `instance_id` que o seu app salvou funciona como o `activation_id`”. As contagens de uso e de validação começam do zero.
 3. **Conheça a exceção.** As chaves são únicas dentro de uma organização da Polar, então um cliente cuja chave coincida com uma já existente recebe uma chave nova.
 4. **Na Stripe, hospede as chaves você mesmo.** O guia de entrega digital da Lemon Squeezy orienta copiar as chaves, as ativações e os arquivos pela API e “manter os valores originais das chaves, os limites de ativação e os IDs de ativação para que as chaves existentes continuem funcionando”; se o seu próprio serviço seguir o formato da API de licenças, acrescenta o guia, “o seu software só precisa de uma nova URL base”.
@@ -165,7 +165,7 @@ Use os eventos de migração para atualizar as referências no seu próprio banc
 5. **Troque o seu checkout** para o novo provedor, para que novos clientes não cheguem mais à Lemon Squeezy.
 6. **Comece a migração das assinaturas até meados de janeiro de 2027.** Dê aos assinantes os 14 dias de aviso que a migração para o Managed Payments exige, solicite a cópia dos cartões para a Polar, ou envie o formulário de solicitação e peça a importação dos cartões para o Stripe Billing. No Stripe Billing, cancele as assinaturas antigas antes que elas sejam cobradas, para não cobrar duas vezes.
 7. **Mapeie os IDs** de `subscription_migrated`, de `subscription.migrated` ou do relatório da ferramenta no seu banco de dados.
-8. **Entre em contato com os clientes que não podem migrar**: assinaturas do PayPal e baseadas em uso e, para a Polar, cartões emitidos na Índia, Cash App Pay e Link. Envie a cada um deles um link de checkout antes da próxima renovação.
+8. **Entre em contato com os clientes cuja assinatura ou método de pagamento não pode migrar.** No Stripe, envie aos assinantes do PayPal e de planos baseados em uso um link de checkout antes da próxima renovação. Na Polar, peça a quem paga com PayPal, Cash App Pay, Link ou um cartão emitido na Índia que atualize o método de pagamento no portal do cliente depois da troca.
 9. **Diga aos seus clientes quem passa a cobrá-los.** Os recibos e as faturas do cartão vão trazer o nome do novo Merchant of Record, e os seus termos também deveriam trazer.
 10. **Antes de 31 de março de 2027**, confirme que nenhuma renovação ficou na Lemon Squeezy e que toda cópia instalada que você consegue alcançar recebeu a atualização.
 11. **Depois do prazo final**, remova o fallback da Lemon Squeezy e o handler de webhooks dela.

@@ -28,11 +28,12 @@ faq:
       i podatek spada na Ciebie.
   - question: Czy moi klienci będą musieli ponownie podać dane karty?
     answer: >-
-      Większość nie. Według Lemon Squeezy większość kwalifikujących się subskrypcji kartowych przechodzi
-      do Managed Payments bez nowych danych karty, a według Polara większość klientów nie podaje karty
-      ponownie. Subskrypcji opłacanych przez PayPal nie da się przenieść jako subskrypcji PayPal, a kart
-      wydanych w Indiach, Cash App Pay i Link nie da się przenieść do Polara, więc ci klienci
-      subskrybują od nowa.
+      Większość nie. Według Lemon Squeezy większość kwalifikujących się subskrypcji kartowych
+      przechodzi do Managed Payments bez nowych danych karty, a według Polara większość klientów nie
+      podaje karty ponownie. Subskrypcji PayPal nie da się przenieść jako subskrypcji PayPal, więc
+      przy Stripe ci klienci subskrybują od nowa. W Polarze subskrypcje opłacane przez PayPal, Cash
+      App Pay, Link lub kartą wydaną w Indiach i tak się przenoszą, ale klient podaje dane płatności
+      ponownie.
   - question: Czy mogę zachować klucze licencyjne z Lemon Squeezy?
     answer: >-
       Tak, w Polarze: jego migracja zachowuje klucz każdego klienta, datę wygaśnięcia, limit aktywacji i
@@ -119,9 +120,8 @@ Dla porównania: Lemon Squeezy pobiera 5% + 0,50 USD od transakcji plus kilka do
 - W Managed Payments przeniesione subskrypcje zachowują kwotę cykliczną, częstotliwość rozliczeń, rabaty, daty okresu próbnego i rozliczeń oraz obsługiwaną metodę płatności, a przy większości kwalifikujących się migracji kart Twoi klienci nie podają karty ponownie. Subskrybenci muszą dostać powiadomienie 14 dni przed przeniesieniem subskrypcji.
 - W przypadku Polara zlecasz w Lemon Squeezy skopiowanie kart z Polarem jako miejscem docelowym; Lemon Squeezy kopiuje klientów i ich zapisane karty, zwykle zaczynając w ciągu tygodnia. Gdy subskrypcja przechodzi, Polar anuluje ją w Lemon Squeezy i pobiera kolejne odnowienie już u siebie, a tej zmiany nie da się cofnąć.
 - Do Stripe Billing Lemon Squeezy przenosi przez formularz zgłoszenia migracji tylko subskrypcje opłacane kartą; Stripe importuje dane kart, zwykle w ciągu dziesięciu dni roboczych, a jego zestaw narzędzi do migracji Billing odtwarza subskrypcje z pliku CSV.
-- Subskrypcji PayPal nigdzie nie da się przenieść jako subskrypcji PayPal, a subskrypcji rozliczanych według zużycia nie da się przenieść do Managed Payments. Subskrypcje Cash App Pay można przenieść do Managed Payments, ale do żadnego innego dostawcy, a karty wydane w Indiach i Link również nie przejdą do Polara.
-
-Każdy klient z tych grup musi przed kolejnym odnowieniem ponownie wykupić subskrypcję na Twojej nowej stronie płatności.
+- Subskrypcji PayPal nigdzie nie da się przenieść jako subskrypcji PayPal, a subskrypcji rozliczanych według zużycia nie da się przenieść do Managed Payments; przy Stripe ci klienci muszą przed kolejnym odnowieniem ponownie wykupić subskrypcję na Twojej nowej stronie płatności. Subskrypcje Cash App Pay można przenieść do Managed Payments, ale do żadnego innego dostawcy.
+- W Polarze subskrypcje opłacane przez PayPal, Cash App Pay lub Link i tak się przenoszą, ale metoda płatności nie, a karta wydana w Indiach przechodzi bez zgody, której Indie wymagają dla płatności cyklicznych. Jeśli Polar nie ma innej skopiowanej karty klienta, pierwsze odnowienie w Polarze się nie powiedzie i Polar ponownie poprosi o dane płatności, więc poproś tych klientów, by po przeniesieniu zaktualizowali metodę płatności w portalu klienta.
 
 **Klucze licencyjne i ich aktywacje.** Polar je zachowuje; Stripe ich nie ma. Opisuje je następna sekcja.
 
@@ -139,7 +139,7 @@ Jeśli Twoja aplikacja desktopowa, CLI lub wtyczka sprawdza licencję w Lemon Sq
 
 Rozwiązaniem jest aktualizacja oprogramowania, wydana, póki działają obaj dostawcy:
 
-1. **Weryfikuj najpierw u nowego dostawcy, a awaryjnie w Lemon Squeezy** aż do upływu terminu. Przewodnik migracji Polara opisuje dokładnie tę kolejność, najpierw Polar, potem Lemon Squeezy („Polar first, Lemon Squeezy fallback”), a jego publiczny endpoint do tego celu to `POST /v1/customer-portal/license-keys/validate`, obok którego są `activate` i `deactivate`.
+1. **Weryfikuj najpierw u nowego dostawcy, a awaryjnie w Lemon Squeezy** aż do upływu terminu. Przewodnik migracji Polara opisuje tę kolejność: najpierw sprawdź klucz w Polarze, a Lemon Squeezy pytaj tylko wtedy, gdy Polar jeszcze go nie ma, a nie wtedy, gdy Polar go zna i już go nie przyjmuje. Publiczny endpoint Polara do tego celu to `POST /v1/customer-portal/license-keys/validate`, obok którego są `activate` i `deactivate`.
 2. **Zachowaj aktywacje zapisane przez aplikację.** W Polarze klienci zachowują klucz, jego datę wygaśnięcia i aktywowane urządzenia, a `instance_id` zapisany przez Twoją aplikację działa jako `activation_id` („the `instance_id` your app saved works as the `activation_id`”). Liczniki użycia i weryfikacji zaczynają od zera.
 3. **Pamiętaj o wyjątku.** Klucze są unikalne w obrębie organizacji w Polarze, więc klient, którego klucz koliduje z istniejącym, dostaje zamiast niego nowy klucz.
 4. **Przy Stripe hostuj klucze u siebie.** Przewodnik Lemon Squeezy o dostarczaniu produktów cyfrowych zaleca skopiowanie kluczy, aktywacji i plików przez API i zachowanie oryginalnych wartości kluczy, limitów aktywacji i identyfikatorów aktywacji, żeby istniejące klucze nadal działały („keep the original key values, activation limits, and activation IDs so existing keys still work”); jeśli Twoja własna usługa odwzorowuje kształt License API, Twoje oprogramowanie potrzebuje, jak dodaje przewodnik, tylko nowego bazowego adresu URL („your software only needs a new base URL.”).
@@ -165,7 +165,7 @@ Wykorzystaj zdarzenia migracji, żeby przepiąć odwołania we własnej bazie da
 5. **Przełącz stronę płatności** na nowego dostawcę, żeby nowi klienci nie trafiali już do Lemon Squeezy.
 6. **Rozpocznij migrację subskrypcji najpóźniej w połowie stycznia 2027 roku.** Powiadom subskrybentów z 14-dniowym wyprzedzeniem, którego wymaga migracja do Managed Payments, zleć skopiowanie kart dla Polara albo złóż formularz zgłoszenia i zleć import kart dla Stripe Billing. Przy Stripe Billing anuluj stare subskrypcje, zanim pobiorą płatność, żeby nie obciążyć klientów dwa razy.
 7. **Przenieś identyfikatory** z `subscription_migrated`, `subscription.migrated` lub raportu zestawu narzędzi do swojej bazy danych.
-8. **Skontaktuj się z klientami, których nie da się przenieść**: subskrypcje PayPal i rozliczane według zużycia, a w przypadku Polara także karty wydane w Indiach, Cash App Pay i Link. Każdemu daj link do płatności przed kolejnym odnowieniem.
+8. **Skontaktuj się z klientami, których subskrypcji lub metody płatności nie da się przenieść.** Przy Stripe wyślij subskrybentom PayPal i subskrypcji rozliczanych według zużycia link do płatności przed kolejnym odnowieniem. W Polarze poproś klientów płacących przez PayPal, Cash App Pay, Link lub kartą wydaną w Indiach, by po przeniesieniu zaktualizowali metodę płatności w portalu klienta.
 9. **Poinformuj klientów, kto od teraz pobiera od nich opłaty.** Potwierdzenia płatności i wyciągi będą wskazywać nowego formalnego sprzedawcę, a Twoje warunki też powinny.
 10. **Przed 31 marca 2027 roku** upewnij się, że w Lemon Squeezy nie zostało żadne odnowienie i że każda zainstalowana kopia, do której możesz dotrzeć, ma aktualizację.
 11. **Po upływie terminu** usuń awaryjne sprawdzanie w Lemon Squeezy i jego handler webhooków.

@@ -29,9 +29,10 @@ faq:
   - question: Will my customers have to enter their card details again?
     answer: >-
       Most will not. Lemon Squeezy says most eligible card subscriptions move to Managed Payments
-      without new card details, and Polar says most customers do not enter their card again.
-      Subscriptions paid with PayPal cannot move as PayPal subscriptions, and India-issued cards,
-      Cash App Pay and Link cannot move to Polar, so those customers subscribe again.
+      without new card details, and Polar says most customers do not enter their card again. PayPal
+      subscriptions cannot move as PayPal subscriptions, so on Stripe those customers subscribe
+      again. On Polar, subscriptions paid with PayPal, Cash App Pay, Link or an India-issued card
+      still switch, but the customer enters their payment details again.
   - question: Can I keep my Lemon Squeezy licence keys?
     answer: >-
       Yes, on Polar: its migration keeps each customer’s key, expiry date, activation limit and
@@ -117,9 +118,8 @@ For comparison, Lemon Squeezy charges 5% + 50¢ per transaction, plus some addit
 - To Managed Payments, migrated subscriptions keep their recurring amount, billing cadence, discounts, trial and billing dates and supported payment method, and for most eligible card migrations your customers do not re-enter their card. Subscribers must get 14 days’ notice before their subscriptions move.
 - To Polar, you request the card copy in Lemon Squeezy with Polar as the destination; Lemon Squeezy copies customers and their saved cards, usually starting within a week. When a subscription switches, Polar cancels it on Lemon Squeezy and bills the next renewal on Polar, and the switch cannot be undone.
 - To Stripe Billing, Lemon Squeezy moves only subscriptions paid by card, through its migration intake form; Stripe imports the card data, typically within ten business days, and its Billing migration toolkit recreates the subscriptions from a CSV file.
-- PayPal subscriptions cannot migrate as PayPal subscriptions anywhere, and usage-based subscriptions cannot migrate to Managed Payments. Cash App Pay subscriptions can move to Managed Payments, but not to another provider, and India-issued cards and Link cannot move to Polar either.
-
-Every customer in one of those groups has to subscribe again at your new checkout before their next renewal.
+- PayPal subscriptions cannot migrate as PayPal subscriptions anywhere, and usage-based subscriptions cannot migrate to Managed Payments; on Stripe, those customers subscribe again at your new checkout before their next renewal. Cash App Pay subscriptions can move to Managed Payments, but not to another provider.
+- On Polar, subscriptions paid with PayPal, Cash App Pay or Link still switch, but the payment method does not move, and an India-issued card moves without the approval India requires for recurring charges. Unless Polar has another copied card for the customer, the first renewal on Polar fails and Polar asks for payment details again, so ask these customers to update their payment method in the customer portal after the switch.
 
 **Licence keys and their activations.** Polar keeps them; Stripe has none. The next section covers them.
 
@@ -137,7 +137,7 @@ If your desktop app, CLI or plugin checks its licence against Lemon Squeezy, the
 
 The fix is an update of your software, shipped while both providers work:
 
-1. **Validate against the new provider first, with Lemon Squeezy as a fallback** until the deadline. Polar’s migration guide describes exactly this order, "Polar first, Lemon Squeezy fallback", and its public endpoint for it is `POST /v1/customer-portal/license-keys/validate`, with `activate` and `deactivate` beside it.
+1. **Validate against the new provider first, with Lemon Squeezy as a fallback** until the deadline. Polar’s migration guide describes this order: check the key with Polar first, and ask Lemon Squeezy only when Polar does not have the key yet, not when Polar has it and no longer accepts it. Polar’s public endpoint for it is `POST /v1/customer-portal/license-keys/validate`, with `activate` and `deactivate` beside it.
 2. **Keep the activations your app has stored.** On Polar, customers keep their key, its expiry date and their activated devices, and "the `instance_id` your app saved works as the `activation_id`". Usage and validation counts start at zero.
 3. **Know the exception.** Keys are unique within a Polar organization, so a customer whose key collides with an existing one gets a new key instead.
 4. **On Stripe, host the keys yourself.** Lemon Squeezy’s fulfilment guide says to copy the keys, activations and files through the API and to "keep the original key values, activation limits, and activation IDs so existing keys still work"; if your own service matches the shape of the License API, it adds, "your software only needs a new base URL."
@@ -163,7 +163,7 @@ Use the migration events to update the references in your own database, from the
 5. **Switch your checkout** to the new provider, so new customers no longer reach Lemon Squeezy.
 6. **Start the subscription migration by mid-January 2027.** Give subscribers the 14 days’ notice the Managed Payments migration requires, request the card copy for Polar, or file the intake form and the card import for Stripe Billing. On Stripe Billing, cancel the old subscriptions before they charge so you do not bill twice.
 7. **Map the IDs** from `subscription_migrated`, `subscription.migrated` or the toolkit’s report into your database.
-8. **Contact the customers who cannot move**: PayPal and usage-based subscriptions, and for Polar, India-issued cards, Cash App Pay and Link. Give each one a checkout link before their next renewal.
+8. **Contact the customers whose subscription or payment method cannot move.** On Stripe, send PayPal and usage-based subscribers a checkout link before their next renewal. On Polar, ask customers who pay with PayPal, Cash App Pay, Link or an India-issued card to update their payment method in the customer portal after the switch.
 9. **Tell your customers who charges them from now on.** Receipts and statements will name the new merchant of record, and your terms should too.
 10. **Before 31 March 2027**, confirm that no renewal is left on Lemon Squeezy and that every installed copy you can reach has the update.
 11. **After the deadline**, remove the Lemon Squeezy fallback and its webhook handler.

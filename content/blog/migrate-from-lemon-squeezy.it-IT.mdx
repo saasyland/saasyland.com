@@ -28,11 +28,12 @@ faq:
       carico.
   - question: I miei clienti dovranno inserire di nuovo i dati della carta?
     answer: >-
-      La maggior parte no. Lemon Squeezy dice che la maggior parte degli abbonamenti idonei pagati con
-      carta passa a Managed Payments senza nuovi dati della carta, e Polar dice che la maggior parte dei
-      clienti non reinserisce la carta. Gli abbonamenti pagati con PayPal non possono essere migrati
-      come abbonamenti PayPal, e le carte emesse in India, Cash App Pay e Link non possono passare a
-      Polar, quindi quei clienti si abbonano di nuovo.
+      La maggior parte no. Secondo Lemon Squeezy la maggior parte degli abbonamenti con carta idonei
+      passa a Managed Payments senza nuovi dati della carta, e secondo Polar la maggior parte dei
+      clienti non deve reinserire la carta. Gli abbonamenti PayPal non possono essere spostati come
+      abbonamenti PayPal, quindi su Stripe questi clienti si abbonano di nuovo. Su Polar gli
+      abbonamenti pagati con PayPal, Cash App Pay, Link o una carta emessa in India passano
+      comunque, ma il cliente reinserisce i dati di pagamento.
   - question: Posso tenere le mie chiavi di licenza di Lemon Squeezy?
     answer: >-
       Sì, su Polar: la sua migrazione conserva per ogni cliente la chiave, la data di scadenza, il
@@ -119,9 +120,8 @@ Per confronto, Lemon Squeezy applica il 5% + 50¢ per transazione, più alcune c
 - Verso Managed Payments, gli abbonamenti migrati mantengono l’importo ricorrente, la cadenza di fatturazione, gli sconti, le date di prova e di fatturazione e il metodo di pagamento supportato, e per la maggior parte delle migrazioni idonee con carta i tuoi clienti non reinseriscono la carta. Gli abbonati devono ricevere un preavviso di 14 giorni prima che i loro abbonamenti vengano spostati.
 - Verso Polar, richiedi in Lemon Squeezy la copia delle carte indicando Polar come destinazione; Lemon Squeezy copia i clienti e le loro carte salvate, di solito iniziando entro una settimana. Quando un abbonamento passa, Polar lo annulla su Lemon Squeezy e addebita il rinnovo successivo su Polar, e il passaggio non si può annullare.
 - Verso Stripe Billing, Lemon Squeezy sposta solo gli abbonamenti pagati con carta, tramite il suo modulo di richiesta di migrazione; Stripe importa i dati delle carte, di solito entro dieci giorni lavorativi, e il suo toolkit di migrazione di Billing ricrea gli abbonamenti da un file CSV.
-- Gli abbonamenti PayPal non possono essere migrati come abbonamenti PayPal da nessuna parte, e gli abbonamenti a consumo non possono passare a Managed Payments. Gli abbonamenti con Cash App Pay possono passare a Managed Payments, ma non a un altro fornitore, e nemmeno le carte emesse in India e Link possono passare a Polar.
-
-Ogni cliente di questi gruppi deve abbonarsi di nuovo sul tuo nuovo checkout prima del suo prossimo rinnovo.
+- Gli abbonamenti PayPal non possono essere spostati da nessuna parte come abbonamenti PayPal, e gli abbonamenti a consumo non possono passare a Managed Payments; su Stripe questi clienti si abbonano di nuovo sul tuo nuovo checkout prima del prossimo rinnovo. Gli abbonamenti con Cash App Pay possono passare a Managed Payments, ma non a un altro fornitore.
+- Su Polar gli abbonamenti pagati con PayPal, Cash App Pay o Link passano comunque, ma il metodo di pagamento no, e una carta emessa in India passa senza l’autorizzazione che l’India richiede per gli addebiti ricorrenti. Se Polar non ha un’altra carta copiata del cliente, il primo rinnovo su Polar non va a buon fine e Polar chiede di nuovo i dati di pagamento, quindi chiedi a questi clienti di aggiornare il metodo di pagamento nel portale clienti dopo il passaggio.
 
 **Chiavi di licenza e relative attivazioni.** Polar le conserva; Stripe non ne ha. Se ne occupa la prossima sezione.
 
@@ -139,7 +139,7 @@ Se la tua app desktop, la tua CLI o il tuo plugin verifica la licenza su Lemon S
 
 La soluzione è un aggiornamento del tuo software, rilasciato finché funzionano entrambi i fornitori:
 
-1. **Convalida prima con il nuovo fornitore, con Lemon Squeezy come fallback** fino alla scadenza. La guida alla migrazione di Polar descrive esattamente quest’ordine, «prima Polar, Lemon Squeezy come fallback», e il suo endpoint pubblico per farlo è `POST /v1/customer-portal/license-keys/validate`, con `activate` e `deactivate` accanto.
+1. **Convalida prima con il nuovo fornitore, con Lemon Squeezy come fallback** fino alla scadenza. La guida alla migrazione di Polar descrive quest’ordine: verificare prima la chiave su Polar e interrogare Lemon Squeezy solo quando Polar non ha ancora la chiave, non quando Polar ce l’ha e non la accetta più. L’endpoint pubblico di Polar per farlo è `POST /v1/customer-portal/license-keys/validate`, con `activate` e `deactivate` accanto.
 2. **Conserva le attivazioni che la tua app ha salvato.** Su Polar i clienti mantengono la chiave, la sua data di scadenza e i dispositivi attivati, e «l’`instance_id` salvato dalla tua app funziona come `activation_id`». I contatori di utilizzo e di convalida ripartono da zero.
 3. **Conosci l’eccezione.** Le chiavi sono univoche all’interno di un’organizzazione Polar, quindi un cliente la cui chiave coincide con una già esistente riceve invece una nuova chiave.
 4. **Su Stripe, ospita tu le chiavi.** La guida di Lemon Squeezy sulla consegna digitale dice di copiare chiavi, attivazioni e file tramite l’API e di «conservare i valori originali delle chiavi, i limiti di attivazione e gli ID di attivazione, così le chiavi esistenti continuano a funzionare»; se il tuo servizio replica la struttura della License API, aggiunge, «il tuo software ha bisogno solo di un nuovo URL di base».
@@ -165,7 +165,7 @@ Usa gli eventi di migrazione per aggiornare i riferimenti nel tuo database, dall
 5. **Passa il checkout** al nuovo fornitore, così i nuovi clienti non arrivano più su Lemon Squeezy.
 6. **Avvia la migrazione degli abbonamenti entro metà gennaio 2027.** Dai agli abbonati i 14 giorni di preavviso richiesti dalla migrazione verso Managed Payments, richiedi la copia delle carte per Polar, oppure invia il modulo di richiesta e l’importazione delle carte per Stripe Billing. Su Stripe Billing, annulla i vecchi abbonamenti prima che addebitino, così non fatturi due volte.
 7. **Riporta gli ID** da `subscription_migrated`, `subscription.migrated` o dal report del toolkit nel tuo database.
-8. **Contatta i clienti che non possono essere spostati**: abbonamenti PayPal e a consumo e, per Polar, carte emesse in India, Cash App Pay e Link. Dai a ciascuno un link di checkout prima del suo prossimo rinnovo.
+8. **Contatta i clienti il cui abbonamento o metodo di pagamento non può essere spostato.** Su Stripe, manda agli abbonati PayPal e a consumo un link di checkout prima del prossimo rinnovo. Su Polar, chiedi a chi paga con PayPal, Cash App Pay, Link o una carta emessa in India di aggiornare il metodo di pagamento nel portale clienti dopo il passaggio.
 9. **Comunica ai tuoi clienti chi incassa i loro pagamenti da ora in poi.** Ricevute ed estratti conto riporteranno il nuovo Merchant of Record, e così dovrebbero fare le tue condizioni.
 10. **Prima del 31 marzo 2027**, verifica che non resti nessun rinnovo su Lemon Squeezy e che ogni copia installata che riesci a raggiungere abbia l’aggiornamento.
 11. **Dopo la scadenza**, rimuovi il fallback su Lemon Squeezy e il suo handler dei webhook.

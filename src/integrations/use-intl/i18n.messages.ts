@@ -88,7 +88,15 @@ const mergeMessages = (existing: AbstractIntlMessages, messages: AbstractIntlMes
   return merged
 }
 
-const insertNamespace = ({ messages, namespace, tree }: { messages: AbstractIntlMessages; namespace: string; tree: MessageTree }): void => {
+const insertNamespace = ({
+  messages,
+  namespace,
+  tree,
+}: {
+  messages: AbstractIntlMessages
+  namespace: string
+  tree: AbstractIntlMessages
+}): void => {
   const separator = namespace.lastIndexOf(NAMESPACE_SEPARATOR)
   const leaf = namespace.slice(separator + NAMESPACE_SEPARATOR.length)
   const parents = namespace.slice(0, Math.max(separator, 0)).split(NAMESPACE_SEPARATOR).filter(Boolean)
@@ -107,8 +115,8 @@ const insertNamespace = ({ messages, namespace, tree }: { messages: AbstractIntl
   node[leaf] = isMessageTree(existing) ? mergeMessages(existing, messages) : messages
 }
 
-export const buildMessageTree = (entries: readonly NamespaceEntry[]): AbstractIntlMessages => {
-  const tree: MessageTree = {}
+export const overlayMessages = (base: AbstractIntlMessages, entries: readonly NamespaceEntry[]): AbstractIntlMessages => {
+  const tree = { ...base }
 
   for (const [namespace, messages] of entries) {
     insertNamespace({ messages, namespace, tree })
@@ -116,6 +124,8 @@ export const buildMessageTree = (entries: readonly NamespaceEntry[]): AbstractIn
 
   return tree
 }
+
+export const buildMessageTree = (entries: readonly NamespaceEntry[]): AbstractIntlMessages => overlayMessages({}, entries)
 
 export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }) =>
   queryOptions({

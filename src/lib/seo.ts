@@ -13,7 +13,7 @@ export const NOFOLLOW = "nofollow"
 export const ROBOTS = {
   FULL_PREVIEWS: "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   NOINDEX: "noindex",
-  NON_PRODUCTION: "noindex, nofollow",
+  NOINDEX_NOFOLLOW: "noindex, nofollow",
 } as const
 
 const SOCIAL_IMAGE_DIRECTORY = "/images/og"
@@ -36,15 +36,19 @@ export const ORGANIZATION_LOGO = {
 
 const NOINDEX_ROUTES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX, ROUTES.AUTH.BASE, ROUTES.NEWSLETTER.BASE]
 
-export const isNoindexRoute = (href: string): boolean => {
+const HIDDEN_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
+
+const isUnder = (routes: readonly string[], href: string): boolean => {
   const pathname = deLocalizePathname(new URL(href, APP_URL).pathname)
 
-  return NOINDEX_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+  return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`))
 }
 
+export const isNoindexRoute = (href: string): boolean => isUnder(NOINDEX_ROUTES, href)
+
 export const documentRobots = ({ mode, pathnames }: { readonly mode: string; readonly pathnames: readonly string[] }): string => {
-  if (mode !== ENVIRONMENT.PRODUCTION) {
-    return ROBOTS.NON_PRODUCTION
+  if (mode !== ENVIRONMENT.PRODUCTION || pathnames.some((pathname) => isUnder(HIDDEN_ROUTES, pathname))) {
+    return ROBOTS.NOINDEX_NOFOLLOW
   }
 
   return pathnames.some((pathname) => isNoindexRoute(pathname)) ? ROBOTS.NOINDEX : ROBOTS.FULL_PREVIEWS

@@ -1,9 +1,15 @@
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
-import { extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
+import { deLocalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
-import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import {
+  CONTENT_SECURITY_POLICY,
+  HTTPS_SECURITY_HEADERS,
+  HTTP_STATUS,
+  SECURITY_HEADERS,
+  SELF_FRAMING,
+} from "~/src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -174,6 +180,26 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   return { policy, response: DOCUMENT_REWRITES.reduce((document, rewrite) => rewrite(document, { locale, request }), page) }
 }
 
+const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
+
+const FRAME_OPTIONS_HEADER = "X-Frame-Options"
+
+const isSelfFramed = (pathname: string): boolean => {
+  const route = deLocalizePathname(pathname)
+
+  return SELF_FRAMED_ROUTES.some((prefix) => route === prefix || route.startsWith(`${prefix}/`))
+}
+
+const withSelfFraming = (response: Response, { policy, protocol }: { policy: string; protocol: string }): Response => {
+  const framed = withSecurityHeaders(response, {
+    policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
+    protocol,
+  })
+  framed.headers.set(FRAME_OPTIONS_HEADER, SELF_FRAMING.FRAME_OPTIONS)
+
+  return framed
+}
+
 export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
     const url = new URL(request.url)
@@ -189,6 +215,9 @@ export default {
     }
 
     const { policy, response } = await respond(request, env)
+    if (isSelfFramed(pathname)) {
+      return withSelfFraming(response, { policy, protocol })
+    }
     return withSecurityHeaders(response, { policy, protocol })
   },
 } satisfies ExportedHandler<Cloudflare.Env>

@@ -96,8 +96,15 @@ describe("pages kept out of search results", () => {
   })
 
   it("keeps every page of a build for another mode out of search results", () => {
-    expect(documentRobots({ mode: ENVIRONMENT.PREVIEW, pathnames: [ROUTES.HOME] })).toBe(ROBOTS.NON_PRODUCTION)
+    expect(documentRobots({ mode: ENVIRONMENT.PREVIEW, pathnames: [ROUTES.HOME] })).toBe(ROBOTS.NOINDEX_NOFOLLOW)
   })
+
+  it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
+    "keeps %s out of search results and its links unfollowed in production",
+    (pathname) => {
+      expect(documentRobots({ mode: ENVIRONMENT.PRODUCTION, pathnames: [ROUTES.HOME, pathname] })).toBe(ROBOTS.NOINDEX_NOFOLLOW)
+    },
+  )
 })
 
 it("leaves og:locale:alternate to the root document, because route heads keep only one tag per property", () => {

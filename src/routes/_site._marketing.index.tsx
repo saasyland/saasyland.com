@@ -5,22 +5,20 @@ import { createFormatter } from "use-intl"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { LANDING_NAMESPACE, LANDING_NAMESPACES } from "~/src/data/landing"
 import { TIER_PRICES } from "~/src/data/license"
 
-import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { SITE_STRUCTURED_DATA_HTML, pageHead } from "~/src/lib/seo"
 
-import { loadComparedPosts } from "~/src/presentation/components/custom/blog/compared-posts"
 import { HomePending } from "~/src/presentation/components/custom/core-pending"
-import { LandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
-import { loadLandingNotes } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
+import { LandingSections, preloadLandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
 
 import { ROUTES } from "~/src/routes"
 
@@ -31,27 +29,6 @@ const LandingPage = (): JSX.Element => (
   </MotionProvider>
 )
 
-const LANDING_NAMESPACE = "pages.landing"
-const NAMESPACES = [
-  LANDING_NAMESPACE,
-  "pages.landing.compare.content",
-  "pages.landing.faq.content",
-  "pages.landing.faq.repository-facts",
-  "pages.landing.gate.content",
-  "pages.landing.line.repository-facts",
-  "pages.landing.manifesto.repository-facts",
-  "pages.landing.notes",
-  "pages.landing.notes.repository-facts",
-  "pages.landing.pricing.license",
-  "pages.landing.pricing.repository-facts",
-  "pages.landing.proof",
-  "pages.landing.quality.content",
-  "pages.landing.quality.repository-facts",
-  "pages.landing.record.repository-facts",
-  "pages.landing.studio.masterclass",
-  "stack",
-] as const
-
 export const Route = createFileRoute("/_site/_marketing/")({
   component: LandingPage,
   loader: async ({ context }) => {
@@ -61,18 +38,13 @@ export const Route = createFileRoute("/_site/_marketing/")({
       languages: REPOSITORY_FACTS.languages,
       price: createFormatter({ locale }).number(TIER_PRICES[LICENSE_TIER.CORE], CURRENCY_FORMAT),
     }
-    const notes = loadLandingNotes()
-    const compared = loadComparedPosts()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: LANDING_NAMESPACE, values }),
-      notes,
-      compared,
-      preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query(starCountQuery).catch(() => {}),
+      preloadLandingSections({ locale, queryClient: context.queryClient }),
     ])
-    return { compared: await compared, locale, metadata, notes: await notes }
+    return { locale, metadata }
   },
   head: pageHead(ROUTES.HOME),
   pendingComponent: HomePending,
-  staticData: { namespaces: NAMESPACES, underHeader: true },
+  staticData: { namespaces: LANDING_NAMESPACES, underHeader: true },
 })

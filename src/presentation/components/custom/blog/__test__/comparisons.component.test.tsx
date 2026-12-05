@@ -76,7 +76,7 @@ describe("compared posts on the landing page", () => {
       { ...noteSummary("Guardrails", "guardrails"), metaTitle: undefined, tags: [BLOG_TAG.AI_AGENTS] },
     ])
 
-    await expect(loadComparedPosts()).resolves.toStrictEqual([
+    await expect(loadComparedPosts(I18N.DEFAULT_LOCALE)).resolves.toStrictEqual([
       { group: COMPARISON_GROUP.KITS, title: "ShipFast Alternative", url: "/blog/shipfast" },
       { group: COMPARISON_GROUP.STACK, title: "Vercel vs Cloudflare", url: "/blog/vercel" },
     ])

@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COMPARED, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as MarketingRoute } from "~/src/routes/_site._marketing"
 import { Route as NotFoundRoute } from "~/src/routes/_site._marketing.$"
@@ -33,7 +33,9 @@ import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 import { starCountQuery } from "~/src/lib/github"
 import { ROBOTS, SITE_STRUCTURED_DATA_HTML } from "~/src/lib/seo"
 
+import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
+import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import commonMessages from "~/messages/en-US/common.json"
 import componentsNavigationMessages from "~/messages/en-US/components.custom.navigation.json"
@@ -90,11 +92,25 @@ const sectionOf = (heading: HTMLElement): HTMLElement => {
 
 const STAR_COUNT = 98_765
 
-const QUERY_SEEDS: readonly ((queryClient: QueryClient) => void)[] = [
+type QuerySeed = (queryClient: QueryClient) => void
+
+const QUERY_SEEDS: readonly QuerySeed[] = [
   (queryClient) => {
     queryClient.setQueryData(starCountQuery.queryKey, STAR_COUNT)
   },
+  (queryClient) => {
+    queryClient.setQueryData(comparedPostsQuery(I18N.DEFAULT_LOCALE).queryKey, COMPARED)
+  },
+  (queryClient) => {
+    queryClient.setQueryData(landingNotesQuery(I18N.DEFAULT_LOCALE).queryKey, landingNotes(NOTES))
+  },
 ]
+
+const seedNotes =
+  (notes: LandingNotes): QuerySeed =>
+  (queryClient) => {
+    queryClient.setQueryData(landingNotesQuery(I18N.DEFAULT_LOCALE).queryKey, notes)
+  }
 
 interface DocumentRoute {
   readonly path: string
@@ -119,9 +135,9 @@ class TestObserver {
 
 const routers: ReturnType<typeof createMarketingRouter>[] = []
 
-const createMarketingRouter = (path: string, home: Partial<HomeData>) => {
+const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  for (const seed of QUERY_SEEDS) {
+  for (const seed of [...QUERY_SEEDS, ...seeds]) {
     seed(queryClient)
   }
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
@@ -130,13 +146,7 @@ const createMarketingRouter = (path: string, home: Partial<HomeData>) => {
   Object.assign(HomeRoute.options, {
     getParentRoute: () => MarketingRoute,
     id: "/",
-    loader: (): HomeData => ({
-      locale: "en-US",
-      compared: COMPARED,
-      metadata: pagesLandingMessages.metadata,
-      notes: landingNotes(NOTES),
-      ...home,
-    }),
+    loader: (): HomeData => ({ locale: "en-US", metadata: pagesLandingMessages.metadata }),
     path: "/",
   })
   for (const { path: routePath, route } of DOCUMENT_ROUTES) {
@@ -161,8 +171,8 @@ const createMarketingRouter = (path: string, home: Partial<HomeData>) => {
   })
 }
 
-const renderRoute = async (path: string, home: Partial<HomeData> = {}) => {
-  const router = createMarketingRouter(path, home)
+const renderRoute = async (path: string, seeds: readonly QuerySeed[] = []) => {
+  const router = createMarketingRouter(path, seeds)
   routers.push(router)
   render(
     <QueryClientProvider client={router.options.context.queryClient}>
@@ -264,9 +274,9 @@ describe("public route content", () => {
   })
 
   it("leads the notes with the featured post and its cover, then lists the latest posts in the order the server selected them", async () => {
-    await renderRoute("/", {
-      notes: landingNotes([{ ...noteSummary("Featured", "featured"), image: "/images/blog/featured.webp" }, ...NOTES.slice(1)]),
-    })
+    const featured = { ...noteSummary("Featured", "featured"), image: "/images/blog/featured.webp" }
+    const notesWithCover = landingNotes([featured, ...NOTES.slice(1)])
+    await renderRoute("/", [seedNotes(notesWithCover)])
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(within(notes).getByRole("heading", { level: 3, name: "Featured" })).toBeVisible()
     expect(within(notes).getByRole("link", { name: "Featured" })).toHaveAttribute("href", "/blog/featured")
@@ -295,12 +305,16 @@ describe("public route content", () => {
   })
 
   it("leaves the comparison links out when no post compares", async () => {
-    await renderRoute("/", { compared: [] })
+    await renderRoute("/", [
+      (queryClient) => {
+        queryClient.setQueryData(comparedPostsQuery(I18N.DEFAULT_LOCALE).queryKey, [])
+      },
+    ])
     expect(screen.queryByRole("heading", { level: 3, name: compareContent.title })).toBeNull()
   })
 
   it("keeps the notes without a lead post or summaries", async () => {
-    await renderRoute("/", { notes: landingNotes([]) })
+    await renderRoute("/", [seedNotes(landingNotes([]))])
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(within(notes).queryByRole("heading", { level: 4 })).toBeNull()
     expect(notes.querySelector("[data-slot=post-cover]")).toBeNull()
@@ -308,12 +322,9 @@ describe("public route content", () => {
   })
 
   it("draws a cover for a lead post without an image and leaves out missing summaries", async () => {
-    await renderRoute("/", {
-      notes: landingNotes([
-        { ...noteSummary("Lead", "lead"), summary: undefined },
-        { ...noteSummary("Plain", "plain"), summary: undefined },
-      ]),
-    })
+    const lead = { ...noteSummary("Lead", "lead"), summary: undefined }
+    const plain = { ...noteSummary("Plain", "plain"), summary: undefined }
+    await renderRoute("/", [seedNotes(landingNotes([lead, plain]))])
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(notes.querySelector("[data-slot=post-cover]")).toHaveAttribute("aria-hidden", "true")
     expect(within(notes).queryByText("Article summary")).toBeNull()

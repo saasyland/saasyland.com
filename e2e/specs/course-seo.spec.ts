@@ -64,7 +64,7 @@ test("a course page describes its course in structured data and a lesson outside
   const robots = page.locator('head > meta[name="robots"]')
 
   await page.goto(lessonPath(freeLesson.slug))
-  await expect(robots).toHaveAttribute("content", ROBOTS.NON_PRODUCTION)
+  await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX_NOFOLLOW)
   for (const lesson of lockedLessons) {
     await page.goto(lessonPath(lesson.slug))
     await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX)

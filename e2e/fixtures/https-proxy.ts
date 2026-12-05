@@ -8,6 +8,8 @@ import { promisify } from "node:util"
 
 import * as zod from "zod"
 
+import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+
 const run = promisify(execFile)
 
 const CERTIFICATE_DAYS = "1"
@@ -18,6 +20,8 @@ const HTTPS_SCHEME = "https"
 const ANY_FREE_PORT = 0
 
 const listeningSchema = zod.object({ port: zod.number() })
+
+const originFormSchema = zod.string().regex(/^\/(?!\/)/u)
 
 export interface HttpsProxy {
   readonly close: () => Promise<void>
@@ -39,9 +43,19 @@ const selfSignedCertificate = async (host: string): Promise<{ readonly cert: Buf
 export const startHttpsProxy = async (upstream: string): Promise<HttpsProxy> => {
   const target = new URL(upstream)
   const server = createServer(await selfSignedCertificate(target.hostname), (incoming, outgoing) => {
+    const path = originFormSchema.safeParse(incoming.url)
+    if (!path.success) {
+      outgoing.writeHead(HTTP_STATUS.BAD_REQUEST).end()
+      return
+    }
     const forwarded = forward(
-      new URL(incoming.url ?? "/", target),
-      { headers: { ...incoming.headers, [FORWARDED_PROTO_HEADER]: HTTPS_SCHEME, host: target.host }, method: incoming.method },
+      {
+        headers: { ...incoming.headers, [FORWARDED_PROTO_HEADER]: HTTPS_SCHEME, host: target.host },
+        hostname: target.hostname,
+        method: incoming.method,
+        path: path.data,
+        port: target.port,
+      },
       (answer) => {
         outgoing.writeHead(zod.number().parse(answer.statusCode), answer.headers)
         answer.pipe(outgoing)

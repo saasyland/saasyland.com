@@ -1,0 +1,131 @@
+{
+  "metadata": {
+    "title": "Open-source SaaS starter kit, MIT licensed",
+    "description": "saasyland.com is a working SaaS with public MIT source: sign-in, Polar billing, an admin, docs, a blog, {languages, number} languages and {coverageThreshold, number}% test coverage."
+  },
+  "breadcrumb": "Open source",
+  "title": "The whole site is open source.",
+  "lead": "saasyland.com is a working SaaS, and its source is public on GitHub under the MIT licence: sign-in, billing, an admin console, docs, a blog, {languages, number} languages and the tests that hold it at {coverageThreshold, number}% coverage. Clone it, run it, build on it.",
+  "ctaPrimary": "Open the repository",
+  "ctaSecondary": "What the CLI adds",
+  "command": {
+    "label": "Clone the repository",
+    "copy": "Copy the command",
+    "copied": "Copied",
+    "note": "Then follow <docs>the getting-started guide</docs> from the install to the first run."
+  },
+  "includes": {
+    "title": "What the MIT code includes.",
+    "lead": "Everything below runs on saasyland.com today, and every count is measured from the repository when the site is built.",
+    "items": {
+      "auth": {
+        "label": "Sign-in.",
+        "body": "Better Auth with email and password, GitHub and Google, email verification, password reset, two-factor, invitations and impersonation, with an audit log of bans, role changes and account deletions."
+      },
+      "billing": {
+        "label": "Billing.",
+        "body": "Polar checkout, the customer portal and signed webhooks, with regional prices, discount codes, and products you create and archive from the admin."
+      },
+      "license": {
+        "label": "Licence keys.",
+        "body": "Keys issued on purchase and activated per machine through the HTTP API that the paid CLI calls."
+      },
+      "admin": {
+        "label": "Admin console.",
+        "body": "{adminSections, number} sections: {sections}, with roles that decide which pages each member of staff may open."
+      },
+      "courses": {
+        "label": "Courses and newsletter.",
+        "body": "Courses with open, sign-in and paid video lessons and progress, and a double opt-in newsletter with issues sent from the admin."
+      },
+      "content": {
+        "label": "Docs and blog.",
+        "body": "A Fumadocs documentation site and an MDX blog with an RSS feed, both translated into every language of the site."
+      },
+      "i18n": {
+        "label": "Languages.",
+        "body": "{languages, number} languages, {timezones, number} time zones, {currencies, number} currencies and {countries, number} countries, with a CI check that fails on a missing translation."
+      },
+      "tests": {
+        "label": "Tests.",
+        "body": "{testFiles, number} test files held at {coverageThreshold, number}% coverage of statements, branches, functions and lines, and {e2eTests, plural, one {# browser test} other {# browser tests}} in {e2eSpecs, plural, one {# Playwright spec} other {# Playwright specs}}."
+      },
+      "platform": {
+        "label": "Platform.",
+        "body": "Cloudflare Workers with D1, KV and R2, prerendered public pages and a Content Security Policy with nonces."
+      },
+      "tooling": {
+        "label": "Tooling.",
+        "body": "Vite+, strict TypeScript, {uiComponents, number} shadcn/ui components and an AGENTS.md that tells a coding agent the conventions."
+      }
+    }
+  },
+  "cli": {
+    "title": "What the paid CLI adds.",
+    "lead": "The MIT code is one finished site in one stack, with this site’s own business inside it: the licence shop, the courses, the newsletter and the affiliates. The CLI writes a new project from the same code, with only the parts you choose.",
+    "label": "Cloning this site compared with generating a project with the CLI",
+    "feature": "What you compare",
+    "columns": {
+      "clone": "Clone this site",
+      "generate": "Generate with the CLI"
+    },
+    "rows": {
+      "price": {
+        "label": "Price",
+        "clone": "Free",
+        "generate": "From <price></price>, once"
+      },
+      "stack": {
+        "label": "Stack",
+        "clone": "This site’s: TanStack Start, Cloudflare, D1, Drizzle, Better Auth, Polar and Resend",
+        "generate": "Your answers, from <today>what the CLI generates today</today>"
+      },
+      "business": {
+        "label": "This site’s business",
+        "clone": "Yours to remove: licences, courses, newsletter, affiliates and copy",
+        "generate": "Never written"
+      },
+      "updates": {
+        "label": "Updates",
+        "clone": "Pull from GitHub and merge them yourself",
+        "generate": "Lifetime core updates; updating a project with one command is arriving"
+      },
+      "licence": {
+        "label": "Licence",
+        "clone": "MIT for the code; the blog, the marketing copy and the artwork are not included",
+        "generate": "A commercial licence: edit and deploy what it generates, for every product of your own"
+      }
+    }
+  },
+  "licence": {
+    "title": "What the MIT licence covers.",
+    "body": "The source code and its technical documentation are MIT licensed: use them, change them and ship them, commercially too, as long as you keep the licence notice. The blog posts, the marketing copy of the landing page and its pricing, the course texts and the site’s illustrations and videos are outside the MIT grant, with all rights reserved, and neither the SaaSy Land name nor its logo is licensed. Write your own. <licensing>LICENSING.md</licensing> lists every path."
+  },
+  "faq": {
+    "title": "Questions about the open-source code.",
+    "items": {
+      "free": {
+        "question": "Is SaaSy Land free?",
+        "answer": "The website’s source is: clone it under the MIT licence and build on it at no cost. The CLI, which writes a new project with only the stack you choose, is a one-time purchase."
+      },
+      "commercial": {
+        "question": "Can I use the code in a commercial product?",
+        "answer": "Yes. The MIT licence allows commercial use, changes and redistribution, as long as you keep the copyright and licence notice. Replace the SaaSy Land name, logo, blog and marketing copy with your own."
+      },
+      "cli": {
+        "question": "Do I need the CLI to use the open-source code?",
+        "answer": "No. The clone runs on its own: <docs>the getting-started guide</docs> takes you from the install to a local site. The CLI is for a new project in the stack you choose, without this site’s own business."
+      },
+      "updates": {
+        "question": "How do I keep a clone up to date?",
+        "answer": "Pull from GitHub and merge. Every change lands on the main branch as one commit with its entry in the changelog, so you can see what each one changed before you take it."
+      }
+    }
+  },
+  "cta": {
+    "title": "Read it free. Generate it in your stack.",
+    "lead": "The CLI writes a TanStack Start project with only your answers, from <price></price>, once.",
+    "primary": "See pricing",
+    "secondary": "The TanStack Start kit"
+  }
+}

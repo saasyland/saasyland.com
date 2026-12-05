@@ -3,6 +3,8 @@
     "license": "Ліцензія"
   },
   "footer": {
+    "openSource": "Відкритий код",
+    "tanstackStart": "Набір для TanStack Start",
     "withdrawal": "Відмовитися від договору тут"
   }
 }

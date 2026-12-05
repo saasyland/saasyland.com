@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "title": "Kit inicial e boilerplate SaaS TanStack Start",
+    "description": "Um comando escreve um SaaS em TanStack Start com Better Auth, Polar ou Stripe, painel admin, documentação e {languages, number} idiomas, protegido por {coverageThreshold, number}% de cobertura."
+  },
+  "breadcrumb": "TanStack Start",
+  "title": "O kit inicial SaaS para TanStack Start.",
+  "lead": "Um único comando escreve um SaaS full-stack em TanStack Start e React: login, cobrança, e-mail, painel administrativo, documentação e blog em {languages, number} idiomas, com os testes que mantêm tudo funcionando. Código puro no seu repositório, e só as partes que você pediu.",
+  "ctaPrimary": "Ver preços",
+  "ctaSecondary": "Ler a documentação da CLI",
+  "command": {
+    "label": "Crie um projeto",
+    "copy": "Copiar o comando",
+    "copied": "Copiado",
+    "note": "Na primeira execução, a CLI pede sua chave de licença e depois escreve o projeto em <code>{directory}</code>."
+  },
+  "tree": {
+    "title": "O que um único comando escreve.",
+    "lead": "Este é o projeto que <code>{command}</code> escreve com as respostas padrão: TanStack Start em um Cloudflare Worker, SQLite no D1 via Drizzle, Better Auth, Polar, Resend e a documentação e o blog em MDX. É o stack deste próprio site, sem as partes de que só ele precisa, como a loja de licenças e os cursos.",
+    "label": "As pastas de um projeto gerado com as respostas padrão",
+    "note": "Adicione <code>{dryRun}</code> para listar todos os arquivos antes que qualquer coisa seja escrita.",
+    "entries": {
+      "workflows": "CI em cada pull request: verificações, testes e testes no navegador",
+      "blog": "posts em MDX, um arquivo por idioma",
+      "docs": "o site de documentação do próprio projeto",
+      "e2e": "specs, fixtures e page objects do Playwright",
+      "messages": "uma pasta por idioma, um arquivo por namespace",
+      "patches": "os patches de dependências de que o stack precisa",
+      "scripts": "seed do banco de dados, verificações de tradução e verificações de deploy",
+      "integrations": "uma pasta por provedor, como Better Auth, Drizzle, Fumadocs, Polar, Resend e use-intl",
+      "modules": "uma pasta por tabela do banco de dados, como usuários, sessões, dois fatores, pedidos e assinaturas",
+      "presentation": "componentes, e-mails e estilos",
+      "routes": "páginas, layouts e rotas de API",
+      "agents": "as regras que seu agente de programação lê primeiro",
+      "manifest": "suas respostas e o checksum de cada arquivo gerado"
+    }
+  },
+  "modules": {
+    "title": "O que cada módulo faz.",
+    "lead": "Cada módulo é código puro no seu repositório: tipado, testado e descrito na documentação do próprio projeto.",
+    "items": {
+      "auth": {
+        "label": "Login.",
+        "body": "Better Auth no seu próprio banco de dados: e-mail e senha, GitHub e Google, verificação de e-mail, redefinição de senha, autenticação de dois fatores e exclusão de conta. Seus usuários são linhas que pertencem a você, não uma conta cobrada por usuário ativo mensal."
+      },
+      "billing": {
+        "label": "Cobrança.",
+        "body": "Polar ou Stripe: checkout, o portal do cliente e os webhooks que registram pedidos e assinaturas no seu banco de dados. Deixe a cobrança de fora com <code>{noBilling}</code>."
+      },
+      "email": {
+        "label": "E-mail.",
+        "body": "Modelos React Email enviados pelo Resend ou pelo Plunk, para verificação de e-mail, redefinição de senha, troca de endereço e exclusão de conta."
+      },
+      "admin": {
+        "label": "Painel administrativo.",
+        "body": "Um dashboard, o gerenciamento de usuários e as configurações e, com cobrança, os produtos, os pedidos e os clientes."
+      },
+      "data": {
+        "label": "Banco de dados.",
+        "body": "Tabelas tipadas com uma pasta por tabela, cada uma com seu schema, sua validação e seus casos de uso, e os scripts que geram e aplicam as migrações."
+      },
+      "i18n": {
+        "label": "Idiomas.",
+        "body": "Rotas por idioma e páginas, e-mails e documentação traduzidos em {languages, number} idiomas, com uma verificação que faz a CI falhar quando falta uma tradução."
+      },
+      "content": {
+        "label": "Documentação e blog.",
+        "body": "Um site de documentação com Fumadocs e um blog MDX, mantidos no Git e traduzidos como o restante do aplicativo."
+      },
+      "tests": {
+        "label": "Testes.",
+        "body": "Vitest e Playwright, com {coverageThreshold, number}% de cobertura de instruções, ramificações, funções e linhas exigida na CI, para que um pull request que quebra o aplicativo não seja integrado."
+      },
+      "tooling": {
+        "label": "Ferramentas de desenvolvimento.",
+        "body": "Vite+, TypeScript estrito, Zod, um formatador e um linter no hook de pre-commit, e um AGENTS.md que explica as regras para o seu agente de programação."
+      }
+    }
+  },
+  "today": {
+    "title": "O que a CLI gera hoje.",
+    "lead": "TanStack Start é o primeiro framework que a CLI escreve, não o único para o qual ela foi feita. Hoje ela gera estas respostas e recusa qualquer outra antes de verificar sua licença:",
+    "roadmap": "O <roadmap>roadmap</roadmap> mostra em que ordem chega o restante."
+  },
+  "compare": {
+    "title": "SaaSy Land, supastarter e MakerKit em TanStack Start.",
+    "lead": "Os três vendem um kit de TanStack Start por um pagamento único. Eles diferem no que você recebe, em onde roda e no que impede um merge. Os outros dois foram conferidos nas próprias páginas em {date}.",
+    "label": "SaaSy Land, supastarter e MakerKit comparados em TanStack Start",
+    "feature": "O que você compara",
+    "rows": {
+      "price": {
+        "label": "Preço, pagamento único",
+        "saasyland": "Core <core></core>, Complete <complete></complete>, Agency <agency></agency>",
+        "supastarter": "{solo}, {startup} ou {agency}, para um, cinco ou dez desenvolvedores",
+        "makerkit": "{pro} para um desenvolvedor, {teams} para uma equipe de até cinco"
+      },
+      "delivery": {
+        "label": "O que você recebe",
+        "saasyland": "Uma CLI que escreve um projeto só com as respostas que você escolhe",
+        "supastarter": "Acesso a um repositório privado que você clona",
+        "makerkit": "Acesso a um repositório privado, um monorepo Turborepo"
+      },
+      "data": {
+        "label": "Banco de dados",
+        "saasyland": "SQLite no Cloudflare D1 ou em um arquivo, com Drizzle ou Prisma",
+        "supastarter": "PostgreSQL com Drizzle",
+        "makerkit": "PostgreSQL com Drizzle, Prisma ou Supabase"
+      },
+      "hosting": {
+        "label": "Onde roda",
+        "saasyland": "Cloudflare Workers ou seu próprio servidor com Docker",
+        "supastarter": "Vercel e outras hospedagens Node, ou Docker",
+        "makerkit": "Hospedagens Node, com guias para Railway e Docker"
+      },
+      "billing": {
+        "label": "Cobrança",
+        "saasyland": "Polar ou Stripe",
+        "supastarter": "Stripe, Lemon Squeezy, Polar, Creem ou Dodo Payments",
+        "makerkit": "Stripe ou Polar; Stripe ou Lemon Squeezy com Supabase"
+      },
+      "teams": {
+        "label": "Organizações",
+        "saasyland": "Ainda não: uma conta por usuário",
+        "supastarter": "Organizações e equipes",
+        "makerkit": "Contas de equipe, convites e funções"
+      },
+      "languages": {
+        "label": "Idiomas",
+        "saasyland": "{languages, number} idiomas, verificados na CI",
+        "supastarter": "Traduções para o aplicativo e as páginas de marketing",
+        "makerkit": "Arquivos de tradução para a interface"
+      },
+      "tests": {
+        "label": "Testes",
+        "saasyland": "Vitest e Playwright, {coverageThreshold, number}% de cobertura exigida na CI",
+        "supastarter": "Testes end-to-end com Playwright; nenhum limite de cobertura publicado",
+        "makerkit": "Testes end-to-end com Playwright; nenhum limite de cobertura publicado"
+      },
+      "source": {
+        "label": "Código para ler antes",
+        "saasyland": "O código-fonte completo deste site, sob licença MIT",
+        "supastarter": "Depois da compra",
+        "makerkit": "Depois da compra"
+      }
+    },
+    "note": "Preços de tabela; em {date}, os dois sites mostravam preços promocionais mais baixos.",
+    "verdict": "Escolha o supastarter ou o MakerKit se você precisa de organizações, cobrança por assento ou PostgreSQL desde o primeiro dia. Escolha o SaaSy Land se você quer Cloudflare Workers, um gate de cobertura que bloqueia o merge e um projeto que contém só as suas respostas.",
+    "more": "Seis kits iniciais para TanStack Start comparados"
+  },
+  "faq": {
+    "title": "Perguntas sobre o kit.",
+    "items": {
+      "boilerplate": {
+        "question": "O SaaSy Land é um boilerplate de TanStack Start?",
+        "answer": "É um gerador de boilerplates. Um boilerplate é um repositório com todas as opções dentro, que você clona e depois enxuga. A CLI do SaaSy Land recebe seu stack como flags e escreve um projeto só com essas partes, mais um saasyland.json que registra suas respostas, para que você possa gerar o mesmo projeto de novo e compará-lo com o seu."
+      },
+      "source": {
+        "question": "Posso ler o código antes de comprar?",
+        "answer": "Sim. Este site roda no mesmo stack, e o código-fonte dele é público sob a licença MIT: <link>o que o código aberto inclui</link>. Os projetos gerados vêm do mesmo código, sem a loja e os cursos deste site."
+      },
+      "nextjs": {
+        "question": "Funciona com Next.js?",
+        "answer": "Ainda não. Hoje a CLI escreve TanStack Start sobre React. Next.js e os outros frameworks do configurador estão no <roadmap>roadmap</roadmap> e, até cada um ser lançado, a CLI o recusa em vez de escrever um projeto pela metade."
+      },
+      "cloudflare": {
+        "question": "Faz deploy no Cloudflare Workers?",
+        "answer": "Sim, por padrão: o projeto roda em um Cloudflare Worker com D1. Com <code>{deploySelf}</code>, ele roda no seu próprio servidor com Docker, com SQLite em um arquivo."
+      },
+      "teams": {
+        "question": "Tem suporte a organizações e equipes?",
+        "answer": "Ainda não. Os projetos gerados são de tenant único: cada conta pertence a uma pessoa. O multitenant está no configurador e no roadmap. Se você precisa de organizações desde o primeiro dia, o supastarter e o MakerKit já oferecem isso hoje."
+      },
+      "purchase": {
+        "question": "O que acontece depois que eu compro?",
+        "answer": "Sua chave de licença aparece na sua página de licença. Execute o comando acima: ele ativa a chave e escreve o projeto. Você paga uma vez, as atualizações do núcleo estão incluídas para sempre e você recebe reembolso integral em até {days, number} dias se ainda não tiver gerado nenhum projeto."
+      }
+    }
+  },
+  "cta": {
+    "title": "Pague uma vez, gere quantas vezes quiser.",
+    "lead": "A partir de <price></price> em pagamento único, com atualizações vitalícias do núcleo e sem taxas por usuário.",
+    "primary": "Ver preços",
+    "secondary": "Ler o código-fonte antes"
+  }
+}

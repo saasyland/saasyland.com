@@ -1,0 +1,167 @@
+import type { JSX, ReactNode } from "react"
+
+import { Link, createFileRoute } from "@tanstack/react-router"
+import { Link as AriaLink } from "react-aria-components"
+import { useFormatter, useTranslations } from "use-intl/react"
+
+import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+
+import { CTA_CLASSES } from "~/src/data/cta"
+import { ADMIN_NAVIGATION } from "~/src/data/navigation"
+import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+
+import { starCountQuery } from "~/src/lib/github"
+import { buildProductPageStructuredDataHtml } from "~/src/lib/product-seo"
+import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
+import { ORGANIZATION_ID, pageHead } from "~/src/lib/seo"
+
+import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { Github } from "~/src/presentation/components/custom/icons"
+import { RepositoryStars } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
+import {
+  ArrowGlyph,
+  CommandCard,
+  FaqList,
+  ProductActions,
+  ProductCallToAction,
+  ProductItems,
+  ProductSection,
+  TEXT_LINK_CLASSNAME,
+} from "~/src/presentation/components/custom/product-pages/product-page"
+import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+
+import { APP_GITHUB_URL, APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+
+const INCLUDED = ["auth", "billing", "license", "admin", "courses", "content", "i18n", "tests", "platform", "tooling"] as const
+
+const QUESTIONS = ["free", "commercial", "cli", "updates"] as const
+
+const CLI_SECTION_ID = "cli"
+
+const CLONE_COMMAND = `git clone ${APP_GITHUB_URL}.git`
+
+const LICENSING_URL = `${APP_GITHUB_URL}/blob/main/LICENSING.md`
+
+const MIT_LICENSE_URL = "https://opensource.org/license/mit"
+
+const METADATA_VALUES = { coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages }
+
+const SOURCE_CODE = {
+  "@type": "SoftwareSourceCode",
+  codeRepository: APP_GITHUB_URL,
+  license: MIT_LICENSE_URL,
+  name: APP_NAME,
+  programmingLanguage: "TypeScript",
+  publisher: { "@id": ORGANIZATION_ID },
+  runtimePlatform: "Cloudflare Workers",
+}
+
+const TAGS = {
+  docs: (chunks: ReactNode) => (
+    <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.GETTING_STARTED}>
+      {chunks}
+    </AriaLink>
+  ),
+  licensing: (chunks: ReactNode) => (
+    <a className={TEXT_LINK_CLASSNAME} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
+      {chunks}
+    </a>
+  ),
+  price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
+}
+
+const OpenSourcePage = (): JSX.Element => {
+  const t = useTranslations(NAMESPACE)
+  const locale = getCurrentLocale()
+  const format = useFormatter()
+  const tNavigation = useTranslations()
+  const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
+
+  const values = { ...REPOSITORY_FACTS, sections }
+  const structuredData = buildProductPageStructuredDataHtml({
+    about: [SOURCE_CODE],
+    breadcrumb: t("breadcrumb"),
+    description: t("metadata.description", METADATA_VALUES),
+    locale,
+    pathname: ROUTES.OPEN_SOURCE,
+    title: t("metadata.title"),
+  })
+
+  return (
+    <>
+      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
+        <ProductActions>
+          <a className={CTA_CLASSES.PRIMARY} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank">
+            <Github className="size-3.5 shrink-0" />
+            {t("ctaPrimary")}
+            <RepositoryStars className="ml-1 self-stretch border-l border-primary-foreground/20 pl-2.5" />
+          </a>
+          <a className={CTA_CLASSES.SECONDARY} href={`#${CLI_SECTION_ID}`}>
+            {t("ctaSecondary")}
+            <ArrowGlyph />
+          </a>
+        </ProductActions>
+        <CommandCard
+          command={CLONE_COMMAND}
+          copiedLabel={t("command.copied")}
+          copyLabel={t("command.copy")}
+          label={t("command.label")}
+          note={t.rich("command.note", TAGS)}
+        />
+      </ContentPage>
+
+      <ProductSection lead={t("includes.lead")} title={t("includes.title")}>
+        <ProductItems
+          items={INCLUDED.map((id) => ({ body: t(`includes.items.${id}.body`, values), id, label: t(`includes.items.${id}.label`) }))}
+        />
+      </ProductSection>
+
+      <ProductSection id={CLI_SECTION_ID} lead={t("cli.lead")} title={t("cli.title")}>
+        <CloneOrGenerate />
+      </ProductSection>
+
+      <ProductSection lead={t.rich("licence.body", TAGS)} title={t("licence.title")} />
+
+      <ProductSection title={t("faq.title")}>
+        <FaqList
+          entries={QUESTIONS.map((id) => ({ answer: t.rich(`faq.items.${id}.answer`, TAGS), id, question: t(`faq.items.${id}.question`) }))}
+        />
+      </ProductSection>
+
+      <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>
+        <Link className={CTA_CLASSES.PRIMARY} hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
+          {t("cta.primary")}
+        </Link>
+        <Link className={CTA_CLASSES.SECONDARY} to={ROUTES.TANSTACK_START}>
+          {t("cta.secondary")}
+          <ArrowGlyph />
+        </Link>
+      </ProductCallToAction>
+    </>
+  )
+}
+
+const NAMESPACE = "pages.open-source"
+
+export const Route = createFileRoute("/_site/_marketing/open-source")({
+  component: OpenSourcePage,
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE, values: METADATA_VALUES }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      context.queryClient.query(starCountQuery).catch(() => {}),
+    ])
+    return { locale, metadata }
+  },
+  head: pageHead(ROUTES.OPEN_SOURCE),
+  pendingComponent: ProductPagePending,
+  staticData: { namespaces: [NAMESPACE] },
+})

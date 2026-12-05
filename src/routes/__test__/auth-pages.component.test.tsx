@@ -40,6 +40,7 @@ import { Route as SignUpRoute } from "~/src/routes/auth.sign-up"
 import { Route as TwoFactorRoute } from "~/src/routes/auth.two-factor"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
+import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
 import { ROBOTS } from "~/src/lib/seo"
 
 import authGateMessages from "~/messages/en-US/auth.gate.json"
@@ -178,6 +179,36 @@ it("gives the theme script the nonce of a page the Worker renders, so the page's
     </QueryClientProvider>,
   )
   expect(html).toMatch(/<script nonce="0123456789abcdef0123456789abcdef">[^<]*localStorage/u)
+})
+
+it.each([
+  { build: "the Worker's build", ssr: true, written: true },
+  { build: "the browser's build, which never renders it", ssr: false, written: false },
+])("has the script that recovers a missing build file in $build", async ({ ssr, written }) => {
+  vi.stubEnv("SSR", ssr)
+  const { queryClient, router } = createAuthRouter(ROUTES.HOME)
+  Object.assign(router, { isServer: true })
+  Object.assign(router.options, { ssr: { nonce: "0123456789abcdef0123456789abcdef" } })
+  await router.load()
+  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
+  if (!RootShell) {
+    throw new Error("The root route must provide an HTML document shell")
+  }
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={queryClient}>
+      <RouterContextProvider router={router}>
+        <RootShell>
+          <p>Application content</p>
+        </RootShell>
+      </RouterContextProvider>
+    </QueryClientProvider>,
+  )
+  const scripts = [...html.matchAll(/<script nonce="0123456789abcdef0123456789abcdef">(?<script>[^<]*)<\/script>/gu)].map(
+    (match) => match.groups?.["script"] ?? "",
+  )
+
+  expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(written ? 1 : 0)
+  expect(scripts[0]?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)
 })
 describe("authentication routes", () => {
   it.each([

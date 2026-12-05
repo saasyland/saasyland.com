@@ -89,7 +89,7 @@ Per cambiare il design, modifica `social-card.tsx`, esegui `bun run build:test` 
 
 Scrive le sitemap e i feed come un’unica lista di file XML, quindi un sito costruito senza la funzionalità `content`, di cui fa parte il blog, scrive solo le sitemap, e stampa i file che ha scritto, quante pagine elenca la sitemap, quante card ha scritto e quanto tempo ha impiegato. Ogni `<url>` ha un `<lastmod>` con il giorno in cui il suo contenuto è cambiato l’ultima volta; vedi [Date di ultima modifica](#last-modification-dates).
 
-Takumi e lo script vengono eseguiti solo durante la build, e `src/server.ts` serve `sitemap.xml`, `sitemap-pages.xml` e le card dagli asset statici come qualsiasi altro file, con la policy di cache che `public/_headers` imposta per `/images/*`. `public/_headers` dà anche alle due sitemap il content type di `SITEMAP_CONTENT_TYPE` in `src/lib/sitemap.ts`, lo stesso che il Worker invia con la sitemap dei corsi, così ogni sitemap dichiara UTF-8.
+Takumi e lo script vengono eseguiti solo durante la build, e Cloudflare serve `sitemap.xml`, `sitemap-pages.xml` e le card come qualsiasi altro file statico, senza il Worker, e le card con la policy di cache che `public/_headers` imposta per `/images/*`. `public/_headers` dà anche alle due sitemap il content type di `SITEMAP_CONTENT_TYPE` in `src/lib/sitemap.ts`, lo stesso che il Worker invia con la sitemap dei corsi, così ogni sitemap dichiara UTF-8.
 
 ### Date di ultima modifica [#last-modification-dates]
 

@@ -18,7 +18,7 @@ import { DocumentHead } from "~/src/presentation/components/custom/document-head
 
 import { ROUTES } from "~/src/routes"
 
-const ENTRY = "/assets/index-NYoZ0-AK.js"
+const ENTRY = "/_build/index-NYoZ0-AK.js"
 const NONCE = "0123456789abcdef0123456789abcdef"
 const PAGE_TITLE = "SaaSy Land"
 const MODULE_PRELOAD_TAG = /<link\b[^>]*\brel="modulepreload"[^>]*>/gu
@@ -28,9 +28,9 @@ const createPageRouter = async () => {
   const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: ROUTES.HOME })
   const manifest: Manifest = {
     routes: {
-      [pageRoute.id]: { preloads: ["/assets/_landing-B1yvD2kQ.js", "/assets/cli-configurator-Dq0nXhSx.js"] },
+      [pageRoute.id]: { preloads: ["/_build/_landing-B1yvD2kQ.js", "/_build/cli-configurator-Dq0nXhSx.js"] },
       [rootRouteId]: {
-        preloads: [ENTRY, "/assets/react-DlmbjZJV.js"],
+        preloads: [ENTRY, "/_build/react-DlmbjZJV.js"],
         scripts: [{ attrs: { async: true, src: ENTRY, type: "module" } }],
       },
     },

@@ -465,7 +465,7 @@ Dwa szczegóły mają znaczenie w praktyce. Na Cloudflare odpowiedź obsłużona
 
 ### Zasoby statyczne
 
-Pliki statyczne to miejsce, w którym model Cloudflare jest najprostszy: są darmowe, bez limitu, „always served from the location nearest the request” i nigdy nie uruchamiają Twojego kodu, a `run_worker_first` decyduje, które ścieżki w ogóle docierają do Workera. saasyland.com uruchamia Workera dla każdej strony i pozwala, by `/assets/*` i `/fonts/*` go omijały. Na Vercelu pliki statyczne też są szybkie; różnicą jest tam licznik, bo każdy plik to żądanie CDN.
+Pliki statyczne to miejsce, w którym model Cloudflare jest najprostszy: są darmowe, bez limitu, „always served from the location nearest the request” i nigdy nie uruchamiają Twojego kodu, a `run_worker_first` decyduje, które ścieżki w ogóle docierają do Workera. saasyland.com uruchamia Workera dla każdej strony i pozwala, by `/_build/*` i `/fonts/*` go omijały. Na Vercelu pliki statyczne też są szybkie; różnicą jest tam licznik, bo każdy plik to żądanie CDN.
 
 Dwa pomiary z serwisu pokazują, ile są warte pierwsze kilobajty. Wysyłanie podpowiedzi czcionek jako `103 Early Hints` skróciło First Contentful Paint ze 168–208 ms do 144–164 ms. A `robots.txt` i `llms.txt` omijają Workera, bo Lighthouse pobiera je z dwusekundowym limitem czasu, a wolna odpowiedź Workera kiedyś oblała jego audyty SEO i gotowości na agentów AI.
 

@@ -467,7 +467,7 @@ Due dettagli contano nella pratica. Su Cloudflare, una risposta servita da Worke
 
 ### File statici
 
-I file statici sono il punto in cui il modello di Cloudflare è più semplice: sono gratuiti, illimitati, «serviti sempre dalla località più vicina alla richiesta» e non eseguono mai il tuo codice, e `run_worker_first` decide quali percorsi raggiungono il Worker e quali no. saasyland.com esegue il Worker per ogni pagina e lascia che `/assets/*` e `/fonts/*` lo saltino. Anche su Vercel i file statici sono veloci; lì la differenza sta nel costo a consumo, perché ogni file è una richiesta CDN.
+I file statici sono il punto in cui il modello di Cloudflare è più semplice: sono gratuiti, illimitati, «serviti sempre dalla località più vicina alla richiesta» e non eseguono mai il tuo codice, e `run_worker_first` decide quali percorsi raggiungono il Worker e quali no. saasyland.com esegue il Worker per ogni pagina e lascia che `/_build/*` e `/fonts/*` lo saltino. Anche su Vercel i file statici sono veloci; lì la differenza sta nel costo a consumo, perché ogni file è una richiesta CDN.
 
 Due misurazioni del sito mostrano quanto valgono i primi kilobyte. Suggerire i font come `103 Early Hints` ha portato il First Contentful Paint da 168–208 ms a 144–164 ms. E `robots.txt` e `llms.txt` saltano il Worker perché Lighthouse li recupera con un timeout di due secondi, e una volta una risposta lenta del Worker ha fatto fallire i suoi audit SEO e di compatibilità con gli agenti.
 

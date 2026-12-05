@@ -13,6 +13,7 @@ import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from ".
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
+import { BUILD_FILES_PATH_PREFIX } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
 import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
@@ -58,7 +59,7 @@ const SERVER_FUNCTION = "createServerFn"
 const BUN_PACKAGE_MANAGER = /^bun@(?<version>\S+)$/u
 const WHITESPACE = /\s+/u
 const WORKFLOW_CRON = /cron:\s*"(?<schedule>[^"]+)"/u
-const ASSET_MAX_AGE = /^\/assets\/\*\n\s+Cache-Control:[^\n]*\bmax-age=(?<seconds>\d+)/mu
+const ASSET_MAX_AGE = new RegExp(`^${BUILD_FILES_PATH_PREFIX}\\*\\n\\s+Cache-Control:[^\\n]*\\bmax-age=(?<seconds>\\d+)`, "mu")
 const SHARD_MATRIX = /^ +shard: \[(?<shards>[\d, ]+)\]$/mu
 const BASE_RADIUS = /--radius:\s*(?<rem>[\d.]+)rem;/u
 const RADIUS_STEP = /--radius-(?<step>sm|md|lg):\s*(?:calc\(var\(--radius\) \* (?<factor>[\d.]+)\)|var\(--radius\));/gu

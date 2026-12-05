@@ -87,10 +87,10 @@ it("names the notifications region in the page's language", async () => {
 
 it("remembers the files Vite fails to preload while the application is open", async () => {
   await renderRoot()
-  const whileOpen = new Error("Unable to preload CSS for http://127.0.0.1:3000/assets/video-player-CQyycmlF.css")
+  const whileOpen = new Error("Unable to preload CSS for http://127.0.0.1:3000/_build/video-player-CQyycmlF.css")
   failPreload(whileOpen)
   cleanup()
-  const afterClosing = new Error("Unable to preload CSS for http://127.0.0.1:3000/assets/docs-B1yvD2kQ.css")
+  const afterClosing = new Error("Unable to preload CSS for http://127.0.0.1:3000/_build/docs-B1yvD2kQ.css")
   failPreload(afterClosing)
 
   expect(isStaleBuildError(whileOpen)).toBe(true)

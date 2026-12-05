@@ -243,13 +243,10 @@ Dos reglas valen para todos. **Localiza cada script que renderizas tú**, como u
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(request)
+    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
-    }
-    if (asset.status !== HTTP_STATUS.NOT_FOUND) {
-      return { policy: BASE_POLICY, response: asset }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -368,7 +365,7 @@ const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 ```
 
-`Content-Length` también se elimina, porque el reescritor cambia la longitud del cuerpo. Todo lo que está bajo `/assets/` y `/fonts/` conserva un `Cache-Control` inmutable de un año.
+`Content-Length` también se elimina, porque el reescritor cambia la longitud del cuerpo. Todo lo que está bajo `/_build/` y `/fonts/` conserva un `Cache-Control` inmutable de un año.
 
 ## Scripts de terceros
 

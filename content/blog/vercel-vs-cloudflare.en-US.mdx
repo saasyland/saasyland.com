@@ -460,7 +460,7 @@ Two details matter in practice. On Cloudflare, a response served by Workers Cach
 
 ### Static assets
 
-Static files are where Cloudflare’s model is simplest: they are free, unlimited, "always served from the location nearest the request" and never run your code, and `run_worker_first` decides which paths reach the Worker at all. saasyland.com runs the Worker for every page and lets `/assets/*` and `/fonts/*` skip it. Static files are fast on Vercel too; the difference there is the meter, because every file is a CDN request.
+Static files are where Cloudflare’s model is simplest: they are free, unlimited, "always served from the location nearest the request" and never run your code, and `run_worker_first` decides which paths reach the Worker at all. saasyland.com runs the Worker for every page and lets `/_build/*` and `/fonts/*` skip it. Static files are fast on Vercel too; the difference there is the meter, because every file is a CDN request.
 
 Two measurements from the site show what the first kilobytes are worth. Hinting the fonts as `103 Early Hints` brought First Contentful Paint from 168–208 ms down to 144–164 ms. And `robots.txt` and `llms.txt` skip the Worker because Lighthouse fetches them with a two-second timeout, and a slow Worker response once failed its SEO and agent-readiness audits.
 

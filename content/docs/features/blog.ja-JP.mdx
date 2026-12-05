@@ -31,7 +31,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 ## ソース [#source]
 
-ビルドのたびに、記事は言語ごとのブログのインデックスになります（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。インデックスには、`/blog` 配下の公開済みの記事が、ドキュメントと同じ i18n 設定で新しい順に入り、各記事はフロントマター、目次、その言語向けに `Intl.Segmenter` で数えた読了時間を持ちます。`loadBlogIndex(locale)` はある言語のインデックス（`/assets/` 配下のファイル）をインポートし、`fumadocs.blog.ts` の `toBlogPostSummary` は記事のタイトルを整形して URL をローカライズします。以下のローダーはクライアント側のナビゲーションではブラウザーでインデックスを読むため、ブログ内を移動しても Worker には届きません。ブログが表示する一覧はすべて、同じファイルがこの 1 つのインデックスから選びます。
+ビルドのたびに、記事は言語ごとのブログのインデックスになります（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。インデックスには、`/blog` 配下の公開済みの記事が、ドキュメントと同じ i18n 設定で新しい順に入り、各記事はフロントマター、目次、その言語向けに `Intl.Segmenter` で数えた読了時間を持ちます。`loadBlogIndex(locale)` はある言語のインデックス（`/_build/` 配下のファイル）をインポートし、`fumadocs.blog.ts` の `toBlogPostSummary` は記事のタイトルを整形して URL をローカライズします。以下のローダーはクライアント側のナビゲーションではブラウザーでインデックスを読むため、ブログ内を移動しても Worker には届きません。ブログが表示する一覧はすべて、同じファイルがこの 1 つのインデックスから選びます。
 
 - `relatedBlogPosts`: ある記事と共通するタグが最も多いほかの記事。共通するタグの数が同じなら新しい記事を先にし、`RELATED_POSTS` が許す数だけ選びます。
 - `blogHighlights`: `FEATURED_BLOG_POSTS` の順に並べたおすすめ記事、`BLOG_HIGHLIGHTS.LATEST` 件までのそのほかの新しい記事、そして残りの記事のうち `updated` が `date` より後のものを、更新が新しい順に `BLOG_HIGHLIGHTS.UPDATED` 件まで選びます。同じ記事がこれらの一覧の 2 つに入ることはありません。

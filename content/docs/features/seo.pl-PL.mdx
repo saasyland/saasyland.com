@@ -89,7 +89,7 @@ Aby zmienić projekt, edytuj `social-card.tsx`, uruchom `bun run build:test` i o
 
 Zapisuje mapy witryny i kanały jako jedną listę plików XML, więc w witrynie zbudowanej bez funkcji `content`, do której należy blog, powstają same mapy witryny, a potem wypisuje zapisane pliki, liczbę stron w mapie witryny, liczbę zapisanych kart i czas działania. Każdy element `<url>` ma `<lastmod>` z dniem, w którym jego treść ostatnio się zmieniła; zobacz [Daty ostatniej zmiany](#last-modification-dates).
 
-Takumi i skrypt działają tylko podczas builda, a `src/server.ts` serwuje `sitemap.xml`, `sitemap-pages.xml` i karty z zasobów statycznych jak każdy inny plik, z polityką pamięci podręcznej, którą `public/_headers` ustawia dla `/images/*`. `public/_headers` nadaje też obu mapom witryny typ zawartości z `SITEMAP_CONTENT_TYPE` w `src/lib/sitemap.ts`, ten sam, który Worker wysyła z mapą witryny kursów, więc każda mapa witryny deklaruje UTF-8.
+Takumi i skrypt działają tylko podczas builda, a Cloudflare serwuje `sitemap.xml`, `sitemap-pages.xml` i karty jako pliki statyczne, tak jak każdy inny plik, bez Workera, przy czym karty dostają politykę pamięci podręcznej, którą `public/_headers` ustawia dla `/images/*`. `public/_headers` nadaje też obu mapom witryny typ zawartości z `SITEMAP_CONTENT_TYPE` w `src/lib/sitemap.ts`, ten sam, który Worker wysyła z mapą witryny kursów, więc każda mapa witryny deklaruje UTF-8.
 
 ### Daty ostatniej zmiany [#last-modification-dates]
 

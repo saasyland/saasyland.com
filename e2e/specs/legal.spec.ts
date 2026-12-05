@@ -1,12 +1,13 @@
 import type { Route } from "@playwright/test"
 
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { ROUTES } from "../../src/routes"
 import privacyMessages from "../../messages/en-US/pages.legal.privacy.json" with { type: "json" }
 import termsMessages from "../../messages/en-US/pages.legal.terms.json" with { type: "json" }
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
-const TERMS_CHUNK = /\/assets\/_site\._marketing\.terms-[\w-]+\.js$/u
+const TERMS_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.terms-[\w-]+\.js$`, "u")
 
 test(`${ROUTES.TERMS} renders its heading before JavaScript runs`, async ({ pageWithoutJavaScript }) => {
   await pageWithoutJavaScript.goto(ROUTES.TERMS)

@@ -5,6 +5,10 @@ import * as zod from "zod"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
+
+import { ROUTES } from "~/src/routes"
+
 const WRANGLER = readFileSync("wrangler.jsonc", "utf8")
 const SECRET_NAME = /[A-Z][A-Z0-9_]*/gu
 const VARIABLE_NAME = /^[A-Z][A-Z0-9_]*(?==)/gmu
@@ -72,6 +76,34 @@ const variableNames = (file: string): string[] => readFileSync(file, "utf8").mat
 
 const programId = (environment: string): unknown => getNodeValue(nodeAt(["env", environment, "vars", AFFONSO_PROGRAM_ID]))
 
+const REGULAR_EXPRESSION_CHARACTER = /[-/\\^$*+?.()|[\]{}]/gu
+
+const assetsSchema = zod.object({ html_handling: zod.string(), run_worker_first: zod.array(zod.string()) })
+
+const { html_handling: HTML_HANDLING, run_worker_first: WORKER_FIRST } = assetsSchema.parse(getNodeValue(nodeAt(["assets"])))
+
+const matchesRule = (rule: string, pathname: string): boolean =>
+  new RegExp(
+    `^${rule
+      .replace(/^!/u, "")
+      .split("*")
+      .map((literal) => literal.replaceAll(REGULAR_EXPRESSION_CHARACTER, String.raw`\$&`))
+      .join(".*")}$`,
+    "u",
+  ).test(pathname)
+
+const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => matchesRule(rule, pathname))
+
+const STATIC_FILES = [
+  ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
+  "/robots.txt",
+  "/llms.txt",
+  "/favicon.ico",
+  "/images/logo.png",
+]
+
+const PAGES = [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.COURSES, "/pl-PL/docs/getting-started"]
+
 describe("wrangler.jsonc", () => {
   it.each([ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION])(
     "requires the secrets of .env.example in %s, in the same order",
@@ -115,6 +147,29 @@ describe("wrangler.jsonc", () => {
     expect(programId(ENVIRONMENT.PRODUCTION)).toEqual(expect.any(String))
     expect(programId(ENVIRONMENT.PRODUCTION)).not.toBe(programId(ENVIRONMENT.TEST))
   })
+
+  it.each(STATIC_FILES)(
+    "names %s in no run_worker_first rule, so Cloudflare serves the file when this version has it and asks the Worker when it does not",
+    (pathname) => {
+      expect(rulesFor(pathname)).toStrictEqual([])
+    },
+  )
+
+  it("writes no negative run_worker_first rule, under which Cloudflare answers a missing file itself with the caching of public/_headers", () => {
+    expect(WORKER_FIRST.filter((rule) => rule.startsWith("!"))).toStrictEqual([])
+  })
+
+  it.each(PAGES)("serves no HTML file at the address of %s, so the Worker answers every page", (pathname) => {
+    expect(HTML_HANDLING).toBe("none")
+    expect(rulesFor(pathname)).toStrictEqual([])
+  })
+
+  it.each([`/${DOCUMENT_FILE_NAME}`, `${ROUTES.DOCS.INDEX}/${DOCUMENT_FILE_NAME}`, "/pl-PL/terms.html"])(
+    "runs the Worker first for %s, so a prerendered page's file is never served under its own name without the Worker's headers",
+    (pathname) => {
+      expect(rulesFor(pathname)).not.toStrictEqual([])
+    },
+  )
 
   it.each([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION])("serves %s on its host in DEPLOYED_HOSTS", (environment) => {
     expect(getNodeValue(nodeAt(["env", environment, "routes"]))).toEqual([{ custom_domain: true, pattern: DEPLOYED_HOSTS[environment] }])

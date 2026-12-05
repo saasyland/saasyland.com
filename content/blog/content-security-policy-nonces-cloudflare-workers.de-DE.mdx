@@ -245,13 +245,10 @@ Zwei Regeln gelten für alle. **Finde jedes Skript, das du selbst renderst**, et
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(request)
+    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
-    }
-    if (asset.status !== HTTP_STATUS.NOT_FOUND) {
-      return { policy: BASE_POLICY, response: asset }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -370,7 +367,7 @@ const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 ```
 
-`Content-Length` fällt ebenfalls weg, weil der Rewriter die Länge des Bodys ändert. Alles unter `/assets/` und `/fonts/` behält einen einjährigen, unveränderlichen `Cache-Control`.
+`Content-Length` fällt ebenfalls weg, weil der Rewriter die Länge des Bodys ändert. Alles unter `/_build/` und `/fonts/` behält einen einjährigen, unveränderlichen `Cache-Control`.
 
 ## Skripte von Drittanbietern
 

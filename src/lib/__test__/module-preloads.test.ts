@@ -3,8 +3,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD, stripDependencyPreloads } from "~/src/lib/module-preloads"
 
-const ENTRY = "/assets/index-NYoZ0-AK.js"
-const DEPENDENCIES = ["/assets/react-DlmbjZJV.js", "/assets/courses-B1yvD2kQ.js"]
+const ENTRY = "/_build/index-NYoZ0-AK.js"
+const DEPENDENCIES = ["/_build/react-DlmbjZJV.js", "/_build/courses-B1yvD2kQ.js"]
 
 const MANIFEST: Manifest = {
   routes: {
@@ -21,7 +21,7 @@ const preload = (href: string): RouterManagedTag => ({ attrs: { fetchPriority: "
 const PAGE_TAGS: RouterManagedTag[] = [
   { attrs: { charSet: "utf8" }, tag: "meta" },
   { children: "Courses", tag: "title" },
-  { attrs: { href: "/assets/globals-Cq3Vr0hD.css", rel: "stylesheet" }, tag: "link" },
+  { attrs: { href: "/_build/globals-Cq3Vr0hD.css", rel: "stylesheet" }, tag: "link" },
   { attrs: { as: "font", href: "/fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2", rel: "preload" }, tag: "link" },
   { attrs: { type: "application/ld+json" }, children: "{}", tag: "script" },
   { children: ":root{}", tag: "style" },

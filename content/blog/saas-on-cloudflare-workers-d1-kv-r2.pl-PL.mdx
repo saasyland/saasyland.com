@@ -204,16 +204,18 @@ Pozwól magazynowi zasobów odpowiadać bezpośrednio, gdy odpowiedź jest taka 
 
 ### Przykład z praktyki: każda strona celowo uruchamia Workera
 
-saasyland.com uruchamia swojego Workera przed każdą ścieżką z wyjątkiem plików, które są takie same dla wszystkich:
+saasyland.com pozwala magazynowi zasobów serwować każdy plik, który w nim jest, a dla całej reszty, w tym dla każdej strony, uruchamia swojego Workera:
 
 ```jsonc title="wrangler.jsonc"
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/robots.txt", "!/llms.txt"],
+    "html_handling": "none",
+    "run_worker_first": ["/*.html"],
   },
 ```
+
+Gdy `html_handling` ma wartość `none`, magazyn zasobów serwuje plik tylko pod jego własną nazwą. Prerenderowana strona jest zapisana jako `<path>/index.html`, więc adres strony nie pasuje do żadnego pliku i trafia do Workera, tak samo jak żądanie pliku, którego brakuje. Nie wykluczaj ścieżki regułą negującą, taką jak `!/assets/*`, gdy jej pliki trafiają do cache na długo: na żądanie objęte regułą negującą Cloudflare odpowiada sam, także wtedy, gdy pliku brakuje, z nagłówkami, które `_headers` nadaje tej ścieżce, a przeglądarka, która prosi o nowy skrypt, gdy wdrożenie nie dotarło jeszcze do wszystkich lokalizacji, przechowuje odpowiedź `404` tak długo, jak przechowywałaby skrypt.
 
 Następnie `src/server.ts` obsługuje żądanie w tej kolejności:
 
@@ -309,7 +311,7 @@ Ta kontrola istnieje z powodu błędu. Jeden statyczny import nazwy nagłówka z
 
 **Drzewo tras przestało importować treść.** TanStack Start ładuje drzewo tras, zanim obsłuży jakiekolwiek żądanie, łącznie z wywołaniem funkcji serwerowej. Przed [#236](https://github.com/saasyland/saasyland.com/pull/236), scalonym 17 listopada 2026, drzewo tras importowało wyszukiwarkę dokumentacji, która importowała skompilowany MDX każdej strony dokumentacji i każdego wpisu na blogu we wszystkich językach. Ładowanie MDX każdej strony dopiero wtedy, gdy potrzebowało go żądanie, a kodu wyszukiwania dopiero wtedy, gdy ktoś szukał, zmniejszyło drzewo tras z 1635 modułów i 21,7 MiB do 296 modułów i 4,9 MiB, a mediana czasu pierwszej funkcji serwerowej na nowym izolacie spadła we wdrożeniu preview z 481 ms do 341 ms.
 
-**Worker w ogóle przestał zawierać treść.** [#239](https://github.com/saasyland/saasyland.com/pull/239), scalony 20 listopada 2026, zamienia dokumentację, blog i indeks wyszukiwania w pliki, które build zapisuje pod `/assets/`. Każda strona dokumentacji i każdy wpis na blogu są prerenderowane, nawigacje po stronie klienta czytają te indeksy w przeglądarce, wdrażany Worker rozwiązuje każdy import skompilowanej strony do modułu, który rzuca wyjątek, a build kończy się błędem, jeśli treść jakiejkolwiek strony do niego trafi. Przesyłany pakiet zmalał z 30 115 KiB do 13 465 KiB, a na nowych izolatach wdrożenia preview mediana oczekiwania na uruchomienie handlera spadła z 934 ms do 561 ms, a czas do pierwszego bajtu z 1145 ms do 676 ms. Nawigacja w dokumentacji nie wysyła teraz do Workera żadnego żądania, a wyszukiwarka dokumentacji, której pierwsze zapytanie trwało od 7 do 16 sekund, bo każdy izolat budował indeks, odpowiada teraz w mniej niż dwie sekundy.
+**Worker w ogóle przestał zawierać treść.** [#239](https://github.com/saasyland/saasyland.com/pull/239), scalony 20 listopada 2026, zamienia dokumentację, blog i indeks wyszukiwania w pliki, które build zapisuje pod `/_build/`. Każda strona dokumentacji i każdy wpis na blogu są prerenderowane, nawigacje po stronie klienta czytają te indeksy w przeglądarce, wdrażany Worker rozwiązuje każdy import skompilowanej strony do modułu, który rzuca wyjątek, a build kończy się błędem, jeśli treść jakiejkolwiek strony do niego trafi. Przesyłany pakiet zmalał z 30 115 KiB do 13 465 KiB, a na nowych izolatach wdrożenia preview mediana oczekiwania na uruchomienie handlera spadła z 934 ms do 561 ms, a czas do pierwszego bajtu z 1145 ms do 676 ms. Nawigacja w dokumentacji nie wysyła teraz do Workera żadnego żądania, a wyszukiwarka dokumentacji, której pierwsze zapytanie trwało od 7 do 16 sekund, bo każdy izolat budował indeks, odpowiada teraz w mniej niż dwie sekundy.
 
 Czego nauczyły nas pomiary: zmieniła się nie ilość kodu, który wykonuje żądanie, bo ta pozostała mniej więcej taka sama, lecz wielkość skryptu, który Cloudflare musiał załadować do nowego izolatu. Wrangler podawał czas startu Workera 2 ms, bo przy starcie wykonuje się tylko mały punkt wejścia; oczekiwanie brało się z ładowania skryptu do nowego izolatu. Każdą próbkę zimnego startu dopasowaliśmy do `wrangler tail` po jej nagłówku `cf-ray`, żeby mieć pewność, który build i który izolat odpowiedział.
 

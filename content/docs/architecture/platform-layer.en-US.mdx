@@ -15,7 +15,7 @@ description: "The Cloudflare runtime: Worker entry, bindings, environments, gene
 | `BUNDLES` | R2 bucket     | The CLI's template bundles, served by `serveBundle` under `/bundles/`                                                                                                                  |
 | `ASSETS`  | Static assets | Prerendered pages and files from `public`                                                                                                                                              |
 
-Requests for `/assets/*`, `/fonts/*`, `/robots.txt` and `/llms.txt` are served from static assets without running the Worker. Server code reads bindings, secrets and `waitUntil` from `cloudflare:workers`. `src/server.ts` adds the security headers to every response it returns; files served without the Worker get the subset in `public/_headers` ([Security and hardening](/docs/features/security)).
+A request that names a static file, such as a file under `/_build/`, `/fonts/` or `/images/`, `robots.txt` or `llms.txt`, is served from static assets without running the Worker; a page or a missing file runs it. Server code reads bindings, secrets and `waitUntil` from `cloudflare:workers`. `src/server.ts` adds the security headers to every response it returns; files served without the Worker get the subset in `public/_headers` ([Security and hardening](/docs/features/security)).
 
 ## What the Worker and the build run
 

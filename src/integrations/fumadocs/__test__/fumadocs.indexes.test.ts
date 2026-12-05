@@ -14,7 +14,7 @@ import {
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
-const SEARCH_INDEX_URL = "/assets/search-index.json"
+const SEARCH_INDEX_URL = "/_build/search-index.json"
 const WORDS_PER_MINUTE = 220
 
 const DOCS = {

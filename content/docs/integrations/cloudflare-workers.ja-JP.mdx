@@ -5,7 +5,7 @@ metaTitle: "Cloudflare Workers：エントリーとデプロイ"
 metaDescription: "Worker のエントリー、ロケールミドルウェア、Worker が読み込むバインディング、Cloudflare Workers へのデプロイ方法。"
 ---
 
-アプリケーションは 1 つの Cloudflare Worker として動作します。`@cloudflare/vite-plugin` がビルドを行い、`CLOUDFLARE_ENV` で Wrangler の環境を選択します。`wrangler.jsonc` は `main` を `./src/server.ts` に設定し、`nodejs_compat` とオブザーバビリティを有効にし、静的ファイルを `ASSETS` バインディング経由で配信します。`/assets/*`、`/fonts/*`、`/robots.txt`、`/llms.txt` を除くすべてのパスで、最初に Worker が実行されます。ソースマップはアップロードしません（`upload_source_maps` は `false`）。Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えるためです。
+アプリケーションは 1 つの Cloudflare Worker として動作します。`@cloudflare/vite-plugin` がビルドを行い、`CLOUDFLARE_ENV` で Wrangler の環境を選択します。`wrangler.jsonc` は `main` を `./src/server.ts` に設定し、`nodejs_compat` とオブザーバビリティを有効にし、静的ファイルを `ASSETS` バインディング経由で配信します。デプロイされたバージョンにある静的ファイルを指すリクエストは、Worker を実行せずに Cloudflare が配信し、それ以外にはすべて Worker が応答します。すべてのページ（`html_handling` が `none` で、プリレンダリングされたページは `<path>/index.html` として保存され、ページのアドレスがこの名前を指すことはないため）と、存在しないすべてのファイルです（[静的ファイルとデプロイ](#static-files-and-deploys)を参照）。ソースマップはアップロードしません（`upload_source_maps` は `false`）。Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えるためです。
 
 | 環境          | Worker                  | D1、KV、R2                             | ドメイン                |
 | ------------- | ----------------------- | -------------------------------------- | ----------------------- |
@@ -21,20 +21,31 @@ metaDescription: "Worker のエントリー、ロケールミドルウェア、W
 `src/server.ts` がすべてのリクエストを処理します。
 
 1. `REQUEST_HANDLERS` のエントリーが受け持つパスは、ほかの何よりも先にそのハンドラーに渡されます。コースは `/media/` を受け持ち、コースのカバー画像を `serveCover` に、レッスンの資料を `serveAttachment` に、署名済みの動画ファイルを `serveMedia` に渡します。いずれも R2 から読み出し、カバー画像と動画は Workers のキャッシュを通します（[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照）。ライセンスは `/bundles/` を受け持ち、`serveBundle` に渡します。`serveBundle` は CLI の署名済みのテンプレートバンドルを R2 から配信します（[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles) を参照）。以下の手順のうち、これらに適用されるのはセキュリティヘッダーだけです。 `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）は `/media/logos/` 配下の事業者のロゴに応答し、コースの `/media/` ハンドラーより前に置かれます。
-2. `i18n.middleware.ts` の `resolveLocale` が、`/api` と `/_serverFn` 以外への `GET` と `HEAD` のドキュメントリクエストを検査します。言語エイリアスと正規でないロケールパスをステータス 308 でリダイレクトし、ロケール Cookie が URL のロケールと異なる場合はそれを通知します。
-3. `/api` と `/_serverFn` 以外への `GET` と `HEAD` のリクエストは、まず `ASSETS` から配信されます。プリレンダリングされたページもここに含まれます。404 の場合は TanStack Start のハンドラーに処理が移ります。
-4. ロケール Cookie の更新が必要な場合、Worker はそれをレスポンスに追加します。HTML レスポンスには、そのロケールのフォントに対する `Link` プリロードヘッダーも付与され、Cloudflare はこれを Early Hints として送ります（後述の「ゾーンの設定」を参照）。
-5. HTML レスポンスには `Cache-Control: private, no-cache` と `Vary: Cookie` が付き、`DOCUMENT_REWRITES` を通ります。ライセンスの `rewritePppOffer` は地域別の価格を適用します。`cf-ipcountry` の国が購買力に基づく割引の対象である場合、`HTMLRewriter` が `<html>` に割引の属性を追加します。セッションの `markSession` は、リクエストに Better Auth のセッション Cookie がある場合に `<html>` に `data-session` を設定するため、ヘッダーは最初の描画から **マイアカウント** を表示します。
-6. リダイレクト、API 呼び出し、メディアファイルを含むすべてのレスポンスに、[セキュリティと堅牢化](/docs/features/security) のセキュリティヘッダーを付け、レンダリングされたものもプリレンダリングされたものも含め、すべての HTML レスポンスには、そのレスポンス専用の nonce を持つスクリプトのポリシーも付けます。Cloudflare も、自身が挿入するスクリプトにこの nonce を付けます。Worker を経由しないファイルには、`public/_headers` から同じセットが付きます。
+2. `/_build/` または `/fonts/` 配下へのリクエストは、デプロイされたバージョンにそのファイルがない場合にだけ Worker に届き、`404` と `Cache-Control: no-store` が返されます（[静的ファイルとデプロイ](#static-files-and-deploys)を参照）。
+3. `i18n.middleware.ts` の `resolveLocale` が、`/api` と `/_serverFn` 以外への `GET` と `HEAD` のドキュメントリクエストを検査します。言語エイリアスと正規でないロケールパスをステータス 308 でリダイレクトし、ロケール Cookie が URL のロケールと異なる場合はそれを通知します。
+4. `/api` と `/_serverFn` 以外への `GET` または `HEAD` のリクエストでは、Worker がページのプリレンダリング済みのファイル `<path>/index.html` を `ASSETS` に問い合わせます。それ以外のリクエストはすべて TanStack Start のハンドラーに渡り、ハンドラーはページをレンダリングするか、スラッシュで終わるアドレスをスラッシュのないアドレスにリダイレクトするか、`404` を返します。
+5. ロケール Cookie の更新が必要な場合、Worker はそれをレスポンスに追加します。HTML レスポンスには、そのロケールのフォントに対する `Link` プリロードヘッダーも付与され、Cloudflare はこれを Early Hints として送ります（後述の「ゾーンの設定」を参照）。
+6. HTML レスポンスには `Cache-Control: private, no-cache` と `Vary: Cookie` が付き、`DOCUMENT_REWRITES` を通ります。ライセンスの `rewritePppOffer` は地域別の価格を適用します。`cf-ipcountry` の国が購買力に基づく割引の対象である場合、`HTMLRewriter` が `<html>` に割引の属性を追加します。セッションの `markSession` は、リクエストに Better Auth のセッション Cookie がある場合に `<html>` に `data-session` を設定するため、ヘッダーは最初の描画から **マイアカウント** を表示します。
+7. リダイレクト、API 呼び出し、メディアファイルを含むすべてのレスポンスに、[セキュリティと堅牢化](/docs/features/security) のセキュリティヘッダーを付け、レンダリングされたものもプリレンダリングされたものも含め、すべての HTML レスポンスには、そのレスポンス専用の nonce を持つスクリプトのポリシーも付けます。Cloudflare も、自身が挿入するスクリプトにこの nonce を付けます。Worker を経由しないファイルには、`public/_headers` から同じセットが付きます。
 
 `src/server.ts` は、リクエストハンドラーを `REQUEST_HANDLERS` に、ドキュメントの書き換えを `DOCUMENT_REWRITES` に並べます。機能は、それぞれのリストに自身のモジュールを指す 1 つの要素として加わります（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）。
+
+## 静的ファイルとデプロイ [#static-files-and-deploys]
+
+Vite は、ビルドしたスクリプト、スタイルシート、画像を `/_build/` に書き出します（`src/data/static-files.ts` の `BUILD_FILES_DIRECTORY` で、`vite.config.ts` が `build.assetsDir` に渡します）。フォントは `/fonts/` にあります。ビルドされたファイルには内容に基づく名前が付き、フォントは変わることがないため、`public/_headers` は、ブラウザーがどちらも <RepositoryFact name="assetCacheDays" unit="day" />間、問い合わせ直さずに保持できるようにしています。
+
+デプロイが Cloudflare のすべてのロケーションに行き渡るまでには数秒かかり、各リクエストには、そのロケーションで動いているバージョンが応答します。ブラウザーは、新しいバージョンからページを受け取ったあと、まだ古いバージョンが動いているロケーションに、そのページの新しいエントリースクリプトを要求することがあります。古いバージョンにそのファイルはありません。そのため `wrangler.jsonc` は、`run_worker_first` に静的ファイルを 1 つも指定していません。Cloudflare は、バージョンにあるファイルは配信し、ないファイルへのリクエストは Worker に渡します。`!/_build/*` のような否定ルールの下では、存在しないファイルにも Cloudflare 自身が、`public/_headers` がそのパスに付けるヘッダーとともに応答し、ブラウザーはその `404` を、ファイルを保持するはずだった期間と同じだけ保持します。`src/server.ts` は、`IMMUTABLE_FILE_PATH_PREFIXES` 配下の存在しないファイルに `404` と `Cache-Control: no-store` で応答し、この応答はどのブラウザーもどのキャッシュも保持できません。
+
+その後、ページは訪問者が何もしなくても復旧します。`recoverMissingFiles`（`src/lib/missing-file-recovery.ts`）は、すべてのページの head にあるインラインスクリプトで、そのページの nonce が付いています。エントリースクリプトの読み込みに失敗したページでは、アプリケーションのコードが一切実行されないためです。ページのエントリースクリプトまたはスタイルシートの読み込みに失敗すると、このスクリプトは `cache: "reload"` でファイルを取得し直します。この指定はブラウザーのキャッシュを通さず、キャッシュにある内容を置き換えます。ファイルがまだ存在しない間は、<RepositoryFact name="missingFileRecoverySeconds" unit="second" />間隔でさらに最大 <RepositoryFact name="missingFileRecoveryRetries" /> 回まで問い合わせ、ファイルが配信されるようになるとページを再読み込みします。この処理は 1 つのタブで各ファイルにつき 1 回だけ行い、`sessionStorage` に記録するため、存在しないままのファイルがページを 2 度読み込ませることはありません。ファイルが読み込まれるページでは何もしません。ページが後から読み込むチャンクについては、[デプロイの後](/docs/architecture/delivery-layer#after-a-deploy)を参照してください。
+
+`src/__test__/wrangler.test.ts` は、`run_worker_first` のルールが静的ファイルを指定していると失敗します。`e2e/specs/missing-files.spec.ts` は、配信されるファイルと存在しないファイルのヘッダー、そしてブラウザーでの復旧を確認します。デプロイのたびに、`verify-deployment.ts` はホームページが指定するエントリースクリプトと、各パス配下の存在しないファイルをリクエストします（[プロジェクトのスクリプト](/docs/tooling/scripts)）。
 
 ## ゾーンの設定 [#zone-settings]
 
 ゾーンの 2 つの設定がすべてのページに影響します。どちらも Cloudflare ダッシュボードの **Speed** > **Settings** > **Content Optimization** にあります。
 
 - **Early Hints**: オン。Cloudflare はページの直前のレスポンスの `Link` ヘッダーを保存し、Worker が同じ URL への次のレスポンスを用意している間に、それを `103 Early Hints` レスポンスとして送ります。そのためブラウザーはフォントのダウンロードを早く始められます。Cloudflare はデプロイ後にもこのヘッダーを送り直すので、ヘッダーにはフォントだけを並べます。[パフォーマンス](/docs/conventions/performance)を参照してください。
-- **Speed Brain**: オフ。訪問者がこれから開くリンクを Chromium にプリフェッチさせる `Speculation-Rules` ヘッダーを追加しますが、Cloudflare は Worker を実行する URL のプリフェッチを拒否します。このサイトではすべてのページがそうなので（`run_worker_first`）、プリフェッチはどれも `503` と `cf-speculation-refused: prefetch refused: disabled for worker requests` で失敗します。また Cloudflare は、このサイトのように `'strict-dynamic'` と nonce を使うポリシーには対応しないとしています。オフにしても失うものはありません。TanStack Router は、ポインターの下にあるリンクのコードとデータを（`defaultPreload: "intent"`）、ページがアイドルになった後はヘッダーのすべてのリンクのコードとデータも、すでに読み込み、新しいドキュメントを要求せずにそのページを開きます。Free プランでは Speed Brain は既定でオンです。
+- **Speed Brain**: オフ。訪問者がこれから開くリンクを Chromium にプリフェッチさせる `Speculation-Rules` ヘッダーを追加しますが、Cloudflare は Worker を実行する URL のプリフェッチを拒否します。このサイトではすべてのページがそうなので、プリフェッチはどれも `503` と `cf-speculation-refused: prefetch refused: disabled for worker requests` で失敗します。また Cloudflare は、このサイトのように `'strict-dynamic'` と nonce を使うポリシーには対応しないとしています。オフにしても失うものはありません。TanStack Router は、ポインターの下にあるリンクのコードとデータを（`defaultPreload: "intent"`）、ページがアイドルになった後はヘッダーのすべてのリンクのコードとデータも、すでに読み込み、新しいドキュメントを要求せずにそのページを開きます。Free プランでは Speed Brain は既定でオンです。
 
 **Bot Fight Mode**（**Security** > **Settings** の **Bot traffic**）は意図的にオフにしています。[ジャーニースイート](/docs/tooling/ci-cd#journey-suite)の登録など、GitHub のランナーからのリクエストに `403` と `cf-mitigated: challenge` を返していたうえ、顧客の CI マシンからの CLI のライセンス確認にも同じように応答するはずで、Free プランではホスト名やパスごとに除外できないためです。**Crawler Hints**（**Caching** > **Configuration**）はオンにしているので、ページが変わった可能性があるとき、Cloudflare が IndexNow に対応した検索エンジンに通知します。
 

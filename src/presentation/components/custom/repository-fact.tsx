@@ -164,6 +164,7 @@ import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/data/security"
 import { SKILL_SOURCES } from "~/src/data/skills"
+import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/data/static-files"
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { CHECKOUT_OVERLAY_GRACE_MS } from "~/src/lib/checkout-overlay"
@@ -354,13 +355,16 @@ const FACTS = {
   licenseKeyPollSeconds: LICENSE_POLL_MS.KEY / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.map(({ path }) => path))],
+  liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path))],
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
+  liveSiteMissingFilePaths: LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined).map(({ path }) => path),
   localServerOrigin: LOCAL_SERVER_ORIGIN,
   localizedListItemMaxLength: LOCALIZED_LIST_ITEM_MAX_LENGTH,
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,
   localizedTextMaxLength: LOCALIZED_TEXT_MAX_LENGTH,
+  missingFileRecoveryRetries: MISSING_FILE_RECOVERY_RETRIES,
+  missingFileRecoverySeconds: MISSING_FILE_RECOVERY_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
   modules: moduleTables.modules.map(([module]) => module),
   nameMaxLength: NAME_MAX_LENGTH,
   navigationPendingMinMs: NAVIGATION_PENDING_MIN_MS,

@@ -4,13 +4,14 @@ import { basename } from "node:path"
 import type { Page } from "@playwright/test"
 
 import pagesBlog from "../../messages/en-US/pages.blog.json" with { type: "json" }
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
 
 const SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")
 const POST = `${ROUTES.BLOG.INDEX}/${SLUG}`
-const ARTICLE_MODULE = new RegExp(`/assets/${SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
+const ARTICLE_MODULE = new RegExp(`${BUILD_FILES_PATH_PREFIX}${SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
 const ARTICLE = ".typeset-article"
 const SERVER_ARTICLE = "__serverArticle"
 const CANONICAL = `${APP_URL}${POST}`

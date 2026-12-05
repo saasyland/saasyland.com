@@ -20,6 +20,7 @@ import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deployment"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
@@ -112,7 +113,6 @@ const ACCEPTED = [
   "does not deploy twice",
   "`/index`",
   "`/_serverFn`",
-  "`/assets/`",
 ]
 
 const majorOf = (packageName: string): string =>
@@ -141,7 +141,12 @@ const WCAG_VERSIONS = [
     ),
   ),
 ]
-const SERVED_PATHS = new Set([...stringsOf(ROUTES), ...LIVE_SITE_CHECKS.map(({ path }) => path), API_BASE_PATH])
+const SERVED_PATHS = new Set([
+  ...stringsOf(ROUTES),
+  ...LIVE_SITE_CHECKS.map(({ path }) => path),
+  ...IMMUTABLE_FILE_PATH_PREFIXES,
+  API_BASE_PATH,
+])
 const SERVED_PREFIXES: readonly string[] = [MEDIA_PATH_PREFIX, COURSE_COVER_PATH_PREFIX]
 const REMOTION_PORT = /--port=(?<port>\d+)/u.exec(readFileSync("remotion/package.json", "utf8"))?.groups?.["port"] ?? ""
 const CLOUDFLARE_CREDENTIALS = readFileSync(".env.example", "utf8").match(/^CLOUDFLARE_\w+=/gmu)?.length ?? 0

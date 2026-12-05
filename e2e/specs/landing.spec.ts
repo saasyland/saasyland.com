@@ -1,6 +1,7 @@
 import type { Locator, Page, Route } from "@playwright/test"
 
 import pricing from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
@@ -10,7 +11,7 @@ import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
 const [freeLesson, accountLesson, paidLesson, recordingLesson] = TEST_LESSONS
-const MOTION_FEATURES_CHUNK = /\/assets\/motion\.features-[\w-]+\.js$/u
+const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
 const SERVER_FUNCTION = /\/_serverFn\//u

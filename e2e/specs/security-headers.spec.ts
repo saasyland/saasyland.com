@@ -3,12 +3,13 @@ import { readdir } from "node:fs/promises"
 import type { APIRequestContext, APIResponse } from "@playwright/test"
 import * as zod from "zod"
 
+import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADERS } from "../../src/modules/_core/constants/api"
 import { ROUTES } from "../../src/routes"
 import { startHttpsProxy } from "../fixtures/https-proxy"
 import { expect, test } from "../fixtures/test"
 
-const CLIENT_ASSETS = "dist/client/assets"
+const CLIENT_ASSETS = `dist/client/${BUILD_FILES_DIRECTORY}`
 const CONTENT_SECURITY_POLICY = "Content-Security-Policy"
 const STRICT_TRANSPORT_SECURITY = "Strict-Transport-Security"
 
@@ -32,7 +33,12 @@ const responsesOf = async (request: APIRequestContext) => {
     { label: "an auth API answer", response: await request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`), status: HTTP_STATUS.OK },
     { label: "a refused server function", response: await request.post("/_serverFn/refused"), status: HTTP_STATUS.FORBIDDEN },
     { label: "a static file", response: await request.get("/robots.txt"), status: HTTP_STATUS.OK },
-    { label: "a hashed script", response: await request.get(`/assets/${script ?? ""}`), status: HTTP_STATUS.OK },
+    { label: "a hashed script", response: await request.get(`${BUILD_FILES_PATH_PREFIX}${script ?? ""}`), status: HTTP_STATUS.OK },
+    {
+      label: "a hashed script the build did not write",
+      response: await request.get(`${BUILD_FILES_PATH_PREFIX}missing-${script ?? ""}`),
+      status: HTTP_STATUS.NOT_FOUND,
+    },
   ]
 }
 

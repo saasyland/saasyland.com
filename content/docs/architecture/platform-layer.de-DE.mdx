@@ -15,7 +15,7 @@ description: "Die Cloudflare-Laufzeitumgebung: Worker-Einstiegspunkt, Bindings, 
 | `BUNDLES` | R2-Bucket        | Die Vorlagen-Bundles der CLI, ausgeliefert von `serveBundle` unter `/bundles/`                                                                                                                                    |
 | `ASSETS`  | Statische Assets | Vorgerenderte Seiten und Dateien aus `public`                                                                                                                                                                     |
 
-Requests an `/assets/*`, `/fonts/*`, `/robots.txt` und `/llms.txt` werden aus den statischen Assets bedient, ohne dass der Worker läuft. Servercode liest Bindings, Secrets und `waitUntil` aus `cloudflare:workers`. `src/server.ts` fügt jeder Antwort, die es zurückgibt, die Sicherheits-Header hinzu; Dateien, die ohne den Worker ausgeliefert werden, erhalten die Teilmenge aus `public/_headers` ([Sicherheit und Härtung](/docs/features/security)).
+Ein Request, der eine statische Datei nennt, etwa eine Datei unter `/_build/`, `/fonts/` oder `/images/`, `robots.txt` oder `llms.txt`, wird aus den statischen Assets bedient, ohne dass der Worker läuft; bei einer Seite oder einer fehlenden Datei läuft er. Servercode liest Bindings, Secrets und `waitUntil` aus `cloudflare:workers`. `src/server.ts` fügt jeder Antwort, die es zurückgibt, die Sicherheits-Header hinzu; Dateien, die ohne den Worker ausgeliefert werden, erhalten die Teilmenge aus `public/_headers` ([Sicherheit und Härtung](/docs/features/security)).
 
 ## Was der Worker und der Build ausführen [#what-the-worker-and-the-build-run]
 

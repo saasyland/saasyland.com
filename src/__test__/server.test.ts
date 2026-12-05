@@ -17,6 +17,8 @@ import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
 
+import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
+
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { PAGES_SITEMAP_PATH, SITEMAP_PATH } from "~/src/lib/seo"
@@ -177,14 +179,9 @@ it.each(["prerendered", "rendered"])(
 )
 
 it.each([
-  { kind: "asset that is not HTML", url: "http://localhost/images/hero.png" },
   { kind: "locale redirect", url: "http://localhost/pl/docs" },
   { kind: "file the Worker serves itself", url: `http://localhost${MEDIA_PATH_PREFIX}/videos/unsigned/master.m3u8` },
-])("keeps a $kind on the base policy and rewrites nothing", async ({ kind, url }) => {
-  if (kind === "asset that is not HTML") {
-    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("image", { headers: { "Content-Type": "image/png" } }))
-  }
-
+])("keeps a $kind on the base policy and rewrites nothing", async ({ url }) => {
   const response = await worker.fetch(new Request(url), env)
 
   expect(response.headers.get(POLICY_HEADER)).toBe(BASE_POLICY)
@@ -194,10 +191,10 @@ it.each([
 
 it("replaces a security header that an asset rule or the response already set, so the Worker's set is the only one", async () => {
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(
-    new Response("static page", { headers: { "Content-Security-Policy": "default-src *", "X-Frame-Options": "SAMEORIGIN" } }),
+    new Response("font", { headers: { "Content-Security-Policy": "default-src *", "X-Frame-Options": "SAMEORIGIN" } }),
   )
 
-  const response = await worker.fetch(new Request("http://localhost/docs"), env)
+  const response = await worker.fetch(new Request("http://localhost/fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2"), env)
 
   expect(headersNamed(response, Object.keys(SECURITY_HEADERS))).toStrictEqual(SECURITY_HEADERS)
 })
@@ -255,27 +252,103 @@ it("leaves API requests and their cookies to the handler", async () => {
   expect(response.headers.get("set-cookie")).toBe("session=kept")
 })
 
-it.each([
-  ["/@id/virtual:tanstack-start-dev-client-entry", "script", "application/javascript"],
-  ["/src/presentation/styles/globals.css", "style", "text/css"],
-  ["/@tanstack-start/styles.css?routes=__root__", "style", "text/css"],
-])("serves %s without resetting the visitor's locale cookie", async (pathname, destination, contentType) => {
-  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("asset contents", { headers: { "Content-Type": contentType } }))
-  const response = await worker.fetch(
-    new Request(`http://localhost${pathname}`, {
-      headers: { accept: "*/*", cookie: `${I18N.COOKIE_NAME}=pl-PL`, "sec-fetch-dest": destination },
-    }),
-    env,
-  )
+const askedOfStaticFiles = (assets: {
+  readonly mock: { readonly calls: readonly (readonly [RequestInfo | URL, ...unknown[]])[] }
+}): Request[] => assets.mock.calls.map(([asked]) => new Request(asked))
 
-  expect(response.headers.get("set-cookie")).toBeNull()
-  expect(response.headers.get("content-type")).toBe(contentType)
-  expect(await response.text()).toBe("asset contents")
+it.each([
+  ["/", "/index.html"],
+  ["/docs", "/docs/index.html"],
+  ["/pl-PL/docs/getting-started?from=search", "/pl-PL/docs/getting-started/index.html?from=search"],
+])("looks for the prerendered page of %s in the file the build wrote for it, %s", async (page, file) => {
+  const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
+
+  const response = await worker.fetch(new Request(`http://localhost${page}`, { headers: { "accept-encoding": "br" }, method: "HEAD" }), env)
+
+  expect(response.status).toBe(HTTP_STATUS.OK)
+  expect(askedOfStaticFiles(assets).map(({ headers, method, url }) => [method, url, headers.get("accept-encoding")])).toStrictEqual([
+    ["HEAD", `http://localhost${file}`, "br"],
+  ])
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
+it.each(["/docs/", "/docs/index.html", "/images/missing.png"])(
+  "finds no prerendered page for %s, which is no page's address, and leaves it to TanStack Start",
+  async (pathname) => {
+    const assets = vi.spyOn(env.ASSETS, "fetch")
+
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+
+    expect(askedOfStaticFiles(assets).map(({ url }) => url)).toStrictEqual([`http://localhost${pathname}/index.html`])
+    expect(await response.text()).toBe("rendered")
+  },
+)
+
+const MISSING_FILES = IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`)
+
+it.each(MISSING_FILES)(
+  "answers a request for %s, a file this version does not have, with a 404 that no browser or cache may keep",
+  async (pathname) => {
+    const request = new Request(`https://localhost${pathname}`)
+    const assets = vi.spyOn(env.ASSETS, "fetch")
+
+    const response = await worker.fetch(request, env)
+
+    expect(assets).toHaveBeenCalledExactlyOnceWith(request)
+    expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
+    expect(await response.text()).toBe("")
+    expect(headersNamed(response, Object.keys({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }))).toStrictEqual({
+      ...SECURITY_HEADERS,
+      ...HTTPS_SECURITY_HEADERS,
+    })
+    expect(fetchHandler).not.toHaveBeenCalled()
+  },
+)
+
+it("drops the caching that the static files' header rules give a missing file's address, a year as if the file existed", async () => {
+  const [pathname = ""] = MISSING_FILES
+  const [prefix] = IMMUTABLE_FILE_PATH_PREFIXES
+  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(
+    new Response("", { headers: staticFileHeaders(`${prefix}*`), status: HTTP_STATUS.NOT_FOUND }),
+  )
+
+  const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+
+  expect(staticFileHeaders(`${prefix}*`)["Cache-Control"]).toContain("immutable")
+  expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
+})
+
+it.each(MISSING_FILES)(
+  "hands on %s unchanged when the static files have it, with the caching their header rules give it",
+  async (pathname) => {
+    const file = new Response("file", {
+      headers: { "Cache-Control": "public, max-age=31536000, immutable", "Content-Type": "text/javascript" },
+    })
+    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(file)
+
+    const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
+
+    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.body).toBe(file.body)
+    expect(headersNamed(response, ["cache-control", "content-type"])).toStrictEqual({
+      "cache-control": "public, max-age=31536000, immutable",
+      "content-type": "text/javascript",
+    })
+    expect(fetchHandler).not.toHaveBeenCalled()
+  },
+)
+
+it("keeps the files that never change for a year in the browser, each kind with the same rule", () => {
+  const rules = IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => staticFileHeaders(`${prefix}*`))
+
+  expect(rules).toStrictEqual(IMMUTABLE_FILE_PATH_PREFIXES.map(() => ({ "Cache-Control": "public, max-age=31536000, immutable" })))
+})
+
 it("serves prerendered HTML through the locale middleware without rerendering", async () => {
-  const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(new Response("static Polish page"))
+  const assets = vi
+    .spyOn(env.ASSETS, "fetch")
+    .mockResolvedValueOnce(new Response("static Polish page", { headers: { "Content-Type": "text/html" } }))
   const response = await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
   expect(await response.text()).toBe("static Polish page")
   expect(response.headers.get("set-cookie")).toContain(`${I18N.COOKIE_NAME}=pl-PL`)
@@ -373,24 +446,34 @@ it.each(["HEAD", "POST"])("preserves %s requests when no prerendered document ap
 })
 
 it.each([
-  { body: null, contentType: "text/html", status: HTTP_STATUS.NOT_MODIFIED },
-  { body: "asset", contentType: "text/html", status: HTTP_STATUS.SERVICE_UNAVAILABLE },
-  { body: "asset", contentType: "image/png", status: HTTP_STATUS.OK },
-  { body: "asset", contentType: null, status: HTTP_STATUS.OK },
-])("hands a $contentType response with status $status to no document handler", async ({ body, contentType, status }) => {
+  {
+    answer: "a redirect to the file's canonical path",
+    body: "asset",
+    contentType: "text/html",
+    location: "/docs/index.html",
+    status: HTTP_STATUS.TEMPORARY_REDIRECT,
+  },
+  { answer: "a failure", body: "asset", contentType: "text/html", location: null, status: HTTP_STATUS.SERVICE_UNAVAILABLE },
+  { answer: "a file the browser is said to hold", body: null, contentType: "text/html", location: null, status: HTTP_STATUS.NOT_MODIFIED },
+  { answer: "a file that is no HTML", body: "asset", contentType: "image/png", location: null, status: HTTP_STATUS.OK },
+  { answer: "a file of no type", body: "asset", contentType: null, location: null, status: HTTP_STATUS.OK },
+])("renders the page through TanStack Start when the static files answer with $answer", async ({ body, contentType, location, status }) => {
   const asset = new Response(body, { status })
   asset.headers.delete("Content-Type")
-  if (contentType !== null) {
-    asset.headers.set("Content-Type", contentType)
+  for (const [name, value] of Object.entries({ "Content-Type": contentType, Location: location })) {
+    if (value !== null) {
+      asset.headers.set(name, value)
+    }
   }
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(asset)
+  const request = new Request("http://localhost/docs/", { headers: { [COUNTRY_HEADER]: "PL" } })
 
-  const response = await worker.fetch(new Request("http://localhost/images/hero.png", { headers: { [COUNTRY_HEADER]: "PL" } }), env)
+  const response = await worker.fetch(request, env)
 
-  expect(response.status).toBe(status)
-  expect(response.headers.get("content-type")).toBe(contentType)
-  expect(await response.text()).toBe(body ?? "")
-  expect(rewriteHandlers).not.toHaveBeenCalled()
+  expect(response.status).toBe(HTTP_STATUS.OK)
+  expect(response.headers.get("location")).toBeNull()
+  expect(await response.text()).toBe("rendered")
+  expect(fetchHandler).toHaveBeenCalledExactlyOnceWith(request, { context: { nonce: renderedNonce(0) } })
 })
 
 const runElementHandler = async (selector: string, element: object): Promise<void> => {

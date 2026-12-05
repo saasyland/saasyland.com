@@ -2,6 +2,7 @@ import { resolve } from "node:path"
 import { type PluginOption, type UserConfig, defineConfig, lazyPlugins, loadEnv } from "vite-plus"
 
 import { LOCAL_SERVER } from "./src/data/local-server.ts"
+import { BUILD_FILES_DIRECTORY } from "./src/data/static-files.ts"
 import { fumadocsVitePlugins } from "./src/integrations/fumadocs/fumadocs.vite.ts"
 import { polarVitePlugins } from "./src/integrations/polar/polar.vite.ts"
 import { zodVitePlugins } from "./src/integrations/zod/zod.vite.ts"
@@ -365,6 +366,7 @@ const tooling = {
 
 export default defineConfig(({ mode }) => ({
   ...tooling,
+  build: { assetsDir: BUILD_FILES_DIRECTORY },
   plugins: lazyPlugins(() => vitePlugins({ mode, vitest: process.env["VITEST"] === "true" })),
   preview: { host: LOCAL_SERVER.HOST, port: LOCAL_SERVER.PORT },
   resolve: { tsconfigPaths: true },

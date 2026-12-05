@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises"
 
 import type { Locator, Page } from "@playwright/test"
 
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { ROUTES } from "../../src/routes"
@@ -45,7 +46,7 @@ const REMOVED_SCREENS = [
 
 const REMOVED_LABELS = /analytics|pricing models|payments|landing page|roles/iu
 
-const CLIENT_SCRIPT = /\/assets\/[\w.-]+\.js$/u
+const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 
 const SCRIPT_LATENCY_MS = 400
 

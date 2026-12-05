@@ -66,10 +66,10 @@ const renderFailure = (failure: "root" | "loader" | "render") => {
 const DESTINATION = "/blog"
 
 const MISSING_CHUNK = new TypeError(
-  "Failed to fetch dynamically imported module: http://localhost:3000/assets/_site._marketing.blog-BLaFCBnh.js",
+  "Failed to fetch dynamically imported module: http://localhost:3000/_build/_site._marketing.blog-BLaFCBnh.js",
 )
 
-const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost:3000/assets/video-player-CQyycmlF.css")
+const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost:3000/_build/video-player-CQyycmlF.css")
 
 const RELOAD = { href: DESTINATION, ignoreBlocker: true, reloadDocument: true, replace: true }
 

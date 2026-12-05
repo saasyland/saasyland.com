@@ -120,6 +120,30 @@ export const CORE_FLOWS = [
     ],
   },
   {
+    feature: FLOW_FEATURE.CONTENT,
+    id: "missing-build-file",
+    outcome:
+      "A page whose entry script or stylesheet the browser holds as missing, as after asking for it while a deploy was spreading, fetches the file again, loads once more and works, and never loads again for a file that stays missing",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "missing-files.spec.ts",
+        title:
+          "a browser that holds a file of the page as missing, as one that asked for it while a deploy was spreading › fetches the entry script again past its cache, loads the page once more and runs it",
+      },
+      {
+        spec: "missing-files.spec.ts",
+        title:
+          "a browser that holds a file of the page as missing, as one that asked for it while a deploy was spreading › fetches the page's stylesheet again past its cache, loads the page once more and styles it",
+      },
+      {
+        spec: "missing-files.spec.ts",
+        title:
+          "a browser that holds a file of the page as missing, as one that asked for it while a deploy was spreading › leaves the page as it is, without loading it again, when the entry script stays missing",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.I18N,
     id: "locale-routing",
     outcome: "A short or prefixed locale address opens the page in that language with its lang attribute and hreflang alternates",

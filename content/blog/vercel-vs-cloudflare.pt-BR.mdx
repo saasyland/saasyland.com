@@ -467,7 +467,7 @@ Dois detalhes importam na prática. Na Cloudflare, uma resposta servida pelo Wor
 
 ### Arquivos estáticos
 
-É nos arquivos estáticos que o modelo da Cloudflare é mais simples: eles são gratuitos, ilimitados, “sempre servidos a partir do local mais próximo da requisição” e nunca executam o seu código, e `run_worker_first` decide quais caminhos chegam ao Worker. O saasyland.com executa o Worker em todas as páginas e deixa `/assets/*` e `/fonts/*` de fora dele. Os arquivos estáticos também são rápidos na Vercel; a diferença ali é o medidor, porque cada arquivo é uma requisição de CDN.
+É nos arquivos estáticos que o modelo da Cloudflare é mais simples: eles são gratuitos, ilimitados, “sempre servidos a partir do local mais próximo da requisição” e nunca executam o seu código, e `run_worker_first` decide quais caminhos chegam ao Worker. O saasyland.com executa o Worker em todas as páginas e deixa `/_build/*` e `/fonts/*` de fora dele. Os arquivos estáticos também são rápidos na Vercel; a diferença ali é o medidor, porque cada arquivo é uma requisição de CDN.
 
 Duas medições do site mostram quanto valem os primeiros kilobytes. Anunciar as fontes em `103 Early Hints` levou o First Contentful Paint de 168–208 ms para 144–164 ms. E `robots.txt` e `llms.txt` não passam pelo Worker porque o Lighthouse os busca com um timeout de dois segundos, e uma resposta lenta do Worker já reprovou o site nas auditorias de SEO e de prontidão para agentes.
 

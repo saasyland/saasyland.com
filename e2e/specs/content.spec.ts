@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import englishChangelogLinks from "../../messages/en-US/components.custom.changelog-links.json" with { type: "json" }
 import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
 import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "json" }
+import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, latestDays, originOf, readChangelog } from "../../src/lib/changelog"
@@ -16,11 +17,11 @@ const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(
 
 const INSTALLATION_TITLE = titleOf("content/docs/getting-started/installation.en-US.mdx")
 const DOCS_TITLE = titleOf("content/docs/index.en-US.mdx")
-const ENGLISH_MDX_CHUNK = /\/assets\/[\w.-]+\.en-US-[\w-]+\.js$/u
-const ENGLISH_DOCS_INDEX_CHUNK = /\/assets\/docs-index-en-US-[\w-]+\.js$/u
-const SEARCH_INDEX = /^\/assets\/search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
+const ENGLISH_MDX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.en-US-[\w-]+\.js$`, "u")
+const ENGLISH_DOCS_INDEX_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}docs-index-en-US-[\w-]+\.js$`, "u")
+const SEARCH_INDEX = new RegExp(String.raw`^${BUILD_FILES_PATH_PREFIX}search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$`, "u")
 const SEARCH_OPEN_TIMEOUT_MS = 2000
-const STATIC_FILE = /^\/(?:assets|fonts|images)\//u
+const STATIC_FILE = new RegExp(`^(?:${BUILD_FILES_PATH_PREFIX}|/fonts/|/images/)`, "u")
 const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
 const INSTALLATION_CHUNK = "/installation.en-US-"

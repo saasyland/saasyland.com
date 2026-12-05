@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from "react"
 
-import { Outlet, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
+import { Outlet, ScriptOnce, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
 import { ThemeScript } from "@wrksz/themes/script"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
@@ -16,6 +16,7 @@ import { getLocaleDirection } from "~/src/modules/_core/constants/locale"
 import { THEME } from "~/src/presentation/theme"
 
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
+import { missingFileRecoveryScript } from "~/src/lib/missing-file-recovery"
 import { documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
@@ -58,6 +59,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
     >
       <head>
         <meta charSet="utf-8" />
+        <ScriptOnce>{import.meta.env.SSR ? missingFileRecoveryScript() : ""}</ScriptOnce>
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
         <DocumentHead />
         {I18N.SUPPORTED_LOCALES.filter((supported) => supported !== locale).map((alternate) => (

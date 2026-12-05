@@ -20,6 +20,7 @@ import { cn } from "~/src/lib/cn"
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
 import {
   ORGANIZATION_ID,
+  SCHEMA_APPLICATION_CATEGORY,
   SCHEMA_AVAILABILITY,
   SCHEMA_CONTEXT,
   SCHEMA_ITEM_CONDITION,
@@ -296,9 +297,26 @@ export const TierStructuredData = (): JSX.Element => {
     sku: tier,
   }))
 
+  const application = {
+    "@id": `${home}#application`,
+    "@type": "SoftwareApplication",
+    applicationCategory: SCHEMA_APPLICATION_CATEGORY.DEVELOPER,
+    image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
+    name: APP_NAME,
+    offers: LICENSE_TIERS.map((tier) => ({
+      "@type": "Offer",
+      name: t(`tiers.${tier}.name`),
+      price: TIER_PRICES[tier],
+      priceCurrency: CURRENCY_FORMAT.currency,
+      url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+    })),
+    publisher: { "@id": ORGANIZATION_ID },
+    url: home,
+  }
+
   return (
     <script
-      dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products] })}
+      dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] })}
       type="application/ld+json"
     />
   )

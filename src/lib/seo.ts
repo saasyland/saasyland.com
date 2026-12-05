@@ -342,6 +342,10 @@ export const SCHEMA_AVAILABILITY = {
   IN_STOCK: `${SCHEMA_CONTEXT}/InStock`,
 } as const
 
+export const SCHEMA_APPLICATION_CATEGORY = {
+  DEVELOPER: "DeveloperApplication",
+} as const
+
 export const SCHEMA_ITEM_CONDITION = {
   NEW: `${SCHEMA_CONTEXT}/NewCondition`,
 } as const

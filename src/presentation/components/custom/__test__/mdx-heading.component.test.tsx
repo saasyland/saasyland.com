@@ -1,0 +1,65 @@
+import { act, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { IntlProvider } from "use-intl"
+import { afterEach, expect, it, vi } from "vite-plus/test"
+
+import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+
+import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
+
+import fumadocsMessages from "~/messages/en-US/fumadocs.json"
+
+const CONFIRMATION_MS = 1500
+
+const { h2: Heading2, h3: Heading3 } = MDX_HEADINGS
+
+const renderHeadings = () =>
+  render(
+    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <Heading2 id="install">Install the kit</Heading2>
+      <Heading3>Without an anchor</Heading3>
+    </IntlProvider>,
+  )
+
+afterEach(() => {
+  vi.useRealTimers()
+  Reflect.deleteProperty(navigator, "clipboard")
+})
+
+it.each(Object.entries(MDX_HEADINGS))("renders %s as that heading level", (level, Heading) => {
+  render(
+    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+      <Heading id="section">Section</Heading>
+    </IntlProvider>,
+  )
+
+  expect(screen.getByRole("heading", { name: "Section" }).tagName).toBe(level.toUpperCase())
+})
+
+it("names a heading and fills its text with the heading alone, its link copy button beside the words but outside them", () => {
+  renderHeadings()
+  const heading = screen.getByRole("heading", { level: 2, name: "Install the kit" })
+
+  expect(heading).toHaveTextContent(/^Install the kit$/u)
+  expect(heading).toHaveAttribute("id", "install")
+  expect(screen.getByRole("link", { name: "Install the kit" })).toHaveAttribute("href", "#install")
+  expect(screen.getByRole("button", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
+  expect(screen.getByRole("heading", { level: 3, name: "Without an anchor" })).not.toContainElement(screen.queryByRole("button"))
+})
+
+it("copies the address of the heading and says so until the confirmation ends", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+  renderHeadings()
+
+  await userEvent.click(screen.getByRole("button", { name: fumadocsMessages.copy.link }))
+
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(`${globalThis.location.origin}${globalThis.location.pathname}#install`)
+  expect(await screen.findByRole("button", { name: fumadocsMessages.copy.linkCopied })).toBeInTheDocument()
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Install the kit$/u)
+  act(() => {
+    vi.advanceTimersByTime(CONFIRMATION_MS)
+  })
+  expect(screen.getByRole("button", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
+})

@@ -18,6 +18,12 @@ import {
 } from "~/src/platform/testing/lib/polar"
 import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
 import {
+  POLAR_DISPUTES_API,
+  POLAR_DISPUTE_ENDPOINTS,
+  resetPolarDisputes,
+  seedPolarDispute,
+} from "~/src/platform/testing/mocks/polar-disputes"
+import {
   type Endpoint,
   MAX_PAGE_SIZE,
   type Reply,
@@ -35,7 +41,6 @@ import { polarCore } from "~/src/integrations/polar/polar.config"
 import {
   POLAR_CHECKOUT_ID_PLACEHOLDER,
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
-  POLAR_DISPUTE_NEWEST_FIRST,
   POLAR_DISPUTE_STATUS,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_MINIMUM_PRICE_AMOUNT,
@@ -65,7 +70,7 @@ export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   ...POLAR_DISCOUNTS_API,
-  DISPUTES: "/v1/disputes/",
+  ...POLAR_DISPUTES_API,
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
@@ -85,7 +90,6 @@ const licenseKeys = new Map<string, models.LicenseKeyWithActivations>()
 const activationConditions = new Map<string, models.LicenseKeyActivate["conditions"]>()
 const customers = new Map<string, models.CustomerIndividual>()
 const licenseKeyGrants = new Map<string, models.BenefitGrantLicenseKeysWebhook>()
-const disputes = new Map<string, models.Dispute>()
 const unreachableLicenseKeys = new Set<string>()
 const grantedScopes = new Set<PolarScope>()
 
@@ -110,7 +114,7 @@ const resetPolar = (): void => {
   activationConditions.clear()
   customers.clear()
   licenseKeyGrants.clear()
-  disputes.clear()
+  resetPolarDisputes()
   unreachableLicenseKeys.clear()
   for (const scope of Object.values(POLAR_SCOPE)) {
     grantedScopes.add(scope)
@@ -279,7 +283,7 @@ export const createPolarDispute = (orderId: string, status: models.DisputeStatus
     tax_amount: order.tax_amount,
     ...fields,
   } satisfies models.Dispute
-  disputes.set(dispute.id, dispute)
+  seedPolarDispute(dispute)
   return dispute
 }
 
@@ -433,13 +437,6 @@ const productUpdateSchema = zod.strictObject({
   name: productNameSchema.nullable().optional(),
   visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
 } satisfies RequestSchema<models.ProductUpdate>)
-
-const disputesQuerySchema = zod.strictObject({
-  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
-  order_id: zod.string().min(1),
-  page: zod.coerce.number().int().min(1),
-  sorting: zod.literal(POLAR_DISPUTE_NEWEST_FIRST),
-})
 
 const customerSessionCreateSchema = zod.strictObject({
   external_customer_id: zod.string().min(1),
@@ -689,21 +686,6 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
   return productReply(HTTP_STATUS.OK, updated)
 }
 
-const listDisputes = (request: Request) => {
-  const query = disputesQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid("query", zod.prettifyError(query.error))
-  }
-  const { limit, order_id: orderId, page } = query.data
-  const items = [...disputes.values()]
-    .filter((dispute) => dispute.order_id === orderId)
-    .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
-  return respond(HTTP_STATUS.OK, {
-    items: items.slice((page - 1) * limit, page * limit),
-    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-  } satisfies models.ListResourceDispute)
-}
-
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
 const readInvoice = (_request: Request, match: URLPatternResult): Response => {
@@ -751,7 +733,6 @@ const ENDPOINTS: readonly Endpoint[] = [
     respond: deactivateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.DISPUTES }), respond: listDisputes, scope: POLAR_SCOPE.DISPUTES },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }), respond: readLicenseKey, scope: POLAR_SCOPE.LICENSE_KEYS },
   {
     method: "PATCH",
@@ -765,6 +746,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   ...POLAR_DISCOUNT_ENDPOINTS,
+  ...POLAR_DISPUTE_ENDPOINTS,
 ]
 
 const isCutOff = (request: Request): boolean => {

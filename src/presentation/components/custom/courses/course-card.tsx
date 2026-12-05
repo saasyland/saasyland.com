@@ -13,11 +13,14 @@ import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/pr
 
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight"
 
 type CatalogueCourse = Course["catalogueCourse"]
 
-const CARD_CLASSNAME =
-  "group relative isolate flex overflow-hidden rounded-lg border border-border bg-card transition-[border-color,translate,box-shadow] duration-300 ease-exp hover:border-ring/40 hover:shadow-[0_24px_48px_-24px_oklch(0_0_0/0.7)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5"
+const CARD_CLASSNAME = "group rounded-lg bg-card"
+
+const CARD_LINK_CLASSNAME =
+  "flex h-full overflow-hidden rounded-lg border border-border transition-colors duration-300 ease-exp group-hover:border-ring/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
 const COVER_CLASSNAME = "size-full transition-transform duration-700 ease-exp motion-safe:group-hover:scale-103"
 
@@ -70,41 +73,45 @@ const ViewCourse = (): JSX.Element => {
 }
 
 export const FeaturedCourseCard = ({ course }: { readonly course: CatalogueCourse }): JSX.Element => (
-  <Link className={cn(CARD_CLASSNAME, "flex-col lg:grid lg:grid-cols-[1.4fr_1fr]")} params={{ course: course.slug }} to="/courses/$course">
-    <div className="relative overflow-hidden">
-      <CourseCover className={COVER_CLASSNAME} course={course} isDecorative isPriority sizes={FEATURED_SIZES} />
-      <span
-        aria-hidden
-        className="absolute inset-0 bg-linear-to-t from-card/70 via-transparent to-transparent lg:bg-linear-to-r lg:from-transparent lg:to-card"
-      />
-    </div>
-    <div className="flex flex-col p-7 md:p-10">
-      <CourseBadges course={course} />
-      <h2 className="mt-6 text-headline-peak text-balance text-foreground">{course.title}</h2>
-      <p className="mt-4 max-w-[52ch] text-body text-pretty text-muted-foreground">{course.summary}</p>
-      <CourseFacts className="mt-6" course={course} />
-      <CourseProgress course={course} />
-      <div className="mt-auto pt-8">
-        <ViewCourse />
+  <HighlightItem className={cn(CARD_CLASSNAME, "md:col-span-2")} contentClassName="h-full" id={course.id}>
+    <Link
+      className={cn(CARD_LINK_CLASSNAME, "flex-col lg:grid lg:grid-cols-[1.4fr_1fr]")}
+      params={{ course: course.slug }}
+      to="/courses/$course"
+    >
+      <div className="relative overflow-hidden [mask-image:linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:[mask-image:linear-gradient(to_right,black_50%,transparent)]">
+        <CourseCover className={COVER_CLASSNAME} course={course} isDecorative isPriority sizes={FEATURED_SIZES} />
       </div>
-    </div>
-  </Link>
+      <div className="flex flex-col p-7 md:p-10">
+        <CourseBadges course={course} />
+        <h2 className="mt-6 text-headline-peak text-balance text-foreground">{course.title}</h2>
+        <p className="mt-4 max-w-[52ch] text-body text-pretty text-muted-foreground">{course.summary}</p>
+        <CourseFacts className="mt-6" course={course} />
+        <CourseProgress course={course} />
+        <div className="mt-auto pt-8">
+          <ViewCourse />
+        </div>
+      </div>
+    </Link>
+  </HighlightItem>
 )
 
 export const CourseCard = ({ course }: { readonly course: CatalogueCourse }): JSX.Element => (
-  <Link className={cn(CARD_CLASSNAME, "h-full flex-col")} params={{ course: course.slug }} to="/courses/$course">
-    <div className="relative overflow-hidden border-b border-border">
-      <CourseCover className={COVER_CLASSNAME} course={course} isDecorative sizes={CARD_SIZES} />
-      <CourseBadges className="absolute bottom-4 left-4 gap-1 rounded-lg bg-background/85 p-1 backdrop-blur-sm" course={course} />
-    </div>
-    <div className="flex flex-1 flex-col p-6 md:p-8">
-      <h2 className="text-headline-support text-balance text-foreground">{course.title}</h2>
-      <p className="mt-3 line-clamp-3 max-w-[60ch] text-body text-pretty text-muted-foreground">{course.summary}</p>
-      <CourseFacts className="mt-6" course={course} />
-      <CourseProgress course={course} />
-      <div className="mt-auto pt-6">
-        <ViewCourse />
+  <HighlightItem className={CARD_CLASSNAME} contentClassName="h-full" id={course.id}>
+    <Link className={cn(CARD_LINK_CLASSNAME, "flex-col")} params={{ course: course.slug }} to="/courses/$course">
+      <div className="relative overflow-hidden border-b border-border">
+        <CourseCover className={COVER_CLASSNAME} course={course} isDecorative sizes={CARD_SIZES} />
+        <CourseBadges className="absolute bottom-4 left-4 gap-1 rounded-lg bg-background/85 p-1 backdrop-blur-sm" course={course} />
       </div>
-    </div>
-  </Link>
+      <div className="flex flex-1 flex-col p-6 md:p-8">
+        <h2 className="text-headline-support text-balance text-foreground">{course.title}</h2>
+        <p className="mt-3 line-clamp-3 max-w-[60ch] text-body text-pretty text-muted-foreground">{course.summary}</p>
+        <CourseFacts className="mt-6" course={course} />
+        <CourseProgress course={course} />
+        <div className="mt-auto pt-6">
+          <ViewCourse />
+        </div>
+      </div>
+    </Link>
+  </HighlightItem>
 )

@@ -108,6 +108,8 @@ const afterTwoFrames = async (page: Page): Promise<void> => {
   )
 }
 
+const glowOf = (item: Locator): Locator => item.locator(":scope > [aria-hidden]")
+
 test.describe("landing page", () => {
   test("renders hero, navigation, and primary CTA", async ({ landingPage }) => {
     await landingPage.goto()
@@ -177,6 +179,40 @@ test.describe("landing page", () => {
     await tile.getByRole("link", { name: new RegExp(`^${freeLesson.title["en-US"]}`, "u") }).click()
     await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}/${freeLesson.slug}`)
     await expect(page.getByRole("heading", { level: 1, name: freeLesson.title["en-US"] })).toBeVisible()
+  })
+
+  test("the course showcase lights its tile and an open lesson under the pointer or the keyboard, and never a lesson being recorded", async ({
+    landingPage,
+    page,
+  }) => {
+    await landingPage.goto()
+    const showcase = landingPage.courseShowcase()
+    await showcase.scrollIntoViewIfNeeded()
+    const title = showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })
+    const tile = showcase.getByRole("listitem").filter({ has: title })
+    const free = tile.getByRole("listitem").filter({ hasText: freeLesson.title["en-US"] })
+    const recording = tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })
+    const freeLink = free.getByRole("link")
+
+    await free.hover()
+    await expect(glowOf(tile)).toHaveCSS("opacity", "1")
+    await expect(glowOf(free)).toHaveCSS("opacity", "1")
+    await recording.hover()
+    await expect(glowOf(free)).toHaveCount(0)
+    await expect(glowOf(recording)).toHaveCount(0)
+    await expect(glowOf(tile)).toHaveCSS("opacity", "1")
+    await page.mouse.move(0, 0)
+    await expect(glowOf(tile)).toHaveCount(0)
+
+    await freeLink.focus()
+    await page.keyboard.press("Shift+Tab")
+    await expect(title).toBeFocused()
+    await expect(glowOf(tile)).toHaveCSS("opacity", "1")
+    await expect(glowOf(free)).toHaveCount(0)
+    await page.keyboard.press("Tab")
+    await expect(freeLink).toBeFocused()
+    await expect(glowOf(free)).toHaveCSS("opacity", "1")
+    await expect(glowOf(tile)).toHaveCSS("opacity", "1")
   })
 
   test("each lesson in the course showcase centres its badge's label on one line with its length, the same gap below its title", async ({

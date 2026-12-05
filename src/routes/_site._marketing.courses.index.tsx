@@ -4,6 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { MotionProvider } from "~/src/providers/motion-provider"
+
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -20,6 +22,7 @@ import { ROBOTS, buildPageHead } from "~/src/lib/seo"
 import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
 
 import { ROUTES } from "~/src/routes"
 
@@ -74,20 +77,17 @@ const CoursesPage = (): JSX.Element => {
         )}
 
         {featured !== undefined && (
-          <div className="mt-14 md:mt-20">
+          <>
             <script dangerouslySetInnerHTML={catalogueStructuredDataHtml({ courses: data.courses, locale })} type="application/ld+json" />
-            <FeaturedCourseCard course={featured} />
-          </div>
-        )}
-
-        {others.length > 0 && (
-          <ul className="mt-6 grid gap-6 md:grid-cols-2">
-            {others.map((course) => (
-              <li key={course.id}>
-                <CourseCard course={course} />
-              </li>
-            ))}
-          </ul>
+            <MotionProvider>
+              <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">
+                <FeaturedCourseCard course={featured} />
+                {others.map((course) => (
+                  <CourseCard course={course} key={course.id} />
+                ))}
+              </HighlightGroup>
+            </MotionProvider>
+          </>
         )}
 
         {offersComplete && <CompleteBand signedIn={data.viewer.signedIn} />}

@@ -42,6 +42,30 @@ test.describe("courses", () => {
     await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
   })
 
+  test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({ appPage, page }) => {
+    await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const link = page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })
+    const card = page.getByRole("listitem").filter({ has: link })
+    const glow = card.locator(":scope > [aria-hidden]")
+
+    await card.hover()
+    await expect(glow).toHaveCSS("opacity", "1")
+    const radius = await card.evaluate((item) => getComputedStyle(item).borderTopLeftRadius)
+    await expect(glow).toHaveCSS("border-top-left-radius", radius)
+    await page.getByRole("heading", { level: 1 }).hover()
+    await expect(glow).toHaveCount(0)
+
+    await link.focus()
+    await page.keyboard.press("Shift+Tab")
+    await expect(glow).toHaveCount(0)
+    await page.keyboard.press("Tab")
+    await expect(link).toBeFocused()
+    await expect(glow).toHaveCSS("opacity", "1")
+    await page.keyboard.press("Shift+Tab")
+    await expect(glow).toHaveCount(0)
+  })
+
   test("a visitor is invited to create a free account on an account lesson, and one who has an account signs in and comes back to watch it", async ({
     appPage,
     authPage,

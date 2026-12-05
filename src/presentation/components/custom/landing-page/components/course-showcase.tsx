@@ -26,6 +26,7 @@ import { CourseCover } from "~/src/presentation/components/custom/courses/course
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
 import { LessonMeta } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { LessonNumber } from "~/src/presentation/components/custom/courses/lesson-number"
+import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { ROUTES } from "~/src/routes"
@@ -53,7 +54,9 @@ const COURSE_GRID =
   "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
-  "group/tile row-span-3 grid min-w-0 snap-start grid-rows-subgrid gap-y-0 rounded-lg border border-border bg-background p-4 md:p-6 md:first:col-span-2"
+  "group/tile row-span-3 grid min-w-0 snap-start grid-rows-subgrid rounded-lg border border-border bg-background md:first:col-span-2"
+
+const COURSE_TILE_CONTENT = "row-span-3 grid grid-rows-subgrid gap-y-0 p-4 md:p-6"
 
 const COURSE_THUMBNAIL = "aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-border md:w-28"
 
@@ -62,7 +65,9 @@ const THUMBNAIL_SIZES = "7rem"
 const COURSE_LESSONS =
   "mt-4 border-t border-border pt-2 md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8"
 
-const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md py-2 text-body-sm"
+const COURSE_LESSON_ITEM = "-mx-2 rounded-md"
+
+const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md px-2 py-2 text-body-sm"
 
 const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4"
 
@@ -194,7 +199,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
   const more = course.lessonCount - course.lessons.length
 
   return (
-    <li className={COURSE_TILE}>
+    <HighlightItem className={COURSE_TILE} contentClassName={COURSE_TILE_CONTENT} id={course.id}>
       <div className={COURSE_HEADER}>
         <div className={cn(COURSE_THUMBNAIL, COURSE_COVER)}>
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
@@ -219,9 +224,14 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           }}
         />
       </div>
-      <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
+      <HighlightGroup
+        className={COURSE_LESSONS}
+        element="ol"
+        name={`showcase-lessons-highlight-${course.id}`}
+        style={lessonRows(course.lessons.length)}
+      >
         {course.lessons.map((lesson) => (
-          <li key={lesson.slug}>
+          <HighlightItem className={COURSE_LESSON_ITEM} id={lesson.slug} isDisabled={lesson.recording} key={lesson.slug}>
             {lesson.recording && (
               <div className={COURSE_LESSON}>
                 <LessonState lesson={lesson} lessons={course.lessons} />
@@ -229,16 +239,16 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
             )}
             {!lesson.recording && (
               <Link
-                className={cn(LINK_CLASSNAME, COURSE_LESSON, "-mx-2 px-2 hover:bg-muted/40")}
+                className={cn(LINK_CLASSNAME, COURSE_LESSON)}
                 params={{ course: course.slug, lesson: lesson.slug }}
                 to="/courses/$course/$lesson"
               >
                 <LessonState lesson={lesson} lessons={course.lessons} />
               </Link>
             )}
-          </li>
+          </HighlightItem>
         ))}
-      </ol>
+      </HighlightGroup>
       {more > 0 && (
         <Link
           className={cn(LINK_CLASSNAME, COURSE_MORE, "text-muted-foreground hover:text-foreground")}
@@ -248,12 +258,12 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           {t("more", { count: more })}
         </Link>
       )}
-    </li>
+    </HighlightItem>
   )
 }
 
 const ShowcaseCoursePending = (): JSX.Element => (
-  <div className={COURSE_TILE}>
+  <div className={cn(COURSE_TILE, COURSE_TILE_CONTENT)}>
     <div className={COURSE_HEADER}>
       <Skeleton className={cn(COURSE_THUMBNAIL, COURSE_COVER)} />
       <Skeleton className={cn(COURSE_KICKER, "h-lh w-32 scale-y-70")} />
@@ -265,7 +275,7 @@ const ShowcaseCoursePending = (): JSX.Element => (
     </div>
     <div className={COURSE_LESSONS} style={lessonRows(COURSE_SHOWCASE.LESSONS)}>
       {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
-        <div className={COURSE_LESSON} key={lesson}>
+        <div className={cn(COURSE_LESSON_ITEM, COURSE_LESSON)} key={lesson}>
           <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
           <Skeleton className="h-lh w-4 scale-y-70" />
           <div className="flex min-w-0 flex-col">
@@ -299,11 +309,11 @@ const ShowcaseCourses = ({ courses }: { readonly courses: Course["showcase"] }):
   }
 
   return (
-    <ul className={COURSE_GRID}>
+    <HighlightGroup className={COURSE_GRID} element="ul" name="showcase-highlight">
       {courses.map((course) => (
         <ShowcaseCourse course={course} key={course.id} />
       ))}
-    </ul>
+    </HighlightGroup>
   )
 }
 

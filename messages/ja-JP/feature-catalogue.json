@@ -38,6 +38,7 @@
         "orders": "注文と顧客。",
         "commandPalette": "コマンドパレット。",
         "products": "Polarの製品。",
+        "refunds": "Polarでの返金。",
         "roles": "管理者と編集者のロール。",
         "auditLog": "監査ログ。",
         "live": "リアルタイムの管理画面。"
@@ -60,6 +61,7 @@
         "blog": "MDXブログ。",
         "courses": "動画コース。",
         "courseEditor": "コースエディター。",
+        "blogEditor": "ブログエディター。",
         "newsletter": "ニュースレター。"
       }
     },

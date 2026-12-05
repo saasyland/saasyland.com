@@ -31,7 +31,7 @@
     "orders": "Pesquise os pedidos, abra cada um e veja o que cada cliente comprou.",
     "commandPalette": "Vá pelo teclado a qualquer página ou ação do painel administrativo.",
     "products": "Crie, edite, arquive e restaure produtos na Polar pelo painel administrativo.",
-    "refunds": "Reembolse um pedido inteiro ou em parte no Polar pela página dele, com um motivo e uma nota.",
+    "refunds": "Reembolse um pedido inteiro ou em parte na Polar pela página dele, com um motivo e uma nota.",
     "roles": "Cada membro da equipe vê só as páginas, os itens de menu e os dados que a função dele permite abrir.",
     "auditLog": "Bloqueios, alterações de função, acessos como usuário e exclusões de conta, com quem fez cada um e quando.",
     "live": "Com --with realtime: veja quem está com o painel aberto, acompanhe cadastros e pedidos à medida que acontecem e envie uma mensagem para todas as sessões abertas.",

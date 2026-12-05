@@ -38,6 +38,7 @@
         "orders": "Bestellungen und Kunden.",
         "commandPalette": "Befehlspalette.",
         "products": "Produkte in Polar.",
+        "refunds": "Erstattungen in Polar.",
         "roles": "Rollen für Verwaltung und Redaktion.",
         "auditLog": "Audit-Log.",
         "live": "Adminbereich in Echtzeit."
@@ -60,6 +61,7 @@
         "blog": "MDX-Blog.",
         "courses": "Videokurse.",
         "courseEditor": "Kurseditor.",
+        "blogEditor": "Blogeditor.",
         "newsletter": "Newsletter."
       }
     },

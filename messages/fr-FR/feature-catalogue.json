@@ -38,6 +38,7 @@
         "orders": "Commandes et clients.",
         "commandPalette": "Palette de commandes.",
         "products": "Produits dans Polar.",
+        "refunds": "Remboursements dans Polar.",
         "roles": "Rôles d’administrateur et d’éditeur.",
         "auditLog": "Journal d’audit.",
         "live": "Console en temps réel."
@@ -60,6 +61,7 @@
         "blog": "Blog en MDX.",
         "courses": "Cours vidéo.",
         "courseEditor": "Éditeur de cours.",
+        "blogEditor": "Éditeur du blog.",
         "newsletter": "Newsletter."
       }
     },

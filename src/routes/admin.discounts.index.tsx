@@ -4,6 +4,8 @@ import { noop } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -43,7 +45,10 @@ const DiscountsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.discounts"
 
+const PERMISSION: Permission = { product: ["read"] }
+
 export const Route = createFileRoute("/admin/discounts/")({
+  beforeLoad: requirePermission(PERMISSION),
   component: DiscountsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -56,5 +61,5 @@ export const Route = createFileRoute("/admin/discounts/")({
   },
   head: pageHead(ROUTES.ADMIN.DISCOUNTS),
   pendingComponent: AdminDiscountsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })

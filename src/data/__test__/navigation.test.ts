@@ -49,7 +49,7 @@ const LABELS = [
 
 const ROUTE_PATHS = new Set(Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath))
 
-const isDocsPage = (to: string): boolean => to.startsWith(`${ROUTES.DOCS.INDEX}/`) && existsSync(`content${to}.${I18N.DEFAULT_LOCALE}.mdx`)
+const isDocsPage = (to: string): boolean => existsSync(`content${to}.${I18N.DEFAULT_LOCALE}.mdx`)
 
 const destination = ({ hash = "", to }: SiteEntry): string => `${to}#${hash}`
 

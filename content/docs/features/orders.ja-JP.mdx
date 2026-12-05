@@ -29,6 +29,10 @@ metaTitle: "注文と顧客：Polar の注文を管理画面で確認"
 
 Polar が応答しない場合、`polar` は `{ read: "unavailable" }`（`POLAR_READ`、`order.constants.ts`）になり、ページはコピーを表示したまま Polar に接続できなかったことを伝えます。コピーにない注文には、ページが見つからない旨を表示します。アカウントカードはプロフィールにリンクし、そこにアカウントのライセンスとすべての注文があります。
 
+### 返金 [#refunds]
+
+Polar に注文があり、返金できる残額があるとき、ヘッダーに **返金** が表示されます。`RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) は、金額（Polar の `refundable_amount` で示される残額が初期値で、税抜き。対応する税額は Polar が加算します）、理由（`src/integrations/polar/polar.constants.ts` の `POLAR_REFUND_REASONS` から選びます）、任意のメモ（`ORDER_REFUND_COMMENT_MAX_LENGTH` 文字以内）を入力させます。`refundOrder`（`use-cases/refund-order.ts`、`order: ["refund"]`）は Polar から注文を読み直し、残額を超える金額は Polar に問い合わせる前に `VALIDATION` で拒否し、`polar.refunds.create` で返金を作成します。これには `refunds:write` スコープが必要です（[Polar の設定](/docs/getting-started/polar-setup)）。そのあとページは注文を読み込み直します。返金が完了すると Polar は `order.refunded` を送ります。コピーには新しい金額が反映され、全額返金されたライセンスの注文ではライセンスが返金済みになります（[ライセンス](/docs/features/licences#webhooks-and-licences)）。
+
 ## 顧客 [#customers]
 
 `payments` 機能は、ユーザー管理に顧客タブ（`USER_TABS` の項目、`/admin/users/customers`）を、アカウントのプロフィールにその注文（`USER_PROFILE_SECTIONS` の項目）を追加します。
@@ -45,10 +49,6 @@ Polar が応答しない場合、`polar` は `{ read: "unavailable" }`（`POLAR_
 ## 以前の注文の金額 [#amounts-of-older-orders]
 
 `recordOrder` は `subtotal_amount`、`net_amount`、`refunded_tax_amount` もコピーし、[アップグレードの価格](/docs/features/licences#upgrades)はそれらを合計します。`20261126155255_lively_black_tarantula.sql` より前にコピーされた注文は、Polar が再び送るまでそれらが空のままで、その間アップグレードの価格はそれらの注文を Polar から読み取ります。`bun run orders:backfill-amounts:<local|preview|production>` は Polar の API からコピーする内容を表示し、`--apply` を付けるとコピーします。[データベース](/docs/tooling/database#amounts-of-older-orders)を参照してください。
-
-## まだ作られていないもの
-
-- 返金は Polar のダッシュボードで行います。注文ページからそこへリンクしています。
 
 ## 関連ページ
 

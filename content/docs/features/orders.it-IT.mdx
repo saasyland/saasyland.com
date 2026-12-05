@@ -30,6 +30,10 @@ La pagina `/admin/orders` (`src/routes/admin.orders.index.tsx`) elenca le copie 
 
 Quando Polar non risponde, `polar` è `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`) e la pagina mantiene la copia e avvisa che Polar non è raggiungibile. Per un ordine che non è nella copia si apre la pagina «non trovato». La card dell’account rimanda al profilo, dove si trovano la licenza e ogni ordine dell’account.
 
+### Rimborsi [#refunds]
+
+Quando Polar ha l’ordine e resta qualcosa da rimborsare, l’intestazione offre **Rimborsa**. `RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) chiede l’importo, che parte da quanto resta, il `refundable_amount` di Polar, tasse escluse, perché Polar aggiunge le tasse che gli corrispondono; il motivo, tra `POLAR_REFUND_REASONS` in `src/integrations/polar/polar.constants.ts`; e una nota facoltativa di al massimo `ORDER_REFUND_COMMENT_MAX_LENGTH` caratteri. `refundOrder` (`use-cases/refund-order.ts`, `order: ["refund"]`) rilegge l’ordine da Polar, rifiuta con `VALIDATION` un importo superiore a quanto resta prima di interpellare Polar e crea il rimborso con `polar.refunds.create`, che richiede lo scope `refunds:write` ([Configurazione di Polar](/docs/getting-started/polar-setup)). Poi la pagina ricarica l’ordine. Polar invia `order.refunded` quando il rimborso è fatto: la copia prende i nuovi importi e un ordine di licenza rimborsato del tutto segna la sua licenza come rimborsata ([Licenze](/docs/features/licences#webhooks-and-licences)).
+
 ## Clienti [#customers]
 
 La funzionalità `payments` aggiunge la scheda Clienti alla gestione utenti (una voce di `USER_TABS`, `/admin/users/customers`) e gli ordini di un account al suo profilo (una voce di `USER_PROFILE_SECTIONS`).
@@ -46,10 +50,6 @@ La funzionalità `payments` aggiunge la scheda Clienti alla gestione utenti (una
 ## Importi degli ordini precedenti [#amounts-of-older-orders]
 
 `recordOrder` copia anche `subtotal_amount`, `net_amount` e `refunded_tax_amount`, che il [prezzo dell’upgrade](/docs/features/licences#upgrades) somma. Gli ordini copiati prima di `20261126155255_lively_black_tarantula.sql` li mantengono vuoti finché Polar non li invia di nuovo, e nel frattempo il prezzo dell’upgrade legge quegli ordini da Polar. `bun run orders:backfill-amounts:<local|preview|production>` mostra cosa copierebbe dall’API di Polar, e lo copia con `--apply`; vedi [Database](/docs/tooling/database#amounts-of-older-orders).
-
-## Non ancora realizzato
-
-- I rimborsi si fanno nella dashboard di Polar, a cui rimanda la pagina dell’ordine.
 
 ## Pagine correlate
 

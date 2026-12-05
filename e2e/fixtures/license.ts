@@ -96,6 +96,10 @@ export const refundOrder = async (request: APIRequestContext, orderId: string, a
   await post(request, await signedWebhookFrom(request, "/__test/polar/refund", params))
 }
 
+export const deliverOrderRefunded = async (request: APIRequestContext, orderId: string): Promise<void> => {
+  await post(request, await signedWebhookFrom(request, "/__test/polar/refunded", { order: orderId }))
+}
+
 export const signRevocation = (request: APIRequestContext, orderId: string): Promise<SignedWebhook> =>
   signedWebhookFrom(request, "/__test/polar/revoke", { order: orderId })
 

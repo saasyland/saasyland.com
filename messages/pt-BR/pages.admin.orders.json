@@ -97,6 +97,31 @@
         "title": "Não foi possível acessar a Polar",
         "description": "O card do pedido mostra a cópia guardada a partir dos webhooks da Polar. Recarregue a página para consultar a Polar de novo."
       }
+    },
+    "refund": {
+      "open": "Reembolsar",
+      "title": "Reembolsar este pedido",
+      "description": "A Polar devolve o valor ao meio de pagamento do comprador, com o imposto correspondente. Ainda é possível reembolsar {refundable}. Quando um pedido de licença é reembolsado por inteiro, a licença fica marcada como reembolsada.",
+      "amount": "Valor",
+      "amountHint": "Sem impostos; a Polar acrescenta o imposto correspondente.",
+      "reason": "Motivo",
+      "reasons": {
+        "customer_request": "A pedido do cliente",
+        "satisfaction_guarantee": "Garantia de satisfação",
+        "duplicate": "Pagamento duplicado",
+        "service_disruption": "Interrupção do serviço",
+        "fraudulent": "Pagamento fraudulento",
+        "other": "Outro"
+      },
+      "comment": "Observação",
+      "commentHint": "Opcional; fica registrada com o reembolso na Polar.",
+      "cancel": "Cancelar",
+      "confirm": "Reembolsar",
+      "success": "A Polar está reembolsando {amount}",
+      "validations": {
+        "amountRange": "Informe um valor maior que zero e de até {max}.",
+        "commentTooLong": "A observação pode ter no máximo {max, number} caracteres."
+      }
     }
   }
 }

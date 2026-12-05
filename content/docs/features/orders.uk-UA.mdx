@@ -28,6 +28,10 @@ description: "Список і сторінка замовлень в адмін�
 
 Коли Polar не відповідає, `polar` дорівнює `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`), а сторінка зберігає копію й повідомляє, що з Polar не вдалося зв’язатися. Для замовлення, якого немає в копіях, відкривається сторінка «не знайдено». Картка облікового запису веде на профіль, де є ліцензія і кожне замовлення облікового запису.
 
+### Повернення коштів [#refunds]
+
+Коли Polar має замовлення, а з нього ще є що повертати, заголовок пропонує **Повернути кошти**. `RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) запитує суму, що починається із залишку, `refundable_amount` з Polar, без податку, бо Polar додає податок, що на неї припадає; причину з `POLAR_REFUND_REASONS` у `src/integrations/polar/polar.constants.ts`; і необов’язкову нотатку до `ORDER_REFUND_COMMENT_MAX_LENGTH` символів. `refundOrder` (`use-cases/refund-order.ts`, `order: ["refund"]`) знову читає замовлення з Polar, відхиляє з `VALIDATION` суму, більшу за залишок, ще до запиту в Polar, і створює повернення через `polar.refunds.create`, якому потрібна область доступу `refunds:write` ([Налаштування Polar](/docs/getting-started/polar-setup)). Потім сторінка знову завантажує замовлення. Polar надсилає `order.refunded`, коли повернення виконано: копія отримує нові суми, а замовлення ліцензії, за яке повернули всю суму, позначає ліцензію як повернуту ([Ліцензії](/docs/features/licences#webhooks-and-licences)).
+
 ## Клієнти [#customers]
 
 Можливість `payments` додає вкладку «Клієнти» до керування користувачами (запис `USER_TABS`, `/admin/users/customers`) і замовлення облікового запису до його профілю (запис `USER_PROFILE_SECTIONS`).
@@ -44,10 +48,6 @@ description: "Список і сторінка замовлень в адмін�
 ## Суми старіших замовлень [#amounts-of-older-orders]
 
 `recordOrder` також копіює `subtotal_amount`, `net_amount` і `refunded_tax_amount`, які підсумовує [ціна переходу на вищий пакет](/docs/features/licences#upgrades). Замовлення, скопійовані до `20261126155255_lively_black_tarantula.sql`, мають їх порожніми, доки Polar не надішле їх знову, а тим часом ціна переходу на вищий пакет читає ці замовлення з Polar. `bun run orders:backfill-amounts:<local|preview|production>` показує, що було б скопійовано з API Polar, а з `--apply` копіює це; див. [База даних](/docs/tooling/database#amounts-of-older-orders).
-
-## Ще не створено
-
-- Кошти повертають на панелі Polar, на яку посилається сторінка замовлення.
 
 ## Пов’язані сторінки
 

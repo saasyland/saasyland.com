@@ -10,7 +10,10 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+
+import { usePermits } from "~/src/hooks/use-permissions"
 
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
@@ -21,12 +24,17 @@ import { AdminOrderPending } from "~/src/presentation/components/custom/admin/pa
 import { OrderPolar } from "~/src/presentation/components/custom/admin/payments/order-polar"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderAccount, OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
+import { RefundOrderButton } from "~/src/presentation/components/custom/admin/payments/refund-order-dialog"
 
 import { ROUTES } from "~/src/routes"
+
+const REFUND_PERMISSION: Permission = { order: ["refund"] }
 
 const OrderPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail")
   const { orderId } = Route.useParams()
+
+  const permits = usePermits()
 
   const { order, polar, polarUrl } = useSuspenseQuery(getOrderQuery({ orderId })).data
 
@@ -34,10 +42,15 @@ const OrderPage = (): JSX.Element => {
     <div className="flex w-full animate-in flex-col gap-6 pb-6 duration-500 fade-in-50">
       <AdminPageHeader
         actions={
-          <AnchorButton className="h-9 gap-2" href={polarUrl} rel="noreferrer" size="sm" target="_blank" variant="outline">
-            <ExternalLink aria-hidden className="size-4" />
-            {t("openInPolar")}
-          </AnchorButton>
+          <>
+            {permits(REFUND_PERMISSION) && polar.read === POLAR_READ.AVAILABLE && polar.refundable.amount > 0 && (
+              <RefundOrderButton orderId={order.id} refundable={polar.refundable} />
+            )}
+            <AnchorButton className="h-9 gap-2" href={polarUrl} rel="noreferrer" size="sm" target="_blank" variant="outline">
+              <ExternalLink aria-hidden className="size-4" />
+              {t("openInPolar")}
+            </AnchorButton>
+          </>
         }
         back={{ label: t("back"), to: ROUTES.ADMIN.ORDERS }}
         title={order.description}

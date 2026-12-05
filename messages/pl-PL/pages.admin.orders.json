@@ -97,6 +97,31 @@
         "title": "Nie udało się połączyć z Polarem",
         "description": "Sekcja zamówienia pokazuje kopię zachowaną z webhooków Polara. Odśwież stronę, aby ponownie pobrać dane z Polara."
       }
+    },
+    "refund": {
+      "open": "Zwróć pieniądze",
+      "title": "Zwrot pieniędzy za zamówienie",
+      "description": "Polar zwraca kwotę na metodę płatności kupującego razem z należnym od niej podatkiem. Do zwrotu zostało jeszcze {refundable}. Gdy za zamówienie licencji zwrócono całą kwotę, licencja zostaje oznaczona jako zwrócona.",
+      "amount": "Kwota",
+      "amountHint": "Bez podatku; Polar doliczy należny od niej podatek.",
+      "reason": "Powód",
+      "reasons": {
+        "customer_request": "Prośba klienta",
+        "satisfaction_guarantee": "Gwarancja satysfakcji",
+        "duplicate": "Podwójna płatność",
+        "service_disruption": "Awaria usługi",
+        "fraudulent": "Oszukańcza płatność",
+        "other": "Inny"
+      },
+      "comment": "Notatka",
+      "commentHint": "Opcjonalna; zostaje przy zwrocie w Polarze.",
+      "cancel": "Anuluj",
+      "confirm": "Zwróć pieniądze",
+      "success": "Polar zwraca {amount}",
+      "validations": {
+        "amountRange": "Podaj kwotę większą od zera i nie większą niż {max}.",
+        "commentTooLong": "Notatka może mieć maksymalnie {max, number} znaków."
+      }
     }
   }
 }

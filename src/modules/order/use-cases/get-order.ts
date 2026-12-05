@@ -39,6 +39,7 @@ const readPolarOrder = async (orderId: string) => {
       invoiceUrl: invoice?.url,
       orderStatus: live.status,
       read: POLAR_READ.AVAILABLE,
+      refundable: money(live.refundable_amount),
     }
   } catch {
     return { read: POLAR_READ.UNAVAILABLE }

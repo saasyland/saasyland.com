@@ -91,6 +91,28 @@ export const POLAR_DISCOUNT_CODE_MAX_LENGTH = 256
 
 export const POLAR_PAGE_SIZE = 100
 
+export const POLAR_REFUND_REASON = {
+  CUSTOMER_REQUEST: "customer_request",
+  DUPLICATE: "duplicate",
+  FRAUDULENT: "fraudulent",
+  OTHER: "other",
+  SATISFACTION_GUARANTEE: "satisfaction_guarantee",
+  SERVICE_DISRUPTION: "service_disruption",
+} as const satisfies Record<string, models.RefundCreate["reason"]>
+
+export const POLAR_REFUND_STATUS = {
+  SUCCEEDED: "succeeded",
+} as const satisfies Record<string, models.RefundStatus>
+
+export const POLAR_REFUND_REASONS = [
+  POLAR_REFUND_REASON.CUSTOMER_REQUEST,
+  POLAR_REFUND_REASON.SATISFACTION_GUARANTEE,
+  POLAR_REFUND_REASON.DUPLICATE,
+  POLAR_REFUND_REASON.SERVICE_DISRUPTION,
+  POLAR_REFUND_REASON.FRAUDULENT,
+  POLAR_REFUND_REASON.OTHER,
+] as const
+
 export const POLAR_SCOPE = {
   CHECKOUTS: "checkouts:write",
   CUSTOMER_SESSIONS: "customer_sessions:write",
@@ -101,6 +123,7 @@ export const POLAR_SCOPE = {
   ORGANIZATIONS: "organizations:read",
   PRODUCTS: "products:read",
   PRODUCTS_WRITE: "products:write",
+  REFUNDS_WRITE: "refunds:write",
   WEBHOOKS: "webhooks:read",
 } as const
 

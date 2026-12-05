@@ -145,8 +145,15 @@ export const PAYMENTS_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-refund-order",
-    outcome: "The admin refunds an order from its page in /admin/orders, and its licence is marked refunded",
-    reason: "Refunds are made in Polar's dashboard; the order page links to it but cannot refund yet.",
-    status: FLOW_STATUS.TO_BUILD,
+    outcome:
+      "The admin refunds all or part of an order in Polar from its page in /admin/orders with a reason and a note, and once Polar reports the full refund the buyer's licence is marked refunded",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-refunds.spec.ts",
+        title:
+          "the admin refunds an order from its page in Polar, and once Polar reports the refund the buyer's licence is marked refunded",
+      },
+    ],
   },
 ] as const satisfies readonly Flow[]

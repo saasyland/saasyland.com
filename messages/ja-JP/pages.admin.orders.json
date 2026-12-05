@@ -97,6 +97,31 @@
         "title": "Polarに接続できませんでした",
         "description": "注文カードにはPolarのWebhookから保存したコピーが表示されています。ページを再読み込みすると、Polarにもう一度問い合わせます。"
       }
+    },
+    "refund": {
+      "open": "返金",
+      "title": "この注文を返金",
+      "description": "Polar が購入者の支払い方法に、対応する税額とともに金額を返金します。返金できる残額は {refundable} です。ライセンスの注文が全額返金されると、そのライセンスは返金済みになります。",
+      "amount": "金額",
+      "amountHint": "税抜き。対応する税額は Polar が加算します。",
+      "reason": "理由",
+      "reasons": {
+        "customer_request": "顧客の依頼",
+        "satisfaction_guarantee": "満足保証",
+        "duplicate": "二重の支払い",
+        "service_disruption": "サービスの障害",
+        "fraudulent": "不正な支払い",
+        "other": "その他"
+      },
+      "comment": "メモ",
+      "commentHint": "任意。Polar の返金記録に残ります。",
+      "cancel": "キャンセル",
+      "confirm": "返金",
+      "success": "Polar が {amount} を返金しています",
+      "validations": {
+        "amountRange": "0より大きく{max}以下の金額を入力してください。",
+        "commentTooLong": "メモは{max, number}文字以内で入力してください。"
+      }
     }
   }
 }

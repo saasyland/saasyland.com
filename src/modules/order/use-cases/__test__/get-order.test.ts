@@ -60,6 +60,7 @@ describe("get-order", () => {
         id: PAID_CORE.id,
         is_invoice_generated: true,
         net_amount: 19_900,
+        refundable_amount: 18_900,
         refunded_amount: 1000,
         refunded_tax_amount: 160,
         subtotal_amount: 24_875,
@@ -112,6 +113,7 @@ describe("get-order", () => {
       invoiceUrl: polarInvoiceUrl(PAID_CORE.id),
       orderStatus: POLAR_ORDER_STATUS.PAID,
       read: POLAR_READ.AVAILABLE,
+      refundable: { amount: 189, currency: "USD" },
     })
   })
 

@@ -158,6 +158,20 @@ export const LICENSE_TEST_WORKER = [
   },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
+    path: "/__test/polar/refunded",
+    respond: async (url, env) => {
+      const refunded = orderSchema.safeParse(Object.fromEntries(url.searchParams))
+      if (!refunded.success) {
+        return invalid("An order ID is required")
+      }
+      const { polarOrderOf } = await import("../../src/platform/testing/mocks/polar")
+      const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
+      const data = polarOrderOf(refunded.data.order)
+      return Response.json(signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }))
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/revoke",
     respond: async (url, env) => {
       const revocation = orderSchema.safeParse(Object.fromEntries(url.searchParams))

@@ -3,6 +3,8 @@
     "license": "Lizenz"
   },
   "footer": {
+    "openSource": "Open Source",
+    "tanstackStart": "Starterkit für TanStack Start",
     "withdrawal": "Vertrag widerrufen"
   }
 }

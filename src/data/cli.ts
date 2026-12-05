@@ -34,6 +34,8 @@ export const CLI_COMMAND = {
 
 export type CliCommand = (typeof CLI_COMMAND)[keyof typeof CLI_COMMAND]
 
+export const CLI_DRY_RUN_FLAG = "--dry-run"
+
 export const SCAFFOLD_DIR = "my-app"
 
 export const SCAFFOLD_TARGET = `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} ${SCAFFOLD_DIR}`

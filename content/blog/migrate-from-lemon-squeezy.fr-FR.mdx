@@ -1,0 +1,206 @@
+---
+title: "Migrer de Lemon Squeezy vers Polar ou Stripe : ce qui est transféré, ce qui casse et une liste de contrôle datée"
+description: "Lemon Squeezy cessera de traiter les paiements le 31 mars 2027. Ce qui passe chez Stripe Managed Payments, Polar ou Stripe Billing, ce qui casse, ce que deviennent les clés de licence et les webhooks, et une liste de contrôle avec les dates."
+metaTitle: "Migrer de Lemon Squeezy vers Polar ou Stripe"
+metaDescription: "Lemon Squeezy arrête les paiements le 31 mars 2027. Ce qui passe chez Stripe ou Polar, ce qui casse, clés de licence, webhooks et liste de contrôle datée."
+excerpt: "Lemon Squeezy a fermé les nouvelles inscriptions le 16 novembre 2026 et cessera de traiter les paiements, renouvellements compris, le 31 mars 2027. Ses abonnements peuvent passer chez Stripe Managed Payments, chez Polar ou sur Stripe Billing, et chaque voie transfère des éléments différents. Voici ce que chacune reprend, ce qui casse dans un logiciel qui vérifie des clés de licence, et une liste de contrôle avec les dates."
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/migrate-from-lemon-squeezy.webp
+imageAlt: "Une grille de contours barrés à gauche, une rangée de carrés qui mène vers la droite, et un cadre cyan contenant huit carrés blancs et un carré cyan."
+tags:
+  - payments
+  - saas
+faq:
+  - question: Quand Lemon Squeezy cessera-t-il de traiter les paiements ?
+    answer: >-
+      Le 31 mars 2027, renouvellements d’abonnement compris. Lemon Squeezy a fermé les inscriptions de
+      nouvelles boutiques le 16 novembre 2026, en annonçant sa fermeture, et dit ne pas pouvoir
+      repousser l’échéance. Tout ce qui est encore hébergé sur Lemon Squeezy, y compris son API de
+      licences et vos fichiers, devient inaccessible après cette date.
+  - question: Vers quel prestataire déplacer ma boutique Lemon Squeezy ?
+    answer: >-
+      Lemon Squeezy recommande Stripe Managed Payments si votre entreprise est établie dans un pays
+      qu’il prend en charge et que vous vendez des produits numériques. Polar est l’autre Merchant of
+      Record doté d’une migration officielle, et il transfère les clés de licence et les fichiers, ce
+      que Managed Payments ne fait pas. Stripe Billing sans Managed Payments convient aussi, mais
+      vous devenez alors le Merchant of Record, et la taxe vous incombe.
+  - question: Mes clients devront-ils saisir de nouveau leur carte bancaire ?
+    answer: >-
+      Pour la plupart, non. Selon Lemon Squeezy, la plupart des abonnements par carte éligibles
+      passent chez Managed Payments sans nouvelles coordonnées bancaires, et selon Polar, la plupart
+      des clients n’ont pas à saisir de nouveau leur carte. Les abonnements PayPal ne peuvent pas
+      être transférés en tant qu’abonnements PayPal : chez Stripe, ces clients s’abonnent donc de
+      nouveau. Chez Polar, les abonnements payés par PayPal, Cash App Pay, Link ou avec une carte
+      émise en Inde sont tout de même transférés, mais le client saisit de nouveau ses informations
+      de paiement.
+  - question: Puis-je conserver mes clés de licence Lemon Squeezy ?
+    answer: >-
+      Oui, chez Polar : sa migration conserve la clé, la date d’expiration, la limite d’activation et
+      les appareils activés de chaque client. Stripe Managed Payments n’a pas de clés de licence :
+      avec Stripe, vous copiez donc les clés, les limites et les activations dans votre propre base
+      de données au moyen de l’API de Lemon Squeezy, et vous les validez vous-même.
+  - question: Combien de temps prend une migration depuis Lemon Squeezy ?
+    answer: >-
+      Lemon Squeezy indique que l’ensemble du processus peut prendre jusqu’à huit semaines et
+      recommande de commencer d’ici la mi-janvier 2027. Les abonnés doivent être prévenus 14 jours
+      avant le transfert de leurs abonnements, la migration des clients peut prendre jusqu’à
+      72 heures, et une importation de données de carte dans Stripe prend généralement dix jours
+      ouvrés.
+  - question: Qu’arrive-t-il aux logiciels qui valident des clés de licence Lemon Squeezy ?
+    answer: >-
+      Ils ne peuvent plus valider les clés après le 31 mars 2027, car l’API de licences devient
+      inaccessible. Publiez avant cette date une mise à jour qui valide les clés auprès de votre
+      nouveau prestataire, avec Lemon Squeezy en solution de repli jusqu’à l’échéance, pour que les
+      copies installées continuent de fonctionner une fois que vos clients ont fait la mise à jour.
+---
+
+<Callout title="À propos de cet article">
+
+Un guide pour quiconque vend sur Lemon Squeezy et doit partir avant que la plateforme cesse de traiter les paiements. Il couvre :
+
+1. Les dates qui comptent, d’après les pages de migration de Lemon Squeezy lui-même.
+2. Les trois destinations possibles pour vos abonnements, et ce que chacune transfère.
+3. Les clés de licence et les webhooks, les deux éléments qui cassent le logiciel plutôt que la facturation.
+4. Une liste de contrôle dans l’ordre, avec les dates.
+
+</Callout>
+
+_Dernière vérification le 5 décembre 2026. Chaque fait provient de la documentation de Lemon Squeezy, de Stripe et de Polar, dont les liens figurent en bas de page. saasyland.com encaisse ses paiements avec Polar, et SaaSy Land génère une facturation Polar ou Stripe : j’ai donc un intérêt dans la destination que vous choisirez ; ce guide s’en tient à ce que chaque prestataire documente, et notre [comparatif de Polar, Stripe et Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explique ce qui les distingue au-delà de la migration. Rien ici ne constitue un conseil juridique ou fiscal._
+
+## En bref
+
+Lemon Squeezy a fermé les inscriptions de nouvelles boutiques le 16 novembre 2026 et cessera de traiter les paiements, renouvellements d’abonnement compris, le 31 mars 2027. Il ne repoussera pas cette échéance. Après cette date, tout ce qui est encore hébergé sur Lemon Squeezy, y compris son API de licences et vos fichiers, devient inaccessible. Il recommande de lancer votre migration d’ici la mi-janvier 2027, et le processus peut prendre jusqu’à huit semaines.
+
+Vos abonnements peuvent partir vers trois destinations :
+
+- **Stripe Managed Payments**, la voie que recommande Lemon Squeezy, au moyen d’un outil de migration qui transfère les produits, les clients et les abonnements par carte. C’est un Merchant of Record, comme Lemon Squeezy, mais uniquement pour les entreprises établies dans les pays qu’il prend en charge, et il ne propose ni clés de licence ni livraison de fichiers.
+- **Polar**, au moyen de sa propre migration depuis Lemon Squeezy, qui transfère les abonnements, les clients, les clés de licence et les fichiers. C’est lui aussi un Merchant of Record.
+- **Stripe Billing sans Managed Payments**, au moyen du formulaire de demande de migration de Lemon Squeezy et de l’importation des données de carte de Stripe. Votre entreprise devient le Merchant of Record : la taxe sur les ventes et la TVA vous incombent donc.
+
+Si vous vendez un logiciel qui vérifie des clés de licence, commencez par les clés, pas par les abonnements : chaque copie installée qui appelle l’API de licences de Lemon Squeezy ne pourra plus valider sa clé à partir du 31 mars 2027.
+
+## Les dates qui comptent
+
+| Date              | Ce qui se passe                                                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 16 novembre 2026  | Lemon Squeezy annonce sa fermeture et ferme les inscriptions de nouvelles boutiques                                                |
+| 2 décembre 2026   | L’outil de migration vers Stripe Managed Payments s’ouvre aux boutiques éligibles                                                  |
+| Mi-janvier 2027   | La date la plus tardive que recommande Lemon Squeezy pour commencer une migration                                                  |
+| 31 mars 2027      | Lemon Squeezy cesse de traiter les transactions, renouvellements compris ; son API de licences et les fichiers sont mis hors ligne |
+| 1er décembre 2027 | Fin des frais promotionnels de Managed Payments pour les boutiques migrées                                                         |
+
+Les revenus des transactions finalisées sont versés intégralement, précise Lemon Squeezy, tant que votre compte est en règle.
+
+## Trois destinations comparées
+
+|                               | Stripe Managed Payments                                                                                       | Polar                                                                                                                                             | Stripe Billing, sans Managed Payments                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Qui vend à votre client       | Stripe, en tant que Merchant of Record                                                                        | Polar, en tant que Merchant of Record                                                                                                             | Vous                                                                                   |
+| Taxe sur les ventes et TVA    | Prises en charge par Stripe                                                                                   | Prises en charge par Polar                                                                                                                        | À vous de vous immatriculer, de les collecter et de les déclarer                       |
+| Qui peut l’utiliser           | Les entreprises d’un pays pris en charge qui vendent des produits numériques                                  | Les vendeurs que Polar accepte                                                                                                                    | Les entreprises que Stripe accepte                                                     |
+| Ce que la migration transfère | Produits, clients et abonnements par carte, avec un rapport des nouveaux identifiants                         | Abonnements, clients, clés de licence et fichiers                                                                                                 | Clients et cartes par l’importation de Stripe ; abonnements par son outil de migration |
+| Clés de licence et fichiers   | Non fournis                                                                                                   | Clés de licence avec limites d’activation, et téléchargement de fichiers                                                                          | Non inclus ; à construire vous-même                                                    |
+| Page de paiement              | Stripe Checkout ou Payment Links, sans domaine personnalisé                                                   | Le paiement de Polar                                                                                                                              | N’importe quel paiement Stripe                                                         |
+| Frais au 5 décembre 2026      | 3,5 % en plus des frais de traitement de Stripe ; 1,5 % pour les boutiques migrées jusqu’au 1er décembre 2027 | De 5 % + 0,50 $ avec la formule gratuite à 3,4 % + 0,30 $ avec la formule à 400 $ par mois, plus 1,5 % pour les cartes émises hors des États-Unis | Les frais de traitement de Stripe, plus Billing et Tax si vous les utilisez            |
+
+À titre de comparaison, Lemon Squeezy prélève 5 % + 0,50 $ par transaction, plus certains frais supplémentaires.
+
+**Stripe Managed Payments** listait 37 lieux d’établissement sur sa page d’éligibilité le 5 décembre 2026 : les États-Unis, le Canada, les 27 pays de l’UE, le Royaume-Uni, la Suisse, la Norvège, le Liechtenstein, l’Australie, Hong Kong, le Japon et Singapour. Il ne vend que des produits numériques, via Stripe Checkout ou Payment Links, et les abonnements sont disponibles avec Stripe Billing. Lemon Squeezy prévient lui-même qu’il ne s’agit pas d’« un remplacement à l’identique » : « des fonctionnalités comme la livraison numérique et les vitrines nécessitent des outils distincts », et sa documentation de migration précise que « Managed Payments ne livre ni fichiers, ni liens, ni clés de licence ».
+
+**Polar** est la destination qui transfère ce dont dépendent les vendeurs de logiciels sur Lemon Squeezy : son guide de migration indique que « Polar transfère vos abonnements, vos clients, vos clés de licence et vos fichiers, et la plupart des clients n’ont pas besoin de saisir de nouveau leur carte ».
+
+**Stripe Billing seul** est le bon choix si vous voulez l’API complète de Stripe, n’importe quelle page de paiement et votre propre domaine, et que vous êtes prêt à gérer la taxe vous-même. Lemon Squeezy note que dans ce cas, « votre entreprise devient le Merchant of Record ». Notre [comparatif de Polar et de Stripe](/blog/polar-vs-stripe-vs-lemon-squeezy) explique ce que cela implique.
+
+## Ce qui est transféré, élément par élément
+
+**Clients.** L’outil de Managed Payments migre les clients automatiquement et produit un rapport qui associe chaque client Lemon Squeezy à son client Stripe. Il ne les rapproche pas des clients que vous avez déjà dans Stripe : il peut donc créer des doublons. La migration des clients peut prendre jusqu’à 72 heures. Pour Polar, Lemon Squeezy copie vos clients et leurs cartes enregistrées quand vous en faites la demande.
+
+**Abonnements et cartes enregistrées.** C’est là que se concentrent l’essentiel du travail et la plupart des exceptions.
+
+- Vers Managed Payments, les abonnements migrés conservent leur montant récurrent, leur fréquence de facturation, leurs remises, leurs dates d’essai et de facturation et leur moyen de paiement pris en charge, et pour la plupart des migrations de cartes éligibles, vos clients n’ont pas à saisir de nouveau leur carte. Les abonnés doivent être prévenus 14 jours avant le transfert de leurs abonnements.
+- Vers Polar, vous demandez la copie des cartes dans Lemon Squeezy en indiquant Polar comme destination ; Lemon Squeezy copie les clients et leurs cartes enregistrées, en commençant généralement dans la semaine. Quand un abonnement bascule, Polar l’annule sur Lemon Squeezy et facture le renouvellement suivant sur Polar, et ce basculement est irréversible.
+- Vers Stripe Billing, Lemon Squeezy ne transfère que les abonnements payés par carte, via son formulaire de demande de migration ; Stripe importe les données de carte, généralement en dix jours ouvrés, et son outil de migration de Billing recrée les abonnements à partir d’un fichier CSV.
+- Les abonnements PayPal ne peuvent être transférés nulle part en tant qu’abonnements PayPal, et les abonnements à l’usage ne peuvent pas passer chez Managed Payments ; chez Stripe, ces clients s’abonnent de nouveau sur votre nouvelle page de paiement avant leur prochain renouvellement. Les abonnements Cash App Pay peuvent passer chez Managed Payments, mais pas chez un autre prestataire.
+- Chez Polar, les abonnements payés par PayPal, Cash App Pay ou Link sont tout de même transférés, mais pas le moyen de paiement, et une carte émise en Inde est transférée sans l’autorisation que l’Inde exige pour les prélèvements récurrents. Si Polar n’a pas d’autre carte copiée pour ce client, le premier renouvellement chez Polar échoue et Polar redemande les informations de paiement : demandez donc à ces clients de mettre à jour leur moyen de paiement dans le portail client après le transfert.
+
+**Clés de licence et activations.** Polar les conserve ; Stripe n’en a pas. La section suivante leur est consacrée.
+
+**Fichiers.** Polar migre les fichiers. Managed Payments ne livre pas de fichiers : téléchargez-les donc au moyen de l’API de Lemon Squeezy et hébergez-les vous-même ; les URL de téléchargement sont signées, expirent au bout d’une heure et permettent dix téléchargements de chaque fichier par jour depuis une même adresse IP.
+
+**Historique des commandes.** La page Orders du tableau de bord de Lemon Squeezy exporte toutes les commandes dans un fichier CSV, envoyé par e-mail au propriétaire de la boutique. Les clients, les abonnements, les clés de licence, les activations, les remises et les fichiers ne s’exportent pas depuis le tableau de bord : copiez-les au moyen de l’API, qui autorise 300 appels par minute.
+
+**Codes de réduction.** L’API les liste ; recréez chez le nouveau prestataire ceux que vous utilisez encore. Les abonnements migrés vers Managed Payments conservent les remises qui leur sont déjà appliquées.
+
+**Liens de paiement et webhooks.** Rien ne les transfère à votre place : chaque bouton de paiement de votre site et chaque gestionnaire de webhooks de votre code doit changer. Quand vous lancez la migration des abonnements vers Managed Payments, Lemon Squeezy bloque aussi les requêtes d’API qui créent de nouvelles commandes : basculez donc d’abord votre page de paiement.
+
+## Clés de licence : la partie qui casse les logiciels installés
+
+Si votre application de bureau, votre CLI ou votre plugin vérifie sa licence auprès de Lemon Squeezy, la migration n’est pas terminée une fois les abonnements transférés. L’API de licences de Lemon Squeezy, avec ses endpoints `activate`, `validate` et `deactivate`, devient inaccessible après le 31 mars 2027, et chaque copie installée qui l’appelle encore ne peut plus valider sa clé.
+
+La solution est une mise à jour de votre logiciel, publiée tant que les deux prestataires fonctionnent :
+
+1. **Validez d’abord auprès du nouveau prestataire, avec Lemon Squeezy en solution de repli** jusqu’à l’échéance. Le guide de migration de Polar décrit cet ordre : vérifier d’abord la clé auprès de Polar, et n’interroger Lemon Squeezy que lorsque Polar n’a pas encore la clé, pas lorsque Polar l’a et ne l’accepte plus. L’endpoint public de Polar pour cela est `POST /v1/customer-portal/license-keys/validate`, avec `activate` et `deactivate` à côté.
+2. **Conservez les activations que votre application a enregistrées.** Chez Polar, les clients conservent leur clé, sa date d’expiration et leurs appareils activés, et « l’`instance_id` que votre application a enregistré fait office d’`activation_id` ». Les compteurs d’utilisation et de validation repartent de zéro.
+3. **Connaissez l’exception.** Les clés sont uniques au sein d’une organisation Polar : un client dont la clé entre en collision avec une clé existante en reçoit donc une nouvelle.
+4. **Avec Stripe, hébergez les clés vous-même.** Le guide de Lemon Squeezy sur la livraison numérique recommande de copier les clés, les activations et les fichiers au moyen de l’API et de « conserver les valeurs d’origine des clés, les limites d’activation et les identifiants d’activation pour que les clés existantes continuent de fonctionner » ; si votre propre service reprend la forme de l’API de licences, ajoute-t-il, « votre logiciel n’a besoin que d’une nouvelle URL de base ».
+
+Les copies qui ne sont jamais mises à jour ne peuvent pas être réparées de votre côté. Décidez de ce que fait votre logiciel quand le serveur de licences est injoignable, et livrez ce comportement dans la même mise à jour, pour que les clients qui la font tardivement ne perdent pas l’accès à ce qu’ils ont payé.
+
+## Webhooks : trois schémas de signature
+
+Vos gestionnaires changent avec le prestataire, et pendant un temps, vous en ferez tourner deux.
+
+- **Lemon Squeezy** signe chaque requête avec un condensé HMAC-SHA256 en hexadécimal dans l’en-tête `X-Signature`. Pendant une migration vers Managed Payments, il envoie `subscription_migrated`, avec les nouveaux identifiants Stripe de l’abonnement, du client et du compte dans `meta.migration`.
+- **Stripe** signe avec l’en-tête `Stripe-Signature`, relance les envois échoués pendant trois jours au maximum en mode production et ne garantit pas l’ordre des événements : un gestionnaire doit donc accepter deux fois le même événement, et des événements dans le désordre.
+- **Polar** signe selon Standard Webhooks pour les secrets créés depuis le 8 septembre 2026 : les en-têtes `webhook-id`, `webhook-timestamp` et `webhook-signature`. Un abonnement qui arrive par la migration envoie `subscription.migrated`, avec le `provider` et le `provider_subscription_id` dont il provient.
+
+Servez-vous des événements de migration pour mettre à jour les références dans votre propre base de données, de l’abonnement Lemon Squeezy vers le nouveau, afin que l’accès, les renouvellements et les résiliations continuent de pointer vers le bon client. Gardez le gestionnaire de Lemon Squeezy jusqu’à ce que le dernier abonnement ait été transféré et que le dernier délai de remboursement soit écoulé.
+
+## La liste de contrôle
+
+1. **Dès maintenant : copiez vos données.** Exportez le CSV des commandes depuis le tableau de bord. Copiez les clients, les abonnements, les clés de licence, les activations, les remises et les fichiers au moyen de l’API dans un stockage que vous contrôlez. Les liens des fichiers expirent au bout d’une heure : téléchargez donc les fichiers au fur et à mesure que vous les listez.
+2. **Choisissez la destination.** Vérifiez si votre entreprise est établie dans un pays couvert par Managed Payments et si vous ne vendez que des produits numériques. Si vous livrez des clés de licence ou des fichiers, Polar les transfère ; avec Stripe, c’est à vous de les construire. Si vous préférez prendre la taxe en charge vous-même, Stripe Billing seul vous est ouvert.
+3. **Configurez la destination.** Les produits et les prix, l’endpoint de webhook et son secret, et un achat de test dans la sandbox. L’outil de Managed Payments crée vos produits dans Stripe à votre place.
+4. **Publiez la mise à jour du logiciel** qui valide les licences auprès du nouveau prestataire avec Lemon Squeezy en solution de repli, et ajoutez le nouveau gestionnaire de webhooks à côté de l’ancien.
+5. **Basculez votre page de paiement** vers le nouveau prestataire, pour que les nouveaux clients n’arrivent plus sur Lemon Squeezy.
+6. **Lancez la migration des abonnements d’ici la mi-janvier 2027.** Prévenez les abonnés 14 jours à l’avance, comme l’exige la migration vers Managed Payments, demandez la copie des cartes pour Polar, ou déposez le formulaire de demande et lancez l’importation des cartes pour Stripe Billing. Avec Stripe Billing, annulez les anciens abonnements avant qu’ils ne soient débités, pour ne pas facturer deux fois.
+7. **Reportez les identifiants** issus de `subscription_migrated`, de `subscription.migrated` ou du rapport de l’outil dans votre base de données.
+8. **Contactez les clients dont l’abonnement ou le moyen de paiement ne peut pas être transféré.** Chez Stripe, envoyez aux abonnés PayPal et à l’usage un lien de paiement avant leur prochain renouvellement. Chez Polar, demandez aux clients qui paient par PayPal, Cash App Pay, Link ou avec une carte émise en Inde de mettre à jour leur moyen de paiement dans le portail client après le transfert.
+9. **Dites à vos clients qui les débite désormais.** Les reçus et les relevés porteront le nom du nouveau Merchant of Record, et vos conditions devraient le mentionner aussi.
+10. **Avant le 31 mars 2027**, vérifiez qu’aucun renouvellement ne reste sur Lemon Squeezy et que chaque copie installée que vous pouvez atteindre a reçu la mise à jour.
+11. **Après l’échéance**, retirez la solution de repli Lemon Squeezy et son gestionnaire de webhooks.
+
+## La place de SaaSy Land
+
+SaaSy Land ne migre pas les données de Lemon Squeezy. Si vous reconstruisez votre facturation plutôt que de la transférer, un projet généré par SaaSy Land fonctionne avec Polar, par défaut, ou avec Stripe : la page de paiement et le portail client, une page de facturation avec la facture de chaque commande, et des webhooks qui conservent une copie de chaque commande et de chaque abonnement dans votre base de données. Le code source de saasyland.com, qui vend ses propres clés de licence via Polar, est public sous licence MIT, et les pages [Paiements](/docs/features/payments) et [Licences](/docs/features/licences) documentent son fonctionnement. Un paiement unique à partir de <TierPrice tier="core" /> suffit pour acheter la CLI.
+
+## À lire aussi
+
+<Cards>
+
+<Card title="Polar vs Stripe vs Lemon Squeezy vs Creem" href="/blog/polar-vs-stripe-vs-lemon-squeezy">
+  Merchant of Record ou processeur de paiement : TVA, frais, clés de licence et versements comparés.
+</Card>
+
+<Card title="Le droit de rétractation de l’UE pour les produits numériques" href="/blog/eu-right-of-withdrawal-digital-products">
+  Le consentement qu’exige un paiement dans l’UE, quel que soit le prestataire qui l’encaisse.
+</Card>
+
+</Cards>
+
+## Foire aux questions
+
+<PostFaq entries={frontmatter.faq} />
+
+### Sources
+
+Toutes consultées le 5 décembre 2026.
+
+- Lemon Squeezy : [Saying goodbye to Lemon Squeezy](https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy), l’annonce du 16 novembre 2026 ; les pages [vue d’ensemble de la migration et dates clés](https://docs.lemonsqueezy.com/migration), [FAQ sur la migration](https://docs.lemonsqueezy.com/migration/faq), [FAQ sur l’outil de migration](https://docs.lemonsqueezy.com/migration/guide/faqs), [migration des abonnements](https://docs.lemonsqueezy.com/migration/guide/subscriptions) et [livraison numérique](https://docs.lemonsqueezy.com/migration/digital-fulfillment) ; [export des commandes](https://docs.lemonsqueezy.com/help/orders/exporting-orders), l’[API](https://docs.lemonsqueezy.com/api), [l’objet fichier](https://docs.lemonsqueezy.com/api/files/the-file-object), l’[API de licences](https://docs.lemonsqueezy.com/api/license-api), [signature des requêtes](https://docs.lemonsqueezy.com/help/webhooks/signing-requests) et [types d’événements de webhook](https://docs.lemonsqueezy.com/help/webhooks/event-types)
+- Stripe : [Managed Payments](https://docs.stripe.com/payments/managed-payments), [son fonctionnement](https://docs.stripe.com/payments/managed-payments/how-it-works), [l’éligibilité](https://docs.stripe.com/payments/managed-payments/eligibility), [les tarifs](https://stripe.com/pricing), [la migration des abonnements](https://docs.stripe.com/billing/subscriptions/migrate-subscriptions), l’[outil de migration de Billing](https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit), [l’importation des données de carte](https://docs.stripe.com/get-started/data-migrations/pan-import) et [les webhooks](https://docs.stripe.com/webhooks)
+- Polar : [Migrer depuis Lemon Squeezy](https://polar.sh/docs/migrate-lemon-squeezy), [frais](https://polar.sh/docs/merchant-of-record/fees), [clés de licence](https://polar.sh/docs/features/benefits/license-keys), [validation des clés de licence](https://polar.sh/docs/features/benefits/validate-license-keys), [endpoints de webhook](https://polar.sh/docs/integrate/webhooks/endpoints), [livraison des webhooks](https://polar.sh/docs/integrate/webhooks/delivery) et [événements de webhook](https://polar.sh/docs/integrate/webhooks/events)
+- SaaSy Land : la documentation [Paiements](/docs/features/payments) et [Licences](/docs/features/licences), et la [documentation de la CLI](/docs/cli)
+
+_Écrit par Piotr J. Borowiecki, qui construit SaaSy Land. Les dates et les frais ci-dessus ont été relevés sur les pages des prestataires eux-mêmes le 5 décembre 2026, et les outils de migration sont récents et évoluent encore : vérifiez les liens avant d’agir. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._

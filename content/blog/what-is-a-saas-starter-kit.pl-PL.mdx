@@ -1,0 +1,170 @@
+---
+title: "Czym jest zestaw startowy SaaS (szablon SaaS)? Co zawiera, ile kosztuje i kiedy warto go użyć"
+description: "Zestaw startowy SaaS, czyli szablon SaaS, to kod źródłowy działającej aplikacji webowej, w której logowanie, płatności, e-maile i panel administracyjny są już gotowe. Co zawiera, ile kosztuje i kiedy lepiej zbudować to wszystko samodzielnie."
+metaTitle: "Czym jest zestaw startowy SaaS (szablon SaaS)?"
+metaDescription: "Zestaw startowy SaaS, czyli szablon, to kod aplikacji z gotowym logowaniem, płatnościami, e-mailami i panelem. Co zawiera, ile kosztuje i co zastępuje."
+excerpt: "Zestaw startowy SaaS to ta część, której potrzebuje każdy produkt sprzedawany w subskrypcji: logowanie, płatności, e-maile, panel administracyjny i testy, które to wszystko spinają, napisane raz, żeby można było od razu zająć się częścią, która jest Twoja. Oto co zawiera, ile kosztuje w 2026 roku, jakie są rodzaje zestawów i kiedy lepiej obejść się bez niego."
+author: piotr-borowiecki
+date: 2026-12-05
+updated: 2026-12-05
+image: /images/blog/what-is-a-saas-starter-kit.webp
+imageAlt: "Dwa rzędy szarych kwadratów i rząd czterech białych kwadratów ułożone w podstawę, a nad nimi jeden turkusowy kwadrat w ramce."
+tags:
+  - boilerplate
+  - saas
+  - stack
+faq:
+  - question: Czym jest zestaw startowy SaaS?
+    answer: >-
+      Zestaw startowy SaaS, nazywany też szablonem SaaS, to kod źródłowy działającej aplikacji webowej,
+      która robi już to, czego potrzebuje prawie każdy produkt sprzedawany w subskrypcji: logowanie,
+      płatności, e-maile transakcyjne i panel administracyjny, zwykle razem z testami i konfiguracją
+      wdrożenia. Kopiujesz go albo generujesz raz, ta kopia należy do Ciebie, a na niej budujesz własny
+      produkt.
+  - question: Czy szablon SaaS to to samo co zestaw startowy?
+    answer: >-
+      W praktyce tak. Dostawcy nazywają ten sam rodzaj produktu słowami „boilerplate”, „starter kit”,
+      „starter” i „template”, a po polsku mówi się o szablonie albo zestawie startowym. Słowo „template”
+      bywa zarezerwowane dla czegoś mniejszego, na przykład samej strony docelowej albo projektu, który
+      łączy framework z bazą danych i na tym się kończy.
+  - question: Ile kosztuje zestaw startowy SaaS?
+    answer: >-
+      Od zera w przypadku zestawów open source na licencji MIT do około 1500 USD za licencję dla agencji.
+      5 grudnia 2026 płatne zestawy, które porównaliśmy, kosztowały od 99 do 1499 USD, najczęściej
+      jednorazowo; kilka produktów dla Rails, Django i Laravela pobiera opłatę co roku albo za każdy
+      kolejny rok aktualizacji.
+  - question: Co zawiera zestaw startowy SaaS?
+    answer: >-
+      Zwykle logowanie z weryfikacją adresu e-mail, resetem hasła i kontami zewnętrznymi; płatności za
+      subskrypcje wraz z ich webhookami; e-maile transakcyjne; panel administracyjny; stronę docelową; a
+      także testy i konfigurację dla jednej platformy hostingowej. Zestawy dla klientów biznesowych dodają
+      organizacje z członkami i rolami. Niektóre mają też tłumaczenia, bloga, dokumentację albo aplikację
+      mobilną.
+  - question: Czy lepiej zbudować własny szablon SaaS?
+    answer: >-
+      Zbuduj go samodzielnie, jeśli celem jest właśnie nauka tych części, jeśli Twój produkt jest na tyle
+      nietypowy, że założenia zestawu by Ci przeszkadzały, albo jeśli masz już szablon z wcześniejszych
+      produktów. W przeciwnym razie zestaw w Twoim własnym frameworku zwykle oszczędza tygodnie pracy
+      doświadczonego programisty.
+  - question: Czy kod zestawu startowego należy do mnie?
+    answer: >-
+      Twoja kopia należy do Ciebie i możesz ją zmieniać, ale o tym, co jeszcze wolno Ci z nią zrobić,
+      decyduje licencja: ilu programistów albo ile urządzeń obejmuje, czy możesz budować na niej projekty
+      dla klientów i czy możesz opublikować kod. Zestawy open source na licencji MIT pozwalają na prawie
+      wszystko.
+  - question: Czy SaaSy Land to zestaw startowy SaaS?
+    answer: >-
+      To generator: jego CLI tworzy projekt TanStack Start według wybranych przez Ciebie opcji, z
+      logowaniem, płatnościami przez Polar albo Stripe, e-mailami, panelem administracyjnym i testami,
+      jako zwykły kod, który należy do Ciebie. Dziś obsługuje jednego najemcę, bez organizacji, i kosztuje
+      {corePrice}, {completePrice} albo {agencyPrice}, jednorazowo.
+---
+
+Zestaw startowy SaaS, nazywany też szablonem SaaS, to kod źródłowy działającej aplikacji webowej, która robi już to, czego potrzebuje prawie każdy produkt sprzedawany w subskrypcji: logowanie, płatności, e-maile transakcyjne i panel administracyjny, zwykle razem z testami i konfiguracją wdrożenia. Kupujesz go, pobierasz albo generujesz raz, ta kopia należy do Ciebie, a na niej piszesz własny produkt.
+
+_Stan na 5 grudnia 2026. Sam sprzedaję zestaw startowy SaaS, SaaSy Land, więc ten przewodnik mówi, gdzie on pasuje, a gdzie nie. Ceny innych zestawów pochodzą z [naszego porównania czternastu zestawów](/blog/best-saas-boilerplates-and-starter-kits) i zostały odczytane tego dnia na ich własnych stronach. Każda liczba dotycząca SaaSy Land pochodzi prosto z jego kodu._
+
+## Do czego służy zestaw startowy SaaS
+
+Każdy produkt sprzedawany w subskrypcji, niezależnie od tego, co robi, musi pozwolić ludziom założyć konto, potwierdzić adres e-mail, zresetować zapomniane hasło i zalogować się przez Google albo GitHuba. Musi przyjąć płatność, utrzymywać subskrypcję w zgodzie z dostawcą płatności przez webhooki, wysłać potwierdzenie zakupu, pozwolić klientowi zrezygnować i pozwolić Tobie odnaleźć klienta, gdy do Ciebie napisze. Za nic z tego klienci Ci nie płacą, a wszystko to musi działać, zanim w ogóle będą mogli zapłacić.
+
+Zestaw startowy to właśnie ta wspólna część, napisana raz i przetestowana. Już pierwszego dnia zaczynasz od produktu, który ma konta i stronę płatności, i poświęcasz czas na tę część, która jest Twoja.
+
+## Co zawiera zestaw startowy
+
+Szczegóły się różnią, ale większość zestawów obejmuje te same warstwy:
+
+| Warstwa               | Co zwykle zawiera                                                                                  | Dlaczego zajmuje więcej czasu, niż się wydaje                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Logowanie             | E-mail i hasło, weryfikacja, reset hasła, konta zewnętrzne, często uwierzytelnianie dwuskładnikowe | Każda ścieżka potrzebuje swoich e-maili, stanów błędów i limitów żądań                    |
+| Płatności             | Strona płatności, subskrypcje, portal klienta i webhooki, które aktualizują bazę danych            | Webhooki przychodzą dwa razy albo w złej kolejności, a odnowienia się nie udają           |
+| E-maile               | E-maile transakcyjne, takie jak weryfikacja, reset hasła i potwierdzenia zakupu                    | Szablony, które dobrze wyglądają w każdym programie pocztowym, i dostawca, który je wyśle |
+| Panel administracyjny | Lista użytkowników i ich subskrypcji, często z blokadą kont albo logowaniem jako użytkownik        | Sprawdzanie uprawnień na serwerze przy każdej akcji                                       |
+| Marketing             | Strona docelowa, cennik, czasem blog i dokumentacja                                                | Tytuły, opisy i mapa witryny, z których wyszukiwarki potrafią skorzystać                  |
+| Testy i wdrażanie     | Testy jednostkowe i przeglądarkowe, konfiguracja CI, konfiguracja dla platformy hostingowej        | Testy, które obejmują opisane wyżej ścieżki, i wdrożenie, które działa za pierwszym razem |
+
+**Organizacje** wyznaczają granicę między zestawami dla klientów indywidualnych a zestawami dla firm. Produkt sprzedawany firmom potrzebuje członków, zaproszeń, ról w obrębie każdej organizacji i ograniczenia każdego zapytania do bieżącej organizacji. MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro i Bullet Train je mają; wiele mniejszych zestawów nie.
+
+**Czego często brakuje:** tłumaczeń, panelu administracyjnego, który jest czymś więcej niż listą użytkowników, testów obejmujących płatności i opisanego w dokumentacji sposobu na przyjmowanie aktualizacji po tym, jak zmienisz kod. Sprawdź każdą z tych rzeczy, zanim kupisz.
+
+## Rodzaje zestawów startowych
+
+| Rodzaj                     | Co dostajesz                                                                                    | Przykłady, grudzień 2026                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Płatny szablon             | Pełny szkielet produktu, z prywatnego repozytorium albo do pobrania                             | ShipFast, MakerKit, supastarter, SaaS Pegasus, Jumpstart Pro       |
+| Szablon open source        | Publiczne repozytorium, które kopiujesz na licencji MIT                                         | Open SaaS, Bullet Train, Wave, Next.js SaaS Starter                |
+| Generator projektów        | Polecenie, które tworzy połączony stack i na tym kończy: framework, baza danych, może logowanie | Better-T-Stack, polecenie Twojego frameworka do tworzenia projektu |
+| Generator pełnego projektu | Polecenie, które tworzy cały projekt według wybranych przez Ciebie opcji                        | SaaSy Land                                                         |
+| Dodatek do frameworka      | Jedna warstwa, na przykład płatności, do frameworka, którego już używasz                        | Laravel Spark                                                      |
+
+Różnica między szablonem a generatorem daje o sobie znać później, a nie pierwszego dnia. Szablon daje wszystkim ten sam kod, a Ty usuwasz to, czego nie potrzebujesz. Generator zapisuje tylko wybrane opcje, więc projekt bez płatności nie ma kodu płatności, który trzeba by usuwać. Nasze [porównanie Better-T-Stack z płatnym zestawem](/blog/better-t-stack-vs-saas-starter-kit) pokazuje, co generator projektów zostawia Ci do napisania.
+
+Zestaw startowy nie jest też usługą hostowaną. Clerk, który przechowuje Twoich użytkowników, czy Stripe i Polar, które przyjmują Twoje płatności, to usługi, które wywołujesz; zestaw startowy to kod, który wywołuje je za Ciebie. Wiele zestawów korzysta z jednej lub kilku takich usług, a nasze wpisy o [logowaniu](/blog/better-auth-vs-clerk-vs-authjs) i [płatnościach](/blog/polar-vs-stripe-vs-lemon-squeezy) porównują wybory, które za nimi stoją.
+
+## Ile kosztuje zestaw startowy SaaS
+
+Tak wyglądały 5 grudnia 2026 ceny [czternastu zestawów, które porównaliśmy](/blog/best-saas-boilerplates-and-starter-kits):
+
+- **Za darmo:** siedem z nich, czyli zestawy open source na licencji MIT i darmowa edycja SaaS Pegasus.
+- **Jednorazowo:** większość płatnych zestawów w JavaScripcie, od 139 USD za TanStarter w cenie promocyjnej do 1499 USD za plan Agency w supastarter. W cenie katalogowej licencja dla jednego programisty kosztowała w każdym z nich od 199 do 349 USD.
+- **Co roku:** Jumpstart Pro, za 249 albo 749 USD rocznie. Laravel Spark i SaaS Pegasus obejmują rok aktualizacji, a za kolejne pobierają opłatę ponownie.
+
+Cena to tylko połowa sprawy. Licencje liczą różne rzeczy – programistów, projekty, strony albo urządzenia – a niektóre pozwalają na pracę dla klientów dopiero w wyższym planie, więc dwa zestawy w tej samej cenie mogą kosztować zespół zupełnie różne kwoty. Czytaj licencję przed ceną.
+
+## Zbudować samodzielnie czy kupić zestaw?
+
+**Samodzielna budowa wspólnej części** kosztuje raczej czas niż pieniądze. Nasze własne oszacowanie, rozpisane pozycja po pozycji dla jednego domyślnego stacku z logowaniem, płatnościami, e-mailami, panelem administracyjnym, tłumaczeniami, dokumentacją i testami, daje od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" unit="hour" /> pracy doświadczonego programisty, a [porównanie z darmowym generatorem projektów](/blog/better-t-stack-vs-saas-starter-kit) wymienia każdą pozycję, więc możesz podstawić własne liczby. Inne szacunki się różnią, ale żaden nie mieści się w jednym weekendzie.
+
+Zbuduj samodzielnie, gdy:
+
+- celem jest właśnie nauka tego, jak działają logowanie, płatności i webhooki;
+- Twój produkt jest na tyle nietypowy, że założenia zestawu by Ci przeszkadzały, na przykład produkt bez kont albo z płatnościami, których nie obsługuje żaden dostawca;
+- budujesz to nie pierwszy raz i masz własny szablon.
+
+Kup albo wygeneruj zestaw, gdy:
+
+- istnieje zestaw we frameworku, którego już używasz;
+- inaczej i tak trzeba by napisać to samo logowanie, te same płatności i ten sam panel administracyjny, które on zawiera;
+- możesz przeczytać jego kod, albo wystarczająco dużą jego część, zanim zapłacisz.
+
+Nie wybieraj zestawu we frameworku, którego nie znasz, tylko po to, żeby zaoszczędzić czas. Płacisz wtedy dwa razy: raz za naukę frameworka i drugi raz za odkręcanie decyzji, których przy zakupie nie dało się ocenić.
+
+## Jak go wybrać
+
+Na stronach sprzedażowych większość zestawów wygląda podobnie. Różnice wychodzą dopiero w kodzie: czy jego testy się uruchamiają, czy uprawnienia są sprawdzane na serwerze, czy webhooki płatności przetrwają ponowne dostarczenie, jak aktualizacje docierają do projektu, który już zmieniono, i co liczy licencja. Nasza [lista kontrolna przed zakupem](/blog/how-to-choose-a-saas-boilerplate) ma czternaście punktów, każdy z pięciominutowym testem, a [porównanie dla różnych stacków](/blog/best-saas-boilerplates-and-starter-kits) zestawia obok siebie czternaście zestawów.
+
+## Gdzie pasuje SaaSy Land
+
+SaaSy Land to generator. Jego CLI tworzy projekt TanStack Start według opcji wybranych w [konfiguratorze](/#cli): Cloudflare Workers albo własny serwer, Drizzle albo Prisma, Better Auth albo brak logowania, Polar, Stripe albo brak płatności, Resend albo Plunk, z panelem administracyjnym, testami i konfiguracją CI, jako zwykły kod, który należy do Ciebie. Dziś obsługuje jednego najemcę, bez organizacji, i nie generuje jeszcze żadnego innego frameworka; [dokumentacja CLI](/docs/cli) wymienia, co już działa. Podstawa kosztuje <TierPrice tier="core" />, jednorazowo.
+
+Jeśli organizacji albo innego frameworka potrzebujesz jeszcze w tym miesiącu, lepszym punktem wyjścia będzie jeden z zestawów z [porównania](/blog/best-saas-boilerplates-and-starter-kits), który je ma.
+
+## Powiązane wpisy
+
+<Cards>
+
+<Card title="Najlepsze szablony i zestawy startowe SaaS 2026" href="/blog/best-saas-boilerplates-and-starter-kits">
+  Czternaście zestawów dla Next.js, TanStack Start, SvelteKit, Laravela, Django i Rails w jednej tabeli.
+</Card>
+
+<Card title="Jak wybrać szablon SaaS: lista kontrolna" href="/blog/how-to-choose-a-saas-boilerplate">
+  Czternaście punktów do sprawdzenia, zanim zapłacisz, z kartą oceny do skopiowania.
+</Card>
+
+<Card title="Better-T-Stack a płatny zestaw startowy SaaS" href="/blog/better-t-stack-vs-saas-starter-kit">
+  Co tworzy darmowy generator projektów i rozpisana pozycja po pozycji lista tego, co zostawia Tobie.
+</Card>
+
+</Cards>
+
+## Najczęstsze pytania
+
+<PostFaq entries={frontmatter.faq} />
+
+### Źródła
+
+- Zestawy, ceny i licencje: nasze [porównanie czternastu szablonów SaaS](/blog/best-saas-boilerplates-and-starter-kits), ze wszystkimi źródłami podlinkowanymi na miejscu, odczytane 5 grudnia 2026
+- Oszacowanie godzin: rozpisana tabela w naszym [porównaniu Better-T-Stack z płatnym zestawem](/blog/better-t-stack-vs-saas-starter-kit)
+- SaaSy Land: [dokumentacja CLI](/docs/cli), [konfigurator](/#cli) i [plan rozwoju](/docs/project/roadmap)
+
+_Napisał Piotr J. Borowiecki, który buduje SaaSy Land. Jeśli coś tutaj jest nieaktualne albo błędne, napisz, a poprawię._

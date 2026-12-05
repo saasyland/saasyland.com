@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
+import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
 import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -21,6 +22,7 @@ import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
+import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
 import { PAGES_SITEMAP_PATH, SITEMAP_PATH } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
@@ -639,6 +641,25 @@ it("streams a signed template bundle itself, without the locale middleware or Ta
   expect(response.headers.get("x-content-type-options")).toBe("nosniff")
   expect(fetchHandler).not.toHaveBeenCalled()
 })
+
+it.each(["prerendered", "rendered"])(
+  "counts a browser's navigation to %s HTML once, after the response, with the counter it loads then",
+  async (source) => {
+    const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
+    if (source === "prerendered") {
+      vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
+    } else {
+      fetchHandler.mockResolvedValueOnce(html)
+    }
+    const navigation = { [FETCH_METADATA.DEST]: "document", [FETCH_METADATA.MODE]: "navigate", [FETCH_METADATA.SITE]: FETCH_SITE.NONE }
+
+    const response = await worker.fetch(new Request("http://localhost/pl-PL/auth/sign-in", { headers: navigation }), env)
+    await flushWaitUntil()
+
+    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(takeAnalyticsDataPoints().map(({ blobs }) => blobs?.slice(0, 3))).toStrictEqual([["localhost", ROUTES.AUTH.SIGN_IN, "pl-PL"]])
+  },
+)
 
 it("delegates request observability to Cloudflare", () => {
   const config: unknown = parse(readFileSync("wrangler.jsonc", "utf8"))

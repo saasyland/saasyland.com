@@ -26,8 +26,9 @@ openssl rand -base64 48
 | `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | 決済画面で購入できる 3 つのプランの Polar 製品                                                                                         |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`         | ブログエディターがコミットに使う GitHub App。必須なのは `test` だけです。[GitHub App](/docs/integrations/github-app)を参照してください |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Drizzle Studio とイントロスペクション用の D1 HTTP API へのアクセス。アプリケーションは `DB` バインディングを使います                   |
+| `CLOUDFLARE_ANALYTICS_TOKEN`                                                    | 任意。管理画面のアナリティクスが Analytics Engine からページ数を読み込むのに使います                                                   |
 
-`wrangler.jsonc` の `development`、`preview`、`production` の各環境では、上記のすべてのキーがシークレットとして必須です（`secrets.required`）。サーバーのコードは `import { env } from "cloudflare:workers"` でこれらを読み込みます。Vite は `VITE_` プレフィックスの付いた値をブラウザーに公開するため、どのキーにもこのプレフィックスは付いていません。`.env.example` はキーをモジュールごとのブロックに分け、`secrets.required` と同じ順序で並べています。両者が異なると `src/__test__/wrangler.test.ts` が失敗します。
+`wrangler.jsonc` の `development`、`preview`、`production` の各環境では、`CLOUDFLARE_ANALYTICS_TOKEN` を除く上記のすべてのキーがシークレットとして必須です（`secrets.required`）。このトークンがない場合、管理画面のアナリティクスはページ数が設定されていないことを表示します（[アナリティクス](/docs/features/analytics#setting-it-up) を参照）。サーバーのコードは `import { env } from "cloudflare:workers"` でこれらを読み込みます。Vite は `VITE_` プレフィックスの付いた値をブラウザーに公開するため、どのキーにもこのプレフィックスは付いていません。`.env.example` はキーをモジュールごとのブロックに分け、`secrets.required` と同じ順序で並べています。両者が異なると `src/__test__/wrangler.test.ts` が失敗します。
 
 3 つの `GITHUB_APP_` キーは例外です。必須なのは `test` だけで、`.env.test` にダミー値とテスト専用の鍵があり、これらのないデプロイ済みの Worker は失敗せず、ブログエディターの設定案内を表示します。
 

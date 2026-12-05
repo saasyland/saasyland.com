@@ -55,11 +55,15 @@ const getCustomers = paginationSchema.extend({
   sorting: sortingOf(CUSTOMER_SORT_COLUMNS),
 })
 
+const getChurn = timeRangeSchema
+
 const getCurrentOrderInvoice = zod.object({ orderId: idField })
 
 const getOrder = zod.object({ orderId: idField })
 
 const getRevenue = timeRangeSchema
+
+const getSalesFunnel = timeRangeSchema
 
 const getUserOrders = zod.object({ userId: idField })
 
@@ -80,11 +84,13 @@ const startCheckout = zod.object({
 })
 
 export const orderZodSchemas = {
+  getChurn,
   getCurrentOrderInvoice,
   getCustomers,
   getOrder,
   getOrders,
   getRevenue,
+  getSalesFunnel,
   getUserOrders,
   refundOrder,
   searchOrders,

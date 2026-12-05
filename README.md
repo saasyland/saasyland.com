@@ -28,7 +28,7 @@ The landing page in December 2026. [View the full page](.github/assets/landing-p
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Accounts**                | Email and password, GitHub and Google sign-in, TOTP two-factor authentication with backup codes, device sessions, a breached-password check and account deletion confirmed by email. [More](#accounts-and-authentication)                                                               |
 | **Payments and licences**   | Polar checkout for the three checkout tiers at regional prices, upgrades for the difference, licence keys with machine limits, invoices, the EU withdrawal function and the licence API the CLI calls. [More](#billing-and-licences)                                                    |
-| **Admin console**           | **Overview**: Dashboard · **Catalog**: Products, Discount codes · **Sales**: Orders · **Content**: Courses, Newsletter, Blog · **Administration**: User management, Settings. Admin and editor roles, an audit log and a command palette. [More](#admin-console)                        |
+| **Admin console**           | **Overview**: Dashboard, Analytics · **Catalog**: Products, Discount codes · **Sales**: Orders · **Content**: Courses, Newsletter, Blog · **Administration**: User management, Settings. Admin and editor roles, an audit log and a command palette. [More](#admin-console)             |
 | **Customer workspace**      | The licence key with the CLI commands to copy, orders, subscriptions and invoices, the Polar customer portal, course progress and the account's security settings. [More](#customer-workspace)                                                                                          |
 | **Content**                 | Fumadocs docs with a static search index, an MDX blog with RSS feeds, author pages and a visual editor in the admin, video courses streamed as HLS, a double opt-in newsletter, and a changelog entry for every pull request. [More](#documentation-and-blog)                           |
 | **Quality**                 | 100% test coverage, every user and admin flow listed with the Playwright test that performs it, axe and visual tests, Chromium and WebKit on every pull request, a merge queue, lint rules for the conventions and an `AGENTS.md` for coding agents. [More](#tests-and-ci)              |
@@ -292,6 +292,7 @@ The console lives at `/admin`. The sidebar collapses to its icons, each dashboar
 - **Dashboard.** Counters, revenue, new users, course progress, the licences of each tier and the paid licence orders that have no licence. Every figure is read behind the permission it needs, from D1 or, for the product count, from Polar, and a member of staff sees only the counters and panels their role may open; an empty database shows empty states, never sample figures. See the [Admin dashboard guide](content/docs/features/admin-dashboard.en-US.mdx).
 - **Users and security.** A user grid searched and filtered by role, status, verification, 2FA, time zone and dates on the server, a profile page per user, invitations by email with a role, and an audit log at `/admin/users/audit-log`. See the [Users admin guide](content/docs/features/users-admin.en-US.mdx).
 - **Orders.** `/admin/orders` lists the D1 copies of Polar's orders, and each order's page adds Polar's live payment and refunds all or part of the order in Polar. See the [Orders and customers guide](content/docs/features/orders.en-US.mdx).
+- **Analytics.** `/admin/analytics` shows the page views and visits of the last week or month, the top pages, sources and countries, the sign-up and checkout funnel from visits to generated projects, buyer retention by month, and subscription churn and refunds. Page views count the pages a browser loads from the Worker, opened from another site or loaded directly (a first page, a reload or a new tab), not the pages reached through a link inside the site; retention and churn come from D1, and the traffic sections need the `CLOUDFLARE_ANALYTICS_TOKEN` secret. See the [Analytics guide](content/docs/features/analytics.en-US.mdx).
 - **Blog.** `/admin/blog` lists the published posts, and `/admin/blog/<slug>` edits a post in every language and publishes it as a pull request through a GitHub App. See [Blog](content/docs/features/blog.en-US.mdx).
 - **Products and discount codes.** `/admin/products` lists, creates, edits, archives and restores the products of the Polar organisation, and `/admin/discounts` lists, creates and deletes its discount codes. See the [Products guide](content/docs/features/products.en-US.mdx).
 - **Roles.** The built-in application roles are `admin`, `editor` and `customer`; new accounts receive `customer`. See [Roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
@@ -395,6 +396,7 @@ What saasyland.com does for privacy, consumer law and security today. See [Secur
 <summary>Details</summary>
 
 - No advertising trackers and no third-party analytics on saasyland.com, and no tracking or advertising cookies.
+- The site's own Worker counts the pages it serves and the checkouts it starts in Cloudflare Workers Analytics Engine, without cookies, IP addresses, user agents or identifiers, so it counts visits, not visitors; the browser runs no counting script and sends nothing for a page reached through a link inside the site.
 - Fonts, images and videos are served from the site's own domain; no Google Fonts.
 - Withdraw online from any page with "Withdraw from contract here", and get an emailed acknowledgement with the date and time.
 - The checkout asks for express consent to immediate supply and the purchase email confirms it.
@@ -412,7 +414,7 @@ What saasyland.com does for privacy, consumer law and security today. See [Secur
 
 ### Not built yet
 
-The admin has no screens for pricing models, analytics, organizations and teams, the landing page, or defining roles yet: prices are set in code and in Polar; the [roadmap](content/docs/project/roadmap.en-US.mdx) lists them in build order.
+The admin has no screens for pricing models, organizations and teams, the landing page, or defining roles yet: prices are set in code and in Polar; the [roadmap](content/docs/project/roadmap.en-US.mdx) lists them in build order.
 
 ## The SaaSy Land CLI
 

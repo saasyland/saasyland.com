@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SiteMarketingRouteImport } from './routes/_site._marketing'
 import { Route as SiteDocsRouteImport } from './routes/_site.docs'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminCoursesRouteImport } from './routes/admin.courses'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
@@ -115,6 +116,11 @@ const SiteDocsRoute = SiteDocsRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCoursesRoute = AdminCoursesRouteImport.update({
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/docs': typeof SiteDocsRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/courses': typeof AdminCoursesRouteWithChildren
   '/admin/newsletter': typeof AdminNewsletterRouteWithChildren
   '/admin/settings': typeof AdminSettingsRoute
@@ -543,6 +550,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SiteMarketingIndexRoute
   '/auth': typeof AuthRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/app/billing': typeof AppBillingRoute
   '/app/license': typeof AppLicenseRoute
@@ -614,6 +622,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRouteWithChildren
   '/_site/_marketing': typeof SiteMarketingRouteWithChildren
   '/_site/docs': typeof SiteDocsRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/courses': typeof AdminCoursesRouteWithChildren
   '/admin/newsletter': typeof AdminNewsletterRouteWithChildren
   '/admin/settings': typeof AdminSettingsRoute
@@ -691,6 +700,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/docs'
+    | '/admin/analytics'
     | '/admin/courses'
     | '/admin/newsletter'
     | '/admin/settings'
@@ -762,6 +772,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/admin/analytics'
     | '/admin/settings'
     | '/app/billing'
     | '/app/license'
@@ -832,6 +843,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_site/_marketing'
     | '/_site/docs'
+    | '/admin/analytics'
     | '/admin/courses'
     | '/admin/newsletter'
     | '/admin/settings'
@@ -962,6 +974,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/courses': {
@@ -1593,6 +1612,7 @@ const AdminUsersRouteWithChildren = AdminUsersRoute._addFileChildren(
 )
 
 interface AdminRouteChildren {
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminCoursesRoute: typeof AdminCoursesRouteWithChildren
   AdminNewsletterRoute: typeof AdminNewsletterRouteWithChildren
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -1608,6 +1628,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminCoursesRoute: AdminCoursesRouteWithChildren,
   AdminNewsletterRoute: AdminNewsletterRouteWithChildren,
   AdminSettingsRoute: AdminSettingsRoute,

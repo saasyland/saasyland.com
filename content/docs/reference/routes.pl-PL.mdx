@@ -32,6 +32,7 @@ Te strony znajdują się w layoucie `_site`, który renderuje nagłówek witryny
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
 | `/docs`                         | `DOCS.INDEX`                   | `_site.docs.tsx`, `_site.docs.index.tsx`                       |
 | `/docs/cli`                     | `DOCS.CLI`                     | `_site.docs.$.tsx`                                             |
+| `/docs/features/analytics`      | `DOCS.FEATURES.ANALYTICS`      | `_site.docs.$.tsx`                                             |
 | `/docs/getting-started`         | `DOCS.GETTING_STARTED`         | `_site.docs.$.tsx`                                             |
 | `/docs/integrations/github-app` | `DOCS.INTEGRATIONS.GITHUB_APP` | `_site.docs.$.tsx`                                             |
 | `/docs/project/about`           | `DOCS.PROJECT.ABOUT`           | `_site.docs.$.tsx`                                             |
@@ -94,6 +95,7 @@ Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, kt�
 | Ścieżka                                        | Stała                      | Plik trasy                                                                              |
 | ---------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
 | `/admin`                                       | `ADMIN.INDEX`              | `admin.index.tsx`                                                                       |
+| `/admin/analytics`                             | `ADMIN.ANALYTICS`          | `admin.analytics.tsx`                                                                   |
 | `/admin/blog`                                  | `ADMIN.BLOG`               | `admin.blog.index.tsx`                                                                  |
 | `/admin/blog/<slug>`                           | brak                       | `admin.blog.$slug.tsx`                                                                  |
 | `/admin/courses`                               | `ADMIN.COURSES.INDEX`      | `admin.courses.tsx` (layout), `admin.courses.index.tsx`                                 |

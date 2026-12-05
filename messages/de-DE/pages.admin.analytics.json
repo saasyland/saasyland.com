@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Analytics",
+    "description": "Seitenaufrufe und Besuche, ohne Cookies gezählt, der Trichter von der Registrierung bis zum Checkout und wie Käufer ihre Lizenzen behalten und nutzen."
+  },
+  "title": "Analytics",
+  "description": "Der Worker zählt Seiten ohne Cookies und ohne Kennungen. Die Zahlen beschreiben also Seiten und Besuche, keine Personen. Bindung und Abwanderung stammen aus den Bestellungen, Lizenzen und Abonnements in der Datenbank.",
+  "range": {
+    "label": "Zeitraum",
+    "7d": "7 Tage",
+    "30d": "30 Tage"
+  },
+  "traffic": {
+    "title": "Zugriffe",
+    "description": "Seitenaufrufe zählen die Seiten, die vom Server geladen werden: von einer anderen Website aus geöffnet, eingetippt, neu geladen oder in einem neuen Tab geöffnet. Seiten, die über einen Link innerhalb der Website aufgerufen werden, zählen nicht. Ein Besuch ist eine Seite, die von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde. Die Zahlen stammen aus Cloudflare Workers Analytics Engine, die sie drei Monate lang speichert.",
+    "views": "Seitenaufrufe",
+    "visits": "Besuche",
+    "series": "Seitenaufrufe",
+    "empty": "In diesem Zeitraum wurde keine Seite aufgerufen.",
+    "unconfigured": "Die Zugriffszahlen werden nicht angezeigt, weil CLOUDFLARE_ANALYTICS_TOKEN für dieses Deployment nicht gesetzt ist.",
+    "unavailable": "Die Zugriffszahlen konnten nicht von Cloudflare geladen werden. Versuch es in einer Minute erneut.",
+    "setUp": "So richtest du es ein"
+  },
+  "pages": {
+    "title": "Meistbesuchte Seiten",
+    "description": "Die Seiten, die in diesem Zeitraum am häufigsten aufgerufen wurden.",
+    "page": "Seite",
+    "views": "Seitenaufrufe",
+    "empty": "In diesem Zeitraum wurde keine Seite aufgerufen."
+  },
+  "sources": {
+    "title": "Quellen",
+    "description": "Woher die Besuche kamen: der Kampagnen-Tag des Links, sonst die Website, die hierher verlinkt hat.",
+    "source": "Quelle",
+    "campaign": "Kampagne",
+    "visits": "Besuche",
+    "direct": "Direkt",
+    "noCampaign": "Keine",
+    "empty": "In diesem Zeitraum wurde kein Besuch gezählt."
+  },
+  "countries": {
+    "title": "Länder",
+    "description": "Das Land, aus dem ein Besuch kam, wie Cloudflare es aus der Anfrage ableitet.",
+    "country": "Land",
+    "visits": "Besuche",
+    "unknown": "Unbekannt",
+    "empty": "In diesem Zeitraum wurde kein Besuch gezählt."
+  },
+  "funnel": {
+    "title": "Trichter von der Registrierung bis zum Checkout",
+    "description": "Wie oft jeder Schritt in diesem Zeitraum erreicht wurde. Jeder Schritt ist eine Summe für den Zeitraum und folgt nicht denselben Personen von einem Schritt zum nächsten.",
+    "steps": {
+      "visits": "Besuche",
+      "signUps": "Registrierung mit gewähltem Paket geöffnet",
+      "accounts": "Konten erstellt",
+      "verified": "E-Mail-Adressen bestätigt",
+      "checkouts": "Checkouts gestartet",
+      "orders": "Bestellungen bezahlt",
+      "activated": "Lizenzen aktiviert",
+      "generated": "Projekte generiert"
+    },
+    "ofPrevious": "{rate} des vorherigen Schritts",
+    "notCounted": "Nicht gezählt"
+  },
+  "retention": {
+    "title": "Käuferbindung",
+    "description": "Die in jedem Monat gekauften Lizenzen und wie viele davon aktiviert, zum Generieren eines Projekts genutzt wurden und noch aktiv sind. Wiederkehrende Besuche werden nicht gemessen, weil das Tracking erfordern würde.",
+    "month": "Monat",
+    "buyers": "Gekaufte Lizenzen",
+    "activated": "Aktiviert",
+    "generated": "Projekt generiert",
+    "active": "Noch aktiv"
+  },
+  "churn": {
+    "title": "Abwanderung",
+    "description": "Abonnements, die in diesem Zeitraum endeten, und Bestellungen, die erstattet wurden.",
+    "subscriptions": "Abo-Abwanderung",
+    "subscriptionsDetail": "{churned, number} von {active, plural, one {# Abonnement} other {# Abonnements}}, die zu Beginn aktiv waren, endeten",
+    "cancelling": "Kündigung vorgemerkt",
+    "cancellingDetail": "Aktive Abonnements, die mit ihrem laufenden Zeitraum enden",
+    "refunds": "Erstattungsquote",
+    "refundsDetail": "{refunded, number} von {orders, plural, one {# Bestellung} other {# Bestellungen}} aus diesem Zeitraum wurden erstattet",
+    "noBase": "Noch keine Basis"
+  }
+}

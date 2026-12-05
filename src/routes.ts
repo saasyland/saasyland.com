@@ -1,5 +1,6 @@
 export const ROUTES = {
   ADMIN: {
+    ANALYTICS: "/admin/analytics",
     BLOG: "/admin/blog",
     COURSES: {
       CREATE: "/admin/courses/create",
@@ -91,6 +92,9 @@ export const ROUTES = {
   COURSES: "/courses",
   DOCS: {
     CLI: "/docs/cli",
+    FEATURES: {
+      ANALYTICS: "/docs/features/analytics",
+    },
     GETTING_STARTED: "/docs/getting-started",
     INDEX: "/docs",
     INTEGRATIONS: {

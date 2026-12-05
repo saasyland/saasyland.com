@@ -1,0 +1,21 @@
+{
+  "sections": [
+    { "kind": "hero" },
+    { "kind": "proof" },
+    { "kind": "stack" },
+    { "kind": "manifesto" },
+    { "kind": "cli" },
+    { "kind": "line" },
+    { "kind": "quality" },
+    { "kind": "rally" },
+    { "kind": "manifest" },
+    { "kind": "studio" },
+    { "kind": "record" },
+    { "kind": "cases" },
+    { "kind": "compare" },
+    { "kind": "pricing" },
+    { "kind": "faq" },
+    { "kind": "notes" },
+    { "kind": "gate" }
+  ]
+}

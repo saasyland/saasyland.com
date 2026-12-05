@@ -143,7 +143,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/types/content-indexes.d.ts",
       "src/integrations/use-intl/__test__/content.labels.ts",
       "scripts/{check-content,content-indexes}.ts",
-      "content/**",
+      "content/{blog,changelog,courses,docs}/**",
       "e2e/specs/{blog-author,blog-index,blog-share,content,content-chrome,content-pages,content-seo,table-of-contents,visual-content}.spec.ts",
       "e2e/specs/__screenshots__/visual-content.spec.ts/**",
       "messages/*/{fumadocs,pages.blog}.json",

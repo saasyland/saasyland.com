@@ -5,7 +5,12 @@ import * as zod from "zod"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { LANDING_VIDEO_POSTER_WIDTHS, LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
+import {
+  LANDING_LOOP_VISIBLE_PERCENT,
+  LANDING_VIDEO_POSTER_WIDTHS,
+  LANDING_VIDEO_SIZES,
+  type LandingVideoId,
+} from "~/src/data/landing-videos"
 
 import { cn } from "~/src/lib/cn"
 
@@ -16,7 +21,9 @@ const LOOP_MEDIA = import.meta.glob<string>(["./*/*.{webm,webp}", "!./*/course-t
   query: "?url",
 })
 
-const VISIBLE_FRACTION = 0.25
+const PERCENT = 100
+
+const VISIBLE_FRACTION = LANDING_LOOP_VISIBLE_PERCENT / PERCENT
 
 const DECORATIVE = { "aria-hidden": true } as const
 

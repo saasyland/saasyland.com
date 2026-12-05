@@ -1,103 +1,11 @@
-import { ADMIN_NAVIGATION } from "../../../src/data/navigation"
-import { APP_NAME } from "../../../src/presentation/branding"
-
 import type { ReactNode } from "react"
 
 import { useTranslations } from "use-intl/react"
 
 import { MONO, SANS } from "../fonts"
 import { THEME } from "../theme"
-import { Mark } from "./mark"
 
-export const RAIL_WIDTH = 300
-export const HEADER_HEIGHT = 84
-
-export function Rail({ activeIndex, reveal }: Readonly<{ activeIndex: number; reveal: (index: number) => number }>) {
-  const t = useTranslations()
-  const groups = useTranslations("pages.admin.sidebar.groups")
-  let row = 0
-
-  return (
-    <div
-      style={{
-        backgroundColor: THEME.sidebar,
-        borderRight: `1px solid ${THEME.hairline}`,
-        display: "flex",
-        flexDirection: "column",
-        flexShrink: 0,
-        width: RAIL_WIDTH,
-      }}
-    >
-      <div
-        style={{
-          alignItems: "center",
-          borderBottom: `1px solid ${THEME.hairline}`,
-          display: "flex",
-          gap: 12,
-          height: HEADER_HEIGHT,
-          paddingLeft: 24,
-        }}
-      >
-        <Mark size={22} />
-        <span style={{ fontFamily: SANS, fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em" }}>{APP_NAME}</span>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "20px 12px" }}>
-        {ADMIN_NAVIGATION.map((group) => (
-          <div key={group.key}>
-            <div
-              style={{
-                color: THEME.mutedForeground,
-                fontFamily: MONO,
-                fontSize: 13,
-                letterSpacing: "0.09em",
-                paddingLeft: 10,
-                textTransform: "uppercase",
-              }}
-            >
-              {groups(group.key)}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 8 }}>
-              {group.items.map((item) => {
-                const index = row++
-                const isActive = index === activeIndex
-                return (
-                  <div
-                    key={item.label}
-                    style={{
-                      alignItems: "center",
-                      backgroundColor: isActive ? THEME.muted : "transparent",
-                      borderRadius: 8,
-                      color: isActive ? THEME.foreground : THEME.mutedForeground,
-                      display: "flex",
-                      fontFamily: SANS,
-                      fontSize: 16,
-                      gap: 12,
-                      height: 38,
-                      opacity: reveal(index),
-                      paddingLeft: 10,
-                    }}
-                  >
-                    <span
-                      style={{
-                        backgroundColor: isActive ? THEME.accent : THEME.mutedForeground,
-                        borderRadius: 3,
-                        height: 12,
-                        opacity: isActive ? 1 : 0.55,
-                        width: 12,
-                      }}
-                    />
-                    {t(item.label)}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
+const HEADER_HEIGHT = 84
 
 export function Header({ crumb, opacity }: Readonly<{ crumb: string; opacity: number }>) {
   const t = useTranslations("pages.admin.components")

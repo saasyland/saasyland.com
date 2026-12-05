@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copiado",
       "copy": "Copiar el comando de instalación",
-      "imageAlt": "El panel de control de administración de SaaSy Land: arriba los usuarios registrados, los productos y las verificaciones pendientes, debajo un gráfico de ingresos y los usuarios más recientes, y después la tabla de gestión de usuarios"
+      "imageAlt": "Un recorrido por la consola de administración que escribe la CLI: el panel de control con los usuarios registrados, los productos, las verificaciones pendientes y los ingresos, la paleta de comandos que abre la gestión de usuarios, una búsqueda que filtra la tabla de usuarios y, por último, los pedidos"
     }
   },
   "manifesto": {

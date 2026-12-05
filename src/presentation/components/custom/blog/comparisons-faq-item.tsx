@@ -15,6 +15,7 @@ const FAQ_ID = "compare"
 export const COMPARISON_FAQ_POSTS = {
   auth: "better-auth-vs-clerk-vs-authjs",
   betterTStack: "better-t-stack-vs-saas-starter-kit",
+  boilerplates: "best-saas-boilerplates-and-starter-kits",
   framework: "tanstack-start-vs-nextjs-for-saas",
   hosting: "vercel-vs-cloudflare",
   kits: "best-tanstack-start-saas-starter-kits",

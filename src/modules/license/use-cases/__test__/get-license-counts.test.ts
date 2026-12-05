@@ -84,6 +84,12 @@ describe("get-license-counts", () => {
     await expect(executeQuery(licenseCountsQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
+  it("rejects an editor, who may open the admin but not read the sales", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: "editor-0" }))
+
+    await expect(executeQuery(licenseCountsQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+  })
+
   it("rejects a signed-out caller", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 

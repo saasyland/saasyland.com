@@ -33,7 +33,7 @@ const matching = (
   )
 
 export const listNewsletterSubscribers = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterSubscriber["listNewsletterSubscribers"]) =>
     newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input),
   )

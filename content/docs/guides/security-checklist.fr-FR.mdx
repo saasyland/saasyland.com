@@ -7,7 +7,7 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 
 ## Accès
 
-- [ ] Les pages privées se trouvent sous un layout protégé : `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) dans `beforeLoad`.
+- [ ] Les pages privées se trouvent sous un layout protégé : `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) dans `beforeLoad`, et une page d’administration qui exige sa propre déclaration exécute `requirePermission` avec celle-ci.
 - [ ] Chaque fonction serveur protégée a `authorized(permission)` ou `authorized()`. Le garde de route ne protège pas l’appel RPC.
 - [ ] Les opérations sur les données de l’appelant prennent l’utilisateur dans `context.auth.user.id`, jamais dans l’entrée.
 - [ ] Les nouvelles permissions figurent dans `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) et ne sont attribuées qu’aux rôles qui en ont besoin.

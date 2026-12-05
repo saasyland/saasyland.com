@@ -8,7 +8,7 @@ metaTitle: "Чекліст безпеки перед злиттям змін"
 
 ## Доступ
 
-- [ ] Приватні сторінки розміщено під захищеним layout: `requireAdmin` (`/admin`) або `requireSignedIn` (`/app`) у `beforeLoad`.
+- [ ] Приватні сторінки розміщено під захищеним layout: `requireAdmin` (`/admin`) або `requireSignedIn` (`/app`) у `beforeLoad`, а сторінка адмінпанелі, якій потрібна власна декларація, викликає з нею `requirePermission`.
 - [ ] Кожна захищена серверна функція має `authorized(permission)` або `authorized()`. Guard маршруту не захищає виклик RPC.
 - [ ] Операції з власними даними того, хто викликає, беруть користувача з `context.auth.user.id`, а не з вхідних даних.
 - [ ] Нові дозволи є в `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) і надані лише тим ролям, яким вони потрібні.

@@ -102,6 +102,12 @@ describe("blogPostsQuery", () => {
     ])
   })
 
+  it("lists the posts for an editor", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    await expect(executeQuery(blogPostsQuery)).resolves.not.toHaveLength(0)
+  })
+
   it("is for staff only", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
 

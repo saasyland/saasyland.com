@@ -12,6 +12,7 @@ metaTitle: "Model bezpieczeństwa: guardy, sesje, limity"
 | -------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | Layout `/app`                  | Przekierowuje do logowania, gdy brak sesji, zachowując stronę jako `redirect`                        |
 | `requireAdmin`       | Layout `/admin`                | Dodatkowo wymaga uprawnienia `admin: ["access"]`, w przeciwnym razie przekierowuje do `/app`         |
+| `requirePermission`  | Każda strona panelu            | Dodatkowo przekierowuje do `/admin`, gdy brak własnego uprawnienia strony                            |
 | `redirectIfSignedIn` | Strony logowania i rejestracji | Kieruje zalogowanego użytkownika do `redirect` lub do jego panelu                                    |
 | `redirectIfVerified` | `/auth/verify-email`           | Kieruje sesję z potwierdzonym adresem do `redirect` albo, zależnie od roli, do `/admin` lub `/app`   |
 | `redirectAfterAuth`  | `/auth/callback`               | Po uwierzytelnieniu kieruje użytkownika do `redirect` albo, zależnie od roli, do `/admin` lub `/app` |

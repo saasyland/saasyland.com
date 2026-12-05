@@ -72,7 +72,7 @@ Der Header zeigt Name und E-Mail-Adresse des Benutzers und dasselbe Aktionsmenü
 - Wer den Benutzer löscht, dessen Profil gerade geöffnet ist, kehrt zu `/admin/users/all` zurück.
 - Jeder Erfolg invalidiert `USER_QUERY_KEYS.ALL` bzw. bei Sitzungen `SESSION_QUERY_KEYS.USER` und zeigt einen Toast; Fehler, darunter eine fehlende Berechtigung, laufen über `useErrorMessage`. Eine Sperre invalidiert zusätzlich `SESSION_QUERY_KEYS.USER`, weil sie die Sitzungen des Nutzers beendet. Die Menüschaltfläche zeigt an, dass sie beschäftigt ist, und reagiert nicht auf Klicks, solange eine ihrer Aktionen läuft.
 
-Jede Serverfunktion prüft ihre eigene Berechtigung mit `authorized(...)` aus `auth.middleware.ts`. Die Statements `user` und `session` sind die `defaultStatements` von Better Auth, und die Rolle `admin` erhält `adminAc` von Better Auth, deshalb ergänzt `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` für die Konsole selbst `admin` und `settings` und für das [Audit-Log](#audit-log) `auditLog`; seine übrigen Statements, `category`, `course`, `order`, `product` und `video`, schützen die anderen Ansichten. Der Guard von `/admin` lässt nur Rollen zu, die `admin: ["access"]` besitzen.
+Jede Serverfunktion prüft ihre eigene Berechtigung mit `authorized(...)` aus `auth.middleware.ts`. Die Statements `user` und `session` sind die `defaultStatements` von Better Auth, und die Rolle `admin` erhält `adminAc` von Better Auth, deshalb ergänzt `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` für die Konsole selbst `admin` und `settings` und für das [Audit-Log](#audit-log) `auditLog`; seine übrigen Statements, `blog`, `category`, `course`, `newsletter`, `order`, `product` und `video`, schützen die anderen Ansichten. Der Guard von `/admin` lässt nur Rollen zu, die `admin: ["access"]` besitzen, und das `beforeLoad` jeder Seite verlangt ihr eigenes Statement: Die Benutzerseiten brauchen `user: ["list"]`, sodass ein Redakteur sie nie erreicht ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)).
 
 ## Einladungen [#invitations]
 
@@ -100,7 +100,7 @@ Der Link öffnet `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getIn
 - **Ausstehend, mit einer anderen Adresse angemeldet:** beide Adressen und **Abmelden**.
 - **Abgelaufen, widerrufen, angenommen oder unbekannt:** was passiert ist, und eine Möglichkeit zur Anmeldung.
 
-Jede Annahme markiert die Einladung nur dann als angenommen, wenn sie offen ist und ihr Link nicht abgelaufen ist, sodass ein Link genau ein Konto eröffnet. Die Rollen selbst sind `admin` und `customer`; sie werden später pro Benutzer mit **Rolle ändern** festgelegt.
+Jede Annahme markiert die Einladung nur dann als angenommen, wenn sie offen ist und ihr Link nicht abgelaufen ist, sodass ein Link genau ein Konto eröffnet. Die Rollen selbst sind `admin`, `editor` und `customer`; sie werden später pro Benutzer mit **Rolle ändern** festgelegt.
 
 ## Audit-Log [#audit-log]
 

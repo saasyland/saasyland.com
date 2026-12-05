@@ -5,10 +5,14 @@ import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Clapperboard, GraduationCap, type LucideIcon, Mail, MailQuestion, Package, UsersRound } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
 import { getVideosQuery } from "~/src/modules/video/use-cases/get-videos"
+
+import { usePermits } from "~/src/hooks/use-permissions"
 
 import { polarProductsQuery } from "~/src/lib/polar-catalogue"
 
@@ -19,6 +23,7 @@ import { ROUTES } from "~/src/routes"
 interface DashboardStat {
   readonly icon: LucideIcon
   readonly label: string
+  readonly permission: Permission
   readonly prefetch: (queryClient: QueryClient) => Promise<unknown>
   readonly to: string
   readonly useValue: () => number
@@ -28,6 +33,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: UsersRound,
     label: "dashboard.auth.registeredUsers",
+    permission: { user: ["list"] },
     prefetch: (queryClient) => queryClient.query({ ...getUsersQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.USERS.ALL,
     useValue: () => useSuspenseQuery(getUsersQuery).data.total,
@@ -35,6 +41,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: Package,
     label: "dashboard.products.totalProducts",
+    permission: { product: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...polarProductsQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.PRODUCTS,
     useValue: () => useSuspenseQuery(polarProductsQuery).data.products.length,
@@ -42,6 +49,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: MailQuestion,
     label: "dashboard.auth.pendingVerification",
+    permission: { user: ["list"] },
     prefetch: (queryClient) => queryClient.query({ ...getUsersQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.USERS.ALL,
     useValue: () => useSuspenseQuery(getUsersQuery).data.pendingVerification,
@@ -49,6 +57,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: GraduationCap,
     label: "dashboard.courses.learners",
+    permission: { course: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...courseProgressQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.COURSES.INDEX,
     useValue: () => useSuspenseQuery(courseProgressQuery).data.learners,
@@ -56,6 +65,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: Clapperboard,
     label: "dashboard.courses.videos",
+    permission: { video: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...getVideosQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.COURSES.INDEX,
     useValue: () => useSuspenseQuery(getVideosQuery).data.total,
@@ -63,6 +73,7 @@ export const DASHBOARD_STATS: readonly DashboardStat[] = [
   {
     icon: Mail,
     label: "dashboard.newsletter.subscribers",
+    permission: { newsletter: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...newsletterSubscribersQuery, staleTime: "static" }),
     to: ROUTES.ADMIN.NEWSLETTER.INDEX,
     useValue: () => useSuspenseQuery(newsletterSubscribersQuery).data.total,
@@ -116,12 +127,16 @@ export const DashboardStatPending = (): JSX.Element => (
   </div>
 )
 
-export const DashboardStats = (): JSX.Element => (
-  <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
-    {DASHBOARD_STATS.map((stat) => (
-      <Suspense fallback={<DashboardStatPending />} key={stat.label}>
-        <StatTile stat={stat} />
-      </Suspense>
-    ))}
-  </dl>
-)
+export const DashboardStats = (): JSX.Element => {
+  const permits = usePermits()
+
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
+      {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
+        <Suspense fallback={<DashboardStatPending />} key={stat.label}>
+          <StatTile stat={stat} />
+        </Suspense>
+      ))}
+    </dl>
+  )
+}

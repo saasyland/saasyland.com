@@ -9,6 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -159,6 +162,7 @@ const queryClients: QueryClient[] = []
 const renderLessonEditor = async (data: Course["editor"] = editor(LESSON)) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${PATH}`))
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
   queryClient.setQueryData(courseEditorQuery({ courseId: COURSE_ID }).queryKey, data)
   queryClient.setQueryData(videoPlaybackQuery({ videoId: RECORDING.id }).queryKey, PLAYBACK)
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()

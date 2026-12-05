@@ -1,9 +1,10 @@
+import { cleanup } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
-import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
+import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
 
-import { breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 
@@ -14,8 +15,10 @@ describe("admin skeletons", () => {
     ["/admin", AdminDashboardPending],
     ["/de-DE/admin/settings", AdminSettingsPending],
   ])("renders the skeleton of the page at %s", (path, Page) => {
-    const page = markupOf(<Page />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter(path, routeTree) })
+    const queryClient = adminQueryClient()
+    const page = renderWithRouter(<Page />, { queryClient }).container.innerHTML
+    cleanup()
+    const { container } = renderWithRouter(<AdminPending />, { queryClient, router: createTestRouter(path, routeTree) })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

@@ -42,6 +42,7 @@
   "signIn": "Iniciar sesión",
   "roles": {
     "admin": "administrador",
+    "editor": "editor",
     "customer": "cliente"
   },
   "welcome": "Te damos la bienvenida a {appName}."

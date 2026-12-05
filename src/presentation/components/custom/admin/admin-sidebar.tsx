@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ADMIN_NAVIGATION } from "~/src/data/navigation"
+import { useAdminNavigation } from "~/src/hooks/use-admin-navigation"
 
 import { cn } from "~/src/lib/cn"
 
@@ -36,6 +36,7 @@ const isActiveUrl = (pathname: string, url: string): boolean => {
 export const AdminSidebar = (): JSX.Element => {
   const t = useTranslations()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const navigation = useAdminNavigation()
 
   return (
     <Sidebar collapsible="icon">
@@ -51,7 +52,7 @@ export const AdminSidebar = (): JSX.Element => {
 
       <SidebarContent className="custom-scrollbar px-2 pt-3">
         <nav aria-label={t("pages.admin.sidebar.navigationLabel")} className="flex flex-col gap-3">
-          {ADMIN_NAVIGATION.map((group) => (
+          {navigation.map((group) => (
             <SidebarGroup className="p-0" key={group.key}>
               <SidebarGroupLabel className="h-7 px-2 text-label text-muted-foreground uppercase" id={`admin-sidebar-${group.key}`}>
                 {t(`pages.admin.sidebar.groups.${group.key}`)}

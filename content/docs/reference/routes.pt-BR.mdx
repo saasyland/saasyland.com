@@ -82,7 +82,7 @@ O layout de `/app` (`app.tsx`) usa `requireSignedIn`.
 
 ## Admin
 
-O layout de `/admin` (`admin.tsx`) usa `requireAdmin`.
+O layout de `/admin` (`admin.tsx`) usa `requireAdmin`, e cada página administrativa que precisa da sua própria declaração executa `requirePermission` com ela em `beforeLoad`.
 
 | Caminho                                        | Constante                  | Arquivo de rota                                                                         |
 | ---------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |

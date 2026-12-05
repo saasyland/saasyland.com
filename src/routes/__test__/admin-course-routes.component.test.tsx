@@ -9,6 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { formattedText, getTestMessages, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
@@ -202,6 +205,7 @@ const LIST: Awaited<ReturnType<NonNullable<typeof getCoursesQuery.queryFn>>> = {
 
 const createAdminCourseRouter = (path: string, editor: Course["editor"]) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
   queryClient.setQueryData(getCoursesQuery.queryKey, LIST)
   queryClient.setQueryData(courseEditorQuery({ courseId: editor.course.id }).queryKey, editor)
   queryClient.setQueryData(courseEditorQuery({ courseId: CREATED_ID }).queryKey, { ...EDITOR, course: { ...COURSE, id: CREATED_ID } })

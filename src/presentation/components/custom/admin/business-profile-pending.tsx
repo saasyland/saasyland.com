@@ -1,7 +1,11 @@
 import type { JSX } from "react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+
 import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
+
+export const BUSINESS_PROFILE_PERMISSION: Permission = { settings: ["manage"] }
 
 const BUSINESS_FIELDS = ["name", "supportEmail"] as const
 

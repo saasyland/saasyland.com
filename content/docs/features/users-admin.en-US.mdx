@@ -72,7 +72,7 @@ The header shows the user's name and email and the same actions menu as the tabl
 - Deleting the user whose profile is open returns to `/admin/users/all`.
 - Every success invalidates `USER_QUERY_KEYS.ALL`, or `SESSION_QUERY_KEYS.USER` for sessions, and shows a toast; errors, a missing permission among them, go through `useErrorMessage`. A ban also invalidates `SESSION_QUERY_KEYS.USER`, because it ends the user's sessions. The menu button shows that it is busy, and takes no press, while one of its actions runs.
 
-Each server function checks its own permission with `authorized(...)` from `auth.middleware.ts`. The `user` and `session` statements are Better Auth's `defaultStatements`, and the `admin` role holds Better Auth's `adminAc`, so `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` adds `admin` and `settings` for the console itself and `auditLog` for the [audit log](#audit-log); its other statements, `category`, `course`, `order`, `product` and `video`, guard the other screens. The `/admin` guard admits only roles that hold `admin: ["access"]`.
+Each server function checks its own permission with `authorized(...)` from `auth.middleware.ts`. The `user` and `session` statements are Better Auth's `defaultStatements`, and the `admin` role holds Better Auth's `adminAc`, so `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` adds `admin` and `settings` for the console itself and `auditLog` for the [audit log](#audit-log); its other statements, `blog`, `category`, `course`, `newsletter`, `order`, `product` and `video`, guard the other screens. The `/admin` guard admits only roles that hold `admin: ["access"]`, and each page's `beforeLoad` requires its own statement: the users pages need `user: ["list"]`, so an editor never reaches them ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)).
 
 ## Invitations
 
@@ -100,7 +100,7 @@ The link opens `/auth/invite?token=…` (`src/routes/auth.invite.tsx`). `getInvi
 - **Pending, signed in with another address:** both addresses and **Sign out**.
 - **Expired, revoked, accepted or unknown:** what happened and a way to sign in.
 
-Each acceptance marks the invitation accepted only while it is open and its link has not expired, so one link opens one account. The roles themselves are `admin` and `customer`, set later per user with **Change role**.
+Each acceptance marks the invitation accepted only while it is open and its link has not expired, so one link opens one account. The roles themselves are `admin`, `editor` and `customer`, set later per user with **Change role**.
 
 ## Audit log
 

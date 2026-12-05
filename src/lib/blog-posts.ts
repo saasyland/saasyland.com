@@ -70,7 +70,7 @@ const readBlogPosts = async (): Promise<BlogPostRow[]> => {
 }
 
 export const getBlogPosts = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ blog: ["read"] })])
   .handler(() => readBlogPosts())
 
 export const blogPostsQuery = queryOptions({

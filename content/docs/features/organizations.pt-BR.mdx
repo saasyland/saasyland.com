@@ -10,7 +10,7 @@ A aplicação não tem um modelo de organizações, equipes ou membros:
 - O plugin de organizações do Better Auth não está instalado.
 - Nenhum módulo ou tabela armazena organizações ou membros.
 - As queries são restritas ao usuário com sessão iniciada ou protegidas por permissões administrativas.
-- As funções são globais: `admin` e `customer` em `auth.roles.ts`.
+- As funções são globais: `admin`, `editor` e `customer` em `auth.roles.ts`.
 
 Para adicionar organizações, comece pelo plugin do Better Auth; a skill de agente `organization-best-practices` em `.agents/skills/better-auth` explica como. Novas tabelas pertencem a um módulo próprio em `src/modules`.
 

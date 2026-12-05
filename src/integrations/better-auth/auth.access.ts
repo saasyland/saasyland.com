@@ -6,8 +6,10 @@ import { ROLE_CODES, isRole } from "~/src/integrations/better-auth/auth.roles"
 export const APP_STATEMENTS = {
   admin: ["access"],
   auditLog: ["read"],
+  blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
@@ -18,6 +20,14 @@ export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS 
 
 export const ROLES = {
   [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [ROLE_CODES.EDITOR]: ac.newRole({
+    admin: APP_STATEMENTS.admin,
+    blog: APP_STATEMENTS.blog,
+    category: APP_STATEMENTS.category,
+    course: APP_STATEMENTS.course,
+    newsletter: APP_STATEMENTS.newsletter,
+    video: APP_STATEMENTS.video,
+  }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 

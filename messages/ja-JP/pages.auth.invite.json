@@ -42,6 +42,7 @@
   "signIn": "ログイン",
   "roles": {
     "admin": "管理者",
+    "editor": "編集者",
     "customer": "顧客"
   },
   "welcome": "{appName}へようこそ。"

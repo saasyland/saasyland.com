@@ -13,6 +13,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) зберігає к�
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | Layout `/app`                    | Без сесії перенаправляє на `/auth/sign-in`, передаючи сторінку як `redirect`                      |
 | `requireAdmin`       | Layout `/admin`                  | Додатково перенаправляє на `/app` без дозволу `admin: ["access"]`                                 |
+| `requirePermission`  | Кожна сторінка адмінпанелі       | Додатково перенаправляє на `/admin` без власної декларації сторінки                               |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Надсилає користувача, що увійшов, на `redirect` або на `/admin` чи `/app`                         |
 | `redirectIfVerified` | `/auth/verify-email`             | Надсилає сесію з підтвердженою адресою на `redirect` або, залежно від ролі, на `/admin` чи `/app` |
 | `redirectAfterAuth`  | `/auth/callback`                 | Надсилає нову сесію на `redirect` або на `/admin` чи `/app` залежно від ролі                      |

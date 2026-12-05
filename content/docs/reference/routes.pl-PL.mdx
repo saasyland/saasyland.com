@@ -82,7 +82,7 @@ Layout `/app` (`app.tsx`) używa `requireSignedIn`.
 
 ## Panel administracyjny
 
-Layout `/admin` (`admin.tsx`) używa `requireAdmin`.
+Layout `/admin` (`admin.tsx`) używa `requireAdmin`, a każda strona panelu, która wymaga własnego uprawnienia, wywołuje z nim `requirePermission` w `beforeLoad`.
 
 | Ścieżka                                        | Stała                      | Plik trasy                                                                              |
 | ---------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |

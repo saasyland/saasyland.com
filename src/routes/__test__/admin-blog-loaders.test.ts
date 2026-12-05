@@ -1,5 +1,7 @@
-import { afterEach, describe, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -25,5 +27,13 @@ describe("admin blog route loaders", () => {
     const router = await loadAsAdmin("/admin/blog")
 
     expectPrefetched(router, blogPostsQuery, [])
+  })
+
+  it("lets an editor read the published posts at /admin/blog", async () => {
+    vi.spyOn(blogPostsQuery, "queryFn")
+    const router = await loadAsAdmin("/admin/blog", createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(blogPostsQuery.queryFn).toHaveBeenCalledOnce()
   })
 })

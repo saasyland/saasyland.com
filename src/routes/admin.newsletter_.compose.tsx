@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -30,7 +32,10 @@ const NewsletterComposePage = (): JSX.Element => {
 const COMPOSE_NAMESPACE = "pages.admin.newsletter.compose"
 const NAMESPACES = [COMPOSE_NAMESPACE, "pages.admin.newsletter", "newsletter-issue.validations"] as const
 
+const PERMISSION: Permission = { newsletter: ["create"] }
+
 export const Route = createFileRoute("/admin/newsletter_/compose")({
+  beforeLoad: requirePermission(PERMISSION),
   component: NewsletterComposePage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -43,5 +48,5 @@ export const Route = createFileRoute("/admin/newsletter_/compose")({
   },
   head: pageHead(ROUTES.ADMIN.NEWSLETTER.COMPOSE),
   pendingComponent: AdminNewsletterComposePending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

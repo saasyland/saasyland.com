@@ -9,7 +9,7 @@ import { NEWSLETTER_STATUS, NEWSLETTER_SUBSCRIBER_QUERY_KEYS } from "~/src/modul
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
 export const getNewsletterSubscribers = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ newsletter: ["read"] })])
   .handler(async () => {
     const totals = await db
       .select({ total: count() })

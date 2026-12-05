@@ -1,5 +1,7 @@
 import { type JSX, Suspense } from "react"
 
+import { usePermits } from "~/src/hooks/use-permissions"
+
 import { CourseProgress } from "~/src/presentation/components/custom/admin/courses/course-progress"
 import { DASHBOARD_PANELS, type DashboardPanelKey } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { SignupsChart } from "~/src/presentation/components/custom/admin/dashboard/signups-chart"
@@ -15,16 +17,20 @@ const PANELS: Readonly<Record<DashboardPanelKey, () => JSX.Element>> = {
   unlicensedOrders: UnlicensedOrders,
 }
 
-export const DashboardPanels = (): JSX.Element => (
-  <>
-    {DASHBOARD_PANELS.map(({ key, Pending }) => {
-      const Panel = PANELS[key]
+export const DashboardPanels = (): JSX.Element => {
+  const permits = usePermits()
 
-      return (
-        <Suspense fallback={<Pending />} key={key}>
-          <Panel />
-        </Suspense>
-      )
-    })}
-  </>
-)
+  return (
+    <>
+      {DASHBOARD_PANELS.filter(({ permission }) => permits(permission)).map(({ key, Pending }) => {
+        const Panel = PANELS[key]
+
+        return (
+          <Suspense fallback={<Pending />} key={key}>
+            <Panel />
+          </Suspense>
+        )
+      })}
+    </>
+  )
+}

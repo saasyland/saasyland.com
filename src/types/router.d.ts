@@ -1,3 +1,5 @@
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+
 import type { getRouter } from "~/src/router"
 
 declare module "@tanstack/react-router" {
@@ -9,6 +11,7 @@ declare module "@tanstack/react-router" {
     contentId?: string
     dark?: boolean
     namespaces?: readonly string[]
+    permission?: Permission
     underHeader?: boolean
   }
 }

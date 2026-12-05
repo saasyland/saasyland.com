@@ -13,6 +13,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) memorizza utenti, se
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `requireSignedIn`    | Layout `/app`                    | Reindirizza a `/auth/sign-in` senza sessione, con la pagina come `redirect`                            |
 | `requireAdmin`       | Layout `/admin`                  | Reindirizza inoltre a `/app` senza il permesso `admin: ["access"]`                                     |
+| `requirePermission`  | Ogni pagina di amministrazione   | Reindirizza inoltre a `/admin` senza la dichiarazione propria della pagina                             |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Manda l’utente autenticato a `redirect`, oppure a `/admin` o `/app`                                    |
 | `redirectIfVerified` | `/auth/verify-email`             | Invia una sessione con l’indirizzo confermato a `redirect` o, a seconda del ruolo, a `/admin` o `/app` |
 | `redirectAfterAuth`  | `/auth/callback`                 | Manda la nuova sessione a `redirect`, oppure a `/admin` o `/app` in base al ruolo                      |

@@ -133,7 +133,7 @@ const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): P
 }
 
 export const sendNewsletterIssue = createServerFn({ method: "POST" })
-  .middleware([authorized({ admin: ["access"] }), withRateLimit("send-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
+  .middleware([authorized({ newsletter: ["send"] }), withRateLimit("send-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
   .validator((input: NewsletterIssue["sendNewsletterIssue"]) => newsletterIssueZodSchemas.sendNewsletterIssue.parse(input))
   .handler(async ({ data: { issueId } }) => {
     const origin = trustedRequestOrigin(getRequest())

@@ -42,6 +42,7 @@
   "signIn": "Anmelden",
   "roles": {
     "admin": "Administrator",
+    "editor": "Redakteur",
     "customer": "Kunde"
   },
   "welcome": "Willkommen bei {appName}."

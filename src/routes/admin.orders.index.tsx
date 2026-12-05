@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -44,7 +46,10 @@ const OrdersPage = (): JSX.Element => {
 const ORDERS_NAMESPACE = "pages.admin.orders"
 const NAMESPACES = [ORDERS_NAMESPACE, "countries"] as const
 
+const PERMISSION: Permission = { order: ["read"] }
+
 export const Route = createFileRoute("/admin/orders/")({
+  beforeLoad: requirePermission(PERMISSION),
   component: OrdersPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -58,5 +63,5 @@ export const Route = createFileRoute("/admin/orders/")({
   },
   head: pageHead(ROUTES.ADMIN.ORDERS),
   pendingComponent: AdminOrdersPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

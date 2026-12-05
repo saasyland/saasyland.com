@@ -77,6 +77,10 @@ describe("getBusinessProfile", () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
     await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+
+    signInAs(ROLE_CODES.EDITOR)
+
+    await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 
@@ -116,6 +120,10 @@ describe("updateBusinessProfile", () => {
 
   it("requires the settings permission", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
+
+    await expect(executeMutation(updateBusinessProfileMutation, PROFILE)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+
+    signInAs(ROLE_CODES.EDITOR)
 
     await expect(executeMutation(updateBusinessProfileMutation, PROFILE)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

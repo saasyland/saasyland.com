@@ -12,8 +12,10 @@ metaTitle: "ロールと権限：宣言とチェックの方法"
 export const APP_STATEMENTS = {
   admin: ["access"],
   auditLog: ["read"],
+  blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
@@ -24,27 +26,58 @@ export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS 
 
 export const ROLES = {
   [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [ROLE_CODES.EDITOR]: ac.newRole({
+    admin: APP_STATEMENTS.admin,
+    blog: APP_STATEMENTS.blog,
+    category: APP_STATEMENTS.category,
+    course: APP_STATEMENTS.course,
+    newsletter: APP_STATEMENTS.newsletter,
+    video: APP_STATEMENTS.video,
+  }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 ```
 
-- `APP_STATEMENTS` は、リソースごとに 1 つのステートメントをリソース順に並べます。管理画面とその設定には `admin` と `settings`、その[監査ログ](/docs/features/users-admin#audit-log)には `auditLog`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。
+- `APP_STATEMENTS` は、リソースごとに 1 つのステートメントをリソース順に並べます。管理画面とその設定には `admin` と `settings`、その[監査ログ](/docs/features/users-admin#audit-log)には `auditLog`、ブログ記事の一覧には `blog`、購読者と配信する号には `newsletter`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。
 - Better Auth の `defaultStatements` は、`user` と `session` のリソースを追加します（`user: ["list", "set-role", "ban", "impersonate", "delete"]` や `session: ["list", "revoke"]` など）。
-- `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
+- `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。`editor` には `admin`、`blog`、`category`、`course`、`newsletter`、`video` が付与されます。編集者は管理画面でブログ、コース、ニュースレターを扱い、ユーザー、注文、製品、事業者プロフィールには到達しません。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
 - プロジェクトが外す機能は、そのステートメントも一緒に持っていきます。`scripts/features.ts` が `APP_STATEMENTS.course` のようにそれらを名指しし、刈り込みのルールがオブジェクトからそれらを削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - `ROLE_VALUES` は、`user.role` カラムと `user.zod.ts` のロールのスキーマに型を与えます。
 - `authorized` と `hasPermission` が受け取る型 `Permission` は `APP_STATEMENTS` から組み立てられます。そのため、そこで宣言されていないステートメントやアクションはコンパイルを通りません。
 
 ## 権限をチェックする場所
 
-| レイヤー           | チェック                                                                  |
-| ------------------ | ------------------------------------------------------------------------- |
-| ルートガード       | `requireAdmin` が `/admin` 領域全体で `admin: ["access"]` を要求します    |
-| サーバー関数       | 保護されたすべての操作で `authorized({ product: ["update"] })` を使います |
-| サインイン済みのみ | 呼び出し元自身のデータに対する操作には `authorized()` を使います          |
-| その他の場所       | `hasPermission({ permission, role })` が真偽値を返します                  |
+| レイヤー           | チェック                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| ルートガード       | `requireAdmin` が `/admin` 領域全体で `admin: ["access"]` を要求します                                          |
+| ページガード       | 管理ページの `beforeLoad` にある `requirePermission(PERMISSION)` が、そのページ自身のステートメントを要求します |
+| サーバー関数       | 保護されたすべての操作で `authorized({ product: ["update"] })` を使います                                       |
+| サインイン済みのみ | 呼び出し元自身のデータに対する操作には `authorized()` を使います                                                |
+| メニュー           | `useCanOpen` と `usePermits`（`src/hooks/use-permissions.ts`）が、ロールが開けないものや読めないものを隠します  |
+| その他の場所       | `hasPermission({ permission, role })` が真偽値を返します                                                        |
 
-ルートガードが決めるのは、どのページをレンダリングするかだけです。サーバー関数は RPC で直接呼び出せるため、それぞれが自分で権限をチェックする必要があります。ボタンを非表示にするのは表示上の処理であり、認可ではありません。
+ルートガードとページガードが決めるのは、どのページをレンダリングするかだけです。サーバー関数は RPC で直接呼び出せるため、それぞれが自分で権限をチェックする必要があります。ボタンを非表示にするのは表示上の処理であり、認可ではありません。
+
+## ページとメニュー [#pages-and-menus]
+
+`admin: ["access"]` より多くの権限が必要な管理ページは、そのステートメントを `PERMISSION` として一度だけ記述し、2 か所で使います。`beforeLoad` の `requirePermission` は、それを持たないログイン中のスタッフを `/admin` に戻し、`staticData.permission` はメニューが読み取ります。
+
+```tsx title="src/routes/admin.courses.tsx"
+const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
+
+const PERMISSION: Permission = { course: ["read"] }
+
+export const Route = createFileRoute("/admin/courses")({
+  beforeLoad: requirePermission(PERMISSION),
+  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
+  pendingComponent: AdminCourseSectionPending,
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+})
+```
+
+- レイアウトの権限は、その配下のページにも適用されます。`admin.users.tsx` は `user: ["list"]` を要求し、`admin.users.audit-log.tsx` は自分のページのために `auditLog: ["read"]` を追加します。ダッシュボードと設定に必要なのは `admin: ["access"]` だけです。
+- `useCanOpen` はパスをルートツリーと照合し、途中にあるすべてのルートの `staticData.permission` をチェックします。そのため、メニュー項目はログイン中のロールがそのページを開ける場合にだけ表示されます。対象は、サイドバー（`useAdminNavigation`）、コマンドパレットのページ、クイックアクション、最近使った項目、ダッシュボードのアクションです。サイドバーのスケルトンも同じ項目を描画します。
+- ページを開くのではなくデータを読む項目のリストは、そのクエリに必要な権限を記述します。`COMMAND_SEARCHES`、`DASHBOARD_STATS`、`DASHBOARD_PANELS` です。ダッシュボードのローダーはロールが持つ権限の項目だけをプリフェッチし、`usePermits` はページとそのスケルトンでそれらだけを表示します。ダッシュボードのユーザーカードには `user: ["list"]` が、設定の事業者プロフィールとロゴのカードには `settings: ["manage"]` が必要です。
 
 ## 権限を追加する
 
@@ -57,7 +90,7 @@ export const ROLES = {
 
 1. `auth.roles.ts` の `ROLE_CODES` と `ROLE_VALUES` にコードを追加します。
 2. `auth.access.ts` の `ROLES` に、そのロールが使えるステートメントと一緒にロールを追加します。
-3. すべてのロケールの `messages/<locale>/pages.admin.users.json` にある `filters.role.options` に、ロールのラベルを追加します。
+3. すべてのロケールでロールのラベルを追加します。`pages.admin.users.json` の `filters.role.options`、`pages.admin.dashboard.json` の `users.table.role`、そして文中でロールを示す `emails.invitation-email.json` と `pages.auth.invite.json` の `roles` です。
 
 認証クライアント（`auth.client.ts`）は `ac` と `ROLES` を受け取るため、ブラウザでの管理操作も同じ定義を使います。
 

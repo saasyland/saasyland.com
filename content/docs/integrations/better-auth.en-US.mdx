@@ -27,6 +27,7 @@ Better Auth stores users, accounts, sessions and verification tokens in D1 throu
 | -------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app`                           | Redirects to sign-in without a session, with the page as `redirect`, and returns the session |
 | `requireAdmin`       | `/admin`                         | Also requires the `admin: ["access"]` permission, otherwise redirects to `/app`              |
+| `requirePermission`  | Each admin page                  | Requires the page's own statement, otherwise redirects to `/admin`                           |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Sends a signed-in user to `redirect`, or to `/admin` or `/app` by role                       |
 | `redirectAfterAuth`  | `/auth/callback`                 | Requires a session, then redirects to `redirect` or to the workspace for the role            |
 | `redirectIfVerified` | `/auth/verify-email`             | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role     |
@@ -43,7 +44,7 @@ Page guards only protect navigation, so every protected server function checks t
 
 ## Roles and permissions
 
-`auth.roles.ts` defines two roles: `admin` and `customer` (the default for new accounts). `auth.access.ts` declares the statements of every resource in `APP_STATEMENTS`: `admin` and `settings` for the admin console and its settings, `auditLog` for its audit log, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. It grants them all to admins, who also receive Better Auth's admin statements, and builds the access control and the roles from them. `hasPermission({ permission, role })` is shared by guards, middleware and the UI. See [Roles and permissions](/docs/guides/roles-and-permissions).
+`auth.roles.ts` defines three roles: `admin`, `editor` and `customer` (the default for new accounts). `auth.access.ts` declares the statements of every resource in `APP_STATEMENTS`: `admin` and `settings` for the admin console and its settings, `auditLog` for its audit log, `blog` for the list of blog posts, `newsletter` for the newsletter, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. It grants them all to admins, who also receive Better Auth's admin statements, grants editors the content, the courses and the newsletter, and builds the access control and the roles from them. `hasPermission({ permission, role })` is shared by guards, middleware and the UI. See [Roles and permissions](/docs/guides/roles-and-permissions).
 
 ## Plugins
 

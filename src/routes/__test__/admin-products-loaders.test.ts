@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { productSalesQuery } from "~/src/modules/order/use-cases/get-product-sales"
 
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
 import { polarProductsQuery } from "~/src/lib/polar-catalogue"
+
+import { ROUTES } from "~/src/routes"
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -40,5 +45,15 @@ describe("admin products route loaders", () => {
       expect(router.options.context.queryClient.isFetching()).toBe(0)
     })
     expectPrefetched(router, polarProductsQuery, expect.objectContaining({ read: POLAR_READ.AVAILABLE }))
+  })
+
+  it("stops an editor at /admin/products before the catalogue or the sales load", async () => {
+    vi.spyOn(polarProductsQuery, "queryFn")
+    vi.spyOn(productSalesQuery, "queryFn")
+    const router = await loadAsAdmin(ROUTES.ADMIN.PRODUCTS, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    expect(router.state.matches).toStrictEqual([])
+    expect(polarProductsQuery.queryFn).not.toHaveBeenCalled()
+    expect(productSalesQuery.queryFn).not.toHaveBeenCalled()
   })
 })

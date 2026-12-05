@@ -135,6 +135,12 @@ describe("getCourses", () => {
 
     await expect(executeQuery(getCoursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
+
+  it("lists the courses for an editor", async () => {
+    signInAs(ROLE_CODES.EDITOR)
+
+    await expect(executeQuery(getCoursesPageQuery())).resolves.toHaveProperty("total", 3)
+  })
 })
 
 describe("getCourseEditor", () => {

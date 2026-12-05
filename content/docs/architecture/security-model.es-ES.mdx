@@ -12,6 +12,7 @@ metaTitle: "Seguridad: guardas, sesiones y rate limiting"
 | -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | Layout de `/app`                       | Redirige al inicio de sesión si no hay sesión y conserva la página como `redirect`                |
 | `requireAdmin`       | Layout de `/admin`                     | Además exige el permiso `admin: ["access"]`; si no, redirige a `/app`                             |
+| `requirePermission`  | Cada página de administración          | Además redirige a `/admin` si falta la declaración propia de la página                            |
 | `redirectIfSignedIn` | Páginas de inicio de sesión y registro | Envía al usuario con sesión iniciada a `redirect` o a su espacio de trabajo                       |
 | `redirectIfVerified` | `/auth/verify-email`                   | Envía una sesión con una dirección confirmada a `redirect` o, según su rol, a `/admin` o a `/app` |
 | `redirectAfterAuth`  | `/auth/callback`                       | Envía al usuario a `redirect` o, según el rol, a `/admin` o `/app` tras la autenticación          |

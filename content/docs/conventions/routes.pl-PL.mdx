@@ -110,13 +110,15 @@ Strona, której drugorzędne sekcje czekają na wolniejsze dane, takie jak katal
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS]) {
+    const permits = (permission: Permission): boolean => hasPermission({ permission, role: context.session.user.role })
+    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS].filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient).catch(noop)
     }
+    const users = getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize })
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize }), staleTime: "static" }),
+      permits(DASHBOARD_USERS_PERMISSION) && context.queryClient.query({ ...users, staleTime: "static" }),
       TimeSeriesBars.preload?.(),
     ])
     return { locale, metadata }
@@ -137,17 +139,20 @@ Przy żądaniu TanStack Start w jednej odpowiedzi wysyła od razu stronę aż do
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
+const PERMISSION: Permission = { course: ["read"] }
+
 export const Route = createFileRoute("/admin/courses")({
+  beforeLoad: requirePermission(PERMISSION),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })
 ```
 
 - Layout deklaruje `const NAMESPACES = [...] as const` nad `export const Route` i wczytuje je z wyprzedzeniem. Gdy nie ma żadnych, pomija tę opcję; nie ma `namespaces: []`.
 - Layout wymienia w swoich `NAMESPACES`, jako zwykłe napisy, każdą przestrzeń nazw, której potrzebują jego strony i ich komponenty, także przestrzenie nazw innych funkcji. `/app` wymienia `pages.license`, `pages.withdrawal` i `withdrawal.validations`, bo jego przegląd pokazuje kartę licencji i ofertę, a strona licencji – kartę odstąpienia od umowy; `/admin/users` wymienia `pages.admin.customers`, `pages.admin.orders` i `pages.admin.users.license`, a `/_site/_marketing` i `/_site/docs` wymieniają `auth.validations`, bo ich stopki pokazują formularz newslettera, przy czym layout marketingowy wymienia też `withdrawal.validations`. Pominięcie funkcji usuwa jej pliki komunikatów, a reguła czyszczenia usuwa każdy napis, który wskazuje jeden z nich ([Testy](/docs/conventions/testing#tests-follow-the-features)).
 - Komponent, jeśli layout go renderuje, nazywa się `<Name>Layout` i umieszcza `<Outlet />`.
-- Guard trafia do `beforeLoad` w layoucie, do którego należą strony: `beforeLoad: requireAdmin` w `admin.tsx`, `requireSignedIn` w `app.tsx` oraz w obu layoutach stron uwierzytelniania. Guardy decydują tylko o nawigacji; każda funkcja serwerowa i tak sprawdza własne uprawnienie.
+- Guard trafia do `beforeLoad` w layoucie, do którego należą strony: `beforeLoad: requireAdmin` w `admin.tsx`, `requireSignedIn` w `app.tsx` oraz w obu layoutach stron uwierzytelniania. Strona lub layout panelu administracyjnego, który wymaga własnego uprawnienia, dodaje `beforeLoad: requirePermission(PERMISSION)` i to samo `PERMISSION` w `staticData`, jak `admin.courses.tsx` powyżej ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Guardy decydują tylko o nawigacji; każda funkcja serwerowa i tak sprawdza własne uprawnienie.
 
 ## Kolejność opcji
 

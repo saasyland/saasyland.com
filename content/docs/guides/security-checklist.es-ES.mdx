@@ -7,7 +7,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 
 ## Acceso
 
-- [ ] Las páginas privadas están bajo un layout protegido: `requireAdmin` (`/admin`) o `requireSignedIn` (`/app`) en `beforeLoad`.
+- [ ] Las páginas privadas están bajo un layout protegido: `requireAdmin` (`/admin`) o `requireSignedIn` (`/app`) en `beforeLoad`, y una página de administración que necesita su propia declaración ejecuta `requirePermission` con ella.
 - [ ] Cada función de servidor protegida tiene `authorized(permission)` o `authorized()`. El guard de ruta no protege la llamada RPC.
 - [ ] Las operaciones sobre los datos del propio usuario toman el usuario de `context.auth.user.id`, nunca de la entrada.
 - [ ] Los permisos nuevos están en `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) y solo se conceden a los roles que los necesitan.

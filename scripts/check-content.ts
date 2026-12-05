@@ -408,7 +408,12 @@ export const mdxProblems = (translation: Translation): string[] => {
     problems.push(`Unresolved translation marker in ${label}`)
   }
 
-  if (BRACE_PATTERN.test(proseWithoutCode(target).replaceAll(JSX_TAG_PATTERN, "").replaceAll(ESCAPED_BRACE_PATTERN, ""))) {
+  if (
+    proseWithoutCode(target)
+      .replaceAll(ESCAPED_BRACE_PATTERN, "")
+      .split(JSX_TAG_PATTERN)
+      .some((text) => BRACE_PATTERN.test(text))
+  ) {
     problems.push(`A brace outside code in ${label} is an MDX expression, which fails when the page renders`)
   }
 

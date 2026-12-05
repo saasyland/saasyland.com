@@ -1,0 +1,12 @@
+{
+  "items": {
+    "free": {
+      "question": "Is there a free version?",
+      "answer": "Yes: this website’s own source, under the MIT licence. It is a working SaaS on TanStack Start with sign-in, billing, an admin, docs and a blog in {languages, number} languages; <open>see what the open-source code includes</open>. The paid CLI writes a new project with only the stack you choose, without this site’s shop and courses."
+    },
+    "nextjs": {
+      "question": "Does it work with Next.js?",
+      "answer": "Not yet. Today the CLI writes TanStack Start on React. Next.js and the other frameworks in the configurator are on the <roadmap>roadmap</roadmap>, and until each one ships the CLI refuses it rather than write a half-finished project."
+    }
+  }
+}

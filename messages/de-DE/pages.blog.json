@@ -78,7 +78,7 @@
     "cta": {
       "label": "SaaSy Land",
       "title": "Die SaaS-Basis, die dein KI‑Agent nicht kaputtmacht",
-      "body": "Authentifizierung in deiner eigenen Datenbank, E-Mails, ein Adminbereich und {languages, plural, one {# Sprache} other {# Sprachen}}. Strikte Typen, Lint-Regeln und eine verbindliche Codeabdeckung von {coverageThreshold, number} % lassen jeden Pull-Request scheitern, der etwas davon kaputtmacht, und eine AGENTS.md erklärt deinem Agenten die Regeln. {generation, select, available {Die CLI schreibt all das als reinen Code im Stack deiner Wahl.} other {Sobald die Projektgenerierung kommt, schreibt die CLI daraus reinen Code im Stack deiner Wahl.}}",
+      "body": "Authentifizierung in deiner eigenen Datenbank, E-Mails, ein Adminbereich und {languages, plural, one {# Sprache} other {# Sprachen}}, alles mit Tests abgesichert. {generation, select, available {Die CLI schreibt all das als reinen Code im Stack deiner Wahl.} other {Sobald die Projektgenerierung kommt, schreibt die CLI daraus reinen Code im Stack deiner Wahl.}}",
       "primary": "Preise ansehen",
       "secondary": "Zur Dokumentation"
     },

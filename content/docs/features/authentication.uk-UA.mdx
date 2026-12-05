@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-Є дві ролі: `admin` і `customer` (типова для нових користувачів).
+Ролі: `admin`, `editor` і `customer` (типова для нових користувачів). Редактор працює з курсами, розсилкою й блогом в адмінпанелі.
 
 ## Пов’язані посібники
 

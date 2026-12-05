@@ -1,4 +1,6 @@
+import { CHOICE_GROUP, STACK_CHOICES, STACK_EXTRAS } from "@saasyland/stack"
 import { API_BASE_PATH } from "@saasyland/stack/api"
+import { TEMPLATE_SUPPORT } from "@saasyland/stack/cli"
 import { execFileSync } from "node:child_process"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { basename, posix } from "node:path"
@@ -6,6 +8,7 @@ import { seededAccounts } from "virtual:repository-tables"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { TIME_RANGES } from "~/src/modules/_core/utils/time-series"
@@ -14,13 +17,15 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 
 import { LOCAL_SERVER, TEST_SERVER_PORTS } from "~/src/data/local-server"
-import { FOOTER_NAVIGATION } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION, FOOTER_NAVIGATION } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
+import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS } from "~/src/lib/deployment"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
+import { loadLocaleMessages } from "~/scripts/i18n-messages"
 import { LOCAL_ADMIN } from "~/scripts/local-admin"
 import { ROUTES } from "~/src/routes"
 
@@ -37,7 +42,10 @@ const MANIFEST = zod
 const SCRIPTS = Object.keys(MANIFEST.scripts)
 const DEPENDENCIES = new Set([...Object.keys(MANIFEST.dependencies), ...Object.keys(MANIFEST.devDependencies)])
 const LINT_CONFIG = readFileSync("vite.config.ts", "utf8")
-const WORKFLOWS = globSync(".github/workflows/*.yml").map((path) => readFileSync(path, "utf8"))
+const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted()
+const WORKFLOWS = WORKFLOW_FILES.map((path) => readFileSync(path, "utf8"))
+const MESSAGES: unknown = loadLocaleMessages(I18N.DEFAULT_LOCALE)
+const MESSAGE_NODE = zod.record(zod.string(), zod.unknown())
 const TRACKED_NAMES = new Set(
   execFileSync("git", ["ls-files"], { encoding: "utf8" })
     .split("\n")
@@ -70,6 +78,29 @@ const STRUCTURE_LINE = /^(?<indent> *)(?<name>\S+)/u
 const EXTERNAL_LINK = /^(?:https?:|mailto:|#)/u
 const EXTENSION_ONLY = /^\.[a-z]+$/u
 const STRUCTURE_INDENT = 2
+const TABLE_HEADER_LINES = 2
+const CLI_TABLE = /^\| Question +\|[\s\S]*?\n\n/mu
+const ARRIVING_COMBINATIONS = /^Not generated together yet: (?<combinations>.+)\.$/gmu
+const CHECK_STEPS = /(?<=`bun run check` runs )[^\n]+, in that order\./u
+const ROLES_SENTENCE = /The built-in application roles are [^;]+;/u
+const DEFAULT_ROLE_SENTENCE = /new accounts receive `[^`]+`/u
+const SCRIPT_STEP_SEPARATOR = " && "
+const BUN_RUN_PREFIX = /^bun run /u
+const LIST_SEPARATOR = ", "
+const COMBINATION_SEPARATOR = " with "
+const MENU_SEPARATOR = " · "
+const NOTHING_LISTED = "—"
+const NO_BREAK_SPACE = "\u00A0"
+const WORKFLOW_NAME = /^name: (?<name>.+)$/mu
+const WORKFLOW_TRIGGERS = /^on:\n(?<triggers>(?:[ \t].*\n|\n)*)/mu
+const WORKFLOW_TRIGGER = /^ {2}(?<trigger>\w+):/gmu
+const WORKFLOW_ROW = /^\| \[(?<name>[^\]]+)\]\((?<path>\.github\/workflows\/[\w-]+\.yml)\)/gmu
+const REUSABLE_TRIGGER = "workflow_call"
+const HEADING = /^#{1,6} (?<text>.+)$/gmu
+const HEADING_ID = /\s*\[#(?<id>[\w-]+)\]$/u
+const MARKDOWN_LINK = /\[(?<text>[^\]]*)\]\([^)]*\)/gu
+const SLUG_DROPPED = /[^\p{L}\p{N} _-]/gu
+const ANCHOR_LINK = /\]\((?<path>[^)\s#]*)#(?<anchor>[^)\s]+)\)/gu
 
 const ACCEPTED = [
   "Article 11a",
@@ -228,6 +259,23 @@ const CLAIMS: readonly Claim[] = [
       WORKFLOWS.some((workflow) => workflow.includes(depth)) && !WORKFLOWS.some((workflow) => workflow.includes("filter: tree:0")),
   },
   { name: "the local admin", pattern: /Sign in as `(?<email>[^`]+)` and open/gu, value: equals({ email: LOCAL_ADMIN.EMAIL }) },
+  { name: "the languages", pattern: /(?<count>\d+) languages/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
+  { name: "the languages badge", pattern: /badge\/languages-(?<count>\d+)-/gu, value: equals({ count: REPOSITORY_FACTS.languages }) },
+  {
+    name: "the coverage in the summary",
+    pattern: /(?<threshold>\d+)% test coverage/gu,
+    value: equals({ threshold: REPOSITORY_FACTS.coverageThreshold }),
+  },
+  {
+    name: "the coverage badge",
+    pattern: /badge\/coverage-(?<threshold>\d+)%25-/gu,
+    value: equals({ threshold: REPOSITORY_FACTS.coverageThreshold }),
+  },
+  {
+    name: "the refund window",
+    pattern: /full refund within (?<days>\d+) days/gu,
+    value: equals({ days: REFUND_TERMS.WITHDRAWAL_DAYS }),
+  },
 ]
 
 const claimProblems = (readme: string): string[] =>
@@ -338,6 +386,95 @@ const structurePaths = (readme: string): string[] => {
 const listedCodes = (readme: string, pattern: RegExp): string[] =>
   [...(pattern.exec(readme)?.[0] ?? "").matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
 
+const messageAt = (key: string): string =>
+  zod
+    .string()
+    .parse(key.split(".").reduce<unknown>((node, segment) => MESSAGE_NODE.parse(node)[segment], MESSAGES))
+    .replaceAll(NO_BREAK_SPACE, " ")
+
+const optionLabel = (choiceId: string, optionId: string): string => messageAt(`stack.${choiceId}.options.${optionId}`)
+
+const cellOf = (labels: readonly string[]): string => (labels.length > 0 ? labels.join(LIST_SEPARATOR) : NOTHING_LISTED)
+
+interface CliChoice {
+  readonly choiceId: string
+  readonly generated: readonly string[]
+  readonly optionIds: readonly string[]
+}
+
+const cliRow = ({ choiceId, generated, optionIds }: CliChoice): string[] => [
+  messageAt(`stack.${choiceId}.label`),
+  cellOf(optionIds.filter((optionId) => generated.includes(optionId)).map((optionId) => optionLabel(choiceId, optionId))),
+  cellOf(optionIds.filter((optionId) => !generated.includes(optionId)).map((optionId) => optionLabel(choiceId, optionId))),
+]
+
+const tableRows = (table: string): string[][] =>
+  table
+    .trim()
+    .split("\n")
+    .slice(TABLE_HEADER_LINES)
+    .map((row) =>
+      row
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    )
+
+const triggersOf = (workflow: string): string[] =>
+  [...(WORKFLOW_TRIGGERS.exec(workflow)?.groups?.["triggers"] ?? "").matchAll(WORKFLOW_TRIGGER)].map(
+    ({ groups }) => groups?.["trigger"] ?? "",
+  )
+
+const STANDALONE_WORKFLOWS = WORKFLOW_FILES.map((path, index) => ({ path, source: WORKFLOWS[index] ?? "" }))
+  .filter(({ source }) => triggersOf(source).some((trigger) => trigger !== REUSABLE_TRIGGER))
+  .map(({ path, source }) => ({ name: WORKFLOW_NAME.exec(source)?.groups?.["name"] ?? "", path }))
+
+const workflowProblems = (readme: string): string[] => {
+  const listed = new Map([...readme.matchAll(WORKFLOW_ROW)].map(({ groups }) => [groups?.["path"] ?? "", groups?.["name"] ?? ""]))
+  const unknown = [...listed.keys()]
+    .filter((path) => !STANDALONE_WORKFLOWS.some((workflow) => workflow.path === path))
+    .map((path) => `README.md lists ${path}, which does not run on its own`)
+
+  return [
+    ...STANDALONE_WORKFLOWS.flatMap(({ name, path }) => {
+      const listedName = listed.get(path)
+
+      if (listedName === undefined) {
+        return [`README.md does not list ${path}`]
+      }
+
+      return listedName === name ? [] : [`README.md calls ${path} "${listedName}", which GitHub shows as "${name}"`]
+    }),
+    ...unknown,
+  ]
+}
+
+const slugOf = (heading: string): string =>
+  heading.replaceAll(MARKDOWN_LINK, "$<text>").toLowerCase().replaceAll(SLUG_DROPPED, "").replaceAll(" ", "-")
+
+const headingIds = (markdown: string): Set<string> =>
+  new Set(
+    [...markdown.replaceAll(FENCED_CODE, " ").matchAll(HEADING)].map(({ groups }) => {
+      const text = groups?.["text"] ?? ""
+
+      return HEADING_ID.exec(text)?.groups?.["id"] ?? slugOf(text)
+    }),
+  )
+
+const anchorProblems = (readme: string): string[] =>
+  [...readme.matchAll(ANCHOR_LINK)].flatMap(({ groups }) => {
+    const path = groups?.["path"] ?? ""
+    const anchor = groups?.["anchor"] ?? ""
+
+    if (EXTERNAL_LINK.test(path)) {
+      return []
+    }
+
+    const target = path.length > 0 ? readFileSync(path, "utf8") : readme
+
+    return headingIds(target).has(anchor) ? [] : [`README.md links ${path}#${anchor}, which has no such heading`]
+  })
+
 const LEGAL_PATHS = [
   ROUTES.AFFILIATES,
   ...FOOTER_NAVIGATION.filter(({ key }) => key === FOOTER_COLUMN.LEGAL).flatMap(({ links }) => links.map(({ to }) => to)),
@@ -376,6 +513,80 @@ describe("README.md", () => {
         ),
       ),
     ).toStrictEqual(new Set(LIVE_SITE_CHECKS.map(({ path }) => path)))
+  })
+
+  it("lists what the CLI's templates generate as TEMPLATE_SUPPORT in @saasyland/stack/cli says", () => {
+    const generated: Readonly<Record<string, readonly string[]>> = TEMPLATE_SUPPORT.choices
+
+    expect(tableRows(CLI_TABLE.exec(README)?.[0] ?? "")).toStrictEqual([
+      ...STACK_CHOICES.map((choice) =>
+        cliRow({
+          choiceId: choice.id,
+          generated: generated[choice.id] ?? [],
+          optionIds: choice.options.map(({ id }) => id),
+        }),
+      ),
+      cliRow({
+        choiceId: CHOICE_GROUP.EXTRAS,
+        generated: TEMPLATE_SUPPORT.extras,
+        optionIds: STACK_EXTRAS.map(({ id }) => id),
+      }),
+    ])
+    expect(
+      [...README.matchAll(ARRIVING_COMBINATIONS)].flatMap(({ groups }) => (groups?.["combinations"] ?? "").split(LIST_SEPARATOR)),
+    ).toStrictEqual(
+      TEMPLATE_SUPPORT.arriving.map((rule) =>
+        Object.entries(rule)
+          .flatMap(([choiceId, optionIds]) => optionIds.map((optionId) => optionLabel(choiceId, optionId)))
+          .join(COMBINATION_SEPARATOR),
+      ),
+    )
+  })
+
+  it("lists the admin console's menu as ADMIN_NAVIGATION and its labels give it", () => {
+    expect(README).toContain(
+      ADMIN_NAVIGATION.map(
+        ({ items, key }) =>
+          `**${messageAt(`pages.admin.sidebar.groups.${key}`)}**: ${items.map(({ label }) => messageAt(label)).join(LIST_SEPARATOR)}`,
+      ).join(MENU_SEPARATOR),
+    )
+  })
+
+  it("names the roles and the default role that auth.roles.ts defines", () => {
+    expect(listedCodes(README, ROLES_SENTENCE)).toStrictEqual([...ROLE_VALUES])
+    expect(listedCodes(README, DEFAULT_ROLE_SENTENCE)).toStrictEqual([DEFAULT_ROLE_CODE])
+  })
+
+  it("lists the steps of bun run check in the order package.json runs them", () => {
+    expect(listedCodes(README, CHECK_STEPS)).toStrictEqual(
+      zod
+        .string()
+        .parse(MANIFEST.scripts["check"])
+        .split(SCRIPT_STEP_SEPARATOR)
+        .map((step) => step.replace(BUN_RUN_PREFIX, "")),
+    )
+  })
+
+  it("lists every workflow that runs on its own under the name GitHub shows", () => {
+    expect(workflowProblems(README)).toEqual([])
+  })
+
+  it("links only to headings that exist", () => {
+    expect(anchorProblems(README)).toEqual([])
+  })
+
+  it("fails a stale workflow name and an anchor without a heading", () => {
+    expect(workflowProblems(README.replace("[CI](.github/workflows/ci.yml)", "[Main CI](.github/workflows/ci.yml)"))).toEqual([
+      'README.md calls .github/workflows/ci.yml "Main CI", which GitHub shows as "CI"',
+    ])
+    expect(workflowProblems("")).toContain("README.md does not list .github/workflows/ci.yml")
+    expect(workflowProblems("| [E2E (reusable)](.github/workflows/e2e-reusable.yml) |")).toContain(
+      "README.md lists .github/workflows/e2e-reusable.yml, which does not run on its own",
+    )
+    expect(anchorProblems("## Quick start\n\n[a](#quick-start) [b](#nowhere) [c](remotion/README.md#nowhere)")).toEqual([
+      "README.md links #nowhere, which has no such heading",
+      "README.md links remotion/README.md#nowhere, which has no such heading",
+    ])
   })
 
   it("fails a README that types a value the code no longer has", () => {

@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-Są dwie role: `admin` i `customer` (domyślna dla nowych użytkowników).
+Role to `admin`, `editor` i `customer` (domyślna dla nowych użytkowników). Redaktor zajmuje się w panelu administracyjnym kursami, newsletterem i blogiem.
 
 ## Powiązane przewodniki
 

@@ -75,7 +75,7 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(({ context }) => auth.api.signOut({ headers: context.requestHeaders }))
 ```
 
-ロールは `admin` と `customer`（新規ユーザーの既定）の 2 つです。
+ロールは `admin`、`editor`、`customer`（新規ユーザーの既定）です。編集者は管理画面でコース、ニュースレター、ブログを扱います。
 
 ## 関連ガイド
 

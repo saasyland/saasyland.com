@@ -2,16 +2,15 @@ import type { JSX, ReactNode } from "react"
 
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { Link as AriaLink } from "react-aria-components"
-import { useTranslations } from "use-intl/react"
+import { useFormatter, useTranslations } from "use-intl/react"
 
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { useAdminSections } from "~/src/hooks/use-admin-sections"
-
 import { CTA_CLASSES } from "~/src/data/cta"
+import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { starCountQuery } from "~/src/lib/github"
@@ -80,7 +79,9 @@ const TAGS = {
 const OpenSourcePage = (): JSX.Element => {
   const t = useTranslations(NAMESPACE)
   const locale = getCurrentLocale()
-  const sections = useAdminSections()
+  const format = useFormatter()
+  const tNavigation = useTranslations()
+  const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
   const structuredData = buildProductPageStructuredDataHtml({

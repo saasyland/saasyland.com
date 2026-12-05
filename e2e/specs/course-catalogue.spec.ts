@@ -3,12 +3,15 @@ import { join } from "node:path"
 
 import coursesMessages from "../../messages/en-US/pages.admin.courses.json" with { type: "json" }
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
+import { COURSE_SHOWCASE } from "../../src/modules/course/course.constants"
 import { COURSE_COVER_PATH_PREFIX, COURSE_COVER_STORED_TYPES } from "../../src/modules/course/course.cover"
 import { VIDEO_FILES } from "../../src/modules/video/video.constants"
 import { ROUTES } from "../../src/routes"
 import { TEST_VIDEO } from "../data/videos"
 import { expect, test } from "../fixtures/auth"
 import {
+  addChapter,
+  addLesson,
   courseRow,
   createCourse,
   deleteCourse,
@@ -23,6 +26,8 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 test.describe.configure({ mode: "default" })
 
 const DRAG_STEPS = 10
+
+const LESSONS_PAST_THE_BLOCK = 2
 
 const COVER_FILE = join(TEST_VIDEO.fixture, VIDEO_FILES.POSTER)
 
@@ -201,6 +206,51 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(catalogueCard.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
     await expect(catalogueCard.locator("img")).toHaveCount(0)
+  } finally {
+    await deleteCourse(page, appPage, { slug })
+    await visitor.close()
+  }
+})
+
+test("a course with more lessons than the landing page's course block lists ends its tile with a link to the course that counts the rest", async ({
+  appPage,
+  authPage,
+  browser,
+  page,
+}) => {
+  test.slow()
+  const suffix = crypto.randomUUID().slice(0, 8)
+  const slug = `e2e-long-${suffix}`
+  const title = `Long course ${suffix}`
+  const chapter = `Chapter ${suffix}`
+  const href = `${ROUTES.COURSES}/${slug}`
+  const lessons = Array.from({ length: COURSE_SHOWCASE.LESSONS + LESSONS_PAST_THE_BLOCK }, (_, index) => ({
+    slug: `lesson-${String(index + 1)}`,
+    title: `Lesson ${String(index + 1)} of ${suffix}`,
+  }))
+  await signInAsAdmin(page, authPage)
+  const visitor = await browser.newPage()
+
+  await createCourse(page, appPage, { slug, title })
+
+  try {
+    await addChapter(page, chapter)
+    for (const lesson of lessons) {
+      await expect(await addLesson(page, chapter, lesson)).toBeHidden()
+    }
+    await openCatalogueOrder(page, appPage)
+    await moveCourseToTop(appPage, courseRow(page, slug))
+
+    const showcase = await showcaseOf(visitor)
+    const tile = showcase.getByRole("listitem").filter({ has: visitor.getByRole("link", { exact: true, name: title }) })
+    await expect(tile.locator("[data-slot=lesson-title]")).toHaveText(lessons.slice(0, COURSE_SHOWCASE.LESSONS).map((lesson) => lesson.title))
+    const rest = tile.getByRole("link", { name: /more lessons?$/u })
+    await expect(rest).toHaveText(`+ ${String(LESSONS_PAST_THE_BLOCK)} more lessons`)
+    await expect(rest).toHaveAttribute("href", href)
+
+    await rest.click()
+    await expect(visitor).toHaveURL(href)
+    await expect(visitor.getByRole("heading", { level: 1, name: title })).toBeVisible()
   } finally {
     await deleteCourse(page, appPage, { slug })
     await visitor.close()

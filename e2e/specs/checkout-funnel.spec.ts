@@ -52,6 +52,8 @@ const OVERLAY_TITLE = "Polar checkout"
 
 const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
+const droppedSchema = zod.object({ dropped: zod.number() })
+
 const COURSE_TIERS: readonly string[] = [LICENSE_TIER.COMPLETE, LICENSE_TIER.AGENCY]
 
 const IMMEDIATE_SUPPLY = /^You asked for immediate supply at checkout, so the right of withdrawal ended/u
@@ -75,6 +77,12 @@ const useOwnRateLimit = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
   return id
+}
+
+const dropOrderAmounts = async (request: APIRequestContext, order: string): Promise<void> => {
+  const response = await request.get("/__test/orders/drop-amounts", { params: { order } })
+  expect(response.ok()).toBe(true)
+  expect(droppedSchema.parse(await response.json())).toEqual({ dropped: 1 })
 }
 
 const signUp = async ({ authPage, page }: { authPage: AuthPage; page: Page }) => {
@@ -588,6 +596,30 @@ test.describe("checkout funnel", () => {
     await expect(page.getByText("0 of 5 in use")).toBeVisible()
     await expect(page.getByRole("link", { name: "Upgrade to Agency" })).toBeVisible()
     await expect(page.getByRole("link", { name: "Upgrade to Complete" })).toHaveCount(0)
+  })
+
+  test("a Core owner whose order was copied before the copy kept its amounts is offered the same upgrade price, read from Polar", async ({
+    appPage,
+    authPage,
+    page,
+    request,
+  }) => {
+    await authPage.gotoSignUp()
+    const { userId } = await signUpAndVerify({ authPage, page, request })
+    const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    await dropOrderAmounts(request, orderId)
+
+    await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    const card = page.getByRole("region", { name: "Upgrade to Complete" })
+    const difference = TIER_PRICES[LICENSE_TIER.COMPLETE] - TIER_PRICES[LICENSE_TIER.CORE]
+    await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
+
+    await card.getByRole("button", { name: "Upgrade to Complete" }).click()
+    await expect(checkoutOverlay(page)).toBeFocused()
+    const [upgrade] = await startedCheckouts(request, userId)
+    assert(upgrade !== undefined)
+    expect(upgrade).toMatchObject({ total_amount: toMinorUnits(difference, DEFAULT_CURRENCY_CODE) })
   })
 
   test("a key that arrives while the licence page is open shows its machine limit at once, without a reload", async ({

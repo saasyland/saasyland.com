@@ -682,9 +682,14 @@ export const LICENSE_FLOWS = [
     id: "upgrade-price-older-order",
     outcome:
       "A holder whose licence order was copied before the copy kept its subtotal, net amount and refunded tax is offered the same upgrade price, read from Polar until orders:backfill-amounts has filled the copy",
-    reason:
-      "The browser suite migrates its database before it copies any order, so every copy it holds has its amounts; license.upgrade-price.test.ts covers the read from Polar and its failure.",
-    status: FLOW_STATUS.MISSING,
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "checkout-funnel.spec.ts",
+        title:
+          "checkout funnel › a Core owner whose order was copied before the copy kept its amounts is offered the same upgrade price, read from Polar",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.LICENCE,

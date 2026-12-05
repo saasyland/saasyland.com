@@ -112,8 +112,13 @@ export const NEWSLETTER_FLOWS = [
     feature: FLOW_FEATURE.NEWSLETTER,
     id: "admin-newsletter-resume",
     outcome: "An issue that stopped while sending is resumed from its row menu under Issues and sends each remaining email once",
-    reason: "The browser suite cannot make the Resend double refuse a batch in the middle of an issue; send-newsletter-issue.test.ts covers the resume.",
-    status: FLOW_STATUS.MISSING,
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-newsletter.spec.ts",
+        title: "an issue that stopped while sending is resumed from its row menu under Issues and sends each remaining email once",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.NEWSLETTER,

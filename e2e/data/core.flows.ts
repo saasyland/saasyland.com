@@ -183,7 +183,12 @@ export const CORE_FLOWS = [
     feature: FLOW_FEATURE.SECURITY,
     id: "hsts",
     outcome: "Every response over HTTPS carries Strict-Transport-Security",
-    reason: "The browser suite reaches the local Worker over HTTP only; the unit tests of src/server.ts check HSTS on HTTPS requests.",
-    status: FLOW_STATUS.MISSING,
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "security-headers.spec.ts",
+        title: "every response over HTTPS carries Strict-Transport-Security",
+      },
+    ],
   },
 ] as const satisfies readonly Flow[]

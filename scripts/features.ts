@@ -98,7 +98,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   [FEATURE.BILLING]: {
     files: [
       "e2e/data/billing.ts",
-      "e2e/data/billing.{flows,pages,worker}.ts",
+      "e2e/data/billing.{flows,pages,worker,orders.worker}.ts",
       "src/data/billing.ts",
       "messages/*/{navigation,pages}.billing.json",
       "src/modules/{order,subscription}/**",

@@ -142,6 +142,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/platform/testing/mocks/changelog-days.ts",
       "src/lib/__test__/{blog-archive,blog-seo,changelog,feed}.test.ts",
       "src/types/content-indexes.d.ts",
+      "src/__test__/llms-txt.test.ts",
       "src/integrations/use-intl/__test__/content.labels.ts",
       "scripts/{changelog-days,check-content,content-indexes}.ts",
       "content/{blog,changelog,courses,docs}/**",

@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copied",
       "copy": "Copy the install command",
-      "imageAlt": "The SaaSy Land admin dashboard: registered users, products and pending verifications along the top, a revenue chart below them and the newest users underneath, then the user management table"
+      "imageAlt": "A tour of the admin console the CLI writes: the dashboard with registered users, products, pending verifications and revenue, the command palette opening user management, a search narrowing the users table, then the orders"
     }
   },
   "manifesto": {

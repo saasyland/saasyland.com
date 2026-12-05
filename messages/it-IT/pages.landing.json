@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copiato",
       "copy": "Copia il comando di installazione",
-      "imageAlt": "La dashboard di amministrazione di SaaSy Land: in alto gli utenti registrati, i prodotti e le verifiche in attesa, sotto un grafico dei ricavi e gli utenti più recenti, poi la tabella di gestione degli utenti"
+      "imageAlt": "Un giro nella console di amministrazione che scrive la CLI: la dashboard con gli utenti registrati, i prodotti, le verifiche in attesa e i ricavi, la palette dei comandi che apre la gestione degli utenti, una ricerca che filtra la tabella degli utenti e infine gli ordini"
     }
   },
   "manifesto": {

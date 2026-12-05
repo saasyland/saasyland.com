@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copié",
       "copy": "Copier la commande d’installation",
-      "imageAlt": "Le tableau de bord d’administration de SaaSy Land : en haut les utilisateurs inscrits, les produits et les vérifications en attente, en dessous un graphique des revenus et les derniers utilisateurs, puis le tableau de gestion des utilisateurs"
+      "imageAlt": "Une visite de l’administration qu’écrit la CLI : le tableau de bord avec les utilisateurs inscrits, les produits, les vérifications en attente et les revenus, la palette de commandes qui ouvre la gestion des utilisateurs, une recherche qui filtre le tableau des utilisateurs, puis les commandes"
     }
   },
   "manifesto": {

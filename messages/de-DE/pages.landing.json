@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Kopiert",
       "copy": "Installationsbefehl kopieren",
-      "imageAlt": "Das SaaSy-Land-Admin-Dashboard: oben registrierte Nutzer, Produkte und ausstehende Verifizierungen, darunter ein Umsatzdiagramm und die neuesten Nutzer, danach die Tabelle der Benutzerverwaltung"
+      "imageAlt": "Ein Rundgang durch den Adminbereich, den die CLI schreibt: das Dashboard mit registrierten Nutzern, Produkten, ausstehenden Verifizierungen und Umsatz, die Befehlspalette öffnet die Benutzerverwaltung, eine Suche grenzt die Nutzertabelle ein, danach folgen die Bestellungen"
     }
   },
   "manifesto": {

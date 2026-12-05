@@ -204,6 +204,17 @@
     }
   }
 
+  --animate-draw: draw 1000ms var(--ease-exp) var(--draw-delay, 0ms) both;
+
+  @keyframes draw {
+    from {
+      clip-path: inset(-50% 100% -50% -5%);
+    }
+    to {
+      clip-path: inset(-50% -5% -50% -5%);
+    }
+  }
+
   --animate-rise: rise var(--rise-duration, 700ms) var(--ease-exp) var(--rise-delay, 0ms) both;
 
   @keyframes rise {

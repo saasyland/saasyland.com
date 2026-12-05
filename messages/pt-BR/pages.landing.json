@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Copiado",
       "copy": "Copiar o comando de instalação",
-      "imageAlt": "O painel administrativo do SaaSy Land: no topo, os usuários cadastrados, os produtos e as verificações pendentes; abaixo, um gráfico de receita e os usuários mais recentes; e por último a tabela de gerenciamento de usuários"
+      "imageAlt": "Um tour pelo painel administrativo que a CLI escreve: o painel com os usuários cadastrados, os produtos, as verificações pendentes e a receita, a paleta de comandos abrindo o gerenciamento de usuários, uma busca filtrando a tabela de usuários e, por fim, os pedidos"
     }
   },
   "manifesto": {

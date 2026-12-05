@@ -48,6 +48,14 @@ export const POLAR_EVENT_HANDLERS = [
         await licenseWebhookHandlers.onBenefitGrantRevoked(event)
       }
 
+      if (event.type === LICENSE_WEBHOOK_EVENTS.onDisputeCreated) {
+        await licenseWebhookHandlers.onDisputeCreated(event)
+      }
+
+      if (event.type === LICENSE_WEBHOOK_EVENTS.onDisputeUpdated) {
+        await licenseWebhookHandlers.onDisputeUpdated(event)
+      }
+
       if (event.type === LICENSE_WEBHOOK_EVENTS.onOrderPaid) {
         await licenseWebhookHandlers.onOrderPaid(event)
       }

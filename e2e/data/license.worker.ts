@@ -182,9 +182,13 @@ export const LICENSE_TEST_WORKER = [
       }
       const { createPolarDispute, polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("../../src/platform/testing/mocks/polar")
       const { signedPolarWebhook } = await import("../../src/platform/testing/lib/polar")
-      createPolarDispute(closed.data.order, closed.data.status)
+      const dispute = createPolarDispute(closed.data.order, closed.data.status)
       const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(closed.data.order))
-      return Response.json(signedPolarWebhook({ data: revoked, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }))
+      const secret = env.POLAR_WEBHOOK_SECRET
+      return Response.json({
+        disputeUpdated: signedPolarWebhook({ data: dispute, secret, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated }),
+        grantRevoked: signedPolarWebhook({ data: revoked, secret, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }),
+      })
     },
   },
   {

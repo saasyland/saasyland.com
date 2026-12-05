@@ -24,7 +24,7 @@ const revokedKey = () => {
   return { grant, licenseKeyId: polarLicenseKeyOf(grant).id, orderId: order.id }
 }
 
-const holdLicense = async (polarOrderId: string, polarLicenseKeyId: string, status: LicenseStatus): Promise<void> => {
+const holdLicense = async (polarOrderId: string, polarLicenseKeyId: string | null, status: LicenseStatus): Promise<void> => {
   await db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_1",
@@ -51,7 +51,7 @@ it.each([LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED] as const)(
     await holdLicense(orderId, licenseKeyId, status)
     await db.insert(revokedLicenseOrder).values({ polarOrderId: orderId, userId: USER_ID })
 
-    await restoreLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: orderId, userId: USER_ID })
+    await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
     expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.GRANTED)
     expect(await getLicense(USER_ID)).toMatchObject({ polarOrderId: orderId, status: LICENSE_STATUS.ACTIVE })
@@ -63,22 +63,30 @@ it("leaves a refunded licence and its revoked key alone", async () => {
   const { grant, licenseKeyId, orderId } = revokedKey()
   await holdLicense(orderId, licenseKeyId, LICENSE_STATUS.REFUNDED)
 
-  await restoreLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: orderId, userId: USER_ID })
+  await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
   expect(polarLicenseKeyOf(grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
   expect(await getLicense(USER_ID)).toMatchObject({ status: LICENSE_STATUS.REFUNDED })
 })
 
-it("leaves the licence alone when the key or the order is not the licence's, or the account has none", async () => {
+it("leaves the licence alone when the order is not the licence's or the account has none", async () => {
   const held = revokedKey()
   const other = revokedKey()
 
-  await restoreLicense({ polarLicenseKeyId: held.licenseKeyId, polarOrderId: held.orderId, userId: USER_ID })
+  await restoreLicense({ polarOrderId: held.orderId, userId: USER_ID })
   await holdLicense(held.orderId, held.licenseKeyId, LICENSE_STATUS.REVOKED)
-  await restoreLicense({ polarLicenseKeyId: other.licenseKeyId, polarOrderId: held.orderId, userId: USER_ID })
-  await restoreLicense({ polarLicenseKeyId: held.licenseKeyId, polarOrderId: other.orderId, userId: USER_ID })
+  await restoreLicense({ polarOrderId: other.orderId, userId: USER_ID })
 
   expect(polarLicenseKeyOf(held.grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
   expect(polarLicenseKeyOf(other.grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
   expect(await getLicense(USER_ID)).toMatchObject({ status: LICENSE_STATUS.REVOKED })
+})
+
+it("leaves a licence alone whose key Polar has not issued yet", async () => {
+  const { orderId } = revokedKey()
+  await holdLicense(orderId, null, LICENSE_STATUS.REVOKED)
+
+  await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
+
+  expect(await getLicense(USER_ID)).toMatchObject({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED })
 })

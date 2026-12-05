@@ -107,8 +107,14 @@ export const revokeLicenseKey = async (request: APIRequestContext, orderId: stri
   await post(request, await signRevocation(request, orderId))
 }
 
+const closedDisputeSchema = zod.object({ disputeUpdated: signedWebhookSchema, grantRevoked: signedWebhookSchema })
+
 export const closeDispute = async (request: APIRequestContext, orderId: string, status: models.DisputeStatus): Promise<void> => {
-  await post(request, await signedWebhookFrom(request, "/__test/polar/dispute", { order: orderId, status }))
+  const response = await request.get("/__test/polar/dispute", { params: { order: orderId, status } })
+  expect(response.ok()).toBe(true)
+  const { disputeUpdated, grantRevoked } = closedDisputeSchema.parse(await response.json())
+  await post(request, disputeUpdated)
+  await post(request, grantRevoked)
 }
 
 export const cutOffPolar = async (request: APIRequestContext, key: string): Promise<void> => {

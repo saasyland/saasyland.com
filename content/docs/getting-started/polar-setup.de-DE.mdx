@@ -122,6 +122,8 @@ Der Host stammt aus `DEPLOYED_HOSTS` und der Pfad aus `ROUTES`. Wähle das Raw-F
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `benefit_grant.created` | Speichert den Lizenzschlüssel                                                                                     |                                        |
 | `benefit_grant.revoked` | Widerruft die Lizenz und benachrichtigt den Käufer                                                                |                                        |
+| `dispute.created`       | Wendet eine gewonnene oder verlorene Streitigkeit auf die Lizenz an                                               |                                        |
+| `dispute.updated`       | Wendet eine gewonnene oder verlorene Streitigkeit auf die Lizenz an                                               |                                        |
 | `order.created`         |                                                                                                                   | Kopiert die Bestellung nach D1         |
 | `order.paid`            | Vergibt die Lizenz                                                                                                | Aktualisiert die Kopie der Bestellung  |
 | `order.refunded`        | Markiert die Lizenz als erstattet, sobald die Bestellung vollständig erstattet ist, und benachrichtigt den Käufer | Aktualisiert die Kopie der Bestellung  |

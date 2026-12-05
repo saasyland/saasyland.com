@@ -17,7 +17,7 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_CHECKOUT_FIELD, LICENSE_STATUS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_CHECKOUT_FIELD, LICENSE_STATUS, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { licenseWebhookHandlers } from "~/src/modules/license/license.webhooks"
 import type { attachLicenseKey } from "~/src/modules/license/use-cases/attach-license-key"
@@ -384,11 +384,7 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     await licenseWebhookHandlers.onBenefitGrantRevoked(grantPayload(LICENSE_KEY_GRANT, USER_ID))
 
-    expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({
-      polarLicenseKeyId: "lk_1",
-      polarOrderId: "ord_1",
-      userId: USER_ID,
-    })
+    expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: "ord_1", userId: USER_ID })
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
     expect(useCaseMocks.sendLicenseRevocationEmail).not.toHaveBeenCalled()
   })
@@ -445,5 +441,69 @@ describe("license webhooks on keys revoked after a payment dispute", () => {
 
     expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+})
+
+const disputePayload = (status: models.DisputeStatus, externalId?: string) => ({
+  data: { customer: { external_id: externalId }, order_id: "ord_1", status },
+})
+
+describe("license webhooks on Polar's dispute events", () => {
+  it.each([
+    { event: LICENSE_WEBHOOK_EVENTS.onDisputeCreated, handler: licenseWebhookHandlers.onDisputeCreated },
+    { event: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated, handler: licenseWebhookHandlers.onDisputeUpdated },
+  ])("restores the licence of the order when $event says the seller won", async ({ handler }) => {
+    expect.hasAssertions()
+    resetUseCases()
+
+    await handler(disputePayload(POLAR_DISPUTE_STATUS.WON, USER_ID))
+
+    expect(useCaseMocks.restoreLicense).toHaveBeenCalledExactlyOnceWith({ polarOrderId: "ord_1", userId: USER_ID })
+    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+  })
+
+  it("ends the licence of the order and tells the buyer when the dispute was lost", async () => {
+    expect.hasAssertions()
+    resetUseCases()
+
+    await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.LOST, USER_ID))
+
+    expect(useCaseMocks.revokeLicense).toHaveBeenCalledExactlyOnceWith({
+      polarOrderId: "ord_1",
+      status: LICENSE_STATUS.REVOKED,
+      userId: USER_ID,
+    })
+    expect(useCaseMocks.sendLicenseRevocationEmail).toHaveBeenCalledExactlyOnceWith({
+      polarOrderId: "ord_1",
+      recipient: { email: BUYER_EMAIL, id: USER_ID },
+      status: LICENSE_STATUS.REVOKED,
+    })
+    expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    POLAR_DISPUTE_STATUS.EARLY_WARNING,
+    POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
+    POLAR_DISPUTE_STATUS.UNDER_REVIEW,
+    POLAR_DISPUTE_STATUS.PREVENTED,
+  ])("leaves the licence alone while a dispute is %s", async (status) => {
+    expect.hasAssertions()
+    resetUseCases()
+
+    await licenseWebhookHandlers.onDisputeUpdated(disputePayload(status, USER_ID))
+
+    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
+  })
+
+  it("leaves the licences alone when the disputed customer has no account", async () => {
+    expect.hasAssertions()
+    resetUseCases()
+
+    await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.LOST))
+    await licenseWebhookHandlers.onDisputeUpdated(disputePayload(POLAR_DISPUTE_STATUS.WON))
+
+    expect(useCaseMocks.revokeLicense).not.toHaveBeenCalled()
+    expect(useCaseMocks.restoreLicense).not.toHaveBeenCalled()
   })
 })

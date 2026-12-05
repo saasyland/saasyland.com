@@ -11,19 +11,14 @@ import { license, revokedLicenseOrder } from "~/src/modules/license/license.sche
 import { getLicense } from "~/src/modules/license/use-cases/get-license"
 
 interface RestoreLicenseInput {
-  readonly polarLicenseKeyId: string
   readonly polarOrderId: string
   readonly userId: string
 }
 
-export const restoreLicense = async ({ polarLicenseKeyId, polarOrderId, userId }: RestoreLicenseInput): Promise<void> => {
+export const restoreLicense = async ({ polarOrderId, userId }: RestoreLicenseInput): Promise<void> => {
   const current = await getLicense(userId)
 
-  if (
-    current?.polarOrderId !== polarOrderId ||
-    current.polarLicenseKeyId !== polarLicenseKeyId ||
-    current.status === LICENSE_STATUS.REFUNDED
-  ) {
+  if (current?.polarOrderId !== polarOrderId || current.polarLicenseKeyId === null || current.status === LICENSE_STATUS.REFUNDED) {
     return
   }
 
@@ -33,7 +28,7 @@ export const restoreLicense = async ({ polarLicenseKeyId, polarOrderId, userId }
     eq(license.status, LICENSE_STATUS.REVOKED),
   )
 
-  await polar.licenseKeys.update(polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.GRANTED })
+  await polar.licenseKeys.update(current.polarLicenseKeyId, { status: POLAR_LICENSE_KEY_STATUS.GRANTED })
   await db.batch([
     db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, polarOrderId)),
     db.update(license).set({ status: LICENSE_STATUS.ACTIVE }).where(revokedByThisOrder),

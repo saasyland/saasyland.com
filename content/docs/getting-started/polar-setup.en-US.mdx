@@ -122,6 +122,8 @@ The host comes from `DEPLOYED_HOSTS` and the path from `ROUTES`. Choose the raw 
 | ----------------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
 | `benefit_grant.created` | Stores the licence key                                                          |                                      |
 | `benefit_grant.revoked` | Revokes the licence and tells the buyer                                         |                                      |
+| `dispute.created`       | Applies a won or lost dispute to the licence                                    |                                      |
+| `dispute.updated`       | Applies a won or lost dispute to the licence                                    |                                      |
 | `order.created`         |                                                                                 | Copies the order into D1             |
 | `order.paid`            | Grants the licence                                                              | Updates the copy of the order        |
 | `order.refunded`        | Marks the licence refunded once the order is fully refunded and tells the buyer | Updates the copy of the order        |

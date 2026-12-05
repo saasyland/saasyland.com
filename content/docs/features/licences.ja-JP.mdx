@@ -90,6 +90,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 - `onBenefitGrantCreated` → `attachLicenseKey`: Polar のライセンスキーをライセンスに保存します。ライセンスが元のキーを保ったアップグレードの注文では、代わりに注文自体のキーを Polar で無効にします（`POLAR_LICENSE_KEY_STATUS.DISABLED`）。支払い済みの注文がまだ記録されていない間は失敗させ、Polar に再送させます。返金済みの注文やライセンスではない製品のキーは受領します。
 - `onOrderRefunded` → ステータス `refunded` で `revokeLicense`。注文が全額返金された場合のみで、一部返金ではライセンスを維持します。アップグレードの注文では、まず `revertLicenseUpgrade` が以前のプランと有効化数の上限に戻します。その後、`sendLicenseRevocationEmail` が購入者に知らせます（[返金と取り消しの通知](#refund-and-revocation-notices)を参照）。
 - `onBenefitGrantRevoked` → まず注文の支払いの異議申し立てを読み取ります。販売者が勝訴した異議申し立ての後なら `restoreLicense`、それ以外はステータス `revoked` で `revokeLicense`、その後 `sendLicenseRevocationEmail`（[支払いの異議申し立て](#payment-disputes)を参照）。
+- `onDisputeCreated` と `onDisputeUpdated` → `won` で終了した異議申し立てなら `restoreLicense`、`lost` で終了したならステータス `revoked` で `revokeLicense`、その後 `sendLicenseRevocationEmail`。それ以外のステータスでは何も変更しません（[支払いの異議申し立て](#payment-disputes)を参照）。
 
 `revokeLicense` は、その注文で購入したライセンスのステータスを設定し、注文を `revoked_license_order` に記録して、遅れて届いた Webhook が再び付与できないようにします。`refunded` を置き換えることはありません。Polar は返金された注文の特典も取り消し、2 つのイベントはどちらの順序でも届く可能性があるためです。[CLI ライセンス API](/docs/features/cli-licence-api) は、このステータスに応じて `licenseRefunded` または `licenseRevoked` を返します。
 
@@ -147,7 +148,7 @@ Polar の決済画面は、成功 URL に `customer_session_token`（`POLAR_CUST
 
 ## 支払いの異議申し立て [#payment-disputes]
 
-Polar は、単発購入の注文に対する支払いの異議申し立てが終了すると、販売者が勝訴しても敗訴しても、その注文の特典を取り消します。また、インストールされている Polar SDK は異議申し立てのイベントを送りません。そのため `onBenefitGrantRevoked` は、ライセンスを変更する前に `orderDisputes`（`src/modules/order/order.disputes.ts`、`polar.disputes.list`、新しい順）で注文の異議申し立てを読み取ります。
+Polar は、単発購入の注文に対する支払いの異議申し立てが終了すると、販売者が勝訴しても敗訴しても、その注文の特典を取り消します。また、異議申し立てのステータスが変わるたびに `dispute.created` と `dispute.updated` を送ります。Polar はキーを取り消す前に異議申し立ての新しいステータスを送りますが、2 つのイベントはどちらの順序でも届く可能性があるため、両方が結果を反映します。`onDisputeCreated` と `onDisputeUpdated` は異議申し立てのステータスに応じて動作し、`onBenefitGrantRevoked` はライセンスを変更する前に `orderDisputes`（`src/modules/order/order.disputes.ts`、`polar.disputes.list`、新しい順）で注文の異議申し立てを読み取ります。
 
 - **敗訴、または異議申し立てなし**: ライセンスを取り消し、購入者に[取り消しの通知](#refund-and-revocation-notices)を送ります。商用ライセンスと返金ポリシーは、チャージバックを返金と同じように扱います。ライセンスは終了し、[CLI ライセンス API](/docs/features/cli-licence-api) は `licenseRevoked` を返します。
 - **勝訴**: ライセンスは有効なままです。`restoreLicense`（`src/modules/license/use-cases/restore-license.ts`）は、`polar.licenseKeys.update` でキーを `granted` に戻し（これにより Polar は特典を再び付与します）、その注文とキーのライセンスが取り消されていれば `active` に戻し、注文を `revoked_license_order` から削除します。メールは送りません。返金済みのライセンスは復元しません。

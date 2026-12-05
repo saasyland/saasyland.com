@@ -43,6 +43,10 @@ interface OrderEvent {
   }
 }
 
+interface DisputeEvent {
+  readonly data: Pick<models.Dispute, "order_id" | "status"> & { readonly customer: PolarCustomer }
+}
+
 interface BenefitGrantEvent {
   readonly data: {
     readonly customer: PolarCustomer
@@ -112,6 +116,30 @@ const isDisputeWon = async (orderId: string): Promise<boolean> => {
   return latest?.status === POLAR_DISPUTE_STATUS.WON
 }
 
+const endLicense = async (polarOrderId: string, account: Account): Promise<void> => {
+  await revokeLicense({ polarOrderId, status: LICENSE_STATUS.REVOKED, userId: account.id })
+  await sendLicenseRevocationEmail({ polarOrderId, recipient: account, status: LICENSE_STATUS.REVOKED })
+}
+
+const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
+  if (data.status !== POLAR_DISPUTE_STATUS.WON && data.status !== POLAR_DISPUTE_STATUS.LOST) {
+    return
+  }
+
+  const account = await findAccount(data.customer)
+
+  if (account === undefined) {
+    return
+  }
+
+  if (data.status === POLAR_DISPUTE_STATUS.WON) {
+    await restoreLicense({ polarOrderId: data.order_id, userId: account.id })
+    return
+  }
+
+  await endLicense(data.order_id, account)
+}
+
 export const licenseWebhookHandlers = {
   onBenefitGrantCreated: async ({ data }: BenefitGrantEvent): Promise<void> => {
     const licenseKeyId = grantedLicenseKeyId(data)
@@ -131,9 +159,7 @@ export const licenseWebhookHandlers = {
   },
 
   onBenefitGrantRevoked: async ({ data }: BenefitGrantEvent): Promise<void> => {
-    const licenseKeyId = grantedLicenseKeyId(data)
-
-    if (licenseKeyId === undefined || data.order_id === null) {
+    if (grantedLicenseKeyId(data) === undefined || data.order_id === null) {
       return
     }
 
@@ -144,13 +170,16 @@ export const licenseWebhookHandlers = {
     }
 
     if (await isDisputeWon(data.order_id)) {
-      await restoreLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: data.order_id, userId: account.id })
+      await restoreLicense({ polarOrderId: data.order_id, userId: account.id })
       return
     }
 
-    await revokeLicense({ polarOrderId: data.order_id, status: LICENSE_STATUS.REVOKED, userId: account.id })
-    await sendLicenseRevocationEmail({ polarOrderId: data.order_id, recipient: account, status: LICENSE_STATUS.REVOKED })
+    await endLicense(data.order_id, account)
   },
+
+  onDisputeCreated: applyDisputeOutcome,
+
+  onDisputeUpdated: applyDisputeOutcome,
 
   onOrderPaid: async ({ data }: OrderEvent): Promise<void> => {
     const tier = licenseTierForProduct(data.product_id)

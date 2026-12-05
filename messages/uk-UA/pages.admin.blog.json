@@ -22,6 +22,148 @@
     "view": "Переглянути на сайті",
     "copyLink": "Копіювати посилання",
     "copied": "Посилання скопійовано",
-    "copyFailed": "Не вдалося скопіювати посилання"
+    "copyFailed": "Не вдалося скопіювати посилання",
+    "edit": "Редагувати"
+  },
+  "newPost": {
+    "open": "Нова публікація",
+    "title": "Нова публікація",
+    "description": "Адреса публікації на сайті з малих літер, цифр і дефісів. Вона однакова в усіх мовах.",
+    "slug": "Адреса",
+    "create": "Написати публікацію",
+    "cancel": "Скасувати"
+  },
+  "editor": {
+    "back": "Блог",
+    "newTitle": "Нова публікація",
+    "save": "Зберегти чернетку",
+    "publish": "Опублікувати",
+    "saved": "Чернетку збережено в її гілці",
+    "unchanged": "Від останнього збереження нічого не змінилося",
+    "conflict": "Відколи ця сторінка завантажилася, чернетку змінено в іншому місці. Перезавантажте сторінку, щоб редагувати найновішу версію.",
+    "invalid": "Ці мови ще не утворюють коректну публікацію: {languages}. Перевірте деталі й виправте публікацію в режимі коду.",
+    "incomplete": "Перед публікацією кожна мова має мати збережений файл. Бракує: {languages}.",
+    "published": "Pull request #{number} відкрито",
+    "unconfigured": {
+      "title": "GitHub App не налаштовано",
+      "description": "Редактор робить коміти публікацій у Git через GitHub App. Додайте секрети застосунку до Worker, а потім перезавантажте цю сторінку.",
+      "docs": "Прочитати інструкцію з налаштування"
+    },
+    "content": "Вміст",
+    "details": "Деталі",
+    "fields": {
+      "title": "Назва",
+      "description": "Опис",
+      "excerpt": "Анонс",
+      "body": "Публікація",
+      "metaTitle": "Назва для пошуку",
+      "metaDescription": "Опис для пошуку",
+      "date": "Перша публікація",
+      "revision": "Ця зміна стосується фактів або суті",
+      "revisionHint": "Ставить сьогоднішню дату оновлення в усіх мовах.",
+      "tags": "Теми",
+      "image": "Обкладинка",
+      "imageAlt": "Опис обкладинки",
+      "source": "Мовою {language}:"
+    },
+    "validation": {
+      "titleRequired": "Введіть назву.",
+      "dateInvalid": "Введіть дату як рік, місяць і день, розділені дефісами.",
+      "imageInvalid": "Введіть шлях на цьому сайті, що починається з /, або залиште поле порожнім.",
+      "slugInvalid": "Використовуйте малі літери, цифри й одинарні дефіси.",
+      "tooLong": "Цей текст задовгий.",
+      "slugTooLong": "Ця адреса задовга."
+    },
+    "status": {
+      "title": "Публікація",
+      "draft": "Чернетка",
+      "draftSaved": "Збережено в її гілці",
+      "draftNone": "Ще не збережено",
+      "openBranch": "Відкрити гілку на GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "#{number} відкрито",
+      "pullRequestClosed": "#{number} закрито без злиття",
+      "pullRequestNone": "Відкриється під час публікації",
+      "openPullRequest": "Відкрити pull request на GitHub",
+      "checks": "Перевірки",
+      "checksPending": "{pending, plural, one {# перевірка триває} few {# перевірки тривають} many {# перевірок триває} other {# перевірки триває}}",
+      "checksPassed": "{passed, plural, one {# перевірку пройдено} few {# перевірки пройдено} many {Усі # перевірок пройдено} other {# перевірки пройдено}}",
+      "checksFailed": "{failed, plural, one {# перевірка не пройшла} few {# перевірки не пройшли} many {# перевірок не пройшло} other {# перевірки не пройшло}}",
+      "merge": "Злиття",
+      "merged": "Злито з main; публікація з’явиться після розгортання в продакшн",
+      "notMerged": "Чекає на перевірки та злиття через чергу",
+      "loading": "Читання pull request з GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Публікація"
+      },
+      "toolbar": {
+        "undo": "Скасувати {shortcut}",
+        "redo": "Повторити {shortcut}",
+        "bold": "Жирний",
+        "removeBold": "Прибрати жирний",
+        "italic": "Курсив",
+        "removeItalic": "Прибрати курсив",
+        "bulletedList": "Маркований список",
+        "numberedList": "Нумерований список",
+        "link": "Створити посилання",
+        "richText": "Форматований текст",
+        "source": "Код",
+        "diffMode": "Зміни",
+        "toggleGroup": "Подання",
+        "blockTypeSelect": {
+          "placeholder": "Тип блоку",
+          "selectBlockTypeTooltip": "Вибрати тип блоку"
+        },
+        "blockTypes": {
+          "paragraph": "Абзац",
+          "quote": "Цитата",
+          "heading": "Заголовок {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Виберіть або вставте URL",
+        "text": "Текст посилання",
+        "textTooltip": "Текст, що показується як посилання",
+        "title": "Назва посилання",
+        "titleTooltip": "Назва, що з’являється, коли курсор над посиланням",
+        "saveTooltip": "Застосувати URL",
+        "cancelTooltip": "Скасувати зміну"
+      },
+      "dialogControls": {
+        "save": "Зберегти",
+        "cancel": "Скасувати"
+      },
+      "linkPreview": {
+        "edit": "Редагувати посилання",
+        "remove": "Видалити посилання",
+        "copyToClipboard": "Копіювати посилання",
+        "copied": "Скопійовано"
+      },
+      "codeBlock": {
+        "selectLanguage": "Вибрати мову блоку коду",
+        "inlineLanguage": "Мова"
+      },
+      "codeblock": {
+        "delete": "Видалити блок коду"
+      },
+      "table": {
+        "deleteTable": "Видалити таблицю",
+        "columnMenu": "Меню стовпця",
+        "textAlignment": "Вирівнювання тексту",
+        "alignLeft": "Вирівняти ліворуч",
+        "alignCenter": "Вирівняти по центру",
+        "alignRight": "Вирівняти праворуч",
+        "insertColumnLeft": "Вставити стовпець ліворуч",
+        "insertColumnRight": "Вставити стовпець праворуч",
+        "deleteColumn": "Видалити стовпець",
+        "rowMenu": "Меню рядка",
+        "insertRowAbove": "Вставити рядок вище",
+        "insertRowBelow": "Вставити рядок нижче",
+        "deleteRow": "Видалити рядок"
+      }
+    }
   }
 }

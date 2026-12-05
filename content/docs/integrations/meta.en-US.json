@@ -8,6 +8,7 @@
     "fumadocs",
     "server-functions",
     "resend",
+    "github-app",
     "cloudflare-kv",
     "cloudflare-r2",
     "cloudflare-workers",

@@ -92,6 +92,9 @@ export const ROUTES = {
   DOCS: {
     CLI: "/docs/cli",
     INDEX: "/docs",
+    INTEGRATIONS: {
+      GITHUB_APP: "/docs/integrations/github-app",
+    },
     PROJECT: {
       CHANGELOG: "/docs/project/changelog",
       ROADMAP: "/docs/project/roadmap",

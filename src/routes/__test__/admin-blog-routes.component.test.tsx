@@ -17,7 +17,7 @@ import * as download from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { AdminBlogPending, AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import locales from "~/messages/en-US/locales.json"
@@ -75,6 +75,7 @@ describe("admin blog", () => {
     renderBlog()
 
     expect(screen.getByRole("heading", { level: 1, name: labels.title })).toBeVisible()
+    expect(screen.getByRole("button", { name: labels.newPost.open })).toBeVisible()
     expect(rowOf("Pricing")).toHaveTextContent(
       [
         "Pricing",
@@ -124,7 +125,7 @@ describe("admin blog", () => {
     expect(rowOf("Launch notes")).toBeVisible()
   })
 
-  it("opens a menu per post that shows it on the site in a new tab", async () => {
+  it("opens a menu per post that edits it or shows it on the site in a new tab", async () => {
     const user = userEvent.setup()
     renderBlog()
 
@@ -133,7 +134,8 @@ describe("admin blog", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toStrictEqual([labels.actions.view, labels.actions.copyLink])
+    ).toStrictEqual([labels.actions.edit, labels.actions.view, labels.actions.copyLink])
+    expect(within(menu).getByRole("menuitem", { name: labels.actions.edit })).toHaveAttribute("href", "/admin/blog/pricing")
     expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("href", "/blog/pricing")
     expect(within(menu).getByRole("menuitem", { name: labels.actions.view })).toHaveAttribute("target", "_blank")
   })
@@ -181,6 +183,13 @@ describe("admin blog skeleton", () => {
     const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/blog", routeTree) })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
+    expect(busyMarkup(container)).toBe(page)
+  })
+
+  it("renders the skeleton of the post editor", () => {
+    const page = markupOf(<AdminPostEditorPending />)
+    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/blog/notes", routeTree) })
+
     expect(busyMarkup(container)).toBe(page)
   })
 })

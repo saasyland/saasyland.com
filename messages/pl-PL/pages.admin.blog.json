@@ -22,6 +22,148 @@
     "view": "Zobacz w witrynie",
     "copyLink": "Skopiuj link",
     "copied": "Skopiowano link",
-    "copyFailed": "Nie udało się skopiować linku"
+    "copyFailed": "Nie udało się skopiować linku",
+    "edit": "Edytuj"
+  },
+  "newPost": {
+    "open": "Nowy wpis",
+    "title": "Nowy wpis",
+    "description": "Adres wpisu w witrynie, z małych liter, cyfr i łączników. Jest taki sam w każdym języku.",
+    "slug": "Adres",
+    "create": "Napisz wpis",
+    "cancel": "Anuluj"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Nowy wpis",
+    "save": "Zapisz szkic",
+    "publish": "Opublikuj",
+    "saved": "Szkic zapisany w jego gałęzi",
+    "unchanged": "Od ostatniego zapisu nic się nie zmieniło",
+    "conflict": "Od załadowania tej strony szkic zmienił się w innym miejscu. Odśwież stronę, żeby edytować najnowszą wersję.",
+    "invalid": "Te języki nie tworzą jeszcze poprawnego wpisu: {languages}. Sprawdź szczegóły i popraw wpis w widoku źródła.",
+    "incomplete": "Przed publikacją każdy język musi mieć zapisany plik. Brakuje: {languages}.",
+    "published": "Pull request #{number} jest otwarty",
+    "unconfigured": {
+      "title": "GitHub App nie jest skonfigurowana",
+      "description": "Edytor zapisuje wpisy w Gicie przez GitHub App. Dodaj sekrety aplikacji do Workera, a potem odśwież tę stronę.",
+      "docs": "Przeczytaj instrukcję konfiguracji"
+    },
+    "content": "Treść",
+    "details": "Szczegóły",
+    "fields": {
+      "title": "Tytuł",
+      "description": "Opis",
+      "excerpt": "Zajawka",
+      "body": "Wpis",
+      "metaTitle": "Tytuł dla wyszukiwarek",
+      "metaDescription": "Opis dla wyszukiwarek",
+      "date": "Pierwsza publikacja",
+      "revision": "Ta zmiana dotyczy faktów lub treści",
+      "revisionHint": "Ustawia datę aktualizacji na dziś w każdym języku.",
+      "tags": "Tematy",
+      "image": "Obraz okładki",
+      "imageAlt": "Opis okładki",
+      "source": "Po {language}:"
+    },
+    "validation": {
+      "titleRequired": "Wpisz tytuł.",
+      "dateInvalid": "Wpisz datę jako rok, miesiąc i dzień rozdzielone łącznikami.",
+      "imageInvalid": "Wpisz ścieżkę w tej witrynie zaczynającą się od / albo zostaw pole puste.",
+      "slugInvalid": "Użyj małych liter, cyfr i pojedynczych łączników.",
+      "tooLong": "Ten tekst jest za długi.",
+      "slugTooLong": "Ten adres jest za długi."
+    },
+    "status": {
+      "title": "Publikacja",
+      "draft": "Szkic",
+      "draftSaved": "Zapisany w swojej gałęzi",
+      "draftNone": "Jeszcze niezapisany",
+      "openBranch": "Otwórz gałąź na GitHubie",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "#{number} jest otwarty",
+      "pullRequestClosed": "#{number} zamknięto bez scalenia",
+      "pullRequestNone": "Otworzy się przy publikacji",
+      "openPullRequest": "Otwórz pull request na GitHubie",
+      "checks": "Kontrole",
+      "checksPending": "{pending, plural, one {# kontrola trwa} few {# kontrole trwają} many {# kontroli trwa} other {# kontroli trwa}}",
+      "checksPassed": "{passed, plural, one {# kontrola zaliczona} few {# kontrole zaliczone} many {Wszystkie # kontroli zaliczone} other {# kontroli zaliczonych}}",
+      "checksFailed": "{failed, plural, one {# kontrola niezaliczona} few {# kontrole niezaliczone} many {# kontroli niezaliczonych} other {# kontroli niezaliczonych}}",
+      "merge": "Scalenie",
+      "merged": "Scalony z main; wpis będzie dostępny po wdrożeniu produkcyjnym",
+      "notMerged": "Czeka na kontrole i scalenie przez kolejkę",
+      "loading": "Odczytywanie pull requestu z GitHuba"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Wpis"
+      },
+      "toolbar": {
+        "undo": "Cofnij {shortcut}",
+        "redo": "Ponów {shortcut}",
+        "bold": "Pogrubienie",
+        "removeBold": "Usuń pogrubienie",
+        "italic": "Kursywa",
+        "removeItalic": "Usuń kursywę",
+        "bulletedList": "Lista punktowana",
+        "numberedList": "Lista numerowana",
+        "link": "Wstaw link",
+        "richText": "Tekst sformatowany",
+        "source": "Źródło",
+        "diffMode": "Zmiany",
+        "toggleGroup": "Widok",
+        "blockTypeSelect": {
+          "placeholder": "Rodzaj bloku",
+          "selectBlockTypeTooltip": "Wybierz rodzaj bloku"
+        },
+        "blockTypes": {
+          "paragraph": "Akapit",
+          "quote": "Cytat",
+          "heading": "Nagłówek {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Wybierz albo wklej URL",
+        "text": "Tekst linku",
+        "textTooltip": "Tekst wyświetlany jako link",
+        "title": "Tytuł linku",
+        "titleTooltip": "Tytuł widoczny po najechaniu kursorem na link",
+        "saveTooltip": "Ustaw URL",
+        "cancelTooltip": "Odrzuć zmianę"
+      },
+      "dialogControls": {
+        "save": "Zapisz",
+        "cancel": "Anuluj"
+      },
+      "linkPreview": {
+        "edit": "Edytuj link",
+        "remove": "Usuń link",
+        "copyToClipboard": "Skopiuj link",
+        "copied": "Skopiowano"
+      },
+      "codeBlock": {
+        "selectLanguage": "Wybierz język bloku kodu",
+        "inlineLanguage": "Język"
+      },
+      "codeblock": {
+        "delete": "Usuń blok kodu"
+      },
+      "table": {
+        "deleteTable": "Usuń tabelę",
+        "columnMenu": "Menu kolumny",
+        "textAlignment": "Wyrównanie tekstu",
+        "alignLeft": "Wyrównaj do lewej",
+        "alignCenter": "Wyśrodkuj",
+        "alignRight": "Wyrównaj do prawej",
+        "insertColumnLeft": "Wstaw kolumnę z lewej",
+        "insertColumnRight": "Wstaw kolumnę z prawej",
+        "deleteColumn": "Usuń kolumnę",
+        "rowMenu": "Menu wiersza",
+        "insertRowAbove": "Wstaw wiersz powyżej",
+        "insertRowBelow": "Wstaw wiersz poniżej",
+        "deleteRow": "Usuń wiersz"
+      }
+    }
   }
 }

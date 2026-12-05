@@ -109,7 +109,7 @@
       },
       "admin": {
         "label": "Panel administracyjny.",
-        "body": "Na tej stronie panel składa się z {adminSections, number} sekcji: {sections}. Sekcja Produkty pokazuje katalog odczytany z Polara wraz ze sprzedażą każdego produktu, a pozostałe działają na własnych danych strony. {billing, select, available {Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia, a z płatnościami także produkty, zamówienia i klientów.} other {Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia.}} Zwroty pieniędzy, modele cenowe, edycja bloga i edytor stron docelowych są w przygotowaniu."
+        "body": "Na tej stronie panel składa się z {adminSections, number} sekcji: {sections}. Sekcja Produkty pokazuje katalog odczytany z Polara wraz ze sprzedażą każdego produktu, a pozostałe działają na własnych danych strony. {billing, select, available {Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia, a z płatnościami także produkty, zamówienia i klientów.} other {Panel administracyjny wygenerowanego projektu ma pulpit, użytkowników i ustawienia.}} Zwroty pieniędzy, modele cenowe i edytor stron docelowych są w przygotowaniu."
       },
       "ui": {
         "label": "Interfejs.",
@@ -121,7 +121,7 @@
       },
       "content": {
         "label": "Treści.",
-        "body": "Blog w MDX i dokumentacja na Fumadocs, przechowywane w Gicie, indeksowane i tłumaczone jak reszta aplikacji. Edycja z panelu administracyjnego jest w przygotowaniu."
+        "body": "Blog w MDX i dokumentacja na Fumadocs, przechowywane w Gicie, indeksowane i tłumaczone jak reszta aplikacji. Wpisy na blogu powstają w panelu administracyjnym, w wizualnym edytorze, który otwiera pull request; edycja dokumentacji jest w przygotowaniu."
       },
       "tests": {
         "label": "Testy.",

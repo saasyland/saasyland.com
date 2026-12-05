@@ -13,19 +13,22 @@ openssl rand -base64 48
 
 Використайте згенероване значення як `AUTH_SECRET`, з окремим секретом для кожного розгорнутого середовища.
 
-| Змінні                                                                          | Призначення                                                                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `AUTH_SECRET`                                                                   | Секрет Better Auth для підписування та шифрування                                                |
-| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | OAuth-застосунок GitHub; також автентифікує запит кількості зірок на GitHub                      |
-| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | OAuth-застосунок Google                                                                          |
-| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Ключ API Resend і типова адреса відправника                                                      |
-| `POLAR_SERVER`                                                                  | `sandbox` для розробки та preview, `production` для продакшну                                    |
-| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Доступ до API Polar і організація для ліцензійних ключів та замовлень                            |
-| `POLAR_WEBHOOK_SECRET`                                                          | Перевіряє вебхуки Polar на `/api/auth/polar/webhooks`                                            |
-| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Продукти Polar для трьох пакетів, доступних до оплати                                            |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Доступ до HTTP API D1 для Drizzle Studio та інтроспекції; застосунок використовує прив’язку `DB` |
+| Змінні                                                                          | Призначення                                                                                                                   |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_SECRET`                                                                   | Секрет Better Auth для підписування та шифрування                                                                             |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET`                            | OAuth-застосунок GitHub; також автентифікує запит кількості зірок на GitHub                                                   |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`                            | OAuth-застосунок Google                                                                                                       |
+| `RESEND_API_KEY`, `RESEND_EMAIL_FROM`                                           | Ключ API Resend і типова адреса відправника                                                                                   |
+| `POLAR_SERVER`                                                                  | `sandbox` для розробки та preview, `production` для продакшну                                                                 |
+| `POLAR_ACCESS_TOKEN`, `POLAR_ORGANIZATION_ID`                                   | Доступ до API Polar і організація для ліцензійних ключів та замовлень                                                         |
+| `POLAR_WEBHOOK_SECRET`                                                          | Перевіряє вебхуки Polar на `/api/auth/polar/webhooks`                                                                         |
+| `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE`, `POLAR_PRODUCT_ID_AGENCY` | Продукти Polar для трьох пакетів, доступних до оплати                                                                         |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`         | GitHub App, через який редактор блогу робить коміти; їх вимагає лише `test`, див. [GitHub App](/docs/integrations/github-app) |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_ACCESS_TOKEN`    | Доступ до HTTP API D1 для Drizzle Studio та інтроспекції; застосунок використовує прив’язку `DB`                              |
 
 Середовища `development`, `preview` і `production` у `wrangler.jsonc` вимагають усіх наведених вище ключів як секретів (`secrets.required`). Серверний код зчитує їх через `import { env } from "cloudflare:workers"`. Жоден із них не має префікса `VITE_`, бо Vite відкриває такі значення браузеру. `.env.example` перелічує ключі блоками, по одному на модуль, у тому самому порядку, що й `secrets.required`, а `src/__test__/wrangler.test.ts` не проходить, коли вони відрізняються.
+
+Виняток — три ключі `GITHUB_APP_`: їх вимагає лише `test`, із фіктивними значеннями та ключем лише для тестів у `.env.test`, а розгорнутий Worker без них показує повідомлення про налаштування редактора блогу замість помилки.
 
 `.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` призначає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп’ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
 

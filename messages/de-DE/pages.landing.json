@@ -109,7 +109,7 @@
       },
       "admin": {
         "label": "Adminbereich.",
-        "body": "{adminSections, number} Bereiche auf dieser Website: {sections}. Der Bereich Produkte listet den aus Polar gelesenen Katalog mit den Verkäufen jedes Produkts; die übrigen arbeiten mit den eigenen Daten der Website. {billing, select, available {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen, mit Abrechnung zusätzlich die Produkte, Bestellungen und Kunden.} other {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen.}} Erstattungen, Preismodelle, die Blogbearbeitung und der Landingpage-Editor folgen."
+        "body": "{adminSections, number} Bereiche auf dieser Website: {sections}. Der Bereich Produkte listet den aus Polar gelesenen Katalog mit den Verkäufen jedes Produkts; die übrigen arbeiten mit den eigenen Daten der Website. {billing, select, available {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen, mit Abrechnung zusätzlich die Produkte, Bestellungen und Kunden.} other {Der Adminbereich eines generierten Projekts hat das Dashboard, die Nutzer und die Einstellungen.}} Erstattungen, Preismodelle und der Landingpage-Editor folgen."
       },
       "ui": {
         "label": "Oberfläche.",
@@ -121,7 +121,7 @@
       },
       "content": {
         "label": "Inhalt.",
-        "body": "Ein MDX-Blog und eine Dokumentationswebsite mit Fumadocs, in Git gepflegt, indiziert und wie der Rest der Anwendung lokalisiert. Die Bearbeitung im Adminbereich kommt noch."
+        "body": "Ein MDX-Blog und eine Dokumentationswebsite mit Fumadocs, in Git gepflegt, indiziert und wie der Rest der Anwendung lokalisiert. Blogbeiträge entstehen im visuellen Editor des Adminbereichs, der einen Pull-Request öffnet; die Bearbeitung der Dokumentation kommt noch."
       },
       "tests": {
         "label": "Tests.",

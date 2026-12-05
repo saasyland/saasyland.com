@@ -125,6 +125,7 @@
     "@fumadocs/base-ui": "^16.19.11",
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.10",
+    "@mdxeditor/editor": "^4.6.1",
     "@polar-sh/better-auth": "^3.0.0",
     "@polar-sh/checkout": "^0.6.0",
     "@polar-sh/sdk": "^1.5.0",
@@ -152,17 +153,22 @@
     "isbot": "^5.2.5",
     "lucide-react": "^1.87.0",
     "motion": "14.14.0",
+    "prettier": "^3.10.2",
     "react": "19.3.1",
     "react-aria-components": "1.22.1",
     "react-dom": "19.3.1",
     "react-email": "^6.11.19",
     "react-resizable-panels": "^4.27.1",
     "recharts": "3.11.0",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
     "resend": "^6.42.0",
     "sonner": "^2.0.8",
+    "unified": "^11.0.5",
     "uqr": "^0.1.3",
     "use-intl": "^4.15.1",
     "uuid": "^14.0.3",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -191,7 +197,6 @@
     "jsdom": "^31.0.1",
     "jsonc-parser": "^3.3.1",
     "postcss": "^8.5.34",
-    "remark-mdx": "^3.1.1",
     "shadcn": "^4.24.1",
     "sharp": "0.35.5",
     "skills": "^1.10.1",
@@ -201,8 +206,7 @@
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
     "vite-plus": "1.9.0",
     "vitest": "5.1.2",
-    "wrangler": "^4.171.0",
-    "yaml": "^2.9.1"
+    "wrangler": "^4.171.0"
   },
   "overrides": {
     "minimatch": "^11.0.1",

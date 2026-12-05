@@ -22,6 +22,148 @@
     "view": "View on site",
     "copyLink": "Copy link",
     "copied": "Link copied",
-    "copyFailed": "The link could not be copied"
+    "copyFailed": "The link could not be copied",
+    "edit": "Edit"
+  },
+  "newPost": {
+    "open": "New post",
+    "title": "New post",
+    "description": "The address of the post on the site, in lowercase letters, digits and hyphens. It stays the same in every language.",
+    "slug": "Address",
+    "create": "Write the post",
+    "cancel": "Cancel"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "New post",
+    "save": "Save draft",
+    "publish": "Publish",
+    "saved": "Draft saved on its branch",
+    "unchanged": "Nothing changed since the last save",
+    "conflict": "The draft changed somewhere else since this page loaded. Reload the page to edit the latest version.",
+    "invalid": "These languages are not a valid post yet: {languages}. Check the details and open the source view to fix the post.",
+    "incomplete": "Every language needs a saved file before the post is published. Missing: {languages}.",
+    "published": "Pull request #{number} is open",
+    "unconfigured": {
+      "title": "The GitHub App is not configured",
+      "description": "The editor commits posts to Git through a GitHub App. Add the app's secrets to the Worker, then reload this page.",
+      "docs": "Read the setup guide"
+    },
+    "content": "Content",
+    "details": "Details",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "excerpt": "Excerpt",
+      "body": "Post",
+      "metaTitle": "Search title",
+      "metaDescription": "Search description",
+      "date": "First published",
+      "revision": "This edit changes facts or substance",
+      "revisionHint": "Sets the update date to today in every language.",
+      "tags": "Topics",
+      "image": "Cover image",
+      "imageAlt": "Cover description",
+      "source": "In {language}:"
+    },
+    "validation": {
+      "titleRequired": "Enter a title.",
+      "dateInvalid": "Enter the date as year, month and day joined by hyphens.",
+      "imageInvalid": "Enter a path on this site that starts with /, or leave it empty.",
+      "slugInvalid": "Use lowercase letters, digits and single hyphens.",
+      "tooLong": "This text is too long.",
+      "slugTooLong": "This address is too long."
+    },
+    "status": {
+      "title": "Publishing",
+      "draft": "Draft",
+      "draftSaved": "Saved on its branch",
+      "draftNone": "Not saved yet",
+      "openBranch": "Open the branch on GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "#{number} is open",
+      "pullRequestClosed": "#{number} was closed without merging",
+      "pullRequestNone": "Opens when you publish",
+      "openPullRequest": "Open the pull request on GitHub",
+      "checks": "Checks",
+      "checksPending": "{pending, plural, one {# check is running} other {# checks are running}}",
+      "checksPassed": "{passed, plural, one {# check passed} other {All # checks passed}}",
+      "checksFailed": "{failed, plural, one {# check failed} other {# checks failed}}",
+      "merge": "Merge",
+      "merged": "Merged into main; the post is live after the production deploy",
+      "notMerged": "Waits for the checks and a merge through the queue",
+      "loading": "Reading the pull request from GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Post"
+      },
+      "toolbar": {
+        "undo": "Undo {shortcut}",
+        "redo": "Redo {shortcut}",
+        "bold": "Bold",
+        "removeBold": "Remove bold",
+        "italic": "Italic",
+        "removeItalic": "Remove italic",
+        "bulletedList": "Bulleted list",
+        "numberedList": "Numbered list",
+        "link": "Create link",
+        "richText": "Rich text",
+        "source": "Source",
+        "diffMode": "Changes",
+        "toggleGroup": "View",
+        "blockTypeSelect": {
+          "placeholder": "Block type",
+          "selectBlockTypeTooltip": "Select block type"
+        },
+        "blockTypes": {
+          "paragraph": "Paragraph",
+          "quote": "Quote",
+          "heading": "Heading {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Select or paste a URL",
+        "text": "Link text",
+        "textTooltip": "The text shown for the link",
+        "title": "Link title",
+        "titleTooltip": "The title shown when the pointer rests on the link",
+        "saveTooltip": "Set the URL",
+        "cancelTooltip": "Cancel the change"
+      },
+      "dialogControls": {
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "linkPreview": {
+        "edit": "Edit the link",
+        "remove": "Remove the link",
+        "copyToClipboard": "Copy the link",
+        "copied": "Copied"
+      },
+      "codeBlock": {
+        "selectLanguage": "Choose the code block's language",
+        "inlineLanguage": "Language"
+      },
+      "codeblock": {
+        "delete": "Delete the code block"
+      },
+      "table": {
+        "deleteTable": "Delete the table",
+        "columnMenu": "Column menu",
+        "textAlignment": "Text alignment",
+        "alignLeft": "Align left",
+        "alignCenter": "Align centre",
+        "alignRight": "Align right",
+        "insertColumnLeft": "Insert a column on the left",
+        "insertColumnRight": "Insert a column on the right",
+        "deleteColumn": "Delete the column",
+        "rowMenu": "Row menu",
+        "insertRowAbove": "Insert a row above",
+        "insertRowBelow": "Insert a row below",
+        "deleteRow": "Delete the row"
+      }
+    }
   }
 }

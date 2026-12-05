@@ -74,6 +74,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 - `mocks/cloudflare.ts`：チェックイン済みのマイグレーションを実行するインメモリ SQLite の D1、インメモリの KV、`wrangler.jsonc` の `test` 環境にある R2 バインディングごとのインメモリのバケット、テストからフラッシュできる `waitUntil`
 - `mocks/cache.ts`：`createEdgeCache`。メディア配信のテストで使う Workers のキャッシュのスタブ
 - `mocks/resend.ts`、`mocks/polar.ts`、`mocks/auth.providers.ts`: Resend と Polar の API、Have I Been Pwned の範囲 API の厳密なテストダブル。それぞれプロバイダーのダブルのリスト（`RESEND_PROVIDER_DOUBLES`、`POLAR_PROVIDER_DOUBLES`、`AUTH_PROVIDER_DOUBLES`）に入っています。`mocks/providers.ts` の `DOUBLES` が各リストをインポートし、すべてのテストとブラウザーテスト用の Worker で `fetch` をそれらに振り向け、リセットします
+- `mocks/github.ts`：ブログエディターが呼び出す GitHub REST API の厳密なダブルで、`GITHUB_PROVIDER_DOUBLES` に含まれます。テスト用の鍵で署名された JWT に対してだけインストールトークンを発行し、ブランチ、コミット、プルリクエスト、チェックの実行をメモリに保持します。`lib/github-app.ts` はその鍵を生成し、必要なテストでアプリのシークレットを設定します。インストールトークンを持たないリクエストは `mocks/auth.providers.ts` の `githubApi` に渡り、スター数と GitHub でのサインインに応答します。
 - `mocks/wrksz-themes.ts`：テーマライブラリの代替実装
 - `lib/`：サーバー関数の RPC ブリッジ、レンダリング用ヘルパー、リクエスト URL 用ヘルパー、クエリランナー、Polar のモデルと署名付きの Webhook
 - `worker.ts`: ブラウザーテスト用の Worker のエントリー。プロバイダーのダブルをインストールし、各機能が `e2e/data/<feature>.worker.ts` で宣言するセットアップとテスト用エンドポイントを実行します。各リストは `ENTRIES` がインポートします。ライセンス機能は Polar のダブルにテスト用のライセンスキーを登録し、Resend は配信したメールを、ニュースレターは購読者の状態を公開します

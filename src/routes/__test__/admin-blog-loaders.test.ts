@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { installGitHubAppSecrets, removeGitHubAppSecrets } from "~/src/platform/testing/lib/github-app"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import type { BlogIndex } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -8,6 +10,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
 import { blogPostsQuery } from "~/src/lib/blog-posts"
+import { postEditorQuery } from "~/src/lib/post-editor"
 
 const { loadBlogIndex } = vi.hoisted(() => ({
   loadBlogIndex: vi.fn<(locale: SupportedLocale) => Promise<BlogIndex>>(() => Promise.resolve([])),
@@ -15,7 +18,10 @@ const { loadBlogIndex } = vi.hoisted(() => ({
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  removeGitHubAppSecrets()
+  vi.restoreAllMocks()
+})
 
 describe("admin blog route loaders", () => {
   it("loads localized metadata for an authorized administrator at /admin/blog", async () => {
@@ -35,5 +41,23 @@ describe("admin blog route loaders", () => {
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(blogPostsQuery.queryFn).toHaveBeenCalledOnce()
+  })
+})
+
+describe("admin blog editor route loader", () => {
+  it("reads the post from GitHub before /admin/blog/$slug renders, and names the page after the post's address", async () => {
+    installGitHubAppSecrets()
+    vi.spyOn(postEditorQuery({ slug: "notes" }), "queryFn")
+    const router = await loadAsAdmin("/admin/blog/notes")
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({ locale: "en-US", pathname: "/admin/blog/notes", title: "notes" })
+    expect(router.options.context.queryClient.getQueryData(postEditorQuery({ slug: "notes" }).queryKey)).toStrictEqual({
+      configured: true,
+      files: {},
+      head: undefined,
+      published: {},
+      pullRequest: undefined,
+    })
   })
 })

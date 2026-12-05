@@ -28,7 +28,31 @@ const BLOG_POST_PENDING_COLUMNS = [
 
 export const AdminBlogPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
-    <AdminPageHeaderPending />
+    <AdminPageHeaderPending actions={1} />
     <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={BLOG_POST_PENDING_COLUMNS} />
+  </div>
+)
+
+const FieldPending = (): JSX.Element => (
+  <div className="flex flex-col gap-2">
+    <Skeleton className="h-lh w-24 scale-y-70 text-sm" />
+    <Skeleton className="h-9 w-full rounded-md" />
+  </div>
+)
+
+export const AdminPostEditorPending = (): JSX.Element => (
+  <div aria-busy="true" className="flex w-full flex-col space-y-8">
+    <AdminPageHeaderPending actions={2} hasBack />
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="flex flex-col gap-6 rounded-lg border border-border p-6">
+        <FieldPending />
+        <FieldPending />
+        <Skeleton className="h-96 w-full rounded-md" />
+      </div>
+      <div className="flex flex-col gap-6 rounded-lg border border-border p-6">
+        <FieldPending />
+        <FieldPending />
+      </div>
+    </div>
   </div>
 )

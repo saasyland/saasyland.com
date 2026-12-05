@@ -1,0 +1,62 @@
+---
+title: "GitHub App"
+description: "GitHub App, przez którą edytor bloga zapisuje wpisy w repozytorium: jak ją utworzyć, jej uprawnienia, sekrety Workera i co robi z nią edytor."
+metaTitle: "GitHub App dla edytora bloga w panelu"
+metaDescription: "Utwórz GitHub App, przez którą edytor bloga robi commity: uprawnienia, klucz PKCS #8, sekrety Workera i to, jak szkic staje się pull requestem."
+---
+
+Edytor bloga pod `/admin/blog/<slug>` zostawia Git jedynym miejscem wpisów. Odczytuje pliki wpisu z repozytorium i zapisuje zmiany administratora przez GitHub App, więc każda zmiana trafia do witryny przez pull request i przechodzi te same kontrole co każda inna. Klient jest w `src/integrations/github-app/`: `github-app.config.ts` odczytuje dane uwierzytelniające, `github-app.auth.ts` podpisuje JWT aplikacji przez WebCrypto i wymienia go na token instalacji, który trzyma w KV do chwili tuż przed jego wygaśnięciem, a `github-app.api.ts` wysyła wywołania REST.
+
+## Tworzenie aplikacji [#create-the-app]
+
+Właściciel repozytorium tworzy aplikację raz, w organizacji, do której należy repozytorium: **Settings**, **Developer settings**, **GitHub Apps**, **New GitHub App**.
+
+- Nazwij ją od edytora witryny i podaj adres witryny jako stronę główną.
+- Wyłącz webhook. Edytor odczytuje stan pull requestu, gdy administrator otwiera wpis, więc GitHub nie ma nic do wysłania.
+- Nadaj jej te uprawnienia do repozytorium i żadnych innych, także nie Workflows ani Administration:
+
+| Uprawnienie   | Dostęp         | Edytor używa go, żeby                              |
+| ------------- | -------------- | -------------------------------------------------- |
+| Contents      | Odczyt i zapis | odczytać pliki wpisu i robić commity w jego gałęzi |
+| Pull requests | Odczyt i zapis | otworzyć pull request i odczytać jego stan         |
+| Checks        | Tylko odczyt   | pokazać kontrole pull requestu na osi czasu        |
+| Metadata      | Tylko odczyt   | odczytać repozytorium, czego GitHub zawsze wymaga  |
+
+- Pozwól na instalację tylko temu kontu, a potem zainstaluj ją wyłącznie w repozytorium witryny.
+
+Identyfikator aplikacji jest na jej stronie **General**, a identyfikator instalacji to liczba na końcu adresu ustawień instalacji, `/settings/installations/<id>`.
+
+## Klucz prywatny [#the-private-key]
+
+Wygeneruj klucz prywatny na stronie aplikacji. GitHub wydaje go w formacie PKCS #1, który zaczyna się od `BEGIN RSA PRIVATE KEY`, a WebCrypto w Workerze importuje tylko klucze PKCS #8, więc przekonwertuj go raz:
+
+```sh
+openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
+```
+
+`githubAppCredentials()` przyjmuje klucz PKCS #8 z wierszami `BEGIN PRIVATE KEY` albo bez nich, a klucz PKCS #1 traktuje jak brakujący, więc edytor mówi, że nie jest skonfigurowany, zamiast zawieść przy pierwszym zapisie.
+
+## Sekrety Workera [#the-worker-secrets]
+
+Właściciel ustawia sekrety aplikacji w Workerze każdego środowiska, które ma edytować wpisy, tu w produkcji:
+
+```sh
+bunx wrangler secret put GITHUB_APP_ID --env production
+bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
+bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+```
+
+Potem usuń oba pliki z kluczem. Wdrożone środowiska nie wymieniają tych nazw w `secrets.required` w `wrangler.jsonc`, więc wdrożenie nigdy od nich nie zależy: dopóki któregoś brakuje albo jest niepoprawny, `/admin/blog/<slug>` mówi, że GitHub App nie jest skonfigurowana, i linkuje do tej strony, a reszta witryny działa jak wcześniej. Środowisko testowe je wymienia, z fikcyjnymi wartościami w `.env.test`, żeby testy w przeglądarce trafiały do atrapy GitHuba w `src/platform/testing/mocks/github.ts`, który przyjmuje tylko JWT podpisany kluczem testowym.
+
+## Co robi z nią edytor [#what-the-editor-does-with-it]
+
+- **Odczyt.** `getPostEditor` odczytuje plik każdego języka, `content/blog/<slug>.<locale>.mdx`, z gałęzi `blog/<slug>`, jeśli istnieje, a w przeciwnym razie z `main`, a do tego pliki z `main`, z którymi porównuje widok zmian edytora.
+- **Zapis.** `savePostDraft` sprawdza każdy otrzymany plik, jego frontmatter ze schematem bloga i treść jako MDX, i robi commit zmienionych plików na `blog/<slug>` przez Git Data API: jedno drzewo, jeden commit, potem gałąź, którą dla nowego wpisu najpierw tworzy z `main`. Jeśli gałąź przesunęła się od chwili, gdy edytor ją wczytał, nic nie zostaje zapisane, a administrator dostaje prośbę o odświeżenie strony. Szkic to gałąź, więc nie uruchamia CI i nie trafia do witryny.
+- **Publikacja.** `publishPost` wymaga zapisanego pliku w każdym języku. Otwiera z gałęzi pull request `docs(blog): publish <slug>` i robi commit jego wpisu na liście zmian, `content/changelog/<number>.<locale>.mdx`, w każdym języku: **Dodano** dla nowego wpisu, **Zmieniono** dla takiego, który `main` już ma. Dalej pull request idzie drogą każdej innej zmiany: przez kontrole, wdrożenie podglądowe i kolejkę scalania.
+- **Oś czasu.** `getPublishStatus` odczytuje pull request i kontrole jego najnowszego commita, a edytor pyta ponownie, dopóki pull request jest otwarty.
+
+Edytor zapisuje tylko `content/blog/<slug>.<locale>.mdx` i `content/changelog/<number>.<locale>.mdx`, ze ścieżkami budowanymi z adresu wpisu i numeru pull requestu, nigdy z danych przesłanych przez przeglądarkę. Każda z tych funkcji serwerowych działa za `authorized({ admin: ["access"] })`.
+
+## Testy [#tests]
+
+`github-app.test.ts`, `post-editor.test.ts` i `post-mdx.test.ts` uruchamiają klienta i funkcje serwerowe na atrapie GitHuba. `post-mdx.test.ts` formatuje też każdy wpis z `content/blog` drukarkami Markdown i YAML Prettiera i oczekuje niezmienionego pliku, co utrzymuje wynik edytora identyczny z formaterem repozytorium. W przeglądarce `admin-blog-editor.spec.ts` pisze wpis w każdym języku na atrapie testowego Workera i odczytuje to, co atrapa dostała, z `/__test/github/repository`.

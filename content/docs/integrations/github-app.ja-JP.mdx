@@ -1,0 +1,62 @@
+---
+title: "GitHub App"
+description: "ブログエディターが記事をコミットするための GitHub App：作成方法、権限、Worker のシークレット、エディターでの使い方。"
+metaTitle: "管理画面のブログエディター用 GitHub App"
+metaDescription: "ブログエディターがコミットに使う GitHub App を作成します。権限、PKCS #8 の鍵、Worker のシークレット、下書きがプルリクエストになる流れを説明します。"
+---
+
+`/admin/blog/<slug>` のブログエディターは、Git を記事の唯一の置き場所として保ちます。リポジトリから記事のファイルを読み込み、管理者の変更を GitHub App を通じてコミットするため、どの編集もプルリクエストを経て、ほかの変更と同じチェックを通ってからサイトに届きます。クライアントは `src/integrations/github-app/` にあります。`github-app.config.ts` が認証情報を読み込み、`github-app.auth.ts` が WebCrypto でアプリの JWT に署名してインストールトークンと交換し、期限の少し前まで KV に保持します。`github-app.api.ts` が REST 呼び出しを送ります。
+
+## アプリを作成する [#create-the-app]
+
+リポジトリの所有者が、リポジトリを所有する組織でアプリを一度だけ作成します。**Settings**、**Developer settings**、**GitHub Apps**、**New GitHub App** の順に開きます。
+
+- サイトのエディターにちなんだ名前を付け、ホームページにはサイトのアドレスを指定します。
+- Webhook はオフにします。エディターは管理者が記事を開いたときにプルリクエストの状態を読み取るため、GitHub から送るものはありません。
+- 次のリポジトリ権限だけを付与し、Workflows や Administration を含むほかの権限は付与しません。
+
+| 権限          | アクセス           | エディターでの用途                                   |
+| ------------- | ------------------ | ---------------------------------------------------- |
+| Contents      | 読み取りと書き込み | 記事のファイルを読み込み、そのブランチにコミットする |
+| Pull requests | 読み取りと書き込み | プルリクエストを作成し、その状態を読み取る           |
+| Checks        | 読み取り専用       | プルリクエストのチェックをタイムラインに表示する     |
+| Metadata      | 読み取り専用       | リポジトリを読み取る（GitHub が常に必要とする権限）  |
+
+- このアカウントだけがインストールできるようにし、サイトのリポジトリだけにインストールします。
+
+アプリ ID はアプリの **General** ページにあり、インストール ID はインストール設定のアドレス末尾の数字、`/settings/installations/<id>` です。
+
+## 秘密鍵 [#the-private-key]
+
+アプリのページで秘密鍵を生成します。GitHub は `BEGIN RSA PRIVATE KEY` で始まる PKCS #1 形式で発行しますが、Worker の WebCrypto は PKCS #8 の鍵しか読み込めないため、一度だけ変換します。
+
+```sh
+openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
+```
+
+`githubAppCredentials()` は `BEGIN PRIVATE KEY` の行があってもなくても PKCS #8 の鍵を受け付け、PKCS #1 の鍵は未設定として扱います。そのため、エディターは最初の保存で失敗するのではなく、設定されていないことを表示します。
+
+## Worker のシークレット [#the-worker-secrets]
+
+所有者は、記事を編集する各環境の Worker にアプリのシークレットを設定します。次の例は本番環境です。
+
+```sh
+bunx wrangler secret put GITHUB_APP_ID --env production
+bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
+bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+```
+
+その後、鍵のファイルを両方とも削除します。デプロイ先の環境では `wrangler.jsonc` の `secrets.required` にこれらの名前を挙げていないため、デプロイがシークレットに依存することはありません。どれかが欠けているか無効な間は、`/admin/blog/<slug>` が GitHub App は設定されていないと表示してこのページへリンクし、サイトのほかの部分はこれまでどおり動きます。テスト環境ではこれらを挙げ、`.env.test` にダミーの値を置いているため、ブラウザーテストは `src/platform/testing/mocks/github.ts` の GitHub ダブルに届きます。このダブルはテスト用の鍵で署名された JWT だけを受け付けます。
+
+## エディターでの使い方 [#what-the-editor-does-with-it]
+
+- **読み込み。** `getPostEditor` は各言語のファイル `content/blog/<slug>.<locale>.mdx` を、ブランチ `blog/<slug>` があればそこから、なければ `main` から読み込みます。あわせて、エディターの変更点表示が比較する `main` のファイルも読み込みます。
+- **保存。** `savePostDraft` は受け取った各ファイルについて、フロントマターをブログのスキーマと照合し、本文を MDX として確認してから、変更されたファイルを Git Data API で `blog/<slug>` の上にコミットします。ツリーを一つ、コミットを一つ作り、ブランチを更新します。新しい記事の場合は、先に `main` からブランチを作成します。エディターが読み込んだ後にブランチが動いていた場合は何も書き込まず、管理者にページの再読み込みを求めます。下書きはブランチなので、CI は動かず、サイトにも届きません。
+- **公開。** `publishPost` には、すべての言語で保存済みのファイルが必要です。ブランチからプルリクエスト `docs(blog): publish <slug>` を作成し、その変更履歴エントリー `content/changelog/<number>.<locale>.mdx` を全言語でコミットします。新しい記事なら **追加**、`main` にすでにある記事なら **変更** です。そこから先は、ほかの変更と同じくチェック、プレビューデプロイ、マージキューを通ります。
+- **タイムライン。** `getPublishStatus` はプルリクエストと、その最新コミットのチェックを読み取ります。プルリクエストがオープンの間、エディターは再度問い合わせます。
+
+エディターが書き込むのは `content/blog/<slug>.<locale>.mdx` と `content/changelog/<number>.<locale>.mdx` だけで、パスは記事のアドレスとプルリクエストの番号から組み立て、ブラウザーが送る内容からは作りません。これらのサーバー関数はすべて `authorized({ admin: ["access"] })` の背後で動きます。
+
+## テスト [#tests]
+
+`github-app.test.ts`、`post-editor.test.ts`、`post-mdx.test.ts` は、クライアントとサーバー関数を GitHub ダブルに対して実行します。`post-mdx.test.ts` はさらに、`content/blog` のすべての記事を Prettier の Markdown と YAML のプリンターで整形し、ファイルが変わらないことを確認します。これにより、エディターの出力はリポジトリのフォーマッターと同一に保たれます。ブラウザーでは、`admin-blog-editor.spec.ts` がテスト用 Worker のダブルに対して全言語の記事を書き、受け取った内容を `/__test/github/repository` から読み取ります。

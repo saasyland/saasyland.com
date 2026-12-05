@@ -36,7 +36,6 @@ const [admin, customer] = TEST_ACCOUNTS
 
 const REMOVED_SCREENS = [
   "/admin/analytics",
-  "/admin/blog/create",
   "/admin/landing-page",
   "/admin/payments",
   "/admin/pricing-models",

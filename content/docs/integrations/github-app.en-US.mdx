@@ -1,0 +1,62 @@
+---
+title: "GitHub App"
+description: "The GitHub App that the blog editor commits posts with: how to create it, its permissions, its Worker secrets and what the editor does with it."
+metaTitle: "GitHub App for the admin blog editor"
+metaDescription: "Create the GitHub App the blog editor commits with: its permissions, a PKCS #8 key, its Worker secrets, and how a draft becomes a pull request."
+---
+
+The blog editor at `/admin/blog/<slug>` keeps Git as the only home of the posts. It reads a post's files from the repository and commits the admin's changes through a GitHub App, so every edit reaches the site through a pull request and the same checks as any other change. `src/integrations/github-app/` holds the client: `github-app.config.ts` reads the credentials, `github-app.auth.ts` signs the app's JWT with WebCrypto and exchanges it for an installation token, which it keeps in KV until shortly before it expires, and `github-app.api.ts` sends the REST calls.
+
+## Create the app
+
+The repository's owner creates the app once, in the organisation that owns the repository: **Settings**, **Developer settings**, **GitHub Apps**, **New GitHub App**.
+
+- Name it after the site's editor and give the site's address as its homepage.
+- Turn the webhook off. The editor reads the pull request's state when the admin opens the post, so GitHub has nothing to send.
+- Give it these repository permissions and no others, Workflows and Administration included:
+
+| Permission    | Access         | The editor uses it to                             |
+| ------------- | -------------- | ------------------------------------------------- |
+| Contents      | Read and write | read a post's files and commit to its branch      |
+| Pull requests | Read and write | open the pull request and read its state          |
+| Checks        | Read-only      | show the pull request's checks in the timeline    |
+| Metadata      | Read-only      | read the repository, which GitHub always requires |
+
+- Let only this account install it, then install it on the site's repository alone.
+
+The app ID is on the app's **General** page, and the installation ID is the number at the end of the installation's settings address, `/settings/installations/<id>`.
+
+## The private key
+
+Generate a private key on the app's page. GitHub issues it in the PKCS #1 format, which starts with `BEGIN RSA PRIVATE KEY`, and WebCrypto in the Worker imports PKCS #8 keys only, so convert it once:
+
+```sh
+openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
+```
+
+`githubAppCredentials()` accepts a PKCS #8 key with or without its `BEGIN PRIVATE KEY` lines and treats a PKCS #1 key as missing, so the editor says that it is not configured instead of failing at the first save.
+
+## The Worker secrets
+
+The owner sets the app's secrets on the Worker of each environment that should edit posts, here production:
+
+```sh
+bunx wrangler secret put GITHUB_APP_ID --env production
+bunx wrangler secret put GITHUB_APP_INSTALLATION_ID --env production
+bunx wrangler secret put GITHUB_APP_PRIVATE_KEY --env production < editor.pkcs8.pem
+```
+
+Delete both key files afterwards. The deployed environments do not list these names in `secrets.required` of `wrangler.jsonc`, so a deploy never depends on them: while one is missing or not valid, `/admin/blog/<slug>` says that the GitHub App is not configured and links this page, and the rest of the site works as before. The test environment lists them, with dummy values in `.env.test`, so that the browser tests reach the GitHub double in `src/platform/testing/mocks/github.ts`, which accepts only a JWT signed with the test key.
+
+## What the editor does with it
+
+- **Reading.** `getPostEditor` reads the file of every language, `content/blog/<slug>.<locale>.mdx`, from the branch `blog/<slug>` when it exists and from `main` otherwise, and the files on `main` as well, which the editor's change view compares with.
+- **Saving.** `savePostDraft` checks every file it receives, its frontmatter against the blog schema and its body as MDX, and commits the changed files on top of `blog/<slug>` with the Git Data API: one tree, one commit, then the branch, which it first creates from `main` for a new post. When the branch moved since the editor loaded it, nothing is written and the admin is asked to reload the page. A draft is a branch, so it runs no CI and does not reach the site.
+- **Publishing.** `publishPost` needs a saved file in every language. It opens the pull request `docs(blog): publish <slug>` from the branch and commits its changelog entry, `content/changelog/<number>.<locale>.mdx`, in every language: **Added** for a new post, **Changed** for one that `main` already has. From there the pull request takes the path of every other change: the checks, the preview deployment and the merge queue.
+- **The timeline.** `getPublishStatus` reads the pull request and the checks of its newest commit, and the editor asks again while the pull request is open.
+
+The editor writes only `content/blog/<slug>.<locale>.mdx` and `content/changelog/<number>.<locale>.mdx`, with paths it builds from the post's address and the pull request's number, never from what the browser sends. Every one of these server functions runs behind `authorized({ admin: ["access"] })`.
+
+## Tests
+
+`github-app.test.ts`, `post-editor.test.ts` and `post-mdx.test.ts` run the client and the server functions against the GitHub double. `post-mdx.test.ts` also formats every post in `content/blog` with Prettier's Markdown and YAML printers and expects the file unchanged, which is what keeps the editor's output identical to the repository's formatter. In the browser, `admin-blog-editor.spec.ts` writes a post in every language against the test Worker's double and reads what it received from `/__test/github/repository`.

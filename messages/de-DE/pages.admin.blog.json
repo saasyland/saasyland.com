@@ -22,6 +22,148 @@
     "view": "Auf der Website ansehen",
     "copyLink": "Link kopieren",
     "copied": "Link kopiert",
-    "copyFailed": "Der Link konnte nicht kopiert werden"
+    "copyFailed": "Der Link konnte nicht kopiert werden",
+    "edit": "Bearbeiten"
+  },
+  "newPost": {
+    "open": "Neuer Beitrag",
+    "title": "Neuer Beitrag",
+    "description": "Die Adresse des Beitrags auf der Website, aus Kleinbuchstaben, Ziffern und Bindestrichen. Sie ist in jeder Sprache dieselbe.",
+    "slug": "Adresse",
+    "create": "Beitrag schreiben",
+    "cancel": "Abbrechen"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Neuer Beitrag",
+    "save": "Entwurf speichern",
+    "publish": "Veröffentlichen",
+    "saved": "Entwurf in seinem Branch gespeichert",
+    "unchanged": "Seit dem letzten Speichern hat sich nichts geändert",
+    "conflict": "Der Entwurf wurde woanders geändert, seit diese Seite geladen wurde. Lade die Seite neu, um die neueste Fassung zu bearbeiten.",
+    "invalid": "Diese Sprachen sind noch kein gültiger Beitrag: {languages}. Prüfe die Angaben und korrigiere den Beitrag in der Quelltextansicht.",
+    "incomplete": "Jede Sprache braucht eine gespeicherte Datei, bevor der Beitrag veröffentlicht wird. Es fehlen: {languages}.",
+    "published": "Pull-Request #{number} ist offen",
+    "unconfigured": {
+      "title": "Die GitHub-App ist nicht eingerichtet",
+      "description": "Der Editor committet Beiträge über eine GitHub-App nach Git. Hinterlege die Secrets der App im Worker und lade diese Seite dann neu.",
+      "docs": "Zur Einrichtungsanleitung"
+    },
+    "content": "Inhalt",
+    "details": "Details",
+    "fields": {
+      "title": "Titel",
+      "description": "Beschreibung",
+      "excerpt": "Auszug",
+      "body": "Beitrag",
+      "metaTitle": "Suchtitel",
+      "metaDescription": "Suchbeschreibung",
+      "date": "Erstmals veröffentlicht",
+      "revision": "Diese Änderung betrifft Fakten oder Inhalt",
+      "revisionHint": "Setzt das Aktualisierungsdatum in jeder Sprache auf heute.",
+      "tags": "Themen",
+      "image": "Titelbild",
+      "imageAlt": "Beschreibung des Titelbilds",
+      "source": "Auf {language}:"
+    },
+    "validation": {
+      "titleRequired": "Gib einen Titel ein.",
+      "dateInvalid": "Gib das Datum als Jahr, Monat und Tag mit Bindestrichen ein.",
+      "imageInvalid": "Gib einen Pfad auf dieser Website ein, der mit / beginnt, oder lass das Feld leer.",
+      "slugInvalid": "Verwende Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
+      "tooLong": "Dieser Text ist zu lang.",
+      "slugTooLong": "Diese Adresse ist zu lang."
+    },
+    "status": {
+      "title": "Veröffentlichung",
+      "draft": "Entwurf",
+      "draftSaved": "In seinem Branch gespeichert",
+      "draftNone": "Noch nicht gespeichert",
+      "openBranch": "Branch auf GitHub öffnen",
+      "pullRequest": "Pull-Request",
+      "pullRequestOpen": "#{number} ist offen",
+      "pullRequestClosed": "#{number} wurde ohne Merge geschlossen",
+      "pullRequestNone": "Wird beim Veröffentlichen geöffnet",
+      "openPullRequest": "Pull-Request auf GitHub öffnen",
+      "checks": "Prüfungen",
+      "checksPending": "{pending, plural, one {# Prüfung läuft} other {# Prüfungen laufen}}",
+      "checksPassed": "{passed, plural, one {# Prüfung bestanden} other {Alle # Prüfungen bestanden}}",
+      "checksFailed": "{failed, plural, one {# Prüfung fehlgeschlagen} other {# Prüfungen fehlgeschlagen}}",
+      "merge": "Merge",
+      "merged": "In main gemergt; der Beitrag ist nach dem Produktions-Deployment online",
+      "notMerged": "Wartet auf die Prüfungen und einen Merge über die Queue",
+      "loading": "Pull-Request wird von GitHub gelesen"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Beitrag"
+      },
+      "toolbar": {
+        "undo": "Rückgängig {shortcut}",
+        "redo": "Wiederholen {shortcut}",
+        "bold": "Fett",
+        "removeBold": "Fett entfernen",
+        "italic": "Kursiv",
+        "removeItalic": "Kursiv entfernen",
+        "bulletedList": "Aufzählung",
+        "numberedList": "Nummerierte Liste",
+        "link": "Link einfügen",
+        "richText": "Formatiert",
+        "source": "Quelltext",
+        "diffMode": "Änderungen",
+        "toggleGroup": "Ansicht",
+        "blockTypeSelect": {
+          "placeholder": "Blocktyp",
+          "selectBlockTypeTooltip": "Blocktyp wählen"
+        },
+        "blockTypes": {
+          "paragraph": "Absatz",
+          "quote": "Zitat",
+          "heading": "Überschrift {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "URL auswählen oder einfügen",
+        "text": "Linktext",
+        "textTooltip": "Der Text, der für den Link angezeigt wird",
+        "title": "Linktitel",
+        "titleTooltip": "Der Titel, der erscheint, wenn der Zeiger auf dem Link ruht",
+        "saveTooltip": "URL übernehmen",
+        "cancelTooltip": "Änderung verwerfen"
+      },
+      "dialogControls": {
+        "save": "Speichern",
+        "cancel": "Abbrechen"
+      },
+      "linkPreview": {
+        "edit": "Link bearbeiten",
+        "remove": "Link entfernen",
+        "copyToClipboard": "Link kopieren",
+        "copied": "Kopiert"
+      },
+      "codeBlock": {
+        "selectLanguage": "Sprache des Codeblocks wählen",
+        "inlineLanguage": "Sprache"
+      },
+      "codeblock": {
+        "delete": "Codeblock löschen"
+      },
+      "table": {
+        "deleteTable": "Tabelle löschen",
+        "columnMenu": "Spaltenmenü",
+        "textAlignment": "Textausrichtung",
+        "alignLeft": "Linksbündig",
+        "alignCenter": "Zentriert",
+        "alignRight": "Rechtsbündig",
+        "insertColumnLeft": "Spalte links einfügen",
+        "insertColumnRight": "Spalte rechts einfügen",
+        "deleteColumn": "Spalte löschen",
+        "rowMenu": "Zeilenmenü",
+        "insertRowAbove": "Zeile darüber einfügen",
+        "insertRowBelow": "Zeile darunter einfügen",
+        "deleteRow": "Zeile löschen"
+      }
+    }
   }
 }

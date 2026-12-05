@@ -22,6 +22,148 @@
     "view": "Ver en el sitio",
     "copyLink": "Copiar enlace",
     "copied": "Enlace copiado",
-    "copyFailed": "No se ha podido copiar el enlace"
+    "copyFailed": "No se ha podido copiar el enlace",
+    "edit": "Editar"
+  },
+  "newPost": {
+    "open": "Nueva entrada",
+    "title": "Nueva entrada",
+    "description": "La dirección de la entrada en el sitio, con minúsculas, cifras y guiones. Es la misma en todos los idiomas.",
+    "slug": "Dirección",
+    "create": "Escribir la entrada",
+    "cancel": "Cancelar"
+  },
+  "editor": {
+    "back": "Blog",
+    "newTitle": "Nueva entrada",
+    "save": "Guardar borrador",
+    "publish": "Publicar",
+    "saved": "Borrador guardado en su rama",
+    "unchanged": "No ha cambiado nada desde el último guardado",
+    "conflict": "El borrador ha cambiado en otro sitio desde que se cargó esta página. Recarga la página para editar la última versión.",
+    "invalid": "Estos idiomas aún no forman una entrada válida: {languages}. Revisa los detalles y corrige la entrada en la vista de código.",
+    "incomplete": "Cada idioma necesita un archivo guardado antes de publicar la entrada. Faltan: {languages}.",
+    "published": "La pull request #{number} está abierta",
+    "unconfigured": {
+      "title": "La GitHub App no está configurada",
+      "description": "El editor hace commit de las entradas en Git mediante una GitHub App. Añade los secretos de la app al Worker y recarga esta página.",
+      "docs": "Leer la guía de configuración"
+    },
+    "content": "Contenido",
+    "details": "Detalles",
+    "fields": {
+      "title": "Título",
+      "description": "Descripción",
+      "excerpt": "Extracto",
+      "body": "Entrada",
+      "metaTitle": "Título para buscadores",
+      "metaDescription": "Descripción para buscadores",
+      "date": "Primera publicación",
+      "revision": "Este cambio afecta a datos o al contenido",
+      "revisionHint": "Pone la fecha de actualización en hoy en todos los idiomas.",
+      "tags": "Temas",
+      "image": "Imagen de portada",
+      "imageAlt": "Descripción de la portada",
+      "source": "En {language}:"
+    },
+    "validation": {
+      "titleRequired": "Escribe un título.",
+      "dateInvalid": "Escribe la fecha como año, mes y día separados por guiones.",
+      "imageInvalid": "Escribe una ruta de este sitio que empiece por / o deja el campo vacío.",
+      "slugInvalid": "Usa minúsculas, cifras y guiones sueltos.",
+      "tooLong": "Este texto es demasiado largo.",
+      "slugTooLong": "Esta dirección es demasiado larga."
+    },
+    "status": {
+      "title": "Publicación",
+      "draft": "Borrador",
+      "draftSaved": "Guardado en su rama",
+      "draftNone": "Aún sin guardar",
+      "openBranch": "Abrir la rama en GitHub",
+      "pullRequest": "Pull request",
+      "pullRequestOpen": "La #{number} está abierta",
+      "pullRequestClosed": "La #{number} se cerró sin fusionarse",
+      "pullRequestNone": "Se abre al publicar",
+      "openPullRequest": "Abrir la pull request en GitHub",
+      "checks": "Comprobaciones",
+      "checksPending": "{pending, plural, one {# comprobación en curso} other {# comprobaciones en curso}}",
+      "checksPassed": "{passed, plural, one {# comprobación superada} other {Las # comprobaciones superadas}}",
+      "checksFailed": "{failed, plural, one {# comprobación fallida} other {# comprobaciones fallidas}}",
+      "merge": "Fusión",
+      "merged": "Fusionada en main; la entrada se publica tras el despliegue a producción",
+      "notMerged": "Espera a las comprobaciones y a una fusión mediante la cola",
+      "loading": "Leyendo la pull request desde GitHub"
+    },
+    "markdown": {
+      "contentArea": {
+        "editableMarkdown": "Entrada"
+      },
+      "toolbar": {
+        "undo": "Deshacer {shortcut}",
+        "redo": "Rehacer {shortcut}",
+        "bold": "Negrita",
+        "removeBold": "Quitar negrita",
+        "italic": "Cursiva",
+        "removeItalic": "Quitar cursiva",
+        "bulletedList": "Lista con viñetas",
+        "numberedList": "Lista numerada",
+        "link": "Crear enlace",
+        "richText": "Texto enriquecido",
+        "source": "Código",
+        "diffMode": "Cambios",
+        "toggleGroup": "Vista",
+        "blockTypeSelect": {
+          "placeholder": "Tipo de bloque",
+          "selectBlockTypeTooltip": "Elegir el tipo de bloque"
+        },
+        "blockTypes": {
+          "paragraph": "Párrafo",
+          "quote": "Cita",
+          "heading": "Encabezado {level}"
+        }
+      },
+      "createLink": {
+        "url": "URL",
+        "urlPlaceholder": "Elige o pega una URL",
+        "text": "Texto del enlace",
+        "textTooltip": "El texto que se muestra para el enlace",
+        "title": "Título del enlace",
+        "titleTooltip": "El título que aparece al dejar el puntero sobre el enlace",
+        "saveTooltip": "Aplicar la URL",
+        "cancelTooltip": "Descartar el cambio"
+      },
+      "dialogControls": {
+        "save": "Guardar",
+        "cancel": "Cancelar"
+      },
+      "linkPreview": {
+        "edit": "Editar el enlace",
+        "remove": "Quitar el enlace",
+        "copyToClipboard": "Copiar el enlace",
+        "copied": "Copiado"
+      },
+      "codeBlock": {
+        "selectLanguage": "Elegir el lenguaje del bloque de código",
+        "inlineLanguage": "Lenguaje"
+      },
+      "codeblock": {
+        "delete": "Eliminar el bloque de código"
+      },
+      "table": {
+        "deleteTable": "Eliminar la tabla",
+        "columnMenu": "Menú de columna",
+        "textAlignment": "Alineación del texto",
+        "alignLeft": "Alinear a la izquierda",
+        "alignCenter": "Centrar",
+        "alignRight": "Alinear a la derecha",
+        "insertColumnLeft": "Insertar una columna a la izquierda",
+        "insertColumnRight": "Insertar una columna a la derecha",
+        "deleteColumn": "Eliminar la columna",
+        "rowMenu": "Menú de fila",
+        "insertRowAbove": "Insertar una fila encima",
+        "insertRowBelow": "Insertar una fila debajo",
+        "deleteRow": "Eliminar la fila"
+      }
+    }
   }
 }

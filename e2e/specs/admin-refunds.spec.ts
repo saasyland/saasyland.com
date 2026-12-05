@@ -1,0 +1,42 @@
+import { LICENSE_TIER } from "../../src/modules/license/license.constants"
+import { ROUTES } from "../../src/routes"
+import { expect, test } from "../fixtures/auth"
+import { signUpBuyer } from "../fixtures/buyer"
+import { signInAsAdmin } from "../fixtures/course-admin"
+import { buyLicense, deliverOrderRefunded } from "../fixtures/license"
+import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import ordersMessages from "../../messages/en-US/pages.admin.orders.json" with { type: "json" }
+import licenseMessages from "../../messages/en-US/pages.admin.users.license.json" with { type: "json" }
+
+const { refund: copy } = ordersMessages.detail
+
+test("the admin refunds an order from its page in Polar, and once Polar reports the refund the buyer's licence is marked refunded", async ({
+  appPage,
+  authPage,
+  baseURL,
+  page,
+  request,
+}) => {
+  const { userId } = await signUpBuyer(baseURL)
+  const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+
+  await signInAsAdmin(page, authPage)
+  await page.goto(`${ROUTES.ADMIN.ORDERS}/${orderId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await page.getByRole("button", { exact: true, name: copy.open }).click()
+  const dialog = page.getByRole("dialog", { name: copy.title })
+  await dialog.getByRole("button", { name: new RegExp(copy.reason, "u") }).click()
+  await page.getByRole("option", { exact: true, name: copy.reasons.satisfaction_guarantee }).click()
+  await dialog.getByLabel(copy.comment).fill("Asked by email within the refund window")
+  await dialog.getByRole("button", { exact: true, name: copy.confirm }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole("button", { exact: true, name: copy.open })).toHaveCount(0)
+
+  await deliverOrderRefunded(request, orderId)
+
+  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  const licence = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, name: licenseMessages.title }) })
+  const status = licence.locator("dl > div").filter({ has: page.getByText(licenseMessages.details.status, { exact: true }) }).locator("dd")
+  await expect(status).toHaveText(licenseMessages.status.refunded)
+})

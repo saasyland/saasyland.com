@@ -29,6 +29,10 @@ Die Seite `/admin/orders` (`src/routes/admin.orders.index.tsx`) listet die D1-Ko
 
 Antwortet Polar nicht, ist `polar` gleich `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`), und die Seite behält die Kopie und sagt, dass Polar nicht erreichbar war. Eine Bestellung, die die Kopie nicht hat, ist eine Seite „nicht gefunden“. Die Kontokarte verlinkt das Profil, auf dem die Lizenz und jede Bestellung des Kontos stehen.
 
+### Erstattungen [#refunds]
+
+Hat Polar die Bestellung und ist noch etwas zu erstatten, bietet der Kopf der Seite **Erstatten** an. `RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) fragt nach dem Betrag, der mit dem Rest beginnt, Polars `refundable_amount`, ohne Steuer, weil Polar die zugehörige Steuer dazurechnet; nach dem Grund aus `POLAR_REFUND_REASONS` in `src/integrations/polar/polar.constants.ts`; und nach einer optionalen Notiz von höchstens `ORDER_REFUND_COMMENT_MAX_LENGTH` Zeichen. `refundOrder` (`use-cases/refund-order.ts`, `order: ["refund"]`) liest die Bestellung erneut aus Polar, lehnt einen Betrag über dem Rest mit `VALIDATION` ab, bevor Polar gefragt wird, und legt die Erstattung mit `polar.refunds.create` an, das den Scope `refunds:write` braucht ([Polar einrichten](/docs/getting-started/polar-setup)). Danach lädt die Seite die Bestellung neu. Polar sendet `order.refunded`, sobald die Erstattung erfolgt ist: Die Kopie übernimmt die neuen Beträge, und eine vollständig erstattete Lizenzbestellung markiert ihre Lizenz als erstattet ([Lizenzen](/docs/features/licences#webhooks-and-licences)).
+
 ## Kunden [#customers]
 
 Das Feature `payments` fügt der Benutzerverwaltung den Tab Kunden hinzu (ein Eintrag von `USER_TABS`, `/admin/users/customers`) und dem Profil eines Kontos seine Bestellungen (ein Eintrag von `USER_PROFILE_SECTIONS`).
@@ -45,10 +49,6 @@ Das Feature `payments` fügt der Benutzerverwaltung den Tab Kunden hinzu (ein Ei
 ## Beträge älterer Bestellungen [#amounts-of-older-orders]
 
 `recordOrder` kopiert auch `subtotal_amount`, `net_amount` und `refunded_tax_amount`, die der [Upgrade-Preis](/docs/features/licences#upgrades) addiert. Bestellungen, die vor `20261126155255_lively_black_tarantula.sql` kopiert wurden, behalten sie leer, bis Polar sie erneut sendet, und der Upgrade-Preis liest diese Bestellungen so lange aus Polar. `bun run orders:backfill-amounts:<local|preview|production>` zeigt, was es aus der API von Polar kopieren würde, und kopiert es mit `--apply`; siehe [Datenbank](/docs/tooling/database#amounts-of-older-orders).
-
-## Noch nicht gebaut
-
-- Erstattungen werden im Dashboard von Polar vorgenommen, das die Bestellseite verlinkt.
 
 ## Verwandte Seiten
 

@@ -198,7 +198,7 @@ Both use `WithdrawalForm` (`src/presentation/components/custom/withdrawal-form.t
 
 An email that cannot be sent is logged and leaves the statement in place: the receipt then says that the acknowledgement is still to come, and the notification says it was not sent. The idempotency keys are `WITHDRAWAL_ACKNOWLEDGEMENT` and `WITHDRAWAL_NOTIFICATION` of `WITHDRAWAL_EMAIL_PURPOSE` (`withdrawal.constants.ts`) with the withdrawal's ID.
 
-Nothing is refunded or revoked automatically: a refund stays the owner's decision. To accept a withdrawal, refund the order in Polar; `order.refunded` then marks the licence refunded and revokes its key, as [Webhooks and licences](#webhooks-and-licences) describes, and reply to the buyer.
+Nothing is refunded or revoked automatically: a refund stays the owner's decision. To accept a withdrawal, refund the order from its page in the admin or in Polar; `order.refunded` then marks the licence refunded and revokes its key, as [Webhooks and licences](#webhooks-and-licences) describes, and reply to the buyer.
 
 ### The withdrawal table
 

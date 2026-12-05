@@ -15,6 +15,7 @@ import {
   polarOrder,
   polarProduct,
   polarProductPrice,
+  polarRefund,
 } from "~/src/platform/testing/lib/polar"
 import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
 import {
@@ -41,6 +42,7 @@ import {
   POLAR_PRODUCT_NAME_MIN_LENGTH,
   POLAR_PRODUCT_SORTING,
   POLAR_PRODUCT_VISIBILITY,
+  POLAR_REFUND_REASON,
   POLAR_SCOPE,
   type PolarScope,
   polarCheckoutOrigin,
@@ -67,6 +69,7 @@ export const POLAR_API = {
   ORDER_INVOICE: "/v1/orders/:id/invoice",
   PRODUCT: "/v1/products/:id",
   PRODUCTS: "/v1/products/",
+  REFUNDS: "/v1/refunds/",
 } as const
 
 const CATALOGUES: readonly PolarCatalogue[] = [LICENSE_POLAR_CATALOGUE]
@@ -401,6 +404,13 @@ const productUpdateSchema = zod.strictObject({
   visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
 } satisfies RequestSchema<models.ProductUpdate>)
 
+const refundCreateSchema = zod.strictObject({
+  amount: zod.int().positive(),
+  comment: zod.string().nullable().optional(),
+  order_id: zod.string().min(1),
+  reason: zod.enum(POLAR_REFUND_REASON),
+} satisfies RequestSchema<models.RefundCreate>)
+
 const customerSessionCreateSchema = zod.strictObject({
   external_customer_id: zod.string().min(1),
   return_url: zod.url().nullable().optional(),
@@ -649,6 +659,23 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
   return productReply(HTTP_STATUS.OK, updated)
 }
 
+const createRefund = async (request: Request) => {
+  const body = refundCreateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const { amount, order_id: orderId, reason } = body.data
+  const order = orders.get(orderId)
+  if (order === undefined) {
+    return notFound()
+  }
+  if (amount > order.refundable_amount) {
+    return invalid("body", `the order ${orderId} has ${String(order.refundable_amount)} left to refund`)
+  }
+  const refunded = refundPolarOrder(orderId, amount)
+  return respond(HTTP_STATUS.CREATED, polarRefund(refunded, { amount, reason }))
+}
+
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
 const readInvoice = (_request: Request, match: URLPatternResult): Response => {
@@ -706,6 +733,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: listProducts, scope: POLAR_SCOPE.PRODUCTS },
+  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   ...POLAR_DISCOUNT_ENDPOINTS,

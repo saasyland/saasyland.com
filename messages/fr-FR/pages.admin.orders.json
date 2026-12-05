@@ -97,6 +97,31 @@
         "title": "Polar est injoignable",
         "description": "La carte de la commande affiche la copie conservée à partir des webhooks de Polar. Rechargez la page pour interroger Polar à nouveau."
       }
+    },
+    "refund": {
+      "open": "Rembourser",
+      "title": "Rembourser cette commande",
+      "description": "Polar reverse le montant sur le moyen de paiement de l’acheteur, avec la taxe correspondante. Reste à rembourser : {refundable}. Une fois une commande de licence entièrement remboursée, sa licence est marquée comme remboursée.",
+      "amount": "Montant",
+      "amountHint": "Hors taxe ; Polar ajoute la taxe correspondante.",
+      "reason": "Motif",
+      "reasons": {
+        "customer_request": "Demande du client",
+        "satisfaction_guarantee": "Garantie de satisfaction",
+        "duplicate": "Paiement en double",
+        "service_disruption": "Interruption du service",
+        "fraudulent": "Paiement frauduleux",
+        "other": "Autre"
+      },
+      "comment": "Note",
+      "commentHint": "Facultative ; conservée avec le remboursement dans Polar.",
+      "cancel": "Annuler",
+      "confirm": "Rembourser",
+      "success": "Polar rembourse {amount}",
+      "validations": {
+        "amountRange": "Saisissez un montant supérieur à zéro et d’au plus {max}.",
+        "commentTooLong": "La note ne doit pas dépasser {max, number} caractères."
+      }
     }
   }
 }

@@ -97,6 +97,31 @@
         "title": "Impossibile raggiungere Polar",
         "description": "La scheda dell’ordine mostra la copia conservata dai webhook di Polar. Ricarica la pagina per interrogare di nuovo Polar."
       }
+    },
+    "refund": {
+      "open": "Rimborsa",
+      "title": "Rimborsa questo ordine",
+      "description": "Polar restituisce l’importo sul metodo di pagamento dell’acquirente, insieme alle tasse che gli corrispondono. Si possono ancora rimborsare {refundable}. Quando un ordine di licenza è rimborsato del tutto, la sua licenza viene segnata come rimborsata.",
+      "amount": "Importo",
+      "amountHint": "Tasse escluse; Polar aggiunge le tasse che gli corrispondono.",
+      "reason": "Motivo",
+      "reasons": {
+        "customer_request": "Richiesta del cliente",
+        "satisfaction_guarantee": "Garanzia di soddisfazione",
+        "duplicate": "Pagamento doppio",
+        "service_disruption": "Interruzione del servizio",
+        "fraudulent": "Pagamento fraudolento",
+        "other": "Altro"
+      },
+      "comment": "Nota",
+      "commentHint": "Facoltativa; resta con il rimborso in Polar.",
+      "cancel": "Annulla",
+      "confirm": "Rimborsa",
+      "success": "Polar sta rimborsando {amount}",
+      "validations": {
+        "amountRange": "Inserisci un importo maggiore di zero e fino a {max}.",
+        "commentTooLong": "La nota non può superare {max, number} caratteri."
+      }
     }
   }
 }

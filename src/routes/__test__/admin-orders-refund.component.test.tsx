@@ -1,0 +1,182 @@
+import { QueryClientProvider } from "@tanstack/react-query"
+import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { toast } from "sonner"
+import { IntlProvider } from "use-intl/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { fill } from "~/src/platform/testing/lib/fill"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { POLAR_REFUND_REASON, POLAR_REFUND_STATUS } from "~/src/integrations/polar/polar.constants"
+import { formattedText, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
+
+import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { ORDER_MUTATION_KEYS, ORDER_QUERY_KEYS, ORDER_REFUND_COMMENT_MAX_LENGTH, POLAR_READ } from "~/src/modules/order/order.constants"
+import type { Order } from "~/src/modules/order/order.types"
+import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+import type { refundOrderMutation } from "~/src/modules/order/use-cases/refund-order"
+
+import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
+
+import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminOrderDetail, adminPolarOrder } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
+
+import errorsMessages from "~/messages/en-US/errors.json"
+import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
+import type { RouterContext } from "~/src/router"
+import { ROUTES } from "~/src/routes"
+
+const refundMock = vi.hoisted(() => vi.fn<NonNullable<typeof refundOrderMutation.mutationFn>>())
+
+vi.mock(import("~/src/modules/order/use-cases/refund-order"), () => ({
+  refundOrderMutation: { mutationFn: refundMock, mutationKey: ORDER_MUTATION_KEYS.REFUND },
+}))
+
+const { refund: copy } = ordersMessages.detail
+
+const ORDER = adminOrderDetail()
+
+const renderOrder = async (polar: Order["detail"]["polar"], role: string = ROLE_CODES.ADMIN) => {
+  const queryClient = adminQueryClient()
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
+  queryClient.setQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey, {
+    order: ORDER,
+    polar,
+    polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${ORDER.id}`,
+  })
+  const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+  const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
+  Object.assign(OrderRoute.options, {
+    getParentRoute: () => root,
+    id: "/admin/orders/$orderId",
+    loader: () => ({ locale: "en-US", pathname: `${ROUTES.ADMIN.ORDERS}/${ORDER.id}`, title: ORDER.description }),
+    path: "/admin/orders/$orderId",
+  })
+  const router = createRouter({
+    context: { queryClient },
+    defaultPendingMinMs: 0,
+    history: createMemoryHistory({ initialEntries: [`${ROUTES.ADMIN.ORDERS}/${ORDER.id}`] }),
+    rewrite: LOCALE_REWRITE,
+    routeTree: root.addChildren([OrderRoute]),
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <RouterProvider router={router} />
+      </IntlProvider>
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+  return { invalidateQueries, user: userEvent.setup({ delay: null }) }
+}
+
+const openRefund = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
+  await user.click(screen.getByRole("button", { name: copy.open }))
+  return screen.findByRole("dialog", { name: copy.title })
+}
+
+beforeEach(() => {
+  refundMock.mockReset().mockResolvedValue({ amount: { amount: 189, currency: "USD" }, id: "re_1", status: POLAR_REFUND_STATUS.SUCCEEDED })
+  vi.spyOn(toast, "success").mockReturnValue(0)
+  vi.spyOn(toast, "error").mockReturnValue(0)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("refunding an order", () => {
+  it("refunds what is left of the order in Polar by default, with the reason and a note, and refreshes the order", async () => {
+    const { invalidateQueries, user } = await renderOrder(adminPolarOrder())
+
+    const dialog = await openRefund(user)
+    expect(within(dialog).getByText(formattedText(copy.description, { refundable: "$189.00" }))).toBeVisible()
+    expect(within(dialog).getByLabelText(copy.amount)).toHaveValue("$189.00")
+    await user.click(within(dialog).getByRole("button", { name: new RegExp(copy.reason, "u") }))
+    await user.click(await screen.findByRole("option", { name: copy.reasons.satisfaction_guarantee }))
+    await fill(user, within(dialog).getByLabelText(copy.comment), "Asked by email")
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(copy.success, { amount: "$189.00" }))
+    })
+    expect(refundMock).toHaveBeenCalledExactlyOnceWith(
+      { amount: 189, comment: "Asked by email", orderId: ORDER.id, reason: POLAR_REFUND_REASON.SATISFACTION_GUARANTEE },
+      expect.anything(),
+    )
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.DETAIL })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ORDER_QUERY_KEYS.LIST })
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+  })
+
+  it("refunds part of the order without a note", async () => {
+    const { user } = await renderOrder(adminPolarOrder())
+
+    const dialog = await openRefund(user)
+    await user.clear(within(dialog).getByLabelText(copy.amount))
+    await fill(user, within(dialog).getByLabelText(copy.amount), "20.50")
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    await waitFor(() => {
+      expect(refundMock).toHaveBeenCalledExactlyOnceWith(
+        { amount: 20.5, orderId: ORDER.id, reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST },
+        expect.anything(),
+      )
+    })
+  })
+
+  it("refuses an amount above what is left or below zero, and a note that is too long, before asking Polar", async () => {
+    const { user } = await renderOrder(adminPolarOrder())
+
+    const dialog = await openRefund(user)
+    await user.clear(within(dialog).getByLabelText(copy.amount))
+    await fill(user, within(dialog).getByLabelText(copy.amount), "500")
+    await fill(user, within(dialog).getByLabelText(copy.comment), "x".repeat(ORDER_REFUND_COMMENT_MAX_LENGTH + 1))
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    expect(await within(dialog).findByText(formattedText(copy.validations.amountRange, { max: "$189.00" }))).toBeVisible()
+    expect(within(dialog).getByText(matchableText(copy.validations.commentTooLong, { max: ORDER_REFUND_COMMENT_MAX_LENGTH }))).toBeVisible()
+
+    await user.clear(within(dialog).getByLabelText(copy.amount))
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    expect(within(dialog).getByText(formattedText(copy.validations.amountRange, { max: "$189.00" }))).toBeVisible()
+    expect(refundMock).not.toHaveBeenCalled()
+  })
+
+  it("says why Polar refused the refund and keeps the form open", async () => {
+    refundMock.mockRejectedValueOnce(new AppError(ERROR_CODES.VALIDATION))
+    const { user } = await renderOrder(adminPolarOrder())
+
+    const dialog = await openRefund(user)
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.VALIDATION)
+    })
+    expect(screen.getByRole("dialog", { name: copy.title })).toBeVisible()
+  })
+
+  it.each([
+    { name: "a fully refunded order", polar: adminPolarOrder({ refundable: { amount: 0, currency: "USD" } }) },
+    { name: "an order Polar did not send", polar: { read: POLAR_READ.UNAVAILABLE } as const },
+  ])("offers no refund for $name", async ({ polar }) => {
+    await renderOrder(polar)
+
+    expect(screen.queryByRole("button", { name: copy.open })).toBeNull()
+  })
+
+  it("offers no refund to a role that may read orders but not refund them", async () => {
+    await renderOrder(adminPolarOrder(), ROLE_CODES.EDITOR)
+
+    expect(screen.queryByRole("button", { name: copy.open })).toBeNull()
+  })
+})

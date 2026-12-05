@@ -73,5 +73,6 @@ export const adminPolarOrder = (overrides: Partial<Order["polarOrder"]> = {}): O
   invoiceUrl: "https://sandbox.polar.sh/invoices/ord_complete.pdf",
   orderStatus: POLAR_ORDER_STATUS.PAID,
   read: POLAR_READ.AVAILABLE,
+  refundable: { amount: 189, currency: "USD" },
   ...overrides,
 })

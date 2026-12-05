@@ -97,6 +97,31 @@
         "title": "Polar war nicht erreichbar",
         "description": "Die Bestellkarte zeigt die Kopie aus den Webhooks von Polar. Lade die Seite neu, um Polar erneut zu fragen."
       }
+    },
+    "refund": {
+      "open": "Erstatten",
+      "title": "Bestellung erstatten",
+      "description": "Polar zahlt den Betrag samt zugehöriger Steuer auf das Zahlungsmittel des Käufers zurück. Noch erstattbar: {refundable}. Ist eine Lizenzbestellung vollständig erstattet, wird ihre Lizenz als erstattet markiert.",
+      "amount": "Betrag",
+      "amountHint": "Ohne Steuer; Polar erstattet die zugehörige Steuer dazu.",
+      "reason": "Grund",
+      "reasons": {
+        "customer_request": "Auf Wunsch des Kunden",
+        "satisfaction_guarantee": "Zufriedenheitsgarantie",
+        "duplicate": "Doppelte Zahlung",
+        "service_disruption": "Dienststörung",
+        "fraudulent": "Betrügerische Zahlung",
+        "other": "Sonstiges"
+      },
+      "comment": "Notiz",
+      "commentHint": "Optional; wird mit der Erstattung in Polar gespeichert.",
+      "cancel": "Abbrechen",
+      "confirm": "Erstatten",
+      "success": "Polar erstattet {amount}",
+      "validations": {
+        "amountRange": "Gib einen Betrag über null und bis {max} ein.",
+        "commentTooLong": "Die Notiz darf höchstens {max, number} Zeichen lang sein."
+      }
     }
   }
 }

@@ -97,6 +97,31 @@
         "title": "Polar could not be reached",
         "description": "The order card shows the copy kept from Polar's webhooks. Reload the page to ask Polar again."
       }
+    },
+    "refund": {
+      "open": "Refund",
+      "title": "Refund this order",
+      "description": "Polar returns the amount to the buyer's payment method, with the tax that goes with it. {refundable} can still be refunded. Once a licence order is fully refunded, its licence is marked refunded.",
+      "amount": "Amount",
+      "amountHint": "Without tax; Polar adds the tax that goes with it.",
+      "reason": "Reason",
+      "reasons": {
+        "customer_request": "The customer asked for it",
+        "satisfaction_guarantee": "Satisfaction guarantee",
+        "duplicate": "Duplicate payment",
+        "service_disruption": "Service disruption",
+        "fraudulent": "Fraudulent payment",
+        "other": "Other"
+      },
+      "comment": "Note",
+      "commentHint": "Optional; kept with the refund in Polar.",
+      "cancel": "Cancel",
+      "confirm": "Refund",
+      "success": "Polar is refunding {amount}",
+      "validations": {
+        "amountRange": "Enter an amount above zero and up to {max}.",
+        "commentTooLong": "Keep the note to {max, number} characters or fewer."
+      }
     }
   }
 }

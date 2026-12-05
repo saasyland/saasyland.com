@@ -28,6 +28,10 @@ The page `/admin/orders` (`src/routes/admin.orders.index.tsx`) lists the D1 copi
 
 When Polar does not answer, `polar` is `{ read: "unavailable" }` (`POLAR_READ`, `order.constants.ts`) and the page keeps the copy and says that Polar could not be reached. An order the copy does not have is a not found page. The account card links to the profile, where the licence and every order of the account are.
 
+### Refunds
+
+When Polar has the order and some of it is left to refund, the header offers **Refund**. `RefundOrderButton` (`custom/admin/payments/refund-order-dialog.tsx`) asks for the amount, which starts at what is left, Polar's `refundable_amount`, without tax, since Polar adds the tax that goes with it; the reason, from `POLAR_REFUND_REASONS` in `src/integrations/polar/polar.constants.ts`; and an optional note of up to `ORDER_REFUND_COMMENT_MAX_LENGTH` characters. `refundOrder` (`use-cases/refund-order.ts`, `order: ["refund"]`) reads the order from Polar again, refuses an amount above what is left with `VALIDATION` before asking Polar, and creates the refund with `polar.refunds.create`, which needs the `refunds:write` scope ([Polar setup](/docs/getting-started/polar-setup)). The page then reloads the order. Polar sends `order.refunded` once the refund is made: the copy takes the new amounts, and a fully refunded licence order marks its licence refunded ([Licences](/docs/features/licences#webhooks-and-licences)).
+
 ## Customers
 
 The `payments` feature adds the Customers tab to user management (an entry of `USER_TABS`, `/admin/users/customers`) and the orders of an account to its profile (an entry of `USER_PROFILE_SECTIONS`).
@@ -44,10 +48,6 @@ The `payments` feature adds the Customers tab to user management (an entry of `U
 ## Amounts of older orders
 
 `recordOrder` also copies `subtotal_amount`, `net_amount` and `refunded_tax_amount`, which the [upgrade price](/docs/features/licences#upgrades) adds up. Orders copied before `20261126155255_lively_black_tarantula.sql` keep them empty until Polar sends them again, and the upgrade price reads those orders from Polar meanwhile. `bun run orders:backfill-amounts:<local|preview|production>` shows what it would copy from Polar's API, and copies it with `--apply`; see [Database](/docs/tooling/database#amounts-of-older-orders).
-
-## Not built yet
-
-- Refunds are made in Polar's dashboard, which the order page links to.
 
 ## Related pages
 

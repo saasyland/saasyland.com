@@ -1,7 +1,12 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import { createHmac } from "node:crypto"
 
-import { POLAR_LICENSE_KEY_STATUS, POLAR_ORGANIZATION_SLUG, POLAR_RECURRING_INTERVAL } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_LICENSE_KEY_STATUS,
+  POLAR_ORGANIZATION_SLUG,
+  POLAR_RECURRING_INTERVAL,
+  POLAR_REFUND_STATUS,
+} from "~/src/integrations/polar/polar.constants"
 
 const MS_PER_SECOND = 1000
 export const POLAR_API_VERSION = "2026-10"
@@ -99,6 +104,24 @@ export const polarDiscountFrom = (organizationId: string, body: PolarDiscountReq
   const [[currency, amount] = [FIXED_DISCOUNT_CURRENCY, 0]] = Object.entries(amounts)
   return { ...common, ...months, amount, amounts, currency, duration: body.duration, type: "fixed" }
 }
+
+export const polarRefund = (order: models.Order, { amount, reason }: Pick<models.Refund, "amount" | "reason">): models.Refund => ({
+  amount,
+  created_at: new Date().toISOString(),
+  currency: order.currency,
+  customer_id: order.customer_id,
+  dispute: null,
+  id: crypto.randomUUID(),
+  metadata: {},
+  modified_at: null,
+  order_id: order.id,
+  organization_id: order.customer.organization_id,
+  reason,
+  revoke_benefits: false,
+  status: POLAR_REFUND_STATUS.SUCCEEDED,
+  subscription_id: order.subscription_id,
+  tax_amount: 0,
+})
 
 export const polarProductPrice = ({ id, price }: PolarProduct): models.ProductPriceFixed => ({
   amount_type: "fixed",

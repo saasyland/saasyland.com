@@ -70,5 +70,13 @@ export const ORDER_QUERY_KEYS = {
 } as const
 
 export const ORDER_MUTATION_KEYS = {
+  REFUND: ["order", "refundOrder"],
   START_CHECKOUT: ["order", "startCheckout"],
+} as const
+
+export const ORDER_REFUND_COMMENT_MAX_LENGTH = 500
+
+export const ORDER_REFUND_VALIDATION = {
+  AMOUNT_RANGE: "amountRange",
+  COMMENT_TOO_LONG: "commentTooLong",
 } as const

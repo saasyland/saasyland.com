@@ -8,6 +8,7 @@ import { createDiscountsService } from "@polar-sh/sdk/2026-10/services/discounts
 import { createLicenseKeysService } from "@polar-sh/sdk/2026-10/services/license_keys"
 import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { createProductsService } from "@polar-sh/sdk/2026-10/services/products"
+import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
 
 export const polarCore = createPolarCore({ accessToken: env.POLAR_ACCESS_TOKEN, environment: env.POLAR_SERVER })
 
@@ -17,4 +18,5 @@ export const polar = {
   licenseKeys: createLicenseKeysService(polarCore),
   orders: createOrdersService(polarCore),
   products: createProductsService(polarCore),
+  refunds: createRefundsService(polarCore),
 }

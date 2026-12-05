@@ -1,6 +1,7 @@
 import * as zod from "zod"
 
 import { callbackPathSchema } from "~/src/integrations/better-auth/auth.zod"
+import { POLAR_REFUND_REASON } from "~/src/integrations/polar/polar.constants"
 
 import { COUNTRY_CODES } from "~/src/modules/_core/constants/country"
 import {
@@ -14,7 +15,13 @@ import {
 import { searchSchema } from "~/src/modules/_core/utils/search"
 import { timeRangeSchema } from "~/src/modules/_core/utils/time-series"
 import { countryCodeField, dateRangeField, idField, localeField, numberRangeField } from "~/src/modules/_core/utils/zod-fields"
-import { CUSTOMER_SORT_COLUMNS, ORDER_SORT_COLUMNS, ORDER_STATUSES } from "~/src/modules/order/order.constants"
+import {
+  CUSTOMER_SORT_COLUMNS,
+  ORDER_REFUND_COMMENT_MAX_LENGTH,
+  ORDER_REFUND_VALIDATION,
+  ORDER_SORT_COLUMNS,
+  ORDER_STATUSES,
+} from "~/src/modules/order/order.constants"
 
 import { searchParam } from "~/src/lib/search-params"
 
@@ -58,6 +65,13 @@ const getUserOrders = zod.object({ userId: idField })
 
 const searchOrders = searchSchema
 
+const refundOrder = zod.object({
+  amount: zod.number({ error: ORDER_REFUND_VALIDATION.AMOUNT_RANGE }).positive(ORDER_REFUND_VALIDATION.AMOUNT_RANGE),
+  comment: zod.string().trim().max(ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION.COMMENT_TOO_LONG).optional(),
+  orderId: idField,
+  reason: zod.enum(POLAR_REFUND_REASON),
+})
+
 const startCheckout = zod.object({
   locale: localeField,
   productId: zod.uuid(),
@@ -72,6 +86,7 @@ export const orderZodSchemas = {
   getOrders,
   getRevenue,
   getUserOrders,
+  refundOrder,
   searchOrders,
   startCheckout,
 }

@@ -199,7 +199,7 @@ The console lives at `/admin`. The sidebar collapses to its icons, each dashboar
 
 - **Dashboard.** Counters, revenue, new users, course progress, the licences of each tier and the paid licence orders that have no licence. Every figure is read behind the permission it needs, from D1 or, for the product count, from Polar, and a member of staff sees only the counters and panels their role may open; an empty database shows empty states, never sample figures. See the [Admin dashboard guide](content/docs/features/admin-dashboard.en-US.mdx).
 - **Users and security.** A user grid searched and filtered by role, status, verification, 2FA, time zone and dates on the server, a profile page per user, invitations by email with a role, and an audit log at `/admin/users/audit-log`. See the [Users admin guide](content/docs/features/users-admin.en-US.mdx).
-- **Orders.** `/admin/orders` lists the D1 copies of Polar's orders, and each order's page adds Polar's live payment. See the [Orders and customers guide](content/docs/features/orders.en-US.mdx).
+- **Orders.** `/admin/orders` lists the D1 copies of Polar's orders, and each order's page adds Polar's live payment and refunds all or part of the order in Polar. See the [Orders and customers guide](content/docs/features/orders.en-US.mdx).
 - **Blog.** `/admin/blog` lists the published posts, and `/admin/blog/<slug>` edits a post in every language and publishes it as a pull request through a GitHub App. See [Blog](content/docs/features/blog.en-US.mdx).
 - **Products and discount codes.** `/admin/products` lists, creates, edits, archives and restores the products of the Polar organisation, and `/admin/discounts` lists, creates and deletes its discount codes. See the [Products guide](content/docs/features/products.en-US.mdx).
 - **Roles.** The built-in application roles are `admin`, `editor` and `customer`; new accounts receive `customer`. See [Roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
@@ -222,6 +222,7 @@ Counters for registered users, products, pending email verifications, learners, 
 - `/admin/orders` shows each order's account, product, total in the order's currency, refunds, discount, billing country and status, searched and filtered by status, product, discount, billing country and period on the server, and says when no order exists yet.
 - `bun run orders:backfill:<environment>` copies the discount and billing country of orders mirrored before they were kept. `bun run orders:backfill-amounts:<environment>` does the same for the subtotal, net amount and refunded tax that the upgrade price adds up, and writes them only with `--apply`.
 - Each order's page adds Polar's live payment: subtotal, discount and its code, tax, refunds, billing name and country, and the invoice, and keeps the copy with a notice when Polar cannot be reached.
+- While Polar has something left to refund, the order's page offers **Refund**: the amount starts at what is left, without the tax Polar adds to it, with a reason and an optional note, and once Polar reports a licence order fully refunded, its licence is marked refunded.
 
 **Products, discount codes and categories**
 
@@ -319,7 +320,7 @@ What saasyland.com does for privacy, consumer law and security today. See [Secur
 
 ### Not built yet
 
-The admin has no screens for pricing models, refunds, analytics, organizations and teams, the landing page, or defining roles yet: prices are set in code and in Polar, and refunds in Polar; the [roadmap](content/docs/project/roadmap.en-US.mdx) lists them in build order.
+The admin has no screens for pricing models, analytics, organizations and teams, the landing page, or defining roles yet: prices are set in code and in Polar; the [roadmap](content/docs/project/roadmap.en-US.mdx) lists them in build order.
 
 ## The SaaSy Land CLI
 

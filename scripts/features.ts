@@ -119,7 +119,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.CATALOGUE]: {
     files: [
-      "e2e/data/catalogue.flows.ts",
+      "e2e/data/catalogue.{flows,pages}.ts",
       "e2e/specs/feature-catalogue.spec.ts",
       "messages/*/{feature-catalogue,navigation.catalogue,pages.features,pages.landing.features}.json",
       "src/data/feature-catalogue.ts",

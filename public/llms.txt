@@ -51,6 +51,7 @@ Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the 
 
 ## Product
 
+- [Features](https://saasyland.com/features): every feature by outcome, each labelled as part of this site’s MIT-licensed code, as something the CLI generates today, or both, with a link to its docs page
 - [Pricing](https://saasyland.com/#pricing): Core, Complete and Agency licences, each card split into what is available now and what is arriving
 - [Blog](https://saasyland.com/blog): release notes and articles
 

@@ -7,7 +7,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 ## Access
 
-- [ ] Private pages sit under a guarded layout: `requireAdmin` (`/admin`) or `requireSignedIn` (`/app`) in `beforeLoad`.
+- [ ] Private pages sit under a guarded layout: `requireAdmin` (`/admin`) or `requireSignedIn` (`/app`) in `beforeLoad`, and an admin page that needs its own statement runs `requirePermission` with it.
 - [ ] Every protected server function has `authorized(permission)` or `authorized()`. The route guard does not protect the RPC call.
 - [ ] Operations on the caller's own data take the user from `context.auth.user.id`, never from the input.
 - [ ] New permissions are in `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) and granted only to the roles that need them.

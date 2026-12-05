@@ -17,7 +17,7 @@ Quando la pagina appartiene a una funzionalità che un progetto può escludere, 
 
 ## 2. Crea il file della route
 
-Crea `src/routes/admin.reports.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
+Crea `src/routes/admin.reports.tsx`. La route definisce solo il componente della pagina, `NAMESPACE`, `PERMISSION`, il loader, `head` e `pendingComponent`; il generatore del router registra il file in `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -25,6 +25,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -50,7 +52,10 @@ const ReportsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.reports"
 
+const PERMISSION: Permission = { report: ["read"] }
+
 export const Route = createFileRoute("/admin/reports")({
+  beforeLoad: requirePermission(PERMISSION),
   component: ReportsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -62,9 +67,11 @@ export const Route = createFileRoute("/admin/reports")({
   },
   head: pageHead(ROUTES.ADMIN.REPORTS),
   pendingComponent: AdminReportsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
+
+`PERMISSION` è la dichiarazione di cui hanno bisogno le query della pagina. `requirePermission` rimanda a `/admin` un membro dello staff che non ce l’ha, e `staticData.permission` gli nasconde le voci della pagina nella barra laterale, nella palette e nella dashboard ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)). Una pagina che ogni membro dello staff può aprire li omette entrambi.
 
 Le query che servono alla prima parte della risposta della pagina vanno nello stesso `Promise.all`, ad esempio `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; una sezione che può aspettare, come una statistica o un pannello, arriva invece in streaming nel suo scheletro ([Sezioni in streaming](/docs/conventions/routes#streamed-sections)). `pageHead` costruisce titolo, descrizione, URL canonico e link alle altre lingue a partire da `metadata` del loader. `AdminReportsPending` è lo scheletro proprio della pagina, mostrato solo quando una navigazione richiede più di <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Scrivilo nel file degli scheletri della sua parte del sito, qui un nuovo `custom/admin/reports-pending.tsx`, usando `AdminPageHeaderPending` di `admin-page-header.tsx` per l’intestazione e i blocchi di `pending-blocks.tsx`, così che riproduca la struttura della pagina. Lo scheletro del layout di amministrazione lo legge dalla route, quindi viene mostrato anche quando qualcuno entra in `/admin/reports` da fuori dell’area di amministrazione.
 

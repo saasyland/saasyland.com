@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
@@ -52,7 +54,10 @@ const UserProfilePage = (): JSX.Element => {
   )
 }
 
+const PERMISSION: Permission = { session: ["list"], user: ["get"] }
+
 export const Route = createFileRoute("/admin/users/$userId")({
+  beforeLoad: requirePermission(PERMISSION),
   component: UserProfilePage,
   loader: async ({ context, params }) => {
     const locale = getCurrentLocale()
@@ -65,4 +70,5 @@ export const Route = createFileRoute("/admin/users/$userId")({
   },
   head: recordHead(ROUTES.ADMIN.USERS.INDEX),
   pendingComponent: AdminUserProfilePending,
+  staticData: { permission: PERMISSION },
 })

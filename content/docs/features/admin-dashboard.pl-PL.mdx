@@ -7,9 +7,9 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: liczniki, przychody, now
 
 ## Struktura panelu [#admin-shell]
 
-`src/routes/admin.tsx` chroni każdą stronę panelu przez `requireAdmin` i wczytuje z wyprzedzeniem wspólne przestrzenie nazw panelu. Layout wyświetla:
+`src/routes/admin.tsx` chroni każdą stronę panelu przez `requireAdmin` i wczytuje z wyprzedzeniem wspólne przestrzenie nazw panelu, a każda strona, która potrzebuje więcej, wymaga przez `requirePermission` własnego uprawnienia ([Role i uprawnienia](/docs/guides/roles-and-permissions#pages-and-menus)). Layout wyświetla:
 
-- `AdminSidebar`, zbudowany z `ADMIN_NAVIGATION` w `src/data/navigation.ts`, który grupuje wpisy dodane przez [funkcje](/docs/conventions/testing#tests-follow-the-features), każdy z ikoną: Przegląd (Pulpit), Katalog (Produkty), Sprzedaż (Zamówienia), Treści (Kursy, Newsletter, Blog) i Administracja (Użytkownicy, Ustawienia). Każdy wpis otwiera działający ekran; ekran bez prawdziwego źródła danych nie ma trasy, wpisu w menu ani wpisu w palecie (zobacz [Tylko prawdziwe dane](#real-data-only)). Wpis wyświetlanej strony ma `aria-current="page"` i pasek akcentu. Przycisk obok ścieżki nawigacyjnej zwija pasek boczny do ikon, z nazwą każdej w podpowiedzi, a na telefonie otwiera go jako wysuwany panel.
+- `AdminSidebar`, zbudowany z `ADMIN_NAVIGATION` w `src/data/navigation.ts`, który grupuje wpisy dodane przez [funkcje](/docs/conventions/testing#tests-follow-the-features), każdy z ikoną: Przegląd (Pulpit), Katalog (Produkty), Sprzedaż (Zamówienia), Treści (Kursy, Newsletter, Blog) i Administracja (Użytkownicy, Ustawienia). Pokazuje tylko wpisy, których stronę rola zalogowanego konta może otworzyć, więc redaktor widzi Pulpit, Kursy, Newsletter, Blog i Ustawienia. Każdy wpis otwiera działający ekran; ekran bez prawdziwego źródła danych nie ma trasy, wpisu w menu ani wpisu w palecie (zobacz [Tylko prawdziwe dane](#real-data-only)). Wpis wyświetlanej strony ma `aria-current="page"` i pasek akcentu. Przycisk obok ścieżki nawigacyjnej zwija pasek boczny do ikon, z nazwą każdej w podpowiedzi, a na telefonie otwiera go jako wysuwany panel.
 - `AdminBreadcrumbs` i przycisk wyszukiwania `AdminCommandPalette` na górnym pasku.
 - `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) na górze każdej strony panelu: tytuł, opis, akcje strony po prawej, opcjonalny link powrotu nad tytułem i opcjonalne zakładki pod nim, a całość zamyka linia. `AdminPageHeaderPending` rysuje ten sam kształt w `pendingComponent` każdej strony.
 - Widżet użytkownika u dołu paska bocznego z linkiem do ustawień i `SignOutButton`.
@@ -31,13 +31,15 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: liczniki, przychody, now
 | Kursy       | `courses`  | `searchCourses`   | `course: read` | Tytuł w dowolnym języku albo slug                                        |
 | Lekcje      | `courses`  | `searchLessons`   | `course: read` | Tytuł w dowolnym języku albo slug; szczegóły podają kurs                 |
 
+Ostatnie wpisy, szybkie akcje i strony pojawiają się tylko wtedy, gdy rola zalogowanego konta może otworzyć ich stronę.
+
 Każde wyszukiwanie to funkcja serwerowa chroniona przez `authorized(...)`, a paleta pomija wyszukiwania, na które nie pozwalają uprawnienia roli, więc nigdy nie prosi o rekordy, których konto nie może czytać. Strzałki przenoszą między wynikami, Enter otwiera wynik, Escape czyści wyszukiwanie, a przy kolejnym naciśnięciu zamyka paletę, a region aktywny informuje czytnik ekranu, kiedy paleta szuka i ile wyników znalazła.
 
 ## Pulpit [#dashboard]
 
-`/admin` (`src/routes/admin.index.tsx`) wczytuje z wyprzedzeniem `getUsersQuery` oraz, przez ich `prefetch`, zapytanie każdej statystyki i każdego panelu pulpitu, a następnie składa widżety z `src/presentation/components/custom/admin/dashboard` z panelami, które dodają funkcje:
+`/admin` (`src/routes/admin.index.tsx`) wczytuje z wyprzedzeniem `getUsersQuery` oraz, przez ich `prefetch`, zapytanie każdej statystyki i każdego panelu pulpitu, które rola zalogowanego konta może odczytać, a następnie składa widżety z `src/presentation/components/custom/admin/dashboard` z panelami, które dodają funkcje:
 
-- `DashboardActions`: link dla każdej pozycji z `ADMIN_DASHBOARD_ACTIONS` w `src/data/navigation.ts`, w kolejności listy, z etykietą z komunikatu wskazanego w jej `label`: **Zamówienia** i **Klienci**, których strony należą do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders)).
+- `DashboardActions`: link dla każdej pozycji z `ADMIN_DASHBOARD_ACTIONS` w `src/data/navigation.ts`, w kolejności listy, z etykietą z komunikatu wskazanego w jej `label`: **Zamówienia** i **Klienci**, których strony należą do funkcji płatności (zobacz [Zamówienia i klienci](/docs/features/orders)); link pojawia się tylko wtedy, gdy rola może otworzyć jego stronę.
 - `DashboardStats`: statystyki z `DASHBOARD_STATS`, które `custom/admin/dashboard/stats.tsx` deklaruje w kolejności z poniższej tabeli, każda ze swoim `icon`, pełnym kluczem swojego `label` w pliku `dashboard.<feature>.json` swojej funkcji, `prefetch`, który uruchamia loader, oraz hookiem `useValue`, który odczytuje liczbę sformatowaną zgodnie z językiem strony. Statystyka z `to` zamienia całą swoją kartę w link do strony, która wymienia to, co statystyka liczy.
 - `DashboardPanels`: panele z `DASHBOARD_PANELS`, które `custom/admin/dashboard/panels-pending.tsx` deklaruje w kolejności wyświetlania, każdy ze szkieletem z pliku `-pending.tsx` panelu, który pokazuje dla niego `AdminDashboardPending`, i z funkcją `prefetch`, którą uruchamia loader. `panels.tsx` przypisuje kluczowi `key` każdego wpisu jego panel, a typ tego przypisania wymaga panelu dla każdego klucza. Strona importuje same panele, więc ich przyciski, zakładki i tabele wczytują się razem z kodem pulpitu, zanim strona przejdzie hydratację, a kliknięcie w panelu działa od pierwszej chwili; we własnym chunku, który loader pobiera z wyprzedzeniem, wczytuje się tylko rysunek wykresu, `TimeSeriesBars` (zobacz [Wydajność](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - Karta użytkowników: najpierw najnowsze konta, po <RepositoryFact name="adminPreviewPageSize" /> na stronę, z wyszukiwaniem i filtrami, które serwer stosuje do wszystkich kont. Imię i nazwisko każdego użytkownika prowadzi do jego profilu, gdzie znajdują się akcje.
@@ -59,7 +61,7 @@ Każde wyszukiwanie to funkcja serwerowa chroniona przez `authorized(...)`, a pa
 | Nowi użytkownicy                 | `auth`     | `userSignupsQuery` w `src/modules/user/use-cases/get-user-signups.ts`, zobacz [Nowi użytkownicy](#new-users)                         |
 | Postępy w kursach                | `courses`  | `courseProgressQuery` w `src/modules/lesson-progress/use-cases/get-course-progress.ts`, zobacz [Postępy w kursach](#course-progress) |
 
-Każde zapytanie uruchamia funkcję serwerową chronioną przez `authorized(...)` z uprawnieniem, które funkcje już deklarują, więc zalogowane konto bez tego uprawnienia dostaje błąd, nigdy liczby.
+Każde zapytanie uruchamia funkcję serwerową chronioną przez `authorized(...)` z uprawnieniem, które funkcje już deklarują, więc zalogowane konto bez tego uprawnienia dostaje błąd, nigdy liczby. Każda statystyka i każdy panel podają też to uprawnienie jako swoje `permission`, a karta użytkowników wymaga `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`), więc loader wczytuje z wyprzedzeniem tylko to, co rola może odczytać, i tylko to pokazują strona i jej szkielet: na pulpicie redaktora są kursanci, wideo i subskrybenci newslettera, a także postępy w kursach.
 
 ### Okresy [#periods]
 
@@ -87,11 +89,11 @@ Każdy panel przechowuje swój okres w stanie komponentu. `RangePicker` zmienia 
 
 ### Licencje według pakietu [#licences-by-tier]
 
-`getLicenseCounts` (`admin: ["access"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Panel wyświetla pakiety w `DataGrid` (`useLicenseCountColumns` w `license-count-columns.tsx`), każdy pod nazwą z `components.custom.pricing.json`, z liczbami wyrównanymi do prawej. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
+`getLicenseCounts` (`order: ["read"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Panel wyświetla pakiety w `DataGrid` (`useLicenseCountColumns` w `license-count-columns.tsx`), każdy pod nazwą z `components.custom.pricing.json`, z liczbami wyrównanymi do prawej. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
 
 ### Subskrybenci newslettera [#newsletter-subscribers]
 
-`getNewsletterSubscribers` (`admin: ["access"]`) liczy subskrybentów, którzy potwierdzili swój adres i nie wypisali się. Oczekujące potwierdzenia i wypisane adresy nie są liczone. Kafelek prowadzi do listy subskrybentów ([Newsletter](/docs/features/newsletter)).
+`getNewsletterSubscribers` (`newsletter: ["read"]`) liczy subskrybentów, którzy potwierdzili swój adres i nie wypisali się. Oczekujące potwierdzenia i wypisane adresy nie są liczone. Kafelek prowadzi do listy subskrybentów ([Newsletter](/docs/features/newsletter)).
 
 ### Karta użytkowników [#users-card]
 

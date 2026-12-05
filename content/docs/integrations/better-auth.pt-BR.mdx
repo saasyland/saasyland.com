@@ -27,6 +27,7 @@ O Better Auth armazena usuários, contas, sessões e tokens de verificação no 
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `requireSignedIn`    | `/app`                           | Redireciona para o login quando não há sessão, com a página como `redirect`, e retorna a sessão        |
 | `requireAdmin`       | `/admin`                         | Também exige a permissão `admin: ["access"]`; caso contrário, redireciona para `/app`                  |
+| `requirePermission`  | Cada página administrativa       | Exige a declaração própria da página; caso contrário, redireciona para `/admin`                        |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Envia um usuário logado para `redirect` ou, conforme o papel, para `/admin` ou `/app`                  |
 | `redirectAfterAuth`  | `/auth/callback`                 | Exige uma sessão e redireciona para `redirect` ou para o workspace correspondente ao papel             |
 | `redirectIfVerified` | `/auth/verify-email`             | Envia uma sessão com endereço confirmado para `redirect` ou, conforme o papel, para `/admin` ou `/app` |
@@ -43,7 +44,7 @@ Os guards de página protegem apenas a navegação, por isso toda função de se
 
 ## Papéis e permissões
 
-`auth.roles.ts` define dois papéis: `admin` e `customer` (o padrão para novas contas). `auth.access.ts` define as declarações de cada recurso em `APP_STATEMENTS`: `admin` e `settings` para o console de administração e as suas configurações, `auditLog` para o seu registro de auditoria, `product` para a página de produtos, que lista o catálogo da Polar, e para o módulo de produtos, `category` para os casos de uso do módulo de categorias, que nenhuma tela usa, `course` e `video` para os cursos, e `order` para os pedidos. Ele concede todas aos administradores, que também recebem as declarações de administração do Better Auth, e monta a partir delas o controle de acesso e os papéis. `hasPermission({ permission, role })` é compartilhado por guards, middleware e UI. Veja [Papéis e permissões](/docs/guides/roles-and-permissions).
+`auth.roles.ts` define três papéis: `admin`, `editor` e `customer` (o padrão para novas contas). `auth.access.ts` define as declarações de cada recurso em `APP_STATEMENTS`: `admin` e `settings` para o console de administração e as suas configurações, `auditLog` para o seu registro de auditoria, `blog` para a lista de posts do blog, `newsletter` para a newsletter, `product` para a página de produtos, que lista o catálogo da Polar, e para o módulo de produtos, `category` para os casos de uso do módulo de categorias, que nenhuma tela usa, `course` e `video` para os cursos, e `order` para os pedidos. Ele concede todas aos administradores, que também recebem as declarações de administração do Better Auth, concede aos editores o conteúdo, os cursos e a newsletter, e monta a partir delas o controle de acesso e os papéis. `hasPermission({ permission, role })` é compartilhado por guards, middleware e UI. Veja [Papéis e permissões](/docs/guides/roles-and-permissions).
 
 ## Plugins
 

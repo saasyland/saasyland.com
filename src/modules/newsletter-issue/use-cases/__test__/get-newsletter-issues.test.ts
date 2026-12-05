@@ -98,6 +98,12 @@ describe("get-newsletter-issues", () => {
     })
   })
 
+  it("lists the issues for an editor", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    await expect(executeQuery(getNewsletterIssuesQuery)).resolves.toHaveProperty("rows")
+  })
+
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
 

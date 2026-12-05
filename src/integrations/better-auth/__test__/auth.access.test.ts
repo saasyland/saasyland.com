@@ -16,6 +16,29 @@ describe("role permission config", () => {
     expect(ROLES.admin.authorize({ session: ["revoke"] }).success).toBe(true)
   })
 
+  it("lets editors into the console and keeps them out of the users, their sessions, the settings and the audit log", () => {
+    const editor = ROLES[ROLE_CODES.EDITOR]
+
+    expect(editor.authorize({ admin: ["access"] }).success).toBe(true)
+    for (const permission of [
+      { auditLog: ["read"] },
+      { session: ["list"] },
+      { session: ["revoke"] },
+      { settings: ["manage"] },
+      { user: ["list"] },
+      { user: ["get"] },
+      { user: ["create"] },
+      { user: ["update"] },
+      { user: ["set-role"] },
+      { user: ["ban"] },
+      { user: ["impersonate"] },
+      { user: ["set-password"] },
+      { user: ["delete"] },
+    ] as const) {
+      expect(editor.authorize(permission).success, JSON.stringify(permission)).toBe(false)
+    }
+  })
+
   it("grants customers nothing", () => {
     expect(ROLES.customer.statements).toStrictEqual({})
     expect(ROLES.customer.authorize({ user: ["list"] }).success).toBe(false)

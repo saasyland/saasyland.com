@@ -28,6 +28,8 @@ import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lesson
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
+import { useCanOpen } from "~/src/hooks/use-permissions"
+
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
 import {
@@ -184,18 +186,20 @@ const useRecordGroups = (query: string): { readonly groups: readonly PaletteGrou
 const usePaletteGroups = (query: string, recent: readonly PaletteItem[]) => {
   const t = useTranslations()
 
+  const canOpen = useCanOpen()
+
   const { contains } = useFilter({ sensitivity: "base" })
   const { groups: records, isSearching } = useRecordGroups(query)
 
   const matches = (item: PaletteItem): boolean => contains(`${item.title} ${item.detail}`, query.trim())
-  const pages = PAGE_ITEMS.map(({ group, item }) => ({
+  const pages = PAGE_ITEMS.filter(({ item }) => canOpen(item.to)).map(({ group, item }) => ({
     detail: t(`pages.admin.sidebar.groups.${group}`),
     group: "pages",
     icon: item.icon,
     title: t(item.label),
     to: item.to,
   }))
-  const actions = ADMIN_COMMAND_ACTIONS.map((action) => ({
+  const actions = ADMIN_COMMAND_ACTIONS.filter((action) => canOpen(action.to)).map((action) => ({
     detail: "",
     group: "actions",
     icon: action.icon,
@@ -203,7 +207,11 @@ const usePaletteGroups = (query: string, recent: readonly PaletteItem[]) => {
     to: action.to,
   }))
   const groups = [
-    { heading: t("pages.admin.components.commandPalette.groups.recent"), id: "recent", items: query.trim().length === 0 ? recent : [] },
+    {
+      heading: t("pages.admin.components.commandPalette.groups.recent"),
+      id: "recent",
+      items: query.trim().length === 0 ? recent.filter((item) => canOpen(item.to)) : [],
+    },
     { heading: t("pages.admin.components.commandPalette.groups.actions"), id: "actions", items: actions.filter((item) => matches(item)) },
     { heading: t("pages.admin.components.commandPalette.groups.pages"), id: "pages", items: pages.filter((item) => matches(item)) },
     ...records,

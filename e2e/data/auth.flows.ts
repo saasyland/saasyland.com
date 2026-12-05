@@ -737,6 +737,19 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
+    id: "admin-editor-role",
+    outcome:
+      "An editor sees only the dashboard, courses, newsletter, blog and settings in the console, the other admin pages send them back to the dashboard, and their server functions refuse the editor",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-editor.spec.ts",
+        title: "an editor works on the courses, the newsletter and the blog, and the other admin pages and their data stay closed",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-users-refused",
     outcome:
       "A customer and a signed-out visitor are refused by every user-management server function (list, read, create, update, role, ban, unban, password, impersonate, sessions, delete), and nothing changes",

@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import {
   type getCurrentSession,
@@ -24,6 +24,10 @@ interface AuthRouteContext {
 
 interface ProtectedRouteContext extends AuthRouteContext, Pick<AnyRouteMatch, "cause"> {
   location: Pick<ParsedLocation, "publicHref">
+}
+
+interface PagePermission {
+  readonly permission?: Permission
 }
 
 interface AuthPageContext extends AuthRouteContext {
@@ -62,6 +66,9 @@ const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, 
 }
 
 const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
+
+export const opensPage = (role: string | null | undefined, { permission }: PagePermission): boolean =>
+  permission === undefined || hasPermission({ permission, role })
 
 const signInFirst = (search: AuthSearch & { readonly error?: typeof SESSION_EXPIRED_CODE }): never => {
   throw redirect({ replace: true, search, to: ROUTES.AUTH.SIGN_IN })
@@ -113,6 +120,14 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   }
   return result
 }
+
+export const requirePermission =
+  (permission: Permission) =>
+  ({ context: { queryClient } }: AuthRouteContext): void => {
+    if (!hasPermission({ permission, role: queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user.role })) {
+      throw redirect({ replace: true, to: ROUTES.ADMIN.INDEX })
+    }
+  }
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
   const session = await requireSession(context, context.search, { admitted: false, fresh: true })

@@ -5,90 +5,158 @@ import { ROLES, ac } from "~/src/integrations/better-auth/auth.access"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 describe("the website's access control", () => {
-  it("keeps the statements and every role's permissions of the website", () => {
-    expect({
-      resources: Object.keys(ac.statements),
-      roles: Object.fromEntries(Object.entries(ROLES).map(([role, { statements }]) => [role, statements])),
-      statements: ac.statements,
-    }).toMatchInlineSnapshot(`
+  it("keeps the statements of the website", () => {
+    expect(ac.statements).toMatchInlineSnapshot(`
       {
-        "resources": [
-          "user",
-          "session",
-          "admin",
-          "auditLog",
-          "category",
-          "course",
-          "order",
-          "product",
-          "settings",
-          "video",
+        "admin": [
+          "access",
         ],
-        "roles": {
-          "admin": {
-            "admin": [
-              "access",
-            ],
-            "auditLog": [
-              "read",
-            ],
-            "category": [
-              "create",
-              "read",
-              "update",
-              "delete",
-            ],
-            "course": [
-              "create",
-              "read",
-              "update",
-              "delete",
-            ],
-            "order": [
-              "read",
-              "update",
-              "refund",
-            ],
-            "product": [
-              "create",
-              "read",
-              "update",
-              "delete",
-              "publish",
-            ],
-            "session": [
-              "list",
-              "revoke",
-              "delete",
-            ],
-            "settings": [
-              "manage",
-            ],
-            "user": [
-              "create",
-              "list",
-              "set-role",
-              "ban",
-              "impersonate",
-              "delete",
-              "set-password",
-              "set-email",
-              "set-phone",
-              "get",
-              "update",
-            ],
-            "video": [
-              "read",
-              "delete",
-            ],
-          },
-          "customer": {},
-        },
-        "statements": {
+        "auditLog": [
+          "read",
+        ],
+        "blog": [
+          "read",
+        ],
+        "category": [
+          "create",
+          "read",
+          "update",
+          "delete",
+        ],
+        "course": [
+          "create",
+          "read",
+          "update",
+          "delete",
+        ],
+        "newsletter": [
+          "read",
+          "create",
+          "send",
+        ],
+        "order": [
+          "read",
+          "update",
+          "refund",
+        ],
+        "product": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "publish",
+        ],
+        "session": [
+          "list",
+          "revoke",
+          "delete",
+        ],
+        "settings": [
+          "manage",
+        ],
+        "user": [
+          "create",
+          "list",
+          "set-role",
+          "ban",
+          "impersonate",
+          "impersonate-admins",
+          "delete",
+          "set-password",
+          "set-email",
+          "set-phone",
+          "get",
+          "update",
+        ],
+        "video": [
+          "read",
+          "delete",
+        ],
+      }
+    `)
+  })
+})
+
+describe("the website's roles", () => {
+  it("keeps the admin's permissions", () => {
+    expect(ROLES[ROLE_CODES.ADMIN].statements).toMatchInlineSnapshot(`
+      {
+        "admin": [
+          "access",
+        ],
+        "auditLog": [
+          "read",
+        ],
+        "blog": [
+          "read",
+        ],
+        "category": [
+          "create",
+          "read",
+          "update",
+          "delete",
+        ],
+        "course": [
+          "create",
+          "read",
+          "update",
+          "delete",
+        ],
+        "newsletter": [
+          "read",
+          "create",
+          "send",
+        ],
+        "order": [
+          "read",
+          "update",
+          "refund",
+        ],
+        "product": [
+          "create",
+          "read",
+          "update",
+          "delete",
+          "publish",
+        ],
+        "session": [
+          "list",
+          "revoke",
+          "delete",
+        ],
+        "settings": [
+          "manage",
+        ],
+        "user": [
+          "create",
+          "list",
+          "set-role",
+          "ban",
+          "impersonate",
+          "delete",
+          "set-password",
+          "set-email",
+          "set-phone",
+          "get",
+          "update",
+        ],
+        "video": [
+          "read",
+          "delete",
+        ],
+      }
+    `)
+  })
+
+  it("keeps the editor's and the customer's permissions", () => {
+    expect({ customer: ROLES[ROLE_CODES.CUSTOMER].statements, editor: ROLES[ROLE_CODES.EDITOR].statements }).toMatchInlineSnapshot(`
+      {
+        "customer": {},
+        "editor": {
           "admin": [
             "access",
           ],
-          "auditLog": [
+          "blog": [
             "read",
           ],
           "category": [
@@ -103,39 +171,10 @@ describe("the website's access control", () => {
             "update",
             "delete",
           ],
-          "order": [
+          "newsletter": [
             "read",
-            "update",
-            "refund",
-          ],
-          "product": [
             "create",
-            "read",
-            "update",
-            "delete",
-            "publish",
-          ],
-          "session": [
-            "list",
-            "revoke",
-            "delete",
-          ],
-          "settings": [
-            "manage",
-          ],
-          "user": [
-            "create",
-            "list",
-            "set-role",
-            "ban",
-            "impersonate",
-            "impersonate-admins",
-            "delete",
-            "set-password",
-            "set-email",
-            "set-phone",
-            "get",
-            "update",
+            "send",
           ],
           "video": [
             "read",
@@ -154,8 +193,10 @@ describe("the order of the website's access control", () => {
       ["session", [...defaultStatements.session]],
       ["admin", ["access"]],
       ["auditLog", ["read"]],
+      ["blog", ["read"]],
       ["category", ["create", "read", "update", "delete"]],
       ["course", ["create", "read", "update", "delete"]],
+      ["newsletter", ["read", "create", "send"]],
       ["order", ["read", "update", "refund"]],
       ["product", ["create", "read", "update", "delete", "publish"]],
       ["settings", ["manage"]],
@@ -164,8 +205,10 @@ describe("the order of the website's access control", () => {
     expect(Object.keys(ROLES[ROLE_CODES.ADMIN].statements)).toStrictEqual([
       "admin",
       "auditLog",
+      "blog",
       "category",
       "course",
+      "newsletter",
       "order",
       "product",
       "settings",

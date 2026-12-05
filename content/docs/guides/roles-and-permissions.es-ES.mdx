@@ -13,8 +13,10 @@ El control de acceso usa el plugin admin de Better Auth. `src/integrations/bette
 export const APP_STATEMENTS = {
   admin: ["access"],
   auditLog: ["read"],
+  blog: ["read"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
+  newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
@@ -25,27 +27,58 @@ export const ac = createAccessControl({ ...defaultStatements, ...APP_STATEMENTS 
 
 export const ROLES = {
   [ROLE_CODES.ADMIN]: ac.newRole({ ...APP_STATEMENTS, ...adminAc.statements }),
+  [ROLE_CODES.EDITOR]: ac.newRole({
+    admin: APP_STATEMENTS.admin,
+    blog: APP_STATEMENTS.blog,
+    category: APP_STATEMENTS.category,
+    course: APP_STATEMENTS.course,
+    newsletter: APP_STATEMENTS.newsletter,
+    video: APP_STATEMENTS.video,
+  }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 ```
 
-- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos.
+- `APP_STATEMENTS` enumera una declaración por recurso, por orden de recurso: `admin` y `settings` para la consola de administración y sus ajustes, `auditLog` para su [registro de auditoría](/docs/features/users-admin#audit-log), `blog` para la lista de entradas del blog, `newsletter` para los suscriptores y los números, `product` para la página de productos, que lista el catálogo de Polar, y para el módulo de productos, `category` para los casos de uso del módulo de categorías, que ninguna pantalla usa, `course` y `video` para los cursos, y `order` para los pedidos.
 - `defaultStatements` de Better Auth añade los recursos `user` y `session` (como `user: ["list", "set-role", "ban", "impersonate", "delete"]` y `session: ["list", "revoke"]`).
-- A `admin` se le conceden todas las declaraciones y las declaraciones de administración de Better Auth; a `customer`, el rol por defecto de los usuarios nuevos, no se le concede ninguna.
+- A `admin` se le conceden todas las declaraciones y las declaraciones de administración de Better Auth. A `editor` se le conceden `admin`, `blog`, `category`, `course`, `newsletter` y `video`: un editor trabaja en el blog, los cursos y el boletín desde la consola de administración y nunca llega a los usuarios, los pedidos, los productos ni el perfil de la empresa. A `customer`, el rol por defecto de los usuarios nuevos, no se le concede ninguna.
 - Una funcionalidad que un proyecto omite se lleva sus declaraciones: `scripts/features.ts` las nombra, como `APP_STATEMENTS.course`, y la regla de poda las borra del objeto ([Pruebas](/docs/conventions/testing#tests-follow-the-features)).
 - `ROLE_VALUES` tipa la columna `user.role` y los esquemas de rol de `user.zod.ts`.
 - `Permission`, el tipo que reciben `authorized` y `hasPermission`, se construye a partir de `APP_STATEMENTS`, así que una declaración o una acción que no declare no compila.
 
 ## Dónde se comprueban los permisos
 
-| Capa                    | Comprobación                                                        |
-| ----------------------- | ------------------------------------------------------------------- |
-| Guard de ruta           | `requireAdmin` exige `admin: ["access"]` para toda el área `/admin` |
-| Función de servidor     | `authorized({ product: ["update"] })` en cada operación protegida   |
-| Solo con sesión         | `authorized()` para operaciones sobre los datos del propio usuario  |
-| En cualquier otro sitio | `hasPermission({ permission, role })` devuelve un booleano          |
+| Capa                    | Comprobación                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Guard de ruta           | `requireAdmin` exige `admin: ["access"]` para toda el área `/admin`                                                          |
+| Guard de página         | `requirePermission(PERMISSION)` en el `beforeLoad` de una página de administración exige la declaración propia de esa página |
+| Función de servidor     | `authorized({ product: ["update"] })` en cada operación protegida                                                            |
+| Solo con sesión         | `authorized()` para operaciones sobre los datos del propio usuario                                                           |
+| Menús                   | `useCanOpen` y `usePermits` (`src/hooks/use-permissions.ts`) ocultan lo que el rol no puede abrir ni leer                    |
+| En cualquier otro sitio | `hasPermission({ permission, role })` devuelve un booleano                                                                   |
 
-El guard de ruta solo decide qué páginas se renderizan. Las funciones de servidor se pueden llamar directamente por RPC, así que cada una debe comprobar su propio permiso. Ocultar un botón es presentación, no autorización.
+Los guards de ruta y de página solo deciden qué páginas se renderizan. Las funciones de servidor se pueden llamar directamente por RPC, así que cada una debe comprobar su propio permiso. Ocultar un botón es presentación, no autorización.
+
+## Páginas y menús [#pages-and-menus]
+
+Cada página de administración que necesita más que `admin: ["access"]` nombra su declaración una sola vez, como `PERMISSION`, y la usa dos veces: en `requirePermission`, dentro de `beforeLoad`, que envía a `/admin` a un miembro del equipo con sesión iniciada que no la tenga, y en `staticData.permission`, que leen los menús:
+
+```tsx title="src/routes/admin.courses.tsx"
+const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
+
+const PERMISSION: Permission = { course: ["read"] }
+
+export const Route = createFileRoute("/admin/courses")({
+  beforeLoad: requirePermission(PERMISSION),
+  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
+  pendingComponent: AdminCourseSectionPending,
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
+})
+```
+
+- El permiso de un layout cubre sus páginas: `admin.users.tsx` exige `user: ["list"]`, y `admin.users.audit-log.tsx` añade `auditLog: ["read"]` para su propia página. El panel de control y los ajustes solo necesitan `admin: ["access"]`.
+- `useCanOpen` busca una ruta en el árbol de rutas y comprueba el `staticData.permission` de cada ruta que encuentra por el camino, así que una entrada de menú solo aparece si el rol con sesión iniciada puede abrir su página: en la barra lateral (`useAdminNavigation`), en las páginas, las acciones rápidas y las entradas recientes de la paleta de comandos, y en las acciones del panel de control. El esqueleto de la barra lateral dibuja las mismas entradas.
+- Las listas cuyas entradas leen datos en lugar de abrir una página indican el permiso que necesita su consulta: `COMMAND_SEARCHES`, `DASHBOARD_STATS` y `DASHBOARD_PANELS`. El loader del panel de control solo precarga las entradas cuyo permiso tiene el rol, y `usePermits` solo muestra esas, en la página y en su esqueleto. La tarjeta de usuarios del panel de control necesita `user: ["list"]`, y las tarjetas del perfil de la empresa y del logotipo de los ajustes necesitan `settings: ["manage"]`.
 
 ## Añade un permiso
 
@@ -58,7 +91,7 @@ El guard de ruta solo decide qué páginas se renderizan. Las funciones de servi
 
 1. Añade el código a `ROLE_CODES` y `ROLE_VALUES` en `auth.roles.ts`.
 2. Añádelo a `ROLES` en `auth.access.ts` con las declaraciones que pueda usar.
-3. Añade la etiqueta del rol a `filters.role.options` en `messages/<locale>/pages.admin.users.json` en todos los idiomas.
+3. Añade la etiqueta del rol en todos los idiomas: `filters.role.options` en `pages.admin.users.json`, `users.table.role` en `pages.admin.dashboard.json`, y `roles` en `emails.invitation-email.json` y `pages.auth.invite.json`, que nombran el rol dentro de una frase.
 
 El cliente de autenticación (`auth.client.ts`) recibe `ac` y `ROLES`, así que las acciones de administración del navegador usan las mismas definiciones.
 

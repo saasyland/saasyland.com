@@ -110,13 +110,15 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS]) {
+    const permits = (permission: Permission): boolean => hasPermission({ permission, role: context.session.user.role })
+    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS].filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient).catch(noop)
     }
+    const users = getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize })
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize }), staleTime: "static" }),
+      permits(DASHBOARD_USERS_PERMISSION) && context.queryClient.query({ ...users, staleTime: "static" }),
       TimeSeriesBars.preload?.(),
     ])
     return { locale, metadata }
@@ -137,17 +139,20 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
+const PERMISSION: Permission = { course: ["read"] }
+
 export const Route = createFileRoute("/admin/courses")({
+  beforeLoad: requirePermission(PERMISSION),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })
 ```
 
 - Макет оголошує `const NAMESPACES = [...] as const` над `export const Route` і завантажує їх наперед. Якщо просторів імен немає, опцію пропускають; `namespaces: []` не буває.
 - Макет називає у своїх `NAMESPACES` звичайними рядками кожен простір імен, потрібний його сторінкам та їхнім компонентам, зокрема простори імен інших можливостей. `/app` перелічує `pages.license`, `pages.withdrawal` і `withdrawal.validations`, бо його огляд показує картку ліцензії та пропозицію, а сторінка ліцензії — картку відмови від договору; `/admin/users` перелічує `pages.admin.customers`, `pages.admin.orders` і `pages.admin.users.license`; а `/_site/_marketing` і `/_site/docs` перелічують `auth.validations`, бо їхні футери показують форму підписки на розсилку, а маркетинговий макет ще й `withdrawal.validations`. Якщо пропустити можливість, зникають її файли повідомлень, а правило очищення видаляє кожен рядок, що називає один із них ([Тестування](/docs/conventions/testing#tests-follow-the-features)).
 - Компонент, якщо макет його рендерить, називається `<Name>Layout` і розміщує `<Outlet />`.
-- Guard розміщується в `beforeLoad` макета, якому належать сторінки: `beforeLoad: requireAdmin` в `admin.tsx`, `requireSignedIn` в `app.tsx` та обидва макети сторінок автентифікації. Guard-и вирішують лише навігацію; кожна серверна функція все одно перевіряє власний дозвіл.
+- Guard розміщується в `beforeLoad` макета, якому належать сторінки: `beforeLoad: requireAdmin` в `admin.tsx`, `requireSignedIn` в `app.tsx` та обидва макети сторінок автентифікації. Сторінка чи макет адмін-панелі, яким потрібен власний дозвіл, додають `beforeLoad: requirePermission(PERMISSION)` і той самий `PERMISSION` у `staticData`, як `admin.courses.tsx` вище ([Ролі та дозволи](/docs/guides/roles-and-permissions#pages-and-menus)). Guard-и вирішують лише навігацію; кожна серверна функція все одно перевіряє власний дозвіл.
 
 ## Порядок опцій
 

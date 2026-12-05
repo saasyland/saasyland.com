@@ -27,6 +27,7 @@ Better Auth stocke les utilisateurs, les comptes, les sessions et les jetons de 
 | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app`                           | Redirige vers la connexion en l’absence de session, avec la page comme `redirect`, et renvoie la session   |
 | `requireAdmin`       | `/admin`                         | Exige en plus la permission `admin: ["access"]`, sinon redirige vers `/app`                                |
+| `requirePermission`  | Chaque page d’administration     | Exige la déclaration propre à la page, sinon redirige vers `/admin`                                        |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Envoie un utilisateur connecté vers `redirect`, ou vers `/admin` ou `/app` selon son rôle                  |
 | `redirectAfterAuth`  | `/auth/callback`                 | Exige une session, puis redirige vers `redirect` ou vers l’espace de travail correspondant au rôle         |
 | `redirectIfVerified` | `/auth/verify-email`             | Envoie une session dont l’adresse est confirmée vers `redirect`, ou vers `/admin` ou `/app` selon son rôle |
@@ -43,7 +44,7 @@ Les gardes de page ne protègent que la navigation ; chaque fonction serveur pr
 
 ## Rôles et permissions
 
-`auth.roles.ts` définit deux rôles : `admin` et `customer` (le rôle par défaut des nouveaux comptes). `auth.access.ts` définit les déclarations de chaque ressource dans `APP_STATEMENTS` : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son journal d’audit, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes. Il les accorde toutes aux administrateurs, qui reçoivent aussi les déclarations d’administration de Better Auth, et construit à partir d’elles le contrôle d’accès et les rôles. `hasPermission({ permission, role })` est partagée par les gardes, le middleware et l’interface. Voir [Rôles et permissions](/docs/guides/roles-and-permissions).
+`auth.roles.ts` définit trois rôles : `admin`, `editor` et `customer` (le rôle par défaut des nouveaux comptes). `auth.access.ts` définit les déclarations de chaque ressource dans `APP_STATEMENTS` : `admin` et `settings` pour la console d’administration et ses paramètres, `auditLog` pour son journal d’audit, `blog` pour la liste des articles du blog, `newsletter` pour la newsletter, `product` pour la page des produits, qui liste le catalogue Polar, et pour le module des produits, `category` pour les cas d’usage du module des catégories, qu’aucun écran n’utilise, `course` et `video` pour les cours, et `order` pour les commandes. Il les accorde toutes aux administrateurs, qui reçoivent aussi les déclarations d’administration de Better Auth, accorde aux éditeurs le contenu, les cours et la newsletter, et construit à partir d’elles le contrôle d’accès et les rôles. `hasPermission({ permission, role })` est partagée par les gardes, le middleware et l’interface. Voir [Rôles et permissions](/docs/guides/roles-and-permissions).
 
 ## Plugins
 

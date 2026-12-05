@@ -12,6 +12,7 @@ metaTitle: "Security model: guards, sessions, rate limits"
 | -------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app` layout             | Redirects to sign-in without a session, keeping the page as `redirect`                   |
 | `requireAdmin`       | `/admin` layout           | Also requires the `admin: ["access"]` permission, otherwise redirects to `/app`          |
+| `requirePermission`  | Each admin page           | Also redirects to `/admin` without the page's own statement                              |
 | `redirectIfSignedIn` | Sign-in and sign-up pages | Sends a signed-in user to `redirect`, or to their workspace                              |
 | `redirectIfVerified` | `/auth/verify-email`      | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role |
 | `redirectAfterAuth`  | `/auth/callback`          | Sends the user to `redirect`, or to `/admin` or `/app` by role, after authentication     |

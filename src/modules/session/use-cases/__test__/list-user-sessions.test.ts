@@ -120,4 +120,13 @@ describe("list-user-sessions", () => {
 
     await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
+
+  it("returns a domain error when the caller is an editor", async () => {
+    expect.hasAssertions()
+    getSessionMock.mockReset()
+    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
+    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: ADMIN_USER_ID }))
+
+    await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
 })

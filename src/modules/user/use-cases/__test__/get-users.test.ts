@@ -88,6 +88,15 @@ describe("list-users", () => {
     await expect(executeQuery(getUsersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
+  it("rejects an editor", async () => {
+    expect.hasAssertions()
+    getSessionMock.mockReset()
+    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
+    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: USER_ID }))
+
+    await expect(executeQuery(getUsersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+  })
+
   it("rejects when the caller is signed out", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()

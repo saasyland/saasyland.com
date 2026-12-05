@@ -77,4 +77,16 @@ describe("admin course route loaders", () => {
 
     expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
   })
+
+  it.each(["/admin/courses", "/admin/courses/create"])("opens %s for an editor", async (path) => {
+    const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+  })
+
+  it("stops a customer at /admin/courses", async () => {
+    const router = await loadAsAdmin("/admin/courses", createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+
+    expect(router.state.matches).toStrictEqual([])
+  })
 })

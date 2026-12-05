@@ -76,7 +76,10 @@ describe("licences by tier", () => {
   })
 
   it("draws its skeleton among the dashboard's pending panels", () => {
-    const { container } = renderWithRouter(<AdminDashboardPending />, { router: createTestRouter("/admin") })
+    const { container } = renderWithRouter(<AdminDashboardPending />, {
+      queryClient: adminQueryClient(),
+      router: createTestRouter("/admin"),
+    })
 
     expect(busyMarkup(container)).toContain(markupOf(<LicenseCountsPending />))
   })

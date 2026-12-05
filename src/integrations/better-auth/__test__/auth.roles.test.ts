@@ -4,7 +4,7 @@ import { DEFAULT_ROLE_CODE, ROLE_CODES, ROLE_VALUES, isRole } from "~/src/integr
 
 describe("auth roles", () => {
   it("exposes a single catalog of role codes", () => {
-    expect(ROLE_VALUES).toStrictEqual([ROLE_CODES.ADMIN, ROLE_CODES.CUSTOMER])
+    expect(ROLE_VALUES).toStrictEqual([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR, ROLE_CODES.CUSTOMER])
     expect(DEFAULT_ROLE_CODE).toBe(ROLE_CODES.CUSTOMER)
   })
 

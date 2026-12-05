@@ -68,6 +68,7 @@
     "role": {
       "options": {
         "admin": "管理者",
+        "editor": "編集者",
         "customer": "顧客"
       }
     },

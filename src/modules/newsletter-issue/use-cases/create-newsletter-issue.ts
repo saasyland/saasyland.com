@@ -13,7 +13,7 @@ import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsle
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
 export const createNewsletterIssue = createServerFn({ method: "POST" })
-  .middleware([authorized({ admin: ["access"] }), withRateLimit("create-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
+  .middleware([authorized({ newsletter: ["create"] }), withRateLimit("create-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
   .validator((input: NewsletterIssue["createNewsletterIssue"]) => newsletterIssueZodSchemas.createNewsletterIssue.parse(input))
   .handler(async ({ data: { body, issueId, subject } }) => {
     const createdAt = new Date()

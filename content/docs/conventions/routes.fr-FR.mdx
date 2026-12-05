@@ -110,13 +110,15 @@ Une page dont les sections secondaires attendent des données plus lentes, comme
 ```tsx title="src/routes/admin.index.tsx"
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
-    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS]) {
+    const permits = (permission: Permission): boolean => hasPermission({ permission, role: context.session.user.role })
+    for (const { prefetch } of [...DASHBOARD_STATS, ...DASHBOARD_PANELS].filter(({ permission }) => permits(permission))) {
       void prefetch(context.queryClient).catch(noop)
     }
+    const users = getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize })
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getUsersPageQuery({ pageSize: ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize }), staleTime: "static" }),
+      permits(DASHBOARD_USERS_PERMISSION) && context.queryClient.query({ ...users, staleTime: "static" }),
       TimeSeriesBars.preload?.(),
     ])
     return { locale, metadata }
@@ -137,17 +139,20 @@ Lors d’une requête, TanStack Start envoie aussitôt la page jusqu’à ses fr
 ```tsx title="src/routes/admin.courses.tsx"
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 
+const PERMISSION: Permission = { course: ["read"] }
+
 export const Route = createFileRoute("/admin/courses")({
+  beforeLoad: requirePermission(PERMISSION),
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminCourseSectionPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })
 ```
 
 - Un layout déclare `const NAMESPACES = [...] as const` au-dessus de `export const Route` et les précharge. Lorsqu’il n’en a aucun, il omet l’option ; il n’y a pas de `namespaces: []`.
 - Un layout nomme chaque namespace dont ses pages et leurs composants ont besoin, y compris ceux d’autres fonctionnalités, sous forme de simples chaînes dans ses `NAMESPACES`. `/app` liste `pages.license`, `pages.withdrawal` et `withdrawal.validations`, car sa vue d’ensemble affiche la carte et l’offre de licence et sa page de licence la carte de rétractation ; `/admin/users` liste `pages.admin.customers`, `pages.admin.orders` et `pages.admin.users.license` ; et `/_site/_marketing` et `/_site/docs` listent `auth.validations`, car leurs pieds de page affichent le formulaire de la newsletter, et le layout marketing aussi `withdrawal.validations`. Retirer une fonctionnalité supprime ses fichiers de messages, et la règle d’élagage supprime chaque chaîne qui nomme l’un d’eux ([Tests](/docs/conventions/testing#tests-follow-the-features)).
 - Le composant, lorsque le layout en affiche un, est nommé `<Name>Layout` et place un `<Outlet />`.
-- Un guard va dans le `beforeLoad` du layout dont relèvent les pages : `beforeLoad: requireAdmin` dans `admin.tsx`, `requireSignedIn` dans `app.tsx`, ainsi que dans les deux layouts des pages d’authentification. Les guards ne décident que de la navigation ; chaque fonction serveur vérifie toujours sa propre permission.
+- Un guard va dans le `beforeLoad` du layout dont relèvent les pages : `beforeLoad: requireAdmin` dans `admin.tsx`, `requireSignedIn` dans `app.tsx`, ainsi que dans les deux layouts des pages d’authentification. Une page ou un layout d’administration qui exige sa propre permission ajoute `beforeLoad: requirePermission(PERMISSION)` et le même `PERMISSION` dans `staticData`, comme `admin.courses.tsx` ci-dessus ([Rôles et permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Les guards ne décident que de la navigation ; chaque fonction serveur vérifie toujours sa propre permission.
 
 ## Ordre des options
 

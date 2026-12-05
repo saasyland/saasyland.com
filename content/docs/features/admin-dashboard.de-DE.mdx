@@ -7,9 +7,9 @@ metaDescription: "Die /admin-Shell und das Dashboard aus D1: Zähler, Umsatz, ne
 
 ## Admin-Shell [#admin-shell]
 
-`src/routes/admin.tsx` schützt jede Admin-Seite mit `requireAdmin` und lädt die gemeinsamen Admin-Namespaces vorab. Das Layout rendert:
+`src/routes/admin.tsx` schützt jede Admin-Seite mit `requireAdmin` und lädt die gemeinsamen Admin-Namespaces vorab; jede Seite, die mehr braucht, verlangt mit `requirePermission` ihr eigenes Statement ([Rollen und Berechtigungen](/docs/guides/roles-and-permissions#pages-and-menus)). Das Layout rendert:
 
-- `AdminSidebar`, aufgebaut aus `ADMIN_NAVIGATION` in `src/data/navigation.ts`, das die Einträge der [Features](/docs/conventions/testing#tests-follow-the-features) samt Icon gruppiert: Überblick (Dashboard), Katalog (Produkte), Verkäufe (Bestellungen), Inhalt (Kurse, Newsletter, Blog) und Verwaltung (Benutzerverwaltung, Einstellungen). Jeder Eintrag öffnet eine funktionierende Ansicht; eine Ansicht ohne echte Datenquelle hat keine Route, keinen Menüeintrag und keinen Eintrag in der Befehlspalette (siehe [Nur echte Daten](#real-data-only)). Der Eintrag der angezeigten Seite trägt `aria-current="page"` und einen Akzentstrich. Die Schaltfläche neben den Breadcrumbs klappt die Seitenleiste auf ihre Icons zusammen, die ein Tooltip benennt, und öffnet sie auf dem Smartphone als Sheet.
+- `AdminSidebar`, aufgebaut aus `ADMIN_NAVIGATION` in `src/data/navigation.ts`, das die Einträge der [Features](/docs/conventions/testing#tests-follow-the-features) samt Icon gruppiert: Überblick (Dashboard), Katalog (Produkte), Verkäufe (Bestellungen), Inhalt (Kurse, Newsletter, Blog) und Verwaltung (Benutzerverwaltung, Einstellungen). Die Seitenleiste zeigt nur die Einträge, deren Seite die angemeldete Rolle öffnen darf, sodass ein Redakteur Dashboard, Kurse, Newsletter, Blog und Einstellungen sieht. Jeder Eintrag öffnet eine funktionierende Ansicht; eine Ansicht ohne echte Datenquelle hat keine Route, keinen Menüeintrag und keinen Eintrag in der Befehlspalette (siehe [Nur echte Daten](#real-data-only)). Der Eintrag der angezeigten Seite trägt `aria-current="page"` und einen Akzentstrich. Die Schaltfläche neben den Breadcrumbs klappt die Seitenleiste auf ihre Icons zusammen, die ein Tooltip benennt, und öffnet sie auf dem Smartphone als Sheet.
 - `AdminBreadcrumbs` und die Suchschaltfläche von `AdminCommandPalette` in der oberen Leiste.
 - `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) oben auf jeder Admin-Seite: der Titel, eine Beschreibung, die Aktionen der Seite rechts, ein optionaler Zurück-Link über dem Titel und optionale Tabs darunter, abgeschlossen von einer Linie. `AdminPageHeaderPending` zeichnet dieselbe Form im `pendingComponent` jeder Seite.
 - Das Benutzer-Widget im Fußbereich der Seitenleiste mit einem Link zu den Einstellungen und `SignOutButton`.
@@ -31,13 +31,15 @@ metaDescription: "Die /admin-Shell und das Dashboard aus D1: Zähler, Umsatz, ne
 | Kurse        | `courses`  | `searchCourses` | `course: read` | Titel in jeder Sprache oder Slug                                 |
 | Lektionen    | `courses`  | `searchLessons` | `course: read` | Titel in jeder Sprache oder Slug; die Detailzeile nennt den Kurs |
 
+Zuletzt geöffnete Einträge, Schnellaktionen und Seiten erscheinen nur, wenn die angemeldete Rolle ihre Seite öffnen darf.
+
 Jede Suche ist eine Serverfunktion hinter `authorized(...)`, und die Palette lässt die Suchen weg, die die Berechtigungen der Rolle nicht erlauben, sodass sie nie nach Einträgen fragt, die das Konto nicht lesen darf. Die Pfeiltasten bewegen sich durch die Ergebnisse, Enter öffnet eines, Escape leert die Suche und schließt dann die Palette, und eine Live-Region sagt einem Screenreader, wann die Palette sucht und wie viele Ergebnisse sie gefunden hat.
 
 ## Dashboard [#dashboard]
 
-`/admin` (`src/routes/admin.index.tsx`) lädt `getUsersQuery` und, über ihr `prefetch`, die Query jeder Dashboard-Statistik und jedes Panels vorab und setzt die Widgets aus `src/presentation/components/custom/admin/dashboard` mit den Panels zusammen, die die Features hinzufügen:
+`/admin` (`src/routes/admin.index.tsx`) lädt `getUsersQuery` und, über ihr `prefetch`, die Query jeder Dashboard-Statistik und jedes Panels vorab, soweit die angemeldete Rolle sie lesen darf, und setzt die Widgets aus `src/presentation/components/custom/admin/dashboard` mit den Panels zusammen, die die Features hinzufügen:
 
-- `DashboardActions`: ein Link für jeden Eintrag von `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in der Reihenfolge der Liste, beschriftet mit der Nachricht, die sein `label` nennt: **Bestellungen** und **Kunden**, deren Seiten zum Zahlungs-Feature gehören (siehe [Bestellungen und Kunden](/docs/features/orders)).
+- `DashboardActions`: ein Link für jeden Eintrag von `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in der Reihenfolge der Liste, beschriftet mit der Nachricht, die sein `label` nennt: **Bestellungen** und **Kunden**, deren Seiten zum Zahlungs-Feature gehören (siehe [Bestellungen und Kunden](/docs/features/orders)); ein Link erscheint nur, wenn die Rolle seine Seite öffnen darf.
 - `DashboardStats`: die Statistiken von `DASHBOARD_STATS`, die `custom/admin/dashboard/stats.tsx` in der Reihenfolge der Tabelle unten deklariert, jede mit ihrem `icon`, dem vollständigen Schlüssel ihres `label` in der `dashboard.<feature>.json` ihres Features, einem `prefetch`, das der Loader ausführt, und einem Hook `useValue`, der die Zahl liest, die im Format der Seitensprache erscheint. Eine Statistik mit `to` verlinkt ihre ganze Karte auf die Seite, die auflistet, was sie zählt.
 - `DashboardPanels`: die Panels von `DASHBOARD_PANELS`, die `custom/admin/dashboard/panels-pending.tsx` in ihrer Reihenfolge deklariert, jeweils mit dem Skeleton aus der `-pending.tsx`-Datei des Panels, das `AdminDashboardPending` dafür zeigt, und einem `prefetch`, den der Loader ausführt. `panels.tsx` ordnet dem `key` jedes Eintrags sein Panel zu, und ihr Typ verlangt ein Panel für jeden Schlüssel. Die Seite importiert die Panels selbst, sodass ihre Buttons, Tabs und Tabellen mit dem Code des Dashboards laden, bevor die Seite hydriert, und ein Klick auf ein Panel vom ersten Moment an wirkt; nur die Zeichnung eines Diagramms, `TimeSeriesBars`, lädt in einem eigenen Chunk, den der Loader vorlädt (siehe [Performance](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - Eine Benutzerkarte: die neuesten Konten zuerst, <RepositoryFact name="adminPreviewPageSize" /> Zeilen pro Seite, mit Suche und Filtern, die der Server auf alle Konten anwendet. Jeder Name verlinkt auf das Profil des Benutzers, wo die Aktionen liegen.
@@ -59,7 +61,7 @@ Jede Suche ist eine Serverfunktion hinter `authorized(...)`, und die Palette lä
 | Neue Benutzer                     | `auth`     | `userSignupsQuery` in `src/modules/user/use-cases/get-user-signups.ts`, siehe [Neue Benutzer](#new-users)                          |
 | Kursfortschritt                   | `courses`  | `courseProgressQuery` in `src/modules/lesson-progress/use-cases/get-course-progress.ts`, siehe [Kursfortschritt](#course-progress) |
 
-Jede Query führt eine Serverfunktion hinter `authorized(...)` mit einer Berechtigung aus, die die Features bereits deklarieren, sodass ein angemeldetes Konto ohne diese Berechtigung einen Fehler erhält, niemals die Zahlen.
+Jede Query führt eine Serverfunktion hinter `authorized(...)` mit einer Berechtigung aus, die die Features bereits deklarieren, sodass ein angemeldetes Konto ohne diese Berechtigung einen Fehler erhält, niemals die Zahlen. Jede Statistik und jedes Panel nennt diese Berechtigung außerdem als `permission`, und die Benutzerkarte braucht `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`). So lädt der Loader nur vorab, was die Rolle lesen darf, und nur das zeigen die Seite und ihr Skeleton: Das Dashboard eines Redakteurs zeigt Lernende, Videos, Newsletter-Abonnenten und den Kursfortschritt.
 
 ### Zeiträume [#periods]
 
@@ -87,11 +89,11 @@ Jedes Panel hält seinen Zeitraum im Komponentenzustand. `RangePicker` ändert i
 
 ### Lizenzen nach Paket [#licences-by-tier]
 
-`getLicenseCounts` (`admin: ["access"]`) liest `license` in einer einzigen Abfrage, gruppiert nach `tier` und `status`, und schreibt nichts. Es gibt für jedes Paket aus `LICENSE_TIERS` in dieser Reihenfolge eine Zeile zurück, mit der Anzahl seiner Lizenzen in jedem Status aus `LICENSE_STATUSES`, und null, wo ein Paket in einem Status keine hat. Das Panel listet die Pakete in einem `DataGrid` (`useLicenseCountColumns` in `license-count-columns.tsx`) auf, jedes unter seinem Namen aus `components.custom.pricing.json`, mit rechtsbündigen Zahlen. Eine aktive Lizenz funktioniert in der CLI, eine erstattete oder widerrufene nicht mehr (siehe [Lizenzen](/docs/features/licences)).
+`getLicenseCounts` (`order: ["read"]`) liest `license` in einer einzigen Abfrage, gruppiert nach `tier` und `status`, und schreibt nichts. Es gibt für jedes Paket aus `LICENSE_TIERS` in dieser Reihenfolge eine Zeile zurück, mit der Anzahl seiner Lizenzen in jedem Status aus `LICENSE_STATUSES`, und null, wo ein Paket in einem Status keine hat. Das Panel listet die Pakete in einem `DataGrid` (`useLicenseCountColumns` in `license-count-columns.tsx`) auf, jedes unter seinem Namen aus `components.custom.pricing.json`, mit rechtsbündigen Zahlen. Eine aktive Lizenz funktioniert in der CLI, eine erstattete oder widerrufene nicht mehr (siehe [Lizenzen](/docs/features/licences)).
 
 ### Newsletter-Abonnenten [#newsletter-subscribers]
 
-`getNewsletterSubscribers` (`admin: ["access"]`) zählt die Abonnenten, die ihre Adresse bestätigt und sich nicht abgemeldet haben. Ausstehende Bestätigungen und abgemeldete Adressen werden nicht gezählt. Die Kachel verlinkt auf die Abonnentenliste ([Newsletter](/docs/features/newsletter)).
+`getNewsletterSubscribers` (`newsletter: ["read"]`) zählt die Abonnenten, die ihre Adresse bestätigt und sich nicht abgemeldet haben. Ausstehende Bestätigungen und abgemeldete Adressen werden nicht gezählt. Die Kachel verlinkt auf die Abonnentenliste ([Newsletter](/docs/features/newsletter)).
 
 ### Benutzerkarte [#users-card]
 

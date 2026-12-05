@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -6,6 +6,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
+import { adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
 
@@ -41,7 +42,7 @@ describe("dashboard actions", () => {
   })
 
   it("draws a button placeholder for every action", () => {
-    const { container } = render(<AdminDashboardPending />)
+    const { container } = renderWithRouter(<AdminDashboardPending />, { queryClient: adminQueryClient() })
 
     expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length)
   })

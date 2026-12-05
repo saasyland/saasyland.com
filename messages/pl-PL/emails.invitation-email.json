@@ -9,6 +9,7 @@
   "footer": "Jeśli nie wiesz, skąd to zaproszenie, zignoruj tę wiadomość.",
   "roles": {
     "admin": "administratora",
+    "editor": "redaktora",
     "customer": "klienta"
   }
 }

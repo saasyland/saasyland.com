@@ -12,6 +12,7 @@ metaTitle: "Sécurité : gardes, sessions et limites de débit"
 | -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | Layout `/app`                       | Redirige vers la connexion en l’absence de session, en conservant la page comme `redirect`                 |
 | `requireAdmin`       | Layout `/admin`                     | Exige en plus la permission `admin: ["access"]`, sinon redirige vers `/app`                                |
+| `requirePermission`  | Chaque page d’administration        | Redirige en plus vers `/admin` sans la déclaration propre à la page                                        |
 | `redirectIfSignedIn` | Pages de connexion et d’inscription | Envoie un utilisateur connecté vers `redirect` ou vers son espace                                          |
 | `redirectIfVerified` | `/auth/verify-email`                | Envoie une session dont l’adresse est confirmée vers `redirect`, ou vers `/admin` ou `/app` selon son rôle |
 | `redirectAfterAuth`  | `/auth/callback`                    | Envoie l’utilisateur vers `redirect` ou, selon le rôle, vers `/admin` ou `/app` après l’authentification   |

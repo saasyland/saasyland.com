@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -27,7 +29,10 @@ const CourseCreatePage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.courses.create"
 
+const PERMISSION: Permission = { course: ["create"] }
+
 export const Route = createFileRoute("/admin/courses/create")({
+  beforeLoad: requirePermission(PERMISSION),
   component: CourseCreatePage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -39,5 +44,5 @@ export const Route = createFileRoute("/admin/courses/create")({
   },
   head: pageHead(ROUTES.ADMIN.COURSES.CREATE),
   pendingComponent: AdminCourseCreatePending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })

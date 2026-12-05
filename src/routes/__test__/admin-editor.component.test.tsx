@@ -1,0 +1,164 @@
+import type { ComponentType, ReactElement } from "react"
+
+import type * as RouterModule from "@tanstack/react-router"
+import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { IntlProvider } from "use-intl/react"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { Route as AdminRoute } from "~/src/routes/admin"
+import { Route as DashboardRoute } from "~/src/routes/admin.index"
+import { Route as SettingsRoute } from "~/src/routes/admin.settings"
+
+import { SETTINGS_TAB } from "~/src/data/auth"
+
+import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"
+import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
+import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+
+import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
+import dashboardAuthMessages from "~/messages/en-US/dashboard.auth.json"
+import dashboardCoursesMessages from "~/messages/en-US/dashboard.courses.json"
+import dashboardNewsletterMessages from "~/messages/en-US/dashboard.newsletter.json"
+import dashboardPaymentsMessages from "~/messages/en-US/dashboard.payments.json"
+import dashboardProductsMessages from "~/messages/en-US/dashboard.products.json"
+import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
+import navigationCoursesMessages from "~/messages/en-US/navigation.courses.json"
+import navigationNewsletterMessages from "~/messages/en-US/navigation.newsletter.json"
+import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json"
+import navigationPostEditorMessages from "~/messages/en-US/navigation.post-editor.json"
+import navigationProductsMessages from "~/messages/en-US/navigation.products.json"
+import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json"
+import pagesAdminMessages from "~/messages/en-US/pages.admin.json"
+import pagesAdminSettingsMessages from "~/messages/en-US/pages.admin.settings.json"
+import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
+import { ROUTES } from "~/src/routes"
+import { routeTree } from "~/src/routeTree.gen"
+
+vi.mock(import("~/src/hooks/use-mobile"), () => ({ useIsMobile: () => false }))
+vi.mock("@tanstack/react-router", async (importOriginal) => ({ ...(await importOriginal<typeof RouterModule>()), Outlet: () => null }))
+
+const EDITOR_PAGES = [
+  navigationAuthMessages.admin.dashboard,
+  navigationCoursesMessages.admin.courses,
+  navigationNewsletterMessages.admin.newsletter,
+  navigationPostEditorMessages.admin.blog,
+  navigationAuthMessages.admin.settings,
+]
+
+const STAFF_ONLY_PAGES = [
+  navigationProductsMessages.admin.products,
+  navigationPaymentsMessages.admin.orders,
+  navigationAuthMessages.admin.userManagement,
+]
+
+const RECENT_STORAGE_KEY = "admin-command-palette-recent"
+
+const editorQueryClient = () => {
+  const queryClient = adminQueryClient()
+  queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+  return queryClient
+}
+
+const renderAsEditor = (ui: ReactElement, path: string = ROUTES.ADMIN.INDEX) =>
+  renderWithRouter(
+    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+      {ui}
+    </IntlProvider>,
+    { queryClient: editorQueryClient(), router: createTestRouter(path, routeTree) },
+  )
+
+const pageOf = (Page: ComponentType | undefined): ReactElement => {
+  if (Page === undefined) {
+    throw new Error("The route must provide a page")
+  }
+  return <Page />
+}
+
+afterEach(() => {
+  globalThis.localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe("the admin console of an editor", () => {
+  it("lists in the sidebar and its skeleton only the pages an editor can open", () => {
+    renderAsEditor(pageOf(AdminRoute.options.component))
+    const navigation = screen.getByRole("navigation", { name: pagesAdminSidebarMessages.navigationLabel })
+
+    expect(
+      within(navigation)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toStrictEqual(EDITOR_PAGES)
+    expect(within(navigation).queryByText(pagesAdminSidebarMessages.groups.catalog)).toBeNull()
+
+    const { container } = renderAsEditor(<AdminPending />)
+    expect(container.querySelectorAll(".h-8.items-center.px-2")).toHaveLength(EDITOR_PAGES.length)
+  })
+
+  it("offers in the command palette only the pages, actions and recent entries an editor can open", async () => {
+    globalThis.localStorage.setItem(
+      RECENT_STORAGE_KEY,
+      JSON.stringify([
+        { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS },
+        { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
+      ]),
+    )
+    const user = userEvent.setup()
+    renderAsEditor(<AdminCommandPalette />)
+
+    await user.click(screen.getByRole("button", { name: pagesAdminMessages.components.commandPalette.title }))
+    const items = within(await screen.findByRole("dialog"))
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent)
+
+    expect(items).toContain("Settings")
+    expect(items).toContain(navigationCoursesMessages.command.newCourse)
+    expect(items).not.toContain("Orders")
+    for (const page of STAFF_ONLY_PAGES) {
+      expect(items.some((item) => item.startsWith(page))).toBe(false)
+    }
+  })
+
+  it("shows an editor the dashboard of the content, the courses and the newsletter, in the page and its skeleton", () => {
+    renderAsEditor(pageOf(DashboardRoute.options.component))
+
+    for (const label of [dashboardCoursesMessages.learners, dashboardCoursesMessages.videos, dashboardNewsletterMessages.subscribers]) {
+      expect(screen.getByRole("link", { name: label })).toBeVisible()
+    }
+    for (const label of [
+      dashboardAuthMessages.registeredUsers,
+      dashboardAuthMessages.pendingVerification,
+      dashboardProductsMessages.totalProducts,
+    ]) {
+      expect(screen.queryByRole("link", { name: label })).toBeNull()
+    }
+    expect(screen.queryByRole("heading", { name: dashboardPaymentsMessages.revenue.title })).toBeNull()
+    expect(screen.queryByRole("heading", { name: pagesAdminDashboardMessages.users.title })).toBeNull()
+    expect(screen.queryByRole("link", { name: navigationPaymentsMessages.dashboard.orders })).toBeNull()
+
+    const { container } = renderAsEditor(<AdminDashboardPending />)
+    expect(container.querySelectorAll(".grid.grid-cols-2 > div")).toHaveLength(3)
+    expect(container.querySelectorAll("table")).toHaveLength(1)
+  })
+
+  it("shows an editor their own settings without the business profile, in the page and its skeleton", () => {
+    vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.GENERAL })
+    renderAsEditor(pageOf(SettingsRoute.options.component), ROUTES.ADMIN.SETTINGS)
+
+    expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.business.title })).toBeNull()
+    expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.logo.title })).toBeNull()
+    expect(screen.getByRole("heading", { name: preferencesCardMessages.title })).toBeVisible()
+
+    const { container } = renderAsEditor(<AdminSettingsPending />, ROUTES.ADMIN.SETTINGS)
+    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(2)
+  })
+})

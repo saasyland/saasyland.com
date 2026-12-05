@@ -14,6 +14,7 @@ Better Auth（`src/integrations/better-auth/auth.server.ts`）は、ユーザー
 | -------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app` レイアウト                | セッションがなければ、ページを `redirect` として `/auth/sign-in` にリダイレクトします           |
 | `requireAdmin`       | `/admin` レイアウト              | さらに、`admin: ["access"]` 権限がなければ `/app` にリダイレクトします                          |
+| `requirePermission`  | 各管理ページ                     | さらに、ページ自身のステートメントがなければ `/admin` にリダイレクトします                      |
 | `redirectIfSignedIn` | `/auth/sign-in`、`/auth/sign-up` | サインイン済みのユーザーを `redirect`、または `/admin` か `/app` に送ります                     |
 | `redirectIfVerified` | `/auth/verify-email`             | アドレスが確認済みのセッションを `redirect`、またはロールに応じて `/admin` か `/app` へ送ります |
 | `redirectAfterAuth`  | `/auth/callback`                 | 新しいセッションを `redirect`、またはロールに応じて `/admin` か `/app` に送ります               |

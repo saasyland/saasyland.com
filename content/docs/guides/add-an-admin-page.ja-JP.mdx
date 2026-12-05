@@ -17,7 +17,7 @@ REPORTS: `${ADMIN}/reports`,
 
 ## 2. ルートファイルを作成する
 
-`src/routes/admin.reports.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、ローダー、`head`、`pendingComponent` だけです。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
+`src/routes/admin.reports.tsx` を作成します。ルートが定義するのは、ページコンポーネント、`NAMESPACE`、`PERMISSION`、ローダー、`head`、`pendingComponent` だけです。ルータージェネレーターがこのファイルを `src/routeTree.gen.ts` に登録します。
 
 ```tsx
 import type { JSX } from "react"
@@ -25,6 +25,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -50,7 +52,10 @@ const ReportsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.reports"
 
+const PERMISSION: Permission = { report: ["read"] }
+
 export const Route = createFileRoute("/admin/reports")({
+  beforeLoad: requirePermission(PERMISSION),
   component: ReportsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -62,9 +67,11 @@ export const Route = createFileRoute("/admin/reports")({
   },
   head: pageHead(ROUTES.ADMIN.REPORTS),
   pendingComponent: AdminReportsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
+
+`PERMISSION` は、ページのクエリが必要とするステートメントです。`requirePermission` はそれを持たないスタッフを `/admin` に戻し、`staticData.permission` はサイドバー、コマンドパレット、ダッシュボードにあるそのページの項目をそのスタッフから隠します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。どのスタッフでも開けるページでは、どちらも省きます。
 
 ページのレスポンスの最初の送信に必要なクエリは、同じ `Promise.all` に入れます。例えば `src/routes/admin.users.all.tsx` では `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` を使っています。統計やパネルのように待てるセクションは、代わりにスケルトンへストリーミングします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`pageHead` は、ローダーの `metadata` からタイトル、説明、正規 URL、代替ロケールへのリンクを組み立てます。`AdminReportsPending` はこのページ専用のスケルトンで、ナビゲーションに <RepositoryFact name="navigationPendingMs" unit="millisecond" /> より長くかかった場合にだけ表示されます。このスケルトンは、そのページが属する部分のスケルトンファイル（ここでは新しい `custom/admin/reports-pending.tsx`）に、ヘッダーには `admin-page-header.tsx` の `AdminPageHeaderPending` を、それ以外には `pending-blocks.tsx` のブロックを組み合わせて、ページのレイアウトを再現するように書きます。管理画面レイアウトのスケルトンはルートからこのスケルトンを読み取るので、管理エリアの外から `/admin/reports` に入ったときにも表示されます。
 

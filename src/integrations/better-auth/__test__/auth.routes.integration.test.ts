@@ -6,11 +6,13 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES, type Role } from "~/src/integrations/better-auth/auth.roles"
 import {
+  opensPage,
   recheckRefusedSession,
   recordUserDataOwner,
   redirectAfterAuth,
   redirectIfSignedIn,
   requireAdmin,
+  requirePermission,
   requireSignedIn,
 } from "~/src/integrations/better-auth/auth.routes"
 import { type getCurrentSession, getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
@@ -405,5 +407,63 @@ describe("a server function that refuses the cached session", () => {
     await recheckRefusedSession({ error: new Error(ERROR_CODES.UNAUTHORIZED), queryClient: context.context.queryClient, router: watched })
     expect(getSession).toHaveBeenCalledOnce()
     expect(watched.invalidate).not.toHaveBeenCalled()
+  })
+})
+
+const thrownBy = (run: () => void): unknown => {
+  try {
+    run()
+  } catch (error) {
+    return error
+  }
+  return "nothing"
+}
+
+describe("admin page permissions", () => {
+  it("lets an editor into a page that needs only the console, and sends them back to the dashboard from the users, their sessions, the settings and the audit log", async () => {
+    const context = protectedPageContext()
+    session(ROLE_CODES.EDITOR)
+    await requireAdmin(context)
+
+    expect(
+      thrownBy(() => {
+        requirePermission({ admin: ["access"] })(context)
+      }),
+    ).toBe("nothing")
+    for (const permission of [
+      { auditLog: ["read"] },
+      { session: ["list"] },
+      { settings: ["manage"] },
+      { user: ["list"] },
+      { user: ["get"] },
+    ] as const) {
+      expect(
+        thrownBy(() => {
+          requirePermission(permission)(context)
+        }),
+        JSON.stringify(permission),
+      ).toHaveProperty("options.to", "/admin")
+    }
+  })
+  it("refuses every admin page to a customer and to a caller without a session", async () => {
+    const context = protectedPageContext()
+    session(ROLE_CODES.CUSTOMER)
+
+    await expect(requireAdmin(context)).rejects.toHaveProperty("options.to", "/app")
+    expect(
+      thrownBy(() => {
+        requirePermission({ admin: ["access"] })(context)
+      }),
+    ).toHaveProperty("options.to", "/admin")
+    expect(
+      thrownBy(() => {
+        requirePermission({ auditLog: ["read"] })(routeContext())
+      }),
+    ).toHaveProperty("options.to", "/admin")
+  })
+  it("opens a page that names no statement to every role, and one that names a statement only to the roles that hold it", () => {
+    expect(opensPage(undefined, {})).toBe(true)
+    expect(opensPage(ROLE_CODES.EDITOR, { permission: { admin: ["access"] } })).toBe(true)
+    expect(opensPage(ROLE_CODES.EDITOR, { permission: { user: ["list"] } })).toBe(false)
   })
 })

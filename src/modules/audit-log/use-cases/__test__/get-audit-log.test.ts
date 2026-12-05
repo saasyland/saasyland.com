@@ -131,5 +131,9 @@ describe("get-audit-log", () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: CUSTOMER.id }))
 
     await expect(executeQuery(getAuditLogQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: CUSTOMER.id }))
+
+    await expect(executeQuery(getAuditLogQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

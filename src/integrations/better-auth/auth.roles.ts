@@ -1,11 +1,12 @@
 export const ROLE_CODES = {
   ADMIN: "admin",
   CUSTOMER: "customer",
+  EDITOR: "editor",
 } as const
 
 export type Role = (typeof ROLE_CODES)[keyof typeof ROLE_CODES]
 
-export const ROLE_VALUES = [ROLE_CODES.ADMIN, ROLE_CODES.CUSTOMER] as const satisfies readonly Role[]
+export const ROLE_VALUES = [ROLE_CODES.ADMIN, ROLE_CODES.EDITOR, ROLE_CODES.CUSTOMER] as const satisfies readonly Role[]
 
 export const DEFAULT_ROLE_CODE = ROLE_CODES.CUSTOMER
 

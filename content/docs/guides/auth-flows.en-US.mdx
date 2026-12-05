@@ -13,6 +13,7 @@ Better Auth (`src/integrations/better-auth/auth.server.ts`) stores users, sessio
 | -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app` layout                    | Redirects to `/auth/sign-in` without a session, with the page as `redirect`              |
 | `requireAdmin`       | `/admin` layout                  | Also redirects to `/app` without the `admin: ["access"]` permission                      |
+| `requirePermission`  | Each admin page                  | Also redirects to `/admin` without the page's own statement                              |
 | `redirectIfSignedIn` | `/auth/sign-in`, `/auth/sign-up` | Sends a signed-in user to `redirect`, or to `/admin` or `/app`                           |
 | `redirectIfVerified` | `/auth/verify-email`             | Sends a session with a confirmed address to `redirect`, or to `/admin` or `/app` by role |
 | `redirectAfterAuth`  | `/auth/callback`                 | Sends the new session to `redirect`, or to `/admin` or `/app` by role                    |

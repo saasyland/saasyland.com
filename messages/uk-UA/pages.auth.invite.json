@@ -42,6 +42,7 @@
   "signIn": "Увійти",
   "roles": {
     "admin": "адміністратора",
+    "editor": "редактора",
     "customer": "клієнта"
   },
   "welcome": "Вітаємо в {appName}."

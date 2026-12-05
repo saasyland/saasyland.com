@@ -24,6 +24,7 @@
       },
       "role": {
         "admin": "Verwaltung",
+        "editor": "Redaktion",
         "customer": "Kunde"
       }
     }

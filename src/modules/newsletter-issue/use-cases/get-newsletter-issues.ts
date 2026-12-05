@@ -26,7 +26,7 @@ const matching = (search: string, { createdAt, status }: NewsletterIssue["issueF
   and(...searched(search), ...withinDates(newsletterIssue.createdAt, createdAt), ...oneOf(newsletterIssue.status, status))
 
 export const getNewsletterIssues = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterIssue["getNewsletterIssues"]) => newsletterIssueZodSchemas.getNewsletterIssues.parse(input))
   .handler(async ({ data }) => {
     const where = matching(data.search, data.filters)

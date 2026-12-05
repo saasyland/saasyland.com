@@ -17,7 +17,7 @@ When the page belongs to a feature that a project can leave out, also add the na
 
 ## 2. Create the route file
 
-Create `src/routes/admin.reports.tsx`. The route defines only the page component, `NAMESPACE`, the loader, `head` and `pendingComponent`; the router generator registers the file in `src/routeTree.gen.ts`.
+Create `src/routes/admin.reports.tsx`. The route defines only the page component, `NAMESPACE`, `PERMISSION`, the loader, `head` and `pendingComponent`; the router generator registers the file in `src/routeTree.gen.ts`.
 
 ```tsx
 import type { JSX } from "react"
@@ -25,6 +25,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -50,7 +52,10 @@ const ReportsPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.admin.reports"
 
+const PERMISSION: Permission = { report: ["read"] }
+
 export const Route = createFileRoute("/admin/reports")({
+  beforeLoad: requirePermission(PERMISSION),
   component: ReportsPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -62,9 +67,11 @@ export const Route = createFileRoute("/admin/reports")({
   },
   head: pageHead(ROUTES.ADMIN.REPORTS),
   pendingComponent: AdminReportsPending,
-  staticData: { namespaces: [NAMESPACE] },
+  staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })
 ```
+
+`PERMISSION` is the statement the page's queries need. `requirePermission` sends a member of staff without it back to `/admin`, and `staticData.permission` hides the page's sidebar, palette and dashboard entries from them ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). A page every member of staff may open leaves both out.
 
 Queries the page's first flush needs go into the same `Promise.all`, for example `context.queryClient.query({ ...getUsersQuery, staleTime: "static" })` in `src/routes/admin.users.all.tsx`; a section that can wait, such as a statistic or a panel, streams into its skeleton instead ([Streamed sections](/docs/conventions/routes#streamed-sections)). `pageHead` builds the title, description, canonical URL and alternate-locale links from the loader's `metadata`. `AdminReportsPending` is the page's own skeleton, shown only when a navigation takes longer than <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Write it in the pending file of its part of the site, here a new `custom/admin/reports-pending.tsx`, from `AdminPageHeaderPending` in `admin-page-header.tsx` for the header and the blocks in `pending-blocks.tsx`, so that it mirrors the page's layout. The admin layout skeleton reads it from the route, so it also shows when someone enters `/admin/reports` from outside the admin area.
 

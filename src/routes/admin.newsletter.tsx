@@ -4,6 +4,8 @@ import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router"
 import { SquarePen } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -44,9 +46,12 @@ const AdminNewsletterLayout = (): JSX.Element => {
 
 const NAMESPACES = ["pages.admin.newsletter"] as const
 
+const PERMISSION: Permission = { newsletter: ["read"] }
+
 export const Route = createFileRoute("/admin/newsletter")({
+  beforeLoad: requirePermission(PERMISSION),
   component: AdminNewsletterLayout,
   loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
   pendingComponent: AdminNewsletterPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

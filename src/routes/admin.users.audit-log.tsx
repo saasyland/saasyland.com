@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
+import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -46,7 +48,10 @@ const AuditLogPage = (): JSX.Element => {
 const NAMESPACE = "pages.admin.users"
 const NAMESPACES = [NAMESPACE, "pages.admin.users.audit-log", "countries"] as const
 
+const PERMISSION: Permission = { auditLog: ["read"] }
+
 export const Route = createFileRoute("/admin/users/audit-log")({
+  beforeLoad: requirePermission(PERMISSION),
   component: AuditLogPage,
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
@@ -59,5 +64,5 @@ export const Route = createFileRoute("/admin/users/audit-log")({
   },
   head: pageHead(ROUTES.ADMIN.USERS.AUDIT_LOG),
   pendingComponent: AdminUsersAuditLogPending,
-  staticData: { namespaces: NAMESPACES },
+  staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

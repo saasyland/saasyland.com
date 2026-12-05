@@ -14,7 +14,7 @@ const licensesIn = (groups: readonly LicenseGroup[], { status, tier }: Omit<Lice
   groups.filter((group) => group.status === status && group.tier === tier).reduce((total, group) => total + group.licenses, 0)
 
 export const getLicenseCounts = createServerFn({ method: "GET" })
-  .middleware([authorized({ admin: ["access"] })])
+  .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
     const groups = await db
       .select({ licenses: count(), status: license.status, tier: license.tier })

@@ -7,9 +7,9 @@ metaDescription: "The /admin shell and dashboard: counters, revenue, new users, 
 
 ## Admin shell
 
-`src/routes/admin.tsx` guards every admin page with `requireAdmin` and preloads the shared admin namespaces. The layout renders:
+`src/routes/admin.tsx` guards every admin page with `requireAdmin` and preloads the shared admin namespaces, and each page that needs more requires its own statement with `requirePermission` ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)). The layout renders:
 
-- `AdminSidebar`, built from `ADMIN_NAVIGATION` in `src/data/navigation.ts`, which groups the entries the [features](/docs/conventions/testing#tests-follow-the-features) contribute, each with its icon: Overview (Dashboard), Catalog (Products), Sales (Orders), Content (Courses, Newsletter, Blog) and Administration (User management, Settings). Every entry opens a working screen; a screen with no real source of data has no route, no menu entry and no palette entry (see [Real data only](#real-data-only)). The entry of the page on screen carries `aria-current="page"` and an accent bar. The button beside the breadcrumbs collapses the sidebar to its icons, each named in a tooltip, and on a phone opens it as a sheet.
+- `AdminSidebar`, built from `ADMIN_NAVIGATION` in `src/data/navigation.ts`, which groups the entries the [features](/docs/conventions/testing#tests-follow-the-features) contribute, each with its icon: Overview (Dashboard), Catalog (Products), Sales (Orders), Content (Courses, Newsletter, Blog) and Administration (User management, Settings). It shows only the entries whose page the signed-in role can open, so an editor sees Dashboard, Courses, Newsletter, Blog and Settings. Every entry opens a working screen; a screen with no real source of data has no route, no menu entry and no palette entry (see [Real data only](#real-data-only)). The entry of the page on screen carries `aria-current="page"` and an accent bar. The button beside the breadcrumbs collapses the sidebar to its icons, each named in a tooltip, and on a phone opens it as a sheet.
 - `AdminBreadcrumbs` and the search button of `AdminCommandPalette` in the top bar.
 - `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) at the top of every admin page: the title, a description, the page's actions on the right, an optional back link above the title and optional tabs under it, closed by a rule. `AdminPageHeaderPending` draws the same shape in each page's `pendingComponent`.
 - The user widget in the sidebar footer, with a link to settings and `SignOutButton`.
@@ -31,13 +31,15 @@ metaDescription: "The /admin shell and dashboard: counters, revenue, new users, 
 | Courses | `courses`  | `searchCourses` | `course: read` | Title in any language, or slug                              |
 | Lessons | `courses`  | `searchLessons` | `course: read` | Title in any language, or slug; the detail names the course |
 
+Recent entries, quick actions and pages appear only when the signed-in role can open their page.
+
 Every search is a server function behind `authorized(...)`, and the palette leaves out the searches the role's permissions do not grant, so it never asks for records the account may not read. The arrow keys move through the results, Enter opens one, Escape clears the search and then closes the palette, and a live region tells a screen reader when the palette is searching and how many results it found.
 
 ## Dashboard
 
-`/admin` (`src/routes/admin.index.tsx`) preloads `getUsersQuery` and, through their `prefetch`, the query of every dashboard statistic and panel, and composes the widgets of `src/presentation/components/custom/admin/dashboard` with the panels the features add:
+`/admin` (`src/routes/admin.index.tsx`) preloads `getUsersQuery` and, through their `prefetch`, the query of every dashboard statistic and panel that the signed-in role may read, and composes the widgets of `src/presentation/components/custom/admin/dashboard` with the panels the features add:
 
-- `DashboardActions`: a link for each entry of `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in its order, labelled by the message its `label` names: **Orders** and **Customers**, whose pages belong to the payments feature (see [Orders and customers](/docs/features/orders)).
+- `DashboardActions`: a link for each entry of `ADMIN_DASHBOARD_ACTIONS` in `src/data/navigation.ts`, in its order, labelled by the message its `label` names: **Orders** and **Customers**, whose pages belong to the payments feature (see [Orders and customers](/docs/features/orders)); a link is shown only when the role can open its page.
 - `DashboardStats`: the statistics of `DASHBOARD_STATS`, which `custom/admin/dashboard/stats.tsx` declares in the order of the table below, each with its `icon`, the full key of its `label` in its feature's `dashboard.<feature>.json`, a `prefetch` that the loader runs and a `useValue` hook that reads the number, formatted for the page's locale. A statistic with a `to` links its whole card to the page that lists what it counts.
 - `DashboardPanels`: the panels of `DASHBOARD_PANELS`, which `custom/admin/dashboard/panels-pending.tsx` declares in their order, each with the skeleton from the panel's `-pending.tsx` file, which `AdminDashboardPending` shows for it, and a `prefetch` that the loader runs. `panels.tsx` gives each entry's `key` its panel, and its type requires a panel for every key. The page imports the panels themselves, so their buttons, tabs and tables load with the dashboard's own code, before the page hydrates, and a press on a panel works from the first moment; only the drawing of a chart, `TimeSeriesBars`, loads in a chunk of its own, which the loader preloads (see [Performance](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - A users card: the newest accounts first, <RepositoryFact name="adminPreviewPageSize" /> rows per page, with search and filters that the server applies to every account. Each name links to the user's profile, where the actions are.
@@ -59,7 +61,7 @@ Every search is a server function behind `authorized(...)`, and the palette leav
 | New users                     | `auth`     | `userSignupsQuery` in `src/modules/user/use-cases/get-user-signups.ts`, see [New users](#new-users)                              |
 | Course progress               | `courses`  | `courseProgressQuery` in `src/modules/lesson-progress/use-cases/get-course-progress.ts`, see [Course progress](#course-progress) |
 
-Every query runs a server function behind `authorized(...)` with a permission the features already declare, so a signed-in account without it gets an error, never the numbers.
+Every query runs a server function behind `authorized(...)` with a permission the features already declare, so a signed-in account without it gets an error, never the numbers. Each statistic and panel also names that permission as its `permission`, and the users card needs `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`), so the loader prefetches and the page and its skeleton show only what the role may read: an editor's dashboard has the learners, the videos and the newsletter subscribers, and the course progress.
 
 ### Periods
 
@@ -87,11 +89,11 @@ Each panel keeps its period in component state. `RangePicker` changes it in a tr
 
 ### Licences by tier
 
-`getLicenseCounts` (`admin: ["access"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The panel lists the tiers in a `DataGrid` (`useLicenseCountColumns` in `license-count-columns.tsx`), each under its name from `components.custom.pricing.json`, with the counts aligned to the right. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
+`getLicenseCounts` (`order: ["read"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The panel lists the tiers in a `DataGrid` (`useLicenseCountColumns` in `license-count-columns.tsx`), each under its name from `components.custom.pricing.json`, with the counts aligned to the right. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
 
 ### Newsletter subscribers
 
-`getNewsletterSubscribers` (`admin: ["access"]`) counts the subscribers who confirmed their address and have not unsubscribed. Pending confirmations and unsubscribed addresses are not counted. The tile links to the subscriber list ([Newsletter](/docs/features/newsletter)).
+`getNewsletterSubscribers` (`newsletter: ["read"]`) counts the subscribers who confirmed their address and have not unsubscribed. Pending confirmations and unsubscribed addresses are not counted. The tile links to the subscriber list ([Newsletter](/docs/features/newsletter)).
 
 ### Users card
 

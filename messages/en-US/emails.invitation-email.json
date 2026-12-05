@@ -9,6 +9,7 @@
   "footer": "If you did not expect this invitation, you can ignore this email.",
   "roles": {
     "admin": "an administrator",
+    "editor": "an editor",
     "customer": "a customer"
   }
 }

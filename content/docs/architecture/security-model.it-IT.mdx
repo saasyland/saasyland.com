@@ -12,6 +12,7 @@ metaTitle: "Modello di sicurezza: guard, sessioni e limiti"
 | -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `requireSignedIn`    | Layout `/app`                        | Reindirizza alla pagina di accesso se non c’è una sessione, conservando la pagina come `redirect`      |
 | `requireAdmin`       | Layout `/admin`                      | Richiede anche il permesso `admin: ["access"]`, altrimenti reindirizza a `/app`                        |
+| `requirePermission`  | Ogni pagina di amministrazione       | Reindirizza inoltre a `/admin` senza la dichiarazione propria della pagina                             |
 | `redirectIfSignedIn` | Pagine di accesso e di registrazione | Manda un utente autenticato a `redirect` o alla sua area di lavoro                                     |
 | `redirectIfVerified` | `/auth/verify-email`                 | Invia una sessione con l’indirizzo confermato a `redirect` o, a seconda del ruolo, a `/admin` o `/app` |
 | `redirectAfterAuth`  | `/auth/callback`                     | Manda l’utente a `redirect` o, in base al ruolo, a `/admin` o `/app` dopo l’autenticazione             |

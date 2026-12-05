@@ -1,5 +1,7 @@
 import type { JSX } from "react"
 
+import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
+
 import {
   ADMIN_DASHBOARD_PREVIEW_PAGINATION,
   ADMIN_USER_DETAILS,
@@ -16,9 +18,13 @@ import { Card, CardContent, CardHeader } from "~/src/presentation/components/sha
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
-import { BusinessLogoCardPending, BusinessProfileCardPending } from "~/src/presentation/components/custom/admin/business-profile-pending"
+import {
+  BUSINESS_PROFILE_PERMISSION,
+  BusinessLogoCardPending,
+  BusinessProfileCardPending,
+} from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
-import { DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
+import { DASHBOARD_USERS_PERMISSION, DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { DASHBOARD_STATS, DashboardStatPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
@@ -26,33 +32,52 @@ import { DataGridPending } from "~/src/presentation/components/custom/data-grid-
 import { PreferencesCardPending } from "~/src/presentation/components/custom/preferences-card-pending"
 import { EmailCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
-export const AdminDashboardPending = (): JSX.Element => (
-  <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">
-    <AdminPageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.length} />
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
-      {DASHBOARD_STATS.map((stat) => (
-        <DashboardStatPending key={stat.label} />
-      ))}
-    </div>
-    <DashboardPanelsPending />
+const DashboardUsersPending = (): JSX.Element => (
+  <>
     <GridPanelPending columns={DASHBOARD_USER_PENDING_COLUMNS} isSelectable rows={ADMIN_DASHBOARD_PREVIEW_PAGINATION.pageSize} />
     <div className="flex justify-end">
       <Skeleton className="h-7 w-26 rounded-md" />
     </div>
-  </div>
+  </>
 )
 
-export const AdminSettingsPending = (): JSX.Element => (
-  <div aria-busy="true" className="flex w-full flex-col">
-    <AdminPageHeaderPending tabs={SETTINGS_TABS.length} />
-    <div className="mt-8 grid grid-cols-1 items-start gap-6 text-sm lg:grid-cols-2">
-      <BusinessProfileCardPending />
-      <BusinessLogoCardPending />
-      <PreferencesCardPending />
-      <EmailCardPending />
+export const AdminDashboardPending = (): JSX.Element => {
+  const canOpen = useCanOpen()
+  const permits = usePermits()
+
+  return (
+    <div aria-busy="true" className="flex w-full flex-col space-y-8 pb-8">
+      <AdminPageHeaderPending actions={ADMIN_DASHBOARD_ACTIONS.filter((action) => canOpen(action.to)).length} />
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border ring-1 ring-foreground/10 lg:grid-cols-3">
+        {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
+          <DashboardStatPending key={stat.label} />
+        ))}
+      </div>
+      <DashboardPanelsPending />
+      {permits(DASHBOARD_USERS_PERMISSION) && <DashboardUsersPending />}
     </div>
-  </div>
-)
+  )
+}
+
+export const AdminSettingsPending = (): JSX.Element => {
+  const permits = usePermits()
+
+  return (
+    <div aria-busy="true" className="flex w-full flex-col">
+      <AdminPageHeaderPending tabs={SETTINGS_TABS.length} />
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 text-sm lg:grid-cols-2">
+        {permits(BUSINESS_PROFILE_PERMISSION) && (
+          <>
+            <BusinessProfileCardPending />
+            <BusinessLogoCardPending />
+          </>
+        )}
+        <PreferencesCardPending />
+        <EmailCardPending />
+      </div>
+    </div>
+  )
+}
 
 const UserPending = (): JSX.Element => (
   <div className="flex items-center gap-3">

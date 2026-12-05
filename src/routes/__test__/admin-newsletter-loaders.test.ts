@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
@@ -40,5 +42,11 @@ describe("admin newsletter route loaders", () => {
 
     expectLocalizedAdminPage(router)
     expectPrefetched(router, newsletterSubscribersQuery, { total: 0 })
+  })
+
+  it.each(["/admin/newsletter", "/admin/newsletter/issues", "/admin/newsletter/compose"])("opens %s for an editor", async (path) => {
+    const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
   })
 })

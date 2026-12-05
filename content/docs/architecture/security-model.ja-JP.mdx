@@ -12,6 +12,7 @@ metaTitle: "セキュリティ：ガード、セッション、レート制限"
 | -------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `requireSignedIn`    | `/app` レイアウト                | セッションがなければ、ページを `redirect` として保持したままサインインページにリダイレクト      |
 | `requireAdmin`       | `/admin` レイアウト              | さらに `admin: ["access"]` 権限を要求し、なければ `/app` にリダイレクト                         |
+| `requirePermission`  | 各管理ページ                     | さらに、ページ自身のステートメントがなければ `/admin` にリダイレクト                            |
 | `redirectIfSignedIn` | サインインとサインアップのページ | サインイン済みのユーザーを `redirect`、または自分のワークスペースに送る                         |
 | `redirectIfVerified` | `/auth/verify-email`             | アドレスが確認済みのセッションを `redirect`、またはロールに応じて `/admin` か `/app` へ送ります |
 | `redirectAfterAuth`  | `/auth/callback`                 | 認証後にユーザーを `redirect`、またはロールに応じて `/admin` か `/app` に送る                   |

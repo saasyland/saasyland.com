@@ -16,6 +16,7 @@ import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureSce
 import { pruneProject } from "~/scripts/prune-references"
 import { PACKAGE_FILE } from "~/scripts/prune-scripts"
 
+const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"
 const COURSES_PAGE = "src/routes/_site._marketing.courses.tsx"
 const PAGE = "src/presentation/components/custom/probe.tsx"
@@ -78,6 +79,7 @@ describe("removedNames", () => {
   it("collects, by file, the names the removed features own in files they keep", () => {
     expect(removedNames([FEATURE.NEWSLETTER, FEATURE.TEAM])).toStrictEqual(
       new Map([
+        [ACCESS_FILE, ["APP_STATEMENTS.newsletter"]],
         [ROUTES_FILE, [FEATURES[FEATURE.NEWSLETTER].names, FEATURES[FEATURE.TEAM].names].flatMap((names) => names?.[ROUTES_FILE] ?? [])],
       ]),
     )

@@ -7,9 +7,9 @@ metaDescription: "Le tableau de bord /admin, lu dans D1 : compteurs, revenus, n
 
 ## Structure d’administration [#admin-shell]
 
-`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs. Le layout affiche :
+`src/routes/admin.tsx` protège toutes les pages d’administration avec `requireAdmin` et précharge les espaces de noms communs, et chaque page qui en demande davantage exige sa propre déclaration avec `requirePermission` ([Rôles et permissions](/docs/guides/roles-and-permissions#pages-and-menus)). Le layout affiche :
 
-- `AdminSidebar`, construite à partir de `ADMIN_NAVIGATION` dans `src/data/navigation.ts`, qui regroupe les entrées apportées par les [fonctionnalités](/docs/conventions/testing#tests-follow-the-features), chacune avec son icône : Vue d’ensemble (Tableau de bord), Catalogue (Produits), Ventes (Commandes), Contenu (Cours, Newsletter, Blog) et Administration (Gestion des utilisateurs, Paramètres). Chaque entrée ouvre un écran qui fonctionne ; un écran sans vraie source de données n’a ni route, ni entrée de menu, ni entrée dans la palette (voir [Données réelles uniquement](#real-data-only)). L’entrée de la page affichée porte `aria-current="page"` et une barre d’accent. Le bouton à côté du fil d’Ariane replie la barre latérale sur ses icônes, chacune nommée dans une infobulle, et l’ouvre en panneau sur un téléphone.
+- `AdminSidebar`, construite à partir de `ADMIN_NAVIGATION` dans `src/data/navigation.ts`, qui regroupe les entrées apportées par les [fonctionnalités](/docs/conventions/testing#tests-follow-the-features), chacune avec son icône : Vue d’ensemble (Tableau de bord), Catalogue (Produits), Ventes (Commandes), Contenu (Cours, Newsletter, Blog) et Administration (Gestion des utilisateurs, Paramètres). Elle n’affiche que les entrées dont le rôle connecté peut ouvrir la page : un éditeur voit donc Tableau de bord, Cours, Newsletter, Blog et Paramètres. Chaque entrée ouvre un écran qui fonctionne ; un écran sans vraie source de données n’a ni route, ni entrée de menu, ni entrée dans la palette (voir [Données réelles uniquement](#real-data-only)). L’entrée de la page affichée porte `aria-current="page"` et une barre d’accent. Le bouton à côté du fil d’Ariane replie la barre latérale sur ses icônes, chacune nommée dans une infobulle, et l’ouvre en panneau sur un téléphone.
 - `AdminBreadcrumbs` et le bouton de recherche de `AdminCommandPalette` dans la barre du haut.
 - `AdminPageHeader` (`custom/admin/admin-page-header.tsx`) en haut de chaque page d’administration : le titre, une description, les actions de la page à droite, un lien de retour facultatif au-dessus du titre et des onglets facultatifs en dessous, fermé par un filet. `AdminPageHeaderPending` dessine la même forme dans le `pendingComponent` de chaque page.
 - Le widget utilisateur en bas de la barre latérale, avec un lien vers les paramètres et `SignOutButton`.
@@ -31,13 +31,15 @@ metaDescription: "Le tableau de bord /admin, lu dans D1 : compteurs, revenus, n
 | Cours        | `courses`      | `searchCourses`  | `course: read` | Titre dans n’importe quelle langue, ou slug                                |
 | Leçons       | `courses`      | `searchLessons`  | `course: read` | Titre dans n’importe quelle langue, ou slug ; le détail nomme le cours     |
 
+Les entrées récentes, les actions rapides et les pages n’apparaissent que si le rôle connecté peut ouvrir leur page.
+
 Chaque recherche est une fonction serveur derrière `authorized(...)`, et la palette laisse de côté les recherches que les permissions du rôle n’accordent pas, si bien qu’elle ne demande jamais de fiches que le compte ne peut pas lire. Les flèches parcourent les résultats, Entrée en ouvre un, Échap vide la recherche puis ferme la palette, et une région live indique à un lecteur d’écran quand la palette cherche et combien de résultats elle a trouvés.
 
 ## Tableau de bord [#dashboard]
 
-`/admin` (`src/routes/admin.index.tsx`) précharge `getUsersQuery` et, par leur `prefetch`, la requête de chaque statistique et de chaque panneau du tableau de bord, et compose les widgets de `src/presentation/components/custom/admin/dashboard` avec les panneaux qu’ajoutent les fonctionnalités :
+`/admin` (`src/routes/admin.index.tsx`) précharge `getUsersQuery` et, par leur `prefetch`, la requête de chaque statistique et de chaque panneau du tableau de bord que le rôle connecté peut lire, et compose les widgets de `src/presentation/components/custom/admin/dashboard` avec les panneaux qu’ajoutent les fonctionnalités :
 
-- `DashboardActions` : un lien pour chaque entrée de `ADMIN_DASHBOARD_ACTIONS` dans `src/data/navigation.ts`, dans l’ordre de la liste, avec le libellé du message que nomme son `label` : **Commandes** et **Clients**, dont les pages appartiennent à la fonctionnalité des paiements (voir [Commandes et clients](/docs/features/orders)).
+- `DashboardActions` : un lien pour chaque entrée de `ADMIN_DASHBOARD_ACTIONS` dans `src/data/navigation.ts`, dans l’ordre de la liste, avec le libellé du message que nomme son `label` : **Commandes** et **Clients**, dont les pages appartiennent à la fonctionnalité des paiements (voir [Commandes et clients](/docs/features/orders)) ; un lien n’apparaît que si le rôle peut ouvrir sa page.
 - `DashboardStats` : les statistiques de `DASHBOARD_STATS`, que `custom/admin/dashboard/stats.tsx` déclare dans l’ordre du tableau ci-dessous, chacune avec son `icon`, la clé complète de son `label` dans le `dashboard.<feature>.json` de sa fonctionnalité, un `prefetch` qu’exécute le loader et un hook `useValue` qui lit le nombre, mis en forme pour la langue de la page. Une statistique dotée d’un `to` relie toute sa carte à la page qui liste ce qu’elle compte.
 - `DashboardPanels` : les panneaux de `DASHBOARD_PANELS`, que `custom/admin/dashboard/panels-pending.tsx` déclare dans leur ordre, chacun avec le squelette du fichier `-pending.tsx` du panneau, qu’affiche `AdminDashboardPending` pour lui, et un `prefetch` que le loader exécute. `panels.tsx` associe à la `key` de chaque entrée son panneau, et son type exige un panneau pour chaque clé. La page importe les panneaux eux-mêmes, si bien que leurs boutons, leurs onglets et leurs tableaux se chargent avec le code du tableau de bord, avant que la page ne s’hydrate, et qu’un clic sur un panneau agit dès le premier instant ; seul le dessin d’un graphique, `TimeSeriesBars`, se charge dans un chunk à part, que le loader précharge (voir [Performances](/docs/conventions/performance#a-section-with-controls-loads-with-its-page)).
 - Une carte des utilisateurs : les comptes les plus récents d’abord, <RepositoryFact name="adminPreviewPageSize" /> lignes par page, avec une recherche et des filtres que le serveur applique à tous les comptes. Chaque nom renvoie vers le profil de l’utilisateur, où se trouvent les actions.
@@ -59,7 +61,7 @@ Chaque recherche est une fonction serveur derrière `authorized(...)`, et la pal
 | Nouveaux utilisateurs         | `auth`         | `userSignupsQuery` dans `src/modules/user/use-cases/get-user-signups.ts`, voir [Nouveaux utilisateurs](#new-users)                        |
 | Progression des cours         | `courses`      | `courseProgressQuery` dans `src/modules/lesson-progress/use-cases/get-course-progress.ts`, voir [Progression des cours](#course-progress) |
 
-Chaque requête exécute une fonction serveur protégée par `authorized(...)` avec une permission que les fonctionnalités déclarent déjà, si bien qu’un compte connecté qui ne la détient pas reçoit une erreur, jamais les chiffres.
+Chaque requête exécute une fonction serveur protégée par `authorized(...)` avec une permission que les fonctionnalités déclarent déjà, si bien qu’un compte connecté qui ne la détient pas reçoit une erreur, jamais les chiffres. Chaque statistique et chaque panneau indiquent aussi cette permission dans leur `permission`, et la carte des utilisateurs exige `user: ["list"]` (`DASHBOARD_USERS_PERMISSION`) : le loader ne précharge donc que ce que le rôle peut lire, et la page comme son squelette n’affichent que cela. Le tableau de bord d’un éditeur montre les apprenants, les vidéos et les abonnés à la newsletter, ainsi que la progression des cours.
 
 ### Périodes [#periods]
 
@@ -87,11 +89,11 @@ Chaque panneau garde sa période dans l’état du composant. `RangePicker` la c
 
 ### Licences par forfait [#licences-by-tier]
 
-`getLicenseCounts` (`admin: ["access"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. Le panneau liste les forfaits dans un `DataGrid` (`useLicenseCountColumns` dans `license-count-columns.tsx`), chacun sous son nom tiré de `components.custom.pricing.json`, avec les nombres alignés à droite. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
+`getLicenseCounts` (`order: ["read"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. Le panneau liste les forfaits dans un `DataGrid` (`useLicenseCountColumns` dans `license-count-columns.tsx`), chacun sous son nom tiré de `components.custom.pricing.json`, avec les nombres alignés à droite. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
 
 ### Abonnés à la newsletter [#newsletter-subscribers]
 
-`getNewsletterSubscribers` (`admin: ["access"]`) compte les abonnés qui ont confirmé leur adresse et ne se sont pas désabonnés. Les confirmations en attente et les adresses désabonnées ne sont pas comptées. La tuile renvoie vers la liste des abonnés ([Newsletter](/docs/features/newsletter)).
+`getNewsletterSubscribers` (`newsletter: ["read"]`) compte les abonnés qui ont confirmé leur adresse et ne se sont pas désabonnés. Les confirmations en attente et les adresses désabonnées ne sont pas comptées. La tuile renvoie vers la liste des abonnés ([Newsletter](/docs/features/newsletter)).
 
 ### Carte des utilisateurs [#users-card]
 

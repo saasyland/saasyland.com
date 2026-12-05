@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
@@ -11,6 +13,8 @@ import { getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
 import { EMPTY_PAGE, expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+
+import { ROUTES } from "~/src/routes"
 
 const ORDER = orderRow({ description: "Agency", id: "ord_loader" })
 
@@ -63,4 +67,17 @@ describe("admin order route loaders", () => {
 
     expect(queryClient.getQueryData(userOrdersQuery({ userId: "ord-buyer" }).queryKey)).toStrictEqual({ orders: [], revenue: [] })
   })
+
+  it.each([ROUTES.ADMIN.ORDERS, `${ROUTES.ADMIN.ORDERS}/ord_missing`, ROUTES.ADMIN.USERS.CUSTOMERS])(
+    "stops an editor at %s before the page or its data loads",
+    async (path) => {
+      vi.spyOn(getOrdersQuery, "queryFn")
+      vi.spyOn(getCustomersQuery, "queryFn")
+      const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+
+      expect(router.state.matches).toStrictEqual([])
+      expect(getOrdersQuery.queryFn).not.toHaveBeenCalled()
+      expect(getCustomersQuery.queryFn).not.toHaveBeenCalled()
+    },
+  )
 })

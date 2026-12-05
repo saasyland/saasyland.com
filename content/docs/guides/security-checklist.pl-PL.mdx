@@ -7,7 +7,7 @@ Przejdź przez tę listę przy każdej zmianie, która dodaje stronę, operację
 
 ## Dostęp
 
-- [ ] Prywatne strony znajdują się pod chronionym layoutem: `requireAdmin` (`/admin`) lub `requireSignedIn` (`/app`) w `beforeLoad`.
+- [ ] Prywatne strony znajdują się pod chronionym layoutem: `requireAdmin` (`/admin`) lub `requireSignedIn` (`/app`) w `beforeLoad`, a strona panelu, która wymaga własnego uprawnienia, wywołuje z nim `requirePermission`.
 - [ ] Każda chroniona funkcja serwerowa ma `authorized(permission)` lub `authorized()`. Guard trasy nie chroni wywołania RPC.
 - [ ] Operacje na własnych danych wywołującego pobierają użytkownika z `context.auth.user.id`, nigdy z danych wejściowych.
 - [ ] Nowe uprawnienia są w `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) i przypisane tylko rolom, które ich potrzebują.

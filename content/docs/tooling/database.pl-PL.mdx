@@ -27,7 +27,7 @@ Każde środowisko Wranglera ma własną bazę D1, a żaden skrypt ani serwer ni
 
 1. Zmień `src/modules/<table>/<table>.schema.ts`.
 2. Uruchom `bun run db:generate` i przejrzyj wygenerowany SQL.
-3. Zastosuj migrację lokalnie poleceniem `bun run db:migrate:local` i uruchom testy; Vitest stosuje każdą migrację do swojej bazy w pamięci.
+3. Zastosuj migrację lokalnie: uruchom ponownie `bun run dev`, które przy starcie stosuje jeszcze niezastosowane migracje, albo wykonaj `bun run db:migrate:local`. Uruchom testy; Vitest stosuje każdą migrację do swojej bazy w pamięci.
 4. Wdróż: skrypty wdrożeniowe i CI stosują ją w bazie preview albo produkcyjnej, zanim nowy Worker zacznie działać.
 
 ```sh
@@ -36,30 +36,30 @@ bun run db:migrate:local
 bun run db:migrate:test
 ```
 
-Instalacja zależności i budowanie nigdy nie migrują bazy danych.
+`bun run dev` i `bun run db:seed:local` przed startem stosują jeszcze niezastosowane migracje do lokalnej bazy `development`. Instalacja zależności i budowanie nigdy nie migrują bazy danych.
 
 SQLite nie pilnuje długości podanej w typie kolumny, takim jak `text(<length>)`, a drizzle-kit zmienia ją, przebudowując tabelę: tworzy nową tabelę, kopiuje do niej każdy wiersz i usuwa starą. Dlatego obowiązują limity sprawdzane przez formularze i funkcje serwerowe, a kolumna zachowuje długość, z którą ją utworzono. `user.email` i `newsletter_subscriber.email` zostają przy `text(<RepositoryFact name="declaredEmailColumnLength" />)`, a `user.name` przy `text(<RepositoryFact name="declaredNameColumnLength" />)` za sprawą `DECLARED_COLUMN_LENGTH` w `auth.constraints.ts`, choć adres może mieć <RepositoryFact name="emailMaxLength" /> znaków (`EMAIL_MAX_LENGTH`, limit ścieżki z RFC 5321), a imię i nazwisko <RepositoryFact name="nameMaxLength" /> (`NAME_MAX_LENGTH`). Tabela utworzona później, taka jak `withdrawal`, od początku deklaruje `EMAIL_MAX_LENGTH` i `NAME_MAX_LENGTH`, więc niczego nie trzeba przebudowywać. Wygenerowana migracja, która zawiera ``CREATE TABLE `__new_``, przebudowuje tabelę; przejrzyj ją przed commitem.
 
 ## Polecenia
 
-| Polecenie                                                           | Baza danych                       | Działanie                                                                                                                    |
-| ------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `bun run db:generate`                                               | brak                              | Nowa migracja na podstawie różnic w schemacie (drizzle-kit)                                                                  |
-| `bun run db:migrate:local`                                          | Lokalna `development`             | Stosuje migracje                                                                                                             |
-| `bun run db:migrations:local`                                       | Lokalna `development`             | Wyświetla jeszcze niezastosowane migracje; niczego nie zmienia                                                               |
-| `bun run db:reset:local`                                            | Lokalna `development`             | Usuwa `.wrangler/state/v3/d1`, a następnie stosuje każdą migrację: pusta baza danych                                         |
-| `bun run db:seed:local`                                             | Lokalna `development`             | Lokalny administrator, program kursów, licencje i zamówienie; zobacz [Lokalne dane początkowe](#the-local-seed)              |
-| `bun run db:studio:local`                                           | Lokalna `development`             | Drizzle Studio na lokalnym pliku SQLite                                                                                      |
-| `bun run admin:grant:local`                                         | Lokalna `development`             | Nadaje zweryfikowanemu kontu rolę administratora; zobacz [Pierwszy administrator](#the-first-admin)                          |
-| `bun run db:migrate:test`                                           | Lokalna `test` w `.wrangler/test` | Stosuje migracje                                                                                                             |
-| `bun run db:seed:test`                                              | Lokalna `test`                    | Konta testowe, licencje, zamówienia, subskrybenci newslettera, film, kurs z rozdziałami i lekcjami oraz paczka szablonów CLI |
-| `bun run db:reset:test`                                             | Lokalna `test`                    | Usuwa `.wrangler/test`, a następnie uruchamia `db:migrate:test` i `db:seed:test`                                             |
-| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Zdalna                            | Stosuje migracje                                                                                                             |
-| `bun run db:migrations:preview`, `bun run db:migrations:production` | Zdalna                            | Wyświetla jeszcze niezastosowane migracje; niczego nie zmienia                                                               |
-| `bun run db:studio:preview`, `bun run db:studio:production`         | Zdalna                            | Drizzle Studio przez API HTTP D1                                                                                             |
-| `bun run db:introspect:preview`, `bun run db:introspect:production` | Zdalna                            | Introspekcja drizzle-kit przez API HTTP D1                                                                                   |
-| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Zdalna                            | Nadaje zweryfikowanemu kontu rolę administratora; zobacz [Pierwszy administrator](#the-first-admin)                          |
-| `bun run courses:sync:preview`                                      | Zdalna `preview`                  | Kopiuje opublikowane kursy produkcji; zobacz [Kopiowanie kursów na preview](#copying-the-courses-to-preview)                 |
+| Polecenie                                                           | Baza danych                       | Działanie                                                                                                                                                         |
+| ------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run db:generate`                                               | brak                              | Nowa migracja na podstawie różnic w schemacie (drizzle-kit)                                                                                                       |
+| `bun run db:migrate:local`                                          | Lokalna `development`             | Stosuje jeszcze niezastosowane migracje bez pytania o potwierdzenie; `dev` i `db:seed:local` uruchamiają je najpierw                                              |
+| `bun run db:migrations:local`                                       | Lokalna `development`             | Wyświetla jeszcze niezastosowane migracje; niczego nie zmienia                                                                                                    |
+| `bun run db:reset:local`                                            | Lokalna `development`             | Usuwa `.wrangler/state/v3/d1`, a następnie stosuje każdą migrację: pusta baza danych                                                                              |
+| `bun run db:seed:local`                                             | Lokalna `development`             | Uruchamia `db:migrate:local`, a potem zapisuje lokalnego administratora, program kursów, licencje i zamówienie; zobacz [Lokalne dane początkowe](#the-local-seed) |
+| `bun run db:studio:local`                                           | Lokalna `development`             | Drizzle Studio na lokalnym pliku SQLite                                                                                                                           |
+| `bun run admin:grant:local`                                         | Lokalna `development`             | Nadaje zweryfikowanemu kontu rolę administratora; zobacz [Pierwszy administrator](#the-first-admin)                                                               |
+| `bun run db:migrate:test`                                           | Lokalna `test` w `.wrangler/test` | Stosuje migracje                                                                                                                                                  |
+| `bun run db:seed:test`                                              | Lokalna `test`                    | Konta testowe, licencje, zamówienia, subskrybenci newslettera, film, kurs z rozdziałami i lekcjami oraz paczka szablonów CLI                                      |
+| `bun run db:reset:test`                                             | Lokalna `test`                    | Usuwa `.wrangler/test`, a następnie uruchamia `db:migrate:test` i `db:seed:test`                                                                                  |
+| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Zdalna                            | Stosuje migracje                                                                                                                                                  |
+| `bun run db:migrations:preview`, `bun run db:migrations:production` | Zdalna                            | Wyświetla jeszcze niezastosowane migracje; niczego nie zmienia                                                                                                    |
+| `bun run db:studio:preview`, `bun run db:studio:production`         | Zdalna                            | Drizzle Studio przez API HTTP D1                                                                                                                                  |
+| `bun run db:introspect:preview`, `bun run db:introspect:production` | Zdalna                            | Introspekcja drizzle-kit przez API HTTP D1                                                                                                                        |
+| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Zdalna                            | Nadaje zweryfikowanemu kontu rolę administratora; zobacz [Pierwszy administrator](#the-first-admin)                                                               |
+| `bun run courses:sync:preview`                                      | Zdalna `preview`                  | Kopiuje opublikowane kursy produkcji; zobacz [Kopiowanie kursów na preview](#copying-the-courses-to-preview)                                                      |
 
 `deploy:preview`, `deploy:production` i wdrożenie w CI uruchamiają `db:migrate:preview` lub `db:migrate:production` przed `wrangler deploy`. Żadne wdrożenie nie wypełnia danymi początkowymi zdalnej bazy danych.
 
@@ -72,12 +72,11 @@ SQLite nie pilnuje długości podanej w typie kolumny, takim jak `text(<length>)
 ## Lokalne dane początkowe [#the-local-seed]
 
 ```sh
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Zatrzymaj serwer deweloperski przed `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) uruchamia lokalne bindingi środowiska `development` przez `getPlatformProxy` z Wranglera, zapisuje poniższe dane i można go uruchomić ponownie w dowolnym momencie; zmienia tylko to, co się różni:
+Oba polecenia najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy danych. Aby zacząć od pustej bazy, przed wczytaniem danych początkowych uruchom `bun run db:reset:local`; przed `db:reset:local` zatrzymaj serwer deweloperski. `db:seed:local` (`scripts/seed-local.ts`) uruchamia lokalne bindingi środowiska `development` przez `getPlatformProxy` z Wranglera, zapisuje poniższe dane i można go uruchomić ponownie w dowolnym momencie; zmienia tylko to, co się różni:
 
 - Administratora, <RepositoryFact name="localAdminEmail" />, ze zweryfikowanym adresem e-mail. Jego hasło to `LOCAL_ADMIN_PASSWORD` z `.env.development` albo <RepositoryFact name="localAdminPassword" />, gdy nie jest ustawione, i musi spełniać reguły rejestracji. Każde uruchomienie ustawia hasło ponownie. Użyj hasła, które istnieje tylko na Twoim komputerze, nigdy produkcyjnego: dane początkowe trafiają wyłącznie do lokalnej bazy danych.
 - Program kursów z `content/courses/saasy-land-courses.json`, zaimportowany przez `planCourseImport` i `applyCourseImport` z `src/modules/course/course.transfer.ts`, ten sam kod co **Importuj** w panelu administracyjnym. Jego lekcje nie mają jeszcze filmów, więc są oznaczone jako [w trakcie nagrywania](/docs/features/courses#being-recorded).

@@ -9,7 +9,7 @@ metaTitle: "Lokales Debugging: Fehler, Daten und Tests"
 | Umgebung          | Befehle                                     | Daten                                                                    | Provider                       |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------ |
 | Isolierte Preview | `db:reset:test`, `build:test`, `start:test` | Lokales D1, KV und R2 in `.wrangler/test`, vorbefüllte Konten            | Abgefangen; keine Konten nötig |
-| Entwicklung       | `db:reset:local`, `db:seed:local`, `dev`    | Lokales D1, KV und R2 in `.wrangler/state`, vorbefüllter Admin und Kurse | Echt, aus `.env.development`   |
+| Entwicklung       | `db:seed:local`, `dev`                      | Lokales D1, KV und R2 in `.wrangler/state`, vorbefüllter Admin und Kurse | Echt, aus `.env.development`   |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ Die isolierte Preview liefert einen Build unter <RepositoryFact name="localServe
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Der Entwicklungsserver läuft unter `http://localhost:3000` mit Hot Reload. Seine Bindings `DB`, `CACHE`, `MEDIA` und `BUNDLES` sind lokal, sodass nichts, was du tust, die Daten von Preview oder Produktion erreicht. Mit dem vorbefüllten Admin aus [Der lokale Seed](/docs/tooling/database#the-local-seed) anmelden. `POLAR_SERVER=sandbox` verwenden.
+`db:seed:local` und `dev` wenden beide zuerst noch nicht angewendete Migrationen auf die lokale Datenbank an. Der Entwicklungsserver läuft unter `http://localhost:3000` mit Hot Reload. Seine Bindings `DB`, `CACHE`, `MEDIA` und `BUNDLES` sind lokal, sodass nichts, was du tust, die Daten von Preview oder Produktion erreicht. Mit dem vorbefüllten Admin aus [Der lokale Seed](/docs/tooling/database#the-local-seed) anmelden. `POLAR_SERVER=sandbox` verwenden.
 
 ## Serverfehler lesen
 

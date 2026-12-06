@@ -15,18 +15,18 @@ bun run db:generate
 ```
 
 3. Przejrzyj wygenerowany plik i dodaj go do commita razem ze zmianą schematu.
-4. Zastosuj go w bazie, z którą pracujesz. `deploy:preview`, `deploy:production` i CI stosują go w bazie preview lub produkcyjnej przed wdrożeniem.
+4. Zastosuj go w bazie, z którą pracujesz. `bun run dev` stosuje go w lokalnej bazie deweloperskiej przy starcie; `deploy:preview`, `deploy:production` i CI stosują go w bazie preview lub produkcyjnej przed wdrożeniem.
 
 ## Polecenia
 
-| Polecenie                       | Baza danych                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `bun run db:migrate:local`      | Lokalna baza deweloperska w `.wrangler/state`, używana przez `bun run dev`                             |
-| `bun run db:reset:local`        | Usuwa lokalną bazę deweloperską, a potem ponownie ją migruje                                           |
-| `bun run db:migrate:test`       | Lokalna baza testowa w `.wrangler/test`, używana przez Playwrighta i odizolowany podgląd               |
-| `bun run db:reset:test`         | Usuwa `.wrangler/test`, a potem od nowa migruje lokalną bazę testową i wypełnia ją danymi początkowymi |
-| `bun run db:migrate:preview`    | Zdalna baza podglądu                                                                                   |
-| `bun run db:migrate:production` | Zdalna baza produkcyjna                                                                                |
+| Polecenie                       | Baza danych                                                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `bun run db:migrate:local`      | Lokalna baza deweloperska w `.wrangler/state`; `bun run dev` i `bun run db:seed:local` uruchamiają je najpierw |
+| `bun run db:reset:local`        | Usuwa lokalną bazę deweloperską, a potem ponownie ją migruje                                                   |
+| `bun run db:migrate:test`       | Lokalna baza testowa w `.wrangler/test`, używana przez Playwrighta i odizolowany podgląd                       |
+| `bun run db:reset:test`         | Usuwa `.wrangler/test`, a potem od nowa migruje lokalną bazę testową i wypełnia ją danymi początkowymi         |
+| `bun run db:migrate:preview`    | Zdalna baza podglądu                                                                                           |
+| `bun run db:migrate:production` | Zdalna baza produkcyjna                                                                                        |
 
 `bun run db:migrations:local`, `db:migrations:preview` i `db:migrations:production` wyświetlają migracje, których baza danych jeszcze nie zastosowała. `bun run db:studio:local` otwiera Drizzle Studio na pliku lokalnej bazy danych. `db:studio:preview` i `db:studio:production` otwierają je na zdalnej bazie danych, a skrypty `db:introspect:*` wykonują jej introspekcję, w obu przypadkach przez API HTTP D1 z `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` i `CLOUDFLARE_ACCESS_TOKEN` z odpowiedniego pliku środowiskowego. Zobacz [Baza danych](/docs/tooling/database).
 

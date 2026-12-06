@@ -6,7 +6,7 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 ## Baza danych
 
-**`no such table` w `bun run dev`.** Na lokalnej bazie deweloperskiej nie uruchomiono migracji. Uruchom `bun run db:migrate:local` albo `bun run db:reset:local` i `bun run db:seed:local`, aby dostać nową bazę wypełnioną danymi początkowymi.
+**`no such table` w `bun run dev`.** Migracja pojawiła się, gdy serwer deweloperski już działał: z `bun run db:generate` albo z pobranych zmian. `bun run dev` stosuje jeszcze niezastosowane migracje do lokalnej bazy danych tylko przy starcie: uruchom go ponownie albo wykonaj `bun run db:migrate:local`.
 
 **`no such table` w testach Playwright.** Testy przeglądarkowe używają własnej lokalnej bazy danych. Uruchom `bun run db:reset:test` albo pozwól Playwrightowi samemu uruchomić aplikację – wtedy wykona to polecenie.
 

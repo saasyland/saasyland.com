@@ -9,7 +9,7 @@ metaTitle: "ローカルでのデバッグ：エラー、データ、テスト"
 | 環境           | コマンド                                    | データ                                                                    | プロバイダー                                  |
 | -------------- | ------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------- |
 | 分離プレビュー | `db:reset:test`、`build:test`、`start:test` | `.wrangler/test` にあるローカルの D1、KV、R2、シード済みのアカウント      | インターセプトされるため、アカウントは不要    |
-| 開発           | `db:reset:local`、`db:seed:local`、`dev`    | `.wrangler/state` にあるローカルの D1、KV、R2、シード済みの管理者とコース | 実際のプロバイダー（`.env.development` から） |
+| 開発           | `db:seed:local`、`dev`                      | `.wrangler/state` にあるローカルの D1、KV、R2、シード済みの管理者とコース | 実際のプロバイダー（`.env.development` から） |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ bun run start:test
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-開発サーバーは `http://localhost:3000` でホットリロード付きで動作します。その `DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングはローカルのものであるため、何をしてもプレビューや本番のデータには届きません。[ローカルのシード](/docs/tooling/database#the-local-seed)にあるシード済みの管理者でサインインします。`POLAR_SERVER=sandbox` を使ってください。
+`db:seed:local` と `dev` は、どちらも先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。開発サーバーは `http://localhost:3000` でホットリロード付きで動作します。その `DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングはローカルのものであるため、何をしてもプレビューや本番のデータには届きません。[ローカルのシード](/docs/tooling/database#the-local-seed)にあるシード済みの管理者でサインインします。`POLAR_SERVER=sandbox` を使ってください。
 
 ## サーバーエラーを読む
 

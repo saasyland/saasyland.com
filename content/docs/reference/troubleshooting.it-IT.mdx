@@ -7,7 +7,7 @@ metaTitle: "Risoluzione dei problemi e degli errori comuni"
 
 ## Database
 
-**`no such table` in `bun run dev`.** Il database di sviluppo locale non è stato migrato. Esegui `bun run db:migrate:local`, oppure `bun run db:reset:local` e `bun run db:seed:local` per averne uno nuovo e popolato.
+**`no such table` in `bun run dev`.** È arrivata una migrazione mentre il server di sviluppo era in esecuzione, da `bun run db:generate` o da un pull. `bun run dev` applica le migrazioni in sospeso al database locale solo all’avvio: riavvialo, oppure esegui `bun run db:migrate:local`.
 
 **`no such table` in Playwright.** I test browser usano un proprio database locale. Esegui `bun run db:reset:test`, oppure lascia che sia Playwright ad avviare l’app, perché esegue questo comando.
 

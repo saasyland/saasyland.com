@@ -9,7 +9,7 @@ metaTitle: "Depuración local: errores, datos y pruebas"
 | Entorno              | Comandos                                    | Datos                                                                      | Proveedores                           |
 | -------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
 | Vista previa aislada | `db:reset:test`, `build:test`, `start:test` | D1, KV y R2 locales en `.wrangler/test`, cuentas sembradas                 | Interceptados; no hacen falta cuentas |
-| Desarrollo           | `db:reset:local`, `db:seed:local`, `dev`    | D1, KV y R2 locales en `.wrangler/state`, administrador y cursos sembrados | Reales, desde `.env.development`      |
+| Desarrollo           | `db:seed:local`, `dev`                      | D1, KV y R2 locales en `.wrangler/state`, administrador y cursos sembrados | Reales, desde `.env.development`      |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ La vista previa aislada sirve una compilación en <RepositoryFact name="localSer
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-El servidor de desarrollo funciona en `http://localhost:3000` con recarga en caliente. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, así que nada de lo que hagas llega a los datos de la vista previa ni de producción. Inicia sesión como el administrador sembrado de [El seed local](/docs/tooling/database#the-local-seed). Usa `POLAR_SERVER=sandbox`.
+`db:seed:local` y `dev` aplican primero las migraciones pendientes a la base de datos local. El servidor de desarrollo funciona en `http://localhost:3000` con recarga en caliente. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, así que nada de lo que hagas llega a los datos de la vista previa ni de producción. Inicia sesión como el administrador sembrado de [El seed local](/docs/tooling/database#the-local-seed). Usa `POLAR_SERVER=sandbox`.
 
 ## Lee los errores del servidor
 

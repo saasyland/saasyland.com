@@ -7,7 +7,7 @@ metaDescription: "開発、テスト、デプロイの際によく起きるエ�
 
 ## データベース
 
-**`bun run dev` で `no such table` が発生する。** ローカルの開発用データベースがマイグレーションされていません。`bun run db:migrate:local` を実行するか、新しくシード済みのデータベースにするには `bun run db:reset:local` と `bun run db:seed:local` を実行してください。
+**`bun run dev` で `no such table` が発生する。** 開発サーバーの実行中に、`bun run db:generate` や pull でマイグレーションが追加されました。`bun run dev` がまだ適用されていないマイグレーションをローカルのデータベースに適用するのは起動時だけです。再起動するか、`bun run db:migrate:local` を実行してください。
 
 **Playwright で `no such table` が発生する。** ブラウザテストは専用のローカルデータベースを使います。`bun run db:reset:test` を実行するか、Playwright にアプリを起動させてください。後者の場合はこのコマンドが自動で実行されます。
 

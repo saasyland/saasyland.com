@@ -27,7 +27,7 @@ Each Wrangler environment has its own D1 database, and no script or server reach
 
 1. Change `src/modules/<table>/<table>.schema.ts`.
 2. Run `bun run db:generate` and review the generated SQL.
-3. Apply it locally with `bun run db:migrate:local` and run the tests; Vitest applies every migration to its in-memory database.
+3. Apply it locally: restart `bun run dev`, which applies pending migrations when it starts, or run `bun run db:migrate:local`. Run the tests; Vitest applies every migration to its in-memory database.
 4. Deploy: the deploy scripts and CI apply it to the preview or production database before the new Worker goes live.
 
 ```sh
@@ -36,7 +36,7 @@ bun run db:migrate:local
 bun run db:migrate:test
 ```
 
-Installing dependencies and building never migrate a database.
+`bun run dev` and `bun run db:seed:local` apply pending migrations to the local `development` database before they start. Installing dependencies and building never migrate a database.
 
 SQLite does not enforce the length in a column type such as `text(<length>)`, and drizzle-kit changes one by rebuilding the table: a new table, every row copied into it, the old one dropped. So the limits are the ones the forms and the server functions validate, and a column keeps the length it was created with. `user.email` and `newsletter_subscriber.email` stay `text(<RepositoryFact name="declaredEmailColumnLength" />)` and `user.name` `text(<RepositoryFact name="declaredNameColumnLength" />)` through `DECLARED_COLUMN_LENGTH` in `auth.constraints.ts`, while an address may have <RepositoryFact name="emailMaxLength" /> characters (`EMAIL_MAX_LENGTH`, the path limit of RFC 5321) and a name <RepositoryFact name="nameMaxLength" /> (`NAME_MAX_LENGTH`). A table created later, such as `withdrawal`, declares `EMAIL_MAX_LENGTH` and `NAME_MAX_LENGTH` from the start, so nothing has to be rebuilt. A generated migration that contains ``CREATE TABLE `__new_`` rebuilds a table; review it before you commit it.
 
@@ -45,10 +45,10 @@ SQLite does not enforce the length in a column type such as `text(<length>)`, an
 | Command                                                             | Database                         | Does                                                                                                                               |
 | ------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run db:generate`                                               | none                             | A new migration from the schema diff (drizzle-kit)                                                                                 |
-| `bun run db:migrate:local`                                          | Local `development`              | Applies the migrations                                                                                                             |
+| `bun run db:migrate:local`                                          | Local `development`              | Applies the pending migrations without a prompt; `dev` and `db:seed:local` run it first                                            |
 | `bun run db:migrations:local`                                       | Local `development`              | Lists the migrations not applied yet; changes nothing                                                                              |
 | `bun run db:reset:local`                                            | Local `development`              | Deletes `.wrangler/state/v3/d1`, then applies every migration: an empty database                                                   |
-| `bun run db:seed:local`                                             | Local `development`              | The local admin, the curriculum, licences and an order; see [The local seed](#the-local-seed)                                      |
+| `bun run db:seed:local`                                             | Local `development`              | Runs `db:migrate:local`, then writes the local admin, the curriculum, licences and an order; see [The local seed](#the-local-seed) |
 | `bun run db:studio:local`                                           | Local `development`              | Drizzle Studio on the local SQLite file                                                                                            |
 | `bun run admin:grant:local`                                         | Local `development`              | Makes a verified account an admin; see [The first admin](#the-first-admin)                                                         |
 | `bun run db:migrate:test`                                           | Local `test` in `.wrangler/test` | Applies the migrations                                                                                                             |
@@ -72,12 +72,11 @@ SQLite does not enforce the length in a column type such as `text(<length>)`, an
 ## The local seed
 
 ```sh
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Stop the dev server before `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) starts the local bindings of the `development` environment with Wrangler's `getPlatformProxy`, writes the following and can run again at any time; it changes only what differs:
+Both commands apply pending migrations to the local database first. For an empty database, run `bun run db:reset:local` before the seed; stop the dev server before `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) starts the local bindings of the `development` environment with Wrangler's `getPlatformProxy`, writes the following and can run again at any time; it changes only what differs:
 
 - An admin, <RepositoryFact name="localAdminEmail" />, with a verified email address. Its password is `LOCAL_ADMIN_PASSWORD` from `.env.development`, or <RepositoryFact name="localAdminPassword" /> when that is not set, and it must meet the sign-up rules. Each run sets the password again. Use a password that exists only on your machine, never a production one: the seed writes only the local database.
 - The curriculum from `content/courses/saasy-land-courses.json`, imported with `planCourseImport` and `applyCourseImport` from `src/modules/course/course.transfer.ts`, the same code as **Import** in the admin. Its lessons have no video yet, so they show as [being recorded](/docs/features/courses#being-recorded).

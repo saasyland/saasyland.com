@@ -9,7 +9,7 @@ metaTitle: "Depuração local: erros, dados e testes"
 | Ambiente        | Comandos                                    | Dados                                                                    | Provedores                              |
 | --------------- | ------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
 | Prévia isolada  | `db:reset:test`, `build:test`, `start:test` | D1, KV e R2 locais em `.wrangler/test`, contas semeadas                  | Interceptados; nenhuma conta necessária |
-| Desenvolvimento | `db:reset:local`, `db:seed:local`, `dev`    | D1, KV e R2 locais em `.wrangler/state`, administrador e cursos semeados | Reais, a partir de `.env.development`   |
+| Desenvolvimento | `db:seed:local`, `dev`                      | D1, KV e R2 locais em `.wrangler/state`, administrador e cursos semeados | Reais, a partir de `.env.development`   |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ A prévia isolada serve um build em <RepositoryFact name="localServerOrigin" />;
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-O servidor de desenvolvimento roda em `http://localhost:3000` com recarregamento automático. Os bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` dele são locais, então nada do que você faz chega aos dados da prévia ou de produção. Entre como o administrador semeado de [O seed local](/docs/tooling/database#the-local-seed). Use `POLAR_SERVER=sandbox`.
+`db:seed:local` e `dev` aplicam antes as migrações pendentes ao banco de dados local. O servidor de desenvolvimento roda em `http://localhost:3000` com recarregamento automático. Os bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` dele são locais, então nada do que você faz chega aos dados da prévia ou de produção. Entre como o administrador semeado de [O seed local](/docs/tooling/database#the-local-seed). Use `POLAR_SERVER=sandbox`.
 
 ## Leia erros do servidor
 

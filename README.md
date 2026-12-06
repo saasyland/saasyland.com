@@ -540,10 +540,9 @@ The development server supports hot reload at <http://localhost:3000>. Its `DB`,
    ```
 
 2. Set the generated value as `AUTH_SECRET` in `.env.development`, then fill in the [integration settings](#configuration-and-integrations). Use `POLAR_SERVER=sandbox` for development. Optionally set `LOCAL_ADMIN_PASSWORD`, the password of the local admin; without it the seed uses a default that it prints and the [Database guide](content/docs/tooling/database.en-US.mdx#the-local-seed) lists.
-3. Create, migrate, and seed the local database, then start the server:
+3. Seed the local database, then start the server. Both commands apply pending migrations to the local database first, so a new clone or a pulled migration needs no extra step:
 
    ```sh
-   bun run db:reset:local
    bun run db:seed:local
    bun run dev
    ```
@@ -741,7 +740,7 @@ Run the commands from the root [package scripts](package.json); the Remotion com
 
 | Command                 | Purpose                                                                                                                                                                                                                             |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run dev`           | Generate content/class-name tables and start development with local bindings.                                                                                                                                                       |
+| `bun run dev`           | Generate content/class-name tables, apply pending local migrations, and start development with local bindings.                                                                                                                      |
 | `bun run check`         | Generate class-name tables; check for comments, localization, docs and blog content, German and Polish glossary terms, the flow inventory, the agent skills, formatting, lint, and types.                                           |
 | `bun run test`          | Run node, integration, and component test projects.                                                                                                                                                                                 |
 | `bun run test:coverage` | Run tests with the configured coverage gate and reports.                                                                                                                                                                            |
@@ -897,13 +896,13 @@ Module schemas are collected by [`drizzle.schemas.ts`](src/integrations/drizzle-
 bun run db:generate
 ```
 
-Review and commit SQL files under `src/integrations/drizzle-orm/migrations/` with their schema changes. The deployment scripts and CI apply the target's migrations before deploying; apply them to the local databases yourself.
+Review and commit SQL files under `src/integrations/drizzle-orm/migrations/` with their schema changes. The deployment scripts and CI apply the target's migrations before deploying. `bun run dev` and `bun run db:seed:local` apply pending migrations to the local development database first; apply them to the local test database with `bun run db:migrate:test`.
 
 | Command                                                                                                                          | Database affected                                                                                                                                                                              |
 | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run db:migrate:local`                                                                                                       | Local development database under `.wrangler/state`, used by `bun run dev`.                                                                                                                     |
+| `bun run db:migrate:local`                                                                                                       | Local development database under `.wrangler/state`. `bun run dev` and `bun run db:seed:local` run it first, without a prompt.                                                                  |
 | `bun run db:reset:local`                                                                                                         | Deletes the local development database, then migrates it.                                                                                                                                      |
-| `bun run db:seed:local`                                                                                                          | Seeds the local development database: the admin, the curriculum, licences, and an order.                                                                                                       |
+| `bun run db:seed:local`                                                                                                          | Migrates, then seeds the local development database: the admin, the curriculum, licences, and an order.                                                                                        |
 | `bun run db:migrate:test`                                                                                                        | Local test database in `.wrangler/test`.                                                                                                                                                       |
 | `bun run db:reset:test`                                                                                                          | Deletes `.wrangler/test`, then migrates and seeds the local test database.                                                                                                                     |
 | `bun run db:migrate:preview`                                                                                                     | Remote preview database.                                                                                                                                                                       |

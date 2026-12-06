@@ -8,7 +8,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CLI_LATER_GROUP, cliGeneratedAnswers, cliLaterGroups } from "~/src/lib/cli"
+import { cliGeneratedAnswers, cliLaterGroups } from "~/src/lib/cli"
 
 import { CliStack } from "~/src/presentation/components/custom/landing-page/components/cli-stack"
 
@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 describe("the stack strip's row of what the CLI generates", () => {
-  it("names what the templates generate today, then the frameworks on the roadmap, and links the roadmap", () => {
+  it("names only what the templates generate today and leaves the roadmap to its link", () => {
     const { container } = renderWithRouter(
       <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
         <CliStack />
@@ -32,14 +32,14 @@ describe("the stack strip's row of what the CLI generates", () => {
     )
     const [shown, copy] = [...container.querySelectorAll(".animate-marquee > div")]
     const names = [...(shown?.querySelectorAll("span:not([aria-hidden])") ?? [])].map(({ textContent }) => textContent)
-    const roadmap = cliLaterGroups().find(({ group }) => group === CLI_LATER_GROUP.FRAMEWORKS)?.answers ?? []
+    const later = cliLaterGroups().flatMap(({ answers }) => answers.map((answer) => label(answer)))
 
     expect(screen.getByText(section.stack.cli)).toBeVisible()
     expect(names).toContain(label([CHOICE.FRAMEWORK, cliGeneratedAnswers(CHOICE.FRAMEWORK)[0]?.[1] ?? NONE]))
     expect(names).toContain(label([CHOICE_GROUP.EXTRAS, cliGeneratedAnswers(CHOICE_GROUP.EXTRAS)[0]?.[1] ?? NONE]))
     expect(names).not.toContain(label([CHOICE.AUTH, NONE]))
-    expect(names.slice(names.indexOf(section.stack.roadmap) + 1)).toStrictEqual(roadmap.map((answer) => label(answer)))
-    expect(roadmap.length).toBeGreaterThan(0)
+    expect(later.length).toBeGreaterThan(0)
+    expect(names.filter((name) => later.includes(name))).toStrictEqual([])
     expect(shown).not.toHaveAttribute("aria-hidden")
     expect(copy).toHaveAttribute("aria-hidden", "true")
     expect(screen.getByRole("link", { name: section.stack.roadmapLink })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)

@@ -94,7 +94,7 @@ Whether project generation has shipped is `CLI_GENERATION` in `src/data/cli.ts`,
 
 The labels and the group and feature titles are in `feature-catalogue`, which both pages load; the numbers in them, such as the coverage gate and the number of languages, come from `REPOSITORY_FACTS`. `feature-catalogue.test.ts` fails when a feature has no title or description, when a group does not highlight three features, or when a docs link points at no page.
 
-The Stack strip under the hero has a second row, `CliStack` (`landing-page/components/cli-stack.tsx`): what the CLI generates today, printed from `TEMPLATE_SUPPORT` in `@saasyland/stack` through `cliGeneratedAnswers`, then the frameworks that `cliLaterGroups` puts on the [roadmap](/docs/project/roadmap), and a link to the roadmap. An answer joins the row as soon as the templates generate it. The catalogue, its page, its section and this row are one optional feature in `scripts/features.ts`, which only this website has.
+The Stack strip under the hero has a second row, `CliStack` (`landing-page/components/cli-stack.tsx`): what the CLI generates today, printed from `TEMPLATE_SUPPORT` in `@saasyland/stack` through `cliGeneratedAnswers`, and a link to the [roadmap](/docs/project/roadmap) for what comes next. An answer joins the row as soon as the templates generate it. The catalogue, its page, its section and this row are one optional feature in `scripts/features.ts`, which only this website has.
 
 ## Newsletter
 

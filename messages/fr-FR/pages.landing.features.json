@@ -3,8 +3,7 @@
   "lead": "Tout ce qui suit fonctionne dès aujourd’hui : dans le projet que la CLI écrit pour vous, ou sur ce site, dont le code est gratuit sous licence MIT.",
   "all": "Voir toutes les fonctionnalités",
   "stack": {
-    "cli": "Votre projet avec",
-    "roadmap": "Dans la feuille de route",
+    "cli": "Pris en charge par la CLI",
     "roadmapLink": "Feuille de route"
   }
 }

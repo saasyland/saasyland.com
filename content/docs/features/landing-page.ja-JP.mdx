@@ -94,7 +94,7 @@ Agency のカードは、`tiers.agency.whoFor` で誰のためのプランかを
 
 ラベルとグループおよび機能のタイトルは、両方のページが読み込む `feature-catalogue` にあります。カバレッジゲートや言語数など、その中の数値は `REPOSITORY_FACTS` から取得します。`feature-catalogue.test.ts` は、タイトルや説明のない機能があるとき、3 つの機能をハイライトしていないグループがあるとき、どのページも指していないドキュメントへのリンクがあるときに失敗します。
 
-Hero の下の Stack の帯には、2 行目の `CliStack`（`landing-page/components/cli-stack.tsx`）があります。`@saasyland/stack` の `TEMPLATE_SUPPORT` から `cliGeneratedAnswers` を通して CLI が現在生成するものを表示し、続いて `cliLaterGroups` が[ロードマップ](/docs/project/roadmap)に載せるフレームワーク、最後にロードマップへのリンクを並べます。回答は、テンプレートが生成できるようになった時点でこの行に加わります。カタログ、そのページ、そのセクション、この行は `scripts/features.ts` の 1 つのオプション機能で、このウェブサイトだけが持つものです。
+Hero の下の Stack の帯には、2 行目の `CliStack`（`landing-page/components/cli-stack.tsx`）があります。`@saasyland/stack` の `TEMPLATE_SUPPORT` から `cliGeneratedAnswers` を通して CLI が現在生成するものを表示し、最後にこれから加わるものを載せた[ロードマップ](/docs/project/roadmap)へのリンクを置きます。回答は、テンプレートが生成できるようになった時点でこの行に加わります。カタログ、そのページ、そのセクション、この行は `scripts/features.ts` の 1 つのオプション機能で、このウェブサイトだけが持つものです。
 
 ## ニュースレター [#newsletter]
 

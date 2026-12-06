@@ -5,7 +5,7 @@ export const APP_NAVIGATION_WAIT_UNTIL = "domcontentloaded" as const
 
 export const RENDERED_LOCATION_KEY = "__e2eRenderedLocation"
 
-const REACT_FIBER_KEY_PREFIX = "__reactFiber$"
+const REACT_KEY_PREFIX = { FIBER: "__reactFiber$", PROPS: "__reactProps$" } as const
 
 const APP_READY_TIMEOUT_MS = 30_000
 
@@ -69,20 +69,19 @@ export class BasePage {
     await expect
       .poll(
         async () =>
-          element.evaluate(
-            (root, prefix) => [root, ...root.querySelectorAll("*")].every((node) => Object.keys(node).some((key) => key.startsWith(prefix))),
-            REACT_FIBER_KEY_PREFIX,
-          ),
+          element.evaluate((root, prefix) => {
+            const reactValue = (node: Element, key: string): unknown => Object.entries(node).find(([name]) => name.startsWith(key))?.[1]
+            const nodes = [root, ...root.querySelectorAll("*")]
+            const rawHtmlOwners = nodes.filter((node) => {
+              const props = reactValue(node, prefix.PROPS)
+
+              return typeof props === "object" && props !== null && "dangerouslySetInnerHTML" in props
+            })
+
+            return nodes.every((node) => reactValue(node, prefix.FIBER) !== undefined || rawHtmlOwners.some((owner) => owner.contains(node)))
+          }, REACT_KEY_PREFIX),
         { timeout: APP_READY_TIMEOUT_MS },
       )
-      .toBe(true)
-  }
-
-  async waitForHydratedElement(element: Locator): Promise<void> {
-    await expect
-      .poll(async () => element.evaluate((node, prefix) => Object.keys(node).some((key) => key.startsWith(prefix)), REACT_FIBER_KEY_PREFIX), {
-        timeout: APP_READY_TIMEOUT_MS,
-      })
       .toBe(true)
   }
 

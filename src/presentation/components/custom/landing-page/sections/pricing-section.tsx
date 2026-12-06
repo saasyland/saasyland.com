@@ -140,7 +140,7 @@ export const PricingSection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="mt-14 md:mt-20" delay={GRID_DELAY_MS}>
-          <PricingTiers Action={TierSignUpLink} />
+          <PricingTiers Action={TierSignUpLink} offerClassName="top-[calc(var(--spacing-header)+var(--spacing)*3)]" />
 
           <p className="mt-8 flex max-w-3xl items-start gap-3">
             <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-ring" strokeWidth={2.25} />

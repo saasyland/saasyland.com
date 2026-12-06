@@ -4,21 +4,20 @@ import * as zod from "zod"
 import { SCHEMA_CONTEXT, WEBSITE_ID, buildWebPageStructuredData, buildWebPageStructuredDataHtml } from "~/src/lib/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 
 const GRAPH_SCHEMA = zod.object({ "@graph": zod.array(zod.unknown()) })
 
 const INPUT = {
-  breadcrumb: "Open source",
-  description: "The whole site is open source.",
+  breadcrumb: "Conventions",
+  description: "How the code is written.",
   locale: "de-DE",
-  pathname: ROUTES.OPEN_SOURCE,
-  title: "Open source",
+  pathname: "/docs/conventions",
+  title: "Conventions",
 } as const
 
 describe("web page structured data", () => {
   it("describes the localized page inside the website and its breadcrumb", () => {
-    const url = `${APP_URL}/de-DE${ROUTES.OPEN_SOURCE}`
+    const url = `${APP_URL}/de-DE${INPUT.pathname}`
 
     expect(buildWebPageStructuredData(INPUT)).toStrictEqual({
       "@context": SCHEMA_CONTEXT,

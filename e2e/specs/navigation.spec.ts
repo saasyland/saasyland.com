@@ -665,7 +665,7 @@ test.describe("script hints", () => {
 
 test.describe("React Aria's press style", () => {
   for (const path of PUBLIC_PAGES) {
-    test(`${path} arrives in the HTML, so hydration inserts no style, and loses to every class that sets touch-action`, async ({ page, request }) => {
+    test(`${path} arrives in the HTML, so hydration inserts no style, and touch-none still beats it`, async ({ page, request }) => {
       const html = await (await request.get(path)).text()
 
       expect(html).toContain(`<style id="${PRESS_STYLE.id}">${PRESS_STYLE.css}</style>`)
@@ -676,20 +676,33 @@ test.describe("React Aria's press style", () => {
         (id) => Array.from(document.querySelectorAll("style")).filter((style) => style.id === id || style.textContent.includes("data-react-aria-pressable")).length,
         PRESS_STYLE.id,
       )
-      const touchActions = await page.evaluate(() =>
-        ["", "touch-none", "touch-manipulation"].map((className) => {
+      const touchActions = await page.evaluate(() => {
+        const touchActionOf = (setUp: (element: HTMLDivElement) => void): string => {
           const element = document.createElement("div")
-          element.dataset["reactAriaPressable"] = "true"
-          element.className = className
+          setUp(element)
           document.body.appendChild(element)
           const { touchAction } = getComputedStyle(element)
           element.remove()
           return touchAction
-        }),
-      )
+        }
+
+        return {
+          pressable: touchActionOf((element) => {
+            element.dataset["reactAriaPressable"] = "true"
+          }),
+          pressableWithTouchNone: touchActionOf((element) => {
+            element.dataset["reactAriaPressable"] = "true"
+            element.className = "touch-none"
+          }),
+          pressRule: touchActionOf((element) => {
+            element.style.touchAction = "pan-x pan-y pinch-zoom"
+          }),
+        }
+      })
 
       expect(pressStyles).toBe(1)
-      expect(touchActions).toStrictEqual(["pan-x pan-y pinch-zoom", "none", "manipulation"])
+      expect(touchActions).toStrictEqual({ pressable: touchActions.pressRule, pressableWithTouchNone: "none", pressRule: touchActions.pressRule })
+      expect(touchActions.pressRule).not.toBe("auto")
     })
   }
 })

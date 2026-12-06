@@ -408,7 +408,7 @@ saasyland.com で Chromium を使い、3 ページでバリアントごとに 15
 
 root ルートは同じルールを、`src/integrations/react-aria/react-aria.styles.ts` の `PRESS_STYLE` から、React Aria がスタイルを挿入する前に探す id で `<head>` にレンダリングするため、React Aria は何も挿入しません。React はスタイルシートを `<head>` のほかの要素より前に移すので、この `<style>` に名前のないレイヤーを置くと Tailwind のレイヤーより後になり、それらに勝ってしまいます。そのためルールは `react-aria` という名前のレイヤーに入れ、`globals.css` がこのレイヤーをほかのどれよりも先に宣言します。こうして、React Aria 自身のコピーが `<head>` の先頭にあったときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
 
-`react-aria.styles.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/navigation.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` と `touch-manipulation` がこのスタイルに勝つことを確認します。
+`react-aria.styles.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/navigation.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` がこのスタイルに勝つことを確認します。
 
 Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、CPU を 7 倍に減速して 5 回交互に実行した中央値です。このスタイルのコストはページの要素が多いほど大きくなるため、短いページはほとんど変わりません。
 

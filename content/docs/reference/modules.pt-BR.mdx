@@ -28,8 +28,9 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `license/license.api.ts`: `licenseApiHandlers`, a API de licenças da CLI que `src/routes/api/cli.v1.*.ts` servem
 - `license/license.bundles.ts`: a chave do R2 e a URL assinada do pacote de templates de uma versão (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, que responde às requisições `/bundles/` a partir do R2
-- `license/license.ppp.ts`: `buyerTierPrice`, o preço que o checkout cobra de um comprador por um plano, com o preço regional incluído
-- `license/license.pricing.ts`: as faixas de preços regionais (`PPP_TIERS`), seus multiplicadores e percentuais e o cookie de recusa
+- `license/license.ppp.ts`: os preços dos planos para um comprador a partir do snapshot de preços da Polar (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`), e `buyerTierPrice`, o preço que o checkout de licenças cobra a partir de `TIER_PRICES`
+- `license/license.pricing.ts`: os espaços de preço e o carimbo que o Worker escreve em uma página (`TIER_PRICE_SLOT`, `parseTierPrices`), os formatos de número deles, o cookie de recusa e as faixas regionais que o checkout de licenças cobra (`PPP_TIERS`)
+- `license/license.rewrite.ts`: `rewriteTierPrices`, a reescrita de documento que escreve os preços dos planos em toda página HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, o preço do plano superior menos o que o cliente pagou por licenças
 - `license/license.refunds.ts`: `refundEligibility`, se uma compra pode ser reembolsada agora, a partir do consentimento e do primeiro uso dela: o primeiro download de templates ou a primeira aula paga
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` e `accountContract`, a licença ativa indicada por uma declaração de desistência e as condições de reembolso dela naquele momento

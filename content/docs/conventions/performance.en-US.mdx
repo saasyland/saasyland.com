@@ -235,6 +235,25 @@ A browser whose session ended elsewhere now sees **Your account** until the chec
 
 `e2e/specs/header-session.spec.ts` checks, in Chromium and WebKit, that a page shows the right label before any script runs, that no header link moves while a signed-out or a signed-in page loads and that the account link sits as far from its neighbours as the other links, in English and in Polish, that a signed-out browser asks for no session, that an ended session turns the label back to **Sign in**, laid out as on any signed-out page, and asks no more, and that a press on **Your account** lands on the workspace, before the scripts run or while the session loads.
 
+## The Worker writes the prices into the page
+
+Prices live in Polar, so a prerendered page cannot hold them, and neither can it know the visitor's country. Fetching them in the browser would cost every pricing page a request and a second render, and rendering the landing page on every request would give back the time to first byte that prerendering saves. `rewriteTierPrices` writes them as the HTML leaves the Worker instead: it reads the Polar price snapshot from KV, which each Cloudflare location caches for `PRICE_SNAPSHOT_CACHE_SECONDS`, fills every price slot, and stamps `<body>` with the page's prices. The components read that stamp as they hydrate, so React renders the text the Worker wrote and renders nothing a second time, and the landing page loads no request and no script for its prices (see [Landing page](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- The rewrite waits for the KV read at `<body>`, after the head has left, so the stylesheet and the fonts start loading first.
+- `src/server.ts` loads the rewrite with a dynamic `import()`, so neither it nor Zod joins the boot closure, which went from 45,196 to 43,326 bytes when the rewrite replaced the regional pricing rewrite it imported statically.
+- The regional price, its label and the offer are text the Worker writes, not CSS `content`, so screen readers read them, and a visitor outside a regional band gets none of that text at all.
+
+Measured on `bun run build:test` builds served by `vp preview` behind an HTTP/2 proxy with Brotli, Lighthouse 13 on `/`, 5 interleaved runs per cell, medians, on a machine under heavy load from other builds (`benchmarkIndex` about 3,400), so the absolute scores are lower than PageSpeed Insights reports:
+
+| Measure                                       | Before   | After    |
+| --------------------------------------------- | -------- | -------- |
+| Mobile performance score                      | 97       | 97       |
+| Mobile Largest Contentful Paint               | 2,442 ms | 2,433 ms |
+| Mobile Total Blocking Time                    | 75 ms    | 44 ms    |
+| Desktop performance score, CPU slowed 7 times | 78       | 81       |
+| Desktop Total Blocking Time                   | 505 ms   | 427 ms   |
+| Cumulative Layout Shift                       | 0        | 0        |
+
 ## React Aria links preload like router links
 
 `defaultPreload: "intent"` belongs to TanStack Router's `<Link>`. The sidebars, `LinkButton` and the other link buttons were React Aria `Link`s that navigate through React Aria's `RouterProvider`, so resting the pointer on them loaded nothing and a click waited for the page's code and server functions. `LinkButton` is now `createLink(AnchorButton)` and `SidebarMenuLink` is `createLink(SidebarMenuButton)`, which TanStack Router documents for React Aria Components: they take `to`, with `params` and `search`, and preload on intent, on focus and on touch like `<Link>`. `AnchorButton` stays for addresses outside the route tree. `TabsLink`, the tabs of `/admin/users`, calls `router.preloadRoute` when the pointer rests on a tab or it takes focus, and a result of `AdminCommandPalette` does the same when the pointer rests on it.

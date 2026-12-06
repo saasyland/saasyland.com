@@ -235,6 +235,25 @@ Ein Browser, dessen Session anderswo beendet wurde, sieht jetzt **Dein Konto**, 
 
 `e2e/specs/header-session.spec.ts` prüft in Chromium und WebKit, dass eine Seite die richtige Beschriftung zeigt, bevor ein Skript läuft, dass sich kein Header-Link verschiebt, während eine abgemeldete oder eine angemeldete Seite lädt, und dass der Konto-Link denselben Abstand zu seinen Nachbarn hat wie die anderen Links, auf Englisch und auf Polnisch, dass ein abgemeldeter Browser nach keiner Session fragt, dass eine beendete Session die Beschriftung zu **Anmelden** zurückwechselt, angeordnet wie auf jeder abgemeldeten Seite, und danach nicht mehr fragt und dass ein Druck auf **Dein Konto** im Kunden- oder Adminbereich landet, bevor die Skripte laufen oder während die Session lädt.
 
+## Der Worker schreibt die Preise in die Seite [#the-worker-writes-the-prices-into-the-page]
+
+Preise liegen in Polar, deshalb kann eine vorgerenderte Seite sie nicht enthalten, und ebenso wenig kennt sie das Land des Besuchers. Sie im Browser zu laden, würde jede Seite mit Preisen eine Anfrage und ein zweites Rendern kosten, und die Landingpage bei jeder Anfrage zu rendern, würde die Zeit bis zum ersten Byte wieder verschenken, die das Prerendering spart. Stattdessen schreibt `rewriteTierPrices` sie in das HTML, während es den Worker verlässt: Es liest den Preis-Snapshot von Polar aus KV, den jeder Cloudflare-Standort `PRICE_SNAPSHOT_CACHE_SECONDS` lang zwischenspeichert, füllt jeden Preisplatzhalter und stempelt die Preise der Seite auf `<body>`. Die Komponenten lesen diesen Stempel beim Hydrieren, sodass React den Text rendert, den der Worker geschrieben hat, und nichts ein zweites Mal rendert, und die Landingpage lädt für ihre Preise weder eine Anfrage noch ein Skript (siehe [Landingpage](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- Der Rewrite wartet erst bei `<body>` auf das Lesen aus KV, wenn der Head schon unterwegs ist, sodass das Stylesheet und die Schriften zuerst laden.
+- `src/server.ts` lädt den Rewrite per dynamischem `import()`, sodass weder er noch Zod zu den statischen Importen des Kaltstarts gehört; ihre Größe sank von 45.196 auf 43.326 Byte, als der Rewrite den statisch importierten Rewrite der regionalen Preise ersetzte.
+- Der regionale Preis, sein Label und das Angebot sind Text, den der Worker schreibt, kein CSS-`content`, sodass Screenreader sie vorlesen, und ein Besucher außerhalb einer regionalen Preiszone bekommt diesen Text gar nicht erst.
+
+Gemessen auf Builds von `bun run build:test`, ausgeliefert von `vp preview` hinter einem HTTP/2-Proxy mit Brotli, Lighthouse 13 auf `/`, 5 abwechselnde Läufe pro Zelle, Mediane, auf einer Maschine, die andere Builds stark auslasteten (`benchmarkIndex` etwa 3.400), deshalb liegen die absoluten Werte unter denen, die PageSpeed Insights meldet:
+
+| Messung                                               | Vorher   | Nachher  |
+| ----------------------------------------------------- | -------- | -------- |
+| Performance-Wert, mobil                               | 97       | 97       |
+| Largest Contentful Paint, mobil                       | 2.442 ms | 2.433 ms |
+| Total Blocking Time, mobil                            | 75 ms    | 44 ms    |
+| Performance-Wert, Desktop, CPU siebenfach verlangsamt | 78       | 81       |
+| Total Blocking Time, Desktop                          | 505 ms   | 427 ms   |
+| Cumulative Layout Shift                               | 0        | 0        |
+
 ## React-Aria-Links laden vor wie Router-Links [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` gehört zu `<Link>` von TanStack Router. Die Seitenleisten, `LinkButton` und die anderen Link-Schaltflächen waren `Link`s von React Aria, die über den `RouterProvider` von React Aria navigieren, also lud das Verweilen des Zeigers darauf nichts, und ein Klick wartete auf den Code und die Serverfunktionen der Seite. `LinkButton` ist jetzt `createLink(AnchorButton)` und `SidebarMenuLink` ist `createLink(SidebarMenuButton)`, wie TanStack Router es für React Aria Components dokumentiert: Sie nehmen `to` mit `params` und `search` entgegen und laden wie `<Link>` bei Absicht, bei Fokus und bei Berührung vor. `AnchorButton` bleibt für Adressen außerhalb des Routenbaums. `TabsLink`, die Tabs von `/admin/users`, ruft `router.preloadRoute` auf, wenn der Zeiger auf einem Tab ruht oder er den Fokus erhält, und ein Ergebnis von `AdminCommandPalette` tut dasselbe, wenn der Zeiger darauf ruht.

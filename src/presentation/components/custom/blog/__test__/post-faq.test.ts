@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { type MessageFormatElement, type SelectElement, isSelectElement, parse } from "@formatjs/icu-messageformat-parser"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { readFileSync, readdirSync } from "node:fs"
@@ -7,7 +9,7 @@ import * as zod from "zod"
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
-import { formatPostText } from "~/src/lib/post-text"
+import { formatPostRichText, formatPostText } from "~/src/lib/post-text"
 
 const BLOG_DIR = "content/blog"
 const POST_EXTENSION = ".mdx"
@@ -47,8 +49,12 @@ interface StatusFormat {
   readonly text: string
 }
 
+const PRICE_TAGS = { agencyPrice: () => "[agency price]", completePrice: () => "[complete price]", corePrice: () => "[core price]" }
+
+const readableText = (node: ReactNode): string => zod.string().parse(node)
+
 const formatWithStatus = ({ argument, locale, status, text }: StatusFormat): string =>
-  formatPostText({ locale, text, values: { [argument]: status } })
+  readableText(formatPostRichText({ locale, tags: PRICE_TAGS, text, values: { [argument]: status } }))
 
 describe("blog FAQs", () => {
   it.each(posts)("$file writes its FAQ once, in the frontmatter, and renders it with PostFaq", ({ content, faq }) => {
@@ -58,10 +64,16 @@ describe("blog FAQs", () => {
   })
 
   it.each(posts)("$file formats its title and every question and answer with the values the code defines", ({ faq, locale, title }) => {
-    for (const text of [title, ...faq.flatMap(({ answer, question }) => [question, answer])]) {
+    for (const text of [title, ...faq.map(({ question }) => question)]) {
       const formatted = formatPostText({ locale, text })
 
-      expect(formatted).not.toMatch(/[{}`]/u)
+      expect(formatted).not.toMatch(/[{}`<>]/u)
+      expect(formatted).not.toBe("text")
+    }
+    for (const { answer } of faq) {
+      const formatted = readableText(formatPostRichText({ locale, tags: PRICE_TAGS, text: answer }))
+
+      expect(formatted).not.toMatch(/[{}`<>]/u)
       expect(formatted).not.toBe("text")
     }
   })

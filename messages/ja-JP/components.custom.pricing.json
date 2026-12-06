@@ -1,6 +1,5 @@
 {
   "recommended": "おすすめ",
-  "regularPrice": "通常価格",
   "machines": "{limit, plural, other {同時に#台の端末でCLIを利用可能}}",
   "status": {
     "available": "提供中",
@@ -8,8 +7,8 @@
     "planned": "計画中"
   },
   "regional": {
-    "offer": "<region></region>からのご購入ですか？地域価格を適用すると<percent></percent>オフになります。",
-    "save": "<percent></percent>オフ"
+    "label": "地域価格",
+    "offer": "<region></region>からのご購入ですか？地域価格を適用すると<percent></percent>オフになります。"
   },
   "tiers": {
     "core": {

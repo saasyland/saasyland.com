@@ -21,8 +21,8 @@ import {
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
-import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
-import { PPP_ATTRIBUTE } from "~/src/modules/license/license.pricing"
+import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.rewrite"
 
 import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
@@ -514,10 +514,10 @@ const runElementHandler = async (selector: string, element: object): Promise<voi
 }
 
 it.each([
-  { pathname: "/docs", source: "prerendered", style: '--ppp-region:"Poland";--ppp-percent:"30%"' },
-  { pathname: "/pl-PL/docs", source: "prerendered", style: '--ppp-region:"Polska";--ppp-percent:"30%"' },
-  { pathname: "/de-DE/auth/sign-in", source: "rendered", style: '--ppp-region:"Polen";--ppp-percent:"30\u00A0%"' },
-])("offers the regional price on $source HTML at $pathname in the locale of the page", async ({ pathname, source, style }) => {
+  { pathname: "/docs", price: "$174", source: "prerendered" },
+  { pathname: "/pl-PL/docs", price: "174 USD", source: "prerendered" },
+  { pathname: "/de-DE/auth/sign-in", price: "174 $", source: "rendered" },
+])("fills the regional tier prices on $source HTML at $pathname in the locale of the page", async ({ pathname, price, source }) => {
   const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
   if (source === "prerendered") {
     vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
@@ -528,17 +528,17 @@ it.each([
   transformPage.mockImplementationOnce(() => new Response("regional page"))
 
   const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
-  const setAttribute = vi.fn()
-  await runElementHandler("html", { setAttribute })
+  const setAttribute = vi.fn<(name: string, value: string) => void>()
+  await runElementHandler("body", { setAttribute })
+  const setInnerContent = vi.fn<(text: string) => void>()
+  await runElementHandler(`[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`, { getAttribute: () => LICENSE_TIER.CORE, setInnerContent })
 
   expect(await response.text()).toBe("regional page")
   expect(transformPage.mock.calls.at(-1)?.[0].headers.get("link")).toContain(
     "</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload",
   )
-  expect(setAttribute.mock.calls).toStrictEqual([
-    [PPP_ATTRIBUTE, "70"],
-    ["style", style],
-  ])
+  expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
+  expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
   expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
 })
 

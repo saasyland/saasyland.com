@@ -28,8 +28,7 @@ import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } f
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
 import { toMinorUnits } from "../../src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
-import { pppMultiplierKey, regionalPrice } from "../../src/modules/license/license.pricing"
-import { TIER_PRICES } from "../../src/data/license"
+import { LICENSE_TEST_PRICES, testRegionalPrice } from "../../src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "../../src/modules/license/license.constants"
 import { ORDER_CHECKOUT_METADATA } from "../../src/modules/order/order.constants"
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "../../src/data/cli"
@@ -566,7 +565,7 @@ test.describe("checkout funnel", () => {
     await expect(page).toHaveURL(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`)
     const card = page.getByRole("region", { name: "Upgrade to Complete" })
     await expect(card).toBeVisible()
-    const difference = TIER_PRICES[LICENSE_TIER.COMPLETE] - TIER_PRICES[LICENSE_TIER.CORE]
+    const difference = LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE]
     await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
     await expect(card.getByText("Your key stays the same and then activates up to 5 machines instead of 3.")).toBeVisible()
     for (const colorScheme of COLOR_SCHEMES) {
@@ -612,7 +611,7 @@ test.describe("checkout funnel", () => {
     await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     const card = page.getByRole("region", { name: "Upgrade to Complete" })
-    const difference = TIER_PRICES[LICENSE_TIER.COMPLETE] - TIER_PRICES[LICENSE_TIER.CORE]
+    const difference = LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE] - LICENSE_TEST_PRICES[LICENSE_TIER.CORE]
     await expect(card.getByText(`$${String(difference)}`, { exact: true })).toBeVisible()
 
     await card.getByRole("button", { name: "Upgrade to Complete" }).click()
@@ -673,7 +672,7 @@ test.describe("checkout funnel", () => {
         external_customer_id: userId,
         locale: "en",
         product_id: TEST_PRODUCT_IDS[tier],
-        total_amount: toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE),
+        total_amount: toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE),
       })
       await payInCheckoutOverlay(page)
       await expect(page.getByRole("heading", { name: "Payment received" })).toBeVisible()
@@ -731,11 +730,9 @@ test.describe("checkout funnel", () => {
     await page.setExtraHTTPHeaders({ [COUNTRY_HEADER]: country })
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const price = regionalPrice(TIER_PRICES[LICENSE_TIER.CORE], pppMultiplierKey(country))
-    await expect(page.getByRole("region", { name: "Get your licence" }).locator(".pv.ppp-text:visible").first()).toHaveCSS(
-      "content",
-      JSON.stringify(`$${String(price)}`),
-      { pseudo: "before" },
+    const price = testRegionalPrice(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], country)
+    await expect(page.getByRole("region", { name: "Get your licence" }).locator(".pv-regional:visible").first()).toHaveText(
+      `$${String(price)}`,
     )
 
     await page.getByRole("button", { name: "Get Core", exact: true }).click()
@@ -753,6 +750,6 @@ test.describe("checkout funnel", () => {
 
     await expect(checkoutOverlay(page)).toBeFocused()
     const [, declined] = await startedCheckouts(request, userId)
-    expect(declined).toMatchObject({ total_amount: toMinorUnits(TIER_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) })
+    expect(declined).toMatchObject({ total_amount: toMinorUnits(LICENSE_TEST_PRICES[LICENSE_TIER.CORE], DEFAULT_CURRENCY_CODE) })
   })
 })

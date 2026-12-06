@@ -235,6 +235,25 @@ Um navegador cuja sessão foi encerrada em outro lugar agora vê **Sua conta** a
 
 `e2e/specs/header-session.spec.ts` verifica, no Chromium e no WebKit, que uma página mostra o rótulo certo antes de qualquer script rodar, que nenhum link do cabeçalho se move enquanto uma página deslogada ou logada carrega e que o link da conta fica à mesma distância dos vizinhos que os outros links, em inglês e em polonês, que um navegador deslogado não pede nenhuma sessão, que uma sessão encerrada volta o rótulo para **Entrar**, disposto como em qualquer página deslogada, e não pergunta mais, e que um toque em **Sua conta** chega ao espaço de trabalho, antes de os scripts rodarem ou enquanto a sessão carrega.
 
+## O Worker escreve os preços na página [#the-worker-writes-the-prices-into-the-page]
+
+Os preços ficam na Polar, então uma página pré-renderizada não pode contê-los, e também não pode saber o país do visitante. Buscá-los no navegador custaria a toda página com preços uma requisição e uma segunda renderização, e renderizar a landing page a cada requisição jogaria fora o ganho de tempo até o primeiro byte que a pré-renderização traz. Em vez disso, `rewriteTierPrices` os escreve quando o HTML sai do Worker: lê do KV o snapshot de preços da Polar, que cada localização da Cloudflare mantém em cache por `PRICE_SNAPSHOT_CACHE_SECONDS`, preenche cada espaço de preço e marca o `<body>` com os preços da página. Os componentes leem essa marca durante a hidratação, então o React renderiza o texto que o Worker escreveu e não renderiza nada uma segunda vez, e a landing page não faz nenhuma requisição nem carrega nenhum script para os preços (veja [Página inicial](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- A reescrita espera a leitura do KV no `<body>`, depois que o head já saiu, então a folha de estilo e as fontes começam a carregar antes.
+- `src/server.ts` carrega a reescrita com um `import()` dinâmico, então nem ela nem o Zod entram nos imports estáticos da inicialização, que passaram de 45.196 para 43.326 bytes quando essa reescrita substituiu a dos preços regionais, que era importada estaticamente.
+- O preço regional, o rótulo dele e a oferta são texto que o Worker escreve, e não `content` de CSS, então leitores de tela os leem, e um visitante fora de uma faixa regional não recebe nada desse texto.
+
+Medido em builds de `bun run build:test` servidas por `vp preview` atrás de um proxy HTTP/2 com Brotli, Lighthouse 13 em `/`, 5 execuções intercaladas por célula, medianas, numa máquina muito carregada por outras builds (`benchmarkIndex` de cerca de 3.400), então as notas absolutas são menores do que as que o PageSpeed Insights informa:
+
+| Medida                                                | Antes    | Depois   |
+| ----------------------------------------------------- | -------- | -------- |
+| Nota de desempenho no celular                         | 97       | 97       |
+| Largest Contentful Paint no celular                   | 2.442 ms | 2.433 ms |
+| Total Blocking Time no celular                        | 75 ms    | 44 ms    |
+| Nota de desempenho no desktop, CPU 7 vezes mais lenta | 78       | 81       |
+| Total Blocking Time no desktop                        | 505 ms   | 427 ms   |
+| Cumulative Layout Shift                               | 0        | 0        |
+
 ## Os links do React Aria pré-carregam como os do router [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` pertence ao `<Link>` do TanStack Router. As barras laterais, `LinkButton` e os outros botões-link eram `Link`s do React Aria que navegam pelo `RouterProvider` do React Aria, então deixar o ponteiro sobre eles não carregava nada e um clique esperava o código e as funções de servidor da página. Agora `LinkButton` é `createLink(AnchorButton)` e `SidebarMenuLink` é `createLink(SidebarMenuButton)`, como o TanStack Router documenta para React Aria Components: aceitam `to`, com `params` e `search`, e pré-carregam por intenção, ao receber foco e ao toque como `<Link>`. `AnchorButton` fica para endereços fora da árvore de rotas. `TabsLink`, as abas de `/admin/users`, chama `router.preloadRoute` quando o ponteiro para sobre uma aba ou ela recebe o foco, e um resultado de `AdminCommandPalette` faz o mesmo quando o ponteiro para sobre ele.

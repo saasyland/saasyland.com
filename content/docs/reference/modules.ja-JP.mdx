@@ -28,8 +28,9 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `license/license.api.ts`：`src/routes/api/cli.v1.*.ts` が提供する CLI ライセンス API である `licenseApiHandlers`
 - `license/license.bundles.ts`：リリースのテンプレートバンドルの R2 のキーと署名済み URL（`bundleObjectKey`、`signBundle`、`verifyBundle`）
 - `license/license.delivery.ts`：`/bundles/` リクエストに R2 から応答する `serveBundle`
-- `license/license.ppp.ts`：チェックアウトで購入者にプランに対して請求する価格（地域価格を含む）である `buyerTierPrice`
-- `license/license.pricing.ts`：地域別価格の区分（`PPP_TIERS`）、その倍率と割合、適用を外すクッキー
+- `license/license.ppp.ts`：Polar の価格のスナップショットから求める購入者向けのプランの価格（`tierPricesFor`、`buyerTierAmount`、`regionalAmount`）と、ライセンスのチェックアウトが `TIER_PRICES` から請求する価格である `buyerTierPrice`
+- `license/license.pricing.ts`：Worker がページに書き込む価格のスロットとスタンプ（`TIER_PRICE_SLOT`、`parseTierPrices`）、その数値の書式、適用を外すクッキー、ライセンスのチェックアウトが請求に使う地域の区分（`PPP_TIERS`）
+- `license/license.rewrite.ts`：すべての HTML ページにプランの価格を書き込むドキュメントの書き換え `rewriteTierPrices`
 - `license/license.upgrade-price.ts`：上位プランの価格から、顧客がライセンスに支払った額を差し引く `upgradePrice`
 - `license/license.refunds.ts`：同意と最初の使用（最初のテンプレートのダウンロードまたは最初の有料レッスン）から、購入を現時点で返金できるかどうかを求める `refundEligibility`
 - `withdrawal/withdrawal.contracts.ts`：撤回の意思表示が指定する有効なライセンスと、その時点での返金条件を求める `matchContract` と `accountContract`

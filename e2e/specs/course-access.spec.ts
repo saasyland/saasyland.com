@@ -1,4 +1,4 @@
-import { TIER_PRICES } from "../../src/data/license"
+import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
 import { LESSON_ACCESS } from "../../src/modules/lesson/lesson.constants"
 import { LICENSE_TIER } from "../../src/modules/license/license.constants"
 import { ROUTES } from "../../src/routes"
@@ -16,7 +16,7 @@ test("a visitor sees the price on a paid lesson, and one who has Complete signs 
   await page.goto(lesson, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 
-  await expect(page.getByText(`Complete · $${String(TIER_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
+  await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
     "href",
     `/auth/sign-up?redirect=${encodeURIComponent(`/app/license?redirect=${encodeURIComponent(lesson)}&tier=${LICENSE_TIER.COMPLETE}`)}`,
@@ -37,7 +37,7 @@ test.describe("course access through a licence", () => {
     await page.goto(`/courses/${TEST_COURSE.slug}/${paid.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toBeVisible()
-    await expect(page.getByText(`Complete · $${String(TIER_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
+    await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
       `/app/license?redirect=${encodeURIComponent(`/courses/${TEST_COURSE.slug}/${paid.slug}`)}&tier=${LICENSE_TIER.COMPLETE}`,

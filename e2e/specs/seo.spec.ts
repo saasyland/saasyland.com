@@ -9,9 +9,13 @@ import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n
 import { X_DEFAULT_HREFLANG, localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { COUNTRY_HEADER, HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "../../src/modules/_core/constants/pricing"
+import {
+  LICENSE_TEST_PRICES,
+  LICENSE_TEST_REGIONAL_BANDS,
+  TEST_REGIONAL_COUNTRY,
+  testRegionalPrice,
+} from "../../src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIERS } from "../../src/modules/license/license.constants"
-import { PPP_TIERS } from "../../src/modules/license/license.pricing"
-import { TIER_PRICES } from "../../src/data/license"
 import { CONSULTING_HOURLY_RATE } from "../../src/data/marketing"
 import { MOVED_PAGES } from "../../src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
@@ -49,16 +53,16 @@ const SHARED_PAGES = [
 ].flatMap((path) => [path, `/ja-JP${path === ROUTES.HOME ? "" : path}`])
 
 
-const [REGIONAL_COUNTRY] = PPP_TIERS[0].countries
+const REGIONAL_BAND = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((country) => country === TEST_REGIONAL_COUNTRY))
+const PERCENT_BASIS_POINTS = 10_000
 
 const VISITORS = [
-  { headers: {}, name: "at the regular price" },
-  { headers: { [COUNTRY_HEADER]: REGIONAL_COUNTRY }, name: "with a regional discount" },
+  { headers: {}, name: "at the regular price", regional: false },
+  { headers: { [COUNTRY_HEADER]: TEST_REGIONAL_COUNTRY }, name: "with a regional discount", regional: true },
 ] as const
 
 const pricingCopySchema = zod.object({
-  regional: zod.object({ offer: zod.string() }),
-  regularPrice: zod.string(),
+  regional: zod.object({ label: zod.string(), offer: zod.string() }),
   tiers: zod.record(zod.enum(LICENSE_TIERS), zod.object({ period: zod.string() })),
 })
 
@@ -335,20 +339,23 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   const { consulting } = consultingCopySchema.parse(readCopy(locale, "pages.landing.pricing.license"))
   const price = (amount: number): string => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(amount)
   const offer = createTranslator({ locale, messages: { offer: pricing.regional.offer } }).markup("offer", {
-    percent: () => "",
-    region: () => "",
+    percent: () => new Intl.NumberFormat(locale, { style: "percent" }).format((REGIONAL_BAND?.basisPoints ?? 0) / PERCENT_BASIS_POINTS),
+    region: () => new Intl.DisplayNames([locale], { type: "region" }).of(TEST_REGIONAL_COUNTRY) ?? "",
   })
 
   for (const visitor of VISITORS) {
-    test(`${home} reads as text, ${visitor.name}, with each price beside its label and no regional copy`, async ({ page, request }) => {
+    test(`${home} reads as text, ${visitor.name}, with each price beside its label and regional copy only for a regional buyer`, async ({
+      page,
+      request,
+    }) => {
       const response = await request.get(home, { headers: visitor.headers })
       const text = await readerText(page, await response.text())
-
       expect(response.status()).toBe(HTTP_STATUS.OK)
-      expect(text).not.toContain(collapse(pricing.regularPrice))
-      expect(text).not.toContain(collapse(offer))
+      expect(text.includes(collapse(offer))).toBe(visitor.regional)
       for (const tier of LICENSE_TIERS) {
-        expect(text).toContain(collapse(`${price(TIER_PRICES[tier])} ${pricing.tiers[tier].period}`))
+        const amount = visitor.regional ? testRegionalPrice(LICENSE_TEST_PRICES[tier], TEST_REGIONAL_COUNTRY) : LICENSE_TEST_PRICES[tier]
+        expect(text).toContain(collapse(`${price(amount)} ${pricing.tiers[tier].period}`))
+        expect(text.includes(collapse(`${pricing.tiers[tier].period} ${pricing.regional.label}`))).toBe(visitor.regional)
       }
       expect(text).toContain(collapse(`${price(CONSULTING_HOURLY_RATE)} ${consulting.period}`))
     })

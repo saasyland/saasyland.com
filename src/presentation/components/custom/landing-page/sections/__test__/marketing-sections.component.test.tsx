@@ -14,7 +14,10 @@ import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrat
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { TEST_REGIONAL_TIER_PRICES, stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 
 import {
   CLI_GENERATION_VALUES,
@@ -24,7 +27,7 @@ import {
   SCAFFOLD_DIR,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { PRICING_TRUST_ITEMS, TIER_FEATURES, TIER_PRICES, TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { PRICING_TRUST_ITEMS, TIER_FEATURES, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import {
   ANGULARPROJECTS_FACTS,
   ANGULARPROJECTS_URL,
@@ -113,13 +116,13 @@ const withFacts = (message: string): string =>
 
 const factText = (message: string): string => matchedText(withFacts(message))
 
-const regionalText = (element: Element | null): string =>
-  [...(element?.querySelectorAll<HTMLElement>(".ppp-text") ?? [])].map(({ dataset }) => dataset["text"]).join("")
-
 const REGIONAL_OFFER = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: pricing }).markup("regional.offer", {
-  percent: () => "",
-  region: () => "",
+  percent: () => "30%",
+  region: () => "Poland",
 })
+
+const slotTexts = (container: Element, attribute: string): string[] =>
+  [...container.querySelectorAll(`[${attribute}]`)].map(({ textContent }) => textContent)
 
 const EVIDENCE_CODE: readonly string[] = [
   REPOSITORY_FACTS.authIntegrationPath,
@@ -170,7 +173,8 @@ afterEach(() => {
 })
 
 describe("regional pricing", () => {
-  it("shows the comparison and closing prices with the struck-through regular price", () => {
+  it("shows the comparison and closing prices from the page's Polar prices, with nothing regional at the regular price", () => {
+    stampTierPrices()
     const { container } = renderSection(
       <>
         <CompareSection />
@@ -181,12 +185,13 @@ describe("regional pricing", () => {
     const comparison = screen.getByText("once, with no subscription or per-user fees", { exact: false })
 
     expect(comparison.textContent).toBe(`${english.compare.columns.saasyland} $249 once, with no subscription or per-user fees`)
-    expect(regionalText(comparison.querySelector("s.pv-regional"))).toBe("Regular price $249")
-    expect(regionalText(container.querySelector("#gate s.pv-regional"))).toBe("Regular price $249")
-    expect(container.querySelector("#gate s.pv-regional")?.closest("p")).toHaveTextContent(`$249 ${english.gate.terms}`)
+    expect(container.querySelector(`#gate [${TIER_PRICE_SLOT.PRICE}]`)?.closest("p")).toHaveTextContent(`$249 ${english.gate.terms}`)
+    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_PRICE)).toStrictEqual(["", ""])
+    expect(container.querySelector("s")).toBeNull()
   })
 
   it("anchors the price under the hero's buttons, with the refund period, and keeps one destination per call-to-action label", () => {
+    stampTierPrices()
     renderSection(
       <>
         <HeroSection />
@@ -200,8 +205,7 @@ describe("regional pricing", () => {
         ` once${NO_BREAK_SPACE}· lifetime updates${NO_BREAK_SPACE}· full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)}${NO_BREAK_SPACE}days before first use`,
       ),
     ).toBe(true)
-    expect(line.querySelector(".pv-100")).toHaveTextContent("$249")
-    expect(regionalText(line.querySelector("s.pv-regional"))).toBe("Regular price $249")
+    expect(line.querySelector(`.pv-regular [${TIER_PRICE_SLOT.PRICE}]`)).toHaveTextContent("$249")
     expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", "#pricing")
     expect(screen.getByRole("link", { name: english.rally.ctaPrimary })).toHaveAttribute("href", "#cli")
     expect(english.rally.ctaPrimary).not.toBe(english.hero.ctaPrimary)
@@ -222,16 +226,30 @@ describe("regional pricing", () => {
     expect(screen.queryByText("Most popular")).toBeNull()
   })
 
-  it("pairs every regional price with the struck-through regular price", () => {
+  it("gives a buyer in a regional pricing country the regional price beside a regional pricing label, and strikes nothing through", () => {
+    stampTierPrices(TEST_REGIONAL_TIER_PRICES)
     const { container } = renderSection(<PricingSection />)
-    const regular = [...container.querySelectorAll("s.pv-regional")].map((element) => regionalText(element))
 
-    expect(regular).toEqual(["Regular price $249", "Regular price $399", "Regular price $899", "Regular price $249"])
-    for (const price of ["$199", "$174", "$149", "$124", "$279", "$629"]) {
-      expect(container.querySelectorAll(`.pv.ppp-text[data-text="${price}"]`).length).toBeGreaterThan(0)
-    }
-    expect(container.querySelectorAll(".pv-regional.basis-full")).toHaveLength(3)
-    expect(container.querySelector("s.pv-regional")).toHaveTextContent(/^$/u)
+    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_PRICE)).toStrictEqual(["$174", "$279", "$629", "$174"])
+    expect(slotTexts(container, TIER_PRICE_SLOT.PRICE)).toStrictEqual(["$249", "$399", "$899", "$249"])
+    expect(
+      container.querySelectorAll(`.pv-regional.basis-full[${TIER_PRICE_SLOT.REGIONAL_TEXT}="${pricing.regional.label}"]`),
+    ).toHaveLength(3)
+    expect(screen.getAllByText(pricing.regional.label)).toHaveLength(3)
+    expect(container.querySelector("s")).toBeNull()
+    expect(screen.getByRole("checkbox").closest("label")).toHaveTextContent(REGIONAL_OFFER)
+    expect(slotTexts(container, TIER_PRICE_SLOT.HOURS)).toStrictEqual(["2 hours"])
+  })
+
+  it("keeps every regional text out of the page for a buyer at the regular price, so the Worker writes it only for a regional buyer", () => {
+    stampTierPrices()
+    const { container } = renderSection(<PricingSection />)
+    const offer = screen.getByRole("checkbox").closest("label")
+
+    expect(offer).toHaveTextContent(/^$/u)
+    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_TEXT).every((text) => text === "")).toBe(true)
+    expect(container.querySelectorAll(`[${TIER_PRICE_SLOT.REGIONAL_TEXT}="${pricing.regional.label}"]`)).toHaveLength(3)
+    expect(screen.queryByText(pricing.regional.label)).toBeNull()
   })
 
   it("applies regional pricing by default and remembers when the buyer turns it off", async () => {
@@ -239,8 +257,6 @@ describe("regional pricing", () => {
     renderSection(<PricingSection />)
     const offer = screen.getByRole("checkbox")
 
-    expect(regionalText(offer.closest("label"))).toBe(REGIONAL_OFFER)
-    expect(offer.closest("label")).toHaveTextContent(/^$/u)
     expect(offer).toBeChecked()
     await user.click(offer)
     expect(offer).not.toBeChecked()
@@ -257,7 +273,16 @@ describe("regional pricing", () => {
 })
 
 describe("tier structured data", () => {
+  it("leaves the price of each offer to the Worker on a page without prices", () => {
+    const { container } = renderSection(<PricingSection />)
+    const script = container.querySelector(`script[${TIER_PRICE_SLOT.OFFERS}]`)
+
+    expect(script?.textContent).toContain('"@type":"Offer"')
+    expect(script?.textContent).not.toContain('"price"')
+  })
+
   it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once, and the kit as a developer application offered at those prices", () => {
+    stampTierPrices()
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
@@ -292,7 +317,7 @@ describe("tier structured data", () => {
             "@type": "Offer",
             availability: SCHEMA_AVAILABILITY.IN_STOCK,
             itemCondition: SCHEMA_ITEM_CONDITION.NEW,
-            price: TIER_PRICES[tier],
+            price: LICENSE_TEST_PRICES[tier],
             priceCurrency: CURRENCY_FORMAT.currency,
             seller: { "@id": ORGANIZATION_ID },
             url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
@@ -308,8 +333,9 @@ describe("tier structured data", () => {
           offers: LICENSE_TIERS.map((tier) => ({
             "@type": "Offer",
             name: pricing.tiers[tier].name,
-            price: TIER_PRICES[tier],
+            price: LICENSE_TEST_PRICES[tier],
             priceCurrency: CURRENCY_FORMAT.currency,
+            sku: tier,
             url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
           })),
           publisher: { "@id": ORGANIZATION_ID },

@@ -235,6 +235,25 @@ TanStack Router は、レイアウトの `beforeLoad` をその配下へのナ�
 
 `e2e/specs/header-session.spec.ts` は Chromium と WebKit で次のことを確認します。スクリプトが動く前にページが正しいラベルを表示すること。英語とポーランド語で、サインアウトしたページでもサインイン済みのページでも読み込み中にヘッダーのリンクが動かず、アカウントのリンクと隣のリンクの間隔がほかのリンク同士と同じであること。サインアウトしたブラウザがセッションを問い合わせないこと。終わったセッションではラベルが **ログイン** に戻ってサインアウトしたページと同じ配置になり、それ以上問い合わせないこと。**マイアカウント** の押下が、スクリプトの実行前でもセッションの読み込み中でもワークスペースに届くこと。
 
+## Worker がページに価格を書き込む [#the-worker-writes-the-prices-into-the-page]
+
+価格は Polar にあるため、プリレンダリングしたページには価格を含められず、訪問者の国もわかりません。ブラウザーで価格を取得すれば、価格を表示するページごとにリクエストが 1 回と 2 回目のレンダリングが加わり、ランディングページをリクエストのたびにレンダリングすれば、プリレンダリングで短縮した最初のバイトまでの時間を失います。そこで `rewriteTierPrices` が、HTML が Worker から出ていくときに価格を書き込みます。KV から Polar の価格のスナップショットを読み取り（各 Cloudflare の拠点が `PRICE_SNAPSHOT_CACHE_SECONDS` の間キャッシュします）、すべての価格のスロットを埋め、ページの価格を `<body>` にスタンプとして書き込みます。コンポーネントはハイドレーションの際にこのスタンプを読み取るため、React は Worker が書いたテキストをそのままレンダリングし、何も再レンダリングしません。ランディングページは価格のためにリクエストもスクリプトも読み込みません（[ランディングページ](/docs/features/landing-page#pricing-and-regional-pricing)を参照）。
+
+- 書き換えが KV の読み取りを待つのは `<body>` に達したとき、つまり head を送り出した後なので、スタイルシートとフォントが先に読み込まれ始めます。
+- `src/server.ts` は書き換えを動的 `import()` で読み込むため、書き換えも Zod も起動時に読み込まれる静的インポートに加わりません。静的にインポートしていた地域価格の書き換えをこの書き換えに置き換えたことで、その合計は 45,196 バイトから 43,326 バイトに減りました。
+- 地域価格、そのラベル、オファーは CSS の `content` ではなく Worker が書き込むテキストなので、スクリーンリーダーが読み上げます。地域の区分の外にいる訪問者には、そのテキストはまったく届きません。
+
+`bun run build:test` のビルドを、Brotli を有効にした HTTP/2 プロキシの背後で `vp preview` から配信して計測しました。Lighthouse 13 で `/` を対象に、セルごとに交互に 5 回実行した中央値です。マシンにはほかのビルドによる高い負荷がかかっていた（`benchmarkIndex` は約 3,400）ため、スコアの絶対値は PageSpeed Insights の報告より低くなっています。
+
+| 指標                                                    | 変更前   | 変更後   |
+| ------------------------------------------------------- | -------- | -------- |
+| モバイルのパフォーマンススコア                          | 97       | 97       |
+| モバイルの Largest Contentful Paint                     | 2,442 ms | 2,433 ms |
+| モバイルの Total Blocking Time                          | 75 ms    | 44 ms    |
+| デスクトップのパフォーマンススコア（CPU を 7 倍低速化） | 78       | 81       |
+| デスクトップの Total Blocking Time                      | 505 ms   | 427 ms   |
+| Cumulative Layout Shift                                 | 0        | 0        |
+
 ## React Aria のリンクもルーターのリンクと同じようにプリロードする [#react-aria-links-preload-like-router-links]
 
 `defaultPreload: "intent"` は TanStack Router の `<Link>` の機能です。サイドバー、`LinkButton`、その他のリンクボタンは React Aria の `RouterProvider` 経由で遷移する React Aria の `Link` だったため、ポインターを置いても何も読み込まれず、クリックはページのコードとサーバー関数を待っていました。現在の `LinkButton` は `createLink(AnchorButton)`、`SidebarMenuLink` は `createLink(SidebarMenuButton)` で、TanStack Router が React Aria Components 向けに説明している方法です。`params` と `search` を伴う `to` を受け取り、`<Link>` と同じように意図、フォーカス、タッチでプリロードします。ルートツリーの外のアドレスには `AnchorButton` を使います。`/admin/users` のタブである `TabsLink` は、ポインターがタブの上に止まったときやタブにフォーカスが移ったときに `router.preloadRoute` を呼び、`AdminCommandPalette` の結果もポインターが上に止まったときに同じことをします。

@@ -16,7 +16,6 @@ import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/busine
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { BUNDLE_PATH_PREFIX } from "~/src/modules/license/license.constants"
-import { rewritePppOffer } from "~/src/modules/license/license.pricing"
 import { markSession } from "~/src/modules/session/session.rewrite"
 
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
@@ -45,7 +44,7 @@ interface RequestHandler {
   readonly pathPrefix: string
 }
 
-type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; request: Request }) => Response
+type DocumentRewrite = (document: Response, context: { locale: SupportedLocale; request: Request }) => Promise<Response> | Response
 
 const REQUEST_HANDLERS: readonly RequestHandler[] = [
   {
@@ -99,7 +98,11 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 
 const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
-  rewritePppOffer,
+  async (document, context) => {
+    const { rewriteTierPrices } = await import("~/src/modules/license/license.rewrite")
+
+    return rewriteTierPrices(document, context)
+  },
   markSession,
   (document, context) => {
     waitUntil(
@@ -208,7 +211,12 @@ const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered>
   const locale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
   setDocumentHeaders(page.headers, locale)
 
-  return { policy, response: DOCUMENT_REWRITES.reduce((document, rewrite) => rewrite(document, { locale, request }), page) }
+  const document = await DOCUMENT_REWRITES.reduce<Promise<Response>>(
+    async (rewritten, rewrite) => rewrite(await rewritten, { locale, request }),
+    Promise.resolve(page),
+  )
+
+  return { policy, response: document }
 }
 
 const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]

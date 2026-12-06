@@ -36,7 +36,16 @@ export interface PolarLicenseKeyBenefit {
   readonly products: readonly PolarProduct[]
 }
 
+export interface PolarDiscount {
+  readonly basisPoints: number
+  readonly id: string
+  readonly metadata: Readonly<Record<string, string>>
+  readonly name: string
+  readonly products: readonly PolarProduct[]
+}
+
 export interface PolarCatalogue {
+  readonly discounts?: readonly PolarDiscount[]
   readonly licenseKeyBenefits: readonly PolarLicenseKeyBenefit[]
   readonly products: readonly PolarProduct[]
 }
@@ -121,6 +130,28 @@ export const polarRefund = (order: models.Order, { amount, reason }: Pick<models
   status: POLAR_REFUND_STATUS.SUCCEEDED,
   subscription_id: order.subscription_id,
   tax_amount: 0,
+})
+
+export const polarDiscount = (
+  organizationId: string,
+  { basisPoints, id, metadata, name, products }: PolarDiscount,
+): models.DiscountPercentageOnceForeverDuration => ({
+  basis_points: basisPoints,
+  code: null,
+  created_at: CATALOGUE_CREATED_AT,
+  duration: "forever",
+  ends_at: null,
+  id,
+  max_redemptions: null,
+  max_redemptions_per_customer: null,
+  metadata: { ...metadata },
+  modified_at: null,
+  name,
+  organization_id: organizationId,
+  products: products.map((product) => polarOrderProduct(organizationId, product)),
+  redemptions_count: 0,
+  starts_at: null,
+  type: "percentage",
 })
 
 export const polarProductPrice = ({ id, price }: PolarProduct): models.ProductPriceFixed => ({

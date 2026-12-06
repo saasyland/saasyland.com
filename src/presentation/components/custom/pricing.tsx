@@ -3,16 +3,17 @@ import { Children, type ComponentType, type JSX, type ReactNode, useId } from "r
 import { Link, useHydrated } from "@tanstack/react-router"
 import { BadgeCheck, Check, CircleDashed, FlaskConical, Receipt, RotateCcw } from "lucide-react"
 import { CheckboxButton, CheckboxField } from "react-aria-components"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { useFormatter, useLocale, useTranslations } from "use-intl/react"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED, PPP_KEYS, PPP_PERCENT, regionalPrice } from "~/src/modules/license/license.pricing"
+import { PPP_COOKIE, PPP_DECLINED, REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
+
+import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_PRICES } from "~/src/data/license"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS } from "~/src/data/license"
 import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
@@ -33,56 +34,76 @@ import {
 import { TIER_FEATURE_VALUES, tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const FEATURE_TAGS = { ...TIER_FEATURE_VALUES, code: (chunks: ReactNode) => <code className="font-mono text-foreground">{chunks}</code> }
 
-const REGIONAL_TAGS = { percent: () => <span className="ppp-percent" />, region: () => <span className="ppp-region" /> }
+const RegionName = (): JSX.Element => {
+  const locale = useLocale()
+  const region = useTierPrices()?.region
 
-const REGIONAL_KEYS = PPP_KEYS.filter((key) => key !== PPP_PERCENT)
+  return (
+    <span {...{ [TIER_PRICE_SLOT.REGION]: "" }} suppressHydrationWarning>
+      {region === undefined ? "" : regionName(locale, region.country)}
+    </span>
+  )
+}
+
+const RegionalDiscount = (): JSX.Element => {
+  const format = useFormatter()
+  const region = useTierPrices()?.region
+
+  return (
+    <span {...{ [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: "" }} suppressHydrationWarning>
+      {region === undefined ? "" : format.number(region.discount, REGIONAL_DISCOUNT_FORMAT)}
+    </span>
+  )
+}
+
+const REGIONAL_TAGS = { percent: () => <RegionalDiscount />, region: () => <RegionName /> }
 
 export type TierAction = ComponentType<Readonly<{ featured: boolean; tier: LicenseTier }>>
 
-const RegionalText = ({ className, text }: Readonly<{ className?: string; text: string }>): JSX.Element => (
-  <span className={cn("ppp-text", className)} data-text={text} />
-)
+const RegionalText = ({ className, text }: Readonly<{ className?: string; text: string }>): JSX.Element => {
+  const region = useTierPrices()?.region
+
+  return (
+    <span className={className} {...{ [TIER_PRICE_SLOT.REGIONAL_TEXT]: text }} suppressHydrationWarning>
+      {region === undefined ? "" : text}
+    </span>
+  )
+}
 
 const RegionalCopy = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => (
   <>{Children.map(children, (chunk) => (typeof chunk === "string" ? <RegionalText text={chunk} /> : chunk))}</>
 )
 
-export const Price = ({ amount }: Readonly<{ amount: number }>): JSX.Element => {
-  const formatter = useFormatter()
-  const t = useTranslations("components.custom.pricing")
-  const regular = formatter.number(amount, CURRENCY_FORMAT)
+export const Price = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => {
+  const priceText = useTierPriceText()
+  const regional = useTierPrices()?.tiers[tier]?.regional
 
   return (
     <>
-      <span className="pv pv-100">{regular}</span>
-      {REGIONAL_KEYS.map((key) => (
-        <RegionalText className={`pv pv-${String(key)}`} key={key} text={formatter.number(regionalPrice(amount, key), CURRENCY_FORMAT)} />
-      ))}
-      <s className="pv pv-regional ms-[0.3em] text-body-sm font-normal text-muted-foreground">
-        <RegionalText className="sr-only" text={`${t("regularPrice")} `} />
-        <RegionalText text={regular} />
-      </s>
+      <span className="pv-regular">
+        <TierPrice tier={tier} />
+      </span>
+      <span className="pv-regional" {...{ [TIER_PRICE_SLOT.REGIONAL_PRICE]: tier }} suppressHydrationWarning>
+        {priceText(regional)}
+      </span>
     </>
   )
 }
 
-export const RegionalSaving = (): JSX.Element => {
+export const RegionalLabel = (): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
 
-  return (
-    <span className="pv pv-regional basis-full text-label text-ring uppercase">
-      <RegionalCopy>{t.rich("regional.save", REGIONAL_TAGS)}</RegionalCopy>
-    </span>
-  )
+  return <RegionalText className="pv-regional basis-full text-label text-ring uppercase" text={t("regional.label")} />
 }
 
-export const PRICE_TAGS = { price: () => <Price amount={TIER_PRICES[LICENSE_TIER.CORE]} /> }
+export const PRICE_TAGS = { price: () => <Price tier={LICENSE_TIER.CORE} /> }
 
 const storeRegionalChoice = (isSelected: boolean): void => {
   document.cookie = serializeCookie({
@@ -170,9 +191,9 @@ const TierColumn = ({ Action, tier }: Readonly<{ Action: TierAction; tier: Licen
 
         <p className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="text-price text-foreground tabular-nums">
-            <Price amount={TIER_PRICES[tier]} />
+            <Price tier={tier} />
           </span>{" "}
-          <span className="text-spec text-muted-foreground">{t(`tiers.${tier}.period`)}</span> <RegionalSaving />
+          <span className="text-spec text-muted-foreground">{t(`tiers.${tier}.period`)}</span> <RegionalLabel />
         </p>
         <p className="mt-3 text-body-sm text-pretty text-muted-foreground">{t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES)}</p>
 
@@ -264,6 +285,8 @@ export const PricingTiers = ({ Action, offerClassName }: Readonly<{ Action: Tier
 export const TierStructuredData = (): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
   const locale = getCurrentLocale()
+  const prices = useTierPrices()
+  const currency = prices?.currency
   const home = localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })
   const organization = {
     "@id": ORGANIZATION_ID,
@@ -281,24 +304,27 @@ export const TierStructuredData = (): JSX.Element => {
     url: APP_URL,
   }
 
-  const products = LICENSE_TIERS.map((tier) => ({
-    "@id": `${home}#${tier}`,
-    "@type": "Product",
-    brand: { "@type": "Brand", name: APP_NAME },
-    description: t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
-    image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
-    name: `${APP_NAME} ${t(`tiers.${tier}.name`)}`,
-    offers: {
-      "@type": "Offer",
-      availability: SCHEMA_AVAILABILITY.IN_STOCK,
-      itemCondition: SCHEMA_ITEM_CONDITION.NEW,
-      price: TIER_PRICES[tier],
-      priceCurrency: CURRENCY_FORMAT.currency,
-      seller: { "@id": ORGANIZATION_ID },
-      url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
-    },
-    sku: tier,
-  }))
+  const products = LICENSE_TIERS.map((tier) => {
+    const regular = prices?.tiers[tier]?.regular
+
+    return {
+      "@id": `${home}#${tier}`,
+      "@type": "Product",
+      brand: { "@type": "Brand", name: APP_NAME },
+      description: t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
+      image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
+      name: `${APP_NAME} ${t(`tiers.${tier}.name`)}`,
+      offers: {
+        "@type": "Offer",
+        availability: SCHEMA_AVAILABILITY.IN_STOCK,
+        itemCondition: SCHEMA_ITEM_CONDITION.NEW,
+        ...(prices !== undefined && regular !== undefined && { price: regular, priceCurrency: prices.currency }),
+        seller: { "@id": ORGANIZATION_ID },
+        url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+      },
+      sku: tier,
+    }
+  })
 
   const application = {
     "@id": `${home}#application`,
@@ -306,13 +332,18 @@ export const TierStructuredData = (): JSX.Element => {
     applicationCategory: SCHEMA_APPLICATION_CATEGORY.DEVELOPER,
     image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
     name: APP_NAME,
-    offers: LICENSE_TIERS.map((tier) => ({
-      "@type": "Offer",
-      name: t(`tiers.${tier}.name`),
-      price: TIER_PRICES[tier],
-      priceCurrency: CURRENCY_FORMAT.currency,
-      url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
-    })),
+    offers: LICENSE_TIERS.map((tier) => {
+      const amounts = prices?.tiers[tier]
+
+      return {
+        "@type": "Offer",
+        name: t(`tiers.${tier}.name`),
+        price: amounts?.regular,
+        priceCurrency: amounts && currency,
+        sku: tier,
+        url: `${home}#${MARKETING_SECTION_IDS.PRICING}`,
+      }
+    }),
     publisher: { "@id": ORGANIZATION_ID },
     url: home,
   }
@@ -320,7 +351,9 @@ export const TierStructuredData = (): JSX.Element => {
   return (
     <script
       dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] })}
+      suppressHydrationWarning
       type="application/ld+json"
+      {...{ [TIER_PRICE_SLOT.OFFERS]: "" }}
     />
   )
 }

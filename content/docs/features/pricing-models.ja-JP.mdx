@@ -1,28 +1,27 @@
 ---
 title: "料金モデル"
-description: "プランの価格の決め方です。TIER_PRICES、Polar の製品、地域割引、ストアの通貨を扱います。管理画面にはまだ価格の画面がありません。"
+description: "プランの価格の決め方です。Polar の製品、地域割引、Worker がすべてのページに書き込む価格のスナップショット、ストアの通貨を扱います。管理画面にはまだ価格の画面がありません。"
 metaTitle: "料金モデル：プラン、価格、割引"
+metaDescription: "プランの価格の決め方です。Polar の製品、地域割引、価格のスナップショット、ストアの通貨を扱います。"
 ---
 
 このページは saasyland.com 自身の課金を説明します。生成したプロジェクトの課金は `src/data/marketing.ts` の `BILLING_GENERATION` で決まり、現在は <RepositoryFact name="billingGeneration" /> です。
 
-プランの価格は、以下のとおりコードと Polar で設定します。管理画面に価格の画面はありません。管理画面では[製品](/docs/features/products)を作成、編集、アーカイブでき、新しい製品には一回払いの価格が付きます。管理画面からの価格と料金モデルの管理は[ロードマップ](/docs/project/roadmap)にあります。
+プランの価格は Polar で設定し、サイトはそこから価格を読み取ります。管理画面に価格の画面はありません。管理画面では[製品](/docs/features/products)を作成、編集、アーカイブでき、新しい製品には一回払いの価格が付きます。管理画面からの価格と料金モデルの管理は[ロードマップ](/docs/project/roadmap)にあります。
 
 ## 価格の出どころ
 
-- **ランディングページ**: `src/data/license.ts` の `TIER_PRICES`。`core` <TierPrice tier="core" />、`complete` <TierPrice tier="complete" />、`agency` <TierPrice tier="agency" /> で、`Price` がページの言語で書式設定します。ランディングページの説明文は Core の価格を `{price}` として受け取り、ブログ記事とドキュメントのページは `<TierPrice tier="core" />` でプランの価格を表示するため、価格を手入力する文章はありません。コンサルティングカードの時間単価は `src/data/marketing.ts` の `CONSULTING_HOURLY_RATE` です。通話はメールで予約するもので Polar では販売しないため、地域価格はありません。
-- **決済**: `POLAR_PRODUCT_ID_CORE`、`POLAR_PRODUCT_ID_COMPLETE`、`POLAR_PRODUCT_ID_AGENCY` が参照する Polar の製品。地域価格やアップグレードの価格は、その決済セッション専用の価格として渡されます（[ライセンス](/docs/features/licences#starting-the-checkout)を参照）。
-- **地域価格**: `src/modules/license/license.pricing.ts` の `PPP_TIERS`。国のグループごとの価格の倍率です。`regionalPrice` はプランの価格に倍率を掛けてドル未満を切り捨て、その価格をプランのカードにも決済にも同じように使います。倍率は次のとおりです。
-
-<RepositoryTable name="pppTiers" columns={["価格の倍率", "国"]} />
-
-`bun run polar:verify:<environment>` は Polar の製品価格を `TIER_PRICES` と比較し、デプロイスクリプトは手動デプロイのたびに事前にこれを実行します。地域価格のために Polar で設定するものはありません。コードを先に変更し、その後で Polar を変更してください。[Polar の設定](/docs/getting-started/polar-setup)を参照してください。
+- **Polar**: `POLAR_PRODUCT_ID_CORE`、`POLAR_PRODUCT_ID_COMPLETE`、`POLAR_PRODUCT_ID_AGENCY` が指す製品が価格を持ちます。現在は `core` <TierPrice tier="core" />、`complete` <TierPrice tier="complete" />、`agency` <TierPrice tier="agency" /> です。Polar で価格を変えると、すべてのページに新しい価格が表示されます。
+- **スナップショット**: `readPolarPrices`（`src/integrations/polar/polar.prices.ts`）は、アーカイブされていない各製品の最初の固定価格と、すべての地域割引を読み取ります。`src/lib/polar-prices.ts` はそれらを 1 つの JSON 値として、`CACHE` KV 名前空間の `polar:prices` に保存します。`POLAR_EVENT_HANDLERS` の 1 つの要素が、Polar の `product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted` の各イベントで価格を読み直し、名前空間にスナップショットがないときは `readPriceSnapshot` が Polar を直接読み取ります。Worker は読み取った結果を `PRICE_SNAPSHOT_CACHE_SECONDS` の間キャッシュするため、変更はその時間内にすべての Cloudflare の拠点に届きます。
+- **ページ**: Worker は送り出すすべての HTML ページに価格を書き込みます（[ランディングページ](/docs/features/landing-page#pricing-and-regional-pricing)を参照）。そのため、プリレンダリングしたページはプリレンダリングのままで、価格を手入力する文章もありません。ドキュメントのページとブログ記事は、プランの価格を `<TierPrice tier="core" />` で、その価格が `ILLUSTRATIVE_HOURLY_RATE` で何時間分にあたるか（端数のない時間数）を `<TierPriceInHours tier="core" />` で表示し、ブログの FAQ の回答は `<corePrice></corePrice>` を使います。ランディングページの説明文は価格に触れません。プリレンダリングしたページの head はビルド時に書かれるためです。コンサルティングカードの時間単価は `src/data/marketing.ts` の `CONSULTING_HOURLY_RATE` です。通話はメールで予約するもので Polar では販売しないため、地域価格はありません。
+- **地域価格**: Polar のパーセント割引のうち、メタデータのキー `regional_pricing_countries` を持つものが地域の区分です（[Polar の設定](/docs/getting-started/polar-setup#regional-prices)を参照）。その国の購入者には、各プランの価格から割引を差し引き、`regionalAmount`（`src/modules/license/license.ppp.ts`）がドル未満を切り捨てた価格が、**地域価格** のラベルとともに表示されます。取り消し線を引いた価格はありません。Polar が割引を適用することはなく、決済はその価格を独自の価格として課金します（[ライセンス](/docs/features/licences#starting-the-checkout)を参照）。
+- **決済**: アップグレードの価格も同じスナップショットから読み取ります。新しいライセンスの決済は、まだ `src/data/license.ts` の `TIER_PRICES` と `PPP_TIERS`（`src/modules/license/license.pricing.ts`）の区分で課金します。どちらも Polar の設定を写したもので、異なる間は `bun run polar:verify:<environment>` が失敗するため、決済はカードに表示された価格で課金されます。この決済もスナップショットに移すことは[ロードマップ](/docs/project/roadmap)にあります。
 
 ## 通貨と価格
 
 - **ストアの通貨**: `src/modules/_core/constants/pricing.ts` の `DEFAULT_CURRENCY_CODE`。別の通貨で課金するには、ここを変更します。ほかの場所では定義されていません。`currency.ts` ではなく価格の定数と並べて置いているのは、ランディングページが `CURRENCIES` カタログを読み込まずに済むようにするためです。
-- **変わるもの**: `CURRENCY_FORMAT` と、それに伴うランディングページのすべての価格、プランのカード、ブログの `<TierPrice>`、コンサルティングの時間単価。どの画面も使っていない D1 の `product` テーブルのデフォルトの `currency`（`product.schema.ts`、`createProduct`。[製品](/docs/features/products)を参照）。管理ダッシュボードは、ストアの通貨に関係なく、各注文が支払われた通貨で売上を表示します。価格は `Intl.NumberFormat` によって通貨の最小単位に丸められます。`Intl.NumberFormat` は ISO 4217 の各通貨の小数桁数を把握しています。地域価格は `regionalPrice` が切り捨てるため、もともと整数の単位になっています。
-- **変わらないもの**: Polar は Polar の製品価格の通貨で課金するため、製品も同じ通貨と `TIER_PRICES` の金額に設定してください。価格を管理画面から管理して Polar から読み取るようになるまでは、`TIER_PRICES` が Polar の価格をそのまま写します。アフィリエイトへの支払いは、Affonso が支払いに使う米ドル、つまり `AFFILIATE_TERMS.PAYOUT_CURRENCY` のままです。
+- **変わるもの**: `CURRENCY_FORMAT` と、それに伴うコンサルティングの時間単価や、Polar が価格を持たない、サイトに表示されるすべての金額。`polar:verify` がすべてのプランの価格に求める通貨。アップグレードの際に支払い済みの額を差し引く注文。どの画面も使っていない D1 の `product` テーブルのデフォルトの `currency`（`product.schema.ts`、`createProduct`。[製品](/docs/features/products)を参照）。管理ダッシュボードは、ストアの通貨に関係なく、各注文が支払われた通貨で売上を表示します。
+- **変わらないもの**: プランの価格は、その Polar の価格の通貨で表示されます（`license.pricing.ts` の `tierPriceFormat`）。そのため、Polar の価格はストアの通貨で設定してください。価格は `Intl.NumberFormat` によって通貨の最小単位に丸められます。`Intl.NumberFormat` は ISO 4217 の各通貨の小数桁数を把握しています。地域価格は `regionalAmount` が切り捨てるため、もともと整数の単位になっています。アフィリエイトへの支払いは、Affonso が支払いに使う米ドル、つまり `AFFILIATE_TERMS.PAYOUT_CURRENCY` のままです。
 
 ## 関連ページ
 

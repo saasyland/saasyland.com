@@ -8,7 +8,7 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 
 [![Deploy](https://github.com/saasyland/saasyland.com/actions/workflows/deploy.yml/badge.svg)](https://github.com/saasyland/saasyland.com/actions/workflows/deploy.yml) [![E2E (full)](https://github.com/saasyland/saasyland.com/actions/workflows/e2e-full.yml/badge.svg)](https://github.com/saasyland/saasyland.com/actions/workflows/e2e-full.yml) [![Test coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](content/docs/tooling/test-coverage.en-US.mdx) [![Languages](https://img.shields.io/badge/languages-9-blue)](#localization-and-content) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-[**Live site**](https://saasyland.com) · [**Docs**](https://saasyland.com/docs) · [**CLI**](https://saasyland.com/docs/cli) · [**Licence**](#licensing) · [**Roadmap**](content/docs/project/roadmap.en-US.mdx)
+[**Get the CLI**](https://saasyland.com/tanstack-start?utm_source=github&utm_medium=readme&utm_campaign=get-the-cli) · [**Pricing**](https://saasyland.com/?utm_source=github&utm_medium=readme&utm_campaign=pricing#pricing) · [**Live site**](https://saasyland.com) · [**Docs**](https://saasyland.com/docs) · [**CLI docs**](https://saasyland.com/docs/cli) · [**Licence**](#licensing) · [**Roadmap**](content/docs/project/roadmap.en-US.mdx)
 
 </div>
 
@@ -419,7 +419,7 @@ The admin has no screens for pricing models, organizations and teams, the landin
 
 ## The SaaSy Land CLI
 
-The paid CLI writes a new project in the stack you choose, with its own tests, coverage gate, CI workflow and `AGENTS.md`. It is maintained separately and is not part of this repository; customers activate their licence and generate their projects with it as the [CLI guide](content/docs/cli/index.en-US.mdx) describes, and its [release notes](content/docs/cli/releases.en-US.mdx) and the [roadmap](content/docs/project/roadmap.en-US.mdx) say what it does today and what is arriving.
+The paid CLI writes a new project in the stack you choose, with its own tests, coverage gate, CI workflow and `AGENTS.md`. It is maintained separately and is not part of this repository; customers activate their licence and generate their projects with it as the [CLI guide](content/docs/cli/index.en-US.mdx) describes, and its [release notes](content/docs/cli/releases.en-US.mdx) and the [roadmap](content/docs/project/roadmap.en-US.mdx) say what it does today and what is arriving. [The TanStack Start page](https://saasyland.com/tanstack-start?utm_source=github&utm_medium=readme&utm_campaign=cli-section) shows the command, the project its default answers write and how it compares with supastarter and MakerKit.
 
 |                | This repository                                                                                                                                              | The SaaSy Land CLI                                                                                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

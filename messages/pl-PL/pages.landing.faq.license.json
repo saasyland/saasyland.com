@@ -6,7 +6,7 @@
     },
     "nextjs": {
       "question": "Czy to działa z Next.js?",
-      "answer": "Jeszcze nie. Dziś CLI generuje TanStack Start z Reactem. Next.js i pozostałe frameworki z konfiguratora są w <roadmap>planie rozwoju</roadmap>, a dopóki któryś z nich nie zostanie wydany, CLI go odrzuca, zamiast generować niedokończony projekt."
+      "answer": "Jeszcze nie. Dziś CLI generuje <product>TanStack Start z Reactem</product>. Next.js i pozostałe frameworki z konfiguratora są w <roadmap>planie rozwoju</roadmap>, a dopóki któryś z nich nie zostanie wydany, CLI go odrzuca, zamiast generować niedokończony projekt."
     }
   }
 }

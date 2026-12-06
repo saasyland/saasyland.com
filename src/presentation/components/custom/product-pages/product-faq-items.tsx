@@ -20,6 +20,11 @@ const TAGS = {
       {chunks}
     </Link>
   ),
+  product: (chunks: ReactNode) => (
+    <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.TANSTACK_START}>
+      {chunks}
+    </Link>
+  ),
   roadmap: (chunks: ReactNode) => (
     <AriaLink className={TEXT_LINK_CLASSNAME} href={ROUTES.DOCS.PROJECT.ROADMAP}>
       {chunks}

@@ -6,7 +6,7 @@
     },
     "nextjs": {
       "question": "Est-ce que ça fonctionne avec Next.js ?",
-      "answer": "Pas encore. Aujourd’hui, la CLI écrit du TanStack Start sur React. Next.js et les autres frameworks du configurateur figurent dans la <roadmap>feuille de route</roadmap>, et tant que chacun n’est pas disponible, la CLI le refuse au lieu d’écrire un projet à moitié fini."
+      "answer": "Pas encore. Aujourd’hui, la CLI écrit du <product>TanStack Start sur React</product>. Next.js et les autres frameworks du configurateur figurent dans la <roadmap>feuille de route</roadmap>, et tant que chacun n’est pas disponible, la CLI le refuse au lieu d’écrire un projet à moitié fini."
     }
   }
 }

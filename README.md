@@ -19,7 +19,8 @@ The landing page in December 2026. [View the full page](.github/assets/landing-p
 > [!NOTE]
 > **This repository is the website, not the CLI.** It is the MIT-licensed source of saasyland.com, free to fork. The [SaaSy Land CLI](#the-saasy-land-cli), sold separately, writes a new project in the stack you choose.
 
-**Product:** [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Features](#features) · [The SaaSy Land CLI](#the-saasy-land-cli) · [Technology](#technology) · [Performance](#performance) · [Licensing](#licensing)\
+**Product:** [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Features](#features) · [The SaaSy Land CLI](#the-saasy-land-cli) · [Technology](#technology) · [Performance](#performance) · [Licensing](#licensing)
+
 **Developers:** [Develop with real services](#develop-with-real-services) · [Configuration and integrations](#configuration-and-integrations) · [Project structure and conventions](#project-structure-and-conventions) · [Commands](#commands) · [Tests and CI](#tests-and-ci) · [Database and deployment](#database-and-deployment) · [Localization and content](#localization-and-content) · [Landing page videos](#landing-page-videos) · [Contributing](#contributing)
 
 ## What's inside

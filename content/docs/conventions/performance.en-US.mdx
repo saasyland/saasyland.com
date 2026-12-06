@@ -402,6 +402,25 @@ The Worker's `Link` header on HTML responses names the locale's fonts and nothin
 
 Measured on saasyland.com with Chromium, 15 interleaved runs per variant on three pages, with the edge's own Early Hints timing: hinting the fonts brought First Contentful Paint from 168–208 ms down to 144–164 ms. A stylesheet hint saved another 12–28 ms when its URL was current and nothing when a deploy had replaced it, and 25 minutes after a deploy, 67 of the 91 sitemap pages that got Early Hints still hinted the previous stylesheet. The stylesheet's `<link>` sits in the first kilobyte of every page, so the browser finds it with the first bytes of HTML. Hint only files whose URLs outlive a deploy.
 
+## Library styles arrive with the page
+
+A stylesheet that appears once the page is on screen makes the browser recalculate the style of every element and lay the page out again. React Aria adds one: the first pressable component that hydrates, a button, a link or a toggle, inserts `<style id="react-aria-pressable-style">` into `<head>`, a cascade layer that sets `touch-action` on every element with `data-react-aria-pressable`, so a tap is not held back for a double-tap zoom. On the landing page, at six times CPU slowdown, that was one task of about 240 ms after hydration, 154 ms of it recalculating the style of 2,895 elements.
+
+The root route renders the same rule in `<head>`, from `PRESS_STYLE` in `src/integrations/react-aria/react-aria.styles.ts`, under the id React Aria looks for before it inserts its style, so React Aria inserts nothing. React hoists the stylesheet above the rest of `<head>`, so an unnamed layer in that `<style>` would come after Tailwind's layers and beat them. The rule sits in a layer named `react-aria` instead, which `globals.css` declares before any other: it stays the weakest, as React Aria's own copy was at the start of `<head>`, and `touch-none` and `touch-manipulation` still win where a component sets them.
+
+`react-aria.styles.component.test.tsx` renders a React Aria button and fails when the rule React Aria inserts or the id it looks for differs from `PRESS_STYLE`, so an update of React Aria that changes them is caught, and when `globals.css` no longer declares the `react-aria` layer first. `e2e/specs/navigation.spec.ts` checks that every public page carries the style, holds one copy of it once hydrated and lets `touch-none` win over it.
+
+Lighthouse 13.7, a `bun run build:test` build behind an HTTP/2 proxy with compression, seven times CPU slowdown, medians of five interleaved runs. The style costs more the more elements a page has, so the short pages barely move:
+
+| Measure                               | Before | After  |
+| ------------------------------------- | ------ | ------ |
+| `/`, desktop: score                   | 87     | 92     |
+| `/`, desktop: Total Blocking Time     | 301 ms | 227 ms |
+| `/`, mobile: score                    | 98     | 99     |
+| `/`, mobile: Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`, mobile: Total Blocking Time | 101 ms | 100 ms |
+| `/docs`, mobile: Total Blocking Time  | 110 ms | 108 ms |
+
 ## Providers never wrap a route outlet
 
 TanStack Router wraps route outlets in Suspense boundaries, and React hydrates those boundaries later, in small slices. A context provider above them whose value changes right after hydration forces React to hydrate everything below it at once:

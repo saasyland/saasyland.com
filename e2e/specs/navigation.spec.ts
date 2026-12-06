@@ -13,6 +13,7 @@ import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigatio
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
 import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/idle-preload"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "../../src/lib/module-preloads"
+import { PRESS_STYLE } from "../../src/integrations/react-aria/react-aria.styles"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/test"
@@ -658,6 +659,50 @@ test.describe("script hints", () => {
       expect(hints).toHaveLength(1)
       expect(hints[0]).toContain(` href="${String(entry)}"`)
       expect(hints[0]?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
+    })
+  }
+})
+
+test.describe("React Aria's press style", () => {
+  for (const path of PUBLIC_PAGES) {
+    test(`${path} arrives in the HTML, so hydration inserts no style, and touch-none still beats it`, async ({ page, request }) => {
+      const html = await (await request.get(path)).text()
+
+      expect(html).toContain(`<style id="${PRESS_STYLE.id}">${PRESS_STYLE.css}</style>`)
+
+      await visit(page, path)
+
+      const pressStyles = await page.evaluate(
+        (id) => Array.from(document.querySelectorAll("style")).filter((style) => style.id === id || style.textContent.includes("data-react-aria-pressable")).length,
+        PRESS_STYLE.id,
+      )
+      const touchActions = await page.evaluate(() => {
+        const touchActionOf = (setUp: (element: HTMLDivElement) => void): string => {
+          const element = document.createElement("div")
+          setUp(element)
+          document.body.appendChild(element)
+          const { touchAction } = getComputedStyle(element)
+          element.remove()
+          return touchAction
+        }
+
+        return {
+          pressable: touchActionOf((element) => {
+            element.dataset["reactAriaPressable"] = "true"
+          }),
+          pressableWithTouchNone: touchActionOf((element) => {
+            element.dataset["reactAriaPressable"] = "true"
+            element.className = "touch-none"
+          }),
+          pressRule: touchActionOf((element) => {
+            element.style.touchAction = "pan-x pan-y pinch-zoom"
+          }),
+        }
+      })
+
+      expect(pressStyles).toBe(1)
+      expect(touchActions).toStrictEqual({ pressable: touchActions.pressRule, pressableWithTouchNone: "none", pressRule: touchActions.pressRule })
+      expect(touchActions.pressRule).not.toBe("auto")
     })
   }
 })

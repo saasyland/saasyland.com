@@ -402,6 +402,25 @@ Der `Link`-Header des Workers auf HTML-Antworten nennt die Schriften der Locale 
 
 Gemessen auf saasyland.com mit Chromium, 15 verschränkte Läufe pro Variante auf drei Seiten, mit dem tatsächlichen Early-Hints-Timing der Edge: Die Ankündigung der Schriften senkte den First Contentful Paint von 168–208 ms auf 144–164 ms. Eine Ankündigung des Stylesheets sparte weitere 12–28 ms, wenn seine URL aktuell war, und nichts, wenn ein Deployment sie ersetzt hatte; 25 Minuten nach einem Deployment kündigten 67 der 91 Sitemap-Seiten, die Early Hints erhielten, noch das vorherige Stylesheet an. Das `<link>` des Stylesheets steht im ersten Kilobyte jeder Seite, sodass der Browser es mit den ersten Bytes des HTML findet. Kündige nur Dateien an, deren URLs ein Deployment überdauern.
 
+## Stile aus Bibliotheken kommen mit der Seite [#library-styles-arrive-with-the-page]
+
+Ein Stylesheet, das erst erscheint, wenn die Seite schon zu sehen ist, lässt den Browser den Style jedes Elements neu berechnen und die Seite neu anordnen. React Aria fügt eines hinzu: Die erste Komponente, die auf Drücken reagiert und hydriert, ein Button, ein Link oder ein Toggle, setzt `<style id="react-aria-pressable-style">` in `<head>`, eine Kaskadenebene, die `touch-action` für jedes Element mit `data-react-aria-pressable` festlegt, damit ein Tippen nicht auf einen Doppeltipp zum Zoomen wartet. Auf der Landingpage war das bei sechsfacher CPU-Verlangsamung eine Task von etwa 240 ms nach der Hydrierung, davon 154 ms für die Style-Neuberechnung von 2.895 Elementen.
+
+Die Root-Route rendert dieselbe Regel in `<head>`, aus `PRESS_STYLE` in `src/integrations/react-aria/react-aria.styles.ts`, unter der ID, nach der React Aria vor dem Einfügen sucht, sodass React Aria nichts einfügt. React zieht das Stylesheet an den Anfang von `<head>`, daher käme eine unbenannte Ebene in diesem `<style>` nach den Ebenen von Tailwind und würde sie schlagen. Die Regel steht deshalb in einer Ebene namens `react-aria`, die `globals.css` vor allen anderen deklariert: Sie bleibt die schwächste, wie die eigene Kopie von React Aria am Anfang von `<head>`, und `touch-none` und `touch-manipulation` gewinnen weiterhin, wo eine Komponente sie setzt.
+
+`react-aria.styles.component.test.tsx` rendert einen Button von React Aria und schlägt fehl, wenn die Regel, die React Aria einfügt, oder die ID, nach der es sucht, von `PRESS_STYLE` abweicht, sodass ein Update von React Aria auffällt, das sie ändert, und wenn `globals.css` die Ebene `react-aria` nicht mehr zuerst deklariert. `e2e/specs/navigation.spec.ts` prüft, dass jede öffentliche Seite den Style enthält, nach der Hydrierung genau eine Kopie davon hat und `touch-none` Vorrang vor ihm lässt.
+
+Lighthouse 13.7, ein Build aus `bun run build:test` hinter einem HTTP/2-Proxy mit Kompression, siebenfache CPU-Verlangsamung, Mediane aus fünf abwechselnden Läufen. Der Stil kostet umso mehr, je mehr Elemente eine Seite hat, daher bewegen sich die kurzen Seiten kaum:
+
+| Messung                              | Vorher | Nachher |
+| ------------------------------------ | ------ | ------- |
+| `/`, Desktop: Score                  | 87     | 92      |
+| `/`, Desktop: Total Blocking Time    | 301 ms | 227 ms  |
+| `/`, mobil: Score                    | 98     | 99      |
+| `/`, mobil: Total Blocking Time      | 158 ms | 132 ms  |
+| `/terms`, mobil: Total Blocking Time | 101 ms | 100 ms  |
+| `/docs`, mobil: Total Blocking Time  | 110 ms | 108 ms  |
+
 ## Provider umschließen nie ein Routen-Outlet
 
 TanStack Router umschließt Routen-Outlets mit Suspense-Boundaries, und React hydriert diese Boundaries später, in kleinen Stücken. Ein Context-Provider darüber, dessen Wert sich direkt nach der Hydration ändert, zwingt React, alles darunter auf einmal zu hydrieren:

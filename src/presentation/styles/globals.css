@@ -1,3 +1,4 @@
+@layer react-aria;
 @import "tailwindcss" source("../../");
 @source not "../../**/*.{test,spec}.{ts,tsx}";
 @source not "../../**/__test__/**";

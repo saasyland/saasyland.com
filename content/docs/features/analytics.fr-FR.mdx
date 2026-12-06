@@ -1,14 +1,78 @@
 ---
 title: "Analytique"
-description: "Aucune analyse d’audience n’est collectée ; le tableau de bord d’administration présente les revenus et les inscriptions issus de D1, et l’observabilité de Workers conserve les journaux."
-metaTitle: "Analytique sans traceurs : revenus et inscrits"
-metaDescription: "Aucune mesure d’audience : le tableau de bord d’administration montre revenus et inscriptions issus de D1, l’observabilité de Workers garde les journaux."
+description: "Pages vues et visites comptées sans cookies, entonnoir d’inscription et de paiement, fidélisation et attrition issues de D1, sur un seul écran."
+metaTitle: "Statistiques sans cookies : visites, entonnoir"
 ---
 
 ## Dans l’administration
 
-Il n’y a pas d’écran d’analytique. Le [tableau de bord d’administration](/docs/features/admin-dashboard) présente ce que contient D1 : les revenus issus des copies des commandes de Polar, les nouveaux comptes, la progression des cours et les abonnés à la newsletter. Les pages vues, les visiteurs, la rétention et l’attrition nécessitent une source d’analytique que l’application n’a pas, si bien qu’aucun écran ne les affiche.
+`/admin/analytics`, sous **Statistiques** dans le menu d’administration, affiche les 7 ou 30 derniers jours, au choix en haut de la page, et garde ce choix dans l’adresse sous la forme `?range=7d` :
 
-## Ce qui est collecté
+- **Trafic** : les pages vues et les visites de la période, et les pages vues par jour.
+- **Pages les plus vues**, **Sources** et **Pays** : les dix pages les plus vues, la provenance des visites, d’après la balise de campagne ou, à défaut, le site qui renvoie ici, et le pays de chaque visite.
+- **Entonnoir d’inscription et de paiement** : combien de fois chaque étape a été atteinte sur la période, des visites jusqu’aux projets générés, avec la part de chaque étape par rapport à la précédente.
+- **Fidélisation des acheteurs** : les licences achetées chacun des 12 derniers mois, et combien d’entre elles ont été activées, utilisées pour générer un projet et sont toujours actives.
+- **Attrition** : la part des abonnements actifs au début de la période qui ont pris fin, les abonnements actifs dont la résiliation est prévue, et la part des commandes de la période qui ont été remboursées.
 
-Aucun script d’analytique n’est installé et aucun événement n’est enregistré. Le seul script tiers est le pixel de recommandation d’Affonso, qui ne se charge que lors d’une visite dont l’URL porte un paramètre de recommandation, et seulement si `AFFONSO_PROGRAM_ID` est défini et que `AFFILIATE_PROGRAM` indique que le programme est ouvert ([Programme d’affiliation](/docs/features/affiliates)). `wrangler.jsonc` active l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec, apparaissent dans le tableau de bord Cloudflare.
+Chaque section se charge indépendamment et affiche son squelette jusqu’à l’arrivée de ses données. Les fonctions serveur exécutent `authorized({ order: ["read"] })` : seul un administrateur peut donc les lire.
+
+## Ce qui est compté [#what-is-counted]
+
+Rien n’est stocké dans le navigateur et aucun script n’est ajouté aux pages. Deux types d’événements parviennent à Cloudflare Workers Analytics Engine, dans le jeu de données `saasyland_page_views` :
+
+- **Une page chargée depuis le Worker.** `run_worker_first` dans `wrangler.jsonc` envoie au Worker chaque requête HTML, pages prérendues comprises, et `countPageView` dans `src/lib/page-view-counter.ts`, qu’une entrée de `DOCUMENT_REWRITES` dans `src/server.ts` charge avec `waitUntil` une fois la page envoyée, compte chaque page HTML que le Worker renvoie à une navigation du navigateur : un `GET` avec `Sec-Fetch-Mode: navigate` et `Sec-Fetch-Dest: document`, sans en-tête de préchargement, depuis un navigateur dont l’agent utilisateur ne se présente ni comme un robot d’indexation ni comme Lighthouse. Ce sont les pages ouvertes depuis un autre site ou chargées directement : la première page d’une visite, un rechargement ou une page ouverte dans un nouvel onglet. Un lien interne affiche la page suivante dans le navigateur sans la demander au Worker : les pages ouvertes ainsi ne sont pas comptées, et le navigateur n’envoie rien à leur sujet. L’administration et l’espace client ne sont pas comptés.
+- **Un paiement commencé.** `createCheckout` dans `src/modules/order/order.checkout.ts` compte chaque paiement qu’il lance chez Polar, avec le forfait du produit.
+
+Chaque événement enregistre ces champs, et rien d’autre :
+
+| Champ    | Valeur                                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hôte     | L’hôte du site, pour que preview et production partagent le jeu de données et que chacune ne lise que ses propres événements                          |
+| Chemin   | Le chemin de la page, sans préfixe de locale ni chaîne de requête                                                                                     |
+| Locale   | La locale de la page                                                                                                                                  |
+| Entrée   | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                  |
+| Référent | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                |
+| Campagne | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur 64 caractères au plus |
+| Pays     | Le code pays à deux lettres de l’en-tête `cf-ipcountry` de Cloudflare                                                                                 |
+| Forfait  | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                               |
+
+Aucune adresse IP, aucun agent utilisateur, aucun cookie ni aucun identifiant n’est enregistré : deux événements ne peuvent donc être reliés ni entre eux ni à une personne. L’agent utilisateur n’est lu que pour écarter les robots d’indexation. Analytics Engine conserve les événements trois mois, puis les supprime.
+
+## Des visites, pas des visiteurs
+
+Compter des visiteurs uniques exige de quoi reconnaître un navigateur d’une fois sur l’autre : un cookie, ou un hachage de l’adresse IP et de l’agent utilisateur. Le site n’utilise ni l’un ni l’autre et compte donc des visites, c’est-à-dire des pages ouvertes depuis un autre site ou en tapant l’adresse, la définition qu’emploie Cloudflare Web Analytics pour ses propres visites. Un visiteur qui revient le lendemain compte comme une deuxième visite.
+
+## L’entonnoir
+
+L’entonnoir présente des totaux pour la période, et non les mêmes personnes suivies d’une étape à l’autre :
+
+1. **Visites**, depuis Analytics Engine.
+2. **Inscription ouverte avec un forfait choisi** : les vues de la page d’inscription dont le `redirect` porte le forfait choisi par un lien de la grille tarifaire, depuis Analytics Engine.
+3. **Comptes créés**, depuis la table `user`.
+4. **Adresses e-mail vérifiées**, parmi ces mêmes comptes.
+5. **Paiements commencés**, depuis Analytics Engine.
+6. **Commandes payées**, depuis les copies dans D1 des commandes de Polar.
+7. **Licences activées**, d’après la première activation de chaque licence.
+8. **Projets générés**, d’après le premier téléchargement de modèle de chaque licence.
+
+`getSalesFunnel` dans `src/modules/order/use-cases/get-sales-funnel.ts` lit les étapes issues de la base de données, et `getTraffic` dans `src/lib/analytics.ts` celles d’Analytics Engine.
+
+## Fidélisation et attrition
+
+Les deux viennent de la base de données, sans suivi. `getBuyerRetention` regroupe les licences par mois d’achat, et `getChurn` lit les abonnements et les commandes de la période. Les visites répétées d’un compte ne sont pas mesurées, car cela demanderait un suivi.
+
+## Configuration [#setting-it-up]
+
+1. `wrangler.jsonc` lie le jeu de données sous le nom `ANALYTICS` dans chaque environnement. Analytics Engine crée `saasyland_page_views` à la première écriture : il n’y a donc rien à provisionner. En `development` et en `test`, le binding est local et Wrangler ignore les écritures.
+2. Dans le tableau de bord Cloudflare, créez un jeton d’API avec l’autorisation **Account Analytics Read** pour le compte.
+3. Ajoutez-le au Worker sous le nom `CLOUDFLARE_ANALYTICS_TOKEN`, par exemple avec `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --env production`. Un déploiement conserve les secrets qu’il n’envoie pas : le jeton reste donc en place d’un déploiement à l’autre. L’API SQL a aussi besoin de `CLOUDFLARE_ACCOUNT_ID`, le secret que Drizzle Kit utilise déjà.
+
+Tant que le jeton n’est pas défini, les sections de trafic le signalent et renvoient ici, et l’entonnoir marque les étapes qu’il ne peut pas compter ; la fidélisation et l’attrition restent affichées. L’environnement `test` exige les deux secrets, et `.env.test` contient des valeurs factices que vérifie la doublure du fournisseur dans `src/platform/testing/mocks/analytics-engine.ts` : aucun test n’atteint donc Cloudflare.
+
+`wrangler.jsonc` active aussi l’`observability` de Workers : les journaux du Worker, y compris la sortie `console.error` des fonctions serveur en échec et d’une requête Analytics Engine en échec, apparaissent dans le tableau de bord Cloudflare.
+
+## Pages associées
+
+- [Tableau de bord d’administration](/docs/features/admin-dashboard)
+- [Environnement et bindings](/docs/reference/environment)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

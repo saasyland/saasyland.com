@@ -52,8 +52,9 @@ const PROJECT = { generated: new Set([GENERATED]), read: (file: string): string 
 
 describe("removedFeatures", () => {
   it("removes every feature that requires a removed one, directly or through another, and sorts them", () => {
-    expect(removedFeatures([FEATURE.LEGAL])).toStrictEqual([FEATURE.CATALOGUE, FEATURE.LEGAL, FEATURE.LICENSE])
+    expect(removedFeatures([FEATURE.LEGAL])).toStrictEqual([FEATURE.ANALYTICS, FEATURE.CATALOGUE, FEATURE.LEGAL, FEATURE.LICENSE])
     expect(removedFeatures([FEATURE.POLAR])).toStrictEqual([
+      FEATURE.ANALYTICS,
       FEATURE.BILLING,
       FEATURE.CATALOGUE,
       FEATURE.LICENSE,
@@ -84,7 +85,7 @@ describe("removedNames", () => {
         [ROUTES_FILE, [FEATURES[FEATURE.NEWSLETTER].names, FEATURES[FEATURE.TEAM].names].flatMap((names) => names?.[ROUTES_FILE] ?? [])],
       ]),
     )
-    expect(removedNames([FEATURE.ANALYTICS])).toStrictEqual(new Map())
+    expect(removedNames([FEATURE.PAGE_BUILDER])).toStrictEqual(new Map())
   })
 })
 
@@ -151,7 +152,7 @@ describe("featureRemoval", () => {
   })
 
   it("changes nothing when the kept files name nothing the removed features take away", () => {
-    expect(featureRemoval([FEATURE.ANALYTICS], FILES, PROJECT)).toMatchObject({ problems: [], sources: new Map() })
+    expect(featureRemoval([FEATURE.PAGE_BUILDER], FILES, PROJECT)).toMatchObject({ problems: [], sources: new Map() })
   })
 })
 

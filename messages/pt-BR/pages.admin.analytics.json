@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Analytics",
+    "description": "Visualizações de página e visitas contadas sem cookies, o funil do cadastro ao pagamento e como os compradores mantêm e usam suas licenças."
+  },
+  "title": "Analytics",
+  "description": "O Worker conta as páginas sem cookies nem identificadores, então estes números são de páginas e visitas, não de pessoas. A retenção e o churn vêm dos pedidos, das licenças e das assinaturas no banco de dados.",
+  "range": {
+    "label": "Período",
+    "7d": "7 dias",
+    "30d": "30 dias"
+  },
+  "traffic": {
+    "title": "Tráfego",
+    "description": "As visualizações de página contam as páginas carregadas do servidor: abertas a partir de outro site, digitando o endereço, recarregadas ou abertas em uma nova aba. As páginas abertas por um link dentro do site não são contadas. Uma visita é uma página aberta a partir de outro site ou digitando o endereço. As contagens vêm do Cloudflare Workers Analytics Engine, que as guarda por três meses.",
+    "views": "Visualizações de página",
+    "visits": "Visitas",
+    "series": "Visualizações de página",
+    "empty": "Nenhuma página foi vista neste período.",
+    "unconfigured": "As contagens de páginas não aparecem porque CLOUDFLARE_ANALYTICS_TOKEN não está definido neste deploy.",
+    "unavailable": "Não foi possível carregar as contagens de páginas do Cloudflare. Tente de novo em um minuto.",
+    "setUp": "Como configurar"
+  },
+  "pages": {
+    "title": "Páginas mais vistas",
+    "description": "As páginas vistas com mais frequência neste período.",
+    "page": "Página",
+    "views": "Visualizações",
+    "empty": "Nenhuma página foi vista neste período."
+  },
+  "sources": {
+    "title": "Origens",
+    "description": "De onde vieram as visitas: a tag de campanha do link ou, na falta dela, o site que trouxe o link.",
+    "source": "Origem",
+    "campaign": "Campanha",
+    "visits": "Visitas",
+    "direct": "Direto",
+    "noCampaign": "Nenhuma",
+    "empty": "Nenhuma visita foi contada neste período."
+  },
+  "countries": {
+    "title": "Países",
+    "description": "O país de onde veio cada visita, conforme o Cloudflare deduz da requisição.",
+    "country": "País",
+    "visits": "Visitas",
+    "unknown": "Desconhecido",
+    "empty": "Nenhuma visita foi contada neste período."
+  },
+  "funnel": {
+    "title": "Funil do cadastro ao pagamento",
+    "description": "Quantas vezes cada etapa foi alcançada neste período. Cada etapa é um total do período, não as mesmas pessoas acompanhadas de uma etapa para a outra.",
+    "steps": {
+      "visits": "Visitas",
+      "signUps": "Cadastro aberto com um pacote escolhido",
+      "accounts": "Contas criadas",
+      "verified": "E-mails confirmados",
+      "checkouts": "Pagamentos iniciados",
+      "orders": "Pedidos pagos",
+      "activated": "Licenças ativadas",
+      "generated": "Projetos gerados"
+    },
+    "ofPrevious": "{rate} da etapa anterior",
+    "notCounted": "Não contado"
+  },
+  "retention": {
+    "title": "Retenção de compradores",
+    "description": "As licenças compradas em cada mês e quantas delas foram ativadas, usadas para gerar um projeto e continuam ativas. Visitas de retorno não são medidas, porque isso exigiria rastreamento.",
+    "month": "Mês",
+    "buyers": "Licenças compradas",
+    "activated": "Ativadas",
+    "generated": "Geraram um projeto",
+    "active": "Ainda ativas"
+  },
+  "churn": {
+    "title": "Churn",
+    "description": "Assinaturas que terminaram e pedidos reembolsados neste período.",
+    "subscriptions": "Churn de assinaturas",
+    "subscriptionsDetail": "Terminaram {churned, number} de {active, plural, one {# assinatura ativa} other {# assinaturas ativas}} no início",
+    "cancelling": "Cancelamento agendado",
+    "cancellingDetail": "Assinaturas ativas que terminam com o período atual",
+    "refunds": "Taxa de reembolso",
+    "refundsDetail": "Foram reembolsados {refunded, number} de {orders, plural, one {# pedido feito} other {# pedidos feitos}} neste período",
+    "noBase": "Ainda sem base"
+  }
+}

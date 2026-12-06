@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Analítica",
+    "description": "Páginas vistas y visitas contadas sin cookies, el embudo de registro y pago, y cómo los compradores conservan y usan sus licencias."
+  },
+  "title": "Analítica",
+  "description": "El Worker cuenta las páginas sin cookies ni identificadores, de modo que son recuentos de páginas y visitas, no de personas. La retención y la pérdida de clientes salen de los pedidos, las licencias y las suscripciones de la base de datos.",
+  "range": {
+    "label": "Periodo",
+    "7d": "7 días",
+    "30d": "30 días"
+  },
+  "traffic": {
+    "title": "Tráfico",
+    "description": "Las páginas vistas cuentan las páginas cargadas desde el servidor: abiertas desde otro sitio, escribiendo la dirección, recargadas o abiertas en una pestaña nueva. Las páginas a las que se llega con un enlace dentro del sitio no se cuentan. Una visita es una página abierta desde otro sitio o escribiendo la dirección. Los recuentos vienen de Cloudflare Workers Analytics Engine, que los guarda durante tres meses.",
+    "views": "Páginas vistas",
+    "visits": "Visitas",
+    "series": "Páginas vistas",
+    "empty": "No se vio ninguna página en este periodo.",
+    "unconfigured": "Los recuentos de páginas no se muestran porque CLOUDFLARE_ANALYTICS_TOKEN no está configurado en este despliegue.",
+    "unavailable": "No se pudieron cargar los recuentos de páginas desde Cloudflare. Vuelve a intentarlo en un minuto.",
+    "setUp": "Cómo configurarlo"
+  },
+  "pages": {
+    "title": "Páginas más vistas",
+    "description": "Las páginas que más se vieron en este periodo.",
+    "page": "Página",
+    "views": "Páginas vistas",
+    "empty": "No se vio ninguna página en este periodo."
+  },
+  "sources": {
+    "title": "Fuentes",
+    "description": "De dónde vinieron las visitas: la etiqueta de campaña del enlace o, si no la hay, el sitio que enlazó aquí.",
+    "source": "Fuente",
+    "campaign": "Campaña",
+    "visits": "Visitas",
+    "direct": "Directo",
+    "noCampaign": "Ninguna",
+    "empty": "No se contó ninguna visita en este periodo."
+  },
+  "countries": {
+    "title": "Países",
+    "description": "El país de cada visita, tal como Cloudflare lo deduce de la petición.",
+    "country": "País",
+    "visits": "Visitas",
+    "unknown": "Desconocido",
+    "empty": "No se contó ninguna visita en este periodo."
+  },
+  "funnel": {
+    "title": "Embudo de registro y pago",
+    "description": "Cuántas veces se alcanzó cada paso en este periodo. Cada paso es un total del periodo, no las mismas personas seguidas de un paso al siguiente.",
+    "steps": {
+      "visits": "Visitas",
+      "signUps": "Registro abierto con un paquete elegido",
+      "accounts": "Cuentas creadas",
+      "verified": "Correos electrónicos verificados",
+      "checkouts": "Pagos iniciados",
+      "orders": "Pedidos pagados",
+      "activated": "Licencias activadas",
+      "generated": "Proyectos generados"
+    },
+    "ofPrevious": "{rate} del paso anterior",
+    "notCounted": "Sin contar"
+  },
+  "retention": {
+    "title": "Retención de compradores",
+    "description": "Licencias compradas cada mes y cuántas se activaron, se usaron para generar un proyecto y siguen activas. Las visitas repetidas no se miden, porque eso exigiría rastreo.",
+    "month": "Mes",
+    "buyers": "Licencias compradas",
+    "activated": "Activadas",
+    "generated": "Generaron un proyecto",
+    "active": "Siguen activas"
+  },
+  "churn": {
+    "title": "Pérdida de clientes",
+    "description": "Suscripciones que terminaron y pedidos reembolsados en este periodo.",
+    "subscriptions": "Bajas de suscripciones",
+    "subscriptionsDetail": "Terminaron {churned, number} de {active, plural, one {# suscripción activa} other {# suscripciones activas}} al inicio",
+    "cancelling": "Cancelación programada",
+    "cancellingDetail": "Suscripciones activas que terminan con su periodo actual",
+    "refunds": "Tasa de reembolsos",
+    "refundsDetail": "Se reembolsaron {refunded, number} de {orders, plural, one {# pedido hecho} other {# pedidos hechos}} en este periodo",
+    "noBase": "Aún sin base"
+  }
+}

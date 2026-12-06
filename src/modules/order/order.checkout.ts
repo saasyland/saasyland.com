@@ -16,6 +16,7 @@ import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import type { User } from "~/src/modules/user/user.types"
 
+import { countCheckoutStart } from "~/src/lib/checkout-counter"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 export type CheckoutTerms = Pick<models.CheckoutCreate, "allow_discount_codes" | "metadata" | "prices">
@@ -29,6 +30,10 @@ interface StartedCheckout {
   readonly checkoutId: string
   readonly url: string
 }
+
+type CheckoutListener = (checkout: { readonly locale: SupportedLocale; readonly productId: string; readonly request: Request }) => void
+
+const CHECKOUT_LISTENERS: readonly CheckoutListener[] = [countCheckoutStart]
 
 const PRODUCTS_WITH_OWN_CHECKOUT: readonly (readonly string[])[] = [Object.values(POLAR_PRODUCT_IDS)]
 
@@ -46,7 +51,8 @@ export const createCheckout = async (
   { locale, productId, returnPath, successPath }: Order["startCheckout"],
   terms: CheckoutTerms = {},
 ): Promise<StartedCheckout> => {
-  const origin = trustedRequestOrigin(getRequest())
+  const request = getRequest()
+  const origin = trustedRequestOrigin(request)
   const { id, url } = await polar.checkouts.create({
     allow_discount_codes: true,
     customer_email: user.email,
@@ -61,6 +67,10 @@ export const createCheckout = async (
     ...terms,
     metadata: { ...affonsoReferralMetadata(requestHeaders), ...terms.metadata, [ORDER_CHECKOUT_METADATA.LOCALE]: locale },
   })
+
+  for (const listen of CHECKOUT_LISTENERS) {
+    listen({ locale, productId, request })
+  }
 
   return { checkoutId: id, url }
 }

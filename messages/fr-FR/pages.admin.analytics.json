@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "title": "Statistiques",
+    "description": "Pages vues et visites comptées sans cookies, l’entonnoir de l’inscription au paiement, et la façon dont les acheteurs gardent et utilisent leurs licences."
+  },
+  "title": "Statistiques",
+  "description": "Le Worker compte les pages sans cookies ni identifiants : ce sont donc des comptes de pages et de visites, pas de personnes. La fidélisation et l’attrition viennent des commandes, des licences et des abonnements de la base de données.",
+  "range": {
+    "label": "Période",
+    "7d": "7 jours",
+    "30d": "30 jours"
+  },
+  "traffic": {
+    "title": "Trafic",
+    "description": "Les pages vues comptent les pages chargées depuis le serveur : ouvertes depuis un autre site, en tapant l’adresse, rechargées ou ouvertes dans un nouvel onglet. Les pages atteintes par un lien interne ne sont pas comptées. Une visite est une page ouverte depuis un autre site ou en tapant l’adresse. Les comptes viennent de Cloudflare Workers Analytics Engine, qui les conserve trois mois.",
+    "views": "Pages vues",
+    "visits": "Visites",
+    "series": "Pages vues",
+    "empty": "Aucune page n’a été vue sur cette période.",
+    "unconfigured": "Les comptes de pages ne s’affichent pas, car CLOUDFLARE_ANALYTICS_TOKEN n’est pas défini pour ce déploiement.",
+    "unavailable": "Les comptes de pages n’ont pas pu être chargés depuis Cloudflare. Réessayez dans une minute.",
+    "setUp": "Comment le configurer"
+  },
+  "pages": {
+    "title": "Pages les plus vues",
+    "description": "Les pages les plus vues sur cette période.",
+    "page": "Page",
+    "views": "Pages vues",
+    "empty": "Aucune page n’a été vue sur cette période."
+  },
+  "sources": {
+    "title": "Sources",
+    "description": "D’où viennent les visites : la balise de campagne du lien, ou à défaut le site qui renvoie ici.",
+    "source": "Source",
+    "campaign": "Campagne",
+    "visits": "Visites",
+    "direct": "Direct",
+    "noCampaign": "Aucune",
+    "empty": "Aucune visite n’a été comptée sur cette période."
+  },
+  "countries": {
+    "title": "Pays",
+    "description": "Le pays d’où vient chaque visite, tel que Cloudflare le déduit de la requête.",
+    "country": "Pays",
+    "visits": "Visites",
+    "unknown": "Inconnu",
+    "empty": "Aucune visite n’a été comptée sur cette période."
+  },
+  "funnel": {
+    "title": "Entonnoir d’inscription et de paiement",
+    "description": "Combien de fois chaque étape a été atteinte sur cette période. Chaque étape est un total pour la période, et non les mêmes personnes suivies d’une étape à l’autre.",
+    "steps": {
+      "visits": "Visites",
+      "signUps": "Inscription ouverte avec un forfait choisi",
+      "accounts": "Comptes créés",
+      "verified": "Adresses e-mail vérifiées",
+      "checkouts": "Paiements commencés",
+      "orders": "Commandes payées",
+      "activated": "Licences activées",
+      "generated": "Projets générés"
+    },
+    "ofPrevious": "{rate} de l’étape précédente",
+    "notCounted": "Non compté"
+  },
+  "retention": {
+    "title": "Fidélisation des acheteurs",
+    "description": "Les licences achetées chaque mois, et combien ont été activées, utilisées pour générer un projet et sont toujours actives. Les visites répétées ne sont pas mesurées, car cela demanderait un suivi.",
+    "month": "Mois",
+    "buyers": "Licences achetées",
+    "activated": "Activées",
+    "generated": "Projet généré",
+    "active": "Toujours actives"
+  },
+  "churn": {
+    "title": "Attrition",
+    "description": "Les abonnements terminés et les commandes remboursées sur cette période.",
+    "subscriptions": "Attrition des abonnements",
+    "subscriptionsDetail": "{churned, number} sur {active, plural, one {# abonnement actif} other {# abonnements actifs}} au début se sont terminés",
+    "cancelling": "Résiliation prévue",
+    "cancellingDetail": "Abonnements actifs qui prennent fin avec leur période en cours",
+    "refunds": "Taux de remboursement",
+    "refundsDetail": "{refunded, number} sur {orders, plural, one {# commande passée} other {# commandes passées}} sur cette période ont été remboursées",
+    "noBase": "Pas encore de base"
+  }
+}

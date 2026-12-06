@@ -36,6 +36,7 @@ const prepare = (query: string, values: SQLInputValue[] = []) => ({
 })
 
 const cache = new Map<string, string>()
+const analyticsDataPoints: AnalyticsEngineDataPoint[] = []
 const pendingTasks = new Set<Promise<unknown>>()
 
 interface StoredObject {
@@ -174,8 +175,11 @@ const createBucket = (objects: Map<string, StoredObject>) => ({
   resumeMultipartUpload: (key: string, uploadId: string) => multipartUpload(objects, key, uploadId),
 })
 
+export const takeAnalyticsDataPoints = (): AnalyticsEngineDataPoint[] => analyticsDataPoints.splice(0)
+
 export const resetTestBindings = (): void => {
   cache.clear()
+  analyticsDataPoints.length = 0
   for (const objects of buckets.values()) {
     objects.clear()
   }
@@ -185,6 +189,11 @@ export const resetTestBindings = (): void => {
 }
 export const env = {
   ...process.env,
+  ANALYTICS: {
+    writeDataPoint: (point: AnalyticsEngineDataPoint) => {
+      analyticsDataPoints.push(point)
+    },
+  },
   ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
   CACHE: {
     delete: async (key: string) => {

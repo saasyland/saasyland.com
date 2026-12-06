@@ -13,9 +13,13 @@ const GERMAN: SupportedLocale = "de-DE"
 const FIRST = "2026-11-01T10:00:00.000Z"
 const SECOND = "2026-11-10T22:30:00.000Z"
 const THIRD = "2026-11-20T08:15:00.000Z"
+const FOURTH = "2026-12-04T14:44:00.000Z"
+const FIFTH = "2026-12-05T09:00:00.000Z"
 const SEO_PAGE = `${ROUTES.DOCS.INDEX}/features/seo`
 
 const docsFile = (name: string, locale: string): string => `content/docs/${name}.${locale}.mdx`
+const termsFile = (locale: string): string => `messages/${locale}/pages.legal.terms.json`
+const page = (frontmatter: readonly string[], body: string): string => ["---", ...frontmatter, "---", "", body, ""].join("\n")
 const englishPage = (pathname: string) => ({ canonical: `${APP_URL}${pathname}`, lang: I18N.DEFAULT_LOCALE })
 const germanPage = (pathname: string) => ({ canonical: `${APP_URL}/${GERMAN}${pathname}`, lang: GERMAN })
 
@@ -43,11 +47,93 @@ const createSite = () => {
 describe("readCommitDates", () => {
   it("dates each file by the last commit that changed it", () => {
     const { path } = createSite()
-    const dates = readCommitDates(path)
+    const dates = readCommitDates(path, [
+      docsFile("features/seo", I18N.DEFAULT_LOCALE),
+      docsFile("features/seo", GERMAN),
+      termsFile(I18N.DEFAULT_LOCALE),
+    ])
 
-    expect(dates.get(docsFile("features/seo", I18N.DEFAULT_LOCALE))).toBe(FIRST)
-    expect(dates.get(docsFile("features/seo", GERMAN))).toBe(SECOND)
-    expect(dates.get(`messages/${I18N.DEFAULT_LOCALE}/pages.legal.terms.json`)).toBe(THIRD)
+    expect([...dates]).toStrictEqual([
+      [docsFile("features/seo", I18N.DEFAULT_LOCALE), FIRST],
+      [docsFile("features/seo", GERMAN), SECOND],
+      [termsFile(I18N.DEFAULT_LOCALE), THIRD],
+    ])
+  })
+
+  it("skips a commit that changes only what the head shows: a page's metaTitle and metaDescription, and a namespace's metadata", () => {
+    const repository = createGitRepository()
+    const seo = docsFile("features/seo", I18N.DEFAULT_LOCALE)
+    const terms = termsFile(I18N.DEFAULT_LOCALE)
+
+    repository.writeFile(seo, page(['title: "SEO"'], "Every page has a title."))
+    repository.writeFile(terms, JSON.stringify({ metadata: { title: "Terms" }, title: "Terms" }))
+    repository.commit("feat: write the pages", FIRST)
+    repository.writeFile(
+      seo,
+      page(['title: "SEO"', 'metaDescription: "How each page is found."', 'metaTitle: "SEO and sitemaps"'], "Every page has a title."),
+    )
+    repository.writeFile(terms, JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms" }))
+    repository.commit("fix(seo): give every page a search title", SECOND)
+
+    expect([...readCommitDates(repository.path, [seo, terms])]).toStrictEqual([
+      [seo, FIRST],
+      [terms, FIRST],
+    ])
+
+    repository.writeFile(
+      seo,
+      page(
+        ['title: "SEO"', 'metaDescription: "Where each page is found."', 'metaTitle: "SEO and sitemaps"'],
+        "Every page has a title and a description.",
+      ),
+    )
+    repository.writeFile(
+      terms,
+      JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms of sale" }),
+    )
+    repository.commit("docs: describe the descriptions", THIRD)
+    repository.writeFile(
+      seo,
+      page(
+        ['title: "Search"', 'metaDescription: "Where each page is found."', 'metaTitle: "Search and sitemaps"'],
+        "Every page has a title and a description.",
+      ),
+    )
+    repository.commit("docs: rename the page", FOURTH)
+
+    expect([...readCommitDates(repository.path, [seo, terms])]).toStrictEqual([
+      [seo, FOURTH],
+      [terms, THIRD],
+    ])
+  })
+
+  it("counts every change to messages it cannot read and to other files, and dates a file written again by its return", () => {
+    const repository = createGitRepository()
+    const terms = termsFile(I18N.DEFAULT_LOCALE)
+    const prices = "src/data/license.ts"
+    const changelog = `content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`
+
+    repository.writeFile(terms, "{}")
+    repository.writeFile(prices, "export const PRICE = 1")
+    repository.writeFile(changelog, "- First")
+    repository.commit("feat: write the site", FIRST)
+    repository.writeFile(prices, "export const PRICE = 2")
+    repository.removeFile(changelog)
+    repository.commit("fix: raise the price and drop the entry", SECOND)
+    repository.writeFile(changelog, "- First")
+    repository.commit("docs: bring the entry back", THIRD)
+    repository.writeFile(terms, "[]")
+    repository.commit("fix: write the terms as a list", FOURTH)
+    repository.writeFile(terms, "[ ]")
+    repository.commit("style: space the list", FIFTH)
+
+    expect(readCommitDates(repository.path, [terms, prices, changelog])).toStrictEqual(
+      new Map([
+        [terms, FIFTH],
+        [prices, SECOND],
+        [changelog, THIRD],
+      ]),
+    )
   })
 
   it("fails in a shallow clone, whose history is missing", () => {
@@ -58,10 +144,10 @@ describe("readCommitDates", () => {
     )
   })
 
-  it("fails in a clone without the trees of its history instead of fetching them one by one", () => {
+  it("fails in a partial clone instead of fetching the files of its history one by one", () => {
     const clone = createSite().cloneWithoutTrees()
 
-    expect(() => readCommitDates(clone)).toThrow(`${clone} is a clone without the trees of its history`)
+    expect(() => readCommitDates(clone, [])).toThrow(`${clone} is a partial clone without the files of its history`)
   })
 })
 

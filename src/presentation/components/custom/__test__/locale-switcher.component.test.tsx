@@ -14,9 +14,15 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { getLocaleName } from "~/src/modules/_core/constants/locale"
 
-import { LocaleSelect, LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"
+import { LOCALE_SUGGESTION_STORAGE } from "~/src/lib/locale-suggestion"
+
+import { LocaleGlobe, LocaleSelect, LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"
 
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
+
+const keepPage = (event: MouseEvent): void => {
+  event.preventDefault()
+}
 
 const renderSwitcher = (path = "/") => {
   renderWithRouter(
@@ -78,6 +84,18 @@ describe("locale switcher", () => {
     expect(menu).toHaveAttribute("open")
   })
 
+  it("remembers a chosen language, so the site stops suggesting another one", async () => {
+    localStorage.clear()
+    document.addEventListener("click", keepPage)
+    const { menu, trigger, user } = renderSwitcher()
+
+    await user.click(trigger)
+    await user.click(within(menu).getByRole("link", { name: getLocaleName("pl-PL") }))
+    document.removeEventListener("click", keepPage)
+
+    expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  })
+
   it("closes on Escape and ignores other keys", async () => {
     const { menu, trigger, user } = renderSwitcher()
 
@@ -88,6 +106,26 @@ describe("locale switcher", () => {
     await user.keyboard("{Escape}")
     expect(menu).not.toHaveAttribute("open")
     expect(trigger).toHaveFocus()
+  })
+})
+
+describe("locale globe", () => {
+  it("names the current language behind a globe and links every supported language to the current page", async () => {
+    renderWithRouter(
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        <LocaleGlobe />
+      </IntlProvider>,
+      { router: createTestRouter("/blog") },
+    )
+    const menu = screen.getByRole("group")
+    const trigger = within(menu).getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`)
+    expect(trigger).toHaveClass("sr-only")
+
+    await userEvent.setup({ delay: null }).click(trigger)
+
+    expect(menu).toHaveAttribute("open")
+    expect(within(menu).getByRole("link", { name: getLocaleName("de-DE") })).toHaveAttribute("href", "/de-DE/blog")
+    expect(within(menu).getByRole("link", { current: true })).toHaveAccessibleName(getLocaleName(I18N.DEFAULT_LOCALE))
   })
 })
 
@@ -115,6 +153,7 @@ describe("locale select", () => {
     await user.click(await screen.findByRole("option", { name: getLocaleName("pl-PL") }))
 
     expect(assign).toHaveBeenCalledWith("/pl-PL/docs/guides")
+    expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
   })
 
   it("ignores an empty selection from the native select", async () => {

@@ -1,7 +1,7 @@
 import type { ComponentProps, JSX, ReactNode } from "react"
 
 import { useRouterState } from "@tanstack/react-router"
-import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, Globe } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -11,6 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { getLocaleName } from "~/src/modules/_core/constants/locale"
 
 import { cn } from "~/src/lib/cn"
+import { settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
 
 import {
   Select,
@@ -25,19 +26,31 @@ import {
 const SUMMARY_CLASS =
   "inline-flex min-h-6 cursor-pointer list-none items-center gap-1.5 rounded-sm text-body whitespace-nowrap text-muted-foreground transition-colors duration-300 select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:text-foreground [&::-webkit-details-marker]:hidden"
 
-const MENU_CLASS = "absolute end-0 bottom-full z-50 mb-3 min-w-40 border border-border bg-background p-1 shadow-lg"
+const GLOBE_CLASS =
+  "flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground transition-colors duration-200 ease-exp select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:text-foreground [&::-webkit-details-marker]:hidden"
+
+const MENU_CLASS = "absolute end-0 z-50 min-w-40 rounded-lg border border-border bg-background p-1 shadow-lg"
 
 const ITEM_CLASS =
-  "flex items-center justify-between gap-4 px-2 py-1.5 text-body whitespace-nowrap text-muted-foreground transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground aria-[current]:text-foreground"
+  "flex items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-body whitespace-nowrap text-muted-foreground transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground aria-[current]:text-foreground"
 
 const TRIGGER_TAGS = {
   hidden: (chunks: ReactNode) => <span className="sr-only">{chunks}</span>,
 }
 
-const LocaleSwitcher = ({ className, ...props }: ComponentProps<"details">): JSX.Element => {
+const SPOKEN_TRIGGER_TAGS = {
+  hidden: (chunks: ReactNode) => chunks,
+}
+
+type LocaleMenuProps = Omit<ComponentProps<"details">, "children"> & {
+  readonly children: ReactNode
+  readonly menuClassName: string
+  readonly summaryClassName: string
+}
+
+const LocaleMenu = ({ children, className, menuClassName, summaryClassName, ...props }: LocaleMenuProps): JSX.Element => {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const currentLocale = getCurrentLocale()
-  const t = useTranslations("components.custom.locale-switcher")
 
   const basePath = deLocalizePathname(pathname)
 
@@ -52,18 +65,17 @@ const LocaleSwitcher = ({ className, ...props }: ComponentProps<"details">): JSX
       }}
     >
       <summary
-        className={SUMMARY_CLASS}
+        className={summaryClassName}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.currentTarget.parentElement?.removeAttribute("open")
           }
         }}
       >
-        {t.rich("trigger", { ...TRIGGER_TAGS, language: getLocaleName(currentLocale) })}
-        <ChevronDownIcon aria-hidden className="size-3.5 opacity-70 transition-transform duration-300 group-open:rotate-180" />
+        {children}
       </summary>
 
-      <ul className={MENU_CLASS}>
+      <ul className={cn(MENU_CLASS, menuClassName)}>
         {I18N.SUPPORTED_LOCALES.map((locale) => (
           <li key={locale}>
             <a
@@ -72,6 +84,7 @@ const LocaleSwitcher = ({ className, ...props }: ComponentProps<"details">): JSX
               href={localizePathname({ locale, pathname: basePath })}
               hrefLang={locale}
               lang={locale}
+              onClick={settleLocaleSuggestion}
               onMouseDown={(event) => {
                 event.preventDefault()
               }}
@@ -83,6 +96,28 @@ const LocaleSwitcher = ({ className, ...props }: ComponentProps<"details">): JSX
         ))}
       </ul>
     </details>
+  )
+}
+
+const LocaleSwitcher = (props: ComponentProps<"details">): JSX.Element => {
+  const t = useTranslations("components.custom.locale-switcher")
+
+  return (
+    <LocaleMenu {...props} menuClassName="bottom-full mb-3" summaryClassName={SUMMARY_CLASS}>
+      {t.rich("trigger", { ...TRIGGER_TAGS, language: getLocaleName(getCurrentLocale()) })}
+      <ChevronDownIcon aria-hidden className="size-3.5 opacity-70 transition-transform duration-300 group-open:rotate-180" />
+    </LocaleMenu>
+  )
+}
+
+const LocaleGlobe = (props: ComponentProps<"details">): JSX.Element => {
+  const t = useTranslations("components.custom.locale-switcher")
+
+  return (
+    <LocaleMenu {...props} menuClassName="top-full mt-2" summaryClassName={GLOBE_CLASS}>
+      <Globe aria-hidden className="size-4" strokeWidth={1.5} />
+      <span className="sr-only">{t.rich("trigger", { ...SPOKEN_TRIGGER_TAGS, language: getLocaleName(getCurrentLocale()) })}</span>
+    </LocaleMenu>
   )
 }
 
@@ -98,6 +133,7 @@ const LocaleSelect = (): JSX.Element => {
       fieldLabelClassName="sr-only"
       onChange={(value) => {
         if (typeof value === "string" && isSupportedLocale(value)) {
+          settleLocaleSuggestion()
           globalThis.location.assign(localizePathname({ locale: value, pathname }))
         }
       }}
@@ -128,4 +164,4 @@ const LocaleSelect = (): JSX.Element => {
   )
 }
 
-export { LocaleSelect, LocaleSwitcher }
+export { LocaleGlobe, LocaleSelect, LocaleSwitcher }

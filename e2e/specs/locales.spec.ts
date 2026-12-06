@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs"
 
 import * as zod from "zod"
 
+import navigationMessages from "../../messages/en-US/components.custom.navigation.json" with { type: "json" }
 import { I18N, type SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
+import { getLocaleName } from "../../src/modules/_core/constants/locale"
 import { expect, test } from "../fixtures/test"
 
 const legalPages = ["privacy", "terms", "refunds", "licence"] as const
@@ -85,4 +87,36 @@ test("choosing a language in the footer's switcher opens the same page in that l
 
   await choose(I18N.DEFAULT_LOCALE)
   await expect(page).toHaveURL(path)
+})
+
+test("choosing a language in the header's globe opens the same page in that language", async ({ appPage, page }) => {
+  const path = "/docs/getting-started/installation"
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(path)
+  await appPage.waitForAppReady()
+
+  const globe = page.getByRole("banner").locator("details")
+  await globe.locator("summary").click()
+  await expect(globe.getByRole("link")).toHaveCount(I18N.SUPPORTED_LOCALES.length)
+  await globe.locator(`a[hreflang="${SWITCHED_LOCALE}"]`).click()
+
+  await expect(page).toHaveURL(`/${SWITCHED_LOCALE}${path}`)
+  await expect(page.locator("html")).toHaveAttribute("lang", SWITCHED_LOCALE)
+  await expect(page.getByRole("banner").locator('details a[aria-current="true"]')).toHaveAttribute("hreflang", SWITCHED_LOCALE)
+})
+
+test("choosing a language in the mobile menu opens the same page in that language", async ({ appPage, page }) => {
+  const path = "/docs/getting-started/installation"
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(path)
+  await appPage.waitForAppReady()
+  await appPage.waitForHydration(page.getByRole("banner"))
+
+  await page.getByRole("banner").getByRole("button", { name: navigationMessages.openMenu }).click()
+  const menu = page.getByRole("dialog", { name: navigationMessages.menu })
+  await menu.getByRole("button", { name: getLocaleName(I18N.DEFAULT_LOCALE) }).click()
+  await page.getByRole("option", { exact: true, name: getLocaleName(SWITCHED_LOCALE) }).click()
+
+  await expect(page).toHaveURL(`/${SWITCHED_LOCALE}${path}`)
+  await expect(page.locator("html")).toHaveAttribute("lang", SWITCHED_LOCALE)
 })

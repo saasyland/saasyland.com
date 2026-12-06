@@ -1,7 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { Link, useLinkProps } from "@tanstack/react-router"
-import { ArrowUpRight, Menu, X } from "lucide-react"
+import { ArrowUpRight, Globe, Menu, X } from "lucide-react"
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
@@ -16,6 +16,7 @@ import { followAttributes } from "~/src/lib/seo"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
+import { LocaleSelect } from "~/src/presentation/components/custom/locale-switcher"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 
 import { ROUTES } from "~/src/routes"
@@ -87,6 +88,10 @@ export const MobileMenu = (): JSX.Element => {
                 <a {...startBuilding} aria-current={undefined} className={cn("mt-6 w-full", CTA_CLASSES.PRIMARY)}>
                   {t("components.custom.navigation.getStarted")}
                 </a>
+                <div className="mt-6 flex items-center gap-3">
+                  <Globe aria-hidden className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                  <LocaleSelect />
+                </div>
               </div>
             </div>
           </Dialog>

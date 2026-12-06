@@ -161,9 +161,29 @@ export const CORE_FLOWS = [
   {
     feature: FLOW_FEATURE.I18N,
     id: "language-switcher",
-    outcome: "Choosing a language in the footer's switcher opens the same page in that language",
+    outcome: "Choosing a language in the footer's switcher, the header's globe or the mobile menu opens the same page in that language",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "locales.spec.ts", title: "choosing a language in the footer's switcher opens the same page in that language" }],
+    tests: [
+      { spec: "locales.spec.ts", title: "choosing a language in the footer's switcher opens the same page in that language" },
+      { spec: "locales.spec.ts", title: "choosing a language in the header's globe opens the same page in that language" },
+      { spec: "locales.spec.ts", title: "choosing a language in the mobile menu opens the same page in that language" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.I18N,
+    id: "language-suggestion",
+    outcome:
+      "A visitor whose browser prefers another of the site's languages is offered the same page in it, worded in that language, once the page is idle; following or dismissing the offer ends it for good",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "locale-suggestion.spec.ts",
+        title: "a browser that prefers German is offered the English page in German, and the offer opens the German page",
+      },
+      { spec: "locale-suggestion.spec.ts", title: "a dismissed offer stays away after a reload" },
+      { spec: "locale-suggestion.spec.ts", title: "Escape closes the offer from the keyboard" },
+      { spec: "locale-suggestion.spec.ts", title: "a browser that prefers the page's language is offered nothing" },
+    ],
   },
   {
     feature: FLOW_FEATURE.SECURITY,

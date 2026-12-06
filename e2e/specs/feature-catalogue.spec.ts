@@ -33,8 +33,8 @@ test("the header's Features link opens What's in the box, whose link lists every
   await expect(page.getByRole("main").getByRole("region").getByRole("listitem").getByRole("heading", { level: 3 })).toHaveCount(FEATURE_COUNT)
 
   await page
-    .getByRole("region", { name: catalogue.groups.accounts.title })
-    .getByRole("link", { exact: true, name: catalogue.groups.accounts.features.password })
+    .getByRole("region", { name: catalogue.groups.payments.title })
+    .getByRole("link", { exact: true, name: catalogue.groups.payments.features.checkout })
     .click()
 
   await expect(page).toHaveURL(firstFeature?.docs ?? ROUTES.DOCS.INDEX)

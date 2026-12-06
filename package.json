@@ -231,7 +231,8 @@
     "fumadocs-core@16.19.7": "patches/fumadocs-core@16.19.7.patch",
     "@tanstack/react-start-client@1.168.45": "patches/@tanstack%2Freact-start-client@1.168.45.patch",
     "react-aria@3.53.1": "patches/react-aria@3.53.1.patch",
-    "@tanstack/start-server-core@1.169.45": "patches/@tanstack%2Fstart-server-core@1.169.45.patch"
+    "@tanstack/start-server-core@1.169.45": "patches/@tanstack%2Fstart-server-core@1.169.45.patch",
+    "react-dom@19.3.1": "patches/react-dom@19.3.1.patch"
   },
   "trustedDependencies": [
     "sharp"

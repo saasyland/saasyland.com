@@ -2,28 +2,63 @@
 title: "Prérequis"
 description: "Les outils et les comptes nécessaires pour lancer et déployer SaaSy Land."
 metaTitle: "Prérequis : outils et comptes nécessaires"
-metaDescription: "Les outils à installer et les comptes à ouvrir avant de lancer et de déployer SaaSy Land, avec la version de chaque outil et son utilité."
+metaDescription: "Les versions de Bun, Node.js et Git dont SaaSy Land a besoin, les outils facultatifs pour les vidéos et les tests visuels, et les comptes de chaque mode."
 ---
+
+Ce qu’il vous faut dépend de jusqu’où vous menez la mise en place. La préversion de test isolée et tous les tests automatisés n’ont besoin que des trois outils ci-dessous. Le serveur de développement demande en plus des comptes chez les fournisseurs d’e-mail, de connexion et de paiement, et un déploiement, un compte Cloudflare.
 
 ## Outils
 
-| Outil   | Version                                              | Pourquoi                                                                                                           |
-| ------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Bun     | <RepositoryFact name="bunVersion" />                 | Gestionnaire de paquets et lanceur de scripts ; `packageManager` dans `package.json` et la CI fixent cette version |
-| Node.js | <RepositoryFact name="nodeVersion" /> ou plus récent | La version de `.nvmrc`, lue par `nvm use` et par la CI. La base de données de test utilise `node:sqlite`           |
-| Git     | Toute version récente                                | L’étape d’installation configure les hooks Git                                                                     |
+| Outil   | Version                                              | Pourquoi                                                                                                                                                                                    |
+| ------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun     | <RepositoryFact name="bunVersion" />                 | Installe les dépendances depuis `bun.lock` et exécute chaque script du projet. `packageManager` dans `package.json` fixe la version, et la CI installe celle-ci                             |
+| Node.js | <RepositoryFact name="nodeVersion" /> ou plus récent | Exécute les outils en ligne de commande qu’appellent les scripts, comme `vp`, `wrangler` et `playwright`, et la D1 en mémoire de Vitest utilise `node:sqlite`. `.nvmrc` contient la version |
+| Git     | Toute version récente                                | `bun install` configure les hooks Git et s’arrête quand Git ne les exécuterait pas                                                                                                          |
 
-Wrangler, drizzle-kit, Playwright et la CLI Vite+ sont des dépendances de développement ; exécutez-les avec les scripts du projet ou avec `bunx`. Les tests dans le navigateur nécessitent aussi les navigateurs Playwright installés par `bun run test:e2e:install`.
+Vérifiez ce que vous avez :
+
+```sh
+bun --version
+node --version
+git --version
+```
+
+Bun doit afficher <RepositoryFact name="bunVersion" />, et Node.js <RepositoryFact name="nodeVersion" /> ou une version plus récente. Avec nvm, `nvm install` et `nvm use` à la racine du dépôt prennent la version de `.nvmrc`, comme la CI. [Le guide d’installation de Bun](https://bun.com/docs/installation#installing-older-versions) montre comment installer une version précise de Bun.
+
+Wrangler, drizzle-kit, Playwright et la CLI Vite+ sont des dépendances de développement que `bun install` place dans `node_modules`. Exécutez-les avec les scripts du projet ou avec `bunx`, pour qu’ils gardent les versions de `bun.lock`.
+
+## Outils facultatifs
+
+Seuls les scripts nommés ici ont besoin de ces outils.
+
+| Outil                         | Nécessaire pour                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Les navigateurs de Playwright | Les tests dans le navigateur : `bun run test:e2e:install` installe Chromium et WebKit avec leurs dépendances système                                   |
+| Docker                        | `bun run test:visual`, qui exécute Chromium dans l’image <RepositoryFact name="visualBrowserImage" />                                                  |
+| FFmpeg                        | Encoder les vidéos des leçons avec `video:encode:*` et `video:publish:*` ; `FFMPEG` et `FFPROBE` indiquent aux scripts des binaires hors de votre PATH |
+| `img2webp` de libwebp         | `bun run readme:media`, qui enregistre les images du README                                                                                            |
+| OpenSSL                       | Générer `AUTH_SECRET` avec `openssl rand -base64 48`, comme le montre [Variables d’environnement](/docs/getting-started/environment-variables)         |
 
 ## Comptes
 
-La préversion de test isolée et tous les tests automatisés ne nécessitent ni compte ni identifiants. Le développement et le déploiement utilisent de vrais services :
+| Mode                                            | Comptes                                                                                                                                                                                                                                                               |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Préversion de test isolée, Vitest et Playwright | Aucun : `.env.test` contient des identifiants factices, et le Worker de test intercepte les requêtes vers Resend et Polar                                                                                                                                             |
+| Serveur de développement                        | Resend avec un expéditeur vérifié, des applications OAuth GitHub et Google pour la connexion sociale, et une organisation Polar dans le sandbox avec des produits pour les forfaits Core, Complete et Agency. Pas de compte Cloudflare : ses D1, KV et R2 sont locaux |
+| Préversion et production                        | Un compte Cloudflare avec Workers, D1, KV et R2, et les mêmes fournisseurs pour chaque environnement, avec le serveur de production de Polar pour la production                                                                                                       |
 
-- Un compte Cloudflare avec D1, KV, R2 et Workers pour les déploiements de préversion et de production. Le serveur de développement utilise des ressources locales et n’a pas besoin de compte.
-- Des applications OAuth GitHub et Google pour la connexion avec GitHub ou Google.
-- Resend avec un expéditeur vérifié. Une inscription par e-mail ouvre une session tout de suite, mais sans Resend aucun lien de confirmation n’arrive : la clé de licence, le portail client, les leçons payantes et toute nouvelle connexion restent bloqués.
-- Polar, en mode sandbox pour le développement, avec trois produits pour les forfaits Core, Complete et Agency.
+Sans Resend, un nouveau compte par e-mail est connecté tout de suite, mais aucun lien de confirmation n’arrive : la clé de licence, le portail client, les leçons payantes et toute nouvelle connexion restent bloqués. [Variables d’environnement](/docs/getting-started/environment-variables) liste chaque clé que fournissent ces comptes, dont le jeton d’analytics facultatif et la GitHub App de l’éditeur du blog, et [Configurer Polar](/docs/getting-started/polar-setup) détaille l’organisation Polar.
+
+## Problèmes courants [#common-problems]
+
+**`docker could not pull <image>; start Docker and try again`.** `bun run test:visual` n’a trouvé aucun Docker en marche. Démarrez Docker, puis relancez la commande.
+
+**`Could not read <file>. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`** Un script vidéo n’a pas trouvé FFmpeg. Installez-le, ou donnez à `FFMPEG` et `FFPROBE` les chemins de ses binaires.
+
+**`img2webp failed; it comes with libwebp (brew install webp)`.** `bun run readme:media` a besoin de `img2webp` de libwebp.
+
+**Un nouveau compte ne reçoit jamais son e-mail de confirmation.** Dans le serveur de développement, c’est Resend qui l’envoie : vérifiez `RESEND_API_KEY` et que `RESEND_EMAIL_FROM` utilise un expéditeur vérifié par Resend. La préversion de test n’envoie rien et garde chaque e-mail, qu’affiche `/__test/emails?to=<address>` ([Débogage local](/docs/guides/local-debugging)).
 
 ## Étape suivante
 
-Poursuivez avec l'[installation](/docs/getting-started/installation).
+Poursuivez avec l’[installation](/docs/getting-started/installation).

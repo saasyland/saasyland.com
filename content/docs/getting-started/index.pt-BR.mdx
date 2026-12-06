@@ -1,21 +1,68 @@
 ---
 title: "Visão geral"
 description: "Do clone do repositório a uma aplicação rodando e implantada."
-metaDescription: "Do clone do repositório a uma aplicação rodando e implantada: pré-requisitos, instalação, primeira execução, variáveis de ambiente e deploy de um preview."
+metaDescription: "Rode o SaaSy Land localmente sem contas com quatro comandos, ou com os provedores reais, e faça o deploy de um preview na Cloudflare: as páginas em ordem."
 metaTitle: "Primeiros passos: do clone ao deploy"
 ---
 
-Há duas formas de executar o SaaSy Land localmente. O preview de testes isolado não precisa de contas: ele usa D1, KV e R2 locais e contas de teste criadas pelo seed, e intercepta as requisições aos provedores. O desenvolvimento com hot reload se conecta à Cloudflare e aos provedores reais.
+Estas páginas levam o repositório do SaaSy Land, o código-fonte de saasyland.com, de um clone recém-feito a uma cópia rodando na sua máquina e depois a um deploy de preview na Cloudflare. É uma única aplicação TanStack Start que roda como Cloudflare Worker com D1, KV e R2. O Bun a instala e executa os scripts, e o Vite+ roda o servidor de desenvolvimento, os builds e os testes. Para criar um projeto seu com a linha de comando `saasyland`, leia [CLI do SaaSy Land](/docs/cli).
+
+## Duas formas de rodar localmente
+
+- O **preview de testes isolado** gera o build da aplicação para o ambiente `test` e não precisa de contas. Os dados dele ficam em `.wrangler/test`, o `.env.test` traz credenciais fictícias, o seed cria contas de teste e as requisições ao Resend e à Polar não saem da sua máquina. Ele serve um build, então, para ver uma mudança, gere o build de novo.
+- O **servidor de desenvolvimento** recarrega a cada mudança e conversa com os provedores reais: o Resend envia os e-mails, o GitHub e o Google cuidam do login e o sandbox da Polar recebe os pagamentos. O D1, o KV e o R2 dele continuam em `.wrangler/state` na sua máquina, então ele não precisa de conta na Cloudflare.
+
+Comece pelo preview de testes para explorar a aplicação ou rodar os testes, e passe para o servidor de desenvolvimento quando trabalhar em algo que envia e-mails, faz login ou recebe um pagamento. [Depuração local](/docs/guides/local-debugging) compara os dois lado a lado.
+
+## Início rápido sem contas
+
+Com o Bun <RepositoryFact name="bunVersion" /> e o Node.js <RepositoryFact name="nodeVersion" /> ou mais recente instalados, execute na raiz do seu clone:
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Abra <RepositoryFact name="localServerOrigin" /> e entre com uma das contas de teste listadas em [Primeira execução](/docs/getting-started/first-run). Um administrador chega ao painel de administração em `/admin`, e um cliente à área do cliente em `/app`.
+
+## Ordem da configuração
 
 <Steps>
-  <Step>[Pré-requisitos](/docs/getting-started/prerequisites): Bun, Node.js e as contas que cada modo exige.</Step>
-  <Step>[Instalação](/docs/getting-started/installation): instale as dependências e os arquivos gerados.</Step>
-  <Step>[Variáveis de ambiente](/docs/getting-started/environment-variables): preencha o arquivo de ambiente.</Step>
+  <Step>[Pré-requisitos](/docs/getting-started/prerequisites): Bun, Node.js e Git, e as contas de que cada forma de rodar precisa.</Step>
+  <Step>[Instalação](/docs/getting-started/installation): instale as dependências, os hooks do Git e os arquivos gerados.</Step>
+  <Step>
+    [Variáveis de ambiente](/docs/getting-started/environment-variables): preencha o arquivo de ambiente do servidor de desenvolvimento ou
+    de um deploy.
+  </Step>
   <Step>
     [Configuração da Polar](/docs/getting-started/polar-setup): crie os produtos, as chaves de licença, a caixa de consentimento e os
-    webhooks, e confira tudo.
+    webhooks, e verifique-os.
   </Step>
   <Step>[Primeira execução](/docs/getting-started/first-run): inicie o preview de testes ou o servidor de desenvolvimento.</Step>
-  <Step>[Scripts do projeto](/docs/getting-started/project-scripts): os comandos que você usa todos os dias.</Step>
+  <Step>
+    [Comandos do dia a dia](/docs/getting-started/project-scripts): o servidor de desenvolvimento, os testes e as verificações antes de um
+    pull request.
+  </Step>
   <Step>[Deploy de um preview](/docs/getting-started/deploy-preview): provisione os recursos da Cloudflare e faça o deploy.</Step>
 </Steps>
+
+O preview de testes precisa só dos pré-requisitos, da instalação e da primeira execução. O servidor de desenvolvimento precisa também das variáveis de ambiente e do sandbox da Polar, e um deploy, ainda dos recursos da Cloudflare.
+
+## Como saber que funciona
+
+- **Preview de testes:** `bun run start:test` serve o site em <RepositoryFact name="localServerOrigin" /> e um administrador de teste consegue abrir `/admin`.
+- **Servidor de desenvolvimento:** `bun run dev` inicia com hot reload e você consegue entrar como <RepositoryFact name="localAdminEmail" />, o administrador que `bun run db:seed:local` cria.
+- **Deploy de preview:** `bun run deploy:preview` termina com `scripts/verify-deployment.ts`, que acessa as páginas publicadas e inicia o login com cada provedor, e encerra sem erro.
+- **Uma mudança sua:** `bun run check`, `bun run test:coverage` e `bun run build:test` terminam com o código 0, como descreve [Comandos do dia a dia](/docs/getting-started/project-scripts).
+
+## Quando uma etapa falha
+
+[Instalação](/docs/getting-started/installation#common-problems), [Pré-requisitos](/docs/getting-started/prerequisites#common-problems) e [Comandos do dia a dia](/docs/getting-started/project-scripts#common-problems) listam os erros de cada etapa e como corrigi-los. [Solução de problemas](/docs/reference/troubleshooting) reúne os erros de desenvolvimento, testes e deploys, entre eles cada verificação que pode interromper `deploy:preview`.
+
+## Depois da configuração
+
+- [Convenções](/docs/conventions): as regras que toda mudança segue e os arquivos que servem de modelo.
+- [Arquitetura](/docs/architecture): onde fica cada tipo de código e como uma requisição passa por ele.
+- [Guias](/docs/guides): receitas passo a passo, como [adicionar uma funcionalidade](/docs/guides/add-a-feature).

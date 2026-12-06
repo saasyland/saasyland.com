@@ -1,24 +1,49 @@
 ---
 title: "Befehle für den Alltag"
 description: "Die Befehle, die du täglich verwendest."
-metaDescription: "Die Befehle für jeden Tag: Dev-Server, Prüfungen, Tests, Builds und Datenbank, jeweils mit dem, was sie ausführen."
+metaTitle: "Befehle für den Alltag: Dev-Server, Tests, Prüfungen"
+metaDescription: "Die Befehle für jeden Arbeitsschritt an SaaSy Land: Dev-Server, eine Testdatei, die Prüfungen vor Commit und Pull-Request, Datenbank und Builds."
 ---
 
-| Aufgabe                                                         | Befehl                   |
-| --------------------------------------------------------------- | ------------------------ |
-| Dev-Server starten                                              | `bun run dev`            |
-| Formatierung, Linting, Typen und Übersetzungen prüfen           | `bun run check`          |
-| Alle Vitest-Projekte ausführen                                  | `bun run test`           |
-| Prüfung der Testabdeckung ausführen                             | `bun run test:coverage`  |
-| Browser-Smoke-Test ausführen                                    | `bun run test:e2e:smoke` |
-| Alle Browser-Specs in Chromium ausführen                        | `bun run test:e2e:pr`    |
-| Alle Browser-Specs in Chromium und WebKit ausführen, wie die CI | `bun run test:e2e`       |
-| Migration erzeugen                                              | `bun run db:generate`    |
-| Preview-Worker bauen                                            | `bun run build`          |
-| Letzten Build ausliefern                                        | `bun run start`          |
-| Preview deployen                                                | `bun run deploy:preview` |
+Führe jeden Befehl im Stammverzeichnis des Repositorys aus. Jedes `bun run <script>` ruft ein Skript aus `package.json` auf, und [Skripte in package.json](/docs/tooling/scripts) listet sie alle mit dem, was sie ausführen. Diese Seite ordnet die wichtigsten nach dem Moment, in dem du sie brauchst.
 
-Führe vor dem Öffnen eines Pull-Requests die Abfolge aus [Mitwirken](/docs/project/contributing) aus, mit den Specs, die deine Änderung abdecken:
+## Mit der Arbeit beginnen
+
+```sh
+bun run dev
+```
+
+`dev` erzeugt die Tabellen für das Zusammenführen von Klassen neu, wendet ausstehende Migrationen auf die lokale Datenbank an und startet den Dev-Server mit Hot Reload. Er liest `.env.development`, das [Erster Start](/docs/getting-started/first-run) einrichtet. Um ohne Konten bei den Anbietern zu arbeiten, baust du stattdessen die isolierte Test-Preview, lieferst sie aus und baust sie nach jeder Änderung neu:
+
+```sh
+bun run build:test
+bun run start:test
+```
+
+## Tests während der Arbeit
+
+```sh
+bun run test src/lib/__test__/seo.test.ts
+bun run test:changed
+bun run test:watch
+```
+
+Ein Pfad nach `test` führt nur die Testdateien aus, deren Pfad ihn enthält. `test:changed` führt die Tests aus, die deine geänderten Dateien betreffen, und `test:watch` führt sie bei jedem Speichern erneut aus. Verwende `bun run test`, nicht `bun test`: Buns eigener Test-Runner ignoriert die Vitest-Projekte, die Umgebungen und die Setup-Datei ([Vitest](/docs/tooling/testing)).
+
+## Vor dem Commit
+
+Der Hook `pre-commit` führt `bun run check:pre-commit` aus: Er erzeugt die Tabellen für das Zusammenführen von Klassen neu, führt die Prüfungen für Kommentare, Übersetzungen, Inhalte und Glossare aus und lässt `vp staged` Format und Linting der vorgemerkten Dateien korrigieren. Der Hook `commit-msg` prüft, dass die Nachricht ein [Conventional Commit](/docs/tooling/conventional-commits) ist. So formatierst und lintest du deine eigenen Dateien, bevor du sie vormerkst:
+
+```sh
+bunx vp fmt <files>
+bunx vp lint --fix <files>
+```
+
+Führe `bun run check:fix` oder `vp check --fix` nicht über das ganze Repository aus: Sie schreiben Dateien um, die du nicht angefasst hast. Wenn ein Hook scheitert, behebe, was er meldet, und committe nie mit `--no-verify`.
+
+## Bevor du einen Pull-Request öffnest
+
+Führe die Abfolge aus [Mitwirken](/docs/project/contributing) aus, mit den Specs, die deine Änderung abdecken:
 
 ```sh
 bun run check
@@ -27,8 +52,55 @@ bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Lokal erstellt Playwright die Testdatenbank mit `db:reset:test` neu, baut den Test-Worker und startet ihn unter der Adresse aus `PLAYWRIGHT_BASE_URL` (`127.0.0.1:3000`, wenn die Variable fehlt), sofern dort nicht bereits ein Server antwortet. Jeder Worktree nimmt einen eigenen Port aus dem Bereich, dem der Test-Build vertraut, und der Lauf bricht ab, wenn der Server auf seinem Port zu einem anderen Worktree gehört: siehe [Neben anderen Worktrees ausführen](/docs/tooling/playwright#running-beside-other-worktrees).
+Führe sie in dieser Reihenfolge aus; jeder Befehl muss mit dem Exit-Code 0 enden.
 
-Verwende `bun run test`, nicht `bun test`, damit Vitest mit dem Projekt-Setup läuft. Skripte, die auf einen Umgebungsnamen enden, etwa `db:migrate:preview` oder `deploy:production`, wirken nur auf diese Umgebung.
+- `check` erzeugt die Tabellen für das Zusammenführen von Klassen neu und führt die Prüfungen für Kommentare, Übersetzungen, Inhalte, Glossare, Abläufe und Skills aus, danach `vp check` (Format, Linting und Typen) und `check:types`.
+- `test:coverage` führt alle Vitest-Projekte aus und scheitert, wenn Zeilen, Anweisungen, Funktionen oder Verzweigungen unter <RepositoryFact name="coverageThreshold" unit="percent" /> fallen; die Zusammenfassung landet in <RepositoryFact name="coverageSummaryPath" />.
+- `build:test` baut den Worker für die Umgebung `test`, rendert die öffentlichen Seiten vor und prüft das Ergebnis mit `scripts/verify-build.ts`.
+- `playwright test` führt die genannten Specs in Chromium aus. Lokal erstellt Playwright die Testdatenbank mit `db:reset:test` neu, baut den Test-Worker und startet ihn unter der Adresse aus `PLAYWRIGHT_BASE_URL` (<RepositoryFact name="localServerOrigin" />, wenn die Variable fehlt), sofern dort nicht bereits ein Server antwortet. Jeder Worktree nimmt einen eigenen Port aus dem Bereich, dem der Test-Build vertraut, und der Lauf bricht ab, wenn der Server auf seinem Port zu einem anderen Worktree gehört: siehe [Neben anderen Worktrees ausführen](/docs/tooling/playwright#running-beside-other-worktrees).
 
-Die vollständige Liste findest du unter [Projektskripte](/docs/tooling/scripts).
+Der Pull-Request fügt außerdem seinen Changelog-Eintrag in jeder Sprache hinzu; [Git und Pull-Requests](/docs/conventions/git-workflow#changelog-entries) erklärt das Format.
+
+## Datenbank
+
+```sh
+bun run db:generate
+bun run db:migrate:local
+bun run db:seed:local
+bun run db:studio:local
+bun run db:reset:local
+```
+
+- `db:generate` schreibt für eine Schemaänderung eine Migration nach `src/integrations/drizzle-orm/migrations/`; [Datenbankmigrationen](/docs/guides/database-migrations) geht eine Änderung Schritt für Schritt durch.
+- `db:migrate:local` wendet neue Migrationen auf die lokale Datenbank an, während `dev` weiterläuft.
+- `db:seed:local` legt den lokalen Admin, den Kurslehrplan, Lizenzen und eine Bestellung an und ändert bei einem erneuten Lauf nur, was abweicht.
+- `db:studio:local` öffnet die lokalen Daten in Drizzle Studio.
+- `db:reset:local` löscht die lokale Datenbank und migriert eine neue; führe danach den Seed erneut aus.
+
+## Bauen und deployen
+
+```sh
+bun run build
+bun run start
+bun run deploy:preview
+```
+
+`build` baut den Preview-Worker, und `start` liefert den letzten Build unter <RepositoryFact name="localServerOrigin" /> aus. `deploy:preview` prüft die Bindings, die Secrets und die Einstellungen der Anbieter, baut, migriert die Preview-Datenbank, deployt und prüft danach die Live-Website; siehe [Eine Preview deployen](/docs/getting-started/deploy-preview). Skripte, die auf einen Umgebungsnamen enden, etwa `db:migrate:preview` oder `deploy:production`, wirken nur auf diese Umgebung.
+
+## Häufige Probleme [#common-problems]
+
+**Der Dev-Server stoppt gleich nach dem Start.** Er lauscht nur auf dem Port von <RepositoryFact name="localServerOrigin" /> und stoppt, wenn ein anderer Prozess diesen Port belegt. Beende den anderen Prozess; `lsof -nP -iTCP -sTCP:LISTEN` listet die Prozesse auf, die lauschen.
+
+**`no such table` in `bun run dev`.** Eine Migration kam hinzu, während der Dev-Server lief. Starte ihn neu oder führe `bun run db:migrate:local` aus.
+
+**Playwright stoppt vor dem ersten Test, weil ein anderer Worktree den Port belegt.** Lass diesen Server in Ruhe und führe die Suite auf einem freien Port von <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" /> aus, wie [Playwright](/docs/tooling/playwright#running-beside-other-worktrees) zeigt.
+
+**`test:coverage` scheitert an der Schwelle.** Der Bericht in `coverage/` listet die Zeilen und Verzweigungen, die kein Test erreicht. Füge einen Test hinzu oder lösche eine Verzweigung, die nie laufen kann ([Testen](/docs/conventions/testing)).
+
+**`check` scheitert in `check:content` oder `check:i18n`.** Eine Übersetzung weicht von der englischen Seite oder Nachricht ab. [Fehlerbehebung](/docs/reference/troubleshooting) erklärt jede Meldung.
+
+## Verwandte Seiten
+
+- [Skripte in package.json](/docs/tooling/scripts)
+- [Datenbank](/docs/tooling/database)
+- [Lokales Debugging](/docs/guides/local-debugging)

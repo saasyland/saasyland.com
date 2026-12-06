@@ -1,21 +1,70 @@
 ---
 title: "Descripción general"
 description: "De un clon recién hecho a una aplicación en marcha y desplegada."
-metaDescription: "De un clon recién hecho a una aplicación desplegada: requisitos, instalación, primera ejecución, variables de entorno y despliegue de una preview."
+metaDescription: "Ejecuta SaaSy Land en local sin cuentas con cuatro comandos o con los proveedores reales, y despliega una preview en Cloudflare: los pasos en orden."
 metaTitle: "Primeros pasos: del clon a la app desplegada"
 ---
 
-Hay dos formas de ejecutar SaaSy Land en local. La preview de pruebas aislada no necesita cuentas: usa D1, KV y R2 locales y cuentas de prueba precargadas, e intercepta las solicitudes a los proveedores. El desarrollo con recarga en caliente se conecta a Cloudflare y a los proveedores reales.
+Estas páginas llevan el repositorio de SaaSy Land, el código de saasyland.com, desde un clon recién hecho hasta una copia en marcha en tu equipo y, después, hasta un despliegue de preview en Cloudflare. Es una sola aplicación de TanStack Start que se ejecuta como Cloudflare Worker con D1, KV y R2. Bun la instala y ejecuta sus scripts, y Vite+ ejecuta el servidor de desarrollo, los builds y las pruebas. Si quieres crear un proyecto propio con la línea de comandos `saasyland`, lee en su lugar [CLI de SaaSy Land](/docs/cli).
+
+## Dos formas de ejecutarla en local
+
+- La **preview de pruebas aislada** compila la aplicación para el entorno `test` y no necesita cuentas. Sus datos están en `.wrangler/test`, `.env.test` contiene credenciales ficticias, el seed crea cuentas de prueba y las solicitudes a Resend y Polar no salen de tu equipo. Sirve un build, así que para ver un cambio tienes que volver a compilarla.
+- El **servidor de desarrollo** se recarga con cada cambio y habla con los proveedores reales: Resend envía los correos, GitHub y Google gestionan el inicio de sesión y el sandbox de Polar cobra los pagos. Su D1, KV y R2 siguen en `.wrangler/state` dentro de tu equipo, así que no necesita una cuenta de Cloudflare.
+
+Empieza por la preview de pruebas para echar un vistazo o ejecutar las pruebas, y pasa al servidor de desarrollo cuando trabajes en algo que envíe correos, inicie sesión o cobre un pago. [Depuración local](/docs/guides/local-debugging) compara las dos opciones.
+
+## Inicio rápido sin cuentas
+
+Con Bun <RepositoryFact name="bunVersion" /> y Node.js <RepositoryFact name="nodeVersion" /> o posterior instalados, ejecuta en la raíz de tu clon:
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas precargadas que enumera [Primera ejecución](/docs/getting-started/first-run). Un administrador llega a la consola de administración en `/admin` y un cliente al área de cliente en `/app`.
+
+## Orden de configuración
 
 <Steps>
-  <Step>[Requisitos previos](/docs/getting-started/prerequisites): Bun, Node.js y las cuentas que necesita cada modo.</Step>
-  <Step>[Instalación](/docs/getting-started/installation): instala las dependencias y los archivos generados.</Step>
-  <Step>[Variables de entorno](/docs/getting-started/environment-variables): rellena el archivo de entorno.</Step>
   <Step>
-    [Configuración de Polar](/docs/getting-started/polar-setup): crea y comprueba los productos, las claves de licencia, la casilla de
-    consentimiento y los webhooks.
+    [Requisitos previos](/docs/getting-started/prerequisites): Bun, Node.js y Git, y las cuentas que necesita cada forma de ejecutarla.
   </Step>
-  <Step>[Primera ejecución](/docs/getting-started/first-run): inicia la preview de pruebas o el servidor de desarrollo.</Step>
-  <Step>[Scripts del proyecto](/docs/getting-started/project-scripts): los comandos que usarás a diario.</Step>
-  <Step>[Desplegar una preview](/docs/getting-started/deploy-preview): aprovisiona los recursos de Cloudflare y despliega.</Step>
+  <Step>[Instalación](/docs/getting-started/installation): instala las dependencias, los hooks de Git y los archivos generados.</Step>
+  <Step>
+    [Variables de entorno](/docs/getting-started/environment-variables): rellena el archivo de entorno del servidor de desarrollo o de un
+    despliegue.
+  </Step>
+  <Step>
+    [Configuración de Polar](/docs/getting-started/polar-setup): crea los productos, las claves de licencia, la casilla de consentimiento y
+    los webhooks, y compruébalos.
+  </Step>
+  <Step>[Primera ejecución](/docs/getting-started/first-run): arranca la preview de pruebas o el servidor de desarrollo.</Step>
+  <Step>
+    [Comandos del día a día](/docs/getting-started/project-scripts): el servidor de desarrollo, las pruebas y las comprobaciones antes de un
+    pull request.
+  </Step>
+  <Step>[Desplegar una preview](/docs/getting-started/deploy-preview): crea los recursos de Cloudflare y despliega.</Step>
 </Steps>
+
+La preview de pruebas solo necesita los requisitos previos, la instalación y la primera ejecución. El servidor de desarrollo necesita además las variables de entorno y el sandbox de Polar, y un despliegue, también los recursos de Cloudflare.
+
+## Cómo saber que funciona
+
+- **Preview de pruebas:** `bun run start:test` sirve el sitio en <RepositoryFact name="localServerOrigin" /> y un administrador precargado puede abrir `/admin`.
+- **Servidor de desarrollo:** `bun run dev` arranca con recarga en caliente y puedes iniciar sesión como <RepositoryFact name="localAdminEmail" />, el administrador que crea `bun run db:seed:local`.
+- **Despliegue de preview:** `bun run deploy:preview` termina con `scripts/verify-deployment.ts`, que solicita las páginas publicadas y arranca el inicio de sesión con cada proveedor, y acaba sin errores.
+- **Un cambio tuyo:** `bun run check`, `bun run test:coverage` y `bun run build:test` terminan con el código 0, como describe [Comandos del día a día](/docs/getting-started/project-scripts).
+
+## Cuando un paso falla
+
+[Instalación](/docs/getting-started/installation#common-problems), [Requisitos previos](/docs/getting-started/prerequisites#common-problems) y [Comandos del día a día](/docs/getting-started/project-scripts#common-problems) enumeran los errores de sus pasos y cómo corregirlos. [Solución de problemas](/docs/reference/troubleshooting) reúne los errores del desarrollo, las pruebas y los despliegues, entre ellos cada comprobación que puede detener `deploy:preview`.
+
+## Después de la configuración
+
+- [Convenciones](/docs/conventions): las reglas que sigue cada cambio y los archivos que sirven de modelo.
+- [Arquitectura](/docs/architecture): dónde vive cada tipo de código y cómo lo recorre una solicitud.
+- [Guías](/docs/guides): recetas paso a paso, como [añadir una funcionalidad](/docs/guides/add-a-feature).

@@ -1,24 +1,45 @@
 ---
 title: "Instalación"
 description: "Instala las dependencias y genera los archivos locales."
-metaDescription: "Clona el repositorio, instala las dependencias con Bun a partir del lockfile del repositorio y genera los archivos locales que necesita la aplicación."
+metaDescription: "Instala SaaSy Land con Bun desde el lockfile del repositorio: qué prepara bun install, cómo comprobar los hooks de Git y arreglar una instalación fallida."
 metaTitle: "Instalación: dependencias y archivos locales"
 ---
 
-Clona el [repositorio de código abierto](/open-source) e instala las dependencias desde su raíz con el lockfile que incluye:
+La instalación convierte un clon recién hecho en una copia de trabajo. Bun instala exactamente las versiones que registra `bun.lock`, y el script `prepare` de la instalación configura los hooks de Git y genera los archivos que leen el servidor de desarrollo, las pruebas y los builds. Instala antes los [requisitos previos](/docs/getting-started/prerequisites).
+
+## Instalar
+
+Clona el [repositorio de código abierto](/open-source) o tu fork y ejecuta en su raíz:
 
 ```sh
 bun install --frozen-lockfile
 ```
 
-Después, el script de ciclo de vida `prepare`:
+`--frozen-lockfile` instala lo que registra `bun.lock` y se detiene en lugar de modificarlo, así que tu copia recibe las versiones que prueba la CI. Bun también aplica los parches de `patches/` que enumera `patchedDependencies` en `package.json`; [Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream) explica por qué un paquete lleva uno.
+
+## Qué prepara la instalación
+
+Cuando los paquetes ya están en su sitio, el script de ciclo de vida `prepare`:
 
 1. Ejecuta `vp config --no-agent`, que instala el despachador de hooks de Git para `.vite-hooks/` (las comprobaciones de pre-commit, el hook del mensaje de commit y el hook `post-checkout`, que instala el despachador en los worktrees nuevos).
 2. Ejecuta `scripts/verify-git-hooks.ts`, que hace fallar la instalación si Git no va a ejecutar ese despachador y muestra el comando que lo repara.
 3. Ejecuta `bun run generate:cn`, que genera las tablas de fusión de clases en `.source/cn-tables.ts`.
 4. Ejecuta `bun run content`, que genera las colecciones de Fumadocs en `.source/`.
 
-Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Este comando también regenera `src/types/worker-configuration.d.ts` a partir de `wrangler.jsonc`.
+Cada worktree de Git es una copia de trabajo propia, con su propio `node_modules` y su propio despachador, así que ejecuta la instalación también en cada worktree nuevo; [Git y pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explica por qué.
+
+## Comprobar el resultado
+
+```sh
+git config --get core.hooksPath
+bunx vp hooks status
+```
+
+El primer comando muestra `.vite-hooks/_`. El segundo indica que el despachador está instalado y enumera los hooks del proyecto en `.vite-hooks/`. Con eso, la preview de prueba aislada funciona sin más configuración: sigue con [Primera ejecución](/docs/getting-started/first-run).
+
+## Sin scripts de ciclo de vida
+
+Si instalas con `--ignore-scripts`, como hace la CI, ejecuta después `bun run typegen`. Ejecuta `cf-typegen`, que regenera `src/types/worker-configuration.d.ts` a partir de `wrangler.jsonc`, y luego `generate:cn` y `content`. No instala los hooks de Git, así que en tu propio equipo usa la instalación normal: sin el despachador, Git hace commits sin ejecutar las comprobaciones del hook `pre-commit`.
 
 ## Extras opcionales
 
@@ -27,8 +48,30 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-El primero instala Chromium y WebKit para Playwright; el segundo restaura las [skills para agentes](/docs/tooling/agent-skills).
+`test:e2e:install` instala Chromium y WebKit con sus dependencias del sistema para las pruebas de navegador con [Playwright](/docs/tooling/playwright). `skills:sync` restaura las [skills para agentes](/docs/tooling/agent-skills) que fija `skills-lock.json` en `.agents/skills` y las enlaza en `.claude/skills`, para los agentes de IA que trabajan en este repositorio.
+
+## Después de un pull
+
+Los hooks `post-merge`, `post-checkout` y `post-rewrite` ejecutan `bun install --frozen-lockfile` cada vez que cambia `bun.lock`, de modo que un pull, un rebase o un cambio de rama mantienen `node_modules` al día. `bun run dev` aplica las migraciones nuevas a la base de datos local al arrancar.
+
+## Problemas habituales [#common-problems]
+
+**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` detuvo la instalación porque `core.hooksPath` tiene otro valor o al despachador de `.vite-hooks/_` le falta un hook. Ejecuta el comando que muestra el error y vuelve a instalar:
+
+```sh
+git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
+```
+
+Nunca apuntes `core.hooksPath` a otro sitio ni pases `-c core.hooksPath` a Git.
+
+**`error: lockfile had changes, but lockfile is frozen`.** `package.json` ya no coincide con `bun.lock`, normalmente tras una edición a mano o un conflicto en uno de los dos. Si no querías cambiar ninguna dependencia, restaura ambos con `git checkout -- package.json bun.lock`. Una dependencia se cambia con `bun run deps:update`, que actualiza `bun.lock` a la vez ([Dependencias](/docs/conventions/dependencies#upgrading)).
+
+**Bun avisa de scripts postinstall bloqueados.** Bun solo ejecuta los scripts de instalación de una dependencia cuando `trustedDependencies` en `package.json` la incluye, y `bun pm untrusted` muestra las demás. La aplicación no necesita ninguno: la CI instala con `--ignore-scripts` y compila igual. No hay nada que hacer.
+
+**Faltan `.source/cn-tables.ts` o las colecciones de la documentación.** La instalación se ejecutó sin sus scripts, o `bun run clean` borró `.source`. Ejecuta `bun run typegen`.
+
+**`bunx vp hooks status` no encuentra el despachador en un worktree.** Ejecuta `bun install --frozen-lockfile` en ese worktree. Hasta entonces, Git no ejecuta ningún hook en él.
 
 ## Siguiente paso
 
-Configura tus [variables de entorno](/docs/getting-started/environment-variables) o ve directamente a la preview aislada en [Primera ejecución](/docs/getting-started/first-run).
+Configura tus [variables de entorno](/docs/getting-started/environment-variables) o pasa directamente a la preview aislada en [Primera ejecución](/docs/getting-started/first-run).

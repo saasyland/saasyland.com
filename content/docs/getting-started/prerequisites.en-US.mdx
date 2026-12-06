@@ -1,28 +1,63 @@
 ---
 title: "Prerequisites"
 description: "Tools and accounts needed to run and deploy SaaSy Land."
-metaDescription: "The tools to install and the accounts to open before you run and deploy SaaSy Land, with the version of each tool and why it is needed."
+metaDescription: "The Bun, Node.js and Git versions SaaSy Land needs, the optional tools for videos and visual tests, and the accounts each local setup and deploy requires."
 metaTitle: "Prerequisites: tools and accounts you need"
 ---
 
+What you need depends on how far you take the setup. The isolated test preview and every automated test need only the three tools below. The development server adds accounts with the email, sign-in and payment providers, and a deploy adds a Cloudflare account.
+
 ## Tools
 
-| Tool    | Version                                        | Why                                                                                        |
-| ------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Bun     | <RepositoryFact name="bunVersion" />           | Package manager and script runner; `packageManager` in `package.json` and CI pin it        |
-| Node.js | <RepositoryFact name="nodeVersion" /> or newer | The version in `.nvmrc`, which `nvm use` and CI read. The test database uses `node:sqlite` |
-| Git     | Any recent version                             | The install step sets up Git hooks                                                         |
+| Tool    | Version                                        | Why                                                                                                                                                                    |
+| ------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun     | <RepositoryFact name="bunVersion" />           | Installs the dependencies from `bun.lock` and runs every package script. `packageManager` in `package.json` pins the version, and CI installs that version             |
+| Node.js | <RepositoryFact name="nodeVersion" /> or newer | Runs the command-line tools that the scripts call, such as `vp`, `wrangler` and `playwright`, and Vitest's in-memory D1 uses `node:sqlite`. `.nvmrc` holds the version |
+| Git     | Any recent version                             | `bun install` sets up the Git hooks and stops when Git would not run them                                                                                              |
 
-Wrangler, drizzle-kit, Playwright and the Vite+ CLI are dev dependencies; run them through the package scripts or `bunx`. Browser tests also need the Playwright browsers from `bun run test:e2e:install`.
+Check what you have:
+
+```sh
+bun --version
+node --version
+git --version
+```
+
+Bun should print <RepositoryFact name="bunVersion" />, and Node.js <RepositoryFact name="nodeVersion" /> or a later version. With nvm, `nvm install` and `nvm use` in the repository root take the version from `.nvmrc`, as CI does. [Bun's installation guide](https://bun.com/docs/installation#installing-older-versions) shows how to install a given version of Bun.
+
+Wrangler, drizzle-kit, Playwright and the Vite+ CLI are development dependencies that `bun install` puts into `node_modules`. Run them through the package scripts or `bunx`, so they keep the versions in `bun.lock`.
+
+## Optional tools
+
+Only the scripts named here need these tools.
+
+| Tool                    | Needed for                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Playwright's browsers   | The browser tests: `bun run test:e2e:install` installs Chromium and WebKit with their system dependencies                                  |
+| Docker                  | `bun run test:visual`, which runs Chromium in the <RepositoryFact name="visualBrowserImage" /> image                                       |
+| FFmpeg                  | Encoding lesson videos with `video:encode:*` and `video:publish:*`; `FFMPEG` and `FFPROBE` point the scripts to binaries outside your path |
+| `img2webp` from libwebp | `bun run readme:media`, which records the pictures in the README                                                                           |
+| OpenSSL                 | Generating `AUTH_SECRET` with `openssl rand -base64 48`, as [Environment variables](/docs/getting-started/environment-variables) shows     |
 
 ## Accounts
 
-The isolated test preview and all automated tests need no accounts or credentials. Development and deployment use real services:
+| Setup                                        | Accounts                                                                                                                                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Isolated test preview, Vitest and Playwright | None: `.env.test` holds dummy credentials, and the test Worker intercepts the requests to Resend and Polar                                                                                                                 |
+| Development server                           | Resend with a verified sender, GitHub and Google OAuth apps for social sign-in, and a Polar sandbox organisation with products for the Core, Complete and Agency tiers. No Cloudflare account: its D1, KV and R2 are local |
+| Preview and production                       | A Cloudflare account with Workers, D1, KV and R2, and the same providers for each environment, with Polar's production server for production                                                                               |
 
-- A Cloudflare account with D1, KV, R2 and Workers for the preview and production deployments. The dev server runs on local resources and needs no account.
-- GitHub and Google OAuth apps for social sign-in.
-- Resend with a verified sender. A new email account is signed in at once, but without Resend no confirmation link arrives, so the licence key, the customer portal, paid lessons and signing in again stay locked.
-- Polar, using the sandbox for development, with three products for the Core, Complete and Agency tiers.
+Without Resend, a new email account is signed in at once, but no confirmation link arrives, so the licence key, the customer portal, paid lessons and signing in again stay locked. [Environment variables](/docs/getting-started/environment-variables) lists every key these accounts provide, including the optional analytics token and the GitHub App of the blog editor, and [Polar setup](/docs/getting-started/polar-setup) walks through the Polar organisation.
+
+## Common problems [#common-problems]
+
+**`docker could not pull <image>; start Docker and try again`.** `bun run test:visual` found no running Docker. Start Docker, then run it again.
+
+**`Could not read <file>. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`** A video script found no FFmpeg. Install it, or set `FFMPEG` and `FFPROBE` to the paths of its binaries.
+
+**`img2webp failed; it comes with libwebp (brew install webp)`.** `bun run readme:media` needs `img2webp` from libwebp.
+
+**A new account never receives its confirmation email.** In the development server, Resend sends it: check `RESEND_API_KEY` and that `RESEND_EMAIL_FROM` uses a sender that Resend verified. The test preview sends nothing and keeps each email instead, which `/__test/emails?to=<address>` shows ([Local debugging](/docs/guides/local-debugging)).
 
 ## Next
 

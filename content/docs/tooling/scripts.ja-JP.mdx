@@ -11,7 +11,7 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 | スクリプト         | 実行内容                                                                                                                                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`              | `generate:cn`、`content`、`db:migrate:local`、そして `development` 環境の `vp dev` を http://localhost:3000 で実行                           |
+| `dev`              | `generate:cn`、`db:migrate:local`、そして `development` 環境の `vp dev` を http://localhost:3000 で実行                                      |
 | `build`            | `build:preview` と同じ                                                                                                                       |
 | `build:preview`    | `dist` のクリーン、`generate:cn`、`content`、`preview` 向けの `vp build`、`scripts/verify-build.ts preview`、`scripts/generate-seo-files.ts` |
 | `build:production` | `production` 向けに同じ手順を実行                                                                                                            |
@@ -20,6 +20,8 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 | `start:test`       | テスト用ビルドの `vp preview`                                                                                                                |
 
 `verify-build.ts` は、まず `.wrangler/deploy/config.json` が `dist/server/wrangler.json` を指していること、そしてこのファイルが `wrangler.jsonc` でその環境に指定された Worker をデプロイすることを確認します。続いて、ローカライズされたホームページと法的ページのドキュメント言語・正規リンク・代替リンク、フォント、ロケールエイリアスと、Worker がリクエストごとに描画するパス（`REQUEST_RENDERED_ROUTES`）配下のページがプリレンダリングされていないこと、すべてのドキュメントページと公開済みのブログ記事がプリレンダリングされていること、クライアントのアセットが `cloudflare:workers` をインポートしていないこと、ブラウザーのエントリースクリプトの静的インポートにページ名前空間のメッセージのローダーが含まれていないこと、Polar のチェックアウトの埋め込みが、購入者がチェックアウトを始めたときに `import()` だけが読み込む 1 つのクライアントのアセットに収まっていること、そして Worker がコールドスタートで読み込むコードが小さいままであることを確認します。`dist/server/index.js` の静的インポートは `@polar-sh`、`drizzle-orm`、`resend` に到達してはならず、合計が `BOOT_CLOSURE_MAX_BYTES` 以下でなければなりません（[パフォーマンス](/docs/conventions/performance)を参照）。`verify-build.ts` は、プリレンダリングされた各ページの `modulepreload` ヒントが自身のエントリーのヒントだけで、低優先度であることも確認します。`generate-seo-files.ts` は、各ページ自身のメタデータから `sitemap.xml` と各ロケールのブログフィードを書き出し、プリレンダリングされたすべてのページのソーシャルカードと組織のロゴを描画します。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
+
+`dev` は `content` を実行しません。`vp dev` が起動時に `.source` のコンテンツコレクションを自分で書き出します。`dev`、`start`、`start:test` は `X_LOCAL_OBSERVABILITY=false` を設定し、Miniflare のローカルトレース記録を無効にします。この記録はすべてのリクエストとモジュールの読み込みを Worker を実行するスレッド上で保存し、保存したものを削除しません。
 
 ## デプロイ
 

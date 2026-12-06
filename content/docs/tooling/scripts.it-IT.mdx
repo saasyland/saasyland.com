@@ -11,7 +11,7 @@ Esegui gli script dalla radice del repository con `bun run <script>`. Gli script
 
 | Script             | Esegue                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `dev`              | `generate:cn`, `content`, `db:migrate:local` e `vp dev` nell’ambiente `development` su http://localhost:3000                               |
+| `dev`              | `generate:cn`, `db:migrate:local` e `vp dev` nell’ambiente `development` su http://localhost:3000                                          |
 | `build`            | Come `build:preview`                                                                                                                       |
 | `build:preview`    | Pulizia di `dist`, `generate:cn`, `content`, `vp build` per `preview`, `scripts/verify-build.ts preview` e `scripts/generate-seo-files.ts` |
 | `build:production` | Gli stessi passaggi per `production`                                                                                                       |
@@ -20,6 +20,8 @@ Esegui gli script dalla radice del repository con `bun run <script>`. Gli script
 | `start:test`       | `vp preview` della build di test                                                                                                           |
 
 `verify-build.ts` controlla che `.wrangler/deploy/config.json` punti a `dist/server/wrangler.json` e che questo file distribuisca il Worker che `wrangler.jsonc` indica per l’ambiente, poi la lingua del documento, i link canonici e alternativi della home localizzata e delle pagine legali, i font, che gli alias dei locale e le pagine sotto i percorsi che il Worker renderizza a ogni richiesta (`REQUEST_RENDERED_ROUTES`) non siano stati prerenderizzati, che ogni pagina della documentazione e ogni articolo del blog pubblicato sia stato prerenderizzato, che nessun asset client importi `cloudflare:workers`, che gli import statici dello script di ingresso del browser non contengano il loader dei messaggi di alcun namespace di pagina, che l’embed del checkout di Polar stia in un solo asset client caricato soltanto da `import()`, quando un acquirente avvia un checkout, e che il codice che il Worker carica a ogni avvio a freddo resti piccolo: gli import statici di `dist/server/index.js` non devono raggiungere `@polar-sh`, `drizzle-orm` o `resend` e devono pesare in totale al massimo `BOOT_CLOSURE_MAX_BYTES` (vedi [Prestazioni](/docs/conventions/performance)). `verify-build.ts` controlla anche che ogni pagina prerenderizzata abbia un solo suggerimento `modulepreload`, quello della propria entry, a bassa priorità. `generate-seo-files.ts` scrive `sitemap.xml` e il feed del blog in ogni lingua, e genera una social card per ogni pagina prerenderizzata e il logo dell’organizzazione, tutto a partire dai metadati delle pagine stesse; vedi [Motori di ricerca e anteprime social](/docs/features/seo).
+
+`dev` non esegue `content`: `vp dev` scrive da sé le raccolte di contenuti in `.source` all’avvio. `dev`, `start` e `start:test` impostano `X_LOCAL_OBSERVABILITY=false`, che disattiva la cattura locale delle tracce di Miniflare: registra ogni richiesta e ogni modulo caricato sullo stesso thread che esegue il Worker, e non cancella mai ciò che ha salvato.
 
 ## Deploy
 

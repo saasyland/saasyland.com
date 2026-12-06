@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process"
+import { spawn } from "node:child_process"
 import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
@@ -101,13 +101,23 @@ export const parseBrowserTests = (json: string): BrowserTest[] => {
   return suites.flatMap((suite) => testsOf(suite, []))
 }
 
-export const listBrowserTests = (): BrowserTest[] => {
-  const { stdout } = spawnSync("vp", ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`], {
-    encoding: "utf8",
+export const readBrowserTestList = (): Promise<string> =>
+  new Promise((resolve) => {
+    const chunks: string[] = []
+    const listing = spawn("vp", ["exec", "playwright", "test", "--list", "--reporter=json", `--project=${PULL_REQUEST_PROJECT}`], {
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+    const finish = (): void => {
+      resolve(chunks.join(""))
+    }
+    listing.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      chunks.push(chunk)
+    })
+    listing.on("error", finish)
+    listing.on("close", finish)
   })
 
-  return parseBrowserTests(stdout)
-}
+export const listBrowserTests = async (): Promise<BrowserTest[]> => parseBrowserTests(await readBrowserTestList())
 
 export const testLabel = ({ spec, title }: FlowTest): string => `${spec}${TITLE_SEPARATOR}${title}`
 
@@ -158,7 +168,7 @@ export const flowProblems = ({ flows, journey, tests }: FlowCheck): string[] => 
 export const readJourney = (): string => readFileSync(JOURNEY_SPEC, "utf8")
 
 if (import.meta.main) {
-  const problems = flowProblems({ flows: FLOWS, journey: readJourney(), tests: listBrowserTests() })
+  const problems = flowProblems({ flows: FLOWS, journey: readJourney(), tests: await listBrowserTests() })
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))

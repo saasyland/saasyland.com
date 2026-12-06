@@ -19,7 +19,7 @@ import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
 import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "../src/modules/license/license.constants.ts"
-import { type BrowserTest, FLOWS, TITLE_SEPARATOR, listBrowserTests, testLabel } from "./check-flows.ts"
+import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowserTestList, testLabel } from "./check-flows.ts"
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
@@ -442,7 +442,9 @@ export const repositoryFacts = (): Plugin => {
   return {
     config: {
       handler: async (config) => {
-        const facts = `export default ${JSON.stringify(collectRepositoryFacts(config, listBrowserTests()))}`
+        const facts = readBrowserTestList().then(
+          (list) => `export default ${JSON.stringify(collectRepositoryFacts(config, parseBrowserTests(list)))}`,
+        )
         const tables = [
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,
@@ -461,7 +463,7 @@ export const repositoryFacts = (): Plugin => {
             `export const polishContextTerms = ${JSON.stringify(polishContextTerms)}`,
           ].join("\n")
         }
-        sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => Promise.resolve(facts))
+        sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => facts)
         sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, loadTables)
       },
       order: "pre",

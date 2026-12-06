@@ -14,9 +14,8 @@ import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { starCountQuery } from "~/src/lib/github"
-import { buildProductPageStructuredDataHtml } from "~/src/lib/product-seo"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
-import { ORGANIZATION_ID, pageHead } from "~/src/lib/seo"
+import { ORGANIZATION_ID, buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { Github } from "~/src/presentation/components/custom/icons"
@@ -84,7 +83,7 @@ const OpenSourcePage = (): JSX.Element => {
   const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
-  const structuredData = buildProductPageStructuredDataHtml({
+  const structuredData = buildWebPageStructuredDataHtml({
     about: [SOURCE_CODE],
     breadcrumb: t("breadcrumb"),
     description: t("metadata.description", METADATA_VALUES),

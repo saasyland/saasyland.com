@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Features",
   "metadata": {
     "title": "SaaS starter kit features: auth, billing, admin",
     "description": "Every SaaSy Land feature, from sign-in, Polar billing and the admin console to docs, tests and {languages, number} languages, and what the CLI generates."

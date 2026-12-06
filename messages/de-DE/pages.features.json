@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Funktionen",
   "metadata": {
     "title": "Funktionen des SaaS-Starterkits im Überblick",
     "description": "Alle Funktionen von SaaSy Land, von Anmeldung, Polar-Abrechnung und Adminbereich bis zu Dokumentation, Tests und {languages, number} Sprachen, und was die CLI generiert."

@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Funkcje",
   "metadata": {
     "title": "Wszystkie funkcje zestawu startowego SaaS",
     "description": "Wszystkie funkcje SaaSy Land, od logowania, płatności przez Polar i panelu administracyjnego po dokumentację, testy i {languages, number} języków, oraz to, co generuje CLI."

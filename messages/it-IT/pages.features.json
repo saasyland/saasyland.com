@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Funzionalità",
   "metadata": {
     "title": "Funzionalità dello starter kit SaaS",
     "description": "Ogni funzionalità di SaaSy Land: accesso, fatturazione con Polar, console di amministrazione, documentazione, test, {languages, number} lingue e cosa genera la CLI."

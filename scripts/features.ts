@@ -287,8 +287,6 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/api/__test__/cli.v1.test.ts",
       "src/routes/__test__/{app-license,product-pages,withdrawal}-*",
       "src/presentation/components/custom/product-pages/**",
-      "src/lib/product-seo.ts",
-      "src/lib/__test__/product-seo.test.ts",
       "src/presentation/components/custom/app/{checkout,checkout-activation,chosen-tier,command-line,deactivate-activation-button,get-started,license-activations,license-card,license-deletion-notice,license-offer,license-overview,license-pending,license-status-card,sign-up-order-summary,upgrade-offer,withdrawal-card}.tsx",
       "src/presentation/components/custom/app/__test__/{checkout,checkout-activation,get-started,license-deletion-notice,license-pending,sign-up-order-summary,withdrawal-card}.component.test.tsx",
       "src/presentation/components/custom/admin/license/**",

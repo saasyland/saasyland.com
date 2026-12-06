@@ -143,6 +143,7 @@ import {
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
+import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { CORE_PRICE_IN_HOURS, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import {
@@ -345,6 +346,7 @@ const FACTS = {
   illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,
   labelElements: CONTROL_ELEMENTS,
   labelStyle: LABEL_STYLE,
+  landingLoopVisiblePercent: LANDING_LOOP_VISIBLE_PERCENT,
   lessonDescriptionMaxLength: LESSON_DESCRIPTION_MAX_LENGTH,
   lessonFormats: LESSON_FORMATS,
   lessonKeyMomentsMaxItems: LESSON_KEY_MOMENTS_MAX_ITEMS,

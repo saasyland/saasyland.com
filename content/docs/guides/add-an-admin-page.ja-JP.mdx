@@ -85,7 +85,7 @@ export const Route = createFileRoute("/admin/reports")({
 { icon: FileText, label: "navigation.reports.admin.reports", to: ROUTES.ADMIN.REPORTS },
 ```
 
-すべてのロケールで、`messages/<locale>/navigation.reports.json` に `admin.reports` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。ランディングページはこのページを管理画面のセクションの 1 つとして数え、ランディングページの動画 `app-tour` の管理画面のレールには、動画を再レンダリングした後に表示されます（`remotion/README.md` を参照）。`/admin/reports/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
+すべてのロケールで、`messages/<locale>/navigation.reports.json` に `admin.reports` としてラベルを追加します。新しいグループには、`ADMIN_NAVIGATION_GROUP` の値、`ADMIN_NAVIGATION` のグループの中での位置、`pages.admin.sidebar` の `groups.<group>` も必要です。サイドバー、パンくずリスト、⌘K コマンドパレットはいずれも `ADMIN_NAVIGATION`（`src/data/navigation.ts`）を読み取るため、ページはこの 3 つすべてに表示されます。ランディングページはこのページを管理画面のセクションの 1 つとして数えます。ランディングページの動画 `app-tour` には表示されません。この動画は CLI が生成する管理画面だけを見せるためです（`remotion/README.md` を参照）。`/admin/reports/create` のような 3 番目の URL セグメントには、`breadcrumbs: { create: "navigation.reports.breadcrumbs.create" }` のように項目の `breadcrumbs` がラベルを指定していればパンくずが表示され、指定していなければ 3 番目のパンくずは表示されません。
 
 ## 4. ページのメッセージを追加する
 

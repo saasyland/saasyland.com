@@ -12,7 +12,7 @@
     "surface": {
       "copied": "Skopiowano",
       "copy": "Skopiuj polecenie instalacji",
-      "imageAlt": "Pulpit panelu administracyjnego SaaSy Land: u góry liczba zarejestrowanych użytkowników, produktów i oczekujących weryfikacji, niżej wykres przychodów i najnowsi użytkownicy, a pod nimi tabela zarządzania użytkownikami"
+      "imageAlt": "Przegląd panelu administracyjnego, który generuje CLI: pulpit z liczbą zarejestrowanych użytkowników, produktów i oczekujących weryfikacji oraz z przychodami, potem paleta poleceń otwiera zarządzanie użytkownikami, wyszukiwanie zawęża tabelę użytkowników, a na końcu widać zamówienia"
     }
   },
   "manifesto": {

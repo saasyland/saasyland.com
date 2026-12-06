@@ -15,10 +15,10 @@ import { PageDesigner } from "./compositions/page-designer"
 import { RecordAudit } from "./compositions/record-audit"
 import { ScaffoldCli } from "./compositions/scaffold-cli"
 import type { VideoProps } from "./props"
-import { BAND_DURATION, FPS, SURFACE_DURATION, TERMINAL_DURATION, WIDE_DURATION } from "./theme"
+import { BAND_DURATION, FPS, SURFACE_DURATION, TERMINAL_DURATION, TOUR_DURATION, WIDE_DURATION } from "./theme"
 
 const COMPOSITIONS = {
-  "app-tour": { component: AppTour, durationInFrames: SURFACE_DURATION },
+  "app-tour": { component: AppTour, durationInFrames: TOUR_DURATION },
   "cost-curve": { component: CostCurve, durationInFrames: BAND_DURATION },
   "merge-gate": { component: MergeGate, durationInFrames: BAND_DURATION },
   "locale-format": { component: LocaleFormat, durationInFrames: BAND_DURATION },

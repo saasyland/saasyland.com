@@ -19,6 +19,8 @@ export const LANDING_VIDEO_SIZES = {
 
 export type LandingVideoId = keyof typeof LANDING_VIDEO_SIZES
 
+export const LANDING_LOOP_VISIBLE_PERCENT = 10
+
 const POSTER_WIDTH = { BAND: 600, LARGE: 1280, PANEL: 800, SMALL: 640 } as const
 
 export const LANDING_VIDEO_POSTER_WIDTHS = {

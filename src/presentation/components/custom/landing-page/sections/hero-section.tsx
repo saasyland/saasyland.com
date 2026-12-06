@@ -20,7 +20,7 @@ import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
 
 const HERO_TAGS = {
   accent: (chunks: ReactNode) => (
-    <span className="md:inline-block">
+    <span className="md:inline-block md:[--draw-delay:400ms] md:motion-safe:[&_svg]:animate-draw">
       <Accent id="hero" text={chunks} />
     </span>
   ),
@@ -95,7 +95,7 @@ export const HeroSection = (): JSX.Element => {
         <div className="mt-16 overflow-hidden rounded-lg border border-border bg-card sm:[--rise-distance:1rem] sm:[--rise-duration:1000ms] sm:[--rise-opacity:1] sm:motion-safe:animate-rise md:mt-20">
           <InstallCommand />
           <ConceptLoop
-            className="w-[190%] max-w-none border-t border-border sm:w-[135%] md:w-full"
+            className="-ml-[38%] w-[190%] max-w-none border-t border-border sm:-ml-[27%] sm:w-[135%] md:ml-0 md:w-full"
             label={t("surface.imageAlt")}
             name="app-tour"
             preloadMedia="(min-width: 48rem)"

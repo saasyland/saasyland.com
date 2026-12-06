@@ -529,6 +529,19 @@ Tailwind を実行するのは `src/presentation/styles/globals.css` だけで�
 
 ドキュメントも同じ方法で目次の列を確保します。HTML では目次が記事の後に来るため、記事の前に置いた中身のない要素 `#nd-toc-column` が目次の列を確保し、目次が届く前でも、ブラウザが描くどのフレームでも記事は最終的な幅と位置にあります（[ドキュメントサイト](/docs/features/docs-site) を参照）。
 
+## HTML には効きうるクラスだけを載せる [#the-html-carries-only-the-classes-that-can-apply]
+
+レンダリングされた要素のクラスはどれも、その要素を描くすべてのページで、ブラウザがダウンロードし、解析し、スタイルシートと照合するテキストです。shadcn の `ToggleGroupItem` は、間隔のないグループの項目をつなぐクラスを、React Aria が決して設定しない Radix の `data-[state=on]` バリアントと一緒に、すべての項目に付けていました。`spacing={0}` の `ToggleGroup` でしか効かない、項目あたり 883 バイトです。CLI コンフィギュレーターは間隔のあるグループに 59 個の項目を描くので、ランディングページは一度も効かないクラスを 52 KB 運んでいました。いまの `ToggleGroupItem` は、グループの `spacing` が 0 のときだけ連結用のクラスを付け、`toggle.tsx` からは Radix のバリアントがなくなり、`toggle-group.component.test.tsx` が両方の種類のグループを 1 つずつ確認します。共有コンポーネントには、あるバリアントのクラスを、そのバリアントが使われる場所でだけ付けてください。
+
+`bun run build:test` のビルドでは、Lighthouse のスコアは変わらず、Worker が送る HTML は小さくなりました。
+
+| HTML（バイト）            | 変更前  | 変更後  |
+| ------------------------- | ------- | ------- |
+| `/`                       | 598,502 | 546,405 |
+| `/`（Brotli 圧縮後）      | 47,323  | 47,106  |
+| `/de-DE`                  | 612,183 | 560,086 |
+| `/de-DE`（Brotli 圧縮後） | 51,270  | 50,980  |
+
 ## 関連ページ
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

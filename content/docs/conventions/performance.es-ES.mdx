@@ -529,6 +529,19 @@ Una página prerenderizada se pinta antes de que se ejecute ningún script, así
 
 La documentación reserva igual la columna de su índice. El índice llega después del artículo en el HTML, así que un elemento vacío antes del artículo, `#nd-toc-column`, reserva su columna, y el artículo tiene su ancho y su posición definitivos en cada fotograma que dibuja el navegador, antes de que llegue el índice (consulta [Sitio de documentación](/docs/features/docs-site)).
 
+## El HTML lleva solo las clases que pueden aplicarse [#the-html-carries-only-the-classes-that-can-apply]
+
+Cada clase de un elemento renderizado es texto que el navegador descarga, analiza y compara con la hoja de estilos, en cada página que renderiza el elemento. El `ToggleGroupItem` de shadcn daba a cada elemento las clases que unen los elementos de un grupo sin espaciado, junto con la variante `data-[state=on]` de Radix, que React Aria nunca pone: 883 bytes por elemento que solo un `ToggleGroup` con `spacing={0}` puede aplicar. El configurador de la CLI renderiza 59 elementos en grupos con espaciado, así que la página de inicio llevaba 52 KB de clases que nunca se aplicaban. `ToggleGroupItem` añade ahora las clases de grupo unido solo cuando el `spacing` de su grupo es 0, `toggle.tsx` ya no lleva la variante de Radix y `toggle-group.component.test.tsx` comprueba un grupo de cada tipo. Da a un componente compartido las clases de una de sus variantes solo donde se usa esa variante.
+
+En una compilación de `bun run build:test`, las puntuaciones de Lighthouse no se movieron y el HTML que envía el Worker se redujo:
+
+| HTML, bytes                     | Antes   | Después |
+| ------------------------------- | ------- | ------- |
+| `/`                             | 598.502 | 546.405 |
+| `/`, comprimido con Brotli      | 47.323  | 47.106  |
+| `/de-DE`                        | 612.183 | 560.086 |
+| `/de-DE`, comprimido con Brotli | 51.270  | 50.980  |
+
 ## Páginas relacionadas
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

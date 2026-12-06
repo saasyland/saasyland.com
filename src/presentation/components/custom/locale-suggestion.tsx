@@ -1,7 +1,7 @@
 import type { JSX, KeyboardEvent } from "react"
 
 import { useRouterState } from "@tanstack/react-router"
-import { Languages, X } from "lucide-react"
+import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -74,28 +74,32 @@ export const LocaleSuggestion = (): JSX.Element => {
         <aside
           aria-label={suggestion.label}
           className={cn(
-            "mx-auto hidden h-full w-full max-w-site items-center justify-between gap-3 px-6 md:px-10",
+            "relative mx-auto hidden h-full w-full max-w-site items-center justify-center px-14 md:px-16",
             SHOWN_WHEN_SUGGESTED[suggestion.locale],
           )}
           key={suggestion.locale}
           lang={suggestion.locale}
           onKeyDown={dismissOnEscape}
         >
-          <p className="flex min-w-0 items-center gap-1.75 text-label tracking-normal">
-            <Languages aria-hidden className="size-3 shrink-0 text-ring md:size-3.25" />
-            <span className="truncate font-normal text-muted-foreground max-md:hidden">{suggestion.message}</span>
+          <p className="flex min-w-0 items-center gap-2 text-body-sm">
+            <Languages aria-hidden className="size-3.5 shrink-0 text-ring" />
+            <span className="truncate text-muted-foreground max-md:hidden">{suggestion.message}</span>
             <a
-              className="whitespace-nowrap text-foreground underline decoration-ring/60 underline-offset-3 transition-[text-decoration-color] duration-200 ease-exp hover:decoration-ring"
+              className="group inline-flex items-center gap-1 rounded-sm font-medium whitespace-nowrap text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               href={localizePathname({ locale: suggestion.locale, pathname })}
               hrefLang={suggestion.locale}
               onClick={settleLocaleSuggestion}
             >
-              {suggestion.switch} <span aria-hidden>→</span>
+              {suggestion.switch}
+              <ArrowRight
+                aria-hidden
+                className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
             </a>
           </p>
           <Button
             aria-label={suggestion.close}
-            className="text-muted-foreground max-lg:w-11 lg:-mr-1.75"
+            className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground max-lg:w-11 md:right-8"
             onPress={dismissLocaleSuggestion}
             size="icon-sm"
             variant="ghost"

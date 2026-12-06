@@ -174,7 +174,7 @@ O większości długoterminowych kosztów uwierzytelniania decydują dwa pytania
 
 Płatność, która działa w demo, dowodzi bardzo niewiele. Pieniądze kosztują te ścieżki, których demo nigdy nie pokazuje: nieudane odnowienie, subskrypcja anulowana z końcem okresu, zwrot pieniędzy i ten sam webhook dostarczony dwa razy. Dokumentacja Stripe mówi o tym ostatnim wprost: „Webhook endpoints might occasionally receive the same event more than once” i „Stripe doesn’t guarantee the delivery of events in the order that they’re generated”. W trybie produkcyjnym Stripe ponawia nieudane dostarczenia nawet przez trzy dni. Obsługa, która nie jest na to przygotowana, prędzej czy później przyzna plan dwa razy albo nadpisze nowy stan starym.
 
-**Jak sprawdzić.** Znajdź obsługę webhooków. Dla każdego obsługiwanego zdarzenia zapytaj, co się stanie, jeśli zdarzenie dotrze dwa razy, i co się stanie, jeśli starsze zdarzenie dotrze po nowszym. Poszukaj zapisanego identyfikatora zdarzenia, upsertu z kluczem w postaci identyfikatora dostawcy albo porównania wersji. Potem sprawdź, co zestaw robi z podatkami: operator płatności zostawia podatek od sprzedaży i VAT Tobie, a formalny sprzedawca (Merchant of Record) zajmuje się nimi sam. Nasze [porównanie Polar, Stripe i Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) wyjaśnia tę różnicę.
+**Jak sprawdzić.** Znajdź obsługę webhooków. Dla każdego obsługiwanego zdarzenia zapytaj, co się stanie, jeśli zdarzenie dotrze dwa razy, i co się stanie, jeśli starsze zdarzenie dotrze po nowszym. Poszukaj zapisanego identyfikatora zdarzenia, upsertu z kluczem w postaci identyfikatora dostawcy albo porównania wersji. Potem sprawdź, co zestaw robi z podatkami: operator płatności zostawia podatek od sprzedaży i VAT Tobie, a formalny sprzedawca (Merchant of Record) zajmuje się nimi sam. Nasze [porównanie Polara, Stripe i Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) wyjaśnia tę różnicę.
 
 **Co robimy my.** saasyland.com kopiuje zamówienia z Polara do swojej bazy danych jedną instrukcją, która wstawia każde zamówienie pod identyfikatorem z Polara, a gdy taki wiersz już istnieje, aktualizuje go tylko wtedy, gdy zapisana wersja nie jest nowsza od przychodzącej:
 
@@ -301,7 +301,7 @@ Jeśli braki dotyczą części, których potrzebujesz w tym miesiącu, powinien 
 
 <Cards>
 
-<Card title="Zestawy startowe SaaS na TanStack Start w 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Zestawy startowe i szablony na TanStack Start w 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Sześć zestawów porównanych pod kątem ceny, licencji, aktualizacji, stacku i tego, co każdy zawiera.
 </Card>
 

@@ -173,7 +173,7 @@ Due domande decidono gran parte del costo a lungo termine di un sistema di auten
 
 Un checkout che funziona in una demo dimostra ben poco. I percorsi che costano denaro sono quelli che una demo non mostra mai: il rinnovo che fallisce, l’abbonamento cancellato a fine periodo, il rimborso e lo stesso webhook consegnato due volte. La documentazione di Stripe è esplicita sull’ultimo: «Gli endpoint dei webhook potrebbero occasionalmente ricevere lo stesso evento più di una volta», e «Stripe non garantisce la consegna degli eventi nell’ordine in cui vengono generati». In modalità live ritenta le consegne fallite per un massimo di tre giorni. Un handler che non è scritto per questo, prima o poi, assegnerà un piano due volte o applicherà uno stato vecchio sopra uno nuovo.
 
-**Come verificarlo.** Trova l’handler dei webhook. Per ogni evento che gestisce, chiediti cosa succede se l’evento arriva due volte, e cosa succede se un evento più vecchio arriva dopo uno più recente. Cerca un ID evento salvato, un upsert basato sull’ID del provider o un confronto di versioni. Poi controlla cosa fa il kit con le imposte: un processore di pagamento lascia a te sales tax e IVA, un Merchant of Record se ne occupa lui. Il nostro [confronto tra Polar, Stripe e Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) spiega la differenza.
+**Come verificarlo.** Trova l’handler dei webhook. Per ogni evento che gestisce, chiediti cosa succede se l’evento arriva due volte, e cosa succede se un evento più vecchio arriva dopo uno più recente. Cerca un ID evento salvato, un upsert basato sull’ID del provider o un confronto di versioni. Poi controlla cosa fa il kit con le imposte: un processore di pagamento lascia a te sales tax e IVA, un Merchant of Record se ne occupa lui. Il nostro [confronto tra Polar, Stripe e Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) spiega la differenza.
 
 **Cosa facciamo noi.** saasyland.com copia gli ordini di Polar nel suo database con un’unica istruzione che inserisce ogni ordine con l’ID di Polar e, se la riga esiste già, la aggiorna solo quando la versione salvata non è più recente di quella in arrivo:
 
@@ -300,7 +300,7 @@ Se le lacune riguardano proprio le parti che ti servono questo mese, dovrebbe vi
 
 <Cards>
 
-<Card title="I migliori kit SaaS per TanStack Start nel 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Migliori starter kit e boilerplate TanStack Start 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Sei kit confrontati su prezzo, licenza, aggiornamenti, stack e su cosa include ciascuno.
 </Card>
 

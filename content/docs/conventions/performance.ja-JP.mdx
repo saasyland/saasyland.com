@@ -406,9 +406,9 @@ saasyland.com で Chromium を使い、3 ページでバリアントごとに 15
 
 ページが画面に出たあとに現れたスタイルシートは、ブラウザにすべての要素のスタイルを再計算させ、ページのレイアウトをやり直させます。React Aria はそれを 1 つ追加します。最初にハイドレートされた押せるコンポーネント（ボタン、リンク、トグル）が `<head>` に `<style id="react-aria-pressable-style">` を挿入します。これは `data-react-aria-pressable` を持つすべての要素に `touch-action` を設定するカスケードレイヤーで、タップがダブルタップのズームを待たないようにするためのものです。ランディングページでは、CPU を 6 倍に減速した状態で、ハイドレーションの後に約 240 ms のタスクが 1 つ発生し、そのうち 154 ms が 2,895 個の要素のスタイル再計算でした。
 
-root ルートは同じスタイルを、`src/integrations/react-aria/react-aria.styles.ts` の `PRESS_STYLE` から、スタイルシートより前の `<head>` にレンダリングします。React Aria はスタイルを挿入する前にその id を探し、見つけるので何も挿入しません。スタイルシートより前にあるので、その名前のないレイヤーは、React Aria が自分のコピーを `<head>` の先頭に置いていたときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
+root ルートは同じルールを、`src/integrations/react-aria/react-aria.styles.ts` の `PRESS_STYLE` から、React Aria がスタイルを挿入する前に探す id で `<head>` にレンダリングするため、React Aria は何も挿入しません。React はスタイルシートを `<head>` のほかの要素より前に移すので、この `<style>` に名前のないレイヤーを置くと Tailwind のレイヤーより後になり、それらに勝ってしまいます。そのためルールは `react-aria` という名前のレイヤーに入れ、`globals.css` がこのレイヤーをほかのどれよりも先に宣言します。こうして、React Aria 自身のコピーが `<head>` の先頭にあったときと同じく最も弱いままで、コンポーネントが `touch-none` や `touch-manipulation` を指定した場所ではそちらが勝ちます。
 
-`react-aria.styles.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するスタイルの id かルールが `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`e2e/specs/navigation.spec.ts` は、すべての公開ページがスタイルシートより前にこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけであることを確認します。
+`react-aria.styles.component.test.tsx` は React Aria のボタンをレンダリングし、React Aria が挿入するルールか探す id が `PRESS_STYLE` と異なると失敗するので、それを変える React Aria の更新に気づけます。`globals.css` が `react-aria` レイヤーを最初に宣言しなくなったときも失敗します。`e2e/specs/navigation.spec.ts` は、すべての公開ページがこのスタイルを持ち、ハイドレート後もそのコピーが 1 つだけで、`touch-none` と `touch-manipulation` がこのスタイルに勝つことを確認します。
 
 Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2 プロキシ越しに、CPU を 7 倍に減速して 5 回交互に実行した中央値です。このスタイルのコストはページの要素が多いほど大きくなるため、短いページはほとんど変わりません。
 

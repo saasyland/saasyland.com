@@ -21,7 +21,6 @@ import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "../pages/b
 
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
-const STYLESHEET_LINK = /<link\b[^>]*\brel="stylesheet"/u
 const ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="(?<entry>[^"]+)")[^>]*>/u
 const SERVER_FUNCTION = "**/_serverFn/**"
 const MOBILE_VIEWPORT = { height: 844, width: 390 }
@@ -666,21 +665,31 @@ test.describe("script hints", () => {
 
 test.describe("React Aria's press style", () => {
   for (const path of PUBLIC_PAGES) {
-    test(`${path} arrives in the HTML ahead of the stylesheet, so hydration inserts no style of its own`, async ({ page, request }) => {
+    test(`${path} arrives in the HTML, so hydration inserts no style, and loses to every class that sets touch-action`, async ({ page, request }) => {
       const html = await (await request.get(path)).text()
-      const pressStyle = html.indexOf(`<style id="${PRESS_STYLE.id}">`)
 
-      expect(pressStyle).toBeGreaterThan(-1)
-      expect(pressStyle).toBeLessThan(html.search(STYLESHEET_LINK))
+      expect(html).toContain(`<style id="${PRESS_STYLE.id}">${PRESS_STYLE.css}</style>`)
 
       await visit(page, path)
 
       const pressStyles = await page.evaluate(
-        (css) => Array.from(document.querySelectorAll("style"), ({ textContent }) => textContent.replaceAll(/\s+/gu, "")).filter((text) => text === css),
-        PRESS_STYLE.css.replaceAll(/\s+/gu, ""),
+        (id) => Array.from(document.querySelectorAll("style")).filter((style) => style.id === id || style.textContent.includes("data-react-aria-pressable")).length,
+        PRESS_STYLE.id,
+      )
+      const touchActions = await page.evaluate(() =>
+        ["", "touch-none", "touch-manipulation"].map((className) => {
+          const element = document.createElement("div")
+          element.dataset["reactAriaPressable"] = "true"
+          element.className = className
+          document.body.appendChild(element)
+          const { touchAction } = getComputedStyle(element)
+          element.remove()
+          return touchAction
+        }),
       )
 
-      expect(pressStyles).toHaveLength(1)
+      expect(pressStyles).toBe(1)
+      expect(touchActions).toStrictEqual(["pan-x pan-y pinch-zoom", "none", "manipulation"])
     })
   }
 })

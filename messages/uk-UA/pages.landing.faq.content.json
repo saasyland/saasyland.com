@@ -2,7 +2,7 @@
   "items": {
     "compare": {
       "question": "Яка найкраща альтернатива ShipFast, Supastarter чи MakerKit?",
-      "answer": "Усе залежить від того, що ви створюєте, тому кожне порівняння в блозі звірене з власними сторінками іншого продукту й прямо каже, коли краще обрати саме його: <shipfast>альтернатива ShipFast</shipfast>, <supastarter>альтернатива Supastarter</supastarter>, <makerkit>альтернатива MakerKit</makerkit>, <openSaas>SaaSy Land чи Open SaaS</openSaas>, <betterTStack>Better-T-Stack чи платний стартовий набір</betterTStack> і <kits>найкращі стартові набори на TanStack Start</kits>. Так само ми порівнюємо стек: <framework>TanStack Start чи Next.js</framework>, <auth>Better Auth, Clerk чи Auth.js</auth>, <payments>Polar, Stripe чи Lemon Squeezy</payments> і <hosting>Vercel чи Cloudflare</hosting>."
+      "answer": "Усе залежить від того, що ви створюєте, тому кожне порівняння в блозі звірене з власними сторінками іншого продукту й прямо каже, коли краще обрати саме його: <shipfast>альтернатива ShipFast</shipfast>, <supastarter>альтернатива Supastarter</supastarter>, <makerkit>альтернатива MakerKit</makerkit>, <openSaas>SaaSy Land чи Open SaaS</openSaas>, <boilerplates>найкращі SaaS-boilerplate для різних стеків</boilerplates>, <betterTStack>Better-T-Stack чи платний стартовий набір</betterTStack> і <kits>найкращі стартові набори на TanStack Start</kits>. Так само ми порівнюємо стек: <framework>TanStack Start чи Next.js</framework>, <auth>Better Auth, Clerk чи Auth.js</auth>, <payments>Polar, Stripe чи Lemon Squeezy</payments> і <hosting>Vercel чи Cloudflare</hosting>."
     }
   }
 }

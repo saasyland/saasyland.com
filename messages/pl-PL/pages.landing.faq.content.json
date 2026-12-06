@@ -2,7 +2,7 @@
   "items": {
     "compare": {
       "question": "Jaka jest najlepsza alternatywa dla ShipFast, Supastartera lub MakerKit?",
-      "answer": "To zależy od tego, co budujesz, dlatego każde porównanie na blogu sprawdzamy na stronach drugiego produktu i piszemy wprost, kiedy to on jest lepszym wyborem: <shipfast>alternatywa dla ShipFast</shipfast>, <supastarter>alternatywa dla Supastartera</supastarter>, <makerkit>alternatywa dla MakerKit</makerkit>, <openSaas>SaaSy Land czy Open SaaS</openSaas>, <betterTStack>Better-T-Stack czy płatny zestaw startowy</betterTStack> i <kits>najlepsze zestawy startowe na TanStack Start</kits>. Tak samo porównujemy elementy stacku: <framework>TanStack Start kontra Next.js</framework>, <auth>Better Auth kontra Clerk kontra Auth.js</auth>, <payments>Polar kontra Stripe kontra Lemon Squeezy</payments> i <hosting>Vercel kontra Cloudflare</hosting>."
+      "answer": "To zależy od tego, co budujesz, dlatego każde porównanie na blogu sprawdzamy na stronach drugiego produktu i piszemy wprost, kiedy to on jest lepszym wyborem: <shipfast>alternatywa dla ShipFast</shipfast>, <supastarter>alternatywa dla Supastartera</supastarter>, <makerkit>alternatywa dla MakerKit</makerkit>, <openSaas>SaaSy Land czy Open SaaS</openSaas>, <boilerplates>najlepsze szablony SaaS dla różnych stacków</boilerplates>, <betterTStack>Better-T-Stack czy płatny zestaw startowy</betterTStack> i <kits>najlepsze zestawy startowe na TanStack Start</kits>. Tak samo porównujemy elementy stacku: <framework>TanStack Start kontra Next.js</framework>, <auth>Better Auth kontra Clerk kontra Auth.js</auth>, <payments>Polar kontra Stripe kontra Lemon Squeezy</payments> i <hosting>Vercel kontra Cloudflare</hosting>."
     }
   }
 }

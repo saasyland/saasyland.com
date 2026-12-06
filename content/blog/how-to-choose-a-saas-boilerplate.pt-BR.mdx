@@ -86,7 +86,7 @@ Escolha um boilerplate SaaS como você revisaria um pull request de um desconhec
 
 ## Antes de tudo: comprar, construir ou gerar?
 
-Há quatro formas de começar um SaaS, e o checklist se aplica de maneira diferente a cada uma.
+Há quatro formas de começar um SaaS, e o checklist se aplica de maneira diferente a cada uma. Se a categoria é nova para você, comece por [o que é um boilerplate SaaS](/blog/what-is-a-saas-starter-kit) e pelo que ele inclui.
 
 | Opção                                     | O que você recebe                                                                                         | Melhor quando                                                                  |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -140,7 +140,7 @@ Há mais uma camada a procurar: **o que fica por baixo do seu código**. Alguns 
 
 **Como conferir.** Leia o `package.json` e a configuração de deploy. Cada dependência que você não reconhece é algo que você vai manter. Procure o arquivo de configuração do próprio host (`wrangler.jsonc`, `vercel.json`, um `Dockerfile`) para ver onde ele realmente espera rodar.
 
-**O que nós fazemos.** A CLI do SaaSy Land escreve código puro no stack que você escolhe, sem nenhum framework nosso por baixo. Hoje isso significa TanStack Start com React, no Cloudflare Workers com D1 ou no seu próprio servidor, como uma imagem Docker com SQLite atrás do Caddy; Drizzle ou Prisma; um único app, ou um workspace dividido com uma API Hono; Better Auth ou nenhum login; Polar, Stripe ou nenhuma cobrança; Resend ou Plunk para e-mail; e um extra de tempo real. Outros frameworks, a Vercel e o Postgres estão no [roadmap](/docs/project/roadmap), e o [configurador](/#cli) só deixa você escolher o que já é gerado hoje. Se o seu stack é Next.js na Vercel, ainda não somos o seu kit, e uma página que fingisse o contrário reprovaria na verificação 3. A nossa [comparação de kits iniciais para TanStack Start](/blog/best-tanstack-start-saas-starter-kits) lista as alternativas nesse framework.
+**O que nós fazemos.** A CLI do SaaSy Land escreve código puro no stack que você escolhe, sem nenhum framework nosso por baixo. Hoje isso significa TanStack Start com React, no Cloudflare Workers com D1 ou no seu próprio servidor, como uma imagem Docker com SQLite atrás do Caddy; Drizzle ou Prisma; um único app, ou um workspace dividido com uma API Hono; Better Auth ou nenhum login; Polar, Stripe ou nenhuma cobrança; Resend ou Plunk para e-mail; e um extra de tempo real. Outros frameworks, a Vercel e o Postgres estão no [roadmap](/docs/project/roadmap), e o [configurador](/#cli) só deixa você escolher o que já é gerado hoje. Se o seu stack é Next.js na Vercel, ainda não somos o seu kit, e uma página que fingisse o contrário reprovaria na verificação 3. A nossa [comparação de kits iniciais para TanStack Start](/blog/best-tanstack-start-saas-starter-kits) lista as alternativas nesse framework, e a nossa [comparação de quatorze boilerplates SaaS em diferentes stacks](/blog/best-saas-boilerplates-and-starter-kits) cobre Next.js, SvelteKit, Laravel, Django e Rails.
 
 ## 3. O que vem pronto está separado do que é promessa
 

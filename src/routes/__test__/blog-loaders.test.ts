@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as AuthorRoute } from "~/src/routes/_site._marketing.authors.$author"
 import { Route as BlogPostRoute } from "~/src/routes/_site._marketing.blog.$"
@@ -15,6 +15,7 @@ import { BLOG_FEED_TYPE } from "~/src/lib/feed"
 import { ROBOTS, buildTitle } from "~/src/lib/seo"
 
 import { blogContent } from "~/src/presentation/components/custom/blog-content"
+import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
@@ -124,23 +125,25 @@ const captureBlogPostLoad = async (path: string) => {
   return { input, loader }
 }
 
+const loadNotes = async (path: string, locale: SupportedLocale) => {
+  const router = await load(path)
+  return router.options.context.queryClient.getQueryData(landingNotesQuery(locale).queryKey)
+}
+
 describe("landing notes loader", () => {
   it("leads the notes with the first featured post, then lists the newest others", async () => {
-    const router = await load("/")
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
-      locale: "en-US",
-      notes: { latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }], lead: { title: "Featured" } },
+    expect(await loadNotes("/", "en-US")).toMatchObject({
+      latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }],
+      lead: { title: "Featured" },
     })
   })
 
   it("leads the notes with the newest post when the language has no featured post", async () => {
-    const router = await load("/pl-PL")
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ notes: { latest: [], lead: { title: "Przewodnik" } } })
+    expect(await loadNotes("/pl-PL", "pl-PL")).toMatchObject({ latest: [], lead: { title: "Przewodnik" } })
   })
 
   it("leaves the notes without a lead when the language has no post", async () => {
-    const router = await load("/de-DE")
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({ notes: { latest: [], lead: undefined } })
+    expect(await loadNotes("/de-DE", "de-DE")).toMatchObject({ latest: [], lead: undefined })
   })
 })
 

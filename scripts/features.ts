@@ -353,9 +353,15 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   [FEATURE.PAGE_BUILDER]: {
     files: [
       "e2e/data/page-builder.flows.ts",
+      "e2e/specs/landing-preview.spec.ts",
       "messages/*/landing-videos.page-designer.json",
       "remotion/src/compositions/page-designer.tsx",
+      "src/data/page-builder.ts",
+      "src/integrations/better-auth/__test__/auth.access.page-builder.test.ts",
+      "src/routes/_site._marketing.preview.*.tsx",
+      "src/routes/__test__/landing-preview-route.component.test.tsx",
     ],
+    names: { [ACCESS_FILE]: ["APP_STATEMENTS.page"], [ROUTES_FILE]: ["ROUTES.PREVIEW"] },
     requires: [FEATURE.AUTH],
   },
   [FEATURE.PAYMENTS]: {

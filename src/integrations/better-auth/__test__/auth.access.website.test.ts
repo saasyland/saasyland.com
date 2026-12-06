@@ -39,6 +39,9 @@ describe("the website's access control", () => {
           "update",
           "refund",
         ],
+        "page": [
+          "update",
+        ],
         "product": [
           "create",
           "read",
@@ -112,6 +115,9 @@ describe("the website's roles", () => {
           "update",
           "refund",
         ],
+        "page": [
+          "update",
+        ],
         "product": [
           "create",
           "read",
@@ -176,6 +182,9 @@ describe("the website's roles", () => {
             "create",
             "send",
           ],
+          "page": [
+            "update",
+          ],
           "video": [
             "read",
             "delete",
@@ -198,6 +207,7 @@ describe("the order of the website's access control", () => {
       ["course", ["create", "read", "update", "delete"]],
       ["newsletter", ["read", "create", "send"]],
       ["order", ["read", "update", "refund"]],
+      ["page", ["update"]],
       ["product", ["create", "read", "update", "delete", "publish"]],
       ["settings", ["manage"]],
       ["video", ["read", "delete"]],
@@ -210,6 +220,7 @@ describe("the order of the website's access control", () => {
       "course",
       "newsletter",
       "order",
+      "page",
       "product",
       "settings",
       "video",

@@ -138,7 +138,7 @@ it("includes a themed, accessible document shell and keeps production pages inde
   const { queryClient, router } = createAuthRouter(ROUTES.HOME)
   await router.load()
   await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-  expect(router.state.matches[0]?.meta).not.toContainEqual({ content: ROBOTS.NON_PRODUCTION, name: "robots" })
+  expect(router.state.matches[0]?.meta).not.toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
   if (!RootShell) {
     throw new Error("The root route must provide an HTML document shell")
   }
@@ -224,7 +224,7 @@ describe("authentication routes", () => {
     expect(screen.getByRole("link", { name: authLayoutMessages.backToHome })).toHaveAttribute("href", ROUTES.HOME)
     expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: `pages.auth.${namespace}` }).queryKey)).toBeDefined()
     expect(router.state.matches.at(-1)?.meta).toEqual(expect.arrayContaining([expect.objectContaining({ name: "description" })]))
-    expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NON_PRODUCTION, name: "robots" })
+    expect(router.state.matches[0]?.meta).toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
   })
 
   it("uses new-account copy on signup, returning-account copy on sign in, and the same provider buttons on both", async () => {

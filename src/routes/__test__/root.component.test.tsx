@@ -63,8 +63,8 @@ const failPreload = (error: Error): void => {
 
 it.each([
   { mode: ENVIRONMENT.PRODUCTION, robots: ROBOTS.FULL_PREVIEWS },
-  { mode: ENVIRONMENT.PREVIEW, robots: ROBOTS.NON_PRODUCTION },
-  { mode: ENVIRONMENT.TEST, robots: ROBOTS.NON_PRODUCTION },
+  { mode: ENVIRONMENT.PREVIEW, robots: ROBOTS.NOINDEX_NOFOLLOW },
+  { mode: ENVIRONMENT.TEST, robots: ROBOTS.NOINDEX_NOFOLLOW },
 ])("asks search engines for $robots in a $mode build", async ({ mode, robots }) => {
   vi.stubEnv("MODE", mode)
   const router = await renderRoot()

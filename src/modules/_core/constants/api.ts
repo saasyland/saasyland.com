@@ -53,6 +53,11 @@ export const HTTPS_SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
 } as const
 
+export const SELF_FRAMING = {
+  FRAME_ANCESTORS: "frame-ancestors 'self'",
+  FRAME_OPTIONS: "SAMEORIGIN",
+} as const
+
 export const ENVIRONMENT = {
   DEVELOPMENT: "development",
   PREVIEW: "preview",

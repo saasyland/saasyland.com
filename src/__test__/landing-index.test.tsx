@@ -15,6 +15,8 @@ import { TIER_PRICES } from "~/src/data/license"
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
+import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
+import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 import { ProofSection } from "~/src/presentation/components/custom/landing-page/sections/proof-section"
 
 import english from "~/messages/en-US/pages.landing.json"
@@ -89,7 +91,6 @@ describe("landing page star count during server rendering", () => {
     expect(fetchStarsMock).toHaveBeenCalledOnce()
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.state.matches.at(-1)?.loaderData).toEqual({
-      compared: [],
       locale: "en-US",
       metadata: {
         ...english.metadata,
@@ -98,8 +99,9 @@ describe("landing page star count during server rendering", () => {
           .replace("{coverageThreshold, number}", String(REPOSITORY_FACTS.coverageThreshold))
           .replace("{languages, number}", String(REPOSITORY_FACTS.languages)),
       },
-      notes: { latest: [], lead: undefined },
     })
+    expect(queryClient.getQueryData(comparedPostsQuery("en-US").queryKey)).toStrictEqual([])
+    expect(queryClient.getQueryData(landingNotesQuery("en-US").queryKey)).toStrictEqual({ latest: [], lead: undefined })
     expect(queryClient.getQueryData(starCountQuery.queryKey)).toBeUndefined()
   })
 })

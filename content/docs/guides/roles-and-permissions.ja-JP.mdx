@@ -17,6 +17,7 @@ export const APP_STATEMENTS = {
   course: ["create", "read", "update", "delete"],
   newsletter: ["read", "create", "send"],
   order: ["read", "update", "refund"],
+  page: ["update"],
   product: ["create", "read", "update", "delete", "publish"],
   settings: ["manage"],
   video: ["read", "delete"],
@@ -32,15 +33,16 @@ export const ROLES = {
     category: APP_STATEMENTS.category,
     course: APP_STATEMENTS.course,
     newsletter: APP_STATEMENTS.newsletter,
+    page: APP_STATEMENTS.page,
     video: APP_STATEMENTS.video,
   }),
   [ROLE_CODES.CUSTOMER]: ac.newRole({}),
 }
 ```
 
-- `APP_STATEMENTS` は、リソースごとに 1 つのステートメントをリソース順に並べます。管理画面とその設定には `admin` と `settings`、その[監査ログ](/docs/features/users-admin#audit-log)には `auditLog`、ブログ記事の一覧には `blog`、購読者と配信する号には `newsletter`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。
+- `APP_STATEMENTS` は、リソースごとに 1 つのステートメントをリソース順に並べます。管理画面とその設定には `admin` と `settings`、その[監査ログ](/docs/features/users-admin#audit-log)には `auditLog`、ブログ記事の一覧には `blog`、購読者と配信する号には `newsletter`、ページデザイナーが埋め込むランディングページのプレビューには `page`、Polar のカタログを一覧表示する商品ページと商品モジュールには `product`、どの画面も使っていないカテゴリーモジュールのユースケースには `category`、コースには `course` と `video`、注文には `order` です。
 - Better Auth の `defaultStatements` は、`user` と `session` のリソースを追加します（`user: ["list", "set-role", "ban", "impersonate", "delete"]` や `session: ["list", "revoke"]` など）。
-- `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。`editor` には `admin`、`blog`、`category`、`course`、`newsletter`、`video` が付与されます。編集者は管理画面でブログ、コース、ニュースレターを扱い、ユーザー、注文、製品、事業者プロフィールには到達しません。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
+- `admin` には、すべてのステートメントと Better Auth の管理者ステートメントが付与されます。`editor` には `admin`、`blog`、`category`、`course`、`newsletter`、`page`、`video` が付与されます。編集者は管理画面でブログ、コース、ニュースレターを扱い、ランディングページのプレビューを開き、ユーザー、注文、製品、事業者プロフィールには到達しません。新規ユーザーのデフォルトロールである `customer` には、何も付与されません。
 - プロジェクトが外す機能は、そのステートメントも一緒に持っていきます。`scripts/features.ts` が `APP_STATEMENTS.course` のようにそれらを名指しし、刈り込みのルールがオブジェクトからそれらを削除します（[テスト](/docs/conventions/testing#tests-follow-the-features)）。
 - `ROLE_VALUES` は、`user.role` カラムと `user.zod.ts` のロールのスキーマに型を与えます。
 - `authorized` と `hasPermission` が受け取る型 `Permission` は `APP_STATEMENTS` から組み立てられます。そのため、そこで宣言されていないステートメントやアクションはコンパイルを通りません。

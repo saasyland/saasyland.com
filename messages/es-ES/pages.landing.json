@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "Un kit de inicio SaaS a prueba de agentes de IA",
-    "description": "Tu agente escribe el código; una cobertura del {coverageThreshold, number} %, tipos estrictos y AGENTS.md deciden qué entra. Código estándar en tu stack, pago único desde {price}."
+    "description": "Kit de inicio y boilerplate SaaS TanStack Start: auth, facturación, admin y docs en {languages, number} idiomas, {coverageThreshold, number} % de cobertura exigida. Pago único desde {price}."
   },
   "hero": {
-    "title": "La base SaaS que tu <accent>agente de IA no puede romper</accent>.",
-    "description": "{generation, select, available {La CLI escribe un <strong>SaaS full-stack</strong> con {billing, select, available {autenticación, facturación, correo y consola de administración} other {autenticación, correo y consola de administración}}. Los tipos estrictos, las reglas de lint y una cobertura obligatoria del {coverageThreshold, number} % hacen fallar cualquier pull request que rompa algo, y un AGENTS.md le explica las reglas a tu agente.} other {La CLI escribirá un <strong>SaaS full-stack</strong> con autenticación, correo y consola de administración, protegido por tipos estrictos, reglas de lint, una cobertura obligatoria del {coverageThreshold, number} % y un AGENTS.md. La generación de proyectos llega en una versión posterior.}}",
+    "title": "El kit de inicio SaaS que tu <accent>agente de IA no puede romper</accent>.",
+    "description": "{generation, select, available {La CLI escribe un <strong>SaaS full-stack en TanStack Start</strong> con {billing, select, available {autenticación, facturación, correo y consola de administración} other {autenticación, correo y consola de administración}} en {languages, number} idiomas. Es código estándar y probado en tu propio repositorio, así que tú y tu agente podéis cambiarlo todo.} other {La CLI escribirá un <strong>SaaS full-stack en TanStack Start</strong> con autenticación, correo y consola de administración en {languages, number} idiomas, como código estándar y probado en tu propio repositorio. La generación de proyectos llega en una versión posterior.}}",
     "ctaPrimary": "Empieza a crear",
     "ctaSecondary": "Descubre qué incluye",
     "anchor": "Desde <price></price> en un pago único · actualizaciones de por vida · reembolso completo durante {days, number} días antes del primer uso",
@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "Sabes cómo construirlo. No deberías tener que hacerlo otra vez.",
-    "p3": "<accent>Construye sobre código que tu agente no puede romper</accent>."
+    "p3": "<accent>Empieza por la parte que solo tú puedes crear</accent>."
   },
   "cli": {
     "title": "Elige tu stack. Copia un comando.",
@@ -50,7 +50,7 @@
     "nextLabel": "Después"
   },
   "line": {
-    "title": "Una base sólida.",
+    "title": "El boilerplate que escribirías de todos modos.",
     "description": "Cuatro cosas que todo SaaS necesita desde el primer día. Todas funcionan ya y todas son trabajo que no tienes que hacer.",
     "stations": {
       "auth": {
@@ -134,7 +134,7 @@
     "inviteCta": "Añade tu producto"
   },
   "compare": {
-    "title": "El resto del mercado.",
+    "title": "El resto del mercado de boilerplates.",
     "description": "Tres formas de empezar un SaaS y lo que cada una te deja a deber.",
     "options": {
       "free": {

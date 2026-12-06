@@ -1,3 +1,3 @@
 {
-  "p2": "Tout SaaS exige la même plomberie : authentification, e-mails, administration, traductions et les tests qui font tenir le tout. Ces {headStartHours, number} premières heures, ou plus, ne font pas la valeur de votre produit. Ce travail est déjà écrit et déjà testé. Reste la partie que vous seul pouvez construire."
+  "p2": "Tout SaaS exige la même plomberie : authentification, facturation, e-mails, administration, traductions et les tests qui font tenir le tout. Cela représente {headStartHours, number} heures ou plus avant votre première vraie fonctionnalité, et vos clients ne paient pour rien de tout cela. Ici, ce travail est déjà écrit et déjà testé."
 }

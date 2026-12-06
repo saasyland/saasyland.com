@@ -36,6 +36,7 @@ const NAMESPACES = [
   LANDING_NAMESPACE,
   "pages.landing.compare.content",
   "pages.landing.faq.content",
+  "pages.landing.faq.license",
   "pages.landing.faq.repository-facts",
   "pages.landing.features",
   "pages.landing.gate.content",

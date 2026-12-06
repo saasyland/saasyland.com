@@ -1,0 +1,1 @@
+- Geändert: `bun run dev` und `bun run db:seed:local` wenden noch nicht angewendete Migrationen auf die lokale Entwicklungsdatenbank an, bevor sie starten, sodass ein frischer Klon oder eine neu gepullte Migration nicht mehr mit `no such table` scheitert. `bun run db:migrate:local` wendet sie ohne Rückfrage an. Siehe [Erster Start](/docs/getting-started/first-run).

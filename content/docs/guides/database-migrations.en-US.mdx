@@ -15,18 +15,18 @@ bun run db:generate
 ```
 
 3. Review the generated file and commit it together with the schema change.
-4. Apply it to the database you work against. `deploy:preview`, `deploy:production` and CI apply it to the preview or production database before deploying.
+4. Apply it to the database you work against. `bun run dev` applies it to the local development database when it starts; `deploy:preview`, `deploy:production` and CI apply it to the preview or production database before deploying.
 
 ## Commands
 
-| Command                         | Database                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `bun run db:migrate:local`      | Local development database in `.wrangler/state`, used by `bun run dev`               |
-| `bun run db:reset:local`        | Deletes the local development database, then migrates it again                       |
-| `bun run db:migrate:test`       | Local test database in `.wrangler/test`, used by Playwright and the isolated preview |
-| `bun run db:reset:test`         | Deletes `.wrangler/test`, then migrates and seeds the local test database again      |
-| `bun run db:migrate:preview`    | Remote preview database                                                              |
-| `bun run db:migrate:production` | Remote production database                                                           |
+| Command                         | Database                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `bun run db:migrate:local`      | Local development database in `.wrangler/state`; `bun run dev` and `bun run db:seed:local` run it first |
+| `bun run db:reset:local`        | Deletes the local development database, then migrates it again                                          |
+| `bun run db:migrate:test`       | Local test database in `.wrangler/test`, used by Playwright and the isolated preview                    |
+| `bun run db:reset:test`         | Deletes `.wrangler/test`, then migrates and seeds the local test database again                         |
+| `bun run db:migrate:preview`    | Remote preview database                                                                                 |
+| `bun run db:migrate:production` | Remote production database                                                                              |
 
 `bun run db:migrations:local`, `db:migrations:preview` and `db:migrations:production` list the migrations a database has not applied yet. `bun run db:studio:local` opens Drizzle Studio on the local database file. `db:studio:preview` and `db:studio:production` open it on a remote database, and the `db:introspect:*` scripts introspect it, both over the D1 HTTP API with `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_ACCESS_TOKEN` from the matching environment file. See [Database](/docs/tooling/database).
 

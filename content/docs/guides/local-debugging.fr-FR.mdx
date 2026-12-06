@@ -9,7 +9,7 @@ metaTitle: "Débogage local : erreurs, données et tests"
 | Environnement | Commandes                                   | Données                                                                         | Fournisseurs                      |
 | ------------- | ------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
 | Aperçu isolé  | `db:reset:test`, `build:test`, `start:test` | D1, KV et R2 locaux dans `.wrangler/test`, comptes initialisés                  | Interceptés ; aucun compte requis |
-| Développement | `db:reset:local`, `db:seed:local`, `dev`    | D1, KV et R2 locaux dans `.wrangler/state`, administrateur et cours initialisés | Réels, depuis `.env.development`  |
+| Développement | `db:seed:local`, `dev`                      | D1, KV et R2 locaux dans `.wrangler/state`, administrateur et cours initialisés | Réels, depuis `.env.development`  |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ L’aperçu isolé sert un build sur <RepositoryFact name="localServerOrigin" />
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Le serveur de développement tourne sur `http://localhost:3000` avec rechargement à chaud. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux : rien de ce que vous faites n’atteint donc les données de l’aperçu ou de production. Connectez-vous avec l’administrateur initialisé décrit dans [Le seed local](/docs/tooling/database#the-local-seed). Utilisez `POLAR_SERVER=sandbox`.
+`db:seed:local` et `dev` appliquent tous deux d’abord les migrations en attente à la base de données locale. Le serveur de développement tourne sur `http://localhost:3000` avec rechargement à chaud. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux : rien de ce que vous faites n’atteint donc les données de l’aperçu ou de production. Connectez-vous avec l’administrateur initialisé décrit dans [Le seed local](/docs/tooling/database#the-local-seed). Utilisez `POLAR_SERVER=sandbox`.
 
 ## Lire les erreurs serveur
 

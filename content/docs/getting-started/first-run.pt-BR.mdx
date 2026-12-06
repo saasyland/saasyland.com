@@ -23,19 +23,17 @@ O preview serve um build, então faça um novo build para ver as alterações no
 
 ## Desenvolvimento com a Cloudflare
 
-`bun run dev` inicia o servidor de desenvolvimento com hot reload em http://localhost:3000. Seus bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` são locais, em `.wrangler/state`, então o desenvolvimento nunca lê nem grava os dados de preview ou de produção e não precisa de login na Cloudflare.
+`bun run dev` primeiro aplica as migrações pendentes ao banco de dados local e depois inicia o servidor de desenvolvimento com hot reload em http://localhost:3000. Seus bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` são locais, em `.wrangler/state`, então o desenvolvimento nunca lê nem grava os dados de preview ou de produção e não precisa de login na Cloudflare.
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
 1. Preencha `.env.development` conforme descrito em [Variáveis de ambiente](/docs/getting-started/environment-variables), com `POLAR_SERVER=sandbox`.
-2. Crie o banco de dados local e aplique as migrações com `db:reset:local`.
-3. Popule-o com `db:seed:local`: um administrador, o conteúdo programático do curso, licenças e um pedido.
-4. Inicie o servidor e faça login como <RepositoryFact name="localAdminEmail" /> com `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> quando ela não estiver definida.
+2. Popule o banco de dados local com `db:seed:local`: um administrador, o conteúdo programático do curso, licenças e um pedido. Ele aplica antes as migrações pendentes, então na primeira execução cria o banco de dados.
+3. Inicie o servidor e faça login como <RepositoryFact name="localAdminEmail" /> com `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> quando ela não estiver definida.
 
 `bun run db:studio:local` abre os dados locais no Drizzle Studio. O cadastro por e-mail precisa de uma configuração do Resend funcionando: uma conta nova já entra na hora, mas a chave de licença e as aulas pagas esperam o link de confirmação, e um novo login exige um endereço confirmado. [Banco de dados](/docs/tooling/database) descreve os três bancos de dados, o seed e como criar o primeiro administrador no preview e na produção.
 

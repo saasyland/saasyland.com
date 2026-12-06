@@ -27,7 +27,7 @@ Cada entorno de Wrangler tiene su propia base de datos D1, y ningún script ni s
 
 1. Modifica `src/modules/<table>/<table>.schema.ts`.
 2. Ejecuta `bun run db:generate` y revisa el SQL generado.
-3. Aplícalo en local con `bun run db:migrate:local` y ejecuta las pruebas; Vitest aplica todas las migraciones a su base de datos en memoria.
+3. Aplícalo en local: reinicia `bun run dev`, que aplica las migraciones pendientes al arrancar, o ejecuta `bun run db:migrate:local`. Ejecuta las pruebas; Vitest aplica todas las migraciones a su base de datos en memoria.
 4. Despliega: los scripts de despliegue y la CI lo aplican a la base de datos de preview o de producción antes de que el nuevo Worker entre en funcionamiento.
 
 ```sh
@@ -36,7 +36,7 @@ bun run db:migrate:local
 bun run db:migrate:test
 ```
 
-Ni la instalación de dependencias ni la compilación migran nunca una base de datos.
+`bun run dev` y `bun run db:seed:local` aplican las migraciones pendientes a la base de datos local `development` antes de arrancar. Ni la instalación de dependencias ni la compilación migran nunca una base de datos.
 
 SQLite no impone la longitud de un tipo de columna como `text(<length>)`, y drizzle-kit la cambia reconstruyendo la tabla: crea una tabla nueva, copia en ella cada fila y elimina la antigua. Por eso los límites son los que validan los formularios y las funciones de servidor, y una columna conserva la longitud con la que se creó. `user.email` y `newsletter_subscriber.email` siguen siendo `text(<RepositoryFact name="declaredEmailColumnLength" />)` y `user.name` `text(<RepositoryFact name="declaredNameColumnLength" />)` mediante `DECLARED_COLUMN_LENGTH` en `auth.constraints.ts`, mientras que una dirección puede tener <RepositoryFact name="emailMaxLength" /> caracteres (`EMAIL_MAX_LENGTH`, el límite de ruta de RFC 5321) y un nombre <RepositoryFact name="nameMaxLength" /> (`NAME_MAX_LENGTH`). Una tabla creada más tarde, como `withdrawal`, declara `EMAIL_MAX_LENGTH` y `NAME_MAX_LENGTH` desde el principio, así que no hay que reconstruir nada. Una migración generada que contiene ``CREATE TABLE `__new_`` reconstruye una tabla; revísala antes de hacer commit.
 
@@ -45,10 +45,10 @@ SQLite no impone la longitud de un tipo de columna como `text(<length>)`, y driz
 | Comando                                                             | Base de datos                    | Qué hace                                                                                                                                              |
 | ------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run db:generate`                                               | ninguna                          | Una nueva migración a partir de la diferencia del esquema (drizzle-kit)                                                                               |
-| `bun run db:migrate:local`                                          | `development` local              | Aplica las migraciones                                                                                                                                |
+| `bun run db:migrate:local`                                          | `development` local              | Aplica las migraciones pendientes sin pedir confirmación; `dev` y `db:seed:local` lo ejecutan primero                                                 |
 | `bun run db:migrations:local`                                       | `development` local              | Enumera las migraciones aún no aplicadas; no modifica nada                                                                                            |
 | `bun run db:reset:local`                                            | `development` local              | Elimina `.wrangler/state/v3/d1` y después aplica todas las migraciones: una base de datos vacía                                                       |
-| `bun run db:seed:local`                                             | `development` local              | El administrador local, el temario, licencias y un pedido; consulta [El seed local](#the-local-seed)                                                  |
+| `bun run db:seed:local`                                             | `development` local              | Ejecuta `db:migrate:local` y después escribe el administrador local, el temario, licencias y un pedido; consulta [El seed local](#the-local-seed)     |
 | `bun run db:studio:local`                                           | `development` local              | Drizzle Studio sobre el archivo SQLite local                                                                                                          |
 | `bun run admin:grant:local`                                         | `development` local              | Convierte en administrador una cuenta verificada; consulta [El primer administrador](#the-first-admin)                                                |
 | `bun run db:migrate:test`                                           | `test` local en `.wrangler/test` | Aplica las migraciones                                                                                                                                |
@@ -72,12 +72,11 @@ SQLite no impone la longitud de un tipo de columna como `text(<length>)`, y driz
 ## El seed local [#the-local-seed]
 
 ```sh
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Detén el servidor de desarrollo antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) arranca los bindings locales del entorno `development` con `getPlatformProxy` de Wrangler, escribe lo siguiente y puede volver a ejecutarse en cualquier momento; solo cambia lo que difiere:
+Ambos comandos aplican primero las migraciones pendientes a la base de datos local. Para una base de datos vacía, ejecuta `bun run db:reset:local` antes del seed; detén el servidor de desarrollo antes de `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) arranca los bindings locales del entorno `development` con `getPlatformProxy` de Wrangler, escribe lo siguiente y puede volver a ejecutarse en cualquier momento; solo cambia lo que difiere:
 
 - Un administrador, <RepositoryFact name="localAdminEmail" />, con la dirección de correo verificada. Su contraseña es `LOCAL_ADMIN_PASSWORD` de `.env.development`, o <RepositoryFact name="localAdminPassword" /> si no está definida, y debe cumplir las reglas del registro. Cada ejecución vuelve a establecer la contraseña. Usa una contraseña que solo exista en tu ordenador, nunca una de producción: el seed solo escribe en la base de datos local.
 - El temario de `content/courses/saasy-land-courses.json`, importado con `planCourseImport` y `applyCourseImport` de `src/modules/course/course.transfer.ts`, el mismo código que **Importar** en la consola de administración. Sus lecciones aún no tienen vídeo, así que aparecen [en grabación](/docs/features/courses#being-recorded).

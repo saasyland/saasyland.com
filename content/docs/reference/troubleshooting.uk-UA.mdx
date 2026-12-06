@@ -6,7 +6,7 @@ metaTitle: "Типові помилки та їх виправлення"
 
 ## База даних
 
-**`no such table` у `bun run dev`.** До локальної бази даних для розробки не застосовано міграції. Виконайте `bun run db:migrate:local` або, щоб отримати нову заповнену базу, `bun run db:reset:local` і `bun run db:seed:local`.
+**`no such table` у `bun run dev`.** Міграція надійшла, коли dev-сервер уже працював: після `bun run db:generate` або pull. `bun run dev` застосовує ще не застосовані міграції до локальної бази даних лише під час запуску: перезапустіть його або виконайте `bun run db:migrate:local`.
 
 **`no such table` у Playwright.** Браузерні тести використовують власну локальну базу даних. Виконайте `bun run db:reset:test` або дайте Playwright самому запустити застосунок: він виконає цю команду.
 

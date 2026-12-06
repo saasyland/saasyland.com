@@ -1,0 +1,1 @@
+- Modifié : `bun run dev` et `bun run db:seed:local` appliquent les migrations en attente à la base de développement locale avant de démarrer : un nouveau clone ou une migration tout juste récupérée n’échoue donc plus avec `no such table`. `bun run db:migrate:local` les applique sans demander de confirmation. Voir [Premier lancement](/docs/getting-started/first-run).

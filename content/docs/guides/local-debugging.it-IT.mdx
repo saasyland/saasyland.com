@@ -9,7 +9,7 @@ metaTitle: "Debug in locale: errori, dati e test"
 | Ambiente          | Comandi                                     | Dati                                                                     | Provider                                |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
 | Anteprima isolata | `db:reset:test`, `build:test`, `start:test` | D1, KV e R2 locali in `.wrangler/test`, account di prova                 | Intercettati; nessun account necessario |
-| Sviluppo          | `db:reset:local`, `db:seed:local`, `dev`    | D1, KV e R2 locali in `.wrangler/state`, amministratore e corsi dal seed | Reali, da `.env.development`            |
+| Sviluppo          | `db:seed:local`, `dev`                      | D1, KV e R2 locali in `.wrangler/state`, amministratore e corsi dal seed | Reali, da `.env.development`            |
 
 ```sh
 bun run db:reset:test
@@ -21,12 +21,11 @@ L’anteprima isolata serve una build su <RepositoryFact name="localServerOrigin
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Il server di sviluppo gira su `http://localhost:3000` con ricaricamento a caldo. I suoi binding `DB`, `CACHE`, `MEDIA` e `BUNDLES` sono locali, quindi nulla di ciò che fai raggiunge i dati dell’anteprima o di produzione. Accedi come l’amministratore creato dal seed descritto in [Il seed locale](/docs/tooling/database#the-local-seed). Usa `POLAR_SERVER=sandbox`.
+`db:seed:local` e `dev` applicano entrambi prima le migrazioni in sospeso al database locale. Il server di sviluppo gira su `http://localhost:3000` con ricaricamento a caldo. I suoi binding `DB`, `CACHE`, `MEDIA` e `BUNDLES` sono locali, quindi nulla di ciò che fai raggiunge i dati dell’anteprima o di produzione. Accedi come l’amministratore creato dal seed descritto in [Il seed locale](/docs/tooling/database#the-local-seed). Usa `POLAR_SERVER=sandbox`.
 
 ## Leggi gli errori del server
 

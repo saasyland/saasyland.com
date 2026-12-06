@@ -23,19 +23,17 @@ Preview віддає готову збірку, тож, щоб побачити 
 
 ## Розробка з Cloudflare
 
-`bun run dev` запускає dev-сервер із гарячим перезавантаженням за адресою http://localhost:3000. Його прив’язки `DB`, `CACHE`, `MEDIA` і `BUNDLES` локальні, у `.wrangler/state`, тож розробка ніколи не читає й не записує дані preview чи продакшну і не потребує входу в Cloudflare.
+`bun run dev` спершу застосовує до локальної бази даних ще не застосовані міграції, а потім запускає dev-сервер із гарячим перезавантаженням за адресою http://localhost:3000. Його прив’язки `DB`, `CACHE`, `MEDIA` і `BUNDLES` локальні, у `.wrangler/state`, тож розробка ніколи не читає й не записує дані preview чи продакшну і не потребує входу в Cloudflare.
 
 ```sh
 cp .env.example .env.development
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
 1. Заповніть `.env.development`, як описано в розділі [Змінні середовища](/docs/getting-started/environment-variables), з `POLAR_SERVER=sandbox`.
-2. Створіть локальну базу даних і застосуйте міграції командою `db:reset:local`.
-3. Заповніть її початковими даними командою `db:seed:local`: адміністратор, програма курсу, ліцензії та замовлення.
-4. Запустіть сервер і ввійдіть як <RepositoryFact name="localAdminEmail" /> з паролем `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано.
+2. Заповніть локальну базу даних початковими даними командою `db:seed:local`: адміністратор, програма курсу, ліцензії та замовлення. Спершу команда застосовує ще не застосовані міграції, тож під час першого запуску створює базу даних.
+3. Запустіть сервер і ввійдіть як <RepositoryFact name="localAdminEmail" /> з паролем `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано.
 
 `bun run db:studio:local` відкриває локальні дані в Drizzle Studio. Реєстрація за електронною поштою потребує робочої конфігурації Resend: після реєстрації користувач одразу входить у систему, але ліцензійний ключ і платні уроки чекають на посилання для підтвердження, а для повторного входу потрібна підтверджена адреса. [База даних](/docs/tooling/database) описує три бази даних, початкові дані та створення першого адміністратора на preview і в продакшні.
 

@@ -27,7 +27,7 @@ Chaque environnement Wrangler a sa propre base de données D1, et aucun script n
 
 1. Modifiez `src/modules/<table>/<table>.schema.ts`.
 2. Exécutez `bun run db:generate` et relisez le SQL généré.
-3. Appliquez-le en local avec `bun run db:migrate:local` et lancez les tests ; Vitest applique chaque migration à sa base de données en mémoire.
+3. Appliquez-le en local : redémarrez `bun run dev`, qui applique les migrations en attente à son démarrage, ou exécutez `bun run db:migrate:local`. Lancez les tests ; Vitest applique chaque migration à sa base de données en mémoire.
 4. Déployez : les scripts de déploiement et la CI l’appliquent à la base de données de préversion ou de production avant la mise en ligne du nouveau Worker.
 
 ```sh
@@ -36,30 +36,30 @@ bun run db:migrate:local
 bun run db:migrate:test
 ```
 
-L’installation des dépendances et le build ne migrent jamais une base de données.
+`bun run dev` et `bun run db:seed:local` appliquent les migrations en attente à la base `development` locale avant de démarrer. L’installation des dépendances et le build ne migrent jamais une base de données.
 
 SQLite n’impose pas la longueur d’un type de colonne comme `text(<length>)`, et drizzle-kit la modifie en reconstruisant la table : une nouvelle table, chaque ligne copiée dedans, l’ancienne supprimée. Les limites sont donc celles que valident les formulaires et les fonctions serveur, et une colonne garde la longueur avec laquelle elle a été créée. `user.email` et `newsletter_subscriber.email` restent `text(<RepositoryFact name="declaredEmailColumnLength" />)` et `user.name` `text(<RepositoryFact name="declaredNameColumnLength" />)` grâce à `DECLARED_COLUMN_LENGTH` dans `auth.constraints.ts`, alors qu’une adresse peut compter <RepositoryFact name="emailMaxLength" /> caractères (`EMAIL_MAX_LENGTH`, la limite de chemin de la RFC 5321) et un nom <RepositoryFact name="nameMaxLength" /> (`NAME_MAX_LENGTH`). Une table créée plus tard, comme `withdrawal`, déclare `EMAIL_MAX_LENGTH` et `NAME_MAX_LENGTH` dès le départ : rien n’a donc besoin d’être reconstruit. Une migration générée qui contient ``CREATE TABLE `__new_`` reconstruit une table ; relisez-la avant de la committer.
 
 ## Commandes
 
-| Commande                                                            | Base de données                     | Effet                                                                                                                                                 |
-| ------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run db:generate`                                               | aucune                              | Une nouvelle migration à partir du diff du schéma (drizzle-kit)                                                                                       |
-| `bun run db:migrate:local`                                          | `development` locale                | Applique les migrations                                                                                                                               |
-| `bun run db:migrations:local`                                       | `development` locale                | Liste les migrations pas encore appliquées ; ne modifie rien                                                                                          |
-| `bun run db:reset:local`                                            | `development` locale                | Supprime `.wrangler/state/v3/d1`, puis applique chaque migration : une base de données vide                                                           |
-| `bun run db:seed:local`                                             | `development` locale                | L’administrateur local, le programme des cours, des licences et une commande ; voir [Le seed local](#the-local-seed)                                  |
-| `bun run db:studio:local`                                           | `development` locale                | Drizzle Studio sur le fichier SQLite local                                                                                                            |
-| `bun run admin:grant:local`                                         | `development` locale                | Fait d’un compte vérifié un administrateur ; voir [Le premier administrateur](#the-first-admin)                                                       |
-| `bun run db:migrate:test`                                           | `test` locale dans `.wrangler/test` | Applique les migrations                                                                                                                               |
-| `bun run db:seed:test`                                              | `test` locale                       | Comptes de test, licences, commandes, abonnés à la newsletter, une vidéo, un cours avec ses chapitres et ses leçons et un bundle de modèles de la CLI |
-| `bun run db:reset:test`                                             | `test` locale                       | Supprime `.wrangler/test`, puis exécute `db:migrate:test` et `db:seed:test`                                                                           |
-| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Distante                            | Applique les migrations                                                                                                                               |
-| `bun run db:migrations:preview`, `bun run db:migrations:production` | Distante                            | Liste les migrations pas encore appliquées ; ne modifie rien                                                                                          |
-| `bun run db:studio:preview`, `bun run db:studio:production`         | Distante                            | Drizzle Studio via l’API HTTP de D1                                                                                                                   |
-| `bun run db:introspect:preview`, `bun run db:introspect:production` | Distante                            | Introspection drizzle-kit via l’API HTTP de D1                                                                                                        |
-| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Distante                            | Fait d’un compte vérifié un administrateur ; voir [Le premier administrateur](#the-first-admin)                                                       |
-| `bun run courses:sync:preview`                                      | Distante `preview`                  | Copie les cours publiés de la production ; voir [Copier les cours en préversion](#copying-the-courses-to-preview)                                     |
+| Commande                                                            | Base de données                     | Effet                                                                                                                                                       |
+| ------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run db:generate`                                               | aucune                              | Une nouvelle migration à partir du diff du schéma (drizzle-kit)                                                                                             |
+| `bun run db:migrate:local`                                          | `development` locale                | Applique les migrations en attente sans demander de confirmation ; `dev` et `db:seed:local` l’exécutent d’abord                                             |
+| `bun run db:migrations:local`                                       | `development` locale                | Liste les migrations pas encore appliquées ; ne modifie rien                                                                                                |
+| `bun run db:reset:local`                                            | `development` locale                | Supprime `.wrangler/state/v3/d1`, puis applique chaque migration : une base de données vide                                                                 |
+| `bun run db:seed:local`                                             | `development` locale                | Exécute `db:migrate:local`, puis écrit l’administrateur local, le programme des cours, des licences et une commande ; voir [Le seed local](#the-local-seed) |
+| `bun run db:studio:local`                                           | `development` locale                | Drizzle Studio sur le fichier SQLite local                                                                                                                  |
+| `bun run admin:grant:local`                                         | `development` locale                | Fait d’un compte vérifié un administrateur ; voir [Le premier administrateur](#the-first-admin)                                                             |
+| `bun run db:migrate:test`                                           | `test` locale dans `.wrangler/test` | Applique les migrations                                                                                                                                     |
+| `bun run db:seed:test`                                              | `test` locale                       | Comptes de test, licences, commandes, abonnés à la newsletter, une vidéo, un cours avec ses chapitres et ses leçons et un bundle de modèles de la CLI       |
+| `bun run db:reset:test`                                             | `test` locale                       | Supprime `.wrangler/test`, puis exécute `db:migrate:test` et `db:seed:test`                                                                                 |
+| `bun run db:migrate:preview`, `bun run db:migrate:production`       | Distante                            | Applique les migrations                                                                                                                                     |
+| `bun run db:migrations:preview`, `bun run db:migrations:production` | Distante                            | Liste les migrations pas encore appliquées ; ne modifie rien                                                                                                |
+| `bun run db:studio:preview`, `bun run db:studio:production`         | Distante                            | Drizzle Studio via l’API HTTP de D1                                                                                                                         |
+| `bun run db:introspect:preview`, `bun run db:introspect:production` | Distante                            | Introspection drizzle-kit via l’API HTTP de D1                                                                                                              |
+| `bun run admin:grant:preview`, `bun run admin:grant:production`     | Distante                            | Fait d’un compte vérifié un administrateur ; voir [Le premier administrateur](#the-first-admin)                                                             |
+| `bun run courses:sync:preview`                                      | Distante `preview`                  | Copie les cours publiés de la production ; voir [Copier les cours en préversion](#copying-the-courses-to-preview)                                           |
 
 `deploy:preview`, `deploy:production` et le déploiement en CI exécutent `db:migrate:preview` ou `db:migrate:production` avant `wrangler deploy`. Aucun déploiement n’alimente une base de données distante.
 
@@ -72,12 +72,11 @@ SQLite n’impose pas la longueur d’un type de colonne comme `text(<length>)`,
 ## Le seed local [#the-local-seed]
 
 ```sh
-bun run db:reset:local
 bun run db:seed:local
 bun run dev
 ```
 
-Arrêtez le serveur de développement avant `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) démarre les bindings locaux de l’environnement `development` avec `getPlatformProxy` de Wrangler, écrit ce qui suit et peut être relancé à tout moment ; il ne modifie que ce qui diffère :
+Les deux commandes appliquent d’abord les migrations en attente à la base de données locale. Pour une base de données vide, exécutez `bun run db:reset:local` avant le seed ; arrêtez le serveur de développement avant `db:reset:local`. `db:seed:local` (`scripts/seed-local.ts`) démarre les bindings locaux de l’environnement `development` avec `getPlatformProxy` de Wrangler, écrit ce qui suit et peut être relancé à tout moment ; il ne modifie que ce qui diffère :
 
 - Un administrateur, <RepositoryFact name="localAdminEmail" />, avec une adresse e-mail vérifiée. Son mot de passe est `LOCAL_ADMIN_PASSWORD` de `.env.development`, ou <RepositoryFact name="localAdminPassword" /> lorsqu’il n’est pas défini, et il doit respecter les règles de l’inscription. Chaque exécution redéfinit le mot de passe. Utilisez un mot de passe qui n’existe que sur votre machine, jamais un mot de passe de production : le seed n’écrit que dans la base de données locale.
 - Le programme des cours de `content/courses/saasy-land-courses.json`, importé avec `planCourseImport` et `applyCourseImport` de `src/modules/course/course.transfer.ts`, le même code que **Importer** dans l’administration. Ses leçons n’ont pas encore de vidéo : elles apparaissent donc [en cours d’enregistrement](/docs/features/courses#being-recorded).

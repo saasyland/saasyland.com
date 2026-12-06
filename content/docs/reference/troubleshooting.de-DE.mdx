@@ -6,7 +6,7 @@ metaTitle: "Fehlerbehebung: häufige Fehler und Lösungen"
 
 ## Datenbank
 
-**`no such table` bei `bun run dev`.** Die lokale Entwicklungsdatenbank ist nicht migriert. Führe `bun run db:migrate:local` aus, oder `bun run db:reset:local` und `bun run db:seed:local` für eine frische, befüllte Datenbank.
+**`no such table` bei `bun run dev`.** Eine Migration kam hinzu, während der Dev-Server lief, durch `bun run db:generate` oder einen Pull. `bun run dev` wendet noch nicht angewendete Migrationen nur beim Start auf die lokale Datenbank an: Starte es neu oder führe `bun run db:migrate:local` aus.
 
 **`no such table` in Playwright.** Browsertests nutzen eine eigene lokale Datenbank. Führe `bun run db:reset:test` aus oder lass Playwright die App starten, das diesen Befehl ausführt.
 

@@ -510,6 +510,19 @@ A prerendered page paints before any script runs, so a section that fills in aft
 
 The docs keep the column of their table of contents the same way. The table of contents comes after the article in the HTML, so an empty element ahead of the article, `#nd-toc-column`, reserves its column, and the article has its final width and place in every frame the browser draws, before the table of contents has arrived (see [Docs site](/docs/features/docs-site)).
 
+## The HTML carries only the classes that can apply
+
+Every class on a rendered element is text that the browser downloads, parses and matches against the stylesheet, on every page that renders the element. The shadcn `ToggleGroupItem` gave each item the classes that join the items of a group without spacing, together with Radix's `data-[state=on]` variant, which React Aria never sets: 883 bytes per item that only a `ToggleGroup` with `spacing={0}` can apply. The CLI configurator renders 59 items in groups with spacing, so the landing page carried 52 KB of classes that never applied. `ToggleGroupItem` now adds the joined-group classes only when its group's `spacing` is 0, `toggle.tsx` no longer carries the Radix variant, and `toggle-group.component.test.tsx` checks a group of each kind. Give a shared component the classes of one of its variants only where that variant is used.
+
+On a `bun run build:test` build, Lighthouse's scores stayed where they were, and the HTML the Worker sends shrank:
+
+| HTML, bytes                      | Before  | After   |
+| -------------------------------- | ------- | ------- |
+| `/`                              | 598,502 | 546,405 |
+| `/`, compressed with Brotli      | 47,323  | 47,106  |
+| `/de-DE`                         | 612,183 | 560,086 |
+| `/de-DE`, compressed with Brotli | 51,270  | 50,980  |
+
 ## Related pages
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

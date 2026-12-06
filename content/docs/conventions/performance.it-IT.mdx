@@ -510,6 +510,19 @@ Una pagina prerenderizzata viene disegnata prima che giri qualsiasi script, quin
 
 La documentazione riserva allo stesso modo la colonna del suo indice. L’indice arriva dopo l’articolo nell’HTML, quindi un elemento vuoto prima dell’articolo, `#nd-toc-column`, ne riserva la colonna, e l’articolo ha la sua larghezza e la sua posizione definitive in ogni fotogramma che il browser disegna, prima ancora che arrivi l’indice (vedi [Sito della documentazione](/docs/features/docs-site)).
 
+## L’HTML porta solo le classi che possono applicarsi [#the-html-carries-only-the-classes-that-can-apply]
+
+Ogni classe di un elemento renderizzato è testo che il browser scarica, analizza e confronta con il foglio di stile, in ogni pagina che renderizza l’elemento. Il `ToggleGroupItem` di shadcn dava a ogni elemento le classi che uniscono gli elementi di un gruppo senza spaziatura, insieme alla variante `data-[state=on]` di Radix, che React Aria non imposta mai: 883 byte per elemento che solo un `ToggleGroup` con `spacing={0}` può applicare. Il configuratore della CLI renderizza 59 elementi in gruppi con spaziatura, quindi la landing page portava 52 KB di classi che non si applicavano mai. `ToggleGroupItem` ora aggiunge le classi del gruppo unito solo quando lo `spacing` del suo gruppo è 0, `toggle.tsx` non porta più la variante di Radix e `toggle-group.component.test.tsx` controlla un gruppo di ciascun tipo. Dai a un componente condiviso le classi di una sua variante solo dove quella variante si usa.
+
+Su una build di `bun run build:test`, i punteggi di Lighthouse sono rimasti dov’erano e l’HTML che il Worker invia si è ridotto:
+
+| HTML, byte                     | Prima   | Dopo    |
+| ------------------------------ | ------- | ------- |
+| `/`                            | 598.502 | 546.405 |
+| `/`, compresso con Brotli      | 47.323  | 47.106  |
+| `/de-DE`                       | 612.183 | 560.086 |
+| `/de-DE`, compresso con Brotli | 51.270  | 50.980  |
+
 ## Pagine correlate
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

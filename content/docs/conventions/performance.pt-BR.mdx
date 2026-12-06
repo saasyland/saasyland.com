@@ -510,6 +510,19 @@ Uma página pré-renderizada é desenhada antes de qualquer script rodar, então
 
 A documentação reserva do mesmo jeito a coluna do seu sumário. O sumário vem depois do artigo no HTML, então um elemento vazio antes do artigo, `#nd-toc-column`, reserva a coluna dele, e o artigo tem a largura e a posição finais em cada quadro que o navegador desenha, antes mesmo de o sumário chegar (veja [Site de documentação](/docs/features/docs-site)).
 
+## O HTML leva só as classes que podem se aplicar [#the-html-carries-only-the-classes-that-can-apply]
+
+Cada classe de um elemento renderizado é texto que o navegador baixa, analisa e compara com a folha de estilos, em cada página que renderiza o elemento. O `ToggleGroupItem` do shadcn dava a cada item as classes que juntam os itens de um grupo sem espaçamento, junto com a variante `data-[state=on]` do Radix, que o React Aria nunca define: 883 bytes por item que só um `ToggleGroup` com `spacing={0}` pode aplicar. O configurador da CLI renderiza 59 itens em grupos com espaçamento, então a página inicial levava 52 KB de classes que nunca se aplicavam. O `ToggleGroupItem` agora adiciona as classes de grupo unido só quando o `spacing` do seu grupo é 0, o `toggle.tsx` não leva mais a variante do Radix e `toggle-group.component.test.tsx` verifica um grupo de cada tipo. Dê a um componente compartilhado as classes de uma das suas variantes só onde essa variante é usada.
+
+Em um build de `bun run build:test`, as pontuações do Lighthouse ficaram onde estavam e o HTML que o Worker envia diminuiu:
+
+| HTML, bytes                     | Antes   | Depois  |
+| ------------------------------- | ------- | ------- |
+| `/`                             | 598.502 | 546.405 |
+| `/`, comprimido com Brotli      | 47.323  | 47.106  |
+| `/de-DE`                        | 612.183 | 560.086 |
+| `/de-DE`, comprimido com Brotli | 51.270  | 50.980  |
+
 ## Páginas relacionadas
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

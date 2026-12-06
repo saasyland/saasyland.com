@@ -510,6 +510,19 @@ Eine vorgerenderte Seite wird gezeichnet, bevor ein Skript läuft, also muss ein
 
 Die Docs halten die Spalte ihres Inhaltsverzeichnisses auf dieselbe Weise frei. Das Inhaltsverzeichnis folgt im HTML auf den Artikel, daher reserviert ein leeres Element vor dem Artikel, `#nd-toc-column`, seine Spalte, und der Artikel hat in jedem Bild, das der Browser zeichnet, seine endgültige Breite und Position, auch bevor das Inhaltsverzeichnis angekommen ist (siehe [Dokumentationsseite](/docs/features/docs-site)).
 
+## Das HTML enthält nur Klassen, die greifen können [#the-html-carries-only-the-classes-that-can-apply]
+
+Jede Klasse an einem gerenderten Element ist Text, den der Browser herunterlädt, parst und mit dem Stylesheet abgleicht, auf jeder Seite, die das Element rendert. Das `ToggleGroupItem` von shadcn gab jedem Eintrag die Klassen, die die Einträge einer Gruppe ohne Abstand verbinden, dazu die Variante `data-[state=on]` von Radix, die React Aria nie setzt: 883 Bytes pro Eintrag, die nur eine `ToggleGroup` mit `spacing={0}` anwenden kann. Der CLI-Konfigurator rendert 59 Einträge in Gruppen mit Abstand, also trug die Landingpage 52 KB Klassen, die nie griffen. `ToggleGroupItem` fügt die Klassen für verbundene Gruppen jetzt nur hinzu, wenn `spacing` seiner Gruppe 0 ist, `toggle.tsx` enthält die Radix-Variante nicht mehr, und `toggle-group.component.test.tsx` prüft je eine Gruppe beider Arten. Gib einer gemeinsam genutzten Komponente die Klassen einer ihrer Varianten nur dort, wo diese Variante verwendet wird.
+
+Auf einem Build mit `bun run build:test` blieben die Werte von Lighthouse, wo sie waren, und das HTML, das der Worker sendet, wurde kleiner:
+
+| HTML, Byte                       | Vorher  | Nachher |
+| -------------------------------- | ------- | ------- |
+| `/`                              | 598.502 | 546.405 |
+| `/`, mit Brotli komprimiert      | 47.323  | 47.106  |
+| `/de-DE`                         | 612.183 | 560.086 |
+| `/de-DE`, mit Brotli komprimiert | 51.270  | 50.980  |
+
 ## Verwandte Seiten
 
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)

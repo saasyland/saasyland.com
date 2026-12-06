@@ -313,7 +313,9 @@ test("brings the reader from the featured posts to the posts a finder filter mat
   await expect(archiveHeading(page)).toBeInViewport()
   await expect(panel.getByRole("group", { name: archive.activeFilters })).toContainText(label)
   const titles = await archiveTitles(page)
-  await expect(panel.getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link")).toHaveText(titles)
+  const listed = (): Promise<string[]> => finderIndex(page).getByRole("link").allTextContents()
+  await expect.poll(async () => (await listed()).slice(0, titles.length)).toStrictEqual(titles)
+  expect(titles).toHaveLength(Math.min((await listed()).length, BLOG_ARCHIVE.PAGE_SIZE))
 
   await panel.getByRole("button", { name: archive.clearAll }).click()
 

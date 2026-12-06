@@ -2,19 +2,65 @@
 title: "Огляд"
 description: "Від свіжого клону до запущеного й розгорнутого застосунку."
 metaTitle: "Початок роботи: від клону до розгортання"
-metaDescription: "Від свіжого клону до запущеного й розгорнутого застосунку: передумови, встановлення, перший запуск, змінні середовища й розгортання preview."
+metaDescription: "Запустіть SaaSy Land локально без облікових записів чотирма командами або зі справжніми провайдерами й розгорніть preview на Cloudflare: усі кроки."
 ---
 
-SaaSy Land можна запустити локально двома способами. Ізольований тестовий preview не потребує жодних облікових записів: він використовує локальні D1, KV і R2, засіяні тестові облікові записи та перехоплені запити до провайдерів. Режим розробки з гарячим перезавантаженням підключається до Cloudflare і справжніх провайдерів.
+Ці сторінки проводять репозиторій SaaSy Land, вихідний код saasyland.com, від свіжого клону до робочої копії на вашому комп'ютері, а потім до розгортання preview на Cloudflare. Це один застосунок TanStack Start, що працює як Cloudflare Worker із D1, KV і R2. Bun його встановлює й запускає його скрипти, а Vite+ запускає dev-сервер, збірки й тести. Щоб створити власний проєкт командним рядком `saasyland`, натомість прочитайте [CLI SaaSy Land](/docs/cli).
+
+## Два способи запустити локально
+
+- **Ізольований тестовий preview** збирає застосунок для середовища `test` і не потребує облікових записів. Його дані лежать у `.wrangler/test`, `.env.test` містить фіктивні облікові дані, seed створює тестові облікові записи, а запити до Resend і Polar не виходять за межі вашого комп'ютера. Він віддає готову збірку, тож щоб побачити зміну, його треба зібрати знову.
+- **Dev-сервер** перезавантажується після кожної зміни й працює зі справжніми провайдерами: Resend надсилає листи, GitHub і Google відповідають за вхід, а sandbox Polar приймає платежі. Його D1, KV і R2 все одно лежать у `.wrangler/state` на вашому комп'ютері, тож обліковий запис Cloudflare йому не потрібен.
+
+Почніть із тестового preview, щоб роздивитися застосунок або запустити тести, і переходьте на dev-сервер, коли працюєте над тим, що надсилає листи, виконує вхід або приймає платежі. [Локальне налагодження](/docs/guides/local-debugging) порівнює обидва способи.
+
+## Швидкий старт без облікових записів
+
+Коли встановлено Bun <RepositoryFact name="bunVersion" /> і Node.js <RepositoryFact name="nodeVersion" /> або новіший, виконайте в корені свого клону:
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Відкрийте <RepositoryFact name="localServerOrigin" /> і увійдіть з одним із тестових облікових записів, які перелічує [Перший запуск](/docs/getting-started/first-run). Адміністратор потрапляє в панель адміністратора на `/admin`, а клієнт у кабінет клієнта на `/app`.
+
+## Порядок налаштування
 
 <Steps>
-  <Step>[Передумови](/docs/getting-started/prerequisites): Bun, Node.js і облікові записи, потрібні для кожного режиму.</Step>
-  <Step>[Встановлення](/docs/getting-started/installation): встановлення залежностей і згенерованих файлів.</Step>
-  <Step>[Змінні середовища](/docs/getting-started/environment-variables): заповнення файлу середовища.</Step>
   <Step>
-    [Налаштування Polar](/docs/getting-started/polar-setup): створення й перевірка продуктів, ліцензійних ключів, прапорця згоди й вебхуків.
+    [Передумови](/docs/getting-started/prerequisites): Bun, Node.js і Git, а також облікові записи, потрібні для кожного способу запуску.
+  </Step>
+  <Step>[Встановлення](/docs/getting-started/installation): встановлення залежностей, Git-хуків і згенерованих файлів.</Step>
+  <Step>
+    [Змінні середовища](/docs/getting-started/environment-variables): заповнення файлу середовища для dev-сервера або розгортання.
+  </Step>
+  <Step>
+    [Налаштування Polar](/docs/getting-started/polar-setup): створення й перевірка продуктів, ліцензійних ключів, прапорця згоди та
+    вебхуків.
   </Step>
   <Step>[Перший запуск](/docs/getting-started/first-run): запуск тестового preview або dev-сервера.</Step>
-  <Step>[Скрипти проєкту](/docs/getting-started/project-scripts): команди, якими ви користуєтеся щодня.</Step>
+  <Step>[Щоденні команди](/docs/getting-started/project-scripts): dev-сервер, тести й перевірки перед pull request.</Step>
   <Step>[Розгортання preview](/docs/getting-started/deploy-preview): створення ресурсів Cloudflare і розгортання.</Step>
 </Steps>
+
+Тестовому preview потрібні лише передумови, встановлення й перший запуск. Dev-серверу потрібні ще змінні середовища та sandbox Polar, а розгортанню також ресурси Cloudflare.
+
+## Як зрозуміти, що все працює
+
+- **Тестовий preview:** `bun run start:test` віддає сайт на <RepositoryFact name="localServerOrigin" />, і тестовий адміністратор може відкрити `/admin`.
+- **Dev-сервер:** `bun run dev` запускається з гарячим перезавантаженням, і ви можете увійти як <RepositoryFact name="localAdminEmail" />, адміністратор, якого створює `bun run db:seed:local`.
+- **Розгортання preview:** `bun run deploy:preview` завершується скриптом `scripts/verify-deployment.ts`, який запитує живі сторінки й починає вхід через кожного провайдера, і закінчує роботу без помилок.
+- **Ваша власна зміна:** `bun run check`, `bun run test:coverage` і `bun run build:test` завершуються з кодом 0, як описують [Щоденні команди](/docs/getting-started/project-scripts).
+
+## Коли крок не вдається
+
+[Встановлення](/docs/getting-started/installation#common-problems), [Передумови](/docs/getting-started/prerequisites#common-problems) і [Щоденні команди](/docs/getting-started/project-scripts#common-problems) перелічують помилки своїх кроків і способи їх виправити. [Розв'язання проблем](/docs/reference/troubleshooting) збирає помилки розробки, тестів і розгортань, зокрема кожну перевірку, що може зупинити `deploy:preview`.
+
+## Після налаштування
+
+- [Конвенції](/docs/conventions): правила, яких дотримується кожна зміна, і файли, які варто брати за зразок.
+- [Архітектура](/docs/architecture): де лежить кожен вид коду і як запит проходить крізь нього.
+- [Посібники](/docs/guides): покрокові рецепти, як-от [додавання функціональності](/docs/guides/add-a-feature).

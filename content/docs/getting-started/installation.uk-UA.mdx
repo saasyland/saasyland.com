@@ -2,23 +2,44 @@
 title: "Встановлення"
 description: "Встановлення залежностей і генерування локальних файлів."
 metaTitle: "Встановлення: залежності й локальні файли"
-metaDescription: "Клонуйте репозиторій, встановіть залежності через Bun із закоміченого lockfile і згенеруйте локальні файли, потрібні застосунку."
+metaDescription: "Встановлення SaaSy Land через Bun із закоміченого lock-файлу: що налаштовує bun install, як перевірити Git-хуки й виправити невдале встановлення."
 ---
 
-Клонуйте [репозиторій з відкритим кодом](/open-source), а потім установіть залежності з його кореня за закоміченим lock-файлом:
+Встановлення перетворює щойно склонований репозиторій на робочу копію. Bun встановлює саме ті версії, які записує `bun.lock`, а скрипт `prepare` встановлення налаштовує Git-хуки й генерує файли, які читають dev-сервер, тести та збірки. Спершу встановіть [передумови](/docs/getting-started/prerequisites).
+
+## Встановити
+
+Клонуйте [репозиторій з відкритим кодом](/open-source) або свій форк і виконайте в його корені:
 
 ```sh
 bun install --frozen-lockfile
 ```
 
-Після цього скрипт життєвого циклу `prepare`:
+`--frozen-lockfile` встановлює те, що записує `bun.lock`, і зупиняється замість того, щоб змінювати файл, тож ваша копія отримує ті версії, які тестує CI. Bun також застосовує патчі з `patches/`, перелічені в `patchedDependencies` у `package.json`; [Залежності](/docs/conventions/dependencies#when-the-bug-is-upstream) пояснюють, чому пакет має патч.
+
+## Що налаштовує встановлення
+
+Коли пакети на місці, скрипт життєвого циклу `prepare`:
 
 1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (перевірки pre-commit, хук повідомлення коміту і хук `post-checkout`, який встановлює диспетчер у нових робочих деревах).
 2. Запускає `scripts/verify-git-hooks.ts`, що перериває встановлення з помилкою, якщо Git не запускатиме цей диспетчер, і виводить команду, яка це виправляє.
 3. Запускає `bun run generate:cn`, що будує таблиці злиття класів у `.source/cn-tables.ts`.
 4. Запускає `bun run content`, що генерує колекції Fumadocs у `.source/`.
 
-Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він також перегенеровує `src/types/worker-configuration.d.ts` з `wrangler.jsonc`.
+Кожне робоче дерево Git є окремою робочою копією з власними `node_modules` і диспетчером, тож запускайте встановлення і в кожному новому робочому дереві; [Git і pull request](/docs/conventions/git-workflow#hooks-in-every-worktree) пояснює чому.
+
+## Перевірити результат
+
+```sh
+git config --get core.hooksPath
+bunx vp hooks status
+```
+
+Перша команда виводить `.vite-hooks/_`. Друга повідомляє, що диспетчер встановлено, і перелічує хуки проєкту в `.vite-hooks/`. Після цього ізольований тестовий preview працює без додаткового налаштування: переходьте до [Першого запуску](/docs/getting-started/first-run).
+
+## Без скриптів життєвого циклу
+
+Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf-typegen`, що перегенеровує `src/types/worker-configuration.d.ts` з `wrangler.jsonc`, а потім `generate:cn` і `content`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
 
 ## Додатково
 
@@ -27,8 +48,30 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-Перша команда встановлює Chromium і WebKit для Playwright; друга відновлює [навички агентів](/docs/tooling/agent-skills).
+`test:e2e:install` встановлює Chromium і WebKit разом із системними залежностями для браузерних тестів у [Playwright](/docs/tooling/playwright). `skills:sync` відновлює в `.agents/skills` [навички агентів](/docs/tooling/agent-skills), зафіксовані в `skills-lock.json`, і створює на них посилання в `.claude/skills` для агентів програмування, які працюють у цьому репозиторії.
+
+## Після pull
+
+Хуки `post-merge`, `post-checkout` і `post-rewrite` запускають `bun install --frozen-lockfile` щоразу, коли змінився `bun.lock`, тож pull, rebase чи перемикання гілки підтримують `node_modules` актуальним. `bun run dev` під час запуску застосовує нові міграції до локальної бази даних.
+
+## Типові проблеми [#common-problems]
+
+**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` зупинив встановлення, бо `core.hooksPath` має інше значення або диспетчеру в `.vite-hooks/_` бракує хука. Виконайте команду, яку виводить помилка, і встановіть ще раз:
+
+```sh
+git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
+```
+
+Ніколи не спрямовуйте `core.hooksPath` деінде й ніколи не передавайте Git `-c core.hooksPath`.
+
+**`error: lockfile had changes, but lockfile is frozen`.** `package.json` більше не відповідає `bun.lock`, зазвичай після ручної зміни або конфлікту в одному з них. Якщо ви не збиралися змінювати залежність, відновіть обидва файли командою `git checkout -- package.json bun.lock`. Залежність змінюють через `bun run deps:update`, який заразом оновлює `bun.lock` ([Залежності](/docs/conventions/dependencies#upgrading)).
+
+**Bun повідомляє про заблоковані скрипти postinstall.** Bun запускає інсталяційні скрипти залежності, лише коли її перелічує `trustedDependencies` у `package.json`, а `bun pm untrusted` показує решту. Застосунку жоден із них не потрібен: CI встановлює з `--ignore-scripts` і все одно збирає його. Нічого робити не треба.
+
+**Бракує `.source/cn-tables.ts` або колекцій документації.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source`. Запустіть `bun run typegen`.
+
+**`bunx vp hooks status` не знаходить диспетчера в робочому дереві.** Запустіть `bun install --frozen-lockfile` у цьому робочому дереві. Доти Git не запускає там жодних хуків.
 
 ## Далі
 
-Налаштуйте [змінні середовища](/docs/getting-started/environment-variables) або перейдіть одразу до ізольованого preview у розділі [Перший запуск](/docs/getting-started/first-run).
+Налаштуйте [змінні середовища](/docs/getting-started/environment-variables) або перейдіть одразу до ізольованого preview у [Першому запуску](/docs/getting-started/first-run).

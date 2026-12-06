@@ -1,20 +1,64 @@
 ---
 title: "Overview"
 description: "From a fresh clone to a running and deployed application."
-metaDescription: "From a fresh clone to a running and deployed application: prerequisites, installation, the first run, environment variables and a preview deploy."
+metaDescription: "Run SaaSy Land locally with no accounts in four commands, or against the real providers, then deploy a preview to Cloudflare: the setup pages in order."
 metaTitle: "Getting started: from clone to deployed app"
 ---
 
-There are two ways to run SaaSy Land locally. The isolated test preview needs no accounts: it uses local D1, KV and R2, seeded test accounts and intercepted provider requests. Development with hot reload connects to Cloudflare and the real providers.
+These pages take the SaaSy Land repository, the source of saasyland.com, from a fresh clone to a running copy on your machine and then to a preview deployment on Cloudflare. It is one TanStack Start application that runs as a Cloudflare Worker with D1, KV and R2. Bun installs it and runs its scripts, and Vite+ runs the dev server, the builds and the tests. To create a project of your own with the `saasyland` command line, read [SaaSy Land CLI](/docs/cli) instead.
+
+## Two ways to run it locally
+
+- The **isolated test preview** builds the application for the `test` environment and needs no accounts. Its data lives in `.wrangler/test`, `.env.test` holds dummy credentials, the seed creates test accounts, and the requests to Resend and Polar never leave your machine. It serves a build, so you rebuild it to see a change.
+- The **development server** reloads on every change and talks to the real providers: Resend sends the emails, GitHub and Google sign you in, and Polar's sandbox takes the payments. Its D1, KV and R2 still live in `.wrangler/state` on your machine, so it needs no Cloudflare account.
+
+Start with the test preview to look around or to run the tests, and move to the development server when you work on anything that sends email, signs in or takes a payment. [Local debugging](/docs/guides/local-debugging) compares the two side by side.
+
+## Quick start without accounts
+
+With Bun <RepositoryFact name="bunVersion" /> and Node.js <RepositoryFact name="nodeVersion" /> or newer installed, run these commands in the root of your clone:
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Open <RepositoryFact name="localServerOrigin" /> and sign in with one of the seeded accounts that [First run](/docs/getting-started/first-run) lists. An admin lands in the admin console at `/admin` and a customer in the workspace at `/app`.
+
+## Setup order
 
 <Steps>
-  <Step>[Prerequisites](/docs/getting-started/prerequisites): Bun, Node.js and the accounts each mode needs.</Step>
-  <Step>[Installation](/docs/getting-started/installation): install dependencies and generated files.</Step>
-  <Step>[Environment variables](/docs/getting-started/environment-variables): fill in the environment file.</Step>
+  <Step>[Prerequisites](/docs/getting-started/prerequisites): Bun, Node.js and Git, and the accounts each way of running needs.</Step>
+  <Step>[Installation](/docs/getting-started/installation): install the dependencies, the Git hooks and the generated files.</Step>
+  <Step>
+    [Environment variables](/docs/getting-started/environment-variables): fill in the environment file of the development server or of a
+    deploy.
+  </Step>
   <Step>
     [Polar setup](/docs/getting-started/polar-setup): create the products, licence keys, consent checkbox and webhooks, and check them.
   </Step>
-  <Step>[First run](/docs/getting-started/first-run): start the test preview or the dev server.</Step>
-  <Step>[Project scripts](/docs/getting-started/project-scripts): the commands you use every day.</Step>
-  <Step>[Deploy a preview](/docs/getting-started/deploy-preview): provision Cloudflare resources and deploy.</Step>
+  <Step>[First run](/docs/getting-started/first-run): start the test preview or the development server.</Step>
+  <Step>[Everyday commands](/docs/getting-started/project-scripts): the dev server, the tests and the checks before a pull request.</Step>
+  <Step>[Deploy a preview](/docs/getting-started/deploy-preview): provision the Cloudflare resources and deploy.</Step>
 </Steps>
+
+The test preview needs only the prerequisites, the installation and the first run. The development server also needs the environment variables and the Polar sandbox, and a deploy adds the Cloudflare resources.
+
+## How you know it works
+
+- **Test preview:** `bun run start:test` serves the site at <RepositoryFact name="localServerOrigin" />, and a seeded admin can open `/admin`.
+- **Development server:** `bun run dev` starts with hot reload, and you can sign in as <RepositoryFact name="localAdminEmail" />, the admin that `bun run db:seed:local` creates.
+- **Preview deployment:** `bun run deploy:preview` ends with `scripts/verify-deployment.ts`, which requests the live pages and starts the sign-in with each provider, and exits without an error.
+- **A change of your own:** `bun run check`, `bun run test:coverage` and `bun run build:test` exit with code 0, as [Everyday commands](/docs/getting-started/project-scripts) describes.
+
+## When a step fails
+
+[Installation](/docs/getting-started/installation#common-problems), [Prerequisites](/docs/getting-started/prerequisites#common-problems) and [Everyday commands](/docs/getting-started/project-scripts#common-problems) list the errors of their steps and how to fix them. [Troubleshooting](/docs/reference/troubleshooting) collects the errors of development, tests and deploys, among them every check that can stop `deploy:preview`.
+
+## After the setup
+
+- [Conventions](/docs/conventions): the rules every change follows, and the files to copy.
+- [Architecture](/docs/architecture): where each kind of code lives and how a request flows through it.
+- [Guides](/docs/guides): step-by-step recipes, such as [adding a feature](/docs/guides/add-a-feature).

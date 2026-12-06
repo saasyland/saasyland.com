@@ -2,15 +2,81 @@
 title: "Graphify"
 description: "エージェント向けの、コードベースのナレッジグラフ（任意）です。"
 metaTitle: "Graphify とは？ エージェント向けナレッジグラフ"
-metaDescription: "Graphify は、リポジトリをナレッジグラフに変換するエージェントスキルです。グラフの作成、更新、質問の方法と、答えをコードで確かめる理由を説明します。"
+metaDescription: "Graphify はコードベースをエージェントが問い合わせられるナレッジグラフにします。インストール、グラフの作成と問い合わせ、コミットに混ぜない方法。"
 ---
 
-Graphify は、フォルダーをナレッジグラフに変換する外部のエージェントスキルで、導入は任意です。プロジェクトの依存関係ではなく、`skills-lock.json` にも含まれていないため、`bun run skills:sync` ではインストールされません。出力フォルダーの `graphify-out/` は `.gitignore` で除外されています。
+Graphify は、フォルダーをナレッジグラフに変換するオープンソースのエージェントスキルで、専用のコマンドラインツールも備えています。モジュール、関数、インポート、呼び出しがノードとエッジになり、ファイルを 1 つずつ読む代わりに、自分で、またはコーディングエージェント経由でグラフに問い合わせられます。導入は任意で、SaaSy Land は Graphify に依存していません。`package.json` にも `skills-lock.json` にも含まれていないため、`bun install` や `bun run skills:sync` ではインストールされず、出力フォルダーの `graphify-out/` は `.gitignore` で除外されています。
 
-エージェントにスキルをインストールしている場合は、次のように使います。
+## 使いどころ
 
-- `/graphify .` はリポジトリのグラフを構築します。
-- `/graphify . --update` は新規または変更されたファイルだけを再抽出します。
-- `/graphify query "<question>"` はグラフをもとに質問に答えます。
+多くのファイルにまたがる構造の疑問に向いています。たとえば、モジュールがどのようにルートにつながるか、どこからユースケースが呼ばれるか、どのコードがインテグレーションに依存しているか、といった疑問です。ルールや値については、正となる情報源を参照してください。[規約](/docs/conventions)がコーディングの基準で、値はすべてコードが定義し、`AGENTS.md` がその両方をエージェント向けにまとめています。関数の定義場所を探すような単発の検索なら、グラフを作るよりテキスト検索のほうが速く済みます。
 
-構造に関する大まかな疑問には `graphify-out/GRAPH_REPORT.md` を読み、詳細はコードで確認してください。グラフはある時点のスナップショットです。大きな変更の後は、頼る前にグラフを更新してください。
+## インストール
+
+Graphify は Python パッケージ `graphifyy` として配布されています。マシンごとに 1 回、`uv` または `pipx install graphifyy` でコマンドラインツールをインストールし、エージェントにスキルを登録します。
+
+```sh
+uv tool install graphifyy
+graphify install
+```
+
+`graphify install` は、ホームフォルダーにある Claude Code の設定にスキルをコピーし、リポジトリには何も書き込みません。ほかのエージェントでは、[Graphify の README](https://github.com/Graphify-Labs/graphify#install) に記載されたプラットフォームを `--platform codex` のように指定します。対応する Python のバージョンも README に載っています。
+
+## グラフを作る
+
+リポジトリのルートでエージェントを開き、次を実行します。
+
+```text
+/graphify .
+```
+
+Graphify はコードを tree-sitter でローカルに解析し、モデルは使いません。Markdown と MDX のファイルは 2 回目のパスでエージェントのモデルに渡されます。`content/` には、すべてのドキュメントページ、ブログ記事、変更履歴のエントリーが <RepositoryFact name="languages" /> 言語それぞれで入っているため、リポジトリ全体のグラフは時間がかかり、トークンも多く消費します。アプリケーションのコードだけを対象にするには、そのフォルダーを指定します（`/graphify src`）。
+
+作成が終わると、`graphify-out/` に 3 つのファイルが書き出されます。
+
+| ファイル          | 内容                                                 |
+| ----------------- | ---------------------------------------------------- |
+| `graph.json`      | すべての問い合わせが読むグラフ                       |
+| `GRAPH_REPORT.md` | 主要な概念、サブシステム、意外なつながり、質問の候補 |
+| `graph.html`      | ブラウザーで探索するためのグラフ                     |
+
+`.gitignore` はどのフォルダーにある `graphify-out/` も除外するので、作成後も `git status` には何も表示されません。
+
+## 問い合わせる
+
+```sh
+graphify query "which use cases send an email?"
+graphify path "authorized" "hasLessonAccess"
+graphify explain "DataGrid"
+```
+
+`query` は質問の周辺にあるグラフの一部を使って答え、`path` は 2 つの要素のつながりをたどり、`explain` は 1 つのノードとその隣接ノードを説明します。これらのコマンドは現在のフォルダーにある `graphify-out/graph.json` を読みます。別のファイルを読むには `--graph <path>` を指定します。エージェントの中では、同じコマンドを `/graphify query`、`/graphify path`、`/graphify explain` として実行します。構造についての大まかな疑問には、まず `GRAPH_REPORT.md` を読んでください。
+
+## 答えをコードで確かめる
+
+各エッジにはタグが付いています。インポートや呼び出しのようにソースがつながりを明示している場合は `EXTRACTED`、Graphify が推論した場合は `INFERRED` です。推論されたエッジは手がかりとして扱い、コードを変更したりエージェントに頼らせたりする前に、エッジが示すファイルを開いて確認してください。
+
+## 最新に保つ
+
+グラフは作成した時点のファイルを表しています。pull、rebase、大きな変更のあとは、グラフを作ったフォルダーを指定して更新してください。リポジトリ全体なら `.`、アプリケーションのコードなら `src` です。
+
+```sh
+graphify update .
+```
+
+`graphify update` はモデルを使わずにコードを再抽出します。エージェントで `/graphify . --update` を実行すると、ドキュメントを含め、新しいファイルと変更されたファイルだけを抽出します。Git のワークツリーはそれぞれ独立したフォルダーで、`graphify-out/` も別々に持つため、新しいワークツリーにはグラフがありません。
+
+## コミットに混ぜない
+
+このリポジトリでは、次の 2 種類の Graphify コマンドが Git の追跡対象のファイルに書き込みます。
+
+- `graphify hook install` は、コミットとチェックアウトのたびにグラフを作り直すフックを追加します。このリポジトリの `core.hooksPath` は Vite+ が生成するディスパッチャーの `.vite-hooks/_` なので、Graphify はコミット済みの `.vite-hooks/` のスクリプトにフックを書き込み、`.gitattributes` にマージドライバーを登録します。これらのフックは入れないでください。入れてしまった場合は `graphify hook uninstall` で削除します。このリポジトリのフックについては [Vite+](/docs/tooling/vite-plus) を参照してください。
+- プロジェクト単位のインストール、つまり `graphify install --project` と、`graphify codex install` のような常時有効化の `graphify <platform> install` コマンドは、このリポジトリですべてのエージェントが読む指示ファイル `AGENTS.md` に Graphify のセクションを追加します。代わりにグローバルの `graphify install` を使ってください。追加されたセクションは `graphify codex uninstall` や、ほかのプラットフォーム向けの同等のコマンドで削除できます。
+
+コミットの前に `git status` を確認し、`.vite-hooks/`、`.gitattributes`、`AGENTS.md` に自分で加えていない変更がないことを確かめてください。
+
+## 関連ページ
+
+- [エージェントスキル](/docs/tooling/agent-skills)
+- [規約](/docs/conventions)
+- [Git とプルリクエスト](/docs/conventions/git-workflow#hooks-in-every-worktree)

@@ -1,24 +1,45 @@
 ---
 title: "Installation"
 description: "Install dependencies and generate the local files."
-metaDescription: "Clone the repository, install the dependencies with Bun from the committed lockfile, and generate the local files the app needs."
+metaDescription: "Install SaaSy Land with Bun from the committed lockfile: what bun install sets up, how to check the Git hooks, and how to fix a failed first install."
 metaTitle: "Installation: dependencies and local files"
 ---
 
-Clone the [open-source repository](/open-source), then install from its root with the committed lockfile:
+Installation turns a fresh clone into a working copy. Bun installs the exact versions that `bun.lock` records, and the install's `prepare` script sets up the Git hooks and generates the files that the dev server, the tests and the builds read. Install the [prerequisites](/docs/getting-started/prerequisites) first.
+
+## Install
+
+Clone the [open-source repository](/open-source) or your fork, then run this in its root:
 
 ```sh
 bun install --frozen-lockfile
 ```
 
-The `prepare` lifecycle script then:
+`--frozen-lockfile` installs what `bun.lock` records and stops instead of changing it, so your copy gets the versions that CI tests. Bun also applies the patches in `patches/` that `patchedDependencies` in `package.json` lists; [Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream) explains why a package carries one.
+
+## What the install sets up
+
+Once the packages are in place, the `prepare` lifecycle script:
 
 1. Runs `vp config --no-agent`, which installs the Git hook dispatcher for `.vite-hooks/` (pre-commit checks, the commit message hook and the `post-checkout` hook that installs the dispatcher in new worktrees).
 2. Runs `scripts/verify-git-hooks.ts`, which fails the install when Git would not run that dispatcher and prints the command that repairs it.
 3. Runs `bun run generate:cn`, which builds the class-merging tables in `.source/cn-tables.ts`.
 4. Runs `bun run content`, which generates the Fumadocs collections in `.source/`.
 
-If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It also regenerates `src/types/worker-configuration.d.ts` from `wrangler.jsonc`.
+Every Git worktree is a checkout of its own, with its own `node_modules` and dispatcher, so run the install in each new worktree too; [Git and pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explains why.
+
+## Check the result
+
+```sh
+git config --get core.hooksPath
+bunx vp hooks status
+```
+
+The first command prints `.vite-hooks/_`. The second reports the dispatcher as installed and lists the project hooks in `.vite-hooks/`. With that, the isolated test preview runs without any further setup: continue with [First run](/docs/getting-started/first-run).
+
+## Without lifecycle scripts
+
+If you install with `--ignore-scripts`, as CI does, run `bun run typegen` afterwards. It runs `cf-typegen`, which regenerates `src/types/worker-configuration.d.ts` from `wrangler.jsonc`, then `generate:cn` and `content`. It does not install the Git hooks, so on your own machine keep the plain install: without the dispatcher, Git commits without running the checks of the `pre-commit` hook.
 
 ## Optional extras
 
@@ -27,7 +48,29 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-The first installs Chromium and WebKit for Playwright; the second restores the [agent skills](/docs/tooling/agent-skills).
+`test:e2e:install` installs Chromium and WebKit with their system dependencies for the [Playwright](/docs/tooling/playwright) browser tests. `skills:sync` restores the [agent skills](/docs/tooling/agent-skills) that `skills-lock.json` pins into `.agents/skills` and links them into `.claude/skills`, for the coding agents that work in this repository.
+
+## After a pull
+
+The `post-merge`, `post-checkout` and `post-rewrite` hooks run `bun install --frozen-lockfile` whenever `bun.lock` changed, so a pull, a rebase or a branch switch keeps `node_modules` current. `bun run dev` applies new migrations to the local database when it starts.
+
+## Common problems [#common-problems]
+
+**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` stopped the install because `core.hooksPath` holds another value or the dispatcher in `.vite-hooks/_` lacks a hook. Run the command that the error prints, then install again:
+
+```sh
+git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
+```
+
+Never point `core.hooksPath` anywhere else, and never pass `-c core.hooksPath` to Git.
+
+**`error: lockfile had changes, but lockfile is frozen`.** `package.json` no longer matches `bun.lock`, usually after a hand edit or a conflict in one of them. If you did not mean to change a dependency, restore both with `git checkout -- package.json bun.lock`. A dependency changes with `bun run deps:update`, which updates `bun.lock` with it ([Dependencies](/docs/conventions/dependencies#upgrading)).
+
+**Bun reports blocked postinstalls.** Bun runs a dependency's install scripts only when `trustedDependencies` in `package.json` lists it, and `bun pm untrusted` names the others. The application needs none of them: CI installs with `--ignore-scripts` and builds. Nothing to do.
+
+**`.source/cn-tables.ts` or the docs collections are missing.** The install ran without its scripts, or `bun run clean` deleted `.source`. Run `bun run typegen`.
+
+**`bunx vp hooks status` finds no dispatcher in a worktree.** Run `bun install --frozen-lockfile` in that worktree. Until then, Git runs no hooks there.
 
 ## Next
 

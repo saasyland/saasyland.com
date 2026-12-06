@@ -2,27 +2,62 @@
 title: "前提条件"
 description: "SaaSy Land の実行とデプロイに必要なツールとアカウントです。"
 metaTitle: "前提条件：必要なツールとアカウント"
-metaDescription: "SaaSy Land を実行・デプロイする前にインストールするツールと開設するアカウント。各ツールのバージョンと必要な理由も記載します。"
+metaDescription: "SaaSy Land に必要な Bun、Node.js、Git のバージョン、動画と画像比較テスト用の任意のツール、各起動方法とデプロイに要るアカウント。"
 ---
+
+必要なものは、セットアップをどこまで進めるかで変わります。分離されたテスト用プレビューとすべての自動テストに必要なのは、下の 3 つのツールだけです。開発サーバーにはさらにメール、ログイン、決済の各プロバイダーのアカウントが、デプロイには Cloudflare のアカウントも必要です。
 
 ## ツール
 
-| ツール  | バージョン                                 | 理由                                                                                                              |
-| ------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Bun     | <RepositoryFact name="bunVersion" />       | パッケージマネージャー兼スクリプトランナー。`package.json` の `packageManager` と CI でバージョンを固定しています |
-| Node.js | <RepositoryFact name="nodeVersion" /> 以降 | `.nvmrc` のバージョンで、`nvm use` と CI が読み取ります。テスト用データベースは `node:sqlite` を使います          |
-| Git     | 最近のバージョンであれば可                 | インストール手順で Git フックをセットアップします                                                                 |
+| ツール  | バージョン                                 | 用途                                                                                                                                                                            |
+| ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun     | <RepositoryFact name="bunVersion" />       | `bun.lock` から依存関係をインストールし、すべてのパッケージスクリプトを実行します。`package.json` の `packageManager` がバージョンを固定し、CI もそのバージョンを使います       |
+| Node.js | <RepositoryFact name="nodeVersion" /> 以降 | `vp`、`wrangler`、`playwright` など、スクリプトが呼び出すコマンドラインツールを実行します。Vitest のインメモリ D1 は `node:sqlite` を使います。バージョンは `.nvmrc` にあります |
+| Git     | 最近のバージョンであれば可                 | `bun install` が Git フックを設定し、Git がフックを実行しない状態なら停止します                                                                                                 |
 
-Wrangler、drizzle-kit、Playwright、Vite+ CLI は開発依存関係です。パッケージのスクリプトまたは `bunx` から実行してください。ブラウザーテストには、`bun run test:e2e:install` でインストールする Playwright のブラウザーも必要です。
+手元の環境を確認します。
+
+```sh
+bun --version
+node --version
+git --version
+```
+
+Bun は <RepositoryFact name="bunVersion" /> を、Node.js は <RepositoryFact name="nodeVersion" /> 以降のバージョンを表示するはずです。nvm を使う場合、リポジトリのルートで `nvm install` と `nvm use` を実行すると、CI と同じく `.nvmrc` のバージョンが使われます。特定のバージョンの Bun をインストールする方法は [Bun のインストールガイド](https://bun.com/docs/installation#installing-older-versions)にあります。
+
+Wrangler、drizzle-kit、Playwright、Vite+ CLI は、`bun install` が `node_modules` に入れる開発依存関係です。`bun.lock` のバージョンのまま使えるよう、パッケージのスクリプトか `bunx` から実行してください。
+
+## 任意のツール
+
+これらのツールが必要なのは、ここに挙げたスクリプトだけです。
+
+| ツール                  | 必要になる場面                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Playwright のブラウザー | ブラウザーテスト。`bun run test:e2e:install` が Chromium と WebKit をシステムの依存関係と一緒にインストールします                     |
+| Docker                  | `bun run test:visual`。Chromium を <RepositoryFact name="visualBrowserImage" /> イメージで実行します                                  |
+| FFmpeg                  | `video:encode:*` と `video:publish:*` によるレッスン動画のエンコード。パスの通っていないバイナリは `FFMPEG` と `FFPROBE` で指定します |
+| libwebp の `img2webp`   | `bun run readme:media`。README の画像を収録します                                                                                     |
+| OpenSSL                 | `openssl rand -base64 48` による `AUTH_SECRET` の生成。[環境変数](/docs/getting-started/environment-variables)で手順を示しています    |
 
 ## アカウント
 
-隔離されたテストプレビューとすべての自動テストでは、アカウントも認証情報も不要です。開発とデプロイでは実際のサービスを使います。
+| 起動方法                                         | アカウント                                                                                                                                                                                                                         |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 分離されたテスト用プレビュー、Vitest、Playwright | 不要です。`.env.test` にダミーの認証情報があり、テスト用 Worker が Resend と Polar へのリクエストを横取りします                                                                                                                    |
+| 開発サーバー                                     | 送信元を認証済みの Resend、ソーシャルログイン用の GitHub と Google の OAuth アプリ、Core、Complete、Agency の各プランの製品を用意した Polar サンドボックスの組織。Cloudflare のアカウントは不要で、D1、KV、R2 はローカルにあります |
+| プレビューと本番                                 | Workers、D1、KV、R2 を使える Cloudflare のアカウントと、環境ごとに同じプロバイダー。本番では Polar の本番サーバーを使います                                                                                                        |
 
-- プレビューと本番のデプロイ用に、D1、KV、R2、Workers を利用できる Cloudflare アカウント。開発サーバーはローカルのリソースで動作し、アカウントは不要です。
-- ソーシャルログイン用の GitHub と Google の OAuth アプリ。
-- 送信元を認証済みの Resend。メールアドレスで新規登録したアカウントはすぐにログインした状態になりますが、Resend がないと確認リンクが届かないため、ライセンスキー、カスタマーポータル、有料レッスン、再ログインは使えないままです。
-- Polar。開発ではサンドボックスを使い、Core、Complete、Agency の各プランに対応する 3 つの製品を用意します。
+Resend がないと、メールアドレスで作成した新しいアカウントはすぐにログインした状態になりますが、確認リンクが届かないため、ライセンスキー、カスタマーポータル、有料レッスン、再ログインは使えないままです。これらのアカウントから得るすべてのキーは、任意のアナリティクストークンやブログエディターの GitHub App も含めて[環境変数](/docs/getting-started/environment-variables)に、Polar の組織の設定は [Polar の設定](/docs/getting-started/polar-setup)にまとめています。
+
+## よくある問題 [#common-problems]
+
+**`docker could not pull <image>; start Docker and try again`。** `bun run test:visual` が起動中の Docker を見つけられませんでした。Docker を起動してから、もう一度実行してください。
+
+**`Could not read <file>. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`** 動画のスクリプトが FFmpeg を見つけられませんでした。インストールするか、`FFMPEG` と `FFPROBE` にバイナリのパスを設定してください。
+
+**`img2webp failed; it comes with libwebp (brew install webp)`。** `bun run readme:media` には libwebp の `img2webp` が必要です。
+
+**新しいアカウントに確認メールが届かない。** 開発サーバーでは Resend が送信します。`RESEND_API_KEY` と、`RESEND_EMAIL_FROM` が Resend で認証済みの送信元を使っているかを確認してください。テスト用プレビューは何も送信せず、各メールを保存します。保存したメールは `/__test/emails?to=<address>` で確認できます（[ローカルでのデバッグ](/docs/guides/local-debugging)）。
 
 ## 次のステップ
 

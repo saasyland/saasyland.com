@@ -2,17 +2,60 @@
 title: "概要"
 description: "リポジトリをクローンしてから、アプリケーションを起動・デプロイするまでの流れです。"
 metaTitle: "はじめに：クローンからデプロイまで"
-metaDescription: "リポジトリをクローンしてから、アプリを起動してデプロイするまで。前提条件、インストール、初回起動、環境変数、プレビューのデプロイ。"
+metaDescription: "アカウントなしで 4 つのコマンドから SaaSy Land をローカル起動する方法と、実際のプロバイダーで動かし Cloudflare にプレビューをデプロイするまでの手順。"
 ---
 
-SaaSy Land をローカルで動かす方法は 2 つあります。隔離されたテストプレビューはアカウント不要です。ローカルの D1、KV、R2 とシード済みのテストアカウントを使い、プロバイダーへのリクエストはインターセプトします。ホットリロード付きの開発環境は、Cloudflare と実際のプロバイダーに接続します。
+このセクションでは、saasyland.com のソースである SaaSy Land のリポジトリをクローンしてから、手元のマシンで動かし、Cloudflare にプレビューとしてデプロイするまでを説明します。SaaSy Land は、D1、KV、R2 を使う Cloudflare Worker として動く 1 つの TanStack Start アプリケーションです。インストールとスクリプトの実行は Bun が、開発サーバー、ビルド、テストは Vite+ が担います。`saasyland` コマンドラインで自分のプロジェクトを作る場合は、代わりに [SaaSy Land CLI](/docs/cli) を読んでください。
+
+## ローカルで動かす 2 つの方法
+
+- **隔離されたテストプレビュー**は、アプリケーションを `test` 環境向けにビルドし、アカウントを必要としません。データは `.wrangler/test` に置かれ、`.env.test` にはダミーの認証情報が入っており、シードがテストアカウントを作成します。Resend と Polar へのリクエストはマシンの外に出ません。ビルドを配信する仕組みなので、変更を確認するにはビルドし直します。
+- **開発サーバー**は変更のたびに再読み込みされ、実際のプロバイダーとやり取りします。メールは Resend が送り、サインインは GitHub と Google が担い、支払いは Polar のサンドボックスが受け付けます。D1、KV、R2 は手元の `.wrangler/state` に置かれるため、Cloudflare のアカウントは不要です。
+
+アプリケーションを見て回るときやテストを実行するときはテストプレビューから始め、メール送信、サインイン、支払いに関わる作業をするときに開発サーバーへ移ってください。2 つの違いは[ローカルでのデバッグ](/docs/guides/local-debugging)で比較しています。
+
+## アカウントなしのクイックスタート
+
+Bun <RepositoryFact name="bunVersion" /> と Node.js <RepositoryFact name="nodeVersion" /> 以降をインストールしたら、クローンのルートで次を実行します。
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+<RepositoryFact name="localServerOrigin" />
+を開き、[初回起動](/docs/getting-started/first-run)に記載されたシード済みアカウントのいずれかでサインインします。管理者は `/admin`
+の管理コンソールに、顧客は `/app` のワークスペースに移動します。
+
+## セットアップの順序
 
 <Steps>
-  <Step>[前提条件](/docs/getting-started/prerequisites): Bun、Node.js、各モードに必要なアカウント。</Step>
-  <Step>[インストール](/docs/getting-started/installation): 依存関係と生成ファイルのインストール。</Step>
-  <Step>[環境変数](/docs/getting-started/environment-variables): 環境ファイルへの値の記入。</Step>
-  <Step>[Polar の設定](/docs/getting-started/polar-setup): 製品、ライセンスキー、同意のチェックボックス、Webhook の作成と確認。</Step>
-  <Step>[初回起動](/docs/getting-started/first-run): テストプレビューまたは開発サーバーの起動。</Step>
-  <Step>[プロジェクトのスクリプト](/docs/getting-started/project-scripts): 日常的に使うコマンド。</Step>
-  <Step>[プレビューをデプロイする](/docs/getting-started/deploy-preview): Cloudflare のリソースを用意してデプロイ。</Step>
+  <Step>[前提条件](/docs/getting-started/prerequisites)：Bun、Node.js、Git と、それぞれの動かし方に必要なアカウント。</Step>
+  <Step>[インストール](/docs/getting-started/installation)：依存関係、Git フック、生成ファイルのインストール。</Step>
+  <Step>[環境変数](/docs/getting-started/environment-variables)：開発サーバーまたはデプロイ用の環境ファイルの記入。</Step>
+  <Step>[Polar の設定](/docs/getting-started/polar-setup)：商品、ライセンスキー、同意チェックボックス、Webhook の作成と確認。</Step>
+  <Step>[初回起動](/docs/getting-started/first-run)：テストプレビューまたは開発サーバーの起動。</Step>
+  <Step>[よく使うコマンド](/docs/getting-started/project-scripts)：開発サーバー、テスト、プルリクエスト前のチェック。</Step>
+  <Step>[プレビューをデプロイする](/docs/getting-started/deploy-preview)：Cloudflare のリソースの準備とデプロイ。</Step>
 </Steps>
+
+テストプレビューに必要なのは、前提条件、インストール、初回起動だけです。開発サーバーにはさらに環境変数と Polar のサンドボックスが、デプロイには Cloudflare のリソースも必要です。
+
+## 動作の確認
+
+- **テストプレビュー：**`bun run start:test` が <RepositoryFact name="localServerOrigin" /> でサイトを配信し、シード済みの管理者が `/admin` を開けます。
+- **開発サーバー：**`bun run dev` がホットリロード付きで起動し、`bun run db:seed:local` が作成する管理者 <RepositoryFact name="localAdminEmail" /> でサインインできます。
+- **プレビューのデプロイ：**`bun run deploy:preview` の最後に `scripts/verify-deployment.ts` が公開中のページを取得し、各プロバイダーでのサインインを開始して、エラーなく終了します。
+- **自分の変更：**`bun run check`、`bun run test:coverage`、`bun run build:test` が終了コード 0 で終わります。詳しくは[よく使うコマンド](/docs/getting-started/project-scripts)を参照してください。
+
+## ステップが失敗したとき
+
+[インストール](/docs/getting-started/installation#common-problems)、[前提条件](/docs/getting-started/prerequisites#common-problems)、[よく使うコマンド](/docs/getting-started/project-scripts#common-problems)に、それぞれのステップで起こるエラーと対処法をまとめています。開発、テスト、デプロイのエラーは、`deploy:preview` を止める可能性のあるすべてのチェックを含めて[トラブルシューティング](/docs/reference/troubleshooting)に集めています。
+
+## セットアップのあと
+
+- [規約](/docs/conventions)：すべての変更が従うルールと、手本にするファイル。
+- [アーキテクチャ](/docs/architecture)：コードの種類ごとの置き場所と、リクエストがそれをどう通るか。
+- [ガイド](/docs/guides)：[機能を追加する](/docs/guides/add-a-feature)などの手順書。

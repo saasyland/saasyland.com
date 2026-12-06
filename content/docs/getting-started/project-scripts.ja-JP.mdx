@@ -1,25 +1,49 @@
 ---
 title: "よく使うコマンド"
 description: "日常的に使うコマンドです。"
-metaTitle: "よく使うコマンド：開発、テスト、ビルド"
-metaDescription: "毎日使うコマンド。開発サーバー、チェック、テスト、ビルド、データベースの各コマンドと、それぞれが実行する内容。"
+metaTitle: "よく使うコマンド：開発、テスト、チェック"
+metaDescription: "SaaSy Land の作業の各場面で使うコマンド。開発サーバー、1 つのテストファイル、コミット前とプルリクエスト前のチェック、データベース、ビルド。"
 ---
 
-| 作業                                                                    | コマンド                 |
-| ----------------------------------------------------------------------- | ------------------------ |
-| 開発サーバーを起動する                                                  | `bun run dev`            |
-| フォーマット、リント、型、翻訳をチェックする                            | `bun run check`          |
-| すべての Vitest プロジェクトを実行する                                  | `bun run test`           |
-| カバレッジゲートを実行する                                              | `bun run test:coverage`  |
-| ブラウザーのスモークテストを実行する                                    | `bun run test:e2e:smoke` |
-| すべてのブラウザースペックを Chromium で実行する                        | `bun run test:e2e:pr`    |
-| CI と同じく、すべてのブラウザースペックを Chromium と WebKit で実行する | `bun run test:e2e`       |
-| マイグレーションを生成する                                              | `bun run db:generate`    |
-| プレビュー用 Worker をビルドする                                        | `bun run build`          |
-| 最新のビルドを配信する                                                  | `bun run start`          |
-| プレビューをデプロイする                                                | `bun run deploy:preview` |
+コマンドはすべてリポジトリのルートで実行します。`bun run <script>` は `package.json` のスクリプトを呼び出します。すべてのスクリプトとその実行内容は [package.json のスクリプト](/docs/tooling/scripts)にあります。このページでは、よく使うものを使う場面ごとにまとめます。
 
-プルリクエストを作成する前に、[コントリビューション](/docs/project/contributing)の手順を、変更に関わるスペックも含めて実行してください。
+## 作業を始める
+
+```sh
+bun run dev
+```
+
+`dev` はクラスマージ用のテーブルを再生成し、未適用のマイグレーションをローカルのデータベースに適用して、ホットリロード付きの開発サーバーを起動します。開発サーバーは `.env.development` を読み込みます。このファイルは[初回起動](/docs/getting-started/first-run)で用意します。プロバイダーのアカウントなしで作業するなら、代わりに分離されたテスト用プレビューをビルドして配信し、変更のたびにビルドし直します。
+
+```sh
+bun run build:test
+bun run start:test
+```
+
+## 作業中にテストを実行する
+
+```sh
+bun run test src/lib/__test__/seo.test.ts
+bun run test:changed
+bun run test:watch
+```
+
+`test` の後にパスを付けると、そのパスを含むテストファイルだけを実行します。`test:changed` は変更したファイルが影響するテストを実行し、`test:watch` は保存するたびにテストを再実行します。`bun test` ではなく `bun run test` を使ってください。Bun 組み込みのテストランナーは、Vitest のプロジェクト、環境、セットアップファイルを無視します（[Vitest](/docs/tooling/testing)）。
+
+## コミットの前に
+
+`pre-commit` フックは `bun run check:pre-commit` を実行します。クラスマージ用のテーブルを再生成し、コメント、翻訳、コンテンツ、用語集のチェックを行い、ステージしたファイルのフォーマットと lint を `vp staged` に修正させます。`commit-msg` フックは、メッセージが [Conventional Commits](/docs/tooling/conventional-commits) の形式かを確認します。ステージする前に自分のファイルをフォーマットして lint するには、次を実行します。
+
+```sh
+bunx vp fmt <files>
+bunx vp lint --fix <files>
+```
+
+`bun run check:fix` や `vp check --fix` をリポジトリ全体に実行しないでください。触っていないファイルまで書き換えてしまいます。フックが失敗したら報告された内容を直し、`--no-verify` でのコミットは決してしないでください。
+
+## プルリクエストを開く前に
+
+[コントリビューション](/docs/project/contributing)の手順を、変更に関係するスペックを指定して実行します。
 
 ```sh
 bun run check
@@ -28,8 +52,55 @@ bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` が示すアドレス（未設定なら `127.0.0.1:3000`）で起動します。ただし、そこですでにサーバーが応答している場合は除きます。ワークツリーごとにテストビルドが信頼する範囲から別々のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。詳しくは[他のワークツリーと並行して実行する](/docs/tooling/playwright#running-beside-other-worktrees)を参照してください。
+この順番で実行し、どれも終了コード 0 で終わる必要があります。
 
-Vitest がプロジェクトのセットアップ込みで実行されるよう、`bun test` ではなく `bun run test` を使ってください。`db:migrate:preview` や `deploy:production` のように環境名で終わるスクリプトは、その環境だけに作用します。
+- `check` はクラスマージ用のテーブルを再生成し、コメント、翻訳、コンテンツ、用語集、フロー、スキルのチェックを行ったあと、`vp check`（フォーマット、lint、型）と `check:types` を実行します。
+- `test:coverage` はすべての Vitest プロジェクトを実行し、行、文、関数、分岐のいずれかが <RepositoryFact name="coverageThreshold" unit="percent" /> を下回ると失敗します。サマリーは <RepositoryFact name="coverageSummaryPath" /> に出力されます。
+- `build:test` は `test` 環境向けに Worker をビルドし、公開ページを事前レンダリングして、`scripts/verify-build.ts` で出力を検証します。
+- `playwright test` は指定したスペックを Chromium で実行します。ローカルでは、Playwright が `db:reset:test` でテスト用データベースを作り直し、テスト用 Worker をビルドして、`PLAYWRIGHT_BASE_URL` のアドレス（未設定なら <RepositoryFact name="localServerOrigin" />）で起動します。ただし、そのアドレスですでにサーバーが応答していれば起動しません。ワークツリーごとにテストビルドが信頼する範囲から専用のポートを使い、そのポートのサーバーが別のワークツリーのものなら実行は止まります。[他のワークツリーと並行して実行する](/docs/tooling/playwright#running-beside-other-worktrees)を参照してください。
 
-完全な一覧は[プロジェクトのスクリプト](/docs/tooling/scripts)を参照してください。
+プルリクエストには、すべてのロケールの変更履歴のエントリも追加します。形式は [Git とプルリクエスト](/docs/conventions/git-workflow#changelog-entries)で説明しています。
+
+## データベース
+
+```sh
+bun run db:generate
+bun run db:migrate:local
+bun run db:seed:local
+bun run db:studio:local
+bun run db:reset:local
+```
+
+- `db:generate` はスキーマの変更に対するマイグレーションを `src/integrations/drizzle-orm/migrations/` に書き出します。変更の流れ全体は[データベースマイグレーション](/docs/guides/database-migrations)で説明しています。
+- `db:migrate:local` は、`dev` を動かしたまま新しいマイグレーションをローカルのデータベースに適用します。
+- `db:seed:local` はローカルの管理者、コースのカリキュラム、ライセンス、注文を 1 件作成します。再実行すると、差分のあるものだけを変更します。
+- `db:studio:local` はローカルのデータを Drizzle Studio で開きます。
+- `db:reset:local` はローカルのデータベースを削除し、新しいデータベースにマイグレーションを適用します。その後、シードを再投入してください。
+
+## ビルドとデプロイ
+
+```sh
+bun run build
+bun run start
+bun run deploy:preview
+```
+
+`build` はプレビュー用の Worker をビルドし、`start` は最新のビルドを <RepositoryFact name="localServerOrigin" /> で配信します。`deploy:preview` はバインディング、シークレット、プロバイダーの設定を確認してから、ビルド、プレビュー用データベースのマイグレーション、デプロイを行い、最後に公開中のサイトを確認します。詳しくは[プレビューをデプロイする](/docs/getting-started/deploy-preview)を参照してください。`db:migrate:preview` や `deploy:production` のように環境名で終わるスクリプトは、その環境だけに作用します。
+
+## よくある問題 [#common-problems]
+
+**開発サーバーが起動直後に止まる。** 開発サーバーは <RepositoryFact name="localServerOrigin" /> のポートだけで待ち受け、別のプロセスがそのポートを使っていると停止します。そのプロセスを止めてください。待ち受け中のプロセスは `lsof -nP -iTCP -sTCP:LISTEN` で一覧できます。
+
+**`bun run dev` で `no such table` が出る。** 開発サーバーの実行中にマイグレーションが追加されました。サーバーを再起動するか、`bun run db:migrate:local` を実行してください。
+
+**別のワークツリーがポートを使っていて、Playwright が最初のテストの前に止まる。** そのサーバーには手を触れず、<RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートでスイートを実行します。手順は [Playwright](/docs/tooling/playwright#running-beside-other-worktrees) にあります。
+
+**`test:coverage` がしきい値で失敗する。** `coverage/` のレポートに、どのテストも到達しない行と分岐が一覧されます。テストを追加するか、実行されることのない分岐を削除してください（[テスト](/docs/conventions/testing)）。
+
+**`check` が `check:content` か `check:i18n` で失敗する。** 翻訳が英語のページやメッセージと食い違っています。各メッセージの意味は[トラブルシューティング](/docs/reference/troubleshooting)で説明しています。
+
+## 関連ページ
+
+- [package.json のスクリプト](/docs/tooling/scripts)
+- [データベース](/docs/tooling/database)
+- [ローカルでのデバッグ](/docs/guides/local-debugging)

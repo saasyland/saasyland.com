@@ -1,24 +1,45 @@
 ---
 title: "Installation"
 description: "Abhängigkeiten installieren und die lokalen Dateien erzeugen."
-metaDescription: "Das Repository klonen, die Abhängigkeiten mit Bun aus der committeten Lockfile installieren und die lokalen Dateien erzeugen, die die App braucht."
+metaDescription: "SaaSy Land mit Bun aus der committeten Lockfile installieren: was bun install einrichtet, wie du die Git-Hooks prüfst und Installationsfehler behebst."
 metaTitle: "Installation: Abhängigkeiten und lokale Dateien"
 ---
 
-Klone das [Open-Source-Repository](/open-source) und installiere anschließend im Stammverzeichnis mit der eingecheckten Lockfile:
+Die Installation macht aus einem frischen Klon eine Arbeitskopie. Bun installiert genau die Versionen, die `bun.lock` festhält, und das Skript `prepare` der Installation richtet die Git-Hooks ein und erzeugt die Dateien, die der Dev-Server, die Tests und die Builds lesen. Installiere vorher die [Voraussetzungen](/docs/getting-started/prerequisites).
+
+## Installieren
+
+Klone das [Open-Source-Repository](/open-source) oder deinen Fork und führe in seinem Stammverzeichnis aus:
 
 ```sh
 bun install --frozen-lockfile
 ```
 
-Das Lifecycle-Skript `prepare` führt danach Folgendes aus:
+`--frozen-lockfile` installiert, was `bun.lock` festhält, und bricht ab, statt die Datei zu ändern, sodass deine Kopie die Versionen bekommt, die die CI testet. Bun wendet außerdem die Patches in `patches/` an, die `patchedDependencies` in `package.json` aufführt; [Abhängigkeiten](/docs/conventions/dependencies#when-the-bug-is-upstream) erklärt, warum ein Paket einen Patch trägt.
+
+## Was die Installation einrichtet
+
+Sobald die Pakete installiert sind, führt das Lifecycle-Skript `prepare` Folgendes aus:
 
 1. `vp config --no-agent`, das den Git-Hook-Dispatcher für `.vite-hooks/` installiert (Pre-Commit-Prüfungen, den Hook für Commit-Nachrichten und den Hook `post-checkout`, der den Dispatcher in neuen Worktrees installiert).
 2. `scripts/verify-git-hooks.ts`, das die Installation scheitern lässt, wenn Git diesen Dispatcher nicht ausführen würde, und den Befehl ausgibt, der das behebt.
 3. `bun run generate:cn`, das die Tabellen für das Zusammenführen von Klassen in `.source/cn-tables.ts` erzeugt.
 4. `bun run content`, das die Fumadocs-Collections in `.source/` erzeugt.
 
-Wenn du wie die CI mit `--ignore-scripts` installierst, führe anschließend `bun run typegen` aus. Dieses Skript erzeugt außerdem `src/types/worker-configuration.d.ts` aus `wrangler.jsonc` neu.
+Jeder Git-Worktree ist ein eigener Checkout mit eigenem `node_modules` und eigenem Dispatcher, führe die Installation also auch in jedem neuen Worktree aus; [Git und Pull-Requests](/docs/conventions/git-workflow#hooks-in-every-worktree) erklärt, warum.
+
+## Das Ergebnis prüfen
+
+```sh
+git config --get core.hooksPath
+bunx vp hooks status
+```
+
+Der erste Befehl gibt `.vite-hooks/_` aus. Der zweite meldet den Dispatcher als installiert und listet die Projekt-Hooks in `.vite-hooks/` auf. Damit läuft die isolierte Test-Preview ohne weitere Einrichtung: Weiter geht es mit [Erster Start](/docs/getting-started/first-run).
+
+## Ohne Lifecycle-Skripte
+
+Wenn du wie die CI mit `--ignore-scripts` installierst, führe anschließend `bun run typegen` aus. Es führt `cf-typegen` aus, das `src/types/worker-configuration.d.ts` aus `wrangler.jsonc` neu erzeugt, danach `generate:cn` und `content`. Die Git-Hooks installiert es nicht, bleib auf deinem eigenen Rechner also bei der normalen Installation: Ohne Dispatcher committet Git, ohne die Prüfungen des Hooks `pre-commit` auszuführen.
 
 ## Optionale Extras
 
@@ -27,7 +48,29 @@ bun run test:e2e:install
 bun run skills:sync
 ```
 
-Der erste Befehl installiert Chromium und WebKit für Playwright; der zweite stellt die [Agent-Skills](/docs/tooling/agent-skills) wieder her.
+`test:e2e:install` installiert Chromium und WebKit samt Systemabhängigkeiten für die Browsertests mit [Playwright](/docs/tooling/playwright). `skills:sync` stellt die [Agent-Skills](/docs/tooling/agent-skills), die `skills-lock.json` festlegt, in `.agents/skills` wieder her und verlinkt sie in `.claude/skills`, für die Coding-Agenten, die in diesem Repository arbeiten.
+
+## Nach einem Pull
+
+Die Hooks `post-merge`, `post-checkout` und `post-rewrite` führen `bun install --frozen-lockfile` aus, sobald sich `bun.lock` geändert hat, sodass ein Pull, ein Rebase oder ein Branch-Wechsel `node_modules` aktuell hält. `bun run dev` wendet neue Migrationen beim Start auf die lokale Datenbank an.
+
+## Häufige Probleme [#common-problems]
+
+**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` hat die Installation gestoppt, weil `core.hooksPath` einen anderen Wert hat oder dem Dispatcher in `.vite-hooks/_` ein Hook fehlt. Führe den Befehl aus, den der Fehler ausgibt, und installiere dann erneut:
+
+```sh
+git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
+```
+
+Setze `core.hooksPath` nie auf einen anderen Wert und übergib Git nie `-c core.hooksPath`.
+
+**`error: lockfile had changes, but lockfile is frozen`.** `package.json` passt nicht mehr zu `bun.lock`, meist nach einer Änderung von Hand oder einem Konflikt in einer der beiden Dateien. Wenn du keine Abhängigkeit ändern wolltest, stelle beide mit `git checkout -- package.json bun.lock` wieder her. Eine Abhängigkeit ändert sich mit `bun run deps:update`, das `bun.lock` gleich mit aktualisiert ([Abhängigkeiten](/docs/conventions/dependencies#upgrading)).
+
+**Bun meldet blockierte Postinstall-Skripte.** Bun führt die Installationsskripte einer Abhängigkeit nur aus, wenn `trustedDependencies` in `package.json` sie aufführt, und `bun pm untrusted` nennt die übrigen. Die Anwendung braucht keines davon: Die CI installiert mit `--ignore-scripts` und baut trotzdem. Du musst nichts tun.
+
+**`.source/cn-tables.ts` oder die Docs-Collections fehlen.** Die Installation lief ohne ihre Skripte, oder `bun run clean` hat `.source` gelöscht. Führe `bun run typegen` aus.
+
+**`bunx vp hooks status` findet in einem Worktree keinen Dispatcher.** Führe in diesem Worktree `bun install --frozen-lockfile` aus. Bis dahin führt Git dort keine Hooks aus.
 
 ## Weiter
 

@@ -2,20 +2,69 @@
 title: "Vue d’ensemble"
 description: "D’un clone tout neuf à une application lancée et déployée."
 metaTitle: "Bien démarrer : du clone au déploiement"
-metaDescription: "D’un clone tout neuf à une application lancée et déployée : prérequis, installation, premier lancement, variables d’environnement et préversion."
+metaDescription: "Lancez SaaSy Land en local sans compte en quatre commandes ou avec les vrais fournisseurs, puis déployez une préversion sur Cloudflare, étape par étape."
 ---
 
-Il existe deux façons de lancer SaaSy Land en local. La préversion de test isolée ne nécessite aucun compte : elle utilise D1, KV et R2 en local et des comptes de test créés par le seed, et elle intercepte les requêtes vers les fournisseurs. Le développement avec rechargement à chaud se connecte à Cloudflare et aux vrais fournisseurs.
+Ces pages mènent le dépôt de SaaSy Land, le code source de saasyland.com, d’un clone tout neuf à une copie qui tourne sur votre machine, puis à un déploiement de préversion sur Cloudflare. C’est une seule application TanStack Start qui s’exécute comme Cloudflare Worker avec D1, KV et R2. Bun l’installe et exécute ses scripts, et Vite+ fait tourner le serveur de développement, les builds et les tests. Pour créer votre propre projet avec la ligne de commande `saasyland`, lisez plutôt [CLI SaaSy Land](/docs/cli).
+
+## Deux façons de la lancer en local
+
+- La **préversion de test isolée** construit l’application pour l’environnement `test` et ne demande aucun compte. Ses données se trouvent dans `.wrangler/test`, `.env.test` contient des identifiants factices, le seed crée des comptes de test, et les requêtes vers Resend et Polar ne quittent pas votre machine. Elle sert un build : pour voir une modification, reconstruisez-la.
+- Le **serveur de développement** se recharge à chaque modification et parle aux vrais fournisseurs : Resend envoie les e-mails, GitHub et Google gèrent la connexion, et le sandbox de Polar encaisse les paiements. Ses D1, KV et R2 restent dans `.wrangler/state` sur votre machine, il n’a donc pas besoin de compte Cloudflare.
+
+Commencez par la préversion de test pour explorer l’application ou lancer les tests, et passez au serveur de développement dès que vous travaillez sur ce qui envoie des e-mails, connecte un utilisateur ou encaisse un paiement. [Débogage local](/docs/guides/local-debugging) compare les deux côte à côte.
+
+## Démarrage rapide sans compte
+
+Avec Bun <RepositoryFact name="bunVersion" /> et Node.js <RepositoryFact name="nodeVersion" /> ou plus récent installés, lancez à la racine de votre clone :
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Ouvrez <RepositoryFact name="localServerOrigin" /> et connectez-vous avec l’un des comptes de test que liste [Premier lancement](/docs/getting-started/first-run). Un administrateur arrive dans la console d’administration sur `/admin`, un client dans l’espace client sur `/app`.
+
+## Ordre de la mise en place
 
 <Steps>
-  <Step>[Prérequis](/docs/getting-started/prerequisites) : Bun, Node.js et les comptes nécessaires à chaque mode.</Step>
-  <Step>[Installation](/docs/getting-started/installation) : installez les dépendances et les fichiers générés.</Step>
-  <Step>[Variables d’environnement](/docs/getting-started/environment-variables) : remplissez le fichier d’environnement.</Step>
+  <Step>
+    [Prérequis](/docs/getting-started/prerequisites) : Bun, Node.js et Git, et les comptes que demande chaque façon de lancer l’application.
+  </Step>
+  <Step>[Installation](/docs/getting-started/installation) : installez les dépendances, les hooks Git et les fichiers générés.</Step>
+  <Step>
+    [Variables d’environnement](/docs/getting-started/environment-variables) : remplissez le fichier d’environnement du serveur de
+    développement ou d’un déploiement.
+  </Step>
   <Step>
     [Configurer Polar](/docs/getting-started/polar-setup) : créez les produits, les clés de licence, la case de consentement et les
     webhooks, puis vérifiez-les.
   </Step>
   <Step>[Premier lancement](/docs/getting-started/first-run) : démarrez la préversion de test ou le serveur de développement.</Step>
-  <Step>[Scripts du projet](/docs/getting-started/project-scripts) : les commandes que vous utilisez au quotidien.</Step>
+  <Step>
+    [Commandes du quotidien](/docs/getting-started/project-scripts) : le serveur de développement, les tests et les contrôles avant une pull
+    request.
+  </Step>
   <Step>[Déployer une préversion](/docs/getting-started/deploy-preview) : provisionnez les ressources Cloudflare et déployez.</Step>
 </Steps>
+
+La préversion de test ne demande que les prérequis, l’installation et le premier lancement. Le serveur de développement demande en plus les variables d’environnement et le sandbox de Polar, et un déploiement, les ressources Cloudflare.
+
+## Comment savoir que tout fonctionne
+
+- **Préversion de test :** `bun run start:test` sert le site sur <RepositoryFact name="localServerOrigin" />, et un administrateur de test peut ouvrir `/admin`.
+- **Serveur de développement :** `bun run dev` démarre avec le rechargement à chaud, et vous pouvez vous connecter en tant que <RepositoryFact name="localAdminEmail" />, l’administrateur que crée `bun run db:seed:local`.
+- **Déploiement de préversion :** `bun run deploy:preview` se termine par `scripts/verify-deployment.ts`, qui demande les pages en ligne et lance la connexion avec chaque fournisseur, et s’achève sans erreur.
+- **Une modification de votre part :** `bun run check`, `bun run test:coverage` et `bun run build:test` se terminent avec le code 0, comme le décrit [Commandes du quotidien](/docs/getting-started/project-scripts).
+
+## Quand une étape échoue
+
+[Installation](/docs/getting-started/installation#common-problems), [Prérequis](/docs/getting-started/prerequisites#common-problems) et [Commandes du quotidien](/docs/getting-started/project-scripts#common-problems) listent les erreurs de leur étape et la façon de les corriger. [Dépannage](/docs/reference/troubleshooting) rassemble les erreurs du développement, des tests et des déploiements, dont chaque contrôle qui peut arrêter `deploy:preview`.
+
+## Après la mise en place
+
+- [Conventions](/docs/conventions) : les règles que suit chaque modification, et les fichiers à prendre pour modèle.
+- [Architecture](/docs/architecture) : où se trouve chaque type de code et comment une requête le traverse.
+- [Guides](/docs/guides) : des recettes pas à pas, par exemple [ajouter une fonctionnalité](/docs/guides/add-a-feature).

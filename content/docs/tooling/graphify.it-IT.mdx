@@ -2,15 +2,81 @@
 title: "Graphify"
 description: "Un knowledge graph facoltativo del codice per gli agenti."
 metaTitle: "Cos’è Graphify? Knowledge graph del codice"
-metaDescription: "Graphify è una skill per agenti che trasforma un repository in un knowledge graph. Come crearlo, aggiornarlo, interrogarlo e verificarne le risposte."
+metaDescription: "Graphify trasforma una codebase in un knowledge graph che gli agenti interrogano. Come installarlo, crearlo, interrogarlo e tenerlo fuori da Git."
 ---
 
-Graphify è una skill per agenti esterna e facoltativa che trasforma una cartella in un knowledge graph. Non è una dipendenza del progetto e non è presente in `skills-lock.json`, quindi `bun run skills:sync` non la installa. `.gitignore` esclude la sua cartella di output `graphify-out/`.
+Graphify è una skill per agenti open source, con un proprio strumento da riga di comando, che trasforma una cartella in un knowledge graph: moduli, funzioni, import e chiamate diventano nodi e archi che interroghi direttamente o tramite un agente di programmazione, invece di leggere i file uno per uno. È facoltativa e SaaSy Land non ne dipende. Non compare né in `package.json` né in `skills-lock.json`, quindi `bun install` e `bun run skills:sync` non la installano, e `.gitignore` esclude la sua cartella di output, `graphify-out/`.
 
-Con la skill installata nel tuo agente:
+## Quando usarlo
 
-- `/graphify .` costruisce il grafo del repository.
-- `/graphify . --update` riestrae solo i file nuovi o modificati.
-- `/graphify query "<question>"` risponde a una domanda a partire dal grafo.
+Il grafo serve per le domande sulla struttura che attraversano molti file: come un modulo arriva alle sue route, cosa chiama un use case, quale codice dipende da un’integrazione. Per regole e valori fai riferimento alle fonti autorevoli: le [Convenzioni](/docs/conventions) sono lo standard del codice, il codice definisce ogni valore e `AGENTS.md` riassume entrambi per gli agenti. Per una singola ricerca, per esempio dove è definita una funzione, una ricerca testuale è più rapida che creare un grafo.
 
-Leggi `graphify-out/GRAPH_REPORT.md` per le domande generali sulla struttura, poi verifica i dettagli nel codice. Il grafo è un’istantanea; dopo modifiche importanti, aggiornalo prima di farvi affidamento.
+## Installazione
+
+Graphify è il pacchetto Python `graphifyy`. Installa il suo strumento da riga di comando una volta per macchina, con `uv` oppure con `pipx install graphifyy`, poi registra la skill nel tuo agente:
+
+```sh
+uv tool install graphifyy
+graphify install
+```
+
+`graphify install` copia la skill nelle impostazioni di Claude Code nella tua cartella home e non scrive nulla nel repository. Per un altro agente, passa la piattaforma che il [README di Graphify](https://github.com/Graphify-Labs/graphify#install) indica per lui, per esempio `--platform codex`; il README elenca anche le versioni di Python supportate.
+
+## Creare il grafo
+
+Apri il tuo agente nella radice del repository ed esegui:
+
+```text
+/graphify .
+```
+
+Graphify analizza il codice in locale con tree-sitter, senza alcun modello. I file Markdown e MDX passano dal modello del tuo agente in una seconda passata, e `content/` contiene ogni pagina della documentazione, ogni articolo del blog e ogni voce del changelog in ciascuna delle <RepositoryFact name="languages" /> lingue: un grafo dell’intero repository richiede quindi molto tempo e consuma molti token. Per coprire solo il codice dell’applicazione, indica invece la sua cartella: `/graphify src`.
+
+Una creazione completa scrive tre file in `graphify-out/`:
+
+| File              | Cosa contiene                                                                     |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `graph.json`      | Il grafo che ogni query legge                                                     |
+| `GRAPH_REPORT.md` | I concetti chiave, i sottosistemi, i collegamenti inattesi e le domande suggerite |
+| `graph.html`      | Il grafo da esplorare nel browser                                                 |
+
+`git status` resta pulito, perché `.gitignore` esclude `graphify-out/` in qualsiasi cartella.
+
+## Interrogarlo
+
+```sh
+graphify query "which use cases send an email?"
+graphify path "authorized" "hasLessonAccess"
+graphify explain "DataGrid"
+```
+
+`query` risponde a una domanda con la parte del grafo che la circonda, `path` mostra come sono collegate due cose ed `explain` descrive un nodo e i suoi vicini. I comandi leggono `graphify-out/graph.json` nella cartella corrente; `--graph <path>` ne legge un altro. Nel tuo agente gli stessi comandi si eseguono come `/graphify query`, `/graphify path` e `/graphify explain`. Per una domanda generale sulla struttura, parti da `GRAPH_REPORT.md`.
+
+## Verificare le risposte nel codice
+
+Ogni arco ha un’etichetta: `EXTRACTED` quando il sorgente dichiara il collegamento, come fa un import o una chiamata, e `INFERRED` quando Graphify lo ha dedotto. Considera un arco dedotto come un indizio: apri i file che nomina e verificalo lì prima di modificare il codice o di lasciare che un agente ci faccia affidamento.
+
+## Tenerlo aggiornato
+
+Il grafo descrive i file com’erano quando è stato creato. Dopo un pull, un rebase o una modifica importante, aggiornalo indicando la cartella per cui l’hai creato: `.` per tutto il repository, `src` per il codice dell’applicazione.
+
+```sh
+graphify update .
+```
+
+`graphify update` estrae di nuovo il codice senza modello, mentre `/graphify . --update` nel tuo agente estrae solo i file nuovi e modificati, documenti compresi. Ogni worktree Git è una cartella a sé con il proprio `graphify-out/`, quindi un nuovo worktree parte senza grafo.
+
+## Tenerlo fuori dai commit
+
+Due tipi di comandi Graphify scrivono in questo repository file che Git traccia:
+
+- `graphify hook install` aggiunge hook che ricostruiscono il grafo a ogni commit e a ogni checkout. Qui `core.hooksPath` vale `.vite-hooks/_`, il dispatcher che Vite+ genera, quindi Graphify scrive i suoi hook negli script versionati in `.vite-hooks/` e registra un merge driver in `.gitattributes`. Non installare questi hook e, se li hai installati, rimuovili con `graphify hook uninstall`. [Vite+](/docs/tooling/vite-plus) descrive gli hook di questo repository.
+- Le installazioni a livello di progetto, `graphify install --project` e i comandi permanenti `graphify <platform> install` come `graphify codex install`, aggiungono una sezione Graphify ad `AGENTS.md`, le istruzioni che qui legge ogni agente. Usa invece il `graphify install` globale; `graphify codex uninstall` e i comandi corrispondenti delle altre piattaforme rimuovono la sezione.
+
+Prima di fare commit controlla `git status`: `.vite-hooks/`, `.gitattributes` e `AGENTS.md` non devono mostrare modifiche che non hai fatto tu.
+
+## Pagine correlate
+
+- [Skill per agenti](/docs/tooling/agent-skills)
+- [Convenzioni](/docs/conventions)
+- [Git e pull request](/docs/conventions/git-workflow#hooks-in-every-worktree)

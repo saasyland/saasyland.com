@@ -1,21 +1,65 @@
 ---
 title: "Przegląd"
 description: "Od sklonowania repozytorium do działającej i wdrożonej aplikacji."
-metaDescription: "Od sklonowania repozytorium do działającej, wdrożonej aplikacji: wymagania, instalacja, pierwsze uruchomienie, zmienne środowiskowe i wdrożenie podglądowe."
+metaDescription: "Uruchom SaaSy Land lokalnie bez kont czterema poleceniami albo z prawdziwymi dostawcami, a potem wdróż podgląd na Cloudflare: kolejne kroki."
 metaTitle: "Pierwsze kroki: od sklonowania do wdrożenia"
 ---
 
-SaaSy Land można uruchomić lokalnie na dwa sposoby. Izolowany podgląd testowy nie wymaga żadnych kont: używa lokalnych D1, KV i R2, wstępnie utworzonych kont testowych i przechwytywanych żądań do dostawców. Tryb deweloperski z hot reloadem łączy się z Cloudflare i prawdziwymi dostawcami.
+Te strony prowadzą repozytorium SaaSy Land, czyli kod źródłowy saasyland.com, od świeżo sklonowanej kopii do aplikacji działającej na Twoim komputerze, a potem do wdrożenia podglądowego na Cloudflare. To jedna aplikacja TanStack Start, która działa jako Cloudflare Worker z D1, KV i R2. Bun ją instaluje i uruchamia jej skrypty, a Vite+ obsługuje serwer deweloperski, buildy i testy. Jeśli chcesz utworzyć własny projekt narzędziem wiersza poleceń `saasyland`, przeczytaj zamiast tego [CLI SaaSy Land](/docs/cli).
+
+## Dwa sposoby uruchomienia lokalnego
+
+- **Izolowany podgląd testowy** buduje aplikację dla środowiska `test` i nie wymaga żadnych kont. Jego dane leżą w `.wrangler/test`, `.env.test` zawiera fikcyjne dane uwierzytelniające, dane początkowe tworzą konta testowe, a żądania do Resend i Polara nie opuszczają Twojego komputera. Serwuje gotowy build, więc żeby zobaczyć zmianę, trzeba go zbudować ponownie.
+- **Serwer deweloperski** przeładowuje się przy każdej zmianie i łączy się z prawdziwymi dostawcami: Resend wysyła e-maile, GitHub i Google obsługują logowanie, a sandbox Polara przyjmuje płatności. Jego D1, KV i R2 nadal leżą w `.wrangler/state` na Twoim komputerze, więc nie potrzebuje konta Cloudflare.
+
+Zacznij od podglądu testowego, żeby rozejrzeć się po aplikacji albo uruchomić testy, i przejdź na serwer deweloperski, gdy pracujesz nad wysyłką e-maili, logowaniem albo płatnościami. [Debugowanie lokalne](/docs/guides/local-debugging) zestawia oba tryby obok siebie.
+
+## Szybki start bez kont
+
+Z zainstalowanym Bun <RepositoryFact name="bunVersion" /> i Node.js <RepositoryFact name="nodeVersion" /> lub nowszym uruchom w katalogu głównym sklonowanego repozytorium:
+
+```sh
+bun install --frozen-lockfile
+bun run db:reset:test
+bun run build:test
+bun run start:test
+```
+
+Otwórz <RepositoryFact name="localServerOrigin" /> i zaloguj się na jedno z kont testowych, które wymienia [Pierwsze uruchomienie](/docs/getting-started/first-run). Administrator trafia do panelu administracyjnego pod `/admin`, a klient do panelu klienta pod `/app`.
+
+## Kolejność konfiguracji
 
 <Steps>
-  <Step>[Wymagania wstępne](/docs/getting-started/prerequisites): Bun, Node.js i konta potrzebne w każdym z trybów.</Step>
-  <Step>[Instalacja](/docs/getting-started/installation): instalacja zależności i generowanie plików.</Step>
-  <Step>[Zmienne środowiskowe](/docs/getting-started/environment-variables): uzupełnienie pliku środowiskowego.</Step>
+  <Step>[Wymagania wstępne](/docs/getting-started/prerequisites): Bun, Node.js i Git oraz konta potrzebne w każdym z trybów.</Step>
+  <Step>[Instalacja](/docs/getting-started/installation): instalacja zależności, hooków Git i generowanych plików.</Step>
+  <Step>
+    [Zmienne środowiskowe](/docs/getting-started/environment-variables): uzupełnienie pliku środowiskowego serwera deweloperskiego albo
+    wdrożenia.
+  </Step>
   <Step>
     [Konfiguracja Polara](/docs/getting-started/polar-setup): utworzenie i sprawdzenie produktów, kluczy licencyjnych, pola wyboru zgody i
     webhooków.
   </Step>
   <Step>[Pierwsze uruchomienie](/docs/getting-started/first-run): uruchomienie podglądu testowego lub serwera deweloperskiego.</Step>
-  <Step>[Skrypty projektu](/docs/getting-started/project-scripts): polecenia używane na co dzień.</Step>
+  <Step>[Polecenia na co dzień](/docs/getting-started/project-scripts): serwer deweloperski, testy i kontrole przed pull requestem.</Step>
   <Step>[Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview): przygotowanie zasobów Cloudflare i wdrożenie.</Step>
 </Steps>
+
+Podgląd testowy wymaga tylko wymagań wstępnych, instalacji i pierwszego uruchomienia. Serwer deweloperski potrzebuje dodatkowo zmiennych środowiskowych i sandboksa Polara, a wdrożenie także zasobów Cloudflare.
+
+## Jak sprawdzić, że działa
+
+- **Podgląd testowy:** `bun run start:test` serwuje stronę pod <RepositoryFact name="localServerOrigin" />, a administrator z danych początkowych może otworzyć `/admin`.
+- **Serwer deweloperski:** `bun run dev` startuje z hot reloadem i możesz się zalogować jako <RepositoryFact name="localAdminEmail" />, czyli administrator tworzony przez `bun run db:seed:local`.
+- **Wdrożenie podglądowe:** `bun run deploy:preview` kończy się skryptem `scripts/verify-deployment.ts`, który pobiera działające strony i rozpoczyna logowanie u każdego dostawcy, i kończy działanie bez błędu.
+- **Twoja własna zmiana:** `bun run check`, `bun run test:coverage` i `bun run build:test` kończą się kodem 0, jak opisuje strona [Polecenia na co dzień](/docs/getting-started/project-scripts).
+
+## Gdy krok się nie powiedzie
+
+[Instalacja](/docs/getting-started/installation#common-problems), [Wymagania wstępne](/docs/getting-started/prerequisites#common-problems) i [Polecenia na co dzień](/docs/getting-started/project-scripts#common-problems) wymieniają błędy swoich kroków i sposoby ich naprawy. [Rozwiązywanie problemów](/docs/reference/troubleshooting) zbiera błędy z pracy deweloperskiej, testów i wdrożeń, w tym każdą kontrolę, która może zatrzymać `deploy:preview`.
+
+## Po konfiguracji
+
+- [Konwencje](/docs/conventions): reguły, których przestrzega każda zmiana, i pliki, na których warto się wzorować.
+- [Architektura](/docs/architecture): gdzie leży każdy rodzaj kodu i jak przechodzi przez niego żądanie.
+- [Poradniki](/docs/guides): przepisy krok po kroku, na przykład [dodawanie funkcji](/docs/guides/add-a-feature).

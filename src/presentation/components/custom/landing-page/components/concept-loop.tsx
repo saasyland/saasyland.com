@@ -64,7 +64,9 @@ export const ConceptLoop = ({
     `${poster} ${String(width)}w`,
   ].join(", ")
 
-  if (preloadMedia !== undefined) {
+  const isAboveTheFold = preloadMedia !== undefined
+
+  if (isAboveTheFold) {
     preload(poster, { as: "image", fetchPriority: "high", imageSizes: sizes, imageSrcSet: posterSrcSet, media: preloadMedia })
   }
 
@@ -124,8 +126,8 @@ export const ConceptLoop = ({
         className={cn("pointer-events-none absolute inset-0 size-full", { invisible: hasPlayed })}
         decoding="async"
         height={height}
-        loading="lazy"
-        sizes={preloadMedia === undefined ? `auto, ${sizes}` : sizes}
+        loading={isAboveTheFold ? "eager" : "lazy"}
+        sizes={isAboveTheFold ? sizes : `auto, ${sizes}`}
         src={poster}
         srcSet={posterSrcSet}
         width={width}

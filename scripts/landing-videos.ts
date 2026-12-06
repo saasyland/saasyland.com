@@ -58,7 +58,7 @@ const RENDERS = {
 
 const PLAYED_ON_REQUEST = { crf: 24, id: "course-tour" } as const satisfies { crf: number; id: LandingVideoId }
 
-type RepositoryFacts = ReturnType<typeof collectRepositoryFacts>
+type RepositoryFacts = ReturnType<ReturnType<typeof collectRepositoryFacts>>
 
 interface RenderJob {
   readonly bundle: string
@@ -119,8 +119,8 @@ const videoProps = (locale: SupportedLocale, facts: RepositoryFacts): LandingVid
   },
 })
 
-const repositoryFacts = (): RepositoryFacts =>
-  collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }), listBrowserTests())
+const repositoryFacts = async (): Promise<RepositoryFacts> =>
+  collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }))(await listBrowserTests())
 
 const writeProps = (directory: string, props: LandingVideoProps): string => {
   const path = join(directory, `${props.locale}.json`)
@@ -206,7 +206,7 @@ const render = async (args: readonly string[]): Promise<void> => {
   const port = values.port === undefined ? [] : [`--port=${String(zod.coerce.number().int().parse(values.port))}`]
   const concurrency =
     values.concurrency === undefined ? [] : [`--concurrency=${String(zod.coerce.number().int().parse(values.concurrency))}`]
-  const facts = repositoryFacts()
+  const facts = await repositoryFacts()
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const bundle = join(work, BUNDLE_DIRECTORY)
 
@@ -225,10 +225,10 @@ const render = async (args: readonly string[]): Promise<void> => {
   }
 }
 
-const studio = (args: readonly string[]): void => {
+const studio = async (args: readonly string[]): Promise<void> => {
   const locale = localeField.parse(args[0] ?? I18N.DEFAULT_LOCALE)
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
-  const props = writeProps(work, videoProps(locale, repositoryFacts()))
+  const props = writeProps(work, videoProps(locale, await repositoryFacts()))
 
   run("npm", ["run", "dev", "--", `--props=${props}`], REMOTION)
 }
@@ -238,7 +238,7 @@ const [command, ...rest] = scriptArguments()
 if (command === COMMAND.RENDER) {
   await render(rest)
 } else if (command === COMMAND.STUDIO) {
-  studio(rest)
+  await studio(rest)
 } else {
   console.error(USAGE)
   process.exit(FAILURE_EXIT_CODE)

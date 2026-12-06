@@ -45,7 +45,7 @@ const configWith = ({
   },
 })
 
-const measured = (exclude: string[]): number => collectRepositoryFacts(configWith({ exclude }), []).coverageFiles
+const measured = (exclude: string[]): number => collectRepositoryFacts(configWith({ exclude }))([]).coverageFiles
 
 afterEach(() => {
   vi.useRealTimers()
@@ -54,11 +54,11 @@ afterEach(() => {
 describe("collectRepositoryFacts", () => {
   it("takes the year the build runs in, in UTC, so every machine prints the same year", () => {
     vi.useFakeTimers({ now: new Date("2032-01-01T01:00:00Z"), toFake: ["Date"] })
-    expect(collectRepositoryFacts(configWith(), []).buildYear).toBe(2032)
+    expect(collectRepositoryFacts(configWith())([]).buildYear).toBe(2032)
   })
 
   it("reads the radius scale and the small text sizes from globals.css in pixels", () => {
-    expect(collectRepositoryFacts(configWith(), [])).toMatchObject({
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
       radiusLgPixels: 8,
       radiusMdPixels: 6,
       radiusSmPixels: 4,
@@ -69,7 +69,7 @@ describe("collectRepositoryFacts", () => {
   })
 
   it("reads the coverage threshold, lint limits, formatter widths and test timeout from the Vite config", () => {
-    expect(collectRepositoryFacts(configWith(), [])).toMatchObject({
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
       coverageThreshold: 90,
       integrationTestTimeoutSeconds: 4,
       linkCommentWords: LINK_COMMENT_WORDS,
@@ -82,7 +82,7 @@ describe("collectRepositoryFacts", () => {
   })
 
   it("reads the CLI licence API's path, header, label limit, bundle URL lifetime and rate limits from the contract", () => {
-    expect(collectRepositoryFacts(configWith(), [])).toMatchObject({
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
       cliApiBasePath: API_BASE_PATH,
       cliApiBundleUrlTtlSeconds: API_LIMIT.BUNDLE_URL_TTL_SECONDS,
       cliApiLabelMaxLength: API_LIMIT.LABEL_MAX_LENGTH,
@@ -96,7 +96,7 @@ describe("collectRepositoryFacts", () => {
   it("measures AGENTS.md as wc does, so the blog prints the size of the file agents read", () => {
     const source = readFileSync("AGENTS.md", "utf8")
 
-    expect(collectRepositoryFacts(configWith(), [])).toMatchObject({
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
       agentsFileBytes: new TextEncoder().encode(source).length,
       agentsFileLines: source.match(/\n/gu)?.length,
       agentsFileWords: source.match(/\S+/gu)?.length,
@@ -109,11 +109,19 @@ describe("collectRepositoryFacts", () => {
       { skipped: true, spec: "a.spec.ts", title: "two" },
     ]
 
-    expect(collectRepositoryFacts(configWith(), tests).e2eTests).toBe(2)
+    expect(collectRepositoryFacts(configWith())(tests).e2eTests).toBe(2)
+  })
+
+  it("keeps the coverage threshold the config had when it was read, even if the config changes before the browser tests arrive", () => {
+    const config = configWith()
+    const factsOf = collectRepositoryFacts(config)
+    config.test.coverage.thresholds = { branches: 0, functions: 0, lines: 0, statements: 0 }
+
+    expect(factsOf([]).coverageThreshold).toBe(90)
   })
 
   it("counts the flows of the inventory by status", () => {
-    const facts = collectRepositoryFacts(configWith(), [])
+    const facts = collectRepositoryFacts(configWith())([])
 
     expect(facts.flows).toBe(FLOWS.length)
     expect(facts.flowsCovered + facts.flowsMissing + facts.flowsToBuild).toBe(facts.flows)
@@ -122,7 +130,7 @@ describe("collectRepositoryFacts", () => {
   })
 
   it("prints the password of the seeded accounts from the browser test data", () => {
-    expect(collectRepositoryFacts(configWith(), []).testPassword).toBe(TEST_PASSWORD)
+    expect(collectRepositoryFacts(configWith())([]).testPassword).toBe(TEST_PASSWORD)
   })
 
   it("counts the source files the coverage gate measures, without the files it leaves out", () => {
@@ -131,19 +139,19 @@ describe("collectRepositoryFacts", () => {
   })
 
   it("finds the coverage summary in the configured reports directory", () => {
-    expect(collectRepositoryFacts(configWith(), []).coverageSummaryPath).toBe("reports/coverage-summary.json")
+    expect(collectRepositoryFacts(configWith())([]).coverageSummaryPath).toBe("reports/coverage-summary.json")
   })
 
   it("refuses a coverage configuration that does not write the summary the landing page cites", () => {
-    expect(() => collectRepositoryFacts(configWith({ reporter: ["text"] }), [])).toThrow("coverage summary report")
+    expect(() => collectRepositoryFacts(configWith({ reporter: ["text"] }))([])).toThrow("coverage summary report")
   })
 
   it("refuses coverage thresholds that the docs could not state as one number", () => {
-    expect(() => collectRepositoryFacts(configWith({ lines: 95 }), [])).toThrow("one coverage threshold")
+    expect(() => collectRepositoryFacts(configWith({ lines: 95 }))([])).toThrow("one coverage threshold")
   })
 
   it("refuses test and hook timeouts that the docs could not state as one duration", () => {
-    expect(() => collectRepositoryFacts(configWith({ hookTimeout: 8000 }), [])).toThrow("one timeout")
+    expect(() => collectRepositoryFacts(configWith({ hookTimeout: 8000 }))([])).toThrow("one timeout")
   })
 })
 

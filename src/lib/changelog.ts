@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 
+import { LATEST_CHANGES } from "../data/changelog"
 import { APP_URL } from "../presentation/branding"
 import { ROUTES } from "../routes.ts"
 import { MILLISECONDS_PER_SECOND } from "./duration"
@@ -32,8 +33,6 @@ export interface ChangelogRun {
 }
 
 export const CHANGELOG_DIRECTORY = "content/changelog"
-
-export const LATEST_CHANGES = 30
 
 export const ENTRY_KEY = /^(?:[1-9]\d*|[\da-f]{40})$/u
 

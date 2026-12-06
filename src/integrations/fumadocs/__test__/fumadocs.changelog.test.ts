@@ -11,12 +11,14 @@ import {
 } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CHANGELOG_DIRECTORY, LATEST_CHANGES } from "~/src/lib/changelog"
+import { LATEST_CHANGES } from "~/src/data/changelog"
+
+import { CHANGELOG_DIRECTORY } from "~/src/lib/changelog"
 import { MAIN_BRANCH } from "~/src/lib/release"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."
-const CHANGELOG_PAGE = `${INTRODUCTION}\n\n<ChangelogEntries unreleased="Unreleased" days="Changes by day" />\n`
+const CHANGELOG_PAGE = `${INTRODUCTION}\n\n<ChangelogEntries unreleased="Unreleased" latest="Latest changes" days="Changes by day" />\n`
 const DAY_LINKS = [
   "## Changes by day",
   "### November 2026",
@@ -57,7 +59,7 @@ beforeEach(() => {
 })
 
 describe("changelog entries", () => {
-  it("shows the newest days in full until they hold the latest changes, and links every day's own page by month in the page's locale", async () => {
+  it("groups the newest days under the latest heading until they hold the latest changes, each under its weekday and date, and links every day's own page by month in the page's locale", async () => {
     const repository = repositoryWithEntries()
 
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-12-01T04:00:00Z")
@@ -70,8 +72,8 @@ describe("changelog entries", () => {
 
     const page = await listIn(repository, CHANGELOG_PAGE)
 
-    expect(page).toContain("## 2026-12-01")
-    expect(page).not.toContain("## 2026-11-15")
+    expect(page).toContain("## Latest changes\n\n### Tuesday, December 1\n\n- Change 0.")
+    expect(page).not.toContain("### Sunday, November 15\n\n- ")
     expect(page).toContain("### December 2026\n\n- [Tuesday, December 1](/docs/project/changelog/2026-12-01)\n\n### November 2026")
     await expect(
       listChangelogEntries({
@@ -94,9 +96,10 @@ describe("changelog entries", () => {
       INTRODUCTION,
       "## Unreleased",
       '- Changelog entries. <ChangelogLinks pullRequest="13" />',
-      "## 2026-11-15",
+      "## Latest changes",
+      "### Sunday, November 15",
       '- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" />',
-      "## 2026-11-13",
+      "### Friday, November 13",
       [
         '- Fixed: verification links keep the locale. <ChangelogLinks pullRequest="11" />',
         '- Fixed: so do reset links, at $<year>. <ChangelogLinks pullRequest="11" />',
@@ -115,7 +118,7 @@ describe("changelog entries", () => {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/${commit}.${I18N.DEFAULT_LOCALE}.mdx`, "- Dependencies updated.\n")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `## 2026-11-16\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n## 2026-11-15`,
+      `### Monday, November 16\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n### Sunday, November 15`,
     )
   })
 
@@ -171,7 +174,7 @@ describe("changelog entries", () => {
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `${INTRODUCTION}\n\n## 2026-11-16\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## 2026-11-15`,
+      `${INTRODUCTION}\n\n## Latest changes\n\n### Monday, November 16\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n### Sunday, November 15`,
     )
   })
 

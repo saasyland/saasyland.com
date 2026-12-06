@@ -239,7 +239,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/hooks/use-{course-access-names,lesson-progress,video-upload}.ts",
       "src/hooks/__test__/use-video-upload.component.test.tsx",
       "src/integrations/use-intl/__test__/courses.labels.ts",
-      "scripts/{encode-videos,publish-video,seed-local-courses,sync-courses,video-pipeline}.ts",
+      "scripts/{encode-videos,publish-video,seed-local-courses,seed-test-courses,sync-courses,video-pipeline}.ts",
       "e2e/data/videos.ts",
       "e2e/fixtures/course-admin.ts",
       "e2e/fixtures/{attachment,video}/**",

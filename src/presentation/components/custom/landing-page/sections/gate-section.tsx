@@ -28,7 +28,7 @@ export const GateSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.gate")
 
   return (
-    <section className="relative overflow-hidden border-t border-border" id="gate">
+    <section className="relative overflow-hidden border-t border-border" id={MARKETING_SECTION_IDS.GATE}>
       <div aria-hidden className="field-grid pointer-events-none absolute inset-0" />
       <div aria-hidden className="field-signal field-taper pointer-events-none absolute inset-0" />
 

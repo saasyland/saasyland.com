@@ -26,11 +26,11 @@ for (const target of COPY_MATRIX) {
     const footer = page.getByRole("contentinfo")
 
     await expectRegion(page, page.getByRole("banner"), visualName("header", target))
-    await expectRegion(page, page.locator("#floor"), visualName("hero", target))
+    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.FLOOR}`), visualName("hero", target))
     await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.PRICING}`), visualName("pricing", target))
     await expectRegion(page, sectionWith(page, page.getByRole("heading", { level: 2, name: copy.cases.title })), visualName("cases", target))
-    await expectRegion(page, page.locator("#manifesto"), visualName("manifesto", target))
-    await expectRegion(page, page.locator("#gate"), visualName("closing", target))
+    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.MANIFESTO}`), visualName("manifesto", target))
+    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.GATE}`), visualName("closing", target))
     await expectRegion(page, footer, visualName("footer", target), [footer.locator("p").filter({ has: page.getByText(APP_NAME, { exact: true }) })])
   })
 }

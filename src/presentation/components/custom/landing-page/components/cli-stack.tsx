@@ -5,8 +5,7 @@ import { ArrowRight } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { CLI_LATER_GROUP, cliGeneratedAnswers, cliLaterGroups } from "~/src/lib/cli"
-import { cn } from "~/src/lib/cn"
+import { cliGeneratedAnswers } from "~/src/lib/cli"
 
 import { ROUTES } from "~/src/routes"
 
@@ -30,11 +29,7 @@ const GENERATED: readonly Stack["answer"][] = CLI_STACK_CHOICES.flatMap((choiceI
   ([, optionId]) => optionId !== NONE,
 )
 
-const ON_THE_ROADMAP: readonly Stack["answer"][] = cliLaterGroups()
-  .filter(({ group }) => group === CLI_LATER_GROUP.FRAMEWORKS)
-  .flatMap(({ answers }) => answers)
-
-const ITEM_CLASSNAME = "px-5 text-body-sm font-medium whitespace-nowrap md:px-7"
+const ITEM_CLASSNAME = "px-5 text-body-sm font-medium whitespace-nowrap text-foreground md:px-7"
 
 export const CliStack = (): JSX.Element => {
   const t = useTranslations("pages.landing.features.stack")
@@ -66,18 +61,10 @@ export const CliStack = (): JSX.Element => {
           {MARQUEE_DUPLICATES.map((set) => (
             <div aria-hidden={set === "second" || undefined} className="flex items-center" key={set}>
               {GENERATED.map((answer) => (
-                <span className={cn(ITEM_CLASSNAME, "text-foreground")} key={`${set}-${answer.join("-")}`}>
+                <span className={ITEM_CLASSNAME} key={`${set}-${answer.join("-")}`}>
                   {label(answer)}
                 </span>
               ))}
-              <span aria-hidden className="mx-5 h-4 w-px shrink-0 bg-border md:mx-7" />
-              <span className="pr-1 pl-5 text-label whitespace-nowrap text-muted-foreground uppercase md:pl-7">{t("roadmap")}</span>
-              {ON_THE_ROADMAP.map((answer) => (
-                <span className={cn(ITEM_CLASSNAME, "text-muted-foreground")} key={`${set}-${answer.join("-")}`}>
-                  {label(answer)}
-                </span>
-              ))}
-              <span aria-hidden className="mx-5 h-4 w-px shrink-0 bg-border md:mx-7" />
             </div>
           ))}
         </div>

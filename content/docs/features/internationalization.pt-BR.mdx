@@ -64,7 +64,7 @@ Um tempo relativo, como o “active 9 seconds ago” de uma sessão, conta a par
 
 Uma chamada pode substituir uma opção de um formato nomeado: `format.dateTime(new Date(post.date), "calendarDate", { month: "long" })`. As tabelas do painel administrativo mostram as datas de outros usuários no fuso horário de quem as visualiza, com a sigla, para que uma coluna seja lida e ordenada em um único fuso; o fuso do usuário tem uma coluna própria.
 
-## Trocar de idioma
+## Trocar de idioma [#switching-language]
 
 `locale-switcher.tsx` tem três controles de idioma. `LocaleSwitcher`, no rodapé das páginas de marketing, e `LocaleGlobe`, o globo no cabeçalho do site entre os links das páginas e o de login, são menus `<details>` com um link simples por idioma para o caminho atual naquele idioma, então funcionam antes da hidratação; o do rodapé abre para cima e o do cabeçalho para baixo. `LocaleSelect`, nas barras laterais da documentação e da área do cliente e no menu móvel, é um campo de seleção no mesmo estilo de `ThemeSwitch` que abre a mesma URL. Nos dois casos, escolher um idioma carrega um novo documento, e a query string e o fragmento não são mantidos. As páginas em polonês e ucraniano também pré-carregam os subconjuntos de fontes latino estendido e cirílico ([Fontes e marca](/docs/ui/fonts-and-branding)). Pressionar um idioma não move o foco (`onMouseDown` impede a troca), então o menu, que fecha quando o foco sai dele, fica aberto o tempo suficiente para que o Safari, que não dá foco a nada ao pressionar um link, siga o link.
 

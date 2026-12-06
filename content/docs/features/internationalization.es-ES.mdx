@@ -64,7 +64,7 @@ Un tiempo relativo, como el «active 9 seconds ago» de una sesión, cuenta desd
 
 Una llamada puede sobrescribir una opción de un formato con nombre: `format.dateTime(new Date(post.date), "calendarDate", { month: "long" })`. Las tablas de la consola de administración muestran las fechas de otros usuarios en la zona de quien las consulta, con la abreviatura, así que cada columna se lee y se ordena en una sola zona; la zona del usuario tiene su propia columna.
 
-## Cambiar de idioma
+## Cambiar de idioma [#switching-language]
 
 `locale-switcher.tsx` tiene tres controles de idioma. `LocaleSwitcher`, en el pie de página de marketing, y `LocaleGlobe`, el globo de la cabecera del sitio entre los enlaces a las páginas y el de iniciar sesión, son menús `<details>` con un enlace normal por idioma a la ruta actual en ese idioma, así que funcionan antes de la hidratación; el del pie se abre hacia arriba y el de la cabecera hacia abajo. `LocaleSelect`, en las barras laterales de la documentación y del área de clientes y en el menú móvil, es un campo de selección con el mismo estilo que `ThemeSwitch` que abre la misma URL. En ambos casos, elegir un idioma carga un documento nuevo, y la cadena de consulta y el fragmento no se conservan. Las páginas en polaco y ucraniano también precargan los subconjuntos de fuentes latino extendido y cirílico ([Fuentes y marca](/docs/ui/fonts-and-branding)). Pulsar un idioma no mueve el foco (`onMouseDown` lo impide), así que el menú, que se cierra cuando el foco sale de él, permanece abierto el tiempo suficiente para que Safari, que no enfoca nada al pulsar un enlace, siga el enlace.
 

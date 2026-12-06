@@ -64,7 +64,7 @@ Un temps relatif, comme le « active 9 seconds ago » d’une session, se comp
 
 Un appel peut remplacer une option d’un format nommé : `format.dateTime(new Date(post.date), "calendarDate", { month: "long" })`. Les tableaux de l’administration affichent les dates des autres utilisateurs dans le fuseau propre à la personne qui les consulte, avec son abréviation, afin qu’une colonne se lise et se trie dans un seul fuseau ; le fuseau de l’utilisateur a sa propre colonne.
 
-## Changer de langue
+## Changer de langue [#switching-language]
 
 `locale-switcher.tsx` propose trois sélecteurs de langue. `LocaleSwitcher`, dans le pied de page marketing, et `LocaleGlobe`, le globe de l’en-tête du site entre les liens vers les pages et le lien de connexion, sont des menus `<details>` avec un simple lien par langue vers le chemin courant dans cette langue : ils fonctionnent donc avant l’hydratation ; celui du pied de page s’ouvre vers le haut, celui de l’en-tête vers le bas. `LocaleSelect`, dans les barres latérales de la documentation et de l’espace client et dans le menu mobile, est un champ de sélection qui reprend le style de `ThemeSwitch` et ouvre la même URL. Dans les deux cas, choisir une langue charge un nouveau document, et la chaîne de requête et le fragment ne sont pas conservés. Les pages en polonais et en ukrainien préchargent aussi les sous-ensembles de polices latin étendu et cyrillique ([Polices et identité visuelle](/docs/ui/fonts-and-branding)). Appuyer sur une langue ne déplace pas le focus (`onMouseDown` l’en empêche) : le menu, qui se ferme dès que le focus le quitte, reste ouvert jusqu’à ce que Safari, qui ne donne le focus à rien quand on appuie sur un lien, suive le lien.
 

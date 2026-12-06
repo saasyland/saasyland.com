@@ -51,7 +51,12 @@ export const FeatureLegend = ({ className }: { readonly className?: string }): J
   const t = useTranslations("feature-catalogue.sources")
 
   return (
-    <ul className={cn("flex flex-col gap-2 text-body-sm text-pretty text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-8", className)}>
+    <ul
+      className={cn(
+        "flex w-fit flex-col gap-2 rounded-lg border border-border bg-muted/30 px-4 py-2.5 text-spec text-pretty text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6",
+        className,
+      )}
+    >
       {FEATURE_SOURCES.map((source) => (
         <li className="flex gap-2.5" key={source}>
           <SourceIcon source={source} />

@@ -11,7 +11,7 @@ import { ROUTES } from "~/src/routes"
 
 const FEATURES = FEATURE_CATALOGUE.flatMap(({ features }) => features)
 
-const LANDING_HIGHLIGHTS = 3
+const CARD_HIGHLIGHTS = [4, 8]
 
 const docsFile = (path: string): string => `content${path}.${I18N.DEFAULT_LOCALE}.mdx`
 
@@ -31,9 +31,9 @@ describe("the feature catalogue", () => {
     expect(FEATURES.map(({ id }) => id).toSorted()).toStrictEqual(Object.keys(page.features).toSorted())
   })
 
-  it("puts the same number of features of each group on the landing page", () => {
+  it("fills each landing card with four features, or eight on a wide card", () => {
     for (const { features } of FEATURE_CATALOGUE) {
-      expect(features.filter(({ highlight }) => highlight)).toHaveLength(LANDING_HIGHLIGHTS)
+      expect(CARD_HIGHLIGHTS).toContain(features.filter(({ highlight }) => highlight).length)
     }
   })
 

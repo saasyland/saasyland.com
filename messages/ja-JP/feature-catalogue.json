@@ -4,28 +4,35 @@
     "site": "このサイトで動作し、コードはMITライセンスで無料です"
   },
   "groups": {
+    "payments": {
+      "title": "決済と購入手続き。",
+      "features": {
+        "checkout": "PolarまたはStripeによる決済。",
+        "merchantOfRecord": "Polarが処理する売上税と付加価値税。",
+        "portal": "カスタマーポータル。",
+        "regionalPricing": "地域別価格。",
+        "discounts": "割引コード。",
+        "upgrades": "差額だけで済む上位プランへのアップグレード。",
+        "refunds": "全額返金と一部返金。",
+        "confirmationEmail": "購入確認メール。"
+      }
+    },
+    "licences": {
+      "title": "ライセンスキー。",
+      "features": {
+        "licences": "有効化枠付きのライセンスキー。",
+        "licenceApi": "キーを有効化・確認するAPI。",
+        "licencePage": "セットアップ手順付きのライセンスページ。",
+        "revocation": "返金時のキーの取り消し。"
+      }
+    },
     "accounts": {
       "title": "アカウントとログイン。",
       "features": {
         "password": "確認リンク付きのメール登録。",
         "oauth": "GoogleとGitHubでのログイン。",
         "twoFactor": "二段階認証。",
-        "breachedPasswords": "パスワード再設定と漏えいチェック。",
-        "sessions": "ログイン中のセッション。",
-        "emails": "受信者の言語で届くアカウントメール。",
-        "invitations": "スタッフの招待。"
-      }
-    },
-    "payments": {
-      "title": "決済、ライセンス、課金。",
-      "features": {
-        "checkout": "Polarの決済。",
-        "stripe": "Polarの代わりにStripe。",
-        "licences": "有効化枠付きのライセンスキー。",
-        "licenceApi": "コマンドライン向けライセンスAPI。",
-        "regionalPricing": "地域別価格。",
-        "upgrades": "上位プランへのアップグレード。",
-        "discounts": "割引コード。"
+        "breachedPasswords": "パスワード再設定と漏えいチェック。"
       }
     },
     "admin": {
@@ -34,14 +41,26 @@
         "dashboard": "売上と登録数のダッシュボード。",
         "users": "ユーザー管理。",
         "impersonation": "代理ログイン。",
-        "dataGrid": "全テーブル共通のデータグリッド。",
-        "orders": "注文と顧客。",
         "commandPalette": "コマンドパレット。",
+        "orders": "注文と顧客。",
         "products": "Polarの製品。",
-        "refunds": "Polarでの返金。",
         "roles": "管理者と編集者のロール。",
         "auditLog": "監査ログ。",
+        "invitations": "スタッフの招待。",
         "live": "リアルタイムの管理画面。"
+      }
+    },
+    "editors": {
+      "title": "テーブルとエディター。",
+      "features": {
+        "dataGrid": "全テーブル共通のデータグリッド。",
+        "gridFilters": "テキスト、選択肢、数値、日付の絞り込み。",
+        "gridLayout": "列の非表示、固定、幅の変更、並べ替え。",
+        "csvExport": "条件に一致する全行のCSVエクスポート。",
+        "rowReorder": "ドラッグによる行の並べ替え。",
+        "blogEditor": "プルリクエストで公開するビジュアルブログエディター。",
+        "courseEditor": "コースとレッスンのエディター。",
+        "newsletterEditor": "プレビュー付きのニュースレターエディター。"
       }
     },
     "workspace": {
@@ -49,20 +68,59 @@
       "features": {
         "billing": "お支払いページ。",
         "settings": "アカウント設定。",
+        "sessions": "国も表示されるログイン中のセッション。",
         "deleteAccount": "ユーザー自身によるアカウント削除。",
-        "timeZone": "タイムゾーンの設定。",
-        "licencePage": "ライセンスページ。"
+        "timeZone": "タイムゾーンの設定。"
+      }
+    },
+    "growth": {
+      "title": "アナリティクスとグロース。",
+      "features": {
+        "pageViews": "Cookieなしで数えるページビューと訪問。",
+        "funnel": "登録から決済までのファネル。",
+        "retention": "購入者のリテンションとチャーン。",
+        "affiliates": "アフィリエイトによる紹介。"
       }
     },
     "content": {
-      "title": "ドキュメント、ブログ、コース。",
+      "title": "ドキュメント、ブログ、ニュースレター。",
       "features": {
         "docs": "ドキュメントサイト。",
         "blog": "MDXブログ。",
-        "courses": "動画コース。",
-        "courseEditor": "コースエディター。",
-        "blogEditor": "ブログエディター。",
-        "newsletter": "ニュースレター。"
+        "newsletter": "ダブルオプトインのニュースレター。",
+        "changelog": "全言語の変更履歴。"
+      }
+    },
+    "languages": {
+      "title": "多言語対応。",
+      "features": {
+        "languages": "{languages, number}言語。",
+        "translatedDocs": "全言語のドキュメント。",
+        "emails": "受信者の言語で届くアカウントメール。",
+        "localeSuggestion": "訪問者の言語を提案。",
+        "styleGuides": "スタイルガイドと用語集。"
+      }
+    },
+    "courses": {
+      "title": "動画コース。",
+      "features": {
+        "catalogue": "コースの公開カタログ。",
+        "courses": "無料、アカウント限定、有料のレッスン。",
+        "progress": "レッスンごとに保存される進捗。",
+        "materials": "レッスンの資料。",
+        "videoUploads": "中断後も再開できる、自分のR2へのアップロード。",
+        "streaming": "アダプティブストリーミング（HLS）。",
+        "signedLinks": "期限付きの署名済み動画リンク。",
+        "player": "字幕と画質選択に対応したプレーヤー。"
+      }
+    },
+    "seo": {
+      "title": "SEOとシェア。",
+      "features": {
+        "searchSnippets": "検索タイトルとソーシャルプレビュー。",
+        "structuredData": "検索エンジン向けの構造化データ。",
+        "sitemap": "日付と全言語入りのサイトマップ。",
+        "indexNow": "IndexNowによる即時インデックス登録。"
       }
     },
     "quality": {
@@ -70,23 +128,12 @@
       "features": {
         "coverage": "{coverageThreshold, number}%のカバレッジゲート。",
         "tests": "ユニット・コンポーネント・ブラウザーのテスト。",
-        "agents": "人とエージェントのためのコーディング規約。",
         "ci": "すべてのプルリクエストでCI。",
+        "agents": "人とAIエージェントのためのコーディング規約。",
         "strictCode": "厳格な型、リント、フォーマット。",
         "selfHosting": "Cloudflareか自前のサーバー。",
         "splitApi": "独立したHono API。",
         "prisma": "DrizzleかPrisma。"
-      }
-    },
-    "languages": {
-      "title": "多言語とSEO。",
-      "features": {
-        "languages": "{languages, number}言語。",
-        "translatedDocs": "全言語のドキュメント。",
-        "styleGuides": "スタイルガイドと用語集。",
-        "searchSnippets": "検索タイトルとソーシャルプレビュー。",
-        "sitemap": "日付と全言語入りのサイトマップ。",
-        "indexNow": "IndexNow。"
       }
     },
     "compliance": {
@@ -95,9 +142,10 @@
         "noTrackers": "トラッカーも外部の解析ツールもなし。",
         "securityHeaders": "厳格なセキュリティヘッダー。",
         "accessibility": "アクセシビリティチェック。",
+        "legalPages": "{languages, number}言語の法務ページ。",
+        "rateLimits": "ログイン、メール、決済のレート制限。",
         "withdrawal": "オンラインでの契約撤回。",
         "consent": "即時提供への同意。",
-        "legalPages": "{languages, number}言語の法務ページ。",
         "disclosure": "脆弱性開示ポリシー。"
       }
     }

@@ -27,7 +27,7 @@ const SUMMARY_CLASS =
   "inline-flex min-h-6 cursor-pointer list-none items-center gap-1.5 rounded-sm text-body whitespace-nowrap text-muted-foreground transition-colors duration-300 select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:text-foreground [&::-webkit-details-marker]:hidden"
 
 const GLOBE_CLASS =
-  "flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-muted-foreground transition-colors duration-200 ease-exp select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:text-foreground [&::-webkit-details-marker]:hidden"
+  "flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-body-sm text-muted-foreground transition-colors duration-200 ease-exp select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-open:text-foreground [&::-webkit-details-marker]:hidden"
 
 const MENU_CLASS = "absolute end-0 z-50 min-w-40 rounded-lg border border-border bg-background p-1 shadow-lg"
 
@@ -116,6 +116,8 @@ const LocaleGlobe = (props: ComponentProps<"details">): JSX.Element => {
   return (
     <LocaleMenu {...props} menuClassName="top-full mt-2" summaryClassName={GLOBE_CLASS}>
       <Globe aria-hidden className="size-4" strokeWidth={1.5} />
+      <span aria-hidden>{new Intl.Locale(getCurrentLocale()).language.toUpperCase()}</span>
+      <ChevronDownIcon aria-hidden className="-ms-0.5 size-3 opacity-70 transition-transform duration-300 group-open:rotate-180" />
       <span className="sr-only">{t.rich("trigger", { ...SPOKEN_TRIGGER_TAGS, language: getLocaleName(getCurrentLocale()) })}</span>
     </LocaleMenu>
   )

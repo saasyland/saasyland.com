@@ -12,12 +12,16 @@ import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, type SiteEntry } from "~/src/da
 import { preloadWhenIdle } from "~/src/lib/idle-preload"
 import { followAttributes } from "~/src/lib/seo"
 
+import { Separator } from "~/src/presentation/components/shadcn/separator"
+
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale-switcher"
 import { MobileMenu } from "~/src/presentation/components/custom/mobile-menu"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 
 import { ROUTES } from "~/src/routes"
+
+const DIVIDER_CLASS = "mx-2 h-4 aria-[orientation=vertical]:self-center"
 
 const observeProgress = (element: HTMLDivElement | null): (() => void) | undefined => {
   if (!element || CSS.supports("animation-timeline: scroll(root)")) {
@@ -117,7 +121,9 @@ export const Navigation = (): JSX.Element => {
                 .map((entry) => (
                   <HeaderLink entry={entry} key={entry.label} />
                 ))}
+              <Separator className={DIVIDER_CLASS} orientation="vertical" />
               <LocaleGlobe />
+              <Separator className={DIVIDER_CLASS} orientation="vertical" />
               {header
                 .filter(({ signedIn }) => signedIn !== undefined)
                 .map((entry) => (

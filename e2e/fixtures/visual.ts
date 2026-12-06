@@ -28,7 +28,7 @@ export const openForScreenshots = async (page: Page, { locale, path, viewport }:
   await page.setViewportSize(viewport)
   await page.goto(localizePathname({ locale, pathname: path }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await app.waitForAppReady()
-  await app.waitForHydratedElement(page.getByRole("main"))
+  await app.waitForHydration(page.getByRole("main"))
   await loadEveryImage(page)
 }
 

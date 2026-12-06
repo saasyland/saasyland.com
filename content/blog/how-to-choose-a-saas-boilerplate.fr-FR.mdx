@@ -177,7 +177,7 @@ Deux questions déterminent l’essentiel du coût à long terme d’une authent
 
 Un paiement qui fonctionne dans une démo ne prouve pas grand-chose. Les parcours qui coûtent de l’argent sont ceux qu’une démo ne montre jamais : le renouvellement qui échoue, l’abonnement résilié en fin de période, le remboursement, et le même webhook livré deux fois. La documentation de Stripe est explicite sur ce dernier point : « Les points de terminaison de webhook peuvent parfois recevoir le même événement plusieurs fois », et « Stripe ne garantit pas la livraison des événements dans l’ordre où ils sont générés ». Stripe renvoie les livraisons échouées pendant trois jours au plus en mode production. Un gestionnaire qui n’est pas écrit pour cela finira tôt ou tard par accorder une formule deux fois ou par appliquer un ancien état par-dessus un nouveau.
 
-**Comment vérifier.** Trouvez le gestionnaire de webhooks. Pour chaque événement qu’il traite, demandez-vous ce qui se passe si l’événement arrive deux fois, et ce qui se passe si un événement plus ancien arrive après un plus récent. Cherchez un identifiant d’événement stocké, un upsert sur l’identifiant du fournisseur ou une comparaison de versions. Vérifiez ensuite ce que fait le kit pour les taxes : un processeur de paiement vous laisse la taxe sur les ventes et la TVA, un Merchant of Record s’en charge. Notre [comparaison de Polar, Stripe et Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explique la différence.
+**Comment vérifier.** Trouvez le gestionnaire de webhooks. Pour chaque événement qu’il traite, demandez-vous ce qui se passe si l’événement arrive deux fois, et ce qui se passe si un événement plus ancien arrive après un plus récent. Cherchez un identifiant d’événement stocké, un upsert sur l’identifiant du fournisseur ou une comparaison de versions. Vérifiez ensuite ce que fait le kit pour les taxes : un processeur de paiement vous laisse la taxe sur les ventes et la TVA, un Merchant of Record s’en charge. Notre [comparaison de Polar, Stripe et Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) explique la différence.
 
 **Ce que nous faisons.** saasyland.com copie les commandes de Polar dans sa base de données avec une seule instruction, qui insère sous l’identifiant de Polar et ne met à jour que si la version reçue n’est pas plus ancienne que celle qui est stockée :
 
@@ -304,7 +304,7 @@ Si les lacunes correspondent aux éléments dont vous avez besoin ce mois-ci, un
 
 <Cards>
 
-<Card title="Les meilleurs kits SaaS TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Meilleurs kits et boilerplates TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Six kits comparés sur le prix, la licence, les mises à jour, la stack et ce que chacun inclut.
 </Card>
 

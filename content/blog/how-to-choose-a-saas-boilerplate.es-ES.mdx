@@ -176,7 +176,7 @@ Dos preguntas deciden la mayor parte del coste a largo plazo de una autenticaci�
 
 Un pago que funciona en una demo demuestra muy poco. Los caminos que cuestan dinero son los que una demo nunca enseña: la renovación que falla, la suscripción cancelada al final del periodo, el reembolso y el mismo webhook entregado dos veces. La documentación de Stripe es explícita sobre esto último: «Los endpoints de webhook pueden recibir ocasionalmente el mismo evento más de una vez», y «Stripe no garantiza la entrega de los eventos en el orden en que se generan». Reintenta las entregas fallidas durante un máximo de tres días en el modo real. Un handler que no esté escrito para eso acabará, tarde o temprano, concediendo un plan dos veces o aplicando un estado antiguo sobre uno nuevo.
 
-**Cómo comprobarlo.** Busca el handler de los webhooks. Por cada evento que gestiona, pregúntate qué pasa si el evento llega dos veces, y qué pasa si un evento antiguo llega después de uno más reciente. Busca un ID de evento guardado, un upsert por el ID del proveedor o una comparación de versiones. Después comprueba qué hace el kit con los impuestos: un procesador de pagos te deja a ti el impuesto sobre las ventas y el IVA, y un Merchant of Record se encarga de ellos. Nuestra [comparación de Polar, Stripe y Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explica la diferencia.
+**Cómo comprobarlo.** Busca el handler de los webhooks. Por cada evento que gestiona, pregúntate qué pasa si el evento llega dos veces, y qué pasa si un evento antiguo llega después de uno más reciente. Busca un ID de evento guardado, un upsert por el ID del proveedor o una comparación de versiones. Después comprueba qué hace el kit con los impuestos: un procesador de pagos te deja a ti el impuesto sobre las ventas y el IVA, y un Merchant of Record se encarga de ellos. Nuestra [comparación de Polar, Stripe y Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) explica la diferencia.
 
 **Qué hacemos nosotros.** saasyland.com copia los pedidos de Polar en su base de datos con una sola sentencia que inserta cada pedido con el ID de Polar y, si la fila ya existe, solo la actualiza cuando la versión guardada no es más reciente que la entrante:
 
@@ -303,7 +303,7 @@ Si las carencias son justo las partes que necesitas este mes, debería ganar un 
 
 <Cards>
 
-<Card title="Mejores kits SaaS para TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Mejores kits y boilerplates para TanStack Start en 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Seis kits comparados en precio, licencia, actualizaciones, stack y lo que incluye cada uno.
 </Card>
 

@@ -168,7 +168,7 @@ Two questions decide most of an auth setup’s long-term cost. **Where do the us
 
 A checkout that works in a demo proves very little. The paths that cost money are the ones a demo never shows: the renewal that fails, the subscription cancelled at the end of the period, the refund, and the same webhook delivered twice. Stripe’s documentation is explicit about the last one: "Webhook endpoints might occasionally receive the same event more than once", and "Stripe doesn’t guarantee the delivery of events in the order that they’re generated". It retries failed deliveries for up to three days in live mode. A handler that is not written for that will, sooner or later, grant a plan twice or apply an old state over a new one.
 
-**How to check.** Find the webhook handler. For each event it handles, ask what happens if the event arrives twice, and what happens if an older event arrives after a newer one. Look for a stored event ID, an upsert keyed on the provider’s ID, or a version comparison. Then check what the kit does about tax: a payment processor leaves sales tax and VAT to you, a merchant of record handles them. Our [comparison of Polar, Stripe and Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explains the difference.
+**How to check.** Find the webhook handler. For each event it handles, ask what happens if the event arrives twice, and what happens if an older event arrives after a newer one. Look for a stored event ID, an upsert keyed on the provider’s ID, or a version comparison. Then check what the kit does about tax: a payment processor leaves sales tax and VAT to you, a merchant of record handles them. Our [comparison of Polar, Stripe and Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) explains the difference.
 
 **What we do.** saasyland.com copies Polar’s orders into its database with one statement that inserts each order under Polar’s ID and, when the row already exists, updates it only if the stored version is not newer than the incoming one:
 
@@ -295,7 +295,7 @@ If the gaps are the parts you need this month, a kit that ships them should win,
 
 <Cards>
 
-<Card title="Best TanStack Start SaaS Starter Kits in 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Best TanStack Start Starter Kits and Boilerplates 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Six kits compared on price, licence, updates, stack and what each includes.
 </Card>
 

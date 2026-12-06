@@ -1,8 +1,8 @@
 <div align="center">
 
-# SaaSy Land
+# SaaSy Land: open-source TanStack Start SaaS starter kit
 
-**The open-source TanStack Start SaaS starter kit behind [saasyland.com](https://saasyland.com).**
+**The code behind [saasyland.com](https://saasyland.com), free under the MIT licence.**
 
 Sign-in, Polar checkout and licence keys, an admin console, a customer workspace, docs, a blog and video courses, in 9 languages on Cloudflare Workers, with 100% test coverage.
 

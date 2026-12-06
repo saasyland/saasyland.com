@@ -172,7 +172,7 @@ Duas perguntas decidem a maior parte do custo de longo prazo de uma configuraç�
 
 Um checkout que funciona em uma demonstração prova muito pouco. Os caminhos que custam dinheiro são os que uma demonstração nunca mostra: a renovação que falha, a assinatura cancelada no fim do período, o reembolso e o mesmo webhook entregue duas vezes. A documentação da Stripe é explícita sobre o último: “os endpoints de webhook podem ocasionalmente receber o mesmo evento mais de uma vez”, e “a Stripe não garante a entrega dos eventos na ordem em que são gerados”. Ela tenta reenviar as entregas que falham por até três dias no modo live. Um handler que não foi escrito para isso vai, mais cedo ou mais tarde, conceder um plano duas vezes ou aplicar um estado antigo por cima de um novo.
 
-**Como conferir.** Encontre o handler de webhooks. Para cada evento que ele trata, pergunte o que acontece se o evento chegar duas vezes, e o que acontece se um evento mais antigo chegar depois de um mais novo. Procure um ID de evento armazenado, um upsert pela chave do ID do provedor ou uma comparação de versões. Depois, confira o que o kit faz com os impostos: um processador de pagamentos deixa os impostos sobre vendas e o IVA por sua conta, e um Merchant of Record cuida deles. A nossa [comparação entre Polar, Stripe e Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) explica a diferença.
+**Como conferir.** Encontre o handler de webhooks. Para cada evento que ele trata, pergunte o que acontece se o evento chegar duas vezes, e o que acontece se um evento mais antigo chegar depois de um mais novo. Procure um ID de evento armazenado, um upsert pela chave do ID do provedor ou uma comparação de versões. Depois, confira o que o kit faz com os impostos: um processador de pagamentos deixa os impostos sobre vendas e o IVA por sua conta, e um Merchant of Record cuida deles. A nossa [comparação entre Polar, Stripe e Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) explica a diferença.
 
 **O que nós fazemos.** O saasyland.com copia os pedidos da Polar para o banco de dados com uma única instrução, que insere sob o ID da Polar e só atualiza quando a versão recebida não é mais antiga que a armazenada:
 
@@ -298,7 +298,7 @@ Se as lacunas são justamente as partes de que você precisa este mês, um kit q
 
 <Cards>
 
-<Card title="Melhores kits SaaS para TanStack Start em 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Melhores kits e boilerplates para TanStack Start em 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Seis kits comparados em preço, licença, atualizações, stack e o que cada um inclui.
 </Card>
 

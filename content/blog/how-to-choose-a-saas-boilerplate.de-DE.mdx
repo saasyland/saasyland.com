@@ -174,7 +174,7 @@ Zwei Fragen entscheiden den Großteil der langfristigen Kosten eines Auth-Setups
 
 Ein Checkout, der in einer Demo funktioniert, beweist sehr wenig. Die Wege, die Geld kosten, sind genau die, die eine Demo nie zeigt: die Verlängerung, die fehlschlägt, das Abonnement, das zum Ende des Zeitraums gekündigt wird, die Rückerstattung und derselbe Webhook, der zweimal zugestellt wird. Die Dokumentation von Stripe sagt zum letzten Punkt ausdrücklich, dass Webhook-Endpunkte gelegentlich dasselbe Ereignis mehr als einmal erhalten können („Webhook endpoints might occasionally receive the same event more than once“) und dass Stripe nicht garantiert, Ereignisse in der Reihenfolge zuzustellen, in der sie entstehen („Stripe doesn’t guarantee the delivery of events in the order that they’re generated“). Fehlgeschlagene Zustellungen wiederholt Stripe im Live-Modus bis zu drei Tage lang. Ein Handler, der nicht dafür geschrieben ist, wird früher oder später einen Tarif zweimal vergeben oder einen alten Zustand über einen neuen schreiben.
 
-**So prüfst du es.** Finde den Webhook-Handler. Frag dich für jedes Ereignis, das er verarbeitet, was passiert, wenn es zweimal ankommt, und was passiert, wenn ein älteres Ereignis nach einem neueren ankommt. Such nach einer gespeicherten Ereignis-ID, einem Upsert über die ID des Anbieters oder einem Versionsvergleich. Prüfe dann, was das Kit mit Steuern macht: Ein Zahlungsabwickler überlässt dir Umsatzsteuer und Mehrwertsteuer, ein Merchant of Record übernimmt sie. Unser [Vergleich von Polar, Stripe und Lemon Squeezy](/blog/polar-vs-stripe-vs-lemon-squeezy) erklärt den Unterschied.
+**So prüfst du es.** Finde den Webhook-Handler. Frag dich für jedes Ereignis, das er verarbeitet, was passiert, wenn es zweimal ankommt, und was passiert, wenn ein älteres Ereignis nach einem neueren ankommt. Such nach einer gespeicherten Ereignis-ID, einem Upsert über die ID des Anbieters oder einem Versionsvergleich. Prüfe dann, was das Kit mit Steuern macht: Ein Zahlungsabwickler überlässt dir Umsatzsteuer und Mehrwertsteuer, ein Merchant of Record übernimmt sie. Unser [Vergleich von Polar, Stripe und Creem](/blog/polar-vs-stripe-vs-lemon-squeezy) erklärt den Unterschied.
 
 **Wie wir es halten.** saasyland.com kopiert die Bestellungen von Polar mit einer einzigen Anweisung in seine Datenbank, die unter der ID von Polar einfügt und nur aktualisiert, wenn die eingehende Version nicht älter ist als die gespeicherte:
 
@@ -301,7 +301,7 @@ Wenn die Lücken genau die Teile sind, die du diesen Monat brauchst, sollte ein 
 
 <Cards>
 
-<Card title="Beste SaaS-Starterkits für TanStack Start 2026" href="/blog/best-tanstack-start-saas-starter-kits">
+<Card title="Beste Starterkits und Boilerplates für TanStack Start 2026" href="/blog/best-tanstack-start-saas-starter-kits">
   Sechs Kits im Vergleich nach Preis, Lizenz, Updates, Stack und Umfang.
 </Card>
 

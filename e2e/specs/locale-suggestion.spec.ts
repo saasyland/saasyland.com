@@ -1,49 +1,124 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import germanSuggestion from "../../messages/de-DE/locale-suggestion.json" with { type: "json" }
+import navigation from "../../messages/en-US/components.custom.navigation.json" with { type: "json" }
 import type { SupportedLocale } from "../../src/integrations/use-intl/i18n.config"
-import { LOCALE_SUGGESTION_STORAGE } from "../../src/lib/locale-suggestion"
+import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "../../src/lib/locale-suggestion"
+import { ROUTES } from "../../src/routes"
+import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/test"
 
 const GERMAN: SupportedLocale = "de-DE"
 const PATH = "/docs/getting-started/installation"
 const IDLE_WAIT_MS = 2000
+const DESKTOP_BANNER_HEIGHT = 32
+const PHONE_BANNER_HEIGHT = 30
+const PHONE = { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } }
+const DESKTOP_VIEWPORT = { height: 900, width: 1440 }
+const LOAD_RECORD = "__localeSuggestionLoad"
+
+interface MovedElement {
+  readonly down: number
+  readonly element: string
+}
+
+interface LoadRecord {
+  readonly moved: MovedElement[]
+  suggestedBeforeHeader?: string | null
+}
 
 test.use({ locale: GERMAN, localeSuggestionEnabled: true })
 
-const suggestion = (page: Page) => page.getByRole("complementary", { name: germanSuggestion.label })
+const suggestion = (page: Page): Locator => page.getByRole("complementary", { name: germanSuggestion.label })
+
+const header = (page: Page): Locator => page.getByRole("banner")
 
 const storedChoice = async (page: Page): Promise<string | null> =>
   page.evaluate((key) => localStorage.getItem(key), LOCALE_SUGGESTION_STORAGE.KEY)
 
+const suggested = async (page: Page): Promise<string | null> =>
+  page.evaluate((attribute) => document.documentElement.getAttribute(attribute), LOCALE_SUGGESTION_ATTRIBUTE)
+
 const waitPastIdle = async (page: Page): Promise<void> => {
   await page.evaluate(async (delay) => new Promise((resolve) => setTimeout(resolve, delay)), IDLE_WAIT_MS)
+}
+
+const top = async (locator: Locator): Promise<number> => (await locator.boundingBox())?.y ?? Number.NaN
+
+const recordLoad = ({ attribute, key }: { attribute: string; key: string }): void => {
+  const record: LoadRecord = { moved: [] }
+  Reflect.set(globalThis, key, record)
+  const describe = (node: unknown): string => {
+    const element = node instanceof Text ? node.parentElement : node
+
+    return element instanceof Element ? element.outerHTML.slice(0, 160) : String(element)
+  }
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      const sources: unknown[] = Reflect.get(entry, "sources") ?? []
+      for (const source of sources) {
+        const previous: DOMRectReadOnly = Reflect.get(Object(source), "previousRect")
+        const current: DOMRectReadOnly = Reflect.get(Object(source), "currentRect")
+        record.moved.push({ down: current.y - previous.y, element: describe(Reflect.get(Object(source), "node")) })
+      }
+    }
+  }).observe({ buffered: true, type: "layout-shift" })
+  const watcher = new MutationObserver(() => {
+    if (document.querySelector("header") !== null) {
+      watcher.disconnect()
+      record.suggestedBeforeHeader = document.documentElement.getAttribute(attribute)
+    }
+  })
+  watcher.observe(document, { childList: true, subtree: true })
+}
+
+for (const path of [ROUTES.HOME, PATH]) {
+  test(`${path} shows the offer above the header from the first paint and pushes nothing down while it loads`, async ({ appPage, browserName, page }) => {
+    test.skip(browserName !== "chromium", "Layout shift entries are a Chromium API")
+    await page.setViewportSize(DESKTOP_VIEWPORT)
+    await page.addInitScript(recordLoad, { attribute: LOCALE_SUGGESTION_ATTRIBUTE, key: LOAD_RECORD })
+
+    await page.goto(path)
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(header(page))
+    await waitPastIdle(page)
+
+    const record = await page.evaluate((key): LoadRecord => Reflect.get(globalThis, key), LOAD_RECORD)
+    expect(record.suggestedBeforeHeader).toBe(GERMAN)
+    await expect(suggestion(page)).toBeVisible()
+    expect(await top(suggestion(page))).toBe(0)
+    expect(await top(header(page))).toBe(DESKTOP_BANNER_HEIGHT)
+    expect(record.moved.filter(({ down }) => down !== 0)).toEqual([])
+  })
 }
 
 test("a browser that prefers German is offered the English page in German, and the offer opens the German page", async ({ appPage, page }) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
 
-  const card = suggestion(page)
-  await expect(card).toBeVisible()
-  await expect(card).toHaveAttribute("lang", GERMAN)
-  await expect(card).toContainText(germanSuggestion.message)
+  const offer = suggestion(page)
+  await expect(offer).toBeVisible()
+  await expect(offer).toHaveAttribute("lang", GERMAN)
+  await expect(offer).toContainText(germanSuggestion.message)
+  await expect(page.locator("aside[lang]:visible")).toHaveCount(1)
 
-  await card.getByRole("link", { name: germanSuggestion.switch }).click()
+  await offer.getByRole("link", { name: germanSuggestion.switch }).click()
 
   await expect(page).toHaveURL(`/${GERMAN}${PATH}`)
   await expect(page.locator("html")).toHaveAttribute("lang", GERMAN)
   expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
-  await waitPastIdle(page)
+  expect(await suggested(page)).toBeNull()
   await expect(suggestion(page)).toHaveCount(0)
 })
 
 test("a dismissed offer stays away after a reload", async ({ appPage, page }) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(header(page))
 
   await suggestion(page).getByRole("button", { name: germanSuggestion.close }).click()
   await expect(suggestion(page)).toHaveCount(0)
+  expect(await top(header(page))).toBe(0)
   expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
 
   await page.reload()
@@ -51,17 +126,19 @@ test("a dismissed offer stays away after a reload", async ({ appPage, page }) =>
   await appPage.waitForHydration(page.getByRole("main"))
   await waitPastIdle(page)
   await expect(suggestion(page)).toHaveCount(0)
+  expect(await suggested(page)).toBeNull()
 })
 
 test("Escape closes the offer from the keyboard", async ({ appPage, page }) => {
   await page.goto(PATH)
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(header(page))
 
-  const card = suggestion(page)
-  await card.getByRole("link", { name: germanSuggestion.switch }).focus()
+  const offer = suggestion(page)
+  await offer.getByRole("link", { name: germanSuggestion.switch }).focus()
   await page.keyboard.press("Escape")
 
-  await expect(card).toHaveCount(0)
+  await expect(offer).toHaveCount(0)
   expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
 })
 
@@ -72,5 +149,57 @@ test("a browser that prefers the page's language is offered nothing", async ({ a
   await waitPastIdle(page)
 
   await expect(suggestion(page)).toHaveCount(0)
+  expect(await suggested(page)).toBeNull()
+  expect(await top(header(page))).toBe(0)
   expect(await storedChoice(page)).toBeNull()
 })
+
+test("on a desktop the offer's close button ends where the header's last control ends", async ({ appPage, page }) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT)
+  await page.goto(ROUTES.HOME)
+  await appPage.waitForAppReady()
+
+  const close = await suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg").boundingBox()
+  const startBuilding = await header(page).getByRole("link", { name: navigation.getStarted }).boundingBox()
+
+  expect((close?.x ?? 0) + (close?.width ?? 0)).toBeCloseTo((startBuilding?.x ?? 0) + (startBuilding?.width ?? 0), 0)
+  await expect(suggestion(page).getByText(germanSuggestion.message)).toBeVisible()
+})
+
+test.describe("on a phone", () => {
+  test.use(PHONE)
+
+  test("the offer is a single link above the header, with its close button over the menu button, and a tap closes it", async ({
+    appPage,
+    page,
+  }) => {
+    await page.goto(ROUTES.HOME)
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(header(page))
+
+    const close = await suggestion(page).getByRole("button", { name: germanSuggestion.close }).locator("svg").boundingBox()
+    const menu = await header(page).getByRole("button", { name: navigation.openMenu }).locator("svg").boundingBox()
+
+    expect((close?.x ?? 0) + (close?.width ?? 0) / 2).toBeCloseTo((menu?.x ?? 0) + (menu?.width ?? 0) / 2, 0)
+    expect(await top(suggestion(page))).toBe(0)
+    expect(await top(header(page))).toBe(PHONE_BANNER_HEIGHT)
+    await expect(suggestion(page).getByRole("link", { name: germanSuggestion.switch })).toBeVisible()
+    await expect(suggestion(page).getByText(germanSuggestion.message)).toBeHidden()
+
+    await suggestion(page).getByRole("button", { name: germanSuggestion.close }).tap()
+    await expect(suggestion(page)).toHaveCount(0)
+    expect(await top(header(page))).toBe(0)
+    expect(await storedChoice(page)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  })
+})
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test(`the offer meets WCAG 2.2 AA in the ${colorScheme} theme`, async ({ appPage, page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto(PATH)
+    await appPage.waitForAppReady()
+
+    await expect(suggestion(page)).toBeVisible()
+    expect(await accessibilityViolations(page)).toEqual([])
+  })
+}

@@ -241,9 +241,10 @@ describe("public route content", () => {
     expect(screen.getByRole("main")).toHaveClass("pt-header")
   })
 
-  it("lets the landing page draw its hero under the site header", async () => {
+  it("lets the landing page draw its hero under the site header, below the language suggestion bar when one shows", async () => {
     await renderRoute("/")
     expect(screen.getByRole("main")).not.toHaveClass("pt-header")
+    expect(screen.getByRole("main")).toHaveClass("pt-locale-banner")
   })
 
   it("renders the landing page with cached stars, installation controls and public navigation", async () => {

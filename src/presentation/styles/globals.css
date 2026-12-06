@@ -238,7 +238,9 @@
   --container-site: 84rem;
   --container-docs-sidebar: 15rem;
   --container-docs-toc: 13rem;
-  --spacing-header: 4rem;
+  --spacing-header-bar: 4rem;
+  --spacing-locale-banner: 0rem;
+  --spacing-header: calc(var(--spacing-locale-banner) + var(--spacing-header-bar));
 }
 
 @layer base {
@@ -330,6 +332,14 @@
 
   section[id] {
     scroll-margin-top: 2rem;
+  }
+
+  html[data-locale-suggestion] {
+    --spacing-locale-banner: 1.875rem;
+
+    @variant md {
+      --spacing-locale-banner: 2rem;
+    }
   }
 
   html {

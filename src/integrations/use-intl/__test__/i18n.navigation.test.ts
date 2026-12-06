@@ -7,7 +7,6 @@ import {
   extractLocaleFromCallbackURL,
   localizeHref,
   localizePathname,
-  preferredLocale,
 } from "~/src/integrations/use-intl/i18n.paths"
 describe("router locale rewrites", () => {
   it("canonicalizes the short aliases used by existing links", () => {
@@ -52,19 +51,4 @@ it.each([
   { locale: undefined, url: "https://example.com/pl-PL/api/auth/verify-email?token=t" },
 ])("reads $locale from the page an auth link returns to: $url", ({ locale, url }) => {
   expect(extractLocaleFromCallbackURL(url)).toBe(locale)
-})
-
-describe("the browser's preferred locale", () => {
-  it.each<{ expected: SupportedLocale | undefined; tags: readonly string[] }>([
-    { expected: "pl-PL", tags: ["pl-PL", "en-US"] },
-    { expected: "de-DE", tags: ["de-AT", "en"] },
-    { expected: "pt-BR", tags: ["pt-PT"] },
-    { expected: "uk-UA", tags: ["uk"] },
-    { expected: "ja-JP", tags: ["JA-jp"] },
-    { expected: I18N.DEFAULT_LOCALE, tags: ["zh-CN", "en-GB", "pl-PL"] },
-    { expected: undefined, tags: ["zh-CN", "ko"] },
-    { expected: undefined, tags: [] },
-  ])("maps $tags to $expected", ({ expected, tags }) => {
-    expect(preferredLocale(tags)).toBe(expected)
-  })
 })

@@ -9,7 +9,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { FEATURE_CATALOGUE, FEATURE_SOURCE } from "~/src/data/feature-catalogue"
+import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
@@ -20,6 +20,9 @@ import section from "~/messages/en-US/pages.landing.features.json"
 import { ROUTES } from "~/src/routes"
 
 const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
+
+const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
+  sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
 
 const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap(({ features, id: group }) =>
   features.filter(({ highlight }) => highlight).map(({ id, sources }) => ({ group, id, sources })),
@@ -42,7 +45,7 @@ afterEach(() => {
 })
 
 describe("the landing page's features section", () => {
-  it("shows each group with its highlighted features, each labelled with where it lives, and links the full catalogue", () => {
+  it("shows each group with its highlighted features, marks each with where you get it, explains the marks and links the full catalogue", () => {
     const { container } = renderWithRouter(
       <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
         <MotionProvider>
@@ -57,14 +60,18 @@ describe("the landing page's features section", () => {
       FEATURE_CATALOGUE.map(({ id }) => t(`feature-catalogue.groups.${id}.title`)),
     )
 
-    for (const { group, id, sources } of HIGHLIGHTS) {
-      const feature = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS)))
-      const labels = [...(feature.nextElementSibling?.querySelectorAll("li") ?? [])].map(({ textContent }) => textContent)
-
-      expect(labels).toStrictEqual(sources.map((source) => t(`feature-catalogue.sources.${source}`)))
+    for (const source of FEATURE_SOURCES) {
+      expect(screen.getAllByText(t(`feature-catalogue.sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
     }
 
-    expect(screen.getAllByText(t(`feature-catalogue.sources.${FEATURE_SOURCE.CLI}`)).length).toBeGreaterThan(0)
+    for (const { group, id, sources } of HIGHLIGHTS) {
+      const item = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS))).closest("li")
+      expect(item).toHaveTextContent(t(`feature-catalogue.sources.${markOf(sources)}`))
+      for (const other of FEATURE_SOURCES.filter((source) => source !== markOf(sources))) {
+        expect(item).not.toHaveTextContent(t(`feature-catalogue.sources.${other}`))
+      }
+    }
+
     expect(screen.getByRole("link", { name: section.all })).toHaveAttribute("href", ROUTES.FEATURES)
   })
 })

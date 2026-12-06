@@ -1,0 +1,63 @@
+import type { JSX, ReactNode } from "react"
+
+import { Check, CodeXml, type LucideIcon } from "lucide-react"
+import { useTranslations } from "use-intl/react"
+
+import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
+
+import { cn } from "~/src/lib/cn"
+
+const SOURCE_ICONS: Record<FeatureSource, LucideIcon> = {
+  [FEATURE_SOURCE.CLI]: Check,
+  [FEATURE_SOURCE.SITE]: CodeXml,
+}
+
+const SourceIcon = ({ source }: { readonly source: FeatureSource }): JSX.Element => {
+  const Icon = SOURCE_ICONS[source]
+
+  return (
+    <span aria-hidden className="flex h-lh shrink-0 items-center">
+      <Icon
+        className={cn("size-3.5", { "text-muted-foreground": source === FEATURE_SOURCE.SITE, "text-ring": source === FEATURE_SOURCE.CLI })}
+        strokeWidth={2.5}
+      />
+    </span>
+  )
+}
+
+interface FeatureCheckProps {
+  readonly children: ReactNode
+  readonly className?: string
+  readonly sources: readonly FeatureSource[]
+}
+
+export const FeatureCheck = ({ children, className, sources }: FeatureCheckProps): JSX.Element => {
+  const t = useTranslations("feature-catalogue.sources")
+
+  const source = sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
+
+  return (
+    <li className={cn("flex gap-3", className)}>
+      <SourceIcon source={source} />
+      <div className="min-w-0">
+        {children}
+        <span className="sr-only">{t(source)}</span>
+      </div>
+    </li>
+  )
+}
+
+export const FeatureLegend = ({ className }: { readonly className?: string }): JSX.Element => {
+  const t = useTranslations("feature-catalogue.sources")
+
+  return (
+    <ul className={cn("flex flex-col gap-2 text-body-sm text-pretty text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-8", className)}>
+      {FEATURE_SOURCES.map((source) => (
+        <li className="flex gap-2.5" key={source}>
+          <SourceIcon source={source} />
+          {t(source)}
+        </li>
+      ))}
+    </ul>
+  )
+}

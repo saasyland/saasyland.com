@@ -1,7 +1,7 @@
 {
   "sources": {
-    "site": "Este site",
-    "cli": "Gerado pela CLI"
+    "cli": "A CLI escreve no seu projeto",
+    "site": "Roda neste site, e o código é gratuito sob a licença MIT"
   },
   "groups": {
     "accounts": {
@@ -70,7 +70,7 @@
       "features": {
         "coverage": "Gate de cobertura de {coverageThreshold, number}%.",
         "tests": "Testes unitários, de componentes e no navegador.",
-        "agents": "AGENTS.md e convenções.",
+        "agents": "Convenções de código para pessoas e agentes.",
         "ci": "CI em cada pull request.",
         "strictCode": "Tipos, lint e formatação estritos.",
         "selfHosting": "Cloudflare ou seu próprio servidor.",

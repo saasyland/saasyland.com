@@ -4,11 +4,7 @@
     "description": "Ogni funzionalità di SaaSy Land: accesso, fatturazione con Polar, console di amministrazione, documentazione, test, {languages, number} lingue e cosa genera la CLI."
   },
   "title": "Ogni funzionalità, e dove si trova.",
-  "lead": "SaaSy Land è fatto di due parti: il codice di questo sito, gratuito sotto licenza MIT, e una CLI che scrive un progetto SaaS nello stack che scegli. Tutto ciò che segue funziona oggi, e le etichette di ogni funzionalità indicano in quale delle due si trova.",
-  "legend": {
-    "site": "Nel codice di saasyland.com, gratuito sotto licenza MIT.",
-    "cli": "Nei progetti che la CLI scrive oggi, in base alle tue risposte."
-  },
+  "lead": "SaaSy Land è fatto di due parti: una CLI che scrive un progetto SaaS nello stack che scegli e questo sito, il cui codice è gratuito sotto licenza MIT. Tutto ciò che segue funziona già oggi.",
   "features": {
     "password": "Chi si registra accede subito, e un link inviato via email conferma l’indirizzo.",
     "oauth": "Accedi con uno dei due provider, poi collegalo o scollegalo nelle impostazioni dell’account.",
@@ -70,7 +66,7 @@
   },
   "cta": {
     "title": "Parti dai pezzi che funzionano già.",
-    "body": "Con una licenza ricevi la CLI, che scrive le funzionalità contrassegnate «{cli}» in un progetto nel tuo stack. La roadmap elenca cosa genererà dopo.",
+    "body": "Con una licenza ricevi la CLI, che scrive ogni funzionalità contrassegnata con ✓ in un progetto nel tuo stack. La roadmap elenca cosa genererà dopo.",
     "pricing": "Vedi i prezzi",
     "roadmap": "Leggi la roadmap"
   }

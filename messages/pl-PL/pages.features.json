@@ -4,11 +4,7 @@
     "description": "Wszystkie funkcje SaaSy Land, od logowania, płatności przez Polar i panelu administracyjnego po dokumentację, testy i {languages, number} języków, oraz to, co generuje CLI."
   },
   "title": "Wszystkie funkcje i to, gdzie je znajdziesz.",
-  "lead": "SaaSy Land to dwie rzeczy: kod tej strony, bezpłatny na licencji MIT, oraz CLI, które generuje aplikację SaaS w wybranym przez Ciebie stacku. Każda funkcja poniżej działa już dziś, a jej plakietki mówią, która z tych dwóch rzeczy ją zawiera.",
-  "legend": {
-    "site": "W kodzie saasyland.com, bezpłatnym na licencji MIT.",
-    "cli": "W projektach, które CLI generuje już dziś, zależnie od Twoich odpowiedzi."
-  },
+  "lead": "SaaSy Land to dwie rzeczy: CLI, które generuje projekt SaaS w wybranym przez Ciebie stacku, oraz ta strona, której kod jest bezpłatny na licencji MIT. Każda funkcja poniżej działa już dziś.",
   "features": {
     "password": "Po rejestracji użytkownik jest od razu zalogowany, a link wysłany e-mailem potwierdza adres.",
     "oauth": "Zaloguj się przez jednego z dostawców, a potem połącz go z kontem lub odłącz w ustawieniach konta.",
@@ -70,7 +66,7 @@
   },
   "cta": {
     "title": "Zacznij od części, które już działają.",
-    "body": "Licencja daje Ci CLI, które generuje funkcje oznaczone jako „{cli}” w projekcie w Twoim stacku. Plan rozwoju pokazuje, co wygeneruje w następnej kolejności.",
+    "body": "Licencja daje Ci CLI, które dodaje każdą funkcję oznaczoną symbolem ✓ do projektu w Twoim stacku. Plan rozwoju pokazuje, co wygeneruje w następnej kolejności.",
     "pricing": "Zobacz cennik",
     "roadmap": "Przeczytaj plan rozwoju"
   }

@@ -4,11 +4,7 @@
     "description": "Every SaaSy Land feature, from sign-in, Polar billing and the admin console to docs, tests and {languages, number} languages, and what the CLI generates."
   },
   "title": "Every feature, and where it lives.",
-  "lead": "SaaSy Land is two things: the code of this site, free under the MIT licence, and a CLI that writes a SaaS project in the stack you choose. Every feature below runs today, and its labels say which of the two has it.",
-  "legend": {
-    "site": "In the code of saasyland.com, free under the MIT licence.",
-    "cli": "In the projects the CLI writes today, depending on your answers."
-  },
+  "lead": "SaaSy Land is two things: a CLI that writes a SaaS project in the stack you choose, and this site, whose code is free under the MIT licence. Every feature below works today.",
   "features": {
     "password": "New accounts are signed in at once, and a link sent by email confirms the address.",
     "oauth": "Sign in with either provider, then link or unlink it in the account settings.",
@@ -70,7 +66,7 @@
   },
   "cta": {
     "title": "Start from the parts that already work.",
-    "body": "A licence gives you the CLI, which writes the features labelled “{cli}” into a project in your stack. The roadmap lists what it generates next.",
+    "body": "A licence gives you the CLI, which writes every feature marked ✓ into a project in your stack. The roadmap lists what it generates next.",
     "pricing": "See pricing",
     "roadmap": "Read the roadmap"
   }

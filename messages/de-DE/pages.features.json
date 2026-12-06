@@ -4,11 +4,7 @@
     "description": "Alle Funktionen von SaaSy Land, von Anmeldung, Polar-Abrechnung und Adminbereich bis zu Dokumentation, Tests und {languages, number} Sprachen, und was die CLI generiert."
   },
   "title": "Alle Funktionen und wo sie stecken.",
-  "lead": "SaaSy Land ist zweierlei: der Code dieser Website, kostenlos unter der MIT-Lizenz, und eine CLI, die ein SaaS-Projekt im Stack deiner Wahl schreibt. Jede Funktion unten läuft schon heute, und ihre Badges zeigen, welches von beiden sie enthält.",
-  "legend": {
-    "site": "Im Code von saasyland.com, kostenlos unter der MIT-Lizenz.",
-    "cli": "In den Projekten, die die CLI heute schreibt, je nach deinen Antworten."
-  },
+  "lead": "SaaSy Land ist zweierlei: eine CLI, die ein SaaS-Projekt im Stack deiner Wahl schreibt, und diese Website, deren Code kostenlos unter der MIT-Lizenz steht. Jede Funktion unten funktioniert schon heute.",
   "features": {
     "password": "Wer ein Konto anlegt, ist sofort angemeldet; ein Link per E-Mail bestätigt die Adresse.",
     "oauth": "Melde dich mit einem der beiden Anbieter an und verknüpfe oder trenne ihn danach in den Kontoeinstellungen.",
@@ -70,7 +66,7 @@
   },
   "cta": {
     "title": "Fang mit den Teilen an, die schon funktionieren.",
-    "body": "Eine Lizenz gibt dir die CLI, die die als „{cli}“ markierten Funktionen in ein Projekt in deinem Stack schreibt. Die Roadmap zeigt, was sie als Nächstes generiert.",
+    "body": "Eine Lizenz gibt dir die CLI, die jede mit ✓ markierte Funktion in ein Projekt in deinem Stack schreibt. Die Roadmap zeigt, was sie als Nächstes generiert.",
     "pricing": "Preise ansehen",
     "roadmap": "Roadmap lesen"
   }

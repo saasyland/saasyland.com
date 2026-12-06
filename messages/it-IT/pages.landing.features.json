@@ -1,9 +1,9 @@
 {
   "title": "Cosa c’è dentro.",
-  "lead": "Ogni riga qui sotto funziona oggi, e le etichette dicono dove: nel codice di questo sito, gratuito sotto licenza MIT, o nei progetti che la CLI scrive per chi ha una licenza.",
+  "lead": "Tutto ciò che segue funziona già oggi: nel progetto che la CLI scrive per te o su questo sito, il cui codice è gratuito sotto licenza MIT.",
   "all": "Vedi tutte le funzionalità",
   "stack": {
-    "cli": "La CLI genera",
+    "cli": "Il tuo progetto con",
     "roadmap": "Nella roadmap",
     "roadmapLink": "Roadmap"
   }

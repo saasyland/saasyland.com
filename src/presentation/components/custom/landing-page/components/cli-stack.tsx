@@ -62,7 +62,7 @@ export const CliStack = (): JSX.Element => {
       </div>
 
       <div className="relative min-w-0 flex-1 overflow-hidden py-5">
-        <div className="flex w-max animate-marquee items-center [animation-duration:48s] focus-within:paused hover:paused motion-reduce:paused">
+        <div className="flex w-max animate-marquee items-center [animation-direction:reverse] [animation-duration:48s] focus-within:paused hover:paused motion-reduce:paused">
           {MARQUEE_DUPLICATES.map((set) => (
             <div aria-hidden={set === "second" || undefined} className="flex items-center" key={set}>
               {GENERATED.map((answer) => (

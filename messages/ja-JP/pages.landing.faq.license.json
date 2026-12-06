@@ -6,7 +6,7 @@
     },
     "nextjs": {
       "question": "Next.jsで使えますか？",
-      "answer": "まだ使えません。現在のCLIが書き出すのは、React上のTanStack Startです。Next.jsやコンフィギュレーターにあるその他のフレームワークは<roadmap>ロードマップ</roadmap>に載っており、それぞれが提供されるまでは、作りかけのプロジェクトを書き出す代わりにCLIが拒否します。"
+      "answer": "まだ使えません。現在のCLIが書き出すのは、<product>React上のTanStack Start</product>です。Next.jsやコンフィギュレーターにあるその他のフレームワークは<roadmap>ロードマップ</roadmap>に載っており、それぞれが提供されるまでは、作りかけのプロジェクトを書き出す代わりにCLIが拒否します。"
     }
   }
 }

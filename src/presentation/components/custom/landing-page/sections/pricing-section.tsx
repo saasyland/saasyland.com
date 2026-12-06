@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from "react"
 
 import { Link, useRouter } from "@tanstack/react-router"
-import { Check } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
@@ -135,6 +135,17 @@ export const PricingSection = (): JSX.Element => {
             <h2 className="max-w-[12ch] text-headline-peak text-balance text-foreground">{t("title")}</h2>
             <div>
               <p className="text-lead text-pretty text-muted-foreground">{t("description")}</p>
+              <Link
+                className="group mt-5 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                to={ROUTES.TANSTACK_START}
+              >
+                {t("license.product")}
+                <ArrowRight
+                  aria-hidden
+                  className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  strokeWidth={2}
+                />
+              </Link>
             </div>
           </div>
         </Reveal>

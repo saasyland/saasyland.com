@@ -5,18 +5,23 @@ import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import navigation from "../../messages/en-US/navigation.license.json" with { type: "json" }
 import openSource from "../../messages/de-DE/pages.open-source.json" with { type: "json" }
+import pricingLicense from "../../messages/en-US/pages.landing.pricing.license.json" with { type: "json" }
 import tanstackStart from "../../messages/en-US/pages.tanstack-start.json" with { type: "json" }
 import { expect, test } from "../fixtures/test"
 
 const STRUCTURED_DATA = 'script[type="application/ld+json"]'
 
-test("the TanStack Start page shows the command, the project it writes and the comparison, and leads to pricing", async ({
+test("the TanStack Start page, linked from the pricing, shows the command, the project it writes and the comparison, and leads to pricing", async ({
   appPage,
   page,
 }) => {
   await page.goto(ROUTES.HOME)
   await appPage.waitForAppReady()
-  await page.getByRole("contentinfo").getByRole("link", { exact: true, name: navigation.footer.tanstackStart }).click()
+  await expect(page.getByRole("contentinfo").getByRole("link", { exact: true, name: navigation.footer.tanstackStart })).toHaveAttribute(
+    "href",
+    ROUTES.TANSTACK_START,
+  )
+  await page.locator(`#${MARKETING_SECTION_IDS.PRICING}`).getByRole("link", { exact: true, name: pricingLicense.product }).click()
 
   await expect(page).toHaveURL(ROUTES.TANSTACK_START)
   await expect(page.getByRole("heading", { level: 1, name: tanstackStart.title })).toBeVisible()

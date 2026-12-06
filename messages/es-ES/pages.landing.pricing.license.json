@@ -5,5 +5,6 @@
     "body": "Una revisión de arquitectura, una duda de escalabilidad, una migración que no quieres hacer mal o un recorrido por tu propio repositorio. {callMinutes, plural, one {# minuto} other {# minutos}} a solas con la persona que escribió y mantiene esta base de código. Agency incluye una sesión.",
     "period": "por hora",
     "cta": "Reserva una llamada por correo"
-  }
+  },
+  "product": "Qué incluye el kit de inicio SaaS para TanStack Start"
 }

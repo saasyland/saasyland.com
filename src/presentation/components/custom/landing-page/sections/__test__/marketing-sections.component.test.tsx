@@ -403,6 +403,7 @@ describe("marketing content and purchase links", () => {
       }
     }
     expect(screen.getAllByText(pricing.recommended)).toHaveLength(1)
+    expect(screen.getByRole("link", { name: pricingLicense.product })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: pricingLicense.consulting.cta })).toHaveAttribute(
       "href",
       "mailto:hello@saasyland.com?subject=Architecture%20call",
@@ -429,7 +430,7 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByText(english.faq.contactNote.replace("{email}", CONTACT_EMAIL))).toBeVisible()
   })
 
-  it("answers whether there is a free version and whether the CLI writes Next.js, with links to the open-source page and the roadmap", async () => {
+  it("answers whether there is a free version and whether the CLI writes Next.js, with links to the open-source page, the TanStack Start page and the roadmap", async () => {
     const user = userEvent.setup({ delay: null })
     renderSection(
       <FaqSection>
@@ -440,6 +441,7 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByRole("link", { name: "see what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
 
     await user.click(screen.getByRole("button", { name: faqLicense.items.nextjs.question }))
+    expect(screen.getByRole("link", { name: "TanStack\u00A0Start on React" })).toHaveAttribute("href", ROUTES.TANSTACK_START)
     expect(screen.getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
 

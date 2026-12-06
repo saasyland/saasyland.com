@@ -172,8 +172,10 @@ test.describe("landing page", () => {
       "Free with an account",
     )
     await expect(tile.getByRole("link", { name: `${paidLesson.title["en-US"]} Locked: included with Complete` })).toBeVisible()
-    await expect(tile.getByRole("link", { name: new RegExp(recordingLesson.title["en-US"], "u") })).toHaveCount(0)
-    await expect(tile.getByText(recordingLesson.title["en-US"])).toBeVisible()
+    await expect(tile.getByRole("link", { name: new RegExp(`^${recordingLesson.title["en-US"]}`, "u") })).toHaveAttribute(
+      "href",
+      `/courses/${TEST_COURSE.slug}/${recordingLesson.slug}`,
+    )
     await expect(tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })).toContainText("Coming soon")
     await expect(tile.locator("[data-slot=lesson-number]")).toHaveText(["01", "02", "03", "04", "05", "06"])
     await expect(tile.getByRole("link", { name: /more lessons?$/u })).toHaveCount(0)
@@ -184,7 +186,7 @@ test.describe("landing page", () => {
     await expect(page.getByRole("heading", { level: 1, name: freeLesson.title["en-US"] })).toBeVisible()
   })
 
-  test("the course showcase lights its tile and an open lesson under the pointer or the keyboard, and never a lesson being recorded", async ({
+  test("the course showcase lights its tile under the pointer or the keyboard, and the background of any lesson under the pointer, as the course page does", async ({
     landingPage,
     page,
   }) => {
@@ -198,25 +200,27 @@ test.describe("landing page", () => {
     const free = tile.getByRole("listitem").filter({ hasText: freeLesson.title["en-US"] })
     const recording = tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })
     const freeLink = free.getByRole("link")
+    const recordingLink = recording.getByRole("link")
+    const resting = await freeLink.evaluate((element) => getComputedStyle(element).backgroundColor)
 
     await free.hover()
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
-    await expect(glowOf(free)).toHaveCSS("opacity", "1")
+    await expect(freeLink).not.toHaveCSS("background-color", resting)
     await recording.hover()
-    await expect(glowOf(free)).toHaveCount(0)
-    await expect(glowOf(recording)).toHaveCount(0)
+    await expect(recordingLink).not.toHaveCSS("background-color", resting)
+    await expect(freeLink).toHaveCSS("background-color", resting)
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
     await page.mouse.move(0, 0)
     await expect(glowOf(tile)).toHaveCount(0)
+    await expect(recordingLink).toHaveCSS("background-color", resting)
 
     await freeLink.focus()
     await page.keyboard.press("Shift+Tab")
     await expect(title).toBeFocused()
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
-    await expect(glowOf(free)).toHaveCount(0)
     await page.keyboard.press("Tab")
     await expect(freeLink).toBeFocused()
-    await expect(glowOf(free)).toHaveCSS("opacity", "1")
+    await expect(freeLink).toHaveCSS("outline-style", "solid")
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
   })
 

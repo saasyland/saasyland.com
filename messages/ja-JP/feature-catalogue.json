@@ -1,7 +1,7 @@
 {
   "sources": {
-    "site": "このサイト",
-    "cli": "CLIで生成"
+    "cli": "CLIがプロジェクトに書き出します",
+    "site": "このサイトで動作し、コードはMITライセンスで無料です"
   },
   "groups": {
     "accounts": {
@@ -70,7 +70,7 @@
       "features": {
         "coverage": "{coverageThreshold, number}%のカバレッジゲート。",
         "tests": "ユニット・コンポーネント・ブラウザーのテスト。",
-        "agents": "AGENTS.mdと規約。",
+        "agents": "人とエージェントのためのコーディング規約。",
         "ci": "すべてのプルリクエストでCI。",
         "strictCode": "厳格な型、リント、フォーマット。",
         "selfHosting": "Cloudflareか自前のサーバー。",

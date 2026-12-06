@@ -1,9 +1,9 @@
 {
   "title": "Co znajdziesz w środku.",
-  "lead": "Każda pozycja poniżej działa już dziś, a jej plakietki mówią gdzie: we własnym kodzie tej strony, bezpłatnym na licencji MIT, albo w projektach, które CLI generuje dla właścicieli licencji.",
+  "lead": "Wszystko poniżej działa już dziś: w projekcie, który CLI generuje dla Ciebie, albo na tej stronie, której kod jest bezpłatny na licencji MIT.",
   "all": "Zobacz wszystkie funkcje",
   "stack": {
-    "cli": "CLI generuje",
+    "cli": "Twój projekt na",
     "roadmap": "W planie rozwoju",
     "roadmapLink": "Plan rozwoju"
   }

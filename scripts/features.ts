@@ -157,7 +157,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/data/__test__/feature-catalogue.test.ts",
       "src/routes/_site._marketing.features.tsx",
       "src/routes/__test__/features-*",
-      "src/presentation/components/custom/{feature-sources,features-pending}.tsx",
+      "src/presentation/components/custom/{feature-check,features-pending}.tsx",
       "src/presentation/components/custom/landing-page/components/cli-stack.tsx",
       "src/presentation/components/custom/landing-page/components/__test__/cli-stack.component.test.tsx",
       "src/presentation/components/custom/landing-page/sections/features-section.tsx",

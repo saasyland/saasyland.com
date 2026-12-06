@@ -11,14 +11,13 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
 
-import { FEATURE_CATALOGUE, FEATURE_SOURCES } from "~/src/data/feature-catalogue"
+import { FEATURE_CATALOGUE, FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/feature-catalogue"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 
-import catalogue from "~/messages/en-US/feature-catalogue.json"
 import licenseNavigation from "~/messages/en-US/navigation.license.json"
 import page from "~/messages/en-US/pages.features.json"
 import { getRouter } from "~/src/router"
@@ -32,6 +31,9 @@ const titles = (key: string, values?: TranslationValues): string => messages(`fe
 
 const copy = (key: string, values?: TranslationValues): string => messages(`pages.features.${key}`, values)
 
+const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
+  sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
+
 const FeaturesPage = FeaturesRoute.options.component
 
 afterEach(() => {
@@ -39,7 +41,7 @@ afterEach(() => {
 })
 
 describe("the features page", () => {
-  it("lists every feature under its group, with its description, where it lives and a link to its docs", () => {
+  it("lists every feature under its group, with its description, a mark for where you get it and a link to its docs", () => {
     if (FeaturesPage === undefined) {
       throw new Error("The features route has no page component")
     }
@@ -52,7 +54,7 @@ describe("the features page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
     for (const source of FEATURE_SOURCES) {
-      expect(screen.getByText(copy(`legend.${source}`))).toBeVisible()
+      expect(screen.getAllByText(titles(`sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
     }
 
     for (const group of FEATURE_CATALOGUE) {
@@ -66,13 +68,11 @@ describe("the features page", () => {
         expect(item).toHaveTextContent(
           matchedText(copy(`features.${feature.id}`, { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal })),
         )
-        expect([...(item?.querySelectorAll("[data-slot=badge]") ?? [])].map(({ textContent }) => textContent)).toStrictEqual(
-          feature.sources.map((source) => titles(`sources.${source}`)),
-        )
+        expect(item).toHaveTextContent(titles(`sources.${markOf(feature.sources)}`))
       }
     }
 
-    expect(screen.getByText(copy("cta.body", { cli: catalogue.sources.cli }))).toBeVisible()
+    expect(screen.getByText(copy("cta.body"))).toBeVisible()
     expect(screen.getByRole("link", { name: page.cta.pricing })).toHaveAttribute("href", `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
     expect(screen.getByRole("link", { name: page.cta.roadmap })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })

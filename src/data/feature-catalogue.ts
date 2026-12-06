@@ -7,7 +7,7 @@ export const FEATURE_SOURCE = {
 
 export type FeatureSource = (typeof FEATURE_SOURCE)[keyof typeof FEATURE_SOURCE]
 
-export const FEATURE_SOURCES: readonly FeatureSource[] = [FEATURE_SOURCE.SITE, FEATURE_SOURCE.CLI]
+export const FEATURE_SOURCES: readonly FeatureSource[] = [FEATURE_SOURCE.CLI, FEATURE_SOURCE.SITE]
 
 export const FEATURE_GROUP = {
   ACCOUNTS: "accounts",
@@ -107,8 +107,8 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
   {
     features: [
       { docs: ROUTES.DOCS.TOOLING.TEST_COVERAGE, highlight: true, id: "coverage", sources: SITE_AND_CLI },
-      { docs: `${ROUTES.DOCS.INDEX}/tooling/testing`, id: "tests", sources: SITE_AND_CLI },
-      { docs: `${ROUTES.DOCS.INDEX}/conventions`, highlight: true, id: "agents", sources: SITE_AND_CLI },
+      { docs: `${ROUTES.DOCS.INDEX}/tooling/testing`, highlight: true, id: "tests", sources: SITE_AND_CLI },
+      { docs: `${ROUTES.DOCS.INDEX}/conventions`, id: "agents", sources: SITE_AND_CLI },
       { docs: `${ROUTES.DOCS.INDEX}/tooling/ci-cd`, highlight: true, id: "ci", sources: SITE_AND_CLI },
       { docs: `${ROUTES.DOCS.INDEX}/tooling/lint-format`, id: "strictCode", sources: SITE_AND_CLI },
       { docs: ROUTES.DOCS.CLI, id: "selfHosting", sources: CLI_ONLY },

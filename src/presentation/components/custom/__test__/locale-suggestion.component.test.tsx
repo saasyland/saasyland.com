@@ -26,17 +26,16 @@ const POLISH: SupportedLocale = "pl-PL"
 
 const idleCallbacks: IdleRequestCallback[] = []
 
-const becomeIdle = async (): Promise<void> => {
+const becomeIdle = (): void => {
   const callbacks = idleCallbacks.splice(0)
-  await act(async () => {
+  act(() => {
     for (const callback of callbacks) {
       callback({ didTimeout: false, timeRemaining: () => 0 })
     }
-    await import("~/src/presentation/components/custom/locale-suggestion-card")
   })
 }
 
-const visit = async ({
+const visit = ({
   languages,
   locale = I18N.DEFAULT_LOCALE,
   path,
@@ -48,7 +47,7 @@ const visit = async ({
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages)
   page.locale = locale
   renderWithRouter(<LocaleSuggestion />, { router: createTestRouter(path) })
-  await becomeIdle()
+  becomeIdle()
 
   return userEvent.setup({ delay: null })
 }
@@ -60,7 +59,6 @@ const keepPage = (event: MouseEvent): void => {
 describe("language suggestion", () => {
   beforeAll(async () => {
     await Promise.all([
-      import("~/src/presentation/components/custom/locale-suggestion-card"),
       loadNamespace({ locale: GERMAN, namespace: "locale-suggestion" }),
       loadNamespace({ locale: I18N.DEFAULT_LOCALE, namespace: "locale-suggestion" }),
     ])
@@ -86,7 +84,7 @@ describe("language suggestion", () => {
     renderWithRouter(<LocaleSuggestion />, { router: createTestRouter("/docs/guides") })
 
     expect(screen.queryByRole("complementary")).toBeNull()
-    await becomeIdle()
+    becomeIdle()
 
     const card = await screen.findByRole("complementary", { name: germanSuggestion.label })
     expect(card).toHaveAttribute("lang", GERMAN)
@@ -97,7 +95,7 @@ describe("language suggestion", () => {
   })
 
   it("offers a prefixed page in the default language without the prefix, and remembers the visitor followed it", async () => {
-    const user = await visit({ languages: ["en-GB"], locale: POLISH, path: `/${POLISH}/docs` })
+    const user = visit({ languages: ["en-GB"], locale: POLISH, path: `/${POLISH}/docs` })
 
     const card = await screen.findByRole("complementary", { name: englishSuggestion.label })
     const link = within(card).getByRole("link", { name: englishSuggestion.switch })
@@ -108,7 +106,7 @@ describe("language suggestion", () => {
   })
 
   it("closes for good from its close button", async () => {
-    const user = await visit({ languages: [GERMAN], path: "/" })
+    const user = visit({ languages: [GERMAN], path: "/" })
 
     const card = await screen.findByRole("complementary", { name: germanSuggestion.label })
     await user.click(within(card).getByRole("button", { name: germanSuggestion.close }))
@@ -117,12 +115,12 @@ describe("language suggestion", () => {
     expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
 
     cleanup()
-    await visit({ languages: [GERMAN], path: "/" })
-    expect(screen.queryByRole("complementary")).toBeNull()
+    visit({ languages: [GERMAN], path: "/" })
+    await expect(screen.findByRole("complementary")).rejects.toThrow()
   })
 
   it("closes on Escape from inside it and ignores other keys", async () => {
-    const user = await visit({ languages: [GERMAN], path: "/" })
+    const user = visit({ languages: [GERMAN], path: "/" })
 
     const card = await screen.findByRole("complementary", { name: germanSuggestion.label })
     await user.tab()
@@ -140,8 +138,8 @@ describe("language suggestion", () => {
     { languages: ["en-GB", GERMAN], reason: "the browser prefers the page's language" },
     { languages: ["zh-CN", "ko"], reason: "the browser prefers none of the site's languages" },
   ])("stays hidden when $reason", async ({ languages }) => {
-    await visit({ languages, path: "/docs" })
+    visit({ languages, path: "/docs" })
 
-    expect(screen.queryByRole("complementary")).toBeNull()
+    await expect(screen.findByRole("complementary")).rejects.toThrow()
   })
 })

@@ -3,6 +3,7 @@ import facts from "virtual:repository-facts"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { LATEST_CHANGES } from "~/src/data/changelog"
 import { CLI_TEMPLATE_SUPPORT } from "~/src/data/cli"
 import { HEAD_START_HIGH_HOURS, HEAD_START_HOURS, HEAD_START_LOW_HOURS } from "~/src/data/head-start"
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
@@ -27,6 +28,7 @@ export const REPOSITORY_FACTS = {
   headStartHours: HEAD_START_HOURS,
   headStartLowHours: HEAD_START_LOW_HOURS,
   languages: I18N.SUPPORTED_LOCALES.length,
+  latestChanges: LATEST_CHANGES,
   nonceBits: NONCE_BYTES * BITS_PER_BYTE,
   nonceBytes: NONCE_BYTES,
   nonceHexCharacters: NONCE_LENGTH,

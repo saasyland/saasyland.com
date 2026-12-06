@@ -23,13 +23,13 @@ interface CompiledDocument {
   value: string | Uint8Array
 }
 
-const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" days="(?<days>[^"]+)" \/>$/mu
+const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" latest="(?<latest>[^"]+)" days="(?<days>[^"]+)" \/>$/mu
 const PAGE_LOCALE = /\.(?<locale>[^./]+)\.mdx$/u
 const SECTION_SEPARATOR = "\n\n"
 const MONTH_LENGTH = "YYYY-MM".length
 const UTC = "UTC"
 
-const elementSchema = zod.object({ days: zod.string(), unreleased: zod.string() })
+const elementSchema = zod.object({ days: zod.string(), latest: zod.string(), unreleased: zod.string() })
 const pageSchema = zod.object({ locale: zod.string() })
 const runSchema = zod.object({
   GITHUB_BASE_REF: zod.string().default(""),
@@ -50,14 +50,40 @@ const section = (heading: string, entries: readonly ChangelogEntry[]): string[] 
 
 const capitalized = (text: string, locale: string): string => `${text.charAt(0).toLocaleUpperCase(locale)}${text.slice(1)}`
 
+const dayName = (date: string, locale: string): string =>
+  capitalized(
+    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: UTC, weekday: "long" }).format(new Date(date)),
+    locale,
+  )
+
 const dayLinks = ({ days, locale }: { days: readonly ChangelogDay[]; locale: string }): string[] => {
   const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: UTC, year: "numeric" })
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: UTC, weekday: "long" })
 
   return [...Map.groupBy(days, ({ date }) => date.slice(0, MONTH_LENGTH))].flatMap(([key, group]) => [
     `### ${capitalized(month.format(new Date(key)), locale)}`,
-    group.map(({ date }) => `- [${capitalized(day.format(new Date(date)), locale)}](${changelogDayPath(date)})`).join("\n"),
+    group.map(({ date }) => `- [${dayName(date, locale)}](${changelogDayPath(date)})`).join("\n"),
   ])
+}
+
+const daySections = ({
+  days,
+  headings,
+  locale,
+}: {
+  days: readonly ChangelogDay[]
+  headings: { days: string; latest: string }
+  locale: string
+}): string[] => {
+  if (days.length === 0) {
+    return []
+  }
+
+  return [
+    `## ${headings.latest}`,
+    ...latestDays(days).flatMap(({ date, entries }) => [`### ${dayName(date, locale)}`, joinEntries(entries, entryLinks)]),
+    `## ${headings.days}`,
+    ...dayLinks({ days, locale }),
+  ]
 }
 
 const readSiteChangelog = ({ cwd, locale }: { cwd: string; locale: string }): Promise<Changelog> => {
@@ -73,7 +99,7 @@ export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string;
     return source
   }
 
-  const { days, unreleased } = elementSchema.parse(element.groups)
+  const { days, latest, unreleased } = elementSchema.parse(element.groups)
   const { locale } = pageSchema.parse(PAGE_LOCALE.exec(path)?.groups)
   const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
   const changelog = await readSiteChangelog({ cwd, locale })
@@ -85,8 +111,7 @@ export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string;
 
   const sections = [
     ...section(unreleased, changelog.unreleased),
-    ...latestDays(changelog.days).flatMap(({ date, entries }) => section(date, entries)),
-    ...(changelog.days.length === 0 ? [] : [`## ${days}`, ...dayLinks({ days: changelog.days, locale })]),
+    ...daySections({ days: changelog.days, headings: { days, latest }, locale }),
   ]
 
   return source.replace(element[0], () => sections.join(SECTION_SEPARATOR))

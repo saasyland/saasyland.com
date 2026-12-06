@@ -28,8 +28,8 @@ const post = (dates: Readonly<Record<string, string>>): string =>
 const problemsOf = ({ source, target }: { source: string; target: string }): string[] =>
   mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source: page(source), target: page(target) })
 
-const ENGLISH_CHANGELOG_ENTRIES = '<ChangelogEntries unreleased="Unreleased" days="Changes by day" />'
-const GERMAN_CHANGELOG_ENTRIES = '<ChangelogEntries unreleased="Unveröffentlicht" days="Änderungen nach Tag" />'
+const ENGLISH_CHANGELOG_ENTRIES = '<ChangelogEntries unreleased="Unreleased" latest="Latest changes" days="Changes by day" />'
+const GERMAN_CHANGELOG_ENTRIES = '<ChangelogEntries unreleased="Unveröffentlicht" latest="Neueste Änderungen" days="Änderungen nach Tag" />'
 
 describe("check-content", () => {
   it("checks every English docs page, blog post, changelog entry and navigation file", () => {
@@ -174,7 +174,7 @@ describe("check-content", () => {
     expect(mdxProblems({ label: JAPANESE_LABEL, locale: "ja-JP", source: page(sentence), target: page(sentence) })).toEqual([])
   })
 
-  it("lets a translation translate the headings of the changes not on main yet and of the list of days", () => {
+  it("lets a translation translate the headings of the changes not on main yet, of the newest days and of the list of days", () => {
     expect(problemsOf({ source: ENGLISH_CHANGELOG_ENTRIES, target: GERMAN_CHANGELOG_ENTRIES })).toEqual([])
   })
 })

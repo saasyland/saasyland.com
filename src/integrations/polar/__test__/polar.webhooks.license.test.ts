@@ -3,9 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/platform/testing/lib/polar"
-import { createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
+import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
-import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_WEBHOOK_EVENT } from "~/src/integrations/polar/polar.constants"
+import {
+  POLAR_DISPUTE_STATUS,
+  POLAR_ORDER_STATUS,
+  POLAR_RECURRING_INTERVAL,
+  POLAR_WEBHOOK_EVENT,
+} from "~/src/integrations/polar/polar.constants"
 import { POLAR_EVENTS, POLAR_EVENT_HANDLERS, handlePolarEvent } from "~/src/integrations/polar/polar.webhooks"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
@@ -23,6 +28,8 @@ const recorders = vi.hoisted(() => ({
 const handlers = vi.hoisted(() => ({
   onBenefitGrantCreated: vi.fn<(typeof licenseWebhookHandlers)["onBenefitGrantCreated"]>(),
   onBenefitGrantRevoked: vi.fn<(typeof licenseWebhookHandlers)["onBenefitGrantRevoked"]>(),
+  onDisputeCreated: vi.fn<(typeof licenseWebhookHandlers)["onDisputeCreated"]>(),
+  onDisputeUpdated: vi.fn<(typeof licenseWebhookHandlers)["onDisputeUpdated"]>(),
   onOrderPaid: vi.fn<(typeof licenseWebhookHandlers)["onOrderPaid"]>(),
   onOrderRefunded: vi.fn<(typeof licenseWebhookHandlers)["onOrderRefunded"]>(),
 }))
@@ -55,10 +62,13 @@ const [ORDERS, , LICENSE_EVENTS] = POLAR_EVENT_HANDLERS
 const deliveries = () => {
   const order = createPolarOrder({ externalCustomerId: "license-buyer", productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
   const grant = grantPolarLicenseKey(order)
+  const dispute = createPolarDispute(order.id, POLAR_DISPUTE_STATUS.LOST)
 
   return [
     { event: { ...SENT, data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }, handler: handlers.onBenefitGrantCreated },
     { event: { ...SENT, data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }, handler: handlers.onBenefitGrantRevoked },
+    { event: { ...SENT, data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeCreated }, handler: handlers.onDisputeCreated },
+    { event: { ...SENT, data: dispute, type: LICENSE_WEBHOOK_EVENTS.onDisputeUpdated }, handler: handlers.onDisputeUpdated },
     { event: { ...SENT, data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid }, handler: handlers.onOrderPaid },
     { event: { ...SENT, data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }, handler: handlers.onOrderRefunded },
   ] as const
@@ -73,6 +83,8 @@ describe("the licence's Polar events", () => {
     expect(POLAR_EVENTS).toStrictEqual([
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated,
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked,
+      LICENSE_WEBHOOK_EVENTS.onDisputeCreated,
+      LICENSE_WEBHOOK_EVENTS.onDisputeUpdated,
       POLAR_WEBHOOK_EVENT.ORDER_CREATED,
       POLAR_WEBHOOK_EVENT.ORDER_PAID,
       POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,

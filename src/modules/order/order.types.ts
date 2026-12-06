@@ -29,6 +29,7 @@ export interface Order {
   detail: OrderDetail
   filterOptions: Awaited<ReturnType<typeof getOrderFilters>>
   polarOrder: Extract<OrderDetail["polar"], { amounts: unknown }>
+  dispute: Extract<OrderDetail["disputes"], { disputes: unknown }>["disputes"][number]
   userOrders: Awaited<ReturnType<typeof getUserOrders>>
   currentOrders: Awaited<ReturnType<typeof getCurrentOrders>>
   currentOrder: Awaited<ReturnType<typeof getCurrentOrders>>["orders"][number]

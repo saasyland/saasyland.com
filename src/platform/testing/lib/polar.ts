@@ -431,7 +431,7 @@ export const signedPolarWebhook = ({
   sentAt = new Date(),
   type,
 }: {
-  readonly data: models.BenefitGrantWebhook | models.Order | models.Subscription
+  readonly data: models.BenefitGrantWebhook | models.Dispute | models.Order | models.Subscription
   readonly secret: string
   readonly sentAt?: Date
   readonly type: models.WebhookEventType

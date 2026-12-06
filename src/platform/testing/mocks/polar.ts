@@ -19,6 +19,12 @@ import {
 } from "~/src/platform/testing/lib/polar"
 import { POLAR_DISCOUNTS_API, POLAR_DISCOUNT_ENDPOINTS, resetPolarDiscounts } from "~/src/platform/testing/mocks/polar-discounts"
 import {
+  POLAR_DISPUTES_API,
+  POLAR_DISPUTE_ENDPOINTS,
+  resetPolarDisputes,
+  seedPolarDispute,
+} from "~/src/platform/testing/mocks/polar-disputes"
+import {
   type Endpoint,
   MAX_PAGE_SIZE,
   type Reply,
@@ -62,6 +68,7 @@ export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   ...POLAR_DISCOUNTS_API,
+  ...POLAR_DISPUTES_API,
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
@@ -106,6 +113,7 @@ const resetPolar = (): void => {
   activationConditions.clear()
   customers.clear()
   licenseKeyGrants.clear()
+  resetPolarDisputes()
   unreachableLicenseKeys.clear()
   for (const scope of Object.values(POLAR_SCOPE)) {
     grantedScopes.add(scope)
@@ -252,6 +260,11 @@ export const polarLicenseKeyGrantOf = (orderId: string): models.BenefitGrantLice
   found(licenseKeyGrants.get(orderId), "licence-key grant of order", orderId)
 
 export const polarOrderOf = (orderId: string): models.Order => found(orders.get(orderId), "order", orderId)
+
+export const createPolarDispute = (orderId: string, status: models.DisputeStatus, fields: Partial<models.Dispute> = {}): models.Dispute => {
+  const order = polarOrderOf(orderId)
+  return seedPolarDispute({ customer: customerOf(order), fields, order, status })
+}
 
 export const cutOffPolarLicenseKey = (key: string): void => {
   const licenseKey = found(
@@ -737,6 +750,7 @@ const ENDPOINTS: readonly Endpoint[] = [
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
   ...POLAR_DISCOUNT_ENDPOINTS,
+  ...POLAR_DISPUTE_ENDPOINTS,
 ]
 
 const isCutOff = (request: Request): boolean => {

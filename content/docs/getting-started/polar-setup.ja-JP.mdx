@@ -35,6 +35,7 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 | `checkouts:write`         | すべての決済セッションを Polar SDK（`polar.checkouts.create`）で作成する `createCheckout`                                                                                                                                                                                                                                                                                                 |
 | `customer_sessions:write` | カスタマーポータルへのリンク `/api/auth/customer/portal`                                                                                                                                                                                                                                                                                                                                  |
 | `discounts:write`         | `/admin/discounts` で割引コードを一覧表示、作成、削除する `getPolarDiscounts`、`createPolarDiscount`、`deletePolarDiscount`（[製品](/docs/features/products#discount-codes)）                                                                                                                                                                                                             |
+| `disputes:read`           | Polar がライセンスキーを取り消したときに注文の支払いの異議申し立てを読み取り、勝訴した異議申し立てではライセンスを維持する Webhook ハンドラー（[ライセンス](/docs/features/licences#payment-disputes)）と、それらを一覧表示する管理画面の注文ページ                                                                                                                                       |
 | `license_keys:write`      | キーとその有効化の読み取り、端末の有効化、有効化の解除（`deactivateLicense` と [CLI ライセンス API](/docs/features/cli-licence-api)）、さらにアップグレード時の、キーの有効化数の上限の引き上げと、アップグレードの注文に Polar が発行するキーの無効化                                                                                                                                    |
 | `orders:read`             | ライセンスの元になった注文と、イベントがどのアカウントにも対応しない注文の現在の顧客を読み取る Webhook ハンドラー、コピーに金額が保存されるようになる前のライセンス注文を読み取る、アップグレード価格の計算、注文とその請求書を読み取る管理画面の注文ページ、各注文の割引と請求先の国をコピーする `orders:backfill`、注文の小計、純額、返金された税をコピーする `orders:backfill-amounts` |
 | `organizations:read`      | 決済画面のローカライズがオンかどうか、デフォルトの税の扱い、決済画面を埋め込めるホストを読み取る `polar:verify`                                                                                                                                                                                                                                                                           |
@@ -43,6 +44,8 @@ Polar は 2 つの独立したサービスを運営しています。本番（`p
 | `webhooks:read`           | `polar:verify`                                                                                                                                                                                                                                                                                                                                                                            |
 
 書き込みスコープには読み取りも含まれるため、`license_keys:write` でキーの読み取りもできます。組織トークンは、最初からその組織の権限で動作します。それでも `polar:verify` は、アップグレードのための注文の一覧取得や `getPolarProducts` と同じように `POLAR_ORGANIZATION_ID` を `organization_id` クエリパラメーターとして送信するため、別の組織の ID を指定していると、製品が見つからないという結果になります。デプロイ済みの Worker は、最後の `deploy:preview` または `deploy:production` がアップロードしたトークンを使い続けるため、新しいトークンがサイトに反映されるのは次の手動デプロイのときです。
+
+サイトが支払いの異議申し立てを読み取るようになる前に作成したトークンには `disputes:read` がありません。サンドボックスと本番環境で、上記のすべてのスコープを持つ新しいトークンを作成し、各環境の `POLAR_ACCESS_TOKEN` にコピーしてデプロイしてください。それまでは、管理画面の注文ページは Polar から異議申し立てを取得できなかったことを表示し、販売者が勝訴した異議申し立ての後に Polar がキーを取り消したライセンスも、敗訴した場合と同じく終了します（[ライセンス](/docs/features/licences#payment-disputes)）。
 
 ## 製品
 
@@ -120,6 +123,8 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 | ----------------------- | ---------------------------------------------------------------------- | -------------------------------------- |
 | `benefit_grant.created` | ライセンスキーを保存します                                             |                                        |
 | `benefit_grant.revoked` | ライセンスを取り消し、購入者に知らせます                               |                                        |
+| `dispute.created`       | 勝訴または敗訴した異議申し立てをライセンスに反映します                 |                                        |
+| `dispute.updated`       | 勝訴または敗訴した異議申し立てをライセンスに反映します                 |                                        |
 | `order.created`         |                                                                        | 注文を D1 にコピーします               |
 | `order.paid`            | ライセンスを付与します                                                 | 注文のコピーを更新します               |
 | `order.refunded`        | 注文が全額返金された時点でライセンスを返金済みにし、購入者に知らせます | 注文のコピーを更新します               |

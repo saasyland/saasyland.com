@@ -21,6 +21,7 @@ import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
 import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 import { OrderPolar } from "~/src/presentation/components/custom/admin/payments/order-polar"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { OrderAccount, OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
@@ -36,7 +37,7 @@ const OrderPage = (): JSX.Element => {
 
   const permits = usePermits()
 
-  const { order, polar, polarUrl } = useSuspenseQuery(getOrderQuery({ orderId })).data
+  const { disputes, order, polar, polarUrl } = useSuspenseQuery(getOrderQuery({ orderId })).data
 
   return (
     <div className="flex w-full animate-in flex-col gap-6 pb-6 duration-500 fade-in-50">
@@ -66,7 +67,10 @@ const OrderPage = (): JSX.Element => {
           <OrderSummary order={order} />
           <OrderAccount order={order} />
         </div>
-        <OrderPolar polar={polar} />
+        <div className="flex min-w-0 flex-col gap-6">
+          <OrderPolar polar={polar} />
+          <OrderDisputes disputes={disputes} />
+        </div>
       </div>
     </div>
   )

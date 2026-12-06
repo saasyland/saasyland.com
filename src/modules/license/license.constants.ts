@@ -26,6 +26,8 @@ export const LICENSE_ACTIVATION_LIMITS = {
 export const LICENSE_WEBHOOK_EVENTS = {
   onBenefitGrantCreated: "benefit_grant.created",
   onBenefitGrantRevoked: "benefit_grant.revoked",
+  onDisputeCreated: "dispute.created",
+  onDisputeUpdated: "dispute.updated",
   onOrderPaid: POLAR_WEBHOOK_EVENT.ORDER_PAID,
   onOrderRefunded: POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,
 } as const satisfies Record<string, models.WebhookEventType>

@@ -208,6 +208,7 @@ export interface Lesson {
 | `lesson-attachment/lesson-attachment.objects.ts`  | Перелік і видалення об’єктів R2 матеріалів уроків                                                                                |
 | `lesson/lesson.viewer.ts`                         | Визначає на сервері глядача, який увійшов, і його доступ до курсів та записує платний урок, який він відкриває                   |
 | `order/order.checkout.ts`                         | Кожен сеанс оплати Polar, який запускає сайт, і продукти, які певна можливість продає через власну оплату                        |
+| `order/order.disputes.ts`                         | Платіжні спори, які Polar записує щодо замовлення, для `getOrder` і обробника `benefit_grant.revoked` ліцензії                   |
 | `order/order.polar.ts`                            | Знижка, країна для рахунку та суми замовлення Polar, для `recordOrder` і обох скриптів, що доповнюють старіші замовлення; чистий |
 | `newsletter-issue/newsletter-issue.audience.ts`   | Підписники, яким іде випуск, і ті, що після останнього, до кого він дійшов                                                       |
 | `license/license.webhooks.ts`                     | Обробники вебхуків Polar, які викликає елемент ліцензії в `POLAR_EVENT_HANDLERS` у `polar.webhooks.ts`                           |

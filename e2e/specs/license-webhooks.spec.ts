@@ -5,7 +5,7 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 
 import { TIER_PRICES } from "../../src/data/license"
 import { REFUND_TERMS } from "../../src/data/refunds"
-import { polarDashboardUrl } from "../../src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUS, polarDashboardUrl } from "../../src/integrations/polar/polar.constants"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { toMinorUnits } from "../../src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "../../src/modules/_core/constants/pricing"
@@ -20,6 +20,7 @@ import { getSentEmails, latestEmail } from "../fixtures/emails"
 import { expectPurchaseConfirmation } from "../fixtures/license-emails"
 import {
   buyLicense,
+  closeDispute,
   deliverGuestOrder,
   deliverPaidOrder,
   deliverWebhook,
@@ -254,6 +255,46 @@ test.describe("licence webhooks", () => {
     expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Core licence is no longer active`)
     expect(notice.html).toContain(`${ROUTES.LICENCE}"`)
     expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REFUND_NOTICE)).toEqual([])
+  })
+
+  test("a lost payment dispute ends the licence: the licence page says so, the CLI licence API refuses the key with licenseRevoked and the buyer is told once", async ({
+    appPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
+    const { key, orderId } = await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
+    const connection = await machineConnection(key, baseURL)
+    expect(await sendToApi(API_ENDPOINT.LICENSE, {}, connection)).toMatchObject({ success: true })
+
+    await closeDispute(request, orderId, POLAR_DISPUTE_STATUS.LOST)
+
+    await openLicence(appPage, page)
+    await expect(page.getByText("This licence is no longer active.", { exact: false })).toBeVisible()
+    expect(await sendToApi(API_ENDPOINT.LICENSE, {}, connection)).toStrictEqual({
+      failure: { code: API_ERROR.LICENSE_REVOKED },
+      success: false,
+    })
+    const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE, 1)
+    expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land Complete licence is no longer active`)
+  })
+
+  test("a won payment dispute keeps the licence: the key that Polar revoked works again in the CLI, and no email goes out", async ({
+    appPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
+    const { key, orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+
+    await closeDispute(request, orderId, POLAR_DISPUTE_STATUS.WON)
+
+    await openLicence(appPage, page)
+    await expect(page.getByText(key, { exact: true })).toBeVisible()
+    expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({ success: true })
+    expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE)).toEqual([])
   })
 
   test("a full refund of an upgrade puts the licence back on Core and its machine limit, and the key still works", async ({

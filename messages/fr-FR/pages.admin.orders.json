@@ -122,6 +122,30 @@
         "amountRange": "Saisissez un montant supérieur à zéro et d’au plus {max}.",
         "commentTooLong": "La note ne doit pas dépasser {max, number} caractères."
       }
+    },
+    "disputes": {
+      "title": "Litiges de paiement",
+      "description": "Rétrofacturations ouvertes par la banque de l’acheteur sur ce paiement, récupérées auprès de Polar au chargement de la page.",
+      "none": "Aucun litige n’a été ouvert sur ce paiement.",
+      "licence": "Un litige perdu met fin à une licence achetée avec cette commande ; un litige gagné la conserve.",
+      "fields": {
+        "amount": "Montant contesté",
+        "openedAt": "Ouvert le",
+        "reason": "Motif du réseau de cartes",
+        "evidenceDueBy": "Preuves à fournir avant le"
+      },
+      "status": {
+        "early_warning": "Alerte précoce",
+        "needs_response": "Réponse requise",
+        "under_review": "En cours d’examen",
+        "prevented": "Évité par un remboursement",
+        "won": "Gagné",
+        "lost": "Perdu"
+      },
+      "unavailable": {
+        "title": "Polar n’a pas transmis les litiges",
+        "description": "Polar a refusé de lister les litiges de ce paiement ou n’y est pas parvenu. Le jeton d’accès doit avoir le scope disputes:read, comme l’explique le guide de configuration de Polar ; rechargez ensuite la page."
+      }
     }
   }
 }

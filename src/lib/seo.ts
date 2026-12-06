@@ -415,3 +415,50 @@ const WEBSITE: StructuredDataNode = {
 }
 
 export const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] })
+
+interface WebPageStructuredDataInput {
+  readonly about?: readonly StructuredDataNode[]
+  readonly breadcrumb: string
+  readonly description: string
+  readonly locale: SupportedLocale
+  readonly pathname: string
+  readonly title: string
+}
+
+export const buildWebPageStructuredData = ({
+  about = [],
+  breadcrumb,
+  description,
+  locale,
+  pathname,
+  title,
+}: WebPageStructuredDataInput): StructuredDataNode => {
+  const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
+
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@graph": [
+      {
+        "@id": url,
+        "@type": "WebPage",
+        description,
+        inLanguage: locale,
+        isPartOf: { "@id": WEBSITE_ID },
+        name: title,
+        url,
+      },
+      breadcrumbList({
+        baseUrl: APP_URL,
+        items: [
+          { name: APP_NAME, pathname: ROUTES.HOME },
+          { name: breadcrumb, pathname },
+        ],
+        locale,
+      }),
+      ...about,
+    ],
+  }
+}
+
+export const buildWebPageStructuredDataHtml = (input: WebPageStructuredDataInput): { __html: string } =>
+  toStructuredDataHtml(buildWebPageStructuredData(input))

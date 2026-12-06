@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Recursos",
   "metadata": {
     "title": "Recursos do kit inicial SaaS: login e cobrança",
     "description": "Todos os recursos do SaaSy Land: login, cobrança com Polar, painel administrativo, documentação, testes, {languages, number} idiomas e o que a CLI gera."

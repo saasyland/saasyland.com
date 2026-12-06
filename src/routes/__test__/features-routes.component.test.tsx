@@ -41,7 +41,7 @@ afterEach(() => {
 })
 
 describe("the features page", () => {
-  it("lists every feature under its group, with its description, a mark for where you get it and a link to its docs", () => {
+  it("lists every feature under its group, with its description, a mark for where you get it and a link to its docs, and describes the page and its breadcrumb for search", () => {
     if (FeaturesPage === undefined) {
       throw new Error("The features route has no page component")
     }
@@ -53,6 +53,13 @@ describe("the features page", () => {
     )
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
+    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "")
+    expect(structuredData).toMatchObject({
+      "@graph": [
+        { "@type": "WebPage", name: page.metadata.title },
+        { "@type": "BreadcrumbList", itemListElement: [{ position: 1 }, { name: page.breadcrumb, position: 2 }] },
+      ],
+    })
     for (const source of FEATURE_SOURCES) {
       expect(screen.getAllByText(titles(`sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
     }

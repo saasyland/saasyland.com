@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "機能",
   "metadata": {
     "title": "SaaSスターターキットの機能：認証・課金・管理",
     "description": "SaaSy Landの全機能を紹介。ログイン、Polarの課金、管理画面から、ドキュメント、テスト、{languages, number}言語対応まで。CLIが生成する機能もわかります。"

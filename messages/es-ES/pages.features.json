@@ -1,4 +1,5 @@
 {
+  "breadcrumb": "Funciones",
   "metadata": {
     "title": "Funciones del kit SaaS: cuentas, pagos y admin",
     "description": "Todas las funciones de SaaSy Land: inicio de sesión, pagos con Polar, administración, documentación, pruebas, {languages, number} idiomas y lo que genera la CLI."

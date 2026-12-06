@@ -1067,6 +1067,18 @@ npm run check
 
 Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition or the messages it shows, and regenerate its video and posters together.
 
+The scroll through the landing page at the top of this README, the full landing page it links to and the features page picture come from the test build, with the real courses added to its database. A pull request that changes what either page shows records them again:
+
+```sh
+bun run build:test
+bun run db:reset:test
+bun run db:seed:test:courses
+bun run start:test --port 3021
+bun run readme:media --base-url http://127.0.0.1:3021
+```
+
+`readme:media` writes `.github/assets/landing-page-tour.webp`, `landing-page.jpg` and `features-page.webp`. The tour slows the page's animations and videos while it records, so every frame is on time even on a busy machine, and encodes the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when the file comes out too large for a README.
+
 </details>
 
 ## Contributing

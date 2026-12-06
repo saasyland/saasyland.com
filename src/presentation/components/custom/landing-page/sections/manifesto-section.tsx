@@ -21,7 +21,7 @@ export const ManifestoSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.manifesto")
 
   return (
-    <section className="relative border-t border-border" id="manifesto">
+    <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.MANIFESTO}>
       <div className="mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-28">
         <Reveal variant="quiet">
           <p className="max-w-[24ch] text-headline-peak text-balance text-foreground">{t("p1")}</p>

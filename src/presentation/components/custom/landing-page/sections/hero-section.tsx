@@ -59,7 +59,7 @@ export const HeroSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.hero")
 
   return (
-    <section className="relative overflow-hidden" id="floor">
+    <section className="relative overflow-hidden" id={MARKETING_SECTION_IDS.FLOOR}>
       <div aria-hidden className="field-grid pointer-events-none absolute inset-0" />
       <div aria-hidden className="field-signal pointer-events-none absolute inset-0" />
 

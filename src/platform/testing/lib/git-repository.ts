@@ -23,6 +23,7 @@ export interface GitRepository {
   readonly cloneWithoutTrees: () => string
   readonly commit: (subject: string, committedAt: string) => string
   readonly path: string
+  readonly removeFile: (file: string) => void
   readonly tag: (name: string) => void
   readonly writeFile: (file: string, source: string) => void
 }
@@ -61,6 +62,9 @@ export const createGitRepository = (): GitRepository => {
       return git(path, ["rev-parse", "HEAD"])
     },
     path,
+    removeFile: (file) => {
+      rmSync(join(path, file))
+    },
     tag: (name) => {
       git(path, ["tag", name])
     },

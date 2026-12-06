@@ -3,8 +3,7 @@
   "lead": "Alles unten funktioniert schon heute: in dem Projekt, das die CLI für dich schreibt, oder auf dieser Website, deren Code kostenlos unter der MIT-Lizenz steht.",
   "all": "Alle Funktionen ansehen",
   "stack": {
-    "cli": "Dein Projekt mit",
-    "roadmap": "Auf der Roadmap",
+    "cli": "Von der CLI unterstützt",
     "roadmapLink": "Roadmap"
   }
 }

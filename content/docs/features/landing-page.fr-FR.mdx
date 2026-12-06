@@ -94,7 +94,7 @@ C’est `CLI_GENERATION` dans `src/data/cli.ts`, un `FEATURE_STATUS`, qui indiqu
 
 Les étiquettes et les titres des groupes et des fonctionnalités se trouvent dans `feature-catalogue`, que les deux pages chargent ; les nombres qu’ils contiennent, comme le seuil de couverture et le nombre de langues, viennent de `REPOSITORY_FACTS`. `feature-catalogue.test.ts` échoue quand il manque à une fonctionnalité son titre ou sa description, quand un groupe ne met en avant ni quatre ni huit fonctionnalités, ou quand un lien vers la documentation ne mène à aucune page.
 
-Le bandeau Stack, sous le hero, a une deuxième ligne, `CliStack` (`landing-page/components/cli-stack.tsx`) : ce que la CLI génère aujourd’hui, tiré de `TEMPLATE_SUPPORT` dans `@saasyland/stack` par `cliGeneratedAnswers`, puis les frameworks que `cliLaterGroups` place dans la [feuille de route](/docs/project/roadmap), et un lien vers la feuille de route. Une réponse rejoint la ligne dès que les modèles la génèrent. Le catalogue, sa page, sa section et cette ligne forment une seule fonctionnalité optionnelle dans `scripts/features.ts`, que seul ce site possède.
+Le bandeau Stack, sous le hero, a une deuxième ligne, `CliStack` (`landing-page/components/cli-stack.tsx`) : ce que la CLI génère aujourd’hui, tiré de `TEMPLATE_SUPPORT` dans `@saasyland/stack` par `cliGeneratedAnswers`, et un lien vers la [feuille de route](/docs/project/roadmap) pour la suite. Une réponse rejoint la ligne dès que les modèles la génèrent. Le catalogue, sa page, sa section et cette ligne forment une seule fonctionnalité optionnelle dans `scripts/features.ts`, que seul ce site possède.
 
 ## Newsletter
 

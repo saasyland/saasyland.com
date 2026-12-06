@@ -1,0 +1,1 @@
+- 修正: ビジュアルテストが「has no box on the page」でときどき失敗しなくなりました。`openForScreenshots` は `<main>` 自体のハイドレーションしか待たなかったため、`fixCounts` が React のまだハイドレーションしていないテキストを書き換え、React がその部分を描画し直して計測中の要素を置き換えることがありました。現在は、React が `<main>` 内のすべての要素をハイドレーションするまで待ちます。[Playwright](/docs/tooling/playwright) を参照してください。

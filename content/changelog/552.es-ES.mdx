@@ -1,0 +1,1 @@
+- Corregido: las páginas vuelven a hidratarse con `bun run dev`. Cuatro funciones de servidor construían consultas de Drizzle fuera de sus handlers, y la protección de importaciones de TanStack Start impedía entonces que el navegador cargara la aplicación.

@@ -1,11 +1,11 @@
 {
   "metadata": {
     "title": "AIエージェントでも壊せないSaaSスターターキット",
-    "description": "コードはエージェントが書き、マージの可否は{coverageThreshold, number}%のカバレッジゲート、厳格な型、AGENTS.mdが決めます。選んだスタックの素のコードが{price}からの買い切りです。"
+    "description": "TanStack StartのSaaSスターターキット兼ボイラープレート。認証、課金、管理画面、ドキュメントを{languages, number}言語で搭載。カバレッジ{coverageThreshold, number}%必須、素のコードが{price}から買い切り。"
   },
   "hero": {
-    "title": "AIエージェントが<accent>壊せない</accent>SaaSの土台。",
-    "description": "{generation, select, available {CLIは、{billing, select, available {認証、課金、メール、管理画面} other {認証、メール、管理画面}}を備えた<strong>フルスタックSaaS</strong>を生成します。それを壊すプルリクエストは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲートで失敗し、エージェントにはAGENTS.mdがルールを伝えます。} other {CLIは、認証、メール、管理画面を備えた<strong>フルスタックSaaS</strong>を生成するようになります。それを守るのは、厳格な型、リントルール、{coverageThreshold, number}%のカバレッジゲート、AGENTS.mdです。プロジェクト生成は今後のリリースで提供予定です。}}",
+    "title": "AIエージェントが<accent>壊せない</accent>SaaSスターターキット。",
+    "description": "{generation, select, available {CLIは、{billing, select, available {認証、課金、メール、管理画面} other {認証、メール、管理画面}}を備え、{languages, number}言語に対応した<strong>TanStack StartのフルスタックSaaS</strong>を生成します。自分のリポジトリに置かれるテスト済みの素のコードなので、あなたもエージェントも自由に変更できます。} other {CLIは、認証、メール、管理画面を備え、{languages, number}言語に対応した<strong>TanStack StartのフルスタックSaaS</strong>を、自分のリポジトリに置かれるテスト済みの素のコードとして生成するようになります。プロジェクト生成は今後のリリースで提供予定です。}}",
     "ctaPrimary": "開発を始める",
     "ctaSecondary": "内容を見る",
     "anchor": "<price></price>からの買い切り · 無期限アップデート · 初回利用前なら{days, number}日以内は全額返金",
@@ -17,7 +17,7 @@
   },
   "manifesto": {
     "p1": "作り方は、もうわかっているはずです。ただ、自分で作る必要はありません。",
-    "p3": "<accent>エージェントが壊せない土台の上に築こう</accent>。"
+    "p3": "<accent>あなたにしか作れない部分から始めよう</accent>。"
   },
   "cli": {
     "title": "技術構成を選び、コマンドを1つコピー。",
@@ -50,7 +50,7 @@
     "nextLabel": "続いて"
   },
   "line": {
-    "title": "しっかりした基盤。",
+    "title": "どうせ書くことになるボイラープレート。",
     "description": "どのSaaSにも初日から必要な4つの要素。すべて実装済みなので、同じ作業を繰り返す必要はありません。",
     "stations": {
       "auth": {
@@ -134,7 +134,7 @@
     "inviteCta": "プロダクトを掲載する"
   },
   "compare": {
-    "title": "他の選択肢。",
+    "title": "他のボイラープレート。",
     "description": "SaaSを始める3つの方法と、それぞれで後から背負うもの。",
     "options": {
       "free": {

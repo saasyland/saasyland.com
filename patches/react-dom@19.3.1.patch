@@ -1,0 +1,52 @@
+diff --git a/cjs/react-dom-client.development.js b/cjs/react-dom-client.development.js
+index 90a9293eb9d445819cfd7cdecc909a68e68973d2..05141ef82987bc3826c649615adeb17618751f89 100644
+--- a/cjs/react-dom-client.development.js
++++ b/cjs/react-dom-client.development.js
+@@ -15230,7 +15230,7 @@
+             offscreenSubtreeIsHidden = flags;
+             (offscreenSubtreeWasHidden = newOffscreenSubtreeWasHidden) &&
+             !prevProps
+-              ? ((flags = IncludeHostSingletons),
++              ? ((flags = IncludeHostSingletons | IncludeHostHoistables),
+                 0 !== (finishedWork.subtreeFlags & 8772) &&
+                   (flags |= IncludeWorkInProgressEffects),
+                 recursivelyTraverseReappearLayoutEffects(
+@@ -16216,7 +16216,7 @@
+               _eventPayloads$ii2 ||
+               offscreenSubtreeIsHidden ||
+               offscreenSubtreeWasHidden ||
+-              ((root = IncludeHostSingletons),
++              ((root = IncludeHostSingletons | IncludeHostHoistables),
+               (lanes = _eventPayloads$ii2 || offscreenSubtreeWasHidden),
+               (current = offscreenSubtreeIsHidden),
+               (_eventPayloads$ii2 = offscreenSubtreeWasHidden),
+@@ -16541,7 +16541,9 @@
+         case 26:
+           safelyDetachRef(finishedWork, finishedWork.return);
+           instance = finishedWork.stateNode;
+-          null !== finishedWork.memoizedState ||
++          (layoutEffectTraversalFlags & IncludeHostHoistables) ===
++            NoLayoutEffectTraversalFlags ||
++            null !== finishedWork.memoizedState ||
+             null === instance ||
+             offscreenSubtreeWasHidden ||
+             instance.parentNode.removeChild(instance);
+@@ -16679,7 +16681,9 @@
+           break;
+         case 26:
+           var instance = finishedWork.stateNode;
+-          null !== finishedWork.memoizedState ||
++          (layoutEffectTraversalFlags & IncludeHostHoistables) ===
++            NoLayoutEffectTraversalFlags ||
++            null !== finishedWork.memoizedState ||
+             null === instance ||
+             offscreenSubtreeIsHidden ||
+             mountHoistable(
+@@ -29944,6 +29948,7 @@
+       NoLayoutEffectTraversalFlags = 0,
+       IncludeWorkInProgressEffects = 1,
+       IncludeHostSingletons = 2,
++      IncludeHostHoistables = 4,
+       offscreenSubtreeIsHidden = !1,
+       offscreenSubtreeWasHidden = !1,
+       offscreenDirectParentIsHidden = !1,

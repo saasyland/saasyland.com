@@ -13,6 +13,7 @@ import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigatio
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
 import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/idle-preload"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "../../src/lib/module-preloads"
+import { PRESS_STYLE } from "../../src/integrations/react-aria/react-aria.styles"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/test"
@@ -20,6 +21,7 @@ import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "../pages/b
 
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
+const STYLESHEET_LINK = /<link\b[^>]*\brel="stylesheet"/u
 const ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="(?<entry>[^"]+)")[^>]*>/u
 const SERVER_FUNCTION = "**/_serverFn/**"
 const MOBILE_VIEWPORT = { height: 844, width: 390 }
@@ -658,6 +660,27 @@ test.describe("script hints", () => {
       expect(hints).toHaveLength(1)
       expect(hints[0]).toContain(` href="${String(entry)}"`)
       expect(hints[0]?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
+    })
+  }
+})
+
+test.describe("React Aria's press style", () => {
+  for (const path of PUBLIC_PAGES) {
+    test(`${path} arrives in the HTML ahead of the stylesheet, so hydration inserts no style of its own`, async ({ page, request }) => {
+      const html = await (await request.get(path)).text()
+      const pressStyle = html.indexOf(`<style id="${PRESS_STYLE.id}">`)
+
+      expect(pressStyle).toBeGreaterThan(-1)
+      expect(pressStyle).toBeLessThan(html.search(STYLESHEET_LINK))
+
+      await visit(page, path)
+
+      const pressStyles = await page.evaluate(
+        (css) => Array.from(document.querySelectorAll("style"), ({ textContent }) => textContent.replaceAll(/\s+/gu, "")).filter((text) => text === css),
+        PRESS_STYLE.css.replaceAll(/\s+/gu, ""),
+      )
+
+      expect(pressStyles).toHaveLength(1)
     })
   }
 })

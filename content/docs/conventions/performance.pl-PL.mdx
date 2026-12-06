@@ -402,6 +402,25 @@ Nagłówek `Link` Workera w odpowiedziach HTML wymienia czcionki danego języka 
 
 Zmierzone na saasyland.com w Chromium, 15 przeplatanych przebiegów na wariant na trzech stronach, z rzeczywistym czasem Early Hints na brzegu sieci: zapowiedź czcionek obniżyła First Contentful Paint z 168–208 ms do 144–164 ms. Zapowiedź arkusza stylów oszczędzała kolejne 12–28 ms, gdy jego URL był aktualny, a nic, gdy wdrożenie go zastąpiło; 25 minut po wdrożeniu 67 z 91 stron z mapy witryny, które dostały Early Hints, wciąż zapowiadało poprzedni arkusz stylów. `<link>` arkusza stylów jest w pierwszym kilobajcie każdej strony, więc przeglądarka znajduje go w pierwszych bajtach HTML-a. Zapowiadaj tylko pliki, których URL-e przetrwają wdrożenie.
 
+## Style bibliotek przychodzą razem ze stroną [#library-styles-arrive-with-the-page]
+
+Arkusz stylów, który pojawia się, gdy strona jest już na ekranie, zmusza przeglądarkę do przeliczenia stylów każdego elementu i ponownego ułożenia strony. React Aria dodaje taki arkusz: pierwszy komponent reagujący na naciśnięcie, który się hydratuje, czyli przycisk, link albo przełącznik, wstawia do `<head>` element `<style id="react-aria-pressable-style">`, warstwę kaskady ustawiającą `touch-action` na każdym elemencie z `data-react-aria-pressable`, żeby stuknięcie nie czekało na podwójne stuknięcie powiększające stronę. Na stronie głównej, przy sześciokrotnym spowolnieniu procesora, było to jedno zadanie trwające około 240 ms po hydratacji, z czego 154 ms zajęło przeliczenie stylów 2895 elementów.
+
+Główna trasa renderuje ten sam styl w `<head>`, z `PRESS_STYLE` w `src/integrations/react-aria/react-aria.styles.ts`, przed arkuszem stylów. React Aria przed wstawieniem stylu szuka jego identyfikatora, znajduje go i niczego nie wstawia. Przed arkuszem stylów jego nienazwana warstwa pozostaje najsłabsza, tak jak wtedy, gdy React Aria wstawiała swoją kopię na początek `<head>`, więc `touch-none` i `touch-manipulation` nadal wygrywają tam, gdzie ustawia je komponent.
+
+`react-aria.styles.component.test.tsx` renderuje przycisk React Aria i nie przechodzi, gdy styl wstawiany przez React Aria różni się od `PRESS_STYLE` identyfikatorem lub regułami, więc aktualizacja React Aria, która je zmieni, zostanie wychwycona. `e2e/specs/navigation.spec.ts` sprawdza, że każda publiczna strona ma ten styl przed arkuszem stylów i po hydratacji zawiera dokładnie jedną jego kopię.
+
+Lighthouse 13.7, build z `bun run build:test` za proxy HTTP/2 z kompresją, siedmiokrotne spowolnienie procesora, mediany z pięciu przeplatanych przebiegów. Styl kosztuje tym więcej, im więcej elementów ma strona, więc krótkie strony prawie się nie zmieniają:
+
+| Pomiar                                 | Przed  | Po     |
+| -------------------------------------- | ------ | ------ |
+| `/`, komputer: wynik                   | 87     | 92     |
+| `/`, komputer: Total Blocking Time     | 301 ms | 227 ms |
+| `/`, telefon: wynik                    | 98     | 99     |
+| `/`, telefon: Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`, telefon: Total Blocking Time | 101 ms | 100 ms |
+| `/docs`, telefon: Total Blocking Time  | 110 ms | 108 ms |
+
 ## Providery nigdy nie otaczają outletu trasy
 
 TanStack Router otacza outlety tras granicami Suspense, a React hydratuje te granice później, w małych porcjach. Provider kontekstu nad nimi, którego wartość zmienia się zaraz po hydratacji, zmusza React do zhydratowania wszystkiego poniżej naraz:

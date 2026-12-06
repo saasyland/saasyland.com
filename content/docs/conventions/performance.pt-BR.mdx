@@ -402,6 +402,25 @@ O header `Link` do Worker nas respostas HTML cita as fontes do locale e nada mai
 
 Medido em saasyland.com com o Chromium, 15 execuções intercaladas por variante em três páginas, com o tempo real dos Early Hints na edge: anunciar as fontes levou o First Contentful Paint de 168–208 ms para 144–164 ms. Anunciar a folha de estilo economizou outros 12–28 ms quando a URL dela estava atual e nada quando um deploy a havia substituído; 25 minutos depois de um deploy, 67 das 91 páginas do sitemap que receberam Early Hints ainda anunciavam a folha de estilo anterior. O `<link>` da folha de estilo fica no primeiro kilobyte de cada página, então o navegador o encontra nos primeiros bytes do HTML. Anuncie só arquivos cujas URLs sobrevivem a um deploy.
 
+## Os estilos das bibliotecas chegam com a página [#library-styles-arrive-with-the-page]
+
+Uma folha de estilos que aparece quando a página já está na tela obriga o navegador a recalcular o estilo de cada elemento e a refazer o layout da página. O React Aria adiciona uma: o primeiro componente pressionável que hidrata, um botão, um link ou um toggle, insere `<style id="react-aria-pressable-style">` no `<head>`, uma camada de cascata que define `touch-action` em cada elemento com `data-react-aria-pressable`, para que um toque não espere um toque duplo de zoom. Na página inicial, com a CPU seis vezes mais lenta, isso era uma tarefa de cerca de 240 ms depois da hidratação, 154 ms dela recalculando o estilo de 2.895 elementos.
+
+A rota raiz renderiza o mesmo estilo no `<head>`, a partir de `PRESS_STYLE` em `src/integrations/react-aria/react-aria.styles.ts`, antes da folha de estilos. O React Aria procura o id do estilo antes de inserir um, encontra e não insere nada. Antes da folha de estilos, a sua camada sem nome continua sendo a mais fraca, como quando o React Aria punha a sua cópia no início do `<head>`, então `touch-none` e `touch-manipulation` continuam vencendo onde um componente os define.
+
+`react-aria.styles.component.test.tsx` renderiza um botão do React Aria e falha quando o estilo que o React Aria insere difere de `PRESS_STYLE` no id ou nas regras, então uma atualização do React Aria que os mude é percebida. `e2e/specs/navigation.spec.ts` verifica que cada página pública traz o estilo antes da folha de estilos e tem uma única cópia dele depois de hidratada.
+
+Lighthouse 13.7, um build de `bun run build:test` atrás de um proxy HTTP/2 com compressão, a CPU sete vezes mais lenta, medianas de cinco execuções intercaladas. O estilo custa mais quanto mais elementos uma página tem, então as páginas curtas quase não mudam:
+
+| Medida                                 | Antes  | Depois |
+| -------------------------------------- | ------ | ------ |
+| `/`, desktop: pontuação                | 87     | 92     |
+| `/`, desktop: Total Blocking Time      | 301 ms | 227 ms |
+| `/`, celular: pontuação                | 98     | 99     |
+| `/`, celular: Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`, celular: Total Blocking Time | 101 ms | 100 ms |
+| `/docs`, celular: Total Blocking Time  | 110 ms | 108 ms |
+
 ## Os providers nunca envolvem um outlet de rota
 
 O TanStack Router envolve os outlets de rota em boundaries de Suspense, e o React hidrata essas boundaries depois, em pequenas fatias. Um provider de contexto acima delas cujo valor muda logo após a hidratação força o React a hidratar tudo o que está abaixo dele de uma vez:

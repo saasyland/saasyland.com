@@ -7,6 +7,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 import { ThemeProvider } from "~/src/providers/theme-provider"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
+import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -63,6 +64,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
         <ScriptOnce>{import.meta.env.SSR ? missingFileRecoveryScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? localeSuggestionScript() : ""}</ScriptOnce>
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
+        <style id={PRESS_STYLE.id}>{PRESS_STYLE.css}</style>
         <DocumentHead />
         {I18N.SUPPORTED_LOCALES.filter((supported) => supported !== locale).map((alternate) => (
           <meta content={toOpenGraphLocale(alternate)} key={alternate} property="og:locale:alternate" />

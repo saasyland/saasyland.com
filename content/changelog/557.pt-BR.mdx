@@ -1,0 +1,1 @@
+- Corrigido: quando a primeira requisição após iniciar o servidor era cancelada, por exemplo por um recarregamento durante um primeiro carregamento lento, as requisições seguintes não esperam mais para sempre nem respondem 500; cada uma carrega o que precisa, e um resultado carregado é compartilhado assim que fica pronto.

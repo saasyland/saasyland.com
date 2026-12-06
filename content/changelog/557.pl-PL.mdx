@@ -1,0 +1,1 @@
+- Naprawiono: gdy pierwsze żądanie po uruchomieniu serwera zostało anulowane, np. przez odświeżenie strony w trakcie wolnego pierwszego wczytywania, kolejne żądania nie czekają już w nieskończoność i nie odpowiadają błędem 500; każde wczytuje to, czego potrzebuje, a wczytany wynik jest współdzielony, gdy tylko jest gotowy.

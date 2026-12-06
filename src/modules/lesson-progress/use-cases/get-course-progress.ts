@@ -11,15 +11,12 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-const published = eq(lesson.status, LESSON_STATUS.PUBLISHED)
-
-const publishedLessonOfCourse = and(eq(lesson.courseId, course.id), published)
-
-const publishedLessonInProgress = and(eq(lesson.id, lessonProgress.lessonId), published)
-
 export const getCourseProgress = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
   .handler(async () => {
+    const published = eq(lesson.status, LESSON_STATUS.PUBLISHED)
+    const publishedLessonOfCourse = and(eq(lesson.courseId, course.id), published)
+    const publishedLessonInProgress = and(eq(lesson.id, lessonProgress.lessonId), published)
     const [courses, learners] = await db.batch([
       db
         .select({ id: course.id, lessons: count(lesson.id), title: course.title })

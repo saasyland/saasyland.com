@@ -1,0 +1,1 @@
+- Fixed: pages hydrate again under `bun run dev`. Four server functions built Drizzle queries outside their handlers, and TanStack Start’s import protection then stopped the browser from loading the app.

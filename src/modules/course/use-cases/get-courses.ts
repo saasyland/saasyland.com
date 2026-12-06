@@ -13,8 +13,6 @@ import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-const lessons = count(lesson.id)
-
 const OTHER = sql.identifier("other_course")
 
 const otherColumn = (column: { readonly name: string }) => sql`${OTHER}.${sql.identifier(column.name)}`
@@ -23,13 +21,6 @@ const place =
   sql<number>`(select count(*) from ${course} as ${OTHER} where (${otherColumn(course.position)}, ${otherColumn(course.id)}) < (${course.position}, ${course.id})) + ${FIRST_POSITION}`.mapWith(
     Number,
   )
-
-const sortColumns = {
-  kind: course.kind,
-  lessons,
-  status: course.status,
-  updatedAt: course.updatedAt,
-}
 
 const titled = (text = ""): SQL[] => {
   if (text.length === 0) {
@@ -52,6 +43,13 @@ export const getCourses = createServerFn({ method: "GET" })
   .middleware([authorized({ course: ["read"] })])
   .validator((input: Course["getCourses"]) => courseZodSchemas.getCourses.parse(input))
   .handler(async ({ data }) => {
+    const lessons = count(lesson.id)
+    const sortColumns = {
+      kind: course.kind,
+      lessons,
+      status: course.status,
+      updatedAt: course.updatedAt,
+    }
     const where = matching(data.search, data.filters)
     const having = and(...withinNumbers(lessons, data.filters.lessons))
     const listed = db

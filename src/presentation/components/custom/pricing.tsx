@@ -188,13 +188,18 @@ const TierColumn = ({ Action, tier }: Readonly<{ Action: TierAction; tier: Licen
   )
 }
 
-const RegionalPricing = (): JSX.Element => {
+const RegionalPricing = ({ className }: Readonly<{ className: string }>): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
   const declined = useHydrated() && readCookie({ header: document.cookie, name: PPP_COOKIE }) === PPP_DECLINED
 
   return (
-    <CheckboxField defaultSelected={!declined} key={String(declined)} onChange={storeRegionalChoice}>
-      <CheckboxButton className="group ppp-offer mt-6 cursor-pointer items-start gap-3 rounded-lg border border-ring/35 bg-ring/6 px-5 py-4">
+    <CheckboxField
+      className={cn("ppp-offer pointer-events-none sticky z-20 mb-4 justify-end", className)}
+      defaultSelected={!declined}
+      key={String(declined)}
+      onChange={storeRegionalChoice}
+    >
+      <CheckboxButton className="group pointer-events-auto flex w-full cursor-pointer items-start gap-3 rounded-lg border border-ring/35 bg-[color-mix(in_oklab,var(--ring)_8%,var(--background))] px-4 py-3 shadow-lg shadow-background/60 sm:w-fit">
         <span className="relative mt-0.75 flex size-4 shrink-0 rounded-sm border border-input bg-background transition-colors group-has-checked:border-primary group-has-checked:bg-primary group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-ring">
           <Check
             aria-hidden
@@ -245,17 +250,19 @@ const PricingTrust = (): JSX.Element => {
   )
 }
 
-export const PricingTiers = ({ Action }: Readonly<{ Action: TierAction }>): JSX.Element => (
-  <div className="@container">
-    <HighlightGroup className="grid overflow-hidden rounded-lg border border-border @2xl:grid-cols-3" name="pricing-highlight">
-      {LICENSE_TIERS.map((tier) => (
-        <TierColumn Action={Action} key={tier} tier={tier} />
-      ))}
-    </HighlightGroup>
+export const PricingTiers = ({ Action, offerClassName }: Readonly<{ Action: TierAction; offerClassName: string }>): JSX.Element => (
+  <>
+    <div className="@container">
+      <RegionalPricing className={offerClassName} />
+      <HighlightGroup className="grid overflow-hidden rounded-lg border border-border @2xl:grid-cols-3" name="pricing-highlight">
+        {LICENSE_TIERS.map((tier) => (
+          <TierColumn Action={Action} key={tier} tier={tier} />
+        ))}
+      </HighlightGroup>
+    </div>
 
-    <RegionalPricing />
     <PricingTrust />
-  </div>
+  </>
 )
 
 export const TierStructuredData = (): JSX.Element => {

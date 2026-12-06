@@ -28,7 +28,7 @@ const TierCheckoutButton: TierAction = ({ featured, tier }) => {
 
 const Tiers = (): JSX.Element => (
   <MotionProvider>
-    <PricingTiers Action={TierCheckoutButton} />
+    <PricingTiers Action={TierCheckoutButton} offerClassName="top-3" />
   </MotionProvider>
 )
 

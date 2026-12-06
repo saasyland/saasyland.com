@@ -517,6 +517,19 @@ Drugi build Tailwind w arkuszu stylów trasy zawierał kiedyś własne `.hidden`
 - **Filmy kursów** są wcześniej kodowane do adaptacyjnego HLS i serwowane z R2 z cache Workers. Zobacz [Wideo](/docs/features/videos).
 - **Wideo sterowane przewijaniem.** Obecnie w serwisie go nie ma. Film, którego czas podąża za pozycją przewijania, musi być zakodowany w trybie all-intra (każda klatka jest klatką kluczową, `keyint=1`): w zwykłym kodowaniu przewinięcie do klatki trwa około 200 ms, w all-intra około 3 ms, a żadne wygładzanie w JavaScripcie nie sprawi, że przewijanie z opóźnieniem 200 ms będzie płynne.
 
+## Powtarzaną ikonę rysuje się raz [#a-repeated-icon-is-drawn-once]
+
+Ikona SVG wstawiona w HTML niesie w nim swoje ścieżki i atrybuty, więc ikona powtarzana na liście powtarza je wszystkie. Strona główna rysowała znacznik albo znak kodu z `FeatureCheck` 74 razy, a klepsydrę przy każdej opcji konfiguratora CLI, która dopiero się pojawi, 29 razy. `IconSymbol` w `icon-symbol.tsx` rysuje ikonę raz, wewnątrz `<symbol>`, a `IconUse` powtarza ją elementem `<use>`, który wskazuje identyfikator symbolu: `FeatureLegend` rysuje ikonę każdego źródła, którą powtarza każdy `FeatureCheck` na stronie, a uwaga konfiguratora o opcjach, które dopiero się pojawią, rysuje klepsydrę, którą powtarza każda taka opcja. Przeglądarka maluje `<use>` tak samo jak ikonę, którą wskazuje, więc strona wygląda tak samo. Używaj tej pary dla ikony, którą powtarza lista i którą zawsze rysuje jeden element tej samej strony, tak jak robi to legenda; `icon-symbol.component.test.tsx` sprawdza, że ścieżki ikony występują w dokumencie tylko raz.
+
+Na buildzie z `bun run build:test` HTML, który wysyła Worker:
+
+| HTML                           | Przed   | Po      |
+| ------------------------------ | ------- | ------- |
+| `/`, rozmiar w bajtach         | 598 502 | 570 747 |
+| `/`, liczba elementów          | 2922    | 2763    |
+| `/features`, rozmiar w bajtach | 264 977 | 246 513 |
+| `/features`, liczba elementów  | 1465    | 1383    |
+
 ## Odsłanianie przy przewijaniu
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) płynnie pokazuje sekcje strony głównej, gdy wchodzą w obszar widoku. Współdzieli jeden `IntersectionObserver` między wszystkimi instancjami, na podstawie pierwszego callbacku obserwatora decyduje, czy element zaczyna się poniżej pierwszego ekranu, i zapisuje atrybuty `data-reveal` bezpośrednio, bez stanu React i bez ponownego renderowania. Wersja, która trzymała widoczność w stanie React, podwoiła Total Blocking Time, ponieważ każda sekcja renderowała się ponownie, a układ strony był obliczany dwa razy. Nie przenoś tego z powrotem do stanu i nie zastępuj bez porównania.

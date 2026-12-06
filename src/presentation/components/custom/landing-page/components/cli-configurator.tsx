@@ -32,6 +32,7 @@ import { cn } from "~/src/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
+import { IconSymbol, IconUse } from "~/src/presentation/components/custom/icon-symbol"
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/components/runner-tabs"
 
@@ -58,7 +59,9 @@ const keepExtras = (extras: readonly StackExtra[], answers: Stack["partialAnswer
 
 const DEFAULT_STACK = resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices)
 
-const ComingMark = (): JSX.Element => <Hourglass aria-hidden className="size-2.5 shrink-0" />
+const COMING_MARK_CLASSNAME = "size-2.5 shrink-0"
+
+const comingMarkId = (comingId: string): string => `${comingId}-mark`
 
 const isRuled = (option: Stack["option"]): boolean => option.unavailableWhen !== undefined || option.visibleWhen !== undefined
 
@@ -150,7 +153,7 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
         {...(describedBy !== "" && { "aria-describedby": describedBy })}
       >
         {optionLabel([choiceId, option.id])}
-        {isComing && <ComingMark />}
+        {isComing && <IconUse className={COMING_MARK_CLASSNAME} id={comingMarkId(comingId)} />}
       </ToggleGroupItem>
     )
   }
@@ -336,7 +339,7 @@ export const CliConfigurator = (): JSX.Element => {
       <div className="flex flex-wrap items-center gap-x-6 border-b border-border bg-card px-3 md:px-5">
         <RunnerTabs className="w-auto border-b-0 py-2" onSelect={setRunner} taken={runner.id} />
         <p className="flex items-center gap-1.5 px-2.5 pb-2.5 text-spec text-muted-foreground md:ml-auto md:pb-0">
-          <ComingMark />
+          <IconSymbol className={COMING_MARK_CLASSNAME} icon={Hourglass} id={comingMarkId(comingId)} />
           <span id={comingId}>{t("coming")}</span>
         </p>
       </div>

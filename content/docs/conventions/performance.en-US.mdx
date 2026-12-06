@@ -517,6 +517,19 @@ A second Tailwind build in a route stylesheet once shipped its own `.hidden`, `.
 - **Course videos** are encoded ahead of time to adaptive HLS and served from R2 with the Workers cache. See [Videos](/docs/features/videos).
 - **Scroll-scrubbed video.** The site has none today. A video whose time follows the scroll position must be encoded all-intra (every frame a keyframe, `keyint=1`): a normal encode seeks in about 200 ms, an all-intra one in about 3 ms, and no amount of smoothing in JavaScript makes a 200 ms seek scrub.
 
+## A repeated icon is drawn once
+
+An inline SVG icon carries its paths and attributes in the HTML, so an icon repeated down a list repeats all of them. The landing page drew the check or the code mark of `FeatureCheck` 74 times and the hourglass beside each option of the CLI configurator that is still to come 29 times. `IconSymbol` in `icon-symbol.tsx` draws an icon once, inside a `<symbol>`, and `IconUse` repeats it with a `<use>` that points at the symbol's id: `FeatureLegend` draws the icon of each source, which every `FeatureCheck` on the page repeats, and the configurator's note about the options still to come draws the hourglass, which each such option repeats. The browser paints a `<use>` as the icon it points at, so the page looks the same. Use the pair for an icon that a list repeats and that one element of the same page always draws, as a legend does; `icon-symbol.component.test.tsx` checks that the icon's paths are in the document once.
+
+On a `bun run build:test` build, the HTML the Worker sends:
+
+| HTML                  | Before  | After   |
+| --------------------- | ------- | ------- |
+| `/`, bytes            | 598,502 | 570,747 |
+| `/`, elements         | 2,922   | 2,763   |
+| `/features`, bytes    | 264,977 | 246,513 |
+| `/features`, elements | 1,465   | 1,383   |
+
 ## Reveal on scroll
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fades landing sections in as they enter the viewport. It shares one `IntersectionObserver` between every instance, decides from the observer's first callback whether an element starts below the fold, and writes `data-reveal` attributes directly, with no React state and no re-render. A version that kept the visibility in React state doubled Total Blocking Time, because every section re-rendered and the page laid out twice. Do not move it back into state, and do not replace it without a comparison.

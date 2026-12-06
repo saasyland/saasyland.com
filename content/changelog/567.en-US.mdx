@@ -1,0 +1,1 @@
+- Changed: the landing page's HTML is 52 KB lighter. Each button of the CLI configurator's choices carried the classes that only a group of joined buttons uses, and a variant React Aria never sets; buttons now get those classes only in a joined group. The page looks the same. See [Performance](/docs/conventions/performance#the-html-carries-only-the-classes-that-can-apply).

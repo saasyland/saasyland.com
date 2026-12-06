@@ -1,0 +1,14 @@
+diff --git a/dist/esm/createStartHandler.js b/dist/esm/createStartHandler.js
+index 1e254286899cce0d9a33145e57a5dc14705b5615..f0f72cdc756a0bcbc80b0d63050ad8e2c5d2810a 100644
+--- a/dist/esm/createStartHandler.js
++++ b/dist/esm/createStartHandler.js
+@@ -39,6 +39,9 @@ function getEntries() {
+ 	if (!cachedEntries) cachedEntries = loadEntries().then((entries) => {
+ 		cachedEntries = entries;
+ 		return entries;
++	}, (error) => {
++		cachedEntries = void 0;
++		throw error;
+ 	});
+ 	return cachedEntries;
+ }

@@ -100,6 +100,7 @@
   "patchedDependencies": {
     "@tanstack/react-start-client@1.168.45": "patches/@tanstack%2Freact-start-client@1.168.45.patch",
     "react-aria@3.53.1": "patches/react-aria@3.53.1.patch",
+    "@tanstack/start-server-core@1.169.45": "patches/@tanstack%2Fstart-server-core@1.169.45.patch",
     "playwright-core@1.65.1": "patches/playwright-core@1.65.1.patch",
     "@tanstack/router-core@1.171.39": "patches/@tanstack%2Frouter-core@1.171.39.patch",
     "better-auth@1.7.27": "patches/better-auth@1.7.27.patch",

@@ -1,103 +1,106 @@
-import { type JSX, Suspense, useEffect, useState } from "react"
+import type { JSX, KeyboardEvent } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { useRouterState } from "@tanstack/react-router"
-import { ArrowRight, Languages, X } from "lucide-react"
+import { Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { deLocalizePathname, localizePathname, preferredLocale } from "~/src/integrations/use-intl/i18n.paths"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { cn } from "~/src/lib/cn"
-import { preloadWhenIdle } from "~/src/lib/idle-preload"
-import { isLocaleSuggestionSettled, settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
+import { dismissLocaleSuggestion, settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
 
-import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
+import { Button } from "~/src/presentation/components/shadcn/button"
 
-import type suggestionMessages from "~/messages/en-US/locale-suggestion.json"
+import germanMessages from "~/messages/de-DE/locale-suggestion.json"
+import englishMessages from "~/messages/en-US/locale-suggestion.json"
+import spanishMessages from "~/messages/es-ES/locale-suggestion.json"
+import frenchMessages from "~/messages/fr-FR/locale-suggestion.json"
+import italianMessages from "~/messages/it-IT/locale-suggestion.json"
+import japaneseMessages from "~/messages/ja-JP/locale-suggestion.json"
+import polishMessages from "~/messages/pl-PL/locale-suggestion.json"
+import portugueseMessages from "~/messages/pt-BR/locale-suggestion.json"
+import ukrainianMessages from "~/messages/uk-UA/locale-suggestion.json"
 
 const NAMESPACE = "locale-suggestion"
 
-const loadSuggestion = async (locale: SupportedLocale) => {
-  const messages = await loadNamespace<typeof suggestionMessages>({ locale, namespace: NAMESPACE })
-  const t = createTranslator({ locale, messages })
-
-  return { close: t("close"), label: t("label"), message: t("message"), switch: t("switch") }
+const MESSAGES: Record<SupportedLocale, typeof englishMessages> = {
+  "de-DE": germanMessages,
+  "en-US": englishMessages,
+  "es-ES": spanishMessages,
+  "fr-FR": frenchMessages,
+  "it-IT": italianMessages,
+  "ja-JP": japaneseMessages,
+  "pl-PL": polishMessages,
+  "pt-BR": portugueseMessages,
+  "uk-UA": ukrainianMessages,
 }
 
-interface LocaleSuggestionCardProps {
-  readonly href: string
-  readonly locale: SupportedLocale
-  readonly onDismiss: () => void
+const SHOWN_WHEN_SUGGESTED: Record<SupportedLocale, string> = {
+  "de-DE": "[html[data-locale-suggestion=de-DE]_&]:flex",
+  "en-US": "[html[data-locale-suggestion=en-US]_&]:flex",
+  "es-ES": "[html[data-locale-suggestion=es-ES]_&]:flex",
+  "fr-FR": "[html[data-locale-suggestion=fr-FR]_&]:flex",
+  "it-IT": "[html[data-locale-suggestion=it-IT]_&]:flex",
+  "ja-JP": "[html[data-locale-suggestion=ja-JP]_&]:flex",
+  "pl-PL": "[html[data-locale-suggestion=pl-PL]_&]:flex",
+  "pt-BR": "[html[data-locale-suggestion=pt-BR]_&]:flex",
+  "uk-UA": "[html[data-locale-suggestion=uk-UA]_&]:flex",
 }
 
-const LocaleSuggestionCard = ({ href, locale, onDismiss }: LocaleSuggestionCardProps): JSX.Element => {
-  const { data: copy } = useSuspenseQuery({
-    queryFn: () => loadSuggestion(locale),
-    queryKey: [NAMESPACE, locale],
-    staleTime: Infinity,
-  })
+const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {
+  const t = createTranslator({ locale, messages: { [NAMESPACE]: MESSAGES[locale] }, namespace: NAMESPACE })
 
-  return (
-    <aside
-      aria-label={copy.label}
-      className="fixed right-18 bottom-4 left-4 z-30 flex items-start gap-3 rounded-lg border border-border bg-card p-4 shadow-lg transition-[opacity,translate] duration-300 ease-exp motion-reduce:transition-none sm:left-auto sm:w-sm md:right-20 md:bottom-6 starting:translate-y-2 starting:opacity-0"
-      lang={locale}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          onDismiss()
-        }
-      }}
-    >
-      <span aria-hidden className="flex h-lh shrink-0 items-center text-body-sm text-ring">
-        <Languages className="size-4" strokeWidth={1.5} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-body-sm text-pretty text-foreground">{copy.message}</p>
-        <a className={cn(buttonVariants({ size: "sm" }), "mt-3")} href={href} hrefLang={locale} onClick={settleLocaleSuggestion}>
-          {copy.switch}
-          <ArrowRight aria-hidden data-icon="inline-end" />
-        </a>
-      </div>
-      <Button aria-label={copy.close} className="-mt-1 -mr-1 text-muted-foreground" onPress={onDismiss} size="icon-sm" variant="ghost">
-        <X aria-hidden className="size-3.5" />
-      </Button>
-    </aside>
-  )
+  return { close: t("close"), label: t("label"), locale, message: t("message"), switch: t("switch") }
+})
+
+const dismissOnEscape = (event: KeyboardEvent): void => {
+  if (event.key === "Escape") {
+    dismissLocaleSuggestion()
+  }
 }
 
-export const LocaleSuggestion = (): JSX.Element | undefined => {
+export const LocaleSuggestion = (): JSX.Element => {
   const pathname = useRouterState({ select: (state) => deLocalizePathname(state.location.pathname) })
-  const [suggested, setSuggested] = useState<SupportedLocale>()
-
   const currentLocale = getCurrentLocale()
 
-  useEffect(
-    () =>
-      preloadWhenIdle(() => {
-        const locale = preferredLocale(navigator.languages)
-
-        if (locale !== undefined && locale !== currentLocale && !isLocaleSuggestionSettled()) {
-          setSuggested(locale)
-        }
-      }),
-    [currentLocale],
-  )
-
-  if (suggested === undefined) {
-    return
-  }
-
-  const dismiss = (): void => {
-    settleLocaleSuggestion()
-    setSuggested(undefined)
-  }
-
   return (
-    <Suspense>
-      <LocaleSuggestionCard href={localizePathname({ locale: suggested, pathname })} locale={suggested} onDismiss={dismiss} />
-    </Suspense>
+    <div className="fixed inset-x-0 top-0 z-40 hidden h-locale-banner border-b border-border bg-card [html[data-locale-suggestion]_&]:block">
+      {SUGGESTIONS.filter(({ locale }) => locale !== currentLocale).map((suggestion) => (
+        <aside
+          aria-label={suggestion.label}
+          className={cn(
+            "mx-auto hidden h-full w-full max-w-site items-center justify-between gap-3 px-6 md:px-10",
+            SHOWN_WHEN_SUGGESTED[suggestion.locale],
+          )}
+          key={suggestion.locale}
+          lang={suggestion.locale}
+          onKeyDown={dismissOnEscape}
+        >
+          <p className="flex min-w-0 items-center gap-1.75 text-label tracking-normal">
+            <Languages aria-hidden className="size-3 shrink-0 text-ring md:size-3.25" />
+            <span className="truncate font-normal text-muted-foreground max-md:hidden">{suggestion.message}</span>
+            <a
+              className="whitespace-nowrap text-foreground underline decoration-ring/60 underline-offset-3 transition-[text-decoration-color] duration-200 ease-exp hover:decoration-ring"
+              href={localizePathname({ locale: suggestion.locale, pathname })}
+              hrefLang={suggestion.locale}
+              onClick={settleLocaleSuggestion}
+            >
+              {suggestion.switch} <span aria-hidden>→</span>
+            </a>
+          </p>
+          <Button
+            aria-label={suggestion.close}
+            className="text-muted-foreground max-lg:w-11 lg:-mr-1.75"
+            onPress={dismissLocaleSuggestion}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <X aria-hidden className="size-3.5" />
+          </Button>
+        </aside>
+      ))}
+    </div>
   )
 }

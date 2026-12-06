@@ -43,11 +43,11 @@ export const MobileMenu = (): JSX.Element => {
       <Button aria-label={t("components.custom.navigation.openMenu")} className="size-11 lg:hidden" size="icon-lg" variant="ghost">
         <Menu aria-hidden className="size-4.5" strokeWidth={1.5} />
       </Button>
-      <ModalOverlay className="fixed inset-0 z-50">
+      <ModalOverlay className="fixed inset-x-0 top-locale-banner bottom-0 z-50">
         <Modal className="h-full">
           <Dialog aria-label={t("components.custom.navigation.menu")} className="flex h-full flex-col outline-none">
             <div className="border-b border-border bg-background">
-              <div className="mx-auto flex h-header w-full max-w-site items-center justify-between gap-6 px-6 md:px-10">
+              <div className="mx-auto flex h-header-bar w-full max-w-site items-center justify-between gap-6 px-6 md:px-10">
                 <HomeLink onClick={close} />
                 <Button
                   aria-label={t("components.custom.navigation.closeMenu")}

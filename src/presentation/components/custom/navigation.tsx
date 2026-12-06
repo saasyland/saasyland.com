@@ -15,6 +15,7 @@ import { followAttributes } from "~/src/lib/seo"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
+import { LocaleSuggestion } from "~/src/presentation/components/custom/locale-suggestion"
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale-switcher"
 import { MobileMenu } from "~/src/presentation/components/custom/mobile-menu"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
@@ -107,10 +108,11 @@ export const Navigation = (): JSX.Element => {
       >
         {t("components.custom.navigation.skipToContent")}
       </a>
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/72 backdrop-blur-xl">
+      <LocaleSuggestion />
+      <header className="fixed inset-x-0 top-locale-banner z-40 border-b border-border bg-background/72 backdrop-blur-xl">
         <nav
           aria-label={t("components.custom.navigation.ariaLabel")}
-          className="mx-auto flex h-header w-full max-w-site items-center justify-between gap-6 px-6 md:px-10"
+          className="mx-auto flex h-header-bar w-full max-w-site items-center justify-between gap-6 px-6 md:px-10"
         >
           <HomeLink />
 

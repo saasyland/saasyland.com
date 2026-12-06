@@ -50,9 +50,10 @@ describe("the fixed site header", () => {
     expect(screen.getByRole("main")).toHaveClass("pt-header")
   })
 
-  it("lets the skeleton of a page that draws under the header start at the top", async () => {
+  it("lets the skeleton of a page that draws under the header start at the top, below the language suggestion bar when one shows", async () => {
     await renderPendingPage({ underHeader: true })
 
     expect(screen.getByRole("main")).not.toHaveClass("pt-header")
+    expect(screen.getByRole("main")).toHaveClass("pt-locale-banner")
   })
 })

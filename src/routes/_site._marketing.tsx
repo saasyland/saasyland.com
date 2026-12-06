@@ -19,7 +19,7 @@ const MarketingLayout = (): JSX.Element => {
   return (
     <>
       <PageFrame />
-      <main className={cn("relative z-10", { "pt-header": !isUnderHeader })} id={SITE_CONTENT_ID}>
+      <main className={cn("relative z-10", { "pt-header": !isUnderHeader, "pt-locale-banner": isUnderHeader })} id={SITE_CONTENT_ID}>
         <Outlet />
       </main>
       <Footer />

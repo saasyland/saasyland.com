@@ -173,9 +173,14 @@ export const CORE_FLOWS = [
     feature: FLOW_FEATURE.I18N,
     id: "language-suggestion",
     outcome:
-      "A visitor whose browser prefers another of the site's languages is offered the same page in it, worded in that language, once the page is idle; following or dismissing the offer ends it for good",
+      "A visitor whose browser prefers another of the site's languages finds a bar above the header from the first paint that offers the same page in it, worded in that language, and nothing on the page moves down; following or dismissing the offer ends it for good",
     status: FLOW_STATUS.COVERED,
     tests: [
+      { spec: "locale-suggestion.spec.ts", title: "/ shows the offer above the header from the first paint and pushes nothing down while it loads" },
+      {
+        spec: "locale-suggestion.spec.ts",
+        title: "/docs/getting-started/installation shows the offer above the header from the first paint and pushes nothing down while it loads",
+      },
       {
         spec: "locale-suggestion.spec.ts",
         title: "a browser that prefers German is offered the English page in German, and the offer opens the German page",
@@ -183,6 +188,11 @@ export const CORE_FLOWS = [
       { spec: "locale-suggestion.spec.ts", title: "a dismissed offer stays away after a reload" },
       { spec: "locale-suggestion.spec.ts", title: "Escape closes the offer from the keyboard" },
       { spec: "locale-suggestion.spec.ts", title: "a browser that prefers the page's language is offered nothing" },
+      { spec: "locale-suggestion.spec.ts", title: "on a desktop the offer's close button ends where the header's last control ends" },
+      {
+        spec: "locale-suggestion.spec.ts",
+        title: "on a phone › the offer is a single link above the header, with its close button over the menu button, and a tap closes it",
+      },
     ],
   },
   {

@@ -27,7 +27,7 @@ const AuthLayout = (): JSX.Element => {
 
   return (
     <div className="dark grid min-h-svh grid-cols-[minmax(0,var(--form-width))] grid-rows-[auto_1fr] justify-center bg-background px-(--gutter) text-foreground [--form-width:--spacing(105)] [--gutter:--spacing(6)] md:[--gutter:--spacing(10)] lg:grid-cols-2 lg:px-0">
-      <header className="relative z-10 col-span-full row-start-1 flex h-header items-center justify-between gap-6 lg:grid lg:grid-cols-subgrid lg:px-(--gutter)">
+      <header className="relative z-10 col-span-full row-start-1 flex h-header-bar items-center justify-between gap-6 lg:grid lg:grid-cols-subgrid lg:px-(--gutter)">
         <Link
           className="flex h-11 items-center justify-self-start rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           to={ROUTES.HOME}

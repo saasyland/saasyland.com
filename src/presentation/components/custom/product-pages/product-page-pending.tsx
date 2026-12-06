@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-32"
+const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32"
 
 const ITEMS = ["first", "second", "third", "fourth"] as const
 

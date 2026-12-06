@@ -43,7 +43,7 @@ const ChaptersPending = ({ compact }: { readonly compact: boolean }): JSX.Elemen
 
 export const CataloguePending = (): JSX.Element => (
   <section aria-busy="true" className="relative">
-    <div className="mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-32">
+    <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
       <Skeleton className="h-lh w-full max-w-[14ch] scale-y-75 text-headline-peak" />
       <div className="mt-6 flex max-w-2xl flex-col text-lead">
         <Skeleton className="h-lh w-full scale-y-70" />
@@ -74,7 +74,7 @@ export const CataloguePending = (): JSX.Element => (
 
 export const CoursePending = (): JSX.Element => (
   <section aria-busy="true" className="relative">
-    <div className="mx-auto grid w-full max-w-site px-6 pt-16 pb-24 md:px-10 md:pt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_0.75rem_23rem] lg:gap-x-10 xl:gap-x-14">
+    <div className="mx-auto grid w-full max-w-site px-6 pt-16 pb-section md:px-10 md:pt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_0.75rem_23rem] lg:gap-x-10 xl:gap-x-14">
       <div className="min-w-0">
         <Skeleton className="h-lh w-24 scale-y-70 text-body-sm" />
         <div className="mt-8">

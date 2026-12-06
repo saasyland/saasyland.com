@@ -1,0 +1,1 @@
+- 変更: ハイドレーションの直後に、ページがブラウザにすべての要素のスタイルを再計算させることはなくなりました。React Aria は最初のボタンがハイドレートされたときに押下用のスタイルを `<head>` に追加していましたが、root ルートがそのスタイルをページと一緒にレンダリングするようになったため、React Aria は何も追加しません。Lighthouse のデスクトップのプリセットで CPU を 7 倍に減速すると、ランディングページの Total Blocking Time は 301 ms から 227 ms に、スコアは 87 から 92 になりました。[パフォーマンス](/docs/conventions/performance#library-styles-arrive-with-the-page)を参照してください。

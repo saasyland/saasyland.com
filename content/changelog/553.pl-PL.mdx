@@ -1,0 +1,1 @@
+- Zmieniono: `bun run dev` i `bun run db:seed:local` przed startem stosują jeszcze niezastosowane migracje do lokalnej bazy deweloperskiej, więc świeży klon repozytorium ani nowo pobrana migracja nie kończą się już błędem `no such table`. `bun run db:migrate:local` stosuje je bez pytania o potwierdzenie. Zobacz [Pierwsze uruchomienie](/docs/getting-started/first-run).

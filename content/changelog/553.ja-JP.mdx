@@ -1,0 +1,1 @@
+- 変更：`bun run dev` と `bun run db:seed:local` は、起動する前にまだ適用されていないマイグレーションをローカルの開発用データベースに適用するようになりました。新しくクローンしたときや新しいマイグレーションを pull したときに、`no such table` で失敗しなくなります。`bun run db:migrate:local` は確認なしで適用します。[初回起動](/docs/getting-started/first-run)を参照してください。

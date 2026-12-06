@@ -23,6 +23,7 @@ const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.j
 const MODULE_PRELOAD_TAG = new RegExp(`<link\\b[^>]*\\brel="${MODULE_PRELOAD}"[^>]*>`, "gu")
 const ENTRY_SCRIPT = /<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="(?<entry>[^"]+)")[^>]*>/u
 const SERVER_FUNCTION = "**/_serverFn/**"
+const SONNER_TOASTER = "[data-sonner-toaster]"
 const MOBILE_VIEWPORT = { height: 844, width: 390 }
 const WIDEST_VIEWPORT = { height: 1440, width: 2560 }
 const HEADER_VIEWPORTS = [
@@ -744,4 +745,24 @@ test.describe("a link preloaded on hover", () => {
     await page.waitForLoadState("networkidle")
     expect(requests).toEqual([])
   })
+})
+
+test.describe("Sonner's styles", () => {
+  for (const path of PUBLIC_PAGES) {
+    test(`${path} gets them from its stylesheet and adds no style element for them`, async ({ page }) => {
+      await visit(page, path)
+
+      const sources = await page.evaluate(
+        (selector) => ({
+          inline: Array.from(document.querySelectorAll("style")).some(({ textContent }) => textContent.includes(selector)),
+          linked: Array.from(document.styleSheets).some(
+            (sheet) => sheet.href !== null && Array.from(sheet.cssRules).some((rule) => rule.cssText.includes(selector)),
+          ),
+        }),
+        SONNER_TOASTER,
+      )
+
+      expect(sources).toStrictEqual({ inline: false, linked: true })
+    })
+  }
 })

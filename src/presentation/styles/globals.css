@@ -8,6 +8,7 @@
 @import "shadcn/tailwind.css";
 @import "@fumadocs/base-ui/css/shadcn.css";
 @import "@fumadocs/base-ui/css/preset.css";
+@import "sonner/dist/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant signed-in (&:where([data-session] *));

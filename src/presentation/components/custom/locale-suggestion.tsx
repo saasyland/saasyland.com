@@ -66,7 +66,10 @@ export const LocaleSuggestion = (): JSX.Element => {
   const currentLocale = getCurrentLocale()
 
   return (
-    <div className="fixed inset-x-0 top-0 z-40 hidden h-locale-banner border-b border-border bg-card [html[data-locale-suggestion]_&]:block">
+    <div
+      className="fixed inset-x-0 top-0 z-40 hidden h-locale-banner border-b border-border bg-card [html[data-locale-suggestion]_&]:block"
+      data-nosnippet
+    >
       {SUGGESTIONS.filter(({ locale }) => locale !== currentLocale).map((suggestion) => (
         <aside
           aria-label={suggestion.label}

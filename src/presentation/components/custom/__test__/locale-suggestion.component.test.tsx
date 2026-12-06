@@ -64,6 +64,7 @@ describe("language suggestion banner", () => {
     )
     expect(screen.queryByRole("complementary", { name: englishSuggestion.label })).toBeNull()
     expect(offers[0]?.parentElement).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}]_&]:block`)
+    expect(offers[0]?.parentElement).toHaveAttribute("data-nosnippet")
 
     for (const offer of offers) {
       const locale = offer.getAttribute("lang") ?? ""

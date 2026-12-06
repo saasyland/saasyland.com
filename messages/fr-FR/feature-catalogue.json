@@ -4,28 +4,35 @@
     "site": "Tourne sur ce site, dont le code est gratuit sous licence MIT"
   },
   "groups": {
+    "payments": {
+      "title": "Paiements et parcours d’achat.",
+      "features": {
+        "checkout": "Paiement avec Polar ou Stripe.",
+        "merchantOfRecord": "Taxe sur les ventes et TVA gérées par Polar.",
+        "portal": "Portail client.",
+        "regionalPricing": "Tarifs régionaux.",
+        "discounts": "Codes de réduction.",
+        "upgrades": "Passage à un forfait supérieur, en ne payant que la différence.",
+        "refunds": "Remboursements intégraux et partiels.",
+        "confirmationEmail": "E-mail de confirmation d’achat."
+      }
+    },
+    "licences": {
+      "title": "Clés de licence.",
+      "features": {
+        "licences": "Clés de licence limitées en machines.",
+        "licenceApi": "API pour activer et vérifier les clés.",
+        "licencePage": "Page de la licence avec les étapes de mise en route.",
+        "revocation": "Clés révoquées en cas de remboursement."
+      }
+    },
     "accounts": {
       "title": "Comptes et connexion.",
       "features": {
         "password": "Inscription par e-mail avec lien de confirmation.",
         "oauth": "Connexion avec Google et GitHub.",
         "twoFactor": "Authentification à deux facteurs.",
-        "breachedPasswords": "Réinitialisation et mots de passe compromis.",
-        "sessions": "Sessions actives.",
-        "emails": "E-mails de compte dans la langue du destinataire.",
-        "invitations": "Invitations dans l’équipe."
-      }
-    },
-    "payments": {
-      "title": "Paiements, licences et facturation.",
-      "features": {
-        "checkout": "Paiement avec Polar.",
-        "stripe": "Stripe à la place de Polar.",
-        "licences": "Clés de licence limitées en machines.",
-        "licenceApi": "API de licence pour la ligne de commande.",
-        "regionalPricing": "Tarifs régionaux.",
-        "upgrades": "Passage à un forfait supérieur.",
-        "discounts": "Codes de réduction."
+        "breachedPasswords": "Réinitialisation et mots de passe compromis."
       }
     },
     "admin": {
@@ -34,14 +41,26 @@
         "dashboard": "Tableau de bord des revenus et des inscriptions.",
         "users": "Gestion des utilisateurs.",
         "impersonation": "Emprunt d’identité.",
-        "dataGrid": "Une seule grille de données pour tous les tableaux.",
-        "orders": "Commandes et clients.",
         "commandPalette": "Palette de commandes.",
+        "orders": "Commandes et clients.",
         "products": "Produits dans Polar.",
-        "refunds": "Remboursements dans Polar.",
         "roles": "Rôles d’administrateur et d’éditeur.",
         "auditLog": "Journal d’audit.",
+        "invitations": "Invitations dans l’équipe.",
         "live": "Console en temps réel."
+      }
+    },
+    "editors": {
+      "title": "Tableaux et éditeurs.",
+      "features": {
+        "dataGrid": "Une seule grille de données pour tous les tableaux.",
+        "gridFilters": "Filtres par texte, options, nombres et dates.",
+        "gridLayout": "Colonnes à masquer, épingler, redimensionner et réordonner.",
+        "csvExport": "Export CSV de toutes les lignes correspondantes.",
+        "rowReorder": "Lignes réordonnées par glisser-déposer.",
+        "blogEditor": "Éditeur visuel du blog qui publie par pull request.",
+        "courseEditor": "Éditeur de cours et de leçons.",
+        "newsletterEditor": "Éditeur de newsletter avec aperçu."
       }
     },
     "workspace": {
@@ -49,20 +68,59 @@
       "features": {
         "billing": "Page de facturation.",
         "settings": "Paramètres du compte.",
+        "sessions": "Sessions actives avec leur pays.",
         "deleteAccount": "Suppression du compte en libre-service.",
-        "timeZone": "Choix du fuseau horaire.",
-        "licencePage": "Page de la licence."
+        "timeZone": "Choix du fuseau horaire."
+      }
+    },
+    "growth": {
+      "title": "Statistiques et croissance.",
+      "features": {
+        "pageViews": "Pages vues et visites sans cookies.",
+        "funnel": "Entonnoir d’inscription et de paiement.",
+        "retention": "Fidélisation des acheteurs et attrition.",
+        "affiliates": "Recommandations d’affiliés."
       }
     },
     "content": {
-      "title": "Documentation, blog et cours.",
+      "title": "Documentation, blog et newsletter.",
       "features": {
         "docs": "Site de documentation.",
         "blog": "Blog en MDX.",
-        "courses": "Cours vidéo.",
-        "courseEditor": "Éditeur de cours.",
-        "blogEditor": "Éditeur du blog.",
-        "newsletter": "Newsletter."
+        "newsletter": "Newsletter en double opt-in.",
+        "changelog": "Journal des modifications dans toutes les langues."
+      }
+    },
+    "languages": {
+      "title": "Langues.",
+      "features": {
+        "languages": "{languages, number} langues.",
+        "translatedDocs": "Documentation dans toutes les langues.",
+        "emails": "E-mails de compte dans la langue du destinataire.",
+        "localeSuggestion": "Propose au visiteur sa propre langue.",
+        "styleGuides": "Guides de style et glossaires."
+      }
+    },
+    "courses": {
+      "title": "Cours vidéo.",
+      "features": {
+        "catalogue": "Catalogue public de cours.",
+        "courses": "Leçons gratuites, réservées aux inscrits ou payantes.",
+        "progress": "Progression enregistrée pour chaque leçon.",
+        "materials": "Ressources des leçons.",
+        "videoUploads": "Téléversement avec reprise dans votre propre R2.",
+        "streaming": "Streaming adaptatif (HLS).",
+        "signedLinks": "Liens vidéo signés qui expirent.",
+        "player": "Lecteur avec sous-titres et niveaux de qualité."
+      }
+    },
+    "seo": {
+      "title": "Référencement et partage.",
+      "features": {
+        "searchSnippets": "Titres pour la recherche et aperçus sociaux.",
+        "structuredData": "Données structurées pour les moteurs de recherche.",
+        "sitemap": "Sitemap daté dans toutes les langues.",
+        "indexNow": "Indexation immédiate avec IndexNow."
       }
     },
     "quality": {
@@ -70,23 +128,12 @@
       "features": {
         "coverage": "Seuil de couverture de {coverageThreshold, number} %.",
         "tests": "Tests unitaires, de composants et dans le navigateur.",
-        "agents": "Conventions de code pour les humains et les agents.",
         "ci": "CI sur chaque pull request.",
+        "agents": "Conventions pour les humains et les agents IA.",
         "strictCode": "Types, lint et formatage stricts.",
         "selfHosting": "Cloudflare ou votre propre serveur.",
         "splitApi": "Une API Hono séparée.",
         "prisma": "Drizzle ou Prisma."
-      }
-    },
-    "languages": {
-      "title": "Langues et référencement.",
-      "features": {
-        "languages": "{languages, number} langues.",
-        "translatedDocs": "Documentation dans toutes les langues.",
-        "styleGuides": "Guides de style et glossaires.",
-        "searchSnippets": "Titres pour la recherche et aperçus sociaux.",
-        "sitemap": "Sitemap daté dans toutes les langues.",
-        "indexNow": "IndexNow."
       }
     },
     "compliance": {
@@ -95,9 +142,10 @@
         "noTrackers": "Aucun traceur ni outil d’analyse tiers.",
         "securityHeaders": "En-têtes de sécurité stricts.",
         "accessibility": "Contrôles d’accessibilité.",
+        "legalPages": "Pages légales en {languages, number} langues.",
+        "rateLimits": "Limites de débit sur la connexion, les e-mails et le paiement.",
         "withdrawal": "Rétractation en ligne.",
         "consent": "Consentement à la fourniture immédiate.",
-        "legalPages": "Pages légales en {languages, number} langues.",
         "disclosure": "Politique de divulgation des vulnérabilités."
       }
     }

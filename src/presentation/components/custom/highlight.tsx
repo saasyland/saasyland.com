@@ -89,6 +89,7 @@ const HighlightGlow = ({ isLit, name }: Readonly<{ isLit: boolean; name: string 
         exit={HIDDEN}
         initial={HIDDEN}
         key={name}
+        layoutCrossfade={false}
         layoutId={name}
         transition={PRESS}
       />

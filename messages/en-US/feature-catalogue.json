@@ -4,28 +4,35 @@
     "site": "Runs on this site, and its code is free under the MIT licence"
   },
   "groups": {
+    "payments": {
+      "title": "Payments and checkout.",
+      "features": {
+        "checkout": "Checkout with Polar or Stripe.",
+        "merchantOfRecord": "Sales tax and VAT handled by Polar.",
+        "portal": "Customer portal.",
+        "regionalPricing": "Regional pricing.",
+        "discounts": "Discount codes.",
+        "upgrades": "Upgrades that charge only the difference.",
+        "refunds": "Full and partial refunds.",
+        "confirmationEmail": "Purchase confirmation email."
+      }
+    },
+    "licences": {
+      "title": "Licence keys.",
+      "features": {
+        "licences": "Licence keys with machine slots.",
+        "licenceApi": "API to activate and check keys.",
+        "licencePage": "Licence page with setup steps.",
+        "revocation": "Keys revoked on refund."
+      }
+    },
     "accounts": {
       "title": "Accounts and sign-in.",
       "features": {
         "password": "Email sign-up with a confirmation link.",
         "oauth": "Google and GitHub sign-in.",
         "twoFactor": "Two-factor authentication.",
-        "breachedPasswords": "Password reset and breach check.",
-        "sessions": "Active sessions.",
-        "emails": "Account emails in the reader’s language.",
-        "invitations": "Staff invitations."
-      }
-    },
-    "payments": {
-      "title": "Payments, licences and billing.",
-      "features": {
-        "checkout": "Polar checkout.",
-        "stripe": "Stripe instead of Polar.",
-        "licences": "Licence keys with machine slots.",
-        "licenceApi": "Licence API for a command line.",
-        "regionalPricing": "Regional pricing.",
-        "upgrades": "Tier upgrades.",
-        "discounts": "Discount codes."
+        "breachedPasswords": "Password reset and breach check."
       }
     },
     "admin": {
@@ -34,14 +41,26 @@
         "dashboard": "Revenue and sign-up dashboard.",
         "users": "User management.",
         "impersonation": "Impersonation.",
-        "dataGrid": "One data grid for every table.",
-        "orders": "Orders and customers.",
         "commandPalette": "Command palette.",
+        "orders": "Orders and customers.",
         "products": "Products in Polar.",
-        "refunds": "Refunds in Polar.",
         "roles": "Admin and editor roles.",
         "auditLog": "Audit log.",
+        "invitations": "Staff invitations.",
         "live": "Live console."
+      }
+    },
+    "editors": {
+      "title": "Tables and editors.",
+      "features": {
+        "dataGrid": "One data grid for every table.",
+        "gridFilters": "Filters for text, options, numbers and dates.",
+        "gridLayout": "Columns to hide, pin, resize and reorder.",
+        "csvExport": "CSV export of every matching row.",
+        "rowReorder": "Rows reordered by dragging.",
+        "blogEditor": "Visual blog editor that publishes by pull request.",
+        "courseEditor": "Course and lesson editor.",
+        "newsletterEditor": "Newsletter editor with a preview."
       }
     },
     "workspace": {
@@ -49,20 +68,59 @@
       "features": {
         "billing": "Billing page.",
         "settings": "Account settings.",
+        "sessions": "Active sessions with their country.",
         "deleteAccount": "Self-service account deletion.",
-        "timeZone": "Time zone preference.",
-        "licencePage": "Licence page."
+        "timeZone": "Time zone preference."
+      }
+    },
+    "growth": {
+      "title": "Analytics and growth.",
+      "features": {
+        "pageViews": "Cookieless page views and visits.",
+        "funnel": "Sign-up and checkout funnel.",
+        "retention": "Buyer retention and churn.",
+        "affiliates": "Affiliate referrals."
       }
     },
     "content": {
-      "title": "Docs, blog and courses.",
+      "title": "Docs, blog and newsletter.",
       "features": {
         "docs": "Documentation site.",
         "blog": "MDX blog.",
-        "courses": "Video courses.",
-        "courseEditor": "Course editor.",
-        "blogEditor": "Blog editor.",
-        "newsletter": "Newsletter."
+        "newsletter": "Newsletter with double opt-in.",
+        "changelog": "Changelog in every language."
+      }
+    },
+    "languages": {
+      "title": "Languages.",
+      "features": {
+        "languages": "{languages, number} languages.",
+        "translatedDocs": "Docs in every language.",
+        "emails": "Account emails in the reader’s language.",
+        "localeSuggestion": "Suggests the visitor’s own language.",
+        "styleGuides": "Style guides and glossaries."
+      }
+    },
+    "courses": {
+      "title": "Video courses.",
+      "features": {
+        "catalogue": "Public course catalogue.",
+        "courses": "Free, account-only and paid lessons.",
+        "progress": "Progress saved per lesson.",
+        "materials": "Lesson materials.",
+        "videoUploads": "Resumable uploads to your own R2.",
+        "streaming": "Adaptive streaming (HLS).",
+        "signedLinks": "Signed video links that expire.",
+        "player": "Player with captions and quality levels."
+      }
+    },
+    "seo": {
+      "title": "SEO and sharing.",
+      "features": {
+        "searchSnippets": "Search titles and social previews.",
+        "structuredData": "Structured data for search engines.",
+        "sitemap": "Dated sitemap with every language.",
+        "indexNow": "Instant indexing with IndexNow."
       }
     },
     "quality": {
@@ -70,23 +128,12 @@
       "features": {
         "coverage": "{coverageThreshold, number}% coverage gate.",
         "tests": "Unit, component and browser tests.",
-        "agents": "Coding conventions for people and agents.",
         "ci": "CI on every pull request.",
+        "agents": "Conventions for people and AI agents.",
         "strictCode": "Strict types, lint and format.",
         "selfHosting": "Cloudflare or your own server.",
         "splitApi": "A separate Hono API.",
         "prisma": "Drizzle or Prisma."
-      }
-    },
-    "languages": {
-      "title": "Languages and SEO.",
-      "features": {
-        "languages": "{languages, number} languages.",
-        "translatedDocs": "Docs in every language.",
-        "styleGuides": "Style guides and glossaries.",
-        "searchSnippets": "Search titles and social previews.",
-        "sitemap": "Dated sitemap with every language.",
-        "indexNow": "IndexNow."
       }
     },
     "compliance": {
@@ -95,9 +142,10 @@
         "noTrackers": "No trackers or third-party analytics.",
         "securityHeaders": "Strict security headers.",
         "accessibility": "Accessibility checks.",
+        "legalPages": "Legal pages in {languages, number} languages.",
+        "rateLimits": "Rate limits on sign-in, emails and checkout.",
         "withdrawal": "Withdrawal online.",
         "consent": "Consent to immediate supply.",
-        "legalPages": "Legal pages in {languages, number} languages.",
         "disclosure": "Vulnerability disclosure policy."
       }
     }

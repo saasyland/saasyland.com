@@ -142,7 +142,7 @@ describe("the landing preview", () => {
 
     await renderPreview()
 
-    expect(matchedText(heroTitle().textContent)).toContain("The SaaS foundation")
+    expect(matchedText(heroTitle().textContent)).toBe(matchedText(pagesLandingMessages.hero.title.replaceAll(/<\/?accent>/gu, "")))
     expect(gateDescription()).toBeVisible()
     expect(ready).toHaveBeenCalledWith({ type: LANDING_PREVIEW_MESSAGE.READY }, globalThis.location.origin)
   })

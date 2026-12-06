@@ -6,6 +6,7 @@ import { COURSES_LABELS } from "~/src/integrations/use-intl/__test__/courses.lab
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { LANDING_LABELS } from "~/src/integrations/use-intl/__test__/landing.labels"
 import { LICENSE_LABELS } from "~/src/integrations/use-intl/__test__/license.labels"
+import { PAYMENTS_LABELS } from "~/src/integrations/use-intl/__test__/payments.labels"
 import { PRODUCTS_LABELS } from "~/src/integrations/use-intl/__test__/products.labels"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -26,6 +27,7 @@ const ENUM_LABELS = [
   ...COURSES_LABELS,
   ...LANDING_LABELS,
   ...LICENSE_LABELS,
+  ...PAYMENTS_LABELS,
   ...PRODUCTS_LABELS,
 ].toSorted((first, second) => first.labels.localeCompare(second.labels))
 

@@ -122,6 +122,30 @@
         "amountRange": "Enter an amount above zero and up to {max}.",
         "commentTooLong": "Keep the note to {max, number} characters or fewer."
       }
+    },
+    "disputes": {
+      "title": "Payment disputes",
+      "description": "Chargebacks the buyer's bank opened on this payment, read from Polar when this page loaded.",
+      "none": "No dispute was opened on this payment.",
+      "licence": "A lost dispute ends a licence bought with this order; a won dispute keeps it.",
+      "fields": {
+        "amount": "Disputed",
+        "openedAt": "Opened",
+        "reason": "Reason from the card network",
+        "evidenceDueBy": "Evidence due by"
+      },
+      "status": {
+        "early_warning": "Early warning",
+        "needs_response": "Needs a response",
+        "under_review": "Under review",
+        "prevented": "Prevented by a refund",
+        "won": "Won",
+        "lost": "Lost"
+      },
+      "unavailable": {
+        "title": "Polar did not share the disputes",
+        "description": "Polar refused or failed to list this payment's disputes. The access token needs the disputes:read scope, as the Polar setup guide explains; then reload the page."
+      }
     }
   }
 }

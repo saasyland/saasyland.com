@@ -18,6 +18,8 @@ export const ORDER_POLAR_AMOUNTS = ["subtotal", "discount", "net", "tax", "total
 
 export const ORDER_POLAR_DETAILS = ["status", "discountName", "billingName", "billingCountry", "customerName", "customerEmail"] as const
 
+export const ORDER_DISPUTE_DETAILS = ["amount", "openedAt", "reason", "evidenceDueBy"] as const
+
 export const CUSTOMER_COLUMN_SIZES = {
   customer: 248,
   emailVerified: 176,

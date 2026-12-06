@@ -122,6 +122,30 @@
         "amountRange": "0より大きく{max}以下の金額を入力してください。",
         "commentTooLong": "メモは{max, number}文字以内で入力してください。"
       }
+    },
+    "disputes": {
+      "title": "支払いの異議申し立て",
+      "description": "購入者の銀行がこの支払いに対して開始したチャージバックです。このページを読み込んだときにPolarから取得しました。",
+      "none": "この支払いに異議申し立てはありません。",
+      "licence": "異議申し立てに敗訴すると、この注文で購入したライセンスは終了します。勝訴した場合、ライセンスは維持されます。",
+      "fields": {
+        "amount": "異議申し立て額",
+        "openedAt": "開始日時",
+        "reason": "カードネットワークが示した理由",
+        "evidenceDueBy": "証拠の提出期限"
+      },
+      "status": {
+        "early_warning": "早期警告",
+        "needs_response": "対応が必要",
+        "under_review": "審査中",
+        "prevented": "返金で回避",
+        "won": "勝訴",
+        "lost": "敗訴"
+      },
+      "unavailable": {
+        "title": "Polarから異議申し立てを取得できませんでした",
+        "description": "Polarがこの支払いの異議申し立ての一覧を拒否したか、取得に失敗しました。Polarの設定ガイドのとおり、アクセストークンには disputes:read スコープが必要です。追加したら、ページを再読み込みしてください。"
+      }
     }
   }
 }

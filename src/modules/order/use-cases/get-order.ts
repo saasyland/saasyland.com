@@ -8,6 +8,7 @@ import { polar } from "~/src/integrations/polar/polar.config"
 
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { ORDER_QUERY_KEYS, POLAR_READ } from "~/src/modules/order/order.constants"
+import { orderDisputes } from "~/src/modules/order/order.disputes"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { accountId, billingCountryOf, moneyOf, orderDiscountOf, polarOrderUrl } from "~/src/modules/order/order.utils"
@@ -46,6 +47,26 @@ const readPolarOrder = async (orderId: string) => {
   }
 }
 
+const readDisputes = async (orderId: string) => {
+  try {
+    const disputes = await orderDisputes(orderId)
+
+    return {
+      disputes: disputes.map((dispute) => ({
+        amount: moneyOf(dispute.amount + dispute.tax_amount, dispute.currency),
+        evidenceDueBy: dispute.evidence_due_by,
+        id: dispute.id,
+        openedAt: new Date(dispute.created_at),
+        reason: dispute.reason,
+        status: dispute.status,
+      })),
+      read: POLAR_READ.AVAILABLE,
+    }
+  } catch {
+    return { read: POLAR_READ.UNAVAILABLE }
+  }
+}
+
 export const getOrder = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getOrder"]) => orderZodSchemas.getOrder.parse(input))
@@ -75,7 +96,7 @@ export const getOrder = createServerFn({ method: "GET" })
       .leftJoin(user, eq(order.userId, user.id))
       .where(eq(order.id, orderId))
       .limit(1)
-    const [[row], polarOrder] = await Promise.all([copy, readPolarOrder(orderId)])
+    const [[row], polarOrder, disputes] = await Promise.all([copy, readPolarOrder(orderId), readDisputes(orderId)])
 
     if (row === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -84,6 +105,7 @@ export const getOrder = createServerFn({ method: "GET" })
     const { billingCountry, currency, discountAmount, discountCode, discountId, discountName, refundedAmount, totalAmount, ...mirror } = row
 
     return {
+      disputes,
       order: {
         ...mirror,
         billingCountry: billingCountryOf(billingCountry),

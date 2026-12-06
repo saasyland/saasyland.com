@@ -122,6 +122,30 @@
         "amountRange": "Inserisci un importo maggiore di zero e fino a {max}.",
         "commentTooLong": "La nota non può superare {max, number} caratteri."
       }
+    },
+    "disputes": {
+      "title": "Contestazioni di pagamento",
+      "description": "Chargeback aperti dalla banca dell’acquirente su questo pagamento, letti da Polar al caricamento di questa pagina.",
+      "none": "Nessuna contestazione è stata aperta su questo pagamento.",
+      "licence": "Una contestazione persa pone fine a una licenza acquistata con questo ordine; una vinta la mantiene.",
+      "fields": {
+        "amount": "Importo contestato",
+        "openedAt": "Aperta",
+        "reason": "Motivo indicato dal circuito",
+        "evidenceDueBy": "Prove entro"
+      },
+      "status": {
+        "early_warning": "Avviso preventivo",
+        "needs_response": "Richiede una risposta",
+        "under_review": "In revisione",
+        "prevented": "Evitata con un rimborso",
+        "won": "Vinta",
+        "lost": "Persa"
+      },
+      "unavailable": {
+        "title": "Polar non ha restituito le contestazioni",
+        "description": "Polar ha rifiutato di elencare le contestazioni di questo pagamento o non ci è riuscito. Il token di accesso deve avere lo scope disputes:read, come spiega la guida alla configurazione di Polar; poi ricarica la pagina."
+      }
     }
   }
 }

@@ -76,3 +76,5 @@ export const adminPolarOrder = (overrides: Partial<Order["polarOrder"]> = {}): O
   refundable: { amount: 189, currency: "USD" },
   ...overrides,
 })
+
+export const adminNoDisputes: Order["detail"]["disputes"] = { disputes: [], read: POLAR_READ.AVAILABLE }

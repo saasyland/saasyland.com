@@ -33,6 +33,7 @@ import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__
 import { adminMessages, adminQueryClient, renderAdmin, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import {
   adminCustomerRow,
+  adminNoDisputes,
   adminOrderDetail,
   adminOrderRow,
   adminPolarOrder,
@@ -96,6 +97,7 @@ const renderOrders = (rows: readonly Order["listRow"][]) => {
 const renderOrder = async (polar: Order["detail"]["polar"], order: Order["detail"]["order"] = adminOrderDetail()) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getOrderQuery({ orderId: order.id }).queryKey, {
+    disputes: adminNoDisputes,
     order,
     polar,
     polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${order.id}`,
@@ -320,6 +322,8 @@ describe("order page", () => {
     expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent("Launch week (LAUNCH)")
     expect(polarValue(polarLabels.fields.billingCountry)).toHaveTextContent(countriesMessages.DE)
     expect(polarValue(polarLabels.fields.billingName)).toHaveTextContent("Ada GmbH")
+    expect(screen.getByRole("heading", { level: 2, name: detail.disputes.title })).toBeVisible()
+    expect(screen.getByText(detail.disputes.none)).toBeVisible()
     expect(screen.getByRole("link", { name: polarLabels.invoice })).toHaveAttribute(
       "href",
       "https://sandbox.polar.sh/invoices/ord_complete.pdf",

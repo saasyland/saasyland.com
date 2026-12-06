@@ -207,6 +207,7 @@ When a table needs logic that is neither a use case nor a pure helper, it gets o
 | `lesson-attachment/lesson-attachment.objects.ts`  | Listing and removing the R2 objects of lesson materials                                                                 |
 | `lesson/lesson.viewer.ts`                         | Resolves the signed-in viewer and their course access on the server, and records a paid lesson they open                |
 | `order/order.checkout.ts`                         | Every Polar checkout the site starts, and the products a feature sells through a checkout of its own                    |
+| `order/order.disputes.ts`                         | The payment disputes Polar records on an order, for `getOrder` and the licence's `benefit_grant.revoked` handler        |
 | `order/order.polar.ts`                            | The discount, billing country and amounts of a Polar order, for `recordOrder` and both order backfills; pure            |
 | `newsletter-issue/newsletter-issue.audience.ts`   | The subscribers an issue goes to, and those after the last one it reached                                               |
 | `license/license.webhooks.ts`                     | Polar webhook handlers, called by the licence's element of `POLAR_EVENT_HANDLERS` in `polar.webhooks.ts`                |

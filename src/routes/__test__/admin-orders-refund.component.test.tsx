@@ -25,7 +25,7 @@ import type { refundOrderMutation } from "~/src/modules/order/use-cases/refund-o
 import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
 
 import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { adminOrderDetail, adminPolarOrder } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
+import { adminNoDisputes, adminOrderDetail, adminPolarOrder } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
 
 import errorsMessages from "~/messages/en-US/errors.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
@@ -46,6 +46,7 @@ const renderOrder = async (polar: Order["detail"]["polar"], role: string = ROLE_
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey, {
+    disputes: adminNoDisputes,
     order: ORDER,
     polar,
     polarUrl: `https://sandbox.polar.sh/dashboard/saasyland/sales/${ORDER.id}`,

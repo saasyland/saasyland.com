@@ -1,5 +1,5 @@
 import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
-import { POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "../../src/integrations/polar/polar.constants"
 
 export const TEST_REVENUE_CUSTOMER_ID = "cus_test-revenue"
 
@@ -90,6 +90,13 @@ export const TEST_BUYER_ORDERS = [
     totalAmount: 30_000,
   },
 ] as const
+
+export const TEST_ORDER_DISPUTE = {
+  daysAgo: 1,
+  orderId: "ord_test-buyer-paid",
+  reason: "product_not_received",
+  status: POLAR_DISPUTE_STATUS.LOST,
+} as const
 
 export const TEST_BUYER_SHOWN = {
   discount: "Test launch discount (E2E10)",

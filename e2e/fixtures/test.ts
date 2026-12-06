@@ -1,5 +1,6 @@
 import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect, test as base } from "@playwright/test"
 
+import { LOCALE_SUGGESTION_STORAGE } from "../../src/lib/locale-suggestion"
 import { BasePage, LandingPage } from "../pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
 import { servePolarCheckout } from "./polar-checkout"
@@ -22,6 +23,12 @@ const reportCspViolations = (prefix: string): void => {
   })
 }
 
+const settleLocaleSuggestion = ({ KEY, SETTLED }: typeof LOCALE_SUGGESTION_STORAGE): void => {
+  if (globalThis.top === globalThis.self && globalThis.location.protocol.startsWith("http")) {
+    globalThis.localStorage.setItem(KEY, SETTLED)
+  }
+}
+
 const BROWSER_DOUBLES: readonly ((context: BrowserContext) => Promise<void>)[] = [servePolarCheckout]
 
 const consoleMessages = (context: BrowserContext, matches: (text: string) => boolean): string[] => {
@@ -39,6 +46,7 @@ interface AppFixtures {
   checkTranslations: void
   cspViolations: string[]
   landingPage: LandingPage
+  localeSuggestion: void
   pageWithoutJavaScript: Page
   readClipboard: () => Promise<string>
   recordRenders: void
@@ -46,6 +54,7 @@ interface AppFixtures {
 
 export interface AppOptions {
   browserDoublesEnabled: boolean
+  localeSuggestionEnabled: boolean
 }
 
 export const test = base.extend<AppFixtures & AppOptions>({
@@ -92,6 +101,16 @@ export const test = base.extend<AppFixtures & AppOptions>({
   landingPage: async ({ page }, runWith) => {
     await runWith(new LandingPage(page))
   },
+  localeSuggestion: [
+    async ({ context, localeSuggestionEnabled }, runWith) => {
+      if (!localeSuggestionEnabled) {
+        await context.addInitScript(settleLocaleSuggestion, LOCALE_SUGGESTION_STORAGE)
+      }
+      await runWith()
+    },
+    { auto: true },
+  ],
+  localeSuggestionEnabled: [false, { option: true }],
   pageWithoutJavaScript: async ({ baseURL, browser }, runWith) => {
     const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), javaScriptEnabled: false })
     await runWith(await context.newPage())

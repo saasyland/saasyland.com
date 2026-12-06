@@ -13,6 +13,7 @@ import { preloadWhenIdle } from "~/src/lib/idle-preload"
 import { followAttributes } from "~/src/lib/seo"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
+import { LocaleGlobe } from "~/src/presentation/components/custom/locale-switcher"
 import { MobileMenu } from "~/src/presentation/components/custom/mobile-menu"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 
@@ -58,6 +59,22 @@ const preloadEntry = (router: ReturnType<typeof useRouter>, { to }: SiteEntry): 
   return Promise.all(routes.map((route) => Promise.resolve(router.loadRouteChunk(route))))
 }
 
+const HeaderLink = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => (
+  <Link
+    {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
+    {...followAttributes(entry.to)}
+    className="relative rounded-md px-2 py-1.5 text-body-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[status=active]:text-foreground"
+    to={entry.to}
+  >
+    {({ isActive }) => (
+      <>
+        <SiteEntryLabel entry={entry} />
+        {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-0.5 mx-auto size-0.75 rounded-full bg-ring" />}
+      </>
+    )}
+  </Link>
+)
+
 export const Navigation = (): JSX.Element => {
   const t = useTranslations()
   const { header } = useSiteNavigation()
@@ -95,22 +112,17 @@ export const Navigation = (): JSX.Element => {
 
           <div className="flex items-center gap-2 lg:gap-4">
             <div className="hidden items-center gap-1 lg:flex">
-              {header.map((entry, position) => (
-                <Link
-                  {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
-                  {...followAttributes(entry.to)}
-                  className="relative rounded-md px-2 py-1.5 text-body-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[status=active]:text-foreground"
-                  key={position}
-                  to={entry.to}
-                >
-                  {({ isActive }) => (
-                    <>
-                      <SiteEntryLabel entry={entry} />
-                      {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-0.5 mx-auto size-0.75 rounded-full bg-ring" />}
-                    </>
-                  )}
-                </Link>
-              ))}
+              {header
+                .filter(({ signedIn }) => signedIn === undefined)
+                .map((entry) => (
+                  <HeaderLink entry={entry} key={entry.label} />
+                ))}
+              <LocaleGlobe />
+              {header
+                .filter(({ signedIn }) => signedIn !== undefined)
+                .map((entry) => (
+                  <HeaderLink entry={entry} key={entry.label} />
+                ))}
             </div>
             <a
               {...startBuilding}

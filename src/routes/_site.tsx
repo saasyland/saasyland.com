@@ -5,6 +5,7 @@ import { Outlet, createFileRoute, useMatches } from "@tanstack/react-router"
 import { cn } from "~/src/lib/cn"
 
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
+import { LocaleSuggestion } from "~/src/presentation/components/custom/locale-suggestion"
 import { Navigation } from "~/src/presentation/components/custom/navigation"
 
 const SiteLayout = (): JSX.Element => {
@@ -15,6 +16,7 @@ const SiteLayout = (): JSX.Element => {
       <Navigation />
       <Outlet />
       <BackToTop />
+      <LocaleSuggestion />
     </div>
   )
 }

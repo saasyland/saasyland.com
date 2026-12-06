@@ -18,6 +18,18 @@ const LOCALE_LANGUAGES = I18N.SUPPORTED_LOCALES.map((locale) => ({ language: new
 
 export const isSupportedLocale = (locale: string): locale is SupportedLocale => SUPPORTED_LOCALE_SET.has(locale)
 
+const localeOfLanguageTag = (tag: string): SupportedLocale | undefined => {
+  const [language] = tag.toLowerCase().split("-")
+
+  return (
+    I18N.SUPPORTED_LOCALES.find((locale) => locale.toLowerCase() === tag.toLowerCase()) ??
+    LOCALE_LANGUAGES.find((entry) => entry.language === language)?.locale
+  )
+}
+
+export const preferredLocale = (languageTags: readonly string[]): SupportedLocale | undefined =>
+  languageTags.map((tag) => localeOfLanguageTag(tag)).find((locale) => locale !== undefined)
+
 export const shouldIgnorePath = (pathname: string): boolean => IGNORED_PATHS_REGEX.test(pathname)
 
 const localeSegment = (pathname: string): string | undefined => LOCALE_SEGMENT_REGEX.exec(pathname)?.groups?.["locale"]

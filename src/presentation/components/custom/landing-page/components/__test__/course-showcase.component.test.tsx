@@ -277,7 +277,7 @@ describe("course showcase data", () => {
     expect(account.querySelector(".lucide-lock")).not.toBeNull()
     expect(within(account).getByText(meta.access.account)).toHaveAttribute("aria-hidden", "true")
     expect(within(account).queryByText(meta.access.preview)).toBeNull()
-    expect(screen.queryByRole("link", { name: /Billing/u })).toBeNull()
+    expect(screen.getByRole("link", { name: /^Billing/u })).toHaveAttribute("href", "/courses/code-walkthrough/billing")
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
     expect(screen.getByRole("link", { name: nameMatching("+ 5 more lessons") })).toHaveAttribute("href", "/courses/code-walkthrough")
     expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
@@ -299,12 +299,12 @@ describe("course showcase data", () => {
     expect(screen.getByText(meta.coming)).toHaveAttribute("data-slot", "lesson-coming")
   })
 
-  it("plays nothing from a lesson being recorded and links a recorded lesson the viewer can open", async () => {
+  it("links a lesson being recorded to its page, like a recorded lesson the viewer can open", async () => {
     loadShowcase.mockResolvedValue([UNRECORDED])
     renderShowcase()
     await showcaseLoaded()
 
-    expect(screen.queryByRole("link", { name: /Intro/u })).toBeNull()
+    expect(screen.getByRole("link", { name: /^Intro/u })).toHaveAttribute("href", "/courses/unrecorded/intro")
     expect(screen.getByText("Intro").parentElement).toHaveTextContent(meta.coming)
     expect(screen.getByRole("link", { name: `Deep dive ${withOffer(meta.access.paid)} 9:00` })).toHaveAttribute(
       "href",

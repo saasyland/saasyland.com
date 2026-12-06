@@ -69,6 +69,9 @@ const COURSE_LESSON_ITEM = "-mx-2 rounded-md"
 
 const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md px-2 py-2 text-body-sm"
 
+const COURSE_LESSON_LINK =
+  "transition-colors duration-200 ease-exp hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+
 const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4"
 
 const COURSE_COVER = "row-start-2 lg:row-span-3 lg:row-start-1"
@@ -225,31 +228,19 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           }}
         />
       </div>
-      <HighlightGroup
-        className={COURSE_LESSONS}
-        element="ol"
-        name={`showcase-lessons-highlight-${course.id}`}
-        style={lessonRows(course.lessons.length)}
-      >
+      <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
         {course.lessons.map((lesson) => (
-          <HighlightItem className={COURSE_LESSON_ITEM} id={lesson.slug} isDisabled={lesson.recording} key={lesson.slug}>
-            {lesson.recording && (
-              <div className={COURSE_LESSON}>
-                <LessonState lesson={lesson} lessons={course.lessons} />
-              </div>
-            )}
-            {!lesson.recording && (
-              <Link
-                className={cn(LINK_CLASSNAME, COURSE_LESSON)}
-                params={{ course: course.slug, lesson: lesson.slug }}
-                to="/courses/$course/$lesson"
-              >
-                <LessonState lesson={lesson} lessons={course.lessons} />
-              </Link>
-            )}
-          </HighlightItem>
+          <li className={COURSE_LESSON_ITEM} key={lesson.slug}>
+            <Link
+              className={cn(COURSE_LESSON, COURSE_LESSON_LINK)}
+              params={{ course: course.slug, lesson: lesson.slug }}
+              to="/courses/$course/$lesson"
+            >
+              <LessonState lesson={lesson} lessons={course.lessons} />
+            </Link>
+          </li>
         ))}
-      </HighlightGroup>
+      </ol>
       {more > 0 && (
         <Link
           className={cn(LINK_CLASSNAME, COURSE_MORE, "text-muted-foreground hover:text-foreground")}

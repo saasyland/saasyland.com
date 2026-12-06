@@ -312,7 +312,7 @@ export const collectModuleTables = (root = MODULES_PATH) => {
 
 export type ModuleTables = ReturnType<typeof collectModuleTables>
 
-export const collectRepositoryFacts = (config: unknown, browserTests: readonly BrowserTest[]) => {
+export const collectRepositoryFacts = (config: unknown) => {
   const { fmt, lint, test } = configSchema.parse(config)
   const e2eSpecsPath = posix.normalize(playwrightSchema.parse(playwrightConfig).testDir)
   const [, maxLines] = lint.rules["max-lines"]
@@ -321,7 +321,7 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
   const radius = readRadiusScale()
   const smallText = readSmallText()
 
-  return {
+  return (browserTests: readonly BrowserTest[]) => ({
     ...readAgentsFile(),
     assetCacheDays: readAssetCacheDays(),
     authIntegrationPath: AUTH_INTEGRATION_PATH,
@@ -388,10 +388,10 @@ export const collectRepositoryFacts = (config: unknown, browserTests: readonly B
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,
     visualScreenshots: countFiles(VISUAL_SCREENSHOTS),
     vitestShards: readShards(CI_WORKFLOW),
-  }
+  })
 }
 
-export type RepositoryFacts = ReturnType<typeof collectRepositoryFacts>
+export type RepositoryFacts = ReturnType<ReturnType<typeof collectRepositoryFacts>>
 
 export const collectCoverageScope = (config: unknown) => {
   const { test } = configSchema.parse(config)
@@ -442,9 +442,8 @@ export const repositoryFacts = (): Plugin => {
   return {
     config: {
       handler: async (config) => {
-        const facts = readBrowserTestList().then(
-          (list) => `export default ${JSON.stringify(collectRepositoryFacts(config, parseBrowserTests(list)))}`,
-        )
+        const factsOf = collectRepositoryFacts(config)
+        const facts = readBrowserTestList().then((list) => `export default ${JSON.stringify(factsOf(parseBrowserTests(list)))}`)
         const tables = [
           `export const commitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}`,
           `export const cliApiTables = ${JSON.stringify(await collectCliApiTables())}`,

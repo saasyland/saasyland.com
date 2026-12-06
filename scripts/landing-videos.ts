@@ -58,7 +58,7 @@ const RENDERS = {
 
 const PLAYED_ON_REQUEST = { crf: 24, id: "course-tour" } as const satisfies { crf: number; id: LandingVideoId }
 
-type RepositoryFacts = ReturnType<typeof collectRepositoryFacts>
+type RepositoryFacts = ReturnType<ReturnType<typeof collectRepositoryFacts>>
 
 interface RenderJob {
   readonly bundle: string
@@ -120,7 +120,7 @@ const videoProps = (locale: SupportedLocale, facts: RepositoryFacts): LandingVid
 })
 
 const repositoryFacts = async (): Promise<RepositoryFacts> =>
-  collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }), await listBrowserTests())
+  collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }))(await listBrowserTests())
 
 const writeProps = (directory: string, props: LandingVideoProps): string => {
   const path = join(directory, `${props.locale}.json`)

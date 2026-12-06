@@ -44,17 +44,18 @@ export const CompareSection = ({ children }: { readonly children?: ReactNode }):
             ))}
           </HighlightGroup>
 
-          <div className="mt-14 border-y border-border md:mt-16">
-            <div className="-mx-4 hidden border-b border-border px-4 md:grid md:grid-cols-[1.1fr_1fr_1fr]">
+          <div className="relative -mx-4 mt-14 border-y border-border md:mt-16">
+            <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[calc((100%-1rem)/3.1)] bg-card md:block" />
+            <div className="relative hidden border-b border-border pl-4 md:grid md:grid-cols-[1.1fr_1fr_1fr]">
               <span />
               <span className="py-3 text-label text-muted-foreground uppercase">{t("columns.market")}</span>{" "}
-              <span className="bg-card px-5 py-3 text-label text-foreground uppercase">{t("columns.saasyland")}</span>
+              <span className="px-5 py-3 text-label text-foreground uppercase">{t("columns.saasyland")}</span>
             </div>
 
-            <HighlightGroup className="-mx-4 divide-y divide-border" element="dl" name="compare-rows-highlight">
+            <HighlightGroup className="divide-y divide-border" element="dl" name="compare-rows-highlight">
               {DIMENSIONS.map((id) => (
                 <HighlightItem
-                  contentClassName="grid gap-y-2 px-4 py-5 md:grid-cols-[1.1fr_1fr_1fr] md:items-baseline md:gap-x-0 md:py-0"
+                  contentClassName="grid gap-y-2 px-4 py-5 md:grid-cols-[1.1fr_1fr_1fr] md:items-baseline md:gap-x-0 md:py-0 md:pr-0"
                   id={id}
                   key={id}
                 >
@@ -63,7 +64,7 @@ export const CompareSection = ({ children }: { readonly children?: ReactNode }):
                     <span className="mr-1 text-label text-muted-foreground uppercase md:hidden">{t("columns.market")}</span>{" "}
                     {t(`dimensions.${id}.market`)}
                   </dd>
-                  <dd className="text-body-sm text-pretty text-foreground md:bg-card md:px-5 md:py-4">
+                  <dd className="text-body-sm text-pretty text-foreground md:px-5 md:py-4">
                     <span className="mr-1 text-label text-muted-foreground uppercase md:hidden">{t("columns.saasyland")}</span>{" "}
                     {t.rich(`dimensions.${id}.ours`, {
                       ...PRICE_TAGS,

@@ -7,23 +7,25 @@ import { FEATURE_SOURCE, FEATURE_SOURCES, type FeatureSource } from "~/src/data/
 
 import { cn } from "~/src/lib/cn"
 
+import { IconSymbol, IconUse } from "~/src/presentation/components/custom/icon-symbol"
+
 const SOURCE_ICONS: Record<FeatureSource, LucideIcon> = {
   [FEATURE_SOURCE.CLI]: Check,
   [FEATURE_SOURCE.SITE]: CodeXml,
 }
 
-const SourceIcon = ({ source }: { readonly source: FeatureSource }): JSX.Element => {
-  const Icon = SOURCE_ICONS[source]
+const SOURCE_ICON_STROKE = 2.5
 
-  return (
-    <span aria-hidden className="flex h-lh shrink-0 items-center">
-      <Icon
-        className={cn("size-3.5", { "text-muted-foreground": source === FEATURE_SOURCE.SITE, "text-ring": source === FEATURE_SOURCE.CLI })}
-        strokeWidth={2.5}
-      />
-    </span>
-  )
-}
+const sourceIconId = (source: FeatureSource): string => `feature-source-${source}`
+
+const sourceIconClassName = (source: FeatureSource): string =>
+  cn("size-3.5", { "text-muted-foreground": source === FEATURE_SOURCE.SITE, "text-ring": source === FEATURE_SOURCE.CLI })
+
+const SourceIcon = ({ children }: { readonly children: ReactNode }): JSX.Element => (
+  <span aria-hidden className="flex h-lh shrink-0 items-center">
+    {children}
+  </span>
+)
 
 interface FeatureCheckProps {
   readonly children: ReactNode
@@ -38,7 +40,9 @@ export const FeatureCheck = ({ children, className, sources }: FeatureCheckProps
 
   return (
     <li className={cn("flex gap-3", className)}>
-      <SourceIcon source={source} />
+      <SourceIcon>
+        <IconUse className={sourceIconClassName(source)} id={sourceIconId(source)} />
+      </SourceIcon>
       <div className="min-w-0">
         {children}
         <span className="sr-only">{t(source)}</span>
@@ -59,7 +63,14 @@ export const FeatureLegend = ({ className }: { readonly className?: string }): J
     >
       {FEATURE_SOURCES.map((source) => (
         <li className="flex gap-2.5" key={source}>
-          <SourceIcon source={source} />
+          <SourceIcon>
+            <IconSymbol
+              className={sourceIconClassName(source)}
+              icon={SOURCE_ICONS[source]}
+              id={sourceIconId(source)}
+              strokeWidth={SOURCE_ICON_STROKE}
+            />
+          </SourceIcon>
           {t(source)}
         </li>
       ))}

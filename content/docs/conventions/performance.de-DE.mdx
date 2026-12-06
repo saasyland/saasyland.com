@@ -498,6 +498,19 @@ Ein zweiter Tailwind-Build in einem Routen-Stylesheet lieferte einmal seine eige
 - **Kursvideos** werden vorab in adaptives HLS kodiert und mit dem Workers-Cache aus R2 ausgeliefert. Siehe [Videos](/docs/features/videos).
 - **Per Scrollen gesteuertes Video.** Die Website hat derzeit keines. Ein Video, dessen Zeit der Scrollposition folgt, muss all-intra kodiert sein (jeder Frame ein Keyframe, `keyint=1`): Bei einer normalen Kodierung dauert ein Sprung etwa 200 ms, bei einer all-intra-Kodierung etwa 3 ms, und keine noch so starke Glättung in JavaScript macht aus einem Sprung von 200 ms ein flüssiges Scrubbing.
 
+## Ein wiederholtes Icon wird einmal gezeichnet [#a-repeated-icon-is-drawn-once]
+
+Ein Inline-SVG-Icon trägt seine Pfade und Attribute im HTML, also wiederholt ein Icon, das eine Liste wiederholt, sie alle. Die Landingpage zeichnete den Haken oder das Code-Zeichen von `FeatureCheck` 74-mal und die Sanduhr neben jeder Option des CLI-Konfigurators, die noch kommt, 29-mal. `IconSymbol` in `icon-symbol.tsx` zeichnet ein Icon einmal, in einem `<symbol>`, und `IconUse` wiederholt es mit einem `<use>`, das auf die ID des Symbols zeigt: `FeatureLegend` zeichnet das Icon jeder Quelle, das jeder `FeatureCheck` der Seite wiederholt, und der Hinweis des Konfigurators auf die Optionen, die noch kommen, zeichnet die Sanduhr, die jede solche Option wiederholt. Der Browser malt ein `<use>` wie das Icon, auf das es zeigt, also sieht die Seite gleich aus. Nutze das Paar für ein Icon, das eine Liste wiederholt und das ein Element derselben Seite immer zeichnet, wie es eine Legende tut; `icon-symbol.component.test.tsx` prüft, dass die Pfade des Icons nur einmal im Dokument stehen.
+
+Auf einem Build mit `bun run build:test` das HTML, das der Worker sendet:
+
+| HTML                  | Vorher  | Nachher |
+| --------------------- | ------- | ------- |
+| `/`, Byte             | 598.502 | 570.747 |
+| `/`, Elemente         | 2.922   | 2.763   |
+| `/features`, Byte     | 264.977 | 246.513 |
+| `/features`, Elemente | 1.465   | 1.383   |
+
 ## Einblenden beim Scrollen
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) blendet Abschnitte der Landingpage ein, wenn sie in den Viewport kommen. Es teilt einen `IntersectionObserver` zwischen allen Instanzen, entscheidet anhand des ersten Callbacks des Observers, ob ein Element unterhalb des sichtbaren Bereichs beginnt, und schreibt `data-reveal`-Attribute direkt, ohne React-State und ohne erneutes Rendern. Eine Version, die die Sichtbarkeit in React-State hielt, verdoppelte die Total Blocking Time, weil jeder Abschnitt neu renderte und die Seite zweimal das Layout berechnete. Verlagere es nicht zurück in State, und ersetze es nicht ohne Vergleichsmessung.

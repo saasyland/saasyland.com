@@ -498,6 +498,19 @@ Un second build Tailwind dans la feuille de style d’une route a un jour livré
 - **Les vidéos des cours** sont encodées à l’avance en HLS adaptatif et servies depuis R2 avec le cache des Workers. Voir [Vidéos](/docs/features/videos).
 - **Vidéo pilotée par le défilement.** Le site n’en contient aucune aujourd’hui. Une vidéo dont le temps suit la position de défilement doit être encodée en all-intra (chaque image est une image clé, `keyint=1`) : un encodage normal effectue un déplacement en environ 200 ms, un encodage all-intra en environ 3 ms, et aucun lissage en JavaScript ne permet de piloter fluidement une vidéo qui met 200 ms à se positionner.
 
+## Une icône répétée est dessinée une fois [#a-repeated-icon-is-drawn-once]
+
+Une icône SVG en ligne porte ses tracés et ses attributs dans le HTML, si bien qu’une icône répétée le long d’une liste les répète tous. La page d’accueil dessinait la coche ou la marque de code de `FeatureCheck` 74 fois et le sablier à côté de chaque option du configurateur de la CLI encore à venir 29 fois. `IconSymbol` dans `icon-symbol.tsx` dessine une icône une fois, dans un `<symbol>`, et `IconUse` la répète avec un `<use>` qui pointe vers l’id du symbole : `FeatureLegend` dessine l’icône de chaque source, que répète chaque `FeatureCheck` de la page, et la note du configurateur sur les options à venir dessine le sablier, que répète chacune de ces options. Le navigateur peint un `<use>` comme l’icône vers laquelle il pointe, donc la page reste identique. Utilisez la paire pour une icône qu’une liste répète et qu’un élément de la même page dessine toujours, comme le fait une légende ; `icon-symbol.component.test.tsx` vérifie que les tracés de l’icône ne figurent qu’une fois dans le document.
+
+Sur un build de `bun run build:test`, le HTML qu’envoie le Worker :
+
+| HTML                  | Avant   | Après   |
+| --------------------- | ------- | ------- |
+| `/`, octets           | 598 502 | 570 747 |
+| `/`, éléments         | 2922    | 2763    |
+| `/features`, octets   | 264 977 | 246 513 |
+| `/features`, éléments | 1465    | 1383    |
+
 ## Apparition au défilement
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fait apparaître en fondu les sections de la page d’accueil lorsqu’elles entrent dans la zone d’affichage. Il partage un seul `IntersectionObserver` entre toutes les instances, détermine dès le premier callback de l’observateur si un élément commence sous la ligne de flottaison, et écrit directement des attributs `data-reveal`, sans état React ni nouveau rendu. Une version qui conservait la visibilité dans un état React doublait le Total Blocking Time, car chaque section était rendue à nouveau et la page calculait deux fois sa mise en page. Ne le remettez pas dans un état, et ne le remplacez pas sans comparaison.

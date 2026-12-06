@@ -498,6 +498,19 @@ Um segundo build do Tailwind em uma folha de estilo de rota já entregou os seus
 - **Os vídeos dos cursos** são codificados com antecedência em HLS adaptativo e servidos a partir do R2 com o cache do Workers. Veja [Vídeos](/docs/features/videos).
 - **Vídeo controlado pela rolagem.** O site não tem nenhum hoje. Um vídeo cujo tempo acompanha a posição da rolagem precisa ser codificado como all-intra (todo quadro é um keyframe, `keyint=1`): uma codificação normal faz uma busca em cerca de 200 ms, uma all-intra em cerca de 3 ms, e nenhuma suavização em JavaScript faz uma busca de 200 ms acompanhar a rolagem.
 
+## Um ícone repetido é desenhado uma vez [#a-repeated-icon-is-drawn-once]
+
+Um ícone SVG inline carrega os seus caminhos e atributos no HTML, então um ícone repetido ao longo de uma lista repete todos eles. A página inicial desenhava o check ou a marca de código do `FeatureCheck` 74 vezes e a ampulheta ao lado de cada opção do configurador da CLI que ainda está por vir 29 vezes. `IconSymbol` em `icon-symbol.tsx` desenha um ícone uma vez, dentro de um `<symbol>`, e `IconUse` o repete com um `<use>` que aponta para o id do símbolo: `FeatureLegend` desenha o ícone de cada origem, que cada `FeatureCheck` da página repete, e a nota do configurador sobre as opções por vir desenha a ampulheta, que cada uma dessas opções repete. O navegador pinta um `<use>` como o ícone para o qual ele aponta, então a página fica igual. Use o par para um ícone que uma lista repete e que um elemento da mesma página sempre desenha, como faz uma legenda; `icon-symbol.component.test.tsx` verifica que os caminhos do ícone aparecem uma única vez no documento.
+
+Em um build de `bun run build:test`, o HTML que o Worker envia:
+
+| HTML                   | Antes   | Depois  |
+| ---------------------- | ------- | ------- |
+| `/`, bytes             | 598.502 | 570.747 |
+| `/`, elementos         | 2.922   | 2.763   |
+| `/features`, bytes     | 264.977 | 246.513 |
+| `/features`, elementos | 1.465   | 1.383   |
+
 ## Revelação ao rolar
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) faz as seções da landing page aparecerem com fade à medida que entram na viewport. Ele compartilha um único `IntersectionObserver` entre todas as instâncias, decide a partir do primeiro callback do observer se um elemento começa abaixo da dobra e grava atributos `data-reveal` diretamente, sem estado do React e sem nova renderização. Uma versão que guardava a visibilidade no estado do React dobrou o Total Blocking Time, porque todas as seções eram renderizadas de novo e o layout da página era calculado duas vezes. Não o leve de volta para o estado, e não o substitua sem uma comparação.

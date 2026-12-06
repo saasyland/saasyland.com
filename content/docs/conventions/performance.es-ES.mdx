@@ -498,6 +498,19 @@ Una vez, un segundo build de Tailwind en la hoja de estilos de una ruta incluyó
 - **Los vídeos de los cursos** se codifican de antemano en HLS adaptativo y se sirven desde R2 con la caché de Workers. Consulta [Vídeos](/docs/features/videos).
 - **Vídeo controlado por el scroll.** Hoy el sitio no tiene ninguno. Un vídeo cuyo tiempo sigue la posición del scroll debe codificarse all-intra (cada fotograma es un fotograma clave, `keyint=1`): una codificación normal tarda unos 200 ms en cada salto, una all-intra unos 3 ms, y ningún suavizado en JavaScript consigue que un salto de 200 ms acompañe al scroll con fluidez.
 
+## Un icono repetido se dibuja una vez [#a-repeated-icon-is-drawn-once]
+
+Un icono SVG en línea lleva sus trazados y atributos en el HTML, así que un icono que una lista repite los repite todos. La página de inicio dibujaba la marca de verificación o la marca de código de `FeatureCheck` 74 veces y el reloj de arena junto a cada opción del configurador de la CLI que aún está por llegar 29 veces. `IconSymbol` en `icon-symbol.tsx` dibuja un icono una vez, dentro de un `<symbol>`, e `IconUse` lo repite con un `<use>` que apunta al id del símbolo: `FeatureLegend` dibuja el icono de cada origen, que repite cada `FeatureCheck` de la página, y la nota del configurador sobre las opciones por llegar dibuja el reloj de arena, que repite cada una de esas opciones. El navegador pinta un `<use>` como el icono al que apunta, así que la página se ve igual. Usa el par para un icono que una lista repite y que un elemento de la misma página siempre dibuja, como hace una leyenda; `icon-symbol.component.test.tsx` comprueba que los trazados del icono están una sola vez en el documento.
+
+En una compilación de `bun run build:test`, el HTML que envía el Worker:
+
+| HTML                   | Antes   | Después |
+| ---------------------- | ------- | ------- |
+| `/`, bytes             | 598.502 | 570.747 |
+| `/`, elementos         | 2922    | 2763    |
+| `/features`, bytes     | 264.977 | 246.513 |
+| `/features`, elementos | 1465    | 1383    |
+
 ## Aparición al desplazarse
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) hace aparecer gradualmente las secciones de la página de inicio a medida que entran en el viewport. Comparte un único `IntersectionObserver` entre todas las instancias, decide a partir del primer callback del observer si un elemento empieza por debajo del pliegue y escribe los atributos `data-reveal` directamente, sin estado de React y sin volver a renderizar. Una versión que guardaba la visibilidad en el estado de React duplicó el Total Blocking Time, porque cada sección se volvía a renderizar y la página calculaba el diseño dos veces. No lo vuelvas a pasar al estado ni lo sustituyas sin una comparación.

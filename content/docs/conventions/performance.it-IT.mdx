@@ -498,6 +498,19 @@ Una seconda build Tailwind in un foglio di stile di route una volta ha distribui
 - **I video dei corsi** vengono codificati in anticipo in HLS adattivo e serviti da R2 con la cache di Workers. Vedi [Video](/docs/features/videos).
 - **Video controllati dallo scorrimento.** Oggi il sito non ne ha. Un video il cui tempo segue la posizione di scorrimento deve essere codificato all-intra (ogni frame è un keyframe, `keyint=1`): una codifica normale esegue il seek in circa 200 ms, una all-intra in circa 3 ms, e nessuna quantità di smoothing in JavaScript rende scorrevole un seek da 200 ms.
 
+## Un’icona ripetuta si disegna una volta [#a-repeated-icon-is-drawn-once]
+
+Un’icona SVG inline porta i suoi tracciati e attributi nell’HTML, quindi un’icona ripetuta lungo una lista li ripete tutti. La landing page disegnava la spunta o il segno di codice di `FeatureCheck` 74 volte e la clessidra accanto a ogni opzione del configuratore della CLI ancora in arrivo 29 volte. `IconSymbol` in `icon-symbol.tsx` disegna un’icona una volta, dentro un `<symbol>`, e `IconUse` la ripete con un `<use>` che punta all’id del simbolo: `FeatureLegend` disegna l’icona di ogni fonte, che ogni `FeatureCheck` della pagina ripete, e la nota del configuratore sulle opzioni in arrivo disegna la clessidra, che ognuna di quelle opzioni ripete. Il browser dipinge un `<use>` come l’icona a cui punta, quindi la pagina resta uguale. Usa la coppia per un’icona che una lista ripete e che un elemento della stessa pagina disegna sempre, come fa una legenda; `icon-symbol.component.test.tsx` controlla che i tracciati dell’icona compaiano una sola volta nel documento.
+
+Su una build di `bun run build:test`, l’HTML che il Worker invia:
+
+| HTML                  | Prima   | Dopo    |
+| --------------------- | ------- | ------- |
+| `/`, byte             | 598.502 | 570.747 |
+| `/`, elementi         | 2922    | 2763    |
+| `/features`, byte     | 264.977 | 246.513 |
+| `/features`, elementi | 1465    | 1383    |
+
 ## Comparsa allo scorrimento
 
 `Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fa comparire in dissolvenza le sezioni della landing page quando entrano nel viewport. Condivide un unico `IntersectionObserver` tra tutte le istanze, decide dal primo callback dell’observer se un elemento parte sotto la piega e scrive direttamente gli attributi `data-reveal`, senza stato React e senza nuovi rendering. Una versione che manteneva la visibilità nello stato React raddoppiava il Total Blocking Time, perché ogni sezione veniva renderizzata di nuovo e il layout della pagina veniva calcolato due volte. Non riportarla nello stato, e non sostituirla senza un confronto.

@@ -136,13 +136,13 @@ export const PricingSection = (): JSX.Element => {
             <div>
               <p className="text-lead text-pretty text-muted-foreground">{t("description")}</p>
               <Link
-                className="group mt-5 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group mt-5 inline-block rounded-sm text-body-sm font-medium text-pretty text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 to={ROUTES.TANSTACK_START}
               >
                 {t("license.product")}
                 <ArrowRight
                   aria-hidden
-                  className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  className="ml-2 inline size-3.5 align-[-0.125em] transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
                   strokeWidth={2}
                 />
               </Link>

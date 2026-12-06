@@ -13,12 +13,11 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
-import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const FAQ_ITEM_IDS = ["q1", "q5", "q3", "q2", "q4", "q11", "q6", "q7", "q8", "q9", "q10"] as const
+const FAQ_ITEM_IDS = ["q1", "q11", "q5", "q3", "q2", "q7", "q6", "q9", "q8", "q4", "q12"] as const
 
 const FAQ_DEFAULT_OPEN: string[] = ["q1"]
 
@@ -64,7 +63,6 @@ export const FaqSection = ({ children }: { readonly children?: ReactNode }): JSX
                     ...CLI_GENERATION_VALUES,
                     ...COURSE_PLATFORM_VALUES,
                     ...TIER_SUPPORT_VALUES,
-                    ...INIT_COMMAND_TAGS,
                     days: REFUND_TERMS.WITHDRAWAL_DAYS,
                   })}
                 </AccordionContent>

@@ -1,37 +1,37 @@
 {
   "items": {
     "q1": {
-      "question": "What exactly do I get?"
+      "question": "What do I get when I buy SaaSy Land?"
     },
     "q2": {
       "question": "Why Better Auth instead of Clerk or Auth0?"
     },
     "q3": {
-      "question": "Is it really {coverageThreshold, number}% code coverage?"
+      "question": "Is it really {coverageThreshold, number}% test coverage?"
     },
     "q4": {
-      "question": "How do I know it is what this page says it is?"
+      "question": "Can I get a refund?"
     },
     "q5": {
-      "question": "Why not just have an AI agent build this?"
+      "question": "Why buy a starter kit when an AI agent can write the code?"
     },
     "q6": {
-      "question": "Do I need the Complete tier?"
+      "question": "Which tier should I choose: Core, Complete or Agency?"
     },
     "q7": {
-      "question": "Is any of this a subscription?"
+      "question": "Is SaaSy Land a one-time payment or a subscription?"
     },
     "q8": {
-      "question": "What does “lifetime updates” cover?"
+      "question": "What do lifetime updates include?"
     },
     "q9": {
-      "question": "Can I use it for client work?"
-    },
-    "q10": {
-      "question": "Why trust a starter kit built by one engineer?"
+      "question": "Can I use SaaSy Land for client projects?"
     },
     "q11": {
-      "question": "Do I need to know the stack the CLI writes?"
+      "question": "Which stack does SaaSy Land generate, and do I need to know it?"
+    },
+    "q12": {
+      "question": "What help do I get after I buy?"
     }
   }
 }

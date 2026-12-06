@@ -1,37 +1,37 @@
 {
   "items": {
     "q1": {
-      "question": "Qu’est-ce que j’obtiens exactement ?"
+      "question": "Qu’est-ce que j’obtiens en achetant SaaSy Land ?"
     },
     "q2": {
-      "question": "Pourquoi choisir Better Auth plutôt que Clerk ou Auth0 ?"
+      "question": "Pourquoi Better Auth plutôt que Clerk ou Auth0 ?"
     },
     "q3": {
-      "question": "La couverture de code est-elle vraiment de {coverageThreshold, number} % ?"
+      "question": "La couverture de tests est-elle vraiment de {coverageThreshold, number} % ?"
     },
     "q4": {
-      "question": "Comment savoir si c’est bien ce que cette page annonce ?"
+      "question": "Puis-je être remboursé ?"
     },
     "q5": {
-      "question": "Pourquoi ne pas simplement demander à un agent IA de le construire ?"
+      "question": "Pourquoi acheter un starter kit quand un agent IA peut écrire le code ?"
     },
     "q6": {
-      "question": "Ai-je besoin du forfait Complete ?"
+      "question": "Quel forfait choisir : Core, Complete ou Agency ?"
     },
     "q7": {
-      "question": "Y a-t-il un abonnement quelque part ?"
+      "question": "SaaSy Land, c’est un paiement unique ou un abonnement ?"
     },
     "q8": {
-      "question": "Que couvrent les « mises à jour à vie » ?"
+      "question": "Que couvrent les mises à jour à vie ?"
     },
     "q9": {
-      "question": "Puis-je l’utiliser pour des projets clients ?"
-    },
-    "q10": {
-      "question": "Pourquoi se fier à un kit de démarrage conçu par un seul ingénieur ?"
+      "question": "Puis-je utiliser SaaSy Land pour des projets clients ?"
     },
     "q11": {
-      "question": "Dois-je connaître la stack que génère la CLI ?"
+      "question": "Quelle stack SaaSy Land génère-t-il, et dois-je la connaître ?"
+    },
+    "q12": {
+      "question": "Quelle aide vais-je recevoir après l’achat ?"
     }
   }
 }

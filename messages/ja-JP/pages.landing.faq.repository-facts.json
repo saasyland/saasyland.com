@@ -1,37 +1,37 @@
 {
   "items": {
     "q1": {
-      "question": "具体的に何が手に入りますか？"
+      "question": "SaaSy Landを購入すると何が手に入りますか？"
     },
     "q2": {
-      "question": "ClerkやAuth0ではなくBetter Authを使う理由は？"
+      "question": "ClerkやAuth0ではなく、なぜBetter Authなのですか？"
     },
     "q3": {
-      "question": "本当にコードカバレッジ{coverageThreshold, number}%なのですか？"
+      "question": "本当にテストカバレッジ{coverageThreshold, number}%なのですか？"
     },
     "q4": {
-      "question": "このページの説明どおりのものだと、どうすれば確認できますか？"
+      "question": "返金してもらえますか？"
     },
     "q5": {
-      "question": "AIエージェントに作らせればよいのでは？"
+      "question": "AIエージェントがコードを書けるのに、なぜスターターキットを買うのですか？"
     },
     "q6": {
-      "question": "Completeプランは必要ですか？"
+      "question": "Core、Complete、Agencyのどのプランを選べばよいですか？"
     },
     "q7": {
-      "question": "サブスクリプション型のものはありますか？"
+      "question": "SaaSy Landは買い切りですか、サブスクリプションですか？"
     },
     "q8": {
-      "question": "「無期限アップデート」には何が含まれますか？"
+      "question": "無期限アップデートには何が含まれますか？"
     },
     "q9": {
-      "question": "クライアント案件に使えますか？"
-    },
-    "q10": {
-      "question": "エンジニア1人が作ったスターターキットを、なぜ信用できるのですか？"
+      "question": "SaaSy Landをクライアント案件に使えますか？"
     },
     "q11": {
-      "question": "CLIが書き出すスタックの知識は必要ですか？"
+      "question": "SaaSy Landが生成するスタックは何ですか？知識は必要ですか？"
+    },
+    "q12": {
+      "question": "購入後はどのようなサポートを受けられますか？"
     }
   }
 }

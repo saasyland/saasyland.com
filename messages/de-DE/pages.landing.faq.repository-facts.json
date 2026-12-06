@@ -1,37 +1,37 @@
 {
   "items": {
     "q1": {
-      "question": "Was genau erhalte ich?"
+      "question": "Was bekomme ich, wenn ich SaaSy Land kaufe?"
     },
     "q2": {
-      "question": "Warum Better Auth anstelle von Clerk oder Auth0?"
+      "question": "Warum Better Auth statt Clerk oder Auth0?"
     },
     "q3": {
-      "question": "Ist es wirklich eine Codeabdeckung von {coverageThreshold, number} %?"
+      "question": "Ist die Testabdeckung wirklich {coverageThreshold, number} %?"
     },
     "q4": {
-      "question": "Woher weiß ich, dass es hält, was diese Seite verspricht?"
+      "question": "Bekomme ich mein Geld zurück?"
     },
     "q5": {
-      "question": "Warum nicht einfach einen KI-Agenten das bauen lassen?"
+      "question": "Warum ein Starterkit kaufen, wenn ein KI-Agent den Code schreiben kann?"
     },
     "q6": {
-      "question": "Brauche ich das Complete-Paket?"
+      "question": "Welches Paket soll ich wählen: Core, Complete oder Agency?"
     },
     "q7": {
-      "question": "Ist davon etwas ein Abonnement?"
+      "question": "Ist SaaSy Land eine Einmalzahlung oder ein Abonnement?"
     },
     "q8": {
       "question": "Was umfassen die lebenslangen Updates?"
     },
     "q9": {
-      "question": "Kann ich es für Kundenprojekte verwenden?"
-    },
-    "q10": {
-      "question": "Warum einem einzelnen Entwickler vertrauen, wenn es um ein Starterkit geht?"
+      "question": "Darf ich SaaSy Land für Kundenprojekte nutzen?"
     },
     "q11": {
-      "question": "Muss ich den Stack kennen, den die CLI schreibt?"
+      "question": "Welchen Stack generiert SaaSy Land, und muss ich ihn kennen?"
+    },
+    "q12": {
+      "question": "Welche Hilfe bekomme ich nach dem Kauf?"
     }
   }
 }

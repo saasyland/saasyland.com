@@ -9,6 +9,5 @@ export interface AuditLog {
   insert: typeof auditLog.$inferInsert
   event: Omit<typeof auditLog.$inferInsert, "createdAt" | "id" | "updatedAt">
   listRow: Awaited<ReturnType<typeof getAuditLog>>["rows"][number]
-  filters: zod.output<typeof auditLogZodSchemas.getAuditLog>["filters"]
   getAuditLog: zod.input<typeof auditLogZodSchemas.getAuditLog>
 }

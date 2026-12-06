@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc, eq, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/sqlite-core"
 import * as zod from "zod"
 
@@ -14,16 +14,6 @@ import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-const actor = alias(user, "actor")
-const target = alias(user, "target")
-
-const ACCOUNTS = {
-  actorEmail: sql<string | null>`${actor.email}`.as("actor_email"),
-  actorName: sql<string | null>`${actor.name}`.as("actor_name"),
-  targetEmail: sql<string | null>`${target.email}`.as("target_email"),
-  targetName: sql<string | null>`${target.name}`.as("target_name"),
-}
-
 const accountSchema = zod.object({ email: zod.string(), name: zod.string() })
 
 const sortColumns = {
@@ -31,39 +21,37 @@ const sortColumns = {
   createdAt: auditLog.createdAt,
 }
 
-const ACTOR_TEXT = [auditLog.actorId, actor.name, actor.email]
-
-const TARGET_TEXT = [auditLog.targetId, target.name, target.email]
-
-const SEARCHED = [...ACTOR_TEXT, ...TARGET_TEXT, auditLog.banReason]
-
-const matching = (search: string, filters: AuditLog["filters"]): SQL | undefined =>
-  and(
-    ...anyContains(SEARCHED, search),
-    ...anyContains(ACTOR_TEXT, filters.actor),
-    ...anyContains(TARGET_TEXT, filters.target),
-    ...oneOf(auditLog.action, filters.action),
-    ...withinDates(auditLog.createdAt, filters.createdAt),
-  )
-
 export const getAuditLog = createServerFn({ method: "GET" })
   .middleware([authorized({ auditLog: ["read"] })])
   .validator((input: AuditLog["getAuditLog"]) => auditLogZodSchemas.getAuditLog.parse(input))
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const actor = alias(user, "actor")
+    const target = alias(user, "target")
+    const actorText = [auditLog.actorId, actor.name, actor.email]
+    const targetText = [auditLog.targetId, target.name, target.email]
+    const where = and(
+      ...anyContains([...actorText, ...targetText, auditLog.banReason], data.search),
+      ...anyContains(actorText, data.filters.actor),
+      ...anyContains(targetText, data.filters.target),
+      ...oneOf(auditLog.action, data.filters.action),
+      ...withinDates(auditLog.createdAt, data.filters.createdAt),
+    )
     const [rows, totals] = await db.batch([
       db
         .select({
-          ...ACCOUNTS,
           action: auditLog.action,
+          actorEmail: sql<string | null>`${actor.email}`.as("actor_email"),
           actorId: auditLog.actorId,
+          actorName: sql<string | null>`${actor.name}`.as("actor_name"),
           banExpiresAt: auditLog.banExpiresAt,
           banReason: auditLog.banReason,
           country: auditLog.country,
           createdAt: auditLog.createdAt,
           id: auditLog.id,
           role: auditLog.role,
+          targetEmail: sql<string | null>`${target.email}`.as("target_email"),
           targetId: auditLog.targetId,
+          targetName: sql<string | null>`${target.name}`.as("target_name"),
         })
         .from(auditLog)
         .leftJoin(actor, eq(actor.id, auditLog.actorId))

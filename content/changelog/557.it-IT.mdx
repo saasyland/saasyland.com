@@ -1,0 +1,1 @@
+- Corretto: quando la prima richiesta dopo l’avvio del server veniva annullata, per esempio da un ricaricamento durante un primo caricamento lento, le richieste successive non aspettano più all’infinito e non rispondono più 500; ognuna carica ciò che le serve e un risultato caricato viene condiviso appena è pronto.

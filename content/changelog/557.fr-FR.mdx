@@ -1,0 +1,1 @@
+- Corrigé : quand la première requête après le démarrage du serveur était annulée, par exemple par un rechargement pendant un premier chargement lent, les requêtes suivantes n’attendent plus indéfiniment et ne répondent plus 500 ; chacune charge ce dont elle a besoin, et un résultat chargé est partagé dès qu’il est prêt.

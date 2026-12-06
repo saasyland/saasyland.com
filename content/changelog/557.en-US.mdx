@@ -1,0 +1,1 @@
+- Fixed: when the first request after a server start was cancelled, for example by a reload during a slow first load, later requests no longer wait forever or answer 500; each one loads what it needs, and a loaded result is shared once it is ready.

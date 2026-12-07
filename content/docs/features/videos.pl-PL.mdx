@@ -17,7 +17,7 @@ Film należy do lekcji, które go odtwarzają. Panel administracyjny nie ma osob
 - **Dostarczanie**: `/media/<expiry>.<signature>/<videoId>/<file>` serwuje pliki odtwarzaczowi (zobacz [Cloudflare R2](/docs/integrations/cloudflare-r2)).
 - **Odtwarzacz**: `VideoPlayer` (`src/presentation/components/custom/video-player.tsx`) korzysta z Video.js 10 i jego własnego silnika HLS. Ma przyciski jakości, prędkości, napisów, obrazu w obrazie i pełnego ekranu, podgląd przy przewijaniu ze storyboardu oraz etykiety w języku strony.
 
-Lekcje kursów odtwarzają te filmy: kolumna `video_id` lekcji wskazuje wiersz tabeli `video`, a `getLessonPlayback` podpisuje ścieżki tylko dla osób, które mogą obejrzeć tę lekcję. Zobacz [Kursy](/docs/features/courses).
+Lekcje kursów odtwarzają te filmy: kolumna `video_id` lekcji wskazuje wiersz tabeli `video`, a `getLesson` i `getLessonPlayback` podpisują ścieżki tylko dla osób, które mogą obejrzeć tę lekcję. Zobacz [Kursy](/docs/features/courses).
 
 ## Od przesłania do lekcji, która się odtwarza [#from-the-upload-to-a-lesson-that-plays]
 

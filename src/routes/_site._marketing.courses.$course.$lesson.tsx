@@ -253,9 +253,11 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
       context.queryClient.query(lessonQuery({ courseSlug: params.course, lessonSlug: params.lesson, locale })).catch(rethrowAsNotFound),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
-    const { lesson } = data
-    if (isPlayable(lesson)) {
-      void context.queryClient.query(lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson })).catch(noop)
+    const { lesson, playback } = data
+    if (playback !== undefined) {
+      void context.queryClient
+        .query({ ...lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson }), initialData: playback })
+        .catch(noop)
     }
     return {
       course: { cover: data.course.cover, title: data.course.title },

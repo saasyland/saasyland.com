@@ -17,7 +17,7 @@ Une vidéo appartient aux leçons qui la lisent. L’administration n’a pas de
 - **Diffusion** : `/media/<expiry>.<signature>/<videoId>/<file>` sert les fichiers au lecteur (voir [Cloudflare R2](/docs/integrations/cloudflare-r2)).
 - **Lecteur** : `VideoPlayer` (`src/presentation/components/custom/video-player.tsx`) utilise Video.js 10 avec son propre moteur HLS. Il affiche les commandes de qualité, de vitesse, de sous-titres, d’image dans l’image et de plein écran, des aperçus pendant la recherche tirés du storyboard, et des libellés dans la langue de la page.
 
-Les leçons des cours lisent ces vidéos : la colonne `video_id` d’une leçon pointe vers une ligne de la table `video`, et `getLessonPlayback` ne signe les chemins que pour les spectateurs autorisés à regarder cette leçon. Voir [Cours](/docs/features/courses).
+Les leçons des cours lisent ces vidéos : la colonne `video_id` d’une leçon pointe vers une ligne de la table `video`, et `getLesson` et `getLessonPlayback` ne signent les chemins que pour les spectateurs autorisés à regarder cette leçon. Voir [Cours](/docs/features/courses).
 
 ## Du téléversement à une leçon qui se lit [#from-the-upload-to-a-lesson-that-plays]
 

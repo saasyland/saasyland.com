@@ -13,7 +13,8 @@ import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { readCourseOutline } from "~/src/modules/course/course.outline"
 import { course } from "~/src/modules/course/course.schema"
-import { courseLessons, locateLesson } from "~/src/modules/course/course.utils"
+import type { Course } from "~/src/modules/course/course.types"
+import { courseLessons, isPlayable, locateLesson } from "~/src/modules/course/course.utils"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentFileNameOf } from "~/src/modules/lesson-attachment/lesson-attachment.files"
@@ -26,11 +27,17 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { recordPaidLessonOpened, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
+import type { Video } from "~/src/modules/video/video.types"
 
 const readDetails = ({ courseId, lessonSlug }: { readonly courseId: string; readonly lessonSlug: string }) =>
   db
-    .select({ captionLocales: video.captionLocales, description: lesson.description, keyMoments: lesson.keyMoments })
+    .select({
+      description: lesson.description,
+      keyMoments: lesson.keyMoments,
+      video: { captionLocales: video.captionLocales, id: video.id },
+    })
     .from(lesson)
     .leftJoin(video, playableVideo)
     .where(and(eq(lesson.courseId, courseId), eq(lesson.slug, lessonSlug), eq(lesson.status, LESSON_STATUS.PUBLISHED)))
@@ -80,6 +87,19 @@ const publicAttachment = async ({ attachment, locale, unlocked }: AttachmentView
   }
 }
 
+interface LessonStream {
+  readonly entry: Course["pageLesson"]
+  readonly video: Pick<Video["select"], "captionLocales" | "id"> | null
+}
+
+const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
+  if (stream === null || !isPlayable(entry)) {
+    return {}
+  }
+
+  return { playback: await createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: stream }) }
+}
+
 export const getLesson = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLesson"]) => lessonZodSchemas.getLesson.parse(input))
@@ -106,8 +126,9 @@ export const getLesson = createServerFn({ method: "GET" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    const [lessonAttachments] = await Promise.all([
+    const [lessonAttachments, stream] = await Promise.all([
       Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !entry.locked }))),
+      signStream({ entry, video: details.video }),
       recordPaidLessonOpened(entry, viewer),
     ])
 
@@ -116,12 +137,13 @@ export const getLesson = createServerFn({ method: "GET" })
       lesson: {
         ...entry,
         attachments: lessonAttachments,
-        captionLocales: details.captionLocales ?? [],
+        captionLocales: details.video?.captionLocales ?? [],
         description: localize(details.description, locale),
         keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize(label, locale), seconds })),
       },
       next,
       previous,
+      ...stream,
     }
   })
 

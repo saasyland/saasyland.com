@@ -46,6 +46,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 const COURSE_SLUG = "the-walkthrough"
 const FILE_CONTENT = "%PDF-1.7"
 const LESSON_SLUGS = { ACCOUNT: "sessions", PAID: "billing", PREVIEW: "boundaries" } as const
+const SIGNED_PLAYLIST = new RegExp(`^/media/[\\da-z]+\\.[\\da-f]{64}/${IDS.VIDEO}/master\\.m3u8$`, "u")
 
 const signIn = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
@@ -247,5 +248,47 @@ describe("getLesson", () => {
     signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
 
     await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+  })
+})
+
+describe("getLesson's stream", () => {
+  it.each([
+    { name: "a guest", plays: [LESSON_SLUGS.PREVIEW], role: ROLE_CODES.CUSTOMER, user: undefined },
+    {
+      name: "an account without course access",
+      plays: [LESSON_SLUGS.PREVIEW, LESSON_SLUGS.ACCOUNT],
+      role: ROLE_CODES.CUSTOMER,
+      user: USERS.VISITOR,
+    },
+    { name: "a licence holder", plays: Object.values(LESSON_SLUGS), role: ROLE_CODES.CUSTOMER, user: USERS.ENTITLED },
+    { name: "staff", plays: Object.values(LESSON_SLUGS), role: ROLE_CODES.ADMIN, user: USERS.VISITOR },
+  ])("signs the stream of exactly the lessons $name may play", async ({ plays, role, user }) => {
+    if (user === undefined) {
+      signOut()
+    } else {
+      signIn(user, role)
+    }
+
+    const signed: string[] = []
+    for (const slug of Object.values(LESSON_SLUGS)) {
+      const { playback } = await page(slug)
+      if (playback !== undefined) {
+        expect(playback.src).toMatch(SIGNED_PLAYLIST)
+        expect(playback.captions.map(({ locale }) => locale)).toStrictEqual(["en-US"])
+        signed.push(slug)
+      }
+    }
+
+    expect(signed.toSorted()).toStrictEqual([...plays].toSorted())
+  })
+
+  it("signs no stream for a lesson being recorded or a text lesson", async () => {
+    signIn(USERS.ENTITLED)
+    await makeTextLesson(LESSON_IDS.PREVIEW)
+
+    const [coverage, text] = await Promise.all([page("coverage"), page(LESSON_SLUGS.PREVIEW)])
+
+    expect(coverage).not.toHaveProperty("playback")
+    expect(text).not.toHaveProperty("playback")
   })
 })

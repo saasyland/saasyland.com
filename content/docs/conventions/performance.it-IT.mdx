@@ -93,7 +93,7 @@ L’admin, l’app clienti e le pagine dei corsi vengono renderizzati sul Worker
 - `/admin` attende gli account più recenti, che il suo `DataGrid` legge con `useQuery`. Ogni statistica e ogni pannello arrivano in streaming nel proprio boundary, così solo il numero dei prodotti attende Polar.
 - `/admin/products` invia in streaming la sua griglia.
 - `/app/billing` invia in streaming i suoi ordini e abbonamenti, e il pulsante per il portale clienti di Polar, che dipende da essi.
-- Una lezione invia in streaming il suo player: appena il loader sa che la lezione può essere riprodotta, avvia la firma dello stream senza attenderla, così il titolo, il testo e l’indice lasciano il Worker prima che lo stream firmato esista, e il player riempie il suo scheletro.
+- Una lezione inviava in streaming il suo player mentre una seconda funzione server firmava il suo stream. Ora `getLesson` firma lo stream da sola, senza alcuna lettura propria, così il player arriva con la prima parte della pagina ([Una lezione arriva con il suo stream](#a-lesson-arrives-with-its-stream)).
 
 Misurato su build di `bun run build:test` servite da `bun run start:test`, con lo user agent di un browser e con l’accesso effettuato tramite cookie, in 3 round alternati di 10 richieste per pagina e per build. La build di test risponde alle chiamate a Polar da un test double in memoria; per queste esecuzioni attendeva 300 ms prima di ogni risposta, per simulare l’andata e ritorno verso l’API di Polar. Nella build di test D1 è locale. Il primo byte è il tempo fino all’arrivo degli header della risposta, che TanStack Start invia con la prima parte della pagina; ogni cella è la mediana delle mediane dei tre round:
 
@@ -108,7 +108,30 @@ Misurato su build di `bun run build:test` servite da `bun run start:test`, con l
 
 Un crawler riceve l’intera pagina nella sua prima risposta, con ogni sezione al suo posto: TanStack Start attende ogni sezione prima di rispondere a una richiesta il cui user agent viene riconosciuto da `isbot`, e la patch di router-core impedisce al router di leggere prima lo stream di React ([Dipendenze](/docs/conventions/dependencies)). `isbot` considera crawler anche `curl` e il `fetch` di Bun e Node, quindi uno script che misura lo streaming deve inviare lo user agent di un browser.
 
-`src/routes/__test__/admin-products-loaders.test.ts` verifica che `/admin` e `/admin/products` vengano renderizzate mentre il catalogo di Polar è ancora in caricamento, e `app-billing-routes.component.test.tsx` e `lesson-routes.component.test.tsx` che lo storico della fatturazione e il player mantengano i loro scheletri mentre i loro dati arrivano in streaming.
+`src/routes/__test__/admin-products-loaders.test.ts` verifica che `/admin` e `/admin/products` vengano renderizzate mentre il catalogo di Polar è ancora in caricamento, `app-billing-routes.component.test.tsx` che lo storico della fatturazione mantenga il suo scheletro mentre i suoi dati arrivano in streaming, e `lesson-routes.component.test.tsx` che il player mantenga il suo posto mentre uno stream si ricarica.
+
+## Una lezione arriva con il suo stream [#a-lesson-arrives-with-its-stream]
+
+`defaultPreload: "intent"` carica una lezione mentre il puntatore resta fermo su un link che vi porta: nel programma, nei contenuti del corso, su **Prossima**, sulle lezioni precedente e successiva e su **Inizia il corso**, così come carica un corso dalla sua card su `/courses`. Su saasyland.com il 7 dicembre 2026, come visitatore senza accesso, una lezione si è aperta da 11 a 25 ms dopo un clic preceduto da 400 ms sul suo link, da 91 a 179 ms dopo uno preceduto da 150 ms e da 183 a 298 ms dopo un clic senza sosta, e nessuna ha mostrato uno scheletro; nessuna di quelle lezioni aveva ancora un video.
+
+Una lezione con un video mostrava ancora lo scheletro del player dopo il clic. Il suo loader avviava `getLessonPlayback`, che firma lo stream, solo dopo che `getLesson` aveva risposto che lo spettatore può riprodurre la lezione, quindi un precaricamento e un clic richiedevano ciascuno due funzioni server, una dopo l’altra. Un clic arrivato prima della risposta della seconda renderizzava la lezione attorno allo scheletro del player, che restava lì fino a quella risposta.
+
+`getLesson` ora firma lo stream di una lezione che lo spettatore può riprodurre (`isPlayable`, ricavato dal `locked` della lezione stessa) con `createPlayback`, come fa `getLessonPlayback`, e lo restituisce come `playback`. La firma è un HMAC sull’ID del video e sulla scadenza, senza alcuna lettura propria, quindi la risposta di `getLesson` e la prima parte di una lezione renderizzata dal Worker partono presto come prima. Il loader passa lo stream a `lessonPlaybackQuery` come `initialData`, così il player, il suo poster e la trascrizione lo leggono senza alcuna richiesta, e uno stream che la query contiene già resta, così il player mantiene il suo indirizzo durante la riproduzione. `getLessonPlayback` firma di nuovo lo stream solo quando la query non è più aggiornata ([Livelli di accesso](/docs/features/courses#access-levels)).
+
+Con il suo stream già disponibile, il player della lezione successiva viene renderizzato subito invece di passare per il suo scheletro, quindi `lesson-stage.tsx` usa l’ID della lezione come chiave di `LessonPlayer`: ogni lezione monta un proprio player, che parte dalla posizione salvata di quella lezione e scandisce da sé i propri salvataggi, invece di prendere in carico l’elemento `video`, la posizione e l’intervallo della lezione precedente.
+
+Misurato su build di `bun run build:test` in Chromium con la cache del browser calda e il risparmio dati attivo, così l’intestazione non precarica nulla, con 40 ms aggiunti a ogni richiesta e ogni funzione server trattenuta 150 ms per simulare il Worker e D1, come visitatore e come studente con Complete, da 2 a 4 clic per riga, dalla pressione al titolo della lezione e al suo elemento `video`:
+
+| Clic                                            | Titolo prima | Player prima | Titolo e player dopo |
+| ----------------------------------------------- | ------------ | ------------ | -------------------- |
+| Una lezione del programma, dopo 300 ms sul link | 80–121 ms    | 390–438 ms   | 116–143 ms           |
+| Una lezione del programma, senza sosta          | 306–339 ms   | 614–655 ms   | 336–399 ms           |
+| **Prossima**, dopo 300 ms sul link              | 50–57 ms     | 255–262 ms   | 64–65 ms             |
+| **Prossima**, senza sosta                       | 260 ms       | 464–465 ms   | 277–349 ms           |
+
+Ogni lezione richiede ora una funzione server invece di due, e 300 ms su un link non lasciano nulla da caricare al clic. Senza sosta sul link, il titolo può arrivare fino a 60 ms più tardi di prima, perché il player viene renderizzato insieme a esso.
+
+`e2e/specs/courses.spec.ts` ferma il puntatore su una lezione del programma e poi su **Lezione successiva**, trattiene ogni funzione server appena `getLesson` ha risposto e fa clic: ogni lezione mostra il suo titolo, la prima anche il suo player, senza scheletro, e `getLessonPlayback` non viene mai chiamata. `src/routes/__test__/course-loaders.test.ts` verifica che il loader riempia la query dello stream dalla lezione senza alcuna richiesta e mantenga uno stream che la query contiene già, `lesson-page-use-cases.test.ts` che `getLesson` firmi lo stream esattamente per gli spettatori per cui lo firma `getLessonPlayback`, e `lesson-routes.component.test.tsx` che **Prossima** apra un proprio player alla posizione della lezione successiva.
 
 ## Le pagine dell’intestazione si caricano prima del clic [#the-headers-pages-load-before-a-click]
 

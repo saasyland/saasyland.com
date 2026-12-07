@@ -159,6 +159,20 @@ export const COURSES_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.COURSES,
+    id: "lesson-opens-at-once",
+    outcome:
+      "A visitor who rests the pointer on a lesson in the curriculum or on the next lesson opens it at once, with its player and without a second request for the stream",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "courses.spec.ts",
+        title:
+          "courses › a lesson the pointer rests on, in the curriculum or as the next lesson, opens with its player while every server function is held",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.COURSES,
     id: "account-lesson",
     outcome: "A visitor who opens an account lesson is invited to create a free account, and one who has an account signs in from it and comes back to watch it",
     status: FLOW_STATUS.COVERED,

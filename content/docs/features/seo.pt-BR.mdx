@@ -117,7 +117,7 @@ Um arquivo de texto em `public/`, com o nome da chave IndexNow do site, contém 
 
 ## O que um rastreador carrega
 
-O Googlebot renderiza as páginas que rastreia, e cada script que uma página carrega é mais uma requisição de rastreamento: no Search Console, 92% das requisições do Googlebot ao saasyland.com eram arquivos JavaScript. Quando o `isbot` reconhece um rastreador no user agent do navegador, o cabeçalho pré-carrega suas páginas só depois de uma interação, que um rastreador nunca faz, então um rastreador que renderiza uma página baixa só os scripts dessa página e não chama nenhuma função de servidor. [Desempenho](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta os scripts que isso economiza em cada página.
+O Googlebot renderiza as páginas que rastreia, e cada script que uma página carrega é mais uma requisição de rastreamento: no Search Console, 92% das requisições do Googlebot ao saasyland.com eram arquivos JavaScript. O cabeçalho pré-carrega suas páginas só depois de uma interação, que um rastreador nunca faz, então um rastreador que renderiza uma página baixa só os scripts dessa página e não chama nenhuma função de servidor. [Desempenho](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta os scripts que isso economiza em cada página.
 
 ## Páginas movidas e inexistentes
 

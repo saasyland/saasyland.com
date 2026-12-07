@@ -1,4 +1,3 @@
-import { isbot } from "isbot"
 import * as zod from "zod"
 
 export const IDLE_FALLBACK_DELAY_MS = 1000
@@ -47,19 +46,14 @@ const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
-  const whenLoaded = (): void => {
+  afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)
     }, signal)
-  }
-  if (isbot(navigator.userAgent)) {
-    afterInteraction(whenLoaded, signal)
-    return
-  }
-  whenLoaded()
+  }, signal)
 }
 
-export const preloadWhenIdle = (preload: () => void): (() => void) => {
+export const preloadAfterInteraction = (preload: () => void): (() => void) => {
   const controller = new AbortController()
   schedule(preload, controller.signal)
   return () => {

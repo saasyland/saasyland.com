@@ -30,7 +30,7 @@ import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
-import { PAGES_SITEMAP_PATH, SITEMAP_PATH } from "~/src/lib/seo"
+import { SITE_ICONS, WEB_MANIFEST } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
 import { ROUTES } from "~/src/routes"
@@ -240,18 +240,29 @@ it("gives static files served without the Worker exactly the Worker's HTTPS secu
   expect(staticFileHeaders("/*")).toStrictEqual({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS })
 })
 
-it("serves the static sitemaps with the content type and charset the Worker gives the course sitemap", () => {
-  expect([SITEMAP_PATH, PAGES_SITEMAP_PATH].map((path) => staticFileHeaders(path))).toStrictEqual([
-    { "Content-Type": SITEMAP_CONTENT_TYPE },
-    { "Content-Type": SITEMAP_CONTENT_TYPE },
-  ])
+it("serves the static pages' sitemap with the content type and charset the Worker gives the sitemaps it writes", () => {
+  expect(staticFileHeaders(ROUTES.SITEMAPS.PAGES)).toStrictEqual({ "Content-Type": SITEMAP_CONTENT_TYPE })
 })
 
-it("canonicalizes locale aliases before rendering", async () => {
-  const response = await worker.fetch(new Request("http://localhost/pl/docs?search=one"), env)
+it("caches the site's icons and manifest for a day like its images, and serves the manifest as a web app manifest", () => {
+  const images = staticFileHeaders("/images/*")
+  const icons = [SITE_ICONS.FAVICON.PATH, SITE_ICONS.SVG.PATH, SITE_ICONS.APPLE_TOUCH.PATH]
+
+  expect(icons.map((path) => staticFileHeaders(path))).toStrictEqual(icons.map(() => images))
+  expect(staticFileHeaders(WEB_MANIFEST.PATH)).toStrictEqual({ ...images, "Content-Type": WEB_MANIFEST.TYPE })
+})
+
+it.each([
+  ["/pl/docs", "/pl-PL/docs"],
+  ["/docs/", "/docs"],
+])("canonicalizes %s to %s before asking the static files or rendering", async (path, canonical) => {
+  const assets = vi.spyOn(env.ASSETS, "fetch")
+
+  const response = await worker.fetch(new Request(`http://localhost${path}?search=one`), env)
   expect(response.status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
-  expect(response.headers.get("location")).toBe("http://localhost/pl-PL/docs?search=one")
+  expect(response.headers.get("location")).toBe(`http://localhost${canonical}?search=one`)
   expect(response.headers.get("link")).toBeNull()
+  expect(assets).not.toHaveBeenCalled()
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 it("sends a request for a page that moved to its successor before locale handling and rendering", async () => {
@@ -301,7 +312,7 @@ it.each([
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
-it.each(["/docs/", "/docs/index.html", "/images/missing.png"])(
+it.each(["/docs/index.html", "/images/missing.png"])(
   "finds no prerendered page for %s, which is no page's address, and leaves it to TanStack Start",
   async (pathname) => {
     const assets = vi.spyOn(env.ASSETS, "fetch")
@@ -495,7 +506,7 @@ it.each([
     }
   }
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(asset)
-  const request = new Request("http://localhost/docs/", { headers: { [COUNTRY_HEADER]: "PL" } })
+  const request = new Request("http://localhost/docs", { headers: { [COUNTRY_HEADER]: "PL" } })
 
   const response = await worker.fetch(request, env)
 
@@ -597,14 +608,17 @@ it("serves a course cover itself, without the locale middleware or TanStack Star
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
-it("writes the course sitemap itself, without the locale middleware or TanStack Start", async () => {
-  const response = await worker.fetch(new Request(`https://localhost${ROUTES.SITEMAPS.COURSES}`, { method: "HEAD" }), env)
+it.each([ROUTES.SITEMAPS.COURSES, ROUTES.SITEMAPS.INDEX])(
+  "writes %s itself, without the locale middleware or TanStack Start",
+  async (path) => {
+    const response = await worker.fetch(new Request(`https://localhost${path}`, { method: "HEAD" }), env)
 
-  expect(response.status).toBe(HTTP_STATUS.OK)
-  expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
-  expect(response.headers.get("set-cookie")).toBeNull()
-  expect(fetchHandler).not.toHaveBeenCalled()
-})
+    expect(response.status).toBe(HTTP_STATUS.OK)
+    expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
+    expect(response.headers.get("set-cookie")).toBeNull()
+    expect(fetchHandler).not.toHaveBeenCalled()
+  },
+)
 
 it("serves the business logo itself, before the courses' media handler", async () => {
   createEdgeCache()

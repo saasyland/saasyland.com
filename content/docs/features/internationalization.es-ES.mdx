@@ -9,7 +9,7 @@ description: "Idiomas admitidos, prefijos de URL, la cookie de idioma y mensajes
 
 ## URL
 
-El idioma predeterminado no lleva prefijo; cualquier otro idioma es un prefijo de ruta, por ejemplo `/docs` y `/pl-PL/docs`. Para las peticiones de documento, el Worker (`resolveLocale` en `i18n.middleware.ts`) redirige las rutas no canónicas con un 308: `/en-US/docs` pasa a `/docs` y `/pl/docs` pasa a `/pl-PL/docs`. Las rutas `/api` y `/_serverFn` nunca llevan prefijo.
+El idioma predeterminado no lleva prefijo; cualquier otro idioma es un prefijo de ruta, por ejemplo `/docs` y `/pl-PL/docs`. En cada petición `GET` y `HEAD`, el Worker (`resolveLocale` en `i18n.middleware.ts`) redirige las rutas no canónicas con un 308 y conserva la query string: `/en-US/docs` pasa a `/docs`, `/pl/docs` pasa a `/pl-PL/docs` y `/docs/` pasa a `/docs`. Las rutas `/api` y `/_serverFn` nunca llevan prefijo.
 
 El `rewrite` del router en `src/router.tsx` quita el prefijo de las URL entrantes y lo añade a las salientes, así que las rutas y los enlaces usan rutas sin prefijo: `<Link to={ROUTES.AUTH.SIGN_IN}>`. Las URL en bruto en el idioma actual, como `callbackURL` y `errorCallbackURL` de Better Auth, salen de `router.buildLocation(...).publicHref`; `localizePathname({ locale, pathname })` construye una URL para un idioma concreto, como los enlaces del selector de idioma y los enlaces en correos. `AriaProvider` localiza el `href` de los componentes de React Aria.
 

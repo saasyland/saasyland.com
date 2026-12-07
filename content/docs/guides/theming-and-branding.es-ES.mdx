@@ -11,7 +11,7 @@ metaDescription: "Cambia el nombre del producto, el dominio, los tokens de color
 Al cambiar de marca, actualiza también:
 
 - `Wordmark` en `src/presentation/components/custom/wordmark.tsx`: el logotipo SVG en línea junto a `APP_NAME`.
-- `public/favicon.ico` y las imágenes de `public/images`.
+- Las imágenes de `public/images`. El favicon, el icono de iOS y los iconos del manifiesto no necesitan cambios: el build los dibuja a partir de `APP_LOGO_PATH` (consulta [Iconos y manifiesto de aplicación web](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` en `src/presentation/branding/index.ts`, el nombre corto que precede a las cookies de autenticación y a la carpeta temporal de la siembra de pruebas, y los hosts permitidos por entorno en `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` y `APP_INSTAGRAM_URL` en `src/presentation/branding/index.ts`: tu repositorio y tus perfiles, que enlaza el pie de página y enumeran los datos estructurados de la página de inicio.
 
@@ -23,7 +23,7 @@ Vuelve a compilar después de cambiar la marca; los archivos de entorno no cambi
 
 ## Tokens de color
 
-`src/presentation/styles/globals.css` es el único punto de entrada de Tailwind. Define los tokens de shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` y más) en `:root` para el modo claro y en `.dark` para el modo oscuro, y los asigna a colores de Tailwind en `@theme inline`. Cambia los valores ahí; los componentes usan las clases semánticas (`bg-background`, `text-muted-foreground`, `border-border`). Los acentos de estado, como ámbar y rosa, son la excepción.
+`src/presentation/styles/globals.css` es el único punto de entrada de Tailwind. Define los tokens de shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` y más) en `:root` para el modo claro y en `.dark` para el modo oscuro, y los asigna a colores de Tailwind en `@theme inline`. Cambia los valores ahí y también el fondo y el primer plano de ambos temas en `THEME.COLORS` (`src/presentation/theme/index.ts`), que usan los iconos y las etiquetas `theme-color` y que `theme.test.ts` compara con `globals.css`; los componentes usan las clases semánticas (`bg-background`, `text-muted-foreground`, `border-border`). Los acentos de estado, como ámbar y rosa, son la excepción.
 
 `docs.css` y `typeset.css`, en la misma carpeta, son CSS plano que solo cargan los layouts de la documentación y del blog.
 

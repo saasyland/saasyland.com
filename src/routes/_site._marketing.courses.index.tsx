@@ -53,6 +53,7 @@ const CoursesPage = (): JSX.Element => {
 
   const { offer } = useCourseAccessNames()
   const { data } = useSuspenseQuery(catalogueQuery({ locale }))
+  const { metadata } = Route.useLoaderData()
 
   const [featured, ...others] = data.courses
   const offersComplete = !data.viewer.unlocked && !data.viewer.mustConfirmEmail && data.courses.some((course) => course.paid > 0)
@@ -78,7 +79,15 @@ const CoursesPage = (): JSX.Element => {
 
         {featured !== undefined && (
           <>
-            <script dangerouslySetInnerHTML={catalogueStructuredDataHtml({ courses: data.courses, locale })} type="application/ld+json" />
+            <script
+              dangerouslySetInnerHTML={catalogueStructuredDataHtml({
+                ...metadata,
+                breadcrumb: t("course.breadcrumb"),
+                courses: data.courses,
+                locale,
+              })}
+              type="application/ld+json"
+            />
             <MotionProvider>
               <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">
                 <FeaturedCourseCard course={featured} />

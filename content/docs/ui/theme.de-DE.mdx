@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Tokens [#tokens]
 
-`src/presentation/styles/globals.css` definiert die shadcn-Tokens als OKLCH-Variablen in `:root` (hell) und `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` bis `chart-5`, den Satz `sidebar-*` und `radius`. Die Akzentfarbe der Marke ist `ring`: Sie färbt Fokusringe, aktive Zustände und Hervorhebungen und entspricht `chart-1`. `dark:`-Utilities folgen der Klasse:
+`src/presentation/styles/globals.css` definiert die shadcn-Tokens als OKLCH-Variablen in `:root` (hell) und `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` bis `chart-5`, den Satz `sidebar-*` und `radius`. Die Akzentfarbe der Marke ist `ring`: Sie färbt Fokusringe, aktive Zustände und Hervorhebungen und entspricht `chart-1`. `THEME.COLORS` in `src/presentation/theme/index.ts` wiederholt `background` und `foreground` beider Themes für alles, was kein CSS lesen kann: die `theme-color`-Tags, das SVG-Icon und das Web-App-Manifest; `theme.test.ts` schlägt fehl, wenn sie von `globals.css` abweichen. `dark:`-Utilities folgen der Klasse:
 
 ```css
 @custom-variant dark (&:is(.dark *));

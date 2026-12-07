@@ -4,6 +4,7 @@ import { BLOG_AUTHORS, BLOG_COVER, type BlogAuthor } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
 import {
+  HOME_BREADCRUMB,
   ORGANIZATION,
   type PageAuthor,
   type PostDates,
@@ -18,7 +19,7 @@ import {
   toStructuredDataHtml,
 } from "~/src/lib/seo"
 
-import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const pageAuthor = (author: BlogAuthor): PageAuthor => ({ name: BLOG_AUTHORS[author].name, pathname: blogAuthorPath(author) })
@@ -104,11 +105,7 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
     person,
     breadcrumbList({
       baseUrl: input.baseUrl,
-      items: [
-        { name: APP_NAME, pathname: ROUTES.HOME },
-        { name: input.blogTitle, pathname: ROUTES.BLOG.INDEX },
-        { name: input.title, pathname: input.url },
-      ],
+      items: [HOME_BREADCRUMB, { name: input.blogTitle, pathname: ROUTES.BLOG.INDEX }, { name: input.title, pathname: input.url }],
       locale: input.locale,
     }),
   ]
@@ -188,6 +185,7 @@ export const buildBlogStructuredData = ({ description, posts, title, ...list }: 
         url: blogUrl,
       },
       blogList(list),
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, { name: title, pathname: ROUTES.BLOG.INDEX }], locale: list.locale }),
     ],
   }
 }
@@ -219,11 +217,7 @@ export const buildBlogArchiveStructuredData = ({
       blogList(list),
       breadcrumbList({
         baseUrl: APP_URL,
-        items: [
-          { name: APP_NAME, pathname: ROUTES.HOME },
-          { name: blogTitle, pathname: ROUTES.BLOG.INDEX },
-          { name: title, pathname: list.pathname },
-        ],
+        items: [HOME_BREADCRUMB, { name: blogTitle, pathname: ROUTES.BLOG.INDEX }, { name: title, pathname: list.pathname }],
         locale: list.locale,
       }),
     ],
@@ -235,12 +229,14 @@ export const buildBlogArchiveStructuredDataHtml = (input: BlogArchiveStructuredD
 
 type ProfileStructuredDataInput = AuthorStructuredDataInput &
   Readonly<{
+    blogTitle: string
     description: string
   }>
 
-export const buildAuthorStructuredData = ({ description, ...input }: ProfileStructuredDataInput): PostStructuredData => {
+export const buildAuthorStructuredData = ({ blogTitle, description, ...input }: ProfileStructuredDataInput): PostStructuredData => {
   const person = authorPerson(input)
   const pageUrl = authorUrl(input)
+  const { name } = BLOG_AUTHORS[input.author]
 
   return {
     "@context": SCHEMA_CONTEXT,
@@ -251,10 +247,15 @@ export const buildAuthorStructuredData = ({ description, ...input }: ProfileStru
         description,
         inLanguage: input.locale,
         mainEntity: { "@id": person["@id"] },
-        name: buildTitle({ locale: input.locale, title: BLOG_AUTHORS[input.author].name }),
+        name: buildTitle({ locale: input.locale, title: name }),
         url: pageUrl,
       },
       person,
+      breadcrumbList({
+        baseUrl: input.baseUrl,
+        items: [HOME_BREADCRUMB, { name: blogTitle, pathname: ROUTES.BLOG.INDEX }, { name, pathname: blogAuthorPath(input.author) }],
+        locale: input.locale,
+      }),
     ],
   }
 }

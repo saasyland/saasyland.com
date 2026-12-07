@@ -7,9 +7,9 @@ import { readFile } from "node:fs/promises"
 import { loadFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ORGANIZATION_LOGO, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { SOCIAL_IMAGE } from "~/src/lib/seo"
 
-import { LogoCard, PageCard, SiteCard } from "~/src/presentation/social-card"
+import { LogoCard, MarkCard, PageCard, SiteCard } from "~/src/presentation/social-card"
 
 const STYLESHEET = "src/presentation/styles/globals.css"
 
@@ -33,7 +33,8 @@ export const createSocialCardRenderer = async () => {
   }
 
   return {
-    logo: () => render(<LogoCard />, { height: ORGANIZATION_LOGO.SIZE, lang: I18N.DEFAULT_LOCALE, width: ORGANIZATION_LOGO.SIZE }),
+    logo: (size: number) => render(<LogoCard />, { height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
+    mark: (size: number) => render(<MarkCard />, { height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
     page: ({ lang, section, title }: PageCardInput) => render(<PageCard section={section} title={title} />, { lang }),
     site: () => render(<SiteCard />, { lang: I18N.DEFAULT_LOCALE }),
   }

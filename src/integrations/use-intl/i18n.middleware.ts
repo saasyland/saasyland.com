@@ -32,7 +32,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -42,6 +42,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE

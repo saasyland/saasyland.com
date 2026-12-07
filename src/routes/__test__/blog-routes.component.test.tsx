@@ -244,7 +244,11 @@ describe("the end of a blog post and its metadata", () => {
     expect(screen.getByRole("link", { name: plPagesBlogMessages.index.feed })).toHaveAttribute("href", "/pl-PL/blog/rss.xml")
     const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
     expect(structuredData).toMatchObject({
-      "@graph": [{ "@type": "Blog", blogPost: [{ headline: SHARED_TITLE }], inLanguage: "pl-PL" }, { "@type": "ItemList" }],
+      "@graph": [
+        { "@type": "Blog", blogPost: [{ headline: SHARED_TITLE }], inLanguage: "pl-PL" },
+        { "@type": "ItemList" },
+        { "@type": "BreadcrumbList", itemListElement: [{ item: `${APP_URL}/pl-PL` }, { item: `${APP_URL}/pl-PL${ROUTES.BLOG.INDEX}` }] },
+      ],
     })
   })
 })
@@ -279,6 +283,10 @@ describe("the author page", () => {
       "@graph": [
         { "@type": "ProfilePage", description: messages.bio, inLanguage: "pl-PL", mainEntity: { "@id": `${page}#person` }, url: page },
         { "@id": `${page}#person`, "@type": "Person", jobTitle: messages.role, url: page },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [{ position: 1 }, { item: `${APP_URL}/pl-PL${ROUTES.BLOG.INDEX}` }, { item: page, position: 3 }],
+        },
       ],
     })
   })

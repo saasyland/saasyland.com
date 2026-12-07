@@ -11,10 +11,10 @@ import { deLocalizePathname, localizePathname } from "../../src/integrations/use
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { BLOG_FEED_TYPE, blogFeedPath } from "../../src/lib/feed"
 import { readPageHead } from "../../src/lib/page-head"
-import { PAGES_SITEMAP_PATH } from "../../src/lib/seo"
 import { APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { collapse, readerText } from "../fixtures/reader-text"
+import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
 import { expect, test } from "../fixtures/test"
 
 const CLIENT_DIR = "dist/client"
@@ -54,7 +54,7 @@ const publishedPostDates = (): [string, string][] =>
   })
 
 test("the sitemap lists the docs in every language", async ({ request }) => {
-  const response = await request.get(PAGES_SITEMAP_PATH)
+  const response = await request.get(ROUTES.SITEMAPS.PAGES)
   const listed = Array.from((await response.text()).matchAll(LOCATION), (match) => match.groups?.["url"] ?? "")
 
   expect(listed).toContain(`${APP_URL}${DOCS_PAGE}`)
@@ -62,7 +62,7 @@ test("the sitemap lists the docs in every language", async ({ request }) => {
 })
 
 test("the sitemap dates every published blog post in every locale by its last update", async ({ request }) => {
-  const response = await request.get(PAGES_SITEMAP_PATH)
+  const response = await request.get(ROUTES.SITEMAPS.PAGES)
   const posts = publishedPostDates()
   const postUrls = new Set(posts.map(([url]) => url))
   const dated = Array.from((await response.text()).matchAll(URL_ENTRY), ({ groups }) => [groups?.["url"], groups?.["lastmod"]]).filter(
@@ -127,14 +127,16 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   })
 }
 
-const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>[^<]+)<\/script>/gu
 const BREADCRUMB_PAGE = `${ROUTES.DOCS.INDEX}/tooling/testing`
 const BREADCRUMB_LOCALES = [I18N.DEFAULT_LOCALE, "de-DE", "ja-JP"] as const
 
 const titleSchema = zod.object({ title: zod.string() })
-const breadcrumbSchema = zod.object({
-  "@type": zod.literal("BreadcrumbList"),
-  itemListElement: zod.array(zod.object({ "@type": zod.string(), item: zod.string(), name: zod.string(), position: zod.number() })),
+const techArticleSchema = zod.object({
+  "@type": zod.literal("TechArticle"),
+  dateModified: zod.string(),
+  headline: zod.string(),
+  inLanguage: zod.string(),
+  url: zod.string(),
 })
 
 const titleOf = (file: string): string => titleSchema.parse(JSON.parse(readFileSync(file, "utf8"))).title
@@ -142,19 +144,26 @@ const titleOf = (file: string): string => titleSchema.parse(JSON.parse(readFileS
 for (const locale of BREADCRUMB_LOCALES) {
   const path = localizePathname({ locale, pathname: BREADCRUMB_PAGE })
 
-  test(`${path} names its trail through the docs in its own language as a BreadcrumbList`, async ({ request }) => {
-    const html = await (await request.get(path)).text()
-    const [breadcrumb] = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => breadcrumbSchema.safeParse(JSON.parse(groups?.["json"] ?? "")))
-      .flatMap(({ data }) => (data === undefined ? [] : [data]))
+  test(`${path} names its trail through the docs in its own language and describes itself as a TechArticle dated like its sitemap entry`, async ({
+    request,
+  }) => {
+    const nodes = structuredDataNodes(await (await request.get(path)).text())
+    const sitemap = await (await request.get(ROUTES.SITEMAPS.PAGES)).text()
     const page = titleSchema.parse(frontmatter(readFileSync(`content/docs/tooling/testing.${locale}.mdx`, "utf8")).data)
     const url = (pathname: string): string => `${APP_URL}${localizePathname({ locale, pathname })}`
+    const lastmod = Array.from(sitemap.matchAll(URL_ENTRY)).find(({ groups }) => groups?.["url"] === url(BREADCRUMB_PAGE))?.groups?.["lastmod"]
 
-    expect(breadcrumb?.itemListElement).toStrictEqual([
-      { "@type": "ListItem", item: url(ROUTES.HOME), name: APP_NAME, position: 1 },
-      { "@type": "ListItem", item: url(ROUTES.DOCS.INDEX), name: titleOf(`content/docs/meta.${locale}.json`), position: 2 },
-      { "@type": "ListItem", item: url(`${ROUTES.DOCS.INDEX}/tooling`), name: titleOf(`content/docs/tooling/meta.${locale}.json`), position: 3 },
-      { "@type": "ListItem", item: url(BREADCRUMB_PAGE), name: page.title, position: 4 },
+    expect(breadcrumbTrails(nodes)).toStrictEqual([
+      [
+        { item: url(ROUTES.HOME), name: APP_NAME },
+        { item: url(ROUTES.DOCS.INDEX), name: titleOf(`content/docs/meta.${locale}.json`) },
+        { item: url(`${ROUTES.DOCS.INDEX}/tooling`), name: titleOf(`content/docs/tooling/meta.${locale}.json`) },
+        { item: url(BREADCRUMB_PAGE), name: page.title },
+      ],
     ])
+    expect(
+      nodesOf(nodes, techArticleSchema).map(({ dateModified, ...article }) => ({ ...article, dateModified: dateModified.slice(0, "YYYY-MM-DD".length) })),
+    ).toStrictEqual([{ "@type": "TechArticle", dateModified: lastmod, headline: page.title, inLanguage: locale, url: url(BREADCRUMB_PAGE) }])
   })
 }
 

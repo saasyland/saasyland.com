@@ -6,7 +6,7 @@ metaDescription: "Internacionalize um app TanStack Start: URLs por locale com re
 excerpt: "O TanStack Start não traz uma camada de i18n, então cada app monta a sua com as primitivas do router e uma biblioteca de mensagens. Este guia mostra uma configuração de produção que atende nove idiomas: o esquema de URLs e por que o locale padrão não tem prefixo, rewrites do router em vez de um parâmetro de locale em cada rota, mensagens carregadas por rota e enviadas com o HTML, datas e fusos horários sem erros de hidratação, hreflang e o sitemap, e as verificações de CI que falham quando falta uma tradução."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-07
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Um quadrado ciano à esquerda se liga por três linhas a um bloco de nove quadrados brancos à direita, em três fileiras de três."
 tags:
@@ -146,14 +146,14 @@ O servidor lê a URL da requisição, o navegador lê `location`, e os dois reco
 
 ## Resolva o locale no servidor, antes de renderizar
 
-Os redirecionamentos canônicos precisam acontecer antes de a página ser renderizada, então eles pertencem à entrada do servidor, e não a uma rota. No saasyland.com, o Cloudflare Worker chama `resolveLocale` em cada requisição de documento:
+Os redirecionamentos canônicos precisam acontecer antes de a página ser renderizada, então eles pertencem à entrada do servidor, e não a uma rota. No saasyland.com, o Cloudflare Worker chama `resolveLocale` em cada requisição `GET` e `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
 export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -163,6 +163,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
@@ -176,7 +180,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
 }
 ```
 
-Três detalhes são intencionais. Ele só roda em requisições `GET` e `HEAD` de documentos, e nunca nos caminhos de `/api` ou de funções de servidor, que não levam locale. Ele redireciona permanentemente, para que os mecanismos de busca consolidem as variantes. E o cookie segue a URL, e não o contrário: o Worker registra o locale da página em que você está, mas nenhum código escolhe um locale a partir do cookie, então um link compartilhado sempre abre no idioma do link.
+Três detalhes são intencionais. Ele só roda em requisições `GET` e `HEAD`, e nunca nos caminhos de `/api` ou de funções de servidor, que não levam locale. Ele redireciona permanentemente, independentemente do que a requisição peça, para que os mecanismos de busca consolidem as variantes. E só uma requisição de documento define o cookie, que segue a URL, e não o contrário: o Worker registra o locale da página em que você está, mas nenhum código escolhe um locale a partir do cookie, então um link compartilhado sempre abre no idioma do link.
 
 **Defina `lang` no documento.** A rota raiz renderiza `<html lang={locale} dir={getLocaleDirection(locale)}>`, para que os leitores de tela pronunciem a página no idioma certo, os navegadores ofereçam a tradução certa e a página esteja pronta para um locale da direita para a esquerda. É uma linha só, e é a que mais se esquece.
 

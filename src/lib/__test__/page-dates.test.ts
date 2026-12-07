@@ -4,7 +4,7 @@ import { createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { datePages, readCommitDates, sourcesOf } from "~/src/lib/page-dates"
+import { datePages, pageDates, readCommitDates, sourcesOf } from "~/src/lib/page-dates"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -169,6 +169,17 @@ describe("sourcesOf", () => {
       `content/changelog/2.${I18N.DEFAULT_LOCALE}.mdx`,
       docsFile("project/changelog", I18N.DEFAULT_LOCALE),
     ])
+  })
+})
+
+describe("pageDates", () => {
+  it("dates a page by its label, locale and pathname, as the docs index does before the pages exist", () => {
+    const { path } = createSite()
+    const english = { label: SEO_PAGE, locale: I18N.DEFAULT_LOCALE, pathname: SEO_PAGE }
+    const german = { label: `/${GERMAN}${SEO_PAGE}`, locale: GERMAN, pathname: SEO_PAGE }
+    const dateOf = pageDates({ cwd: path, pages: [english, german] })
+
+    expect([dateOf(english), dateOf(german)]).toStrictEqual([FIRST, SECOND])
   })
 })
 

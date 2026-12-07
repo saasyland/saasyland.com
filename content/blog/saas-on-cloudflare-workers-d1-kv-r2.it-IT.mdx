@@ -276,6 +276,14 @@ const REQUEST_HANDLERS: readonly RequestHandler[] = [
   },
   {
     fetch: async (request) => {
+      const { serveSitemapIndex } = await import("~/src/lib/sitemap-index")
+
+      return serveSitemapIndex(request)
+    },
+    pathPrefix: ROUTES.SITEMAPS.INDEX,
+  },
+  {
+    fetch: async (request) => {
       const { serveAttachment } = await import("~/src/modules/lesson-attachment/lesson-attachment.delivery")
 
       return serveAttachment(request)

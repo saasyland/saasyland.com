@@ -175,7 +175,10 @@ test.describe("a prerendered page", () => {
 
     expect(page.status()).toBe(HTTP_STATUS.OK)
     expect(page.headers()["content-security-policy"]).toContain("'nonce-")
-    expect([withSlash.status(), withSlash.headers()["location"]]).toStrictEqual([HTTP_STATUS.TEMPORARY_REDIRECT, ROUTES.DOCS.INDEX])
+    expect([withSlash.status(), new URL(withSlash.headers()["location"] ?? "", withSlash.url()).pathname]).toStrictEqual([
+      HTTP_STATUS.PERMANENT_REDIRECT,
+      ROUTES.DOCS.INDEX,
+    ])
     expect([byFileName.status(), homeByFileName.status()]).toStrictEqual([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.NOT_FOUND])
   })
 })

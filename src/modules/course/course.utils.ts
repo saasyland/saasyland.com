@@ -12,11 +12,15 @@ import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.consta
 
 import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
 import {
+  HOME_BREADCRUMB,
   ORGANIZATION,
   SCHEMA_CONTEXT,
   type ShareImage,
   type StructuredDataNode,
+  WEB_PAGE_TYPE,
   absoluteUrl,
+  breadcrumbList,
+  buildWebPageStructuredData,
   fittingTitle,
   localizedUrl,
   toStructuredDataHtml,
@@ -98,51 +102,83 @@ const courseInstance = (lessons: readonly Lesson[]): StructuredDataNode => {
 const optionalList = (key: string, items: readonly string[]): StructuredDataNode => (items.length > 0 ? { [key]: items } : {})
 
 export const courseStructuredDataHtml = ({
+  catalogue,
   level,
   locale,
   page,
 }: {
+  readonly catalogue: string
   readonly level: string
   readonly locale: SupportedLocale
   readonly page: Course["page"]
 }): { __html: string } => {
   const lessons = courseLessons(page)
-  const url = localizedUrl({ baseUrl: APP_URL, locale, pathname: coursePath(page.course.slug) })
+  const pathname = coursePath(page.course.slug)
+  const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
   const category = offerCategory(lessons)
   const image = courseShareImage(page.course)
 
   return toStructuredDataHtml({
     "@context": SCHEMA_CONTEXT,
-    "@id": `${url}#course`,
-    "@type": "Course",
-    description: page.course.summary,
-    educationalLevel: level,
-    hasCourseInstance: [courseInstance(lessons)],
-    inLanguage: locale,
-    isAccessibleForFree: category === COURSE_OFFER_CATEGORY.FREE,
-    name: page.course.title,
-    offers: courseOffers({ category, url }),
-    provider: ORGANIZATION,
-    url,
-    ...(image === undefined ? {} : { image: absoluteUrl(APP_URL, image.path) }),
-    ...optionalList("teaches", page.course.outcomes),
-    ...optionalList("coursePrerequisites", page.course.prerequisites),
+    "@graph": [
+      {
+        "@id": `${url}#course`,
+        "@type": "Course",
+        description: page.course.summary,
+        educationalLevel: level,
+        hasCourseInstance: [courseInstance(lessons)],
+        inLanguage: locale,
+        isAccessibleForFree: category === COURSE_OFFER_CATEGORY.FREE,
+        name: page.course.title,
+        offers: courseOffers({ category, url }),
+        provider: ORGANIZATION,
+        url,
+        ...(image === undefined ? {} : { image: absoluteUrl(APP_URL, image.path) }),
+        ...optionalList("teaches", page.course.outcomes),
+        ...optionalList("coursePrerequisites", page.course.prerequisites),
+      },
+      breadcrumbList({
+        baseUrl: APP_URL,
+        items: [HOME_BREADCRUMB, { name: catalogue, pathname: ROUTES.COURSES }, { name: page.course.title, pathname }],
+        locale,
+      }),
+    ],
   })
 }
 
 export const catalogueStructuredDataHtml = ({
+  breadcrumb,
   courses,
+  description,
   locale,
+  title,
 }: {
+  readonly breadcrumb: string
   readonly courses: readonly Pick<Course["catalogueCourse"], "slug">[]
+  readonly description: string
   readonly locale: SupportedLocale
-}): { __html: string } =>
-  toStructuredDataHtml({
-    "@context": SCHEMA_CONTEXT,
+  readonly title: string
+}): { __html: string } => {
+  const list = {
+    "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES })}#courses`,
     "@type": "ItemList",
     itemListElement: courses.map((entry, index) => ({
       "@type": "ListItem",
       position: index + 1,
       url: localizedUrl({ baseUrl: APP_URL, locale, pathname: coursePath(entry.slug) }),
     })),
-  })
+  }
+
+  return toStructuredDataHtml(
+    buildWebPageStructuredData({
+      about: [list],
+      breadcrumb,
+      description,
+      locale,
+      mainEntity: { "@id": list["@id"] },
+      pathname: ROUTES.COURSES,
+      title,
+      type: WEB_PAGE_TYPE.COLLECTION,
+    }),
+  )
+}

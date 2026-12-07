@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## トークン [#tokens]
 
-`src/presentation/styles/globals.css` は、shadcn のトークンを `:root`（ライト）と `.dark` の OKLCH 変数として定義します。`background`、`foreground`、`card`、`popover`、`primary`、`secondary`、`muted`、`accent`、`destructive`、`border`、`input`、`ring`、`chart-1` から `chart-5`、`sidebar-*` の一式、`radius` です。ブランドのアクセントは `ring` で、フォーカスリング、アクティブ状態、ハイライトに使われ、`chart-1` と同じ色です。`dark:` ユーティリティはクラスに従います。
+`src/presentation/styles/globals.css` は、shadcn のトークンを `:root`（ライト）と `.dark` の OKLCH 変数として定義します。`background`、`foreground`、`card`、`popover`、`primary`、`secondary`、`muted`、`accent`、`destructive`、`border`、`input`、`ring`、`chart-1` から `chart-5`、`sidebar-*` の一式、`radius` です。ブランドのアクセントは `ring` で、フォーカスリング、アクティブ状態、ハイライトに使われ、`chart-1` と同じ色です。`src/presentation/theme/index.ts` の `THEME.COLORS` は、CSS を読めないもの、つまり `theme-color` タグ、SVG アイコン、Web アプリマニフェストのために、両テーマの `background` と `foreground` を繰り返し定義しています。これらが `globals.css` と異なると `theme.test.ts` が失敗します。`dark:` ユーティリティはクラスに従います。
 
 ```css
 @custom-variant dark (&:is(.dark *));

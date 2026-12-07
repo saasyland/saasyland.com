@@ -28,6 +28,8 @@ Te strony znajdują się w layoucie `_site`, który renderuje nagłówek witryny
 | `/blog`                         | `BLOG.INDEX`                   | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
 | `/blog/rss.xml`                 | `BLOG.FEED`                    | brak                                                           |
 | `/.well-known/security.txt`     | `WELL_KNOWN.SECURITY_TXT`      | brak                                                           |
+| `/sitemap.xml`                  | `SITEMAPS.INDEX`               | brak                                                           |
+| `/sitemap-pages.xml`            | `SITEMAPS.PAGES`               | brak                                                           |
 | `/blog/page/*`                  | brak                           | `_site._marketing.blog.page.$page.tsx`                         |
 | `/blog/*`                       | brak                           | `_site._marketing.blog.$.tsx`                                  |
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
@@ -50,6 +52,8 @@ Te strony znajdują się w layoucie `_site`, który renderuje nagłówek witryny
 `/blog/rss.xml` nie ma pliku trasy: `scripts/generate-seo-files.ts` zapisuje kanał każdego języka po buildzie (zobacz [Kanał RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` również nie ma pliku trasy: ten sam skrypt zapisuje go na podstawie `src/lib/security-txt.ts` (zobacz [Polityka bezpieczeństwa](/docs/project/security-policy#report)).
+
+`/sitemap-pages.xml` również nie ma pliku trasy: zapisuje go ten sam skrypt. Na `/sitemap.xml`, czyli indeks, który wskazuje tę mapę witryny i `/sitemap-courses.xml`, odpowiada handler żądań w `src/server.ts`, podając dzień ostatniej zmiany każdej mapy witryny (zobacz [Indeks map witryny](/docs/features/seo#sitemap-index)).
 
 ## Kursy
 

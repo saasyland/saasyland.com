@@ -28,6 +28,8 @@ Queste pagine si trovano nel layout `_site`, che mostra l’intestazione del sit
 | `/blog`                         | `BLOG.INDEX`                   | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
 | `/blog/rss.xml`                 | `BLOG.FEED`                    | nessuno                                                        |
 | `/.well-known/security.txt`     | `WELL_KNOWN.SECURITY_TXT`      | nessuno                                                        |
+| `/sitemap.xml`                  | `SITEMAPS.INDEX`               | nessuno                                                        |
+| `/sitemap-pages.xml`            | `SITEMAPS.PAGES`               | nessuno                                                        |
 | `/blog/page/*`                  | nessuna                        | `_site._marketing.blog.page.$page.tsx`                         |
 | `/blog/*`                       | nessuna                        | `_site._marketing.blog.$.tsx`                                  |
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
@@ -50,6 +52,8 @@ Queste pagine si trovano nel layout `_site`, che mostra l’intestazione del sit
 `/blog/rss.xml` non ha un file di route: `scripts/generate-seo-files.ts` scrive il feed di ogni lingua dopo la build (vedi [Feed RSS](/docs/features/blog#feed)).
 
 Nemmeno `/.well-known/security.txt` ha un file di route: lo stesso script lo scrive a partire da `src/lib/security-txt.ts` (vedi [Politica di sicurezza](/docs/project/security-policy#report)).
+
+Nemmeno `/sitemap-pages.xml` ha un file di route: lo scrive lo stesso script. A `/sitemap.xml`, l’indice che elenca questa sitemap e `/sitemap-courses.xml`, risponde un handler delle richieste in `src/server.ts` con il giorno dell’ultima modifica di ciascuna sitemap (vedi [Indice delle sitemap](/docs/features/seo#sitemap-index)).
 
 ## Corsi
 

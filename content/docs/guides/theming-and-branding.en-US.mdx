@@ -11,7 +11,7 @@ metaDescription: "Change the product name, the domain, the color tokens, the typ
 When you rebrand, also update:
 
 - `Wordmark` in `src/presentation/components/custom/wordmark.tsx`: the inline SVG logo next to `APP_NAME`.
-- `public/favicon.ico` and the images in `public/images`.
+- The images in `public/images`. The favicon, the touch icon and the manifest's icons need no edit: the build draws them from `APP_LOGO_PATH` (see [Icons and the web app manifest](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` in `src/presentation/branding/index.ts`, the short name that prefixes the auth cookies and the test seed's temporary folder, and the allowed hosts per environment in `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` and `APP_INSTAGRAM_URL` in `src/presentation/branding/index.ts`: your repository and your profiles, which the footer links and the home page's structured data lists.
 
@@ -23,7 +23,7 @@ Rebuild after changing branding; environment files do not change the canonical U
 
 ## Color tokens
 
-`src/presentation/styles/globals.css` is the only Tailwind entry point. It defines the shadcn tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` and more) in `:root` for light mode and in `.dark` for dark mode, and maps them to Tailwind colors in `@theme inline`. Change the values there; components use the semantic classes (`bg-background`, `text-muted-foreground`, `border-border`). Status accents such as amber and rose are the exception.
+`src/presentation/styles/globals.css` is the only Tailwind entry point. It defines the shadcn tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` and more) in `:root` for light mode and in `.dark` for dark mode, and maps them to Tailwind colors in `@theme inline`. Change the values there, and the background and foreground of both themes in `THEME.COLORS` (`src/presentation/theme/index.ts`) too, which the icons and the `theme-color` tags use and `theme.test.ts` compares with `globals.css`; components use the semantic classes (`bg-background`, `text-muted-foreground`, `border-border`). Status accents such as amber and rose are the exception.
 
 `docs.css` and `typeset.css` in the same folder are plain CSS loaded only by the docs and blog layouts.
 

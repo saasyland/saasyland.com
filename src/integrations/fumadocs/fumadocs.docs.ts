@@ -10,9 +10,20 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { changelogDayPath } from "~/src/lib/changelog-day"
 import { notFoundHead } from "~/src/lib/not-found"
-import { ROBOTS, SCHEMA_CONTEXT, breadcrumbList, buildPageHead, toStructuredDataHtml } from "~/src/lib/seo"
+import {
+  HOME_BREADCRUMB,
+  ORGANIZATION,
+  ORGANIZATION_REFERENCE,
+  ROBOTS,
+  SCHEMA_CONTEXT,
+  WEBSITE_ID,
+  breadcrumbList,
+  buildPageHead,
+  localizedUrl,
+  toStructuredDataHtml,
+} from "~/src/lib/seo"
 
-import { APP_NAME, APP_URL } from "~/src/presentation/branding"
+import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
@@ -112,8 +123,33 @@ export const docsHead = ({
   })
 }
 
-export const docsStructuredDataHtml = ({ breadcrumbs, locale }: Pick<DocsPage, "breadcrumbs" | "locale">): { __html: string } =>
-  toStructuredDataHtml({
+export const docsStructuredDataHtml = ({
+  breadcrumbs,
+  description,
+  locale,
+  modified,
+  pathname,
+  title,
+}: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): { __html: string } => {
+  const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
+
+  return toStructuredDataHtml({
     "@context": SCHEMA_CONTEXT,
-    ...breadcrumbList({ baseUrl: APP_URL, items: [{ name: APP_NAME, pathname: ROUTES.HOME }, ...breadcrumbs], locale }),
+    "@graph": [
+      {
+        "@id": `${url}#article`,
+        "@type": "TechArticle",
+        author: ORGANIZATION_REFERENCE,
+        ...(modified === undefined ? {} : { dateModified: modified }),
+        description,
+        headline: title,
+        inLanguage: locale,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntityOfPage: url,
+        publisher: ORGANIZATION,
+        url,
+      },
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...breadcrumbs], locale }),
+    ],
   })
+}

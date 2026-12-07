@@ -9,7 +9,7 @@ description: "Lingue supportate, prefissi negli URL, il cookie della lingua e me
 
 ## URL
 
-La lingua predefinita non ha prefisso; ogni altra lingua è un prefisso del percorso, ad esempio `/docs` e `/pl-PL/docs`. Per le richieste di documenti, il Worker (`resolveLocale` in `i18n.middleware.ts`) reindirizza i percorsi non canonici con un 308: `/en-US/docs` diventa `/docs` e `/pl/docs` diventa `/pl-PL/docs`. I percorsi `/api` e `/_serverFn` non hanno mai un prefisso.
+La lingua predefinita non ha prefisso; ogni altra lingua è un prefisso del percorso, ad esempio `/docs` e `/pl-PL/docs`. Per ogni richiesta `GET` e `HEAD`, il Worker (`resolveLocale` in `i18n.middleware.ts`) reindirizza i percorsi non canonici con un 308, mantenendo la query string: `/en-US/docs` diventa `/docs`, `/pl/docs` diventa `/pl-PL/docs` e `/docs/` diventa `/docs`. I percorsi `/api` e `/_serverFn` non hanno mai un prefisso.
 
 Il `rewrite` del router in `src/router.tsx` rimuove il prefisso dagli URL in ingresso e lo aggiunge a quelli in uscita, quindi route e link usano percorsi semplici: `<Link to={ROUTES.AUTH.SIGN_IN}>`. Gli URL grezzi nella lingua corrente, come `callbackURL` ed `errorCallbackURL` di Better Auth, vengono da `router.buildLocation(...).publicHref`; `localizePathname({ locale, pathname })` costruisce un URL per una lingua specifica, come i link del selettore della lingua e i link nelle email. `AriaProvider` localizza l’`href` dei componenti React Aria.
 

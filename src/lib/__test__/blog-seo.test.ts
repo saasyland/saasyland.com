@@ -181,6 +181,13 @@ describe("blog structured data", () => {
           itemListOrder: "https://schema.org/ItemListOrderDescending",
           numberOfItems: 2,
         },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", item: `${APP_URL}/de-DE`, name: APP_NAME, position: 1 },
+            { "@type": "ListItem", item: `${APP_URL}/de-DE/blog`, name: "Blog", position: 2 },
+          ],
+        },
       ],
     })
   })
@@ -198,7 +205,7 @@ describe("blog structured data", () => {
     })
     expect(html).not.toContain("<")
     expect(JSON.parse(html)).toMatchObject({
-      "@graph": [{ blogPost: [], description: "</script>", url: `${APP_URL}${ROUTES.BLOG.INDEX}` }, {}],
+      "@graph": [{ blogPost: [], description: "</script>", url: `${APP_URL}${ROUTES.BLOG.INDEX}` }, {}, {}],
     })
   })
 
@@ -270,7 +277,7 @@ it("escapes structured data so post titles cannot close the script element", () 
 describe("author structured data", () => {
   const input = { ...BASE_INPUT, baseUrl: APP_URL, description: "A biography", locale: "de-DE" } as const
 
-  it("describes the author page as a ProfilePage whose main entity is the author", () => {
+  it("describes the author page as a ProfilePage whose main entity is the author, reached from the blog", () => {
     const graph = buildAuthorStructuredData(input)["@graph"]
 
     expect(graph).toStrictEqual([
@@ -291,6 +298,14 @@ describe("author structured data", () => {
         name: AUTHOR.name,
         sameAs: ["https://github.com/pjborowiecki", "https://www.linkedin.com/in/pjborowiecki/"],
         url: `${APP_URL}/de-DE/authors/piotr-borowiecki`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", item: `${APP_URL}/de-DE`, name: APP_NAME, position: 1 },
+          { "@type": "ListItem", item: `${APP_URL}/de-DE/blog`, name: "Blog", position: 2 },
+          { "@type": "ListItem", item: `${APP_URL}/de-DE/authors/piotr-borowiecki`, name: AUTHOR.name, position: 3 },
+        ],
       },
     ])
   })

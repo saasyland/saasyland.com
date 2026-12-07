@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
 
-import { ORGANIZATION_LOGO, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
 
 const PNG_SIGNATURE = Buffer.from("89504E470D0A1A0A", "hex")
 const WIDTH_OFFSET = 16
@@ -38,16 +38,18 @@ describe("createSocialCardRenderer", () => {
     expectSocialImage(await render.page(card))
   })
 
-  it("renders the organisation logo as a square PNG of the logo size", async () => {
-    const render = await renderer
-    const png = await render.logo()
+  it.each([ORGANIZATION_LOGO.SIZE, SITE_ICONS.APPLE_TOUCH.SIZE, ...SITE_ICONS.FAVICON.SIZES])(
+    "renders the logo on the background and the bare mark as square PNGs of %i pixels",
+    async (size) => {
+      const render = await renderer
+      const pngs = await Promise.all([render.logo(size), render.mark(size)])
 
-    expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
-    expect([png.readUInt32BE(WIDTH_OFFSET), png.readUInt32BE(HEIGHT_OFFSET)]).toStrictEqual([
-      ORGANIZATION_LOGO.SIZE,
-      ORGANIZATION_LOGO.SIZE,
-    ])
-  })
+      for (const png of pngs) {
+        expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
+        expect([png.readUInt32BE(WIDTH_OFFSET), png.readUInt32BE(HEIGHT_OFFSET)]).toStrictEqual([size, size])
+      }
+    },
+  )
 
   it("renders different titles into different images", async () => {
     const render = await renderer

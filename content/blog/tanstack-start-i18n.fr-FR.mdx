@@ -6,7 +6,7 @@ metaDescription: "Internationaliser une app TanStack Start : URL par locale via
 excerpt: "TanStack Start ne fournit aucune couche i18n : chaque application en assemble une à partir des primitives du routeur et d’une bibliothèque de messages. Ce guide présente une configuration de production qui sert neuf langues : le schéma d’URL et pourquoi la locale par défaut n’a pas de préfixe, les rewrites du routeur plutôt qu’un paramètre de locale dans chaque route, les messages chargés par route et envoyés avec le HTML, les dates et les fuseaux horaires sans erreurs d’hydratation, hreflang et le sitemap, et les vérifications de CI qui échouent quand une traduction manque."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-07
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Un carré cyan à gauche est relié par trois lignes à un bloc de neuf carrés blancs, trois rangées de trois, à droite."
 tags:
@@ -149,14 +149,14 @@ Le serveur lit l’URL de la requête, le navigateur lit `location`, et tous deu
 
 ## Résolvez la locale côté serveur, avant le rendu
 
-Les redirections canoniques doivent avoir lieu avant le rendu de la page : elles ont donc leur place dans le point d’entrée du serveur plutôt que dans une route. Sur saasyland.com, le Cloudflare Worker appelle `resolveLocale` pour chaque requête de document :
+Les redirections canoniques doivent avoir lieu avant le rendu de la page : elles ont donc leur place dans le point d’entrée du serveur plutôt que dans une route. Sur saasyland.com, le Cloudflare Worker appelle `resolveLocale` pour chaque requête `GET` et `HEAD` :
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
 export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -166,6 +166,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
@@ -179,7 +183,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
 }
 ```
 
-Trois détails sont délibérés. La fonction ne s’exécute que pour les requêtes `GET` et `HEAD` de documents, et jamais pour `/api` ni pour les chemins des fonctions serveur, qui ne portent pas de locale. Elle redirige de façon permanente, pour que les moteurs de recherche regroupent les variantes. Et le cookie suit l’URL, pas l’inverse : le Worker enregistre la locale de la page sur laquelle vous êtes, mais aucun code ne choisit une locale d’après le cookie, si bien qu’un lien partagé s’ouvre toujours dans la langue du lien.
+Trois détails sont délibérés. La fonction ne s’exécute que pour les requêtes `GET` et `HEAD`, et jamais pour `/api` ni pour les chemins des fonctions serveur, qui ne portent pas de locale. Elle redirige de façon permanente, quoi que demande la requête, pour que les moteurs de recherche regroupent les variantes. Et seule une requête de document définit le cookie, qui suit l’URL, pas l’inverse : le Worker enregistre la locale de la page sur laquelle vous êtes, mais aucun code ne choisit une locale d’après le cookie, si bien qu’un lien partagé s’ouvre toujours dans la langue du lien.
 
 **Définissez `lang` sur le document.** La route racine affiche `<html lang={locale} dir={getLocaleDirection(locale)}>` : les lecteurs d’écran prononcent ainsi la page dans la bonne langue, les navigateurs proposent la bonne traduction, et la page est prête pour une locale qui s’écrit de droite à gauche. C’est une seule ligne, et c’est celle qu’on oublie le plus souvent.
 

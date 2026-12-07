@@ -4,7 +4,7 @@ import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/data/static-files"
 
 import { signInPost } from "~/src/lib/auth"
-import { ORGANIZATION_LOGO, PAGES_SITEMAP_PATH, SITEMAP_PATH, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/lib/seo"
 
 import { ROUTES } from "~/src/routes"
 
@@ -59,10 +59,14 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   { contentType: CONTENT_TYPE.HTML, file: ENTRY_SCRIPT, path: ROUTES.HOME },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROBOTS_TXT },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.WELL_KNOWN.SECURITY_TXT },
-  { contentType: CONTENT_TYPE.XML, path: SITEMAP_PATH },
-  { contentType: CONTENT_TYPE.XML, path: PAGES_SITEMAP_PATH },
+  { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.INDEX },
+  { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.PAGES },
   { contentType: SOCIAL_IMAGE.TYPE, path: SOCIAL_IMAGE.SITE_PATH },
   { contentType: SOCIAL_IMAGE.TYPE, path: ORGANIZATION_LOGO.PATH },
+  { contentType: SITE_ICONS.FAVICON.TYPE, path: SITE_ICONS.FAVICON.PATH },
+  { contentType: SITE_ICONS.SVG.TYPE, path: SITE_ICONS.SVG.PATH },
+  { contentType: SOCIAL_IMAGE.TYPE, path: SITE_ICONS.APPLE_TOUCH.PATH },
+  { contentType: WEB_MANIFEST.TYPE, path: WEB_MANIFEST.PATH },
   { contentType: CONTENT_TYPE.JSON, path: ROUTES.API.INDEX },
   { contentType: CONTENT_TYPE.JSON, path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}` },
   ...OAUTH_PROVIDERS.map((provider) => ({ contentType: CONTENT_TYPE.JSON, path: SOCIAL_SIGN_IN_PATH, post: signInPost(provider) })),

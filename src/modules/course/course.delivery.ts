@@ -17,7 +17,14 @@ import { video } from "~/src/modules/video/video.schema"
 
 import { serveStoredImage } from "~/src/lib/media-delivery"
 import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
-import { SITEMAP_CONTENT_TYPE, type SitemapPage, buildSitemap, localizedSitemapPages } from "~/src/lib/sitemap"
+import {
+  SITEMAP_CACHE_CONTROL,
+  SITEMAP_CONTENT_TYPE,
+  type SitemapPage,
+  buildSitemap,
+  localizedSitemapPages,
+  newestModified,
+} from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -30,8 +37,6 @@ const COVER_PATH = new URLPattern({
 
 export const serveCover = (request: Request): Promise<Response> =>
   serveStoredImage(request, { cacheName: EDGE_CACHE_NAME, contentType: coverContentType, pattern: COVER_PATH })
-
-const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
 
 const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
 
@@ -103,6 +108,8 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
     ...pages.flatMap((page) => page.lessons),
   ]
 }
+
+export const coursePagesModified = async (): Promise<string | undefined> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async (request: Request): Promise<Response> => {
   if (!isReadRequest(request)) {

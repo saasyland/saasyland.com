@@ -15,6 +15,8 @@ const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
 
 export const SITEMAP_CONTENT_TYPE = "application/xml; charset=utf-8"
 
+export const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
+
 export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonly modified: string }
 
 export interface SitemapReference {

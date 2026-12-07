@@ -42,6 +42,7 @@ describe("findMovedPage", () => {
     expect(findMovedPage(`/de-DE${page.from}`)).toBe(page)
     expect(findMovedPage(`/en-US${page.from}`)).toBe(page)
     expect(findMovedPage(`/pl${page.from}`)).toBe(page)
+    expect(findMovedPage(`${page.from}/`)).toBe(page)
   })
 
   it.each([ROUTES.HOME, "/pl-PL/terms", "/signup/extra"])("leaves %s, which did not move, alone", (pathname) => {

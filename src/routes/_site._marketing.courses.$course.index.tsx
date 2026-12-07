@@ -74,7 +74,12 @@ const CoursePage = (): JSX.Element => {
   return (
     <section className="relative isolate">
       <script
-        dangerouslySetInnerHTML={courseStructuredDataHtml({ level: t(`levels.${data.course.level}`), locale, page: data })}
+        dangerouslySetInnerHTML={courseStructuredDataHtml({
+          catalogue: t("course.breadcrumb"),
+          level: t(`levels.${data.course.level}`),
+          locale,
+          page: data,
+        })}
         type="application/ld+json"
       />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38rem] overflow-hidden mask-b-from-20% opacity-40">

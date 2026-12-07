@@ -19,7 +19,7 @@ import { THEME } from "~/src/presentation/theme"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 import { missingFileRecoveryScript } from "~/src/lib/missing-file-recovery"
-import { documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
+import { SITE_ICON_LINKS, THEME_COLOR_META, documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
 import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
@@ -83,10 +83,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     preloadNamespaces({ locale: getCurrentLocale(), namespaces: ROOT_NAMESPACES, queryClient: context.queryClient }),
   component: RootComponent,
   head: ({ matches }) => ({
-    links: [DOCUMENT_STYLESHEET, ...fontPreloads(getCurrentLocale())],
+    links: [DOCUMENT_STYLESHEET, ...fontPreloads(getCurrentLocale()), ...SITE_ICON_LINKS],
     meta: [
       { content: "width=device-width, initial-scale=1", name: "viewport" },
       { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
+      ...THEME_COLOR_META,
     ],
   }),
   shellComponent: RootDocument,

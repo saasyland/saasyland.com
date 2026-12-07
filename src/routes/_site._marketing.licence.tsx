@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
@@ -32,15 +32,27 @@ const LicencePage = (): JSX.Element => {
   const t = useTranslations("pages.legal.licence")
 
   return (
-    <ContentPage lead={t("description")} title={t("title")}>
-      <LegalSections lastUpdated={t("lastUpdated")}>
-        {SECTIONS.map((section) => (
-          <LegalSection key={section} title={t(`sections.${section}.title`)}>
-            {t(`sections.${section}.body`, { email: CONTACT_EMAIL })}
-          </LegalSection>
-        ))}
-      </LegalSections>
-    </ContentPage>
+    <>
+      <script
+        dangerouslySetInnerHTML={buildWebPageStructuredDataHtml({
+          breadcrumb: t("breadcrumb"),
+          description: t("metadata.description"),
+          locale: getCurrentLocale(),
+          pathname: ROUTES.LICENCE,
+          title: t("metadata.title"),
+        })}
+        type="application/ld+json"
+      />
+      <ContentPage lead={t("description")} title={t("title")}>
+        <LegalSections lastUpdated={t("lastUpdated")}>
+          {SECTIONS.map((section) => (
+            <LegalSection key={section} title={t(`sections.${section}.title`)}>
+              {t(`sections.${section}.body`, { email: CONTACT_EMAIL })}
+            </LegalSection>
+          ))}
+        </LegalSections>
+      </ContentPage>
+    </>
   )
 }
 

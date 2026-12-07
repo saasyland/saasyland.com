@@ -1,9 +1,16 @@
 import type { Route } from "@playwright/test"
+import * as zod from "zod"
 
+import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
+import { localizedUrl } from "../../src/lib/seo"
+import { APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import licenceMessages from "../../messages/en-US/pages.legal.licence.json" with { type: "json" }
 import privacyMessages from "../../messages/en-US/pages.legal.privacy.json" with { type: "json" }
+import refundsMessages from "../../messages/en-US/pages.legal.refunds.json" with { type: "json" }
 import termsMessages from "../../messages/en-US/pages.legal.terms.json" with { type: "json" }
+import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
@@ -48,5 +55,27 @@ for (const [name, path, heading] of [
 
     await expect(page).toHaveURL(path)
     await expect(page.getByRole("heading", { exact: true, level: 1, name: heading })).toBeVisible()
+  })
+}
+
+const webPageSchema = zod.object({ "@type": zod.literal("WebPage"), url: zod.string() })
+
+for (const [path, { breadcrumb }] of [
+  [ROUTES.TERMS, termsMessages],
+  [ROUTES.PRIVACY, privacyMessages],
+  [ROUTES.REFUNDS, refundsMessages],
+  [ROUTES.LICENCE, licenceMessages],
+] as const) {
+  test(`${path} describes itself in structured data as a web page one step below the home page`, async ({ request }) => {
+    const address = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: I18N.DEFAULT_LOCALE, pathname })
+    const nodes = structuredDataNodes(await (await request.get(path)).text())
+
+    expect(nodesOf(nodes, webPageSchema)).toStrictEqual([{ "@type": "WebPage", url: address(path) }])
+    expect(breadcrumbTrails(nodes)).toStrictEqual([
+      [
+        { item: address(ROUTES.HOME), name: APP_NAME },
+        { item: address(path), name: breadcrumb },
+      ],
+    ])
   })
 }

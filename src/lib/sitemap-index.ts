@@ -1,0 +1,58 @@
+import "@tanstack/react-start/server-only"
+
+import { env } from "cloudflare:workers"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
+import { SITEMAP_CACHE_CONTROL, SITEMAP_CONTENT_TYPE, buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
+
+import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
+
+interface IndexedSitemap {
+  readonly modified: (request: Request) => Promise<string | undefined>
+  readonly path: string
+}
+
+const LASTMOD = /(?<=<lastmod>)[^<]+/gu
+
+const pagesModified = async (request: Request): Promise<string | undefined> => {
+  const sitemap = await env.ASSETS.fetch(new URL(ROUTES.SITEMAPS.PAGES, request.url))
+  const xml = sitemap.ok ? await sitemap.text() : ""
+
+  return newestModified((xml.match(LASTMOD) ?? []).map((modified) => ({ modified })))
+}
+
+const SITEMAPS: readonly IndexedSitemap[] = [
+  { modified: pagesModified, path: ROUTES.SITEMAPS.PAGES },
+  {
+    modified: async () => {
+      const { coursePagesModified } = await import("~/src/modules/course/course.delivery")
+
+      return coursePagesModified()
+    },
+    path: ROUTES.SITEMAPS.COURSES,
+  },
+]
+
+export const serveSitemapIndex = async (request: Request): Promise<Response> => {
+  if (!isReadRequest(request)) {
+    return methodNotAllowed()
+  }
+
+  if (new URL(request.url).pathname !== ROUTES.SITEMAPS.INDEX) {
+    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+  }
+
+  const headers = { "Cache-Control": SITEMAP_CACHE_CONTROL, "Content-Type": SITEMAP_CONTENT_TYPE }
+  if (request.method === "HEAD") {
+    return emptyResponse(HTTP_STATUS.OK, headers)
+  }
+
+  const sitemaps = await Promise.all(
+    SITEMAPS.map(async ({ modified, path }) => ({ location: `${APP_URL}${path}`, modified: await modified(request) })),
+  )
+
+  return new Response(buildSitemapIndex(sitemaps), { headers })
+}

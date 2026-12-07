@@ -56,7 +56,7 @@ Zasilają one nazwę aplikacji w Better Auth i wystawcę 2FA, nazwy ciasteczek m
 ## Logo i multimedia
 
 - `Wordmark` (`src/presentation/components/custom/wordmark.tsx`) renderuje logo, `APP_LOGO_PATH`, jako osadzony SVG obok `APP_NAME`. Karty podglądu rysują tę samą ścieżkę tymi samymi czcionkami; zobacz [Podglądy w wyszukiwarkach i mediach społecznościowych](/docs/features/seo). `HomeLink` (`home-link.tsx`) zamienia je w link do strony głównej w nagłówkach strony głównej, bloga i kursów; zobacz [Strona główna](/docs/features/landing-page).
-- Favicon to `public/favicon.ico`; obrazy bloga znajdują się w `public/images/blog`.
+- Build rysuje favicon, ikonę ekranu początkowego i ikony manifestu aplikacji internetowej z `APP_LOGO_PATH` (zobacz [Ikony i manifest aplikacji internetowej](/docs/features/seo#icons-and-the-web-app-manifest)); obrazy bloga znajdują się w `public/images/blog`.
 - Filmy strony głównej znajdują się w `src/presentation/assets/motion/<locale>` jako pliki WebM z plakatami WebP. Plakat musi mieć takie same wymiary jak jego film. Film z prezentacją kursu, odtwarzany na żądanie, z kontrolkami odtwarzania, ma też zapasowy plik MP4 i plakaty AVIF.
 
 ## Powiązane przewodniki

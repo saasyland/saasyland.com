@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Jetons [#tokens]
 
-`src/presentation/styles/globals.css` définit les jetons shadcn comme variables OKLCH dans `:root` (clair) et `.dark` : `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` à `chart-5`, l’ensemble `sidebar-*` et `radius`. L’accent de la marque est `ring` : il colore les anneaux de focus, les états actifs et les mises en évidence, et correspond à `chart-1`. Les utilitaires `dark:` suivent la classe :
+`src/presentation/styles/globals.css` définit les jetons shadcn comme variables OKLCH dans `:root` (clair) et `.dark` : `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, de `chart-1` à `chart-5`, l’ensemble `sidebar-*` et `radius`. L’accent de la marque est `ring` : il colore les anneaux de focus, les états actifs et les mises en évidence, et correspond à `chart-1`. `THEME.COLORS`, dans `src/presentation/theme/index.ts`, reprend le `background` et le `foreground` des deux thèmes pour ce qui ne peut pas lire le CSS : les balises `theme-color`, l’icône SVG et le manifeste d’application web ; `theme.test.ts` échoue lorsqu’ils diffèrent de `globals.css`. Les utilitaires `dark:` suivent la classe :
 
 ```css
 @custom-variant dark (&:is(.dark *));

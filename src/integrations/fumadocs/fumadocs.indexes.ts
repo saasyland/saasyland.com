@@ -18,6 +18,9 @@ import { i18n } from "~/src/integrations/fumadocs/fumadocs.i18n"
 import { docsIcon } from "~/src/integrations/fumadocs/fumadocs.icons"
 import { blogSchema, docsSchema } from "~/src/integrations/fumadocs/fumadocs.schema"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+
+import { type PageLocation, pageDates } from "~/src/lib/page-dates"
 
 import { ROUTES } from "~/src/routes"
 
@@ -114,7 +117,34 @@ const docsBreadcrumbs = ({ title, tree, url }: { title: string; tree: Root; url:
     .map(({ name, url: pathname }) => ({ name, pathname }))
 }
 
-const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
+type PageModified = (page: PageLocation) => { readonly modified?: string }
+
+const UNDATED: PageModified = () => ({})
+
+const docsLocation = ({ locale, pathname }: { locale: SupportedLocale; pathname: string }): PageLocation => ({
+  label: localizePathname({ locale, pathname }),
+  locale,
+  pathname,
+})
+
+const docsLocations = (source: DocsSource): PageLocation[] =>
+  I18N.SUPPORTED_LOCALES.flatMap((locale) => source.getPages(locale).map((page) => docsLocation({ locale, pathname: page.url })))
+
+const datedDocs = ({ root, source }: { root: string; source: DocsSource }): PageModified => {
+  const dateOf = pageDates({ cwd: root, pages: docsLocations(source) })
+
+  return (page) => ({ modified: dateOf(page) })
+}
+
+const buildDocsIndex = async ({
+  locale,
+  modifiedOf,
+  source,
+}: {
+  locale: SupportedLocale
+  modifiedOf: PageModified
+  source: DocsSource
+}) => {
   const tree = source.getPageTree(locale)
 
   return {
@@ -127,6 +157,7 @@ const buildDocsIndex = async (source: DocsSource, locale: SupportedLocale) => {
           locale,
           metaDescription: page.data.metaDescription,
           metaTitle: page.data.metaTitle,
+          ...modifiedOf(docsLocation({ locale, pathname: page.url })),
           path: page.path,
           pathname: page.url,
           section: sectionSchema.parse(getBreadcrumbItems(page.url, tree).at(PARENT_BREADCRUMB_INDEX)?.name),
@@ -213,12 +244,13 @@ const buildSearchIndex = async ({ locale, root, source }: { locale: SupportedLoc
   return createSearchAPI("advanced", { indexes }).export()
 }
 
-export const createContentIndexes = async (root: string) => {
+export const createContentIndexes = async (root: string, { dated = false }: { readonly dated?: boolean } = {}) => {
   const [docsSource, blogSource] = await Promise.all([createDocsSource(root), createBlogSource(root)])
+  const modifiedOf = dated ? datedDocs({ root, source: docsSource }) : UNDATED
 
   return {
     blog: (locale: SupportedLocale) => buildBlogIndex(blogSource, locale),
-    docs: (locale: SupportedLocale) => buildDocsIndex(docsSource, locale),
+    docs: (locale: SupportedLocale) => buildDocsIndex({ locale, modifiedOf, source: docsSource }),
     locales: I18N.SUPPORTED_LOCALES,
     search: (locale: SupportedLocale) => buildSearchIndex({ locale, root, source: docsSource }),
   }

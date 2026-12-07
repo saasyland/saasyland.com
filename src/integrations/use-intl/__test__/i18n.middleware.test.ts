@@ -5,6 +5,8 @@ import { createCookieHeader } from "~/src/platform/testing/lib/test-request"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { parseLocaleCookie, resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
 const polishCookie = `${I18N.COOKIE_NAME}=pl-PL`
 
 describe("locale resolution request boundary", () => {
@@ -15,7 +17,6 @@ describe("locale resolution request boundary", () => {
     ["/_build/app-A123.js", "script"],
     ["/favicon.ico", "image"],
     ["/fonts/display.woff2", "font"],
-    ["/pl/_build/logo.svg", "image"],
   ])("does not redirect %s or overwrite the document locale", (pathname, destination) => {
     const request = new Request(`https://example.com${pathname}`, {
       headers: { accept: "*/*", cookie: polishCookie, "sec-fetch-dest": destination },
@@ -63,10 +64,33 @@ describe("locale resolution request boundary", () => {
     },
   )
 
+  it.each([
+    ["/pl/_build/logo.svg", "image", "/pl-PL/_build/logo.svg"],
+    ["/en-US", "empty", "/"],
+    ["/en-US/features", "", "/features"],
+    ["/features/", "document", "/features"],
+    ["/de-DE/docs//", "", "/de-DE/docs"],
+    ["/pl/", "document", "/pl-PL"],
+  ])("redirects %s, whatever the request is for, to its canonical address for good", (pathname, destination, canonical) => {
+    const request = new Request(`https://example.com${pathname}?ref=feed`, {
+      headers: { accept: "*/*", cookie: polishCookie, "sec-fetch-dest": destination },
+    })
+    const { redirect } = resolveLocale(request)
+
+    expect([redirect?.status, redirect?.headers.get("location")]).toStrictEqual([
+      HTTP_STATUS.PERMANENT_REDIRECT,
+      `https://example.com${canonical}?ref=feed`,
+    ])
+  })
+
+  it("keeps the root address as it is", () => {
+    expect(resolveLocale(new Request("https://example.com/", { headers: { accept: "*/*" } }))).toEqual({})
+  })
+
   it.each(["GET", "HEAD"])("preserves headerless %s document requests and canonical redirects", (method) => {
     const response = resolveLocale(new Request("https://example.com/pl/docs?query=one", { method }))
 
-    expect(response.redirect?.status).toBe(308)
+    expect(response.redirect?.status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
     expect(response.redirect?.headers.get("location")).toBe("https://example.com/pl-PL/docs?query=one")
     expect(resolveLocale(new Request("https://example.com/pl-PL/docs", { method }))).toEqual({
       setCookie: { name: I18N.COOKIE_NAME, value: "pl-PL" },

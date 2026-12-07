@@ -94,6 +94,12 @@ export const LogoCard = (): JSX.Element => (
       width: "100%",
     }}
   >
-    <Logo size="18rem" />
+    <Logo size="56.25%" />
+  </div>
+)
+
+export const MarkCard = (): JSX.Element => (
+  <div style={{ color: "var(--foreground)", display: "flex", height: "100%", width: "100%" }}>
+    <Logo size="100%" />
   </div>
 )

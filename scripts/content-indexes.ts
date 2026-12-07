@@ -55,7 +55,7 @@ export const contentIndexes = (): Plugin => {
     const built =
       builds.get(config.root) ??
       runnerImport<typeof Builder>(join(config.root, BUILDER), { resolve: { tsconfigPaths: true }, root: config.root }).then(({ module }) =>
-        module.createContentIndexes(config.root),
+        module.createContentIndexes(config.root, { dated: !config.serving }),
       )
     builds.set(config.root, built)
 

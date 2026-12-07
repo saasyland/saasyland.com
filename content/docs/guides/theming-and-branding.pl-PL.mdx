@@ -11,7 +11,7 @@ metaDescription: "Zmień nazwę produktu, domenę, tokeny kolorów, skalę typog
 Przy zmianie marki zaktualizuj też:
 
 - `Wordmark` w `src/presentation/components/custom/wordmark.tsx`: logo SVG osadzone obok `APP_NAME`.
-- `public/favicon.ico` i obrazy w `public/images`.
+- Obrazy w `public/images`. Favicon, ikona ekranu początkowego i ikony manifestu nie wymagają zmian: build rysuje je z `APP_LOGO_PATH` (zobacz [Ikony i manifest aplikacji internetowej](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` w `src/presentation/branding/index.ts`, krótką nazwę, która jest prefiksem ciasteczek uwierzytelniania i tymczasowego folderu testowych danych początkowych, oraz dozwolone hosty dla każdego środowiska w `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` i `APP_INSTAGRAM_URL` w `src/presentation/branding/index.ts`: własne repozytorium i profile, które linkuje stopka i wymieniają dane strukturalne strony głównej.
 
@@ -23,7 +23,7 @@ Po zmianie marki zbuduj aplikację ponownie; pliki środowiskowe nie zmieniają 
 
 ## Tokeny kolorów
 
-`src/presentation/styles/globals.css` to jedyny punkt wejścia Tailwinda. Definiuje tokeny shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` i inne) w `:root` dla trybu jasnego i w `.dark` dla trybu ciemnego oraz mapuje je na kolory Tailwinda w `@theme inline`. Zmieniaj wartości w tym miejscu; komponenty używają klas semantycznych (`bg-background`, `text-muted-foreground`, `border-border`). Wyjątkiem są akcenty statusów, np. bursztynowy i różany.
+`src/presentation/styles/globals.css` to jedyny punkt wejścia Tailwinda. Definiuje tokeny shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` i inne) w `:root` dla trybu jasnego i w `.dark` dla trybu ciemnego oraz mapuje je na kolory Tailwinda w `@theme inline`. Zmieniaj wartości w tym miejscu, a także tło i pierwszy plan obu motywów w `THEME.COLORS` (`src/presentation/theme/index.ts`), których używają ikony i tagi `theme-color` i które `theme.test.ts` porównuje z `globals.css`; komponenty używają klas semantycznych (`bg-background`, `text-muted-foreground`, `border-border`). Wyjątkiem są akcenty statusów, np. bursztynowy i różany.
 
 `docs.css` i `typeset.css` w tym samym folderze to zwykły CSS wczytywany tylko przez layouty dokumentacji i bloga.
 

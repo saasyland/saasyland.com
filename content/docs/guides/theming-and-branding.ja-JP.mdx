@@ -11,7 +11,7 @@ metaDescription: "製品名、ドメイン、カラートークン、タイプ�
 リブランディングする際は、次のものも更新します。
 
 - `src/presentation/components/custom/wordmark.tsx` の `Wordmark`：`APP_NAME` の隣に表示されるインライン SVG のロゴ。
-- `public/favicon.ico` と、`public/images` 内の画像。
+- `public/images` 内の画像。ファビコン、タッチアイコン、マニフェストのアイコンは編集不要です。ビルドが `APP_LOGO_PATH` から描画します（[アイコンと Web アプリマニフェスト](/docs/features/seo#icons-and-the-web-app-manifest)を参照）。
 - `src/presentation/branding/index.ts` の `APP_SLUG`（認証 Cookie とテスト用シードの一時フォルダーのプレフィックスになる短い名前）と、`src/modules/_core/constants/api.ts` にある環境ごとの許可ホスト。
 - `src/presentation/branding/index.ts` の `APP_GITHUB_OWNER`、`APP_GITHUB_REPO`、`APP_INSTAGRAM_URL`：自分のリポジトリとプロフィール。フッターがリンクし、ホームページの構造化データが挙げます。
 
@@ -23,7 +23,7 @@ metaDescription: "製品名、ドメイン、カラートークン、タイプ�
 
 ## カラートークン
 
-`src/presentation/styles/globals.css` は、唯一の Tailwind のエントリーポイントです。shadcn のトークン（`--background`、`--foreground`、`--primary`、`--muted`、`--border`、`--ring`、`--sidebar-*`、`--chart-*` など）を、ライトモード用に `:root` で、ダークモード用に `.dark` で定義し、`@theme inline` で Tailwind のカラーに対応付けます。値はここで変更します。コンポーネントはセマンティックなクラス（`bg-background`、`text-muted-foreground`、`border-border`）を使います。amber や rose のようなステータスを示すアクセントカラーは例外です。
+`src/presentation/styles/globals.css` は、唯一の Tailwind のエントリーポイントです。shadcn のトークン（`--background`、`--foreground`、`--primary`、`--muted`、`--border`、`--ring`、`--sidebar-*`、`--chart-*` など）を、ライトモード用に `:root` で、ダークモード用に `.dark` で定義し、`@theme inline` で Tailwind のカラーに対応付けます。値はここで変更し、両テーマの背景色と前景色は `src/presentation/theme/index.ts` の `THEME.COLORS` でも変更します。これはアイコンと `theme-color` タグが使う値で、`theme.test.ts` が `globals.css` と比較します。コンポーネントはセマンティックなクラス（`bg-background`、`text-muted-foreground`、`border-border`）を使います。amber や rose のようなステータスを示すアクセントカラーは例外です。
 
 同じフォルダーにある `docs.css` と `typeset.css` はプレーンな CSS で、ドキュメントとブログのレイアウトでのみ読み込まれます。
 

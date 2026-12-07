@@ -28,6 +28,8 @@ Diese Seiten liegen im Layout `_site`, das den Website-Header rendert. Alle auß
 | `/blog`                         | `BLOG.INDEX`                   | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
 | `/blog/rss.xml`                 | `BLOG.FEED`                    | keine                                                          |
 | `/.well-known/security.txt`     | `WELL_KNOWN.SECURITY_TXT`      | keine                                                          |
+| `/sitemap.xml`                  | `SITEMAPS.INDEX`               | keine                                                          |
+| `/sitemap-pages.xml`            | `SITEMAPS.PAGES`               | keine                                                          |
 | `/blog/page/*`                  | keine                          | `_site._marketing.blog.page.$page.tsx`                         |
 | `/blog/*`                       | keine                          | `_site._marketing.blog.$.tsx`                                  |
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
@@ -50,6 +52,8 @@ Diese Seiten liegen im Layout `_site`, das den Website-Header rendert. Alle auß
 `/blog/rss.xml` hat keine Routendatei: `scripts/generate-seo-files.ts` schreibt den Feed jeder Locale nach dem Build (siehe [Feed](/docs/features/blog#feed)).
 
 Auch `/.well-known/security.txt` hat keine Routendatei: dasselbe Skript schreibt die Datei aus `src/lib/security-txt.ts` (siehe [Sicherheitsrichtlinie](/docs/project/security-policy#report)).
+
+Auch `/sitemap-pages.xml` hat keine Routendatei: Dasselbe Skript schreibt sie. `/sitemap.xml`, den Index, der sie und `/sitemap-courses.xml` nennt, beantwortet ein Request-Handler in `src/server.ts` mit dem Tag, an dem sich jede Sitemap zuletzt geändert hat (siehe [Sitemap-Index](/docs/features/seo#sitemap-index)).
 
 ## Kurse
 

@@ -1,11 +1,13 @@
 import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { docsHead, docsStructuredDataHtml, loadChangelogDay, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { ROBOTS, buildTitle } from "~/src/lib/seo"
+import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID, buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import changelogMessages from "~/messages/en-US/pages.changelog.json"
@@ -159,19 +161,54 @@ describe("changelog day loader", () => {
   })
 })
 
-describe("documentation structured data", () => {
-  it("leads a docs page's breadcrumb from the home page through its docs trail, in its own locale", () => {
-    const { __html: html } = docsStructuredDataHtml({
-      breadcrumbs: [
-        { name: "Dokumentacja", pathname: ROUTES.DOCS.INDEX },
-        { name: "Narzędzia", pathname: "/docs/tooling" },
-        { name: "Testy", pathname: "/docs/tooling/testing" },
-      ],
-      locale: "pl-PL",
-    })
+const nodeSchema = zod.record(zod.string(), zod.unknown())
 
-    expect(JSON.parse(html)).toStrictEqual({
-      "@context": "https://schema.org",
+const graphSchema = zod.object({ "@graph": zod.array(nodeSchema) })
+
+const graphOf = (html: string): Record<string, unknown>[] => graphSchema.parse(JSON.parse(html))["@graph"]
+
+describe("documentation structured data", () => {
+  const page: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {
+    breadcrumbs: [
+      { name: "Dokumentacja", pathname: ROUTES.DOCS.INDEX },
+      { name: "Narzędzia", pathname: "/docs/tooling" },
+      { name: "Testy", pathname: "/docs/tooling/testing" },
+    ],
+    description: "Jak testujemy aplikację.",
+    locale: "pl-PL",
+    pathname: "/pl-PL/docs/tooling/testing",
+    title: "Testy",
+  }
+  const url = `${APP_URL}/pl-PL/docs/tooling/testing`
+
+  it("describes a docs page as a technical article of the site, by and from the organisation, dated by its last change", () => {
+    const { __html: html } = docsStructuredDataHtml({ ...page, modified: "2026-12-01T10:00:00.000Z" })
+
+    expect(graphOf(html)[0]).toStrictEqual({
+      "@id": `${url}#article`,
+      "@type": "TechArticle",
+      author: { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL },
+      dateModified: "2026-12-01T10:00:00.000Z",
+      description: page.description,
+      headline: page.title,
+      inLanguage: "pl-PL",
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntityOfPage: url,
+      publisher: ORGANIZATION,
+      url,
+    })
+  })
+
+  it("leaves the date out of a page the build has not dated", () => {
+    const { __html: html } = docsStructuredDataHtml(page)
+
+    expect(graphOf(html)[0]).not.toHaveProperty("dateModified")
+  })
+
+  it("leads a docs page's breadcrumb from the home page through its docs trail, in its own locale", () => {
+    const { __html: html } = docsStructuredDataHtml(page)
+
+    expect(graphOf(html)[1]).toStrictEqual({
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },

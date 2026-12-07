@@ -9,7 +9,9 @@ export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"
 
 const PREVIEW_LINK = new RegExp(`${PREVIEW_LINK_START}[\\s\\S]*?${PREVIEW_LINK_END}`, "u")
 
-const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u), zod.url({ protocol: /^https$/u })])
+const MISSING_PREVIEW_URL = "Wrangler returned no preview alias URL: turn preview_urls on for the Worker, then deploy it, and upload again."
+
+const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u), zod.url({ error: MISSING_PREVIEW_URL, protocol: /^https$/u })])
 const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
 const pullRequestSchema = zod.object({ body: zod.string() })
 

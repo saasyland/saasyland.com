@@ -10,7 +10,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/license-pending"
 
-interface SignUpIntro {
+interface SignUpIntroOption {
   readonly appliesTo: (redirect: string | undefined) => boolean
   readonly key: string
   readonly Pending: () => JSX.Element
@@ -22,11 +22,16 @@ export const SIGN_UP_INTROS = [
     appliesTo: (redirect) => redirectTierSchema.safeParse(redirect).success,
     key: "orderSummary",
   },
-] as const satisfies readonly SignUpIntro[]
+] as const satisfies readonly SignUpIntroOption[]
 
 export type SignUpIntroKey = (typeof SIGN_UP_INTROS)[number]["key"]
 
-export const signUpIntroFor = (redirect: string | undefined) => SIGN_UP_INTROS.find(({ appliesTo }) => appliesTo(redirect))
+interface SignUpIntro extends SignUpIntroOption {
+  readonly key: SignUpIntroKey
+}
+
+export const signUpIntroFor = (redirect: string | undefined): SignUpIntro | undefined =>
+  SIGN_UP_INTROS.find((intro: SignUpIntro) => intro.appliesTo(redirect))
 
 export const SignUpIntroPending = (): JSX.Element => {
   const redirect = useRouterState({ select: ({ location }) => authSearchSchema.parse(location.search).redirect })

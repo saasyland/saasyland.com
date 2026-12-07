@@ -450,7 +450,40 @@ TanStack Router はデフォルトでは `pendingComponent` を専用のチャ�
 | エントリースクリプトと静的インポート | 557.8 KiB | 410.9 KiB |
 | ファイル数                           | 176       | 172       |
 
-顧客向け概要のセクションは、そのリストで今もスケルトンとコンポーネントを組にしているため、それらのコンポーネントはスケルトンと一緒に読み込まれます。
+それでもスケルトンは、セクションと共有していたリストや定数を通じてページのコードに到達しており、エントリースクリプトに含まれる一部のルートの `head` も同じでした。そのため、どのページも読み込みイベントの前に 180 個のスクリプトを読み込んでいました。リスト、定数、スケルトンにそれぞれ専用のファイルを与えることで、これらのインポートを一つずつ断ち切りました。
+
+- `USER_PROFILE_SECTIONS` はユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。このリストは現在 `user-profile-sections-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
+- `app/license-pending.tsx` は、`highlight.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` と `SignUpOrderSummaryPending` は `app/license-pending.tsx` に、`CourseUnlocksPending` は `app/courses-pending.tsx` に、登録ページの導入文は `sign-up-intro-pending.tsx` にあります。
+- `USER_TABS` と `NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `admin-users-pending.tsx` と `newsletter-pending.tsx` にあります。
+- ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-days` から変更履歴の日付をインポートしていました。現在は `loadChangelogDay` が変更履歴の日のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
+- ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog-archive.ts` にあります。
+
+エントリースクリプトに残っているものは、そこで必要です。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は現在、スケルトンが `motion/react`、`motion/react-m`、`sonner`、`@polar-sh/checkout/embed`、または `button.tsx`、`popover.tsx`、`tabs.tsx` のような `react-aria-components` の上に作られた shadcn のコントロールに到達した場合にもテストを失敗させます。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
+
+| 指標                                 | 変更前    | 変更後    |
+| ------------------------------------ | --------- | --------- |
+| エントリースクリプトと静的インポート | 397.3 KiB | 303.6 KiB |
+| ファイル数                           | 180       | 130       |
+| `/`                                  | 529.8 KiB | 511.7 KiB |
+| `/terms`                             | 444.6 KiB | 401.1 KiB |
+| `/docs/<page>`                       | 654.0 KiB | 628.2 KiB |
+| `/blog`                              | 492.9 KiB | 467.5 KiB |
+| `/courses`                           | 488.8 KiB | 462.7 KiB |
+| `/app`                               | 497.0 KiB | 481.5 KiB |
+| `/admin`                             | 627.3 KiB | 591.4 KiB |
+
+同じビルドを圧縮付きの HTTP/2 プロキシの背後に置いた Lighthouse 13 のモバイルプリセットでは、このマシン上で `/terms`、`/de-DE`、`/courses` のいずれも変更前と変更後の両方で 100 でした。CPU の減速を 4 倍ではなく PageSpeed Insights のマシンに近い 16 倍にして交互に 5 回ずつ（`/de-DE` は 11 回ずつ）実行した中央値は次のとおりです。
+
+| 指標                            | 変更前 | 変更後 |
+| ------------------------------- | ------ | ------ |
+| `/terms`、スコア                | 90     | 91     |
+| `/terms`、Total Blocking Time   | 402 ms | 369 ms |
+| `/de-DE`、スコア                | 82     | 79     |
+| `/de-DE`、Total Blocking Time   | 705 ms | 885 ms |
+| `/courses`、スコア              | 83     | 92     |
+| `/courses`、Total Blocking Time | 662 ms | 350 ms |
+
+`/de-DE` は、エントリースクリプトから外れたもののほとんど、React Aria、Motion、料金の gzip 圧縮後で約 70 KiB を今も必要とし、それをエントリースクリプトと一緒にではなく、その 1 リクエスト後に自分のチャンクから読み込みます。そのため、この減速では `/de-DE` の Total Blocking Time が増え、そのコードを必要としないページは速くなりました。
 
 ## 操作できるセクションはページと一緒に読み込む [#a-section-with-controls-loads-with-its-page]
 

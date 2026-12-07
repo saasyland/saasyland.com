@@ -450,7 +450,40 @@ Como toda página carrega todos os esqueletos, um esqueleto importa `Skeleton`, 
 | Script de entrada com os seus imports estáticos | 557,8 KiB | 410,9 KiB |
 | Arquivos                                        | 176       | 172       |
 
-As seções da visão geral do cliente ainda emparelham cada esqueleto com o seu componente na lista delas, então esses componentes carregam junto com os esqueletos.
+Os esqueletos ainda alcançavam código das páginas pelas listas e constantes que compartilhavam com as suas seções, e o mesmo fazia o `head` de algumas rotas, que o script de entrada também inclui, então cada página carregava 180 scripts antes do seu evento de carregamento. Cada um desses imports foi cortado dando à lista, à constante ou ao esqueleto um arquivo próprio:
+
+- `USER_PROFILE_SECTIONS` emparelhava cada card do perfil de um usuário com o seu esqueleto, então cada página carregava o diálogo de máquinas do card da licença com as sobreposições e os menus do React Aria, e os cards de pedidos e de declarações de desistência. A lista agora fica em `user-profile-sections-pending.tsx` ([Usuários (admin)](/docs/features/users-admin)).
+- `app/license-pending.tsx` pegava `FEATURED_TIER` e `PRICING_TRUST_ITEMS` de `pricing.tsx`, que importa o Motion por meio de `highlight.tsx`, e os esqueletos do upgrade, dos cursos que um pacote libera e do resumo do pedido do cadastro dos arquivos dessas seções, que importam o botão de checkout. As constantes agora ficam em `src/data/license.ts`, `UpgradeOfferPending` e `SignUpOrderSummaryPending` em `app/license-pending.tsx`, `CourseUnlocksPending` em `app/courses-pending.tsx` e as introduções do cadastro em `sign-up-intro-pending.tsx`.
+- `USER_TABS` e `NEWSLETTER_TABS` eram declaradas ao lado dos componentes que as renderizam com `Tabs` do React Aria, então os esqueletos que contam as abas carregavam também as abas. Agora ficam em `admin-users-pending.tsx` e `newsletter-pending.tsx`.
+- As páginas da documentação pegam o seu `head` de `fumadocs.docs.ts`, que importava os dias do changelog de `virtual:changelog-days` no início do arquivo. `loadChangelogDay` agora os importa quando um dia do changelog carrega, e `fumadocs.docs.test.ts` falha quando `fumadocs.docs.ts` os importa antes.
+- O `head` do arquivo do blog pegava a sequência das suas páginas de `fumadocs.blog.ts`, que também formata os posts; `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` e `blogArchiveSequence` agora ficam em `src/lib/blog-archive.ts`.
+
+O que fica no script de entrada é necessário ali: o Zod, que `router.tsx` configura e que cada `validateSearch` usa; os catálogos de países e de fusos horários, com os quais os schemas de busca dos pedidos e dos usuários verificam os seus filtros; `@saasyland/stack`, ao qual `src/data/license.ts` e as linhas de pacotes do esqueleto da licença chegam por meio de `src/data/cli.ts` e `REPOSITORY_FACTS`; `auth.access.ts`, com o qual `beforeLoad` verifica permissões; e `DASHBOARD_STATS`, cuja `permission` o esqueleto do dashboard lê e cujo `prefetch` o seu loader executa, então a lista contém todas as consultas das estatísticas. `pending-imports.test.ts` agora também falha quando um esqueleto chega a `motion/react`, `motion/react-m`, `sonner` ou `@polar-sh/checkout/embed`, ou a um controle do shadcn construído sobre `react-aria-components`, como `button.tsx`, `popover.tsx` ou `tabs.tsx`. O script de entrada com os seus imports estáticos e cada script que cada página carrega, comprimidos com gzip, segundo a saída de `bun run build:test`:
+
+| Medida                                          | Antes     | Depois    |
+| ----------------------------------------------- | --------- | --------- |
+| Script de entrada com os seus imports estáticos | 397,3 KiB | 303,6 KiB |
+| Arquivos                                        | 180       | 130       |
+| `/`                                             | 529,8 KiB | 511,7 KiB |
+| `/terms`                                        | 444,6 KiB | 401,1 KiB |
+| `/docs/<page>`                                  | 654,0 KiB | 628,2 KiB |
+| `/blog`                                         | 492,9 KiB | 467,5 KiB |
+| `/courses`                                      | 488,8 KiB | 462,7 KiB |
+| `/app`                                          | 497,0 KiB | 481,5 KiB |
+| `/admin`                                        | 627,3 KiB | 591,4 KiB |
+
+Com o preset móvel do Lighthouse 13, nos mesmos builds atrás de um proxy HTTP/2 com compressão, `/terms`, `/de-DE` e `/courses` tiveram 100 antes e depois nesta máquina. Com a CPU 16 vezes mais lenta em vez de 4, mais perto das máquinas do PageSpeed Insights, as medianas de cinco execuções intercaladas, onze para `/de-DE`, são:
+
+| Medida                          | Antes  | Depois |
+| ------------------------------- | ------ | ------ |
+| `/terms`, pontuação             | 90     | 91     |
+| `/terms`, Total Blocking Time   | 402 ms | 369 ms |
+| `/de-DE`, pontuação             | 82     | 79     |
+| `/de-DE`, Total Blocking Time   | 705 ms | 885 ms |
+| `/courses`, pontuação           | 83     | 92     |
+| `/courses`, Total Blocking Time | 662 ms | 350 ms |
+
+`/de-DE` ainda precisa da maior parte do que saiu do script de entrada, cerca de 70 KiB comprimidos com gzip de React Aria, Motion e dos preços, e agora carrega isso pelos seus próprios chunks, uma requisição depois do script de entrada em vez de junto com ele, então com essa lentidão o seu Total Blocking Time subiu, enquanto as páginas que não precisam desse código ficaram mais rápidas.
 
 ## Uma seção com controles carrega com a sua página [#a-section-with-controls-loads-with-its-page]
 

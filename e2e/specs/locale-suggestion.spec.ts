@@ -11,8 +11,7 @@ import { expect, test } from "../fixtures/test"
 const GERMAN: SupportedLocale = "de-DE"
 const PATH = "/docs/getting-started/installation"
 const IDLE_WAIT_MS = 2000
-const DESKTOP_BANNER_HEIGHT = 32
-const PHONE_BANNER_HEIGHT = 30
+const BANNER_HEIGHT = 36
 const PHONE = { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } }
 const DESKTOP_VIEWPORT = { height: 900, width: 1440 }
 const LOAD_RECORD = "__localeSuggestionLoad"
@@ -87,7 +86,7 @@ for (const path of [ROUTES.HOME, PATH]) {
     expect(record.suggestedBeforeHeader).toBe(GERMAN)
     await expect(suggestion(page)).toBeVisible()
     expect(await top(suggestion(page))).toBe(0)
-    expect(await top(header(page))).toBe(DESKTOP_BANNER_HEIGHT)
+    expect(await top(header(page))).toBe(BANNER_HEIGHT)
     expect(record.moved.filter(({ down }) => down !== 0)).toEqual([])
   })
 }
@@ -182,7 +181,7 @@ test.describe("on a phone", () => {
 
     expect((close?.x ?? 0) + (close?.width ?? 0) / 2).toBeCloseTo((menu?.x ?? 0) + (menu?.width ?? 0) / 2, 0)
     expect(await top(suggestion(page))).toBe(0)
-    expect(await top(header(page))).toBe(PHONE_BANNER_HEIGHT)
+    expect(await top(header(page))).toBe(BANNER_HEIGHT)
     await expect(suggestion(page).getByRole("link", { name: germanSuggestion.switch })).toBeVisible()
     await expect(suggestion(page).getByText(germanSuggestion.message)).toBeHidden()
 

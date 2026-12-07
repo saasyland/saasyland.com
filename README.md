@@ -16,6 +16,14 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 
 The landing page in December 2026. [View the full page](.github/assets/landing-page.jpg).
 
+![A walk through the customer workspace: the overview with the licence and the first steps, the licence key with the CLI commands and the activated machine, and the security settings](.github/assets/workspace-tour.webp)
+
+The customer workspace in December 2026, signed in as a test customer with a Complete licence. [More screenshots](#customer-workspace).
+
+![A walk through the admin console: the dashboard down to the revenue chart, the orders grid, an order's page, the users and the courses](.github/assets/admin-console-tour.webp)
+
+The admin console in December 2026, signed in as the test administrator. [More screenshots](#admin-console).
+
 > [!NOTE]
 > **This repository is the website, not the CLI.** It is the MIT-licensed source of saasyland.com, free to fork. The [SaaSy Land CLI](#the-saasy-land-cli), sold separately, writes a new project in the stack you choose.
 
@@ -1067,7 +1075,7 @@ npm run check
 
 Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition or the messages it shows, and regenerate its video and posters together.
 
-The scroll through the landing page at the top of this README, the full landing page it links to and the features page picture come from the test build, with the real courses added to its database. A pull request that changes what either page shows records them again:
+The scroll through the landing page at the top of this README, the full landing page it links to, the walks through the customer workspace and the admin console below it and the features page picture come from the test build, with the real courses added to its database. A pull request that changes what these pages show records them again:
 
 ```sh
 bun run build:test
@@ -1077,7 +1085,7 @@ bun run start:test --port 3021
 bun run readme:media --base-url http://127.0.0.1:3021
 ```
 
-`readme:media` writes `.github/assets/landing-page-tour.webp`, `landing-page.jpg` and `features-page.webp`. The tour slows the page's animations and videos while it records, so every frame is on time even on a busy machine, and encodes the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when the file comes out too large for a README.
+`readme:media` writes `.github/assets/landing-page-tour.webp`, `workspace-tour.webp`, `admin-console-tour.webp`, `landing-page.jpg` and `features-page.webp`. For the walks through the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and clicks through each page with a drawn pointer. The tours slow the page's animations and videos while they record, so every frame is on time even on a busy machine, and encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
 
 </details>
 

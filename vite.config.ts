@@ -52,6 +52,13 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
+      const { devWarmup } = await import("./scripts/dev-warmup.ts")
+      return [devWarmup()]
+    },
+    vitest: false,
+  },
+  {
+    load: async () => {
       const { repositoryFacts } = await import("./scripts/repository-facts.ts")
 
       return [repositoryFacts()]

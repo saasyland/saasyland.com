@@ -50,6 +50,7 @@ describe("the Vite plugins", () => {
       "saasyland:fumadocs-bundled",
       "saasyland:content-indexes",
       "saasyland:changelog-days",
+      "saasyland:dev-warmup",
       "saasyland:repository-facts",
       "unused-primitives",
       "tailwindcss",

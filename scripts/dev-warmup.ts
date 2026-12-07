@@ -3,9 +3,9 @@ import type { Plugin, ViteDevServer } from "vite-plus"
 
 import { ROUTES } from "../src/routes.ts"
 
-const MODULE_TAG = /<(?:script|link)\b[^>]*>/gu
-const MODULE_KIND = /\btype="module"|\brel="modulepreload"/u
-const MODULE_URL = /\b(?:src|href)="(?<url>[^"]+)"/u
+const MODULE_TAG = /<(?:script|link)\b[^>]*>/giu
+const MODULE_KIND = /\btype="module"|\brel="modulepreload"/iu
+const MODULE_URL = /\b(?:src|href)="(?<url>[^"]+)"/iu
 const IPV6 = "IPv6"
 
 export const moduleUrlsOf = (html: string): string[] =>

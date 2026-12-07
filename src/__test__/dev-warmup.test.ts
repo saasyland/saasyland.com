@@ -16,6 +16,12 @@ describe("moduleUrlsOf", () => {
     expect(moduleUrlsOf(html)).toStrictEqual([CLIENT_ENTRY, CLIENT_ENTRY, "/src/chunk.ts"])
   })
 
+  it("reads tags and attributes in any case, as HTML does", () => {
+    expect(
+      moduleUrlsOf(`<SCRIPT TYPE="MODULE" SRC="${CLIENT_ENTRY}"></SCRIPT><Link Rel="modulepreload" HREF="/src/chunk.ts"/>`),
+    ).toStrictEqual([CLIENT_ENTRY, "/src/chunk.ts"])
+  })
+
   it("leaves out stylesheets, classic scripts and inline scripts", () => {
     const html =
       '<link rel="stylesheet" href="/src/globals.css"/><script src="/theme.js"></script><script type="module">import "/x.ts"</script>'

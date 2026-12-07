@@ -56,6 +56,7 @@ const getLesson = zod.object({
   courseSlug: slugField,
   lessonSlug: slugField,
   locale: localeField,
+  preload: zod.boolean().default(false),
 })
 
 const getLessonTitle = lessonIdInput

@@ -133,6 +133,8 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 `e2e/specs/courses.spec.ts` は、カリキュラムのレッスン、続いて **次のレッスン** にポインターを留め、`getLesson` が答えた時点ですべてのサーバー関数を保留してからクリックします。各レッスンは見出しを、最初のレッスンはプレーヤーも、スケルトンなしで表示し、`getLessonPlayback` は一度も呼ばれません。`src/routes/__test__/course-loaders.test.ts` は、ローダーがリクエストなしでレッスンからストリームのクエリを満たし、クエリがすでに持っているストリームを残すことを確認します。`lesson-page-use-cases.test.ts` は、`getLessonPlayback` が署名する視聴者とまったく同じ視聴者に対して `getLesson` がストリームに署名することを、`lesson-routes.component.test.tsx` は、**次へ** が次のレッスンの位置で専用のプレーヤーを開くことを確認します。
 
+プリロードで有料レッスンが開かれることはありません。開くと購入の最初の利用として数えられるレッスンについて、`getLesson` はプリロードではストリームと資料を渡さず、何も記録しません。そのため、そのようなレッスンは、プリロードされなかったレッスンと同じく、クリックの後でそれらを読み込みます（[アクセスレベル](/docs/features/courses#access-levels)）。`lesson-first-use.test.ts` は、そのようなレッスンのプリロードが何も記録せず、キャッシュに何も残さないこと、そしてクリックでレッスンを開いたことが記録されることを確認します。`e2e/specs/withdrawal.spec.ts` は、有料レッスンへのリンクにポインターを留めた後も、ライセンスが未使用のままであることを確認します。
+
 ## ヘッダーのページはクリックの前に読み込む [#the-headers-pages-load-before-a-click]
 
 `defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/data/navigation.constants.ts` の `NAVIGATION_PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。

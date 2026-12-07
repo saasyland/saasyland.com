@@ -110,7 +110,7 @@ const SECOND_CHECKOUT = {
 
 const FIRST_USE_LESSON = {
   spec: "withdrawal.spec.ts",
-  title: "withdrawal function › a buyer who opens a paid lesson has used the purchase from that moment, and a free preview does not count",
+  title: "withdrawal function › a buyer who opens a paid lesson has used the purchase from that moment, and neither a free preview nor a pointer resting on the paid lesson's link counts",
 } as const
 
 const BUYER_PROFILE = {
@@ -504,7 +504,7 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "first-use-paid-lesson",
     outcome:
-      "A buyer whose licence unlocks the courses opens a free preview, and the withdrawal card on /app/license still offers the full refund before first use; after they open a paid lesson, the card says they first used the purchase then, by opening a paid lesson",
+      "A buyer whose licence unlocks the courses opens a free preview and rests the pointer on a paid lesson's link, which loads that lesson ahead without its video or materials, and the withdrawal card on /app/license still offers the full refund before first use; after they open a paid lesson, the card says they first used the purchase then, by opening a paid lesson",
     status: FLOW_STATUS.COVERED,
     tests: [FIRST_USE_LESSON],
   },

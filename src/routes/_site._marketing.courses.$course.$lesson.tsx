@@ -22,7 +22,7 @@ import {
   lessonStructuredDataHtml,
 } from "~/src/modules/course/course.utils"
 import type { Lesson as LessonDetail } from "~/src/modules/lesson/lesson.types"
-import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
+import { lessonQuery, loadLesson } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
 
 import { useLessonProgress } from "~/src/hooks/use-lesson-progress"
@@ -249,13 +249,14 @@ const NAMESPACE = "pages.courses"
 
 export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson")({
   component: LessonPage,
-  loader: async ({ context, params }) => {
+  loader: async ({ context, params, preload }) => {
     if (![params.course, params.lesson].every((slug) => slugField.safeParse(slug).success)) {
       throw notFound()
     }
     const locale = getCurrentLocale()
+    const input = { courseSlug: params.course, lessonSlug: params.lesson, locale }
     const [data] = await Promise.all([
-      context.queryClient.query(lessonQuery({ courseSlug: params.course, lessonSlug: params.lesson, locale })).catch(rethrowAsNotFound),
+      loadLesson({ input, preload, queryClient: context.queryClient }).catch(rethrowAsNotFound),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
     const { lesson, playback } = data

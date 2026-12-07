@@ -9,7 +9,7 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_PATH_PREFIX, coverContentType } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
-import { coursePath, isOpenToVisitors } from "~/src/modules/course/course.utils"
+import { coursePath, isOpenToVisitors, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -91,7 +91,11 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
       lessons: courseLessons
         .filter((part) => isOpenToVisitors({ access: part.access, recording: isBeingRecorded(part) }))
         .flatMap((part) =>
-          localizedSitemapPages({ baseUrl: APP_URL, modified: lessonModified(part), pathname: `${pathname}/${part.slug}` }),
+          localizedSitemapPages({
+            baseUrl: APP_URL,
+            modified: lessonModified(part),
+            pathname: lessonPath({ course: entry.slug, lesson: part.slug }),
+          }),
         ),
       modified,
       pages: localizedSitemapPages({ baseUrl: APP_URL, modified, pathname }),

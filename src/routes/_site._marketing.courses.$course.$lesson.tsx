@@ -12,13 +12,14 @@ import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
 import {
   courseLessons,
-  coursePath,
   courseShareImage,
   isAvailable,
   isOpenToVisitors,
   isPlayable,
   lessonNumber,
   lessonPageTitle,
+  lessonPath,
+  lessonStructuredDataHtml,
 } from "~/src/modules/course/course.utils"
 import type { Lesson as LessonDetail } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
@@ -166,6 +167,10 @@ const LessonPage = (): JSX.Element => {
 
   return (
     <section className="relative">
+      <script
+        dangerouslySetInnerHTML={lessonStructuredDataHtml({ catalogue: t("course.breadcrumb"), course: data.course, lesson, locale })}
+        type="application/ld+json"
+      />
       <div
         className={cn("mx-auto grid w-full max-w-site gap-8 px-4 pt-6 pb-20 md:px-6 md:pt-8 xl:gap-10", {
           "lg:grid-cols-[18rem_minmax(0,1fr)]": isSidebarOpen,
@@ -262,7 +267,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
     return {
       course: { cover: data.course.cover, title: data.course.title },
       locale,
-      pathname: `${coursePath(data.course.slug)}/${lesson.slug}`,
+      pathname: lessonPath({ course: data.course.slug, lesson: lesson.slug }),
       summary: lesson.summary,
       title: lessonPageTitle({ course: data.course.title, lesson: lesson.title }),
       ...(isOpenToVisitors(lesson) ? {} : { robots: ROBOTS.NOINDEX }),

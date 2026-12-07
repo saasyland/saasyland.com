@@ -22,6 +22,8 @@ import {
   isOpenToVisitors,
   isPlayable,
   lessonNumber,
+  lessonPath,
+  lessonStructuredDataHtml,
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
@@ -340,6 +342,44 @@ describe("catalogueStructuredDataHtml", () => {
           itemListElement: [
             { "@type": "ListItem", position: 1, url: `${APP_URL}/de-DE/courses/a` },
             { "@type": "ListItem", position: 2, url: `${APP_URL}/de-DE/courses/b` },
+          ],
+        },
+      ],
+    })
+  })
+})
+
+describe("lessonStructuredDataHtml", () => {
+  it("describes a lesson as a web page whose breadcrumb leads through the catalogue and its course, in its language", () => {
+    const { __html: html } = lessonStructuredDataHtml({
+      catalogue: "Kursy",
+      course: { slug: "the-walkthrough", title: "The walkthrough" },
+      lesson: { slug: "module-boundaries", summary: "Where each module ends.", title: "Module boundaries" },
+      locale: "pl-PL",
+    })
+    const course = `${APP_URL}/pl-PL/courses/the-walkthrough`
+    const url = `${course}/module-boundaries`
+
+    expect(lessonPath({ course: "the-walkthrough", lesson: "module-boundaries" })).toBe("/courses/the-walkthrough/module-boundaries")
+    expect(JSON.parse(html)).toStrictEqual({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@id": url,
+          "@type": "WebPage",
+          description: "Where each module ends.",
+          inLanguage: "pl-PL",
+          isPartOf: { "@id": WEBSITE_ID },
+          name: "Module boundaries · The walkthrough",
+          url,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },
+            { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses`, name: "Kursy", position: 2 },
+            { "@type": "ListItem", item: course, name: "The walkthrough", position: 3 },
+            { "@type": "ListItem", item: url, name: "Module boundaries", position: 4 },
           ],
         },
       ],

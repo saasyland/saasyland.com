@@ -141,13 +141,17 @@ export const COURSES_FLOWS = [
     feature: FLOW_FEATURE.COURSES,
     id: "course-structured-data",
     outcome:
-      "A course page describes its course as a Course with a breadcrumb through the catalogue in structured data in its language, the catalogue is a CollectionPage listing the courses, and a lesson that needs an account or a licence, or is being recorded, carries noindex",
+      "A course page describes its course as a Course with a breadcrumb through the catalogue in structured data in its language, a lesson a visitor may watch is a WebPage with a breadcrumb through the catalogue and its course, the catalogue is a CollectionPage listing the courses, and a lesson that needs an account or a licence, or is being recorded, carries noindex",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "course-seo.spec.ts",
         title:
           "a course page describes its course and its place under the catalogue in structured data, and a lesson outside the sitemap stays out of search results",
+      },
+      {
+        spec: "course-seo.spec.ts",
+        title: "a lesson a visitor may watch is a web page whose breadcrumb leads through the catalogue and its course, in its language",
       },
       {
         spec: "course-seo.spec.ts",

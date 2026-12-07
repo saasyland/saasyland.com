@@ -12,6 +12,7 @@ import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.consta
 
 import { MILLISECONDS_PER_MINUTE } from "~/src/lib/duration"
 import {
+  type BreadcrumbItem,
   HOME_BREADCRUMB,
   ORGANIZATION,
   SCHEMA_CONTEXT,
@@ -74,6 +75,9 @@ export const courseShareImage = (course: { readonly cover: string | null; readon
 
 export const coursePath = (slug: string): string => `${ROUTES.COURSES}/${slug}`
 
+export const lessonPath = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string =>
+  `${coursePath(course)}/${lesson}`
+
 export const lessonPageTitle = ({ course, lesson }: { course: string; lesson: string }): string =>
   fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
 
@@ -100,6 +104,17 @@ const courseInstance = (lessons: readonly Lesson[]): StructuredDataNode => {
 }
 
 const optionalList = (key: string, items: readonly string[]): StructuredDataNode => (items.length > 0 ? { [key]: items } : {})
+
+const courseTrail = ({
+  catalogue,
+  course,
+}: {
+  readonly catalogue: string
+  readonly course: Pick<Course["page"]["course"], "slug" | "title">
+}): BreadcrumbItem[] => [
+  { name: catalogue, pathname: ROUTES.COURSES },
+  { name: course.title, pathname: coursePath(course.slug) },
+]
 
 export const courseStructuredDataHtml = ({
   catalogue,
@@ -137,14 +152,32 @@ export const courseStructuredDataHtml = ({
         ...optionalList("teaches", page.course.outcomes),
         ...optionalList("coursePrerequisites", page.course.prerequisites),
       },
-      breadcrumbList({
-        baseUrl: APP_URL,
-        items: [HOME_BREADCRUMB, { name: catalogue, pathname: ROUTES.COURSES }, { name: page.course.title, pathname }],
-        locale,
-      }),
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
     ],
   })
 }
+
+export const lessonStructuredDataHtml = ({
+  catalogue,
+  course,
+  lesson,
+  locale,
+}: {
+  readonly catalogue: string
+  readonly course: Pick<Course["page"]["course"], "slug" | "title">
+  readonly lesson: { readonly slug: string; readonly summary: string; readonly title: string }
+  readonly locale: SupportedLocale
+}): { __html: string } =>
+  toStructuredDataHtml(
+    buildWebPageStructuredData({
+      breadcrumb: lesson.title,
+      description: lesson.summary,
+      locale,
+      parents: courseTrail({ catalogue, course }),
+      pathname: lessonPath({ course: course.slug, lesson: lesson.slug }),
+      title: lessonPageTitle({ course: course.title, lesson: lesson.title }),
+    }),
+  )
 
 export const catalogueStructuredDataHtml = ({
   breadcrumb,

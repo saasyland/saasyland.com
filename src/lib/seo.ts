@@ -461,6 +461,7 @@ interface WebPageStructuredDataInput {
   readonly description: string
   readonly locale: SupportedLocale
   readonly mainEntity?: StructuredDataNode | undefined
+  readonly parents?: readonly BreadcrumbItem[]
   readonly pathname: string
   readonly title: string
   readonly type?: WebPageType
@@ -472,6 +473,7 @@ export const buildWebPageStructuredData = ({
   description,
   locale,
   mainEntity,
+  parents = [],
   pathname,
   title,
   type = WEB_PAGE_TYPE.WEB_PAGE,
@@ -491,7 +493,7 @@ export const buildWebPageStructuredData = ({
         name: title,
         url,
       },
-      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, { name: breadcrumb, pathname }], locale }),
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...parents, { name: breadcrumb, pathname }], locale }),
       ...about,
     ],
   }

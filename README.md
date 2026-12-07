@@ -362,7 +362,7 @@ A public catalogue at `/courses` with course and lesson pages backed by D1 (`cou
 - In the lesson editor the recording is dropped, uploaded in parts with its progress, encoded and previewed, replaced or deleted; each form has one language control that lists every locale with its translation state and switches all its fields at once, and an all-languages panel fills a field in every locale side by side.
 - The catalogue leads with each course's cover; the course page shows the curriculum as an accordion beside a sticky panel with the course's state, its call to action and what it includes; the lesson page puts the player first with the course contents beside it, key moments that seek, a transcript from the captions and the materials.
 - The landing page lists the published courses from D1 at view time, each with its first lessons open, locked or being recorded, and plays a tour of the course pages.
-- The course page describes the course as a `Course`, with a breadcrumb through the catalogue, in structured data and shares its cover as its link preview, and a lesson behind an account or a licence stays out of search results.
+- The course page describes the course as a `Course`, with a breadcrumb through the catalogue, in structured data and shares its cover as its link preview, a lesson open to visitors names the catalogue and its course in its breadcrumb, and a lesson behind an account or a licence stays out of search results.
 
 **The video pipeline**
 

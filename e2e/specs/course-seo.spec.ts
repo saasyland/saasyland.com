@@ -4,8 +4,9 @@ import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { ROBOTS, localizedUrl } from "../../src/lib/seo"
-import { APP_URL } from "../../src/presentation/branding"
+import { APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import polishCourseMessages from "../../messages/pl-PL/pages.courses.json" with { type: "json" }
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
 import { expect, test } from "../fixtures/test"
@@ -77,6 +78,24 @@ test("a course page describes its course and its place under the catalogue in st
     await page.goto(lessonPath(lesson.slug))
     await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX)
   }
+})
+
+test("a lesson a visitor may watch is a web page whose breadcrumb leads through the catalogue and its course, in its language", async ({
+  request,
+}) => {
+  const POLISH = "pl-PL"
+  const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: POLISH, pathname })
+  const lesson = lessonPath(freeLesson.slug)
+  const nodes = structuredDataNodes(await (await request.get(localizePathname({ locale: POLISH, pathname: lesson }))).text())
+
+  expect(breadcrumbTrails(nodes)).toStrictEqual([
+    [
+      { item: inPolish(ROUTES.HOME), name: APP_NAME },
+      { item: inPolish(ROUTES.COURSES), name: polishCourseMessages.course.breadcrumb },
+      { item: inPolish(COURSE_PATH), name: TEST_COURSE.title[POLISH] },
+      { item: inPolish(lesson), name: freeLesson.title[POLISH] },
+    ],
+  ])
 })
 
 test("the course catalogue is a collection page whose main entity lists the published courses, under the home page in its breadcrumb", async ({

@@ -81,6 +81,7 @@
     },
     "preview": {
       "name": "saasyland-preview",
+      "preview_urls": true,
       "routes": [
         {
           "pattern": "preview.saasyland.com",

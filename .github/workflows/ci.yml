@@ -185,6 +185,7 @@ jobs:
       github.actor != 'dependabot[bot]')
     permissions:
       contents: read
+      pull-requests: write
     uses: ./.github/workflows/deploy-reusable.yml
     with:
       target: preview

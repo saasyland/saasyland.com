@@ -36,7 +36,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 - `relatedBlogPosts`: ある記事と共通するタグが最も多いほかの記事。共通するタグの数が同じなら新しい記事を先にし、`RELATED_POSTS` が許す数だけ選びます。
 - `blogHighlights`: `FEATURED_BLOG_POSTS` の順に並べたおすすめ記事、`BLOG_HIGHLIGHTS.LATEST` 件までのそのほかの新しい記事、そして残りの記事のうち `updated` が `date` より後のものを、更新が新しい順に `BLOG_HIGHLIGHTS.UPDATED` 件まで選びます。同じ記事がこれらの一覧の 2 つに入ることはありません。
 - `blogNotes`: ランディングページの先頭の記事（1 件目のおすすめ記事、なければ最も新しい記事）と、そのほかの新しい記事を選びます。
-- `blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence`: `BLOG_ARCHIVE.PAGE_SIZE` 件ずつ新しい順に並んだアーカイブのページ、そのアドレス、前後のページを扱います。
+- `blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence`（`src/lib/blog-archive.ts`）: `BLOG_ARCHIVE.PAGE_SIZE` 件ずつ新しい順に並んだアーカイブのページ、そのアドレス、前後のページを扱います。
 
 ## ルート [#routes]
 

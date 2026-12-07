@@ -11,8 +11,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
-import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import { USER_TABS, UserTabs } from "~/src/presentation/components/custom/admin/users/user-tabs"
+import { AdminUsersPending, USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { UserTabs } from "~/src/presentation/components/custom/admin/users/user-tabs"
 
 import { ROUTES } from "~/src/routes"
 

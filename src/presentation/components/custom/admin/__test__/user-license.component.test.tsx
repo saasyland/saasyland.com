@@ -19,7 +19,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserLicensePending } from "~/src/presentation/components/custom/admin/license-pending"
 import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"
-import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
+import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 
 import authDatesMessages from "~/messages/en-US/auth.dates.json"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
@@ -232,7 +232,7 @@ describe("admin licence card", () => {
 })
 
 describe("licence section of the user profile", () => {
-  const section = USER_PROFILE_SECTIONS.find(({ Section }) => Section === UserLicense)
+  const section = USER_PROFILE_SECTIONS.find(({ Pending }) => Pending === UserLicensePending)
 
   it("loads the licence and its machines in Polar", async () => {
     const queryClient = new QueryClient()

@@ -450,7 +450,42 @@ Como todas las páginas cargan todos los esqueletos, un esqueleto importa `Skele
 | Script de entrada con sus imports estáticos | 557,8 KiB | 410,9 KiB |
 | Archivos                                    | 176       | 172       |
 
-Las secciones del resumen del cliente siguen emparejando cada esqueleto con su componente en su lista, así que esos componentes se cargan con los esqueletos.
+Los esqueletos seguían llegando a código de las páginas a través de las listas y constantes que compartían con sus secciones, y lo mismo hacía el `head` de algunas rutas, que el script de entrada también incluye, así que cada página cargaba 180 scripts antes de su evento de carga. Cada uno de esos imports se cortó dando a la lista, la constante o el esqueleto un archivo propio:
+
+- `USER_PROFILE_SECTIONS` emparejaba cada tarjeta del perfil de un usuario con su esqueleto, así que cada página cargaba el diálogo de dispositivos de la tarjeta de la licencia con las superposiciones y los menús de React Aria, y las tarjetas de pedidos y de declaraciones de desistimiento. La lista está ahora en `user-profile-sections-pending.tsx` ([Usuarios (admin)](/docs/features/users-admin)).
+- `app/license-pending.tsx` tomaba `FEATURED_TIER` y `PRICING_TRUST_ITEMS` de `pricing.tsx`, que importa Motion a través de `highlight.tsx`, y los esqueletos de la mejora, de los cursos que desbloquea un paquete y del resumen del pedido del registro de los archivos de esas secciones, que importan el botón de checkout. Las constantes están ahora en `src/data/license.ts`, `UpgradeOfferPending` y `SignUpOrderSummaryPending` en `app/license-pending.tsx`, `CourseUnlocksPending` en `app/courses-pending.tsx` y las introducciones del registro en `sign-up-intro-pending.tsx`.
+- `USER_TABS` y `NEWSLETTER_TABS` se declaraban junto a los componentes que las renderizan con `Tabs` de React Aria, así que los esqueletos que cuentan las pestañas cargaban también las pestañas. Ahora están en `admin-users-pending.tsx` y `newsletter-pending.tsx`.
+- Las páginas de la documentación toman su `head` de `fumadocs.docs.ts`, que importaba los días del changelog de `virtual:changelog-days` al principio del archivo. `loadChangelogDay` los importa ahora cuando se carga un día del changelog, y `fumadocs.docs.test.ts` falla cuando `fumadocs.docs.ts` los importa antes.
+- El `head` del archivo del blog tomaba la secuencia de sus páginas de `fumadocs.blog.ts`, que también da formato a las entradas; `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` y `blogArchiveSequence` están ahora en `src/lib/blog-archive.ts`.
+
+Lo que queda en el script de entrada hace falta ahí: Zod, que `router.tsx` configura y que usa cada `validateSearch`; los catálogos de países y de zonas horarias, con los que los esquemas de búsqueda de los pedidos y de los usuarios comprueban sus filtros; `@saasyland/stack`, al que llegan `src/data/license.ts` y las filas de paquetes del esqueleto de la licencia a través de `src/data/cli.ts` y `REPOSITORY_FACTS`; `auth.access.ts`, con el que `beforeLoad` comprueba los permisos; y `DASHBOARD_STATS`, cuyo `permission` lee el esqueleto del panel y cuyo `prefetch` ejecuta su loader, así que la lista contiene todas las consultas de las estadísticas. `pending-imports.test.ts` falla ahora también cuando un esqueleto llega a `motion/react`, `motion/react-m`, `sonner` o `@polar-sh/checkout/embed`, o a un control de shadcn construido sobre `react-aria-components`, como `button.tsx`, `popover.tsx` o `tabs.tsx`. El script de entrada con sus imports estáticos y cada script que carga cada página, comprimidos con gzip, según la salida de `bun run build:test`:
+
+| Medida                                      | Antes     | Después   |
+| ------------------------------------------- | --------- | --------- |
+| Script de entrada con sus imports estáticos | 397,3 KiB | 303,6 KiB |
+| Archivos                                    | 180       | 130       |
+| `/`                                         | 529,8 KiB | 511,7 KiB |
+| `/terms`                                    | 444,6 KiB | 401,1 KiB |
+| `/docs/<page>`                              | 654,0 KiB | 628,2 KiB |
+| `/blog`                                     | 492,9 KiB | 467,5 KiB |
+| `/courses`                                  | 488,8 KiB | 462,7 KiB |
+| `/app`                                      | 497,0 KiB | 481,5 KiB |
+| `/admin`                                    | 627,3 KiB | 591,4 KiB |
+
+Con la configuración móvil de Lighthouse 13, sobre los mismos builds detrás de un proxy HTTP/2 con compresión, `/terms`, `/de-DE` y `/courses` obtuvieron 100 antes y después en esta máquina. Con la CPU 16 veces más lenta en lugar de 4, más cerca de las máquinas de PageSpeed Insights, las medianas de cinco ejecuciones intercaladas, once para `/de-DE`, son:
+
+| Medida                          | Antes  | Después |
+| ------------------------------- | ------ | ------- |
+| `/terms`, puntuación            | 90     | 91      |
+| `/terms`, Total Blocking Time   | 402 ms | 369 ms  |
+| `/de-DE`, puntuación            | 82     | 79      |
+| `/de-DE`, Total Blocking Time   | 705 ms | 885 ms  |
+| `/courses`, puntuación          | 83     | 92      |
+| `/courses`, Total Blocking Time | 662 ms | 350 ms  |
+
+`/de-DE` sigue necesitando la mayor parte de lo que salió del script de entrada, unos 70 KiB comprimidos con gzip de React Aria, Motion y los precios, y ahora lo carga a través de sus propios chunks, una petición después del script de entrada en lugar de con él, así que con esa ralentización su Total Blocking Time subió, mientras que las páginas que no necesitan ese código se volvieron más rápidas.
+
+PageSpeed Insights no muestra ese coste. El 7 de diciembre de 2026, en tres rondas que cargaban cada una el despliegue de vista previa de este cambio y saasyland.com uno junto a otro, `/de-DE` en móvil obtuvo 100 en todas las rondas en la vista previa, con un Total Blocking Time de 10 a 50 ms, y 100, 100 y 97 en saasyland.com, con hasta 190 ms. Sus hosts varían de velocidad de una ejecución a otra: en las dos ejecuciones de velocidad más parecida, con un `benchmarkIndex` de 744 en la vista previa y de 650 en saasyland.com, la página bloqueó durante 50 y 190 ms. `/terms` obtuvo 100 en las seis ejecuciones en la vista previa, en móvil y en escritorio.
 
 ## Una sección con controles se carga con su página [#a-section-with-controls-loads-with-its-page]
 

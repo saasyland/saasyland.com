@@ -8,18 +8,13 @@ import * as zod from "zod"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import {
-  blogArchivePage,
-  blogArchivePageCount,
-  blogArchivePath,
-  blogArchiveSequence,
-  toBlogPostSummary,
-} from "~/src/integrations/fumadocs/fumadocs.blog"
+import { toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { loadNamespace, loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { BLOG_ARCHIVE } from "~/src/data/blog"
 
+import { blogArchivePage, blogArchivePageCount, blogArchivePath, blogArchiveSequence } from "~/src/lib/blog-archive"
 import { buildBlogArchiveStructuredDataHtml } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"

@@ -36,7 +36,7 @@ Todo build transforma os posts em um índice do blog por idioma (veja [Fumadocs]
 - `relatedBlogPosts`: os outros posts que têm mais tags em comum com um post, os mais recentes primeiro em caso de empate, até o número que `RELATED_POSTS` permite.
 - `blogHighlights`: os posts em destaque, na ordem de `FEATURED_BLOG_POSTS`; os outros posts mais recentes, até o número que `BLOG_HIGHLIGHTS.LATEST` permite; e, entre os posts que sobram, aqueles cujo `updated` é posterior ao `date`, os atualizados mais recentemente primeiro, até o número que `BLOG_HIGHLIGHTS.UPDATED` permite. Nenhum post aparece em duas dessas listas.
 - `blogNotes`: o post principal da página inicial, o primeiro post em destaque ou, na falta dele, o mais recente, e os outros posts mais recentes.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` e `blogArchiveSequence`: as páginas do arquivo com `BLOG_ARCHIVE.PAGE_SIZE` posts cada, dos mais recentes para os mais antigos, os endereços delas e as páginas vizinhas.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` e `blogArchiveSequence` (`src/lib/blog-archive.ts`): as páginas do arquivo com `BLOG_ARCHIVE.PAGE_SIZE` posts cada, dos mais recentes para os mais antigos, os endereços delas e as páginas vizinhas.
 
 ## Rotas [#routes]
 

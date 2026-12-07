@@ -36,7 +36,7 @@ Cada build convierte las entradas en un índice del blog por idioma (consulta [F
 - `relatedBlogPosts`: las otras entradas que comparten más etiquetas con una entrada, primero las más recientes en caso de empate, hasta el número que permite `RELATED_POSTS`.
 - `blogHighlights`: las entradas destacadas en el orden de `FEATURED_BLOG_POSTS`; las otras entradas más recientes, hasta el número que permite `BLOG_HIGHLIGHTS.LATEST`; y, de las entradas restantes, aquellas cuyo `updated` es posterior a su `date`, primero las actualizadas más recientemente, hasta el número que permite `BLOG_HIGHLIGHTS.UPDATED`. Ninguna entrada aparece en dos de estas listas.
 - `blogNotes`: la entrada principal de la página de inicio, la primera destacada o, si no la hay, la más reciente, y las otras más recientes.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` y `blogArchiveSequence`: las páginas del archivo, de `BLOG_ARCHIVE.PAGE_SIZE` entradas cada una, de la más reciente a la más antigua, sus direcciones y sus vecinas.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` y `blogArchiveSequence` (`src/lib/blog-archive.ts`): las páginas del archivo, de `BLOG_ARCHIVE.PAGE_SIZE` entradas cada una, de la más reciente a la más antigua, sus direcciones y sus vecinas.
 
 ## Rutas [#routes]
 

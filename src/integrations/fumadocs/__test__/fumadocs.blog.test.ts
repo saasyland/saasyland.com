@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
-  blogArchivePage,
-  blogArchivePageCount,
-  blogArchivePath,
-  blogArchiveSequence,
   blogHighlights,
   blogNotes,
   featuredBlogPosts,
@@ -14,7 +10,7 @@ import {
 } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
-import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_HIGHLIGHTS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG_AUTHOR, BLOG_HIGHLIGHTS, BLOG_TAG, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -145,32 +141,5 @@ describe("landing notes", () => {
   it("leads with the newest post when none is featured, and with nothing when there is no post", () => {
     expect(blogNotes([post("one"), post("two")]).lead?.title).toBe("one")
     expect(blogNotes([])).toStrictEqual({ latest: [], lead: undefined })
-  })
-})
-
-describe("blog archive pages", () => {
-  it("counts at least one page, and one more for every started page of posts", () => {
-    expect(blogArchivePageCount(0)).toBe(BLOG_ARCHIVE.FIRST_PAGE)
-    expect(blogArchivePageCount(BLOG_ARCHIVE.PAGE_SIZE)).toBe(1)
-    expect(blogArchivePageCount(BLOG_ARCHIVE.PAGE_SIZE + 1)).toBe(2)
-  })
-
-  it("puts the first page at the blog itself and every other page under its number", () => {
-    expect(blogArchivePath(BLOG_ARCHIVE.FIRST_PAGE)).toBe(ROUTES.BLOG.INDEX)
-    expect(blogArchivePath(3)).toBe(`${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/3`)
-  })
-
-  it("slices the posts of one page", () => {
-    const posts = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) => index)
-
-    expect(blogArchivePage(posts, 1)).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
-    expect(blogArchivePage(posts, 2)).toStrictEqual([BLOG_ARCHIVE.PAGE_SIZE, BLOG_ARCHIVE.PAGE_SIZE + 1])
-  })
-
-  it("names the previous and next pages where they exist", () => {
-    expect(blogArchiveSequence({ page: 1, pages: 1 })).toStrictEqual({})
-    expect(blogArchiveSequence({ page: 1, pages: 3 })).toStrictEqual({ next: blogArchivePath(2) })
-    expect(blogArchiveSequence({ page: 2, pages: 3 })).toStrictEqual({ next: blogArchivePath(3), previous: ROUTES.BLOG.INDEX })
-    expect(blogArchiveSequence({ page: 3, pages: 3 })).toStrictEqual({ previous: blogArchivePath(2) })
   })
 })

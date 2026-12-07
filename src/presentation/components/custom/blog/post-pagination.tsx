@@ -4,10 +4,9 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { blogArchivePath } from "~/src/integrations/fumadocs/fumadocs.blog"
-
 import { CTA_CLASSES } from "~/src/data/cta"
 
+import { blogArchivePath } from "~/src/lib/blog-archive"
 import { cn } from "~/src/lib/cn"
 
 const ICON_CLASSNAME = "size-3.5 text-muted-foreground transition-transform duration-200 ease-exp motion-reduce:transition-none"

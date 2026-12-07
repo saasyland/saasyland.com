@@ -13,8 +13,8 @@ import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
 import { AdminPageHeader } from "~/src/presentation/components/custom/admin/admin-page-header"
-import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter-pending"
-import { NEWSLETTER_TABS, NewsletterTabs } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
+import { AdminNewsletterPending, NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { NewsletterTabs } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
 
 import { ROUTES } from "~/src/routes"
 

@@ -36,7 +36,7 @@ The `/auth` layout preloads the `auth.*` namespaces and places every auth page o
 
 Every form and Better Auth endpoint that takes an email address accepts up to <RepositoryFact name="emailMaxLength" /> characters (`EMAIL_MAX_LENGTH` in `auth.constraints.ts`), the longest address RFC 5321 lets a mail server deliver.
 
-Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), which shows the first of its intros that applies to `redirect` in place of the page's description, and `SignUpPending` draws that intro's skeleton with `SignUpIntroPending`. The only intro is the licence feature's order summary of a tier picked on the landing page ([Licences](/docs/features/licences)); a site built without the licence feature keeps the description.
+Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), which shows the first of its intros that applies to `redirect` in place of the page's description, and `SignUpPending` draws that intro's skeleton with `SignUpIntroPending`. `SIGN_UP_INTROS`, beside `SignUpIntroPending` in `custom/auth/sign-up-intro-pending.tsx`, names each intro's `key`, its skeleton and the redirects it applies to, and `sign-up-intro.tsx` gives each key its intro. The only intro is the licence feature's order summary of a tier picked on the landing page ([Licences](/docs/features/licences)); a site built without the licence feature keeps the description.
 
 After a successful sign-in, `finishSignIn` from `useAuthRedirect` removes the previous user's data from the query cache, clears the router cache and navigates to `/auth/callback`, keeping `redirect`. Better Auth errors returned as `?error=` on `/auth/sign-in` render the matching `auth.errors` message.
 

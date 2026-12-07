@@ -36,7 +36,7 @@ Każdy build zamienia wpisy w indeks bloga dla każdego języka (zobacz [Fumadoc
 - `relatedBlogPosts`: inne wpisy, które mają z danym wpisem najwięcej wspólnych tagów, przy równej liczbie najpierw najnowsze, najwyżej tyle, ile pozwala `RELATED_POSTS`.
 - `blogHighlights`: wyróżnione wpisy w kolejności z `FEATURED_BLOG_POSTS`; najnowsze pozostałe wpisy, najwyżej `BLOG_HIGHLIGHTS.LATEST`; oraz spośród wpisów, które zostały, te, których `updated` jest późniejsze niż `date`, od ostatnio zaktualizowanego, najwyżej `BLOG_HIGHLIGHTS.UPDATED`. Żaden wpis nie trafia na dwie z tych list.
 - `blogNotes`: główny wpis strony głównej, czyli pierwszy wyróżniony, a gdy go brak, najnowszy, oraz najnowsze pozostałe.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` i `blogArchiveSequence`: strony archiwum po `BLOG_ARCHIVE.PAGE_SIZE` wpisów, od najnowszego, ich adresy i sąsiednie strony.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` i `blogArchiveSequence` (`src/lib/blog-archive.ts`): strony archiwum po `BLOG_ARCHIVE.PAGE_SIZE` wpisów, od najnowszego, ich adresy i sąsiednie strony.
 
 ## Trasy [#routes]
 

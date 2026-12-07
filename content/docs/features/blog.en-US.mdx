@@ -36,7 +36,7 @@ Every build turns the posts into a blog index per locale (see [Fumadocs](/docs/i
 - `relatedBlogPosts`: the other posts that share the most tags with a post, the newest first among equals, as many as `RELATED_POSTS` allows.
 - `blogHighlights`: the featured posts in the order of `FEATURED_BLOG_POSTS`; the newest other posts, as many as `BLOG_HIGHLIGHTS.LATEST`; and, from the posts left, those whose `updated` is later than their `date`, the most recently updated first, as many as `BLOG_HIGHLIGHTS.UPDATED`. No post appears in two of these lists.
 - `blogNotes`: the landing page's lead post, the first featured post or else the newest, and the newest others.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` and `blogArchiveSequence`: the archive's pages of `BLOG_ARCHIVE.PAGE_SIZE` posts, newest first, their addresses and their neighbours.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` and `blogArchiveSequence` (`src/lib/blog-archive.ts`): the archive's pages of `BLOG_ARCHIVE.PAGE_SIZE` posts, newest first, their addresses and their neighbours.
 
 ## Routes
 

@@ -2,16 +2,9 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { NavigationEntry } from "~/src/data/navigation.constants"
-
 import { TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
 
-import { ROUTES } from "~/src/routes"
-
-export const NEWSLETTER_TABS: readonly NavigationEntry[] = [
-  { label: "navigation.newsletter.tabs.subscribers", to: ROUTES.ADMIN.NEWSLETTER.INDEX },
-  { label: "navigation.newsletter.tabs.issues", to: ROUTES.ADMIN.NEWSLETTER.ISSUES },
-]
+import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
 
 export const NewsletterTabs = (): JSX.Element => {
   const t = useTranslations()

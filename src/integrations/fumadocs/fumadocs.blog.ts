@@ -2,10 +2,9 @@ import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.i
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
-import { BLOG_ARCHIVE, BLOG_HIGHLIGHTS, FEATURED_BLOG_POSTS } from "~/src/data/blog"
+import { BLOG_HIGHLIGHTS, FEATURED_BLOG_POSTS } from "~/src/data/blog"
 
 import { formatPostText } from "~/src/lib/post-text"
-import type { PageSequence } from "~/src/lib/seo"
 
 import { ROUTES } from "~/src/routes"
 
@@ -76,16 +75,3 @@ export const blogHighlights = (posts: BlogIndex) => {
 
   return { featured, latest, updated }
 }
-
-export const blogArchivePageCount = (posts: number): number => Math.max(BLOG_ARCHIVE.FIRST_PAGE, Math.ceil(posts / BLOG_ARCHIVE.PAGE_SIZE))
-
-export const blogArchivePath = (page: number): string =>
-  page > BLOG_ARCHIVE.FIRST_PAGE ? `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${String(page)}` : ROUTES.BLOG.INDEX
-
-export const blogArchivePage = <TPost>(posts: readonly TPost[], page: number): TPost[] =>
-  posts.slice((page - BLOG_ARCHIVE.FIRST_PAGE) * BLOG_ARCHIVE.PAGE_SIZE, page * BLOG_ARCHIVE.PAGE_SIZE)
-
-export const blogArchiveSequence = ({ page, pages }: { page: number; pages: number }): PageSequence => ({
-  ...(page < pages && { next: blogArchivePath(page + 1) }),
-  ...(page > BLOG_ARCHIVE.FIRST_PAGE && { previous: blogArchivePath(page - 1) }),
-})

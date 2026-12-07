@@ -24,7 +24,7 @@ import {
   SCAFFOLD_DIR,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
-import { TIER_FEATURES, TIER_PRICES, TIER_SUPPORT_VALUES } from "~/src/data/license"
+import { PRICING_TRUST_ITEMS, TIER_FEATURES, TIER_PRICES, TIER_SUPPORT_VALUES } from "~/src/data/license"
 import {
   ANGULARPROJECTS_FACTS,
   ANGULARPROJECTS_URL,
@@ -66,7 +66,6 @@ import { RallySection } from "~/src/presentation/components/custom/landing-page/
 import { RecordSection } from "~/src/presentation/components/custom/landing-page/sections/record-section"
 import { StackSection } from "~/src/presentation/components/custom/landing-page/sections/stack-section"
 import { StudioSection } from "~/src/presentation/components/custom/landing-page/sections/studio-section"
-import { PRICING_TRUST_ITEMS } from "~/src/presentation/components/custom/pricing"
 import { ProductFaqItems } from "~/src/presentation/components/custom/product-pages/product-faq-items"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"

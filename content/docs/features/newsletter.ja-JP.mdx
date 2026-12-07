@@ -5,7 +5,7 @@ metaTitle: "ニュースレター：購読者の管理と各号の配信"
 metaDescription: "管理画面の購読者一覧と CSV エクスポート、プレビュー付きで各言語の号を作成する方法、二重送信しないバッチで Resend から配信する仕組み。"
 ---
 
-訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`newsletter-tabs.tsx`）の「購読者」と「配信履歴」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#newsletter-subscribers)）。以下のサーバー関数は、管理者と編集者が持つ `newsletter` ステートメントを指定して `authorized(...)` を実行します。一覧と件数には `read`、新しい号の作成には `create`、その配信には `send` が必要です。顧客ワークスペースのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客ワークスペース](#in-the-workspace)）。
+訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`newsletter-pending.tsx`）の「購読者」と「配信履歴」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#newsletter-subscribers)）。以下のサーバー関数は、管理者と編集者が持つ `newsletter` ステートメントを指定して `authorized(...)` を実行します。一覧と件数には `read`、新しい号の作成には `create`、その配信には `send` が必要です。顧客ワークスペースのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客ワークスペース](#in-the-workspace)）。
 
 ## 購読者 [#subscribers]
 

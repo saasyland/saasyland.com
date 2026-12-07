@@ -36,7 +36,7 @@ Jeder Build macht aus den Beiträgen einen Blog-Index pro Locale (siehe [Fumadoc
 - `relatedBlogPosts`: die anderen Beiträge, die die meisten Tags mit einem Beitrag teilen, bei Gleichstand die neuesten zuerst, so viele, wie `RELATED_POSTS` erlaubt.
 - `blogHighlights`: die hervorgehobenen Beiträge in der Reihenfolge von `FEATURED_BLOG_POSTS`; die neuesten anderen Beiträge, so viele, wie `BLOG_HIGHLIGHTS.LATEST` erlaubt; und von den übrigen Beiträgen diejenigen, deren `updated` später als ihr `date` ist, die zuletzt aktualisierten zuerst, so viele, wie `BLOG_HIGHLIGHTS.UPDATED` erlaubt. Kein Beitrag erscheint in zwei dieser Listen.
 - `blogNotes`: der Hauptbeitrag der Landingpage, der erste hervorgehobene Beitrag oder sonst der neueste, und die neuesten anderen.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` und `blogArchiveSequence`: die Seiten des Archivs mit je `BLOG_ARCHIVE.PAGE_SIZE` Beiträgen, die neuesten zuerst, ihre Adressen und ihre Nachbarn.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` und `blogArchiveSequence` (`src/lib/blog-archive.ts`): die Seiten des Archivs mit je `BLOG_ARCHIVE.PAGE_SIZE` Beiträgen, die neuesten zuerst, ihre Adressen und ihre Nachbarn.
 
 ## Routen [#routes]
 

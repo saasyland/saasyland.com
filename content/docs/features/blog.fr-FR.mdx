@@ -36,7 +36,7 @@ Chaque build transforme les articles en un index du blog par langue (voir [Fumad
 - `relatedBlogPosts` : les autres articles qui partagent le plus d’étiquettes avec un article, les plus récents d’abord à égalité, dans la limite fixée par `RELATED_POSTS`.
 - `blogHighlights` : les articles mis en avant, dans l’ordre de `FEATURED_BLOG_POSTS` ; les autres articles les plus récents, dans la limite fixée par `BLOG_HIGHLIGHTS.LATEST` ; et, parmi les articles restants, ceux dont le `updated` est postérieur à leur `date`, les plus récemment mis à jour d’abord, dans la limite fixée par `BLOG_HIGHLIGHTS.UPDATED`. Aucun article n’apparaît dans deux de ces listes.
 - `blogNotes` : l’article principal de la page d’accueil, le premier article mis en avant ou, à défaut, le plus récent, et les autres articles les plus récents.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` et `blogArchiveSequence` : les pages des archives de `BLOG_ARCHIVE.PAGE_SIZE` articles, du plus récent au plus ancien, leurs adresses et leurs voisines.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` et `blogArchiveSequence` (`src/lib/blog-archive.ts`) : les pages des archives de `BLOG_ARCHIVE.PAGE_SIZE` articles, du plus récent au plus ancien, leurs adresses et leurs voisines.
 
 ## Routes
 

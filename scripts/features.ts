@@ -225,7 +225,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/admin/__test__/{course-cover,course-progress,course-transfer,courses-pending,curriculum-editor,lesson-dialog,lesson-video}.component.test.tsx",
       "src/presentation/components/custom/admin/__test__/courses.fixtures.ts",
       "src/integrations/better-auth/__test__/auth.access.courses.test.ts",
-      "src/presentation/components/custom/app/course-unlocks.tsx",
+      "src/presentation/components/custom/app/{course-unlocks,courses-pending}.tsx",
       "src/presentation/components/custom/app/__test__/course-unlocks.component.test.tsx",
       "src/presentation/components/custom/video-player.tsx",
       "messages/*/pages.landing.studio.masterclass.json",

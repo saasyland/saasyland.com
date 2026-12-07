@@ -450,7 +450,42 @@ Because every page loads every skeleton, a skeleton imports `Skeleton`, the shad
 | Entry script with its static imports | 557.8 KiB | 410.9 KiB |
 | Files                                | 176       | 172       |
 
-The customer overview's sections still pair each skeleton with its component in their list, so those components load with the skeletons.
+The skeletons still reached page code through the lists and constants they shared with their sections, and so did the `head` of some routes, which the entry script carries as well, so every page loaded 180 scripts before its load event. Each of these imports was cut by giving the list, the constant or the skeleton a file of its own:
+
+- `USER_PROFILE_SECTIONS` paired each card of a user's profile with its skeleton, so every page loaded the licence card's machines dialog with React Aria's overlays and menus, and the orders and withdrawals cards. The list is now in `user-profile-sections-pending.tsx` ([Users (admin)](/docs/features/users-admin)).
+- `app/license-pending.tsx` took `FEATURED_TIER` and `PRICING_TRUST_ITEMS` from `pricing.tsx`, which imports Motion through `highlight.tsx`, and the skeletons of the upgrade, of the courses a tier unlocks and of the sign-up order summary from the files of those sections, which import the checkout button. The constants are now in `src/data/license.ts`, `UpgradeOfferPending` and `SignUpOrderSummaryPending` in `app/license-pending.tsx`, `CourseUnlocksPending` in `app/courses-pending.tsx` and the sign-up intros in `sign-up-intro-pending.tsx`.
+- `USER_TABS` and `NEWSLETTER_TABS` were declared beside the components that render them with React Aria's `Tabs`, so the skeletons that count the tabs loaded the tabs as well. They are now in `admin-users-pending.tsx` and `newsletter-pending.tsx`.
+- The docs pages take their `head` from `fumadocs.docs.ts`, which imported the changelog's days from `virtual:changelog-days` at its top. `loadChangelogDay` now imports them when a day of the changelog loads, and `fumadocs.docs.test.ts` fails when `fumadocs.docs.ts` imports them earlier.
+- The blog archive's `head` took the sequence of its pages from `fumadocs.blog.ts`, which also formats posts; `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` and `blogArchiveSequence` are now in `src/lib/blog-archive.ts`.
+
+What stays in the entry script is needed there: Zod, which `router.tsx` configures and every `validateSearch` uses; the country and time zone catalogues, against which the orders' and users' search schemas check their filters; `@saasyland/stack`, which `src/data/license.ts` and the tier rows of the licence skeleton reach through `src/data/cli.ts` and `REPOSITORY_FACTS`; `auth.access.ts`, with which `beforeLoad` checks permissions; and `DASHBOARD_STATS`, whose `permission` the dashboard's skeleton reads and whose `prefetch` its loader runs, so the list holds every query of the statistics. `pending-imports.test.ts` now also fails when a skeleton reaches `motion/react`, `motion/react-m`, `sonner` or `@polar-sh/checkout/embed`, or a shadcn control built on `react-aria-components`, such as `button.tsx`, `popover.tsx` or `tabs.tsx`. The entry script with its static imports and every script each page loads, gzipped, from the `bun run build:test` output:
+
+| Measure                              | Before    | After     |
+| ------------------------------------ | --------- | --------- |
+| Entry script with its static imports | 397.3 KiB | 303.6 KiB |
+| Files                                | 180       | 130       |
+| `/`                                  | 529.8 KiB | 511.7 KiB |
+| `/terms`                             | 444.6 KiB | 401.1 KiB |
+| `/docs/<page>`                       | 654.0 KiB | 628.2 KiB |
+| `/blog`                              | 492.9 KiB | 467.5 KiB |
+| `/courses`                           | 488.8 KiB | 462.7 KiB |
+| `/app`                               | 497.0 KiB | 481.5 KiB |
+| `/admin`                             | 627.3 KiB | 591.4 KiB |
+
+With Lighthouse 13's mobile preset, on the same builds behind an HTTP/2 proxy with compression, `/terms`, `/de-DE` and `/courses` scored 100 before and after on this machine. With the CPU slowed down 16 times instead of 4, closer to the hosts of PageSpeed Insights, the medians of five interleaved runs, eleven for `/de-DE`, are:
+
+| Measure                         | Before | After  |
+| ------------------------------- | ------ | ------ |
+| `/terms`, score                 | 90     | 91     |
+| `/terms`, Total Blocking Time   | 402 ms | 369 ms |
+| `/de-DE`, score                 | 82     | 79     |
+| `/de-DE`, Total Blocking Time   | 705 ms | 885 ms |
+| `/courses`, score               | 83     | 92     |
+| `/courses`, Total Blocking Time | 662 ms | 350 ms |
+
+`/de-DE` still needs most of what left the entry script, about 70 KiB gzipped of React Aria, Motion and the pricing, and now loads it through its own chunks, one request after the entry script instead of with it, so at that slowdown its Total Blocking Time rose while the pages that do not need that code got faster.
+
+PageSpeed Insights does not show that cost. On 7 December 2026, in three rounds that each loaded the preview deployment of this change and saasyland.com side by side, `/de-DE` on mobile scored 100 in every round on the preview, with a Total Blocking Time of 10 to 50 ms, and 100, 100 and 97 on saasyland.com, with up to 190 ms. Its hosts differ in speed from run to run: in the two runs closest in speed, with a `benchmarkIndex` of 744 on the preview and 650 on saasyland.com, the page blocked for 50 and 190 ms. `/terms` scored 100 in all six runs on the preview, on mobile and on desktop.
 
 ## A section with controls loads with its page
 

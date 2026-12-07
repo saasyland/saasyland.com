@@ -3,15 +3,22 @@ import type { JSX } from "react"
 import { usePagePending } from "~/src/hooks/use-page-pending"
 
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/data/data-grid"
+import type { NavigationEntry } from "~/src/data/navigation.constants"
 import { NEWSLETTER_ISSUE_COLUMN_SIZES, NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/data/newsletter-admin"
 
 import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { AdminPageHeaderPending } from "~/src/presentation/components/custom/admin/admin-page-header"
-import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+
+import { ROUTES } from "~/src/routes"
+
+export const NEWSLETTER_TABS: readonly NavigationEntry[] = [
+  { label: "navigation.newsletter.tabs.subscribers", to: ROUTES.ADMIN.NEWSLETTER.INDEX },
+  { label: "navigation.newsletter.tabs.issues", to: ROUTES.ADMIN.NEWSLETTER.ISSUES },
+]
 
 const TextPending = (): JSX.Element => <Skeleton className="h-lh w-24 scale-y-70 text-sm" />
 

@@ -127,6 +127,8 @@ export const ROUTES = {
   REFUNDS: "/refunds",
   SITEMAPS: {
     COURSES: "/sitemap-courses.xml",
+    INDEX: "/sitemap.xml",
+    PAGES: "/sitemap-pages.xml",
   },
   TANSTACK_START: "/tanstack-start",
   TERMS: "/terms",

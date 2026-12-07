@@ -9,7 +9,7 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_PATH_PREFIX, coverContentType } from "~/src/modules/course/course.cover"
 import { course } from "~/src/modules/course/course.schema"
-import { coursePath, isOpenToVisitors } from "~/src/modules/course/course.utils"
+import { coursePath, isOpenToVisitors, lessonPath } from "~/src/modules/course/course.utils"
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { isBeingRecorded, playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -17,7 +17,14 @@ import { video } from "~/src/modules/video/video.schema"
 
 import { serveStoredImage } from "~/src/lib/media-delivery"
 import { emptyResponse, isReadRequest, methodNotAllowed } from "~/src/lib/media-response"
-import { SITEMAP_CONTENT_TYPE, type SitemapPage, buildSitemap, localizedSitemapPages } from "~/src/lib/sitemap"
+import {
+  SITEMAP_CACHE_CONTROL,
+  SITEMAP_CONTENT_TYPE,
+  type SitemapPage,
+  buildSitemap,
+  localizedSitemapPages,
+  newestModified,
+} from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -30,8 +37,6 @@ const COVER_PATH = new URLPattern({
 
 export const serveCover = (request: Request): Promise<Response> =>
   serveStoredImage(request, { cacheName: EDGE_CACHE_NAME, contentType: coverContentType, pattern: COVER_PATH })
-
-const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
 
 const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
 
@@ -86,7 +91,11 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
       lessons: courseLessons
         .filter((part) => isOpenToVisitors({ access: part.access, recording: isBeingRecorded(part) }))
         .flatMap((part) =>
-          localizedSitemapPages({ baseUrl: APP_URL, modified: lessonModified(part), pathname: `${pathname}/${part.slug}` }),
+          localizedSitemapPages({
+            baseUrl: APP_URL,
+            modified: lessonModified(part),
+            pathname: lessonPath({ course: entry.slug, lesson: part.slug }),
+          }),
         ),
       modified,
       pages: localizedSitemapPages({ baseUrl: APP_URL, modified, pathname }),
@@ -103,6 +112,8 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
     ...pages.flatMap((page) => page.lessons),
   ]
 }
+
+export const coursePagesModified = async (): Promise<string | undefined> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async (request: Request): Promise<Response> => {
   if (!isReadRequest(request)) {

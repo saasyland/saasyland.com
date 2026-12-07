@@ -36,7 +36,14 @@ const AuthorPage = (): JSX.Element => {
   const { image, name } = BLOG_AUTHORS[author]
   const role = t(`authors.${author}.role`)
   const bio = t(`authors.${author}.bio`)
-  const structuredDataHtml = buildAuthorStructuredDataHtml({ author, authorRole: role, baseUrl: APP_URL, description: bio, locale })
+  const structuredDataHtml = buildAuthorStructuredDataHtml({
+    author,
+    authorRole: role,
+    baseUrl: APP_URL,
+    blogTitle: t("metadata.title"),
+    description: bio,
+    locale,
+  })
 
   return (
     <section className="relative">

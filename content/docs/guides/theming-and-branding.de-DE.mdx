@@ -11,7 +11,7 @@ metaDescription: "Produktname, Domain, Farb-Tokens, Typografie-Skala und Schrift
 Beim Rebranding außerdem aktualisieren:
 
 - `Wordmark` in `src/presentation/components/custom/wordmark.tsx`: das Inline-SVG-Logo neben `APP_NAME`.
-- `public/favicon.ico` und die Bilder in `public/images`.
+- Die Bilder in `public/images`. Favicon, Touch-Icon und die Icons des Manifests musst du nicht bearbeiten: Der Build zeichnet sie aus `APP_LOGO_PATH` (siehe [Icons und Web-App-Manifest](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` in `src/presentation/branding/index.ts`, den Kurznamen, der den Auth-Cookies und dem temporären Ordner des Test-Seeds vorangestellt wird, und die erlaubten Hosts pro Umgebung in `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` und `APP_INSTAGRAM_URL` in `src/presentation/branding/index.ts`: das eigene Repository und die eigenen Profile, die der Footer verlinkt und die strukturierten Daten der Startseite aufführen.
 
@@ -23,7 +23,7 @@ Nach Änderungen am Branding neu bauen; Umgebungsdateien ändern die kanonische 
 
 ## Farb-Tokens
 
-`src/presentation/styles/globals.css` ist der einzige Tailwind-Einstiegspunkt. Die Datei definiert die shadcn-Tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` und weitere) in `:root` für den Light Mode und in `.dark` für den Dark Mode und bildet sie in `@theme inline` auf Tailwind-Farben ab. Die Werte dort ändern; Komponenten verwenden die semantischen Klassen (`bg-background`, `text-muted-foreground`, `border-border`). Statusakzente wie Amber und Rose sind die Ausnahme.
+`src/presentation/styles/globals.css` ist der einzige Tailwind-Einstiegspunkt. Die Datei definiert die shadcn-Tokens (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` und weitere) in `:root` für den Light Mode und in `.dark` für den Dark Mode und bildet sie in `@theme inline` auf Tailwind-Farben ab. Die Werte dort ändern, ebenso Hinter- und Vordergrund beider Themes in `THEME.COLORS` (`src/presentation/theme/index.ts`), die die Icons und die `theme-color`-Tags verwenden und die `theme.test.ts` mit `globals.css` vergleicht; Komponenten verwenden die semantischen Klassen (`bg-background`, `text-muted-foreground`, `border-border`). Statusakzente wie Amber und Rose sind die Ausnahme.
 
 `docs.css` und `typeset.css` im selben Ordner sind reines CSS, das nur von den Layouts für Docs und Blog geladen wird.
 

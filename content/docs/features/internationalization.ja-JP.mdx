@@ -10,7 +10,7 @@ metaTitle: "国際化とロケール：URL とメッセージ"
 
 ## URL
 
-既定言語にはプレフィックスがなく、それ以外の言語はパスのプレフィックスになります。たとえば `/docs` と `/pl-PL/docs` です。ドキュメントへのリクエストでは、Worker（`i18n.middleware.ts` の `resolveLocale`）が正規でないパスを 308 でリダイレクトします。`/en-US/docs` は `/docs` に、`/pl/docs` は `/pl-PL/docs` になります。`/api` と `/_serverFn` のパスにはプレフィックスが付きません。
+既定言語にはプレフィックスがなく、それ以外の言語はパスのプレフィックスになります。たとえば `/docs` と `/pl-PL/docs` です。すべての `GET` と `HEAD` のリクエストで、Worker（`i18n.middleware.ts` の `resolveLocale`）が正規でないパスをクエリ文字列を保ったまま 308 でリダイレクトします。`/en-US/docs` は `/docs` に、`/pl/docs` は `/pl-PL/docs` に、`/docs/` は `/docs` になります。`/api` と `/_serverFn` のパスにはプレフィックスが付きません。
 
 `src/router.tsx` のルーター `rewrite` は、受信した URL からプレフィックスを取り除き、送出する URL に付け加えます。そのためルートとリンクはプレフィックスなしのパスを使います（例: `<Link to={ROUTES.AUTH.SIGN_IN}>`）。Better Auth の `callbackURL` や `errorCallbackURL` など、現在の言語の生の URL は `router.buildLocation(...).publicHref` から作ります。`localizePathname({ locale, pathname })` は、言語切り替えのリンクやメール内のリンクなど、指定した言語の URL を組み立てます。`AriaProvider` は React Aria コンポーネントの `href` をローカライズします。
 

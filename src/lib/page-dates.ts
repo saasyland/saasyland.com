@@ -248,6 +248,19 @@ const sourceDate = ({ dates, page, sources }: { dates: ReadonlyMap<string, strin
   return rest.reduce((latest, date) => (date > latest ? date : latest), first)
 }
 
+export interface PageLocation {
+  readonly label: string
+  readonly locale: SupportedLocale
+  readonly pathname: string
+}
+
+export const pageDates = ({ cwd, pages }: { cwd: string; pages: readonly PageLocation[] }): ((page: PageLocation) => string) => {
+  const sourcesOfPage = ({ locale, pathname }: PageLocation): string[] => sourcesOf({ cwd, locale, pathname })
+  const dates = readCommitDates(cwd, [...new Set(pages.flatMap((page) => sourcesOfPage(page)))])
+
+  return (page) => sourceDate({ dates, page: page.label, sources: sourcesOfPage(page) })
+}
+
 export const datePages = <TPage extends Pick<PageHead, "canonical" | "lang" | "modified">>({
   cwd,
   pages,
@@ -255,17 +268,12 @@ export const datePages = <TPage extends Pick<PageHead, "canonical" | "lang" | "m
   cwd: string
   pages: readonly TPage[]
 }): DatedPage<TPage>[] => {
-  const sourcesOfPage = ({ canonical, lang }: TPage): string[] =>
-    sourcesOf({ cwd, locale: lang, pathname: deLocalizePathname(new URL(canonical).pathname) })
-  const dates = readCommitDates(cwd, [...new Set(pages.flatMap((page) => sourcesOfPage(page)))])
-
-  return pages.map((page) => {
-    const { canonical, modified } = page
-
-    if (modified !== undefined) {
-      return { ...page, modified }
-    }
-
-    return { ...page, modified: sourceDate({ dates, page: canonical, sources: sourcesOfPage(page) }) }
+  const locationOf = ({ canonical, lang }: TPage): PageLocation => ({
+    label: canonical,
+    locale: lang,
+    pathname: deLocalizePathname(new URL(canonical).pathname),
   })
+  const dateOf = pageDates({ cwd, pages: pages.map((page) => locationOf(page)) })
+
+  return pages.map((page) => ({ ...page, modified: page.modified ?? dateOf(locationOf(page)) }))
 }

@@ -25,10 +25,11 @@ import { SECURITY_TXT_CONTENT } from "../../src/lib/security-txt"
 import {
   NOFOLLOW,
   ORGANIZATION_LOGO,
+  SITE_ICONS,
   SITE_STRUCTURED_DATA_HTML,
-  PAGES_SITEMAP_PATH,
-  SITEMAP_PATH,
   SOCIAL_IMAGE,
+  WEB_MANIFEST,
+  iconSizes,
   isNoindexRoute,
   toOpenGraphLocale,
 } from "../../src/lib/seo"
@@ -79,14 +80,14 @@ const readCopy = (locale: SupportedLocale, namespace: string): unknown =>
 
 type Requester = { get: (path: string) => Promise<{ status: () => number; text: () => Promise<string> }> }
 
-const readSitemap = async (request: Requester, path: string = PAGES_SITEMAP_PATH) => {
+const readSitemap = async (request: Requester, path: string = ROUTES.SITEMAPS.PAGES) => {
   const response = await request.get(path)
   expect(response.status()).toBe(HTTP_STATUS.OK)
   return Array.from((await response.text()).matchAll(LOCATION), (match) => match.groups?.["url"] ?? "")
 }
 
 const readSitemaps = async (request: Requester) => {
-  const sitemaps = await readSitemap(request, SITEMAP_PATH)
+  const sitemaps = await readSitemap(request, ROUTES.SITEMAPS.INDEX)
   const lists = await Promise.all(sitemaps.map((url) => readSitemap(request, new URL(url).pathname)))
   return lists.flat()
 }
@@ -94,10 +95,10 @@ const readSitemaps = async (request: Requester) => {
 test("the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML", async ({
   request,
 }) => {
-  const sitemaps = await readSitemap(request, SITEMAP_PATH)
+  const sitemaps = await readSitemap(request, ROUTES.SITEMAPS.INDEX)
 
-  expect(sitemaps[0]).toBe(`${APP_URL}${PAGES_SITEMAP_PATH}`)
-  for (const path of [SITEMAP_PATH, ...sitemaps.map((url) => new URL(url).pathname)]) {
+  expect(sitemaps[0]).toBe(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)
+  for (const path of [ROUTES.SITEMAPS.INDEX, ...sitemaps.map((url) => new URL(url).pathname)]) {
     const response = await request.get(path)
 
     expect(response.status()).toBe(HTTP_STATUS.OK)
@@ -130,16 +131,19 @@ const builtCommitDay = (): string => {
   return new Date(Number(seconds) * MILLISECONDS_PER_SECOND).toISOString().slice(0, "YYYY-MM-DD".length)
 }
 
-test("every page of the sitemap carries the day its content last changed, and the index dates the pages' sitemap by the newest of them", async ({
+test("every page of the sitemap carries the day its content last changed, and the index dates each sitemap by the newest of its pages", async ({
   request,
 }) => {
-  const pages = await readDates(request, PAGES_SITEMAP_PATH)
+  const pages = await readDates(request, ROUTES.SITEMAPS.PAGES)
   const days = [...pages.values()].map((day) => day ?? "")
+  const courseDays = [...(await readDates(request, ROUTES.SITEMAPS.COURSES)).values()].map((day) => day ?? "")
+  const index = await readDates(request, ROUTES.SITEMAPS.INDEX)
   const lastCommit = builtCommitDay()
 
   expect(pages.size).toBeGreaterThan(0)
   expect(days.filter((day) => !W3C_DATE.test(day) || day > lastCommit)).toStrictEqual([])
-  expect((await readDates(request, SITEMAP_PATH)).get(`${APP_URL}${PAGES_SITEMAP_PATH}`)).toBe(days.toSorted().at(-1))
+  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)).toBe(days.toSorted().at(-1))
+  expect(index.get(`${APP_URL}${ROUTES.SITEMAPS.COURSES}`)).toBe(courseDays.toSorted().at(-1))
 })
 
 const URL_ENTRY = /<url>(?<entry>[\s\S]*?)<\/url>/gu
@@ -162,7 +166,7 @@ const clusters = (xml: string): Map<string, string[]> =>
 test("every page of the sitemap names itself, an x-default and the same alternates as each alternate it names, without a trailing slash", async ({
   request,
 }) => {
-  const listed = clusters(await (await request.get(PAGES_SITEMAP_PATH)).text())
+  const listed = clusters(await (await request.get(ROUTES.SITEMAPS.PAGES)).text())
   const problems = Array.from(listed, ([url, alternates]) => {
     const hrefs = alternates.map((alternate) => alternate.split(" ")[1] ?? "")
     const strays = hrefs.filter((href) => JSON.stringify(listed.get(href)) !== JSON.stringify(alternates))
@@ -277,6 +281,33 @@ for (const { from, hash = "", to } of MOVED_PAGES) {
   }
 }
 
+const REDIRECT_LOCALE = "de-DE"
+
+const canonicalRedirects = (pathname: string): (readonly [string, string])[] => {
+  const localized = localizePathname({ locale: REDIRECT_LOCALE, pathname })
+  const redirects: (readonly [string, string])[] = [
+    [`${localized}/`, localized],
+    [`/${I18N.DEFAULT_LOCALE}${pathname === ROUTES.HOME ? "" : pathname}`, pathname],
+  ]
+
+  return pathname === ROUTES.HOME ? redirects : [...redirects, [`${pathname}/`, pathname]]
+}
+
+const CANONICAL_REDIRECTS = [ROUTES.HOME, ROUTES.FEATURES].flatMap((pathname) => canonicalRedirects(pathname))
+
+for (const [path, canonical] of CANONICAL_REDIRECTS) {
+  test(`${path} answers 308 with ${canonical}, for a browser and for any other client`, async ({ baseURL, request }) => {
+    for (const accept of ["text/html", "*/*"]) {
+      const response = await request.get(path, { headers: { accept }, maxRedirects: 0 })
+
+      expect([response.status(), new URL(response.headers()["location"] ?? "", baseURL).pathname], accept).toStrictEqual([
+        HTTP_STATUS.PERMANENT_REDIRECT,
+        canonical,
+      ])
+    }
+  })
+}
+
 test("serves security.txt as UTF-8 plain text at its well-known path, without a redirect", async ({ request }) => {
   const response = await request.get(ROUTES.WELL_KNOWN.SECURITY_TXT, { maxRedirects: 0 })
 
@@ -300,6 +331,33 @@ test("serves the organisation's logo at the size its structured data declares", 
   expect(response.status()).toBe(HTTP_STATUS.OK)
   expect(response.headers()["content-type"]).toBe(SOCIAL_IMAGE.TYPE)
   expect([png.readUInt32BE(PNG_WIDTH_OFFSET), png.readUInt32BE(PNG_HEIGHT_OFFSET)]).toStrictEqual([ORGANIZATION_LOGO.SIZE, ORGANIZATION_LOGO.SIZE])
+})
+
+const manifestSchema = zod.object({ icons: zod.array(zod.object({ sizes: zod.string(), src: zod.string(), type: zod.string() })).nonempty() })
+
+test("serves the icons every page links and a manifest whose icons the site serves at the sizes it declares", async ({ request }) => {
+  const icons = [
+    { path: SITE_ICONS.FAVICON.PATH, type: SITE_ICONS.FAVICON.TYPE },
+    { path: SITE_ICONS.SVG.PATH, type: SITE_ICONS.SVG.TYPE },
+    { path: SITE_ICONS.APPLE_TOUCH.PATH, type: SOCIAL_IMAGE.TYPE },
+  ]
+
+  for (const { path, type } of icons) {
+    const response = await request.get(path, { maxRedirects: 0 })
+
+    expect([response.status(), response.headers()["content-type"]], path).toStrictEqual([HTTP_STATUS.OK, type])
+  }
+
+  const manifest = await request.get(WEB_MANIFEST.PATH, { maxRedirects: 0 })
+
+  expect([manifest.status(), manifest.headers()["content-type"]]).toStrictEqual([HTTP_STATUS.OK, WEB_MANIFEST.TYPE])
+  for (const { sizes, src, type } of manifestSchema.parse(await manifest.json()).icons) {
+    const response = await request.get(src)
+    const png = await response.body()
+    const width = png.readUInt32BE(PNG_WIDTH_OFFSET)
+
+    expect([response.headers()["content-type"], iconSizes(width), png.readUInt32BE(PNG_HEIGHT_OFFSET)], src).toStrictEqual([type, sizes, width])
+  }
 })
 
 for (const path of SHARED_PAGES) {

@@ -13,7 +13,7 @@ import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { IDS, LESSON_IDS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { COURSE_STATUS } from "~/src/modules/course/course.constants"
 import { coverVariantKey } from "~/src/modules/course/course.cover"
-import { serveCourseSitemap, serveCover } from "~/src/modules/course/course.delivery"
+import { coursePagesModified, serveCourseSitemap, serveCover } from "~/src/modules/course/course.delivery"
 import { course } from "~/src/modules/course/course.schema"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { video } from "~/src/modules/video/video.schema"
@@ -179,10 +179,20 @@ describe("serveCourseSitemap", () => {
     )
   })
 
-  it("lists nothing while no course is published", async () => {
+  it("lists nothing while no course is published, and then has no date for the sitemap index", async () => {
     await db.update(course).set({ status: COURSE_STATUS.DRAFT })
 
     expect(await readSitemap()).toStrictEqual({})
+    expect(await coursePagesModified()).toBeUndefined()
+  })
+
+  it("dates the course sitemap for the sitemap index by the newest change to any page it lists", async () => {
+    await db
+      .update(video)
+      .set({ updatedAt: new Date("2026-03-01T12:00:00.000Z") })
+      .where(eq(video.id, IDS.VIDEO))
+
+    expect(await coursePagesModified()).toBe("2026-03-01T12:00:00.000Z")
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {

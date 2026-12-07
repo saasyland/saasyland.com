@@ -3,6 +3,8 @@ import { deLocalizePathname, localeLinks, localizePathname } from "~/src/integra
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
+import { THEME } from "~/src/presentation/theme"
+
 import { toScriptJson } from "~/src/lib/script-json"
 
 import { APP_GITHUB_OWNER_URL, APP_INSTAGRAM_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -35,6 +37,36 @@ export const ORGANIZATION_LOGO = {
   SIZE: 512,
 } as const
 
+const FAVICON_SIZE = { DESKTOP: 32, SEARCH_RESULT: 48, TAB: 16 } as const
+
+export const SITE_ICONS = {
+  APPLE_TOUCH: { PATH: `/apple-touch-icon.${SOCIAL_IMAGE_FORMAT}`, SIZE: 180 },
+  FAVICON: {
+    PATH: "/favicon.ico",
+    SIZES: [FAVICON_SIZE.TAB, FAVICON_SIZE.DESKTOP, FAVICON_SIZE.SEARCH_RESULT],
+    TYPE: "image/vnd.microsoft.icon",
+  },
+  MANIFEST: [{ PATH: `/images/icon-192.${SOCIAL_IMAGE_FORMAT}`, SIZE: 192 }, ORGANIZATION_LOGO],
+  SVG: { PATH: "/icon.svg", TYPE: "image/svg+xml" },
+} as const
+
+export const WEB_MANIFEST = { PATH: "/manifest.webmanifest", TYPE: "application/manifest+json" } as const
+
+export const iconSizes = (size: number): string => `${String(size)}x${String(size)}`
+
+export const SITE_ICON_LINKS = [
+  { href: SITE_ICONS.FAVICON.PATH, rel: "icon", sizes: iconSizes(Math.max(...SITE_ICONS.FAVICON.SIZES)) },
+  { href: SITE_ICONS.SVG.PATH, rel: "icon", type: SITE_ICONS.SVG.TYPE },
+  { href: SITE_ICONS.APPLE_TOUCH.PATH, rel: "apple-touch-icon" },
+  { href: WEB_MANIFEST.PATH, rel: "manifest" },
+]
+
+export const THEME_COLOR_META = Object.entries(THEME.COLORS).map(([scheme, { background }]) => ({
+  content: background,
+  media: `(prefers-color-scheme: ${scheme})`,
+  name: "theme-color",
+}))
+
 const NOINDEX_ROUTES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX, ROUTES.AUTH.BASE, ROUTES.NEWSLETTER.BASE]
 
 const HIDDEN_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
@@ -56,10 +88,6 @@ export const documentRobots = ({ mode, pathnames }: { readonly mode: string; rea
 }
 
 export const followAttributes = (href: string): { readonly rel?: typeof NOFOLLOW } => (isNoindexRoute(href) ? { rel: NOFOLLOW } : {})
-
-export const SITEMAP_PATH = "/sitemap.xml"
-
-export const PAGES_SITEMAP_PATH = "/sitemap-pages.xml"
 
 const TITLE_SEPARATORS: Record<SupportedLocale, string> = {
   "de-DE": " – ",
@@ -377,10 +405,14 @@ export const ORGANIZATION: StructuredDataNode = {
   url: APP_URL,
 }
 
+export const ORGANIZATION_REFERENCE: StructuredDataNode = { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL }
+
 export interface BreadcrumbItem {
   readonly name: string
   readonly pathname: string
 }
+
+export const HOME_BREADCRUMB: BreadcrumbItem = { name: APP_NAME, pathname: ROUTES.HOME }
 
 export const breadcrumbList = ({
   baseUrl,
@@ -416,13 +448,23 @@ const WEBSITE: StructuredDataNode = {
 
 export const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [ORGANIZATION, WEBSITE] })
 
+export const WEB_PAGE_TYPE = {
+  COLLECTION: "CollectionPage",
+  WEB_PAGE: "WebPage",
+} as const
+
+export type WebPageType = (typeof WEB_PAGE_TYPE)[keyof typeof WEB_PAGE_TYPE]
+
 interface WebPageStructuredDataInput {
   readonly about?: readonly StructuredDataNode[]
   readonly breadcrumb: string
   readonly description: string
   readonly locale: SupportedLocale
+  readonly mainEntity?: StructuredDataNode | undefined
+  readonly parents?: readonly BreadcrumbItem[]
   readonly pathname: string
   readonly title: string
+  readonly type?: WebPageType
 }
 
 export const buildWebPageStructuredData = ({
@@ -430,8 +472,11 @@ export const buildWebPageStructuredData = ({
   breadcrumb,
   description,
   locale,
+  mainEntity,
+  parents = [],
   pathname,
   title,
+  type = WEB_PAGE_TYPE.WEB_PAGE,
 }: WebPageStructuredDataInput): StructuredDataNode => {
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
 
@@ -440,21 +485,15 @@ export const buildWebPageStructuredData = ({
     "@graph": [
       {
         "@id": url,
-        "@type": "WebPage",
+        "@type": type,
         description,
         inLanguage: locale,
         isPartOf: { "@id": WEBSITE_ID },
+        ...(mainEntity === undefined ? {} : { mainEntity }),
         name: title,
         url,
       },
-      breadcrumbList({
-        baseUrl: APP_URL,
-        items: [
-          { name: APP_NAME, pathname: ROUTES.HOME },
-          { name: breadcrumb, pathname },
-        ],
-        locale,
-      }),
+      breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...parents, { name: breadcrumb, pathname }], locale }),
       ...about,
     ],
   }

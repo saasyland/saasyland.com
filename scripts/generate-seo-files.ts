@@ -15,15 +15,15 @@ import { readPageHead } from "~/src/lib/page-head"
 import { NON_PRODUCTION_ROBOTS_TXT } from "~/src/lib/robots"
 import { SECURITY_TXT_CONTENT } from "~/src/lib/security-txt"
 import {
-  ORGANIZATION_LOGO,
-  PAGES_SITEMAP_PATH,
-  SITEMAP_PATH,
+  SITE_ICONS,
   SOCIAL_IMAGE,
+  WEB_MANIFEST,
   sharedSnippetProblems,
   snippetLengthProblems,
   untranslatedSnippetProblems,
 } from "~/src/lib/seo"
-import { buildSitemap, buildSitemapIndex, listedPages, newestModified } from "~/src/lib/sitemap"
+import { SVG_ICON, WEB_MANIFEST_CONTENT } from "~/src/lib/site-icons"
+import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
 import { scriptArguments } from "./run-command.ts"
@@ -73,15 +73,8 @@ if (environment !== ENVIRONMENT.PRODUCTION) {
   await writeFile(join(CLIENT_DIR, ROBOTS_TXT), NON_PRODUCTION_ROBOTS_TXT)
 }
 
-const dated = datePages({ cwd: process.cwd(), pages: listed })
-const sitemaps = [
-  { location: `${APP_URL}${PAGES_SITEMAP_PATH}`, modified: newestModified(dated) },
-  { location: `${APP_URL}${ROUTES.SITEMAPS.COURSES}` },
-]
-
 const xmlFiles = [
-  { path: SITEMAP_PATH, xml: buildSitemapIndex(sitemaps) },
-  { path: PAGES_SITEMAP_PATH, xml: buildSitemap(dated) },
+  { path: ROUTES.SITEMAPS.PAGES, xml: buildSitemap(datePages({ cwd: process.cwd(), pages: listed })) },
   ...buildBlogFeeds(listed),
 ]
 
@@ -103,10 +96,14 @@ const imagePath = (url: string): string => {
 }
 
 const render = await createSocialCardRenderer()
-const cards = new Map<string, () => Promise<Buffer>>([
-  [SOCIAL_IMAGE.SITE_PATH, render.site],
-  [ORGANIZATION_LOGO.PATH, render.logo],
+const icons = new Map<string, () => Promise<Buffer | string>>([
+  [SITE_ICONS.FAVICON.PATH, render.favicon],
+  [SITE_ICONS.SVG.PATH, () => Promise.resolve(SVG_ICON)],
+  [SITE_ICONS.APPLE_TOUCH.PATH, () => render.logo(SITE_ICONS.APPLE_TOUCH.SIZE)],
+  ...SITE_ICONS.MANIFEST.map(({ PATH, SIZE }): [string, () => Promise<Buffer>] => [PATH, () => render.logo(SIZE)]),
+  [WEB_MANIFEST.PATH, () => Promise.resolve(WEB_MANIFEST_CONTENT)],
 ])
+const cards = new Map<string, () => Promise<Buffer>>([[SOCIAL_IMAGE.SITE_PATH, render.site]])
 
 for (const page of pages) {
   const path = imagePath(page.image)
@@ -121,7 +118,7 @@ for (const page of pages) {
 }
 
 await Promise.all(
-  Array.from(cards, async ([path, draw]) => {
+  [...icons, ...cards].map(async ([path, draw]) => {
     const target = join(CLIENT_DIR, path)
 
     await mkdir(dirname(target), { recursive: true })
@@ -132,5 +129,5 @@ await Promise.all(
 const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 
 console.log(
-  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT].join(", ")} and the ${environment} robots.txt with ${listed.length} of ${pages.length} prerendered pages listed, the organisation logo and ${cards.size - 1} social images in ${seconds} s.`,
+  `Wrote ${[...xmlFiles.map(({ path }) => path), ROUTES.WELL_KNOWN.SECURITY_TXT].join(", ")} and the ${environment} robots.txt with ${listed.length} of ${pages.length} prerendered pages listed, ${icons.size} icon files with the web app manifest and ${cards.size} social images in ${seconds} s.`,
 )

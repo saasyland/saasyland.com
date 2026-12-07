@@ -6,7 +6,7 @@ metaDescription: "Eine TanStack-Start-App internationalisieren: Locale-URLs per 
 excerpt: "TanStack Start bringt keine eigene i18n-Schicht mit, also setzt jede App sie aus den Bausteinen des Routers und einer Nachrichtenbibliothek zusammen. Dieser Leitfaden zeigt ein produktionsreifes Setup, das neun Sprachen ausliefert: das URL-Schema und warum die Standard-Locale kein Präfix hat, Router-Rewrites statt eines Locale-Parameters in jeder Route, Nachrichten, die pro Route geladen und mit dem HTML geschickt werden, Datumsangaben und Zeitzonen ohne Hydration-Mismatches, hreflang und die Sitemap sowie die CI-Prüfungen, die scheitern, wenn eine Übersetzung fehlt."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-07
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Ein cyanfarbenes Quadrat links ist durch drei Linien mit einem Block aus neun weißen Quadraten rechts verbunden, drei Reihen zu je drei."
 tags:
@@ -147,14 +147,14 @@ Der Server liest die URL des Requests, der Browser liest `location`, und beide f
 
 ## Die Locale auf dem Server bestimmen, vor dem Rendern
 
-Kanonische Weiterleitungen müssen passieren, bevor die Seite gerendert wird, also gehören sie in den Einstiegspunkt des Servers und nicht in eine Route. Auf saasyland.com ruft der Cloudflare Worker für jeden Dokument-Request `resolveLocale` auf:
+Kanonische Weiterleitungen müssen passieren, bevor die Seite gerendert wird, also gehören sie in den Einstiegspunkt des Servers und nicht in eine Route. Auf saasyland.com ruft der Cloudflare Worker für jeden `GET`- und `HEAD`-Request `resolveLocale` auf:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
 export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -164,6 +164,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
@@ -177,7 +181,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
 }
 ```
 
-Drei Details sind Absicht. Die Funktion läuft nur für `GET`- und `HEAD`-Requests nach Dokumenten und nie für `/api` oder die Pfade von Serverfunktionen, die keine Locale tragen. Sie leitet permanent weiter, damit Suchmaschinen die Varianten zusammenführen. Und das Cookie folgt der URL, nicht umgekehrt: Der Worker hält die Locale der Seite fest, auf der du bist, aber kein Code wählt eine Locale anhand des Cookies, sodass ein geteilter Link immer in der Sprache des Links öffnet.
+Drei Details sind Absicht. Die Funktion läuft nur für `GET`- und `HEAD`-Requests und nie für `/api` oder die Pfade von Serverfunktionen, die keine Locale tragen. Sie leitet permanent weiter, ganz gleich, was der Request anfordert, damit Suchmaschinen die Varianten zusammenführen. Und nur ein Dokument-Request setzt das Cookie, das der URL folgt, nicht umgekehrt: Der Worker hält die Locale der Seite fest, auf der du bist, aber kein Code wählt eine Locale anhand des Cookies, sodass ein geteilter Link immer in der Sprache des Links öffnet.
 
 **Setz `lang` auf das Dokument.** Die Root-Route rendert `<html lang={locale} dir={getLocaleDirection(locale)}>`, sodass Screenreader die Seite in der richtigen Sprache vorlesen, Browser die richtige Übersetzung anbieten und die Seite für eine Locale mit Schreibrichtung von rechts nach links bereit ist. Es ist eine einzige Zeile, und es ist die, die am häufigsten vergessen wird.
 

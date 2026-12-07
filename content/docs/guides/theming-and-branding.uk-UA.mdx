@@ -12,7 +12,7 @@ metaDescription: "Змініть назву продукту, домен, кол
 Під час ребрендингу також оновіть:
 
 - `Wordmark` у `src/presentation/components/custom/wordmark.tsx`: вбудований SVG-логотип поруч з `APP_NAME`.
-- `public/favicon.ico` і зображення в `public/images`.
+- Зображення в `public/images`. Фавікон, іконку для початкового екрана й іконки маніфесту редагувати не треба: збірка малює їх з `APP_LOGO_PATH` (див. [Іконки й маніфест вебзастосунку](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` у `src/presentation/branding/index.ts`, коротка назва, яка стає префіксом cookie автентифікації та тимчасової теки заповнення тестової бази даних, і дозволені хости для кожного середовища в `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` і `APP_INSTAGRAM_URL` у `src/presentation/branding/index.ts`: власний репозиторій і профілі, на які посилається футер і які перелічують структуровані дані головної сторінки.
 
@@ -24,7 +24,7 @@ metaDescription: "Змініть назву продукту, домен, кол
 
 ## Колірні токени
 
-`src/presentation/styles/globals.css` — єдина точка входу Tailwind. Він визначає токени shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` та інші) у `:root` для світлого режиму й у `.dark` для темного та зіставляє їх із кольорами Tailwind у `@theme inline`. Змінюйте значення саме там; компоненти використовують семантичні класи (`bg-background`, `text-muted-foreground`, `border-border`). Винятком є акценти статусів, як-от бурштиновий і рожевий.
+`src/presentation/styles/globals.css` — єдина точка входу Tailwind. Він визначає токени shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` та інші) у `:root` для світлого режиму й у `.dark` для темного та зіставляє їх із кольорами Tailwind у `@theme inline`. Змінюйте значення саме там, а також тло й передній план обох тем у `THEME.COLORS` (`src/presentation/theme/index.ts`), які використовують іконки й теги `theme-color` і які `theme.test.ts` порівнює з `globals.css`; компоненти використовують семантичні класи (`bg-background`, `text-muted-foreground`, `border-border`). Винятком є акценти статусів, як-от бурштиновий і рожевий.
 
 `docs.css` і `typeset.css` у тій самій теці — це звичайний CSS, який завантажують лише layout документації та блогу.
 

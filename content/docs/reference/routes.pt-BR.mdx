@@ -28,6 +28,8 @@ Estas páginas ficam dentro do layout `_site`, que renderiza o cabeçalho do sit
 | `/blog`                         | `BLOG.INDEX`                   | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
 | `/blog/rss.xml`                 | `BLOG.FEED`                    | nenhum                                                         |
 | `/.well-known/security.txt`     | `WELL_KNOWN.SECURITY_TXT`      | nenhum                                                         |
+| `/sitemap.xml`                  | `SITEMAPS.INDEX`               | nenhum                                                         |
+| `/sitemap-pages.xml`            | `SITEMAPS.PAGES`               | nenhum                                                         |
 | `/blog/page/*`                  | nenhuma                        | `_site._marketing.blog.page.$page.tsx`                         |
 | `/blog/*`                       | nenhuma                        | `_site._marketing.blog.$.tsx`                                  |
 | `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
@@ -50,6 +52,8 @@ Estas páginas ficam dentro do layout `_site`, que renderiza o cabeçalho do sit
 `/blog/rss.xml` não tem arquivo de rota: `scripts/generate-seo-files.ts` grava o feed de cada idioma depois do build (veja [Feed RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` também não tem arquivo de rota: o mesmo script o grava a partir de `src/lib/security-txt.ts` (veja [Política de segurança](/docs/project/security-policy#report)).
+
+`/sitemap-pages.xml` também não tem arquivo de rota: o mesmo script o grava. O `/sitemap.xml`, o índice que indica esse sitemap e o `/sitemap-courses.xml`, é respondido por um handler de requisições em `src/server.ts` com o dia em que cada sitemap mudou pela última vez (veja [Índice de sitemaps](/docs/features/seo#sitemap-index)).
 
 ## Cursos
 

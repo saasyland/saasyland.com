@@ -9,7 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { SIDEBAR_COOKIE } from "~/src/data/sidebar"
 
-import { pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
@@ -24,20 +24,32 @@ const PrivacyPage = (): JSX.Element => {
   const t = useTranslations("pages.legal.privacy")
 
   return (
-    <ContentPage lead={t("description")} title={t("title")}>
-      <LegalSections lastUpdated={t("lastUpdated")}>
-        {SECTIONS.map((section) => (
-          <LegalSection key={section} title={t(`sections.${section}.title`)}>
-            {t(`sections.${section}.body`, {
-              cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
-              email: CONTACT_EMAIL,
-              program: AFFILIATE_PROGRAM,
-              sidebarDays: SIDEBAR_COOKIE.DAYS,
-            })}
-          </LegalSection>
-        ))}
-      </LegalSections>
-    </ContentPage>
+    <>
+      <script
+        dangerouslySetInnerHTML={buildWebPageStructuredDataHtml({
+          breadcrumb: t("breadcrumb"),
+          description: t("metadata.description"),
+          locale: getCurrentLocale(),
+          pathname: ROUTES.PRIVACY,
+          title: t("metadata.title"),
+        })}
+        type="application/ld+json"
+      />
+      <ContentPage lead={t("description")} title={t("title")}>
+        <LegalSections lastUpdated={t("lastUpdated")}>
+          {SECTIONS.map((section) => (
+            <LegalSection key={section} title={t(`sections.${section}.title`)}>
+              {t(`sections.${section}.body`, {
+                cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
+                email: CONTACT_EMAIL,
+                program: AFFILIATE_PROGRAM,
+                sidebarDays: SIDEBAR_COOKIE.DAYS,
+              })}
+            </LegalSection>
+          ))}
+        </LegalSections>
+      </ContentPage>
+    </>
   )
 }
 

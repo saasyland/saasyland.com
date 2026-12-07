@@ -43,6 +43,15 @@ it("normalizes locale roots and prefixed API links", () => {
   expect(canonicalizePathname("/pl-PL/api/search")).toBe("/api/search")
 })
 it.each([
+  ["/features/", "/features"],
+  ["/docs/features//", "/docs/features"],
+  ["/pl-PL/", "/pl-PL"],
+  ["/en-US/", "/"],
+  ["/", "/"],
+])("drops the trailing slash of %s, as the router never writes one", (pathname, canonical) => {
+  expect(canonicalizePathname(pathname)).toBe(canonical)
+})
+it.each([
   { locale: "pl-PL", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=%2Fpl-PL%2Fapp" },
   { locale: "de-DE", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=https%3A%2F%2Fexample.com%2Fde-DE%2Fapp" },
   { locale: undefined, url: "https://example.com/api/auth/reset-password/t?callbackURL=%2Fauth%2Freset-password" },

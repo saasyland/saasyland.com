@@ -11,7 +11,7 @@ metaDescription: "Modifiez le nom du produit, le domaine, les tokens de couleur,
 Lors d’un changement de marque, mettez aussi à jour :
 
 - `Wordmark` dans `src/presentation/components/custom/wordmark.tsx` : le logo SVG intégré à côté de `APP_NAME`.
-- `public/favicon.ico` et les images de `public/images`.
+- Les images de `public/images`. Le favicon, l’icône iOS et les icônes du manifeste ne demandent aucune modification : le build les dessine à partir de `APP_LOGO_PATH` (voir [Icônes et manifeste d’application web](/docs/features/seo#icons-and-the-web-app-manifest)).
 - `APP_SLUG` dans `src/presentation/branding/index.ts`, le nom court qui préfixe les cookies d’authentification et le dossier temporaire du seed de test, et les hôtes autorisés par environnement dans `src/modules/_core/constants/api.ts`.
 - `APP_GITHUB_OWNER`, `APP_GITHUB_REPO` et `APP_INSTAGRAM_URL` dans `src/presentation/branding/index.ts` : votre dépôt et vos profils, vers lesquels renvoie le pied de page et que citent les données structurées de la page d’accueil.
 
@@ -23,7 +23,7 @@ Recompilez après avoir changé la marque ; les fichiers d’environnement ne m
 
 ## Tokens de couleur
 
-`src/presentation/styles/globals.css` est l’unique point d’entrée de Tailwind. Il définit les tokens shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` et d’autres) dans `:root` pour le mode clair et dans `.dark` pour le mode sombre, puis les associe aux couleurs Tailwind dans `@theme inline`. Modifiez les valeurs à cet endroit ; les composants utilisent les classes sémantiques (`bg-background`, `text-muted-foreground`, `border-border`). Les accents d’état, comme l’ambre et le rose, font exception.
+`src/presentation/styles/globals.css` est l’unique point d’entrée de Tailwind. Il définit les tokens shadcn (`--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--ring`, `--sidebar-*`, `--chart-*` et d’autres) dans `:root` pour le mode clair et dans `.dark` pour le mode sombre, puis les associe aux couleurs Tailwind dans `@theme inline`. Modifiez les valeurs à cet endroit, ainsi que le fond et le premier plan des deux thèmes dans `THEME.COLORS` (`src/presentation/theme/index.ts`), qu’utilisent les icônes et les balises `theme-color` et que `theme.test.ts` compare à `globals.css` ; les composants utilisent les classes sémantiques (`bg-background`, `text-muted-foreground`, `border-border`). Les accents d’état, comme l’ambre et le rose, font exception.
 
 `docs.css` et `typeset.css`, dans le même dossier, sont du CSS simple chargé uniquement par les layouts de la documentation et du blog.
 

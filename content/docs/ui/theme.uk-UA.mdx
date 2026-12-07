@@ -29,7 +29,7 @@ const RootComponent = () => (
 
 ## Токени [#tokens]
 
-`src/presentation/styles/globals.css` визначає токени shadcn як змінні OKLCH у `:root` (світла) і `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, від `chart-1` до `chart-5`, набір `sidebar-*` і `radius`. Акцент бренду — `ring`: він забарвлює рамки фокуса, активні стани й виділення та збігається з `chart-1`. Утиліти `dark:` залежать від класу:
+`src/presentation/styles/globals.css` визначає токени shadcn як змінні OKLCH у `:root` (світла) і `.dark`: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, від `chart-1` до `chart-5`, набір `sidebar-*` і `radius`. Акцент бренду — `ring`: він забарвлює рамки фокуса, активні стани й виділення та збігається з `chart-1`. `THEME.COLORS` у `src/presentation/theme/index.ts` повторює `background` і `foreground` обох тем для того, що не вміє читати CSS: тегів `theme-color`, SVG-іконки та маніфесту вебзастосунку, а `theme.test.ts` завершується помилкою, якщо вони відрізняються від `globals.css`. Утиліти `dark:` залежать від класу:
 
 ```css
 @custom-variant dark (&:is(.dark *));

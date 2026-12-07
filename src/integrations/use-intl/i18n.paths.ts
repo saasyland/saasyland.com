@@ -5,6 +5,7 @@ import { ROUTES } from "~/src/routes"
 const IGNORED_PATHS_REGEX = /^\/(?:api|_serverFn|media)(?:\/|$)/u
 const LOCALE_SEGMENT_REGEX = /^\/(?<locale>[a-zA-Z-]+)(?:\/|$)/u
 const HREF_PATHNAME_REGEX = /^[^?#]*/u
+const TRAILING_SLASHES_REGEX = /(?<=.)\/+$/u
 
 const CALLBACK_URL_PARAM = "callbackURL"
 
@@ -72,7 +73,8 @@ export const localizePathname = ({ locale, pathname }: { locale: SupportedLocale
 export const localizeHref = ({ href, locale }: { href: string; locale: SupportedLocale }): string =>
   href.replace(HREF_PATHNAME_REGEX, (pathname) => localizePathname({ locale, pathname }))
 
-export const canonicalizePathname = (pathname: string): string => {
+export const canonicalizePathname = (requested: string): string => {
+  const pathname = requested.replace(TRAILING_SLASHES_REGEX, "")
   const segment = localeSegment(pathname)
   const match = LOCALE_LANGUAGES.find(({ language, locale }) => segment === locale || segment === language)
 

@@ -6,7 +6,7 @@ metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite
 excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、9 つの言語を配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-07
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
 tags:
@@ -121,14 +121,14 @@ export const getCurrentLocale = createIsomorphicFn()
 
 ## レンダリングの前に、サーバーでロケールを決める
 
-正規の URL へのリダイレクトはページのレンダリングより前に行う必要があるので、ルートではなくサーバーのエントリーに置きます。saasyland.com では、Cloudflare Worker がドキュメントへのリクエストごとに `resolveLocale` を呼び出します。
+正規の URL へのリダイレクトはページのレンダリングより前に行う必要があるので、ルートではなくサーバーのエントリーに置きます。saasyland.com では、Cloudflare Worker が `GET` と `HEAD` のリクエストごとに `resolveLocale` を呼び出します。
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
 export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -138,6 +138,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
@@ -151,7 +155,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
 }
 ```
 
-3 つの点は意図したものです。これはドキュメントへの `GET` と `HEAD` のリクエストでだけ実行され、ロケールを持たない `/api` やサーバー関数のパスでは決して実行されません。リダイレクトは恒久的なものなので、検索エンジンはバリエーションを 1 つにまとめます。そして、Cookie が URL に従うのであって、その逆ではありません。Worker は今いるページのロケールを記録しますが、Cookie からロケールを選ぶコードはないので、共有されたリンクは常にそのリンクの言語で開きます。
+3 つの点は意図したものです。これは `GET` と `HEAD` のリクエストでだけ実行され、ロケールを持たない `/api` やサーバー関数のパスでは決して実行されません。リダイレクトはリクエストが何を求めていても恒久的なものなので、検索エンジンはバリエーションを 1 つにまとめます。そして、Cookie を設定するのはドキュメントへのリクエストだけで、その Cookie が URL に従うのであって、その逆ではありません。Worker は今いるページのロケールを記録しますが、Cookie からロケールを選ぶコードはないので、共有されたリンクは常にそのリンクの言語で開きます。
 
 **ドキュメントに `lang` を設定する。** root のルートは `<html lang={locale} dir={getLocaleDirection(locale)}>` をレンダリングします。そのため、スクリーンリーダーはページを正しい言語で読み上げ、ブラウザーは正しい翻訳を提案し、ページは右から左に書くロケールにも対応できます。たった 1 行ですが、最も忘れられがちな 1 行です。
 

@@ -6,7 +6,7 @@ metaDescription: "Інтернаціоналізація застосунку н
 excerpt: "TanStack Start не має власного шару i18n, тож кожен застосунок збирає його з примітивів роутера й бібліотеки повідомлень. Цей посібник показує продакшн-налаштування, що обслуговує дев’ять мов: схему URL-адрес і те, чому типова локаль не має префікса, rewrite роутера замість параметра локалі в кожному маршруті, повідомлення, які завантажуються для кожного маршруту й надходять разом з HTML, дати й часові пояси без розбіжностей під час гідратації, hreflang і карту сайту, а також перевірки в CI, які падають, коли бракує перекладу."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-07
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Один бірюзовий квадрат ліворуч з’єднано трьома лініями з блоком із дев’яти білих квадратів праворуч, у три ряди по три."
 tags:
@@ -144,14 +144,14 @@ export const getCurrentLocale = createIsomorphicFn()
 
 ## Визначайте локаль на сервері, до рендерингу
 
-Канонічні перенаправлення мають відбуватися до рендерингу сторінки, тож їм місце в серверній точці входу, а не в маршруті. На saasyland.com Cloudflare Worker викликає `resolveLocale` для кожного запиту документа:
+Канонічні перенаправлення мають відбуватися до рендерингу сторінки, тож їм місце в серверній точці входу, а не в маршруті. На saasyland.com Cloudflare Worker викликає `resolveLocale` для кожного запиту `GET` і `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
 export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 
-  if ((request.method !== "GET" && request.method !== "HEAD") || !isDocumentRequest(request) || shouldIgnorePath(pathname)) {
+  if ((request.method !== "GET" && request.method !== "HEAD") || shouldIgnorePath(pathname)) {
     return {}
   }
 
@@ -161,6 +161,10 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     url.pathname = canonical
 
     return { redirect: Response.redirect(url.href, HTTP_STATUS.PERMANENT_REDIRECT) }
+  }
+
+  if (!isDocumentRequest(request)) {
+    return {}
   }
 
   const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
@@ -174,7 +178,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
 }
 ```
 
-Три деталі зроблено навмисно. Функція працює лише для запитів `GET` і `HEAD` на документи й ніколи для шляхів `/api` чи серверних функцій, які не мають локалі. Вона перенаправляє постійно, тож пошукові системи об’єднують варіанти. А cookie слідує за URL-адресою, а не навпаки: Worker запам’ятовує локаль сторінки, на якій ви перебуваєте, але жоден код не обирає локаль за cookie, тож поширене посилання завжди відкривається мовою посилання.
+Три деталі зроблено навмисно. Функція працює лише для запитів `GET` і `HEAD` і ніколи для шляхів `/api` чи серверних функцій, які не мають локалі. Вона перенаправляє постійно, незалежно від того, що саме запитано, тож пошукові системи об’єднують варіанти. А cookie, яке встановлює лише запит документа, слідує за URL-адресою, а не навпаки: Worker запам’ятовує локаль сторінки, на якій ви перебуваєте, але жоден код не обирає локаль за cookie, тож поширене посилання завжди відкривається мовою посилання.
 
 **Встановіть `lang` для документа.** Кореневий маршрут рендерить `<html lang={locale} dir={getLocaleDirection(locale)}>`, тож програми зчитування з екрана вимовляють сторінку правильною мовою, браузери пропонують правильний переклад, а сторінка готова до локалі з письмом справа наліво. Це один рядок, і саме про нього забувають найчастіше.
 

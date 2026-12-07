@@ -2,6 +2,7 @@ import { staticClient } from "fumadocs-core/search/client/orama-static"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createContentDirectory, mdx } from "~/src/platform/testing/lib/content-directory"
+import { createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
 import {
   BLOG_DIRECTORY,
@@ -11,6 +12,7 @@ import {
   readingTimeMinutes,
   tableOfContents,
 } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
@@ -147,6 +149,27 @@ describe("docs index", () => {
       section: "Przewodnik",
       title: "Instalacja",
     })
+  })
+
+  it("dates each locale's pages by the newest commit that changed their own file when the build asks for dates", async () => {
+    const WRITTEN = "2026-11-01T10:00:00.000Z"
+    const TRANSLATED = "2026-11-20T08:15:00.000Z"
+    const POLISH = "pl-PL"
+    const repository = createGitRepository()
+
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      repository.writeFile(`${DOCS_DIRECTORY}/meta.${locale}.json`, JSON.stringify({ pages: ["index"], title: "Documentation" }))
+      repository.writeFile(`${DOCS_DIRECTORY}/index.${locale}.mdx`, mdx({ title: "Docs" }, "Welcome.\n"))
+    }
+    repository.commit("docs: write the docs", WRITTEN)
+    repository.writeFile(`${DOCS_DIRECTORY}/index.${POLISH}.mdx`, mdx({ title: "Dokumentacja" }, "Witamy.\n"))
+    repository.commit("docs: translate the docs", TRANSLATED)
+
+    const { docs } = await createContentIndexes(repository.path, { dated: true })
+    const [english, polish] = await Promise.all([docs(I18N.DEFAULT_LOCALE), docs(POLISH)])
+
+    expect(english.pages[""]).toMatchObject({ modified: WRITTEN })
+    expect(polish.pages[""]).toMatchObject({ modified: TRANSLATED })
   })
 
   it("falls back to the default locale's page when a translation is missing", async () => {

@@ -41,7 +41,7 @@ import { Route as TwoFactorRoute } from "~/src/routes/auth.two-factor"
 import { Route as VerifyEmailRoute } from "~/src/routes/auth.verify-email"
 
 import { MISSING_FILE_RECOVERY } from "~/src/lib/missing-file-recovery"
-import { ROBOTS } from "~/src/lib/seo"
+import { ROBOTS, THEME_COLOR_META } from "~/src/lib/seo"
 
 import authGateMessages from "~/messages/en-US/auth.gate.json"
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
@@ -159,6 +159,14 @@ it("includes a themed, accessible document shell and keeps production pages inde
     (match) => match.groups?.["locale"],
   )
   expect(alternateLocales).toEqual(["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "pl_PL", "pt_BR", "uk_UA"])
+  const themeColors = [...html.matchAll(/<meta content="(?<color>[^"]+)" media="(?<media>[^"]+)" name="theme-color"\/>/gu)].map(
+    ({ groups }) => ({
+      content: groups?.["color"],
+      media: groups?.["media"],
+      name: "theme-color",
+    }),
+  )
+  expect(themeColors).toEqual(THEME_COLOR_META)
 })
 
 it("gives the theme script the nonce of a page the Worker renders, so the page's policy lets it run", async () => {

@@ -6,7 +6,6 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS, SELF_FRAMING } from "../../src/modules/_core/constants/api"
 import { LANDING_PREVIEW_MESSAGE } from "../../src/data/page-builder"
-import { PAGES_SITEMAP_PATH } from "../../src/lib/seo"
 import { ROUTES } from "../../src/routes"
 
 const POLICY_HEADER = "content-security-policy"
@@ -20,7 +19,7 @@ const [admin, customer] = TEST_ACCOUNTS
 test("only the site itself can frame the landing preview, which no sitemap lists", async ({ request }) => {
   const preview = await request.get(ROUTES.PREVIEW.LANDING)
   const home = await request.get(ROUTES.HOME)
-  const sitemap = await request.get(PAGES_SITEMAP_PATH)
+  const sitemap = await request.get(ROUTES.SITEMAPS.PAGES)
 
   expect(preview.headers()[POLICY_HEADER]).toContain(SELF_FRAMING.FRAME_ANCESTORS)
   expect(preview.headers()[FRAME_OPTIONS_HEADER]).toBe(SELF_FRAMING.FRAME_OPTIONS)

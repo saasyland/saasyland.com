@@ -82,15 +82,14 @@ export const CORE_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "sitemap",
     outcome:
-      "The sitemap index names the pages' sitemap, dated by its newest page, and every sitemap a feature serves, the pages' sitemap lists every indexable prerendered page with the day its content last changed, and every address in them answers 200 without a redirect",
+      "The sitemap index names the pages' sitemap and every sitemap a feature serves, each dated by its newest page, the pages' sitemap lists every indexable prerendered page with the day its content last changed, and every address in them answers 200 without a redirect",
     status: FLOW_STATUS.COVERED,
     tests: [
       { spec: "seo.spec.ts", title: "the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML" },
       { spec: "seo.spec.ts", title: "the sitemap lists every prerendered page that allows indexing and nothing else" },
       {
         spec: "seo.spec.ts",
-        title:
-          "every page of the sitemap carries the day its content last changed, and the index dates the pages' sitemap by the newest of them",
+        title: "every page of the sitemap carries the day its content last changed, and the index dates each sitemap by the newest of its pages",
       },
       { spec: "content-seo.spec.ts", title: "the sitemap dates every published blog post in every locale by its last update" },
       {
@@ -98,6 +97,13 @@ export const CORE_FLOWS = [
         title: "every sitemap URL answers 200 on the built site without a redirect, and none keeps itself out of search results",
       },
     ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
+    id: "site-icons",
+    outcome: "Every page links the favicon, the SVG and touch icons and a web app manifest, and the site serves each of them and the manifest's icons",
+    status: FLOW_STATUS.COVERED,
+    tests: [{ spec: "seo.spec.ts", title: "serves the icons every page links and a manifest whose icons the site serves at the sizes it declares" }],
   },
   {
     feature: FLOW_FEATURE.CONTENT,
@@ -146,6 +152,19 @@ export const CORE_FLOWS = [
         title:
           "a visitor who leaves a page whose entry script is still loading › goes where they asked, and the page they left neither fetches the script again nor loads again",
       },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.I18N,
+    id: "canonical-redirects",
+    outcome: "An address with a trailing slash or the default locale's prefix answers 308 with the page's canonical address, for a browser and for any other client",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "seo.spec.ts", title: "/de-DE/ answers 308 with /de-DE, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/en-US answers 308 with /, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/de-DE/features/ answers 308 with /de-DE/features, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/en-US/features answers 308 with /features, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/features/ answers 308 with /features, for a browser and for any other client" },
     ],
   },
   {

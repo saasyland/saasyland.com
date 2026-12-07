@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import {
@@ -21,14 +22,16 @@ import {
   isOpenToVisitors,
   isPlayable,
   lessonNumber,
+  lessonPath,
+  lessonStructuredDataHtml,
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
-import { ORGANIZATION } from "~/src/lib/seo"
+import { ORGANIZATION, WEBSITE_ID } from "~/src/lib/seo"
 
-import { APP_URL } from "~/src/presentation/branding"
+import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 
 vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
@@ -228,11 +231,13 @@ const coursePage = (lessons: readonly Course["pageLesson"][], overrides: Partial
   viewer: { mustConfirmEmail: false, signedIn: false },
 })
 
-const readCourse = (page: Course["page"]): unknown => {
-  const { __html: html } = courseStructuredDataHtml({ level: "Początkujący", locale: "pl-PL", page })
+const readGraph = (page: Course["page"]): unknown[] => {
+  const { __html: html } = courseStructuredDataHtml({ catalogue: "Kursy", level: "Początkujący", locale: "pl-PL", page })
 
-  return JSON.parse(html)
+  return zod.object({ "@graph": zod.array(zod.unknown()) }).parse(JSON.parse(html))["@graph"]
 }
+
+const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
 
 describe("courseStructuredDataHtml", () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {
@@ -244,7 +249,6 @@ describe("courseStructuredDataHtml", () => {
     const url = `${APP_URL}/pl-PL/courses/the-walkthrough`
 
     expect(readCourse(page)).toStrictEqual({
-      "@context": "https://schema.org",
       "@id": `${url}#course`,
       "@type": "Course",
       coursePrerequisites: ["Node"],
@@ -279,6 +283,19 @@ describe("courseStructuredDataHtml", () => {
     expect(readCourse(page)).not.toHaveProperty("teaches")
   })
 
+  it("leads its breadcrumb from the home page through the catalogue to the course, in its language", () => {
+    const [, breadcrumb] = readGraph(coursePage([lesson("a")]))
+
+    expect(breadcrumb).toStrictEqual({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },
+        { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses`, name: "Kursy", position: 2 },
+        { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses/the-walkthrough`, name: "The walkthrough", position: 3 },
+      ],
+    })
+  })
+
   it("offers a course of paid lessons at the price of each course access", () => {
     const page = coursePage([lesson("a", { access: LESSON_ACCESS.PAID })])
 
@@ -289,15 +306,82 @@ describe("courseStructuredDataHtml", () => {
 })
 
 describe("catalogueStructuredDataHtml", () => {
-  it("lists the courses in order with their addresses in the page's language", () => {
-    const { __html: html } = catalogueStructuredDataHtml({ courses: [{ slug: "a" }, { slug: "b" }], locale: "de-DE" })
+  it("describes the catalogue as a collection page whose main entity lists the courses in order, with its breadcrumb, in its language", () => {
+    const { __html: html } = catalogueStructuredDataHtml({
+      breadcrumb: "Kurse",
+      courses: [{ slug: "a" }, { slug: "b" }],
+      description: "Alle Kurse.",
+      locale: "de-DE",
+      title: "Kurse und Tutorials",
+    })
+    const url = `${APP_URL}/de-DE/courses`
 
     expect(JSON.parse(html)).toStrictEqual({
       "@context": "https://schema.org",
-      "@type": "ItemList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, url: `${APP_URL}/de-DE/courses/a` },
-        { "@type": "ListItem", position: 2, url: `${APP_URL}/de-DE/courses/b` },
+      "@graph": [
+        {
+          "@id": url,
+          "@type": "CollectionPage",
+          description: "Alle Kurse.",
+          inLanguage: "de-DE",
+          isPartOf: { "@id": WEBSITE_ID },
+          mainEntity: { "@id": `${url}#courses` },
+          name: "Kurse und Tutorials",
+          url,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", item: `${APP_URL}/de-DE`, name: APP_NAME, position: 1 },
+            { "@type": "ListItem", item: url, name: "Kurse", position: 2 },
+          ],
+        },
+        {
+          "@id": `${url}#courses`,
+          "@type": "ItemList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, url: `${APP_URL}/de-DE/courses/a` },
+            { "@type": "ListItem", position: 2, url: `${APP_URL}/de-DE/courses/b` },
+          ],
+        },
+      ],
+    })
+  })
+})
+
+describe("lessonStructuredDataHtml", () => {
+  it("describes a lesson as a web page whose breadcrumb leads through the catalogue and its course, in its language", () => {
+    const { __html: html } = lessonStructuredDataHtml({
+      catalogue: "Kursy",
+      course: { slug: "the-walkthrough", title: "The walkthrough" },
+      lesson: { slug: "module-boundaries", summary: "Where each module ends.", title: "Module boundaries" },
+      locale: "pl-PL",
+    })
+    const course = `${APP_URL}/pl-PL/courses/the-walkthrough`
+    const url = `${course}/module-boundaries`
+
+    expect(lessonPath({ course: "the-walkthrough", lesson: "module-boundaries" })).toBe("/courses/the-walkthrough/module-boundaries")
+    expect(JSON.parse(html)).toStrictEqual({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@id": url,
+          "@type": "WebPage",
+          description: "Where each module ends.",
+          inLanguage: "pl-PL",
+          isPartOf: { "@id": WEBSITE_ID },
+          name: "Module boundaries · The walkthrough",
+          url,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },
+            { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses`, name: "Kursy", position: 2 },
+            { "@type": "ListItem", item: course, name: "The walkthrough", position: 3 },
+            { "@type": "ListItem", item: url, name: "Module boundaries", position: 4 },
+          ],
+        },
       ],
     })
   })

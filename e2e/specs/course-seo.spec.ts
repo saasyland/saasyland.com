@@ -3,14 +3,15 @@ import * as zod from "zod"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
-import { ROBOTS } from "../../src/lib/seo"
-import { APP_URL } from "../../src/presentation/branding"
+import { ROBOTS, localizedUrl } from "../../src/lib/seo"
+import { APP_NAME, APP_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import polishCourseMessages from "../../messages/pl-PL/pages.courses.json" with { type: "json" }
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
+import { breadcrumbTrails, nodesOf, structuredDataNodes } from "../fixtures/structured-data"
 import { expect, test } from "../fixtures/test"
 
 const URL_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*<lastmod>(?<lastmod>\d{4}-\d{2}-\d{2})<\/lastmod>/gu
-const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>[^<]+)<\/script>/gu
 const XML_CONTENT_TYPE = /^application\/xml/u
 const CRAWLER_USER_AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 const PENDING_BOUNDARY = "<!--$?-->"
@@ -23,6 +24,12 @@ const lessonPath = (slug: string): string => `${COURSE_PATH}/${slug}`
 
 const inEveryLocale = (pathname: string): string[] =>
   I18N.SUPPORTED_LOCALES.map((locale) => `${APP_URL}${localizePathname({ locale, pathname })}`)
+
+const collectionPageSchema = zod.object({ "@type": zod.literal("CollectionPage"), mainEntity: zod.object({ "@id": zod.string() }) })
+
+const itemListSchema = zod.object({ "@id": zod.string(), "@type": zod.literal("ItemList"), itemListElement: zod.array(zod.object({ url: zod.string() })) })
+
+const trailAddresses = (nodes: readonly unknown[]): string[][] => breadcrumbTrails(nodes).map((trail) => trail.map(({ item }) => item))
 
 const courseSchema = zod.object({
   "@type": zod.literal("Course"),
@@ -50,16 +57,18 @@ test("the course sitemap lists the catalogue, the course and its free lesson in 
   }
 })
 
-test("a course page describes its course in structured data and a lesson outside the sitemap stays out of search results", async ({
+test("a course page describes its course and its place under the catalogue in structured data, and a lesson outside the sitemap stays out of search results", async ({
   page,
   request,
 }) => {
-  const html = await (await request.get(`/pl-PL${COURSE_PATH}`)).text()
-  const courses = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => courseSchema.safeParse(JSON.parse(groups?.["json"] ?? "")).data)
+  const POLISH = "pl-PL"
+  const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: POLISH, pathname })
+  const nodes = structuredDataNodes(await (await request.get(localizePathname({ locale: POLISH, pathname: COURSE_PATH }))).text())
 
-  expect(courses.filter((course) => course !== undefined)).toStrictEqual([
-    expect.objectContaining({ inLanguage: "pl-PL", name: TEST_COURSE.title["pl-PL"], url: `${APP_URL}/pl-PL${COURSE_PATH}` }),
+  expect(nodesOf(nodes, courseSchema)).toStrictEqual([
+    expect.objectContaining({ inLanguage: POLISH, name: TEST_COURSE.title[POLISH], url: inPolish(COURSE_PATH) }),
   ])
+  expect(trailAddresses(nodes)).toStrictEqual([[inPolish(ROUTES.HOME), inPolish(ROUTES.COURSES), inPolish(COURSE_PATH)]])
 
   const robots = page.locator('head > meta[name="robots"]')
 
@@ -69,6 +78,37 @@ test("a course page describes its course in structured data and a lesson outside
     await page.goto(lessonPath(lesson.slug))
     await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX)
   }
+})
+
+test("a lesson a visitor may watch is a web page whose breadcrumb leads through the catalogue and its course, in its language", async ({
+  request,
+}) => {
+  const POLISH = "pl-PL"
+  const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: POLISH, pathname })
+  const lesson = lessonPath(freeLesson.slug)
+  const nodes = structuredDataNodes(await (await request.get(localizePathname({ locale: POLISH, pathname: lesson }))).text())
+
+  expect(breadcrumbTrails(nodes)).toStrictEqual([
+    [
+      { item: inPolish(ROUTES.HOME), name: APP_NAME },
+      { item: inPolish(ROUTES.COURSES), name: polishCourseMessages.course.breadcrumb },
+      { item: inPolish(COURSE_PATH), name: TEST_COURSE.title[POLISH] },
+      { item: inPolish(lesson), name: freeLesson.title[POLISH] },
+    ],
+  ])
+})
+
+test("the course catalogue is a collection page whose main entity lists the published courses, under the home page in its breadcrumb", async ({
+  request,
+}) => {
+  const nodes = structuredDataNodes(await (await request.get(ROUTES.COURSES)).text())
+  const [catalogue] = nodesOf(nodes, collectionPageSchema)
+  const lists = nodesOf(nodes, itemListSchema)
+  const inEnglish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: I18N.DEFAULT_LOCALE, pathname })
+
+  expect(lists.map((list) => list["@id"])).toStrictEqual([catalogue?.mainEntity["@id"]])
+  expect(lists.flatMap((list) => list.itemListElement.map(({ url }) => url))).toContain(inEnglish(COURSE_PATH))
+  expect(trailAddresses(nodes)).toStrictEqual([[inEnglish(ROUTES.HOME), inEnglish(ROUTES.COURSES)]])
 })
 
 test("a crawler gets a lesson with every streamed section already in place, the player included", async ({ request }) => {

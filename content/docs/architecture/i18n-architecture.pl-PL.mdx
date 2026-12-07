@@ -5,7 +5,7 @@ description: "Jak wersje językowe pojawiają się w adresach URL, jak ładowane
 
 ## Języki i adresy URL
 
-SaaSy Land obsługuje te języki (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />; domyślny to `en-US`. Domyślny język nie ma prefiksu (`/docs`); każdy inny ma pełny tag (`/pl-PL/docs`). Prefiksy z samym kodem języka albo z językiem domyślnym, takie jak `/pl/docs` czy `/en-US/docs`, Worker przekierowuje na kanoniczny adres URL.
+SaaSy Land obsługuje te języki (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />; domyślny to `en-US`. Domyślny język nie ma prefiksu (`/docs`); każdy inny ma pełny tag (`/pl-PL/docs`). Prefiksy z samym kodem języka albo z językiem domyślnym, takie jak `/pl/docs` czy `/en-US/docs`, oraz końcowy ukośnik Worker przekierowuje kodem `308` na kanoniczny adres URL.
 
 `getCurrentLocale()` jest izomorficzna: po obu stronach odczytuje język ze ścieżki adresu, a gdy ścieżka nie ma prefiksu języka, zwraca `en-US`. Adresy `/api` i funkcji serwerowych nigdy go nie mają, więc dla tych żądań zwraca na serwerze `en-US`. Worker utrzymuje cookie z językiem zgodne z adresem strony, ale żaden kod nie wybiera języka na podstawie tego cookie. Funkcje serwerowe zwracające zlokalizowaną treść przyjmują język jako dane wejściowe, a e-maile uwierzytelniania odczytują go z `callbackURL` danego procesu.
 

@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
 import { NON_PRODUCTION_ROBOTS_TXT, isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
-import { SITEMAP_PATH } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 const ROUTE_ID = /^\s+'(?<id>\/[^']*)': typeof /gmu
 const PATHLESS_PREFIX = /^(?<prefix>(?:\/[^/_][^/]*)*\/_[^/]+)/u
@@ -87,7 +87,7 @@ describe("public/robots.txt", () => {
   ]
 
   it("points crawlers to the sitemap", () => {
-    expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${SITEMAP_PATH}\n`)
+    expect(robotsTxt).toContain(`Sitemap: ${APP_URL}${ROUTES.SITEMAPS.INDEX}\n`)
   })
 
   it("keeps crawlers off every route ID of a pathless layout, which TanStack Start writes into each page's route manifest", () => {

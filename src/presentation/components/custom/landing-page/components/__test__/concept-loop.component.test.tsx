@@ -62,7 +62,7 @@ afterEach(() => {
 })
 
 describe("concept loop images", () => {
-  it("server-renders one responsive preload constrained to the requested media", () => {
+  it("server-renders one responsive preload constrained to the requested media and loads that poster eagerly", () => {
     document.body.innerHTML = renderToString(
       <ConceptLoop
         label="Application preview"
@@ -81,7 +81,7 @@ describe("concept loop images", () => {
     expect(preloads[0]).toHaveAttribute("imagesrcset", poster.getAttribute("srcset"))
     expect(preloads[0]).toHaveAttribute("imagesizes", poster.getAttribute("sizes"))
     expect(screen.getAllByAltText("Application preview")).toHaveLength(1)
-    expect(poster).toHaveAttribute("loading", "lazy")
+    expect(poster).toHaveAttribute("loading", "eager")
     expect(poster).not.toHaveAttribute("fetchpriority")
     expect(poster).toHaveAttribute("width", "1600")
     expect(poster).toHaveAttribute("height", "1000")

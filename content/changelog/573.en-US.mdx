@@ -1,0 +1,1 @@
+- Changed: the poster of the landing page's hero loads eagerly instead of lazily. On a desktop screen it is the page's Largest Contentful Paint element, which should never wait for layout before the browser requests it; on a phone, where it sits below the fold, the first paint is unchanged. See [Performance](/docs/conventions/performance).

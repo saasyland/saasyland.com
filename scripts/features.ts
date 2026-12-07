@@ -394,6 +394,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/types/polar.d.ts",
       "src/platform/testing/lib/polar.ts",
       "src/platform/testing/mocks/polar.ts",
+      "src/platform/testing/mocks/polar-products.ts",
       "src/lib/polar-prices.ts",
       "src/lib/__test__/polar-prices.test.ts",
       "scripts/verify-polar.ts",

@@ -6,15 +6,12 @@ import * as zod from "zod"
 import {
   POLAR_CUSTOMER_PORTAL_PATH,
   type PolarCatalogue,
-  type PolarLicenseKeyBenefit,
-  type PolarProduct,
   polarCheckoutProduct,
   polarCustomer,
   polarDiscount,
   polarLicenseKey,
   polarLicenseKeyGrant,
   polarOrder,
-  polarProduct,
   polarProductPrice,
   polarRefund,
 } from "~/src/platform/testing/lib/polar"
@@ -32,9 +29,8 @@ import {
 } from "~/src/platform/testing/mocks/polar-disputes"
 import {
   type Endpoint,
-  MAX_PAGE_SIZE,
-  type Reply,
   type RequestSchema,
+  found,
   invalid,
   notFound,
   notPermitted,
@@ -42,6 +38,17 @@ import {
   resourceId,
   respond,
 } from "~/src/platform/testing/mocks/polar-http"
+import {
+  POLAR_PRODUCTS_API,
+  POLAR_PRODUCT_ENDPOINTS,
+  adHocPriceSchema,
+  findPolarProduct,
+  polarLicenseKeyBenefitOf,
+  polarProductOf,
+  resetPolarProducts,
+  seedPolarLicenseKeyBenefit,
+  seedPolarProduct,
+} from "~/src/platform/testing/mocks/polar-products"
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { polarCore } from "~/src/integrations/polar/polar.config"
@@ -49,11 +56,7 @@ import {
   POLAR_CHECKOUT_ID_PLACEHOLDER,
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
   POLAR_LICENSE_KEY_STATUS,
-  POLAR_MINIMUM_PRICE_AMOUNT,
   POLAR_ORDER_STATUS,
-  POLAR_PRODUCT_NAME_MIN_LENGTH,
-  POLAR_PRODUCT_SORTING,
-  POLAR_PRODUCT_VISIBILITY,
   POLAR_REFUND_REASON,
   POLAR_SCOPE,
   type PolarScope,
@@ -68,7 +71,6 @@ const METADATA_KEY_MAX_LENGTH = 40
 const METADATA_VALUE_MAX_LENGTH = 500
 const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
-const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
 
 export const POLAR_API = {
   CHECKOUTS: "/v1/checkouts/",
@@ -80,15 +82,12 @@ export const POLAR_API = {
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
   ORDER: "/v1/orders/:id",
   ORDER_INVOICE: "/v1/orders/:id/invoice",
-  PRODUCT: "/v1/products/:id",
-  PRODUCTS: "/v1/products/",
+  ...POLAR_PRODUCTS_API,
   REFUNDS: "/v1/refunds/",
 } as const
 
 const CATALOGUES: readonly PolarCatalogue[] = [LICENSE_POLAR_CATALOGUE]
 
-const products = new Map<string, PolarProduct>()
-const licenseKeyBenefits = new Map<string, PolarLicenseKeyBenefit>()
 const checkouts = new Map<string, models.Checkout>()
 const orders = new Map<string, models.Order>()
 const licenseKeys = new Map<string, models.LicenseKeyWithActivations>()
@@ -100,22 +99,19 @@ const grantedScopes = new Set<PolarScope>()
 
 export const seedPolarCatalogue = (catalogue: PolarCatalogue): void => {
   for (const product of catalogue.products) {
-    products.set(product.id, product)
+    seedPolarProduct(product)
   }
   for (const discount of catalogue.discounts ?? []) {
     seedPolarDiscount(polarDiscount(env.POLAR_ORGANIZATION_ID, discount))
   }
   for (const benefit of catalogue.licenseKeyBenefits) {
-    for (const { id } of benefit.products) {
-      licenseKeyBenefits.set(id, benefit)
-    }
+    seedPolarLicenseKeyBenefit(benefit)
   }
 }
 
 const resetPolar = (): void => {
-  products.clear()
+  resetPolarProducts()
   resetPolarDiscounts()
-  licenseKeyBenefits.clear()
   checkouts.clear()
   orders.clear()
   licenseKeys.clear()
@@ -133,22 +129,13 @@ const resetPolar = (): void => {
 }
 
 export const setPolarProductPrice = (productId: string, amount: number): void => {
-  const product = productOf(productId)
-  products.set(productId, { ...product, price: { ...product.price, amount } })
+  const product = polarProductOf(productId)
+  seedPolarProduct({ ...product, price: { ...product.price, amount } })
 }
 
 export const revokePolarScope = (scope: PolarScope): void => {
   grantedScopes.delete(scope)
 }
-
-const found = <Value>(value: Value | null | undefined, kind: string, id: string): Value => {
-  if (value === undefined || value === null) {
-    throw new Error(`The Polar test double has no ${kind} ${id}`)
-  }
-  return value
-}
-
-const productOf = (productId: string): PolarProduct => found(products.get(productId), "product", productId)
 
 const saveCustomer = (customer: models.CustomerIndividual): models.CustomerIndividual => {
   customers.set(customer.id, customer)
@@ -185,7 +172,7 @@ export const createPolarOrder = (
     checkoutId: null,
     customer: customerFor(externalCustomerId),
     metadata: {},
-    product: productOf(productId),
+    product: polarProductOf(productId),
     status: POLAR_ORDER_STATUS.PAID,
   })
   return saveOrder({ ...order, ...overrides })
@@ -206,7 +193,7 @@ export const createGuestPolarOrder = ({
       checkoutId: null,
       customer,
       metadata: {},
-      product: productOf(productId),
+      product: polarProductOf(productId),
       status: POLAR_ORDER_STATUS.PAID,
     }),
   )
@@ -226,7 +213,7 @@ export const setPolarCustomerExternalId = (customerId: string, externalId: strin
 export const payPolarCheckout = (checkoutId: string, customFieldData: models.Order["custom_field_data"] = {}): models.Order => {
   const checkout = found(checkouts.get(checkoutId), "checkout", checkoutId)
   const externalCustomerId = found(checkout.external_customer_id, "external customer of checkout", checkoutId)
-  const catalogueProduct = productOf(found(checkout.product_id, "product of checkout", checkoutId))
+  const catalogueProduct = polarProductOf(found(checkout.product_id, "product of checkout", checkoutId))
   const product = { ...catalogueProduct, price: { ...catalogueProduct.price, amount: checkout.amount } }
   const unticked = (catalogueProduct.requiredCheckboxes ?? []).filter((slug) => customFieldData[slug] !== true)
   if (unticked.length > 0) {
@@ -254,14 +241,11 @@ export const refundPolarOrder = (orderId: string, amount: number): models.Order 
   })
 }
 
-const licenseKeyBenefitOf = (productId: string): PolarLicenseKeyBenefit =>
-  found(licenseKeyBenefits.get(productId), "licence-key benefit of product", productId)
-
 export const grantPolarLicenseKey = (
   order: models.Order,
   productId: string = found(order.product_id, "product of order", order.id),
 ): models.BenefitGrantLicenseKeysWebhook => {
-  const benefit = licenseKeyBenefitOf(productId)
+  const benefit = polarLicenseKeyBenefitOf(productId)
   const customer = customerOf(order)
   const licenseKey = polarLicenseKey({ benefit, customer })
   licenseKeys.set(licenseKey.id, licenseKey)
@@ -316,7 +300,7 @@ export const seedPolarLicenseKey = ({
       meta,
       modified_at: null,
     })),
-    benefit: licenseKeyBenefitOf(productId),
+    benefit: polarLicenseKeyBenefitOf(productId),
     customer: customerFor(externalCustomerId),
     id: licenseKeyId,
     key,
@@ -357,12 +341,6 @@ const metadataSchema = zod
   .refine((metadata) => Object.keys(metadata).length <= METADATA_MAX_KEYS, `metadata holds at most ${String(METADATA_MAX_KEYS)} keys`)
 
 const customFieldDataSchema = zod.record(zod.string(), zod.union([zod.string(), zod.number(), zod.boolean(), zod.null()]))
-
-const adHocPriceSchema = zod.strictObject({
-  amount_type: zod.literal("fixed"),
-  price_amount: zod.int().refine((amount) => amount === 0 || amount >= POLAR_MINIMUM_PRICE_AMOUNT, "below the minimum price"),
-  price_currency: zod.literal(AD_HOC_CURRENCY),
-})
 
 const checkoutCreateSchema = zod
   .strictObject({
@@ -408,34 +386,6 @@ const licenseKeyUpdateSchema = zod.strictObject({
   status: zod.enum(POLAR_LICENSE_KEY_STATUS).optional(),
 } satisfies RequestSchema<models.LicenseKeyUpdate>)
 
-const pageQuery = {
-  limit: zod.coerce.number().int().min(1).max(MAX_PAGE_SIZE),
-  organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
-  page: zod.coerce.number().int().min(1),
-}
-
-const productsQuerySchema = zod.strictObject({
-  ...pageQuery,
-  is_archived: zod.stringbool().optional(),
-  sorting: zod.literal(POLAR_PRODUCT_SORTING.NAME),
-})
-
-const productNameSchema = zod.string().min(POLAR_PRODUCT_NAME_MIN_LENGTH)
-
-const productCreateSchema = zod.strictObject({
-  description: zod.string().nullable().optional(),
-  name: productNameSchema,
-  prices: zod.tuple([adHocPriceSchema]),
-  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).optional(),
-} satisfies RequestSchema<models.ProductCreateOneTime>)
-
-const productUpdateSchema = zod.strictObject({
-  description: zod.string().nullable().optional(),
-  is_archived: zod.boolean().nullable().optional(),
-  name: productNameSchema.nullable().optional(),
-  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).nullable().optional(),
-} satisfies RequestSchema<models.ProductUpdate>)
-
 const refundCreateSchema = zod.strictObject({
   amount: zod.int().positive(),
   comment: zod.string().nullable().optional(),
@@ -460,7 +410,7 @@ const createCheckout = async (request: Request) => {
     return invalid("body", zod.prettifyError(body.error))
   }
   const [productId] = body.data.products
-  const catalogueProduct = products.get(productId)
+  const catalogueProduct = findPolarProduct(productId)
   if (catalogueProduct === undefined) {
     return invalid("body.products", `${productId} is not a product of the organization`)
   }
@@ -627,71 +577,6 @@ const updateLicenseKey = async (request: Request, match: URLPatternResult) => {
   return respond(HTTP_STATUS.OK, read satisfies models.LicenseKeyRead)
 }
 
-const listProducts = (request: Request) => {
-  const query = productsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
-  if (!query.success) {
-    return invalid("query", zod.prettifyError(query.error))
-  }
-  const { is_archived: archived, limit, page } = query.data
-  const items = [...products.values()]
-    .filter(({ isArchived = false }) => archived === undefined || isArchived === archived)
-    .toSorted((first, second) => first.name.localeCompare(second.name))
-    .map((product) => {
-      const benefit = licenseKeyBenefits.get(product.id)
-      return polarProduct(env.POLAR_ORGANIZATION_ID, product, benefit === undefined ? [] : [benefit])
-    })
-  return respond(HTTP_STATUS.OK, {
-    items: items.slice((page - 1) * limit, page * limit),
-    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-  } satisfies models.ListResourceProduct)
-}
-
-const productReply = (status: number, product: PolarProduct): Reply => {
-  const benefit = licenseKeyBenefits.get(product.id)
-  return respond(status, polarProduct(env.POLAR_ORGANIZATION_ID, product, benefit === undefined ? [] : [benefit]))
-}
-
-const createProduct = async (request: Request) => {
-  const body = productCreateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid("body", zod.prettifyError(body.error))
-  }
-  const { description, name, prices, visibility } = body.data
-  const [price] = prices
-  const product: PolarProduct = {
-    ...(description !== undefined && description !== null && { description }),
-    id: crypto.randomUUID(),
-    name,
-    price: { amount: price.price_amount, currency: price.price_currency },
-    recurringInterval: null,
-    ...(visibility !== undefined && { visibility }),
-  }
-  products.set(product.id, product)
-  return productReply(HTTP_STATUS.CREATED, product)
-}
-
-const updateProduct = async (request: Request, match: URLPatternResult) => {
-  const productId = resourceId(match)
-  const body = productUpdateSchema.safeParse(await request.json())
-  if (!body.success) {
-    return invalid("body", zod.prettifyError(body.error))
-  }
-  const product = products.get(productId)
-  if (product === undefined) {
-    return notFound()
-  }
-  const { description, is_archived: isArchived, name, visibility } = body.data
-  const updated: PolarProduct = {
-    ...product,
-    ...(description !== undefined && description !== null && { description }),
-    ...(isArchived !== undefined && isArchived !== null && { isArchived }),
-    ...(name !== undefined && name !== null && { name }),
-    ...(visibility !== undefined && visibility !== null && { visibility }),
-  }
-  products.set(productId, updated)
-  return productReply(HTTP_STATUS.OK, updated)
-}
-
 const createRefund = async (request: Request) => {
   const body = refundCreateSchema.safeParse(await request.json())
   if (!body.success) {
@@ -765,10 +650,8 @@ const ENDPOINTS: readonly Endpoint[] = [
   },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: listProducts, scope: POLAR_SCOPE.PRODUCTS },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
-  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.PRODUCTS }), respond: createProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
-  { method: "PATCH", pattern: new URLPattern({ pathname: POLAR_API.PRODUCT }), respond: updateProduct, scope: POLAR_SCOPE.PRODUCTS_WRITE },
+  ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,
   ...POLAR_DISPUTE_ENDPOINTS,
 ]

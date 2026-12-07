@@ -11,7 +11,7 @@ import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-use
 import { UserLicensePending, UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/license-pending"
 import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
 
-interface UserProfileSection {
+interface UserProfileSectionOption {
   readonly key: string
   readonly load: (context: { readonly queryClient: QueryClient; readonly userId: string }) => Promise<unknown>
   readonly Pending: () => JSX.Element
@@ -43,13 +43,17 @@ export const USER_PROFILE_SECTIONS = [
     key: "orders",
     load: ({ queryClient, userId }) => queryClient.query(userOrdersQuery({ userId })),
   },
-] as const satisfies readonly UserProfileSection[]
+] as const satisfies readonly UserProfileSectionOption[]
 
 export type UserProfileSectionKey = (typeof USER_PROFILE_SECTIONS)[number]["key"]
 
+export interface UserProfileSection extends UserProfileSectionOption {
+  readonly key: UserProfileSectionKey
+}
+
 export const UserProfileSectionsPending = (): JSX.Element => (
   <>
-    {USER_PROFILE_SECTIONS.map(({ key, Pending }) => (
+    {USER_PROFILE_SECTIONS.map(({ key, Pending }: UserProfileSection) => (
       <Pending key={key} />
     ))}
   </>

@@ -14,6 +14,18 @@ export const LEGAL_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "legal-structured-data",
+    outcome: "Each legal document describes itself to search engines as a web page with a breadcrumb from the home page",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "legal.spec.ts", title: "/terms describes itself in structured data as a web page one step below the home page" },
+      { spec: "legal.spec.ts", title: "/privacy describes itself in structured data as a web page one step below the home page" },
+      { spec: "legal.spec.ts", title: "/refunds describes itself in structured data as a web page one step below the home page" },
+      { spec: "legal.spec.ts", title: "/licence describes itself in structured data as a web page one step below the home page" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "sign-up-consent-links",
     outcome: "The sign-up form links the terms and the privacy policy it asks the visitor to accept",
     status: FLOW_STATUS.COVERED,

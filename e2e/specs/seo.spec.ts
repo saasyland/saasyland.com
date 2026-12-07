@@ -281,12 +281,19 @@ for (const { from, hash = "", to } of MOVED_PAGES) {
   }
 }
 
-const CANONICAL_REDIRECTS = [
-  [`${ROUTES.FEATURES}/`, ROUTES.FEATURES],
-  [`/${I18N.DEFAULT_LOCALE}`, ROUTES.HOME],
-  [`/${I18N.DEFAULT_LOCALE}${ROUTES.FEATURES}`, ROUTES.FEATURES],
-  [`${localizePathname({ locale: "de-DE", pathname: ROUTES.FEATURES })}/`, localizePathname({ locale: "de-DE", pathname: ROUTES.FEATURES })],
-] as const
+const REDIRECT_LOCALE = "de-DE"
+
+const canonicalRedirects = (pathname: string): (readonly [string, string])[] => {
+  const localized = localizePathname({ locale: REDIRECT_LOCALE, pathname })
+  const redirects: (readonly [string, string])[] = [
+    [`${localized}/`, localized],
+    [`/${I18N.DEFAULT_LOCALE}${pathname === ROUTES.HOME ? "" : pathname}`, pathname],
+  ]
+
+  return pathname === ROUTES.HOME ? redirects : [...redirects, [`${pathname}/`, pathname]]
+}
+
+const CANONICAL_REDIRECTS = [ROUTES.HOME, ROUTES.FEATURES].flatMap((pathname) => canonicalRedirects(pathname))
 
 for (const [path, canonical] of CANONICAL_REDIRECTS) {
   test(`${path} answers 308 with ${canonical}, for a browser and for any other client`, async ({ baseURL, request }) => {

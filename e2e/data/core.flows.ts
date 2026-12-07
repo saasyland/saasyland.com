@@ -160,10 +160,11 @@ export const CORE_FLOWS = [
     outcome: "An address with a trailing slash or the default locale's prefix answers 308 with the page's canonical address, for a browser and for any other client",
     status: FLOW_STATUS.COVERED,
     tests: [
-      { spec: "seo.spec.ts", title: "/features/ answers 308 with /features, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/de-DE/ answers 308 with /de-DE, for a browser and for any other client" },
       { spec: "seo.spec.ts", title: "/en-US answers 308 with /, for a browser and for any other client" },
-      { spec: "seo.spec.ts", title: "/en-US/features answers 308 with /features, for a browser and for any other client" },
       { spec: "seo.spec.ts", title: "/de-DE/features/ answers 308 with /de-DE/features, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/en-US/features answers 308 with /features, for a browser and for any other client" },
+      { spec: "seo.spec.ts", title: "/features/ answers 308 with /features, for a browser and for any other client" },
     ],
   },
   {

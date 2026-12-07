@@ -22,7 +22,7 @@ import {
   snippetLengthProblems,
   untranslatedSnippetProblems,
 } from "~/src/lib/seo"
-import { SVG_ICON, WEB_MANIFEST_CONTENT, icoFile } from "~/src/lib/site-icons"
+import { SVG_ICON, WEB_MANIFEST_CONTENT } from "~/src/lib/site-icons"
 import { buildSitemap, listedPages } from "~/src/lib/sitemap"
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
@@ -97,10 +97,7 @@ const imagePath = (url: string): string => {
 
 const render = await createSocialCardRenderer()
 const icons = new Map<string, () => Promise<Buffer | string>>([
-  [
-    SITE_ICONS.FAVICON.PATH,
-    async () => icoFile(await Promise.all(SITE_ICONS.FAVICON.SIZES.map(async (size) => ({ png: await render.mark(size), size })))),
-  ],
+  [SITE_ICONS.FAVICON.PATH, render.favicon],
   [SITE_ICONS.SVG.PATH, () => Promise.resolve(SVG_ICON)],
   [SITE_ICONS.APPLE_TOUCH.PATH, () => render.logo(SITE_ICONS.APPLE_TOUCH.SIZE)],
   ...SITE_ICONS.MANIFEST.map(({ PATH, SIZE }): [string, () => Promise<Buffer>] => [PATH, () => render.logo(SIZE)]),

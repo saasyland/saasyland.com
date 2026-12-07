@@ -1,17 +1,21 @@
 import type { ReactElement } from "react"
 
-import { Renderer } from "@takumi-rs/core"
+import { type OutputFormat, Renderer } from "@takumi-rs/core"
 import { fromJsx } from "@takumi-rs/helpers/jsx"
 import { readFile } from "node:fs/promises"
+import sharp from "sharp"
 
 import { loadFontFaces } from "~/src/integrations/takumi/takumi.fonts"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { SOCIAL_IMAGE } from "~/src/lib/seo"
+import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
+import { icoFile } from "~/src/lib/site-icons"
 
 import { LogoCard, MarkCard, PageCard, SiteCard } from "~/src/presentation/social-card"
 
 const STYLESHEET = "src/presentation/styles/globals.css"
+
+const RGBA_PIXELS = { CHANNELS: 4, FORMAT: "raw" } as const
 
 interface PageCardInput {
   readonly lang: SupportedLocale
@@ -25,16 +29,29 @@ export const createSocialCardRenderer = async () => {
 
   const render = async (
     card: ReactElement,
-    { height = SOCIAL_IMAGE.HEIGHT, lang, width = SOCIAL_IMAGE.WIDTH }: { height?: number; lang: SupportedLocale; width?: number },
+    {
+      format = SOCIAL_IMAGE.FORMAT,
+      height = SOCIAL_IMAGE.HEIGHT,
+      lang,
+      width = SOCIAL_IMAGE.WIDTH,
+    }: { format?: OutputFormat; height?: number; lang: SupportedLocale; width?: number },
   ): Promise<Buffer> => {
     const { css, node } = await fromJsx(card)
 
-    return renderer.render(node, { css: [stylesheet, ...css], fonts, format: SOCIAL_IMAGE.FORMAT, height, lang, width })
+    return renderer.render(node, { css: [stylesheet, ...css], fonts, format, height, lang, width })
+  }
+
+  const mark = async (size: number): Promise<Buffer> => {
+    const pixels = await render(<MarkCard />, { format: RGBA_PIXELS.FORMAT, height: size, lang: I18N.DEFAULT_LOCALE, width: size })
+
+    return sharp(pixels, { raw: { channels: RGBA_PIXELS.CHANNELS, height: size, width: size } })
+      .png()
+      .toBuffer()
   }
 
   return {
+    favicon: async () => icoFile(await Promise.all(SITE_ICONS.FAVICON.SIZES.map(async (size) => ({ png: await mark(size), size })))),
     logo: (size: number) => render(<LogoCard />, { height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
-    mark: (size: number) => render(<MarkCard />, { height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
     page: ({ lang, section, title }: PageCardInput) => render(<PageCard section={section} title={title} />, { lang }),
     site: () => render(<SiteCard />, { lang: I18N.DEFAULT_LOCALE }),
   }

@@ -1,3 +1,4 @@
+import sharp from "sharp"
 import { describe, expect, it } from "vite-plus/test"
 
 import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.render"
@@ -7,6 +8,16 @@ import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE } from "~/src/lib/seo"
 const PNG_SIGNATURE = Buffer.from("89504E470D0A1A0A", "hex")
 const WIDTH_OFFSET = 16
 const HEIGHT_OFFSET = 20
+const ICO = { BITS_PER_PIXEL: 6, ENTRY_BYTES: 16, HEADER_BYTES: 6, IMAGE_BYTES: 8, IMAGE_OFFSET: 12 } as const
+const RGBA = 4
+const BITS_PER_CHANNEL = 8
+const ALPHA = -1
+const TRANSPARENT = 0
+const OPAQUE = 255
+
+const pixelAt = ({ column, pixels, row, size }: { column: number; pixels: Buffer; row: number; size: number }): number[] => [
+  ...pixels.subarray((row * size + column) * RGBA, (row * size + column + 1) * RGBA),
+]
 
 const expectSocialImage = (png: Buffer): void => {
   expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
@@ -38,18 +49,52 @@ describe("createSocialCardRenderer", () => {
     expectSocialImage(await render.page(card))
   })
 
-  it.each([ORGANIZATION_LOGO.SIZE, SITE_ICONS.APPLE_TOUCH.SIZE, ...SITE_ICONS.FAVICON.SIZES])(
-    "renders the logo on the background and the bare mark as square PNGs of %i pixels",
+  it.each([ORGANIZATION_LOGO.SIZE, SITE_ICONS.APPLE_TOUCH.SIZE, ...SITE_ICONS.MANIFEST.map(({ SIZE }) => SIZE)])(
+    "renders the logo on the background as a square PNG of %i pixels",
     async (size) => {
       const render = await renderer
-      const pngs = await Promise.all([render.logo(size), render.mark(size)])
+      const png = await render.logo(size)
 
-      for (const png of pngs) {
-        expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
-        expect([png.readUInt32BE(WIDTH_OFFSET), png.readUInt32BE(HEIGHT_OFFSET)]).toStrictEqual([size, size])
-      }
+      expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)
+      expect([png.readUInt32BE(WIDTH_OFFSET), png.readUInt32BE(HEIGHT_OFFSET)]).toStrictEqual([size, size])
     },
   )
+
+  it("packs the favicon from RGBA PNGs of the mark at each size, transparent around it and opaque on it in the logo's colour", async () => {
+    const render = await renderer
+    const favicon = await render.favicon()
+
+    for (const [index, size] of SITE_ICONS.FAVICON.SIZES.entries()) {
+      const entry = favicon.subarray(ICO.HEADER_BYTES + index * ICO.ENTRY_BYTES)
+      const offset = entry.readUInt32LE(ICO.IMAGE_OFFSET)
+      const png = favicon.subarray(offset, offset + entry.readUInt32LE(ICO.IMAGE_BYTES))
+      const logoPng = await render.logo(size)
+      const [{ channels, isPalette }, mark, logo] = await Promise.all([
+        sharp(png).metadata(),
+        sharp(png).raw().toBuffer(),
+        sharp(logoPng).ensureAlpha().raw().toBuffer(),
+      ])
+      const last = size - 1
+      const centre = Math.floor(size / 2)
+      const corners = [
+        { column: 0, row: 0 },
+        { column: last, row: 0 },
+        { column: 0, row: last },
+        { column: last, row: last },
+      ]
+
+      expect({ bitsPerPixel: entry.readUInt16LE(ICO.BITS_PER_PIXEL), channels, isPalette }).toStrictEqual({
+        bitsPerPixel: RGBA * BITS_PER_CHANNEL,
+        channels: RGBA,
+        isPalette: false,
+      })
+      expect(corners.map((corner) => pixelAt({ ...corner, pixels: mark, size }).at(ALPHA))).toStrictEqual(corners.map(() => TRANSPARENT))
+      expect(pixelAt({ column: centre, pixels: mark, row: centre, size })).toStrictEqual([
+        ...pixelAt({ column: centre, pixels: logo, row: centre, size }).slice(0, ALPHA),
+        OPAQUE,
+      ])
+    }
+  })
 
   it("renders different titles into different images", async () => {
     const render = await renderer

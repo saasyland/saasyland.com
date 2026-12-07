@@ -142,7 +142,7 @@
         "saasyland": "VitestとPlaywright、カバレッジ{coverageThreshold, number}%をCIで強制",
         "supastarter": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開",
         "makerkit": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開",
-        "tanstarter": "VitestとPlaywright、Workerのスモークテストと決済サンドボックスでのテスト、カバレッジのしきい値は非公開"
+        "tanstarter": "Vitest、Playwright、Workerのスモークテスト、決済サンドボックスでのテスト、カバレッジのしきい値は非公開"
       },
       "source": {
         "label": "購入前に読めるコード",

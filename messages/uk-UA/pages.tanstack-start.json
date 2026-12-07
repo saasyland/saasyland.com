@@ -142,7 +142,7 @@
         "saasyland": "Vitest і Playwright, покриття {coverageThreshold, number}% обов’язкове в CI",
         "supastarter": "Наскрізні тести на Playwright; порогу покриття не опубліковано",
         "makerkit": "Наскрізні тести на Playwright; порогу покриття не опубліковано",
-        "tanstarter": "Vitest і Playwright, із димовими тестами Worker і тестами в пісочницях платіжних провайдерів; порогу покриття не опубліковано"
+        "tanstarter": "Vitest, Playwright, димові тести Worker і тести в платіжних пісочницях; порогу покриття не опубліковано"
       },
       "source": {
         "label": "Код, який можна прочитати заздалегідь",

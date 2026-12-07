@@ -142,7 +142,7 @@
         "saasyland": "Vitest e Playwright, {coverageThreshold, number}% de cobertura exigida na CI",
         "supastarter": "Testes end-to-end com Playwright; nenhum limite de cobertura publicado",
         "makerkit": "Testes end-to-end com Playwright; nenhum limite de cobertura publicado",
-        "tanstarter": "Vitest e Playwright, com smoke tests do Worker e testes nos sandboxes dos provedores de pagamento; nenhum limite de cobertura publicado"
+        "tanstarter": "Vitest, Playwright, smoke tests do Worker e testes em sandboxes de pagamento; nenhum limite de cobertura publicado"
       },
       "source": {
         "label": "Código para ler antes",

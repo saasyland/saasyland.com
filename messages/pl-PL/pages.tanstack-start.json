@@ -142,7 +142,7 @@
         "saasyland": "Vitest i Playwright, próg {coverageThreshold, number}% pokrycia wymuszany w CI",
         "supastarter": "Testy end-to-end w Playwright; brak opublikowanego progu pokrycia",
         "makerkit": "Testy end-to-end w Playwright; brak opublikowanego progu pokrycia",
-        "tanstarter": "Vitest i Playwright, z testami dymnymi Workera i testami w piaskownicach dostawców płatności; brak opublikowanego progu pokrycia"
+        "tanstarter": "Vitest, Playwright, testy dymne Workera i testy w piaskownicach płatności; brak opublikowanego progu pokrycia"
       },
       "source": {
         "label": "Kod do przeczytania przed zakupem",

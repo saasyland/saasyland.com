@@ -142,7 +142,7 @@
         "saasyland": "Vitest und Playwright, {coverageThreshold, number} % Abdeckung in der CI erzwungen",
         "supastarter": "End-to-End-Tests mit Playwright; keine Abdeckungsschwelle veröffentlicht",
         "makerkit": "End-to-End-Tests mit Playwright; keine Abdeckungsschwelle veröffentlicht",
-        "tanstarter": "Vitest und Playwright, dazu Smoke-Tests für den Worker und Tests in den Sandboxes der Zahlungsanbieter; keine Abdeckungsschwelle veröffentlicht"
+        "tanstarter": "Vitest, Playwright, Smoke-Tests des Workers und Tests in Zahlungs-Sandboxes; keine Abdeckungsschwelle veröffentlicht"
       },
       "source": {
         "label": "Code vor dem Kauf lesen",

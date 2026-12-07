@@ -142,7 +142,7 @@
         "saasyland": "Vitest et Playwright, {coverageThreshold, number} % de couverture imposée en CI",
         "supastarter": "Tests de bout en bout Playwright ; aucun seuil de couverture publié",
         "makerkit": "Tests de bout en bout Playwright ; aucun seuil de couverture publié",
-        "tanstarter": "Vitest et Playwright, avec des tests de fumée du Worker et des tests dans les bacs à sable des prestataires de paiement ; aucun seuil de couverture publié"
+        "tanstarter": "Vitest, Playwright, tests de fumée du Worker et tests en bac à sable de paiement ; aucun seuil de couverture publié"
       },
       "source": {
         "label": "Code à lire avant d’acheter",

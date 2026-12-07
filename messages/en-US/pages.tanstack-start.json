@@ -142,7 +142,7 @@
         "saasyland": "Vitest and Playwright, {coverageThreshold, number}% coverage enforced in CI",
         "supastarter": "Playwright end-to-end tests; no coverage threshold published",
         "makerkit": "Playwright end-to-end tests; no coverage threshold published",
-        "tanstarter": "Vitest and Playwright, with Worker smoke and payment sandbox suites; no coverage threshold published"
+        "tanstarter": "Vitest, Playwright, Worker smoke and payment sandbox tests; no coverage threshold published"
       },
       "source": {
         "label": "Code to read first",

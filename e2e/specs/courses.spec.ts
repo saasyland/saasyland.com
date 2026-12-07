@@ -1,8 +1,9 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
 import { expect, test } from "../fixtures/auth"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "../fixtures/server-functions"
 import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
@@ -19,6 +20,21 @@ const signIn = async (authPage: AuthPage, email: string): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
+}
+
+const SERVER_FUNCTIONS = `**${SERVER_FUNCTION_PATH}**`
+
+const openWithServerFunctionsHeld = async (page: Page, link: Locator, lessonFunctionId: string): Promise<() => void> => {
+  const preloaded = page.waitForResponse((response) => response.url().includes(lessonFunctionId))
+  await link.hover()
+  await preloaded
+  const held = Promise.withResolvers<void>()
+  await page.route(SERVER_FUNCTIONS, async (route) => {
+    await held.promise
+    await route.continue()
+  })
+  await link.click()
+  return held.resolve
 }
 
 const signedPlaylist = (page: Page) => page.waitForResponse((response) => /\/media\/[\da-z]+\.[\da-f]{64}\/.+\/master\.m3u8$/u.test(response.url()))
@@ -40,6 +56,38 @@ test.describe("courses", () => {
     await expect(page).toHaveURL(lessonPath(preview.slug))
     expect((await playlist).status()).toBe(200)
     await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
+  })
+
+  test("a lesson the pointer rests on, in the curriculum or as the next lesson, opens with its player while every server function is held", async ({
+    appPage,
+    page,
+  }) => {
+    const [lessonFunction, playbackFunction] = await Promise.all([builtServerFunction("getLesson"), builtServerFunction("getLessonPlayback")])
+    const playbackCalls: string[] = []
+    page.on("request", (request) => {
+      if (request.url().includes(playbackFunction.id)) {
+        playbackCalls.push(request.url())
+      }
+    })
+    await page.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+
+    const releaseLesson = await openWithServerFunctionsHeld(
+      page,
+      page.getByRole("main").getByRole("link", { name: new RegExp(preview.title["en-US"], "u") }),
+      lessonFunction.id,
+    )
+    await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
+    await expect(page.locator("video")).toHaveCount(1)
+    await expect(page.locator("[aria-busy=true], .aspect-video[data-slot=skeleton]")).toHaveCount(0)
+    releaseLesson()
+    await page.unrouteAll({ behavior: "wait" })
+
+    const releaseNext = await openWithServerFunctionsHeld(page, page.getByRole("link", { name: new RegExp(`^Next lesson`, "u") }), lessonFunction.id)
+    await expect(page.getByRole("heading", { level: 1, name: account.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
+    releaseNext()
+    expect(playbackCalls).toStrictEqual([])
   })
 
   test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({ appPage, page }) => {

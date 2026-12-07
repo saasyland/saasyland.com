@@ -117,51 +117,6 @@ describe("course route loaders", () => {
     expect(page?.meta).toContainEqual({ content: "The walkthrough", property: "og:image:alt" })
   })
 
-  it("signs the stream of a lesson the viewer may watch while the page renders", async () => {
-    signOut()
-
-    const router = await load("/courses/the-walkthrough/boundaries")
-
-    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
-      pathname: "/courses/the-walkthrough/boundaries",
-      title: "Boundaries · The walkthrough",
-    })
-    await vi.waitFor(() => {
-      expect(
-        router.options.context.queryClient.getQueryData(
-          lessonPlaybackQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries" }).queryKey,
-        ),
-      ).toHaveProperty("src")
-    })
-    expect(
-      router.options.context.queryClient.getQueryData(
-        lessonQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries", locale: "en-US" }).queryKey,
-      ),
-    ).toHaveProperty("lesson.slug", "boundaries")
-  })
-
-  it("does not sign a stream for a text lesson", async () => {
-    signOut()
-    await makeTextLesson(LESSON_IDS.PREVIEW)
-
-    const router = await load("/courses/the-walkthrough/boundaries")
-
-    expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
-  })
-
-  it.each([
-    { name: "a locked lesson", path: "/courses/the-walkthrough/billing", role: ROLE_CODES.CUSTOMER },
-    { name: "a lesson without a recording", path: "/courses/the-walkthrough/coverage", role: ROLE_CODES.ADMIN },
-  ])("does not sign a stream for $name", async ({ path, role }) => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-
-    const router = await load(path)
-
-    expect(router.state.matches.at(-1)?.status).toBe("success")
-    expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
-  })
-
   it.each([
     "/courses/missing",
     "/courses/unreleased",
@@ -191,4 +146,64 @@ describe("course route loaders", () => {
       expect(failed?.meta).toContainEqual({ content: `${APP_URL}${ROUTES.COURSES}`, property: "og:url" })
     },
   )
+})
+
+describe("the lesson's stream in the loader", () => {
+  it("hands the player the stream the lesson came with, so the page asks for nothing more", async () => {
+    signOut()
+
+    const router = await load("/courses/the-walkthrough/boundaries")
+    const { queryClient } = router.options.context
+    const playback = lessonPlaybackQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries" }).queryKey
+    const page = queryClient.getQueryData(
+      lessonQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries", locale: "en-US" }).queryKey,
+    )
+
+    expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
+      pathname: "/courses/the-walkthrough/boundaries",
+      title: "Boundaries · The walkthrough",
+    })
+    expect(page).toHaveProperty("lesson.slug", "boundaries")
+    expect(page?.playback).toHaveProperty("src")
+    expect(queryClient.getQueryData(playback)).toBe(page?.playback)
+    expect(queryClient.getQueryState(playback)).toMatchObject({ dataUpdateCount: 0, fetchStatus: "idle", status: "success" })
+  })
+
+  it("keeps a stream the viewer already holds instead of the lesson's", async () => {
+    signOut()
+    const router = getRouter()
+    const { queryClient } = router.options.context
+    const playback = lessonPlaybackQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries" }).queryKey
+    const held = await queryClient.query(lessonPlaybackQuery({ courseSlug: "the-walkthrough", lessonSlug: "boundaries" }))
+    router.update({
+      context: router.options.context,
+      history: createMemoryHistory({ initialEntries: ["/courses/the-walkthrough/boundaries"] }),
+    })
+
+    await router.load()
+
+    expect(queryClient.getQueryData(playback)).toBe(held)
+  })
+
+  it("does not sign a stream for a text lesson", async () => {
+    signOut()
+    await makeTextLesson(LESSON_IDS.PREVIEW)
+
+    const router = await load("/courses/the-walkthrough/boundaries")
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
+  })
+
+  it.each([
+    { name: "a locked lesson", path: "/courses/the-walkthrough/billing", role: ROLE_CODES.CUSTOMER },
+    { name: "a lesson without a recording", path: "/courses/the-walkthrough/coverage", role: ROLE_CODES.ADMIN },
+  ])("does not sign a stream for $name", async ({ path, role }) => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
+
+    const router = await load(path)
+
+    expect(router.state.matches.at(-1)?.status).toBe("success")
+    expect(router.options.context.queryClient.getQueryCache().findAll({ queryKey: LESSON_QUERY_KEYS.PLAYBACK })).toStrictEqual([])
+  })
 })

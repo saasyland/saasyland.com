@@ -93,7 +93,7 @@ Panel administracyjny, panel klienta i strony kursów są renderowane w Workerze
 - `/admin` czeka na najnowsze konta, które jego `DataGrid` odczytuje przez `useQuery`. Każda statystyka i każdy panel docierają strumieniowo we własnej granicy, więc na Polara czeka tylko liczba produktów.
 - `/admin/products` przesyła strumieniowo swoją siatkę.
 - `/app/billing` przesyła strumieniowo zamówienia i subskrypcje oraz zależny od nich przycisk prowadzący do portalu klienta Polara.
-- Lekcja przesyła strumieniowo swój odtwarzacz: gdy tylko loader wie, że lekcję można odtworzyć, zaczyna podpisywać strumień bez czekania na wynik, więc tytuł, tekst i spis treści opuszczają Workera, zanim podpisany strumień powstanie, a odtwarzacz wypełnia swój szkielet.
+- Lekcja przesyłała strumieniowo swój odtwarzacz, a w tym czasie druga funkcja serwerowa podpisywała jej strumień. Teraz `getLesson` sama podpisuje strumień, bez żadnego własnego odczytu, więc odtwarzacz przychodzi z pierwszą częścią strony ([Lekcja przychodzi razem ze strumieniem](#a-lesson-arrives-with-its-stream)).
 
 Zmierzone na buildach `bun run build:test` serwowanych przez `bun run start:test`, z user agentem przeglądarki i z sesją w pliku cookie, w 3 przeplatanych rundach po 10 żądań na stronę i build. Build testowy odpowiada za Polara z atrapy w pamięci; w tych przebiegach czekała ona 300 ms przed każdą odpowiedzią, aby zastąpić wymianę z API Polara. D1 jest w buildzie testowym lokalne. Pierwszy bajt to czas do nadejścia nagłówków odpowiedzi, które TanStack Start wysyła z pierwszą częścią strony; każda komórka to mediana median z trzech rund:
 
@@ -108,7 +108,30 @@ Zmierzone na buildach `bun run build:test` serwowanych przez `bun run start:test
 
 Robot wyszukiwarki dostaje całą stronę w pierwszej odpowiedzi, z każdą sekcją na swoim miejscu: TanStack Start czeka na każdą sekcję, zanim odpowie na żądanie, którego user agenta rozpoznaje `isbot`, a łatka router-core nie pozwala routerowi wcześniej czytać strumienia Reacta ([Zależności](/docs/conventions/dependencies)). `isbot` uznaje za roboty także `curl` i `fetch` z Bun i Node, więc skrypt, który mierzy przesyłanie strumieniowe, musi wysyłać user agenta przeglądarki.
 
-`src/routes/__test__/admin-products-loaders.test.ts` sprawdza, że `/admin` i `/admin/products` renderują się, gdy katalog Polara wciąż się wczytuje, a `app-billing-routes.component.test.tsx` i `lesson-routes.component.test.tsx`, że historia płatności i odtwarzacz pokazują szkielety, dopóki ich dane docierają strumieniowo.
+`src/routes/__test__/admin-products-loaders.test.ts` sprawdza, że `/admin` i `/admin/products` renderują się, gdy katalog Polara wciąż się wczytuje, `app-billing-routes.component.test.tsx`, że historia płatności pokazuje szkielet, dopóki jej dane docierają strumieniowo, a `lesson-routes.component.test.tsx`, że odtwarzacz zachowuje swoje miejsce, gdy strumień wczytuje się ponownie.
+
+## Lekcja przychodzi razem ze strumieniem [#a-lesson-arrives-with-its-stream]
+
+`defaultPreload: "intent"` ładuje lekcję, gdy kursor spoczywa na linku do niej: w programie, w spisie treści kursu, przy poprzedniej i następnej lekcji oraz na linkach **Następna** i **Zacznij kurs**, tak jak ładuje kurs z jego karty na `/courses`. Na saasyland.com 7 grudnia 2026 u niezalogowanego odwiedzającego lekcja otwierała się od 11 do 25 ms po kliknięciu, przed którym kursor spoczywał na jej linku przez 400 ms, od 91 do 179 ms po kliknięciu poprzedzonym 150 ms i od 183 do 298 ms po kliknięciu bez zatrzymania kursora, a żadna nie pokazała szkieletu; żadna z tych lekcji nie miała jeszcze wideo.
+
+Lekcja z wideo nadal pokazywała po kliknięciu szkielet odtwarzacza. Jej loader uruchamiał `getLessonPlayback`, która podpisuje strumień, dopiero gdy `getLesson` odpowiedziała, że widz może odtworzyć lekcję, więc zarówno wstępne ładowanie, jak i kliknięcie potrzebowały dwóch funkcji serwerowych, jednej po drugiej. Kliknięcie, które nastąpiło przed odpowiedzią drugiej, renderowało lekcję wokół szkieletu odtwarzacza, a szkielet zostawał do tej odpowiedzi.
+
+`getLesson` podpisuje teraz strumień lekcji, którą widz może odtworzyć (`isPlayable`, wyznaczane z `locked` samej lekcji), za pomocą `createPlayback`, tak jak robi to `getLessonPlayback`, i zwraca go jako `playback`. Podpis to HMAC identyfikatora wideo i czasu wygaśnięcia, bez żadnego własnego odczytu, więc odpowiedź `getLesson` i pierwsza część lekcji renderowanej przez Workera wychodzą tak samo wcześnie jak przedtem. Loader przekazuje strumień do `lessonPlaybackQuery` jako `initialData`, więc odtwarzacz, jego plakat i transkrypcja czytają go bez żądania, a strumień, który zapytanie już ma, zostaje, dzięki czemu odtwarzacz zachowuje swój adres podczas odtwarzania. `getLessonPlayback` podpisuje strumień ponownie dopiero wtedy, gdy zapytanie przestanie być świeże ([Poziomy dostępu](/docs/features/courses#access-levels)).
+
+Ponieważ strumień jest już pod ręką, odtwarzacz następnej lekcji renderuje się od razu, zamiast przechodzić przez szkielet, dlatego `lesson-stage.tsx` używa identyfikatora lekcji jako klucza `LessonPlayer`: każda lekcja montuje własny odtwarzacz, który zaczyna od zapisanej pozycji tej lekcji i sam odmierza odstępy między zapisami, zamiast przejmować element `video`, pozycję i interwał poprzedniej lekcji.
+
+Zmierzone na buildach `bun run build:test` w Chromium z rozgrzaną pamięcią podręczną przeglądarki i włączonym oszczędzaniem danych, tak aby nagłówek niczego nie ładował wstępnie, z 40 ms dodanymi do każdego żądania i każdą funkcją serwerową wstrzymaną o 150 ms, aby zastąpić Workera i D1, jako odwiedzający i jako kursant z licencją Komplet, po 2–4 kliknięcia na wiersz, od naciśnięcia do nagłówka lekcji i do jej elementu `video`:
+
+| Kliknięcie                             | Nagłówek przed | Odtwarzacz przed | Nagłówek i odtwarzacz po |
+| -------------------------------------- | -------------- | ---------------- | ------------------------ |
+| Lekcja w programie, po 300 ms na linku | 80–121 ms      | 390–438 ms       | 116–143 ms               |
+| Lekcja w programie, bez zatrzymania    | 306–339 ms     | 614–655 ms       | 336–399 ms               |
+| **Następna**, po 300 ms na linku       | 50–57 ms       | 255–262 ms       | 64–65 ms                 |
+| **Następna**, bez zatrzymania          | 260 ms         | 464–465 ms       | 277–349 ms               |
+
+Każda lekcja potrzebuje teraz jednej funkcji serwerowej zamiast dwóch, a po 300 ms na linku kliknięcie nie ma już nic do załadowania. Bez zatrzymania kursora na linku nagłówek może pojawić się do 60 ms później niż przedtem, bo odtwarzacz renderuje się razem z nim.
+
+`e2e/specs/courses.spec.ts` zatrzymuje kursor na lekcji w programie, a potem na linku **Następna lekcja**, wstrzymuje każdą funkcję serwerową, gdy tylko `getLesson` odpowie, i klika: każda lekcja pokazuje swój nagłówek, pierwsza także odtwarzacz, bez szkieletu, a `getLessonPlayback` nie zostaje ani razu wywołana. `src/routes/__test__/course-loaders.test.ts` sprawdza, że loader wypełnia zapytanie strumienia z lekcji bez żądania i zachowuje strumień, który zapytanie już ma, `lesson-page-use-cases.test.ts`, że `getLesson` podpisuje strumień dokładnie dla tych widzów, dla których podpisuje go `getLessonPlayback`, a `lesson-routes.component.test.tsx`, że **Następna** otwiera własny odtwarzacz na pozycji następnej lekcji.
 
 ## Strony nagłówka ładują się przed kliknięciem [#the-headers-pages-load-before-a-click]
 

@@ -24,7 +24,7 @@ export const LessonStage = ({ course, lesson, number, viewer }: LessonStageProps
   const t = useTranslations("pages.courses.lesson")
 
   if (isPlayable(lesson)) {
-    return <LessonPlayer courseSlug={course.slug} lesson={lesson} signedIn={viewer.signedIn} />
+    return <LessonPlayer courseSlug={course.slug} key={lesson.id} lesson={lesson} signedIn={viewer.signedIn} />
   }
 
   if (lesson.format === LESSON_FORMAT.TEXT && !lesson.locked) {

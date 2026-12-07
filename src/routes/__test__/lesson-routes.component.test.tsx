@@ -189,6 +189,27 @@ describe("lesson page", () => {
     ])
   })
 
+  it("opens the next lesson in a player of its own, at that lesson's position and with its own interval between saves", async () => {
+    const user = userEvent.setup({ delay: null })
+    await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/boundaries" })
+    const first = await screen.findByTestId("video-player")
+    player.get("props")?.onProgress?.(30)
+
+    await user.click(screen.getByRole("link", { name: `${messages.lesson.upNext} Sessions` }))
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Sessions" })).toBeVisible()
+    expect(screen.getByTestId("video-player")).not.toBe(first)
+    expect(screen.getByTestId("video-player")).toHaveAttribute("data-start", "42.5")
+    player.get("props")?.onProgress?.(43)
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledTimes(2)
+    })
+    expect(save.mock.calls.map(([input]) => input)).toStrictEqual([
+      { completed: false, lessonId: "lesson-boundaries", positionMs: 30_000 },
+      { completed: false, lessonId: "lesson-sessions", positionMs: 43_000 },
+    ])
+  })
+
   it("marks a lesson complete from the button", async () => {
     const user = userEvent.setup({ delay: null })
     await renderCourses({ data: LEARNER_PAGE, path: "/courses/the-walkthrough/sessions" })

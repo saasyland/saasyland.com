@@ -93,7 +93,7 @@ The admin console, the workspace and the course pages render on the Worker for e
 - `/admin` awaits the newest accounts, which its `DataGrid` reads with `useQuery`. Each statistic and each panel streams in its own boundary, so only the product count waits for Polar.
 - `/admin/products` streams its grid.
 - `/app/billing` streams its orders and subscriptions, and the button to Polar's customer portal, which depends on them.
-- A lesson streams its player: once the loader knows the lesson can be played, it starts signing the stream without waiting for it, so the title, the text and the contents leave the Worker before the signed stream exists, and the player fills its skeleton.
+- A lesson streamed its player while a second server function signed its stream. `getLesson` now signs the stream itself, with no read of its own, so the player comes with the first part of the page ([A lesson arrives with its stream](#a-lesson-arrives-with-its-stream)).
 
 Measured on `bun run build:test` builds served by `bun run start:test`, with a browser's user agent and signed in by cookie, in 3 interleaved rounds of 10 requests per page and build. The test build answers Polar from an in-memory double; for these runs it waited 300 ms before each answer, to stand in for the round trip to Polar's API. D1 is local in the test build. The first byte is the time until the response's headers arrive, which TanStack Start sends with the first part of the page; each cell is the median of the three rounds' medians:
 
@@ -108,7 +108,30 @@ Measured on `bun run build:test` builds served by `bun run start:test`, with a b
 
 A crawler gets the whole page in its first response, with every section in place: TanStack Start waits for every section before it answers a request whose user agent `isbot` recognises, and the router-core patch keeps the router from reading React's stream before then ([Dependencies](/docs/conventions/dependencies)). `isbot` also counts `curl` and the `fetch` of Bun and Node as crawlers, so a script that measures streaming has to send a browser's user agent.
 
-`src/routes/__test__/admin-products-loaders.test.ts` checks that `/admin` and `/admin/products` render while the Polar catalogue is still loading, and `app-billing-routes.component.test.tsx` and `lesson-routes.component.test.tsx` that the billing history and the player hold their skeletons while their data streams.
+`src/routes/__test__/admin-products-loaders.test.ts` checks that `/admin` and `/admin/products` render while the Polar catalogue is still loading, `app-billing-routes.component.test.tsx` that the billing history holds its skeleton while its data streams, and `lesson-routes.component.test.tsx` that the player holds its place while a stream loads again.
+
+## A lesson arrives with its stream
+
+`defaultPreload: "intent"` loads a lesson while the pointer rests on a link to it: in the curriculum, the course contents, **Up next**, the previous and next lessons and **Start the course**, as it loads a course from its card on `/courses`. On saasyland.com on 7 December 2026, as a signed-out visitor, a lesson opened 11 to 25 ms after a click that followed 400 ms on its link, 91 to 179 ms after one that followed 150 ms, and 183 to 298 ms after a click with no rest, and none showed a skeleton; none of those lessons had a video yet.
+
+A lesson with a video still showed the player's skeleton after the click. Its loader started `getLessonPlayback`, which signs the stream, only once `getLesson` had answered that the viewer may play the lesson, so a preload and a click each needed two server functions, one after the other. A click that came before the second had answered rendered the lesson around the player's skeleton, which stayed until it did.
+
+`getLesson` now signs the stream of a lesson the viewer may play (`isPlayable`, from the lesson's own `locked`) with `createPlayback`, as `getLessonPlayback` does, and returns it as `playback`. Signing is an HMAC over the video's ID and the expiry, with no read of its own, so the answer of `getLesson` and the first part of a lesson the Worker renders leave as soon as before. The loader passes the stream to `lessonPlaybackQuery` as `initialData`, so the player, its poster and the transcript read it without a request, and a stream the query already holds stays, so a player keeps its address while it plays. `getLessonPlayback` signs the stream again only once the query has gone stale ([Access levels](/docs/features/courses#access-levels)).
+
+With its stream at hand, the next lesson's player renders at once instead of passing through its skeleton, so `lesson-stage.tsx` keys `LessonPlayer` by the lesson's ID: each lesson mounts a player of its own, which starts at that lesson's saved position and spaces its own saves, instead of taking over the previous lesson's `video` element, position and interval.
+
+Measured on `bun run build:test` builds in Chromium with a warm browser cache and data saver on, so the header loads nothing ahead, with 40 ms added to every request and every server function held 150 ms to stand in for the Worker and D1, as a visitor and as a Complete learner, 2 to 4 clicks per row, from the press to the lesson's heading and to its `video` element:
+
+| Click                                          | Heading before | Player before | Heading and player after |
+| ---------------------------------------------- | -------------- | ------------- | ------------------------ |
+| A lesson in the curriculum, after 300 ms on it | 80–121 ms      | 390–438 ms    | 116–143 ms               |
+| A lesson in the curriculum, with no rest       | 306–339 ms     | 614–655 ms    | 336–399 ms               |
+| **Up next**, after 300 ms on it                | 50–57 ms       | 255–262 ms    | 64–65 ms                 |
+| **Up next**, with no rest                      | 260 ms         | 464–465 ms    | 277–349 ms               |
+
+Each lesson now takes one server function instead of two, and 300 ms on a link leaves nothing for the click to load. With no rest on the link, the heading can come up to 60 ms later than before, because the player renders with it.
+
+`e2e/specs/courses.spec.ts` rests the pointer on a lesson in the curriculum and then on **Next lesson**, holds every server function once `getLesson` has answered and clicks: each lesson shows its heading, the first its player too, with no skeleton, and `getLessonPlayback` is never called. `src/routes/__test__/course-loaders.test.ts` checks that the loader fills the stream's query from the lesson without a request and keeps a stream the query already holds, `lesson-page-use-cases.test.ts` that `getLesson` signs the stream for exactly the viewers `getLessonPlayback` signs it for, and `lesson-routes.component.test.tsx` that **Up next** opens a player of its own at the next lesson's position.
 
 ## The header's pages load before a click
 

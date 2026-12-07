@@ -366,9 +366,22 @@ export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manif
 
 Removing the hints cut First Contentful Paint by about a third; keeping the entry hint at low priority cut mobile First Contentful Paint by another 375 ms. Never add preload hints back, for dependencies or for route chunks.
 
-The prerender, the Worker and the browser all render the head with this component, so a prerendered page and a page rendered for each request carry the same single hint, and hydration no longer adds the dropped hints back. Before, React put them back into the head of every prerendered page as it hydrated: `/` held 357 `modulepreload` links once hydrated, and now holds 154, the ones Vite's loader adds for the chunks the page imports as it hydrates. `scripts/verify-build.ts` fails the build when a prerendered page carries any other hint, and `e2e/specs/navigation.spec.ts` checks the HTML of the public pages and of the sign-in page, so a change in what TanStack Start emits is caught rather than silently undoing this.
+The prerender, the Worker and the browser all render the head with this component, so a prerendered page and a page rendered for each request carry the same single hint, and hydration no longer adds the dropped hints back. Before, React put them back into the head of every prerendered page as it hydrated: `/` held 357 `modulepreload` links once hydrated, and now holds 1, its entry hint, because Vite's loader no longer adds any either (see below). `scripts/verify-build.ts` fails the build when a prerendered page carries any other hint, and `e2e/specs/navigation.spec.ts` checks the HTML of the public pages and of the sign-in page, so a change in what TanStack Start emits is caught rather than silently undoing this.
 
 TanStack Start now emits every hint with `fetchpriority="low"`, so the rule was measured again in November 2026 on the landing page, five interleaved runs per variant. Keeping all 156 hints let the browser fetch the page's chunks in one wave instead of eleven and hydrated the CLI configurator 250 ms sooner on desktop and 315 ms sooner on a throttled phone, but First Contentful Paint came 68 ms later on desktop and 77 ms later on mobile. The hints stay stripped.
+
+Vite's own loader added hints as well. With `build.modulePreload` at its default, Vite's preload helper appended a `modulepreload` link for every module of a chunk before each dynamic import, such as a route chunk the router loads to hydrate a page or to preload a header page, and `/` held 178 of them once it had hydrated and preloaded the header's pages. `vite.config.ts` sets `modulePreload: false`, which leaves the helper only the stylesheets of a lazy chunk; the browser finds a chunk's imports as it parses it. Lighthouse 13.7 on the landing page, at seven times CPU slowdown, medians of five interleaved runs:
+
+| Measure                       | Before   | After    |
+| ----------------------------- | -------- | -------- |
+| Desktop score                 | 90       | 98       |
+| Desktop Total Blocking Time   | 245 ms   | 126 ms   |
+| Desktop Time to Interactive   | 1,136 ms | 714 ms   |
+| Mobile First Contentful Paint | 1,427 ms | 1,380 ms |
+| Mobile Total Blocking Time    | 136 ms   | 104 ms   |
+| Mobile Time to Interactive    | 4,202 ms | 2,288 ms |
+
+In Chrome with a throttled network and CPU, five loads per variant, the CLI configurator hydrated as early as before on desktop (1,871 against 1,875 ms) and 129 ms later on a phone (5,705 against 5,576 ms), because the browser now finds a chunk's imports one level at a time; the `load` event came 134 ms sooner there. The test "neither hydration nor the router's preloads add a hint to the head" in `e2e/specs/navigation.spec.ts` keeps it that way.
 
 Until December 2026 a build script removed the hints from the prerendered pages only, so the pages the Worker renders for each request still sent every one of them: 200 on `/courses` and 206 on a course page. Lighthouse 13.6 measured `bun run build:test` builds from before and after the change behind an HTTP/2 proxy with compression, with the desktop preset at 7 times CPU slowdown, in 9 interleaved rounds per page and preset; the table gives medians. Every run started at a load average between 7 and 20. The landing page, prerendered without the hints both before and after, is the control:
 

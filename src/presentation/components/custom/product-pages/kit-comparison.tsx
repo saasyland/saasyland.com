@@ -14,7 +14,7 @@ import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
-export const KITS_CHECKED_ON = "2026-12-05T00:00:00Z"
+export const KITS_CHECKED_ON = "2026-12-07T00:00:00Z"
 
 export const CHECKED_DATE_FORMAT = { dateStyle: "long", timeZone: "UTC" } as const
 
@@ -24,16 +24,19 @@ const KIT = {
   MAKERKIT: "makerkit",
   SAASYLAND: "saasyland",
   SUPASTARTER: "supastarter",
+  TANSTARTER: "tanstarter",
 } as const
 
-const LIST_PRICES = {
+export const LIST_PRICES = {
   [KIT.MAKERKIT]: { pro: 349, teams: 649 },
   [KIT.SUPASTARTER]: { agency: 1499, solo: 349, startup: 799 },
+  [KIT.TANSTARTER]: { lifetime: 199 },
 } as const
 
 const COMPARED_KITS = [
   { id: KIT.SUPASTARTER, name: "supastarter", url: "https://supastarter.dev/tanstack-start-saas-boilerplate" },
   { id: KIT.MAKERKIT, name: "MakerKit", url: "https://makerkit.dev/tanstack-start" },
+  { id: KIT.TANSTARTER, name: "TanStarter", url: "https://tanstarter.dev" },
 ] as const
 
 const ROWS = ["price", "delivery", "data", "hosting", "billing", "teams", "languages", "tests", "source"] as const
@@ -63,18 +66,18 @@ export const KitComparison = (): JSX.Element => {
   return (
     <>
       <div className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
-        <table className="w-full min-w-[46rem] border-collapse text-left">
+        <table className="w-full min-w-[58rem] border-collapse text-left">
           <caption className="sr-only">{t("label")}</caption>
           <thead>
             <tr>
               <th className="w-[16%] px-4 pb-3 align-bottom text-label font-normal text-muted-foreground uppercase" scope="col">
                 {t("feature")}
               </th>
-              <th className="w-[28%] px-4 pb-3 align-bottom text-body-sm font-semibold text-foreground" scope="col">
+              <th className="w-[21%] px-4 pb-3 align-bottom text-body-sm font-semibold text-foreground" scope="col">
                 {APP_NAME}
               </th>
               {COMPARED_KITS.map(({ id, name, url }) => (
-                <th className="w-[28%] px-4 pb-3 align-bottom text-body-sm font-semibold text-foreground" key={id} scope="col">
+                <th className="w-[21%] px-4 pb-3 align-bottom text-body-sm font-semibold text-foreground" key={id} scope="col">
                   <a className={EXTERNAL_LINK_CLASSNAME} href={url} rel="noopener noreferrer" target="_blank">
                     {name}
                   </a>

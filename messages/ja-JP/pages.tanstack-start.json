@@ -83,68 +83,77 @@
     "roadmap": "残りの対応順は<roadmap>ロードマップ</roadmap>に記載しています。"
   },
   "compare": {
-    "title": "TanStack Start版のSaaSy Land、supastarter、MakerKitを比較。",
-    "lead": "3つとも、TanStack Start向けのキットを買い切りで販売しています。違いは、受け取るもの、動作する環境、マージを止める仕組みです。ほかの2つは{date}に各公式ページで確認しました。",
-    "label": "TanStack StartにおけるSaaSy Land、supastarter、MakerKitの比較",
+    "title": "TanStack Start版のSaaSy Land、supastarter、MakerKit、TanStarterを比較。",
+    "lead": "4つとも、TanStack Start向けのキットを買い切りで販売しています。違いは、受け取るもの、動作する環境、マージを止める仕組みです。ほかの3つは{date}に各公式ページで確認しました。",
+    "label": "TanStack StartにおけるSaaSy Land、supastarter、MakerKit、TanStarterの比較",
     "feature": "比較項目",
     "rows": {
       "price": {
         "label": "価格（買い切り）",
         "saasyland": "Core <core></core>、Complete <complete></complete>、Agency <agency></agency>",
         "supastarter": "{solo}、{startup}、{agency}（開発者1人、5人、10人向け）",
-        "makerkit": "{pro}は開発者1人向け、{teams}は最大5人のチーム向け"
+        "makerkit": "{pro}は開発者1人向け、{teams}は最大5人のチーム向け",
+        "tanstarter": "{lifetime}（プロジェクト数は無制限）"
       },
       "delivery": {
         "label": "受け取るもの",
         "saasyland": "選んだ回答だけでプロジェクトを書き出すCLI",
         "supastarter": "クローンして使う非公開リポジトリへのアクセス",
-        "makerkit": "非公開リポジトリ（Turborepoのモノレポ）へのアクセス"
+        "makerkit": "非公開リポジトリ（Turborepoのモノレポ）へのアクセス",
+        "tanstarter": "非公開リポジトリへのアクセスと、MkImageテンプレート"
       },
       "data": {
         "label": "データベース",
         "saasyland": "Cloudflare D1またはファイル上のSQLite、DrizzleまたはPrisma",
         "supastarter": "PostgreSQLとDrizzle",
-        "makerkit": "PostgreSQLと、Drizzle、Prisma、またはSupabase"
+        "makerkit": "PostgreSQLと、Drizzle、Prisma、またはSupabase",
+        "tanstarter": "Cloudflare D1上のSQLiteとDrizzle"
       },
       "hosting": {
         "label": "動作環境",
         "saasyland": "Cloudflare Workers、またはDockerを使った自前のサーバー",
         "supastarter": "VercelなどのNodeホスト、またはDocker",
-        "makerkit": "Nodeホスト（RailwayとDockerのガイドあり）"
+        "makerkit": "Nodeホスト（RailwayとDockerのガイドあり）",
+        "tanstarter": "Cloudflare Workers"
       },
       "billing": {
         "label": "課金",
         "saasyland": "PolarまたはStripe",
         "supastarter": "Stripe、Lemon Squeezy、Polar、Creem、Dodo Payments",
-        "makerkit": "StripeまたはPolar、Supabase利用時はStripeまたはLemon Squeezy"
+        "makerkit": "StripeまたはPolar、Supabase利用時はStripeまたはLemon Squeezy",
+        "tanstarter": "Stripe、Creem、Waffo"
       },
       "teams": {
         "label": "組織",
         "saasyland": "未対応（ユーザーごとに1アカウント）",
         "supastarter": "組織とチーム",
-        "makerkit": "チームアカウント、招待、ロール"
+        "makerkit": "チームアカウント、招待、ロール",
+        "tanstarter": "管理者と一般ユーザーのロール、組織はドキュメントに記載なし"
       },
       "languages": {
         "label": "言語",
         "saasyland": "{languages, number}言語、CIでチェック",
         "supastarter": "アプリとマーケティングページの翻訳",
-        "makerkit": "インターフェースの翻訳ファイル"
+        "makerkit": "インターフェースの翻訳ファイル",
+        "tanstarter": "英語と中国語（Paraglide JS）"
       },
       "tests": {
         "label": "テスト",
         "saasyland": "VitestとPlaywright、カバレッジ{coverageThreshold, number}%をCIで強制",
         "supastarter": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開",
-        "makerkit": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開"
+        "makerkit": "PlaywrightのE2Eテスト、カバレッジのしきい値は非公開",
+        "tanstarter": "Vitest、Playwright、Workerのスモークテスト、決済サンドボックスでのテスト、カバレッジのしきい値は非公開"
       },
       "source": {
         "label": "購入前に読めるコード",
         "saasyland": "このサイトの全ソース（MITライセンス）",
         "supastarter": "購入後",
-        "makerkit": "購入後"
+        "makerkit": "購入後",
+        "tanstarter": "購入後"
       }
     },
-    "note": "定価です。{date}時点では、どちらのサイトもより安いセール価格を表示していました。",
-    "verdict": "組織、シート単位の課金、PostgreSQLが初日から必要なら、supastarterかMakerKitを選んでください。Cloudflare Workers、マージを止めるカバレッジゲート、回答した内容だけを含むプロジェクトを求めるなら、SaaSy Landを選んでください。",
+    "note": "定価です。{date}時点では、3つのサイトすべてがより安いセール価格を表示していました。",
+    "verdict": "組織、シート単位の課金、PostgreSQLが初日から必要なら、supastarterかMakerKitを選んでください。4つの中で最も安い定価、Workers AIとfal.aiを使うAIのサンプル、英語に加えて中国語を求めるなら、TanStarterを選んでください。Cloudflare Workersか自前のサーバー、マージを止めるカバレッジゲート、回答した内容だけを含むプロジェクトを求めるなら、SaaSy Landを選んでください。",
     "more": "TanStack Startのスターターキット6種を比較"
   },
   "faq": {

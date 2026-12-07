@@ -1,6 +1,6 @@
 ---
 title: "TanStack Start の HTTP ハンドラー"
-description: "/api 配下の HTTP エンドポイントと、サーバー関数ではなくエンドポイントを追加すべき場面。"
+description: "/api 配下の HTTP エンドポイント（Better Auth、OAuth、Polar の Webhook、CLI）、Worker が直接応答する /media/ のパス、エンドポイントを追加すべき場面。"
 ---
 
 アプリケーション自身の処理はサーバー関数で実装します。HTTP ハンドラーを置くのは、アプリケーションの RPC クライアント以外のものが URL を呼び出す場合だけです。具体的には、Better Auth のブラウザクライアント、OAuth プロバイダー、Polar の Webhook、`saasyland` CLI です。ドキュメントの検索には HTTP ハンドラーは要りません。ブラウザーで静的なインデックスを検索するからです（[ドキュメントサイト](/docs/features/docs-site#search) を参照）。

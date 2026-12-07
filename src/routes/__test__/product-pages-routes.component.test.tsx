@@ -13,11 +13,13 @@ import { Route as OpenSourceRoute } from "~/src/routes/_site._marketing.open-sou
 import { Route as TanstackStartRoute } from "~/src/routes/_site._marketing.tanstack-start"
 
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
+import { TIER_PRICES } from "~/src/data/license"
 
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
+import { LIST_PRICES } from "~/src/presentation/components/custom/product-pages/kit-comparison"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 
 import openSourceMessages from "~/messages/en-US/pages.open-source.json"
@@ -115,18 +117,26 @@ describe("the TanStack Start page", () => {
     expect(within(today ?? document.body).getByRole("link", { name: "roadmap" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
 
-  it("compares the kit with supastarter and MakerKit, links their pages and the full comparison", () => {
+  it("compares the kit with supastarter, MakerKit and TanStarter, links their pages and the full comparison", () => {
     renderPage(TanstackStartRoute)
 
     const table = screen.getByRole("table", { name: tanstackStartMessages.compare.label })
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(tanstackStartMessages.compare.rows).length + 1)
     expect(within(table).getByRole("link", { name: "supastarter" })).toHaveAttribute("rel", "noopener noreferrer")
     expect(within(table).getByRole("link", { name: "MakerKit" })).toHaveAttribute("href", "https://makerkit.dev/tanstack-start")
+    expect(within(table).getByRole("link", { name: "TanStarter" })).toHaveAttribute("href", "https://tanstarter.dev")
     expect(within(table).getByText("$349, $799 or $1,499, for one, five or ten developers")).toBeVisible()
+    expect(within(table).getByText("$199, for unlimited projects")).toBeVisible()
     expect(screen.getByRole("link", { name: tanstackStartMessages.compare.more })).toHaveAttribute(
       "href",
       `${ROUTES.BLOG.INDEX}/best-tanstack-start-saas-starter-kits`,
     )
+  })
+
+  it("keeps TanStarter's list price the lowest of the four, as the verdict says", () => {
+    const prices = [...Object.values(TIER_PRICES), ...Object.values(LIST_PRICES).flatMap((tiers) => Object.values(tiers))]
+
+    expect(Math.min(...prices)).toBe(LIST_PRICES.tanstarter.lifetime)
   })
 
   it("answers the buyer's questions on the page and describes the page in its structured data", () => {

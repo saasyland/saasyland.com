@@ -243,6 +243,7 @@
   --spacing-header-bar: 4rem;
   --spacing-locale-banner: 0rem;
   --spacing-header: calc(var(--spacing-locale-banner) + var(--spacing-header-bar));
+  --spacing-section: 4rem;
 }
 
 @layer base {
@@ -337,11 +338,7 @@
   }
 
   html[data-locale-suggestion] {
-    --spacing-locale-banner: 1.875rem;
-
-    @variant md {
-      --spacing-locale-banner: 2rem;
-    }
+    --spacing-locale-banner: 2.25rem;
   }
 
   html {

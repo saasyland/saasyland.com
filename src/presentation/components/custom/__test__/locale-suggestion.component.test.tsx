@@ -68,7 +68,7 @@ describe("language suggestion banner", () => {
 
     for (const offer of offers) {
       const locale = offer.getAttribute("lang") ?? ""
-      expect(offer).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}=${locale}]_&]:flex`)
+      expect(offer).toHaveClass("hidden", `[html[${LOCALE_SUGGESTION_ATTRIBUTE}=${locale}]_&]:grid`)
       expect(within(offer).getByRole("link")).toHaveAttribute("hreflang", locale)
     }
 

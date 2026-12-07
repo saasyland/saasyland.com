@@ -6,7 +6,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 
-const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-32"
+const CONTAINER_CLASSNAME = "mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32"
 
 export const ArrowGlyph = (): JSX.Element => (
   <ArrowRight

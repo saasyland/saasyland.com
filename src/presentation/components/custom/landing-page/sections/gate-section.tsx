@@ -32,7 +32,7 @@ export const GateSection = (): JSX.Element => {
       <div aria-hidden className="field-grid pointer-events-none absolute inset-0" />
       <div aria-hidden className="field-signal field-taper pointer-events-none absolute inset-0" />
 
-      <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-6 py-28 text-center md:py-36">
+      <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-6 py-section text-center md:py-36">
         <Reveal variant="heading">
           <h2 className="text-display-gate text-balance text-foreground">{t.rich("title", TITLE_TAGS)}</h2>
           <p className="mx-auto mt-6 max-w-xl text-lead text-pretty text-muted-foreground">{t("description")}</p>

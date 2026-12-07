@@ -1,7 +1,7 @@
 import type { JSX, KeyboardEvent } from "react"
 
 import { useRouterState } from "@tanstack/react-router"
-import { Languages, X } from "lucide-react"
+import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -38,15 +38,15 @@ const MESSAGES: Record<SupportedLocale, typeof englishMessages> = {
 }
 
 const SHOWN_WHEN_SUGGESTED: Record<SupportedLocale, string> = {
-  "de-DE": "[html[data-locale-suggestion=de-DE]_&]:flex",
-  "en-US": "[html[data-locale-suggestion=en-US]_&]:flex",
-  "es-ES": "[html[data-locale-suggestion=es-ES]_&]:flex",
-  "fr-FR": "[html[data-locale-suggestion=fr-FR]_&]:flex",
-  "it-IT": "[html[data-locale-suggestion=it-IT]_&]:flex",
-  "ja-JP": "[html[data-locale-suggestion=ja-JP]_&]:flex",
-  "pl-PL": "[html[data-locale-suggestion=pl-PL]_&]:flex",
-  "pt-BR": "[html[data-locale-suggestion=pt-BR]_&]:flex",
-  "uk-UA": "[html[data-locale-suggestion=uk-UA]_&]:flex",
+  "de-DE": "[html[data-locale-suggestion=de-DE]_&]:grid",
+  "en-US": "[html[data-locale-suggestion=en-US]_&]:grid",
+  "es-ES": "[html[data-locale-suggestion=es-ES]_&]:grid",
+  "fr-FR": "[html[data-locale-suggestion=fr-FR]_&]:grid",
+  "it-IT": "[html[data-locale-suggestion=it-IT]_&]:grid",
+  "ja-JP": "[html[data-locale-suggestion=ja-JP]_&]:grid",
+  "pl-PL": "[html[data-locale-suggestion=pl-PL]_&]:grid",
+  "pt-BR": "[html[data-locale-suggestion=pt-BR]_&]:grid",
+  "uk-UA": "[html[data-locale-suggestion=uk-UA]_&]:grid",
 }
 
 const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {
@@ -74,28 +74,32 @@ export const LocaleSuggestion = (): JSX.Element => {
         <aside
           aria-label={suggestion.label}
           className={cn(
-            "mx-auto hidden h-full w-full max-w-site items-center justify-between gap-3 px-6 md:px-10",
+            "mx-auto hidden h-full w-full max-w-site grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 px-6 md:px-10",
             SHOWN_WHEN_SUGGESTED[suggestion.locale],
           )}
           key={suggestion.locale}
           lang={suggestion.locale}
           onKeyDown={dismissOnEscape}
         >
-          <p className="flex min-w-0 items-center gap-1.75 text-label tracking-normal">
-            <Languages aria-hidden className="size-3 shrink-0 text-ring md:size-3.25" />
-            <span className="truncate font-normal text-muted-foreground max-md:hidden">{suggestion.message}</span>
+          <p className="col-start-2 flex min-w-0 items-center gap-2 text-body-sm">
+            <Languages aria-hidden className="size-3.5 shrink-0 text-ring" />
+            <span className="truncate text-muted-foreground max-md:hidden">{suggestion.message}</span>
             <a
-              className="whitespace-nowrap text-foreground underline decoration-ring/60 underline-offset-3 transition-[text-decoration-color] duration-200 ease-exp hover:decoration-ring"
+              className="group inline-flex items-center gap-1 rounded-sm font-medium whitespace-nowrap text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               href={localizePathname({ locale: suggestion.locale, pathname })}
               hrefLang={suggestion.locale}
               onClick={settleLocaleSuggestion}
             >
-              {suggestion.switch} <span aria-hidden>→</span>
+              {suggestion.switch}
+              <ArrowRight
+                aria-hidden
+                className="size-3.5 transition-transform duration-200 ease-exp group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
             </a>
           </p>
           <Button
             aria-label={suggestion.close}
-            className="text-muted-foreground max-lg:w-11 lg:-mr-1.75"
+            className="justify-self-end text-muted-foreground max-lg:w-11 lg:-mr-1.75"
             onPress={dismissLocaleSuggestion}
             size="icon-sm"
             variant="ghost"

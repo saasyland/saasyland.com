@@ -209,7 +209,7 @@ export const BlogArchivePending = (): JSX.Element => (
 
 export const AuthorPending = (): JSX.Element => (
   <section aria-busy="true" className="relative">
-    <div className="mx-auto w-full max-w-site px-6 py-20 md:px-10 md:py-28">
+    <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
       <Skeleton className="h-lh w-24 scale-y-70 text-label" />
 
       <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
@@ -256,7 +256,7 @@ export const PostBodyPending = (): JSX.Element => (
 
 export const BlogPostPending = (): JSX.Element => (
   <article aria-busy="true" className="relative">
-    <div className="mx-auto w-full max-w-site px-6 py-20 md:px-10 md:py-28">
+    <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
       <Skeleton className="h-lh w-24 scale-y-70 text-label" />
 
       <div className="mt-8 flex max-w-[24ch] flex-col text-display-gate">

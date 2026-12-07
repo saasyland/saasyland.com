@@ -63,7 +63,7 @@ const CoursesPage = (): JSX.Element => {
         aria-hidden
         className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-radial-[ellipse_70%_60%_at_15%_0%] from-ring/12 to-transparent"
       />
-      <div className="mx-auto w-full max-w-site px-6 py-24 md:px-10 md:py-32">
+      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-32">
         <h1 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{t("catalogue.title")}</h1>
         <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{t("catalogue.description", { offer })}</p>
 

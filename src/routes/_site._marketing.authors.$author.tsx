@@ -41,7 +41,7 @@ const AuthorPage = (): JSX.Element => {
   return (
     <section className="relative">
       <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
-      <div className="mx-auto w-full max-w-site px-6 py-20 md:px-10 md:py-28">
+      <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">

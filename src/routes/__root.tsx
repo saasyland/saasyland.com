@@ -66,6 +66,9 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
         <style id={PRESS_STYLE.id}>{PRESS_STYLE.css}</style>
         <DocumentHead />
+        {THEME_COLOR_META.map(({ content, media, name }) => (
+          <meta content={content} key={media} media={media} name={name} />
+        ))}
         {I18N.SUPPORTED_LOCALES.filter((supported) => supported !== locale).map((alternate) => (
           <meta content={toOpenGraphLocale(alternate)} key={alternate} property="og:locale:alternate" />
         ))}
@@ -87,7 +90,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { content: "width=device-width, initial-scale=1", name: "viewport" },
       { content: documentRobots({ mode: import.meta.env.MODE, pathnames: matches.map(({ pathname }) => pathname) }), name: "robots" },
-      ...THEME_COLOR_META,
     ],
   }),
   shellComponent: RootDocument,

@@ -51,6 +51,7 @@ export const lessonPageOf = (source: Course["page"], slug: string): Lesson["page
       },
       next,
       previous,
+      withheld: false,
     }
   )
 }

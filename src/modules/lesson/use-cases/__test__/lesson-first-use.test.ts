@@ -1,3 +1,4 @@
+import { createMemoryHistory } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
@@ -8,11 +9,17 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { TEST_COURSE_ACCESS } from "~/src/modules/course/__test__/fixtures/course-access"
-import { lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
+import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { getLesson, lessonQuery } from "~/src/modules/lesson/use-cases/get-lesson"
 import { lessonPlaybackQuery } from "~/src/modules/lesson/use-cases/get-lesson-playback"
+
+import { getRouter } from "~/src/router"
+import { ROUTES } from "~/src/routes"
 
 vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => {
   const { withTestCourseAccess } = await import("~/src/modules/course/__test__/fixtures/course-access")
@@ -89,4 +96,99 @@ it("records no use when a paid lesson stays locked", async () => {
 
   expect(lesson.locked).toBe(true)
   expect(grant.recordUse).not.toHaveBeenCalled()
+})
+
+const LESSON_ROUTE = "/courses/$course/$lesson"
+
+const preloadOf = (lessonSlug: string) => getLesson({ data: { courseSlug: COURSE_SLUG, lessonSlug, locale: "en-US", preload: true } })
+
+const routerAt = async (path: string) => {
+  const router = getRouter()
+  router.options.context.queryClient.setDefaultOptions({ queries: { retry: false } })
+  router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: [path] }) })
+  await router.load()
+  return router
+}
+
+const open = async (router: ReturnType<typeof getRouter>, lessonSlug: string): Promise<void> => {
+  router.history.push(`${ROUTES.COURSES}/${COURSE_SLUG}/${lessonSlug}`)
+  await router.load()
+}
+
+const cachedPage = (router: ReturnType<typeof getRouter>, lessonSlug: string) =>
+  router.options.context.queryClient.getQueryState(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale: "en-US" }).queryKey)
+
+describe("a preload, which runs while a pointer rests on a link to a lesson", () => {
+  it("withholds a paid lesson's stream and materials from a holder of course access and records no use", async () => {
+    signIn(USERS.ENTITLED)
+    await db.insert(lessonAttachment).values({
+      id: "01960000-0000-7000-8000-00000000d103",
+      kind: LESSON_ATTACHMENT_KIND.LINK,
+      lessonId: LESSON_IDS.PAID,
+      position: 1,
+      title: { "en-US": "Docs" },
+      url: "/docs/features/courses",
+    })
+
+    const page = await preloadOf("billing")
+
+    expect(page.withheld).toBe(true)
+    expect(page).not.toHaveProperty("playback")
+    expect(page.lesson.attachments.map(({ href }) => href)).toStrictEqual([undefined])
+    expect(grant.recordUse).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { name: "a free preview to a holder of course access", role: ROLE_CODES.CUSTOMER, slug: "boundaries", userId: USERS.ENTITLED },
+    { name: "a paid lesson to staff without course access", role: ROLE_CODES.ADMIN, slug: "billing", userId: USERS.VISITOR },
+  ])("hands over $name whole, because opening it records nothing", async ({ role, slug, userId }) => {
+    signIn(userId, role)
+
+    const page = await preloadOf(slug)
+
+    expect(page.withheld).toBe(false)
+    expect(page.playback).toHaveProperty("src")
+  })
+
+  it("keeps a withheld paid lesson out of the cache, and the click that follows records the opening", async () => {
+    signIn(USERS.ENTITLED)
+    const router = await routerAt("/courses/the-walkthrough/boundaries")
+
+    await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
+
+    expect(cachedPage(router, "billing")).toBeUndefined()
+    expect(grant.recordUse).not.toHaveBeenCalled()
+
+    await open(router, "billing")
+
+    await vi.waitFor(() => {
+      expect(grant.recordUse).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_IDS.PAID, userId: USERS.ENTITLED })
+    })
+    expect(cachedPage(router, "billing")).toMatchObject({ data: { withheld: false }, status: "success" })
+  })
+
+  it("caches a free lesson whole, so the click opens it without asking again", async () => {
+    signIn(USERS.ENTITLED)
+    const router = await routerAt("/courses/the-walkthrough/billing")
+    grant.recordUse.mockClear()
+
+    await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "boundaries" }, to: LESSON_ROUTE })
+    await open(router, "boundaries")
+
+    expect(router.state.location.pathname).toBe(`${ROUTES.COURSES}/${COURSE_SLUG}/boundaries`)
+
+    expect(cachedPage(router, "boundaries")).toMatchObject({ dataUpdateCount: 1, status: "success" })
+    expect(grant.recordUse).not.toHaveBeenCalled()
+  })
+
+  it("reuses a lesson the viewer already opened instead of asking for it again", async () => {
+    signIn(USERS.ENTITLED)
+    const router = await routerAt("/courses/the-walkthrough/billing")
+    await open(router, "boundaries")
+
+    await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
+
+    expect(cachedPage(router, "billing")).toMatchObject({ dataUpdateCount: 1, status: "success" })
+    expect(grant.recordUse).toHaveBeenCalledOnce()
+  })
 })

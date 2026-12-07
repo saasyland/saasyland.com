@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { queryOptions } from "@tanstack/react-query"
+import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { and, asc, eq } from "drizzle-orm"
 
@@ -25,7 +25,7 @@ import { LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from "~/src/modules
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { recordPaidLessonOpened, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { recordPaidLessonOpened, recordsOpening, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
@@ -103,7 +103,7 @@ const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ rea
 export const getLesson = createServerFn({ method: "GET" })
   .middleware([withRequest])
   .validator((input: Lesson["getLesson"]) => lessonZodSchemas.getLesson.parse(input))
-  .handler(async ({ data: { courseSlug, lessonSlug, locale } }) => {
+  .handler(async ({ data: { courseSlug, lessonSlug, locale, preload } }) => {
     const [row] = await db
       .select()
       .from(course)
@@ -126,10 +126,12 @@ export const getLesson = createServerFn({ method: "GET" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
+    const withheld = preload && recordsOpening(entry, viewer)
+    const shown = { ...entry, locked: entry.locked || withheld }
     const [lessonAttachments, stream] = await Promise.all([
-      Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !entry.locked }))),
-      signStream({ entry, video: details.video }),
-      recordPaidLessonOpened(entry, viewer),
+      Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
+      signStream({ entry: shown, video: details.video }),
+      ...(withheld ? [] : [recordPaidLessonOpened(entry, viewer)]),
     ])
 
     return {
@@ -143,13 +145,41 @@ export const getLesson = createServerFn({ method: "GET" })
       },
       next,
       previous,
+      withheld,
       ...stream,
     }
   })
 
-export const lessonQuery = (input: Lesson["getLesson"]) =>
+type LessonAddress = Omit<Lesson["getLesson"], "preload">
+
+export const lessonQuery = (input: LessonAddress) =>
   queryOptions({
     queryFn: () => getLesson({ data: input }),
     queryKey: [...LESSON_QUERY_KEYS.DETAIL, input.locale, input.courseSlug, input.lessonSlug],
     staleTime: LESSON_STALE_MS,
   })
+
+interface LessonLoad {
+  readonly input: LessonAddress
+  readonly preload: boolean
+  readonly queryClient: QueryClient
+}
+
+export const loadLesson = async ({ input, preload, queryClient }: LessonLoad): Promise<Lesson["page"]> => {
+  const query = lessonQuery(input)
+  if (!preload) {
+    return queryClient.query(query)
+  }
+
+  const held = queryClient.getQueryData(query.queryKey)
+  if (held !== undefined) {
+    return held
+  }
+
+  const page = await getLesson({ data: { ...input, preload } })
+  if (!page.withheld) {
+    queryClient.setQueryData(query.queryKey, page)
+  }
+
+  return page
+}

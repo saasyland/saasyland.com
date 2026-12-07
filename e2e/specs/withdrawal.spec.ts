@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from "@playwright/test"
+import type { APIRequestContext, Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { TEST_ACCOUNTS } from "../data/accounts"
@@ -7,6 +7,7 @@ import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibilit
 import { expect, test } from "../fixtures/auth"
 import { expectVerificationEmail, latestEmail } from "../fixtures/emails"
 import { buyLicense } from "../fixtures/license"
+import { builtServerFunction } from "../fixtures/server-functions"
 import { expectPurchaseConfirmation, expectWithdrawalAcknowledgement, expectWithdrawalNotification } from "../fixtures/license-emails"
 import type { AuthPage } from "../pages"
 import type { BasePage } from "../pages/base-page"
@@ -94,10 +95,25 @@ const visit = async (appPage: BasePage, page: Page, path: string): Promise<void>
   await appPage.waitForAppReady()
 }
 
-const openLesson = async (appPage: BasePage, page: Page, lesson: (typeof TEST_LESSONS)[number]): Promise<void> => {
-  await visit(appPage, page, `${ROUTES.COURSES}/${TEST_COURSE.slug}/${lesson.slug}`)
+const expectLesson = async (page: Page, lesson: (typeof TEST_LESSONS)[number]): Promise<void> => {
   await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
   await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
+}
+
+const openLesson = async (appPage: BasePage, page: Page, lesson: (typeof TEST_LESSONS)[number]): Promise<void> => {
+  await visit(appPage, page, `${ROUTES.COURSES}/${TEST_COURSE.slug}/${lesson.slug}`)
+  await expectLesson(page, lesson)
+}
+
+const restOnLessonLink = async (appPage: BasePage, page: Page, lesson: (typeof TEST_LESSONS)[number]): Promise<Locator> => {
+  const link = page.locator("#lesson-sidebar").getByRole("link", { name: lesson.title["en-US"] })
+  const { id } = await builtServerFunction("getLesson")
+  await appPage.waitForHydration(link)
+  const preloaded = page.waitForResponse((response) => response.url().includes(id) && response.url().includes(lesson.slug) && response.ok())
+  await link.hover()
+  await (await preloaded).finished()
+  expect(page.url()).not.toContain(lesson.slug)
+  return link
 }
 
 const openWithdrawalPage = async (appPage: BasePage, page: Page, url: string): Promise<void> => {
@@ -191,7 +207,7 @@ test.describe("withdrawal function", () => {
     await expect(statements.getByRole("definition").filter({ hasText: /^Emailed / })).toBeVisible()
   })
 
-  test("a buyer who opens a paid lesson has used the purchase from that moment, and a free preview does not count", async ({
+  test("a buyer who opens a paid lesson has used the purchase from that moment, and neither a free preview nor a pointer resting on the paid lesson's link counts", async ({
     appPage,
     authPage,
     page,
@@ -201,11 +217,16 @@ test.describe("withdrawal function", () => {
     await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
 
     await openLesson(appPage, page, preview)
+    await restOnLessonLink(appPage, page, paid)
     await visit(appPage, page, ROUTES.APP.LICENSE)
     await expect(withdrawalCard(page).getByText(NOT_USED_YET)).toBeVisible()
 
+    await openLesson(appPage, page, preview)
+    const link = await restOnLessonLink(appPage, page, paid)
     const openedFrom = new Date()
-    await openLesson(appPage, page, paid)
+    await link.click()
+    await expectLesson(page, paid)
+    await expect(page.locator("video")).toHaveCount(1)
     const openedUntil = new Date()
     await visit(appPage, page, ROUTES.APP.LICENSE)
 

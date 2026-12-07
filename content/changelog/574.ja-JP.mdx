@@ -1,0 +1,1 @@
+- 変更: ページがハイドレーション中やページのプリロード中に、チャンクのモジュールごとに `modulepreload` リンクを追加することはなくなりました。ランディングページにはハイドレーション後に 178 個ありましたが、現在はエントリースクリプトのヒントだけです。Lighthouse のデスクトップのプリセットで CPU を 7 倍に減速すると、ランディングページの Total Blocking Time は 245 ms から 126 ms に、スコアは 90 から 98 になりました。[パフォーマンス](/docs/conventions/performance#pages-load-css-and-fonts-first)を参照してください。

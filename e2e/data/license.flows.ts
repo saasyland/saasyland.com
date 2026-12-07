@@ -155,7 +155,7 @@ export const LICENSE_FLOWS = [
     feature: FLOW_FEATURE.PURCHASE,
     id: "tanstack-start-page",
     outcome:
-      "/tanstack-start, linked from the homepage's pricing, its FAQ and the footer, shows the CLI's command, the project its default answers write and a comparison with supastarter and MakerKit, and leads to pricing",
+      "/tanstack-start, linked from the homepage's pricing, its FAQ and the footer, shows the CLI's command, the project its default answers write and a comparison with supastarter, MakerKit and TanStarter, and leads to pricing",
     status: FLOW_STATUS.COVERED,
     tests: [
       {

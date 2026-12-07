@@ -83,68 +83,77 @@
     "roadmap": "The <roadmap>roadmap</roadmap> lists the order in which the rest arrives."
   },
   "compare": {
-    "title": "SaaSy Land, supastarter and MakerKit on TanStack Start.",
-    "lead": "All three sell a TanStack Start kit for a one-time price. They differ in what you receive, where it runs and what fails a merge. The other two were checked on their own pages on {date}.",
-    "label": "SaaSy Land, supastarter and MakerKit compared on TanStack Start",
+    "title": "SaaSy Land, supastarter, MakerKit and TanStarter on TanStack Start.",
+    "lead": "All four sell a TanStack Start kit for a one-time price. They differ in what you receive, where it runs and what fails a merge. The other three were checked on their own pages on {date}.",
+    "label": "SaaSy Land, supastarter, MakerKit and TanStarter compared on TanStack Start",
     "feature": "What you compare",
     "rows": {
       "price": {
         "label": "Price, once",
         "saasyland": "Core <core></core>, Complete <complete></complete>, Agency <agency></agency>",
         "supastarter": "{solo}, {startup} or {agency}, for one, five or ten developers",
-        "makerkit": "{pro} for one developer, {teams} for a team of up to five"
+        "makerkit": "{pro} for one developer, {teams} for a team of up to five",
+        "tanstarter": "{lifetime}, for unlimited projects"
       },
       "delivery": {
         "label": "What you receive",
         "saasyland": "A CLI that writes a project with only the answers you pick",
         "supastarter": "Access to a private repository that you clone",
-        "makerkit": "Access to a private repository, a Turborepo monorepo"
+        "makerkit": "Access to a private repository, a Turborepo monorepo",
+        "tanstarter": "Access to a private repository, plus the MkImage template"
       },
       "data": {
         "label": "Database",
         "saasyland": "SQLite on Cloudflare D1 or in a file, with Drizzle or Prisma",
         "supastarter": "PostgreSQL with Drizzle",
-        "makerkit": "PostgreSQL with Drizzle, Prisma or Supabase"
+        "makerkit": "PostgreSQL with Drizzle, Prisma or Supabase",
+        "tanstarter": "SQLite on Cloudflare D1 with Drizzle"
       },
       "hosting": {
         "label": "Runs on",
         "saasyland": "Cloudflare Workers, or your own server with Docker",
         "supastarter": "Vercel and other Node hosts, or Docker",
-        "makerkit": "Node hosts, with Railway and Docker guides"
+        "makerkit": "Node hosts, with Railway and Docker guides",
+        "tanstarter": "Cloudflare Workers"
       },
       "billing": {
         "label": "Billing",
         "saasyland": "Polar or Stripe",
         "supastarter": "Stripe, Lemon Squeezy, Polar, Creem or Dodo Payments",
-        "makerkit": "Stripe or Polar; Stripe or Lemon Squeezy with Supabase"
+        "makerkit": "Stripe or Polar; Stripe or Lemon Squeezy with Supabase",
+        "tanstarter": "Stripe, Creem or Waffo"
       },
       "teams": {
         "label": "Organizations",
         "saasyland": "Not yet: one account per user",
         "supastarter": "Organizations and teams",
-        "makerkit": "Team accounts, invitations and roles"
+        "makerkit": "Team accounts, invitations and roles",
+        "tanstarter": "Admin and user roles; no organizations documented"
       },
       "languages": {
         "label": "Languages",
         "saasyland": "{languages, number} languages, checked in CI",
         "supastarter": "Translations for the app and the marketing pages",
-        "makerkit": "Translation files for the interface"
+        "makerkit": "Translation files for the interface",
+        "tanstarter": "English and Chinese, with Paraglide JS"
       },
       "tests": {
         "label": "Tests",
         "saasyland": "Vitest and Playwright, {coverageThreshold, number}% coverage enforced in CI",
         "supastarter": "Playwright end-to-end tests; no coverage threshold published",
-        "makerkit": "Playwright end-to-end tests; no coverage threshold published"
+        "makerkit": "Playwright end-to-end tests; no coverage threshold published",
+        "tanstarter": "Vitest and Playwright, with Worker smoke and payment sandbox suites; no coverage threshold published"
       },
       "source": {
         "label": "Code to read first",
         "saasyland": "This website’s full source, MIT licensed",
         "supastarter": "After purchase",
-        "makerkit": "After purchase"
+        "makerkit": "After purchase",
+        "tanstarter": "After purchase"
       }
     },
-    "note": "List prices; on {date} both sites showed lower sale prices.",
-    "verdict": "Choose supastarter or MakerKit if you need organizations, seat-based billing or PostgreSQL on day one. Choose SaaSy Land if you want Cloudflare Workers, a coverage gate that fails the merge and a project that holds only your answers.",
+    "note": "List prices; on {date} all three sites showed lower sale prices.",
+    "verdict": "Choose supastarter or MakerKit if you need organizations, seat-based billing or PostgreSQL on day one. Choose TanStarter if you want the lowest list price of the four, AI examples on Workers AI and fal.ai, or Chinese beside English. Choose SaaSy Land if you want Cloudflare Workers or your own server, a coverage gate that fails the merge and a project that holds only your answers.",
     "more": "Six TanStack Start starter kits compared"
   },
   "faq": {

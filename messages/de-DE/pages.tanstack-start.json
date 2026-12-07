@@ -83,68 +83,77 @@
     "roadmap": "Die <roadmap>Roadmap</roadmap> zeigt, in welcher Reihenfolge der Rest kommt."
   },
   "compare": {
-    "title": "SaaSy Land, supastarter und MakerKit für TanStack Start.",
-    "lead": "Alle drei verkaufen ein Starterkit für TanStack Start zum Einmalpreis. Sie unterscheiden sich darin, was du bekommst, wo es läuft und was einen Merge scheitern lässt. Die beiden anderen wurden am {date} auf ihren eigenen Seiten geprüft.",
-    "label": "SaaSy Land, supastarter und MakerKit für TanStack Start im Vergleich",
+    "title": "SaaSy Land, supastarter, MakerKit und TanStarter für TanStack Start.",
+    "lead": "Alle vier verkaufen ein Starterkit für TanStack Start zum Einmalpreis. Sie unterscheiden sich darin, was du bekommst, wo es läuft und was einen Merge scheitern lässt. Die drei anderen wurden am {date} auf ihren eigenen Seiten geprüft.",
+    "label": "SaaSy Land, supastarter, MakerKit und TanStarter für TanStack Start im Vergleich",
     "feature": "Was du vergleichst",
     "rows": {
       "price": {
         "label": "Einmalpreis",
         "saasyland": "Core <core></core>, Complete <complete></complete>, Agency <agency></agency>",
         "supastarter": "{solo}, {startup} oder {agency}, für einen, fünf oder zehn Entwickler",
-        "makerkit": "{pro} für einen Entwickler, {teams} für ein Team mit bis zu fünf Personen"
+        "makerkit": "{pro} für einen Entwickler, {teams} für ein Team mit bis zu fünf Personen",
+        "tanstarter": "{lifetime}, für beliebig viele Projekte"
       },
       "delivery": {
         "label": "Was du bekommst",
         "saasyland": "Eine CLI, die ein Projekt nur mit den Antworten schreibt, die du wählst",
         "supastarter": "Zugang zu einem privaten Repository, das du klonst",
-        "makerkit": "Zugang zu einem privaten Repository, einem Turborepo-Monorepo"
+        "makerkit": "Zugang zu einem privaten Repository, einem Turborepo-Monorepo",
+        "tanstarter": "Zugang zu einem privaten Repository, dazu die Vorlage MkImage"
       },
       "data": {
         "label": "Datenbank",
         "saasyland": "SQLite auf Cloudflare D1 oder in einer Datei, mit Drizzle oder Prisma",
         "supastarter": "PostgreSQL mit Drizzle",
-        "makerkit": "PostgreSQL mit Drizzle, Prisma oder Supabase"
+        "makerkit": "PostgreSQL mit Drizzle, Prisma oder Supabase",
+        "tanstarter": "SQLite auf Cloudflare D1 mit Drizzle"
       },
       "hosting": {
         "label": "Läuft auf",
         "saasyland": "Cloudflare Workers oder deinem eigenen Server mit Docker",
         "supastarter": "Vercel und anderen Node-Hosts oder Docker",
-        "makerkit": "Node-Hosts, mit Anleitungen für Railway und Docker"
+        "makerkit": "Node-Hosts, mit Anleitungen für Railway und Docker",
+        "tanstarter": "Cloudflare Workers"
       },
       "billing": {
         "label": "Abrechnung",
         "saasyland": "Polar oder Stripe",
         "supastarter": "Stripe, Lemon Squeezy, Polar, Creem oder Dodo Payments",
-        "makerkit": "Stripe oder Polar; Stripe oder Lemon Squeezy mit Supabase"
+        "makerkit": "Stripe oder Polar; Stripe oder Lemon Squeezy mit Supabase",
+        "tanstarter": "Stripe, Creem oder Waffo"
       },
       "teams": {
         "label": "Organisationen",
         "saasyland": "Noch nicht: ein Konto pro Nutzer",
         "supastarter": "Organisationen und Teams",
-        "makerkit": "Teamkonten, Einladungen und Rollen"
+        "makerkit": "Teamkonten, Einladungen und Rollen",
+        "tanstarter": "Admin- und Nutzerrollen; keine Organisationen dokumentiert"
       },
       "languages": {
         "label": "Sprachen",
         "saasyland": "{languages, number} Sprachen, in der CI geprüft",
         "supastarter": "Übersetzungen für die App und die Marketingseiten",
-        "makerkit": "Übersetzungsdateien für die Oberfläche"
+        "makerkit": "Übersetzungsdateien für die Oberfläche",
+        "tanstarter": "Englisch und Chinesisch, mit Paraglide JS"
       },
       "tests": {
         "label": "Tests",
         "saasyland": "Vitest und Playwright, {coverageThreshold, number} % Abdeckung in der CI erzwungen",
         "supastarter": "End-to-End-Tests mit Playwright; keine Abdeckungsschwelle veröffentlicht",
-        "makerkit": "End-to-End-Tests mit Playwright; keine Abdeckungsschwelle veröffentlicht"
+        "makerkit": "End-to-End-Tests mit Playwright; keine Abdeckungsschwelle veröffentlicht",
+        "tanstarter": "Vitest und Playwright, dazu Smoke-Tests für den Worker und Tests in den Sandboxes der Zahlungsanbieter; keine Abdeckungsschwelle veröffentlicht"
       },
       "source": {
         "label": "Code vor dem Kauf lesen",
         "saasyland": "Der vollständige Quellcode dieser Website, MIT-lizenziert",
         "supastarter": "Nach dem Kauf",
-        "makerkit": "Nach dem Kauf"
+        "makerkit": "Nach dem Kauf",
+        "tanstarter": "Nach dem Kauf"
       }
     },
-    "note": "Listenpreise; am {date} zeigten beide Websites niedrigere Aktionspreise.",
-    "verdict": "Wähle supastarter oder MakerKit, wenn du ab dem ersten Tag Organisationen, Abrechnung pro Platz oder PostgreSQL brauchst. Wähle SaaSy Land, wenn du Cloudflare Workers willst, eine Codeabdeckung, die den Merge blockiert, und ein Projekt, das nur deine Antworten enthält.",
+    "note": "Listenpreise; am {date} zeigten alle drei Websites niedrigere Aktionspreise.",
+    "verdict": "Wähle supastarter oder MakerKit, wenn du ab dem ersten Tag Organisationen, Abrechnung pro Platz oder PostgreSQL brauchst. Wähle TanStarter, wenn du den niedrigsten Listenpreis der vier willst, KI-Beispiele mit Workers AI und fal.ai oder Chinesisch neben Englisch. Wähle SaaSy Land, wenn du Cloudflare Workers oder deinen eigenen Server willst, eine Codeabdeckung, die den Merge blockiert, und ein Projekt, das nur deine Antworten enthält.",
     "more": "Sechs Starterkits für TanStack Start im Vergleich"
   },
   "faq": {

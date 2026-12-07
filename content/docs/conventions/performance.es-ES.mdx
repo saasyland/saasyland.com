@@ -114,38 +114,35 @@ Un rastreador recibe la página entera en su primera respuesta, con cada secció
 
 `defaultPreload: "intent"` carga el código y los datos de un enlace solo cuando el puntero ha reposado sobre él durante `defaultPreloadDelay`, <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` en `src/data/navigation.constants.ts`), un tiempo que nunca le dan un clic rápido, un toque en el teléfono ni el teclado. Después de aligerar el árbol de rutas, una navegación de cliente de `/` al encabezado de `/docs` en saasyland.com tardaba de 255 a 283 ms en un isolate del Worker ya caliente y de 1,3 a 2,0 segundos en uno nuevo, porque las dos funciones de servidor de la documentación esperaban de 1,1 a 2,0 segundos a que el isolate arrancara.
 
-Por eso `Navigation` precarga mediante TanStack Router la página de cada entrada de `HEADER_NAVIGATION` en cuanto la página en pantalla queda inactiva, de modo que un isolate nuevo arranca antes del clic y el clic encuentra el código y los datos de la página en la caché del router. Llama a `router.preloadRoute` para cada entrada dentro de un efecto y programa las llamadas con `preloadWhenIdle`:
+Por eso `Navigation` precarga mediante TanStack Router la página de cada entrada de `HEADER_NAVIGATION` en cuanto un visitante ha interactuado con la página en pantalla y esta queda inactiva, de modo que un isolate nuevo arranca antes del clic y el clic encuentra el código y los datos de la página en la caché del router. Llama a `router.preloadRoute` para cada entrada dentro de un efecto y programa las llamadas con `preloadAfterInteraction`:
 
-```ts title="src/lib/idle-preload.ts"
+```ts title="src/lib/interaction-preload.ts"
 const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
-  const whenLoaded = (): void => {
+  afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)
     }, signal)
-  }
-  if (isbot(navigator.userAgent)) {
-    afterInteraction(whenLoaded, signal)
-    return
-  }
-  whenLoaded()
+  }, signal)
 }
 ```
 
-- `preloadWhenIdle` (`src/lib/idle-preload.ts`) espera al evento `load` y después a `requestIdleCallback`, así que las precargas nunca compiten con las solicitudes de la propia página, con su Largest Contentful Paint ni con su hidratación. Safari no tiene `requestIdleCallback`, así que allí espera <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> después de `load`. Devuelve la función que cancela la espera, que el efecto llama si antes la cabecera se desmonta o cambia la página.
+- `preloadAfterInteraction` (`src/lib/interaction-preload.ts`) espera primero al primero de <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): el foco que pasa a un elemento, una tecla, la pulsación de un botón del ratón o de un dedo en la pantalla, o el puntero que se mueve. Una persona envía alguno antes de un clic: el puntero va hacia el enlace, un dedo toca la pantalla para desplazarse o abrir el menú, o el tabulador mueve el foco. Las funciones que escuchan los eventos son pasivas y se registran en `window` en la fase de captura, y el primer evento que llega a una las quita todas.
+- Después espera al evento `load` y a `requestIdleCallback`, así que las precargas nunca compiten con las solicitudes de la propia página, con su Largest Contentful Paint ni con su hidratación. Safari no tiene `requestIdleCallback`, así que allí espera <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> después de `load`. Devuelve la función que cancela la espera, que el efecto llama si antes la cabecera se desmonta o cambia la página.
 - No precarga nada para quien ha activado el ahorro de datos (`navigator.connection.saveData`).
-- Un rastreador no carga nada antes de un clic. En Search Console, el 92 % de las solicitudes de rastreo de Googlebot a saasyland.com eran archivos JavaScript, y cada página que Googlebot renderizaba descargaba también el código de todas las páginas de la cabecera. Cuando `isbot`, que TanStack Start ya usa para reconocer rastreadores, identifica `navigator.userAgent` como un rastreador, como a Googlebot y Bingbot, `preloadWhenIdle` espera antes al primero de <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): el foco que pasa a un elemento, una tecla, la pulsación de un botón del ratón o de un dedo en la pantalla, o el puntero que se mueve. Un rastreador no envía ninguno, y una persona cuyo navegador `isbot` identifica mal recibe igualmente las precargas con el primero. Las funciones que escuchan los eventos son pasivas y se registran en `window` en la fase de captura, y el primer evento que llega a una las quita todas.
-- Cualquier otro navegador mantiene las precargas en inactividad. Esperar una interacción en todos los navegadores se midió y se descartó: un visitante cuya primera interacción es el puntero que va hacia un enlace de la cabecera llegaba más tarde a la página, porque las precargas empezaban entonces solo unos cientos de milisegundos antes de la pulsación (segunda tabla de abajo).
-- El efecto depende de `shownPath`, la ruta de la página en pantalla según `resolvedLocation` del router, así que la cabecera vuelve a precargar en cuanto la siguiente página queda inactiva y mantiene sus páginas vigentes mientras alguien navega por el sitio. Una página cuyos datos siguen vigentes no se vuelve a cargar. La página con la que empieza una visita se renderizó en el build, así que el router considera caducados sus datos y los vuelve a cargar la primera vez que la cabecera la precarga desde otra página.
+- Todo visitante espera una interacción, porque las precargas que empezaban en inactividad le costaban Total Blocking Time a una página que nadie toca. En PageSpeed Insights sobre saasyland.com el 7 de diciembre de 2026, el user agent de Lighthouse no nombraba ningún rastreador (en móvil era el de Chrome 157 en un Moto G Power), así que hubo precargas en todas las ejecuciones. Tras el evento `load`, a 1,6 s en móvil, hicieron 84 solicitudes más a partir de unos 2,5 s: 413 KB de JavaScript para las rutas de la documentación, el blog, la búsqueda y el inicio de sesión, entre ellos `mdx` (61 KB), Fumadocs, los índices de búsqueda de la documentación y del blog, `Dialog`, `auth.oauth` y `checkout-activation`, y dos llamadas a funciones de servidor. Evaluar ese código produjo tareas largas de 123, 56 y 55 ms entre 3,1 y 3,4 s, unos 85 ms de los 120 ms de Total Blocking Time en móvil, y llevó el Time to Interactive a 3,4 s. En escritorio, la misma ventana cargó unos 1,2 MB. Lighthouse nunca interactúa, así que sus ejecuciones miden ahora solo la página.
+- El rastreador de un buscador tampoco interactúa nunca, así que solo descarga los scripts de la propia página y no llama a ninguna función de servidor. En Search Console, el 92 % de las solicitudes de rastreo de Googlebot a saasyland.com eran archivos JavaScript, y cada página que Googlebot renderizaba descargaba también el código de todas las páginas de la cabecera. Antes de que esperara todo visitante, solo esperaba un navegador cuyo user agent `isbot` identificaba como rastreador, lo que dejaba fuera a Lighthouse, e `isbot` ya no es una dependencia.
+- La espera le cuesta a un visitante cuya primera interacción es el puntero que va hacia un enlace de la cabecera: las precargas empiezan entonces solo unos cientos de milisegundos antes de la pulsación, así que la página puede abrirse más tarde que con precargas que empezaban en inactividad (última tabla de abajo). `defaultPreload: "intent"` sigue precargando un enlace sobre el que se detiene el puntero.
+- El efecto depende de `shownPath`, la ruta de la página en pantalla según `resolvedLocation` del router, así que tras cada navegación la cabecera vuelve a esperar la siguiente interacción y la inactividad, y mantiene sus páginas vigentes mientras alguien navega por el sitio. Una página cuyos datos siguen vigentes no se vuelve a cargar. La página con la que empieza una visita se renderizó en el build, así que el router considera caducados sus datos y los vuelve a cargar la primera vez que la cabecera la precarga desde otra página.
 - `preload="viewport"` de TanStack Router en los enlaces de la cabecera empezaría en cuanto un enlace estuviera en el viewport, y la cabecera fija siempre lo está, así que competiría con la hidratación; además, en el teléfono los enlaces están en el menú, que solo los renderiza cuando se abre.
 - Solo los enlaces de la cabecera precargan así. Cualquier otro enlace, como los cientos de la barra lateral de la documentación, mantiene `defaultPreload: "intent"`.
 - Cuando la sesión hace que el enlace de la cuenta apunte al espacio de trabajo del visitante, `/admin` o `/app`, esa entrada carga solo su código, con `router.loadRouteChunk` para cada ruta con la que coincide. Precargar la página ejecutaba el guard y el loader de ese espacio de trabajo: para un administrador, el panel entero, catálogo de Polar incluido, en cada página que visitaba. Una entrada cuya página es la que declara `HEADER_NAVIGATION`, **Iniciar sesión** incluida, sigue cargando sus datos. Medido en una build de `bun run build:test`, las peticiones a funciones de servidor que hacía una página con sesión iniciada hasta quedar inactiva bajaron de 12 a 2 en `/` para un administrador y de 4 a 2 para un cliente.
 
 `src/router.tsx` fija `defaultPreloadStaleTime` en <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, el valor que da la guía de TanStack Router para TanStack Query, y deja `defaultStaleTime` en el valor predeterminado del router, así que solo TanStack Query decide qué está fresco: un clic después de una precarga vuelve a ejecutar los loaders de la página, y estos leen lo que la precarga dejó en la caché de consultas. Antes el router conservaba las páginas precargadas durante el tiempo de validez de las consultas, porque los loaders de la documentación y del blog llamaban a funciones de servidor fuera de TanStack Query; ahora importan los índices que genera el build, que el navegador conserva una vez cargados, y eso ya no hace falta. En un build de `bun run build:test`, pasar el puntero por un enlace y luego hacer clic hizo las mismas llamadas a funciones de servidor con los dos valores, tanto en las páginas de cursos como en las del blog, la documentación y la consola de administración: una o dos al pasar el puntero la primera vez, según las consultas de la página, y ninguna la segunda vez, al hacer clic ni al volver atrás.
 
-Medido en preview.saasyland.com con un navegador nuevo en cada ejecución, que carga `/`, espera a que la red quede en calma y dos segundos más, y después hace clic en **Documentación**. Cloudflare reparte las solicitudes de un mismo navegador entre varios isolates, así que antes del cambio la mayoría de las ejecuciones dieron con uno nuevo. Cada celda da la mediana y, entre paréntesis, el intervalo:
+Medido en preview.saasyland.com cuando las precargas empezaban en inactividad, con un navegador nuevo en cada ejecución, que carga `/`, espera a que la red quede en calma y dos segundos más, y después hace clic en **Documentación**. Cloudflare reparte las solicitudes de un mismo navegador entre varios isolates, así que sin las precargas la mayoría de las ejecuciones dieron con uno nuevo. Cada celda da la mediana y, entre paréntesis, el intervalo:
 
 | Medida                                                                                                                  | Antes               | Después        |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------- | -------------- |
@@ -153,7 +150,7 @@ Medido en preview.saasyland.com con un navegador nuevo en cada ejecución, que c
 | Del clic al encabezado de la documentación, cuando ambas dieron con isolates calientes                                  | 194 ms (177–208)    | 96 ms (91–101) |
 | Solicitudes a funciones de servidor que espera el clic                                                                  | 2                   | 0              |
 
-La página de inicio no es más lenta. Lighthouse en `/`, sobre un build de `bun run build:test` detrás de un proxy HTTP/2 con compresión, mediana de 13 ejecuciones por build, la mitad en cada orden:
+Lighthouse sobre un build local no mostró ningún coste al añadir las precargas en inactividad. En `/`, sobre un build de `bun run build:test` detrás de un proxy HTTP/2 con compresión, mediana de 13 ejecuciones por build, la mitad en cada orden:
 
 | Medida                                 | Antes   | Después |
 | -------------------------------------- | ------- | ------- |
@@ -162,7 +159,7 @@ La página de inicio no es más lenta. Lighthouse en `/`, sobre un build de `bun
 | Largest Contentful Paint en escritorio | 729 ms  | 728 ms  |
 | Total Blocking Time en escritorio      | 137 ms  | 136 ms  |
 
-Medido sobre builds de `bun run build:test` detrás del proxy HTTP/2 con compresión. El rastreador es Chromium headless con el user agent de Googlebot: carga una página, espera a que la red lleve medio segundo en calma y cuatro segundos más, y nunca interactúa. Estos son los scripts que pidió y los bytes que transfirieron; antes del cambio también hacía de 2 a 3 solicitudes a funciones de servidor en cada página, y ahora ninguna:
+Medido sobre builds de `bun run build:test` detrás del proxy HTTP/2 con compresión, cuando solo un rastreador esperaba una interacción. El rastreador es Chromium headless con el user agent de Googlebot: carga una página, espera a que la red lleve medio segundo en calma y cuatro segundos más, y nunca interactúa. Estos son los scripts que pidió y los bytes que transfirieron antes y después de que esperara; antes también hacía de 2 a 3 solicitudes a funciones de servidor en cada página, y después ninguna. Lighthouse, que tampoco interactúa nunca, carga ahora lo que el rastreador carga después:
 
 | Página     | Scripts antes | Scripts después | Bytes de scripts antes | Bytes de scripts después |
 | ---------- | ------------- | --------------- | ---------------------- | ------------------------ |
@@ -171,40 +168,18 @@ Medido sobre builds de `bun run build:test` detrás del proxy HTTP/2 con compres
 | `/blog`    | 295           | 201             | 802 KiB                | 478 KiB                  |
 | `/courses` | 295           | 200             | 783 KiB                | 439 KiB                  |
 
-Un visitante en Chromium con el user agent de un navegador de escritorio carga `/`, no toca el ratón durante 1,5 segundos, lleva el puntero a un enlace de la cabecera en 20 pasos y lo pulsa, con la latencia que cada fila añade a cada solicitud y el tiempo que tarda el puntero en llegar al enlace. Cada celda es la mediana de 8 ejecuciones alternas, desde la pulsación hasta el primer fotograma que muestra el título de la página. Otros builds mantenían ocupada la máquina, con una carga media de 50 a 90, así que las ejecuciones sueltas varían mucho; un navegador ejecuta el mismo código antes y después, y las medianas difieren dentro de esa variación:
+Un visitante en Chromium con el user agent de un navegador de escritorio carga `/`, no toca el ratón durante 1,5 segundos, lleva el puntero a un enlace de la cabecera en 20 pasos y lo pulsa, con la latencia que cada fila añade a cada solicitud y el tiempo que tarda el puntero en llegar al enlace. Cada celda es la mediana de 8 ejecuciones que alternaron las precargas en inactividad con las precargas tras una interacción, desde la pulsación hasta el primer fotograma que muestra el título de la página. El primer movimiento del puntero inicia las precargas, así que con 150 ms de latencia y 200 ms de recorrido no han terminado cuando llega la pulsación:
 
-| Pulsación                                                      | Antes  | Después |
-| -------------------------------------------------------------- | ------ | ------- |
-| **Documentación**, 40 ms de latencia, el puntero tarda 400 ms  | 228 ms | 143 ms  |
-| **Cursos**, 40 ms de latencia, el puntero tarda 400 ms         | 62 ms  | 53 ms   |
-| **Blog**, 40 ms de latencia, el puntero tarda 400 ms           | 112 ms | 168 ms  |
-| **Documentación**, 150 ms de latencia, el puntero tarda 200 ms | 224 ms | 232 ms  |
-| **Cursos**, 150 ms de latencia, el puntero tarda 200 ms        | 64 ms  | 59 ms   |
-| **Blog**, 150 ms de latencia, el puntero tarda 200 ms          | 194 ms | 186 ms  |
+| Pulsación                                                      | En inactividad | Tras una interacción |
+| -------------------------------------------------------------- | -------------- | -------------------- |
+| **Documentación**, 40 ms de latencia, el puntero tarda 400 ms  | 104 ms         | 119 ms               |
+| **Cursos**, 40 ms de latencia, el puntero tarda 400 ms         | 57 ms          | 80 ms                |
+| **Blog**, 40 ms de latencia, el puntero tarda 400 ms           | 93 ms          | 166 ms               |
+| **Documentación**, 150 ms de latencia, el puntero tarda 200 ms | 208 ms         | 392 ms               |
+| **Cursos**, 150 ms de latencia, el puntero tarda 200 ms        | 52 ms          | 221 ms               |
+| **Blog**, 150 ms de latencia, el puntero tarda 200 ms          | 182 ms         | 724 ms               |
 
-La variante que esperaba una interacción en todos los navegadores se midió igual, en ejecuciones alternas con el código de antes:
-
-| Pulsación                                                      | Antes  | Interacción en todos los navegadores |
-| -------------------------------------------------------------- | ------ | ------------------------------------ |
-| **Documentación**, 40 ms de latencia, el puntero tarda 400 ms  | 104 ms | 119 ms                               |
-| **Cursos**, 40 ms de latencia, el puntero tarda 400 ms         | 57 ms  | 80 ms                                |
-| **Blog**, 40 ms de latencia, el puntero tarda 400 ms           | 93 ms  | 166 ms                               |
-| **Documentación**, 150 ms de latencia, el puntero tarda 200 ms | 208 ms | 392 ms                               |
-| **Cursos**, 150 ms de latencia, el puntero tarda 200 ms        | 52 ms  | 221 ms                               |
-| **Blog**, 150 ms de latencia, el puntero tarda 200 ms          | 182 ms | 724 ms                               |
-
-Lighthouse emula un navegador corriente de móvil o de escritorio, cuyo user agent `isbot` no toma por un rastreador, así que sus ejecuciones siguen incluyendo las precargas, y el cambio solo les cuesta los bytes de `isbot` y su primera llamada, que compila su patrón: unos 3 ms del hilo principal con la CPU 4 veces más lenta. Lighthouse 13.6 en `/`, los mismos builds detrás del mismo proxy, el preset de escritorio con la CPU 7 veces más lenta, ejecuciones alternas, 15 por build con el preset de móvil y 7 con el de escritorio, medianas. Otros procesos mantenían ocupada la máquina, con una carga media de 20 a 68, que alargaba cada tarea, así que el preset de escritorio quedó por debajo de lo que obtiene en una máquina desocupada y las ejecuciones sueltas varían mucho. Comparadas ronda a ronda, el código posterior al cambio alcanzó antes su Largest Contentful Paint en 8 de las 15 rondas de móvil, y la mediana de las diferencias fue de 17 ms a su favor:
-
-| Medida                                 | Antes   | Después |
-| -------------------------------------- | ------- | ------- |
-| Puntuación en móvil                    | 99      | 98      |
-| Largest Contentful Paint en móvil      | 1704 ms | 1814 ms |
-| Total Blocking Time en móvil           | 59 ms   | 79 ms   |
-| Puntuación en escritorio               | 84      | 86      |
-| Largest Contentful Paint en escritorio | 835 ms  | 788 ms  |
-| Total Blocking Time en escritorio      | 328 ms  | 316 ms  |
-
-`e2e/specs/navigation.spec.ts` espera a que terminen las precargas de la cabecera en `/` y en `/docs`, retiene todas las funciones de servidor y hace clic en cada enlace de la cabecera, en escritorio y en el menú del teléfono; cada página se abre igualmente. También comprueba que, para quien tiene activado el ahorro de datos, no se carga nada antes de un clic, justo después de la build y con el reloj del navegador varios días adelantado, cuando el número de estrellas prerenderizado estaría obsoleto en cualquier build salvo la de pruebas ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Con el user agent de Googlebot, comprueba que `/` no carga ninguna página de la cabecera ni llama a ninguna función de servidor, tampoco cuando queda inactiva, hasta que se mueve un puntero.
+`e2e/specs/navigation.spec.ts` mueve el puntero en `/` y en `/docs`, espera a que terminen las precargas de la cabecera, retiene todas las funciones de servidor y hace clic en cada enlace de la cabecera, en escritorio y en el menú del teléfono; cada página se abre igualmente. También comprueba que, para quien tiene activado el ahorro de datos, no se carga nada antes de un clic, ni siquiera tras mover el puntero y con la página inactiva, justo después de la build y con el reloj del navegador varios días adelantado, cuando el número de estrellas prerenderizado estaría obsoleto en cualquier build salvo la de pruebas ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Y comprueba que `/` no carga ninguna página de la cabecera ni llama a ninguna función de servidor mientras nada interactúa con ella, tampoco cuando queda inactiva, hasta que se mueve un puntero.
 
 El retraso predeterminado del propio TanStack Router es de 50 ms. En una build de `bun run build:test` con 40 ms de latencia añadida, con el puntero sobre una entrada de la barra lateral de la administración durante 75 o 150 ms antes de pulsar y 20 pulsaciones por celda, la pulsación llegó a la página en una mediana de 37 ms con 50 ms y de 40 a 46 ms con el retraso actual, dentro de la dispersión de las ejecuciones (de 12 a 122 ms), mientras que un puntero que bajaba por la barra lateral a 75 ms por entrada sin pulsar hizo 8 peticiones a funciones de servidor con 50 ms y 2 con el retraso actual. El retraso se queda como está.
 

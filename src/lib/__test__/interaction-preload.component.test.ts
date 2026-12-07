@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS, preloadWhenIdle } from "~/src/lib/idle-preload"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS, preloadAfterInteraction } from "~/src/lib/interaction-preload"
 
 const IDLE_HANDLE = 7
+
+const [FIRST_INTERACTION, SECOND_INTERACTION] = PRELOAD_INTERACTION_EVENTS
 
 const idleCallbacks: IdleRequestCallback[] = []
 const requestIdle = vi.fn<(callback: IdleRequestCallback) => number>((callback) => {
@@ -10,6 +12,13 @@ const requestIdle = vi.fn<(callback: IdleRequestCallback) => number>((callback) 
   return IDLE_HANDLE
 })
 const cancelIdle = vi.fn<(handle: number) => void>()
+const stops: (() => void)[] = []
+
+const schedule = (preload: () => void): (() => void) => {
+  const stop = preloadAfterInteraction(preload)
+  stops.push(stop)
+  return stop
+}
 
 const runIdleCallbacks = (): void => {
   for (const callback of idleCallbacks.splice(0)) {
@@ -26,6 +35,10 @@ const finishLoading = (): void => {
   globalThis.dispatchEvent(new Event("load"))
 }
 
+const interact = (type: (typeof PRELOAD_INTERACTION_EVENTS)[number] = FIRST_INTERACTION): void => {
+  document.body.dispatchEvent(new Event(type, { bubbles: true }))
+}
+
 beforeEach(() => {
   idleCallbacks.length = 0
   vi.clearAllMocks()
@@ -34,17 +47,35 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  for (const stop of stops.splice(0)) {
+    stop()
+  }
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
+describe("a page nothing has interacted with", () => {
+  it("preloads nothing once it has loaded and is idle, as in a Lighthouse run or a crawler's render", () => {
+    const preload = vi.fn<() => void>()
+    setReadyState("loading")
+
+    schedule(preload)
+    finishLoading()
+    runIdleCallbacks()
+
+    expect(requestIdle).not.toHaveBeenCalled()
+    expect(preload).not.toHaveBeenCalled()
+  })
+})
+
 describe("a page that has loaded", () => {
-  it("preloads only once the browser reports that it is idle", () => {
+  it("preloads only once the browser reports that it is idle after the first interaction", () => {
     const preload = vi.fn<() => void>()
     setReadyState("complete")
 
-    preloadWhenIdle(preload)
+    schedule(preload)
+    interact()
 
     expect(requestIdle).toHaveBeenCalledOnce()
     expect(preload).not.toHaveBeenCalled()
@@ -56,18 +87,21 @@ describe("a page that has loaded", () => {
     const preload = vi.fn<() => void>()
     setReadyState("complete")
 
-    preloadWhenIdle(preload)()
+    const stop = schedule(preload)
+    interact()
+    stop()
 
     expect(cancelIdle).toHaveBeenCalledWith(IDLE_HANDLE)
   })
 })
 
 describe("a page that is still loading", () => {
-  it("waits for the load event before it waits for idle", () => {
+  it("waits for the load event after an interaction before it waits for idle", () => {
     const preload = vi.fn<() => void>()
     setReadyState("interactive")
 
-    preloadWhenIdle(preload)
+    schedule(preload)
+    interact()
 
     expect(requestIdle).not.toHaveBeenCalled()
     finishLoading()
@@ -80,7 +114,9 @@ describe("a page that is still loading", () => {
     const preload = vi.fn<() => void>()
     setReadyState("loading")
 
-    preloadWhenIdle(preload)()
+    const stop = schedule(preload)
+    interact()
+    stop()
     finishLoading()
 
     expect(requestIdle).not.toHaveBeenCalled()
@@ -95,10 +131,11 @@ describe("a browser without requestIdleCallback", () => {
     setReadyState("complete")
   })
 
-  it("preloads a fixed delay after the page has loaded", () => {
+  it("preloads a fixed delay after the first interaction on a page that has loaded", () => {
     const preload = vi.fn<() => void>()
 
-    preloadWhenIdle(preload)
+    schedule(preload)
+    interact()
 
     expect("requestIdleCallback" in globalThis).toBe(false)
     vi.advanceTimersByTime(IDLE_FALLBACK_DELAY_MS - 1)
@@ -110,7 +147,9 @@ describe("a browser without requestIdleCallback", () => {
   it("clears the timer when the caller stops waiting", () => {
     const preload = vi.fn<() => void>()
 
-    preloadWhenIdle(preload)()
+    const stop = schedule(preload)
+    interact()
+    stop()
     vi.advanceTimersByTime(IDLE_FALLBACK_DELAY_MS)
 
     expect(preload).not.toHaveBeenCalled()
@@ -118,12 +157,13 @@ describe("a browser without requestIdleCallback", () => {
 })
 
 describe("a visitor who has turned on data saver", () => {
-  it("never preloads, after the page has loaded or once the browser is idle", () => {
+  it("never preloads, after an interaction, the load event or once the browser is idle", () => {
     const preload = vi.fn<() => void>()
     vi.stubGlobal("navigator", { connection: { saveData: true } })
     setReadyState("loading")
 
-    preloadWhenIdle(preload)
+    schedule(preload)
+    interact()
     finishLoading()
 
     expect(requestIdle).not.toHaveBeenCalled()
@@ -135,67 +175,31 @@ describe("a visitor who has turned on data saver", () => {
     vi.stubGlobal("navigator", { connection: { saveData: false } })
     setReadyState("complete")
 
-    preloadWhenIdle(preload)
+    schedule(preload)
+    interact()
     runIdleCallbacks()
 
     expect(preload).toHaveBeenCalledOnce()
   })
 })
 
-const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-
-const [FIRST_INTERACTION, SECOND_INTERACTION] = PRELOAD_INTERACTION_EVENTS
-
-const interact = (type: (typeof PRELOAD_INTERACTION_EVENTS)[number]): void => {
-  document.body.dispatchEvent(new Event(type, { bubbles: true }))
-}
-
-describe("a visitor whose user agent names a crawler", () => {
-  const stops: (() => void)[] = []
-
-  const schedule = (preload: () => void): (() => void) => {
-    const stop = preloadWhenIdle(preload)
-    stops.push(stop)
-    return stop
-  }
-
+describe("the first interaction", () => {
   beforeEach(() => {
-    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(GOOGLEBOT)
     setReadyState("complete")
   })
 
-  afterEach(() => {
-    for (const stop of stops.splice(0)) {
-      stop()
-    }
-  })
-
-  it("preloads nothing once the page has loaded and is idle, because a crawler never interacts", () => {
+  it.each(PRELOAD_INTERACTION_EVENTS)("starts the preloads once the browser is idle after a %s", (type) => {
     const preload = vi.fn<() => void>()
 
     schedule(preload)
-    globalThis.dispatchEvent(new Event("load"))
-    runIdleCallbacks()
+    interact(type)
 
-    expect(requestIdle).not.toHaveBeenCalled()
     expect(preload).not.toHaveBeenCalled()
+    runIdleCallbacks()
+    expect(preload).toHaveBeenCalledOnce()
   })
 
-  it.each(PRELOAD_INTERACTION_EVENTS)(
-    "preloads once the browser is idle after the first %s, as for a person the user agent misnames",
-    (type) => {
-      const preload = vi.fn<() => void>()
-
-      schedule(preload)
-      interact(type)
-
-      expect(preload).not.toHaveBeenCalled()
-      runIdleCallbacks()
-      expect(preload).toHaveBeenCalledOnce()
-    },
-  )
-
-  it("stops listening after the first interaction, so later ones schedule nothing more", () => {
+  it("stops the listeners, so later interactions schedule nothing more", () => {
     const preload = vi.fn<() => void>()
 
     schedule(preload)
@@ -207,25 +211,12 @@ describe("a visitor whose user agent names a crawler", () => {
     expect(preload).toHaveBeenCalledOnce()
   })
 
-  it("stops listening when the caller stops waiting before an interaction", () => {
+  it("schedules nothing when the caller stopped waiting before it", () => {
     const preload = vi.fn<() => void>()
 
     schedule(preload)()
     interact(FIRST_INTERACTION)
 
     expect(requestIdle).not.toHaveBeenCalled()
-  })
-
-  it("waits for the load event after an interaction on a page that is still loading", () => {
-    const preload = vi.fn<() => void>()
-    setReadyState("loading")
-
-    schedule(preload)
-    interact(FIRST_INTERACTION)
-
-    expect(requestIdle).not.toHaveBeenCalled()
-    finishLoading()
-    runIdleCallbacks()
-    expect(preload).toHaveBeenCalledOnce()
   })
 })

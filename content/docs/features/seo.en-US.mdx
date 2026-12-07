@@ -117,7 +117,7 @@ A text file in `public/` named after the site's IndexNow key holds that key, as 
 
 ## What a crawler loads
 
-Googlebot renders the pages it crawls, and every script a page loads is one more crawl request: in Search Console, 92% of Googlebot's requests for saasyland.com were JavaScript files. When `isbot` recognises a crawler in the browser's user agent, the header preloads its pages only after an interaction, which a crawler never makes, so a crawler that renders a page fetches only the page's own scripts and calls no server function. [Performance](/docs/conventions/performance#the-headers-pages-load-before-a-click) counts the scripts that saves on each page.
+Googlebot renders the pages it crawls, and every script a page loads is one more crawl request: in Search Console, 92% of Googlebot's requests for saasyland.com were JavaScript files. The header preloads its pages only after an interaction, which a crawler never makes, so a crawler that renders a page fetches only the page's own scripts and calls no server function. [Performance](/docs/conventions/performance#the-headers-pages-load-before-a-click) counts the scripts that saves on each page.
 
 ## Moved and missing pages
 

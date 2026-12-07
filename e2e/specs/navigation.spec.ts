@@ -11,7 +11,7 @@ import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
 import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
-import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/idle-preload"
+import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/interaction-preload"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "../../src/lib/module-preloads"
 import { PRESS_STYLE } from "../../src/integrations/react-aria/react-aria.styles"
 import { ROUTES } from "../../src/routes"
@@ -44,8 +44,8 @@ const DOCS_FRAME = "#nd-docs-layout"
 const TABLE_OF_CONTENTS_ID = "nd-toc"
 const PIXEL_TOLERANCE = 1
 const PAGE_CORNER = { x: 1, y: 1 }
-const GOOGLEBOT =
-  "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+const NEAR_PAGE_CORNER = { x: 2, y: 2 }
+const PRELOAD_POLL_MS = 2000
 const FRAME_VIEWPORTS = [{ height: 900, width: 1440 }, { height: 1080, width: 1920 }, WIDEST_VIEWPORT]
 const POLISH = "pl-PL"
 const [freeLesson] = TEST_LESSONS
@@ -570,13 +570,28 @@ const isPreloaded = async (page: Page, to: string): Promise<boolean> =>
     return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { status: string }) => status === "success")
   }, to)
 
-const waitForPreloads = async (page: Page): Promise<void> => {
-  await Promise.all(HEADER_DESTINATIONS.map(async (to) => expect.poll(() => isPreloaded(page, to)).toBe(true)))
+const headerPreloads = async (page: Page): Promise<boolean[]> => Promise.all(HEADER_DESTINATIONS.map(async (to) => isPreloaded(page, to)))
+
+const hydrateHeader = async (page: Page): Promise<void> => {
+  await new BasePage(page).waitForHydration(page.getByRole("banner"))
+}
+
+const movePointer = async (page: Page): Promise<void> => {
+  await page.mouse.move(NEAR_PAGE_CORNER.x, NEAR_PAGE_CORNER.y)
+  await page.mouse.move(PAGE_CORNER.x, PAGE_CORNER.y)
+}
+
+const moveUntilPreloaded = async (page: Page): Promise<void> => {
+  await hydrateHeader(page)
+  await expect(async () => {
+    await movePointer(page)
+    await expect.poll(async () => headerPreloads(page), { timeout: PRELOAD_POLL_MS }).toEqual(HEADER_DESTINATIONS.map(() => true))
+  }).toPass()
 }
 
 const waitForHeaderPreloads = async (page: Page, path: string): Promise<void> => {
   await visit(page, path)
-  await waitForPreloads(page)
+  await moveUntilPreloaded(page)
 }
 
 const waitUntilIdle = async (page: Page): Promise<void> => {
@@ -613,7 +628,7 @@ const holdServerFunctions = async (page: Page): Promise<() => void> => {
 
 test.describe("the header's pages", () => {
   for (const { from, link, shown } of PRELOADED_DESTINATIONS) {
-    test(`are loaded once ${from} is idle, so ${link} opens while every server function is held`, async ({ page }) => {
+    test(`are loaded once a pointer moves on ${from} and it is idle, so ${link} opens while every server function is held`, async ({ page }) => {
       await waitForHeaderPreloads(page, from)
       const release = await holdServerFunctions(page)
 
@@ -643,7 +658,9 @@ test.describe("the header's pages", () => {
       await page.clock.setSystemTime(Date.now() + age)
 
       await visit(page, ROUTES.HOME)
-      await page.waitForLoadState("networkidle")
+      await hydrateHeader(page)
+      await movePointer(page)
+      await waitUntilIdle(page)
 
       expect(requests).toEqual([])
     })
@@ -708,10 +725,8 @@ test.describe("React Aria's press style", () => {
   }
 })
 
-test.describe("a crawler", () => {
-  test.use({ userAgent: GOOGLEBOT })
-
-  test("loads none of the header's pages while nothing interacts with the page, also once it is idle, and they load once a pointer moves", async ({
+test.describe("a page nothing interacts with", () => {
+  test("loads none of the header's pages, also once it is idle, as in a Lighthouse run or a crawler's render, and they load once a pointer moves", async ({
     page,
   }) => {
     const requests = serverFunctionRequests(page)
@@ -722,9 +737,7 @@ test.describe("a crawler", () => {
     expect(requests).toEqual([])
     expect(await Promise.all(awayFromHome.map(async (to) => isPreloaded(page, to)))).toEqual(awayFromHome.map(() => false))
 
-    await page.mouse.move(PAGE_CORNER.x, PAGE_CORNER.y)
-
-    await waitForPreloads(page)
+    await moveUntilPreloaded(page)
   })
 })
 

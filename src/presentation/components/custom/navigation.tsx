@@ -9,7 +9,7 @@ import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, type SiteEntry } from "~/src/data/navigation.constants"
 
-import { preloadWhenIdle } from "~/src/lib/idle-preload"
+import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
 import { followAttributes } from "~/src/lib/seo"
 
 import { Separator } from "~/src/presentation/components/shadcn/separator"
@@ -92,7 +92,7 @@ export const Navigation = (): JSX.Element => {
 
   useEffect(
     () =>
-      preloadWhenIdle(() => {
+      preloadAfterInteraction(() => {
         for (const entry of header) {
           void preloadEntry(router, entry).catch(noop)
         }

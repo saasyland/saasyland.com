@@ -114,38 +114,35 @@ Robot wyszukiwarki dostaje całą stronę w pierwszej odpowiedzi, z każdą sekc
 
 `defaultPreload: "intent"` ładuje kod i dane linku dopiero wtedy, gdy kursor spocznie na nim przez `defaultPreloadDelay`, czyli <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` w `src/data/navigation.constants.ts`), a tego czasu nigdy nie daje mu szybkie kliknięcie, dotknięcie na telefonie ani klawiatura. Po odchudzeniu drzewa tras nawigacja po stronie klienta z `/` do nagłówka `/docs` na saasyland.com trwała od 255 do 283 ms na rozgrzanym izolacie Workera i od 1,3 do 2,0 sekundy na nowym, bo dwie funkcje serwerowe dokumentacji czekały od 1,1 do 2,0 sekundy na start izolatu.
 
-Dlatego `Navigation` wstępnie ładuje przez TanStack Router stronę każdej pozycji `HEADER_NAVIGATION`, gdy wyświetlana strona jest bezczynna. Nowy izolat startuje więc przed kliknięciem, a kliknięcie znajduje kod i dane strony w pamięci podręcznej routera. Wywołuje `router.preloadRoute` dla każdej pozycji wewnątrz efektu Reacta i planuje te wywołania za pomocą `preloadWhenIdle`:
+Dlatego `Navigation` wstępnie ładuje przez TanStack Router stronę każdej pozycji `HEADER_NAVIGATION`, gdy odwiedzający wejdzie w interakcję z wyświetlaną stroną, a ta będzie bezczynna. Nowy izolat startuje więc przed kliknięciem, a kliknięcie znajduje kod i dane strony w pamięci podręcznej routera. Wywołuje `router.preloadRoute` dla każdej pozycji wewnątrz efektu Reacta i planuje te wywołania za pomocą `preloadAfterInteraction`:
 
-```ts title="src/lib/idle-preload.ts"
+```ts title="src/lib/interaction-preload.ts"
 const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
-  const whenLoaded = (): void => {
+  afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)
     }, signal)
-  }
-  if (isbot(navigator.userAgent)) {
-    afterInteraction(whenLoaded, signal)
-    return
-  }
-  whenLoaded()
+  }, signal)
 }
 ```
 
-- `preloadWhenIdle` (`src/lib/idle-preload.ts`) czeka na zdarzenie `load`, a potem na `requestIdleCallback`, więc wstępne ładowanie nigdy nie konkuruje z żądaniami samej strony, jej Largest Contentful Paint ani hydratacją. Safari nie ma `requestIdleCallback`, więc tam czeka <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> po `load`. Zwraca funkcję, która przerywa czekanie; efekt wywołuje ją, jeśli wcześniej nagłówek zostanie odmontowany albo zmieni się strona.
+- `preloadAfterInteraction` (`src/lib/interaction-preload.ts`) najpierw czeka na pierwsze ze zdarzeń <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): przeniesienie fokusu na element, naciśnięcie klawisza, wciśnięcie przycisku myszy albo dotknięcie ekranu palcem lub ruch kursora. Człowiek wysyła któreś z nich jeszcze przed kliknięciem: przesuwa kursor w stronę linku, dotyka ekranu, żeby przewinąć stronę albo otworzyć menu, albo przenosi fokus klawiszem Tab. Funkcje nasłuchujące zdarzeń są pasywne i zarejestrowane na `window` w fazie przechwytywania, a pierwsze zdarzenie, które dotrze do którejkolwiek z nich, usuwa wszystkie.
+- Potem czeka na zdarzenie `load`, a następnie na `requestIdleCallback`, więc wstępne ładowanie nigdy nie konkuruje z żądaniami samej strony, jej Largest Contentful Paint ani hydratacją. Safari nie ma `requestIdleCallback`, więc tam czeka <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> po `load`. Zwraca funkcję, która przerywa czekanie; efekt wywołuje ją, jeśli wcześniej nagłówek zostanie odmontowany albo zmieni się strona.
 - Nie ładuje niczego wstępnie dla odwiedzających, którzy włączyli oszczędzanie danych (`navigator.connection.saveData`).
-- Robot wyszukiwarki nie ładuje niczego przed kliknięciem. W Search Console 92% żądań indeksowania Googlebota do saasyland.com dotyczyło plików JavaScript, a każda strona renderowana przez Googlebota pobierała też kod wszystkich stron nagłówka. Gdy `isbot`, którego TanStack Start już używa do rozpoznawania robotów, uzna `navigator.userAgent` za robota, tak jak Googlebota i Bingbota, `preloadWhenIdle` najpierw czeka na pierwsze ze zdarzeń <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): przeniesienie fokusu na element, naciśnięcie klawisza, wciśnięcie przycisku myszy albo dotknięcie ekranu palcem lub ruch kursora. Robot nie wysyła żadnego z nich, a człowiek, którego przeglądarkę `isbot` błędnie uzna za robota, i tak dostaje wstępne ładowanie przy pierwszym z nich. Funkcje nasłuchujące zdarzeń są pasywne i zarejestrowane na `window` w fazie przechwytywania, a pierwsze zdarzenie, które dotrze do którejkolwiek z nich, usuwa wszystkie.
-- Każda inna przeglądarka nadal ładuje wstępnie, gdy strona jest bezczynna. Czekanie na interakcję w każdej przeglądarce zostało zmierzone i odrzucone: odwiedzający, którego pierwszą interakcją jest ruch kursora w stronę linku nagłówka, później docierał na stronę, bo wstępne ładowanie zaczynało się wtedy zaledwie kilkaset milisekund przed kliknięciem (druga tabela poniżej).
-- Efekt zależy od `shownPath`, ścieżki wyświetlanej strony z `resolvedLocation` routera, więc nagłówek ładuje wstępnie ponownie, gdy kolejna strona jest bezczynna, i utrzymuje swoje strony świeże, gdy ktoś przegląda witrynę. Strona, której dane są wciąż świeże, nie jest ładowana ponownie. Strona, od której zaczyna się wizyta, została wyrenderowana podczas builda, więc router uznaje jej dane za nieświeże i ładuje je ponownie, gdy nagłówek pierwszy raz wstępnie ładuje ją z innej strony.
+- Na interakcję czeka każdy odwiedzający, bo wstępne ładowanie uruchamiane w bezczynności podnosiło Total Blocking Time strony, z którą nikt nie wchodzi w interakcję. W PageSpeed Insights na saasyland.com 7 grudnia 2026 user agent Lighthouse nie wskazywał robota (na telefonie był to user agent Chrome 157 na Moto G Power), więc wstępne ładowanie działało w każdym przebiegu. Po zdarzeniu `load`, które na telefonie nastąpiło po 1,6 s, od około 2,5 s wysłało 84 kolejne żądania: 413 KB JavaScriptu dla tras dokumentacji, bloga, wyszukiwania i logowania, w tym `mdx` (61 KB), Fumadocs, indeksy wyszukiwania dokumentacji i bloga, `Dialog`, `auth.oauth` i `checkout-activation`, oraz dwa wywołania funkcji serwerowych. Wykonanie tego kodu dało między 3,1 a 3,4 s długie zadania trwające 123, 56 i 55 ms, czyli około 85 ms ze 120 ms Total Blocking Time na telefonie, i przesunęło Time to Interactive na 3,4 s. Na komputerze w tym samym czasie pobrało się około 1,2 MB. Lighthouse nigdy nie wchodzi w interakcję, więc jego przebiegi mierzą teraz samą stronę.
+- Robot wyszukiwarki również nigdy nie wchodzi w interakcję, więc pobiera tylko skrypty samej strony i nie wywołuje żadnej funkcji serwerowej. W Search Console 92% żądań indeksowania Googlebota do saasyland.com dotyczyło plików JavaScript, a każda strona renderowana przez Googlebota pobierała też kod wszystkich stron nagłówka. Zanim na interakcję czekał każdy odwiedzający, czekała tylko przeglądarka, której user agenta `isbot` uznał za robota; Lighthouse się do nich nie zaliczał, a `isbot` nie jest już zależnością.
+- Czekanie kosztuje odwiedzającego, którego pierwszą interakcją jest ruch kursora w stronę linku nagłówka: wstępne ładowanie zaczyna się wtedy zaledwie kilkaset milisekund przed kliknięciem, więc strona może otworzyć się później niż przy wstępnym ładowaniu uruchamianym w bezczynności (ostatnia tabela poniżej). `defaultPreload: "intent"` nadal wstępnie ładuje link, na którym zatrzyma się kursor.
+- Efekt zależy od `shownPath`, ścieżki wyświetlanej strony z `resolvedLocation` routera, więc po każdej nawigacji nagłówek znowu czeka na kolejną interakcję i na bezczynność, i utrzymuje swoje strony świeże, gdy ktoś przegląda witrynę. Strona, której dane są wciąż świeże, nie jest ładowana ponownie. Strona, od której zaczyna się wizyta, została wyrenderowana podczas builda, więc router uznaje jej dane za nieświeże i ładuje je ponownie, gdy nagłówek pierwszy raz wstępnie ładuje ją z innej strony.
 - `preload="viewport"` z TanStack Router na linkach nagłówka zaczynałby, gdy tylko link znajdzie się w obszarze widoku, a przypięty nagłówek jest w nim zawsze, więc konkurowałby z hydratacją; poza tym na telefonie linki są w menu, które renderuje je dopiero po otwarciu.
 - Tylko linki nagłówka ładują się wstępnie w ten sposób. Każdy inny link, na przykład setki linków na pasku bocznym dokumentacji, zachowuje `defaultPreload: "intent"`.
 - Gdy sesja skieruje link do konta na panel odwiedzającego, `/admin` lub `/app`, ta pozycja ładuje tylko swój kod, przez `router.loadRouteChunk` dla każdej trasy, do której pasuje. Wstępne ładowanie strony uruchamiało guard i loader tego panelu: u administratora cały pulpit razem z katalogiem Polara, na każdej wyświetlanej stronie. Pozycja, której stroną jest ta zadeklarowana w `HEADER_NAVIGATION`, łącznie z **Zaloguj się**, nadal ładuje swoje dane. Na buildzie `bun run build:test` liczba żądań do funkcji serwerowych, które strona po zalogowaniu wysłała, zanim stała się bezczynna, spadła na `/` z 12 do 2 u administratora i z 4 do 2 u klienta.
 
 `src/router.tsx` ustawia `defaultPreloadStaleTime` na <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, wartość z przewodnika TanStack Router po TanStack Query, a `defaultStaleTime` zostawia przy domyślnej wartości routera, więc o świeżości decyduje wyłącznie TanStack Query: kliknięcie po wstępnym załadowaniu ponownie uruchamia loadery strony, a one czytają to, co wstępne ładowanie zapisało w cache zapytań. Wcześniej router trzymał wstępnie załadowane strony przez czas świeżości zapytań, bo loadery dokumentacji i bloga wywoływały funkcje serwerowe poza TanStack Query; teraz importują indeksy generowane podczas builda, które przeglądarka zachowuje po pierwszym załadowaniu, więc nie jest to już potrzebne. Na buildzie z `bun run build:test` najechanie na link i kliknięcie go dawały te same wywołania funkcji serwerowych przy obu ustawieniach, na stronach kursów, bloga, dokumentacji i panelu administracyjnego: jedno lub dwa przy pierwszym najechaniu, zależnie od zapytań strony, i żadnego przy drugim najechaniu, kliknięciu ani powrocie.
 
-Zmierzone na preview.saasyland.com z nową przeglądarką w każdym przebiegu: każdy ładuje `/`, czeka, aż sieć się uspokoi, i jeszcze dwie sekundy, a potem klika **Dokumentacja**. Cloudflare rozkłada żądania jednej przeglądarki na kilka izolatów, więc przed zmianą większość przebiegów trafiała na nowy. Każda komórka podaje medianę, a w nawiasie zakres:
+Zmierzone na preview.saasyland.com, gdy wstępne ładowanie zaczynało się w bezczynności, z nową przeglądarką w każdym przebiegu: każdy ładuje `/`, czeka, aż sieć się uspokoi, i jeszcze dwie sekundy, a potem klika **Dokumentacja**. Cloudflare rozkłada żądania jednej przeglądarki na kilka izolatów, więc bez wstępnego ładowania większość przebiegów trafiała na nowy. Każda komórka podaje medianę, a w nawiasie zakres:
 
 | Pomiar                                                                                            | Przed               | Po             |
 | ------------------------------------------------------------------------------------------------- | ------------------- | -------------- |
@@ -153,7 +150,7 @@ Zmierzone na preview.saasyland.com z nową przeglądarką w każdym przebiegu: k
 | Od kliknięcia do nagłówka dokumentacji, gdy obie trafiły na rozgrzane izolaty                     | 194 ms (177–208)    | 96 ms (91–101) |
 | Żądania funkcji serwerowych, na które czeka kliknięcie                                            | 2                   | 0              |
 
-Strona główna nie jest wolniejsza. Lighthouse na `/`, na buildzie `bun run build:test` za proxy HTTP/2 z kompresją, mediana z 13 przebiegów na build, po połowie w każdej kolejności:
+Lighthouse na lokalnym buildzie nie wykazał żadnego kosztu, gdy dodano wstępne ładowanie w bezczynności. Na `/`, na buildzie `bun run build:test` za proxy HTTP/2 z kompresją, mediana z 13 przebiegów na build, po połowie w każdej kolejności:
 
 | Pomiar                                 | Przed   | Po      |
 | -------------------------------------- | ------- | ------- |
@@ -162,7 +159,7 @@ Strona główna nie jest wolniejsza. Lighthouse na `/`, na buildzie `bun run bui
 | Largest Contentful Paint na komputerze | 729 ms  | 728 ms  |
 | Total Blocking Time na komputerze      | 137 ms  | 136 ms  |
 
-Zmierzone na buildach `bun run build:test` za proxy HTTP/2 z kompresją. Robotem jest Chromium bez interfejsu z user agentem Googlebota: ładuje stronę, czeka, aż sieć przez pół sekundy będzie bezczynna, a potem jeszcze cztery sekundy, i nigdy nie wchodzi w interakcję. Oto skrypty, o które poprosił, i bajty, które przesłały; przed zmianą wysyłał też od 2 do 3 żądań do funkcji serwerowych na każdej stronie, a teraz żadnego:
+Zmierzone na buildach `bun run build:test` za proxy HTTP/2 z kompresją, gdy na interakcję czekał tylko robot. Robotem jest Chromium bez interfejsu z user agentem Googlebota: ładuje stronę, czeka, aż sieć przez pół sekundy będzie bezczynna, a potem jeszcze cztery sekundy, i nigdy nie wchodzi w interakcję. Oto skrypty, o które poprosił, i bajty, które przesłały, przed zmianą i po niej; przed zmianą wysyłał też od 2 do 3 żądań do funkcji serwerowych na każdej stronie, a po niej żadnego. Lighthouse, który też nigdy nie wchodzi w interakcję, ładuje teraz tyle, co robot po zmianie:
 
 | Strona     | Skrypty przed | Skrypty po | Bajty skryptów przed | Bajty skryptów po |
 | ---------- | ------------- | ---------- | -------------------- | ----------------- |
@@ -171,40 +168,18 @@ Zmierzone na buildach `bun run build:test` za proxy HTTP/2 z kompresją. Robotem
 | `/blog`    | 295           | 201        | 802 KiB              | 478 KiB           |
 | `/courses` | 295           | 200        | 783 KiB              | 439 KiB           |
 
-Odwiedzający w Chromium z user agentem przeglądarki na komputer ładuje `/`, przez 1,5 sekundy nie rusza myszą, w 20 krokach przesuwa kursor na link nagłówka i go klika, z opóźnieniem, które każdy wiersz dodaje do każdego żądania, i czasem, w którym kursor dociera do linku. Każda komórka to mediana z 8 przebiegów na przemian, od kliknięcia do pierwszej klatki, która pokazuje nagłówek strony. Inne buildy obciążały maszynę, ze średnim obciążeniem od 50 do 90, więc pojedyncze przebiegi mocno się różnią; przeglądarka wykonuje przed zmianą i po niej ten sam kod, a mediany różnią się w granicach tego rozrzutu:
+Odwiedzający w Chromium z user agentem przeglądarki na komputer ładuje `/`, przez 1,5 sekundy nie rusza myszą, w 20 krokach przesuwa kursor na link nagłówka i go klika, z opóźnieniem, które każdy wiersz dodaje do każdego żądania, i czasem, w którym kursor dociera do linku. Każda komórka to mediana z 8 przebiegów, w których na przemian działało wstępne ładowanie w bezczynności i wstępne ładowanie po interakcji, od kliknięcia do pierwszej klatki, która pokazuje nagłówek strony. Pierwszy ruch kursora uruchamia wstępne ładowanie, więc przy opóźnieniu 150 ms i ruchu trwającym 200 ms nie kończy się ono przed kliknięciem:
 
-| Kliknięcie                                               | Przed  | Po     |
-| -------------------------------------------------------- | ------ | ------ |
-| **Dokumentacja**, opóźnienie 40 ms, ruch kursora 400 ms  | 228 ms | 143 ms |
-| **Kursy**, opóźnienie 40 ms, ruch kursora 400 ms         | 62 ms  | 53 ms  |
-| **Blog**, opóźnienie 40 ms, ruch kursora 400 ms          | 112 ms | 168 ms |
-| **Dokumentacja**, opóźnienie 150 ms, ruch kursora 200 ms | 224 ms | 232 ms |
-| **Kursy**, opóźnienie 150 ms, ruch kursora 200 ms        | 64 ms  | 59 ms  |
-| **Blog**, opóźnienie 150 ms, ruch kursora 200 ms         | 194 ms | 186 ms |
+| Kliknięcie                                               | W bezczynności | Po interakcji |
+| -------------------------------------------------------- | -------------- | ------------- |
+| **Dokumentacja**, opóźnienie 40 ms, ruch kursora 400 ms  | 104 ms         | 119 ms        |
+| **Kursy**, opóźnienie 40 ms, ruch kursora 400 ms         | 57 ms          | 80 ms         |
+| **Blog**, opóźnienie 40 ms, ruch kursora 400 ms          | 93 ms          | 166 ms        |
+| **Dokumentacja**, opóźnienie 150 ms, ruch kursora 200 ms | 208 ms         | 392 ms        |
+| **Kursy**, opóźnienie 150 ms, ruch kursora 200 ms        | 52 ms          | 221 ms        |
+| **Blog**, opóźnienie 150 ms, ruch kursora 200 ms         | 182 ms         | 724 ms        |
 
-Wariant, który w każdej przeglądarce czekał na interakcję, zmierzono tak samo, w przebiegach na przemian z kodem sprzed zmiany:
-
-| Kliknięcie                                               | Przed  | Interakcja w każdej przeglądarce |
-| -------------------------------------------------------- | ------ | -------------------------------- |
-| **Dokumentacja**, opóźnienie 40 ms, ruch kursora 400 ms  | 104 ms | 119 ms                           |
-| **Kursy**, opóźnienie 40 ms, ruch kursora 400 ms         | 57 ms  | 80 ms                            |
-| **Blog**, opóźnienie 40 ms, ruch kursora 400 ms          | 93 ms  | 166 ms                           |
-| **Dokumentacja**, opóźnienie 150 ms, ruch kursora 200 ms | 208 ms | 392 ms                           |
-| **Kursy**, opóźnienie 150 ms, ruch kursora 200 ms        | 52 ms  | 221 ms                           |
-| **Blog**, opóźnienie 150 ms, ruch kursora 200 ms         | 182 ms | 724 ms                           |
-
-Lighthouse emuluje zwykłą przeglądarkę na telefon lub komputer, której user agenta `isbot` nie uznaje za robota, więc jego przebiegi nadal obejmują wstępne ładowanie, a zmiana kosztuje je tylko bajty `isbot` i jego pierwsze wywołanie, które kompiluje jego wzorzec: około 3 ms wątku głównego przy procesorze spowolnionym 4 razy. Lighthouse 13.6 na `/`, te same buildy za tym samym proxy, preset na komputer z procesorem spowolnionym 7 razy, przebiegi na przemian, 15 na build z presetem na telefon i 7 z presetem na komputer, mediany. Inne procesy obciążały maszynę, ze średnim obciążeniem od 20 do 68, które wydłużało każde zadanie, więc preset na komputer wypadł poniżej wyników na nieobciążonej maszynie, a pojedyncze przebiegi mocno się różnią. W porównaniu runda po rundzie kod po zmianie osiągnął Largest Contentful Paint wcześniej w 8 z 15 rund na telefonie, a mediana różnic wyniosła 17 ms na jego korzyść:
-
-| Pomiar                                 | Przed   | Po      |
-| -------------------------------------- | ------- | ------- |
-| Wynik na telefonie                     | 99      | 98      |
-| Largest Contentful Paint na telefonie  | 1704 ms | 1814 ms |
-| Total Blocking Time na telefonie       | 59 ms   | 79 ms   |
-| Wynik na komputerze                    | 84      | 86      |
-| Largest Contentful Paint na komputerze | 835 ms  | 788 ms  |
-| Total Blocking Time na komputerze      | 328 ms  | 316 ms  |
-
-`e2e/specs/navigation.spec.ts` czeka, aż wstępne ładowanie nagłówka zakończy się na `/` i na `/docs`, wstrzymuje wszystkie funkcje serwerowe i klika każdy link nagłówka, na komputerze i w menu na telefonie; każda strona i tak się otwiera. Sprawdza też, że dla odwiedzających z włączonym oszczędzaniem danych nic nie jest ładowane przed kliknięciem, zaraz po buildzie i z zegarem przeglądarki przesuniętym o kilka dni, kiedy prerenderowana liczba gwiazdek byłaby nieaktualna wszędzie poza buildem testowym ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Z user agentem Googlebota sprawdza, że `/` nie ładuje żadnej strony nagłówka i nie wywołuje żadnej funkcji serwerowej, także gdy jest bezczynna, dopóki nie poruszy się kursor.
+`e2e/specs/navigation.spec.ts` porusza kursorem na `/` i na `/docs`, czeka, aż wstępne ładowanie nagłówka się zakończy, wstrzymuje wszystkie funkcje serwerowe i klika każdy link nagłówka, na komputerze i w menu na telefonie; każda strona i tak się otwiera. Sprawdza też, że dla odwiedzających z włączonym oszczędzaniem danych nic nie jest ładowane przed kliknięciem, nawet po ruchu kursora i gdy strona jest bezczynna, zaraz po buildzie i z zegarem przeglądarki przesuniętym o kilka dni, kiedy prerenderowana liczba gwiazdek byłaby nieaktualna wszędzie poza buildem testowym ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Sprawdza również, że `/` nie ładuje żadnej strony nagłówka i nie wywołuje żadnej funkcji serwerowej, dopóki nic nie wchodzi z nią w interakcję, także gdy jest bezczynna, aż poruszy się kursor.
 
 Domyślne opóźnienie samego TanStack Router to 50 ms. Na buildzie `bun run build:test` z 40 ms dodatkowego opóźnienia, z kursorem na pozycji paska bocznego panelu administracyjnego przez 75 lub 150 ms przed naciśnięciem i 20 naciśnięciami na komórkę, naciśnięcie docierało do strony w medianie po 37 ms przy 50 ms i po 40–46 ms przy obecnym opóźnieniu, w rozrzucie przebiegów (od 12 do 122 ms), a kursor przesuwany w dół paska bocznego z prędkością 75 ms na pozycję bez naciskania wywołał 8 żądań do funkcji serwerowych przy 50 ms i 2 przy obecnym opóźnieniu. Opóźnienie zostaje bez zmian.
 

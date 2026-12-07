@@ -1,6 +1,6 @@
 import { type ReactElement, StrictMode } from "react"
 
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -354,6 +354,10 @@ const preloadedPaths = (preloadRoute: { mock: { calls: unknown[][] } }) => prelo
 
 const PAGE_ENTRIES = HEADER_NAVIGATION.filter(({ signedIn }) => signedIn === undefined)
 
+const interact = () => {
+  fireEvent.pointerMove(document.body)
+}
+
 describe("header preloading", () => {
   const idleCallbacks = new Map<number, IdleRequestCallback>()
   let lastHandle = 0
@@ -382,11 +386,14 @@ describe("header preloading", () => {
     vi.stubGlobal("cancelIdleCallback", cancelIdle)
   })
 
-  it("loads the page of every header entry through the router once the browser is idle, and not before", () => {
+  it("loads the page of every header entry through the router once a visitor has interacted and the browser is idle, and not before", () => {
     const router = createTestRouter(ROUTES.LICENCE)
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     renderNavigation(<Navigation />, { router })
 
+    becomeIdle()
+    expect(preloadRoute).not.toHaveBeenCalled()
+    interact()
     expect(preloadRoute).not.toHaveBeenCalled()
     becomeIdle()
     expect(preloadedPaths(preloadRoute)).toStrictEqual(HEADER_NAVIGATION.map(({ to }) => ({ to })))
@@ -403,6 +410,7 @@ describe("header preloading", () => {
       expect(accountLink(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }), ROUTES.ADMIN.INDEX)).toBeDefined()
     })
 
+    interact()
     becomeIdle()
     document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
 
@@ -410,13 +418,15 @@ describe("header preloading", () => {
     expect(loadRouteChunk.mock.calls.map(([route]) => route)).toStrictEqual(router.getMatchedRoutes(ROUTES.ADMIN.INDEX)[0])
   })
 
-  it("loads them again once the next page is shown", async () => {
+  it("loads them again once a visitor interacts with the next page", async () => {
     const router = createTestRouter(ROUTES.LICENCE)
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     renderNavigation(<Navigation />, { router })
+    interact()
     becomeIdle()
 
     await act(() => router.navigate({ to: ROUTES.BLOG.INDEX }))
+    interact()
     becomeIdle()
 
     expect(preloadedPaths(preloadRoute)).toStrictEqual([...HEADER_NAVIGATION, ...HEADER_NAVIGATION].map(({ to }) => ({ to })))
@@ -426,6 +436,7 @@ describe("header preloading", () => {
     const router = createTestRouter(ROUTES.LICENCE)
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     const { unmount } = renderNavigation(<Navigation />, { router })
+    interact()
 
     unmount()
 

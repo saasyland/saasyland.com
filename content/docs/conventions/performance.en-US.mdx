@@ -114,38 +114,35 @@ A crawler gets the whole page in its first response, with every section in place
 
 `defaultPreload: "intent"` loads the code and data of a link only once the pointer has rested on it for `defaultPreloadDelay`, <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` in `src/data/navigation.constants.ts`), which a quick click, a tap on a phone and a keyboard never give it. After the route tree was made lighter, a client navigation from `/` to the heading of `/docs` on saasyland.com took 255 to 283 ms on a warm Worker isolate and 1.3 to 2.0 seconds on a new one, because the two docs server functions waited 1.1 to 2.0 seconds for the isolate to start.
 
-`Navigation` therefore preloads the page of every `HEADER_NAVIGATION` entry through TanStack Router once the page on screen is idle, so a new isolate starts before the click and the click finds the page's code and data in the router's cache. It calls `router.preloadRoute` for each entry in an effect and schedules the calls with `preloadWhenIdle`:
+`Navigation` therefore preloads the page of every `HEADER_NAVIGATION` entry through TanStack Router once a visitor has interacted with the page on screen and it is idle, so a new isolate starts before the click and the click finds the page's code and data in the router's cache. It calls `router.preloadRoute` for each entry in an effect and schedules the calls with `preloadAfterInteraction`:
 
-```ts title="src/lib/idle-preload.ts"
+```ts title="src/lib/interaction-preload.ts"
 const schedule = (preload: () => void, signal: AbortSignal): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
-  const whenLoaded = (): void => {
+  afterInteraction(() => {
     afterLoad(() => {
       whenIdle(preload, signal)
     }, signal)
-  }
-  if (isbot(navigator.userAgent)) {
-    afterInteraction(whenLoaded, signal)
-    return
-  }
-  whenLoaded()
+  }, signal)
 }
 ```
 
-- `preloadWhenIdle` (`src/lib/idle-preload.ts`) waits for the `load` event and then for `requestIdleCallback`, so the preloads never compete with the page's own requests, its Largest Contentful Paint or its hydration. Safari has no `requestIdleCallback`, so there it waits <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> after `load`. It returns the function that cancels the wait, which the effect calls when the header unmounts or the page changes first.
+- `preloadAfterInteraction` (`src/lib/interaction-preload.ts`) first waits for the first of <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): focus that moves to an element, a key, a press of a mouse button or of a finger on the screen, or a pointer that moves. A person sends one of them before a click: the pointer moves towards the link, a finger touches the screen to scroll or to open the menu, or Tab moves the focus. The listeners are passive and listen on `window` in the capture phase, and the first event that reaches one removes all of them.
+- It then waits for the `load` event and for `requestIdleCallback`, so the preloads never compete with the page's own requests, its Largest Contentful Paint or its hydration. Safari has no `requestIdleCallback`, so there it waits <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> after `load`. It returns the function that cancels the wait, which the effect calls when the header unmounts or the page changes first.
 - It preloads nothing for a visitor who has turned on data saver (`navigator.connection.saveData`).
-- A crawler loads nothing ahead of a click. In Search Console, 92% of Googlebot's crawl requests for saasyland.com were JavaScript files, and every page Googlebot rendered also fetched the code of every header page. When `isbot`, which TanStack Start already uses to recognise crawlers, names `navigator.userAgent` a crawler, as it does Googlebot and Bingbot, `preloadWhenIdle` first waits for the first of <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): focus that moves to an element, a key, a press of a mouse button or of a finger on the screen, or a pointer that moves. A crawler sends none of them, and a person whose browser `isbot` misnames still gets the preloads at the first one. The listeners are passive and listen on `window` in the capture phase, and the first event that reaches one removes all of them.
-- Every other browser keeps the idle preloads. Waiting for an interaction in every browser was measured and left out: a visitor whose first interaction is the pointer travelling to a header link reached the page later, because the preloads then started only a few hundred milliseconds before the press (second table below).
-- The effect depends on `shownPath`, the path of the page on screen from the router's `resolvedLocation`, so the header preloads again once the next page is idle and keeps its pages fresh while someone browses. A page whose data is still fresh is not loaded again. The page a visit starts on was rendered at build time, so the router counts its data as stale and loads it again the first time the header preloads it from another page.
+- Every visitor waits for an interaction, because preloads that started at idle cost a page that nobody touches its Total Blocking Time. In PageSpeed Insights on saasyland.com on 7 December 2026, Lighthouse's user agent named no crawler (on mobile it was that of Chrome 157 on a Moto G Power), so the preloads ran in every run. After the `load` event, at 1.6 s on mobile, they made 84 more requests from about 2.5 s on: 413 KB of JavaScript for the docs, blog, search and sign-in routes, among them `mdx` (61 KB), Fumadocs, the docs and blog search indexes, `Dialog`, `auth.oauth` and `checkout-activation`, and two server function calls. Evaluating that code made long tasks of 123, 56 and 55 ms between 3.1 and 3.4 s, about 85 ms of the 120 ms of mobile Total Blocking Time, and moved Time to Interactive to 3.4 s. On desktop the same window loaded about 1.2 MB. Lighthouse never interacts, so its runs now measure the page alone.
+- A search engine's crawler never interacts either, so it fetches only the page's own scripts and calls no server function. In Search Console, 92% of Googlebot's crawl requests for saasyland.com were JavaScript files, and every page Googlebot rendered also fetched the code of every header page. Before every visitor waited, only a browser whose user agent `isbot` named a crawler did, which left Lighthouse out, and `isbot` is no longer a dependency.
+- The wait costs a visitor whose first interaction is the pointer travelling to a header link: the preloads then start only a few hundred milliseconds before the press, so the page can open later than with preloads that started at idle (last table below). `defaultPreload: "intent"` still preloads a link the pointer rests on.
+- The effect depends on `shownPath`, the path of the page on screen from the router's `resolvedLocation`, so after each navigation the header waits for the next interaction and for idle again, and keeps its pages fresh while someone browses. A page whose data is still fresh is not loaded again. The page a visit starts on was rendered at build time, so the router counts its data as stale and loads it again the first time the header preloads it from another page.
 - TanStack Router's `preload="viewport"` on the header's links would start as soon as a link is in the viewport, which the fixed header always is, so it would compete with hydration; and on a phone the links sit in the menu, which renders them only when it opens.
 - Only the header's links preload this way. Every other link, such as the hundreds in the docs sidebar, keeps `defaultPreload: "intent"`.
 - Once the session points the account link at the visitor's workspace, `/admin` or `/app`, that entry loads only its code, with `router.loadRouteChunk` for each route it matches. Preloading the page ran the workspace's guard and its loader: for an admin, the whole dashboard, Polar's catalogue included, on every page they viewed. An entry whose page is the one `HEADER_NAVIGATION` declares, **Sign in** included, still loads its data. Measured on a `bun run build:test` build, the server function requests a signed-in page made by the time it was idle fell from 12 to 2 on `/` for an admin and from 4 to 2 for a customer.
 
 `src/router.tsx` sets `defaultPreloadStaleTime` to <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, the value TanStack Router's guide to TanStack Query gives, and leaves `defaultStaleTime` at the router's default, so TanStack Query alone decides what is fresh: a click after a preload runs the page's loaders again, and they read what the preload put in the query cache. The router used to keep preloaded pages for the query stale time, because the docs and blog loaders called server functions outside TanStack Query; they now import the build-time indexes, which the browser keeps once it has loaded them, so that is no longer needed. On a `bun run build:test` build, hovering a link and then clicking it made the same server function calls with either setting, for the course, blog, docs and admin console pages alike: one or two on the first hover, depending on the page's queries, and none on a second hover, on the click or on the way back.
 
-Measured on preview.saasyland.com with a fresh browser per run, each loading `/`, waiting until the network was quiet and two seconds more, then clicking **Docs**. Cloudflare spreads the requests of one browser over several isolates, so most runs before the change met a new one. Each cell gives the median and, in brackets, the range:
+Measured on preview.saasyland.com while the preloads started at idle, with a fresh browser per run, each loading `/`, waiting until the network was quiet and two seconds more, then clicking **Docs**. Cloudflare spreads the requests of one browser over several isolates, so most runs without the preloads met a new one. Each cell gives the median and, in brackets, the range:
 
 | Measure                                                                           | Before                 | After          |
 | --------------------------------------------------------------------------------- | ---------------------- | -------------- |
@@ -153,7 +150,7 @@ Measured on preview.saasyland.com with a fresh browser per run, each loading `/`
 | From the click to the docs heading, when both met warm isolates                   | 194 ms (177–208)       | 96 ms (91–101) |
 | Server function requests the click waits for                                      | 2                      | 0              |
 
-The home page is not slower. Lighthouse on `/`, on a `bun run build:test` build behind an HTTP/2 proxy with compression, median of 13 runs per build, half of them in each order:
+Lighthouse on a local build showed no cost when the preloads at idle were added. On `/`, on a `bun run build:test` build behind an HTTP/2 proxy with compression, median of 13 runs per build, half of them in each order:
 
 | Measure                          | Before   | After    |
 | -------------------------------- | -------- | -------- |
@@ -162,7 +159,7 @@ The home page is not slower. Lighthouse on `/`, on a `bun run build:test` build 
 | Desktop Largest Contentful Paint | 729 ms   | 728 ms   |
 | Desktop Total Blocking Time      | 137 ms   | 136 ms   |
 
-Measured on `bun run build:test` builds behind the HTTP/2 proxy with compression. The crawler is headless Chromium with Googlebot's user agent: it loads a page, waits until the network has been quiet for half a second and then four seconds more, and never interacts. These are the scripts it requested and the bytes they transferred; it also made 2 to 3 server function requests on each page before the change, and makes none now:
+Measured on `bun run build:test` builds behind the HTTP/2 proxy with compression, when only a crawler waited for an interaction. The crawler is headless Chromium with Googlebot's user agent: it loads a page, waits until the network has been quiet for half a second and then four seconds more, and never interacts. These are the scripts it requested and the bytes they transferred before and after it waited; it also made 2 to 3 server function requests on each page before, and none after. Lighthouse, which never interacts either, now loads what the crawler loads after:
 
 | Page       | Scripts before | Scripts after | Script bytes before | Script bytes after |
 | ---------- | -------------- | ------------- | ------------------- | ------------------ |
@@ -171,40 +168,18 @@ Measured on `bun run build:test` builds behind the HTTP/2 proxy with compression
 | `/blog`    | 295            | 201           | 802 KiB             | 478 KiB            |
 | `/courses` | 295            | 200           | 783 KiB             | 439 KiB            |
 
-A visitor in Chromium with a desktop browser's user agent loads `/`, leaves the mouse alone for 1.5 seconds, moves the pointer to a header link in 20 steps and presses it, with the latency each row adds to every request and the time the pointer takes to reach the link. Each cell is the median of 8 interleaved runs, from the press to the first frame that shows the page's heading. Other builds kept the machine busy, with a load average of 50 to 90, so single runs spread widely; a browser runs the same code before and after, and the medians differ within that spread:
+A visitor in Chromium with a desktop browser's user agent loads `/`, leaves the mouse alone for 1.5 seconds, moves the pointer to a header link in 20 steps and presses it, with the latency each row adds to every request and the time the pointer takes to reach the link. Each cell is the median of 8 runs that interleaved the preloads at idle with the preloads after an interaction, from the press to the first frame that shows the page's heading. The pointer's first movement starts the preloads, so with 150 ms of latency and 200 ms of travel they have not finished by the press:
 
-| Press                                               | Before | After  |
-| --------------------------------------------------- | ------ | ------ |
-| **Docs**, 40 ms latency, pointer travels 400 ms     | 228 ms | 143 ms |
-| **Courses**, 40 ms latency, pointer travels 400 ms  | 62 ms  | 53 ms  |
-| **Blog**, 40 ms latency, pointer travels 400 ms     | 112 ms | 168 ms |
-| **Docs**, 150 ms latency, pointer travels 200 ms    | 224 ms | 232 ms |
-| **Courses**, 150 ms latency, pointer travels 200 ms | 64 ms  | 59 ms  |
-| **Blog**, 150 ms latency, pointer travels 200 ms    | 194 ms | 186 ms |
+| Press                                               | At idle | After an interaction |
+| --------------------------------------------------- | ------- | -------------------- |
+| **Docs**, 40 ms latency, pointer travels 400 ms     | 104 ms  | 119 ms               |
+| **Courses**, 40 ms latency, pointer travels 400 ms  | 57 ms   | 80 ms                |
+| **Blog**, 40 ms latency, pointer travels 400 ms     | 93 ms   | 166 ms               |
+| **Docs**, 150 ms latency, pointer travels 200 ms    | 208 ms  | 392 ms               |
+| **Courses**, 150 ms latency, pointer travels 200 ms | 52 ms   | 221 ms               |
+| **Blog**, 150 ms latency, pointer travels 200 ms    | 182 ms  | 724 ms               |
 
-The variant that waited for an interaction in every browser was measured the same way, in a run that interleaved it with the code before:
-
-| Press                                               | Before | Interaction in every browser |
-| --------------------------------------------------- | ------ | ---------------------------- |
-| **Docs**, 40 ms latency, pointer travels 400 ms     | 104 ms | 119 ms                       |
-| **Courses**, 40 ms latency, pointer travels 400 ms  | 57 ms  | 80 ms                        |
-| **Blog**, 40 ms latency, pointer travels 400 ms     | 93 ms  | 166 ms                       |
-| **Docs**, 150 ms latency, pointer travels 200 ms    | 208 ms | 392 ms                       |
-| **Courses**, 150 ms latency, pointer travels 200 ms | 52 ms  | 221 ms                       |
-| **Blog**, 150 ms latency, pointer travels 200 ms    | 182 ms | 724 ms                       |
-
-Lighthouse emulates an ordinary phone or desktop browser, whose user agent `isbot` does not take for a crawler, so its runs still include the preloads, and the change costs them only the bytes of `isbot` and its first call, which compiles its pattern: about 3 ms of the main thread at four times CPU slowdown. Lighthouse 13.6 on `/`, the same builds behind the same proxy, the desktop preset at 7 times CPU slowdown, interleaved runs, 15 per build on the mobile preset and 7 on the desktop preset, medians. Other work kept the machine busy, with a load average of 20 to 68, which stretched every task, so the desktop preset scored below what it scores on an idle machine and single runs spread widely. Compared round by round, the code after the change reached its Largest Contentful Paint first in 8 of the 15 mobile rounds, and the median difference was 17 ms in its favour:
-
-| Measure                          | Before   | After    |
-| -------------------------------- | -------- | -------- |
-| Mobile score                     | 99       | 98       |
-| Mobile Largest Contentful Paint  | 1,704 ms | 1,814 ms |
-| Mobile Total Blocking Time       | 59 ms    | 79 ms    |
-| Desktop score                    | 84       | 86       |
-| Desktop Largest Contentful Paint | 835 ms   | 788 ms   |
-| Desktop Total Blocking Time      | 328 ms   | 316 ms   |
-
-`e2e/specs/navigation.spec.ts` waits until the header's preloads have finished on `/` and on `/docs`, holds every server function and clicks each header link, on a desktop and in the phone menu; each page opens all the same. It also checks that a visitor with data saver on loads nothing ahead of a click, just after the build and with the browser's clock days ahead, when the star count the build prerendered would be stale anywhere but in the test build ([Cloudflare KV](/docs/integrations/cloudflare-kv)). With Googlebot's user agent, it checks that `/` loads none of the header's pages and calls no server function, also once it is idle, until a pointer moves.
+`e2e/specs/navigation.spec.ts` moves the pointer on `/` and on `/docs`, waits until the header's preloads have finished, holds every server function and clicks each header link, on a desktop and in the phone menu; each page opens all the same. It also checks that a visitor with data saver on loads nothing ahead of a click, even after moving the pointer and once the page is idle, just after the build and with the browser's clock days ahead, when the star count the build prerendered would be stale anywhere but in the test build ([Cloudflare KV](/docs/integrations/cloudflare-kv)). And it checks that `/` loads none of the header's pages and calls no server function while nothing interacts with it, also once it is idle, until a pointer moves.
 
 TanStack Router's own default delay is 50 ms. On a `bun run build:test` build with 40 ms of added latency, the pointer resting on an admin sidebar entry for 75 or 150 ms before the press, 20 presses per cell, the press reached the page in a median of 37 ms with 50 ms and 40 to 46 ms with the current delay, inside the spread of the runs (12 to 122 ms), while a pointer moving down the sidebar at 75 ms per entry without pressing made 8 server function requests with 50 ms and 2 with the current delay. The delay stays as it is.
 

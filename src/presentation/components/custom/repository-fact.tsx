@@ -184,7 +184,7 @@ import {
   SENTENCE_ENDINGS,
   VALUE_ELEMENT,
 } from "~/src/lib/heading-punctuation"
-import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/idle-preload"
+import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/lib/interaction-preload"
 import { NO_BREAK_SPACES, type NoBreakSpaceMarks } from "~/src/lib/no-break-spaces"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/lib/seo"

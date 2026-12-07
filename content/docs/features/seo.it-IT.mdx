@@ -117,7 +117,7 @@ Un file di testo in `public/`, che prende il nome dalla chiave IndexNow del sito
 
 ## Cosa carica un crawler
 
-Googlebot renderizza le pagine che scansiona, e ogni script che una pagina carica è una richiesta di scansione in più: in Search Console il 92% delle richieste di Googlebot a saasyland.com erano file JavaScript. Quando `isbot` riconosce un crawler nello user agent del browser, l’intestazione precarica le sue pagine solo dopo un’interazione, che un crawler non fa mai, quindi un crawler che renderizza una pagina scarica solo gli script di quella pagina e non chiama nessuna funzione server. [Prestazioni](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta gli script che questo risparmia su ogni pagina.
+Googlebot renderizza le pagine che scansiona, e ogni script che una pagina carica è una richiesta di scansione in più: in Search Console il 92% delle richieste di Googlebot a saasyland.com erano file JavaScript. L’intestazione precarica le sue pagine solo dopo un’interazione, che un crawler non fa mai, quindi un crawler che renderizza una pagina scarica solo gli script di quella pagina e non chiama nessuna funzione server. [Prestazioni](/docs/conventions/performance#the-headers-pages-load-before-a-click) conta gli script che questo risparmia su ogni pagina.
 
 ## Pagine spostate e inesistenti
 

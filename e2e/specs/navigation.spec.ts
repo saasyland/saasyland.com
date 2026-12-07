@@ -662,6 +662,21 @@ test.describe("script hints", () => {
       expect(hints[0]?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
     })
   }
+
+  test("neither hydration nor the router's preloads add a hint to the head", async ({ page }) => {
+    await visit(page, ROUTES.HOME)
+    const preloaded = await page.evaluate(async (destinations) => {
+      const router = Reflect.get(window, "__TSR_ROUTER__")
+      if (router === undefined) {
+        return false
+      }
+      await Promise.all(destinations.map(async (to) => router.preloadRoute({ to })))
+      return true
+    }, HEADER_DESTINATIONS)
+
+    expect(preloaded).toBe(true)
+    await expect(page.locator(`link[rel="${MODULE_PRELOAD}"]`)).toHaveCount(1)
+  })
 })
 
 test.describe("React Aria's press style", () => {

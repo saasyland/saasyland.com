@@ -366,7 +366,7 @@ const tooling = {
 
 export default defineConfig(({ mode }) => ({
   ...tooling,
-  build: { assetsDir: BUILD_FILES_DIRECTORY },
+  build: { assetsDir: BUILD_FILES_DIRECTORY, modulePreload: false },
   plugins: lazyPlugins(() => vitePlugins({ mode, vitest: process.env["VITEST"] === "true" })),
   preview: { host: LOCAL_SERVER.HOST, port: LOCAL_SERVER.PORT },
   resolve: { tsconfigPaths: true },

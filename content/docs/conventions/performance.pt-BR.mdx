@@ -366,9 +366,22 @@ export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manif
 
 Remover os hints reduziu o First Contentful Paint em cerca de um terço; manter o hint de entrada com prioridade baixa reduziu o First Contentful Paint em dispositivos móveis em mais 375 ms. Nunca adicione hints de preload de volta, nem para dependências nem para chunks de rotas.
 
-A pré-renderização, o Worker e o navegador renderizam o head com esse mesmo componente, então uma página pré-renderizada e uma página renderizada a cada requisição carregam o mesmo hint único, e a hidratação não devolve mais os hints removidos. Antes, o React os recolocava no head de cada página pré-renderizada ao hidratá-la: depois da hidratação, `/` tinha 357 links `modulepreload`, e agora tem 154, os que o loader do Vite adiciona para os chunks que a página importa enquanto se hidrata. `scripts/verify-build.ts` faz o build falhar quando uma página pré-renderizada carrega qualquer outro hint, e `e2e/specs/navigation.spec.ts` confere o HTML das páginas públicas e da página de login, então uma mudança no que o TanStack Start emite é detectada em vez de desfazer isso silenciosamente.
+A pré-renderização, o Worker e o navegador renderizam o head com esse mesmo componente, então uma página pré-renderizada e uma página renderizada a cada requisição carregam o mesmo hint único, e a hidratação não devolve mais os hints removidos. Antes, o React os recolocava no head de cada página pré-renderizada ao hidratá-la: depois da hidratação, `/` tinha 357 links `modulepreload`, e agora tem 1, o do seu script de entrada, porque o loader do Vite também não adiciona mais nenhum (veja abaixo). `scripts/verify-build.ts` faz o build falhar quando uma página pré-renderizada carrega qualquer outro hint, e `e2e/specs/navigation.spec.ts` confere o HTML das páginas públicas e da página de login, então uma mudança no que o TanStack Start emite é detectada em vez de desfazer isso silenciosamente.
 
 O TanStack Start agora emite toda dica com `fetchpriority="low"`, então a regra foi medida de novo em novembro de 2026 na landing page, cinco execuções intercaladas por variante. Manter as 156 dicas fez o navegador baixar os chunks da página em uma onda em vez de onze e hidratar o configurador da CLI 250 ms antes no desktop e 315 ms antes em um celular limitado, mas o First Contentful Paint chegou 68 ms mais tarde no desktop e 77 ms mais tarde no celular. As dicas continuam removidas.
+
+O próprio loader do Vite também adicionava hints. Com `build.modulePreload` no valor padrão, o helper de preload do Vite adicionava um link `modulepreload` para cada módulo de um chunk antes de cada import dinâmico, como o chunk de rota que o router carrega para hidratar uma página ou pré-carregar uma página do header, e `/` tinha 178 deles depois de hidratada e com as páginas do header pré-carregadas. `vite.config.ts` define `modulePreload: false`, o que deixa para o helper só as folhas de estilo de um chunk carregado sob demanda; o navegador encontra os imports de um chunk ao analisá-lo. Lighthouse 13.7 na landing page, com a CPU sete vezes mais lenta, mediana de cinco execuções intercaladas:
+
+| Medida                            | Antes    | Depois   |
+| --------------------------------- | -------- | -------- |
+| Pontuação no desktop              | 90       | 98       |
+| Total Blocking Time no desktop    | 245 ms   | 126 ms   |
+| Time to Interactive no desktop    | 1.136 ms | 714 ms   |
+| First Contentful Paint no celular | 1.427 ms | 1.380 ms |
+| Total Blocking Time no celular    | 136 ms   | 104 ms   |
+| Time to Interactive no celular    | 4.202 ms | 2.288 ms |
+
+No Chrome com rede e CPU limitadas, cinco carregamentos por variante, o configurador da CLI hidratou tão cedo quanto antes no desktop (1.871 contra 1.875 ms) e 129 ms mais tarde num celular (5.705 contra 5.576 ms), porque o navegador agora encontra os imports de um chunk um nível de cada vez; o evento `load` chegou ali 134 ms antes. O teste "neither hydration nor the router's preloads add a hint to the head" em `e2e/specs/navigation.spec.ts` mantém isso.
 
 Até dezembro de 2026, um script de build removia os hints só das páginas pré-renderizadas, então as páginas que o Worker renderiza a cada requisição continuavam enviando todos eles: 200 em `/courses` e 206 na página de um curso. O Lighthouse 13.6 mediu builds de `bun run build:test` de antes e depois da mudança atrás de um proxy HTTP/2 com compressão, com o preset de desktop com a CPU 7 vezes mais lenta, em 9 rodadas alternadas por página e preset; a tabela traz medianas. Cada execução começou com carga média entre 7 e 20. A landing page, pré-renderizada sem os hints antes e depois, é o controle:
 

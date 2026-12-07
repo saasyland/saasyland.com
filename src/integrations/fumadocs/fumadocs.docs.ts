@@ -1,6 +1,5 @@
 import { isNotFound, notFound } from "@tanstack/react-router"
 import { createFormatter } from "use-intl"
-import { CHANGELOG_DAYS } from "virtual:changelog-days"
 import { loadDocsIndex } from "virtual:content-indexes"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
@@ -49,12 +48,13 @@ export interface ChangelogDayPage extends DocsPage {
 
 export const loadChangelogDay = async (date: string): Promise<ChangelogDayPage> => {
   const locale = getCurrentLocale()
-  const days = CHANGELOG_DAYS[locale]
-  const index = days.indexOf(date)
-  const [{ changelogDay }, { pages }] = await Promise.all([
+  const [{ CHANGELOG_DAYS }, { changelogDay }, { pages }] = await Promise.all([
+    import("virtual:changelog-days"),
     import("~/src/presentation/components/custom/changelog-day"),
     loadDocsIndex(locale),
   ])
+  const days = CHANGELOG_DAYS[locale]
+  const index = days.indexOf(date)
   const changelog = new Map(Object.entries(pages)).get(CHANGELOG_SPLAT)
 
   if (!days.includes(date) || changelog === undefined) {

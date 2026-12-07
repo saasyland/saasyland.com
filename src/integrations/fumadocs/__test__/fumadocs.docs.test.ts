@@ -136,6 +136,21 @@ describe("changelog day loader", () => {
     expect(JSON.stringify(head)).toContain('"hrefLang":"pl-PL"')
   })
 
+  it("imports the changelog's days only when a day of the changelog loads, so the docs pages that share this module go without them", async () => {
+    const changelogDaysImported = vi.fn()
+    vi.resetModules()
+    vi.doMock(import("virtual:changelog-days"), (importOriginal) => {
+      changelogDaysImported()
+
+      return importOriginal()
+    })
+    const docs = await import("~/src/integrations/fumadocs/fumadocs.docs")
+
+    expect(changelogDaysImported).not.toHaveBeenCalled()
+    await docs.loadChangelogDay("2026-11-15")
+    expect(changelogDaysImported).toHaveBeenCalledOnce()
+  })
+
   it("returns not found for a day without changes, and for every day while the docs have no changelog", async () => {
     await expect(loadChangelogDay("2026-11-14")).rejects.toMatchObject({ isNotFound: true })
     loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })

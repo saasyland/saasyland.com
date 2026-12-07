@@ -2,9 +2,21 @@ import { describe, expect, it } from "vite-plus/test"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { BLOG_SORT, BLOG_TAG, type BlogTag } from "~/src/data/blog"
+import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAG, type BlogTag } from "~/src/data/blog"
 
-import { countBlogTags, filterBlogPosts, normalizeSearchText, searchTerms, sortBlogPosts } from "~/src/lib/blog-archive"
+import {
+  blogArchivePage,
+  blogArchivePageCount,
+  blogArchivePath,
+  blogArchiveSequence,
+  countBlogTags,
+  filterBlogPosts,
+  normalizeSearchText,
+  searchTerms,
+  sortBlogPosts,
+} from "~/src/lib/blog-archive"
+
+import { ROUTES } from "~/src/routes"
 
 const post = (title: string, fields: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
   date: "2026-08-15",
@@ -131,5 +143,32 @@ describe("topic counts", () => {
       [BLOG_TAG.AUTH, 1],
       [BLOG_TAG.PAYMENTS, 1],
     ])
+  })
+})
+
+describe("blog archive pages", () => {
+  it("counts at least one page, and one more for every started page of posts", () => {
+    expect(blogArchivePageCount(0)).toBe(BLOG_ARCHIVE.FIRST_PAGE)
+    expect(blogArchivePageCount(BLOG_ARCHIVE.PAGE_SIZE)).toBe(1)
+    expect(blogArchivePageCount(BLOG_ARCHIVE.PAGE_SIZE + 1)).toBe(2)
+  })
+
+  it("puts the first page at the blog itself and every other page under its number", () => {
+    expect(blogArchivePath(BLOG_ARCHIVE.FIRST_PAGE)).toBe(ROUTES.BLOG.INDEX)
+    expect(blogArchivePath(3)).toBe(`${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/3`)
+  })
+
+  it("slices the posts of one page", () => {
+    const posts = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) => index)
+
+    expect(blogArchivePage(posts, 1)).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
+    expect(blogArchivePage(posts, 2)).toStrictEqual([BLOG_ARCHIVE.PAGE_SIZE, BLOG_ARCHIVE.PAGE_SIZE + 1])
+  })
+
+  it("names the previous and next pages where they exist", () => {
+    expect(blogArchiveSequence({ page: 1, pages: 1 })).toStrictEqual({})
+    expect(blogArchiveSequence({ page: 1, pages: 3 })).toStrictEqual({ next: blogArchivePath(2) })
+    expect(blogArchiveSequence({ page: 2, pages: 3 })).toStrictEqual({ next: blogArchivePath(3), previous: ROUTES.BLOG.INDEX })
+    expect(blogArchiveSequence({ page: 3, pages: 3 })).toStrictEqual({ previous: blogArchivePath(2) })
   })
 })

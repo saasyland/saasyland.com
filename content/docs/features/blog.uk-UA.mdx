@@ -36,7 +36,7 @@ metaTitle: "Блог: локалізовані дописи MDX і RSS-стрі�
 - `relatedBlogPosts`: інші дописи, які мають найбільше спільних тегів із дописом, а серед рівних — найновіші, стільки, скільки дозволяє `RELATED_POSTS`.
 - `blogHighlights`: виділені дописи в порядку `FEATURED_BLOG_POSTS`; найновіші з інших дописів, стільки, скільки дозволяє `BLOG_HIGHLIGHTS.LATEST`; і з решти дописів ті, чий `updated` пізніший за `date`, від нещодавно оновленого, стільки, скільки дозволяє `BLOG_HIGHLIGHTS.UPDATED`. Жоден допис не потрапляє до двох із цих списків.
 - `blogNotes`: основний допис головної сторінки, тобто перший виділений допис або, якщо такого немає, найновіший, і найновіші інші дописи.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` і `blogArchiveSequence`: сторінки архіву по `BLOG_ARCHIVE.PAGE_SIZE` дописів, від найновішого, їхні адреси та сусідні сторінки.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` і `blogArchiveSequence` (`src/lib/blog-archive.ts`): сторінки архіву по `BLOG_ARCHIVE.PAGE_SIZE` дописів, від найновішого, їхні адреси та сусідні сторінки.
 
 ## Маршрути [#routes]
 

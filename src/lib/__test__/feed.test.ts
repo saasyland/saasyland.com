@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { blogArchivePath } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { blogArchivePath } from "~/src/lib/blog-archive"
 import { BLOG_FEED_TYPE, blogFeedLinks, blogFeedPath, buildBlogFeeds } from "~/src/lib/feed"
 import type { PageHead } from "~/src/lib/page-head"
 

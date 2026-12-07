@@ -9,6 +9,7 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS } from "~/src/data/license"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 
 import { cn } from "~/src/lib/cn"
@@ -17,10 +18,8 @@ import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 import { Card, CardAction, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/course-unlocks"
+import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/app/pending-blocks"
-import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/upgrade-offer"
-import { FEATURED_TIER, PRICING_TRUST_ITEMS } from "~/src/presentation/components/custom/pricing"
 
 const usePendingLicenseView = () => {
   const queryClient = useQueryClient()
@@ -164,6 +163,21 @@ const LicenseOfferPending = ({ hasChosenTier }: Readonly<{ hasChosenTier: boolea
     {!hasChosenTier && <CheckoutNoticePending />}
     {hasChosenTier && <Skeleton className="h-lh w-32 scale-y-70 text-body-sm" />}
     <CourseUnlocksPending />
+  </div>
+)
+
+export const UpgradeOfferPending = (): JSX.Element => (
+  <div className="overflow-hidden rounded-lg border border-ring/40 bg-card">
+    <div className="grid gap-x-10 gap-y-7 p-6 md:p-8 lg:grid-cols-[1fr_18rem] lg:items-end">
+      <div>
+        <Skeleton className="h-lh w-64 max-w-full scale-y-70 text-title" />
+        <Skeleton className="mt-2 h-lh w-full max-w-[60ch] scale-y-70 text-body-sm" />
+        <Skeleton className="mt-6 h-lh w-24 scale-y-70 text-price" />
+        <Skeleton className="mt-2 h-lh w-2/3 scale-y-70 text-body-sm" />
+        <Skeleton className="mt-4 h-lh w-3/4 scale-y-70 text-body-sm" />
+      </div>
+      <Skeleton className="h-11 w-full rounded-lg" />
+    </div>
   </div>
 )
 
@@ -325,3 +339,23 @@ export const AppLicensePending = (): JSX.Element => {
     </div>
   )
 }
+
+export const SignUpOrderSummaryPending = (): JSX.Element => (
+  <div className="mt-6 rounded-lg border border-ring/40 bg-card p-5">
+    <div className="flex items-baseline justify-between gap-4 text-title">
+      <Skeleton className="h-lh w-24 scale-y-70" />
+      <Skeleton className="h-lh w-28 scale-y-70" />
+    </div>
+    <div className="mt-2 flex flex-col text-body-sm">
+      <Skeleton className="h-lh w-full scale-y-70" />
+      <Skeleton className="h-lh w-1/3 scale-y-70" />
+    </div>
+    <div className="mt-3 flex items-start gap-2.5 text-body-sm">
+      <Skeleton className="mt-0.75 size-3.5 shrink-0 rounded-sm" />
+      <div className="flex flex-1 flex-col">
+        <Skeleton className="h-lh w-full scale-y-70" />
+        <Skeleton className="h-lh w-1/2 scale-y-70" />
+      </div>
+    </div>
+  </div>
+)

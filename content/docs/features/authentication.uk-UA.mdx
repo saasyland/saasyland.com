@@ -36,7 +36,7 @@ metaTitle: "Автентифікація: email, GitHub і Google"
 
 Кожна форма й кожен ендпоінт Better Auth, що приймає адресу електронної пошти, приймає до <RepositoryFact name="emailMaxLength" /> символів (`EMAIL_MAX_LENGTH` в `auth.constraints.ts`) — найдовшу адресу, яку за RFC 5321 може доставити поштовий сервер.
 
-`/auth/sign-up` рендерить над формою `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), який замість опису сторінки показує перший зі своїх вступів, що підходить до `redirect`, а `SignUpPending` малює скелет цього вступу через `SignUpIntroPending`. Єдиний вступ — підсумок замовлення пакета, вибраного на головній сторінці, який додає можливість ліцензій ([Ліцензії](/docs/features/licences)); сайт, зібраний без можливості ліцензій, зберігає опис.
+`/auth/sign-up` рендерить над формою `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), який замість опису сторінки показує перший зі своїх вступів, що підходить до `redirect`, а `SignUpPending` малює скелет цього вступу через `SignUpIntroPending`. `SIGN_UP_INTROS` поруч із `SignUpIntroPending` у `custom/auth/sign-up-intro-pending.tsx` називає `key`, скелет і перенаправлення, до яких підходить кожен вступ, а `sign-up-intro.tsx` зіставляє кожен ключ із його вступом. Єдиний вступ — підсумок замовлення пакета, вибраного на головній сторінці, який додає можливість ліцензій ([Ліцензії](/docs/features/licences)); сайт, зібраний без можливості ліцензій, зберігає опис.
 
 Після успішного входу `finishSignIn` з `useAuthRedirect` видаляє дані попереднього користувача з кешу запитів, очищує кеш маршрутизатора та переходить на `/auth/callback`, зберігаючи `redirect`. Для помилок Better Auth, повернених як `?error=` на `/auth/sign-in`, сторінка показує відповідне повідомлення з `auth.errors`.
 

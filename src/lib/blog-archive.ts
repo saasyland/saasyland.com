@@ -1,11 +1,26 @@
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { BLOG_SORT, BLOG_TAGS, type BlogAuthor, type BlogSort, type BlogTag } from "~/src/data/blog"
+import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAGS, type BlogAuthor, type BlogSort, type BlogTag } from "~/src/data/blog"
+
+import type { PageSequence } from "~/src/lib/seo"
 
 import { ROUTES } from "~/src/routes"
 
 export const blogAuthorPath = (author: BlogAuthor): string => `${ROUTES.AUTHORS}/${author}`
+
+export const blogArchivePageCount = (posts: number): number => Math.max(BLOG_ARCHIVE.FIRST_PAGE, Math.ceil(posts / BLOG_ARCHIVE.PAGE_SIZE))
+
+export const blogArchivePath = (page: number): string =>
+  page > BLOG_ARCHIVE.FIRST_PAGE ? `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${String(page)}` : ROUTES.BLOG.INDEX
+
+export const blogArchivePage = <TPost>(posts: readonly TPost[], page: number): TPost[] =>
+  posts.slice((page - BLOG_ARCHIVE.FIRST_PAGE) * BLOG_ARCHIVE.PAGE_SIZE, page * BLOG_ARCHIVE.PAGE_SIZE)
+
+export const blogArchiveSequence = ({ page, pages }: { page: number; pages: number }): PageSequence => ({
+  ...(page < pages && { next: blogArchivePath(page + 1) }),
+  ...(page > BLOG_ARCHIVE.FIRST_PAGE && { previous: blogArchivePath(page - 1) }),
+})
 
 type ArchivePost = Pick<BlogPostSummary, "date" | "readingTimeMinutes" | "summary" | "tags" | "title" | "updated">
 

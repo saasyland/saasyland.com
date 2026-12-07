@@ -17,8 +17,8 @@ import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ROUTE_PATHS } from "~/src/lib/route-paths"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
-import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
-import { USER_TABS } from "~/src/presentation/components/custom/admin/users/user-tabs"
+import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { loadLocaleMessages } from "~/scripts/i18n-messages"

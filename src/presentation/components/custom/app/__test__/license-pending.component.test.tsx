@@ -35,8 +35,7 @@ const SELECTORS = {
   UPGRADE: "[class*='lg:grid-cols-[1fr_18rem]']",
 } as const
 
-vi.mock(import("~/src/presentation/components/custom/app/course-unlocks"), () => ({
-  CourseUnlocks: () => <span />,
+vi.mock(import("~/src/presentation/components/custom/app/courses-pending"), () => ({
   CourseUnlocksPending: () => <div data-section="included" />,
 }))
 

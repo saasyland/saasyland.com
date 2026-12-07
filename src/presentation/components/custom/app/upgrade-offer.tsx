@@ -8,9 +8,8 @@ import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { type getUpgradePrice, upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 
-import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
-
 import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
+import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/license-pending"
 
 type Upgrade = NonNullable<Awaited<ReturnType<typeof getUpgradePrice>>["upgrade"]>
 
@@ -62,21 +61,6 @@ const UpgradeCard = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element | f
 
   return upgrade !== undefined && <UpgradeSection tier={tier} upgrade={upgrade} />
 }
-
-export const UpgradeOfferPending = (): JSX.Element => (
-  <div className="overflow-hidden rounded-lg border border-ring/40 bg-card">
-    <div className="grid gap-x-10 gap-y-7 p-6 md:p-8 lg:grid-cols-[1fr_18rem] lg:items-end">
-      <div>
-        <Skeleton className="h-lh w-64 max-w-full scale-y-70 text-title" />
-        <Skeleton className="mt-2 h-lh w-full max-w-[60ch] scale-y-70 text-body-sm" />
-        <Skeleton className="mt-6 h-lh w-24 scale-y-70 text-price" />
-        <Skeleton className="mt-2 h-lh w-2/3 scale-y-70 text-body-sm" />
-        <Skeleton className="mt-4 h-lh w-3/4 scale-y-70 text-body-sm" />
-      </div>
-      <Skeleton className="h-11 w-full rounded-lg" />
-    </div>
-  </div>
-)
 
 export const UpgradeOffer = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => (
   <Suspense fallback={<UpgradeOfferPending />}>

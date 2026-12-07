@@ -5,7 +5,7 @@ import { act, cleanup, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, vi } from "vite-plus/test"
 
-import { type BlogPostSummary, blogArchivePageCount } from "~/src/integrations/fumadocs/fumadocs.blog"
+import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
@@ -20,6 +20,7 @@ import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.pa
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
+import { blogArchivePageCount } from "~/src/lib/blog-archive"
 import { pageAuthor } from "~/src/lib/blog-seo"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"

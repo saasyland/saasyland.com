@@ -18,7 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/componen
 import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { UserActions } from "~/src/presentation/components/custom/admin/users/row-actions"
 import { UserDetails } from "~/src/presentation/components/custom/admin/users/user-details"
-import { USER_PROFILE_SECTIONS, UserProfileSections } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
+import { UserProfileSections } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
+import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { UserSessions } from "~/src/presentation/components/custom/admin/users/user-sessions"
 
 import { ROUTES } from "~/src/routes"

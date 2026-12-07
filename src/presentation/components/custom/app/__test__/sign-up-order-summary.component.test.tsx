@@ -13,7 +13,8 @@ import { LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/lic
 import { PURCHASE_STEP, PURCHASE_STEP_COUNT, TIER_PRICES } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { SignUpOrderSummary, SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary"
+import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/license-pending"
+import { SignUpOrderSummary } from "~/src/presentation/components/custom/app/sign-up-order-summary"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"
 import plPricing from "~/messages/pl-PL/components.custom.pricing.json"

@@ -7,7 +7,7 @@ import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 
 import { cn } from "~/src/lib/cn"
 
-import { USER_TABS } from "~/src/presentation/components/custom/admin/users/user-tabs"
+import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import { ROUTES } from "~/src/routes"
 

@@ -36,7 +36,7 @@ Ogni build trasforma gli articoli in un indice del blog per ogni lingua (vedi [F
 - `relatedBlogPosts`: gli altri articoli che condividono più tag con un articolo, a parità di tag dal più recente, quanti ne consente `RELATED_POSTS`.
 - `blogHighlights`: gli articoli in evidenza nell’ordine di `FEATURED_BLOG_POSTS`; gli altri articoli più recenti, quanti ne consente `BLOG_HIGHLIGHTS.LATEST`; e, tra gli articoli rimasti, quelli in cui `updated` è successiva a `date`, da quello aggiornato più di recente, quanti ne consente `BLOG_HIGHLIGHTS.UPDATED`. Nessun articolo compare in due di questi elenchi.
 - `blogNotes`: l’articolo principale della landing page, il primo articolo in evidenza o altrimenti il più recente, e gli altri articoli più recenti.
-- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` e `blogArchiveSequence`: le pagine dell’archivio da `BLOG_ARCHIVE.PAGE_SIZE` articoli, dal più recente, i loro indirizzi e le pagine vicine.
+- `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` e `blogArchiveSequence` (`src/lib/blog-archive.ts`): le pagine dell’archivio da `BLOG_ARCHIVE.PAGE_SIZE` articoli, dal più recente, i loro indirizzi e le pagine vicine.
 
 ## Route [#routes]
 

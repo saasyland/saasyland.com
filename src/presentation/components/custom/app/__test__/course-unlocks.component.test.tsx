@@ -15,7 +15,8 @@ import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/cou
 import type { Course } from "~/src/modules/course/course.types"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
-import { CourseUnlocks, CourseUnlocksPending } from "~/src/presentation/components/custom/app/course-unlocks"
+import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
+import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
 
 import messages from "~/messages/en-US/components.custom.course-unlocks.json"
 

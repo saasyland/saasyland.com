@@ -27,7 +27,7 @@ import { GridPanelPending } from "~/src/presentation/components/custom/admin/das
 import { DASHBOARD_USERS_PERMISSION, DashboardPanelsPending } from "~/src/presentation/components/custom/admin/dashboard/panels-pending"
 import { DASHBOARD_STATS, DashboardStatPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
-import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
+import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PreferencesCardPending } from "~/src/presentation/components/custom/preferences-card-pending"
 import { EmailCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
@@ -142,9 +142,7 @@ export const AdminUserProfilePending = (): JSX.Element => (
             </div>
           </CardContent>
         </Card>
-        {USER_PROFILE_SECTIONS.map(({ key, Pending }) => (
-          <Pending key={key} />
-        ))}
+        <UserProfileSectionsPending />
       </div>
       <Card>
         <CardHeader className="border-b">

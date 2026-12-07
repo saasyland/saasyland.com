@@ -12,7 +12,7 @@ import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTie
 import { PPP_COOKIE, PPP_DECLINED, PPP_KEYS, PPP_PERCENT, regionalPrice } from "~/src/modules/license/license.pricing"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
-import { TIER_PRICES } from "~/src/data/license"
+import { FEATURED_TIER, PRICING_TRUST_ITEMS, TIER_PRICES } from "~/src/data/license"
 import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
@@ -36,8 +36,6 @@ import { HighlightGroup, HighlightItem } from "~/src/presentation/components/cus
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-
-export const FEATURED_TIER = LICENSE_TIER.COMPLETE
 
 const FEATURE_TAGS = { ...TIER_FEATURE_VALUES, code: (chunks: ReactNode) => <code className="font-mono text-foreground">{chunks}</code> }
 
@@ -226,8 +224,6 @@ const TRUST_TAGS = {
     </Link>
   ),
 }
-
-export const PRICING_TRUST_ITEMS = ["merchant", "tax", "refund", "beta"] as const
 
 const TRUST_ICONS = { beta: FlaskConical, merchant: BadgeCheck, refund: RotateCcw, tax: Receipt } as const
 

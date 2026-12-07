@@ -10,6 +10,8 @@ import {
 } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
+export const FEATURED_TIER = LICENSE_TIER.COMPLETE
+
 export const TIER_PRICES = {
   [LICENSE_TIER.AGENCY]: 899,
   [LICENSE_TIER.COMPLETE]: 399,
@@ -75,3 +77,5 @@ export const USER_LICENSE_DETAILS = [
 ] as const
 
 export const LICENSE_OFFER_ID = "license-offer"
+
+export const PRICING_TRUST_ITEMS = ["merchant", "tax", "refund", "beta"] as const

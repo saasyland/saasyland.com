@@ -1,0 +1,1 @@
+- Behoben: Pushes auf `main` werden wieder deployt. Seit #577 brach `deploy.yml` vor dem Start ab, weil der Job, der `ci.yml` aufruft, weniger Berechtigungen gewährte, als `ci.yml` anfordert; ein Test schlägt jetzt bei jedem solchen Aufruf fehl. Siehe [CI/CD](/docs/tooling/ci-cd).

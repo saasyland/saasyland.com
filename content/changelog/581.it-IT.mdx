@@ -1,0 +1,1 @@
+- Corretto: i push su `main` vengono di nuovo distribuiti. Da #577, `deploy.yml` si fermava prima di partire, perché il job che richiama `ci.yml` concedeva meno permessi di quanti ne chieda `ci.yml`; ora un test fallisce su ogni chiamata del genere. Vedi [CI/CD](/docs/tooling/ci-cd).

@@ -1,0 +1,1 @@
+- Corrigé : les push sur `main` sont de nouveau déployés. Depuis #577, `deploy.yml` s’arrêtait avant de démarrer, car le job qui appelle `ci.yml` accordait moins de permissions que n’en demande `ci.yml` ; un test échoue désormais sur tout appel de ce genre. Voir [CI/CD](/docs/tooling/ci-cd).

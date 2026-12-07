@@ -27,7 +27,7 @@ const KIT = {
   TANSTARTER: "tanstarter",
 } as const
 
-const LIST_PRICES = {
+export const LIST_PRICES = {
   [KIT.MAKERKIT]: { pro: 349, teams: 649 },
   [KIT.SUPASTARTER]: { agency: 1499, solo: 349, startup: 799 },
   [KIT.TANSTARTER]: { lifetime: 199 },

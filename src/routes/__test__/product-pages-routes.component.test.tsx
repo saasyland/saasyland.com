@@ -13,11 +13,13 @@ import { Route as OpenSourceRoute } from "~/src/routes/_site._marketing.open-sou
 import { Route as TanstackStartRoute } from "~/src/routes/_site._marketing.tanstack-start"
 
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
+import { TIER_PRICES } from "~/src/data/license"
 
 import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { expectMarketingSkeleton, stubMarketingObservers } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
+import { LIST_PRICES } from "~/src/presentation/components/custom/product-pages/kit-comparison"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 
 import openSourceMessages from "~/messages/en-US/pages.open-source.json"
@@ -129,6 +131,12 @@ describe("the TanStack Start page", () => {
       "href",
       `${ROUTES.BLOG.INDEX}/best-tanstack-start-saas-starter-kits`,
     )
+  })
+
+  it("keeps TanStarter's list price the lowest of the four, as the verdict says", () => {
+    const prices = [...Object.values(TIER_PRICES), ...Object.values(LIST_PRICES).flatMap((tiers) => Object.values(tiers))]
+
+    expect(Math.min(...prices)).toBe(LIST_PRICES.tanstarter.lifetime)
   })
 
   it("answers the buyer's questions on the page and describes the page in its structured data", () => {

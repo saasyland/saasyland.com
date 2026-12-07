@@ -106,3 +106,11 @@ jobs:
           fi
           vp exec wrangler versions upload --config dist/server/wrangler.json --message "$GITHUB_EVENT_NAME $GITHUB_SHA" "${alias_arguments[@]}"
           jq --raw-output 'select(.type == "version-upload") | "Uploaded version \(.version_id), \(.bundle_size.gzip_bytes // "an unknown number of") bytes gzipped. \(.preview_alias_url // .preview_url // "Version URLs are off for this Worker.")"' "$WRANGLER_OUTPUT_FILE_PATH" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Link the preview in the pull request description
+        if: inputs.upload && github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+        run: bun scripts/pr-preview-link.ts "$PULL_REQUEST" "$(jq --raw-output 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")"

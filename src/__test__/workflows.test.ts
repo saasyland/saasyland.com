@@ -429,6 +429,7 @@ describe(CI_WORKFLOW, () => {
     expect(upload).toContain("upload: true")
     expect(upload).toContain("github.event_name == 'merge_group' ||")
     expect(upload).toContain("github.event.pull_request.head.repo.full_name == github.repository")
+    expect(upload).toContain("permissions:\n      contents: read\n      pull-requests: write\n")
   })
 })
 
@@ -442,6 +443,13 @@ describe(DEPLOY_WORKFLOW, () => {
 
   it("runs the uploads of different runs side by side and queues the deploys of one target", () => {
     expect(DEPLOY).toContain(UPLOAD_CONCURRENCY)
+  })
+
+  it("links a pull request's preview at the top of its description after each upload, with the only step that holds the token", () => {
+    expect(DEPLOY).toContain("if: inputs.upload && github.event.pull_request.number")
+    expect(DEPLOY).toContain(`GH_TOKEN: ${expression("github.token")}`)
+    expect(DEPLOY.split("github.token")).toHaveLength(2)
+    expect(DEPLOY).toContain('run: bun scripts/pr-preview-link.ts "$PULL_REQUEST"')
   })
 })
 

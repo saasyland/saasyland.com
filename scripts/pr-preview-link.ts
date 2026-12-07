@@ -1,0 +1,44 @@
+import { execFileSync } from "node:child_process"
+import process from "node:process"
+import * as zod from "zod"
+
+import { scriptArguments } from "./run-command.ts"
+
+export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
+export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"
+
+const PREVIEW_LINK = new RegExp(`${PREVIEW_LINK_START}[\\s\\S]*?${PREVIEW_LINK_END}`, "u")
+
+const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u), zod.url({ protocol: /^https$/u })])
+const environmentSchema = zod.object({ GITHUB_REPOSITORY: zod.string().min(1) })
+const pullRequestSchema = zod.object({ body: zod.string() })
+
+const gh = (args: readonly string[], input = ""): string => execFileSync("gh", args, { encoding: "utf8", input }).trim()
+
+export const previewLink = (url: string): string => [PREVIEW_LINK_START, `**Preview:** ${url}`, PREVIEW_LINK_END].join("\n")
+
+export const withPreviewLink = (body: string, url: string): string => {
+  const link = previewLink(url)
+
+  if (PREVIEW_LINK.test(body)) {
+    return body.replace(PREVIEW_LINK, () => link)
+  }
+
+  return [link, body.trim()].filter(Boolean).join("\n\n")
+}
+
+if (import.meta.main) {
+  const [pullRequest, url] = argumentsSchema.parse(scriptArguments())
+  const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
+  const { body } = pullRequestSchema.parse(JSON.parse(gh(["pr", "view", pullRequest, "--repo", GITHUB_REPOSITORY, "--json", "body"])))
+  const linked = withPreviewLink(body, url)
+
+  if (linked !== body) {
+    gh(
+      ["api", "--method", "PATCH", `repos/${GITHUB_REPOSITORY}/pulls/${pullRequest}`, "--input", "-", "--silent"],
+      JSON.stringify({ body: linked }),
+    )
+  }
+
+  process.stdout.write(`#${pullRequest} links its preview at the top of its description: ${url}\n`)
+}

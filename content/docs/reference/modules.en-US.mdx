@@ -28,8 +28,9 @@ Most modules contain only `<table>.schema.ts`, `.zod.ts`, `.constants.ts`, `.typ
 - `license/license.api.ts`: `licenseApiHandlers`, the CLI licence API that `src/routes/api/cli.v1.*.ts` serve
 - `license/license.bundles.ts`: the R2 key and the signed URL of a release's template bundle (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, which answers `/bundles/` requests from R2
-- `license/license.ppp.ts`: `buyerTierPrice`, the price checkout charges a buyer for a tier, regional price included
-- `license/license.pricing.ts`: the regional pricing bands (`PPP_TIERS`), their multipliers and percentages, and the opt-out cookie
+- `license/license.ppp.ts`: the tier prices for a buyer from the Polar price snapshot (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`), and `buyerTierPrice`, the price the licence checkout charges from `TIER_PRICES`
+- `license/license.pricing.ts`: the price slots and the stamp the Worker writes into a page (`TIER_PRICE_SLOT`, `parseTierPrices`), their number formats, the opt-out cookie, and the regional bands the licence checkout charges (`PPP_TIERS`)
+- `license/license.rewrite.ts`: `rewriteTierPrices`, the document rewrite that writes the tier prices into every HTML page
 - `license/license.upgrade-price.ts`: `upgradePrice`, the higher tier's price less what the customer has paid for licences
 - `license/license.refunds.ts`: `refundEligibility`, whether a purchase can be refunded now, from its consent and its first use: the first template download or the first paid lesson
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` and `accountContract`, the active licence a withdrawal statement names and its refund terms at that moment

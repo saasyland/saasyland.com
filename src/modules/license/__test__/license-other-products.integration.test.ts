@@ -25,13 +25,12 @@ import { POLAR_ORDER_STATUS, POLAR_WEBHOOK_EVENT } from "~/src/integrations/pola
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { type Buyer, RETURN_PATH, actAs, startCheckout } from "~/src/modules/license/__test__/fixtures/checkout"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
 import { upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-orders"
 import { startCheckoutMutation } from "~/src/modules/order/use-cases/start-checkout"
-
-import { TIER_PRICES } from "~/src/data/license"
 
 import { ROUTES } from "~/src/routes"
 
@@ -123,7 +122,7 @@ describe("orders for other Polar products", () => {
     expect(consoleError).not.toHaveBeenCalled()
     actAs(buyer)
     await expect(executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))).resolves.toMatchObject({
-      upgrade: { credit: TIER_PRICES[LICENSE_TIER.CORE] },
+      upgrade: { credit: LICENSE_TEST_PRICES[LICENSE_TIER.CORE] },
     })
     expect(await copyOf(buyer, paid.id)).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
   })

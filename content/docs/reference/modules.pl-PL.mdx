@@ -28,8 +28,9 @@ Większość modułów zawiera tylko `<table>.schema.ts`, `.zod.ts`, `.constants
 - `license/license.api.ts`: `licenseApiHandlers`, czyli API licencji CLI, które obsługują `src/routes/api/cli.v1.*.ts`
 - `license/license.bundles.ts`: klucz R2 i podpisany adres URL paczki szablonów wydania (`bundleObjectKey`, `signBundle`, `verifyBundle`)
 - `license/license.delivery.ts`: `serveBundle`, który odpowiada z R2 na żądania `/bundles/`
-- `license/license.ppp.ts`: `buyerTierPrice`, cena, którą płatność pobiera od kupującego za pakiet, z uwzględnieniem ceny regionalnej
-- `license/license.pricing.ts`: przedziały cen regionalnych (`PPP_TIERS`), ich mnożniki i procenty oraz cookie rezygnacji
+- `license/license.ppp.ts`: ceny pakietów dla kupującego z migawki cen z Polara (`tierPricesFor`, `buyerTierAmount`, `regionalAmount`) oraz `buyerTierPrice`, cena z `TIER_PRICES`, którą nalicza płatność za licencję
+- `license/license.pricing.ts`: miejsca na ceny i znacznik z cenami, które Worker wpisuje w stronę (`TIER_PRICE_SLOT`, `parseTierPrices`), ich formaty liczb, cookie rezygnacji oraz przedziały regionalne, według których nalicza cenę płatność za licencję (`PPP_TIERS`)
+- `license/license.rewrite.ts`: `rewriteTierPrices`, przekształcenie dokumentu, które wpisuje ceny pakietów w każdą stronę HTML
 - `license/license.upgrade-price.ts`: `upgradePrice`, cena wyższego pakietu pomniejszona o to, co klient zapłacił za licencje
 - `license/license.refunds.ts`: `refundEligibility`, czy zakup można teraz zwrócić, na podstawie zgody i pierwszego użycia: pierwszego pobrania szablonów lub pierwszej płatnej lekcji
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` i `accountContract`, aktywna licencja wskazana w oświadczeniu o odstąpieniu od umowy i jej warunki zwrotu w danej chwili

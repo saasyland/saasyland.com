@@ -1,13 +1,7 @@
 import { LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 
 import { CLI_GENERATION } from "~/src/data/cli"
-import {
-  ANGULARPROJECTS_ACCESS,
-  BILLING_GENERATION,
-  ILLUSTRATIVE_HOURLY_RATE,
-  REACTPROJECTS_ACCESS,
-  TEAM_SEATS_ACCESS,
-} from "~/src/data/marketing"
+import { ANGULARPROJECTS_ACCESS, BILLING_GENERATION, REACTPROJECTS_ACCESS, TEAM_SEATS_ACCESS } from "~/src/data/marketing"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
 
 export const FEATURED_TIER = LICENSE_TIER.COMPLETE
@@ -55,8 +49,6 @@ export const TIER_SUPPORT_VALUES = {
   callMinutes: TIER_SUPPORT.CALL_MINUTES,
   supportResponseDays: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS,
 } as const
-
-export const CORE_PRICE_IN_HOURS = Math.ceil(TIER_PRICES[LICENSE_TIER.CORE] / ILLUSTRATIVE_HOURLY_RATE)
 
 export const PURCHASE_STEP = {
   ACCOUNT: 1,

@@ -432,41 +432,21 @@
     }
   }
 
-  .pv,
+  .pv-regional,
   .ppp-offer {
     display: none;
-  }
-
-  .pv-100 {
-    display: inline;
   }
 
   [data-ppp] .ppp-offer {
     display: flex;
   }
 
-  [data-ppp]:has(.ppp-offer input:checked) .pv-100 {
+  [data-ppp]:has(.ppp-offer input:checked) .pv-regular {
     display: none;
   }
 
-  [data-ppp]:has(.ppp-offer input:checked) .pv-regional,
-  [data-ppp="80"]:has(.ppp-offer input:checked) .pv-80,
-  [data-ppp="70"]:has(.ppp-offer input:checked) .pv-70,
-  [data-ppp="60"]:has(.ppp-offer input:checked) .pv-60,
-  [data-ppp="50"]:has(.ppp-offer input:checked) .pv-50 {
+  [data-ppp]:has(.ppp-offer input:checked) .pv-regional {
     display: inline;
-  }
-
-  .ppp-text::before {
-    content: attr(data-text);
-  }
-
-  .ppp-region::before {
-    content: var(--ppp-region);
-  }
-
-  .ppp-percent::before {
-    content: var(--ppp-percent);
   }
 
   .field-grid {

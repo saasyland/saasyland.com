@@ -1,6 +1,5 @@
 {
   "recommended": "Polecany",
-  "regularPrice": "Cena regularna",
   "machines": "CLI na {limit, plural, one {# urządzeniu} few {# urządzeniach} many {# urządzeniach} other {# urządzenia}} jednocześnie",
   "status": {
     "available": "Dostępne teraz",
@@ -8,8 +7,8 @@
     "planned": "Planowane"
   },
   "regional": {
-    "offer": "Cena regionalna dla Twojego kraju (<region></region>): skorzystaj z rabatu <percent></percent>.",
-    "save": "Oszczędzasz <percent></percent>"
+    "label": "Cena regionalna",
+    "offer": "Cena regionalna dla Twojego kraju (<region></region>): skorzystaj z rabatu <percent></percent>."
   },
   "tiers": {
     "core": {

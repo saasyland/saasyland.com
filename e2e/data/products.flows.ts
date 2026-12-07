@@ -65,14 +65,14 @@ export const PRODUCTS_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,
     id: "admin-change-price",
     outcome: "The admin changes a tier's price, and the landing page, the licence offer and the checkout charge the new price",
-    reason: "Prices are declared in TIER_PRICES and on the Polar products; no screen changes them.",
+    reason: "Prices are set on the Polar products, which the site reads; no admin screen changes them yet.",
     status: FLOW_STATUS.TO_BUILD,
   },
   {
     feature: FLOW_FEATURE.ADMIN_PRODUCTS,
     id: "admin-pricing-models",
     outcome: "The admin sets up one-time and recurring pricing models for a product",
-    reason: "There is no pricing screen; prices are declared in TIER_PRICES and on the Polar products.",
+    reason: "There is no pricing screen; prices are set on the Polar products, which the site reads.",
     status: FLOW_STATUS.TO_BUILD,
   },
   {

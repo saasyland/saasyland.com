@@ -6,7 +6,7 @@ metaDescription: "Come fermare la deriva della documentazione con agenti AI: mis
 excerpt: "Un numero scritto a mano in una pagina è una copia di qualcosa che il codice sa, e ogni copia va alla deriva. Con gli agenti che scrivono documentazione, articoli e traduzioni, va alla deriva in ogni lingua nello stesso momento. Questa guida divide ogni tipo di affermazione di un sito in base a dove sta la sua verità, e mostra il passaggio di build, i componenti, i controlli e gli stati che impediscono a saasyland.com di affermare qualcosa che il codice non fa."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "Un quadrato ciano alimenta cinque file di quadrati bianchi attraverso linee che si diramano: ogni numero del sito viene da un’unica fonte."
 tags:
@@ -202,7 +202,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 Un numero viene formattato con i separatori del locale e, con una `unit`, con la parola del locale per secondi, ore, giorni o percentuale, al plurale giusto. Una stringa viene stampata come codice, perché ogni dato di tipo stringa è un percorso, un comando o un identificatore che deve apparire uguale in ogni lingua. Un elenco diventa l’elenco di codice del locale: «a, b and c» in inglese, «a, b et c» in francese.
 
-Le tabelle ricevono lo stesso trattamento. `<RepositoryTable>` stampa righe costruite dal codice, sotto nomi di colonna che la pagina traduce: gli statement dei permessi di ogni ruolo, i tipi di commit e le loro emoji, i moltiplicatori di prezzo regionali con i loro paesi, le forme di cortesia che ogni lingua non deve usare. Una tabella scritta a mano in <RepositoryFact name="languages" /> lingue è <RepositoryFact name="languages" /> copie di una struttura dati; una tabella stampata dalla struttura è una sola.
+Le tabelle ricevono lo stesso trattamento. `<RepositoryTable>` stampa righe costruite dal codice, sotto nomi di colonna che la pagina traduce: gli statement dei permessi di ogni ruolo, i tipi di commit e le loro emoji, le pagine che sono state spostate e dove sono finite, le forme di cortesia che ogni lingua non deve usare. Una tabella scritta a mano in <RepositoryFact name="languages" /> lingue è <RepositoryFact name="languages" /> copie di una struttura dati; una tabella stampata dalla struttura è una sola.
 
 Tre posti non possono mostrare un componente, e ognuno ha bisogno di una risposta propria:
 
@@ -238,7 +238,7 @@ Ogni blocco di codice con un titolo in questo articolo viene controllato in ques
 
 **Vincola le traduzioni alla struttura della pagina inglese.** Una traduzione deve avere gli stessi span di codice inline, gli stessi componenti con le stesse prop, gli stessi link e lo stesso numero di righe di tabella della pagina inglese. È il controllo che ha messo fine per sempre a comandi e percorsi tradotti: un traduttore, umano o agente, può riformulare ogni frase, ma non può cambiare un solo carattere tra i backtick.
 
-**Controlla i sistemi esterni rispetto al codice prima di un deploy.** I prezzi sono dichiarati in `TIER_PRICES`; il fornitore dei pagamenti ne tiene una propria copia nel suo catalogo prodotti, e una discrepanza lì addebiterebbe un prezzo mentre la pagina ne mostra un altro. Il nostro script di deploy, `bun run deploy:<environment>`, esegue `polar:verify` prima della build, e fallisce quando il prezzo di un prodotto Polar differisce dalla costante o quando le sue chiavi di licenza consentono un numero di dispositivi diverso da `LICENSE_ACTIVATION_LIMITS`. Il deploy che la CI esegue a ogni push su `main` non lo esegue, perché la CI non ha nessun `.env.<environment>` da leggere, quindi lo eseguiamo anche a mano dopo ogni modifica in Polar. Il messaggio di errore nomina la costante, così chi lo legge sa quale lato è la fonte.
+**Lascia che il sistema esterno sia il padrone dei suoi numeri, e controlla ogni copia prima di un deploy.** I prezzi vivono nel catalogo prodotti del fornitore dei pagamenti, e le pagine li leggono da lì: il Worker scrive ogni prezzo nella pagina a partire da uno snapshot del catalogo che i webhook del fornitore aggiornano, così un prezzo cambia in un solo punto. Il checkout delle licenze tiene ancora una propria copia in `TIER_PRICES`, e una discrepanza lì addebiterebbe un prezzo mentre la pagina ne mostra un altro. Il nostro script di deploy, `bun run deploy:<environment>`, esegue `polar:verify` prima della build, e fallisce quando il prezzo di un prodotto Polar differisce da quella copia o quando le sue chiavi di licenza consentono un numero di dispositivi diverso da `LICENSE_ACTIVATION_LIMITS`. Il deploy che la CI esegue a ogni push su `main` non lo esegue, perché la CI non ha nessun `.env.<environment>` da leggere, quindi lo eseguiamo anche a mano dopo ogni modifica in Polar. Il messaggio di errore nomina la costante, così chi lo legge sa quale lato è la fonte.
 
 ## Stati, non tempi verbali
 
@@ -291,7 +291,7 @@ export const HEAD_START_HOURS = Math.min(
 
 La cifra in evidenza stampa <RepositoryFact name="headStartHours" />. Il tetto è il numero che il sito dichiarava già prima che esistessero le righe, quindi dettagliare le voci poteva solo confermare l’affermazione o abbassarla. Se si toglie una riga, la cifra scende senza che nessuno modifichi una pagina. Gli articoli che ne parlano stampano ogni riga con la sua stima, così un lettore che non è d’accordo con una stima può vedere quale e di quanto.
 
-Lo stesso vale per qualsiasi cifra derivata da un prezzo. L’affermazione che Core costa meno di <RepositoryFact name="corePriceInHours" unit="hour" /> del tempo di un ingegnere senior è `CORE_PRICE_IN_HOURS`, calcolata dal prezzo e da una tariffa oraria indicativa dichiarata accanto, e un test fallisce se il prezzo smette di restare sotto quel numero di ore. La #132 ha eliminato ogni somma derivata dai prezzi che era scritta a mano nella prosa, come la differenza tra due pacchetti, perché una differenza scritta a mano è sbagliata il giorno in cui cambia uno dei due prezzi.
+Lo stesso vale per qualsiasi cifra derivata da un prezzo. L’affermazione che Core costa meno di <TierPriceInHours tier="core" /> del tempo di un ingegnere senior viene calcolata dal prezzo e da una tariffa oraria indicativa ovunque compaia: il Worker divide il prezzo che scrive nella pagina per `ILLUSTRATIVE_HOURLY_RATE` e arrotonda per eccesso, così il numero di ore segue il prezzo. La #132 ha eliminato ogni somma derivata dai prezzi che era scritta a mano nella prosa, come la differenza tra due pacchetti, perché una differenza scritta a mano è sbagliata il giorno in cui cambia uno dei due prezzi.
 
 ## Un unico contratto tra due repository
 

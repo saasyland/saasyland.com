@@ -7,10 +7,9 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_MINIMUM_PRICE_AMOUNT, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
-import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { buyerTierPrice } from "~/src/modules/license/license.ppp"
+import { buyerTierAmount } from "~/src/modules/license/license.ppp"
 import type { UpgradableLicense } from "~/src/modules/license/license.upgrades"
 import { POLAR_PRODUCT_IDS, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { polarOrderAmounts } from "~/src/modules/order/order.polar"
@@ -87,8 +86,7 @@ const licenseCredit = async (polarCustomerId: string): Promise<number> => {
 }
 
 export const upgradePrice = async (license: UpgradableLicense, tier: LicenseTier, headers: Headers): Promise<UpgradePrice> => {
-  const price = toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE)
-  const credit = await licenseCredit(license.polarCustomerId)
+  const [price, credit] = await Promise.all([buyerTierAmount(headers, tier), licenseCredit(license.polarCustomerId)])
   const remaining = price - credit
 
   return {

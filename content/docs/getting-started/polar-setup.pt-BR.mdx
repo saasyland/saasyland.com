@@ -1,13 +1,13 @@
 ---
 title: "Configuração da Polar"
-description: "As organizações, o token, os produtos, as chaves de licença, a caixa de consentimento, o idioma do checkout, o comportamento fiscal, os hosts de incorporação e os webhooks da Polar que o código espera, como o checkout define os preços regionais e como o polar:verify os verifica."
+description: "As organizações, o token, os produtos, as chaves de licença, a caixa de consentimento, o idioma do checkout, o comportamento fiscal, os hosts de incorporação, os descontos regionais e os webhooks da Polar que o código espera, e como o polar:verify os verifica."
 metaTitle: "Configurar a Polar: produtos, chaves e webhooks"
 metaDescription: "As organizações, o token, os produtos, as chaves de licença, o checkout e os webhooks da Polar que o código espera, os preços regionais e o polar:verify."
 ---
 
 <LegalNotice />
 
-A Polar vende os três pacotes pelos preços que o checkout envia, emite as chaves de licença deles e cobra os impostos. O código espera uma configuração precisa na Polar, e a Polar não avisa quando os dois divergem: um produto sem um benefício de chave de licença continua recebendo o pagamento, mas não emite nenhuma chave. `bun run polar:verify:<environment>` compara a Polar com o código, e os scripts de deploy o executam antes de todo deploy manual.
+A Polar guarda os preços dos três pacotes, que o site lê de lá, vende os pacotes pelos preços que o checkout envia, emite as chaves de licença deles e cobra os impostos. O código espera uma configuração precisa na Polar, e a Polar não avisa quando os dois divergem: um produto sem um benefício de chave de licença continua recebendo o pagamento, mas não emite nenhuma chave. `bun run polar:verify:<environment>` compara a Polar com o código, e os scripts de deploy o executam antes de todo deploy manual.
 
 ## Produção e sandbox
 
@@ -34,12 +34,13 @@ No sandbox e, depois, na produção:
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `checkouts:write`         | `createCheckout`, que cria todos os checkouts com o SDK da Polar (`polar.checkouts.create`)                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `customer_sessions:write` | O link do portal do cliente, `/api/auth/customer/portal`                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `discounts:read`          | `readPolarPrices`, que lê os [descontos regionais](#regional-prices) para cada página que o Worker serve, e `polar:verify`                                                                                                                                                                                                                                                                                                                                                                                  |
 | `discounts:write`         | `getPolarDiscounts`, `createPolarDiscount` e `deletePolarDiscount`, que listam, criam e excluem os cupons de desconto em `/admin/discounts` ([Produtos](/docs/features/products#discount-codes))                                                                                                                                                                                                                                                                                                            |
 | `disputes:read`           | Os handlers de webhooks, que leem as contestações de pagamento de um pedido quando a Polar revoga uma chave de licença, para que uma contestação vencida mantenha a licença ([Licenças](/docs/features/licences#payment-disputes)), e a página do pedido no painel de administração, que as lista                                                                                                                                                                                                           |
 | `license_keys:write`      | Ler uma chave e as ativações dela, ativar uma máquina e remover uma ativação (`deactivateLicense` e a [API de licenças da CLI](/docs/features/cli-licence-api)) e, num upgrade, aumentar o limite de ativações da chave e desativar a chave que a Polar emite para o pedido de upgrade                                                                                                                                                                                                                      |
 | `orders:read`             | Os handlers de webhook, que leem o pedido por trás de uma licença e o cliente atual de um pedido cujo evento não corresponde a nenhuma conta, o preço do upgrade, que lê um pedido de licença copiado antes de a cópia guardar os seus valores, a página de um pedido no painel administrativo, que lê o pedido e a sua fatura, `orders:backfill`, que copia o desconto e o país de cobrança de cada pedido, e `orders:backfill-amounts`, que copia o seu subtotal, o valor líquido e o imposto reembolsado |
 | `organizations:read`      | `polar:verify`, que lê se a localização do checkout está ativada, o comportamento fiscal padrão e os hosts que podem incorporar o checkout                                                                                                                                                                                                                                                                                                                                                                  |
-| `products:write`          | `getPolarProducts`, que lista os produtos em `/admin/products` e os conta no painel, `createPolarProduct`, `updatePolarProduct` e `archivePolarProduct`, que os criam, editam, arquivam e restauram ali ([Produtos](/docs/features/products)), e `polar:verify`                                                                                                                                                                                                                                             |
+| `products:write`          | `readPolarPrices`, que lê todos os preços que o site mostra ([Modelos de preço](/docs/features/pricing-models)), `getPolarProducts`, que lista os produtos em `/admin/products` e os conta no painel, `createPolarProduct`, `updatePolarProduct` e `archivePolarProduct`, que os criam, editam, arquivam e restauram ali ([Produtos](/docs/features/products)), e `polar:verify`                                                                                                                            |
 | `refunds:write`           | `refundOrder`, que reembolsa um pedido pela página dele no admin ([Pedidos e clientes](/docs/features/orders#refunds))                                                                                                                                                                                                                                                                                                                                                                                      |
 | `webhooks:read`           | `polar:verify`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
@@ -49,7 +50,7 @@ Um token criado antes de o site ler as contestações de pagamento não tem `dis
 
 ## Produtos
 
-Crie um produto por pacote: uma compra única, não uma assinatura, com um preço fixo em `DEFAULT_CURRENCY_CODE` (dólares americanos) igual a `TIER_PRICES` em `src/data/license.ts`. Copie o ID de cada produto para a chave correspondente.
+Crie um produto por pacote: uma compra única, não uma assinatura, com um preço fixo em `DEFAULT_CURRENCY_CODE` (dólares americanos). O preço que você define é o preço que o site mostra. Copie o ID de cada produto para a chave correspondente.
 
 | Pacote   | Chave                       | Preço                         | Ativações por chave                 |
 | -------- | --------------------------- | ----------------------------- | ----------------------------------- |
@@ -57,7 +58,7 @@ Crie um produto por pacote: uma compra única, não uma assinatura, com um preç
 | Complete | `POLAR_PRODUCT_ID_COMPLETE` | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" /> |
 | Agency   | `POLAR_PRODUCT_ID_AGENCY`   | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />   |
 
-A Polar guarda um preço na menor unidade da moeda, centavos no caso do dólar americano, e `polar:verify` converte `TIER_PRICES` da mesma forma antes de compará-los. Ele ignora preços arquivados.
+A Polar guarda um preço na menor unidade da moeda, centavos no caso do dólar americano. O site mostra o primeiro preço fixo de cada produto não arquivado. Até o checkout de licenças também ler os preços dele na Polar, `TIER_PRICES` em `src/data/license.ts` guarda os mesmos preços para ele, e `polar:verify` os converte para a menor unidade e falha enquanto forem diferentes dos da Polar. Ele ignora preços arquivados.
 
 ## Chaves de licença
 
@@ -106,7 +107,9 @@ Uma entrada `*.saasyland.com` cobre `preview.saasyland.com`, mas não `saasyland
 
 ## Preços regionais [#regional-prices]
 
-Os preços regionais não precisam de nada na Polar. Para um comprador em um país de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), cujas faixas abatem <RegionalDiscounts />, o `startCheckout` da licença envia o próprio preço: `regionalPrice` arredonda o preço do pacote para baixo em dólares inteiros, o valor que os cards dos pacotes mostram, e o checkout o leva em `prices` como um preço fixo para o produto do pacote que vale só para esse checkout, de modo que o produto mantém o preço de `TIER_PRICES`. Um [upgrade](/docs/features/licences#upgrades) envia o preço dele da mesma forma. O `startCheckout` (`src/modules/order/use-cases/start-checkout.ts`) genérico do módulo de pedidos, que recusa os pacotes, não envia preço regional. Os descontos criados por uma configuração anterior não são mais usados, e você pode excluí-los.
+Cada faixa regional é um desconto na Polar. Crie um desconto percentual por faixa, sem código, que valha para todos os produtos dos pacotes, e dê a ele a chave de metadados `regional_pricing_countries` (`POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES` em `src/integrations/polar/polar.constants.ts`) com os códigos de país ISO 3166-1 da faixa separados por vírgulas, como `PL, CZ, BR`. Um país pertence a no máximo uma faixa. Descontos sem a chave ficam como estão.
+
+O site lê as faixas junto com os preços: um comprador em um país de uma faixa vê o preço de cada pacote menos a porcentagem da faixa, arredondado para baixo em dólares inteiros, ao lado do rótulo **Preço regional** ([Modelos de preço](/docs/features/pricing-models)). A Polar nunca aplica o desconto por conta própria. O `startCheckout` da licença envia o preço: o checkout o leva em `prices` como um preço fixo para o produto do pacote que vale só para esse checkout, de modo que o produto mantém o próprio preço. Um [upgrade](/docs/features/licences#upgrades) envia o preço dele da mesma forma. Até o checkout de licenças ler as faixas na Polar, ele cobra as faixas de `PPP_TIERS` (`src/modules/license/license.pricing.ts`), e `polar:verify` falha enquanto uma faixa dali não tiver na Polar um desconto com os mesmos países e a mesma porcentagem. O `startCheckout` (`src/modules/order/use-cases/start-checkout.ts`) genérico do módulo de pedidos, que recusa os pacotes, não envia preço regional.
 
 ## Webhook
 
@@ -117,18 +120,23 @@ Crie um endpoint de webhook para cada ambiente implantado, na organização que 
 | `preview`    | Sandbox     | `https://preview.saasyland.com/api/auth/polar/webhooks` |
 | `production` | Produção    | `https://saasyland.com/api/auth/polar/webhooks`         |
 
-O host vem de `DEPLOYED_HOSTS` e o caminho, de `ROUTES`. Escolha o formato raw, mantenha o endpoint ativado e inscreva-o exatamente nos eventos de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), que reúne os eventos de todos os handlers de `POLAR_EVENT_HANDLERS` (veja [Pagamentos](/docs/features/payments#webhooks)). Hoje a licença trata os eventos de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), e as cópias dos pedidos e das assinaturas, os de `ORDER_WEBHOOK_EVENTS` e `SUBSCRIPTION_WEBHOOK_EVENTS`:
+O host vem de `DEPLOYED_HOSTS` e o caminho, de `ROUTES`. Escolha o formato raw, mantenha o endpoint ativado e inscreva-o exatamente nos eventos de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), que reúne os eventos de todos os handlers de `POLAR_EVENT_HANDLERS` (veja [Pagamentos](/docs/features/payments#webhooks)). Hoje a licença trata os eventos de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`); as cópias dos pedidos e das assinaturas, os de `ORDER_WEBHOOK_EVENTS` e `SUBSCRIPTION_WEBHOOK_EVENTS`; e o snapshot de preços, os eventos de produtos e de descontos, que mudam um preço:
 
 | Evento                  | Funcionalidade de licenças                                                                      | Funcionalidade de cobrança     |
 | ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------ |
 | `benefit_grant.created` | Grava a chave de licença                                                                        |                                |
 | `benefit_grant.revoked` | Revoga a licença e avisa o comprador                                                            |                                |
+| `discount.created`      |                                                                                                 | Lê os preços de novo           |
+| `discount.deleted`      |                                                                                                 | Lê os preços de novo           |
+| `discount.updated`      |                                                                                                 | Lê os preços de novo           |
 | `dispute.created`       | Aplica à licença uma contestação vencida ou perdida                                             |                                |
 | `dispute.updated`       | Aplica à licença uma contestação vencida ou perdida                                             |                                |
 | `order.created`         |                                                                                                 | Copia o pedido para o D1       |
 | `order.paid`            | Concede a licença                                                                               | Atualiza a cópia do pedido     |
 | `order.refunded`        | Marca a licença como reembolsada quando o pedido é reembolsado por completo e avisa o comprador | Atualiza a cópia do pedido     |
 | `order.updated`         |                                                                                                 | Atualiza a cópia do pedido     |
+| `product.created`       |                                                                                                 | Lê os preços de novo           |
+| `product.updated`       |                                                                                                 | Lê os preços de novo           |
 | `subscription.created`  |                                                                                                 | Copia a assinatura para o D1   |
 | `subscription.updated`  |                                                                                                 | Atualiza a cópia da assinatura |
 
@@ -146,13 +154,14 @@ bun run polar:verify:preview
 bun run polar:verify:production
 ```
 
-Cada script lê as chaves da Polar de `.env.<environment>` e envia apenas requisições GET à API que `POLAR_SERVER` indica: lê a organização e lista os produtos e os endpoints de webhook dela, e não altera nada. Ele verifica se:
+Cada script lê as chaves da Polar de `.env.<environment>` e envia apenas requisições GET à API que `POLAR_SERVER` indica: lê a organização e lista os produtos, os descontos e os endpoints de webhook dela, e não altera nada. Ele verifica se:
 
 - o arquivo de ambiente define todas as chaves da Polar, com `POLAR_SERVER=sandbox` para desenvolvimento e preview e `POLAR_SERVER=production` para produção;
 - a localização do checkout está ativada na organização, o comportamento fiscal padrão dela é baseado na localização, e ela deixa todos os hosts do ambiente incorporarem o checkout dela;
-- cada `POLAR_PRODUCT_ID_*` indica um produto da organização que não está arquivado nem é uma assinatura, com preços fixos, em `DEFAULT_CURRENCY_CODE` e iguais a `TIER_PRICES`;
+- cada `POLAR_PRODUCT_ID_*` indica um produto da organização que não está arquivado nem é uma assinatura, com preços fixos, em `DEFAULT_CURRENCY_CODE` e iguais a `TIER_PRICES`, que o checkout de licenças ainda cobra;
 - cada produto tem exatamente um benefício de chave de licença com o limite do pacote definido em `LICENSE_ACTIVATION_LIMITS`, sem expiração e sem limite de uso;
 - cada produto exige o campo de caixa de seleção <RepositoryFact name="licenseWithdrawalConsentField" /> com o rótulo de `WITHDRAWAL_CONSENT_FIELD`;
+- cada desconto regional tira uma porcentagem de todos os produtos dos pacotes, lista só códigos de país ISO e não compartilha nenhum país com outro, e cada faixa de `PPP_TIERS` tem um desconto regional com os países e a porcentagem dela;
 - preview e produção têm um endpoint raw ativado na respectiva URL de webhook, assinado com `POLAR_WEBHOOK_SECRET` e inscrito exatamente em `POLAR_EVENTS`;
 - nenhum endpoint envia eventos para o host de um ambiente que usa o outro serviço da Polar.
 
@@ -172,9 +181,10 @@ Uma falha interrompe o deploy antes de qualquer build, migração ou envio. O sc
 
 - **`Set … in .env.<environment>`**: uma chave da Polar está ausente ou vazia, ou `POLAR_SERVER` indica o serviço errado.
 - **`rejects POLAR_ACCESS_TOKEN`**: o token é inválido, foi revogado ou é do outro serviço, como um token de produção em `.env.preview`.
-- **`lacks the … scope`**: crie um token com os escopos acima. Quando é `products:read`, a mensagem acrescenta que o site publicado também precisa do escopo: sem ele, `/admin/products` e a contagem de produtos do painel não recebem produtos da Polar.
+- **`lacks the … scope`**: crie um token com os escopos acima. Quando é `products:read` ou `discounts:read`, a mensagem acrescenta que o site publicado também precisa do escopo: sem ele, o site não consegue ler os preços dele na Polar, e `/admin/products` e a contagem de produtos do painel não recebem nenhum produto.
 - **`names no product of the organisation`**: o ID do produto ou `POLAR_ORGANIZATION_ID` está errado ou pertence ao outro serviço.
-- **Um preço ou uma chave de licença**: altere-o na Polar para que corresponda ao código. Quando um valor de negócio muda de propósito, altere primeiro `TIER_PRICES` ou `LICENSE_ACTIVATION_LIMITS` e, depois, a Polar.
+- **Um preço ou uma chave de licença**: quando um preço muda de propósito, altere-o ao mesmo tempo na Polar e em `TIER_PRICES`; quando um limite muda, altere primeiro `LICENSE_ACTIVATION_LIMITS` e, depois, a Polar.
+- **Um desconto regional**: corrija o desconto que a mensagem indica. Uma faixa que falta na Polar recebe os países e a porcentagem da faixa correspondente em `PPP_TIERS`.
 - **`does not ask for the … checkout field`, `without requiring it`, `instead of a checkbox` ou `label differs`**: crie, associe ou corrija a [caixa de consentimento](#consent-checkbox). Quando o texto muda de propósito, altere primeiro `WITHDRAWAL_CONSENT_FIELD.label` e, depois, o rótulo na Polar.
 - **`Checkout localization is off`**: ative a [localização do checkout](#checkout-language) na organização.
 - **`default tax behaviour is not location`**: defina o [comportamento fiscal](#tax-behaviour) da organização como baseado na localização.

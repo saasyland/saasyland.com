@@ -1,15 +1,36 @@
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 
+import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
+
 import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_CHECKOUT_FIELD, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 
-import { TIER_PRICES } from "~/src/data/license"
+export const LICENSE_TEST_PRICES = {
+  [LICENSE_TIER.AGENCY]: 899,
+  [LICENSE_TIER.COMPLETE]: 399,
+  [LICENSE_TIER.CORE]: 249,
+} as const satisfies Record<LicenseTier, number>
+
+export const LICENSE_TEST_REGIONAL_BANDS = [
+  { basisPoints: 2000, countries: ["CY", "EE", "GR", "KR", "LT", "LV", "PT", "TW"] },
+  { basisPoints: 3000, countries: ["BG", "BR", "CL", "CZ", "HU", "MX", "MY", "PL", "RO", "SK", "ZA"] },
+  { basisPoints: 4000, countries: ["CO", "ID", "IN", "PE", "PH", "TH", "TR", "VN"] },
+  { basisPoints: 5000, countries: ["BD", "EG", "KE", "MA", "NG", "PK", "UA"] },
+] as const
+
+export const TEST_REGIONAL_COUNTRY = "PL"
+
+export const testRegionalPrice = (price: number, country: string): number => {
+  const basisPoints = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((code) => code === country))?.basisPoints ?? 0
+
+  return Math.floor((price * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)
+}
 
 export const licensePolarProduct = (tier: LicenseTier, id: string): PolarProduct => ({
   id,
   name: tier,
-  price: { amount: toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE), currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE), currency: DEFAULT_CURRENCY_CODE },
   recurringInterval: null,
   requiredCheckboxes: [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT],
 })

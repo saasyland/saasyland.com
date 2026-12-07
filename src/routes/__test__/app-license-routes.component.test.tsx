@@ -383,7 +383,7 @@ describe("a tier chosen on the pricing page", () => {
 
     const card = await screen.findByRole("region", { name: `Continue with ${pricingMessages.tiers.complete.name}` })
     expect(within(card).getByText(`You chose ${pricingMessages.tiers.complete.name}`, { exact: false })).toBeVisible()
-    expect(within(card).getByText("$399", { selector: ".pv-100" })).toBeInTheDocument()
+    expect(card.querySelector(".pv-regular")).toBeInTheDocument()
 
     expect(within(card).getByText(consent())).toBeVisible()
     await user.click(within(card).getByRole("button", { name: chosen.continue }))

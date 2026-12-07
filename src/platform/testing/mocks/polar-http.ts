@@ -12,6 +12,13 @@ export const MAX_PAGE_SIZE = 100
 export const respond = (status: number, body?: unknown): Response =>
   body === undefined ? new Response(undefined, { status }) : Response.json(body, { status })
 
+export const found = <Value>(value: Value | null | undefined, kind: string, id: string): Value => {
+  if (value === undefined || value === null) {
+    throw new Error(`The Polar test double has no ${kind} ${id}`)
+  }
+  return value
+}
+
 export const notFound = (): Response =>
   respond(HTTP_STATUS.NOT_FOUND, { detail: "Not found", error: "ResourceNotFound" } satisfies models.ResourceNotFound)
 

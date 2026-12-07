@@ -79,16 +79,21 @@ beforeEach(() => {
 })
 
 describe("the licence's Polar events", () => {
-  it("subscribes Polar to the licence's events and to those of the order and subscription copies", () => {
+  it("subscribes Polar to the licence's events, to those of the order and subscription copies and to those that change a price", () => {
     expect(POLAR_EVENTS).toStrictEqual([
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated,
       LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_CREATED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED,
+      POLAR_WEBHOOK_EVENT.DISCOUNT_UPDATED,
       LICENSE_WEBHOOK_EVENTS.onDisputeCreated,
       LICENSE_WEBHOOK_EVENTS.onDisputeUpdated,
       POLAR_WEBHOOK_EVENT.ORDER_CREATED,
       POLAR_WEBHOOK_EVENT.ORDER_PAID,
       POLAR_WEBHOOK_EVENT.ORDER_REFUNDED,
       POLAR_WEBHOOK_EVENT.ORDER_UPDATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_CREATED,
+      POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
       POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED,
       POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED,
     ])

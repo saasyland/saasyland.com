@@ -1,0 +1,109 @@
+import type { models } from "@polar-sh/sdk/2026-10"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { polarDiscount } from "~/src/platform/testing/lib/polar"
+
+import { POLAR_DISCOUNT_METADATA } from "~/src/integrations/polar/polar.constants"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { LICENSE_TEST_REGIONAL_BANDS } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { LICENSE_TIER } from "~/src/modules/license/license.constants"
+
+import {
+  NOW,
+  ORGANIZATION_ID,
+  PRODUCT_IDS,
+  REGIONAL_DISCOUNTS,
+  expectPreviewProblems,
+  fetchMock,
+  regionalDiscount,
+  serve,
+  verify,
+} from "~/src/lib/__test__/fixtures/polar-organisation"
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal("fetch", fetchMock)
+  vi.spyOn(Date, "now").mockReturnValue(NOW)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+const label = ({ id, name }: models.Discount): string => `The regional discount ${name} (${id})`
+
+describe("verifyPolar on the regional discounts", () => {
+  const poorest = LICENSE_TEST_REGIONAL_BANDS.at(-1) ?? LICENSE_TEST_REGIONAL_BANDS[0]
+
+  it("ignores discounts that carry no regional countries", async () => {
+    const launch = polarDiscount(ORGANIZATION_ID, { basisPoints: 1000, id: "launch", metadata: {}, name: "Launch", products: [] })
+    serve({ discounts: [...REGIONAL_DISCOUNTS, launch] })
+
+    await expect(verify(ENVIRONMENT.PREVIEW)).resolves.toContain("the regional discounts")
+  })
+
+  it("reports a regional discount that takes a fixed amount off", async () => {
+    const [first, ...others] = REGIONAL_DISCOUNTS
+    const [band] = LICENSE_TEST_REGIONAL_BANDS
+    const { basis_points: _percentage, ...shared } = polarDiscount(ORGANIZATION_ID, {
+      basisPoints: 1,
+      id: "fixed",
+      metadata: {},
+      name: "Fixed",
+      products: [],
+    })
+    const fixedOnly: models.DiscountFixedOnceForeverDuration = {
+      ...shared,
+      amount: 500,
+      amounts: { usd: 500 },
+      currency: "usd",
+      metadata: first?.metadata ?? {},
+      type: "fixed",
+    }
+
+    await expectPreviewProblems(
+      { discounts: [fixedOnly, ...others] },
+      `${label(fixedOnly)} takes a fixed amount off; a regional discount takes a percentage.`,
+      `No regional discount takes 20% off for ${band.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
+    )
+  })
+
+  it("reports a country code that is no ISO country and a country in two regional discounts", async () => {
+    const typo = regionalDiscount(["XX", "PL"], 1000)
+    const [, poland] = REGIONAL_DISCOUNTS
+
+    await expectPreviewProblems(
+      { discounts: [...REGIONAL_DISCOUNTS, typo] },
+      `${label(typo)} lists XX in ${POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES}, which are not ISO 3166-1 alpha-2 country codes.`,
+      `PL is in 2 regional discounts (${label(poland ?? typo)}, ${label(typo)}); keep it in one.`,
+    )
+  })
+
+  it("reports a regional discount that leaves out a tier, which would then show no regional price", async () => {
+    const core = {
+      id: PRODUCT_IDS[LICENSE_TIER.CORE],
+      name: LICENSE_TIER.CORE,
+      price: { amount: 24_900, currency: "usd" },
+      recurringInterval: null,
+    }
+    const narrow = {
+      ...regionalDiscount(poorest.countries, poorest.basisPoints),
+      products: polarDiscount(ORGANIZATION_ID, { basisPoints: 1, id: "core-only", metadata: {}, name: "Core only", products: [core] })
+        .products,
+    }
+
+    await expectPreviewProblems(
+      { discounts: [...REGIONAL_DISCOUNTS.slice(0, -1), narrow] },
+      `${label(narrow)} does not apply to ${PRODUCT_IDS[LICENSE_TIER.COMPLETE]}, ${PRODUCT_IDS[LICENSE_TIER.AGENCY]}, so that tier would show no regional price.`,
+    )
+  })
+
+  it("reports a band the licence checkout charges that has no regional discount in Polar", async () => {
+    await expectPreviewProblems(
+      { discounts: REGIONAL_DISCOUNTS.slice(0, -1) },
+      `No regional discount takes 50% off for ${poorest.countries.join(", ")}, the PPP_TIERS band the licence checkout charges.`,
+    )
+  })
+})

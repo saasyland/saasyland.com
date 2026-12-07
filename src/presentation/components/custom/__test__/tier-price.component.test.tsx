@@ -1,30 +1,51 @@
-import { render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
+import { stampTierPrices } from "~/src/modules/license/__test__/fixtures/tier-prices"
+import { LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 
-import { TIER_PRICES } from "~/src/data/license"
+import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
 
-import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+const renderPrices = (locale: "en-US" | "pl-PL" = "en-US") =>
+  render(
+    <IntlProvider locale={locale} messages={{}} timeZone="UTC">
+      <ul>
+        {LICENSE_TIERS.map((tier) => (
+          <li key={tier}>
+            <TierPrice tier={tier} />
+          </li>
+        ))}
+        <li>
+          <TierPriceInHours tier={LICENSE_TIER.CORE} />
+        </li>
+      </ul>
+    </IntlProvider>,
+  )
+
+afterEach(cleanup)
 
 describe("TierPrice", () => {
-  it.each(["en-US", "pl-PL"] as const)("prints every tier's list price from TIER_PRICES formatted for %s", (locale) => {
-    render(
-      <IntlProvider locale={locale} messages={{}} timeZone="UTC">
-        <ul>
-          {LICENSE_TIERS.map((tier) => (
-            <li key={tier}>
-              <TierPrice tier={tier} />
-            </li>
-          ))}
-        </ul>
-      </IntlProvider>,
-    )
+  it.each(["en-US", "pl-PL"] as const)("prints every tier's price from the page's Polar prices, formatted for %s", (locale) => {
+    stampTierPrices()
+    renderPrices(locale)
 
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
-      LICENSE_TIERS.map((tier) => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(TIER_PRICES[tier])),
-    )
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent.replaceAll(/\s/gu, " "))).toEqual([
+      ...LICENSE_TIERS.map((tier) =>
+        new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[tier]).replaceAll(/\s/gu, " "),
+      ),
+      new Intl.NumberFormat(locale, { style: "unit", unit: "hour", unitDisplay: "long" }).format(2),
+    ])
+  })
+
+  it("leaves each slot empty, for the Worker to fill, on a page without prices", () => {
+    renderPrices()
+
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["", "", "", ""])
+    expect(document.querySelector(`[${TIER_PRICE_SLOT.PRICE}="${LICENSE_TIER.CORE}"]`)).toBeInTheDocument()
+    expect(document.querySelector(`[${TIER_PRICE_SLOT.HOURS}="${LICENSE_TIER.CORE}"]`)).toBeInTheDocument()
   })
 })

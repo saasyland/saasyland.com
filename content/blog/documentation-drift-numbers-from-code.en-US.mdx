@@ -6,7 +6,7 @@ metaDescription: "How to stop documentation drift when AI agents write your docs
 excerpt: "A number typed into a page is a copy of something the code knows, and every copy drifts. With agents writing docs, posts and translations, it drifts in every language at once. This guide sorts every kind of statement on a site by where its truth lives, and shows the build step, components, checks and statuses that keep saasyland.com from claiming anything the code does not."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-04
+updated: 2026-12-05
 image: /images/blog/documentation-drift-numbers-from-code.webp
 imageAlt: "One cyan square feeds five rows of white squares through branching lines: every number on the site drawn from a single source."
 tags:
@@ -200,7 +200,7 @@ const FactValue = ({ unit, value }: { readonly unit?: keyof typeof UNIT_FORMATS 
 
 A number is formatted with the locale’s separators and, with a `unit`, the locale’s word for seconds, hours, days or percent, with the right plural. A string is printed as code, because every string fact is a path, a command or an identifier that must look the same in every language. A list becomes the locale’s list of code: "a, b and c" in English, "a, b et c" in French.
 
-Tables get the same treatment. `<RepositoryTable>` prints rows the code builds, under column names the page translates: the permission statements of each role, the commit types and their emoji, the regional price multipliers with their countries, the forms of address each language must not use. A table typed into <RepositoryFact name="languages" /> languages is <RepositoryFact name="languages" /> copies of a data structure; a table printed from the structure is one.
+Tables get the same treatment. `<RepositoryTable>` prints rows the code builds, under column names the page translates: the permission statements of each role, the commit types and their emoji, the pages that moved and where they went, the forms of address each language must not use. A table typed into <RepositoryFact name="languages" /> languages is <RepositoryFact name="languages" /> copies of a data structure; a table printed from the structure is one.
 
 Three places cannot render a component, and each needs its own answer:
 
@@ -236,7 +236,7 @@ Every titled code block in this article is checked that way, in all <RepositoryF
 
 **Hold translations to the English page’s structure.** A translation must have the same inline code spans, the same components with the same props, the same links and the same number of table rows as the English page. This is the check that ended translated commands and paths for good: a translator, human or agent, can rephrase every sentence, but cannot change a single character inside backticks.
 
-**Check outside systems against the code before a deploy.** Prices are declared in `TIER_PRICES`; the payment provider holds its own copy in its product catalogue, and a mismatch there would charge one price while the page shows another. Our deploy script, `bun run deploy:<environment>`, runs `polar:verify` before it builds, and it fails when a Polar product’s price differs from the constant or its licence keys allow a different number of machines than `LICENSE_ACTIVATION_LIMITS`. The deploy that CI runs on every push to `main` does not run it, because CI has no `.env.<environment>` to read, so we also run it by hand after every change in Polar. The error message names the constant, so whoever reads it knows which side is the source.
+**Let the outside system own its numbers, and check every copy before a deploy.** Prices live in the payment provider’s product catalogue, and the pages read them from there: the Worker writes each price into the page from a snapshot of the catalogue that the provider’s webhooks refresh, so a price changes in one place. The licence checkout still keeps its own copy in `TIER_PRICES`, and a mismatch there would charge one price while the page shows another. Our deploy script, `bun run deploy:<environment>`, runs `polar:verify` before it builds, and it fails when a Polar product’s price differs from that copy or its licence keys allow a different number of machines than `LICENSE_ACTIVATION_LIMITS`. The deploy that CI runs on every push to `main` does not run it, because CI has no `.env.<environment>` to read, so we also run it by hand after every change in Polar. The error message names the constant, so whoever reads it knows which side is the source.
 
 ## Statuses, not tenses
 
@@ -289,7 +289,7 @@ export const HEAD_START_HOURS = Math.min(
 
 The headline prints <RepositoryFact name="headStartHours" />. The cap is the number the site already claimed before the rows existed, so itemising could only confirm the claim or lower it. If a row is removed, the figure falls without anyone editing a page. Posts that discuss it print every row with its estimate, so a reader who disagrees with an estimate can see which one and by how much.
 
-The same applies to any figure derived from a price. The claim that Core costs less than <RepositoryFact name="corePriceInHours" unit="hour" /> of a senior engineer’s time is `CORE_PRICE_IN_HOURS`, computed from the price and an illustrative hourly rate declared beside it, and a test fails if the price ever stops staying under that many hours. #132 removed every sum derived from prices that was typed in prose, such as the difference between two tiers, because a typed difference is wrong the day either price changes.
+The same applies to any figure derived from a price. The claim that Core costs less than <TierPriceInHours tier="core" /> of a senior engineer’s time is computed from the price and an illustrative hourly rate wherever it appears: the Worker divides the price it writes into the page by `ILLUSTRATIVE_HOURLY_RATE` and rounds up, so the number of hours follows the price. #132 removed every sum derived from prices that was typed in prose, such as the difference between two tiers, because a typed difference is wrong the day either price changes.
 
 ## One contract between two repositories
 

@@ -1,0 +1,1 @@
+- Fixed: pushes to `main` deploy again. Since #577, `deploy.yml` stopped before it started, because the job that calls `ci.yml` granted fewer permissions than `ci.yml` asks for; a test now fails on any such call. See [CI/CD](/docs/tooling/ci-cd).

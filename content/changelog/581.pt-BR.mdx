@@ -1,0 +1,1 @@
+- Corrigido: os pushes para a `main` voltam a ser implantados. Desde o #577, o `deploy.yml` parava antes de começar, porque o job que chama o `ci.yml` concedia menos permissões do que o `ci.yml` pede; agora um teste falha diante de qualquer chamada assim. Veja [CI/CD](/docs/tooling/ci-cd).

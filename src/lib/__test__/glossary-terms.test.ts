@@ -102,6 +102,7 @@ describe("glossaryMatches in German", () => {
     { text: "Die Admin-Konsole zeigt jeden Pull Request.", words: ["Admin-Konsole", "Pull Request"] },
     { text: "Die Ratenbegrenzung des CLI.", words: ["Ratenbegrenzung", "des CLI"] },
     { text: "Das macht Sinn.", words: ["macht Sinn"] },
+    { text: "Ein SaaS-Starter-Kit und zwei Starter-Kits.", words: ["SaaS-Starter-Kit", "Starter-Kits"] },
   ])("finds $words in “$text”", ({ text, words }) => {
     expect(foundInGerman(text)).toEqual(words)
   })
@@ -110,6 +111,7 @@ describe("glossaryMatches in German", () => {
     "Das Dashboard im Adminbereich und jeder Pull-Request.",
     "Ein Bun-Workspace mit zwei Workspaces und Graustufen.",
     "Die CLI aus dem Paket Complete ergibt Sinn.",
+    "Ein SaaS-Starterkit und zwei Starterkits.",
   ])("leaves “%s” alone", (text) => {
     expect(foundInGerman(text)).toEqual([])
   })

@@ -453,6 +453,29 @@ Lighthouse 13.7 で、`bun run build:test` のビルドを圧縮付きの HTTP/2
 | `/terms`、モバイル：Total Blocking Time | 101 ms | 100 ms |
 | `/docs`、モバイル：Total Blocking Time  | 110 ms | 108 ms |
 
+## エントリースクリプトの読み込み中に Intl オブジェクトを作らない [#no-intl-object-while-the-entry-script-loads]
+
+ブラウザーは、ページのハイドレーションより前に、エントリースクリプトとそれが import するすべてのモジュールを 1 つのタスクで評価します。Lighthouse はデスクトップで、これをすべての公開ページで最も長いタスクとして数えていました。2026 年 12 月 7 日の PageSpeed Insights では、ブログ記事の Total Blocking Time 270 ms のうち 210 ms がこのタスクでした。Chromium で CPU を 7 倍に遅くしてプロファイルすると、このタスクの 5 分の 1 はページで最初の `Intl` オブジェクトでした。どのスクリプトが作るにせよ、最初の 1 つはブラウザーの ICU データを読み込み、どのオブジェクトでも速いノート PC で約 4.5 ms かかります。エントリースクリプトの 4 つのモジュールが、読み込み中にそれを作っていました。
+
+- `src/lib/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
+- `src/integrations/use-intl/i18n.paths.ts` は、Worker だけが呼ぶ `canonicalizePathname` のために、すべてのロケールの言語を `Intl.Locale` で並べていました。いまは `canonicalizePathname` がロケールを探しながらその言語を読みます。
+- React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.53.1.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
+- `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
+
+最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/lib/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
+
+エントリースクリプトのタスクは、CPU を 7 倍に遅くした Chromium のトレースで、ページとビルドごとに 3 回読み込んだ中央値で、`/`、`/pl-PL`、`/features`、ブログ記事、ドキュメントページについて、変更前が 115〜131 ms、変更後が 73〜80 ms です。以下は `bun run build:test` のビルドを Brotli 付きの HTTP/2 プロキシの後ろに置き、ページ、プリセット、ビルドごとに交互に 5 回実行した Lighthouse 13 の中央値です。First Contentful Paint、Largest Contentful Paint、Speed Index は実行ごとのばらつきの範囲に収まりました。
+
+| ページ                                          | デスクトップのスコア | デスクトップの Total Blocking Time | デスクトップの最長タスク | モバイルの Total Blocking Time |
+| ----------------------------------------------- | -------------------- | ---------------------------------- | ------------------------ | ------------------------------ |
+| `/`                                             | 92 → 96              | 223 → 165 ms                       | 181 → 193 ms             | 12 → 1 ms                      |
+| `/features`                                     | 98 → 99              | 123 → 94 ms                        | 127 → 96 ms              | 12 → 1 ms                      |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 95 → 97              | 180 → 147 ms                       | 131 → 128 ms             | 17 → 12 ms                     |
+| `/docs/getting-started/installation`            | 96 → 96              | 156 → 160 ms                       | 134 → 120 ms             | 56 → 81 ms                     |
+| `/pl-PL`                                        | 95 → 94              | 172 → 188 ms                       | 283 → 195 ms             | 12 → 3 ms                      |
+
+ドキュメントページと `/pl-PL` では、実行ごとのばらつきが差より大きくなっています。エントリースクリプトに残った時間のうち、CPU を 7 倍に遅くして約 30 ms は、Zod が import されたモジュールのスキーマを組み立てる時間で、その多くはルートツリーかサーバー関数が必要とするスキーマです。Rolldown で Zod のコンストラクターを pure と指定しても 1 つも消えません。バンドラーがその指定を守るのは、解決できない呼び出しだけだからです。
+
 ## プロバイダーはルートの outlet を包まない
 
 TanStack Router はルートの outlet を Suspense 境界で包み、React はそれらの境界を後から小さな単位で少しずつハイドレーションします。その上にあるコンテキストプロバイダーの値がハイドレーション直後に変わると、React はその下にあるすべてを一度にハイドレーションせざるを得なくなります。

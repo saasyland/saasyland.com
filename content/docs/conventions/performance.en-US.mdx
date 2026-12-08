@@ -453,6 +453,29 @@ Lighthouse 13.7, a `bun run build:test` build behind an HTTP/2 proxy with compre
 | `/terms`, mobile: Total Blocking Time | 101 ms | 100 ms |
 | `/docs`, mobile: Total Blocking Time  | 110 ms | 108 ms |
 
+## No Intl object while the entry script loads
+
+The browser evaluates the entry script and every module it imports in one task, before the page hydrates, and Lighthouse counted it as the longest task of every public page on desktop: in PageSpeed Insights on 7 December 2026, 210 ms of a blog post's 270 ms of Total Blocking Time. Profiled in Chromium at seven times CPU slowdown, a fifth of that task was the first `Intl` object of the page. The first one any script creates loads the browser's ICU data, about 4.5 ms on a fast laptop whichever object it is, and four modules of the entry script created one while they loaded:
+
+- `src/lib/seo.ts` built the `Intl.Segmenter` with which `snippetColumns` counts a title's characters. `snippetColumns` now creates it when it runs, which costs about 5 µs.
+- `src/integrations/use-intl/i18n.paths.ts` listed the language of every locale with `Intl.Locale` for `canonicalizePathname`, which only the Worker calls. `canonicalizePathname` now reads a locale's language while it looks for the locale.
+- React Aria's `useDefaultLocale` read the browser's locale while its module loaded. `patches/react-aria@3.53.1.patch` reads it the first time a component asks for it ([Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `react-aria` and `react-stately` depend on `@internationalized/number` `^3.6.9`, and the lockfile still installed a copy of 3.6.9 for each, whose `NumberFormatter` tested `Intl.NumberFormat` in German while it loaded. Version 3.6.10, which the site already depends on, no longer tests it, and the lockfile now installs only that one.
+
+The first `Intl` object is now created later, by the page's head or by React while it hydrates, in tasks that were short. `src/lib/__test__/module-scope-intl.test.ts` loads `seo.ts`, `i18n.paths.ts` and `react-aria-components` and fails when any of them touches `Intl` while it loads.
+
+The entry script's task, from Chromium traces at seven times CPU slowdown, three loads per page and build, medians: 115 to 131 ms before and 73 to 80 ms after on `/`, `/pl-PL`, `/features`, a blog post and a docs page. Lighthouse 13 on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page, preset and build, medians; First Contentful Paint, Largest Contentful Paint and Speed Index stayed within the spread of the runs:
+
+| Page                                            | Desktop score | Desktop Total Blocking Time | Desktop longest task | Mobile Total Blocking Time |
+| ----------------------------------------------- | ------------- | --------------------------- | -------------------- | -------------------------- |
+| `/`                                             | 92 → 96       | 223 → 165 ms                | 181 → 193 ms         | 12 → 1 ms                  |
+| `/features`                                     | 98 → 99       | 123 → 94 ms                 | 127 → 96 ms          | 12 → 1 ms                  |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 95 → 97       | 180 → 147 ms                | 131 → 128 ms         | 17 → 12 ms                 |
+| `/docs/getting-started/installation`            | 96 → 96       | 156 → 160 ms                | 134 → 120 ms         | 56 → 81 ms                 |
+| `/pl-PL`                                        | 95 → 94       | 172 → 188 ms                | 283 → 195 ms         | 12 → 3 ms                  |
+
+On the docs page and on `/pl-PL` the runs spread more widely than the difference. Of the entry script's remaining time, Zod builds the schemas of the modules it imports, about 30 ms at seven times CPU slowdown, mostly schemas that the route tree or a server function needs; marking Zod's constructors as pure in Rolldown removes none of them, because the bundler only honours such marks for calls it cannot resolve.
+
 ## Providers never wrap a route outlet
 
 TanStack Router wraps route outlets in Suspense boundaries, and React hydrates those boundaries later, in small slices. A context provider above them whose value changes right after hydration forces React to hydrate everything below it at once:

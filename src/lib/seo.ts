@@ -112,13 +112,10 @@ const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hangul}\u3000-\u30FF\uFF00-\uFF
 
 const WIDE_CHARACTER_COLUMNS = 2
 
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" })
-
 export const snippetColumns = (text: string): number =>
-  Array.from(GRAPHEMES.segment(text), ({ segment }) => (WIDE_CHARACTER.test(segment) ? WIDE_CHARACTER_COLUMNS : 1)).reduce(
-    (columns, width) => columns + width,
-    0,
-  )
+  Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), ({ segment }) =>
+    WIDE_CHARACTER.test(segment) ? WIDE_CHARACTER_COLUMNS : 1,
+  ).reduce((columns, width) => columns + width, 0)
 
 export interface SearchSnippet {
   readonly description: string

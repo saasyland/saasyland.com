@@ -15,8 +15,6 @@ const SUPPORTED_LOCALE_SET = new Set<string>(I18N.SUPPORTED_LOCALES)
 
 const PREFIXED_LOCALES = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
 
-const LOCALE_LANGUAGES = I18N.SUPPORTED_LOCALES.map((locale) => ({ language: new Intl.Locale(locale).language, locale }))
-
 export const isSupportedLocale = (locale: string): locale is SupportedLocale => SUPPORTED_LOCALE_SET.has(locale)
 
 export const shouldIgnorePath = (pathname: string): boolean => IGNORED_PATHS_REGEX.test(pathname)
@@ -76,15 +74,15 @@ export const localizeHref = ({ href, locale }: { href: string; locale: Supported
 export const canonicalizePathname = (requested: string): string => {
   const pathname = requested.replace(TRAILING_SLASHES_REGEX, "")
   const segment = localeSegment(pathname)
-  const match = LOCALE_LANGUAGES.find(({ language, locale }) => segment === locale || segment === language)
+  const locale = I18N.SUPPORTED_LOCALES.find((supported) => segment === supported || segment === new Intl.Locale(supported).language)
 
-  if (match === undefined) {
+  if (locale === undefined) {
     return pathname
   }
 
   const rest = withoutLocaleSegment(pathname)
 
-  return shouldIgnorePath(rest) ? rest : localizePathname({ locale: match.locale, pathname: rest })
+  return shouldIgnorePath(rest) ? rest : localizePathname({ locale, pathname: rest })
 }
 
 interface LocaleLink {

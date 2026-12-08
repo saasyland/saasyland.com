@@ -453,6 +453,29 @@ Lighthouse 13.7, una build di `bun run build:test` dietro un proxy HTTP/2 con co
 | `/terms`, mobile: Total Blocking Time | 101 ms | 100 ms |
 | `/docs`, mobile: Total Blocking Time  | 110 ms | 108 ms |
 
+## Nessun oggetto Intl mentre lo script di ingresso si carica [#no-intl-object-while-the-entry-script-loads]
+
+Il browser valuta lo script di ingresso e ogni modulo che importa in un unico task, prima che la pagina si idrati, e Lighthouse lo contava su desktop come il task più lungo di ogni pagina pubblica: in PageSpeed Insights il 7 dicembre 2026, 210 ms dei 270 ms di Total Blocking Time di un articolo del blog. Profilato in Chromium con la CPU rallentata sette volte, un quinto di quel task era il primo oggetto `Intl` della pagina. Il primo che uno script crea carica i dati ICU del browser, circa 4,5 ms su un portatile veloce qualunque sia l’oggetto, e quattro moduli dello script di ingresso ne creavano uno mentre si caricavano:
+
+- `src/lib/seo.ts` costruiva l’`Intl.Segmenter` con cui `snippetColumns` conta i caratteri di un titolo. `snippetColumns` ora lo crea quando viene eseguito, al costo di circa 5 µs.
+- `src/integrations/use-intl/i18n.paths.ts` elencava la lingua di ogni locale con `Intl.Locale` per `canonicalizePathname`, che chiama solo il Worker. `canonicalizePathname` ora legge la lingua di un locale mentre cerca il locale.
+- `useDefaultLocale` di React Aria leggeva il locale del browser mentre il suo modulo si caricava. `patches/react-aria@3.53.1.patch` lo legge la prima volta che un componente lo chiede ([Dipendenze](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `react-aria` e `react-stately` dipendono da `@internationalized/number` `^3.6.9`, e il lockfile installava ancora una copia della 3.6.9 per ciascuno, il cui `NumberFormatter` provava `Intl.NumberFormat` in tedesco al caricamento. La versione 3.6.10, da cui il sito dipende già, non lo prova più, e il lockfile ora installa solo quella.
+
+Il primo oggetto `Intl` ora nasce più tardi, nell’head della pagina o mentre React idrata, in task che erano brevi. `src/lib/__test__/module-scope-intl.test.ts` carica `seo.ts`, `i18n.paths.ts` e `react-aria-components` e fallisce se uno di loro tocca `Intl` mentre si carica.
+
+Il task dello script di ingresso, dalle tracce di Chromium con la CPU rallentata sette volte, tre caricamenti per pagina e build, mediane: da 115 a 131 ms prima e da 73 a 80 ms dopo su `/`, `/pl-PL`, `/features`, un articolo del blog e una pagina della documentazione. Lighthouse 13 su build di `bun run build:test` dietro un proxy HTTP/2 con Brotli, cinque esecuzioni intercalate per pagina, preset e build, mediane; First Contentful Paint, Largest Contentful Paint e Speed Index sono rimasti entro la dispersione delle esecuzioni:
+
+| Pagina                                          | Punteggio desktop | Total Blocking Time su desktop | Task più lungo su desktop | Total Blocking Time su mobile |
+| ----------------------------------------------- | ----------------- | ------------------------------ | ------------------------- | ----------------------------- |
+| `/`                                             | 92 → 96           | 223 → 165 ms                   | 181 → 193 ms              | 12 → 1 ms                     |
+| `/features`                                     | 98 → 99           | 123 → 94 ms                    | 127 → 96 ms               | 12 → 1 ms                     |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 95 → 97           | 180 → 147 ms                   | 131 → 128 ms              | 17 → 12 ms                    |
+| `/docs/getting-started/installation`            | 96 → 96           | 156 → 160 ms                   | 134 → 120 ms              | 56 → 81 ms                    |
+| `/pl-PL`                                        | 95 → 94           | 172 → 188 ms                   | 283 → 195 ms              | 12 → 3 ms                     |
+
+Sulla pagina della documentazione e su `/pl-PL` le esecuzioni si disperdono più della differenza. Del tempo che resta allo script di ingresso, Zod costruisce gli schemi dei moduli che importa, circa 30 ms con la CPU rallentata sette volte, per lo più schemi che servono all’albero delle route o a una funzione server; marcare i costruttori di Zod come puri in Rolldown non ne rimuove nessuno, perché il bundler rispetta questi segni solo per le chiamate che non sa risolvere.
+
 ## I provider non avvolgono mai un outlet di route
 
 TanStack Router avvolge gli outlet delle route in boundary di Suspense, e React idrata questi boundary più tardi, a piccole porzioni. Un provider di contesto sopra di essi il cui valore cambia subito dopo l’idratazione costringe React a idratare tutto ciò che sta sotto in una volta sola:

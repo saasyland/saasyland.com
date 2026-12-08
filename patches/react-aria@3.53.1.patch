@@ -1,3 +1,81 @@
+diff --git a/dist/private/i18n/useDefaultLocale.cjs b/dist/private/i18n/useDefaultLocale.cjs
+index b482eacc25c50a3922df4697c7969028b7154181..3a0aa25e0b6e031aeae611bc4d6ed9e8dd923cc0 100644
+--- a/dist/private/i18n/useDefaultLocale.cjs
++++ b/dist/private/i18n/useDefaultLocale.cjs
+@@ -38,7 +38,8 @@ function $7b6ccbcacbe7a85c$export$f09106e7c6677ec5() {
+         direction: (0, $064e661d2887db24$exports.isRTL)(locale) ? 'rtl' : 'ltr'
+     };
+ }
+-let $7b6ccbcacbe7a85c$var$currentLocale = $7b6ccbcacbe7a85c$export$f09106e7c6677ec5();
++// Resolved on first use, so that loading this module creates no Intl object before the page needs one.
++let $7b6ccbcacbe7a85c$var$currentLocale;
+ let $7b6ccbcacbe7a85c$var$listeners = new Set();
+ function $7b6ccbcacbe7a85c$var$updateLocale() {
+     $7b6ccbcacbe7a85c$var$currentLocale = $7b6ccbcacbe7a85c$export$f09106e7c6677ec5();
+@@ -46,7 +47,10 @@ function $7b6ccbcacbe7a85c$var$updateLocale() {
+ }
+ function $7b6ccbcacbe7a85c$export$188ec29ebc2bdc3a() {
+     let isSSR = (0, $25c7fefe1bb8073e$exports.useIsSSR)();
+-    let [defaultLocale, setDefaultLocale] = (0, $haE9X$react.useState)($7b6ccbcacbe7a85c$var$currentLocale);
++    let [defaultLocale, setDefaultLocale] = (0, $haE9X$react.useState)(()=>{
++        if ($7b6ccbcacbe7a85c$var$currentLocale === undefined) $7b6ccbcacbe7a85c$var$currentLocale = $7b6ccbcacbe7a85c$export$f09106e7c6677ec5();
++        return $7b6ccbcacbe7a85c$var$currentLocale;
++    });
+     (0, $haE9X$react.useEffect)(()=>{
+         if ($7b6ccbcacbe7a85c$var$listeners.size === 0) window.addEventListener('languagechange', $7b6ccbcacbe7a85c$var$updateLocale);
+         $7b6ccbcacbe7a85c$var$listeners.add(setDefaultLocale);
+diff --git a/dist/private/i18n/useDefaultLocale.js b/dist/private/i18n/useDefaultLocale.js
+index e7f7ddfc72c8574e308538b3bcd76e556b09fa0f..7727886061c8744adf648e9aea330ed3d1c9d7f4 100644
+--- a/dist/private/i18n/useDefaultLocale.js
++++ b/dist/private/i18n/useDefaultLocale.js
+@@ -32,7 +32,8 @@ function $7c8c20f0715e2860$export$f09106e7c6677ec5() {
+         direction: (0, $80de4f1e59ad92d4$export$702d680b21cbd764)(locale) ? 'rtl' : 'ltr'
+     };
+ }
+-let $7c8c20f0715e2860$var$currentLocale = $7c8c20f0715e2860$export$f09106e7c6677ec5();
++// Resolved on first use, so that loading this module creates no Intl object before the page needs one.
++let $7c8c20f0715e2860$var$currentLocale;
+ let $7c8c20f0715e2860$var$listeners = new Set();
+ function $7c8c20f0715e2860$var$updateLocale() {
+     $7c8c20f0715e2860$var$currentLocale = $7c8c20f0715e2860$export$f09106e7c6677ec5();
+@@ -40,7 +41,10 @@ function $7c8c20f0715e2860$var$updateLocale() {
+ }
+ function $7c8c20f0715e2860$export$188ec29ebc2bdc3a() {
+     let isSSR = (0, $85138adc03e1f057$export$535bd6ca7f90a273)();
+-    let [defaultLocale, setDefaultLocale] = (0, $2t0yL$useState)($7c8c20f0715e2860$var$currentLocale);
++    let [defaultLocale, setDefaultLocale] = (0, $2t0yL$useState)(()=>{
++        if ($7c8c20f0715e2860$var$currentLocale === undefined) $7c8c20f0715e2860$var$currentLocale = $7c8c20f0715e2860$export$f09106e7c6677ec5();
++        return $7c8c20f0715e2860$var$currentLocale;
++    });
+     (0, $2t0yL$useEffect)(()=>{
+         if ($7c8c20f0715e2860$var$listeners.size === 0) window.addEventListener('languagechange', $7c8c20f0715e2860$var$updateLocale);
+         $7c8c20f0715e2860$var$listeners.add(setDefaultLocale);
+diff --git a/dist/private/i18n/useDefaultLocale.mjs b/dist/private/i18n/useDefaultLocale.mjs
+index 3d6f6b98eef0f8a967413bfbedcbccae3ad2ae7a..4c1a07e3102c4e3f195d85bb3be069f59684e302 100644
+--- a/dist/private/i18n/useDefaultLocale.mjs
++++ b/dist/private/i18n/useDefaultLocale.mjs
+@@ -32,7 +32,8 @@ function $520a025cdb0d710d$export$f09106e7c6677ec5() {
+         direction: (0, $d805ff57cab8bee2$export$702d680b21cbd764)(locale) ? 'rtl' : 'ltr'
+     };
+ }
+-let $520a025cdb0d710d$var$currentLocale = $520a025cdb0d710d$export$f09106e7c6677ec5();
++// Resolved on first use, so that loading this module creates no Intl object before the page needs one.
++let $520a025cdb0d710d$var$currentLocale;
+ let $520a025cdb0d710d$var$listeners = new Set();
+ function $520a025cdb0d710d$var$updateLocale() {
+     $520a025cdb0d710d$var$currentLocale = $520a025cdb0d710d$export$f09106e7c6677ec5();
+@@ -40,7 +41,10 @@ function $520a025cdb0d710d$var$updateLocale() {
+ }
+ function $520a025cdb0d710d$export$188ec29ebc2bdc3a() {
+     let isSSR = (0, $c7eafbbe1ea5834e$export$535bd6ca7f90a273)();
+-    let [defaultLocale, setDefaultLocale] = (0, $lEF9U$useState)($520a025cdb0d710d$var$currentLocale);
++    let [defaultLocale, setDefaultLocale] = (0, $lEF9U$useState)(()=>{
++        if ($520a025cdb0d710d$var$currentLocale === undefined) $520a025cdb0d710d$var$currentLocale = $520a025cdb0d710d$export$f09106e7c6677ec5();
++        return $520a025cdb0d710d$var$currentLocale;
++    });
+     (0, $lEF9U$useEffect)(()=>{
+         if ($520a025cdb0d710d$var$listeners.size === 0) window.addEventListener('languagechange', $520a025cdb0d710d$var$updateLocale);
+         $520a025cdb0d710d$var$listeners.add(setDefaultLocale);
 diff --git a/dist/private/utils/keyboard.cjs b/dist/private/utils/keyboard.cjs
 index 7de219feb1986265af36215f0da7ba1fd3c3bea8..6da455e8a1f86a047608d1e76b8bb1882c5c0967 100644
 --- a/dist/private/utils/keyboard.cjs

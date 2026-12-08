@@ -241,12 +241,12 @@ Duas regras valem para todos eles. **Encontre cada script que o seu próprio có
 `src/server.ts` é a entrada do Worker. Para uma página que o TanStack Start renderiza, ele cria o nonce e o entrega ao handler do Start como contexto da requisição; para uma página pré-renderizada encontrada no armazenamento de arquivos estáticos, ele faz outra coisa, explicada na próxima seção:
 
 ```ts title="src/server.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+const render = async (request: Request, frameSources: readonly string[]): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return { policy: documentPolicy(nonce, frameSources), response: withNonce(asset, nonce) }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -257,7 +257,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
     return { policy: BASE_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy(nonce, frameSources), response }
 }
 ```
 

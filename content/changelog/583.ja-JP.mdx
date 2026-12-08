@@ -1,0 +1,1 @@
+- 変更: Worker は、プリレンダリング済みのページをリクエストのたびに Cloudflare の静的ファイルストアから読むのではなく、専用のエントリーポイントを通じて読むようになりました。このエントリーポイントの応答は、Workers Cache がデプロイされたバージョンごとに保持します。nonce、価格、言語のクッキー、ページビューの集計は、これまでどおりキャッシュの後でリクエストごとに書き込みます。[パフォーマンス](/docs/conventions/performance#workers-cache-keeps-the-prerendered-pages)を参照してください。

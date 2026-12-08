@@ -192,12 +192,12 @@ nonce を生成するのは、簡単なほうの作業です。ハイドレー�
 `src/server.ts` は Worker のエントリーです。TanStack Start がレンダリングするページでは、ここで nonce を作り、リクエストコンテキストとして Start のハンドラーに渡します。アセットストアで見つかったプリレンダリング済みのページでは別のことを行います。これは次のセクションで説明します。
 
 ```ts title="src/server.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+const render = async (request: Request, frameSources: readonly string[]): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return { policy: documentPolicy(nonce, frameSources), response: withNonce(asset, nonce) }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -208,7 +208,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
     return { policy: BASE_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy(nonce, frameSources), response }
 }
 ```
 

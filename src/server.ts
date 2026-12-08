@@ -145,12 +145,12 @@ const prerenderedDocument = (request: Request): Request => {
   return new Request(url, request)
 }
 
-const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+const render = async (request: Request, frameSources: readonly string[]): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return { policy: documentPolicy(nonce, frameSources), response: withNonce(asset, nonce) }
     }
   }
   const { default: handler } = await import("@tanstack/react-start/server-entry")
@@ -161,7 +161,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> 
     return { policy: BASE_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy(nonce, frameSources), response }
 }
 
 const withSecurityHeaders = (response: Response, { policy, protocol }: { policy: string; protocol: string }): Response => {
@@ -188,14 +188,14 @@ const setDocumentHeaders = (headers: Headers, locale: SupportedLocale): void => 
   }
 }
 
-const respond = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
+const respond = async (request: Request, frameSources: readonly string[]): Promise<Rendered> => {
   const { redirect, setCookie } = resolveLocale(request)
 
   if (redirect) {
     return { policy: BASE_POLICY, response: redirect }
   }
 
-  const { policy, response } = await render(request, env)
+  const { policy, response } = await render(request, frameSources)
   const { pathname, protocol } = new URL(request.url)
 
   const isHtml = !shouldIgnorePath(pathname) && isDocument(response)
@@ -264,7 +264,7 @@ export default {
       return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_POLICY, protocol })
     }
 
-    const { policy, response } = await respond(request, env)
+    const { policy, response } = await respond(request, [polarCheckoutOrigin(env.POLAR_SERVER)])
     if (isSelfFramed(pathname)) {
       return withSelfFraming(response, { policy, protocol })
     }

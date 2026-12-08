@@ -229,6 +229,15 @@ export const env = {
   ...Object.fromEntries([...buckets].map(([binding, objects]) => [binding, createBucket(objects)] as const)),
 }
 
+export const exports = {
+  PrerenderedDocuments: {
+    fetch: async (request: Request) => {
+      const { PrerenderedDocuments } = await import("~/src/lib/prerendered-documents")
+      return PrerenderedDocuments.fetch(request)
+    },
+  },
+}
+
 export const waitUntil = (promise: Promise<unknown>): void => {
   pendingTasks.add(promise)
   const settle = () => pendingTasks.delete(promise)

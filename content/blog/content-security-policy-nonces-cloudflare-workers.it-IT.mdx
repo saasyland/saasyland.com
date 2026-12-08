@@ -243,7 +243,7 @@ Due regole valgono per tutti. **Trova ogni script che renderizzi con il tuo codi
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
+    const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
@@ -362,7 +362,7 @@ Se il tuo HTML deve essere messo in cache su una CDN, le opzioni oneste sono gli
 ```ts title="src/server.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
+const STALE_DOCUMENT_HEADERS = [CDN_CACHE_CONTROL_HEADER, "Content-Length", "ETag", "Last-Modified"]
 ```
 
 Anche `Content-Length` viene rimosso, perché il rewriter cambia la lunghezza del corpo. Tutto ciò che sta sotto `/_build/` e `/fonts/` mantiene un `Cache-Control` immutabile di un anno.

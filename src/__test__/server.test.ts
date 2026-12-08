@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers"
+import { env, exports } from "cloudflare:workers"
 
 import { parse } from "jsonc-parser"
 import { readFileSync } from "node:fs"
@@ -30,6 +30,7 @@ import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/
 import { documentPolicy } from "~/src/lib/content-security-policy"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { FETCH_METADATA, FETCH_SITE } from "~/src/lib/page-view-counter"
+import { CDN_CACHE_CONTROL_HEADER } from "~/src/lib/prerendered-documents"
 import { SITE_ICONS, WEB_MANIFEST } from "~/src/lib/seo"
 import { SITEMAP_CONTENT_TYPE } from "~/src/lib/sitemap"
 
@@ -198,7 +199,8 @@ it.each(["prerendered", "rendered"])(
 
     const response = await worker.fetch(new Request("http://localhost/docs"), env)
 
-    expect(headersNamed(response, ["cache-control", "content-length", "etag", "last-modified"])).toStrictEqual({
+    expect(headersNamed(response, [CDN_CACHE_CONTROL_HEADER, "cache-control", "content-length", "etag", "last-modified"])).toStrictEqual({
+      [CDN_CACHE_CONTROL_HEADER]: null,
       "cache-control": "private, no-cache",
       "content-length": null,
       etag: null,
@@ -299,7 +301,7 @@ const askedOfStaticFiles = (assets: {
 it.each([
   ["/", "/index.html"],
   ["/docs", "/docs/index.html"],
-  ["/pl-PL/docs/getting-started?from=search", "/pl-PL/docs/getting-started/index.html?from=search"],
+  ["/pl-PL/docs/getting-started?from=search", "/pl-PL/docs/getting-started/index.html"],
 ])("looks for the prerendered page of %s in the file the build wrote for it, %s", async (page, file) => {
   const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
 
@@ -309,6 +311,17 @@ it.each([
   expect(askedOfStaticFiles(assets).map(({ headers, method, url }) => [method, url, headers.get("accept-encoding")])).toStrictEqual([
     ["HEAD", `http://localhost${file}`, "br"],
   ])
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+it("reads a prerendered page through the entrypoint Cloudflare caches, and gives each response a nonce of its own", async () => {
+  const cached = vi.spyOn(exports.PrerenderedDocuments, "fetch")
+  vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
+
+  const response = await worker.fetch(new Request("http://localhost/docs?utm_source=search"), env)
+
+  expect(cached.mock.calls.map(([asked]) => new Request(asked).url)).toStrictEqual(["http://localhost/docs/index.html"])
+  expect(response.headers.get(POLICY_HEADER)).toBe(documentPolicy(policyNonce(response), [polarCheckoutOrigin(env.POLAR_SERVER)]))
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 

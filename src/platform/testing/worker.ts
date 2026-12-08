@@ -52,6 +52,8 @@ const installProviderDoubles = async (): Promise<void> => {
   )
 }
 
+export { PrerenderedDocuments } from "~/src/lib/prerendered-documents"
+
 export default {
   async fetch(request, env) {
     installation ??= installProviderDoubles()

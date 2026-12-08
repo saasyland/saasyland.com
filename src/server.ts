@@ -1,4 +1,4 @@
-import { waitUntil } from "cloudflare:workers"
+import { exports, waitUntil } from "cloudflare:workers"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -24,11 +24,10 @@ import { createNonce, documentPolicy, withNonce } from "~/src/lib/content-securi
 import { serializeCookie } from "~/src/lib/cookie"
 import { MEDIA_PATH_PREFIX } from "~/src/lib/media-response"
 import { findMovedPage, redirectToMovedPage } from "~/src/lib/moved-pages"
+import { CDN_CACHE_CONTROL_HEADER, isDocument } from "~/src/lib/prerendered-documents"
 
 import { fontPreloads } from "~/src/presentation/document-assets"
 import { ROUTES } from "~/src/routes"
-
-const HTML = /^text\/html(?:\s*;|$)/iu
 
 const CONTENT_SECURITY_POLICY_HEADER = "Content-Security-Policy"
 
@@ -125,10 +124,7 @@ const DOCUMENT_REWRITES: readonly DocumentRewrite[] = [
 
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
-
-const isDocument = (response: Response): boolean =>
-  response.status === HTTP_STATUS.OK && HTML.test(response.headers.get("Content-Type") ?? "")
+const STALE_DOCUMENT_HEADERS = [CDN_CACHE_CONTROL_HEADER, "Content-Length", "ETag", "Last-Modified"]
 
 const isImmutableFile = (pathname: string): boolean => IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 
@@ -144,13 +140,14 @@ const serveImmutableFile = async (request: Request, env: Cloudflare.Env): Promis
 const prerenderedDocument = (request: Request): Request => {
   const url = new URL(request.url)
   url.pathname = `${url.pathname === ROUTES.HOME ? "" : url.pathname}/${DOCUMENT_FILE_NAME}`
+  url.search = ""
 
   return new Request(url, request)
 }
 
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
+    const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
@@ -246,6 +243,8 @@ const withSelfFraming = (response: Response, { policy, protocol }: { policy: str
 
   return framed
 }
+
+export { PrerenderedDocuments } from "~/src/lib/prerendered-documents"
 
 export default {
   async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {

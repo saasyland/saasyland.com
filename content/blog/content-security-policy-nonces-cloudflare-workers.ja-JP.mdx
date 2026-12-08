@@ -194,7 +194,7 @@ nonce を生成するのは、簡単なほうの作業です。ハイドレー�
 ```ts title="src/server.ts"
 const render = async (request: Request, env: Cloudflare.Env): Promise<Rendered> => {
   if ((request.method === "GET" || request.method === "HEAD") && !shouldIgnorePath(new URL(request.url).pathname)) {
-    const asset = await env.ASSETS.fetch(prerenderedDocument(request))
+    const asset = await exports.PrerenderedDocuments.fetch(prerenderedDocument(request))
     if (isDocument(asset)) {
       const nonce = createNonce()
       return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
@@ -313,7 +313,7 @@ HTML を CDN でキャッシュしなければならない場合、現実的な�
 ```ts title="src/server.ts"
 const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
+const STALE_DOCUMENT_HEADERS = [CDN_CACHE_CONTROL_HEADER, "Content-Length", "ETag", "Last-Modified"]
 ```
 
 リライターが本文の長さを変えるので、`Content-Length` も取り除きます。`/_build/` と `/fonts/` 配下のものはすべて、1 年間有効な immutable の `Cache-Control` を保ちます。

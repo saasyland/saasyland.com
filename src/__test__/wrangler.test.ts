@@ -8,6 +8,7 @@ import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/data/static-files"
 
 import { ROUTES } from "~/src/routes"
+import * as server from "~/src/server"
 
 const WRANGLER = readFileSync("wrangler.jsonc", "utf8")
 const SECRET_NAME = /[A-Z][A-Z0-9_]*/gu
@@ -44,6 +45,10 @@ const bindingNames = (environment: string): Record<string, string[]> => {
 
   return Object.fromEntries(Object.entries(bindings).map(([kind, entries]) => [kind, entries.map(({ binding }) => binding)]))
 }
+
+const entrypointSchema = zod.object({ cache: zod.object({ enabled: zod.boolean() }), type: zod.string() })
+const entrypointsSchema = zod.record(zod.string(), entrypointSchema)
+const settingsSchema = zod.record(zod.string(), zod.unknown())
 
 const remoteFlag = zod.boolean()
 const databaseSchema = zod.object({ database_id: zod.string(), remote: remoteFlag })
@@ -173,5 +178,23 @@ describe("wrangler.jsonc", () => {
 
   it.each([ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION])("serves %s on its host in DEPLOYED_HOSTS", (environment) => {
     expect(getNodeValue(nodeAt(["env", environment, "routes"]))).toEqual([{ custom_domain: true, pattern: DEPLOYED_HOSTS[environment] }])
+  })
+
+  it("caches only the entrypoint that reads prerendered pages, never the one that answers each request, and no version's pages in another", () => {
+    const entrypoints = entrypointsSchema.parse(getNodeValue(nodeAt(["exports"])))
+
+    expect(getNodeValue(nodeAt(["cache"]))).toEqual({ enabled: true })
+    expect(entrypoints).toStrictEqual({
+      PrerenderedDocuments: { cache: { enabled: true }, type: "worker" },
+      default: { cache: { enabled: false }, type: "worker" },
+    })
+    expect(Object.keys(server)).toStrictEqual(expect.arrayContaining(Object.keys(entrypoints)))
+  })
+
+  it.each(Object.values(ENVIRONMENT))("gives the %s Worker the caching of every other environment", (environment) => {
+    const settings = settingsSchema.parse(getNodeValue(nodeAt(["env", environment])))
+
+    expect(settings).not.toHaveProperty("cache")
+    expect(settings).not.toHaveProperty("exports")
   })
 })

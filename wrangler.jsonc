@@ -9,6 +9,23 @@
   "observability": {
     "enabled": true,
   },
+  "cache": {
+    "enabled": true,
+  },
+  "exports": {
+    "default": {
+      "type": "worker",
+      "cache": {
+        "enabled": false,
+      },
+    },
+    "PrerenderedDocuments": {
+      "type": "worker",
+      "cache": {
+        "enabled": true,
+      },
+    },
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

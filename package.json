@@ -231,7 +231,8 @@
     "react-aria@3.53.1": "patches/react-aria@3.53.1.patch",
     "@tanstack/start-server-core@1.169.45": "patches/@tanstack%2Fstart-server-core@1.169.45.patch",
     "react-dom@19.3.1": "patches/react-dom@19.3.1.patch",
-    "sonner@2.0.8": "patches/sonner@2.0.8.patch"
+    "sonner@2.0.8": "patches/sonner@2.0.8.patch",
+    "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch"
   },
   "trustedDependencies": [
     "sharp"

@@ -269,6 +269,20 @@ describe("search index", () => {
     ])
     expect(await searchWith(english, "unlisted")).toMatchObject([{ breadcrumbs: [], content: "Unlisted", url: "/docs/unlisted" }])
   })
+
+  it("finds a word that every JavaScript object has as a property, such as constructor, by its first letters", async () => {
+    const { search } = await createContentIndexes(
+      createContentDirectory({
+        ...DOCS,
+        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({ title: "Install" }, "Call the constructor once.\n"),
+      }),
+    )
+
+    expect(await searchWith(await search("en-US"), "con")).toMatchObject([
+      { content: "Install", type: "page", url: "/docs/guide/install" },
+      { content: "Call the constructor once.", type: "text", url: "/docs/guide/install" },
+    ])
+  })
 })
 
 describe("breadcrumbs", () => {

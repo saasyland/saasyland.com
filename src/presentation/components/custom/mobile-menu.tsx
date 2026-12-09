@@ -133,7 +133,7 @@ const MenuContent = (): JSX.Element => {
           </button>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background transition-[opacity,translate] duration-300 ease-exp motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0">
+      <div className="min-h-0 flex-1 translate-y-0 overflow-y-auto overscroll-contain bg-background transition-[opacity,translate] duration-300 ease-exp motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0">
         <div className="mx-auto w-full max-w-site px-6 pb-10 md:px-10">
           <nav aria-label={t("ariaLabel")}>
             <ul className="divide-y divide-border">

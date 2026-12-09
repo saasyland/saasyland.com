@@ -14,11 +14,11 @@
     "@remotion/cli": "4.0.548",
     "@remotion/google-fonts": "4.0.548",
     "@saasyland/stack": "0.1.0-beta.6",
-    "lucide-react": "1.87.0",
+    "lucide-react": "1.89.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.548",
-    "use-intl": "4.15.1"
+    "use-intl": "4.16.1"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.548",

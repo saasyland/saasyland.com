@@ -68,9 +68,13 @@ class TestIntersectionObserver {
 }
 
 const approach = (): void => {
+  const article = screen.getByRole("article")
+
   act(() => {
     for (const { callback, elements } of observers) {
-      callback(elements.map((target) => ({ isIntersecting: true, target })))
+      if (elements.includes(article)) {
+        callback([{ isIntersecting: true, target: article }])
+      }
     }
   })
 }

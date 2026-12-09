@@ -295,7 +295,7 @@ Translated URLs, such as `/de-DE/preise` for `/pricing`, are possible with a rew
 
 ## Keep translations from rotting: checks in CI
 
-Adding a second language is the easy part. Keeping nine complete while a product changes every day is the hard part, and it is a job for checks rather than for memory. saasyland.com’s `bun run check` fails the build on each of these:
+Adding a second language is the easy part. Keeping all <RepositoryFact name="languages" /> complete while a product changes every day is the hard part, and it is a job for checks rather than for memory. saasyland.com’s `bun run check` fails the build on each of these:
 
 | Check                 | What fails                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------ |
@@ -327,7 +327,7 @@ The [translations conventions](/docs/conventions/translations) page has every ru
 
 ## What it costs
 
-Internationalization is not a one-off task, and it is worth being clear about the running cost before you commit to nine languages.
+Internationalization is not a one-off task, and it is worth being clear about the running cost before you commit to <RepositoryFact name="languages" /> languages.
 
 - **Every change ships in every language.** A new button is a new message in each locale, and a new docs page is a page per locale. Checks make that impossible to forget; they do not make it free.
 - **Review scales with languages.** Each language needs someone, or a careful process, to read it.
@@ -385,4 +385,4 @@ The setup in this guide is public in [saasyland.com’s source under the MIT lic
 - use-intl: [documentation](https://next-intl.dev/docs/environments/core-library) and the [npm package](https://www.npmjs.com/package/use-intl), 4.15.1 on 4 December 2026
 - SaaSy Land: the [Internationalization architecture](/docs/architecture/i18n-architecture), [use-intl integration](/docs/integrations/use-intl), [Translation messages](/docs/guides/i18n-messages), [Internationalization](/docs/features/internationalization) and [Translations conventions](/docs/conventions/translations) pages, and the files named above in [the public repository](https://github.com/saasyland/saasyland.com)
 
-_Written by Piotr J. Borowiecki, who runs saasyland.com in nine languages. TanStack Router and Google change their guidance from time to time; the links go to the source. If anything here is out of date or wrong, tell me and I will correct it._
+_Written by Piotr J. Borowiecki, who runs saasyland.com in <RepositoryFact name="languages" /> languages. TanStack Router and Google change their guidance from time to time; the links go to the source. If anything here is out of date or wrong, tell me and I will correct it._

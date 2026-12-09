@@ -298,7 +298,7 @@ Der kanonische Link jeder Seite zeigt auf sie selbst in ihrer eigenen Sprache, j
 
 ## Übersetzungen vor dem Verfall schützen: Prüfungen in der CI
 
-Eine zweite Sprache hinzuzufügen, ist der einfache Teil. Neun Sprachen vollständig zu halten, während sich ein Produkt jeden Tag ändert, ist der schwierige, und dafür braucht es Prüfungen statt eines guten Gedächtnisses. `bun run check` von saasyland.com lässt den Build bei jedem dieser Fehler scheitern:
+Eine zweite Sprache hinzuzufügen, ist der einfache Teil. Alle <RepositoryFact name="languages" /> Sprachen vollständig zu halten, während sich ein Produkt jeden Tag ändert, ist der schwierige, und dafür braucht es Prüfungen statt eines guten Gedächtnisses. `bun run check` von saasyland.com lässt den Build bei jedem dieser Fehler scheitern:
 
 | Prüfung                            | Was scheitert                                                                                                              |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -330,7 +330,7 @@ Die Seite mit den [Konventionen für Übersetzungen](/docs/conventions/translati
 
 ## Was es kostet
 
-Internationalisierung ist keine einmalige Aufgabe, und es lohnt sich, die laufenden Kosten zu kennen, bevor du dich auf neun Sprachen festlegst.
+Internationalisierung ist keine einmalige Aufgabe, und es lohnt sich, die laufenden Kosten zu kennen, bevor du dich auf <RepositoryFact name="languages" /> Sprachen festlegst.
 
 - **Jede Änderung erscheint in jeder Sprache.** Ein neuer Button ist eine neue Nachricht in jeder Locale, und eine neue Dokumentationsseite ist eine Seite pro Locale. Prüfungen sorgen dafür, dass das nicht vergessen werden kann; kostenlos machen sie es nicht.
 - **Das Review wächst mit den Sprachen.** Jede Sprache braucht jemanden, oder einen sorgfältigen Prozess, der sie liest.
@@ -388,4 +388,4 @@ Das Setup aus diesem Leitfaden ist [im Quellcode von saasyland.com unter der MIT
 - use-intl: [Dokumentation](https://next-intl.dev/docs/environments/core-library) und das [npm-Paket](https://www.npmjs.com/package/use-intl), 4.15.1 am 4. Dezember 2026
 - SaaSy Land: die Seiten [Architektur der Internationalisierung](/docs/architecture/i18n-architecture), [Integration von use-intl](/docs/integrations/use-intl), [Übersetzungsnachrichten](/docs/guides/i18n-messages), [Internationalisierung](/docs/features/internationalization) und [Konventionen für Übersetzungen](/docs/conventions/translations) sowie die oben genannten Dateien im [öffentlichen Repository](https://github.com/saasyland/saasyland.com)
 
-_Geschrieben von Piotr J. Borowiecki, der saasyland.com in neun Sprachen betreibt. TanStack Router und Google ändern ihre Empfehlungen von Zeit zu Zeit; die Links führen zur Quelle. Wenn hier etwas veraltet oder falsch ist, sag es mir, und ich korrigiere es._
+_Geschrieben von Piotr J. Borowiecki, der saasyland.com in <RepositoryFact name="languages" /> Sprachen betreibt. TanStack Router und Google ändern ihre Empfehlungen von Zeit zu Zeit; die Links führen zur Quelle. Wenn hier etwas veraltet oder falsch ist, sag es mir, und ich korrigiere es._

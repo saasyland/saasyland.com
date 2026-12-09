@@ -5,7 +5,7 @@ metaDescription: "Open SaaS は無料で人気があり、Wasp フレームワ�
 excerpt: "Open SaaS は GitHub で最も人気のある無料の SaaS スターターであり、多くのプロジェクトにとって正しい選択です。SaaSy Land が選んだのは別のトレードオフです。選んだスタックで書かれた素のコードで、下に独自のフレームワークを挟まず、コーディングエージェントが何かを壊せばプルリクエストを失敗させるチェックを備えています。あなたのプロジェクトにどちらが必要かを見分ける方法を紹介します。"
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "土台の上に載ったグレーの正方形のグリッドと、シアンの正方形を 1 つ含み、土台なしで立つ白い正方形のグリッドが並んでいます。"
 tags:
@@ -64,7 +64,7 @@ Open SaaS は、ほとんどの開発者がすでに名前を聞いたことの�
 
 ## ひと目でわかる比較
 
-まずお断りしておくと、SaaSy Land の CLI はベータ版です。ライセンスキーを端末で有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上で動く TanStack Start の React で、SQLite には Drizzle か Prisma ORM を使い、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列は、生成されるプロジェクトに現在あるものと、[ロードマップ](/docs/project/roadmap)にあるものを示しています。
+まずお断りしておくと、SaaSy Land の CLI はベータ版です。ライセンスキーを端末で有効化し、`init` は[コンフィギュレーター](/#cli)で選択できるオプションからプロジェクトを書き出します。Cloudflare Workers か Docker による自前のサーバー上で動く TanStack Start の React で、SQLite には Drizzle か Prisma ORM を使い（Prisma は自前のサーバーではまだ使えません）、ログインは Better Auth かなし、課金は Polar、Stripe、なしから選べます。SaaSy Land の列は、生成されるプロジェクトに現在あるものと、[ロードマップ](/docs/project/roadmap)にあるものを示しています。
 
 | 項目                         | Open SaaS                                                                | SaaSy Land                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,9 +91,9 @@ Open SaaS は、ほとんどの開発者がすでに名前を聞いたことの�
 
 これはどれも欠点ではありません。トレードオフであり、多くのプロジェクトにとっては良いトレードオフです。基盤部分の制御を一部手放す代わりに、多くの基盤機能を無料で手に入れられます。
 
-**SaaSy Land の下には、独自のものは何もありません。** CLI は、選んだスタックの普通のコードを書き出します。現在は TanStack Start、React と Vite+、Better Auth、SQLite 上の Drizzle または Prisma ORM、Polar または Stripe、Resend または Plunk、use-intl で、Cloudflare Workers か自前のサーバーで動きます。SaaSy Land のランタイムも、アプリがインポートする SaaSy Land のパッケージも、覚える必要のある独自の設定言語もありません。生成した翌日に CLI を削除しても、プロジェクトはそのままインストール、ビルド、テスト、デプロイできます。すべての行があなたのものだからです。
+**SaaSy Land の下には、独自のものは何もありません。** CLI は、選んだスタックの普通のコードを書き出します。現在は TanStack Start、React と Vite+、Better Auth、SQLite 上の Drizzle または Prisma ORM、Polar または Stripe、Resend または Plunk、use-intl で、Cloudflare Workers か自前のサーバーで動きます。自前のサーバーでの Prisma は今後提供予定です。SaaSy Land のランタイムも、アプリがインポートする SaaSy Land のパッケージも、覚える必要のある独自の設定言語もありません。生成した翌日に CLI を削除しても、プロジェクトはそのままインストール、ビルド、テスト、デプロイできます。すべての行があなたのものだからです。
 
-この選択にも、現実のコストがあります。Wasp なら代わりに書いてくれた部分を、CLI はあなたが所有するコードとしてプロジェクトに書き込まなければなりません。現在それは認証、課金、メール、管理画面、ドキュメントとブログ、テストと CI ワークフローで、ジョブとアップロードはまだです。そして「選んだスタック」は、現時点では SQLite 上の React の TanStack Start という 1 つのフレームワークです。[ロードマップ](/docs/project/roadmap)は残りを提供順に並べています。MongoDB、そして Postgres、Vercel、Elysia による API、Next.js、React Router、Solid、Nuxt による Vue、SvelteKit による Svelte、Analog または Angular SSR による Angular です。各オプションは、それで生成したプロジェクトが CI でインストール、型チェック、テストの合格、ビルド、起動まで通ったときにだけ有効になります。
+この選択にも、現実のコストがあります。Wasp なら代わりに書いてくれた部分を、CLI はあなたが所有するコードとしてプロジェクトに書き込まなければなりません。現在それは認証、課金、メール、管理画面、ドキュメントとブログ、テストと CI ワークフローで、ジョブとアップロードはまだです。そして「選んだスタック」は、現時点では SQLite 上の React の TanStack Start という 1 つのフレームワークです。[ロードマップ](/docs/project/roadmap)は次に来るものとしてまず MongoDB を挙げ、残りは順番ではなくグループに分けて、その後のものとして並べています。そこには Next.js、React Router、Nuxt による Vue、SvelteKit による Svelte、Solid、Analog または Angular SSR による Angular、Postgres、Vercel、Elysia による API が含まれます。各オプションは、それで生成したプロジェクトが CI でインストール、型チェック、テストの合格、ビルド、起動まで通ったときにだけ有効になります。
 
 ## それぞれがコーディングエージェントに与えるもの
 

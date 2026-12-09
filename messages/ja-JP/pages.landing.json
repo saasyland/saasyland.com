@@ -236,7 +236,7 @@
         "answer": "Agencyなら使えます。クライアント向けのアプリをいくつでも作り、それぞれをソースコードごと納品して、クライアントが運用・変更できます。CoreとCompleteでは、自社製品向けのアプリを無制限に作れます。どのプランでも、生成したコードは自由に変更、ホスティング、収益化でき、キーがなくても動き続けます。CLIとそのテンプレートは非公開のままで、それらや生成したコードをスターターキットとして再販することはできません。"
       },
       "q11": {
-        "answer": "Vite+上のTanStack StartとReactを厳格なTypeScriptで書き、Tailwind CSSとshadcn/ui、Better Auth、SQLite（Cloudflare D1またはファイル）上のDrizzleまたはPrisma、テスト用のVitestとPlaywrightを組み合わせます。デプロイ先はCloudflare Workers、またはDockerを使った自前のサーバーで、単一のアプリにも、Honoの独立したAPIを持つ構成にもできます。ReactとTypeScriptを知っていれば、初日からすべてのファイルを読めます。独自のフレームワークは挟まず、自分でも選ぶようなライブラリだけを使っています。現在CLIが書き出せるものは、このページのコンフィギュレーターで正確に確認できます。"
+        "answer": "Vite+上のTanStack StartとReactを厳格なTypeScriptで書き、Tailwind CSSとshadcn/ui、Better Auth、SQLite（Cloudflare D1またはファイル）上のDrizzleまたはPrisma、テスト用のVitestとPlaywrightを組み合わせます。デプロイ先はCloudflare Workers、またはDockerを使った自前のサーバーで、単一のアプリにも、Honoの独立したAPIを持つ構成にもできます。Prismaと自前のサーバーはまだ併用できません。ReactとTypeScriptを知っていれば、初日からすべてのファイルを読めます。独自のフレームワークは挟まず、自分でも選ぶようなライブラリだけを使っています。現在CLIが書き出せるものは、このページのコンフィギュレーターで正確に確認できます。"
       },
       "q12": {
         "answer": "このサイトと生成した各プロジェクトに含まれるドキュメントに加え、SaaSy Landを作ったエンジニアにメールで相談できます。CompleteとAgencyは{supportResponseDays, plural, other {#営業日}}以内の優先回答を受けられ、Agencyには{callMinutes, number}分のアーキテクチャ相談が1回含まれます。失敗できないレビューや移行には、時間単位のコンサルティングもご利用いただけます。"

@@ -272,7 +272,7 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
 
 ## 翻訳を腐らせない：CI でのチェック
 
-2 つ目の言語を追加するのは簡単な部分です。プロダクトが毎日変わるなかで 9 つの言語を欠けのない状態に保つのが難しい部分で、それは記憶ではなくチェックに任せる仕事です。saasyland.com の `bun run check` は、次のそれぞれでビルドを失敗させます。
+2 つ目の言語を追加するのは簡単な部分です。プロダクトが毎日変わるなかで <RepositoryFact name="languages" /> 言語すべてを欠けのない状態に保つのが難しい部分で、それは記憶ではなくチェックに任せる仕事です。saasyland.com の `bun run check` は、次のそれぞれでビルドを失敗させます。
 
 | チェック                   | 失敗するもの                                                                        |
 | -------------------------- | ----------------------------------------------------------------------------------- |
@@ -304,7 +304,7 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
 
 ## かかるコスト
 
-国際化は一度きりの作業ではないので、9 つの言語に踏み切る前に継続的なコストをはっきりさせておく価値があります。
+国際化は一度きりの作業ではないので、<RepositoryFact name="languages" /> 言語に踏み切る前に継続的なコストをはっきりさせておく価値があります。
 
 - **どの変更もすべての言語で出荷する。** 新しいボタンはロケールごとに新しいメッセージになり、新しいドキュメントのページはロケールごとに 1 ページになります。チェックはそれを忘れられないようにしますが、手間をなくしてくれるわけではありません。
 - **レビューは言語の数とともに増える。** 各言語に、それを読む人か、慎重なプロセスが必要です。
@@ -362,4 +362,4 @@ export const localeLinks = ({ origin, pathname }: { origin: string; pathname: st
 - use-intl：[ドキュメント](https://next-intl.dev/docs/environments/core-library)と [npm パッケージ](https://www.npmjs.com/package/use-intl)、2026年12月4日時点で 4.15.1
 - SaaSy Land：[国際化のアーキテクチャ](/docs/architecture/i18n-architecture)、[use-intl のインテグレーション](/docs/integrations/use-intl)、[翻訳メッセージ](/docs/guides/i18n-messages)、[国際化](/docs/features/internationalization)、[翻訳とコンテンツの規約](/docs/conventions/translations)の各ページと、[公開リポジトリ](https://github.com/saasyland/saasyland.com)にある上記のファイル
 
-_執筆者は、saasyland.com を 9 つの言語で運営している Piotr J. Borowiecki です。TanStack Router と Google はガイダンスを時折変更します。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は、saasyland.com を <RepositoryFact name="languages" /> 言語で運営している Piotr J. Borowiecki です。TanStack Router と Google はガイダンスを時折変更します。リンクは出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

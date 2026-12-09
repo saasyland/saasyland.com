@@ -6,7 +6,7 @@ metaDescription: "SaaS を Clerk や Auth.js から Better Auth へ移す方法�
 excerpt: "Better Auth への移行は、その大半が期限付きのデータ移行です。ユーザー、パスワードハッシュ、ソーシャルアカウント、2 つ目の認証要素を無傷で移し、全員にもう一度ログインしてもらう必要があります。このガイドでは、Clerk と Auth.js という 2 つの出発点の両方について、フィールドの対応関係、パスワードを引き継げるかどうかを左右する bcrypt の注意点、組織、切り替えの計画、そして結果を検証するためのチェックリストを説明します。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "左のグレーの正方形のブロックが、シアンの線で右の白い正方形のブロックとつながっています。どの行も向こう側へ渡りますが、輪郭だけで×印の付いた正方形の 1 行だけが後に残っています。"
 tags:
@@ -418,7 +418,7 @@ saasyland.com は D1 を使って Cloudflare Worker 上で Better Auth を動か
 
 <Callout title="Better Auth を組み込んだ状態から始める">
 
-saasyland.com の Better Auth のセットアップは、すべて [MIT ライセンスで公開](/open-source)されています。メールとパスワード、GitHub と Google、バックアップコード付きの二段階認証、ロール、利用停止、そして翻訳済みの画面です。SaaSy Land の CLI は、このセットアップを備えた、あるいはお望みならログインなしの新しい TanStack Start プロジェクトを、Cloudflare Workers 向けか自分のサーバー向けに、Drizzle か Prisma で、Polar、Stripe、または課金なしで、私たちのフレームワークを下に一切挟まないプレーンなコードとしてリポジトリに書き出します。[コンフィギュレーター](/#cli)でオプションを選び、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものとまだ使えないものが示されています。
+saasyland.com の Better Auth のセットアップは、すべて [MIT ライセンスで公開](/open-source)されています。メールとパスワード、GitHub と Google、バックアップコード付きの二段階認証、ロール、利用停止、そして翻訳済みの画面です。SaaSy Land の CLI は、このセットアップを備えた、あるいはお望みならログインなしの新しい TanStack Start プロジェクトを、Cloudflare Workers 向けか自分のサーバー向けに、Drizzle か Prisma（Prisma は自分のサーバーではまだ使えません）で、Polar、Stripe、または課金なしで、私たちのフレームワークを下に一切挟まないプレーンなコードとしてリポジトリに書き出します。[コンフィギュレーター](/#cli)でオプションを選び、[各プランの料金を確認してください](/#pricing)。<TierPrice tier="core" /> からの一回払いで、各カードに今すぐ使えるものとまだ使えないものが示されています。
 
 </Callout>
 

@@ -4,7 +4,7 @@
     "description": "saasyland.com is a working SaaS with public MIT source: sign-in, Polar billing, an admin, docs, a blog, {languages, number} languages and {coverageThreshold, number}% test coverage."
   },
   "breadcrumb": "Open source",
-  "title": "The whole site is open source.",
+  "title": "This site’s code is open source.",
   "lead": "saasyland.com is a working SaaS, and its source is public on GitHub under the MIT licence: sign-in, billing, an admin console, docs, a blog, {languages, number} languages and the tests that hold it at {coverageThreshold, number}% coverage. Clone it, run it, build on it.",
   "ctaPrimary": "Open the repository",
   "ctaSecondary": "What the CLI adds",

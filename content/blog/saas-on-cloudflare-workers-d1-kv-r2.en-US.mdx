@@ -6,7 +6,7 @@ metaDescription: "Running a SaaS on Cloudflare Workers with D1, KV and R2: which
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "A cyan square branches into three rows of squares, each filled to a different length."
 tags:
@@ -153,15 +153,16 @@ The rules behind it: whatever decides access is stored somewhere consistent; wha
 
 saasyland.com follows the table with these bindings, declared in `wrangler.jsonc`:
 
-| Binding   | Product               | What it holds                                                                                | Where in the code                                                             |
-| --------- | --------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ASSETS`  | Workers static assets | Prerendered pages, scripts, styles, fonts and images from the build                          | `src/server.ts`                                                               |
-| `DB`      | D1                    | Users, sessions, licences, copies of Polar’s orders, courses, videos and rate-limit counters | `src/integrations/drizzle-orm/` and `src/modules/`                            |
-| `CACHE`   | KV                    | One cached answer from another service’s API                                                 | `src/lib/github.ts`                                                           |
-| `MEDIA`   | R2                    | Course videos, course covers and lesson materials                                            | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/` |
-| `BUNDLES` | R2                    | The template bundle of each CLI release                                                      | `src/modules/license/`                                                        |
+| Binding     | Product                  | What it holds                                                                                                                          | Where in the code                                                                 |
+| ----------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `ASSETS`    | Workers static assets    | Prerendered pages, scripts, styles, fonts and images from the build                                                                    | `src/server.ts`                                                                   |
+| `DB`        | D1                       | Users, sessions, licences, copies of Polar’s orders, courses, videos and rate-limit counters                                           | `src/integrations/drizzle-orm/` and `src/modules/`                                |
+| `CACHE`     | KV                       | Three entries it can fetch again: Polar’s prices and regional discounts, the GitHub App’s installation token and the GitHub star count | `src/lib/polar-prices.ts`, `src/integrations/github-app/` and `src/lib/github.ts` |
+| `MEDIA`     | R2                       | Course videos, course covers and lesson materials                                                                                      | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`     |
+| `BUNDLES`   | R2                       | The template bundle of each CLI release                                                                                                | `src/modules/license/`                                                            |
+| `ANALYTICS` | Workers Analytics Engine | Page views and started checkouts, counted without cookies                                                                              | `src/lib/page-view-counter.ts` and `src/lib/checkout-counter.ts`                  |
 
-There is no Durable Object yet: every counter the site keeps lives in D1, as the rate-limit section shows.
+There is no Durable Object yet: the rate-limit counters live in D1, as the rate-limit section shows, and page views go to Analytics Engine.
 
 ## Bindings, environments and secrets
 
@@ -219,10 +220,11 @@ With `html_handling` set to `none`, the asset store serves a file only under its
 2. A non-canonical locale path is redirected.
 3. A `GET` or `HEAD` request is looked up in `ASSETS`, which holds every prerendered page; only a miss reaches TanStack Start.
 4. Every HTML response, prerendered or rendered, gets a nonce of its own for its Content Security Policy and is sent as `private, no-cache`; every response gets the security headers.
-5. The licence feature’s document handler rewrites the page for regional pricing when the visitor’s country qualifies.
+5. The licence feature’s document handler, `rewriteTierPrices`, writes the prices Polar charges today into the page from a snapshot in KV, and the regional price when the visitor’s country qualifies.
 6. The auth feature’s document handler, `markSession`, sets `data-session` on the page when the request carries the session cookie, so the header shows the account link from the first paint.
+7. A last document step counts the page view in Analytics Engine through `waitUntil`, so the response does not wait for it.
 
-Steps 4 to 6 are the reason: a static page cannot carry a fresh nonce, know the visitor’s country or know whether the visitor is signed in. [Content Security Policy with nonces on Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explains the nonce part in detail. The files that skip the Worker get the same security headers from `public/_headers`, and `src/__test__/server.test.ts` fails when that file and the constants in the code differ. The price is a billed request for every page view and every image, which the cost section puts into numbers.
+Steps 4 to 7 are the reason: a static page cannot carry a fresh nonce, know today’s prices or the visitor’s country, know whether the visitor is signed in, or count a visit without a script in the browser. [Content Security Policy with nonces on Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explains the nonce part in detail. The files that skip the Worker get the same security headers from `public/_headers`, and `src/__test__/server.test.ts` fails when that file and the constants in the code differ. The price is a billed request for every page view and every image, which the cost section puts into numbers.
 
 ## Keep the cold path short
 
@@ -489,7 +491,7 @@ That makes KV excellent for some data and dangerous for the rest.
 
 ### Worked example: one disposable entry
 
-saasyland.com’s `CACHE` namespace holds exactly one entry: the GitHub star count shown on the site, refreshed after <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown away and fetched again: the prices and regional discounts read from Polar, the GitHub App’s installation token, and the GitHub star count shown on the site, which this example follows, refreshed after <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
 The entry stores its value with the time it was fetched, the reader validates it with Zod, and a missing or malformed entry is fetched again. An outdated star count is served as it is and refreshed in the background:
 

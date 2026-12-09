@@ -104,7 +104,7 @@
       },
       "data": {
         "label": "Base de datos",
-        "saasyland": "SQLite en Cloudflare D1 o en un archivo, con Drizzle o Prisma",
+        "saasyland": "SQLite en Cloudflare D1 o en un archivo, con Drizzle o Prisma; Prisma aún no en tu propio servidor",
         "supastarter": "PostgreSQL con Drizzle",
         "makerkit": "PostgreSQL con Drizzle, Prisma o Supabase",
         "tanstarter": "SQLite en Cloudflare D1 con Drizzle"
@@ -181,7 +181,7 @@
       },
       "purchase": {
         "question": "¿Qué pasa después de comprar?",
-        "answer": "Tu clave de licencia aparece en tu página de licencia. Ejecuta el comando de arriba: activa la clave y escribe el proyecto. Pagas una vez, las actualizaciones del núcleo están incluidas de por vida y recibes un reembolso completo en un plazo de {days, number} días si todavía no has generado ningún proyecto."
+        "answer": "Tu clave de licencia aparece en tu página de licencia. Ejecuta el comando de arriba: activa la clave y escribe el proyecto. Pagas una vez, las actualizaciones del núcleo están incluidas de por vida y recibes un reembolso completo en un plazo de {days, number} días si todavía no has generado ningún proyecto ni abierto una lección de pago."
       }
     }
   },

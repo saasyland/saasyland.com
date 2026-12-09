@@ -298,7 +298,7 @@ Anche gli URL tradotti, come `/de-DE/preise` per `/pricing`, sono possibili con 
 
 ## Evitare che le traduzioni marciscano: i controlli in CI
 
-Aggiungere una seconda lingua è la parte facile. Mantenerne nove complete mentre il prodotto cambia ogni giorno è la parte difficile, ed è un lavoro per i controlli più che per la memoria. Il `bun run check` di saasyland.com fa fallire la build per ciascuno di questi:
+Aggiungere una seconda lingua è la parte facile. Mantenerle tutte e <RepositoryFact name="languages" /> complete mentre il prodotto cambia ogni giorno è la parte difficile, ed è un lavoro per i controlli più che per la memoria. Il `bun run check` di saasyland.com fa fallire la build per ciascuno di questi:
 
 | Controllo                               | Cosa fallisce                                                                                              |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -330,7 +330,7 @@ La pagina sulle [convenzioni per le traduzioni](/docs/conventions/translations) 
 
 ## Quanto costa
 
-L’internazionalizzazione non è un compito una tantum, e conviene avere chiaro il costo continuativo prima di impegnarsi con nove lingue.
+L’internazionalizzazione non è un compito una tantum, e conviene avere chiaro il costo continuativo prima di impegnarsi con <RepositoryFact name="languages" /> lingue.
 
 - **Ogni modifica esce in ogni lingua.** Un nuovo pulsante è un nuovo messaggio in ogni locale, e una nuova pagina della documentazione è una pagina per locale. I controlli rendono impossibile dimenticarsene; non lo rendono gratuito.
 - **La revisione cresce con le lingue.** Ogni lingua ha bisogno di qualcuno, o di un processo accurato, che la legga.
@@ -388,4 +388,4 @@ La configurazione descritta in questa guida è pubblica nel [codice sorgente di 
 - use-intl: [documentazione](https://next-intl.dev/docs/environments/core-library) e il [pacchetto npm](https://www.npmjs.com/package/use-intl), 4.15.1 al 4 dicembre 2026
 - SaaSy Land: le pagine [Architettura dell’internazionalizzazione](/docs/architecture/i18n-architecture), [Integrazione use-intl](/docs/integrations/use-intl), [Messaggi di traduzione](/docs/guides/i18n-messages), [Internazionalizzazione](/docs/features/internationalization) e [Convenzioni per le traduzioni](/docs/conventions/translations), e i file citati sopra nel [repository pubblico](https://github.com/saasyland/saasyland.com)
 
-_Scritto da Piotr J. Borowiecki, che gestisce saasyland.com in nove lingue. TanStack Router e Google cambiano le loro indicazioni di tanto in tanto; i link portano alla fonte. Se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._
+_Scritto da Piotr J. Borowiecki, che gestisce saasyland.com in <RepositoryFact name="languages" /> lingue. TanStack Router e Google cambiano le loro indicazioni di tanto in tanto; i link portano alla fonte. Se qualcosa qui è obsoleto o sbagliato, dimmelo e lo correggerò._

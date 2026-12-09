@@ -6,7 +6,7 @@ metaDescription: "Migre um SaaS do Clerk ou do Auth.js para o Better Auth: expor
 excerpt: "Migrar para o Better Auth é, acima de tudo, uma migração de dados com prazo: os usuários, os hashes das senhas, as contas sociais e os segundos fatores precisam chegar intactos, e todo mundo faz login mais uma vez. Este guia cobre os dois pontos de partida, Clerk e Auth.js, com o mapeamento dos campos, o detalhe do bcrypt que decide se as senhas sobrevivem, as organizações, o plano de virada e um checklist para verificar o resultado."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Um bloco de quadrados cinza à esquerda se liga por uma linha ciano a um bloco de quadrados brancos à direita; todas as fileiras atravessam, menos uma fileira de quadrados vazados e riscados que fica para trás."
 tags:
@@ -444,7 +444,7 @@ Em troca, você fica com a tabela de usuários no seu próprio banco de dados, n
 
 <Callout title="Comece com o Better Auth já configurado">
 
-Toda a configuração do Better Auth do saasyland.com é [pública sob a licença MIT](/open-source): e-mail e senha, GitHub e Google, dois fatores com códigos de backup, papéis, banimentos e as telas traduzidas. A CLI do SaaSy Land escreve um novo projeto TanStack Start com essa configuração, ou sem login, se você preferir, no Cloudflare Workers ou no seu próprio servidor, com Drizzle ou Prisma e com Polar, Stripe ou nenhuma cobrança, como código puro no seu repositório, sem nenhum framework nosso por baixo. Escolha as suas opções no [configurador](/#cli) e depois [veja quanto custa cada pacote](/#pricing): um pagamento a partir de <TierPrice tier="core" />, e o card de cada pacote mostra o que está disponível agora e o que ainda não está.
+Toda a configuração do Better Auth do saasyland.com é [pública sob a licença MIT](/open-source): e-mail e senha, GitHub e Google, dois fatores com códigos de backup, papéis, banimentos e as telas traduzidas. A CLI do SaaSy Land escreve um novo projeto TanStack Start com essa configuração, ou sem login, se você preferir, no Cloudflare Workers ou no seu próprio servidor, com Drizzle ou Prisma (o Prisma ainda não roda no seu próprio servidor) e com Polar, Stripe ou nenhuma cobrança, como código puro no seu repositório, sem nenhum framework nosso por baixo. Escolha as suas opções no [configurador](/#cli) e depois [veja quanto custa cada pacote](/#pricing): um pagamento a partir de <TierPrice tier="core" />, e o card de cada pacote mostra o que está disponível agora e o que ainda não está.
 
 </Callout>
 

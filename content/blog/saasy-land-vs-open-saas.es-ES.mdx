@@ -5,7 +5,7 @@ metaDescription: "Open SaaS es gratuito, popular y se basa en el framework Wasp.
 excerpt: "Open SaaS es el kit de inicio SaaS gratuito más popular de GitHub y, para muchos proyectos, es la elección correcta. SaaSy Land apuesta por otro equilibrio: código estándar en el stack que elijas, sin ningún framework nuestro por debajo, y comprobaciones que hacen fallar la pull request cuando tu agente de programación rompe algo. Así puedes saber cuál necesita tu proyecto."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "Una cuadrícula de cuadrados grises apoyada en una base, junto a una cuadrícula de cuadrados blancos con un cuadrado cian que se sostiene por sí solo."
 tags:
@@ -103,7 +103,7 @@ Si tu pregunta es «¿cuál es la forma gratuita más rápida de tener un SaaS q
 
 ## De un vistazo
 
-Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia en tus dispositivos, e `init` escribe tu proyecto a partir de las opciones que puedes elegir en el [configurador](/#cli): React con TanStack Start en Cloudflare Workers o en tu propio servidor con Docker, SQLite mediante Drizzle o Prisma ORM, Better Auth o sin inicio de sesión, y Polar, Stripe o sin facturación. La columna de SaaSy Land indica qué tiene hoy un proyecto generado y qué está en la [hoja de ruta](/docs/project/roadmap).
+Antes de nada: la CLI de SaaSy Land está en beta. Activa tu clave de licencia en tus dispositivos, e `init` escribe tu proyecto a partir de las opciones que puedes elegir en el [configurador](/#cli): React con TanStack Start en Cloudflare Workers o en tu propio servidor con Docker, SQLite mediante Drizzle o Prisma ORM (Prisma aún no disponible en tu propio servidor), Better Auth o sin inicio de sesión, y Polar, Stripe o sin facturación. La columna de SaaSy Land indica qué tiene hoy un proyecto generado y qué está en la [hoja de ruta](/docs/project/roadmap).
 
 | Dimensión                    | Open SaaS                                                                           | SaaSy Land                                                                                                                                                                                                                     |
 | ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -130,9 +130,9 @@ Los dos productos te dan código React que puedes leer y cambiar. La diferencia 
 
 Nada de eso es un defecto. Es un trato, y para muchos proyectos, un buen trato: renuncias a parte del control sobre la fontanería y recibes mucha fontanería gratis.
 
-**SaaSy Land no se apoya en nada propio.** La CLI escribe código corriente para el stack que elegiste: hoy TanStack Start, React y Vite+, Better Auth, Drizzle o Prisma ORM sobre SQLite, Polar o Stripe, Resend o Plunk, y use-intl, en Cloudflare Workers o en tu propio servidor. No hay un runtime de SaaSy Land, ningún paquete de SaaSy Land que importe tu aplicación ni ningún lenguaje de configuración nuestro que aprender. Borra la CLI al día siguiente de generar el proyecto, y este se sigue instalando, compilando, probando y desplegando, porque cada línea es tuya.
+**SaaSy Land no se apoya en nada propio.** La CLI escribe código corriente para el stack que elegiste: hoy TanStack Start, React y Vite+, Better Auth, Drizzle o Prisma ORM sobre SQLite, Polar o Stripe, Resend o Plunk, y use-intl, en Cloudflare Workers o en tu propio servidor, donde Prisma aún está en camino. No hay un runtime de SaaSy Land, ningún paquete de SaaSy Land que importe tu aplicación ni ningún lenguaje de configuración nuestro que aprender. Borra la CLI al día siguiente de generar el proyecto, y este se sigue instalando, compilando, probando y desplegando, porque cada línea es tuya.
 
-El coste de esa elección también es real. Todo lo que Wasp habría escrito por ti, la CLI tiene que escribirlo en tu proyecto como código del que luego eres dueño: hoy eso es la autenticación, la facturación, el correo, la consola de administración, la documentación y un blog, las pruebas y el flujo de CI, pero todavía no las tareas ni las subidas. Y «el stack que elijas» es, hoy, un solo framework: TanStack Start sobre React, con SQLite. La [hoja de ruta](/docs/project/roadmap) enumera el resto en el orden en que llega: MongoDB y, después, Postgres, Vercel, una API con Elysia, Next.js, React Router, Solid, Vue con Nuxt, Svelte con SvelteKit, y Angular con Analog o Angular SSR. Cada opción se activa solo cuando un proyecto generado con ella se instala, pasa la comprobación de tipos, supera sus pruebas, se compila y arranca en la CI.
+El coste de esa elección también es real. Todo lo que Wasp habría escrito por ti, la CLI tiene que escribirlo en tu proyecto como código del que luego eres dueño: hoy eso es la autenticación, la facturación, el correo, la consola de administración, la documentación y un blog, las pruebas y el flujo de CI, pero todavía no las tareas ni las subidas. Y «el stack que elijas» es, hoy, un solo framework: TanStack Start sobre React, con SQLite. La [hoja de ruta](/docs/project/roadmap) dice qué viene a continuación, MongoDB primero, y deja el resto para más adelante, agrupado y sin orden: Next.js, React Router, Vue con Nuxt, Svelte con SvelteKit, Solid, Angular con Analog o Angular SSR, Postgres, Vercel y una API con Elysia, entre otros. Cada opción se activa solo cuando un proyecto generado con ella se instala, pasa la comprobación de tipos, supera sus pruebas, se compila y arranca en la CI.
 
 ## Lo que cada uno le da a tu agente de programación
 

@@ -297,7 +297,7 @@ Przetłumaczone adresy URL, takie jak `/de-DE/preise` dla `/pricing`, też da si
 
 ## Żeby tłumaczenia się nie psuły: kontrole w CI
 
-Dodanie drugiego języka to łatwa część. Utrzymanie dziewięciu w kompletnym stanie, gdy produkt zmienia się każdego dnia, to część trudna i zadanie dla kontroli, a nie dla pamięci. `bun run check` w saasyland.com przerywa build przy każdym z tych problemów:
+Dodanie drugiego języka to łatwa część. Utrzymanie wszystkich <RepositoryFact name="languages" /> w kompletnym stanie, gdy produkt zmienia się każdego dnia, to część trudna i zadanie dla kontroli, a nie dla pamięci. `bun run check` w saasyland.com przerywa build przy każdym z tych problemów:
 
 | Kontrola                         | Co kończy się błędem                                                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -329,7 +329,7 @@ Strona [Tłumaczenia i treści](/docs/conventions/translations) zawiera wszystki
 
 ## Ile to kosztuje
 
-Internacjonalizacja nie jest zadaniem jednorazowym i warto jasno widzieć bieżący koszt, zanim zdecydujesz się na dziewięć języków.
+Internacjonalizacja nie jest zadaniem jednorazowym i warto jasno widzieć bieżący koszt, zanim zdecydujesz się na <RepositoryFact name="languages" /> języków.
 
 - **Każda zmiana trafia do każdego języka.** Nowy przycisk to nowy komunikat w każdym języku, a nowa strona dokumentacji to strona w każdym języku. Kontrole sprawiają, że nie da się o tym zapomnieć; nie sprawiają, że to nic nie kosztuje.
 - **Przegląd rośnie razem z liczbą języków.** Każdy język potrzebuje kogoś, kto go przeczyta, albo starannego procesu.
@@ -391,4 +391,4 @@ Konfiguracja z tego przewodnika jest publiczna w [kodzie źródłowym saasyland.
 - use-intl: [dokumentacja](https://next-intl.dev/docs/environments/core-library) i [pakiet npm](https://www.npmjs.com/package/use-intl), 4 grudnia 2026 roku w wersji 4.15.1
 - SaaSy Land: strony [Architektura internacjonalizacji](/docs/architecture/i18n-architecture), [use-intl](/docs/integrations/use-intl), [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages), [Internacjonalizacja i języki](/docs/features/internationalization) i [Tłumaczenia i treści](/docs/conventions/translations) oraz wymienione wyżej pliki w [publicznym repozytorium](https://github.com/saasyland/saasyland.com)
 
-_Autor: Piotr J. Borowiecki, który prowadzi saasyland.com w dziewięciu językach. TanStack Router i Google co jakiś czas zmieniają swoje wskazówki; linki prowadzą do źródła. Jeśli coś tutaj jest nieaktualne albo błędne, daj znać, a poprawię._
+_Autor: Piotr J. Borowiecki, który prowadzi saasyland.com w <RepositoryFact name="languages" /> językach. TanStack Router i Google co jakiś czas zmieniają swoje wskazówki; linki prowadzą do źródła. Jeśli coś tutaj jest nieaktualne albo błędne, daj znać, a poprawię._

@@ -4,7 +4,7 @@
     "description": "saasyland.com — робочий SaaS, код якого відкритий за MIT: вхід, платежі Polar, адмінпанель, документація, блог, {languages, number} мов і {coverageThreshold, number}% покриття тестами."
   },
   "breadcrumb": "Відкритий код",
-  "title": "Код усього сайту відкритий.",
+  "title": "Код цього сайту відкритий.",
   "lead": "saasyland.com — це робочий SaaS, а його вихідний код відкритий на GitHub за ліцензією MIT: вхід, платежі, адмінпанель, документація й блог {languages, number} мовами, а також тести, які тримають покриття на рівні {coverageThreshold, number}%. Клонуйте, запускайте, розвивайте.",
   "ctaPrimary": "Відкрити репозиторій",
   "ctaSecondary": "Що додає CLI",

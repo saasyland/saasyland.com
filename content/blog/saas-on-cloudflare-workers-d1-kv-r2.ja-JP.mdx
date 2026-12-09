@@ -6,7 +6,7 @@ metaDescription: "Cloudflare Workers と D1、KV、R2 で SaaS を動かす方�
 excerpt: "Workers、D1、KV、R2 は、その形に合わせて作れば本物の SaaS を動かせます。一度に 1 つのクエリにしか応答しない SQLite データベース、結果整合性のキャッシュ、エグレス料金のないバケット、そしてコールドリクエストのたびに読み込まれなければならないスクリプトです。このガイドでは、その形を実際に適用できるルールに落とし込み、一つひとつを saasyland.com の本番コードと照らし合わせます。実際に起きたインシデント、計測値、現在の価格でのコストも示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "1 つのシアンの正方形から、長さの異なる 3 列の正方形が枝分かれしています。"
 tags:
@@ -112,15 +112,16 @@ saasyland.com は最初の種類のプロダクトです。ほどほどのリレ
 
 saasyland.com は、`wrangler.jsonc` で宣言した次のバインディングでこの表に従っています。
 
-| バインディング | プロダクト             | 保持するもの                                                                                 | コード内の場所                                                                |
-| -------------- | ---------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ASSETS`       | Workers の静的アセット | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像         | `src/server.ts`                                                               |
-| `DB`           | D1                     | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター | `src/integrations/drizzle-orm/` と `src/modules/`                             |
-| `CACHE`        | KV                     | ほかのサービスの API から取得した応答 1 件のキャッシュ                                       | `src/lib/github.ts`                                                           |
-| `MEDIA`        | R2                     | コースの動画とカバー画像、レッスンの資料                                                     | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/` |
-| `BUNDLES`      | R2                     | CLI の各リリースのテンプレートバンドル                                                       | `src/modules/license/`                                                        |
+| バインディング | プロダクト               | 保持するもの                                                                                                    | コード内の場所                                                                 |
+| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `ASSETS`       | Workers の静的アセット   | ビルドで生成されたプリレンダリング済みのページ、スクリプト、スタイル、フォント、画像                            | `src/server.ts`                                                                |
+| `DB`           | D1                       | ユーザー、セッション、ライセンス、Polar の注文のコピー、コース、動画、レート制限のカウンター                    | `src/integrations/drizzle-orm/` と `src/modules/`                              |
+| `CACHE`        | KV                       | 取得し直せる 3 件のエントリー：Polar の価格と地域別の割引、GitHub App のインストールトークン、GitHub のスター数 | `src/lib/polar-prices.ts`、`src/integrations/github-app/`、`src/lib/github.ts` |
+| `MEDIA`        | R2                       | コースの動画とカバー画像、レッスンの資料                                                                        | `src/modules/video/`、`src/modules/course/`、`src/modules/lesson-attachment/`  |
+| `BUNDLES`      | R2                       | CLI の各リリースのテンプレートバンドル                                                                          | `src/modules/license/`                                                         |
+| `ANALYTICS`    | Workers Analytics Engine | Cookie を使わずに数える、ページビューと開始された決済                                                           | `src/lib/page-view-counter.ts` と `src/lib/checkout-counter.ts`                |
 
-Durable Object はまだありません。レート制限のセクションで示すとおり、このサイトが持つカウンターはすべて D1 にあります。
+Durable Object はまだありません。レート制限のセクションで示すとおり、レート制限のカウンターは D1 にあり、ページビューは Analytics Engine に送られます。
 
 ## バインディング、環境、シークレット
 
@@ -178,10 +179,11 @@ saasyland.com では、アセットストアにあるファイルにはすべて
 2. 正規でないロケールパスはリダイレクトされます。
 3. `GET` と `HEAD` のリクエストは、すべてのプリレンダリング済みページを保持する `ASSETS` から探され、見つからなかったものだけが TanStack Start に届きます。
 4. プリレンダリングされたものもレンダリングされたものも含め、すべての HTML レスポンスは Content Security Policy のためのそのレスポンス専用の nonce を受け取り、`private, no-cache` として送られます。すべてのレスポンスにセキュリティヘッダーが付きます。
-5. 訪問者の国が対象である場合、ライセンス機能のドキュメントハンドラーが、地域別の価格に合わせてページを書き換えます。
+5. ライセンス機能のドキュメントハンドラー `rewriteTierPrices` が、KV のスナップショットから Polar が現在請求している価格をページに書き込み、訪問者の国が対象である場合は地域別の価格を書き込みます。
 6. リクエストにセッション Cookie がある場合、認証機能のドキュメントハンドラー `markSession` がページに `data-session` を付けるので、ヘッダーは最初の描画からアカウントへのリンクを表示します。
+7. 最後のドキュメント処理のステップが `waitUntil` を通じて Analytics Engine でページビューを数えるので、レスポンスはそれを待ちません。
 
-理由は手順 4 から 6 です。静的なページは新しい nonce を持てず、訪問者の国も、訪問者がログインしているかどうかも知ることができません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `public/_headers` から同じセキュリティヘッダーが付き、このファイルとコード内の定数が異なると `src/__test__/server.test.ts` が失敗します。その代償はページビューと画像ごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
+理由は手順 4 から 7 です。静的なページは新しい nonce を持てず、今日の価格も訪問者の国も、訪問者がログインしているかどうかも知ることができず、ブラウザーでスクリプトを動かさずに訪問を数えることもできません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `public/_headers` から同じセキュリティヘッダーが付き、このファイルとコード内の定数が異なると `src/__test__/server.test.ts` が失敗します。その代償はページビューと画像ごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
 
 ## コールドパスを短く保つ
 
@@ -448,7 +450,7 @@ KV はどこでも読み取りが速い一方、全体の値が揃うまでに�
 
 ### 実例：捨ててもよいエントリー 1 つ
 
-saasyland.com の `CACHE` 名前空間が保持するエントリーはちょうど 1 つ、サイトに表示する GitHub のスター数で、<RepositoryFact name="starCountRefreshHours" unit="hour" />が過ぎると更新されます。
+saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで、どれも捨てて取得し直せます。Polar から読み取った価格と地域別の割引、GitHub App のインストールトークン、そしてサイトに表示する GitHub のスター数です。この例で扱うのはスター数で、<RepositoryFact name="starCountRefreshHours" unit="hour" />が過ぎると更新されます。
 
 このエントリーは値を取得時刻とともに保存し、読み取る側はそれを Zod で検証し、存在しないエントリーや不正なエントリーは取得し直します。古くなったスター数はそのまま返して、バックグラウンドで更新します。
 

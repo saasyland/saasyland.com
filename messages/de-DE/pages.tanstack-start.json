@@ -104,7 +104,7 @@
       },
       "data": {
         "label": "Datenbank",
-        "saasyland": "SQLite auf Cloudflare D1 oder in einer Datei, mit Drizzle oder Prisma",
+        "saasyland": "SQLite auf Cloudflare D1 oder in einer Datei, mit Drizzle oder Prisma; Prisma noch nicht auf deinem eigenen Server",
         "supastarter": "PostgreSQL mit Drizzle",
         "makerkit": "PostgreSQL mit Drizzle, Prisma oder Supabase",
         "tanstarter": "SQLite auf Cloudflare D1 mit Drizzle"
@@ -181,7 +181,7 @@
       },
       "purchase": {
         "question": "Was passiert nach dem Kauf?",
-        "answer": "Dein Lizenzschlüssel erscheint auf deiner Lizenzseite. Führe den Befehl oben aus: Er aktiviert den Schlüssel und schreibt das Projekt. Du zahlst einmal, Core-Updates sind lebenslang enthalten, und solange du noch kein Projekt generiert hast, bekommst du innerhalb von {days, number} Tagen eine volle Erstattung."
+        "answer": "Dein Lizenzschlüssel erscheint auf deiner Lizenzseite. Führe den Befehl oben aus: Er aktiviert den Schlüssel und schreibt das Projekt. Du zahlst einmal, Core-Updates sind lebenslang enthalten, und solange du noch kein Projekt generiert und keine kostenpflichtige Lektion geöffnet hast, bekommst du innerhalb von {days, number} Tagen eine volle Erstattung."
       }
     }
   },

@@ -4,7 +4,7 @@
     "description": "saasyland.com ist ein laufendes SaaS mit offenem MIT-Quellcode: Anmeldung, Polar-Abrechnung, Adminbereich, Doku, Blog, {languages, number} Sprachen und {coverageThreshold, number} % Testabdeckung."
   },
   "breadcrumb": "Open Source",
-  "title": "Die ganze Website ist Open Source.",
+  "title": "Der Code dieser Website ist Open Source.",
   "lead": "saasyland.com ist ein laufendes SaaS, und sein Quellcode ist auf GitHub unter der MIT-Lizenz öffentlich: Anmeldung, Abrechnung, Adminbereich, Dokumentation, Blog, {languages, number} Sprachen und die Tests, die die Codeabdeckung bei {coverageThreshold, number} % halten. Klone es, starte es, bau darauf auf.",
   "ctaPrimary": "Repository öffnen",
   "ctaSecondary": "Was die CLI ergänzt",

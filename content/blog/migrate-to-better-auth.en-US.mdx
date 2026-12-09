@@ -6,7 +6,7 @@ metaDescription: "Move a SaaS from Clerk or Auth.js to Better Auth: export users
 excerpt: "Moving to Better Auth is mostly a data migration with a deadline: the users, password hashes, social accounts and second factors have to arrive intact, and everyone signs in once more. This guide covers both starting points, Clerk and Auth.js, with the field mappings, the bcrypt detail that decides whether passwords survive, organizations, the cutover plan and a checklist to verify it."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "A block of grey squares on the left is joined by a cyan line to a block of white squares on the right; every row crosses except one row of outlined, crossed-out squares that stays behind."
 tags:
@@ -439,7 +439,7 @@ In exchange, you get the user table in your own database, no per-user fee at any
 
 <Callout title="Start with Better Auth already wired">
 
-saasyland.com’s whole Better Auth setup is [public under the MIT licence](/open-source): email and password, GitHub and Google, two-factor with backup codes, roles, bans and the translated screens. The SaaSy Land CLI writes a new TanStack Start project with that setup, or with no sign-in if you prefer, on Cloudflare Workers or on your own server, with Drizzle or Prisma and with Polar, Stripe or no billing, as plain code in your repository with no framework of ours underneath. Pick your options in the [configurator](/#cli), then [see what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is not yet.
+saasyland.com’s whole Better Auth setup is [public under the MIT licence](/open-source): email and password, GitHub and Google, two-factor with backup codes, roles, bans and the translated screens. The SaaSy Land CLI writes a new TanStack Start project with that setup, or with no sign-in if you prefer, on Cloudflare Workers or on your own server, with Drizzle or Prisma (Prisma not yet on your own server) and with Polar, Stripe or no billing, as plain code in your repository with no framework of ours underneath. Pick your options in the [configurator](/#cli), then [see what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is not yet.
 
 </Callout>
 

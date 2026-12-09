@@ -17,6 +17,7 @@ import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
 import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
+import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
@@ -64,7 +65,12 @@ const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknow
   Object.assign(DocsRoute.options, { getParentRoute: () => SiteRoute, id: "/docs", loader: layout, path: "/docs" })
   Object.assign(DocsIndexRoute.options, { getParentRoute: () => DocsRoute, id: "/", path: "/" })
   Object.assign(DocsPageRoute.options, { getParentRoute: () => DocsRoute, id: "/$", path: "/$" })
-  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute])
+  Object.assign(ChangelogDayRoute.options, {
+    getParentRoute: () => DocsRoute,
+    id: "/project/changelog/$day",
+    path: "/project/changelog/$day",
+  })
+  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute])
   return createRouter({
     context: { queryClient },
     defaultPendingMs: 0,
@@ -198,5 +204,16 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
   expect(heading.closest("main")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.queryByText("Documentation content")).not.toBeInTheDocument()
   expect(router.state.matches.at(-1)?.status).toBe("notFound")
+  router.options.context.queryClient.clear()
+})
+
+it("sends the page each day of the changelog had to that day on the changelog", async () => {
+  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, layout: () => LAYOUT_DATA })
+  renderDocs(router)
+  await act(() => router.load())
+
+  expect(router.state.location.pathname).toBe(ROUTES.DOCS.PROJECT.CHANGELOG)
+  expect(router.state.location.hash).toBe("2026-11-15")
+  expect(loadDocsPage).toHaveBeenCalledWith("project/changelog")
   router.options.context.queryClient.clear()
 })

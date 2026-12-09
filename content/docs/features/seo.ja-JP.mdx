@@ -146,7 +146,7 @@ Googlebot はクロールしたページをレンダリングし、ページが�
 
 ## 移動したページと存在しないページ
 
-サイトがもう配信していないアドレスも、引き続き機能します。`src/data/moved-pages.ts` の `MOVED_PAGES` が、Git 履歴から見つけた古いパスごとに、それを置き換えたページを指定しています。対象は、`/signup`、`/pricing`、`/tos` など最初の Next.js サイトのページと記事、`/premium` などその後継の Next.js サイトのページ、そして移動したドキュメントページや、ほかのページに統合されたドキュメントページです。`src/server.ts` は、これらへのリクエストに、末尾のスラッシュの有無にかかわらず、ロケールのミドルウェアよりも前、何かを描画するよりも前に、リクエストの言語の後継ページへの `301` で、クエリ文字列を保ったまま応答します。そのため `/pricing?ref=…` は `/?ref=…#pricing` に移動し、古いサイトの言語プレフィックスが付いたアドレスである `/pl/premium` は 1 回で `/pl-PL#pricing` に移動します。`src/lib/moved-pages.ts` の `findMovedPage` は、[変更履歴](/docs/project/changelog)の各日にかつてあったページ `/docs/project/changelog/<date>` も、変更履歴のその日のセクション `/docs/project/changelog#<date>` へ移動させます。古いパスが再びページになったり、後継ページが `ROUTES` のパスでも、すべての言語のドキュメントページやブログ記事でもなかったりすると `moved-pages.test.ts` が失敗するため、サイトが変わってもこのリストは正しいままです。
+サイトがもう配信していないアドレスも、引き続き機能します。`src/data/moved-pages.ts` の `MOVED_PAGES` が、Git 履歴から見つけた古いパスごとに、それを置き換えたページを指定しています。対象は、`/signup`、`/pricing`、`/tos` など最初の Next.js サイトのページと記事、`/premium` などその後継の Next.js サイトのページ、そして移動したドキュメントページや、ほかのページに統合されたドキュメントページです。`src/server.ts` は、これらへのリクエストに、末尾のスラッシュの有無にかかわらず、ロケールのミドルウェアよりも前、何かを描画するよりも前に、リクエストの言語の後継ページへの `301` で、クエリ文字列を保ったまま応答します。そのため `/pricing?ref=…` は `/?ref=…#pricing` に移動し、古いサイトの言語プレフィックスが付いたアドレスである `/pl/premium` は 1 回で `/pl-PL#pricing` に移動します。[変更履歴](/docs/project/changelog)の各日にかつてあったページ `/docs/project/changelog/<date>` も、同じように変更履歴のその日のセクション `/docs/project/changelog#<date>` に移動します。そのルートである `_site.docs.project.changelog.$day.tsx` が `301` でそこへリダイレクトします。古いパスが再びページになったり、後継ページが `ROUTES` のパスでも、すべての言語のドキュメントページやブログ記事でもなかったりすると `moved-pages.test.ts` が失敗するため、サイトが変わってもこのリストは正しいままです。
 
 <RepositoryTable columns={["古いアドレス", "現在"]} name="movedPages" />
 

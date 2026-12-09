@@ -6,6 +6,7 @@ import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "js
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
+import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
@@ -123,6 +124,9 @@ test("the changelog lists every day under its date, newest first, in the page an
 test("a link to a day of the changelog, or to the page each day had, opens the changelog at that day", async ({ appPage, page }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const date = days.at(-1)?.date ?? ""
+  const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
+  expect(dayPage.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+  expect(dayPage.headers()["location"]).toBe(`${CHANGELOG_PATH}#${date}`)
   for (const link of [`${CHANGELOG_PATH}#${date}`, `${CHANGELOG_PATH}/${date}`]) {
     await page.goto(link)
     await appPage.waitForAppReady()

@@ -7,7 +7,7 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 const SHORT_COMMIT_LENGTH = 7
 
 const ENTRY_LINKS_CLASS_NAME =
-  "[&_li>a[aria-label]]:text-body-sm [&_li>a[aria-label]]:font-normal [&_li>a[aria-label]]:whitespace-nowrap [&_li>a[aria-label]]:text-muted-foreground [&_li>a[aria-label]]:tabular-nums [&_li>a[aria-label]]:underline [&_li>a[aria-label]]:decoration-muted-foreground/40 [&_li>a[aria-label]]:decoration-from-font [&_li>a[aria-label]]:underline-offset-4 [&_li>a[aria-label]]:opacity-100 [&_li>a[aria-label]]:transition-colors [&_li>a[aria-label]]:duration-200 [&_li>a[aria-label]]:ease-exp [&_li>a[aria-label]]:hover:text-foreground [&_li>a[aria-label]]:hover:decoration-current [&_li>a[aria-label]]:motion-reduce:transition-none"
+  "[&_li>a[aria-label]]:text-body-sm [&_li>a[aria-label]]:font-normal [&_li>a[aria-label]]:whitespace-nowrap [&_li>a[aria-label]]:text-muted-foreground [&_li>a[aria-label]]:tabular-nums [&_li>a[aria-label]]:underline [&_li>a[aria-label]]:decoration-muted-foreground/40 [&_li>a[aria-label]]:decoration-auto [&_li>a[aria-label]]:underline-offset-4 [&_li>a[aria-label]]:opacity-100 [&_li>a[aria-label]]:transition-colors [&_li>a[aria-label]]:duration-200 [&_li>a[aria-label]]:ease-exp [&_li>a[aria-label]]:hover:text-foreground [&_li>a[aria-label]]:hover:decoration-current [&_li>a[aria-label]]:motion-reduce:transition-none"
 
 export const ChangelogDays = ({ children }: { readonly children: ReactNode }): JSX.Element => (
   <div className={ENTRY_LINKS_CLASS_NAME}>{children}</div>

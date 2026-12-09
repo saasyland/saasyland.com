@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter, notFound } from "@tanstack/react-router"
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
+import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
@@ -12,6 +13,7 @@ import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-na
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
 import { loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
@@ -20,7 +22,7 @@ import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
 import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
 import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
-import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
@@ -222,8 +224,8 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
 })
 
 it.each([
-  { day: "2026-11-30", page: CHANGELOG_FIRST_PAGE },
-  { day: "2026-11-10", page: changelogPageOf(CHANGELOG_DAYS_PER_PAGE * 2) },
+  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0) ?? "", page: CHANGELOG_FIRST_PAGE },
+  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1) ?? "", page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
 ])("sends the page $day had to that day on the changelog page that holds it now", async ({ day, page }) => {
   vi.mocked(loadChangelogPage).mockResolvedValue({
     breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],

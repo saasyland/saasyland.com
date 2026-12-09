@@ -3,9 +3,10 @@ import type { Locator, Page, Route } from "@playwright/test"
 import pricing from "../../messages/en-US/components.custom.pricing.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
+import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { ROUTES } from "../../src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "../data/courses"
-import { PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "../data/viewports"
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "../data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "../fixtures/badge-layout"
 import { expect, test } from "../fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
@@ -323,6 +324,28 @@ test.describe("landing page", () => {
       )
     expect(escaping).toStrictEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  })
+
+  test("on a 360 px phone, every pricing option fits its column in every locale, so the page never scrolls sideways", async ({ landingPage, page }) => {
+    await page.setViewportSize(SMALL_PHONE_VIEWPORT)
+    for (const locale of I18N.SUPPORTED_LOCALES) {
+      await landingPage.goto(locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`)
+      const section = page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)
+      await section.scrollIntoViewIfNeeded()
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+
+      const wider = await section
+        .locator("li")
+        .evaluateAll((cards) =>
+          cards
+            .filter((card) => card.getBoundingClientRect().right > (card.parentElement?.getBoundingClientRect().right ?? 0))
+            .map((card) => card.textContent),
+        )
+      expect(wider, locale).toStrictEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), locale).toBeLessThanOrEqual(0)
+    }
   })
 
   test("the tier cards share the Recommended band's row in three columns, and on a phone only the recommended card opens with it", async ({

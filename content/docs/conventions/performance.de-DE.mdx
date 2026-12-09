@@ -632,6 +632,40 @@ Eine vorgerenderte Seite wird gezeichnet, bevor ein Skript läuft, also muss ein
 
 Die Docs halten die Spalte ihres Inhaltsverzeichnisses auf dieselbe Weise frei. Das Inhaltsverzeichnis folgt im HTML auf den Artikel, daher reserviert ein leeres Element vor dem Artikel, `#nd-toc-column`, seine Spalte, und der Artikel hat in jedem Bild, das der Browser zeichnet, seine endgültige Breite und Position, auch bevor das Inhaltsverzeichnis angekommen ist (siehe [Dokumentationsseite](/docs/features/docs-site)).
 
+## Verborgene Docs-Navigation tut auf einem Smartphone nichts [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+In PageSpeed Insights erreichte die Installationsseite am 8. Dezember 2026 mobil 99 Punkte, mit einem Speed Index von 3,1 Sekunden bei einem Largest Contentful Paint von 1,4 Sekunden, und diese Seite 99 mit 2,9 und 1,5 Sekunden; jede andere öffentliche Seite erreichte 100. Lighthouse schätzt den Speed Index eines Smartphones aus den Bildern, die es beim Laden der Seite aufgezeichnet hat, und aus den Zeitpunkten, zu denen seine Simulation die Tasks beendet, die das Layout der Seite berechnen, jeweils gewichtet mit der Länge der Task. Die Docs-Seiten zeigten ihr letztes Bild so früh wie andere Seiten, der Unterschied lag also im Layout: In den mobilen Berichten von `/docs`, der Installationsseite und dieser Seite endeten diese Tasks im gewichteten Mittel 3,3 bis 3,5 Sekunden nach dem Start des simulierten Ladens.
+
+Sie kamen von der Docs-Navigation, die ein Smartphone erst zeigt, wenn jemand sie öffnet. Fumadocs wählt zwischen der Seitenleiste breiter Bildschirme und dem Menü von Smartphones mit `(width < 768px)`, das es erst liest, wenn die Seite hydriert ist:
+
+- Ein Smartphone hydrierte die Seitenleiste für breite Bildschirme, die CSS dort ausblendet. Die Seitenleiste scrollte ihren aktuellen Link ins Bild, und ihr Scrollbereich aus Base UI maß sich beim Einhängen in einem Microtask, sodass der Browser das Layout der Seite in den Tasks berechnete, die sie hydrierten.
+- Sobald die Abfrage zutraf, baute Fumadocs das geschlossene Menü mit jedem Link des Seitenbaums, unsichtbar, aber im Layout, und spielte seine Schließanimation ab, sodass der Browser das Layout der Seite 250 ms lang in jedem Frame neu berechnete.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` baut das Menü nur, solange es offen ist oder sich schließt, und lässt eine Seitenleiste nur dann zu ihrem aktuellen Link scrollen, wenn die Abfrage sie zeigt, und `patches/@base-ui%2Freact@1.9.0.patch` überlässt die erste Messung eines Scrollbereichs seinem `ResizeObserver`, der eine Größe nach dem Layout des Browsers meldet und erst, wenn der Scrollbereich eine hat ([Abhängigkeiten](/docs/conventions/dependencies)). Auf einem Smartphone lässt nichts mehr den Browser das Layout einer Docs-Seite berechnen, während sie hydriert; auf einem breiten Bildschirm scrollt die Seitenleiste wie bisher zu ihrem aktuellen Link.
+
+Lighthouse 13 in der mobilen Voreinstellung auf Builds aus `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, fünf abwechselnde Läufe pro Seite und Build, Mediane. Die Spalte zum Layout ist das oben beschriebene gewichtete Mittel, berechnet aus dem Speed Index jedes Berichts und dem Speed Index seiner aufgezeichneten Bilder:
+
+| Seite                                           | Mobiler Score | Mobiler Speed Index | Layout, mobil    | Mobile Total Blocking Time |
+| ----------------------------------------------- | ------------- | ------------------- | ---------------- | -------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100     | 1.789 → 1.287 ms    | 2.405 → 1.275 ms | 31 → 11 ms                 |
+| `/docs/conventions/performance`                 | 100 → 100     | 1.918 → 1.743 ms    | 2.394 → 1.937 ms | 10 → 8 ms                  |
+| `/docs`                                         | 100 → 100     | 1.878 → 1.253 ms    | 2.788 → 1.269 ms | 14 → 14 ms                 |
+| `/`                                             | 100 → 100     | 1.580 → 1.502 ms    | 1.390 → 1.402 ms | 2 → 6 ms                   |
+| `/features`                                     | 100 → 100     | 1.263 → 1.264 ms    | 1.462 → 1.383 ms | 1 → 2 ms                   |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100     | 1.289 → 1.497 ms    | 1.232 → 1.240 ms | 20 → 48 ms                 |
+
+`/`, `/features` und der Blogartikel rendern keine Docs-Navigation und keinen Scrollbereich aus Base UI: Ihre Spalte zum Layout bleibt, wo sie war, und ihr Speed Index schwankt mit den Bildern, die der jeweilige Lauf aufgezeichnet hat.
+
+Auf einem breiten Bildschirm überlässt die Änderung nur die erste Messung der Seitenleiste dem Observer. Die Desktop-Läufe von Lighthouse, gemacht, während andere Builds diesen Rechner bei einer Load Average von 12 bis 25 hielten, schwankten von Lauf zu Lauf um 10 bis 25 Punkte, auf `/`, `/features` und dem Blogartikel genauso wie auf den Docs-Seiten. Die Desktop-Werte sind deshalb die langen Tasks, die Chromium selbst während eines vollständigen Ladens bei 1440 × 900 Pixeln und siebenfacher CPU-Verlangsamung aufgezeichnet hat, acht Ladevorgänge pro Seite und Build, Mediane:
+
+| Seite                                | Durch lange Tasks blockierter Hauptthread | Längste Task |
+| ------------------------------------ | ----------------------------------------- | ------------ |
+| `/docs/getting-started/installation` | 256 → 220 ms                              | 191 → 183 ms |
+| `/docs/conventions/performance`      | 328 → 318 ms                              | 188 → 192 ms |
+| `/docs`                              | 231 → 223 ms                              | 190 → 186 ms |
+
+`e2e/specs/content-chrome.spec.ts` prüft auf einem Smartphone, dass es das Docs-Menü erst gibt, wenn sein Button es öffnet, und dass es nach dem Schließen verschwunden ist, und `docs-toolbar.component.test.tsx`, dass ein Smartphone das Menü erst beim Öffnen baut und dass die Docs-Seitenleiste erst gemessen wird, wenn der Browser ihre Größe meldet.
+
 ## Das HTML enthält nur Klassen, die greifen können [#the-html-carries-only-the-classes-that-can-apply]
 
 Jede Klasse an einem gerenderten Element ist Text, den der Browser herunterlädt, parst und mit dem Stylesheet abgleicht, auf jeder Seite, die das Element rendert. Das `ToggleGroupItem` von shadcn gab jedem Eintrag die Klassen, die die Einträge einer Gruppe ohne Abstand verbinden, dazu die Variante `data-[state=on]` von Radix, die React Aria nie setzt: 883 Bytes pro Eintrag, die nur eine `ToggleGroup` mit `spacing={0}` anwenden kann. Der CLI-Konfigurator rendert 59 Einträge in Gruppen mit Abstand, also trug die Landingpage 52 KB Klassen, die nie griffen. `ToggleGroupItem` fügt die Klassen für verbundene Gruppen jetzt nur hinzu, wenn `spacing` seiner Gruppe 0 ist, `toggle.tsx` enthält die Radix-Variante nicht mehr, und `toggle-group.component.test.tsx` prüft je eine Gruppe beider Arten. Gib einer gemeinsam genutzten Komponente die Klassen einer ihrer Varianten nur dort, wo diese Variante verwendet wird.

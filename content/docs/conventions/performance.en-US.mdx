@@ -632,6 +632,40 @@ A prerendered page paints before any script runs, so a section that fills in aft
 
 The docs keep the column of their table of contents the same way. The table of contents comes after the article in the HTML, so an empty element ahead of the article, `#nd-toc-column`, reserves its column, and the article has its final width and place in every frame the browser draws, before the table of contents has arrived (see [Docs site](/docs/features/docs-site)).
 
+## Hidden docs navigation does no work on a phone
+
+In PageSpeed Insights on 8 December 2026, the installation page scored 99 on mobile with a Speed Index of 3.1 seconds and a Largest Contentful Paint of 1.4 seconds, and this page 99 with 2.9 and 1.5 seconds; every other public page scored 100. Lighthouse estimates a phone's Speed Index from the frames it recorded while the page loaded and from the moments at which its simulation finishes the tasks that lay out the page, each weighted by the length of the task. The docs pages showed their last frame as early as other pages, so the difference was in the layout: in the mobile reports of `/docs`, the installation page and this page, those tasks finished 3.3 to 3.5 seconds into the simulated load, on that weighted average.
+
+They came from the docs navigation, which a phone does not show until someone opens it. Fumadocs chooses between the sidebar of wide screens and the menu of phones with `(width < 768px)`, which it reads only once the page has hydrated:
+
+- A phone hydrated the wide-screen sidebar that CSS hides there. The sidebar scrolled its current link into view, and its Base UI scroll area measured itself in a microtask as it mounted, so the browser laid out the page inside the tasks that hydrated it.
+- Once the query matched, Fumadocs built the closed menu with every link of the page tree, invisible but laid out, and played its closing animation, so the browser laid out the page again in every frame for 250 ms.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it, and `patches/@base-ui%2Freact@1.9.0.patch` leaves a scroll area's first measurement to its `ResizeObserver`, which reports a size after the browser's own layout and only once the scroll area has one ([Dependencies](/docs/conventions/dependencies)). On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
+
+Lighthouse 13 with the mobile preset on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page and build, medians. The layout column is the weighted average described above, worked out from each report's Speed Index and the Speed Index of its recorded frames:
+
+| Page                                            | Mobile score | Mobile Speed Index | Mobile layout    | Mobile Total Blocking Time |
+| ----------------------------------------------- | ------------ | ------------------ | ---------------- | -------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100    | 1,789 → 1,287 ms   | 2,405 → 1,275 ms | 31 → 11 ms                 |
+| `/docs/conventions/performance`                 | 100 → 100    | 1,918 → 1,743 ms   | 2,394 → 1,937 ms | 10 → 8 ms                  |
+| `/docs`                                         | 100 → 100    | 1,878 → 1,253 ms   | 2,788 → 1,269 ms | 14 → 14 ms                 |
+| `/`                                             | 100 → 100    | 1,580 → 1,502 ms   | 1,390 → 1,402 ms | 2 → 6 ms                   |
+| `/features`                                     | 100 → 100    | 1,263 → 1,264 ms   | 1,462 → 1,383 ms | 1 → 2 ms                   |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100    | 1,289 → 1,497 ms   | 1,232 → 1,240 ms | 20 → 48 ms                 |
+
+`/`, `/features` and the blog post render no docs navigation and no Base UI scroll area: their layout column stays where it was, and their Speed Index moves with the frames each run happened to record.
+
+On a wide screen, the change only leaves the sidebar's first measurement to the observer. The desktop Lighthouse runs, made while other builds kept this machine at a load average of 12 to 25, moved by 10 to 25 points from one run to the next on `/`, `/features` and the blog post as much as on the docs pages, so the desktop figures are the long tasks Chromium itself recorded during a full load at 1440 by 900 pixels and seven times CPU slowdown, eight loads per page and build, medians:
+
+| Page                                 | Main thread blocked by long tasks | Longest task |
+| ------------------------------------ | --------------------------------- | ------------ |
+| `/docs/getting-started/installation` | 256 → 220 ms                      | 191 → 183 ms |
+| `/docs/conventions/performance`      | 328 → 318 ms                      | 188 → 192 ms |
+| `/docs`                              | 231 → 223 ms                      | 190 → 186 ms |
+
+`e2e/specs/content-chrome.spec.ts` checks on a phone that the docs menu exists only once its button opens it and is gone once it has closed, and `docs-toolbar.component.test.tsx` that a phone builds the menu only when it opens and that the docs sidebar is measured only once the browser reports its size.
+
 ## The HTML carries only the classes that can apply
 
 Every class on a rendered element is text that the browser downloads, parses and matches against the stylesheet, on every page that renders the element. The shadcn `ToggleGroupItem` gave each item the classes that join the items of a group without spacing, together with Radix's `data-[state=on]` variant, which React Aria never sets: 883 bytes per item that only a `ToggleGroup` with `spacing={0}` can apply. The CLI configurator renders 59 items in groups with spacing, so the landing page carried 52 KB of classes that never applied. `ToggleGroupItem` now adds the joined-group classes only when its group's `spacing` is 0, `toggle.tsx` no longer carries the Radix variant, and `toggle-group.component.test.tsx` checks a group of each kind. Give a shared component the classes of one of its variants only where that variant is used.

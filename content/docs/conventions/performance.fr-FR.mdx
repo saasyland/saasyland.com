@@ -632,6 +632,40 @@ Une page prérendue s’affiche avant qu’aucun script ne s’exécute : une s
 
 La documentation réserve de la même façon la colonne de sa table des matières. La table des matières suit l’article dans le HTML, donc un élément vide placé avant l’article, `#nd-toc-column`, réserve sa colonne, et l’article a sa largeur et sa place définitives dans chaque image que dessine le navigateur, avant même l’arrivée de la table des matières (voir [Site de documentation](/docs/features/docs-site)).
 
+## La navigation masquée de la documentation ne travaille pas sur un téléphone [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+Dans PageSpeed Insights, le 8 décembre 2026, la page d'installation obtenait 99 sur mobile, avec un Speed Index de 3,1 secondes pour un Largest Contentful Paint de 1,4 seconde, et cette page 99 avec 2,9 et 1,5 secondes ; toutes les autres pages publiques obtenaient 100. Lighthouse estime le Speed Index d'un téléphone à partir des images qu'il a enregistrées pendant le chargement de la page et des moments où sa simulation termine les tâches qui calculent la mise en page, chacune pondérée par sa durée. Les pages de la documentation affichaient leur dernière image aussi tôt que les autres pages, la différence tenait donc à la mise en page : dans les rapports mobiles de `/docs`, de la page d'installation et de cette page, ces tâches se terminaient, selon cette moyenne pondérée, 3,3 à 3,5 secondes après le début du chargement simulé.
+
+Elles venaient de la navigation de la documentation, qu'un téléphone n'affiche pas tant qu'on ne l'ouvre pas. Fumadocs choisit entre la barre latérale des grands écrans et le menu des téléphones avec `(width < 768px)`, qu'il ne lit qu'une fois la page hydratée :
+
+- Un téléphone hydratait la barre latérale des grands écrans que le CSS y masque. La barre latérale faisait défiler son lien courant jusqu'à le rendre visible, et sa zone de défilement Base UI se mesurait dans une microtâche à son montage, si bien que le navigateur calculait la mise en page dans les tâches qui l'hydrataient.
+- Dès que la requête correspondait, Fumadocs construisait le menu fermé avec tous les liens de l'arbre des pages, invisible mais mis en page, et jouait son animation de fermeture, si bien que le navigateur recalculait la mise en page à chaque image pendant 250 ms.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` ne construit le menu que tant qu'il est ouvert ou en train de se fermer et ne fait défiler une barre latérale jusqu'à son lien courant que si la requête l'affiche, et `patches/@base-ui%2Freact@1.9.0.patch` laisse la première mesure d'une zone de défilement à son `ResizeObserver`, qui signale une taille après la mise en page du navigateur et seulement une fois que la zone en a une ([Dépendances](/docs/conventions/dependencies)). Sur un téléphone, plus rien n'oblige le navigateur à calculer la mise en page d'une page de la documentation pendant son hydratation ; sur un grand écran, la barre latérale défile jusqu'à son lien courant comme avant.
+
+Lighthouse 13 avec le préréglage mobile sur des builds `bun run build:test` derrière un proxy HTTP/2 avec Brotli, cinq exécutions alternées par page et par build, médianes. La colonne de la mise en page est la moyenne pondérée décrite plus haut, calculée à partir du Speed Index de chaque rapport et du Speed Index de ses images enregistrées :
+
+| Page                                            | Score sur mobile | Speed Index sur mobile | Mise en page sur mobile | Total Blocking Time sur mobile |
+| ----------------------------------------------- | ---------------- | ---------------------- | ----------------------- | ------------------------------ |
+| `/docs/getting-started/installation`            | 100 → 100        | 1 789 → 1 287 ms       | 2 405 → 1 275 ms        | 31 → 11 ms                     |
+| `/docs/conventions/performance`                 | 100 → 100        | 1 918 → 1 743 ms       | 2 394 → 1 937 ms        | 10 → 8 ms                      |
+| `/docs`                                         | 100 → 100        | 1 878 → 1 253 ms       | 2 788 → 1 269 ms        | 14 → 14 ms                     |
+| `/`                                             | 100 → 100        | 1 580 → 1 502 ms       | 1 390 → 1 402 ms        | 2 → 6 ms                       |
+| `/features`                                     | 100 → 100        | 1 263 → 1 264 ms       | 1 462 → 1 383 ms        | 1 → 2 ms                       |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100        | 1 289 → 1 497 ms       | 1 232 → 1 240 ms        | 20 → 48 ms                     |
+
+`/`, `/features` et l'article de blog n'affichent ni la navigation de la documentation ni aucune zone de défilement Base UI : leur colonne de mise en page reste où elle était, et leur Speed Index varie avec les images que chaque exécution a enregistrées.
+
+Sur un grand écran, le changement ne fait que laisser la première mesure de la barre latérale à l'observer. Les exécutions de Lighthouse pour ordinateur, faites pendant que d'autres builds maintenaient cette machine à une charge moyenne de 12 à 25, variaient de 10 à 25 points d'une exécution à l'autre sur `/`, `/features` et l'article de blog autant que sur les pages de la documentation ; les chiffres pour ordinateur sont donc les tâches longues que Chromium a lui-même enregistrées pendant un chargement complet à 1440 × 900 pixels et avec un processeur ralenti sept fois, huit chargements par page et par build, médianes :
+
+| Page                                 | Thread principal bloqué par des tâches longues | Tâche la plus longue |
+| ------------------------------------ | ---------------------------------------------- | -------------------- |
+| `/docs/getting-started/installation` | 256 → 220 ms                                   | 191 → 183 ms         |
+| `/docs/conventions/performance`      | 328 → 318 ms                                   | 188 → 192 ms         |
+| `/docs`                              | 231 → 223 ms                                   | 190 → 186 ms         |
+
+`e2e/specs/content-chrome.spec.ts` vérifie sur un téléphone que le menu de la documentation n'existe qu'une fois que son bouton l'ouvre et qu'il a disparu une fois fermé, et `docs-toolbar.component.test.tsx` qu'un téléphone ne construit le menu qu'à son ouverture et que la barre latérale de la documentation n'est mesurée qu'une fois que le navigateur signale sa taille.
+
 ## Le HTML ne porte que les classes qui peuvent s’appliquer [#the-html-carries-only-the-classes-that-can-apply]
 
 Chaque classe d’un élément rendu est du texte que le navigateur télécharge, analyse et confronte à la feuille de style, sur chaque page qui rend l’élément. Le `ToggleGroupItem` de shadcn donnait à chaque élément les classes qui joignent les éléments d’un groupe sans espacement, avec la variante `data-[state=on]` de Radix, que React Aria ne pose jamais : 883 octets par élément que seul un `ToggleGroup` avec `spacing={0}` peut appliquer. Le configurateur de la CLI rend 59 éléments dans des groupes espacés, si bien que la page d’accueil portait 52 Ko de classes qui ne s’appliquaient jamais. `ToggleGroupItem` n’ajoute plus les classes de groupe joint que lorsque le `spacing` de son groupe vaut 0, `toggle.tsx` ne porte plus la variante de Radix et `toggle-group.component.test.tsx` vérifie un groupe de chaque sorte. Ne donnez à un composant partagé les classes d’une de ses variantes que là où cette variante sert.

@@ -1,0 +1,37 @@
+diff --git a/dist/components/sidebar/base.js b/dist/components/sidebar/base.js
+index 98c3e32c051acba038117b3b6b515cd7c25c2314..fa417ed4b0b71cc643ca05bed4117cc54b20bb09 100644
+--- a/dist/components/sidebar/base.js
++++ b/dist/components/sidebar/base.js
+@@ -36,13 +36,14 @@ var base_exports = /* @__PURE__ */ __exportAll({
+ 	useSidebar: () => useSidebar
+ });
+ const SidebarContext = createContext(null);
++const drawerQuery = "(width < 768px)";
+ const FolderContext = createContext(null);
+ function SidebarProvider({ defaultOpenLevel = 0, prefetch, collapsible = true, children }) {
+ 	const closeOnRedirect = useRef(true);
+ 	const [open, setOpen] = useState(false);
+ 	const [collapsed, setCollapsed] = useState(false);
+ 	const pathname = usePathname();
+-	const mode = useMediaQuery("(width < 768px)") ? "drawer" : "full";
++	const mode = useMediaQuery(drawerQuery) ? "drawer" : "full";
+ 	useOnChange(pathname, () => {
+ 		if (closeOnRedirect.current) setOpen(false);
+ 		closeOnRedirect.current = true;
+@@ -143,7 +144,7 @@ function SidebarDrawerContent({ className, children, ...props }) {
+ 	const [hidden, setHidden] = useState(!open);
+ 	const returnFocusRef = useRef(null);
+ 	if (open && hidden) setHidden(false);
+-	if (mode !== "drawer") return;
++	if (mode !== "drawer" || hidden) return;
+ 	return /* @__PURE__ */ jsx("aside", {
+ 		id: "nd-sidebar-mobile",
+ 		"data-state": open ? "open" : "closed",
+@@ -310,6 +311,7 @@ function SidebarCollapseTrigger(props) {
+ function useAutoScroll(active, ref) {
+ 	const { mode } = useSidebar();
+ 	useEffect(() => {
++		if (mode === "full" && window.matchMedia(drawerQuery).matches) return;
+ 		if (active && ref.current) scrollIntoView(ref.current, {
+ 			boundary: document.getElementById(mode === "drawer" ? "nd-sidebar-mobile" : "nd-sidebar"),
+ 			scrollMode: "if-needed"

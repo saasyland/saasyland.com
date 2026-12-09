@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "TanStack Start: zestaw startowy i szablon SaaS",
-    "description": "Aplikacja SaaS na TanStack Start z jednego polecenia: Better Auth, Polar lub Stripe, panel administracyjny, dokumentacja, {languages, number} języków i próg {coverageThreshold, number}% pokrycia."
+    "title": "Szablon TanStack Start dla aplikacji SaaS i zestaw startowy",
+    "description": "Szablon TanStack Start dla SaaS-a: płatne CLI pisze Better Auth, Polar lub Stripe, panel administracyjny i dokumentację. Kod strony: MIT na GitHubie."
   },
   "breadcrumb": "TanStack Start",
-  "title": "Zestaw startowy SaaS na TanStack Start.",
-  "lead": "Jedno polecenie tworzy aplikację SaaS typu full-stack na TanStack Start z Reactem: logowanie, płatności, e-maile, panel administracyjny, dokumentację i blog w {languages, number} językach, a do tego testy, które pilnują, żeby wszystko działało. Zwykły kod w Twoim repozytorium i tylko te części, które wybierzesz.",
+  "title": "Szablon TanStack Start dla aplikacji SaaS, dopasowany do Twojego stacku.",
+  "lead": "Jedno polecenie tworzy szablon (ang. boilerplate) TanStack Start dla Twojej aplikacji SaaS, tylko z wybranymi częściami: logowaniem, płatnościami, e-mailami, panelem administracyjnym, dokumentacją i blogiem w {languages, number} językach, a do tego testami, które pilnują, żeby wszystko działało. Ta strona działa na tym samym stacku, a jej kod źródłowy jest publiczny na GitHubie na licencji MIT, więc możesz przeczytać kod, zanim kupisz CLI.",
   "ctaPrimary": "Zobacz cennik",
   "ctaSecondary": "Przeczytaj dokumentację CLI",
   "command": {

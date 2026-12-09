@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "TanStack Start: стартовий набір і шаблон SaaS",
-    "description": "Одна команда генерує SaaS на TanStack Start із Better Auth, Polar або Stripe, адмінпанеллю, документацією, {languages, number} мовами й покриттям {coverageThreshold, number}%."
+    "title": "Шаблон TanStack Start для SaaS і стартовий набір",
+    "description": "Шаблон TanStack Start для SaaS: платний CLI генерує Better Auth, Polar або Stripe, адмінпанель і документацію. Код цього сайту відкритий на GitHub за MIT."
   },
   "breadcrumb": "TanStack Start",
-  "title": "Стартовий набір SaaS на TanStack Start.",
-  "lead": "Одна команда генерує full-stack SaaS на TanStack Start і React: вхід, платежі, пошту, адмінпанель, документацію й блог {languages, number} мовами, а ще тести, які стежать, щоб усе працювало. Звичайний код у вашому репозиторії й лише ті частини, які ви обрали.",
+  "title": "Шаблон TanStack Start для SaaS, згенерований під ваш стек.",
+  "lead": "Одна команда генерує шаблон (boilerplate) TanStack Start для вашого SaaS лише з тими частинами, які ви обрали: вхід, платежі, пошту, адмінпанель, документацію й блог {languages, number} мовами, а ще тести, які стежать, щоб усе працювало. Цей сайт працює на тому самому стеку, а його вихідний код відкритий на GitHub за ліцензією MIT, тож ви можете прочитати код, перш ніж купувати CLI.",
   "ctaPrimary": "Переглянути ціни",
   "ctaSecondary": "Читати документацію CLI",
   "command": {

@@ -127,11 +127,13 @@ export const QualitySection = (): JSX.Element => {
               sizes={TERMINAL_IMAGE_SIZES}
             />
 
-            <pre className="sr-only p-5 font-mono text-spec leading-[1.9] break-words whitespace-pre-wrap motion-reduce:not-sr-only max-sm:not-sr-only md:p-7">
-              {TERMINAL_LINES.map((line) => (
-                <TerminalRow key={line.text || line.kind} line={line} />
-              ))}
-            </pre>
+            <div className="sr-only motion-reduce:not-sr-only max-sm:not-sr-only">
+              <pre className="p-5 font-mono text-spec leading-[1.9] break-words whitespace-pre-wrap md:p-7">
+                {TERMINAL_LINES.map((line) => (
+                  <TerminalRow key={line.text || line.kind} line={line} />
+                ))}
+              </pre>
+            </div>
           </div>
         </Reveal>
       </div>

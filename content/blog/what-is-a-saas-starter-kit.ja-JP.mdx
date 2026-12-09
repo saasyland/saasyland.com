@@ -6,7 +6,7 @@ metaDescription: "SaaS ボイラープレート（スターターキット）と
 excerpt: "SaaS ボイラープレートとは、どのサブスクリプション型プロダクトにも必要な部分、つまりログイン、課金、メール、管理画面と、それらを支えるテストを一度だけ書いたもので、自分だけの部分から作り始められるようにしてくれます。その中身、2026年の費用、見かける種類、そして使わないほうがよい場合を説明します。"
 author: piotr-borowiecki
 date: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/what-is-a-saas-starter-kit.webp
 imageAlt: "灰色の正方形の段が 2 つと、白い正方形 4 つの段が土台として積み重なり、その上に枠で囲まれたシアンの正方形が 1 つ載っています。"
 tags:
@@ -112,7 +112,7 @@ _最終確認日：2026年12月5日。私は SaaS ボイラープレートの Sa
 
 ## SaaSy Land の位置づけ
 
-SaaSy Land はジェネレーターです。その CLI は、[コンフィギュレーター](/#cli)で選んだオプションから TanStack Start プロジェクトを書き出します。Cloudflare Workers か自分のサーバー、Drizzle か Prisma、Better Auth かログインなし、Polar、Stripe、または課金なし、Resend か Plunk を選べ、管理画面、そのテスト、CI ワークフローも含めて、自分のものになるプレーンなコードとして出力されます。現在はシングルテナントで組織はなく、ほかのフレームワークはまだ生成しません。いま動くものは [CLI のドキュメント](/docs/cli)に一覧があります。Core は <TierPrice tier="core" /> の一回払いです。
+SaaSy Land はジェネレーターです。その CLI は、[コンフィギュレーター](/#cli)で選んだオプションから TanStack Start プロジェクトを書き出します。Cloudflare Workers か自分のサーバー、Drizzle か Prisma（Prisma は自分のサーバーではまだ使えません）、Better Auth かログインなし、Polar、Stripe、または課金なし、Resend か Plunk を選べ、管理画面、そのテスト、CI ワークフローも含めて、自分のものになるプレーンなコードとして出力されます。現在はシングルテナントで組織はなく、ほかのフレームワークはまだ生成しません。いま動くものは [CLI のドキュメント](/docs/cli)に一覧があります。Core は <TierPrice tier="core" /> の一回払いです。
 
 今月、組織や別のフレームワークが必要なら、[比較記事](/blog/best-saas-boilerplates-and-starter-kits)にあるキットのうち、それを提供しているもののほうが良い出発点になります。
 

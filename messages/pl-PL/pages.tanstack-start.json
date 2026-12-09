@@ -104,7 +104,7 @@
       },
       "data": {
         "label": "Baza danych",
-        "saasyland": "SQLite na Cloudflare D1 lub w pliku, z Drizzle lub Prismą",
+        "saasyland": "SQLite na Cloudflare D1 lub w pliku, z Drizzle lub Prismą; Prisma jeszcze nie na własnym serwerze",
         "supastarter": "PostgreSQL z Drizzle",
         "makerkit": "PostgreSQL z Drizzle, Prismą lub Supabase",
         "tanstarter": "SQLite w Cloudflare D1 z Drizzle"
@@ -181,7 +181,7 @@
       },
       "purchase": {
         "question": "Co dzieje się po zakupie?",
-        "answer": "Klucz licencyjny pojawia się na stronie licencji. Uruchom polecenie powyżej: aktywuje klucz i tworzy projekt. Płacisz raz, dożywotnie aktualizacje rdzenia są w cenie, a w ciągu {days, number} dni dostaniesz pełny zwrot pieniędzy, o ile nie wygenerujesz jeszcze projektu."
+        "answer": "Klucz licencyjny pojawia się na stronie licencji. Uruchom polecenie powyżej: aktywuje klucz i tworzy projekt. Płacisz raz, dożywotnie aktualizacje rdzenia są w cenie, a w ciągu {days, number} dni dostaniesz pełny zwrot pieniędzy, o ile nie wygenerujesz jeszcze projektu ani nie otworzysz płatnej lekcji."
       }
     }
   },

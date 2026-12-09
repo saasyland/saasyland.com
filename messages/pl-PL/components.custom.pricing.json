@@ -51,7 +51,7 @@
       "features": {
         "complete": "Wszystko z pakietu Komplet",
         "call": "W cenie jedna konsultacja architektury trwająca {callMinutes, number} minut",
-        "clientProjects": "Bez limitu projektów dla klientów, także pod ich marką (white label)",
+        "clientProjects": "Bez limitu projektów dla klientów, gotowych pod white label",
         "seats": "Stanowiska dla zespołu w kursie, na {reactprojects} i na {angularprojects}",
         "discord": "Prywatny kanał na Discordzie, bezpośredni kontakt z autorem",
         "figma": "Pliki Figmy do kreatora stron"

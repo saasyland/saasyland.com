@@ -51,7 +51,7 @@
       "features": {
         "complete": "Tudo do Complete",
         "call": "Uma chamada de arquitetura de {callMinutes, number} minutos incluída",
-        "clientProjects": "Projetos de clientes ilimitados, prontos para uso com sua marca",
+        "clientProjects": "Projetos de clientes ilimitados, prontos para white-label",
         "seats": "Assentos de equipe no curso, no {reactprojects} e no {angularprojects}",
         "discord": "Canal privado no Discord, acesso direto ao autor",
         "figma": "Arquivos Figma do editor de páginas"

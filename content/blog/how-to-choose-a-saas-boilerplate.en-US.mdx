@@ -6,7 +6,7 @@ metaDescription: "Fourteen checks before you buy a SaaS boilerplate: stack fit, 
 excerpt: "A SaaS boilerplate is a decision you live with for years, and most comparisons stop at the feature list. This checklist covers what to verify yourself before you pay: whether you can read the code, whether it fits your stack, what ships today, whether its tests run, how it handles sign-in and billing webhooks, how updates reach you, what the licence counts, and what leaving would cost, with a scorecard to copy."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Six rows, each a box followed by a line of grey squares; four boxes are white, the last one is cyan and framed, and one row is a box and a line of crossed-out outlines."
 tags:
@@ -124,7 +124,7 @@ Everything else on this list is easier when you can read the code, and impossibl
 
 **How to check.** Look for the source, a demo repository or a file listing on the vendor’s site. If the only evidence is a feature grid and screenshots, ask for a file listing; how the vendor answers tells you something too. A refund policy is a partial substitute: read whether opening the code counts as using it, because for digital products it often does.
 
-**What we do.** saasyland.com’s whole source is public under the MIT licence: the website, the customer panel, the admin console, the tests and the checks. It is the reference for what the CLI generates, so you can read the patterns before you buy, and buyers who have not used the CLI can have a refund within <RepositoryFact name="refundWithdrawalDays" unit="day" />, as the [refund terms](/refunds) say.
+**What we do.** saasyland.com’s source code is public under the MIT licence: the website, the customer panel, the admin console, the tests and the checks. It is the reference for what the CLI generates, so you can read the patterns before you buy, and buyers who have not used the CLI can have a refund within <RepositoryFact name="refundWithdrawalDays" unit="day" />, as the [refund terms](/refunds) say.
 
 ## 2. It fits your stack, not the other way round
 
@@ -136,7 +136,7 @@ There is one more layer to look for: **what sits underneath your code**. Some st
 
 **How to check.** Read `package.json` and the deploy configuration. Every dependency you do not recognise is something you will maintain. Look for the host’s own configuration file (`wrangler.jsonc`, `vercel.json`, a `Dockerfile`) to see where it really expects to run.
 
-**What we do.** The SaaSy Land CLI writes plain code in the stack you choose, with no framework of ours underneath. Today that means TanStack Start on React, either on Cloudflare Workers with D1 or on your own server as a Docker image with SQLite behind Caddy; Drizzle or Prisma; one app, or a split workspace with a Hono API; Better Auth or no sign-in; Polar, Stripe or no billing; Resend or Plunk for email; and a realtime extra. Other frameworks, Vercel and Postgres are on the [roadmap](/docs/project/roadmap), and the [configurator](/#cli) lets you pick only what generates today. If your stack is Next.js on Vercel, we are not your kit yet, and a page that pretended otherwise would fail check 3. Our [TanStack Start starter kit comparison](/blog/best-tanstack-start-saas-starter-kits) lists the alternatives in that framework, and our [comparison of fourteen SaaS boilerplates across stacks](/blog/best-saas-boilerplates-and-starter-kits) covers Next.js, SvelteKit, Laravel, Django and Rails.
+**What we do.** The SaaSy Land CLI writes plain code in the stack you choose, with no framework of ours underneath. Today that means TanStack Start on React, either on Cloudflare Workers with D1 or on your own server as a Docker image with SQLite behind Caddy; Drizzle or Prisma, with Prisma not yet on your own server; one app, or a split workspace with a Hono API; Better Auth or no sign-in; Polar, Stripe or no billing; Resend or Plunk for email; and a realtime extra. Other frameworks, Vercel and Postgres are on the [roadmap](/docs/project/roadmap), and the [configurator](/#cli) lets you pick only what generates today. If your stack is Next.js on Vercel, we are not your kit yet, and a page that pretended otherwise would fail check 3. Our [TanStack Start starter kit comparison](/blog/best-tanstack-start-saas-starter-kits) lists the alternatives in that framework, and our [comparison of fourteen SaaS boilerplates across stacks](/blog/best-saas-boilerplates-and-starter-kits) covers Next.js, SvelteKit, Laravel, Django and Rails.
 
 ## 3. What ships is separate from what is promised
 
@@ -162,7 +162,7 @@ Two questions decide most of an auth setup’s long-term cost. **Where do the us
 
 **How to check.** Find a protected action, such as deleting a user in the admin, and follow it to the server. The check should be in the server function or API handler, before any data is read or written. Then look for the flows that are tedious to build and easy to forget: email verification, password reset, revoking sessions after a password change, two-factor with backup codes, and account deletion.
 
-**What we do.** Every server function in the reference app runs a middleware that reads the session and checks the permission before its handler starts, and the [roles and permissions guide](/docs/guides/roles-and-permissions) shows how permissions are declared. Sign-in includes email verification, password reset, GitHub and Google, and two-factor with backup codes.
+**What we do.** Every server function in the reference app runs a middleware before its handler starts: a public read gets only the request’s headers, and every other function reads the session and, where it needs one, checks the permission. The [roles and permissions guide](/docs/guides/roles-and-permissions) shows how permissions are declared. Sign-in includes email verification, password reset, GitHub and Google, and two-factor with backup codes.
 
 ## 6. Billing: the paths a demo never shows
 

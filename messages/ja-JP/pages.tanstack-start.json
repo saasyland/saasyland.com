@@ -104,7 +104,7 @@
       },
       "data": {
         "label": "データベース",
-        "saasyland": "Cloudflare D1またはファイル上のSQLite、DrizzleまたはPrisma",
+        "saasyland": "Cloudflare D1またはファイル上のSQLite、DrizzleまたはPrisma（Prismaは自前のサーバーではまだ使えません）",
         "supastarter": "PostgreSQLとDrizzle",
         "makerkit": "PostgreSQLと、Drizzle、Prisma、またはSupabase",
         "tanstarter": "Cloudflare D1上のSQLiteとDrizzle"
@@ -181,7 +181,7 @@
       },
       "purchase": {
         "question": "購入後はどうなりますか？",
-        "answer": "ライセンスキーがライセンスページに表示されます。上のコマンドを実行すると、キーを有効化してプロジェクトを書き出します。支払いは一度だけで、コアのアップデートは無期限に含まれます。まだプロジェクトを生成していなければ、{days, number}日以内は全額返金を受けられます。"
+        "answer": "ライセンスキーがライセンスページに表示されます。上のコマンドを実行すると、キーを有効化してプロジェクトを書き出します。支払いは一度だけで、コアのアップデートは無期限に含まれます。まだプロジェクトを生成しておらず、有料レッスンも開いていなければ、{days, number}日以内は全額返金を受けられます。"
       }
     }
   },

@@ -6,7 +6,7 @@ metaDescription: "Vierzehn Prüfungen vor dem Kauf einer SaaS-Boilerplate: Stack
 excerpt: "Eine SaaS-Boilerplate ist eine Entscheidung, mit der du jahrelang lebst, und die meisten Vergleiche hören bei der Funktionsliste auf. Diese Checkliste zeigt, was du vor dem Bezahlen selbst prüfen solltest: ob du den Code lesen kannst, ob er zu deinem Stack passt, was heute enthalten ist, ob seine Tests laufen, wie er mit der Anmeldung und mit Zahlungs-Webhooks umgeht, wie Updates zu dir kommen, was die Lizenz zählt und was ein Ausstieg kosten würde, mit einer Bewertungstabelle zum Übernehmen."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sechs Reihen, jede ein Kasten mit einer Linie grauer Quadrate dahinter; vier Kästen sind weiß, der letzte ist cyanfarben und gerahmt, und eine Reihe besteht aus einem Kasten und einer Linie durchgestrichener Umrisse."
 tags:
@@ -130,7 +130,7 @@ Alles andere auf dieser Liste ist leichter, wenn du den Code lesen kannst, und u
 
 **So prüfst du es.** Such auf der Website des Anbieters nach dem Quellcode, einem Demo-Repository oder einer Dateiliste. Wenn eine Funktionstabelle und Screenshots der einzige Beleg sind, bitte um eine Dateiliste; auch die Antwort des Anbieters verrät dir etwas. Eine Rückerstattungsregel ist ein teilweiser Ersatz: Lies nach, ob das Öffnen des Codes schon als Nutzung zählt, denn bei digitalen Produkten ist das oft so.
 
-**Wie wir es halten.** Der gesamte Quellcode von saasyland.com ist unter der MIT-Lizenz öffentlich: die Website, der Kundenbereich, der Adminbereich, die Tests und die Prüfungen. Er ist die Referenz für das, was die CLI generiert, sodass du die Muster vor dem Kauf lesen kannst, und wer die CLI noch nicht genutzt hat, bekommt innerhalb von <RepositoryFact name="refundWithdrawalDays" unit="day" /> eine Rückerstattung, wie es die [Rückerstattungsbedingungen](/refunds) festlegen.
+**Wie wir es halten.** Der Quellcode von saasyland.com ist unter der MIT-Lizenz öffentlich: die Website, der Kundenbereich, der Adminbereich, die Tests und die Prüfungen. Er ist die Referenz für das, was die CLI generiert, sodass du die Muster vor dem Kauf lesen kannst, und wer die CLI noch nicht genutzt hat, bekommt innerhalb von <RepositoryFact name="refundWithdrawalDays" unit="day" /> eine Rückerstattung, wie es die [Rückerstattungsbedingungen](/refunds) festlegen.
 
 ## 2. Es passt zu deinem Stack, nicht umgekehrt
 
@@ -142,7 +142,7 @@ Auf eine weitere Schicht solltest du achten: **was unter deinem Code liegt**. Ma
 
 **So prüfst du es.** Lies die `package.json` und die Deployment-Konfiguration. Jede Abhängigkeit, die du nicht kennst, wirst du pflegen müssen. Such nach der Konfigurationsdatei des Hosts (`wrangler.jsonc`, `vercel.json`, ein `Dockerfile`), um zu sehen, wo das Projekt wirklich laufen soll.
 
-**Wie wir es halten.** Die CLI von SaaSy Land schreibt einfachen Code in dem Stack, den du wählst, ohne ein Framework von uns darunter. Heute heißt das TanStack Start auf React, entweder auf Cloudflare Workers mit D1 oder auf deinem eigenen Server als Docker-Image mit SQLite hinter Caddy; Drizzle oder Prisma; eine einzige App oder ein in Workspaces aufgeteiltes Projekt mit einer Hono-API; Better Auth oder keine Anmeldung; Polar, Stripe oder keine Abrechnung; Resend oder Plunk für E-Mails; und ein Realtime-Extra. Weitere Frameworks, Vercel und Postgres stehen auf der [Roadmap](/docs/project/roadmap), und im [Konfigurator](/#cli) kannst du nur wählen, was heute generiert wird. Wenn dein Stack Next.js auf Vercel ist, sind wir noch nicht dein Kit, und eine Seite, die etwas anderes behauptet, würde an Prüfung 3 scheitern. Unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits) führt die Alternativen in diesem Framework auf, und unser [Vergleich von vierzehn SaaS-Boilerplates über alle Stacks](/blog/best-saas-boilerplates-and-starter-kits) deckt Next.js, SvelteKit, Laravel, Django und Rails ab.
+**Wie wir es halten.** Die CLI von SaaSy Land schreibt einfachen Code in dem Stack, den du wählst, ohne ein Framework von uns darunter. Heute heißt das TanStack Start auf React, entweder auf Cloudflare Workers mit D1 oder auf deinem eigenen Server als Docker-Image mit SQLite hinter Caddy; Drizzle oder Prisma, wobei Prisma noch nicht auf deinem eigenen Server läuft; eine einzige App oder ein in Workspaces aufgeteiltes Projekt mit einer Hono-API; Better Auth oder keine Anmeldung; Polar, Stripe oder keine Abrechnung; Resend oder Plunk für E-Mails; und ein Realtime-Extra. Weitere Frameworks, Vercel und Postgres stehen auf der [Roadmap](/docs/project/roadmap), und im [Konfigurator](/#cli) kannst du nur wählen, was heute generiert wird. Wenn dein Stack Next.js auf Vercel ist, sind wir noch nicht dein Kit, und eine Seite, die etwas anderes behauptet, würde an Prüfung 3 scheitern. Unser [Vergleich der Starterkits für TanStack Start](/blog/best-tanstack-start-saas-starter-kits) führt die Alternativen in diesem Framework auf, und unser [Vergleich von vierzehn SaaS-Boilerplates über alle Stacks](/blog/best-saas-boilerplates-and-starter-kits) deckt Next.js, SvelteKit, Laravel, Django und Rails ab.
 
 ## 3. Was enthalten ist, ist von Versprechen getrennt
 
@@ -168,7 +168,7 @@ Zwei Fragen entscheiden den Großteil der langfristigen Kosten eines Auth-Setups
 
 **So prüfst du es.** Nimm eine geschützte Aktion, etwa das Löschen eines Nutzers im Adminbereich, und verfolge sie bis zum Server. Die Prüfung sollte in der Serverfunktion oder im API-Handler stehen, bevor irgendwelche Daten gelesen oder geschrieben werden. Such dann nach den Abläufen, die mühsam zu bauen und leicht zu vergessen sind: E-Mail-Verifizierung, Passwort-Zurücksetzung, Widerruf der Sitzungen nach einer Passwortänderung, Zwei-Faktor mit Backup-Codes und Kontolöschung.
 
-**Wie wir es halten.** Jede Serverfunktion in der Referenz-App führt eine Middleware aus, die die Sitzung liest und die Berechtigung prüft, bevor ihr Handler startet, und der [Leitfaden zu Rollen und Berechtigungen](/docs/guides/roles-and-permissions) zeigt, wie Berechtigungen deklariert werden. Die Anmeldung umfasst E-Mail-Verifizierung, Passwort-Zurücksetzung, GitHub und Google sowie Zwei-Faktor mit Backup-Codes.
+**Wie wir es halten.** Jede Serverfunktion in der Referenz-App führt eine Middleware aus, bevor ihr Handler startet: Ein öffentlicher Lesezugriff bekommt nur die Header des Requests, und jede andere Funktion liest die Sitzung und prüft, wo sie eine braucht, die Berechtigung. Der [Leitfaden zu Rollen und Berechtigungen](/docs/guides/roles-and-permissions) zeigt, wie Berechtigungen deklariert werden. Die Anmeldung umfasst E-Mail-Verifizierung, Passwort-Zurücksetzung, GitHub und Google sowie Zwei-Faktor mit Backup-Codes.
 
 ## 6. Abrechnung: die Wege, die eine Demo nie zeigt
 

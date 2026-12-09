@@ -51,7 +51,7 @@
       "features": {
         "complete": "Alles in Complete",
         "call": "Ein Architekturgespräch von {callMinutes, number} Minuten inklusive",
-        "clientProjects": "Unbegrenzte Kundenprojekte, als White-Label unter deiner Marke",
+        "clientProjects": "Unbegrenzte Kundenprojekte, White-Label-fähig",
         "seats": "Teamplätze für den Kurs, {reactprojects} und {angularprojects}",
         "discord": "Privater Discord-Kanal, direkter Kontakt zum Autor",
         "figma": "Figma-Dateien für den Seitendesigner"

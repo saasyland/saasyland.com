@@ -104,7 +104,7 @@
       },
       "data": {
         "label": "Database",
-        "saasyland": "SQLite on Cloudflare D1 or in a file, with Drizzle or Prisma",
+        "saasyland": "SQLite on Cloudflare D1 or in a file, with Drizzle or Prisma; Prisma not yet on your own server",
         "supastarter": "PostgreSQL with Drizzle",
         "makerkit": "PostgreSQL with Drizzle, Prisma or Supabase",
         "tanstarter": "SQLite on Cloudflare D1 with Drizzle"
@@ -181,7 +181,7 @@
       },
       "purchase": {
         "question": "What happens after I buy?",
-        "answer": "Your licence key appears on your licence page. Run the command above: it activates the key and writes the project. You pay once, core updates are included for life, and you get a full refund within {days, number} days if you have not generated a project yet."
+        "answer": "Your licence key appears on your licence page. Run the command above: it activates the key and writes the project. You pay once, core updates are included for life, and you get a full refund within {days, number} days if you have not generated a project or opened a paid lesson yet."
       }
     }
   },

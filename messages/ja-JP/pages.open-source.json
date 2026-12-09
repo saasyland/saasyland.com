@@ -4,7 +4,7 @@
     "description": "saasyland.comは、ソースをMITで公開している実働中のSaaSです。認証、Polarの課金、管理画面、ドキュメント、ブログ、{languages, number}言語対応、カバレッジ{coverageThreshold, number}%を備えています。"
   },
   "breadcrumb": "オープンソース",
-  "title": "サイト全体がオープンソース。",
+  "title": "このサイトのコードはオープンソース。",
   "lead": "saasyland.comは実際に稼働しているSaaSで、そのソースはMITライセンスでGitHubに公開されています。ログイン、課金、管理画面、ドキュメント、ブログ、{languages, number}言語への対応に加え、カバレッジを{coverageThreshold, number}%に保つテストまで含まれます。クローンして動かし、その上に構築できます。",
   "ctaPrimary": "リポジトリを開く",
   "ctaSecondary": "CLIで加わるもの",

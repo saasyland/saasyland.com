@@ -6,7 +6,7 @@ metaDescription: "Portare un SaaS da Clerk o Auth.js a Better Auth: esportare ut
 excerpt: "Passare a Better Auth è soprattutto una migrazione di dati con una scadenza: utenti, hash delle password, account social e secondi fattori devono arrivare intatti, e tutti dovranno accedere ancora una volta. Questa guida copre entrambi i punti di partenza, Clerk e Auth.js, con la mappatura dei campi, il dettaglio su bcrypt che decide se le password sopravvivono, le organizzazioni, il piano di passaggio e una checklist per verificarlo."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Un blocco di quadrati grigi a sinistra è unito da una linea ciano a un blocco di quadrati bianchi a destra; ogni fila passa dall’altra parte tranne una fila di quadrati vuoti e barrati, che resta indietro."
 tags:
@@ -445,7 +445,7 @@ In cambio, ottieni la tabella degli utenti nel tuo database, nessun costo per ut
 
 <Callout title="Parti da Better Auth già configurato">
 
-L’intera configurazione Better Auth di saasyland.com è [pubblica con licenza MIT](/open-source): email e password, GitHub e Google, due fattori con codici di backup, ruoli, ban e le schermate tradotte. La CLI di SaaSy Land scrive un nuovo progetto TanStack Start con questa configurazione, o senza accesso se preferisci, su Cloudflare Workers o sul tuo server, con Drizzle o Prisma e con Polar, Stripe o nessuna fatturazione, come codice standard nel tuo repository, senza alcun nostro framework sotto. Scegli le tue opzioni nel [configuratore](/#cli), poi [scopri quanto costa ogni pacchetto](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, e ogni scheda indica cosa è disponibile ora e cosa non lo è ancora.
+L’intera configurazione Better Auth di saasyland.com è [pubblica con licenza MIT](/open-source): email e password, GitHub e Google, due fattori con codici di backup, ruoli, ban e le schermate tradotte. La CLI di SaaSy Land scrive un nuovo progetto TanStack Start con questa configurazione, o senza accesso se preferisci, su Cloudflare Workers o sul tuo server, con Drizzle o Prisma (Prisma non ancora disponibile sul tuo server) e con Polar, Stripe o nessuna fatturazione, come codice standard nel tuo repository, senza alcun nostro framework sotto. Scegli le tue opzioni nel [configuratore](/#cli), poi [scopri quanto costa ogni pacchetto](/#pricing): un unico pagamento a partire da <TierPrice tier="core" />, e ogni scheda indica cosa è disponibile ora e cosa non lo è ancora.
 
 </Callout>
 

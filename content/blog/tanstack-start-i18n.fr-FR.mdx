@@ -300,7 +300,7 @@ Les URL traduites, comme `/de-DE/preise` pour `/pricing`, sont possibles elles a
 
 ## Empêcher les traductions de pourrir : des vérifications en CI
 
-Ajouter une deuxième langue, c’est la partie facile. En garder neuf complètes alors que le produit change tous les jours, c’est la partie difficile, et c’est un travail pour des vérifications plutôt que pour la mémoire. Le `bun run check` de saasyland.com fait échouer le build sur chacun de ces points :
+Ajouter une deuxième langue, c’est la partie facile. Garder les <RepositoryFact name="languages" /> complètes alors que le produit change tous les jours, c’est la partie difficile, et c’est un travail pour des vérifications plutôt que pour la mémoire. Le `bun run check` de saasyland.com fait échouer le build sur chacun de ces points :
 
 | Vérification                          | Ce qui échoue                                                                                                       |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -332,7 +332,7 @@ La page [Traductions et contenu](/docs/conventions/translations) rassemble toute
 
 ## Ce que cela coûte
 
-L’internationalisation n’est pas une tâche ponctuelle, et mieux vaut avoir une idée claire de son coût courant avant de s’engager sur neuf langues.
+L’internationalisation n’est pas une tâche ponctuelle, et mieux vaut avoir une idée claire de son coût courant avant de s’engager sur <RepositoryFact name="languages" /> langues.
 
 - **Chaque modification est livrée dans toutes les langues.** Un nouveau bouton, c’est un nouveau message dans chaque locale, et une nouvelle page de documentation, une page par locale. Les vérifications rendent cela impossible à oublier ; elles ne le rendent pas gratuit.
 - **La relecture croît avec le nombre de langues.** Chaque langue a besoin de quelqu’un, ou d’un processus rigoureux, pour la relire.
@@ -393,4 +393,4 @@ La configuration décrite dans ce guide est publique dans [le code source de saa
 - use-intl : la [documentation](https://next-intl.dev/docs/environments/core-library) et le [paquet npm](https://www.npmjs.com/package/use-intl), en version 4.15.1 le 4 décembre 2026
 - SaaSy Land : les pages [Architecture de l’internationalisation](/docs/architecture/i18n-architecture), [use-intl](/docs/integrations/use-intl), [Ajouter des messages traduits](/docs/guides/i18n-messages), [Internationalisation et langues](/docs/features/internationalization) et [Traductions et contenu](/docs/conventions/translations), et les fichiers cités ci-dessus dans [le dépôt public](https://github.com/saasyland/saasyland.com)
 
-_Écrit par Piotr J. Borowiecki, qui fait tourner saasyland.com en neuf langues. TanStack Router et Google modifient leurs recommandations de temps à autre ; les liens mènent à la source. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._
+_Écrit par Piotr J. Borowiecki, qui fait tourner saasyland.com en <RepositoryFact name="languages" /> langues. TanStack Router et Google modifient leurs recommandations de temps à autre ; les liens mènent à la source. Si quelque chose ici est périmé ou faux, dites-le-moi et je le corrigerai._

@@ -6,7 +6,7 @@ metaDescription: "Pasa un SaaS de Clerk o Auth.js a Better Auth: exporta usuario
 excerpt: "Pasarse a Better Auth es, sobre todo, una migración de datos con fecha límite: los usuarios, los hashes de las contraseñas, las cuentas sociales y los segundos factores tienen que llegar intactos, y todo el mundo vuelve a iniciar sesión una vez. Esta guía cubre los dos puntos de partida, Clerk y Auth.js, con la correspondencia de los campos, el detalle de bcrypt que decide si las contraseñas sobreviven, las organizaciones, el plan del cambio y una lista para comprobar el resultado."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/migrate-to-better-auth.webp
 imageAlt: "Un bloque de cuadrados grises a la izquierda se une con una línea cian a un bloque de cuadrados blancos a la derecha; todas las filas cruzan salvo una fila de cuadrados solo con contorno y tachados, que se queda atrás."
 tags:
@@ -446,7 +446,7 @@ A cambio, tienes la tabla de usuarios en tu propia base de datos, ninguna cuota 
 
 <Callout title="Empieza con Better Auth ya configurado">
 
-Toda la configuración de Better Auth de saasyland.com es [pública bajo la licencia MIT](/open-source): correo y contraseña, GitHub y Google, dos factores con códigos de respaldo, roles, bloqueos y las pantallas traducidas. La CLI de SaaSy Land escribe un proyecto nuevo de TanStack Start con esa configuración, o sin inicio de sesión si lo prefieres, en Cloudflare Workers o en tu propio servidor, con Drizzle o Prisma y con Polar, Stripe o sin facturación, como código normal en tu repositorio y sin ningún framework nuestro por debajo. Elige tus opciones en el [configurador](/#cli) y después [mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué todavía no.
+Toda la configuración de Better Auth de saasyland.com es [pública bajo la licencia MIT](/open-source): correo y contraseña, GitHub y Google, dos factores con códigos de respaldo, roles, bloqueos y las pantallas traducidas. La CLI de SaaSy Land escribe un proyecto nuevo de TanStack Start con esa configuración, o sin inicio de sesión si lo prefieres, en Cloudflare Workers o en tu propio servidor, con Drizzle o Prisma (Prisma aún no disponible en tu propio servidor) y con Polar, Stripe o sin facturación, como código normal en tu repositorio y sin ningún framework nuestro por debajo. Elige tus opciones en el [configurador](/#cli) y después [mira lo que cuesta cada paquete](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué todavía no.
 
 </Callout>
 

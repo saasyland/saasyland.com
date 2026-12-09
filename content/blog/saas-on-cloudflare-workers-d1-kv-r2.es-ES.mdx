@@ -6,7 +6,7 @@ metaDescription: "Un SaaS en Cloudflare Workers con D1, KV y R2: qué datos van 
 excerpt: "Workers, D1, KV y R2 pueden sostener un SaaS real si diseñas pensando en cómo son: una base de datos SQLite que atiende las consultas de una en una, una caché con consistencia eventual, buckets sin tarifas de salida de datos y un script que tiene que cargarse antes de cada petición en frío. Esta guía convierte esas características en reglas que puedes aplicar y contrasta cada una con el código de producción de saasyland.com, con sus incidentes, sus mediciones y sus costes a los precios de hoy."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un cuadrado cian se ramifica en tres filas de cuadrados, cada una con una longitud distinta."
 tags:
@@ -161,15 +161,16 @@ Las reglas que hay detrás: lo que decide el acceso se guarda en un sitio consis
 
 saasyland.com sigue la tabla con estos bindings, declarados en `wrangler.jsonc`:
 
-| Binding   | Producto                    | Qué guarda                                                                                                              | Dónde está en el código                                                       |
-| --------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ASSETS`  | Assets estáticos de Workers | Las páginas prerenderizadas, los scripts, los estilos, las fuentes y las imágenes del build                             | `src/server.ts`                                                               |
-| `DB`      | D1                          | Usuarios, sesiones, licencias, copias de los pedidos de Polar, cursos, vídeos y contadores de los límites de frecuencia | `src/integrations/drizzle-orm/` y `src/modules/`                              |
-| `CACHE`   | KV                          | Una respuesta cacheada de la API de otro servicio                                                                       | `src/lib/github.ts`                                                           |
-| `MEDIA`   | R2                          | Los vídeos y las portadas de los cursos y los materiales de las lecciones                                               | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/` |
-| `BUNDLES` | R2                          | El bundle de plantillas de cada versión de la CLI                                                                       | `src/modules/license/`                                                        |
+| Binding     | Producto                    | Qué guarda                                                                                                                                                            | Dónde está en el código                                                         |
+| ----------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `ASSETS`    | Assets estáticos de Workers | Las páginas prerenderizadas, los scripts, los estilos, las fuentes y las imágenes del build                                                                           | `src/server.ts`                                                                 |
+| `DB`        | D1                          | Usuarios, sesiones, licencias, copias de los pedidos de Polar, cursos, vídeos y contadores de los límites de frecuencia                                               | `src/integrations/drizzle-orm/` y `src/modules/`                                |
+| `CACHE`     | KV                          | Tres entradas que puede volver a obtener: los precios y descuentos regionales de Polar, el token de instalación de la GitHub App y el recuento de estrellas de GitHub | `src/lib/polar-prices.ts`, `src/integrations/github-app/` y `src/lib/github.ts` |
+| `MEDIA`     | R2                          | Los vídeos y las portadas de los cursos y los materiales de las lecciones                                                                                             | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`   |
+| `BUNDLES`   | R2                          | El bundle de plantillas de cada versión de la CLI                                                                                                                     | `src/modules/license/`                                                          |
+| `ANALYTICS` | Workers Analytics Engine    | Páginas vistas y checkouts iniciados, contados sin cookies                                                                                                            | `src/lib/page-view-counter.ts` y `src/lib/checkout-counter.ts`                  |
 
-Todavía no hay ningún Durable Object: todos los contadores que mantiene el sitio se guardan en D1, como muestra la sección de límites de frecuencia.
+Todavía no hay ningún Durable Object: los contadores de los límites de frecuencia se guardan en D1, como muestra la sección de límites de frecuencia, y las páginas vistas van a Analytics Engine.
 
 ## Bindings, entornos y secretos
 
@@ -227,10 +228,11 @@ Después, `src/server.ts` gestiona una petición en este orden:
 2. Una ruta de idioma no canónica se redirige.
 3. Una petición `GET` o `HEAD` se busca en `ASSETS`, que contiene todas las páginas prerenderizadas; solo lo que no se encuentra ahí llega a TanStack Start.
 4. Cada respuesta HTML, prerenderizada o renderizada, recibe un nonce propio para su Content Security Policy y se envía como `private, no-cache`; todas las respuestas reciben las cabeceras de seguridad.
-5. El handler de documentos de la funcionalidad de licencias reescribe la página con los precios regionales cuando el país del visitante cumple los requisitos.
+5. El handler de documentos de la funcionalidad de licencias, `rewriteTierPrices`, escribe en la página los precios que Polar cobra hoy a partir de una instantánea en KV, y el precio regional cuando el país del visitante cumple los requisitos.
 6. El handler de documentos de la funcionalidad de autenticación, `markSession`, marca la página con `data-session` cuando la petición lleva la cookie de sesión, para que la cabecera muestre el enlace a la cuenta desde el primer renderizado.
+7. Un último paso sobre el documento cuenta la página vista en Analytics Engine mediante `waitUntil`, para que la respuesta no tenga que esperarlo.
 
-Los pasos 4 a 6 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber el país del visitante, ni si ha iniciado sesión. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `public/_headers`, y `src/__test__/server.test.ts` falla cuando ese archivo y las constantes del código no coinciden. El precio es una petición facturada por cada página vista y cada imagen, que la sección de costes traduce a cifras.
+Los pasos 4 a 7 son el motivo: una página estática no puede llevar un nonce nuevo, ni saber los precios de hoy o el país del visitante, ni si ha iniciado sesión, ni contar una visita sin un script en el navegador. [Content Security Policy con nonces en Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explica en detalle la parte del nonce. Los archivos que se saltan el Worker reciben las mismas cabeceras de seguridad de `public/_headers`, y `src/__test__/server.test.ts` falla cuando ese archivo y las constantes del código no coinciden. El precio es una petición facturada por cada página vista y cada imagen, que la sección de costes traduce a cifras.
 
 ## Aligera el arranque en frío
 
@@ -497,7 +499,7 @@ Eso hace que KV sea excelente para algunos datos y peligroso para el resto.
 
 ### Ejemplo práctico: una entrada desechable
 
-El espacio de nombres `CACHE` de saasyland.com contiene exactamente una entrada: el recuento de estrellas de GitHub que se muestra en el sitio, que se actualiza al cabo de <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una se puede descartar y volver a obtener: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el recuento de estrellas de GitHub que muestra el sitio, que es el que sigue este ejemplo y se actualiza al cabo de <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
 La entrada guarda su valor junto con el momento en que se obtuvo, quien la lee la valida con Zod, y una entrada que falta o está mal formada se vuelve a obtener. Un recuento de estrellas desactualizado se sirve tal cual y se actualiza en segundo plano:
 

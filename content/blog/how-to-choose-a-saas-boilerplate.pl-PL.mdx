@@ -6,7 +6,7 @@ metaDescription: "Czternaście kontroli przed zakupem szablonu SaaS: stack, co d
 excerpt: "Szablon SaaS to decyzja, z którą żyjesz latami, a większość porównań kończy się na liście funkcji. Ta lista kontrolna mówi, co sprawdzić samodzielnie, zanim zapłacisz: czy możesz przeczytać kod, czy pasuje do Twojego stacku, co działa już dziś, czy jego testy przechodzą, jak obsługuje logowanie i webhooki płatności, jak docierają do Ciebie aktualizacje, co liczy licencja i ile kosztowałoby odejście. Na końcu jest karta oceny do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Sześć rzędów, w każdym pole, a za nim linia szarych kwadratów; cztery pola są białe, ostatnie jest turkusowe i obramowane, a jeden rząd to pole i linia przekreślonych konturów."
 tags:
@@ -130,7 +130,7 @@ Wszystko inne na tej liście łatwiej ocenić, gdy możesz przeczytać kod, a ni
 
 **Jak sprawdzić.** Poszukaj na stronie dostawcy kodu źródłowego, repozytorium demo albo listy plików. Jeśli jedynym dowodem jest tabela funkcji i zrzuty ekranu, poproś o listę plików; sposób, w jaki dostawca odpowie, też coś mówi. Polityka zwrotów częściowo to zastępuje: sprawdź, czy otwarcie kodu liczy się jako korzystanie z niego, bo w przypadku produktów cyfrowych często tak jest.
 
-**Co robimy my.** Cały kod źródłowy saasyland.com jest publiczny na licencji MIT: strona, panel klienta, panel administracyjny, testy i kontrole. To wzorzec tego, co generuje CLI, więc możesz przeczytać przyjęte rozwiązania, zanim kupisz, a kupujący, którzy nie użyli CLI, mogą dostać zwrot pieniędzy w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />, jak podają [zasady zwrotów](/refunds).
+**Co robimy my.** Kod źródłowy saasyland.com jest publiczny na licencji MIT: strona, panel klienta, panel administracyjny, testy i kontrole. To wzorzec tego, co generuje CLI, więc możesz przeczytać przyjęte rozwiązania, zanim kupisz, a kupujący, którzy nie użyli CLI, mogą dostać zwrot pieniędzy w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />, jak podają [zasady zwrotów](/refunds).
 
 ## 2. Zestaw pasuje do Twojego stacku, a nie odwrotnie
 
@@ -142,7 +142,7 @@ Jest jeszcze jedna warstwa, której trzeba szukać: **to, co leży pod Twoim kod
 
 **Jak sprawdzić.** Przeczytaj `package.json` i konfigurację wdrożenia. Każda zależność, której nie rozpoznajesz, to coś, co będziesz utrzymywać. Poszukaj pliku konfiguracyjnego platformy (`wrangler.jsonc`, `vercel.json`, `Dockerfile`), żeby zobaczyć, gdzie zestaw naprawdę spodziewa się działać.
 
-**Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś oznacza to TanStack Start na Reakcie, na Cloudflare Workers z D1 albo na Twoim własnym serwerze jako obraz Dockera z SQLite za serwerem Caddy; Drizzle albo Prismę; jedną aplikację albo projekt podzielony na aplikację i osobne API na Hono; Better Auth albo brak logowania; Polar, Stripe albo brak płatności; Resend albo Plunk do e-maili; oraz dodatek do komunikacji w czasie rzeczywistym. Inne frameworki, Vercel i Postgres są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku, a nasze [porównanie czternastu szablonów SaaS dla różnych stacków](/blog/best-saas-boilerplates-and-starter-kits) obejmuje Next.js, SvelteKit, Laravel, Django i Rails.
+**Co robimy my.** CLI SaaSy Land pisze zwykły kod w wybranym przez Ciebie stacku, bez żadnego naszego frameworka pod spodem. Dziś oznacza to TanStack Start na Reakcie, na Cloudflare Workers z D1 albo na Twoim własnym serwerze jako obraz Dockera z SQLite za serwerem Caddy; Drizzle albo Prismę, przy czym Prisma nie działa jeszcze na własnym serwerze; jedną aplikację albo projekt podzielony na aplikację i osobne API na Hono; Better Auth albo brak logowania; Polar, Stripe albo brak płatności; Resend albo Plunk do e-maili; oraz dodatek do komunikacji w czasie rzeczywistym. Inne frameworki, Vercel i Postgres są w [planie rozwoju](/docs/project/roadmap), a [konfigurator](/#cli) pozwala wybrać tylko to, co generuje się już dziś. Jeśli Twój stack to Next.js na Vercelu, nie jesteśmy jeszcze Twoim zestawem, a strona, która udawałaby, że jest inaczej, nie przeszłaby punktu 3. Nasze [porównanie zestawów startowych na TanStack Start](/blog/best-tanstack-start-saas-starter-kits) wymienia alternatywy w tym frameworku, a nasze [porównanie czternastu szablonów SaaS dla różnych stacków](/blog/best-saas-boilerplates-and-starter-kits) obejmuje Next.js, SvelteKit, Laravel, Django i Rails.
 
 ## 3. To, co działa, jest oddzielone od obietnic
 
@@ -168,7 +168,7 @@ O większości długoterminowych kosztów uwierzytelniania decydują dwa pytania
 
 **Jak sprawdzić.** Znajdź chronioną akcję, na przykład usunięcie użytkownika w panelu administracyjnym, i prześledź ją aż do serwera. Kontrola powinna być w funkcji serwerowej albo w handlerze API, zanim jakiekolwiek dane zostaną odczytane lub zapisane. Potem poszukaj procesów, które są żmudne w budowie i łatwo o nich zapomnieć: weryfikacji adresu e-mail, resetu hasła, unieważniania sesji po zmianie hasła, uwierzytelniania dwuskładnikowego z kodami zapasowymi i usuwania konta.
 
-**Co robimy my.** Każda funkcja serwerowa w aplikacji wzorcowej uruchamia middleware, który odczytuje sesję i sprawdza uprawnienie, zanim ruszy jej handler, a [przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia. Logowanie obejmuje weryfikację adresu e-mail, reset hasła, GitHuba i Google oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi.
+**Co robimy my.** Każda funkcja serwerowa w aplikacji wzorcowej uruchamia middleware, zanim ruszy jej handler: publiczny odczyt dostaje tylko nagłówki żądania, a każda inna funkcja odczytuje sesję i, jeśli go potrzebuje, sprawdza uprawnienie. [Przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia. Logowanie obejmuje weryfikację adresu e-mail, reset hasła, GitHuba i Google oraz uwierzytelnianie dwuskładnikowe z kodami zapasowymi.
 
 ## 6. Płatności: ścieżki, których demo nigdy nie pokazuje
 

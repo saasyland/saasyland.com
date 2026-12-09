@@ -5,7 +5,7 @@ metaDescription: "Open SaaS is free, popular and built on the Wasp framework. Sa
 excerpt: "Open SaaS is the most popular free SaaS starter on GitHub, and for many projects it is the right choice. SaaSy Land makes a different trade: plain code in the stack you choose, no framework of ours underneath, and checks that fail the pull request when your coding agent breaks something. Here is how to tell which one your project needs."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/saasy-land-vs-open-saas.webp
 imageAlt: "A grid of grey squares resting on a base, beside a grid of white squares with one cyan square that stands on its own."
 tags:
@@ -99,7 +99,7 @@ If your question is "what is the fastest free way to a working SaaS with payment
 
 ## At a glance
 
-One thing first: SaaSy Land’s CLI is in beta. It activates your licence key on your machines, and `init` writes your project from the options you can pick in the [configurator](/#cli): React with TanStack Start on Cloudflare Workers or on your own server with Docker, SQLite through Drizzle or Prisma ORM, Better Auth or no sign-in, and Polar, Stripe or no billing. The SaaSy Land column says what a generated project has today and what is on the [roadmap](/docs/project/roadmap).
+One thing first: SaaSy Land’s CLI is in beta. It activates your licence key on your machines, and `init` writes your project from the options you can pick in the [configurator](/#cli): React with TanStack Start on Cloudflare Workers or on your own server with Docker, SQLite through Drizzle or Prisma ORM (Prisma not yet on your own server), Better Auth or no sign-in, and Polar, Stripe or no billing. The SaaSy Land column says what a generated project has today and what is on the [roadmap](/docs/project/roadmap).
 
 | Dimension         | Open SaaS                                                            | SaaSy Land                                                                                                                                                                      |
 | ----------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,9 +126,9 @@ Both products give you React code you can read and change. The difference is wha
 
 None of that is a flaw. It is a trade, and for many projects a good one: you give up some control over the plumbing and get a lot of plumbing for free.
 
-**SaaSy Land stands on nothing of its own.** The CLI writes ordinary code for the stack you chose: today TanStack Start, React and Vite+, Better Auth, Drizzle or Prisma ORM on SQLite, Polar or Stripe, Resend or Plunk, and use-intl, on Cloudflare Workers or your own server. There is no SaaSy Land runtime, no SaaSy Land package your app imports and no configuration language of ours to learn. Delete the CLI the day after you generate, and the project still installs, builds, tests and deploys, because every line of it is yours.
+**SaaSy Land stands on nothing of its own.** The CLI writes ordinary code for the stack you chose: today TanStack Start, React and Vite+, Better Auth, Drizzle or Prisma ORM on SQLite, Polar or Stripe, Resend or Plunk, and use-intl, on Cloudflare Workers or your own server, where Prisma is still arriving. There is no SaaSy Land runtime, no SaaSy Land package your app imports and no configuration language of ours to learn. Delete the CLI the day after you generate, and the project still installs, builds, tests and deploys, because every line of it is yours.
 
-The cost of that choice is also real. Whatever Wasp would have written for you, the CLI must write into your project as code you then own: today that is auth, billing, email, the admin console, docs and a blog, the tests and the CI workflow, but not yet jobs or uploads. And "the stack you choose" today means one framework, TanStack Start on React, on SQLite. The [roadmap](/docs/project/roadmap) lists the rest in the order they arrive: MongoDB, then Postgres, Vercel, an Elysia API, Next.js, React Router, Solid, Vue with Nuxt, Svelte with SvelteKit, and Angular with Analog or Angular SSR. Each option is enabled only when a project generated with it installs, type-checks, passes its tests, builds and starts in CI.
+The cost of that choice is also real. Whatever Wasp would have written for you, the CLI must write into your project as code you then own: today that is auth, billing, email, the admin console, docs and a blog, the tests and the CI workflow, but not yet jobs or uploads. And "the stack you choose" today means one framework, TanStack Start on React, on SQLite. The [roadmap](/docs/project/roadmap) says what comes next, MongoDB first, and lists the rest as later, grouped rather than ordered: Next.js, React Router, Vue with Nuxt, Svelte with SvelteKit, Solid, Angular with Analog or Angular SSR, Postgres, Vercel and an Elysia API among them. Each option is enabled only when a project generated with it installs, type-checks, passes its tests, builds and starts in CI.
 
 ## What each one gives your coding agent
 

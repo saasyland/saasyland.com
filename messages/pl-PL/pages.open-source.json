@@ -4,7 +4,7 @@
     "description": "saasyland.com działa na kodzie na licencji MIT: logowanie, płatności Polar, panel administracyjny, dokumentacja, blog, {languages, number} języków i {coverageThreshold, number}% pokrycia testami."
   },
   "breadcrumb": "Open source",
-  "title": "Cała strona jest open source.",
+  "title": "Kod tej strony jest open source.",
   "lead": "saasyland.com to działająca aplikacja SaaS, a jej kod źródłowy jest publiczny na GitHubie na licencji MIT: logowanie, płatności, panel administracyjny, dokumentacja i blog w {languages, number} językach oraz testy, które utrzymują pokrycie na poziomie {coverageThreshold, number}%. Sklonuj, uruchom i buduj dalej.",
   "ctaPrimary": "Otwórz repozytorium",
   "ctaSecondary": "Co dodaje CLI",

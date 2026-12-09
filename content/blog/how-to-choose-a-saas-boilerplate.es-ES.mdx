@@ -6,7 +6,7 @@ metaDescription: "Catorce comprobaciones antes de comprar un boilerplate SaaS: s
 excerpt: "Un boilerplate SaaS es una decisión con la que convives durante años, y la mayoría de las comparaciones se quedan en la lista de funcionalidades. Esta lista recoge lo que debes comprobar por tu cuenta antes de pagar: si puedes leer el código, si encaja con tu stack, qué incluye hoy, si sus pruebas se ejecutan, cómo gestiona el inicio de sesión y los webhooks de facturación, cómo te llegan las actualizaciones, qué cuenta la licencia y cuánto costaría irte, con una tabla de puntuación para copiar."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-09
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Seis filas, cada una con una casilla seguida de una línea de cuadrados grises; cuatro casillas son blancas, la última es cian y está enmarcada, y una fila es una casilla con una línea de contornos tachados."
 tags:
@@ -132,7 +132,7 @@ Todo lo demás de esta lista es más fácil cuando puedes leer el código, e imp
 
 **Cómo comprobarlo.** Busca el código fuente, un repositorio de demostración o una lista de archivos en el sitio del proveedor. Si la única prueba es una tabla de funcionalidades y unas capturas de pantalla, pide una lista de archivos; cómo responda el proveedor también te dice algo. Una política de reembolso sustituye esto solo en parte: comprueba si abrir el código cuenta como usarlo, porque en los productos digitales a menudo es así.
 
-**Qué hacemos nosotros.** Todo el código fuente de saasyland.com es público bajo la licencia MIT: el sitio web, el área de clientes, la consola de administración, las pruebas y las comprobaciones. Es la referencia de lo que genera la CLI, así que puedes leer los patrones antes de comprar, y quien compra y no ha usado la CLI puede obtener un reembolso en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />, como indican las [condiciones de reembolso](/refunds).
+**Qué hacemos nosotros.** El código fuente de saasyland.com es público bajo la licencia MIT: el sitio web, el área de clientes, la consola de administración, las pruebas y las comprobaciones. Es la referencia de lo que genera la CLI, así que puedes leer los patrones antes de comprar, y quien compra y no ha usado la CLI puede obtener un reembolso en un plazo de <RepositoryFact name="refundWithdrawalDays" unit="day" />, como indican las [condiciones de reembolso](/refunds).
 
 ## 2. Encaja con tu stack, y no al revés
 
@@ -144,7 +144,7 @@ Hay otra capa más que buscar: **lo que hay por debajo de tu código**. Algunos 
 
 **Cómo comprobarlo.** Lee el `package.json` y la configuración de despliegue. Cada dependencia que no reconozcas es algo que vas a mantener tú. Busca el archivo de configuración propio del host (`wrangler.jsonc`, `vercel.json`, un `Dockerfile`) para ver dónde espera ejecutarse de verdad.
 
-**Qué hacemos nosotros.** La CLI de SaaSy Land escribe código estándar en el stack que elijas, sin ningún framework nuestro por debajo. Hoy eso significa TanStack Start sobre React, en Cloudflare Workers con D1 o en tu propio servidor como imagen de Docker con SQLite detrás de Caddy; Drizzle o Prisma; una sola aplicación, o un workspace dividido con una API de Hono; Better Auth o ningún inicio de sesión; Polar, Stripe o ninguna facturación; Resend o Plunk para el correo; y un extra de tiempo real. Otros frameworks, Vercel y Postgres están en la [hoja de ruta](/docs/project/roadmap), y el [configurador](/#cli) solo te deja elegir lo que se genera hoy. Si tu stack es Next.js en Vercel, todavía no somos tu kit, y una página que fingiera lo contrario suspendería la comprobación 3. Nuestra [comparación de kits de inicio de TanStack Start](/blog/best-tanstack-start-saas-starter-kits) recoge las alternativas en ese framework, y nuestra [comparación de catorce boilerplates SaaS en distintos stacks](/blog/best-saas-boilerplates-and-starter-kits) cubre Next.js, SvelteKit, Laravel, Django y Rails.
+**Qué hacemos nosotros.** La CLI de SaaSy Land escribe código estándar en el stack que elijas, sin ningún framework nuestro por debajo. Hoy eso significa TanStack Start sobre React, en Cloudflare Workers con D1 o en tu propio servidor como imagen de Docker con SQLite detrás de Caddy; Drizzle o Prisma, con Prisma aún no disponible en tu propio servidor; una sola aplicación, o un workspace dividido con una API de Hono; Better Auth o ningún inicio de sesión; Polar, Stripe o ninguna facturación; Resend o Plunk para el correo; y un extra de tiempo real. Otros frameworks, Vercel y Postgres están en la [hoja de ruta](/docs/project/roadmap), y el [configurador](/#cli) solo te deja elegir lo que se genera hoy. Si tu stack es Next.js en Vercel, todavía no somos tu kit, y una página que fingiera lo contrario suspendería la comprobación 3. Nuestra [comparación de kits de inicio de TanStack Start](/blog/best-tanstack-start-saas-starter-kits) recoge las alternativas en ese framework, y nuestra [comparación de catorce boilerplates SaaS en distintos stacks](/blog/best-saas-boilerplates-and-starter-kits) cubre Next.js, SvelteKit, Laravel, Django y Rails.
 
 ## 3. Lo que se incluye está separado de lo que se promete
 
@@ -170,7 +170,7 @@ Dos preguntas deciden la mayor parte del coste a largo plazo de una autenticaci�
 
 **Cómo comprobarlo.** Busca una acción protegida, como borrar un usuario en la administración, y síguela hasta el servidor. La comprobación debería estar en la función de servidor o en el handler de la API, antes de leer o escribir ningún dato. Después busca los flujos que son tediosos de construir y fáciles de olvidar: la verificación del correo, el restablecimiento de contraseña, la revocación de las sesiones tras un cambio de contraseña, los dos factores con códigos de respaldo y la eliminación de la cuenta.
 
-**Qué hacemos nosotros.** Cada función de servidor de la aplicación de referencia ejecuta un middleware que lee la sesión y comprueba el permiso antes de que empiece su handler, y la [guía de roles y permisos](/docs/guides/roles-and-permissions) muestra cómo se declaran los permisos. El inicio de sesión incluye la verificación del correo, el restablecimiento de contraseña, GitHub y Google, y los dos factores con códigos de respaldo.
+**Qué hacemos nosotros.** Cada función de servidor de la aplicación de referencia ejecuta un middleware antes de que empiece su handler: una lectura pública solo recibe las cabeceras de la petición, y cualquier otra función lee la sesión y, si lo necesita, comprueba el permiso. La [guía de roles y permisos](/docs/guides/roles-and-permissions) muestra cómo se declaran los permisos. El inicio de sesión incluye la verificación del correo, el restablecimiento de contraseña, GitHub y Google, y los dos factores con códigos de respaldo.
 
 ## 6. Facturación: los caminos que una demo nunca enseña
 

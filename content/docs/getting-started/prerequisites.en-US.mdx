@@ -37,6 +37,7 @@ Only the scripts named here need these tools.
 | Docker                  | `bun run test:visual`, which runs Chromium in the <RepositoryFact name="visualBrowserImage" /> image                                       |
 | FFmpeg                  | Encoding lesson videos with `video:encode:*` and `video:publish:*`; `FFMPEG` and `FFPROBE` point the scripts to binaries outside your path |
 | `img2webp` from libwebp | `bun run readme:media`, which records the pictures in the README                                                                           |
+| `jq`                    | Reading the repository's star count from GitHub's API for the test build that `bun run readme:media` records, as the README's steps do     |
 | OpenSSL                 | Generating `AUTH_SECRET` with `openssl rand -base64 48`, as [Environment variables](/docs/getting-started/environment-variables) shows     |
 
 ## Accounts

@@ -5,6 +5,7 @@ import { join, parse } from "node:path"
 import process from "node:process"
 import { parseArgs } from "node:util"
 import sharp from "sharp"
+import * as zod from "zod"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 import { LOCAL_SERVER_ORIGIN } from "~/src/data/local-server"
@@ -14,6 +15,7 @@ import { FAILURE_EXIT_CODE, runCommand, scriptArguments } from "./run-command.ts
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const ASSETS = ".github/assets"
@@ -78,6 +80,16 @@ const FULL_PAGE = { FILE: "landing-page.jpg", QUALITY: 55, VIEWPORT: { height: 9
 const PAGE_SHOT = { EFFORT: 6, QUALITY: 82, SCALE: 2, VIEWPORT: { height: 800, width: 1280 }, WIDTH: 1600 } as const
 
 const USAGE = "Usage: bun run readme:media [--base-url <url of a running test build>]"
+
+const GITHUB_REPOSITORY_API = `https://api.github.com/repos/${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}`
+
+const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
+
+const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"] span[aria-hidden]`
+
+const repositorySchema = zod.object({ stargazers_count: zod.int().nonnegative() })
+
+const shownStarCountSchema = zod.string().transform((shown) => Number(shown.replaceAll(/\D/gu, "")))
 
 interface Segment {
   readonly end: number
@@ -548,6 +560,31 @@ const shootPage = async (browser: Browser, baseUrl: string, { file, path }: Page
   await page.close()
 }
 
+const gitHubStarCount = async (): Promise<number> => {
+  const response = await fetch(GITHUB_REPOSITORY_API, { headers: { accept: "application/vnd.github+json", "user-agent": APP_GITHUB_REPO } })
+
+  if (!response.ok) {
+    throw new Error(`${GITHUB_REPOSITORY_API} answered ${String(response.status)}`)
+  }
+
+  return repositorySchema.parse(await response.json()).stargazers_count
+}
+
+const checkStarCount = async (browser: Browser, baseUrl: string): Promise<void> => {
+  const stars = await gitHubStarCount()
+  const page = await browser.newPage()
+
+  await page.goto(new URL(ROUTES.HOME, baseUrl).href)
+  const shown = shownStarCountSchema.parse(await page.locator(SHOWN_STAR_COUNT).first().textContent())
+  await page.close()
+
+  if (shown !== stars) {
+    throw new Error(
+      `The test build shows ${String(shown)} stars and the repository has ${String(stars)} on GitHub: build it with ${STAR_COUNT_VARIABLE}=${String(stars)} bun run build:test`,
+    )
+  }
+}
+
 const main = async (): Promise<void> => {
   const { values } = parseArgs({ args: scriptArguments(), options: { "base-url": { type: "string" } } })
   const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
@@ -555,6 +592,7 @@ const main = async (): Promise<void> => {
   const browser = await chromium.launch()
 
   try {
+    await checkStarCount(browser, baseUrl)
     await recordAndEncode(work, TOUR.FILE, (frames) => recordTour(browser, baseUrl, frames))
     await inTurn(WORKSPACE_TOURS, (tour) =>
       recordAndEncode(work, tour.file, (frames) => recordWorkspaceTour({ baseUrl, browser }, frames, tour)),

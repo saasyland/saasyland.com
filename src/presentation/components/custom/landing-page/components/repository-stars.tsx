@@ -1,33 +1,55 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { Star } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
 import { starCountQuery } from "~/src/lib/github"
 
+import { AnchorButton, type ButtonVariantProps, LinkButton } from "~/src/presentation/components/shadcn/button"
+import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
+
 import { Github } from "~/src/presentation/components/custom/icons"
 
+import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export const RepositoryStars = ({ className }: { readonly className?: string }): JSX.Element => {
+const OPEN_SOURCE_BUTTON = "h-8 px-3 text-muted-foreground"
+
+interface RepositoryButtonGroupProps {
+  readonly children: ReactNode
+  readonly className?: string | undefined
+  readonly size?: ButtonVariantProps["size"]
+  readonly starsClassName?: string
+  readonly variant: NonNullable<ButtonVariantProps["variant"]>
+}
+
+export const RepositoryButtonGroup = ({ children, className, size, starsClassName, variant }: RepositoryButtonGroupProps): JSX.Element => {
   const t = useTranslations("components.custom.repository-stars")
   const format = useFormatter()
 
   const { data: stars } = useQuery(starCountQuery)
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5 tabular-nums empty:hidden", className)}>
+    <ButtonGroup className={cn(className)}>
+      {children}
+      {stars !== undefined && variant === "default" && <ButtonGroupSeparator className="bg-primary-foreground/20" />}
       {stars !== undefined && (
-        <>
+        <AnchorButton
+          className={cn("tabular-nums", starsClassName)}
+          href={APP_GITHUB_STARGAZERS_URL}
+          rel="noopener noreferrer"
+          size={size}
+          target="_blank"
+          variant={variant}
+        >
           <Star aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
           <span aria-hidden>{format.number(stars)}</span>
           <span className="sr-only">{t("stars", { count: stars })}</span>
-        </>
+        </AnchorButton>
       )}
-    </span>
+    </ButtonGroup>
   )
 }
 
@@ -35,15 +57,11 @@ export const OpenSourceLink = ({ className }: { readonly className?: string }): 
   const t = useTranslations("components.custom.repository-stars")
 
   return (
-    <Link
-      className={cn(
-        "flex h-8 w-fit items-center gap-2 rounded-full border border-border bg-background/40 pr-3 pl-2.5 text-spec text-muted-foreground transition-[color,border-color] duration-200 ease-exp hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring",
-        className,
-      )}
-      to={ROUTES.OPEN_SOURCE}
-    >
-      <Github className="size-3.5 shrink-0" />
-      {t("openSource")} <RepositoryStars className="ml-1 self-stretch border-l border-border pl-3" />
-    </Link>
+    <RepositoryButtonGroup className={className} size="sm" starsClassName={OPEN_SOURCE_BUTTON} variant="outline">
+      <LinkButton className={OPEN_SOURCE_BUTTON} size="sm" to={ROUTES.OPEN_SOURCE} variant="outline">
+        <Github className="size-3.5 shrink-0" />
+        {t("openSource")}
+      </LinkButton>
+    </RepositoryButtonGroup>
   )
 }

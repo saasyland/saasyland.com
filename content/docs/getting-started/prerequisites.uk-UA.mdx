@@ -37,6 +37,7 @@ Wrangler, drizzle-kit, Playwright і Vite+ CLI — це dev-залежност�
 | Docker               | Для `bun run test:visual`, що запускає Chromium в образі <RepositoryFact name="visualBrowserImage" />                                           |
 | FFmpeg               | Для кодування відео уроків через `video:encode:*` і `video:publish:*`; `FFMPEG` і `FFPROBE` вказують скриптам на бінарні файли поза вашим PATH  |
 | `img2webp` з libwebp | Для `bun run readme:media`, що записує зображення в README                                                                                      |
+| `jq`                 | Для читання кількості зірок репозиторію з API GitHub для тестової збірки, яку записує `bun run readme:media`, як у кроках README                |
 | OpenSSL              | Для генерування `AUTH_SECRET` командою `openssl rand -base64 48`, як показують [Змінні середовища](/docs/getting-started/environment-variables) |
 
 ## Облікові записи

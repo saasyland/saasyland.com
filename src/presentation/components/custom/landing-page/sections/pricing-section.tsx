@@ -15,9 +15,11 @@ import { cn } from "~/src/lib/cn"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { NOFOLLOW } from "~/src/lib/seo"
 
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Github } from "~/src/presentation/components/custom/icons"
-import { RepositoryStars } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { PRICE_TAGS, PricingTiers, type TierAction, TierStructuredData } from "~/src/presentation/components/custom/pricing"
 import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
@@ -93,11 +95,18 @@ const OtherOptions = (): JSX.Element => {
       <HighlightGroup className="mt-5 grid gap-5 md:grid-cols-2" element="ul" name="other-options-highlight">
         <OtherOption
           action={
-            <a className={cn(SECONDARY_ACTION_CLASSES, "gap-2")} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank">
-              <Github className="size-4 shrink-0" />
-              {t("repository-facts.free.cta")}{" "}
-              <RepositoryStars className="ml-2 self-stretch border-l border-border pl-4 font-medium text-muted-foreground" />
-            </a>
+            <RepositoryButtonGroup starsClassName={cn(SECONDARY_ACTION_CLASSES, "font-medium text-muted-foreground")} variant="outline">
+              <AnchorButton
+                className={cn(SECONDARY_ACTION_CLASSES, "gap-2")}
+                href={APP_GITHUB_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+                variant="outline"
+              >
+                <Github className="size-4 shrink-0" />
+                {t("repository-facts.free.cta")}
+              </AnchorButton>
+            </RepositoryButtonGroup>
           }
           body={t("repository-facts.free.body", REPOSITORY_FACTS)}
           figure={format.number(FREE_PRICE, CURRENCY_FORMAT)}

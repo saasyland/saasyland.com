@@ -1078,14 +1078,14 @@ Normal application builds serve the checked-in assets without installing Remotio
 The scroll through the landing page at the top of this README, the full landing page it links to, the walks through the customer workspace and the admin console below it and the features page picture come from the test build, with the real courses added to its database. A pull request that changes what these pages show records them again:
 
 ```sh
-bun run build:test
+VITE_GITHUB_TEST_STAR_COUNT=$(curl -s https://api.github.com/repos/saasyland/saasyland.com | jq .stargazers_count) bun run build:test
 bun run db:reset:test
 bun run db:seed:test:courses
 bun run start:test --port 3021
 bun run readme:media --base-url http://127.0.0.1:3021
 ```
 
-`readme:media` writes `.github/assets/landing-page-tour.webp`, `workspace-tour.webp`, `admin-console-tour.webp`, `landing-page.jpg` and `features-page.webp`. For the walks through the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and clicks through each page with a drawn pointer. The tours slow the page's animations and videos while they record, so every frame is on time even on a busy machine, and encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
+`readme:media` writes `.github/assets/landing-page-tour.webp`, `workspace-tour.webp`, `admin-console-tour.webp`, `landing-page.jpg` and `features-page.webp`. The test build's GitHub double answers with a fixed star count, so `VITE_GITHUB_TEST_STAR_COUNT` gives the build the repository's real one, and `readme:media` stops before it records anything when the landing page shows another count than GitHub. For the walks through the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and clicks through each page with a drawn pointer. The tours slow the page's animations and videos while they record, so every frame is on time even on a busy machine, and encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
 
 </details>
 

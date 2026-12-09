@@ -31,13 +31,14 @@ Wrangler, drizzle-kit, Playwright und die Vite+ CLI sind Dev-Abhängigkeiten, di
 
 Diese Werkzeuge brauchen nur die hier genannten Skripte.
 
-| Werkzeug                   | Nötig für                                                                                                                                                        |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Die Browser von Playwright | Die Browsertests: `bun run test:e2e:install` installiert Chromium und WebKit samt Systemabhängigkeiten                                                           |
-| Docker                     | `bun run test:visual`, das Chromium im Image <RepositoryFact name="visualBrowserImage" /> ausführt                                                               |
-| FFmpeg                     | Das Kodieren von Lektionsvideos mit `video:encode:*` und `video:publish:*`; `FFMPEG` und `FFPROBE` verweisen die Skripte auf Binärdateien außerhalb deines Pfads |
-| `img2webp` aus libwebp     | `bun run readme:media`, das die Bilder im README aufnimmt                                                                                                        |
-| OpenSSL                    | Das Erzeugen von `AUTH_SECRET` mit `openssl rand -base64 48`, wie [Umgebungsvariablen](/docs/getting-started/environment-variables) zeigt                        |
+| Werkzeug                   | Nötig für                                                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Die Browser von Playwright | Die Browsertests: `bun run test:e2e:install` installiert Chromium und WebKit samt Systemabhängigkeiten                                                            |
+| Docker                     | `bun run test:visual`, das Chromium im Image <RepositoryFact name="visualBrowserImage" /> ausführt                                                                |
+| FFmpeg                     | Das Kodieren von Lektionsvideos mit `video:encode:*` und `video:publish:*`; `FFMPEG` und `FFPROBE` verweisen die Skripte auf Binärdateien außerhalb deines Pfads  |
+| `img2webp` aus libwebp     | `bun run readme:media`, das die Bilder im README aufnimmt                                                                                                         |
+| `jq`                       | Das Auslesen der Anzahl der Sterne des Repositorys aus der API von GitHub für den Test-Build, den `bun run readme:media` aufnimmt, wie in den Schritten im README |
+| OpenSSL                    | Das Erzeugen von `AUTH_SECRET` mit `openssl rand -base64 48`, wie [Umgebungsvariablen](/docs/getting-started/environment-variables) zeigt                         |
 
 ## Konten
 

@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "Il namespace CACHE e il conteggio delle stelle GitHub che contiene."
+description: "Il namespace CACHE e le sue voci: il conteggio delle stelle GitHub, lo snapshot dei prezzi di Polar e il token della GitHub App."
 metaTitle: "Cloudflare KV: il namespace della cache"
-metaDescription: "Il namespace KV che ogni ambiente collega come CACHE, il conteggio delle stelle GitHub che contiene, come resta coerente e come viene testato."
+metaDescription: "Il namespace KV collegato come CACHE, il conteggio delle stelle, lo snapshot dei prezzi e il token della GitHub App che contiene, e come viene testato."
 ---
 
-Ogni ambiente collega un namespace KV come `CACHE`. Contiene una voce.
+Ogni ambiente collega un namespace KV come `CACHE`. Contiene tre voci, che il Worker può riscrivere ciascuna dalla propria fonte: il conteggio delle stelle GitHub, lo snapshot dei prezzi di Polar e il token di installazione della GitHub App.
 
 ## Conteggio delle stelle GitHub
 
@@ -17,6 +17,19 @@ Il conteggio delle stelle mostrato sul sito, implementato in `src/lib/github.ts`
 - `starCountQuery` mantiene il risultato nella cache delle query per lo stesso tempo: `STAR_COUNT_REFRESH_AFTER_MS` è anche il suo `gcTime` e, in ogni build tranne quella di test, il suo `staleTime`. Il Worker di test risponde all’API di GitHub con un conteggio fisso, quindi lì `starCountStaleTime` non lo fa mai scadere, e una pagina prerenderizzata da `build:test` non richiede il numero di stelle, per quanto vecchia sia la build.
 
 Le voci non hanno una scadenza KV; è `fetchedAt` a decidere quando aggiornarle. La richiesta a GitHub si autentica con le credenziali dell’app OAuth di GitHub `AUTH_GITHUB_CLIENT_ID` e `AUTH_GITHUB_CLIENT_SECRET`.
+
+## Snapshot dei prezzi di Polar
+
+`src/lib/polar-prices.ts` conserva i prezzi dei piani e gli sconti regionali letti da Polar come un unico valore JSON in `polar:prices`, che il Worker scrive in ogni pagina che serve:
+
+- `readPriceSnapshot` legge la voce, con un `cacheTtl` di `PRICE_SNAPSHOT_CACHE_SECONDS`, e legge Polar stesso tramite `refreshPriceSnapshot` quando il namespace non ne contiene nessuna.
+- `refreshPriceSnapshot` riscrive la voce ogni volta che Polar invia un evento di prodotto o di sconto, tramite il suo elemento di `POLAR_EVENT_HANDLERS`.
+
+[Modelli di prezzo](/docs/features/pricing-models#where-prices-come-from) descrive cosa contiene lo snapshot e come lo usano le pagine.
+
+## Token della GitHub App
+
+La [GitHub App](/docs/integrations/github-app) dell’editor del blog conserva il suo token di installazione in `github-app:<owner>/<repo>:installation-token` (`GITHUB_TOKEN_CACHE_KEY`), con una scadenza KV pari a quella del token stesso, e ne chiede uno nuovo a GitHub poco prima.
 
 ## Coerenza e test
 

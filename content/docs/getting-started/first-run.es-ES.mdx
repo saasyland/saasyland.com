@@ -23,7 +23,7 @@ La preview sirve una compilación, así que vuelve a compilarla para ver los cam
 
 ## Desarrollo con Cloudflare
 
-`bun run dev` aplica primero las migraciones pendientes a la base de datos local y después inicia el servidor de desarrollo con recarga en caliente en http://localhost:3000. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, en `.wrangler/state`, así que el desarrollo nunca lee ni escribe los datos de preview o de producción y no necesita iniciar sesión en Cloudflare.
+`bun run dev` aplica primero las migraciones pendientes a la base de datos local y después inicia el servidor de desarrollo con recarga en caliente en <RepositoryFact name="devServerOrigin" />. Sus bindings `DB`, `CACHE`, `MEDIA` y `BUNDLES` son locales, en `.wrangler/state`, y su binding `ANALYTICS` descarta las páginas vistas que recibe, así que el desarrollo nunca lee ni escribe los datos de preview o de producción y no necesita iniciar sesión en Cloudflare.
 
 ```sh
 cp .env.example .env.development

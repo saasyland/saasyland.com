@@ -25,7 +25,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-`db:seed:local` und `dev` wenden beide zuerst noch nicht angewendete Migrationen auf die lokale Datenbank an. Der Entwicklungsserver läuft unter `http://localhost:3000` mit Hot Reload. Seine Bindings `DB`, `CACHE`, `MEDIA` und `BUNDLES` sind lokal, sodass nichts, was du tust, die Daten von Preview oder Produktion erreicht. Mit dem vorbefüllten Admin aus [Der lokale Seed](/docs/tooling/database#the-local-seed) anmelden. `POLAR_SERVER=sandbox` verwenden.
+`db:seed:local` und `dev` wenden beide zuerst noch nicht angewendete Migrationen auf die lokale Datenbank an. Der Entwicklungsserver läuft unter <RepositoryFact name="devServerOrigin" /> mit Hot Reload. Seine Bindings `DB`, `CACHE`, `MEDIA`, `BUNDLES` und `ANALYTICS` sind lokal, sodass nichts, was du tust, die Daten von Preview oder Produktion erreicht. Mit dem vorbefüllten Admin aus [Der lokale Seed](/docs/tooling/database#the-local-seed) anmelden. `POLAR_SERVER=sandbox` verwenden.
 
 ## Serverfehler lesen
 

@@ -25,7 +25,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-`db:seed:local` i `dev` najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy danych. Serwer deweloperski działa pod `http://localhost:3000` z przeładowaniem na gorąco. Jego bindingi `DB`, `CACHE`, `MEDIA` i `BUNDLES` są lokalne, więc nic, co robisz, nie dociera do danych preview ani produkcji. Zaloguj się jako administrator z [lokalnych danych początkowych](/docs/tooling/database#the-local-seed). Ustaw `POLAR_SERVER=sandbox`.
+`db:seed:local` i `dev` najpierw stosują jeszcze niezastosowane migracje do lokalnej bazy danych. Serwer deweloperski działa pod <RepositoryFact name="devServerOrigin" /> z przeładowaniem na gorąco. Jego bindingi `DB`, `CACHE`, `MEDIA`, `BUNDLES` i `ANALYTICS` są lokalne, więc nic, co robisz, nie dociera do danych preview ani produkcji. Zaloguj się jako administrator z [lokalnych danych początkowych](/docs/tooling/database#the-local-seed). Ustaw `POLAR_SERVER=sandbox`.
 
 ## Odczytuj błędy serwera
 

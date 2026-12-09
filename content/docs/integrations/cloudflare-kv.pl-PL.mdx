@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "Przestrzeń nazw CACHE i przechowywana w niej liczba gwiazdek na GitHubie."
-metaDescription: "Przestrzeń nazw KV, którą każde środowisko wiąże jako CACHE, przechowywana w niej liczba gwiazdek na GitHubie, jej spójność i testy."
+description: "Przestrzeń nazw CACHE i jej wpisy: liczba gwiazdek na GitHubie, migawka cen z Polara i token GitHub App."
+metaDescription: "Przestrzeń nazw KV, którą każde środowisko wiąże jako CACHE: gwiazdki z GitHuba, migawka cen i token GitHub App, które w niej są, oraz jej testy."
 metaTitle: "Cloudflare KV: przestrzeń nazw na cache"
 ---
 
-Każde środowisko wiąże przestrzeń nazw KV jako `CACHE`. Przechowuje ona jeden wpis.
+Każde środowisko wiąże przestrzeń nazw KV jako `CACHE`. Przechowuje ona trzy wpisy, z których każdy Worker może zapisać ponownie ze źródła: liczbę gwiazdek na GitHubie, migawkę cen z Polara i token instalacji GitHub App.
 
 ## Liczba gwiazdek na GitHubie
 
@@ -17,6 +17,19 @@ Liczbę gwiazdek widoczną na stronie obsługuje `src/lib/github.ts`:
 - `starCountQuery` przechowuje wynik w cache zapytań równie długo: `STAR_COUNT_REFRESH_AFTER_MS` to także jego `gcTime` i, w każdym buildzie poza testowym, jego `staleTime`. Testowy Worker zastępuje API GitHuba atrapą, która zwraca stałą liczbę, więc tam `starCountStaleTime` nigdy nie pozwala jej się zestarzeć, a strona prerenderowana przez `build:test` nie pyta o liczbę gwiazdek, niezależnie od tego, jak dawno powstał build.
 
 Wpisy nie mają ustawionego czasu wygaśnięcia w KV; o odświeżeniu decyduje `fetchedAt`. Żądanie do GitHuba uwierzytelnia się danymi aplikacji GitHub OAuth `AUTH_GITHUB_CLIENT_ID` i `AUTH_GITHUB_CLIENT_SECRET`.
+
+## Migawka cen z Polara
+
+`src/lib/polar-prices.ts` przechowuje ceny pakietów i rabaty regionalne odczytane z Polara jako jedną wartość JSON pod kluczem `polar:prices`, a Worker wpisuje je w każdą serwowaną stronę:
+
+- `readPriceSnapshot` odczytuje wpis z `cacheTtl` równym `PRICE_SNAPSHOT_CACHE_SECONDS`, a gdy przestrzeń nazw go nie ma, odczytuje Polara bezpośrednio przez `refreshPriceSnapshot`.
+- `refreshPriceSnapshot` zapisuje wpis ponownie za każdym razem, gdy Polar wyśle zdarzenie produktu lub rabatu, przez swój element `POLAR_EVENT_HANDLERS`.
+
+Strona [Modele cenowe](/docs/features/pricing-models#where-prices-come-from) opisuje, co zawiera migawka i jak korzystają z niej strony.
+
+## Token GitHub App
+
+[GitHub App](/docs/integrations/github-app) edytora bloga przechowuje swój token instalacji pod kluczem `github-app:<owner>/<repo>:installation-token` (`GITHUB_TOKEN_CACHE_KEY`) z czasem wygaśnięcia w KV równym wygaśnięciu samego tokenu i krótko przed nim prosi GitHuba o nowy.
 
 ## Spójność i testy
 

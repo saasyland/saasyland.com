@@ -9,7 +9,7 @@ Cette page décrit la facturation de saasyland.com lui-même. Dans un projet gé
 
 Les forfaits sont tarifés dans Polar, et le site y lit ses prix. L’administration n’a pas d’écran de tarification : elle crée, modifie et archive les [produits](/docs/features/products), chaque nouveau produit avec un seul prix payé en une fois, et la gestion des prix et des modèles de tarification depuis l’administration figure sur la [feuille de route](/docs/project/roadmap).
 
-## D’où viennent les prix
+## D’où viennent les prix [#where-prices-come-from]
 
 - **Polar** : les produits que désignent `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` et `POLAR_PRODUCT_ID_AGENCY` portent les prix, aujourd’hui `core` <TierPrice tier="core" />, `complete` <TierPrice tier="complete" /> et `agency` <TierPrice tier="agency" />. Un prix se modifie dans Polar, et chaque page affiche le nouveau prix.
 - **L’instantané** : `readPolarPrices` (`src/integrations/polar/polar.prices.ts`) lit le premier prix fixe de chaque produit non archivé, ainsi que toutes les remises régionales. `src/lib/polar-prices.ts` les conserve sous la forme d’une seule valeur JSON, sous la clé `polar:prices` de l’espace de noms KV `CACHE`. Un élément de `POLAR_EVENT_HANDLERS` les relit lors des événements Polar `product.created`, `product.updated`, `discount.created`, `discount.updated` et `discount.deleted`, et `readPriceSnapshot` interroge Polar directement quand l’espace de noms ne contient aucun instantané. Un Worker met sa lecture en cache pendant `PRICE_SNAPSHOT_CACHE_SECONDS`, si bien qu’une modification atteint chaque site Cloudflare dans ce délai.

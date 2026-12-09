@@ -116,7 +116,7 @@ const REUSE_TAGS = { accent: (chunks: ReactNode) => <strong className="font-medi
 
 ## プロバイダー
 
-ハイドレーション後に変化するプロバイダーは、それを必要とするウィジェットだけを包み、ルートの `Outlet` は包みません。`ThemeProvider` は `Toaster` とドキュメントの `ThemeSwitch` を、`MotionProvider` はランディングページのセクション、ブログの一覧、ブログのアーカイブページ、`LicenseOffer` のプランのカードを包みます。`AriaProvider` はルートの outlet を、`TranslationsProvider` はドキュメントの body を包みます。どの画面にも必要なためです。
+ハイドレーション後に変化するプロバイダーは、それを必要とするウィジェットだけを包み、ルートの `Outlet` は包みません。`ThemeProvider` は `Toaster` とドキュメントの `ThemeSwitch` を、`MotionProvider` はランディングページのセクションや `LicenseOffer` のプランのカードのように、アニメーションする部分だけを包みます（すべての場所は[プロバイダー](/docs/architecture/providers)に一覧があります）。`AriaProvider` はルートの outlet を、`TranslationsProvider` はドキュメントの body を包みます。どの画面にも必要なためです。
 
 ## 関連ガイド
 

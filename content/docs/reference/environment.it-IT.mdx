@@ -7,7 +7,7 @@ description: "File di ambiente, secret e binding Cloudflare per ciascun ambiente
 
 | File               | Versionato | Usato da                                                                                                                                           |
 | ------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env.example`     | Sì         | Elenca ogni secret con un valore vuoto                                                                                                             |
+| `.env.example`     | Sì         | Elenca ogni secret richiesto dagli ambienti distribuiti, con un valore vuoto                                                                       |
 | `.env.development` | No         | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                |
 | `.env.preview`     | No         | `deploy:preview` (i secret dichiarati), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | No         | `deploy:production` (i secret dichiarati), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |

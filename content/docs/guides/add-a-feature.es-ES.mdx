@@ -52,7 +52,7 @@ Crea el espacio de nombres de la página, y si hace falta uno de validación, en
 
 ## 7. Prueba y verifica
 
-Cubre los casos de uso, los componentes y la ruta y, después, ejecuta las comprobaciones y las specs de la funcionalidad; la CI ejecuta la suite completa del navegador antes de que se fusione la pull request:
+Cubre los casos de uso, los componentes y la ruta, enumera cada flujo que añade la funcionalidad en `e2e/data/<feature>.flows.ts` con la prueba que lo realiza (`bun run check:flows`) y, después, ejecuta las comprobaciones y las specs de la funcionalidad; la CI ejecuta la suite completa del navegador antes de que se fusione la pull request:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Cuando la pull request tenga su número, añade su entrada del registro de cambios, `content/changelog/<number>.<locale>.mdx` en cada locale ([Entradas del registro de cambios](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Escribir tests](/docs/guides/writing-tests)
 - [Lista de comprobación de seguridad](/docs/guides/security-checklist)

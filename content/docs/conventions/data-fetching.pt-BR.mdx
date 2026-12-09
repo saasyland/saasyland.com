@@ -49,7 +49,7 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-As traduções (`messagesQueryOptions`) e a contagem de estrelas do GitHub (`starCountQuery`) são queries públicas. Todas as outras queries pertencem ao usuário autenticado. Quando o usuário muda, `removeUserData` em `auth.session.ts` remove essas queries e todas as mutations e mantém as públicas, então o próximo usuário nunca vê os dados do anterior e uma página pré-renderizada mantém os dados com que foi renderizada: a flag acompanha cada query que o servidor desidrata na página. Uma query sem a flag é buscada de novo para o próximo usuário, o que custa uma requisição e nunca vaza dados, então marque uma query como pública apenas quando a sua função de servidor nunca lê a sessão. `auth.session.test.ts` executa todas as queries públicas e falha se alguma delas ler a sessão, ou se um arquivo de código declarar uma query pública que o teste não executa. O teste as lista em `PUBLIC_QUERIES`, cada uma sob a chave do arquivo de código que a declara.
+As traduções (`messagesQueryOptions`), a contagem de estrelas do GitHub (`starCountQuery`) e as listas de posts da landing page e do blog (`landingNotesQuery`, `comparedPostsQuery`) são queries públicas. Todas as outras queries pertencem ao usuário autenticado. Quando o usuário muda, `removeUserData` em `auth.session.ts` remove essas queries e todas as mutations e mantém as públicas, então o próximo usuário nunca vê os dados do anterior e uma página pré-renderizada mantém os dados com que foi renderizada: a flag acompanha cada query que o servidor desidrata na página. Uma query sem a flag é buscada de novo para o próximo usuário, o que custa uma requisição e nunca vaza dados, então marque uma query como pública apenas quando a sua função de servidor nunca lê a sessão. `auth.session.test.ts` executa todas as queries públicas e falha se alguma delas ler a sessão, ou se um arquivo de código declarar uma query pública que o teste não executa. O teste as lista em `PUBLIC_QUERIES`, cada uma sob a chave do arquivo de código que a declara.
 
 ## Validade
 
@@ -66,7 +66,7 @@ const queryClient = new QueryClient({
 })
 ```
 
-Uma query que precisa de outra validade define `staleTime` com uma constante nomeada que diz o porquê: `PLAYBACK_STALE_MS` (uma hora, dentro do tempo de vida de uma URL de reprodução assinada), `STAR_COUNT_REFRESH_AFTER_MS` para a contagem de estrelas do GitHub (`starCountStaleTime` a troca por `Infinity` no build de teste), `Infinity` para as mensagens de tradução, que só mudam com um deploy. Nunca crie um `QueryClient` no nível do módulo; no servidor, ele compartilharia os dados de um usuário com a requisição seguinte.
+Uma query que precisa de outra validade define `staleTime` com uma constante nomeada que diz o porquê: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, dentro do tempo de vida de uma URL de reprodução assinada), `STAR_COUNT_REFRESH_AFTER_MS` para a contagem de estrelas do GitHub (`starCountStaleTime` a troca por `Infinity` no build de teste), `Infinity` para as mensagens de tradução, que só mudam com um deploy. Nunca crie um `QueryClient` no nível do módulo; no servidor, ele compartilharia os dados de um usuário com a requisição seguinte.
 
 ## Os loaders pré-carregam, os componentes leem
 

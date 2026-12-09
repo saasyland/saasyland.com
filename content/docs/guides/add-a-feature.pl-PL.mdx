@@ -52,7 +52,7 @@ Utwórz przestrzeń nazw strony, a w razie potrzeby także przestrzeń nazw wali
 
 ## 7. Przetestuj i sprawdź
 
-Pokryj testami przypadki użycia, komponenty i trasę, a potem uruchom kontrole i testy przeglądarkowe tej funkcji; CI uruchamia wszystkie testy w przeglądarce, zanim pull request zostanie scalony:
+Pokryj testami przypadki użycia, komponenty i trasę, wpisz każdy przepływ, który dodaje funkcja, do `e2e/data/<feature>.flows.ts` razem z testem, który go wykonuje (`bun run check:flows`), a potem uruchom kontrole i testy przeglądarkowe tej funkcji; CI uruchamia wszystkie testy w przeglądarce, zanim pull request zostanie scalony:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Gdy pull request ma już numer, dodaj jego wpis na liście zmian, `content/changelog/<number>.<locale>.mdx` w każdym języku ([Wpisy na liście zmian](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Pisanie testów](/docs/guides/writing-tests)
 - [Lista kontrolna bezpieczeństwa](/docs/guides/security-checklist)

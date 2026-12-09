@@ -9,7 +9,7 @@ metaTitle: "Apresentação: componentes, e-mails e estilos"
 - `presentation/components/shadcn`: primitivos do shadcn/ui na variante React Aria Components
 - `presentation/components/custom`: componentes da aplicação
 - `presentation/emails`: templates do React Email
-- `presentation/styles`: `globals.css` (o único build do Tailwind), `docs.css` (CSS puro carregado apenas pelos layouts de `/docs` e `/blog`), `fonts.css` e `typeset.css`
+- `presentation/styles`: `globals.css` (o único build do Tailwind), `docs.css` (CSS puro carregado apenas pelos layouts de `/docs` e `/blog`), `fonts.css`, `typeset.css` e `post-body-editor.css` (CSS puro que só o campo de corpo do editor do blog importa)
 - `presentation/theme`: `THEME` (claro, escuro, sistema; nome do cookie; padrão)
 - `presentation/branding`: nome do app, domínio, URLs e repositório do GitHub
 - `presentation/document-assets.ts`: a folha de estilos do documento e os preloads de fontes de cada locale
@@ -17,7 +17,7 @@ metaTitle: "Apresentação: componentes, e-mails e estilos"
 ## Organização dos componentes
 
 - Componentes compartilhados são arquivos planos em `custom/`, por exemplo `footer.tsx`, `navigation.tsx`, `data-grid.tsx` e `locale-switcher.tsx`.
-- Componentes de uma única parte do site ficam na pasta dela: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` ou `settings/`. As páginas do admin têm pasta própria, como em `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
+- Componentes de uma única parte do site ficam na pasta dela: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` ou `settings/`. As páginas do admin têm pasta própria, como em `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
 - Cada arquivo contém um widget, diálogo, formulário ou definição de colunas. As colunas de tabela ficam em `<entity>-columns.tsx`, ao lado dos outros componentes da página.
 - Os arquivos de rota apenas compõem esses componentes. Dados compartilhados por vários arquivos ficam em `src/data`; uma constante usada por um único componente permanece no arquivo dele.
 

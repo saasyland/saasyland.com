@@ -116,7 +116,7 @@ Affichez les alternatives avec une paire de conditions `&&` ou un retour anticip
 
 ## Fournisseurs
 
-Les fournisseurs qui changent après l’hydratation n’enveloppent que les widgets qui en ont besoin, jamais un `Outlet` de route : `ThemeProvider` enveloppe le `Toaster` et le `ThemeSwitch` de la documentation, et `MotionProvider` enveloppe les sections de la page d’accueil, la liste du blog, les pages d’archive du blog et les cartes d’offres de `LicenseOffer`. `AriaProvider` enveloppe l’outlet racine et `TranslationsProvider` le corps du document, car tous les écrans en ont besoin.
+Les fournisseurs qui changent après l’hydratation n’enveloppent que les widgets qui en ont besoin, jamais un `Outlet` de route : `ThemeProvider` enveloppe le `Toaster` et le `ThemeSwitch` de la documentation, et `MotionProvider` n’enveloppe que les parties qui s’animent, comme les sections de la page d’accueil et les cartes d’offres de `LicenseOffer` ([Providers](/docs/architecture/providers) les liste toutes). `AriaProvider` enveloppe l’outlet racine et `TranslationsProvider` le corps du document, car tous les écrans en ont besoin.
 
 ## Guides associés
 

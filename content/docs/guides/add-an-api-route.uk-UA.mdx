@@ -14,7 +14,7 @@ metaTitle: "Маршрут API для вебхуків і зовнішніх в�
 | `src/routes/api/index.ts`    | `/api`                                       | Перевірка середовища виконання, що повертає `{ "runtime": "cloudflare-workers" }`     |
 | `src/routes/api/cli.v1.*.ts` | <RepositoryFact name="cliApiBasePath" />`/*` | [API ліцензій для CLI](/docs/features/cli-licence-api), який викликає CLI `saasyland` |
 
-Плагін Polar не додає маршруту оформлення замовлення; оформлення замовлення починається в серверних функціях `startCheckout` модулів замовлень і ліцензій, і обидві створюють його через `createCheckout`. Вебхуки Polar надходять на `/api/auth/polar/webhooks`; плагін Polar для Better Auth перевіряє їхній підпис через `POLAR_WEBHOOK_SECRET`, перш ніж `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) передасть кожну подію обробникам замовлень, підписок і ліцензій, перелічених у `POLAR_EVENT_HANDLERS`.
+Плагін Polar не додає маршруту оформлення замовлення; оформлення замовлення починається в серверних функціях `startCheckout` модулів замовлень і ліцензій, і обидві створюють його через `createCheckout`. Вебхуки Polar надходять на `/api/auth/polar/webhooks`; плагін Polar для Better Auth перевіряє їхній підпис через `POLAR_WEBHOOK_SECRET`, перш ніж `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) передасть кожну подію обробникам, перелічених у `POLAR_EVENT_HANDLERS`: обробникам замовлень, підписок і ліцензій та тому, що оновлює знімок цін на події продуктів і знижок.
 
 ## Напишіть обробник
 

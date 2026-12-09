@@ -52,7 +52,7 @@ Den Seiten-Namespace und gegebenenfalls einen Validierungs-Namespace in jeder Lo
 
 ## 7. Testen und prüfen
 
-Die Use-Cases, Komponenten und die Route mit Tests abdecken und anschließend die Gates und die Specs des Features ausführen; die CI führt die gesamte Browser-Suite aus, bevor der Pull-Request gemergt wird:
+Die Use-Cases, Komponenten und die Route mit Tests abdecken, jeden Flow, den das Feature hinzufügt, mit dem Test, der ihn durchspielt, in `e2e/data/<feature>.flows.ts` eintragen (`bun run check:flows`) und anschließend die Gates und die Specs des Features ausführen; die CI führt die gesamte Browser-Suite aus, bevor der Pull-Request gemergt wird:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Sobald der Pull-Request seine Nummer hat, seinen Changelog-Eintrag anlegen, `content/changelog/<number>.<locale>.mdx` in jeder Locale ([Changelog-Einträge](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Tests schreiben](/docs/guides/writing-tests)
 - [Sicherheits-Checkliste](/docs/guides/security-checklist)

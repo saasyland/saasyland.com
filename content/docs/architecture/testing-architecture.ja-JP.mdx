@@ -71,12 +71,13 @@ bun run test:journey
 
 `.github/workflows/ci.yml` はプルリクエストとマージキューのグループで実行され、マージキューがテストしていないコミットが `main` に push されたときは `.github/workflows/deploy.yml` がそれを実行します。
 
-1. `bun run check`：フォーマット、lint、型チェック、`check:comments`、`check:i18n`、`check:content`、`check:flows`、`check:skills`
+1. `bun run check`：`generate:cn`、`check:comments`、`check:i18n`、`check:content`、`check:glossary`、`check:flows`、`check:skills`、その後にフォーマット、lint、型チェック
 2. <RepositoryFact name="vitestShards" /> 個のシャードで並列に実行する `bun run
    test:coverage`。最後のジョブがそのカバレッジを統合し、しきい値と照合します
 3. `scripts/features.ts` のシナリオごとに 1 回ずつ並列に実行する `bun run check:features`
 4. ブラウザーごとに 1 回のテストビルドの後、Chromium と WebKit の Playwright スイートをそれぞれ <RepositoryFact name="e2eShards" /> 個のシャードで並列に実行
-5. トラフィックを処理しないバージョンとしてのプレビュー用 Worker のアップロード、`main` ではさらにプレビュー環境と本番環境へのデプロイ
+5. プレビュー用 Worker の新しいバージョンとしてのアップロード（プルリクエストは専用の `pr-<number>` プレビュー URL で開ける）、`main` ではさらにプレビュー環境と本番環境へのデプロイ
+6. 本番の依存関係の CycloneDX SBOM（`deps:sbom`）。`sbom` アーティファクトとしてアップロード
 
 ## 関連ページ
 

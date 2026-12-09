@@ -9,7 +9,7 @@ metaDescription: "プランの価格の決め方です。Polar の製品、地�
 
 プランの価格は Polar で設定し、サイトはそこから価格を読み取ります。管理画面に価格の画面はありません。管理画面では[製品](/docs/features/products)を作成、編集、アーカイブでき、新しい製品には一回払いの価格が付きます。管理画面からの価格と料金モデルの管理は[ロードマップ](/docs/project/roadmap)にあります。
 
-## 価格の出どころ
+## 価格の出どころ [#where-prices-come-from]
 
 - **Polar**: `POLAR_PRODUCT_ID_CORE`、`POLAR_PRODUCT_ID_COMPLETE`、`POLAR_PRODUCT_ID_AGENCY` が指す製品が価格を持ちます。現在は `core` <TierPrice tier="core" />、`complete` <TierPrice tier="complete" />、`agency` <TierPrice tier="agency" /> です。Polar で価格を変えると、すべてのページに新しい価格が表示されます。
 - **スナップショット**: `readPolarPrices`（`src/integrations/polar/polar.prices.ts`）は、アーカイブされていない各製品の最初の固定価格と、すべての地域割引を読み取ります。`src/lib/polar-prices.ts` はそれらを 1 つの JSON 値として、`CACHE` KV 名前空間の `polar:prices` に保存します。`POLAR_EVENT_HANDLERS` の 1 つの要素が、Polar の `product.created`、`product.updated`、`discount.created`、`discount.updated`、`discount.deleted` の各イベントで価格を読み直し、名前空間にスナップショットがないときは `readPriceSnapshot` が Polar を直接読み取ります。Worker は読み取った結果を `PRICE_SNAPSHOT_CACHE_SECONDS` の間キャッシュするため、変更はその時間内にすべての Cloudflare の拠点に届きます。

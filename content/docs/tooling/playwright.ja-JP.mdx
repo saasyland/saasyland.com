@@ -32,7 +32,7 @@ bun run test:journey
 
 ## 設定 [#configuration]
 
-`playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または `http://127.0.0.1:3000`（`src/data/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/tooling/ci-cd#checks)）。
+`playwright.config.ts` は `e2e/specs/` のスペックを実行し、`chromium`（Desktop Chrome）と `webkit`（Desktop Safari）のプロジェクトを定義し、`PLAYWRIGHT_BASE_URL` または <RepositoryFact name="localServerOrigin" />（`src/data/local-server.ts` の `LOCAL_SERVER_ORIGIN`） を使います。ローカルでは、Web サーバーのコマンドが `db:reset:test`、`build:test`、`start:test` を実行し、その URL ですでに応答しているサーバーがあれば再利用します。CI では 1 つのジョブがビルドを準備し、スイートを分担する <RepositoryFact name="e2eShards" /> 個のシャードがそれぞれそのビルドを展開し、Playwright はサーバーを起動するだけです（[CI/CD](/docs/tooling/ci-cd#checks)）。
 
 | 設定       | ローカル                                         | CI                                            |
 | ---------- | ------------------------------------------------ | --------------------------------------------- |
@@ -44,7 +44,7 @@ bun run test:journey
 
 ## 他のワークツリーと並行して実行する [#running-beside-other-worktrees]
 
-Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は `127.0.0.1:3000` と `localhost:3000`、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/data/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`playwright.config.ts` は何かをビルドする前に停止します。
+Better Auth とニュースレターのリンクがリクエストのホストを確認するため、テストビルドはテストモードで信頼するホストからのリクエストだけを受け付けます。対象は <RepositoryFact name="localHosts" />、およびポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `127.0.0.1` と `localhost` で、この範囲は `src/data/local-server.ts` の `TEST_SERVER_PORTS` が決めます。それ以外のポートではサインインとコースのページが失敗するため、`PLAYWRIGHT_BASE_URL` が別のホストを指していると、`playwright.config.ts` は何かをビルドする前に停止します。
 
 ポートを選ぶ設定は `PLAYWRIGHT_BASE_URL` だけです。Playwright はその URL を開き、そのポートで `start:test` を起動します。他のワークツリーが同時にスイートを実行するときは、ワークツリーごとに範囲内の専用ポートを割り当てます。そのポートで何も待ち受けていないことを確認してから、そこでスイートを実行します。
 
@@ -145,7 +145,7 @@ bun run test:visual:update
 
 CLI の各端末はテストの出力フォルダー内のディレクトリで、CLI はそれをホームディレクトリとして使います。CLI の環境には `PATH`、そのホームディレクトリ、npm のキャッシュ、`SAASYLAND_*` 変数しかないため、スイートの認証情報が CLI に渡ることはありません。失敗したテストが支払い済みのまま残した注文は、テストの終了時に返金されます。アカウントはそれぞれ返金済みのライセンスとともにプレビューに残ります。
 
-スイートはこれらの値を環境変数から、またはファイルがあれば `.env.preview` から読み込み、値がなければ最初のテストの前に停止します。CI では `journey.yml` が GitHub の環境 `Preview` から読み込みます。
+スイートはこれらの値を環境変数から、またはファイルがあれば `.env.preview` から読み込み、値がなければ最初のテストの前に停止します。環境変数の値はファイルの値より優先されます。CI では `journey.yml` が GitHub の環境 `Preview` から読み込みます。`.env.preview` にあるサイト自体の `POLAR_ACCESS_TOKEN` は [Polar の設定](/docs/getting-started/polar-setup)に挙げたスコープしか持たず、`benefits:read` がないため、ローカルで実行するときはジャーニースイート用のサンドボックスのトークンを環境変数に設定します。
 
 | 変数                                                                            | 用途                                                                                                                                                                 |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

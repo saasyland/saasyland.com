@@ -7,10 +7,11 @@ description: "Rollen, Berechtigungs-Statements und die Serverfunktionen, die sie
 
 ## Rollen
 
-| Rolle | Code       | Berechtigungen                                                                                                    |
-| ----- | ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| Admin | `admin`    | Alle unten aufgeführten Anwendungs-Statements sowie die Admin-Statements von Better Auth für `user` und `session` |
-| Kunde | `customer` | Keine. Kunden können Serverfunktionen aufrufen, die nur eine Session verlangen.                                   |
+| Rolle     | Code       | Berechtigungen                                                                                                                       |
+| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin     | `admin`    | Alle unten aufgeführten Anwendungs-Statements sowie die Admin-Statements von Better Auth für `user` und `session`                    |
+| Redakteur | `editor`   | <RepositoryFact name="editorStatements" />: die Inhaltsansichten, ohne Benutzer, Bestellungen, Produkte, Einstellungen und Audit-Log |
+| Kunde     | `customer` | Keine. Kunden können Serverfunktionen aufrufen, die nur eine Session verlangen.                                                      |
 
 Neue Nutzer erhalten `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
 

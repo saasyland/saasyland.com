@@ -32,7 +32,7 @@ bun run test:journey
 
 ## Configuration
 
-`playwright.config.ts` runs the specs in `e2e/specs/`, defines the `chromium` (Desktop Chrome) and `webkit` (Desktop Safari) projects and uses `PLAYWRIGHT_BASE_URL` or `http://127.0.0.1:3000` (`LOCAL_SERVER_ORIGIN` from `src/data/local-server.ts`). Locally the web server command runs `db:reset:test`, `build:test` and `start:test`, and reuses a server that already answers at that URL. In CI one job prepares the build, each of the <RepositoryFact name="e2eShards" /> shards that share the suite unpacks it, and Playwright only starts the server ([CI/CD](/docs/tooling/ci-cd#checks)).
+`playwright.config.ts` runs the specs in `e2e/specs/`, defines the `chromium` (Desktop Chrome) and `webkit` (Desktop Safari) projects and uses `PLAYWRIGHT_BASE_URL` or <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` from `src/data/local-server.ts`). Locally the web server command runs `db:reset:test`, `build:test` and `start:test`, and reuses a server that already answers at that URL. In CI one job prepares the build, each of the <RepositoryFact name="e2eShards" /> shards that share the suite unpacks it, and Playwright only starts the server ([CI/CD](/docs/tooling/ci-cd#checks)).
 
 | Setting  | Local                                            | CI                                            |
 | -------- | ------------------------------------------------ | --------------------------------------------- |
@@ -44,7 +44,7 @@ bun run test:journey
 
 ## Running beside other worktrees
 
-The test build accepts requests only from the hosts it trusts in test mode, because Better Auth and the newsletter links check the request's host: `127.0.0.1:3000` and `localhost:3000`, and `127.0.0.1` and `localhost` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, set by `TEST_SERVER_PORTS` in `src/data/local-server.ts`. On any other port the sign-in and course pages fail, so `playwright.config.ts` stops before it builds anything when `PLAYWRIGHT_BASE_URL` names another host.
+The test build accepts requests only from the hosts it trusts in test mode, because Better Auth and the newsletter links check the request's host: <RepositoryFact name="localHosts" />, and `127.0.0.1` and `localhost` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, set by `TEST_SERVER_PORTS` in `src/data/local-server.ts`. On any other port the sign-in and course pages fail, so `playwright.config.ts` stops before it builds anything when `PLAYWRIGHT_BASE_URL` names another host.
 
 `PLAYWRIGHT_BASE_URL` is the one setting that chooses the port: Playwright opens that URL and starts `start:test` on its port. When other worktrees run their suites at the same time, give each worktree its own port from the range. Check that nothing listens on it, then run the suite there:
 
@@ -145,7 +145,7 @@ The tests run one after another because each one signs up from the runner's addr
 
 Every CLI machine is a directory in the test's output folder that the CLI uses as its home, and the CLI runs with nothing in its environment but `PATH`, that home, an npm cache and the `SAASYLAND_*` variables, so none of the suite's credentials reach it. An order that a failed test leaves paid is refunded when the test ends. The accounts stay on preview, each with a refunded licence.
 
-The suite reads these values from the environment, or from `.env.preview` when the file exists, and stops before the first test without them; in CI, `journey.yml` reads them from the GitHub environment `Preview`:
+The suite reads these values from the environment, or from `.env.preview` when the file exists, and stops before the first test without them; a value in the environment wins over the file. In CI, `journey.yml` reads them from the GitHub environment `Preview`. The site's own `POLAR_ACCESS_TOKEN` in `.env.preview` has only the scopes that [Polar setup](/docs/getting-started/polar-setup) lists, without `benefits:read`, so a local run sets the journey's sandbox token in the environment:
 
 | Variable                                                                        | Used for                                                                                                                                                                |
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

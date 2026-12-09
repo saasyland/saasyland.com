@@ -104,4 +104,4 @@ const deleteUser = useMutation({
 
 ## Testen
 
-`use-cases/__test__/<operation>.test.ts` anlegen. `executeMutation` und `executeQuery` aus `~/src/platform/testing/lib/query` führen die Optionen über einen echten `QueryClient` aus, und das Test-Setup leitet die Server-Funktion durch ihre echte Middleware und ihren echten Validator. Erfolg, jeden geworfenen Code und die Berechtigungsprüfung abdecken. Siehe [Tests schreiben](/docs/guides/writing-tests).
+`use-cases/__test__/<operation>.test.ts` anlegen oder die Fälle in den gruppierten Use-Case-Test des Moduls aufnehmen, wenn es einen hat ([Dateien und Benennung](/docs/conventions/files-and-naming)). `executeMutation` und `executeQuery` aus `~/src/platform/testing/lib/query` führen die Optionen über einen echten `QueryClient` aus, und das Test-Setup leitet die Server-Funktion durch ihre echte Middleware und ihren echten Validator. Erfolg, jeden geworfenen Code und die Berechtigungsprüfung abdecken. Siehe [Tests schreiben](/docs/guides/writing-tests).

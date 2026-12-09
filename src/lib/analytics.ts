@@ -22,6 +22,8 @@ import {
   timeSeries,
 } from "~/src/modules/_core/utils/time-series"
 
+import { ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
+
 import { MILLISECONDS_PER_SECOND } from "~/src/lib/duration"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
@@ -37,8 +39,6 @@ export const ANALYTICS_QUERY_KEYS = {
   ALL: ["analytics"],
   TRAFFIC: ["analytics", "traffic"],
 } as const
-
-const TOP_ROWS = 10
 
 const count = zod.coerce.number()
 
@@ -89,9 +89,9 @@ const scopeOf = (host: string, since: Date): string =>
 
 const trafficQueries = (series: TimeSeries, scope: string) => ({
   buckets: `SELECT formatDateTime(timestamp, '${BUCKET_SQL_FORMATS[series.bucket]}') AS bucket, ${weighted(PAGE_VIEW)} AS views, ${weighted(VISIT)} AS visits, ${weighted(SIGN_UP_WITH_TIER)} AS signUps, ${weighted(CHECKOUT)} AS checkouts ${scope} GROUP BY bucket`,
-  countries: `SELECT ${analyticsColumn("country")} AS country, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY country ORDER BY visits DESC LIMIT ${String(TOP_ROWS)}`,
-  pages: `SELECT ${analyticsColumn("path")} AS page, sum(_sample_interval) AS views ${scope} AND ${PAGE_VIEW} GROUP BY page ORDER BY views DESC LIMIT ${String(TOP_ROWS)}`,
-  sources: `SELECT if(${analyticsColumn("utmSource")} != '', ${analyticsColumn("utmSource")}, ${analyticsColumn("referrer")}) AS source, ${analyticsColumn("utmCampaign")} AS campaign, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY source, campaign ORDER BY visits DESC LIMIT ${String(TOP_ROWS)}`,
+  countries: `SELECT ${analyticsColumn("country")} AS country, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY country ORDER BY visits DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
+  pages: `SELECT ${analyticsColumn("path")} AS page, sum(_sample_interval) AS views ${scope} AND ${PAGE_VIEW} GROUP BY page ORDER BY views DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
+  sources: `SELECT if(${analyticsColumn("utmSource")} != '', ${analyticsColumn("utmSource")}, ${analyticsColumn("referrer")}) AS source, ${analyticsColumn("utmCampaign")} AS campaign, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY source, campaign ORDER BY visits DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
 })
 
 const totalOf = (rows: readonly zod.infer<typeof bucketRow>[], key: keyof TrafficTotals): number =>

@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "The CACHE namespace and the GitHub star count it holds."
-metaDescription: "The KV namespace every environment binds as CACHE, the GitHub star count it holds, how it stays consistent and how it is tested."
+description: "The CACHE namespace and its entries: the GitHub star count, the Polar price snapshot and the GitHub App token."
+metaDescription: "The KV namespace every environment binds as CACHE, the star count, price snapshot and GitHub App token it holds, and how it is tested."
 metaTitle: "Cloudflare KV: the cache namespace"
 ---
 
-Every environment binds a KV namespace as `CACHE`. It holds one entry.
+Every environment binds a KV namespace as `CACHE`. It holds three entries, each of which the Worker can write again from its source: the GitHub star count, the Polar price snapshot and the GitHub App's installation token.
 
 ## GitHub star count
 
@@ -17,6 +17,19 @@ The star count shown on the site, implemented in `src/lib/github.ts`:
 - `starCountQuery` keeps the result in the query cache for as long: `STAR_COUNT_REFRESH_AFTER_MS` is also its `gcTime` and, in every build but the test build, its `staleTime`. The test Worker answers the GitHub API with one fixed count, so there `starCountStaleTime` never lets the count go stale, and a page that `build:test` prerendered asks for no star count, however long ago it was built.
 
 Entries have no KV expiration; `fetchedAt` decides when to refresh. The GitHub request authenticates with the GitHub OAuth app credentials `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET`.
+
+## Polar price snapshot
+
+`src/lib/polar-prices.ts` keeps the tier prices and the regional discounts read from Polar as one JSON value under `polar:prices`, which the Worker writes into every page it serves:
+
+- `readPriceSnapshot` reads the entry, with a `cacheTtl` of `PRICE_SNAPSHOT_CACHE_SECONDS`, and reads Polar itself through `refreshPriceSnapshot` when the namespace holds none.
+- `refreshPriceSnapshot` writes the entry again whenever Polar sends a product or discount event, through its element of `POLAR_EVENT_HANDLERS`.
+
+[Pricing models](/docs/features/pricing-models#where-prices-come-from) describes what the snapshot holds and how the pages use it.
+
+## GitHub App token
+
+The blog editor's [GitHub App](/docs/integrations/github-app) keeps its installation token under `github-app:<owner>/<repo>:installation-token` (`GITHUB_TOKEN_CACHE_KEY`) with a KV expiration at the token's own expiry, and asks GitHub for a new one shortly before then.
 
 ## Consistency and tests
 

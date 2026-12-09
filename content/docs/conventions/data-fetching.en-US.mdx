@@ -49,7 +49,7 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-The translations (`messagesQueryOptions`) and the GitHub star count (`starCountQuery`) are public. Every other query belongs to the signed-in user. When the user changes, `removeUserData` in `auth.session.ts` removes those queries and every mutation and keeps the public ones, so the next user never sees the previous user's data and a prerendered page keeps the data it was rendered with: the flag travels with every query the server dehydrates into the page. A query that leaves the flag out is fetched again for the next user, which costs a request and never leaks data, so mark a query public only when its server function never reads the session. `auth.session.test.ts` runs every public query and fails if one reads the session, or if a source file declares a public query the test does not run. The test lists them in `PUBLIC_QUERIES`, keyed by the source file that declares each one.
+The translations (`messagesQueryOptions`), the GitHub star count (`starCountQuery`) and the landing page's and the blog's lists of posts (`landingNotesQuery`, `comparedPostsQuery`) are public. Every other query belongs to the signed-in user. When the user changes, `removeUserData` in `auth.session.ts` removes those queries and every mutation and keeps the public ones, so the next user never sees the previous user's data and a prerendered page keeps the data it was rendered with: the flag travels with every query the server dehydrates into the page. A query that leaves the flag out is fetched again for the next user, which costs a request and never leaks data, so mark a query public only when its server function never reads the session. `auth.session.test.ts` runs every public query and fails if one reads the session, or if a source file declares a public query the test does not run. The test lists them in `PUBLIC_QUERIES`, keyed by the source file that declares each one.
 
 ## Freshness
 
@@ -66,7 +66,7 @@ const queryClient = new QueryClient({
 })
 ```
 
-A query that needs other freshness sets `staleTime` with a named constant that says why: `PLAYBACK_STALE_MS` (an hour, inside the lifetime of a signed playback URL), `STAR_COUNT_REFRESH_AFTER_MS` for the GitHub star count (`starCountStaleTime` makes it `Infinity` in the test build), `Infinity` for translation messages, which only change with a deploy. Never create a `QueryClient` at module level; on the server it would share one user's data with the next request.
+A query that needs other freshness sets `staleTime` with a named constant that says why: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, inside the lifetime of a signed playback URL), `STAR_COUNT_REFRESH_AFTER_MS` for the GitHub star count (`starCountStaleTime` makes it `Infinity` in the test build), `Infinity` for translation messages, which only change with a deploy. Never create a `QueryClient` at module level; on the server it would share one user's data with the next request.
 
 ## Loaders prefetch, components read
 

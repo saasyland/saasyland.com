@@ -23,7 +23,7 @@ Podgląd serwuje gotowy build, więc aby zobaczyć zmiany w kodzie źródłowym,
 
 ## Tryb deweloperski z Cloudflare
 
-`bun run dev` najpierw stosuje w lokalnej bazie danych jeszcze niezastosowane migracje, a potem uruchamia serwer deweloperski z hot reloadem pod adresem http://localhost:3000. Jego bindingi `DB`, `CACHE`, `MEDIA` i `BUNDLES` są lokalne, w `.wrangler/state`, więc tryb deweloperski nigdy nie odczytuje ani nie zapisuje danych preview ani produkcji i nie wymaga logowania do Cloudflare.
+`bun run dev` najpierw stosuje w lokalnej bazie danych jeszcze niezastosowane migracje, a potem uruchamia serwer deweloperski z hot reloadem pod adresem <RepositoryFact name="devServerOrigin" />. Jego bindingi `DB`, `CACHE`, `MEDIA` i `BUNDLES` są lokalne, w `.wrangler/state`, binding `ANALYTICS` odrzuca wysyłane do niego odsłony, więc tryb deweloperski nigdy nie odczytuje ani nie zapisuje danych preview ani produkcji i nie wymaga logowania do Cloudflare.
 
 ```sh
 cp .env.example .env.development

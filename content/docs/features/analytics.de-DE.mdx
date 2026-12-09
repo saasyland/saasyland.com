@@ -6,12 +6,12 @@ metaTitle: "Analytik ohne Cookies: Seitenaufrufe, Trichter"
 
 ## Im Adminbereich
 
-`/admin/analytics`, im Menü des Adminbereichs unter **Analytics**, zeigt die letzten 7 oder 30 Tage. Den Zeitraum wählst du oben auf der Seite, und die Adresse behält ihn als `?range=7d`:
+`/admin/analytics`, im Menü des Adminbereichs unter **Analytics**, zeigt die letzte Woche oder den letzten Monat, die Zeiträume <RepositoryFact name="analyticsRanges" /> aus `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`). Den Zeitraum wählst du oben auf der Seite, und die Adresse behält ihn als `?range=7d`:
 
 - **Zugriffe**: die Seitenaufrufe und Besuche im Zeitraum und die Seitenaufrufe pro Tag.
-- **Meistbesuchte Seiten**, **Quellen** und **Länder**: die zehn am häufigsten aufgerufenen Seiten, woher die Besuche kamen, nach Kampagnen-Tag oder sonst nach der Website, die hierher verlinkt hat, und das Land jedes Besuchs.
+- **Meistbesuchte Seiten**, **Quellen** und **Länder**: die <RepositoryFact name="analyticsTopRows" /> am häufigsten aufgerufenen Seiten (`ANALYTICS_TOP_ROWS`), woher die Besuche kamen, nach Kampagnen-Tag oder sonst nach der Website, die hierher verlinkt hat, und das Land jedes Besuchs.
 - **Trichter von der Registrierung bis zum Checkout**: wie oft jeder Schritt im Zeitraum erreicht wurde, von den Besuchen bis zu den generierten Projekten, jeweils mit dem Anteil am vorherigen Schritt.
-- **Käuferbindung**: die Lizenzen, die in jedem der letzten 12 Monate gekauft wurden, und wie viele davon aktiviert wurden, ein Projekt generiert haben und noch aktiv sind.
+- **Käuferbindung**: die Lizenzen, die in jedem der letzten <RepositoryFact name="buyerRetentionMonths" /> Monate gekauft wurden, und wie viele davon aktiviert wurden, ein Projekt generiert haben und noch aktiv sind.
 - **Abwanderung**: der Anteil der zu Beginn des Zeitraums aktiven Abonnements, die geendet haben, die aktiven Abonnements mit vorgemerkter Kündigung und der Anteil der Bestellungen aus dem Zeitraum, die erstattet wurden.
 
 Jeder Abschnitt lädt für sich und zeigt sein Skeleton, bis seine Daten da sind. Die Serverfunktionen laufen mit `authorized({ order: ["read"] })`, sodass nur ein Administrator sie lesen kann.
@@ -25,16 +25,16 @@ Im Browser wird nichts gespeichert, und die Seiten laden kein zusätzliches Skri
 
 Jedes Ereignis speichert diese Felder und sonst nichts:
 
-| Feld     | Wert                                                                                                                                                             |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host     | Der Host der Website, sodass Preview und Produktion dasselbe Dataset nutzen und jede Umgebung nur ihre eigenen Ereignisse liest                                  |
-| Pfad     | Der Pfad der Seite ohne Locale-Präfix und ohne Query-String                                                                                                      |
-| Locale   | Die Locale der Seite                                                                                                                                             |
-| Einstieg | Ob die Seite von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde                                                                      |
-| Referrer | Bei einem Einstieg der Hostname der Website, die hierher verlinkt hat                                                                                            |
-| Kampagne | Bei einem Einstieg `utm_source`, `utm_medium` und `utm_campaign`, beschränkt auf Buchstaben, Ziffern, Punkte, Binde- und Unterstriche und gekürzt auf 64 Zeichen |
-| Land     | Der Ländercode aus zwei Buchstaben im Header `cf-ipcountry` von Cloudflare                                                                                       |
-| Paket    | Das Paket, das ein Preislink oder ein Checkout gewählt hat                                                                                                       |
+| Feld     | Wert                                                                                                                                                                                                           |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host     | Der Host der Website, sodass Preview und Produktion dasselbe Dataset nutzen und jede Umgebung nur ihre eigenen Ereignisse liest                                                                                |
+| Pfad     | Der Pfad der Seite ohne Locale-Präfix und ohne Query-String                                                                                                                                                    |
+| Locale   | Die Locale der Seite                                                                                                                                                                                           |
+| Einstieg | Ob die Seite von einer anderen Website aus oder über die eingetippte Adresse geöffnet wurde                                                                                                                    |
+| Referrer | Bei einem Einstieg der Hostname der Website, die hierher verlinkt hat                                                                                                                                          |
+| Kampagne | Bei einem Einstieg `utm_source`, `utm_medium` und `utm_campaign`, beschränkt auf Buchstaben, Ziffern, Punkte, Binde- und Unterstriche und gekürzt auf <RepositoryFact name="analyticsTextMaxLength" /> Zeichen |
+| Land     | Der Ländercode aus zwei Buchstaben im Header `cf-ipcountry` von Cloudflare                                                                                                                                     |
+| Paket    | Das Paket, das ein Preislink oder ein Checkout gewählt hat                                                                                                                                                     |
 
 Weder IP-Adresse noch User-Agent, Cookie oder Kennung werden gespeichert, daher lassen sich keine zwei Ereignisse miteinander oder mit einer Person verknüpfen. Den User-Agent liest der Worker nur, um Crawler auszuschließen. Analytics Engine bewahrt die Ereignisse drei Monate lang auf und löscht sie dann.
 

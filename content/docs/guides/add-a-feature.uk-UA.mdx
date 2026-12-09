@@ -52,7 +52,7 @@ metaTitle: "Додавання можливості: від таблиці до 
 
 ## 7. Протестуйте й перевірте
 
-Покрийте тестами сценарії використання, компоненти й маршрут, а потім запустіть перевірки та специфікації функціональності; перед злиттям pull request CI запускає весь набір браузерних тестів:
+Покрийте тестами сценарії використання, компоненти й маршрут, внесіть кожен потік, який додає функціональність, до `e2e/data/<feature>.flows.ts` разом із тестом, що його виконує (`bun run check:flows`), а потім запустіть перевірки та специфікації функціональності; перед злиттям pull request CI запускає весь набір браузерних тестів:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Коли pull request отримає номер, додайте його запис журналу змін, `content/changelog/<number>.<locale>.mdx` для кожної мови ([Записи журналу змін](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Написання тестів](/docs/guides/writing-tests)
 - [Чекліст безпеки](/docs/guides/security-checklist)

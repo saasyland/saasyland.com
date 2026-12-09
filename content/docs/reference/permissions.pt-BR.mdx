@@ -7,10 +7,11 @@ description: "Papéis, declarações de permissão e as funções de servidor qu
 
 ## Papéis
 
-| Papel   | Código     | Permissões                                                                                                             |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Admin   | `admin`    | Todas as declarações da aplicação listadas abaixo, mais as declarações de admin do Better Auth para `user` e `session` |
-| Cliente | `customer` | Nenhuma. Clientes podem chamar funções de servidor que exigem apenas uma sessão.                                       |
+| Papel   | Código     | Permissões                                                                                                                                   |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin   | `admin`    | Todas as declarações da aplicação listadas abaixo, mais as declarações de admin do Better Auth para `user` e `session`                       |
+| Editor  | `editor`   | <RepositoryFact name="editorStatements" />: as telas de conteúdo, sem usuários, pedidos, produtos, configurações nem o registro de auditoria |
+| Cliente | `customer` | Nenhuma. Clientes podem chamar funções de servidor que exigem apenas uma sessão.                                                             |
 
 Novos usuários recebem `customer` (`DEFAULT_ROLE_CODE` em `auth.roles.ts`).
 

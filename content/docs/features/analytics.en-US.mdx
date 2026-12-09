@@ -6,12 +6,12 @@ metaTitle: "Analytics without cookies or trackers"
 
 ## In the admin
 
-`/admin/analytics`, under **Analytics** in the admin menu, shows the last 7 or 30 days, chosen at the top of the page and kept in the address as `?range=7d`:
+`/admin/analytics`, under **Analytics** in the admin menu, shows the last week or month, the ranges <RepositoryFact name="analyticsRanges" /> of `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`), chosen at the top of the page and kept in the address as `?range=7d`:
 
 - **Traffic**: the page views and visits of the period, and the page views per day.
-- **Top pages**, **Sources** and **Countries**: the ten pages viewed most often, where visits came from, by campaign tag or else by the site that linked here, and the country of each visit.
+- **Top pages**, **Sources** and **Countries**: the <RepositoryFact name="analyticsTopRows" /> pages viewed most often (`ANALYTICS_TOP_ROWS`), where visits came from, by campaign tag or else by the site that linked here, and the country of each visit.
 - **Sign-up and checkout funnel**: how many times each step was reached in the period, from visits to generated projects, with each step's share of the step before.
-- **Buyer retention**: the licences bought in each of the last 12 months, and how many of them were activated, used to generate a project and are still active.
+- **Buyer retention**: the licences bought in each of the last <RepositoryFact name="buyerRetentionMonths" /> months, and how many of them were activated, used to generate a project and are still active.
 - **Churn**: the share of subscriptions active at the start of the period that ended, the active subscriptions set to cancel, and the share of the period's orders that were refunded.
 
 Every section loads on its own and shows its skeleton until its data arrives. The server functions run `authorized({ order: ["read"] })`, so only an administrator reads them.
@@ -25,16 +25,16 @@ Nothing is stored in the browser and no script is added to the pages. Two kinds 
 
 Each event records these fields and nothing else:
 
-| Field         | Value                                                                                                                   |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| host          | The host of the site, so preview and production share the dataset and each reads its own                                |
-| path          | The page's path without its locale prefix or query string                                                               |
-| locale        | The locale of the page                                                                                                  |
-| entrance      | Whether the page was opened from another site or typed in                                                               |
-| referrer      | For an entrance, the host name of the site that linked here                                                             |
-| campaign tags | For an entrance, `utm_source`, `utm_medium` and `utm_campaign`, cut to 64 letters, digits, dots, dashes and underscores |
-| country       | The two-letter country in Cloudflare's `cf-ipcountry` header                                                            |
-| tier          | The tier a pricing link or a checkout chose                                                                             |
+| Field         | Value                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| host          | The host of the site, so preview and production share the dataset and each reads its own                                                                              |
+| path          | The page's path without its locale prefix or query string                                                                                                             |
+| locale        | The locale of the page                                                                                                                                                |
+| entrance      | Whether the page was opened from another site or typed in                                                                                                             |
+| referrer      | For an entrance, the host name of the site that linked here                                                                                                           |
+| campaign tags | For an entrance, `utm_source`, `utm_medium` and `utm_campaign`, cut to <RepositoryFact name="analyticsTextMaxLength" /> letters, digits, dots, dashes and underscores |
+| country       | The two-letter country in Cloudflare's `cf-ipcountry` header                                                                                                          |
+| tier          | The tier a pricing link or a checkout chose                                                                                                                           |
 
 No IP address, user agent, cookie or identifier is recorded, so no two events can be linked to each other or to a person. The user agent is read only to leave crawlers out. Analytics Engine keeps the events for three months, then deletes them.
 

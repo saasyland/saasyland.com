@@ -9,7 +9,7 @@ metaTitle: "Presentación: componentes, correos y estilos"
 - `presentation/components/shadcn`: primitivas de shadcn/ui en la variante de React Aria Components
 - `presentation/components/custom`: componentes de la aplicación
 - `presentation/emails`: plantillas de React Email
-- `presentation/styles`: `globals.css` (el único build de Tailwind), `docs.css` (CSS plano que solo cargan los layouts de `/docs` y `/blog`), `fonts.css` y `typeset.css`
+- `presentation/styles`: `globals.css` (el único build de Tailwind), `docs.css` (CSS plano que solo cargan los layouts de `/docs` y `/blog`), `fonts.css`, `typeset.css` y `post-body-editor.css` (CSS plano que solo importa el campo del cuerpo del editor del blog)
 - `presentation/theme`: `THEME` (claro, oscuro, sistema; nombre de la cookie; valor por defecto)
 - `presentation/branding`: nombre de la app, dominio, URL y repositorio de GitHub
 - `presentation/document-assets.ts`: la hoja de estilos del documento y las precargas de fuentes de cada locale
@@ -17,7 +17,7 @@ metaTitle: "Presentación: componentes, correos y estilos"
 ## Organización de los componentes
 
 - Los componentes compartidos son archivos planos en `custom/`, por ejemplo `footer.tsx`, `navigation.tsx`, `data-grid.tsx` y `locale-switcher.tsx`.
-- Los componentes de una sola parte del sitio viven en su carpeta: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` o `settings/`. Las páginas de administración tienen su propia carpeta, como `admin/payments/revenue-chart.tsx` o `admin/users/reset-password-dialog.tsx`.
+- Los componentes de una sola parte del sitio viven en su carpeta: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` o `settings/`. Las páginas de administración tienen su propia carpeta, como `admin/payments/revenue-chart.tsx` o `admin/users/reset-password-dialog.tsx`.
 - Cada archivo contiene un widget, diálogo, formulario o definición de columnas. Las columnas de tabla viven en `<entity>-columns.tsx`, junto a los demás componentes de la página.
 - Los archivos de ruta solo componen estos componentes. Los datos que comparten varios archivos viven en `src/data`; una constante que usa un solo componente se queda en su archivo.
 

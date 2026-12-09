@@ -17,7 +17,7 @@ metaDescription: "Wrangler の各環境のバインディング、必要なシ�
 
 ## シークレット
 
-各環境は `secrets.required` にシークレットを列挙します。Better Auth、OAuth、Resend、Polar のキーに加え、Drizzle のツール用に `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` があります（`test` 環境ではこの 3 つを省略します）。各キーについては[環境変数](/docs/getting-started/environment-variables)を参照してください。
+各環境は `secrets.required` にシークレットを列挙します。Better Auth、OAuth、Resend、Polar のキーに加え、Drizzle のツール用に `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_DATABASE_ID`、`CLOUDFLARE_ACCESS_TOKEN` があります。`test` 環境では、データベース ID とアクセストークンを省き、`CLOUDFLARE_ANALYTICS_TOKEN` と 3 つの `GITHUB_APP_` キーを加えます。各キーについては[環境変数](/docs/getting-started/environment-variables)を参照してください。
 
 アフィリエイトの紹介トラッキングに必要な公開の Affonso プログラム ID である `AFFONSO_PROGRAM_ID` は、シークレットではなく `vars` の下の Worker 変数です。そのため、`.env.example` にも `secrets.required` にも含まれていません。実際の支払いを受け付ける環境にのみ設定してください。`production` は SaaSy Land のプログラム ID を、`test` はブラウザーテスト用のダミー ID を設定しています。トラッキングが動作するのは、Worker にこの ID があり、かつプログラムが開始している場合だけです。現在の `AFFILIATE_PROGRAM` は <RepositoryFact name="affiliateProgram" /> です（[プログラムの開始](/docs/features/affiliates#opening-the-programme)）。
 
@@ -25,13 +25,14 @@ metaDescription: "Wrangler の各環境のバインディング、必要なシ�
 
 ## バインディング
 
-| バインディング | 種類         | 用途                                                             |
-| -------------- | ------------ | ---------------------------------------------------------------- |
-| `DB`           | D1           | アプリケーションのデータベース、セッション、レート制限           |
-| `CACHE`        | KV           | GitHub のスター数                                                |
-| `MEDIA`        | R2           | 動画、レッスンの資料、コースのカバー画像。`/media/` を通じて配信 |
-| `BUNDLES`      | R2           | CLI のテンプレートバンドル。`/bundles/` を通じて配信             |
-| `ASSETS`       | 静的アセット | プリレンダリングされたページ、フォント、公開ファイル             |
+| バインディング | 種類             | 用途                                                                   |
+| -------------- | ---------------- | ---------------------------------------------------------------------- |
+| `DB`           | D1               | アプリケーションのデータベース、セッション、レート制限                 |
+| `CACHE`        | KV               | GitHub のスター数、Polar の価格スナップショット、GitHub App のトークン |
+| `MEDIA`        | R2               | 動画、レッスンの資料、コースのカバー画像。`/media/` を通じて配信       |
+| `BUNDLES`      | R2               | CLI のテンプレートバンドル。`/bundles/` を通じて配信                   |
+| `ANALYTICS`    | Analytics Engine | アナリティクス画面用のページビューと開始されたチェックアウト           |
+| `ASSETS`       | 静的アセット     | プリレンダリングされたページ、フォント、公開ファイル                   |
 
 開発環境ではローカルのバインディングだけを使うため、`bun run dev` がプレビューや本番のデータに触れることはありません。各バインディングがローカルである理由は[データベース](/docs/tooling/database#three-databases)で説明しています。どの環境でもコースは同じです。ローカルでは `bun run db:seed:local` がカリキュラムをインポートし、プレビューには `bun run courses:sync:preview` が本番の公開済みコースをコピーします（[各環境のコースデータ](/docs/tooling/database#course-data-in-each-environment)）。バインディングを変更した後は `bun run cf-typegen` を実行し、`src/types/worker-configuration.d.ts` を再生成してください。
 

@@ -6,12 +6,12 @@ metaTitle: "Análise sem cookies: visitas, funil e churn"
 
 ## No painel administrativo
 
-`/admin/analytics`, em **Analytics** no menu do painel administrativo, mostra os últimos 7 ou 30 dias, escolhidos no topo da página e guardados no endereço como `?range=7d`:
+`/admin/analytics`, em **Analytics** no menu do painel administrativo, mostra a última semana ou o último mês, os períodos <RepositoryFact name="analyticsRanges" /> de `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`), escolhidos no topo da página e guardados no endereço como `?range=7d`:
 
 - **Tráfego**: as visualizações de página e as visitas do período, e as visualizações de página por dia.
-- **Páginas mais vistas**, **Origens** e **Países**: as dez páginas mais vistas, de onde vieram as visitas, pela tag de campanha ou, na falta dela, pelo site que trouxe o link, e o país de cada visita.
+- **Páginas mais vistas**, **Origens** e **Países**: as <RepositoryFact name="analyticsTopRows" /> páginas mais vistas (`ANALYTICS_TOP_ROWS`), de onde vieram as visitas, pela tag de campanha ou, na falta dela, pelo site que trouxe o link, e o país de cada visita.
 - **Funil do cadastro ao pagamento**: quantas vezes cada etapa foi alcançada no período, das visitas aos projetos gerados, com a proporção de cada etapa em relação à anterior.
-- **Retenção de compradores**: as licenças compradas em cada um dos últimos 12 meses e quantas delas foram ativadas, usadas para gerar um projeto e continuam ativas.
+- **Retenção de compradores**: as licenças compradas em cada um dos últimos <RepositoryFact name="buyerRetentionMonths" /> meses e quantas delas foram ativadas, usadas para gerar um projeto e continuam ativas.
 - **Churn**: a proporção das assinaturas ativas no início do período que terminaram, as assinaturas ativas com cancelamento agendado e a proporção dos pedidos do período que foram reembolsados.
 
 Cada seção carrega por conta própria e mostra o seu esqueleto até os dados chegarem. As funções de servidor executam `authorized({ order: ["read"] })`, então só um administrador consegue lê-las.
@@ -25,16 +25,16 @@ Nada é guardado no navegador e nenhum script é adicionado às páginas. Dois t
 
 Cada evento registra estes campos e nada mais:
 
-| Campo         | Valor                                                                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host          | O host do site, para que preview e produção compartilhem o dataset e cada um leia só os seus próprios eventos                                 |
-| Caminho       | O caminho da página, sem o prefixo de locale nem a query string                                                                               |
-| Locale        | O locale da página                                                                                                                            |
-| Entrada       | Se a página foi aberta a partir de outro site ou digitando o endereço                                                                         |
-| Referenciador | Em uma entrada, o nome de host do site que trouxe o link                                                                                      |
-| Campanha      | Em uma entrada, `utm_source`, `utm_medium` e `utm_campaign`, reduzidos a letras, dígitos, pontos, hífens e sublinhados, com até 64 caracteres |
-| País          | O código de país de duas letras do cabeçalho `cf-ipcountry` da Cloudflare                                                                     |
-| Pacote        | O pacote escolhido por um link de preços ou por um pagamento                                                                                  |
+| Campo         | Valor                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host          | O host do site, para que preview e produção compartilhem o dataset e cada um leia só os seus próprios eventos                                                                               |
+| Caminho       | O caminho da página, sem o prefixo de locale nem a query string                                                                                                                             |
+| Locale        | O locale da página                                                                                                                                                                          |
+| Entrada       | Se a página foi aberta a partir de outro site ou digitando o endereço                                                                                                                       |
+| Referenciador | Em uma entrada, o nome de host do site que trouxe o link                                                                                                                                    |
+| Campanha      | Em uma entrada, `utm_source`, `utm_medium` e `utm_campaign`, reduzidos a letras, dígitos, pontos, hífens e sublinhados, com até <RepositoryFact name="analyticsTextMaxLength" /> caracteres |
+| País          | O código de país de duas letras do cabeçalho `cf-ipcountry` da Cloudflare                                                                                                                   |
+| Pacote        | O pacote escolhido por um link de preços ou por um pagamento                                                                                                                                |
 
 Nenhum endereço IP, user agent, cookie ou identificador é registrado, então nenhum evento pode ser ligado a outro nem a uma pessoa. O user agent só é lido para deixar os crawlers de fora. O Analytics Engine guarda os eventos por três meses e depois os apaga.
 

@@ -29,16 +29,16 @@ As props carregam apenas o que só o pai sabe: o registro que um diálogo edita 
 
 ```tsx
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly title: LocalizedText }
+  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
   readonly courseId: string
-  readonly trigger: ReactNode
+  readonly isOpen: boolean
+  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, trigger }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
 ```
 
 - Um arquivo tem o nome do componente que exporta, declarado como `export const Name = (...): JSX.Element =>`. Um componente que pode não renderizar nada retorna `JSX.Element | undefined`. O arquivo também exporta os acompanhantes que só fazem sentido ao lado dele, e nada mais: as partes de um componente composto (`HighlightGroup` e `HighlightItem`), os campos que vários formulários compartilham (`course-fields.tsx`), os skeletons de uma página (`docs-pending.tsx`) ou uma peça que outra tela da mesma funcionalidade renderiza (`UnlockLink` em `locked-lesson.tsx`, `Price` em `pricing.tsx`).
@@ -59,7 +59,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 Uma escolha entre duas opções vira duas entradas, a segunda negada, como em `newsletter-form.tsx` acima. As chaves podem ser calculadas: `curriculum.tsx` escreve `[COMPACT_COLUMNS]: compact`. Uma string de classes longa usada mais de uma vez em um arquivo vira uma constante nesse arquivo, como `HEADING_CLASSNAME` em `src/presentation/components/custom/footer.tsx`. Strings de classes compartilhadas por vários arquivos ficam em `src/data`, como as classes das chamadas para ação, `CTA_CLASSES` em `src/data/cta.ts`.
 
-`~/src/lib/cn` é obrigatório, não uma preferência. Ele é `createCn`, montado a partir de `src/lib/cn.config.ts` e das tabelas que `bun run generate:cn` grava em `.source/cn-tables.ts`. A configuração registra os tokens tipográficos do projeto (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title`, `text-statement`, `text-price` e os tamanhos `text-headline-*` e `text-display-*`) como tamanhos de fonte. Um `cn` comum os leria como cores e descartaria uma de duas classes que ele considera conflitantes: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perderia o tamanho da fonte. Use esses tokens para a tipografia em vez de tamanhos brutos, e as cores do tema (`text-foreground`, `text-muted-foreground`, `bg-card`) em vez de cores fixas.
+`~/src/lib/cn` é obrigatório, não uma preferência. Ele é `createCn`, montado a partir de `src/lib/cn.config.ts` e das tabelas que `bun run generate:cn` grava em `.source/cn-tables.ts`. A configuração registra os tokens tipográficos do projeto (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` e os tamanhos `text-headline-*` e `text-display-*`) como tamanhos de fonte. Um `cn` comum os leria como cores e descartaria uma de duas classes que ele considera conflitantes: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perderia o tamanho da fonte. Use esses tokens para a tipografia em vez de tamanhos brutos, e as cores do tema (`text-foreground`, `text-muted-foreground`, `bg-card`) em vez de cores fixas.
 
 Os cantos tiram o raio da escala conforme o tipo de elemento: `rounded-lg` para superfícies como cards, diálogos e popovers, `rounded-md` para controles como botões, campos e badges, `rounded-sm` para elementos dentro de uma superfície ou de um controle com padding, como os itens de um menu e os gatilhos de abas, e `rounded-full` para círculos e pílulas. Um elemento interno nunca tem um raio maior que o do seu contêiner. A regra de lint `radius/no-off-scale` faz `bun run check` falhar com qualquer outro degrau ou com um raio arbitrário; veja [Tema](/docs/ui/theme#corner-radius).
 
@@ -83,7 +83,7 @@ Um provider cujo valor muda depois da hidratação nunca envolve um `<Outlet />`
 
 - `AriaProvider` envolve o outlet raiz em `__root.tsx` e `TranslationsProvider` envolve o corpo do documento, porque todas as telas precisam deles e os seus valores estão prontos na hidratação.
 - `ThemeProvider` envolve apenas o `Toaster` em `__root.tsx` e o `ThemeSwitch` em `_site.docs.tsx`.
-- `MotionProvider` envolve as seções da landing page em `_site._marketing.index.tsx`, a lista de posts em `_site._marketing.blog.index.tsx` e nas páginas de arquivo de `_site._marketing.blog.page.$page.tsx`, os cards dos cursos em `_site._marketing.courses.index.tsx` e os cards dos planos em `license-offer.tsx`.
+- `MotionProvider` envolve apenas as partes de uma página que animam, como as seções da landing page e os cards dos planos em `license-offer.tsx`; [Providers](/docs/architecture/providers) lista todos os lugares em que ele é montado.
 
 O motivo, medido, está em [Desempenho](/docs/conventions/performance).
 

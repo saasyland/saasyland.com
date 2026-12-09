@@ -9,7 +9,7 @@ metaTitle: "Présentation : composants, e-mails et styles"
 - `presentation/components/shadcn` : les primitives shadcn/ui dans leur variante React Aria Components
 - `presentation/components/custom` : les composants de l’application
 - `presentation/emails` : les modèles React Email
-- `presentation/styles` : `globals.css` (l’unique build Tailwind), `docs.css` (du CSS simple chargé uniquement par les layouts `/docs` et `/blog`), `fonts.css` et `typeset.css`
+- `presentation/styles` : `globals.css` (l’unique build Tailwind), `docs.css` (du CSS simple chargé uniquement par les layouts `/docs` et `/blog`), `fonts.css`, `typeset.css` et `post-body-editor.css` (du CSS simple que seul le champ du corps de l’éditeur du blog importe)
 - `presentation/theme` : `THEME` (clair, sombre, système ; nom du cookie ; valeur par défaut)
 - `presentation/branding` : nom de l’application, domaine, URL et dépôt GitHub
 - `presentation/document-assets.ts` : la feuille de style du document et les préchargements de polices pour chaque locale
@@ -17,7 +17,7 @@ metaTitle: "Présentation : composants, e-mails et styles"
 ## Organisation des composants
 
 - Les composants partagés sont des fichiers à plat dans `custom/`, par exemple `footer.tsx`, `navigation.tsx`, `data-grid.tsx` et `locale-switcher.tsx`.
-- Les composants propres à une partie du site se trouvent dans son dossier : `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` ou `settings/`. Les pages d’administration ont leur propre dossier, comme `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
+- Les composants propres à une partie du site se trouvent dans son dossier : `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` ou `settings/`. Les pages d’administration ont leur propre dossier, comme `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
 - Chaque fichier contient un seul élément : widget, boîte de dialogue, formulaire ou définition de colonnes. Les colonnes de tableau se trouvent dans `<entity>-columns.tsx`, à côté des autres composants de la page.
 - Les fichiers de route ne font que composer ces composants. Les données partagées par plusieurs fichiers se trouvent dans `src/data` ; une constante utilisée par un seul composant reste dans son fichier.
 

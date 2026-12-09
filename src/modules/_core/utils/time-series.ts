@@ -21,7 +21,7 @@ export type TimeBucket = (typeof TIME_BUCKET)[keyof typeof TIME_BUCKET]
 
 const DAYS_IN_SHORT_RANGE = 7
 const DAYS_IN_LONG_RANGE = 30
-const MONTHS_IN_RANGE = 12
+export const MONTHS_IN_RANGE = 12
 
 const RANGE_BUCKETS = {
   [TIME_RANGE.LAST_7_DAYS]: { bucket: TIME_BUCKET.DAY, count: DAYS_IN_SHORT_RANGE },

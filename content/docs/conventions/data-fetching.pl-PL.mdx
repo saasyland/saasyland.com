@@ -49,7 +49,7 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-Tłumaczenia (`messagesQueryOptions`) i liczba gwiazdek na GitHubie (`starCountQuery`) są publiczne. Każde inne zapytanie należy do zalogowanego użytkownika. Gdy użytkownik się zmienia, `removeUserData` w `auth.session.ts` usuwa te zapytania i wszystkie mutacje, a publiczne zachowuje, więc następny użytkownik nigdy nie zobaczy danych poprzedniego, a prerenderowana strona zachowuje dane, z którymi ją wyrenderowano: flaga jest częścią każdego zapytania, które serwer dehydratuje do strony. Zapytanie bez tej flagi zostaje pobrane ponownie dla następnego użytkownika, co kosztuje jedno żądanie, ale nigdy nie prowadzi do wycieku danych, więc oznaczaj zapytanie jako publiczne tylko wtedy, gdy jego funkcja serwerowa nigdy nie odczytuje sesji. `auth.session.test.ts` wykonuje każde publiczne zapytanie i kończy się błędem, jeśli któreś z nich odczytuje sesję albo jeśli plik źródłowy deklaruje publiczne zapytanie, którego test nie wykonuje. Test wymienia je w `PUBLIC_QUERIES`, a kluczem każdego wpisu jest plik źródłowy, który deklaruje dane zapytanie.
+Tłumaczenia (`messagesQueryOptions`), liczba gwiazdek na GitHubie (`starCountQuery`) oraz listy wpisów na stronie głównej i na blogu (`landingNotesQuery`, `comparedPostsQuery`) są publiczne. Każde inne zapytanie należy do zalogowanego użytkownika. Gdy użytkownik się zmienia, `removeUserData` w `auth.session.ts` usuwa te zapytania i wszystkie mutacje, a publiczne zachowuje, więc następny użytkownik nigdy nie zobaczy danych poprzedniego, a prerenderowana strona zachowuje dane, z którymi ją wyrenderowano: flaga jest częścią każdego zapytania, które serwer dehydratuje do strony. Zapytanie bez tej flagi zostaje pobrane ponownie dla następnego użytkownika, co kosztuje jedno żądanie, ale nigdy nie prowadzi do wycieku danych, więc oznaczaj zapytanie jako publiczne tylko wtedy, gdy jego funkcja serwerowa nigdy nie odczytuje sesji. `auth.session.test.ts` wykonuje każde publiczne zapytanie i kończy się błędem, jeśli któreś z nich odczytuje sesję albo jeśli plik źródłowy deklaruje publiczne zapytanie, którego test nie wykonuje. Test wymienia je w `PUBLIC_QUERIES`, a kluczem każdego wpisu jest plik źródłowy, który deklaruje dane zapytanie.
 
 ## Świeżość
 
@@ -66,7 +66,7 @@ const queryClient = new QueryClient({
 })
 ```
 
-Zapytanie, które potrzebuje innej świeżości, ustawia `staleTime` nazwaną stałą, która mówi dlaczego: `PLAYBACK_STALE_MS` (godzina, w granicach czasu życia podpisanego adresu URL odtwarzania), `STAR_COUNT_REFRESH_AFTER_MS` dla liczby gwiazdek na GitHubie (w buildzie testowym `starCountStaleTime` zamienia ją na `Infinity`), `Infinity` dla komunikatów tłumaczeń, które zmieniają się tylko przy wdrożeniu. Nigdy nie twórz `QueryClient` na poziomie modułu; na serwerze współdzieliłby dane jednego użytkownika z kolejnym żądaniem.
+Zapytanie, które potrzebuje innej świeżości, ustawia `staleTime` nazwaną stałą, która mówi dlaczego: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, w granicach czasu życia podpisanego adresu URL odtwarzania), `STAR_COUNT_REFRESH_AFTER_MS` dla liczby gwiazdek na GitHubie (w buildzie testowym `starCountStaleTime` zamienia ją na `Infinity`), `Infinity` dla komunikatów tłumaczeń, które zmieniają się tylko przy wdrożeniu. Nigdy nie twórz `QueryClient` na poziomie modułu; na serwerze współdzieliłby dane jednego użytkownika z kolejnym żądaniem.
 
 ## Loadery pobierają z wyprzedzeniem, komponenty odczytują
 

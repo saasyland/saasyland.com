@@ -10,7 +10,7 @@ description: "/admin に新しいページを追加する手順。ROUTES のパ�
 パスを `src/routes.ts` の `ROUTES.ADMIN` に、アルファベット順の位置で追加します。
 
 ```ts
-REPORTS: `${ADMIN}/reports`,
+REPORTS: "/admin/reports",
 ```
 
 プロジェクトが外せる機能に属するページなら、`scripts/features.ts` のその機能の `names` にもその名前を追加します。こうすると `bun run check:features` が、機能と一緒に、そのパスとそれを名指しするすべての項目を削除します。

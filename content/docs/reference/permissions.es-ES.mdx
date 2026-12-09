@@ -10,6 +10,7 @@ description: "Roles, declaraciones de permisos y las funciones de servidor que l
 | Rol           | Código     | Permisos                                                                                                                                    |
 | ------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Administrador | `admin`    | Todas las declaraciones de la aplicación que aparecen abajo, más las declaraciones de administración de Better Auth para `user` y `session` |
+| Editor        | `editor`   | <RepositoryFact name="editorStatements" />: las pantallas de contenido, sin usuarios, pedidos, productos, ajustes ni registro de auditoría  |
 | Cliente       | `customer` | Ninguno. Los clientes pueden llamar a las funciones de servidor que solo exigen una sesión.                                                 |
 
 Los usuarios nuevos reciben `customer` (`DEFAULT_ROLE_CODE` en `auth.roles.ts`).

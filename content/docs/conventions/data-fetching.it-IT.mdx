@@ -49,7 +49,7 @@ export const starCountQuery = queryOptions({
 })
 ```
 
-Le traduzioni (`messagesQueryOptions`) e il numero di stelle su GitHub (`starCountQuery`) sono pubblici. Ogni altra query appartiene all’utente che ha effettuato l’accesso. Quando l’utente cambia, `removeUserData` in `auth.session.ts` rimuove quelle query e ogni mutation e mantiene quelle pubbliche, così l’utente successivo non vede mai i dati del precedente e una pagina prerenderizzata conserva i dati con cui è stata renderizzata: il flag viaggia con ogni query che il server disidrata nella pagina. Una query senza il flag viene recuperata di nuovo per l’utente successivo, il che costa una richiesta ma non espone mai dati, quindi contrassegna una query come pubblica solo quando la sua server function non legge mai la sessione. `auth.session.test.ts` esegue ogni query pubblica e fallisce se una di esse legge la sessione, o se un file sorgente dichiara una query pubblica che il test non esegue. Il test le elenca in `PUBLIC_QUERIES`, ciascuna sotto la chiave del file sorgente che la dichiara.
+Le traduzioni (`messagesQueryOptions`), il numero di stelle su GitHub (`starCountQuery`) e gli elenchi degli articoli della landing page e del blog (`landingNotesQuery`, `comparedPostsQuery`) sono pubblici. Ogni altra query appartiene all’utente che ha effettuato l’accesso. Quando l’utente cambia, `removeUserData` in `auth.session.ts` rimuove quelle query e ogni mutation e mantiene quelle pubbliche, così l’utente successivo non vede mai i dati del precedente e una pagina prerenderizzata conserva i dati con cui è stata renderizzata: il flag viaggia con ogni query che il server disidrata nella pagina. Una query senza il flag viene recuperata di nuovo per l’utente successivo, il che costa una richiesta ma non espone mai dati, quindi contrassegna una query come pubblica solo quando la sua server function non legge mai la sessione. `auth.session.test.ts` esegue ogni query pubblica e fallisce se una di esse legge la sessione, o se un file sorgente dichiara una query pubblica che il test non esegue. Il test le elenca in `PUBLIC_QUERIES`, ciascuna sotto la chiave del file sorgente che la dichiara.
 
 ## Freschezza
 
@@ -66,7 +66,7 @@ const queryClient = new QueryClient({
 })
 ```
 
-Una query che richiede un’altra freschezza imposta `staleTime` con una costante il cui nome dice il perché: `PLAYBACK_STALE_MS` (un’ora, entro la durata di un URL di riproduzione firmato), `STAR_COUNT_REFRESH_AFTER_MS` per il numero di stelle su GitHub (`starCountStaleTime` lo sostituisce con `Infinity` nella build di test), `Infinity` per i messaggi di traduzione, che cambiano solo con un deploy. Non creare mai un `QueryClient` a livello di modulo; sul server condividerebbe i dati di un utente con la richiesta successiva.
+Una query che richiede un’altra freschezza imposta `staleTime` con una costante il cui nome dice il perché: `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, entro la durata di un URL di riproduzione firmato), `STAR_COUNT_REFRESH_AFTER_MS` per il numero di stelle su GitHub (`starCountStaleTime` lo sostituisce con `Infinity` nella build di test), `Infinity` per i messaggi di traduzione, che cambiano solo con un deploy. Non creare mai un `QueryClient` a livello di modulo; sul server condividerebbe i dati di un utente con la richiesta successiva.
 
 ## I loader precaricano, i componenti leggono
 

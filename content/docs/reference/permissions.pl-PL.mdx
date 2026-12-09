@@ -8,10 +8,11 @@ metaDescription: "Role, deklaracje uprawnień i funkcje serwerowe, które je spr
 
 ## Role
 
-| Rola          | Kod        | Uprawnienia                                                                                                |
-| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| Administrator | `admin`    | Wszystkie poniższe deklaracje aplikacji oraz administracyjne deklaracje Better Auth dla `user` i `session` |
-| Klient        | `customer` | Brak. Klienci mogą wywoływać funkcje serwerowe, które wymagają jedynie sesji.                              |
+| Rola          | Kod        | Uprawnienia                                                                                                                   |
+| ------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Administrator | `admin`    | Wszystkie poniższe deklaracje aplikacji oraz administracyjne deklaracje Better Auth dla `user` i `session`                    |
+| Redaktor      | `editor`   | <RepositoryFact name="editorStatements" />: ekrany treści, bez użytkowników, zamówień, produktów, ustawień i dziennika audytu |
+| Klient        | `customer` | Brak. Klienci mogą wywoływać funkcje serwerowe, które wymagają jedynie sesji.                                                 |
 
 Nowi użytkownicy otrzymują rolę `customer` (`DEFAULT_ROLE_CODE` w `auth.roles.ts`).
 

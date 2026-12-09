@@ -117,7 +117,7 @@ Renderize alternativas com um par de condições `&&` ou um retorno antecipado e
 
 ## Providers
 
-Os providers que mudam depois da hidratação envolvem apenas os widgets que precisam deles, nunca um `Outlet` de rota: `ThemeProvider` envolve o `Toaster` e o `ThemeSwitch` da documentação, e `MotionProvider` envolve as seções da landing page, a lista do blog, as páginas de arquivo do blog e os cards de planos de `LicenseOffer`. `AriaProvider` envolve o outlet raiz e `TranslationsProvider` o corpo do documento, porque todas as telas precisam deles.
+Os providers que mudam depois da hidratação envolvem apenas os widgets que precisam deles, nunca um `Outlet` de rota: `ThemeProvider` envolve o `Toaster` e o `ThemeSwitch` da documentação, e `MotionProvider` envolve apenas as partes que animam, como as seções da landing page e os cards de planos de `LicenseOffer` ([Providers](/docs/architecture/providers) lista todas elas). `AriaProvider` envolve o outlet raiz e `TranslationsProvider` o corpo do documento, porque todas as telas precisam deles.
 
 ## Guias relacionados
 

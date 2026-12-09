@@ -9,7 +9,7 @@ Ta strona opisuje płatności samego serwisu saasyland.com. O płatnościach w w
 
 Ceny pakietów są ustalone w Polarze, a strona odczytuje je stamtąd. Panel administracyjny nie ma ekranu cen: tworzy, edytuje i archiwizuje [produkty](/docs/features/products), każdy nowy produkt z jedną ceną płatną jednorazowo, a zarządzanie cenami i modelami cenowymi z panelu jest w [planie rozwoju](/docs/project/roadmap).
 
-## Skąd pochodzą ceny
+## Skąd pochodzą ceny [#where-prices-come-from]
 
 - **Polar**: ceny przechowują produkty wskazane przez `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` i `POLAR_PRODUCT_ID_AGENCY`, dziś `core` <TierPrice tier="core" />, `complete` <TierPrice tier="complete" /> i `agency` <TierPrice tier="agency" />. Cenę zmienia się w Polarze, a każda strona od razu pokazuje nową.
 - **Migawka cen**: `readPolarPrices` (`src/integrations/polar/polar.prices.ts`) odczytuje pierwszą stałą cenę każdego produktu, który nie jest zarchiwizowany, oraz każdy rabat regionalny. `src/lib/polar-prices.ts` przechowuje je jako jedną wartość JSON pod kluczem `polar:prices` w przestrzeni nazw KV `CACHE`. Element `POLAR_EVENT_HANDLERS` odczytuje je ponownie przy zdarzeniach Polara `product.created`, `product.updated`, `discount.created`, `discount.updated` i `discount.deleted`, a `readPriceSnapshot` sam pyta Polara, gdy w przestrzeni nazw nie ma migawki. Worker trzyma odczytaną migawkę w pamięci podręcznej przez `PRICE_SNAPSHOT_CACHE_SECONDS`, więc zmiana dociera w tym czasie do każdej lokalizacji Cloudflare.

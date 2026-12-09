@@ -129,7 +129,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 ## ダッシュボードの売上 [#revenue-on-the-dashboard]
 
-`order` の権限ステートメント（`read`、`update`、`refund`）は `APP_STATEMENTS`（`src/integrations/better-auth/auth.access.ts`）にあり、`payments` 機能は `DASHBOARD_PANELS`（`custom/admin/dashboard/panels-pending.tsx`）の項目としてダッシュボードに **売上** パネルを追加します。そのクエリである `src/modules/order/use-cases/get-revenue.ts` の `getRevenue` は `order: ["read"]` をチェックし、期間内の支払い済みの注文のコピーを、返金を差し引いて通貨ごとに集計します。何を数えるかは[管理ダッシュボード](/docs/features/admin-dashboard#revenue)で説明しています。`license` 機能の `get-unlicensed-orders` も `order: ["read"]` をチェックします。コピーを読む管理画面は[注文と顧客](/docs/features/orders)で説明しています。注文を更新したり返金したりするユースケースはまだなく、返金と出金は Polar で行います。
+`order` の権限ステートメント（`read`、`update`、`refund`）は `APP_STATEMENTS`（`src/integrations/better-auth/auth.access.ts`）にあり、`payments` 機能は `DASHBOARD_PANELS`（`custom/admin/dashboard/panels-pending.tsx`）の項目としてダッシュボードに **売上** パネルを追加します。そのクエリである `src/modules/order/use-cases/get-revenue.ts` の `getRevenue` は `order: ["read"]` をチェックし、期間内の支払い済みの注文のコピーを、返金を差し引いて通貨ごとに集計します。何を数えるかは[管理ダッシュボード](/docs/features/admin-dashboard#revenue)で説明しています。`license` 機能の `get-unlicensed-orders` も `order: ["read"]` をチェックします。コピーを読む管理画面は[注文と顧客](/docs/features/orders)で説明しています。`refundOrder`（`order: ["refund"]`）は、管理画面の注文ページから注文の全額または一部を返金し（[返金](/docs/features/orders#refunds)）、Polar がその返金を実行します。注文を更新するユースケースはなく、出金は Polar で行います。
 
 ## 関連ページ
 

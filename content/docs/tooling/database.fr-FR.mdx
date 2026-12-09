@@ -19,7 +19,7 @@ Chaque environnement Wrangler a sa propre base de données D1, et aucun script n
 
 `bun run dev` ne lit ni n’écrit jamais une base de données distante. Chaque binding de l’environnement `development` dans `wrangler.jsonc` a `remote: false`, le plugin Vite de Cloudflare s’exécute avec `remoteBindings: false` (`vite.config.ts`), et `src/__test__/wrangler.test.ts` échoue lorsqu’un binding de développement devient distant ou partage une base de données, un espace de noms ou un bucket avec `preview` ou `production`. Les autres bindings sont locaux pour la même raison :
 
-- `CACHE` (KV) ne contient qu’un cache que le Worker remplit à nouveau, le nombre d’étoiles GitHub : un espace de noms local démarre donc vide et fonctionne aussitôt.
+- `CACHE` (KV) ne contient que des entrées que le Worker réécrit à partir de leur source : le nombre d’étoiles GitHub, le jeton de la GitHub App et l’instantané des prix Polar, qu’il lit dans la sandbox Polar quand l’espace de noms local n’en a pas. Un espace de noms local démarre donc vide et fonctionne aussitôt.
 - `MEDIA` et `BUNDLES` (R2) sont les buckets locaux `saasyland-local` et `saasyland-bundles-local`. Les lignes qui pointent vers leurs fichiers, vidéos, ressources des leçons et bundles de modèles, se trouvent dans D1 : une base de données locale avec des buckets distants montrerait donc les fichiers de la préversion à des lignes qui n’existent pas et laisserait des fichiers orphelins dans les buckets de la préversion.
 - Better Auth conserve ses utilisateurs, ses sessions, ses jetons de vérification et ses limites de débit dans D1 : l’inscription, la connexion et l’administration fonctionnent donc en local. Les e-mails partent toujours via Resend avec la clé de `.env.development`, et les appels à Polar vont vers la sandbox que nomme `POLAR_SERVER`.
 
@@ -85,7 +85,7 @@ Les deux commandes appliquent d’abord les migrations en attente à la base de 
 
 Chacune de ces parties est un élément de `LOCAL_SEEDS` dans `scripts/seed-local.ts`, écrit dans un fichier de sa propre fonctionnalité : l’administrateur dans `scripts/seed-local-admin.ts`, le programme des cours et les couvertures dans `scripts/seed-local-courses.ts`, et les licences dans `e2e/data/license.seed.ts`. Un site construit sans une fonctionnalité n’a pas son élément et écrit le reste.
 
-Connectez-vous sur http://localhost:3000/auth/sign-in avec l’administrateur et ouvrez `/admin/courses` pour voir les cours.
+Connectez-vous sur `/auth/sign-in` de <RepositoryFact name="devServerOrigin" /> avec l’administrateur et ouvrez `/admin/courses` pour voir les cours.
 
 ## Les données des cours dans chaque environnement [#course-data-in-each-environment]
 

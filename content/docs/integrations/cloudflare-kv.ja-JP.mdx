@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "CACHE 名前空間と、そこに保存する GitHub のスター数です。"
+description: "CACHE 名前空間と、そのエントリーである GitHub のスター数、Polar の価格スナップショット、GitHub App のトークンです。"
 metaTitle: "Cloudflare KV：キャッシュ用の名前空間"
-metaDescription: "すべての環境が CACHE としてバインドする KV 名前空間、そこに保存する GitHub のスター数、一貫性の保ち方とテスト方法。"
+metaDescription: "すべての環境が CACHE としてバインドする KV 名前空間、そこに保存するスター数、価格スナップショット、GitHub App のトークン、テスト方法。"
 ---
 
-どの環境も KV 名前空間を `CACHE` としてバインドします。エントリーは 1 つです。
+どの環境も KV 名前空間を `CACHE` としてバインドします。エントリーは 3 つで、どれも Worker が元のデータから書き直せます。GitHub のスター数、Polar の価格スナップショット、GitHub App のインストールトークンです。
 
 ## GitHub のスター数
 
@@ -17,6 +17,19 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 - `starCountQuery` も同じ時間だけ結果をクエリキャッシュに保持します。`STAR_COUNT_REFRESH_AFTER_MS` はその `gcTime` でもあり、テストビルド以外ではその `staleTime` でもあります。テスト用 Worker は GitHub API に固定のスター数で応答するため、テストビルドでは `starCountStaleTime` がスター数を古くならないようにし、`build:test` がプリレンダリングしたページは、ビルドからどれだけ時間が経ってもスター数を取得し直しません。
 
 エントリーには KV の有効期限を設定しておらず、更新のタイミングは `fetchedAt` で判断します。GitHub へのリクエストは、GitHub OAuth アプリの認証情報 `AUTH_GITHUB_CLIENT_ID` と `AUTH_GITHUB_CLIENT_SECRET` で認証されます。
+
+## Polar の価格スナップショット
+
+`src/lib/polar-prices.ts` は、Polar から読み取ったプランの価格と地域割引を 1 つの JSON 値として `polar:prices` に保存します。Worker は、配信するすべてのページにこの価格を書き込みます。
+
+- `readPriceSnapshot` は `PRICE_SNAPSHOT_CACHE_SECONDS` の `cacheTtl` でエントリーを読み取り、名前空間にエントリーがなければ `refreshPriceSnapshot` で Polar から直接読み取ります。
+- `refreshPriceSnapshot` は、Polar が製品または割引のイベントを送るたびに、`POLAR_EVENT_HANDLERS` の自身の要素を通じてエントリーを書き直します。
+
+スナップショットの内容とページでの使われ方は[料金モデル](/docs/features/pricing-models#where-prices-come-from)で説明しています。
+
+## GitHub App のトークン
+
+ブログエディターの [GitHub App](/docs/integrations/github-app) は、インストールトークンを `github-app:<owner>/<repo>:installation-token`（`GITHUB_TOKEN_CACHE_KEY`）に保存し、KV の有効期限をトークン自体の有効期限に合わせます。そして、その少し前に GitHub に新しいトークンを求めます。
 
 ## 整合性とテスト
 

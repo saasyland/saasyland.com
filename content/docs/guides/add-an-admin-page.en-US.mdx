@@ -10,7 +10,7 @@ Admin pages are flat route files under the `/admin` layout (`src/routes/admin.ts
 Add the path to `ROUTES.ADMIN` in `src/routes.ts`, in its alphabetical place:
 
 ```ts
-REPORTS: `${ADMIN}/reports`,
+REPORTS: "/admin/reports",
 ```
 
 When the page belongs to a feature that a project can leave out, also add the name to that feature's `names` in `scripts/features.ts`, so that `bun run check:features` removes the path and every entry that names it together with the feature.

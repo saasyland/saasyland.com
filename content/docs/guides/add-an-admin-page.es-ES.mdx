@@ -10,7 +10,7 @@ Las páginas de administración son archivos de ruta planos bajo el layout `/adm
 Añade la ruta a `ROUTES.ADMIN` en `src/routes.ts`, en su lugar alfabético:
 
 ```ts
-REPORTS: `${ADMIN}/reports`,
+REPORTS: "/admin/reports",
 ```
 
 Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade también el nombre a los `names` de esa funcionalidad en `scripts/features.ts`, para que `bun run check:features` elimine la ruta y todas las entradas que la nombran junto con la funcionalidad.

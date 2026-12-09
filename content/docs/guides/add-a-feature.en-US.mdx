@@ -52,7 +52,7 @@ Create the page namespace, and any validation namespace, in every locale. Page n
 
 ## 7. Test and verify
 
-Cover the use cases, components and route, then run the gates and the feature's specs; CI runs the whole browser suite before the pull request merges:
+Cover the use cases, components and route, list each flow the feature adds in `e2e/data/<feature>.flows.ts` with the test that performs it (`bun run check:flows`), then run the gates and the feature's specs; CI runs the whole browser suite before the pull request merges:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Once the pull request has its number, add its changelog entry, `content/changelog/<number>.<locale>.mdx` in every locale ([Changelog entries](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Writing tests](/docs/guides/writing-tests)
 - [Security checklist](/docs/guides/security-checklist)

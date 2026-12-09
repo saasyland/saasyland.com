@@ -237,7 +237,7 @@ Etykieta jest wybierana, zanim uruchomi się jakikolwiek skrypt. `SiteEntryLabel
 
 Każda pozycja panelu administracyjnego otwiera ekran działający na prawdziwych danych, a strona główna liczy je wszystkie. Ekran, którego dane nie mają jeszcze źródła, nie dostaje pozycji (zobacz [Panel administracyjny](/docs/features/admin-dashboard#real-data-only)).
 
-Pasek boczny panelu klienta zawiera pozycję **Licencja** z funkcji licencji i pozycję **Płatności** z funkcji płatności, a jego materiały, nad adresem wsparcia, pozycję **Dokumentacja** z funkcji treści. Rdzeń potrzebuje tylko `/` i `/api` oraz pozycji **Cennik** w nagłówku, jedynej z `hash`, która prowadzi do sekcji cennika strony `/`.
+Pasek boczny panelu klienta zawiera pozycję **Licencja** z funkcji licencji i pozycję **Płatności** z funkcji płatności, a jego materiały, nad adresem wsparcia, pozycję **Dokumentacja** z funkcji treści. Rdzeń potrzebuje tylko `/` i `/api` oraz pozycji **Cennik** w nagłówku, która przez `hash` prowadzi do sekcji cennika strony `/`.
 
 Statystyka pulpitu w `DASHBOARD_STATS` ma `prefetch`, który loader `/admin` uruchamia bez czekania na wynik, i hook `useValue`, który `DashboardStats` wywołuje, aby odczytać liczbę wewnątrz własnej granicy `Suspense` tej statystyki.
 

@@ -7,7 +7,7 @@ description: "Environment files, secrets and Cloudflare bindings for each Wrangl
 
 | File               | Committed | Used by                                                                                                                                             |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env.example`     | Yes       | Lists every secret with an empty value                                                                                                              |
+| `.env.example`     | Yes       | Lists every secret the deployed environments require, with an empty value                                                                           |
 | `.env.development` | No        | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                 |
 | `.env.preview`     | No        | `deploy:preview` (the declared secrets), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | No        | `deploy:production` (the declared secrets), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |

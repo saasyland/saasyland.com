@@ -10,7 +10,7 @@ Admin-Seiten sind flache Route-Dateien unter dem `/admin`-Layout (`src/routes/ad
 Den Pfad in `src/routes.ts` an seiner alphabetischen Stelle in `ROUTES.ADMIN` eintragen:
 
 ```ts
-REPORTS: `${ADMIN}/reports`,
+REPORTS: "/admin/reports",
 ```
 
 Gehört die Seite zu einem Feature, das ein Projekt weglassen kann, den Namen außerdem in die `names` dieses Features in `scripts/features.ts` eintragen, damit `bun run check:features` den Pfad und jeden Eintrag, der ihn nennt, zusammen mit dem Feature entfernt.

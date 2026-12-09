@@ -27,7 +27,7 @@ L’inventaire des parcours liste chaque parcours du site, de l’espace client 
 
 - **couvert** : un test Playwright effectue le parcours de bout en bout et vérifie son résultat. Le parcours nomme la spec et le titre complet de chacun de ces tests.
 - **manquant** : la fonctionnalité existe, mais aucun test dans le navigateur ne l’effectue de bout en bout. Le parcours dit ce qui manque, et nomme les tests qui en font une partie ainsi que, le cas échéant, l’étape de la suite de parcours client qui l’effectue.
-- **à construire** : la fonctionnalité n’existe pas encore, comme la création de produits ou la modification des prix et des remises, qui n’ont pas encore d’écran. Le parcours dit ce qui se trouve à sa place.
+- **à construire** : la fonctionnalité n’existe pas encore, comme la modification du prix d’un forfait ou la mise en place de modèles de tarification, qui n’ont pas encore d’écran. Le parcours dit ce qui se trouve à sa place.
 
 `bun run check` exécute `bun run check:flows`, qui liste la suite de tests du navigateur avec `playwright test --list` dans Chromium et échoue lorsque :
 

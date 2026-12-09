@@ -14,7 +14,7 @@ Las rutas de API son handlers de servidor de TanStack Start en `src/routes/api/`
 | `src/routes/api/index.ts`    | `/api`                                       | Comprobación del entorno de ejecución que devuelve `{ "runtime": "cloudflare-workers" }`                     |
 | `src/routes/api/cli.v1.*.ts` | <RepositoryFact name="cliApiBasePath" />`/*` | La [API de licencias de la CLI](/docs/features/cli-licence-api) a la que llama la CLI `saasyland`            |
 
-El plugin de Polar no añade ningún endpoint de checkout; el checkout se inicia en las funciones de servidor `startCheckout` de los módulos de pedidos y de licencias, y ambas lo crean con `createCheckout`. Los webhooks de Polar llegan a `/api/auth/polar/webhooks`; el plugin de Polar para Better Auth verifica su firma con `POLAR_WEBHOOK_SECRET` antes de que `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) entregue cada evento a los manejadores de pedidos, suscripciones y licencias que enumera `POLAR_EVENT_HANDLERS`.
+El plugin de Polar no añade ningún endpoint de checkout; el checkout se inicia en las funciones de servidor `startCheckout` de los módulos de pedidos y de licencias, y ambas lo crean con `createCheckout`. Los webhooks de Polar llegan a `/api/auth/polar/webhooks`; el plugin de Polar para Better Auth verifica su firma con `POLAR_WEBHOOK_SECRET` antes de que `handlePolarEvent` (`src/integrations/polar/polar.webhooks.ts`) entregue cada evento a los manejadores que enumera `POLAR_EVENT_HANDLERS`: los de pedidos, suscripciones y licencias, y el que actualiza la instantánea de precios con los eventos de productos y descuentos.
 
 ## Escribe un handler
 

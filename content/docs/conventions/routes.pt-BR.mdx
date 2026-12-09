@@ -237,7 +237,7 @@ O rótulo é escolhido antes de qualquer script rodar. `SiteEntryLabel` (`src/pr
 
 Toda entrada do admin abre uma tela que funciona com dados reais, e a landing page conta todas elas. Uma tela cujos dados ainda não têm fonte não recebe entrada (veja [Painel administrativo](/docs/features/admin-dashboard#real-data-only)).
 
-A barra lateral do app do cliente traz os itens **Licença**, da funcionalidade de licenças, e **Cobrança**, da funcionalidade de cobrança, e os seus recursos trazem **Documentação**, da funcionalidade de conteúdo, acima do endereço de suporte. A base só precisa de `/` e `/api`, e do item **Preços** do cabeçalho, o único com `hash`, que leva à seção de preços de `/`.
+A barra lateral do app do cliente traz os itens **Licença**, da funcionalidade de licenças, e **Cobrança**, da funcionalidade de cobrança, e os seus recursos trazem **Documentação**, da funcionalidade de conteúdo, acima do endereço de suporte. A base só precisa de `/` e `/api`, e do item **Preços** do cabeçalho, que leva com um `hash` à seção de preços de `/`.
 
 Uma estatística do painel em `DASHBOARD_STATS` tem um `prefetch`, que o loader de `/admin` inicia sem aguardá-lo, e um hook `useValue`, que `DashboardStats` chama para ler o número dentro do boundary de `Suspense` da própria estatística.
 

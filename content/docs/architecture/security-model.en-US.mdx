@@ -29,7 +29,7 @@ Guards only decide what the user sees. **Server function middleware** in `auth.m
 - `getRequestSession` bypasses the cookie cache and memoizes the session for the rest of the request.
 - The session sent to the browser has its token removed.
 - `tanstackStartCookies` is the last Better Auth plugin, so cookies set during a server function reach the response.
-- Allowed hosts are fixed per build mode: `saasyland.com` in production, `preview.saasyland.com` in preview, `localhost:3000` and `127.0.0.1:3000` in development, and in test also `localhost` and `127.0.0.1` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, so several worktrees can run the browser suite at once.
+- Allowed hosts are fixed per build mode: `saasyland.com` in production, `preview.saasyland.com` in preview, <RepositoryFact name="localHosts" /> in development, and in test also `localhost` and `127.0.0.1` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, so several worktrees can run the browser suite at once.
 
 Better Auth also handles email verification (a new account is signed in at once; the licence key, the customer portal, paid lessons and a later password sign-in wait for the confirmed address), password reset (which revokes existing sessions), OAuth with GitHub and Google (tokens encrypted at rest), two-factor authentication and admin impersonation. Verification identifiers are stored hashed.
 
@@ -58,7 +58,7 @@ The CLI's template bundles stay in a private R2 bucket too. The CLI licence API 
 - `withRequest` turns unexpected errors into `INTERNAL_ERROR` and logs the original on the server, so internal details never reach the client.
 - Polar webhooks are verified with `POLAR_WEBHOOK_SECRET` before any licence changes.
 - Secrets are read from `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
-- Private areas (`/admin`, `/app`, `/auth`, `/newsletter`) are never prerendered, and neither are the course pages, which show each viewer's locks and progress.
+- Private areas (`/admin`, `/app`, `/auth`, `/newsletter`) are never prerendered, and neither are the course pages, which show each viewer's locks and progress, or the landing preview under `/preview`.
 
 ## Related pages
 

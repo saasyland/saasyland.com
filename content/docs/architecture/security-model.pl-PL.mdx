@@ -29,7 +29,7 @@ Guardy decydują wyłącznie o tym, co widzi użytkownik. Dane chroni **middlewa
 - `getRequestSession` omija cookie cache i zapamiętuje sesję do końca żądania.
 - Z sesji wysyłanej do przeglądarki usuwany jest token.
 - `tanstackStartCookies` to ostatnia wtyczka Better Auth, więc pliki cookie ustawione podczas wykonywania funkcji serwerowej trafiają do odpowiedzi.
-- Dozwolone hosty są ustalone dla każdego trybu builda: `saasyland.com` na produkcji, `preview.saasyland.com` w preview, `localhost:3000` i `127.0.0.1:3000` w trybie deweloperskim, a w testowym dodatkowo `localhost` i `127.0.0.1` na portach od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, żeby kilka worktree mogło jednocześnie uruchamiać testy przeglądarkowe.
+- Dozwolone hosty są ustalone dla każdego trybu builda: `saasyland.com` na produkcji, `preview.saasyland.com` w preview, <RepositoryFact name="localHosts" /> w trybie deweloperskim, a w testowym dodatkowo `localhost` i `127.0.0.1` na portach od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, żeby kilka worktree mogło jednocześnie uruchamiać testy przeglądarkowe.
 
 Better Auth obsługuje też weryfikację adresu e-mail (zaraz po rejestracji użytkownik jest zalogowany, a klucz licencyjny, portal klienta, płatne lekcje i późniejsze logowanie hasłem czekają na potwierdzenie adresu), reset hasła (który unieważnia istniejące sesje), OAuth z GitHubem i Google (tokeny przechowywane w postaci zaszyfrowanej), uwierzytelnianie dwuskładnikowe oraz logowanie się administratora jako użytkownik. Identyfikatory weryfikacyjne są przechowywane jako hashe.
 
@@ -58,7 +58,7 @@ Paczki szablonów CLI również pozostają w prywatnym buckecie R2. API licencji
 - `withRequest` zamienia nieoczekiwane błędy na `INTERNAL_ERROR` i loguje oryginał na serwerze, dzięki czemu szczegóły wewnętrzne nigdy nie trafiają do klienta.
 - Webhooki Polara są weryfikowane za pomocą `POLAR_WEBHOOK_SECRET` przed jakąkolwiek zmianą licencji.
 - Sekrety z `cloudflare:workers` odczytuje wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `scripts/verify-build.ts` przerywa build, gdy zasób klienta importuje `cloudflare:workers`.
-- Obszary prywatne (`/admin`, `/app`, `/auth`, `/newsletter`) nigdy nie są prerenderowane, podobnie jak strony kursów, które pokazują każdemu widzowi jego blokady i postęp.
+- Obszary prywatne (`/admin`, `/app`, `/auth`, `/newsletter`) nigdy nie są prerenderowane, podobnie jak strony kursów, które pokazują każdemu widzowi jego blokady i postęp, oraz podgląd strony głównej pod `/preview`.
 
 ## Powiązane strony
 

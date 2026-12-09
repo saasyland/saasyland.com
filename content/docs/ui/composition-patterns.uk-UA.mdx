@@ -117,7 +117,7 @@ const REUSE_TAGS = { accent: (chunks: ReactNode) => <strong className="font-medi
 
 ## Провайдери
 
-Провайдери, що змінюються після гідратації, обгортають лише віджети, яким вони потрібні, і ніколи — `Outlet` маршруту: `ThemeProvider` обгортає `Toaster` і `ThemeSwitch` документації, а `MotionProvider` — розділи головної сторінки, список дописів блогу, сторінки архіву блогу та картки планів `LicenseOffer`. `AriaProvider` обгортає кореневий outlet, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану.
+Провайдери, що змінюються після гідратації, обгортають лише віджети, яким вони потрібні, і ніколи — `Outlet` маршруту: `ThemeProvider` обгортає `Toaster` і `ThemeSwitch` документації, а `MotionProvider` — лише ті частини, що анімуються, як-от розділи головної сторінки й картки планів `LicenseOffer` (усі їх перелічує сторінка [Провайдери](/docs/architecture/providers)). `AriaProvider` обгортає кореневий outlet, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану.
 
 ## Пов’язані посібники
 

@@ -17,7 +17,7 @@ metaDescription: "Wrangler environments, the bindings each one has, the secrets 
 
 ## Secrets
 
-Each environment lists its secrets in `secrets.required`: the Better Auth, OAuth, Resend and Polar keys, plus `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_ACCESS_TOKEN` for Drizzle tooling (the `test` environment omits those three). See [Environment variables](/docs/getting-started/environment-variables) for each key.
+Each environment lists its secrets in `secrets.required`: the Better Auth, OAuth, Resend and Polar keys, plus `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_ACCESS_TOKEN` for Drizzle tooling. The `test` environment omits the database ID and the access token, and adds `CLOUDFLARE_ANALYTICS_TOKEN` and the three `GITHUB_APP_` keys. See [Environment variables](/docs/getting-started/environment-variables) for each key.
 
 `AFFONSO_PROGRAM_ID`, the public Affonso program ID that affiliate referral tracking needs, is a Worker variable under `vars`, not a secret, so it is not in `.env.example` or `secrets.required`. Set it only for the environment that takes real payments; `production` sets SaaSy Land's programme ID and `test` a dummy ID for the browser tests. Tracking runs only when the Worker has the ID and the programme is open: `AFFILIATE_PROGRAM` is <RepositoryFact name="affiliateProgram" /> today ([Opening the programme](/docs/features/affiliates#opening-the-programme)).
 
@@ -25,13 +25,14 @@ Server code reads secrets with `import { env } from "cloudflare:workers"`. Nothi
 
 ## Bindings
 
-| Binding   | Type          | Use                                                                  |
-| --------- | ------------- | -------------------------------------------------------------------- |
-| `DB`      | D1            | Application database, sessions and rate limits                       |
-| `CACHE`   | KV            | GitHub star count                                                    |
-| `MEDIA`   | R2            | Videos, lesson materials and course covers, served through `/media/` |
-| `BUNDLES` | R2            | The CLI's template bundles, served through `/bundles/`               |
-| `ASSETS`  | Static assets | Prerendered pages, fonts and public files                            |
+| Binding     | Type             | Use                                                                  |
+| ----------- | ---------------- | -------------------------------------------------------------------- |
+| `DB`        | D1               | Application database, sessions and rate limits                       |
+| `CACHE`     | KV               | GitHub star count, Polar price snapshot and GitHub App token         |
+| `MEDIA`     | R2               | Videos, lesson materials and course covers, served through `/media/` |
+| `BUNDLES`   | R2               | The CLI's template bundles, served through `/bundles/`               |
+| `ANALYTICS` | Analytics Engine | Page views and checkouts started, for the analytics screen           |
+| `ASSETS`    | Static assets    | Prerendered pages, fonts and public files                            |
 
 Development uses local bindings only, so `bun run dev` never touches the preview or production data; [Database](/docs/tooling/database#three-databases) explains why each binding is local. The courses are the same in every environment: `bun run db:seed:local` imports the curriculum locally and `bun run courses:sync:preview` copies production's published courses to preview ([Course data in each environment](/docs/tooling/database#course-data-in-each-environment)). Run `bun run cf-typegen` after changing bindings to regenerate `src/types/worker-configuration.d.ts`.
 

@@ -19,7 +19,7 @@ Each Wrangler environment has its own D1 database, and no script or server reach
 
 `bun run dev` never reads or writes a remote database. Every binding of the `development` environment in `wrangler.jsonc` has `remote: false`, the Cloudflare Vite plugin runs with `remoteBindings: false` (`vite.config.ts`), and `src/__test__/wrangler.test.ts` fails when a development binding becomes remote or shares a database, namespace or bucket with `preview` or `production`. The other bindings are local for the same reason:
 
-- `CACHE` (KV) holds only a cache that the Worker fills again, the GitHub star count, so a local namespace starts empty and works at once.
+- `CACHE` (KV) holds only entries that the Worker writes again from their source: the GitHub star count, the GitHub App token and the Polar price snapshot, which it reads from the Polar sandbox when the local namespace has none. A local namespace starts empty and works at once.
 - `MEDIA` and `BUNDLES` (R2) are the local buckets `saasyland-local` and `saasyland-bundles-local`. The rows that point at their files, videos, lesson materials and template bundles, are in D1, so a local database with remote buckets would show preview's files to rows that do not exist and leave orphaned files in preview's buckets.
 - Better Auth keeps its users, sessions, verification tokens and rate limits in D1, so sign-up, sign-in and the admin work locally. Emails still go out through Resend with the key in `.env.development`, and Polar calls go to the sandbox named by `POLAR_SERVER`.
 
@@ -85,7 +85,7 @@ Both commands apply pending migrations to the local database first. For an empty
 
 Each of these is one element of `LOCAL_SEEDS` in `scripts/seed-local.ts`, written in its feature's own file: the admin in `scripts/seed-local-admin.ts`, the curriculum and the covers in `scripts/seed-local-courses.ts`, and the licences in `e2e/data/license.seed.ts`. A site built without a feature has no element for it and seeds the rest.
 
-Sign in at http://localhost:3000/auth/sign-in with the admin and open `/admin/courses` to see the courses.
+Sign in at `/auth/sign-in` on <RepositoryFact name="devServerOrigin" /> with the admin and open `/admin/courses` to see the courses.
 
 ## Course data in each environment
 

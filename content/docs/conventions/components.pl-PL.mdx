@@ -29,16 +29,16 @@ Właściwości przenoszą tylko to, co zna wyłącznie rodzic: rekord edytowany 
 
 ```tsx
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly title: LocalizedText }
+  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
   readonly courseId: string
-  readonly trigger: ReactNode
+  readonly isOpen: boolean
+  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, trigger }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
 ```
 
 - Plik nosi nazwę komponentu, który eksportuje, zadeklarowanego jako `export const Name = (...): JSX.Element =>`. Komponent, który może nic nie renderować, zwraca `JSX.Element | undefined`. Plik eksportuje też elementy towarzyszące, które mają sens tylko obok niego, i nic więcej: części komponentu złożonego (`HighlightGroup` i `HighlightItem`), pola wspólne dla kilku formularzy (`course-fields.tsx`), szkielety strony (`docs-pending.tsx`) albo fragment, który renderuje inny ekran tej samej funkcji (`UnlockLink` w `locked-lesson.tsx`, `Price` w `pricing.tsx`).
@@ -59,7 +59,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum.tsx` zapisuje `[COMPACT_COLUMNS]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `HEADING_CLASSNAME` w `src/presentation/components/custom/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/data`, jak klasy wezwań do działania, `CTA_CLASSES` w `src/data/cta.ts`.
 
-`~/src/lib/cn` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/lib/cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
+`~/src/lib/cn` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/lib/cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
 
 Promień narożników pochodzi ze skali i zależy od rodzaju elementu: `rounded-lg` dla powierzchni, takich jak karty, okna dialogowe i popovery, `rounded-md` dla kontrolek, takich jak przyciski, pola i plakietki, `rounded-sm` dla elementów wewnątrz powierzchni lub kontrolki z wewnętrznym odstępem, takich jak pozycje menu i przyciski zakładek, oraz `rounded-full` dla kół i pigułek. Element wewnętrzny nigdy nie ma większego promienia niż jego kontener. Reguła lintera `radius/no-off-scale` sprawia, że `bun run check` kończy się błędem przy każdym innym stopniu skali i każdym promieniu podanym wprost; zobacz [Motyw](/docs/ui/theme#corner-radius).
 
@@ -83,7 +83,7 @@ Provider, którego wartość zmienia się po hydratacji, nigdy nie otacza `<Outl
 
 - `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji.
 - `ThemeProvider` otacza tylko `Toaster` w `__root.tsx` i `ThemeSwitch` w `_site.docs.tsx`.
-- `MotionProvider` otacza sekcje strony głównej w `_site._marketing.index.tsx`, listę wpisów w `_site._marketing.blog.index.tsx` i na stronach archiwum w `_site._marketing.blog.page.$page.tsx`, karty kursów w `_site._marketing.courses.index.tsx` oraz karty pakietów w `license-offer.tsx`.
+- `MotionProvider` otacza tylko te części strony, które mają animacje, na przykład sekcje strony głównej i karty pakietów w `license-offer.tsx`; strona [Providery](/docs/architecture/providers) wymienia każde miejsce, w którym jest montowany.
 
 Zmierzone uzasadnienie znajduje się na stronie [Wydajność](/docs/conventions/performance).
 

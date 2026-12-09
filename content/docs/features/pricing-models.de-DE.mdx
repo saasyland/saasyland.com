@@ -9,7 +9,7 @@ Diese Seite beschreibt die eigene Abrechnung von saasyland.com. Für die Abrechn
 
 Die Pakete werden in Polar bepreist, und die Website liest ihre Preise von dort. Der Adminbereich hat keine Preisansicht: Er legt [Produkte](/docs/features/products) an, bearbeitet und archiviert sie, jedes neue Produkt mit einem einzigen Einmalpreis, und Preise und Preismodelle aus dem Adminbereich zu verwalten, steht auf der [Roadmap](/docs/project/roadmap).
 
-## Woher die Preise stammen
+## Woher die Preise stammen [#where-prices-come-from]
 
 - **Polar**: Die Produkte, die `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` und `POLAR_PRODUCT_ID_AGENCY` nennen, halten die Preise, heute `core` <TierPrice tier="core" />, `complete` <TierPrice tier="complete" /> und `agency` <TierPrice tier="agency" />. Ändert sich ein Preis in Polar, zeigt jede Seite den neuen Preis.
 - **Der Snapshot**: `readPolarPrices` (`src/integrations/polar/polar.prices.ts`) liest den ersten festen Preis jedes Produkts, das nicht archiviert ist, und jeden regionalen Rabatt. `src/lib/polar-prices.ts` speichert sie als einen JSON-Wert unter `polar:prices` im KV-Namespace `CACHE`. Ein Element von `POLAR_EVENT_HANDLERS` liest sie bei den Polar-Ereignissen `product.created`, `product.updated`, `discount.created`, `discount.updated` und `discount.deleted` neu ein, und `readPriceSnapshot` fragt Polar selbst ab, wenn der Namespace keinen Snapshot enthält. Ein Worker hält sein Ergebnis `PRICE_SNAPSHOT_CACHE_SECONDS` lang im Cache, sodass eine Änderung innerhalb dieser Zeit jeden Cloudflare-Standort erreicht.

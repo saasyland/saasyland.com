@@ -19,7 +19,7 @@ Wrangler の各環境はそれぞれ専用の D1 データベースを持ち、�
 
 `bun run dev` がリモートのデータベースを読み書きすることはありません。`wrangler.jsonc` の `development` 環境のすべてのバインディングは `remote: false` を持ち、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、開発用のバインディングがリモートになるか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/__test__/wrangler.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
 
-- `CACHE`（KV）が保持するのは、Worker が再び埋めるキャッシュである GitHub のスター数だけです。そのため、ローカルの名前空間は空の状態で始まり、すぐに動作します。
+- `CACHE`（KV）が保持するのは、Worker が元のデータから書き直せるエントリーだけです。GitHub のスター数、GitHub App のトークン、そして Polar の価格スナップショットで、ローカルの名前空間にスナップショットがなければ Polar のサンドボックスから読み取ります。そのため、ローカルの名前空間は空の状態で始まり、すぐに動作します。
 - `MEDIA` と `BUNDLES`（R2）は、ローカルのバケット `saasyland-local` と `saasyland-bundles-local` です。そのファイル（動画、レッスンの資料、テンプレートバンドル）を指す行は D1 にあるため、ローカルのデータベースにリモートのバケットを組み合わせると、存在しない行に対してプレビューのファイルが見えてしまい、プレビューのバケットには孤立したファイルが残ります。
 - Better Auth はユーザー、セッション、確認トークン、レート制限を D1 に保持するため、サインアップ、サインイン、管理画面はローカルで動作します。メールは引き続き `.env.development` のキーを使って Resend から送信され、Polar の呼び出しは `POLAR_SERVER` で指定したサンドボックスに送られます。
 
@@ -85,7 +85,7 @@ bun run dev
 
 これらはそれぞれ `scripts/seed-local.ts` の `LOCAL_SEEDS` の 1 要素で、各機能のファイルに書かれています。管理者は `scripts/seed-local-admin.ts`、カリキュラムとカバー画像は `scripts/seed-local-courses.ts`、ライセンスは `e2e/data/license.seed.ts` です。機能を外してビルドしたサイトにはその要素がなく、残りだけを書き込みます。
 
-管理者として http://localhost:3000/auth/sign-in からサインインし、`/admin/courses` を開くとコースが表示されます。
+管理者として <RepositoryFact name="devServerOrigin" /> の `/auth/sign-in` からサインインし、`/admin/courses` を開くとコースが表示されます。
 
 ## 各環境のコースデータ [#course-data-in-each-environment]
 

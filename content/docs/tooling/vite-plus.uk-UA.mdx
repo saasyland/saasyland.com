@@ -5,7 +5,7 @@ metaTitle: "Що таке Vite+? Інструментарій vp на практ
 metaDescription: "Vite+ об'єднує Vite, Vitest, oxlint і oxfmt в одній команді vp. Як продакшн-SaaS запускає з ним dev-сервер, збірки, тести, лінтинг і Git-хуки."
 ---
 
-Vite+ (`vite-plus`, команда `vp`) об'єднує Vite, Vitest, oxlint і oxfmt за одним CLI, а `vite.config.ts` налаштовує їх усі. `package.json` перевизначає `vite` на `@voidzero-dev/vite-plus-core` і фіксує `vitest` на версії 5.1.0. `vite-plus` також закріплено на точній версії; оновлюйте всі три разом через `vp migrate`, а не `bun update`. Скрипти пакета викликають `vp`; поза ними використовуйте глобальний Vite+ CLI або `bunx vp`.
+Vite+ (`vite-plus`, команда `vp`) об'єднує Vite, Vitest, oxlint і oxfmt за одним CLI, а `vite.config.ts` налаштовує їх усі. `package.json` перевизначає `vite` на `@voidzero-dev/vite-plus-core` і фіксує `vitest` на точній версії. `vite-plus` також закріплено на точній версії; оновлюйте всі три разом через `vp migrate`, а не `bun update`. Скрипти пакета викликають `vp`; поза ними використовуйте глобальний Vite+ CLI або `bunx vp`.
 
 | Команда           | Використовується в                                |
 | ----------------- | ------------------------------------------------- |
@@ -38,9 +38,9 @@ Vite+ (`vite-plus`, команда `vp`) об'єднує Vite, Vitest, oxlint і
 - `deployedWorker` (`scripts/deployed-worker.ts`): після попереднього рендерингу заново збирає Worker без скомпільованих сторінок документації та блогу і без перекладів лендингу та юридичних сторінок; див. [Cloudflare Workers](/docs/integrations/cloudflare-workers).
 - `saasyland:polar-sdk-optional-peers`: позначає як зовнішні не встановлені необов’язкові peer-залежності `@polar-sh/sdk` (`build.rolldownOptions.external`); див. [Залежності](/docs/conventions/dependencies).
 
-Dev-сервер слухає `localhost:3000` і завершується з помилкою, якщо порт зайнятий. `resolve.tsconfigPaths` надає псевдонім імпорту `~/`. Той самий файл містить секції `fmt`, `lint`, `staged` і `test`; див. [Лінтинг і форматування](/docs/tooling/lint-format) і [Тестування](/docs/tooling/testing).
+Dev-сервер слухає <RepositoryFact name="devServerHost" /> і завершується з помилкою, якщо порт зайнятий. `resolve.tsconfigPaths` надає псевдонім імпорту `~/`. Той самий файл містить секції `fmt`, `lint`, `staged` і `test`; див. [Лінтинг і форматування](/docs/tooling/lint-format) і [Тестування](/docs/tooling/testing).
 
-`vp preview`, який запускають `start`, `start:test` і пререндеринг, слухає `127.0.0.1:3000`, адресу `LOCAL_SERVER` з `src/data/local-server.ts`, і Playwright відкриває цю адресу; пререндеринг використовує ту саму адресу з вільним портом. З `localhost` сервер слухав би лише першу адресу, до якої Node розв'язує це ім'я, `::1`, а кожен клієнт пробував би спершу `::1`, потім `127.0.0.1` і давав би кожній адресі лише короткий час на відповідь: на завантаженій машині цей час спливає раніше, ніж клієнт помічає з'єднання, клієнт полишає `::1`, на `127.0.0.1` нічого не знаходить, і пререндеринг зупиняється з `ETIMEDOUT ::1` і `ECONNREFUSED 127.0.0.1`.
+`vp preview`, який запускають `start`, `start:test` і пререндеринг, слухає <RepositoryFact name="localServerHost" />, адресу `LOCAL_SERVER` з `src/data/local-server.ts`, і Playwright відкриває цю адресу; пререндеринг використовує ту саму адресу з вільним портом. З `localhost` сервер слухав би лише першу адресу, до якої Node розв'язує це ім'я, `::1`, а кожен клієнт пробував би спершу `::1`, потім `127.0.0.1` і давав би кожній адресі лише короткий час на відповідь: на завантаженій машині цей час спливає раніше, ніж клієнт помічає з'єднання, клієнт полишає `::1`, на `127.0.0.1` нічого не знаходить, і пререндеринг зупиняється з `ETIMEDOUT ::1` і `ECONNREFUSED 127.0.0.1`.
 
 `polarVitePlugins` у `src/integrations/polar/polar.vite.ts` повертає плагін, хук `config` якого перелічує в `build.rolldownOptions.external` необов'язкові peer-залежності `@polar-sh/sdk` (OpenTelemetry та `ioredis`). Їх не встановлено, а модуль, який їх імпортує, вилучається з Worker завдяки tree-shaking.
 

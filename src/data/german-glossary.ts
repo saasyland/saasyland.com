@@ -43,7 +43,7 @@ export const GERMAN_TERMS = [
   ["seat (team)", ["Platz", "Teamplatz", "Nutzerplatz", "Entwicklerplatz"], ["Seat|", "Sitzplatz|"]],
   ["server function", ["Serverfunktion", "Serverfunktionen"], ["Server Function|", "Server-Function|"]],
   ["source map", ["Source-Map", "Source-Maps"], ["Source Map|"]],
-  ["starter kit", ["Starterkit", "Starterkits"], ["Starter-Kit|"]],
+  ["starter kit", ["Starterkit", "Starterkits", "SaaS-Starterkit"], ["Starter-Kit|", "SaaS-Starter-Kit|"]],
   ["subscription", ["Abonnement", "Abo"], NOTHING],
   ["tier", ["Paket", "Pakete", "das Paket Complete"], ["Stufe|", "Lizenzstufe|", "Preisstufe|", "Tier|"]],
   ["type guard", ["Type-Guard"], ["Type Guard|"]],

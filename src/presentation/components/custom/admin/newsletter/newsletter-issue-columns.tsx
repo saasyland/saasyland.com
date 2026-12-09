@@ -46,7 +46,7 @@ const LocalesCell = ({ getValue }: CellContext<DataGridFeatures, IssueRow, Issue
   return <span className="text-sm text-muted-foreground tabular-nums">{t("locales", { count: getValue().length })}</span>
 }
 
-const DateCell = ({ getValue }: CellContext<DataGridFeatures, IssueRow, Date | null>): JSX.Element => {
+const DateCell = <TValue extends Date | null>({ getValue }: CellContext<DataGridFeatures, IssueRow, TValue>): JSX.Element => {
   const t = useTranslations()
   const format = useFormatter()
 

@@ -31,7 +31,7 @@ const StatusCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, S
   return <Badge variant={NEWSLETTER_SUBSCRIBER_STATUS_BADGES[getValue()]}>{t(getValue())}</Badge>
 }
 
-const DateCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, Date | null>): JSX.Element => {
+const DateCell = <TValue extends Date | null>({ getValue }: CellContext<DataGridFeatures, SubscriberRow, TValue>): JSX.Element => {
   const t = useTranslations()
   const format = useFormatter()
 

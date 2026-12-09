@@ -105,20 +105,37 @@ faq:
       więc możesz przeczytać kod, z którego generator będzie tworzył projekty.}}
 ---
 
+## Cena, licencja i aktualizacje
+
+| Zestaw      | Cena jednorazowa                                                                                               | Licencja                                                                                                    | Co dostajesz                                                                         | Jak przychodzą aktualizacje                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| MakerKit    | Pro 349 USD, Teams 649 USD, za warstwę danych; 17 listopada 2026 pokazywane jako 226,85 USD i 421,85 USD       | Pro: jeden programista, bez pracy dla klientów. Teams: do pięciu osób; każdy klient potrzebuje licencji     | Zaproszenie do prywatnego repozytorium na GitHubie, monorepo Turborepo               | Dożywotnio, przez scalanie z prywatnego repozytorium źródłowego                        |
+| supastarter | Solo 349 USD, Startup 799 USD, Agency 1499 USD, za framework                                                   | Jedno, pięć albo dziesięć stanowisk dla programistów; projekty dla klientów w planie Agency                 | Zaproszenie do prywatnego repozytorium na GitHubie; `npx supastarter new` je klonuje | Dożywotnio, przez pull i rebase z prywatnego repozytorium źródłowego                   |
+| TanStarter  | 199 USD, 17 listopada 2026 pokazywane jako 139 USD                                                             | Nieograniczona liczba projektów; brak opublikowanych warunków dotyczących stanowisk i klientów              | Zaproszenie do prywatnego repozytorium na GitHubie oraz szablon MkImage              | Dożywotnio, przez scalanie z prywatnego repozytorium źródłowego                        |
+| Cove Stack  | Za darmo                                                                                                       | The Unlicense: domena publiczna                                                                             | Szablon na GitHubie albo `pnpm create cove`                                          | Przypięte wersje zależności; umiejętność dla agenta porównuje Twój projekt z szablonem |
+| Open SaaS   | Za darmo                                                                                                       | MIT                                                                                                         | Kopia szablonu z `wasp new -t saas`                                                  | Dokumentacja odradza aktualizowanie po konfiguracji                                    |
+| SaaSy Land  | Podstawa <TierPrice tier="core" />, Komplet <TierPrice tier="complete" />, Agencja <TierPrice tier="agency" /> | Komercyjna licencja na CLI liczona w urządzeniach, nie w stanowiskach; Agencja dodaje projekty dla klientów | CLI, Twój klucz licencyjny i kod źródłowy, który CLI generuje                        | Dożywotnie aktualizacje rdzenia; polecenie aktualizacji w CLI jest w przygotowaniu     |
+
+Dwie kolumny tej tabeli ważą więcej niż ceny.
+
+**Co liczy licencja.** Licencja Pro w MakerKit obejmuje jednego programistę i nie obejmuje pracy dla klientów; Teams obejmuje do pięciu osób i pozwala na pracę dla klientów tylko wtedy, gdy każdy klient, który dostaje kod, ma własną licencję MakerKit. supastarter liczy stanowiska programistów, jedno, pięć albo dziesięć, i wymienia projekty dla klientów w planie Agency. Strona TanStartera obiecuje nieograniczoną liczbę projektów i dożywotnie aktualizacje, a dalszych warunków licencji w jego serwisie nie znalazłem. SaaSy Land liczy urządzenia, a nie ludzi: klucz uruchamia CLI jednocześnie na <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> albo <ActivationLimit tier="agency" /> urządzeniach, Podstawa i Komplet obejmują Twoje własne produkty, a Agencja dodaje projekty dla klientów. Pełne warunki są w [licencji](/licence).
+
+**Jak przychodzą aktualizacje.** Każdy inny płatny zestaw w tym porównaniu dostarcza aktualizacje tak samo: dodajesz jego prywatne repozytorium jako zdalne repozytorium Git i scalasz je ze swoim projektem albo nakładasz na niego przez rebase. Działa to dobrze, dopóki niczego nie dostosujesz; potem każda aktualizacja oznacza scalanie z Twoimi własnymi zmianami, a przewodnik aktualizacji supastarter mówi to wprost: „you will have to resolve merge conflicts”. Open SaaS zajmuje przeciwne stanowisko i w ogóle odradza aktualizowanie. CLI SaaSy Land rezerwuje polecenie `update` na diff względem wygenerowanych modułów; nie jest ono jeszcze dostępne.
+
+_Stan na 17 listopada 2026. Każde twierdzenie o innym zestawie pochodzi z jego własnej strony, dokumentacji, licencji albo repozytorium, podlinkowanych na dole; żadne nie pochodzi z serwisu z recenzjami. Każda liczba dotycząca SaaSy Land pochodzi prosto z jego kodu. Ceny się zmieniają, a dwie z nich były w dniu sprawdzania obniżone._
+
 <Callout title="Czym jest ten artykuł">
 
 Przewodnik dla kupujących, dla każdego, kto szuka szablonu albo zestawu startowego SaaS dla TanStack Start. Omawia:
 
-1. Które zestawy są zbudowane na TanStack Start i dwie nazwy, które mącą w wynikach wyszukiwania.
-2. Kiedy wystarczy oficjalne CLI TanStack, a kiedy zestaw startowy jest wart swojej ceny.
-3. Cenę, licencję, to, co dostajesz, i sposób dostarczania aktualizacji, w jednej tabeli.
+1. Cenę, licencję, to, co dostajesz, i sposób dostarczania aktualizacji, w jednej tabeli.
+2. Które zestawy są zbudowane na TanStack Start i dwie nazwy, które mącą w wynikach wyszukiwania.
+3. Kiedy wystarczy oficjalne CLI TanStack, a kiedy zestaw startowy jest wart swojej ceny.
 4. Stack i platformę docelową: serwer Node albo Cloudflare Workers.
 5. Co zawiera każdy zestaw: uwierzytelnianie, płatności, języki, testy i panel administracyjny.
 6. Kiedy każdy z nich jest lepszym wyborem, łącznie z przypadkami, w których nie jest nim nasz.
 
 </Callout>
-
-_Stan na 17 listopada 2026. Każde twierdzenie o innym zestawie pochodzi z jego własnej strony, dokumentacji, licencji albo repozytorium, podlinkowanych na dole; żadne nie pochodzi z serwisu z recenzjami. Każda liczba dotycząca SaaSy Land pochodzi prosto z jego kodu. Ceny się zmieniają, a dwie z nich były w dniu sprawdzania obniżone._
 
 ## Krótka odpowiedź
 
@@ -145,23 +162,6 @@ Jeśli chcesz czegoś darmowego i małego, **Cove Stack**, szablon, który wcze�
 Własne CLI TanStack tworzy projekt: strona szybkiego startu podaje `npx @tanstack/cli@latest create`, które pyta o menedżera pakietów i „optional add-ons like Tailwind CSS and ESLint”, a dokumentacja odsyła do przykładowych projektów z integracjami, takimi jak Clerk i Supabase. To właściwy start, jeśli chcesz samodzielnie wybrać i połączyć każdą warstwę, a Cove Stack to ten sam pomysł o krok dalej, z podłączonym już uwierzytelnianiem i bazą danych.
 
 Zestaw startowy SaaS przydaje się przy warstwach, które przychodzą później: logowaniu z weryfikacją adresu e-mail i uwierzytelnianiem dwuskładnikowym, płatnościach i ich webhookach, panelu administracyjnym, e-mailach transakcyjnych, tłumaczeniach i testach, które pilnują, żeby to wszystko działało. O tych warstwach jest reszta porównania.
-
-## Cena, licencja i aktualizacje
-
-| Zestaw      | Cena jednorazowa                                                                                               | Licencja                                                                                                    | Co dostajesz                                                                         | Jak przychodzą aktualizacje                                                            |
-| ----------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| MakerKit    | Pro 349 USD, Teams 649 USD, za warstwę danych; 17 listopada 2026 pokazywane jako 226,85 USD i 421,85 USD       | Pro: jeden programista, bez pracy dla klientów. Teams: do pięciu osób; każdy klient potrzebuje licencji     | Zaproszenie do prywatnego repozytorium na GitHubie, monorepo Turborepo               | Dożywotnio, przez scalanie z prywatnego repozytorium źródłowego                        |
-| supastarter | Solo 349 USD, Startup 799 USD, Agency 1499 USD, za framework                                                   | Jedno, pięć albo dziesięć stanowisk dla programistów; projekty dla klientów w planie Agency                 | Zaproszenie do prywatnego repozytorium na GitHubie; `npx supastarter new` je klonuje | Dożywotnio, przez pull i rebase z prywatnego repozytorium źródłowego                   |
-| TanStarter  | 199 USD, 17 listopada 2026 pokazywane jako 139 USD                                                             | Nieograniczona liczba projektów; brak opublikowanych warunków dotyczących stanowisk i klientów              | Zaproszenie do prywatnego repozytorium na GitHubie oraz szablon MkImage              | Dożywotnio, przez scalanie z prywatnego repozytorium źródłowego                        |
-| Cove Stack  | Za darmo                                                                                                       | The Unlicense: domena publiczna                                                                             | Szablon na GitHubie albo `pnpm create cove`                                          | Przypięte wersje zależności; umiejętność dla agenta porównuje Twój projekt z szablonem |
-| Open SaaS   | Za darmo                                                                                                       | MIT                                                                                                         | Kopia szablonu z `wasp new -t saas`                                                  | Dokumentacja odradza aktualizowanie po konfiguracji                                    |
-| SaaSy Land  | Podstawa <TierPrice tier="core" />, Komplet <TierPrice tier="complete" />, Agencja <TierPrice tier="agency" /> | Komercyjna licencja na CLI liczona w urządzeniach, nie w stanowiskach; Agencja dodaje projekty dla klientów | CLI, Twój klucz licencyjny i kod źródłowy, który CLI generuje                        | Dożywotnie aktualizacje rdzenia; polecenie aktualizacji w CLI jest w przygotowaniu     |
-
-Dwie kolumny tej tabeli ważą więcej niż ceny.
-
-**Co liczy licencja.** Licencja Pro w MakerKit obejmuje jednego programistę i nie obejmuje pracy dla klientów; Teams obejmuje do pięciu osób i pozwala na pracę dla klientów tylko wtedy, gdy każdy klient, który dostaje kod, ma własną licencję MakerKit. supastarter liczy stanowiska programistów, jedno, pięć albo dziesięć, i wymienia projekty dla klientów w planie Agency. Strona TanStartera obiecuje nieograniczoną liczbę projektów i dożywotnie aktualizacje, a dalszych warunków licencji w jego serwisie nie znalazłem. SaaSy Land liczy urządzenia, a nie ludzi: klucz uruchamia CLI jednocześnie na <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> albo <ActivationLimit tier="agency" /> urządzeniach, Podstawa i Komplet obejmują Twoje własne produkty, a Agencja dodaje projekty dla klientów. Pełne warunki są w [licencji](/licence).
-
-**Jak przychodzą aktualizacje.** Każdy inny płatny zestaw w tym porównaniu dostarcza aktualizacje tak samo: dodajesz jego prywatne repozytorium jako zdalne repozytorium Git i scalasz je ze swoim projektem albo nakładasz na niego przez rebase. Działa to dobrze, dopóki niczego nie dostosujesz; potem każda aktualizacja oznacza scalanie z Twoimi własnymi zmianami, a przewodnik aktualizacji supastarter mówi to wprost: „you will have to resolve merge conflicts”. Open SaaS zajmuje przeciwne stanowisko i w ogóle odradza aktualizowanie. CLI SaaSy Land rezerwuje polecenie `update` na diff względem wygenerowanych modułów; nie jest ono jeszcze dostępne.
 
 ## Stack i platforma docelowa
 
@@ -237,7 +237,7 @@ Niezależnie od tego, ku któremu zestawowi się skłaniasz, zanim zapłacisz, s
 
 <Cards>
 
-<Card title="Alternatywa dla MakerKit: MakerKit kontra SaaSy Land" href="/blog/makerkit-alternative-for-engineers">
+<Card title="Porównanie alternatyw dla MakerKit, w tym SaaSy Land" href="/blog/makerkit-alternative-for-engineers">
   Gdzie MakerKit wygrywa, czym różni się SaaSy Land i co możesz przeczytać przed zakupem.
 </Card>
 

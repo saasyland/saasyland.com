@@ -1,9 +1,9 @@
 ---
-title: "MakerKit vs SaaSy Land：購入前にソースを読むエンジニアのためのMakerKit代替"
-description: "MakerKit は、フルタイムでメンテナンスされている成熟した SaaS スターターキットで、現在は TanStack Start でも動きます。MakerKit が勝る点、SaaSy Land との違い、そして選び方を、MakerKit に関する事実はすべて MakerKit 自身のページで確認したうえで説明します。"
-metaTitle: "MakerKitの代替：MakerKit vs SaaSy Land（2026年）"
-metaDescription: "MakerKit は TanStack Start でも動く成熟した SaaS スターターキットです。MakerKit が勝る点、SaaSy Land との違い、選び方を、すべての事実を確認して説明します。"
-excerpt: "MakerKit は 2022年からフルタイムでメンテナンスされ、チームとシート単位の課金を現在搭載しており、今では TanStack Start のキットもあります。代替を探しているなら、役に立つ問いは、どちらのキットの機能一覧が長いかではありません。決める前に何を読み、動かし、ライセンスできるのか、そして今後 2 年間、誰のコードとマージを続けることになるのか、という問いです。"
+title: "MakerKit の代替を比較、そして MakerKit vs SaaSy Land を項目ごとに"
+description: "MakerKit は、フルタイムでメンテナンスされている成熟した SaaS スターターキットで、現在は TanStack Start でも動きます。TanStack Start で使える代替を 1 つの表で比べたうえで、MakerKit が勝る点、SaaSy Land との違い、選び方を、各プロジェクト自身のページで確認した事実に基づいて説明します。"
+metaTitle: "MakerKit の代替を比較：MakerKit vs SaaSy Land"
+metaDescription: "MakerKit、supastarter、TanStarter、Cove Stack、SaaSy Land を価格、ライセンス、ホスティングで比較し、MakerKit と SaaSy Land を詳しく比べます。"
+excerpt: "MakerKit は 2022年からフルタイムでメンテナンスされ、チームとシート単位の課金を現在搭載しており、今では TanStack Start のキットもあります。まず TanStack Start で使える代替を 1 つの表で比べます。そのうえで役に立つ問いは、どちらのキットの機能一覧が長いかではありません。決める前に何を読み、動かし、ライセンスできるのか、そして今後 2 年間、誰のコードとマージを続けることになるのか、という問いです。"
 author: piotr-borowiecki
 date: 2026-11-17
 updated: 2026-12-05
@@ -41,19 +41,32 @@ faq:
     answer: "MakerKit で製品をリリースしていて、うまく動いているなら、おそらく乗り換える必要はありません。乗り換えには確かにコストがかかりますし、アーキテクチャが違うというだけで書き直しに見合うことはまれです。次のプロジェクトを始めるときに改めて比較してください。比較にコストがかからないのはそのときだけです。"
 ---
 
+## MakerKit と TanStack Start で使える代替をひと目で比較
+
+| キット      | 価格（一回払い）                                                                                           | ライセンス                                                                                 | 実行環境                                                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| MakerKit    | Pro $349、Teams $649、データレイヤーごと。2026年11月17日には $226.85 と $421.85 で表示                     | Pro：開発者 1 人、クライアント案件不可。Teams：最大 5 人。各クライアントにライセンスが必要 | Node ホスト（Railway と Docker のガイドあり）。2026年11月24日から、Hyperdrive 経由で Postgres を使う別の Cloudflare キット |
+| supastarter | Solo $349、Startup $799、Agency $1,499、フレームワークごと                                                 | 開発者 1、5、10 シート。クライアント案件は Agency                                          | Node ホスト：Vercel、Netlify、Railway、Render、Fly.io、Docker、Coolify のガイド                                            |
+| TanStarter  | $199、2026年11月17日には $139 で表示                                                                       | プロジェクト数無制限。シートやクライアントに関する条件は公開なし                           | Cloudflare Workers                                                                                                         |
+| Cove Stack  | 無料                                                                                                       | The Unlicense：パブリックドメイン                                                          | Netlify、Vercel、Node などの Nitro プリセット                                                                              |
+| SaaSy Land  | Core <TierPrice tier="core" />、Complete <TierPrice tier="complete" />、Agency <TierPrice tier="agency" /> | シートではなく端末数で数える商用 CLI ライセンス。Agency ではクライアント案件が加わる       | Cloudflare Workers、または Docker による自前のサーバー。Vercel は提供予定                                                  |
+
+この記事の残りでは、MakerKit と SaaSy Land を項目ごとに比較します。supastarter、TanStarter、Cove Stack については、TanStack Start ではなく Wasp で作られた Open SaaS とあわせて、[TanStack Start のスターターキット比較](/blog/best-tanstack-start-saas-starter-kits)で同じ深さで扱っています。
+
+_最終確認日：2026年11月17日。MakerKit に関する記述はすべて、末尾にリンクを掲載した MakerKit 自身のウェブサイト、ドキュメント、ライセンス、変更履歴から引いています。SaaSy Land に関する数値はすべて、そのコードから出力しています。 supastarter、TanStarter、Cove Stack の行は、同じ日に各プロジェクト自身のページで確認したもので、出典は TanStack Start のスターターキット比較に掲載しています。_
+
 <Callout title="この記事の内容">
 
 MakerKit を候補に挙げていて、その代替がどのようなものかを知りたいエンジニアに向けた比較です。次の内容を扱います。
 
-1. MakerKit が優れている点。最初に、遠慮なく述べます。
-2. 支払う前に、それぞれ何を読めるか。
-3. ライセンス：開発者、端末、クライアント。
-4. テスト、デプロイ先、対応言語、アップデート。
-5. MakerKit を買うべき人と、代わりに SaaSy Land を検討すべき人。
+1. TanStack Start で使える MakerKit の代替を 1 つの表で：価格、ライセンス、動作環境。
+2. MakerKit が優れている点。最初に、遠慮なく述べます。
+3. 支払う前に、それぞれ何を読めるか。
+4. ライセンス：開発者、端末、クライアント。
+5. テスト、デプロイ先、対応言語、アップデート。
+6. MakerKit を買うべき人と、代わりに SaaSy Land を検討すべき人。
 
 </Callout>
-
-_最終確認日：2026年11月17日。MakerKit に関する記述はすべて、末尾にリンクを掲載した MakerKit 自身のウェブサイト、ドキュメント、ライセンス、変更履歴から引いています。SaaSy Land に関する数値はすべて、そのコードから出力しています。_
 
 ## MakerKit が優れている点
 

@@ -102,20 +102,37 @@ faq:
       read the code the generator will write projects from.}}
 ---
 
+## Price, licence and updates
+
+| Kit         | Price, one-time                                                                                            | Licence                                                                                   | What you receive                                                              | How updates arrive                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| MakerKit    | Pro $349, Teams $649, per data layer; shown at $226.85 and $421.85 on 17 November 2026                     | Pro: one developer, no client work. Teams: up to five people; each client needs a licence | An invitation to a private GitHub repository, a Turborepo monorepo            | For life, merged from a private git upstream                                |
+| supastarter | Solo $349, Startup $799, Agency $1,499, per framework                                                      | One, five or ten developer seats; client projects on Agency                               | An invitation to a private GitHub repository; `npx supastarter new` clones it | For life, pulled and rebased from a private git upstream                    |
+| TanStarter  | $199, shown at $139 on 17 November 2026                                                                    | Unlimited projects; no published seat or client terms                                     | An invitation to a private GitHub repository, plus the MkImage template       | For life, merged from a private git upstream                                |
+| Cove Stack  | Free                                                                                                       | The Unlicense: public domain                                                              | A GitHub template, or `pnpm create cove`                                      | Pinned dependencies; an agent skill compares your project with the template |
+| Open SaaS   | Free                                                                                                       | MIT                                                                                       | A copy of the template from `wasp new -t saas`                                | The docs advise against updating after setup                                |
+| SaaSy Land  | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" /> | A commercial CLI licence counted in machines, not seats; Agency adds client projects      | The CLI, your licence key and the source it generates                         | Lifetime core updates; the CLI’s update command is arriving                 |
+
+Two columns in this table matter more than the prices.
+
+**What the licence counts.** MakerKit’s Pro licence covers one developer and no client work; Teams covers up to five people and allows client work only when each client who receives the code holds their own MakerKit licence. supastarter counts developer seats, one, five or ten, and lists client projects on its Agency tier. TanStarter’s page promises unlimited projects and lifetime updates, and I found no further licence terms on its site. SaaSy Land counts machines rather than people: a key runs the CLI on <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> or <ActivationLimit tier="agency" /> machines at a time, Core and Complete cover your own products, and Agency adds client projects. The [licence](/licence) has the full terms.
+
+**How updates arrive.** Every other paid kit here delivers updates the same way: you add its private repository as a git remote and merge or rebase it into your project. That works well until you customise; after that, every update is a merge against your own changes, and supastarter’s update guide says so plainly: "you will have to resolve merge conflicts". Open SaaS takes the opposite position and advises against updating at all. SaaSy Land’s CLI reserves an `update` command for a diff against the modules you generated; it is not available yet.
+
+_Last checked 17 November 2026. Every claim about another kit comes from its own website, documentation, licence or repository, linked at the bottom; none comes from a review site. Every figure about SaaSy Land is printed from its code. Prices change, and two of them were discounted on the day of checking._
+
 <Callout title="What this article is">
 
 A buyer’s guide for anyone looking for a TanStack Start boilerplate or SaaS starter kit. It covers:
 
-1. Which kits are built on TanStack Start, and the two names that muddle the search results.
-2. When the official TanStack CLI is enough, and when a starter kit earns its price.
-3. Price, licence, what you receive and how updates arrive, in one table.
+1. Price, licence, what you receive and how updates arrive, in one table.
+2. Which kits are built on TanStack Start, and the two names that muddle the search results.
+3. When the official TanStack CLI is enough, and when a starter kit earns its price.
 4. Stack and deployment target: a Node host or Cloudflare Workers.
 5. What each kit includes: auth, billing, languages, tests and an admin area.
 6. Where each one is the better choice, including the cases where it is not ours.
 
 </Callout>
-
-_Last checked 17 November 2026. Every claim about another kit comes from its own website, documentation, licence or repository, linked at the bottom; none comes from a review site. Every figure about SaaSy Land is printed from its code. Prices change, and two of them were discounted on the day of checking._
 
 ## The short answer
 
@@ -142,23 +159,6 @@ If you want something free and small, **Cove Stack**, the template that used to 
 TanStack’s own CLI creates a project: its quick-start page gives `npx @tanstack/cli@latest create`, which asks for your package manager and "optional add-ons like Tailwind CSS and ESLint", and the documentation links example projects for integrations such as Clerk and Supabase. That is the right start if you want to choose and wire every layer yourself, and Cove Stack is the same idea one step further, with auth and a database already connected.
 
 A SaaS starter kit is for the layers that come after: sign-in with email verification and two-factor, billing and its webhooks, an admin area, transactional email, translations, and the tests that keep all of it working. Those are the layers the rest of this comparison is about.
-
-## Price, licence and updates
-
-| Kit         | Price, one-time                                                                                            | Licence                                                                                   | What you receive                                                              | How updates arrive                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| MakerKit    | Pro $349, Teams $649, per data layer; shown at $226.85 and $421.85 on 17 November 2026                     | Pro: one developer, no client work. Teams: up to five people; each client needs a licence | An invitation to a private GitHub repository, a Turborepo monorepo            | For life, merged from a private git upstream                                |
-| supastarter | Solo $349, Startup $799, Agency $1,499, per framework                                                      | One, five or ten developer seats; client projects on Agency                               | An invitation to a private GitHub repository; `npx supastarter new` clones it | For life, pulled and rebased from a private git upstream                    |
-| TanStarter  | $199, shown at $139 on 17 November 2026                                                                    | Unlimited projects; no published seat or client terms                                     | An invitation to a private GitHub repository, plus the MkImage template       | For life, merged from a private git upstream                                |
-| Cove Stack  | Free                                                                                                       | The Unlicense: public domain                                                              | A GitHub template, or `pnpm create cove`                                      | Pinned dependencies; an agent skill compares your project with the template |
-| Open SaaS   | Free                                                                                                       | MIT                                                                                       | A copy of the template from `wasp new -t saas`                                | The docs advise against updating after setup                                |
-| SaaSy Land  | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" /> | A commercial CLI licence counted in machines, not seats; Agency adds client projects      | The CLI, your licence key and the source it generates                         | Lifetime core updates; the CLI’s update command is arriving                 |
-
-Two columns in this table matter more than the prices.
-
-**What the licence counts.** MakerKit’s Pro licence covers one developer and no client work; Teams covers up to five people and allows client work only when each client who receives the code holds their own MakerKit licence. supastarter counts developer seats, one, five or ten, and lists client projects on its Agency tier. TanStarter’s page promises unlimited projects and lifetime updates, and I found no further licence terms on its site. SaaSy Land counts machines rather than people: a key runs the CLI on <ActivationLimit tier="core" />, <ActivationLimit tier="complete" /> or <ActivationLimit tier="agency" /> machines at a time, Core and Complete cover your own products, and Agency adds client projects. The [licence](/licence) has the full terms.
-
-**How updates arrive.** Every other paid kit here delivers updates the same way: you add its private repository as a git remote and merge or rebase it into your project. That works well until you customise; after that, every update is a merge against your own changes, and supastarter’s update guide says so plainly: "you will have to resolve merge conflicts". Open SaaS takes the opposite position and advises against updating at all. SaaSy Land’s CLI reserves an `update` command for a diff against the modules you generated; it is not available yet.
 
 ## Stack and deployment target
 

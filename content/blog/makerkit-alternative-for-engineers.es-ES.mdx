@@ -1,9 +1,9 @@
 ---
-title: "MakerKit vs SaaSy Land: la alternativa a MakerKit para ingenieros que leen el código fuente antes de comprar"
-description: "MakerKit es un kit de inicio SaaS maduro, mantenido a tiempo completo, que ahora funciona sobre TanStack Start. Aquí verás dónde gana, en qué se diferencia SaaSy Land y cómo decidir, con cada dato sobre MakerKit comprobado en sus propias páginas."
-metaTitle: "Alternativa a MakerKit: MakerKit vs SaaSy Land en 2026"
-metaDescription: "MakerKit, un kit de inicio SaaS maduro, ya funciona sobre TanStack Start. Dónde gana, en qué difiere SaaSy Land y cómo decidir, con cada dato comprobado."
-excerpt: "MakerKit se mantiene a tiempo completo desde 2022, incluye hoy equipos y facturación por puesto, y ahora también tiene un kit de TanStack Start. Si buscas una alternativa, la pregunta útil no es qué kit enumera más funcionalidades. Es qué puedes leer, ejecutar y licenciar antes de comprometerte, y con quién vas a estar haciendo merge durante los próximos dos años."
+title: "Alternativas a MakerKit comparadas, y MakerKit vs SaaSy Land punto por punto"
+description: "MakerKit es un kit de inicio SaaS maduro, mantenido a tiempo completo, que ahora funciona sobre TanStack Start. Sus alternativas en TanStack Start en una tabla y, después, dónde gana MakerKit, en qué se diferencia SaaSy Land y cómo decidir, con cada dato comprobado en las páginas de cada proyecto."
+metaTitle: "Alternativas a MakerKit comparadas: MakerKit vs SaaSy Land"
+metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack y SaaSy Land comparados en precio, licencia y hosting, y después MakerKit vs SaaSy Land en detalle."
+excerpt: "MakerKit se mantiene a tiempo completo desde 2022, incluye hoy equipos y facturación por puesto, y ahora también tiene un kit de TanStack Start. Primero, sus alternativas en TanStack Start, en una tabla. Después, la pregunta útil no es qué kit enumera más funcionalidades. Es qué puedes leer, ejecutar y licenciar antes de comprometerte, y con quién vas a estar haciendo merge durante los próximos dos años."
 author: piotr-borowiecki
 date: 2026-11-17
 updated: 2026-12-05
@@ -53,19 +53,32 @@ faq:
       Probablemente no, si ya has lanzado con MakerKit y funciona. Los costes de cambiar son reales, y una arquitectura distinta rara vez justifica por sí sola una reescritura. Vuelve a compararlos cuando empieces tu próximo proyecto, que es el único momento en que la comparación sale gratis.
 ---
 
+## MakerKit y sus alternativas en TanStack Start de un vistazo
+
+| Kit         | Precio, pago único                                                                                         | Licencia                                                                                                          | Dónde se ejecuta                                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MakerKit    | Pro 349 $, Teams 649 $, por capa de datos; mostrados a 226,85 $ y 421,85 $ el 17 de noviembre de 2026      | Pro: un desarrollador, sin trabajo para clientes. Teams: hasta cinco personas; cada cliente necesita una licencia | Hosts de Node, con guías de Railway y Docker; un kit de Cloudflare independiente, con Postgres a través de Hyperdrive, desde el 24 de noviembre de 2026 |
+| supastarter | Solo 349 $, Startup 799 $, Agency 1.499 $, por framework                                                   | Uno, cinco o diez puestos de desarrollador; proyectos de clientes en Agency                                       | Hosts de Node: guías de Vercel, Netlify, Railway, Render, Fly.io, Docker y Coolify                                                                      |
+| TanStarter  | 199 $, mostrado a 139 $ el 17 de noviembre de 2026                                                         | Proyectos ilimitados; sin condiciones publicadas sobre puestos ni clientes                                        | Cloudflare Workers                                                                                                                                      |
+| Cove Stack  | Gratis                                                                                                     | The Unlicense: dominio público                                                                                    | Presets de Nitro como Netlify, Vercel y Node                                                                                                            |
+| SaaSy Land  | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" /> | Una licencia comercial de la CLI que cuenta dispositivos, no puestos; Agency añade proyectos de clientes          | Cloudflare Workers, o tu propio servidor con Docker; Vercel en camino                                                                                   |
+
+El resto de este artículo compara MakerKit con SaaSy Land punto por punto. Nuestra [comparación de kits de inicio para TanStack Start](/blog/best-tanstack-start-saas-starter-kits) analiza supastarter, TanStarter y Cove Stack con el mismo detalle, además de Open SaaS, que está hecho con Wasp y no con TanStack Start.
+
+_Última comprobación: 17 de noviembre de 2026. Cada afirmación sobre MakerKit procede de su propio sitio web, su documentación, su licencia y su registro de cambios, enlazados al final. Cada cifra sobre SaaSy Land sale directamente de su código. Las filas de supastarter, TanStarter y Cove Stack proceden de sus propias páginas, comprobadas el mismo día y enlazadas en nuestra comparación de kits de inicio para TanStack Start._
+
 <Callout title="Sobre este artículo">
 
 Una comparación para ingenieros que tienen MakerKit en su lista de candidatos y quieren saber cómo es la alternativa. Cubre:
 
-1. Lo que MakerKit hace mejor, dicho primero y sin rodeos.
-2. Lo que puedes leer antes de pagar, en cada lado.
-3. Licencias: desarrolladores, dispositivos y clientes.
-4. Pruebas, destino de despliegue, idiomas y actualizaciones.
-5. Quién debería comprar MakerKit, y quién debería fijarse en SaaSy Land.
+1. Las alternativas a MakerKit en TanStack Start en una tabla: precio, licencia y dónde se ejecutan.
+2. Lo que MakerKit hace mejor, dicho primero y sin rodeos.
+3. Lo que puedes leer antes de pagar, en cada lado.
+4. Licencias: desarrolladores, dispositivos y clientes.
+5. Pruebas, destino de despliegue, idiomas y actualizaciones.
+6. Quién debería comprar MakerKit, y quién debería fijarse en SaaSy Land.
 
 </Callout>
-
-_Última comprobación: 17 de noviembre de 2026. Cada afirmación sobre MakerKit procede de su propio sitio web, su documentación, su licencia y su registro de cambios, enlazados al final. Cada cifra sobre SaaSy Land sale directamente de su código._
 
 ## Lo que MakerKit hace mejor
 

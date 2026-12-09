@@ -1,9 +1,9 @@
 ---
-title: "Szablon AGENTS.md dla prawdziwej aplikacji SaaS, z objaśnieniami"
-description: "Jak napisać AGENTS.md, którego przestrzegają agenci AI do programowania: co należy do niego, a co do CI, reguły z uzasadnieniem, definicja ukończenia, ścieżki wymagające przeglądu przez człowieka, polecenia, utrzymanie pliku i szablon z objaśnieniami do skopiowania."
-metaTitle: "Szablon AGENTS.md dla aplikacji SaaS z objaśnieniami"
-metaDescription: "Jak napisać AGENTS.md, którego słuchają agenci: co w nim, a co w CI, reguły z uzasadnieniem, ukończenie, ścieżki przeglądu i szablon z prawdziwego SaaS-a."
-excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
+title: "Szablon AGENTS.md dla aplikacji SaaS z objaśnieniami, z kodu działającego na produkcji"
+description: "Szablon AGENTS.md z objaśnieniami, wzięty z aplikacji SaaS działającej na produkcji: które pliki czytają Claude Code, Codex, GitHub Copilot, Cursor i Gemini CLI, co należy do pliku, a co do CI, reguły z uzasadnieniem, definicja ukończenia, ścieżki wymagające przeglądu przez człowieka, polecenia i utrzymanie pliku."
+metaTitle: "Szablon AGENTS.md dla SaaS-a i którzy agenci go czytają"
+metaDescription: "Które pliki czytają Claude Code, Codex, Copilot i Cursor, co trafia do AGENTS.md, a co do CI, i szablon z objaśnieniami z działającej aplikacji SaaS."
+excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik zaczyna od tego, który plik czyta każdy agent AI do programowania, a potem pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-01
 updated: 2026-12-01
@@ -73,30 +73,7 @@ faq:
       tylko je wskazuje.
 ---
 
-<Callout title="Czym jest ten artykuł">
-
-Praktyczny przewodnik po pisaniu pliku instrukcji dla bazy kodu działającej na produkcji, którą agenci AI do programowania zmieniają każdego dnia. Sprawdzi się przy dowolnym stacku i dowolnym agencie. Uzupełnia [nasz przewodnik po barierach ochronnych](/blog/ai-coding-agent-guardrails), który przenosi do kontroli każdą regułę, jaką się da; ten jest o pliku, który zostaje. Każda sekcja najpierw przedstawia ogólną praktykę, a potem pokazuje, jak stosuje ją saasyland.com, na tle historii jego własnego `AGENTS.md`. Omawia:
-
-1. Czym jest `AGENTS.md`, które narzędzia go dziś czytają i ile jest wart według badań.
-2. Co należy do pliku, a co do CI.
-3. Jak napisać regułę, której agent przestrzega, razem z jej uzasadnieniem.
-4. Definicję ukończenia, ścieżki wymagające człowieka, miejsce na nowy kod i polecenia.
-5. Jak utrzymać plik krótki i zgodny z prawdą oraz jak nasz rósł przez 48 zmian.
-6. Szablon z objaśnieniami, gotowy do skopiowania.
-
-</Callout>
-
-_Stan na 1 grudnia 2026. To, co mówi strona agents.md i co robią Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI i pozostałe narzędzia, pochodzi z ich własnej dokumentacji, przeczytanej tego dnia; badania pochodzą z prac, do których linki są na dole strony. Wszystko o saasyland.com pochodzi z jego publicznego repozytorium: z `AGENTS.md` i historii tego pliku w Gicie, z pull requestów, kontroli i [konwencji](/docs/conventions). Każdy blok kodu, którego tytułem jest ścieżka, to fragment pliku o tej ścieżce w repozytorium; pozostałe bloki to ogólne przykłady do dostosowania. Ten wpis należy do serii o tworzeniu oprogramowania z agentami AI, która zaczyna się od wpisu [Bariery ochronne, nie prompty](/blog/ai-coding-agent-guardrails); nasz wcześniejszy [przewodnik po gotowości repozytorium](/blog/ai-coding-agents-repository-readiness) zawiera krótki przykład `AGENTS.md`, a ten wpis to jego pełna wersja._
-
-## Krótka odpowiedź
-
-Zapisz w pliku instrukcji to, czego agent nie wyczyta z kodu i czego żadna kontrola za niego nie dopilnuje: polecenia, które sprawdzają zmianę, decyzje niewidoczne w kodzie, ścieżki wymagające człowieka i to, co znaczy „gotowe”. Do każdej reguły dopisz uzasadnienie w pół zdania i polecenie, które ją sprawdza, jeśli takie istnieje. Każdą regułę, którą może rozstrzygnąć program, przenieś do kontroli, a w pliku zostaw jeden wiersz, który tę kontrolę wymienia. Pomiń opisy drzewa katalogów, dokumentację frameworków, wyróżnienia i wszystko, co trzeba by aktualizować ręcznie. Zmieniaj plik w tym samym pull requeście co kod, który opisuje, mierz go w słowach, a nie tylko w wierszach, i daj mu własny test, bo to konfiguracja, którą wczytuje każda sesja, a nie dokumentacja, którą ktoś może kiedyś przeczytać.
-
-## Czym jest AGENTS.md i kto go czyta
-
-Format jest celowo prosty. Strona agents.md opisuje go jako „README dla agentów: osobne, przewidywalne miejsce na kontekst i instrukcje, które pomagają agentom AI do programowania pracować nad Twoim projektem”. To Markdown bez obowiązkowych sekcji, a według strony używa go „ponad 60 tys. projektów open source”. Od 9 grudnia 2025 formatem opiekuje się Agentic AI Foundation, którą Linux Foundation utworzyła z trzema projektami założycielskimi: Model Context Protocol od Anthropic, goose od Block i `AGENTS.md` od OpenAI. Według stanu na 1 grudnia 2026 strona agents.md wymieniała 23 agentów i narzędzi, które go czytają.
-
-Dla wszystkiego, co dalej, ważne są dwie zasady formatu. Pliki można zagnieżdżać, a wtedy „wygrywa AGENTS.md położony najbliżej edytowanego pliku; wyraźne prośby użytkownika na czacie mają pierwszeństwo przed wszystkim”. Polecenia z pliku są też po to, żeby je uruchamiać: na pytanie, czy agenci wykonują polecenia z pliku, strona odpowiada: „Tak, jeśli je wymienisz. Agent spróbuje uruchomić odpowiednie kontrole programowe i naprawić błędy, zanim zakończy zadanie”.
+## Którzy agenci AI do programowania czytają AGENTS.md
 
 To, co z plikiem robi każde narzędzie, różni się w sposób, który decyduje o tym, co i gdzie piszesz:
 
@@ -118,6 +95,31 @@ Wynikają z tego trzy praktyczne wnioski, a każdy z nich to błąd, który widz
 **Wiedz, który plik wygrywa.** Przez zagnieżdżone pliki, nadpisania i plik `.rules`, który przesłania pozostałe, tekst czytany przez agenta może nie być tym, który edytujesz. Gdy agent ignoruje regułę, najpierw sprawdź, który plik wczytał: Claude Code wypisuje wczytane pliki po poleceniu `/context all`.
 
 Nasze repozytorium ma jeden `AGENTS.md` w katalogu głównym i żadnego `CLAUDE.md`. Nasi agenci działają w Claude Code, który wczytuje ten plik jako instrukcje projektu, a prywatne repozytorium CLI ma własny `AGENTS.md`.
+
+_Stan na 1 grudnia 2026. To, co mówi strona agents.md i co robią Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI i pozostałe narzędzia, pochodzi z ich własnej dokumentacji, przeczytanej tego dnia; badania pochodzą z prac, do których linki są na dole strony. Wszystko o saasyland.com pochodzi z jego publicznego repozytorium: z `AGENTS.md` i historii tego pliku w Gicie, z pull requestów, kontroli i [konwencji](/docs/conventions). Każdy blok kodu, którego tytułem jest ścieżka, to fragment pliku o tej ścieżce w repozytorium; pozostałe bloki to ogólne przykłady do dostosowania. Ten wpis należy do serii o tworzeniu oprogramowania z agentami AI, która zaczyna się od wpisu [Bariery ochronne, nie prompty](/blog/ai-coding-agent-guardrails); nasz wcześniejszy [przewodnik po gotowości repozytorium](/blog/ai-coding-agents-repository-readiness) zawiera krótki przykład `AGENTS.md`, a ten wpis to jego pełna wersja._
+
+<Callout title="Czym jest ten artykuł">
+
+Praktyczny przewodnik po pisaniu pliku instrukcji dla bazy kodu działającej na produkcji, którą agenci AI do programowania zmieniają każdego dnia. Sprawdzi się przy dowolnym stacku i dowolnym agencie. Uzupełnia [nasz przewodnik po barierach ochronnych](/blog/ai-coding-agent-guardrails), który przenosi do kontroli każdą regułę, jaką się da; ten jest o pliku, który zostaje. Każda sekcja najpierw przedstawia ogólną praktykę, a potem pokazuje, jak stosuje ją saasyland.com, na tle historii jego własnego `AGENTS.md`. Omawia:
+
+1. Czym jest `AGENTS.md`, które narzędzia go dziś czytają i ile jest wart według badań.
+2. Co należy do pliku, a co do CI.
+3. Jak napisać regułę, której agent przestrzega, razem z jej uzasadnieniem.
+4. Definicję ukończenia, ścieżki wymagające człowieka, miejsce na nowy kod i polecenia.
+5. Jak utrzymać plik krótki i zgodny z prawdą oraz jak nasz rósł przez 48 zmian.
+6. Szablon z objaśnieniami, gotowy do skopiowania.
+
+</Callout>
+
+## Krótka odpowiedź
+
+Zapisz w pliku instrukcji to, czego agent nie wyczyta z kodu i czego żadna kontrola za niego nie dopilnuje: polecenia, które sprawdzają zmianę, decyzje niewidoczne w kodzie, ścieżki wymagające człowieka i to, co znaczy „gotowe”. Do każdej reguły dopisz uzasadnienie w pół zdania i polecenie, które ją sprawdza, jeśli takie istnieje. Każdą regułę, którą może rozstrzygnąć program, przenieś do kontroli, a w pliku zostaw jeden wiersz, który tę kontrolę wymienia. Pomiń opisy drzewa katalogów, dokumentację frameworków, wyróżnienia i wszystko, co trzeba by aktualizować ręcznie. Zmieniaj plik w tym samym pull requeście co kod, który opisuje, mierz go w słowach, a nie tylko w wierszach, i daj mu własny test, bo to konfiguracja, którą wczytuje każda sesja, a nie dokumentacja, którą ktoś może kiedyś przeczytać.
+
+## Czym jest AGENTS.md
+
+Format jest celowo prosty. Strona agents.md opisuje go jako „README dla agentów: osobne, przewidywalne miejsce na kontekst i instrukcje, które pomagają agentom AI do programowania pracować nad Twoim projektem”. To Markdown bez obowiązkowych sekcji, a według strony używa go „ponad 60 tys. projektów open source”. Od 9 grudnia 2025 formatem opiekuje się Agentic AI Foundation, którą Linux Foundation utworzyła z trzema projektami założycielskimi: Model Context Protocol od Anthropic, goose od Block i `AGENTS.md` od OpenAI. Według stanu na 1 grudnia 2026 strona agents.md wymieniała 23 agentów i narzędzi, które go czytają.
+
+Dla wszystkiego, co dalej, ważne są dwie zasady formatu. Pliki można zagnieżdżać, a wtedy „wygrywa AGENTS.md położony najbliżej edytowanego pliku; wyraźne prośby użytkownika na czacie mają pierwszeństwo przed wszystkim”. Polecenia z pliku są też po to, żeby je uruchamiać: na pytanie, czy agenci wykonują polecenia z pliku, strona odpowiada: „Tak, jeśli je wymienisz. Agent spróbuje uruchomić odpowiednie kontrole programowe i naprawić błędy, zanim zakończy zadanie”.
 
 ## Ile jest wart według badań
 

@@ -1,9 +1,9 @@
 ---
-title: "Una plantilla de AGENTS.md para un SaaS real, comentada"
-description: "Cómo escribir un AGENTS.md que los agentes de programación cumplan: qué va en él y qué va en la CI, reglas con su motivo, la definición de terminado, las rutas de revisión humana, los comandos, el mantenimiento y una plantilla comentada para copiar."
-metaTitle: "Plantilla de AGENTS.md para un SaaS, comentada"
-metaDescription: "Cómo escribir un AGENTS.md que los agentes sigan: qué va en él y qué en la CI, reglas razonadas, terminado, revisión humana y la plantilla de un SaaS real."
-excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía explica qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
+title: "Una plantilla de AGENTS.md para un SaaS, comentada a partir de un código en producción"
+description: "Una plantilla comentada de AGENTS.md de un SaaS en producción: qué archivos leen Claude Code, Codex, GitHub Copilot, Cursor y Gemini CLI, qué va en el archivo y qué en la CI, reglas con su motivo, la definición de terminado, las rutas de revisión humana, los comandos y el mantenimiento."
+metaTitle: "Plantilla de AGENTS.md para un SaaS y qué agentes la leen"
+metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué va en AGENTS.md y qué en la CI, y una plantilla comentada de un SaaS en producción."
+excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
 updated: 2026-12-01
@@ -75,30 +75,7 @@ faq:
       archivo de instrucciones lo nombra.
 ---
 
-<Callout title="Sobre este artículo">
-
-Una guía práctica para escribir el archivo de instrucciones de una base de código en producción que los agentes de programación con IA modifican a diario. Está escrita para cualquier stack y cualquier agente, y complementa [nuestra guía sobre barreras de protección](/blog/ai-coding-agent-guardrails), que traslada a comprobaciones todas las reglas que puede; esta trata del archivo que queda. Cada sección expone primero la práctica general y después muestra cómo la aplica saasyland.com, con la historia de su propio `AGENTS.md`. Cubre:
-
-1. Qué es `AGENTS.md`, qué herramientas lo leen hoy y cuánto vale según la investigación.
-2. Qué va en el archivo y qué va en la CI.
-3. Cómo escribir una regla que un agente cumpla, con su motivo.
-4. La definición de terminado, las rutas que necesitan a una persona, dónde va el código y los comandos.
-5. Cómo mantener el archivo corto y exacto, y cómo creció el nuestro en 48 cambios.
-6. Una plantilla comentada, lista para copiar.
-
-</Callout>
-
-_Última comprobación: 1 de diciembre de 2026. Lo que hacen agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI y las demás herramientas procede de su propia documentación, leída ese día; la investigación procede de los artículos enlazados al final. Todo lo relativo a saasyland.com sale de su repositorio público: su `AGENTS.md` y el historial de Git de ese archivo, sus pull requests, sus comprobaciones y sus [convenciones](/docs/conventions). Cada bloque de código cuyo título es una ruta es un extracto de ese archivo del repositorio; los demás bloques son ejemplos genéricos que adaptar. Este artículo forma parte de una serie sobre crear software con agentes de programación con IA que empieza con [barreras de protección, no prompts](/blog/ai-coding-agent-guardrails); nuestra [guía anterior sobre la preparación de los repositorios](/blog/ai-coding-agents-repository-readiness) incluye un ejemplo breve de `AGENTS.md`, y este artículo es la versión larga._
-
-## En resumen
-
-Escribe el archivo de instrucciones para lo que un agente no puede aprender del código y lo que ninguna comprobación puede impedirle hacer: los comandos que verifican un cambio, las decisiones que no se ven en el código, las rutas que necesitan a una persona y lo que significa «terminado». Acompaña cada regla de su motivo, en pocas palabras, y del comando que la comprueba, si existe. Traslada a una comprobación cada regla que pueda decidir un programa, y conserva en el archivo una línea que nombre esa comprobación. Deja fuera los recorridos por el árbol de directorios, la documentación del framework, el énfasis y todo lo que tendrías que actualizar a mano. Cambia el archivo en la misma pull request que el código que describe, mídelo en palabras además de en líneas y dale una prueba propia, porque es configuración que carga cada sesión, no documentación que quizá alguien lea.
-
-## Qué es AGENTS.md y quién lo lee
-
-El formato es sencillo a propósito. El sitio agents.md lo describe como «un README para agentes: un lugar específico y predecible donde aportar el contexto y las instrucciones que ayudan a los agentes de programación con IA a trabajar en tu proyecto». Es Markdown sin secciones obligatorias, y el sitio cifra su uso en «más de 60.000 proyectos de código abierto». Desde el 9 de diciembre de 2025, el formato está bajo la tutela de la Agentic AI Foundation, que la Linux Foundation creó con tres proyectos fundacionales: el Model Context Protocol de Anthropic, goose de Block y `AGENTS.md` de OpenAI. El 1 de diciembre de 2026, el sitio agents.md enumeraba 23 agentes y herramientas que lo leen.
-
-Dos reglas del formato importan para todo lo que sigue. Se permiten archivos anidados, y «gana el AGENTS.md más cercano al archivo editado; las instrucciones explícitas del usuario en el chat prevalecen sobre todo». Y los comandos están para ejecutarse: a la pregunta de si los agentes ejecutan los comandos del archivo, el sitio responde «Sí, si los incluyes. El agente intentará ejecutar las comprobaciones programáticas pertinentes y corregir los fallos antes de terminar la tarea».
+## Qué agentes de programación leen AGENTS.md
 
 Lo que hace cada herramienta con el archivo varía, y esas diferencias deciden qué escribes y dónde:
 
@@ -120,6 +97,31 @@ De ahí se siguen tres consecuencias prácticas, y cada una es un error que hemo
 **Ten claro qué archivo gana.** Los archivos anidados, los de sustitución y un archivo `.rules` que tapa a los demás hacen que el texto que lee un agente pueda no ser el que editaste. Cuando un agente ignore una regla, comprueba primero qué archivo cargó: Claude Code enumera los archivos que ha cargado con `/context all`.
 
 Nuestro repositorio tiene un `AGENTS.md` en la raíz y ningún `CLAUDE.md`. Nuestros agentes trabajan en Claude Code, que carga el archivo como las instrucciones del proyecto, y el repositorio de la CLI, que es privado, tiene su propio `AGENTS.md`.
+
+_Última comprobación: 1 de diciembre de 2026. Lo que hacen agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI y las demás herramientas procede de su propia documentación, leída ese día; la investigación procede de los artículos enlazados al final. Todo lo relativo a saasyland.com sale de su repositorio público: su `AGENTS.md` y el historial de Git de ese archivo, sus pull requests, sus comprobaciones y sus [convenciones](/docs/conventions). Cada bloque de código cuyo título es una ruta es un extracto de ese archivo del repositorio; los demás bloques son ejemplos genéricos que adaptar. Este artículo forma parte de una serie sobre crear software con agentes de programación con IA que empieza con [barreras de protección, no prompts](/blog/ai-coding-agent-guardrails); nuestra [guía anterior sobre la preparación de los repositorios](/blog/ai-coding-agents-repository-readiness) incluye un ejemplo breve de `AGENTS.md`, y este artículo es la versión larga._
+
+<Callout title="Sobre este artículo">
+
+Una guía práctica para escribir el archivo de instrucciones de una base de código en producción que los agentes de programación con IA modifican a diario. Está escrita para cualquier stack y cualquier agente, y complementa [nuestra guía sobre barreras de protección](/blog/ai-coding-agent-guardrails), que traslada a comprobaciones todas las reglas que puede; esta trata del archivo que queda. Cada sección expone primero la práctica general y después muestra cómo la aplica saasyland.com, con la historia de su propio `AGENTS.md`. Cubre:
+
+1. Qué es `AGENTS.md`, qué herramientas lo leen hoy y cuánto vale según la investigación.
+2. Qué va en el archivo y qué va en la CI.
+3. Cómo escribir una regla que un agente cumpla, con su motivo.
+4. La definición de terminado, las rutas que necesitan a una persona, dónde va el código y los comandos.
+5. Cómo mantener el archivo corto y exacto, y cómo creció el nuestro en 48 cambios.
+6. Una plantilla comentada, lista para copiar.
+
+</Callout>
+
+## En resumen
+
+Escribe el archivo de instrucciones para lo que un agente no puede aprender del código y lo que ninguna comprobación puede impedirle hacer: los comandos que verifican un cambio, las decisiones que no se ven en el código, las rutas que necesitan a una persona y lo que significa «terminado». Acompaña cada regla de su motivo, en pocas palabras, y del comando que la comprueba, si existe. Traslada a una comprobación cada regla que pueda decidir un programa, y conserva en el archivo una línea que nombre esa comprobación. Deja fuera los recorridos por el árbol de directorios, la documentación del framework, el énfasis y todo lo que tendrías que actualizar a mano. Cambia el archivo en la misma pull request que el código que describe, mídelo en palabras además de en líneas y dale una prueba propia, porque es configuración que carga cada sesión, no documentación que quizá alguien lea.
+
+## Qué es AGENTS.md
+
+El formato es sencillo a propósito. El sitio agents.md lo describe como «un README para agentes: un lugar específico y predecible donde aportar el contexto y las instrucciones que ayudan a los agentes de programación con IA a trabajar en tu proyecto». Es Markdown sin secciones obligatorias, y el sitio cifra su uso en «más de 60.000 proyectos de código abierto». Desde el 9 de diciembre de 2025, el formato está bajo la tutela de la Agentic AI Foundation, que la Linux Foundation creó con tres proyectos fundacionales: el Model Context Protocol de Anthropic, goose de Block y `AGENTS.md` de OpenAI. El 1 de diciembre de 2026, el sitio agents.md enumeraba 23 agentes y herramientas que lo leen.
+
+Dos reglas del formato importan para todo lo que sigue. Se permiten archivos anidados, y «gana el AGENTS.md más cercano al archivo editado; las instrucciones explícitas del usuario en el chat prevalecen sobre todo». Y los comandos están para ejecutarse: a la pregunta de si los agentes ejecutan los comandos del archivo, el sitio responde «Sí, si los incluyes. El agente intentará ejecutar las comprobaciones programáticas pertinentes y corregir los fallos antes de terminar la tarea».
 
 ## Cuánto vale según la investigación
 

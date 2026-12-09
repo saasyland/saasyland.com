@@ -1,9 +1,9 @@
 ---
-title: "Eine AGENTS.md-Vorlage für ein echtes SaaS, kommentiert"
-description: "Wie du eine AGENTS.md schreibst, an die sich Coding-Agenten halten: was hineingehört und was in die CI, Regeln mit Begründung, die Definition of Done, Pfade mit menschlichem Review, Befehle, Pflege und eine kommentierte Vorlage zum Kopieren."
-metaTitle: "AGENTS.md-Vorlage für ein SaaS, kommentiert"
-metaDescription: "Eine AGENTS.md, der Agenten folgen: was hineingehört und was in die CI, Regeln mit Grund, Done, Review-Pfade und eine Vorlage aus einem SaaS in Produktion."
-excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden zeigt, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
+title: "Eine kommentierte AGENTS.md-Vorlage für ein SaaS, aus einer Codebasis im Produktivbetrieb"
+description: "Eine kommentierte AGENTS.md-Vorlage aus einem SaaS im Produktivbetrieb: welche Dateien Claude Code, Codex, GitHub Copilot, Cursor und Gemini CLI lesen, was in die Datei gehört und was in die CI, Regeln mit Begründung, die Definition of Done, Pfade mit menschlichem Review, Befehle und Pflege."
+metaTitle: "AGENTS.md-Vorlage für ein SaaS und welche Agenten sie lesen"
+metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, was in die AGENTS.md gehört und was in die CI, und eine kommentierte Vorlage aus einem SaaS."
+excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
 updated: 2026-12-01
@@ -77,30 +77,7 @@ faq:
       Branch-Regel, und die Anweisungsdatei nennt sie.
 ---
 
-<Callout title="Was dieser Artikel ist">
-
-Ein praktischer Leitfaden für die Anweisungsdatei einer Codebasis in Produktion, die KI-Coding-Agenten jeden Tag ändern. Er ist für jeden Stack und jeden Agenten geschrieben und ergänzt [unseren Leitfaden zu Leitplanken](/blog/ai-coding-agent-guardrails), der jede Regel, bei der das geht, in Prüfungen verlegt; in diesem geht es um die Datei, die übrig bleibt. Jeder Abschnitt nennt zuerst die allgemeine Praxis und zeigt dann, wie saasyland.com sie anwendet, mit der Geschichte seiner eigenen `AGENTS.md`. Er behandelt:
-
-1. Was `AGENTS.md` ist, welche Werkzeuge sie heute lesen und was sie laut Forschung wert ist.
-2. Was in die Datei gehört und was in die CI.
-3. Wie du eine Regel samt Begründung so schreibst, dass ein Agent ihr folgt.
-4. Die Definition of Done, die Pfade, die eine Person brauchen, wohin Code gehört und die Befehle.
-5. Wie die Datei kurz und wahr bleibt und wie unsere in 48 Änderungen gewachsen ist.
-6. Eine kommentierte Vorlage zum Kopieren.
-
-</Callout>
-
-_Zuletzt geprüft am 1. Dezember 2026. Was agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI und die übrigen Werkzeuge tun, stammt aus deren eigener Dokumentation, gelesen an diesem Tag; die Forschung stammt aus den unten verlinkten Fachartikeln. Alles über saasyland.com stammt aus seinem öffentlichen Repository: seiner `AGENTS.md` und deren Git-Historie, seinen Pull-Requests, seinen Prüfungen und seinen [Konventionen](/docs/conventions). Jeder Codeblock, dessen Titel ein Pfad ist, ist ein Auszug aus dieser Datei im Repository; die übrigen Blöcke sind allgemeine Beispiele zum Anpassen. Dieser Beitrag gehört zu einer Serie über das Bauen von Software mit KI-Coding-Agenten, die mit [Leitplanken statt Prompts](/blog/ai-coding-agent-guardrails) beginnt; unser früherer [Leitfaden dazu, ob ein Repository bereit für Agenten ist](/blog/ai-coding-agents-repository-readiness), enthält ein kurzes Beispiel für eine `AGENTS.md`, und dieser Beitrag ist die ausführliche Fassung._
-
-## Die kurze Antwort
-
-Schreib die Anweisungsdatei für das, was ein Agent nicht aus dem Code lernen kann und woran ihn keine Prüfung hindern kann: die Befehle, die eine Änderung verifizieren, die Entscheidungen, die im Code nicht sichtbar sind, die Pfade, die eine Person brauchen, und was „fertig“ bedeutet. Gib jeder Regel ihre Begründung in einem Nebensatz mit und, falls es einen gibt, den Befehl, der sie prüft. Verlege jede Regel, die ein Programm entscheiden kann, in eine Prüfung und behalte in der Datei eine Zeile, die diese Prüfung nennt. Lass Rundgänge durch den Verzeichnisbaum, Framework-Dokumentation, Nachdruck und alles weg, was du von Hand aktualisieren müsstest. Ändere die Datei im selben Pull-Request wie den Code, den sie beschreibt, miss sie nicht nur in Zeilen, sondern auch in Wörtern, und gib ihr einen eigenen Test, denn sie ist Konfiguration, die jede Sitzung lädt, keine Dokumentation, die vielleicht irgendwann jemand liest.
-
-## Was AGENTS.md ist und wer sie liest
-
-Das Format ist bewusst schlicht. Die Website agents.md beschreibt es als „eine README für Agenten: ein eigener, vorhersehbarer Ort für den Kontext und die Anweisungen, die KI-Coding-Agenten bei der Arbeit an deinem Projekt helfen“ („a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project“). Es ist Markdown ohne Pflichtabschnitte, und laut der Website nutzen es „über 60.000 Open-Source-Projekte“. Seit dem 9. Dezember 2025 betreut die Agentic AI Foundation das Format. Die Linux Foundation hat sie mit drei Gründungsprojekten ins Leben gerufen: dem Model Context Protocol von Anthropic, goose von Block und `AGENTS.md` von OpenAI. Am 1. Dezember 2026 führte die Website agents.md 23 Agenten und Werkzeuge auf, die das Format lesen.
-
-Zwei Regeln des Formats sind für alles Weitere wichtig. Verschachtelte Dateien sind erlaubt, und „die AGENTS.md, die der bearbeiteten Datei am nächsten liegt, gewinnt; ausdrückliche Prompts des Nutzers im Chat haben immer Vorrang“ („the closest AGENTS.md to the edited file wins; explicit user chat prompts override everything.“). Und die Befehle sind dazu da, ausgeführt zu werden: Auf die Frage, ob Agenten die Befehle in der Datei ausführen, antwortet die Website: „Ja, wenn du sie aufführst. Der Agent versucht, die relevanten programmatischen Prüfungen auszuführen und Fehler zu beheben, bevor er die Aufgabe abschließt.“
+## Welche Coding-Agenten AGENTS.md lesen
 
 Was die einzelnen Werkzeuge mit der Datei anfangen, unterscheidet sich in Punkten, die darüber entscheiden, was du wohin schreibst:
 
@@ -122,6 +99,31 @@ Daraus folgen drei praktische Konsequenzen, und hinter jeder steht ein Fehler, d
 **Wisse, welche Datei gewinnt.** Durch verschachtelte Dateien, Overrides und eine `.rules`-Datei, die eine andere verdeckt, ist der Text, den ein Agent liest, womöglich nicht der Text, den du bearbeitet hast. Wenn ein Agent eine Regel ignoriert, prüf zuerst, welche Datei er geladen hat: Claude Code listet die geladenen Dateien mit `/context all` auf.
 
 Unser Repository hat eine einzige `AGENTS.md` im Stammverzeichnis und keine `CLAUDE.md`. Unsere Agenten laufen in Claude Code, das die Datei als Anweisungen des Projekts lädt, und das private Repository der CLI hat eine eigene `AGENTS.md`.
+
+_Zuletzt geprüft am 1. Dezember 2026. Was agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI und die übrigen Werkzeuge tun, stammt aus deren eigener Dokumentation, gelesen an diesem Tag; die Forschung stammt aus den unten verlinkten Fachartikeln. Alles über saasyland.com stammt aus seinem öffentlichen Repository: seiner `AGENTS.md` und deren Git-Historie, seinen Pull-Requests, seinen Prüfungen und seinen [Konventionen](/docs/conventions). Jeder Codeblock, dessen Titel ein Pfad ist, ist ein Auszug aus dieser Datei im Repository; die übrigen Blöcke sind allgemeine Beispiele zum Anpassen. Dieser Beitrag gehört zu einer Serie über das Bauen von Software mit KI-Coding-Agenten, die mit [Leitplanken statt Prompts](/blog/ai-coding-agent-guardrails) beginnt; unser früherer [Leitfaden dazu, ob ein Repository bereit für Agenten ist](/blog/ai-coding-agents-repository-readiness), enthält ein kurzes Beispiel für eine `AGENTS.md`, und dieser Beitrag ist die ausführliche Fassung._
+
+<Callout title="Was dieser Artikel ist">
+
+Ein praktischer Leitfaden für die Anweisungsdatei einer Codebasis in Produktion, die KI-Coding-Agenten jeden Tag ändern. Er ist für jeden Stack und jeden Agenten geschrieben und ergänzt [unseren Leitfaden zu Leitplanken](/blog/ai-coding-agent-guardrails), der jede Regel, bei der das geht, in Prüfungen verlegt; in diesem geht es um die Datei, die übrig bleibt. Jeder Abschnitt nennt zuerst die allgemeine Praxis und zeigt dann, wie saasyland.com sie anwendet, mit der Geschichte seiner eigenen `AGENTS.md`. Er behandelt:
+
+1. Was `AGENTS.md` ist, welche Werkzeuge sie heute lesen und was sie laut Forschung wert ist.
+2. Was in die Datei gehört und was in die CI.
+3. Wie du eine Regel samt Begründung so schreibst, dass ein Agent ihr folgt.
+4. Die Definition of Done, die Pfade, die eine Person brauchen, wohin Code gehört und die Befehle.
+5. Wie die Datei kurz und wahr bleibt und wie unsere in 48 Änderungen gewachsen ist.
+6. Eine kommentierte Vorlage zum Kopieren.
+
+</Callout>
+
+## Die kurze Antwort
+
+Schreib die Anweisungsdatei für das, was ein Agent nicht aus dem Code lernen kann und woran ihn keine Prüfung hindern kann: die Befehle, die eine Änderung verifizieren, die Entscheidungen, die im Code nicht sichtbar sind, die Pfade, die eine Person brauchen, und was „fertig“ bedeutet. Gib jeder Regel ihre Begründung in einem Nebensatz mit und, falls es einen gibt, den Befehl, der sie prüft. Verlege jede Regel, die ein Programm entscheiden kann, in eine Prüfung und behalte in der Datei eine Zeile, die diese Prüfung nennt. Lass Rundgänge durch den Verzeichnisbaum, Framework-Dokumentation, Nachdruck und alles weg, was du von Hand aktualisieren müsstest. Ändere die Datei im selben Pull-Request wie den Code, den sie beschreibt, miss sie nicht nur in Zeilen, sondern auch in Wörtern, und gib ihr einen eigenen Test, denn sie ist Konfiguration, die jede Sitzung lädt, keine Dokumentation, die vielleicht irgendwann jemand liest.
+
+## Was AGENTS.md ist
+
+Das Format ist bewusst schlicht. Die Website agents.md beschreibt es als „eine README für Agenten: ein eigener, vorhersehbarer Ort für den Kontext und die Anweisungen, die KI-Coding-Agenten bei der Arbeit an deinem Projekt helfen“ („a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project“). Es ist Markdown ohne Pflichtabschnitte, und laut der Website nutzen es „über 60.000 Open-Source-Projekte“. Seit dem 9. Dezember 2025 betreut die Agentic AI Foundation das Format. Die Linux Foundation hat sie mit drei Gründungsprojekten ins Leben gerufen: dem Model Context Protocol von Anthropic, goose von Block und `AGENTS.md` von OpenAI. Am 1. Dezember 2026 führte die Website agents.md 23 Agenten und Werkzeuge auf, die das Format lesen.
+
+Zwei Regeln des Formats sind für alles Weitere wichtig. Verschachtelte Dateien sind erlaubt, und „die AGENTS.md, die der bearbeiteten Datei am nächsten liegt, gewinnt; ausdrückliche Prompts des Nutzers im Chat haben immer Vorrang“ („the closest AGENTS.md to the edited file wins; explicit user chat prompts override everything.“). Und die Befehle sind dazu da, ausgeführt zu werden: Auf die Frage, ob Agenten die Befehle in der Datei ausführen, antwortet die Website: „Ja, wenn du sie aufführst. Der Agent versucht, die relevanten programmatischen Prüfungen auszuführen und Fehler zu beheben, bevor er die Aufgabe abschließt.“
 
 ## Was die Datei laut Forschung wert ist
 

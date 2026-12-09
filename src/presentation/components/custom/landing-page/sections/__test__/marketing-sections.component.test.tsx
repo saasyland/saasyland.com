@@ -12,7 +12,6 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
@@ -87,6 +86,13 @@ import masterclass from "~/messages/en-US/pages.landing.studio.masterclass.json"
 import stackMessages from "~/messages/en-US/stack.json"
 import { APP_GITHUB_URL, APP_NAME, APP_URL, CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
+
+const page = vi.hoisted(() => ({ locale: "en-US" }))
+
+vi.mock(import("~/src/integrations/use-intl/i18n.utils"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  getCurrentLocale: () => I18N.SUPPORTED_LOCALES.find((locale) => locale === page.locale) ?? I18N.DEFAULT_LOCALE,
+}))
 
 const NO_BREAK_SPACE = "\u00A0"
 
@@ -276,7 +282,7 @@ describe("regional pricing", () => {
 
 describe("tier structured data", () => {
   afterEach(() => {
-    globalThis.history.replaceState(null, "", ROUTES.HOME)
+    page.locale = I18N.DEFAULT_LOCALE
   })
 
   it("leaves the price of each offer to the Worker on a page without prices", () => {
@@ -359,7 +365,7 @@ describe("tier structured data", () => {
     const locale: SupportedLocale = "de-DE"
     const returnPolicy = `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })}#return-policy`
     const reference = { hasMerchantReturnPolicy: { "@id": returnPolicy } }
-    globalThis.history.replaceState(null, "", localizePathname({ locale, pathname: ROUTES.HOME }))
+    page.locale = locale
     const { container } = renderSection(<PricingSection />, locale)
     const script = container.querySelector('script[type="application/ld+json"]')
 

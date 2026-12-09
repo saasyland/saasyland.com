@@ -123,8 +123,8 @@
     "video:publish:production": "bun scripts/publish-video.ts production"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "@fumadocs/base-ui": "^16.20.1",
+    "@base-ui/react": "1.9.0",
+    "@fumadocs/base-ui": "16.20.1",
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.10",
     "@mdxeditor/editor": "^4.6.2",
@@ -232,7 +232,9 @@
     "@tanstack/start-server-core@1.169.45": "patches/@tanstack%2Fstart-server-core@1.169.45.patch",
     "react-dom@19.3.1": "patches/react-dom@19.3.1.patch",
     "sonner@2.0.8": "patches/sonner@2.0.8.patch",
-    "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch"
+    "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch",
+    "@base-ui/react@1.9.0": "patches/@base-ui%2Freact@1.9.0.patch",
+    "@fumadocs/base-ui@16.20.1": "patches/@fumadocs%2Fbase-ui@16.20.1.patch"
   },
   "trustedDependencies": [
     "sharp"

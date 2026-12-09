@@ -632,6 +632,40 @@ Prerenderowana strona rysuje się, zanim uruchomi się jakikolwiek skrypt, więc
 
 Dokumentacja tak samo rezerwuje kolumnę spisu treści. W HTML spis treści przychodzi po artykule, więc jego kolumnę rezerwuje pusty element przed artykułem, `#nd-toc-column`, a artykuł ma ostateczną szerokość i położenie w każdej klatce, którą rysuje przeglądarka, jeszcze zanim spis treści dotrze (zobacz [Serwis dokumentacji](/docs/features/docs-site)).
 
+## Ukryta nawigacja dokumentacji nie pracuje na telefonie [#hidden-docs-navigation-does-no-work-on-a-phone]
+
+W PageSpeed Insights 8 grudnia 2026 roku strona instalacji uzyskała na telefonie 99 punktów, ze Speed Index wynoszącym 3,1 sekundy przy Largest Contentful Paint wynoszącym 1,4 sekundy, a ta strona 99 punktów przy 2,9 i 1,5 sekundy; każda inna publiczna strona uzyskała 100. Lighthouse szacuje Speed Index telefonu na podstawie klatek nagranych podczas wczytywania strony i chwil, w których jego symulacja kończy zadania obliczające układ strony, każde ważone długością zadania. Strony dokumentacji pokazywały ostatnią klatkę równie wcześnie jak inne strony, więc różnica tkwiła w układzie: w raportach mobilnych `/docs`, strony instalacji i tej strony te zadania kończyły się, według tej średniej ważonej, 3,3–3,5 sekundy po rozpoczęciu symulowanego wczytywania.
+
+Pochodziły z nawigacji dokumentacji, której telefon nie pokazuje, dopóki ktoś jej nie otworzy. Fumadocs wybiera między panelem bocznym szerokich ekranów a menu telefonów za pomocą `(width < 768px)`, które odczytuje dopiero po hydratacji strony:
+
+- Telefon hydratował panel boczny dla szerokich ekranów, który CSS tam ukrywa. Panel przewijał się do bieżącego linku, a jego obszar przewijania z Base UI mierzył się w mikrozadaniu przy montowaniu, więc przeglądarka obliczała układ strony w zadaniach, które go hydratowały.
+- Gdy zapytanie zaczynało pasować, Fumadocs budował zamknięte menu ze wszystkimi linkami drzewa stron, niewidoczne, ale obecne w układzie, i odtwarzał jego animację zamykania, więc przeglądarka przez 250 ms w każdej klatce na nowo obliczała układ strony.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` buduje menu tylko wtedy, gdy jest otwarte albo się zamyka, i przewija panel boczny do bieżącego linku tylko wtedy, gdy zapytanie go pokazuje, a `patches/@base-ui%2Freact@1.9.0.patch` zostawia pierwszy pomiar obszaru przewijania jego `ResizeObserver`, który zgłasza rozmiar po obliczeniu układu przez przeglądarkę i dopiero wtedy, gdy obszar ma rozmiar ([Zależności](/docs/conventions/dependencies)). Na telefonie nic już nie zmusza przeglądarki do obliczania układu strony dokumentacji podczas jej hydratacji; na szerokim ekranie panel boczny przewija się do bieżącego linku tak jak wcześniej.
+
+Lighthouse 13 w ustawieniu mobilnym na buildach z `bun run build:test` za proxy HTTP/2 z Brotli, pięć przeplatanych przebiegów na stronę i build, mediany. Kolumna układu to opisana wyżej średnia ważona, wyliczona ze Speed Index każdego raportu i ze Speed Index jego nagranych klatek:
+
+| Strona                                          | Wynik na telefonie | Speed Index na telefonie | Układ na telefonie | Total Blocking Time na telefonie |
+| ----------------------------------------------- | ------------------ | ------------------------ | ------------------ | -------------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100          | 1789 → 1287 ms           | 2405 → 1275 ms     | 31 → 11 ms                       |
+| `/docs/conventions/performance`                 | 100 → 100          | 1918 → 1743 ms           | 2394 → 1937 ms     | 10 → 8 ms                        |
+| `/docs`                                         | 100 → 100          | 1878 → 1253 ms           | 2788 → 1269 ms     | 14 → 14 ms                       |
+| `/`                                             | 100 → 100          | 1580 → 1502 ms           | 1390 → 1402 ms     | 2 → 6 ms                         |
+| `/features`                                     | 100 → 100          | 1263 → 1264 ms           | 1462 → 1383 ms     | 1 → 2 ms                         |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100          | 1289 → 1497 ms           | 1232 → 1240 ms     | 20 → 48 ms                       |
+
+`/`, `/features` i wpis na blogu nie renderują nawigacji dokumentacji ani żadnego obszaru przewijania z Base UI: ich kolumna układu zostaje bez zmian, a ich Speed Index waha się razem z klatkami, które nagrał dany przebieg.
+
+Na szerokim ekranie zmiana tylko zostawia pierwszy pomiar panelu bocznego observerowi. Przebiegi Lighthouse dla komputera, wykonane, gdy inne buildy utrzymywały obciążenie tej maszyny na poziomie od 12 do 25, wahały się od przebiegu do przebiegu o 10–25 punktów na `/`, `/features` i we wpisie na blogu tak samo jak na stronach dokumentacji, więc wartości dla komputera to długie zadania zarejestrowane przez samego Chromium podczas pełnego wczytania przy 1440 × 900 pikseli i siedmiokrotnym spowolnieniu procesora, osiem wczytań na stronę i build, mediany:
+
+| Strona                               | Wątek główny blokowany przez długie zadania | Najdłuższe zadanie |
+| ------------------------------------ | ------------------------------------------- | ------------------ |
+| `/docs/getting-started/installation` | 256 → 220 ms                                | 191 → 183 ms       |
+| `/docs/conventions/performance`      | 328 → 318 ms                                | 188 → 192 ms       |
+| `/docs`                              | 231 → 223 ms                                | 190 → 186 ms       |
+
+`e2e/specs/content-chrome.spec.ts` sprawdza na telefonie, że menu dokumentacji istnieje dopiero wtedy, gdy otworzy je jego przycisk, i znika po zamknięciu, a `docs-toolbar.component.test.tsx`, że telefon buduje menu dopiero przy otwarciu i że boczny panel dokumentacji jest mierzony dopiero wtedy, gdy przeglądarka zgłosi jego rozmiar.
+
 ## HTML zawiera tylko klasy, które mogą zadziałać [#the-html-carries-only-the-classes-that-can-apply]
 
 Każda klasa wyrenderowanego elementu to tekst, który przeglądarka pobiera, parsuje i porównuje z arkuszem stylów na każdej stronie, która ten element renderuje. `ToggleGroupItem` z shadcn dawał każdemu elementowi klasy łączące elementy grupy bez odstępów, razem z wariantem `data-[state=on]` z Radix, którego React Aria nigdy nie ustawia: 883 bajty na element, które może zastosować tylko `ToggleGroup` z `spacing={0}`. Konfigurator CLI renderuje 59 elementów w grupach z odstępami, więc strona główna niosła 52 KB klas, które nigdy nie działały. `ToggleGroupItem` dodaje teraz klasy połączonej grupy tylko wtedy, gdy `spacing` jego grupy wynosi 0, `toggle.tsx` nie zawiera już wariantu z Radix, a `toggle-group.component.test.tsx` sprawdza po jednej grupie każdego rodzaju. Dawaj współdzielonemu komponentowi klasy jednego z jego wariantów tylko tam, gdzie ten wariant jest używany.

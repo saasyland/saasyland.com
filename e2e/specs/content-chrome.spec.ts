@@ -82,7 +82,7 @@ const TITLE_LINE = /^title: "(?<title>.+)"$/mu
 const treeSchema = zod.record(zod.string(), zod.unknown())
 const blogSchema = zod.object({ tags: zod.record(zod.string(), zod.string()) })
 const contentNavigationSchema = zod.object({ header: zod.object({ docs: zod.string() }) })
-const fumadocsSchema = zod.object({ sidebar: zod.object({ collapse: zod.string(), open: zod.string() }) })
+const fumadocsSchema = zod.object({ sidebar: zod.object({ close: zod.string(), collapse: zod.string(), open: zod.string() }) })
 const siteNavigationSchema = zod.object({ getStarted: zod.string(), skipToContent: zod.string() })
 const sonnerSchema = zod.object({ label: zod.string() })
 
@@ -412,6 +412,18 @@ test.describe("docs on a phone", () => {
     await expect(page.locator(`[aria-controls="${DOCS_MENU}"]:visible`)).toHaveCount(1)
     await page.getByRole("button", { exact: true, name: sidebar.open }).click()
     await expect(page.locator(`#${DOCS_MENU}`)).toBeVisible()
+  })
+
+  test("build the docs menu only while it is open", async ({ page }) => {
+    const { sidebar } = fumadocsSchema.parse(readMessages(I18N.DEFAULT_LOCALE, "fumadocs"))
+    await visit(page, DOCS_PAGE)
+    await expect(page.locator(DOCS_SIDEBAR)).toHaveCount(0)
+    await expect(page.locator(`#${DOCS_MENU}`)).toHaveCount(0)
+    await page.getByRole("button", { exact: true, name: sidebar.open }).click()
+    await expect(page.locator(`#${DOCS_MENU}`)).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(page.locator(`#${DOCS_MENU}`)).toHaveCount(0)
+    await expect(page.getByRole("button", { exact: true, name: sidebar.open })).toBeVisible()
   })
 
   test("end every docs page with the site footer", async ({ page }) => {

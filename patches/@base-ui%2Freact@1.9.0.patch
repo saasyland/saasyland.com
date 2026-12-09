@@ -1,0 +1,46 @@
+diff --git a/scroll-area/viewport/ScrollAreaViewport.js b/scroll-area/viewport/ScrollAreaViewport.js
+index 602ff90fc833c6a94389e6a487279f8ec030715c..3b8b00e1cae01861da456ca81662a20378c40869 100644
+--- a/scroll-area/viewport/ScrollAreaViewport.js
++++ b/scroll-area/viewport/ScrollAreaViewport.js
+@@ -101,6 +101,7 @@ const ScrollAreaViewport = exports.ScrollAreaViewport = /*#__PURE__*/React.forwa
+   const direction = (0, _DirectionContext.useDirection)();
+   const programmaticScrollRef = React.useRef(true);
+   const lastMeasuredViewportMetricsRef = React.useRef([NaN, NaN, NaN, NaN]);
++  const resizeObserverMeasuresMountRef = React.useRef(typeof ResizeObserver !== 'undefined');
+   const scrollEndTimeout = (0, _useTimeout.useTimeout)();
+   const waitForAnimationsTimeout = (0, _useTimeout.useTimeout)();
+   const computeThumbPosition = (0, _useStableCallback.useStableCallback)(() => {
+@@ -221,6 +222,10 @@ const ScrollAreaViewport = exports.ScrollAreaViewport = /*#__PURE__*/React.forwa
+   (0, _useIsoLayoutEffect.useIsoLayoutEffect)(() => {
+     // Wait for scrollbar and thumb refs after hidden-state toggles, refresh math on direction
+     // flips, and re-evaluate overflow edges when the threshold changes.
++    if (resizeObserverMeasuresMountRef.current) {
++      resizeObserverMeasuresMountRef.current = false;
++      return;
++    }
+     queueMicrotask(computeThumbPosition);
+   }, [computeThumbPosition, hiddenState, direction, overflowEdgeThreshold.xStart, overflowEdgeThreshold.xEnd, overflowEdgeThreshold.yStart, overflowEdgeThreshold.yEnd]);
+   (0, _useIsoLayoutEffect.useIsoLayoutEffect)(() => {
+diff --git a/scroll-area/viewport/ScrollAreaViewport.mjs b/scroll-area/viewport/ScrollAreaViewport.mjs
+index f36ef1908b597c07125b25548fa893769e0f9d34..c3f0fef4d6319232a244b9f2f73f9a3b27f67cd7 100644
+--- a/scroll-area/viewport/ScrollAreaViewport.mjs
++++ b/scroll-area/viewport/ScrollAreaViewport.mjs
+@@ -95,6 +95,7 @@ export const ScrollAreaViewport = /*#__PURE__*/React.forwardRef(function ScrollA
+   const direction = useDirection();
+   const programmaticScrollRef = React.useRef(true);
+   const lastMeasuredViewportMetricsRef = React.useRef([NaN, NaN, NaN, NaN]);
++  const resizeObserverMeasuresMountRef = React.useRef(typeof ResizeObserver !== 'undefined');
+   const scrollEndTimeout = useTimeout();
+   const waitForAnimationsTimeout = useTimeout();
+   const computeThumbPosition = useStableCallback(() => {
+@@ -215,6 +216,10 @@ export const ScrollAreaViewport = /*#__PURE__*/React.forwardRef(function ScrollA
+   useIsoLayoutEffect(() => {
+     // Wait for scrollbar and thumb refs after hidden-state toggles, refresh math on direction
+     // flips, and re-evaluate overflow edges when the threshold changes.
++    if (resizeObserverMeasuresMountRef.current) {
++      resizeObserverMeasuresMountRef.current = false;
++      return;
++    }
+     queueMicrotask(computeThumbPosition);
+   }, [computeThumbPosition, hiddenState, direction, overflowEdgeThreshold.xStart, overflowEdgeThreshold.xEnd, overflowEdgeThreshold.yStart, overflowEdgeThreshold.yEnd]);
+   useIsoLayoutEffect(() => {

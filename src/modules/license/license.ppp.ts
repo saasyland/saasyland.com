@@ -15,7 +15,7 @@ import {
   pppMultiplierKey,
   regionalPrice,
 } from "~/src/modules/license/license.pricing"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.products"
 
 import { TIER_PRICES } from "~/src/data/license"
 

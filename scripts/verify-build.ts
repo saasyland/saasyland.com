@@ -31,6 +31,12 @@ const CONTENT_MODULE = /^\/\/ content\/.+\?collection=[\w-]+/mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
+const DOCUMENT_REWRITES_START = /^(?:var|let|const) DOCUMENT_REWRITES = \[$/u
+const DOCUMENT_REWRITES_END = "];"
+const DYNAMIC_IMPORT = /\bimport\("(?<specifier>\.[^"]+)"\)/gu
+const DOCUMENT_PATH_MAX_BYTES = 307_200
+const DOCUMENT_PATH_FORBIDDEN_MODULE =
+  /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|@tanstack\/react-query|@tanstack\/react-start[^/\n]*|drizzle-orm|intl-messageformat|react|react-dom|resend|use-intl)\//gmu
 const CLIENT_ENTRY_SCRIPT = new RegExp(
   `<script\\b(?=[^>]*\\btype="module")(?=[^>]*\\bsrc="/(?<entry>${BUILD_FILES_DIRECTORY}/[^"]+)")[^>]*>`,
   "u",
@@ -294,6 +300,41 @@ if (bootPackages.size > 0) {
 
 if (bootBytes > BOOT_CLOSURE_MAX_BYTES) {
   throw new Error(`The Worker loads ${String(bootBytes)} bytes on every cold start, more than BOOT_CLOSURE_MAX_BYTES`)
+}
+
+const workerEntry = chunkOf(WORKER_ENTRY_MODULE)
+const workerEntryLines = readFileSync(workerEntry, "utf8").split("\n")
+
+if (!workerEntryLines.some((line) => DOCUMENT_REWRITES_START.test(line))) {
+  throw new Error("src/server.ts declares no DOCUMENT_REWRITES in the deployed Worker")
+}
+
+const rewritesStart = workerEntryLines.findIndex((line) => DOCUMENT_REWRITES_START.test(line))
+const rewritesEnd = workerEntryLines.indexOf(DOCUMENT_REWRITES_END, rewritesStart)
+const documentRewrites = workerEntryLines.slice(rewritesStart, rewritesEnd).join("\n")
+const documentRewriteChunks = [...documentRewrites.matchAll(DYNAMIC_IMPORT)].map(({ groups }) =>
+  resolve(dirname(workerEntry), groups?.["specifier"] ?? ""),
+)
+const documentPath = documentRewriteChunks
+  .flatMap((chunk) => staticClosureOf(chunk))
+  .filter((file, index, files) => !bootClosure.includes(file) && files.indexOf(file) === index)
+const documentPathBytes = bytesOf(documentPath)
+const documentPathPackages = new Set(
+  documentPath.flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(DOCUMENT_PATH_FORBIDDEN_MODULE)].map(({ groups }) => groups?.["name"]),
+  ),
+)
+
+if (documentPathPackages.size > 0) {
+  throw new Error(
+    `The DOCUMENT_REWRITES of src/server.ts load ${[...documentPathPackages].join(", ")} with every page a new Worker isolate serves; import only what the rewrite runs`,
+  )
+}
+
+if (documentPathBytes > DOCUMENT_PATH_MAX_BYTES) {
+  throw new Error(
+    `The DOCUMENT_REWRITES of src/server.ts load ${String(documentPathBytes)} bytes with every page a new Worker isolate serves, more than DOCUMENT_PATH_MAX_BYTES`,
+  )
 }
 
 const contentChunks = serverChunks.filter((file) => CONTENT_MODULE.test(readFileSync(file, "utf8")))

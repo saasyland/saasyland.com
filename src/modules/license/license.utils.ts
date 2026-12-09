@@ -1,24 +1,18 @@
 import "@tanstack/react-start/server-only"
 
-import { env } from "cloudflare:workers"
-
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.products"
 
 import type pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 
 export { currencyCodeField as orderCurrencySchema } from "~/src/modules/_core/utils/zod-fields"
 export { polarOrderUrl } from "~/src/modules/order/order.utils"
-
-export const POLAR_PRODUCT_IDS = {
-  [LICENSE_TIER.AGENCY]: env.POLAR_PRODUCT_ID_AGENCY,
-  [LICENSE_TIER.COMPLETE]: env.POLAR_PRODUCT_ID_COMPLETE,
-  [LICENSE_TIER.CORE]: env.POLAR_PRODUCT_ID_CORE,
-} as const satisfies Record<LicenseTier, string>
+export { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.products"
 
 export const licenseTierForProduct = (productId: string | null): LicenseTier | undefined =>
   LICENSE_TIERS.find((tier) => POLAR_PRODUCT_IDS[tier] === productId)

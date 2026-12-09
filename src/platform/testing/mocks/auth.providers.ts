@@ -1,5 +1,7 @@
 import { env } from "cloudflare:workers"
 
+import * as zod from "zod"
+
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -47,7 +49,14 @@ const GITHUB_SCOPES = "read:user,user:email"
 const BEARER_PREFIX = "Bearer "
 const REPOSITORY_PATH = `/repos/${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}`
 
-const GITHUB_TEST_STAR_COUNT = 42
+const GITHUB_DEFAULT_TEST_STAR_COUNT = 42
+
+const GITHUB_TEST_STAR_COUNT = zod
+  .string()
+  .regex(/^\d+$/u)
+  .transform(Number)
+  .default(GITHUB_DEFAULT_TEST_STAR_COUNT)
+  .parse(import.meta.env["VITE_GITHUB_TEST_STAR_COUNT"])
 
 const refuse = (request: Request, status: number) => ({
   reason: `The test double does not serve ${request.method} ${request.url}`,

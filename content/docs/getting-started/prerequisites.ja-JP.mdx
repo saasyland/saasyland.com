@@ -37,6 +37,7 @@ Wrangler、drizzle-kit、Playwright、Vite+ CLI は、`bun install` が `node_mo
 | Docker                  | `bun run test:visual`。Chromium を <RepositoryFact name="visualBrowserImage" /> イメージで実行します                                  |
 | FFmpeg                  | `video:encode:*` と `video:publish:*` によるレッスン動画のエンコード。パスの通っていないバイナリは `FFMPEG` と `FFPROBE` で指定します |
 | libwebp の `img2webp`   | `bun run readme:media`。README の画像を収録します                                                                                     |
+| `jq`                    | `bun run readme:media` が収録するテストビルドのために、GitHub の API からリポジトリのスター数を読み取ります。README の手順で使います  |
 | OpenSSL                 | `openssl rand -base64 48` による `AUTH_SECRET` の生成。[環境変数](/docs/getting-started/environment-variables)で手順を示しています    |
 
 ## アカウント

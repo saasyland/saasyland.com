@@ -31,13 +31,14 @@ Wrangler, drizzle-kit, Playwright e la CLI di Vite+ sono dipendenze di sviluppo 
 
 Solo gli script indicati qui richiedono questi strumenti.
 
-| Strumento               | Serve per                                                                                                                                      |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| I browser di Playwright | I test nel browser: `bun run test:e2e:install` installa Chromium e WebKit con le dipendenze di sistema                                         |
-| Docker                  | `bun run test:visual`, che esegue Chromium nell’immagine <RepositoryFact name="visualBrowserImage" />                                          |
-| FFmpeg                  | Codificare i video delle lezioni con `video:encode:*` e `video:publish:*`; `FFMPEG` e `FFPROBE` indicano agli script binari fuori dal tuo PATH |
-| `img2webp` di libwebp   | `bun run readme:media`, che registra le immagini del README                                                                                    |
-| OpenSSL                 | Generare `AUTH_SECRET` con `openssl rand -base64 48`, come mostra [Variabili d’ambiente](/docs/getting-started/environment-variables)          |
+| Strumento               | Serve per                                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I browser di Playwright | I test nel browser: `bun run test:e2e:install` installa Chromium e WebKit con le dipendenze di sistema                                                   |
+| Docker                  | `bun run test:visual`, che esegue Chromium nell’immagine <RepositoryFact name="visualBrowserImage" />                                                    |
+| FFmpeg                  | Codificare i video delle lezioni con `video:encode:*` e `video:publish:*`; `FFMPEG` e `FFPROBE` indicano agli script binari fuori dal tuo PATH           |
+| `img2webp` di libwebp   | `bun run readme:media`, che registra le immagini del README                                                                                              |
+| `jq`                    | Leggere il numero di stelle del repository dall’API di GitHub per la build di test che registra `bun run readme:media`, come fanno i passaggi del README |
+| OpenSSL                 | Generare `AUTH_SECRET` con `openssl rand -base64 48`, come mostra [Variabili d’ambiente](/docs/getting-started/environment-variables)                    |
 
 ## Account
 

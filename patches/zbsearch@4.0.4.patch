@@ -1,0 +1,52 @@
+diff --git a/dist/browser/components/index.js b/dist/browser/components/index.js
+index 88e7008b0cce020619d5a2d1b8fd6eb69222ef49..ffc6577a268d2b989647dd6ef2d29fd2bd0b878a 100644
+--- a/dist/browser/components/index.js
++++ b/dist/browser/components/index.js
+@@ -113,7 +113,7 @@ export function findWords(index, prop, tree, term, exact, tolerance, tfs) {
+ 	for (let w = 0; w < words.length; w++) {
+ 		const word = words[w];
+ 		const wordParts = parts.get(word);
+-		const tailIds = tail[word];
++		const tailIds = Object.hasOwn(tail, word) ? tail[word] : undefined;
+ 		let size = tailIds ? tailIds.length : 0;
+ 		if (wordParts) {
+ 			for (let i = 0; i < wordParts.length; i += 2) {
+diff --git a/dist/commonjs/components/index.js b/dist/commonjs/components/index.js
+index dab4d2192e30d00313f4f228cc133048fd75302c..9cf5daf1d2e6d6bc4ba94cae53165edc7f22c3fe 100644
+--- a/dist/commonjs/components/index.js
++++ b/dist/commonjs/components/index.js
+@@ -139,7 +139,7 @@ function findWords(index, prop, tree, term, exact, tolerance, tfs) {
+     for (let w = 0; w < words.length; w++) {
+         const word = words[w];
+         const wordParts = parts.get(word);
+-        const tailIds = tail[word];
++        const tailIds = Object.hasOwn(tail, word) ? tail[word] : undefined;
+         let size = tailIds ? tailIds.length : 0;
+         if (wordParts) {
+             for (let i = 0; i < wordParts.length; i += 2) {
+diff --git a/dist/deno/components/index.js b/dist/deno/components/index.js
+index 88e7008b0cce020619d5a2d1b8fd6eb69222ef49..ffc6577a268d2b989647dd6ef2d29fd2bd0b878a 100644
+--- a/dist/deno/components/index.js
++++ b/dist/deno/components/index.js
+@@ -113,7 +113,7 @@ export function findWords(index, prop, tree, term, exact, tolerance, tfs) {
+ 	for (let w = 0; w < words.length; w++) {
+ 		const word = words[w];
+ 		const wordParts = parts.get(word);
+-		const tailIds = tail[word];
++		const tailIds = Object.hasOwn(tail, word) ? tail[word] : undefined;
+ 		let size = tailIds ? tailIds.length : 0;
+ 		if (wordParts) {
+ 			for (let i = 0; i < wordParts.length; i += 2) {
+diff --git a/dist/esm/components/index.js b/dist/esm/components/index.js
+index 88e7008b0cce020619d5a2d1b8fd6eb69222ef49..ffc6577a268d2b989647dd6ef2d29fd2bd0b878a 100644
+--- a/dist/esm/components/index.js
++++ b/dist/esm/components/index.js
+@@ -113,7 +113,7 @@ export function findWords(index, prop, tree, term, exact, tolerance, tfs) {
+ 	for (let w = 0; w < words.length; w++) {
+ 		const word = words[w];
+ 		const wordParts = parts.get(word);
+-		const tailIds = tail[word];
++		const tailIds = Object.hasOwn(tail, word) ? tail[word] : undefined;
+ 		let size = tailIds ? tailIds.length : 0;
+ 		if (wordParts) {
+ 			for (let i = 0; i < wordParts.length; i += 2) {

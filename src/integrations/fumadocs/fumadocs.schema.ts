@@ -10,6 +10,7 @@ const blogFaqSchema = zod.array(zod.object({ answer: zod.string(), question: zod
 export const docsSchema = pageSchema.extend({
   metaDescription: zod.string().optional(),
   metaTitle: zod.string().optional(),
+  title: zod.string(),
 })
 
 export const blogSchema = pageSchema
@@ -24,6 +25,7 @@ export const blogSchema = pageSchema
     metaTitle: zod.string().optional(),
     published: zod.boolean().default(true),
     tags: zod.array(zod.enum(BLOG_TAGS)).optional(),
+    title: zod.string(),
     updated: blogDateSchema.optional(),
   })
   .refine(({ date, updated }) => updated === undefined || new Date(updated).getTime() >= new Date(date).getTime(), {

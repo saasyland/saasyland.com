@@ -208,6 +208,45 @@ Um visitante no Chromium com o user agent de um navegador de desktop carrega `/`
 
 O atraso padrão do próprio TanStack Router é de 50 ms. Em uma build de `bun run build:test` com 40 ms de latência adicionada, com o ponteiro parado sobre uma entrada da barra lateral do console de administração por 75 ou 150 ms antes do clique e 20 cliques por célula, o clique chegou à página numa mediana de 37 ms com 50 ms e de 40 a 46 ms com o atraso atual, dentro da variação das execuções (de 12 a 122 ms), enquanto um ponteiro descendo a barra lateral a 75 ms por entrada sem clicar fez 8 requisições a funções de servidor com 50 ms e 2 com o atraso atual. O atraso fica como está.
 
+## O menu do celular abre sem script [#the-phone-menu-opens-without-a-script]
+
+Abaixo do breakpoint `lg`, os links do cabeçalho ficam no menu do celular. Ele era um `DialogTrigger` do React Aria com `ModalOverlay`, `Modal` e `Dialog`, e no celular um toque no botão primeiro não fazia nada e depois esperava uma tarefa longa antes de o menu aparecer. Medido no saasyland.com com o Chromium a 360 por 760 pixels CSS com entrada por toque, o 4G lento do Lighthouse (150 ms, 1,6 Mbit/s) e a CPU quatro vezes mais lenta:
+
+- A página inicial mostrava o botão do menu 1,3 s depois do início da navegação e o hidratava 6,3 s depois. O comportamento do botão ficava no React, então um toque nesse intervalo não abria nada, e o visitante tinha de tocar de novo depois que a página se hidratava.
+- Depois da hidratação, um toque rodava uma tarefa de 160–205 ms antes do primeiro quadro do menu. O React renderizava o menu, e o modal do React Aria deixava a página por trás `inert`, o que recalcula os estilos de todos os elementos da página, cerca de 2.750 em `/`: deixar a raiz da página `inert` levava sozinho 73 ms, e tirar isso de novo, 58 ms. Inserir o portal do menu em `<body>` fazia o Chrome recalcular os estilos de todos os elementos que um seletor `group-has-*` podia atingir, 886 em `/`, e o React Aria lia o layout duas vezes enquanto o menu renderizava.
+- O deslizar da lista nunca rodava: a transição dela nomeava `transform`, mas no Tailwind 4 `translate-y-*` define `translate`, então só a opacidade mudava.
+
+O menu agora é um popover no HTML da página:
+
+- `MobileMenuButton` é um `<button>` nativo com `popovertarget`, e `MobileMenu`, depois do cabeçalho, é um `<div popover="auto">` com `role="dialog"` e `aria-modal="true"`. O navegador o abre na própria tarefa do toque, antes de qualquer script rodar e sem React, e o desenha na camada superior. O botão de fechar aponta o menu com `popovertargetaction="hide"` e tem `autofocus`, então o navegador move o foco para ele quando o menu abre; Escape e um toque fora do menu também o fecham.
+- Abrir o menu recalcula os estilos só do menu e da raiz da página. Nada fica `inert`: o menu cobre a janela abaixo da barra de sugestão de idioma e uma regra em `globals.css` impede a página de rolar enquanto houver um popover aberto com `aria-modal="true"`.
+- Depois que a página se hidrata, o evento `toggle` do popover diz ao React o que precisa de script: `aria-hidden` em tudo o que fica fora do menu tira a página da árvore de acessibilidade, o que leva de 3 a 5 ms com a CPU quatro vezes mais lenta onde `inert` levava de 55 a 97 ms, o `FocusScope` do React Aria mantém o Tab dentro, o foco volta ao botão do menu quando ele fecha e `UNSAFE_PortalProvider` abre a lista do seletor de idioma dentro do menu, porque uma lista em `<body>` ficaria abaixo da camada superior.
+- A lista desliza com `opacity` e `translate`, que o compositor executa, e não se move para quem prefere movimento reduzido. Ela também leva `translate-y-0`: o WebKit não inicia nenhuma transição a partir do `translate` que `starting:-translate-y-2` define se o elemento não define um próprio onde terminar.
+- A Popover API precisa do Chrome 114, do Safari 17 ou do Firefox 125. Num navegador mais antigo, o botão do menu não abre nada.
+
+As mesmas condições em builds de `bun run build:test` atrás do proxy HTTP/2 com Brotli, toques de 80 ms em `/`, intercalados entre os builds, medianas de 8–12 toques por célula. Outros trabalhos mantinham a máquina ocupada (carga média de 15 a 44), então todo tempo é maior do que numa máquina ociosa. O WebKit rodou sem desacelerar a CPU:
+
+| Medida                                                            | Antes               | Depois                                |
+| ----------------------------------------------------------------- | ------------------- | ------------------------------------- |
+| Um toque 1 s depois de o botão aparecer, antes da hidratação      | perdido, 8 de 8     | menu 135 ms depois de soltar o dedo   |
+| De um toque depois da hidratação ao primeiro quadro do menu       | 1.020 ms            | 372 ms                                |
+| Trabalho da thread principal entre esse toque e o primeiro quadro | 884 ms              | 164 ms                                |
+| Interaction to Next Paint do toque                                | 1.044 ms            | 324 ms                                |
+| Entrada da lista                                                  | na thread principal | `opacity` e `translate` no compositor |
+| WebKit, de um toque ao primeiro quadro do menu                    | 74 ms               | 22 ms                                 |
+
+Toda página agora traz a marcação do menu, 10,3 KB a mais de HTML em `/` (0,7 KB com Brotli) e 76 elementos a mais, e a hidrata com o cabeçalho. Lighthouse 13 nos mesmos builds, o preset de desktop com a CPU sete vezes mais lenta, cinco execuções intercaladas por página, preset e build, medianas:
+
+| Página                               | Nota no celular | Total Blocking Time no celular | Nota no desktop | Total Blocking Time no desktop |
+| ------------------------------------ | --------------- | ------------------------------ | --------------- | ------------------------------ |
+| `/`                                  | 100 → 100       | 12 → 9 ms                      | 93 → 89         | 211 → 264 ms                   |
+| `/features`                          | 100 → 100       | 4 → 14 ms                      | 100 → 100       | 63 → 57 ms                     |
+| `/docs/getting-started/installation` | 100 → 100       | 16 → 20 ms                     | 96 → 96         | 160 → 168 ms                   |
+
+Um limite de `Suspense` em volta do conteúdo do menu, para o React hidratá-lo à parte, aumentou o Total Blocking Time no desktop em `/features` e na página da documentação e ficou de fora.
+
+`e2e/specs/navigation.spec.ts` abre o menu com o JavaScript desligado e verifica que o botão de fechar tem o foco e a página não rola e, depois que a página se hidrata, que o Tab fica no menu, que nada fica `inert`, que a árvore de acessibilidade do Chromium contém o menu e nem o cabeçalho nem `main`, que o foco volta ao botão do menu e que abri-lo inicia só transições de `opacity` e `translate`, e nenhuma com movimento reduzido.
+
 ## Os loaders ficam no chunk da sua rota [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` separa o loader de cada rota num chunk próprio, junto com o seu componente, o componente de erro e o componente de página não encontrada, enquanto o padrão do TanStack Router mantém o loader na árvore de rotas. Mantê-lo ali deixa uma navegação que nada pré-carregou, um toque ou um clique sem pausa sobre o link, uma ida e volta mais rápida, mas coloca todos os loaders e o que eles importam no script de entrada. Medido em builds de `bun run build:test`, no Chromium com a economia de dados ativada e 150 ms de latência adicionada por requisição, em rodadas intercaladas de 4 cliques por build, de 8 a 12 cliques por célula, com o tamanho de todos os scripts que cada página carrega, com gzip:

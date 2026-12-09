@@ -9,7 +9,7 @@ import blog from "../../messages/en-US/pages.blog.json" with { type: "json" }
 import courses from "../../messages/en-US/pages.courses.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { localizePathname } from "../../src/integrations/use-intl/i18n.paths"
-import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS } from "../../src/data/navigation.constants"
+import { DOCS_CONTENT_ID, MARKETING_SECTION_IDS, SITE_MENU_BUTTON_ID, SITE_MENU_ID } from "../../src/data/navigation.constants"
 import { MILLISECONDS_PER_DAY } from "../../src/lib/duration"
 import { IDLE_FALLBACK_DELAY_MS } from "../../src/lib/interaction-preload"
 import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "../../src/lib/module-preloads"
@@ -126,7 +126,32 @@ const menu = (page: Page): Locator => page.getByRole("dialog", { exact: true, na
 const isInMenu = async (page: Page): Promise<boolean> =>
   page.evaluate(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement) === true)
 
-const isInert = async (locator: Locator): Promise<boolean> => locator.evaluate((element) => element.closest("[inert]") !== null)
+const LOCKED_SCROLL = "hidden"
+
+const pageScroll = async (page: Page): Promise<string> => page.evaluate(() => getComputedStyle(document.documentElement).overflowY)
+
+const inertElements = async (page: Page): Promise<number> => page.locator("[inert]").count()
+
+const exposedRoles = async (page: Page): Promise<string[]> => {
+  const session = await page.context().newCDPSession(page)
+  const { nodes } = await session.send("Accessibility.getFullAXTree")
+  await session.detach()
+  return nodes.filter(({ ignored }) => !ignored).map(({ role }) => String(role?.value))
+}
+
+const MENU_MOTION_PROPERTIES = ["bottom", "height", "left", "opacity", "right", "top", "transform", "translate", "width"]
+
+const transitionsOnOpen = async (page: Page): Promise<string[]> =>
+  page.evaluate(
+    ({ button, panel, properties }) => {
+      document.querySelector<HTMLElement>(`#${button}`)?.click()
+      return (document.querySelector(`#${panel}`)?.getAnimations({ subtree: true }) ?? [])
+        .flatMap((animation) => (animation instanceof CSSTransition ? [animation.transitionProperty] : ["animation"]))
+        .filter((property) => property === "animation" || properties.includes(property))
+        .toSorted()
+    },
+    { button: SITE_MENU_BUTTON_ID, panel: SITE_MENU_ID, properties: MENU_MOTION_PROPERTIES },
+  )
 
 const headerPlacement = async (page: Page): Promise<{ header: Box; logo: Box; navigation: Box }> => {
   const header = page.getByRole("banner")
@@ -472,14 +497,23 @@ test.describe("the phone menu", () => {
     await visit(page, ROUTES.HOME)
   })
 
-  test("is a modal: focus moves to its close button, Tab stays inside, and the page behind is inert", async ({ page }) => {
+  test("is a modal: focus moves to its close button, Tab stays inside, and assistive technology reaches only the menu, with nothing made inert", async ({
+    browserName,
+    page,
+  }) => {
     await menuButton(page).focus()
     await page.keyboard.press("Enter")
 
     await expect(menu(page)).toBeVisible()
+    await expect(menu(page)).toHaveAttribute("aria-modal", "true")
     await expect(menu(page).getByRole("button", { exact: true, name: "Close menu" })).toBeFocused()
-    expect(await isInert(page.locator("main"))).toBe(true)
-    expect(await isInert(page.locator("header"))).toBe(true)
+    expect(await inertElements(page)).toBe(0)
+    if (browserName === "chromium") {
+      const roles = await exposedRoles(page)
+      expect(roles).toContain("dialog")
+      expect(roles).not.toContain("main")
+      expect(roles).not.toContain("banner")
+    }
 
     const focusable = await menu(page).locator("a[href], button").count()
     for (let step = 1; step <= focusable + 1; step += 1) {
@@ -492,7 +526,10 @@ test.describe("the phone menu", () => {
     }
   })
 
-  test("returns focus to the menu button after Escape and after its close button", async ({ page }) => {
+  test("returns focus to the menu button after Escape and after its close button, and gives the page back to assistive technology", async ({
+    browserName,
+    page,
+  }) => {
     await menuButton(page).click()
     await expect(menu(page)).toBeVisible()
     await page.keyboard.press("Escape")
@@ -503,7 +540,20 @@ test.describe("the phone menu", () => {
     await menu(page).getByRole("button", { exact: true, name: "Close menu" }).click()
     await expect(menu(page)).toBeHidden()
     await expect(menuButton(page)).toBeFocused()
-    expect(await isInert(page.locator("main"))).toBe(false)
+    if (browserName === "chromium") {
+      expect(await exposedRoles(page)).toEqual(expect.arrayContaining(["banner", "main"]))
+    }
+  })
+
+  test("slides its links in with opacity and translate alone, and not at all for reduced motion", async ({ page }) => {
+    expect(await transitionsOnOpen(page)).toEqual(["opacity", "translate"])
+    await expect(menu(page)).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(menu(page)).toBeHidden()
+
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    expect(await transitionsOnOpen(page)).toEqual([])
+    await expect(menu(page)).toBeVisible()
   })
 
   test("leads to the pricing section from its Start building call to action", async ({ page }) => {
@@ -513,6 +563,28 @@ test.describe("the phone menu", () => {
     await expect(menu(page)).toBeHidden()
     await expect(page).toHaveURL(new RegExp(`#${MARKETING_SECTION_IDS.PRICING}$`, "u"))
     await expect(page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)).toBeInViewport()
+  })
+})
+
+test.describe("the phone menu before the page's scripts have run", () => {
+  test("opens on the first press with its links, focus on its close button and the page locked in place, and closes again", async ({
+    pageWithoutJavaScript,
+  }) => {
+    await pageWithoutJavaScript.setViewportSize(MOBILE_VIEWPORT)
+    await pageWithoutJavaScript.goto(ROUTES.HOME)
+
+    await menuButton(pageWithoutJavaScript).click()
+    await expect(menu(pageWithoutJavaScript)).toBeVisible()
+    await expect(menu(pageWithoutJavaScript).getByRole("button", { exact: true, name: "Close menu" })).toBeFocused()
+    expect(await pageScroll(pageWithoutJavaScript)).toBe(LOCKED_SCROLL)
+    await expect(menu(pageWithoutJavaScript).getByRole("link", { exact: true, name: contentNavigation.header.docs })).toHaveAttribute(
+      "href",
+      ROUTES.DOCS.INDEX,
+    )
+
+    await menu(pageWithoutJavaScript).getByRole("button", { exact: true, name: "Close menu" }).click()
+    await expect(menu(pageWithoutJavaScript)).toBeHidden()
+    expect(await pageScroll(pageWithoutJavaScript)).not.toBe(LOCKED_SCROLL)
   })
 })
 

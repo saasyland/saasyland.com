@@ -14,6 +14,10 @@ export const SITE_CONTENT_ID = "content"
 
 export const DOCS_CONTENT_ID = "nd-page"
 
+export const SITE_MENU_ID = "site-menu"
+
+export const SITE_MENU_BUTTON_ID = "site-menu-button"
+
 export const NAVIGATION_PENDING_MS = 400
 
 export const NAVIGATION_PRELOAD_DELAY_MS = 100

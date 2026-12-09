@@ -1,0 +1,3 @@
+- Fixed: the phone menu opens on the first tap, also while the page is still loading. Its button did nothing until the page's scripts had run, and then a tap waited for a task of about 200 ms that restyled the whole page before the menu showed. The menu is now a popover in the page's HTML that the browser opens on its own, and its links slide in on the compositor. See [Performance](/docs/conventions/performance#the-phone-menu-opens-without-a-script).
+- Changed: **Back to top** shows only while you scroll back up, past half a screen, so it no longer covers the text you are reading on a phone. The keyboard still reaches it, and it has no blur behind it any more.
+- Fixed: **Skip to content** keeps its padding when it has keyboard focus.

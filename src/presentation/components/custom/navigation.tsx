@@ -17,7 +17,7 @@ import { Separator } from "~/src/presentation/components/shadcn/separator"
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
 import { LocaleSuggestion } from "~/src/presentation/components/custom/locale-suggestion"
 import { LocaleGlobe } from "~/src/presentation/components/custom/locale-switcher"
-import { MobileMenu } from "~/src/presentation/components/custom/mobile-menu"
+import { MobileMenu, MobileMenuButton } from "~/src/presentation/components/custom/mobile-menu"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 
 import { ROUTES } from "~/src/routes"
@@ -103,7 +103,7 @@ export const Navigation = (): JSX.Element => {
   return (
     <>
       <a
-        className="sr-only rounded-md bg-background px-3 py-2 text-body-sm font-medium text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="sr-only rounded-md bg-background text-body-sm font-medium text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         href={`#${contentId}`}
       >
         {t("components.custom.navigation.skipToContent")}
@@ -139,7 +139,7 @@ export const Navigation = (): JSX.Element => {
             >
               {t("components.custom.navigation.getStarted")}
             </a>
-            <MobileMenu />
+            <MobileMenuButton />
           </div>
         </nav>
 
@@ -149,6 +149,7 @@ export const Navigation = (): JSX.Element => {
           ref={observeProgress}
         />
       </header>
+      <MobileMenu />
     </>
   )
 }

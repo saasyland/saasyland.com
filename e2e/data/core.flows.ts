@@ -57,6 +57,50 @@ export const CORE_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "phone-menu",
+    outcome:
+      "On a phone the menu opens on the first press, also before the page's scripts have run, keeps the keyboard and assistive technology inside it, slides in on the compositor and closes from its button, Escape or a link",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "navigation.spec.ts",
+        title:
+          "the phone menu before the page's scripts have run › opens on the first press with its links, focus on its close button and the page locked in place, and closes again",
+      },
+      {
+        spec: "navigation.spec.ts",
+        title:
+          "the phone menu › is a modal: focus moves to its close button, Tab stays inside, and assistive technology reaches only the menu, with nothing made inert",
+      },
+      {
+        spec: "navigation.spec.ts",
+        title:
+          "the phone menu › returns focus to the menu button after Escape and after its close button, and gives the page back to assistive technology",
+      },
+      { spec: "navigation.spec.ts", title: "the phone menu › slides its links in with opacity and translate alone, and not at all for reduced motion" },
+      { spec: "landing-controls.spec.ts", title: "mobile menu closes with Escape and after choosing the pricing section" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
+    id: "back-to-top",
+    outcome: "Back to top shows past half a screen only while the visitor scrolls up, stays reachable from the keyboard, and returns to the page heading",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "landing-controls.spec.ts",
+        title:
+          "back to top appears past half a screen while the visitor scrolls up, keeps out of the way while they read on, and returns smoothly to the page heading",
+      },
+      {
+        spec: "landing-controls.spec.ts",
+        title: "back to top stays reachable from the keyboard while it keeps out of the way, and shows itself when focused",
+      },
+      { spec: "landing-controls.spec.ts", title: "back to top jumps straight to the top for reduced motion" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "accessible-pages",
     outcome: "The public pages and both workspaces meet WCAG 2.2 AA in the light and dark themes",
     status: FLOW_STATUS.COVERED,

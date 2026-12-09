@@ -208,6 +208,45 @@ Un visiteur dans Chromium avec le user agent d’un navigateur de bureau charge 
 
 Le délai par défaut de TanStack Router lui-même est de 50 ms. Sur un build `bun run build:test` avec 40 ms de latence ajoutée, le pointeur posé 75 ou 150 ms sur une entrée de la barre latérale de l’administration avant l’appui, 20 appuis par cellule, l’appui a atteint la page en une médiane de 37 ms avec 50 ms et de 40 à 46 ms avec le délai actuel, dans la dispersion des exécutions (de 12 à 122 ms), tandis qu’un pointeur qui descendait la barre latérale à 75 ms par entrée sans appuyer a fait 8 requêtes aux fonctions serveur avec 50 ms et 2 avec le délai actuel. Le délai reste tel quel.
 
+## Le menu du téléphone s’ouvre sans script [#the-phone-menu-opens-without-a-script]
+
+Sous le breakpoint `lg`, les liens de l’en-tête se trouvent dans le menu du téléphone. C’était un `DialogTrigger` React Aria avec `ModalOverlay`, `Modal` et `Dialog`, et sur un téléphone, un appui sur son bouton ne faisait d’abord rien, puis attendait une longue tâche avant que le menu n’apparaisse. Mesuré sur saasyland.com dans Chromium à 360 sur 760 pixels CSS avec une saisie tactile, la 4G lente de Lighthouse (150 ms, 1,6 Mbit/s) et le processeur ralenti quatre fois :
+
+- La page d’accueil affichait le bouton du menu 1,3 s après le début de la navigation et l’hydratait 6,3 s après. Le comportement du bouton vivait dans React, si bien qu’un appui entre les deux n’ouvrait rien, et le visiteur devait appuyer de nouveau une fois la page hydratée.
+- Après l’hydratation, un appui lançait une tâche de 160–205 ms avant la première image du menu. React rendait le menu, et le modal de React Aria rendait la page derrière `inert`, ce qui recalcule les styles de tous les éléments de la page, environ 2 750 sur `/` : rendre `inert` la racine de la page prenait à lui seul 73 ms, et le lever de nouveau 58 ms. Insérer le portail du menu dans `<body>` faisait recalculer à Chrome les styles de tous les éléments qu’un sélecteur `group-has-*` pouvait viser, 886 sur `/`, et React Aria lisait deux fois la mise en page pendant le rendu du menu.
+- Le glissement de la liste ne s’exécutait jamais : sa transition nommait `transform`, mais dans Tailwind 4 `translate-y-*` définit `translate`, si bien que seule l’opacité changeait.
+
+Le menu est désormais un popover présent dans le HTML de la page :
+
+- `MobileMenuButton` est un `<button>` natif avec `popovertarget`, et `MobileMenu`, après l’en-tête, est un `<div popover="auto">` avec `role="dialog"` et `aria-modal="true"`. Le navigateur l’ouvre dans la tâche même de l’appui, avant qu’aucun script ne s’exécute et sans React, et le dessine dans la couche supérieure. Son bouton de fermeture désigne le menu avec `popovertargetaction="hide"` et porte `autofocus`, si bien que le navigateur y place le focus à l’ouverture du menu ; Échap et un appui hors du menu le ferment aussi.
+- L’ouvrir ne recalcule que les styles du menu et de la racine de la page. Rien ne devient `inert` : le menu couvre la fenêtre sous la barre de suggestion de langue, et une règle de `globals.css` empêche la page de défiler tant qu’un popover avec `aria-modal="true"` est ouvert.
+- Une fois la page hydratée, l’événement `toggle` du popover indique à React ce qui demande un script : `aria-hidden` sur tout ce qui est en dehors du menu retire la page de l’arbre d’accessibilité, ce qui prend de 3 à 5 ms avec le processeur ralenti quatre fois là où `inert` prenait de 55 à 97 ms, le `FocusScope` de React Aria garde Tab à l’intérieur, le focus revient au bouton du menu à sa fermeture, et `UNSAFE_PortalProvider` ouvre la liste du sélecteur de langue dans le menu, car une liste dans `<body>` se trouverait sous la couche supérieure.
+- La liste glisse avec `opacity` et `translate`, que le compositeur exécute, et pas du tout pour les visiteurs qui préfèrent réduire les animations. Elle porte aussi `translate-y-0` : WebKit ne lance aucune transition depuis le `translate` que définit `starting:-translate-y-2` si l’élément n’en définit pas un à lui sur lequel s’arrêter.
+- La Popover API demande Chrome 114, Safari 17 ou Firefox 125. Dans un navigateur plus ancien, le bouton du menu n’ouvre rien.
+
+Les mêmes conditions sur des builds de `bun run build:test` derrière le proxy HTTP/2 avec Brotli, des appuis de 80 ms sur `/`, alternés entre les builds, médianes de 8–12 appuis par cellule. D’autres travaux occupaient la machine (charge moyenne de 15 à 44), si bien que chaque durée est plus longue que sur une machine au repos. WebKit a tourné sans ralentissement du processeur :
+
+| Mesure                                                           | Avant                   | Après                                       |
+| ---------------------------------------------------------------- | ----------------------- | ------------------------------------------- |
+| Un appui 1 s après l’apparition du bouton, avant l’hydratation   | perdu, 8 sur 8          | menu 135 ms après le relâchement            |
+| D’un appui après l’hydratation à la première image du menu       | 1 020 ms                | 372 ms                                      |
+| Travail du thread principal entre cet appui et la première image | 884 ms                  | 164 ms                                      |
+| Interaction to Next Paint de l’appui                             | 1 044 ms                | 324 ms                                      |
+| Apparition de la liste                                           | sur le thread principal | `opacity` et `translate` sur le compositeur |
+| WebKit, d’un appui à la première image du menu                   | 74 ms                   | 22 ms                                       |
+
+Chaque page porte désormais le balisage du menu, 10,3 Ko de HTML en plus sur `/` (0,7 Ko avec Brotli) et 76 éléments de plus, et l’hydrate avec l’en-tête. Lighthouse 13 sur les mêmes builds, le preset ordinateur avec le processeur ralenti sept fois, cinq exécutions alternées par page, preset et build, médianes :
+
+| Page                                 | Score mobile | Total Blocking Time mobile | Score ordinateur | Total Blocking Time ordinateur |
+| ------------------------------------ | ------------ | -------------------------- | ---------------- | ------------------------------ |
+| `/`                                  | 100 → 100    | 12 → 9 ms                  | 93 → 89          | 211 → 264 ms                   |
+| `/features`                          | 100 → 100    | 4 → 14 ms                  | 100 → 100        | 63 → 57 ms                     |
+| `/docs/getting-started/installation` | 100 → 100    | 16 → 20 ms                 | 96 → 96          | 160 → 168 ms                   |
+
+Une frontière `Suspense` autour du contenu du menu, pour que React l’hydrate à part, a fait monter le Total Blocking Time sur ordinateur sur `/features` et sur la page de documentation et a été écartée.
+
+`e2e/specs/navigation.spec.ts` ouvre le menu avec JavaScript désactivé et vérifie que son bouton de fermeture a le focus et que la page ne défile pas, puis, une fois la page hydratée, que Tab reste dans le menu, que rien n’est `inert`, que l’arbre d’accessibilité de Chromium contient le menu et ni l’en-tête ni `main`, que le focus revient au bouton du menu et que l’ouvrir ne lance que des transitions d’`opacity` et de `translate`, et aucune avec les animations réduites.
+
 ## Les loaders restent dans le chunk de leur route [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` place le loader de chaque route dans un chunk à part, avec son composant, son composant d’erreur et son composant de page introuvable, alors que TanStack Router laisse par défaut le loader dans l’arbre des routes. L’y laisser rend une navigation que rien n’a préchargée, un toucher ou un clic sans pause sur le lien, plus rapide d’un aller-retour, mais met chaque loader et tout ce qu’il importe dans le script d’entrée. Mesuré sur des builds `bun run build:test`, dans Chromium avec l’économiseur de données activé et 150 ms de latence ajoutée par requête, en séries entrelacées de 4 clics par build, 8 à 12 clics par cellule, avec la taille de tous les scripts que charge chaque page, compressés avec gzip :

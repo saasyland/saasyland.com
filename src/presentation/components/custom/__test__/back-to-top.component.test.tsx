@@ -24,10 +24,19 @@ interface TestObserver {
 const HALF_SCREEN = "50% 0px 0px 0px"
 const REDUCED_MOTION_SCROLL = /@media \(prefers-reduced-motion: reduce\) \{\s*html \{\s*scroll-behavior: auto;/u
 const HIDDEN_CLASSES = ["invisible", "translate-y-2", "opacity-0"]
+const TUCKED_CLASSES = ["pointer-events-none", "translate-y-2", "opacity-0"]
+const SHOWN_ON_FOCUS_CLASSES = [
+  "data-focus-visible:pointer-events-auto",
+  "data-focus-visible:translate-y-0",
+  "data-focus-visible:opacity-100",
+]
+const SCREEN_PX = 760
+const SCROLL_UP_PX = 40
+const JITTER_PX = 10
 
 const browserWindow: Window = globalThis.window
 const observers: TestObserver[] = []
-const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+const scrollToTop = vi.fn<(options: ScrollToOptions) => void>()
 
 const TestIntersectionObserver = vi.fn(function intersectionObserver(
   this: Pick<IntersectionObserver, "disconnect" | "observe">,
@@ -67,6 +76,13 @@ const scrollPastHalfScreen = (isPast: boolean) => {
   })
 }
 
+const scrollTo = (top: number) => {
+  act(() => {
+    vi.stubGlobal("scrollY", top)
+    browserWindow.dispatchEvent(new Event("scroll"))
+  })
+}
+
 const renderBackToTop = ({ children, locale = "en-US" }: { children?: ReactNode; locale?: SupportedLocale } = {}) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
@@ -80,7 +96,8 @@ const backToTop = () => screen.getByRole("button", { name: backToTopMessages.lab
 beforeEach(() => {
   observers.length = 0
   vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
-  vi.stubGlobal("scrollTo", scrollTo)
+  vi.stubGlobal("scrollTo", scrollToTop)
+  vi.stubGlobal("scrollY", 0)
 })
 
 afterEach(() => {
@@ -91,7 +108,7 @@ afterEach(() => {
 })
 
 describe("back to top visibility", () => {
-  it("stays hidden near the top and watches a sentinel half a screen deep instead of scroll events", () => {
+  it("stays hidden near the top, watches a sentinel half a screen deep and listens to scrolling passively", () => {
     const addListener = vi.spyOn(browserWindow, "addEventListener")
     const { container } = renderBackToTop()
 
@@ -99,24 +116,59 @@ describe("back to top visibility", () => {
     expect(sentinelObserver().options).toEqual({ rootMargin: HALF_SCREEN })
     expect(sentinelObserver().observe).toHaveBeenCalledExactlyOnceWith(container.firstElementChild)
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true")
-    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toEqual([])
+    expect(addListener.mock.calls.filter(([type]) => type === "scroll")).toEqual([["scroll", expect.any(Function), { passive: true }]])
   })
 
-  it("appears once half a screen has scrolled away and hides again near the top", () => {
+  it("stays out of the way while the visitor scrolls down past half a screen and appears once they scroll up", () => {
     renderBackToTop()
 
+    scrollTo(SCREEN_PX)
     scrollPastHalfScreen(true)
+    expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
+    expect(backToTop()).not.toHaveClass("invisible")
+
+    scrollTo(SCREEN_PX * 2)
+    scrollTo(SCREEN_PX * 2 - SCROLL_UP_PX)
     expect(backToTop()).not.toHaveClass(...HIDDEN_CLASSES)
+    expect(backToTop()).not.toHaveClass("pointer-events-none")
 
     scrollPastHalfScreen(false)
     expect(backToTop()).toHaveClass(...HIDDEN_CLASSES)
   })
 
-  it("disconnects its observer when the layout unmounts", () => {
+  it("hides again once the visitor scrolls back down, and ignores a few pixels of jitter either way", () => {
+    renderBackToTop()
+    scrollPastHalfScreen(true)
+
+    scrollTo(SCREEN_PX * 2)
+    scrollTo(SCREEN_PX * 2 - JITTER_PX)
+    expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
+
+    scrollTo(SCREEN_PX)
+    expect(backToTop()).not.toHaveClass(...TUCKED_CLASSES)
+
+    scrollTo(SCREEN_PX + JITTER_PX)
+    expect(backToTop()).not.toHaveClass(...TUCKED_CLASSES)
+
+    scrollTo(SCREEN_PX + SCROLL_UP_PX)
+    expect(backToTop()).toHaveClass(...TUCKED_CLASSES)
+  })
+
+  it("stays in the tab order and the accessibility tree while tucked away, and shows itself when the keyboard focuses it", () => {
+    renderBackToTop()
+    scrollPastHalfScreen(true)
+
+    expect(backToTop()).toHaveClass(...TUCKED_CLASSES, ...SHOWN_ON_FOCUS_CLASSES)
+    expect(backToTop()).toBeVisible()
+  })
+
+  it("disconnects its observer and stops listening to scrolling when the layout unmounts", () => {
+    const removeListener = vi.spyOn(browserWindow, "removeEventListener")
     const { unmount } = renderBackToTop()
 
     unmount()
     expect(sentinelObserver().disconnect).toHaveBeenCalledOnce()
+    expect(removeListener.mock.calls.filter(([type]) => type === "scroll")).toHaveLength(1)
   })
 })
 
@@ -145,11 +197,13 @@ describe("back to top press", () => {
     const user = userEvent.setup({ delay: null })
     renderBackToTop({ children: <h1>Ship it</h1> })
     scrollPastHalfScreen(true)
+    scrollTo(SCREEN_PX * 2)
+    scrollTo(SCREEN_PX)
 
     await user.click(backToTop())
 
     const heading = screen.getByRole("heading", { level: 1, name: "Ship it" })
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ top: 0 })
     expect(heading).toHaveFocus()
     expect(heading).toHaveAttribute("tabindex", "-1")
   })
@@ -162,7 +216,7 @@ describe("back to top press", () => {
     backToTop().focus()
     await user.keyboard("{Enter}")
 
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ top: 0 })
     expect(readFileSync(resolve("src/presentation/styles/globals.css"), "utf8")).toMatch(REDUCED_MOTION_SCROLL)
   })
 
@@ -173,7 +227,7 @@ describe("back to top press", () => {
 
     await user.click(backToTop())
 
-    expect(scrollTo).toHaveBeenCalledOnce()
+    expect(scrollToTop).toHaveBeenCalledOnce()
     expect(backToTop()).toHaveFocus()
   })
 })

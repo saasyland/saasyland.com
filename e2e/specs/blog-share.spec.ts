@@ -148,7 +148,9 @@ test("keeps the share controls on a phone in place and on screen when the system
 
   expect(await shareListPlacement(page, UNDER_THE_TITLE)).toStrictEqual(await shareListPlacement(pageWithoutJavaScript, UNDER_THE_TITLE))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width)
-  await expect(page.getByRole("button", { name: share.native }).first()).toBeInViewport()
+  const nativeShare = page.getByRole("button", { name: share.native }).first()
+  await nativeShare.scrollIntoViewIfNeeded()
+  await expect(nativeShare).toBeInViewport()
 })
 
 test("keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at", async ({

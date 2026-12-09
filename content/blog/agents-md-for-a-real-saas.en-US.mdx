@@ -1,9 +1,9 @@
 ---
-title: "An AGENTS.md Template for a Real SaaS, Annotated"
-description: "How to write an AGENTS.md that coding agents follow: what belongs in it and what belongs in CI, rules with reasons, the definition of done, human-review paths, commands, upkeep and an annotated template to copy."
-metaTitle: "AGENTS.md Template for a SaaS, Annotated"
-metaDescription: "How to write an AGENTS.md agents follow: what goes in it and what in CI, rules with reasons, done, review paths and a template from a production SaaS."
-excerpt: "An instruction file is the one text every agent session reads. This guide covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
+title: "An AGENTS.md Template for a SaaS, Annotated From a Production Codebase"
+description: "An annotated AGENTS.md template from a production SaaS: which files Claude Code, Codex, GitHub Copilot, Cursor and Gemini CLI read, what belongs in the file and what in CI, rules with reasons, the definition of done, human-review paths, commands and upkeep."
+metaTitle: "AGENTS.md Template for a SaaS, and Which Agents Read It"
+metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what goes in AGENTS.md and what in CI, and an annotated template from a production SaaS."
+excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
 updated: 2026-12-01
@@ -67,30 +67,7 @@ faq:
       hook, a permission rule or a branch rule, with the instruction file naming it.
 ---
 
-<Callout title="What this article is">
-
-A practical guide to writing the instruction file of a production codebase that AI coding agents change every day. It is written for any stack and any agent, and it complements [our guide to guardrails](/blog/ai-coding-agent-guardrails), which moves every rule it can into checks; this one is about the file that remains. Each section gives the general practice first and then shows how saasyland.com applies it, with the history of its own `AGENTS.md`. It covers:
-
-1. What `AGENTS.md` is, which tools read it today and what research says it is worth.
-2. What belongs in the file and what belongs in CI.
-3. How to write a rule an agent follows, with its reason.
-4. The definition of done, the paths that need a person, where code goes and the commands.
-5. Keeping the file short and true, and how ours grew in 48 changes.
-6. A ready-to-copy, annotated template.
-
-</Callout>
-
-_Last checked 1 December 2026. What agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and the other tools do comes from their own documentation, read that day; the research comes from the papers linked at the bottom. Everything about saasyland.com comes from its public repository: its `AGENTS.md` and that file’s Git history, its pull requests, its checks and its [conventions](/docs/conventions). Every code block whose title is a path is an excerpt of that file in the repository; the other blocks are generic examples to adapt. This post belongs to a series on building software with AI coding agents, which starts with [guardrails, not prompts](/blog/ai-coding-agent-guardrails); our earlier [repository readiness guide](/blog/ai-coding-agents-repository-readiness) has a short `AGENTS.md` sample, and this post is the long version._
-
-## The short answer
-
-Write the instruction file for what an agent cannot learn from the code and cannot be stopped from doing by a check: the commands that verify a change, the decisions that are not visible in the code, the paths that need a person, and what "done" means. Give every rule its reason in a clause and the command that checks it, if one does. Move every rule a program can decide into a check, and keep one line in the file that names that check. Leave out tours of the directory tree, framework documentation, emphasis and anything you would have to update by hand. Change the file in the same pull request as the code it describes, measure it in words as well as lines, and give it a test of its own, because it is configuration that every session loads, not documentation that someone might read.
-
-## What AGENTS.md is, and who reads it
-
-The format is deliberately plain. The agents.md site describes it as "a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project". It is Markdown with no required sections, and its stated use is "over 60k open-source projects". Since 9 December 2025 the format has been stewarded by the Agentic AI Foundation, which the Linux Foundation formed with three founding projects: Anthropic’s Model Context Protocol, Block’s goose and OpenAI’s `AGENTS.md`. On 1 December 2026 the agents.md site listed 23 agents and tools that read it.
-
-Two rules from the format matter for everything below. Nested files are allowed, and "the closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." And the commands are meant to be run: asked whether agents execute the commands in the file, the site answers "Yes—if you list them. The agent will attempt to execute relevant programmatic checks and fix failures before finishing the task."
+## Which coding agents read AGENTS.md
 
 What each tool does with the file differs in ways that decide what you write and where:
 
@@ -112,6 +89,31 @@ Three practical consequences follow, and each one is a mistake we have seen or n
 **Know which file wins.** Nested files, overrides and a shadowing `.rules` file mean that the text an agent reads may not be the text you edited. When an agent ignores a rule, first check which file it loaded: Claude Code lists the files it loaded with `/context all`.
 
 Our repository has one `AGENTS.md` at the root and no `CLAUDE.md`. Our agents run in Claude Code, which loads the file as the project’s instructions, and the CLI repository, which is private, has an `AGENTS.md` of its own.
+
+_Last checked 1 December 2026. What agents.md, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and the other tools do comes from their own documentation, read that day; the research comes from the papers linked at the bottom. Everything about saasyland.com comes from its public repository: its `AGENTS.md` and that file’s Git history, its pull requests, its checks and its [conventions](/docs/conventions). Every code block whose title is a path is an excerpt of that file in the repository; the other blocks are generic examples to adapt. This post belongs to a series on building software with AI coding agents, which starts with [guardrails, not prompts](/blog/ai-coding-agent-guardrails); our earlier [repository readiness guide](/blog/ai-coding-agents-repository-readiness) has a short `AGENTS.md` sample, and this post is the long version._
+
+<Callout title="What this article is">
+
+A practical guide to writing the instruction file of a production codebase that AI coding agents change every day. It is written for any stack and any agent, and it complements [our guide to guardrails](/blog/ai-coding-agent-guardrails), which moves every rule it can into checks; this one is about the file that remains. Each section gives the general practice first and then shows how saasyland.com applies it, with the history of its own `AGENTS.md`. It covers:
+
+1. What `AGENTS.md` is, which tools read it today and what research says it is worth.
+2. What belongs in the file and what belongs in CI.
+3. How to write a rule an agent follows, with its reason.
+4. The definition of done, the paths that need a person, where code goes and the commands.
+5. Keeping the file short and true, and how ours grew in 48 changes.
+6. A ready-to-copy, annotated template.
+
+</Callout>
+
+## The short answer
+
+Write the instruction file for what an agent cannot learn from the code and cannot be stopped from doing by a check: the commands that verify a change, the decisions that are not visible in the code, the paths that need a person, and what "done" means. Give every rule its reason in a clause and the command that checks it, if one does. Move every rule a program can decide into a check, and keep one line in the file that names that check. Leave out tours of the directory tree, framework documentation, emphasis and anything you would have to update by hand. Change the file in the same pull request as the code it describes, measure it in words as well as lines, and give it a test of its own, because it is configuration that every session loads, not documentation that someone might read.
+
+## What AGENTS.md is
+
+The format is deliberately plain. The agents.md site describes it as "a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project". It is Markdown with no required sections, and its stated use is "over 60k open-source projects". Since 9 December 2025 the format has been stewarded by the Agentic AI Foundation, which the Linux Foundation formed with three founding projects: Anthropic’s Model Context Protocol, Block’s goose and OpenAI’s `AGENTS.md`. On 1 December 2026 the agents.md site listed 23 agents and tools that read it.
+
+Two rules from the format matter for everything below. Nested files are allowed, and "the closest AGENTS.md to the edited file wins; explicit user chat prompts override everything." And the commands are meant to be run: asked whether agents execute the commands in the file, the site answers "Yes—if you list them. The agent will attempt to execute relevant programmatic checks and fix failures before finishing the task."
 
 ## What the research says it is worth
 

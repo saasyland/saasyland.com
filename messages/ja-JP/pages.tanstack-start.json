@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "TanStack Start用SaaSスターターキット",
-    "description": "1つのコマンドで、Better Auth、PolarかStripe、管理画面、ドキュメント、{languages, number}言語を備えたTanStack StartのSaaSを生成し、カバレッジ{coverageThreshold, number}%をCIで強制します。"
+    "title": "TanStack StartのボイラープレートとSaaSスターターキット",
+    "description": "TanStack StartのSaaS向けボイラープレート。有料CLIがBetter Auth、PolarかStripe、管理画面、ドキュメントを生成。本サイトのソースはGitHubでMIT公開。"
   },
   "breadcrumb": "TanStack Start",
-  "title": "TanStack StartのSaaSスターターキット。",
-  "lead": "1つのコマンドで、TanStack StartとReactによるフルスタックSaaSを書き出します。ログイン、課金、メール、管理画面、ドキュメント、ブログを{languages, number}言語で備え、動作を守るテストも付いています。リポジトリに置かれる素のコードで、含まれるのは選んだ部分だけです。",
+  "title": "TanStack StartのSaaS向けボイラープレートを、あなたのスタックで生成。",
+  "lead": "1つのコマンドで、選んだ部分だけを含むTanStack StartのSaaS向けボイラープレートを書き出します。ログイン、課金、メール、管理画面、ドキュメント、ブログを{languages, number}言語で備え、動作を守るテストも付いています。このサイト自体も同じスタックで動いており、そのソースはMITライセンスでGitHubに公開されているので、CLIを購入する前にコードを読めます。",
   "ctaPrimary": "料金を見る",
   "ctaSecondary": "CLIのドキュメントを読む",
   "command": {

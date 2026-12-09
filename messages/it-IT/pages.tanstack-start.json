@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "Starter kit e boilerplate SaaS TanStack Start",
-    "description": "Un comando scrive un SaaS TanStack Start con Better Auth, Polar o Stripe, amministrazione, documentazione e {languages, number} lingue, con copertura obbligatoria al {coverageThreshold, number}%."
+    "title": "Boilerplate TanStack Start e starter kit SaaS",
+    "description": "Boilerplate TanStack Start per SaaS: una CLI a pagamento scrive Better Auth, Polar o Stripe, admin e docs. Il codice di questo sito è MIT su GitHub."
   },
   "breadcrumb": "TanStack Start",
-  "title": "Lo starter kit SaaS per TanStack Start.",
-  "lead": "Un solo comando scrive un SaaS full-stack su TanStack Start e React: accesso, fatturazione, email, una console di amministrazione, documentazione e blog in {languages, number} lingue, con i test che lo mantengono funzionante. Codice standard nel tuo repository, e solo le parti che hai chiesto.",
+  "title": "Il boilerplate TanStack Start per SaaS, generato per il tuo stack.",
+  "lead": "Un solo comando scrive un boilerplate TanStack Start per il tuo SaaS, con solo le parti che scegli: accesso, fatturazione, email, una console di amministrazione, documentazione e blog in {languages, number} lingue, con i test che lo mantengono funzionante. Questo sito gira sullo stesso stack, e il suo codice sorgente è pubblico su GitHub con licenza MIT, così puoi leggere il codice prima di comprare la CLI.",
   "ctaPrimary": "Vedi i prezzi",
   "ctaSecondary": "Leggi la documentazione della CLI",
   "command": {

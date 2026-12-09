@@ -17,9 +17,11 @@ import { starCountQuery } from "~/src/lib/github"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 import { ORGANIZATION_ID, buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
 
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { Github } from "~/src/presentation/components/custom/icons"
-import { RepositoryStars } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
 import {
   ArrowGlyph,
@@ -97,11 +99,12 @@ const OpenSourcePage = (): JSX.Element => {
       <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
       <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
         <ProductActions>
-          <a className={CTA_CLASSES.PRIMARY} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank">
-            <Github className="size-3.5 shrink-0" />
-            {t("ctaPrimary")}
-            <RepositoryStars className="ml-3.5 self-stretch border-l border-primary-foreground/20 pl-5" />
-          </a>
+          <RepositoryButtonGroup starsClassName={CTA_CLASSES.PRIMARY} variant="default">
+            <AnchorButton className={CTA_CLASSES.PRIMARY} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank" variant="default">
+              <Github className="size-3.5 shrink-0" />
+              {t("ctaPrimary")}
+            </AnchorButton>
+          </RepositoryButtonGroup>
           <a className={CTA_CLASSES.SECONDARY} href={`#${CLI_SECTION_ID}`}>
             {t("ctaSecondary")}
             <ArrowGlyph />

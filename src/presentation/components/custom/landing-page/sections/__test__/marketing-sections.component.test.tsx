@@ -12,6 +12,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
@@ -53,6 +54,7 @@ import {
   SCHEMA_ITEM_CONDITION,
   SCHEMA_RETURN_POLICY,
   SOCIAL_IMAGE,
+  localizedUrl,
 } from "~/src/lib/seo"
 
 import { CasesSection } from "~/src/presentation/components/custom/landing-page/sections/cases-section"
@@ -273,6 +275,10 @@ describe("regional pricing", () => {
 })
 
 describe("tier structured data", () => {
+  afterEach(() => {
+    globalThis.history.replaceState(null, "", ROUTES.HOME)
+  })
+
   it("leaves the price of each offer to the Worker on a page without prices", () => {
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector(`script[${TIER_PRICE_SLOT.OFFERS}]`)
@@ -281,12 +287,13 @@ describe("tier structured data", () => {
     expect(script?.textContent).not.toContain('"price"')
   })
 
-  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once, and the kit as a developer application offered at those prices", () => {
+  it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once and names it from every offer, and the kit as a developer application offered at those prices", () => {
     stampTierPrices()
     const { container } = renderSection(<PricingSection />)
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     const home = `${APP_URL}${ROUTES.HOME}`
+    const returnPolicy = `${home}#return-policy`
 
     expect(JSON.parse(script?.textContent ?? "")).toStrictEqual({
       "@context": "https://schema.org",
@@ -295,6 +302,7 @@ describe("tier structured data", () => {
           "@id": ORGANIZATION_ID,
           "@type": "Organization",
           hasMerchantReturnPolicy: {
+            "@id": returnPolicy,
             "@type": "MerchantReturnPolicy",
             itemCondition: SCHEMA_ITEM_CONDITION.NEW,
             merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
@@ -316,6 +324,7 @@ describe("tier structured data", () => {
           offers: {
             "@type": "Offer",
             availability: SCHEMA_AVAILABILITY.IN_STOCK,
+            hasMerchantReturnPolicy: { "@id": returnPolicy },
             itemCondition: SCHEMA_ITEM_CONDITION.NEW,
             price: LICENSE_TEST_PRICES[tier],
             priceCurrency: CURRENCY_FORMAT.currency,
@@ -332,6 +341,7 @@ describe("tier structured data", () => {
           name: APP_NAME,
           offers: LICENSE_TIERS.map((tier) => ({
             "@type": "Offer",
+            hasMerchantReturnPolicy: { "@id": returnPolicy },
             name: pricing.tiers[tier].name,
             price: LICENSE_TEST_PRICES[tier],
             priceCurrency: CURRENCY_FORMAT.currency,
@@ -341,6 +351,28 @@ describe("tier structured data", () => {
           publisher: { "@id": ORGANIZATION_ID },
           url: home,
         },
+      ],
+    })
+  })
+
+  it("names the return policy of a localized home page after that page, links it to the refunds page of the same locale and names it from every offer", () => {
+    const locale: SupportedLocale = "de-DE"
+    const returnPolicy = `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })}#return-policy`
+    const reference = { hasMerchantReturnPolicy: { "@id": returnPolicy } }
+    globalThis.history.replaceState(null, "", localizePathname({ locale, pathname: ROUTES.HOME }))
+    const { container } = renderSection(<PricingSection />, locale)
+    const script = container.querySelector('script[type="application/ld+json"]')
+
+    expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
+      "@graph": [
+        {
+          hasMerchantReturnPolicy: {
+            "@id": returnPolicy,
+            merchantReturnLink: localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.REFUNDS }),
+          },
+        },
+        ...LICENSE_TIERS.map(() => ({ offers: reference })),
+        { offers: LICENSE_TIERS.map(() => reference) },
       ],
     })
   })

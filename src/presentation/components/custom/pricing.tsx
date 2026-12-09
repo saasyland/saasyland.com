@@ -288,10 +288,12 @@ export const TierStructuredData = (): JSX.Element => {
   const prices = useTierPrices()
   const currency = prices?.currency
   const home = localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })
+  const returnPolicy = `${home}#return-policy`
   const organization = {
     "@id": ORGANIZATION_ID,
     "@type": "Organization",
     hasMerchantReturnPolicy: {
+      "@id": returnPolicy,
       "@type": "MerchantReturnPolicy",
       itemCondition: SCHEMA_ITEM_CONDITION.NEW,
       merchantReturnDays: REFUND_TERMS.WITHDRAWAL_DAYS,
@@ -317,6 +319,7 @@ export const TierStructuredData = (): JSX.Element => {
       offers: {
         "@type": "Offer",
         availability: SCHEMA_AVAILABILITY.IN_STOCK,
+        hasMerchantReturnPolicy: { "@id": returnPolicy },
         itemCondition: SCHEMA_ITEM_CONDITION.NEW,
         ...(prices !== undefined && regular !== undefined && { price: regular, priceCurrency: prices.currency }),
         seller: { "@id": ORGANIZATION_ID },
@@ -337,6 +340,7 @@ export const TierStructuredData = (): JSX.Element => {
 
       return {
         "@type": "Offer",
+        hasMerchantReturnPolicy: { "@id": returnPolicy },
         name: t(`tiers.${tier}.name`),
         price: amounts?.regular,
         priceCurrency: amounts && currency,

@@ -71,6 +71,20 @@ const landingCopySchema = zod.object({
   faq: zod.object({ items: zod.record(zod.string(), zod.object({ answer: zod.string() })) }),
 })
 
+const STRUCTURED_DATA = /<script type="application\/ld\+json"[^>]*>(?<json>[^<]+)<\/script>/gu
+
+const graphSchema = zod.object({ "@graph": zod.array(zod.unknown()) })
+
+const returnPolicyOwnerSchema = zod.object({
+  "@type": zod.literal("Organization"),
+  hasMerchantReturnPolicy: zod.object({ "@id": zod.string(), "@type": zod.literal("MerchantReturnPolicy") }),
+})
+
+const productOfferSchema = zod.object({
+  "@type": zod.literal("Product"),
+  offers: zod.object({ hasMerchantReturnPolicy: zod.strictObject({ "@id": zod.string() }) }),
+})
+
 const featureFaqSchema = zod.object({ items: zod.record(zod.string(), zod.object({ answer: zod.string().optional() })) })
 
 const consultingCopySchema = zod.object({ consulting: zod.object({ period: zod.string() }) })
@@ -322,6 +336,21 @@ test("the prerendered home page describes the organisation in structured data", 
 
   expect(response.status()).toBe(HTTP_STATUS.OK)
   expect(await response.text()).toContain(`<script type="application/ld+json">${html}</script>`)
+})
+
+test("every tier's offer on the home page of each locale names the return policy that the page's organisation declares, by its identifier alone", async ({
+  request,
+}) => {
+  for (const locale of I18N.SUPPORTED_LOCALES) {
+    const html = await (await request.get(localizePathname({ locale, pathname: ROUTES.HOME }))).text()
+    const nodes = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => graphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")).data)
+      .flatMap((graph) => graph?.["@graph"] ?? [])
+    const policies = nodes.flatMap((node) => returnPolicyOwnerSchema.safeParse(node).data?.hasMerchantReturnPolicy["@id"] ?? [])
+    const references = nodes.flatMap((node) => productOfferSchema.safeParse(node).data?.offers.hasMerchantReturnPolicy["@id"] ?? [])
+
+    expect(policies, locale).toHaveLength(1)
+    expect(references, locale).toStrictEqual(LICENSE_TIERS.map(() => policies[0]))
+  }
 })
 
 test("serves the organisation's logo at the size its structured data declares", async ({ request }) => {

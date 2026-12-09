@@ -56,9 +56,11 @@ const resetResend = (): void => {
   idempotentRequests.clear()
 }
 
-const refuse = (statusCode: number, name: ErrorResponse["name"], message: string) => ({
+type Refusal = Exclude<ErrorResponse, { used_by: unknown }>
+
+const refuse = (statusCode: number, name: Refusal["name"], message: string) => ({
   reason: `${name}: ${message}`,
-  response: Response.json({ message, name, statusCode } satisfies ErrorResponse, { status: statusCode }),
+  response: Response.json({ message, name, statusCode } satisfies Refusal, { status: statusCode }),
 })
 
 interface Delivery {

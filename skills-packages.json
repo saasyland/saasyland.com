@@ -1,13 +1,13 @@
 {
   "@cloudflare/vite-plugin": "1.72.1",
-  "@polar-sh/better-auth": "3.0.0",
-  "@polar-sh/checkout": "0.6.0",
-  "@polar-sh/sdk": "1.5.0",
+  "@polar-sh/better-auth": "3.0.1",
+  "@polar-sh/checkout": "0.6.1",
+  "@polar-sh/sdk": "1.6.0",
   "@tanstack/react-router": "1.170.46",
   "@tanstack/react-start": "1.169.7",
   "@tanstack/react-table": "9.3.1",
   "better-auth": "1.7.27",
   "react-email": "6.11.19",
-  "resend": "6.42.0",
-  "wrangler": "4.171.0"
+  "resend": "6.43.0",
+  "wrangler": "4.172.1"
 }

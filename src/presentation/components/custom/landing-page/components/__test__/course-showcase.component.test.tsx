@@ -68,9 +68,13 @@ class TestIntersectionObserver {
 }
 
 const approach = (): void => {
+  const article = screen.getByRole("article")
+
   act(() => {
     for (const { callback, elements } of observers) {
-      callback(elements.map((target) => ({ isIntersecting: true, target })))
+      if (elements.includes(article)) {
+        callback([{ isIntersecting: true, target: article }])
+      }
     }
   })
 }
@@ -238,7 +242,6 @@ const expectOnly = (content: Element | null): void => {
 const playButton = () => screen.getByRole("button", { name: copy.tour.play })
 
 beforeEach(() => {
-  observers.length = 0
   loadShowcase.mockReset().mockResolvedValue([WALKTHROUGH, TUTORIAL])
   vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
 })

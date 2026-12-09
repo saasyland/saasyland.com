@@ -5,6 +5,6 @@
     "title": "Partez du code source MIT.",
     "body": "Le code de ce site est public, sous licence MIT : les pages marketing, l’espace client et la console d’administration, avec Better Auth, le paiement Polar, {languages, number} langues et la couverture de code obligatoire de {coverageThreshold, number} %. Forkez-le et construisez dessus sans rien payer. C’est une stack unique et figée ; payez quand vous voulez que la CLI génère la vôtre.",
     "period": "Licence MIT",
-    "cta": "Ouvrir le dépôt"
+    "cta": "GitHub"
   }
 }

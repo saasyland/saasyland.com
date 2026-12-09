@@ -208,6 +208,45 @@ Un visitatore in Chromium con lo user agent di un browser desktop carica `/`, no
 
 Il ritardo predefinito di TanStack Router è di 50 ms. Su una build di `bun run build:test` con 40 ms di latenza aggiunta, con il puntatore fermo su una voce della barra laterale dell’admin per 75 o 150 ms prima della pressione e 20 pressioni per cella, la pressione ha raggiunto la pagina in una mediana di 37 ms con 50 ms e da 40 a 46 ms con il ritardo attuale, entro la variabilità delle esecuzioni (da 12 a 122 ms), mentre un puntatore che scendeva lungo la barra laterale a 75 ms per voce senza premere ha fatto 8 richieste alle funzioni server con 50 ms e 2 con il ritardo attuale. Il ritardo resta com’è.
 
+## Il menu del telefono si apre senza script [#the-phone-menu-opens-without-a-script]
+
+Sotto il breakpoint `lg`, i link dell’intestazione stanno nel menu del telefono. Era un `DialogTrigger` di React Aria con `ModalOverlay`, `Modal` e `Dialog`, e su un telefono la pressione del suo pulsante prima non faceva nulla e poi aspettava un task lungo prima che il menu comparisse. Misurato su saasyland.com in Chromium a 360 per 760 pixel CSS con input touch, il 4G lento di Lighthouse (150 ms, 1,6 Mbit/s) e la CPU rallentata 4 volte:
+
+- La pagina iniziale mostrava il pulsante del menu 1,3 s dopo l’inizio della navigazione e lo idratava 6,3 s dopo. Il comportamento del pulsante stava in React, quindi una pressione nel frattempo non apriva nulla, e il visitatore doveva premere di nuovo una volta idratata la pagina.
+- Dopo l’idratazione, una pressione eseguiva un task di 160–205 ms prima del primo frame del menu. React renderizzava il menu, e il modale di React Aria rendeva `inert` la pagina dietro, il che ricalcola gli stili di ogni elemento della pagina, circa 2.750 su `/`: rendere `inert` la radice della pagina richiedeva da solo 73 ms, e toglierlo di nuovo 58 ms. Inserire il portale del menu in `<body>` faceva ricalcolare a Chrome gli stili di ogni elemento che un selettore `group-has-*` poteva colpire, 886 su `/`, e React Aria leggeva il layout due volte mentre il menu veniva renderizzato.
+- Lo scorrimento della lista non partiva mai: la sua transizione nominava `transform`, ma in Tailwind 4 `translate-y-*` imposta `translate`, quindi cambiava solo l’opacità.
+
+Il menu ora è un popover nell’HTML della pagina:
+
+- `MobileMenuButton` è un `<button>` nativo con `popovertarget`, e `MobileMenu`, dopo l’intestazione, è un `<div popover="auto">` con `role="dialog"` e `aria-modal="true"`. Il browser lo apre nel task stesso della pressione, prima che qualsiasi script sia eseguito e senza React, e lo disegna nel top layer. Il suo pulsante di chiusura indica il menu con `popovertargetaction="hide"` e porta `autofocus`, così il browser vi sposta il focus mentre il menu si apre; anche Esc e una pressione fuori dal menu lo chiudono.
+- Aprirlo ricalcola gli stili solo del menu e della radice della pagina. Niente diventa `inert`: `aria-modal` toglie la pagina dall’albero di accessibilità, il menu copre la finestra sotto la barra del suggerimento di lingua e una regola in `globals.css` impedisce alla pagina di scorrere finché è aperto un popover con `aria-modal="true"`.
+- Una volta idratata la pagina, l’evento `toggle` del popover dice a React ciò che richiede uno script: il `FocusScope` di React Aria tiene Tab nel menu, il focus torna al pulsante del menu alla chiusura e `UNSAFE_PortalProvider` apre la lista del selettore di lingua dentro il menu, perché una lista in `<body>` starebbe sotto il top layer.
+- La lista entra scorrendo con `opacity` e `translate`, che esegue il compositor, e per nulla per chi preferisce il movimento ridotto.
+- La Popover API richiede Chrome 114, Safari 17 o Firefox 125. In un browser più vecchio il pulsante del menu non apre nulla.
+
+Le stesse condizioni su build di `bun run build:test` dietro il proxy HTTP/2 con Brotli, pressioni di 80 ms su `/`, alternate tra le build, mediane di 8–12 pressioni per cella. Altro lavoro teneva occupata la macchina (load average da 15 a 44), quindi ogni tempo è più lungo che su una macchina a riposo. WebKit è stato eseguito senza rallentare la CPU:
+
+| Misura                                                                  | Prima           | Dopo                                   |
+| ----------------------------------------------------------------------- | --------------- | -------------------------------------- |
+| Una pressione 1 s dopo la comparsa del pulsante, prima dell’idratazione | persa, 8 su 8   | menu 135 ms dopo il rilascio           |
+| Da una pressione dopo l’idratazione al primo frame del menu             | 1.020 ms        | 372 ms                                 |
+| Lavoro del main thread tra quella pressione e il primo frame            | 884 ms          | 164 ms                                 |
+| Interaction to Next Paint della pressione                               | 1.044 ms        | 324 ms                                 |
+| Comparsa della lista                                                    | nel main thread | `opacity` e `translate` nel compositor |
+| WebKit, da una pressione al primo frame del menu                        | 74 ms           | 22 ms                                  |
+
+Ogni pagina ora contiene il markup del menu, 10,3 KB di HTML in più su `/` (0,7 KB con Brotli) e 76 elementi in più, e lo idrata con l’intestazione. Lighthouse 13 sulle stesse build, il preset desktop con la CPU rallentata 7 volte, cinque esecuzioni alternate per pagina, preset e build, mediane:
+
+| Pagina                               | Punteggio mobile | Total Blocking Time mobile | Punteggio desktop | Total Blocking Time desktop |
+| ------------------------------------ | ---------------- | -------------------------- | ----------------- | --------------------------- |
+| `/`                                  | 100 → 100        | 12 → 9 ms                  | 93 → 89           | 211 → 264 ms                |
+| `/features`                          | 100 → 100        | 4 → 14 ms                  | 100 → 100         | 63 → 57 ms                  |
+| `/docs/getting-started/installation` | 100 → 100        | 16 → 20 ms                 | 96 → 96           | 160 → 168 ms                |
+
+Un confine `Suspense` attorno al contenuto del menu, perché React lo idratasse a parte, ha alzato il Total Blocking Time desktop su `/features` e sulla pagina della documentazione ed è stato scartato.
+
+`e2e/specs/navigation.spec.ts` apre il menu con JavaScript disattivato e verifica che il suo pulsante di chiusura abbia il focus e che la pagina non scorra, e, una volta idratata la pagina, che Tab resti nel menu, che niente sia `inert`, che l’albero di accessibilità di Chromium contenga il menu e né l’intestazione né `main`, che il focus torni al pulsante del menu e che aprirlo avvii solo transizioni di `opacity` e `translate`, e nessuna con il movimento ridotto.
+
 ## I loader restano nel chunk della loro route [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` separa il loader di ogni route in un chunk proprio, insieme al suo componente, al componente di errore e al componente di pagina non trovata, mentre TanStack Router per impostazione predefinita lascia il loader nell’albero delle route. Lasciarlo lì rende più veloce di un’andata e ritorno una navigazione che nulla ha precaricato, un tocco o un clic senza sosta sul link, ma mette ogni loader e ciò che importa nello script di ingresso. Misurato su build di `bun run build:test`, in Chromium con il risparmio dati attivo e 150 ms di latenza aggiunta per richiesta, in round alternati di 4 clic per build, da 8 a 12 clic per cella, con le dimensioni di ogni script caricato da ciascuna pagina, compresso con gzip:

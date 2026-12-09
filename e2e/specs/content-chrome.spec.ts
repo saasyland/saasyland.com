@@ -30,6 +30,7 @@ const WIDE_VIEWPORTS = [
   { height: 1440, width: 2560 },
 ] as const
 const PIXEL_TOLERANCE = 1
+const SKIP_LINK_PADDING = "8px 12px"
 const SITE_WIDTH = "--container-site"
 const DOCS_FRAME = "#nd-docs-layout"
 const DOCS_ARTICLE = "#nd-page"
@@ -285,6 +286,7 @@ for (const locale of LOCALES) {
         const box = await skipLink.boundingBox()
         expect(box?.width, path).toBeGreaterThan(PIXEL_TOLERANCE)
         expect(box?.height, path).toBeGreaterThan(PIXEL_TOLERANCE)
+        await expect(skipLink, path).toHaveCSS("padding", SKIP_LINK_PADDING)
 
         await page.keyboard.press("Enter")
         await expect(page, path).toHaveURL(new RegExp(`#${contentId}$`, "u"))

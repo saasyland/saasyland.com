@@ -208,6 +208,45 @@ A visitor in Chromium with a desktop browser's user agent loads `/`, leaves the 
 
 TanStack Router's own default delay is 50 ms. On a `bun run build:test` build with 40 ms of added latency, the pointer resting on an admin sidebar entry for 75 or 150 ms before the press, 20 presses per cell, the press reached the page in a median of 37 ms with 50 ms and 40 to 46 ms with the current delay, inside the spread of the runs (12 to 122 ms), while a pointer moving down the sidebar at 75 ms per entry without pressing made 8 server function requests with 50 ms and 2 with the current delay. The delay stays as it is.
 
+## The phone menu opens without a script
+
+Below the `lg` breakpoint the header's links sit in the phone menu. It was a React Aria `DialogTrigger` with `ModalOverlay`, `Modal` and `Dialog`, and on a phone a press on its button did nothing at first and then waited for a long task before the menu showed. Measured in Chromium at 360 by 760 CSS pixels with touch input, Lighthouse's slow 4G (150 ms, 1.6 Mbit/s) and the CPU slowed down 4 times, on saasyland.com:
+
+- The landing page showed the menu button 1.3 s after the navigation started and hydrated it 6.3 s after. The button's behaviour lived in React, so a press in between opened nothing, and the visitor had to press again once the page had hydrated.
+- After hydration, a press ran one task of 160–205 ms before the menu's first frame. React rendered the menu, and React Aria's modal made the page behind it `inert`, which restyles every element of the page, about 2,750 on `/`: making the page's root `inert` took 73 ms on its own and lifting it again 58 ms. Inserting the menu's portal into `<body>` made Chrome restyle every element that a `group-has-*` selector could match, 886 on `/`, and React Aria read the layout twice while the menu rendered.
+- The list's slide never ran: its transition named `transform`, but Tailwind 4's `translate-y-*` sets `translate`, so only the opacity changed.
+
+The menu is now a popover in the page's HTML:
+
+- `MobileMenuButton` is a native `<button>` with `popovertarget`, and `MobileMenu`, after the header, is a `<div popover="auto">` with `role="dialog"` and `aria-modal="true"`. The browser opens it in the task of the press itself, before any script has run and without React, and draws it in the top layer. Its close button names the menu with `popovertargetaction="hide"` and carries `autofocus`, so the browser moves the focus there as the menu opens; Escape and a press outside the menu close it as well.
+- Opening it styles only the menu and the page's root. Nothing becomes `inert`: `aria-modal` takes the page out of the accessibility tree, the menu covers the window below the language suggestion bar, and a rule in `globals.css` stops the page from scrolling while a popover with `aria-modal="true"` is open.
+- Once the page has hydrated, the popover's `toggle` event tells React what needs a script: React Aria's `FocusScope` keeps Tab inside, focus returns to the menu button when the menu closes, and `UNSAFE_PortalProvider` opens the language select's list inside the menu, because a list in `<body>` would sit below the top layer.
+- The list slides in with `opacity` and `translate`, which the compositor runs, and not at all for visitors who prefer reduced motion.
+- The Popover API needs Chrome 114, Safari 17 or Firefox 125. In an older browser the menu button opens nothing.
+
+The same conditions on `bun run build:test` builds behind the HTTP/2 proxy with Brotli, presses of 80 ms on `/`, interleaved between the builds, medians of 8–12 presses per cell. Other work kept the machine busy (load average 15 to 44), so every time is longer than on an idle machine. WebKit ran without CPU throttling:
+
+| Measure                                                 | Before             | After                                       |
+| ------------------------------------------------------- | ------------------ | ------------------------------------------- |
+| A press 1 s after the button showed, before hydration   | lost, 8 of 8       | menu 135 ms after the finger lifts          |
+| From a press after hydration to the menu's first frame  | 1,020 ms           | 372 ms                                      |
+| Main-thread work between that press and the first frame | 884 ms             | 164 ms                                      |
+| Interaction to Next Paint of the press                  | 1,044 ms           | 324 ms                                      |
+| The list's fade                                         | on the main thread | `opacity` and `translate` on the compositor |
+| WebKit, from a press to the menu's first frame          | 74 ms              | 22 ms                                       |
+
+Every page now carries the menu's markup, 10.3 KB more HTML on `/` (0.7 KB with Brotli) and 76 more elements, and hydrates it with the header. Lighthouse 13 on the same builds, the desktop preset at 7 times CPU slowdown, five interleaved runs per page, preset and build, medians:
+
+| Page                                 | Mobile score | Mobile Total Blocking Time | Desktop score | Desktop Total Blocking Time |
+| ------------------------------------ | ------------ | -------------------------- | ------------- | --------------------------- |
+| `/`                                  | 100 → 100    | 12 → 9 ms                  | 93 → 89       | 211 → 264 ms                |
+| `/features`                          | 100 → 100    | 4 → 14 ms                  | 100 → 100     | 63 → 57 ms                  |
+| `/docs/getting-started/installation` | 100 → 100    | 16 → 20 ms                 | 96 → 96       | 160 → 168 ms                |
+
+A `Suspense` boundary around the menu's content, so that React hydrates it on its own, raised desktop Total Blocking Time on `/features` and on the docs page and was left out.
+
+`e2e/specs/navigation.spec.ts` opens the menu with JavaScript turned off and checks that its close button has the focus and the page does not scroll, and, once the page has hydrated, that Tab stays in the menu, that nothing is `inert`, that Chromium's accessibility tree holds the menu and neither the header nor `main`, that focus returns to the menu button, and that opening it starts transitions of `opacity` and `translate` alone, and none for reduced motion.
+
 ## Loaders stay in their route's chunk
 
 `vite.config.ts` splits each route's loader into a chunk of its own, with its component, error component and not-found component, while TanStack Router's default keeps the loader in the route tree. Keeping it there makes a navigation that nothing preloaded, a tap or a click with no rest on the link, one round trip faster, but it puts every loader and what it imports in the entry script. Measured on `bun run build:test` builds, in Chromium with data saver on and 150 ms of added latency per request, in interleaved rounds of 4 clicks per build, 8 to 12 clicks per cell, with the size of every script each page loads, gzipped:

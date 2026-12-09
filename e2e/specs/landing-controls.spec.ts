@@ -161,20 +161,29 @@ test("mobile menu closes with Escape and after choosing the pricing section", as
   await expect(page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)).toBeInViewport()
 })
 
-test("back to top appears past half a screen and returns smoothly to the page heading", async ({ landingPage, page }) => {
+test("back to top appears past half a screen while the visitor scrolls up, keeps out of the way while they read on, and returns smoothly to the page heading", async ({
+  landingPage,
+  page,
+}) => {
   await landingPage.goto()
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
   await expect(backToTop).toBeHidden()
 
   await scrollScreens(page, 0.25)
   await expect(backToTop).toBeHidden()
-  await scrollScreens(page, 0.6)
+  await scrollScreens(page, 0.8)
+  await expect(backToTop).toHaveCSS("opacity", "0")
+  await expect(backToTop).toHaveCSS("pointer-events", "none")
+  await scrollScreens(page, 0.7)
   await expect(backToTop).toBeVisible()
+  await expect(backToTop).toHaveCSS("opacity", "1")
   await scrollScreens(page, 0.25)
   await expect(backToTop).toBeHidden()
 
   await scrollScreens(page, 3)
-  await expect(backToTop).toBeVisible()
+  await expect(backToTop).toHaveCSS("opacity", "0")
+  await scrollScreens(page, 2.9)
+  await expect(backToTop).toHaveCSS("opacity", "1")
   await backToTop.click()
   expect(await scrollY(page)).toBeGreaterThan(0)
   await expect.poll(async () => scrollY(page)).toBe(0)
@@ -183,10 +192,27 @@ test("back to top appears past half a screen and returns smoothly to the page he
   await expect(backToTop).toBeHidden()
 })
 
+test("back to top stays reachable from the keyboard while it keeps out of the way, and shows itself when focused", async ({ landingPage, page }) => {
+  await landingPage.goto()
+  await scrollScreens(page, 3)
+  const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
+  await expect(backToTop).toHaveCSS("opacity", "0")
+
+  await backToTop.focus()
+  await page.keyboard.press("Shift+Tab")
+  await page.keyboard.press("Tab")
+  await expect(backToTop).toBeFocused()
+  await expect(backToTop).toHaveCSS("opacity", "1")
+  await page.keyboard.press("Enter")
+  await expect.poll(async () => scrollY(page)).toBe(0)
+  await expect(landingPage.heroHeading()).toBeFocused()
+})
+
 test("back to top jumps straight to the top for reduced motion", async ({ landingPage, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await landingPage.goto()
   await scrollScreens(page, 3)
+  await scrollScreens(page, 2.9)
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
 
   await backToTop.click()

@@ -1,7 +1,6 @@
 import { type ReactElement, StrictMode } from "react"
 
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -18,7 +17,7 @@ import { getNavigationLabel, getTestMessages } from "~/src/integrations/use-intl
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.rewrite"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
-import { MARKETING_SECTION_IDS, SITE_CONTENT_ID } from "~/src/data/navigation.constants"
+import { MARKETING_SECTION_IDS, SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/data/navigation.constants"
 
 import { Navigation } from "~/src/presentation/components/custom/navigation"
 
@@ -76,7 +75,7 @@ const hrefOf = getHeaderHref("en-US")
 
 const entryLinks = (container: HTMLElement): string[][] =>
   HEADER_NAVIGATION.map((entry) => {
-    const link = within(container).getByRole("link", { name: pageLabel(entry) })
+    const link = within(container).getByRole("link", { hidden: true, name: pageLabel(entry) })
     return [pageLabel(entry), link.getAttribute("href") ?? ""]
   })
 
@@ -87,19 +86,22 @@ const currentLinks = (): string[] =>
 
 const menuButton = (): HTMLElement => screen.getByRole("button", { hidden: true, name: navigationMessages.openMenu })
 
-const menu = (): HTMLElement => screen.getByRole("dialog", { name: navigationMessages.menu })
+const menu = (): HTMLElement => screen.getByRole("dialog", { hidden: true })
 
-const queryMenu = (): HTMLElement | null => screen.queryByRole("dialog", { name: navigationMessages.menu })
+const toggleMenu = (newState: "closed" | "open") => {
+  act(() => {
+    menu().dispatchEvent(Object.assign(new Event("toggle"), { newState }))
+  })
+}
 
-const callToAction = (scope: HTMLElement): HTMLElement => within(scope).getByRole("link", { name: navigationMessages.getStarted })
+const callToAction = (scope: HTMLElement): HTMLElement =>
+  within(scope).getByRole("link", { hidden: true, name: navigationMessages.getStarted })
 
 const PRICING_PATH = `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`
 
 const PRICING_LABELS = HEADER_NAVIGATION.filter(({ hash }) => hash === MARKETING_SECTION_IDS.PRICING).map((entry) => pageLabel(entry))
 
 const MENU_LINKS = [APP_NAME, ...HEADER_NAVIGATION.map((entry) => pageLabel(entry)), navigationMessages.getStarted]
-
-type User = ReturnType<typeof userEvent.setup>
 
 const progressBar = (container: HTMLElement) => container.querySelector<HTMLDivElement>(".scroll-progress")
 
@@ -167,72 +169,79 @@ describe("public navigation links", () => {
 })
 
 describe("mobile menu", () => {
-  it("opens as a modal dialog with focus on its close button and hides the page behind it", async () => {
-    const user = userEvent.setup({ delay: null })
-    renderNavigation()
+  const hidePopover = vi.fn<() => void>()
 
-    await user.click(menuButton())
-
-    expect(menu()).toBeVisible()
-    await waitFor(() => {
-      expect(within(menu()).getByRole("button", { name: navigationMessages.closeMenu })).toHaveFocus()
-    })
-    expect(menuButton()).toHaveAttribute("aria-expanded", "true")
-    expect(screen.queryByRole("banner")).not.toBeInTheDocument()
-    expect(screen.getByRole("banner", { hidden: true }).closest('[aria-hidden="true"]')).not.toBeNull()
+  beforeEach(() => {
+    HTMLElement.prototype.hidePopover = hidePopover
   })
 
-  it.each([
-    { action: "Escape", close: (user: User) => user.keyboard("{Escape}") },
-    {
-      action: "the close button",
-      close: (user: User) => user.click(within(menu()).getByRole("button", { name: navigationMessages.closeMenu })),
-    },
-  ])("closes on $action and returns focus to the menu button", async ({ close }) => {
-    const user = userEvent.setup({ delay: null })
-    renderNavigation()
-
-    await user.click(menuButton())
-    await close(user)
-
-    expect(queryMenu()).not.toBeInTheDocument()
-    await waitFor(() => {
-      expect(menuButton()).toHaveFocus()
-    })
-    expect(menuButton()).toHaveAttribute("aria-expanded", "false")
-    expect(screen.getByRole("banner")).toBeVisible()
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "hidePopover")
   })
 
-  it("lists the logo, the header entries in their order and the call to action, and closes after any of them", async () => {
-    const user = userEvent.setup({ delay: null })
+  it("is a popover in the page's HTML that its button opens and its close button hides without any script, outside the header's navigation", () => {
+    renderNavigation()
+
+    expect(menuButton()).toHaveAttribute("type", "button")
+    expect(menuButton()).toHaveAttribute("popovertarget", SITE_MENU_ID)
+    expect(menu()).toHaveAttribute("id", SITE_MENU_ID)
+    expect(menu()).toHaveAttribute("aria-label", navigationMessages.menu)
+    expect(menu()).toHaveAttribute("popover", "auto")
+    expect(menu()).toHaveAttribute("aria-modal", "true")
+    expect(menu().closest("header")).toBeNull()
+    expect(within(menu()).getByRole("button", { hidden: true, name: navigationMessages.closeMenu })).toHaveAttribute(
+      "popovertarget",
+      SITE_MENU_ID,
+    )
+    expect(within(menu()).getByRole("button", { hidden: true, name: navigationMessages.closeMenu })).toHaveAttribute(
+      "popovertargetaction",
+      "hide",
+    )
+  })
+
+  it("returns focus to its button when it closes with focus inside it or nowhere, and leaves focus that moved on elsewhere", () => {
+    renderNavigation()
+    const skipLink = screen.getByRole("link", { name: navigationMessages.skipToContent })
+
+    toggleMenu("open")
+    within(menu()).getByRole("link", { hidden: true, name: APP_NAME }).focus()
+    toggleMenu("closed")
+    expect(menuButton()).toHaveFocus()
+
+    skipLink.focus()
+    toggleMenu("closed")
+    expect(skipLink).toHaveFocus()
+
+    skipLink.blur()
+    toggleMenu("closed")
+    expect(menuButton()).toHaveFocus()
+  })
+
+  it("lists the logo, the header entries in their order and the call to action, and closes after any of them", () => {
     renderNavigation(<Navigation />, { router: createTestRouter(ROUTES.LICENCE) })
-    const open = () => user.click(menuButton())
+    toggleMenu("open")
 
-    await open()
     expect(entryLinks(menu())).toStrictEqual(HEADER_NAVIGATION.map((entry) => [pageLabel(entry), hrefOf(entry)]))
     expect(callToAction(menu())).toHaveAttribute("href", PRICING_PATH)
     expect(
       within(menu())
-        .getAllByRole("link")
+        .getAllByRole("link", { hidden: true })
         .map((link) => link.textContent),
     ).toStrictEqual(MENU_LINKS)
 
-    for (const name of MENU_LINKS) {
-      await user.click(within(menu()).getByRole("link", { name }))
-      expect(queryMenu()).not.toBeInTheDocument()
-      await open()
+    for (const [position, name] of MENU_LINKS.entries()) {
+      fireEvent.click(within(menu()).getByRole("link", { hidden: true, name }))
+      expect(hidePopover).toHaveBeenCalledTimes(position + 1)
+      expect(hidePopover.mock.contexts.at(-1)).toBe(menu())
     }
   })
 
-  it("marks Pricing on the pricing section and never the call to action", async () => {
-    const user = userEvent.setup({ delay: null })
+  it("marks Pricing on the pricing section and never the call to action", () => {
     renderNavigation(<Navigation />, { router: createTestRouter(PRICING_PATH) })
-
-    await user.click(menuButton())
 
     expect(
       within(menu())
-        .getAllByRole("link", { current: "page" })
+        .getAllByRole("link", { current: "page", hidden: true })
         .map((link) => link.textContent),
     ).toStrictEqual([APP_NAME, ...PRICING_LABELS])
     expect(callToAction(menu())).not.toHaveAttribute("aria-current")
@@ -483,7 +492,6 @@ describe("signed-in visitors", () => {
         expect(accountLink(nav, workspace)).toHaveTextContent(accountLabel)
       })
       expect(accountLink(nav, ROUTES.AUTH.SIGN_IN)).toBeUndefined()
-      await userEvent.setup({ delay: null }).click(menuButton())
       expect(accountLink(menu(), workspace)).toHaveTextContent(accountLabel)
       expect(document.documentElement).toHaveAttribute(SESSION_ATTRIBUTE)
     },
@@ -496,7 +504,6 @@ describe("signed-in visitors", () => {
     renderNavigation()
     const nav = screen.getByRole("navigation", { name: navigationMessages.ariaLabel })
     const headerLink = accountLink(nav, ROUTES.AUTH.SIGN_IN)
-    await userEvent.setup({ delay: null }).click(menuButton())
     const menuLink = accountLink(menu(), ROUTES.AUTH.SIGN_IN)
     session.resolve(createAuthSessionFixture())
 

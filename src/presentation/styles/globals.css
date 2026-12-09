@@ -351,6 +351,9 @@
   html:has([data-page-scroller]) {
     scrollbar-gutter: auto;
   }
+  html:has(:popover-open[aria-modal="true"]) {
+    overflow: hidden;
+  }
   [data-page-scroller] {
     scrollbar-gutter: stable;
   }

@@ -237,7 +237,7 @@ Le libellé est choisi avant l’exécution de tout script. `SiteEntryLabel` (`s
 
 Chaque entrée d’administration ouvre un écran qui fonctionne sur des données réelles, et la page d’accueil les compte toutes. Un écran dont les données n’ont pas encore de source n’a pas d’entrée (voir [Tableau de bord d’administration](/docs/features/admin-dashboard#real-data-only)).
 
-La barre latérale de l’espace client contient l’entrée **Licence** de la fonctionnalité des licences et l’entrée **Facturation** de la fonctionnalité de facturation, et ses ressources l’entrée **Documentation** du contenu, au-dessus de l’adresse du support. La base n’a besoin que de `/` et `/api`, ainsi que de l’entrée **Tarifs** de l’en-tête, la seule entrée avec un `hash`, qui renvoie vers la section des tarifs de `/`.
+La barre latérale de l’espace client contient l’entrée **Licence** de la fonctionnalité des licences et l’entrée **Facturation** de la fonctionnalité de facturation, et ses ressources l’entrée **Documentation** du contenu, au-dessus de l’adresse du support. La base n’a besoin que de `/` et `/api`, ainsi que de l’entrée **Tarifs** de l’en-tête, qui renvoie avec un `hash` vers la section des tarifs de `/`.
 
 Une statistique du tableau de bord dans `DASHBOARD_STATS` a un `prefetch`, que le loader de `/admin` lance sans l’attendre, et un hook `useValue`, que `DashboardStats` appelle pour lire le nombre dans la frontière `Suspense` propre à la statistique.
 

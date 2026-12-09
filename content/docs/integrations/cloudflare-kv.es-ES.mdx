@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "El espacio de nombres CACHE y el recuento de estrellas de GitHub que contiene."
-metaDescription: "El espacio de nombres KV que cada entorno enlaza como CACHE, el recuento de estrellas de GitHub que guarda, cómo se mantiene coherente y cómo se prueba."
+description: "El espacio de nombres CACHE y sus entradas: el recuento de estrellas de GitHub, la instantánea de precios de Polar y el token de la GitHub App."
+metaDescription: "El espacio de nombres KV enlazado como CACHE, el recuento de estrellas, la instantánea de precios y el token de la GitHub App que guarda, y sus pruebas."
 metaTitle: "Cloudflare KV: el espacio de nombres de caché"
 ---
 
-Todos los entornos vinculan un espacio de nombres de KV como `CACHE`. Contiene una entrada.
+Todos los entornos vinculan un espacio de nombres de KV como `CACHE`. Contiene tres entradas, que el Worker puede volver a escribir desde su origen: el recuento de estrellas de GitHub, la instantánea de precios de Polar y el token de instalación de la GitHub App.
 
 ## Recuento de estrellas de GitHub
 
@@ -17,6 +17,19 @@ El recuento de estrellas que se muestra en el sitio, implementado en `src/lib/gi
 - `starCountQuery` conserva el resultado en la caché de consultas el mismo tiempo: `STAR_COUNT_REFRESH_AFTER_MS` es también su `gcTime` y, en todas las builds salvo la de pruebas, su `staleTime`. El Worker de pruebas responde a la API de GitHub con un recuento fijo, así que allí `starCountStaleTime` nunca deja que se quede obsoleto, y una página que `build:test` prerenderizó no pide el número de estrellas, por mucho tiempo que haya pasado desde la build.
 
 Las entradas no tienen caducidad en KV; `fetchedAt` determina cuándo se actualizan. La solicitud a GitHub se autentica con las credenciales de la aplicación OAuth de GitHub `AUTH_GITHUB_CLIENT_ID` y `AUTH_GITHUB_CLIENT_SECRET`.
+
+## Instantánea de precios de Polar
+
+`src/lib/polar-prices.ts` guarda los precios de los niveles y los descuentos regionales leídos de Polar como un único valor JSON bajo `polar:prices`, que el Worker escribe en cada página que sirve:
+
+- `readPriceSnapshot` lee la entrada, con un `cacheTtl` de `PRICE_SNAPSHOT_CACHE_SECONDS`, y lee el propio Polar mediante `refreshPriceSnapshot` cuando el espacio de nombres no tiene ninguna.
+- `refreshPriceSnapshot` vuelve a escribir la entrada cada vez que Polar envía un evento de producto o de descuento, mediante su elemento de `POLAR_EVENT_HANDLERS`.
+
+[Modelos de precios](/docs/features/pricing-models#where-prices-come-from) describe qué contiene la instantánea y cómo la usan las páginas.
+
+## Token de la GitHub App
+
+La [GitHub App](/docs/integrations/github-app) del editor del blog guarda su token de instalación bajo `github-app:<owner>/<repo>:installation-token` (`GITHUB_TOKEN_CACHE_KEY`), con una caducidad de KV en la del propio token, y pide uno nuevo a GitHub poco antes.
 
 ## Consistencia y pruebas
 

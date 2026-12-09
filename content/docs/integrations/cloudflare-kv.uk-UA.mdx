@@ -1,11 +1,11 @@
 ---
 title: "Cloudflare KV"
-description: "Простір імен CACHE і кількість зірок на GitHub, яку він зберігає."
+description: "Простір імен CACHE і його записи: кількість зірок на GitHub, знімок цін Polar і токен GitHub App."
 metaTitle: "Cloudflare KV: простір імен для кешу"
-metaDescription: "Простір імен KV, який кожне середовище прив’язує як CACHE, кількість зірок на GitHub, яку він зберігає, його узгодженість і тести."
+metaDescription: "Простір імен KV, який кожне середовище прив’язує як CACHE, кількість зірок, знімок цін і токен GitHub App, які він зберігає, і тести."
 ---
 
-Кожне середовище прив'язує простір імен KV як `CACHE`. У ньому один запис.
+Кожне середовище прив'язує простір імен KV як `CACHE`. У ньому три записи, кожен з яких Worker може записати знову з першоджерела: кількість зірок на GitHub, знімок цін Polar і токен встановлення GitHub App.
 
 ## Кількість зірок на GitHub
 
@@ -17,6 +17,19 @@ metaDescription: "Простір імен KV, який кожне середов
 - `starCountQuery` зберігає результат у кеші запитів стільки ж часу: `STAR_COUNT_REFRESH_AFTER_MS` — це також його `gcTime`, а в будь-якій збірці, крім тестової, і його `staleTime`. Тестовий Worker відповідає на запит до API GitHub сталою кількістю, тому там `starCountStaleTime` ніколи не дає їй застаріти, і сторінка, попередньо відрендерена `build:test`, не запитує кількість зірок, хоч би скільки часу минуло від збірки.
 
 Записи не мають терміну дії в KV; момент оновлення визначає `fetchedAt`. Запит до GitHub автентифікується обліковими даними OAuth-застосунку GitHub `AUTH_GITHUB_CLIENT_ID` і `AUTH_GITHUB_CLIENT_SECRET`.
+
+## Знімок цін Polar
+
+`src/lib/polar-prices.ts` зберігає ціни пакетів і регіональні знижки, зчитані з Polar, як одне значення JSON під ключем `polar:prices`, з якого Worker записує ціни на кожну сторінку, яку віддає:
+
+- `readPriceSnapshot` зчитує запис із `cacheTtl` тривалістю `PRICE_SNAPSHOT_CACHE_SECONDS`, а коли в просторі імен його немає, зчитує ціни з самого Polar через `refreshPriceSnapshot`.
+- `refreshPriceSnapshot` записує запис знову щоразу, коли Polar надсилає подію продукту чи знижки, через свій елемент `POLAR_EVENT_HANDLERS`.
+
+Що містить знімок і як його використовують сторінки, описано на сторінці [Цінові моделі](/docs/features/pricing-models#where-prices-come-from).
+
+## Токен GitHub App
+
+[GitHub App](/docs/integrations/github-app) редактора блогу зберігає свій токен встановлення під ключем `github-app:<owner>/<repo>:installation-token` (`GITHUB_TOKEN_CACHE_KEY`) із терміном дії в KV, що збігається з терміном дії самого токена, і просить у GitHub новий незадовго до його завершення.
 
 ## Узгодженість і тести
 

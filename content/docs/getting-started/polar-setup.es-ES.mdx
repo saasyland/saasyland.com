@@ -97,11 +97,11 @@ Las tarjetas de precios indican que los precios están en dólares estadounidens
 
 Los botones de compra abren el pago de Polar superpuesto al sitio en un iframe ([Licencias](/docs/features/licences#the-checkout-over-the-page)), y Polar solo permite enmarcar su pago a los hosts que figuran en la lista de su organización. En **Settings > Embedding**, añade los hosts que `appHostsForMode` sirve en cada entorno, sin esquema y con el puerto cuando lo hay:
 
-| Entorno       | Organización | Hosts                              |
-| ------------- | ------------ | ---------------------------------- |
-| `development` | Sandbox      | `localhost:3000`, `127.0.0.1:3000` |
-| `preview`     | Sandbox      | `preview.saasyland.com`            |
-| `production`  | Producción   | `saasyland.com`                    |
+| Entorno       | Organización | Hosts                                |
+| ------------- | ------------ | ------------------------------------ |
+| `development` | Sandbox      | <RepositoryFact name="localHosts" /> |
+| `preview`     | Sandbox      | `preview.saasyland.com`              |
+| `production`  | Producción   | `saasyland.com`                      |
 
 Una entrada `*.saasyland.com` cubre `preview.saasyland.com`, pero no `saasyland.com`. Polar añade por sí mismo a la lista los dominios verificados de la organización. La API devuelve la lista como `embed_hosts` en la organización, y `polar:verify` falla mientras falte un host del entorno. Hasta que esté en la lista, el marco de Polar se queda en blanco en ese host y, tras <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />, el botón lleva en su lugar al comprador a la página de pago de Polar, así que los compradores pueden pagar igualmente, un poco más tarde.
 

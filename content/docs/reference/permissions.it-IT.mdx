@@ -8,10 +8,11 @@ metaDescription: "I ruoli, gli statement dei permessi e le server function che l
 
 ## Ruoli
 
-| Ruolo   | Codice     | Permessi                                                                                                            |
-| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| Admin   | `admin`    | Tutti gli statement dell’applicazione elencati sotto, più gli statement admin di Better Auth per `user` e `session` |
-| Cliente | `customer` | Nessuno. I clienti possono chiamare le server function che richiedono solo una sessione.                            |
+| Ruolo   | Codice     | Permessi                                                                                                                                      |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin   | `admin`    | Tutti gli statement dell’applicazione elencati sotto, più gli statement admin di Better Auth per `user` e `session`                           |
+| Editore | `editor`   | <RepositoryFact name="editorStatements" />: le schermate dei contenuti, senza utenti, ordini, prodotti, impostazioni né registro di controllo |
+| Cliente | `customer` | Nessuno. I clienti possono chiamare le server function che richiedono solo una sessione.                                                      |
 
 I nuovi utenti ricevono il ruolo `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
 

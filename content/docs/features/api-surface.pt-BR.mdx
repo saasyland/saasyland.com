@@ -31,7 +31,7 @@ As operações do aplicativo são funções `createServerFn` em `src/modules/<ta
 
 - O Worker não aplica redirecionamentos de idioma a `/api` nem a `/_serverFn`. As URLs dessas requisições não trazem idioma, então `getCurrentLocale()` retorna `en-US` para elas no servidor; o código que precisa de um idioma o recebe como entrada ou o lê de um `callbackURL`.
 - O build não pré-renderiza `/api`.
-- `/media/*` não é uma rota do TanStack Start: o Worker a envia para `serveMedia` antes do tratamento de idioma. Veja [Cloudflare R2](/docs/integrations/cloudflare-r2). `/bundles/*` também não é, e o Worker o envia para `serveBundle`; veja [API de licenças da CLI](/docs/features/cli-licence-api#template-bundles).
+- `/media/*`, `/bundles/*`, `/sitemap.xml` e `/sitemap-courses.xml` não são rotas do TanStack Start: `REQUEST_HANDLERS`, em `src/server.ts`, os responde antes do tratamento de idioma. Em `/media/`, `serveBusinessLogo` responde o logo da empresa, `serveCover` as capas dos cursos, `serveAttachment` os materiais das aulas e `serveMedia` o resto (veja [Cloudflare R2](/docs/integrations/cloudflare-r2)); `serveSitemapIndex` e `serveCourseSitemap` respondem os dois sitemaps, e `serveBundle` responde `/bundles/*` (veja [API de licenças da CLI](/docs/features/cli-licence-api#template-bundles)).
 - Os testes dos handlers ficam em `src/routes/api/__test__/`, um arquivo por handler: `auth.test.ts` e `index.test.ts`. `cli.v1.test.ts` cobre os arquivos de rota da API de licenças da CLI, cujo comportamento é testado em `src/modules/license/__test__/license.api.integration.test.ts` e, para os bundles, em `license.bundles.integration.test.ts`.
 
 ## Guias relacionados

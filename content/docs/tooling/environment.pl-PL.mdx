@@ -17,7 +17,7 @@ metaDescription: "Środowiska Wranglera, bindingi każdego z nich, potrzebne sek
 
 ## Sekrety
 
-Każde środowisko wymienia swoje sekrety w `secrets.required`: klucze Better Auth, OAuth, Resend i Polara oraz `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` i `CLOUDFLARE_ACCESS_TOKEN` dla narzędzi Drizzle (środowisko `test` pomija te trzy). Każdy klucz opisuje strona [Zmienne środowiskowe](/docs/getting-started/environment-variables).
+Każde środowisko wymienia swoje sekrety w `secrets.required`: klucze Better Auth, OAuth, Resend i Polara oraz `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` i `CLOUDFLARE_ACCESS_TOKEN` dla narzędzi Drizzle. Środowisko `test` pomija identyfikator bazy danych i token dostępu, a za to wymaga `CLOUDFLARE_ANALYTICS_TOKEN` i trzech kluczy `GITHUB_APP_`. Każdy klucz opisuje strona [Zmienne środowiskowe](/docs/getting-started/environment-variables).
 
 `AFFONSO_PROGRAM_ID`, publiczny identyfikator programu Affonso, którego potrzebuje śledzenie poleceń w programie partnerskim, jest zmienną Workera w `vars`, a nie sekretem, więc nie ma jej w `.env.example` ani w `secrets.required`. Ustaw ją tylko w środowisku, które przyjmuje prawdziwe płatności; `production` ustawia identyfikator programu SaaSy Land, a `test` fikcyjny identyfikator dla testów w przeglądarce. Śledzenie działa tylko wtedy, gdy Worker zna ten identyfikator, a program jest otwarty: dziś `AFFILIATE_PROGRAM` ma wartość <RepositoryFact name="affiliateProgram" /> ([Otwarcie programu](/docs/features/affiliates#opening-the-programme)).
 
@@ -25,13 +25,14 @@ Kod serwerowy odczytuje sekrety przez `import { env } from "cloudflare:workers"`
 
 ## Bindingi
 
-| Binding   | Typ              | Zastosowanie                                                       |
-| --------- | ---------------- | ------------------------------------------------------------------ |
-| `DB`      | D1               | Baza danych aplikacji, sesje i limity żądań                        |
-| `CACHE`   | KV               | Liczba gwiazdek na GitHubie                                        |
-| `MEDIA`   | R2               | Wideo, materiały lekcji i okładki kursów serwowane przez `/media/` |
-| `BUNDLES` | R2               | Paczki szablonów CLI serwowane przez `/bundles/`                   |
-| `ASSETS`  | Zasoby statyczne | Prerenderowane strony, czcionki i pliki publiczne                  |
+| Binding     | Typ              | Zastosowanie                                                         |
+| ----------- | ---------------- | -------------------------------------------------------------------- |
+| `DB`        | D1               | Baza danych aplikacji, sesje i limity żądań                          |
+| `CACHE`     | KV               | Liczba gwiazdek na GitHubie, migawka cen z Polara i token GitHub App |
+| `MEDIA`     | R2               | Wideo, materiały lekcji i okładki kursów serwowane przez `/media/`   |
+| `BUNDLES`   | R2               | Paczki szablonów CLI serwowane przez `/bundles/`                     |
+| `ANALYTICS` | Analytics Engine | Odsłony i rozpoczęte płatności na potrzeby ekranu analityki          |
+| `ASSETS`    | Zasoby statyczne | Prerenderowane strony, czcionki i pliki publiczne                    |
 
 Tryb deweloperski używa wyłącznie lokalnych bindingów, więc `bun run dev` nigdy nie dotyka danych preview ani produkcji; [Baza danych](/docs/tooling/database#three-databases) wyjaśnia, dlaczego każdy binding jest lokalny. Kursy są takie same w każdym środowisku: `bun run db:seed:local` importuje program kursów lokalnie, a `bun run courses:sync:preview` kopiuje opublikowane kursy produkcji na preview ([Dane kursów w każdym środowisku](/docs/tooling/database#course-data-in-each-environment)). Po zmianie bindingów uruchom `bun run cf-typegen`, aby ponownie wygenerować `src/types/worker-configuration.d.ts`.
 

@@ -6,12 +6,12 @@ metaTitle: "Analityka bez plików cookie: odsłony i lejek"
 
 ## W panelu administracyjnym
 
-`/admin/analytics`, w menu panelu administracyjnego pod pozycją **Analityka**, pokazuje ostatnie 7 lub 30 dni. Okres wybiera się na górze strony, a adres zapamiętuje go jako `?range=7d`:
+`/admin/analytics`, w menu panelu administracyjnego pod pozycją **Analityka**, pokazuje ostatni tydzień albo miesiąc, czyli okresy <RepositoryFact name="analyticsRanges" /> z `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`). Okres wybiera się na górze strony, a adres zapamiętuje go jako `?range=7d`:
 
 - **Ruch**: odsłony i wizyty z danego okresu oraz odsłony dzień po dniu.
-- **Najczęściej odwiedzane strony**, **Źródła** i **Kraje**: dziesięć najczęściej wyświetlanych stron, skąd przyszły wizyty (według tagu kampanii, a gdy go brak, według witryny, która tu prowadzi) oraz kraj każdej wizyty.
+- **Najczęściej odwiedzane strony**, **Źródła** i **Kraje**: <RepositoryFact name="analyticsTopRows" /> najczęściej wyświetlanych stron (`ANALYTICS_TOP_ROWS`), skąd przyszły wizyty (według tagu kampanii, a gdy go brak, według witryny, która tu prowadzi) oraz kraj każdej wizyty.
 - **Lejek od rejestracji do płatności**: ile razy w danym okresie osiągnięto każdy krok, od wizyt po wygenerowane projekty, z odsetkiem poprzedniego kroku przy każdym z nich.
-- **Utrzymanie kupujących**: licencje kupione w każdym z ostatnich 12 miesięcy oraz to, ile z nich aktywowano, ile użyto do wygenerowania projektu i ile jest nadal aktywnych.
+- **Utrzymanie kupujących**: licencje kupione w każdym z ostatnich <RepositoryFact name="buyerRetentionMonths" /> miesięcy oraz to, ile z nich aktywowano, ile użyto do wygenerowania projektu i ile jest nadal aktywnych.
 - **Odpływ**: odsetek subskrypcji aktywnych na początku okresu, które się zakończyły, aktywne subskrypcje z zaplanowanym anulowaniem oraz odsetek zamówień z danego okresu, za które zwrócono pieniądze.
 
 Każda sekcja ładuje się osobno i do czasu nadejścia danych pokazuje swój szkielet. Funkcje serwerowe wywołują `authorized({ order: ["read"] })`, więc odczytać je może tylko administrator.
@@ -25,16 +25,16 @@ W przeglądarce nic się nie zapisuje, a strony nie dostają żadnego dodatkoweg
 
 Każde zdarzenie zapisuje tylko te pola:
 
-| Pole              | Wartość                                                                                                                                         |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host              | Host witryny, dzięki czemu wdrożenie podglądowe i produkcja dzielą zbiór danych, a każde z nich czyta tylko własne zdarzenia                    |
-| Ścieżka           | Ścieżka strony bez prefiksu języka i bez parametrów adresu URL                                                                                  |
-| Język             | Wersja językowa strony                                                                                                                          |
-| Wejście           | Czy stronę otwarto z innej witryny albo po wpisaniu adresu                                                                                      |
-| Strona odsyłająca | Przy wejściu nazwa hosta witryny, która tu prowadzi                                                                                             |
-| Kampania          | Przy wejściu `utm_source`, `utm_medium` i `utm_campaign`, ograniczone do liter, cyfr, kropek, łączników i podkreśleń oraz skrócone do 64 znaków |
-| Kraj              | Dwuliterowy kod kraju z nagłówka `cf-ipcountry` od Cloudflare                                                                                   |
-| Pakiet            | Pakiet wybrany przez link w cenniku albo przy płatności                                                                                         |
+| Pole              | Wartość                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host              | Host witryny, dzięki czemu wdrożenie podglądowe i produkcja dzielą zbiór danych, a każde z nich czyta tylko własne zdarzenia                                                                  |
+| Ścieżka           | Ścieżka strony bez prefiksu języka i bez parametrów adresu URL                                                                                                                                |
+| Język             | Wersja językowa strony                                                                                                                                                                        |
+| Wejście           | Czy stronę otwarto z innej witryny albo po wpisaniu adresu                                                                                                                                    |
+| Strona odsyłająca | Przy wejściu nazwa hosta witryny, która tu prowadzi                                                                                                                                           |
+| Kampania          | Przy wejściu `utm_source`, `utm_medium` i `utm_campaign`, ograniczone do liter, cyfr, kropek, łączników i podkreśleń oraz skrócone do <RepositoryFact name="analyticsTextMaxLength" /> znaków |
+| Kraj              | Dwuliterowy kod kraju z nagłówka `cf-ipcountry` od Cloudflare                                                                                                                                 |
+| Pakiet            | Pakiet wybrany przez link w cenniku albo przy płatności                                                                                                                                       |
 
 Nie zapisuje się adresu IP, user agenta, pliku cookie ani żadnego identyfikatora, więc żadnych dwóch zdarzeń nie da się powiązać ze sobą ani z konkretną osobą. User agent jest odczytywany tylko po to, żeby pominąć crawlery. Analytics Engine przechowuje zdarzenia przez trzy miesiące, a potem je usuwa.
 

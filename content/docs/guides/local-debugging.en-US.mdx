@@ -25,7 +25,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-`db:seed:local` and `dev` both apply pending migrations to the local database first. The development server runs at `http://localhost:3000` with hot reload. Its `DB`, `CACHE`, `MEDIA` and `BUNDLES` bindings are local, so nothing you do reaches the preview or production data. Sign in as the seeded admin from [The local seed](/docs/tooling/database#the-local-seed). Use `POLAR_SERVER=sandbox`.
+`db:seed:local` and `dev` both apply pending migrations to the local database first. The development server runs at <RepositoryFact name="devServerOrigin" /> with hot reload. Its `DB`, `CACHE`, `MEDIA`, `BUNDLES` and `ANALYTICS` bindings are local, so nothing you do reaches the preview or production data. Sign in as the seeded admin from [The local seed](/docs/tooling/database#the-local-seed). Use `POLAR_SERVER=sandbox`.
 
 ## Read server errors
 

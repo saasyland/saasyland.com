@@ -17,7 +17,7 @@ metaDescription: "Die Wrangler-Umgebungen, die Bindings jeder Umgebung, die Secr
 
 ## Secrets
 
-Jede Umgebung führt ihre Secrets in `secrets.required` auf: die Schlüssel für Better Auth, OAuth, Resend und Polar sowie `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` und `CLOUDFLARE_ACCESS_TOKEN` für die Drizzle-Werkzeuge (die Umgebung `test` lässt diese drei weg). Die einzelnen Schlüssel sind unter [Umgebungsvariablen](/docs/getting-started/environment-variables) beschrieben.
+Jede Umgebung führt ihre Secrets in `secrets.required` auf: die Schlüssel für Better Auth, OAuth, Resend und Polar sowie `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` und `CLOUDFLARE_ACCESS_TOKEN` für die Drizzle-Werkzeuge. Die Umgebung `test` lässt die Datenbank-ID und das Zugriffstoken weg und verlangt dafür `CLOUDFLARE_ANALYTICS_TOKEN` und die drei `GITHUB_APP_`-Schlüssel. Die einzelnen Schlüssel sind unter [Umgebungsvariablen](/docs/getting-started/environment-variables) beschrieben.
 
 `AFFONSO_PROGRAM_ID`, die öffentliche Programm-ID von Affonso für das Tracking von Partnerempfehlungen, ist kein Secret, sondern eine Worker-Variable unter `vars`, und steht deshalb weder in `.env.example` noch in `secrets.required`. Setze sie nur für die Umgebung, die echte Zahlungen annimmt; `production` setzt die Programm-ID von SaaSy Land und `test` eine Dummy-ID für die Browsertests. Das Tracking läuft nur, wenn der Worker die ID hat und das Programm offen ist: `AFFILIATE_PROGRAM` ist heute <RepositoryFact name="affiliateProgram" /> ([Das Programm öffnen](/docs/features/affiliates#opening-the-programme)).
 
@@ -25,13 +25,14 @@ Servercode liest Secrets mit `import { env } from "cloudflare:workers"`. Keine S
 
 ## Bindings
 
-| Binding   | Typ              | Verwendung                                                                         |
-| --------- | ---------------- | ---------------------------------------------------------------------------------- |
-| `DB`      | D1               | Datenbank der Anwendung, Sitzungen und Rate-Limiting                               |
-| `CACHE`   | KV               | Anzahl der GitHub-Sterne                                                           |
-| `MEDIA`   | R2               | Videos, Lektionsmaterialien und Titelbilder der Kurse, ausgeliefert über `/media/` |
-| `BUNDLES` | R2               | Die Vorlagen-Bundles der CLI, ausgeliefert über `/bundles/`                        |
-| `ASSETS`  | Statische Assets | Vorab gerenderte Seiten, Schriften und öffentliche Dateien                         |
+| Binding     | Typ              | Verwendung                                                                         |
+| ----------- | ---------------- | ---------------------------------------------------------------------------------- |
+| `DB`        | D1               | Datenbank der Anwendung, Sitzungen und Rate-Limiting                               |
+| `CACHE`     | KV               | Anzahl der GitHub-Sterne, Preis-Snapshot von Polar und Token der GitHub-App        |
+| `MEDIA`     | R2               | Videos, Lektionsmaterialien und Titelbilder der Kurse, ausgeliefert über `/media/` |
+| `BUNDLES`   | R2               | Die Vorlagen-Bundles der CLI, ausgeliefert über `/bundles/`                        |
+| `ANALYTICS` | Analytics Engine | Seitenaufrufe und gestartete Checkouts für die Analytics-Ansicht                   |
+| `ASSETS`    | Statische Assets | Vorab gerenderte Seiten, Schriften und öffentliche Dateien                         |
 
 Die Entwicklung verwendet nur lokale Bindings, daher berührt `bun run dev` nie die Daten von Preview oder Produktion; [Datenbank](/docs/tooling/database#three-databases) erklärt, warum jedes Binding lokal ist. Die Kurse sind in jeder Umgebung dieselben: `bun run db:seed:local` importiert den Lehrplan lokal, und `bun run courses:sync:preview` kopiert die veröffentlichten Kurse der Produktion nach Preview ([Kursdaten in jeder Umgebung](/docs/tooling/database#course-data-in-each-environment)). Führe nach einer Änderung der Bindings `bun run cf-typegen` aus, um `src/types/worker-configuration.d.ts` neu zu erzeugen.
 

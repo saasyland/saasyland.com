@@ -52,7 +52,7 @@ metaTitle: "テーブルからテスト済みのページまで機能を追加"
 
 ## 7. テストと検証
 
-ユースケース、コンポーネント、ルートをテストでカバーしてから、ゲートとその機能のスペックを実行します。プルリクエストがマージされる前に、CI がブラウザーのスイート全体を実行します。
+ユースケース、コンポーネント、ルートをテストでカバーし、機能が追加する各フローを、それを実行するテストとともに `e2e/data/<feature>.flows.ts` に記載してから（`bun run check:flows`）、ゲートとその機能のスペックを実行します。プルリクエストがマージされる前に、CI がブラウザーのスイート全体を実行します。
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+プルリクエストの番号が決まったら、その変更履歴のエントリ `content/changelog/<number>.<locale>.mdx` をすべてのロケールに追加します（[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)）。
 
 - [テストを書く](/docs/guides/writing-tests)
 - [セキュリティチェックリスト](/docs/guides/security-checklist)

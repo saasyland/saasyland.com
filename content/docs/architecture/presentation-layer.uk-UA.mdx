@@ -9,7 +9,7 @@ metaTitle: "Шар представлення: компоненти, листи,
 - `presentation/components/shadcn`: примітиви shadcn/ui у варіанті React Aria Components
 - `presentation/components/custom`: компоненти застосунку
 - `presentation/emails`: шаблони React Email
-- `presentation/styles`: `globals.css` (єдина збірка Tailwind), `docs.css` (звичайний CSS, який завантажують лише макети `/docs` і `/blog`), `fonts.css` і `typeset.css`
+- `presentation/styles`: `globals.css` (єдина збірка Tailwind), `docs.css` (звичайний CSS, який завантажують лише макети `/docs` і `/blog`), `fonts.css`, `typeset.css` і `post-body-editor.css` (звичайний CSS, який імпортує лише поле тексту в редакторі блогу)
 - `presentation/theme`: `THEME` (світла, темна, системна; назва cookie; типове значення)
 - `presentation/branding`: назва застосунку, домен, URL-адреси та репозиторій GitHub
 - `presentation/document-assets.ts`: таблиця стилів документа та попереднє завантаження шрифтів для кожної локалі
@@ -17,7 +17,7 @@ metaTitle: "Шар представлення: компоненти, листи,
 ## Організація компонентів
 
 - Спільні компоненти — це пласкі файли в `custom/`, наприклад `footer.tsx`, `navigation.tsx`, `data-grid.tsx` і `locale-switcher.tsx`.
-- Компоненти однієї частини сайту лежать у її папці: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` або `settings/`. Сторінки адмін-панелі мають власну папку, як-от `admin/payments/revenue-chart.tsx` чи `admin/users/reset-password-dialog.tsx`.
+- Компоненти однієї частини сайту лежать у її папці: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` або `settings/`. Сторінки адмін-панелі мають власну папку, як-от `admin/payments/revenue-chart.tsx` чи `admin/users/reset-password-dialog.tsx`.
 - Кожен файл містить один віджет, діалог, форму або визначення колонок. Колонки таблиці лежать у `<entity>-columns.tsx` поруч з іншими компонентами сторінки.
 - Файли маршрутів лише компонують ці компоненти. Дані, спільні для кількох файлів, лежать у `src/data`; константа, яку використовує один компонент, залишається в його файлі.
 

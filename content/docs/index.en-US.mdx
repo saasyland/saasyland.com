@@ -68,6 +68,6 @@ The blog compares SaaSy Land with the other SaaS starter kits and weighs every c
 
 ## Editing the docs
 
-Pages live in `content/docs` as `<slug>.<locale>.mdx`, one file for each locale, and every folder lists its pages in `meta.<locale>.json`. All locales list the same slugs and keep code blocks byte-identical; `bun run check:content` enforces this through `scripts/check-content.ts`. `bun run content` regenerates `.source/`, and `dev` and every build script run it for you.
+Pages live in `content/docs` as `<slug>.<locale>.mdx`, one file for each locale, and every folder lists its pages in `meta.<locale>.json`. All locales list the same slugs and keep code blocks byte-identical; `bun run check:content` enforces this through `scripts/check-content.ts`. `bun run content` regenerates `.source/`; every build script runs it for you, and `bun run dev` writes `.source/` through the Fumadocs Vite plugin.
 
 MDX pages can use Fumadocs components (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) and selected shadcn primitives (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Internal links such as `/docs/tooling/testing` receive the reader's locale prefix automatically.

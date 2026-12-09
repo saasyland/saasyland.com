@@ -9,7 +9,7 @@ metaDescription: "Як визначено ціни пакетів: продук�
 
 Ціни пакетів задано в Polar, і сайт зчитує їх звідти. В адмінпанелі немає екрана цін: вона створює, редагує й архівує [продукти](/docs/features/products), кожен новий продукт з однією одноразовою ціною, а керування цінами й ціновими моделями з адмінпанелі є в [дорожній карті](/docs/project/roadmap).
 
-## Звідки беруться ціни
+## Звідки беруться ціни [#where-prices-come-from]
 
 - **Polar**: ціни зберігають продукти, на які вказують `POLAR_PRODUCT_ID_CORE`, `POLAR_PRODUCT_ID_COMPLETE` і `POLAR_PRODUCT_ID_AGENCY`, сьогодні це `core` <TierPrice tier="core" />, `complete` <TierPrice tier="complete" /> і `agency` <TierPrice tier="agency" />. Ціну змінюють у Polar, і кожна сторінка показує нову ціну.
 - **Знімок цін**: `readPolarPrices` (`src/integrations/polar/polar.prices.ts`) зчитує першу фіксовану ціну кожного неархівованого продукту й кожну регіональну знижку. `src/lib/polar-prices.ts` зберігає їх як одне значення JSON під ключем `polar:prices` у просторі імен KV `CACHE`. Елемент `POLAR_EVENT_HANDLERS` зчитує їх знову під час подій Polar `product.created`, `product.updated`, `discount.created`, `discount.updated` і `discount.deleted`, а `readPriceSnapshot` сам звертається до Polar, коли в просторі імен немає знімка. Worker кешує прочитаний знімок на `PRICE_SNAPSHOT_CACHE_SECONDS`, тож за цей час зміна доходить до кожної локації Cloudflare.

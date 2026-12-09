@@ -7,10 +7,11 @@ description: "Les rôles, les déclarations de permissions et les fonctions serv
 
 ## Rôles
 
-| Rôle           | Code       | Permissions                                                                                                                         |
-| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Administrateur | `admin`    | Toutes les déclarations de l’application ci-dessous, plus les déclarations d’administration de Better Auth pour `user` et `session` |
-| Client         | `customer` | Aucune. Les clients peuvent appeler les fonctions serveur qui n’exigent qu’une session.                                             |
+| Rôle           | Code       | Permissions                                                                                                                                                  |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Administrateur | `admin`    | Toutes les déclarations de l’application ci-dessous, plus les déclarations d’administration de Better Auth pour `user` et `session`                          |
+| Éditeur        | `editor`   | <RepositoryFact name="editorStatements" /> : les écrans de contenu, sans les utilisateurs, les commandes, les produits, les paramètres ni le journal d’audit |
+| Client         | `customer` | Aucune. Les clients peuvent appeler les fonctions serveur qui n’exigent qu’une session.                                                                      |
 
 Les nouveaux utilisateurs reçoivent le rôle `customer` (`DEFAULT_ROLE_CODE` dans `auth.roles.ts`).
 

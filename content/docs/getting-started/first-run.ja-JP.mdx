@@ -26,7 +26,7 @@ bun run start:test
 
 ## Cloudflare を使った開発
 
-`bun run dev` は、まだ適用されていないマイグレーションをローカルのデータベースに適用してから、ホットリロード付きの開発サーバーを http://localhost:3000 で起動します。`DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングは `.wrangler/state` 内のローカルのものです。そのため、開発中にプレビューや本番のデータを読み書きすることはなく、Cloudflare へのログインも必要ありません。
+`bun run dev` は、まだ適用されていないマイグレーションをローカルのデータベースに適用してから、ホットリロード付きの開発サーバーを <RepositoryFact name="devServerOrigin" /> で起動します。`DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングは `.wrangler/state` 内のローカルのもので、`ANALYTICS` のバインディングは送られたページビューを破棄します。そのため、開発中にプレビューや本番のデータを読み書きすることはなく、Cloudflare へのログインも必要ありません。
 
 ```sh
 cp .env.example .env.development

@@ -6,12 +6,12 @@ metaTitle: "Statistiques sans cookies : visites, entonnoir"
 
 ## Dans l’administration
 
-`/admin/analytics`, sous **Statistiques** dans le menu d’administration, affiche les 7 ou 30 derniers jours, au choix en haut de la page, et garde ce choix dans l’adresse sous la forme `?range=7d` :
+`/admin/analytics`, sous **Statistiques** dans le menu d’administration, affiche la dernière semaine ou le dernier mois, les périodes <RepositoryFact name="analyticsRanges" /> de `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`), au choix en haut de la page, et garde ce choix dans l’adresse sous la forme `?range=7d` :
 
 - **Trafic** : les pages vues et les visites de la période, et les pages vues par jour.
-- **Pages les plus vues**, **Sources** et **Pays** : les dix pages les plus vues, la provenance des visites, d’après la balise de campagne ou, à défaut, le site qui renvoie ici, et le pays de chaque visite.
+- **Pages les plus vues**, **Sources** et **Pays** : les <RepositoryFact name="analyticsTopRows" /> pages les plus vues (`ANALYTICS_TOP_ROWS`), la provenance des visites, d’après la balise de campagne ou, à défaut, le site qui renvoie ici, et le pays de chaque visite.
 - **Entonnoir d’inscription et de paiement** : combien de fois chaque étape a été atteinte sur la période, des visites jusqu’aux projets générés, avec la part de chaque étape par rapport à la précédente.
-- **Fidélisation des acheteurs** : les licences achetées chacun des 12 derniers mois, et combien d’entre elles ont été activées, utilisées pour générer un projet et sont toujours actives.
+- **Fidélisation des acheteurs** : les licences achetées chacun des <RepositoryFact name="buyerRetentionMonths" /> derniers mois, et combien d’entre elles ont été activées, utilisées pour générer un projet et sont toujours actives.
 - **Attrition** : la part des abonnements actifs au début de la période qui ont pris fin, les abonnements actifs dont la résiliation est prévue, et la part des commandes de la période qui ont été remboursées.
 
 Chaque section se charge indépendamment et affiche son squelette jusqu’à l’arrivée de ses données. Les fonctions serveur exécutent `authorized({ order: ["read"] })` : seul un administrateur peut donc les lire.
@@ -25,16 +25,16 @@ Rien n’est stocké dans le navigateur et aucun script n’est ajouté aux page
 
 Chaque événement enregistre ces champs, et rien d’autre :
 
-| Champ    | Valeur                                                                                                                                                |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hôte     | L’hôte du site, pour que preview et production partagent le jeu de données et que chacune ne lise que ses propres événements                          |
-| Chemin   | Le chemin de la page, sans préfixe de locale ni chaîne de requête                                                                                     |
-| Locale   | La locale de la page                                                                                                                                  |
-| Entrée   | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                  |
-| Référent | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                |
-| Campagne | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur 64 caractères au plus |
-| Pays     | Le code pays à deux lettres de l’en-tête `cf-ipcountry` de Cloudflare                                                                                 |
-| Forfait  | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                               |
+| Champ    | Valeur                                                                                                                                                                                              |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hôte     | L’hôte du site, pour que preview et production partagent le jeu de données et que chacune ne lise que ses propres événements                                                                        |
+| Chemin   | Le chemin de la page, sans préfixe de locale ni chaîne de requête                                                                                                                                   |
+| Locale   | La locale de la page                                                                                                                                                                                |
+| Entrée   | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                                                                |
+| Référent | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                                                              |
+| Campagne | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur <RepositoryFact name="analyticsTextMaxLength" /> caractères au plus |
+| Pays     | Le code pays à deux lettres de l’en-tête `cf-ipcountry` de Cloudflare                                                                                                                               |
+| Forfait  | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                                                                             |
 
 Aucune adresse IP, aucun agent utilisateur, aucun cookie ni aucun identifiant n’est enregistré : deux événements ne peuvent donc être reliés ni entre eux ni à une personne. L’agent utilisateur n’est lu que pour écarter les robots d’indexation. Analytics Engine conserve les événements trois mois, puis les supprime.
 

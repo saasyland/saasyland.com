@@ -7,7 +7,7 @@ description: "Файли середовища, секрети й прив'язк
 
 | Файл               | У репозиторії | Хто використовує                                                                                                                                 |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | Так           | Перелічує всі секрети з порожніми значеннями                                                                                                     |
+| `.env.example`     | Так           | Перелічує всі секрети, яких вимагають розгорнуті середовища, з порожніми значеннями                                                              |
 | `.env.development` | Ні            | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                              |
 | `.env.preview`     | Ні            | `deploy:preview` (оголошені секрети), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | Ні            | `deploy:production` (оголошені секрети), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |

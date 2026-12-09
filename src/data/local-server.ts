@@ -10,6 +10,8 @@ export const TEST_SERVER_PORTS = {
 
 export const LOCAL_SERVER_ORIGIN = `http://${LOCAL_SERVER.HOST}:${String(LOCAL_SERVER.PORT)}`
 
+export const DEV_SERVER_ORIGIN = `http://localhost:${String(LOCAL_SERVER.PORT)}`
+
 const TEST_SERVER_PORT_COUNT = TEST_SERVER_PORTS.LAST - TEST_SERVER_PORTS.FIRST + 1
 
 const loopbackHosts = (port: number): string[] => ["localhost", LOCAL_SERVER.HOST].map((host) => `${host}:${String(port)}`)

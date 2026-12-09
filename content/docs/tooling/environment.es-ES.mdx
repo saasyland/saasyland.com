@@ -17,7 +17,7 @@ Git ignora `.env.development`, `.env.preview` y `.env.production`; `.env.example
 
 ## Secretos
 
-Cada entorno enumera sus secretos en `secrets.required`: las claves de Better Auth, OAuth, Resend y Polar, además de `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` y `CLOUDFLARE_ACCESS_TOKEN` para las herramientas de Drizzle (el entorno `test` omite estos tres). Consulta [Variables de entorno](/docs/getting-started/environment-variables) para conocer cada clave.
+Cada entorno enumera sus secretos en `secrets.required`: las claves de Better Auth, OAuth, Resend y Polar, además de `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` y `CLOUDFLARE_ACCESS_TOKEN` para las herramientas de Drizzle. El entorno `test` omite el ID de la base de datos y el token de acceso, y añade `CLOUDFLARE_ANALYTICS_TOKEN` y las tres claves `GITHUB_APP_`. Consulta [Variables de entorno](/docs/getting-started/environment-variables) para conocer cada clave.
 
 `AFFONSO_PROGRAM_ID`, el ID público del programa de Affonso que necesita el seguimiento de referidos de afiliados, es una variable de Worker en `vars`, no un secreto, así que no está en `.env.example` ni en `secrets.required`. Defínelo solo para el entorno que recibe pagos reales; `production` define el ID de programa de SaaSy Land y `test`, un ID ficticio para las pruebas en el navegador. El seguimiento solo funciona cuando el Worker tiene el ID y el programa está abierto: hoy `AFFILIATE_PROGRAM` vale <RepositoryFact name="affiliateProgram" /> ([Abrir el programa](/docs/features/affiliates#opening-the-programme)).
 
@@ -25,13 +25,14 @@ El código del servidor lee los secretos con `import { env } from "cloudflare:wo
 
 ## Bindings
 
-| Binding   | Tipo               | Uso                                                                                          |
-| --------- | ------------------ | -------------------------------------------------------------------------------------------- |
-| `DB`      | D1                 | Base de datos de la aplicación, sesiones y límites de frecuencia                             |
-| `CACHE`   | KV                 | Recuento de estrellas de GitHub                                                              |
-| `MEDIA`   | R2                 | Vídeos, materiales de las lecciones y portadas de los cursos, servidos a través de `/media/` |
-| `BUNDLES` | R2                 | Los bundles de plantillas de la CLI, servidos a través de `/bundles/`                        |
-| `ASSETS`  | Recursos estáticos | Páginas prerenderizadas, fuentes y archivos públicos                                         |
+| Binding     | Tipo               | Uso                                                                                          |
+| ----------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| `DB`        | D1                 | Base de datos de la aplicación, sesiones y límites de frecuencia                             |
+| `CACHE`     | KV                 | Recuento de estrellas de GitHub, instantánea de precios de Polar y token de la GitHub App    |
+| `MEDIA`     | R2                 | Vídeos, materiales de las lecciones y portadas de los cursos, servidos a través de `/media/` |
+| `BUNDLES`   | R2                 | Los bundles de plantillas de la CLI, servidos a través de `/bundles/`                        |
+| `ANALYTICS` | Analytics Engine   | Páginas vistas y checkouts iniciados, para la pantalla de analítica                          |
+| `ASSETS`    | Recursos estáticos | Páginas prerenderizadas, fuentes y archivos públicos                                         |
 
 El desarrollo solo usa bindings locales, por lo que `bun run dev` nunca toca los datos de preview ni de producción; [Base de datos](/docs/tooling/database#three-databases) explica por qué cada binding es local. Los cursos son los mismos en todos los entornos: `bun run db:seed:local` importa el temario en local y `bun run courses:sync:preview` copia los cursos publicados de producción a preview ([Datos de cursos en cada entorno](/docs/tooling/database#course-data-in-each-environment)). Ejecuta `bun run cf-typegen` después de cambiar los bindings para regenerar `src/types/worker-configuration.d.ts`.
 

@@ -237,7 +237,7 @@ Die Beschriftung steht fest, bevor ein Skript läuft. `SiteEntryLabel` (`src/pre
 
 Jeder Admin-Eintrag öffnet eine Ansicht, die mit echten Daten arbeitet, und die Landingpage zählt sie alle. Eine Ansicht, deren Daten noch keine Quelle haben, bekommt keinen Eintrag (siehe [Admin-Dashboard](/docs/features/admin-dashboard#real-data-only)).
 
-Die Seitenleiste des Kundenbereichs enthält die Einträge **Lizenz** des Lizenz-Features und **Abrechnung** des Abrechnungs-Features und ihre Ressourcen über der Support-Adresse die **Dokumentation** der Inhalte. Der Kern braucht nur `/` und `/api` sowie im Header **Preise**, den einzigen Eintrag mit `hash`, der zum Preisabschnitt von `/` führt.
+Die Seitenleiste des Kundenbereichs enthält die Einträge **Lizenz** des Lizenz-Features und **Abrechnung** des Abrechnungs-Features und ihre Ressourcen über der Support-Adresse die **Dokumentation** der Inhalte. Der Kern braucht nur `/` und `/api` sowie im Header **Preise**, der mit `hash` zum Preisabschnitt von `/` führt.
 
 Eine Dashboard-Statistik in `DASHBOARD_STATS` hat ein `prefetch`, das der Loader von `/admin` startet, ohne darauf zu warten, und einen Hook `useValue`, den `DashboardStats` aufruft, um die Zahl innerhalb der eigenen `Suspense`-Grenze der Statistik zu lesen.
 

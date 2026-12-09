@@ -7,7 +7,7 @@ description: "Archivos de entorno, secretos y bindings de Cloudflare para cada e
 
 | Archivo            | Versionado | Lo usa                                                                                                                                                 |
 | ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.env.example`     | Sí         | Enumera todos los secretos con el valor vacío                                                                                                          |
+| `.env.example`     | Sí         | Enumera todos los secretos que exigen los entornos desplegados, con el valor vacío                                                                     |
 | `.env.development` | No         | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                    |
 | `.env.preview`     | No         | `deploy:preview` (los secretos declarados), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | No         | `deploy:production` (los secretos declarados), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |

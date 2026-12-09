@@ -2,6 +2,8 @@ import { TIME_RANGE } from "~/src/modules/_core/utils/time-series"
 
 export const ANALYTICS_RANGES = [TIME_RANGE.LAST_7_DAYS, TIME_RANGE.LAST_30_DAYS] as const
 
+export const ANALYTICS_TOP_ROWS = 10
+
 export const TRAFFIC_FIGURES = ["views", "visits"] as const
 
 export const TRAFFIC_BREAKDOWN = {

@@ -10,7 +10,7 @@ Strony panelu administracyjnego to płaskie pliki tras pod layoutem `/admin` (`s
 Dodaj ścieżkę do `ROUTES.ADMIN` w `src/routes.ts`, w jej miejscu w porządku alfabetycznym:
 
 ```ts
-REPORTS: `${ADMIN}/reports`,
+REPORTS: "/admin/reports",
 ```
 
 Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj też tę nazwę do `names` tej funkcji w `scripts/features.ts`, aby `bun run check:features` usuwało razem z funkcją ścieżkę i każdą pozycję, która ją wskazuje.

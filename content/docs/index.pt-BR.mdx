@@ -69,6 +69,6 @@ O blog compara o SaaSy Land com os outros kits iniciais SaaS e analisa cada esco
 
 ## Editando a documentação
 
-As páginas ficam em `content/docs` como `<slug>.<locale>.mdx`, um arquivo para cada locale, e cada pasta lista suas páginas em `meta.<locale>.json`. Todos os locales listam os mesmos slugs e mantêm os blocos de código idênticos byte a byte; `bun run check:content` garante isso por meio de `scripts/check-content.ts`. `bun run content` gera novamente `.source/`, e `dev` e todos os scripts de build o executam para você.
+As páginas ficam em `content/docs` como `<slug>.<locale>.mdx`, um arquivo para cada locale, e cada pasta lista suas páginas em `meta.<locale>.json`. Todos os locales listam os mesmos slugs e mantêm os blocos de código idênticos byte a byte; `bun run check:content` garante isso por meio de `scripts/check-content.ts`. `bun run content` gera novamente `.source/`; todos os scripts de build o executam para você, e `bun run dev` grava `.source/` pelo plugin do Fumadocs para o Vite.
 
 Páginas MDX podem usar componentes do Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) e alguns primitivos do shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Links internos como `/docs/tooling/testing` recebem automaticamente o prefixo do locale do leitor.

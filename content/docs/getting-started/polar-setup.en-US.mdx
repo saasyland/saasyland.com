@@ -97,11 +97,11 @@ The pricing cards say that prices are in US dollars, that VAT is included in the
 
 The buy buttons open Polar's checkout over the site in an iframe ([Licences](/docs/features/licences#the-checkout-over-the-page)), and Polar lets only the hosts its organisation lists frame its checkout. Under **Settings > Embedding**, list the hosts that `appHostsForMode` serves in each environment, without a scheme and with the port when there is one:
 
-| Environment   | Organisation | Hosts                              |
-| ------------- | ------------ | ---------------------------------- |
-| `development` | Sandbox      | `localhost:3000`, `127.0.0.1:3000` |
-| `preview`     | Sandbox      | `preview.saasyland.com`            |
-| `production`  | Production   | `saasyland.com`                    |
+| Environment   | Organisation | Hosts                                |
+| ------------- | ------------ | ------------------------------------ |
+| `development` | Sandbox      | <RepositoryFact name="localHosts" /> |
+| `preview`     | Sandbox      | `preview.saasyland.com`              |
+| `production`  | Production   | `saasyland.com`                      |
 
 An entry `*.saasyland.com` covers `preview.saasyland.com` but not `saasyland.com`. Polar adds the organisation's verified domains to the list itself. The API returns the list as `embed_hosts` on the organisation, and `polar:verify` fails while a host of the environment is missing. Until it is listed, Polar's frame stays blank on that host, and after <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> the button sends the buyer to Polar's checkout page instead, so buyers can still pay, a little later.
 

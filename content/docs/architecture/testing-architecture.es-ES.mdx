@@ -71,11 +71,12 @@ bun run test:journey
 
 `.github/workflows/ci.yml` se ejecuta en las pull requests y en los grupos de la cola de fusión, y `.github/workflows/deploy.yml` lo ejecuta en un push a `main` cuyo commit no ha probado la cola:
 
-1. `bun run check`: formato, lint, comprobación de tipos, `check:comments`, `check:i18n`, `check:content`, `check:flows` y `check:skills`
+1. `bun run check`: `generate:cn`, `check:comments`, `check:i18n`, `check:content`, `check:glossary`, `check:flows` y `check:skills`, y después el formato, el lint y la comprobación de tipos
 2. `bun run test:coverage` en <RepositoryFact name="vitestShards" /> shards en paralelo, cuya cobertura fusiona un último job y somete a los umbrales
 3. `bun run check:features` una vez por cada escenario de `scripts/features.ts`, en paralelo
 4. Un build de pruebas por navegador y después la suite de Playwright en Chromium y en WebKit, cada una en <RepositoryFact name="e2eShards" /> shards en paralelo
-5. Una subida del Worker de preview como una versión que no sirve tráfico y, en `main`, los despliegues a preview y a producción
+5. Una subida del Worker de preview como una versión nueva, que una pull request abre en su propia URL de preview `pr-<number>`, y, en `main`, los despliegues a preview y a producción
+6. Un SBOM CycloneDX de las dependencias de producción (`deps:sbom`), subido como el artefacto `sbom`
 
 ## Páginas relacionadas
 

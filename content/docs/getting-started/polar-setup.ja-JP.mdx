@@ -97,11 +97,11 @@ Polar が `createCheckout` の指定した言語で決済画面を表示する�
 
 購入ボタンは Polar の決済画面を iframe でサイトに重ねて開きます（[ライセンス](/docs/features/licences#the-checkout-over-the-page)）。Polar が決済画面のフレーム表示を許可するのは、組織に登録されたホストだけです。**Settings > Embedding** で、各環境で `appHostsForMode` が配信するホストを、スキームを付けずに、ポートがある場合はポートを付けて登録してください。
 
-| 環境          | 組織           | ホスト                             |
-| ------------- | -------------- | ---------------------------------- |
-| `development` | サンドボックス | `localhost:3000`、`127.0.0.1:3000` |
-| `preview`     | サンドボックス | `preview.saasyland.com`            |
-| `production`  | 本番           | `saasyland.com`                    |
+| 環境          | 組織           | ホスト                               |
+| ------------- | -------------- | ------------------------------------ |
+| `development` | サンドボックス | <RepositoryFact name="localHosts" /> |
+| `preview`     | サンドボックス | `preview.saasyland.com`              |
+| `production`  | 本番           | `saasyland.com`                      |
 
 `*.saasyland.com` というエントリーは `preview.saasyland.com` を含みますが、`saasyland.com` は含みません。組織の検証済みドメインは、Polar が自動的にリストに加えます。API はこのリストを組織の `embed_hosts` として返し、環境のホストが 1 つでも欠けている間は `polar:verify` が失敗します。登録されるまで、そのホストでは Polar のフレームは空白のままになり、<RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> 後にボタンが代わりに購入者を Polar の決済ページに移動させます。そのため、少し遅れはしますが、購入者は支払いを済ませられます。
 

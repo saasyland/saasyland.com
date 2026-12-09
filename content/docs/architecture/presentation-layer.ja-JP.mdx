@@ -9,7 +9,7 @@ metaTitle: "プレゼンテーション層：UI、メール、スタイル"
 - `presentation/components/shadcn`：React Aria Components 版の shadcn/ui プリミティブ
 - `presentation/components/custom`：アプリケーションのコンポーネント
 - `presentation/emails`：React Email のテンプレート
-- `presentation/styles`：`globals.css`（唯一の Tailwind ビルド）、`docs.css`（`/docs` と `/blog` のレイアウトだけが読み込むプレーンな CSS）、`fonts.css`、`typeset.css`
+- `presentation/styles`：`globals.css`（唯一の Tailwind ビルド）、`docs.css`（`/docs` と `/blog` のレイアウトだけが読み込むプレーンな CSS）、`fonts.css`、`typeset.css`、`post-body-editor.css`（ブログエディターの本文フィールドだけが読み込むプレーンな CSS）
 - `presentation/theme`：`THEME`（light、dark、system、クッキー名、デフォルト値）
 - `presentation/branding`：アプリ名、ドメイン、URL、GitHub リポジトリ
 - `presentation/document-assets.ts`：ドキュメントのスタイルシートと、ロケールごとのフォントのプリロード
@@ -17,7 +17,7 @@ metaTitle: "プレゼンテーション層：UI、メール、スタイル"
 ## コンポーネントの構成
 
 - 共有コンポーネントは `custom/` 内のフラットなファイルです。例：`footer.tsx`、`navigation.tsx`、`data-grid.tsx`、`locale-switcher.tsx`。
-- サイトの 1 つの部分で使うコンポーネントは、その部分のフォルダー（`admin/`、`app/`、`auth/`、`billing/`、`blog/`、`courses/`、`landing-page/`、`settings/`）に置きます。管理画面のページには、`admin/payments/revenue-chart.tsx` や `admin/users/reset-password-dialog.tsx` のように専用のフォルダーがあります。
+- サイトの 1 つの部分で使うコンポーネントは、その部分のフォルダー（`admin/`、`app/`、`auth/`、`billing/`、`blog/`、`courses/`、`landing-page/`、`product-pages/`、`settings/`）に置きます。管理画面のページには、`admin/payments/revenue-chart.tsx` や `admin/users/reset-password-dialog.tsx` のように専用のフォルダーがあります。
 - 各ファイルには、ウィジェット、ダイアログ、フォーム、カラム定義のいずれか 1 つを置きます。テーブルのカラムは、ページの他のコンポーネントと同じ場所にある `<entity>-columns.tsx` に置きます。
 - ルートファイルは、これらのコンポーネントを組み立てるだけです。複数のファイルで共有するデータは `src/data` に置き、1 つのコンポーネントだけが使う定数はそのファイル内に置きます。
 

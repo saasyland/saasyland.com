@@ -23,7 +23,7 @@ La préversion sert un build : reconstruisez-la pour voir les modifications du 
 
 ## Développement avec Cloudflare
 
-`bun run dev` applique d’abord les migrations en attente à la base de données locale, puis démarre le serveur de développement avec rechargement à chaud sur http://localhost:3000. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux, dans `.wrangler/state` : le développement ne lit ni n’écrit donc jamais les données de préversion ou de production, et il ne demande aucune connexion à Cloudflare.
+`bun run dev` applique d’abord les migrations en attente à la base de données locale, puis démarre le serveur de développement avec rechargement à chaud sur <RepositoryFact name="devServerOrigin" />. Ses bindings `DB`, `CACHE`, `MEDIA` et `BUNDLES` sont locaux, dans `.wrangler/state`, et son binding `ANALYTICS` ignore les pages vues qu’on lui envoie : le développement ne lit ni n’écrit donc jamais les données de préversion ou de production, et il ne demande aucune connexion à Cloudflare.
 
 ```sh
 cp .env.example .env.development

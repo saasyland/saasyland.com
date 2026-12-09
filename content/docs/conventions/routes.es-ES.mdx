@@ -237,7 +237,7 @@ La etiqueta se elige antes de que se ejecute ningún script. `SiteEntryLabel` (`
 
 Cada entrada del panel de administración abre una pantalla que funciona con datos reales, y la página de inicio las cuenta todas. Una pantalla cuyos datos aún no tienen origen no recibe ninguna entrada (consulta [Panel de administración](/docs/features/admin-dashboard#real-data-only)).
 
-La barra lateral de la app de clientes contiene la entrada **Licencia** de la venta de licencias y la entrada **Facturación** de la funcionalidad de facturación, y sus recursos, la **Documentación** del contenido, encima de la dirección de soporte. La base solo necesita `/` y `/api`, y **Precios** en la cabecera, la única entrada con `hash`, que enlaza con la sección de precios de `/`.
+La barra lateral de la app de clientes contiene la entrada **Licencia** de la venta de licencias y la entrada **Facturación** de la funcionalidad de facturación, y sus recursos, la **Documentación** del contenido, encima de la dirección de soporte. La base solo necesita `/` y `/api`, y **Precios** en la cabecera, que enlaza con un `hash` a la sección de precios de `/`.
 
 Una estadística del panel en `DASHBOARD_STATS` tiene un `prefetch`, que el loader de `/admin` inicia sin esperarlo, y un hook `useValue`, al que `DashboardStats` llama para leer el número dentro del límite de `Suspense` propio de la estadística.
 

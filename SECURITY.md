@@ -17,7 +17,7 @@ Do not report vulnerabilities in public issues, pull requests or comments. Repor
 
 Include:
 
-- what is affected: a URL, route, server function or file;
+- what is affected: a URL, route, server function, file or CLI command;
 - the steps to reproduce it, or a proof of concept;
 - the impact: what an attacker can read, change or do;
 - the commit or release, if you tested your own deployment.
@@ -36,7 +36,7 @@ SaaSy Land reports actively exploited vulnerabilities and severe incidents that 
 
 ## Scope
 
-In scope: saasyland.com, including the customer workspace and admin console, and the code in this repository. Report vulnerabilities in the paid CLI, licence keys or activations to hello@saasyland.com as well; they are handled the same way.
+In scope: saasyland.com, including the customer workspace and admin console, the code in this repository, the paid CLI, licence keys and activations, and the code the CLI generates. Report any of them in either of the two ways above.
 
 Out of scope: vulnerabilities in third-party services such as Cloudflare, Polar and Resend, unless our configuration causes them, and scanner output without a demonstrated impact.
 

@@ -8,7 +8,7 @@ metaTitle: "Affonso と Polar のアフィリエイトプログラム"
 
 ## プログラムの開始 [#opening-the-programme]
 
-プログラムが開始しているかどうかは、`src/data/affiliates.ts` の `AFFILIATE_PROGRAM` で決まります。これは `CLI_GENERATION` と同じく `FEATURE_STATUS` の値です。現在の値は <RepositoryFact name="affiliateProgram" /> です。Affonso は有料プランでしかプログラムを運用できず、SaaSy Land のプログラムは、CLI がプロジェクトを生成するようになったので、まもなく開始します。このステータスは次の 2 点を決めます。
+プログラムが開始しているかどうかは、`src/data/affiliates.ts` の `AFFILIATE_PROGRAM` で決まります。これは `CLI_GENERATION` と同じく `FEATURE_STATUS` の値です。現在の値は <RepositoryFact name="affiliateProgram" /> です。Affonso は有料プランでしかプログラムを運用できません。このステータスは次の 2 点を決めます。
 
 - **紹介のトラッキング。** 最上位のルートはすべてのページで `AffiliateReferral` を描画しますが、これが動作するのはステータスが `FEATURE_STATUS.AVAILABLE` の間だけです。`FEATURE_STATUS.ARRIVING` の間は何も描画しないため、紹介パラメーター付きの訪問であっても、Affonso のスクリプトの読み込みも、Affonso へのリクエストも、`affonso_referral` Cookie の保存も行われません。そのため決済時には Cookie が見つからず、Polar には紹介情報を送らず、購入者の言語だけを送ります。
 - **参加方法。** ページの `description` と `sections.join.body` のメッセージは、`program` に対する ICU の select で、`available` のバリアントと開始前のバリアント（`other`）を持ちます。開始後のバリアントはパートナーポータルにリンクし、開始前のバリアントは連絡先アドレスへのメールを案内します。開始前のバリアントの最初の文は `generation` に対する select です（[ランディングページ](/docs/features/landing-page)を参照）。CLI がプロジェクトの生成を開始した時点でプログラムが開始することを伝え、生成機能の提供後は、まもなく開始することを伝えます。報酬、保留期間、支払いなどの条件はすべて、どちらの状態でもページに残ります。いずれも今後適用される条件です。

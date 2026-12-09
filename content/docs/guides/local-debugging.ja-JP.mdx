@@ -25,7 +25,7 @@ bun run db:seed:local
 bun run dev
 ```
 
-`db:seed:local` と `dev` は、どちらも先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。開発サーバーは `http://localhost:3000` でホットリロード付きで動作します。その `DB`、`CACHE`、`MEDIA`、`BUNDLES` のバインディングはローカルのものであるため、何をしてもプレビューや本番のデータには届きません。[ローカルのシード](/docs/tooling/database#the-local-seed)にあるシード済みの管理者でサインインします。`POLAR_SERVER=sandbox` を使ってください。
+`db:seed:local` と `dev` は、どちらも先にまだ適用されていないマイグレーションをローカルのデータベースに適用します。開発サーバーは <RepositoryFact name="devServerOrigin" /> でホットリロード付きで動作します。その `DB`、`CACHE`、`MEDIA`、`BUNDLES`、`ANALYTICS` のバインディングはローカルのものであるため、何をしてもプレビューや本番のデータには届きません。[ローカルのシード](/docs/tooling/database#the-local-seed)にあるシード済みの管理者でサインインします。`POLAR_SERVER=sandbox` を使ってください。
 
 ## サーバーエラーを読む
 

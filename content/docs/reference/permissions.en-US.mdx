@@ -7,10 +7,11 @@ description: "Roles, permission statements and the server functions that check t
 
 ## Roles
 
-| Role     | Code       | Permissions                                                                                     |
-| -------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| Admin    | `admin`    | Every application statement below, plus Better Auth's admin statements for `user` and `session` |
-| Customer | `customer` | None. Customers can call server functions that only require a session.                          |
+| Role     | Code       | Permissions                                                                                                                 |
+| -------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Admin    | `admin`    | Every application statement below, plus Better Auth's admin statements for `user` and `session`                             |
+| Editor   | `editor`   | <RepositoryFact name="editorStatements" />: the content screens, without users, orders, products, settings or the audit log |
+| Customer | `customer` | None. Customers can call server functions that only require a session.                                                      |
 
 New users get `customer` (`DEFAULT_ROLE_CODE` in `auth.roles.ts`).
 

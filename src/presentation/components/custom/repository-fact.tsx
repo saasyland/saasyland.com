@@ -19,7 +19,7 @@ import {
 } from "virtual:repository-tables"
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
-import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
+import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import {
   BACKUP_CODE_MAX_LENGTH,
@@ -32,6 +32,8 @@ import {
   TWO_FACTOR_CODE_LENGTH,
 } from "~/src/integrations/better-auth/auth.constraints"
 import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS } from "~/src/integrations/better-auth/auth.middleware"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
@@ -44,7 +46,7 @@ import {
   LOCALIZED_TEXT_MAX_LENGTH,
 } from "~/src/modules/_core/utils/localized-text"
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MAX_SORTED_COLUMNS, PAGE_SIZES, SEARCH_MAX_LENGTH } from "~/src/modules/_core/utils/pagination"
-import { DEFAULT_TIME_RANGE, TIME_RANGES } from "~/src/modules/_core/utils/time-series"
+import { DEFAULT_TIME_RANGE, MONTHS_IN_RANGE, TIME_RANGES } from "~/src/modules/_core/utils/time-series"
 import { SLUG_MAX_LENGTH } from "~/src/modules/_core/utils/zod-fields"
 import {
   COURSE_DOCUMENT,
@@ -126,6 +128,7 @@ import {
 import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 
 import { ADMIN_DASHBOARD_PREVIEW_PAGINATION } from "~/src/data/admin"
+import { ANALYTICS_RANGES, ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_CLIENTS, OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 import {
@@ -144,7 +147,7 @@ import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/depend
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
-import { LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
+import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
 import {
   ANGULARPROJECTS_ACCESS,
   BILLING_GENERATION,
@@ -253,6 +256,9 @@ const FACTS = {
   affiliatePortalUrl: AFFILIATE_PORTAL_URL,
   affiliateProgram: AFFILIATE_PROGRAM,
   affonsoReferralParams: AFFONSO.REFERRAL_PARAMS,
+  analyticsRanges: ANALYTICS_RANGES,
+  analyticsTextMaxLength: ANALYTICS_TEXT_MAX_LENGTH,
+  analyticsTopRows: ANALYTICS_TOP_ROWS,
   angularprojectsAccess: ANGULARPROJECTS_ACCESS,
   attachmentFileTypes: LESSON_ATTACHMENT_EXTENSIONS,
   attachmentMaxMegabytes: LESSON_ATTACHMENT_MAX_MEGABYTES,
@@ -264,6 +270,7 @@ const FACTS = {
   backupCodeMaxLength: BACKUP_CODE_MAX_LENGTH,
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
+  buyerRetentionMonths: MONTHS_IN_RANGE,
   checkoutConfirmationPollSeconds: CHECKOUT_CONFIRMATION_POLL_MS / MILLISECONDS_PER_SECOND,
   checkoutConfirmationTimeoutSeconds: CHECKOUT_CONFIRMATION_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
   checkoutOverlayGraceSeconds: CHECKOUT_OVERLAY_GRACE_MS / MILLISECONDS_PER_SECOND,
@@ -334,6 +341,9 @@ const FACTS = {
   declaredNameColumnLength: DECLARED_COLUMN_LENGTH.NAME,
   defaultDashboardRange: DEFAULT_TIME_RANGE,
   defaultPageSize: DEFAULT_PAGE_SIZE,
+  devServerHost: new URL(DEV_SERVER_ORIGIN).host,
+  devServerOrigin: DEV_SERVER_ORIGIN,
+  editorStatements: Object.keys(ROLES[ROLE_CODES.EDITOR].statements),
   emailLinkHours: EMAIL_LINK_LIFETIME_HOURS,
   emailMaxLength: EMAIL_MAX_LENGTH,
   googleCallbackUrl: `https://<host>${oauthCallbackPath(AUTH_PROVIDER.GOOGLE)}`,
@@ -359,6 +369,8 @@ const FACTS = {
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
   liveSiteMissingFilePaths: LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined).map(({ path }) => path),
+  localHosts: LOCAL_HOSTS,
+  localServerHost: new URL(LOCAL_SERVER_ORIGIN).host,
   localServerOrigin: LOCAL_SERVER_ORIGIN,
   localizedListItemMaxLength: LOCALIZED_LIST_ITEM_MAX_LENGTH,
   localizedListMaxItems: LOCALIZED_LIST_MAX_ITEMS,

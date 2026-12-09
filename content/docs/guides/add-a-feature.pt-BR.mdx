@@ -52,7 +52,7 @@ Crie o namespace da página, e se necessário um namespace de validação, em to
 
 ## 7. Teste e verifique
 
-Cubra os casos de uso, os componentes e a rota com testes e depois execute as verificações e as specs do recurso; a CI executa a suíte de navegador completa antes de o pull request ser mesclado:
+Cubra os casos de uso, os componentes e a rota com testes, liste cada fluxo que a funcionalidade adiciona em `e2e/data/<feature>.flows.ts` com o teste que o executa (`bun run check:flows`) e depois execute as verificações e as specs do recurso; a CI executa a suíte de navegador completa antes de o pull request ser mesclado:
 
 ```sh
 bun run check
@@ -60,6 +60,8 @@ bun run test:coverage
 bun run build:test
 bunx playwright test e2e/specs/<spec>.spec.ts --project=chromium
 ```
+
+Quando o pull request tiver o seu número, adicione a entrada do changelog dele, `content/changelog/<number>.<locale>.mdx` em todos os idiomas ([Entradas do changelog](/docs/conventions/git-workflow#changelog-entries)).
 
 - [Escrever testes](/docs/guides/writing-tests)
 - [Checklist de segurança](/docs/guides/security-checklist)

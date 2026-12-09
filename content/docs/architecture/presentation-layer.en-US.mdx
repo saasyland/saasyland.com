@@ -9,7 +9,7 @@ metaTitle: "Presentation layer: components, emails, styles"
 - `presentation/components/shadcn`: shadcn/ui primitives in the React Aria Components variant
 - `presentation/components/custom`: application components
 - `presentation/emails`: React Email templates
-- `presentation/styles`: `globals.css` (the single Tailwind build), `docs.css` (plain CSS loaded only by the `/docs` and `/blog` layouts), `fonts.css` and `typeset.css`
+- `presentation/styles`: `globals.css` (the single Tailwind build), `docs.css` (plain CSS loaded only by the `/docs` and `/blog` layouts), `fonts.css`, `typeset.css` and `post-body-editor.css` (plain CSS that only the blog editor's body field imports)
 - `presentation/theme`: `THEME` (light, dark, system; cookie name; default)
 - `presentation/branding`: app name, domain, URLs and GitHub repository
 - `presentation/document-assets.ts`: the document stylesheet and the font preloads for each locale
@@ -17,7 +17,7 @@ metaTitle: "Presentation layer: components, emails, styles"
 ## Organizing components
 
 - Shared components are flat files in `custom/`, for example `footer.tsx`, `navigation.tsx`, `data-grid.tsx` and `locale-switcher.tsx`.
-- Components for one part of the site live in its folder: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` or `settings/`. Admin pages have their own folder, such as `admin/payments/revenue-chart.tsx` or `admin/users/reset-password-dialog.tsx`.
+- Components for one part of the site live in its folder: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` or `settings/`. Admin pages have their own folder, such as `admin/payments/revenue-chart.tsx` or `admin/users/reset-password-dialog.tsx`.
 - Each file holds one widget, dialog, form or column definition. Table columns live in `<entity>-columns.tsx` next to the page's other components.
 - Route files only compose these components. Data shared by several files lives in `src/data`; a constant used by one component stays in its file.
 

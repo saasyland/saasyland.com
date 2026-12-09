@@ -19,7 +19,7 @@ Ogni ambiente Wrangler ha il proprio database D1, e nessuno script o server ragg
 
 `bun run dev` non legge né scrive mai un database remoto. Ogni binding dell’ambiente `development` in `wrangler.jsonc` ha `remote: false`, il plugin Vite di Cloudflare gira con `remoteBindings: false` (`vite.config.ts`), e `src/__test__/wrangler.test.ts` fallisce quando un binding di sviluppo diventa remoto o condivide un database, un namespace o un bucket con `preview` o `production`. Gli altri binding sono locali per lo stesso motivo:
 
-- `CACHE` (KV) contiene solo una cache che il Worker riempie di nuovo, il conteggio delle stelle GitHub, quindi un namespace locale parte vuoto e funziona subito.
+- `CACHE` (KV) contiene solo voci che il Worker riscrive dalla loro fonte: il conteggio delle stelle GitHub, il token della GitHub App e lo snapshot dei prezzi di Polar, che legge dalla sandbox di Polar quando il namespace locale non ne ha uno. Un namespace locale parte quindi vuoto e funziona subito.
 - `MEDIA` e `BUNDLES` (R2) sono i bucket locali `saasyland-local` e `saasyland-bundles-local`. Le righe che puntano ai loro file, cioè video, materiali delle lezioni e bundle di template, sono in D1, quindi un database locale con bucket remoti mostrerebbe i file della preview a righe che non esistono e lascerebbe file orfani nei bucket della preview.
 - Better Auth tiene utenti, sessioni, token di verifica e rate limit in D1, quindi registrazione, accesso e amministrazione funzionano in locale. Le email partono comunque tramite Resend con la chiave in `.env.development`, e le chiamate a Polar vanno alla sandbox indicata da `POLAR_SERVER`.
 
@@ -85,7 +85,7 @@ Entrambi i comandi applicano prima le migrazioni in sospeso al database locale. 
 
 Ognuna di queste parti è un elemento di `LOCAL_SEEDS` in `scripts/seed-local.ts`, scritto in un file della sua funzionalità: l’amministratore in `scripts/seed-local-admin.ts`, il programma dei corsi e le copertine in `scripts/seed-local-courses.ts`, e le licenze in `e2e/data/license.seed.ts`. Un sito costruito senza una funzionalità non ha il suo elemento e scrive il resto.
 
-Accedi su http://localhost:3000/auth/sign-in con l’amministratore e apri `/admin/courses` per vedere i corsi.
+Accedi su `/auth/sign-in` di <RepositoryFact name="devServerOrigin" /> con l’amministratore e apri `/admin/courses` per vedere i corsi.
 
 ## I dati dei corsi in ogni ambiente [#course-data-in-each-environment]
 

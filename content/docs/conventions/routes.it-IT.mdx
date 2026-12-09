@@ -237,7 +237,7 @@ L’etichetta viene scelta prima che venga eseguito qualsiasi script. `SiteEntry
 
 Ogni voce dell’admin apre una schermata che funziona con dati reali, e la landing page le conta tutte. Una schermata i cui dati non hanno ancora una fonte non riceve alcuna voce (vedi [Dashboard di amministrazione](/docs/features/admin-dashboard#real-data-only)).
 
-La barra laterale dell’app clienti contiene la voce **Licenza** della vendita delle licenze e la voce **Fatturazione** della funzionalità di fatturazione, e le sue risorse la voce **Documentazione** dei contenuti, sopra l’indirizzo del supporto. La base ha bisogno solo di `/` e `/api`, e di **Prezzi** nell’intestazione, l’unica voce con un `hash`, che porta alla sezione dei prezzi di `/`.
+La barra laterale dell’app clienti contiene la voce **Licenza** della vendita delle licenze e la voce **Fatturazione** della funzionalità di fatturazione, e le sue risorse la voce **Documentazione** dei contenuti, sopra l’indirizzo del supporto. La base ha bisogno solo di `/` e `/api`, e di **Prezzi** nell’intestazione, che porta con un `hash` alla sezione dei prezzi di `/`.
 
 Una statistica della dashboard in `DASHBOARD_STATS` ha un `prefetch`, che il loader di `/admin` avvia senza attenderlo, e un hook `useValue`, che `DashboardStats` chiama per leggere il numero dentro il boundary `Suspense` della statistica stessa.
 

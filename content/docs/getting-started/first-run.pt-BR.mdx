@@ -23,7 +23,7 @@ O preview serve um build, então faça um novo build para ver as alterações no
 
 ## Desenvolvimento com a Cloudflare
 
-`bun run dev` primeiro aplica as migrações pendentes ao banco de dados local e depois inicia o servidor de desenvolvimento com hot reload em http://localhost:3000. Seus bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` são locais, em `.wrangler/state`, então o desenvolvimento nunca lê nem grava os dados de preview ou de produção e não precisa de login na Cloudflare.
+`bun run dev` primeiro aplica as migrações pendentes ao banco de dados local e depois inicia o servidor de desenvolvimento com hot reload em <RepositoryFact name="devServerOrigin" />. Seus bindings `DB`, `CACHE`, `MEDIA` e `BUNDLES` são locais, em `.wrangler/state`, o binding `ANALYTICS` descarta as visualizações de página que recebe, então o desenvolvimento nunca lê nem grava os dados de preview ou de produção e não precisa de login na Cloudflare.
 
 ```sh
 cp .env.example .env.development

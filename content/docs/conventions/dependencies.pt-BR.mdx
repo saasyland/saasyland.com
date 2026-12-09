@@ -106,12 +106,12 @@ Todo aviso que uma exceção permite aparece como alerta em cada execução, ent
 ## As entradas do Vite+ no package.json
 
 ```json
-"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-"vite-plus": "1.7.0",
-"vitest": "5.1.0"
+"vite": "npm:@voidzero-dev/vite-plus-core@<version>",
+"vite-plus": "<version>",
+"vitest": "<version>"
 ```
 
-Estas linhas, e o mesmo alias `vite` e a mesma versão de `vitest` em `overrides`, são exatamente o que o próprio migrador do Vite+ escreve: `vite-plus` é fixado em uma versão exata, o Bun precisa do core como dependência direta `vite`, e `vitest` é listado porque `@vitest/coverage-v8` e os tipos de teste precisam dele. Desde o `vite-plus` 1.7.0, o core leva a versão da release do Vite que inclui, então 8.3.8000 é o Vite 8.3.8; o `vp toolchain` mostra a correspondência. Atualize-os juntos com `vp migrate`, nunca com `bun update`. Para descobrir se um deles pode sair, copie o projeto, execute `vp migrate` na cópia e compare o resultado; não decida apenas raciocinando sobre isso. A entrada `minimatch` em `overrides` é a correção de segurança descrita acima, e o `vp migrate` a mantém inalterada.
+Estas linhas, e o mesmo alias `vite` e a mesma versão de `vitest` em `overrides`, são exatamente o que o próprio migrador do Vite+ escreve: `vite-plus` é fixado em uma versão exata, o Bun precisa do core como dependência direta `vite`, e `vitest` é listado porque `@vitest/coverage-v8` e os tipos de teste precisam dele. O `vp toolchain` mostra a release do Vite que o core inclui. Atualize-os juntos com `vp migrate`, nunca com `bun update`. Para descobrir se um deles pode sair, copie o projeto, execute `vp migrate` na cópia e compare o resultado; não decida apenas raciocinando sobre isso. A entrada `minimatch` em `overrides` é a correção de segurança descrita acima, e o `vp migrate` a mantém inalterada.
 
 `build.rolldownOptions.external`, que `src/integrations/polar/polar.vite.ts` define, lista dependências peer opcionais de `@polar-sh/sdk` que não estão instaladas e são removidas do Worker pelo tree-shaking; veja [Vite+](/docs/tooling/vite-plus). Remova a lista quando a Polar corrigir o seu empacotamento.
 

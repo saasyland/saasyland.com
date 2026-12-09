@@ -9,7 +9,7 @@ metaTitle: "Warstwa prezentacji: komponenty, e-maile, style"
 - `presentation/components/shadcn`: komponenty bazowe shadcn/ui w wariancie React Aria Components
 - `presentation/components/custom`: komponenty aplikacji
 - `presentation/emails`: szablony React Email
-- `presentation/styles`: `globals.css` (jedyny build Tailwinda), `docs.css` (czysty CSS ładowany tylko przez layouty `/docs` i `/blog`), `fonts.css` i `typeset.css`
+- `presentation/styles`: `globals.css` (jedyny build Tailwinda), `docs.css` (czysty CSS ładowany tylko przez layouty `/docs` i `/blog`), `fonts.css`, `typeset.css` i `post-body-editor.css` (czysty CSS importowany tylko przez pole treści w edytorze bloga)
 - `presentation/theme`: `THEME` (jasny, ciemny, systemowy; nazwa cookie; wartość domyślna)
 - `presentation/branding`: nazwa aplikacji, domena, adresy URL i repozytorium GitHub
 - `presentation/document-assets.ts`: arkusz stylów dokumentu i fonty ładowane wstępnie dla każdego języka
@@ -17,7 +17,7 @@ metaTitle: "Warstwa prezentacji: komponenty, e-maile, style"
 ## Organizacja komponentów
 
 - Współdzielone komponenty to pliki leżące bezpośrednio w `custom/`, na przykład `footer.tsx`, `navigation.tsx`, `data-grid.tsx` i `locale-switcher.tsx`.
-- Komponenty jednej części serwisu znajdują się w jej folderze: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/` lub `settings/`. Strony panelu administracyjnego mają własne foldery, np. `admin/payments/revenue-chart.tsx` lub `admin/users/reset-password-dialog.tsx`.
+- Komponenty jednej części serwisu znajdują się w jej folderze: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` lub `settings/`. Strony panelu administracyjnego mają własne foldery, np. `admin/payments/revenue-chart.tsx` lub `admin/users/reset-password-dialog.tsx`.
 - Każdy plik zawiera jeden widżet, dialog, formularz lub definicję kolumn. Kolumny tabel znajdują się w `<entity>-columns.tsx` obok pozostałych komponentów strony.
 - Pliki tras tylko składają strony z tych komponentów. Dane współdzielone przez kilka plików znajdują się w `src/data`; stała używana przez jeden komponent zostaje w jego pliku.
 

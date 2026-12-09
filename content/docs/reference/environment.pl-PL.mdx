@@ -7,7 +7,7 @@ description: "Pliki środowiskowe, sekrety i bindingi Cloudflare dla każdego ś
 
 | Plik               | W repozytorium | Używany przez                                                                                                                                        |
 | ------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.env.example`     | Tak            | Wymienia wszystkie sekrety z pustymi wartościami                                                                                                     |
+| `.env.example`     | Tak            | Wymienia z pustymi wartościami wszystkie sekrety, których wymagają wdrażane środowiska                                                               |
 | `.env.development` | Nie            | `bun run dev`, `polar:verify:development`, `db:seed:local` (`LOCAL_ADMIN_PASSWORD`)                                                                  |
 | `.env.preview`     | Nie            | `deploy:preview` (zadeklarowane sekrety), `auth:verify:preview`, `polar:verify:preview`, `db:studio:preview`, `db:introspect:preview`                |
 | `.env.production`  | Nie            | `deploy:production` (zadeklarowane sekrety), `auth:verify:production`, `polar:verify:production`, `db:studio:production`, `db:introspect:production` |

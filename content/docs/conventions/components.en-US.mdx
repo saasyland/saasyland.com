@@ -28,16 +28,16 @@ Props carry only what the parent alone knows: the record a dialog edits (`chapte
 
 ```tsx
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly title: LocalizedText }
+  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
   readonly courseId: string
-  readonly trigger: ReactNode
+  readonly isOpen: boolean
+  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, trigger }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
 ```
 
 - A file is named after the component it exports, declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. The file also exports the companions that only make sense beside it, and nothing else: the parts of a compound component (`HighlightGroup` and `HighlightItem`), the fields that several forms share (`course-fields.tsx`), a page's skeletons (`docs-pending.tsx`), or a piece another screen of the same feature renders (`UnlockLink` in `locked-lesson.tsx`, `Price` in `pricing.tsx`).
@@ -58,7 +58,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 A two-way choice is two entries, the second negated, as in `newsletter-form.tsx` above. Keys can be computed: `curriculum.tsx` writes `[COMPACT_COLUMNS]: compact`. A long class string used more than once in a file becomes a constant in that file, such as `HEADING_CLASSNAME` in `src/presentation/components/custom/footer.tsx`. Class strings that several files share live in `src/data`, as the call-to-action classes `CTA_CLASSES` in `src/data/cta.ts` do.
 
-`~/src/lib/cn` is required, not a preference. It is `createCn` built from `src/lib/cn.config.ts` and the tables `bun run generate:cn` writes to `.source/cn-tables.ts`. The config registers the project's type tokens (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title`, `text-statement`, `text-price` and the `text-headline-*` and `text-display-*` sizes) as font sizes. A plain `cn` would read them as colours and drop one of two classes it believes conflict: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` would lose the font size. Use those tokens for type instead of raw sizes, and theme colours (`text-foreground`, `text-muted-foreground`, `bg-card`) instead of fixed ones.
+`~/src/lib/cn` is required, not a preference. It is `createCn` built from `src/lib/cn.config.ts` and the tables `bun run generate:cn` writes to `.source/cn-tables.ts`. The config registers the project's type tokens (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` and the `text-headline-*` and `text-display-*` sizes) as font sizes. A plain `cn` would read them as colours and drop one of two classes it believes conflict: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` would lose the font size. Use those tokens for type instead of raw sizes, and theme colours (`text-foreground`, `text-muted-foreground`, `bg-card`) instead of fixed ones.
 
 Corners take their radius from the scale by the kind of element: `rounded-lg` for surfaces such as cards, dialogs and popovers, `rounded-md` for controls such as buttons, inputs and badges, `rounded-sm` for elements inside a padded surface or control, such as menu items and tab triggers, and `rounded-full` for circles and pills. An inner element never has a larger radius than its container. The lint rule `radius/no-off-scale` fails `bun run check` on any other step or an arbitrary radius; see [Theme](/docs/ui/theme#corner-radius).
 
@@ -82,7 +82,7 @@ A provider whose value changes after hydration never wraps a route `<Outlet />`.
 
 - `AriaProvider` wraps the root outlet in `__root.tsx` and `TranslationsProvider` wraps the document body, because every screen needs them and their values are ready at hydration.
 - `ThemeProvider` wraps only the `Toaster` in `__root.tsx` and the `ThemeSwitch` in `_site.docs.tsx`.
-- `MotionProvider` wraps the landing sections in `_site._marketing.index.tsx`, the post list in `_site._marketing.blog.index.tsx` and on the archive pages of `_site._marketing.blog.page.$page.tsx`, the course cards in `_site._marketing.courses.index.tsx`, and the tier cards in `license-offer.tsx`.
+- `MotionProvider` wraps only the parts of a page that animate, such as the landing sections and the tier cards in `license-offer.tsx`; [Providers](/docs/architecture/providers) lists every place it is mounted.
 
 The reason, measured, is on [Performance](/docs/conventions/performance).
 

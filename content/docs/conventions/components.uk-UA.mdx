@@ -28,16 +28,16 @@ description: "Мінімум абстракцій, компоненти, що с
 
 ```tsx
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly title: LocalizedText }
+  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
   readonly courseId: string
-  readonly trigger: ReactNode
+  readonly isOpen: boolean
+  readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, trigger }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isOpen, setOpen] = useState(false)
 ```
 
 - Файл названо за компонентом, який він експортує й оголошує як `export const Name = (...): JSX.Element =>`. Компонент, який може нічого не рендерити, повертає `JSX.Element | undefined`. Файл також експортує супутні частини, які мають сенс лише поруч із ним, і нічого більше: частини складеного компонента (`HighlightGroup` і `HighlightItem`), поля, спільні для кількох форм (`course-fields.tsx`), скелетони сторінки (`docs-pending.tsx`) або фрагмент, який рендерить інший екран тієї самої функції (`UnlockLink` у `locked-lesson.tsx`, `Price` у `pricing.tsx`).
@@ -58,7 +58,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 Вибір із двох варіантів — це два записи, другий із запереченням, як у `newsletter-form.tsx` вище. Ключі можуть бути обчисленими: `curriculum.tsx` пише `[COMPACT_COLUMNS]: compact`. Довгий рядок класів, який використовується у файлі більше одного разу, стає константою в цьому файлі, як-от `HEADING_CLASSNAME` у `src/presentation/components/custom/footer.tsx`. Рядки класів, спільні для кількох файлів, лежать у `src/data`, як-от класи закликів до дії `CTA_CLASSES` у `src/data/cta.ts`.
 
-`~/src/lib/cn` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/lib/cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
+`~/src/lib/cn` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/lib/cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
 
 Кути беруть радіус зі шкали за видом елемента: `rounded-lg` для поверхонь, як-от картки, діалоги й поповери, `rounded-md` для елементів керування, як-от кнопки, поля й бейджі, `rounded-sm` для елементів усередині поверхні чи елемента керування з внутрішнім відступом, як-от пункти меню й перемикачі вкладок, і `rounded-full` для кіл і пігулок. Внутрішній елемент ніколи не має більшого радіуса, ніж його контейнер. Правило лінтера `radius/no-off-scale` провалює `bun run check` на будь-якому іншому ступені чи довільному радіусі; див. [Тема](/docs/ui/theme#corner-radius).
 
@@ -82,7 +82,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 - `AriaProvider` обгортає кореневий outlet у `__root.tsx`, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану, а їхні значення готові на момент гідратації.
 - `ThemeProvider` обгортає лише `Toaster` у `__root.tsx` і `ThemeSwitch` у `_site.docs.tsx`.
-- `MotionProvider` обгортає розділи лендингу в `_site._marketing.index.tsx`, список дописів у `_site._marketing.blog.index.tsx` і на сторінках архіву в `_site._marketing.blog.page.$page.tsx`, картки курсів у `_site._marketing.courses.index.tsx`, а також картки тарифів у `license-offer.tsx`.
+- `MotionProvider` обгортає лише ті частини сторінки, що анімуються, як-от розділи лендингу й картки тарифів у `license-offer.tsx`; усі місця, де його змонтовано, перелічує сторінка [Провайдери](/docs/architecture/providers).
 
 Причину, підтверджену вимірюваннями, наведено на сторінці [Продуктивність](/docs/conventions/performance).
 

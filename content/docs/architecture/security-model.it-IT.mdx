@@ -29,7 +29,7 @@ Le guard decidono solo cosa vede l’utente. **Il middleware delle server functi
 - `getRequestSession` aggira la cache dei cookie e memoizza la sessione per il resto della richiesta.
 - Dalla sessione inviata al browser viene rimosso il token.
 - `tanstackStartCookies` è l’ultimo plugin di Better Auth, così i cookie impostati durante una server function arrivano nella risposta.
-- Gli host consentiti sono fissi per ogni modalità di build: `saasyland.com` in produzione, `preview.saasyland.com` in preview, `localhost:3000` e `127.0.0.1:3000` in sviluppo e, in test, anche `localhost` e `127.0.0.1` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, così più worktree possono eseguire la suite nel browser nello stesso momento.
+- Gli host consentiti sono fissi per ogni modalità di build: `saasyland.com` in produzione, `preview.saasyland.com` in preview, <RepositoryFact name="localHosts" /> in sviluppo e, in test, anche `localhost` e `127.0.0.1` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, così più worktree possono eseguire la suite nel browser nello stesso momento.
 
 Better Auth gestisce anche la verifica dell’email (un nuovo account accede subito; la chiave di licenza, il portale cliente, le lezioni a pagamento e un accesso successivo con password attendono l’indirizzo confermato), il reset della password (che revoca le sessioni esistenti), OAuth con GitHub e Google (token cifrati a riposo), l’autenticazione a due fattori e l’impersonificazione da parte degli admin. Gli identificatori di verifica vengono memorizzati come hash.
 
@@ -58,7 +58,7 @@ Anche i bundle di template della CLI restano in un bucket R2 privato. L’API de
 - `withRequest` trasforma gli errori imprevisti in `INTERNAL_ERROR` e registra l’originale nei log del server, così i dettagli interni non raggiungono mai il client.
 - I webhook di Polar vengono verificati con `POLAR_WEBHOOK_SECRET` prima di qualsiasi modifica alle licenze.
 - I secret vengono letti da `cloudflare:workers` solo dal codice server: moduli solo server, handler di server function e helper importati solo da questi. `scripts/verify-build.ts` fa fallire la build quando un asset client importa `cloudflare:workers`.
-- Le aree private (`/admin`, `/app`, `/auth`, `/newsletter`) non vengono mai prerenderizzate, e nemmeno le pagine dei corsi, che mostrano i blocchi e i progressi di ogni spettatore.
+- Le aree private (`/admin`, `/app`, `/auth`, `/newsletter`) non vengono mai prerenderizzate, e nemmeno le pagine dei corsi, che mostrano i blocchi e i progressi di ogni spettatore, né l’anteprima della landing page sotto `/preview`.
 
 ## Pagine correlate
 

@@ -117,7 +117,7 @@ Muestra alternativas con un par de condiciones `&&` o un retorno anticipado en l
 
 ## Proveedores
 
-Los proveedores que cambian después de la hidratación envuelven solo los widgets que los necesitan, nunca un `Outlet` de ruta: `ThemeProvider` envuelve el `Toaster` y el `ThemeSwitch` de la documentación, y `MotionProvider` envuelve las secciones de la página de inicio, la lista del blog, las páginas de archivo del blog y las tarjetas de niveles de `LicenseOffer`. `AriaProvider` envuelve el outlet raíz y `TranslationsProvider` envuelve el cuerpo del documento, porque todas las pantallas los necesitan.
+Los proveedores que cambian después de la hidratación envuelven solo los widgets que los necesitan, nunca un `Outlet` de ruta: `ThemeProvider` envuelve el `Toaster` y el `ThemeSwitch` de la documentación, y `MotionProvider` envuelve solo las partes que se animan, como las secciones de la página de inicio y las tarjetas de niveles de `LicenseOffer` ([Providers](/docs/architecture/providers) las enumera todas). `AriaProvider` envuelve el outlet raíz y `TranslationsProvider` envuelve el cuerpo del documento, porque todas las pantallas los necesitan.
 
 ## Guías relacionadas
 

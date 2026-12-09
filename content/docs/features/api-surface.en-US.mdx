@@ -31,7 +31,7 @@ Application operations are `createServerFn` functions in `src/modules/<table>/us
 
 - The Worker skips locale redirects for `/api` and `/_serverFn`. Their URLs carry no locale, so `getCurrentLocale()` returns `en-US` for them on the server; code that needs a locale receives it as input or reads it from a `callbackURL`.
 - The build does not prerender `/api`.
-- `/media/*` is not a TanStack Start route: the Worker sends it to `serveMedia` before locale handling. See [Cloudflare R2](/docs/integrations/cloudflare-r2). Nor is `/bundles/*`, which the Worker sends to `serveBundle`; see [CLI licence API](/docs/features/cli-licence-api#template-bundles).
+- `/media/*`, `/bundles/*`, `/sitemap.xml` and `/sitemap-courses.xml` are not TanStack Start routes: `REQUEST_HANDLERS` in `src/server.ts` answers them before locale handling. Under `/media/`, `serveBusinessLogo` answers the business logo, `serveCover` the course covers, `serveAttachment` the lesson materials and `serveMedia` the rest (see [Cloudflare R2](/docs/integrations/cloudflare-r2)); `serveSitemapIndex` and `serveCourseSitemap` answer the two sitemaps, and `serveBundle` answers `/bundles/*` (see [CLI licence API](/docs/features/cli-licence-api#template-bundles)).
 - Handler tests live in `src/routes/api/__test__/`, one file per handler: `auth.test.ts` and `index.test.ts`. `cli.v1.test.ts` covers the route files of the CLI licence API, whose behaviour is tested in `src/modules/license/__test__/license.api.integration.test.ts` and, for bundles, `license.bundles.integration.test.ts`.
 
 ## Related guides

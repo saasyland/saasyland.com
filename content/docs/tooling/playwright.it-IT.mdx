@@ -32,7 +32,7 @@ bun run test:journey
 
 ## Configurazione [#configuration]
 
-`playwright.config.ts` esegue le spec in `e2e/specs/`, definisce i progetti `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` oppure `http://127.0.0.1:3000` (`LOCAL_SERVER_ORIGIN` da `src/data/local-server.ts`). In locale il comando del web server esegue `db:reset:test`, `build:test` e `start:test`, e riutilizza un server che risponde già a quell’URL. In CI un job prepara la build, ciascuno dei <RepositoryFact name="e2eShards" /> shard che si dividono la suite la estrae, e Playwright si limita ad avviare il server ([CI/CD](/docs/tooling/ci-cd#checks)).
+`playwright.config.ts` esegue le spec in `e2e/specs/`, definisce i progetti `chromium` (Desktop Chrome) e `webkit` (Desktop Safari) e usa `PLAYWRIGHT_BASE_URL` oppure <RepositoryFact name="localServerOrigin" /> (`LOCAL_SERVER_ORIGIN` da `src/data/local-server.ts`). In locale il comando del web server esegue `db:reset:test`, `build:test` e `start:test`, e riutilizza un server che risponde già a quell’URL. In CI un job prepara la build, ciascuno dei <RepositoryFact name="e2eShards" /> shard che si dividono la suite la estrae, e Playwright si limita ad avviare il server ([CI/CD](/docs/tooling/ci-cd#checks)).
 
 | Impostazione | Locale                                           | CI                                             |
 | ------------ | ------------------------------------------------ | ---------------------------------------------- |
@@ -44,7 +44,7 @@ bun run test:journey
 
 ## Eseguire la suite accanto ad altri worktree [#running-beside-other-worktrees]
 
-La build di test accetta richieste solo dagli host di cui si fida in modalità test, perché Better Auth e i link della newsletter controllano l’host della richiesta: `127.0.0.1:3000` e `localhost:3000`, e `127.0.0.1` e `localhost` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, fissate da `TEST_SERVER_PORTS` in `src/data/local-server.ts`. Su qualsiasi altra porta le pagine di accesso e dei corsi falliscono, quindi `playwright.config.ts` si ferma prima di compilare qualcosa quando `PLAYWRIGHT_BASE_URL` indica un altro host.
+La build di test accetta richieste solo dagli host di cui si fida in modalità test, perché Better Auth e i link della newsletter controllano l’host della richiesta: <RepositoryFact name="localHosts" />, e `127.0.0.1` e `localhost` sulle porte da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, fissate da `TEST_SERVER_PORTS` in `src/data/local-server.ts`. Su qualsiasi altra porta le pagine di accesso e dei corsi falliscono, quindi `playwright.config.ts` si ferma prima di compilare qualcosa quando `PLAYWRIGHT_BASE_URL` indica un altro host.
 
 `PLAYWRIGHT_BASE_URL` è l’unica impostazione che sceglie la porta: Playwright apre quell’URL e avvia `start:test` sulla sua porta. Quando altri worktree eseguono le loro suite nello stesso momento, dai a ogni worktree una porta tutta sua dell’intervallo. Controlla che nulla sia in ascolto su quella porta, poi eseguici la suite:
 
@@ -145,7 +145,7 @@ I test vengono eseguiti uno dopo l’altro perché ognuno si registra dall’ind
 
 Ogni dispositivo della CLI è una directory nella cartella di output del test che la CLI usa come home, e la CLI viene eseguita senza nient’altro nel suo ambiente che `PATH`, quella home, una cache di npm e le variabili `SAASYLAND_*`, così nessuna credenziale della suite la raggiunge. Un ordine che un test fallito lascia pagato viene rimborsato alla fine del test. Gli account restano sulla preview, ciascuno con una licenza rimborsata.
 
-La suite legge questi valori dall’ambiente, o da `.env.preview` quando il file esiste, e si ferma prima del primo test se mancano; nella CI, `journey.yml` li legge dall’ambiente GitHub `Preview`:
+La suite legge questi valori dall’ambiente, o da `.env.preview` quando il file esiste, e si ferma prima del primo test se mancano; un valore dell’ambiente prevale sul file. Nella CI, `journey.yml` li legge dall’ambiente GitHub `Preview`. Il `POLAR_ACCESS_TOKEN` del sito in `.env.preview` ha solo gli scope elencati in [Configurazione di Polar](/docs/getting-started/polar-setup), senza `benefits:read`, quindi un’esecuzione locale imposta nell’ambiente il token sandbox della suite del percorso cliente:
 
 | Variabile                                                                       | Uso                                                                                                                                                                |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

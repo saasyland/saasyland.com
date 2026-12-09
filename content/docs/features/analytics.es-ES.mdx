@@ -6,12 +6,12 @@ metaTitle: "Analítica sin cookies: páginas vistas y embudo"
 
 ## En la consola de administración
 
-`/admin/analytics`, en **Analítica** dentro del menú de administración, muestra los últimos 7 o 30 días. El periodo se elige arriba de la página y queda en la dirección como `?range=7d`:
+`/admin/analytics`, en **Analítica** dentro del menú de administración, muestra la última semana o el último mes, los periodos <RepositoryFact name="analyticsRanges" /> de `ANALYTICS_RANGES` (`src/data/admin-analytics.ts`). El periodo se elige arriba de la página y queda en la dirección como `?range=7d`:
 
 - **Tráfico**: las páginas vistas y las visitas del periodo, y las páginas vistas por día.
-- **Páginas más vistas**, **Fuentes** y **Países**: las diez páginas más vistas, de dónde vinieron las visitas, por la etiqueta de campaña o, si no la hay, por el sitio que enlazó aquí, y el país de cada visita.
+- **Páginas más vistas**, **Fuentes** y **Países**: las <RepositoryFact name="analyticsTopRows" /> páginas más vistas (`ANALYTICS_TOP_ROWS`), de dónde vinieron las visitas, por la etiqueta de campaña o, si no la hay, por el sitio que enlazó aquí, y el país de cada visita.
 - **Embudo de registro y pago**: cuántas veces se alcanzó cada paso en el periodo, desde las visitas hasta los proyectos generados, con la proporción de cada paso respecto al anterior.
-- **Retención de compradores**: las licencias compradas en cada uno de los últimos 12 meses y cuántas de ellas se activaron, se usaron para generar un proyecto y siguen activas.
+- **Retención de compradores**: las licencias compradas en cada uno de los últimos <RepositoryFact name="buyerRetentionMonths" /> meses y cuántas de ellas se activaron, se usaron para generar un proyecto y siguen activas.
 - **Pérdida de clientes**: la proporción de suscripciones activas al inicio del periodo que terminaron, las suscripciones activas con la cancelación programada y la proporción de pedidos del periodo que se reembolsaron.
 
 Cada sección carga por separado y muestra su esqueleto hasta que llegan sus datos. Las funciones de servidor ejecutan `authorized({ order: ["read"] })`, así que solo un administrador puede leerlas.
@@ -25,16 +25,16 @@ No se guarda nada en el navegador ni se añade ningún script a las páginas. A 
 
 Cada evento registra estos campos y nada más:
 
-| Campo     | Valor                                                                                                                                                     |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host      | El host del sitio, de modo que preview y producción comparten el conjunto de datos y cada uno lee solo los suyos                                          |
-| Ruta      | La ruta de la página sin el prefijo de idioma ni la cadena de consulta                                                                                    |
-| Idioma    | El idioma de la página                                                                                                                                    |
-| Entrada   | Si la página se abrió desde otro sitio o escribiendo la dirección                                                                                         |
-| Referente | En una entrada, el nombre de host del sitio que enlazó aquí                                                                                               |
-| Campaña   | En una entrada, `utm_source`, `utm_medium` y `utm_campaign`, reducidos a letras, dígitos, puntos, guiones y guiones bajos, con un máximo de 64 caracteres |
-| País      | El código de país de dos letras de la cabecera `cf-ipcountry` de Cloudflare                                                                               |
-| Paquete   | El paquete que eligió un enlace de precios o un pago                                                                                                      |
+| Campo     | Valor                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host      | El host del sitio, de modo que preview y producción comparten el conjunto de datos y cada uno lee solo los suyos                                                                                        |
+| Ruta      | La ruta de la página sin el prefijo de idioma ni la cadena de consulta                                                                                                                                  |
+| Idioma    | El idioma de la página                                                                                                                                                                                  |
+| Entrada   | Si la página se abrió desde otro sitio o escribiendo la dirección                                                                                                                                       |
+| Referente | En una entrada, el nombre de host del sitio que enlazó aquí                                                                                                                                             |
+| Campaña   | En una entrada, `utm_source`, `utm_medium` y `utm_campaign`, reducidos a letras, dígitos, puntos, guiones y guiones bajos, con un máximo de <RepositoryFact name="analyticsTextMaxLength" /> caracteres |
+| País      | El código de país de dos letras de la cabecera `cf-ipcountry` de Cloudflare                                                                                                                             |
+| Paquete   | El paquete que eligió un enlace de precios o un pago                                                                                                                                                    |
 
 No se registra ninguna dirección IP, agente de usuario, cookie ni identificador, así que no se pueden vincular dos eventos entre sí ni con una persona. El agente de usuario solo se lee para dejar fuera a los rastreadores. Analytics Engine conserva los eventos durante tres meses y después los borra.
 

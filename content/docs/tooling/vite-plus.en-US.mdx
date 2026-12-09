@@ -5,7 +5,7 @@ metaTitle: "What Is Vite+? The vp Toolchain in Practice"
 metaDescription: "Vite+ puts Vite, Vitest, oxlint and oxfmt behind one vp command. How a production SaaS runs its dev server, builds, tests, lint and Git hooks with it."
 ---
 
-Vite+ (`vite-plus`, command `vp`) bundles Vite, Vitest, oxlint and oxfmt behind one CLI, and `vite.config.ts` configures all of them. `package.json` overrides `vite` with `@voidzero-dev/vite-plus-core` and pins `vitest` to 5.1.0. `vite-plus` is pinned to an exact version too; upgrade all three together with `vp migrate`, not `bun update`. The package scripts call `vp`; outside them use the global Vite+ CLI or `bunx vp`.
+Vite+ (`vite-plus`, command `vp`) bundles Vite, Vitest, oxlint and oxfmt behind one CLI, and `vite.config.ts` configures all of them. `package.json` overrides `vite` with `@voidzero-dev/vite-plus-core` and pins `vitest` to an exact version. `vite-plus` is pinned to an exact version too; upgrade all three together with `vp migrate`, not `bun update`. The package scripts call `vp`; outside them use the global Vite+ CLI or `bunx vp`.
 
 | Command           | Used by                                           |
 | ----------------- | ------------------------------------------------- |
@@ -38,9 +38,9 @@ Vite+ (`vite-plus`, command `vp`) bundles Vite, Vitest, oxlint and oxfmt behind 
 - `deployedWorker` (`scripts/deployed-worker.ts`): rebuilds the Worker after prerendering without the compiled docs and blog pages and without the landing and legal page translations; see [Cloudflare Workers](/docs/integrations/cloudflare-workers).
 - `saasyland:polar-sdk-optional-peers`: marks the optional peer dependencies of `@polar-sh/sdk` that are not installed as external (`build.rolldownOptions.external`); see [Dependencies](/docs/conventions/dependencies).
 
-The dev server listens on `localhost:3000` and fails if the port is taken. `resolve.tsconfigPaths` provides the `~/` import alias. The same file holds the `fmt`, `lint`, `staged` and `test` sections; see [Lint and format](/docs/tooling/lint-format) and [Testing](/docs/tooling/testing).
+The dev server listens on <RepositoryFact name="devServerHost" /> and fails if the port is taken. `resolve.tsconfigPaths` provides the `~/` import alias. The same file holds the `fmt`, `lint`, `staged` and `test` sections; see [Lint and format](/docs/tooling/lint-format) and [Testing](/docs/tooling/testing).
 
-`vp preview`, which `start`, `start:test` and prerendering run, listens on `127.0.0.1:3000`, the `LOCAL_SERVER` address in `src/data/local-server.ts`, and Playwright opens that address; prerendering uses the same address with a free port. With `localhost`, the server would listen only on the first address Node resolves the name to, `::1`, and every client would try `::1` and then `127.0.0.1`, giving each a short time to answer: on a busy machine that time runs out before the client sees the connection, the client gives up on `::1`, finds nothing on `127.0.0.1`, and prerendering stops with `ETIMEDOUT ::1` and `ECONNREFUSED 127.0.0.1`.
+`vp preview`, which `start`, `start:test` and prerendering run, listens on <RepositoryFact name="localServerHost" />, the `LOCAL_SERVER` address in `src/data/local-server.ts`, and Playwright opens that address; prerendering uses the same address with a free port. With `localhost`, the server would listen only on the first address Node resolves the name to, `::1`, and every client would try `::1` and then `127.0.0.1`, giving each a short time to answer: on a busy machine that time runs out before the client sees the connection, the client gives up on `::1`, finds nothing on `127.0.0.1`, and prerendering stops with `ETIMEDOUT ::1` and `ECONNREFUSED 127.0.0.1`.
 
 `polarVitePlugins` in `src/integrations/polar/polar.vite.ts` returns a plugin whose `config` hook lists the optional peer dependencies of `@polar-sh/sdk` (OpenTelemetry and `ioredis`) in `build.rolldownOptions.external`. They are not installed, and the module that imports them is tree-shaken out of the Worker.
 

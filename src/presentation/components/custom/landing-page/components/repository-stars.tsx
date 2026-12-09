@@ -43,7 +43,7 @@ export const OpenSourceLink = ({ className }: { readonly className?: string }): 
       to={ROUTES.OPEN_SOURCE}
     >
       <Github className="size-3.5 shrink-0" />
-      {t("openSource")} <RepositoryStars className="self-stretch border-l border-border pl-2" />
+      {t("openSource")} <RepositoryStars className="ml-1 self-stretch border-l border-border pl-3" />
     </Link>
   )
 }

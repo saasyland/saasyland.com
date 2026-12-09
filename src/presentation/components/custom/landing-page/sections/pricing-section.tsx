@@ -96,7 +96,7 @@ const OtherOptions = (): JSX.Element => {
             <a className={cn(SECONDARY_ACTION_CLASSES, "gap-2")} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank">
               <Github className="size-4 shrink-0" />
               {t("repository-facts.free.cta")}{" "}
-              <RepositoryStars className="ml-1 self-stretch border-l border-border pl-3 font-medium text-muted-foreground" />
+              <RepositoryStars className="ml-2 self-stretch border-l border-border pl-4 font-medium text-muted-foreground" />
             </a>
           }
           body={t("repository-facts.free.body", REPOSITORY_FACTS)}

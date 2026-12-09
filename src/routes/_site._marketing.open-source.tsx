@@ -100,7 +100,7 @@ const OpenSourcePage = (): JSX.Element => {
           <a className={CTA_CLASSES.PRIMARY} href={APP_GITHUB_URL} rel="noopener noreferrer" target="_blank">
             <Github className="size-3.5 shrink-0" />
             {t("ctaPrimary")}
-            <RepositoryStars className="ml-1 self-stretch border-l border-primary-foreground/20 pl-2.5" />
+            <RepositoryStars className="ml-3.5 self-stretch border-l border-primary-foreground/20 pl-5" />
           </a>
           <a className={CTA_CLASSES.SECONDARY} href={`#${CLI_SECTION_ID}`}>
             {t("ctaSecondary")}

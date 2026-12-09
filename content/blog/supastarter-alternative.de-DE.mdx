@@ -6,7 +6,7 @@ metaDescription: "Supastarter-Alternativen im Vergleich: MakerKit, TurboStarter,
 excerpt: Supastarter ist der stärkste kostenpflichtige Wettbewerber in dieser Kategorie und verdient eine faire Betrachtung. Der Unterschied zwischen beiden Produkten ist eine einzige Architekturentscheidung vor deinem ersten Commit, und sie bestimmt, wie sich jedes Update in den nächsten zwei Jahren anfühlt.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "Ein Raster grauer Quadrate, mehrere davon durchgestrichen, neben einem kleineren Raster weißer Quadrate mit einem cyanfarbenen: eine Kopie ausdünnen oder nur erzeugen, was du brauchst."
 tags:
@@ -24,13 +24,13 @@ faq:
   - question: Was ist am Git-Upstream-Updatemodell falsch?
     answer: "Nichts, bis du etwas anpasst. Die Konfliktfläche eines Updates ist die Schnittmenge aus deren Änderungen und deinen, und sie wächst nur, weil ein Rebase jeden deiner Commits auf ihre aufspielt. Schlimmer noch: Löschungen werden nicht gemerkt. Code, den du entfernt hast, weil du ihn nicht brauchtest, steht weiterhin im Upstream, also kollidiert jedes Update, das ihn ändert, erneut mit deiner Löschung, und du entscheidest dieselbe Frage für immer neu."
   - question: Was kostet Supastarter im Vergleich zu SaaSy Land?
-    answer: "Supastarter nennt 349 $ für einen Entwicklerplatz, 799 $ für bis zu fünf und 1.499 $ für bis zu zehn, jeweils für ein Framework. SaaSy Land wird nicht pro Nutzerplatz berechnet: Core für <corePrice></corePrice> deckt die eigenen Produkte des Käufers ab, Complete für <completePrice></completePrice> ergänzt jetzt Prioritätssupport und, sobald sie kommen, reactprojects.com, angularprojects.com und den Videokurs, und Agency für <agencyPrice></agencyPrice> deckt zusätzlich Kundenprojekte ab, wobei die Teamplätze für den Kurs, reactprojects.com und angularprojects.com noch kommen. Jedes Paket ist eine einzige Zahlung unter der kommerziellen Lizenz, und jeder Schlüssel läuft auf {coreMachines, number}, {completeMachines, number} oder {agencyMachines, number} Geräten gleichzeitig, wie die Preiskarten zeigen."
+    answer: "Supastarter nennt 349 $ für einen Entwicklerplatz, bis zum 31. Dezember 2026 zum Aktionspreis von 249 $, 799 $ für bis zu fünf und 1.499 $ für bis zu zehn, jeweils für ein Framework. SaaSy Land wird nicht pro Nutzerplatz berechnet: Core für <corePrice></corePrice> deckt die eigenen Produkte des Käufers ab, Complete für <completePrice></completePrice> ergänzt jetzt Prioritätssupport und, sobald sie kommen, reactprojects.com, angularprojects.com und den Videokurs, und Agency für <agencyPrice></agencyPrice> deckt zusätzlich Kundenprojekte ab, wobei die Teamplätze für den Kurs, reactprojects.com und angularprojects.com noch kommen. Jedes Paket ist eine einzige Zahlung unter der kommerziellen Lizenz, und jeder Schlüssel läuft auf {coreMachines, number}, {completeMachines, number} oder {agencyMachines, number} Geräten gleichzeitig, wie die Preiskarten zeigen."
   - question: Hat Supastarter Tests?
     answer: "Die Dokumentation nennt E2E-Tests mit Playwright, und die sind echt und nützlich, und laut Changelog laufen Lint, Typprüfungen und Unit-Tests bei jedem Pull-Request. Was die öffentliche Dokumentation nicht beschreibt, ist eine durchgesetzte Coverage-Schwelle. Genau auf diese Unterscheidung kommt es an: E2E-Tests beweisen, dass der Happy Path heute funktioniert, ein Coverage-Gate verhindert, dass der ungetestete Zweig jemals gemergt wird."
   - question: Ist ein Monorepo mit vier Apps etwas Gutes?
     answer: "Es ist ein echter Vorteil, wenn du Marketing-Website, App, Dokumentation und Mail-Vorschau vom ersten Tag an getrennt deployen willst. Es sind Kosten, wenn du ein einziges Deployable wolltest, denn nun pflegst du vier package.json-Dateien, vier tsconfigs und vier Build-Pipelines für ein Produkt, das eine Person schreibt."
   - question: Kann ich Supastarter für Kundenprojekte verwenden?
-    answer: "Ja, mit dem Paket Agency für 1.499 $ für bis zu zehn Entwicklerplätze, das ausdrücklich White-Label-fähig ist. Das Agency-Paket von SaaSy Land für <agencyPrice></agencyPrice> deckt ebenfalls Kundenprojekte ab, und seine CLI erzeugt schon heute White-Label-Projekte. Es lizenziert die kaufende Person oder Organisation und ihr autorisiertes Personal ohne Preis pro Nutzerplatz, auf bis zu {agencyMachines, number} Geräten gleichzeitig; Kunden erhalten keine Lizenz zur Nutzung der CLI."
+    answer: "Ja, mit jedem Paket. Seine Lizenz erlaubt nach dem Stand vom 9. Dezember 2026, mehrere Endprodukte für sich selbst oder für mehrere Kunden zu erstellen, und Freelancer dürfen im Auftrag eines Kunden kaufen; die Preisseite nennt unbegrenzte Kundenprojekte und White-Label nur beim Paket Agency für 1.499 $ für bis zu zehn Entwicklerplätze. SaaSy Land zieht die Grenze anders: Core und Complete decken die eigenen Produkte des Käufers ab, und für Kundenprojekte braucht es das Agency-Paket für <agencyPrice></agencyPrice>, dessen CLI schon heute White-Label-Projekte erzeugt. Es lizenziert die kaufende Person oder Organisation und ihr autorisiertes Personal ohne Preis pro Nutzerplatz, auf bis zu {agencyMachines, number} Geräten gleichzeitig; Kunden erhalten keine Lizenz zur Nutzung der CLI."
   - question: Welches eignet sich besser für KI-Coding-Agenten?
     answer: "Das, dessen Regeln den Build scheitern lassen, statt in einer README zu stehen, denn ein Agent lernt eine Codebasis aus dem, was fehlschlägt. Supastarter führt bei jedem Pull-Request Lint, Typprüfungen und Unit-Tests aus. Das Repository dieser Website, auf dem die Vorlagen von SaaSy Land aufbauen, lässt außerdem einen Pull-Request scheitern, der die Abdeckung unter {coverageThreshold, number} % drückt, dessen Code nicht mehr durch die Typprüfung kommt, sobald ein optionales Feature gelöscht ist, der den Browsertest entfernt, den ein Ablauf für Nutzer oder Admins nennt, oder der in einer seiner {languages, number} Sprachen einen Übersetzungsschlüssel fehlen lässt. Wohin eine Datei innerhalb ihres Feature-Ordners gehört, bleibt eine Konvention, die ein Reviewer prüft."
   - question: Bieten beide Produkte lebenslange Updates?
@@ -51,7 +51,7 @@ Ein fairer Vergleich der beiden kostenpflichtigen React-SaaS-Starter, geschriebe
 
 </Callout>
 
-_Zuletzt geprüft am 4. Dezember 2026, als jede Aussage über Supastarter und die anderen Kits erneut von deren öffentlichen Websites, aus deren Dokumentation und aus deren Changelogs gelesen wurde, unten verlinkt. Jede Zahl über diese Codebasis wird in ihrem eigenen Repository gemessen._
+_Zuletzt geprüft am 4. Dezember 2026, als jede Aussage über Supastarter und die anderen Kits erneut von deren öffentlichen Websites, aus deren Dokumentation und aus deren Changelogs gelesen wurde, unten verlinkt. Die Lizenz und die Preisseite von Supastarter wurden am 9. Dezember 2026 erneut gelesen. Jede Zahl über diese Codebasis wird in ihrem eigenen Repository gemessen._
 
 ## Die Supastarter-Alternativen auf einen Blick
 
@@ -195,17 +195,17 @@ Das wird jeden Monat wichtiger, aus einem Grund, der nichts mit menschlichen Ent
 
 ## Was jedes Produkt tatsächlich kostet
 
-Die Pakete von Supastarter sind Solo für **349 $** für einen Entwicklerplatz, Startup für **799 $** für bis zu fünf Plätze mit einem Beratungsgespräch und priorisiertem Support sowie Agency für **1.499 $** für bis zu zehn Plätze, White-Label-fähig, mit einem privaten Discord-Kanal. Jede Lizenz deckt eine Framework-Version ab: Next.js oder TanStack Start, die beiden, die die Preisseite am 4. Dezember 2026 verkaufte.
+Die Pakete von Supastarter sind Solo für **349 $** für einen Entwicklerplatz, Startup für **799 $** für bis zu fünf Plätze mit einem Beratungsgespräch und priorisiertem Support sowie Agency für **1.499 $** für bis zu zehn Plätze, White-Label-fähig, mit einem privaten Discord-Kanal. Jede Lizenz deckt eine Framework-Version ab: Next.js oder TanStack Start, die beiden, die die Preisseite am 4. Dezember 2026 verkaufte. Am 9. Dezember 2026 gab es Solo bis zum 31. Dezember zum Aktionspreis von 249 $; Startup und Agency behielten ihre Preise.
 
 SaaSy Land Core kostet **<TierPrice tier="core" />**, Complete **<TierPrice tier="complete" />** und Agency **<TierPrice tier="agency" />**. Jedes Paket ist eine einmalige kommerzielle CLI-Lizenz, und die CLI schreibt den bearbeitbaren Anwendungsquellcode in dein eigenes Repository. Core und Complete decken die eigenen Produkte des Käufers ab; Agency deckt zusätzlich Kundenprojekte ab. Keines davon wird pro Entwicklerplatz berechnet: Die einzigen Plätze werden die Teamplätze für den Kurs, reactprojects.com und angularprojects.com sein, die Agency mitbringt und die noch kommen. Gezählt werden dagegen Geräte: Der Schlüssel läuft bei Core auf <ActivationLimit tier="core" /> Geräten gleichzeitig, bei Complete auf <ActivationLimit tier="complete" /> und bei Agency auf <ActivationLimit tier="agency" />, und ein auf der Lizenzseite freigegebenes Gerät macht seinen Aktivierungsplatz für ein anderes frei.
 
-| Käufer                                                       | Supastarter                 | SaaSy Land                    | Geräte gleichzeitig                                |
-| ------------------------------------------------------------ | --------------------------- | ----------------------------- | -------------------------------------------------- |
-| Solo-Gründer                                                 | 349 $                       | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                    |
-| Team mit bis zu <ActivationLimit tier="core" /> Personen     | 799 $                       | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                    |
-| Team mit bis zu <ActivationLimit tier="complete" /> Personen | 799 $                       | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" />                |
-| Agentur, zehn Entwickler                                     | 1.499 $                     | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />                  |
-| Weitere Entwickler                                           | Aktuelle Bedingungen prüfen | <TierPrice tier="agency" />   | Insgesamt bis zu <ActivationLimit tier="agency" /> |
+| Käufer                                                       | Supastarter                          | SaaSy Land                    | Geräte gleichzeitig                                |
+| ------------------------------------------------------------ | ------------------------------------ | ----------------------------- | -------------------------------------------------- |
+| Solo-Gründer                                                 | 349 $ (bis 31. Dezember 2026: 249 $) | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                    |
+| Team mit bis zu <ActivationLimit tier="core" /> Personen     | 799 $                                | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                    |
+| Team mit bis zu <ActivationLimit tier="complete" /> Personen | 799 $                                | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" />                |
+| Agentur, zehn Entwickler                                     | 1.499 $                              | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />                  |
+| Weitere Entwickler                                           | Aktuelle Bedingungen prüfen          | <TierPrice tier="agency" />   | Insgesamt bis zu <ActivationLimit tier="agency" /> |
 
 Die Tabelle rechnet mit einem Gerät pro Entwickler. Jedes CI-Repository, in dem die CLI läuft, belegt einen eigenen Aktivierungsplatz, sodass ein Team, das sein Paket bereits ausschöpft, für CI ein Paket höher geht.
 
@@ -267,9 +267,10 @@ Die [Dokumentation](/docs) ist öffentlich, der [Konfigurator](/#cli) läuft liv
 - [Supastarter-Dokumentation](https://supastarter.dev/docs/nextjs), für die Monorepo-Struktur und die vier Apps
 - [Supastarter-Dokumentation zur Einrichtung](https://supastarter.dev/docs/nextjs/setup) und [Update-Anleitung](https://supastarter.dev/docs/nextjs/codebase/update), für den CLI-Befehl und das Git-Upstream-Updatemodell
 - [Supastarter-FAQ](https://supastarter.dev/faq), für eine Framework-Version pro Lizenz
+- [Supastarter-Preisseite](https://supastarter.dev/pricing) und [Lizenz](https://supastarter.dev/legal/license), für den Aktionspreis von Solo und die Kundenprojekte, die die Lizenz erlaubt
 - [Supastarter-Changelog](https://supastarter.dev/changelog), für die Prüfungen, die bei Pull-Requests laufen
 - [MakerKit-Preise](https://makerkit.dev/pricing), [TurboStarter-Preise](https://www.turbostarter.dev/pricing), [ShipFast](https://shipfa.st/) und [Open SaaS](https://opensaas.sh/), für Preise, Lizenzen und Stacks der anderen Kits
 - [SaaSy Land-Dokumentation](/docs) und der [Konfigurator](/#cli), für die Modulliste und die Fragen beim Erzeugen
 - `vite.config.ts` dieses Repositorys, für die oben zitierten Coverage-Schwellen
 
-_Geschrieben von Piotr J. Borowiecki, der SaaSy Land entwickelt. Die Angaben zu Supastarter und den anderen Kits wurden am 4. Dezember 2026 von deren öffentlichen Seiten abgelesen und können sich seitdem geändert haben; die Links führen zur Quelle und nicht zu einem Screenshot. Wenn hier etwas veraltet oder falsch ist, sag es mir, und ich korrigiere es._
+_Geschrieben von Piotr J. Borowiecki, der SaaSy Land entwickelt. Die Angaben zu Supastarter und den anderen Kits wurden am 4. Dezember 2026 von deren öffentlichen Seiten abgelesen, die Lizenz und die Preise von Supastarter erneut am 9. Dezember 2026, und können sich seitdem geändert haben; die Links führen zur Quelle und nicht zu einem Screenshot. Wenn hier etwas veraltet oder falsch ist, sag es mir, und ich korrigiere es._

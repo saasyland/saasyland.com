@@ -117,7 +117,10 @@ const OtherOptions = (): JSX.Element => {
         />
         <OtherOption
           action={
-            <a className={SECONDARY_ACTION_CLASSES} href={CONSULTING_HREF}>
+            <a
+              className={cn(SECONDARY_ACTION_CLASSES, "h-auto min-h-10 max-w-full py-2 text-center text-balance whitespace-normal")}
+              href={CONSULTING_HREF}
+            >
               {t("license.consulting.cta")}
             </a>
           }

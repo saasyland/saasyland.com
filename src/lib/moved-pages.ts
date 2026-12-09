@@ -5,8 +5,17 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { MOVED_PAGES, type MovedPage } from "~/src/data/moved-pages"
 
+import { ROUTES } from "~/src/routes"
+
+const CHANGELOG_DAY = new RegExp(String.raw`^${ROUTES.DOCS.PROJECT.CHANGELOG}/(?<date>\d{4}-\d{2}-\d{2})$`, "u")
+
 export const findMovedPage = (pathname: string): MovedPage | undefined => {
   const page = deLocalizePathname(canonicalizePathname(pathname))
+  const day = CHANGELOG_DAY.exec(page)?.groups?.["date"]
+
+  if (day !== undefined) {
+    return { from: page, hash: day, to: ROUTES.DOCS.PROJECT.CHANGELOG }
+  }
 
   return MOVED_PAGES.find(({ from }) => from === page)
 }

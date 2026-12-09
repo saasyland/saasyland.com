@@ -6,8 +6,7 @@ import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "js
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, latestDays, originOf, readChangelog } from "../../src/lib/changelog"
-import { changelogDayPath } from "../../src/lib/changelog-day"
+import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
@@ -29,8 +28,13 @@ const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
-const DAY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${CHANGELOG_PATH}/"]`
+const SECTION_HEADINGS = `#${DOCS_CONTENT_ID} h2`
+const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
+const UNRELEASED_ID = "unreleased"
 const ENTRY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/pull/"], #${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/commit/"]`
+
+const dayEntryLinks = (date: string): string =>
+  `#${DOCS_CONTENT_ID} h2[id="${date}"] + ul > li > :is(a[href^="${APP_GITHUB_URL}/pull/"], a[href^="${APP_GITHUB_URL}/commit/"])`
 
 interface EntryLink {
   readonly href: string
@@ -97,40 +101,53 @@ test("Polish documentation retains its locale during navigation", async ({ appPa
   await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
 })
 
-test("the changelog shows its newest days in full, every bullet ending with a link to its pull request or commit named for screen readers, and links the page of every day", async ({
+test("the changelog lists every day under its date, newest first, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers", async ({
   appPage,
   page,
 }) => {
   const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const shown = [...unreleased, ...latestDays(days).flatMap(({ entries }) => entries)]
+  const shown = [...unreleased, ...days.flatMap(({ entries }) => entries)]
+  const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...days.map(({ date }) => date)]
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
   const found = await page
     .locator(ENTRY_LINKS)
     .evaluateAll((anchors) => anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })))
   expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
-  const dayLinks = await page.locator(DAY_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))
-  expect(dayLinks).toStrictEqual(days.map(({ date }) => changelogDayPath(date)))
+  expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
+  expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(
+    headings.map((id) => `#${id}`),
+  )
 })
 
-test("a day of the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release", async ({
+test("a link to a day of the changelog, or to the page each day had, opens the changelog at that day", async ({ appPage, page }) => {
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const date = days.at(-1)?.date ?? ""
+  for (const link of [`${CHANGELOG_PATH}#${date}`, `${CHANGELOG_PATH}/${date}`]) {
+    await page.goto(link)
+    await appPage.waitForAppReady()
+    await expect(page).toHaveURL(`${CHANGELOG_PATH}#${date}`)
+    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`)).toBeInViewport()
+  }
+})
+
+test("the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release", async ({
   appPage,
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const firstReleased = days.findLast(({ entries }) => entries.some(({ release }) => release !== undefined))
-  const fromCommit = days.find(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))
   expect(days.at(-1)?.entries.every(({ release }) => release === undefined)).toBe(true)
-  for (const day of new Set([firstReleased, fromCommit, days.at(-1)])) {
-    await page.goto(changelogDayPath(day?.date ?? ""))
-    await appPage.waitForAppReady()
-    const links = await page.locator(ENTRY_LINKS).evaluateAll((anchors) =>
+  expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
+  await page.goto(CHANGELOG_PATH)
+  await appPage.waitForAppReady()
+  for (const { date, entries } of days) {
+    const links = await page.locator(dayEntryLinks(date)).evaluateAll((anchors) =>
       anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
     )
-    const expected = (day?.entries ?? []).flatMap(({ key, release }) =>
+    const expected = entries.flatMap(({ key, release }) =>
       perBullet(key, { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) }),
     )
-    expect(links.toSorted(byEntry)).toStrictEqual(expected.toSorted(byEntry))
+    expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
   }
 })
 

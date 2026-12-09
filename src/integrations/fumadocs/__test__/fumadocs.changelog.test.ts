@@ -3,27 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
-import {
-  addChangelogEntries,
-  changelogEntries,
-  listChangelogDays,
-  listChangelogEntries,
-} from "~/src/integrations/fumadocs/fumadocs.changelog"
+import { addChangelogEntries, changelogEntries, listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
-import { LATEST_CHANGES } from "~/src/data/changelog"
 
 import { CHANGELOG_DIRECTORY } from "~/src/lib/changelog"
 import { MAIN_BRANCH } from "~/src/lib/release"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."
-const CHANGELOG_PAGE = `${INTRODUCTION}\n\n<ChangelogEntries unreleased="Unreleased" latest="Latest changes" days="Changes by day" />\n`
-const DAY_LINKS = [
-  "## Changes by day",
-  "### November 2026",
-  ["- [Sunday, November 15](/docs/project/changelog/2026-11-15)", "- [Friday, November 13](/docs/project/changelog/2026-11-13)"].join("\n"),
-]
+const CHANGELOG_PAGE = `${INTRODUCTION}\n\n<ChangelogEntries unreleased="Unreleased" />\n`
+const MANY_CHANGES = 100
 
 const repositoryWithEntries = (): GitRepository => {
   const repository = createGitRepository()
@@ -59,36 +48,38 @@ beforeEach(() => {
 })
 
 describe("changelog entries", () => {
-  it("groups the newest days under the latest heading until they hold the latest changes, each under its weekday and date, and links every day's own page by month in the page's locale", async () => {
+  it("lists every day in full under its date in the page's locale, newest first, however many changes the newest day holds, and gives each heading the day as its id", async () => {
     const repository = repositoryWithEntries()
 
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-12-01T04:00:00Z")
     repository.writeFile(
       `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`,
-      Array.from({ length: LATEST_CHANGES }, (_, index) => `- Change ${String(index)}.`).join("\n"),
+      Array.from({ length: MANY_CHANGES }, (_, index) => `- Change ${String(index)}.`).join("\n"),
     )
     repository.writeFile(`${CHANGELOG_DIRECTORY}/13.pl-PL.mdx`, "- Zmiana.\n")
     repository.writeFile(`${CHANGELOG_DIRECTORY}/12.pl-PL.mdx`, "- Zmiana.\n")
 
     const page = await listIn(repository, CHANGELOG_PAGE)
 
-    expect(page).toContain("## Latest changes\n\n### Tuesday, December 1\n\n- Change 0.")
-    expect(page).not.toContain("### Sunday, November 15\n\n- ")
-    expect(page).toContain("### December 2026\n\n- [Tuesday, December 1](/docs/project/changelog/2026-12-01)\n\n### November 2026")
+    expect(page).toContain(`## Tuesday, December 1, 2026 [#2026-12-01]\n\n- Change 0.`)
+    expect(page).toContain(
+      `- Change ${String(MANY_CHANGES - 1)}. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]\n\n- The browser`,
+    )
     await expect(
       listChangelogEntries({
         cwd: repository.path,
         path: `${repository.path}/content/docs/project/changelog.pl-PL.mdx`,
         source: CHANGELOG_PAGE,
       }),
-    ).resolves.toContain("### Grudzień 2026\n\n- [Wtorek, 1 grudnia](/docs/project/changelog/2026-12-01)\n\n### Listopad 2026")
-  })
-
-  it("gives every day that reached main its entries as a page of its own, in the locale asked for", async () => {
-    const days = await listChangelogDays({ cwd: repositoryWithEntries().path, locale: I18N.DEFAULT_LOCALE })
-
-    expect([...days.keys()]).toStrictEqual(["2026-11-15", "2026-11-13"])
-    expect(days.get("2026-11-15")).toBe('- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" />\n')
+    ).resolves.toBe(
+      [
+        INTRODUCTION,
+        "## Wtorek, 1 grudnia 2026 [#2026-12-01]",
+        '- Zmiana. <ChangelogLinks pullRequest="13" />',
+        "## Niedziela, 15 listopada 2026 [#2026-11-15]",
+        '- Zmiana. <ChangelogLinks pullRequest="12" />\n',
+      ].join("\n\n"),
+    )
   })
 
   it("puts the entries in the page's locale where the page asks for them, under the day each reached main, every bullet ending with its pull request", async () => {
@@ -96,16 +87,14 @@ describe("changelog entries", () => {
       INTRODUCTION,
       "## Unreleased",
       '- Changelog entries. <ChangelogLinks pullRequest="13" />',
-      "## Latest changes",
-      "### Sunday, November 15",
+      "## Sunday, November 15, 2026 [#2026-11-15]",
       '- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" />',
-      "### Friday, November 13",
+      "## Friday, November 13, 2026 [#2026-11-13]",
       [
         '- Fixed: verification links keep the locale. <ChangelogLinks pullRequest="11" />',
         '- Fixed: so do reset links, at $<year>. <ChangelogLinks pullRequest="11" />',
         '- Courses: `/courses` lists them. See [Courses](/docs/features/courses). <ChangelogLinks pullRequest="10" />',
       ].join("\n"),
-      ...DAY_LINKS,
     ]
 
     await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).resolves.toBe(`${sections.join("\n\n")}\n`)
@@ -118,7 +107,7 @@ describe("changelog entries", () => {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/${commit}.${I18N.DEFAULT_LOCALE}.mdx`, "- Dependencies updated.\n")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `### Monday, November 16\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n### Sunday, November 15`,
+      `## Monday, November 16, 2026 [#2026-11-16]\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
 
@@ -174,7 +163,7 @@ describe("changelog entries", () => {
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `${INTRODUCTION}\n\n## Latest changes\n\n### Monday, November 16\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n### Sunday, November 15`,
+      `${INTRODUCTION}\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
 

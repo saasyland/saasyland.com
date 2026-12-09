@@ -5,6 +5,6 @@ metaDescription: "Every change that reached main, newest first by day, each link
 metaTitle: "Changelog: every change to the website"
 ---
 
-**Latest changes** shows the newest days in full, as many whole days as it takes to hold the last <RepositoryFact name="latestChanges" /> changes, and **Changes by day** lists every day by month, each with a page of its own. Each section lists the changes that reached `main` on that day in UTC, newest first, and each change ends with a link to the pull request it came from and, once deployed, to the release that first shipped it. Every production deploy is tagged and published as a GitHub Release whose notes are the entries it shipped; see [Releases and tags](/docs/tooling/ci-cd#releases-and-tags). The CLI's own releases are in the [CLI release notes](/docs/cli/releases). Each change adds its own entry, as [Changelog entries](/docs/conventions/git-workflow#changelog-entries) describes.
+Every day with changes has a section of its own, headed by its date, newest first. Each section lists the changes that reached `main` on that day in UTC, newest first, and each change ends with a link to the pull request it came from and, once deployed, to the release that first shipped it. Every production deploy is tagged and published as a GitHub Release whose notes are the entries it shipped; see [Releases and tags](/docs/tooling/ci-cd#releases-and-tags). The CLI's own releases are in the [CLI release notes](/docs/cli/releases). Each change adds its own entry, as [Changelog entries](/docs/conventions/git-workflow#changelog-entries) describes.
 
-<ChangelogEntries unreleased="Unreleased" latest="Latest changes" days="Changes by day" />
+<ChangelogEntries unreleased="Unreleased" />

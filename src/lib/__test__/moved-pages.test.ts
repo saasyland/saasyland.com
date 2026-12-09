@@ -45,9 +45,23 @@ describe("findMovedPage", () => {
     expect(findMovedPage(`${page.from}/`)).toBe(page)
   })
 
-  it.each([ROUTES.HOME, "/pl-PL/terms", "/signup/extra"])("leaves %s, which did not move, alone", (pathname) => {
-    expect(findMovedPage(pathname)).toBeUndefined()
-  })
+  it.each([`${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, `/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15/`])(
+    "sends %s, the page a day of the changelog had, to that day on the changelog",
+    (pathname) => {
+      expect(findMovedPage(pathname)).toStrictEqual({
+        from: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`,
+        hash: "2026-11-15",
+        to: ROUTES.DOCS.PROJECT.CHANGELOG,
+      })
+    },
+  )
+
+  it.each([ROUTES.HOME, "/pl-PL/terms", "/signup/extra", `${ROUTES.DOCS.PROJECT.CHANGELOG}/latest`])(
+    "leaves %s, which did not move, alone",
+    (pathname) => {
+      expect(findMovedPage(pathname)).toBeUndefined()
+    },
+  )
 })
 
 describe("redirectToMovedPage", () => {
@@ -60,6 +74,11 @@ describe("redirectToMovedPage", () => {
       `https://saasyland.com/?ref=awesome-shadcn-ui.com#${pricing.hash}`,
     ],
     ["https://saasyland.com/pl/pricing", pricing, `https://saasyland.com/pl-PL#${pricing.hash}`],
+    [
+      "https://saasyland.com/de-DE/docs/project/changelog/2026-11-15",
+      { from: "/docs/project/changelog/2026-11-15", hash: "2026-11-15", to: ROUTES.DOCS.PROJECT.CHANGELOG },
+      "https://saasyland.com/de-DE/docs/project/changelog#2026-11-15",
+    ],
     [
       "https://saasyland.com/uk-UA/docs/reference/file-naming",
       { from: "/docs/reference/file-naming", to: "/docs/conventions/files-and-naming" },

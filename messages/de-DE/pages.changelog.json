@@ -1,6 +1,0 @@
-{
-  "metadata": {
-    "description": "Die Änderungen, die am {date} auf die Website von {appName} kamen, jeweils mit ihrem Pull-Request und dem Release, das sie zuerst enthielt.",
-    "title": "Changelog: {date}"
-  }
-}

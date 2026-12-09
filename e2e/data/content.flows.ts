@@ -22,18 +22,22 @@ export const CONTENT_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "changelog-links",
     outcome:
-      "The changelog shows its newest days in full and links a page for every day; each entry ends with a link to the pull request or commit it came from, and each released entry with a link to the release that first shipped it",
+      "The changelog lists every day under its date, newest first, and its table of contents lists every date; a link to a day, or to the page each day had, opens the changelog at that day; each entry ends with a link to the pull request or commit it came from, and each released entry with a link to the release that first shipped it",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "content.spec.ts",
         title:
-          "the changelog shows its newest days in full, every bullet ending with a link to its pull request or commit named for screen readers, and links the page of every day",
+          "the changelog lists every day under its date, newest first, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers",
+      },
+      {
+        spec: "content.spec.ts",
+        title: "a link to a day of the changelog, or to the page each day had, opens the changelog at that day",
       },
       {
         spec: "content.spec.ts",
         title:
-          "a day of the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release",
+          "the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release",
       },
     ],
   },

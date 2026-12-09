@@ -238,7 +238,6 @@ const expectOnly = (content: Element | null): void => {
 const playButton = () => screen.getByRole("button", { name: copy.tour.play })
 
 beforeEach(() => {
-  observers.length = 0
   loadShowcase.mockReset().mockResolvedValue([WALKTHROUGH, TUTORIAL])
   vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
 })

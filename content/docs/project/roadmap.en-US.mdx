@@ -94,7 +94,7 @@ Later:
 
 ## Quality and engineering
 
-- The nightly journey suite against the preview site and Polar's sandbox passing on every run, then extended to generate a project with the CLI, build it and run its tests with each package manager.
+- The nightly journey suite against the preview site and Polar's sandbox extended to generate a project with the CLI, build it and run its tests with each package manager.
 - A browser test for every flow listed below as missing, and the flows still to build as their features ship.
 - Mutation testing on the licence, payments and access code, and browser code coverage of the Playwright suite.
 - Lint rules for non-null assertions and empty `catch` blocks, and guardrails for coding agents: a registry of the rules with checks, repository skills generated from the conventions with a drift check, and committed hooks.
@@ -121,7 +121,6 @@ Partial today:
 - Every course lesson shows "Recording now".
 - Every CLI command that needs the licence checks it online; there is no offline mode.
 - The affiliate programme is not open yet; the affiliates page asks partners to write in.
-- The nightly journey suite has passed when started by hand, but not yet on every scheduled run.
 - `updates.yml` looks for dependency updates on the schedule <RepositoryFact name="updatesSchedule" /> in UTC. Between runs a few packages trail their latest release, and a patched package stays pinned until its fix is released upstream.
 
 Contributions are welcome through GitHub issues and pull requests.

@@ -6,7 +6,7 @@ metaDescription: "Supastarter の代替を比較。MakerKit、TurboStarter、Shi
 excerpt: Supastarter はこのカテゴリで最も強力な有料の競合製品であり、公平に評価されるべきです。2 つの製品の違いは、最初のコミットより前に下される 1 つのアーキテクチャ上の決定にあり、その決定が今後 2 年間のすべてのアップデートの手間を左右します。
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-05
+updated: 2026-12-09
 image: /images/blog/supastarter-alternative.webp
 imageAlt: "いくつかの正方形に×印が付いたグレーのグリッドと、シアンの正方形を 1 つ含む小さな白いグリッド。コピーを削っていく方法と、必要なものだけを生成する方法の対比です。"
 tags:
@@ -24,13 +24,13 @@ faq:
   - question: git の upstream によるアップデートモデルの何が問題なのですか？
     answer: "カスタマイズするまでは何も問題ありません。アップデートでコンフリクトが起こりうる範囲は、相手の変更とあなたの変更が重なる部分であり、リベースがあなたのコミットを 1 つずつ相手のコミットの上に適用し直すため、それは広がる一方です。さらに悪いことに、削除は記憶されません。不要だったので削除したコードは upstream にはまだ残っているため、それを変更するアップデートのたびにあなたの削除と再びコンフリクトし、同じ判断を永遠にやり直すことになります。"
   - question: Supastarter の価格は SaaSy Land と比べてどうですか？
-    answer: "Supastarter は 1 つのフレームワークについて、開発者 1 シートで $349、最大 5 シートで $799、最大 10 シートで $1,499 としています。SaaSy Land はシート単位の価格ではありません。Core は <corePrice></corePrice> で購入者自身の製品をカバーします。Complete は <completePrice></completePrice> で、いま優先サポートが加わり、reactprojects.com、angularprojects.com、動画コースは提供され次第加わります。Agency は <agencyPrice></agencyPrice> でクライアント案件もカバーし、コース、reactprojects.com、angularprojects.com のチーム用シートは提供予定です。いずれも商用ライセンスに基づく一回払いで、料金カードにあるとおり、各キーは同時に {coreMachines, number} 台、{completeMachines, number} 台、{agencyMachines, number} 台の端末で使えます。"
+    answer: "Supastarter は 1 つのフレームワークについて、開発者 1 シートで $349（2026年12月31日までのセールでは $249）、最大 5 シートで $799、最大 10 シートで $1,499 としています。SaaSy Land はシート単位の価格ではありません。Core は <corePrice></corePrice> で購入者自身の製品をカバーします。Complete は <completePrice></completePrice> で、いま優先サポートが加わり、reactprojects.com、angularprojects.com、動画コースは提供され次第加わります。Agency は <agencyPrice></agencyPrice> でクライアント案件もカバーし、コース、reactprojects.com、angularprojects.com のチーム用シートは提供予定です。いずれも商用ライセンスに基づく一回払いで、料金カードにあるとおり、各キーは同時に {coreMachines, number} 台、{completeMachines, number} 台、{agencyMachines, number} 台の端末で使えます。"
   - question: Supastarter にはテストがありますか？
     answer: "ドキュメントには Playwright による E2E テストが記載されており、これは確かに役立つものです。また、変更履歴によれば、プルリクエストごとにリント、型チェック、ユニットテストが実行されます。公開ドキュメントに記載されていないのは、強制されるカバレッジのしきい値です。重要なのはこの違いです。E2E テストは正常系が今日動くことを証明し、カバレッジゲートはテストされていない分岐がマージされることそのものを防ぎます。"
   - question: 4 つのアプリを含むモノレポは良いものですか？
     answer: "マーケティングサイト、アプリ、ドキュメント、メールプレビューを初日から別々にデプロイしたいなら、本当の利点です。デプロイ単位を 1 つにしたかったのであればコストになります。1 人で書いている製品のために、4 つの package.json ファイル、4 つの tsconfig、4 つのビルドパイプラインを保守することになるからです。"
   - question: Supastarter をクライアント案件に使えますか？
-    answer: "はい。最大 10 シートで $1,499 の Agency プランで使え、ホワイトラベル対応が明記されています。SaaSy Land の Agency プランも <agencyPrice></agencyPrice> でクライアント案件をカバーし、その CLI は現在ホワイトラベルのプロジェクトを生成します。ライセンスの対象は購入した個人または法人とその許可された従業員で、シート単位の料金はかかりません。同時に使える端末は最大 {agencyMachines, number} 台です。クライアントには CLI を実行するライセンスは付与されません。"
+    answer: "はい、どのプランでも使えます。2026年12月9日時点で公開されているライセンスは、自分自身または複数のクライアントのために複数の最終製品を作ることを認め、フリーランサーがクライアントに代わって購入することも認めています。料金ページでクライアント案件の無制限とホワイトラベル対応が記載されているのは、最大 10 シートで $1,499 の Agency プランだけです。SaaSy Land は線引きが異なり、Core と Complete は購入者自身の製品をカバーし、クライアント案件には <agencyPrice></agencyPrice> の Agency プランが必要です。その CLI は現在ホワイトラベルのプロジェクトを生成します。ライセンスの対象は購入した個人または法人とその許可された従業員で、シート単位の料金はかかりません。同時に使える端末は最大 {agencyMachines, number} 台です。クライアントには CLI を実行するライセンスは付与されません。"
   - question: AI コーディングエージェントにはどちらが適していますか？
     answer: "ルールが README に書かれているだけでなく、ビルドを失敗させるほうです。エージェントはコードベースを失敗から学ぶからです。Supastarter はすべてのプルリクエストで lint、型チェック、ユニットテストを実行します。SaaSy Land のテンプレートの元になっているこのサイトのリポジトリは、さらに、カバレッジを {coverageThreshold, number}% 未満に下げるプルリクエスト、任意機能を削除すると型チェックを通らなくなるコードを含むプルリクエスト、ユーザーや管理者のフローが指定するブラウザーテストを削除するプルリクエスト、{languages, number} 言語のいずれかで翻訳キーが欠けるプルリクエストを失敗させます。機能フォルダーの中でファイルをどこに置くかは、引き続きレビュアーが確認する規約です。"
   - question: どちらの製品も無期限のアップデートを提供していますか？
@@ -51,7 +51,7 @@ faq:
 
 </Callout>
 
-_最終確認：2026年12月4日。Supastarter とほかのキットに関する記述はすべて、この日にそれぞれの公式サイト、公開ドキュメント、変更履歴から改めて読み取ったもので、末尾にリンクを掲載しています。このコードベースに関する数値はすべて、このコードベース自身のリポジトリで計測したものです。_
+_最終確認：2026年12月4日。Supastarter とほかのキットに関する記述はすべて、この日にそれぞれの公式サイト、公開ドキュメント、変更履歴から改めて読み取ったもので、末尾にリンクを掲載しています。Supastarter のライセンスと料金ページは 2026年12月9日に改めて確認しました。このコードベースに関する数値はすべて、このコードベース自身のリポジトリで計測したものです。_
 
 ## Supastarter の代替をひと目で比較
 
@@ -195,17 +195,17 @@ Supastarter の変更履歴によれば、すべてのプルリクエストで l
 
 ## それぞれの製品の実際のコスト
 
-Supastarter のプランは、開発者 1 シートで **$349** の Solo、最大 5 シートでコンサルティング通話と優先サポートが付く **$799** の Startup、最大 10 シートでホワイトラベル対応、プライベートな Discord チャンネル付きの **$1,499** の Agency です。各ライセンスが対象とするフレームワーク版は 1 つで、Next.js か TanStack Start のどちらかです。2026年12月4日時点の料金ページで販売されていたのは、この 2 つでした。
+Supastarter のプランは、開発者 1 シートで **$349** の Solo、最大 5 シートでコンサルティング通話と優先サポートが付く **$799** の Startup、最大 10 シートでホワイトラベル対応、プライベートな Discord チャンネル付きの **$1,499** の Agency です。各ライセンスが対象とするフレームワーク版は 1 つで、Next.js か TanStack Start のどちらかです。2026年12月4日時点の料金ページで販売されていたのは、この 2 つでした。2026年12月9日時点では、Solo は 12月31日までのセールで $249 になっており、Startup と Agency の価格は変わっていませんでした。
 
 SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPrice tier="complete" />**、Agency が **<TierPrice tier="agency" />** です。いずれも買い切りの商用 CLI ライセンスで、CLI は編集可能なアプリケーションのソースをあなた自身のリポジトリに書き出します。Core と Complete は購入者自身の製品をカバーし、Agency はクライアント案件もカバーします。どのプランも開発者のシート数に応じた価格ではありません。シートがあるとすれば、Agency に含まれるコース、reactprojects.com、angularprojects.com のチーム用シートだけで、これらは提供予定です。一方で、キーごとに数えるのは端末です。同時に有効化できるのは Core で <ActivationLimit tier="core" /> 台、Complete で <ActivationLimit tier="complete" /> 台、Agency で <ActivationLimit tier="agency" /> 台で、ライセンスページで解放した端末の有効化枠は別の端末に使えます。
 
-| 購入者                                              | Supastarter      | SaaSy Land                    | 同時に使える端末                                |
-| --------------------------------------------------- | ---------------- | ----------------------------- | ----------------------------------------------- |
-| ソロ創業者                                          | $349             | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                 |
-| 最大 <ActivationLimit tier="core" /> 人のチーム     | $799             | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                 |
-| 最大 <ActivationLimit tier="complete" /> 人のチーム | $799             | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" />             |
-| エージェンシー、開発者 10 人                        | $1,499           | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />               |
-| それ以上の開発者                                    | 最新の条件を確認 | <TierPrice tier="agency" />   | 合計で最大 <ActivationLimit tier="agency" /> 台 |
+| 購入者                                              | Supastarter                                 | SaaSy Land                    | 同時に使える端末                                |
+| --------------------------------------------------- | ------------------------------------------- | ----------------------------- | ----------------------------------------------- |
+| ソロ創業者                                          | $349（2026年12月31日までのセールでは $249） | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                 |
+| 最大 <ActivationLimit tier="core" /> 人のチーム     | $799                                        | <TierPrice tier="core" />     | <ActivationLimit tier="core" />                 |
+| 最大 <ActivationLimit tier="complete" /> 人のチーム | $799                                        | <TierPrice tier="complete" /> | <ActivationLimit tier="complete" />             |
+| エージェンシー、開発者 10 人                        | $1,499                                      | <TierPrice tier="agency" />   | <ActivationLimit tier="agency" />               |
+| それ以上の開発者                                    | 最新の条件を確認                            | <TierPrice tier="agency" />   | 合計で最大 <ActivationLimit tier="agency" /> 台 |
 
 この表は開発者 1 人につき端末 1 台として数えています。CLI を実行する CI のリポジトリもそれぞれ有効化枠を 1 つ使うため、プランの枠をすでに使い切っているチームが CI を加えるには、1 つ上のプランが必要です。
 
@@ -268,9 +268,10 @@ SaaSy Land は Core が **<TierPrice tier="core" />**、Complete が **<TierPric
 - [Supastarter のドキュメント](https://supastarter.dev/docs/nextjs)：モノレポの構成と 4 つのアプリ
 - [Supastarter のセットアップドキュメント](https://supastarter.dev/docs/nextjs/setup)と[アップデートガイド](https://supastarter.dev/docs/nextjs/codebase/update)：CLI コマンドと git の upstream によるアップデートモデル
 - [Supastarter の FAQ](https://supastarter.dev/faq)：ライセンスごとに 1 つのフレームワーク版
+- [Supastarter の料金ページ](https://supastarter.dev/pricing)と[ライセンス](https://supastarter.dev/legal/license)：Solo のセール価格と、ライセンスが認めるクライアント案件
 - [Supastarter の変更履歴](https://supastarter.dev/changelog)：プルリクエストで実行されるチェック
 - [MakerKit の料金](https://makerkit.dev/pricing)、[TurboStarter の料金](https://www.turbostarter.dev/pricing)、[ShipFast](https://shipfa.st/)、[Open SaaS](https://opensaas.sh/)：ほかのキットの価格、ライセンス、スタック
 - [SaaSy Land のドキュメント](/docs) と [コンフィギュレーター](/#cli)：モジュール一覧とスキャフォールドの質問
 - このリポジトリの `vite.config.ts`：上で引用したカバレッジのしきい値
 
-_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Supastarter とほかのキットの数値は 2026年12月4日に公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_
+_執筆者は SaaSy Land を開発している Piotr J. Borowiecki です。Supastarter とほかのキットの数値は 2026年12月4日に、Supastarter のライセンスと料金は 2026年12月9日に改めて公開ページから読み取ったもので、その後変更されている可能性があります。リンクはスクリーンショットではなく出典を指しています。古くなっている情報や誤りがあればお知らせください。修正します。_

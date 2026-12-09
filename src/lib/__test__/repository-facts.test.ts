@@ -18,6 +18,7 @@ import {
   collectSeededAccounts,
   repositoryFacts,
 } from "~/scripts/repository-facts"
+import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/scripts/worker-limits"
 
 const configWith = ({
   exclude = ["src/generated/**"],
@@ -90,6 +91,13 @@ describe("collectRepositoryFacts", () => {
       cliApiRateLimitSeconds: RATE_LIMIT.PERIOD_SECONDS,
       cliApiRequestsPerAddress: RATE_LIMIT.REQUESTS_PER_ADDRESS,
       cliApiRequestsPerLicenseKey: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY,
+    })
+  })
+
+  it("reads the deployed Worker's limits of files and size that the build verification enforces", () => {
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({
+      workerMaxFiles: WORKER_MAX_FILES,
+      workerMaxMebibytes: WORKER_MAX_MEBIBYTES,
     })
   })
 

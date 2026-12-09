@@ -10,7 +10,7 @@ const MODULE_ID = "virtual:changelog-pages"
 const MODULE_IDS = /^virtual:changelog-pages(?:\/|$)/u
 const RESOLVED_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
 const RESOLVED = "\0"
-const PAGE_MODULE = new RegExp(`^${MODULE_ID}/(?<path>(?<locale>[\\w-]+)/(?<page>\\d+)\\.mdx)$`, "u")
+export const PAGE_MODULE = new RegExp(`^${MODULE_ID}/(?<path>(?<locale>[\\w-]+)/(?<page>\\d+)\\.mdx)$`, "u")
 const CHANGELOG_PAGES = "content/docs/project/changelog.*.mdx"
 const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
 

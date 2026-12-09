@@ -76,6 +76,19 @@ Worker は、プリレンダリング済みのページでも静的ファイル�
 
 `e2e/specs/content.spec.ts` は、ドキュメントとブログの中でのクライアント側のナビゲーションが静的ファイル以外に何もリクエストしないこと、そしてドキュメントの検索が、誰かが検索したときに初めてページのロケールのインデックスをダウンロードすることを確認します。
 
+changelog のページはまだ残っていました。`/docs/project/changelog` とその続きのページは `virtual:changelog-pages` からコンパイル済みの MDX を描画します。これは `scripts/changelog-pages.ts` が Fumadocs のコレクションではなく `content/changelog` から作るため、`scripts/deployed-worker.ts` はすべてプリレンダーされているにもかかわらず、それらをデプロイする Worker に残していました。72 個のモジュール、JavaScript 35.3 MB のうち 11.4 MB です。現在はエラーを投げる同じモジュールに解決されます。`scripts/verify-build.ts` は、デプロイする Worker のファイルが changelog のページを含むとき、また Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超えるとき（`scripts/worker-limits.ts` の `WORKER_MAX_FILES` と `WORKER_MAX_MEBIBYTES`）にビルドを失敗させます。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込み、アイソレートのメモリは 128 MB です。
+
+サイズは `bun run build:production` の Worker のものです。最初の応答は、この変更がある Pull Request とない Pull Request のプレビュー Worker に対し、ワルシャワからページごとに交互に 10 組、各リクエストの前に 50 秒の間隔を置いて計測したものです。各セルは、応答のヘッダーが届くまでの時間の中央値と、括弧内にその範囲を示します。
+
+| 項目                                                               | 変更前             | 変更後             |
+| ------------------------------------------------------------------ | ------------------ | ------------------ |
+| デプロイする Worker のファイル数                                   | 2,433              | 2,361              |
+| デプロイする Worker の JavaScript                                  | 35.3 MB            | 24.0 MB            |
+| 間隔を置いた後の `/docs/getting-started/installation` の最初の応答 | 372 ms (270–1,371) | 628 ms (316–1,774) |
+| 間隔を置いた後の `/` の最初の応答                                  | 426 ms (301–1,025) | 436 ms (312–1,165) |
+
+どちらのビルドも約 300 ms、またはリクエストが新しいアイソレートに当たったときは 0.9〜1.8 秒で応答し、コードが 3 分の 1 少なくても遅い応答の頻度と遅さは変わりませんでした。このサイズでは、新しいアイソレートにかかる時間は Worker のサイズに比例しません。この削減で取り戻せるのは、各アイソレートのメモリです。
+
 ## 遅いナビゲーションはすぐにスケルトンを表示する [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` は、`src/data/navigation.constants.ts` の値を使って、`defaultPendingMs` を <RepositoryFact name="navigationPendingMs" unit="millisecond" /> に、`defaultPendingMinMs` を <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> に設定します。TanStack Router のデフォルトである 1 秒と 0.5 秒のままでは、遅いナビゲーションは丸 1 秒間、新しいアドレス以外に何も表示しませんでした。新しいアイソレートで **ドキュメント** を最初にクリックすると約 1.6 秒かかり、ドキュメントのスケルトンは 1 秒後にようやく表示されるか、まったく表示されませんでした。また、ルートに `pendingMs: Number.POSITIVE_INFINITY` が設定されていたドキュメントページ間のクリックでは、待っている間ずっと前のページが表示されたままでした。

@@ -25,6 +25,7 @@ import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
+import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
 import { readBucketNames } from "./wrangler-config.ts"
 
 const FACTS_MODULE_ID = "virtual:repository-facts"
@@ -388,6 +389,8 @@ export const collectRepositoryFacts = (config: unknown) => {
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,
     visualScreenshots: countFiles(VISUAL_SCREENSHOTS),
     vitestShards: readShards(CI_WORKFLOW),
+    workerMaxFiles: WORKER_MAX_FILES,
+    workerMaxMebibytes: WORKER_MAX_MEBIBYTES,
   })
 }
 

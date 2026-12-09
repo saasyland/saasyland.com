@@ -18,6 +18,7 @@ import { ENTRY_PRELOAD_PRIORITY, MODULE_PRELOAD } from "~/src/lib/module-preload
 
 import { CLIENT_DIR, listPrerenderedPages } from "./prerendered-pages.ts"
 import { scriptArguments } from "./run-command.ts"
+import { BYTES_PER_MEBIBYTE, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
 import { readWranglerEnvironment } from "./wrangler-config.ts"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
@@ -27,7 +28,7 @@ const WORKER_CONFIG_PATH = "dist/server/wrangler.json"
 const SERVER_DIR = "dist/server"
 const WORKER_ENTRY_MODULE = "// src/server.ts"
 const ROUTE_TREE_MODULE = "// src/routeTree.gen.ts"
-const CONTENT_MODULE = /^\/\/ content\/.+\?collection=[\w-]+/mu
+const CONTENT_MODULE = /^\/\/ (?:content\/.+\?collection=[\w-]+|\\0virtual:changelog-pages\/.+\.mdx$)/mu
 const SEARCH_INDEX = /^search-index-(?<locale>[a-zA-Z-]+)-[\da-f]+\.json$/u
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
@@ -300,7 +301,7 @@ const contentChunks = serverChunks.filter((file) => CONTENT_MODULE.test(readFile
 
 if (contentChunks.length > 0) {
   throw new Error(
-    `The deployed Worker holds docs or blog content in ${contentChunks.map((file) => relative(process.cwd(), file)).join(", ")}; it serves those pages prerendered and reads the content indexes`,
+    `The deployed Worker holds docs, changelog or blog content in ${contentChunks.map((file) => relative(process.cwd(), file)).join(", ")}; it serves those pages prerendered and reads the content indexes`,
   )
 }
 
@@ -344,6 +345,12 @@ await Promise.all(
 )
 
 const serverBytes = bytesOf(serverChunks)
+
+if (serverChunks.length > WORKER_MAX_FILES || serverBytes > WORKER_MAX_MEBIBYTES * BYTES_PER_MEBIBYTE) {
+  throw new Error(
+    `The deployed Worker has ${String(serverChunks.length)} files and ${String(serverBytes)} bytes, more than WORKER_MAX_FILES or WORKER_MAX_MEBIBYTES; a new isolate holds the source of every module of the Worker`,
+  )
+}
 const routeTreeBytes = bytesOf(staticClosureOf(chunkOf(ROUTE_TREE_MODULE)))
 
 process.stdout.write(

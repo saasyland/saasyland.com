@@ -199,6 +199,30 @@ describe("mobile menu", () => {
     )
   })
 
+  it("hides the rest of the page from assistive technology while it is open, and leaves what was hidden before", () => {
+    const { container, unmount } = renderNavigation(
+      <>
+        <Navigation />
+        <p aria-hidden />
+      </>,
+    )
+    const hiddenBefore = container.querySelector(":scope > p")
+    const banner = screen.getByRole("banner")
+
+    toggleMenu("open")
+    expect(banner).toHaveAttribute("aria-hidden", "true")
+    expect(menu()).not.toHaveAttribute("aria-hidden")
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument()
+
+    toggleMenu("closed")
+    expect(banner).not.toHaveAttribute("aria-hidden")
+    expect(hiddenBefore).toHaveAttribute("aria-hidden", "true")
+
+    toggleMenu("open")
+    unmount()
+    expect(banner).not.toHaveAttribute("aria-hidden")
+  })
+
   it("returns focus to its button when it closes with focus inside it or nowhere, and leaves focus that moved on elsewhere", () => {
     renderNavigation()
     const skipLink = screen.getByRole("link", { name: navigationMessages.skipToContent })

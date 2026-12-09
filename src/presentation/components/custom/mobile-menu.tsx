@@ -1,5 +1,6 @@
-import { type JSX, type ReactNode, useState } from "react"
+import { type JSX, type ReactNode, useEffect, useRef, useState } from "react"
 
+import { noop } from "@tanstack/react-query"
 import { Link, useLinkProps } from "@tanstack/react-router"
 import { ArrowUpRight, Globe, Menu, X } from "lucide-react"
 import { FocusScope } from "react-aria/FocusScope"
@@ -30,6 +31,25 @@ const closeMenu = (): void => {
   menuPanel()?.hidePopover()
 }
 
+const hideOutside = (panel: HTMLElement): (() => void) => {
+  const hidden: Element[] = []
+  let node: Element = panel
+  for (let parent = node.parentElement; parent !== null && node !== document.body; node = parent, parent = parent.parentElement) {
+    for (const sibling of parent.children) {
+      if (sibling !== node && !sibling.hasAttribute("aria-hidden")) {
+        sibling.setAttribute("aria-hidden", "true")
+        hidden.push(sibling)
+      }
+    }
+  }
+
+  return () => {
+    for (const element of hidden) {
+      element.removeAttribute("aria-hidden")
+    }
+  }
+}
+
 const returnFocusToMenuButton = (panel: HTMLElement): void => {
   const focused = document.activeElement
   if (focused === document.body || panel.contains(focused)) {
@@ -55,8 +75,16 @@ export const MobileMenuButton = (): JSX.Element => {
 
 const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false)
+  const restoreOutside = useRef<() => void>(noop)
 
   const t = useTranslations("components.custom.navigation")
+
+  useEffect(
+    () => () => {
+      restoreOutside.current()
+    },
+    [],
+  )
 
   return (
     <div
@@ -65,8 +93,11 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
       className="fixed inset-x-0 top-locale-banner bottom-0 m-0 hidden size-auto flex-col overflow-visible border-0 bg-transparent p-0 text-foreground open:flex"
       id={SITE_MENU_ID}
       onToggle={(event) => {
-        setIsOpen(event.newState === "open")
-        if (event.newState === "closed") {
+        const isOpening = event.newState === "open"
+        restoreOutside.current()
+        restoreOutside.current = isOpening ? hideOutside(event.currentTarget) : noop
+        setIsOpen(isOpening)
+        if (!isOpening) {
           returnFocusToMenuButton(event.currentTarget)
         }
       }}

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Seite {page, number} von {pages, number} des Changelogs: jede Änderung, die auf die Website von {appName} kam, ein Abschnitt pro Tag, die neuesten zuerst, jeweils mit ihrem Pull-Request und dem Release, das sie zuerst enthielt.",
+    "description": "Seite {page, number} von {pages, number} des Changelogs von {appName}: jede Änderung an der Website, ein Abschnitt pro Tag, die neuesten zuerst, mit Pull-Request und Release.",
     "title": "Changelog, Seite {page, number}"
   }
 }

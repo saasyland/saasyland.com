@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Página {page, number} de {pages, number} do changelog: cada mudança que chegou ao site do {appName}, uma seção por dia, das mais recentes para as mais antigas, com link para o pull request e para a versão que a publicou primeiro.",
+    "description": "Página {page, number} de {pages, number} do changelog do {appName}: cada mudança do site, uma seção por dia, das mais recentes para as mais antigas.",
     "title": "Changelog, página {page, number}"
   }
 }

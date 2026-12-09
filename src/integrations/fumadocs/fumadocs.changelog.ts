@@ -2,7 +2,7 @@ import type { Plugin } from "fumadocs-mdx"
 import process from "node:process"
 import * as zod from "zod"
 
-import { CHANGELOG_FIRST_PAGE } from "../../data/changelog"
+import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../../data/changelog"
 import {
   type Changelog,
   type ChangelogDay,
@@ -13,7 +13,14 @@ import {
   readChangelog,
   unreleasedEntryProblems,
 } from "../../lib/changelog"
-import { changelogPageCount, changelogPageDays } from "../../lib/changelog-page"
+import {
+  CHANGELOG_DATE_FORMAT,
+  changelogDateName,
+  changelogMonthOf,
+  changelogPageCount,
+  changelogPageDays,
+  startsChangelogMonth,
+} from "../../lib/changelog-page"
 import { RELEASE_TAG } from "../../lib/release"
 
 export interface ChangelogPages {
@@ -31,8 +38,6 @@ interface CompiledDocument {
 const ENTRIES_ELEMENT = /^<ChangelogEntries unreleased="(?<unreleased>[^"]+)" \/>$/mu
 const PAGE_LOCALE = /\.(?<locale>[^./]+)\.mdx$/u
 const SECTION_SEPARATOR = "\n\n"
-const UTC = "UTC"
-const DAY_NAME = { day: "numeric", month: "long", timeZone: UTC, weekday: "long", year: "numeric" } as const
 const DAYS_ELEMENT = { CLOSE: "</ChangelogDays>", OPEN: "<ChangelogDays>" } as const
 
 const elementSchema = zod.object({ unreleased: zod.string() })
@@ -54,12 +59,27 @@ const entryLinks = ({ key, release }: ChangelogEntry & Partial<Pick<MergedEntry,
 const section = (heading: string, entries: readonly ChangelogEntry[]): string[] =>
   entries.length === 0 ? [] : [`## ${heading}`, joinEntries(entries, entryLinks)]
 
-const capitalized = (text: string, locale: string): string => `${text.charAt(0).toLocaleUpperCase(locale)}${text.slice(1)}`
+const dayName = (date: string, locale: string): string => changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY, locale })
 
-const dayName = (date: string, locale: string): string =>
-  capitalized(new Intl.DateTimeFormat(locale, DAY_NAME).format(new Date(date)), locale)
+const daySection = ({
+  dates,
+  day,
+  index,
+  locale,
+}: {
+  dates: readonly string[]
+  day: ChangelogDay
+  index: number
+  locale: string
+}): string[] => {
+  const sections = section(`${dayName(day.date, locale)} [#${day.date}]`, day.entries)
 
-const daySection = ({ date, entries }: ChangelogDay, locale: string): string[] => section(`${dayName(date, locale)} [#${date}]`, entries)
+  if (!startsChangelogMonth(dates, index)) {
+    return sections
+  }
+
+  return [`<span id="${changelogMonthOf(day.date)}" />`, ...sections]
+}
 
 const pager = ({ page, pages }: { page: number; pages: number }): string[] =>
   pages > CHANGELOG_FIRST_PAGE ? [`<ChangelogPager page={${String(page)}} pages={${String(pages)}} />`] : []
@@ -75,7 +95,12 @@ const pageContent = ({
   page: number
   unreleased: readonly string[]
 }): string => {
-  const sections = [...unreleased, ...changelogPageDays(days, page).flatMap((day) => daySection(day, locale))]
+  const dates = days.map(({ date }) => date)
+  const first = (page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE
+  const sections = [
+    ...unreleased,
+    ...changelogPageDays(days, page).flatMap((day, index) => daySection({ dates, day, index: first + index, locale })),
+  ]
 
   return [DAYS_ELEMENT.OPEN, ...sections, DAYS_ELEMENT.CLOSE, ...pager({ page, pages: changelogPageCount(days.length) })].join(
     SECTION_SEPARATOR,

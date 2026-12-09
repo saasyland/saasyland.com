@@ -1,13 +1,14 @@
 import { notFound } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
+import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { docsHead, docsStructuredDataHtml, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredDataHtml, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import { changelogPagePath } from "~/src/lib/changelog-page"
 import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID, buildTitle } from "~/src/lib/seo"
@@ -103,7 +104,10 @@ describe("changelog page loader", () => {
       .replace("{pages, number}", String(LAST_PAGE))
       .replace("{appName}", APP_NAME)
 
-    await expect(loadChangelogPage(String(SECOND_PAGE))).resolves.toStrictEqual({
+    const { toc, ...page } = await loadChangelogPage(String(SECOND_PAGE))
+
+    expect(toc).toHaveLength(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length + 1)
+    expect(page).toStrictEqual({
       breadcrumbs: [
         { name: "Docs", pathname: "/docs" },
         { name: "Changelog", pathname: "/docs/project/changelog" },
@@ -120,6 +124,39 @@ describe("changelog page loader", () => {
       title,
     })
     expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${String(SECOND_PAGE)}.mdx`)
+  })
+
+  it("lists every day of the changelog by month, newest first, linking the days of this page by their anchor and every other day on the page that holds it", async () => {
+    const days = CHANGELOG_DAYS[I18N.DEFAULT_LOCALE]
+    const { toc } = await loadChangelogPage(String(SECOND_PAGE))
+
+    expect(toc.slice(0, 2)).toStrictEqual([
+      { depth: 2, title: "November 2026", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11` },
+      { depth: 3, title: "Monday, November 30", url: `${changelogPagePath(CHANGELOG_FIRST_PAGE)}#2026-11-30` },
+    ])
+    expect(toc.find(({ url }) => url === `#${days[CHANGELOG_DAYS_PER_PAGE] ?? ""}`)?.depth).toBe(3)
+    expect(toc.at(-1)?.url).toBe(`${changelogPagePath(LAST_PAGE)}#${days.at(-1) ?? ""}`)
+  })
+
+  it("names the months and days in the page's locale and links the other pages in it", async () => {
+    vi.mocked(getRequest).mockReturnValueOnce(new Request(`http://127.0.0.1:3000/pl-PL${changelogPagePath(SECOND_PAGE)}`))
+    const { toc } = await loadChangelogPage(String(SECOND_PAGE))
+
+    expect(toc.slice(0, 2)).toStrictEqual([
+      { depth: 2, title: "Listopad 2026", url: "/pl-PL/docs/project/changelog#2026-11" },
+      { depth: 3, title: "Poniedziałek, 30 listopada", url: "/pl-PL/docs/project/changelog#2026-11-30" },
+    ])
+  })
+
+  it("gives the first page the same list, with its own days and their month linked by their anchor", async () => {
+    const { toc, ...page } = await loadChangelog()
+
+    expect(page).toMatchObject({ path: "project/changelog.en-US.mdx", pathname: "/docs/project/changelog", title: "Changelog" })
+    expect(toc.slice(0, 2)).toStrictEqual([
+      { depth: 2, title: "November 2026", url: "#2026-11" },
+      { depth: 3, title: "Monday, November 30", url: "#2026-11-30" },
+    ])
+    expect(preload).toHaveBeenCalledExactlyOnceWith("project/changelog.en-US.mdx")
   })
 
   it("loads the page in the request's locale and leaves it in search results with its own canonical address and language alternates", async () => {

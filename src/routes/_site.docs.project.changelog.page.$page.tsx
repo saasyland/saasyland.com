@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslations } from "use-intl/react"
 
 import { docsHead, docsStructuredDataHtml, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
@@ -10,7 +11,8 @@ import { DocsPagePending } from "~/src/presentation/components/custom/docs-pendi
 
 const ChangelogPage = () => {
   const page = Route.useLoaderData()
-  const content = changelogPage.useContent(page.path, page)
+  const t = useTranslations("components.custom.changelog-page")
+  const content = changelogPage.useContent(page.path, { ...page, tocTitle: t("allDays") })
 
   return (
     <>

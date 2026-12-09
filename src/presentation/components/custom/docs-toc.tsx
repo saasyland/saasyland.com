@@ -1,12 +1,13 @@
 import type { JSX } from "react"
 
 import { useTOCItems } from "@fumadocs/base-ui/components/toc"
+import type { TOCProps } from "@fumadocs/base-ui/layouts/docs/page/slots/toc"
 import { Text } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { TableOfContents } from "~/src/presentation/components/custom/table-of-contents"
 
-export const DocsToc = (): JSX.Element => {
+export const DocsToc = ({ header }: TOCProps): JSX.Element => {
   const items = useTOCItems()
   const t = useTranslations("fumadocs")
 
@@ -18,7 +19,7 @@ export const DocsToc = (): JSX.Element => {
     >
       <h3 className="inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground" id="toc-title">
         <Text aria-hidden className="size-4" />
-        {t("tableOfContents")}
+        {header ?? t("tableOfContents")}
       </h3>
       <TableOfContents className="mt-3 min-h-0 flex-1" items={items} />
     </nav>

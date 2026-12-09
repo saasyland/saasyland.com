@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 
 import englishChangelogLinks from "../../messages/en-US/components.custom.changelog-links.json" with { type: "json" }
+import englishChangelogPage from "../../messages/en-US/components.custom.changelog-page.json" with { type: "json" }
 import englishChangelogPager from "../../messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
 import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
 import englishChangelogPages from "../../messages/en-US/pages.changelog.json" with { type: "json" }
@@ -11,7 +12,14 @@ import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
-import { changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "../../src/lib/changelog-page"
+import {
+  CHANGELOG_DATE_FORMAT,
+  changelogDateName,
+  changelogPageCount,
+  changelogPageDays,
+  changelogPageOf,
+  changelogPagePath,
+} from "../../src/lib/changelog-page"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
@@ -37,6 +45,21 @@ const SECTION_HEADINGS = `#${DOCS_CONTENT_ID} h2`
 const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
 const UNRELEASED_ID = "unreleased"
 const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
+const MONTH_LENGTH = "YYYY-MM".length
+const PHONE_VIEWPORT = { height: 844, width: 390 }
+
+const changelogDayLabel = (date: string): string =>
+  changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: I18N.DEFAULT_LOCALE })
+
+const allDaysLinks = (dates: readonly string[]): string[] =>
+  dates.flatMap((date, index) => {
+    const holder = changelogPageOf(index)
+    const anchor = (id: string): string => (holder === CHANGELOG_FIRST_PAGE ? `#${id}` : `${changelogPagePath(holder)}#${id}`)
+    const month = date.slice(0, MONTH_LENGTH)
+
+    return month === dates[index - 1]?.slice(0, MONTH_LENGTH) ? [anchor(date)] : [anchor(month), anchor(date)]
+  })
+
 const ENTRY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/pull/"], #${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/commit/"]`
 
 const dayEntryLinks = (date: string): string =>
@@ -107,7 +130,7 @@ test("Polish documentation retains its locale during navigation", async ({ appPa
   await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
 })
 
-test("the changelog lists its newest days under their dates, newest first, a fixed number to a page, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers", async ({
+test("the changelog lists its newest days under their dates, newest first, a fixed number to a page, every bullet ending with a link to its pull request or commit named for screen readers, and lists every day by month beside them", async ({
   appPage,
   page,
 }) => {
@@ -123,9 +146,40 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   expect(newest).toHaveLength(Math.min(days.length, CHANGELOG_DAYS_PER_PAGE))
   expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
-  expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(
-    headings.map((id) => `#${id}`),
-  )
+  const allDays = allDaysLinks(days.map(({ date }) => date))
+  await expect(page.getByRole("navigation", { name: englishChangelogPage.allDays })).toBeVisible()
+  expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(allDays)
+})
+
+test("every day in the first page's list of all days opens the changelog page that holds it, at that day", async ({ appPage, page }) => {
+  test.slow()
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const dates = days.map(({ date }) => date)
+  await page.goto(CHANGELOG_PATH)
+  await appPage.waitForAppReady()
+  const links = await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))
+  expect(links).toHaveLength(allDaysLinks(dates).length)
+  for (const [index, date] of dates.entries()) {
+    const holder = changelogPagePath(changelogPageOf(index))
+    const link = links.find((href) => href.endsWith(`#${date}`)) ?? ""
+    await page.goto(new URL(link, new URL(CHANGELOG_PATH, page.url())).href)
+    await appPage.waitForAppReady()
+    await expect(page, date).toHaveURL(`${holder}#${date}`)
+    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`), date).toBeInViewport()
+  }
+})
+
+test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ appPage, page }) => {
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const dates = days.map(({ date }) => date)
+  await page.setViewportSize(PHONE_VIEWPORT)
+  await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
+  await appPage.waitForAppReady()
+  const trigger = page.getByRole("button", { name: englishChangelogPage.allDays })
+  await trigger.click()
+  const dropdown = page.locator(`[id="${(await trigger.getAttribute("aria-controls")) ?? ""}"]`)
+  await expect(dropdown.getByRole("link", { name: changelogDayLabel(dates[0] ?? "") })).toBeVisible()
+  expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
 })
 
 test("every page of the changelog lists its own days, links every bullet to its pull request or commit and to the first release that shipped it, and leads to the pages around it", async ({

@@ -2,12 +2,22 @@ import { isNotFound, notFound } from "@tanstack/react-router"
 import { loadDocsIndex } from "virtual:content-indexes"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
+import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import { changelogPageCount, changelogPagePath } from "~/src/lib/changelog-page"
+import {
+  CHANGELOG_DATE_FORMAT,
+  changelogDateName,
+  changelogMonthOf,
+  changelogPageCount,
+  changelogPageOf,
+  changelogPagePath,
+  startsChangelogMonth,
+} from "~/src/lib/changelog-page"
 import { notFoundHead } from "~/src/lib/not-found"
 import {
   HOME_BREADCRUMB,
@@ -44,8 +54,57 @@ export const CHANGELOG_SPLAT = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX.slice(`${ROUT
 
 const CHANGELOG_NAMESPACE = "pages.changelog"
 const PAGE_NUMBER = /^[1-9]\d*$/u
+const CHANGELOG_TOC_DEPTH = { DAY: 3, MONTH: 2 } as const
 
-export const loadChangelogPage = async (pageParam: string): Promise<DocsPage> => {
+export interface ChangelogTocItem {
+  readonly depth: number
+  readonly title: string
+  readonly url: string
+}
+
+export interface ChangelogPage extends DocsPage {
+  readonly toc: ChangelogTocItem[]
+}
+
+const changelogToc = ({ days, locale, page }: { days: readonly string[]; locale: SupportedLocale; page: number }): ChangelogTocItem[] => {
+  const anchor = ({ id, index }: { id: string; index: number }): string => {
+    const holder = changelogPageOf(index)
+
+    return holder === page ? `#${id}` : `${localizePathname({ locale, pathname: changelogPagePath(holder) })}#${id}`
+  }
+
+  return days.flatMap((date, index) => {
+    const day = {
+      depth: CHANGELOG_TOC_DEPTH.DAY,
+      title: changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale }),
+      url: anchor({ id: date, index }),
+    }
+
+    if (!startsChangelogMonth(days, index)) {
+      return [day]
+    }
+
+    const month = changelogMonthOf(date)
+
+    return [
+      {
+        depth: CHANGELOG_TOC_DEPTH.MONTH,
+        title: changelogDateName({ date: month, format: CHANGELOG_DATE_FORMAT.MONTH, locale }),
+        url: anchor({ id: month, index }),
+      },
+      day,
+    ]
+  })
+}
+
+export const loadChangelog = async (): Promise<ChangelogPage> => {
+  const locale = getCurrentLocale()
+  const [{ CHANGELOG_DAYS }, page] = await Promise.all([import("virtual:changelog-pages"), loadDocsPage(CHANGELOG_SPLAT)])
+
+  return { ...page, toc: changelogToc({ days: CHANGELOG_DAYS[locale], locale, page: CHANGELOG_FIRST_PAGE }) }
+}
+
+export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPage> => {
   const locale = getCurrentLocale()
   const [{ CHANGELOG_DAYS }, { changelogPage }, { pages: docsPages }] = await Promise.all([
     import("virtual:changelog-pages"),
@@ -76,6 +135,7 @@ export const loadChangelogPage = async (pageParam: string): Promise<DocsPage> =>
     path,
     pathname,
     title,
+    toc: changelogToc({ days: CHANGELOG_DAYS[locale], locale, page }),
   }
 }
 

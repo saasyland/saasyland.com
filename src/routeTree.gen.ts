@@ -81,6 +81,7 @@ import { Route as ApiCliV1LicenseRouteImport } from './routes/api/cli.v1.license
 import { Route as SiteMarketingBlogPagePageRouteImport } from './routes/_site._marketing.blog.page.$page'
 import { Route as SiteMarketingCoursesCourseIndexRouteImport } from './routes/_site._marketing.courses.$course.index'
 import { Route as SiteMarketingCoursesCourseLessonRouteImport } from './routes/_site._marketing.courses.$course.$lesson'
+import { Route as SiteDocsProjectChangelogIndexRouteImport } from './routes/_site.docs.project.changelog.index'
 import { Route as SiteDocsProjectChangelogDayRouteImport } from './routes/_site.docs.project.changelog.$day'
 import { Route as AdminCoursesCourseIdLessonsLessonIdRouteImport } from './routes/admin.courses.$courseId_.lessons.$lessonId'
 import { Route as ApiCliV1ActivationsActivationIdRouteImport } from './routes/api/cli.v1.activations.$activationId'
@@ -455,6 +456,12 @@ const SiteMarketingCoursesCourseLessonRoute =
     path: '/$course/$lesson',
     getParentRoute: () => SiteMarketingCoursesRoute,
   } as any)
+const SiteDocsProjectChangelogIndexRoute =
+  SiteDocsProjectChangelogIndexRouteImport.update({
+    id: '/project/changelog/',
+    path: '/project/changelog/',
+    getParentRoute: () => SiteDocsRoute,
+  } as any)
 const SiteDocsProjectChangelogDayRoute =
   SiteDocsProjectChangelogDayRouteImport.update({
     id: '/project/changelog/$day',
@@ -560,6 +567,7 @@ export interface FileRoutesByFullPath {
   '/admin/courses/$courseId/lessons/$lessonId': typeof AdminCoursesCourseIdLessonsLessonIdRoute
   '/api/cli/v1/activations/$activationId': typeof ApiCliV1ActivationsActivationIdRouteWithChildren
   '/courses/$course/': typeof SiteMarketingCoursesCourseIndexRoute
+  '/docs/project/changelog/': typeof SiteDocsProjectChangelogIndexRoute
   '/docs/project/changelog/page/$page': typeof SiteDocsProjectChangelogPagePageRoute
   '/api/cli/v1/activations/$activationId/bundles': typeof ApiCliV1ActivationsActivationIdBundlesRoute
 }
@@ -629,6 +637,7 @@ export interface FileRoutesByTo {
   '/admin/courses/$courseId/lessons/$lessonId': typeof AdminCoursesCourseIdLessonsLessonIdRoute
   '/api/cli/v1/activations/$activationId': typeof ApiCliV1ActivationsActivationIdRouteWithChildren
   '/courses/$course': typeof SiteMarketingCoursesCourseIndexRoute
+  '/docs/project/changelog': typeof SiteDocsProjectChangelogIndexRoute
   '/docs/project/changelog/page/$page': typeof SiteDocsProjectChangelogPagePageRoute
   '/api/cli/v1/activations/$activationId/bundles': typeof ApiCliV1ActivationsActivationIdBundlesRoute
 }
@@ -709,6 +718,7 @@ export interface FileRoutesById {
   '/admin/courses/$courseId_/lessons/$lessonId': typeof AdminCoursesCourseIdLessonsLessonIdRoute
   '/api/cli/v1/activations/$activationId': typeof ApiCliV1ActivationsActivationIdRouteWithChildren
   '/_site/_marketing/courses/$course/': typeof SiteMarketingCoursesCourseIndexRoute
+  '/_site/docs/project/changelog/': typeof SiteDocsProjectChangelogIndexRoute
   '/_site/docs/project/changelog/page/$page': typeof SiteDocsProjectChangelogPagePageRoute
   '/api/cli/v1/activations/$activationId/bundles': typeof ApiCliV1ActivationsActivationIdBundlesRoute
 }
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/admin/courses/$courseId/lessons/$lessonId'
     | '/api/cli/v1/activations/$activationId'
     | '/courses/$course/'
+    | '/docs/project/changelog/'
     | '/docs/project/changelog/page/$page'
     | '/api/cli/v1/activations/$activationId/bundles'
   fileRoutesByTo: FileRoutesByTo
@@ -857,6 +868,7 @@ export interface FileRouteTypes {
     | '/admin/courses/$courseId/lessons/$lessonId'
     | '/api/cli/v1/activations/$activationId'
     | '/courses/$course'
+    | '/docs/project/changelog'
     | '/docs/project/changelog/page/$page'
     | '/api/cli/v1/activations/$activationId/bundles'
   id:
@@ -936,6 +948,7 @@ export interface FileRouteTypes {
     | '/admin/courses/$courseId_/lessons/$lessonId'
     | '/api/cli/v1/activations/$activationId'
     | '/_site/_marketing/courses/$course/'
+    | '/_site/docs/project/changelog/'
     | '/_site/docs/project/changelog/page/$page'
     | '/api/cli/v1/activations/$activationId/bundles'
   fileRoutesById: FileRoutesById
@@ -1457,6 +1470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteMarketingCoursesCourseLessonRouteImport
       parentRoute: typeof SiteMarketingCoursesRoute
     }
+    '/_site/docs/project/changelog/': {
+      id: '/_site/docs/project/changelog/'
+      path: '/project/changelog'
+      fullPath: '/docs/project/changelog/'
+      preLoaderRoute: typeof SiteDocsProjectChangelogIndexRouteImport
+      parentRoute: typeof SiteDocsRoute
+    }
     '/_site/docs/project/changelog/$day': {
       id: '/_site/docs/project/changelog/$day'
       path: '/project/changelog/$day'
@@ -1574,6 +1594,7 @@ interface SiteDocsRouteChildren {
   SiteDocsSplatRoute: typeof SiteDocsSplatRoute
   SiteDocsIndexRoute: typeof SiteDocsIndexRoute
   SiteDocsProjectChangelogDayRoute: typeof SiteDocsProjectChangelogDayRoute
+  SiteDocsProjectChangelogIndexRoute: typeof SiteDocsProjectChangelogIndexRoute
   SiteDocsProjectChangelogPagePageRoute: typeof SiteDocsProjectChangelogPagePageRoute
 }
 
@@ -1581,6 +1602,7 @@ const SiteDocsRouteChildren: SiteDocsRouteChildren = {
   SiteDocsSplatRoute: SiteDocsSplatRoute,
   SiteDocsIndexRoute: SiteDocsIndexRoute,
   SiteDocsProjectChangelogDayRoute: SiteDocsProjectChangelogDayRoute,
+  SiteDocsProjectChangelogIndexRoute: SiteDocsProjectChangelogIndexRoute,
   SiteDocsProjectChangelogPagePageRoute: SiteDocsProjectChangelogPagePageRoute,
 }
 

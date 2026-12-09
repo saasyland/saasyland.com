@@ -22,13 +22,13 @@ export const CONTENT_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "changelog-links",
     outcome:
-      "The changelog lists every change, one section per day under its date, newest first, a fixed number of days to a page, with a table of contents of that page's dates and a pager to the newer and older pages; a link to a day, or to the page each day had, opens the page that holds that day at that day; a page or day it does not have is not found; each entry ends with a link to the pull request or commit it came from, and each released entry with a link to the release that first shipped it",
+      "The changelog lists every change, one section per day under its date, newest first, a fixed number of days to a page, with a list of every day by month beside it, or in the dropdown at its top on a phone, that opens the page holding each day at that day, and a pager to the newer and older pages; a link to a day, or to the page each day had, opens the page that holds that day at that day; a page or day it does not have is not found; each entry ends with a link to the pull request or commit it came from, and each released entry with a link to the release that first shipped it",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "content.spec.ts",
         title:
-          "the changelog lists its newest days under their dates, newest first, a fixed number to a page, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers",
+          "the changelog lists its newest days under their dates, newest first, a fixed number to a page, every bullet ending with a link to its pull request or commit named for screen readers, and lists every day by month beside them",
       },
       {
         spec: "content.spec.ts",
@@ -39,6 +39,8 @@ export const CONTENT_FLOWS = [
         spec: "content.spec.ts",
         title: "a link to a day of the changelog, or to the page each day had, opens the changelog page that holds that day at that day",
       },
+      { spec: "content.spec.ts", title: "every day in the first page's list of all days opens the changelog page that holds it, at that day" },
+      { spec: "content.spec.ts", title: "on a phone, every page of the changelog lists every day in the dropdown at its top" },
       { spec: "content.spec.ts", title: "the changelog answers a page or a day it does not have as not found" },
     ],
   },

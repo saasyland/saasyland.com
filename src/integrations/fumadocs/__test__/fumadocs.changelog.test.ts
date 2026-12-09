@@ -87,7 +87,7 @@ describe("changelog entries", () => {
 
     expect(page).toContain(`## Tuesday, December 1, 2026 [#2026-12-01]\n\n- Change 0.`)
     expect(page).toContain(
-      `- Change ${String(MANY_CHANGES - 1)}. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]\n\n- The browser`,
+      `- Change ${String(MANY_CHANGES - 1)}. <ChangelogLinks pullRequest="13" />\n\n<span id="2026-11" />\n\n## Sunday, November 15, 2026 [#2026-11-15]\n\n- The browser`,
     )
     await expect(
       listChangelogEntries({
@@ -99,8 +99,10 @@ describe("changelog entries", () => {
       [
         INTRODUCTION,
         DAYS.OPEN,
+        '<span id="2026-12" />',
         "## Wtorek, 1 grudnia 2026 [#2026-12-01]",
         '- Zmiana. <ChangelogLinks pullRequest="13" />',
+        '<span id="2026-11" />',
         "## Niedziela, 15 listopada 2026 [#2026-11-15]",
         '- Zmiana. <ChangelogLinks pullRequest="12" />',
         `${DAYS.CLOSE}\n`,
@@ -114,6 +116,7 @@ describe("changelog entries", () => {
       DAYS.OPEN,
       "## Unreleased",
       '- Changelog entries. <ChangelogLinks pullRequest="13" />',
+      '<span id="2026-11" />',
       "## Sunday, November 15, 2026 [#2026-11-15]",
       '- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" />',
       "## Friday, November 13, 2026 [#2026-11-13]",
@@ -137,26 +140,6 @@ describe("changelog entries", () => {
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
       `## Monday, November 16, 2026 [#2026-11-16]\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
-  })
-
-  it("links each entry to the first release that shipped it, the production build's own entries to the release it is about to publish, and none before the first release", async () => {
-    const repository = repositoryWithEntries()
-
-    repository.tag("v2026.11.15")
-    repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
-    vi.stubEnv("RELEASE_TAG", "v2026.11.16")
-
-    const page = await listIn(repository, CHANGELOG_PAGE)
-
-    expect(page).toContain('- Changelog entries. <ChangelogLinks pullRequest="13" release="v2026.11.16" />')
-    expect(page).toContain('- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" release="v2026.11.15" />')
-    expect(page).toContain('at $<year>. <ChangelogLinks pullRequest="11" />')
-  })
-
-  it("refuses a release tag that the release job would not create", async () => {
-    vi.stubEnv("RELEASE_TAG", "v2.0.0")
-
-    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).rejects.toThrow("RELEASE_TAG")
   })
 
   it("fails the build of a pull request into main whose page would list another pull request's entry as unreleased", async () => {
@@ -191,7 +174,7 @@ describe("changelog entries", () => {
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
+      `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n<span id="2026-11" />\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
 
@@ -228,6 +211,7 @@ describe("changelog pages", () => {
     const { days, pages } = await listChangelogPages({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE })
 
     expect(page).toContain(`## Monday, November 2, 2026 [#2026-11-02]`)
+    expect(page).toContain(`${DAYS.OPEN}\n\n<span id="2026-11" />\n\n## Wednesday, November 4, 2026 [#2026-11-04]`)
     expect(page).not.toContain("[#2026-11-01]")
     expect(page.endsWith(`${DAYS.CLOSE}\n\n<ChangelogPager page={1} pages={2} />\n`)).toBe(true)
     expect(days).toHaveLength(CHANGELOG_DAYS_PER_PAGE + 1)
@@ -251,5 +235,27 @@ describe("changelog pages", () => {
     expect(days).toStrictEqual(["2026-11-15", "2026-11-13"])
     expect(pages.size).toBe(0)
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.not.toContain("<ChangelogPager")
+  })
+})
+
+describe("changelog releases", () => {
+  it("links each entry to the first release that shipped it, the production build's own entries to the release it is about to publish, and none before the first release", async () => {
+    const repository = repositoryWithEntries()
+
+    repository.tag("v2026.11.15")
+    repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
+    vi.stubEnv("RELEASE_TAG", "v2026.11.16")
+
+    const page = await listIn(repository, CHANGELOG_PAGE)
+
+    expect(page).toContain('- Changelog entries. <ChangelogLinks pullRequest="13" release="v2026.11.16" />')
+    expect(page).toContain('- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" release="v2026.11.15" />')
+    expect(page).toContain('at $<year>. <ChangelogLinks pullRequest="11" />')
+  })
+
+  it("refuses a release tag that the release job would not create", async () => {
+    vi.stubEnv("RELEASE_TAG", "v2.0.0")
+
+    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).rejects.toThrow("RELEASE_TAG")
   })
 })

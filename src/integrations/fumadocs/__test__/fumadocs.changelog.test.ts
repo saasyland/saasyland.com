@@ -3,16 +3,27 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { type GitRepository, createGitRepository } from "~/src/platform/testing/lib/git-repository"
 
-import { addChangelogEntries, changelogEntries, listChangelogEntries } from "~/src/integrations/fumadocs/fumadocs.changelog"
+import {
+  addChangelogEntries,
+  changelogEntries,
+  listChangelogEntries,
+  listChangelogPages,
+} from "~/src/integrations/fumadocs/fumadocs.changelog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CHANGELOG_DAYS_PER_PAGE } from "~/src/data/changelog"
+
 import { CHANGELOG_DIRECTORY } from "~/src/lib/changelog"
+import { MILLISECONDS_PER_DAY } from "~/src/lib/duration"
 import { MAIN_BRANCH } from "~/src/lib/release"
 
 const PAGE = `content/docs/project/changelog.${I18N.DEFAULT_LOCALE}.mdx`
 const INTRODUCTION = "Each section lists the changes that reached `main` on that day."
 const CHANGELOG_PAGE = `${INTRODUCTION}\n\n<ChangelogEntries unreleased="Unreleased" />\n`
 const MANY_CHANGES = 100
+const DAYS = { CLOSE: "</ChangelogDays>", OPEN: "<ChangelogDays>" } as const
+const FIRST_DAY = Date.parse("2026-11-01T12:00:00Z")
+const FIRST_PULL_REQUEST = 100
 
 const repositoryWithEntries = (): GitRepository => {
   const repository = createGitRepository()
@@ -30,6 +41,19 @@ const repositoryWithEntries = (): GitRepository => {
   )
   repository.writeFile(`${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, "- The browser no longer downloads Drizzle.\n")
   repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
+
+  return repository
+}
+
+const repositoryWithDays = (count: number): GitRepository => {
+  const repository = createGitRepository()
+
+  for (const day of Array.from({ length: count }, (_, index) => index)) {
+    const pullRequest = String(FIRST_PULL_REQUEST + day)
+
+    repository.commit(`📚 docs: day ${String(day)} (#${pullRequest})`, new Date(FIRST_DAY + day * MILLISECONDS_PER_DAY).toISOString())
+    repository.writeFile(`${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change of day ${String(day)}.\n`)
+  }
 
   return repository
 }
@@ -74,10 +98,12 @@ describe("changelog entries", () => {
     ).resolves.toBe(
       [
         INTRODUCTION,
+        DAYS.OPEN,
         "## Wtorek, 1 grudnia 2026 [#2026-12-01]",
         '- Zmiana. <ChangelogLinks pullRequest="13" />',
         "## Niedziela, 15 listopada 2026 [#2026-11-15]",
-        '- Zmiana. <ChangelogLinks pullRequest="12" />\n',
+        '- Zmiana. <ChangelogLinks pullRequest="12" />',
+        `${DAYS.CLOSE}\n`,
       ].join("\n\n"),
     )
   })
@@ -85,6 +111,7 @@ describe("changelog entries", () => {
   it("puts the entries in the page's locale where the page asks for them, under the day each reached main, every bullet ending with its pull request", async () => {
     const sections = [
       INTRODUCTION,
+      DAYS.OPEN,
       "## Unreleased",
       '- Changelog entries. <ChangelogLinks pullRequest="13" />',
       "## Sunday, November 15, 2026 [#2026-11-15]",
@@ -95,6 +122,7 @@ describe("changelog entries", () => {
         '- Fixed: so do reset links, at $<year>. <ChangelogLinks pullRequest="11" />',
         '- Courses: `/courses` lists them. See [Courses](/docs/features/courses). <ChangelogLinks pullRequest="10" />',
       ].join("\n"),
+      DAYS.CLOSE,
     ]
 
     await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).resolves.toBe(`${sections.join("\n\n")}\n`)
@@ -163,7 +191,7 @@ describe("changelog entries", () => {
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
-      `${INTRODUCTION}\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
+      `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
 
@@ -174,7 +202,7 @@ describe("changelog entries", () => {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
 
     await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toBe(
-      `${INTRODUCTION}\n\n## Unreleased\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n`,
+      `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n## Unreleased\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n${DAYS.CLOSE}\n`,
     )
   })
 
@@ -190,5 +218,38 @@ describe("changelog entries", () => {
 
     expect(file.toString()).toBe(await listIn(repository, CHANGELOG_PAGE))
     expect(changelogEntries.doc.vfile).toBe(addChangelogEntries)
+  })
+})
+
+describe("changelog pages", () => {
+  it("shows the newest days on the changelog page, a fixed number of them, and gives every older page its days, newest first, each page ending with the pager", async () => {
+    const repository = repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1)
+    const page = await listIn(repository, CHANGELOG_PAGE)
+    const { days, pages } = await listChangelogPages({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE })
+
+    expect(page).toContain(`## Monday, November 2, 2026 [#2026-11-02]`)
+    expect(page).not.toContain("[#2026-11-01]")
+    expect(page.endsWith(`${DAYS.CLOSE}\n\n<ChangelogPager page={1} pages={2} />\n`)).toBe(true)
+    expect(days).toHaveLength(CHANGELOG_DAYS_PER_PAGE + 1)
+    expect(days.at(-1)).toBe("2026-11-01")
+    expect([...pages.keys()]).toStrictEqual([2])
+    expect(pages.get(2)).toBe(
+      [
+        DAYS.OPEN,
+        "## Sunday, November 1, 2026 [#2026-11-01]",
+        `- Change of day 0. <ChangelogLinks pullRequest="${String(FIRST_PULL_REQUEST)}" />`,
+        DAYS.CLOSE,
+        "<ChangelogPager page={2} pages={2} />\n",
+      ].join("\n\n"),
+    )
+  })
+
+  it("gives a changelog that fits the first page no older pages and no pager", async () => {
+    const repository = repositoryWithEntries()
+    const { days, pages } = await listChangelogPages({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE })
+
+    expect(days).toStrictEqual(["2026-11-15", "2026-11-13"])
+    expect(pages.size).toBe(0)
+    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.not.toContain("<ChangelogPager")
   })
 })

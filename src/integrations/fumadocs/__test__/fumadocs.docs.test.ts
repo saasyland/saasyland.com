@@ -3,13 +3,17 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredDataHtml, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+
+import { changelogPagePath } from "~/src/lib/changelog-page"
 import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID, buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
+import changelogMessages from "~/messages/en-US/pages.changelog.json"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
@@ -28,6 +32,19 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
         pages: {
           "": { description: "", locale, path: `index.${locale}.mdx`, pathname: "/docs", section: undefined, title: "Docs" },
           "getting-started": { ...page, locale },
+          "project/changelog": {
+            breadcrumbs: [
+              { name: "Docs", pathname: "/docs" },
+              { name: "Changelog", pathname: "/docs/project/changelog" },
+            ],
+            description: "Notable changes",
+            locale,
+            modified: "2026-12-01T10:00:00.000Z",
+            path: `project/changelog.${locale}.mdx`,
+            pathname: "/docs/project/changelog",
+            section: "Project",
+            title: "Changelog",
+          },
         },
         tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } },
       }),
@@ -38,6 +55,7 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
 
 vi.mock("virtual:content-indexes", () => ({ loadDocsIndex }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({ docsContent: { preload } }))
+vi.mock("~/src/presentation/components/custom/changelog-page", () => ({ changelogPage: { preload } }))
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -71,6 +89,73 @@ describe("documentation loader", () => {
     vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/getting-started"))
     await expect(loadDocsPage("getting-started")).resolves.toMatchObject({ locale: "pl-PL" })
     expect(loadDocsIndex).toHaveBeenCalledExactlyOnceWith("pl-PL")
+  })
+})
+
+const SECOND_PAGE = CHANGELOG_FIRST_PAGE + 1
+const LAST_PAGE = 3
+
+describe("changelog page loader", () => {
+  it("titles an older page of the changelog by its number, gives it the changelog's section and trail, and preloads its days", async () => {
+    const title = `Changelog, page ${String(SECOND_PAGE)}`
+    const description = changelogMessages.metadata.description
+      .replace("{page, number}", String(SECOND_PAGE))
+      .replace("{pages, number}", String(LAST_PAGE))
+      .replace("{appName}", APP_NAME)
+
+    await expect(loadChangelogPage(String(SECOND_PAGE))).resolves.toStrictEqual({
+      breadcrumbs: [
+        { name: "Docs", pathname: "/docs" },
+        { name: "Changelog", pathname: "/docs/project/changelog" },
+        { name: title, pathname: changelogPagePath(SECOND_PAGE) },
+      ],
+      description,
+      locale: "en-US",
+      metaDescription: description,
+      metaTitle: title,
+      modified: "2026-12-01T10:00:00.000Z",
+      path: `en-US/${String(SECOND_PAGE)}.mdx`,
+      pathname: changelogPagePath(SECOND_PAGE),
+      section: "Project",
+      title,
+    })
+    expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${String(SECOND_PAGE)}.mdx`)
+  })
+
+  it("loads the page in the request's locale and leaves it in search results with its own canonical address and language alternates", async () => {
+    vi.mocked(getRequest).mockReturnValueOnce(new Request(`http://127.0.0.1:3000/pl-PL${changelogPagePath(LAST_PAGE)}`))
+    const head = await docsHead({ loaderData: await loadChangelogPage(String(LAST_PAGE)), match: { error: undefined } })
+
+    expect(head.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
+    expect(JSON.stringify(head)).toContain(`"href":"${APP_URL}/pl-PL${changelogPagePath(LAST_PAGE)}"`)
+    expect(JSON.stringify(head)).toContain('"hrefLang":"de-DE"')
+    expect(preload).toHaveBeenCalledWith(`pl-PL/${String(LAST_PAGE)}.mdx`)
+  })
+
+  it("imports the changelog's days only when an older page of the changelog loads, so the docs pages that share this module go without them", async () => {
+    const changelogPagesImported = vi.fn()
+    vi.resetModules()
+    vi.doMock(import("virtual:changelog-pages"), (importOriginal) => {
+      changelogPagesImported()
+
+      return importOriginal()
+    })
+    const docs = await import("~/src/integrations/fumadocs/fumadocs.docs")
+
+    expect(changelogPagesImported).not.toHaveBeenCalled()
+    await docs.loadChangelogPage(String(SECOND_PAGE))
+    expect(changelogPagesImported).toHaveBeenCalledOnce()
+  })
+
+  it.each(["1", "4", "02", "2a", "page"])("returns not found for page %s, which the changelog does not have", async (page) => {
+    await expect(loadChangelogPage(page)).rejects.toMatchObject({ isNotFound: true })
+    expect(preload).not.toHaveBeenCalled()
+  })
+
+  it("returns not found while the docs have no changelog", async () => {
+    loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })
+
+    await expect(loadChangelogPage(String(SECOND_PAGE))).rejects.toMatchObject({ isNotFound: true })
   })
 })
 

@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "description": "Strona {page, number} z {pages, number} listy zmian: każda zmiana, która trafiła do serwisu {appName}, jedna sekcja na dzień, od najnowszych, każda z linkiem do jej pull requestu i do wydania, które jako pierwsze ją zawierało.",
+    "title": "Lista zmian, strona {page, number}"
+  }
+}

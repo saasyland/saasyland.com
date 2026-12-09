@@ -102,7 +102,12 @@ export const ROUTES = {
     },
     PROJECT: {
       ABOUT: "/docs/project/about",
-      CHANGELOG: "/docs/project/changelog",
+      CHANGELOG: {
+        INDEX: "/docs/project/changelog",
+        PAGE: {
+          BASE: "/docs/project/changelog/page",
+        },
+      },
       ROADMAP: "/docs/project/roadmap",
       SECURITY_POLICY: "/docs/project/security-policy",
     },

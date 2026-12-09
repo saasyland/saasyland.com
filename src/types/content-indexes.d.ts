@@ -7,3 +7,8 @@ declare module "virtual:content-indexes" {
 declare module "virtual:docs-search" {
   export const SEARCH_INDEXES: Readonly<Record<import("~/src/integrations/use-intl/i18n.config").SupportedLocale, string>>
 }
+
+declare module "virtual:changelog-pages" {
+  export const CHANGELOG_DAYS: Readonly<Record<import("~/src/integrations/use-intl/i18n.config").SupportedLocale, readonly string[]>>
+  export const CHANGELOG_PAGES: Readonly<Record<string, () => Promise<import("fumadocs-mdx").CompiledMDXProperties>>>
+}

@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "description": "Página {page, number} de {pages, number} del registro de cambios: cada cambio que llegó al sitio web de {appName}, una sección por día, los más recientes primero, con su pull request y la versión que lo publicó primero.",
+    "title": "Registro de cambios, página {page, number}"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "metadata": {
+    "description": "Pagina {page, number} di {pages, number} del changelog: ogni modifica arrivata sul sito di {appName}, una sezione per giorno, dalla più recente, ognuna con la sua pull request e la release che l’ha pubblicata per prima.",
+    "title": "Changelog, pagina {page, number}"
+  }
+}

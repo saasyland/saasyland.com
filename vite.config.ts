@@ -44,6 +44,14 @@ export const VITE_PLUGINS: readonly VitePlugins[] = [
   },
   {
     load: async () => {
+      const { changelogPages } = await import("./scripts/changelog-pages.ts")
+
+      return [changelogPages()]
+    },
+    vitest: false,
+  },
+  {
+    load: async () => {
       const { devWarmup } = await import("./scripts/dev-warmup.ts")
       return [devWarmup()]
     },
@@ -374,6 +382,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     alias: [
       { find: "cloudflare:workers", replacement: resolve(projectRoot, "src/platform/testing/mocks/cloudflare.ts") },
+      { find: "virtual:changelog-pages", replacement: resolve(projectRoot, "src/platform/testing/mocks/changelog-pages.ts") },
       {
         find: /^@wrksz\/themes(?:\/client(?:\/extended-provider)?)?$/u,
         replacement: resolve(projectRoot, "src/platform/testing/mocks/wrksz-themes.ts"),

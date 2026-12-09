@@ -1,0 +1,6 @@
+{
+  "label": "Pagine del changelog",
+  "newer": "Più recenti",
+  "older": "Meno recenti",
+  "page": "Pagina {page, number}"
+}

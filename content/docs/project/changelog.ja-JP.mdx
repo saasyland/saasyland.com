@@ -5,6 +5,6 @@ metaTitle: "変更履歴：ウェブサイトのすべての変更"
 metaDescription: "main に入ったすべての変更を日付ごとに新しい順に掲載し、それぞれのプルリクエストと、最初に含まれたリリースにリンクします。"
 ---
 
-変更があった日ごとに、その日付を見出しとするセクションを新しい順に並べます。各セクションには、その日（UTC）に `main` に入った変更を新しい順に記載し、各変更の末尾にはその変更のプルリクエストへのリンクを付け、デプロイ後はその変更を最初に出荷したリリースへのリンクも付けます。本番へのデプロイにはそれぞれタグが付き、そのデプロイが出荷したエントリをリリースノートとする GitHub Release として公開されます。[リリースとタグ](/docs/tooling/ci-cd#releases-and-tags)を参照してください。CLI 自体のリリースは [CLI のリリースノート](/docs/cli/releases)にあります。変更はそれぞれ専用のエントリを追加します。[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を参照してください。
+すべての変更を、日付を見出しとする 1 日 1 セクションで新しい順に掲載します。1 ページに <RepositoryFact name="changelogDaysPerPage" /> 日分を載せ、それより古い日は次のページ以降にあります。各セクションには、その日（UTC）に `main` に入った変更を新しい順に記載し、各変更の末尾にはその変更のプルリクエストへのリンクを付け、デプロイ後はその変更を最初に出荷したリリースへのリンクも付けます。本番へのデプロイにはそれぞれタグが付き、そのデプロイが出荷したエントリをリリースノートとする GitHub Release として公開されます。[リリースとタグ](/docs/tooling/ci-cd#releases-and-tags)を参照してください。CLI 自体のリリースは [CLI のリリースノート](/docs/cli/releases)にあります。変更はそれぞれ専用のエントリを追加します。[変更履歴のエントリ](/docs/conventions/git-workflow#changelog-entries)を参照してください。
 
 <ChangelogEntries unreleased="未リリース" />

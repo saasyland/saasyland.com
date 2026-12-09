@@ -21,7 +21,7 @@ export const MOVED_PAGES: readonly MovedPage[] = [
   { from: "/dashboard/settings", to: ROUTES.APP.SETTINGS.INDEX },
   { from: "/docs/about", to: `${ROUTES.DOCS.INDEX}/project/about` },
   { from: "/docs/architecture/caching-and-rsc", to: `${ROUTES.DOCS.INDEX}/architecture/caching-and-ssr` },
-  { from: "/docs/changelog", to: ROUTES.DOCS.PROJECT.CHANGELOG },
+  { from: "/docs/changelog", to: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX },
   { from: "/docs/guides/server-actions", to: `${ROUTES.DOCS.INDEX}/guides/server-functions` },
   { from: "/docs/guides/url-state-with-nuqs", to: `${ROUTES.DOCS.INDEX}/guides/url-state` },
   { from: "/docs/integrations/elysia", to: `${ROUTES.DOCS.INDEX}/architecture/api-layer` },

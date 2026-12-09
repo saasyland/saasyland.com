@@ -1,13 +1,17 @@
 import { readFileSync } from "node:fs"
 
 import englishChangelogLinks from "../../messages/en-US/components.custom.changelog-links.json" with { type: "json" }
+import englishChangelogPager from "../../messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
 import englishFumadocs from "../../messages/en-US/fumadocs.json" with { type: "json" }
+import englishChangelogPages from "../../messages/en-US/pages.changelog.json" with { type: "json" }
 import polishFumadocs from "../../messages/pl-PL/fumadocs.json" with { type: "json" }
+import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../../src/data/changelog"
 import { BUILD_FILES_PATH_PREFIX } from "../../src/data/static-files"
 import { DOCS_CONTENT_ID } from "../../src/data/navigation.constants"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { CHANGELOG_DIRECTORY, ENTRY_ORIGIN, entryItems, originOf, readChangelog } from "../../src/lib/changelog"
+import { changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "../../src/lib/changelog-page"
 import { APP_GITHUB_URL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
 import { expect, test } from "../fixtures/test"
@@ -26,12 +30,13 @@ const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
 const INSTALLATION_CHUNK = "/installation.en-US-"
 const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
-const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG
+const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
 const SECTION_HEADINGS = `#${DOCS_CONTENT_ID} h2`
 const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
 const UNRELEASED_ID = "unreleased"
+const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
 const ENTRY_LINKS = `#${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/pull/"], #${DOCS_CONTENT_ID} a[href^="${APP_GITHUB_URL}/commit/"]`
 
 const dayEntryLinks = (date: string): string =>
@@ -102,18 +107,20 @@ test("Polish documentation retains its locale during navigation", async ({ appPa
   await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
 })
 
-test("the changelog lists every day under its date, newest first, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers", async ({
+test("the changelog lists its newest days under their dates, newest first, a fixed number to a page, in the page and in its table of contents, every bullet ending with a link to its pull request or commit named for screen readers", async ({
   appPage,
   page,
 }) => {
   const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const shown = [...unreleased, ...days.flatMap(({ entries }) => entries)]
-  const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...days.map(({ date }) => date)]
+  const newest = changelogPageDays(days, CHANGELOG_FIRST_PAGE)
+  const shown = [...unreleased, ...newest.flatMap(({ entries }) => entries)]
+  const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...newest.map(({ date }) => date)]
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
   const found = await page
     .locator(ENTRY_LINKS)
     .evaluateAll((anchors) => anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })))
+  expect(newest).toHaveLength(Math.min(days.length, CHANGELOG_DAYS_PER_PAGE))
   expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(
@@ -121,37 +128,70 @@ test("the changelog lists every day under its date, newest first, in the page an
   )
 })
 
-test("a link to a day of the changelog, or to the page each day had, opens the changelog at that day", async ({ appPage, page }) => {
-  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const date = days.at(-1)?.date ?? ""
-  const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
-  expect(dayPage.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
-  expect(dayPage.headers()["location"]).toBe(`${CHANGELOG_PATH}#${date}`)
-  for (const link of [`${CHANGELOG_PATH}#${date}`, `${CHANGELOG_PATH}/${date}`]) {
-    await page.goto(link)
-    await appPage.waitForAppReady()
-    await expect(page).toHaveURL(`${CHANGELOG_PATH}#${date}`)
-    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`)).toBeInViewport()
-  }
-})
-
-test("the changelog links every bullet to its pull request or commit and to the first release that shipped it, and no entry merged before the first release", async ({
+test("every page of the changelog lists its own days, links every bullet to its pull request or commit and to the first release that shipped it, and leads to the pages around it", async ({
   appPage,
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const pages = changelogPageCount(days.length)
+  expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
   expect(days.at(-1)?.entries.every(({ release }) => release === undefined)).toBe(true)
   expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
+  for (const number of Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)) {
+    await page.goto(changelogPagePath(number))
+    await appPage.waitForAppReady()
+    const shown = changelogPageDays(days, number)
+    expect(await page.locator(DAY_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(shown.map(({ date }) => date))
+    for (const { date, entries } of shown) {
+      const links = await page.locator(dayEntryLinks(date)).evaluateAll((anchors) =>
+        anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
+      )
+      const expected = entries.flatMap(({ key, release }) =>
+        perBullet(key, { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) }),
+      )
+      expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
+    }
+    const pager = page.getByRole("navigation", { name: englishChangelogPager.label })
+    await expect(pager.getByRole("link", { name: englishChangelogPager.page.replace("{page, number}", String(number)) })).toHaveAttribute(
+      "aria-current",
+      "page",
+    )
+    await expect(pager.getByRole("link", { name: englishChangelogPager.newer })).toHaveCount(number > CHANGELOG_FIRST_PAGE ? 1 : 0)
+    await expect(pager.getByRole("link", { name: englishChangelogPager.older })).toHaveCount(number < pages ? 1 : 0)
+  }
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  for (const { date, entries } of days) {
-    const links = await page.locator(dayEntryLinks(date)).evaluateAll((anchors) =>
-      anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
-    )
-    const expected = entries.flatMap(({ key, release }) =>
-      perBullet(key, { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) }),
-    )
-    expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
+  await page.getByRole("navigation", { name: englishChangelogPager.label }).getByRole("link", { name: englishChangelogPager.older }).click()
+  await expect(page).toHaveURL(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(englishChangelogPages.metadata.title.replace("{page, number}", String(CHANGELOG_FIRST_PAGE + 1)))
+})
+
+test("a link to a day of the changelog, or to the page each day had, opens the changelog page that holds that day at that day", async ({
+  appPage,
+  page,
+}) => {
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const date = days.at(-1)?.date ?? ""
+  const holder = changelogPagePath(changelogPageOf(days.length - 1))
+  const dayPage = await page.request.get(`${CHANGELOG_PATH}/${date}`, { maxRedirects: 0 })
+  expect(dayPage.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
+  expect(dayPage.headers()["location"]).toBe(`${holder}#${date}`)
+  for (const link of [`${holder}#${date}`, `${CHANGELOG_PATH}/${date}`]) {
+    await page.goto(link)
+    await appPage.waitForAppReady()
+    await expect(page).toHaveURL(`${holder}#${date}`)
+    await expect(page.locator(`#${DOCS_CONTENT_ID} h2[id="${date}"]`)).toBeInViewport()
+  }
+})
+
+test("the changelog answers a page or a day it does not have as not found", async ({ page }) => {
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  for (const path of [
+    changelogPagePath(changelogPageCount(days.length) + 1),
+    `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${String(CHANGELOG_FIRST_PAGE)}`,
+    `${CHANGELOG_PATH}/1999-01-01`,
+  ]) {
+    expect((await page.request.get(path, { maxRedirects: 0 })).status(), path).toBe(HTTP_STATUS.NOT_FOUND)
   }
 })
 

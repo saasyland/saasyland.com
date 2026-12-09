@@ -53,7 +53,7 @@ const LOG_FIELD_SEPARATOR = "\t"
 const DECORATION_SEPARATOR = ", "
 const TAG_DECORATION = /^tag: /u
 const SHALLOW_REPOSITORY = "true"
-const CHANGELOG_URL = `${APP_URL}${ROUTES.DOCS.PROJECT.CHANGELOG}`
+const CHANGELOG_URL = `${APP_URL}${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}`
 const SITE_LINK = "](/"
 
 const keyOrder = new Intl.Collator(undefined, { numeric: true })

@@ -28,7 +28,8 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { ActivationLimit } from "~/src/presentation/components/custom/activation-limit"
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
-import { ChangelogLinks } from "~/src/presentation/components/custom/changelog-links"
+import { ChangelogDays, ChangelogLinks } from "~/src/presentation/components/custom/changelog-links"
+import { ChangelogPager } from "~/src/presentation/components/custom/changelog-pager"
 import {
   CliRoadmapLater,
   CliRoadmapNext,
@@ -100,7 +101,9 @@ export const mdxComponents = {
   CardFooter,
   CardHeader,
   CardTitle,
+  ChangelogDays,
   ChangelogLinks,
+  ChangelogPager,
   CliRoadmapLater,
   CliRoadmapNext,
   CliRoadmapNotes,

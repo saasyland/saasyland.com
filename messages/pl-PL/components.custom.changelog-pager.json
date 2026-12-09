@@ -1,0 +1,6 @@
+{
+  "label": "Strony listy zmian",
+  "newer": "Nowsze",
+  "older": "Starsze",
+  "page": "Strona {page, number}"
+}

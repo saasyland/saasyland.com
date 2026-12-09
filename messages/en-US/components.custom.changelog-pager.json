@@ -1,0 +1,6 @@
+{
+  "label": "Changelog pages",
+  "newer": "Newer",
+  "older": "Older",
+  "page": "Page {page, number}"
+}

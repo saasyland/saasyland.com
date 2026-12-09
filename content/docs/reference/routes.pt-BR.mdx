@@ -10,42 +10,43 @@ Todo caminho tem uma constante em `ROUTES`, declarada em `src/routes.ts`, que n�
 
 Estas páginas ficam dentro do layout `_site`, que renderiza o cabeçalho do site. Todas, exceto a documentação, também ficam dentro do layout `_marketing` (moldura da página e rodapé), o layout da documentação renderiza o mesmo rodapé por conta própria, e o blog e a documentação têm layouts próprios dentro deles. Todas são pré-renderizadas, exceto as páginas da newsletter, a prévia da página inicial `/preview/landing` e a página não encontrada `/*`.
 
-| Caminho                         | Constante                      | Arquivo de rota                                                |
-| ------------------------------- | ------------------------------ | -------------------------------------------------------------- |
-| `/`                             | `HOME`                         | `_site._marketing.index.tsx`                                   |
-| `/licence`                      | `LICENCE`                      | `_site._marketing.licence.tsx`                                 |
-| `/privacy`                      | `PRIVACY`                      | `_site._marketing.privacy.tsx`                                 |
-| `/terms`                        | `TERMS`                        | `_site._marketing.terms.tsx`                                   |
-| `/refunds`                      | `REFUNDS`                      | `_site._marketing.refunds.tsx`                                 |
-| `/withdrawal`                   | `WITHDRAWAL`                   | `_site._marketing.withdrawal.tsx`                              |
-| `/affiliates`                   | `AFFILIATES`                   | `_site._marketing.affiliates.tsx`                              |
-| `/features`                     | `FEATURES`                     | `_site._marketing.features.tsx`                                |
-| `/tanstack-start`               | `TANSTACK_START`               | `_site._marketing.tanstack-start.tsx`                          |
-| `/open-source`                  | `OPEN_SOURCE`                  | `_site._marketing.open-source.tsx`                             |
-| `/newsletter/confirm`           | `NEWSLETTER.CONFIRM`           | `_site._marketing.newsletter.confirm.tsx`                      |
-| `/newsletter/unsubscribe`       | `NEWSLETTER.UNSUBSCRIBE`       | `_site._marketing.newsletter.unsubscribe.tsx`                  |
-| `/preview/landing`              | `PREVIEW.LANDING`              | `_site._marketing.preview.landing.tsx`                         |
-| `/blog`                         | `BLOG.INDEX`                   | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
-| `/blog/rss.xml`                 | `BLOG.FEED`                    | nenhum                                                         |
-| `/.well-known/security.txt`     | `WELL_KNOWN.SECURITY_TXT`      | nenhum                                                         |
-| `/sitemap.xml`                  | `SITEMAPS.INDEX`               | nenhum                                                         |
-| `/sitemap-pages.xml`            | `SITEMAPS.PAGES`               | nenhum                                                         |
-| `/blog/page/*`                  | nenhuma                        | `_site._marketing.blog.page.$page.tsx`                         |
-| `/blog/*`                       | nenhuma                        | `_site._marketing.blog.$.tsx`                                  |
-| `/authors/*`                    | `AUTHORS`                      | `_site._marketing.authors.$author.tsx`                         |
-| `/docs`                         | `DOCS.INDEX`                   | `_site.docs.tsx`, `_site.docs.index.tsx`                       |
-| `/docs/cli`                     | `DOCS.CLI`                     | `_site.docs.$.tsx`                                             |
-| `/docs/features/analytics`      | `DOCS.FEATURES.ANALYTICS`      | `_site.docs.$.tsx`                                             |
-| `/docs/getting-started`         | `DOCS.GETTING_STARTED`         | `_site.docs.$.tsx`                                             |
-| `/docs/integrations/github-app` | `DOCS.INTEGRATIONS.GITHUB_APP` | `_site.docs.$.tsx`                                             |
-| `/docs/project/about`           | `DOCS.PROJECT.ABOUT`           | `_site.docs.$.tsx`                                             |
-| `/docs/project/changelog`       | `DOCS.PROJECT.CHANGELOG`       | `_site.docs.$.tsx`                                             |
-| `/docs/project/changelog/*`     | nenhuma                        | `_site.docs.project.changelog.$day.tsx`                        |
-| `/docs/project/roadmap`         | `DOCS.PROJECT.ROADMAP`         | `_site.docs.$.tsx`                                             |
-| `/docs/project/security-policy` | `DOCS.PROJECT.SECURITY_POLICY` | `_site.docs.$.tsx`                                             |
-| `/docs/tooling/test-coverage`   | `DOCS.TOOLING.TEST_COVERAGE`   | `_site.docs.$.tsx`                                             |
-| `/docs/*`                       | nenhuma                        | `_site.docs.$.tsx`                                             |
-| `/*`                            | nenhuma                        | `_site._marketing.$.tsx`                                       |
+| Caminho                          | Constante                          | Arquivo de rota                                                |
+| -------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
+| `/`                              | `HOME`                             | `_site._marketing.index.tsx`                                   |
+| `/licence`                       | `LICENCE`                          | `_site._marketing.licence.tsx`                                 |
+| `/privacy`                       | `PRIVACY`                          | `_site._marketing.privacy.tsx`                                 |
+| `/terms`                         | `TERMS`                            | `_site._marketing.terms.tsx`                                   |
+| `/refunds`                       | `REFUNDS`                          | `_site._marketing.refunds.tsx`                                 |
+| `/withdrawal`                    | `WITHDRAWAL`                       | `_site._marketing.withdrawal.tsx`                              |
+| `/affiliates`                    | `AFFILIATES`                       | `_site._marketing.affiliates.tsx`                              |
+| `/features`                      | `FEATURES`                         | `_site._marketing.features.tsx`                                |
+| `/tanstack-start`                | `TANSTACK_START`                   | `_site._marketing.tanstack-start.tsx`                          |
+| `/open-source`                   | `OPEN_SOURCE`                      | `_site._marketing.open-source.tsx`                             |
+| `/newsletter/confirm`            | `NEWSLETTER.CONFIRM`               | `_site._marketing.newsletter.confirm.tsx`                      |
+| `/newsletter/unsubscribe`        | `NEWSLETTER.UNSUBSCRIBE`           | `_site._marketing.newsletter.unsubscribe.tsx`                  |
+| `/preview/landing`               | `PREVIEW.LANDING`                  | `_site._marketing.preview.landing.tsx`                         |
+| `/blog`                          | `BLOG.INDEX`                       | `_site._marketing.blog.tsx`, `_site._marketing.blog.index.tsx` |
+| `/blog/rss.xml`                  | `BLOG.FEED`                        | nenhum                                                         |
+| `/.well-known/security.txt`      | `WELL_KNOWN.SECURITY_TXT`          | nenhum                                                         |
+| `/sitemap.xml`                   | `SITEMAPS.INDEX`                   | nenhum                                                         |
+| `/sitemap-pages.xml`             | `SITEMAPS.PAGES`                   | nenhum                                                         |
+| `/blog/page/*`                   | nenhuma                            | `_site._marketing.blog.page.$page.tsx`                         |
+| `/blog/*`                        | nenhuma                            | `_site._marketing.blog.$.tsx`                                  |
+| `/authors/*`                     | `AUTHORS`                          | `_site._marketing.authors.$author.tsx`                         |
+| `/docs`                          | `DOCS.INDEX`                       | `_site.docs.tsx`, `_site.docs.index.tsx`                       |
+| `/docs/cli`                      | `DOCS.CLI`                         | `_site.docs.$.tsx`                                             |
+| `/docs/features/analytics`       | `DOCS.FEATURES.ANALYTICS`          | `_site.docs.$.tsx`                                             |
+| `/docs/getting-started`          | `DOCS.GETTING_STARTED`             | `_site.docs.$.tsx`                                             |
+| `/docs/integrations/github-app`  | `DOCS.INTEGRATIONS.GITHUB_APP`     | `_site.docs.$.tsx`                                             |
+| `/docs/project/about`            | `DOCS.PROJECT.ABOUT`               | `_site.docs.$.tsx`                                             |
+| `/docs/project/changelog`        | `DOCS.PROJECT.CHANGELOG.INDEX`     | `_site.docs.$.tsx`                                             |
+| `/docs/project/changelog/*`      | nenhuma                            | `_site.docs.project.changelog.$day.tsx`                        |
+| `/docs/project/changelog/page/*` | `DOCS.PROJECT.CHANGELOG.PAGE.BASE` | `_site.docs.project.changelog.page.$page.tsx`                  |
+| `/docs/project/roadmap`          | `DOCS.PROJECT.ROADMAP`             | `_site.docs.$.tsx`                                             |
+| `/docs/project/security-policy`  | `DOCS.PROJECT.SECURITY_POLICY`     | `_site.docs.$.tsx`                                             |
+| `/docs/tooling/test-coverage`    | `DOCS.TOOLING.TEST_COVERAGE`       | `_site.docs.$.tsx`                                             |
+| `/docs/*`                        | nenhuma                            | `_site.docs.$.tsx`                                             |
+| `/*`                             | nenhuma                            | `_site._marketing.$.tsx`                                       |
 
 `/*` é qualquer endereço que nenhuma outra rota reconhece: `_site._marketing.$.tsx` lança `notFound()`, então o servidor responde 404 com a página não encontrada, renderizada a cada requisição (veja [Página não encontrada](/docs/features/landing-page#not-found-page)).
 

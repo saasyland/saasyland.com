@@ -64,7 +64,7 @@ export const PAGE_SOURCES: readonly PageSources[] = [
   { pathname: ROUTES.AUTHORS, sources: [BLOG_MESSAGES, "src/data/blog.ts", BLOG_POSTS] },
   { pathname: ROUTES.BLOG.INDEX, sources: [BLOG_MESSAGES, "src/data/blog.ts", BLOG_POSTS] },
   { pathname: ROUTES.DOCS.INDEX, sources: [`content/docs${PATH}.${LOCALE}.mdx`, `content/docs${PATH}/index.${LOCALE}.mdx`] },
-  { pathname: ROUTES.DOCS.PROJECT.CHANGELOG, sources: [`content/changelog/*.${LOCALE}.mdx`] },
+  { pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, sources: [`content/changelog/*.${LOCALE}.mdx`] },
   {
     pathname: ROUTES.FEATURES,
     sources: [`messages/${LOCALE}/pages.features.json`, `messages/${LOCALE}/feature-catalogue.json`, "src/data/feature-catalogue.ts"],

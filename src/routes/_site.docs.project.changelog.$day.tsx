@@ -1,29 +1,34 @@
-import { Suspense } from "react"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
-import { createFileRoute } from "@tanstack/react-router"
+import { docsHead } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { docsHead, docsStructuredDataHtml, loadChangelogDay } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
-import { changelogDay } from "~/src/presentation/components/custom/changelog-day"
+import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
+
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
 
-const ChangelogDayPage = () => {
-  const page = Route.useLoaderData()
-  const content = changelogDay.useContent(page.path, page)
-
-  return (
-    <>
-      <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
-      <Suspense key={page.path}>{content}</Suspense>
-    </>
-  )
-}
+import { ROUTES } from "~/src/routes"
 
 export const Route = createFileRoute("/_site/docs/project/changelog/$day")({
-  component: ChangelogDayPage,
-  loader: ({ params }) => loadChangelogDay(params.day),
+  beforeLoad: async ({ params }) => {
+    const { CHANGELOG_DAYS } = await import("virtual:changelog-pages")
+    const days = CHANGELOG_DAYS[getCurrentLocale()]
+
+    if (!days.includes(params.day)) {
+      throw notFound()
+    }
+
+    const page = changelogPageOf(days.indexOf(params.day))
+
+    throw redirect({
+      hash: params.day,
+      params: { _splat: changelogPagePath(page).slice(`${ROUTES.DOCS.INDEX}/`.length) },
+      statusCode: HTTP_STATUS.MOVED_PERMANENTLY,
+      to: "/docs/$",
+    })
+  },
   head: docsHead,
   notFoundComponent: DocsNotFound,
-  pendingComponent: DocsPagePending,
 })

@@ -1,0 +1,6 @@
+{
+  "label": "Páginas del registro de cambios",
+  "newer": "Más recientes",
+  "older": "Más antiguos",
+  "page": "Página {page, number}"
+}

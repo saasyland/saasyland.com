@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Les modifications arrivées sur le site de {appName} le {date}, chacune avec sa pull request et la version qui l’a livrée en premier.",
-    "title": "Journal des modifications : {date}"
+    "description": "Page {page, number} sur {pages, number} du journal des modifications de {appName} : chaque modification du site, une section par jour, de la plus récente à la plus ancienne.",
+    "title": "Journal des modifications, page {page, number}"
   }
 }

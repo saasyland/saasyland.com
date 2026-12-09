@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog-links"
+import { ChangelogDays, ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog-links"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
@@ -59,5 +59,24 @@ describe("ChangelogLinks", () => {
     expect(pullRequest?.getAttribute("aria-label")).toContain(`#${PULL_REQUEST}`)
     expect(release?.getAttribute("aria-label")).toContain(RELEASE)
     expect(commit?.getAttribute("aria-label")).toContain(SHORT_COMMIT)
+  })
+
+  it("renders each link bare, with only its address and its name, and leaves the styling to the list of days around it", () => {
+    render(
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <ChangelogDays>
+          <ul>
+            <li>
+              Changed. <ChangelogLinks pullRequest={PULL_REQUEST} release={RELEASE} />
+            </li>
+          </ul>
+        </ChangelogDays>
+      </IntlProvider>,
+    )
+
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttributeNames().toSorted()).toStrictEqual(["aria-label", "href"])
+    }
+    expect(screen.getByRole("list").parentElement?.className).toContain("[&_li>a[aria-label]]:text-muted-foreground")
   })
 })

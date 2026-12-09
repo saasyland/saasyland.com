@@ -5,25 +5,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter, notFound } from "@tanstack/react-router"
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
+import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
-import { loadChangelogDay, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
 import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
 import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
+import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
+import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
-import { ROBOTS } from "~/src/lib/seo"
+import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 
-import { changelogDay } from "~/src/presentation/components/custom/changelog-day"
+import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
@@ -40,11 +44,11 @@ const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
 
 vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   ...(await original<typeof docsIntegration>()),
-  loadChangelogDay: vi.fn(),
+  loadChangelogPage: vi.fn(),
   loadDocsPage: vi.fn(),
 }))
-vi.mock("~/src/presentation/components/custom/changelog-day", () => ({
-  changelogDay: { useContent: vi.fn(() => <p>Changes of the day</p>) },
+vi.mock("~/src/presentation/components/custom/changelog-page", () => ({
+  changelogPage: { useContent: vi.fn(() => <p>Older changes</p>) },
 }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({
   docsContent: { useContent: vi.fn(() => <p>Documentation content</p>) },
@@ -77,7 +81,12 @@ const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknow
     id: "/project/changelog/$day",
     path: "/project/changelog/$day",
   })
-  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute])
+  Object.assign(ChangelogPageRoute.options, {
+    getParentRoute: () => DocsRoute,
+    id: "/project/changelog/page/$page",
+    path: "/project/changelog/page/$page",
+  })
+  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute, ChangelogPageRoute])
   return createRouter({
     context: { queryClient },
     defaultPendingMs: 0,
@@ -214,30 +223,60 @@ it("shows a missing docs page as the not-found page in the docs' content landmar
   router.options.context.queryClient.clear()
 })
 
-it("gives a day of the changelog its own page in the docs layout, with its breadcrumb and its entries", async () => {
-  const day = {
-    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG }],
-    changelog: { name: "Changelog", url: ROUTES.DOCS.PROJECT.CHANGELOG },
-    description: "The changes of the day",
-    footer: { items: {} },
-    locale: "en-US" as const,
-    metaDescription: "The changes of the day",
-    metaTitle: "Changelog: November 15, 2026",
-    path: "en-US/2026-11-15.mdx",
-    pathname: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`,
-    robots: ROBOTS.NOINDEX_FOLLOW,
+it.each([
+  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(0) ?? "", page: CHANGELOG_FIRST_PAGE },
+  { day: CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].at(-1) ?? "", page: changelogPageOf(CHANGELOG_DAYS[I18N.DEFAULT_LOCALE].length - 1) },
+])("sends the page $day had to that day on the changelog page that holds it now", async ({ day, page }) => {
+  vi.mocked(loadChangelogPage).mockResolvedValue({
+    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],
+    description: "Older changes",
+    locale: "en-US",
+    metaDescription: "Older changes",
+    metaTitle: "Changelog, page 3",
+    path: "en-US/3.mdx",
+    pathname: changelogPagePath(page),
     section: "Project",
-    title: "Changelog: November 15, 2026",
-  }
-  vi.mocked(loadChangelogDay).mockResolvedValue(day)
-  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, layout: () => LAYOUT_DATA })
+    title: "Changelog, page 3",
+  })
+  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}/${day}`, layout: () => LAYOUT_DATA })
   renderDocs(router)
   await act(() => router.load())
 
-  expect(screen.getByText("Changes of the day")).toBeVisible()
-  expect(loadChangelogDay).toHaveBeenCalledWith("2026-11-15")
-  expect(changelogDay.useContent).toHaveBeenCalledWith(day.path, day)
-  expect(loadDocsPage).not.toHaveBeenCalled()
+  expect(router.state.location.pathname).toBe(changelogPagePath(page))
+  expect(router.state.location.hash).toBe(day)
+  router.options.context.queryClient.clear()
+})
+
+it("shows an older page of the changelog in the docs layout, with its breadcrumb", async () => {
+  const page = {
+    breadcrumbs: [{ name: "Changelog, page 2", pathname: changelogPagePath(2) }],
+    description: "Older changes",
+    locale: "en-US" as const,
+    metaDescription: "Older changes",
+    metaTitle: "Changelog, page 2",
+    path: "en-US/2.mdx",
+    pathname: changelogPagePath(2),
+    section: "Project",
+    title: "Changelog, page 2",
+  }
+  vi.mocked(loadChangelogPage).mockResolvedValue(page)
+  const router = createDocsRouter({ href: changelogPagePath(2), layout: () => LAYOUT_DATA })
+  renderDocs(router)
+  await act(() => router.load())
+
+  expect(screen.getByText("Older changes")).toBeVisible()
+  expect(loadChangelogPage).toHaveBeenCalledWith("2")
+  expect(changelogPage.useContent).toHaveBeenCalledWith(page.path, page)
   expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
+  router.options.context.queryClient.clear()
+})
+
+it("shows the address of a day the changelog never had as the docs' not-found page", async () => {
+  const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}/2026-11-31`, layout: () => LAYOUT_DATA })
+  renderDocs(router)
+  await act(() => router.load())
+
+  expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeInTheDocument()
+  expect(router.state.matches.at(-1)?.status).toBe("notFound")
   router.options.context.queryClient.clear()
 })

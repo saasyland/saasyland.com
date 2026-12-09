@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Зміни, що потрапили на сайт {appName} {date}, кожна з посиланням на її pull request і на випуск, у якому вона вийшла вперше.",
-    "title": "Журнал змін: {date}"
+    "description": "Сторінка {page, number} з {pages, number} журналу змін {appName}: кожна зміна на сайті, один розділ на день, від найновіших, із посиланням на pull request і випуск.",
+    "title": "Журнал змін, сторінка {page, number}"
   }
 }

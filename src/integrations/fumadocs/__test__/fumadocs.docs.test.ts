@@ -3,10 +3,13 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { docsHead, docsStructuredDataHtml, loadChangelogDay, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredDataHtml, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
+
+import { changelogPagePath } from "~/src/lib/changelog-page"
 import { ORGANIZATION, ORGANIZATION_ID, ROBOTS, WEBSITE_ID, buildTitle } from "~/src/lib/seo"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
@@ -36,6 +39,7 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
             ],
             description: "Notable changes",
             locale,
+            modified: "2026-12-01T10:00:00.000Z",
             path: `project/changelog.${locale}.mdx`,
             pathname: "/docs/project/changelog",
             section: "Project",
@@ -51,7 +55,7 @@ const { loadDocsIndex, preload } = vi.hoisted(() => {
 
 vi.mock("virtual:content-indexes", () => ({ loadDocsIndex }))
 vi.mock("~/src/presentation/components/custom/docs-content", () => ({ docsContent: { preload } }))
-vi.mock("~/src/presentation/components/custom/changelog-day", () => ({ changelogDay: { preload } }))
+vi.mock("~/src/presentation/components/custom/changelog-page", () => ({ changelogPage: { preload } }))
 
 afterEach(() => {
   vi.clearAllMocks()
@@ -88,76 +92,70 @@ describe("documentation loader", () => {
   })
 })
 
-describe("changelog day loader", () => {
-  it("titles a day of the changelog by its date, links the changelog and the days before and after it, and preloads its entries", async () => {
-    const day = await loadChangelogDay("2026-11-15")
+const SECOND_PAGE = CHANGELOG_FIRST_PAGE + 1
+const LAST_PAGE = 3
 
-    expect(day).toStrictEqual({
+describe("changelog page loader", () => {
+  it("titles an older page of the changelog by its number, gives it the changelog's section and trail, and preloads its days", async () => {
+    const title = `Changelog, page ${String(SECOND_PAGE)}`
+    const description = changelogMessages.metadata.description
+      .replace("{page, number}", String(SECOND_PAGE))
+      .replace("{pages, number}", String(LAST_PAGE))
+      .replace("{appName}", APP_NAME)
+
+    await expect(loadChangelogPage(String(SECOND_PAGE))).resolves.toStrictEqual({
       breadcrumbs: [
         { name: "Docs", pathname: "/docs" },
         { name: "Changelog", pathname: "/docs/project/changelog" },
-        { name: "November 15, 2026", pathname: "/docs/project/changelog/2026-11-15" },
+        { name: title, pathname: changelogPagePath(SECOND_PAGE) },
       ],
-      changelog: { name: "Changelog", url: "/docs/project/changelog" },
-      description: changelogMessages.metadata.description.replace("{appName}", APP_NAME).replace("{date}", "November 15, 2026"),
-      footer: {
-        items: {
-          next: { name: "November 16, 2026", url: "/docs/project/changelog/2026-11-16" },
-          previous: { name: "November 13, 2026", url: "/docs/project/changelog/2026-11-13" },
-        },
-      },
+      description,
       locale: "en-US",
-      metaDescription: day.description,
-      metaTitle: "Changelog: November 15, 2026",
-      path: "en-US/2026-11-15.mdx",
-      pathname: "/docs/project/changelog/2026-11-15",
-      robots: ROBOTS.NOINDEX_FOLLOW,
+      metaDescription: description,
+      metaTitle: title,
+      modified: "2026-12-01T10:00:00.000Z",
+      path: `en-US/${String(SECOND_PAGE)}.mdx`,
+      pathname: changelogPagePath(SECOND_PAGE),
       section: "Project",
-      title: "Changelog: November 15, 2026",
+      title,
     })
-    expect(preload).toHaveBeenCalledExactlyOnceWith("en-US/2026-11-15.mdx")
+    expect(preload).toHaveBeenCalledExactlyOnceWith(`en-US/${String(SECOND_PAGE)}.mdx`)
   })
 
-  it("links only the day after the oldest and only the day before the newest, in the page's locale", async () => {
-    await expect(loadChangelogDay("2026-11-13")).resolves.toMatchObject({
-      footer: { items: { next: { name: "November 15, 2026" } } },
-    })
-    vi.mocked(getRequest).mockReturnValueOnce(new Request("http://127.0.0.1:3000/pl-PL/docs/project/changelog/2026-11-16"))
-    const newest = await loadChangelogDay("2026-11-16")
+  it("loads the page in the request's locale and leaves it in search results with its own canonical address and language alternates", async () => {
+    vi.mocked(getRequest).mockReturnValueOnce(new Request(`http://127.0.0.1:3000/pl-PL${changelogPagePath(LAST_PAGE)}`))
+    const head = await docsHead({ loaderData: await loadChangelogPage(String(LAST_PAGE)), match: { error: undefined } })
 
-    expect(newest.footer).toStrictEqual({
-      items: { previous: { name: "15 listopada 2026", url: "/pl-PL/docs/project/changelog/2026-11-15" } },
-    })
-    expect(newest.changelog).toStrictEqual({ name: "Changelog", url: "/pl-PL/docs/project/changelog" })
+    expect(head.meta).not.toContainEqual(expect.objectContaining({ name: "robots" }))
+    expect(JSON.stringify(head)).toContain(`"href":"${APP_URL}/pl-PL${changelogPagePath(LAST_PAGE)}"`)
+    expect(JSON.stringify(head)).toContain('"hrefLang":"de-DE"')
+    expect(preload).toHaveBeenCalledWith(`pl-PL/${String(LAST_PAGE)}.mdx`)
   })
 
-  it("keeps a day of the changelog out of search results and the sitemap while crawlers follow its links", async () => {
-    const head = await docsHead({ loaderData: await loadChangelogDay("2026-11-15"), match: { error: undefined } })
-
-    expect(head.meta).toContainEqual({ content: ROBOTS.NOINDEX_FOLLOW, name: "robots" })
-    expect(JSON.stringify(head)).toContain('"hrefLang":"pl-PL"')
-  })
-
-  it("imports the changelog's days only when a day of the changelog loads, so the docs pages that share this module go without them", async () => {
-    const changelogDaysImported = vi.fn()
+  it("imports the changelog's days only when an older page of the changelog loads, so the docs pages that share this module go without them", async () => {
+    const changelogPagesImported = vi.fn()
     vi.resetModules()
-    vi.doMock(import("virtual:changelog-days"), (importOriginal) => {
-      changelogDaysImported()
+    vi.doMock(import("virtual:changelog-pages"), (importOriginal) => {
+      changelogPagesImported()
 
       return importOriginal()
     })
     const docs = await import("~/src/integrations/fumadocs/fumadocs.docs")
 
-    expect(changelogDaysImported).not.toHaveBeenCalled()
-    await docs.loadChangelogDay("2026-11-15")
-    expect(changelogDaysImported).toHaveBeenCalledOnce()
+    expect(changelogPagesImported).not.toHaveBeenCalled()
+    await docs.loadChangelogPage(String(SECOND_PAGE))
+    expect(changelogPagesImported).toHaveBeenCalledOnce()
   })
 
-  it("returns not found for a day without changes, and for every day while the docs have no changelog", async () => {
-    await expect(loadChangelogDay("2026-11-14")).rejects.toMatchObject({ isNotFound: true })
-    loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })
-    await expect(loadChangelogDay("2026-11-15")).rejects.toMatchObject({ isNotFound: true })
+  it.each(["1", "4", "02", "2a", "page"])("returns not found for page %s, which the changelog does not have", async (page) => {
+    await expect(loadChangelogPage(page)).rejects.toMatchObject({ isNotFound: true })
     expect(preload).not.toHaveBeenCalled()
+  })
+
+  it("returns not found while the docs have no changelog", async () => {
+    loadDocsIndex.mockResolvedValueOnce({ pages: {}, tree: { $fumadocs_loader: "page-tree", data: { children: [], name: "Docs" } } })
+
+    await expect(loadChangelogPage(String(SECOND_PAGE))).rejects.toMatchObject({ isNotFound: true })
   })
 })
 

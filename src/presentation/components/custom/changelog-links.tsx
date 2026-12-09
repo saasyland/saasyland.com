@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { useTranslations } from "use-intl/react"
 
@@ -6,8 +6,12 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SHORT_COMMIT_LENGTH = 7
 
-const LINK_CLASS_NAME =
-  "not-prose text-body-sm whitespace-nowrap text-muted-foreground tabular-nums underline decoration-muted-foreground/40 underline-offset-4 transition-colors duration-200 ease-exp hover:text-foreground hover:decoration-current motion-reduce:transition-none"
+const ENTRY_LINKS_CLASS_NAME =
+  "[&_li>a[aria-label]]:text-body-sm [&_li>a[aria-label]]:font-normal [&_li>a[aria-label]]:whitespace-nowrap [&_li>a[aria-label]]:text-muted-foreground [&_li>a[aria-label]]:tabular-nums [&_li>a[aria-label]]:underline [&_li>a[aria-label]]:decoration-muted-foreground/40 [&_li>a[aria-label]]:decoration-auto [&_li>a[aria-label]]:underline-offset-4 [&_li>a[aria-label]]:opacity-100 [&_li>a[aria-label]]:transition-colors [&_li>a[aria-label]]:duration-200 [&_li>a[aria-label]]:ease-exp [&_li>a[aria-label]]:hover:text-foreground [&_li>a[aria-label]]:hover:decoration-current [&_li>a[aria-label]]:motion-reduce:transition-none"
+
+export const ChangelogDays = ({ children }: { readonly children: ReactNode }): JSX.Element => (
+  <div className={ENTRY_LINKS_CLASS_NAME}>{children}</div>
+)
 
 export type ChangelogLinksProps = ({ readonly commit: string } | { readonly pullRequest: string }) & { readonly release?: string }
 
@@ -16,11 +20,7 @@ const ChangelogSourceLink = (props: ChangelogLinksProps): JSX.Element => {
 
   if ("pullRequest" in props) {
     return (
-      <a
-        aria-label={t("pullRequest", { number: props.pullRequest })}
-        className={LINK_CLASS_NAME}
-        href={`${APP_GITHUB_URL}/pull/${props.pullRequest}`}
-      >
+      <a aria-label={t("pullRequest", { number: props.pullRequest })} href={`${APP_GITHUB_URL}/pull/${props.pullRequest}`}>
         {`#${props.pullRequest}`}
       </a>
     )
@@ -29,7 +29,7 @@ const ChangelogSourceLink = (props: ChangelogLinksProps): JSX.Element => {
   const commit = props.commit.slice(0, SHORT_COMMIT_LENGTH)
 
   return (
-    <a aria-label={t("commit", { commit })} className={LINK_CLASS_NAME} href={`${APP_GITHUB_URL}/commit/${props.commit}`}>
+    <a aria-label={t("commit", { commit })} href={`${APP_GITHUB_URL}/commit/${props.commit}`}>
       {commit}
     </a>
   )
@@ -44,11 +44,7 @@ export const ChangelogLinks = (props: ChangelogLinksProps): JSX.Element => {
       {props.release !== undefined && (
         <>
           {" "}
-          <a
-            aria-label={t("release", { tag: props.release })}
-            className={LINK_CLASS_NAME}
-            href={`${APP_GITHUB_URL}/releases/tag/${props.release}`}
-          >
+          <a aria-label={t("release", { tag: props.release })} href={`${APP_GITHUB_URL}/releases/tag/${props.release}`}>
             {props.release}
           </a>
         </>

@@ -2,19 +2,19 @@ import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import type { Plugin } from "vite-plus"
 
-import { listChangelogDays } from "../src/integrations/fumadocs/fumadocs.changelog.ts"
+import { type ChangelogPages, listChangelogPages } from "../src/integrations/fumadocs/fumadocs.changelog.ts"
 import { CHANGELOG_DIRECTORY } from "../src/lib/changelog.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 
-const MODULE_ID = "virtual:changelog-days"
-const MODULE_IDS = /^virtual:changelog-days(?:\/|$)/u
-const RESOLVED_MODULE_IDS = /^\0virtual:changelog-days(?:\/|$)/u
+const MODULE_ID = "virtual:changelog-pages"
+const MODULE_IDS = /^virtual:changelog-pages(?:\/|$)/u
+const RESOLVED_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
 const RESOLVED = "\0"
-const DAY_MODULE = new RegExp(`^${MODULE_ID}/(?<page>(?<locale>[\\w-]+)/(?<date>[\\d-]+)\\.mdx)$`, "u")
+const PAGE_MODULE = new RegExp(`^${MODULE_ID}/(?<path>(?<locale>[\\w-]+)/(?<page>\\d+)\\.mdx)$`, "u")
 const CHANGELOG_PAGES = "content/docs/project/changelog.*.mdx"
 const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
 
-type Days = ReadonlyMap<string, ReadonlyMap<string, string>>
+type Pages = ReadonlyMap<string, ChangelogPages>
 
 const localesOf = (root: string): string[] =>
   globSync(CHANGELOG_PAGES, { cwd: root }).flatMap((page) => {
@@ -23,25 +23,25 @@ const localesOf = (root: string): string[] =>
     return locale === undefined ? [] : [locale]
   })
 
-const daysModule = (days: Days): string => {
-  const pages = [...days].flatMap(([locale, sources]) => [...sources.keys()].map((date) => `${locale}/${date}.mdx`))
-  const dates = Object.fromEntries([...days].map(([locale, sources]) => [locale, [...sources.keys()]]))
+const pagesModule = (pages: Pages): string => {
+  const paths = [...pages].flatMap(([locale, { pages: sources }]) => [...sources.keys()].map((page) => `${locale}/${String(page)}.mdx`))
+  const days = Object.fromEntries([...pages].map(([locale, { days: dates }]) => [locale, dates]))
 
   return [
-    `export const CHANGELOG_DAYS = ${toScriptJson(dates)}`,
-    `export const CHANGELOG_DAY_PAGES = {${pages.map((page) => `${toScriptJson(page)}: () => import(${toScriptJson(`${MODULE_ID}/${page}`)})`).join(",")}}`,
+    `export const CHANGELOG_DAYS = ${toScriptJson(days)}`,
+    `export const CHANGELOG_PAGES = {${paths.map((path) => `${toScriptJson(path)}: () => import(${toScriptJson(`${MODULE_ID}/${path}`)})`).join(",")}}`,
   ].join("\n")
 }
 
-export const changelogDays = (): Plugin => {
+export const changelogPages = (): Plugin => {
   const config = { root: "", serving: false }
-  const builds = new Map<string, Promise<Days>>()
+  const builds = new Map<string, Promise<Pages>>()
 
-  const daysOf = (): Promise<Days> => {
+  const pagesOf = (): Promise<Pages> => {
     const built =
       builds.get(config.root) ??
       Promise.all(
-        localesOf(config.root).map(async (locale) => [locale, await listChangelogDays({ cwd: config.root, locale })] as const),
+        localesOf(config.root).map(async (locale) => [locale, await listChangelogPages({ cwd: config.root, locale })] as const),
       ).then((entries) => new Map(entries))
     builds.set(config.root, built)
 
@@ -61,22 +61,22 @@ export const changelogDays = (): Plugin => {
             this.addWatchFile(join(config.root, file))
           }
         }
-        const days = await daysOf()
+        const pages = await pagesOf()
 
         if (module === MODULE_ID) {
-          return daysModule(days)
+          return pagesModule(pages)
         }
 
-        const groups = DAY_MODULE.exec(module)?.groups
-        const source = days.get(groups?.["locale"] ?? "")?.get(groups?.["date"] ?? "")
+        const groups = PAGE_MODULE.exec(module)?.groups
+        const source = pages.get(groups?.["locale"] ?? "")?.pages.get(Number(groups?.["page"]))
         if (source === undefined) {
-          throw new Error(`No changelog day ${String(groups?.["page"])} in ${CHANGELOG_DIRECTORY}`)
+          throw new Error(`No changelog page ${String(groups?.["path"])} in ${CHANGELOG_DIRECTORY}`)
         }
 
         return source
       },
     },
-    name: "saasyland:changelog-days",
+    name: "saasyland:changelog-pages",
     resolveId: {
       filter: { id: MODULE_IDS },
       handler: (id) => `${RESOLVED}${id}`,

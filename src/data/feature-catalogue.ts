@@ -131,7 +131,7 @@ export const FEATURE_CATALOGUE: readonly CatalogueGroup[] = [
       { docs: `${FEATURES_DOCS}/docs-site`, highlight: true, id: "docs", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/blog`, highlight: true, id: "blog", sources: SITE_AND_CLI },
       { docs: `${FEATURES_DOCS}/newsletter`, highlight: true, id: "newsletter", sources: SITE_ONLY },
-      { docs: ROUTES.DOCS.PROJECT.CHANGELOG, highlight: true, id: "changelog", sources: SITE_ONLY },
+      { docs: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, highlight: true, id: "changelog", sources: SITE_ONLY },
     ],
     id: FEATURE_GROUP.CONTENT,
   },

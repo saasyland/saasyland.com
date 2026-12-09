@@ -18,22 +18,23 @@ const Probe = () => {
       <p>{pathname}</p>
       <p>{typeof router.push}</p>
       <p>{JSON.stringify(params)}</p>
-      <Link href={ROUTES.DOCS.PROJECT.CHANGELOG}>Changelog</Link>
+      <Link href={ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}>Changelog</Link>
     </>
   )
 }
 
 it.each([
-  [`${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, ROUTES.DOCS.PROJECT.CHANGELOG],
-  [`/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`, `/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG}`],
+  [`${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/2`, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX],
+  [`/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/12`, `/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}`],
+  [ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX],
   [ROUTES.DOCS.PROJECT.ROADMAP, ROUTES.DOCS.PROJECT.ROADMAP],
-])("gives the docs the changelog's own address on the page of one of its days, %s", (pathname, docs) => {
+])("gives the docs the changelog's own address on each of its older pages, %s", (pathname, docs) => {
   expect(docsPathname(pathname)).toBe(docs)
 })
 
-it("shows the docs the changelog as the current page on a day of it, with the router's links, params and navigation", async () => {
+it("shows the docs the changelog as the current page on an older page of it, with the router's links, params and navigation", async () => {
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [`${ROUTES.DOCS.PROJECT.CHANGELOG}/2026-11-15`] }),
+    history: createMemoryHistory({ initialEntries: [`${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/2`] }),
     routeTree: createRootRoute({
       component: () => (
         <TanstackProvider>
@@ -46,7 +47,7 @@ it("shows the docs the changelog as the current page on a day of it, with the ro
   })
   render(<RouterProvider router={router} />)
 
-  expect(await screen.findByText(ROUTES.DOCS.PROJECT.CHANGELOG)).toBeInTheDocument()
+  expect(await screen.findByText(ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)).toBeInTheDocument()
   expect(screen.getByText("function")).toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Changelog" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.CHANGELOG)
+  expect(screen.getByRole("link", { name: "Changelog" })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)
 })

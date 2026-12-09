@@ -164,7 +164,7 @@ describe("sourcesOf", () => {
   it("adds the changelog entries of the page's locale to the changelog page", () => {
     const { path } = createSite()
 
-    expect(sourcesOf({ cwd: path, locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.PROJECT.CHANGELOG })).toStrictEqual([
+    expect(sourcesOf({ cwd: path, locale: I18N.DEFAULT_LOCALE, pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX })).toStrictEqual([
       `content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`,
       `content/changelog/2.${I18N.DEFAULT_LOCALE}.mdx`,
       docsFile("project/changelog", I18N.DEFAULT_LOCALE),
@@ -196,7 +196,7 @@ describe("datePages", () => {
     const pages = [
       englishPage(SEO_PAGE),
       germanPage(SEO_PAGE),
-      englishPage(ROUTES.DOCS.PROJECT.CHANGELOG),
+      englishPage(ROUTES.DOCS.PROJECT.CHANGELOG.INDEX),
       englishPage(ROUTES.TERMS),
       germanPage(ROUTES.TERMS),
       englishPage(ROUTES.DOCS.INDEX),

@@ -3,7 +3,9 @@ import type { ComponentProps, JSX, ReactNode } from "react"
 import { FrameworkProvider, Link, useParams, usePathname, useRouter } from "fumadocs-core/framework"
 import { TanstackProvider } from "fumadocs-core/framework/tanstack"
 
-const CHANGELOG_DAY = /(?<changelog>\/docs\/project\/changelog)\/\d{4}-\d{2}-\d{2}$/u
+import { ROUTES } from "~/src/routes"
+
+const CHANGELOG_PAGE = new RegExp(String.raw`${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/\d+$`, "u")
 
 const RouterLink = (props: ComponentProps<typeof Link>): JSX.Element => (
   <TanstackProvider>
@@ -11,7 +13,7 @@ const RouterLink = (props: ComponentProps<typeof Link>): JSX.Element => (
   </TanstackProvider>
 )
 
-export const docsPathname = (pathname: string): string => pathname.replace(CHANGELOG_DAY, "$<changelog>")
+export const docsPathname = (pathname: string): string => pathname.replace(CHANGELOG_PAGE, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)
 
 export const DocsFramework = ({ children }: { readonly children: ReactNode }): JSX.Element => {
   const pathname = docsPathname(usePathname())

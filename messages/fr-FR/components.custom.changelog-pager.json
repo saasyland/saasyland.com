@@ -1,0 +1,6 @@
+{
+  "label": "Pages du journal des modifications",
+  "newer": "Plus récents",
+  "older": "Plus anciens",
+  "page": "Page {page, number}"
+}

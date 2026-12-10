@@ -49,7 +49,6 @@ const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
 const UNRELEASED_ID = "unreleased"
 const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
 const MONTH_LENGTH = "YYYY-MM".length
-const PHONE_VIEWPORT = { height: 844, width: 390 }
 
 const changelogDayLabel = (date: string): string =>
   changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: I18N.DEFAULT_LOCALE })
@@ -220,17 +219,16 @@ test("every day in the first page's list of all days opens the changelog page th
   }
 })
 
-test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ appPage, page }) => {
+test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ page }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const dates = days.map(({ date }) => date)
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
-  await appPage.waitForAppReady()
-  const trigger = page.getByRole("button", { exact: true, name: englishChangelogPage.allDays })
-  const dropdown = trigger.locator("xpath=..")
-  await appPage.waitForHydration(dropdown)
-  await trigger.click()
-  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  const dropdown = page.locator(PHONE_CONTENTS).first()
+  const summary = dropdown.locator("summary")
+  await expect(summary).toHaveText(englishChangelogPage.allDays)
+  await summary.click()
+  await expect(dropdown).toHaveAttribute("open", "")
   await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(dates[0] ?? "") })).toBeVisible()
   expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
 })

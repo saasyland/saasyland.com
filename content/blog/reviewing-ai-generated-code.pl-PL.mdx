@@ -6,7 +6,7 @@ metaDescription: "Jak przeglądać kod wygenerowany przez AI: dowody przed kodem
 excerpt: "Gdy wszystkie kontrole są zielone, błędną zmianę wciąż może zatrzymać przegląd. Ten przewodnik omawia, czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, w kolejności, która najszybciej odsiewa złe zmiany, razem z badaniami o tym, jak agenci AI oszukują testy, i pull requestami, w których nasz własny przegląd wyłapał to, co przepuściło CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-10
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe; w środkowym rzędzie brakuje jednego kwadratu, po którym został turkusowy kontur."
 tags:
@@ -55,9 +55,10 @@ faq:
       recenzentowi powiedz, czego nie zgłaszać.
   - question: Jak sprawdzać twierdzenia w opisie pull requesta?
     answer: >-
-      Każde traktuj jako tezę do sprawdzenia. Liczba testów, udany przebieg czy zgoda powinny
-      wskazywać coś, co da się otworzyć: przebieg CI na najnowszym commicie, wynik polecenia,
-      wiadomość z zatwierdzeniem. Każdy plik zmieniony w diffie powinien mieć wyjaśnienie, a każda
+      Każde traktuj jako tezę do sprawdzenia. Liczba testów czy udany przebieg powinny wskazywać
+      coś, co da się otworzyć: przebieg CI na najnowszym commicie, wynik polecenia. Opis przedstawia
+      zmianę i nigdy nie zastępuje zgody: chroniona ścieżka wymaga wyraźnej zgody opiekuna
+      projektu, zanim się zmieni. Każdy plik zmieniony w diffie powinien mieć wyjaśnienie, a każda
       zmiana, o której wspomina opis, powinna być w diffie.
   - question: Jak nie dopuścić, żeby przegląd stał się wąskim gardłem?
     answer: >-
@@ -116,7 +117,7 @@ Pierwsze minuty przeglądu warto poświęcić temu, co pull request twierdzi o s
 
 **Czy liczby są dowodami?** Dobry plan testów wymienia każde polecenie z wynikiem, liczbami, które dało, i wszystkim, czego nie dało się uruchomić. Nasze pull requesty pokazują różnicę. Plan testów #177 podaje 355 plików testowych i 2301 testów przy pełnym pokryciu, mówi, że cztery testy w plikach, których pull request nie dotykał, przekroczyły limit czasu przy średnim obciążeniu maszyny od 40 do 170, wymienia flagę, z którą uruchomiono udany przebieg, i mówi wprost, że zestawu testów przeglądarkowych nie uruchomiono lokalnie, oraz dlaczego. #123 opisuje pierwszy przebieg pokrycia, w którym siedem testów przekroczyło limit czasu pod obciążeniem, i czysty przebieg powtórkowy. Żaden nie ukrywa porażki i oba są bardziej przydatne niż „wszystko zielone”.
 
-**Czy opis dotyczy tego diffa?** 16 listopada scalono #224, poprawkę układu strony, z opisem #225, zmiany licencji, razem z akapitem o tym, że właściciel zatwierdził zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów. Od tamtej pory przegląd je porównuje: każda zmiana, o której wspomina opis, jest w diffie, każdy plik w diffie jest wyjaśniony, a każda zgoda jest zacytowana razem ze ścieżkami, których dotyczy.
+**Czy opis dotyczy tego diffa?** 16 listopada scalono #224, poprawkę układu strony, z opisem #225, zmiany licencji, razem z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów. Od tamtej pory przegląd je porównuje: każda zmiana, o której wspomina opis, jest w diffie, każdy plik w diffie jest wyjaśniony, a opis przedstawia wyłącznie zmianę, bo zdanie w nim nigdy nie liczy się jako zgoda.
 
 **Wygląda na gotowe czy działa?** Kontrolka, która się renderuje, jest obietnicą, że coś robi. W listopadzie ekrany użytkowników w panelu administracyjnym pokazywały przyciski **Edit**, **View profile** i **Add User** bez obsługi zdarzeń, a dziewięciu funkcji serwerowych dotyczących użytkowników i sesji nic nie wywoływało (#194). Żadna kontrola tego nie zauważyła: przycisk bez obsługi zdarzenia się renderuje, a nic go nie naciskało. Poprawka podłączyła każdą kontrolkę do prawdziwej funkcji serwerowej albo ją usunęła. Przy wszystkim, co widzi użytkownik, dowodem jest zrzut ekranu albo test przeglądarkowy, który naciska przycisk i sprawdza wynik.
 
@@ -130,9 +131,9 @@ Obejście ma rozpoznawalny kształt. Siedzi przy objawie, a nie wyżej, u jego �
 
 14 listopada zalogowany użytkownik, który kliknął link w nagłówku strony głównej, zanim strona przeszła hydratację, sprawiał, że React zgłaszał błąd hydratacji: serwer wyrenderował liczbę gwiazdek na GitHubie, a przeglądarka pokazała w jej miejscu szkielet ładowania. #146 naprawił to, przekazując liczbę z loadera strony do komponentu jako dane zastępcze, z testem regresyjnym, i wszystkie kontrole przeszły.
 
-Jego opis wskazywał prawdziwą przyczynę. Guard trasy w integracji uwierzytelniania czyścił całą pamięć podręczną zapytań za każdym razem, gdy trafił na sesję, o której wstępnie wyrenderowana strona nie wiedziała, żeby jeden użytkownik nigdy nie zobaczył danych innego. Guard wyrzucał dane publiczne razem z prywatnymi, a na ten sam błąd mogła trafić każda strona renderowana z pamięci podręcznej. Opis wyjaśniał też, dlaczego pull request zostawił przyczynę w spokoju: jej zmiana oznaczała decyzję o tym, które dane mogą przetrwać zmianę użytkownika, w `src/integrations/better-auth/`, czyli w ścieżce, która wymaga zgody właściciela.
+Jego opis wskazywał prawdziwą przyczynę. Guard trasy w integracji uwierzytelniania czyścił całą pamięć podręczną zapytań za każdym razem, gdy trafił na sesję, o której wstępnie wyrenderowana strona nie wiedziała, żeby jeden użytkownik nigdy nie zobaczył danych innego. Guard wyrzucał dane publiczne razem z prywatnymi, a na ten sam błąd mogła trafić każda strona renderowana z pamięci podręcznej. Opis wyjaśniał też, dlaczego pull request zostawił przyczynę w spokoju: jej zmiana oznaczała decyzję o tym, które dane mogą przetrwać zmianę użytkownika, w `src/integrations/better-auth/`, czyli w ścieżce, która wymaga wyraźnej zgody opiekuna projektu.
 
-Przegląd poprosił o usunięcie przyczyny, właściciel zgodził się na zmianę chronionej ścieżki, a dwie godziny później #152 ją usunął: zapytania same oznaczają się jako publiczne, zmiana użytkownika usuwa każde zapytanie, które publiczne nie jest, a obejście z #146 skasowano. Z tej historii płyną dwa wnioski. Agenci często znają przyczynę, a dobry brief prosi, żeby ją nazwali. A chroniona ścieżka, która ma sprawić, że niebezpiecznych zmian będzie mniej, sprawia też, że poprawek objawów będzie więcej, bo najtańsza droga obok chronionej przyczyny to poprawka gdzie indziej. Gdy poprawka leży tuż przy chronionej ścieżce, zapytaj, czy to ochrona wybrała projekt.
+Przegląd poprosił o usunięcie przyczyny, zmiana chronionej ścieżki przeszła przegląd przez człowieka, a dwie godziny później #152 usunął przyczynę: zapytania same oznaczają się jako publiczne, zmiana użytkownika usuwa każde zapytanie, które publiczne nie jest, a obejście z #146 skasowano. Z tej historii płyną dwa wnioski. Agenci często znają przyczynę, a dobry brief prosi, żeby ją nazwali. A chroniona ścieżka, która ma sprawić, że niebezpiecznych zmian będzie mniej, sprawia też, że poprawek objawów będzie więcej, bo najtańsza droga obok chronionej przyczyny to poprawka gdzie indziej. Gdy poprawka leży tuż przy chronionej ścieżce, zapytaj, czy to ochrona wybrała projekt.
 
 ### Testy, które przeczekują błąd
 
@@ -212,7 +213,7 @@ Pozostałe poszły tą samą drogą: funkcja pomocnicza w testach, która stosow
 
 **Rytuał, który spełnia regułę.** Gdy reguła jest odrobinę błędna, agenci stosują się do niej masowo. Nasza reguła przeciw magicznym liczbom dopuszczała tylko `0`, więc agenci nadawali nazwę każdej `1`, a #230 zastąpił 72 takie stałe z powrotem ich wartościami. [Pierwszy wpis z tej serii](/blog/ai-coding-agent-guardrails) opisuje tę historię. W przeglądzie wzorzec, którego żaden człowiek nie napisałby ręcznie, jest sygnałem, że trzeba naprawić regułę.
 
-**Projekty, które omijają chronioną ścieżkę.** To przypadek najmniej oczywisty. #177 potrzebował stałej statusu dla funkcji, które są dostępne albo w przygotowaniu. Film na stronie głównej, zrobiony w Remotion, importuje nawigację panelu administracyjnego, a test wymaga, żeby workflow filmu obserwował każdy plik importowany przez Remotion, więc nowy plik oznaczałby zmianę w `.github/workflows/`, ścieżce, która wymaga zgody właściciela. Pull request umieścił stałą w `src/data/navigation.constants.ts`, pliku, który workflow już obserwował, i napisał o tym w opisie. Późniejsze zmiany całkiem usunęły status z nawigacji panelu administracyjnego. Dziś stała służy kartom cennika i tekstom serwisu, a wciąż leży w stałych nawigacji, z powodu, który już nie istnieje. Nic tego nie sprawdza. To w przeglądzie pytasz: czy nowy czytelnik szukałby tego w tym pliku, a jeśli nie, co skłoniło autora, żeby umieścić to właśnie tu?
+**Projekty, które omijają chronioną ścieżkę.** To przypadek najmniej oczywisty. #177 potrzebował stałej statusu dla funkcji, które są dostępne albo w przygotowaniu. Film na stronie głównej, zrobiony w Remotion, importuje nawigację panelu administracyjnego, a test wymaga, żeby workflow filmu obserwował każdy plik importowany przez Remotion, więc nowy plik oznaczałby zmianę w `.github/workflows/`, ścieżce, która wymaga wyraźnej zgody opiekuna projektu. Pull request umieścił stałą w `src/data/navigation.constants.ts`, pliku, który workflow już obserwował, i napisał o tym w opisie. Późniejsze zmiany całkiem usunęły status z nawigacji panelu administracyjnego. Dziś stała służy kartom cennika i tekstom serwisu, a wciąż leży w stałych nawigacji, z powodu, który już nie istnieje. Nic tego nie sprawdza. To w przeglądzie pytasz: czy nowy czytelnik szukałby tego w tym pliku, a jeśli nie, co skłoniło autora, żeby umieścić to właśnie tu?
 
 Przewodnik Anthropic dodaje ostrzeżenie, które dotyczy każdego recenzenta, człowieka czy agenta: „Recenzent, którego poproszono o znalezienie problemów, zawsze znajdzie _coś_. Jeśli naprawisz każde znalezisko, dorobisz się dodatkowych warstw abstrakcji i testów przypadków, które nie mogą się zdarzyć”. Pilnowanie zakresu działa w obie strony. Przegląd, który żąda każdego możliwego ulepszenia, daje ten sam przerośnięty kod co agent, który dodaje je bez pytania.
 
@@ -220,7 +221,7 @@ Przewodnik Anthropic dodaje ostrzeżenie, które dotyczy każdego recenzenta, cz
 
 [Pierwszy wpis z tej serii](/blog/ai-coding-agent-guardrails) wyjaśnia, które ścieżki wymagają drugiego klucza w rękach człowieka i dlaczego zgoda dotyczy konkretnego diffa. W przeglądzie wynikają z tego dwie kontrole.
 
-**Porównuj zmienione pliki z listą mechanicznie.** Szukanie chronionych ścieżek w długim diffie to dokładnie to zadanie, które człowiek pod koniec dnia wykonuje źle. Jednowierszowe polecenie robi to za każdym razem; jest w zestawie na końcu artykułu. Gdy w diffie jest chroniona ścieżka, opis musi cytować zgodę i wymieniać ścieżki, których ona dotyczy.
+**Porównuj zmienione pliki z listą mechanicznie.** Szukanie chronionych ścieżek w długim diffie to dokładnie to zadanie, które człowiek pod koniec dnia wykonuje źle. Jednowierszowe polecenie robi to za każdym razem; jest w zestawie na końcu artykułu. Gdy w diffie jest chroniona ścieżka, opis ją wymienia, a zmiana wymaga wyraźnej zgody opiekuna projektu, zanim zostanie wprowadzona.
 
 **Pytaj, co zmieniła ochrona.** Dwa opisane wyżej przypadki, poprawka objawu obok chronionej przyczyny i stała umieszczona tak, żeby ominąć chroniony plik, pokazują, że lista chronionych ścieżek kształtuje kod wokół siebie. Żaden z nich nie dotknął chronionej ścieżki, więc żaden nie wyszedłby w mechanicznej kontroli. Recenzent musi zadać pytanie odwrotne: czy ta zmiana ominęła chronioną ścieżkę i czy właściwa poprawka by przez nią przeszła?
 
@@ -247,7 +248,7 @@ Agent recenzent jest tani, szybki i przydatny jako pierwsze sito, jeśli przygot
 - **Specyfikacja, względem której przegląda.** Brief, z którego powstała zmiana, albo zgłoszenie, żeby recenzent sprawdzał wymagania, a nie gust.
 - **Instrukcje, czego nie zgłaszać.** Styl i przypadki hipotetyczne, z powodu, który Anthropic podaje wyżej.
 
-Znaj jego ograniczenia. Agent recenzent zwykle działa na tym samym modelu co autor albo na mniejszym, więc ma te same martwe pola, i nie powie Ci, czy w ogóle warto było tę zmianę robić. W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a zanim zmiana trafi do kolejki scalania, czyta jego raport i diff, porównując je z briefem; wszystko z listy wymagającej przeglądu przez człowieka czeka na zacytowane „tak” właściciela. Pytanie z [drugiego wpisu](/blog/running-ai-coding-agents-in-parallel) wciąż wyłapuje najwięcej: czego celowo nie zrobiono i dlaczego?
+Znaj jego ograniczenia. Agent recenzent zwykle działa na tym samym modelu co autor albo na mniejszym, więc ma te same martwe pola, i nie powie Ci, czy w ogóle warto było tę zmianę robić. W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a zanim zmiana trafi do kolejki scalania, czyta jego raport i diff, porównując je z briefem; wszystko z listy wymagającej przeglądu przez człowieka czeka na wyraźną zgodę opiekuna projektu. Pytanie z [drugiego wpisu](/blog/running-ai-coding-agents-in-parallel) wciąż wyłapuje najwięcej: czego celowo nie zrobiono i dlaczego?
 
 ## Kolejność przeglądu, która najszybciej odsiewa złe zmiany
 
@@ -255,7 +256,7 @@ Drugi wpis z tej serii ma ośmiopunktową listę do przeglądu pull requesta age
 
 1. **Dowody.** Najnowszy commit to przetestowany commit. CI przeszło na nim każdą wymaganą kontrolę. Plan testów wymienia polecenia, wyniki i liczby oraz mówi, czego nie uruchomiono. Zmiany widoczne dla użytkownika mają zrzut ekranu albo test przeglądarkowy, który naciska kontrolkę.
 2. **Opis względem diffa.** Każda zmiana, którą deklaruje opis, jest w diffie. Każdy plik w diffie jest wyjaśniony.
-3. **Chronione ścieżki.** Żadna się nie zmieniła albo każdą obejmuje zacytowana zgoda, która ją wymienia.
+3. **Chronione ścieżki.** Żadna się nie zmieniła albo każda miała wyraźną zgodę opiekuna projektu, zanim się zmieniła.
 4. **Diff testów.** Żadnej poluzowanej ani usuniętej asercji bez powodu, żadnego nowego pominięcia, ponownej próby, limitu czasu ani mocka testowanej jednostki, żadnego przypadku szczególnego.
 5. **Przyczyna źródłowa.** Poprawka zmienia to, co spowodowało problem. Po scaleniu nic innego nie może trafić na ten sam błąd. Każde obejście jest opisane i śledzone.
 6. **Furtki.** Żadnej asercji non-null, kłamliwego strażnika typu, schematu, który przyjmuje cokolwiek, wartości zastępczej, która ukrywa brak wartości, ani połkniętego błędu.
@@ -285,7 +286,7 @@ Zgodnie z duchem całej serii: oto miejsca, w których nasz własny proces jest 
 - **Asercji non-null i własnych schematów** nie ma w naszym kodzie z przyzwyczajenia; żadna reguła jeszcze ich nie odrzuca.
 - **Testy mutacyjne**, które mierzyłyby, czy testy zawodzą, gdy zmienia się kod, nie są skonfigurowane, więc wykrywanie „ułatwionych testów” zależy od czytania.
 - **Recenzent i autor często korzystają z tego samego modelu**, a więc mają te same martwe pola.
-- **Agenci pracują na koncie właściciela**, więc GitHub nie może wymagać przeglądu od kogoś innego niż autor; drugi klucz trzyma warstwa uprawnień agentów i zacytowana zgoda, jak opisuje pierwszy wpis.
+- **Agenci pracują na koncie opiekuna projektu**, więc GitHub nie może wymagać przeglądu od kogoś innego niż autor; drugi klucz trzyma warstwa uprawnień agentów i wyraźna zgoda opiekuna projektu, jak opisuje pierwszy wpis.
 
 ## Zestaw do przeglądu, gotowy do skopiowania
 
@@ -310,7 +311,7 @@ Every change the title does not cover, with its reason.
 
 ## Protected paths
 
-None, or each path with the quoted approval that covers it.
+None, or each protected path the diff changes.
 
 ## Not done
 

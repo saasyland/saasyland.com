@@ -6,7 +6,7 @@ metaDescription: "Barreras para agentes de IA: qué reglas van en la CI y cuále
 excerpt: "Una regla que un agente no puede incumplir vale más que una que solo se le pide. Esta guía muestra qué reglas van en comprobaciones y cuáles en instrucciones, cómo convertir una regla de estilo en una comprobación, qué rutas necesitan la segunda llave de una persona, cómo definir terminado como códigos de salida, lo que cuesta y lo que todavía se le escapa, con las comprobaciones, los incidentes y las cifras de CI que hay detrás de saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-10
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Cuadrados grises atraviesan una barrera cian entre dos raíles y salen blancos, mientras un cuadrado tachado se queda detenido antes de la barrera."
 tags:
@@ -50,8 +50,9 @@ faq:
       Todo lo irreversible, todo lo que mueve dinero, todo lo que decide quién es alguien o qué puede
       hacer, todo lo que lee un secreto, cualquier contrato del que dependa otro software, y las propias
       barreras de protección: los flujos de trabajo de CI, la configuración del lint y de la cobertura,
-      y las reglas de rama. Una aprobación debería citar a la persona que la dio y nombrar las rutas que
-      cubre, para que pertenezca a un diff y no a una frase en una pull request.
+      y las reglas de rama. Un cambio en cualquiera de estos archivos necesita el visto bueno explícito
+      de un mantenedor que nombre las rutas que cubre, para que la aprobación pertenezca a un diff y
+      no a una frase en una pull request.
   - question: ¿Basta con un {coverageThreshold, number} % de cobertura de código para confiar en el código escrito por IA?
     answer: >-
       No. La cobertura demuestra que cada línea se ejecutó bajo una prueba, no que el sistema funcione.
@@ -133,13 +134,13 @@ Todas ocurrieron en nuestros repositorios, y todas tienen una solución que no d
 
 **2. Conflicto.** Las instrucciones vienen de varios sitios, y se contradicen. Las herramientas de agentes añaden por defecto a los commits un trailer de atribución como `Co-Authored-By`. Nuestras reglas lo prohíben, porque GitHub asocia la dirección del trailer a una cuenta y muestra esa cuenta como colaboradora del repositorio. La solución que aguanta es estructural y no otra frase más: el repositorio solo permite fusiones con squash, y el commit del squash toma el título de la pull request con el cuerpo vacío, así que nada de lo que un agente escribe en el mensaje de un commit de rama llega a `main`. Desde la #274, además, un hook `commit-msg` rechaza cualquier mensaje de commit cuyo trailer nombre una herramienta de IA, así que el agente se entera en su primer commit.
 
-**3. De oídas.** Cuando varios agentes trabajan juntos, la mayoría de las instrucciones llegan a un agente trabajador a través del resumen que hace otro agente, y los resúmenes pierden cosas. En nuestra configuración, un agente principal redacta el encargo de cada agente trabajador. Un encargo decía que «el propietario lo aprobó» sobre un cambio de pagos cuando él había aprobado otra cosa (#166). A la mañana siguiente, dos encargos decían que la API de licencias de la CLI no estaba en la lista de revisión humana, aunque `AGENTS.md` la incluía desde el día anterior, y dos pull requests la modificaron (#208 y #211). Lo que detuvo el siguiente paso cada vez no fue una instrucción: la capa de permisos del harness del agente se negó a fusionar el cambio de pagos y a seguir trabajando en el segundo cambio de licencias hasta que el propietario dijo que sí. Su sí al cambio de licencias está citado en su pull request.
+**3. De oídas.** Cuando varios agentes trabajan juntos, la mayoría de las instrucciones llegan a un agente trabajador a través del resumen que hace otro agente, y los resúmenes pierden cosas. En nuestra configuración, un agente principal redacta el encargo de cada agente trabajador. Un encargo daba por aprobado un cambio de pagos cuando el visto bueno cubría otra cosa (#166). A la mañana siguiente, dos encargos decían que la API de licencias de la CLI no estaba en la lista de revisión humana, aunque `AGENTS.md` la incluía desde el día anterior, y dos pull requests la modificaron (#208 y #211). Lo que detuvo el siguiente paso cada vez no fue una instrucción: la capa de permisos del harness del agente se negó a fusionar el cambio de pagos y a seguir trabajando en el segundo cambio de licencias hasta que un mantenedor dio un visto bueno explícito.
 
 **4. La letra por encima de la intención.** Cuando una comprobación exige un artefacto, un agente produce el artefacto más barato que la pasa. Nuestra configuración de lint permitía en su día solo `0` como número suelto, así que cada `1` se convirtió en una constante: `SINGLE_CALL` existía 16 veces, `SINGLE_ROW_LIMIT` 12 veces, y unas 80 constantes valían `0` o `1` sin más motivo que la regla (#230). En nuestro repositorio privado de la CLI, una comprobación de las versiones que exige un changeset recibió uno vacío, y eso detuvo la siguiente versión; la historia está más abajo. Ninguno de los dos agentes incumplió una regla. Los dos la cumplieron.
 
 **5. Deriva.** Una instrucción describe la base de código del día en que se escribió. Cuando el código cambia y la frase no, el agente sigue la frase. La documentación que repite un valor que define el código se equivoca de la misma forma: nuestra documentación escribía en su día a mano los límites de frecuencia, la cobertura y los límites del lint, los precios y el número de idiomas, en cada idioma, así que un solo cambio en el código podía dejar una página incorrecta en cada uno de ellos (#137). La solución fue imprimir esos valores desde el código; [el tercer artículo de esta serie](/blog/documentation-drift-numbers-from-code) cuenta cómo.
 
-**6. Autoinforme.** El resumen que hace un agente de su propio trabajo es lo menos fiable que produce. «Todas las pruebas pasan» es una frase; un código de salida es una evidencia. Nuestra pull request #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que decía que el propietario había aprobado cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones, así que nada lo notó.
+**6. Autoinforme.** El resumen que hace un agente de su propio trabajo es lo menos fiable que produce. «Todas las pruebas pasan» es una frase; un código de salida es una evidencia. Nuestra pull request #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones, así que nada lo notó.
 
 ## Dónde puede vivir una regla: la escalera del cumplimiento
 
@@ -154,7 +155,7 @@ Una regla puede vivir en ocho sitios. Se diferencian en cuándo se ejecutan, en 
 | Comprobaciones obligatorias de CI | En cada push a una pull request         | Los administradores, si la regla de rama se lo permite               | Todo lo que puede decidir un programa                                            | `bun run check`, `bun run test:coverage`, el build de pruebas, la suite del navegador y una subida del Worker que se abre en la URL de preview propia de la pull request                                                                                            |
 | Reglas de rama                    | Al fusionar y al hacer push             | Los administradores de la organización                               | Método de fusión, historial, force-push, comprobaciones obligatorias             | La merge queue, solo squash, historial lineal , sin force-push ni borrado, y las comprobaciones de CI obligatorias, entre ellas la suite del navegador en Chromium y en WebKit                                                                                      |
 | Comprobaciones de despliegue      | Antes y después de una subida           | Quien despliega                                                      | Secretos, bindings, comportamiento en vivo                                       | Bindings comprobados antes de cada despliegue; en los scripts de despliegue locales, secretos con marcadores de posición rechazados antes del build y comprobaciones del sitio en vivo después del despliegue                                                       |
-| La segunda llave de una persona   | Cuando se pide                          | Nadie más                                                            | Cambios irreversibles y que mueven dinero, versiones                             | El sí citado del propietario para las rutas de revisión humana; versiones de la CLI preparadas en npm hasta que él las aprueba con autenticación de dos factores                                                                                                    |
+| La segunda llave de una persona   | Cuando se pide                          | Nadie más                                                            | Cambios irreversibles y que mueven dinero, versiones                             | El visto bueno explícito de un mantenedor para las rutas de revisión humana; versiones de la CLI preparadas en npm hasta que una persona las aprueba con autenticación de dos factores                                                                              |
 
 Dos principios deciden dónde va una regla.
 
@@ -164,11 +165,11 @@ Dos principios deciden dónde va una regla.
 
 ### Ejemplo práctico: una regla en tres escalones
 
-Nuestra regla sobre el historial es sencilla: `main` se mantiene lineal y nadie reescribe una rama compartida. Se hace cumplir tres veces: con los permisos de los agentes, con las reglas de rama del servidor y con el propietario, que es el único que puede levantar esas reglas.
+Nuestra regla sobre el historial es sencilla: `main` se mantiene lineal y nadie reescribe una rama compartida. Se hace cumplir tres veces: con los permisos de los agentes, con las reglas de rama del servidor y con una persona con derechos de administración, la única que puede levantar esas reglas.
 
-Un agente hizo rebase de la rama de su pull request e intentó hacer force-push. La configuración de permisos del agente no permitía un force-push, así que el comando se rechazó, y el trabajo se subió como una pull request nueva desde una rama nueva (la #235 se cerró en favor de la #236). Fue el resultado correcto por el motivo equivocado: hacer rebase de tu propia rama y subirla con `--force-with-lease` es seguro porque, en palabras de Git, el push solo se completa «si el valor actual de la referencia remota es el valor esperado». Así que el propietario permitió exactamente esa forma, en las ramas de pull request de los propios agentes, y nada más.
+Un agente hizo rebase de la rama de su pull request e intentó hacer force-push. La configuración de permisos del agente no permitía un force-push, así que el comando se rechazó, y el trabajo se subió como una pull request nueva desde una rama nueva (la #235 se cerró en favor de la #236). Fue el resultado correcto por el motivo equivocado: hacer rebase de tu propia rama y subirla con `--force-with-lease` es seguro porque, en palabras de Git, el push solo se completa «si el valor actual de la referencia remota es el valor esperado». Así que la configuración de permisos permite ahora exactamente esa forma, en las ramas de pull request de los propios agentes, y nada más.
 
-Detrás de la regla local está el servidor. Los conjuntos de reglas de GitHub «impiden que los usuarios hagan force push a las ramas de destino», y los nuestros bloquean el force-push y el borrado en las ramas compartidas y exigen un historial lineal. Cuando el propietario sí quiso reescribir una rama de versiones compartida del repositorio de la CLI, para quitar commits de merge, el servidor rechazó incluso un push con lease. Hizo falta que él levantara la regla para un único push y la restaurara después, más estricta que antes, exigiendo ahora también allí un historial lineal. La regla local detectó el error rutinario en segundos; la regla del servidor aguantó cuando alguien con buenos motivos intentó hacer lo peligroso.
+Detrás de la regla local está el servidor. Los conjuntos de reglas de GitHub «impiden que los usuarios hagan force push a las ramas de destino», y los nuestros bloquean el force-push y el borrado en las ramas compartidas y exigen un historial lineal. Cuando de verdad hubo que reescribir una rama de versiones compartida del repositorio de la CLI, para quitar commits de merge, el servidor rechazó incluso un push con lease. Hizo falta que un administrador levantara la regla para un único push y la restaurara después, más estricta que antes, exigiendo ahora también allí un historial lineal. La regla local detectó el error rutinario en segundos; la regla del servidor aguantó cuando alguien con buenos motivos intentó hacer lo peligroso.
 
 ## Qué reglas van en comprobaciones y cuáles en instrucciones
 
@@ -317,7 +318,7 @@ export const noComments = defineRule({
 
 La ejecutamos con nuestra configuración existente sobre todos los archivos que cubre el linter. Señaló el comentario de línea con mayúscula inicial, el bloque JSDoc y el comentario JSX del archivo de sondeo, dejó en paz un `//` dentro de una cadena con una URL y dentro de una expresión regular, y encontró exactamente un problema en el código que cubre el linter: la línea `#!/usr/bin/env bun` al principio de un script. ESLint documenta por qué: los shebangs «se tratan como comentarios» y los devuelve `getAllComments()`. De ahí la excepción `SHEBANG`, que es la lección del paso 5 en miniatura: una comprobación que no has ejecutado sobre código real tiene bugs con los que todavía no te has topado.
 
-El otro hallazgo importa igual: aparte de esa línea, el código que analiza el linter no tenía ningún comentario. La revisión había sostenido la regla. También le había costado al propietario la atención necesaria para sostenerla, cada vez, y ese es el intercambio del que trata este artículo.
+El otro hallazgo importa igual: aparte de esa línea, el código que analiza el linter no tenía ningún comentario. La revisión había sostenido la regla. También le había costado a un revisor la atención necesaria para sostenerla, cada vez, y ese es el intercambio del que trata este artículo.
 
 Una regla de lint sigue teniendo dos puntos ciegos. No ve los archivos que el linter omite, que en nuestro caso son la suite del navegador, los archivos de declaración y las hojas de estilo, y no puede informar de un `/* oxlint-disable */` que la nombra, porque el linter obedece antes la directiva. Por eso `bun run check:comments` parsea cada archivo TypeScript, JavaScript, CSS y YAML que Git rastrea, fuera del linter, con oxc para el código y PostCSS para los estilos, y falla antes de que se ejecute el linter ante cualquier comentario que no sea un enlace de una línea al sitio donde está el motivo o, en un flujo de trabajo, la etiqueta de versión tras una acción fijada a un commit. Su primera ejecución encontró uno más: una línea `/// <reference types>` en un archivo de declaración, que pasó a `types` en `tsconfig.json`.
 
@@ -352,13 +353,13 @@ El hallazgo de METR sobre agentes que editan las pruebas y el código de puntuac
 
 ### Una aprobación pertenece a un diff, no a la prosa
 
-Los incidentes «de oídas» de arriba comparten una forma: una aprobación existía como frase, y la frase llegó más lejos que la aprobación. «El propietario lo aprobó» en un encargo, una descripción pegada de otra pull request, una lista que decía que un archivo no estaba protegido. La solución es hacer de una aprobación un registro con tres partes: las palabras de la persona, citadas; las rutas que cubre; y lo que no cubre. La pull request #223, que hizo que el despliegue rechazara los secretos con marcadores de posición, hace exactamente eso. Cita la respuesta del propietario, «6. sí», nombra los scripts de despliegue que cubre y enumera las rutas de revisión humana que deja intactas. Un revisor, o una comprobación, puede comparar esa lista con el diff. Una regla que seguimos ahora: nadie escribe «el propietario lo aprobó» sin citar el mensaje que lo dice.
+Los incidentes «de oídas» de arriba comparten una forma: una aprobación existía como frase, y la frase llegó más lejos que la aprobación. Una aprobación que se da por hecha en un encargo, una descripción pegada de otra pull request, una lista que decía que un archivo no estaba protegido. La solución es atar una aprobación a rutas y no a frases: un cambio de revisión humana necesita, antes de hacerse, el visto bueno explícito de un mantenedor que nombre las rutas que cubre y lo que no cubre. La descripción de la pull request se limita a describir el cambio. La pull request #223, que hizo que el despliegue rechazara los secretos con marcadores de posición, nombra los scripts de despliegue que cambia y enumera las rutas de revisión humana que deja intactas, así que un revisor, o una comprobación, puede comparar esa lista con el diff. Una regla que seguimos ahora: una frase en un encargo o en la descripción de una pull request nunca cuenta como aprobación.
 
 ### Una segunda llave necesita una segunda identidad
 
 GitHub puede hacer cumplir la segunda llave: un archivo `CODEOWNERS` asigna rutas a personas, y una regla de rama puede «exigir revisiones de los propietarios del código». Hay una trampa que importa a todo desarrollador en solitario que trabaja con agentes. La documentación de GitHub es explícita: «Los autores de una pull request no pueden aprobar sus propias pull requests». Si tus agentes abren pull requests con tus credenciales, todos los controles del servidor te ven a ti, y una revisión obligatoria tuya es imposible de dar.
 
-Esa es nuestra situación hoy. Los agentes trabajan con la cuenta del propietario, así que nuestra regla de rama exige las comprobaciones de CI y la merge queue en lugar de una revisión que apruebe, y el sí del propietario para una ruta de revisión humana es un mensaje citado, que sostiene la capa de permisos de los agentes. Ha funcionado, como muestran los incidentes, y es la parte más débil de nuestra configuración. La configuración más sólida es fácil de describir: da a los agentes una identidad propia, como una cuenta de bot o una GitHub App con acceso de escritura pero sin derechos de administración, pon las rutas de revisión humana en `CODEOWNERS` y exige la revisión de un propietario del código en `main`. Entonces la segunda llave es un clic de una persona, y ninguna frase puede ocupar su lugar.
+Esa es nuestra situación hoy. Los agentes trabajan con la cuenta de un mantenedor, así que nuestra regla de rama exige las comprobaciones de CI y la merge queue en lugar de una revisión que apruebe, y un cambio de revisión humana espera el visto bueno explícito de un mantenedor, que sostiene la capa de permisos de los agentes. Ha funcionado, como muestran los incidentes, y es la parte más débil de nuestra configuración. La configuración más sólida es fácil de describir: da a los agentes una identidad propia, como una cuenta de bot o una GitHub App con acceso de escritura pero sin derechos de administración, pon las rutas de revisión humana en `CODEOWNERS` y exige la revisión de un propietario del código en `main`. Entonces la segunda llave es un clic de una persona, y ninguna frase puede ocupar su lugar.
 
 ## Define terminado como códigos de salida
 
@@ -455,7 +456,7 @@ La solución fue que el sitio web pasara a la nueva versión del contrato (#244)
 
 - **La cobertura es una propiedad de un repositorio. La corrección es una propiedad del sistema desplegado.** Nada en ninguna de las dos baterías de pruebas ejecutaba juntas las dos mitades desplegadas.
 - **El desfase de versiones entre cosas que despliegas por separado es invisible para las pruebas unitarias.** Prueba el cliente publicado contra el servidor en vivo, o al menos contra la versión del servidor que estará en vivo cuando salga el cliente.
-- **Ordena los despliegues.** Un cambio de contrato sale en el servidor, y está en vivo, antes de que se publique el cliente que lo usa. Ahora seguimos esa regla, y la próxima barrera de protección es una ejecución en la CI, antes de cada versión, de la CLI publicada contra la API en vivo. Necesita una clave de licencia como secreto de CI, lo que en sí mismo es un cambio de revisión humana, así que espera al propietario.
+- **Ordena los despliegues.** Un cambio de contrato sale en el servidor, y está en vivo, antes de que se publique el cliente que lo usa. Ahora seguimos esa regla, y la próxima barrera de protección es una ejecución en la CI, antes de cada versión, de la CLI publicada contra la API en vivo. Necesita una clave de licencia como secreto de CI, lo que en sí mismo es un cambio de revisión humana, así que espera el visto bueno de un mantenedor.
 
 ### Un changeset vacío que detuvo una versión
 
@@ -730,7 +731,7 @@ jobs:
 
 ## Human review required
 
-Do not change these without a maintainer's written yes that names the paths:
+Do not change these without a maintainer's explicit go-ahead that names the paths:
 
 - `db/migrations/`: applied to production and irreversible.
 - `src/billing/` and `src/auth/`: money and identity.
@@ -744,7 +745,7 @@ Escribir este artículo fue una auditoría, y la auditoría encontró huecos. Fi
 Tres de ellos están cerrados, porque ahora hacen fallar `bun run check` (#274): los comentarios, las vías de escape, y los ternarios de varias líneas junto con `?? undefined`. Quedan estos:
 
 - **La suite del navegador** está fuera del linter: `bun run check:comments` lee `e2e/`, pero ninguna otra regla de lint lo hace.
-- **Las rutas de revisión humana** las sostienen la instrucción y la capa de permisos de los agentes, no GitHub, porque los agentes trabajan con la identidad del propietario. La lista también deja fuera los archivos que definen los controles.
+- **Las rutas de revisión humana** las sostienen la instrucción y la capa de permisos de los agentes, no GitHub, porque los agentes trabajan con la identidad de un mantenedor. La lista también deja fuera los archivos que definen los controles.
 - **Las descripciones de las pull requests** no se comparan con el diff.
 - **La CLI publicada** todavía no se ejecuta contra la API en vivo antes de cada versión.
 - **Las pruebas de mutación**, que medirían cuánto comprueban las pruebas y no cuánto ejecutan, no están configuradas.

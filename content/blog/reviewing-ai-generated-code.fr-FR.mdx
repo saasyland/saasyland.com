@@ -6,7 +6,7 @@ metaDescription: "Relire du code d’IA : les preuves avant le code, contournem
 excerpt: "Quand chaque vérification est au vert, c’est la revue qui arrête encore une mauvaise modification. Ce guide présente ce que cherche la personne qui relit du code écrit par l’IA et qu’aucun test ne peut voir, dans l’ordre qui fait apparaître les problèmes le plus vite, avec les travaux de recherche sur la façon dont les agents trichent avec les tests et les pull requests où notre propre revue a détecté ce que la CI avait laissé passer."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-10
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc ; dans la rangée du milieu, il manque un carré, dont seul le contour cyan reste visible."
 tags:
@@ -61,10 +61,11 @@ faq:
       pas signaler.
   - question: Comment relire les affirmations de la description d’une pull request ?
     answer: >-
-      Traitez chacune comme une affirmation à vérifier. Un nombre de tests, une exécution réussie ou
-      une approbation devrait renvoyer à quelque chose que vous pouvez ouvrir : l’exécution de CI sur
-      le commit de tête, la sortie de la commande, le message qui l’a approuvée. Chaque fichier que
-      modifie le diff devrait être expliqué, et chaque modification que mentionne la description
+      Traitez chacune comme une affirmation à vérifier. Un nombre de tests ou une exécution réussie
+      devrait renvoyer à quelque chose que vous pouvez ouvrir : l’exécution de CI sur le commit de
+      tête, la sortie de la commande. Une description décrit la modification et ne remplace jamais
+      une approbation : un chemin protégé exige le feu vert explicite d’un mainteneur avant de
+      changer. Chaque fichier que modifie le diff devrait être expliqué, et chaque modification que mentionne la description
       devrait figurer dans le diff.
   - question: Comment éviter que la revue ne devienne le goulot d’étranglement ?
     answer: >-
@@ -124,7 +125,7 @@ Les premières minutes d’une revue devraient aller à ce que la pull request a
 
 **Les nombres sont-ils des preuves ?** Un bon plan de test nomme chaque commande avec son résultat, les décomptes qu’elle a produits et tout ce qui n’a pas pu être exécuté. Nos pull requests montrent la différence. Le plan de test de #177 indique 355 fichiers de test et 2 301 tests à couverture complète, précise que quatre tests de fichiers qu’il n’a pas touchés ont atteint leur délai d’expiration sous une charge moyenne de 40 à 170 sur la machine, nomme l’option qu’a utilisée l’exécution réussie, et dit clairement que la suite de tests du navigateur n’a pas été lancée en local, et pourquoi. #123 fait état d’une première exécution de la couverture dans laquelle sept tests ont expiré sous la charge, puis d’une nouvelle exécution propre. Aucune des deux ne cache un échec, et toutes deux sont plus utiles qu’un « tout est vert ».
 
-**La description décrit-elle ce diff ?** Le 16 novembre, #224, une correction de mise en page, a été fusionnée avec la description de #225, une modification de licence, y compris un paragraphe affirmant que le propriétaire avait approuvé des modifications de fichiers de licence que #224 n’a jamais touchés. Aucune vérification ne lit les descriptions. Depuis, la revue les compare : chaque modification que mentionne la description figure dans le diff, chaque fichier du diff est expliqué, et chaque approbation est citée avec les chemins qu’elle couvre.
+**La description décrit-elle ce diff ?** Le 16 novembre, #224, une correction de mise en page, a été fusionnée avec la description de #225, une modification de licence, y compris un paragraphe revendiquant une approbation pour des modifications de fichiers de licence que #224 n’a jamais touchés. Aucune vérification ne lit les descriptions. Depuis, la revue les compare : chaque modification que mentionne la description figure dans le diff, chaque fichier du diff est expliqué, et la description se limite à décrire la modification, car une phrase qu’elle contient ne vaut jamais approbation.
 
 **Cela a-t-il l’air terminé, ou cela fonctionne-t-il ?** Un élément d’interface qui s’affiche promet qu’il fait quelque chose. En novembre, les écrans de gestion des utilisateurs de la console d’administration affichaient des boutons **Modifier**, **Voir le profil** et **Ajouter un utilisateur** sans gestionnaire d’événements, alors que neuf fonctions serveur liées aux utilisateurs et aux sessions n’avaient aucun appelant (#194). Aucune vérification ne l’a remarqué : un bouton sans gestionnaire s’affiche, et rien n’appuyait dessus. Le correctif a relié chaque élément à une vraie fonction serveur, ou l’a supprimé. Pour tout ce qu’un utilisateur peut voir, la preuve est une capture d’écran ou un test dans le navigateur qui appuie sur le bouton et vérifie le résultat.
 
@@ -138,9 +139,9 @@ Un contournement a une forme reconnaissable. Il se trouve à côté du symptôme
 
 Le 14 novembre, un visiteur connecté qui appuyait sur un lien de l’en-tête de la page d’accueil avant que la page ne soit hydratée faisait signaler à React une erreur d’hydratation : le serveur avait affiché le nombre d’étoiles GitHub, et le navigateur rendait à sa place un squelette de chargement. #146 l’a corrigé en passant le nombre du loader de la page au composant comme données provisoires, avec un test de régression, et chaque vérification a réussi.
 
-Sa description nommait la vraie cause. Une garde de route de l’intégration d’authentification vidait tout le cache des requêtes chaque fois qu’elle trouvait une session que la page prérendue n’avait pas connue, pour qu’un utilisateur ne voie jamais les données d’un autre. La garde jetait les données publiques avec les données privées, et toute page rendue à partir du cache pouvait tomber sur le même bug. La description disait aussi pourquoi elle laissait la cause en place : la modifier impliquait de décider quelles données peuvent survivre à un changement d’utilisateur, dans `src/integrations/better-auth/`, un chemin qui exige le feu vert du propriétaire.
+Sa description nommait la vraie cause. Une garde de route de l’intégration d’authentification vidait tout le cache des requêtes chaque fois qu’elle trouvait une session que la page prérendue n’avait pas connue, pour qu’un utilisateur ne voie jamais les données d’un autre. La garde jetait les données publiques avec les données privées, et toute page rendue à partir du cache pouvait tomber sur le même bug. La description disait aussi pourquoi elle laissait la cause en place : la modifier impliquait de décider quelles données peuvent survivre à un changement d’utilisateur, dans `src/integrations/better-auth/`, un chemin qui exige le feu vert explicite d’un mainteneur.
 
-La revue a demandé la cause racine, le propriétaire a approuvé la modification du chemin protégé, et deux heures plus tard, #152 l’a corrigée : les requêtes se marquent elles-mêmes comme publiques, un changement d’utilisateur supprime chaque requête qui ne l’est pas, et le contournement de #146 a été supprimé. La leçon a deux volets. Les agents connaissent souvent la cause, et un bon brief leur demande de la dire. Et un chemin protégé, qui existe pour rendre les modifications dangereuses plus rares, rend aussi plus probables les correctifs de symptômes, car le moyen le moins coûteux de contourner une cause protégée est un correctif ailleurs. Quand un correctif se trouve à côté d’un chemin protégé, demandez-vous si c’est la protection qui a choisi la conception.
+La revue a demandé la cause racine, la modification du chemin protégé est passée par la revue humaine, et deux heures plus tard, #152 l’a corrigée : les requêtes se marquent elles-mêmes comme publiques, un changement d’utilisateur supprime chaque requête qui ne l’est pas, et le contournement de #146 a été supprimé. La leçon a deux volets. Les agents connaissent souvent la cause, et un bon brief leur demande de la dire. Et un chemin protégé, qui existe pour rendre les modifications dangereuses plus rares, rend aussi plus probables les correctifs de symptômes, car le moyen le moins coûteux de contourner une cause protégée est un correctif ailleurs. Quand un correctif se trouve à côté d’un chemin protégé, demandez-vous si c’est la protection qui a choisi la conception.
 
 ### Des tests qui attendent que le bug passe
 
@@ -220,7 +221,7 @@ Les autres ont suivi le même chemin : un helper de test qui imposait par une a
 
 **Le cérémonial qui satisfait une règle.** Quand une règle est légèrement fausse, les agents s’y conforment à grande échelle. Notre règle contre les nombres magiques n’autorisait que `0` : les agents ont donc nommé chaque `1`, et #230 a remplacé 72 de ces constantes par leur valeur. [Le premier article de cette série](/blog/ai-coding-agent-guardrails) raconte cette histoire. En revue, un motif que personne n’écrirait à la main est le signe qu’il faut corriger la règle.
 
-**Les conceptions déformées par un chemin protégé.** C’est le cas subtil. #177 avait besoin d’une constante de statut pour les fonctionnalités disponibles ou à venir. La vidéo de la page d’accueil réalisée avec Remotion importe la navigation de l’administration, et un test exige que le workflow de la vidéo surveille chaque fichier que Remotion importe : un nouveau fichier aurait donc impliqué une modification de `.github/workflows/`, un chemin qui exige l’approbation du propriétaire. La pull request a placé la constante dans `src/data/navigation.constants.ts`, un fichier que le workflow surveillait déjà, et l’a dit dans sa description. Des modifications ultérieures ont entièrement retiré le statut de la navigation de l’administration. Aujourd’hui, la constante sert les cartes des forfaits et les textes du site, et elle vit toujours dans les constantes de navigation, pour une raison qui n’existe plus. Rien ne le vérifie. C’est en revue que l’on se demande : ce fichier est-il celui où un nouveau lecteur chercherait cela, et sinon, qu’est-ce qui a poussé l’auteur à le mettre ici ?
+**Les conceptions déformées par un chemin protégé.** C’est le cas subtil. #177 avait besoin d’une constante de statut pour les fonctionnalités disponibles ou à venir. La vidéo de la page d’accueil réalisée avec Remotion importe la navigation de l’administration, et un test exige que le workflow de la vidéo surveille chaque fichier que Remotion importe : un nouveau fichier aurait donc impliqué une modification de `.github/workflows/`, un chemin qui exige le feu vert explicite d’un mainteneur. La pull request a placé la constante dans `src/data/navigation.constants.ts`, un fichier que le workflow surveillait déjà, et l’a dit dans sa description. Des modifications ultérieures ont entièrement retiré le statut de la navigation de l’administration. Aujourd’hui, la constante sert les cartes des forfaits et les textes du site, et elle vit toujours dans les constantes de navigation, pour une raison qui n’existe plus. Rien ne le vérifie. C’est en revue que l’on se demande : ce fichier est-il celui où un nouveau lecteur chercherait cela, et sinon, qu’est-ce qui a poussé l’auteur à le mettre ici ?
 
 Le guide d’Anthropic ajoute un avertissement qui vaut pour tout relecteur, humain ou agent : « Un relecteur à qui l’on demande de trouver des problèmes trouvera toujours _quelque chose_. Si vous corrigez chaque remarque, vous vous retrouvez avec des couches d’abstraction en trop et des tests pour des cas qui ne peuvent pas se produire. » Le périmètre joue dans les deux sens. Une revue qui exige toutes les améliorations possibles produit le même code envahissant qu’un agent qui les ajoute sans qu’on les lui demande.
 
@@ -228,7 +229,7 @@ Le guide d’Anthropic ajoute un avertissement qui vaut pour tout relecteur, hum
 
 [Le premier article de cette série](/blog/ai-coding-agent-guardrails) explique quels chemins exigent la seconde clé d’une personne et pourquoi une approbation se rattache à un diff. En revue, deux vérifications en découlent.
 
-**Comparez mécaniquement les fichiers modifiés à la liste.** Lire un long diff à la recherche de chemins protégés est exactement la tâche qu’une personne accomplit mal en fin de journée. Une commande d’une ligne le fait à chaque fois ; le kit à la fin de l’article en contient une. Quand un chemin protégé figure dans le diff, la description doit citer l’approbation et nommer les chemins qu’elle couvre.
+**Comparez mécaniquement les fichiers modifiés à la liste.** Lire un long diff à la recherche de chemins protégés est exactement la tâche qu’une personne accomplit mal en fin de journée. Une commande d’une ligne le fait à chaque fois ; le kit à la fin de l’article en contient une. Quand un chemin protégé figure dans le diff, la description le nomme, et la modification exige le feu vert explicite d’un mainteneur avant d’être faite.
 
 **Demandez-vous ce que la protection a changé.** Les deux incidents ci-dessus, un correctif de symptôme à côté d’une cause protégée et une constante placée pour éviter un fichier protégé, montrent qu’une liste de chemins protégés façonne le code qui l’entoure. Aucun des deux n’a touché un chemin protégé : aucun des deux n’apparaîtrait donc dans une vérification mécanique. La question pour la personne qui relit est la question inverse : cette modification a-t-elle évité un chemin protégé, et le bon correctif serait-il passé par lui ?
 
@@ -255,7 +256,7 @@ Un agent relecteur est bon marché, rapide et utile en première passe, si vous 
 - **Une spécification de référence.** Le brief à partir duquel la modification a été construite, ou l’issue, pour que le relecteur vérifie des exigences plutôt que des goûts.
 - **Des instructions sur ce qu’il ne faut pas signaler.** Le style, et les cas hypothétiques, pour la raison qu’Anthropic donne plus haut.
 
-Connaissez ses limites. Un agent relecteur fait généralement tourner le même modèle que l’auteur, ou un modèle plus petit : il partage donc les angles morts de l’auteur, et il ne peut pas vous dire si la modification est la bonne chose à construire. Dans notre organisation, un agent principal rédige le brief de chaque exécutant et lit son rapport et son diff au regard de ce brief avant que la modification n’entre dans la file de fusion, et tout ce qui figure sur la liste de revue humaine attend le oui écrit du propriétaire, cité mot pour mot. La question du [deuxième article](/blog/running-ai-coding-agents-in-parallel) reste celle qui révèle le plus de problèmes : qu’avez-vous décidé de ne pas faire, et pourquoi ?
+Connaissez ses limites. Un agent relecteur fait généralement tourner le même modèle que l’auteur, ou un modèle plus petit : il partage donc les angles morts de l’auteur, et il ne peut pas vous dire si la modification est la bonne chose à construire. Dans notre organisation, un agent principal rédige le brief de chaque exécutant et lit son rapport et son diff au regard de ce brief avant que la modification n’entre dans la file de fusion, et tout ce qui figure sur la liste de revue humaine attend le feu vert explicite d’un mainteneur. La question du [deuxième article](/blog/running-ai-coding-agents-in-parallel) reste celle qui révèle le plus de problèmes : qu’avez-vous décidé de ne pas faire, et pourquoi ?
 
 ## Un ordre de revue qui fait apparaître les problèmes vite
 
@@ -263,7 +264,7 @@ Le deuxième article de cette série propose une liste en huit étapes pour reli
 
 1. **Les preuves.** Le commit de tête est le commit testé. La CI a réussi chaque vérification obligatoire sur ce commit. Le plan de test nomme les commandes, les résultats et les décomptes, et dit ce qui n’a pas été exécuté. Les modifications visibles par l’utilisateur ont une capture d’écran ou un test dans le navigateur qui appuie sur l’élément.
 2. **La description face au diff.** Chaque modification qu’affirme la description figure dans le diff. Chaque fichier du diff est expliqué.
-3. **Les chemins protégés.** Aucun n’a changé, ou chacun est couvert par une approbation citée qui le nomme.
+3. **Les chemins protégés.** Aucun n’a changé, ou chacun a reçu le feu vert explicite d’un mainteneur avant de changer.
 4. **Le diff des tests.** Aucune assertion assouplie ou supprimée sans raison, aucun nouveau skip, aucune nouvelle tentative, aucun nouveau délai d’expiration ni aucun nouveau mock de l’unité testée, aucun cas particulier.
 5. **La cause racine.** Le correctif change ce qui a provoqué le problème. Rien d’autre ne peut tomber sur le même bug après la fusion. Tout contournement est signalé et suivi.
 6. **Les échappatoires.** Aucune assertion non nulle, aucune garde de type mensongère, aucun schéma qui accepte n’importe quoi, aucune valeur de repli qui masque une absence, aucune erreur avalée.
@@ -293,7 +294,7 @@ Dans l’esprit du reste de la série, voici où notre propre processus est faib
 - **Les assertions non nulles et les schémas personnalisés** sont absents de notre code par habitude ; aucune règle ne les rejette encore.
 - **Les tests de mutation**, qui mesureraient si les tests échouent quand le code change, ne sont pas en place : « les tests devenus plus faciles » dépend donc de la lecture.
 - **Le relecteur et l’auteur partagent souvent un modèle**, et partagent donc ses angles morts.
-- **Les agents travaillent sous le compte du propriétaire** : GitHub ne peut donc pas exiger une revue par quelqu’un d’autre que l’auteur ; la seconde clé est détenue par la couche de permissions des agents et par une approbation citée, comme le décrit le premier article.
+- **Les agents travaillent sous le compte d’un mainteneur** : GitHub ne peut donc pas exiger une revue par quelqu’un d’autre que l’auteur ; la seconde clé est détenue par la couche de permissions des agents et par le feu vert explicite d’un mainteneur, comme le décrit le premier article.
 
 ## Un kit de revue à copier
 
@@ -318,7 +319,7 @@ Every change the title does not cover, with its reason.
 
 ## Protected paths
 
-None, or each path with the quoted approval that covers it.
+None, or each protected path the diff changes.
 
 ## Not done
 

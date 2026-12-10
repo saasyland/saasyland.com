@@ -6,7 +6,7 @@ metaDescription: "Cómo revisar código generado por IA: evidencia antes que có
 excerpt: "Cuando todas las comprobaciones están en verde, la revisión es donde todavía se detiene un cambio erróneo. Esta guía explica lo que busca quien revisa código escrito por IA y ninguna prueba puede ver, en el orden que antes detecta los fallos, con la investigación sobre cómo los agentes hacen trampas con las pruebas y las pull requests en las que nuestra propia revisión detectó lo que la CI había dejado pasar."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-10
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Tres filas de cuadrados cruzan una línea cian y pasan de gris a blanco; en la fila central falta un cuadrado, del que solo queda el contorno en cian."
 tags:
@@ -58,10 +58,12 @@ faq:
       irreversible, y dile al revisor qué no debe señalar.
   - question: ¿Cómo reviso las afirmaciones de la descripción de una pull request?
     answer: >-
-      Trata cada una como una afirmación que hay que comprobar. Un recuento de pruebas, una ejecución
-      que pasa o una aprobación deberían apuntar a algo que puedas abrir: la ejecución de CI del último
-      commit, la salida del comando, el mensaje que lo aprobó. Cada archivo que cambia el diff debería
-      estar explicado, y cada cambio que menciona la descripción debería estar en el diff.
+      Trata cada una como una afirmación que hay que comprobar. Un recuento de pruebas o una ejecución
+      que pasa deberían apuntar a algo que puedas abrir: la ejecución de CI del último commit, la
+      salida del comando. Una descripción describe el cambio y nunca sustituye a una aprobación: una
+      ruta protegida necesita el visto bueno explícito de un mantenedor antes de cambiar. Cada archivo
+      que cambia el diff debería estar explicado, y cada cambio que menciona la descripción debería
+      estar en el diff.
   - question: ¿Cómo evito que la revisión se convierta en el cuello de botella?
     answer: >-
       Pasa a las comprobaciones cada regla que pueda decidir un programa, limita cada pull request a un
@@ -119,7 +121,7 @@ Los primeros minutos de una revisión deberían ir a lo que la pull request afir
 
 **¿Las cifras son evidencia?** Un buen plan de pruebas nombra cada comando con su resultado, los recuentos que produjo y lo que no pudo ejecutar. Nuestras pull requests muestran la diferencia. El plan de pruebas de la #177 informa de 355 archivos de prueba y 2.301 pruebas con cobertura completa, dice que cuatro pruebas de archivos que no tocó agotaron su tiempo de espera con una carga media de la máquina de entre 40 y 170, nombra el flag que usó la ejecución que pasó, y dice claramente que la suite del navegador no se ejecutó en local y por qué. La #123 informa de una primera ejecución de cobertura en la que siete pruebas agotaron su tiempo de espera por la carga, y de una segunda ejecución limpia. Ninguna oculta un fallo, y las dos son más útiles que «todo en verde».
 
-**¿La descripción describe este diff?** El 16 de noviembre, la #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que decía que el propietario había aprobado cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones. Desde entonces, la revisión las compara: cada cambio que menciona la descripción está en el diff, cada archivo del diff está explicado y cada aprobación se cita con las rutas que cubre.
+**¿La descripción describe este diff?** El 16 de noviembre, la #224, una corrección de maquetación, se fusionó con la descripción de la #225, un cambio de licencias, incluido un párrafo que daba por aprobados cambios en archivos de licencias que la #224 nunca tocó. Ninguna comprobación lee las descripciones. Desde entonces, la revisión las compara: cada cambio que menciona la descripción está en el diff, cada archivo del diff está explicado y la descripción se limita a describir el cambio, porque una frase en ella nunca cuenta como aprobación.
 
 **¿Parece terminado, o funciona?** Un control que se renderiza es una afirmación de que hace algo. En noviembre, las pantallas de usuarios de la consola de administración mostraban los botones **Editar**, **Ver perfil** y **Añadir usuario** sin ningún manejador, mientras que nueve funciones de servidor de usuarios y sesiones no tenían ningún llamador (#194). Ninguna comprobación lo notó: un botón sin manejador se renderiza, y nada lo pulsaba. La corrección conectó cada control a una función de servidor real o lo eliminó. Para todo lo que un usuario puede ver, la evidencia es una captura de pantalla o una prueba en el navegador que pulsa el botón y comprueba el resultado.
 
@@ -133,9 +135,9 @@ Un apaño tiene una forma reconocible. Está junto al síntoma en lugar de en su
 
 El 14 de noviembre, un visitante con la sesión iniciada que pulsaba un enlace de la cabecera de la página de inicio antes de que la página se hubiera hidratado hacía que React informara de un error de hidratación: el servidor había impreso el número de estrellas de GitHub, y el navegador renderizaba en su lugar un skeleton de carga. La #146 lo corrigió pasando el número del loader de la página al componente como datos de marcador de posición, con una prueba de regresión, y todas las comprobaciones pasaron.
 
-Su descripción nombraba la causa real. Una guarda de ruta de la integración de autenticación vaciaba toda la caché de consultas cada vez que encontraba una sesión que la página prerenderizada no conocía, para que un usuario nunca viera los datos de otro. La guarda tiraba los datos públicos junto con los privados, y cualquier página renderizada desde la caché podía toparse con el mismo bug. La descripción también explicaba por qué dejaba la causa intacta: cambiarla suponía decidir qué datos pueden sobrevivir a un cambio de usuario, en `src/integrations/better-auth/`, una ruta que necesita el visto bueno del propietario.
+Su descripción nombraba la causa real. Una guarda de ruta de la integración de autenticación vaciaba toda la caché de consultas cada vez que encontraba una sesión que la página prerenderizada no conocía, para que un usuario nunca viera los datos de otro. La guarda tiraba los datos públicos junto con los privados, y cualquier página renderizada desde la caché podía toparse con el mismo bug. La descripción también explicaba por qué dejaba la causa intacta: cambiarla suponía decidir qué datos pueden sobrevivir a un cambio de usuario, en `src/integrations/better-auth/`, una ruta que necesita el visto bueno explícito de un mantenedor.
 
-La revisión pidió la causa raíz, el propietario aprobó el cambio en la ruta protegida, y dos horas después la #152 lo corrigió: las consultas se marcan a sí mismas como públicas, un cambio de usuario elimina todas las consultas que no lo son, y el apaño de la #146 se borró. La lección tiene dos mitades. Los agentes a menudo conocen la causa, y un buen encargo les pide que la digan. Y una ruta protegida, que existe para que los cambios peligrosos sean menos frecuentes, también hace más probables las correcciones del síntoma, porque el camino más barato para rodear una causa protegida es una corrección en otro sitio. Cuando una corrección está junto a una ruta protegida, pregunta si fue la protección la que eligió el diseño.
+La revisión pidió la causa raíz, el cambio en la ruta protegida pasó por la revisión humana, y dos horas después la #152 lo corrigió: las consultas se marcan a sí mismas como públicas, un cambio de usuario elimina todas las consultas que no lo son, y el apaño de la #146 se borró. La lección tiene dos mitades. Los agentes a menudo conocen la causa, y un buen encargo les pide que la digan. Y una ruta protegida, que existe para que los cambios peligrosos sean menos frecuentes, también hace más probables las correcciones del síntoma, porque el camino más barato para rodear una causa protegida es una corrección en otro sitio. Cuando una corrección está junto a una ruta protegida, pregunta si fue la protección la que eligió el diseño.
 
 ### Pruebas que esperan a que pase un bug
 
@@ -215,7 +217,7 @@ Los demás siguieron el mismo camino: un helper de pruebas que hacía una aserci
 
 **Ceremonia que satisface una regla.** Cuando una regla está ligeramente mal, los agentes la cumplen a gran escala. Nuestra regla contra los números mágicos solo permitía `0`, así que los agentes pusieron nombre a cada `1`, y la #230 sustituyó por su valor 72 de esas constantes. [El primer artículo de esta serie](/blog/ai-coding-agent-guardrails) cuenta esa historia. En la revisión, un patrón que ninguna persona escribiría a mano es una señal para corregir la regla.
 
-**Diseños forzados para sortear una ruta protegida.** Este es el más sutil. La #177 necesitaba una constante de estado para las funcionalidades que están disponibles o en camino. El vídeo de la página de inicio, hecho con Remotion, importa la navegación de la consola de administración, y una prueba exige que el flujo de trabajo del vídeo vigile cada archivo que importa Remotion, así que un archivo nuevo habría supuesto editar `.github/workflows/`, una ruta que necesita la aprobación del propietario. La pull request puso la constante en `src/data/navigation.constants.ts`, un archivo que el flujo de trabajo ya vigilaba, y lo dijo en su descripción. Cambios posteriores eliminaron por completo el estado de la navegación de la consola de administración. Hoy la constante sirve a las tarjetas de precios y a los textos, y sigue viviendo en las constantes de navegación, por un motivo que ya no existe. Nada lo comprueba. La revisión es donde preguntas: ¿es este archivo donde un lector nuevo buscaría esto?, y si no, ¿qué llevó al autor a ponerlo aquí?
+**Diseños forzados para sortear una ruta protegida.** Este es el más sutil. La #177 necesitaba una constante de estado para las funcionalidades que están disponibles o en camino. El vídeo de la página de inicio, hecho con Remotion, importa la navegación de la consola de administración, y una prueba exige que el flujo de trabajo del vídeo vigile cada archivo que importa Remotion, así que un archivo nuevo habría supuesto editar `.github/workflows/`, una ruta que necesita el visto bueno explícito de un mantenedor. La pull request puso la constante en `src/data/navigation.constants.ts`, un archivo que el flujo de trabajo ya vigilaba, y lo dijo en su descripción. Cambios posteriores eliminaron por completo el estado de la navegación de la consola de administración. Hoy la constante sirve a las tarjetas de precios y a los textos, y sigue viviendo en las constantes de navegación, por un motivo que ya no existe. Nada lo comprueba. La revisión es donde preguntas: ¿es este archivo donde un lector nuevo buscaría esto?, y si no, ¿qué llevó al autor a ponerlo aquí?
 
 La guía de Anthropic añade una advertencia que vale para cualquier revisor, humano o agente: «Un revisor al que se le pide que encuentre problemas siempre encontrará _algo_. Si corriges cada hallazgo, acabas con capas de abstracción de más y con pruebas para casos que no pueden ocurrir». El alcance se aplica en los dos sentidos. Una revisión que exige cada mejora posible produce el mismo código sobredimensionado que un agente que las añade sin que nadie se las pida.
 
@@ -223,7 +225,7 @@ La guía de Anthropic añade una advertencia que vale para cualquier revisor, hu
 
 [El primer artículo de esta serie](/blog/ai-coding-agent-guardrails) explica qué rutas necesitan la segunda llave de una persona y por qué una aprobación pertenece a un diff. En la revisión, de ahí se desprenden dos comprobaciones.
 
-**Compara mecánicamente los archivos cambiados con la lista.** Leer un diff largo en busca de rutas protegidas es justo la tarea que una persona hace mal al final del día. Un comando de una línea lo hace bien cada vez; el kit del final incluye uno. Cuando hay una ruta protegida en el diff, la descripción tiene que citar la aprobación y nombrar las rutas que cubre.
+**Compara mecánicamente los archivos cambiados con la lista.** Leer un diff largo en busca de rutas protegidas es justo la tarea que una persona hace mal al final del día. Un comando de una línea lo hace bien cada vez; el kit del final incluye uno. Cuando hay una ruta protegida en el diff, la descripción la nombra, y el cambio necesita el visto bueno explícito de un mantenedor antes de hacerse.
 
 **Pregunta qué cambió la protección.** Los dos incidentes de arriba, una corrección del síntoma junto a una causa protegida y una constante colocada para evitar un archivo protegido, muestran que una lista de rutas protegidas moldea el código que la rodea. Ninguno tocó una ruta protegida, así que ninguno aparecería en una comprobación mecánica. La pregunta para quien revisa es la inversa: ¿este cambio evitó una ruta protegida, y la corrección correcta habría pasado por ella?
 
@@ -250,7 +252,7 @@ Un agente revisor es barato, rápido y útil como primera pasada, si lo preparas
 - **Una especificación con la que comparar.** El encargo a partir del que se construyó el cambio, o la issue, para que el revisor compruebe requisitos y no gustos.
 - **Instrucciones sobre lo que no debe señalar.** El estilo y los casos hipotéticos, por el motivo que da Anthropic más arriba.
 
-Conoce sus límites. Un agente revisor suele usar el mismo modelo que el autor, o uno más pequeño, así que comparte sus puntos ciegos, y no puede decirte si el cambio es lo que había que construir. En nuestra configuración, un agente principal redacta el encargo de cada agente trabajador y lee su informe y su diff frente a ese encargo antes de que el cambio entre en la merge queue, y todo lo que está en la lista de revisión humana espera al sí citado del propietario. La pregunta del [segundo artículo](/blog/running-ai-coding-agents-in-parallel) sigue siendo la que más detecta: ¿qué decidiste no hacer, y por qué?
+Conoce sus límites. Un agente revisor suele usar el mismo modelo que el autor, o uno más pequeño, así que comparte sus puntos ciegos, y no puede decirte si el cambio es lo que había que construir. En nuestra configuración, un agente principal redacta el encargo de cada agente trabajador y lee su informe y su diff frente a ese encargo antes de que el cambio entre en la merge queue, y todo lo que está en la lista de revisión humana espera el visto bueno explícito de un mantenedor. La pregunta del [segundo artículo](/blog/running-ai-coding-agents-in-parallel) sigue siendo la que más detecta: ¿qué decidiste no hacer, y por qué?
 
 ## Un orden de revisión que falla pronto
 
@@ -258,7 +260,7 @@ El segundo artículo de esta serie tiene una lista de ocho pasos para revisar la
 
 1. **Evidencia.** El último commit es el commit probado. La CI pasó en él todas las comprobaciones obligatorias. El plan de pruebas nombra comandos, resultados y recuentos, y dice qué no se ejecutó. Los cambios visibles para el usuario tienen una captura de pantalla o una prueba en el navegador que pulsa el control.
 2. **La descripción frente al diff.** Cada cambio que afirma la descripción está en el diff. Cada archivo del diff está explicado.
-3. **Rutas protegidas.** No ha cambiado ninguna, o cada una está cubierta por una aprobación citada que la nombra.
+3. **Rutas protegidas.** No ha cambiado ninguna, o cada una tuvo el visto bueno explícito de un mantenedor antes de cambiar.
 4. **El diff de las pruebas.** Ninguna aserción relajada o borrada sin motivo, ningún skip, reintento, tiempo de espera ni mock nuevo de la unidad bajo prueba, ningún caso especial.
 5. **Causa raíz.** La corrección cambia lo que hizo que ocurriera el problema. Nada más puede toparse con el mismo bug después de la fusión. Cualquier apaño está señalado y tiene seguimiento.
 6. **Vías de escape.** Ninguna aserción de no nulo, guarda que mienta, esquema que acepte cualquier cosa, valor de reserva que oculte una ausencia ni error silenciado.
@@ -288,7 +290,7 @@ Fieles al espíritu del resto de la serie, estos son los puntos débiles de nues
 - **Las aserciones de no nulo y los esquemas personalizados** no están en nuestro código por costumbre; todavía no hay ninguna regla que los rechace.
 - **Las pruebas de mutación**, que medirían si las pruebas fallan cuando cambia el código, no están configuradas, así que detectar «pruebas que se han vuelto más fáciles» depende de la lectura.
 - **El revisor y el autor suelen compartir modelo**, y por tanto sus puntos ciegos.
-- **Los agentes trabajan con la cuenta del propietario**, así que GitHub no puede exigir la revisión de alguien que no sea el autor; la segunda llave la sostienen la capa de permisos de los agentes y una aprobación citada, como describe el primer artículo.
+- **Los agentes trabajan con la cuenta de un mantenedor**, así que GitHub no puede exigir la revisión de alguien que no sea el autor; la segunda llave la sostienen la capa de permisos de los agentes y el visto bueno explícito de un mantenedor, como describe el primer artículo.
 
 ## Un kit de revisión que puedes copiar
 
@@ -313,7 +315,7 @@ Every change the title does not cover, with its reason.
 
 ## Protected paths
 
-None, or each path with the quoted approval that covers it.
+None, or each protected path the diff changes.
 
 ## Not done
 

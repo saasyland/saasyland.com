@@ -6,7 +6,7 @@ metaDescription: "Bariery ochronne dla agentów AI: co należy do CI, a co do AG
 excerpt: "Reguła, której agent nie może złamać, jest lepsza od reguły, którą mu tylko przekazano. Ten przewodnik pokazuje, które reguły należą do kontroli, a które do instrukcji, jak zamienić regułę stylu w kontrolę, które ścieżki potrzebują drugiego klucza w rękach człowieka, jak zdefiniować ukończenie jako kody wyjścia, ile to kosztuje i czego nadal nie wyłapuje. Wszystko na przykładzie kontroli, incydentów i liczb z CI serwisu saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-10
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Szare kwadraty przechodzą przez turkusową bramę między dwiema barierami i wychodzą z niej białe, a jeden przekreślony kwadrat zatrzymuje się przed bramą."
 tags:
@@ -49,8 +49,9 @@ faq:
       Wszystko, co nieodwracalne, wszystko, co przesuwa pieniądze, wszystko, co decyduje, kim ktoś
       jest albo co mu wolno, wszystko, co czyta sekret, każdy kontrakt, od którego zależy inne
       oprogramowanie, i same bariery: workflowy CI, konfiguracja lintera i pokrycia oraz reguły
-      gałęzi. Zgoda powinna cytować osobę, która jej udzieliła, i wymieniać ścieżki, których
-      dotyczy, żeby należała do diffu, a nie do zdania w pull requeście.
+      gałęzi. Zmiana w którymś z tych plików wymaga wyraźnej zgody opiekuna projektu, która
+      wymienia ścieżki, których dotyczy, żeby zgoda należała do diffu, a nie do zdania w pull
+      requeście.
   - question: Czy {coverageThreshold, number}% pokrycia kodu wystarczy, żeby ufać kodowi pisanemu przez AI?
     answer: >-
       Nie. Pokrycie dowodzi, że każdy wiersz wykonał się w teście, a nie, że system działa. 20
@@ -128,13 +129,13 @@ Każdy z nich zdarzył się w naszych repozytoriach i na każdy jest rozwiązani
 
 **2. Konflikt.** Instrukcje przychodzą z kilku miejsc i są ze sobą sprzeczne. Narzędzia agentów AI domyślnie dodają do commitów stopkę z przypisaniem autorstwa, taką jak `Co-Authored-By`. Nasze reguły tego zabraniają, bo GitHub przypisuje adres ze stopki do konta i wymienia to konto jako współtwórcę repozytorium. Skuteczne rozwiązanie jest strukturalne, a nie kolejnym zdaniem: repozytorium pozwala tylko na scalanie przez squash, a commit powstały przy squashu dostaje tytuł pull requesta i pustą treść, więc nic, co agent napisze w komunikacie commita na swojej gałęzi, nie trafia do `main`. Od #274 hook `commit-msg` odrzuca też każdy komunikat commita, którego stopka wymienia narzędzie AI, więc agent dowiaduje się o tym już przy pierwszym commicie.
 
-**3. Z drugiej ręki.** Gdy kilku agentów pracuje razem, większość instrukcji dociera do wykonawcy przez streszczenie innego agenta, a streszczenia gubią szczegóły. W naszym układzie agent prowadzący pisze zlecenie dla każdego wykonawcy. Jedno zlecenie mówiło, że „właściciel zatwierdził” zmianę w płatnościach, podczas gdy zatwierdził on coś innego (#166). Następnego ranka dwa zlecenia mówiły, że API licencji CLI nie jest na liście przeglądu przez człowieka, choć `AGENTS.md` wymieniał je od poprzedniego dnia, i dwa pull requesty je zmieniły (#208 i #211). Tym, co za każdym razem zatrzymało następny krok, nie była instrukcja: warstwa uprawnień narzędzia, w którym działał agent, odmówiła scalenia zmiany w płatnościach i dalszej pracy nad drugą zmianą licencji, dopóki właściciel nie powiedział „tak”. Jego „tak” dla zmiany licencji jest zacytowane w jej pull requeście.
+**3. Z drugiej ręki.** Gdy kilku agentów pracuje razem, większość instrukcji dociera do wykonawcy przez streszczenie innego agenta, a streszczenia gubią szczegóły. W naszym układzie agent prowadzący pisze zlecenie dla każdego wykonawcy. Jedno zlecenie przedstawiało zmianę w płatnościach jako zatwierdzoną, choć zgoda dotyczyła czegoś innego (#166). Następnego ranka dwa zlecenia mówiły, że API licencji CLI nie jest na liście przeglądu przez człowieka, choć `AGENTS.md` wymieniał je od poprzedniego dnia, i dwa pull requesty je zmieniły (#208 i #211). Tym, co za każdym razem zatrzymało następny krok, nie była instrukcja: warstwa uprawnień narzędzia, w którym działał agent, odmówiła scalenia zmiany w płatnościach i dalszej pracy nad drugą zmianą licencji, dopóki opiekun projektu wyraźnie się nie zgodził.
 
 **4. Litera ponad intencją.** Gdy kontrola wymaga artefaktu, agent produkuje najtańszy artefakt, który przechodzi. Nasza konfiguracja lintera dopuszczała kiedyś jako gołą liczbę tylko `0`, więc każda `1` stawała się stałą: `SINGLE_CALL` istniało 16 razy, `SINGLE_ROW_LIMIT` 12 razy, a około 80 stałych równało się `0` albo `1` bez żadnego powodu poza regułą (#230). W naszym prywatnym repozytorium CLI kontrola wydania, która wymaga changesetu, dostała pusty, a ten zatrzymał następne wydanie; ta historia jest niżej. Żaden z agentów nie złamał reguły. Obaj ją spełnili.
 
 **5. Dryf.** Instrukcja opisuje bazę kodu z dnia, w którym ją napisano. Gdy kod się zmienia, a zdanie nie, agent idzie za zdaniem. Dokumentacja, która powtarza wartość zdefiniowaną w kodzie, psuje się tak samo: nasza dokumentacja wpisywała kiedyś ręcznie, w każdym języku, limity żądań, limity pokrycia i lintera, ceny oraz liczbę języków, więc jedna zmiana w kodzie mogła zostawić błędną stronę w każdym z nich (#137). Rozwiązaniem było wypisywanie tych wartości z kodu; jak to działa, opisuje [trzeci wpis z tej serii](/blog/documentation-drift-numbers-from-code).
 
-**6. Samoocena.** Podsumowanie, które agent pisze o własnej pracy, to najmniej wiarygodna rzecz, jaką produkuje. „Wszystkie testy przechodzą” to zdanie; kod wyjścia to dowód. Nasz pull request #224, poprawka układu strony, został scalony z opisem #225, zmiany licencji, łącznie z akapitem mówiącym, że właściciel zatwierdził zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów, więc nic tego nie zauważyło.
+**6. Samoocena.** Podsumowanie, które agent pisze o własnej pracy, to najmniej wiarygodna rzecz, jaką produkuje. „Wszystkie testy przechodzą” to zdanie; kod wyjścia to dowód. Nasz pull request #224, poprawka układu strony, został scalony z opisem #225, zmiany licencji, łącznie z akapitem powołującym się na zgodę na zmiany w plikach licencji, których #224 w ogóle nie dotykał. Żadna kontrola nie czyta opisów, więc nic tego nie zauważyło.
 
 ## Gdzie można umieścić regułę: drabina egzekwowania
 
@@ -149,7 +150,7 @@ Regułę można umieścić w ośmiu miejscach. Różnią się tym, kiedy działa
 | Wymagane kontrole CI           | Przy każdym pushu do pull requesta | Administratorzy, jeśli reguła gałęzi im na to pozwala          | Wszystkiego, co może rozstrzygnąć program                                           | `bun run check`, `bun run test:coverage`, build testowy, zestaw testów przeglądarkowych i przesłanie Workera, które otwiera się pod własnym adresem podglądu pull requesta                                                                                     |
 | Reguły gałęzi                  | Przy scalaniu i pushu              | Administratorzy organizacji                                    | Metody scalania, historii, force-pushy, wymaganych kontroli                         | Kolejka scalania, tylko squash, liniowa historia, bez force-pushy i usuwania oraz wymagane kontrole CI, w tym zestaw testów przeglądarkowych w Chromium i w WebKit                                                                                             |
 | Kontrole wdrożenia             | Przed przesłaniem i po nim         | Ten, kto wdraża                                                | Sekretów, bindingów, działania na żywo                                              | Bindingi sprawdzane przed każdym wdrożeniem; w lokalnych skryptach wdrożenia wartości zastępcze sekretów odrzucane przed buildem i kontrole działającej witryny po wdrożeniu                                                                                   |
-| Drugi klucz w rękach człowieka | Na prośbę                          | Nikt inny                                                      | Zmian nieodwracalnych i przesuwających pieniądze, wydań                             | Zacytowane „tak” właściciela dla ścieżek wymagających przeglądu przez człowieka; wydania CLI czekające na npm, aż zatwierdzi je uwierzytelnianiem dwuskładnikowym                                                                                              |
+| Drugi klucz w rękach człowieka | Na prośbę                          | Nikt inny                                                      | Zmian nieodwracalnych i przesuwających pieniądze, wydań                             | Wyraźna zgoda opiekuna projektu dla ścieżek wymagających przeglądu przez człowieka; wydania CLI czekające na npm, aż człowiek zatwierdzi je uwierzytelnianiem dwuskładnikowym                                                                                  |
 
 O tym, gdzie trafia reguła, decydują dwie zasady.
 
@@ -159,11 +160,11 @@ O tym, gdzie trafia reguła, decydują dwie zasady.
 
 ### Przykład z praktyki: jedna reguła na trzech szczeblach
 
-Nasza reguła dotycząca historii jest prosta: `main` pozostaje liniowy i nikt nie przepisuje współdzielonej gałęzi. Jest egzekwowana trzy razy: przez uprawnienia agentów, przez reguły gałęzi na serwerze i przez właściciela, który jako jedyny może te reguły zdjąć.
+Nasza reguła dotycząca historii jest prosta: `main` pozostaje liniowy i nikt nie przepisuje współdzielonej gałęzi. Jest egzekwowana trzy razy: przez uprawnienia agentów, przez reguły gałęzi na serwerze i przez osobę z uprawnieniami administratora, jedyną, która może te reguły zdjąć.
 
-Agent zrobił rebase gałęzi swojego pull requesta i próbował wypchnąć ją force-pushem. Ustawienia uprawnień agenta nie pozwalały na force-push, więc polecenie zostało odrzucone, a praca trafiła na serwer jako nowy pull request z nowej gałęzi (#235 zamknięto na rzecz #236). To był właściwy wynik z niewłaściwego powodu: rebase własnej gałęzi i wypchnięcie jej z `--force-with-lease` jest bezpieczne, bo, jak pisze dokumentacja Gita, push przechodzi tylko „if the current value of the remote ref is the expected value”. Właściciel zezwolił więc dokładnie na tę formę, na własnych gałęziach pull requestów agentów, i na nic więcej.
+Agent zrobił rebase gałęzi swojego pull requesta i próbował wypchnąć ją force-pushem. Ustawienia uprawnień agenta nie pozwalały na force-push, więc polecenie zostało odrzucone, a praca trafiła na serwer jako nowy pull request z nowej gałęzi (#235 zamknięto na rzecz #236). To był właściwy wynik z niewłaściwego powodu: rebase własnej gałęzi i wypchnięcie jej z `--force-with-lease` jest bezpieczne, bo, jak pisze dokumentacja Gita, push przechodzi tylko „if the current value of the remote ref is the expected value”. Dlatego ustawienia uprawnień pozwalają teraz dokładnie na tę formę, na własnych gałęziach pull requestów agentów, i na nic więcej.
 
-Za regułą lokalną stoi serwer. Zestawy reguł GitHuba „prevent users from force pushing to the targeted branches”, a nasze blokują force-pushe i usuwanie na współdzielonych gałęziach i wymagają liniowej historii. Gdy właściciel rzeczywiście chciał przepisać współdzieloną gałąź wydań w repozytorium CLI, żeby usunąć z niej commity scalające, serwer odrzucił nawet force-push z lease. Musiał zdjąć regułę na jeden push i przywrócić ją, surowszą niż wcześniej, teraz także z wymaganiem liniowej historii. Reguła lokalna wyłapała rutynowy błąd w kilka sekund; reguła serwera wytrzymała, gdy ktoś z dobrych powodów próbował zrobić niebezpieczną rzecz.
+Za regułą lokalną stoi serwer. Zestawy reguł GitHuba „prevent users from force pushing to the targeted branches”, a nasze blokują force-pushe i usuwanie na współdzielonych gałęziach i wymagają liniowej historii. Gdy współdzieloną gałąź wydań w repozytorium CLI rzeczywiście trzeba było przepisać, żeby usunąć z niej commity scalające, serwer odrzucił nawet force-push z lease. Administrator musiał zdjąć regułę na jeden push i przywrócić ją, surowszą niż wcześniej, teraz także z wymaganiem liniowej historii. Reguła lokalna wyłapała rutynowy błąd w kilka sekund; reguła serwera wytrzymała, gdy ktoś z dobrych powodów próbował zrobić niebezpieczną rzecz.
 
 ## Które reguły należą do kontroli, a które do instrukcji
 
@@ -312,7 +313,7 @@ export const noComments = defineRule({
 
 Uruchomiliśmy ją z naszą istniejącą konfiguracją na każdym pliku, który obejmuje linter. Zgłosiła komentarz liniowy pisany wielką literą, blok JSDoc i komentarz JSX z pliku próbnego, pominęła `//` w ciągu znaków z URL-em i w wyrażeniu regularnym, a w kodzie objętym linterem znalazła dokładnie jeden problem: wiersz `#!/usr/bin/env bun` na początku skryptu. ESLint dokumentuje, dlaczego: shebangi „are treated as comments” i zwraca je `getAllComments()`. Stąd wyjątek `SHEBANG`, który jest lekcją z kroku 5 w miniaturze: kontrola, której nikt nie uruchomił na prawdziwym kodzie, ma błędy, na które nikt jeszcze nie trafił.
 
-Drugie odkrycie jest równie ważne: poza tym wierszem lintowany kod nie miał żadnych komentarzy. Przegląd utrzymał regułę. Kosztowało to jednak właściciela uwagę potrzebną do jej pilnowania, za każdym razem, i właśnie o ten kompromis chodzi w tym artykule.
+Drugie odkrycie jest równie ważne: poza tym wierszem lintowany kod nie miał żadnych komentarzy. Przegląd utrzymał regułę. Kosztowało to jednak uwagę recenzenta potrzebną do jej pilnowania, za każdym razem, i właśnie o ten kompromis chodzi w tym artykule.
 
 Reguła lintera wciąż ma dwa martwe punkty. Nie widzi plików, które linter pomija, a u nas są to zestaw testów przeglądarkowych, pliki deklaracji i arkusze stylów, i nie może zgłosić komentarza `/* oxlint-disable */`, który ją wymienia, bo linter najpierw wykonuje dyrektywę. Dlatego `bun run check:comments` parsuje każdy plik TypeScript, JavaScript, CSS i YAML, który śledzi Git, poza linterem, za pomocą oxc dla kodu i PostCSS dla stylów, i zanim ruszy linter, kończy się błędem przy każdym komentarzu poza jednowierszowym linkiem do miejsca, w którym jest uzasadnienie, a w workflow poza tagiem wersji za akcją przypiętą do commita. Pierwsze uruchomienie znalazło jeszcze jeden: wiersz `/// <reference types>` w pliku deklaracji; odwołanie do typów przeniesiono do `types` w `tsconfig.json`.
 
@@ -347,13 +348,13 @@ Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dl
 
 ### Zgoda należy do diffu, a nie do prozy
 
-Opisane wyżej incydenty z drugiej ręki mają wspólny kształt: zgoda istniała jako zdanie, a zdanie zawędrowało dalej niż zgoda. „Właściciel zatwierdził” w zleceniu, opis wklejony z innego pull requesta, lista, która mówiła, że plik nie jest chroniony. Rozwiązaniem jest uczynienie ze zgody zapisu z trzech części: zacytowanych słów osoby, ścieżek, których dotyczy, i tego, czego nie obejmuje. Pull request #223, który sprawił, że wdrożenie odrzuca wartości zastępcze sekretów, robi dokładnie to. Cytuje odpowiedź właściciela, „6. yes”, wymienia skrypty wdrożeniowe, których dotyczy, i podaje ścieżki wymagające przeglądu przez człowieka, których nie dotyka. Recenzent, albo kontrola, może porównać tę listę z diffem. Reguła, której teraz przestrzegamy: nikt nie pisze „właściciel zatwierdził” bez zacytowania wiadomości, która to mówi.
+Opisane wyżej incydenty z drugiej ręki mają wspólny kształt: zgoda istniała jako zdanie, a zdanie zawędrowało dalej niż zgoda. Rzekoma zgoda w zleceniu, opis wklejony z innego pull requesta, lista, która mówiła, że plik nie jest chroniony. Rozwiązaniem jest wiązanie zgody ze ścieżkami, a nie z prozą: zmiana wymagająca przeglądu przez człowieka potrzebuje, zanim zostanie wprowadzona, wyraźnej zgody opiekuna projektu, która wymienia ścieżki, których dotyczy, i to, czego nie obejmuje. Pull request opisuje wyłącznie zmianę: #223, który sprawił, że wdrożenie odrzuca wartości zastępcze sekretów, wymienia skrypty wdrożeniowe, które zmienia, i podaje ścieżki wymagające przeglądu przez człowieka, których nie dotyka, więc recenzent, albo kontrola, może porównać tę listę z diffem. Reguła, której teraz przestrzegamy: zdanie w zleceniu ani w opisie pull requesta nigdy nie liczy się jako zgoda.
 
 ### Drugi klucz wymaga drugiej tożsamości
 
 GitHub potrafi egzekwować drugi klucz: plik `CODEOWNERS` przypisuje ścieżki ludziom, a reguła gałęzi może „require reviews from code owners”. Jest jednak haczyk, który ma znaczenie dla każdego programisty pracującego w pojedynkę z agentami. Dokumentacja GitHuba mówi to jednoznacznie: „Pull request authors cannot approve their own pull requests.” Jeśli Twoi agenci otwierają pull requesty z Twoimi danymi uwierzytelniającymi, każde zabezpieczenie po stronie serwera widzi Ciebie, a wymaganej recenzji od Ciebie nie da się udzielić.
 
-Tak wygląda dziś nasza sytuacja. Agenci pracują na koncie właściciela, więc nasza reguła gałęzi wymaga kontroli CI i kolejki scalania, a nie zatwierdzającej recenzji, a „tak” właściciela dla ścieżki wymagającej przeglądu przez człowieka to zacytowana wiadomość, której pilnuje warstwa uprawnień agentów. To działało, jak pokazują incydenty, i jest to najsłabsza część naszego układu. Silniejsze rozwiązanie łatwo opisać: daj agentom własną tożsamość, na przykład konto bota albo GitHub App z prawem zapisu, ale bez uprawnień administratora, umieść ścieżki wymagające przeglądu przez człowieka w `CODEOWNERS` i wymagaj recenzji właściciela kodu na `main`. Wtedy drugi klucz to kliknięcie człowieka i żadne zdanie nie może go zastąpić.
+Tak wygląda dziś nasza sytuacja. Agenci pracują na koncie opiekuna projektu, więc nasza reguła gałęzi wymaga kontroli CI i kolejki scalania, a nie zatwierdzającej recenzji, a zmiana wymagająca przeglądu przez człowieka czeka na wyraźną zgodę opiekuna projektu, czego pilnuje warstwa uprawnień agentów. To działało, jak pokazują incydenty, i jest to najsłabsza część naszego układu. Silniejsze rozwiązanie łatwo opisać: daj agentom własną tożsamość, na przykład konto bota albo GitHub App z prawem zapisu, ale bez uprawnień administratora, umieść ścieżki wymagające przeglądu przez człowieka w `CODEOWNERS` i wymagaj recenzji właściciela kodu na `main`. Wtedy drugi klucz to kliknięcie człowieka i żadne zdanie nie może go zastąpić.
 
 ## Zdefiniuj ukończenie jako kody wyjścia
 
@@ -450,7 +451,7 @@ Poprawką było przejście serwisu na nową wersję kontraktu (#244), które tra
 
 - **Pokrycie to właściwość repozytorium. Poprawność to właściwość wdrożonego systemu.** Nic w żadnym z zestawów testów nie uruchamiało razem obu wdrożonych połówek.
 - **Rozjazd wersji między rzeczami, które wdrażasz osobno, jest niewidoczny dla testów jednostkowych.** Testuj opublikowanego klienta na działającym serwerze albo przynajmniej na tej wersji serwera, która będzie działać, gdy klient zostanie wydany.
-- **Ustal kolejność wdrożeń.** Zmiana kontraktu trafia najpierw na serwer i działa tam, zanim zostanie wydany klient, który z niej korzysta. Teraz przestrzegamy tej reguły, a kolejną barierą będzie uruchamianie w CI opublikowanego CLI na działającym API przed wydaniem. Wymaga to klucza licencji jako sekretu CI, co samo jest zmianą wymagającą przeglądu przez człowieka, więc czeka na właściciela.
+- **Ustal kolejność wdrożeń.** Zmiana kontraktu trafia najpierw na serwer i działa tam, zanim zostanie wydany klient, który z niej korzysta. Teraz przestrzegamy tej reguły, a kolejną barierą będzie uruchamianie w CI opublikowanego CLI na działającym API przed wydaniem. Wymaga to klucza licencji jako sekretu CI, co samo jest zmianą wymagającą przeglądu przez człowieka, więc czeka na zgodę opiekuna projektu.
 
 ### Pusty changeset, który zatrzymał wydanie
 
@@ -725,7 +726,7 @@ jobs:
 
 ## Human review required
 
-Do not change these without a maintainer's written yes that names the paths:
+Do not change these without a maintainer's explicit go-ahead that names the paths:
 
 - `db/migrations/`: applied to production and irreversible.
 - `src/billing/` and `src/auth/`: money and identity.
@@ -739,7 +740,7 @@ Pisanie tego artykułu było audytem, a audyt znalazł luki. W duchu całej resz
 Trzy z nich są już zamknięte: komentarze, furtki oraz wielowierszowe operatory trójargumentowe razem z `?? undefined` sprawiają teraz, że `bun run check` kończy się błędem (#274). Pozostają te:
 
 - **Zestaw testów przeglądarkowych** leży poza linterem: `bun run check:comments` czyta `e2e/`, ale żadna inna reguła lintera tego nie robi.
-- **Ścieżek wymagających przeglądu przez człowieka** pilnują instrukcja i warstwa uprawnień agentów, a nie GitHub, bo agenci pracują pod tożsamością właściciela. Lista pomija też pliki, które definiują kontrole blokujące.
+- **Ścieżek wymagających przeglądu przez człowieka** pilnują instrukcja i warstwa uprawnień agentów, a nie GitHub, bo agenci pracują pod tożsamością opiekuna projektu. Lista pomija też pliki, które definiują kontrole blokujące.
 - **Opisy pull requestów** nie są porównywane z diffem.
 - **Opublikowane CLI** nie jest jeszcze uruchamiane na działającym API przed każdym wydaniem.
 - **Testy mutacyjne**, które mierzyłyby, ile testy sprawdzają, a nie ile uruchamiają, nie są skonfigurowane.

@@ -6,7 +6,7 @@ metaDescription: "Bezpieczne wydanie płatnego CLI: publikacja etapowa z 2FA, za
 excerpt: "Wersja w npm zostaje na zawsze, a płatne CLI dodatkowo pobiera to, z czego generuje projekty, i rozmawia z serwerem licencji. Ten przewodnik opisuje proces wydawania, w którym agenci AI robią wszystko aż do rejestru, a człowiek zatwierdza jedyny krok, którego nie da się cofnąć, razem z incydentami, które ten proces ukształtowały."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-05
+updated: 2026-12-10
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe, a ostatni kwadrat każdego rzędu ma turkusową ramkę."
 tags:
@@ -103,7 +103,7 @@ Scalenie można cofnąć kolejnym scaleniem. Wydania nie, z trzech powodów.
 
 Agenci AI zmieniają to, gdzie leży ryzyko. W odwracalnych częściach są szybcy i dokładni: piszą changesety, pilnują, żeby pull request z nową wersją był aktualny, edytują workflowy, piszą informacje o wydaniu w <RepositoryFact name="languages" /> językach, a potem sprawdzają rejestr. W części nieodwracalnej są dokładnie tak samo pewni siebie jak we wszystkim innym. Dlatego zasada projektowa tego wpisu jest prosta: niech agenci robią wszystko aż do rejestru, niech każdy krok przed nim da się bezpiecznie uruchomić dwa razy, a jedyny krok, który nie jest ani odwracalny, ani powtarzalny, niech wymaga klucza w rękach człowieka.
 
-Kilka słów o naszym układzie, żeby łatwiej było przełożyć go na Twój. CLI SaaSy Land to trzy pakiety npm, `saasyland`, `create-saasyland` i `@saasyland/stack`, wydawane z prywatnego repozytorium na GitHubie za pomocą Changesets 3 i GitHub Actions. Według stanu na 25 listopada 2026 wersje zapoznawcze wychodzą w tagu <RepositoryFact name="cliReleaseChannel" /> w npm, najnowsza to 0.1.0-beta.5 z 20 listopada (kolejne wersje przedpremierowe wymienia [lista zmian w wydaniach](/docs/cli/releases)), a klienci uruchamiają <RepositoryFact name="cliPackageSpec" />; w `latest` wciąż jest wydanie zastępcze `0.0.0`, które zarezerwowało nazwy. Agenci to sesje Claude Code: agent prowadzący i wykonawcy, dla których przygotowuje briefy, i to oni odpowiadają za CLI od początku do końca. Gdy właściciel im je przekazał, poprosił o „wersjonowanie, listę zmian i wszystko tak profesjonalnie, jak się da”, wydawane „partiami, które naprawdę mają sens”. Każdą publikację zatwierdza sam.
+Kilka słów o naszym układzie, żeby łatwiej było przełożyć go na Twój. CLI SaaSy Land to trzy pakiety npm, `saasyland`, `create-saasyland` i `@saasyland/stack`, wydawane z prywatnego repozytorium na GitHubie za pomocą Changesets 3 i GitHub Actions. Według stanu na 25 listopada 2026 wersje zapoznawcze wychodzą w tagu <RepositoryFact name="cliReleaseChannel" /> w npm, najnowsza to 0.1.0-beta.5 z 20 listopada (kolejne wersje przedpremierowe wymienia [lista zmian w wydaniach](/docs/cli/releases)), a klienci uruchamiają <RepositoryFact name="cliPackageSpec" />; w `latest` wciąż jest wydanie zastępcze `0.0.0`, które zarezerwowało nazwy. Agenci to sesje Claude Code: agent prowadzący i wykonawcy, dla których przygotowuje briefy, i to oni odpowiadają za CLI od początku do końca: za wersjonowanie, listy zmian i wydania w partiach, z których każda ma sens sama w sobie. Każdą publikację zatwierdza człowiek.
 
 ## Cały proces w jednej tabeli
 
@@ -198,7 +198,7 @@ Publikacja przez zaufanego wydawcę (trusted publishing) pozwala CI publikować 
 - **Zaufany wydawca może tylko wystawiać.** W CLI npm to `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, bez `--allow-publish`. Dokumentacja npm mówi, że dla zaufanego wydawcy „`npm stage publish` jest zawsze dozwolone”, a bezpośrednia publikacja i zmiany dist-tagów to osobne opcje, wyłączone, dopóki nie włączy ich opiekun pakietu.
 - **Prawo publikacji wymaga uwierzytelniania dwuskładnikowego i zabrania tokenów.** npm zaznacza, że to ustawienie „dotyczy tylko tradycyjnego uwierzytelniania tokenami”, więc zaufany wydawca dalej działa, a żaden token, gdziekolwiek zapisany, nie może publikować.
 
-Zaufanego wydawcę konfiguruje się w ustawieniach pakietu na npmjs.com, więc nowa nazwa pakietu kosztuje jeden ręczny krok: właściciel sam publikuje wydanie zastępcze `0.0.0`, z uwierzytelnianiem dwuskładnikowym, a potem dodaje zaufanego wydawcę i ustawienie dostępu. Dlatego w `latest` jest dziś `0.0.0`.
+Zaufanego wydawcę konfiguruje się w ustawieniach pakietu na npmjs.com, więc nowa nazwa pakietu kosztuje jeden ręczny krok: opiekun pakietu sam publikuje wydanie zastępcze `0.0.0`, z uwierzytelnianiem dwuskładnikowym, a potem dodaje zaufanego wydawcę i ustawienie dostępu. Dlatego w `latest` jest dziś `0.0.0`.
 
 Po stronie GitHuba workflow zaczyna się od `permissions: {}`, a każde zadanie prosi o to, czego potrzebuje. Przewodnik Changesets ujmuje to prosto: „upewnij się, że `id-token: write` jest ustawione tylko w zadaniu, które musi publikować”.
 
@@ -226,7 +226,7 @@ npm error code ENEEDAUTH
 npm error need auth This command requires you to be logged in to https://registry.npmjs.org/
 ```
 
-Komunikat każe się zalogować. Prawdziwym powodem była nieudana wymiana tokena OIDC, a npm zapisuje ten powód na poziomie verbose, w logu debugowania na runnerze, który znika razem z zadaniem. Zmieniliśmy zadanie wystawiające tak, żeby przy każdym niepowodzeniu przesyłało `~/.npm/_logs/` jako artefakt, a log z następnego niepowodzenia wskazał przyczynę: npm nie znalazł zaufanego wydawcy, który pasowałby do repozytorium, workflow i środowiska przebiegu. Dokumentacja npm ostrzega właśnie przed tym: „npm nie weryfikuje konfiguracji zaufanego wydawcy, gdy ją zapisujesz” oraz „Wszystkie pola rozróżniają wielkość liter i muszą się dokładnie zgadzać”. Gdy ustawienia na npmjs.com zgodziły się z workflow, ponowne uruchomienie nieudanego zadania wystawiło 0.1.0-beta.0 o 18:24, a właściciel zatwierdził tę wersję cztery minuty później.
+Komunikat każe się zalogować. Prawdziwym powodem była nieudana wymiana tokena OIDC, a npm zapisuje ten powód na poziomie verbose, w logu debugowania na runnerze, który znika razem z zadaniem. Zmieniliśmy zadanie wystawiające tak, żeby przy każdym niepowodzeniu przesyłało `~/.npm/_logs/` jako artefakt, a log z następnego niepowodzenia wskazał przyczynę: npm nie znalazł zaufanego wydawcy, który pasowałby do repozytorium, workflow i środowiska przebiegu. Dokumentacja npm ostrzega właśnie przed tym: „npm nie weryfikuje konfiguracji zaufanego wydawcy, gdy ją zapisujesz” oraz „Wszystkie pola rozróżniają wielkość liter i muszą się dokładnie zgadzać”. Gdy ustawienia na npmjs.com zgodziły się z workflow, ponowne uruchomienie nieudanego zadania wystawiło 0.1.0-beta.0 o 18:24, a tę wersję zatwierdzono cztery minuty później.
 
 Ta lekcja wykracza poza npm. Gdy zawodzi warstwa uwierzytelniania, jej komunikat o błędzie zwykle opisuje ostatni sposób, jaki wypróbowała, a nie krok, który zawiódł pierwszy. Zachowuj log debugowania narzędzia z każdego nieudanego zadania wydania, z krótkim czasem przechowywania, i przeczytaj go, zanim cokolwiek zmienisz.
 
@@ -318,7 +318,7 @@ Nasz pierwszy workflow wydania tworzył tagi Gita i GitHub Releases zaraz po wys
 | 0.1.0-beta.4 | 20 listopada, 09:49                  | 20 listopada, 09:51        | 20 listopada, 10:11 |
 | 0.1.0-beta.5 | 20 listopada, 11:18                  | 20 listopada, 11:45        | 20 listopada, 11:44 |
 
-0.1.0-beta.3 wystawiono 17 listopada i trzy dni później wciąż czekało na zatwierdzenie, gdy powstała i została wystawiona kolejna beta, zawierająca wszystkie jego zmiany i jeszcze jedną. Właściciel zatwierdził 0.1.0-beta.4. 0.1.0-beta.3 nigdy nie trafiło do npm, a `npm view saasyland versions` wymienia 0.1.0-beta.2, a zaraz po nim 0.1.0-beta.4. Repozytorium miało jednak dla niego trzy tagi i trzy GitHub Releases, które opisywały pakiety, których nikt nie mógł zainstalować. Nawet przy czterech wersjach beta, które tą drogą trafiły do npm, Releases pojawiały się pierwsze, od czterech minut do czterech i pół godziny wcześniej. Workflow miał rację we wszystkim poza jedną rzeczą, której nie mógł wiedzieć: czy i kiedy człowiek zatwierdzi wydanie.
+0.1.0-beta.3 wystawiono 17 listopada i trzy dni później wciąż czekało na zatwierdzenie, gdy powstała i została wystawiona kolejna beta, zawierająca wszystkie jego zmiany i jeszcze jedną. Zatwierdzono zamiast tego 0.1.0-beta.4. 0.1.0-beta.3 nigdy nie trafiło do npm, a `npm view saasyland versions` wymienia 0.1.0-beta.2, a zaraz po nim 0.1.0-beta.4. Repozytorium miało jednak dla niego trzy tagi i trzy GitHub Releases, które opisywały pakiety, których nikt nie mógł zainstalować. Nawet przy czterech wersjach beta, które tą drogą trafiły do npm, Releases pojawiały się pierwsze, od czterech minut do czterech i pół godziny wcześniej. Workflow miał rację we wszystkim poza jedną rzeczą, której nie mógł wiedzieć: czy i kiedy człowiek zatwierdzi wydanie.
 
 ### Najpierw zapytaj npm, potem taguj
 
@@ -326,7 +326,7 @@ Przenieśliśmy tagi i Releases do osobnego zadania, które najpierw pyta rejest
 
 Oba sprawdzenia są celowo proste. Wersja liczy się jako udostępniona tylko wtedy, gdy `npm view` wypisze dokładnie tę wersję, więc brakująca wersja, błąd sieci i nieoczekiwana odpowiedź liczą się tak samo jak wersja nieudostępniona i żaden tag nie powstaje. Tag liczy się jako istniejący tylko wtedy, gdy Git znajdzie jego pełną referencję, więc gałąź o tej samej nazwie nie może się pod niego podszyć. Zestaw do wydań na końcu tego wpisu zawiera ogólną wersję tego sprawdzenia dla pojedynczego pakietu.
 
-Zadanie uruchamia się na trzy sposoby: zaraz po wystawieniu, kiedy zwykle zastaje wersję wciąż czekającą na zatwierdzenie; ręcznie, co agent prowadzący robi, gdy tylko właściciel zatwierdzi wydanie; i raz dziennie jako zabezpieczenie awaryjne. Jego przebiegi na jednej gałęzi należą do wspólnej grupy współbieżności i czekają w kolejce, zamiast nakładać się na siebie, więc dwa przebiegi nigdy nie tagują jednocześnie, a zadanie najpierw pobiera wszystkie tagi, więc tworzy tylko to, czego brakuje, i można je uruchamiać dowolną liczbę razy.
+Zadanie uruchamia się na trzy sposoby: zaraz po wystawieniu, kiedy zwykle zastaje wersję wciąż czekającą na zatwierdzenie; ręcznie, co agent prowadzący robi, gdy tylko wydanie zostanie zatwierdzone; i raz dziennie jako zabezpieczenie awaryjne. Jego przebiegi na jednej gałęzi należą do wspólnej grupy współbieżności i czekają w kolejce, zamiast nakładać się na siebie, więc dwa przebiegi nigdy nie tagują jednocześnie, a zadanie najpierw pobiera wszystkie tagi, więc tworzy tylko to, czego brakuje, i można je uruchamiać dowolną liczbę razy.
 
 0.1.0-beta.5 było pierwszym wydaniem, które przez nie przeszło. Zadanie zapisu w przebiegu wydania uruchomiło się o 11:25 UTC i stwierdziło, że npm jeszcze nie udostępnia wersji. npm udostępnił ją o 11:44:37; agent prowadzący uruchomił workflow zapisu wydania o 11:45:27, a trzy Releases pojawiły się o 11:45:51.
 
@@ -371,7 +371,7 @@ Jeśli czeka jakikolwiek changeset, a wszystkie są puste, tryb to `none`, a pla
 
 ### Poprawka i reguły
 
-Kolejny pull request usunął pusty changeset pięć minut później. Następny przebieg wybrał `publish`, wystawił 0.1.0-beta.5 o 11:25, a właściciel zatwierdził je o 11:44. Nasze zasady mówią teraz, że puste changesety należą wyłącznie do `main`, a zmiana wprowadzona bezpośrednio na `beta`, której klienci nie mogą zauważyć, na przykład poprawka listy zmian, nie ma changesetu, a jej nieprzechodząca kontrola changesetów to jedyne dozwolone niepowodzenie.
+Kolejny pull request usunął pusty changeset pięć minut później. Następny przebieg wybrał `publish`, wystawił 0.1.0-beta.5 o 11:25, a zatwierdzono je o 11:44. Nasze zasady mówią teraz, że puste changesety należą wyłącznie do `main`, a zmiana wprowadzona bezpośrednio na `beta`, której klienci nie mogą zauważyć, na przykład poprawka listy zmian, nie ma changesetu, a jej nieprzechodząca kontrola changesetów to jedyne dozwolone niepowodzenie.
 
 Dwie reguły sprawdzą się w każdym zespole:
 
@@ -405,20 +405,20 @@ Nasz workflow wydania działa właśnie tak, więc każdy push do gałęzi wydan
 
 ## Kto trzyma który klucz
 
-Agenci prowadzą wydanie; właściciel trzyma to, czego nie da się cofnąć.
+Agenci prowadzą wydanie; opiekun pakietu trzyma to, czego nie da się cofnąć.
 
-| Czynność                                         | Agenci                                                             | Właściciel                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Changesety i pull request z nową wersją          | Piszą je, przeglądają notatki i scalają, gdy partia jest kompletna | Nic                                                                                   |
-| Workflowy wydań                                  | Piszą zmianę i dowodzą, że działa, na przykład próbnym przebiegiem | Zatwierdza zacytowanym „tak” każdą zmianę w plikach, które decydują, co trafia do npm |
-| Build, testy, pakowanie i wystawienie            | Nic: robi to CI na commicie scalającym                             | Nic                                                                                   |
-| Zatwierdzenie albo odrzucenie wystawionej wersji | Przekazują dokładne identyfikatory wystawień                       | Zatwierdza albo odrzuca z uwierzytelnianiem dwuskładnikowym                           |
-| Tagi i GitHub Releases                           | Uruchamiają workflow zapisu wydania zaraz po zatwierdzeniu         | Nic                                                                                   |
-| Nowa nazwa pakietu                               | Przygotowują ją na `main` i spisują dokładne kroki                 | Publikuje wydanie zastępcze i konfiguruje zaufanego wydawcę                           |
-| Zła wersja                                       | Piszą komunikat o przestarzałej wersji i poprawkę                  | Uruchamia `npm deprecate` z uwierzytelnianiem dwuskładnikowym                         |
-| Informacje o wydaniu i weryfikacja               | Instalują z npm w czystym katalogu, piszą notatki w każdym języku  | Przegląda                                                                             |
+| Czynność                                         | Agenci                                                             | Opiekun pakietu                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Changesety i pull request z nową wersją          | Piszą je, przeglądają notatki i scalają, gdy partia jest kompletna | Nic                                                                               |
+| Workflowy wydań                                  | Piszą zmianę i dowodzą, że działa, na przykład próbnym przebiegiem | Udziela wyraźnej zgody, zanim zmienią się pliki, które decydują, co trafia do npm |
+| Build, testy, pakowanie i wystawienie            | Nic: robi to CI na commicie scalającym                             | Nic                                                                               |
+| Zatwierdzenie albo odrzucenie wystawionej wersji | Przekazują dokładne identyfikatory wystawień                       | Zatwierdza albo odrzuca z uwierzytelnianiem dwuskładnikowym                       |
+| Tagi i GitHub Releases                           | Uruchamiają workflow zapisu wydania zaraz po zatwierdzeniu         | Nic                                                                               |
+| Nowa nazwa pakietu                               | Przygotowują ją na `main` i spisują dokładne kroki                 | Publikuje wydanie zastępcze i konfiguruje zaufanego wydawcę                       |
+| Zła wersja                                       | Piszą komunikat o przestarzałej wersji i poprawkę                  | Uruchamia `npm deprecate` z uwierzytelnianiem dwuskładnikowym                     |
+| Informacje o wydaniu i weryfikacja               | Instalują z npm w czystym katalogu, piszą notatki w każdym języku  | Przegląda                                                                         |
 
-Workflow wydania, konfiguracja Changesets i pola pakietów, które decydują o tym, co trafia do npm, są w repozytorium CLI na liście wymagającej przeglądu przez człowieka, więc każdy pull request, który je zmienia, na przykład ten, który zmienił sposób zapisywania wydań, cytuje pisemną zgodę właściciela. Ten sam plik instrukcji każe agentom nigdy nie publikować i nigdy nie uruchamiać `npm trust`. Żaden agent nie ma też danych uwierzytelniających npm, bo takie nie istnieją: każdy pakiet zabrania publikacji tokenami, a jedyną zautomatyzowaną tożsamością, która może wystawiać wersje, jest sam workflow wydania.
+Workflow wydania, konfiguracja Changesets i pola pakietów, które decydują o tym, co trafia do npm, są w repozytorium CLI na liście wymagającej przeglądu przez człowieka, więc każda ich zmiana, na przykład ta, która zmieniła sposób zapisywania wydań, wymaga wyraźnej zgody opiekuna pakietu, zanim zostanie wprowadzona, a jej pull request opisuje wyłącznie zmianę. Ten sam plik instrukcji każe agentom nigdy nie publikować i nigdy nie uruchamiać `npm trust`. Żaden agent nie ma też danych uwierzytelniających npm, bo takie nie istnieją: każdy pakiet zabrania publikacji tokenami, a jedyną zautomatyzowaną tożsamością, która może wystawiać wersje, jest sam workflow wydania.
 
 Weryfikacja nie kończy się na wydaniu. Testy ścieżek użytkownika w serwisie uruchamiają się według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC: kupują licencję w każdym pakiecie w sandboksie Polara na wdrożeniu podglądowym, a potem prowadzą opublikowane CLI, prosto z npm, przez aktywację, limity urządzeń, dezaktywację i zwrot pieniędzy, który kończy licencję:
 
@@ -432,7 +432,7 @@ To ta sama zasada, od której zaczął się ten wpis. Agenci mogą robić wszyst
 
 Wersja w npm zostaje na zawsze, więc wycofanie oznacza ruch naprzód.
 
-- **Oznacz jako przestarzałą, potem wydaj poprawkę.** `npm deprecate` z komunikatem, który wskazuje poprawkę, na przykład „Psuje init w systemie Windows. Użyj wersji 1.4.1 lub nowszej”, uruchamiane przez właściciela z uwierzytelnianiem dwuskładnikowym. Poprawka przechodzi przez ten sam proces co każde wydanie. Poprawkę bezpieczeństwa albo poprawkę błędu, który powoduje utratę danych, wydaje się od razu, bez czekania na jej partię.
+- **Oznacz jako przestarzałą, potem wydaj poprawkę.** `npm deprecate` z komunikatem, który wskazuje poprawkę, na przykład „Psuje init w systemie Windows. Użyj wersji 1.4.1 lub nowszej”, uruchamiane przez opiekuna pakietu z uwierzytelnianiem dwuskładnikowym. Poprawka przechodzi przez ten sam proces co każde wydanie. Poprawkę bezpieczeństwa albo poprawkę błędu, który powoduje utratę danych, wydaje się od razu, bez czekania na jej partię.
 - **Nigdy nie cofaj publikacji.** Psuje to każdy projekt i skrypt, który przypiął tę wersję, a numeru wersji nie da się już nigdy użyć ponownie.
 - **Odrzuć to, co jest tylko wystawione.** `npm stage reject <stage id>` usuwa wystawioną wersję bez publikacji, również z uwierzytelnianiem dwuskładnikowym.
 - **Pamiętaj o odrzuconej wersji.** Odrzucona wersja wciąż jest wersją w repozytorium i wciąż brakuje jej w npm, więc następny push bez oczekującego changesetu wystawi ją ponownie. Zanim zrobisz cokolwiek innego, scal poprawkę razem z jej changesetem.
@@ -448,7 +448,7 @@ W duchu całej serii: oto miejsca, w których nasz własny proces wydań jest s�
 - **Brak alarmu przy „nie ma nic do zrobienia”.** Przebieg wydania, który uznaje, że nie ma nic do zrobienia, choć w npm brakuje wersji z gałęzi, nie zgłasza żadnego błędu.
 - **Spóźniona siatka bezpieczeństwa.** Przebieg zapisu wydania uruchamiany z harmonogramu startuje wiele godzin po czasie, więc agent prowadzący uruchamia go ręcznie po każdym zatwierdzeniu.
 - **Jedna osoba zatwierdzająca.** 0.1.0-beta.3 czekało na zatwierdzenie trzy dni i zostało zastąpione. Wydanie, które zależy od drugiego składnika jednej osoby, posuwa się w tempie tej osoby.
-- **Brak przebiegu na działającym API przed wydaniem.** [Pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje barierę, której potrzebujemy: uruchamianie w CI opublikowanego CLI na produkcji przed każdym wydaniem. Wymaga to klucza licencyjnego jako sekretu CI, czyli zmiany wymagającej przeglądu przez człowieka, która czeka na właściciela.
+- **Brak przebiegu na działającym API przed wydaniem.** [Pierwszy wpis](/blog/ai-coding-agent-guardrails) opisuje barierę, której potrzebujemy: uruchamianie w CI opublikowanego CLI na produkcji przed każdym wydaniem. Wymaga to klucza licencyjnego jako sekretu CI, czyli zmiany wymagającej przeglądu przez człowieka, która czeka na zgodę opiekuna.
 
 ## Zestaw do wydań, gotowy do skopiowania
 
@@ -562,7 +562,7 @@ export const verifiedContent = (archive: Buffer, answer: BundleAnswer, pinned: s
 }
 ```
 
-**Reguły wydań do Twojego pliku z instrukcjami**, żeby agenci przygotowywali to, co zatwierdzi właściciel:
+**Reguły wydań do Twojego pliku z instrukcjami**, żeby agenci przygotowywali to, co zatwierdzi opiekun pakietu:
 
 ```md
 ## Releases

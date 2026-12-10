@@ -6,7 +6,7 @@ metaDescription: "Rilasciare in sicurezza una CLI a pagamento su npm: staged pub
 excerpt: "Una versione su npm è permanente, e una CLI a pagamento scarica anche ciò che genera e parla con un server delle licenze. Questa guida tratta la pipeline di rilascio che lascia fare agli agenti AI tutto fino al registry, mentre una persona approva l’unico passo che non si può annullare, con gli incidenti che le hanno dato forma."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-05
+updated: 2026-12-10
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Tre file di quadrati attraversano una linea ciano passando dal grigio al bianco, e l’ultimo quadrato di ogni fila è incorniciato in ciano."
 tags:
@@ -101,7 +101,7 @@ Un merge si può annullare con un altro merge. Un rilascio no, per tre motivi.
 
 Gli agenti AI cambiano il punto in cui sta il rischio. Sono veloci e scrupolosi nelle parti reversibili: scrivere changeset, tenere aggiornata una pull request di versione, modificare i workflow, scrivere le note di rilascio in <RepositoryFact name="languages" /> lingue, controllare il registry a cose fatte. Sulla parte irreversibile sono sicuri di sé esattamente quanto su tutto il resto. Il principio di progettazione di questo articolo è quindi semplice: lascia che gli agenti facciano tutto fino al registry, rendi ogni passo precedente sicuro da eseguire due volte, e metti una chiave umana sull’unico passo che non è né reversibile né ripetibile.
 
-Due parole sulla configurazione, così puoi confrontarla con la tua. La CLI di SaaSy Land è composta da tre pacchetti npm, `saasyland`, `create-saasyland` e `@saasyland/stack`, rilasciati da un repository GitHub privato con Changesets 3 e GitHub Actions. Al 25 novembre 2026 le versioni preliminari escono sul tag <RepositoryFact name="cliReleaseChannel" /> di npm, l’ultima è la 0.1.0-beta.5 del 20 novembre (le [note di rilascio](/docs/cli/releases) elencano ogni anteprima uscita da allora), e i clienti eseguono <RepositoryFact name="cliPackageSpec" />; `latest` contiene ancora il segnaposto `0.0.0` che ha riservato i nomi. Gli agenti sono sessioni di Claude Code, un agente principale e gli agenti esecutori a cui scrive i brief, e gestiscono la CLI dall’inizio alla fine. Quando il proprietario gliel’ha affidata, ha chiesto «versionamento, changelog e tutto quanto il più professionale possibile», con rilasci «in lotti che abbiano davvero senso». Approva lui ogni pubblicazione.
+Due parole sulla configurazione, così puoi confrontarla con la tua. La CLI di SaaSy Land è composta da tre pacchetti npm, `saasyland`, `create-saasyland` e `@saasyland/stack`, rilasciati da un repository GitHub privato con Changesets 3 e GitHub Actions. Al 25 novembre 2026 le versioni preliminari escono sul tag <RepositoryFact name="cliReleaseChannel" /> di npm, l’ultima è la 0.1.0-beta.5 del 20 novembre (le [note di rilascio](/docs/cli/releases) elencano ogni anteprima uscita da allora), e i clienti eseguono <RepositoryFact name="cliPackageSpec" />; `latest` contiene ancora il segnaposto `0.0.0` che ha riservato i nomi. Gli agenti sono sessioni di Claude Code, un agente principale e gli agenti esecutori a cui scrive i brief, e gestiscono la CLI dall’inizio alla fine: versionamento, changelog e rilasci, in lotti che abbiano senso ciascuno di per sé. Ogni pubblicazione la approva una persona.
 
 ## La pipeline in sintesi
 
@@ -196,7 +196,7 @@ Il trusted publishing permette alla CI di pubblicare «usando token di breve dur
 - **Il trusted publisher può preparare e nient’altro.** Con la CLI di npm è `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, senza `--allow-publish`. Per un trusted publisher, dice la documentazione di npm, «`npm stage publish` è sempre consentito», mentre la pubblicazione diretta e le modifiche ai dist-tag sono opzioni separate, disattivate finché un maintainer non le attiva.
 - **L’accesso in pubblicazione richiede l’autenticazione a due fattori e non ammette token.** npm precisa che questo «riguarda solo l’autenticazione tradizionale con token», quindi il trusted publisher continua a funzionare mentre nessun token, ovunque sia conservato, può pubblicare.
 
-Un trusted publisher si configura nelle impostazioni di un pacchetto su npmjs.com, quindi un nuovo nome di pacchetto costa un passo manuale: il proprietario pubblica a mano un segnaposto `0.0.0`, con l’autenticazione a due fattori, poi aggiunge il trusted publisher e l’impostazione di accesso. Ecco perché oggi `latest` contiene `0.0.0`.
+Un trusted publisher si configura nelle impostazioni di un pacchetto su npmjs.com, quindi un nuovo nome di pacchetto costa un passo manuale: un maintainer pubblica a mano un segnaposto `0.0.0`, con l’autenticazione a due fattori, poi aggiunge il trusted publisher e l’impostazione di accesso. Ecco perché oggi `latest` contiene `0.0.0`.
 
 Dal lato di GitHub, il workflow parte da `permissions: {}`, e ogni job chiede ciò che gli serve. La guida di Changesets lo dice chiaramente: «assicurati che `id-token: write` sia impostato solo sul job che deve pubblicare».
 
@@ -224,7 +224,7 @@ npm error code ENEEDAUTH
 npm error need auth This command requires you to be logged in to https://registry.npmjs.org/
 ```
 
-Il messaggio ti dice di fare il login. La vera ragione era che lo scambio del token OIDC era fallito, e npm scrive questa ragione a livello verbose, in un log di debug sul runner che viene cancellato insieme al job. Abbiamo fatto caricare al job di preparazione `~/.npm/_logs/` come artefatto ogni volta che fallisce, e il log del fallimento successivo indicava la causa: npm non aveva trovato alcun trusted publisher corrispondente al repository, al workflow e all’ambiente dell’esecuzione. La documentazione di npm avverte proprio di questo: «npm non verifica la configurazione del tuo trusted publisher quando la salvi», e «Tutti i campi distinguono tra maiuscole e minuscole e devono essere esatti». Appena le impostazioni su npmjs.com hanno corrisposto al workflow, una riesecuzione del job fallito ha preparato la 0.1.0-beta.0 alle 18:24, e il proprietario l’ha approvata quattro minuti dopo.
+Il messaggio ti dice di fare il login. La vera ragione era che lo scambio del token OIDC era fallito, e npm scrive questa ragione a livello verbose, in un log di debug sul runner che viene cancellato insieme al job. Abbiamo fatto caricare al job di preparazione `~/.npm/_logs/` come artefatto ogni volta che fallisce, e il log del fallimento successivo indicava la causa: npm non aveva trovato alcun trusted publisher corrispondente al repository, al workflow e all’ambiente dell’esecuzione. La documentazione di npm avverte proprio di questo: «npm non verifica la configurazione del tuo trusted publisher quando la salvi», e «Tutti i campi distinguono tra maiuscole e minuscole e devono essere esatti». Appena le impostazioni su npmjs.com hanno corrisposto al workflow, una riesecuzione del job fallito ha preparato la 0.1.0-beta.0 alle 18:24, ed è stata approvata quattro minuti dopo.
 
 La lezione va oltre npm. Quando un livello di autenticazione fallisce, il suo messaggio di errore di solito descrive l’ultimo ripiego che ha tentato, non il passo che è fallito per primo. Conserva il log di debug dello strumento di ogni job di rilascio fallito, con una retention breve, e leggilo prima di cambiare qualsiasi cosa.
 
@@ -316,7 +316,7 @@ Il nostro primo workflow di rilascio creava i tag Git e le GitHub Release subito
 | 0.1.0-beta.4 | 20 novembre, 09:49                   | 20 novembre, 09:51    | 20 novembre, 10:11 |
 | 0.1.0-beta.5 | 20 novembre, 11:18                   | 20 novembre, 11:45    | 20 novembre, 11:44 |
 
-La 0.1.0-beta.3 è stata preparata il 17 novembre ed era ancora in attesa di approvazione tre giorni dopo, quando la beta successiva, con tutte le sue modifiche e una in più, è stata creata e preparata. Il proprietario ha approvato la 0.1.0-beta.4. La 0.1.0-beta.3 non è mai arrivata su npm, e `npm view saasyland versions` elenca la 0.1.0-beta.2 e poi la 0.1.0-beta.4. Il repository, però, aveva per lei tre tag e tre GitHub Release, che descrivevano pacchetti che nessuno poteva installare. Anche per le quattro beta arrivate su npm in questo modo, le Release sono state create prima, con un anticipo da quattro minuti a quattro ore e mezza. Il workflow aveva ragione su tutto tranne che sull’unica cosa che non poteva sapere: se, e quando, una persona avrebbe approvato.
+La 0.1.0-beta.3 è stata preparata il 17 novembre ed era ancora in attesa di approvazione tre giorni dopo, quando la beta successiva, con tutte le sue modifiche e una in più, è stata creata e preparata. Al suo posto è stata approvata la 0.1.0-beta.4. La 0.1.0-beta.3 non è mai arrivata su npm, e `npm view saasyland versions` elenca la 0.1.0-beta.2 e poi la 0.1.0-beta.4. Il repository, però, aveva per lei tre tag e tre GitHub Release, che descrivevano pacchetti che nessuno poteva installare. Anche per le quattro beta arrivate su npm in questo modo, le Release sono state create prima, con un anticipo da quattro minuti a quattro ore e mezza. Il workflow aveva ragione su tutto tranne che sull’unica cosa che non poteva sapere: se, e quando, una persona avrebbe approvato.
 
 ### Chiedi a npm, poi crea il tag
 
@@ -324,7 +324,7 @@ Abbiamo spostato tag e Release in un job separato che interroga prima il registr
 
 Entrambi i controlli sono volutamente semplici. Una versione conta come servita solo quando `npm view` stampa esattamente quella versione, quindi una versione mancante, un errore di rete e una risposta inattesa contano tutti come non servita, e non viene creato nessun tag. Un tag conta come presente solo quando Git ne risolve il riferimento completo, così un branch con lo stesso nome non può passare per il tag. Il kit di rilascio alla fine di questo articolo contiene una versione generica del controllo per un singolo pacchetto.
 
-Il job viene eseguito in tre modi: subito dopo la preparazione, quando di solito trova la versione ancora in attesa; a mano, cosa che l’agente principale fa appena il proprietario approva; e una volta al giorno come ripiego. Le sue esecuzioni su uno stesso branch condividono un gruppo di concorrenza e si mettono in coda invece di sovrapporsi, quindi due esecuzioni non creano mai tag nello stesso momento, e per prima cosa scarica tutti i tag, quindi crea solo ciò che manca e si può eseguire un numero qualsiasi di volte.
+Il job viene eseguito in tre modi: subito dopo la preparazione, quando di solito trova la versione ancora in attesa; a mano, cosa che l’agente principale fa appena una versione viene approvata; e una volta al giorno come ripiego. Le sue esecuzioni su uno stesso branch condividono un gruppo di concorrenza e si mettono in coda invece di sovrapporsi, quindi due esecuzioni non creano mai tag nello stesso momento, e per prima cosa scarica tutti i tag, quindi crea solo ciò che manca e si può eseguire un numero qualsiasi di volte.
 
 La 0.1.0-beta.5 è stata la prima release a passarci. Il job di registrazione della sua esecuzione di rilascio è partito alle 11:25 UTC e ha trovato la versione non ancora servita. npm l’ha servita alle 11:44:37; l’agente principale ha avviato il workflow di registrazione alle 11:45:27, e le tre Release sono comparse alle 11:45:51.
 
@@ -369,7 +369,7 @@ Se ci sono changeset in sospeso e sono tutti vuoti, la modalità è `none`, e il
 
 ### La correzione e le regole
 
-Una pull request successiva ha rimosso il changeset vuoto cinque minuti dopo. L’esecuzione successiva ha selezionato `publish`, ha preparato la 0.1.0-beta.5 alle 11:25, e il proprietario l’ha approvata alle 11:44. La nostra politica ora dice che i changeset vuoti vanno solo su `main`, e che una modifica fatta direttamente su `beta` che i clienti non possono notare, come una correzione del changelog, non ha changeset, e il controllo dei changeset che fallisce è l’unico fallimento ammesso.
+Una pull request successiva ha rimosso il changeset vuoto cinque minuti dopo. L’esecuzione successiva ha selezionato `publish`, ha preparato la 0.1.0-beta.5 alle 11:25, ed è stata approvata alle 11:44. La nostra politica ora dice che i changeset vuoti vanno solo su `main`, e che una modifica fatta direttamente su `beta` che i clienti non possono notare, come una correzione del changelog, non ha changeset, e il controllo dei changeset che fallisce è l’unico fallimento ammesso.
 
 Due regole valgono per qualsiasi team:
 
@@ -403,20 +403,20 @@ Il nostro workflow di rilascio funziona così, quindi ogni push su un branch di 
 
 ## Chi tiene quale chiave
 
-Gli agenti gestiscono il rilascio; il proprietario tiene ciò che non si può annullare.
+Gli agenti gestiscono il rilascio; un maintainer tiene ciò che non si può annullare.
 
-| Compito                                      | Agenti                                                                       | Proprietario                                                                    |
-| -------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Changeset e pull request di versione         | Li scrivono, revisionano le note e fanno il merge quando il lotto è completo | Niente                                                                          |
-| Workflow di rilascio                         | Scrivono la modifica e la dimostrano, per esempio con un’esecuzione di prova | Approva ogni modifica ai file che decidono cosa arriva su npm, con un sì citato |
-| Build, test, pacchetti e preparazione        | Niente: lo fa la CI sul commit del merge                                     | Niente                                                                          |
-| Approvare o rifiutare una versione preparata | Consegnano gli ID di staging esatti                                          | Approva o rifiuta con l’autenticazione a due fattori                            |
-| Tag e GitHub Release                         | Avviano il workflow di registrazione subito dopo l’approvazione              | Niente                                                                          |
-| Un nuovo nome di pacchetto                   | Lo preparano su `main` e scrivono i passi esatti                             | Pubblica il segnaposto e configura il suo trusted publisher                     |
-| Una versione difettosa                       | Scrivono il messaggio di deprecazione e la correzione                        | Esegue `npm deprecate` con l’autenticazione a due fattori                       |
-| Note di rilascio e verifica                  | Installano da npm in una directory pulita, scrivono le note in ogni lingua   | Revisiona                                                                       |
+| Compito                                      | Agenti                                                                       | Maintainer                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Changeset e pull request di versione         | Li scrivono, revisionano le note e fanno il merge quando il lotto è completo | Niente                                                                              |
+| Workflow di rilascio                         | Scrivono la modifica e la dimostrano, per esempio con un’esecuzione di prova | Dà un via libera esplicito prima che cambino i file che decidono cosa arriva su npm |
+| Build, test, pacchetti e preparazione        | Niente: lo fa la CI sul commit del merge                                     | Niente                                                                              |
+| Approvare o rifiutare una versione preparata | Consegnano gli ID di staging esatti                                          | Approva o rifiuta con l’autenticazione a due fattori                                |
+| Tag e GitHub Release                         | Avviano il workflow di registrazione subito dopo l’approvazione              | Niente                                                                              |
+| Un nuovo nome di pacchetto                   | Lo preparano su `main` e scrivono i passi esatti                             | Pubblica il segnaposto e configura il suo trusted publisher                         |
+| Una versione difettosa                       | Scrivono il messaggio di deprecazione e la correzione                        | Esegue `npm deprecate` con l’autenticazione a due fattori                           |
+| Note di rilascio e verifica                  | Installano da npm in una directory pulita, scrivono le note in ogni lingua   | Revisiona                                                                           |
 
-Il workflow di rilascio, la configurazione di Changesets e i campi dei pacchetti che decidono cosa arriva su npm sono nell’elenco della revisione umana del repository della CLI, quindi ogni pull request che li modifica, come quella che ha cambiato il modo in cui vengono registrati i rilasci, cita il via libera scritto del proprietario. Lo stesso file di istruzioni dice agli agenti di non pubblicare mai e di non eseguire mai `npm trust`. E nessun agente possiede una credenziale npm, perché non ne esiste nessuna: ogni pacchetto vieta la pubblicazione con token, e l’unica identità automatizzata che può preparare è il workflow di rilascio stesso.
+Il workflow di rilascio, la configurazione di Changesets e i campi dei pacchetti che decidono cosa arriva su npm sono nell’elenco della revisione umana del repository della CLI, quindi ogni modifica a questi file, come quella che ha cambiato il modo in cui vengono registrati i rilasci, richiede il via libera esplicito di un maintainer prima di essere fatta, e la sua pull request si limita a descrivere la modifica. Lo stesso file di istruzioni dice agli agenti di non pubblicare mai e di non eseguire mai `npm trust`. E nessun agente possiede una credenziale npm, perché non ne esiste nessuna: ogni pacchetto vieta la pubblicazione con token, e l’unica identità automatizzata che può preparare è il workflow di rilascio stesso.
 
 La verifica non finisce con il rilascio. La suite del percorso cliente del sito gira con la pianificazione <RepositoryFact name="journeySchedule" /> in UTC: acquista ogni pacchetto nella sandbox di Polar sul deploy di preview, poi guida la CLI pubblicata, presa direttamente da npm, attraverso l’attivazione, i limiti di dispositivi, la disattivazione e il rimborso che chiude la licenza:
 
@@ -430,7 +430,7 @@ Il principio è quello da cui è partito questo articolo. Gli agenti possono far
 
 Una versione su npm è permanente, quindi il rollback significa andare avanti.
 
-- **Depreca, poi rilascia una patch.** `npm deprecate` con un messaggio che indica la correzione, per esempio «Rompe init su Windows. Usa la 1.4.1 o successiva.», eseguito dal proprietario con l’autenticazione a due fattori. La correzione passa dalla stessa pipeline di qualsiasi rilascio. Una correzione di sicurezza o per una perdita di dati viene rilasciata subito, senza aspettare il suo lotto.
+- **Depreca, poi rilascia una patch.** `npm deprecate` con un messaggio che indica la correzione, per esempio «Rompe init su Windows. Usa la 1.4.1 o successiva.», eseguito da un maintainer con l’autenticazione a due fattori. La correzione passa dalla stessa pipeline di qualsiasi rilascio. Una correzione di sicurezza o per una perdita di dati viene rilasciata subito, senza aspettare il suo lotto.
 - **Non rimuovere mai una versione.** Rompe ogni progetto e script che l’ha fissata, e il numero di versione non si può più usare.
 - **Rifiuta ciò che è solo preparato.** `npm stage reject <stage id>` rimuove una versione preparata senza pubblicarla, sempre con l’autenticazione a due fattori.
 - **Attenzione alla versione che hai rifiutato.** Una versione rifiutata è ancora la versione nel repository, e manca ancora da npm, quindi il prossimo push senza un changeset in sospeso la prepara di nuovo. Integra la correzione, con il suo changeset, prima di qualsiasi altra cosa.
@@ -446,7 +446,7 @@ Nello spirito del resto della serie, ecco dove il nostro processo di rilascio è
 - **Nessun allarme per «niente da fare».** Un’esecuzione di rilascio che non seleziona alcun lavoro mentre la versione del branch manca da npm non fa fallire niente.
 - **Una rete di sicurezza in ritardo.** L’esecuzione pianificata della registrazione parte ore dopo il suo orario, quindi l’agente principale la avvia a mano dopo ogni approvazione.
 - **Un solo approvatore.** La 0.1.0-beta.3 ha aspettato tre giorni l’approvazione ed è stata superata. Un rilascio che dipende dal secondo fattore di una persona procede al ritmo di quella persona.
-- **Nessuna esecuzione contro l’API live prima di un rilascio.** [Il primo articolo](/blog/ai-coding-agent-guardrails) descrive il guardrail che vogliamo: la CLI pubblicata eseguita contro la produzione nella CI prima di ogni rilascio. Richiede una chiave di licenza come secret della CI, una modifica riservata alla revisione umana che aspetta il proprietario.
+- **Nessuna esecuzione contro l’API live prima di un rilascio.** [Il primo articolo](/blog/ai-coding-agent-guardrails) descrive il guardrail che vogliamo: la CLI pubblicata eseguita contro la produzione nella CI prima di ogni rilascio. Richiede una chiave di licenza come secret della CI, una modifica riservata alla revisione umana che aspetta il via libera di un maintainer.
 
 ## Un kit di rilascio da copiare
 
@@ -560,7 +560,7 @@ export const verifiedContent = (archive: Buffer, answer: BundleAnswer, pinned: s
 }
 ```
 
-**Regole di rilascio per il tuo file di istruzioni**, così gli agenti preparano ciò che il proprietario approverà:
+**Regole di rilascio per il tuo file di istruzioni**, così gli agenti preparano ciò che un maintainer approverà:
 
 ```md
 ## Releases

@@ -6,7 +6,7 @@ metaDescription: "Which files Claude Code, Codex, Copilot and Cursor read, what 
 excerpt: "An instruction file is the one text every agent session reads. This guide starts with which file each coding agent reads, then covers what to put in it and what to move into checks, how to write rules an agent follows, the definition of done, the paths that need a person and how to keep the file short and true, with the history of our own AGENTS.md and a template to copy."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-10
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Five rows of grey squares of different lengths, like the lines of a short file, cross a cyan line into two white squares each; one row is crossed out before the line, and the last white square is framed in cyan."
 tags:
@@ -192,7 +192,7 @@ A rule in an instruction file is read in the middle of a task, next to the code,
 
 ### Worked example: one rule, three versions
 
-The first rule of our file shows how a rule matures. When #122 restored the file on 13 November 2026, the rule was absolute: "No comments anywhere: code, tests, scripts, configuration, CSS." The next day, #133 met the first exception the rule had not foreseen, generated files that a tool writes with its own comments, and the rule gained one sentence: "Only generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt." On 25 November the owner decided that a comment is acceptable when it is really needed and points somewhere else, and #396 changed the rule, the lint rule and the content check in one pull request:
+The first rule of our file shows how a rule matures. When #122 restored the file on 13 November 2026, the rule was absolute: "No comments anywhere: code, tests, scripts, configuration, CSS." The next day, #133 met the first exception the rule had not foreseen, generated files that a tool writes with its own comments, and the rule gained one sentence: "Only generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt." On 25 November the rule was relaxed to allow a comment that is really needed and points somewhere else, and #396 changed the rule, the lint rule and the content check in one pull request:
 
 ```md title="AGENTS.md"
 1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
@@ -243,7 +243,7 @@ Writing the list well takes four practices.
 
 **Put sensitive code where the list already points.** A path list describes where code is, and refactors move code. When #143 to #183 split our permissions, Better Auth plugins and course access into per-feature files under `src/data/`, those files left the protected `src/integrations/better-auth/` folder, and the list had to follow them: #178 added three entries for the moved files, beside one for the CLI licence API, and by 23 November the list had nine. When #376 moved that code back into the protected folders and into `src/modules/lesson/lesson.access.ts`, the list shrank to six. The general rule: when a refactor moves security-relevant code, move it into a path the list already protects, rather than teaching the list a new path.
 
-**Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what the owner had approved. Every brief now pastes the section word for word, with the exact files a task is approved to change, and a summary of a boundary is treated as a different boundary.
+**Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what the go-ahead for that task covered. Every brief now pastes the section word for word, with the exact files a task is approved to change, and a summary of a boundary is treated as a different boundary.
 
 **Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`. It still does not name `vite.config.ts`, where the lint rules and the coverage thresholds live, or `scripts/`, where the content checks live, although [the first post](/blog/ai-coding-agent-guardrails) said they belong on it. That is the gap we close next.
 
@@ -262,7 +262,7 @@ What an agent cannot see is the decision behind the layout. A codebase that is b
 
 ### Worked example: the section that grew sevenfold
 
-Our "Where code goes" section had 115 words when #122 restored the file. On 1 December 2026 it had 860, in the same number of bullets, and 36 of the 48 changes to the file since #122 touched it. Most of that growth came from one design that arrived and left within ten days. From #143 on 14 November, each optional feature, which we called an area, declared its routes, permissions, menu entries and Worker handlers in files of its own, joined by barrel files, and every pull request that added a kind of contribution added a sentence to the section. Then the owner reversed the design: a list lives once, in the file that renders or runs it. On 24 and 25 November, pull requests #371 to #384 deleted `src/areas` and every barrel, and rewrote the section again.
+Our "Where code goes" section had 115 words when #122 restored the file. On 1 December 2026 it had 860, in the same number of bullets, and 36 of the 48 changes to the file since #122 touched it. Most of that growth came from one design that arrived and left within ten days. From #143 on 14 November, each optional feature, which we called an area, declared its routes, permissions, menu entries and Worker handlers in files of its own, joined by barrel files, and every pull request that added a kind of contribution added a sentence to the section. Then the design was reversed: a list lives once, in the file that renders or runs it. On 24 and 25 November, pull requests #371 to #384 deleted `src/areas` and every barrel, and rewrote the section again.
 
 Two things went right, and they are the lessons. The section changed in the same pull request as the code every time, so it never described a layout that did not exist. And the rules that mattered became tests, so the sentences that describe them now end by naming the test:
 
@@ -341,9 +341,9 @@ The history of an instruction file is the best record of what agents get wrong i
 | 20 November    | #253 adds the flow inventory; #256 adds linear history                                                                           | Untested user flows; docs that told agents to merge `main` into their branches   |
 | 21 November    | #269 adds the port range; #277 rewrites the definition of done                                                                   | Parallel test runs collided; the merge queue replaced local full runs            |
 | 22 November    | #316 adds the skills check to rule 12                                                                                            | The agent skills documented package versions that had moved                      |
-| 24–25 November | #371 to #384 delete `src/areas`, and the file says so                                                                            | The owner reversed the plug-in design                                            |
-| 25 November    | #396 allows a one-line link comment                                                                                              | The owner relaxed the comment ban for comments that point somewhere              |
-| 26 November    | #422 adds the German style guide and glossary next to the Polish ones                                                            | The owner rejected word-for-word translations                                    |
+| 24–25 November | #371 to #384 delete `src/areas`, and the file says so                                                                            | The plug-in design was reversed                                                  |
+| 25 November    | #396 allows a one-line link comment                                                                                              | The comment ban was relaxed for comments that point somewhere                    |
+| 26 November    | #422 adds the German style guide and glossary next to the Polish ones                                                            | Translations had to stop following the English word for word                     |
 
 Four lessons come out of the table, and none of them is specific to our stack.
 
@@ -407,7 +407,7 @@ Run a single test file while you work, the whole suite before you push. Never ru
 
 ## Human review required
 
-Do not change these without a maintainer's written yes that names the paths:
+Do not change these without a maintainer's explicit go-ahead that names the paths:
 
 - `prisma/migrations/`: applied to production and irreversible.
 - `src/server/billing/` and `src/app/api/webhooks/`: money; a handler must stay idempotent.

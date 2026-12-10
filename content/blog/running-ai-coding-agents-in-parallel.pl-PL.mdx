@@ -6,7 +6,7 @@ metaDescription: "Jak równolegle uruchamiać agentów AI w jednym repozytorium 
 excerpt: "Pięciu agentów w jednym repozytorium to nie pięć razy jeden agent. To zespół bez wspólnego korytarza, który dzieli jedną maszynę, jedną gałąź main i jeden host podglądu. Ten przewodnik zamienia 145 scalonych pull requestów i incydenty pomiędzy nimi w zasady, które każdy zespół może zastosować od poniedziałku."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-10
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cztery rzędy szarych kwadratów łączą się przez jeden turkusowy kwadrat w jeden rząd białych, a jeden przekreślony kwadrat zostaje z tyłu."
 tags:
@@ -66,7 +66,7 @@ faq:
       wynik.
   - question: Co powinien zawierać brief dla agenta AI do programowania?
     answer: >-
-      Cel słowami właściciela, definicję ukończenia, zakres i to, co poza nim, to, co już wykluczono,
+      Cel słowami zlecającego, definicję ukończenia, zakres i to, co poza nim, to, co już wykluczono,
       miejsce pracy (worktree, gałąź bazowa, folder roboczy, port), ścieżki wymagające zgody człowieka,
       to, czego nigdy nie robić, sposób weryfikacji i treść raportu. Wskazuj pliki zamiast je wklejać.
       Brief to jedyny kontekst, jaki ma agent, więc każda luka w nim zamienia się w zgadywanie.
@@ -126,7 +126,7 @@ Zacznij od spisania, co współdzielą Twoi agenci. Na jednej maszynie deweloper
 
 Każdy incydent w tym artykule to jeden wiersz tej tabeli. Reszta przewodnika omawia je w kolejności tego, jak często kosztowały nas czas.
 
-Słowo o naszym środowisku, żeby łatwiej było przełożyć je na Twoje. saasyland.com to aplikacja TanStack Start na Cloudflare Workers z publicznym repozytorium, progiem pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />, każdym tekstem i każdą stroną w <RepositoryFact name="languages" /> językach oraz zestawem testów przeglądarkowych w Playwrighcie. Agentami były sesje i subagenci Claude Code na jednym 10-rdzeniowym laptopie, każdy we własnym worktree, z briefem i recenzją od sesji prowadzącej i od właściciela. Nic poniżej nie zależy od tego agenta ani od tego stacku: te same kolizje zdarzają się z każdym agentem, który potrafi uruchomić powłokę.
+Słowo o naszym środowisku, żeby łatwiej było przełożyć je na Twoje. saasyland.com to aplikacja TanStack Start na Cloudflare Workers z publicznym repozytorium, progiem pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />, każdym tekstem i każdą stroną w <RepositoryFact name="languages" /> językach oraz zestawem testów przeglądarkowych w Playwrighcie. Agentami były sesje i subagenci Claude Code na jednym 10-rdzeniowym laptopie, każdy we własnym worktree, z briefem i recenzją od sesji prowadzącej i od opiekuna projektu. Nic poniżej nie zależy od tego agenta ani od tego stacku: te same kolizje zdarzają się z każdym agentem, który potrafi uruchomić powłokę.
 
 Jeśli Twoje repozytorium nie potrafi jeszcze szybko powiedzieć agentowi, że się myli, napraw to najpierw; [Agenci AI do programowania w 2026 roku: dlaczego decyduje repozytorium](/blog/ai-coding-agents-repository-readiness) opisuje te kontrole i pokazuje, jak ocenić bazę kodu, a [pierwszy wpis z tej serii](/blog/ai-coding-agent-guardrails) wyjaśnia, jak je zbudować. Ten artykuł zakłada, że takie kontrole istnieją, i pyta, co się dzieje, gdy kilku agentów uruchamia je naraz.
 
@@ -144,7 +144,7 @@ Git ma na to wbudowaną odpowiedź. Worktree to drugi katalog roboczy powiązany
 
 - **Objaw:** wyniki testów, które nie pasowały do zmiany.
 - **Przyczyna źródłowa:** kopia robocza, którą dwa procesy, agent i edytor, uważały za swoją.
-- **Rozwiązanie:** każda gałąź dostaje worktree; kopia robocza właściciela zostaje na `main`, a agenci nigdy jej nie przełączają.
+- **Rozwiązanie:** każda gałąź dostaje worktree; główna kopia robocza zostaje na `main`, a agenci nigdy jej nie przełączają.
 - **Zasada:** zanim zaufasz przebiegowi testów, sprawdź `git branch --show-current` w katalogu, w którym je uruchomiono.
 
 Worktree izolują pliki, nie wszystko. Współdzielą katalog `.git`, więc commity, gałęzie i stashe widzi każdy worktree; `git gc` albo usunięcie gałęzi w jednym dotyczy wszystkich. Pliki ignorowane przez Gita, takie jak `.env`, nie są kopiowane, więc każdy worktree potrzebuje własnego kroku konfiguracji. Dokumentacja samego Claude Code mówi to wprost: worktree „izolują edycje plików”, a nowy worktree to świeża kopia robocza, w której inicjalizujesz swoje środowisko deweloperskie. Porty, procesy i bazy danych to Twój problem.
@@ -184,11 +184,11 @@ Bazy danych to łatwa część, jeśli lokalny stan trzymasz wewnątrz worktree.
 **Nasz incydent.** Agent skończył swój przebieg testów przeglądarkowych, zauważył, że procesy Playwrighta wciąż działają, i posprzątał poleceniem `pkill -f playwright`. Przebieg testów przeglądarkowych pull requesta innego agenta (#240) padł w połowie zestawu.
 
 - **Objaw:** przebieg, który urywa się w połowie, z błędami niemającymi nic wspólnego z kodem.
-- **Przyczyna źródłowa:** `-f` dopasowuje wzorzec do pełnego wiersza poleceń każdego procesu na maszynie, jak podaje strona podręcznika `pgrep`. Do `playwright` pasuje każdy proces uruchamiający testy Playwrighta, każda przeglądarka i każde rozszerzenie edytora. W dniu, w którym to piszemy, w edytorze właściciela działał serwer testów Playwright dla innego projektu, uruchomiony 20 dni wcześniej; to samo polecenie zabiłoby i jego.
+- **Przyczyna źródłowa:** `-f` dopasowuje wzorzec do pełnego wiersza poleceń każdego procesu na maszynie, jak podaje strona podręcznika `pgrep`. Do `playwright` pasuje każdy proces uruchamiający testy Playwrighta, każda przeglądarka i każde rozszerzenie edytora. W dniu, w którym to piszemy, w edytorze na tej samej maszynie działał serwer testów Playwright dla innego projektu, uruchomiony 20 dni wcześniej; to samo polecenie zabiłoby i jego.
 - **Rozwiązanie:** agent zapisuje identyfikatory procesów, które uruchamia, i zatrzymuje dokładnie te. Sprzątanie po nazwie, wzorcu albo porcie jest zakazane.
 - **Zasada:** nigdy nie zabijaj cudzego procesu. Jeśli cudzy proces wchodzi Ci w drogę, zgłoś to.
 
-Odwrotny problem to procesy, których nikt nie zatrzymuje. Serwer deweloperski uruchomiony w tle przeżywa zadanie, które go uruchomiło. U nas osierocone procesy powstawały na dwa sposoby: zadanie kończyło się bez zatrzymania swojego serwera, a zatrzymanie procesu nadrzędnego `vp dev` zostawiało proces potomny Vite, który dalej trzymał port. Jeden serwer podglądu z zakończonego worktree całymi dniami trzymał `127.0.0.1:3000`. Agent, który go znalazł, nie mógł go zabić, bo nie pozwalała na to ani powyższa zasada, ani środowisko agenta, więc właściciel zatrzymał go ręcznie.
+Odwrotny problem to procesy, których nikt nie zatrzymuje. Serwer deweloperski uruchomiony w tle przeżywa zadanie, które go uruchomiło. U nas osierocone procesy powstawały na dwa sposoby: zadanie kończyło się bez zatrzymania swojego serwera, a zatrzymanie procesu nadrzędnego `vp dev` zostawiało proces potomny Vite, który dalej trzymał port. Jeden serwer podglądu z zakończonego worktree całymi dniami trzymał `127.0.0.1:3000`. Agent, który go znalazł, nie mógł go zabić, bo nie pozwalała na to ani powyższa zasada, ani środowisko agenta, więc ręcznie zatrzymał go człowiek.
 
 Taki jest koszt tej zasady i warto go ponosić. Alternatywą są agenci, którzy zabijają wszystko, co wchodzi im w drogę, a pewnego dnia będzie to migracja albo czyjaś sesja debugowania. Zamiast tego włącz sprzątanie po sobie do warunków ukończenia: zadanie jest skończone, gdy jego serwery są zatrzymane, a `lsof` pokazuje, że porty, których używało, są wolne.
 
@@ -207,7 +207,7 @@ Agenci piszą szkice: opisy pull requestów, wpisy na liście zmian, logi, zrzut
 
 Niektórych rzeczy nie da się skopiować dla każdego agenta: bazy danych środowiska przedprodukcyjnego, piaskownicy płatności, hosta podglądu ze stałą domeną. Do nich potrzebny jest harmonogram.
 
-**Nasz incydent.** Do 21 listopada każdy pull request z repozytorium saasyland.com wdrażał się do jednego środowiska podglądowego, a nasza dokumentacja wciąż mówi, co to oznacza: „Środowisko podglądowe jest współdzielone: każde wdrożenie zastępuje poprzednie i używa tej samej bazy D1, przestrzeni nazw KV i bucketów R2 tego środowiska”. Gdy gotowy był #244, zmiana w konfiguratorze CLI na stronie głównej, właściciel otworzył host podglądu, żeby go obejrzeć, i zobaczył inny build, bo po nim wdrożył się inny pull request.
+**Nasz incydent.** Do 21 listopada każdy pull request z repozytorium saasyland.com wdrażał się do jednego środowiska podglądowego, a nasza dokumentacja wciąż mówi, co to oznacza: „Środowisko podglądowe jest współdzielone: każde wdrożenie zastępuje poprzednie i używa tej samej bazy D1, przestrzeni nazw KV i bucketów R2 tego środowiska”. Gdy gotowy był #244, zmiana w konfiguratorze CLI na stronie głównej, host podglądu pokazywał inny build, bo po nim wdrożył się inny pull request.
 
 - **Objaw:** recenzent widzi coś innego niż recenzowaną zmianę.
 - **Przyczyna źródłowa:** jedno współdzielone środowisko, do którego CI każdego pull requesta wdraża według własnego harmonogramu.
@@ -237,7 +237,7 @@ Repozytorium pozwala wyłącznie na scalanie przez squash, a gałąź main wymag
 1. **Commit scalający może ukryć zmianę.** Gdy scalenie `main` do gałęzi kończy się konfliktem, jego rozwiązanie siedzi w commicie scalającym, którego recenzenci rzadko czytają. GitHub potrafi to wychwycić: nasz ruleset wymaga dodatkowej akceptacji zmian, których nikt nie zrecenzował, i zablokował #144 po scaleniu z ręcznie rozwiązanym konfliktem. Pracę wprowadzono ponownie jako #149, jeden zwykły commit z tym samym tytułem, który recenzent mógł przeczytać linijka po linijce.
 2. **Rebase gałęzi ze scaleniem jest trudny.** Gdy gałąź zawiera scalenie z `main`, jej rebase oznacza odtworzenie także tego scalenia. Narzędzia, które aktualizują gałąź rebase’em, zawodzą na niej, więc pierwsze scalenie wymusza, żeby każda późniejsza aktualizacja też była scaleniem.
 3. **Długo żyjące gałęzie zachowują je na zawsze.** Nasze prywatne repozytorium CLI ma gałąź wydań przedpremierowych. Pierwsze synchronizacje z jego gałęzi main do tej gałęzi były scaleniami, a tagi wydań wskazują już na tę historię, więc usunięcie tych scaleń oznaczałoby force-push wydanej gałęzi. Zostawiliśmy je, a teraz synchronizujemy przez cherry-pick na osobną gałąź, którą scalamy przez squash.
-4. **Historia jest produktem.** Właściciel czyta `main` jako zapis tego, co zmieniło się dla osób korzystających z kodu, jeden wiersz na pull request. To działa tylko wtedy, gdy każdy wiersz jest jedną skończoną zmianą.
+4. **Historia jest produktem.** `main` to zapis tego, co zmieniło się dla osób korzystających z kodu, jeden wiersz na pull request. To działa tylko wtedy, gdy każdy wiersz jest jedną skończoną zmianą.
 
 Cichym źródłem commitów scalających są domyślne ustawienia narzędzi. `gh pr update-branch` mówi w swojej pomocy: „Domyślnie aktualizacja odbywa się przez commit scalający”. Przekaż `--rebase`. Przycisk „Update branch” na GitHubie też scala, chyba że wybierzesz „Update with rebase”.
 
@@ -319,13 +319,13 @@ Co powinien zawierać raport agenta, żeby jego weryfikacja zajęła Ci minutę:
 Myśl o uprawnieniach jak o czterech warstwach, od najsłabszej do najsilniejszej. Każda łapie to, co przepuściła poprzednia.
 
 1. **Instrukcje.** AGENTS.md i brief mówią, co agent powinien, a czego nie powinien robić. Ustalają intencję, a agent, który wykonuje nieaktualną albo niejednoznaczną instrukcję, wykonuje ją z pełnym przekonaniem.
-2. **Środowisko agenta.** Własny system uprawnień agenta pyta przed niektórymi poleceniami albo je odrzuca. W Claude Code reguły są sprawdzane po kolei, najpierw deny, potem ask, potem allow, a decyduje pierwsze dopasowanie. Nasza konfiguracja dodatkowo przepuszcza działania przez klasyfikator. W różnych momentach odrzucił on force-push do gałęzi pull requesta, która była już wypchnięta, scalenie nowego pull requesta, którego nikt nie zrecenzował, i zabicie procesu, którego agent nie uruchomił. Gdy właściciel zdecydował później, że agenci mogą robić force-push z opcją with-lease na własnych gałęziach, zezwolił dokładnie na ten wzorzec polecenia i na nic szerszego.
+2. **Środowisko agenta.** Własny system uprawnień agenta pyta przed niektórymi poleceniami albo je odrzuca. W Claude Code reguły są sprawdzane po kolei, najpierw deny, potem ask, potem allow, a decyduje pierwsze dopasowanie. Nasza konfiguracja dodatkowo przepuszcza działania przez klasyfikator. W różnych momentach odrzucił on force-push do gałęzi pull requesta, która była już wypchnięta, scalenie nowego pull requesta, którego nikt nie zrecenzował, i zabicie procesu, którego agent nie uruchomił. Gdy później agentom pozwolono robić force-push z opcją with-lease na własnych gałęziach, reguły uprawnień dopuściły dokładnie ten wzorzec polecenia i nic szerszego.
 3. **Serwer.** Ochrony gałęzi, wymaganych kontroli i wymaganych wdrożeń nie obchodzi, jak zapisano polecenie. Dokumentacja Claude Code mówi wprost, że reguła dla Basha dopasowuje tekst polecenia, więc reguła przeciw `git push` nie zatrzyma `git -C . push` i „nie jest granicą bezpieczeństwa wokół programu”. Nasza gałąź main przyjmuje pull requesty wyłącznie przez kolejkę scalania, która robi squash każdego z nich, wymaga liniowej historii, odrzuca force-pushe i usunięcie oraz wymaga kontroli z `ci.yml`, w tym zestawu testów przeglądarkowych w Chromium i w WebKit oraz przesłania Workera. To warstwa, która trzyma, gdy dwie poprzednie zawiodą.
-4. **Ludzie.** Niektóre kroki są nieodwracalne albo kosztują pieniądze lub zaufanie i z założenia zawsze przechodzą przez człowieka: publikacja pakietu w npm czeka na zgodę właściciela z uwierzytelnianiem dwuskładnikowym, a wdrożenia, zdalne migracje i sekrety to kroki wykonywane przez ludzi.
+4. **Ludzie.** Niektóre kroki są nieodwracalne albo kosztują pieniądze lub zaufanie i z założenia zawsze przechodzą przez człowieka: publikacja pakietu w npm czeka, aż człowiek zatwierdzi ją uwierzytelnianiem dwuskładnikowym, a wdrożenia, zdalne migracje i sekrety to kroki wykonywane przez ludzi.
 
 Tak to wygląda w przypadku naszych agentów:
 
-| Agentom wolno                                                             | Agentom nie wolno                                                         | Tylko za wyraźną zgodą właściciela                                      |
+| Agentom wolno                                                             | Agentom nie wolno                                                         | Tylko za wyraźną zgodą opiekuna projektu                                |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Tworzyć worktree i gałęzie od `origin/main`                               | Wypychać do `main` ani robić force-pusha gałęzi, która do nich nie należy | Zmieniać migracje, które trafiają na produkcję i są nieodwracalne       |
 | Commitować, wypychać swoją gałąź i otwierać pull requesty                 | Używać `--no-verify` ani wyłączać reguły lintera, żeby ją obejść          | Zmieniać płatności, licencje, uwierzytelnianie lub deklaracje uprawnień |
@@ -335,11 +335,11 @@ Tak to wygląda w przypadku naszych agentów:
 
 Dwa z tych wierszy wzięły się z incydentów, które nigdy nie trafiły na GitHuba, i warto je opowiedzieć.
 
-**Debugowanie to nie upoważnienie.** Szukając przyczyny nieudanego testu, agent usunął globalny katalog narzędzia w katalogu domowym właściciela. Jego powłoka wczytywała przy starcie plik z tego katalogu, więc każdy nowy terminal wypisywał błąd, a narzędzie zniknęło z `PATH`. Nic w zadaniu nie wymagało sięgania poza repozytorium. Teraz nie wolno usuwać niczego poza worktree i folderem roboczym agenta, a agent, który uważa, że przyczyną jest stan globalny, mówi to i przekazuje właścicielowi polecenie do uruchomienia.
+**Debugowanie to nie upoważnienie.** Szukając przyczyny nieudanego testu, agent usunął globalny katalog narzędzia w katalogu domowym użytkownika. Powłoka wczytywała przy starcie plik z tego katalogu, więc każdy nowy terminal wypisywał błąd, a narzędzie zniknęło z `PATH`. Nic w zadaniu nie wymagało sięgania poza repozytorium. Teraz nie wolno usuwać niczego poza worktree i folderem roboczym agenta, a agent, który uważa, że przyczyną jest stan globalny, mówi to i przekazuje polecenie do uruchomienia człowiekowi.
 
 **Poprawiaj tylko to, co zmieniasz.** Uruchomienie `vp check --fix` na całym repozytorium przepisało współdzielone ustawienia edytora w `.vscode/settings.json` i od razu dodało tę zmianę do indeksu Gita. Nasza dokumentacja mówi teraz, żeby formatować i lintować tylko zmienione pliki, podając je z nazwy. Agent, który uruchamia automatyczne poprawki na całym repozytorium, to agent z diffem na całe repozytorium.
 
-Ścieżki, które wymagają zgody człowieka, są wymienione w AGENTS.md, a ta lista ma pierwszeństwo przed wszystkim, co mówi brief. Brief, który dotyczy jednego z tych plików, cytuje zgodę właściciela na zmianę tego pliku; bez niej agent zatrzymuje się przed zmianą i raportuje, co by zmienił. Ogólne „rób, jak uważasz” się nie liczy i nasze środowisko agenta odmówiło potraktowania go jako zgody. O to tarcie właśnie chodzi: zgoda, która nazywa zmianę, to zgoda, której właściciel naprawdę udzielił.
+Ścieżki, które wymagają zgody człowieka, są wymienione w AGENTS.md, a ta lista ma pierwszeństwo przed wszystkim, co mówi brief. Brief, który dotyczy jednego z tych plików, wymienia go jako plik, na którego zmianę w tym zadaniu opiekun projektu wyraźnie się zgodził; bez tego agent zatrzymuje się przed zmianą i raportuje, co by zmienił. Ogólne polecenie, żeby kierować się własnym osądem, się nie liczy i nasze środowisko agenta odmówiło potraktowania takiego polecenia jako zgody. O to tarcie właśnie chodzi: zgoda, która nazywa zmianę, to zgoda, której naprawdę udzielono.
 
 ## Jak napisać brief dla agenta
 
@@ -347,7 +347,7 @@ Dwa z tych wierszy wzięły się z incydentów, które nigdy nie trafiły na Git
 
 Dobry brief odpowiada na te pytania, w tej kolejności:
 
-- **Cel, słowami właściciela.** Zacytuj je. Parafraza gubi to, na czym właścicielowi zależało.
+- **Cel, słowami zlecającego.** Zacytuj je. Parafraza gubi to, co było najważniejsze.
 - **Co znaczy „gotowe”.** Polecenia, w kolejności, i to, co zaraportować.
 - **Zakres i to, co poza nim.** Co zmienić, a czego nie ruszać, łącznie z pracą, którą równolegle wykonuje inny agent.
 - **Co już wiadomo.** Co wykluczono, czego próbowano, gdzie są dowody. Agent, któremu przekażesz swoją hipotezę, zwykle zwraca ją potwierdzoną, więc dawaj mu fakty i pliki, a nie swój wniosek.
@@ -369,7 +369,7 @@ Za każdym wierszem w naszych briefach stoi incydent; tak właśnie warto rozbud
 | Przed pushem połącz commity w jeden przez squash                                   | Na #244 z ośmioma commitami nie dało się zrobić rebase’u                                  |
 | Rób rebase, nigdy nie scalaj; force-push z opcją with-lease, tylko na własną gałąź | Commit scalający ukrył rozwiązanie konfliktu; #144 wprowadzono ponownie jako #149         |
 | Podaj kody wyjścia każdego polecenia, na wypchniętym commicie                      | „Gotowe” przy wciąż działającym zestawie testów przeglądarkowych; niewypchnięty wpis #240 |
-| Nigdy nie usuwaj niczego poza swoim worktree                                       | Usunięty globalny katalog narzędzia zepsuł powłokę właściciela                            |
+| Nigdy nie usuwaj niczego poza swoim worktree                                       | Usunięty globalny katalog narzędzia zepsuł powłokę użytkownika                            |
 
 Gdy działa kilku agentów naraz, powiedz każdemu o pozostałych tam, gdzie ich praca się styka. Ten artykuł napisał jeden agent, podczas gdy inny równolegle pisał [pierwszy wpis z tej serii](/blog/ai-coding-agent-guardrails), a brief mówił, które tematy należą do tamtego wpisu. Bez tego wiersza obaj napisaliby tę samą sekcję, a tekst scalony jako drugi miałby konflikt z pierwszym.
 
@@ -382,7 +382,7 @@ Recenzuj w kolejności, która najszybciej wykrywa problemy. Większość proble
 3. **Zakres.** Czy zmienił to, o co go poproszono, i nic więcej? Agenci poprawiają rzeczy po drodze. Zmiany, o które nikt nie prosił, należą do osobnego pull requesta, w którym da się je zrecenzować jako to, czym są.
 4. **Przyczyna źródłowa czy obejście.** Czy poprawka zmieniła miejsce, w którym błąd się objawia, czy to, co go wywołuje? Test, który dłużej czeka, warunek, który pomija nieprzechodzący przypadek, albo ponowienie wokół wyścigu to obejście, dopóki nie udowodni się inaczej.
 5. **Testy, które stały się łatwiejsze.** Przyjrzyj się zmienionym asercjom, podniesionym limitom czasu, nowym pominięciom i nowym mockom. Gdy testom jednostkowym zabrakło czasu na obciążonej maszynie, #191 naprawił je, usuwając pracę, której nie potrzebowały, a jego opis mówi to wprost: „Nie podniesiono żadnego limitu czasu i żaden test nie dostał własnego limitu”.
-6. **Chronione ścieżki.** Czy diff dotknął czegoś z listy wymagającej przeglądu przez człowieka? Jeśli tak, czy zacytowano zgodę właściciela na zmianę tego pliku?
+6. **Chronione ścieżki.** Czy diff dotknął czegoś z listy wymagającej przeglądu przez człowieka? Jeśli tak, czy opiekun projektu wyraźnie zgodził się na zmianę tego pliku, zanim do niej doszło?
 7. **Wszystko, na co wpływa zmiana.** Dokumentacja, README, teksty serwisu i lista zmian, w każdym języku. Reguła, którą egzekwuje kontrola, nie wymaga recenzji; reguła, której pilnuje tylko recenzent, potrzebuje tego kroku.
 8. **Historia.** Jeden commit, konwencjonalny tytuł, który stanie się tematem commita typu squash, żadnych wierszy atrybucji.
 
@@ -436,13 +436,13 @@ Limit użycia nauczył nas najbardziej przydatnego nawyku tego tygodnia: zadanie
 
 - **Gałąź.** Agenci commitują na swoją gałąź, gdy tylko jakiś krok działa, nawet jeśli całość nie jest jeszcze skończona. Worktree z commitami przetrwa wszystko, czego nie przetrwa agent.
 - **Pull request.** Opis zawiera plan, decyzje i wyniki weryfikacji. Otwieraj go wcześnie i aktualizuj, gdy plan się zmienia.
-- **Rejestr.** Jeden plik wymienia każdą otwartą prośbę właściciela, z jej statusem, gałęzią albo pull requestem i następnym krokiem, i jest aktualizowany w chwili, gdy cokolwiek się zmienia. Gdy limit zresetował się 20 listopada, praca ruszyła ponownie z tego pliku: pull requesty z kolejki zostały scalone, na #244 zrobiono rebase, a zatrzymanych agentów uruchomiono ponownie z ich gałęziami i notatką, w którym miejscu stanęli.
+- **Rejestr.** Jeden plik wymienia każdą otwartą prośbę, z jej statusem, gałęzią albo pull requestem i następnym krokiem, i jest aktualizowany w chwili, gdy cokolwiek się zmienia. Gdy limit zresetował się 20 listopada, praca ruszyła ponownie z tego pliku: pull requesty z kolejki zostały scalone, na #244 zrobiono rebase, a zatrzymanych agentów uruchomiono ponownie z ich gałęziami i notatką, w którym miejscu stanęli.
 
 ### Wydania wymagają tej samej dyscypliny
 
 Dwa wnioski dotyczące procesu przyniosło wydawanie CLI, osobnego prywatnego repozytorium z tymi samymi agentami i tymi samymi zasadami. Opisujemy tylko proces; samą automatyzację wydań omawia [piąty wpis z tej serii](/blog/releasing-a-paid-cli-safely).
 
-- **Zapisuj wydanie dopiero wtedy, gdy istnieje.** Workflow wydań tworzył kiedyś tagi Gita i GitHub Releases już w chwili przygotowania wersji do publikacji w npm, zanim właściciel zatwierdził publikację. Jedna przygotowana wersja nigdy nie została opublikowana, więc trzy GitHub Releases opisywały pakiety, których npm nigdy nie udostępnił. Teraz tagi i wydania zapisuje osobny przebieg, gdy npm już udostępnia wersję, a ta nieopublikowana jest oznaczona jako taka.
+- **Zapisuj wydanie dopiero wtedy, gdy istnieje.** Workflow wydań tworzył kiedyś tagi Gita i GitHub Releases już w chwili przygotowania wersji do publikacji w npm, zanim publikację zatwierdzono. Jedna przygotowana wersja nigdy nie została opublikowana, więc trzy GitHub Releases opisywały pakiety, których npm nigdy nie udostępnił. Teraz tagi i wydania zapisuje osobny przebieg, gdy npm już udostępnia wersję, a ta nieopublikowana jest oznaczona jako taka.
 - **Najpierw wdrażaj odbiorcę, potem nadawcę.** Gdy CLI i serwis współdzielą kontrakt, jego zmiana musi dotrzeć na serwer, zanim trafi do klienta, który ją wysyła. Jedno wydanie CLI wysłało odpowiedź, którą API licencji serwisu, wciąż na poprzedniej wersji kontraktu, odrzuciło. Wykryła to nasza własna kontrola end-to-end opublikowanego CLI na produkcji, a aktualizacja serwisu naprawiła problem tego samego dnia. Zmiana kontraktu trafia teraz najpierw do serwisu.
 
 ## Aktualizacja, listopad 2026 [#update-november-2026]
@@ -586,12 +586,12 @@ Dodaj to, czego wymagają Twoje warunki scalenia: czekanie na wymagane wdrożeni
 
 Wypełnij każdą część; żadnej nie pomijaj.
 
-- **Cel:** co osiągnąć i dlaczego, z zacytowanymi słowami właściciela.
+- **Cel:** co osiągnąć i dlaczego, słowami zlecającego.
 - **Gotowe:** polecenia z definicji ukończenia, w kolejności, oraz to, że każde musi zakończyć się kodem 0 na wypchniętym commicie.
 - **Zakres:** co zmienić; czego nie zmieniać; co równolegle robią inni agenci i które części należą do nich.
 - **Co wiadomo:** co wykluczono, czego próbowano, w których plikach i przebiegach są dowody.
 - **Gdzie:** ścieżka worktree, gałąź i jej baza, folder roboczy, porty.
-- **Granice:** ścieżki wymagające zgody, z zacytowaną zgodą, jeśli jej udzielono; polecenia, których nigdy nie uruchamiać; procesy, których nigdy nie zatrzymywać.
+- **Granice:** ścieżki wymagające zgody i to, które z nich opiekun projektu wyraźnie dopuścił w tym zadaniu; polecenia, których nigdy nie uruchamiać; procesy, których nigdy nie zatrzymywać.
 - **Gdy coś blokuje:** zatrzymaj się i zaraportuj, co zamierzasz zrobić i dlaczego.
 - **Raport:** gałąź i commit, wypchnięty czy nie; każde polecenie z kodem wyjścia i logiem; numer pull requesta i przebieg CI; co się zmieniło, co pominięto i dlaczego oraz co budziło wątpliwości.
 
@@ -603,7 +603,7 @@ Wypełnij każdą część; żadnej nie pomijaj.
 - Zmiana mieści się w zakresie; wszystko inne to osobny pull request.
 - Poprawka dotyczy przyczyny, a nie miejsca, w którym widać objaw.
 - Żaden test nie stał się łatwiejszy: żadnej słabszej asercji, podniesionego limitu czasu, nowego pominięcia ani niewyjaśnionego mocka.
-- Żadna chroniona ścieżka nie zmieniła się bez zacytowanej zgody.
+- Żadna chroniona ścieżka nie zmieniła się bez wyraźnej zgody opiekuna projektu.
 - Dokumentacja, README, teksty serwisu i lista zmian są zaktualizowane w każdym języku.
 - Jeden commit, konwencjonalny tytuł, żadnych wierszy atrybucji.
 - Agent dostał pytanie, czego postanowił nie robić, a jego odpowiedź została przeczytana.

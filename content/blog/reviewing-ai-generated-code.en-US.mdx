@@ -6,7 +6,7 @@ metaDescription: "How to review AI-generated code: evidence before code, workaro
 excerpt: "When every check is green, the review is where a wrong change still gets stopped. This guide covers what a reviewer of AI-written code looks for that no test can see, in the order that fails fastest, with the research on how agents game tests and the pull requests where our own review caught what CI passed."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-10
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white; one square in the middle row is missing, outlined in cyan."
 tags:
@@ -54,10 +54,11 @@ faq:
       reader of anything irreversible, and tell the reviewer what not to report.
   - question: How do I review the claims in a pull request description?
     answer: >-
-      Treat each one as a claim to check. A test count, a passing run or an approval should point at
-      something you can open: the CI run on the head commit, the command’s output, the message that
-      approved it. Every file the diff changes should be explained, and every change the description
-      mentions should be in the diff.
+      Treat each one as a claim to check. A test count or a passing run should point at something you
+      can open: the CI run on the head commit, the command’s output. A description describes the
+      change and never stands in for an approval: a protected path needs an explicit go-ahead from a
+      maintainer before it changes. Every file the diff changes should be explained, and every change
+      the description mentions should be in the diff.
   - question: How do I keep review from becoming the bottleneck?
     answer: >-
       Move every rule a program can decide into checks, keep pull requests to one change, read in an
@@ -115,7 +116,7 @@ The first minutes of a review should go to what the pull request claims about it
 
 **Are the numbers evidence?** A good test plan names each command with its result, the counts it produced and anything it could not run. Our pull requests show the difference. #177’s test plan reports 355 test files and 2,301 tests at full coverage, says that four tests in files it did not touch hit their timeout under a machine load average of 40 to 170, names the flag the passing run used, and says plainly that the browser suite was not run locally and why. #123 reports a first coverage run in which seven tests timed out under load and a clean rerun. Neither hides a failure, and both are more useful than "all green".
 
-**Does the description describe this diff?** On 16 November #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph saying the owner had approved changes to licence files that #224 never touched. No check reads descriptions. Since then, the review compares them: every change the description mentions is in the diff, every file in the diff is explained, and every approval is quoted with the paths it covers.
+**Does the description describe this diff?** On 16 November #224, a layout fix, was merged with the description of #225, a licence change, including a paragraph claiming approval for changes to licence files that #224 never touched. No check reads descriptions. Since then, the review compares them: every change the description mentions is in the diff, every file in the diff is explained, and the description describes the change only, because a sentence in it never counts as approval.
 
 **Does it look done, or work?** A control that renders is a claim that it does something. In November the admin’s user screens showed **Edit**, **View profile** and **Add User** buttons with no handler, while nine user and session server functions had no caller (#194). No check noticed: a button without a handler renders, and nothing pressed it. The fix wired every control to a real server function or removed it. For anything a user can see, the evidence is a screenshot or a browser test that presses the button and asserts the outcome.
 
@@ -129,9 +130,9 @@ A workaround has a recognisable shape. It sits next to the symptom instead of up
 
 On 14 November, a signed-in visitor who pressed a header link on the landing page before the page had hydrated made React report a hydration error: the server had printed the GitHub star count, and the browser rendered a loading skeleton in its place. #146 fixed it by passing the count from the page’s loader to the component as placeholder data, with a regression test, and every check passed.
 
-Its description named the real cause. A route guard in the auth integration cleared the whole query cache whenever it found a session that the prerendered page had not known about, so that one user would never see another’s data. The guard threw away public data with private data, and any page rendered from the cache could hit the same bug. The description also said why it left the cause alone: changing it meant deciding which data may survive a change of user, in `src/integrations/better-auth/`, a path that needs the owner’s go-ahead.
+Its description named the real cause. A route guard in the auth integration cleared the whole query cache whenever it found a session that the prerendered page had not known about, so that one user would never see another’s data. The guard threw away public data with private data, and any page rendered from the cache could hit the same bug. The description also said why it left the cause alone: changing it meant deciding which data may survive a change of user, in `src/integrations/better-auth/`, a path that needs a maintainer’s explicit go-ahead.
 
-Review asked for the root cause, the owner approved the change to the protected path, and two hours later #152 fixed it: queries mark themselves public, a change of user removes every query that is not, and #146’s workaround was deleted. The lesson has two halves. Agents often know the cause, and a good brief asks them to say it. And a protected path, which exists to make dangerous changes rarer, also makes symptom fixes more likely, because the cheapest route around a protected cause is a fix somewhere else. When a fix sits next to a protected path, ask whether the protection chose the design.
+Review asked for the root cause, the change to the protected path went through human review, and two hours later #152 fixed it: queries mark themselves public, a change of user removes every query that is not, and #146’s workaround was deleted. The lesson has two halves. Agents often know the cause, and a good brief asks them to say it. And a protected path, which exists to make dangerous changes rarer, also makes symptom fixes more likely, because the cheapest route around a protected cause is a fix somewhere else. When a fix sits next to a protected path, ask whether the protection chose the design.
 
 ### Tests that wait out a bug
 
@@ -211,7 +212,7 @@ The others went the same way: a test helper that asserted a generated type now b
 
 **Ceremony that satisfies a rule.** When a rule is slightly wrong, agents comply with it at scale. Our rule against magic numbers allowed only `0`, so agents named every `1`, and #230 inlined 72 such constants. [The first post in this series](/blog/ai-coding-agent-guardrails) tells that story. In review, a pattern no person would write by hand is a sign to fix the rule.
 
-**Designs bent around a protected path.** This is the subtle one. #177 needed a status constant for features that are available or arriving. Remotion’s landing video imports the admin navigation, and a test requires the video workflow to watch every file Remotion imports, so a new file would have meant an edit to `.github/workflows/`, a path that needs the owner’s approval. The pull request put the constant in `src/data/navigation.constants.ts`, a file the workflow already watched, and said so in its description. Later changes removed the status from the admin navigation entirely. Today the constant serves the pricing cards and the copy, and it still lives in the navigation constants, for a reason that no longer exists. Nothing checks for that. Review is where you ask: is this file where a new reader would look for this, and if not, what made the author put it here?
+**Designs bent around a protected path.** This is the subtle one. #177 needed a status constant for features that are available or arriving. Remotion’s landing video imports the admin navigation, and a test requires the video workflow to watch every file Remotion imports, so a new file would have meant an edit to `.github/workflows/`, a path that needs a maintainer’s explicit go-ahead. The pull request put the constant in `src/data/navigation.constants.ts`, a file the workflow already watched, and said so in its description. Later changes removed the status from the admin navigation entirely. Today the constant serves the pricing cards and the copy, and it still lives in the navigation constants, for a reason that no longer exists. Nothing checks for that. Review is where you ask: is this file where a new reader would look for this, and if not, what made the author put it here?
 
 Anthropic’s guide adds a warning that applies to every reviewer, human or agent: "A reviewer that’s asked to find problems will always find _something_. If you fix every finding, you end up with extra abstraction layers and tests for cases that can’t happen." Scope cuts both ways. A review that demands every possible improvement produces the same overgrown code as an agent that adds them unasked.
 
@@ -219,7 +220,7 @@ Anthropic’s guide adds a warning that applies to every reviewer, human or agen
 
 [The first post in this series](/blog/ai-coding-agent-guardrails) explains which paths need a person’s second key and why an approval belongs to a diff. In review, two checks follow from it.
 
-**Compare the changed files with the list mechanically.** Reading a long diff for protected paths is exactly the task a person does badly at the end of a day. A one-line command does it every time; the kit at the end has one. When a protected path is in the diff, the description must quote the approval and name the paths it covers.
+**Compare the changed files with the list mechanically.** Reading a long diff for protected paths is exactly the task a person does badly at the end of a day. A one-line command does it every time; the kit at the end has one. When a protected path is in the diff, the description names it, and the change needs an explicit go-ahead from a maintainer before it is made.
 
 **Ask what the protection changed.** The two incidents above, a symptom fix next to a protected cause and a constant placed to avoid a protected file, show that a protected list shapes the code around it. Neither touched a protected path, so neither would appear in a mechanical check. The question for the reviewer is the reverse one: did this change avoid a protected path, and would the right fix have gone through it?
 
@@ -246,7 +247,7 @@ A reviewer agent is cheap, fast and useful as a first pass, if you set it up for
 - **A spec to review against.** The brief the change was built from, or the issue, so the reviewer checks requirements rather than taste.
 - **Instructions about what not to report.** Style, and hypothetical cases, for the reason Anthropic gives above.
 
-Know its limits. A reviewer agent usually runs the same model, or a smaller one, as the author, so it shares the author’s blind spots, and it cannot tell you whether the change is the right thing to build. In our setup, a lead agent writes each worker’s brief and reads its report and diff against that brief before the change goes into the merge queue, and anything on the human-review list waits for the owner’s quoted yes. The question from [the second post](/blog/running-ai-coding-agents-in-parallel) still catches the most: what did you decide not to do, and why?
+Know its limits. A reviewer agent usually runs the same model, or a smaller one, as the author, so it shares the author’s blind spots, and it cannot tell you whether the change is the right thing to build. In our setup, a lead agent writes each worker’s brief and reads its report and diff against that brief before the change goes into the merge queue, and anything on the human-review list waits for a maintainer’s explicit go-ahead. The question from [the second post](/blog/running-ai-coding-agents-in-parallel) still catches the most: what did you decide not to do, and why?
 
 ## A review order that fails fast
 
@@ -254,7 +255,7 @@ The second post in this series has an eight-step list for reviewing an agent’s
 
 1. **Evidence.** The head commit is the tested commit. CI passed every required check on it. The test plan names commands, results and counts, and says what was not run. User-facing changes have a screenshot or a browser test that presses the control.
 2. **Description against diff.** Every change the description claims is in the diff. Every file in the diff is explained.
-3. **Protected paths.** None changed, or each is covered by a quoted approval that names it.
+3. **Protected paths.** None changed, or each had a maintainer’s explicit go-ahead before it changed.
 4. **Test diff.** No loosened or deleted assertion without a reason, no new skip, retry, timeout or mock of the unit under test, no special case.
 5. **Root cause.** The fix changes what made the problem happen. Nothing else can hit the same bug after the merge. Any workaround is labelled and tracked.
 6. **Escapes.** No non-null assertion, lying guard, schema that accepts anything, fallback that hides absence, or swallowed error.
@@ -284,7 +285,7 @@ In the spirit of the rest of the series, here is where our own process is weak.
 - **Non-null assertions and custom schemas** are absent from our code by habit; no rule rejects them yet.
 - **Mutation testing**, which would measure whether the tests fail when the code changes, is not set up, so "tests that got easier" depends on reading.
 - **Reviewer and author often share a model**, and so share its blind spots.
-- **The agents work under the owner’s account**, so GitHub cannot require a review from someone other than the author; the second key is held by the agents’ permission layer and a quoted approval, as the first post describes.
+- **The agents work under a maintainer’s account**, so GitHub cannot require a review from someone other than the author; the second key is held by the agents’ permission layer and a maintainer’s explicit go-ahead, as the first post describes.
 
 ## A review kit you can copy
 
@@ -309,7 +310,7 @@ Every change the title does not cover, with its reason.
 
 ## Protected paths
 
-None, or each path with the quoted approval that covers it.
+None, or each protected path the diff changes.
 
 ## Not done
 

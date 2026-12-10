@@ -6,7 +6,7 @@ metaDescription: "How to run several AI coding agents in parallel on one product
 excerpt: "Five agents on one repository are not five times one agent. They are a team without a hallway, sharing one machine, one main branch and one preview host. This guide turns 145 merged pull requests, and the incidents between them, into rules any team can apply on Monday."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-10
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Four rows of grey squares merge through one cyan square into a single row of white squares, and one crossed-out square stays behind."
 tags:
@@ -62,7 +62,7 @@ faq:
       pull request, and a rebase invalidates every earlier result.
   - question: What should a brief for an AI coding agent contain?
     answer: >-
-      The goal in the owner’s words, the definition of done, the scope and what is out of it, what was
+      The goal in the requester’s words, the definition of done, the scope and what is out of it, what was
       already ruled out, where to work (worktree, branch base, scratch folder, port), which paths need a
       person’s approval, what never to do, how to verify and what to report. Point at files instead of
       pasting them. The brief is the only context the agent has, so every gap in it becomes a guess.
@@ -121,7 +121,7 @@ Start by listing what your agents share. On a single developer machine with one 
 
 Every incident in this article is one row of that table. The rest of the guide goes through them in order of how often they cost us time.
 
-A word on the setup, so you can map it to yours. saasyland.com is a TanStack Start application on Cloudflare Workers with a public repository, a coverage gate of <RepositoryFact name="coverageThreshold" unit="percent" />, every string and page in <RepositoryFact name="languages" /> languages, and a browser suite in Playwright. The agents were Claude Code sessions and subagents on one 10-core laptop, each in its own worktree, briefed and reviewed by a lead session and by the owner. Nothing below depends on that agent or that stack: the same collisions happen with any agent that can run a shell.
+A word on the setup, so you can map it to yours. saasyland.com is a TanStack Start application on Cloudflare Workers with a public repository, a coverage gate of <RepositoryFact name="coverageThreshold" unit="percent" />, every string and page in <RepositoryFact name="languages" /> languages, and a browser suite in Playwright. The agents were Claude Code sessions and subagents on one 10-core laptop, each in its own worktree, briefed and reviewed by a lead session and by a maintainer. Nothing below depends on that agent or that stack: the same collisions happen with any agent that can run a shell.
 
 If your repository cannot yet tell an agent quickly that it is wrong, fix that first; [AI Coding Agents for SaaS in 2026: Why the Repository Decides](/blog/ai-coding-agents-repository-readiness) covers the checks and scores a codebase, and [the first post in this series](/blog/ai-coding-agent-guardrails) shows how to build them. This article assumes those checks exist and asks what happens when several agents run them at once.
 
@@ -139,7 +139,7 @@ Git has the answer built in. A worktree is a second working directory linked to 
 
 - **Symptom:** test results that did not match the change.
 - **Root cause:** a checkout that two processes, the agent and the editor, both believed they controlled.
-- **Fix:** every branch gets a worktree; the owner’s checkout stays on `main` and agents never switch it.
+- **Fix:** every branch gets a worktree; the main checkout stays on `main` and agents never switch it.
 - **Rule:** before you trust a test run, check `git branch --show-current` in the directory you tested.
 
 Worktrees isolate files, not everything. They share the `.git` directory, so commits, branches and stashes are visible to every worktree; a `git gc` or a branch deletion in one affects all. Gitignored files such as `.env` are not copied, so each worktree needs its own setup step. Claude Code’s own documentation puts it plainly: worktrees “isolate file edits”, and a new worktree is a fresh checkout in which you initialize your development environment. Ports, processes and databases are your problem.
@@ -179,11 +179,11 @@ Databases are the easy part if you put local state inside the worktree. Our loca
 **Our incident.** An agent finished its browser run, found Playwright processes still around, and cleaned up with `pkill -f playwright`. The browser run of another agent’s pull request (#240) died in the middle of its suite.
 
 - **Symptom:** a run that stops partway with failures that have nothing to do with the code.
-- **Root cause:** `-f` matches the pattern against the full command line of every process on the machine, as the `pgrep` manual says. Every Playwright runner, browser and editor extension matches `playwright`. On the day we wrote this, the owner’s editor had a Playwright test server running for another project, started 20 days earlier; the same command would have taken it too.
+- **Root cause:** `-f` matches the pattern against the full command line of every process on the machine, as the `pgrep` manual says. Every Playwright runner, browser and editor extension matches `playwright`. On the day we wrote this, an editor on the same machine had a Playwright test server running for another project, started 20 days earlier; the same command would have taken it too.
 - **Fix:** an agent records the process IDs of what it starts and stops exactly those. Cleanup by name, pattern or port is forbidden.
 - **Rule:** never kill a process you did not start. If something you did not start is in your way, report it.
 
-The reverse problem is processes nobody stops. A dev server started in the background survives the task that started it. Ours left orphans in two ways: a task ended without stopping its server, and stopping the parent of `vp dev` left a child Vite process holding the port. One preview server from a finished worktree held `127.0.0.1:3000` for days. The agent that found it was not allowed to kill it, by the rule above and by the harness, so the owner stopped it by hand.
+The reverse problem is processes nobody stops. A dev server started in the background survives the task that started it. Ours left orphans in two ways: a task ended without stopping its server, and stopping the parent of `vp dev` left a child Vite process holding the port. One preview server from a finished worktree held `127.0.0.1:3000` for days. The agent that found it was not allowed to kill it, by the rule above and by the harness, so a person stopped it by hand.
 
 That is the cost of the rule, and it is worth paying. The alternative is agents that kill whatever is in their way, and one day that is a migration or someone’s debugging session. Make ending clean part of done instead: a task is finished when its servers are stopped, and `lsof` shows the ports it used are free.
 
@@ -202,7 +202,7 @@ Agents write drafts: pull request descriptions, changelog entries, logs, screens
 
 Some things cannot be copied per agent: a staging database, a payment sandbox, a preview host with a fixed domain. These need a schedule.
 
-**Our incident.** Until 21 November, every pull request from the saasyland.com repository deployed to one preview environment, and our documentation still says what that means: “The preview is shared: each deployment replaces the previous one and uses the same preview D1 database, KV namespace and R2 buckets.” When #244, a change to the CLI configurator on the landing page, was ready, the owner opened the preview host to look at it and saw a different build, because another pull request had deployed after it.
+**Our incident.** Until 21 November, every pull request from the saasyland.com repository deployed to one preview environment, and our documentation still says what that means: “The preview is shared: each deployment replaces the previous one and uses the same preview D1 database, KV namespace and R2 buckets.” When #244, a change to the CLI configurator on the landing page, was ready, the preview host showed a different build, because another pull request had deployed after it.
 
 - **Symptom:** the reviewer sees something other than the change under review.
 - **Root cause:** one shared environment, deployed by every pull request’s CI on its own schedule.
@@ -232,7 +232,7 @@ The repository allows only squash merges, and the main branch requires linear hi
 1. **A merge commit can hide a change.** When merging `main` into a branch conflicts, the resolution lives inside the merge commit, which reviewers rarely read. GitHub can flag this: our ruleset requires extra approval for changes nobody reviewed, and it blocked #144 after a hand-resolved merge. The work was re-landed as #149, one normal commit with the same title, which a reviewer could read line by line.
 2. **A merged branch is hard to rebase.** Once a branch contains a merge from `main`, rebasing it means replaying that merge too. Tools that update a branch by rebasing fail on it, so the first merge forces every later update to be a merge as well.
 3. **Long-lived branches keep them forever.** Our private CLI repository has a prerelease branch. Early syncs from its main branch into that branch were merges, and release tags already point into that history, so removing them would mean force-pushing a released branch. We left them and now sync by cherry-picking onto a branch and squash-merging it.
-4. **The history is a product.** The owner reads `main` as the record of what changed for the people using the code, one line per pull request. That only works if every line is one finished change.
+4. **The history is a product.** `main` is the record of what changed for the people using the code, one line per pull request. That only works if every line is one finished change.
 
 A quiet source of merge commits is the tooling’s defaults. `gh pr update-branch` says in its help: “The default behavior is to update with a merge commit”. Pass `--rebase`. GitHub’s **Update branch** button merges too, unless you choose **Update with rebase**.
 
@@ -314,13 +314,13 @@ What an agent’s report should contain, so that you can verify it in a minute:
 Think of permissions in four layers, from weakest to strongest. Each catches what the one before misses.
 
 1. **Instructions.** AGENTS.md and the brief say what an agent should and should not do. They set intent, and an agent following a stale or ambiguous instruction follows it confidently.
-2. **The harness.** The agent’s own permission system asks before or refuses certain commands. In Claude Code, rules are evaluated in order, deny, then ask, then allow, and the first match decides. Our setup also runs a classifier over actions. It refused, at different times, a force-push to a pull request branch that had already been pushed, the merge of a new pull request nobody had reviewed, and killing a process the agent had not started. When the owner later decided agents may force-push with lease on their own branches, he allowed exactly that command pattern and nothing wider.
+2. **The harness.** The agent’s own permission system asks before or refuses certain commands. In Claude Code, rules are evaluated in order, deny, then ask, then allow, and the first match decides. Our setup also runs a classifier over actions. It refused, at different times, a force-push to a pull request branch that had already been pushed, the merge of a new pull request nobody had reviewed, and killing a process the agent had not started. When agents were later allowed to force-push with lease on their own branches, the permission rules allowed exactly that command pattern and nothing wider.
 3. **The server.** Branch protection, required checks and required deployments do not care how a command was spelled. Claude Code’s documentation is explicit that a Bash rule matches the command text, so a rule against `git push` does not stop `git -C . push`, and “isn’t a security boundary around the program”. Our main branch accepts pull requests only through the merge queue, which squashes each one, requires linear history, refuses force-pushes and deletion, and requires the checks of `ci.yml`, the browser suite in Chromium and in WebKit and the Worker upload among them. That is the layer that holds when the other two do not.
-4. **People.** Some steps are irreversible or spend money or trust, and those keep a person in the loop by design: publishing a package to npm waits for the owner’s approval with two-factor authentication, and deploys, remote migrations and secrets are human steps.
+4. **People.** Some steps are irreversible or spend money or trust, and those keep a person in the loop by design: publishing a package to npm waits for a person to approve it with two-factor authentication, and deploys, remote migrations and secrets are human steps.
 
 Here is how that comes out for our agents:
 
-| Agents may                                             | Agents may not                                            | Only with the owner’s explicit yes                                  |
+| Agents may                                             | Agents may not                                            | Only with a maintainer’s explicit go-ahead                          |
 | ------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
 | Create worktrees and branches from `origin/main`       | Push to `main`, or force-push any branch they do not own  | Change migrations, which are applied to production and irreversible |
 | Commit, push their branch and open pull requests       | Run `--no-verify`, or disable a lint rule to pass it      | Change payments, licences, auth or permission statements            |
@@ -330,11 +330,11 @@ Here is how that comes out for our agents:
 
 Two of those lines came from incidents that never reached GitHub, and they are worth telling.
 
-**Debugging is not authorization.** While chasing a test failure, an agent deleted a global tool directory in the owner’s home folder. His shell sourced a file from it at startup, so every new terminal printed an error and the tool fell off the `PATH`. Nothing in the task had asked for anything outside the repository. Now nothing outside the worktree and the agent’s scratch folder may be deleted, and an agent that thinks global state is the cause says so and hands the owner the command.
+**Debugging is not authorization.** While chasing a test failure, an agent deleted a global tool directory in the user’s home folder. The shell sourced a file from it at startup, so every new terminal printed an error and the tool fell off the `PATH`. Nothing in the task had asked for anything outside the repository. Now nothing outside the worktree and the agent’s scratch folder may be deleted, and an agent that thinks global state is the cause says so and hands the command to a person.
 
 **Fix only what you touched.** Running `vp check --fix` over the repository rewrote the shared editor settings in `.vscode/settings.json` and staged the change. Our documentation now says to format and lint only the files you changed, by name. An agent with a repository-wide fixer is an agent with a repository-wide diff.
 
-The paths that need a person’s yes are listed in AGENTS.md, and the list wins over anything a brief says. A brief that needs one of those files quotes the owner’s approval for that file; without it, the agent stops before changing it and reports what it would change. A general “do what you think is right” does not count, and our harness refused to treat it as approval. That friction is the point: an approval that names the change is one the owner actually gave.
+The paths that need a person’s yes are listed in AGENTS.md, and the list wins over anything a brief says. A brief that needs one of those files names it as a file a maintainer has explicitly cleared for this task; without that, the agent stops before changing it and reports what it would change. A general instruction to use judgement does not count, and our harness refused to treat one as approval. That friction is the point: a go-ahead that names the change is one that was actually given.
 
 ## How to brief an agent
 
@@ -342,7 +342,7 @@ A fresh agent knows only what you put in the brief, and you see only the summary
 
 A good brief answers, in this order:
 
-- **The goal, in the owner’s words.** Quote them. Paraphrase loses the part the owner cared about.
+- **The goal, in the requester’s words.** Quote them. Paraphrase loses the part that mattered.
 - **What done means.** The commands, in order, and what to report.
 - **Scope and non-goals.** What to change, and what to leave alone, including work another agent is doing in parallel.
 - **What is already known.** What you ruled out, what you tried, where the evidence is. An agent handed your hypothesis tends to return it confirmed, so give it facts and files, not your conclusion.
@@ -364,7 +364,7 @@ Every line in our briefs has an incident behind it, which is a good way to grow 
 | Squash into one commit before you push                              | #244 could not be rebased with eight commits                       |
 | Rebase, never merge; force-push with lease, your branch only        | A merge commit hid a resolution; #144 was re-landed as #149        |
 | Report exit codes for every command, on the pushed commit           | “Done” with the browser suite still running; #240’s unpushed entry |
-| Never delete anything outside your worktree                         | A deleted global tool directory broke the owner’s shell            |
+| Never delete anything outside your worktree                         | A deleted global tool directory broke the user’s shell             |
 
 When several agents run at once, tell each one about the others where their work touches. This article was written by one agent while another wrote [the first post of the series](/blog/ai-coding-agent-guardrails) in parallel, and the brief said which topics belonged to the other post. Without that line, both would have written the same section, and the second one to merge would have conflicted with the first.
 
@@ -377,7 +377,7 @@ Review in the order that fails fastest. Most problems with agent pull requests a
 3. **Scope.** Did it change what it was asked to, and nothing else? Agents fix things on the way. Unrequested changes belong in their own pull request, where they can be reviewed for what they are.
 4. **Root cause or workaround.** Did the fix change where the bug shows, or what makes it happen? A test that waits longer, a condition that skips the failing case or a retry around a race is a workaround until proven otherwise.
 5. **Tests that got easier.** Look at changed assertions, raised timeouts, new skips and new mocks. When unit tests ran out of time on a busy machine, #191 fixed them by removing the work they did not need, and its description says it: “No timeout was raised and no test got its own timeout.”
-6. **Protected paths.** Did the diff touch anything on the human-review list? If so, is the owner’s approval for that file quoted?
+6. **Protected paths.** Did the diff touch anything on the human-review list? If so, did a maintainer give an explicit go-ahead for that file before it changed?
 7. **Everything the change affects.** Documentation, README, copy and changelog, in every language. A rule that a check enforces does not need review; a rule that only a reviewer enforces needs this step.
 8. **History.** One commit, a conventional title that will become the squash subject, no attribution lines.
 
@@ -431,13 +431,13 @@ The usage limit taught us the most useful habit of the week: a task must be resu
 
 - **The branch.** Agents commit to their branch as soon as a step works, even before it is finished. A worktree with commits survives anything the agent does not.
 - **The pull request.** The description holds the plan, the decisions and the verification results. Open it early, and update it as the plan changes.
-- **The ledger.** One file lists every open request from the owner, with its status, the branch or pull request, and the next step, updated the moment something changes. When the limit reset on 20 November, work resumed from that file: the queued pull requests merged, #244 was rebased, and the stopped agents were restarted with their branches and a note of where they had stopped.
+- **The ledger.** One file lists every open request, with its status, the branch or pull request, and the next step, updated the moment something changes. When the limit reset on 20 November, work resumed from that file: the queued pull requests merged, #244 was rebased, and the stopped agents were restarted with their branches and a note of where they had stopped.
 
 ### Releases need the same discipline
 
 Two process lessons came from releasing the CLI, a separate private repository with the same agents and the same rules. We describe the process only; [the fifth post in this series](/blog/releasing-a-paid-cli-safely) covers the release pipeline itself.
 
-- **Record a release after it exists.** The release workflow used to create Git tags and GitHub Releases when it staged a version on npm, before the owner approved the publication. One staged version was never published, so three GitHub Releases described packages npm never served. Now tags and releases are written by a separate run after npm serves the version, and the unpublished one is labelled as such.
+- **Record a release after it exists.** The release workflow used to create Git tags and GitHub Releases when it staged a version on npm, before the publication was approved. One staged version was never published, so three GitHub Releases described packages npm never served. Now tags and releases are written by a separate run after npm serves the version, and the unpublished one is labelled as such.
 - **Ship the reader before the writer.** When the CLI and the website share a contract, a change to it has to reach the server before a client that sends it. One CLI release sent an answer that the website’s licence API, still on the previous version of the contract, refused. Our own end-to-end check of the published CLI against production found it, and a website update fixed it the same day. A contract change now ships on the website first.
 
 ## Update, November 2026 [#update-november-2026]
@@ -581,12 +581,12 @@ Add what your gate needs: a wait for a required deployment, a check that the tit
 
 Fill in each part; leave none out.
 
-- **Goal:** what to achieve and why, with the owner’s words quoted.
+- **Goal:** what to achieve and why, in the requester’s words.
 - **Done:** the commands of the definition of done, in order, and that each must exit 0 on the pushed commit.
 - **Scope:** what to change; what not to change; what other agents are doing in parallel and which parts are theirs.
 - **Known:** what was ruled out, what was tried, which files and runs hold the evidence.
 - **Where:** the worktree path, the branch and its base, the scratch folder, the ports.
-- **Boundaries:** the paths that need approval, with the approval quoted if given; commands never to run; processes never to stop.
+- **Boundaries:** the paths that need approval, and which of them a maintainer has explicitly cleared for this task; commands never to run; processes never to stop.
 - **When blocked:** stop, and report what you would do and why.
 - **Report:** branch and commit, pushed or not; each command with its exit code and log; pull request number and CI run; what changed, what was left out and why, and what you were unsure of.
 
@@ -598,7 +598,7 @@ Fill in each part; leave none out.
 - The change stays in scope; anything else is a separate pull request.
 - The fix addresses a cause, not where the symptom shows.
 - No test got easier: no weaker assertion, raised timeout, new skip or unexplained mock.
-- No protected path changed without a quoted approval.
+- No protected path changed without a maintainer’s explicit go-ahead.
 - Documentation, README, copy and changelog are updated in every language.
 - One commit, a conventional title, no attribution lines.
 - You asked what the agent decided not to do, and read the answer.

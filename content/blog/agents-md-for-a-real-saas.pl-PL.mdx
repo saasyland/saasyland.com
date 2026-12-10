@@ -6,7 +6,7 @@ metaDescription: "Które pliki czytają Claude Code, Codex, Copilot i Cursor, co
 excerpt: "Plik instrukcji to jedyny tekst, który czyta każda sesja agenta. Ten przewodnik zaczyna od tego, który plik czyta każdy agent AI do programowania, a potem pokazuje, co w nim umieścić, a co przenieść do kontroli, jak pisać reguły, których agent przestrzega, jak zdefiniować ukończenie, które ścieżki wymagają człowieka i jak utrzymać plik krótki i zgodny z prawdą. Wszystko na przykładzie historii naszego AGENTS.md, z szablonem do skopiowania."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-10
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Pięć rzędów szarych kwadratów różnej długości, jak wiersze krótkiego pliku, przechodzi przez turkusową linię, za którą z każdego rzędu zostają dwa białe kwadraty; jeden rząd jest przekreślony przed linią, a ostatni biały kwadrat ma turkusową ramkę."
 tags:
@@ -198,7 +198,7 @@ Regułę z pliku instrukcji agent czyta w środku zadania, obok kodu, komunikatu
 
 ### Przykład z praktyki: jedna reguła, trzy wersje
 
-Pierwsza reguła naszego pliku pokazuje, jak reguła dojrzewa. Gdy #122 przywrócił plik 13 listopada 2026, reguła była bezwzględna: „Żadnych komentarzy nigdzie: w kodzie, testach, skryptach, konfiguracji, CSS”. Następnego dnia #133 natrafił na pierwszy wyjątek, którego reguła nie przewidziała, czyli pliki generowane, które narzędzie zapisuje z własnymi komentarzami, i reguła zyskała jedno zdanie: „Wyjątkiem są tylko pliki generowane (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)”. 25 listopada właściciel uznał, że komentarz jest dopuszczalny, gdy jest naprawdę potrzebny i odsyła w inne miejsce, a #396 zmienił regułę w pliku, regułę lintera i kontrolę treści w jednym pull requeście:
+Pierwsza reguła naszego pliku pokazuje, jak reguła dojrzewa. Gdy #122 przywrócił plik 13 listopada 2026, reguła była bezwzględna: „Żadnych komentarzy nigdzie: w kodzie, testach, skryptach, konfiguracji, CSS”. Następnego dnia #133 natrafił na pierwszy wyjątek, którego reguła nie przewidziała, czyli pliki generowane, które narzędzie zapisuje z własnymi komentarzami, i reguła zyskała jedno zdanie: „Wyjątkiem są tylko pliki generowane (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`)”. 25 listopada regułę złagodzono tak, by dopuszczała komentarz, który jest naprawdę potrzebny i odsyła w inne miejsce, a #396 zmienił regułę w pliku, regułę lintera i kontrolę treści w jednym pull requeście:
 
 ```md title="AGENTS.md"
 1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
@@ -249,7 +249,7 @@ Dobra lista wymaga czterech praktyk.
 
 **Umieszczaj wrażliwy kod tam, gdzie lista już wskazuje.** Lista ścieżek opisuje, gdzie jest kod, a refaktoryzacje kod przenoszą. Gdy pull requesty od #143 do #183 rozdzieliły nasze uprawnienia, wtyczki Better Auth i dostęp do kursów na osobne pliki dla każdej funkcji w `src/data/`, te pliki opuściły chroniony folder `src/integrations/better-auth/`, a lista musiała pójść za nimi: #178 dodał trzy pozycje dla przeniesionych plików, obok czwartej, dla API licencji CLI, i do 23 listopada lista urosła do dziewięciu pozycji. Gdy #376 przeniósł ten kod z powrotem do chronionych folderów i do `src/modules/lesson/lesson.access.ts`, lista skurczyła się do sześciu. Ogólna zasada: gdy refaktoryzacja przenosi kod istotny dla bezpieczeństwa, przenieś go do ścieżki, którą lista już chroni, zamiast uczyć listę nowej ścieżki.
 
-**Nigdy jej nie parafrazuj.** W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a briefy streszczały kiedyś tę listę. Jeden brief opisał `src/integrations/polar/` jako kod Polara, który czyta sekrety, czyli węższy zbiór niż cały folder, który wymienia plik. Wykonawca w dobrej wierze zmienił plik builda w tym folderze (#378) i napisał o tym w swoim pull requeście; ten plik nie czyta żadnego sekretu, a mimo to zmiana wykraczała poza to, co zatwierdził właściciel. Każdy brief wkleja teraz tę sekcję słowo w słowo, razem z dokładną listą plików, które zadanie może zmienić, a streszczenie granicy traktujemy jak inną granicę.
+**Nigdy jej nie parafrazuj.** W naszym układzie agent prowadzący pisze brief dla każdego wykonawcy, a briefy streszczały kiedyś tę listę. Jeden brief opisał `src/integrations/polar/` jako kod Polara, który czyta sekrety, czyli węższy zbiór niż cały folder, który wymienia plik. Wykonawca w dobrej wierze zmienił plik builda w tym folderze (#378) i napisał o tym w swoim pull requeście; ten plik nie czyta żadnego sekretu, a mimo to zmiana wykraczała poza to, co obejmowała zgoda udzielona dla tego zadania. Każdy brief wkleja teraz tę sekcję słowo w słowo, razem z dokładną listą plików, które zadanie może zmienić, a streszczenie granicy traktujemy jak inną granicę.
 
 **Dołącz same kontrole.** Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, może naprawić kod albo osłabić kontrolę, a to drugie bywa krótsze. Nasza lista wymienia `.github/workflows/`. Wciąż nie wymienia `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, ani `scripts/`, gdzie są kontrole treści, choć [pierwszy wpis](/blog/ai-coding-agent-guardrails) mówił, że powinny się na niej znaleźć. To luka, którą zamkniemy jako następną.
 
@@ -268,7 +268,7 @@ Agent nie widzi natomiast decyzji, która stoi za układem. Baza kodu w trakcie 
 
 ### Przykład z praktyki: sekcja, która urosła siedmiokrotnie
 
-Gdy #122 przywrócił plik, nasza sekcja „Where code goes” liczyła 115 słów. 1 grudnia 2026 liczyła ich 860, przy tej samej liczbie punktów, a 36 z 48 zmian pliku od #122 jej dotyczyło. Większość tego przyrostu wzięła się z jednej koncepcji, która pojawiła się i zniknęła w ciągu dziesięciu dni. Od #143 z 14 listopada każda opcjonalna funkcja, którą nazywaliśmy obszarem, deklarowała swoje trasy, uprawnienia, pozycje menu i funkcje obsługi żądań Workera we własnych plikach, połączonych plikami zbiorczymi, a każdy pull request, który wprowadzał nowy rodzaj takiego wkładu, dopisywał do sekcji zdanie. Potem właściciel wycofał się z tej koncepcji: lista istnieje raz, w pliku, który ją renderuje albo uruchamia. 24 i 25 listopada pull requesty od #371 do #384 usunęły `src/areas` oraz wszystkie pliki zbiorcze i jeszcze raz przepisały sekcję.
+Gdy #122 przywrócił plik, nasza sekcja „Where code goes” liczyła 115 słów. 1 grudnia 2026 liczyła ich 860, przy tej samej liczbie punktów, a 36 z 48 zmian pliku od #122 jej dotyczyło. Większość tego przyrostu wzięła się z jednej koncepcji, która pojawiła się i zniknęła w ciągu dziesięciu dni. Od #143 z 14 listopada każda opcjonalna funkcja, którą nazywaliśmy obszarem, deklarowała swoje trasy, uprawnienia, pozycje menu i funkcje obsługi żądań Workera we własnych plikach, połączonych plikami zbiorczymi, a każdy pull request, który wprowadzał nowy rodzaj takiego wkładu, dopisywał do sekcji zdanie. Potem tę koncepcję porzucono: lista istnieje raz, w pliku, który ją renderuje albo uruchamia. 24 i 25 listopada pull requesty od #371 do #384 usunęły `src/areas` oraz wszystkie pliki zbiorcze i jeszcze raz przepisały sekcję.
 
 Dwie rzeczy poszły dobrze i to one są lekcją. Sekcja za każdym razem zmieniała się w tym samym pull requeście co kod, więc nigdy nie opisywała układu, który nie istniał. A reguły, które miały znaczenie, stały się testami, więc zdania, które je opisują, kończą się teraz nazwą testu:
 
@@ -347,9 +347,9 @@ Historia pliku instrukcji to najlepszy zapis tego, co agenci robią źle w danej
 | 20 listopada    | #253 dodaje spis przepływów; #256 dodaje liniową historię                                                                                    | Nieprzetestowane przepływy użytkownika; dokumentacja, która kazała agentom scalać `main` do ich gałęzi |
 | 21 listopada    | #269 dodaje zakres portów; #277 przepisuje definicję ukończenia                                                                              | Równoległe przebiegi testów się zderzały; kolejka scalania zastąpiła lokalne pełne przebiegi           |
 | 22 listopada    | #316 dodaje do reguły 12 kontrolę umiejętności agentów                                                                                       | Umiejętności agentów opisywały wersje pakietów, które się zmieniły                                     |
-| 24–25 listopada | Pull requesty od #371 do #384 usuwają `src/areas`, a plik o tym mówi                                                                         | Właściciel wycofał się z koncepcji wtyczek                                                             |
-| 25 listopada    | #396 dopuszcza jednowierszowy komentarz z linkiem                                                                                            | Właściciel złagodził zakaz dla komentarzy, które dokądś odsyłają                                       |
-| 26 listopada    | #422 dodaje niemiecki przewodnik stylu i słowniczek obok polskich                                                                            | Właściciel odrzucił tłumaczenia słowo w słowo                                                          |
+| 24–25 listopada | Pull requesty od #371 do #384 usuwają `src/areas`, a plik o tym mówi                                                                         | Koncepcję wtyczek porzucono                                                                            |
+| 25 listopada    | #396 dopuszcza jednowierszowy komentarz z linkiem                                                                                            | Zakaz złagodzono dla komentarzy, które dokądś odsyłają                                                 |
+| 26 listopada    | #422 dodaje niemiecki przewodnik stylu i słowniczek obok polskich                                                                            | Tłumaczenia musiały przestać trzymać się angielskiego słowo w słowo                                    |
 
 Z tabeli wynikają cztery lekcje i żadna nie dotyczy tylko naszego stacku.
 
@@ -413,7 +413,7 @@ Run a single test file while you work, the whole suite before you push. Never ru
 
 ## Human review required
 
-Do not change these without a maintainer's written yes that names the paths:
+Do not change these without a maintainer's explicit go-ahead that names the paths:
 
 - `prisma/migrations/`: applied to production and irreversible.
 - `src/server/billing/` and `src/app/api/webhooks/`: money; a handler must stay idempotent.

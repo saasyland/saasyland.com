@@ -6,7 +6,7 @@ metaDescription: "Cómo ejecutar varios agentes de IA a la vez en un repositorio
 excerpt: "Cinco agentes en un repositorio no equivalen a un agente multiplicado por cinco. Son un equipo que nunca coincide en el pasillo y que comparte una máquina, una rama principal y un host de preview. Esta guía convierte 145 pull requests fusionadas, y los incidentes que hubo entre ellas, en reglas que cualquier equipo puede aplicar el lunes mismo."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-10
 image: /images/blog/running-ai-coding-agents-in-parallel.webp
 imageAlt: "Cuatro filas de cuadrados grises confluyen a través de un único cuadrado cian en una sola fila de cuadrados blancos, y un cuadrado tachado se queda atrás."
 tags:
@@ -68,7 +68,7 @@ faq:
       anteriores.
   - question: ¿Qué debería contener el encargo para un agente de programación con IA?
     answer: >-
-      El objetivo en palabras del propietario, la definición de terminado, el alcance y lo que
+      El objetivo en palabras del solicitante, la definición de terminado, el alcance y lo que
       queda fuera, lo que ya se descartó, dónde trabajar (worktree, base de la rama, carpeta temporal,
       puerto), qué rutas necesitan la aprobación de una persona, qué no hacer nunca, cómo verificar y
       qué incluir en el informe. Señala archivos en lugar de pegarlos. El encargo es el único contexto que tiene el
@@ -129,7 +129,7 @@ Empieza por enumerar lo que comparten tus agentes. En una sola máquina de desar
 
 Cada incidente de este artículo es una fila de esa tabla. El resto de la guía los recorre por orden de cuántas veces nos costaron tiempo.
 
-Unas palabras sobre la configuración, para que puedas trasladarla a la tuya. saasyland.com es una aplicación de TanStack Start en Cloudflare Workers con un repositorio público, una cobertura obligatoria del <RepositoryFact name="coverageThreshold" unit="percent" />, cada texto y cada página en <RepositoryFact name="languages" /> idiomas y una suite del navegador con Playwright. Los agentes eran sesiones y subagentes de Claude Code en un único portátil de 10 núcleos, cada uno en su propio worktree, con los encargos y las revisiones a cargo de una sesión principal y del propietario. Nada de lo que sigue depende de ese agente ni de ese stack: los mismos choques ocurren con cualquier agente que pueda ejecutar una shell.
+Unas palabras sobre la configuración, para que puedas trasladarla a la tuya. saasyland.com es una aplicación de TanStack Start en Cloudflare Workers con un repositorio público, una cobertura obligatoria del <RepositoryFact name="coverageThreshold" unit="percent" />, cada texto y cada página en <RepositoryFact name="languages" /> idiomas y una suite del navegador con Playwright. Los agentes eran sesiones y subagentes de Claude Code en un único portátil de 10 núcleos, cada uno en su propio worktree, con los encargos y las revisiones a cargo de una sesión principal y de un mantenedor. Nada de lo que sigue depende de ese agente ni de ese stack: los mismos choques ocurren con cualquier agente que pueda ejecutar una shell.
 
 Si tu repositorio todavía no puede decirle rápido a un agente que se equivoca, arregla eso primero; [Agentes de programación con IA para SaaS en 2026: por qué decide el repositorio](/blog/ai-coding-agents-repository-readiness) repasa las comprobaciones y puntúa una base de código, y [el primer artículo de esta serie](/blog/ai-coding-agent-guardrails) explica cómo construirlas. Este artículo da por hecho que esas comprobaciones existen y se pregunta qué pasa cuando varios agentes las ejecutan a la vez.
 
@@ -147,7 +147,7 @@ Git trae la respuesta de serie. Un worktree es un segundo directorio de trabajo 
 
 - **Síntoma:** resultados de pruebas que no encajaban con el cambio.
 - **Causa raíz:** una copia de trabajo que dos procesos, el agente y el editor, creían controlar.
-- **Corrección:** cada rama recibe un worktree; la copia de trabajo del propietario se queda en `main` y los agentes nunca la cambian.
+- **Corrección:** cada rama recibe un worktree; la copia de trabajo principal se queda en `main` y los agentes nunca la cambian.
 - **Regla:** antes de fiarte de una ejecución de pruebas, comprueba `git branch --show-current` en el directorio en el que has probado.
 
 Los worktrees aíslan archivos, no todo. Comparten el directorio `.git`, así que los commits, las ramas y los stashes son visibles en todos los worktrees; un `git gc` o el borrado de una rama en uno de ellos afecta a todos. Los archivos ignorados por git, como `.env`, no se copian, así que cada worktree necesita su propio paso de configuración. La propia documentación de Claude Code lo dice claramente: los worktrees «aíslan las ediciones de archivos», y un worktree nuevo es una copia de trabajo limpia en la que inicializas tu entorno de desarrollo. Los puertos, los procesos y las bases de datos son cosa tuya.
@@ -187,11 +187,11 @@ Las bases de datos son la parte fácil si guardas el estado local dentro del wor
 **Nuestro incidente.** Un agente terminó su ejecución en el navegador, encontró procesos de Playwright todavía vivos y limpió con `pkill -f playwright`. La ejecución en el navegador de la pull request de otro agente (#240) murió a mitad de su suite.
 
 - **Síntoma:** una ejecución que se detiene a medias con fallos que no tienen nada que ver con el código.
-- **Causa raíz:** `-f` compara el patrón con la línea de comandos completa de cada proceso de la máquina, como dice el manual de `pgrep`. Todos los ejecutores de Playwright, los navegadores y las extensiones del editor coinciden con `playwright`. El día en que escribimos esto, el editor del propietario tenía un servidor de pruebas de Playwright en marcha para otro proyecto, iniciado 20 días antes; el mismo comando se lo habría llevado también por delante.
+- **Causa raíz:** `-f` compara el patrón con la línea de comandos completa de cada proceso de la máquina, como dice el manual de `pgrep`. Todos los ejecutores de Playwright, los navegadores y las extensiones del editor coinciden con `playwright`. El día en que escribimos esto, un editor abierto en la misma máquina tenía un servidor de pruebas de Playwright en marcha para otro proyecto, iniciado 20 días antes; el mismo comando se lo habría llevado también por delante.
 - **Corrección:** un agente anota los ID de proceso de lo que inicia y detiene exactamente esos. La limpieza por nombre, por patrón o por puerto está prohibida.
 - **Regla:** nunca mates un proceso que no hayas iniciado tú. Si algo que no iniciaste te estorba, informa de ello.
 
-El problema inverso son los procesos que nadie detiene. Un servidor de desarrollo iniciado en segundo plano sobrevive a la tarea que lo inició. Los nuestros dejaron huérfanos de dos maneras: una tarea terminó sin detener su servidor, y detener el padre de `vp dev` dejó un proceso hijo de Vite ocupando el puerto. Un servidor de preview de un worktree ya terminado ocupó `127.0.0.1:3000` durante días. Al agente que lo encontró no se le permitía matarlo, por la regla anterior y por el harness, así que el propietario lo detuvo a mano.
+El problema inverso son los procesos que nadie detiene. Un servidor de desarrollo iniciado en segundo plano sobrevive a la tarea que lo inició. Los nuestros dejaron huérfanos de dos maneras: una tarea terminó sin detener su servidor, y detener el padre de `vp dev` dejó un proceso hijo de Vite ocupando el puerto. Un servidor de preview de un worktree ya terminado ocupó `127.0.0.1:3000` durante días. Al agente que lo encontró no se le permitía matarlo, por la regla anterior y por el harness, así que una persona lo detuvo a mano.
 
 Ese es el coste de la regla, y merece la pena pagarlo. La alternativa son agentes que matan lo que se les cruce, y un día eso es una migración o la sesión de depuración de alguien. En lugar de eso, haz que dejarlo todo limpio forme parte de estar terminado: una tarea ha acabado cuando sus servidores están detenidos y `lsof` muestra que los puertos que usó están libres.
 
@@ -210,7 +210,7 @@ Los agentes escriben borradores: descripciones de pull requests, entradas del re
 
 Algunas cosas no se pueden copiar para cada agente: una base de datos de staging, un sandbox de pagos, un host de preview con un dominio fijo. Estas necesitan un calendario.
 
-**Nuestro incidente.** Hasta el 21 de noviembre, todas las pull requests del repositorio de saasyland.com se desplegaban en un único entorno de preview, y nuestra documentación sigue diciendo lo que eso significa: «La preview es compartida: cada despliegue sustituye al anterior y usa la misma base de datos D1, el mismo espacio de nombres de KV y los mismos buckets de R2 de preview». Cuando #244, un cambio en el configurador de la CLI de la página de inicio, estuvo lista, el propietario abrió el host de preview para verla y se encontró con un build distinto, porque otra pull request se había desplegado después.
+**Nuestro incidente.** Hasta el 21 de noviembre, todas las pull requests del repositorio de saasyland.com se desplegaban en un único entorno de preview, y nuestra documentación sigue diciendo lo que eso significa: «La preview es compartida: cada despliegue sustituye al anterior y usa la misma base de datos D1, el mismo espacio de nombres de KV y los mismos buckets de R2 de preview». Cuando #244, un cambio en el configurador de la CLI de la página de inicio, estuvo lista, el host de preview mostraba un build distinto, porque otra pull request se había desplegado después.
 
 - **Síntoma:** quien revisa ve algo distinto del cambio que está revisando.
 - **Causa raíz:** un único entorno compartido, en el que despliega la CI de cada pull request según su propio calendario.
@@ -240,7 +240,7 @@ El repositorio solo permite fusionar con squash, y la rama principal exige un hi
 1. **Un commit de merge puede ocultar un cambio.** Cuando fusionar `main` en una rama provoca conflictos, la resolución vive dentro del commit de merge, que quienes revisan rara vez leen. GitHub puede señalarlo: nuestro conjunto de reglas exige una aprobación adicional para los cambios que nadie ha revisado, y bloqueó #144 después de un merge resuelto a mano. El trabajo se volvió a integrar como #149, un commit normal con el mismo título, que quien revisaba podía leer línea a línea.
 2. **A una rama con un merge es difícil hacerle rebase.** Cuando una rama contiene un merge de `main`, hacerle rebase significa reproducir también ese merge. Las herramientas que actualizan una rama con rebase fallan en ella, así que el primer merge obliga a que cada actualización posterior sea también un merge.
 3. **Las ramas de larga duración los conservan para siempre.** Nuestro repositorio privado de la CLI tiene una rama de prelanzamiento. Las primeras sincronizaciones desde su rama principal hacia esa rama fueron merges, y las etiquetas de las versiones ya apuntan a ese historial, así que eliminarlos supondría hacer force-push de una rama ya publicada. Los dejamos, y ahora sincronizamos con cherry-pick sobre una rama que después fusionamos con squash.
-4. **El historial es un producto.** El propietario lee `main` como el registro de lo que ha cambiado para quienes usan el código, una línea por pull request. Eso solo funciona si cada línea es un cambio terminado.
+4. **El historial es un producto.** `main` es el registro de lo que ha cambiado para quienes usan el código, una línea por pull request. Eso solo funciona si cada línea es un cambio terminado.
 
 Una fuente silenciosa de commits de merge son los valores por defecto de las herramientas. `gh pr update-branch` dice en su ayuda que «el comportamiento por defecto es actualizar con un commit de merge». Pasa `--rebase`. El botón **Update branch** de GitHub también hace merge, salvo que elijas **Update with rebase**.
 
@@ -322,13 +322,13 @@ Lo que debería contener el informe de un agente para que puedas verificarlo en 
 Piensa en los permisos como cuatro capas, de la más débil a la más fuerte. Cada una atrapa lo que se le escapa a la anterior.
 
 1. **Instrucciones.** AGENTS.md y el encargo dicen qué debe y qué no debe hacer un agente. Fijan la intención, y un agente que sigue una instrucción desfasada o ambigua la sigue con total seguridad.
-2. **El harness.** El propio sistema de permisos del agente pregunta antes de ciertos comandos o los rechaza. En Claude Code, las reglas se evalúan en orden, primero las que deniegan, después las que preguntan y después las que permiten, y decide la primera que coincide. Nuestra configuración ejecuta además un clasificador sobre las acciones. Rechazó, en distintos momentos, un force-push a la rama de una pull request que ya se había subido, el merge de una pull request nueva que nadie había revisado y matar un proceso que el agente no había iniciado. Cuando más tarde el propietario decidió que los agentes pueden hacer force-push con lease en sus propias ramas, permitió exactamente ese patrón de comando y nada más amplio.
+2. **El harness.** El propio sistema de permisos del agente pregunta antes de ciertos comandos o los rechaza. En Claude Code, las reglas se evalúan en orden, primero las que deniegan, después las que preguntan y después las que permiten, y decide la primera que coincide. Nuestra configuración ejecuta además un clasificador sobre las acciones. Rechazó, en distintos momentos, un force-push a la rama de una pull request que ya se había subido, el merge de una pull request nueva que nadie había revisado y matar un proceso que el agente no había iniciado. Cuando más tarde se permitió a los agentes hacer force-push con lease en sus propias ramas, las reglas de permisos permitieron exactamente ese patrón de comando y nada más amplio.
 3. **El servidor.** A la protección de ramas, las comprobaciones obligatorias y los despliegues obligatorios les da igual cómo se escribió un comando. La documentación de Claude Code deja claro que una regla de Bash se aplica al texto del comando, así que una regla contra `git push` no detiene `git -C . push`, y «no es una barrera de seguridad alrededor del programa». Nuestra rama principal solo acepta pull requests a través de la merge queue, que hace squash de cada una, exige un historial lineal, rechaza los force-push y el borrado, y exige las comprobaciones de `ci.yml`, entre ellas la suite del navegador en Chromium y en WebKit y la subida del Worker. Esa es la capa que aguanta cuando las otras dos fallan.
-4. **Las personas.** Algunos pasos son irreversibles o gastan dinero o confianza, y esos pasan por una persona por diseño: publicar un paquete en npm espera la aprobación del propietario con autenticación de dos factores, y los despliegues, las migraciones remotas y los secretos son pasos humanos.
+4. **Las personas.** Algunos pasos son irreversibles o gastan dinero o confianza, y esos pasan por una persona por diseño: publicar un paquete en npm espera a que una persona lo apruebe con autenticación de dos factores, y los despliegues, las migraciones remotas y los secretos son pasos humanos.
 
 Así queda para nuestros agentes:
 
-| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con el sí explícito del propietario                                                        |
+| Los agentes pueden                                                             | Los agentes no pueden                                              | Solo con el visto bueno explícito de un mantenedor                                              |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Crear worktrees y ramas a partir de `origin/main`                              | Hacer push a `main`, ni force-push a ninguna rama que no sea suya  | Cambiar las migraciones, que se aplican a producción y son irreversibles                        |
 | Hacer commit, subir su rama y abrir pull requests                              | Usar `--no-verify`, ni desactivar una regla de lint para superarla | Cambiar los pagos, las licencias, la autenticación o las declaraciones de permisos              |
@@ -338,11 +338,11 @@ Así queda para nuestros agentes:
 
 Dos de esas líneas vienen de incidentes que nunca llegaron a GitHub, y merece la pena contarlos.
 
-**Depurar no es una autorización.** Mientras perseguía el fallo de una prueba, un agente borró el directorio de una herramienta global en la carpeta personal del propietario. Su shell cargaba un archivo de ese directorio al arrancar, así que cada terminal nuevo mostraba un error y la herramienta desapareció del `PATH`. Nada en la tarea pedía tocar nada fuera del repositorio. Ahora no se puede borrar nada fuera del worktree y de la carpeta temporal del agente, y un agente que cree que la causa es el estado global lo dice y le pasa el comando al propietario.
+**Depurar no es una autorización.** Mientras perseguía el fallo de una prueba, un agente borró el directorio de una herramienta global en la carpeta personal del usuario. La shell cargaba un archivo de ese directorio al arrancar, así que cada terminal nuevo mostraba un error y la herramienta desapareció del `PATH`. Nada en la tarea pedía tocar nada fuera del repositorio. Ahora no se puede borrar nada fuera del worktree y de la carpeta temporal del agente, y un agente que cree que la causa es el estado global lo dice y le pasa el comando a una persona.
 
 **Corrige solo lo que has tocado.** Ejecutar `vp check --fix` sobre todo el repositorio reescribió la configuración compartida del editor en `.vscode/settings.json` y dejó el cambio preparado para el commit. Nuestra documentación dice ahora que formatees y analices solo los archivos que has cambiado, nombrándolos uno a uno. Un agente con un corrector para todo el repositorio es un agente con un diff de todo el repositorio.
 
-Las rutas que necesitan el sí de una persona están en AGENTS.md, y esa lista prevalece sobre cualquier cosa que diga un encargo. Un encargo que necesita uno de esos archivos cita la aprobación del propietario para ese archivo; sin ella, el agente se detiene antes de cambiarlo e informa de lo que cambiaría. Un «haz lo que te parezca correcto» genérico no cuenta, y nuestro harness se negó a tratarlo como una aprobación. Esa fricción es justo lo que se busca: una aprobación que nombra el cambio es una aprobación que el propietario ha dado de verdad.
+Las rutas que necesitan el sí de una persona están en AGENTS.md, y esa lista prevalece sobre cualquier cosa que diga un encargo. Un encargo que necesita uno de esos archivos lo nombra como un archivo que un mantenedor ha autorizado de forma explícita para esa tarea; sin eso, el agente se detiene antes de cambiarlo e informa de lo que cambiaría. Una instrucción genérica de usar el propio criterio no cuenta, y nuestro harness se negó a tratar una así como aprobación. Esa fricción es justo lo que se busca: un visto bueno que nombra el cambio es un visto bueno que se ha dado de verdad.
 
 ## Cómo hacerle un encargo a un agente
 
@@ -350,7 +350,7 @@ Un agente nuevo solo sabe lo que pones en el encargo, y tú solo ves el resumen 
 
 Un buen encargo responde, en este orden:
 
-- **El objetivo, en palabras del propietario.** Cítalas. Al parafrasear se pierde justo la parte que le importaba al propietario.
+- **El objetivo, en palabras del solicitante.** Cítalas. Al parafrasear se pierde justo la parte que importaba.
 - **Qué significa terminado.** Los comandos, en orden, y qué debe incluir el informe.
 - **Alcance y lo que queda fuera.** Qué cambiar y qué dejar como está, incluido el trabajo que otro agente está haciendo en paralelo.
 - **Lo que ya se sabe.** Lo que descartaste, lo que probaste, dónde está la evidencia. Un agente al que le das tu hipótesis tiende a devolverla confirmada, así que dale hechos y archivos, no tu conclusión.
@@ -372,7 +372,7 @@ Cada línea de nuestros encargos tiene un incidente detrás, y esa es una buena 
 | Haz squash en un solo commit antes de hacer push                                        | No se pudo hacer rebase de #244 con ocho commits                                               |
 | Rebase, nunca merge; force-push con lease, solo en tu rama                              | Un commit de merge ocultó una resolución; #144 se volvió a integrar como #149                  |
 | Informa del código de salida de cada comando, en el commit subido                       | «Terminado» con la suite del navegador aún en marcha; la entrada sin subir de #240             |
-| Nunca borres nada fuera de tu worktree                                                  | El borrado del directorio de una herramienta global rompió la shell del propietario            |
+| Nunca borres nada fuera de tu worktree                                                  | El borrado del directorio de una herramienta global rompió la shell del usuario                |
 
 Cuando varios agentes trabajan a la vez, cuéntale a cada uno qué hacen los demás allí donde sus trabajos se tocan. Este artículo lo escribió un agente mientras otro escribía en paralelo [el primer artículo de la serie](/blog/ai-coding-agent-guardrails), y el encargo decía qué temas correspondían al otro artículo. Sin esa línea, los dos habrían escrito la misma sección, y el segundo en fusionarse habría entrado en conflicto con el primero.
 
@@ -385,7 +385,7 @@ Revisa en el orden que antes detecta los fallos. La mayoría de los problemas de
 3. **El alcance.** ¿Cambió lo que se le pidió, y nada más? Los agentes arreglan cosas por el camino. Los cambios que nadie ha pedido van en su propia pull request, donde se pueden revisar por lo que son.
 4. **Causa raíz o apaño.** ¿La corrección cambió dónde se manifiesta el fallo, o lo que lo provoca? Una prueba que espera más, una condición que se salta el caso que falla o un reintento alrededor de una condición de carrera es un apaño hasta que se demuestre lo contrario.
 5. **Pruebas que se han vuelto más fáciles.** Fíjate en las aserciones cambiadas, los tiempos de espera aumentados, los nuevos skips y los nuevos mocks. Cuando las pruebas unitarias se quedaban sin tiempo en una máquina ocupada, #191 las arregló quitándoles el trabajo que no necesitaban, y su descripción lo dice: «No se aumentó ningún tiempo de espera y ninguna prueba recibió un tiempo de espera propio».
-6. **Rutas protegidas.** ¿Tocó el diff algo de la lista de revisión humana? Si es así, ¿se cita la aprobación del propietario para ese archivo?
+6. **Rutas protegidas.** ¿Tocó el diff algo de la lista de revisión humana? Si es así, ¿dio un mantenedor un visto bueno explícito para ese archivo antes de que cambiara?
 7. **Todo lo que afecta el cambio.** La documentación, el README, los textos y el registro de cambios, en todos los idiomas. Una regla que hace cumplir una comprobación no necesita revisión; una regla que solo hace cumplir quien revisa necesita este paso.
 8. **El historial.** Un commit, un título convencional que se convertirá en el asunto del squash y ninguna línea de atribución.
 
@@ -439,13 +439,13 @@ El límite de uso nos enseñó el hábito más útil de la semana: una tarea tie
 
 - **La rama.** Los agentes hacen commit en su rama en cuanto un paso funciona, incluso antes de que esté terminado. Un worktree con commits sobrevive a todo aquello a lo que el agente no sobrevive.
 - **La pull request.** La descripción contiene el plan, las decisiones y los resultados de la verificación. Ábrela pronto y actualízala a medida que cambie el plan.
-- **El registro de tareas.** Un archivo recoge cada petición abierta del propietario, con su estado, la rama o la pull request y el siguiente paso, y se actualiza en el momento en que algo cambia. Cuando el límite se restableció el 20 de noviembre, el trabajo se reanudó desde ese archivo: las pull requests en cola se fusionaron, a #244 se le hizo rebase y los agentes detenidos se reiniciaron con sus ramas y una nota de dónde se habían quedado.
+- **El registro de tareas.** Un archivo recoge cada petición abierta, con su estado, la rama o la pull request y el siguiente paso, y se actualiza en el momento en que algo cambia. Cuando el límite se restableció el 20 de noviembre, el trabajo se reanudó desde ese archivo: las pull requests en cola se fusionaron, a #244 se le hizo rebase y los agentes detenidos se reiniciaron con sus ramas y una nota de dónde se habían quedado.
 
 ### Las versiones necesitan la misma disciplina
 
 Dos lecciones de proceso salieron de publicar versiones de la CLI, un repositorio privado aparte con los mismos agentes y las mismas reglas. Aquí solo describimos el proceso; [el quinto artículo de esta serie](/blog/releasing-a-paid-cli-safely) trata el pipeline de publicación en sí.
 
-- **Registra una versión después de que exista.** El flujo de trabajo de publicación creaba las etiquetas de Git y las GitHub Releases cuando dejaba preparada una versión en npm, antes de que el propietario aprobara la publicación. Una versión preparada nunca llegó a publicarse, así que tres GitHub Releases describían paquetes que npm nunca sirvió. Ahora las etiquetas y las releases las escribe una ejecución aparte después de que npm sirva la versión, y la que no se publicó está marcada como tal.
+- **Registra una versión después de que exista.** El flujo de trabajo de publicación creaba las etiquetas de Git y las GitHub Releases cuando dejaba preparada una versión en npm, antes de que se aprobara la publicación. Una versión preparada nunca llegó a publicarse, así que tres GitHub Releases describían paquetes que npm nunca sirvió. Ahora las etiquetas y las releases las escribe una ejecución aparte después de que npm sirva la versión, y la que no se publicó está marcada como tal.
 - **Publica primero el lado que lee y después el que escribe.** Cuando la CLI y el sitio web comparten un contrato, un cambio en él tiene que llegar al servidor antes que a un cliente que lo envíe. Una versión de la CLI envió una respuesta que la API de licencias del sitio web, todavía en la versión anterior del contrato, rechazó. Nuestra propia comprobación end-to-end de la CLI publicada contra producción lo detectó, y una actualización del sitio web lo corrigió ese mismo día. Ahora, un cambio de contrato se publica primero en el sitio web.
 
 ## Actualización, noviembre de 2026 [#update-november-2026]
@@ -589,12 +589,12 @@ Añade lo que necesite tu control: una espera a un despliegue obligatorio, una c
 
 Rellena cada parte; no te dejes ninguna.
 
-- **Objetivo:** qué conseguir y por qué, citando las palabras del propietario.
+- **Objetivo:** qué conseguir y por qué, en palabras del solicitante.
 - **Terminado:** los comandos de la definición de terminado, en orden, y que cada uno debe terminar con 0 en el commit subido.
 - **Alcance:** qué cambiar; qué no cambiar; qué están haciendo otros agentes en paralelo y qué partes son suyas.
 - **Lo que se sabe:** qué se descartó, qué se probó, qué archivos y ejecuciones contienen la evidencia.
 - **Dónde:** la ruta del worktree, la rama y su base, la carpeta temporal, los puertos.
-- **Límites:** las rutas que necesitan aprobación, con la aprobación citada si se ha dado; los comandos que nunca hay que ejecutar; los procesos que nunca hay que detener.
+- **Límites:** las rutas que necesitan aprobación, y cuáles de ellas ha autorizado un mantenedor de forma explícita para esta tarea; los comandos que nunca hay que ejecutar; los procesos que nunca hay que detener.
 - **Si te bloqueas:** detente e informa de lo que harías y por qué.
 - **Informe:** la rama y el commit, subido o no; cada comando con su código de salida y su log; el número de la pull request y la ejecución de CI; qué cambió, qué se dejó fuera y por qué, y de qué no estabas seguro.
 
@@ -606,7 +606,7 @@ Rellena cada parte; no te dejes ninguna.
 - El cambio se mantiene dentro del alcance; cualquier otra cosa es una pull request aparte.
 - La corrección ataca una causa, no el sitio donde se manifiesta el síntoma.
 - Ninguna prueba se ha vuelto más fácil: ninguna aserción más débil, ningún tiempo de espera aumentado, ningún skip nuevo ni ningún mock sin explicar.
-- Ninguna ruta protegida ha cambiado sin una aprobación citada.
+- Ninguna ruta protegida ha cambiado sin el visto bueno explícito de un mantenedor.
 - La documentación, el README, los textos y el registro de cambios están actualizados en todos los idiomas.
 - Un commit, un título convencional y ninguna línea de atribución.
 - Has preguntado qué decidió no hacer el agente y has leído la respuesta.

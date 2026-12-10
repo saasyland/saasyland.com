@@ -6,7 +6,7 @@ metaDescription: "Release a paid CLI on npm safely: staged publishing with 2FA a
 excerpt: "A version on npm is permanent, and a paid CLI also downloads what it generates and talks to a licence server. This guide covers the release pipeline that lets AI agents do everything up to the registry while a person approves the one step that cannot be undone, with the incidents that shaped it."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-05
+updated: 2026-12-10
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Three rows of squares cross a cyan line from grey to white, and the last square of every row is framed in cyan."
 tags:
@@ -97,7 +97,7 @@ A merge can be reverted with another merge. A release cannot, for three reasons.
 
 AI agents change where the risk sits. They are fast and thorough at the reversible parts: writing changesets, keeping a version pull request current, editing workflows, writing release notes in <RepositoryFact name="languages" /> languages, checking the registry afterwards. They are exactly as confident about the irreversible part as about everything else. So the design principle of this post is simple: let the agents do everything up to the registry, make every step before it safe to run twice, and put a human key on the one step that is neither reversible nor repeatable.
 
-A word on the setup, so you can map it to yours. The SaaSy Land CLI is three npm packages, `saasyland`, `create-saasyland` and `@saasyland/stack`, released from a private GitHub repository with Changesets 3 and GitHub Actions. As of 25 November 2026, previews go out on npm’s <RepositoryFact name="cliReleaseChannel" /> tag, the latest being 0.1.0-beta.5 of 20 November (the [release notes](/docs/cli/releases) list every preview since), and customers run <RepositoryFact name="cliPackageSpec" />; `latest` still holds the `0.0.0` placeholder that reserved the names. The agents are Claude Code sessions, a lead and the workers it briefs, and they own the CLI end to end. When the owner handed it over, he asked for "versioning, changelog and everything as professional as possible", released "in batches that make real sense". He approves every publication.
+A word on the setup, so you can map it to yours. The SaaSy Land CLI is three npm packages, `saasyland`, `create-saasyland` and `@saasyland/stack`, released from a private GitHub repository with Changesets 3 and GitHub Actions. As of 25 November 2026, previews go out on npm’s <RepositoryFact name="cliReleaseChannel" /> tag, the latest being 0.1.0-beta.5 of 20 November (the [release notes](/docs/cli/releases) list every preview since), and customers run <RepositoryFact name="cliPackageSpec" />; `latest` still holds the `0.0.0` placeholder that reserved the names. The agents are Claude Code sessions, a lead and the workers it briefs, and they own the CLI end to end: versioning, changelogs and releases in batches that each make sense on their own. A person approves every publication.
 
 ## The pipeline at a glance
 
@@ -192,7 +192,7 @@ Trusted publishing lets CI publish "using short-lived, cryptographically-signed 
 - **The trusted publisher may stage and nothing else.** With npm’s CLI that is `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, leaving `--allow-publish` off. For a trusted publisher, npm’s docs say, "`npm stage publish` is always allowed", while direct publishing and dist-tag changes are separate options, off unless a maintainer turns them on.
 - **Publishing access requires two-factor authentication and disallows tokens.** npm notes that this "only affects traditional token authentication", so the trusted publisher keeps working while no token, stored anywhere, can publish.
 
-A trusted publisher is configured in a package’s settings on npmjs.com, so a new package name costs one manual step: the owner publishes a `0.0.0` placeholder by hand, with two-factor authentication, then adds the trusted publisher and the access setting. That is why `latest` holds `0.0.0` today.
+A trusted publisher is configured in a package’s settings on npmjs.com, so a new package name costs one manual step: a maintainer publishes a `0.0.0` placeholder by hand, with two-factor authentication, then adds the trusted publisher and the access setting. That is why `latest` holds `0.0.0` today.
 
 On GitHub’s side, the workflow starts with `permissions: {}`, and each job asks for what it needs. The Changesets guide puts it plainly: "make sure the `id-token: write` is only set on the job that needs to publish."
 
@@ -220,7 +220,7 @@ npm error code ENEEDAUTH
 npm error need auth This command requires you to be logged in to https://registry.npmjs.org/
 ```
 
-The message tells you to log in. The real reason was that the OIDC token exchange had failed, and npm writes that reason at verbose level, into a debug log on the runner that is deleted with the job. We made the stage job upload `~/.npm/_logs/` as an artifact whenever it fails, and the log of the next failure named the cause: npm found no trusted publisher that matched the run’s repository, workflow and environment. npm’s docs warn about exactly this: "npm does not verify your trusted publisher configuration when you save it", and "All fields are case-sensitive and must be exact." Once the settings on npmjs.com matched the workflow, a re-run of the failed job staged 0.1.0-beta.0 at 18:24, and the owner approved it four minutes later.
+The message tells you to log in. The real reason was that the OIDC token exchange had failed, and npm writes that reason at verbose level, into a debug log on the runner that is deleted with the job. We made the stage job upload `~/.npm/_logs/` as an artifact whenever it fails, and the log of the next failure named the cause: npm found no trusted publisher that matched the run’s repository, workflow and environment. npm’s docs warn about exactly this: "npm does not verify your trusted publisher configuration when you save it", and "All fields are case-sensitive and must be exact." Once the settings on npmjs.com matched the workflow, a re-run of the failed job staged 0.1.0-beta.0 at 18:24, and it was approved four minutes later.
 
 The lesson reaches beyond npm. When an authentication layer fails, its error message usually describes the fallback it tried last, not the step that failed first. Keep the tool’s debug log from every failed release job, with a short retention, and read it before you change anything.
 
@@ -312,7 +312,7 @@ Our first release workflow created the Git tags and GitHub Releases right after 
 | 0.1.0-beta.4 | 20 November, 09:49          | 20 November, 09:51      | 20 November, 10:11 |
 | 0.1.0-beta.5 | 20 November, 11:18          | 20 November, 11:45      | 20 November, 11:44 |
 
-0.1.0-beta.3 was staged on 17 November and was still waiting for approval three days later, when the next beta, carrying all of its changes and one more, was cut and staged. The owner approved 0.1.0-beta.4. 0.1.0-beta.3 never reached npm, and `npm view saasyland versions` lists 0.1.0-beta.2 and then 0.1.0-beta.4. The repository, though, had three tags and three GitHub Releases for it, describing packages nobody could install. Even for the four betas that reached npm this way, the Releases came first, by four minutes to four and a half hours. The workflow was right about everything except the one thing it could not know: whether, and when, a person would approve.
+0.1.0-beta.3 was staged on 17 November and was still waiting for approval three days later, when the next beta, carrying all of its changes and one more, was cut and staged. 0.1.0-beta.4 was approved instead. 0.1.0-beta.3 never reached npm, and `npm view saasyland versions` lists 0.1.0-beta.2 and then 0.1.0-beta.4. The repository, though, had three tags and three GitHub Releases for it, describing packages nobody could install. Even for the four betas that reached npm this way, the Releases came first, by four minutes to four and a half hours. The workflow was right about everything except the one thing it could not know: whether, and when, a person would approve.
 
 ### Ask npm, then tag
 
@@ -320,7 +320,7 @@ We moved tags and Releases into a separate job that asks the registry first. For
 
 Both checks are deliberately plain. A version counts as served only when `npm view` prints exactly that version, so a missing version, a network error and an unexpected answer all count as not served, and nothing is tagged. A tag counts as present only when Git resolves its full ref, so a branch with the same name cannot pass for it. The release kit at the end of this post has a generic version of the check for a single package.
 
-The job runs three ways: right after staging, where it usually finds the version still waiting; by hand, which the lead agent does as soon as the owner approves; and once a day as a fallback. Its runs on one branch share a concurrency group and queue instead of overlapping, so two runs never tag at once, and it fetches every tag first, so it creates only what is missing and can run any number of times.
+The job runs three ways: right after staging, where it usually finds the version still waiting; by hand, which the lead agent does as soon as a version is approved; and once a day as a fallback. Its runs on one branch share a concurrency group and queue instead of overlapping, so two runs never tag at once, and it fetches every tag first, so it creates only what is missing and can run any number of times.
 
 0.1.0-beta.5 was the first release through it. Its release run’s records job ran at 11:25 UTC and found the version not yet served. npm served it at 11:44:37; the lead agent started the records workflow at 11:45:27, and the three Releases appeared at 11:45:51.
 
@@ -365,7 +365,7 @@ If any changeset is pending and all of them are empty, the mode is `none`, and t
 
 ### The fix and the rules
 
-A follow-up pull request removed the empty changeset five minutes later. The next run selected `publish`, staged 0.1.0-beta.5 at 11:25, and the owner approved it at 11:44. Our policy now says that empty changesets belong on `main` only, and that a change made directly on `beta` that customers cannot notice, such as a changelog correction, carries no changeset, with its failing changeset check as the one failure allowed.
+A follow-up pull request removed the empty changeset five minutes later. The next run selected `publish`, staged 0.1.0-beta.5 at 11:25, and it was approved at 11:44. Our policy now says that empty changesets belong on `main` only, and that a change made directly on `beta` that customers cannot notice, such as a changelog correction, carries no changeset, with its failing changeset check as the one failure allowed.
 
 Two rules carry over to any team:
 
@@ -399,20 +399,20 @@ Our release workflow works this way, so every push to a release branch gets its 
 
 ## Who holds which key
 
-The agents run the release; the owner holds what cannot be undone.
+The agents run the release; a maintainer holds what cannot be undone.
 
-| Task                                    | Agents                                                                   | Owner                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Changesets and the version pull request | Write them, review the notes and merge when the batch is complete        | Nothing                                                                            |
-| Release workflows                       | Write the change and prove it, for example with a probe run              | Approves every change to the files that decide what reaches npm, with a quoted yes |
-| Build, test, pack and stage             | Nothing: CI does it on the merge commit                                  | Nothing                                                                            |
-| Approve or reject a staged version      | Hand over the exact stage ids                                            | Approves or rejects with two-factor authentication                                 |
-| Tags and GitHub Releases                | Start the records workflow right after the approval                      | Nothing                                                                            |
-| A new package name                      | Prepare it on `main` and write the exact steps                           | Publishes the placeholder and sets up its trusted publisher                        |
-| A bad version                           | Write the deprecation message and the fix                                | Runs `npm deprecate` with two-factor authentication                                |
-| Release notes and verification          | Install from npm in a clean directory, write the notes in every language | Reviews                                                                            |
+| Task                                    | Agents                                                                   | Maintainer                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Changesets and the version pull request | Write them, review the notes and merge when the batch is complete        | Nothing                                                                         |
+| Release workflows                       | Write the change and prove it, for example with a probe run              | Gives an explicit go-ahead before the files that decide what reaches npm change |
+| Build, test, pack and stage             | Nothing: CI does it on the merge commit                                  | Nothing                                                                         |
+| Approve or reject a staged version      | Hand over the exact stage ids                                            | Approves or rejects with two-factor authentication                              |
+| Tags and GitHub Releases                | Start the records workflow right after the approval                      | Nothing                                                                         |
+| A new package name                      | Prepare it on `main` and write the exact steps                           | Publishes the placeholder and sets up its trusted publisher                     |
+| A bad version                           | Write the deprecation message and the fix                                | Runs `npm deprecate` with two-factor authentication                             |
+| Release notes and verification          | Install from npm in a clean directory, write the notes in every language | Reviews                                                                         |
 
-The release workflow, the Changesets configuration and the package fields that decide what reaches npm are on the CLI repository’s human-review list, so every pull request that changes them, such as the one that changed how releases are recorded, quotes the owner’s written go-ahead. The same instruction file tells agents never to publish or run `npm trust`. And no agent holds an npm credential, because none exists: every package disallows publishing with tokens, and the only automated identity that can stage is the release workflow itself.
+The release workflow, the Changesets configuration and the package fields that decide what reaches npm are on the CLI repository’s human-review list, so every change to them, such as the one that changed how releases are recorded, needs an explicit go-ahead from a maintainer before it is made, and its pull request describes the change only. The same instruction file tells agents never to publish or run `npm trust`. And no agent holds an npm credential, because none exists: every package disallows publishing with tokens, and the only automated identity that can stage is the release workflow itself.
 
 Verification does not end at the release. The website’s journey suite runs on the schedule <RepositoryFact name="journeySchedule" /> in UTC: it buys each tier in Polar’s sandbox on the preview deployment, then drives the published CLI, straight from npm, through activation, the machine limits, deactivation and the refund that ends the licence:
 
@@ -426,7 +426,7 @@ The principle is the one this post started from. Agents may do anything that is 
 
 A version on npm is permanent, so rollback means moving forward.
 
-- **Deprecate, then ship a patch.** `npm deprecate` with a message that names the fix, for example "Breaks init on Windows. Use 1.4.1 or later.", run by the owner with two-factor authentication. The fix goes through the same pipeline as any release. A security fix or a fix for data loss is released at once, without waiting for its batch.
+- **Deprecate, then ship a patch.** `npm deprecate` with a message that names the fix, for example "Breaks init on Windows. Use 1.4.1 or later.", run by a maintainer with two-factor authentication. The fix goes through the same pipeline as any release. A security fix or a fix for data loss is released at once, without waiting for its batch.
 - **Never unpublish.** It breaks every project and script that pinned the version, and the version number can never be used again.
 - **Reject what is only staged.** `npm stage reject <stage id>` removes a staged version without publishing it, again with two-factor authentication.
 - **Mind the version you rejected.** A rejected version is still the version in the repository, and still missing from npm, so the next push without a pending changeset stages it again. Land the fix, with its changeset, before anything else.
@@ -442,7 +442,7 @@ In the spirit of the rest of the series, here is where our own release process i
 - **No alarm for "nothing to do".** A release run that selects no work while the branch’s version is missing from npm fails nothing.
 - **A late safety net.** The scheduled records run starts hours after its time, so the lead agent starts it by hand after each approval.
 - **One approver.** 0.1.0-beta.3 waited three days for approval and was superseded. A release that depends on one person’s second factor moves at that person’s pace.
-- **No run against the live API before a release.** [The first post](/blog/ai-coding-agent-guardrails) describes the guardrail we want: the published CLI run against production in CI before each release. It needs a licence key as a CI secret, a human-review change that waits for the owner.
+- **No run against the live API before a release.** [The first post](/blog/ai-coding-agent-guardrails) describes the guardrail we want: the published CLI run against production in CI before each release. It needs a licence key as a CI secret, a human-review change that waits for a maintainer’s go-ahead.
 
 ## A release kit you can copy
 
@@ -556,7 +556,7 @@ export const verifiedContent = (archive: Buffer, answer: BundleAnswer, pinned: s
 }
 ```
 
-**Release rules for your instruction file**, so agents prepare what the owner will approve:
+**Release rules for your instruction file**, so agents prepare what a maintainer will approve:
 
 ```md
 ## Releases

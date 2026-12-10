@@ -6,7 +6,7 @@ metaDescription: "Quais arquivos o Claude Code, o Codex, o Copilot e o Cursor le
 excerpt: "Um arquivo de instruções é o único texto que toda sessão de um agente lê. Este guia começa por qual arquivo cada agente de programação lê e depois mostra o que colocar nele e o que passar para as verificações, como escrever regras que um agente segue, a definição de pronto, os caminhos que precisam de uma pessoa e como manter o arquivo curto e fiel ao código, com a história do nosso próprio AGENTS.md e um modelo para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-10
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco fileiras de quadrados cinza, de comprimentos diferentes como as linhas de um arquivo curto, cruzam uma linha ciano e se tornam dois quadrados brancos cada uma; uma fileira é riscada antes da linha, e o último quadrado branco tem uma moldura ciano."
 tags:
@@ -201,7 +201,7 @@ Uma regra em um arquivo de instruções é lida no meio de uma tarefa, ao lado d
 
 ### Exemplo prático: uma regra, três versões
 
-A primeira regra do nosso arquivo mostra como uma regra amadurece. Quando o #122 restaurou o arquivo, em 13 de novembro de 2026, a regra era absoluta: “Nenhum comentário em lugar nenhum: código, testes, scripts, configuração, CSS.” No dia seguinte, o #133 deu com a primeira exceção que a regra não tinha previsto, os arquivos gerados que uma ferramenta escreve com os seus próprios comentários, e a regra ganhou uma frase: “Só os arquivos gerados (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) estão isentos.” Em 25 de novembro, o dono decidiu que um comentário é aceitável quando é realmente necessário e aponta para outro lugar, e o #396 mudou a regra, a regra de lint e a verificação de conteúdo em um único pull request:
+A primeira regra do nosso arquivo mostra como uma regra amadurece. Quando o #122 restaurou o arquivo, em 13 de novembro de 2026, a regra era absoluta: “Nenhum comentário em lugar nenhum: código, testes, scripts, configuração, CSS.” No dia seguinte, o #133 deu com a primeira exceção que a regra não tinha previsto, os arquivos gerados que uma ferramenta escreve com os seus próprios comentários, e a regra ganhou uma frase: “Só os arquivos gerados (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) estão isentos.” Em 25 de novembro, a regra foi flexibilizada para permitir um comentário que seja realmente necessário e aponte para outro lugar, e o #396 mudou a regra, a regra de lint e a verificação de conteúdo em um único pull request:
 
 ```md title="AGENTS.md"
 1. No comment unless it is really needed, and then only one line that links to where the reason lives (an `https://` docs page, README, roadmap or upstream issue, or a `/docs/` path) after a few words, or the `# v4` version tag after an action pinned to a commit SHA; explanations, banners, TODOs and commented-out code go into the docs, the commit message or the pull request. Generated files (`src/routeTree.gen.ts`, `src/types/worker-configuration.d.ts`) are exempt.
@@ -252,7 +252,7 @@ Escrever bem a lista exige quatro práticas.
 
 **Coloque o código sensível onde a lista já aponta.** Uma lista de caminhos descreve onde o código está, e refatorações movem código. Quando os pull requests de #143 a #183 dividiram as nossas permissões, os plugins do Better Auth e o acesso aos cursos em arquivos por funcionalidade dentro de `src/data/`, esses arquivos saíram da pasta protegida `src/integrations/better-auth/`, e a lista teve de ir atrás deles: o #178 acrescentou três entradas para os arquivos movidos, ao lado de uma para a API de licenças da CLI, e em 23 de novembro a lista tinha nove. Quando o #376 trouxe esse código de volta para as pastas protegidas e para `src/modules/lesson/lesson.access.ts`, a lista encolheu para seis. A regra geral: quando uma refatoração move código relevante para a segurança, leve-o para um caminho que a lista já protege, em vez de ensinar um caminho novo à lista.
 
-**Nunca a parafraseie.** Na nossa configuração, um agente líder escreve um briefing para cada executor, e os briefings costumavam resumir a lista. Um briefing descreveu `src/integrations/polar/` como o código da Polar que lê secrets, um conjunto mais estreito do que a pasta inteira que o arquivo lista. O executor alterou de boa-fé um arquivo de build nessa pasta (#378) e disse isso no seu pull request; o arquivo não lê nenhum secret, e mesmo assim estava fora do que o dono tinha aprovado. Todo briefing agora cola a seção palavra por palavra, com os arquivos exatos que uma tarefa está aprovada a alterar, e o resumo de um limite é tratado como um limite diferente.
+**Nunca a parafraseie.** Na nossa configuração, um agente líder escreve um briefing para cada executor, e os briefings costumavam resumir a lista. Um briefing descreveu `src/integrations/polar/` como o código da Polar que lê secrets, um conjunto mais estreito do que a pasta inteira que o arquivo lista. O executor alterou de boa-fé um arquivo de build nessa pasta (#378) e disse isso no seu pull request; o arquivo não lê nenhum secret, e mesmo assim estava fora do que a aprovação para aquela tarefa cobria. Todo briefing agora cola a seção palavra por palavra, com os arquivos exatos que uma tarefa está aprovada a alterar, e o resumo de um limite é tratado como um limite diferente.
 
 **Inclua as próprias verificações.** Um agente a quem se pede para fazer passar uma verificação que falha pode corrigir o código ou enfraquecer a verificação, e a segunda opção costuma ser mais curta. A nossa lista cita `.github/workflows/`. Ela ainda não cita `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, nem `scripts/`, onde ficam as verificações de conteúdo, embora [o primeiro post](/blog/ai-coding-agent-guardrails) tenha dito que eles pertencem a ela. Essa é a próxima lacuna que vamos fechar.
 
@@ -271,7 +271,7 @@ O que um agente não consegue ver é a decisão por trás do layout. Uma base de
 
 ### Exemplo prático: a seção que cresceu sete vezes
 
-A nossa seção “Where code goes” (onde fica o código) tinha 115 palavras quando o #122 restaurou o arquivo. Em 1º de dezembro de 2026, tinha 860, no mesmo número de itens, e 36 das 48 mudanças no arquivo desde o #122 mexeram nela. A maior parte desse crescimento veio de um design que chegou e foi embora em dez dias. A partir do #143, em 14 de novembro, cada funcionalidade opcional, que chamávamos de área, declarava as suas rotas, permissões, entradas de menu e handlers do Worker em arquivos próprios, reunidos por arquivos barrel, e todo pull request que acrescentava um tipo de contribuição acrescentava uma frase à seção. Depois, o dono reverteu o design: uma lista vive uma única vez, no arquivo que a renderiza ou executa. Em 24 e 25 de novembro, os pull requests de #371 a #384 apagaram `src/areas` e todos os barrels, e reescreveram a seção mais uma vez.
+A nossa seção “Where code goes” (onde fica o código) tinha 115 palavras quando o #122 restaurou o arquivo. Em 1º de dezembro de 2026, tinha 860, no mesmo número de itens, e 36 das 48 mudanças no arquivo desde o #122 mexeram nela. A maior parte desse crescimento veio de um design que chegou e foi embora em dez dias. A partir do #143, em 14 de novembro, cada funcionalidade opcional, que chamávamos de área, declarava as suas rotas, permissões, entradas de menu e handlers do Worker em arquivos próprios, reunidos por arquivos barrel, e todo pull request que acrescentava um tipo de contribuição acrescentava uma frase à seção. Depois, o design foi revertido: uma lista vive uma única vez, no arquivo que a renderiza ou executa. Em 24 e 25 de novembro, os pull requests de #371 a #384 apagaram `src/areas` e todos os barrels, e reescreveram a seção mais uma vez.
 
 Duas coisas deram certo, e elas são as lições. A seção mudou no mesmo pull request que o código todas as vezes, então nunca descreveu um layout que não existia. E as regras que importavam viraram testes, então as frases que as descrevem agora terminam citando o teste:
 
@@ -350,9 +350,9 @@ A história de um arquivo de instruções é o melhor registro do que os agentes
 | 20 de novembro      | O #253 acrescenta o inventário de fluxos; o #256 acrescenta o histórico linear                                                                                    | Fluxos de usuário sem teste; documentação que mandava os agentes fazer merge da `main` nas suas branches |
 | 21 de novembro      | O #269 acrescenta a faixa de portas; o #277 reescreve a definição de pronto                                                                                       | Execuções de teste em paralelo colidiam; a fila de merge substituiu as execuções completas locais        |
 | 22 de novembro      | O #316 acrescenta a verificação de skills à regra 12                                                                                                              | As skills de agente documentavam versões de pacotes que tinham mudado                                    |
-| 24 e 25 de novembro | Os pull requests de #371 a #384 apagam `src/areas`, e o arquivo registra isso                                                                                     | O dono reverteu o design de plug-ins                                                                     |
-| 25 de novembro      | O #396 permite um comentário de uma linha com um link                                                                                                             | O dono flexibilizou a proibição para os comentários que apontam para outro lugar                         |
-| 26 de novembro      | O #422 acrescenta o guia de estilo e o glossário de alemão ao lado dos de polonês                                                                                 | O dono rejeitou traduções palavra por palavra                                                            |
+| 24 e 25 de novembro | Os pull requests de #371 a #384 apagam `src/areas`, e o arquivo registra isso                                                                                     | O design de plug-ins foi revertido                                                                       |
+| 25 de novembro      | O #396 permite um comentário de uma linha com um link                                                                                                             | A proibição de comentários foi flexibilizada para os que apontam para outro lugar                        |
+| 26 de novembro      | O #422 acrescenta o guia de estilo e o glossário de alemão ao lado dos de polonês                                                                                 | As traduções precisaram deixar de seguir o inglês palavra por palavra                                    |
 
 Quatro lições saem da tabela, e nenhuma delas é específica do nosso stack.
 
@@ -416,7 +416,7 @@ Run a single test file while you work, the whole suite before you push. Never ru
 
 ## Human review required
 
-Do not change these without a maintainer's written yes that names the paths:
+Do not change these without a maintainer's explicit go-ahead that names the paths:
 
 - `prisma/migrations/`: applied to production and irreversible.
 - `src/server/billing/` and `src/app/api/webhooks/`: money; a handler must stay idempotent.

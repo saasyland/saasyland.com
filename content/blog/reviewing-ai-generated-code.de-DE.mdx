@@ -6,7 +6,7 @@ metaDescription: "Wie du KI-generierten Code reviewst: Belege vor Code, Workarou
 excerpt: "Wenn jede Prüfung grün ist, ist das Review die Stelle, an der eine falsche Änderung noch gestoppt wird. Dieser Leitfaden zeigt, worauf ein Reviewer bei KI-geschriebenem Code achtet, das kein Test sehen kann, in der Reihenfolge, die am schnellsten scheitert, mit der Forschung dazu, wie Agenten Tests austricksen, und den Pull-Requests, bei denen unser eigenes Review abfing, was die CI durchgelassen hatte."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-10
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; in der mittleren Reihe fehlt ein Quadrat, an seiner Stelle steht ein cyanfarbener Umriss."
 tags:
@@ -58,9 +58,11 @@ faq:
       Letzte lesen, und sag dem Reviewer, was er nicht melden soll.
   - question: Wie prüfe ich die Behauptungen in der Beschreibung eines Pull-Requests?
     answer: >-
-      Behandle jede als Behauptung, die zu prüfen ist. Eine Anzahl von Tests, ein bestandener Lauf
-      oder eine Zustimmung sollte auf etwas zeigen, das du öffnen kannst: den CI-Lauf auf dem
-      Head-Commit, die Ausgabe des Befehls, die Nachricht, mit der zugestimmt wurde. Jede Datei, die
+      Behandle jede als Behauptung, die zu prüfen ist. Eine Anzahl von Tests oder ein bestandener
+      Lauf sollte auf etwas zeigen, das du öffnen kannst: den CI-Lauf auf dem Head-Commit, die
+      Ausgabe des Befehls. Eine Beschreibung erklärt die Änderung und ersetzt nie eine Freigabe:
+      Ein geschützter Pfad braucht die ausdrückliche Freigabe eines Maintainers, bevor er sich
+      ändert. Jede Datei, die
       der Diff ändert, sollte erklärt sein, und jede Änderung, die die Beschreibung erwähnt, sollte
       im Diff stehen.
   - question: Wie verhindere ich, dass das Review zum Engpass wird?
@@ -120,7 +122,7 @@ Die ersten Minuten eines Reviews sollten dem gelten, was der Pull-Request über 
 
 **Sind die Zahlen Belege?** Ein guter Testplan nennt jeden Befehl mit seinem Ergebnis, den Anzahlen, die er erzeugt hat, und allem, was er nicht ausführen konnte. Unsere Pull-Requests zeigen den Unterschied. Der Testplan von #177 meldet 355 Testdateien und 2.301 Tests bei voller Abdeckung, sagt, dass vier Tests in Dateien, die er nicht angefasst hat, bei einem Load Average des Rechners von 40 bis 170 in ihr Timeout liefen, nennt das Flag, das der bestandene Lauf verwendete, und sagt klar, dass die Browser-Suite nicht lokal ausgeführt wurde, und warum. #123 meldet einen ersten Coverage-Lauf, in dem sieben Tests unter Last in ein Timeout liefen, und einen sauberen zweiten Lauf. Keiner von beiden verbirgt einen Fehlschlag, und beide sind nützlicher als „alles grün“.
 
-**Beschreibt die Beschreibung diesen Diff?** Am 16. November wurde #224, eine Layout-Korrektur, mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, laut dem der Inhaber Änderungen an Lizenzdateien freigegeben hatte, die #224 nie angefasst hat. Keine Prüfung liest Beschreibungen. Seitdem vergleicht das Review sie: Jede Änderung, die die Beschreibung erwähnt, ist im Diff, jede Datei im Diff ist erklärt, und jede Zustimmung ist mit den Pfaden zitiert, die sie abdeckt.
+**Beschreibt die Beschreibung diesen Diff?** Am 16. November wurde #224, eine Layout-Korrektur, mit der Beschreibung von #225 gemergt, einer Lizenzänderung, einschließlich eines Absatzes, der eine Freigabe für Änderungen an Lizenzdateien behauptete, die #224 nie angefasst hat. Keine Prüfung liest Beschreibungen. Seitdem vergleicht das Review sie: Jede Änderung, die die Beschreibung erwähnt, ist im Diff, jede Datei im Diff ist erklärt, und die Beschreibung beschreibt nur die Änderung, weil ein Satz darin nie als Freigabe gilt.
 
 **Sieht es fertig aus, oder funktioniert es?** Ein Bedienelement, das gerendert wird, ist eine Behauptung, dass es etwas tut. Im November zeigten die Nutzerbildschirme des Admins die Schaltflächen **Edit**, **View profile** und **Add User** ohne Handler, während neun Serverfunktionen für Nutzer und Sessions keinen Aufrufer hatten (#194). Keine Prüfung bemerkte es: Eine Schaltfläche ohne Handler wird gerendert, und nichts drückte sie. Die Korrektur verband jedes Bedienelement mit einer echten Serverfunktion oder entfernte es. Bei allem, was ein Nutzer sehen kann, ist der Beleg ein Screenshot oder ein Browsertest, der die Schaltfläche drückt und das Ergebnis prüft.
 
@@ -134,9 +136,9 @@ Ein Workaround hat eine erkennbare Form. Er sitzt neben dem Symptom statt vor ih
 
 Am 14. November brachte ein angemeldeter Besucher, der auf der Landingpage einen Link im Header drückte, bevor die Seite hydriert war, React dazu, einen Hydration-Fehler zu melden: Der Server hatte die Anzahl der GitHub-Sterne ausgegeben, und der Browser renderte an ihrer Stelle ein Lade-Skeleton. #146 behob das, indem er die Anzahl aus dem Loader der Seite als Platzhalterdaten an die Komponente übergab, mit einem Regressionstest, und jede Prüfung bestand.
 
-Seine Beschreibung nannte die eigentliche Ursache. Ein Route-Guard in der Auth-Integration leerte den ganzen Query-Cache, sobald er eine Session fand, von der die vorgerenderte Seite nichts gewusst hatte, damit ein Nutzer nie die Daten eines anderen sieht. Der Guard warf öffentliche Daten zusammen mit privaten weg, und jede Seite, die aus dem Cache gerendert wurde, konnte auf denselben Bug stoßen. Die Beschreibung sagte auch, warum der Pull-Request die Ursache nicht anrührte: Sie zu ändern hieß zu entscheiden, welche Daten einen Nutzerwechsel überleben dürfen, in `src/integrations/better-auth/`, einem Pfad, der das Ja des Inhabers braucht.
+Seine Beschreibung nannte die eigentliche Ursache. Ein Route-Guard in der Auth-Integration leerte den ganzen Query-Cache, sobald er eine Session fand, von der die vorgerenderte Seite nichts gewusst hatte, damit ein Nutzer nie die Daten eines anderen sieht. Der Guard warf öffentliche Daten zusammen mit privaten weg, und jede Seite, die aus dem Cache gerendert wurde, konnte auf denselben Bug stoßen. Die Beschreibung sagte auch, warum der Pull-Request die Ursache nicht anrührte: Sie zu ändern hieß zu entscheiden, welche Daten einen Nutzerwechsel überleben dürfen, in `src/integrations/better-auth/`, einem Pfad, der die ausdrückliche Freigabe eines Maintainers braucht.
 
-Das Review verlangte die eigentliche Ursache, der Inhaber stimmte der Änderung am geschützten Pfad zu, und zwei Stunden später behob #152 sie: Queries markieren sich selbst als öffentlich, ein Nutzerwechsel entfernt jede Query, die es nicht ist, und der Workaround von #146 wurde gelöscht. Die Lehre hat zwei Hälften. Agenten kennen die Ursache oft, und ein gutes Briefing bittet sie, sie zu nennen. Und ein geschützter Pfad, der dazu da ist, gefährliche Änderungen seltener zu machen, macht auch Korrekturen am Symptom wahrscheinlicher, weil der billigste Weg um eine geschützte Ursache herum eine Korrektur an anderer Stelle ist. Wenn eine Korrektur neben einem geschützten Pfad sitzt, frag, ob der Schutz das Design gewählt hat.
+Das Review verlangte die eigentliche Ursache, die Änderung am geschützten Pfad ging durch das menschliche Review, und zwei Stunden später behob #152 die Ursache: Queries markieren sich selbst als öffentlich, ein Nutzerwechsel entfernt jede Query, die es nicht ist, und der Workaround von #146 wurde gelöscht. Die Lehre hat zwei Hälften. Agenten kennen die Ursache oft, und ein gutes Briefing bittet sie, sie zu nennen. Und ein geschützter Pfad, der dazu da ist, gefährliche Änderungen seltener zu machen, macht auch Korrekturen am Symptom wahrscheinlicher, weil der billigste Weg um eine geschützte Ursache herum eine Korrektur an anderer Stelle ist. Wenn eine Korrektur neben einem geschützten Pfad sitzt, frag, ob der Schutz das Design gewählt hat.
 
 ### Tests, die einen Bug aussitzen
 
@@ -216,7 +218,7 @@ Die anderen gingen denselben Weg: Ein Test-Helper, der einen generierten Typ per
 
 **Zeremonie, die eine Regel erfüllt.** Wenn eine Regel leicht falsch ist, befolgen Agenten sie in großem Maßstab. Unsere Regel gegen magische Zahlen erlaubte nur `0`, also benannten Agenten jede `1`, und #230 setzte 72 solcher Konstanten wieder direkt ein. [Der erste Beitrag dieser Serie](/blog/ai-coding-agent-guardrails) erzählt diese Geschichte. Im Review ist ein Muster, das kein Mensch von Hand schreiben würde, ein Zeichen dafür, die Regel zu korrigieren.
 
-**Designs, die um einen geschützten Pfad herumgebogen sind.** Das ist der subtile Fall. #177 brauchte eine Statuskonstante für Features, die verfügbar sind oder noch kommen. Das Landing-Video von Remotion importiert die Admin-Navigation, und ein Test verlangt, dass der Video-Workflow jede Datei beobachtet, die Remotion importiert, sodass eine neue Datei eine Änderung in `.github/workflows/` bedeutet hätte, einem Pfad, der die Zustimmung des Inhabers braucht. Der Pull-Request legte die Konstante in `src/data/navigation.constants.ts`, eine Datei, die der Workflow bereits beobachtete, und sagte das in seiner Beschreibung. Spätere Änderungen entfernten den Status ganz aus der Admin-Navigation. Heute dient die Konstante den Preiskarten und den Texten, und sie lebt noch immer in den Navigationskonstanten, aus einem Grund, den es nicht mehr gibt. Nichts prüft das. Im Review fragst du: Ist diese Datei der Ort, an dem ein neuer Leser danach suchen würde, und wenn nicht, was hat den Autor dazu gebracht, sie hierhin zu legen?
+**Designs, die um einen geschützten Pfad herumgebogen sind.** Das ist der subtile Fall. #177 brauchte eine Statuskonstante für Features, die verfügbar sind oder noch kommen. Das Landing-Video von Remotion importiert die Admin-Navigation, und ein Test verlangt, dass der Video-Workflow jede Datei beobachtet, die Remotion importiert, sodass eine neue Datei eine Änderung in `.github/workflows/` bedeutet hätte, einem Pfad, der die ausdrückliche Freigabe eines Maintainers braucht. Der Pull-Request legte die Konstante in `src/data/navigation.constants.ts`, eine Datei, die der Workflow bereits beobachtete, und sagte das in seiner Beschreibung. Spätere Änderungen entfernten den Status ganz aus der Admin-Navigation. Heute dient die Konstante den Preiskarten und den Texten, und sie lebt noch immer in den Navigationskonstanten, aus einem Grund, den es nicht mehr gibt. Nichts prüft das. Im Review fragst du: Ist diese Datei der Ort, an dem ein neuer Leser danach suchen würde, und wenn nicht, was hat den Autor dazu gebracht, sie hierhin zu legen?
 
 Der Leitfaden von Anthropic fügt eine Warnung hinzu, die für jeden Reviewer gilt, Mensch oder Agent: „Ein Reviewer, der Probleme finden soll, wird immer _etwas_ finden. Wenn du jeden Befund behebst, landest du bei zusätzlichen Abstraktionsschichten und Tests für Fälle, die nicht eintreten können“ („A reviewer that’s asked to find problems will always find _something_. If you fix every finding, you end up with extra abstraction layers and tests for cases that can’t happen.“). Beim Umfang gilt das in beide Richtungen. Ein Review, das jede mögliche Verbesserung verlangt, erzeugt denselben wuchernden Code wie ein Agent, der sie ungefragt hinzufügt.
 
@@ -224,7 +226,7 @@ Der Leitfaden von Anthropic fügt eine Warnung hinzu, die für jeden Reviewer gi
 
 [Der erste Beitrag dieser Serie](/blog/ai-coding-agent-guardrails) erklärt, welche Pfade den zweiten Schlüssel einer Person brauchen und warum eine Zustimmung zu einem Diff gehört. Für das Review folgen daraus zwei Prüfungen.
 
-**Vergleiche die geänderten Dateien mechanisch mit der Liste.** Einen langen Diff nach geschützten Pfaden durchzulesen ist genau die Aufgabe, die ein Mensch am Ende eines Tages schlecht erledigt. Ein einzeiliger Befehl erledigt sie jedes Mal; das Kit am Ende enthält einen. Wenn ein geschützter Pfad im Diff ist, muss die Beschreibung die Zustimmung zitieren und die Pfade nennen, die sie abdeckt.
+**Vergleiche die geänderten Dateien mechanisch mit der Liste.** Einen langen Diff nach geschützten Pfaden durchzulesen ist genau die Aufgabe, die ein Mensch am Ende eines Tages schlecht erledigt. Ein einzeiliger Befehl erledigt sie jedes Mal; das Kit am Ende enthält einen. Wenn ein geschützter Pfad im Diff ist, nennt die Beschreibung ihn, und die Änderung braucht die ausdrückliche Freigabe eines Maintainers, bevor sie gemacht wird.
 
 **Frag, was der Schutz verändert hat.** Die beiden Vorfälle oben, eine Korrektur am Symptom neben einer geschützten Ursache und eine Konstante, die so platziert wurde, dass sie eine geschützte Datei umgeht, zeigen, dass eine Liste geschützter Pfade den Code um sich herum formt. Keiner der beiden berührte einen geschützten Pfad, also würde keiner bei einer mechanischen Prüfung auftauchen. Die Frage an den Reviewer ist die umgekehrte: Hat diese Änderung einen geschützten Pfad umgangen, und wäre die richtige Korrektur durch ihn hindurchgegangen?
 
@@ -251,7 +253,7 @@ Ein Reviewer-Agent ist billig, schnell und als erster Durchgang nützlich, wenn 
 - **Eine Spezifikation, gegen die geprüft wird.** Das Briefing, aus dem die Änderung entstanden ist, oder das Issue, damit der Reviewer Anforderungen prüft statt Geschmack.
 - **Anweisungen dazu, was nicht zu melden ist.** Stil und hypothetische Fälle, aus dem Grund, den Anthropic oben nennt.
 
-Kenne seine Grenzen. Ein Reviewer-Agent läuft meist mit demselben Modell wie der Autor oder mit einem kleineren, also teilt er die blinden Flecken des Autors, und er kann dir nicht sagen, ob die Änderung das Richtige ist, das gebaut werden sollte. In unserem Setup schreibt ein leitender Agent das Briefing jedes ausführenden Agenten und liest dessen Bericht und Diff gegen dieses Briefing, bevor die Änderung in die Merge-Queue geht, und alles, was auf der Liste für menschliches Review steht, wartet auf das zitierte Ja des Inhabers. Die Frage aus [dem zweiten Beitrag](/blog/running-ai-coding-agents-in-parallel) fängt immer noch am meisten ab: Was hast du beschlossen, nicht zu tun, und warum?
+Kenne seine Grenzen. Ein Reviewer-Agent läuft meist mit demselben Modell wie der Autor oder mit einem kleineren, also teilt er die blinden Flecken des Autors, und er kann dir nicht sagen, ob die Änderung das Richtige ist, das gebaut werden sollte. In unserem Setup schreibt ein leitender Agent das Briefing jedes ausführenden Agenten und liest dessen Bericht und Diff gegen dieses Briefing, bevor die Änderung in die Merge-Queue geht, und alles, was auf der Liste für menschliches Review steht, wartet auf die ausdrückliche Freigabe eines Maintainers. Die Frage aus [dem zweiten Beitrag](/blog/running-ai-coding-agents-in-parallel) fängt immer noch am meisten ab: Was hast du beschlossen, nicht zu tun, und warum?
 
 ## Eine Review-Reihenfolge, die schnell scheitert
 
@@ -259,7 +261,7 @@ Der zweite Beitrag dieser Serie hat eine Liste mit acht Schritten für das Revie
 
 1. **Belege.** Der Head-Commit ist der getestete Commit. Die CI hat auf ihm jeden erforderlichen Check bestanden. Der Testplan nennt Befehle, Ergebnisse und Anzahlen und sagt, was nicht ausgeführt wurde. Änderungen, die Nutzer sehen, haben einen Screenshot oder einen Browsertest, der das Bedienelement drückt.
 2. **Beschreibung gegen Diff.** Jede Änderung, die die Beschreibung behauptet, ist im Diff. Jede Datei im Diff ist erklärt.
-3. **Geschützte Pfade.** Keiner wurde geändert, oder jeder ist durch eine zitierte Zustimmung abgedeckt, die ihn nennt.
+3. **Geschützte Pfade.** Keiner wurde geändert, oder für jeden lag die ausdrückliche Freigabe eines Maintainers vor, bevor er sich änderte.
 4. **Test-Diff.** Keine gelockerte oder gelöschte Assertion ohne Grund, kein neuer Skip, Retry, Timeout oder Mock der getesteten Einheit, kein Sonderfall.
 5. **Ursache.** Die Korrektur ändert, was das Problem ausgelöst hat. Nichts anderes kann nach dem Merge auf denselben Bug stoßen. Jeder Workaround ist gekennzeichnet und wird verfolgt.
 6. **Schlupflöcher.** Keine Non-Null-Assertion, kein lügender Guard, kein Schema, das alles akzeptiert, kein Fallback, der ein Fehlen verbirgt, kein verschluckter Fehler.
@@ -289,7 +291,7 @@ Im Geist des Rests der Serie: Hier ist unser eigener Prozess schwach.
 - **Non-Null-Assertions und benutzerdefinierte Schemas** fehlen in unserem Code aus Gewohnheit; noch weist keine Regel sie zurück.
 - **Mutationstests**, die messen würden, ob die Tests fehlschlagen, wenn sich der Code ändert, sind nicht eingerichtet, also hängt „Tests, die leichter geworden sind“ vom Lesen ab.
 - **Reviewer und Autor teilen sich oft ein Modell** und damit dessen blinde Flecken.
-- **Die Agenten arbeiten unter dem Konto des Inhabers**, also kann GitHub kein Review von jemand anderem als dem Autor verlangen; den zweiten Schlüssel halten die Berechtigungsschicht der Agenten und eine zitierte Zustimmung, wie der erste Beitrag beschreibt.
+- **Die Agenten arbeiten unter dem Konto eines Maintainers**, also kann GitHub kein Review von jemand anderem als dem Autor verlangen; den zweiten Schlüssel halten die Berechtigungsschicht der Agenten und die ausdrückliche Freigabe eines Maintainers, wie der erste Beitrag beschreibt.
 
 ## Ein Review-Kit zum Übernehmen
 
@@ -314,7 +316,7 @@ Every change the title does not cover, with its reason.
 
 ## Protected paths
 
-None, or each path with the quoted approval that covers it.
+None, or each protected path the diff changes.
 
 ## Not done
 

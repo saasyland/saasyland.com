@@ -25,6 +25,15 @@ git commit -m "fix(auth): keep the locale in verification links"
 
 Commity i opisy pull requestów nie zawierają stopki `Co-Authored-By` dla narzędzia AI, wiersza „Generated with” ani żadnej innej wzmianki o udziale AI, nawet jeśli narzędzie dodaje ją domyślnie. GitHub przypisuje adres z takiej stopki do niezwiązanego konta, które następnie pojawia się jako współtwórca repozytorium. Hook `commit-msg` odrzuca komunikat commita, który zawiera taki wpis, i wskazuje wiersz do usunięcia (zobacz [Konwencjonalne commity](/docs/tooling/conventional-commits)). To samo dotyczy poprawek zgłaszanych do projektów źródłowych (zobacz [Zależności](/docs/conventions/dependencies)).
 
+## Co mówią commity i pull requesty [#what-commits-and-pull-requests-say]
+
+Komunikat commita, tytuł i opis pull requestu oraz komentarz w kodzie opisują zmianę i jej techniczne powody, nic poza tym:
+
+- **Zmiana i jej powody.** Co zmierzono lub znaleziono, co zmiana z tym robi i jak ją sprawdzono. Tego potrzebuje ktoś, kto za kilka lat czyta `main` i ma do dyspozycji tylko historię.
+- **Bez rozmów.** Tekst nigdy nie cytuje ani nie streszcza rozmowy, czatu czy wątku przeglądu i nigdy nie mówi, kto poprosił o zmianę, kto ją zatwierdził ani kto o niej zdecydował. Powód, który padł w rozmowie, zapisuje się jako to, czym jest: powód techniczny.
+- **Wymóg przeglądu przez człowieka jest zaznaczony.** Zmiana ścieżki, którą `AGENTS.md` wymienia wśród wymagających przeglądu przez człowieka, na przykład `src/integrations/better-auth/` albo `.github/workflows/`, mówi wprost, że ta ścieżka podlega takiemu przeglądowi, aby recenzent czytał ją z tą świadomością.
+- **Krótko i prosto.** Zacznij od tego, co się zmieniło, pomiary umieść w tabeli i pomiń język marketingowy oraz wszystko, czego czytelnik nie sprawdzi w diffie, w podlinkowanych przebiegach ani we wdrożeniu podglądowym.
+
 ## Gałęzie i worktree
 
 - Twórz gałąź od `main`, jedną gałąź na pull request.
@@ -69,7 +78,7 @@ git push --force-with-lease
 
 - **Małe i ukierunkowane.** Jedna poprawka, jedna funkcja lub jeden refaktoring na pull request. Duża funkcja staje się serią pull requestów, z których każdy da się przejrzeć osobno, tak jak powstawały filmy, kursy i panel administracyjny kursów.
 - **Tytuł staje się commitem squash.** Używaj formatu commitów bez emoji; tytuł staje się tematem na `main`, który GitHub kończy na `(#<number>)`. `scripts/enqueue-pr.ts` dodaje emoji, które dodałby hook commitów, gdy umieszcza pull request w kolejce scalania.
-- **Opis** zawiera `## Summary` z tym, co się zmieniło i dlaczego, `## Test plan` z uruchomionymi poleceniami i ich wynikami oraz listę `## Docs` z zaktualizowanymi stronami, sekcjami README i tekstami. Pisz go prosto, bez języka marketingowego.
+- **Opis** zawiera `## Summary` z tym, co się zmieniło i dlaczego, `## Test plan` z uruchomionymi poleceniami i ich wynikami oraz listę `## Docs` z zaktualizowanymi stronami, sekcjami README i tekstami. Pisz go prosto, bez języka marketingowego i wyłącznie o zmianie ([Co mówią commity i pull requesty](#what-commits-and-pull-requests-say)).
 - **Bez automatycznego przeglądu.** Ruleset gałęzi `main` ma regułę `copilot_code_review` z `review_on_push: true`, ale według stanu na 22 listopada 2026 GitHub Copilot nie przejrzał żadnego pull requesta od #70, więc pull requesty nie przechodzą automatycznego przeglądu. Nawet taki przegląd byłby tylko doradczy: niczego by nie zatwierdzał ani nie blokował, bo ruleset nie wymaga zatwierdzenia przez recenzenta.
 - **Każdy pull request aktualizuje to, co przez niego przestaje być prawdą:** README, strony dokumentacji we wszystkich językach oraz wszelkie teksty serwisu i deklaracje na stronie głównej, których dotyczy, a do tego dodaje własny [wpis na liście zmian](#changelog-entries). Pull request, który zmienia to, co pokazuje strona główna lub strona funkcji, nagrywa też od nowa animację i obrazy w README poleceniem `bun run readme:media`. Nieścisłość znaleziona w kodzie, którego zmiana nie dotyczy, dostaje własny pull request. README nie może wyświetlać wartości z kodu, więc czyta go `src/__test__/readme.test.ts`: każda podana w nim wersja, port, liczba i próg musi być równa wartości w kodzie lub w `REPOSITORY_FACTS`, każda inna liczba powoduje błąd, chyba że jest datą albo jednym z faktów zewnętrznych, które wymienia test, każde polecenie `bun run` musi wskazywać skrypt z `package.json`, a każdy wymieniony plik, trasa i reguła lintera musi istnieć.
 

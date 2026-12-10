@@ -122,7 +122,7 @@ Una captura falla cuando difieren más del <RepositoryFact name="visualMaxDiffPe
 
 ### Actualizar las capturas de referencia [#updating-the-baselines]
 
-Cuando un cambio en el diseño o en el texto es intencionado, ejecuta `bun run test:visual:update`, abre cada PNG modificado de `e2e/specs/__screenshots__/` en el diff de tu rama, revísalo y haz commit de él junto con el cambio. `--update-snapshots=changed` solo reescribe las capturas que ya no coinciden. Cuando el job `visual` falla en la CI, sube `test-results/` como artefacto `visual-differences`, con la imagen esperada, la obtenida y la de diferencias de cada captura que falló.
+Cuando un cambio en el diseño o en el texto es intencionado, `bun run test:visual:update` renderiza las nuevas capturas en tu máquina, y `--update-snapshots=changed` solo reescribe las que ya no coinciden, así que puedes abrir cada PNG modificado de `e2e/specs/__screenshots__/` y revisarlo antes de hacer push. La captura de referencia de la que haces commit es la imagen que renderizó la CI. Cuando el job `visual` falla en la CI, sube `test-results/` como artefacto `visual-differences`, con la imagen esperada, la obtenida y la de diferencias de cada captura que falló, de la primera ejecución y de cada reintento. Comprueba que todos los intentos escribieron la misma imagen `-actual`, revísala y haz commit de ella en lugar de la captura de referencia anterior. Si los intentos difieren, captaron un fotograma que todavía estaba cambiando, y la prueba tiene que esperar a que termine antes de tomar ninguna captura de referencia ([Pruebas](/docs/conventions/testing)).
 
 ### En la CI [#in-ci]
 

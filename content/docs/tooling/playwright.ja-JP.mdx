@@ -122,7 +122,7 @@ bun run test:visual:update
 
 ### 基準画像を更新する [#updating-the-baselines]
 
-レイアウトや文章の変更が意図したものなら、`bun run test:visual:update` を実行し、`e2e/specs/__screenshots__/` で変わった PNG をブランチの差分で 1 枚ずつ開いて確かめ、変更と一緒にコミットします。`--update-snapshots=changed` は一致しなくなったスクリーンショットだけを書き直します。CI で `visual` ジョブが失敗すると、`test-results/` を `visual-differences` アーティファクトとしてアップロードし、失敗したスクリーンショットごとに期待画像、実際の画像、差分画像を残します。
+レイアウトや文章の変更が意図したものなら、`bun run test:visual:update` が手元のマシンで新しいスクリーンショットを描き、`--update-snapshots=changed` は一致しなくなったものだけを書き直します。そのため、プッシュする前に `e2e/specs/__screenshots__/` で変わった PNG を 1 枚ずつ開いて確かめられます。コミットする基準画像は、CI が描いた画像です。CI で `visual` ジョブが失敗すると、`test-results/` を `visual-differences` アーティファクトとしてアップロードし、失敗したスクリーンショットごとに、最初の実行と各リトライの期待画像、実際の画像、差分画像を残します。すべての試行が同じ `-actual` 画像を書き出したことを確かめ、その画像を見てから、古い基準画像の代わりにコミットします。試行ごとに画像が違う場合は、まだ変化中のフレームを撮っています。テストは、基準画像を撮る前にその変化が終わるのを待たなければなりません（[テスト](/docs/conventions/testing)）。
 
 ### CI では [#in-ci]
 

@@ -122,7 +122,7 @@ A screenshot fails when more than <RepositoryFact name="visualMaxDiffPercent" un
 
 ### Updating the baselines
 
-When a change to the layout or the copy is intended, run `bun run test:visual:update`, open each changed PNG in `e2e/specs/__screenshots__/` in your branch's diff, look at it and commit it with the change. `--update-snapshots=changed` rewrites only the screenshots that no longer match. When the `visual` job fails in CI, it uploads `test-results/` as the `visual-differences` artifact, with the expected, the actual and the diff image of each screenshot that failed.
+When a change to the layout or the copy is intended, `bun run test:visual:update` renders the new screenshots on your machine, and `--update-snapshots=changed` rewrites only those that no longer match, so you can open each changed PNG in `e2e/specs/__screenshots__/` and look at it before you push. The baseline you commit is the image CI rendered. When the `visual` job fails in CI, it uploads `test-results/` as the `visual-differences` artifact, with the expected, the actual and the diff image of each screenshot that failed, for the first run and for each retry. Check that every attempt wrote the same `-actual` image, look at it and commit it in place of the old baseline. Attempts that differ caught a frame that was still changing, which the test has to wait out before any baseline is taken ([Testing](/docs/conventions/testing)).
 
 ### In CI
 

@@ -13,6 +13,9 @@ Cada regla de esta página salió de una medición, y varias sustituyeron una so
 - No juzgues un cambio por una sola ejecución de PageSpeed Insights. El mismo despliegue obtiene puntuaciones muy distintas según la velocidad de la máquina que ejecuta la prueba, que Lighthouse indica como `benchmarkIndex`.
 - Mide un build de producción (`bun run build:test` y después `bun run start:test`) servido por HTTP/2 con compresión. Sobre HTTP/1.1 local sin compresión, la simulación de red de Lighthouse modela conexiones y tamaños de transferencia que producción nunca tiene.
 - Un diagnóstico de Lighthouse no es una puntuación. Una sugerencia de «reflow forzado» o de «ajustar el tamaño de las imágenes» puede ser errónea para la página, como muestran las secciones siguientes; comprueba las métricas puntuadas antes de actuar en consecuencia.
+- Ejecuta Lighthouse con su preajuste móvil y con el preajuste de escritorio con la CPU siete veces más lenta (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), que puntúa este sitio como lo hace la ejecución de escritorio de PageSpeed Insights. Alterna las ejecuciones de los dos builds, página a página, para que un pico de carga en la máquina afecte a ambos.
+- El `server-response-time` de PageSpeed no es el tiempo del HTML. Cloudflare responde a la petición de una página para la que tiene Early Hints con una respuesta `103 Early Hints` antes de que se haya ejecutado el Worker, y la auditoría mide esa respuesta: en los informes del 9 de diciembre de 2026 marcaba de 6 a 52 ms, mientras que el propio documento terminaba entre 0,76 y 2,0 segundos después del inicio de la carga. Lee la petición del propio documento en la auditoría de red del informe, `network-requests`.
+- Un isolate nuevo del Worker espera de 0,8 a 1,3 segundos antes de que se ejecute el handler, en cualquier ruta, y esa espera no forma parte del tiempo de reloj que muestran los logs del Worker. En una petición a la documentación atendida por un isolate nuevo, el handler tardó de 238 a 512 ms de tiempo de reloj y de 2 a 17 ms de CPU; el resto fue `ASSETS.fetch` leyendo la página prerenderizada desde un nodo del edge que no la tenía en caché. Mide una petición en frío desde el navegador, emparejada con el log del Worker por su `cf-ray`, y no esperes que un ahorro de CPU en el handler acorte la espera.
 
 ## Mantén pequeño el grafo de arranque del Worker
 
@@ -207,6 +210,22 @@ Un visitante en Chromium con el user agent de un navegador de escritorio carga `
 `e2e/specs/navigation.spec.ts` mueve el puntero en `/` y en `/docs`, espera a que terminen las precargas de la cabecera, retiene todas las funciones de servidor y hace clic en cada enlace de la cabecera, en escritorio y en el menú del teléfono; cada página se abre igualmente. También comprueba que, para quien tiene activado el ahorro de datos, no se carga nada antes de un clic, ni siquiera tras mover el puntero y con la página inactiva, justo después de la build y con el reloj del navegador varios días adelantado, cuando el número de estrellas prerenderizado estaría obsoleto en cualquier build salvo la de pruebas ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Y comprueba que `/` no carga ninguna página de la cabecera ni llama a ninguna función de servidor mientras nada interactúa con ella, tampoco cuando queda inactiva, hasta que se mueve un puntero.
 
 El retraso predeterminado del propio TanStack Router es de 50 ms. En una build de `bun run build:test` con 40 ms de latencia añadida, con el puntero sobre una entrada de la barra lateral de la administración durante 75 o 150 ms antes de pulsar y 20 pulsaciones por celda, la pulsación llegó a la página en una mediana de 37 ms con 50 ms y de 40 a 46 ms con el retraso actual, dentro de la dispersión de las ejecuciones (de 12 a 122 ms), mientras que un puntero que bajaba por la barra lateral a 75 ms por entrada sin pulsar hizo 8 peticiones a funciones de servidor con 50 ms y 2 con el retraso actual. El retraso se queda como está.
+
+## Los controles funcionan antes de que la página se hidrate [#controls-work-before-the-page-hydrates]
+
+Una página prerenderizada muestra sus controles mucho antes de que se hayan ejecutado sus scripts. En saasyland.com, con el 4G lento de Lighthouse y la CPU cuatro veces más lenta, la página de inicio mostraba el botón del menú 1,3 s después de empezar la navegación y lo hidrataba 6,3 s después. Un control cuyo comportamiento vive en React no hace nada entretanto, y la pulsación se pierde: antes del cambio de la sección siguiente, 8 de 8 pulsaciones en ese intervalo no abrieron nada.
+
+Por eso, un control que un visitante puede pulsar mientras carga la página, como un botón de menú, un desplegable o el botón de envío de un formulario, funciona sin JavaScript, con lo que el navegador hace por sí solo:
+
+- un popover, es decir, un `<button>` nativo con `popovertarget` y un elemento con `popover`, para un menú o un panel que se abre sobre la página;
+- `<details>` y `<summary>` para una sección que se despliega en su sitio;
+- un enlace o un `<form>` para todo lo que lleva a otra página, como la página siguiente del archivo del blog.
+
+Una vez hidratada la página, React solo añade lo que necesita un script, como mantener Tab dentro de un menú abierto, nunca el comportamiento en sí. Un control así es una excepción a la regla de construir los controles con componentes de shadcn o de React Aria: un `<button popovertarget>` nativo que toma su aspecto de `buttonVariants` del `button.tsx` de shadcn ([Componentes y estilos](/docs/conventions/components)).
+
+Abrirlo nunca deja `inert` la página. Poner `inert` en la página recalcula los estilos de todos sus elementos: en `/`, con la CPU cuatro veces más lenta, ponerlo tardó 73 ms y quitarlo, 58 ms. Para mantener las tecnologías de apoyo dentro de una superposición, pon `aria-hidden` en todo lo que queda fuera de ella, lo que tardó de 3 a 5 ms; Chromium no saca el resto de la página de su árbol de accesibilidad solo por `aria-modal="true"` ([Accesibilidad](/docs/conventions/accessibility)).
+
+Una spec demuestra que un control funciona antes de la hidratación con el fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre el menú del móvil con JavaScript desactivado, y `blog-index.spec.ts` recorre las páginas del archivo del blog. Un control nuevo de este tipo recibe una prueba del mismo tipo.
 
 ## El menú del móvil se abre sin script [#the-phone-menu-opens-without-a-script]
 
@@ -665,11 +684,31 @@ En una compilación de `bun run build:test`, el HTML que envía el Worker:
 
 Se midieron y descartaron otras dos optimizaciones: `content-visibility: auto` en las secciones de la página de inicio, que rompía los enlaces internos a secciones situadas más abajo, y la carga diferida del formulario de la newsletter, que puntuaba igual o peor que renderizarlo directamente.
 
+## Anima solo lo que ejecuta el compositor [#animate-only-what-the-compositor-runs]
+
+Una transición o una animación solo cambia `opacity` y dónde o con qué tamaño se dibuja un elemento: `translate`, `scale`, `rotate` o `transform`. El compositor del navegador las ejecuta en un hilo propio, así que siguen siendo fluidas mientras el hilo principal hidrata la página. Cualquier otra propiedad, como `height`, `top` o `width`, obliga al navegador a recalcular el diseño o a volver a pintar en el hilo principal en cada fotograma.
+
+- **Nombra la propiedad que fija la utilidad.** Las utilidades `translate-*`, `scale-*` y `rotate-*` de Tailwind 4 fijan las propiedades `translate`, `scale` y `rotate`, no `transform`. `transition-transform` incluye las cuatro, pero una transición escrita a mano nombra la propia propiedad: `transition-[opacity,translate]`, como hace la lista del menú del móvil en `mobile-menu.tsx`. Esa lista nombraba antes `transform`, así que su deslizamiento nunca se ejecutaba y solo cambiaba su opacidad, en el hilo principal.
+- **Dale a WebKit un valor final.** Un elemento que entra desde un valor `starting:`, como `starting:-translate-y-2`, fija también el valor en el que termina, como `translate-y-0`. Sin él, WebKit no inicia ninguna transición.
+- **Nada se mueve con movimiento reducido.** Todas las transiciones llevan `motion-reduce:transition-none`, y los componentes de Motion siguen `MotionConfig reducedMotion="user"` ([Accesibilidad](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` abre el menú del móvil y lee con `getAnimations()` las transiciones que se iniciaron: solo `opacity` y `translate`, y ninguna con movimiento reducido. Una animación que se ejecuta mientras una página carga o se abre recibe la misma comprobación.
+
 ## El contenido que llega después conserva su tamaño
 
 Una página prerenderizada se pinta antes de que se ejecute ningún script, así que una sección que se rellena después tiene que caber en el espacio que se le dio. El bloque de cursos de la página de inicio es una de ellas: lee los cursos publicados cuando el desplazamiento lo acerca, y su marcador de posición suponía antes dos cursos de seis lecciones cada uno, así que el bloque crecía o encogía al llegar los cursos y movía todo lo que había debajo cien píxeles o más. Ahora sus columnas tienen un conjunto fijo de líneas de una sola fila, el marcador de posición dibuja las mismas líneas y sus mensajes ocupan un marco del tamaño de una columna, así que cada estado tiene la misma altura en cualquier ancho (consulta [Cursos](/docs/features/courses)). El número de estrellas de la página de inicio hace lo mismo con un esqueleto tan alto como la cifra. Escribir los cursos en el HTML prerenderizado no es una opción: la compilación no tiene la base de datos de producción, y renderizar la página de inicio en el Worker en cada petición devolvería el tiempo hasta el primer byte que ahorra el prerenderizado.
 
 La documentación reserva igual la columna de su índice. El índice llega después del artículo en el HTML, así que un elemento vacío antes del artículo, `#nd-toc-column`, reserva su columna, y el artículo tiene su ancho y su posición definitivos en cada fotograma que dibuja el navegador, antes de que llegue el índice (consulta [Sitio de documentación](/docs/features/docs-site)).
+
+## La interfaz oculta no trabaja [#hidden-ui-does-no-work]
+
+La interfaz que el visitante no puede ver con el ancho actual o en el estado actual, como un menú cerrado, un panel deslizante, un diálogo o, en un móvil, la barra lateral de las pantallas anchas, no cuesta nada mientras sigue oculta: no se calcula su diseño, no se mide, no se desplaza hasta la vista ni se anima.
+
+- **Renderízala cuando se abra.** Un componente que solo se muestra abierto no renderiza nada mientras está cerrado y se desmonta en cuanto se ha cerrado, como el menú de la documentación en un móvil. Cuando el HTML tiene que contenerlo para que funcione antes de la hidratación, como el menú del móvil, un popover cerrado es `display: none`, lo que lo deja fuera del cálculo de estilos y del diseño.
+- **Ocúltala con `display: none`, no solo de la vista.** Con `invisible`, `opacity-0` o una transformación que lo saca de la pantalla, el navegador sigue calculando el diseño del elemento y de todo lo que contiene. El menú cerrado de la documentación de Fumadocs era `invisible`, así que un móvil calculaba el diseño de unos 250 objetos que nunca mostraba y reproducía su animación de cierre al montarse el menú, con lo que recalculaba el diseño de la página en cada fotograma durante 250 ms.
+- **Ningún efecto trabaja sobre lo oculto.** Un efecto de layout que mide, un `scrollIntoView` y una animación de cierre solo se ejecutan mientras se muestra su elemento, y un componente que sabe por una media query si se muestra espera a la consulta antes de medir o desplazarse.
+
+Un componente de este tipo recibe una prueba de que no está en el documento mientras está cerrado, como la que hace `content-chrome.spec.ts` con el menú de la documentación. La sección siguiente recoge la medición en la que se basa esta regla y los parches que ponen a Fumadocs y Base UI en línea con ella.
 
 ## La navegación oculta de la documentación no trabaja en un móvil [#hidden-docs-navigation-does-no-work-on-a-phone]
 
@@ -717,6 +756,31 @@ En una compilación de `bun run build:test`, las puntuaciones de Lighthouse no s
 | `/`, comprimido con Brotli      | 47.323  | 47.106  |
 | `/de-DE`                        | 612.183 | 560.086 |
 | `/de-DE`, comprimido con Brotli | 51.270  | 50.980  |
+
+## Una lista larga da estilo a sus elementos desde el contenedor [#a-long-list-styles-its-items-from-the-container]
+
+Una lista de clases en cada elemento de una lista larga se repite en el HTML de cada página que muestra la lista. Cada enlace a una pull request o a una release del registro de cambios llevaba la misma lista de clases de 252 caracteres: con los 1878 enlaces de este tipo que hay hoy en inglés, unos 490 KB de HTML repartidos entre las páginas del registro de cambios, y alrededor de un tercio de los 1,4 MB que pesaba el registro de cambios como una sola página. Cada enlace es ahora un simple `<a href aria-label>`, y `ChangelogDays` en `changelog-links.tsx` les da estilo a todos una sola vez, desde el elemento que rodea la lista, con variantes arbitrarias de Tailwind como `[&_li>a[aria-label]]:text-muted-foreground`. Los componentes de shadcn dan estilo a sus hijos del mismo modo, como hace `[&_svg]:shrink-0`. Las capturas a 4 veces la densidad de píxeles de dos entradas, en claro y en oscuro, en reposo y con el puntero encima, en inglés y en alemán, eran idénticas píxel a píxel antes y después.
+
+Da estilo desde su contenedor a un elemento que una lista repite siempre que la lista pueda llegar a decenas de elementos, y dale al selector algo que solo tengan esos elementos, como un atributo, para que no coincida con nada más del contenedor.
+
+## Cada página se mantiene dentro de un presupuesto de HTML [#every-page-stays-within-an-html-budget]
+
+El navegador descarga y analiza cada byte de HTML y construye un elemento por cada etiqueta antes de que la página esté completa, y los buscadores solo leen hasta cierto punto: Bing Webmaster Tools avisa con «HTML size is too long» a partir de un límite orientativo de 1 MB. Ninguna página se le acerca. Una lista que no deja de crecer mantiene cada una de sus páginas en unos 450 KB o menos en su idioma más largo: <RepositoryFact name="changelogDaysPerPage" /> días por página fue el máximo con el que todas las páginas del registro de cambios se quedaban ahí, en inglés y en ucraniano, cuando el registro de cambios como una sola página había llegado a pesar 1390 KB en inglés y 1682 KB en ucraniano. El 10 de diciembre de 2026, la página más pesada del sitio era la página de inicio, con 540 KB en inglés y 610 KB en ucraniano.
+
+Mide una página en ucraniano, cuyos textos son los más largos, además de en inglés, y sin comprimir: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Una pull request que añade marcado a todas las páginas dice cuánto, como hizo la del menú del móvil con sus 10,3 KB.
+
+## Una lista que no deja de crecer se pagina [#a-list-that-keeps-growing-is-paginated]
+
+Una lista sin límite superior, como el registro de cambios o el archivo del blog, se divide en páginas de un número fijo de elementos, para que ninguna página crezca con el historial. Cada página a partir de la segunda es una página de pleno derecho:
+
+- se prerenderiza a partir de los enlaces del paginador de las páginas anteriores;
+- indica su propia dirección como canónica, nunca la de la primera página, y lleva las alternativas `hreflang` de cada idioma;
+- está en el sitemap de las páginas, con su `lastmod`;
+- tiene un título y una descripción propios, como «Registro de cambios, página 2», dentro de la longitud que muestra un resultado de búsqueda;
+- un número de página fuera de rango, o algo que no es un número, da un 404;
+- una dirección que la lista tenía antes responde con `301` y la página que ahora contiene su elemento, como `/docs/project/changelog/<date>` lleva a `/docs/project/changelog/page/<n>#<date>`.
+
+Las páginas del registro de cambios son `_site.docs.project.changelog.page.$page.tsx`, con <RepositoryFact name="changelogDaysPerPage" /> días por página, la redirección desde la antigua dirección de un día es `_site.docs.project.changelog.$day.tsx` y las páginas del archivo salen de `src/lib/blog-archive.ts`. `content.spec.ts` comprueba cada página del registro de cambios con sus días, sus enlaces y su paginador, la redirección con su ancla y los 404, `e2e/data/content.pages.ts` añade la segunda página a las que comprueban las demás specs, y `seo.spec.ts` comprueba el sitemap y la dirección canónica y las alternativas de cada página que contiene ([Búsqueda y vistas previas en redes sociales](/docs/features/seo)).
 
 ## Páginas relacionadas
 

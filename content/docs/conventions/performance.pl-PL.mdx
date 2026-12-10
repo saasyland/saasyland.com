@@ -13,6 +13,9 @@ Każda reguła na tej stronie wynika z pomiaru, a kilka z nich zastąpiło intui
 - Nie oceniaj zmiany na podstawie jednego przebiegu PageSpeed Insights. To samo wdrożenie otrzymuje bardzo różne wyniki w zależności od szybkości maszyny, która wykonuje test; Lighthouse podaje ją jako `benchmarkIndex`.
 - Mierz build produkcyjny (`bun run build:test`, a potem `bun run start:test`) serwowany przez HTTP/2 z kompresją. Przy zwykłym lokalnym HTTP/1.1 bez kompresji symulacja sieci w Lighthouse modeluje połączenia i rozmiary transferu, jakich nigdy nie ma na produkcji.
 - Diagnostyka Lighthouse to nie wynik. Wskazówka „forced reflow” czy „properly size images” może być dla danej strony błędna, co pokazują poniższe sekcje; zanim na nią zareagujesz, sprawdź punktowane metryki.
+- Uruchamiaj Lighthouse z presetem mobilnym oraz z presetem na komputer przy siedmiokrotnie spowolnionym procesorze (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), który ocenia ten serwis tak samo jak przebieg na komputer w PageSpeed Insights. Przebiegi obu buildów wykonuj na zmianę, strona po stronie, żeby nagły wzrost obciążenia maszyny trafił w oba.
+- `server-response-time` w PageSpeed to nie czas HTML-u. Na żądanie strony, dla której ma Early Hints, Cloudflare odpowiada `103 Early Hints`, zanim uruchomi się Worker, a audyt mierzy właśnie tę odpowiedź: w raportach z 9 grudnia 2026 roku pokazywał od 6 do 52 ms, podczas gdy sam dokument kończył się od 0,76 do 2,0 sekundy po rozpoczęciu wczytywania. Czas własnego żądania dokumentu odczytuj z audytu sieci w raporcie, `network-requests`.
+- Na każdej ścieżce nowy izolat Workera czeka od 0,8 do 1,3 sekundy, zanim uruchomi się handler, a tego oczekiwania nie ma w czasie rzeczywistym, który pokazują logi Workera. Przy żądaniu strony dokumentacji do nowego izolatu handler zajął od 238 do 512 ms czasu rzeczywistego i od 2 do 17 ms czasu procesora; resztę zajęło `ASSETS.fetch`, które czytało prerenderowaną stronę z serwera brzegowego, który nie miał jej jeszcze w pamięci podręcznej. Mierz zimne żądanie z przeglądarki, dopasowane do logu Workera po jego `cf-ray`, i nie oczekuj, że oszczędność czasu procesora w handlerze skróci to oczekiwanie.
 
 ## Mały graf startowy Workera
 
@@ -207,6 +210,22 @@ Odwiedzający w Chromium z user agentem przeglądarki na komputer ładuje `/`, p
 `e2e/specs/navigation.spec.ts` porusza kursorem na `/` i na `/docs`, czeka, aż wstępne ładowanie nagłówka się zakończy, wstrzymuje wszystkie funkcje serwerowe i klika każdy link nagłówka, na komputerze i w menu na telefonie; każda strona i tak się otwiera. Sprawdza też, że dla odwiedzających z włączonym oszczędzaniem danych nic nie jest ładowane przed kliknięciem, nawet po ruchu kursora i gdy strona jest bezczynna, zaraz po buildzie i z zegarem przeglądarki przesuniętym o kilka dni, kiedy prerenderowana liczba gwiazdek byłaby nieaktualna wszędzie poza buildem testowym ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Sprawdza również, że `/` nie ładuje żadnej strony nagłówka i nie wywołuje żadnej funkcji serwerowej, dopóki nic nie wchodzi z nią w interakcję, także gdy jest bezczynna, aż poruszy się kursor.
 
 Domyślne opóźnienie samego TanStack Router to 50 ms. Na buildzie `bun run build:test` z 40 ms dodatkowego opóźnienia, z kursorem na pozycji paska bocznego panelu administracyjnego przez 75 lub 150 ms przed naciśnięciem i 20 naciśnięciami na komórkę, naciśnięcie docierało do strony w medianie po 37 ms przy 50 ms i po 40–46 ms przy obecnym opóźnieniu, w rozrzucie przebiegów (od 12 do 122 ms), a kursor przesuwany w dół paska bocznego z prędkością 75 ms na pozycję bez naciskania wywołał 8 żądań do funkcji serwerowych przy 50 ms i 2 przy obecnym opóźnieniu. Opóźnienie zostaje bez zmian.
+
+## Kontrolki działają, zanim strona się zhydratuje [#controls-work-before-the-page-hydrates]
+
+Prerenderowana strona pokazuje kontrolki długo przed uruchomieniem swoich skryptów. Na saasyland.com, przy wolnym 4G z Lighthouse i czterokrotnie spowolnionym procesorze, strona główna pokazywała przycisk menu 1,3 s po rozpoczęciu nawigacji, a hydratowała go 6,3 s po nim. Kontrolka, której działanie zależy od Reacta, w tym czasie nic nie robi i naciśnięcie przepada: przed zmianą opisaną w następnej sekcji 8 z 8 naciśnięć w tym oknie niczego nie otworzyło.
+
+Dlatego kontrolka, którą odwiedzający może nacisnąć podczas wczytywania strony, taka jak przycisk menu, element rozwijany albo przycisk wysyłania formularza, działa bez JavaScriptu, dzięki temu, co przeglądarka robi sama:
+
+- popover, czyli natywny `<button>` z `popovertarget` i element z `popover`, dla menu lub panelu otwieranego nad stroną;
+- `<details>` i `<summary>` dla sekcji, która rozwija się w miejscu;
+- link albo `<form>` dla wszystkiego, co prowadzi na inną stronę, tak jak link do następnej strony archiwum bloga.
+
+Po hydratacji strony React dodaje tylko to, co wymaga skryptu, na przykład zatrzymanie Tab wewnątrz otwartego menu, nigdy samo działanie kontrolki. Taka kontrolka jest wyjątkiem od reguły budowania kontrolek z komponentów shadcn lub React Aria: to natywny `<button popovertarget>`, który bierze wygląd z `buttonVariants` z `button.tsx` shadcn ([Komponenty i stylowanie](/docs/conventions/components)).
+
+Jej otwarcie nigdy nie ustawia strony jako `inert`. Ustawienie `inert` na stronie przelicza style każdego jej elementu: na `/` przy czterokrotnie spowolnionym procesorze ustawienie trwało 73 ms, a zdjęcie 58 ms. Aby technologie wspomagające nie wychodziły poza nakładkę, ustaw `aria-hidden` na wszystkim poza nią, co trwało od 3 do 5 ms; Chromium nie usuwa reszty strony ze swojego drzewa dostępności z powodu samego `aria-modal="true"` ([Dostępność](/docs/conventions/accessibility)).
+
+Specyfikacja dowodzi, że kontrolka działa przed hydratacją, za pomocą fixtury `pageWithoutJavaScript` z `e2e/fixtures/test.ts`: `navigation.spec.ts` otwiera menu na telefonie z wyłączonym JavaScriptem, a `blog-index.spec.ts` przechodzi przez strony archiwum bloga. Każda nowa kontrolka tego rodzaju dostaje taki sam test.
 
 ## Menu na telefonie otwiera się bez skryptu [#the-phone-menu-opens-without-a-script]
 
@@ -665,11 +684,31 @@ Na buildzie z `bun run build:test` HTML, który wysyła Worker:
 
 Dwie inne optymalizacje zmierzono i odrzucono: `content-visibility: auto` na sekcjach strony głównej, które psuło linki wewnątrz strony do sekcji położonych niżej, oraz leniwe ładowanie formularza newslettera, które wypadało tak samo lub gorzej niż renderowanie go bezpośrednio.
 
+## Animuj tylko to, co obsługuje kompozytor [#animate-only-what-the-compositor-runs]
+
+Przejście lub animacja zmienia tylko `opacity` oraz to, gdzie i w jakim rozmiarze rysowany jest element: `translate`, `scale`, `rotate` lub `transform`. Kompozytor przeglądarki obsługuje je we własnym wątku, więc pozostają płynne, gdy wątek główny hydratuje stronę. Każda inna właściwość, taka jak `height`, `top` czy `width`, zmusza przeglądarkę do ponownego obliczania układu lub malowania w wątku głównym w każdej klatce.
+
+- **Wskazuj właściwość, którą ustawia klasa narzędziowa.** Klasy `translate-*`, `scale-*` i `rotate-*` w Tailwind 4 ustawiają właściwości `translate`, `scale` i `rotate`, a nie `transform`. `transition-transform` wymienia wszystkie cztery, ale ręcznie zapisane przejście wskazuje samą właściwość: `transition-[opacity,translate]`, tak jak lista menu na telefonie w `mobile-menu.tsx`. Ta lista wskazywała kiedyś `transform`, więc nigdy się nie wsuwała, a zmieniała się tylko jej przezroczystość, i to w wątku głównym.
+- **Daj WebKitowi wartość, na której ma skończyć.** Element, który wchodzi od wartości `starting:`, takiej jak `starting:-translate-y-2`, ustawia też wartość końcową, taką jak `translate-y-0`. Bez niej WebKit nie uruchamia żadnego przejścia.
+- **Przy ograniczonym ruchu nic się nie porusza.** Każde przejście ma `motion-reduce:transition-none`, a komponenty Motion stosują się do `MotionConfig reducedMotion="user"` ([Dostępność](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` otwiera menu na telefonie i odczytuje z `getAnimations()` przejścia, które ono uruchomiło: tylko `opacity` i `translate`, a przy ograniczonym ruchu żadnych. Animacja, która działa podczas wczytywania lub otwierania strony, dostaje taki sam test.
+
 ## Treść, która dociera później, zachowuje swój rozmiar
 
 Prerenderowana strona rysuje się, zanim uruchomi się jakikolwiek skrypt, więc sekcja, która wypełnia się później, musi zmieścić się w miejscu, które dostała. Taką sekcją jest blok kursów na stronie głównej: wczytuje opublikowane kursy, gdy znajdzie się blisko obszaru widoku, a jego element zastępczy zakładał wcześniej dwa kursy po sześć lekcji, więc po nadejściu kursów blok rósł albo się kurczył i przesuwał wszystko pod sobą o sto pikseli lub więcej. Teraz jego kolumny mają stały zestaw pojedynczych wierszy, element zastępczy rysuje te same wiersze, a komunikaty stoją w ramce wielkości kolumny, więc każdy stan ma tę samą wysokość przy każdej szerokości (zobacz [Kursy](/docs/features/courses)). Liczba gwiazdek na stronie głównej robi to samo ze szkieletem tak wysokim jak liczba. Wpisanie kursów do prerenderowanego HTML nie wchodzi w grę: build nie ma produkcyjnej bazy danych, a renderowanie strony głównej w Workerze przy każdym żądaniu oddałoby czas do pierwszego bajtu, który oszczędza prerenderowanie.
 
 Dokumentacja tak samo rezerwuje kolumnę spisu treści. W HTML spis treści przychodzi po artykule, więc jego kolumnę rezerwuje pusty element przed artykułem, `#nd-toc-column`, a artykuł ma ostateczną szerokość i położenie w każdej klatce, którą rysuje przeglądarka, jeszcze zanim spis treści dotrze (zobacz [Serwis dokumentacji](/docs/features/docs-site)).
+
+## Ukryty interfejs nie pracuje [#hidden-ui-does-no-work]
+
+Interfejs, którego odwiedzający nie widzi przy bieżącej szerokości lub w bieżącym stanie, taki jak zamknięte menu, szuflada, okno dialogowe albo panel boczny szerokich ekranów na telefonie, nic nie kosztuje, dopóki pozostaje ukryty: przeglądarka nie oblicza jego układu, nie mierzy go, nie przewija do niego i go nie animuje.
+
+- **Renderuj go dopiero przy otwarciu.** Komponent, który pokazuje się dopiero po otwarciu, nie renderuje niczego, dopóki jest zamknięty, i odmontowuje się po zamknięciu, tak jak menu dokumentacji na telefonie. Gdy HTML musi go zawierać, żeby działał przed hydratacją, jak menu na telefonie, zamknięty popover ma `display: none`, co wyłącza go z obliczania stylów i układu.
+- **Ukrywaj go przez `display: none`, nigdy tylko przed wzrokiem.** Przy `invisible`, `opacity-0` albo transformacji, która przesuwa go poza ekran, przeglądarka nadal oblicza układ elementu i wszystkiego, co zawiera. Zamknięte menu dokumentacji z Fumadocs miało `invisible`, więc telefon obliczał układ około 250 obiektów, których nigdy nie pokazywał, i odtwarzał ich animację zamykania przy montowaniu menu, przez 250 ms obliczając układ strony w każdej klatce.
+- **Żaden efekt nie działa na tym, co ukryte.** Efekt układu, który mierzy, `scrollIntoView` i animacja zamykania działają tylko wtedy, gdy ich element jest widoczny, a komponent, który z zapytania o media dowiaduje się, czy jest widoczny, czeka na wynik tego zapytania, zanim cokolwiek zmierzy lub przewinie.
+
+Komponent tego rodzaju dostaje test, który sprawdza, że nie ma go w dokumencie, dopóki jest zamknięty, tak jak `content-chrome.spec.ts` sprawdza to dla menu dokumentacji. Następna sekcja opisuje pomiar, z którego wynika ta reguła, i łatki, które dostosowują do niej Fumadocs i Base UI.
 
 ## Ukryta nawigacja dokumentacji nie pracuje na telefonie [#hidden-docs-navigation-does-no-work-on-a-phone]
 
@@ -717,6 +756,31 @@ Na buildzie z `bun run build:test` wyniki Lighthouse się nie zmieniły, a HTML,
 | `/`, po kompresji Brotli      | 47 323  | 47 106  |
 | `/de-DE`                      | 612 183 | 560 086 |
 | `/de-DE`, po kompresji Brotli | 51 270  | 50 980  |
+
+## Długa lista styluje swoje pozycje z kontenera [#a-long-list-styles-its-items-from-the-container]
+
+Ciąg klas na każdej pozycji długiej listy powtarza się w HTML-u każdej strony, która tę listę pokazuje. Każdy link do pull requestu albo wydania na liście zmian miał ten sam ciąg klas o długości 252 znaków: przy dzisiejszych 1878 takich linkach w wersji angielskiej to około 490 KB HTML-u rozłożonego na strony listy zmian i mniej więcej jedna trzecia z 1,4 MB, które ważyła lista zmian jako jedna strona. Każdy link to teraz goły `<a href aria-label>`, a `ChangelogDays` w `changelog-links.tsx` styluje je wszystkie naraz z elementu otaczającego listę, dowolnymi wariantami Tailwinda, takimi jak `[&_li>a[aria-label]]:text-muted-foreground`. Komponenty shadcn stylują swoje elementy potomne w ten sam sposób, na przykład przez `[&_svg]:shrink-0`. Zrzuty ekranu dwóch wpisów przy czterokrotnej gęstości pikseli, w jasnym i ciemnym motywie, w spoczynku i po najechaniu kursorem, po angielsku i po niemiecku, były przed zmianą i po niej identyczne co do piksela.
+
+Styluj element, który powtarza lista, z jej kontenera zawsze, gdy lista może liczyć dziesiątki pozycji, i daj selektorowi coś, co mają tylko te elementy, na przykład atrybut, żeby nie pasował do niczego innego w kontenerze.
+
+## Każda strona mieści się w budżecie HTML-u [#every-page-stays-within-an-html-budget]
+
+Przeglądarka pobiera i parsuje każdy bajt HTML-u i z każdego znacznika buduje element, zanim strona będzie kompletna, a wyszukiwarki czytają tylko określoną ilość: Bing Webmaster Tools zgłasza „HTML size is too long” powyżej miękkiego limitu 1 MB. Żadna strona się do niego nie zbliża. Lista, która stale rośnie, utrzymuje każdą swoją stronę w granicach około 450 KB w najdłuższym języku: lista zmian ma <RepositoryFact name="changelogDaysPerPage" /> dni na stronę, bo to największa liczba, przy której każda jej strona mieściła się w tej granicy, po angielsku i po ukraińsku, a jako jedna strona ważyła 1390 KB po angielsku i 1682 KB po ukraińsku. Według pomiaru z 10 grudnia 2026 roku najcięższą stroną serwisu była strona główna: 540 KB po angielsku i 610 KB po ukraińsku.
+
+Mierz stronę w wersji ukraińskiej, która ma najdłuższe teksty, i w angielskiej, bez kompresji: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Pull request, który dodaje znaczniki do każdej strony, podaje, ile ich przybyło, tak jak pull request menu na telefonie podał swoje 10,3 KB.
+
+## Lista, która stale rośnie, jest dzielona na strony [#a-list-that-keeps-growing-is-paginated]
+
+Lista bez górnej granicy, taka jak lista zmian czy archiwum bloga, jest dzielona na strony o stałej liczbie pozycji, żeby żadna strona nie rosła razem z historią. Każda strona po pierwszej jest pełnoprawną stroną:
+
+- jest prerenderowana na podstawie linków paginacji na wcześniejszych stronach;
+- jako kanoniczny podaje własny adres, nigdy adres pierwszej strony, i ma alternatywy `hreflang` wszystkich języków;
+- jest w mapie witryny stron, ze swoim `lastmod`;
+- ma własny tytuł i opis, na przykład „Lista zmian, strona 2”, mieszczące się w długości, którą pokazuje wynik wyszukiwania;
+- numer strony spoza zakresu albo coś, co w ogóle nie jest liczbą, daje 404;
+- adres, który lista miała wcześniej, odpowiada kodem `301` i prowadzi na stronę, na której jest teraz jego pozycja, tak jak `/docs/project/changelog/<date>` prowadzi do `/docs/project/changelog/page/<n>#<date>`.
+
+Strony listy zmian, po <RepositoryFact name="changelogDaysPerPage" /> dni na każdej, to `_site.docs.project.changelog.page.$page.tsx`, przekierowanie ze starego adresu dnia to `_site.docs.project.changelog.$day.tsx`, a strony archiwum pochodzą z `src/lib/blog-archive.ts`. `content.spec.ts` sprawdza każdą stronę listy zmian z jej dniami, linkami i paginacją, przekierowanie z kotwicą i odpowiedzi 404, `e2e/data/content.pages.ts` dodaje drugą stronę do stron, które sprawdzają pozostałe specyfikacje, a `seo.spec.ts` sprawdza mapę witryny oraz adres kanoniczny i alternatywy każdej strony, która się w niej znajduje ([SEO](/docs/features/seo)).
 
 ## Powiązane strony
 

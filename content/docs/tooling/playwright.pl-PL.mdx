@@ -122,7 +122,7 @@ Zrzut ekranu nie przechodzi, gdy różni się więcej niż <RepositoryFact name=
 
 ### Aktualizacja wzorców [#updating-the-baselines]
 
-Gdy zmiana układu albo tekstu jest zamierzona, uruchom `bun run test:visual:update`, otwórz każdy zmieniony plik PNG z `e2e/specs/__screenshots__/` w diffie swojej gałęzi, obejrzyj go i dodaj do commita razem ze zmianą. `--update-snapshots=changed` nadpisuje tylko zrzuty, które przestały się zgadzać. Gdy zadanie `visual` nie przejdzie w CI, przesyła `test-results/` jako artefakt `visual-differences` z oczekiwanym, faktycznym i różnicowym obrazem każdego zrzutu, który się nie zgodził.
+Gdy zmiana układu albo tekstu jest zamierzona, `bun run test:visual:update` renderuje nowe zrzuty na Twoim komputerze, a `--update-snapshots=changed` nadpisuje tylko te, które przestały się zgadzać, więc zanim wypchniesz gałąź, możesz otworzyć każdy zmieniony plik PNG z `e2e/specs/__screenshots__/` i go obejrzeć. Wzorcem, który trafia do commita, jest obraz wyrenderowany w CI. Gdy zadanie `visual` nie przejdzie w CI, przesyła `test-results/` jako artefakt `visual-differences` z oczekiwanym, faktycznym i różnicowym obrazem każdego zrzutu, który się nie zgodził, z pierwszego przebiegu i z każdej ponownej próby. Sprawdź, czy każda próba zapisała ten sam obraz `-actual`, obejrzyj go i dodaj do commita w miejsce starego wzorca. Próby, które się różnią, uchwyciły klatkę, która jeszcze się zmieniała, a test musi przeczekać tę zmianę, zanim powstanie jakikolwiek wzorzec ([Testy](/docs/conventions/testing)).
 
 ### W CI [#in-ci]
 

@@ -147,7 +147,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   const allDays = allDaysLinks(days.map(({ date }) => date))
-  await expect(page.getByRole("navigation", { name: englishChangelogPage.allDays })).toBeVisible()
+  await expect(page.getByRole("navigation", { exact: true, name: englishChangelogPage.allDays })).toBeVisible()
   expect(await page.locator(TABLE_OF_CONTENTS_LINKS).evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")))).toStrictEqual(allDays)
 })
 
@@ -175,7 +175,7 @@ test("on a phone, every page of the changelog lists every day in the dropdown at
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
   await appPage.waitForAppReady()
-  const trigger = page.getByRole("button", { name: englishChangelogPage.allDays })
+  const trigger = page.getByRole("button", { exact: true, name: englishChangelogPage.allDays })
   const dropdown = trigger.locator("xpath=..")
   await appPage.waitForHydration(dropdown)
   await trigger.click()

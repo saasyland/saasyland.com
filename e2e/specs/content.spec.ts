@@ -47,7 +47,6 @@ const UNRELEASED_ID = "unreleased"
 const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
 const MONTH_LENGTH = "YYYY-MM".length
 const PHONE_VIEWPORT = { height: 844, width: 390 }
-const TRIGGER_TIMEOUT_MS = 1000
 
 const changelogDayLabel = (date: string): string =>
   changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: I18N.DEFAULT_LOCALE })
@@ -177,13 +176,10 @@ test("on a phone, every page of the changelog lists every day in the dropdown at
   await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
   await appPage.waitForAppReady()
   const trigger = page.getByRole("button", { name: englishChangelogPage.allDays })
-  await expect(async () => {
-    if ((await trigger.getAttribute("aria-expanded")) !== "true") {
-      await trigger.click()
-    }
-    await expect(trigger).toHaveAttribute("aria-expanded", "true", { timeout: TRIGGER_TIMEOUT_MS })
-  }).toPass()
   const dropdown = trigger.locator("xpath=..")
+  await appPage.waitForHydration(dropdown)
+  await trigger.click()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
   await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(dates[0] ?? "") })).toBeVisible()
   expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
 })

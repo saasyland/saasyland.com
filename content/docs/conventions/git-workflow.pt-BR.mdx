@@ -25,6 +25,15 @@ git commit -m "fix(auth): keep the locale in verification links"
 
 Os commits e as descrições de pull requests não levam trailer `Co-Authored-By` de uma ferramenta de IA, nenhuma linha "Generated with" nem qualquer outra atribuição a IA, mesmo quando uma ferramenta a adiciona por padrão. O GitHub associa o endereço desse trailer a uma conta sem relação com o projeto, que passa então a aparecer como colaboradora do repositório. O hook `commit-msg` rejeita uma mensagem de commit que contenha uma dessas atribuições e indica a linha a remover (veja [Conventional commits](/docs/tooling/conventional-commits)). O mesmo vale para as correções enviadas upstream (veja [Dependências](/docs/conventions/dependencies)).
 
+## O que os commits e os pull requests dizem [#what-commits-and-pull-requests-say]
+
+Uma mensagem de commit, o título e a descrição de um pull request e um comentário no código descrevem a mudança e os motivos técnicos dela, e nada mais:
+
+- **A mudança e os motivos dela.** O que foi medido ou encontrado, o que a mudança faz a respeito e como ela foi verificada. É disso que quem lê `main` precisa, anos depois, só a partir do histórico.
+- **Nenhuma conversa.** O texto nunca cita nem reconta uma conversa, um chat ou uma thread de revisão, e nunca diz quem pediu uma mudança, quem a aprovou ou quem a decidiu. Um motivo que surgiu em uma conversa é escrito como o motivo técnico que ele é.
+- **A revisão humana é mencionada.** Uma mudança em um caminho que `AGENTS.md` lista como sujeito a revisão humana, como `src/integrations/better-auth/` ou `.github/workflows/`, diz que o caminho está sob revisão humana, para que o revisor a leia com isso em mente.
+- **Curto e simples.** Comece pelo que mudou, coloque as medições em uma tabela e deixe de fora linguagem de marketing e tudo o que um leitor não consegue verificar no diff, nas execuções vinculadas ou na prévia.
+
 ## Branches e worktrees
 
 - Crie a branch a partir de `main`, uma branch por pull request.
@@ -69,7 +78,7 @@ git push --force-with-lease
 
 - **Pequenos e focados.** Uma correção, um recurso ou uma refatoração por pull request. Um recurso grande vira uma pilha de pull requests, cada um revisável por si só, como foram os vídeos, os cursos e a administração de cursos.
 - **O título é o commit do squash.** Use o formato de commit sem o emoji; ele se torna o assunto em `main`, que o GitHub termina com `(#<number>)`. `scripts/enqueue-pr.ts` adiciona o emoji que o hook de commit adicionaria quando coloca o pull request na fila de mesclagem.
-- **A descrição** tem um `## Summary` do que mudou e por quê, um `## Test plan` com os comandos que você executou e os seus resultados, e uma lista `## Docs` das páginas, seções do README e textos que você atualizou. Escreva de forma simples, sem linguagem de marketing.
+- **A descrição** tem um `## Summary` do que mudou e por quê, um `## Test plan` com os comandos que você executou e os seus resultados, e uma lista `## Docs` das páginas, seções do README e textos que você atualizou. Escreva de forma simples, sem linguagem de marketing, e só sobre a mudança ([O que os commits e os pull requests dizem](#what-commits-and-pull-requests-say)).
 - **Sem revisão automática.** O ruleset de `main` tem a regra `copilot_code_review` com `review_on_push: true`, mas, em 22 de novembro de 2026, o GitHub Copilot não revisou nenhum pull request desde o #70, então os pull requests não recebem revisão automática. Mesmo uma revisão seria apenas consultiva: não aprovaria nem bloquearia nada, porque o ruleset não exige nenhuma aprovação.
 - **Todo pull request atualiza o que ele torna impreciso:** o README, as páginas da documentação em todos os locales e qualquer texto do site ou afirmação da landing page que ele afete, e adiciona a sua [entrada do changelog](#changelog-entries). Um pull request que muda o que a landing page ou a página de recursos mostra também grava de novo o tour e as imagens do README com `bun run readme:media`. Uma imprecisão encontrada em código que você não alterou ganha o seu próprio pull request. O README não pode imprimir valores do código, então `src/__test__/readme.test.ts` o lê: cada versão, porta, contagem e limite que ele informa deve ser igual ao valor que o código ou `REPOSITORY_FACTS` guarda, qualquer outro número falha, a menos que seja uma data ou um dos fatos externos que o teste lista, cada comando `bun run` deve nomear um script de `package.json`, e cada arquivo, rota e regra de lint que ele nomeia deve existir.
 

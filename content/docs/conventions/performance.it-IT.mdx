@@ -13,6 +13,9 @@ Ogni regola di questa pagina nasce da una misurazione, e diverse hanno sostituit
 - Non giudicare una modifica da una sola esecuzione di PageSpeed Insights. Lo stesso deploy ottiene punteggi molto diversi a seconda della velocità della macchina che esegue il test, che Lighthouse riporta come `benchmarkIndex`.
 - Misura una build di produzione (`bun run build:test`, poi `bun run start:test`) servita su HTTP/2 con compressione. Su un semplice HTTP/1.1 locale senza compressione, la simulazione di rete di Lighthouse modella connessioni e dimensioni di trasferimento che la produzione non ha mai.
 - Una diagnostica di Lighthouse non è un punteggio. Un suggerimento come "forced reflow" o "properly size images" può essere sbagliato per la pagina, come mostrano le sezioni seguenti; controlla le metriche che concorrono al punteggio prima di agire.
+- Esegui Lighthouse con il suo preset mobile e con il preset desktop con la CPU rallentata sette volte (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), che dà a questo sito lo stesso punteggio dell’esecuzione desktop di PageSpeed Insights. Alterna le esecuzioni delle due build, pagina per pagina, così un picco di carico sulla macchina colpisce entrambe.
+- Il `server-response-time` di PageSpeed non è il tempo dell’HTML. Cloudflare risponde alla richiesta di una pagina per cui ha degli Early Hints con una risposta `103 Early Hints` prima che il Worker sia stato eseguito, e l’audit misura quella risposta: nei report del 9 dicembre 2026 indicava da 6 a 52 ms, mentre il documento stesso finiva tra 0,76 e 2,0 secondi dall’inizio del caricamento. Leggi la richiesta del documento stesso nell’audit di rete del report, `network-requests`.
+- Un nuovo isolate del Worker aspetta da 0,8 a 1,3 secondi prima che l’handler venga eseguito, su qualsiasi percorso, e quell’attesa non fa parte del wall time che mostrano i log del Worker. Su una richiesta alla documentazione servita da un nuovo isolate, l’handler ha impiegato da 238 a 512 ms di wall time e da 2 a 17 ms di CPU; il resto era `ASSETS.fetch` che leggeva la pagina prerenderizzata da un nodo edge che non l’aveva in cache. Misura una richiesta a freddo dal browser, abbinata al log del Worker tramite il suo `cf-ray`, e non aspettarti che un risparmio di CPU nell’handler accorci l’attesa.
 
 ## Mantieni ridotto il grafo di avvio del Worker
 
@@ -207,6 +210,22 @@ Un visitatore in Chromium con lo user agent di un browser desktop carica `/`, no
 `e2e/specs/navigation.spec.ts` muove il puntatore su `/` e su `/docs`, aspetta che i precaricamenti dell’intestazione siano finiti, trattiene tutte le funzioni server e fa clic su ogni link dell’intestazione, su desktop e nel menu del telefono; ogni pagina si apre comunque. Verifica anche che, per chi ha attivato il risparmio dati, nulla venga caricato prima di un clic, nemmeno dopo un movimento del puntatore e con la pagina inattiva, subito dopo la build e con l’orologio del browser avanti di qualche giorno, quando il numero di stelle prerenderizzato sarebbe scaduto ovunque tranne che nella build di test ([Cloudflare KV](/docs/integrations/cloudflare-kv)). E verifica che `/` non carichi nessuna pagina dell’intestazione e non chiami nessuna funzione server finché nulla interagisce con essa, nemmeno quando è inattiva, finché un puntatore non si muove.
 
 Il ritardo predefinito di TanStack Router è di 50 ms. Su una build di `bun run build:test` con 40 ms di latenza aggiunta, con il puntatore fermo su una voce della barra laterale dell’admin per 75 o 150 ms prima della pressione e 20 pressioni per cella, la pressione ha raggiunto la pagina in una mediana di 37 ms con 50 ms e da 40 a 46 ms con il ritardo attuale, entro la variabilità delle esecuzioni (da 12 a 122 ms), mentre un puntatore che scendeva lungo la barra laterale a 75 ms per voce senza premere ha fatto 8 richieste alle funzioni server con 50 ms e 2 con il ritardo attuale. Il ritardo resta com’è.
+
+## I controlli funzionano prima che la pagina si idrati [#controls-work-before-the-page-hydrates]
+
+Una pagina prerenderizzata mostra i suoi controlli molto prima che i suoi script siano eseguiti. Su saasyland.com, con il 4G lento di Lighthouse e la CPU rallentata 4 volte, la pagina iniziale mostrava il pulsante del menu 1,3 s dopo l’inizio della navigazione e lo idratava 6,3 s dopo. Un controllo il cui comportamento sta in React nel frattempo non fa nulla, e la pressione va persa: prima della modifica descritta nella sezione successiva, 8 pressioni su 8 in quell’intervallo non aprivano nulla.
+
+Per questo un controllo che un visitatore può premere mentre la pagina si carica, come un pulsante del menu, un elemento a scomparsa o il pulsante di invio di un form, funziona senza JavaScript, grazie a ciò che il browser fa da solo:
+
+- un popover, cioè un `<button>` nativo con `popovertarget` e un elemento con `popover`, per un menu o un pannello che si apre sopra la pagina;
+- `<details>` e `<summary>` per una sezione che si apre sul posto;
+- un link o un `<form>` per tutto ciò che porta a un’altra pagina, come la pagina successiva dell’archivio del blog.
+
+Una volta idratata la pagina, React aggiunge solo ciò che richiede uno script, come tenere Tab dentro un menu aperto, mai il comportamento stesso. Un controllo di questo tipo è un’eccezione alla regola di costruire i controlli con componenti shadcn o React Aria: un `<button popovertarget>` nativo che prende il suo aspetto da `buttonVariants` del `button.tsx` di shadcn ([Componenti e stili](/docs/conventions/components)).
+
+Aprirlo non rende mai `inert` la pagina. Impostare `inert` sulla pagina ricalcola gli stili di ogni suo elemento: su `/` con la CPU rallentata 4 volte, impostarlo ha richiesto 73 ms e toglierlo 58 ms. Per tenere le tecnologie assistive dentro un overlay, imposta `aria-hidden` su tutto ciò che sta fuori, il che ha richiesto da 3 a 5 ms; Chromium non toglie il resto della pagina dal suo albero di accessibilità per il solo `aria-modal="true"` ([Accessibilità](/docs/conventions/accessibility)).
+
+Una spec dimostra che un controllo funziona prima dell’idratazione con la fixture `pageWithoutJavaScript` di `e2e/fixtures/test.ts`: `navigation.spec.ts` apre il menu del telefono con JavaScript disattivato, e `blog-index.spec.ts` segue le pagine dell’archivio del blog. Un nuovo controllo di questo tipo riceve un test dello stesso tipo.
 
 ## Il menu del telefono si apre senza script [#the-phone-menu-opens-without-a-script]
 
@@ -665,11 +684,31 @@ Su una build di `bun run build:test`, l’HTML che il Worker invia:
 
 Altre due ottimizzazioni sono state misurate e scartate: `content-visibility: auto` sulle sezioni della landing page, che rompeva i link interni verso le sezioni più in basso, e il caricamento lazy del form della newsletter, che otteneva un punteggio uguale o peggiore rispetto al rendering diretto.
 
+## Anima solo ciò che esegue il compositor [#animate-only-what-the-compositor-runs]
+
+Una transizione o un’animazione cambia solo `opacity` e il punto o la dimensione in cui un elemento viene disegnato: `translate`, `scale`, `rotate` o `transform`. Il compositor del browser le esegue su un thread proprio, così restano fluide mentre il thread principale idrata la pagina. Qualsiasi altra proprietà, come `height`, `top` o `width`, costringe il browser a ricalcolare il layout o a ridisegnare sul thread principale a ogni frame.
+
+- **Nomina la proprietà che imposta la utility.** Le utility `translate-*`, `scale-*` e `rotate-*` di Tailwind 4 impostano le proprietà `translate`, `scale` e `rotate`, non `transform`. `transition-transform` le elenca tutte e quattro, ma una transizione scritta a mano nomina la proprietà stessa: `transition-[opacity,translate]`, come fa la lista del menu del telefono in `mobile-menu.tsx`. Quella lista prima nominava `transform`, quindi il suo scorrimento non partiva mai e cambiava solo la sua opacità, sul thread principale.
+- **Dai a WebKit un valore di arrivo.** Un elemento che entra da un valore `starting:`, come `starting:-translate-y-2`, imposta anche il valore su cui termina, come `translate-y-0`. Senza, WebKit non avvia alcuna transizione.
+- **Niente si muove con il movimento ridotto.** Ogni transizione porta `motion-reduce:transition-none`, e i componenti di Motion seguono `MotionConfig reducedMotion="user"` ([Accessibilità](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` apre il menu del telefono e legge da `getAnimations()` le transizioni avviate: solo `opacity` e `translate`, e nessuna con il movimento ridotto. Un’animazione che gira mentre una pagina si carica o si apre riceve lo stesso controllo.
+
 ## I contenuti che arrivano dopo mantengono le loro dimensioni
 
 Una pagina prerenderizzata viene disegnata prima che giri qualsiasi script, quindi una sezione che si riempie dopo deve stare nello spazio che le è stato dato. Il blocco dei corsi della landing page è una di queste: legge i corsi pubblicati quando lo scorrimento lo avvicina, e il suo segnaposto prima ipotizzava due corsi di sei lezioni ciascuno, così il blocco cresceva o si restringeva all’arrivo dei corsi e spostava tutto ciò che stava sotto di cento pixel o più. Ora le sue colonne contengono un insieme fisso di righe singole, il segnaposto disegna le stesse righe e i suoi messaggi stanno in una cornice grande quanto una colonna, così ogni stato ha la stessa altezza a ogni larghezza (vedi [Corsi](/docs/features/courses)). Il numero di stelle della landing page fa lo stesso con uno scheletro alto quanto il numero. Scrivere i corsi nell’HTML prerenderizzato non è un’opzione: la build non ha il database di produzione, e renderizzare la landing page nel Worker a ogni richiesta restituirebbe il tempo al primo byte che la prerenderizzazione fa risparmiare.
 
 La documentazione riserva allo stesso modo la colonna del suo indice. L’indice arriva dopo l’articolo nell’HTML, quindi un elemento vuoto prima dell’articolo, `#nd-toc-column`, ne riserva la colonna, e l’articolo ha la sua larghezza e la sua posizione definitive in ogni fotogramma che il browser disegna, prima ancora che arrivi l’indice (vedi [Sito della documentazione](/docs/features/docs-site)).
+
+## L’interfaccia nascosta non lavora [#hidden-ui-does-no-work]
+
+L’interfaccia che il visitatore non può vedere alla larghezza attuale o nello stato attuale, come un menu chiuso, un drawer, una finestra di dialogo o, su un telefono, la barra laterale degli schermi larghi, non costa nulla finché resta nascosta: non se ne calcola il layout, non viene misurata, non viene fatta scorrere in vista né animata.
+
+- **Renderizzala quando si apre.** Un componente che si mostra solo da aperto non renderizza nulla finché è chiuso e viene smontato non appena si è chiuso, come il menu della documentazione su un telefono. Quando l’HTML deve contenerlo perché funzioni prima dell’idratazione, come il menu del telefono, un popover chiuso è `display: none`, il che lo tiene fuori dal calcolo degli stili e dal layout.
+- **Nascondila con `display: none`, mai solo alla vista.** Con `invisible`, `opacity-0` o una trasformazione che lo sposta fuori dallo schermo, il browser continua a calcolare il layout dell’elemento e di tutto ciò che contiene. Il menu chiuso della documentazione di Fumadocs era `invisible`, quindi un telefono calcolava il layout di circa 250 oggetti che non mostrava mai e ne riproduceva l’animazione di chiusura al montaggio del menu, ricalcolando il layout della pagina a ogni frame per 250 ms.
+- **Nessun effetto lavora su ciò che è nascosto.** Un layout effect che misura, uno `scrollIntoView` e un’animazione di chiusura girano solo finché il loro elemento è mostrato, e un componente che sa da una media query se è mostrato aspetta la query prima di misurare o di scorrere.
+
+Un componente di questo tipo riceve un test che verifica che non sia nel documento finché è chiuso, come fa `content-chrome.spec.ts` per il menu della documentazione. La sezione successiva contiene la misurazione alla base di questa regola e le patch che allineano Fumadocs e Base UI a essa.
 
 ## La navigazione nascosta della documentazione non lavora su un telefono [#hidden-docs-navigation-does-no-work-on-a-phone]
 
@@ -717,6 +756,31 @@ Su una build di `bun run build:test`, i punteggi di Lighthouse sono rimasti dov�
 | `/`, compresso con Brotli      | 47.323  | 47.106  |
 | `/de-DE`                       | 612.183 | 560.086 |
 | `/de-DE`, compresso con Brotli | 51.270  | 50.980  |
+
+## Una lista lunga dà stile alle sue voci dal contenitore [#a-long-list-styles-its-items-from-the-container]
+
+Una lista di classi su ogni voce di una lista lunga si ripete nell’HTML di ogni pagina che mostra la lista. Ogni link a una pull request o a una release nel changelog portava la stessa lista di classi di 252 caratteri: con i 1.878 link di questo tipo che ci sono oggi in inglese, circa 490 KB di HTML distribuiti sulle pagine del changelog, e circa un terzo degli 1,4 MB che pesava il changelog come pagina unica. Ogni link ora è un semplice `<a href aria-label>`, e `ChangelogDays` in `changelog-links.tsx` dà stile a tutti una sola volta, dall’elemento che contiene la lista, con varianti arbitrarie di Tailwind come `[&_li>a[aria-label]]:text-muted-foreground`. I componenti shadcn danno stile ai loro figli allo stesso modo, come fa `[&_svg]:shrink-0`. Gli screenshot a 4 volte la densità di pixel di due voci, in chiaro e in scuro, a riposo e al passaggio del puntatore, in inglese e in tedesco, erano identici al pixel prima e dopo.
+
+Dai stile dal contenitore a un elemento che una lista ripete ogni volta che la lista può arrivare a decine di voci, e dai al selettore qualcosa che hanno solo quegli elementi, come un attributo, così che non colpisca nient’altro nel contenitore.
+
+## Ogni pagina resta entro un budget di HTML [#every-page-stays-within-an-html-budget]
+
+Il browser scarica e analizza ogni byte di HTML e crea un elemento da ogni tag prima che la pagina sia completa, e i motori di ricerca ne leggono solo fino a un certo punto: Bing Webmaster Tools segnala "HTML size is too long" oltre un limite indicativo di 1 MB. Nessuna pagina ci si avvicina. Una lista che continua a crescere mantiene ciascuna delle sue pagine entro circa 450 KB nella sua lingua più lunga: <RepositoryFact name="changelogDaysPerPage" /> giorni per pagina erano il massimo che manteneva lì ogni pagina del changelog, in inglese e in ucraino, mentre il changelog come pagina unica pesava 1.390 KB in inglese e 1.682 KB in ucraino. Il 10 dicembre 2026 la pagina più pesante del sito era la landing page, con 540 KB in inglese e 610 KB in ucraino.
+
+Misura una pagina in ucraino, i cui testi sono i più lunghi, oltre che in inglese, e senza compressione: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Una pull request che aggiunge markup a ogni pagina dice quanto, come ha fatto quella del menu del telefono per i suoi 10,3 KB.
+
+## Una lista che continua a crescere viene paginata [#a-list-that-keeps-growing-is-paginated]
+
+Una lista senza limite superiore, come il changelog o l’archivio del blog, viene divisa in pagine con un numero fisso di voci, così nessuna pagina cresce con la cronologia. Ogni pagina dopo la prima è una pagina a tutti gli effetti:
+
+- viene prerenderizzata a partire dai link del paginatore nelle pagine precedenti;
+- indica come canonico il proprio indirizzo, mai quello della prima pagina, e porta le alternative `hreflang` di ogni lingua;
+- è nella sitemap delle pagine, con il suo `lastmod`;
+- ha un titolo e una descrizione propri, come "Changelog, pagina 2", entro la lunghezza che mostra un risultato di ricerca;
+- un numero di pagina fuori intervallo, o qualcosa che non è un numero, restituisce un 404;
+- un indirizzo che la lista aveva in passato risponde `301` con la pagina che ora contiene la sua voce, come `/docs/project/changelog/<date>` porta a `/docs/project/changelog/page/<n>#<date>`.
+
+Le pagine del changelog sono `_site.docs.project.changelog.page.$page.tsx`, con <RepositoryFact name="changelogDaysPerPage" /> giorni per pagina, il redirect dal vecchio indirizzo di un giorno è `_site.docs.project.changelog.$day.tsx`, e le pagine dell’archivio vengono da `src/lib/blog-archive.ts`. `content.spec.ts` controlla ogni pagina del changelog con i suoi giorni, i link e il paginatore, il redirect con la sua ancora e i 404, `e2e/data/content.pages.ts` aggiunge la seconda pagina a quelle che controllano le altre spec, e `seo.spec.ts` controlla la sitemap e l’indirizzo canonico e le alternative di ogni pagina che contiene ([Motori di ricerca e anteprime social](/docs/features/seo)).
 
 ## Pagine correlate
 

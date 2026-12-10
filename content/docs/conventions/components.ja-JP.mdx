@@ -56,7 +56,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum.tsx` では `[COMPACT_COLUMNS]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/footer.tsx` の `HEADING_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`src/data/cta.ts` の行動喚起のクラス `CTA_CLASSES` のように `src/data` に置きます。
+上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum.tsx` では `[COMPACT_COLUMNS]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/footer.tsx` の `HEADING_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`src/data/cta.ts` の行動喚起のクラス `CTA_CLASSES` のように `src/data` に置きます。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-links.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)）。
 
 `~/src/lib/cn` は好みではなく必須です。これは、`src/lib/cn.config.ts` と、`bun run generate:cn` が `.source/cn-tables.ts` に書き出すテーブルから作った `createCn` です。この設定は、プロジェクトのタイポグラフィのトークン（`text-body`、`text-body-sm`、`text-label`、`text-spec`、`text-code`、`text-lead`、`text-title-lg`、`text-title`、`text-statement`、`text-price`、および `text-headline-*` と `text-display-*` の各サイズ）をフォントサイズとして登録します。素の `cn` はこれらを色として解釈し、競合すると判断した 2 つのクラスの一方を削除してしまいます。`cn("text-body-sm text-muted-foreground", { "text-foreground": true })` ではフォントサイズが失われます。文字には生のサイズではなくこれらのトークンを、色には固定の色ではなくテーマの色（`text-foreground`、`text-muted-foreground`、`bg-card`）を使ってください。
 
@@ -66,11 +66,32 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 ステータス、アクセスレベル、コースの種類は、`variant`（`neutral`、`accent`、`warning`、`destructive`）を指定した shadcn の `Badge` で表します。画面がスタイルを付けた `span` でバッジを描いたり、バッジのサイズ、余白、角丸、色を上書きしたりすることはありません。[テーマ](/docs/ui/theme#badges) を参照してください。
 
+## どのコンポーネントも幅 360 px のスマートフォンに収まる [#every-component-fits-a-360-px-phone]
+
+どのコンポーネントも、9 つすべてのロケールで幅 360 CSS ピクセルのウィンドウに収まり、ページを横にスクロールさせることはありません。ドイツ語、ポーランド語、ウクライナ語は文章が最も長くなるため、英語で収まるレイアウトは何の証明にもなりません。
+
+幅 360 px では、料金セクションのほかの選択肢のカードが、6 つのロケールで列より広くなっていました。はみ出しはドイツ語の 5 px からウクライナ語の 37 px までで、ウクライナ語のホームページは横に 2 px スクロールしました。無料の選択肢のボタングループには 256〜288 px が必要でしたが、カードには 251 px しかなく、2 つのリンクはどちらも折り返せませんでした。ウクライナ語では、幅 264 px のコンサルティングカードのボタンが、2 枚のカードが共有する列を広げていました。`locales.spec.ts` の確認は 390 px で実行されており、そこでははみ出しがページのパディングの内側に収まっていたため、一度も失敗しませんでした。
+
+- **ラベルは収まるか、バランスの取れた行に折り返す。** グリッドやフレックスの項目は、中にある折り返せない内容と少なくとも同じ幅になり、ボタンのラベルは折り返さないため、長いラベルが 1 つあるだけでそのカードと同じ列のすべてのカードが広がります。幅の狭いカードでは、代わりにラベルを折り返します。`whitespace-normal` で折り返しを許し、`text-balance` で各行の長さをそろえ、`max-w-full` でカードの中に収め、`h-auto` と `min-h-*` でボタンの固定の高さを置き換えます。こうすると、2 行目ができてもボタンからはみ出さず、ボタンが高くなります。`pricing-section.tsx` のコンサルティングボタンには `h-auto min-h-10 max-w-full py-2 text-center text-balance whitespace-normal` を付けています。
+- **単語の途中で改行しない。** ブラウザーは「E-Mail」のような複合語のハイフンの後で改行することがあり、ある行の末尾に「E-」、次の行の先頭に「Mail」が残ります。ラベルがそこで折り返しそうなときは、文言を短くします。ドイツ語のコンサルティングボタンは「Gespräch per E-Mail vereinbaren」ではなく「Termin per E-Mail vereinbaren」としています。
+- **折り返せないコントロールには収まる文言を使う。** ボタングループの 2 つのリンクは横に並んだままなので、無料の選択肢のリンクは、GitHub 自身のスターボタンと同じく、どのロケールでも **GitHub** と表示し、グループの幅はどの言語でも 182 px です。リンクが何を開くかは、カードのタイトルと本文が引き続き伝えます。
+- **調整ではなく文言で直す。** 1 つのロケールを収めるために幅、パディング、ブレークポイントを調整することはありません。次の翻訳や数値の変化で、また崩れてしまうからです。
+
+`landing.spec.ts` は、ウィンドウを `SMALL_PHONE_VIEWPORT`（`e2e/data/viewports.ts` にある 360×800 ピクセル）に設定し、`I18N.SUPPORTED_LOCALES` のすべてのロケールでランディングページを開き、料金セクションのカードがリストの外まで伸びたり、ページが横にスクロールしたりすると失敗します。カード、列、ボタンの行を狭いスペースに置くページやセクションは、その機能のスペックに同じ確認を加えます。そのビューポートで、すべてのロケールについて、各カードの右端をコンテナの右端と、`document.documentElement.scrollWidth` を `clientWidth` と比べます。
+
+## レイアウトは間隔の調整ではなく shadcn のコンポーネントで直す [#fix-a-layout-with-the-shadcn-component-never-with-tuned-spacing]
+
+コントロールの各部分がそろわないときは、その形のために作られた shadcn のコンポーネントを使います。マージンや片側だけのパディングで部分を所定の位置へ押し込んではいけません。GitHub でリポジトリのスター数の横に置くリンクのように、複数の部分からなるボタンは `button-group.tsx` の `ButtonGroup` で作ります。`landing-page/components/repository-stars.tsx` の `RepositoryButtonGroup` がその例です。各部分はそれぞれ独立したボタンで、そのサイズによって両側に同じパディングが付き、グループが部分の共有する枠線を描きます。塗りつぶしのボタンの間には `ButtonGroupSeparator` を置きます。
+
+以前のスター数は、1 つのボタンの中で区切り線の後ろに `ml-1` と `pl-3` で配置されており、表示される 3 か所のどこでも片側に寄って見えました。ヒーローでは、左が約 11 px、右が 13 px でした。最初の修正では各箇所のパディングを個別に調整しましたが、ボタングループがそれに取って代わり、現在はどこに表示されても、各部分の両側にボタン自身のパディングがサイズに応じて 12、16、20 px あります。残っているのはグリフ自体のサイドベアリングだけです。
+
+レイアウトの修正を完了とする前に、コンポーネントが表示されるすべての場所を、幅広い画面と 360 px で、英語と最も長いロケールで、通常時とキーボードフォーカス時に、4 倍のピクセル密度（`deviceScaleFactor: 4`）でスクリーンショットに撮り、1 枚ずつ確認してください。中央にそろっているかが問題なら、各端から最初に描かれたピクセルまでの距離を測ります。`visual-landing.spec.ts` の基準画像は、ヒーローのグループを英語、ドイツ語、ポーランド語の 1440 px と 390 px で押さえています。それ以外の場所は、すべてこの確認にかかっています。
+
 ## shadcn のプリミティブ
 
 `src/presentation/components/shadcn/` には、`components.json` で指定された `aria-lyra` スタイルの shadcn/ui プリミティブがあり、React Aria Components の上に構築されています。画面はこれらを直接インポートし、ラッパーのレイヤーはありません。プリミティブは shadcn CLI で追加します。プリミティブのファイルを変更するのは、フォーカスやアクセシビリティの挙動などプリミティブ自体を修正する場合だけで、1 つの画面の見た目のために変更してはいけません。React Aria の props は DOM の慣習とは異なり、`onPress`、`isDisabled`、`isOpen` と `onOpenChange`、`isSelected` などを使います。完全な一覧と、使われていないプリミティブが CSS に入らない仕組みについては、[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
 
-コントロールに必要な形を持つプリミティブがない場合、画面は手書きの要素ではなく React Aria のコンポーネントそのものを使います。コースツアーの再生ボタンと `back-to-top.tsx` は `react-aria-components` の `Button` を、`pricing.tsx` の地域価格のオファーは `CheckboxField` と `CheckboxButton` を使います。このオファーは、チェックボックスの見た目を `data-selected` ではなくネイティブの `:checked` 状態（`group-has-checked:`）で指定します。辞退した購入者に対しては、ページがハイドレートする前に、Worker がプリレンダリングされた HTML でチェックを外すためです。ネイティブの `<button>` が残るのは `copy-button.tsx` と `mobile-menu.tsx` だけです。`copy-button.tsx` ではラベルが変わるときに Motion がボタン自体の幅をアニメーションさせ、`mobile-menu.tsx` ではメニューボタンと閉じるボタンが、ページのスクリプトが動く前から Popover API の `popovertarget` でスマートフォン用メニューを開閉するためです（[パフォーマンス](/docs/conventions/performance#the-phone-menu-opens-without-a-script)）。
+コントロールに必要な形を持つプリミティブがない場合、画面は手書きの要素ではなく React Aria のコンポーネントそのものを使います。コースツアーの再生ボタンと `back-to-top.tsx` は `react-aria-components` の `Button` を、`pricing.tsx` の地域価格のオファーは `CheckboxField` と `CheckboxButton` を使います。このオファーは、チェックボックスの見た目を `data-selected` ではなくネイティブの `:checked` 状態（`group-has-checked:`）で指定します。辞退した購入者に対しては、ページがハイドレートする前に、Worker がプリレンダリングされた HTML でチェックを外すためです。ネイティブの `<button>` が残るのは `copy-button.tsx` と `mobile-menu.tsx` だけです。`copy-button.tsx` ではラベルが変わるときに Motion がボタン自体の幅をアニメーションさせ、`mobile-menu.tsx` ではメニューボタンと閉じるボタンが、ページのスクリプトが動く前から Popover API の `popovertarget` でスマートフォン用メニューを開閉するためです（[パフォーマンス](/docs/conventions/performance#the-phone-menu-opens-without-a-script)）。これらのボタンは `MENU_BUTTON_CLASS` を通じて shadcn の `button.tsx` の `buttonVariants` から見た目を取るため、周りの shadcn のボタンとそろいます。コピーボタンを除けば、ネイティブのコントロールを使ってよいのは、ページの読み込み中に訪問者が押せるためにページのハイドレーション前に動作しなければならない場所だけで、その場合もこの方法でスタイルを付けます（[パフォーマンス](/docs/conventions/performance#controls-work-before-the-page-hydrates)）。
 
 ## フォーカスリング
 

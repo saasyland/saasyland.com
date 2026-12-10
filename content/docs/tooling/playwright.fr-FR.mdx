@@ -122,7 +122,7 @@ Une capture échoue lorsque plus de <RepositoryFact name="visualMaxDiffPercent" 
 
 ### Mettre à jour les captures de référence [#updating-the-baselines]
 
-Quand une modification de la mise en page ou du texte est voulue, lancez `bun run test:visual:update`, ouvrez chaque PNG modifié de `e2e/specs/__screenshots__/` dans le diff de votre branche, regardez-le et committez-le avec la modification. `--update-snapshots=changed` ne réécrit que les captures qui ne correspondent plus. Quand le job `visual` échoue en CI, il envoie `test-results/` comme artefact `visual-differences`, avec l’image attendue, l’image obtenue et l’image des différences de chaque capture en échec.
+Quand une modification de la mise en page ou du texte est voulue, `bun run test:visual:update` rend les nouvelles captures sur votre machine, et `--update-snapshots=changed` ne réécrit que celles qui ne correspondent plus : vous pouvez ainsi ouvrir chaque PNG modifié de `e2e/specs/__screenshots__/` et le regarder avant de pousser. La capture de référence que vous committez est l’image que la CI a rendue. Quand le job `visual` échoue en CI, il envoie `test-results/` comme artefact `visual-differences`, avec l’image attendue, l’image obtenue et l’image des différences de chaque capture en échec, pour la première exécution et pour chaque nouvelle tentative. Vérifiez que chaque tentative a écrit la même image `-actual`, regardez-la et committez-la à la place de l’ancienne capture de référence. Des tentatives qui diffèrent ont saisi une image encore en train de changer, ce que le test doit laisser passer avant que la moindre capture de référence ne soit prise ([Tests](/docs/conventions/testing)).
 
 ### En CI [#in-ci]
 

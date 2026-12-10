@@ -25,6 +25,15 @@ git commit -m "fix(auth): keep the locale in verification links"
 
 I commit e le descrizioni delle pull request non riportano alcun trailer `Co-Authored-By` per uno strumento di IA, nessuna riga "Generated with" e nessun’altra attribuzione all’IA, anche quando uno strumento la aggiunge per impostazione predefinita. GitHub associa l’indirizzo di un trailer di questo tipo a un account estraneo, che compare poi tra i contributori del repository. L’hook `commit-msg` rifiuta un messaggio di commit che contiene un’attribuzione di questo tipo e indica la riga da rimuovere (vedi [Conventional commits](/docs/tooling/conventional-commits)). Lo stesso vale per le correzioni proposte upstream (vedi [Dipendenze](/docs/conventions/dependencies)).
 
+## Che cosa dicono i commit e le pull request [#what-commits-and-pull-requests-say]
+
+Un messaggio di commit, il titolo e la descrizione di una pull request e un commento nel codice descrivono la modifica e le sue ragioni tecniche, e nient’altro:
+
+- **La modifica e le sue ragioni.** Che cosa è stato misurato o trovato, che cosa fa la modifica al riguardo e come è stata verificata. È ciò che serve a chi legge `main`, anni dopo, partendo dalla sola cronologia.
+- **Nessuna conversazione.** Il testo non cita né riassume mai una conversazione, una chat o un thread di revisione, e non dice mai chi ha chiesto una modifica, chi l’ha approvata o chi l’ha decisa. Una ragione emersa in una conversazione si scrive come la ragione tecnica che è.
+- **La revisione umana si dichiara.** Una modifica a un percorso che `AGENTS.md` elenca tra quelli soggetti a revisione umana, come `src/integrations/better-auth/` o `.github/workflows/`, dice che quel percorso è soggetto a revisione umana, così chi la rivede la legge tenendone conto.
+- **Breve e semplice.** Comincia da ciò che è cambiato, metti le misurazioni in una tabella e lascia fuori il linguaggio di marketing e tutto ciò che un lettore non può verificare nel diff, nelle esecuzioni collegate o nell’anteprima.
+
 ## Branch e worktree
 
 - Crea un branch a partire da `main`, un branch per pull request.
@@ -69,7 +78,7 @@ git push --force-with-lease
 
 - **Piccole e mirate.** Una correzione, una funzionalità o un refactoring per pull request. Una funzionalità grande diventa una serie di pull request, ognuna revisionabile da sola, come è stato per i video, i corsi e l’amministrazione dei corsi.
 - **Il titolo è il commit di squash.** Usa il formato dei commit senza l’emoji; diventa l’oggetto su `main`, che GitHub chiude con `(#<number>)`. `scripts/enqueue-pr.ts` aggiunge l’emoji che aggiungerebbe l’hook di commit quando mette la pull request nella coda di merge.
-- **La descrizione** contiene un `## Summary` di cosa è cambiato e perché, un `## Test plan` con i comandi che hai eseguito e i loro risultati, e un elenco `## Docs` delle pagine, delle sezioni del README e dei testi che hai aggiornato. Scrivila in modo semplice, senza linguaggio di marketing.
+- **La descrizione** contiene un `## Summary` di cosa è cambiato e perché, un `## Test plan` con i comandi che hai eseguito e i loro risultati, e un elenco `## Docs` delle pagine, delle sezioni del README e dei testi che hai aggiornato. Scrivila in modo semplice, senza linguaggio di marketing e solo sulla modifica ([Che cosa dicono i commit e le pull request](#what-commits-and-pull-requests-say)).
 - **Nessuna revisione automatica.** Il ruleset di `main` contiene la regola `copilot_code_review` con `review_on_push: true`, ma al 22 novembre 2026 GitHub Copilot non ha revisionato alcuna pull request dalla #70, quindi le pull request non ricevono alcuna revisione automatica. Anche una revisione sarebbe solo consultiva: non approverebbe e non bloccherebbe nulla, perché il ruleset non richiede alcuna approvazione.
 - **Ogni pull request aggiorna ciò che rende inesatto:** il README, le pagine della documentazione in tutti i locale e qualsiasi testo del sito o affermazione della landing page che tocca, e aggiunge la propria [voce del changelog](#changelog-entries). Una pull request che cambia ciò che mostrano la landing page o la pagina delle funzionalità registra di nuovo anche il tour e le immagini del README con `bun run readme:media`. Le inesattezze trovate in codice che non hai modificato richiedono una pull request a parte. Il README non può stampare valori dal codice, quindi lo legge `src/__test__/readme.test.ts`: ogni versione, porta, conteggio e soglia che indica deve essere uguale al valore del codice o di `REPOSITORY_FACTS`, ogni altro numero fallisce a meno che non sia una data o uno dei fatti esterni elencati dal test, ogni comando `bun run` deve nominare uno script di `package.json`, e ogni file, route e regola di lint che nomina deve esistere.
 

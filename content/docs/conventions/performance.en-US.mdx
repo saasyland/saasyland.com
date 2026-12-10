@@ -13,6 +13,9 @@ Each rule on this page came from a measurement, and several replaced an intuitiv
 - Do not judge a change on one PageSpeed Insights run. The same deployment scores very differently depending on the speed of the machine that runs the test, which Lighthouse reports as `benchmarkIndex`.
 - Measure a production build (`bun run build:test`, then `bun run start:test`) served over HTTP/2 with compression. Over plain local HTTP/1.1 without compression, Lighthouse's network simulation models connections and transfer sizes that production never has.
 - A Lighthouse diagnostic is not a score. A "forced reflow" or "properly size images" hint can be wrong for the page, as the sections below show; check the scored metrics before acting on it.
+- Run Lighthouse with its mobile preset, and with the desktop preset at seven times CPU slowdown (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), which scores this site as the desktop run of PageSpeed Insights does. Take the runs of the two builds in turns, page by page, so that a burst of load on the machine falls on both.
+- PageSpeed's `server-response-time` is not the time of the HTML. Cloudflare answers a request for a page it holds Early Hints for with a `103 Early Hints` response before the Worker has run, and the audit times that response: in the reports of 9 December 2026 it showed 6 to 52 ms, while the document itself finished 0.76 to 2.0 seconds into the load. Read the document's own request in the report's network audit, `network-requests`.
+- A new Worker isolate waits 0.8 to 1.3 seconds before the handler runs, on any path, and that wait is not part of the wall time the Worker's logs show. On a docs request to a new isolate, the handler took 238 to 512 ms of wall time and 2 to 17 ms of CPU; the rest was `ASSETS.fetch` reading the prerendered page from an edge that had not cached it. Time a cold request from the browser, matched to the Worker's log by its `cf-ray`, and do not expect a CPU saving in the handler to shorten the wait.
 
 ## Keep the Worker's boot graph small
 
@@ -207,6 +210,22 @@ A visitor in Chromium with a desktop browser's user agent loads `/`, leaves the 
 `e2e/specs/navigation.spec.ts` moves the pointer on `/` and on `/docs`, waits until the header's preloads have finished, holds every server function and clicks each header link, on a desktop and in the phone menu; each page opens all the same. It also checks that a visitor with data saver on loads nothing ahead of a click, even after moving the pointer and once the page is idle, just after the build and with the browser's clock days ahead, when the star count the build prerendered would be stale anywhere but in the test build ([Cloudflare KV](/docs/integrations/cloudflare-kv)). And it checks that `/` loads none of the header's pages and calls no server function while nothing interacts with it, also once it is idle, until a pointer moves.
 
 TanStack Router's own default delay is 50 ms. On a `bun run build:test` build with 40 ms of added latency, the pointer resting on an admin sidebar entry for 75 or 150 ms before the press, 20 presses per cell, the press reached the page in a median of 37 ms with 50 ms and 40 to 46 ms with the current delay, inside the spread of the runs (12 to 122 ms), while a pointer moving down the sidebar at 75 ms per entry without pressing made 8 server function requests with 50 ms and 2 with the current delay. The delay stays as it is.
+
+## Controls work before the page hydrates
+
+A prerendered page shows its controls long before its scripts have run. On saasyland.com, with Lighthouse's slow 4G and the CPU slowed down 4 times, the landing page showed its menu button 1.3 s after the navigation started and hydrated it 6.3 s after. A control whose behaviour lives in React does nothing in between, and the press is lost: before the change in the next section, 8 of 8 presses in that window opened nothing.
+
+A control a visitor can press while the page loads, such as a menu button, a disclosure or the submit button of a form, therefore works without JavaScript, through what the browser does on its own:
+
+- a popover, a native `<button>` with `popovertarget` and an element with `popover`, for a menu or a panel that opens over the page;
+- `<details>` and `<summary>` for a section that opens in place;
+- a link or a `<form>` for anything that leads to another page, as the blog archive's next page does.
+
+Once the page has hydrated, React adds only what needs a script, such as keeping Tab inside an open menu, never the behaviour itself. Such a control is an exception to building controls from shadcn or React Aria components: a native `<button popovertarget>` that takes its look from `buttonVariants` of the shadcn `button.tsx` ([Components and styling](/docs/conventions/components)).
+
+Opening it never makes the page `inert`. Setting `inert` on the page restyles every element of it: on `/` at 4 times CPU slowdown, setting it took 73 ms and lifting it 58 ms. To keep assistive technology inside an overlay, set `aria-hidden` on everything outside it, which took 3 to 5 ms; Chromium does not take the rest of the page out of its accessibility tree for `aria-modal="true"` alone ([Accessibility](/docs/conventions/accessibility)).
+
+A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
 
 ## The phone menu opens without a script
 
@@ -665,11 +684,31 @@ On a `bun run build:test` build, the HTML the Worker sends:
 
 Two other optimisations were measured and rejected: `content-visibility: auto` on landing sections, which broke in-page links to sections further down, and loading the newsletter form lazily, which scored the same or worse than rendering it directly.
 
+## Animate only what the compositor runs
+
+A transition or an animation changes only `opacity` and where or how large an element is drawn: `translate`, `scale`, `rotate` or `transform`. The browser's compositor runs those on a thread of its own, so they stay smooth while the main thread hydrates the page. Any other property, such as `height`, `top` or `width`, makes the browser lay out or paint again on the main thread in every frame.
+
+- **Name the property the utility sets.** Tailwind 4's `translate-*`, `scale-*` and `rotate-*` utilities set the `translate`, `scale` and `rotate` properties, not `transform`. `transition-transform` lists all four, but a transition written by hand names the property itself: `transition-[opacity,translate]`, as the list of the phone menu in `mobile-menu.tsx` does. That list used to name `transform`, so its slide never ran and only its opacity changed, on the main thread.
+- **Give WebKit a value to end on.** An element that enters from a `starting:` value, such as `starting:-translate-y-2`, also sets the value it ends on, such as `translate-y-0`. Without one, WebKit starts no transition.
+- **Nothing moves for reduced motion.** Every transition carries `motion-reduce:transition-none`, and the components of Motion follow `MotionConfig reducedMotion="user"` ([Accessibility](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` opens the phone menu and reads the transitions it started from `getAnimations()`: `opacity` and `translate` alone, and none for reduced motion. An animation that runs while a page loads or opens gets the same check.
+
 ## Content that arrives later keeps its size
 
 A prerendered page paints before any script runs, so a section that fills in afterwards has to fit the space it was given. The landing page's course block is one: it reads the published courses once it scrolls near, and its placeholder used to guess two courses of six lessons each, so the block grew or shrank when the courses arrived and moved everything below it by a hundred pixels or more. Its columns now hold a fixed set of single lines, the placeholder draws the same lines, and its messages sit in a frame the size of a column, so every state has the same height at every width (see [Courses](/docs/features/courses)). The star count on the landing page does the same with a skeleton as tall as the number. Printing the courses into the prerendered HTML is not an option: the build has no production database, and rendering the landing page in the Worker on every request would give back the time to first byte that prerendering saves.
 
 The docs keep the column of their table of contents the same way. The table of contents comes after the article in the HTML, so an empty element ahead of the article, `#nd-toc-column`, reserves its column, and the article has its final width and place in every frame the browser draws, before the table of contents has arrived (see [Docs site](/docs/features/docs-site)).
+
+## Hidden UI does no work
+
+UI that the visitor cannot see at the current width or in the current state, such as a closed menu, a drawer, a dialog or the sidebar of wide screens on a phone, costs nothing while it stays hidden: it is not laid out, measured, scrolled into view or animated.
+
+- **Render it when it opens.** A component that shows only when opened renders nothing while it is closed and unmounts once it has closed, as the docs menu on a phone does. When the HTML has to hold it so that it works before hydration, as the phone menu does, a closed popover is `display: none`, which keeps it out of style and layout.
+- **Hide it with `display: none`, never only from sight.** `invisible`, `opacity-0` or a transform that moves it off the screen still lay the element and everything in it out. The closed docs menu of Fumadocs was `invisible`, so a phone laid out about 250 objects it never showed and played their closing animation as the menu mounted, laying the page out in every frame for 250 ms.
+- **No effect works on what is hidden.** A layout effect that measures, a `scrollIntoView` and a closing animation run only while their element is shown, and a component that learns from a media query whether it is shown waits for the query before it measures or scrolls.
+
+A component of this kind gets a test that it is not in the document while it is closed, as `content-chrome.spec.ts` checks for the docs menu. The next section has the measurement behind this rule and the patches that bring Fumadocs and Base UI in line with it.
 
 ## Hidden docs navigation does no work on a phone
 
@@ -717,6 +756,31 @@ On a `bun run build:test` build, Lighthouse's scores stayed where they were, and
 | `/`, compressed with Brotli      | 47,323  | 47,106  |
 | `/de-DE`                         | 612,183 | 560,086 |
 | `/de-DE`, compressed with Brotli | 51,270  | 50,980  |
+
+## A long list styles its items from the container
+
+A class list on every item of a long list is repeated in the HTML of every page that shows the list. Each link to a pull request or a release in the changelog carried the same class list of 252 characters: with 1,878 such links in English today, about 490 KB of HTML spread over the changelog's pages, and about a third of the 1.4 MB that the changelog weighed as a single page. Each link is now a bare `<a href aria-label>`, and `ChangelogDays` in `changelog-links.tsx` styles them all once, from the element around the list, with Tailwind's arbitrary variants such as `[&_li>a[aria-label]]:text-muted-foreground`. The shadcn components style their children the same way, as `[&_svg]:shrink-0` does. Screenshots at 4 times the pixel density of two entries, light and dark, idle and hovered, in English and German, were identical to the pixel before and after.
+
+Style an element that a list repeats from its container whenever the list can run to dozens of items, and give the selector something only those elements have, such as an attribute, so that it matches nothing else in the container.
+
+## Every page stays within an HTML budget
+
+The browser downloads and parses every byte of HTML and builds an element from every tag before the page is complete, and search engines read only so much: Bing Webmaster Tools reports "HTML size is too long" past a soft limit of 1 MB. No page comes near it. A list that keeps growing keeps each of its pages at or below about 450 KB in its longest locale: <RepositoryFact name="changelogDaysPerPage" /> days a page was the most that kept every page of the changelog there, in English and in Ukrainian, where the changelog as one page had weighed 1,390 KB in English and 1,682 KB in Ukrainian. On 10 December 2026 the heaviest page of the site was the landing page, 540 KB in English and 610 KB in Ukrainian.
+
+Measure a page in Ukrainian, whose copy runs longest, as well as in English, and uncompressed: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. A pull request that adds markup to every page says how much, as the phone menu's said for its 10.3 KB.
+
+## A list that keeps growing is paginated
+
+A list without an upper bound, such as the changelog or the blog's archive, is split into pages of a fixed number of items, so that no page grows with the history. Each page after the first is a page in its own right:
+
+- it is prerendered, from the links of the pager on the pages before it;
+- it names its own address as canonical, never the first page's, and carries the `hreflang` alternates of every locale;
+- it is in the pages' sitemap, with its `lastmod`;
+- it has a title and a description of its own, such as "Changelog, page 2", within the length a search result shows;
+- a page number out of range, or not a number at all, is a 404;
+- an address the list used to have answers `301` with the page that holds its item now, as `/docs/project/changelog/<date>` leads to `/docs/project/changelog/page/<n>#<date>`.
+
+The changelog's pages are `_site.docs.project.changelog.page.$page.tsx`, with <RepositoryFact name="changelogDaysPerPage" /> days a page, the redirect from a day's old address is `_site.docs.project.changelog.$day.tsx`, and the archive's pages come from `src/lib/blog-archive.ts`. `content.spec.ts` checks every page of the changelog with its days, links and pager, the redirect with its anchor and the 404s, `e2e/data/content.pages.ts` adds the second page to the pages the other specs check, and `seo.spec.ts` checks the sitemap and the canonical address and alternates of every page in it ([SEO](/docs/features/seo)).
 
 ## Related pages
 

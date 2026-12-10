@@ -122,7 +122,7 @@ Uno screenshot fallisce quando differisce più del <RepositoryFact name="visualM
 
 ### Aggiornare gli screenshot di riferimento [#updating-the-baselines]
 
-Quando una modifica al layout o al testo è voluta, esegui `bun run test:visual:update`, apri ogni PNG modificato in `e2e/specs/__screenshots__/` nel diff del tuo branch, guardalo e fanne il commit insieme alla modifica. `--update-snapshots=changed` riscrive solo gli screenshot che non corrispondono più. Quando il job `visual` fallisce in CI, carica `test-results/` come artefatto `visual-differences`, con l’immagine attesa, quella ottenuta e quella delle differenze di ogni screenshot fallito.
+Quando una modifica al layout o al testo è voluta, `bun run test:visual:update` renderizza i nuovi screenshot sulla tua macchina, e `--update-snapshots=changed` riscrive solo quelli che non corrispondono più, così puoi aprire ogni PNG modificato in `e2e/specs/__screenshots__/` e guardarlo prima del push. Lo screenshot di riferimento di cui fai il commit è l’immagine renderizzata in CI. Quando il job `visual` fallisce in CI, carica `test-results/` come artefatto `visual-differences`, con l’immagine attesa, quella ottenuta e quella delle differenze di ogni screenshot fallito, per la prima esecuzione e per ogni nuovo tentativo. Verifica che ogni tentativo abbia scritto la stessa immagine `-actual`, guardala e fanne il commit al posto del vecchio screenshot di riferimento. Tentativi che differiscono hanno colto un frame che stava ancora cambiando, e il test deve aspettare che si fermi prima di prendere qualsiasi screenshot di riferimento ([Test](/docs/conventions/testing)).
 
 ### In CI [#in-ci]
 

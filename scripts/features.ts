@@ -199,7 +199,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "e2e/specs/{blog-author,blog-index,blog-share,content,content-chrome,content-pages,content-seo,table-of-contents,visual-content}.spec.ts",
       "e2e/specs/__screenshots__/visual-content.spec.ts/**",
       "messages/*/{fumadocs,pages.blog,pages.changelog}.json",
-      "messages/*/components.custom.changelog-{links,pager}.json",
+      "messages/*/components.custom.changelog-{links,page,pager}.json",
     ],
     names: { [ROUTES_FILE]: ["ROUTES.AUTHORS", "ROUTES.BLOG", "ROUTES.DOCS"] },
     requires: [],

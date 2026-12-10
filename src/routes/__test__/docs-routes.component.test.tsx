@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { selectTriggerNamed } from "~/src/platform/testing/lib/select-trigger-name"
 
 import type * as docsIntegration from "~/src/integrations/fumadocs/fumadocs.docs"
-import { loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -20,6 +20,7 @@ import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
 import { Route as DocsIndexRoute } from "~/src/routes/_site.docs.index"
 import { Route as ChangelogDayRoute } from "~/src/routes/_site.docs.project.changelog.$day"
+import { Route as ChangelogFirstPageRoute } from "~/src/routes/_site.docs.project.changelog.index"
 import { Route as ChangelogPageRoute } from "~/src/routes/_site.docs.project.changelog.page.$page"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
@@ -30,6 +31,7 @@ import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 
+import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json"
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
@@ -44,6 +46,7 @@ const LAYOUT_DATA: typeof DocsRoute.types.loaderData = {
 
 vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   ...(await original<typeof docsIntegration>()),
+  loadChangelog: vi.fn(),
   loadChangelogPage: vi.fn(),
   loadDocsPage: vi.fn(),
 }))
@@ -86,7 +89,12 @@ const createDocsRouter = ({ href, layout }: { href: string; layout: () => unknow
     id: "/project/changelog/page/$page",
     path: "/project/changelog/page/$page",
   })
-  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute, ChangelogPageRoute])
+  Object.assign(ChangelogFirstPageRoute.options, {
+    getParentRoute: () => DocsRoute,
+    id: "/project/changelog/",
+    path: "/project/changelog/",
+  })
+  const docs = DocsRoute.addChildren([DocsIndexRoute, DocsPageRoute, ChangelogDayRoute, ChangelogPageRoute, ChangelogFirstPageRoute])
   return createRouter({
     context: { queryClient },
     defaultPendingMs: 0,
@@ -105,6 +113,18 @@ const renderDocs = (router: ReturnType<typeof createDocsRouter>) =>
   )
 
 beforeEach(() => {
+  vi.mocked(loadChangelog).mockResolvedValue({
+    breadcrumbs: [{ name: "Changelog", pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX }],
+    description: "Notable changes",
+    locale: "en-US",
+    metaDescription: undefined,
+    metaTitle: undefined,
+    path: "project/changelog.en-US.mdx",
+    pathname: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
+    section: "Project",
+    title: "Changelog",
+    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
+  })
   vi.mocked(loadDocsPage).mockImplementation((slug = "") =>
     Promise.resolve({
       breadcrumbs: [{ name: "Documentation", pathname: ROUTES.DOCS.INDEX }],
@@ -237,6 +257,7 @@ it.each([
     pathname: changelogPagePath(page),
     section: "Project",
     title: "Changelog, page 3",
+    toc: [],
   })
   const router = createDocsRouter({ href: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}/${day}`, layout: () => LAYOUT_DATA })
   renderDocs(router)
@@ -258,6 +279,7 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
     pathname: changelogPagePath(2),
     section: "Project",
     title: "Changelog, page 2",
+    toc: [{ depth: 3, title: "Monday, November 30", url: `${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}#2026-11-30` }],
   }
   vi.mocked(loadChangelogPage).mockResolvedValue(page)
   const router = createDocsRouter({ href: changelogPagePath(2), layout: () => LAYOUT_DATA })
@@ -266,8 +288,23 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
 
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
-  expect(changelogPage.useContent).toHaveBeenCalledWith(page.path, page)
+  expect(changelogPage.useContent).toHaveBeenCalledWith(page.path, { ...page, tocTitle: changelogPageMessages.allDays })
   expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
+  router.options.context.queryClient.clear()
+})
+
+it("shows the first page of the changelog with the list of every day beside it", async () => {
+  const router = createDocsRouter({ href: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, layout: () => LAYOUT_DATA })
+  renderDocs(router)
+  await act(() => router.load())
+
+  expect(screen.getByText("Documentation content")).toBeVisible()
+  expect(loadChangelog).toHaveBeenCalledOnce()
+  expect(loadDocsPage).not.toHaveBeenCalled()
+  expect(docsContent.useContent).toHaveBeenCalledWith("project/changelog.en-US.mdx", {
+    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
+    tocTitle: changelogPageMessages.allDays,
+  })
   router.options.context.queryClient.clear()
 })
 

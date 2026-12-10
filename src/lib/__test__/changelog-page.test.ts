@@ -2,7 +2,16 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
-import { changelogPageCount, changelogPageDays, changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
+import {
+  CHANGELOG_DATE_FORMAT,
+  changelogDateName,
+  changelogMonthOf,
+  changelogPageCount,
+  changelogPageDays,
+  changelogPageOf,
+  changelogPagePath,
+  startsChangelogMonth,
+} from "~/src/lib/changelog-page"
 
 import { ROUTES } from "~/src/routes"
 
@@ -27,5 +36,21 @@ describe("changelog pages", () => {
     expect(changelogPageOf(0)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE - 1)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE)).toBe(SECOND_PAGE)
+  })
+
+  it("names a day and a month in the reader's locale, capitalised, by the UTC date", () => {
+    expect(changelogDateName({ date: "2026-12-09", format: CHANGELOG_DATE_FORMAT.DAY, locale: "en-US" })).toBe(
+      "Wednesday, December 9, 2026",
+    )
+    expect(changelogDateName({ date: "2026-12-09", format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: "pl-PL" })).toBe("Środa, 9 grudnia")
+    expect(changelogDateName({ date: "2026-12", format: CHANGELOG_DATE_FORMAT.MONTH, locale: "de-DE" })).toBe("Dezember 2026")
+  })
+
+  it("starts a month at the newest day of it, and at the first day of the list", () => {
+    const dates = ["2026-12-01", "2026-11-30", "2026-11-29"]
+
+    expect(changelogMonthOf("2026-12-01")).toBe("2026-12")
+    expect(dates.map((_, index) => startsChangelogMonth(dates, index))).toStrictEqual([true, true, false])
+    expect(startsChangelogMonth([], 0)).toBe(false)
   })
 })

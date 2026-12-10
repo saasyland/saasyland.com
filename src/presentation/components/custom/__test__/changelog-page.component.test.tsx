@@ -15,7 +15,16 @@ import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
 
 const PATH = "en-US/2.mdx"
-const PAGE = { description: "Page 2 of 3 of the changelog.", title: "Changelog, page 2" }
+const PAGE = {
+  description: "Page 2 of 3 of the changelog.",
+  title: "Changelog, page 2",
+  toc: [
+    { depth: 2, title: "November 2026", url: "/docs/project/changelog#2026-11" },
+    { depth: 3, title: "Monday, November 30", url: "/docs/project/changelog#2026-11-30" },
+    { depth: 3, title: "Friday, November 27", url: "#2026-11-27" },
+  ],
+  tocTitle: "All days",
+}
 
 class Observer {
   observe = vi.fn()
@@ -40,7 +49,7 @@ afterEach(() => {
 
 const ChangelogPage = () => changelogPage.useContent(PATH, PAGE)
 
-it("renders an older page of the changelog in the docs article with its title, its description, its days and their table of contents", async () => {
+it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
   await changelogPage.preload(PATH)
   renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
@@ -58,5 +67,8 @@ it("renders an older page of the changelog in the docs article with its title, i
   expect(screen.getByRole("article")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.getByText(PAGE.description)).toBeInTheDocument()
   expect(screen.getByText("Changes of page 2")).toBeInTheDocument()
-  expect(screen.getAllByRole("link", { name: "Days of page 2" }).at(0)).toHaveAttribute("href", "#page-2")
+  expect(screen.getAllByText(PAGE.tocTitle).length).toBeGreaterThan(0)
+  expect(screen.getAllByRole("link", { name: "Monday, November 30" }).at(0)).toHaveAttribute("href", "/docs/project/changelog#2026-11-30")
+  expect(screen.getAllByRole("link", { name: "Friday, November 27" }).at(0)).toHaveAttribute("href", "#2026-11-27")
+  expect(screen.queryByRole("link", { name: "Days of page 2" })).not.toBeInTheDocument()
 })

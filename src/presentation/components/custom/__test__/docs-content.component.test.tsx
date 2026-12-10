@@ -12,7 +12,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { DOCS_CONTENT_ID } from "~/src/data/navigation.constants"
 
-import { docsContent } from "~/src/presentation/components/custom/docs-content"
+import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs-content"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 
@@ -66,16 +66,16 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const DocsContent = ({ path }: Readonly<{ path: string }>) => docsContent.useContent(path)
+const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) => docsContent.useContent(path, toc)
 
-const renderContent = async (path: string) => {
+const renderContent = async (path: string, toc?: DocsArticleToc) => {
   await docsContent.preload(path)
   renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       <RootProvider theme={{ enabled: false }}>
         <DocsLayout tree={{ children: [], name: "Docs" }}>
           <Suspense>
-            <DocsContent path={path} />
+            <DocsContent path={path} toc={toc} />
           </Suspense>
         </DocsLayout>
       </RootProvider>
@@ -135,4 +135,14 @@ it("keeps the table of contents column, and renders no table of contents, for a 
 
   expect(document.querySelector("#nd-toc-column")).toBeInTheDocument()
   expect(document.querySelector("#nd-toc")).not.toBeInTheDocument()
+})
+
+it("lists the table of contents a page passes in place of its own headings, under the title it passes, beside the article and at its top", async () => {
+  const toc = { toc: [{ depth: 3, title: "Monday, November 30", url: "/docs/project/changelog/page/2#2026-11-30" }], tocTitle: "All days" }
+  await renderContent("guide.mdx", toc)
+  const column = within(await screen.findByRole("navigation", { name: toc.tocTitle }))
+
+  expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
+  expect(column.queryByRole("link", { name: "Install" })).not.toBeInTheDocument()
+  expect(screen.getByRole("button", { name: toc.tocTitle })).toHaveAttribute("aria-expanded", "false")
 })

@@ -231,14 +231,14 @@ Prerenderowana strona pokazuje kontrolki długo przed uruchomieniem swoich skryp
 Dlatego kontrolka, którą odwiedzający może nacisnąć podczas wczytywania strony, taka jak przycisk menu, element rozwijany albo przycisk wysyłania formularza, działa bez JavaScriptu, dzięki temu, co przeglądarka robi sama:
 
 - popover, czyli natywny `<button>` z `popovertarget` i element z `popover`, dla menu lub panelu otwieranego nad stroną;
-- `<details>` i `<summary>` dla sekcji, która rozwija się w miejscu;
+- `<details>` i `<summary>` dla sekcji, która rozwija się w miejscu, jak spis treści na górze strony dokumentacji;
 - link albo `<form>` dla wszystkiego, co prowadzi na inną stronę, tak jak link do następnej strony archiwum bloga.
 
 Po hydratacji strony React dodaje tylko to, co wymaga skryptu, na przykład zatrzymanie Tab wewnątrz otwartego menu, nigdy samo działanie kontrolki. Taka kontrolka jest wyjątkiem od reguły budowania kontrolek z komponentów shadcn lub React Aria: to natywny `<button popovertarget>`, który bierze wygląd z `buttonVariants` z `button.tsx` shadcn ([Komponenty i stylowanie](/docs/conventions/components)).
 
 Jej otwarcie nigdy nie ustawia strony jako `inert`. Ustawienie `inert` na stronie przelicza style każdego jej elementu: na `/` przy czterokrotnie spowolnionym procesorze ustawienie trwało 73 ms, a zdjęcie 58 ms. Aby technologie wspomagające nie wychodziły poza nakładkę, ustaw `aria-hidden` na wszystkim poza nią, co trwało od 3 do 5 ms; Chromium nie usuwa reszty strony ze swojego drzewa dostępności z powodu samego `aria-modal="true"` ([Dostępność](/docs/conventions/accessibility)).
 
-Specyfikacja dowodzi, że kontrolka działa przed hydratacją, za pomocą fixtury `pageWithoutJavaScript` z `e2e/fixtures/test.ts`: `navigation.spec.ts` otwiera menu na telefonie z wyłączonym JavaScriptem, a `blog-index.spec.ts` przechodzi przez strony archiwum bloga. Każda nowa kontrolka tego rodzaju dostaje taki sam test.
+Specyfikacja dowodzi, że kontrolka działa przed hydratacją, za pomocą fixtury `pageWithoutJavaScript` z `e2e/fixtures/test.ts`: `navigation.spec.ts` otwiera menu na telefonie z wyłączonym JavaScriptem, `content.spec.ts` spis treści na górze strony dokumentacji, a `blog-index.spec.ts` przechodzi przez strony archiwum bloga. Każda nowa kontrolka tego rodzaju dostaje taki sam test.
 
 ## Menu na telefonie otwiera się bez skryptu [#the-phone-menu-opens-without-a-script]
 

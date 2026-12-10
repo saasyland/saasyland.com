@@ -231,14 +231,14 @@ Uma página pré-renderizada mostra os controles muito antes de os scripts dela 
 Por isso, um controle que o visitante pode acionar enquanto a página carrega, como um botão de menu, um bloco expansível ou o botão de envio de um formulário, funciona sem JavaScript, com o que o navegador faz por conta própria:
 
 - um popover, ou seja, um `<button>` nativo com `popovertarget` e um elemento com `popover`, para um menu ou um painel que abre sobre a página;
-- `<details>` e `<summary>` para uma seção que abre no lugar;
+- `<details>` e `<summary>` para uma seção que abre no lugar, como o sumário no topo de uma página da documentação;
 - um link ou um `<form>` para tudo o que leva a outra página, como faz a próxima página do arquivo do blog.
 
 Depois que a página se hidrata, o React adiciona só o que precisa de script, como manter o Tab dentro de um menu aberto, nunca o comportamento em si. Um controle assim é uma exceção à regra de montar controles com componentes do shadcn ou do React Aria: é um `<button popovertarget>` nativo que tira a aparência de `buttonVariants` do `button.tsx` do shadcn ([Componentes e estilização](/docs/conventions/components)).
 
 Abrir o controle nunca deixa a página `inert`. Definir `inert` na página recalcula os estilos de todos os elementos dela: em `/` com a CPU quatro vezes mais lenta, definir levou 73 ms e retirar, 58 ms. Para manter as tecnologias assistivas dentro de uma sobreposição, defina `aria-hidden` em tudo o que fica fora dela, o que levou de 3 a 5 ms; o Chromium não tira o resto da página da árvore de acessibilidade só por causa de `aria-modal="true"` ([Acessibilidade](/docs/conventions/accessibility)).
 
-Uma spec prova que um controle funciona antes da hidratação com a fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre o menu do celular com o JavaScript desligado, e `blog-index.spec.ts` percorre as páginas do arquivo do blog. Um novo controle desse tipo ganha o mesmo tipo de teste.
+Uma spec prova que um controle funciona antes da hidratação com a fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre o menu do celular com o JavaScript desligado, `content.spec.ts`, o sumário no topo de uma página da documentação, e `blog-index.spec.ts` percorre as páginas do arquivo do blog. Um novo controle desse tipo ganha o mesmo tipo de teste.
 
 ## O menu do celular abre sem script [#the-phone-menu-opens-without-a-script]
 

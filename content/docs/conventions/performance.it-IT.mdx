@@ -231,14 +231,14 @@ Una pagina prerenderizzata mostra i suoi controlli molto prima che i suoi script
 Per questo un controllo che un visitatore può premere mentre la pagina si carica, come un pulsante del menu, un elemento a scomparsa o il pulsante di invio di un form, funziona senza JavaScript, grazie a ciò che il browser fa da solo:
 
 - un popover, cioè un `<button>` nativo con `popovertarget` e un elemento con `popover`, per un menu o un pannello che si apre sopra la pagina;
-- `<details>` e `<summary>` per una sezione che si apre sul posto;
+- `<details>` e `<summary>` per una sezione che si apre sul posto, come l’indice in cima a una pagina della documentazione;
 - un link o un `<form>` per tutto ciò che porta a un’altra pagina, come la pagina successiva dell’archivio del blog.
 
 Una volta idratata la pagina, React aggiunge solo ciò che richiede uno script, come tenere Tab dentro un menu aperto, mai il comportamento stesso. Un controllo di questo tipo è un’eccezione alla regola di costruire i controlli con componenti shadcn o React Aria: un `<button popovertarget>` nativo che prende il suo aspetto da `buttonVariants` del `button.tsx` di shadcn ([Componenti e stili](/docs/conventions/components)).
 
 Aprirlo non rende mai `inert` la pagina. Impostare `inert` sulla pagina ricalcola gli stili di ogni suo elemento: su `/` con la CPU rallentata 4 volte, impostarlo ha richiesto 73 ms e toglierlo 58 ms. Per tenere le tecnologie assistive dentro un overlay, imposta `aria-hidden` su tutto ciò che sta fuori, il che ha richiesto da 3 a 5 ms; Chromium non toglie il resto della pagina dal suo albero di accessibilità per il solo `aria-modal="true"` ([Accessibilità](/docs/conventions/accessibility)).
 
-Una spec dimostra che un controllo funziona prima dell’idratazione con la fixture `pageWithoutJavaScript` di `e2e/fixtures/test.ts`: `navigation.spec.ts` apre il menu del telefono con JavaScript disattivato, e `blog-index.spec.ts` segue le pagine dell’archivio del blog. Un nuovo controllo di questo tipo riceve un test dello stesso tipo.
+Una spec dimostra che un controllo funziona prima dell’idratazione con la fixture `pageWithoutJavaScript` di `e2e/fixtures/test.ts`: `navigation.spec.ts` apre il menu del telefono con JavaScript disattivato, `content.spec.ts` l’indice in cima a una pagina della documentazione, e `blog-index.spec.ts` segue le pagine dell’archivio del blog. Un nuovo controllo di questo tipo riceve un test dello stesso tipo.
 
 ## Il menu del telefono si apre senza script [#the-phone-menu-opens-without-a-script]
 

@@ -231,14 +231,14 @@ A prerendered page shows its controls long before its scripts have run. On saasy
 A control a visitor can press while the page loads, such as a menu button, a disclosure or the submit button of a form, therefore works without JavaScript, through what the browser does on its own:
 
 - a popover, a native `<button>` with `popovertarget` and an element with `popover`, for a menu or a panel that opens over the page;
-- `<details>` and `<summary>` for a section that opens in place;
+- `<details>` and `<summary>` for a section that opens in place, as the table of contents at the top of a docs page does;
 - a link or a `<form>` for anything that leads to another page, as the blog archive's next page does.
 
 Once the page has hydrated, React adds only what needs a script, such as keeping Tab inside an open menu, never the behaviour itself. Such a control is an exception to building controls from shadcn or React Aria components: a native `<button popovertarget>` that takes its look from `buttonVariants` of the shadcn `button.tsx` ([Components and styling](/docs/conventions/components)).
 
 Opening it never makes the page `inert`. Setting `inert` on the page restyles every element of it: on `/` at 4 times CPU slowdown, setting it took 73 ms and lifting it 58 ms. To keep assistive technology inside an overlay, set `aria-hidden` on everything outside it, which took 3 to 5 ms; Chromium does not take the rest of the page out of its accessibility tree for `aria-modal="true"` alone ([Accessibility](/docs/conventions/accessibility)).
 
-A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
+A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, `content.spec.ts` the table of contents at the top of a docs page, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
 
 ## The phone menu opens without a script
 

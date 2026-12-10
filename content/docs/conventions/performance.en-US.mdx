@@ -79,6 +79,19 @@ The sizes come from the `bun run build:test` Worker, and the timings from the pr
 
 `e2e/specs/content.spec.ts` checks that client navigations through the docs and the blog request nothing but static files, and that the docs search downloads the index of the page's locale only once someone searches.
 
+The changelog's pages were still in it. `/docs/project/changelog` and its further pages render compiled MDX from `virtual:changelog-pages`, which `scripts/changelog-pages.ts` builds from `content/changelog` rather than a Fumadocs collection, so `scripts/deployed-worker.ts` left them in the deployed Worker although every one of them is prerendered: 72 modules and 11.4 MB of its 35.3 MB of JavaScript. They now resolve to the same module that throws. `scripts/verify-build.ts` fails the build when a file of the deployed Worker holds a changelog page, and when the Worker has more than <RepositoryFact name="workerMaxFiles" /> files or more than <RepositoryFact name="workerMaxMebibytes" /> MiB of code (`WORKER_MAX_FILES` and `WORKER_MAX_MEBIBYTES` in `scripts/worker-limits.ts`): a new isolate loads the source of every module of the Worker, whether it runs it or not, and an isolate has 128 MB of memory.
+
+The sizes come from the `bun run build:production` Worker. The first responses come from the preview Workers of two pull requests, one without the change and one with it, requested from Warsaw in 10 interleaved pairs per page, each request after a pause of 50 seconds; each cell gives the median and, in brackets, the range of the time until the response's headers arrived:
+
+| Measure                                                              | Before             | After              |
+| -------------------------------------------------------------------- | ------------------ | ------------------ |
+| Files in the deployed Worker                                         | 2,433              | 2,361              |
+| JavaScript in the deployed Worker                                    | 35.3 MB            | 24.0 MB            |
+| First response of `/docs/getting-started/installation` after a pause | 372 ms (270–1,371) | 628 ms (316–1,774) |
+| First response of `/` after a pause                                  | 426 ms (301–1,025) | 436 ms (312–1,165) |
+
+Both builds answered in about 300 ms or, when the request met a new isolate, in 0.9 to 1.8 seconds, and the slow answers were as frequent and as slow with a third less code: at this size, the time a new isolate takes does not follow the size of the Worker. What the cut gives back is memory in every isolate.
+
 ## A slow navigation shows its skeleton at once
 
 `src/router.tsx` sets `defaultPendingMs` to <RepositoryFact name="navigationPendingMs" unit="millisecond" /> and `defaultPendingMinMs` to <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, from `src/data/navigation.constants.ts`. With TanStack Router's defaults, one second and half a second, a slow navigation showed nothing but a new address for a full second: a first click on **Docs** on a new isolate took about 1.6 seconds and showed the docs skeleton only after one second or not at all, and a click from one docs page to another, whose routes had `pendingMs: Number.POSITIVE_INFINITY`, kept the previous page for the whole wait.

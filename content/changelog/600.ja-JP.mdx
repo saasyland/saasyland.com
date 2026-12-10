@@ -1,0 +1,1 @@
+- 変更: デプロイする Worker に changelog のページを含めなくなりました。これらはすべてプリレンダーされたものが配信されます。コード 35.3 MB のうち 72 個のモジュール、11.4 MB で、新しいアイソレートが読み込むソースは 3 分の 1 少なくなります。Worker が changelog のページを含むとき、またはファイル数とサイズの上限を超えたとき、ビルドは失敗するようになりました。詳しくは[パフォーマンス](/docs/conventions/performance#the-worker-holds-no-docs-or-blog-content)を参照してください。

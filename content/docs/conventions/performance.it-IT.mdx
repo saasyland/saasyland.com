@@ -79,6 +79,19 @@ Le dimensioni provengono dal Worker di `bun run build:test`, e i tempi dal deplo
 
 `e2e/specs/content.spec.ts` verifica che le navigazioni lato client nella documentazione e nel blog non richiedano altro che file statici, e che la ricerca della documentazione scarichi l’indice della lingua della pagina solo quando qualcuno cerca.
 
+Le pagine del changelog erano ancora lì. `/docs/project/changelog` e le sue pagine successive renderizzano MDX compilato da `virtual:changelog-pages`, che `scripts/changelog-pages.ts` costruisce da `content/changelog` invece che da una collection di Fumadocs, quindi `scripts/deployed-worker.ts` le lasciava nel Worker deployato anche se ognuna è prerenderizzata: 72 moduli e 11,4 MB dei suoi 35,3 MB di JavaScript. Ora si risolvono nello stesso modulo che lancia un errore. `scripts/verify-build.ts` fa fallire la build quando un file del Worker deployato contiene una pagina del changelog, e quando il Worker ha più di <RepositoryFact name="workerMaxFiles" /> file o più di <RepositoryFact name="workerMaxMebibytes" /> MiB di codice (`WORKER_MAX_FILES` e `WORKER_MAX_MEBIBYTES` in `scripts/worker-limits.ts`): un nuovo isolate carica il sorgente di ogni modulo del Worker, che lo esegua o no, e un isolate ha 128 MB di memoria.
+
+Le dimensioni vengono dal Worker di `bun run build:production`. Le prime risposte vengono dai Worker di preview di due pull request, una senza la modifica e una con, richieste da Varsavia in 10 coppie alternate per pagina, ogni richiesta dopo una pausa di 50 secondi; ogni cella riporta la mediana e, tra parentesi, l'intervallo del tempo fino all'arrivo degli header della risposta:
+
+| Misura                                                                | Prima             | Dopo              |
+| --------------------------------------------------------------------- | ----------------- | ----------------- |
+| File nel Worker deployato                                             | 2433              | 2361              |
+| JavaScript nel Worker deployato                                       | 35,3 MB           | 24,0 MB           |
+| Prima risposta di `/docs/getting-started/installation` dopo una pausa | 372 ms (270–1371) | 628 ms (316–1774) |
+| Prima risposta di `/` dopo una pausa                                  | 426 ms (301–1025) | 436 ms (312–1165) |
+
+Entrambe le build hanno risposto in circa 300 ms oppure, quando la richiesta incontrava un nuovo isolate, in 0,9-1,8 secondi, e le risposte lente sono state altrettanto frequenti e altrettanto lente con un terzo di codice in meno: a questa dimensione, il tempo di un nuovo isolate non segue la dimensione del Worker. Quello che il taglio restituisce è memoria in ogni isolate.
+
 ## Una navigazione lenta mostra subito il suo scheletro [#a-slow-navigation-shows-its-skeleton-at-once]
 
 `src/router.tsx` imposta `defaultPendingMs` a <RepositoryFact name="navigationPendingMs" unit="millisecond" /> e `defaultPendingMinMs` a <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, da `src/data/navigation.constants.ts`. Con i valori predefiniti di TanStack Router, un secondo e mezzo secondo, una navigazione lenta non mostrava altro che un nuovo indirizzo per un secondo intero: un primo clic su **Documentazione** su un isolate nuovo richiedeva circa 1,6 secondi e mostrava lo scheletro della documentazione solo dopo un secondo o per niente, e un clic da una pagina della documentazione a un’altra, le cui route avevano `pendingMs: Number.POSITIVE_INFINITY`, lasciava la pagina precedente per tutta l’attesa.

@@ -3,6 +3,8 @@ import { resolve } from "node:path"
 import type { Plugin } from "vite-plus"
 import { exactRegex } from "vite/rolldown/pluginutils"
 
+import { PAGE_MODULE } from "./changelog-pages.ts"
+
 const DEPLOYED_WORKER_BUILD = "DEPLOYED_WORKER_BUILD"
 
 const PRERENDERED_ONLY_MESSAGES = ["pages.landing", "pages.legal.*"].map((namespace) => `**/messages/*/${namespace}.json`)
@@ -11,7 +13,7 @@ const COMPILED_PAGE = /\.mdx\?collection=[\w-]+$/u
 
 const PRERENDERED_PAGE = "\0saasyland:prerendered-page"
 
-const PRERENDERED_PAGE_MODULE = `throw new Error("The deployed Worker serves the docs and blog pages prerendered and never compiles them")`
+const PRERENDERED_PAGE_MODULE = `throw new Error("The deployed Worker serves the docs pages, the changelog pages and the blog posts prerendered and never compiles them")`
 
 const isDeployedWorkerBuild = (): boolean => process.env[DEPLOYED_WORKER_BUILD] === "true"
 
@@ -57,7 +59,7 @@ export const deployedWorker = (): Plugin => {
     },
     name: "saasyland:deployed-worker",
     resolveId: {
-      filter: { id: COMPILED_PAGE },
+      filter: { id: [COMPILED_PAGE, PAGE_MODULE] },
       handler(source, importer, options) {
         if (isDeployedWorkerBuild()) {
           return PRERENDERED_PAGE

@@ -152,16 +152,16 @@ test("every page of the changelog lists its own days, links every bullet to its 
       expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
     const pager = page.getByRole("navigation", { name: englishChangelogPager.label })
-    await expect(pager.getByRole("link", { name: englishChangelogPager.page.replace("{page, number}", String(number)) })).toHaveAttribute(
+    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.page.replace("{page, number}", String(number)) })).toHaveAttribute(
       "aria-current",
       "page",
     )
-    await expect(pager.getByRole("link", { name: englishChangelogPager.newer })).toHaveCount(number > CHANGELOG_FIRST_PAGE ? 1 : 0)
-    await expect(pager.getByRole("link", { name: englishChangelogPager.older })).toHaveCount(number < pages ? 1 : 0)
+    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.newer })).toHaveCount(number > CHANGELOG_FIRST_PAGE ? 1 : 0)
+    await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.older })).toHaveCount(number < pages ? 1 : 0)
   }
   await page.goto(CHANGELOG_PATH)
   await appPage.waitForAppReady()
-  await page.getByRole("navigation", { name: englishChangelogPager.label }).getByRole("link", { name: englishChangelogPager.older }).click()
+  await page.getByRole("navigation", { name: englishChangelogPager.label }).getByRole("link", { exact: true, name: englishChangelogPager.older }).click()
   await expect(page).toHaveURL(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(englishChangelogPages.metadata.title.replace("{page, number}", String(CHANGELOG_FIRST_PAGE + 1)))
 })

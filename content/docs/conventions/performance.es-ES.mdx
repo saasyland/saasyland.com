@@ -279,6 +279,37 @@ Un límite de `Suspense` alrededor del contenido del menú, para que React lo hi
 
 `e2e/specs/navigation.spec.ts` abre el menú con JavaScript desactivado y comprueba que su botón de cerrar tiene el foco y que la página no se desplaza, y, una vez hidratada la página, que Tab no sale del menú, que nada está `inert`, que el árbol de accesibilidad de Chromium contiene el menú y ni la cabecera ni `main`, que el foco vuelve al botón del menú y que abrirlo solo inicia transiciones de `opacity` y `translate`, y ninguna con movimiento reducido.
 
+## La tabla de contenidos al principio de la página se abre sin script [#the-inline-table-of-contents-opens-without-a-script]
+
+Por debajo de `xl`, una página de la documentación lista sus encabezados al principio del artículo en el `InlineTOC` de Fumadocs, y por debajo de `lg` una entrada del blog hace lo mismo. `InlineTOC` era un `Collapsible` de Base UI: React enlazaba el clic de su `<button>` mientras la página se hidrataba, y su panel solo renderizaba los enlaces mientras estaba abierto. Al abrirse animaba su `height`, que el navegador vuelve a maquetar en el hilo principal en cada fotograma.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renderiza `InlineTOC` como un `<details>` con un `<summary>`, con las clases que tenía ([Dependencias](/docs/conventions/dependencies)):
+
+- El navegador lo abre y lo cierra en la tarea de la propia pulsación, antes de que se haya ejecutado ningún script y sin React. React lo hidrata sin ser dueño de su estado `open`, así que una lista abierta antes de la hidratación sigue abierta.
+- Sus enlaces están en el HTML, así que llevan a sus encabezados sin JavaScript.
+- Se abre sin animación. Su chevron gira con `rotate`, que ejecuta el compositor, y no gira en absoluto para quien prefiere movimiento reducido.
+- La ruta de la documentación renderiza el artículo de cada página en un límite de `Suspense` cuya clave es la ruta de la página, así que la siguiente página de la documentación empieza con su lista cerrada.
+
+En builds de `bun run build:test` a 390 por 844 píxeles CSS con entrada táctil y los scripts de la página retenidos, tres intentos por navegador en la página de instalación: antes del cambio, una pulsación no abría nada en Chromium ni en WebKit, y la lista seguía cerrada una vez hidratada la página; con JavaScript desactivado, una pulsación no abría nada y el HTML no contenía ninguno de los 8 enlaces de la lista. Después, cada pulsación abrió la lista, la lista siguió abierta durante la hidratación y, con JavaScript desactivado, se abrió con sus 8 enlaces.
+
+Los enlaces añaden HTML a cada página que tiene la lista:
+
+| Página                               | HTML, bytes       | Con Brotli, bytes |
+| ------------------------------------ | ----------------- | ----------------- |
+| `/docs/getting-started/installation` | 261.770 → 262.919 | 37.025 → 37.128   |
+| `/docs/project/changelog`            | 268.310 → 268.799 | 41.224 → 41.262   |
+| `/blog/agents-md-for-a-real-saas`    | 368.497 → 372.616 | 50.244 → 50.543   |
+
+Lighthouse 13 con el preajuste móvil sobre los mismos builds detrás del proxy HTTP/2 con Brotli, siete ejecuciones intercaladas por página y build, medianas:
+
+| Página                               | Puntuación en móvil | Speed Index en móvil | Total Blocking Time en móvil |
+| ------------------------------------ | ------------------- | -------------------- | ---------------------------- |
+| `/docs/getting-started/installation` | 100 → 100           | 1394 → 1377 ms       | 13 → 10 ms                   |
+| `/docs/project/changelog`            | 100 → 100           | 1382 → 1310 ms       | 14 → 11 ms                   |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100           | 1542 → 1538 ms       | 15 → 13 ms                   |
+
+`e2e/specs/content.spec.ts` abre la lista en la página de instalación con JavaScript desactivado y sigue su primer enlace hasta su encabezado, y la pulsa mientras retiene los scripts de la página; después comprueba que está abierta, que sigue abierta una vez hidratada la página, que la siguiente pulsación la cierra y que la siguiente página de la documentación muestra su lista cerrada.
+
 ## Los loaders se quedan en el chunk de su ruta [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` separa el loader de cada ruta en un chunk propio, junto con su componente, su componente de error y su componente de página no encontrada, mientras que TanStack Router, por defecto, deja el loader en el árbol de rutas. Dejarlo ahí hace que una navegación que nada ha precargado, un toque o un clic sin reposar sobre el enlace, sea una ida y vuelta más rápida, pero pone todos los loaders y lo que importan en el script de entrada. Medido en builds de `bun run build:test`, en Chromium con el ahorro de datos activado y 150 ms de latencia añadida por petición, en rondas intercaladas de 4 clics por build, de 8 a 12 clics por celda, con el tamaño de todos los scripts que carga cada página, con gzip:

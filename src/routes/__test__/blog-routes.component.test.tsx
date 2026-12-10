@@ -102,7 +102,7 @@ describe("blog routes", () => {
   it("names a post's tags and its table of contents in the post's language", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
     expect(screen.getByText(`${plPagesBlogMessages.tags[BLOG_TAG.TESTING]}, ${plPagesBlogMessages.tags[BLOG_TAG.TOOLING]}`)).toBeVisible()
-    expect(screen.getByRole("button", { name: plPagesBlogMessages.post.contents })).toBeInTheDocument()
+    expect(screen.getByText(plPagesBlogMessages.post.contents, { selector: "summary" })).toBeVisible()
   })
 
   it("shows only the publication date of a post that was never updated", async () => {

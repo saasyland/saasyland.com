@@ -279,6 +279,37 @@ Eine `Suspense`-Grenze um den Inhalt des Menüs, damit React ihn für sich hydri
 
 `e2e/specs/navigation.spec.ts` öffnet das Menü bei abgeschaltetem JavaScript und prüft, dass seine Schließen-Schaltfläche den Fokus hat und die Seite nicht scrollt, und nach der Hydration, dass Tab im Menü bleibt, dass nichts `inert` ist, dass der Barrierefreiheitsbaum von Chromium das Menü enthält und weder den Header noch `main`, dass der Fokus zur Menü-Schaltfläche zurückkehrt und dass das Öffnen nur Transitionen von `opacity` und `translate` startet und bei reduzierter Bewegung keine.
 
+## Das Inhaltsverzeichnis oben auf der Seite öffnet sich ohne Skript [#the-inline-table-of-contents-opens-without-a-script]
+
+Unterhalb von `xl` listet eine Docs-Seite ihre Überschriften oben im Artikel im `InlineTOC` von Fumadocs auf, und unterhalb von `lg` tut ein Blogbeitrag dasselbe. `InlineTOC` war ein `Collapsible` von Base UI: React hängte den Klick seines `<button>` erst während der Hydration der Seite an, und sein Panel renderte die Links nur, solange es offen war. Das Öffnen animierte seine `height`, die der Browser in jedem Frame auf dem Main Thread neu layoutet.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` rendert `InlineTOC` als `<details>` mit einem `<summary>`, mit den Klassen, die es hatte ([Abhängigkeiten](/docs/conventions/dependencies)):
+
+- Der Browser öffnet und schließt es in der Aufgabe des Drucks selbst, bevor ein Skript gelaufen ist, und ohne React. React hydriert es, ohne seinen Zustand `open` zu besitzen, deshalb bleibt eine Liste offen, die vor der Hydration geöffnet wurde.
+- Seine Links stehen im HTML und führen daher auch ohne JavaScript zu ihren Überschriften.
+- Es öffnet sich ohne Animation. Sein Chevron dreht sich mit `rotate`, das der Compositor ausführt, und für Besucher, die reduzierte Bewegung bevorzugen, gar nicht.
+- Die Docs-Route rendert den Artikel jeder Seite in einer `Suspense`-Grenze mit dem Pfad der Seite als Schlüssel, deshalb beginnt die nächste Docs-Seite mit geschlossener Liste.
+
+Auf Builds aus `bun run build:test` mit 390 mal 844 CSS-Pixeln, Touch-Eingabe und zurückgehaltenen Skripten der Seite, drei Versuche pro Browser auf der Installationsseite: Vor der Änderung öffnete ein Druck in Chromium und WebKit nichts, und die Liste war auch nach der Hydration der Seite noch geschlossen; bei abgeschaltetem JavaScript öffnete ein Druck nichts, und das HTML enthielt keinen der 8 Links der Liste. Danach öffnete jeder Druck die Liste, sie blieb über die Hydration hinweg offen, und bei abgeschaltetem JavaScript öffnete sie sich mit ihren 8 Links.
+
+Die Links vergrößern das HTML jeder Seite, die die Liste hat:
+
+| Seite                                | HTML, Byte        | Mit Brotli, Byte |
+| ------------------------------------ | ----------------- | ---------------- |
+| `/docs/getting-started/installation` | 261.770 → 262.919 | 37.025 → 37.128  |
+| `/docs/project/changelog`            | 268.310 → 268.799 | 41.224 → 41.262  |
+| `/blog/agents-md-for-a-real-saas`    | 368.497 → 372.616 | 50.244 → 50.543  |
+
+Lighthouse 13 in der mobilen Voreinstellung auf denselben Builds hinter dem HTTP/2-Proxy mit Brotli, sieben abwechselnde Läufe pro Seite und Build, Mediane:
+
+| Seite                                | Mobiler Score | Mobiler Speed Index | Mobile Total Blocking Time |
+| ------------------------------------ | ------------- | ------------------- | -------------------------- |
+| `/docs/getting-started/installation` | 100 → 100     | 1.394 → 1.377 ms    | 13 → 10 ms                 |
+| `/docs/project/changelog`            | 100 → 100     | 1.382 → 1.310 ms    | 14 → 11 ms                 |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100     | 1.542 → 1.538 ms    | 15 → 13 ms                 |
+
+`e2e/specs/content.spec.ts` öffnet die Liste auf der Installationsseite bei abgeschaltetem JavaScript und folgt ihrem ersten Link zu seiner Überschrift, und es drückt auf sie, während die Skripte der Seite zurückgehalten werden, und prüft dann, dass sie offen ist, dass sie nach der Hydration der Seite offen bleibt, dass der nächste Druck sie schließt und dass die nächste Docs-Seite ihre Liste geschlossen zeigt.
+
 ## Loader bleiben im Chunk ihrer Route [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` lagert den Loader jeder Route in einen eigenen Chunk aus, zusammen mit ihrer Komponente, Fehlerkomponente und Not-found-Komponente, während TanStack Router den Loader standardmäßig im Routenbaum lässt. Dort macht er eine Navigation, die nichts vorab geladen hat, also ein Tippen oder einen Klick ohne Verweilen auf dem Link, um einen Roundtrip schneller, legt aber jeden Loader und alles, was er importiert, in das Einstiegsskript. Gemessen auf Builds von `bun run build:test`, in Chromium mit eingeschaltetem Datensparmodus und 150 ms zusätzlicher Latenz pro Anfrage, in abwechselnden Runden mit je 4 Klicks pro Build, 8 bis 12 Klicks pro Zelle, mit der Größe jedes Skripts, das die jeweilige Seite lädt, gzip-komprimiert:

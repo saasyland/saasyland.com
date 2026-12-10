@@ -279,6 +279,37 @@ A `Suspense` boundary around the menu's content, so that React hydrates it on it
 
 `e2e/specs/navigation.spec.ts` opens the menu with JavaScript turned off and checks that its close button has the focus and the page does not scroll, and, once the page has hydrated, that Tab stays in the menu, that nothing is `inert`, that Chromium's accessibility tree holds the menu and neither the header nor `main`, that focus returns to the menu button, and that opening it starts transitions of `opacity` and `translate` alone, and none for reduced motion.
 
+## The inline table of contents opens without a script
+
+Below `xl` a docs page lists its headings at the top of the article in Fumadocs' `InlineTOC`, and below `lg` a blog post does the same. `InlineTOC` was a Base UI `Collapsible`: React attached the click of its `<button>` while the page hydrated, and its panel rendered the links only while it was open. Opening it animated its `height`, which the browser lays out again on the main thread in every frame.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renders `InlineTOC` as a `<details>` with a `<summary>`, with the classes it had ([Dependencies](/docs/conventions/dependencies)):
+
+- The browser opens and closes it in the task of the tap, before any script has run and without React. React hydrates it without owning its `open` state, so a list opened before hydration stays open.
+- Its links are in the HTML, so they lead to their headings without JavaScript.
+- It opens without an animation. Its chevron turns with `rotate`, which the compositor runs, and not at all for visitors who prefer reduced motion.
+- The docs route renders each page's article in a `Suspense` boundary keyed by the page's path, so the next docs page starts with its list closed.
+
+On `bun run build:test` builds at 390 by 844 CSS pixels with touch input and the page's scripts held back, three tries per browser on the installation page: before the change, a tap opened nothing in Chromium or WebKit, and the list was still closed once the page had hydrated; with JavaScript turned off, a tap opened nothing and the HTML held none of the list's 8 links. After it, every tap opened the list, the list stayed open through hydration, and with JavaScript turned off it opened with its 8 links.
+
+The links add to the HTML of every page that has the list:
+
+| Page                                 | HTML, bytes       | With Brotli, bytes |
+| ------------------------------------ | ----------------- | ------------------ |
+| `/docs/getting-started/installation` | 261,770 → 262,919 | 37,025 → 37,128    |
+| `/docs/project/changelog`            | 268,310 → 268,799 | 41,224 → 41,262    |
+| `/blog/agents-md-for-a-real-saas`    | 368,497 → 372,616 | 50,244 → 50,543    |
+
+Lighthouse 13 with the mobile preset on the same builds behind the HTTP/2 proxy with Brotli, seven interleaved runs per page and build, medians:
+
+| Page                                 | Mobile score | Mobile Speed Index | Mobile Total Blocking Time |
+| ------------------------------------ | ------------ | ------------------ | -------------------------- |
+| `/docs/getting-started/installation` | 100 → 100    | 1,394 → 1,377 ms   | 13 → 10 ms                 |
+| `/docs/project/changelog`            | 100 → 100    | 1,382 → 1,310 ms   | 14 → 11 ms                 |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100    | 1,542 → 1,538 ms   | 15 → 13 ms                 |
+
+`e2e/specs/content.spec.ts` opens the list on the installation page with JavaScript turned off and follows its first link to its heading, and taps it while the page's scripts are held back, then checks that it is open, that it stays open once the page has hydrated, that the next tap closes it and that the next docs page shows its list closed.
+
 ## Loaders stay in their route's chunk
 
 `vite.config.ts` splits each route's loader into a chunk of its own, with its component, error component and not-found component, while TanStack Router's default keeps the loader in the route tree. Keeping it there makes a navigation that nothing preloaded, a tap or a click with no rest on the link, one round trip faster, but it puts every loader and what it imports in the entry script. Measured on `bun run build:test` builds, in Chromium with data saver on and 150 ms of added latency per request, in interleaved rounds of 4 clicks per build, 8 to 12 clicks per cell, with the size of every script each page loads, gzipped:

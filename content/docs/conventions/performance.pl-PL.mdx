@@ -279,6 +279,37 @@ Granica `Suspense` wokół zawartości menu, żeby React hydratował ją osobno,
 
 `e2e/specs/navigation.spec.ts` otwiera menu z wyłączonym JavaScriptem i sprawdza, że fokus ma jego przycisk zamykania, a strona się nie przewija, a po hydratacji strony, że Tab nie wychodzi z menu, że nic nie jest `inert`, że drzewo dostępności Chromium zawiera menu, a nie zawiera ani nagłówka, ani `main`, że fokus wraca do przycisku menu i że otwarcie uruchamia tylko przejścia `opacity` i `translate`, a przy ograniczonym ruchu żadnych.
 
+## Spis treści na górze strony otwiera się bez skryptu [#the-inline-table-of-contents-opens-without-a-script]
+
+Poniżej `xl` strona dokumentacji wypisuje swoje nagłówki na górze artykułu w `InlineTOC` z Fumadocs, a poniżej `lg` tak samo robi wpis na blogu. `InlineTOC` był komponentem `Collapsible` z Base UI: React podpinał kliknięcie jego `<button>` dopiero podczas hydratacji strony, a jego panel renderował linki tylko wtedy, gdy był otwarty. Otwarcie animowało jego `height`, przez co przeglądarka w każdej klatce przeliczała układ strony w głównym wątku.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renderuje `InlineTOC` jako `<details>` z `<summary>`, z klasami, które miał ([Zależności](/docs/conventions/dependencies)):
+
+- Przeglądarka otwiera go i zamyka w zadaniu samego naciśnięcia, zanim wykona się jakikolwiek skrypt, i bez Reacta. React hydratuje go, nie przejmując jego stanu `open`, więc lista otwarta przed hydratacją pozostaje otwarta.
+- Jego linki są w HTML, więc prowadzą do swoich nagłówków bez JavaScriptu.
+- Otwiera się bez animacji. Jego szewron obraca się przez `rotate`, które wykonuje kompozytor, a u odwiedzających, którzy wolą ograniczony ruch, nie obraca się wcale.
+- Trasa dokumentacji renderuje artykuł każdej strony w granicy `Suspense` z kluczem w postaci ścieżki strony, więc następna strona dokumentacji zaczyna z zamkniętą listą.
+
+Na buildach z `bun run build:test` przy 390 na 844 pikseli CSS z obsługą dotyku i wstrzymanymi skryptami strony, po trzy próby na przeglądarkę na stronie instalacji: przed zmianą naciśnięcie nic nie otwierało ani w Chromium, ani w WebKit, a lista była nadal zamknięta po hydratacji strony; z wyłączonym JavaScriptem naciśnięcie nic nie otwierało, a HTML nie zawierał żadnego z 8 linków listy. Po zmianie każde naciśnięcie otwierało listę, lista pozostawała otwarta przez całą hydratację, a z wyłączonym JavaScriptem otwierała się z 8 linkami.
+
+Linki dodają HTML na każdej stronie, która ma listę:
+
+| Strona                               | HTML w bajtach    | Z Brotli, w bajtach |
+| ------------------------------------ | ----------------- | ------------------- |
+| `/docs/getting-started/installation` | 261 770 → 262 919 | 37 025 → 37 128     |
+| `/docs/project/changelog`            | 268 310 → 268 799 | 41 224 → 41 262     |
+| `/blog/agents-md-for-a-real-saas`    | 368 497 → 372 616 | 50 244 → 50 543     |
+
+Lighthouse 13 w ustawieniu mobilnym na tych samych buildach za proxy HTTP/2 z Brotli, siedem przeplatanych przebiegów na stronę i build, mediany:
+
+| Strona                               | Wynik na telefonie | Speed Index na telefonie | Total Blocking Time na telefonie |
+| ------------------------------------ | ------------------ | ------------------------ | -------------------------------- |
+| `/docs/getting-started/installation` | 100 → 100          | 1394 → 1377 ms           | 13 → 10 ms                       |
+| `/docs/project/changelog`            | 100 → 100          | 1382 → 1310 ms           | 14 → 11 ms                       |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100          | 1542 → 1538 ms           | 15 → 13 ms                       |
+
+`e2e/specs/content.spec.ts` otwiera listę na stronie instalacji z wyłączonym JavaScriptem i przechodzi jej pierwszym linkiem do jego nagłówka, a także naciska ją, gdy skrypty strony są wstrzymane, po czym sprawdza, że jest otwarta, że pozostaje otwarta po hydratacji strony, że następne naciśnięcie ją zamyka i że następna strona dokumentacji pokazuje swoją listę zamkniętą.
+
 ## Loadery zostają w chunku swojej trasy [#loaders-stay-in-their-routes-chunk]
 
 `vite.config.ts` wydziela loader każdej trasy do osobnego chunka, razem z jej komponentem, komponentem błędu i komponentem strony „nie znaleziono”, a TanStack Router domyślnie zostawia loader w drzewie tras. Pozostawienie go tam przyspiesza o jedną wymianę z serwerem nawigację, której nic wcześniej nie załadowało, czyli dotknięcie albo kliknięcie bez zatrzymania kursora na linku, ale umieszcza każdy loader i wszystko, co importuje, w skrypcie wejściowym. Zmierzone na buildach `bun run build:test`, w Chromium z włączonym oszczędzaniem danych i 150 ms dodatkowego opóźnienia na żądanie, w przeplatanych rundach po 4 kliknięcia na build, od 8 do 12 kliknięć na komórkę, z rozmiarem wszystkich skryptów ładowanych przez daną stronę, po kompresji gzip:

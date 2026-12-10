@@ -22,7 +22,7 @@ index 84ec6f840e5467c450ecd0b495f85ebacda00427..afcaeb63f61e8a2138fa22c6282dfe1d
  export declare function InlineTOC({ items, className, ...props }: InlineTocProps): import("react").JSX.Element;
 \ No newline at end of file
 diff --git a/dist/components/inline-toc.js b/dist/components/inline-toc.js
-index 42ccdc0cf4563bb1989f10be78ce5ba264d90201..0d7437da37350ddc71db4c9fdde456c2200fa0f5 100644
+index 42ccdc0cf4563bb1989f10be78ce5ba264d90201..5f91d228fb2f0f38c4e28677568621cb96c90679 100644
 --- a/dist/components/inline-toc.js
 +++ b/dist/components/inline-toc.js
 @@ -1,19 +1,18 @@
@@ -47,7 +47,7 @@ index 42ccdc0cf4563bb1989f10be78ce5ba264d90201..0d7437da37350ddc71db4c9fdde456c2
 +		className: cn("group not-prose rounded-lg border bg-fd-card text-fd-card-foreground", className),
 +		children: [/* @__PURE__ */ jsxs("summary", {
 +			className: "inline-flex w-full list-none items-center justify-between px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden",
-+			children: [children ?? t("Table of Contents"), /* @__PURE__ */ jsx(ChevronDown, { className: "size-4 transition-transform duration-200 group-open:rotate-180" })]
++			children: [children ?? t("Table of Contents"), /* @__PURE__ */ jsx(ChevronDown, { className: "size-4 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" })]
 +		}), /* @__PURE__ */ jsx("div", {
  			className: "flex flex-col p-4 pt-0 text-sm text-fd-muted-foreground",
  			children: items.map((item) => /* @__PURE__ */ jsx("a", {

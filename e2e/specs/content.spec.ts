@@ -138,7 +138,10 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
     await expect(pageWithoutJavaScript.locator(`[id="${anchor.slice(1)}"]`)).toBeInViewport()
   })
 
-  test("opens on a tap before the page has hydrated, and stays open once it has", async ({ appPage, page }) => {
+  test("opens on a tap before the page has hydrated, stays open once it has, and starts closed on the next page", async ({
+    appPage,
+    page,
+  }) => {
     const scripts = Promise.withResolvers<void>()
     await page.route(CLIENT_SCRIPT, async (route) => {
       await scripts.promise
@@ -157,6 +160,15 @@ test.describe("the table of contents at the top of a docs page on a phone", () =
     await expect(contents).toHaveAttribute("open", "")
     await contents.locator("summary").click()
     await expect(contents).not.toHaveAttribute("open")
+
+    await contents.locator("summary").click()
+    const next = page.locator(PAGER).last()
+    const nextPath = new URL((await next.getAttribute("href")) ?? "", page.url()).pathname
+    await next.click()
+    await expect(page).toHaveURL(nextPath)
+    const nextContents = page.locator(PHONE_CONTENTS).first()
+    await expect(nextContents).toBeVisible()
+    await expect(nextContents).not.toHaveAttribute("open")
   })
 })
 

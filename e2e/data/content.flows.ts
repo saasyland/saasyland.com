@@ -12,7 +12,7 @@ export const CONTENT_FLOWS = [
     feature: FLOW_FEATURE.CONTENT,
     id: "docs-phone-contents",
     outcome:
-      "On a phone, the table of contents at the top of a docs page opens on a tap, also before the page has hydrated and with JavaScript turned off, and its links lead to their headings",
+      "On a phone, the table of contents at the top of a docs page opens on a tap, also before the page has hydrated and with JavaScript turned off, its links lead to their headings, and the next page shows it closed",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -21,7 +21,7 @@ export const CONTENT_FLOWS = [
       },
       {
         spec: "content.spec.ts",
-        title: "the table of contents at the top of a docs page on a phone › opens on a tap before the page has hydrated, and stays open once it has",
+        title: "the table of contents at the top of a docs page on a phone › opens on a tap before the page has hydrated, stays open once it has, and starts closed on the next page",
       },
     ],
   },

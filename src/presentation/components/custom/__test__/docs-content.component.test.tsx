@@ -147,5 +147,11 @@ it("lists the table of contents a page passes in place of its own headings, unde
 
   expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
   expect(column.queryByRole("link", { name: "Install" })).not.toBeInTheDocument()
-  expect(screen.getByRole("button", { name: toc.tocTitle })).toHaveAttribute("aria-expanded", "false")
+  const contents = screen
+    .getAllByText(toc.tocTitle)
+    .find((title) => title.closest("summary") !== null)
+    ?.closest("details")
+
+  expect(contents).not.toHaveAttribute("open")
+  expect(contents?.querySelector('a[href="/docs/project/changelog/page/2#2026-11-30"]')).toBeInTheDocument()
 })

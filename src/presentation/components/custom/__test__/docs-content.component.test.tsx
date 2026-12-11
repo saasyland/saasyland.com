@@ -100,13 +100,16 @@ it("keeps the id that the docs layout's skip link, its first link, jumps to", as
   expect(skipLink).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
 })
 
-it("lists a page's headings in a table of contents at its top on narrow screens, and in no sticky bar", async () => {
+it("lists a page's headings in a closed native disclosure at its top on narrow screens, which opens without a script, and in no sticky bar", async () => {
   await renderContent("guide.mdx")
   expect(await screen.findByRole("heading", { name: "Getting started" })).toBeInTheDocument()
   expect(document.querySelector("[data-toc-popover]")).not.toBeInTheDocument()
   expect(screen.getByRole("navigation").querySelector('a[href="#install"]')).toBeInTheDocument()
-  expect(screen.getByRole("button", { name: "Table of Contents" })).toHaveAttribute("aria-expanded", "false")
-  expect(screen.getByRole("button", { name: "Table of Contents" }).closest(String.raw`.xl\:hidden`)).toBeInTheDocument()
+  const contents = screen.getByText("Table of Contents").closest("details")
+
+  expect(contents).not.toHaveAttribute("open")
+  expect(contents).toHaveClass(String.raw`xl:hidden`)
+  expect(contents?.querySelector('a[href="#install"]')).toBeInTheDocument()
 })
 
 it("lists a page's headings beside the article in the table of contents the blog uses, with none current before the page is measured", async () => {
@@ -144,5 +147,11 @@ it("lists the table of contents a page passes in place of its own headings, unde
 
   expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
   expect(column.queryByRole("link", { name: "Install" })).not.toBeInTheDocument()
-  expect(screen.getByRole("button", { name: toc.tocTitle })).toHaveAttribute("aria-expanded", "false")
+  const contents = screen
+    .getAllByText(toc.tocTitle)
+    .find((title) => title.closest("summary") !== null)
+    ?.closest("details")
+
+  expect(contents).not.toHaveAttribute("open")
+  expect(contents?.querySelector('a[href="/docs/project/changelog/page/2#2026-11-30"]')).toBeInTheDocument()
 })

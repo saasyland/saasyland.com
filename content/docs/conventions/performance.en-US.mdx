@@ -231,14 +231,14 @@ A prerendered page shows its controls long before its scripts have run. On saasy
 A control a visitor can press while the page loads, such as a menu button, a disclosure or the submit button of a form, therefore works without JavaScript, through what the browser does on its own:
 
 - a popover, a native `<button>` with `popovertarget` and an element with `popover`, for a menu or a panel that opens over the page;
-- `<details>` and `<summary>` for a section that opens in place;
+- `<details>` and `<summary>` for a section that opens in place, as the table of contents at the top of a docs page does;
 - a link or a `<form>` for anything that leads to another page, as the blog archive's next page does.
 
 Once the page has hydrated, React adds only what needs a script, such as keeping Tab inside an open menu, never the behaviour itself. Such a control is an exception to building controls from shadcn or React Aria components: a native `<button popovertarget>` that takes its look from `buttonVariants` of the shadcn `button.tsx` ([Components and styling](/docs/conventions/components)).
 
 Opening it never makes the page `inert`. Setting `inert` on the page restyles every element of it: on `/` at 4 times CPU slowdown, setting it took 73 ms and lifting it 58 ms. To keep assistive technology inside an overlay, set `aria-hidden` on everything outside it, which took 3 to 5 ms; Chromium does not take the rest of the page out of its accessibility tree for `aria-modal="true"` alone ([Accessibility](/docs/conventions/accessibility)).
 
-A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
+A spec proves that a control works before hydration with the `pageWithoutJavaScript` fixture of `e2e/fixtures/test.ts`: `navigation.spec.ts` opens the phone menu with JavaScript turned off, `content.spec.ts` the table of contents at the top of a docs page, and `blog-index.spec.ts` follows the pages of the blog's archive. A new control of this kind gets the same kind of test.
 
 ## The phone menu opens without a script
 
@@ -278,6 +278,37 @@ Every page now carries the menu's markup, 10.3 KB more HTML on `/` (0.7 KB with 
 A `Suspense` boundary around the menu's content, so that React hydrates it on its own, raised desktop Total Blocking Time on `/features` and on the docs page and was left out.
 
 `e2e/specs/navigation.spec.ts` opens the menu with JavaScript turned off and checks that its close button has the focus and the page does not scroll, and, once the page has hydrated, that Tab stays in the menu, that nothing is `inert`, that Chromium's accessibility tree holds the menu and neither the header nor `main`, that focus returns to the menu button, and that opening it starts transitions of `opacity` and `translate` alone, and none for reduced motion.
+
+## The inline table of contents opens without a script
+
+Below `xl` a docs page lists its headings at the top of the article in Fumadocs' `InlineTOC`, and below `lg` a blog post does the same. `InlineTOC` was a Base UI `Collapsible`: React attached the click of its `<button>` while the page hydrated, and its panel rendered the links only while it was open. Opening it animated its `height`, which the browser lays out again on the main thread in every frame.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renders `InlineTOC` as a `<details>` with a `<summary>`, with the classes it had ([Dependencies](/docs/conventions/dependencies)):
+
+- The browser opens and closes it in the task of the tap, before any script has run and without React. React hydrates it without owning its `open` state, so a list opened before hydration stays open.
+- Its links are in the HTML, so they lead to their headings without JavaScript.
+- It opens without an animation. Its chevron turns with `rotate`, which the compositor runs, and not at all for visitors who prefer reduced motion.
+- The docs route renders each page's article in a `Suspense` boundary keyed by the page's path, so the next docs page starts with its list closed.
+
+On `bun run build:test` builds at 390 by 844 CSS pixels with touch input and the page's scripts held back, three tries per browser on the installation page: before the change, a tap opened nothing in Chromium or WebKit, and the list was still closed once the page had hydrated; with JavaScript turned off, a tap opened nothing and the HTML held none of the list's 8 links. After it, every tap opened the list, the list stayed open through hydration, and with JavaScript turned off it opened with its 8 links.
+
+The links add to the HTML of every page that has the list:
+
+| Page                                 | HTML, bytes       | With Brotli, bytes |
+| ------------------------------------ | ----------------- | ------------------ |
+| `/docs/getting-started/installation` | 261,770 → 262,919 | 37,025 → 37,128    |
+| `/docs/project/changelog`            | 268,310 → 268,799 | 41,224 → 41,262    |
+| `/blog/agents-md-for-a-real-saas`    | 368,497 → 372,616 | 50,244 → 50,543    |
+
+Lighthouse 13 with the mobile preset on the same builds behind the HTTP/2 proxy with Brotli, seven interleaved runs per page and build, medians:
+
+| Page                                 | Mobile score | Mobile Speed Index | Mobile Total Blocking Time |
+| ------------------------------------ | ------------ | ------------------ | -------------------------- |
+| `/docs/getting-started/installation` | 100 → 100    | 1,394 → 1,377 ms   | 13 → 10 ms                 |
+| `/docs/project/changelog`            | 100 → 100    | 1,382 → 1,310 ms   | 14 → 11 ms                 |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100    | 1,542 → 1,538 ms   | 15 → 13 ms                 |
+
+`e2e/specs/content.spec.ts` opens the list on the installation page with JavaScript turned off and follows its first link to its heading, and taps it while the page's scripts are held back, then checks that it is open, that it stays open once the page has hydrated, that the next tap closes it and that the next docs page shows its list closed.
 
 ## Loaders stay in their route's chunk
 

@@ -38,6 +38,9 @@ const GETTING_STARTED_PATH = `${ROUTES.DOCS.INDEX}/getting-started`
 const INSTALLATION_PATH = `${GETTING_STARTED_PATH}/installation`
 const INSTALLATION_CHUNK = "/installation.en-US-"
 const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
+const PHONE_CONTENTS = `#${DOCS_CONTENT_ID} details`
+const PHONE_VIEWPORT = { height: 844, width: 390 }
+const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
@@ -46,7 +49,6 @@ const TABLE_OF_CONTENTS_LINKS = "#nd-toc a"
 const UNRELEASED_ID = "unreleased"
 const DAY_HEADINGS = `#${DOCS_CONTENT_ID} h2:not([id="${UNRELEASED_ID}"])`
 const MONTH_LENGTH = "YYYY-MM".length
-const PHONE_VIEWPORT = { height: 844, width: 390 }
 
 const changelogDayLabel = (date: string): string =>
   changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY_OF_MONTH, locale: I18N.DEFAULT_LOCALE })
@@ -121,6 +123,54 @@ test("the docs' steps follow each other without a gap, also a step whose source 
   expect(gaps).toStrictEqual(gaps.map(() => 0))
 })
 
+test.describe("the table of contents at the top of a docs page on a phone", () => {
+  test("opens with JavaScript turned off, and its links lead to their headings", async ({ pageWithoutJavaScript }) => {
+    await pageWithoutJavaScript.setViewportSize(PHONE_VIEWPORT)
+    await pageWithoutJavaScript.goto(INSTALLATION_PATH)
+    const contents = pageWithoutJavaScript.locator(PHONE_CONTENTS).first()
+    await contents.locator("summary").click()
+    await expect(contents).toHaveAttribute("open", "")
+    const link = contents.getByRole("link").first()
+    const anchor = (await link.getAttribute("href")) ?? ""
+    await link.click()
+    await expect(pageWithoutJavaScript).toHaveURL(`${INSTALLATION_PATH}${anchor}`)
+    await expect(pageWithoutJavaScript.locator(`[id="${anchor.slice(1)}"]`)).toBeInViewport()
+  })
+
+  test("opens on a tap before the page has hydrated, stays open once it has, and starts closed on the next page", async ({
+    appPage,
+    page,
+  }) => {
+    const scripts = Promise.withResolvers<void>()
+    await page.route(CLIENT_SCRIPT, async (route) => {
+      await scripts.promise
+      await route.continue()
+    })
+    await page.setViewportSize(PHONE_VIEWPORT)
+    await page.goto(INSTALLATION_PATH, { waitUntil: "commit" })
+    const contents = page.locator(PHONE_CONTENTS).first()
+    await contents.locator("summary").click()
+    await expect(contents).toHaveAttribute("open", "")
+
+    scripts.resolve()
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(contents)
+
+    await expect(contents).toHaveAttribute("open", "")
+    await contents.locator("summary").click()
+    await expect(contents).not.toHaveAttribute("open")
+
+    await contents.locator("summary").click()
+    const next = page.locator(PAGER).last()
+    const nextPath = new URL((await next.getAttribute("href")) ?? "", page.url()).pathname
+    await next.click()
+    await expect(page).toHaveURL(nextPath)
+    const nextContents = page.locator(PHONE_CONTENTS).first()
+    await expect(nextContents).toBeVisible()
+    await expect(nextContents).not.toHaveAttribute("open")
+  })
+})
+
 test("Polish documentation retains its locale during navigation", async ({ appPage, page }) => {
   await page.goto("/pl-PL/docs/getting-started")
   await appPage.waitForAppReady()
@@ -169,17 +219,16 @@ test("every day in the first page's list of all days opens the changelog page th
   }
 })
 
-test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ appPage, page }) => {
+test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ page }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const dates = days.map(({ date }) => date)
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
-  await appPage.waitForAppReady()
-  const trigger = page.getByRole("button", { exact: true, name: englishChangelogPage.allDays })
-  const dropdown = trigger.locator("xpath=..")
-  await appPage.waitForHydration(dropdown)
-  await trigger.click()
-  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  const dropdown = page.locator(PHONE_CONTENTS).first()
+  const summary = dropdown.locator("summary")
+  await expect(summary).toHaveText(englishChangelogPage.allDays)
+  await summary.click()
+  await expect(dropdown).toHaveAttribute("open", "")
   await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(dates[0] ?? "") })).toBeVisible()
   expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
 })

@@ -231,14 +231,14 @@ Una página prerenderizada muestra sus controles mucho antes de que se hayan eje
 Por eso, un control que un visitante puede pulsar mientras carga la página, como un botón de menú, un desplegable o el botón de envío de un formulario, funciona sin JavaScript, con lo que el navegador hace por sí solo:
 
 - un popover, es decir, un `<button>` nativo con `popovertarget` y un elemento con `popover`, para un menú o un panel que se abre sobre la página;
-- `<details>` y `<summary>` para una sección que se despliega en su sitio;
+- `<details>` y `<summary>` para una sección que se despliega en su sitio, como la tabla de contenidos al principio de una página de la documentación;
 - un enlace o un `<form>` para todo lo que lleva a otra página, como la página siguiente del archivo del blog.
 
 Una vez hidratada la página, React solo añade lo que necesita un script, como mantener Tab dentro de un menú abierto, nunca el comportamiento en sí. Un control así es una excepción a la regla de construir los controles con componentes de shadcn o de React Aria: un `<button popovertarget>` nativo que toma su aspecto de `buttonVariants` del `button.tsx` de shadcn ([Componentes y estilos](/docs/conventions/components)).
 
 Abrirlo nunca deja `inert` la página. Poner `inert` en la página recalcula los estilos de todos sus elementos: en `/`, con la CPU cuatro veces más lenta, ponerlo tardó 73 ms y quitarlo, 58 ms. Para mantener las tecnologías de apoyo dentro de una superposición, pon `aria-hidden` en todo lo que queda fuera de ella, lo que tardó de 3 a 5 ms; Chromium no saca el resto de la página de su árbol de accesibilidad solo por `aria-modal="true"` ([Accesibilidad](/docs/conventions/accessibility)).
 
-Una spec demuestra que un control funciona antes de la hidratación con el fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre el menú del móvil con JavaScript desactivado, y `blog-index.spec.ts` recorre las páginas del archivo del blog. Un control nuevo de este tipo recibe una prueba del mismo tipo.
+Una spec demuestra que un control funciona antes de la hidratación con el fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts`: `navigation.spec.ts` abre el menú del móvil con JavaScript desactivado, `content.spec.ts`, la tabla de contenidos al principio de una página de la documentación, y `blog-index.spec.ts` recorre las páginas del archivo del blog. Un control nuevo de este tipo recibe una prueba del mismo tipo.
 
 ## El menú del móvil se abre sin script [#the-phone-menu-opens-without-a-script]
 
@@ -278,6 +278,37 @@ Cada página lleva ahora el marcado del menú, 10,3 KB más de HTML en `/` (0,7 
 Un límite de `Suspense` alrededor del contenido del menú, para que React lo hidratara por separado, subió el Total Blocking Time de escritorio en `/features` y en la página de la documentación y se descartó.
 
 `e2e/specs/navigation.spec.ts` abre el menú con JavaScript desactivado y comprueba que su botón de cerrar tiene el foco y que la página no se desplaza, y, una vez hidratada la página, que Tab no sale del menú, que nada está `inert`, que el árbol de accesibilidad de Chromium contiene el menú y ni la cabecera ni `main`, que el foco vuelve al botón del menú y que abrirlo solo inicia transiciones de `opacity` y `translate`, y ninguna con movimiento reducido.
+
+## La tabla de contenidos al principio de la página se abre sin script [#the-inline-table-of-contents-opens-without-a-script]
+
+Por debajo de `xl`, una página de la documentación lista sus encabezados al principio del artículo en el `InlineTOC` de Fumadocs, y por debajo de `lg` una entrada del blog hace lo mismo. `InlineTOC` era un `Collapsible` de Base UI: React enlazaba el clic de su `<button>` mientras la página se hidrataba, y su panel solo renderizaba los enlaces mientras estaba abierto. Al abrirse animaba su `height`, que el navegador vuelve a maquetar en el hilo principal en cada fotograma.
+
+`patches/@fumadocs%2Fbase-ui@16.20.1.patch` renderiza `InlineTOC` como un `<details>` con un `<summary>`, con las clases que tenía ([Dependencias](/docs/conventions/dependencies)):
+
+- El navegador lo abre y lo cierra en la tarea de la propia pulsación, antes de que se haya ejecutado ningún script y sin React. React lo hidrata sin ser dueño de su estado `open`, así que una lista abierta antes de la hidratación sigue abierta.
+- Sus enlaces están en el HTML, así que llevan a sus encabezados sin JavaScript.
+- Se abre sin animación. Su chevron gira con `rotate`, que ejecuta el compositor, y no gira en absoluto para quien prefiere movimiento reducido.
+- La ruta de la documentación renderiza el artículo de cada página en un límite de `Suspense` cuya clave es la ruta de la página, así que la siguiente página de la documentación empieza con su lista cerrada.
+
+En builds de `bun run build:test` a 390 por 844 píxeles CSS con entrada táctil y los scripts de la página retenidos, tres intentos por navegador en la página de instalación: antes del cambio, una pulsación no abría nada en Chromium ni en WebKit, y la lista seguía cerrada una vez hidratada la página; con JavaScript desactivado, una pulsación no abría nada y el HTML no contenía ninguno de los 8 enlaces de la lista. Después, cada pulsación abrió la lista, la lista siguió abierta durante la hidratación y, con JavaScript desactivado, se abrió con sus 8 enlaces.
+
+Los enlaces añaden HTML a cada página que tiene la lista:
+
+| Página                               | HTML, bytes       | Con Brotli, bytes |
+| ------------------------------------ | ----------------- | ----------------- |
+| `/docs/getting-started/installation` | 261.770 → 262.919 | 37.025 → 37.128   |
+| `/docs/project/changelog`            | 268.310 → 268.799 | 41.224 → 41.262   |
+| `/blog/agents-md-for-a-real-saas`    | 368.497 → 372.616 | 50.244 → 50.543   |
+
+Lighthouse 13 con el preajuste móvil sobre los mismos builds detrás del proxy HTTP/2 con Brotli, siete ejecuciones intercaladas por página y build, medianas:
+
+| Página                               | Puntuación en móvil | Speed Index en móvil | Total Blocking Time en móvil |
+| ------------------------------------ | ------------------- | -------------------- | ---------------------------- |
+| `/docs/getting-started/installation` | 100 → 100           | 1394 → 1377 ms       | 13 → 10 ms                   |
+| `/docs/project/changelog`            | 100 → 100           | 1382 → 1310 ms       | 14 → 11 ms                   |
+| `/blog/agents-md-for-a-real-saas`    | 100 → 100           | 1542 → 1538 ms       | 15 → 13 ms                   |
+
+`e2e/specs/content.spec.ts` abre la lista en la página de instalación con JavaScript desactivado y sigue su primer enlace hasta su encabezado, y la pulsa mientras retiene los scripts de la página; después comprueba que está abierta, que sigue abierta una vez hidratada la página, que la siguiente pulsación la cierra y que la siguiente página de la documentación muestra su lista cerrada.
 
 ## Los loaders se quedan en el chunk de su ruta [#loaders-stay-in-their-routes-chunk]
 

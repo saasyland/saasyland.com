@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
 
-import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
+import { LICENSE_ACTIVATION_LIMITS, LICENSE_STATUS } from "~/src/modules/license/license.constants"
 import { refundEligibilityValues } from "~/src/modules/license/license.refunds"
 import type { License } from "~/src/modules/license/license.types"
 import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-license"
@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 
 import { OpenedLessonName } from "~/src/presentation/components/custom/admin/courses/opened-lesson-name"
 import { LicenseMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
+import { UserLicenseActions } from "~/src/presentation/components/custom/admin/users/user-license-actions"
 
 type UserLicenseDetail = (typeof USER_LICENSE_DETAILS)[number]
 
@@ -115,6 +116,7 @@ export const UserLicense = ({ userId }: { readonly userId: string }): JSX.Elemen
         </CardTitle>
       </CardHeader>
       <CardContent>{license === undefined ? <NoLicense /> : <LicenseDetails license={license} userId={userId} />}</CardContent>
+      {license?.status === LICENSE_STATUS.ACTIVE && <UserLicenseActions tier={license.tier} userId={userId} />}
     </Card>
   )
 }

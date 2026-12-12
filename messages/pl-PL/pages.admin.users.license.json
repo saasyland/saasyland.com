@@ -79,5 +79,17 @@
       "sent": "Wysłano e-mailem {date}",
       "notSent": "Nie wysłano"
     }
+  },
+  "actions": {
+    "resend": "Wyślij potwierdzenie ponownie",
+    "resent": "Potwierdzenie zakupu wysłano ponownie na adres {email}.",
+    "revoke": "Unieważnij licencję",
+    "revoked": "Licencja została unieważniona, a na adres {email} wysłano wiadomość e-mail.",
+    "revokeDialog": {
+      "title": "Unieważnić tę licencję?",
+      "description": "Licencja na pakiet {tier} wygasa od razu: jej klucz licencyjny przestaje działać w CLI na każdym urządzeniu, płatne lekcje się zamykają, a kupujący dostaje e-mail z informacją, że licencja nie jest już aktywna. Nic nie jest zwracane. Aby oddać kupującemu pieniądze, zwróć je za zamówienie.",
+      "cancel": "Zachowaj licencję",
+      "confirm": "Unieważnij licencję"
+    }
   }
 }

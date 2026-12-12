@@ -15,9 +15,12 @@ export interface License {
   unlicensedOrder: Awaited<ReturnType<typeof getUnlicensedOrders>>["rows"][number]
   userMachines: Awaited<ReturnType<typeof getUserActivations>>["machines"][number]
   machine: Extract<License["userMachines"], { activations: unknown }>["activations"][number]
+  assignUnlicensedOrder: zod.input<typeof licenseZodSchemas.assignUnlicensedOrder>
   deactivateLicense: zod.input<typeof licenseZodSchemas.deactivateLicense>
   getUpgradePrice: zod.input<typeof licenseZodSchemas.getUpgradePrice>
   getUserActivations: zod.input<typeof licenseZodSchemas.getUserActivations>
   getUserLicense: zod.input<typeof licenseZodSchemas.getUserLicense>
+  resendPurchaseConfirmation: zod.input<typeof licenseZodSchemas.resendPurchaseConfirmation>
+  revokeUserLicense: zod.input<typeof licenseZodSchemas.revokeUserLicense>
   startCheckout: zod.input<typeof licenseZodSchemas.startCheckout>
 }

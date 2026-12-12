@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
-import { createPolarOrder, polarInvoiceUrl, polarOrderOf, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
+import { createPolarOrder, polarOrderOf, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
+import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"

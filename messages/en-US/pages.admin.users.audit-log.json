@@ -1,8 +1,8 @@
 {
   "title": "Audit log",
-  "description": "Who banned, unbanned, impersonated or deleted an account, changed its role, refunded an order, sent a newsletter issue or replaced a licence key, and when. A deleted account appears by its ID.",
+  "description": "Who banned, unbanned, impersonated or deleted an account, changed its role, refunded an order, sent a newsletter issue, assigned or revoked a licence, replaced its key or resent its confirmation, and when. A deleted account appears by its ID.",
   "empty": "Nothing recorded yet",
-  "emptyDescription": "Bans, role changes, impersonations, account deletions, refunds, newsletter sends and licence key replacements appear here as they happen.",
+  "emptyDescription": "Bans, role changes, impersonations, account deletions, refunds, newsletter sends and licence changes appear here as they happen.",
   "search": "Search by account, ID or ban reason",
   "table": {
     "headers": {
@@ -30,7 +30,10 @@
     "delete": "Account deleted",
     "refund": "Order refunded",
     "send-newsletter": "Newsletter sent",
-    "replace-licence-key": "Licence key replaced"
+    "replace-licence-key": "Licence key replaced",
+    "assign-licence": "Licence assigned",
+    "resend-purchase-confirmation": "Confirmation resent",
+    "revoke-licence": "Licence revoked"
   },
   "details": {
     "noReason": "No reason given",

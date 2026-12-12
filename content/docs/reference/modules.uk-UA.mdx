@@ -32,6 +32,7 @@ metaDescription: "Усі модулі в src/modules: таблиці бази д
 - `license/license.pricing.ts`: слоти цін і штамп із цінами, які Worker вписує в сторінку (`TIER_PRICE_SLOT`, `parseTierPrices`), їхні числові формати, cookie відмови та регіональні групи, за якими стягує оплата ліцензії (`PPP_TIERS`)
 - `license/license.rewrite.ts`: `rewriteTierPrices`, перезапис документа, який вписує ціни планів у кожну HTML-сторінку
 - `license/license.upgrade-price.ts`: `upgradePrice`, ціна вищого плану мінус те, що клієнт уже заплатив за ліцензії
+- `license/license.search.ts`: `holdsLicenseKey`, умова, що знаходить обліковий запис із повним ліцензійним ключем і яку пошук користувачів адмінпанелі додає до `SEARCH_MATCHES` у `get-users.ts`
 - `license/license.refunds.ts`: `refundEligibility`, що визначає, чи можна зараз повернути кошти за покупку, за її згодою та першим використанням: першим завантаженням шаблонів або першим платним уроком
 - `withdrawal/withdrawal.contracts.ts`: `matchContract` і `accountContract`, активна ліцензія, яку називає заява про відмову від договору, та її умови повернення коштів на той момент
 - `video/video.files.ts`: ключі об'єктів R2 і файли, які можна зберігати й віддавати, разом із їхніми медіатипами

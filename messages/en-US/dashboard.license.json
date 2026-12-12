@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Paid orders without a licence",
-    "description": "Licence orders that Polar reports as paid and that have no licence here, usually because the customer matches no account. The Licences page of the docs describes how to recover one.",
+    "description": "Licence orders that Polar reports as paid and that have no licence here, usually because the customer matches no account. Assign an order to the account that paid for it from the order's menu.",
     "empty": "Every paid licence order has its licence",
     "openInPolar": "Open order {order} in Polar",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Date",
       "customer": "Polar customer",
       "amount": "Amount"
+    },
+    "assign": {
+      "menu": "Actions for order {order}",
+      "open": "Assign to account",
+      "title": "Assign the order to an account",
+      "description": "Choose the account that paid for order {order}. Polar links its customer to the account, the account gets the licence with the key Polar issued, and the purchase confirmation goes to the account's address.",
+      "account": "Account",
+      "placeholder": "Search by name or email",
+      "hint": "If the buyer has no account yet, create one with Add user in the user management first.",
+      "empty": "No account matches",
+      "cancel": "Cancel",
+      "confirm": "Assign licence",
+      "success": "{name} now holds the licence from this order. The purchase confirmation went to {email}.",
+      "refused": {
+        "accountLicensed": "This account already holds an active licence, or one from a newer order. Refund one of the orders instead.",
+        "customerLinked": "Polar keeps this order's customer linked to another account, or this account linked to another Polar customer. Refund the order and ask the buyer to buy again while signed in."
+      },
+      "validations": {
+        "accountRequired": "Choose the account that paid for the order."
+      }
     }
   },
   "licenses": {

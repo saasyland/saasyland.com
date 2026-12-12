@@ -19,8 +19,8 @@ import {
 import {
   POLAR_DISCOUNTS_API,
   POLAR_DISCOUNT_ENDPOINTS,
-  polarDiscountByCode,
-  polarDiscountOf,
+  discountedPolarCheckout,
+  orderDiscount,
   resetPolarDiscounts,
   seedPolarDiscount,
 } from "~/src/platform/testing/mocks/polar-discounts"
@@ -31,6 +31,7 @@ import {
   seedPolarDispute,
 } from "~/src/platform/testing/mocks/polar-disputes"
 import { type Endpoint, found, invalid, notFound, notPermitted, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
+import { POLAR_INVOICES_API, polarInvoiceEndpoints } from "~/src/platform/testing/mocks/polar-invoices"
 import {
   POLAR_PRODUCTS_API,
   POLAR_PRODUCT_ENDPOINTS,
@@ -42,7 +43,9 @@ import {
   seedPolarProduct,
 } from "~/src/platform/testing/mocks/polar-products"
 import {
+  benefitGrantsQuerySchema,
   checkoutCreateSchema,
+  customerIdUpdateSchema,
   customerSessionCreateSchema,
   customerUpdateSchema,
   licenseKeyActivateSchema,
@@ -58,7 +61,6 @@ import {
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_ORDER_STATUS,
-  POLAR_PRICE_CURRENCY,
   POLAR_SCOPE,
   type PolarScope,
   polarCheckoutOrigin,
@@ -71,7 +73,9 @@ const CHECKOUT_LIFETIME_MS = 3_600_000
 const CUSTOMER_SESSION_LIFETIME_MS = 3_600_000
 
 export const POLAR_API = {
+  BENEFIT_GRANTS: "/v1/benefit-grants/",
   CHECKOUTS: "/v1/checkouts/",
+  CUSTOMER: "/v1/customers/:id",
   CUSTOMER_SESSIONS: "/v1/customer-sessions/",
   EXTERNAL_CUSTOMER: "/v1/customers/external/:id",
   ...POLAR_DISCOUNTS_API,
@@ -81,7 +85,7 @@ export const POLAR_API = {
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
   LICENSE_KEY_ROTATION: "/v1/license-keys/:id/rotate",
   ORDER: "/v1/orders/:id",
-  ORDER_INVOICE: "/v1/orders/:id/invoice",
+  ...POLAR_INVOICES_API,
   ...POLAR_PRODUCTS_API,
   REFUNDS: "/v1/refunds/",
 } as const
@@ -216,51 +220,15 @@ export const setPolarCustomerExternalId = (customerId: string, externalId: strin
   saveCustomer({ ...customer, external_id: externalId })
 }
 
-const BASIS_POINTS_PER_WHOLE = 10_000
-
-const polarDiscountAmount = (discount: models.Discount, amount: number): number => {
-  if ("basis_points" in discount) {
-    return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
-  }
-  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
-}
-
 export const applyPolarCheckoutDiscount = (clientSecret: string, code: string): models.Checkout => {
   const checkout = found(
     [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
     "checkout with client secret",
     clientSecret,
   )
-  if (!checkout.allow_discount_codes) {
-    throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
-  }
-  const discount = found(polarDiscountByCode(code), "discount with code", code)
-  const discountAmount = polarDiscountAmount(discount, checkout.amount)
-  const discounted: models.Checkout = {
-    ...checkout,
-    discount_amount: discountAmount,
-    discount_id: discount.id,
-    net_amount: checkout.amount - discountAmount,
-    total_amount: checkout.amount - discountAmount,
-  }
+  const discounted = discountedPolarCheckout(checkout, code)
   checkouts.set(checkout.id, discounted)
   return discounted
-}
-
-const orderDiscount = (checkout: models.Checkout): Partial<models.Order> => {
-  if (checkout.discount_id === null) {
-    return {}
-  }
-  const discount = found(polarDiscountOf(checkout.discount_id), "discount", checkout.discount_id)
-  const net = checkout.amount - checkout.discount_amount
-  return {
-    discount,
-    discount_amount: checkout.discount_amount,
-    discount_id: discount.id,
-    net_amount: net,
-    refundable_amount: net,
-    total_amount: net,
-  }
 }
 
 export const payPolarCheckout = (checkoutId: string, customFieldData: models.Order["custom_field_data"] = {}): models.Order => {
@@ -614,51 +582,38 @@ const listRefunds = (request: Request) => {
   } satisfies models.ListResourceRefund)
 }
 
-export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
-
-const readInvoice = (_request: Request, match: URLPatternResult): Response => {
-  const orderId = resourceId(match)
-  const order = orders.get(orderId)
-  if (order?.is_invoice_generated !== true) {
+const updateCustomer = async (request: Request, match: URLPatternResult) => {
+  const body = customerIdUpdateSchema.safeParse(await request.json())
+  if (!body.success) {
+    return invalid("body", zod.prettifyError(body.error))
+  }
+  const customer = customers.get(resourceId(match))
+  if (customer === undefined) {
     return notFound()
   }
-  return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
+  const { external_id: externalId } = body.data
+  if (typeof customer.external_id === "string" && customer.external_id !== externalId) {
+    return invalid("body.external_id", "Customer external ID cannot be updated.")
+  }
+  if ([...customers.values()].some(({ external_id: taken, id }) => taken === externalId && id !== customer.id)) {
+    return invalid("body.external_id", "A customer with this external ID already exists.")
+  }
+  return respond(HTTP_STATUS.OK, saveCustomer({ ...customer, external_id: externalId }))
 }
 
-const INVOICE_STATUSES: ReadonlySet<models.OrderStatus> = new Set([
-  POLAR_ORDER_STATUS.PAID,
-  POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
-  POLAR_ORDER_STATUS.REFUNDED,
-])
-
-const generateInvoice = (_request: Request, match: URLPatternResult) => {
-  const orderId = resourceId(match)
-  const order = orders.get(orderId)
-  if (order === undefined) {
-    return notFound()
+const listBenefitGrants = (request: Request) => {
+  const query = benefitGrantsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
+  if (!query.success) {
+    return invalid("query", zod.prettifyError(query.error))
   }
-  if (!INVOICE_STATUSES.has(order.status)) {
-    return refuse(
-      HTTP_STATUS.CONFLICT,
-      {
-        detail: "Order is not eligible for invoice generation.",
-        error: "OrderNotEligibleForInvoice",
-      } satisfies models.OrderNotEligibleForInvoice,
-      `order ${orderId} is ${order.status}`,
-    )
-  }
-  if (order.billing_name === null || order.billing_address === null) {
-    return refuse(
-      HTTP_STATUS.UNPROCESSABLE_CONTENT,
-      {
-        detail: "Order is missing billing name or address.",
-        error: "MissingInvoiceBillingDetails",
-      } satisfies models.MissingInvoiceBillingDetails,
-      `order ${orderId} has no billing name or address`,
-    )
-  }
-  saveOrder({ ...order, is_invoice_generated: true })
-  return respond(HTTP_STATUS.ACCEPTED, {})
+  const { customer_id: customerId, limit, page } = query.data
+  const items = [...licenseKeyGrants.values()]
+    .filter((grant) => grant.customer_id === customerId && grant.is_granted)
+    .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
+  return respond(HTTP_STATUS.OK, {
+    items: items.slice((page - 1) * limit, page * limit),
+    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+  })
 }
 
 const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICENSE_KEY_STATUS.GRANTED, POLAR_LICENSE_KEY_STATUS.DISABLED])
@@ -699,6 +654,18 @@ const readOrder = (_request: Request, match: URLPatternResult): Response => {
 }
 
 const ENDPOINTS: readonly Endpoint[] = [
+  {
+    method: "GET",
+    pattern: new URLPattern({ pathname: POLAR_API.BENEFIT_GRANTS }),
+    respond: listBenefitGrants,
+    scope: POLAR_SCOPE.BENEFITS,
+  },
+  {
+    method: "PATCH",
+    pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER }),
+    respond: updateCustomer,
+    scope: POLAR_SCOPE.CUSTOMERS_WRITE,
+  },
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.CHECKOUTS }), respond: createCheckout, scope: POLAR_SCOPE.CHECKOUTS },
   {
     method: "POST",
@@ -738,8 +705,7 @@ const ENDPOINTS: readonly Endpoint[] = [
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: readInvoice, scope: POLAR_SCOPE.ORDERS },
-  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.ORDER_INVOICE }), respond: generateInvoice, scope: POLAR_SCOPE.ORDERS },
+  ...polarInvoiceEndpoints(orders),
   { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: listRefunds, scope: POLAR_SCOPE.REFUNDS_WRITE },
   ...POLAR_PRODUCT_ENDPOINTS,

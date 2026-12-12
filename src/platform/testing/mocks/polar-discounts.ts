@@ -8,6 +8,7 @@ import {
   type Endpoint,
   MAX_PAGE_SIZE,
   type RequestSchema,
+  found,
   invalid,
   notFound,
   resourceId,
@@ -41,6 +42,46 @@ export const polarDiscountOf = (id: string): models.Discount | undefined => disc
 
 export const polarDiscountByCode = (code: string): models.Discount | undefined =>
   [...discounts.values()].find((discount) => discount.code?.toLowerCase() === code.toLowerCase())
+
+const BASIS_POINTS_PER_WHOLE = 10_000
+
+const polarDiscountAmount = (discount: models.Discount, amount: number): number => {
+  if ("basis_points" in discount) {
+    return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
+  }
+  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
+}
+
+export const discountedPolarCheckout = (checkout: models.Checkout, code: string): models.Checkout => {
+  if (!checkout.allow_discount_codes) {
+    throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
+  }
+  const discount = found(polarDiscountByCode(code), "discount with code", code)
+  const discountAmount = polarDiscountAmount(discount, checkout.amount)
+  return {
+    ...checkout,
+    discount_amount: discountAmount,
+    discount_id: discount.id,
+    net_amount: checkout.amount - discountAmount,
+    total_amount: checkout.amount - discountAmount,
+  }
+}
+
+export const orderDiscount = (checkout: models.Checkout): Partial<models.Order> => {
+  if (checkout.discount_id === null) {
+    return {}
+  }
+  const discount = found(polarDiscountOf(checkout.discount_id), "discount", checkout.discount_id)
+  const net = checkout.amount - checkout.discount_amount
+  return {
+    discount,
+    discount_amount: checkout.discount_amount,
+    discount_id: discount.id,
+    net_amount: net,
+    refundable_amount: net,
+    total_amount: net,
+  }
+}
 
 export const resetPolarDiscounts = (): void => {
   discounts.clear()

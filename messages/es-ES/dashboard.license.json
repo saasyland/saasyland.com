@@ -1,7 +1,7 @@
 {
   "unlicensedOrders": {
     "title": "Pedidos pagados sin licencia",
-    "description": "Pedidos de licencias que Polar da por pagados y que aquí no tienen licencia, normalmente porque el cliente no corresponde a ninguna cuenta. La página «Licencias» de la documentación explica cómo recuperar uno.",
+    "description": "Pedidos de licencias que Polar da por pagados y que aquí no tienen licencia, normalmente porque el cliente no corresponde a ninguna cuenta. Asigna un pedido a la cuenta que lo pagó desde el menú del pedido.",
     "empty": "Todos los pedidos de licencias pagados tienen su licencia",
     "openInPolar": "Abrir el pedido {order} en Polar",
     "columns": {
@@ -9,6 +9,26 @@
       "date": "Fecha",
       "customer": "Cliente de Polar",
       "amount": "Importe"
+    },
+    "assign": {
+      "menu": "Acciones del pedido {order}",
+      "open": "Asignar a una cuenta",
+      "title": "Asignar el pedido a una cuenta",
+      "description": "Elige la cuenta que pagó el pedido {order}. Polar vincula su cliente a la cuenta, la cuenta recibe la licencia con la clave que emitió Polar y la confirmación de compra se envía a la dirección de la cuenta.",
+      "account": "Cuenta",
+      "placeholder": "Buscar por nombre o correo electrónico",
+      "hint": "Si quien compró aún no tiene cuenta, créala primero con «Añadir usuario» en la gestión de usuarios.",
+      "empty": "Ninguna cuenta coincide",
+      "cancel": "Cancelar",
+      "confirm": "Asignar licencia",
+      "success": "{name} ya tiene la licencia de este pedido. La confirmación de compra se envió a {email}.",
+      "refused": {
+        "accountLicensed": "Esta cuenta ya tiene una licencia activa o una de un pedido más reciente. Reembolsa uno de los pedidos en su lugar.",
+        "customerLinked": "Polar mantiene el cliente de este pedido vinculado a otra cuenta, o esta cuenta vinculada a otro cliente de Polar. Reembolsa el pedido y pide a quien compró que vuelva a comprar con la sesión iniciada."
+      },
+      "validations": {
+        "accountRequired": "Elige la cuenta que pagó el pedido."
+      }
     }
   },
   "licenses": {

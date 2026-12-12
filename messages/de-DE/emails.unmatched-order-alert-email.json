@@ -13,5 +13,5 @@
   },
   "notGiven": "Nicht angegeben",
   "open": "Bestellung in Polar öffnen",
-  "recovery": "Um die Lizenz zu vergeben, suche oder erstelle das Konto des Käufers, setze die externe ID des Polar-Kunden auf die ID dieses Kontos und sende dann die Webhook-Ereignisse order.paid und benefit_grant.created der Bestellung in Polar erneut. Das Dashboard im Adminbereich führt die Bestellung auf, bis sie eine Lizenz hat."
+  "recovery": "Um die Lizenz zu vergeben, suche oder erstelle das Konto des Käufers, öffne dann im Dashboard des Adminbereichs unter „Bezahlte Bestellungen ohne Lizenz“ das Menü der Bestellung und wähle „Einem Konto zuordnen“. Das Dashboard führt die Bestellung auf, bis sie eine Lizenz hat."
 }

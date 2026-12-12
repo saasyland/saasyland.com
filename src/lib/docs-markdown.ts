@@ -6,7 +6,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
+import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { TIER_HOURS_FORMAT, TIER_PRICE_SLOT, priceInHours, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
 import { TIER_PRICES } from "~/src/data/license"
@@ -94,26 +94,33 @@ const textOf = (node: Node): string => {
   return defaultTreeAdapter.isElementNode(node) ? node.childNodes.map((child) => textOf(child)).join("") : ""
 }
 
-const isTier = (value: string | undefined): value is LicenseTier => LICENSE_TIERS.some((tier) => tier === value)
+interface SlotText {
+  readonly name: string
+  readonly text: (value: string, locale: SupportedLocale) => readonly string[]
+}
 
-const TIER_SLOTS = [
+const SLOT_TEXTS: readonly SlotText[] = [
   {
     name: TIER_PRICE_SLOT.PRICE,
-    text: (tier: LicenseTier, locale: SupportedLocale) =>
-      new Intl.NumberFormat(locale, tierPriceFormat(DEFAULT_CURRENCY_CODE)).format(TIER_PRICES[tier]),
+    text: (value, locale) =>
+      LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
+        new Intl.NumberFormat(locale, tierPriceFormat(DEFAULT_CURRENCY_CODE)).format(TIER_PRICES[tier]),
+      ),
   },
   {
     name: TIER_PRICE_SLOT.HOURS,
-    text: (tier: LicenseTier, locale: SupportedLocale) =>
-      new Intl.NumberFormat(locale, TIER_HOURS_FORMAT).format(priceInHours(TIER_PRICES[tier])),
+    text: (value, locale) =>
+      LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
+        new Intl.NumberFormat(locale, TIER_HOURS_FORMAT).format(priceInHours(TIER_PRICES[tier])),
+      ),
   },
-] as const
+]
 
-const tierSlot = (element: Element, { locale }: Context): string | undefined =>
-  TIER_SLOTS.flatMap(({ name, text }) => {
-    const tier = attribute(element, name)
+const slotText = (element: Element, { locale }: Context): string | undefined =>
+  SLOT_TEXTS.flatMap(({ name, text }) => {
+    const value = attribute(element, name)
 
-    return isTier(tier) ? [text(tier, locale)] : []
+    return value === undefined ? [] : text(value, locale)
   }).at(0)
 
 const absoluteUrl = (href: string, { pageUrl }: Context): string => new URL(href, pageUrl).href
@@ -158,7 +165,7 @@ const content = (element: Element, context: Context): string =>
 const inlineDefault = (element: Element, context: Context): string => {
   const children = content(element, context)
 
-  return tierSlot(element, context) ?? (BLOCKS.has(element.tagName) ? ` ${children} ` : children)
+  return slotText(element, context) ?? (BLOCKS.has(element.tagName) ? ` ${children} ` : children)
 }
 
 const emphasis =

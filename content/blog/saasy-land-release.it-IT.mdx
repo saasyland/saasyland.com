@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: starter SaaS la cui CLI scrive codice standard nel
 excerpt: "Le parti che ogni SaaS ricostruisce, dall’autenticazione al sito di marketing, con una suite di test e una soglia di copertura che già le verificano. Ecco cosa funziona oggi, cosa è in arrivo e come verificare ogni numero prima di pagare."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Quadrati grigi e bianchi allineati lungo una linea di base ciano su una griglia sottile."
 tags:
@@ -141,7 +141,7 @@ Molti starter includono autenticazione e fatturazione. Queste sono le parti diff
 
 Quando è uscita la versione TanStack Start, il dato sulla copertura era un argomento di qualità. Da allora è diventato un argomento di produttività, perché una parte consistente del codice aggiunto alle codebase SaaS è ormai scritta da un agente.
 
-Nel [sondaggio Stack Overflow 2025 sugli sviluppatori](https://survey.stackoverflow.co/2025/ai), l’84% degli sviluppatori ha dichiarato di usare o di voler usare strumenti di AI, mentre la frustrazione più citata, indicata dal 66%, era un output dell’AI «quasi giusto, ma non del tutto». Nel [sondaggio 2026](https://survey.stackoverflow.co/2026/ai), il 48% ha dichiarato di fidarsi dell’AI quando può verificarne facilmente le risposte. Una soglia che blocca il merge è la risposta più economica a entrambi i problemi: un agente non può aggiungere un comportamento senza aggiungere un test, e qualsiasi cosa rompa emerge nella pull request anziché davanti a un cliente.
+Nel [sondaggio Stack Overflow 2025 sugli sviluppatori](https://survey.stackoverflow.co/2025/ai), l’84% degli sviluppatori ha dichiarato di usare o di voler usare strumenti di AI, mentre la frustrazione più citata, indicata dal 66%, era un output dell’AI «quasi giusto, ma non del tutto». Nel [sondaggio 2026](https://survey.stackoverflow.co/2026/ai), il 48% ha dichiarato di fidarsi dell’AI quando può verificarne facilmente le risposte. Una soglia che blocca il merge è la risposta più economica a entrambi i problemi: un agente non può aggiungere codice che nessun test esegue, e un errore che un test verifica emerge nella pull request anziché davanti a un cliente.
 
 Ne abbiamo scritto in modo approfondito in [perché è il tuo repository a decidere la qualità dell’output dell’agente](/blog/ai-coding-agents-repository-readiness) e in [come scegliere uno stack per gli agenti di programmazione AI](/blog/choosing-a-saas-stack-for-ai-coding-agents). In breve, questo repository rientra nella fascia «Pronto per gli agenti» della nostra scheda di valutazione, per come è costruito e non per uno sforzo aggiuntivo.
 
@@ -163,7 +163,7 @@ Tutto questo, tranne l’editor di pagine, è già oggi nel repository di questo
 
 Non stai comprando codice: stai ricomprando il tuo tempo.
 
-A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> l’ora, <TierPrice tier="core" /> sono meno di <TierPriceInHours tier="core" /> del tuo tempo. Il lavoro che sostituiscono non è di <TierPriceInHours tier="core" />. È l’autenticazione con OAuth e due fattori, un livello dati tipizzato, le email transazionali, una console di amministrazione, un catalogo in <RepositoryFact name="languages" /> lingue, un sito di marketing e una suite di test che dimostra che tutto continua a funzionare dopo la modifica successiva.
+A <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> l’ora, <TierPrice tier="core" /> sono meno di <TierPriceInHours tier="core" /> del tuo tempo. Il lavoro che sostituiscono non è di <TierPriceInHours tier="core" />. È l’autenticazione con OAuth e due fattori, un livello dati tipizzato, le email transazionali, una console di amministrazione, un catalogo in <RepositoryFact name="languages" /> lingue, un sito di marketing e una suite di test che ricontrolla tutto dopo la modifica successiva.
 
 | Pacchetto    | Prezzo                                   | Per                                                          | Include                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------ | ---------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

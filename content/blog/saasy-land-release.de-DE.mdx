@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land: SaaS-Starterkit, dessen CLI reinen Code im Stack d
 excerpt: "Die Teile, die jedes SaaS neu baut, von der Authentifizierung bis zur Marketing-Website, mit einer Testsuite und einem Coverage-Gate, die all das bereits absichern. Hier steht, was heute funktioniert, was noch kommt und wie du jede Zahl prüfst, bevor du bezahlst."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Graue und weiße Quadrate, auf einem feinen Raster entlang einer cyanfarbenen Grundlinie aufgereiht."
 tags:
@@ -142,7 +142,7 @@ Viele Starterkits liefern Authentifizierung und Abrechnung. Das hier sind die Te
 
 Als die TanStack-Start-Version erschien, war die Coverage-Zahl ein Qualitätsargument. Inzwischen ist sie ein Durchsatzargument, denn ein großer Teil des Codes, der in SaaS-Codebasen hinzukommt, wird heute von einem Agenten geschrieben.
 
-Im [2025 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2025/ai) gaben 84 % der Entwickler an, KI-Tools zu nutzen oder dies zu planen, während das meistgenannte Ärgernis, angeführt von 66 %, KI-Ausgaben waren, die „fast richtig, aber eben nicht ganz“ sind. In der [Umfrage 2026](https://survey.stackoverflow.co/2026/ai) gaben 48 % an, KI zu vertrauen, wenn sie ihre Antworten leicht überprüfen können. Eine Schwelle, die den Merge blockiert, ist die günstigste verfügbare Antwort auf beides: Ein Agent kann kein Verhalten hinzufügen, ohne einen Test hinzuzufügen, und alles, was er kaputt macht, fällt im Pull-Request auf statt beim Kunden.
+Im [2025 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2025/ai) gaben 84 % der Entwickler an, KI-Tools zu nutzen oder dies zu planen, während das meistgenannte Ärgernis, angeführt von 66 %, KI-Ausgaben waren, die „fast richtig, aber eben nicht ganz“ sind. In der [Umfrage 2026](https://survey.stackoverflow.co/2026/ai) gaben 48 % an, KI zu vertrauen, wenn sie ihre Antworten leicht überprüfen können. Eine Schwelle, die den Merge blockiert, ist die günstigste verfügbare Antwort auf beides: Ein Agent kann keinen Code hinzufügen, den kein Test ausführt, und ein Fehler, den ein Test prüft, fällt im Pull-Request auf statt beim Kunden.
 
 Ausführlich haben wir das in [warum dein Repository über die Qualität der Agentenausgabe entscheidet](/blog/ai-coding-agents-repository-readiness) und in [wie du einen Stack für KI-Coding-Agenten auswählst](/blog/choosing-a-saas-stack-for-ai-coding-agents) beschrieben. Kurz gesagt: Dieses Repository erreicht auf unserer eigenen Readiness-Scorecard den Reifegrad „agentenbereit“, und zwar durch seine Konstruktion und nicht durch besondere Anstrengung.
 
@@ -164,7 +164,7 @@ All das außer dem Seitendesigner ist heute im Repository dieser Website. Lebens
 
 Du kaufst keinen Code. Du kaufst dir Kalenderzeit zurück.
 
-Bei <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> pro Stunde sind <TierPrice tier="core" /> weniger als <TierPriceInHours tier="core" /> deiner Zeit. Die Arbeit, die es ersetzt, dauert nicht <TierPriceInHours tier="core" />. Sie umfasst Authentifizierung mit Zwei-Faktor und OAuth, eine typisierte Datenschicht, Transaktions-E-Mails, einen Adminbereich, einen Katalog in <RepositoryFact name="languages" /> Sprachen, eine Marketing-Website und eine Testsuite, die belegt, dass all das auch nach der nächsten Änderung noch funktioniert.
+Bei <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> pro Stunde sind <TierPrice tier="core" /> weniger als <TierPriceInHours tier="core" /> deiner Zeit. Die Arbeit, die es ersetzt, dauert nicht <TierPriceInHours tier="core" />. Sie umfasst Authentifizierung mit Zwei-Faktor und OAuth, eine typisierte Datenschicht, Transaktions-E-Mails, einen Adminbereich, einen Katalog in <RepositoryFact name="languages" /> Sprachen, eine Marketing-Website und eine Testsuite, die all das nach der nächsten Änderung erneut prüft.
 
 | Paket        | Preis                                  | Für                                                           | Enthält                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------ | -------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

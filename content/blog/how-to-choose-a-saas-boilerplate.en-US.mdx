@@ -6,7 +6,7 @@ metaDescription: "Fourteen checks before you buy a SaaS boilerplate: stack fit, 
 excerpt: "A SaaS boilerplate is a decision you live with for years, and most comparisons stop at the feature list. This checklist covers what to verify yourself before you pay: whether you can read the code, whether it fits your stack, what ships today, whether its tests run, how it handles sign-in and billing webhooks, how updates reach you, what the licence counts, and what leaving would cost, with a scorecard to copy."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Six rows, each a box followed by a line of grey squares; four boxes are white, the last one is cyan and framed, and one row is a box and a line of crossed-out outlines."
 tags:
@@ -52,7 +52,7 @@ faq:
   - question: Do SaaS boilerplates work well with AI coding agents?
     answer: >-
       Some do much better than others. Look for an AGENTS.md or similar instruction file, consistent
-      conventions, strict types and tests that fail when a change breaks something, because an agent
+      conventions and tests that fail when a change breaks something, because an agent
       checks its work with the same commands you do. A kit without tests gives an agent nothing to
       check against.
   - question: What are the red flags in a SaaS boilerplate?
@@ -218,7 +218,7 @@ Two kits at the same price can cost very different amounts, because licences cou
 
 ## 11. Agents and newcomers can work in it
 
-In 2026 the next person to change your codebase is likely to be a coding agent, and what helps an agent helps a new developer: written conventions, one way of doing each thing, strict types, and commands that tell you whether a change is right. A kit with three patterns for the same job will get a fourth from the agent.
+In 2026 the next person to change your codebase is likely to be a coding agent, and what helps an agent helps a new developer: written conventions, one way of doing each thing, and commands that tell you whether a change is right. Strict types still help the developer read the code, but a [November 2026 study](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) found that they do not make an agent solve more tasks. A kit with three patterns for the same job will get a fourth from the agent.
 
 **How to check.** Look for an `AGENTS.md` or similar instruction file, a conventions page, and consistency between two features of the same kind: are they in the same kind of folder, built the same way? Ask an agent to add a small feature in your trial clone and see whether the checks catch its mistakes.
 
@@ -327,6 +327,7 @@ Read the reference app’s source, then pick your options in the [configurator](
 
 - Stripe: [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks), including duplicate events, event ordering and automatic retries, read on 4 December 2026
 - The agents.md format: [agents.md](https://agents.md)
+- Types and coding agents: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 November 2026, read on 12 December 2026
 - Other kits’ prices, licences and update models: our [TanStack Start starter kit comparison](/blog/best-tanstack-start-saas-starter-kits), checked on 17 November 2026, and our comparisons of [ShipFast](/blog/shipfast-alternative-for-engineers), [MakerKit](/blog/makerkit-alternative-for-engineers), [supastarter](/blog/supastarter-alternative) and [Open SaaS](/blog/saasy-land-vs-open-saas), each with its own sources and date
 - SaaSy Land: the [CLI documentation](/docs/cli), [release notes](/docs/cli/releases), [licence](/licence), [refund terms](/refunds), [payments](/docs/features/payments) and [organizations](/docs/features/organizations) pages, the [roadmap](/docs/project/roadmap), and `src/modules/order/use-cases/record-order.ts` in [the public repository](https://github.com/saasyland/saasyland.com)
 

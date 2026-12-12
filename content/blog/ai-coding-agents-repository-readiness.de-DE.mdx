@@ -6,7 +6,7 @@ metaDescription: "73 % der von Stack Overflow 2026 Befragten nutzen täglich KI
 excerpt: Jede Studie der letzten zwei Jahre deutet auf dasselbe hin, und es ist nicht das Modell. Hier sind die Belege, eine Metrik, die die Qualität der Agentenausgabe vorhersagt, und eine Scorecard mit 20 Punkten für deine eigene Codebasis.
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/ai-coding-agents-repository-readiness.webp
 imageAlt: "Eine lange Reihe grauer Blöcke überquert eine cyanfarbene Linie und wird weiß; die Blöcke, die nicht passen, fallen darunter heraus."
 tags:
@@ -18,7 +18,7 @@ faq:
   - question: Welcher KI-Coding-Agent ist 2026 der beste?
     answer: "Es gibt keinen einzelnen besten Agenten, und die Frage ist weniger wichtig, als sie klingt. In den Umfragen von JetBrains führte GitHub Copilot im Januar 2026 bei der Nutzung am Arbeitsplatz mit 29 %, und von Mai bis Juli lag Claude Code mit etwa 39 % vorn, vor Copilot mit 21 % und Cursor mit 12 %. Wähle nach dem passenden Harness: terminal-nativ für Arbeit über mehrere Dateien, IDE-nativ für inkrementelle Arbeit, delegiert nur dann, wenn dein Repository auf der Agent-Ready Repository Scorecard 17 oder mehr Punkte erreicht."
   - question: Machen KI-Coding-Agenten Entwickler tatsächlich schneller?
-    answer: Nicht zuverlässig, und nicht unter den Bedingungen, unter denen die meisten Teams arbeiten. Die randomisierte kontrollierte Studie von METR ergab, dass 16 erfahrene Entwickler bei echten Aufgaben in ihren eigenen ausgereiften Repositorys 19 % langsamer waren, während sie glaubten, 20 % schneller zu sein. Ein Update vom Februar 2026 schätzte eine geringere Verlangsamung, 4 % bei neu rekrutierten Entwicklern, mit einer Spanne, die auch eine Beschleunigung einschließt. Geschwindigkeit entsteht, wenn das Repository falsche Änderungen automatisch zurückweisen kann. Ohne das steigt der Output, der Durchsatz aber nicht.
+    answer: Nicht zuverlässig, und die bekannteste Messung ist veraltet. Im Juli 2025 ergab die randomisierte kontrollierte Studie von METR, dass 16 erfahrene Entwickler mit KI-Tools vom Stand Anfang 2025 bei echten Aufgaben in ihren eigenen ausgereiften Repositorys 19 % langsamer waren, während sie glaubten, 20 % schneller zu sein. METR kennzeichnet dieses Ergebnis inzwischen als veraltet, und laut seinem Update vom Februar 2026 liefern die neueren Daten nur ein unzuverlässiges Signal für den aktuellen Effekt. Geschwindigkeit entsteht, wenn das Repository falsche Änderungen automatisch zurückweisen kann. Ohne das führt mehr Änderungsvolumen zu Instabilität, wie es Googles DORA-Report 2025 formuliert.
   - question: Warum erzeugt mein KI-Coding-Agent immer wieder Code, der fast richtig ist?
     answer: Weil nichts in deinem Repository ihm widerspricht. Ein Agent optimiert auf das, was er beobachten kann, und wenn das einzige verfügbare Signal ist, dass der Code wie der umgebende Code aussieht, erzeugt er Code, der wie der umgebende Code aussieht und das Falsche tut. In der Stack-Overflow-Umfrage 2025 war das das größte Ärgernis, genannt von 66 % der Entwickler. Senke deine Time to No, und diese Kategorie schrumpft.
   - question: Was ist AGENTS.md, und brauche ich eine?
@@ -26,7 +26,7 @@ faq:
   - question: Sollte ich eine AGENTS.md und eine CLAUDE.md haben?
     answer: Pflege eine einzige echte Datei und lass die anderen auf sie verweisen. Duplizierte Anweisungsdateien widersprechen sich innerhalb eines Monats, und ein Agent, der einer veralteten Datei folgt, folgt ihr mit voller Überzeugung. Schreibe alles in AGENTS.md und nutze werkzeugspezifische Dateien nur für wirklich werkzeugspezifisches Verhalten.
   - question: Spielt {coverageThreshold, number} % Codeabdeckung für KI-gestützte Entwicklung eine Rolle?
-    answer: "Sie ist wichtiger als vor den Agenten, und zwar aus einem Grund, der mit der üblichen Debatte nichts zu tun hat. Eine Coverage-Schwelle, die den Build fehlschlagen lässt, ist eine Regel, die ein Agent nicht umgehen kann: Er kann kein Verhalten hinzufügen, ohne einen Test hinzuzufügen. Coverage als Badge bewirkt nichts. Coverage als Gate verwandelt einen Review-Aufwand in einen Build-Fehler, der niemanden Zeit kostet."
+    answer: "Sie ist wichtiger als vor den Agenten, und zwar aus einem Grund, der mit der üblichen Debatte nichts zu tun hat. Eine Coverage-Schwelle, die den Build fehlschlagen lässt, bedeutet, dass ein Agent keinen Code hinzufügen kann, den kein Test ausführt. Sie zeigt nicht, dass die Tests etwas prüfen, denn auch ein Test ohne sinnvolle Assertion deckt Zeilen ab; Mutationstests, die Thoughtworks auf seinem Technology Radar vom November 2026 in den Ring Adopt gesetzt hat, messen das. Coverage als Badge bewirkt nichts. Coverage als Gate verwandelt eine Review-Frage in einen Build-Fehler, der niemanden Zeit kostet."
   - question: Kann ein KI-Agent mein SaaS-Boilerplate nicht einfach für mich bauen?
     answer: Er wird es tun, und das Ergebnis wird richtig aussehen. Was er dir nicht sagt, ist, welche Auth-Randfälle er übersprungen hat, welcher Webhook nicht idempotent ist oder dass die i18n-Paritätsprüfung, die er nie geschrieben hat, die fehlenden Übersetzungen gefunden hätte. Die Ausgabe eines Agenten ist nur so vertrauenswürdig wie die Prüfungen, die sie kontrolliert haben, und in einem leeren Repository gibt es keine.
   - question: Welcher Agent kommt mit großen Codebasen am besten zurecht?
@@ -61,7 +61,7 @@ Das ist der ganze Mechanismus hinter dem Versagen, das alle beschreiben.
 
 </Callout>
 
-_Zuletzt aktualisiert am 25. November 2026. Geschrieben, während wir die Codebasis bauen und ausliefern, die diese Website verkauft, und täglich Agenten auf sie ansetzen._
+_Zuletzt aktualisiert am 12. Dezember 2026. Geschrieben, während wir die Codebasis bauen und ausliefern, die diese Website verkauft, und täglich Agenten auf sie ansetzen._
 
 ## Was ist ein KI-Coding-Agent?
 
@@ -76,15 +76,15 @@ Vier unabhängige Studien, durchgeführt von verschiedenen Organisationen mit ve
 | Studie                                                                                                                             | Methode                                                                                                                                     | Befund                                                                                                                                                                                                                                                                    |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Stack Overflow Developer Survey 2025](https://survey.stackoverflow.co/2025/ai)                                                    | Jährliche Umfrage unter Zehntausenden Entwicklern                                                                                           | 84 % nutzen KI-Tools oder planen dies. 46 % misstrauen der Genauigkeit der Ausgabe, 33 % vertrauen ihr. Das **größte Ärgernis, genannt von 66 %**, sind „KI-Lösungen, die fast richtig sind, aber eben nicht ganz“.                                                       |
-| [Randomisierte kontrollierte Studie von METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), Juli 2025 | 16 erfahrene Open-Source-Entwickler, 246 echte Aufgaben, in ihren eigenen ausgereiften Repositorys (über 22.000 Sterne, über 1 Mio. Zeilen) | Mit KI-Tools waren die Entwickler **19 % langsamer**. Sie glaubten, 20 % schneller gewesen zu sein.                                                                                                                                                                       |
+| [Randomisierte kontrollierte Studie von METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), Juli 2025 | 16 erfahrene Open-Source-Entwickler, 246 echte Aufgaben, in ihren eigenen ausgereiften Repositorys (über 22.000 Sterne, über 1 Mio. Zeilen) | Mit KI-Tools vom Stand Anfang 2025 waren die Entwickler **19 % langsamer** und glaubten, 20 % schneller gewesen zu sein. METR kennzeichnet das Ergebnis inzwischen als veraltet.                                                                                          |
 | [GitClear Maintainability Gap](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), 2026                             | Analyse von Hunderten Millionen geänderter Zeilen                                                                                           | Duplizierte Blöcke stiegen von 40,3 auf **73,0 pro Million geänderter Zeilen**, den höchsten je gemessenen Wert. Kopierter und eingefügter Code stieg von 9,4 % des neuen Codes im Jahr 2022 auf 15,7 % Anfang 2026, während refaktorierter Code von 21 % auf 3,8 % fiel. |
-| [Google DORA Report](https://dora.dev/), 2024                                                                                      | Branchenweite DevOps-Forschung                                                                                                              | Eine um 25 % höhere KI-Nutzung korrelierte mit einem **Rückgang der Delivery-Stabilität um 7,2 %**.                                                                                                                                                                       |
+| [Google DORA Report](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report), September 2025   | Umfrage unter fast 5.000 Technologiefachleuten                                                                                              | KI-Nutzung steigert inzwischen den Delivery-Durchsatz und **senkt weiterhin die Delivery-Stabilität**. KI verstärkt die Stärken und die Schwächen, die ein Team bereits hat.                                                                                              |
 
 Lies diese vier Zeilen noch einmal als Abfolge statt als vier getrennte Klagen, denn sie beschreiben eine einzige Kausalkette.
 
-Das METR-Ergebnis ist das, was am schwersten zu glauben ist, und zugleich das lehrreichste. Das waren keine Junior-Entwickler in fremdem Code. Sie hatten im Schnitt fünf Jahre Erfahrung mit genau diesen Repositorys. Sie waren trotzdem langsamer, und sie konnten es nicht spüren. Eine Lücke von 39 Prozentpunkten zwischen gefühlter und tatsächlicher Produktivität ist kein Kompetenzproblem. Es ist ein **Feedback-Problem**. Irgendetwas in der Schleife signalisierte ihnen, dass alles gut lief, obwohl es das nicht tat.
+Das METR-Ergebnis von 2025 ist das, was am schwersten zu glauben war, und es ist noch immer das lehrreichste. Das waren keine Junior-Entwickler in fremdem Code. Sie hatten im Schnitt fünf Jahre Erfahrung mit genau diesen Repositorys. Mit KI-Tools vom Stand Anfang 2025 waren sie trotzdem langsamer, und sie konnten es nicht spüren. Eine Lücke von 39 Prozentpunkten zwischen gefühlter und tatsächlicher Produktivität ist kein Kompetenzproblem. Es ist ein **Feedback-Problem**. Irgendetwas in der Schleife signalisierte ihnen, dass alles gut lief, obwohl es das nicht tat.
 
-Das [Update von METR vom Februar 2026](https://metr.org/blog/2026-02-24-uplift-update/) schätzte einen kleineren Effekt: eine Verlangsamung um 4 % bei neu rekrutierten Entwicklern, mit einem Konfidenzintervall von 15 % langsamer bis 9 % schneller. METR bezeichnete die neuen Daten als unzuverlässiges Signal und erwartet, dass Entwickler Anfang 2026 stärker beschleunigt werden als Anfang 2025. Die ursprüngliche Lücke zwischen gefühltem und tatsächlichem Arbeitstempo ist der Befund, auf dem dieser Artikel aufbaut.
+Das [Update von METR vom Februar 2026](https://metr.org/blog/2026-02-24-uplift-update/) schätzte mit Tools vom Stand Ende 2025 stattdessen eine kleine Beschleunigung: Neu rekrutierte Entwickler brauchten mit KI 4 % weniger Zeit, mit einem Konfidenzintervall von 15 % weniger bis 9 % mehr. METR bezeichnete die neuen Daten als unzuverlässiges Signal, weil immer mehr Entwickler nicht ohne KI arbeiten wollten und der Studie fernblieben, und erwartet, dass Entwickler Anfang 2026 stärker beschleunigt werden als Anfang 2025. Die Ergebnisse von 2025 kennzeichnet METR inzwischen als veraltet. Was es wiederholt: Die eigenen Schätzungen der Entwickler zu ihrer Beschleunigung können „ziemlich unzuverlässig“ sein, und genau diese Lücke zwischen gefühltem und tatsächlichem Arbeitstempo ist der Befund, auf dem dieser Artikel aufbaut.
 
 ### Die drei Fehlermuster
 
@@ -94,7 +94,7 @@ Jede Studie misst ein anderes Symptom desselben fehlenden Signals. Wer sie benen
 
 **Stille Duplizierung.** Der Agent braucht eine Hilfsfunktion, findet die bereits vorhandene nicht und schreibt eine zweite. Multipliziere das mit jedem Feature, und du erhältst den von GitClear gemessenen Anstieg duplizierter Blöcke um 81 % gegenüber 2023. Duplizierte Blöcke sind keine Stilfrage: Der Bericht von GitClear verweist auf Forschung, die duplizierten Code mit Defekten in Verbindung bringt. Der Agent hat sich nicht für die Duplizierung entschieden. Er konnte nicht beobachten, dass das Original existierte.
 
-**Selbstsichere Regression.** Eine Änderung besteht alle vorhandenen Prüfungen, wird gemergt und macht etwas kaputt, das keine Prüfung abgedeckt hat. Das ist der von DORA gemessene Stabilitätsrückgang um 7,2 %, ausgedrückt als ein einzelner Vorfall. Der Output stieg, das Gate bewegte sich nicht, also erreichten pro Zeiteinheit mehr ungetestete Änderungen die Produktion.
+**Selbstsichere Regression.** Eine Änderung besteht alle vorhandenen Prüfungen, wird gemergt und macht etwas kaputt, das keine Prüfung abgedeckt hat. Das ist die geringere Delivery-Stabilität, die DORA 2024 und erneut 2025 gemessen hat, ausgedrückt als ein einzelner Vorfall. Der Output stieg, das Gate bewegte sich nicht, also erreichten pro Zeiteinheit mehr ungetestete Änderungen die Produktion.
 
 Alle drei haben dieselbe Wurzel. Dem Agenten konnte nicht schnell genug „Nein“ gesagt werden, oder überhaupt nicht.
 
@@ -208,7 +208,7 @@ Agenten arbeiten durch Nachahmung des nächsten Nachbarn. Sie kopieren das Ähnl
 
 - **0**: Keine Coverage-Messung.
 - **1**: Coverage wird gemessen und auf einem Badge angezeigt, wegen dem niemand einen Merge blockiert.
-- **2**: Eine Schwelle, die den Build fehlschlagen lässt. Neues Verhalten ohne Test kann nicht gemergt werden, also kann der Agent kein ungetestetes Verhalten hinzufügen, selbst wenn er wollte.
+- **2**: Eine Schwelle, die den Build fehlschlagen lässt. Code, den kein Test ausführt, kann nicht gemergt werden, auch wenn der Agent es gern hätte. Ob diese Tests das Richtige prüfen, ist eine andere Frage; das messen Mutationstests.
 
 **6. Kritische Pfade laufen in einem echten Browser.**
 
@@ -221,6 +221,8 @@ Agenten arbeiten durch Nachahmung des nächsten Nachbarn. Sie kopieren das Ähnl
 - **0**: Typfehler sind normales Hintergrundrauschen.
 - **1**: Fehler werden in einem Backlog verfolgt.
 - **2**: Ein einziger Fehler führt zu einem Exit-Code ungleich null und blockiert den Merge. Agenten reagieren auf binäre Signale; eine Zahl, die „ein bisschen gestiegen“ ist, ist kein Signal.
+
+Bewerte diese Prüfung nach dem, was sie schützt, nicht nach dem Erfolg des Agenten. In einer [Studie vom November 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) fand Evil Martians, dass typisierte und dynamische Sprachen etwa gleich viele Benchmark-Aufgaben lösten, rund 65 %, und dass TypeScript nicht besser abschnitt als JavaScript, sobald jede Aufgabe nach den Dateien eingeordnet war, die ihr Fix ändert. Die Agenten führten `tsc` in nur 19 von 195 TypeScript-Läufen aus; als die `AGENTS.md` den Typprüfer nannte, endeten alle 68 typisierten Ruby-Versuche mit einer sauberen Prüfung, und der Anteil gelöster Aufgaben änderte sich nicht. Eine Typprüfung ohne Toleranz hält falsche Strukturen aus dem Code heraus, den ein Reviewer liest. Nenne sie also in der Anweisungsdatei, aber erwarte nicht, dass sie den Agenten besser macht.
 
 ### Grenzen: Kann der Agent sie einhalten?
 
@@ -256,7 +258,7 @@ Agenten arbeiten durch Nachahmung des nächsten Nachbarn. Sie kopieren das Ähnl
     größten Teil des Gewinns zunichtemacht.
   </Card>
   <Card title="0 bis 10 — agentenfeindlich">
-    Der Agent wird sich schnell anfühlen und falschliegen, und du erfährst es spät. Genau hier liegt das METR-Ergebnis.
+    Der Agent wird sich schnell anfühlen und falschliegen, und du erfährst es spät. Genau hier liegt das METR-Ergebnis von 2025.
   </Card>
 </Cards>
 
@@ -413,7 +415,7 @@ Ungefähr vierzig Zeilen. Jede Aussage darin wird entweder durch einen Befehl du
 
 <Step>
 
-**Lass ihn verifizieren, nicht behaupten.** „Fertig“ ist Exit-Code 0 deines Prüfbefehls, ausgeführt vom Agenten, mit für dich sichtbarer Ausgabe. Akzeptiere niemals eine Zusammenfassung als Beweis. Der METR-Befund beschreibt genau, wie es sich anfühlt, selbstsichere Zusammenfassungen zu akzeptieren: Alles liest sich wie Fortschritt.
+**Lass ihn verifizieren, nicht behaupten.** „Fertig“ ist Exit-Code 0 deines Prüfbefehls, ausgeführt vom Agenten, mit für dich sichtbarer Ausgabe. Akzeptiere niemals eine Zusammenfassung als Beweis. Die Lücke, die METR 2025 gemessen hat, beschreibt genau, wie es sich anfühlt, selbstsichere Zusammenfassungen zu akzeptieren: Alles liest sich wie Fortschritt.
 
 </Step>
 
@@ -433,7 +435,7 @@ Nimm ein bescheidenes Team, das pro Woche zehn agentengestützte Änderungen aus
 
 Das sind rund 1,7 Defekte pro Woche, die das menschliche Review oder die Produktion erreichen. Bei einem Stundensatz von 80 $ kostet ein im Review gefundener Defekt vielleicht eine Stunde, verteilt auf Reviewer und Autor. Ein Defekt, der die Produktion erreicht, kostet eine Debugging-Session, einen Fix, ein Deployment und die Unterbrechung von allem, was sonst gerade lief, und das dauert selten weniger als vier Stunden.
 
-Gewichte das mit durchschnittlich drei Stunden, und du gibst etwa **400 $ pro Woche oder 20.000 $ pro Jahr** für Defekte aus, die ein Coverage-Gate und eine strikte Typprüfung in neunzig Sekunden kostenlos zurückgewiesen hätten, bevor ein Mensch sie je gesehen hätte.
+Gewichte das mit durchschnittlich drei Stunden, und du gibst etwa **400 $ pro Woche oder 20.000 $ pro Jahr** für Defekte aus, die Tests, die das richtige Verhalten prüfen und vom Agenten in seiner eigenen Schleife ausgeführt werden, in neunzig Sekunden kostenlos hätten zurückweisen können, bevor ein Mensch sie je gesehen hätte. Eine strikte Typprüfung hätte nur wenige davon aufgehalten: In den Agentenläufen, die Evil Martians für die Studie oben Schritt für Schritt gelesen hat, ging jeder Fehlschlag auf Verhalten zurück, etwa eine fehlende Anforderung oder eine Autorisierungsregel, und keiner auf einen Typfehler.
 
 Es geht nicht um die Genauigkeit dieser Zahl. Setze deinen eigenen Stundensatz und deine eigene Defektquote ein; die Form ändert sich nicht. Die Kosten einer hohen Time to No fallen kontinuierlich an, sie wachsen mit dem Output der Agenten statt gegen ihn, und sie sind in jedem Dashboard, das du derzeit ansiehst, unsichtbar, weil sie als normale Engineering-Arbeit erscheinen.
 
@@ -481,7 +483,9 @@ Lies zuerst [die Dokumentation](/docs) und ihren [Architekturteil](/docs/archite
 - [METR, „Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity“ (Juli 2025)](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
 - [METR, „We are Changing our Developer Productivity Experiment Design“ (Februar 2026)](https://metr.org/blog/2026-02-24-uplift-update/)
 - [GitClear, „The Maintainability Gap: 2026 AI Code Quality Research“](https://www.gitclear.com/the_ai_code_quality_maintainability_gap)
-- [Google DORA, State-of-DevOps-Forschung](https://dora.dev/)
+- [Google Cloud, „Announcing the 2025 DORA Report: State of AI-Assisted Software Development“ (September 2025)](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report)
+- [Evil Martians, „Type errors cost our coding agents under 1% of their time“ (November 2026)](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time)
+- [Thoughtworks Technology Radar, „Mutation testing“ (November 2026)](https://www.thoughtworks.com/en-us/radar/techniques/mutation-testing)
 - [JetBrains Research, „Which AI coding tools do developers actually use at work?“ (April 2026)](https://blog.jetbrains.com/research/2026/04/which-ai-coding-tools-do-developers-actually-use-at-work/)
 - [JetBrains Research, Verbreitung von KI-Coding-Agenten 2026 (August 2026)](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/)
 - [Offene Spezifikation von AGENTS.md](https://agents.md/)

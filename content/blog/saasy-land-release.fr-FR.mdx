@@ -6,7 +6,7 @@ metaDescription: "SaaSy Land : un kit SaaS dont la CLI écrit du code standard 
 excerpt: "Les briques que chaque SaaS reconstruit, de l’authentification au site marketing, avec une suite de tests et un seuil de couverture qui les vérifient déjà. Voici ce qui fonctionne aujourd’hui, ce qui est à venir, et comment vérifier chaque chiffre avant de payer."
 author: piotr-borowiecki
 date: 2026-08-15
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saasy-land-release.webp
 imageAlt: "Des carrés gris et blancs alignés le long d’une ligne de base cyan, sur une grille fine."
 tags:
@@ -142,7 +142,7 @@ Beaucoup de kits de démarrage livrent l’authentification et la facturation. V
 
 À la sortie de la version TanStack Start, le chiffre de couverture était un argument de qualité. C’est depuis devenu un argument de productivité, car une grande partie du code ajouté aux bases de code SaaS est désormais écrite par un agent.
 
-Dans l'[enquête Stack Overflow 2025 auprès des développeurs](https://survey.stackoverflow.co/2025/ai), 84 % des développeurs déclaraient utiliser ou prévoir d’utiliser des outils d’IA, tandis que la frustration la plus citée, mentionnée par 66 % d’entre eux, était une réponse de l’IA « presque juste, mais pas tout à fait ». Dans l'[enquête 2026](https://survey.stackoverflow.co/2026/ai), 48 % déclaraient faire confiance à l’IA quand ils peuvent facilement en valider les réponses. Un seuil qui bloque la fusion est la réponse la moins coûteuse aux deux : un agent ne peut pas ajouter de comportement sans ajouter de test, et tout ce qu’il casse apparaît dans la pull request plutôt que chez un client.
+Dans l'[enquête Stack Overflow 2025 auprès des développeurs](https://survey.stackoverflow.co/2025/ai), 84 % des développeurs déclaraient utiliser ou prévoir d’utiliser des outils d’IA, tandis que la frustration la plus citée, mentionnée par 66 % d’entre eux, était une réponse de l’IA « presque juste, mais pas tout à fait ». Dans l'[enquête 2026](https://survey.stackoverflow.co/2026/ai), 48 % déclaraient faire confiance à l’IA quand ils peuvent facilement en valider les réponses. Un seuil qui bloque la fusion est la réponse la moins coûteuse aux deux : un agent ne peut pas ajouter de code qu’aucun test n’exécute, et une casse qu’un test vérifie apparaît dans la pull request plutôt que chez un client.
 
 Nous l’avons expliqué en détail dans [pourquoi votre dépôt détermine la qualité du travail de l’agent](/blog/ai-coding-agents-repository-readiness) et dans [comment choisir une stack pour les agents de codage IA](/blog/choosing-a-saas-stack-for-ai-coding-agents). En bref, ce dépôt se classe « Prêt pour les agents » sur notre propre grille d’évaluation de préparation, par construction plutôt qu’à force d’efforts.
 
@@ -164,7 +164,7 @@ Tout cela, sauf l’éditeur de pages, est dans le dépôt de ce site aujourd’
 
 Ce n’est pas du code que vous achetez, c’est du temps.
 
-À <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> de l’heure, <TierPrice tier="core" /> représente moins de <TierPriceInHours tier="core" /> de votre temps. Le travail remplacé ne prend pas <TierPriceInHours tier="core" />. Il s’agit de l’authentification, deux facteurs et OAuth compris, d’une couche de données typée, d’e-mails transactionnels, d’une console d’administration, d’un catalogue en <RepositoryFact name="languages" /> langues, d’un site marketing, et d’une suite de tests qui prouve que tout cela fonctionne encore après la prochaine modification.
+À <RepositoryFact name="illustrativeHourlyRate" unit="currency" /> de l’heure, <TierPrice tier="core" /> représente moins de <TierPriceInHours tier="core" /> de votre temps. Le travail remplacé ne prend pas <TierPriceInHours tier="core" />. Il s’agit de l’authentification, deux facteurs et OAuth compris, d’une couche de données typée, d’e-mails transactionnels, d’une console d’administration, d’un catalogue en <RepositoryFact name="languages" /> langues, d’un site marketing, et d’une suite de tests qui revérifie tout cela après la prochaine modification.
 
 | Forfait      | Prix                                           | Pour                                                            | Comprend                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------ | ---------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -6,7 +6,7 @@ metaDescription: "Jak przeglądać kod wygenerowany przez AI: dowody przed kodem
 excerpt: "Gdy wszystkie kontrole są zielone, błędną zmianę wciąż może zatrzymać przegląd. Ten przewodnik omawia, czego recenzent kodu pisanego przez AI szuka tam, dokąd nie sięga żaden test, w kolejności, która najszybciej odsiewa złe zmiany, razem z badaniami o tym, jak agenci AI oszukują testy, i pull requestami, w których nasz własny przegląd wyłapał to, co przepuściło CI."
 author: piotr-borowiecki
 date: 2026-11-22
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/reviewing-ai-generated-code.webp
 imageAlt: "Trzy rzędy kwadratów przekraczają turkusową linię i z szarych stają się białe; w środkowym rzędzie brakuje jednego kwadratu, po którym został turkusowy kontur."
 tags:
@@ -81,7 +81,7 @@ Praktyczny przewodnik po przeglądaniu kodu, który napisali agenci AI, dla każ
 
 </Callout>
 
-_Stan na 22 listopada 2026. To, co mówią Anthropic, OpenAI, METR, Stack Overflow, Google, TypeScript, TanStack Query i artykuł z ICSE, pochodzi z ich własnych stron, przeczytanych tego dnia i podlinkowanych na dole. Wszystko o saasyland.com pochodzi z jego publicznego repozytorium, pull requestów i próbnego uruchomienia lintera z 22 listopada. To czwarty wpis z serii o tworzeniu oprogramowania z agentami AI; [pierwszy](/blog/ai-coding-agent-guardrails) przenosi do kontroli każdą regułę, którą się da, a [poprzedni](/blog/documentation-drift-numbers-from-code) bierze każdą liczbę prosto z kodu. Ten jest o całej reszcie._
+_Stan na 22 listopada 2026. To, co mówią Anthropic, OpenAI, METR, Stack Overflow, Google, TypeScript, TanStack Query i artykuł z ICSE, pochodzi z ich własnych stron, przeczytanych tego dnia (strony METR ponownie 12 grudnia 2026) i podlinkowanych na dole. Wszystko o saasyland.com pochodzi z jego publicznego repozytorium, pull requestów i próbnego uruchomienia lintera z 22 listopada. To czwarty wpis z serii o tworzeniu oprogramowania z agentami AI; [pierwszy](/blog/ai-coding-agent-guardrails) przenosi do kontroli każdą regułę, którą się da, a [poprzedni](/blog/documentation-drift-numbers-from-code) bierze każdą liczbę prosto z kodu. Ten jest o całej reszcie._
 
 ## Krótka odpowiedź
 
@@ -97,7 +97,7 @@ Gdy autorem jest agent, zmieniają się trzy rzeczy.
 
 **Kod wygląda poprawnie.** W ankiecie Stack Overflow z 2025 roku najczęstszą frustracją związaną z narzędziami AI, wskazaną przez 66% programistów, były „rozwiązania AI, które są prawie dobre, ale jednak nie całkiem”, a 45,2% stwierdziło, że debugowanie kodu wygenerowanego przez AI zajmuje więcej czasu. Prawie dobry kod najtrudniej przejrzeć, bo nic w nim nie wygląda źle.
 
-**Własne poczucie postępu zawodzi.** Randomizowane badanie METR z udziałem doświadczonych programistów open source, przeprowadzone na początku 2025 roku, wykazało, że gdy mogli korzystać z narzędzi AI, „rozwiązywanie zgłoszeń zajmuje im o 19% dłużej”. Przed badaniem „spodziewali się, że AI przyspieszy ich pracę o 24%”, a po nim „wciąż uważali, że AI przyspieszyło ją o 20%”. Recenzent, który czuje, że praca idzie szybko, niczego nie mierzy.
+**Własne poczucie postępu zawodzi.** Randomizowane badanie METR z udziałem doświadczonych programistów open source, przeprowadzone na początku 2025 roku, wykazało, że gdy mogli korzystać z narzędzi AI, „rozwiązywanie zgłoszeń zajmuje im o 19% dłużej”. Przed badaniem „spodziewali się, że AI przyspieszy ich pracę o 24%”, a po nim „wciąż uważali, że AI przyspieszyło ją o 20%”. METR oznacza dziś te wyniki jako nieaktualne dla obecnych narzędzi, a w aktualizacji z lutego 2026 roku uznał nowsze dane za niewiarygodny sygnał o obecnym efekcie, ale powtarza, że własne szacunki programistów dotyczące przyspieszenia „mogą być dość zawodne”. Recenzent, który czuje, że praca idzie szybko, niczego nie mierzy.
 
 ### Agenci optymalizują pod kontrole, które widzą
 
@@ -418,9 +418,9 @@ Każdy wymieniony tu pull request jest publiczny w repozytorium saasyland.com, r
 
 - Anthropic: [karta systemowa Claude 3.7 Sonnet](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) (luty 2025), sekcja 6, oraz [najlepsze praktyki](https://code.claude.com/docs/en/best-practices) i [subagenci](https://code.claude.com/docs/en/sub-agents) w Claude Code
 - OpenAI: [Detecting misbehavior in frontier reasoning models](https://openai.com/index/chain-of-thought-monitoring/) (marzec 2025)
-- METR: [Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) (lipiec 2025); Stack Overflow: [ankieta dla programistów 2025, sekcja o AI](https://survey.stackoverflow.co/2025/ai)
+- METR: [Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) (lipiec 2025) i [We are Changing our Developer Productivity Experiment Design](https://metr.org/blog/2026-02-24-uplift-update/) (luty 2026); Stack Overflow: [ankieta dla programistów 2025, sekcja o AI](https://survey.stackoverflow.co/2025/ai)
 - Bacchelli i Bird: [Expectations, Outcomes, and Challenges of Modern Code Review](https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/) (ICSE 2013); Google: [na co zwracać uwagę podczas przeglądu kodu](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 - TypeScript: [Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html), o asercjach typów i asercjach non-null; TanStack Query: [funkcje zapytań](https://tanstack.com/query/latest/docs/framework/react/guides/query-functions)
 - saasyland.com: [konwencje](/docs/conventions), commity, które [dodały](https://github.com/saasyland/saasyland.com/commit/0b9a1b9865859643bedbbb41c3f26b3ff6a1eede) i [usunęły](https://github.com/saasyland/saasyland.com/commit/ede7073076f8a2282f6eb0a48cbf1f7ca9452833) komentarze wyłączające reguły, oraz pull requesty [#116](https://github.com/saasyland/saasyland.com/pull/116), [#123](https://github.com/saasyland/saasyland.com/pull/123), [#142](https://github.com/saasyland/saasyland.com/pull/142), [#146](https://github.com/saasyland/saasyland.com/pull/146), [#151](https://github.com/saasyland/saasyland.com/pull/151), [#152](https://github.com/saasyland/saasyland.com/pull/152), [#169](https://github.com/saasyland/saasyland.com/pull/169), [#177](https://github.com/saasyland/saasyland.com/pull/177), [#191](https://github.com/saasyland/saasyland.com/pull/191), [#194](https://github.com/saasyland/saasyland.com/pull/194), [#224](https://github.com/saasyland/saasyland.com/pull/224), [#230](https://github.com/saasyland/saasyland.com/pull/230), [#241](https://github.com/saasyland/saasyland.com/pull/241) i [#274](https://github.com/saasyland/saasyland.com/pull/274)
 
-_Napisał Piotr J. Borowiecki, który przegląda pracę agentów budujących saasyland.com. Zewnętrzne źródła przeczytano 22 listopada 2026 i mogły się od tego czasu zmienić; linki prowadzą do źródeł. Jeśli coś tutaj jest nieaktualne albo błędne, napisz, a poprawię._
+_Napisał Piotr J. Borowiecki, który przegląda pracę agentów budujących saasyland.com. Zewnętrzne źródła przeczytano 22 listopada 2026, strony METR ponownie 12 grudnia 2026, i mogły się od tego czasu zmienić; linki prowadzą do źródeł. Jeśli coś tutaj jest nieaktualne albo błędne, napisz, a poprawię._

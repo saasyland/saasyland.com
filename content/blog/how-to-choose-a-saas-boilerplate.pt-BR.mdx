@@ -6,7 +6,7 @@ metaDescription: "Quatorze verificações antes de comprar um boilerplate SaaS: 
 excerpt: "Um boilerplate SaaS é uma decisão com a qual você convive por anos, e a maioria das comparações para na lista de recursos. Este checklist cobre o que você mesmo deve verificar antes de pagar: se dá para ler o código, se ele se encaixa no seu stack, o que já vem pronto hoje, se os testes rodam, como ele trata o login e os webhooks de cobrança, como as atualizações chegam até você, o que a licença conta e quanto custaria sair, com uma planilha de pontuação para copiar."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/how-to-choose-a-saas-boilerplate.webp
 imageAlt: "Seis fileiras, cada uma com uma caixa seguida de uma linha de quadrados cinza; quatro caixas são brancas, a última é ciano e emoldurada, e uma das fileiras é uma caixa seguida de uma linha de contornos riscados."
 tags:
@@ -56,7 +56,7 @@ faq:
   - question: Os boilerplates SaaS funcionam bem com agentes de programação com IA?
     answer: >-
       Alguns funcionam muito melhor do que outros. Procure um AGENTS.md ou um arquivo de instruções
-      parecido, convenções consistentes, tipos estritos e testes que falhem quando uma mudança quebra
+      parecido, convenções consistentes e testes que falhem quando uma mudança quebra
       algo, porque um agente confere o próprio trabalho com os mesmos comandos que você. Um kit sem
       testes não dá ao agente nada com que conferir.
   - question: Quais são os sinais de alerta em um boilerplate SaaS?
@@ -222,7 +222,7 @@ Dois kits com o mesmo preço podem custar valores bem diferentes, porque as lice
 
 ## 11. Agentes e recém-chegados conseguem trabalhar nele
 
-Em 2026, a próxima pessoa a mexer na sua base de código provavelmente vai ser um agente de programação, e o que ajuda um agente ajuda um desenvolvedor novo: convenções escritas, uma única forma de fazer cada coisa, tipos estritos e comandos que dizem se uma mudança está certa. Um kit com três padrões para a mesma tarefa vai ganhar um quarto do agente.
+Em 2026, a próxima pessoa a mexer na sua base de código provavelmente vai ser um agente de programação, e o que ajuda um agente ajuda um desenvolvedor novo: convenções escritas, uma única forma de fazer cada coisa e comandos que dizem se uma mudança está certa. Tipos estritos continuam ajudando o desenvolvedor a ler o código, mas um [estudo de novembro de 2026](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time) constatou que eles não fazem um agente resolver mais tarefas. Um kit com três padrões para a mesma tarefa vai ganhar um quarto do agente.
 
 **Como conferir.** Procure um `AGENTS.md` ou um arquivo de instruções parecido, uma página de convenções e consistência entre dois recursos do mesmo tipo: eles ficam no mesmo tipo de pasta e são construídos da mesma forma? Peça a um agente que acrescente um recurso pequeno no seu clone de teste e veja se as verificações pegam os erros dele.
 
@@ -330,6 +330,7 @@ Leia o código-fonte do aplicativo de referência e depois escolha as suas opç�
 
 - Stripe: [Receber eventos da Stripe no seu endpoint de webhook](https://docs.stripe.com/webhooks), incluindo eventos duplicados, a ordem dos eventos e os reenvios automáticos, lido em 4 de dezembro de 2026
 - O formato agents.md: [agents.md](https://agents.md)
+- Tipos e agentes de programação: Evil Martians, [Type errors cost our coding agents under 1% of their time](https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time), 24 de novembro de 2026, lido em 12 de dezembro de 2026
 - Preços, licenças e modelos de atualização de outros kits: a nossa [comparação de kits iniciais para TanStack Start](/blog/best-tanstack-start-saas-starter-kits), verificada em 17 de novembro de 2026, e as nossas comparações com o [ShipFast](/blog/shipfast-alternative-for-engineers), o [MakerKit](/blog/makerkit-alternative-for-engineers), o [supastarter](/blog/supastarter-alternative) e o [Open SaaS](/blog/saasy-land-vs-open-saas), cada uma com as próprias fontes e a própria data
 - SaaSy Land: as páginas [documentação da CLI](/docs/cli), [notas de versão](/docs/cli/releases), [licença](/licence), [política de reembolso](/refunds), [pagamentos](/docs/features/payments) e [organizações](/docs/features/organizations), o [roadmap](/docs/project/roadmap) e `src/modules/order/use-cases/record-order.ts` no [repositório público](https://github.com/saasyland/saasyland.com)
 

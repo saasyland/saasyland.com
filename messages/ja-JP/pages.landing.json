@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "コースプラットフォーム",
-        "body": "本番品質のReactビルド{reactprojectsBuilds, number}本を学べるコースプラットフォームです。各ビルドには完全なソースコードと各段階の動画が付き、SaaSy Landと同じスタックで動いています。ローンチ時にウェイトリストの登録者へ公開されます。",
+        "body": "本番品質のReactビルド{reactprojectsBuilds, number}本を学べるコースプラットフォームです。各ビルドには完全なソースコードと各段階の動画が付き、SaaSy Landと同じスタックで動いています。",
         "modules": "認証 · 課金 · コンテンツ · 管理 · メール"
       },
       "angularprojects": {

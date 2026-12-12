@@ -23,7 +23,7 @@
     "dashboard": "Les revenus par devise, remboursements déduits, et les nouvelles inscriptions sur la période de votre choix, à côté de compteurs qui mènent à leurs listes. Ce site y ajoute les licences par forfait et la progression des cours.",
     "users": "Recherchez, créez, modifiez, bloquez et supprimez des utilisateurs, réinitialisez un mot de passe et fermez leurs sessions.",
     "impersonation": "Ouvrez l’application en tant qu’utilisateur pour voir ce qu’il voit, avec un bandeau jusqu’à ce que vous arrêtiez.",
-    "dataGrid": "Tous les tableaux de l’administration reposent sur un même composant, avec recherche, tri, sélection et un menu d’actions sur chaque ligne.",
+    "dataGrid": "Tous les tableaux de l’administration reposent sur un même composant, avec recherche et tri, et avec sélection et actions par ligne là où un tableau en a besoin.",
     "orders": "Recherchez, filtrez et exportez les commandes, ouvrez chacune d’elles et voyez ce que chaque client a acheté.",
     "commandPalette": "⌘K ou Ctrl+K cherche à la fois dans les pages de l’administration, les utilisateurs et les commandes, avec des actions rapides et les derniers éléments ouverts.",
     "products": "Créez, modifiez, archivez et restaurez des produits dans Polar depuis l’administration.",

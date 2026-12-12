@@ -11,6 +11,12 @@
     "details": "The licence from order {reference} of {date} has been revoked, so its key no longer works and the CLI refuses it.",
     "effect": "The <licence>Commercial Licence</licence> explains what this means for the applications you generated with it."
   },
+  "upgradeRefunded": {
+    "subject": "Your SaaSy Land upgrade to {tier} was refunded",
+    "heading": "Your upgrade to {tier} was refunded",
+    "details": "We refunded {amount} for order {reference} of {date}. Polar, our merchant of record, pays it back to the payment method you used, and how long it takes to arrive depends on your bank or card issuer.",
+    "effect": "Your licence is back on {fromTier}, with what {fromTier} includes: its key keeps working and activates up to {machines, plural, one {# machine} other {# machines}}, as the <licence>Commercial Licence</licence> and the <refunds>Refund Policy</refunds> explain."
+  },
   "button": "Open your licence",
   "fallback": "If the button does not work, open this link:",
   "contact": "If you think this is a mistake, write to <mail>{email}</mail> and include the order number."

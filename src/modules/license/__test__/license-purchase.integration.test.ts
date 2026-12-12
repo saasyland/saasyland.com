@@ -773,15 +773,15 @@ describe("upgrades", () => {
     expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.AGENCY })
   })
 
-  it("returns the licence to its earlier tier and machine limit when the upgrade is refunded in full", async () => {
+  it("returns the licence to its earlier tier and machine limit when the upgrade is refunded in full, and tells the buyer", async () => {
     const { buyer, grant } = await buyLicense(LICENSE_TIER.CORE)
     const upgrade = await upgradeTo(buyer, LICENSE_TIER.COMPLETE)
     await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, upgrade.order)
 
     await deliver(LICENSE_WEBHOOK_EVENTS.onOrderRefunded, refundPolarOrder(upgrade.order.id, upgrade.order.net_amount))
-
     expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
+    expect(getSentEmails(buyer.account.email).at(-1)?.idempotencyKey).toContain(LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE)
   })
 
   it("grants a paid upgrade whose licence was refunded meanwhile as a licence of its own", async () => {

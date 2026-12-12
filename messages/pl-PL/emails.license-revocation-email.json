@@ -11,6 +11,12 @@
     "details": "Licencja z zamówienia {reference} z dnia {date} została unieważniona, więc jej klucz już nie działa, a CLI go odrzuca.",
     "effect": "Co to oznacza dla aplikacji wygenerowanych za jej pomocą, wyjaśnia <licence>Licencja komercyjna</licence>."
   },
+  "upgradeRefunded": {
+    "subject": "Zwróciliśmy pieniądze za przejście SaaSy Land na pakiet {tier}",
+    "heading": "Zwróciliśmy pieniądze za przejście na pakiet {tier}",
+    "details": "Zwróciliśmy {amount} za zamówienie {reference} z dnia {date}. Polar, nasz formalny sprzedawca (Merchant of Record), przekazuje zwrot na metodę płatności użytą przy zakupie, a czas jego zaksięgowania zależy od banku lub wydawcy karty.",
+    "effect": "Licencja wraca do pakietu {fromTier} i obejmuje to, co zawiera {fromTier}: jej klucz nadal działa i aktywuje się na maksymalnie {machines, plural, one {# urządzeniu} few {# urządzeniach} many {# urządzeniach} other {# urządzenia}}, jak wyjaśniają <licence>Licencja komercyjna</licence> i <refunds>Zasady zwrotów</refunds>."
+  },
   "button": "Otwórz licencję",
   "fallback": "Jeśli przycisk nie działa, otwórz ten link:",
   "contact": "Jeśli uważasz, że to pomyłka, napisz na <mail>{email}</mail> i podaj numer zamówienia."

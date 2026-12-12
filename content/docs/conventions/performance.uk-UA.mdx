@@ -564,7 +564,7 @@ Lighthouse 13.7, збірка `bun run build:test` за проксі HTTP/2 зі
 - `src/lib/seo.ts` створював `Intl.Segmenter`, яким `snippetColumns` рахує символи заголовка. Тепер `snippetColumns` створює його під час виклику, що коштує приблизно 5 мкс.
 - `src/integrations/use-intl/i18n.paths.ts` складав мову кожної локалі через `Intl.Locale` для `canonicalizePathname`, яку викликає лише Worker. Тепер `canonicalizePathname` читає мову локалі під час пошуку локалі.
 - `useDefaultLocale` з React Aria читав локаль браузера під час завантаження свого модуля. `patches/react-aria@3.54.0.patch` читає її тоді, коли компонент уперше про неї запитує ([Залежності](/docs/conventions/dependencies#when-the-bug-is-upstream)).
-- `react-aria` і `react-stately` залежать від `@internationalized/number` `^3.6.9`, а lockfile ще встановлював для кожного копію 3.6.9, чий `NumberFormatter` під час завантаження перевіряв `Intl.NumberFormat` німецькою. Версія 3.6.10, від якої сайт уже залежить, цього більше не перевіряє, і lockfile тепер встановлює лише її.
+- `react-aria` і `react-stately` залежать від `@internationalized/number` `^3.6.9`, а lockfile ще встановлював для кожного копію `@internationalized/number` 3.6.9, чий `NumberFormatter` під час завантаження перевіряв `Intl.NumberFormat` німецькою. `@internationalized/number` 3.6.10, від якого сайт уже залежить, цього більше не перевіряє, і lockfile тепер встановлює лише її.
 
 Тепер перший об’єкт `Intl` з’являється пізніше, у head сторінки або під час гідратації React, у завданнях, які були короткими. `src/lib/__test__/module-scope-intl.test.ts` завантажує `seo.ts`, `i18n.paths.ts` і `react-aria-components` і падає, якщо будь-який із них торкається `Intl` під час завантаження.
 

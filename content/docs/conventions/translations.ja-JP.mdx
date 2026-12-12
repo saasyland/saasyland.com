@@ -114,6 +114,19 @@ SaaSy Land や TanStack Start のように複数の語からなる製品名も�
 
 ドキュメントのページでも、コードが定義する値は手入力しません。`src/presentation/components/custom/repository-fact.tsx` の `<RepositoryFact name="…" />` は、計測した数、`repositoryFacts` が `vite.config.ts`、`playwright.config.ts`、`.nvmrc`、`package.json`、またはワークフローから読み取る設定、あるいは `RATE_LIMITS` や `PLAYBACK_TTL_SECONDS` のようにコードからインポートした定数を表示します。数値はページのロケールに合わせて書式設定され、値に単位がある場合は `unit="second"`、`"minute"`、`"hour"`、`"day"`、`"percent"` を指定します。数値は単位と同じ行に収まります。テキストはコードとして、リストはコードのリストとして表示されます。`<RepositoryTable name="…" columns={["…", "…"]} />` は、権限のステートメント、コミットのタイプ、地域別価格の倍率など、コードから組み立てた表を、ページで翻訳した列名を付けて表示します。メッセージを完全なキーで指定するセル（メッセージが引数を取る場合は `values` も付けた `{ label: "components.custom.pricing.status.arriving" }`）は、そのメッセージをページの言語で表示します。そのため、ロードマップにある CLI のオプションの表とプランの機能の表には、コンフィギュレーターと料金カードと同じラベルが表示され、フローの表には `flow-features` にある各機能のラベルが表示されます。`{ text: "…" }` のセルは、フローの結果のような文章を通常のテキストとして表示します。それ以外のテキストのセルはコードの値で、コードとして表示されます。空白を含まない値は折り返されず、複数の単語からなる値は単語の間でだけ折り返され、ハイフンの位置では折り返されません。`grouped` を指定すると、表は各行の最初のセルを、その行が入る独立した表のキャプションにします。そのため、ロードマップでは、まだテストしていないフローとまだ実装していないフローが、機能ごとの小さな表に分けて表示されます。ルーターのキャッシュ時間と受信者ごとのメールの上限は、ドキュメントからインポートできない `src/router.tsx` やサーバー専用の `src/lib/rate-limit.ts` ではなく、`src/integrations/tanstack-query/query.cache.ts` と `src/modules/rate-limit/rate-limit.constants.ts` で宣言されています。コンポーネントのテストは、表示する値をルーターとリミッターの値と比較します。コードブロックやフロントマターに残す必要がある値は、代わりに `scripts/check-content.ts` がチェックします。
 
+## パッケージ名とバージョン [#package-names-and-versions]
+
+変更履歴のエントリ、ドキュメントのページ、ブログ記事では、バージョンを添えたライブラリを次の 2 つのどちらかの形で書きます。
+
+- 正確なバージョンを x.y.z で書くときは、必ず `package.json`、ワークフロー、npm の表記どおりのパッケージ名をインラインコードで書き、その後ろにバージョンを置きます。例: `@tanstack/react-router` 1.171.0、`fumadocs-core` 16.20.4、`@playwright/test` 1.66.0、`actions/setup-node` v6。
+- それ以外は、作り手の表記どおりの製品名を通常のテキストで書きます。例: TanStack Router、Resend、Fumadocs、Node 24、WCAG 2.2、プラットフォームの世代としての React 19。バージョンのないパッケージ群も製品名で書きます。例: 「TanStack、React Aria、Fumadocs の各パッケージへのパッチ」。
+
+`scripts/check-content.ts` は、どのロケールでも、x.y.z のバージョンをインラインコードの直後以外に書いたドキュメントのページ、ブログ記事、変更履歴のエントリを失敗にします。両者の間に置けるのは、そのロケールで「to」「from」「at」に当たる語のうち 1 つだけです。例: `resend` を 6.44.0 に更新。
+
+<RepositoryTable name="versionConnectors" columns={["ロケール", "間に置ける語"]} />
+
+検査の対象は、コードブロック、インラインコード、リンク先、frontmatter を除いたテキストです。ロケールがピリオドで桁を区切る数値（ドイツ語の `1.000.000` など）はバージョンとして扱いません。
+
 ## ドキュメントとブログ
 
 `content/docs` 配下のすべてのページ、`content/blog` 配下のすべての記事、`content/changelog` 配下のすべての変更履歴エントリは、すべてのロケールに `<slug>.<locale>.mdx` として存在し、各フォルダーのナビゲーションは `meta.<locale>.json` として存在します。`bun run check:content` が実行する `scripts/check-content.ts` は、次の場合に失敗します。
@@ -131,6 +144,7 @@ SaaSy Land や TanStack Start のように複数の語からなる製品名も�
 - リポジトリのパスをタイトルに付けたコードブロック（`title="src/integrations/better-auth/auth.access.ts"` など）が、そのファイルの抜粋になっていない。
 - ドキュメントのページが、どのビルドモードでも `appHostsForMode` が許可しないローカルホストや `APP_DOMAIN` のサブドメインに言及している。
 - 変更履歴のエントリの名前が、プルリクエスト番号と完全なコミットハッシュのどちらにも当たらない。または、プルリクエストの CI 実行で、その番号の `content/changelog/<number>.en-US.mdx` が見つからない。
+- ドキュメントのページ、ブログ記事、変更履歴のエントリが、正確なバージョン x.y.z を、インラインコードで書いたそのパッケージの直後以外に書いている（[パッケージ名とバージョン](#package-names-and-versions)を参照）。
 - ルートのリファレンス、スクリプトのページ、環境変数の表が、`ROUTES` の定数、`package.json` のスクリプト、`wrangler.jsonc` のシークレットのいずれかを載せていない、または誤った値で載せている。
 - 内部リンクがスラッシュ、`/index`、`.html` で終わっている、またはロケールや `/pl/` のような言語エイリアスで始まっている。サイトはそのようなパスをリダイレクトし、`localizeHref` がすべての内部リンクにページのロケールを付けます。
 - 翻訳が、インラインコード、コンポーネント、`title`・`description`・`excerpt`・`unreleased` 以外のコンポーネントの props、ほかのページへのリンクのいずれかを英語のページから落としたり加えたりしている、または表の行数が英語のページと異なる。

@@ -83,7 +83,7 @@ Una guía práctica para publicar en npm una herramienta de línea de comandos c
 
 </Callout>
 
-_Última comprobación: 25 de noviembre de 2026. Lo que hacen npm, GitHub Actions y Changesets procede de su propia documentación y de sus registros de cambios, leídos ese día y enlazados al final, y el comportamiento de la acción de Changesets procede de su código fuente en la v2.1.2. La CLI de SaaSy Land es código privado y comercial, así que este artículo describe en prosa su proceso de publicación, tal como estaba en la 0.1.0-beta.5, y solo cita lo que es público: sus notas de la versión tal como las sirven npm y este sitio, el registro de npm y la documentación de npm, GitHub y Changesets. Cada bloque de código de este artículo procede del repositorio público de saasyland.com, con su ruta como título, cita documentación o código fuente públicos, o es un ejemplo genérico para adaptar, señalado como tal; ninguno es código de la CLI. Este es el quinto artículo de una serie sobre construir software con agentes de programación con IA; [el primero](/blog/ai-coding-agent-guardrails) pasa a comprobaciones cada regla que puede, y [el anterior](/blog/reviewing-ai-generated-code) cubre lo que tiene que detectar la revisión. Este trata del paso que viene después de la fusión._
+_Última comprobación: 25 de noviembre de 2026. Lo que hacen npm, GitHub Actions y Changesets procede de su propia documentación y de sus registros de cambios, leídos ese día y enlazados al final, y el comportamiento de la acción de Changesets procede del código fuente de `changesets/action` v2.1.2. La CLI de SaaSy Land es código privado y comercial, así que este artículo describe en prosa su proceso de publicación, tal como estaba en la `saasyland` 0.1.0-beta.5, y solo cita lo que es público: sus notas de la versión tal como las sirven npm y este sitio, el registro de npm y la documentación de npm, GitHub y Changesets. Cada bloque de código de este artículo procede del repositorio público de saasyland.com, con su ruta como título, cita documentación o código fuente públicos, o es un ejemplo genérico para adaptar, señalado como tal; ninguno es código de la CLI. Este es el quinto artículo de una serie sobre construir software con agentes de programación con IA; [el primero](/blog/ai-coding-agent-guardrails) pasa a comprobaciones cada regla que puede, y [el anterior](/blog/reviewing-ai-generated-code) cubre lo que tiene que detectar la revisión. Este trata del paso que viene después de la fusión._
 
 ## En resumen
 
@@ -101,7 +101,7 @@ Una fusión se puede revertir con otra fusión. Una publicación no, por tres mo
 
 Los agentes de IA cambian el lugar donde está el riesgo. Son rápidos y concienzudos en las partes reversibles: escribir changesets, mantener al día una pull request de versión, editar flujos de trabajo, escribir notas de la versión en <RepositoryFact name="languages" /> idiomas, comprobar el registro después. Y muestran exactamente la misma seguridad en la parte irreversible que en todo lo demás. Así que el principio de diseño de este artículo es sencillo: deja que los agentes lo hagan todo hasta llegar al registro, haz que cada paso anterior se pueda ejecutar dos veces sin riesgo, y pon una llave humana en el único paso que no es ni reversible ni repetible.
 
-Unas palabras sobre la configuración, para que puedas trasladarla a la tuya. La CLI de SaaSy Land son tres paquetes de npm, `saasyland`, `create-saasyland` y `@saasyland/stack`, que se publican desde un repositorio privado de GitHub con Changesets 3 y GitHub Actions. A 25 de noviembre de 2026, las versiones preliminares salen en la etiqueta <RepositoryFact name="cliReleaseChannel" /> de npm, la última, la 0.1.0-beta.5 del 20 de noviembre (las [notas de versión](/docs/cli/releases) recogen cada versión preliminar publicada desde entonces), y los clientes ejecutan <RepositoryFact name="cliPackageSpec" />; `latest` sigue apuntando a la versión provisional `0.0.0` que reservó los nombres. Los agentes son sesiones de Claude Code, un agente principal y los agentes trabajadores a los que hace sus encargos, y se ocupan de la CLI de principio a fin: el versionado, los registros de cambios y las versiones, publicadas en lotes que tengan sentido cada uno por sí mismo. Una persona aprueba cada publicación.
+Unas palabras sobre la configuración, para que puedas trasladarla a la tuya. La CLI de SaaSy Land son tres paquetes de npm, `saasyland`, `create-saasyland` y `@saasyland/stack`, que se publican desde un repositorio privado de GitHub con Changesets 3 y GitHub Actions. A 25 de noviembre de 2026, las versiones preliminares salen en la etiqueta <RepositoryFact name="cliReleaseChannel" /> de npm, la última, la `saasyland` 0.1.0-beta.5 del 20 de noviembre (las [notas de versión](/docs/cli/releases) recogen cada versión preliminar publicada desde entonces), y los clientes ejecutan <RepositoryFact name="cliPackageSpec" />; `latest` sigue apuntando a la versión provisional `0.0.0` que reservó los nombres. Los agentes son sesiones de Claude Code, un agente principal y los agentes trabajadores a los que hace sus encargos, y se ocupan de la CLI de principio a fin: el versionado, los registros de cambios y las versiones, publicadas en lotes que tengan sentido cada uno por sí mismo. Una persona aprueba cada publicación.
 
 ## El pipeline de un vistazo
 
@@ -137,11 +137,11 @@ Antes de la 1.0, una versión menor trae funcionalidades nuevas o un cambio inco
 
 ### Un changeset es una nota de la versión para los clientes
 
-Cada pull request que cambia un paquete publicado añade un changeset, y la CI rechaza la que no lo hace: `changeset status --since=origin/<base>` falla cuando un paquete ha cambiado sin uno. La regla que más importa trata del contenido. Un changeset es la nota de la versión que lee el cliente: una o dos frases sencillas sobre lo que cambia para él y lo que tiene que hacer, con los comandos y los flags escritos tal como los teclea. «Corregir un bug en el parser de flags» no le dice nada a un cliente. Esta es la nota de la 0.1.0-beta.5, tal como la imprimen las [notas de la versión](/docs/cli/releases) públicas:
+Cada pull request que cambia un paquete publicado añade un changeset, y la CI rechaza la que no lo hace: `changeset status --since=origin/<base>` falla cuando un paquete ha cambiado sin uno. La regla que más importa trata del contenido. Un changeset es la nota de la versión que lee el cliente: una o dos frases sencillas sobre lo que cambia para él y lo que tiene que hacer, con los comandos y los flags escritos tal como los teclea. «Corregir un bug en el parser de flags» no le dice nada a un cliente. Esta es la nota de la `saasyland` 0.1.0-beta.5, tal como la imprimen las [notas de la versión](/docs/cli/releases) públicas:
 
 > **Cambio incompatible:** desaparece `--billing lemonsqueezy`, porque Lemon Squeezy cierra: no acepta nuevos registros desde el 16 de noviembre de 2026 y cierra el 31 de marzo de 2027. `--billing polar` y `--billing stripe` siguen siendo valores que `--billing` conoce, e `init` sigue rechazando ambos con el código <RepositoryFact name="cliExitNotAvailable" />, porque los proyectos generados aún no tienen facturación. `init --billing lemonsqueezy` termina ahora con el código <RepositoryFact name="cliExitUsage" />, como cualquier otro valor que `--billing` no tiene.
 
-_Actualización del 5 de diciembre de 2026: esa nota describe la 0.1.0-beta.5. Desde la 0.1.0-beta.6, publicada el 1 de diciembre, `init --billing polar` e `init --billing stripe` generan la facturación. La 0.1.0-beta.7 llegó el 2 de diciembre, y <RepositoryFact name="cliPackageSpec" /> instala la versión preliminar más reciente, que indican las [notas de versión](/docs/cli/releases)._
+_Actualización del 5 de diciembre de 2026: esa nota describe la `saasyland` 0.1.0-beta.5. Desde la `saasyland` 0.1.0-beta.6, publicada el 1 de diciembre, `init --billing polar` e `init --billing stripe` generan la facturación. La `saasyland` 0.1.0-beta.7 llegó el 2 de diciembre, y <RepositoryFact name="cliPackageSpec" /> instala la versión preliminar más reciente, que indican las [notas de versión](/docs/cli/releases)._
 
 La forma en que está escrita la regla decide lo que producen los agentes. Si solo se le dice que «añada un changeset», un agente tiende a escribir «Refactorizar el parser de flags». Si se le dice que el changeset es lo que un cliente lee en el registro de cambios, escribe la nota de arriba. Un cambio que los clientes no pueden notar, como una refactorización o una prueba nueva, lleva un changeset vacío. Esa vía de escape es el origen del segundo incidente de este artículo.
 
@@ -151,19 +151,19 @@ Los tres paquetes forman un grupo fijo de Changesets, en el que «todos los paqu
 
 ### Publica por lotes, y retén la pull request de versión
 
-Changesets mantiene abierta una pull request Version Packages y la reconstruye a medida que se fusionan changesets. Esa pull request es la barrera de la publicación: fusionarla es la decisión de publicar. Publicamos las versiones como lotes coherentes, nunca una por pull request. En `main`, la pull request Version Packages de la 0.1.0 está abierta desde el 14 de noviembre y el 25 de noviembre reunía 24 changesets; se fusionará cuando el lote estable esté completo y documentado.
+Changesets mantiene abierta una pull request Version Packages y la reconstruye a medida que se fusionan changesets. Esa pull request es la barrera de la publicación: fusionarla es la decisión de publicar. Publicamos las versiones como lotes coherentes, nunca una por pull request. En `main`, la pull request Version Packages de `saasyland` 0.1.0 está abierta desde el 14 de noviembre y el 25 de noviembre reunía 24 changesets; se fusionará cuando el lote estable esté completo y documentado.
 
 Las versiones preliminares salen de una rama `beta` en el modo de prelanzamiento de Changesets. Su documentación advierte de que «¡Los prelanzamientos son muy complicados!» y de que «Los errores pueden llevar a estados del repositorio y de la publicación muy difíciles de arreglar». Las dos frases se cumplieron en nuestro caso, como verás. Si usas el modo de prelanzamiento, mantenlo en una rama propia, mantén lineal el historial de esa rama para que las etiquetas de las versiones apunten a un historial que se pueda leer, y trae los cambios de `main` de una forma que puedas revisar. Nosotros hacemos cherry-pick de los commits de `main` sobre una rama que sale de `beta` y la fusionamos con squash, así que `beta` nunca recibe un commit de merge.
 
 ### El README de npm forma parte de la versión
 
-Hasta la primera versión estable, `latest` es la versión provisional, así que un README que dice `npx saasyland init` ejecuta la versión provisional, en la que no funciona ningún comando. En la 0.1.0-beta.1, los README empaquetados hacían exactamente eso, y los comandos `create` sin etiqueta también resolvían `latest`. Ahora una prueba de humo lee el README de cada tarball empaquetado y falla cuando un comando nombra uno de los paquetes sin la dist-tag, o con otra. La dist-tag que esperan las pruebas se declara una sola vez, y cambiarla es un paso de la primera versión estable. La propia [guía de la CLI](/docs/cli) del sitio web imprime sus comandos a partir de una constante, <RepositoryFact name="cliPackageSpec" />, por el mismo motivo.
+Hasta la primera versión estable, `latest` es la versión provisional, así que un README que dice `npx saasyland init` ejecuta la versión provisional, en la que no funciona ningún comando. En la `saasyland` 0.1.0-beta.1, los README empaquetados hacían exactamente eso, y los comandos `create` sin etiqueta también resolvían `latest`. Ahora una prueba de humo lee el README de cada tarball empaquetado y falla cuando un comando nombra uno de los paquetes sin la dist-tag, o con otra. La dist-tag que esperan las pruebas se declara una sola vez, y cambiarla es un paso de la primera versión estable. La propia [guía de la CLI](/docs/cli) del sitio web imprime sus comandos a partir de una constante, <RepositoryFact name="cliPackageSpec" />, por el mismo motivo.
 
 ## Staged publishing: la llave humana está en el registro
 
 ### Qué significa preparar una versión
 
-El staged publishing de npm, la publicación de versiones preparadas, «añade un paso de aprobación antes de que los paquetes se publiquen en el registro de npm». La CI ejecuta `npm stage publish`, que «no requiere 2FA», y la versión espera en una zona de preparación hasta que un mantenedor la aprueba: «Se te pedirá la verificación 2FA tanto si apruebas el paquete en la CLI como si lo haces en npmjs.com». Rechazar una versión preparada también exige el segundo factor. La dist-tag queda establecida cuando se prepara la versión: «La etiqueta es una propiedad inmutable del paquete preparado». La preparación necesita npm 11.15.0 o posterior; nuestro job de preparación usa el npm que incluye Node 26.13.1, que es npm 11.20.0, e imprime en su resumen la versión de npm que usó.
+El staged publishing de npm, la publicación de versiones preparadas, «añade un paso de aprobación antes de que los paquetes se publiquen en el registro de npm». La CI ejecuta `npm stage publish`, que «no requiere 2FA», y la versión espera en una zona de preparación hasta que un mantenedor la aprueba: «Se te pedirá la verificación 2FA tanto si apruebas el paquete en la CLI como si lo haces en npmjs.com». Rechazar una versión preparada también exige el segundo factor. La dist-tag queda establecida cuando se prepara la versión: «La etiqueta es una propiedad inmutable del paquete preparado». La preparación necesita `npm` 11.15.0 o posterior; nuestro job de preparación usa el npm que incluye `node` 26.13.1, que es `npm` 11.20.0, e imprime en su resumen la versión de npm que usó.
 
 npm empuja a todo el mundo en esta dirección. Su registro de cambios de septiembre de 2026 dice que «npm se ha fijado enero de 2027 como objetivo para eliminar la publicación directa mediante tokens que se saltan el 2FA», y ofrece los tokens que solo pueden preparar versiones como vía de migración para la automatización que todavía no puede pasar al trusted publishing. Nuestras ejecuciones de preparación muestran en el log el aviso de npm: «Los tokens de npm que se saltan el 2FA se están restringiendo para los cambios de cuenta y la publicación directa».
 
@@ -185,13 +185,13 @@ El resumen del job es la lista de tareas de quien aprueba: una fila por paquete,
 
 ### Lo que queda en el registro de npm
 
-Para la 0.1.0-beta.5, los metadatos de npm nombran a GitHub Actions como publicador, a través de un trusted publisher, y nombran al mantenedor que la aprobó. Se preparó a las 11:25 UTC del 20 de noviembre y se hizo pública a las 11:44. Esa constancia es la pista de auditoría: qué flujo de trabajo produjo los bytes, y qué persona los dejó salir.
+Para la `saasyland` 0.1.0-beta.5, los metadatos de npm nombran a GitHub Actions como publicador, a través de un trusted publisher, y nombran al mantenedor que la aprobó. Se preparó a las 11:25 UTC del 20 de noviembre y se hizo pública a las 11:44. Esa constancia es la pista de auditoría: qué flujo de trabajo produjo los bytes, y qué persona los dejó salir.
 
 ## Trusted publishing: ningún token que se pueda filtrar
 
 ### Credenciales de vida corta, en un solo job
 
-El trusted publishing permite que la CI publique «usando tokens de vida corta firmados criptográficamente», obtenidos a través del OIDC del proveedor de CI en lugar de un token de npm guardado. Necesita npm 11.5.1 y Node 22.14.0 o posteriores, y en GitHub «El requisito fundamental es el permiso id-token: write». En el lado de npm, un trusted publisher nombra la organización o el usuario de GitHub, el repositorio, el archivo del flujo de trabajo y, opcionalmente, un entorno. Dos ajustes más cierran las puertas que quedan:
+El trusted publishing permite que la CI publique «usando tokens de vida corta firmados criptográficamente», obtenidos a través del OIDC del proveedor de CI en lugar de un token de npm guardado. Necesita `npm` 11.5.1 y `node` 22.14.0 o posteriores, y en GitHub «El requisito fundamental es el permiso id-token: write». En el lado de npm, un trusted publisher nombra la organización o el usuario de GitHub, el repositorio, el archivo del flujo de trabajo y, opcionalmente, un entorno. Dos ajustes más cierran las puertas que quedan:
 
 - **El trusted publisher puede preparar versiones y nada más.** Con la CLI de npm, eso es `npm trust github <package> --file release.yml --repo <owner>/<repo> --env release --allow-stage-publish`, sin `--allow-publish`. Para un trusted publisher, dice la documentación de npm, «`npm stage publish` siempre está permitido», mientras que la publicación directa y los cambios de dist-tag son opciones aparte, desactivadas salvo que un mantenedor las active.
 - **El acceso de publicación exige la autenticación de dos factores y no admite tokens.** npm advierte de que esto «solo afecta a la autenticación tradicional con tokens», así que el trusted publisher sigue funcionando mientras que ningún token, esté guardado donde esté, puede publicar.
@@ -224,7 +224,7 @@ npm error code ENEEDAUTH
 npm error need auth This command requires you to be logged in to https://registry.npmjs.org/
 ```
 
-El mensaje te dice que inicies sesión. El motivo real era que había fallado el intercambio del token OIDC, y npm escribe ese motivo en el nivel verbose, en un log de depuración del runner que se borra junto con el job. Hicimos que el job de preparación subiera `~/.npm/_logs/` como artefacto cada vez que falla, y el log del siguiente fallo nombró la causa: npm no encontró ningún trusted publisher que coincidiera con el repositorio, el flujo de trabajo y el entorno de la ejecución. La documentación de npm advierte justo de esto: «npm no verifica la configuración de tu trusted publisher cuando la guardas», y «Todos los campos distinguen entre mayúsculas y minúsculas y deben ser exactos». En cuanto los ajustes de npmjs.com coincidieron con el flujo de trabajo, una nueva ejecución del job fallido preparó la 0.1.0-beta.0 a las 18:24, y se aprobó cuatro minutos después.
+El mensaje te dice que inicies sesión. El motivo real era que había fallado el intercambio del token OIDC, y npm escribe ese motivo en el nivel verbose, en un log de depuración del runner que se borra junto con el job. Hicimos que el job de preparación subiera `~/.npm/_logs/` como artefacto cada vez que falla, y el log del siguiente fallo nombró la causa: npm no encontró ningún trusted publisher que coincidiera con el repositorio, el flujo de trabajo y el entorno de la ejecución. La documentación de npm advierte justo de esto: «npm no verifica la configuración de tu trusted publisher cuando la guardas», y «Todos los campos distinguen entre mayúsculas y minúsculas y deben ser exactos». En cuanto los ajustes de npmjs.com coincidieron con el flujo de trabajo, una nueva ejecución del job fallido preparó la `saasyland` 0.1.0-beta.0 a las 18:24, y se aprobó cuatro minutos después.
 
 La lección va más allá de npm. Cuando falla una capa de autenticación, su mensaje de error suele describir la última alternativa que probó, no el paso que falló primero. Guarda el log de depuración de la herramienta de cada job de publicación fallido, con una retención corta, y léelo antes de cambiar nada.
 
@@ -287,13 +287,13 @@ El job de empaquetado ejecuta las comprobaciones de formato, lint y tipos, las p
 
 ### Un empaquetador que filtraba la sintaxis del workspace
 
-La 0.1.0-beta.1 llegó a npm con especificadores `catalog:` en las `devDependencies` de los tres paquetes, seis entradas en total, como todavía muestra el registro. Un workspace de Bun escribe las versiones compartidas como `catalog:`. Changesets 3 solo empaqueta con npm, pnpm o Yarn, y en un workspace de Bun recurría a `npm pack`, que copia esos especificadores sin resolver en el `package.json` empaquetado. No falló nada, porque nadie instala las dependencias de desarrollo de una CLI. La misma fuga en `dependencies` habría roto todas las instalaciones de la versión.
+La `saasyland` 0.1.0-beta.1 llegó a npm con especificadores `catalog:` en las `devDependencies` de los tres paquetes, seis entradas en total, como todavía muestra el registro. Un workspace de Bun escribe las versiones compartidas como `catalog:`. Changesets 3 solo empaqueta con npm, pnpm o Yarn, y en un workspace de Bun recurría a `npm pack`, que copia esos especificadores sin resolver en el `package.json` empaquetado. No falló nada, porque nadie instala las dependencias de desarrollo de una CLI. La misma fuga en `dependencies` habría roto todas las instalaciones de la versión.
 
 La corrección de raíz lleva un `bun patch` de Changesets que empaqueta con `bun pm pack`, que escribe la versión a la que resuelve cada especificador y se niega a empaquetar uno que no puede resolver. El parche es la parte de empaquetado de una pull request abierta en el proyecto original que añade Bun a Changesets, [changesets/changesets#2334](https://github.com/changesets/changesets/pull/2334), y desaparecerá cuando una versión incluya ese cambio. Lo que lo mantiene corregido es una prueba: las pruebas de humo empaquetan cada paquete publicado con el mismo comando que usa la publicación y fallan ante cualquier `catalog:` o `workspace:` que quede en cualquier campo de dependencias. Prueba el tarball, no el workspace. Las funcionalidades de workspace de tu gestor de paquetes son invisibles para una prueba que se ejecuta desde el código fuente.
 
 ### Condiciona la preparación a todas las plataformas
 
-Los clientes ejecutan la CLI con Node y con Bun, en Linux, macOS y Windows. Las pull requests ejecutan el programa compilado solo en Linux, para ahorrar minutos; la ejecución de la publicación comprueba todas las plataformas, en el commit exacto que está a punto de preparar. Nueve jobs compilan los paquetes y ejecutan los binarios con Node 22.12.0, 24 y 26 en cada sistema, y con Bun en cada runner.
+Los clientes ejecutan la CLI con Node y con Bun, en Linux, macOS y Windows. Las pull requests ejecutan el programa compilado solo en Linux, para ahorrar minutos; la ejecución de la publicación comprueba todas las plataformas, en el commit exacto que está a punto de preparar. Nueve jobs compilan los paquetes y ejecutan los binarios con `node` 22.12.0, 24 y 26 en cada sistema, y con Bun en cada runner.
 
 Los nueve jobs son una sola matriz, tres sistemas por tres versiones de Node, empezando por el Node más antiguo que admite la CLI. Dos ajustes convierten esa matriz en una barrera. El job de preparación incluye en `needs` tanto el job de empaquetado como la matriz y no tiene un `if:` propio, así que GitHub lo omite salvo que todos ellos hayan terminado bien; una condición como `if: always()` en el job de preparación lo desharía sin que nadie lo notara. Y la matriz establece `fail-fast: false`, así que un fallo en una combinación no cancela las demás, y la ejecución muestra cada plataforma que se rompió, y no solo la primera.
 
@@ -303,20 +303,20 @@ Pasar las ejecuciones de macOS y Windows de cada fusión a la propia publicació
 
 ## Registra una versión solo cuando ya existe
 
-### La 0.1.0-beta.3 que nunca se publicó
+### La `saasyland` 0.1.0-beta.3 que nunca se publicó
 
 Nuestro primer flujo de trabajo de publicación creaba las etiquetas de Git y las GitHub Releases justo después de preparar la versión. El motivo era que npm no le da a un flujo de trabajo ningún evento con el que dispararse cuando un mantenedor aprueba una versión preparada. Así que las etiquetas aparecían cuando se preparaba una versión, no cuando se publicaba. El historial de versiones muestra lo que eso suponía, en UTC:
 
-| Versión      | Pull request de versión fusionada | GitHub Releases creadas | Servida por npm        |
-| ------------ | --------------------------------- | ----------------------- | ---------------------- |
-| 0.1.0-beta.0 | 14 de noviembre, 06:17            | 14 de noviembre, 18:24  | 14 de noviembre, 18:28 |
-| 0.1.0-beta.1 | 14 de noviembre, 18:38            | 14 de noviembre, 18:40  | 14 de noviembre, 23:08 |
-| 0.1.0-beta.2 | 15 de noviembre, 22:52            | 15 de noviembre, 22:55  | 15 de noviembre, 23:32 |
-| 0.1.0-beta.3 | 17 de noviembre, 14:23            | 17 de noviembre, 14:26  | Nunca                  |
-| 0.1.0-beta.4 | 20 de noviembre, 09:49            | 20 de noviembre, 09:51  | 20 de noviembre, 10:11 |
-| 0.1.0-beta.5 | 20 de noviembre, 11:18            | 20 de noviembre, 11:45  | 20 de noviembre, 11:44 |
+| Versión                  | Pull request de versión fusionada | GitHub Releases creadas | Servida por npm        |
+| ------------------------ | --------------------------------- | ----------------------- | ---------------------- |
+| `saasyland` 0.1.0-beta.0 | 14 de noviembre, 06:17            | 14 de noviembre, 18:24  | 14 de noviembre, 18:28 |
+| `saasyland` 0.1.0-beta.1 | 14 de noviembre, 18:38            | 14 de noviembre, 18:40  | 14 de noviembre, 23:08 |
+| `saasyland` 0.1.0-beta.2 | 15 de noviembre, 22:52            | 15 de noviembre, 22:55  | 15 de noviembre, 23:32 |
+| `saasyland` 0.1.0-beta.3 | 17 de noviembre, 14:23            | 17 de noviembre, 14:26  | Nunca                  |
+| `saasyland` 0.1.0-beta.4 | 20 de noviembre, 09:49            | 20 de noviembre, 09:51  | 20 de noviembre, 10:11 |
+| `saasyland` 0.1.0-beta.5 | 20 de noviembre, 11:18            | 20 de noviembre, 11:45  | 20 de noviembre, 11:44 |
 
-La 0.1.0-beta.3 se preparó el 17 de noviembre y tres días después seguía esperando la aprobación, cuando se generó y se preparó la siguiente beta, que llevaba todos sus cambios y uno más. En su lugar se aprobó la 0.1.0-beta.4. La 0.1.0-beta.3 nunca llegó a npm, y `npm view saasyland versions` lista la 0.1.0-beta.2 y después la 0.1.0-beta.4. El repositorio, en cambio, tenía tres etiquetas y tres GitHub Releases para ella, que describían paquetes que nadie podía instalar. Incluso en las cuatro betas que sí se publicaron en npm por esta vía, las Releases se crearon antes, con una ventaja de entre cuatro minutos y cuatro horas y media. El flujo de trabajo acertaba en todo salvo en lo único que no podía saber: si una persona aprobaría la versión, y cuándo.
+La `saasyland` 0.1.0-beta.3 se preparó el 17 de noviembre y tres días después seguía esperando la aprobación, cuando se generó y se preparó la siguiente beta, que llevaba todos sus cambios y uno más. En su lugar se aprobó la `saasyland` 0.1.0-beta.4. La `saasyland` 0.1.0-beta.3 nunca llegó a npm, y `npm view saasyland versions` lista la `saasyland` 0.1.0-beta.2 y después la `saasyland` 0.1.0-beta.4. El repositorio, en cambio, tenía tres etiquetas y tres GitHub Releases para ella, que describían paquetes que nadie podía instalar. Incluso en las cuatro betas que sí se publicaron en npm por esta vía, las Releases se crearon antes, con una ventaja de entre cuatro minutos y cuatro horas y media. El flujo de trabajo acertaba en todo salvo en lo único que no podía saber: si una persona aprobaría la versión, y cuándo.
 
 ### Pregunta a npm, y después etiqueta
 
@@ -326,7 +326,7 @@ Las dos comprobaciones son sencillas a propósito. Una versión cuenta como serv
 
 El job se ejecuta de tres formas: justo después de la preparación, cuando normalmente encuentra la versión todavía en espera; a mano, que es lo que hace el agente principal en cuanto se aprueba una versión; y una vez al día como respaldo. Sus ejecuciones en una misma rama comparten un grupo de concurrencia y se ponen en cola en lugar de solaparse, así que dos ejecuciones nunca etiquetan a la vez, y antes de nada descarga todas las etiquetas, así que solo crea lo que falta y se puede ejecutar tantas veces como haga falta.
 
-La 0.1.0-beta.5 fue la primera versión que pasó por él. El job de registro de su ejecución de publicación se ejecutó a las 11:25 UTC y encontró que npm todavía no servía la versión. npm la sirvió a las 11:44:37; el agente principal lanzó el flujo de trabajo de registro a las 11:45:27, y las tres Releases aparecieron a las 11:45:51.
+La `saasyland` 0.1.0-beta.5 fue la primera versión que pasó por él. El job de registro de su ejecución de publicación se ejecutó a las 11:25 UTC y encontró que npm todavía no servía la versión. npm la sirvió a las 11:44:37; el agente principal lanzó el flujo de trabajo de registro a las 11:45:27, y las tres Releases aparecieron a las 11:45:51.
 
 ### Una ejecución programada es una red de seguridad, no un paso
 
@@ -334,7 +334,7 @@ El respaldo diario nos enseñó dos cosas sobre el evento `schedule` de GitHub. 
 
 ### Señala lo que nunca se publicó
 
-Las etiquetas y las Releases de la 0.1.0-beta.3 se quedan donde están: borrarlas borraría la constancia de lo que se construyó y se preparó. En su lugar, el registro de cambios de cada paquete dice ahora bajo su encabezado 0.1.0-beta.3: «No se publicó en npm: la 0.1.0-beta.4 sustituyó a esta versión antes de que se aprobara, y todos los cambios de abajo se publicaron en la 0.1.0-beta.4». Las tres GitHub Releases llevan «(not published)» en el título, y las [notas de la versión](/docs/cli/releases) del sitio web dicen lo mismo. La política sumó además una regla: aprobar o rechazar una versión preparada antes de fusionar la siguiente pull request Version Packages.
+Las etiquetas y las Releases de la `saasyland` 0.1.0-beta.3 se quedan donde están: borrarlas borraría la constancia de lo que se construyó y se preparó. En su lugar, el registro de cambios de cada paquete dice ahora bajo su encabezado `saasyland` 0.1.0-beta.3: «No se publicó en npm: la `saasyland` 0.1.0-beta.4 sustituyó a esta versión antes de que se aprobara, y todos los cambios de abajo se publicaron en la `saasyland` 0.1.0-beta.4». Las tres GitHub Releases llevan «(not published)» en el título, y las [notas de la versión](/docs/cli/releases) del sitio web dicen lo mismo. La política sumó además una regla: aprobar o rechazar una versión preparada antes de fusionar la siguiente pull request Version Packages.
 
 ## El changeset vacío que bloqueó una versión
 
@@ -344,16 +344,16 @@ Las etiquetas y las Releases de la 0.1.0-beta.3 se quedan donde están: borrarla
 
 Todo ocurrió en `beta` el 20 de noviembre, en UTC:
 
-1. **11:17:12.** Una pull request trajo dos commits de `main`. Su ejecución de publicación abrió la pull request Version Packages para la 0.1.0-beta.5.
+1. **11:17:12.** Una pull request trajo dos commits de `main`. Su ejecución de publicación abrió la pull request Version Packages para la `saasyland` 0.1.0-beta.5.
 2. **11:18:06.** Se fusionó una pull request que añadía la nota «No se publicó en npm» a los tres registros de cambios. Una edición del registro de cambios cuenta como un cambio en el paquete, así que la comprobación de changesets pidió un changeset, y la pull request añadió uno vacío, exactamente como prescribía la política de versiones para un cambio que los clientes no pueden notar.
 3. **11:18:33.** Se fusionó la pull request de versión, 27 segundos después. Se había construido antes de que se fusionara la corrección del registro de cambios, así que no había consumido el changeset vacío.
-4. **11:19.** La ejecución de publicación del commit de esa fusión seleccionó su modo y omitió todos los demás jobs. La 0.1.0-beta.5 quedó versionada en `beta` y sin preparar, y todos los jobs estaban en verde.
+4. **11:19.** La ejecución de publicación del commit de esa fusión seleccionó su modo y omitió todos los demás jobs. La `saasyland` 0.1.0-beta.5 quedó versionada en `beta` y sin preparar, y todos los jobs estaban en verde.
 
 Mientras tanto, la ejecución de publicación del commit de la fusión de la corrección del registro de cambios, en cola detrás de las demás, abrió una segunda pull request Version Packages desde un commit que ya era historia; se cerró sin fusionarse.
 
 ### Por qué el modo fue «none»
 
-`changesets/action/select-mode` devuelve uno de tres modos: version, publish o none. Esta es la decisión en su código fuente público en la v2.1.2, con el formato de este sitio:
+`changesets/action/select-mode` devuelve uno de tres modos: version, publish o none. Esta es la decisión en el código fuente público de `changesets/action` v2.1.2, con el formato de este sitio:
 
 ```ts
 if (changesets.length > 0) {
@@ -365,11 +365,11 @@ if (changesets.length > 0) {
 }
 ```
 
-Si hay algún changeset pendiente y todos están vacíos, el modo es `none`, y el plan de publicación, que habría descubierto que la 0.1.0-beta.5 faltaba en npm, nunca se calcula. Según su propia lógica, es razonable: un changeset vacío significa «no publiques nada». Combinado con una pull request de versión fusionada antes de reconstruirse, supuso una versión que se generó y nunca se publicó.
+Si hay algún changeset pendiente y todos están vacíos, el modo es `none`, y el plan de publicación, que habría descubierto que la `saasyland` 0.1.0-beta.5 faltaba en npm, nunca se calcula. Según su propia lógica, es razonable: un changeset vacío significa «no publiques nada». Combinado con una pull request de versión fusionada antes de reconstruirse, supuso una versión que se generó y nunca se publicó.
 
 ### La corrección y las reglas
 
-Una pull request posterior eliminó el changeset vacío cinco minutos después. La siguiente ejecución seleccionó `publish`, preparó la 0.1.0-beta.5 a las 11:25, y se aprobó a las 11:44. Nuestra política dice ahora que los changesets vacíos solo van en `main`, y que un cambio hecho directamente en `beta` que los clientes no pueden notar, como una corrección del registro de cambios, no lleva changeset, y su comprobación de changesets fallida es el único fallo permitido.
+Una pull request posterior eliminó el changeset vacío cinco minutos después. La siguiente ejecución seleccionó `publish`, preparó la `saasyland` 0.1.0-beta.5 a las 11:25, y se aprobó a las 11:44. Nuestra política dice ahora que los changesets vacíos solo van en `main`, y que un cambio hecho directamente en `beta` que los clientes no pueden notar, como una corrección del registro de cambios, no lleva changeset, y su comprobación de changesets fallida es el único fallo permitido.
 
 Dos reglas sirven para cualquier equipo:
 
@@ -430,7 +430,7 @@ El principio es el mismo con el que empezó este artículo. Los agentes pueden h
 
 Una versión en npm es permanente, así que dar marcha atrás significa seguir adelante.
 
-- **Márcala como obsoleta y publica un parche.** `npm deprecate` con un mensaje que nombre la corrección, por ejemplo «Rompe init en Windows. Usa la 1.4.1 o posterior.», que ejecuta un mantenedor con autenticación de dos factores. La corrección pasa por el mismo pipeline que cualquier versión. Una corrección de seguridad o de pérdida de datos se publica de inmediato, sin esperar a su lote.
+- **Márcala como obsoleta y publica un parche.** `npm deprecate` con un mensaje que nombre la corrección, por ejemplo «Rompe init en Windows. Usa `saasyland` 1.4.1 o una versión posterior.», que ejecuta un mantenedor con autenticación de dos factores. La corrección pasa por el mismo pipeline que cualquier versión. Una corrección de seguridad o de pérdida de datos se publica de inmediato, sin esperar a su lote.
 - **No retires nunca una versión.** Rompe todos los proyectos y scripts que la fijaron, y el número de versión no se puede volver a usar nunca.
 - **Rechaza lo que solo está preparado.** `npm stage reject <stage id>` elimina una versión preparada sin publicarla, de nuevo con autenticación de dos factores.
 - **Ojo con la versión que rechazaste.** Una versión rechazada sigue siendo la versión del repositorio, y sigue faltando en npm, así que el siguiente push sin un changeset pendiente la vuelve a preparar. Integra la corrección, con su changeset, antes que cualquier otra cosa.
@@ -445,7 +445,7 @@ Fieles al espíritu del resto de la serie, estos son los puntos débiles de nues
 - **La aprobación se basa en el resumen del job.** `npm stage download` de npm descarga un tarball preparado «para inspeccionarlo en local» sin segundo factor, así que quien aprueba podría instalar y ejecutar los bytes exactos antes de aprobar. Todavía no lo hacemos.
 - **Ninguna alarma para «nada que hacer».** Una ejecución de publicación que no selecciona ningún trabajo mientras la versión de la rama falta en npm no hace fallar nada.
 - **Una red de seguridad que llega tarde.** La ejecución programada del registro arranca horas después de su hora, así que el agente principal la lanza a mano después de cada aprobación.
-- **Una sola persona que aprueba.** La 0.1.0-beta.3 esperó tres días la aprobación y quedó sustituida. Una publicación que depende del segundo factor de una persona avanza al ritmo de esa persona.
+- **Una sola persona que aprueba.** La `saasyland` 0.1.0-beta.3 esperó tres días la aprobación y quedó sustituida. Una publicación que depende del segundo factor de una persona avanza al ritmo de esa persona.
 - **Ninguna ejecución contra la API en producción antes de publicar.** [El primer artículo](/blog/ai-coding-agent-guardrails) describe la barrera de protección que queremos: ejecutar en la CI la CLI publicada contra producción antes de cada versión. Necesita una clave de licencia como secreto de CI, un cambio de revisión humana que espera el visto bueno de un mantenedor.
 
 ## Un kit de publicación que puedes copiar
@@ -610,7 +610,7 @@ export const verifiedContent = (archive: Buffer, answer: BundleAnswer, pinned: s
 
 <Callout title="Lee las notas de la versión que hay detrás de este artículo">
 
-Las [notas de la versión](/docs/cli/releases) de la CLI recogen cada versión que se nombra aquí, incluida la 0.1.0-beta.3, en todos los idiomas, y la [guía de la CLI](/docs/cli) explica cómo ejecutar la actual. Para ver qué incluye una licencia, [compara los paquetes](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué está en camino.
+Las [notas de la versión](/docs/cli/releases) de la CLI recogen cada versión que se nombra aquí, incluida la `saasyland` 0.1.0-beta.3, en todos los idiomas, y la [guía de la CLI](/docs/cli) explica cómo ejecutar la actual. Para ver qué incluye una licencia, [compara los paquetes](/#pricing): un único pago desde <TierPrice tier="core" />, y cada tarjeta indica qué está disponible ya y qué está en camino.
 
 </Callout>
 
@@ -622,7 +622,7 @@ Las [notas de la versión](/docs/cli/releases) de la CLI recogen cada versión q
 
 - npm: [Staged publishing](https://docs.npmjs.com/staged-publishing), [`npm stage`](https://docs.npmjs.com/cli/v11/commands/npm-stage), [Trusted publishing](https://docs.npmjs.com/trusted-publishers), [`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust), [Generar declaraciones de procedencia](https://docs.npmjs.com/generating-provenance-statements) y la [política de retirada de paquetes](https://docs.npmjs.com/policies/unpublish); el registro de cambios de GitHub: [Tokens de npm que solo preparan versiones, para una automatización más segura](https://github.blog/changelog/2026-09-18-stage-only-npm-tokens-for-safer-automation) (septiembre de 2026)
 - GitHub Actions: [Desencadenar un flujo de trabajo](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow), [Eventos que desencadenan flujos de trabajo](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [Concurrencia](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency), [Los grupos de concurrencia ya admiten colas más grandes](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues) (mayo de 2026), [Despliegues y entornos](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) y [actions/checkout](https://github.com/actions/checkout)
-- Changesets: [Automatizar Changesets](https://changesets.dev/guide/automating), [Prelanzamientos](https://changesets.dev/guide/prereleases), [Paquetes fijos](https://changesets.dev/guide/fixed-packages), [Anuncio de Changesets v3](https://changesets.dev/blog/announcing-changesets-v3) (agosto de 2026), el [código fuente de `select-mode` en changesets/action v2.1.2](https://github.com/changesets/action/blob/v2.1.2/src/select-mode/index.ts) y la pull request abierta [changesets/changesets#2334](https://github.com/changesets/changesets/pull/2334)
+- Changesets: [Automatizar Changesets](https://changesets.dev/guide/automating), [Prelanzamientos](https://changesets.dev/guide/prereleases), [Paquetes fijos](https://changesets.dev/guide/fixed-packages), [Anuncio de Changesets v3](https://changesets.dev/blog/announcing-changesets-v3) (agosto de 2026), el [código fuente de `select-mode` en `changesets/action` v2.1.2](https://github.com/changesets/action/blob/v2.1.2/src/select-mode/index.ts) y la pull request abierta [changesets/changesets#2334](https://github.com/changesets/changesets/pull/2334)
 - saasyland.com: las [notas de la versión](/docs/cli/releases) de la CLI, la [guía de la CLI](/docs/cli) y la [API de licencias de la CLI](/docs/features/cli-licence-api)
 - El registro de npm: las versiones, las horas de publicación y los metadatos de `saasyland`, `create-saasyland` y `@saasyland/stack`, el `CHANGELOG.md` publicado en `saasyland@0.1.0-beta.5`, y `npm audit signatures` sobre `saasyland@0.1.0-beta.5`, todo ello consultado el 25 de noviembre de 2026
 

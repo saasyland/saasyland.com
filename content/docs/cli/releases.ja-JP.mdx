@@ -4,9 +4,9 @@ description: "saasyland CLI、create-saasyland、@saasyland/stack の各リリ�
 metaTitle: "CLI とパッケージのリリースノート"
 ---
 
-CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョン番号でまとめてリリースされ、以下のプレリリースは 0.1.0-beta.3 を除いてすべて npm の `beta` タグで公開されました。現在のリリースは [CLI ガイド](/docs/cli)で、このウェブサイトの変更点は[変更履歴](/docs/project/changelog)で説明しています。
+CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョン番号でまとめてリリースされ、以下のプレリリースは `saasyland` 0.1.0-beta.3 を除いてすべて npm の `beta` タグで公開されました。現在のリリースは [CLI ガイド](/docs/cli)で、このウェブサイトの変更点は[変更履歴](/docs/project/changelog)で説明しています。
 
-## 0.1.0-beta.7
+## `saasyland` 0.1.0-beta.7
 
 ### saasyland
 
@@ -23,7 +23,7 @@ CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョ�
 
 このリリースでの変更はありません。
 
-## 0.1.0-beta.6
+## `saasyland` 0.1.0-beta.6
 
 ### saasyland
 
@@ -58,7 +58,7 @@ CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョ�
 - `SPLIT_WORKSPACE` と `SPLIT_PACKAGE` は、分割プロジェクトの 3 つのパッケージのフォルダー（`apps/web`、`apps/api`、`packages/contract`）とパッケージ名（`@workspace/web`、`@workspace/api`、`@workspace/contract`）を示します。
 - `TEMPLATE_LAYER` は、プロジェクトのドキュメントからサインインと課金を除く 2 つのレイヤー、`auth.none+content.mdx` と `billing.none+content.mdx` を示します。
 
-## 0.1.0-beta.5
+## `saasyland` 0.1.0-beta.5
 
 ### saasyland
 
@@ -72,9 +72,9 @@ CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョ�
 
 - **破壊的変更：** Lemon Squeezy がサービスを終了するため、`BILLING.LEMONSQUEEZY` と課金の選択肢 `lemonsqueezy` を削除しました。Polar（`BILLING.POLAR`）と Stripe（`BILLING.STRIPE`）はマトリクスの選択肢として残りますが、どのテンプレートもまだ課金を生成しないため、`TEMPLATE_SUPPORT` は引き続き課金として `none` だけを挙げます。
 
-## 0.1.0-beta.4
+## `saasyland` 0.1.0-beta.4
 
-このリリースには、公開されなかった 0.1.0-beta.3 のすべての変更も含まれています。
+このリリースには、公開されなかった `saasyland` 0.1.0-beta.3 のすべての変更も含まれています。
 
 ### saasyland
 
@@ -90,9 +90,9 @@ CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョ�
 - **破壊的変更：** マトリクスの最初の質問は UI ライブラリになりました。`CHOICE.LIBRARY`、`STACK_FLAG.LIBRARY`（`--library`）、`LIBRARY`（`react`、`angular`、`vue`、`svelte`、`solid`）があり、`STACK_DEFAULTS` には `react` が入ります。`stackZodSchemas.answers` は `library` のない完全な回答セットを拒否します。
 - `FRAMEWORK` に `analog`、`angular-ssr`、`nuxt`、`sveltekit`、`solid-start` が加わり、それぞれ対応するライブラリでのみ表示されます（`tanstack` は `react` と `solid`）。`RUNTIME` には、Cloudflare と Vercel では動かない `deno` が加わりました。`TEMPLATE_SUPPORT` は `library` として `react` だけを挙げるので、マトリクスをもとに作ったコンフィギュレーターはそれらをすべて表示し、React と TanStack Start 以外をすべて無効にします。
 
-## 0.1.0-beta.3
+## `saasyland` 0.1.0-beta.3
 
-npm には公開されていません。承認される前に 0.1.0-beta.4 がこのバージョンに取って代わり、以下の変更はすべて 0.1.0-beta.4 で提供されました。
+npm には公開されていません。承認される前に `saasyland` 0.1.0-beta.4 がこのバージョンに取って代わり、以下の変更はすべて `saasyland` 0.1.0-beta.4 で提供されました。
 
 ### saasyland
 
@@ -110,7 +110,7 @@ npm には公開されていません。承認される前に 0.1.0-beta.4 が�
 - このリリースのどのテンプレートもまだ課金を生成しないため、`TEMPLATE_SUPPORT` は課金として `none` だけを挙げます。以前は Polar を挙げていましたが、生成されたプロジェクトに Polar が含まれたことはありませんでした。
 - `resolveAnswers` は、テンプレート一式が対応するオプションを省略可能な 2 番目の引数として受け取ります。その場合、未回答の各質問に、オプションに既定値が含まれていれば既定値で、含まれていなければオプションのうち最初の有効なもので答えます。`resolveAnswers(given, TEMPLATE_SUPPORT.choices)` は、`saasyland init --yes` と同じように回答を解決します。
 
-## 0.1.0-beta.2
+## `saasyland` 0.1.0-beta.2
 
 ### saasyland
 
@@ -135,7 +135,7 @@ npm には公開されていません。承認される前に 0.1.0-beta.4 が�
 - npm のパッケージの説明から、saasyland.com がスタックのマトリクスを共有しているという記述がなくなりました。
 - `latest` はまだ `@saasyland/stack/api` のないプレースホルダーのリリースなので、npm の README は `beta` の dist-tag からパッケージをインストールします。
 
-## 0.1.0-beta.1
+## `saasyland` 0.1.0-beta.1
 
 ### saasyland
 
@@ -151,7 +151,7 @@ npm には公開されていません。承認される前に 0.1.0-beta.4 が�
 
 - `@saasyland/stack/api` は CLI のバージョンとリリースを `API_LIMIT.VERSION_MAX_LENGTH` 文字までに制限します。それより長い値には、ライセンス API がほかの不正なフィールドと同じく `invalidRequest` を返します。
 
-## 0.1.0-beta.0
+## `saasyland` 0.1.0-beta.0
 
 ### saasyland
 

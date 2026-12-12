@@ -112,6 +112,19 @@ File paths and commands that copy cites are facts too, so that no locale can tra
 
 Docs pages do not type the values the code defines either. `<RepositoryFact name="…" />` in `src/presentation/components/custom/repository-fact.tsx` prints a measured count, a setting `repositoryFacts` reads from `vite.config.ts`, `playwright.config.ts`, `.nvmrc`, `package.json` or a workflow, or a constant imported from the code, such as `RATE_LIMITS` or `PLAYBACK_TTL_SECONDS`. It formats a number for the page locale, with `unit="second"`, `"minute"`, `"hour"`, `"day"` or `"percent"` when the value has a unit, and prints text as code and a list as a list of code. A number stays on one line with its unit. `<RepositoryTable name="…" columns={["…", "…"]} />` prints a table built from the code, such as the permission statements, the commit types or the regional price multipliers, under column names the page translates. A cell that names a message by its full key, `{ label: "components.custom.pricing.status.arriving" }` with its `values` when the message takes arguments, prints that message in the page's language, so the roadmap's tables of the CLI's options and the tiers' features show the labels the configurator and the pricing cards show, and the flow tables show each feature's label from `flow-features`. A cell `{ text: "…" }` prints prose as plain text, such as a flow's outcome. Any other text cell is a value from the code and prints as code: a value without a space never wraps, and one of several words wraps only between them, never at a hyphen. With `grouped`, the table takes each row's first cell as the caption of a table of its own, so the roadmap lists the flows still to test or to build under one small table per feature. The router's cache times and the per-recipient email limit are declared in `src/integrations/tanstack-query/query.cache.ts` and `src/modules/rate-limit/rate-limit.constants.ts` rather than in `src/router.tsx` and the server-only `src/lib/rate-limit.ts`, which the docs cannot import; the component's test compares the values it prints with the router and the limiter. A value that must stay in a code block or in frontmatter is checked by `scripts/check-content.ts` instead.
 
+## Package names and versions
+
+Changelog entries, docs pages and blog posts name a library next to a version in one of two ways:
+
+- An exact version, written as x.y.z, always follows the package's name in a code span, as `package.json`, the workflow or npm spells it: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v6.
+- Everything else names the product as its maker spells it, in plain text: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2, or React 19 as a platform generation. A family of packages without a version is a product name too, as in “the patches to the TanStack, React Aria and Fumadocs packages”.
+
+`scripts/check-content.ts` fails a docs page, blog post or changelog entry, in any locale, that writes an x.y.z version anywhere but right after a code span. At most one of the locale's words for “to”, “from” or “at” may stand between them, as in `resend` to 6.44.0:
+
+<RepositoryTable name="versionConnectors" columns={["Locale", "Between"]} />
+
+The check reads the text outside code blocks, inline code, link targets and frontmatter, and a number that the locale groups with dots, such as `1.000.000` in German, is not a version.
+
 ## Docs and blog
 
 Every page under `content/docs`, every post under `content/blog` and every changelog entry under `content/changelog` exists as `<slug>.<locale>.mdx` in every locale, and every folder's navigation as `meta.<locale>.json`. `scripts/check-content.ts`, run by `bun run check:content`, fails when:
@@ -129,6 +142,7 @@ Every page under `content/docs`, every post under `content/blog` and every chang
 - a code block titled with a repository path, such as `title="src/integrations/better-auth/auth.access.ts"`, is not an excerpt of that file;
 - a docs page names a local host or an `APP_DOMAIN` subdomain that `appHostsForMode` allows in no build mode;
 - a changelog entry is named after neither a pull request number nor a full commit hash, or a pull request's CI run finds no `content/changelog/<number>.en-US.mdx` named after it;
+- a docs page, a blog post or a changelog entry writes an exact version, x.y.z, anywhere but right after its package in a code span (see [Package names and versions](#package-names-and-versions));
 - the routes reference, the scripts page or an environment variables table leaves out a `ROUTES` constant, a `package.json` script or a `wrangler.jsonc` secret, or gives one the wrong value;
 - an internal link ends in a slash, `/index` or `.html`, or starts with a locale or a language alias such as `/pl/`: the site redirects such a path, and `localizeHref` adds the page's locale to every internal link;
 - a translation leaves out or adds inline code, a component, a component prop other than `title`, `description`, `excerpt` and `unreleased`, or a link to another page, or has a different number of table rows from the English page.

@@ -4,9 +4,9 @@ description: "What changed in each release of the saasyland CLI, create-saasylan
 metaTitle: "Release notes of the CLI and its packages"
 ---
 
-The `saasyland` CLI, `create-saasyland` and `@saasyland/stack` are released together under one version, and each prerelease below was published on npm's `beta` tag, except 0.1.0-beta.3. The [CLI guide](/docs/cli) describes the current release, and the [changelog](/docs/project/changelog) lists the changes to this website.
+The `saasyland` CLI, `create-saasyland` and `@saasyland/stack` are released together under one version, and each prerelease below was published on npm's `beta` tag, except `saasyland` 0.1.0-beta.3. The [CLI guide](/docs/cli) describes the current release, and the [changelog](/docs/project/changelog) lists the changes to this website.
 
-## 0.1.0-beta.7
+## `saasyland` 0.1.0-beta.7
 
 ### saasyland
 
@@ -23,7 +23,7 @@ The `saasyland` CLI, `create-saasyland` and `@saasyland/stack` are released toge
 
 No changes in this release.
 
-## 0.1.0-beta.6
+## `saasyland` 0.1.0-beta.6
 
 ### saasyland
 
@@ -58,7 +58,7 @@ No changes in this release.
 - `SPLIT_WORKSPACE` and `SPLIT_PACKAGE` name the folders (`apps/web`, `apps/api` and `packages/contract`) and the package names (`@workspace/web`, `@workspace/api` and `@workspace/contract`) of a split project's three packages.
 - `TEMPLATE_LAYER` names the two layers that leave sign-in and billing out of a project's docs, `auth.none+content.mdx` and `billing.none+content.mdx`.
 
-## 0.1.0-beta.5
+## `saasyland` 0.1.0-beta.5
 
 ### saasyland
 
@@ -72,9 +72,9 @@ No changes in this release.
 
 - **Breaking:** `BILLING.LEMONSQUEEZY` and the `lemonsqueezy` billing option are gone, because Lemon Squeezy is closing. Polar (`BILLING.POLAR`) and Stripe (`BILLING.STRIPE`) remain options of the matrix, while `TEMPLATE_SUPPORT` still lists billing as `none` alone, because no template generates billing yet.
 
-## 0.1.0-beta.4
+## `saasyland` 0.1.0-beta.4
 
-This release also ships every change of 0.1.0-beta.3, which was never published.
+This release also ships every change of `saasyland` 0.1.0-beta.3, which was never published.
 
 ### saasyland
 
@@ -90,9 +90,9 @@ This release also ships every change of 0.1.0-beta.3, which was never published.
 - **Breaking:** the matrix's first question is the UI library: `CHOICE.LIBRARY`, `STACK_FLAG.LIBRARY` (`--library`) and `LIBRARY` (`react`, `angular`, `vue`, `svelte`, `solid`), with `react` in `STACK_DEFAULTS`, and `stackZodSchemas.answers` refuses a full answer set without `library`.
 - `FRAMEWORK` adds `analog`, `angular-ssr`, `nuxt`, `sveltekit` and `solid-start`, each visible only with its libraries (`tanstack` with `react` and `solid`), and `RUNTIME` adds `deno`, which Cloudflare and Vercel do not run. `TEMPLATE_SUPPORT` lists `library` as `react` alone, so a configurator built on the matrix lists them all and disables every one but React with TanStack Start.
 
-## 0.1.0-beta.3
+## `saasyland` 0.1.0-beta.3
 
-Not published to npm: 0.1.0-beta.4 superseded this version before it was approved, and every change below shipped in 0.1.0-beta.4.
+Not published to npm: `saasyland` 0.1.0-beta.4 superseded this version before it was approved, and every change below shipped in `saasyland` 0.1.0-beta.4.
 
 ### saasyland
 
@@ -110,7 +110,7 @@ No changes in this release.
 - `TEMPLATE_SUPPORT` lists billing as `none` alone, because no template of this release generates billing yet; it listed Polar, which no generated project had.
 - `resolveAnswers` takes the options a set of templates supports as an optional second argument, and then answers each open question with the default where they include it, and otherwise with the first legal option they include: `resolveAnswers(given, TEMPLATE_SUPPORT.choices)` resolves answers as `saasyland init --yes` does.
 
-## 0.1.0-beta.2
+## `saasyland` 0.1.0-beta.2
 
 ### saasyland
 
@@ -135,7 +135,7 @@ No changes in this release.
 - The package description on npm no longer says that saasyland.com shares the stack matrix.
 - The README on npm installs the package from the `beta` dist-tag, because `latest` is still the placeholder release without `@saasyland/stack/api`.
 
-## 0.1.0-beta.1
+## `saasyland` 0.1.0-beta.1
 
 ### saasyland
 
@@ -151,7 +151,7 @@ No changes in this release.
 
 - `@saasyland/stack/api` caps a CLI version and a release at `API_LIMIT.VERSION_MAX_LENGTH` characters, so the licence API answers a longer one with `invalidRequest` like any other malformed field.
 
-## 0.1.0-beta.0
+## `saasyland` 0.1.0-beta.0
 
 ### saasyland
 

@@ -182,6 +182,42 @@ describe("check-content", () => {
 const mergeGroupRef = (pullRequest: string): string =>
   `refs/heads/gh-readonly-queue/main/pr-${pullRequest}-0b9a1b9865859643bedbbb41c3f26b3ff6a1eede`
 
+describe("check-content versions", () => {
+  it.each([EXAMPLE_LABEL, POST_LABEL])("fails %s when it writes an exact version after a product name", (label) => {
+    expect(
+      mdxProblems({
+        label,
+        locale: "de-DE",
+        source: page("Since Motion 15.0.0, the bundle loads."),
+        target: page("Seit Motion 15.0.0 lädt das Bundle."),
+      }),
+    ).toEqual([
+      `${label} writes 15.0.0 in “Seit Motion 15.0.0” without its package right before it: an exact version follows the package's name in a code span, with at most one of “auf”, “von” between them`,
+    ])
+  })
+
+  it("fails a changelog entry that writes an exact version after a product name instead of its package", () => {
+    expect(
+      mdxProblems({
+        label: ENTRY_LABEL,
+        locale: "de-DE",
+        source: "- Changed: Playwright moved to `@playwright/test` 1.66.0, `resend` to 6.44.0.\n",
+        target: "- Geändert: Playwright ist auf `@playwright/test` 1.66.0 gewechselt, `resend` auf 6.44.0.\n",
+      }),
+    ).toEqual([])
+    expect(
+      mdxProblems({
+        label: ENTRY_LABEL,
+        locale: "de-DE",
+        source: ENGLISH_ENTRY,
+        target: "- Geändert: Playwright ist auf 1.66.0 gewechselt.\n",
+      }),
+    ).toEqual([
+      `${ENTRY_LABEL} writes 1.66.0 in “- Geändert: Playwright ist auf 1.66.0” without its package right before it: an exact version follows the package's name in a code span, with at most one of “auf”, “von” between them`,
+    ])
+  })
+})
+
 describe("check-content MDX expressions", () => {
   it("fails a brace outside code, which MDX runs as an expression, as the French environment variables page's {N} did", () => {
     const sentence = "Les trois clés `GITHUB_APP_` font exception{N}: seul `test` les exige."

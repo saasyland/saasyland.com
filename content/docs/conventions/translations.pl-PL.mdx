@@ -120,6 +120,19 @@ Liczba czegokolwiek w repozytorium, np. plików testowych, zestawów Playwright,
 
 Strony dokumentacji również nie wpisują ręcznie wartości zdefiniowanych w kodzie. `<RepositoryFact name="…" />` z `src/presentation/components/custom/repository-fact.tsx` wyświetla zmierzoną liczbę, ustawienie, które `repositoryFacts` odczytuje z `vite.config.ts`, `playwright.config.ts`, `.nvmrc`, `package.json` lub pliku workflowu, albo stałą zaimportowaną z kodu, np. `RATE_LIMITS` czy `PLAYBACK_TTL_SECONDS`. Liczbę formatuje zgodnie z językiem strony (gdy wartość ma jednostkę, z atrybutem `unit="second"`, `"minute"`, `"hour"`, `"day"` lub `"percent"`), tekst wyświetla jako kod, a listę jako listę elementów kodu. Liczba zostaje w jednym wierszu ze swoją jednostką. `<RepositoryTable name="…" columns={["…", "…"]} />` wyświetla tabelę zbudowaną z kodu, np. deklaracje uprawnień, typy commitów czy regionalne mnożniki cen, pod nazwami kolumn, które tłumaczy dana strona. Komórka, która wskazuje komunikat pełnym kluczem, `{ label: "components.custom.pricing.status.arriving" }`, razem z `values`, gdy komunikat przyjmuje argumenty, wyświetla ten komunikat w języku strony, dzięki czemu tabele opcji CLI i funkcji pakietów w planie rozwoju pokazują te same etykiety co konfigurator i karty cennika, a tabele przepływów pokazują etykietę każdej funkcji z `flow-features`. Komórka `{ text: "…" }` wyświetla opis jako zwykły tekst, np. wynik przepływu. Każda inna komórka tekstowa to wartość z kodu i jest wyświetlana jako kod: wartość bez spacji nigdy nie jest łamana, a wartość z kilku słów jest łamana tylko między nimi, nigdy na łączniku. Z atrybutem `grouped` tabela traktuje pierwszą komórkę każdego wiersza jako podpis osobnej tabeli, więc plan rozwoju pokazuje przepływy, które trzeba jeszcze przetestować lub zbudować, w jednej małej tabeli na każdą funkcję. Czasy cache routera i limit e-maili na odbiorcę są zadeklarowane w `src/integrations/tanstack-query/query.cache.ts` i `src/modules/rate-limit/rate-limit.constants.ts`, a nie w `src/router.tsx` i działającym tylko na serwerze `src/lib/rate-limit.ts`, których dokumentacja nie może importować; test komponentu porównuje wyświetlane wartości z routerem i limiterem. Wartość, która musi pozostać w bloku kodu lub we frontmatterze, sprawdza zamiast tego `scripts/check-content.ts`.
 
+## Nazwy pakietów i wersje [#package-names-and-versions]
+
+Wpisy na liście zmian, strony dokumentacji i wpisy na blogu nazywają bibliotekę obok wersji na jeden z dwóch sposobów:
+
+- Dokładna wersja zapisana jako x.y.z zawsze stoi po nazwie pakietu zapisanej jako kod w tekście, w takiej postaci, jaką ma w `package.json`, w workflow albo w npm: `@tanstack/react-router` 1.171.0, `fumadocs-core` 16.20.4, `@playwright/test` 1.66.0, `actions/setup-node` v6.
+- Wszystko inne nazywa produkt tak, jak zapisują go jego twórcy, zwykłym tekstem: TanStack Router, Resend, Fumadocs, Node 24, WCAG 2.2 albo React 19 jako generacja platformy. Rodzina pakietów bez wersji to także nazwa produktu, jak w „łatki do pakietów TanStack, React Aria i Fumadocs”.
+
+`scripts/check-content.ts` zgłasza błąd, gdy strona dokumentacji, wpis na blogu albo wpis na liście zmian w dowolnym języku zapisuje wersję x.y.z w innym miejscu niż zaraz po kodzie w tekście. Między nimi może stać najwyżej jedno ze słów, którymi dany język oddaje „to”, „from” albo „at”, jak w `resend` do 6.44.0:
+
+<RepositoryTable name="versionConnectors" columns={["Język", "Między nimi"]} />
+
+Sprawdzenie czyta tekst poza blokami kodu, kodem w tekście, celami linków i frontmatterem, a liczba, którą dany język grupuje kropkami, jak `1.000.000` po niemiecku, nie jest wersją.
+
 ## Dokumentacja i blog
 
 Każda strona w `content/docs`, każdy wpis w `content/blog` i każdy wpis na liście zmian w `content/changelog` istnieje jako `<slug>.<locale>.mdx` w każdym języku, a nawigacja każdego folderu jako `meta.<locale>.json`. `scripts/check-content.ts`, uruchamiany przez `bun run check:content`, kończy się błędem, gdy:
@@ -137,6 +150,7 @@ Każda strona w `content/docs`, każdy wpis w `content/blog` i każdy wpis na li
 - blok kodu zatytułowany ścieżką w repozytorium, np. `title="src/integrations/better-auth/auth.access.ts"`, nie jest fragmentem tego pliku;
 - strona dokumentacji wymienia lokalny host lub subdomenę `APP_DOMAIN`, których `appHostsForMode` nie dopuszcza w żadnym trybie builda;
 - wpis na liście zmian nie jest nazwany ani numerem pull requesta, ani pełnym hashem commita albo przebieg CI pull requesta nie znajduje `content/changelog/<number>.en-US.mdx` z jego numerem;
+- strona dokumentacji, wpis na blogu albo wpis na liście zmian zapisuje dokładną wersję x.y.z w innym miejscu niż zaraz po jej pakiecie zapisanym jako kod w tekście (zobacz [Nazwy pakietów i wersje](#package-names-and-versions));
 - strona referencyjna tras, strona ze skryptami lub tabela zmiennych środowiskowych pomija stałą `ROUTES`, skrypt z `package.json` lub sekret z `wrangler.jsonc` albo podaje błędną wartość któregoś z nich;
 - link wewnętrzny kończy się ukośnikiem, `/index` lub `.html` albo zaczyna się od kodu języka lub jego aliasu, takiego jak `/pl/`: strona przekierowuje taką ścieżkę, a `localizeHref` dodaje język strony do każdego linku wewnętrznego;
 - tłumaczenie pomija lub dodaje kod w linii, komponent, prop komponentu inny niż `title`, `description`, `excerpt` i `unreleased` albo link do innej strony, albo ma inną liczbę wierszy tabel niż strona angielska.

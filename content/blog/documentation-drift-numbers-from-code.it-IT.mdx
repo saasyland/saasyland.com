@@ -266,7 +266,7 @@ const TEMPLATES_GENERATE_BILLING = CLI_TEMPLATE_SUPPORT.choices.billing.some((op
 export const BILLING_GENERATION: FeatureStatus = TEMPLATES_GENERATE_BILLING ? CLI_GENERATION : FEATURE_STATUS.ARRIVING
 ```
 
-Quando `CLI_GENERATION` è cambiata, la fatturazione è rimasta sotto **In arrivo**, perché nessun template generava ancora la fatturazione (#233). Nessuno ha dovuto ricordarsi che la fatturazione era un’eccezione, né spostarla in seguito: la 0.1.0-beta.6, la prima release i cui template generano la fatturazione, l’ha portata sotto **Disponibile ora** senza che nessuno modificasse una pagina.
+Quando `CLI_GENERATION` è cambiata, la fatturazione è rimasta sotto **In arrivo**, perché nessun template generava ancora la fatturazione (#233). Nessuno ha dovuto ricordarsi che la fatturazione era un’eccezione, né spostarla in seguito: la `saasyland` 0.1.0-beta.6, la prima release i cui template generano la fatturazione, l’ha portata sotto **Disponibile ora** senza che nessuno modificasse una pagina.
 
 ### Scrivi frasi che rimandano alla fonte
 

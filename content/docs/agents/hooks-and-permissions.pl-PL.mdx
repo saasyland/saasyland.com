@@ -27,6 +27,8 @@ Reguły `Read` nie dopuszczają agentów do żadnego pliku `.env*` poza zapisany
 
 `AGENTS.md` wymienia te same ścieżki w sekcji „Human review required”, a `.claude/settings.json` zamienia każdą w regułę `ask`, więc Claude Code pyta przed edycją każdej z nich. `src/__test__/agent-settings.test.ts` nie przechodzi, gdy te trzy miejsca się różnią albo gdy ścieżka przestała istnieć. Lista obejmuje pliki, które definiują sprawdzenia, żeby zmiana nie mogła osłabić sprawdzeń, które musi przejść, oraz sam plik ustawień, bo robaki z łańcucha dostaw zagnieżdżają się w ustawieniach agentów.
 
+Sprawdzenie `Human review label` w `.github/workflows/human-review.yml` nie przepuszcza pull requesta, który zmienia jedną z tych ścieżek, dopóki człowiek nie przeczyta zmiany i nie doda etykiety <RepositoryFact name="humanReviewLabel" />; dodanie lub usunięcie etykiety uruchamia sprawdzenie ponownie. `scripts/check-human-review.ts` wymienia znalezione ścieżki, a plik o zmienionej nazwie pod obiema nazwami. Claude Code odrzuca polecenie `gh` lub `curl`, które zawiera nazwę etykiety, więc agent nie może zatwierdzić własnej zmiany. Grupy kolejki scalania pomijają to sprawdzenie, bo przebieg samego pull requesta już sprawdził etykietę.
+
 ## Hooki [#hooks]
 
 <RepositoryTable name="agentHooks" columns={["Zdarzenie", "Polecenie"]} />

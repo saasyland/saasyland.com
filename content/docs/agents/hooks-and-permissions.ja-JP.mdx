@@ -27,6 +27,8 @@ Claude Code は次のコマンドを拒否します。
 
 `AGENTS.md` は同じパスを「Human review required」に挙げ、`.claude/settings.json` はそれぞれを `ask` ルールにするので、Claude Code はそれらを編集する前に確認します。三つが食い違うか、パスがなくなると `src/__test__/agent-settings.test.ts` が失敗します。一覧にはチェックを定義するファイルが含まれるため、変更が自分の通るべきチェックを弱めることはできません。設定ファイル自体も含まれます。サプライチェーンのワームがエージェントの設定に居座るためです。
 
+`.github/workflows/human-review.yml` の `Human review label` チェックは、これらのパスを変更する pull request を、人が変更を読んで <RepositoryFact name="humanReviewLabel" /> ラベルを付けるまで失敗させます。ラベルを付けたり外したりすると、チェックがもう一度走ります。`scripts/check-human-review.ts` は見つけたパスを挙げ、名前を変えたファイルは両方の名前で示します。Claude Code はこのラベル名を含む `gh` と `curl` のコマンドを拒否するので、エージェントが自分の変更を承認することはできません。マージグループではこのチェックを飛ばします。pull request 自体の実行ですでにラベルを確認しているためです。
+
 ## フック [#hooks]
 
 <RepositoryTable name="agentHooks" columns={["イベント", "コマンド"]} />

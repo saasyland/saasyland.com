@@ -16,6 +16,8 @@
       "Bash(git -c core.hooksPath*)",
       "Bash(git * -c core.hooksPath*)",
       "Bash(gh pr merge*)",
+      "Bash(gh * human-review-approved*)",
+      "Bash(curl * human-review-approved*)",
       "Bash(wrangler deploy*)",
       "Bash(* wrangler deploy)",
       "Bash(* wrangler deploy *)",

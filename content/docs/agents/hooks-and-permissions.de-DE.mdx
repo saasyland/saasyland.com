@@ -27,6 +27,8 @@ Die `Read`-Regeln halten Agenten von jeder `.env*`-Datei fern, außer von den co
 
 `AGENTS.md` nennt dieselben Pfade unter „Human review required“, und `.claude/settings.json` macht aus jedem eine `ask`-Regel, sodass Claude Code fragt, bevor es einen davon bearbeitet. `src/__test__/agent-settings.test.ts` schlägt fehl, wenn die drei voneinander abweichen oder ein Pfad nicht mehr existiert. Die Liste enthält die Dateien, die die Checks definieren, damit eine Änderung die Checks, die sie bestehen muss, nicht abschwächen kann, und die Einstellungsdatei selbst, weil sich Supply-Chain-Würmer über Agent-Einstellungen festsetzen.
 
+Der Check `Human review label` in `.github/workflows/human-review.yml` lässt einen Pull-Request, der einen dieser Pfade ändert, so lange fehlschlagen, bis eine Person die Änderung gelesen und das Label <RepositoryFact name="humanReviewLabel" /> gesetzt hat; das Hinzufügen oder Entfernen eines Labels startet den Check erneut. `scripts/check-human-review.ts` nennt die gefundenen Pfade, eine umbenannte Datei unter beiden Namen. Claude Code verweigert einen `gh`- oder `curl`-Befehl, der das Label nennt, damit ein Agent seine eigene Änderung nicht freigeben kann. Merge-Gruppen überspringen den Check, weil der Lauf des Pull-Requests das Label bereits geprüft hat.
+
 ## Hooks [#hooks]
 
 <RepositoryTable name="agentHooks" columns={["Ereignis", "Befehl"]} />

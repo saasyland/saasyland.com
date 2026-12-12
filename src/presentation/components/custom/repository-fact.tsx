@@ -146,7 +146,7 @@ import {
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
-import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
+import { HUMAN_REVIEW_LABEL, HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
@@ -352,6 +352,7 @@ const FACTS = {
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
   headingElements: HEADING_ELEMENTS,
   headingStyles: HEADING_STYLES,
+  humanReviewLabel: HUMAN_REVIEW_LABEL,
   idleFallbackDelayMs: IDLE_FALLBACK_DELAY_MS,
   illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,
   labelElements: CONTROL_ELEMENTS,

@@ -27,6 +27,8 @@ Le regole `Read` tengono gli agenti lontani da ogni file `.env*`, tranne i versi
 
 `AGENTS.md` elenca gli stessi percorsi sotto “Human review required”, e `.claude/settings.json` trasforma ognuno in una regola `ask`, così Claude Code chiede prima di modificarne uno. `src/__test__/agent-settings.test.ts` fallisce quando i tre non coincidono o quando un percorso non esiste più. L’elenco contiene i file che definiscono i check, perché una modifica non possa indebolire i check che deve superare, e il file delle impostazioni stesso, perché i worm della catena di fornitura si insediano nelle impostazioni degli agenti.
 
+Il check `Human review label` di `.github/workflows/human-review.yml` fa fallire una pull request che modifica uno di questi percorsi finché una persona non legge la modifica e aggiunge l’etichetta <RepositoryFact name="humanReviewLabel" />; aggiungere o togliere un’etichetta riesegue il check. `scripts/check-human-review.ts` elenca i percorsi trovati, un file rinominato con entrambi i nomi. Claude Code rifiuta un comando `gh` o `curl` che nomina l’etichetta, così un agente non può approvare la propria modifica. I gruppi della merge queue saltano il check, perché l’esecuzione della pull request ha già verificato l’etichetta.
+
 ## Hook [#hooks]
 
 <RepositoryTable name="agentHooks" columns={["Evento", "Comando"]} />

@@ -64,6 +64,9 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
   await expect(page).toHaveURL(`/courses/${firstCourse.slug}`)
   await expect(page.getByText("This course is being recorded.", { exact: false })).toBeVisible()
   await expect(page.getByRole("link", { name: "Start the course" })).toHaveCount(0)
+  await expect(page.getByText(/free lesson/iu)).toHaveCount(0)
+  await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
 
   const again = await checkCurriculum(page, appPage)
   await expect(again.getByText(NO_CHANGES)).toBeVisible()

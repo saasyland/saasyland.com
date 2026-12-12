@@ -1,5 +1,4 @@
 import { LICENSE_TEST_PRICES } from "../../src/modules/license/__test__/fixtures/polar-product"
-import { LESSON_ACCESS } from "../../src/modules/lesson/lesson.constants"
 import { LICENSE_TIER } from "../../src/modules/license/license.constants"
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
@@ -9,7 +8,6 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
 const [, customer] = TEST_ACCOUNTS
 const [, , paid] = TEST_LESSONS
-const PAID_LESSONS = TEST_LESSONS.filter(({ access }) => access === LESSON_ACCESS.PAID).length
 
 test("a visitor sees the price on a paid lesson, and one who has Complete signs in and comes back to it", async ({ appPage, page }) => {
   const lesson = `/courses/${TEST_COURSE.slug}/${paid.slug}`
@@ -60,7 +58,7 @@ test.describe("course access through a licence", () => {
     await appPage.waitForAppReady()
 
     const courses = page.getByRole("region", { name: "Courses included with Complete and Agency" })
-    await expect(courses).toContainText(`Your account cannot open ${String(PAID_LESSONS)} lessons in 1 course yet.`)
+    await expect(courses).toContainText("Your account cannot open 1 lesson in 1 course yet.")
     await expect(courses.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })).toHaveAttribute(
       "href",
       `/courses/${TEST_COURSE.slug}`,

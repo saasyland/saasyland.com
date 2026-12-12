@@ -5,7 +5,7 @@ import { Check, Play } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, nextLessonToWatch } from "~/src/modules/course/course.utils"
+import { courseLessons, isFreePreview, nextLessonToWatch } from "~/src/modules/course/course.utils"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
@@ -66,7 +66,7 @@ const PanelActions = ({ data }: { readonly data: Course["page"] }): JSX.Element 
 
   const lessons = courseLessons(data)
   const next = nextLessonToWatch(lessons)
-  const hasLockedLessons = lessons.some((lesson) => lesson.locked)
+  const hasLockedLessons = lessons.some((lesson) => lesson.locked && !lesson.recording)
 
   if (next === undefined && !hasLockedLessons) {
     return
@@ -94,7 +94,7 @@ const PanelIncludes = ({ data }: { readonly data: Course["page"] }): JSX.Element
 
   const { offer } = useCourseAccessNames()
   const lessons = courseLessons(data)
-  const previews = lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PREVIEW).length
+  const previews = lessons.filter((lesson) => isFreePreview(lesson)).length
   const durationMs = lessons.reduce((total, lesson) => total + (lesson.durationMs ?? 0), 0)
   const items = [
     t("catalogue.lessons", { count: lessons.length }),

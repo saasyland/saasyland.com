@@ -190,6 +190,14 @@ describe("getCourseShowcase", () => {
 })
 
 describe("getCourseShowcase without recordings", () => {
+  it("counts a free lesson only once it is ready to watch", async () => {
+    await db.update(lesson).set({ videoId: null }).where(eq(lesson.id, LESSON_IDS.PREVIEW))
+
+    const [walkthrough] = await showcase()
+
+    expect(walkthrough).toMatchObject({ previewCount: 0, recordedCount: 2 })
+  })
+
   it("marks the lessons without a recording, counts text lessons as ready and leaves both out of the length", async () => {
     await makeTextLesson(LESSON_IDS.PREVIEW)
     await db.update(lesson).set({ videoId: null }).where(eq(lesson.id, LESSON_IDS.ACCOUNT))

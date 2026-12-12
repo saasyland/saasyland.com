@@ -4,7 +4,7 @@ import { FileText, Hourglass } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
@@ -15,7 +15,7 @@ import { formatClock } from "~/src/lib/duration"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 
-type MetaLesson = Pick<Course["pageLesson"], "access" | "durationMs" | "format" | "locked">
+type MetaLesson = Pick<Course["pageLesson"], "access" | "durationMs" | "format" | "locked" | "recording">
 
 interface LessonMetaProps {
   readonly className?: string
@@ -60,7 +60,7 @@ export const LessonMeta = ({ className, compact = false, lesson }: LessonMetaPro
       data-slot="lesson-meta"
     >
       {lesson.locked && <span className="sr-only">{t(`locked.${lesson.access}`, { offer })} </span>}
-      {!compact && (
+      {!compact && (lesson.access !== LESSON_ACCESS.PREVIEW || !lesson.recording) && (
         <Badge aria-hidden={lesson.locked} variant={LESSON_ACCESS_BADGES[lesson.access]}>
           {t(`access.${lesson.access}`, { offer })}
         </Badge>

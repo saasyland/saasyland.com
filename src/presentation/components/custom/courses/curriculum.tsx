@@ -6,8 +6,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import type { Course } from "~/src/modules/course/course.types"
-import { isAvailable } from "~/src/modules/course/course.utils"
-import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import { isAvailable, isFreePreview } from "~/src/modules/course/course.utils"
+import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
 import { cn } from "~/src/lib/cn"
 import { wholeMinutes } from "~/src/lib/duration"
@@ -122,7 +122,7 @@ const ChapterSummary = ({ chapter }: { readonly chapter: Chapter }): JSX.Element
   const t = useTranslations("pages.courses")
 
   const recorded = chapter.lessons.filter((lesson) => !lesson.recording)
-  const previews = chapter.lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PREVIEW).length
+  const previews = chapter.lessons.filter((lesson) => isFreePreview(lesson)).length
   const durationMs = chapter.lessons.reduce((total, lesson) => total + (lesson.durationMs ?? 0), 0)
   const isPartlyRecorded = recorded.length > 0 && recorded.length < chapter.lessons.length
 

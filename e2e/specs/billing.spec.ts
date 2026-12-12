@@ -37,7 +37,6 @@ const purchaseSchema = zod.object({
 type SignedWebhook = zod.infer<typeof signedWebhookSchema>
 
 interface Purchase {
-  readonly checkout?: string
   readonly customer: string
   readonly product: string
 }
@@ -47,9 +46,9 @@ const deliver = async (request: APIRequestContext, { body, headers }: SignedWebh
   expect(response.ok()).toBe(true)
 }
 
-const placeOrder = async (request: APIRequestContext, { checkout, customer, product }: Purchase) => {
+const placeOrder = async (request: APIRequestContext, { customer, product }: Purchase) => {
   const response = await request.get("/__test/polar/billing-purchase", {
-    params: { customer, product, ...(checkout === undefined ? {} : { checkout }) },
+    params: { customer, product },
   })
   expect(response.ok()).toBe(true)
   return purchaseSchema.parse(await response.json())
@@ -143,29 +142,6 @@ test.describe("billing", () => {
     expect(new URL(page.url()).searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
     await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
     expect(errors).toEqual([])
-  })
-
-  test("a buyer back from Polar's checkout sees the payment received until Polar's order arrives, then a thank-you with the order listed", async ({
-    authPage,
-    page,
-    request,
-  }) => {
-    const customer = await signUp({ authPage, page, request }, { confirms: false })
-    const checkout = crypto.randomUUID()
-    const placed = await placeOrder(request, { checkout, customer, product: TEST_BILLING_PRODUCTS.KIT.id })
-
-    await openBilling(page, authPage, `?checkoutId=${checkout}&${POLAR_CUSTOMER_SESSION_TOKEN_PARAM}=polar_cst_e2e`)
-    await expect(page).toHaveURL(`${ROUTES.APP.BILLING}?checkoutId=${checkout}`)
-    await expect(page.getByRole("heading", { name: "Payment received", exact: true })).toBeVisible()
-    await expect(page.getByText("You have not bought anything yet.", { exact: true })).toBeVisible()
-
-    await deliver(request, placed.orderCreated)
-    await expect(listItem(page, TEST_BILLING_PRODUCTS.KIT.name).getByText("Pending", { exact: true })).toBeVisible()
-    await expect(page.getByRole("heading", { name: "Payment received", exact: true })).toBeVisible()
-
-    await deliver(request, placed.orderUpdated)
-    await expect(page.getByRole("heading", { name: "Thank you for your order", exact: true })).toBeVisible()
-    await expect(listItem(page, TEST_BILLING_PRODUCTS.KIT.name).getByText("Paid", { exact: true })).toBeVisible()
   })
 
   test("a customer who has not confirmed the address sees the orders and invoices, but not the portal, which refuses them", async ({

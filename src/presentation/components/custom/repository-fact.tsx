@@ -193,10 +193,6 @@ import { SEARCH_SNIPPET_COLUMNS, SOCIAL_IMAGE } from "~/src/lib/seo"
 import { TIER_FEATURE_VALUES, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
-import {
-  CHECKOUT_CONFIRMATION_POLL_MS,
-  CHECKOUT_CONFIRMATION_TIMEOUT_MS,
-} from "~/src/presentation/components/custom/billing/checkout-confirmation"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
@@ -271,8 +267,6 @@ const FACTS = {
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
   buyerRetentionMonths: MONTHS_IN_RANGE,
-  checkoutConfirmationPollSeconds: CHECKOUT_CONFIRMATION_POLL_MS / MILLISECONDS_PER_SECOND,
-  checkoutConfirmationTimeoutSeconds: CHECKOUT_CONFIRMATION_TIMEOUT_MS / MILLISECONDS_PER_SECOND,
   checkoutOverlayGraceSeconds: CHECKOUT_OVERLAY_GRACE_MS / MILLISECONDS_PER_SECOND,
   checkoutsPerMinute: CHECKOUT_RATE_LIMIT.max,
   cliActivate: cliCommand(CLI_COMMAND.ACTIVATE),

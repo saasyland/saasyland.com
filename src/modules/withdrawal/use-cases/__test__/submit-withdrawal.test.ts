@@ -141,6 +141,7 @@ describe("submit-withdrawal", () => {
     expect(acknowledgement).toMatchObject({
       from: env.RESEND_EMAIL_FROM,
       idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT}/${sha256(row?.id ?? "")}`,
+      replyTo: [CONTACT_EMAIL],
     })
     expect(acknowledgement.html).toContain('lang="pl-PL"')
     for (const value of ["Ada Buyer", WITHDRAWAL_ORDERS.BUYER.id, "buyer@example.test", "UTC"]) {
@@ -148,7 +149,7 @@ describe("submit-withdrawal", () => {
     }
   })
 
-  it("tells the site's contact address who withdrew, from which licence and order, on what terms, with links to the account and Polar", async () => {
+  it("tells the site's contact address who withdrew, from which licence and order, on what terms, with links to the account and Polar, and a reply reaches the buyer", async () => {
     signedOut()
 
     await executeMutation(submitWithdrawalMutation, statement({ email: "BUYER@example.test" }))
@@ -158,6 +159,7 @@ describe("submit-withdrawal", () => {
     expect(notification).toMatchObject({
       from: NOTIFICATIONS_EMAIL,
       idempotencyKey: `${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/${sha256(row?.id ?? "")}`,
+      replyTo: ["BUYER@example.test"],
       subject: "Withdrawal from Ada Buyer",
     })
     expect(notification.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)

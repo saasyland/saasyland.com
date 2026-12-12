@@ -25,6 +25,7 @@ const sendEmailSchema = zod.strictObject({
   from: sender,
   headers: zod.record(zod.string(), zod.string()).default({}),
   html: zod.string().min(1),
+  reply_to: zod.union([address, zod.array(address).min(1)]).optional(),
   subject: zod.string().min(1),
   to: zod.union([address, zod.array(address).min(1).max(MAX_RECIPIENTS)]),
 } satisfies { readonly [Key in keyof EmailApiOptions]?: zod.ZodType<EmailApiOptions[Key]> })
@@ -41,6 +42,7 @@ export interface SentEmail {
   readonly html: string
   readonly id: string
   readonly idempotencyKey: string | null
+  readonly replyTo: readonly string[]
   readonly subject: string
   readonly to: readonly string[]
 }
@@ -90,7 +92,15 @@ const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafePa
   if (previous !== undefined) {
     return Response.json(previous.reply)
   }
-  sentEmails.push(...delivery.data.emails.map(({ email, id }) => ({ ...email, id, idempotencyKey, to: [email.to].flat() })))
+  sentEmails.push(
+    ...delivery.data.emails.map(({ email: { reply_to: replyTo = [], ...email }, id }) => ({
+      ...email,
+      id,
+      idempotencyKey,
+      replyTo: [replyTo].flat(),
+      to: [email.to].flat(),
+    })),
+  )
   if (idempotencyKey !== null) {
     idempotentRequests.set(idempotencyKey, { body, reply: delivery.data.reply })
   }

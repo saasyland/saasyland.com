@@ -56,6 +56,7 @@ export const sendWithdrawalNotification = async ({ origin, statement, tier }: Wi
       ...(statement.userId !== null && { accountUrl: adminUserUrl(origin, statement.userId) }),
       ...(statement.polarOrderId !== null && { polarUrl: polarOrderUrl(statement.polarOrderId) }),
     }),
+    replyTo: statement.email,
     subject: createTranslator({ locale, messages })("subject", { name: statement.name }),
     to: CONTACT_EMAIL,
   })

@@ -29,6 +29,11 @@ describe("the website's access control", () => {
           "update",
           "delete",
         ],
+        "license": [
+          "assign",
+          "resend",
+          "revoke",
+        ],
         "newsletter": [
           "read",
           "create",
@@ -104,6 +109,11 @@ describe("the website's roles", () => {
           "read",
           "update",
           "delete",
+        ],
+        "license": [
+          "assign",
+          "resend",
+          "revoke",
         ],
         "newsletter": [
           "read",
@@ -205,6 +215,7 @@ describe("the order of the website's access control", () => {
       ["blog", ["read"]],
       ["category", ["create", "read", "update", "delete"]],
       ["course", ["create", "read", "update", "delete"]],
+      ["license", ["assign", "resend", "revoke"]],
       ["newsletter", ["read", "create", "send"]],
       ["order", ["read", "update", "refund"]],
       ["page", ["update"]],
@@ -218,6 +229,7 @@ describe("the order of the website's access control", () => {
       "blog",
       "category",
       "course",
+      "license",
       "newsletter",
       "order",
       "page",

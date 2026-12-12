@@ -69,7 +69,7 @@ Um status, um nível de acesso ou o tipo de um curso é o `Badge` do shadcn com 
 
 ## Todo componente cabe em um celular de 360 px [#every-component-fits-a-360-px-phone]
 
-Todo componente cabe em uma janela de 360 pixels CSS de largura nos nove idiomas e nunca faz a página rolar para o lado. Alemão, polonês e ucraniano são os mais longos, então um layout que cabe em inglês não prova nada.
+Todo componente cabe em uma janela de 360 pixels CSS de largura nos <RepositoryFact name="languages" /> idiomas e nunca faz a página rolar para o lado. Alemão, polonês e ucraniano são os mais longos, então um layout que cabe em inglês não prova nada.
 
 A 360 px, os cards das outras opções da seção de preços ficavam mais largos que a coluna deles em seis idiomas, de 5 px em alemão até 37 px em ucraniano, e a página inicial em ucraniano rolava 2 px para o lado. O grupo de botões da opção gratuita precisava de 256 a 288 px onde o card deixava 251 px, e nenhum dos dois links podia quebrar linha; em ucraniano, o botão do card de consultoria, com 264 px de largura, alargava a coluna que os dois cards compartilham. A verificação em `locales.spec.ts` roda a 390 px, onde o transbordamento ficava dentro do padding da página, então ela nunca falhava.
 

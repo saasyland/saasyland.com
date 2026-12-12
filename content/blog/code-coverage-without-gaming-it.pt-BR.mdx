@@ -6,7 +6,7 @@ metaDescription: "Mantenha a cobertura de código no máximo sem burlar a métri
 excerpt: "Um gate de cobertura que não permite nenhuma linha sem teste é fácil de satisfazer e fácil de falsificar, e os agentes de IA encontram todos os caminhos para contorná-lo. Este guia mostra como fazer de cada linha sem teste uma decisão: apagar a ramificação que não pode rodar, testar a que pode, fechar as válvulas de escape e conferir se os testes de fato verificam alguma coisa, com as recusas, os incidentes e uma sondagem de mutação do saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Fileiras de quadrados cinza cruzam uma linha ciano e saem brancos; em uma fileira, um quadrado riscado para antes da linha, e essa fileira continua com um quadrado a menos, sem nenhuma lacuna."
 tags:
@@ -135,12 +135,12 @@ Uma porcentagem de cobertura é uma fração, e as equipes discutem o numerador.
 
 O limite na configuração do saasyland.com está no máximo nas quatro métricas desde o primeiro commit que definiu um, em 6 de julho de 2026. O que ele mediu, não:
 
-| Configuração de                       | Exclusões | Arquivos-fonte medidos                  | O que ficou de fora                                                                  |
-| ------------------------------------- | --------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
-| 6 de julho de 2026, o primeiro limite | 16        | 62 de 307                               | `src/app/**`, a aplicação Next.js inteira, entre outros                              |
-| 6 de setembro de 2026, TanStack Start | 21        | 177 de 532                              | `src/routes/**` e cinco pastas de componentes: admin, app, auth, blog e landing page |
-| 12 de setembro de 2026                | 7         | 468 de 538                              | Arquivos gerados, os primitivos do shadcn e os helpers de teste                      |
-| Hoje                                  | 7         | <RepositoryFact name="coverageFiles" /> | Os mesmos sete padrões                                                               |
+| Configuração de                       | Exclusões                                    | Arquivos-fonte medidos                  | O que ficou de fora                                                                  |
+| ------------------------------------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
+| 6 de julho de 2026, o primeiro limite | 16                                           | 62 de 307                               | `src/app/**`, a aplicação Next.js inteira, entre outros                              |
+| 6 de setembro de 2026, TanStack Start | 21                                           | 177 de 532                              | `src/routes/**` e cinco pastas de componentes: admin, app, auth, blog e landing page |
+| 12 de setembro de 2026                | 7                                            | 468 de 538                              | Arquivos gerados, os primitivos do shadcn e os helpers de teste                      |
+| Hoje                                  | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Os listados abaixo                                                                   |
 
 Em julho, o gate passava no máximo enquanto media um arquivo-fonte em cada cinco. Depois da migração para o TanStack Start, ele media um em cada três, porque os novos arquivos de rota e cinco pastas de componentes de UI foram excluídos em vez de testados. Em 12 de setembro, um único commit removeu catorze exclusões e adicionou 32 arquivos de teste. Nada no limite mudou em nenhum desses meses. O número do relatório era verdadeiro todos os dias, e significou três coisas diferentes.
 
@@ -286,7 +286,7 @@ Cada padrão abaixo torna o código mais fácil de cobrir porque torna explícit
 
 - **Faça o parse na fronteira.** Os dados de uma requisição, do armazenamento ou de um provedor passam uma única vez por um schema e viram um tipo que não pode estar errado. Nada depois da fronteira tem fallbacks, e cada rejeição é uma entrada real e testada.
 - **Torne os estados impossíveis irrepresentáveis.** Um type guard como `canUpgrade`, uma união discriminada, uma lista não vazia: a função que recebe o valor não tem ramificação para o caso que não pode acontecer.
-- **Mantenha as decisões puras e os efeitos colaterais finos.** As nossas regras de reembolso são uma única função, `refundEligibility`, que recebe datas e retorna um de quatro resultados. O arquivo de teste dela tem 52 testes e roda em menos de um segundo, e os efeitos colaterais em volta dela, ler a licença e renderizar a página, quase não têm mais nada a decidir.
+- **Mantenha as decisões puras e os efeitos colaterais finos.** As nossas regras de reembolso são uma única função, `refundEligibility`, que recebe datas e retorna um de quatro resultados. O arquivo de teste dela roda em menos de um segundo, e os efeitos colaterais em volta dela, ler a licença e renderizar a página, quase não têm mais nada a decidir.
 - **Segure o trabalho em aberto no teste, e não com timers.** Um estado pendente é testado segurando a requisição aberta com `Promise.withResolvers()`, verificando a UI pendente, resolvendo dentro do `act` do React e verificando a UI ociosa. Um debounce é testado avançando um relógio falso pela própria constante do componente, e não esperando o tempo real.
 - **Deixe a biblioteca fazer o que ela foi configurada para fazer.** Cada ramificação que reimplementa o comportamento de uma biblioteca é uma ramificação a cobrir e uma chance de discordar dela.
 

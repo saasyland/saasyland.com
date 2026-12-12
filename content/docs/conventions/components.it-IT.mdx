@@ -68,7 +68,7 @@ Uno stato, un livello di accesso o il tipo di un corso è il `Badge` di shadcn c
 
 ## Ogni componente sta in un telefono da 360 px [#every-component-fits-a-360-px-phone]
 
-Ogni componente sta in una finestra larga 360 pixel CSS in tutte e nove le lingue e non fa mai scorrere la pagina in orizzontale. Tedesco, polacco e ucraino sono le lingue più lunghe, quindi un layout che sta in inglese non dimostra nulla.
+Ogni componente sta in una finestra larga 360 pixel CSS in tutte le <RepositoryFact name="languages" /> lingue e non fa mai scorrere la pagina in orizzontale. Tedesco, polacco e ucraino sono le lingue più lunghe, quindi un layout che sta in inglese non dimostra nulla.
 
 A 360 px, le card delle altre opzioni della sezione prezzi erano più larghe della loro colonna in sei lingue, da 5 px in tedesco fino a 37 px in ucraino, e la pagina iniziale in ucraino scorreva di 2 px in orizzontale. Il gruppo di pulsanti dell’opzione gratuita richiedeva da 256 a 288 px dove la sua card ne lasciava 251, e nessuno dei suoi due link poteva andare a capo; in ucraino, il pulsante della card della consulenza, largo 264 px, allargava la colonna che le due card condividono. Il controllo in `locales.spec.ts` gira a 390 px, dove l’overflow restava dentro il padding della pagina, quindi non è mai fallito.
 

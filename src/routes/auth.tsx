@@ -77,7 +77,7 @@ const AuthLayout = (): JSX.Element => {
         <div className="flex w-full max-w-(--form-width) flex-col">
           <Outlet />
         </div>
-        <WithdrawalLink className="mt-auto w-full max-w-(--form-width) pt-10 lg:absolute lg:bottom-3 lg:mt-0 lg:pt-0" />
+        <WithdrawalLink className="mt-auto w-full max-w-(--form-width) pt-10 lg:absolute lg:bottom-3 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2 lg:pt-0" />
       </main>
     </div>
   )

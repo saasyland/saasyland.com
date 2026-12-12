@@ -223,7 +223,7 @@ export const CONTENT_FLOWS = [
         title: "keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at",
       },
       { spec: "blog-share.spec.ts", title: "shares by link without JavaScript" },
-      { spec: "blog-share.spec.ts", title: "links every section of the post to itself" },
+      { spec: "blog-share.spec.ts", title: "links every section of the post to itself, from its words and from its copy link" },
     ],
   },
   {

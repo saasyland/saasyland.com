@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
-import { screen } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
@@ -47,21 +47,24 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const ChangelogPage = () => changelogPage.useContent(PATH, PAGE)
+const ChangelogPage = ({ path }: Readonly<{ path: string }>) => changelogPage.useContent(path, PAGE)
 
-it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
-  await changelogPage.preload(PATH)
+const renderPage = (path: string) =>
   renderWithRouter(
     <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
       <RootProvider theme={{ enabled: false }}>
         <DocsLayout tree={{ children: [], name: "Docs" }}>
           <Suspense>
-            <ChangelogPage />
+            <ChangelogPage path={path} />
           </Suspense>
         </DocsLayout>
       </RootProvider>
     </IntlProvider>,
   )
+
+it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
+  await changelogPage.preload(PATH)
+  renderPage(PATH)
 
   expect(await screen.findByRole("heading", { level: 1, name: PAGE.title })).toBeInTheDocument()
   expect(screen.getByRole("article")).toHaveAttribute("id", DOCS_CONTENT_ID)
@@ -71,4 +74,14 @@ it("renders an older page of the changelog in the docs article with its title, i
   expect(screen.getAllByRole("link", { name: "Monday, November 30" }).at(0)).toHaveAttribute("href", "/docs/project/changelog#2026-11-30")
   expect(screen.getAllByRole("link", { name: "Friday, November 27" }).at(0)).toHaveAttribute("href", "#2026-11-27")
   expect(screen.queryByRole("link", { name: "Days of page 2" })).not.toBeInTheDocument()
+})
+
+it("loads a page that its route did not preload while its section waits", async () => {
+  await act(() => renderPage("en-US/3.mdx"))
+
+  expect(screen.getByText("Changes of page 3")).toBeInTheDocument()
+})
+
+it("refuses a page the changelog does not have", async () => {
+  await expect(changelogPage.preload("en-US/99.mdx")).rejects.toThrow("No changelog page at en-US/99.mdx")
 })

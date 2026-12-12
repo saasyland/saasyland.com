@@ -2,7 +2,7 @@ import { globSync } from "node:fs"
 import { join, relative } from "node:path"
 import type { Plugin } from "vite-plus"
 
-import { type ChangelogPages, listChangelogPages } from "../src/integrations/fumadocs/fumadocs.changelog.ts"
+import { type ChangelogPages, listChangelogEntries, listChangelogPages } from "../src/integrations/fumadocs/fumadocs.changelog.ts"
 import { CHANGELOG_DIRECTORY } from "../src/lib/changelog.ts"
 import { toScriptJson } from "../src/lib/script-json.ts"
 
@@ -12,6 +12,7 @@ const RESOLVED_MODULE_IDS = /^\0virtual:changelog-pages(?:\/|$)/u
 const RESOLVED = "\0"
 export const PAGE_MODULE = new RegExp(`^${MODULE_ID}/(?<path>(?<locale>[\\w-]+)/(?<page>\\d+)\\.mdx)$`, "u")
 const CHANGELOG_PAGES = "content/docs/project/changelog.*.mdx"
+const CHANGELOG_PAGE_FILE = /\/content\/docs\/project\/changelog\.[\w-]+\.mdx$/u
 const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
 
 type Pages = ReadonlyMap<string, ChangelogPages>
@@ -48,19 +49,24 @@ export const changelogPages = (): Plugin => {
     return built
   }
 
+  const watchEntries = (context: { addWatchFile: (file: string) => void }): void => {
+    if (config.serving) {
+      for (const file of globSync(`${CHANGELOG_DIRECTORY}/*.mdx`, { cwd: config.root })) {
+        context.addWatchFile(join(config.root, file))
+      }
+    }
+  }
+
   return {
     configResolved({ command, root }) {
       Object.assign(config, { root, serving: command === "serve" })
     },
+    enforce: "pre",
     load: {
       filter: { id: RESOLVED_MODULE_IDS },
       async handler(id) {
         const module = id.slice(RESOLVED.length)
-        if (config.serving) {
-          for (const file of globSync(`${CHANGELOG_DIRECTORY}/*.mdx`, { cwd: config.root })) {
-            this.addWatchFile(join(config.root, file))
-          }
-        }
+        watchEntries(this)
         const pages = await pagesOf()
 
         if (module === MODULE_ID) {
@@ -80,6 +86,15 @@ export const changelogPages = (): Plugin => {
     resolveId: {
       filter: { id: MODULE_IDS },
       handler: (id) => `${RESOLVED}${id}`,
+    },
+    transform: {
+      filter: { id: CHANGELOG_PAGE_FILE },
+      handler(source, id) {
+        watchEntries(this)
+
+        return listChangelogEntries({ cwd: config.root, path: id, source })
+      },
+      order: "pre",
     },
     watchChange(id) {
       if (!relative(join(config.root, CHANGELOG_DIRECTORY), id).startsWith("..")) {

@@ -15,8 +15,7 @@ const MESSAGE_EXTENSION = ".json"
 const GENERATED = ":(attr:linguist-generated)"
 const DEPENDENCIES = "node_modules"
 const BINARIES = ".bin"
-const CORE_DERIVED = ["generate:cn"]
-const ROUTE_TREE = "generate:routes"
+const DERIVED_SCRIPTS = ["generate:cn", "generate:routes"]
 const TYPE_CHECK = ["run", "check:types"]
 const FORMAT = ["x", "vp", "fmt"]
 const TRANSLATION_CHECK = ["run", "check:i18n"]
@@ -139,16 +138,8 @@ const copyProject = ({ kept, sources }: FeatureRemoval, root: string): void => {
   symlinkSync(resolve(DEPENDENCIES), join(root, DEPENDENCIES))
 }
 
-const derivedScripts = (removed: readonly Feature[]): string[] => [
-  ...CORE_DERIVED,
-  ...Object.values(FEATURE)
-    .filter((feature) => !removed.includes(feature))
-    .flatMap((feature) => FEATURES[feature].derive ?? []),
-  ROUTE_TREE,
-]
-
 const siteChecks = (removal: FeatureRemoval, root: string): boolean =>
-  derivedScripts(removal.removed).every((script) => runCommand("bun", ["run", script], { cwd: root }).status === 0) &&
+  DERIVED_SCRIPTS.every((script) => runCommand("bun", ["run", script], { cwd: root }).status === 0) &&
   runCommand("bun", [...FORMAT, ...removal.sources.keys()], { cwd: root }).status === 0 &&
   runCommand("bun", TYPE_CHECK, { cwd: root }).status === 0 &&
   runCommand("bun", TRANSLATION_CHECK, { cwd: root }).status === 0

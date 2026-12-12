@@ -24,7 +24,6 @@ bun install --frozen-lockfile
 1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (перевірки pre-commit, хук повідомлення коміту і хук `post-checkout`, який встановлює диспетчер у нових робочих деревах).
 2. Запускає `scripts/verify-git-hooks.ts`, що перериває встановлення з помилкою, якщо Git не запускатиме цей диспетчер, і виводить команду, яка це виправляє.
 3. Запускає `bun run generate:cn`, що будує таблиці злиття класів у `.source/cn-tables.ts`.
-4. Запускає `bun run content`, що генерує колекції Fumadocs у `.source/`.
 
 Кожне робоче дерево Git є окремою робочою копією з власними `node_modules` і диспетчером, тож запускайте встановлення і в кожному новому робочому дереві; [Git і pull request](/docs/conventions/git-workflow#hooks-in-every-worktree) пояснює чому.
 
@@ -39,7 +38,7 @@ bunx vp hooks status
 
 ## Без скриптів життєвого циклу
 
-Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf-typegen`, що перегенеровує `src/types/worker-configuration.d.ts` з `wrangler.jsonc`, а потім `generate:cn` і `content`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
+Якщо ви встановлюєте з `--ignore-scripts`, як це робить CI, після цього запустіть `bun run typegen`. Він запускає `cf-typegen`, що перегенеровує `src/types/worker-configuration.d.ts` з `wrangler.jsonc`, а потім `generate:cn`. Git-хуків він не встановлює, тож на власному комп'ютері користуйтеся звичайним встановленням: без диспетчера Git робить коміти, не запускаючи перевірок хука `pre-commit`.
 
 ## Додатково
 
@@ -68,7 +67,7 @@ git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable
 
 **Bun повідомляє про заблоковані скрипти postinstall.** Bun запускає інсталяційні скрипти залежності, лише коли її перелічує `trustedDependencies` у `package.json`, а `bun pm untrusted` показує решту. Застосунку жоден із них не потрібен: CI встановлює з `--ignore-scripts` і все одно збирає його. Нічого робити не треба.
 
-**Бракує `.source/cn-tables.ts` або колекцій документації.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source`. Запустіть `bun run typegen`.
+**Бракує `.source/cn-tables.ts`.** Встановлення пройшло без своїх скриптів, або `bun run clean` видалив `.source`. Запустіть `bun run typegen`.
 
 **`bunx vp hooks status` не знаходить диспетчера в робочому дереві.** Запустіть `bun install --frozen-lockfile` у цьому робочому дереві. Доти Git не запускає там жодних хуків.
 

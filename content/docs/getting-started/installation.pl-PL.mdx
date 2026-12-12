@@ -24,7 +24,6 @@ Gdy pakiety są już na miejscu, skrypt cyklu życia `prepare`:
 1. Uruchamia `vp config --no-agent`, który instaluje dyspozytor hooków Git dla `.vite-hooks/` (kontrole pre-commit, hook komunikatu commita i hook `post-checkout`, który instaluje dyspozytor w nowych worktree).
 2. Uruchamia `scripts/verify-git-hooks.ts`, który przerywa instalację błędem, gdy Git nie uruchomiłby tego dyspozytora, i wypisuje polecenie, które to naprawia.
 3. Uruchamia `bun run generate:cn`, który buduje tablice scalania klas w `.source/cn-tables.ts`.
-4. Uruchamia `bun run content`, który generuje kolekcje Fumadocs w `.source/`.
 
 Każdy worktree Git to osobna kopia robocza z własnym `node_modules` i własnym dyspozytorem, więc instalację uruchom też w każdym nowym worktree; [Git i pull requesty](/docs/conventions/git-workflow#hooks-in-every-worktree) wyjaśniają dlaczego.
 
@@ -39,7 +38,7 @@ Pierwsze polecenie wypisuje `.vite-hooks/_`. Drugie zgłasza zainstalowany dyspo
 
 ## Bez skryptów cyklu życia
 
-Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf-typegen`, które generuje ponownie `src/types/worker-configuration.d.ts` na podstawie `wrangler.jsonc`, a potem `generate:cn` i `content`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
+Jeśli instalujesz z `--ignore-scripts`, tak jak CI, uruchom potem `bun run typegen`. Uruchamia ono `cf-typegen`, które generuje ponownie `src/types/worker-configuration.d.ts` na podstawie `wrangler.jsonc`, a potem `generate:cn`. Nie instaluje hooków Git, więc na własnym komputerze zostań przy zwykłej instalacji: bez dyspozytora Git tworzy commity bez kontroli hooka `pre-commit`.
 
 ## Opcjonalne dodatki
 
@@ -68,7 +67,7 @@ Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Git
 
 **Bun zgłasza zablokowane skrypty postinstall.** Bun uruchamia skrypty instalacyjne zależności tylko wtedy, gdy wymienia ją `trustedDependencies` w `package.json`, a `bun pm untrusted` pokazuje pozostałe. Aplikacja nie potrzebuje żadnego z nich: CI instaluje z `--ignore-scripts` i buduje ją bez nich. Nic nie trzeba robić.
 
-**Brakuje `.source/cn-tables.ts` albo kolekcji dokumentacji.** Instalacja przebiegła bez swoich skryptów albo `bun run clean` usunęło `.source`. Uruchom `bun run typegen`.
+**Brakuje `.source/cn-tables.ts`.** Instalacja przebiegła bez swoich skryptów albo `bun run clean` usunęło `.source`. Uruchom `bun run typegen`.
 
 **`bunx vp hooks status` nie znajduje dyspozytora w worktree.** Uruchom `bun install --frozen-lockfile` w tym worktree. Do tego czasu Git nie uruchamia tam żadnych hooków.
 

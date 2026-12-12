@@ -9,19 +9,19 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 ## 開発とビルド
 
-| スクリプト         | 実行内容                                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`              | `generate:cn`、`db:migrate:local`、そして `development` 環境の `vp dev` を <RepositoryFact name="devServerOrigin" /> で実行                  |
-| `build`            | `build:preview` と同じ                                                                                                                       |
-| `build:preview`    | `dist` のクリーン、`generate:cn`、`content`、`preview` 向けの `vp build`、`scripts/verify-build.ts preview`、`scripts/generate-seo-files.ts` |
-| `build:production` | `production` 向けに同じ手順を実行                                                                                                            |
-| `build:test`       | `test` 環境向けに同じ手順を実行                                                                                                              |
-| `start`            | 最新のビルドを `vp preview` で <RepositoryFact name="localServerOrigin" /> に配信                                                            |
-| `start:test`       | テスト用ビルドの `vp preview`                                                                                                                |
+| スクリプト         | 実行内容                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `dev`              | `generate:cn`、`db:migrate:local`、そして `development` 環境の `vp dev` を <RepositoryFact name="devServerOrigin" /> で実行       |
+| `build`            | `build:preview` と同じ                                                                                                            |
+| `build:preview`    | `dist` のクリーン、`generate:cn`、`preview` 向けの `vp build`、`scripts/verify-build.ts preview`、`scripts/generate-seo-files.ts` |
+| `build:production` | `production` 向けに同じ手順を実行                                                                                                 |
+| `build:test`       | `test` 環境向けに同じ手順を実行                                                                                                   |
+| `start`            | 最新のビルドを `vp preview` で <RepositoryFact name="localServerOrigin" /> に配信                                                 |
+| `start:test`       | テスト用ビルドの `vp preview`                                                                                                     |
 
 `verify-build.ts` は、まず `.wrangler/deploy/config.json` が `dist/server/wrangler.json` を指していること、そしてこのファイルが `wrangler.jsonc` でその環境に指定された Worker をデプロイすることを確認します。続いて、ローカライズされたホームページと法的ページのドキュメント言語・正規リンク・代替リンク、フォント、ロケールエイリアスと、Worker がリクエストごとに描画するパス（`REQUEST_RENDERED_ROUTES`）配下のページがプリレンダリングされていないこと、すべてのドキュメントページと公開済みのブログ記事がプリレンダリングされていること、クライアントのアセットが `cloudflare:workers` をインポートしていないこと、ブラウザーのエントリースクリプトの静的インポートにページ名前空間のメッセージのローダーが含まれていないこと、Polar のチェックアウトの埋め込みが、購入者がチェックアウトを始めたときに `import()` だけが読み込む 1 つのクライアントのアセットに収まっていること、そして Worker がコールドスタートで読み込むコードが小さいままであることを確認します。`dist/server/index.js` の静的インポートは `@polar-sh`、`drizzle-orm`、`resend` に到達してはならず、合計が `BOOT_CLOSURE_MAX_BYTES` 以下でなければなりません（[パフォーマンス](/docs/conventions/performance)を参照）。`verify-build.ts` は、プリレンダリングされた各ページの `modulepreload` ヒントが自身のエントリーのヒントだけで、低優先度であることも確認します。`generate-seo-files.ts` は、各ページ自身のメタデータから `sitemap.xml` と各ロケールのブログフィードを書き出し、プリレンダリングされたすべてのページのソーシャルカードと組織のロゴを描画します。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
 
-`dev` は `content` を実行しません。`vp dev` が起動時に `.source` のコンテンツコレクションを自分で書き出します。`dev`、`start`、`start:test` は `X_LOCAL_OBSERVABILITY=false` を設定し、Miniflare のローカルトレース記録を無効にします。この記録はすべてのリクエストとモジュールの読み込みを Worker を実行するスレッド上で保存し、保存したものを削除しません。
+`dev`、`start`、`start:test` は `X_LOCAL_OBSERVABILITY=false` を設定し、Miniflare のローカルトレース記録を無効にします。この記録はすべてのリクエストとモジュールの読み込みを Worker を実行するスレッド上で保存し、保存したものを削除しません。
 
 ## デプロイ
 
@@ -106,11 +106,10 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 
 | スクリプト        | 実行内容                                                                                                                                                                                                                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content`         | `fumadocs-mdx`: `content/` から `.source/` を生成します                                                                                                                                                                                                                                                        |
 | `generate:cn`     | `src/lib/cn.config.ts` から `.source/cn-tables.ts` にクラスマージ用のテーブルを生成します                                                                                                                                                                                                                      |
 | `generate:routes` | `scripts/generate-routes.ts`: 開発サーバーもビルドも使わずに Vite の設定を解決し、TanStack Start のプラグインに `src/routeTree.gen.ts` を書き出させます                                                                                                                                                        |
 | `cf-typegen`      | `development` 向けの `wrangler types`: `src/types/worker-configuration.d.ts` を再生成します                                                                                                                                                                                                                    |
-| `typegen`         | `cf-typegen`、`generate:cn`、`content`                                                                                                                                                                                                                                                                         |
+| `typegen`         | `cf-typegen`、`generate:cn`                                                                                                                                                                                                                                                                                    |
 | `deps:audit`      | `scripts/audit-dependencies.ts`: 本番依存関係に `bun audit` を実行し、`src/data/dependency-audit.ts` に有効な例外のない high または critical のアドバイザリーがあれば失敗します。[依存関係](/docs/conventions/dependencies#security-advisories)を参照                                                          |
 | `deps:sbom`       | cdxgen で `bun.lock` から本番依存関係の CycloneDX SBOM `sbom.cdx.json` を書き出し、続いて `scripts/verify-sbom.ts` が `package.json` のすべての依存関係が載っていることを確認します。[CI/CD](/docs/tooling/ci-cd#checks)を参照                                                                                 |
 | `deps:update`     | `scripts/update-dependencies.ts`: 新しい Vite+ があれば `vp migrate`、範囲指定のすべての依存関係に `bun update --latest`、続いて `skills:update` を実行して各 GitHub Action を最新リリースに固定し、新しいリリースがある固定パッケージを表示します。[依存関係](/docs/conventions/dependencies#upgrading)を参照 |
@@ -119,7 +118,7 @@ metaDescription: "package.json のすべてのスクリプトと、その実行�
 | `clean`           | `.source`、`.tanstack`、`.wrangler`、`dist`、`coverage`、Playwright の出力、`*.tsbuildinfo` を削除します                                                                                                                                                                                                       |
 | `clean:deep`      | `clean` に加えて `node_modules`                                                                                                                                                                                                                                                                                |
 | `clean:hardcore`  | `clean:deep` に加えて `bun.lock` と `skills-lock.json`                                                                                                                                                                                                                                                         |
-| `prepare`         | インストール時に実行: `vp config --no-agent`（Git フック）、`scripts/verify-git-hooks.ts`、`generate:cn`、`content`                                                                                                                                                                                            |
+| `prepare`         | インストール時に実行: `vp config --no-agent`（Git フック）、`scripts/verify-git-hooks.ts`、`generate:cn`                                                                                                                                                                                                       |
 
 `clean` は、ローカルの開発用およびテスト用データベースと、デプロイスクリプトが書き出したシークレットファイルを含む `.wrangler` を削除します。残しておきたいローカルデータがあれば、先にエクスポートしてください。
 

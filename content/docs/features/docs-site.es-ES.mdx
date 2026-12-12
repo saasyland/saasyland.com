@@ -10,7 +10,7 @@ metaTitle: "Sitio de documentación con Fumadocs y MDX"
 - Las páginas son `content/docs/<section>/<page>.<locale>.mdx` para todos los idiomas.
 - `meta.<locale>.json` en cada carpeta define el título de la sección, su icono y el orden de las páginas. El icono es uno de los de `DOCS_ICONS` en `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` usa el analizador `dot`, `en-US` como idioma predeterminado y de reserva, y `hideLocale: "always"`, porque la aplicación gestiona el prefijo de idioma por su cuenta.
-- `bun run content` genera `.source` a partir de `fumadocs.config.ts`.
+- El plugin de Vite de Fumadocs compila cada página con las opciones de `fumadocs.config.ts`, y `fumadocs.collections.ts` declara las colecciones de las que el navegador carga el MDX compilado de una página.
 
 ## Rutas
 
@@ -38,7 +38,7 @@ Las páginas de la documentación cumplen WCAG 2.2 AA en ambos temas. Los bloque
 1. Escribe `<page>.en-US.mdx` con `title` y `description`, y una `metaDescription` más corta cuando los resultados de búsqueda cortarían la descripción (consulta [Búsqueda y vistas previas en redes sociales](/docs/features/seo#search-titles-and-descriptions)).
 2. Añade el slug a `meta.en-US.json` y a cada `meta.<locale>.json` en el mismo orden.
 3. Añade la traducción de cada uno de los demás idiomas, con bloques de código idénticos byte a byte.
-4. Ejecuta `bun run check:content` (también forma parte de `bun run check`) y `bun run content`.
+4. Ejecuta `bun run check:content` (también forma parte de `bun run check`).
 
 `bun run build` prerenderiza cada página de la documentación en todos los idiomas.
 

@@ -10,7 +10,7 @@ import { DocsPagePending } from "~/src/presentation/components/custom/docs-pendi
 
 const DocumentationPage = () => {
   const page = Route.useLoaderData()
-  const content = docsContent.useContent(page.path)
+  const content = docsContent.useContent(page)
 
   return (
     <>

@@ -10,7 +10,7 @@ metaDescription: "Як сайт /docs будується з MDX-сторінок
 - Сторінки — це файли `content/docs/<section>/<page>.<locale>.mdx` для кожної мови.
 - `meta.<locale>.json` у кожній теці задає назву розділу, іконку й порядок сторінок. Іконка — одне зі значень `DOCS_ICONS` у `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` використовує парсер `dot`, `en-US` як типову й резервну мову та `hideLocale: "always"`, бо префіксом мови застосунок керує сам.
-- `bun run content` генерує `.source` з `fumadocs.config.ts`.
+- Плагін Fumadocs для Vite компілює кожну сторінку з параметрами з `fumadocs.config.ts`, а `fumadocs.collections.ts` оголошує колекції, з яких браузер завантажує скомпільований MDX сторінки.
 
 ## Маршрути
 
@@ -38,7 +38,7 @@ metaDescription: "Як сайт /docs будується з MDX-сторінок
 1. Напишіть `<page>.en-US.mdx` з полями `title` і `description`, а також коротшим `metaDescription`, якщо результати пошуку обрізали б опис (див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo#search-titles-and-descriptions)).
 2. Додайте slug до `meta.en-US.json` і до кожного іншого `meta.<locale>.json` у тому самому порядку.
 3. Додайте переклад для кожної іншої мови з побайтово ідентичними блоками коду.
-4. Запустіть `bun run check:content` (входить до `bun run check`) і `bun run content`.
+4. Запустіть `bun run check:content` (входить до `bun run check`).
 
 `bun run build` попередньо рендерить кожну сторінку документації всіма мовами.
 

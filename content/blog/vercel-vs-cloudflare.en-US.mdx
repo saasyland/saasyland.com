@@ -712,7 +712,7 @@ An isolate has 128 MB of memory, and the Worker must start within one second. Si
 Stack traces from bundled code are hard to read without source maps, and source maps make the upload bigger. saasyland.com turned them off after the Cloudflare Vite plugin began uploading them by default: with about 3,300 modules, the maps doubled the upload and Cloudflare’s API rejected it as "multipart: message too large", as [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94) records. The setting is still off:
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

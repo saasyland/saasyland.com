@@ -5,7 +5,7 @@ metaTitle: "Cloudflare Workers：エントリーとデプロイ"
 metaDescription: "Worker のエントリー、ロケールミドルウェア、Worker が読み込むバインディング、Cloudflare Workers へのデプロイ方法。"
 ---
 
-アプリケーションは 1 つの Cloudflare Worker として動作します。`@cloudflare/vite-plugin` がビルドを行い、`CLOUDFLARE_ENV` で Wrangler の環境を選択します。`wrangler.jsonc` は `main` を `./src/server.ts` に設定し、`nodejs_compat` とオブザーバビリティを有効にし、静的ファイルを `ASSETS` バインディング経由で配信します。デプロイされたバージョンにある静的ファイルを指すリクエストは、Worker を実行せずに Cloudflare が配信し、それ以外にはすべて Worker が応答します。すべてのページ（`html_handling` が `none` で、プリレンダリングされたページは `<path>/index.html` として保存され、ページのアドレスがこの名前を指すことはないため）と、存在しないすべてのファイルです（[静的ファイルとデプロイ](#static-files-and-deploys)を参照）。ソースマップはアップロードしません（`upload_source_maps` は `false`）。Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えるためです。
+アプリケーションは 1 つの Cloudflare Worker として動作します。`@cloudflare/vite-plugin` がビルドを行い、`CLOUDFLARE_ENV` で Wrangler の環境を選択します。`wrangler.jsonc` は `main` を `./src/server.ts` に設定し、`nodejs_compat` がデフォルトで有効になる互換性日付を設定し、オブザーバビリティを有効にし、静的ファイルを `ASSETS` バインディング経由で配信します。同じ日付により、受け取るすべてのリクエストに訪問者の接続が切れると中断される `request.signal` が付くため、TanStack Start と React は誰も受け取らないページのレンダリングをやめます。デプロイされたバージョンにある静的ファイルを指すリクエストは、Worker を実行せずに Cloudflare が配信し、それ以外にはすべて Worker が応答します。すべてのページ（`html_handling` が `none` で、プリレンダリングされたページは `<path>/index.html` として保存され、ページのアドレスがこの名前を指すことはないため）と、存在しないすべてのファイルです（[静的ファイルとデプロイ](#static-files-and-deploys)を参照）。ソースマップはアップロードしません（`upload_source_maps` は `false`）。Worker とソースマップを合わせると、Cloudflare が 1 回のアップロードで受け付けるサイズを超えるためです。
 
 | 環境          | Worker                  | D1、KV、R2                             | ドメイン                                  |
 | ------------- | ----------------------- | -------------------------------------- | ----------------------------------------- |

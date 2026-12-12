@@ -719,7 +719,7 @@ Un isolate ha 128 MB di memoria, e il Worker deve avviarsi entro un secondo. Dal
 Gli stack trace del codice in bundle sono difficili da leggere senza source map, e le source map rendono l’upload più grande. saasyland.com le ha disattivate dopo che il plugin Vite di Cloudflare ha iniziato a caricarle per impostazione predefinita: con circa 3.300 moduli, le map raddoppiavano l’upload e l’API di Cloudflare lo rifiutava con «multipart: message too large», come registra il [commit 704bbef](https://github.com/saasyland/saasyland.com/commit/704bbef94). L’impostazione è ancora disattivata:
 
 ```jsonc title="wrangler.jsonc"
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
   "keep_vars": true,
   "upload_source_maps": false,
   "observability": {

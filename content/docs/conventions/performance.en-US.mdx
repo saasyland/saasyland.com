@@ -461,6 +461,14 @@ Three other ways to make the landing page lighter were measured and left out:
 - **An SVG sprite.** The 122 icons inlined in the HTML are 52 KB of it, but only 1.8 KB with brotli, because they repeat. A sprite would save at most that and add a request.
 - **Fewer messages in the HTML.** TanStack Start hands the query cache to the browser in a script of 94 KB, 14.3 KB with brotli. It holds the page's own locale only: the namespaces that the root route and the landing page load, which hydration needs, and the GitHub star count. The landing page does not render every root namespace, but every component reads its own namespace on any page (see [Translations and content](/docs/conventions/translations)), so loading fewer would change that convention.
 
+Within the docs, the German and Polish glossary tables and the user-flow inventory still came with the MDX components that every docs page, and the header's idle preload, downloads, although only the two style guides, the test coverage page and the roadmap print them. They are now `virtual:repository-tables/glossary` and `virtual:repository-tables/flows`, which `repository-fact.tsx` loads with `import()` when a page names one of their tables and reads with `use()`: server rendering waits for them, and hydration keeps the server's HTML until they arrive. `scripts/verify-build.ts` fails the build when a client asset imports either of them statically. On `bun run build:test` builds:
+
+| Script, compressed with Brotli                                 | Before   | After    |
+| -------------------------------------------------------------- | -------- | -------- |
+| The docs' MDX components                                       | 70.1 KiB | 42.1 KiB |
+| The glossary tables, on the style guides only                  |  —       | 5.6 KiB  |
+| The user flows, on the test coverage page and the roadmap only |  —       | 22.5 KiB |
+
 ## Pages load CSS and fonts first
 
 No page needs JavaScript for its first paint: public pages are prerendered, and the Worker streams the HTML of the pages it renders for each request. TanStack Start emits a `modulepreload` hint for every chunk a page may need, more than a hundred on the landing page and 200 on `/courses`, and under a simulated mobile network they compete with the stylesheet and fonts. The root route renders its head with `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) instead of TanStack Router's `HeadContent`: it reads the same tags with `useTags` and passes them through `stripDependencyPreloads`, which drops every hint but the one for the page's own entry script, the module script that TanStack Start's manifest names, and gives that one `fetchpriority="low"`:

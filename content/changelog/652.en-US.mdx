@@ -1,0 +1,1 @@
+- Added: every production deploy runs the published CLI's `init` in a dry run with a test licence against saasyland.com, so a release whose licensed download breaks fails the deploy run instead of every customer's `init`. It starts once the `CLI_TEST_LICENSE_KEY` secret is set in the GitHub `Production` environment.

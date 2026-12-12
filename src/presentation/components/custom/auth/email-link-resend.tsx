@@ -28,7 +28,7 @@ export const ResendLinkButton = ({
   variant = "default",
 }: ResendLinkButtonProps): JSX.Element => (
   <Button
-    className={cn("h-11 gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]", className)}
+    className={cn("h-11 gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]", className)}
     data-testid="email-link-resend-button"
     isDisabled={cooldownSeconds > 0}
     isPending={isPending}

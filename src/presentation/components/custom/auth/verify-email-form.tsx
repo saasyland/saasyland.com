@@ -34,7 +34,7 @@ const routeApi = getRouteApi("/auth/verify-email")
 
 const fieldSchema = verificationZodSchemas.sendVerificationEmail.pick({ email: true })
 
-const PRIMARY_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]"
+const PRIMARY_CLASS = "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]"
 const SECONDARY_LINK_CLASS =
   "inline-flex h-11 items-center justify-center self-center text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-exp hover:text-foreground hover:underline"
 

@@ -283,6 +283,7 @@ const tooling = {
       "./scripts/admin-data-lint-plugin.ts",
       "./scripts/code-style-lint-plugin.ts",
       "./scripts/hydration-lint-plugin.ts",
+      "./scripts/performance-lint-plugin.ts",
       "./scripts/radius-lint-plugin.ts",
       "./scripts/type-lint-plugin.ts",
     ],
@@ -298,7 +299,18 @@ const tooling = {
       },
       {
         files: ["src/**"],
-        rules: { "radius/no-off-scale": "error", "type/mono-for-code": "error", "type/no-off-scale": "error" },
+        rules: {
+          "performance/no-inert": "error",
+          "performance/starting-end-value": "error",
+          "performance/transition-names-property": "error",
+          "radius/no-off-scale": "error",
+          "type/mono-for-code": "error",
+          "type/no-off-scale": "error",
+        },
+      },
+      {
+        files: ["src/lib/checkout-overlay.ts"],
+        rules: { "performance/no-inert": "off" },
       },
       {
         files: ["src/presentation/social-card.tsx"],
@@ -315,6 +327,9 @@ const tooling = {
           "hydration/no-clock-or-locale-in-render": "off",
           "no-await-in-loop": "off",
           "no-magic-numbers": "off",
+          "performance/no-inert": "off",
+          "performance/starting-end-value": "off",
+          "performance/transition-names-property": "off",
           "radius/no-off-scale": "off",
           "type/mono-for-code": "off",
           "type/no-off-scale": "off",

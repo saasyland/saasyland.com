@@ -38,7 +38,7 @@ const ResetPasswordPage = (): JSX.Element => {
             <Link
               className={cn(
                 buttonVariants(),
-                "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,transform]",
+                "h-11 w-full gap-2 px-5 text-body-sm font-semibold transition-[background-color,color,translate]",
               )}
               search={{ redirect }}
               to={ROUTES.AUTH.FORGOT_PASSWORD}

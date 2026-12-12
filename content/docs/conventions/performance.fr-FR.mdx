@@ -238,6 +238,8 @@ Une fois la page hydratée, React n’ajoute que ce qui demande un script, comme
 
 L’ouvrir ne rend jamais la page `inert`. Définir `inert` sur la page recalcule les styles de tous ses éléments : sur `/` avec le processeur ralenti quatre fois, le définir prenait 73 ms et le lever 58 ms. Pour garder les technologies d’assistance dans une surcouche, définissez `aria-hidden` sur tout ce qui se trouve en dehors, ce qui prenait de 3 à 5 ms ; Chromium ne retire pas le reste de la page de son arbre d’accessibilité pour le seul `aria-modal="true"` ([Accessibilité](/docs/conventions/accessibility)).
 
+`performance/no-inert`, dans `scripts/performance-lint-plugin.ts`, fait échouer `bun run check` sur un attribut `inert` en JSX, une affectation à `inert` et un `setAttribute` ou un `toggleAttribute` avec `inert`, partout dans `src` sauf dans la surcouche du paiement. `src/lib/checkout-overlay.ts` rend `inert` la page derrière le paiement de Polar tant qu’il est ouvert, car ce paiement est un cadre d’une autre origine qui ne retient aujourd’hui le clavier et les lecteurs d’écran que de cette façon ; le recalcul des styles n’a lieu qu’une fois, quand le paiement s’ouvre, et non pendant le chargement d’une page ou l’ouverture d’un menu ([Licences](/docs/features/licences)).
+
 Une spec prouve qu’un contrôle fonctionne avant l’hydratation avec la fixture `pageWithoutJavaScript` de `e2e/fixtures/test.ts` : `navigation.spec.ts` ouvre le menu du téléphone avec JavaScript désactivé, `content.spec.ts` la table des matières en haut d’une page de la documentation, et `blog-index.spec.ts` parcourt les pages des archives du blog. Un nouveau contrôle de ce genre reçoit le même genre de test.
 
 ## Le menu du téléphone s’ouvre sans script [#the-phone-menu-opens-without-a-script]
@@ -737,6 +739,8 @@ Une transition ou une animation ne change que `opacity` et l’endroit où un é
 - **Rien ne bouge avec les animations réduites.** Chaque transition porte `motion-reduce:transition-none`, et les composants de Motion suivent `MotionConfig reducedMotion="user"` ([Accessibilité](/docs/conventions/accessibility)).
 
 `navigation.spec.ts` ouvre le menu du téléphone et lit dans `getAnimations()` les transitions qu’il a lancées : `opacity` et `translate` seulement, et aucune avec les animations réduites. Une animation qui s’exécute pendant qu’une page se charge ou s’ouvre reçoit la même vérification.
+
+`performance/transition-names-property` et `performance/starting-end-value`, dans `scripts/performance-lint-plugin.ts`, font échouer `bun run check` sur une liste de classes de `src` dont le `transition-[…]` nomme `transform` sans utilitaire `transform-[…]` qui le définisse, et sur une valeur `starting:` de translate, scale ou rotate sans la valeur sur laquelle elle se termine. La première règle a trouvé dix-neuf listes de classes : le retour à l’appui du bouton shadcn, des appels à l’action et des liens de la section des tarifs, `active:translate-y-px`, se trouvait derrière des transitions qui nommaient `transform`, si bien qu’un appui déplaçait le bouton d’un pixel en une seule image au lieu de l’adoucir, et les signes plus de la FAQ et du programme du cours se repliaient avec `scale-y-0` derrière `transition-[opacity,transform]`. Ils nomment désormais `translate` et `scale`.
 
 ## Le contenu qui arrive plus tard garde sa taille
 

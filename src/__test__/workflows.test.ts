@@ -1,3 +1,4 @@
+import { CLI_VARIABLE } from "@saasyland/stack/cli"
 import { globSync, readFileSync } from "node:fs"
 import { posix } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
@@ -10,6 +11,8 @@ import { POLAR_SERVER } from "~/src/integrations/polar/polar.constants"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
+
+import { CLI_TEST_LICENSE_KEY_SECRET } from "~/src/lib/cli-journey"
 
 import { FEATURE_SCENARIO } from "~/scripts/features"
 import { COMMIT, RELEASE_TAG, actionReferences, workflowPaths } from "~/scripts/github-actions"
@@ -108,6 +111,18 @@ const WORKFLOW_RELEASE_TAG =
 const PUBLISH_RELEASE_TAG =
   /RELEASE_TAG: \$\{\{ needs\.deploy-production\.outputs\.release-tag \}\}\n +run: bun scripts\/publish-release\.ts "\$GITHUB_SHA" "\$RELEASE_TAG"\n/u
 const JOB_HEADER = /^ {2}(?<id>[\w-]+):\n/gmu
+const CLI_JOURNEY_STEP = "Check the paid CLI journey"
+const CLI_JOURNEY_COMMAND = 'bun scripts/verify-cli-journey.ts "$DEPLOY_TARGET"'
+const MISSING_KEY_WARNING = `if [[ -z "$${CLI_VARIABLE.LICENSE_KEY}" ]]; then\n  echo "::warning::`
+const LIVE_SITE_STEP = "Check the live site"
+const deployStepSchema = zod.object({
+  env: zod.record(zod.string(), zod.string()).optional(),
+  if: zod.string().optional(),
+  name: zod.string(),
+  run: zod.string().optional(),
+})
+const deployStepsSchema = zod.object({ steps: zod.array(deployStepSchema) })
+const deployJobSchema = zod.object({ jobs: zod.object({ deploy: deployStepsSchema }) })
 const WORKFLOW_CONCURRENCY = /^concurrency:\n(?<settings>(?: {2}.+\n)+)/mu
 const SHARD_MATRIX = /matrix:\n +shard: \[(?<shards>[\d, ]+)\]\n/u
 const SCENARIO_MATRIX = /matrix:\n +scenario: \[(?<scenarios>[\w, -]+)\]\n/u
@@ -444,6 +459,21 @@ describe(DEPLOY_WORKFLOW, () => {
 
   it("runs the uploads of different runs side by side and queues the deploys of one target", () => {
     expect(DEPLOY).toContain(UPLOAD_CONCURRENCY)
+  })
+
+  it("checks the paid CLI journey after a production deploy and its live site check, with the Production environment's test licence key, and only warns while that key is missing", () => {
+    const { steps } = deployJobSchema.parse(parse(DEPLOY)).jobs.deploy
+    const names = steps.map(({ name }) => name)
+    const journey = steps.find(({ name }) => name === CLI_JOURNEY_STEP)
+
+    expect(names.indexOf(CLI_JOURNEY_STEP)).toBeGreaterThan(names.indexOf(LIVE_SITE_STEP))
+    expect(journey).toMatchObject({
+      env: { [CLI_VARIABLE.LICENSE_KEY]: expression(`secrets.${CLI_TEST_LICENSE_KEY_SECRET}`) },
+      if: "inputs.target == 'production' && !inputs.upload",
+    })
+    expect(journey?.run).toContain(CLI_JOURNEY_COMMAND)
+    expect(journey?.run).toContain(MISSING_KEY_WARNING)
+    expect(journey?.run).toContain(CLI_TEST_LICENSE_KEY_SECRET)
   })
 
   it("links a pull request's preview at the top of its description after each upload, with the only step that holds the token", () => {

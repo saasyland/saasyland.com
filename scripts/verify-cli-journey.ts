@@ -1,0 +1,47 @@
+import { CLI_VARIABLE } from "@saasyland/stack/cli"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import process from "node:process"
+
+import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+
+import { PACKAGE_MANAGER } from "~/src/data/cli"
+
+import { CLI_TEST_LICENSE_KEY_SECRET, verifyCliJourney } from "~/src/lib/cli-journey"
+
+import { FAILURE_EXIT_CODE, scriptArguments } from "./run-command.ts"
+
+const [environment] = scriptArguments()
+
+if (environment !== ENVIRONMENT.PRODUCTION) {
+  throw new Error(`Expected ${ENVIRONMENT.PRODUCTION}: the paid CLI journey runs against the production site only`)
+}
+
+const licenseKey = process.env[CLI_VARIABLE.LICENSE_KEY]
+
+if (licenseKey === undefined || licenseKey.length === 0) {
+  throw new Error(
+    `Set ${CLI_VARIABLE.LICENSE_KEY} to the key of the test licence, stored as ${CLI_TEST_LICENSE_KEY_SECRET} in the GitHub Production environment`,
+  )
+}
+
+const NPX_ASSUME_YES = "--yes"
+const home = mkdtempSync(join(tmpdir(), "saasyland-cli-journey-"))
+
+try {
+  const summary = verifyCliJourney((args) => {
+    const { status, stdout } = spawnSync(PACKAGE_MANAGER.NPM.exec, [NPX_ASSUME_YES, ...args], {
+      cwd: home,
+      encoding: "utf8",
+      env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home, XDG_CONFIG_HOME: home },
+      stdio: ["ignore", "pipe", "inherit"],
+    })
+
+    return { status: status ?? FAILURE_EXIT_CODE, stdout }
+  })
+  process.stdout.write(`${summary}\n`)
+} finally {
+  rmSync(home, { force: true, recursive: true })
+}

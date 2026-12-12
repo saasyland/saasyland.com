@@ -102,6 +102,17 @@ jobs:
         continue-on-error: true
         run: bun scripts/indexnow.ts submit "$RUNNER_TEMP/sitemap-before.json"
 
+      - name: Check the paid CLI journey
+        if: inputs.target == 'production' && !inputs.upload
+        env:
+          SAASYLAND_LICENSE_KEY: ${{ secrets.CLI_TEST_LICENSE_KEY }}
+        run: |
+          if [[ -z "$SAASYLAND_LICENSE_KEY" ]]; then
+            echo "::warning::Add the key of a test licence as CLI_TEST_LICENSE_KEY to the GitHub Production environment to check the paid CLI journey after each production deploy."
+            exit 0
+          fi
+          bun scripts/verify-cli-journey.ts "$DEPLOY_TARGET"
+
       - name: Upload Worker version
         if: inputs.upload
         env:

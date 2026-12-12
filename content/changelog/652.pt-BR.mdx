@@ -1,0 +1,1 @@
+- Adicionado: cada deploy em produção executa o `init` da CLI publicada em modo de teste com uma licença de teste no saasyland.com, então uma versão cujo download licenciado quebre faz o deploy falhar em vez do `init` de cada cliente. A verificação começa assim que o secret `CLI_TEST_LICENSE_KEY` estiver definido no ambiente `Production` do GitHub.

@@ -1,0 +1,1 @@
+- Añadido: cada despliegue a producción ejecuta el `init` de la CLI publicada en modo de prueba con una licencia de prueba contra saasyland.com, así que una versión cuya descarga con licencia se rompa hace fallar el despliegue en lugar del `init` de cada cliente. Empieza en cuanto el secreto `CLI_TEST_LICENSE_KEY` está definido en el entorno `Production` de GitHub.

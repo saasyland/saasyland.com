@@ -85,6 +85,8 @@ Playwright 自体のリトライとワーカーは、どのシャードでも [P
 
 本番へのデプロイでは、追加、変更、削除したページを IndexNow にも伝えます。`wrangler deploy` の前に稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に差分を送ります（[IndexNow](/docs/features/seo#indexnow) を参照）。これらのステップが動く時点でデプロイは成功しているので、どちらも失敗してもジョブは失敗しません。
 
+続いて、本番へのデプロイは有料の CLI の流れを確認します。`scripts/verify-cli-journey.ts` は、<RepositoryFact name="cliLicenseKeyVariable" /> にテスト用ライセンスのキーを入れて <RepositoryFact name="cliPackageSpec" /> `init` を `--yes --dry-run --json` で実行します。公開済みの CLI は saasyland.com でキーを有効化し、自分のリリースのライセンス付きバンドルをダウンロードしてダイジェストを確認し、プロジェクトを書き込まずに計画します。その後 `deactivate --json` が端末を解放します。GitHub Actions では端末はリポジトリごとに 1 台と数えられます（`src/lib/cli-journey.ts` の `verifyCliJourney`）。ダウンロードが壊れるとすべての顧客の `init` が壊れるため、どちらかのコマンドが失敗するとこのステップはジョブを失敗させます。キーは GitHub の環境 `Production` のシークレット `CLI_TEST_LICENSE_KEY` から読みます。このシークレットは、この確認専用のライセンスのキーで人が追加します。それまでは、ステップは警告を出すだけです。CLI のリリース後は、<RepositoryFact name="cliLicenseKeyVariable" /> にキーを入れて `bun scripts/verify-cli-journey.ts production` を手動で実行してください。CLI の認証情報は一時的なホームディレクトリに置くので、自分のマシンで有効化したライセンスはそのまま残ります。
+
 ## ジャーニースイート [#journey-suite]
 
 `journey.yml` は、[ジャーニースイート](/docs/tooling/playwright#journey-suite)である `bun run test:journey` を `https://preview.saasyland.com` に対して、UTC のスケジュール <RepositoryFact name="journeySchedule" /> と手動での起動時に実行します。

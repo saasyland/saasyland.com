@@ -27,6 +27,16 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "docs-page-lists",
+    outcome: "The docs home links every docs page of its language, and the index of every section links every page of that section",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content-seo.spec.ts", title: "the docs home links every docs page of its locale" },
+      { spec: "content-seo.spec.ts", title: "the index of every docs section links every page of its section" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-search",
     outcome: "The docs search downloads the static index of the page's language and finds pages in it",
     status: FLOW_STATUS.COVERED,

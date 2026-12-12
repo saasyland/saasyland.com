@@ -87,7 +87,7 @@
     "revoked": "Die Lizenz wurde widerrufen, und eine E-Mail hat {email} informiert.",
     "revokeDialog": {
       "title": "Diese Lizenz widerrufen?",
-      "description": "Die Lizenz des Pakets {tier} endet sofort: Ihr Schlüssel funktioniert in der CLI auf keinem Gerät mehr, die bezahlten Lektionen schließen sich, und die Käuferin oder der Käufer erhält eine E-Mail, dass die Lizenz nicht mehr aktiv ist. Nichts wird erstattet. Für eine Erstattung erstatte stattdessen die Bestellung.",
+      "description": "Die Lizenz des Pakets {tier} endet sofort: Der Schlüssel funktioniert in der CLI auf keinem Gerät mehr, die bezahlten Lektionen schließen sich, und die Käuferin oder der Käufer erhält eine E-Mail, dass die Lizenz nicht mehr aktiv ist. Nichts wird erstattet. Für eine Erstattung erstatte stattdessen die Bestellung.",
       "cancel": "Lizenz behalten",
       "confirm": "Lizenz widerrufen"
     }

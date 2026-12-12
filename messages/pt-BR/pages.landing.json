@@ -107,7 +107,7 @@
   },
   "cases": {
     "title": "Produtos reais, não depoimentos inventados.",
-    "description": "Esta página não tem depoimentos de clientes, porque um depoimento não prova nada que você possa conferir. Estes são produtos reais, construídos sobre a base de código do SaaSy Land antes de a CLI gerar projetos, com os módulos que usam e, quando já estiverem no ar, um link para você ir lá ver.",
+    "description": "Esta página não tem depoimentos de clientes, porque um depoimento não prova nada que você possa conferir. Estes são produtos reais, construídos sobre a base de código do SaaSy Land antes de a CLI gerar projetos, cada um com os módulos que usa: duas plataformas de cursos em cuja lista de espera você pode entrar hoje e uma loja que vem depois.",
     "status": {
       "waitlist": "Lista de espera aberta",
       "later": "Mais adiante"
@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Plataforma de cursos",
-        "body": "Uma plataforma de cursos com {reactprojectsBuilds, number} projetos React de produção, cada um com o código-fonte completo e um vídeo por etapa, rodando no mesmo stack do SaaSy Land. Abre para a lista de espera no lançamento.",
+        "body": "Uma plataforma de cursos com {reactprojectsBuilds, number} projetos React de produção, cada um com o código-fonte completo e um vídeo por etapa, rodando no mesmo stack do SaaSy Land.",
         "modules": "autenticação · cobrança · conteúdo · administração · e‑mail"
       },
       "angularprojects": {

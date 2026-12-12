@@ -5,7 +5,7 @@
     "description": "Ogni funzionalità di SaaSy Land: accesso, fatturazione con Polar, console di amministrazione, documentazione, test, {languages, number} lingue e cosa genera la CLI."
   },
   "title": "Ogni funzionalità, e dove si trova.",
-  "lead": "SaaSy Land è fatto di due parti: una CLI che scrive un progetto SaaS nello stack che scegli e questo sito, il cui codice è gratuito sotto licenza MIT. Tutto ciò che segue funziona già oggi.",
+  "lead": "SaaSy Land è fatto di due parti: una CLI che scrive un progetto SaaS nello stack che scegli e questo sito, il cui codice è gratuito sotto licenza MIT. Tutto ciò che segue funziona già oggi, tranne ciò che è segnato come «Non ancora aperto».",
   "features": {
     "password": "Chi si registra accede subito, e un link inviato via email conferma l’indirizzo.",
     "oauth": "Accedi con uno dei due provider, poi collegalo o scollegalo nelle impostazioni dell’account.",
@@ -55,7 +55,7 @@
     "styleGuides": "I testi in tedesco e in polacco seguono una guida di stile, e un controllo ne fa rispettare i glossari.",
     "searchSnippets": "Ogni pagina ha un titolo di ricerca, una descrizione e un’anteprima social in ogni lingua, e la build ne controlla la lunghezza.",
     "sitemap": "Una sitemap che data ogni pagina con l’ultimo commit che l’ha modificata e collega tra loro le lingue di ogni pagina.",
-    "indexNow": "Invia tutte le pagine in una volta sola a Bing e agli altri motori di ricerca IndexNow.",
+    "indexNow": "Ogni deploy in produzione invia a Bing e agli altri motori di ricerca IndexNow le pagine che ha aggiunto, modificato o rimosso.",
     "noTrackers": "Nessun tracker pubblicitario, nessun servizio di analytics di terze parti e nessun cookie di tracciamento o pubblicitario; font, immagini e video arrivano dal dominio del sito stesso.",
     "securityHeaders": "Una Content Security Policy basata su nonce, HSTS e il blocco dell’incorporamento in frame.",
     "accessibility": "axe controlla ogni pagina pubblica rispetto a WCAG 2.2 AA, nel tema chiaro e in quello scuro, a ogni pull request.",

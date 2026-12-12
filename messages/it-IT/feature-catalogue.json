@@ -149,5 +149,8 @@
         "disclosure": "Politica di divulgazione delle vulnerabilità."
       }
     }
+  },
+  "status": {
+    "arriving": "Non ancora aperto"
   }
 }

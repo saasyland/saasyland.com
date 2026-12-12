@@ -1,6 +1,6 @@
 {
   "title": "What’s in the box.",
-  "lead": "Everything below works today, either in the project the CLI writes for you or on this site, whose code is free under the MIT licence.",
+  "lead": "Everything below works today, either in the project the CLI writes for you or on this site, whose code is free under the MIT licence, except what is marked Not open yet.",
   "all": "See every feature",
   "stack": {
     "cli": "Supported in the CLI",

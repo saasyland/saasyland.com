@@ -1,6 +1,6 @@
 {
   "title": "O que vem na caixa.",
-  "lead": "Tudo abaixo já funciona hoje: no projeto que a CLI escreve para você ou neste site, cujo código é gratuito sob a licença MIT.",
+  "lead": "Tudo abaixo já funciona hoje: no projeto que a CLI escreve para você ou neste site, cujo código é gratuito sob a licença MIT, exceto o que está marcado como “Ainda não aberto”.",
   "all": "Ver todos os recursos",
   "stack": {
     "cli": "Compatível com a CLI",

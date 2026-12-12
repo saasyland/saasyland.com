@@ -5,7 +5,7 @@
     "description": "Todas las funciones de SaaSy Land: inicio de sesión, pagos con Polar, administración, documentación, pruebas, {languages, number} idiomas y lo que genera la CLI."
   },
   "title": "Todas las funciones, y dónde está cada una.",
-  "lead": "SaaSy Land son dos cosas: una CLI que escribe un proyecto SaaS en el stack que elijas y este sitio, cuyo código es gratuito bajo licencia MIT. Todo lo que sigue funciona hoy.",
+  "lead": "SaaSy Land son dos cosas: una CLI que escribe un proyecto SaaS en el stack que elijas y este sitio, cuyo código es gratuito bajo licencia MIT. Todo lo que sigue funciona hoy, salvo lo que lleva la marca «Aún no abierto».",
   "features": {
     "password": "Al registrarse, la sesión se inicia al momento, y un enlace enviado por correo confirma la dirección.",
     "oauth": "Inicia sesión con cualquiera de los dos y después conéctalo o desconéctalo en la configuración de la cuenta.",
@@ -55,7 +55,7 @@
     "styleGuides": "Los textos en alemán y en polaco siguen una guía de estilo, y una comprobación hace cumplir sus glosarios.",
     "searchSnippets": "Cada página tiene un título de búsqueda, una descripción y una vista previa para redes sociales en todos los idiomas, y la compilación comprueba su longitud.",
     "sitemap": "Un sitemap que fecha cada página por el último commit que la modificó y enlaza entre sí los idiomas de cada página.",
-    "indexNow": "Envía todas las páginas de una vez a Bing y a los demás buscadores de IndexNow.",
+    "indexNow": "Cada despliegue a producción envía a Bing y a los demás buscadores de IndexNow las páginas que añadió, cambió o eliminó.",
     "noTrackers": "Sin rastreadores publicitarios, sin analítica de terceros y sin cookies de seguimiento ni de publicidad; las fuentes, las imágenes y los vídeos se sirven desde el propio dominio del sitio.",
     "securityHeaders": "Una Content Security Policy basada en nonces, HSTS y el bloqueo de la carga en marcos.",
     "accessibility": "axe comprueba cada página pública según WCAG 2.2 AA, con los temas claro y oscuro, en cada pull request.",

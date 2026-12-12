@@ -149,5 +149,8 @@
         "disclosure": "脆弱性開示ポリシー。"
       }
     }
+  },
+  "status": {
+    "arriving": "未公開"
   }
 }

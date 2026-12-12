@@ -3,11 +3,7 @@ import { createServerFn } from "@tanstack/react-start"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-import { MILLISECONDS_PER_HOUR } from "~/src/lib/duration"
-
-export const STAR_COUNT_REFRESH_AFTER_MS = MILLISECONDS_PER_HOUR
-
-export const STAR_COUNT_FETCH_TIMEOUT_MS = 3000
+import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
 
 export const getStarCount = createServerFn({ method: "GET" }).handler(async () => {
   const { readStarCount } = await import("~/src/lib/github-stars")

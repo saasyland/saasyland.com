@@ -99,6 +99,10 @@
     opacity: 1;
   }
 
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }

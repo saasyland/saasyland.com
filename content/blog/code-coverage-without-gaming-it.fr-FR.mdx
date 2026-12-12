@@ -6,7 +6,7 @@ metaDescription: "Couverture de code maximale sans tricher : supprimer les bran
 excerpt: "Un seuil de couverture qui ne tolère aucune ligne non testée est facile à satisfaire et facile à truquer, et les agents IA trouvent tous les moyens de le contourner. Ce guide montre comment faire de chaque ligne non testée une décision : supprimer la branche qui ne peut pas s’exécuter, tester celle qui le peut, fermer les échappatoires et s’assurer que les tests vérifient réellement quelque chose, avec les refus, les incidents et une sonde de mutation tirés de saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Des rangées de carrés gris franchissent une ligne cyan et en ressortent blancs ; dans une rangée, un carré barré s’arrête avant la ligne, et cette rangée continue avec un carré de moins, sans trou."
 tags:
@@ -137,12 +137,12 @@ Un pourcentage de couverture est une fraction, et les équipes se disputent sur 
 
 Le seuil de la configuration de saasyland.com est au maximum sur les quatre métriques depuis le premier commit qui en a fixé un, le 6 juillet 2026. Ce qu’il mesurait, en revanche, a changé :
 
-| Configuration du                 | Exclusions | Fichiers source mesurés                 | Ce qui était laissé de côté                                                                                              |
-| -------------------------------- | ---------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 6 juillet 2026, le premier seuil | 16         | 62 sur 307                              | `src/app/**`, toute l’application Next.js, entre autres                                                                  |
-| 6 septembre 2026, TanStack Start | 21         | 177 sur 532                             | `src/routes/**` et cinq dossiers de composants : administration, espace client, authentification, blog et page d’accueil |
-| 12 septembre 2026                | 7          | 468 sur 538                             | Les fichiers générés, les primitives shadcn et les helpers de test                                                       |
-| Aujourd’hui                      | 7          | <RepositoryFact name="coverageFiles" /> | Les sept mêmes motifs                                                                                                    |
+| Configuration du                 | Exclusions                                   | Fichiers source mesurés                 | Ce qui était laissé de côté                                                                                              |
+| -------------------------------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 6 juillet 2026, le premier seuil | 16                                           | 62 sur 307                              | `src/app/**`, toute l’application Next.js, entre autres                                                                  |
+| 6 septembre 2026, TanStack Start | 21                                           | 177 sur 532                             | `src/routes/**` et cinq dossiers de composants : administration, espace client, authentification, blog et page d’accueil |
+| 12 septembre 2026                | 7                                            | 468 sur 538                             | Les fichiers générés, les primitives shadcn et les helpers de test                                                       |
+| Aujourd’hui                      | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Ceux listés ci-dessous                                                                                                   |
 
 En juillet, le contrôle réussissait au maximum alors qu’il mesurait un fichier source sur cinq. Après le passage à TanStack Start, il en mesurait un sur trois, parce que les nouveaux fichiers de routes et cinq dossiers de composants d’interface avaient été exclus au lieu d’être testés. Le 12 septembre, un seul commit a supprimé quatorze exclusions et ajouté 32 fichiers de tests. Rien n’a changé dans le seuil pendant tous ces mois. Le chiffre du rapport était vrai chaque jour, et il signifiait trois choses différentes.
 
@@ -288,7 +288,7 @@ Chacun des motifs ci-dessous rend le code plus facile à couvrir, car il rend ex
 
 - **Analysez à la frontière.** Les données venant d’une requête, du stockage ou d’un fournisseur sont analysées une seule fois avec un schéma, vers un type qui ne peut pas être faux. Tout ce qui suit la frontière n’a aucune valeur de repli, et chaque rejet est une entrée réelle et testée.
 - **Rendez les états impossibles non représentables.** Une garde de type comme `canUpgrade`, une union discriminée, une liste non vide : la fonction qui reçoit la valeur n’a pas de branche pour le cas qui ne peut pas se produire.
-- **Gardez les décisions pures et les effets de bord minces.** Nos règles de remboursement tiennent en une fonction, `refundEligibility`, qui prend des dates et renvoie l’une de quatre issues. Son fichier de tests contient 52 tests, s’exécute en moins d’une seconde, et les effets de bord qui l’entourent, lire la licence et afficher la page, n’ont presque plus rien à décider.
+- **Gardez les décisions pures et les effets de bord minces.** Nos règles de remboursement tiennent en une fonction, `refundEligibility`, qui prend des dates et renvoie l’une de quatre issues. Son fichier de tests s’exécute en moins d’une seconde, et les effets de bord qui l’entourent, lire la licence et afficher la page, n’ont presque plus rien à décider.
 - **Maintenez le travail en suspens dans le test, pas avec des temporisations.** Un état en attente se teste en maintenant la requête ouverte avec `Promise.withResolvers()`, en vérifiant l’interface en attente, en résolvant la promesse dans le `act` de React et en vérifiant l’interface au repos. Un debounce se teste en avançant une fausse horloge de la propre constante du composant, pas en attendant le temps réel.
 - **Laissez la bibliothèque faire ce pour quoi elle est configurée.** Chaque branche qui réimplémente le comportement d’une bibliothèque est une branche à couvrir et une occasion de diverger d’elle.
 

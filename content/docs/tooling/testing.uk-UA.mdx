@@ -41,7 +41,7 @@ bun run test:coverage
 
 ## Покриття
 
-`bun run test:coverage` вимагає <RepositoryFact name="coverageThreshold" unit="percent" /> покриття рядків, інструкцій, функцій і гілок для `src/**/*.{ts,tsx}`. Тести, папки `__test__`, файли оголошень, `src/routeTree.gen.ts`, примітиви shadcn і `src/platform/testing/` виключено. Звіти записуються в `coverage/` у форматах тексту, HTML і `coverage-summary.json`. Покривайте реальну поведінку й видаляйте гілки, які ніколи не можуть виконатися, замість того щоб підміняти глобальні об'єкти, аби до них дістатися. CI запускає перевірку покриття для кожного pull request.
+`bun run test:coverage` вимагає <RepositoryFact name="coverageThreshold" unit="percent" /> покриття рядків, інструкцій, функцій і гілок для <RepositoryFact name="coverageInclude" />. Виключено <RepositoryFact name="coverageExclude" />. Звіти записуються в `coverage/` у форматах тексту, HTML і `coverage-summary.json`. Покривайте реальну поведінку й видаляйте гілки, які ніколи не можуть виконатися, замість того щоб підміняти глобальні об'єкти, аби до них дістатися. CI запускає перевірку покриття для кожного pull request.
 
 Набір браузерних тестів до цього числа не входить. [Покриття тестами](/docs/tooling/test-coverage) звітує про нього окремо: як про сценарії користувачів і адміністраторів, які браузерний тест виконує наскрізно.
 

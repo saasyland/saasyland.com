@@ -6,7 +6,7 @@ metaDescription: "Copertura del codice al massimo senza barare: elimina i rami i
 excerpt: "Una soglia di copertura che non ammette nessuna riga non testata è facile da rispettare e facile da falsare, e gli agenti AI trovano ogni strada per aggirarla. Questa guida mostra come fare invece di ogni riga non testata una decisione: eliminare il ramo che non può essere eseguito, testare quello che può esserlo, chiudere le scappatoie e controllare che i test verifichino qualcosa, con i rifiuti, gli incidenti e una prova di mutation testing di saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "File di quadrati grigi attraversano una linea ciano e ne escono bianchi; in una fila un quadrato barrato si ferma prima della linea, e quella fila prosegue con un quadrato in meno, senza vuoti."
 tags:
@@ -134,12 +134,12 @@ Una percentuale di copertura è una frazione, e i team discutono del numeratore.
 
 La soglia nella configurazione di saasyland.com è al massimo su tutte e quattro le metriche dal primo commit che ne ha impostata una, il 6 luglio 2026. Ciò che misurava, invece, è cambiato:
 
-| Configurazione del               | Esclusioni | File sorgente misurati                  | Cosa restava fuori                                                                                         |
-| -------------------------------- | ---------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 6 luglio 2026, la prima soglia   | 16         | 62 su 307                               | `src/app/**`, l’intera applicazione Next.js, tra le altre cose                                             |
-| 6 settembre 2026, TanStack Start | 21         | 177 su 532                              | `src/routes/**` e cinque cartelle di componenti: amministrazione, app, autenticazione, blog e landing page |
-| 12 settembre 2026                | 7          | 468 su 538                              | File generati, primitive shadcn e helper dei test                                                          |
-| Oggi                             | 7          | <RepositoryFact name="coverageFiles" /> | Gli stessi sette pattern                                                                                   |
+| Configurazione del               | Esclusioni                                   | File sorgente misurati                  | Cosa restava fuori                                                                                         |
+| -------------------------------- | -------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 6 luglio 2026, la prima soglia   | 16                                           | 62 su 307                               | `src/app/**`, l’intera applicazione Next.js, tra le altre cose                                             |
+| 6 settembre 2026, TanStack Start | 21                                           | 177 su 532                              | `src/routes/**` e cinque cartelle di componenti: amministrazione, app, autenticazione, blog e landing page |
+| 12 settembre 2026                | 7                                            | 468 su 538                              | File generati, primitive shadcn e helper dei test                                                          |
+| Oggi                             | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Quelli elencati sotto                                                                                      |
 
 A luglio la soglia passava al massimo misurando un file sorgente su cinque. Dopo il passaggio a TanStack Start ne misurava uno su tre, perché i nuovi file delle route e cinque cartelle di componenti UI erano stati esclusi invece che testati. Il 12 settembre un solo commit ha rimosso quattordici esclusioni e aggiunto 32 file di test. In nessuno di quei mesi è cambiato qualcosa nella soglia. Il numero nel report era vero ogni giorno, e voleva dire tre cose diverse.
 
@@ -285,7 +285,7 @@ Ogni pattern qui sotto rende il codice più facile da coprire perché ne rende e
 
 - **Fai il parsing al confine.** I dati di una richiesta, dello storage o di un provider passano una sola volta per uno schema e diventano un tipo che non può essere sbagliato. Tutto ciò che sta dopo il confine non ha ripieghi, e ogni rifiuto è un input reale e testato.
 - **Rendi irrappresentabili gli stati impossibili.** Un type guard come `canUpgrade`, una union discriminata, una lista non vuota: la funzione che riceve il valore non ha alcun ramo per il caso che non può succedere.
-- **Tieni pure le decisioni e sottili gli effetti collaterali.** Le nostre regole sui rimborsi sono una sola funzione, `refundEligibility`, che riceve delle date e restituisce uno di quattro esiti. Il suo file di test ha 52 test e gira in meno di un secondo, e agli effetti collaterali attorno, leggere la licenza e renderizzare la pagina, non resta quasi niente da decidere.
+- **Tieni pure le decisioni e sottili gli effetti collaterali.** Le nostre regole sui rimborsi sono una sola funzione, `refundEligibility`, che riceve delle date e restituisce uno di quattro esiti. Il suo file di test gira in meno di un secondo, e agli effetti collaterali attorno, leggere la licenza e renderizzare la pagina, non resta quasi niente da decidere.
 - **Tieni aperto il lavoro nel test, non con i timer.** Uno stato di attesa si testa tenendo aperta la richiesta con `Promise.withResolvers()`, verificando la UI di attesa, risolvendo dentro l’`act` di React e verificando la UI inattiva. Un debounce si testa facendo avanzare un orologio finto della costante del componente stesso, non aspettando il tempo reale.
 - **Lascia che la libreria faccia ciò per cui è configurata.** Ogni ramo che reimplementa il comportamento di una libreria è un ramo da coprire e un’occasione per contraddirla.
 

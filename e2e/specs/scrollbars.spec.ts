@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS } from "../data/accounts"
+import { MENU_WINDOW_WIDTH } from "../data/viewports"
 import { expect, test } from "../fixtures/auth"
 import type { AuthPage } from "../pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
@@ -9,8 +10,6 @@ import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "../pages/base-page"
 const [admin] = TEST_ACCOUNTS
 
 const WINDOW = { height: 720, width: 1280 } as const
-
-const MENU_WINDOW_WIDTH = 768
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }, viewport: WINDOW })
 

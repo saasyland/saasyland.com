@@ -69,7 +69,7 @@ Status, poziom dostępu albo rodzaj kursu to `Badge` z shadcn z `variant`: `neut
 
 ## Każdy komponent mieści się na telefonie o szerokości 360 px [#every-component-fits-a-360-px-phone]
 
-Każdy komponent mieści się w oknie o szerokości 360 pikseli CSS we wszystkich dziewięciu językach i nigdy nie sprawia, że strona przewija się w bok. Najdłuższe są teksty niemieckie, polskie i ukraińskie, więc układ, który mieści się po angielsku, niczego nie dowodzi.
+Każdy komponent mieści się w oknie o szerokości 360 pikseli CSS we wszystkich <RepositoryFact name="languages" /> językach i nigdy nie sprawia, że strona przewija się w bok. Najdłuższe są teksty niemieckie, polskie i ukraińskie, więc układ, który mieści się po angielsku, niczego nie dowodzi.
 
 Przy 360 px karty pozostałych opcji w sekcji cennika były w sześciu językach szersze niż ich kolumna, od 5 px po niemiecku do 37 px po ukraińsku, a ukraińska strona główna przewijała się w bok o 2 px. Grupa przycisków darmowej opcji potrzebowała od 256 do 288 px, a karta zostawiała jej 251 px, i żaden z dwóch linków grupy nie mógł się zawinąć; po ukraińsku przycisk karty konsultacji, szeroki na 264 px, poszerzał kolumnę wspólną dla obu kart. Test w `locales.spec.ts` działa przy 390 px, gdzie nadmiar mieścił się w wewnętrznym odstępie strony, więc nigdy nie zgłosił błędu.
 

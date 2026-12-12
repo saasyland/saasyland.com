@@ -6,7 +6,7 @@ metaDescription: "Hold code coverage at its maximum without gaming it: delete un
 excerpt: "A coverage gate that allows no untested line is easy to satisfy and easy to fake, and AI agents find every route around it. This guide shows how to make each untested line a decision instead: delete the branch that cannot run, test the one that can, close the escape hatches and check that the tests assert something, with the refusals, incidents and a mutation probe from saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rows of grey squares cross a cyan line and come out white; in one row a crossed-out square stops before the line, and that row continues one square shorter, with no gap."
 tags:
@@ -130,12 +130,12 @@ A coverage percentage is a fraction, and teams argue about the numerator. The ch
 
 The threshold in saasyland.com’s configuration has been the maximum on all four metrics since the first commit that set one, on 6 July 2026. What it measured has not:
 
-| Configuration of                 | Exclusions | Source files measured                   | What was left out                                                                       |
-| -------------------------------- | ---------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
-| 6 July 2026, the first threshold | 16         | 62 of 307                               | `src/app/**`, the whole Next.js application, among others                               |
-| 6 September 2026, TanStack Start | 21         | 177 of 532                              | `src/routes/**` and five folders of components: admin, app, auth, blog and landing page |
-| 12 September 2026                | 7          | 468 of 538                              | Generated files, the shadcn primitives and the test helpers                             |
-| Today                            | 7          | <RepositoryFact name="coverageFiles" /> | The same seven patterns                                                                 |
+| Configuration of                 | Exclusions                                   | Source files measured                   | What was left out                                                                       |
+| -------------------------------- | -------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| 6 July 2026, the first threshold | 16                                           | 62 of 307                               | `src/app/**`, the whole Next.js application, among others                               |
+| 6 September 2026, TanStack Start | 21                                           | 177 of 532                              | `src/routes/**` and five folders of components: admin, app, auth, blog and landing page |
+| 12 September 2026                | 7                                            | 468 of 538                              | Generated files, the shadcn primitives and the test helpers                             |
+| Today                            | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Those listed below                                                                      |
 
 In July the gate passed at the maximum while it measured one source file in five. After the move to TanStack Start it measured one in three, because the new route files and five folders of UI components were excluded rather than tested. On 12 September a single commit removed fourteen exclusions and added 32 test files. Nothing in the threshold changed in any of those months. The number in the report was true every day, and it meant three different things.
 
@@ -281,7 +281,7 @@ Every pattern below makes code easier to cover because it makes the code’s dec
 
 - **Parse at the boundary.** Data from a request, storage or a provider is parsed once with a schema into a type that cannot be wrong. Everything after the boundary has no fallbacks, and every rejection is a real, tested input.
 - **Make impossible states unrepresentable.** A type guard such as `canUpgrade`, a discriminated union, a non-empty list: the function that receives the value has no branch for the case that cannot happen.
-- **Keep decisions pure and side effects thin.** Our refund rules are one function, `refundEligibility`, that takes dates and returns one of four outcomes. Its test file has 52 tests, runs in under a second, and the side effects around it, reading the licence and rendering the page, have almost nothing left to decide.
+- **Keep decisions pure and side effects thin.** Our refund rules are one function, `refundEligibility`, that takes dates and returns one of four outcomes. Its test file runs in under a second, and the side effects around it, reading the licence and rendering the page, have almost nothing left to decide.
 - **Hold work open in the test, not with timers.** A pending state is tested by holding the request open with `Promise.withResolvers()`, asserting the pending UI, resolving inside React’s `act` and asserting the idle UI. A debounce is tested by moving a fake clock by the component’s own constant, not by waiting for real time.
 - **Let the library do what it is configured to do.** Every branch that re-implements a library’s behaviour is a branch to cover and a chance to disagree with it.
 

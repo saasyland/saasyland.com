@@ -68,7 +68,7 @@ A status, an access level or a kind of course is the shadcn `Badge` with a `vari
 
 ## Every component fits a 360 px phone
 
-Every component fits a window 360 CSS pixels wide in all nine locales and never makes the page scroll sideways. German, Polish and Ukrainian run longest, so a layout that fits in English proves nothing.
+Every component fits a window 360 CSS pixels wide in all <RepositoryFact name="languages" /> locales and never makes the page scroll sideways. German, Polish and Ukrainian run longest, so a layout that fits in English proves nothing.
 
 At 360 px, the cards of the pricing section's other options were wider than their column in six locales, by 5 px in German up to 37 px in Ukrainian, and the Ukrainian home page scrolled 2 px sideways. The free option's button group needed 256 to 288 px where its card left 251 px, and neither of its links could wrap; in Ukrainian, the consulting card's button, 264 px wide, widened the column both cards share. The check in `locales.spec.ts` runs at 390 px, where the overflow stayed inside the page's padding, so it never failed.
 

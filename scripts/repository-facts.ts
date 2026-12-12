@@ -8,7 +8,7 @@ import * as zod from "zod"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../e2e/data/accounts.ts"
 import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "../e2e/data/flows.ts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "../e2e/data/licenses.ts"
-import { FOOTER_PHONE_WIDTHS, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
+import { FOOTER_PHONE_WIDTHS, MENU_WINDOW_WIDTH, TEXT_LAYOUT_VIEWPORTS } from "../e2e/data/viewports.ts"
 import { VISUAL_LOCALES, VISUAL_MAX_DIFF_PIXEL_RATIO, VISUAL_VIEWPORTS } from "../e2e/data/visual.ts"
 import playwrightConfig, { CI_RETRIES, CI_WORKERS, DEV_RETRIES, LOCAL_WORKERS } from "../playwright.config.ts"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-glossary.ts"
@@ -410,6 +410,7 @@ export type CoverageScope = ReturnType<typeof collectCoverageScope>
 
 export const collectTestViewports = () => ({
   footerPhoneWidths: FOOTER_PHONE_WIDTHS.map(String),
+  menuWindowWidth: String(MENU_WINDOW_WIDTH),
   textLayoutWidths: TEXT_LAYOUT_VIEWPORTS.map(({ width }) => String(width)),
   visualLocales: [...VISUAL_LOCALES],
   visualWidths: Object.values(VISUAL_VIEWPORTS).map(({ width }) => String(width)),

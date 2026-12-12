@@ -47,10 +47,10 @@ description: "ページのメタデータ、構造化データ、robots.txt、�
 
 ルートルートは、すべてのページからサイトのアイコンと Web アプリマニフェストにリンクし（`src/lib/seo.ts` の `SITE_ICON_LINKS`）、配色ごとに `theme-color` メタタグ（`THEME_COLOR_META`）を追加します。その値はライトテーマとダークテーマそれぞれの背景色で、ブラウザーはこれに合わせて自身の UI をページと同じ色に染めます。
 
-- `/favicon.ico`（`SITE_ICONS.FAVICON`）は 16、32、48 ピクセルのマークを含み、`sizes="48x48"` 付きでリンクされます。これは、Google が検索結果の横に表示するアイコンに求める 48 ピクセルの倍数です（[ファビコンのガイドライン](https://developers.google.com/search/docs/appearance/favicon-in-search)）。
+- `/favicon.ico`（`SITE_ICONS.FAVICON`）は <RepositoryFact name="faviconSizes" /> ピクセルのマークを含み、そのうち最大のサイズを `sizes` に指定してリンクされます。これは、Google が検索結果の横に表示するアイコンに求める 48 ピクセルの倍数です（[ファビコンのガイドライン](https://developers.google.com/search/docs/appearance/favicon-in-search)）。
 - `/icon.svg`（`SITE_ICONS.SVG`）は同じマークのベクター版です。ライトテーマの前景色で描かれ、システムがダークモードを優先する場合はダークテーマの前景色になります。
-- `/apple-touch-icon.png`（`SITE_ICONS.APPLE_TOUCH`）は 180 ピクセルのロゴで、ホーム画面に追加したページに iOS が表示します。
-- `/manifest.webmanifest`（`WEB_MANIFEST`）は `APP_NAME` でサイト名を示し、ホームページから開始し、192 ピクセルと 512 ピクセルのロゴを列挙し（`SITE_ICONS.MANIFEST`）、ライトテーマの背景色を `background_color` と `theme_color` に使います。このサイトはインストールするアプリではなくウェブサイトなので、`display` は `browser` です。そのため、ホーム画面から開いたページでもブラウザーのアドレスバーが残ります。
+- `/apple-touch-icon.png`（`SITE_ICONS.APPLE_TOUCH`）は <RepositoryFact name="appleTouchIconSize" /> ピクセルのロゴで、ホーム画面に追加したページに iOS が表示します。
+- `/manifest.webmanifest`（`WEB_MANIFEST`）は `APP_NAME` でサイト名を示し、ホームページから開始し、<RepositoryFact name="manifestIconSizes" /> ピクセルのロゴを列挙し（`SITE_ICONS.MANIFEST`）、ライトテーマの背景色を `background_color` と `theme_color` に使います。このサイトはインストールするアプリではなくウェブサイトなので、`display` は `browser` です。そのため、ホーム画面から開いたページでもブラウザーのアドレスバーが残ります。
 
 これらが使う両テーマの背景色と前景色は `src/presentation/theme/index.ts` の `THEME.COLORS` にあり、`globals.css` のトークンと異なると `theme.test.ts` が失敗します。アイコンの描画とマニフェストの書き出しはビルドが行い（[サイトマップと robots.txt](#sitemap-and-robotstxt) を参照）、`public/_headers` は画像と同じくこれらを 1 日キャッシュさせ、マニフェストを `application/manifest+json` として配信します。
 

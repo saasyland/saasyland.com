@@ -6,7 +6,7 @@ metaDescription: "Jak utrzymać pokrycie kodu testami na maksimum bez oszukiwani
 excerpt: "Próg pokrycia, który nie dopuszcza ani jednej nieprzetestowanej linii, łatwo spełnić i łatwo oszukać, a agenci AI znajdują każdy sposób, żeby go obejść. Ten przewodnik pokazuje, jak zamiast tego zamienić każdą nieprzetestowaną linię w decyzję: usunąć gałąź, która nie może się wykonać, przetestować tę, która może, zamknąć furtki i sprawdzić, czy testy cokolwiek sprawdzają, na przykładach z saasyland.com: przebiegach zatrzymanych przez próg, incydentach i próbnych testach mutacyjnych."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rzędy szarych kwadratów przekraczają turkusową linię i stają się białe; w jednym rzędzie przekreślony kwadrat zatrzymuje się przed linią, a ten rząd biegnie dalej o jeden kwadrat krótszy, bez luki."
 tags:
@@ -135,12 +135,12 @@ Procent pokrycia to ułamek, a zespoły spierają się o licznik. Najtańszy spo
 
 Próg w konfiguracji saasyland.com jest ustawiony na maksimum we wszystkich czterech metrykach od pierwszego commita, który w ogóle go ustawił, 6 lipca 2026. Zmieniało się za to to, co mierzył:
 
-| Konfiguracja z                  | Wykluczenia | Mierzone pliki źródłowe                 | Co pominięto                                                                                                              |
-| ------------------------------- | ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 6 lipca 2026, pierwszy próg     | 16          | 62 z 307                                | Między innymi `src/app/**`, czyli cała aplikacja Next.js                                                                  |
-| 6 września 2026, TanStack Start | 21          | 177 z 532                               | `src/routes/**` i pięć folderów komponentów: panel administracyjny, panel klienta, uwierzytelnianie, blog i strona główna |
-| 12 września 2026                | 7           | 468 z 538                               | Pliki generowane, prymitywy shadcn i funkcje pomocnicze testów                                                            |
-| Dziś                            | 7           | <RepositoryFact name="coverageFiles" /> | Te same siedem wzorców                                                                                                    |
+| Konfiguracja z                  | Wykluczenia                                  | Mierzone pliki źródłowe                 | Co pominięto                                                                                                              |
+| ------------------------------- | -------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 6 lipca 2026, pierwszy próg     | 16                                           | 62 z 307                                | Między innymi `src/app/**`, czyli cała aplikacja Next.js                                                                  |
+| 6 września 2026, TanStack Start | 21                                           | 177 z 532                               | `src/routes/**` i pięć folderów komponentów: panel administracyjny, panel klienta, uwierzytelnianie, blog i strona główna |
+| 12 września 2026                | 7                                            | 468 z 538                               | Pliki generowane, prymitywy shadcn i funkcje pomocnicze testów                                                            |
+| Dziś                            | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Wymienione poniżej                                                                                                        |
 
 W lipcu próg przechodził na maksimum, choć mierzył jeden plik źródłowy na pięć. Po przejściu na TanStack Start mierzył jeden na trzy, bo nowe pliki tras i pięć folderów komponentów UI wykluczono, zamiast je przetestować. 12 września jeden commit usunął czternaście wykluczeń i dodał 32 pliki testów. W żadnym z tych miesięcy próg się nie zmienił. Liczba w raporcie każdego dnia była prawdziwa, a znaczyła trzy różne rzeczy.
 
@@ -286,7 +286,7 @@ Każdy wzorzec poniżej ułatwia pokrycie kodu, bo jawnie pokazuje decyzje, któ
 
 - **Parsuj na granicy.** Dane z żądania, z magazynu danych albo od dostawcy parsuje się raz, schematem, do typu, który nie może być błędny. Za granicą nie ma żadnych wartości zastępczych, a każde odrzucenie to prawdziwe, przetestowane dane wejściowe.
 - **Spraw, żeby niemożliwych stanów nie dało się zapisać.** Strażnik typu taki jak `canUpgrade`, unia dyskryminowana, niepusta lista: funkcja, która dostaje wartość, nie ma gałęzi dla przypadku, który nie może się zdarzyć.
-- **Niech decyzje będą czyste, a efekty uboczne cienkie.** Nasze reguły zwrotów pieniędzy to jedna funkcja, `refundEligibility`, która przyjmuje daty i zwraca jeden z czterech wyników. Jej plik testów ma 52 testy, wykonuje się w mniej niż sekundę, a efekty uboczne wokół niej, czyli odczyt licencji i renderowanie strony, nie mają już prawie nic do rozstrzygnięcia.
+- **Niech decyzje będą czyste, a efekty uboczne cienkie.** Nasze reguły zwrotów pieniędzy to jedna funkcja, `refundEligibility`, która przyjmuje daty i zwraca jeden z czterech wyników. Jej plik testów wykonuje się w mniej niż sekundę, a efekty uboczne wokół niej, czyli odczyt licencji i renderowanie strony, nie mają już prawie nic do rozstrzygnięcia.
 - **Trzymaj pracę otwartą w teście, a nie timerami.** Stan oczekiwania testuje się, trzymając żądanie otwarte przez `Promise.withResolvers()`, sprawdzając interfejs oczekiwania, rozwiązując obietnicę wewnątrz `act` z Reacta i sprawdzając interfejs bezczynności. Opóźnienie po wpisaniu tekstu testuje się, przesuwając podmieniony zegar o stałą samego komponentu, a nie czekając na upływ prawdziwego czasu.
 - **Pozwól bibliotece robić to, do czego została skonfigurowana.** Każda gałąź, która odtwarza zachowanie biblioteki, to gałąź do pokrycia i okazja, żeby kod i biblioteka się nie zgodziły.
 

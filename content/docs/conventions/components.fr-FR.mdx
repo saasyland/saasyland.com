@@ -69,7 +69,7 @@ Un statut, un niveau d’accès ou le type d’un cours est le `Badge` de shadcn
 
 ## Chaque composant tient sur un téléphone de 360 px [#every-component-fits-a-360-px-phone]
 
-Chaque composant tient dans une fenêtre de 360 pixels CSS de large dans les neuf langues et ne fait jamais défiler la page latéralement. L’allemand, le polonais et l’ukrainien sont les plus longs : une mise en page qui tient en anglais ne prouve donc rien.
+Chaque composant tient dans une fenêtre de 360 pixels CSS de large dans les <RepositoryFact name="languages" /> langues et ne fait jamais défiler la page latéralement. L’allemand, le polonais et l’ukrainien sont les plus longs : une mise en page qui tient en anglais ne prouve donc rien.
 
 À 360 px, les cartes des autres options de la section des tarifs étaient plus larges que leur colonne dans six langues, de 5 px en allemand jusqu’à 37 px en ukrainien, et la page d’accueil ukrainienne défilait de 2 px latéralement. Le groupe de boutons de l’option gratuite demandait de 256 à 288 px là où sa carte en laissait 251, et aucun de ses deux liens ne pouvait passer à la ligne ; en ukrainien, le bouton de la carte de conseil, large de 264 px, élargissait la colonne que partagent les deux cartes. La vérification de `locales.spec.ts` tourne à 390 px, où le débordement restait dans la marge intérieure de la page : elle n’échouait donc jamais.
 

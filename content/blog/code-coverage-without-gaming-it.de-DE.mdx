@@ -6,7 +6,7 @@ metaDescription: "Codeabdeckung am Maximum halten, ohne zu tricksen: unerreichba
 excerpt: "Ein Coverage-Gate, das keine ungetestete Zeile zulässt, ist leicht zu erfüllen und leicht zu fälschen, und KI-Agenten finden jeden Weg darum herum. Dieser Leitfaden zeigt, wie jede ungetestete Zeile stattdessen zu einer Entscheidung wird: die Verzweigung löschen, die nicht laufen kann, die testen, die laufen kann, die Hintertüren schließen und sicherstellen, dass die Tests etwas prüfen, mit den Zurückweisungen, Vorfällen und einer Mutationsprobe von saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-12
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Reihen grauer Quadrate überqueren eine cyanfarbene Linie und kommen weiß heraus; in einer Reihe bleibt ein durchgestrichenes Quadrat vor der Linie stehen, und diese Reihe geht ein Quadrat kürzer weiter, ohne Lücke."
 tags:
@@ -139,12 +139,12 @@ Ein Coverage-Prozentsatz ist ein Bruch, und Teams streiten über den Zähler. De
 
 Die Schwelle in der Konfiguration von saasyland.com steht seit dem ersten Commit, der eine gesetzt hat, am 6. Juli 2026, bei allen vier Metriken auf dem Maximum. Was sie gemessen hat, blieb nicht gleich:
 
-| Konfiguration vom                 | Ausschlüsse | Gemessene Quelldateien                  | Was ausgelassen wurde                                                                   |
-| --------------------------------- | ----------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
-| 6. Juli 2026, die erste Schwelle  | 16          | 62 von 307                              | Unter anderem `src/app/**`, die ganze Next.js-Anwendung                                 |
-| 6. September 2026, TanStack Start | 21          | 177 von 532                             | `src/routes/**` und fünf Ordner mit Komponenten: Admin, App, Auth, Blog und Landingpage |
-| 12. September 2026                | 7           | 468 von 538                             | Generierte Dateien, die shadcn-Primitive und die Test-Helper                            |
-| Heute                             | 7           | <RepositoryFact name="coverageFiles" /> | Dieselben sieben Muster                                                                 |
+| Konfiguration vom                 | Ausschlüsse                                  | Gemessene Quelldateien                  | Was ausgelassen wurde                                                                   |
+| --------------------------------- | -------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| 6. Juli 2026, die erste Schwelle  | 16                                           | 62 von 307                              | Unter anderem `src/app/**`, die ganze Next.js-Anwendung                                 |
+| 6. September 2026, TanStack Start | 21                                           | 177 von 532                             | `src/routes/**` und fünf Ordner mit Komponenten: Admin, App, Auth, Blog und Landingpage |
+| 12. September 2026                | 7                                            | 468 von 538                             | Generierte Dateien, die shadcn-Primitive und die Test-Helper                            |
+| Heute                             | <RepositoryFact name="coverageExclusions" /> | <RepositoryFact name="coverageFiles" /> | Die unten aufgeführten                                                                  |
 
 Im Juli bestand das Gate am Maximum, während es eine von fünf Quelldateien maß. Nach dem Umstieg auf TanStack Start maß es eine von drei, weil die neuen Routendateien und fünf Ordner mit UI-Komponenten ausgeschlossen statt getestet wurden. Am 12. September entfernte ein einziger Commit vierzehn Ausschlüsse und fügte 32 Testdateien hinzu. An der Schwelle änderte sich in all diesen Monaten nichts. Die Zahl im Bericht stimmte an jedem Tag, und sie bedeutete drei verschiedene Dinge.
 
@@ -290,7 +290,7 @@ Jedes Muster unten macht Code leichter abzudecken, weil es die Entscheidungen de
 
 - **An der Grenze parsen.** Daten aus einer Anfrage, aus dem Speicher oder von einem Anbieter werden einmal mit einem Schema in einen Typ geparst, der nicht falsch sein kann. Alles hinter der Grenze kommt ohne Fallbacks aus, und jede Ablehnung ist eine echte, getestete Eingabe.
 - **Unmögliche Zustände nicht darstellbar machen.** Ein Type-Guard wie `canUpgrade`, eine Discriminated Union, eine nicht leere Liste: Die Funktion, die den Wert bekommt, hat keine Verzweigung für den Fall, der nicht eintreten kann.
-- **Entscheidungen rein halten und Seiteneffekte dünn.** Unsere Erstattungsregeln sind eine einzige Funktion, `refundEligibility`, die Datumswerte nimmt und eines von vier Ergebnissen zurückgibt. Ihre Testdatei hat 52 Tests und läuft in unter einer Sekunde, und die Seiteneffekte drumherum, das Lesen der Lizenz und das Rendern der Seite, haben kaum noch etwas zu entscheiden.
+- **Entscheidungen rein halten und Seiteneffekte dünn.** Unsere Erstattungsregeln sind eine einzige Funktion, `refundEligibility`, die Datumswerte nimmt und eines von vier Ergebnissen zurückgibt. Ihre Testdatei läuft in unter einer Sekunde, und die Seiteneffekte drumherum, das Lesen der Lizenz und das Rendern der Seite, haben kaum noch etwas zu entscheiden.
 - **Arbeit im Test offen halten, nicht mit Timern.** Ein Ladezustand wird getestet, indem die Anfrage mit `Promise.withResolvers()` offen gehalten, die Lade-UI geprüft, innerhalb von `act` aus React aufgelöst und die Ruhe-UI geprüft wird. Ein Debounce wird getestet, indem eine simulierte Uhr um die eigene Konstante der Komponente vorgestellt wird, nicht indem echte Zeit abgewartet wird.
 - **Die Bibliothek tun lassen, wofür sie konfiguriert ist.** Jede Verzweigung, die das Verhalten einer Bibliothek nachbaut, ist eine Verzweigung, die abgedeckt werden muss, und eine Gelegenheit, ihr zu widersprechen.
 

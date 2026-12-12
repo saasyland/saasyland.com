@@ -41,7 +41,7 @@ Wywołania zewnętrznych usług e-mail, OAuth i płatności nigdy nie wychodzą 
 
 ## Pokrycie
 
-`bun run test:coverage` wymusza <RepositoryFact name="coverageThreshold" unit="percent" /> pokrycia linii, instrukcji, funkcji i gałęzi dla `src/**/*.{ts,tsx}`. Wykluczone są testy, foldery `__test__`, pliki deklaracji, `src/routeTree.gen.ts`, prymitywy shadcn i `src/platform/testing/`. Raporty trafiają do `coverage/` w formie tekstowej, HTML i `coverage-summary.json`. Testuj rzeczywiste zachowanie i usuwaj gałęzie, które nigdy nie mogą się wykonać, zamiast podmieniać obiekty globalne, żeby do nich dotrzeć. CI sprawdza próg pokrycia w każdym pull requeście.
+`bun run test:coverage` wymusza <RepositoryFact name="coverageThreshold" unit="percent" /> pokrycia linii, instrukcji, funkcji i gałęzi dla <RepositoryFact name="coverageInclude" />. Wykluczone są <RepositoryFact name="coverageExclude" />. Raporty trafiają do `coverage/` w formie tekstowej, HTML i `coverage-summary.json`. Testuj rzeczywiste zachowanie i usuwaj gałęzie, które nigdy nie mogą się wykonać, zamiast podmieniać obiekty globalne, żeby do nich dotrzeć. CI sprawdza próg pokrycia w każdym pull requeście.
 
 Testy w przeglądarce nie wliczają się do tej liczby. [Pokrycie testami](/docs/tooling/test-coverage) podaje ich pokrycie osobno: jako przepływy użytkownika i administratora, które test w przeglądarce przechodzi od początku do końca.
 

@@ -20,6 +20,11 @@ const ORDER_CATALOGUE = {
   title: "an administrator orders the catalogue by dragging a course and with the keyboard, then deletes the selected courses together",
 } as const
 
+const IMPORT_COURSES = {
+  spec: "course-import.spec.ts",
+  title: "an administrator imports the curriculum, visitors see it being recorded, and a second import changes nothing",
+} as const
+
 const PAID_MATERIALS = {
   spec: "course-materials.spec.ts",
   title: "lesson materials › a Complete licence holder downloads a paid lesson's materials and sees a lesson being recorded",
@@ -436,6 +441,14 @@ export const COURSES_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.COURSES,
+    id: "course-being-recorded",
+    outcome:
+      "A course whose lessons are all being recorded counts no free lesson, tags no lesson as a free preview and offers no licence for lessons nobody can watch yet",
+    status: FLOW_STATUS.COVERED,
+    tests: [IMPORT_COURSES],
+  },
+  {
+    feature: FLOW_FEATURE.COURSES,
     id: "course-panel",
     outcome: "On a wide screen the course panel stays below the header with the same gap while the visitor scrolls",
     status: FLOW_STATUS.COVERED,
@@ -574,12 +587,7 @@ export const COURSES_FLOWS = [
     outcome:
       "The admin checks a course file in a dry run, imports it, visitors find its courses being recorded, and importing the same file again changes nothing",
     status: FLOW_STATUS.COVERED,
-    tests: [
-      {
-        spec: "course-import.spec.ts",
-        title: "an administrator imports the curriculum, visitors see it being recorded, and a second import changes nothing",
-      },
-    ],
+    tests: [IMPORT_COURSES],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,

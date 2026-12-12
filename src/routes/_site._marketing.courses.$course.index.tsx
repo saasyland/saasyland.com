@@ -10,9 +10,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, coursePath, courseShareImage, courseStructuredDataHtml } from "~/src/modules/course/course.utils"
+import { courseLessons, coursePath, courseShareImage, courseStructuredDataHtml, isFreePreview } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
@@ -67,7 +66,7 @@ const CoursePage = (): JSX.Element => {
   const facts = {
     durationMs: lessons.reduce((total, lesson) => total + (lesson.durationMs ?? 0), 0),
     lessons: lessons.length,
-    previews: lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PREVIEW).length,
+    previews: lessons.filter((lesson) => isFreePreview(lesson)).length,
     recorded: lessons.filter((lesson) => !lesson.recording).length,
   }
 

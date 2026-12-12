@@ -19,6 +19,7 @@ import {
   courseStructuredDataHtml,
   findEditorLesson,
   isAvailable,
+  isFreePreview,
   isOpenToVisitors,
   isPlayable,
   lessonNumber,
@@ -203,6 +204,14 @@ describe("courseShareImage", () => {
   })
 })
 
+describe("isFreePreview", () => {
+  it("counts as a free preview only a preview lesson that is not being recorded", () => {
+    expect(isFreePreview(lesson("a"))).toBe(true)
+    expect(isFreePreview(lesson("b", { recording: true }))).toBe(false)
+    expect(isFreePreview(lesson("c", { access: LESSON_ACCESS.ACCOUNT }))).toBe(false)
+  })
+})
+
 describe("isOpenToVisitors", () => {
   it("opens to every visitor only a free preview that is not being recorded", () => {
     expect(isOpenToVisitors(lesson("a"))).toBe(true)
@@ -293,6 +302,15 @@ describe("courseStructuredDataHtml", () => {
         { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses`, name: "Kursy", position: 2 },
         { "@type": "ListItem", item: `${APP_URL}/pl-PL/courses/the-walkthrough`, name: "The walkthrough", position: 3 },
       ],
+    })
+  })
+
+  it("offers a course whose only free lessons are being recorded as paid", () => {
+    const page = coursePage([lesson("a", { durationMs: null, recording: true }), lesson("b", { access: LESSON_ACCESS.PAID })])
+
+    expect(readCourse(page)).toMatchObject({
+      isAccessibleForFree: false,
+      offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: 100 }],
     })
   })
 

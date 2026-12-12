@@ -42,6 +42,9 @@ export const isAvailable = (lesson: Pick<Lesson, "locked" | "recording">): boole
 export const isPlayable = (lesson: Pick<Lesson, "format" | "locked" | "recording">): boolean =>
   lesson.format === LESSON_FORMAT.VIDEO && isAvailable(lesson)
 
+export const isFreePreview = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
+  lesson.access === LESSON_ACCESS.PREVIEW && !lesson.recording
+
 export const isOpenToVisitors = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
   hasLessonAccess(lesson.access, GUEST) && !lesson.recording
 
@@ -82,12 +85,13 @@ export const lessonPageTitle = ({ course, lesson }: { course: string; lesson: st
   fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
 
 const offerCategory = (lessons: readonly Lesson[]): string => {
-  const paid = lessons.filter((lesson) => lesson.access === LESSON_ACCESS.PAID).length
-  if (paid === 0) {
+  if (lessons.every((lesson) => lesson.access !== LESSON_ACCESS.PAID)) {
     return COURSE_OFFER_CATEGORY.FREE
   }
 
-  return paid === lessons.length ? COURSE_OFFER_CATEGORY.PAID : COURSE_OFFER_CATEGORY.PARTIALLY_FREE
+  const isPartlyOpen = lessons.some((lesson) => lesson.access !== LESSON_ACCESS.PAID && !lesson.recording)
+
+  return isPartlyOpen ? COURSE_OFFER_CATEGORY.PARTIALLY_FREE : COURSE_OFFER_CATEGORY.PAID
 }
 
 const courseOffers = ({ category, url }: { readonly category: string; readonly url: string }): StructuredDataNode[] => {

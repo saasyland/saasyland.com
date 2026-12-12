@@ -72,7 +72,7 @@ describe("getCatalogue", () => {
         kind: COURSE_KIND.COURSE,
         lessons: 4,
         level: COURSE_LEVEL.BEGINNER,
-        paid: 2,
+        paid: 1,
         previews: 1,
         recorded: 3,
         slug: "the-walkthrough",
@@ -98,6 +98,18 @@ describe("getCatalogue", () => {
     ])
   })
 
+  it("counts a free or a paid lesson only once it is ready to watch", async () => {
+    signOut()
+    await takeVideoOff(LESSON_IDS.PREVIEW)
+    await takeVideoOff(LESSON_IDS.PAID)
+
+    const {
+      courses: [walkthrough],
+    } = await executeQuery(catalogueQuery({ locale: "en-US" }))
+
+    expect(walkthrough).toMatchObject({ lessons: 4, paid: 0, previews: 0, recorded: 1 })
+  })
+
   it("counts a text lesson as ready and leaves it out of the length", async () => {
     signOut()
     await makeTextLesson(LESSON_IDS.PREVIEW)
@@ -106,7 +118,7 @@ describe("getCatalogue", () => {
       courses: [walkthrough],
     } = await executeQuery(catalogueQuery({ locale: "en-US" }))
 
-    expect(walkthrough).toMatchObject({ durationMs: 250_000, lessons: 4, recorded: 3 })
+    expect(walkthrough).toMatchObject({ durationMs: 250_000, lessons: 4, previews: 1, recorded: 3 })
   })
 
   it("counts the lessons the viewer has completed and says that course access opens the paid ones", async () => {

@@ -317,6 +317,22 @@ describe("course page", () => {
     expect(screen.getByRole("button", { name: /^Foundations/u })).toHaveTextContent(messages.catalogue.recordingNow)
   })
 
+  it("counts no free lesson, tags no free preview and offers nothing to buy while every lesson is being recorded", async () => {
+    const recording = page({
+      lessons: [
+        lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null }),
+        lesson("billing", "Billing", { durationMs: null, locked: true }),
+      ],
+      viewer: { mustConfirmEmail: false, signedIn: false },
+    })
+    await renderCourses({ data: recording, path: "/courses/the-walkthrough" })
+
+    expect(screen.queryByText(meta.access.preview)).toBeNull()
+    expect(screen.getByRole("link", { name: /Billing/u })).toHaveTextContent(withOffer(meta.access.paid))
+    expect(screen.queryByText(/free lesson/u)).toBeNull()
+    expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
+  })
+
   it("starts a learner on the first lesson that plays", async () => {
     const partly = page({
       lessons: [

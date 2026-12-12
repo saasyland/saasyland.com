@@ -8,6 +8,7 @@ import type { TOCItemType } from "fumadocs-core/toc"
 import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
 import type { DocsPage as DocsIndexPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
+import { DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
 import { DocsPageSource } from "~/src/presentation/components/custom/docs-page-source"
 import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
@@ -38,6 +39,7 @@ export const DocsArticle = ({ children, description, footer, title, toc, tocTitl
     >
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
+      <DocsPageActions />
       {toc.length > 0 && (
         <InlineTOC className="xl:hidden" items={toc}>
           {tocTitle}

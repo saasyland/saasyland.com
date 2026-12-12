@@ -7,7 +7,11 @@
   },
   "page": {
     "edit": "Diese Seite auf GitHub bearbeiten",
-    "updated": "Aktualisiert am <time>{date}</time>"
+    "openInChatGpt": "In ChatGPT öffnen",
+    "openInClaude": "In Claude öffnen",
+    "prompt": "Lies {url} und beantworte meine Fragen dazu.",
+    "updated": "Aktualisiert am <time>{date}</time>",
+    "viewAsMarkdown": "Als Markdown ansehen"
   },
   "pagination": {
     "next": "Nächste Seite",

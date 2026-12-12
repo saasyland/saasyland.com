@@ -6,7 +6,7 @@ metaDescription: "Running a SaaS on Cloudflare Workers with D1, KV and R2: which
 excerpt: "Workers, D1, KV and R2 can run a real SaaS, if you build to their shape: a SQLite database that answers one query at a time, a cache that is eventually consistent, buckets with no egress fees and a script that has to load before every cold request. This guide turns that shape into rules you can apply, and checks each one against the production code of saasyland.com, with its incidents, measurements and costs at today’s prices."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "A cyan square branches into three rows of squares, each filled to a different length."
 tags:
@@ -224,7 +224,7 @@ With `html_handling` set to `none`, the asset store serves a file only under its
 6. The auth feature’s document handler, `markSession`, sets `data-session` on the page when the request carries the session cookie, so the header shows the account link from the first paint.
 7. A last document step counts the page view in Analytics Engine through `waitUntil`, so the response does not wait for it.
 
-Steps 4 to 7 are the reason: a static page cannot carry a fresh nonce, know today’s prices or the visitor’s country, know whether the visitor is signed in, or count a visit without a script in the browser. [Content Security Policy with nonces on Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explains the nonce part in detail. The files that skip the Worker get the same security headers from `public/_headers`, and `src/__test__/server.test.ts` fails when that file and the constants in the code differ. The price is a billed request for every page view and every image, which the cost section puts into numbers.
+Steps 4 to 7 are the reason: a static page cannot carry a fresh nonce, know today’s prices or the visitor’s country, know whether the visitor is signed in, or count a visit without a script in the browser. [Content Security Policy with nonces on Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) explains the nonce part in detail. The files that skip the Worker get the same security headers from `public/_headers`, and `src/__test__/server.test.ts` fails when that file and the constants in the code differ. The price is a billed request for every page view and for every file the Worker serves itself, such as a video, a download or a course cover, which the cost section puts into numbers.
 
 ## Keep the cold path short
 
@@ -672,7 +672,7 @@ Cloudflare’s prices on 20 November 2026:
 
 D1 charges no egress or compute of its own.
 
-We do not publish saasyland.com’s traffic, so instead of our invoice, here is the arithmetic for a month of one million Worker requests. On a site built like this one, that is fewer than a million page views, because every page and image runs the Worker, while scripts, styles and fonts do not:
+We do not publish saasyland.com’s traffic, so instead of our invoice, here is the arithmetic for a month of one million Worker requests. On a site built like this one, that is fewer than a million page views, because every page runs the Worker, and so does every video, download and course cover it serves, while static files, images included, do not:
 
 - **Workers:** one million requests is a tenth of the allowance, and the 30 million CPU milliseconds cover an average of 30 ms per request.
 - **D1:** even at 1,000 rows read and ten rows written per request, that is a billion rows read, 4% of the allowance, and ten million written, a fifth of it.

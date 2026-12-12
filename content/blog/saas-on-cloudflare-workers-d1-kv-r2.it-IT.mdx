@@ -6,7 +6,7 @@ metaDescription: "Far girare un SaaS su Cloudflare Workers con D1, KV e R2: qual
 excerpt: "Workers, D1, KV e R2 possono far girare un vero SaaS, se progetti tenendo conto di come sono fatti: un database SQLite che risponde a una query alla volta, una cache con consistenza eventuale, bucket senza costi per il traffico in uscita e uno script che deve essere caricato prima di ogni richiesta a freddo. Questa guida traduce quei vincoli in regole da applicare, e verifica ciascuna sul codice di produzione di saasyland.com, con i suoi incidenti, le sue misurazioni e i suoi costi ai prezzi di oggi."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Un quadrato ciano si dirama in tre file di quadrati, ciascuna riempita fino a una lunghezza diversa."
 tags:
@@ -231,7 +231,7 @@ Con `html_handling` impostato su `none`, l’archivio dei file statici serve un 
 6. L’handler dei documenti della funzionalità di autenticazione, `markSession`, imposta `data-session` sulla pagina quando la richiesta porta il cookie di sessione, così l’header mostra il link all’account fin dal primo rendering.
 7. Un ultimo passaggio sul documento conteggia la visualizzazione di pagina in Analytics Engine tramite `waitUntil`, così la risposta non deve aspettarlo.
 
-Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `public/_headers`, e `src/__test__/server.test.ts` fallisce quando quel file e le costanti nel codice non coincidono. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni immagine, che la sezione sui costi traduce in numeri.
+Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `public/_headers`, e `src/__test__/server.test.ts` fallisce quando quel file e le costanti nel codice non coincidono. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni file che il Worker serve da sé, come un video, un download o la copertina di un corso, e la sezione sui costi lo traduce in numeri.
 
 ## Mantieni breve il percorso a freddo
 
@@ -679,7 +679,7 @@ I prezzi di Cloudflare al 20 novembre 2026:
 
 D1 non fa pagare né il traffico in uscita né un proprio costo di calcolo.
 
-Non pubblichiamo il traffico di saasyland.com, quindi invece della nostra fattura ecco il calcolo per un mese con un milione di richieste al Worker. Su un sito costruito come questo, corrispondono a meno di un milione di visualizzazioni di pagina, perché ogni pagina e ogni immagine esegue il Worker, mentre script, stili e font no:
+Non pubblichiamo il traffico di saasyland.com, quindi invece della nostra fattura ecco il calcolo per un mese con un milione di richieste al Worker. Su un sito costruito come questo, corrispondono a meno di un milione di visualizzazioni di pagina, perché ogni pagina esegue il Worker, come ogni video, download o copertina di un corso che serve, mentre i file statici, immagini comprese, no:
 
 - **Workers:** un milione di richieste è un decimo della quota inclusa, e i 30 milioni di millisecondi di CPU coprono una media di 30 ms per richiesta.
 - **D1:** anche con 1.000 righe lette e dieci righe scritte per richiesta, si tratta di un miliardo di righe lette, il 4% della quota, e di dieci milioni di righe scritte, un quinto della quota.

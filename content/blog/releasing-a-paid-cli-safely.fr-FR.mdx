@@ -6,7 +6,7 @@ metaDescription: "Publier une CLI payante sur npm sans risque : staged publishi
 excerpt: "Une version publiée sur npm est définitive, et une CLI payante télécharge en plus ce qu’elle génère et dialogue avec un serveur de licences. Ce guide présente le pipeline de publication qui laisse les agents IA tout faire jusqu’au registre, pendant qu’une personne approuve la seule étape irréversible, avec les incidents qui l’ont façonné."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Trois rangées de carrés franchissent une ligne cyan en passant du gris au blanc, et le dernier carré de chaque rangée est encadré de cyan."
 tags:
@@ -143,7 +143,7 @@ Chaque pull request qui modifie un paquet publié ajoute un changeset, et la CI 
 
 > **Changement incompatible :** `--billing lemonsqueezy` disparaît, car Lemon Squeezy ferme : il n’accepte plus de nouvelles inscriptions depuis le 16 novembre 2026 et fermera le 31 mars 2027. `--billing polar` et `--billing stripe` restent des valeurs que `--billing` connaît, et `init` refuse toujours l’une comme l’autre avec le code <RepositoryFact name="cliExitNotAvailable" />, car les projets générés n’ont pas encore de facturation. `init --billing lemonsqueezy` se termine désormais avec le code <RepositoryFact name="cliExitUsage" />, comme toute autre valeur que `--billing` ne connaît pas.
 
-_Mise à jour du 5 décembre 2026 : cette note décrit la 0.1.0-beta.5. Depuis la 0.1.0-beta.6, publiée le 1er décembre, `init --billing polar` et `init --billing stripe` génèrent la facturation, et <RepositoryFact name="cliPackageSpec" /> installe la préversion la plus récente._
+_Mise à jour du 5 décembre 2026 : cette note décrit la 0.1.0-beta.5. Depuis la 0.1.0-beta.6, publiée le 1er décembre, `init --billing polar` et `init --billing stripe` génèrent la facturation. La 0.1.0-beta.7 a suivi le 2 décembre, et <RepositoryFact name="cliPackageSpec" /> installe la préversion la plus récente, que nomment les [notes de version](/docs/cli/releases)._
 
 La façon dont la règle est écrite décide de ce que produisent les agents. Si on lui dit seulement d’« ajouter un changeset », un agent a tendance à écrire « Refactorisation de l’analyseur d’options ». Si on lui dit que le changeset est ce qu’un client lit dans le journal des modifications, il écrit la note ci-dessus. Une modification que les clients ne peuvent pas remarquer, comme une refactorisation ou un nouveau test, reçoit un changeset vide. Cette échappatoire est à l’origine du second incident de cet article.
 

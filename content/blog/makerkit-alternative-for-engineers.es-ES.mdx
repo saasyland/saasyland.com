@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack y SaaSy Land com
 excerpt: "MakerKit se mantiene a tiempo completo desde 2022, incluye hoy equipos y facturación por puesto, y ahora también tiene un kit de TanStack Start. Primero, sus alternativas en TanStack Start, en una tabla. Después, la pregunta útil no es qué kit enumera más funcionalidades. Es qué puedes leer, ejecutar y licenciar antes de comprometerte, y con quién vas a estar haciendo merge durante los próximos dos años."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-12
 image: /images/blog/makerkit-alternative-for-engineers.webp
 imageAlt: "Una cuadrícula enmarcada de nueve cuadrados junto a una lista de comprobación con dos elementos marcados en cian."
 tags:
@@ -55,13 +55,13 @@ faq:
 
 ## MakerKit y sus alternativas en TanStack Start de un vistazo
 
-| Kit         | Precio, pago único                                                                                         | Licencia                                                                                                          | Dónde se ejecuta                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MakerKit    | Pro 349 $, Teams 649 $, por capa de datos; mostrados a 226,85 $ y 421,85 $ el 17 de noviembre de 2026      | Pro: un desarrollador, sin trabajo para clientes. Teams: hasta cinco personas; cada cliente necesita una licencia | Hosts de Node, con guías de Railway y Docker; un kit de Cloudflare independiente, con Postgres a través de Hyperdrive, desde el 24 de noviembre de 2026 |
-| supastarter | Solo 349 $, Startup 799 $, Agency 1.499 $, por framework                                                   | Uno, cinco o diez puestos de desarrollador; proyectos de clientes en Agency                                       | Hosts de Node: guías de Vercel, Netlify, Railway, Render, Fly.io, Docker y Coolify                                                                      |
-| TanStarter  | 199 $, mostrado a 139 $ el 17 de noviembre de 2026                                                         | Proyectos ilimitados; sin condiciones publicadas sobre puestos ni clientes                                        | Cloudflare Workers                                                                                                                                      |
-| Cove Stack  | Gratis                                                                                                     | The Unlicense: dominio público                                                                                    | Presets de Nitro como Netlify, Vercel y Node                                                                                                            |
-| SaaSy Land  | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" /> | Una licencia comercial de la CLI que cuenta dispositivos, no puestos; Agency añade proyectos de clientes          | Cloudflare Workers, o tu propio servidor con Docker; Vercel en camino                                                                                   |
+| Kit         | Precio, pago único                                                                                         | Licencia                                                                                                                        | Dónde se ejecuta                                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MakerKit    | Pro 349 $, Teams 649 $, por capa de datos; mostrados a 226,85 $ y 421,85 $ el 17 de noviembre de 2026      | Pro: un desarrollador, sin trabajo para clientes. Teams: hasta cinco personas; cada cliente necesita una licencia               | Hosts de Node, con guías de Railway y Docker; un kit de Cloudflare independiente, con Postgres a través de Hyperdrive, desde el 24 de noviembre de 2026 |
+| supastarter | Solo 349 $, Startup 799 $, Agency 1.499 $, por framework                                                   | Uno, cinco o diez puestos de desarrollador; trabajo para clientes en cualquier plan, proyectos de clientes ilimitados en Agency | Hosts de Node: guías de Vercel, Netlify, Railway, Render, Fly.io, Docker y Coolify                                                                      |
+| TanStarter  | 199 $, mostrado a 139 $ el 17 de noviembre de 2026                                                         | Proyectos ilimitados; sin condiciones publicadas sobre puestos ni clientes                                                      | Cloudflare Workers                                                                                                                                      |
+| Cove Stack  | Gratis                                                                                                     | The Unlicense: dominio público                                                                                                  | Presets de Nitro como Netlify, Vercel y Node                                                                                                            |
+| SaaSy Land  | Core <TierPrice tier="core" />, Complete <TierPrice tier="complete" />, Agency <TierPrice tier="agency" /> | Una licencia comercial de la CLI que cuenta dispositivos, no puestos; Agency añade proyectos de clientes                        | Cloudflare Workers, o tu propio servidor con Docker; Vercel en camino                                                                                   |
 
 El resto de este artículo compara MakerKit con SaaSy Land punto por punto. Nuestra [comparación de kits de inicio para TanStack Start](/blog/best-tanstack-start-saas-starter-kits) analiza supastarter, TanStarter y Cove Stack con el mismo detalle, además de Open SaaS, que está hecho con Wasp y no con TanStack Start.
 
@@ -86,7 +86,7 @@ Si MakerKit está en tu lista de candidatos, estás mirando uno de los productos
 
 **Publica versiones, y lleva años haciéndolo.** Giancarlo Buomprisco mantiene MakerKit a tiempo completo desde 2022; su página de inicio cuenta 66 versiones en el registro de cambios desde mayo de 2024. El kit de TanStack Start llegó el 9 de julio de 2026, en variantes de Drizzle, Prisma y Supabase, y hoy puedes clonar cualquiera de ellas.
 
-**Equipos y facturación por puesto en la primera versión.** Las cuentas personales y de equipo, las invitaciones y el control de acceso basado en roles están modelados en la base de datos. La facturación cubre planes de tarifa fija, por puesto y por uso con Stripe o Polar en las variantes de Drizzle y Prisma, y con Stripe en Supabase. El superadministrador puede ver usuarios, organizaciones y suscripciones, suplantar a un usuario y bloquear una cuenta. Si tu primer cliente es una empresa con diez puestos, todo eso ya está escrito.
+**Equipos y facturación por puesto en la primera versión.** Las cuentas personales y de equipo, las invitaciones y el control de acceso basado en roles están modelados en la base de datos. La facturación cubre planes de tarifa fija, por puesto y por uso con Stripe o Polar en las variantes de Drizzle y Prisma, y con Stripe en Supabase. La página de producto de MakerKit también menciona Lemon Squeezy para Supabase, pero la documentación de esa variante, revisada de nuevo el 12 de diciembre de 2026, solo incluye Stripe. El superadministrador puede ver usuarios, organizaciones y suscripciones, suplantar a un usuario y bloquear una cuenta. Si tu primer cliente es una empresa con diez puestos, todo eso ya está escrito.
 
 **Opciones, bajo una sola licencia.** Cada licencia se vende por capa de datos, Supabase, Drizzle o Prisma 7, e incluye ese kit tanto para Next.js como para TanStack Start; la licencia de Supabase añade React Router. La variante de Supabase impone el aislamiento entre inquilinos con la seguridad a nivel de fila de Postgres y lo prueba con pgTAP.
 
@@ -196,11 +196,11 @@ Y hazlo sabiendo lo que es hoy: una licencia para una CLI en beta, que genera la
   MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS y SaaSy Land, comparados en todos los aspectos que inclinan la balanza.
 </Card>
 
-<Card title="Supastarter vs SaaSy Land" href="/blog/supastarter-alternative">
+<Card title="Alternativas a Supastarter, comparadas" href="/blog/supastarter-alternative">
   El otro competidor de pago maduro, comparado en la única decisión que se toma antes de escribir un comando.
 </Card>
 
-<Card title="La alternativa a ShipFast" href="/blog/shipfast-alternative-for-engineers">
+<Card title="Las mejores alternativas a ShipFast" href="/blog/shipfast-alternative-for-engineers">
   El otro extremo del mercado: lo que te ahorra un comienzo rápido y lo que te cuesta después del lanzamiento.
 </Card>
 

@@ -120,7 +120,7 @@
         "label": "Płatności",
         "saasyland": "Polar lub Stripe",
         "supastarter": "Stripe, Lemon Squeezy, Polar, Creem lub Dodo Payments",
-        "makerkit": "Stripe lub Polar; Stripe lub Lemon Squeezy z Supabase",
+        "makerkit": "Stripe lub Polar; Stripe z Supabase",
         "tanstarter": "Stripe, Creem lub Waffo"
       },
       "teams": {

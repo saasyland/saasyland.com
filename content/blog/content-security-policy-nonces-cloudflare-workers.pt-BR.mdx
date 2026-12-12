@@ -6,7 +6,7 @@ metaDescription: "Uma Content Security Policy estrita com nonces no Cloudflare W
 excerpt: "Uma Content Security Policy só bloqueia scripts injetados se os seus próprios scripts conseguirem provar que pertencem à página, e a maioria das políticas na web não consegue. Este guia explica como funciona uma política estrita baseada em nonces, como escolher entre nonces e hashes, como levar o nonce ao seu framework, às páginas estáticas e aos scripts de terceiros, como implantar e testar a política e os erros que a desligam sem que ninguém perceba, com o código, o incidente e os testes por trás da política do saasyland.com no Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-12
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Duas fileiras de quadrados cinza, cada um com a marca ciano do quadrado branco que abre a sua fileira; o único quadrado sem a marca está riscado."
 tags:
@@ -316,7 +316,7 @@ export const withNonce = (page: Response, nonce: string): Response => {
 
 Ele define o nonce em todo script executável e no preload de módulo da entrada, sobrescreve qualquer nonce que a pré-renderização tenha deixado em um elemento e grava o valor na tag `csp-nonce` do router, para que o router, no navegador, use o mesmo valor do cabeçalho. Os blocos JSON-LD são dados, não código, e o navegador nunca os executa, então ficam como estão. A Cloudflare descreve o `HTMLRewriter` como “parsing em streaming sem cópia”, então a página é reescrita enquanto é transmitida, em vez de ser carregada inteira em um buffer antes. Quando comparamos este design com o design de hashes descrito abaixo, no Lighthouse, no [#210](https://github.com/saasyland/saasyland.com/pull/210), as medianas do time to first byte, do first contentful paint e do largest contentful paint variaram cerca de dez milissegundos ou menos para um lado ou para o outro, dentro da variação entre execuções.
 
-Para que isso funcione, o Worker precisa rodar na frente do armazenamento de arquivos estáticos, então `wrangler.jsonc` envia primeiro ao Worker todos os caminhos, exceto os arquivos com hash, as fontes, `robots.txt` e `llms.txt`; [Um SaaS no Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) mostra quanto isso custa.
+Para que isso funcione, cada página precisa chegar ao Worker, e não ao armazenamento de arquivos estáticos, então `wrangler.jsonc` executa o Worker para cada página (`html_handling: "none"` com `run_worker_first: ["/*.html"]`) e deixa o armazenamento servir todos os outros arquivos que tem; [Um SaaS no Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) mostra quanto isso custa.
 
 ## CDNs e recursos da borda que acrescentam scripts
 

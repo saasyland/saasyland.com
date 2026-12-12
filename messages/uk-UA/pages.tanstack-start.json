@@ -120,7 +120,7 @@
         "label": "Платежі",
         "saasyland": "Polar або Stripe",
         "supastarter": "Stripe, Lemon Squeezy, Polar, Creem або Dodo Payments",
-        "makerkit": "Stripe або Polar; Stripe або Lemon Squeezy із Supabase",
+        "makerkit": "Stripe або Polar; Stripe із Supabase",
         "tanstarter": "Stripe, Creem або Waffo"
       },
       "teams": {

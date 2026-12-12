@@ -3,10 +3,10 @@ title: "TanStack Start i18n: Locale Routes, use-intl and SEO"
 description: "How to internationalize a TanStack Start app: locale URLs with router rewrites, messages per route, time zones, hreflang and CI checks for translations."
 metaTitle: "TanStack Start i18n: Routes, use-intl and SEO"
 metaDescription: "Internationalize a TanStack Start app: locale URLs with router rewrites, use-intl messages per route, time zones, hreflang and CI checks for translations."
-excerpt: "TanStack Start ships no i18n layer, so every app assembles one from the router’s primitives and a message library. This guide shows a production setup that serves nine languages: the URL scheme and why the default locale has no prefix, router rewrites instead of a locale parameter in every route, messages loaded per route and sent with the HTML, dates and time zones without hydration mismatches, hreflang and the sitemap, and the CI checks that fail when a translation is missing."
+excerpt: "TanStack Start ships no i18n layer, so every app assembles one from the router’s primitives and a message library. This guide shows a multilingual production setup: the URL scheme and why the default locale has no prefix, router rewrites instead of a locale parameter in every route, messages loaded per route and sent with the HTML, dates and time zones without hydration mismatches, hreflang and the sitemap, and the CI checks that fail when a translation is missing."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-07
+updated: 2026-12-12
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "One cyan square on the left is joined by three lines to a block of nine white squares, three rows of three, on the right."
 tags:
@@ -368,7 +368,7 @@ In exchange, a product that reads naturally in its customers’ language convert
 
 </Cards>
 
-<Callout title="Start with nine languages already wired">
+<Callout title="Start with i18n already wired">
 
 The setup in this guide is public in [saasyland.com’s source under the MIT licence](/open-source). The SaaSy Land CLI, our [TanStack Start SaaS starter kit](/tanstack-start), writes a new TanStack Start project with it, on Cloudflare Workers or on your own server: locale routing, use-intl messages per route, the interface and docs translated into <RepositoryFact name="languages" /> languages, hreflang and the sitemap, and the checks that fail CI on a missing translation, as plain code in your repository with no framework of ours underneath. Pick your options in the [configurator](/#cli), then [see what each tier costs](/#pricing), one payment from <TierPrice tier="core" />, with each card saying what is available now and what is not yet.
 

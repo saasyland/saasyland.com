@@ -6,7 +6,7 @@ metaDescription: "Kostenpflichtige CLI sicher auf npm: Staged Publishing mit 2FA
 excerpt: "Eine Version auf npm ist endgültig, und eine kostenpflichtige CLI lädt außerdem herunter, was sie generiert, und spricht mit einem Lizenzserver. Dieser Leitfaden beschreibt die Release-Pipeline, in der KI-Agenten alles bis zur Registry erledigen, während eine Person den einen Schritt freigibt, der sich nicht rückgängig machen lässt, mit den Vorfällen, die sie geprägt haben."
 author: piotr-borowiecki
 date: 2026-11-25
-updated: 2026-12-10
+updated: 2026-12-12
 image: /images/blog/releasing-a-paid-cli-safely.webp
 imageAlt: "Drei Reihen von Quadraten überqueren eine cyanfarbene Linie und werden von Grau zu Weiß; das letzte Quadrat jeder Reihe ist cyanfarben umrahmt."
 tags:
@@ -144,7 +144,7 @@ Jeder Pull-Request, der ein veröffentlichtes Paket ändert, fügt ein Changeset
 
 > **Breaking Change:** `--billing lemonsqueezy` entfällt, weil Lemon Squeezy schließt: Seit dem 16. November 2026 nimmt es keine neuen Registrierungen mehr an, und am 31. März 2027 wird es eingestellt. `--billing polar` und `--billing stripe` bleiben Werte, die `--billing` kennt, und `init` lehnt beide weiterhin mit dem Code <RepositoryFact name="cliExitNotAvailable" /> ab, weil generierte Projekte noch keine Abrechnung haben. `init --billing lemonsqueezy` beendet sich jetzt mit dem Code <RepositoryFact name="cliExitUsage" />, wie jeder andere Wert, den `--billing` nicht kennt.
 
-_Nachtrag vom 5. Dezember 2026: Diese Notiz beschreibt 0.1.0-beta.5. Seit 0.1.0-beta.6, veröffentlicht am 1. Dezember, generieren `init --billing polar` und `init --billing stripe` die Abrechnung, und <RepositoryFact name="cliPackageSpec" /> installiert die neueste Vorabversion._
+_Nachtrag vom 5. Dezember 2026: Diese Notiz beschreibt 0.1.0-beta.5. Seit 0.1.0-beta.6, veröffentlicht am 1. Dezember, generieren `init --billing polar` und `init --billing stripe` die Abrechnung. Am 2. Dezember folgte 0.1.0-beta.7, und <RepositoryFact name="cliPackageSpec" /> installiert die neueste Vorabversion, die die [Release-Notes](/docs/cli/releases) nennen._
 
 Wie die Regel formuliert ist, entscheidet darüber, was die Agenten liefern. Sagt man einem Agenten nur, er solle „ein Changeset hinzufügen“, schreibt er gern „Flag-Parser refaktoriert“. Sagt man ihm, dass das Changeset das ist, was ein Kunde im Changelog liest, schreibt er die Notiz oben. Eine Änderung, die Kunden nicht bemerken können, etwa ein Refactoring oder ein neuer Test, bekommt ein leeres Changeset. Diese Hintertür ist die Quelle des zweiten Vorfalls in diesem Beitrag.
 

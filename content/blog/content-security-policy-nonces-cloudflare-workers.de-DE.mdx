@@ -6,7 +6,7 @@ metaDescription: "Eine strikte Content Security Policy mit Nonces auf Cloudflare
 excerpt: "Eine Content Security Policy stoppt eingeschleuste Skripte nur, wenn deine eigenen Skripte beweisen können, dass sie dazugehören, und die meisten Richtlinien im Web können das nicht. Dieser Leitfaden erklärt, wie eine strikte, Nonce-basierte Richtlinie funktioniert, wie du zwischen Nonces und Hashes wählst, wie die Nonce in dein Framework, in statische Seiten und in Skripte von Drittanbietern kommt, wie du die Richtlinie einführst und testest und welche Fehler sie unbemerkt abschalten, mit dem Code, dem Vorfall und den Tests hinter der Richtlinie von saasyland.com auf Cloudflare Workers."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-12
 image: /images/blog/content-security-policy-nonces-cloudflare-workers.webp
 imageAlt: "Zwei Reihen grauer Quadrate, die jeweils die cyanfarbene Markierung des weißen Quadrats am Anfang ihrer Reihe tragen; das einzige Quadrat ohne Markierung ist durchgestrichen."
 tags:
@@ -318,7 +318,7 @@ export const withNonce = (page: Response, nonce: string): Response => {
 
 Er setzt die Nonce auf jedes ausführbare Skript und auf den Modul-Preload des Einstiegspunkts, überschreibt jede Nonce, die das Prerendering auf einem Element hinterlassen hat, und schreibt den Wert in das Tag `csp-nonce` des Routers, sodass der Router im Browser mit dem Header übereinstimmt. JSON-LD-Blöcke sind Daten, kein Code, und der Browser führt sie nie aus, daher behalten sie ihr Markup. Cloudflare beschreibt `HTMLRewriter` als Zero-Copy-Streaming-Parser („zero-copy streaming parsing“), daher wird die Seite umgeschrieben, während sie streamt, statt zuerst gepuffert zu werden. Als wir diesen Entwurf in [#210](https://github.com/saasyland/saasyland.com/pull/210) mit Lighthouse gegen den Hash-Entwurf weiter unten verglichen haben, bewegten sich die Mediane von Time to First Byte, First Contentful Paint und Largest Contentful Paint um etwa zehn Millisekunden oder weniger in die eine oder andere Richtung, innerhalb der Streuung zwischen den Läufen.
 
-Damit das funktioniert, muss der Worker vor dem Asset-Speicher laufen, deshalb schickt `wrangler.jsonc` jeden Pfad außer gehashten Assets, Schriften, `robots.txt` und `llms.txt` zuerst an den Worker; [Ein SaaS auf Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) beschreibt, was das kostet.
+Damit das funktioniert, muss jede Seite beim Worker ankommen statt beim Asset-Speicher, deshalb führt `wrangler.jsonc` den Worker für jede Seite aus (`html_handling: "none"` mit `run_worker_first: ["/*.html"]`) und lässt den Asset-Speicher jede andere Datei ausliefern, die er hat; [Ein SaaS auf Cloudflare Workers](/blog/saas-on-cloudflare-workers-d1-kv-r2) beschreibt, was das kostet.
 
 ## CDNs und Edge-Funktionen, die Skripte hinzufügen
 

@@ -6,7 +6,7 @@ metaDescription: "Ein SaaS auf Cloudflare Workers mit D1, KV und R2: welche Date
 excerpt: "Workers, D1, KV und R2 können ein echtes SaaS tragen, wenn du nach ihrer Form baust: eine SQLite-Datenbank, die eine Abfrage nach der anderen beantwortet, ein Cache, der nur letztendlich konsistent ist, Buckets ohne Egress-Gebühren und ein Skript, das vor jedem kalten Request geladen werden muss. Dieser Leitfaden macht aus dieser Form Regeln, die du anwenden kannst, und prüft jede davon am Produktionscode von saasyland.com, mit seinen Vorfällen, Messungen und Kosten zu heutigen Preisen."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/saas-on-cloudflare-workers-d1-kv-r2.webp
 imageAlt: "Ein cyanfarbenes Quadrat verzweigt sich in drei Reihen von Quadraten, jede unterschiedlich weit gefüllt."
 tags:
@@ -233,7 +233,7 @@ Steht `html_handling` auf `none`, liefert der Asset-Speicher eine Datei nur unte
 6. Der Dokument-Handler des Auth-Features, `markSession`, setzt `data-session` auf die Seite, wenn der Request das Session-Cookie mitbringt, sodass der Header den Link zum Konto von der ersten Darstellung an zeigt.
 7. Ein letzter Dokument-Schritt zählt den Seitenaufruf über `waitUntil` in Analytics Engine, sodass die Antwort nicht darauf wartet.
 
-Die Schritte 4 bis 7 sind der Grund: Eine statische Seite kann keine frische Nonce tragen, weder die heutigen Preise noch das Land des Besuchers kennen, nicht wissen, ob er angemeldet ist, und keinen Besuch ohne Skript im Browser zählen. [Content Security Policy mit Nonces auf Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) erklärt den Teil mit der Nonce im Detail. Die Dateien, die den Worker umgehen, erhalten dieselben Sicherheits-Header aus `public/_headers`, und `src/__test__/server.test.ts` schlägt fehl, wenn diese Datei und die Konstanten im Code voneinander abweichen. Der Preis ist ein abgerechneter Request für jeden Seitenaufruf und jedes Bild, und der Abschnitt zu den Kosten fasst ihn in Zahlen.
+Die Schritte 4 bis 7 sind der Grund: Eine statische Seite kann keine frische Nonce tragen, weder die heutigen Preise noch das Land des Besuchers kennen, nicht wissen, ob er angemeldet ist, und keinen Besuch ohne Skript im Browser zählen. [Content Security Policy mit Nonces auf Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) erklärt den Teil mit der Nonce im Detail. Die Dateien, die den Worker umgehen, erhalten dieselben Sicherheits-Header aus `public/_headers`, und `src/__test__/server.test.ts` schlägt fehl, wenn diese Datei und die Konstanten im Code voneinander abweichen. Der Preis ist ein abgerechneter Request für jeden Seitenaufruf und für jede Datei, die der Worker selbst ausliefert, etwa ein Video, einen Download oder ein Kurscover, und der Abschnitt zu den Kosten fasst ihn in Zahlen.
 
 ## Halte den kalten Pfad kurz
 
@@ -681,7 +681,7 @@ Die Preise von Cloudflare am 20. November 2026:
 
 D1 berechnet keinen eigenen Egress und keine eigene Rechenzeit.
 
-Wir veröffentlichen den Traffic von saasyland.com nicht, deshalb folgt hier statt unserer Abrechnung die Rechnung für einen Monat mit einer Million Worker-Requests. Bei einer Website, die wie diese gebaut ist, sind das weniger als eine Million Seitenaufrufe, weil jede Seite und jedes Bild den Worker ausführt, Skripte, Styles und Schriften dagegen nicht:
+Wir veröffentlichen den Traffic von saasyland.com nicht, deshalb folgt hier statt unserer Abrechnung die Rechnung für einen Monat mit einer Million Worker-Requests. Bei einer Website, die wie diese gebaut ist, sind das weniger als eine Million Seitenaufrufe, weil jede Seite den Worker ausführt, ebenso jedes Video, jeder Download und jedes Kurscover, die er selbst ausliefert, statische Dateien einschließlich der Bilder dagegen nicht:
 
 - **Workers:** Eine Million Requests ist ein Zehntel des Kontingents, und die 30 Millionen CPU-Millisekunden decken im Schnitt 30 ms pro Request ab.
 - **D1:** Selbst bei 1.000 gelesenen und zehn geschriebenen Zeilen pro Request sind das eine Milliarde gelesene Zeilen, 4 % des Kontingents, und zehn Millionen geschriebene, ein Fünftel davon.

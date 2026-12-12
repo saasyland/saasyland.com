@@ -6,7 +6,7 @@ metaDescription: "MakerKit, supastarter, TanStarter, Cove Stack, Open SaaS i Saa
 excerpt: "Kto w 2026 roku szuka szablonu dla TanStack Start, znajduje płatne zestawy, darmowe szablony, popularny zestaw, który w ogóle nie jest zbudowany na TanStack Start, i jedną nazwę, która należy dziś do dwóch różnych produktów. Oto fakty, które rozstrzygają między nimi, każdy sprawdzony na stronach samego projektu, łącznie z tym, kiedy SaaSy Land nie jest właściwym wyborem."
 author: piotr-borowiecki
 date: 2026-11-17
-updated: 2026-12-09
+updated: 2026-12-12
 image: /images/blog/best-tanstack-start-saas-starter-kits.webp
 imageAlt: "Sześć kolumn kwadratów wypełnionych do różnej wysokości i porównanych obok siebie; ostatnia, odsunięta od reszty, jest biała z jednym turkusowym kwadratem."
 tags:
@@ -193,7 +193,7 @@ TanStarter i SaaSy Land są od początku zbudowane pod Cloudflare Workers, z D1 
 
 **Uwierzytelnianie.** Najdalej idą MakerKit i supastarter: hasło, link logowania wysyłany e-mailem, klucze dostępu, OAuth i uwierzytelnianie dwuskładnikowe, a do tego organizacje, zaproszenia, role, superadministrator i logowanie jako użytkownik. TanStarter ma logowanie e-mailem i hasłem oraz przez Google, a także role administratora i użytkownika. Cove Stack ma logowanie e-mailem i hasłem, a opcjonalnie przez GitHub i Google. Open SaaS używa własnego uwierzytelniania Waspa, z włączonym logowaniem przez e-mail i gotowym do włączenia logowaniem przez Google, GitHub i Discord. Strona SaaSy Land działa na Better Auth z weryfikacją adresu e-mail, resetem hasła, zmianą adresu e-mail, logowaniem przez GitHub i Google, rolami oraz uwierzytelnianiem dwuskładnikowym z kodami zapasowymi. Nie ma jeszcze organizacji; obsługa wielu najemców jest w przygotowaniu.
 
-**Płatności.** supastarter obsługuje najwięcej dostawców, w tym formalnych sprzedawców (merchant of record) Creem i Dodo Payments. Zestaw TanStack Start od MakerKit obsługuje Stripe albo Polar w wariantach Drizzle i Prisma oraz Stripe w wariancie Supabase, z planami za stanowisko i według zużycia. TanStarter obsługuje Stripe, Creem i Waffo Pancake, a Open SaaS obsługuje Stripe, Lemon Squeezy, Polar i Paddle. Cove Stack zostawia płatności Tobie. Strona SaaSy Land przyjmuje płatności przez Polar, łącznie ze stroną płatności i webhookami, a ten kod jest publiczny. Wygenerowany projekt korzysta z Polara, domyślnie, albo ze Stripe: ze strony płatności, portalu klienta, strony rozliczeń z fakturą do każdego zamówienia i webhooków, które przechowują kopię każdego zamówienia i każdej subskrypcji.
+**Płatności.** supastarter obsługuje najwięcej dostawców, w tym formalnych sprzedawców (merchant of record) Creem i Dodo Payments. Zestaw TanStack Start od MakerKit obsługuje Stripe albo Polar w wariantach Drizzle i Prisma oraz Stripe w wariancie Supabase, z planami za stanowisko i według zużycia. Strona produktu wymienia przy Supabase także Lemon Squeezy, ale dokumentacja tego wariantu, sprawdzona ponownie 12 grudnia 2026, obejmuje tylko Stripe. TanStarter obsługuje Stripe, Creem i Waffo Pancake, a Open SaaS obsługuje Stripe, Lemon Squeezy, Polar i Paddle. Cove Stack zostawia płatności Tobie. Strona SaaSy Land przyjmuje płatności przez Polar, łącznie ze stroną płatności i webhookami, a ten kod jest publiczny. Wygenerowany projekt korzysta z Polara, domyślnie, albo ze Stripe: ze strony płatności, portalu klienta, strony rozliczeń z fakturą do każdego zamówienia i webhooków, które przechowują kopię każdego zamówienia i każdej subskrypcji.
 
 **Języki.** TanStarter ma angielski i chiński z Paraglide JS, supastarter zawiera tłumaczenia i przełącznik języka, a zestaw TanStack Start od MakerKit używa use-intl z domyślnie włączonym angielskim. SaaSy Land działa w <RepositoryFact name="languages" /> językach z use-intl, jego dokumentacja jest napisana w każdym z nich, a kontrola zatrzymuje CI, gdy brakuje klucza albo tłumaczenie się psuje. Cove Stack i Open SaaS nie mają tłumaczeń.
 
@@ -241,7 +241,7 @@ Niezależnie od tego, ku któremu zestawowi się skłaniasz, zanim zapłacisz, s
   Gdzie MakerKit wygrywa, czym różni się SaaSy Land i co możesz przeczytać przed zakupem.
 </Card>
 
-<Card title="Supastarter kontra SaaSy Land" href="/blog/supastarter-alternative">
+<Card title="Alternatywy dla Supastartera w porównaniu" href="/blog/supastarter-alternative">
   Najbliższy płatny konkurent, porównany pod kątem jednej decyzji, która zapada, zanim wpiszesz jakiekolwiek polecenie.
 </Card>
 

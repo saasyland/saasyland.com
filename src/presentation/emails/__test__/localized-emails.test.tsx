@@ -6,7 +6,7 @@ import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/bet
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
-import { REVOKED_LICENSE_STATUSES } from "~/src/modules/license/license.constants"
+import { LICENSE_UPGRADE_REFUNDED, REVOKED_LICENSE_STATUSES } from "~/src/modules/license/license.constants"
 import { WITHDRAWAL_CHANNELS, WITHDRAWAL_ELIGIBILITIES } from "~/src/modules/withdrawal/withdrawal.constants"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
@@ -211,6 +211,40 @@ it.each(I18N.SUPPORTED_LOCALES.flatMap((locale) => REVOKED_LICENSE_STATUSES.map(
       expect(html).toContain(value)
     }
     expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)
+    expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
+  },
+)
+
+it.each(I18N.SUPPORTED_LOCALES)(
+  "renders the upgrade refund notice in %s with both tiers, the machine limit and its links",
+  async (locale) => {
+    const messages = await loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE })
+
+    const html = await render(
+      <LicenseRevocationEmail
+        kept={{ machines: 3, tierName: "Core" }}
+        links={REVOCATION_LINKS}
+        locale={locale}
+        messages={messages}
+        orderedAt={new Date("2026-11-16T09:30:00.000Z")}
+        reference="SAASYLAND-0043"
+        refunded={{ amount: 150, currency: "USD" }}
+        status={LICENSE_UPGRADE_REFUNDED}
+        tierName="Complete"
+      />,
+    )
+
+    expect(html).toContain(`lang="${locale}"`)
+    for (const value of [
+      "SAASYLAND-0043",
+      "Complete",
+      "Core",
+      "3",
+      `href="${REVOCATION_LINKS.licence}"`,
+      `href="${REVOCATION_LINKS.refunds}"`,
+    ]) {
+      expect(html).toContain(value)
+    }
     expect(html).not.toMatch(/\{\w+\}|<\/?(?:licence|refunds|mail)>/u)
   },
 )

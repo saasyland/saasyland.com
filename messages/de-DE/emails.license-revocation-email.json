@@ -11,6 +11,12 @@
     "details": "Die Lizenz aus der Bestellung {reference} vom {date} wurde deaktiviert. Der Schlüssel funktioniert nicht mehr, und die CLI lehnt ihn ab.",
     "effect": "Was das für die Anwendungen bedeutet, die du damit generiert hast, erklärt die <licence>kommerzielle Lizenz</licence>."
   },
+  "upgradeRefunded": {
+    "subject": "Dein Upgrade von SaaSy Land auf {tier} wurde erstattet",
+    "heading": "Dein Upgrade auf {tier} wurde erstattet",
+    "details": "Wir haben dir {amount} für die Bestellung {reference} vom {date} erstattet. Polar, unser Merchant of Record, schreibt den Betrag der Zahlungsmethode gut, mit der du bezahlt hast; wie lange das dauert, hängt von deiner Bank oder deinem Kartenanbieter ab.",
+    "effect": "Deine Lizenz gilt wieder für {fromTier}, mit allem, was {fromTier} umfasst: Der Lizenzschlüssel funktioniert weiter und aktiviert bis zu {machines, plural, one {# Gerät} other {# Geräte}}, wie die <licence>kommerzielle Lizenz</licence> und die <refunds>Erstattungsbedingungen</refunds> erklären."
+  },
   "button": "Lizenz öffnen",
   "fallback": "Falls die Schaltfläche nicht funktioniert, öffne diesen Link:",
   "contact": "Falls du das für einen Fehler hältst, schreib an <mail>{email}</mail> und nenne die Bestellnummer."

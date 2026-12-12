@@ -46,6 +46,8 @@ export const REVOKED_LICENSE_STATUSES = [LICENSE_STATUS.REVOKED, LICENSE_STATUS.
 
 export type RevokedLicenseStatus = (typeof REVOKED_LICENSE_STATUSES)[number]
 
+export const LICENSE_UPGRADE_REFUNDED = "upgradeRefunded"
+
 export const LICENSE_API_ENDPOINTS = [
   "LICENSE",
   "ACTIVATE",
@@ -128,4 +130,5 @@ export const LICENSE_EMAIL_PURPOSE = {
   REFUND_NOTICE: "refund-notice",
   REVOCATION_NOTICE: "revocation-notice",
   UNMATCHED_ORDER_ALERT: "unmatched-order-alert",
+  UPGRADE_REFUND_NOTICE: "upgrade-refund-notice",
 } as const

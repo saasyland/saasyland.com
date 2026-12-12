@@ -11,6 +11,12 @@
     "details": "注文 {reference}（{date}）のライセンスは取り消されました。キーは使用できなくなり、CLIはキーを拒否します。",
     "effect": "このライセンスで生成したアプリケーションへの影響については、<licence>商用ライセンス</licence>をご確認ください。"
   },
+  "upgradeRefunded": {
+    "subject": "SaaSy Land {tier}へのアップグレードを返金しました",
+    "heading": "{tier}へのアップグレードを返金しました",
+    "details": "注文 {reference}（{date}）の{amount}を返金しました。Merchant of RecordであるPolarが、ご購入時のお支払い方法に返金します。返金が反映されるまでの期間は、ご利用の銀行やカード会社によって異なります。",
+    "effect": "ライセンスは{fromTier}に戻り、{fromTier}に含まれる内容をご利用いただけます。ライセンスキーは引き続き使用でき、<licence>商用ライセンス</licence>と<refunds>返金ポリシー</refunds>に記載のとおり、最大{machines, plural, other {#台}}の端末で有効化できます。"
+  },
   "button": "ライセンスを開く",
   "fallback": "ボタンが使えない場合は、次のリンクを開いてください：",
   "contact": "誤りと思われる場合は、注文番号を添えて<mail>{email}</mail>までご連絡ください。"

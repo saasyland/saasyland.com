@@ -11,6 +11,7 @@ metaDescription: "Come il sito /docs viene costruito con Fumadocs dalle pagine M
 - `meta.<locale>.json` in ogni cartella definisce il titolo della sezione, l’icona e l’ordine delle pagine. L’icona è una di quelle di `DOCS_ICONS` in `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` usa il parser `dot`, `en-US` come lingua predefinita e di riserva, e `hideLocale: "always"`, perché l’app gestisce da sé il prefisso della lingua.
 - `bun run content` genera `.source` da `fumadocs.config.ts`.
+- Un titolo della documentazione numerato come `## 1. Clone the repository` è un passaggio: `fumadocs.config.ts` dà alla raccolta della documentazione il `remarkSteps` di Fumadocs, che racchiude ogni titolo numerato e il contenuto fino al successivo in un `fd-step` dentro un elenco `fd-steps`, numera i passaggi con un contatore CSS su una guida e toglie il numero dal testo e dall’id del titolo. L’indice dei contenuti mostra il titolo del passaggio, e la sua ancora resta la stessa quando si aggiunge un passaggio prima. L’indice di ricerca (`fumadocs.indexes.ts`) usa lo stesso plugin, quindi un risultato rimanda all’id del passaggio. Gli articoli del blog mantengono i titoli numerati così come sono scritti.
 
 ## Route
 

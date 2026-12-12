@@ -11,6 +11,7 @@ metaTitle: "Site de documentação com Fumadocs e MDX"
 - `meta.<locale>.json` em cada pasta define o título da seção, o ícone e a ordem das páginas. O ícone é um dos `DOCS_ICONS` de `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` usa o parser `dot`, `en-US` como idioma padrão e de fallback, e `hideLocale: "always"`, porque o aplicativo cuida do prefixo de idioma por conta própria.
 - `bun run content` gera `.source` a partir de `fumadocs.config.ts`.
+- Um título da documentação numerado como `## 1. Clone the repository` é um passo: `fumadocs.config.ts` dá à coleção da documentação o `remarkSteps` do Fumadocs, que envolve cada título numerado e o conteúdo até o próximo em um `fd-step` dentro de uma lista `fd-steps`, numera os passos com um contador CSS sobre um trilho e tira o número do texto e do id do título. O sumário mostra o título do passo, e sua âncora não muda quando um passo é adicionado antes dele. O índice de busca (`fumadocs.indexes.ts`) usa o mesmo plugin, então um resultado aponta para o id do passo. Os posts do blog mantêm seus títulos numerados como foram escritos.
 
 ## Rotas
 

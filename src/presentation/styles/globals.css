@@ -484,6 +484,10 @@
     margin-bottom: 0;
   }
 
+  .prose :where(.fd-step + .fd-step:has(> :is(h2, h3, h4):first-child)) {
+    padding-top: 1.5em;
+  }
+
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--border) 90%, transparent) transparent;

@@ -11,6 +11,7 @@ metaDescription: "Comment le site /docs est construit avec Fumadocs à partir de
 - `meta.<locale>.json` dans chaque dossier définit le titre de la section, son icône et l’ordre des pages. L’icône est l’une des `DOCS_ICONS` de `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` utilise l’analyseur `dot`, `en-US` comme langue par défaut et de repli, et `hideLocale: "always"`, car l’application gère elle-même le préfixe de langue.
 - `bun run content` génère `.source` à partir de `fumadocs.config.ts`.
+- Un titre de la documentation numéroté comme `## 1. Clone the repository` est une étape : `fumadocs.config.ts` donne à la collection de la documentation le `remarkSteps` de Fumadocs, qui enveloppe chaque titre numéroté et le contenu jusqu’au suivant dans un `fd-step` à l’intérieur d’une liste `fd-steps`, numérote les étapes avec un compteur CSS sur un rail et retire le numéro du texte et de l’identifiant du titre. La table des matières affiche le titre de l’étape, et son ancre ne change pas quand une étape est ajoutée avant elle. L’index de recherche (`fumadocs.indexes.ts`) utilise le même plugin, si bien qu’un résultat pointe vers l’identifiant de l’étape. Les articles du blog gardent leurs titres numérotés tels qu’ils sont écrits.
 
 ## Routes
 

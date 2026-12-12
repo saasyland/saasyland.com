@@ -11,6 +11,7 @@ metaTitle: "Docs site built with Fumadocs and MDX"
 - `meta.<locale>.json` in each folder sets the section title, icon and page order. The icon is one of `DOCS_ICONS` in `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` uses the `dot` parser, `en-US` as default and fallback, and `hideLocale: "always"`, because the app handles the locale prefix itself.
 - `bun run content` generates `.source` from `fumadocs.config.ts`.
+- A docs heading numbered like `## 1. Clone the repository` is a step: `fumadocs.config.ts` gives the docs collection Fumadocs' `remarkSteps`, which wraps each numbered heading and the content up to the next one in an `fd-step` inside an `fd-steps` list, numbers the steps with a CSS counter on a rail, and takes the number out of the heading's text and id. The table of contents lists the step's title, and its anchor stays the same when a step is added before it. The search index (`fumadocs.indexes.ts`) runs the same plugin, so a result links the step's id. Blog posts keep their numbered headings as written.
 
 ## Routes
 

@@ -11,6 +11,7 @@ metaTitle: "Serwis dokumentacji na Fumadocs i MDX"
 - `meta.<locale>.json` w każdym folderze określa tytuł sekcji, ikonę i kolejność stron. Ikona to jedna z ikon `DOCS_ICONS` w `fumadocs.icons.ts`.
 - `src/integrations/fumadocs/fumadocs.i18n.ts` używa parsera `dot`, `en-US` jako języka domyślnego i zapasowego oraz `hideLocale: "always"`, ponieważ prefiksem języka zajmuje się sama aplikacja.
 - `bun run content` generuje `.source` na podstawie `fumadocs.config.ts`.
+- Nagłówek dokumentacji ponumerowany jak `## 1. Clone the repository` jest krokiem: `fumadocs.config.ts` daje kolekcji dokumentacji `remarkSteps` z Fumadocs, który obejmuje każdy ponumerowany nagłówek wraz z treścią aż do następnego w `fd-step` wewnątrz listy `fd-steps`, numeruje kroki licznikiem CSS na pionowej linii i usuwa numer z tekstu i identyfikatora nagłówka. Spis treści pokazuje tytuł kroku, a jego kotwica się nie zmienia, gdy przed nim dojdzie nowy krok. Indeks wyszukiwania (`fumadocs.indexes.ts`) używa tej samej wtyczki, więc wynik prowadzi do identyfikatora kroku. Wpisy na blogu zachowują ponumerowane nagłówki w takiej postaci, w jakiej je napisano.
 
 ## Trasy
 

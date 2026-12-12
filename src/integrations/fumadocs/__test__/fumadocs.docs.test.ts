@@ -271,6 +271,19 @@ describe("documentation head", () => {
     expect(meta).toContainEqual({ content: "Getting started", property: "og:title" })
   })
 
+  it("points agents at the Markdown file of the page in its locale", async () => {
+    const page = await loadDocsPage("getting-started")
+    const [english, polish] = await Promise.all([
+      docsHead({ loaderData: page, match: { error: undefined } }),
+      docsHead({ loaderData: { ...page, locale: "pl-PL" }, match: { error: undefined } }),
+    ])
+
+    const linksOf = (head: typeof english) => ("links" in head ? head.links : [])
+
+    expect(linksOf(english)).toContainEqual({ href: `${APP_URL}${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
+    expect(linksOf(polish)).toContainEqual({ href: `${APP_URL}/pl-PL${page.pathname}.md`, rel: "alternate", type: "text/markdown" })
+  })
+
   it("gives search engines the page's metaDescription in place of the longer lead the page shows", async () => {
     const page = await loadDocsPage("getting-started")
     const { meta } = await docsHead({ loaderData: { ...page, metaDescription: "Run it in five minutes" }, match: { error: undefined } })

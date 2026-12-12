@@ -310,7 +310,8 @@
     overflow-wrap: anywhere;
   }
 
-  :where(.prose, .typeset) :where(h1, h2, h3, h4, h5, h6) {
+  :where(.prose, .typeset) :where(h1, h2, h3, h4, h5, h6),
+  :where(#nd-page > h1) {
     line-break: strict;
     overflow-wrap: anywhere;
 

@@ -6,7 +6,7 @@ import { createFormatter, createTranslator } from "use-intl"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
-import type { RevokedLicenseStatus } from "~/src/modules/license/license.constants"
+import type { LICENSE_UPGRADE_REFUNDED, RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 
 import type emailMessages from "~/messages/en-US/emails.license-revocation-email.json"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -32,16 +32,27 @@ export interface LicenseRevocationLinks {
   readonly refunds: string
 }
 
-interface LicenseRevocationEmailProps {
+export interface KeptLicense {
+  readonly machines: number
+  readonly tierName: string
+}
+
+type LicenseNotice =
+  | { readonly status: RevokedLicenseStatus }
+  | { readonly kept: KeptLicense; readonly status: typeof LICENSE_UPGRADE_REFUNDED }
+
+type LicenseRevocationEmailProps = LicenseNotice & {
   readonly links: LicenseRevocationLinks
   readonly locale: SupportedLocale
   readonly messages: typeof emailMessages
   readonly orderedAt: Date
   readonly reference: string
   readonly refunded: Readonly<{ amount: number; currency: CurrencyCode }>
-  readonly status: RevokedLicenseStatus
   readonly tierName: string
 }
+
+const keptValues = (notice: LicenseNotice): Readonly<Record<string, number | string>> =>
+  "kept" in notice ? { fromTier: notice.kept.tierName, machines: notice.kept.machines } : {}
 
 export const LicenseRevocationEmail = ({
   links,
@@ -50,9 +61,10 @@ export const LicenseRevocationEmail = ({
   orderedAt,
   reference,
   refunded,
-  status,
   tierName,
+  ...notice
 }: Readonly<LicenseRevocationEmailProps>): JSX.Element => {
+  const { status } = notice
   const format = createFormatter({ formats: I18N.FORMATS, locale, timeZone: I18N.DEFAULT_TIMEZONE })
   const t = createTranslator({
     locale,
@@ -72,7 +84,7 @@ export const LicenseRevocationEmail = ({
           {t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}
         </Text>
         <Text className="m-0 mb-6 text-base text-neutral-600">
-          {t.rich(`${status}.effect`, { licence: linkTo(links.licence), refunds: linkTo(links.refunds) })}
+          {t.rich(`${status}.effect`, { ...keptValues(notice), licence: linkTo(links.licence), refunds: linkTo(links.refunds) })}
         </Text>
         <Button
           className="box-border rounded-md bg-neutral-900 px-5 py-3 text-center text-base text-white no-underline"

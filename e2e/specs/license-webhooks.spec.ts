@@ -297,13 +297,13 @@ test.describe("licence webhooks", () => {
     expect(await emailsWithPurpose(request, email, LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE)).toEqual([])
   })
 
-  test("a full refund of an upgrade puts the licence back on Core and its machine limit, and the key still works", async ({
+  test("a full refund of an upgrade puts the licence back on Core and its machine limit, the key still works, and the buyer is told", async ({
     appPage,
     baseURL,
     page,
     request,
   }) => {
-    const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
+    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
     const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
     await page.goto(`${ROUTES.APP.LICENSE}?tier=${LICENSE_TIER.COMPLETE}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
@@ -325,5 +325,8 @@ test.describe("licence webhooks", () => {
       data: { license: { machineLimit: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE], machinesUsed: 1, tier: LICENSE_TIER.CORE } },
       success: true,
     })
+    const notice = await latestEmail(request, email, LICENSE_EMAIL_PURPOSE.UPGRADE_REFUND_NOTICE, 1)
+    expect(notice.subject).toBe(`Your SaaSy${NO_BREAK_SPACE}Land upgrade to Complete was refunded`)
+    expect(notice.html).toContain("Your licence is back on Core")
   })
 })

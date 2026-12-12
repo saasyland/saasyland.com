@@ -11,6 +11,12 @@
     "details": "La licence de la commande {reference} du {date} a été révoquée : sa clé ne fonctionne plus et la CLI la refuse.",
     "effect": "La <licence>Licence commerciale</licence> explique ce que cela signifie pour les applications que vous avez générées avec elle."
   },
+  "upgradeRefunded": {
+    "subject": "Votre passage de SaaSy Land à {tier} a été remboursé",
+    "heading": "Votre passage à {tier} a été remboursé",
+    "details": "Nous vous avons remboursé {amount} pour la commande {reference} du {date}. Polar, notre Merchant of Record, crédite ce montant sur le moyen de paiement utilisé lors de l’achat, et le délai dépend de votre banque ou de l’émetteur de votre carte.",
+    "effect": "Votre licence redevient {fromTier}, avec ce que comprend {fromTier} : sa clé continue de fonctionner et s’active sur {machines, plural, one {# machine} other {# machines}} au maximum, comme l’expliquent la <licence>Licence commerciale</licence> et la <refunds>Politique de remboursement</refunds>."
+  },
   "button": "Ouvrir votre licence",
   "fallback": "Si le bouton ne fonctionne pas, ouvrez ce lien :",
   "contact": "Si vous pensez qu’il s’agit d’une erreur, écrivez à <mail>{email}</mail> en indiquant le numéro de commande."

@@ -36,5 +36,9 @@
       "30d": "30 dni",
       "12m": "12 miesięcy"
     }
+  },
+  "unavailable": {
+    "stat": "Niedostępne",
+    "panel": "Nie udało się wczytać tego panelu. Odśwież stronę, aby spróbować ponownie."
   }
 }

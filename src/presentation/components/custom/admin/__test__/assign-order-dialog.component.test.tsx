@@ -129,6 +129,19 @@ describe("assigning a paid order without a licence", () => {
     expect(assignMock).not.toHaveBeenCalled()
   })
 
+  it("forgets the chosen account once the admin clears the field", async () => {
+    const { user } = renderPanel()
+
+    const dialog = await openAssign(user)
+    await chooseAccount(user, dialog, "Ada Lovelace")
+    await user.clear(within(dialog).getByRole("combobox", { name: copy.account }))
+    await user.tab()
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    expect(await within(dialog).findByText(copy.validations.accountRequired)).toBeVisible()
+    expect(assignMock).not.toHaveBeenCalled()
+  })
+
   it.each([LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED, LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED])(
     "explains why the order was not assigned when the server refuses with %s, and stays open",
     async (refused) => {

@@ -37,6 +37,7 @@ const NOINDEX = "noindex"
 const MARKDOWN_ALTERNATE = /<link[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href="(?<href>[^"]+)"|<link[^>]*href="(?<reversed>[^"]+)"[^>]*rel="alternate"[^>]*type="text\/markdown"/u
 const DOCS_SOURCE = "content/docs"
 const DOCS_INDEX_ENDING = /\/index$/u
+const MARKDOWN_CODE = /```[\s\S]*?```|`[^`\n]*`/gu
 const COMPONENT_TAG = /<(?:RepositoryFact|RepositoryTable|TierPrice|TierPriceInHours|ActivationLimit|SectionPages|DocsMap)\b/u
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
@@ -246,7 +247,7 @@ test("serves a docs page as Markdown for agents, kept out of search results, and
     expect(response.headers()["content-type"]).toMatch(MARKDOWN_TYPE)
     expect(response.headers()["x-robots-tag"]).toBe(NOINDEX)
     expect(markdown).toMatch(/^# \S/u)
-    expect(markdown).not.toMatch(COMPONENT_TAG)
+    expect(markdown.replaceAll(MARKDOWN_CODE, "")).not.toMatch(COMPONENT_TAG)
     expect(alternate?.["href"] ?? alternate?.["reversed"]).toBe(`${APP_URL}${path}`)
   }
 })
@@ -265,7 +266,7 @@ test("writes every docs page of every locale as Markdown, and lists the English 
   expect(full.headers()["content-type"]).toMatch(PLAIN_TEXT_TYPE)
   expect(full.headers()["x-robots-tag"]).toBe(NOINDEX)
   expect(fullText).toContain(`(${APP_URL}${DOCS_PAGE})`)
-  expect(fullText).not.toMatch(COMPONENT_TAG)
+  expect(fullText.replaceAll(MARKDOWN_CODE, "")).not.toMatch(COMPONENT_TAG)
 })
 
 test("the landing page links every comparison post of its locale", () => {

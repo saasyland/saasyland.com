@@ -1043,7 +1043,7 @@ Fumadocs generates `.source/`; edit the source MDX and catalogues instead of gen
 
 **Namespaces, translators, links in code, typography and glossaries**
 
-- Every page route owns one namespace (`const NAMESPACE = "pages.x"`, with `metadata.title` and `metadata.description` for its head); layout routes preload the namespaces their subtree shares. Root namespaces (`common`, `components.*`, `errors*`) load for every page, and the translations provider wraps the whole document so error screens are translated too.
+- Every page route owns one namespace (`const NAMESPACE = "pages.x"`, with `metadata.title` and `metadata.description` for its head); layout routes preload the namespaces their subtree shares. Root namespaces (`common`, `components.*`, `errors*`, and the features' `navigation.*` and `dashboard.*` labels) load for every page, and the translations provider wraps the whole document so error screens are translated too.
 - Use one `useTranslations` per component and name the translator `t`. A later `useTranslations` call re-scopes every following `t()` for i18n-ally, and `bun run check:i18n` fails on keys that do not resolve in their scope.
 - Link with `<Link to={ROUTES.X}>`; the router adds the locale prefix. For a raw URL in the current locale, such as an authentication callback, use `router.buildLocation(...).publicHref`; for a URL in a given locale, such as an email link, use `localizePathname`.
 - Email messages live in `emails.*` namespaces and are loaded by the sending use case, never by browser code.

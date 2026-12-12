@@ -18,7 +18,7 @@ metaDescription: "I termini usati in tutta la documentazione di SaaSy Land, da A
 - **Route di pagina:** una route che renderizza una pagina e dichiara un `NAMESPACE`.
 - **Prerendering:** il rendering delle pagine pubbliche in HTML in fase di build, così che il Worker possa servirle come asset statici.
 - **Opzioni di query:** l’oggetto `queryOptions` esportato accanto a una server function che legge dati. Loader e componenti lo condividono.
-- **Namespace radice:** `common`, `components.*` e `errors*`, precaricati per ogni pagina.
+- **Namespace radice:** `common`, `components.*`, `errors*` e le etichette `navigation.*` e `dashboard.*` delle funzionalità, precaricati per ogni pagina.
 - **Server function:** un’operazione RPC tipizzata, creata con `createServerFn`, che viene sempre eseguita sul server.
 - **Caso d’uso:** un’operazione sulla tabella di un modulo, in `use-cases/<verb>-<noun>.ts`.
 - **Ambiente Wrangler:** uno tra `development`, `preview`, `production` e `test` in `wrangler.jsonc`, ciascuno con i propri binding e secret.

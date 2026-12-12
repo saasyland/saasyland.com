@@ -21,7 +21,7 @@ Quando la lingua nell’URL di un documento è diversa da quella del cookie, il 
 
 I messaggi sono file `messages/<locale>/<namespace>.json`; il nome del file è il namespace, ad esempio `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` o `common`. Ogni namespace di pagina contiene `metadata.title` e `metadata.description`.
 
-- I namespace radice (`common`, `components.*`, `errors*`) vengono precaricati nel `beforeLoad` radice.
+- I namespace radice (`common`, `components.*`, `errors*` e le etichette `navigation.*` e `dashboard.*` delle funzionalità) vengono precaricati nel `beforeLoad` radice.
 - Un layout dichiara `NAMESPACES`, una pagina dichiara `NAMESPACE`. Entrambi finiscono in `staticData.namespaces` e vengono precaricati dal loader:
 
 ```ts

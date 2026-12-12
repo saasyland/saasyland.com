@@ -18,7 +18,7 @@ metaTitle: "Glossário dos termos usados na documentação"
 - **Rota de página:** uma rota que renderiza uma página e declara um único `NAMESPACE`.
 - **Pré-renderização:** a renderização das páginas públicas em HTML durante o build, para que o Worker possa servi-las como assets estáticos.
 - **Query options:** o objeto `queryOptions` exportado ao lado de uma função de servidor que lê dados. Loaders e componentes o compartilham.
-- **Namespaces raiz:** `common`, `components.*` e `errors*`, pré-carregados em todas as páginas.
+- **Namespaces raiz:** `common`, `components.*`, `errors*` e os rótulos `navigation.*` e `dashboard.*` das funcionalidades, pré-carregados em todas as páginas.
 - **Função de servidor:** uma operação RPC tipada, criada com `createServerFn`, que sempre roda no servidor.
 - **Caso de uso:** uma operação sobre a tabela de um módulo, em `use-cases/<verb>-<noun>.ts`.
 - **Ambiente Wrangler:** um dos ambientes `development`, `preview`, `production` ou `test` definidos em `wrangler.jsonc`, cada um com seus próprios bindings e secrets.

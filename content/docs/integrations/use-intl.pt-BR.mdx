@@ -24,7 +24,7 @@ O SaaSy Land oferece suporte a <RepositoryFact name="languages" /> locales, <Rep
 
 As mensagens ficam em `messages/<locale>/<namespace>.json`, e o nome do arquivo é o namespace: `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` ou `common`. As mensagens são JSON simples, sem tipos gerados. Todo namespace de página contém `metadata.title` e `metadata.description` para o head da página.
 
-A rota raiz pré-carrega os namespaces raiz (`common`, `components.*` e `errors*`) em `beforeLoad`. Uma rota de página declara um `NAMESPACE`, e uma rota de layout declara `NAMESPACES` para sua subárvore; ambas os listam em `staticData.namespaces` e os pré-carregam no loader:
+A rota raiz pré-carrega os namespaces raiz (`common`, `components.*`, `errors*` e os rótulos `navigation.*` e `dashboard.*` das funcionalidades) em `beforeLoad`. Uma rota de página declara um `NAMESPACE`, e uma rota de layout declara `NAMESPACES` para sua subárvore; ambas os listam em `staticData.namespaces` e os pré-carregam no loader:
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -60,7 +60,7 @@ Um componente chama `useTranslations` exatamente uma vez e nomeia o tradutor com
 
 `bun run check:i18n` executa os dois primeiros destes scripts e `bun run check:content`, o terceiro, e `bun run check` executa os dois:
 
-- `scripts/check-i18n.ts`: paridade de chaves com `en-US`, resolução com escopo das chaves estáticas e pontuação final de títulos e rótulos.
+- `scripts/check-i18n.ts`: paridade de chaves com `en-US`, resolução com escopo das chaves estáticas, chaves que nenhum arquivo do código-fonte renderiza e pontuação final de títulos e rótulos.
 - `scripts/check-message-formats.ts`: toda mensagem é interpretada como ICU e mantém seus argumentos, tags de rich text, caminhos de arquivo e comandos, sem crases do Markdown e sem uma [forma de tratamento](/docs/conventions/translations#one-form-of-address) que o idioma dela não usa.
 - `scripts/check-content.ts`: arquivos da documentação e do blog, navegação, exemplos de código, código inline, componentes, links e tabelas coincidem entre os locales, e o texto deles se dirige ao leitor na forma do idioma.
 

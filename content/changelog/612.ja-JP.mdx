@@ -1,0 +1,2 @@
+- 修正: ボタン、CTA、料金セクションのリンクを押すと、跳ねるのではなく 1 ピクセルなめらかに沈みます。FAQ とコースのカリキュラムのプラス記号は、ブラウザーのコンポジターが実行するトランジションで畳まれます。これらのトランジションは、Tailwind の `translate-*` と `scale-*` ユーティリティが設定しない `transform` を挙げていました。
+- 追加: 3 つの lint ルールが、設定するユーティリティがないのに `transform` を挙げる手書きのトランジション、終わりの値がない `starting:` の動き、ページを `inert` にするコードで `bun run check` を失敗させます。[パフォーマンス](/docs/conventions/performance#animate-only-what-the-compositor-runs)を参照してください。

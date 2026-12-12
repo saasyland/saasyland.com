@@ -80,3 +80,7 @@ export const licenseKeyDeactivateSchema = zod.strictObject({
   key: zod.string().min(1),
   organization_id: zod.literal(env.POLAR_ORGANIZATION_ID),
 } satisfies RequestSchema<models.LicenseKeyDeactivate>)
+
+export const customerUpdateSchema = zod.strictObject({
+  email: zod.email().optional(),
+} satisfies RequestSchema<models.CustomerUpdateExternalID>)

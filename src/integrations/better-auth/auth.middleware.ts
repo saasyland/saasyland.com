@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { getIP, isAPIError } from "better-auth/api"
 import * as zod from "zod"
 
-import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
@@ -51,6 +51,9 @@ export const authorized = (permission?: Permission) =>
       }
       if (permission && !hasPermission({ permission, role: session.user.role })) {
         throw new AppError(ERROR_CODES.FORBIDDEN)
+      }
+      if (permission && lacksStaffTwoFactor(session.user)) {
+        throw new AppError(ERROR_CODES.TWO_FACTOR_REQUIRED)
       }
       return next({ context: { auth: session } })
     })

@@ -28,6 +28,7 @@
     "on": "Włączone",
     "off": "Wyłączone",
     "needsPassword": "Najpierw ustaw hasło: uwierzytelnianie dwuskładnikowe chroni logowanie adresem e-mail i hasłem.",
+    "staffRequired": "W tej roli pracujesz w panelu administracyjnym, który otwiera się dopiero po włączeniu uwierzytelniania dwuskładnikowego.",
     "enable": "Włącz",
     "disable": "Wyłącz",
     "regenerate": "Utwórz nowe kody zapasowe",

@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
     "NOT_FOUND": "Nicht gefunden.",
     "TOO_MANY_REQUESTS": "Zu viele Versuche. Bitte versuche es in Kürze erneut.",
+    "TWO_FACTOR_REQUIRED": "Schalte die Zwei-Faktor-Authentifizierung ein, bevor du den Adminbereich verwendest.",
     "UNAUTHORIZED": "Bitte melde dich an, um fortzufahren.",
     "VALIDATION": "Bitte überprüfe das Formular und versuche es erneut."
   }

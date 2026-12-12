@@ -5,12 +5,12 @@ export const TEAM_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-invitations",
     outcome:
-      "The admin invites a person by email with a role, and the invitee chooses a name and a password from the emailed link and lands signed in with that role",
+      "The admin invites a person by email with a role, and the invitee chooses a name and a password from the emailed link and lands signed in with that role, an admin first on the page that turns on two-factor authentication",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-invitations.spec.ts",
-        title: "an admin invites a person as an admin, who chooses a name and password and lands in the admin console",
+        title: "an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console",
       },
     ],
   },

@@ -29,3 +29,13 @@ Better Auth の `twoFactor` プラグインは `APP_NAME` を発行者として�
 2FA が有効なアカウントでは、Better Auth がログインに `twoFactorRedirect` で応答し、`SignInForm` が `redirect` を保持したまま `/auth/two-factor` を開きます。`TwoFactorForm` は <RepositoryFact name="twoFactorCodeLength" /> 桁のコード（`InputOTP`）、または切り替え後はバックアップコードを受け付け、`trustDevice: true` を送信します。成功すると `useAuthRedirect` の `finishSignIn` が `/auth/callback` へ進みます。各バックアップコードでログインできるのは 1 回だけです。
 
 コードの長さは `auth.constraints.ts` にあり、`TWO_FACTOR_CODE_LENGTH` は <RepositoryFact name="twoFactorCodeLength" />、バックアップコードは <RepositoryFact name="backupCodeMinLength" />〜<RepositoryFact name="backupCodeMaxLength" /> 文字です。
+
+## スタッフには必須 [#staff]
+
+スタッフ、つまり `admin: ["access"]` を持つロール（`auth.access.ts` の `STAFF_PERMISSION`。現在は管理者と編集者）は、2FA を有効にしているときだけ管理画面を使えます。`lacksStaffTwoFactor` がセッションのロールと `twoFactorEnabled` から判定し、次の 3 か所で確認します。
+
+- `requireAdmin` は、2FA のないスタッフをすべての `/admin` ページから `/app/settings` の **セキュリティ** タブに送り、`TwoFactorCard` がその理由を示します。あとで 2FA を無効にすると、再びそこに送られます。
+- `authorized(...)` は、権限を指定するすべてのサーバー関数を `TWO_FACTOR_REQUIRED` で拒否します。権限を指定しない関数は、アカウント自身の設定も含めて引き続き使えます。
+- `staff-two-factor` プラグインは、Better Auth 自身の `/admin/*` エンドポイントを `TWO_FACTOR_REQUIRED` で拒否します。ただし `/admin/stop-impersonating` は除くので、管理者はいつでも代理ログインを終了できます。
+
+GitHub または Google だけでログインするスタッフは、上記のとおり先にパスワードを設定します。

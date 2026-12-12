@@ -139,6 +139,7 @@ test.describe("courses", () => {
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
     await authPage.gotoSignIn()
     await signIn(authPage, admin.email)
+    await authPage.completeTwoFactor()
     await expect(page).toHaveURL("/admin")
 
     const playlist = signedPlaylist(page)

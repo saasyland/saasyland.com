@@ -33,7 +33,7 @@ bun run dev
 
 1. Заповніть `.env.development`, як описано в розділі [Змінні середовища](/docs/getting-started/environment-variables), з `POLAR_SERVER=sandbox`.
 2. Заповніть локальну базу даних початковими даними командою `db:seed:local`: адміністратор, програма курсу, ліцензії та замовлення. Спершу команда застосовує ще не застосовані міграції, тож під час першого запуску створює базу даних.
-3. Запустіть сервер і ввійдіть як <RepositoryFact name="localAdminEmail" /> з паролем `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано.
+3. Запустіть сервер і ввійдіть як <RepositoryFact name="localAdminEmail" /> з паролем `LOCAL_ADMIN_PASSWORD` з `.env.development` або <RepositoryFact name="localAdminPassword" />, якщо його не задано. Після цього адмінпанель спершу попросить адміністратора ввімкнути двофакторну автентифікацію ([Двофакторна автентифікація](/docs/features/two-factor#staff)).
 
 `bun run db:studio:local` відкриває локальні дані в Drizzle Studio. Реєстрація за електронною поштою потребує робочої конфігурації Resend: після реєстрації користувач одразу входить у систему, але ліцензійний ключ і платні уроки чекають на посилання для підтвердження, а для повторного входу потрібна підтверджена адреса. [База даних](/docs/tooling/database) описує три бази даних, початкові дані та створення першого адміністратора на preview і в продакшні.
 

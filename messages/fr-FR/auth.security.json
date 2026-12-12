@@ -28,6 +28,7 @@
     "on": "Activée",
     "off": "Désactivée",
     "needsPassword": "Définissez d’abord un mot de passe : l’authentification à deux facteurs protège la connexion par adresse e-mail et mot de passe.",
+    "staffRequired": "Avec votre rôle, vous travaillez dans la console d’administration, qui ne s’ouvre qu’une fois l’authentification à deux facteurs activée.",
     "enable": "Activer",
     "disable": "Désactiver",
     "regenerate": "Nouveaux codes de secours",

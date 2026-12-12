@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Algo deu errado. Tente novamente.",
     "NOT_FOUND": "Não encontrado.",
     "TOO_MANY_REQUESTS": "Muitas tentativas. Aguarde um momento e tente novamente.",
+    "TWO_FACTOR_REQUIRED": "Ative a autenticação de dois fatores antes de usar o painel administrativo.",
     "UNAUTHORIZED": "Entre na sua conta para continuar.",
     "VALIDATION": "Confira o formulário e tente novamente."
   }

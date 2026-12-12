@@ -28,3 +28,13 @@ Gdy 2FA jest włączone, przycisk **Nowe kody zapasowe** prosi o hasło, wywołu
 Dla konta z 2FA Better Auth odpowiada na próbę logowania wartością `twoFactorRedirect`, a `SignInForm` otwiera `/auth/two-factor`, zachowując `redirect`. `TwoFactorForm` przyjmuje kod <RepositoryFact name="twoFactorCodeLength" />-cyfrowy (`InputOTP`) albo, po przełączeniu, kod zapasowy i wysyła `trustDevice: true`. Po udanej weryfikacji `finishSignIn` z `useAuthRedirect` przechodzi do `/auth/callback`. Każdy kod zapasowy pozwala zalogować się jeden raz.
 
 Długości kodów są określone w `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` wynosi <RepositoryFact name="twoFactorCodeLength" />, a kody zapasowe mają od <RepositoryFact name="backupCodeMinLength" /> do <RepositoryFact name="backupCodeMaxLength" /> znaków.
+
+## Obowiązkowe dla pracowników [#staff]
+
+Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (`STAFF_PERMISSION` w `auth.access.ts`, obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. Rozstrzyga o tym `lacksStaffTwoFactor` na podstawie roli i `twoFactorEnabled` z sesji, a sprawdzają to trzy miejsca:
+
+- `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` na kartę **Bezpieczeństwo** w `/app/settings`, gdzie `TwoFactorCard` wyjaśnia powód. Późniejsze wyłączenie 2FA znów kieruje go tam.
+- `authorized(...)` odrzuca z kodem `TWO_FACTOR_REQUIRED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.
+- Wtyczka `staff-two-factor` odrzuca z kodem `TWO_FACTOR_REQUIRED` endpointy `/admin/*` z Better Auth, z wyjątkiem `/admin/stop-impersonating`, aby administrator zawsze mógł zakończyć logowanie jako inny użytkownik.
+
+Pracownik, który loguje się tylko przez GitHuba lub Google, najpierw ustawia hasło, jak opisano wyżej.

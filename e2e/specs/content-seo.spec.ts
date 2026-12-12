@@ -35,7 +35,7 @@ const DOCS_SOURCE = "content/docs"
 const DOCS_INDEX_ENDING = /\/index$/u
 const DOCS_ARTICLE = new RegExp(String.raw`<article[^>]* id="${DOCS_CONTENT_ID}"[\s\S]*?</article>`, "u")
 const LINK_TARGET = /href="(?<href>[^"]+)"/gu
-const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/u
+const DOCS_PAGE_DATE = /<time[^>]* datetime="(?<date>[^"]+)"/iu
 
 const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), slug: zod.string() })
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })

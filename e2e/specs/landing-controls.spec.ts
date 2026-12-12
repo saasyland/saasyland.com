@@ -181,7 +181,7 @@ test("back to top appears past half a screen while the visitor scrolls up, keeps
   await expect(backToTop).toBeHidden()
 
   await scrollScreens(page, 3)
-  await expect(backToTop).toHaveCSS("opacity", "0")
+  await expect(backToTop).toHaveCSS("pointer-events", "none")
   await scrollScreens(page, 2.9)
   await expect(backToTop).toHaveCSS("opacity", "1")
   await backToTop.click()
@@ -211,9 +211,11 @@ test("back to top stays reachable from the keyboard while it keeps out of the wa
 test("back to top jumps straight to the top for reduced motion", async ({ landingPage, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await landingPage.goto()
-  await scrollScreens(page, 3)
-  await scrollScreens(page, 2.9)
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
+  await scrollScreens(page, 3)
+  await expect(backToTop).toHaveCSS("pointer-events", "none")
+  await scrollScreens(page, 2.9)
+  await expect(backToTop).toHaveCSS("opacity", "1")
 
   await backToTop.click()
   expect(await scrollY(page)).toBe(0)

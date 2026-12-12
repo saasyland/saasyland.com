@@ -15,7 +15,14 @@ export const META_ROW_TOLERANCE_PX = 1
 export const TITLE_GAP_TOLERANCE_PX = 0.5
 
 export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
-  scope.evaluate((root) => {
+  scope.evaluate(async (root) => {
+    const moving = document.getAnimations().filter((animation) => {
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
+      const isFinite = animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
+      return isFinite && target !== null && (target.contains(root) || root.contains(target))
+    })
+    await Promise.allSettled(moving.map(async (animation) => animation.finished))
+
     const context = document.createElement("canvas").getContext("2d")
     if (context === null) {
       throw new Error("no canvas context to measure type with")

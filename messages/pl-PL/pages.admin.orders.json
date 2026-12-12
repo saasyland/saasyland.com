@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "Podaj kwotę większą od zera i nie większą niż {max}.",
         "commentTooLong": "Notatka może mieć maksymalnie {max, number} znaków."
-      }
+      },
+      "inProgress": "Trwa już inny zwrot za to zamówienie. Odśwież zamówienie, aby zobaczyć, co Polar zwrócił.",
+      "refused": "Polar odrzucił ten zwrot. Odśwież zamówienie, aby zobaczyć, ile zostało do zwrotu."
     },
     "disputes": {
       "title": "Spory o płatność",

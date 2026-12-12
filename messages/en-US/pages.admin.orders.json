@@ -121,7 +121,9 @@
       "validations": {
         "amountRange": "Enter an amount above zero and up to {max}.",
         "commentTooLong": "Keep the note to {max, number} characters or fewer."
-      }
+      },
+      "inProgress": "Another refund of this order is in progress. Reload the order to see what Polar has refunded.",
+      "refused": "Polar refused this refund. Reload the order to see what is left to refund."
     },
     "disputes": {
       "title": "Payment disputes",

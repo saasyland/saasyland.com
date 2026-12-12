@@ -79,6 +79,12 @@ export const ORDER_MUTATION_KEYS = {
 
 export const ORDER_REFUND_COMMENT_MAX_LENGTH = 500
 
+export const ORDER_REFUND_LOCK = { KIND: "refund-order", SECONDS: SECONDS_PER_MINUTE } as const
+
+export const ORDER_REFUND_METADATA = { IDEMPOTENCY_KEY: "idempotency_key" } as const
+
+export const ORDER_REFUNDS_PER_PAGE = 100
+
 export const ORDER_REFUND_VALIDATION = {
   AMOUNT_RANGE: "amountRange",
   COMMENT_TOO_LONG: "commentTooLong",

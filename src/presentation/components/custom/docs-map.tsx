@@ -7,8 +7,8 @@ import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 const MAP_CLASS_NAME =
-  "gap-x-10 sm:columns-2 [&_a>span]:inline [&_h3]:mt-0 [&_li]:my-1 [&_ul]:mt-2 [&>section]:break-inside-avoid [&>section]:pt-6"
-const SECTION_PAGES_CLASS_NAME = "[&_a>span]:inline [&_li>span]:block [&_li>span]:text-fd-muted-foreground"
+  "gap-x-10 sm:columns-2 [&_a>span]:inline! [&_h3]:mt-0 [&_li]:my-1 [&_ul]:mt-2 [&>section]:break-inside-avoid [&>section]:pt-6"
+const SECTION_PAGES_CLASS_NAME = "[&_a>span]:inline! [&_li>span]:block [&_li>span]:text-fd-muted-foreground"
 
 const pagesOf = (folder: Folder): Item[] => folder.children.flatMap((node) => (node.type === "page" ? [node] : []))
 

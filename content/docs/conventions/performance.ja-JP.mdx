@@ -238,7 +238,7 @@ TanStack Router 自体のデフォルトの遅延は 50 ms です。40 ms の遅
 
 開いてもページを `inert` にすることはありません。ページに `inert` を設定すると、ページのすべての要素のスタイルが計算し直されます。CPU を 4 倍に減速した `/` では、設定に 73 ms、解除に 58 ms かかりました。支援技術をオーバーレイの中にとどめるには、オーバーレイの外側のすべてに `aria-hidden` を設定します。こちらは 3〜5 ms で済みました。Chromium は、`aria-modal="true"` だけではページの残りの部分をアクセシビリティツリーから外しません（[アクセシビリティ](/docs/conventions/accessibility)）。
 
-`scripts/performance-lint-plugin.ts` の `performance/no-inert` は、JSX の `inert` 属性、`inert` への代入、`inert` を指定した `setAttribute` や `toggleAttribute` があると、チェックアウトのオーバーレイを除く `src` のどこでも `bun run check` を失敗させます。`src/lib/checkout-overlay.ts` は、Polar の決済画面が開いている間、その背後のページを `inert` にします。決済画面は別のオリジンのフレームで、現状ではこの方法でしかキーボードとスクリーンリーダーをその中にとどめられないためです。スタイルの再計算が起きるのは、ページの読み込み中やメニューを開くときではなく、決済画面を開くときの 1 回だけです（[ライセンスの販売](/docs/features/licences)）。
+`scripts/performance-lint-plugin.ts` の `performance/no-inert` は、JSX の `inert` 属性、`inert` への代入、`inert` を指定した `setAttribute` や `toggleAttribute` があると、`src` のどこでも `bun run check` を失敗させます。チェックアウトのオーバーレイ `src/lib/checkout-overlay.ts` はスマートフォン用メニューにならい、Polar の決済画面のフレームが開いている間、ページのほかの部分に `aria-hidden` を設定し、フォーカスが背後のページに移るたびにフレームへ戻します。決済画面は別のオリジンのフレームなので、ページは `FocusScope` のように Tab をその中で循環させられません。最後のコントロールから Tab を押すと、背後のページではなくブラウザーへフォーカスが移ります（[ライセンスの販売](/docs/features/licences)）。
 
 スペックは、`e2e/fixtures/test.ts` の `pageWithoutJavaScript` フィクスチャで、コントロールがハイドレーション前に動作することを証明します。`navigation.spec.ts` は JavaScript を無効にしてスマートフォン用メニューを開き、`content.spec.ts` はドキュメントページ上部の目次を開き、`blog-index.spec.ts` はブログのアーカイブのページをたどります。この種の新しいコントロールにも同じ種類のテストを用意します。
 

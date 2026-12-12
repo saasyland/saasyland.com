@@ -22,7 +22,7 @@ import {
   refusePolarCheckoutEmbedding,
 } from "../fixtures/polar-checkout"
 import type { AuthPage } from "../pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, tabToLinksKey } from "../pages/base-page"
 
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM, POLAR_CHECKOUT_DEFAULT_LANGUAGE } from "../../src/integrations/polar/polar.constants"
 import { COUNTRY_HEADER, HTTP_STATUS, IP_ADDRESS_HEADER } from "../../src/modules/_core/constants/api"
@@ -66,6 +66,15 @@ const markPage = async (page: Page): Promise<void> => {
 }
 
 const isSamePage = async (page: Page): Promise<unknown> => page.evaluate((marker) => Reflect.get(globalThis, marker), PAGE_MARKER)
+
+const isAnythingInert = async (page: Page): Promise<boolean> =>
+  page.evaluate(() => [...document.querySelectorAll("*")].some((element) => element instanceof HTMLElement && element.inert))
+
+const pageRootHidden = async (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector("main")?.closest("body > *")?.getAttribute("aria-hidden") ?? null)
+
+const isFocusOffThePage = async (page: Page): Promise<boolean> =>
+  checkoutOverlay(page).evaluate((frame) => document.activeElement === frame || document.activeElement === document.body)
 
 const fromOwnAddress = (request: Request): Request => {
   request.headers.set(IP_ADDRESS_HEADER, `2001:db8:${crypto.randomUUID().slice(0, 4)}::`)
@@ -272,6 +281,32 @@ test.describe("checkout funnel", () => {
     await expect(checkoutOverlay(page)).toHaveAttribute("title", "Оплата через Polar")
     const checkouts = await startedCheckouts(request, userId)
     expect(checkouts.at(-1)).toMatchObject({ locale: POLAR_CHECKOUT_DEFAULT_LANGUAGE })
+  })
+
+  test("while Polar's checkout is open, the page behind it is hidden from screen readers without being inert, and Tab never leaves the focus on it", async ({
+    appPage,
+    authPage,
+    browserName,
+    page,
+  }) => {
+    await authPage.signIn(customer.email)
+    await expect(page).toHaveURL(ROUTES.APP.INDEX)
+    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+
+    await page.getByRole("button", { name: "Get Core", exact: true }).click()
+
+    await expect(checkoutOverlay(page)).toBeFocused()
+    expect(await pageRootHidden(page)).toBe("true")
+    expect(await isAnythingInert(page)).toBe(false)
+    const key = tabToLinksKey(browserName)
+    for (const press of [key, key, key, key, `Shift+${key}`, `Shift+${key}`, `Shift+${key}`]) {
+      await page.keyboard.press(press)
+      await expect.poll(async () => isFocusOffThePage(page), press).toBe(true)
+    }
+    await closeCheckoutOverlay(page)
+    await expect(checkoutOverlay(page)).toHaveCount(0)
+    expect(await pageRootHidden(page)).toBeNull()
   })
 
   test("closing Polar's checkout without paying leaves the buyer where they were, with the button ready and focused", async ({

@@ -309,10 +309,6 @@ const tooling = {
         },
       },
       {
-        files: ["src/lib/checkout-overlay.ts"],
-        rules: { "performance/no-inert": "off" },
-      },
-      {
         files: ["src/presentation/social-card.tsx"],
         rules: { "type/no-off-scale": "off" },
       },

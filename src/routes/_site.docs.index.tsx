@@ -9,7 +9,7 @@ import { DocsIndexPending } from "~/src/presentation/components/custom/docs-pend
 
 const DocumentationIndexPage = () => {
   const page = Route.useLoaderData()
-  const content = docsContent.useContent(page.path)
+  const content = docsContent.useContent(page.path, page)
 
   return (
     <>

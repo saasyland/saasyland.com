@@ -6,6 +6,7 @@ import { TOCPopover, TOCProvider } from "@fumadocs/base-ui/layouts/docs/page/slo
 import browserCollections from "collections/browser"
 import type { TOCItemType } from "fumadocs-core/toc"
 
+import { DocsPageSource, type DocsPageSourceProps } from "~/src/presentation/components/custom/docs-page-source"
 import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
@@ -20,10 +21,13 @@ export interface DocsArticleToc {
 interface DocsArticleProps extends Pick<DocsArticleToc, "toc">, Partial<Pick<DocsArticleToc, "tocTitle">> {
   readonly children: ReactNode
   readonly description: ReactNode
+  readonly footer?: ReactNode
   readonly title: ReactNode
 }
 
-export const DocsArticle = ({ children, description, title, toc, tocTitle }: DocsArticleProps): JSX.Element => (
+type DocsContentProps = DocsPageSourceProps & Partial<DocsArticleToc>
+
+export const DocsArticle = ({ children, description, footer, title, toc, tocTitle }: DocsArticleProps): JSX.Element => (
   <>
     <div className="hidden" id="nd-toc-column" />
     <DocsPage
@@ -40,13 +44,20 @@ export const DocsArticle = ({ children, description, title, toc, tocTitle }: Doc
         </InlineTOC>
       )}
       <DocsBody>{children}</DocsBody>
+      {footer}
     </DocsPage>
   </>
 )
 
-export const docsContent = browserCollections.docs.createClientLoader<DocsArticleToc | undefined>({
-  component: ({ default: Mdx, frontmatter, toc }, props) => (
-    <DocsArticle description={frontmatter.description} title={frontmatter.title} toc={props?.toc ?? toc} tocTitle={props?.tocTitle}>
+export const docsContent = browserCollections.docs.createClientLoader<DocsContentProps>({
+  component: ({ default: Mdx, frontmatter, toc }, { modified, path, toc: pageToc = toc, tocTitle }) => (
+    <DocsArticle
+      description={frontmatter.description}
+      footer={<DocsPageSource modified={modified} path={path} />}
+      title={frontmatter.title}
+      toc={pageToc}
+      tocTitle={tocTitle}
+    >
       <Mdx components={mdxComponents} />
     </DocsArticle>
   ),

@@ -11,7 +11,7 @@ metaDescription: "Umiejętności dostawców dla agentów AI: przypięte w skills
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` usuwa `.agents/skills` i `.claude/skills`, instaluje od nowa każdą umiejętność z pliku blokady przez `bunx skills experimental_install`, przenosi każdą z nich do grupy dostawcy w `.agents/skills/<group>/<skill>/SKILL.md` i tworzy w `.claude/skills` dowiązanie do każdej grupy. Skrypt kończy się błędem, gdy źródło umiejętności nie ma grupy w `SKILL_SOURCES`.
+`scripts/sync-skills.ts` usuwa `.agents/skills` i `.claude/skills`, instaluje od nowa każdą umiejętność z pliku blokady przez `bunx skills experimental_install` w `.agents/skills/<name>/SKILL.md`, jeden katalog w głąb, i tworzy dla każdej z nich osobne dowiązanie `.claude/skills/<name>`. Claude Code, GitHub Copilot i Gemini CLI znajdują umiejętność tylko jeden katalog w głąb, a Codex i Cursor też czytają `.agents/skills`, więc każdy agent wykrywa te same umiejętności.
 
 Każdy wpis zapisuje `commit` w Gicie, z którego pochodzi umiejętność, oraz `computedHash` jej plików, więc `skills:sync` przywraca te same pliki na każdym komputerze. Aby przenieść każdą umiejętność na najnowszy commit jej źródła:
 
@@ -19,13 +19,13 @@ Każdy wpis zapisuje `commit` w Gicie, z którego pochodzi umiejętność, oraz 
 bun run skills:update
 ```
 
-Aktualizacja przywraca przypięte umiejętności i uruchamia `bunx skills update --project --yes`, które aktualizuje `commit` i `computedHash` każdej umiejętności, której pliki zmieniły się w źródle. Potem grupuje umiejętności i tworzy dowiązania tak jak `skills:sync`, a w `skills-packages.json` zapisuje wersję, którą `bun.lock` ustala dla każdego pakietu opisanego przez źródło umiejętności. Umiejętność usunięta w źródle zachowuje swój wpis i jest zgłaszana jako usunięta; usuń ten wpis z `skills-lock.json`. Aby zaktualizować zależności i umiejętności za jednym razem, uruchom `bun run deps:update` (zobacz [Zależności](/docs/conventions/dependencies#upgrading)).
+Aktualizacja przywraca przypięte umiejętności i uruchamia `bunx skills update --project --yes`, które aktualizuje `commit` i `computedHash` każdej umiejętności, której pliki zmieniły się w źródle. Potem tworzy dowiązania do umiejętności tak jak `skills:sync`, a w `skills-packages.json` zapisuje wersję, którą `bun.lock` ustala dla każdego pakietu opisanego przez źródło umiejętności. Umiejętność usunięta w źródle zachowuje swój wpis i jest zgłaszana jako usunięta; usuń ten wpis z `skills-lock.json`. Aby zaktualizować zależności i umiejętności za jednym razem, uruchom `bun run deps:update` (zobacz [Zależności](/docs/conventions/dependencies#upgrading)).
 
 ## Źródła i ich pakiety [#sources]
 
-`SKILL_SOURCES` w `src/data/skills.ts` to jedyna lista źródeł umiejętności: grupa, do której trafiają umiejętności każdego źródła, i pakiety, które opisują. `@polar-sh/*` oznacza każdy pakiet z tego zakresu w `package.json`, a umiejętności `TanStack/router` pochodzące z jego pakietów Start trafiają do `tanstack/start`.
+`SKILL_SOURCES` w `src/data/skills.ts` to jedyna lista źródeł umiejętności i pakietów opisywanych przez umiejętności z tych źródeł. `@polar-sh/*` oznacza każdy pakiet z tego zakresu w `package.json`. Plik blokady zawiera tylko umiejętności dla bibliotek, których używa kod, bo agent w każdej sesji wypisuje opis każdej zainstalowanej umiejętności; zestawy ogólnego przeznaczenia, takie jak umiejętności z zakresu marketingu, procesów czy projektowania, powinny raczej trafić do własnych umiejętności danej osoby na poziomie użytkownika.
 
-<RepositoryTable columns={["Źródło", "Grupa", "Pakiety"]} name="skillSources" />
+<RepositoryTable columns={["Źródło", "Pakiety"]} name="skillSources" />
 
 TanStack Start, Router i Table dostarczają też umiejętności w swoich pakietach npm, w `node_modules/@tanstack/<package>/skills`; te zawsze odpowiadają zainstalowanej wersji.
 
@@ -36,7 +36,8 @@ TanStack Start, Router i Table dostarczają też umiejętności w swoich pakieta
 - źródła z `skills-lock.json` brakuje w `SKILL_SOURCES` albo źródło z `SKILL_SOURCES` nie ma żadnej przypiętej umiejętności;
 - pakiet z `SKILL_SOURCES` nie pasuje do żadnej zależności w `package.json`;
 - `bun.lock` ustala dla opisanego pakietu inną wersję niż ta w `skills-packages.json`, więc zmiana, która przesuwa `resend`, `better-auth` albo `wrangler` bez `bun run skills:update`, kończy się błędem, w CI tak samo jak lokalnie;
-- `.agents/skills` istnieje, a brakuje przypiętej umiejętności, jej pliki nie pasują już do jej `computedHash`, leży tam plik lub katalog spoza pliku blokady albo dowiązania grupy w `.claude/skills` brakuje lub wskazuje ono gdzie indziej. Lokalna edycja albo przerwana synchronizacja kończy się w ten sposób błędem, a `bun run skills:sync` to naprawia. Bez `.agents/skills`, jak w CI, nie ma czego porównywać.
+- `.agents/skills` istnieje, a brakuje przypiętej umiejętności, jej pliki nie pasują już do jej `computedHash`, w `.agents/skills` leży plik lub katalog spoza pliku blokady, umiejętność znajduje się o katalog głębiej niż `.agents/skills/<name>/SKILL.md`, gdzie agenci jej nie widzą, albo dowiązania `.claude/skills/<name>` brakuje lub wskazuje ono gdzie indziej. Lokalna edycja albo przerwana synchronizacja kończy się w ten sposób błędem, a `bun run skills:sync` to naprawia. Bez `.agents/skills`, jak w CI, nie ma czego porównywać;
+- opisy zainstalowanych umiejętności, które agent wczytuje jako listę w każdej sesji, mają łącznie więcej niż <RepositoryFact name="skillDescriptionBudget" /> znaków.
 
 Hash jest liczony tak samo jak w CLI skills: SHA-256 ze ścieżki i zawartości każdego pliku, posortowanych według ścieżki, bez `metadata.json` i `.git`, ze znormalizowanymi końcami wierszy z Windowsa i z dowiązaniami śledzonymi tylko wewnątrz umiejętności.
 

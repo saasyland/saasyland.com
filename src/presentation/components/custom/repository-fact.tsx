@@ -523,7 +523,7 @@ const TABLES = {
         endings.exclamation,
       ] as const,
   ),
-  skillSources: Object.entries(SKILL_SOURCES).map(([source, { group, packages }]) => [source, group, packages] as const),
+  skillSources: Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages] as const),
   tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
   toBuildFlowGaps: flowTables.toBuild.map(
     ([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const,

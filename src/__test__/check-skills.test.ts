@@ -8,7 +8,15 @@ import { createSkillsRepository } from "~/src/platform/testing/lib/skills-reposi
 
 import { SKILL_SOURCES } from "~/src/data/skills"
 
-import { installProblems, packageProblems, skillFolderHash, skillProblems, sourceProblems } from "~/scripts/check-skills"
+import {
+  SKILL_DESCRIPTION_BUDGET,
+  installProblems,
+  packageProblems,
+  skillDescription,
+  skillFolderHash,
+  skillProblems,
+  sourceProblems,
+} from "~/scripts/check-skills"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/scripts/dependencies"
 import { type LockedSkill, SKILLS_LOCK, SKILLS_SYNC_COMMAND, SKILLS_UPDATE_COMMAND, SKILL_PACKAGES } from "~/scripts/skills-lock"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, linkTarget } from "~/scripts/sync-skills"
@@ -19,6 +27,7 @@ const UNKNOWN_SOURCE = "someone/skills"
 const RESEND = "resend"
 const START = "react-start"
 const LOOSE = "loose"
+const GROUP = "vendor"
 const SKILL_FILE = "SKILL.md"
 const SKILL_TEXT = "# Skill\n"
 const FIXTURE_HASH = "6e8f9b3187efc3e4322afeed75b3afb76d895ff3bcb709b043af3a4e95aa5370"
@@ -84,7 +93,7 @@ describe("skillFolderHash", () => {
 })
 
 describe("sourceProblems", () => {
-  it("names a locked source without a group and a mapped source without a skill", () => {
+  it("names a locked source that SKILL_SOURCES lacks and a mapped source without a skill", () => {
     const skills = Object.fromEntries(
       Object.keys(SKILL_SOURCES)
         .filter((source) => source !== RESEND_SOURCE)
@@ -92,7 +101,7 @@ describe("sourceProblems", () => {
     )
 
     expect(sourceProblems({ ...skills, unknown: locked(UNKNOWN_SOURCE, SKILL_FILE) })).toStrictEqual([
-      `${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/data/skills.ts): add its group and the packages its skills document`,
+      `${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/data/skills.ts): add the packages its skills document`,
       `${RESEND_SOURCE} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`,
     ])
   })
@@ -124,31 +133,29 @@ describe("packageProblems", () => {
   })
 })
 
-const installSkill = (root: string, location: string): string => {
-  const directory = join(root, AGENTS_SKILLS, location)
+const installSkill = (root: string, name: string, text = SKILL_TEXT): string => {
+  const directory = join(root, AGENTS_SKILLS, name)
   mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, SKILL_FILE), SKILL_TEXT)
+  writeFileSync(join(directory, SKILL_FILE), text)
 
   return skillFolderHash(directory)
 }
 
-const linkGroup = (root: string, group: string): void => {
+const linkSkill = (root: string, name: string): void => {
   mkdirSync(join(root, CLAUDE_SKILLS), { recursive: true })
-  symlinkSync(linkTarget(group), join(root, CLAUDE_SKILLS, group))
+  symlinkSync(linkTarget(name), join(root, CLAUDE_SKILLS, name))
 }
 
 const installedRepository = (): { root: string; skills: Record<string, LockedSkill> } => {
   const root = createContentDirectory({})
-  const resendHash = installSkill(root, `${RESEND}/${RESEND}`)
-  const startHash = installSkill(root, `tanstack/start/${START}`)
-  const looseHash = installSkill(root, LOOSE)
-  linkGroup(root, RESEND)
-  linkGroup(root, "tanstack")
+  const resendHash = installSkill(root, RESEND)
+  const startHash = installSkill(root, START)
+  linkSkill(root, RESEND)
+  linkSkill(root, START)
 
   return {
     root,
     skills: {
-      [LOOSE]: locked(UNKNOWN_SOURCE, SKILL_FILE, looseHash),
       [RESEND]: locked(RESEND_SOURCE, "skills/resend/SKILL.md", resendHash),
       [START]: locked(ROUTER_SOURCE, "packages/react-start/skills/react-start/SKILL.md", startHash),
     },
@@ -160,38 +167,38 @@ describe("installProblems", () => {
     expect(installProblems(createContentDirectory({}), { [RESEND]: locked(RESEND_SOURCE, SKILL_FILE) })).toStrictEqual([])
   })
 
-  it("accepts skills installed exactly as locked and linked by group", () => {
+  it("accepts skills installed one folder deep, exactly as locked, each with its own link", () => {
     const { root, skills } = installedRepository()
 
     expect(installProblems(root, skills)).toStrictEqual([])
   })
 
-  it("names a skill that is missing, edited or not locked, and a group link that is missing, wrong or extra", () => {
+  it("names a skill that is missing, edited, not locked or nested a folder too deep, and a link that is missing, wrong or extra", () => {
     const { root, skills } = installedRepository()
-    writeFileSync(join(root, AGENTS_SKILLS, RESEND, RESEND, SKILL_FILE), "# Edited\n")
-    rmSync(join(root, AGENTS_SKILLS, "tanstack/start", START), { recursive: true })
-    mkdirSync(join(root, AGENTS_SKILLS, "tanstack/start/stray"))
+    writeFileSync(join(root, AGENTS_SKILLS, RESEND, SKILL_FILE), "# Edited\n")
+    rmSync(join(root, AGENTS_SKILLS, START), { recursive: true })
+    installSkill(root, `${GROUP}/${LOOSE}`)
     mkdirSync(join(root, AGENTS_SKILLS, ".staging"))
-    unlinkSync(join(root, CLAUDE_SKILLS, "tanstack"))
-    mkdirSync(join(root, CLAUDE_SKILLS, "tanstack"))
+    unlinkSync(join(root, CLAUDE_SKILLS, START))
+    mkdirSync(join(root, CLAUDE_SKILLS, START))
     unlinkSync(join(root, CLAUDE_SKILLS, RESEND))
     symlinkSync("../elsewhere", join(root, CLAUDE_SKILLS, RESEND))
-    linkGroup(root, "extra")
+    linkSkill(root, GROUP)
 
     expect(installProblems(root, skills).toSorted()).toStrictEqual(
       [
-        `${AGENTS_SKILLS}/${RESEND}/${RESEND} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`,
-        `${AGENTS_SKILLS}/tanstack/start/${START} is missing: run ${SKILLS_SYNC_COMMAND}`,
-        `${AGENTS_SKILLS}/tanstack/start/stray is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
+        `${AGENTS_SKILLS}/${RESEND} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`,
+        `${AGENTS_SKILLS}/${START}/${SKILL_FILE} is missing: run ${SKILLS_SYNC_COMMAND}`,
+        `${AGENTS_SKILLS}/${GROUP} holds skills a folder deeper than ${AGENTS_SKILLS}/<name>/${SKILL_FILE}, where agents do not find them: run ${SKILLS_SYNC_COMMAND}`,
         `${AGENTS_SKILLS}/.staging is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
-        `${CLAUDE_SKILLS}/tanstack does not link to ${AGENTS_SKILLS}/tanstack: run ${SKILLS_SYNC_COMMAND}`,
+        `${CLAUDE_SKILLS}/${START} does not link to ${AGENTS_SKILLS}/${START}: run ${SKILLS_SYNC_COMMAND}`,
         `${CLAUDE_SKILLS}/${RESEND} does not link to ${AGENTS_SKILLS}/${RESEND}: run ${SKILLS_SYNC_COMMAND}`,
-        `${CLAUDE_SKILLS}/extra is not a skill group: run ${SKILLS_SYNC_COMMAND}`,
+        `${CLAUDE_SKILLS}/${GROUP} is not a locked skill: run ${SKILLS_SYNC_COMMAND}`,
       ].toSorted(),
     )
   })
 
-  it("names a missing group link and a missing links directory", () => {
+  it("names a missing link and a missing links directory", () => {
     const { root, skills } = installedRepository()
     unlinkSync(join(root, CLAUDE_SKILLS, RESEND))
 
@@ -202,6 +209,32 @@ describe("installProblems", () => {
     rmSync(join(root, CLAUDE_SKILLS), { recursive: true })
 
     expect(installProblems(root, skills)).toStrictEqual([`${CLAUDE_SKILLS} is missing: run ${SKILLS_SYNC_COMMAND}`])
+  })
+
+  it("fails when the locked skills' descriptions pass the budget that agents list in every session", () => {
+    const root = createContentDirectory({})
+    const long = "x".repeat(SKILL_DESCRIPTION_BUDGET / 2 + 1)
+    const skills = Object.fromEntries(
+      [RESEND, START].map((name) => {
+        const hash = installSkill(root, name, `---\nname: ${name}\ndescription: ${long}\n---\n\n# ${name}\n`)
+        linkSkill(root, name)
+
+        return [name, locked(RESEND_SOURCE, SKILL_FILE, hash)]
+      }),
+    )
+
+    expect(installProblems(root, skills)).toStrictEqual([
+      `The locked skills' descriptions take ${String(2 * long.length)} characters, more than the ${String(SKILL_DESCRIPTION_BUDGET)} that agents list in every session: drop skills from ${SKILLS_LOCK}`,
+    ])
+  })
+})
+
+describe("skillDescription", () => {
+  it("reads a skill's description from its frontmatter, folded or not, and nothing from a file without one", () => {
+    expect(skillDescription("---\nname: a\ndescription: >-\n  Builds forms;\n  use when asked.\n---\n# A\n")).toBe(
+      "Builds forms; use when asked.",
+    )
+    expect(skillDescription("# No frontmatter\n")).toBe("")
   })
 })
 

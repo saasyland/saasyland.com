@@ -4,28 +4,13 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createSkillsRepository } from "~/src/platform/testing/lib/skills-repository"
 
-import { SKILL_SOURCES } from "~/src/data/skills"
-
 import { type LockedSkill, SKILL_PACKAGES } from "~/scripts/skills-lock"
-import {
-  AGENTS_SKILLS,
-  CLAUDE_SKILLS,
-  SKILLS_INSTALL,
-  SKILLS_UPDATE,
-  arrangeSkills,
-  groupRoot,
-  linkTarget,
-  skillLocation,
-  syncSkills,
-} from "~/scripts/sync-skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILLS_INSTALL, SKILLS_UPDATE, arrangeSkills, syncSkills } from "~/scripts/sync-skills"
 
 const RESEND_SOURCE = "resend/resend-skills"
 const ROUTER_SOURCE = "TanStack/router"
-const UNKNOWN_SOURCE = "someone/skills"
 const RESEND = "resend"
 const START = "react-start"
-const ROUTER = "react-router"
-const LOOSE = "loose"
 const MISSING = "missing"
 const SKILL_FILE = "SKILL.md"
 const FAILED = 1
@@ -45,50 +30,31 @@ const restore = (root: string, names: readonly string[]): void => {
   }
 }
 
-describe("skill locations", () => {
-  it("places a skill in its group, or at the top level when its source has none", () => {
-    expect(skillLocation(RESEND, SKILLS[RESEND])).toBe(`${SKILL_SOURCES[RESEND_SOURCE].group}/${RESEND}`)
-    expect(skillLocation(START, SKILLS[START])).toBe(`tanstack/start/${START}`)
-    expect(skillLocation(START, locked(ROUTER_SOURCE, "packages/start-client-core/skills/start-core/SKILL.md"))).toBe(
-      `tanstack/start/${START}`,
-    )
-    expect(skillLocation(ROUTER, locked(ROUTER_SOURCE, "packages/react-router/skills/react-router/SKILL.md"))).toBe(
-      `tanstack/router/${ROUTER}`,
-    )
-    expect(skillLocation(LOOSE, locked(UNKNOWN_SOURCE, SKILL_FILE))).toBe(LOOSE)
-    expect(groupRoot("tanstack/start")).toBe("tanstack")
-    expect(linkTarget("tanstack")).toBe(`../../${AGENTS_SKILLS}/tanstack`)
-  })
-})
-
 describe("arrangeSkills", () => {
-  it("moves each restored skill into its group and links every group root", () => {
+  it("leaves each restored skill one folder deep and links each one by name", () => {
     const root = createSkillsRepository({})
     restore(root, [RESEND, START])
 
     expect(arrangeSkills(root, SKILLS)).toStrictEqual({
       failures: [],
-      summary: `Restored 2 skills, grouped 2, linked resend, tanstack into ${CLAUDE_SKILLS}.`,
+      summary: `Restored 2 skills to ${AGENTS_SKILLS}/<name> and linked each into ${CLAUDE_SKILLS}/<name>.`,
       warnings: [],
     })
-    expect(existsSync(join(root, AGENTS_SKILLS, "tanstack/start", START, SKILL_FILE))).toBe(true)
-    expect(readdirSync(join(root, AGENTS_SKILLS)).toSorted()).toStrictEqual([RESEND, "tanstack"])
-    expect(readlinkSync(join(root, CLAUDE_SKILLS, "tanstack"))).toBe(linkTarget("tanstack"))
+    expect(existsSync(join(root, AGENTS_SKILLS, START, SKILL_FILE))).toBe(true)
+    expect(readlinkSync(join(root, CLAUDE_SKILLS, START))).toBe(`../../${AGENTS_SKILLS}/${START}`)
+    expect(readdirSync(join(root, CLAUDE_SKILLS)).toSorted()).toStrictEqual([START, RESEND])
   })
 
-  it("warns about a skill the CLI did not restore and fails on a skill whose source has no group", () => {
+  it("warns about a skill the CLI did not restore and links only the ones it did", () => {
     const root = createSkillsRepository({})
-    restore(root, [LOOSE])
+    restore(root, [RESEND])
 
-    expect(arrangeSkills(root, { [LOOSE]: locked(UNKNOWN_SOURCE, SKILL_FILE), [MISSING]: SKILLS[RESEND] })).toStrictEqual({
-      failures: [`1 skills stayed at the top level. Add these sources to SKILL_SOURCES: ${UNKNOWN_SOURCE}`],
-      summary: `Restored 2 skills, grouped 0, linked  into ${CLAUDE_SKILLS}.`,
-      warnings: [
-        `${LOOSE} (${UNKNOWN_SOURCE}) has no group in SKILL_SOURCES; leaving it at the top level.`,
-        `${MISSING} was not restored by the skills CLI; run bunx skills add for it.`,
-      ],
+    expect(arrangeSkills(root, { [MISSING]: SKILLS[RESEND], [RESEND]: SKILLS[RESEND] })).toStrictEqual({
+      failures: [],
+      summary: `Restored 1 skills to ${AGENTS_SKILLS}/<name> and linked each into ${CLAUDE_SKILLS}/<name>.`,
+      warnings: [`${MISSING} was not restored by the skills CLI; run bunx skills add for it.`],
     })
-    expect(existsSync(join(root, AGENTS_SKILLS, LOOSE, SKILL_FILE))).toBe(true)
+    expect(readdirSync(join(root, CLAUDE_SKILLS))).toStrictEqual([RESEND])
   })
 })
 
@@ -124,7 +90,7 @@ describe("syncSkills", () => {
       return PASSED
     })
 
-    expect(syncSkills({ root, run, update: true }).summary).toContain("grouped 1")
+    expect(syncSkills({ root, run, update: true }).summary).toContain("Restored 1 skills")
     expect(run.mock.calls).toStrictEqual([[SKILLS_INSTALL], [SKILLS_UPDATE]])
     const recorded: unknown = JSON.parse(readFileSync(join(root, SKILL_PACKAGES), "utf8"))
 

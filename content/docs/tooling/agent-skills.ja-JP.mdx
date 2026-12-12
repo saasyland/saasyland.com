@@ -10,7 +10,7 @@ metaTitle: "エージェントスキル：エージェント向けベンダー�
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` は `.agents/skills` と `.claude/skills` を削除し、ロックされているすべてのスキルを `bunx skills experimental_install` で再インストールします。そのうえで各スキルを `.agents/skills/<group>/<skill>/SKILL.md` のベンダーグループに移動し、すべてのグループを `.claude/skills` にリンクします。`SKILL_SOURCES` にグループがないスキルのソースがあると失敗します。
+`scripts/sync-skills.ts` は `.agents/skills` と `.claude/skills` を削除し、ロックされているすべてのスキルを `bunx skills experimental_install` でフォルダー一階層の深さの `.agents/skills/<name>/SKILL.md` に再インストールし、それぞれを一つずつ `.claude/skills/<name>` にリンクします。Claude Code、GitHub Copilot、Gemini CLI はフォルダー一階層の深さにあるスキルしか見つけず、Codex と Cursor も `.agents/skills` を読むので、どのエージェントも同じスキルを見つけます。
 
 各エントリーには、スキルの取得元である Git の `commit` と、そのファイルの `computedHash` が記録されるため、`skills:sync` はどのマシンでも同じファイルを復元します。すべてのスキルを取得元の最新コミットに更新するには、次を実行します。
 
@@ -18,13 +18,13 @@ bun run skills:sync
 bun run skills:update
 ```
 
-更新では、ロックされたスキルを復元し、上流でファイルが変わったスキルの `commit` と `computedHash` を進める `bunx skills update --project --yes` を実行します。続いて `skills:sync` と同じようにスキルをグループ化してリンクし、スキルのソースが説明する各パッケージについて `bun.lock` が解決したバージョンを `skills-packages.json` に書き込みます。上流で削除されたスキルはエントリーが残り、削除済みとして報告されます。そのエントリーは `skills-lock.json` から削除してください。依存関係とスキルを一度に更新するには `bun run deps:update` を実行します（[依存関係](/docs/conventions/dependencies#upgrading)を参照）。
+更新では、ロックされたスキルを復元し、上流でファイルが変わったスキルの `commit` と `computedHash` を進める `bunx skills update --project --yes` を実行します。続いて `skills:sync` と同じようにスキルをリンクし、スキルのソースが説明する各パッケージについて `bun.lock` が解決したバージョンを `skills-packages.json` に書き込みます。上流で削除されたスキルはエントリーが残り、削除済みとして報告されます。そのエントリーは `skills-lock.json` から削除してください。依存関係とスキルを一度に更新するには `bun run deps:update` を実行します（[依存関係](/docs/conventions/dependencies#upgrading)を参照）。
 
 ## ソースと対応するパッケージ [#sources]
 
-`src/data/skills.ts` の `SKILL_SOURCES` が、スキルのソースの唯一の一覧です。各ソースのスキルを置くグループと、そのスキルが説明するパッケージを定めます。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表し、`TanStack/router` のスキルのうち Start のパッケージから来るものは `tanstack/start` に入ります。
+`src/data/skills.ts` の `SKILL_SOURCES` が、スキルのソースと、そのスキルが説明するパッケージの唯一の一覧です。`@polar-sh/*` は `package.json` にあるそのスコープのすべてのパッケージを表します。エージェントはセッションごとにインストール済みのすべてのスキルの説明を一覧にするため、ロックにはコードが使うライブラリのスキルだけが入っています。マーケティング、プロセス、デザインのスキルのような汎用のパックは、代わりに各自のユーザーレベルのスキルに置きます。
 
-<RepositoryTable columns={["ソース", "グループ", "パッケージ"]} name="skillSources" />
+<RepositoryTable columns={["ソース", "パッケージ"]} name="skillSources" />
 
 TanStack Start、Router、Table は npm パッケージの中にもスキルを同梱しています（`node_modules/@tanstack/<package>/skills`）。こちらは常にインストール済みのバージョンと一致します。
 
@@ -35,7 +35,8 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 - `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
 - `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。
 - 説明対象のパッケージを `bun.lock` が `skills-packages.json` と異なるバージョンに解決している。そのため `resend`、`better-auth`、`wrangler` を `bun run skills:update` なしで動かす変更は、CI でもローカルでも失敗します。
-- `.agents/skills` があり、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、ロックにないファイルやディレクトリがある、または `.claude/skills` のグループのリンクがないか別の場所を指している。ローカルでの編集や中断された同期はこれで失敗し、`bun run skills:sync` で直ります。CI のように `.agents/skills` がない場合は、比較するインストール済みのスキルがありません。
+- `.agents/skills` があり、ロックされたスキルが欠けている、ファイルが `computedHash` と一致しない、`.agents/skills` にロックにないファイルやディレクトリがある、スキルが `.agents/skills/<name>/SKILL.md` より一階層深く、エージェントが見つけられない場所にある、または `.claude/skills/<name>` がないか別の場所にリンクしている。ローカルでの編集や中断された同期はこれで失敗し、`bun run skills:sync` で直ります。CI のように `.agents/skills` がない場合は、比較するインストール済みのスキルがありません。
+- エージェントがセッションごとに読み込む一覧である、インストール済みスキルの説明の合計が <RepositoryFact name="skillDescriptionBudget" /> 文字を超えている。
 
 ハッシュは skills CLI が書き込むものと同じです。すべてのファイルのパスと内容をパス順に並べた SHA-256 で、`metadata.json` と `.git` を除き、Windows の改行を正規化し、リンクはスキルの内側にあるものだけをたどります。
 

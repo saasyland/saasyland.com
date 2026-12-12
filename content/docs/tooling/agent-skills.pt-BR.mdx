@@ -11,7 +11,7 @@ metaDescription: "Skills de fornecedores para agentes de programação, fixadas 
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` apaga `.agents/skills` e `.claude/skills`, reinstala todas as skills do lockfile com `bunx skills experimental_install`, move cada skill para um grupo de fornecedor em `.agents/skills/<group>/<skill>/SKILL.md` e cria links de cada grupo em `.claude/skills`. Ele falha quando a origem de uma skill não tem grupo em `SKILL_SOURCES`.
+`scripts/sync-skills.ts` apaga `.agents/skills` e `.claude/skills`, reinstala todas as skills do lockfile com `bunx skills experimental_install` em `.agents/skills/<name>/SKILL.md`, a um só nível de pasta, e cria um link para cada uma em `.claude/skills/<name>`. Claude Code, GitHub Copilot e Gemini CLI só encontram uma skill a um nível de pasta, e Codex e Cursor também leem `.agents/skills`, então todos os agentes descobrem as mesmas skills.
 
 Cada entrada registra o `commit` do Git de onde veio a skill e um `computedHash` dos arquivos dela, para que `skills:sync` restaure os mesmos arquivos em todas as máquinas. Para levar cada skill ao commit mais recente da sua origem:
 
@@ -19,13 +19,13 @@ Cada entrada registra o `commit` do Git de onde veio a skill e um `computedHash`
 bun run skills:update
 ```
 
-A atualização restaura as skills travadas e executa `bunx skills update --project --yes`, que avança o `commit` e o `computedHash` de cada skill cujos arquivos mudaram na origem. Depois agrupa e vincula as skills como `skills:sync` e grava em `skills-packages.json` a versão para a qual `bun.lock` resolve cada pacote documentado por uma origem de skills. Uma skill excluída na origem mantém a entrada e é informada como excluída; remova essa entrada de `skills-lock.json`. Para atualizar as dependências e as skills de uma vez, execute `bun run deps:update` (veja [Dependências](/docs/conventions/dependencies#upgrading)).
+A atualização restaura as skills travadas e executa `bunx skills update --project --yes`, que avança o `commit` e o `computedHash` de cada skill cujos arquivos mudaram na origem. Depois vincula as skills como `skills:sync` e grava em `skills-packages.json` a versão para a qual `bun.lock` resolve cada pacote documentado por uma origem de skills. Uma skill excluída na origem mantém a entrada e é informada como excluída; remova essa entrada de `skills-lock.json`. Para atualizar as dependências e as skills de uma vez, execute `bun run deps:update` (veja [Dependências](/docs/conventions/dependencies#upgrading)).
 
 ## Origens e seus pacotes [#sources]
 
-`SKILL_SOURCES` em `src/data/skills.ts` é a única lista de origens de skills: o grupo para onde vão as skills de cada origem e os pacotes que elas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`, e as skills de `TanStack/router` que vêm dos pacotes do Start vão para `tanstack/start`.
+`SKILL_SOURCES` em `src/data/skills.ts` é a única lista de origens de skills e dos pacotes que as skills delas documentam. `@polar-sh/*` representa todos os pacotes desse escopo em `package.json`. O lock guarda só skills de bibliotecas que o código usa, porque um agente lista a descrição de cada skill instalada em toda sessão; coleções de uso geral, como skills de marketing, de processo ou de design, devem ficar, em vez disso, nas skills próprias de cada pessoa, no nível do usuário.
 
-<RepositoryTable columns={["Origem", "Grupo", "Pacotes"]} name="skillSources" />
+<RepositoryTable columns={["Origem", "Pacotes"]} name="skillSources" />
 
 TanStack Start, Router e Table também distribuem skills dentro dos pacotes npm, em `node_modules/@tanstack/<package>/skills`; essas sempre correspondem à versão instalada.
 
@@ -36,7 +36,8 @@ TanStack Start, Router e Table também distribuem skills dentro dos pacotes npm,
 - uma origem de `skills-lock.json` não está em `SKILL_SOURCES`, ou uma origem de `SKILL_SOURCES` não tem nenhuma skill travada;
 - um pacote de `SKILL_SOURCES` não corresponde a nenhuma dependência de `package.json`;
 - `bun.lock` resolve um pacote documentado para uma versão diferente da que está em `skills-packages.json`, então uma mudança que move `resend`, `better-auth` ou `wrangler` sem `bun run skills:update` falha, no CI e localmente;
-- `.agents/skills` existe e falta uma skill travada, os arquivos dela não correspondem mais ao seu `computedHash`, há ali um arquivo ou diretório que não está no lock, ou um link de grupo em `.claude/skills` falta ou aponta para outro lugar. Uma edição local ou uma sincronização interrompida falha assim, e `bun run skills:sync` corrige. Sem `.agents/skills`, como no CI, não há nada instalado para comparar.
+- `.agents/skills` existe e falta uma skill travada, os arquivos dela não correspondem mais ao seu `computedHash`, `.agents/skills` contém um arquivo ou diretório que não está no lock, uma skill está um nível de pasta abaixo de `.agents/skills/<name>/SKILL.md`, onde os agentes não a encontram, ou `.claude/skills/<name>` falta ou aponta para outro lugar. Uma edição local ou uma sincronização interrompida falha assim, e `bun run skills:sync` corrige. Sem `.agents/skills`, como no CI, não há nada instalado para comparar;
+- as descrições das skills instaladas passam juntas de <RepositoryFact name="skillDescriptionBudget" /> caracteres, a listagem que um agente carrega em toda sessão.
 
 O hash é o mesmo que a CLI skills grava: SHA-256 sobre o caminho e o conteúdo de cada arquivo, ordenados por caminho, sem `metadata.json` e `.git`, com as quebras de linha do Windows normalizadas e seguindo links apenas dentro da skill.
 

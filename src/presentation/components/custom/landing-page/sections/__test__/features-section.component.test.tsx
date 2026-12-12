@@ -16,7 +16,7 @@ import {
   FEATURE_SOURCES,
   type FeatureSource,
 } from "~/src/data/feature-catalogue"
-import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { FEATURE_STATUS, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
@@ -31,7 +31,7 @@ const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
   sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
 
 const HIGHLIGHTS = FEATURE_CATALOGUE.flatMap(({ features, id: group }) =>
-  features.filter(({ highlight }) => highlight).map(({ id, sources }) => ({ group, id, sources })),
+  features.filter(({ highlight }) => highlight).map(({ id, sources, status }) => ({ group, id, sources, status })),
 )
 
 beforeEach(() => {
@@ -70,9 +70,10 @@ describe("the landing page's features section", () => {
       expect(screen.getAllByText(t(`feature-catalogue.sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
     }
 
-    for (const { group, id, sources } of HIGHLIGHTS) {
+    for (const { group, id, sources, status } of HIGHLIGHTS) {
       const item = screen.getByText(matchedText(t(`feature-catalogue.groups.${group}.features.${id}`, REPOSITORY_FACTS))).closest("li")
       expect(item).toHaveTextContent(t(`feature-catalogue.sources.${markOf(sources)}`))
+      expect(item?.textContent.includes(t("feature-catalogue.status.arriving"))).toBe(status === FEATURE_STATUS.ARRIVING)
       for (const other of FEATURE_SOURCES.filter((source) => source !== markOf(sources))) {
         expect(item).not.toHaveTextContent(t(`feature-catalogue.sources.${other}`))
       }

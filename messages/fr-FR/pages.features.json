@@ -5,7 +5,7 @@
     "description": "Toutes les fonctionnalités de SaaSy Land : connexion, facturation Polar, administration, documentation, tests, {languages, number} langues, et ce que génère la CLI."
   },
   "title": "Chaque fonctionnalité, et où elle se trouve.",
-  "lead": "SaaSy Land, c’est deux choses : une CLI qui écrit un projet SaaS dans la stack de votre choix, et ce site, dont le code est gratuit sous licence MIT. Tout ce qui suit fonctionne dès aujourd’hui.",
+  "lead": "SaaSy Land, c’est deux choses : une CLI qui écrit un projet SaaS dans la stack de votre choix, et ce site, dont le code est gratuit sous licence MIT. Tout ce qui suit fonctionne dès aujourd’hui, sauf ce qui est marqué « Pas encore ouvert ».",
   "features": {
     "password": "Après l’inscription, la connexion est immédiate, et un lien envoyé par e-mail confirme l’adresse.",
     "oauth": "Connectez-vous avec l’un ou l’autre, puis associez-le ou dissociez-le dans les paramètres du compte.",
@@ -55,7 +55,7 @@
     "styleGuides": "Les textes allemands et polonais suivent un guide de style, et une vérification fait respecter leurs glossaires.",
     "searchSnippets": "Chaque page a un titre de recherche, une description et un aperçu social dans chaque langue, et le build vérifie leur longueur.",
     "sitemap": "Un sitemap qui date chaque page par le dernier commit qui l’a modifiée, et relie entre elles les langues de chaque page.",
-    "indexNow": "Soumettez toutes les pages d’un coup à Bing et aux autres moteurs de recherche IndexNow.",
+    "indexNow": "Chaque déploiement en production soumet à Bing et aux autres moteurs de recherche IndexNow les pages qu’il a ajoutées, modifiées ou supprimées.",
     "noTrackers": "Aucun traceur publicitaire, aucun outil d’analyse tiers et aucun cookie de suivi ou publicitaire ; les polices, les images et les vidéos viennent du domaine du site lui-même.",
     "securityHeaders": "Une Content Security Policy à base de nonces, HSTS et l’interdiction d’afficher le site dans un cadre.",
     "accessibility": "axe contrôle chaque page publique selon WCAG 2.2 AA, en thème clair comme en thème sombre, à chaque pull request.",

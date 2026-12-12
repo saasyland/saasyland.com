@@ -1,6 +1,6 @@
 {
   "title": "Cosa c’è dentro.",
-  "lead": "Tutto ciò che segue funziona già oggi: nel progetto che la CLI scrive per te o su questo sito, il cui codice è gratuito sotto licenza MIT.",
+  "lead": "Tutto ciò che segue funziona già oggi: nel progetto che la CLI scrive per te o su questo sito, il cui codice è gratuito sotto licenza MIT, tranne ciò che è segnato come «Non ancora aperto».",
   "all": "Vedi tutte le funzionalità",
   "stack": {
     "cli": "Supportato dalla CLI",

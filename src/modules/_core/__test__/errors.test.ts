@@ -30,6 +30,7 @@ describe("app error", () => {
       "INTERNAL_ERROR",
       "NOT_FOUND",
       "TOO_MANY_REQUESTS",
+      "TWO_FACTOR_REQUIRED",
       "UNAUTHORIZED",
       "VALIDATION",
     ])

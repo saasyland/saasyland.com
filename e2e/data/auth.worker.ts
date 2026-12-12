@@ -13,7 +13,6 @@ import {
   googleTestIdentity,
 } from "./google"
 import { ROUTES } from "../../src/routes"
-import { TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "./accounts"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "./worker"
 
 export const GITHUB_AUTHORIZE_TEST_PATH = "/__test/github/authorize"
@@ -35,16 +34,11 @@ const isAppCallback = (url: URL, redirectUri: ReturnType<typeof URL.parse>, path
 
 const testEmail = (url: URL): string | undefined => testEmailSchema.safeParse(url.searchParams.get("email")).data
 
-const IMPORTED_TOTP_SECRET_PREFIX = "base32:"
-
 const turnOnTwoFactor = async (db: D1Database, email: string): Promise<number> => {
   const { auth } = await import("../../src/integrations/better-auth/auth.server")
-  const { symmetricEncrypt } = await import("better-auth/crypto")
+  const { encryptedTestTwoFactor } = await import("./two-factor")
   const { secretConfig } = await auth.$context
-  const [secret, backupCodes] = await Promise.all([
-    symmetricEncrypt({ data: `${IMPORTED_TOTP_SECRET_PREFIX}${TEST_TWO_FACTOR_SECRET}`, key: secretConfig }),
-    symmetricEncrypt({ data: JSON.stringify([]), key: secretConfig }),
-  ])
+  const { backupCodes, secret } = await encryptedTestTwoFactor(secretConfig)
   const [, enabled] = await db.batch([
     db
       .prepare(
@@ -59,15 +53,6 @@ const turnOnTwoFactor = async (db: D1Database, email: string): Promise<number> =
 const requireTestEmail = (): Response => Response.json({ error: "A test email address is required" }, { status: HTTP_STATUS.BAD_REQUEST })
 
 export const AUTH_TEST_WORKER = [
-  {
-    kind: TEST_WORKER_KIND.SETUP,
-    setup: async () => {
-      const { env } = await import("cloudflare:workers")
-      for (const email of TWO_FACTOR_TEST_EMAILS) {
-        await turnOnTwoFactor(env.DB, email)
-      }
-    },
-  },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/two-factor/turn-on",

@@ -1,10 +1,15 @@
+import { readFileSync } from "node:fs"
+import { parseEnv } from "node:util"
+
 import { hashPassword } from "better-auth/crypto"
+import * as zod from "zod"
 
 import { AUTH_PROVIDER } from "../../src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { I18N } from "../../src/integrations/use-intl/i18n.config"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "./accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "./accounts"
 import { type TestSeed, literal } from "./seed"
+import { encryptedTestTwoFactor } from "./two-factor"
 
 interface TestAccount {
   readonly email: string
@@ -27,6 +32,16 @@ export const accountStatements = async (accounts: readonly TestAccount[]): Promi
 
 const [admin] = TEST_ACCOUNTS
 
+const { AUTH_SECRET } = zod.object({ AUTH_SECRET: zod.string() }).parse(parseEnv(readFileSync(new URL("../../.env.test", import.meta.url), "utf8")))
+
+const twoFactorStatements = async (): Promise<string[]> => {
+  const { backupCodes, secret } = await encryptedTestTwoFactor(AUTH_SECRET)
+  return TEST_ACCOUNTS.filter(({ email }) => TWO_FACTOR_TEST_EMAILS.includes(email)).flatMap(({ id }) => [
+    `INSERT INTO two_factor (id, secret, backup_codes, user_id, verified) VALUES (${literal(`${id}-two-factor`)}, ${literal(secret)}, ${literal(backupCodes)}, ${literal(id)}, 1) ON CONFLICT(user_id) DO UPDATE SET secret = excluded.secret, backup_codes = excluded.backup_codes, verified = 1, failed_verification_count = 0, locked_until = NULL;`,
+    `UPDATE "user" SET two_factor_enabled = 1 WHERE id = ${literal(id)};`,
+  ])
+}
+
 const SEEDED_INVITATION = {
   email: "seeded.invitation.for.a.rather.long.address@example.test",
   expiresAt: Date.UTC(2099, 0, 1),
@@ -40,5 +55,5 @@ const invitationStatement = (): string =>
 
 export const authSeed = async (): Promise<TestSeed> => ({
   objects: [],
-  statements: [...(await accountStatements(TEST_ACCOUNTS)), invitationStatement()],
+  statements: [...(await accountStatements(TEST_ACCOUNTS)), ...(await twoFactorStatements()), invitationStatement()],
 })

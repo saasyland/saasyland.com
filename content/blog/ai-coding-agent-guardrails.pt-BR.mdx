@@ -357,7 +357,7 @@ Os incidentes de telefone sem fio descritos acima têm a mesma forma: uma aprova
 
 O GitHub consegue impor a segunda chave: um arquivo `CODEOWNERS` atribui caminhos a pessoas, e uma regra de branch pode “exigir revisões dos code owners”. Há um porém que importa para todo desenvolvedor solo que roda agentes. A documentação do GitHub é explícita: “Os autores de pull requests não podem aprovar os próprios pull requests.” Se os seus agentes abrem pull requests com as suas credenciais, todo controle do lado do servidor vê você, e uma revisão obrigatória sua é impossível de dar.
 
-Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera pela aprovação explícita de um mantenedor, sustentada pela camada de permissões dos agentes. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
+Essa é a nossa situação hoje. Os agentes trabalham na conta de um mantenedor, então a nossa regra de branch exige as verificações da CI e a fila de merge, e não uma revisão aprovada, e uma mudança de revisão humana espera pela aprovação explícita de um mantenedor, sustentada pela camada de permissões dos agentes e por uma verificação de CI que falha até que uma pessoa adicione a etiqueta `human-review-approved`. Isso tem funcionado, como mostram os incidentes, e é a parte mais fraca da nossa configuração. O arranjo mais forte é simples de descrever: dê aos agentes uma identidade própria, como uma conta de bot ou um GitHub App com acesso de escrita, mas sem direitos de administrador, coloque os caminhos de revisão humana no `CODEOWNERS` e exija a revisão de um code owner na `main`. Aí a segunda chave é um clique de uma pessoa, e nenhuma frase consegue substituí-la.
 
 ## Defina pronto como códigos de saída
 
@@ -743,7 +743,7 @@ Escrever este artigo foi uma auditoria, e a auditoria encontrou lacunas. No esp�
 Três delas estão fechadas: os comentários, as válvulas de escape e os ternários de várias linhas com `?? undefined` agora fazem `bun run check` falhar (#274). Estas continuam:
 
 - **A suíte de navegador** fica fora do linter: `bun run check:comments` lê `e2e/`, mas nenhuma outra regra de lint lê.
-- **Os caminhos de revisão humana** são sustentados pelas instruções e pela camada de permissões dos agentes, e não pelo GitHub, porque os agentes trabalham com a identidade de um mantenedor.
+- **Os caminhos de revisão humana** fazem uma verificação de CI falhar até que uma pessoa adicione a etiqueta `human-review-approved`, mas os agentes trabalham com a identidade de um mantenedor, então só as regras deny deles impedem um agente de adicionar a etiqueta por conta própria.
 - **As descrições de pull requests** não são comparadas com o diff.
 - **A CLI publicada** ainda não é executada contra a API no ar antes de cada release.
 - **Os testes de mutação**, que mediriam quanto os testes verificam, e não quanto eles rodam, não estão configurados.

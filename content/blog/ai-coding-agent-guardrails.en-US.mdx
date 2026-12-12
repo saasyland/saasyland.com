@@ -350,7 +350,7 @@ The hearsay incidents above share a shape: an approval existed as a sentence, an
 
 GitHub can enforce the second key: a `CODEOWNERS` file assigns paths to people, and a branch rule can "require reviews from code owners". There is a catch that matters to every solo developer who runs agents. GitHub’s documentation is explicit: "Pull request authors cannot approve their own pull requests." If your agents open pull requests with your credentials, every server-side control sees you, and a required review from you is impossible to give.
 
-That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits for a maintainer’s explicit go-ahead, held by the agents’ permission layer. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
+That is our situation today. The agents work under a maintainer’s account, so our branch rule requires the CI checks and the merge queue rather than an approving review, and a human-review change waits for a maintainer’s explicit go-ahead, held by the agents’ permission layer and by a CI check that fails until a person adds the `human-review-approved` label. It has worked, as the incidents show, and it is the weakest part of our setup. The stronger arrangement is simple to describe: give agents an identity of their own, such as a bot account or a GitHub App with write access but no admin rights, put the human-review paths in `CODEOWNERS`, and require a code owner’s review on `main`. Then the second key is a click by a person, and no sentence can stand in for it.
 
 ## Define done as exit codes
 
@@ -736,7 +736,7 @@ Writing this article was an audit, and the audit found gaps. In the spirit of th
 Three of them are closed, because `bun run check` now fails on them (#274): comments, the escape hatches, and multi-line ternaries with `?? undefined`. These remain:
 
 - **The browser suite** is outside the linter: `bun run check:comments` reads `e2e/`, but no other lint rule does.
-- **Human-review paths** are held by instruction and the agents’ permission layer, not by GitHub, because the agents work under a maintainer’s identity.
+- **Human-review paths** fail a CI check until a person adds the `human-review-approved` label, but the agents work under a maintainer’s identity, so only their deny rules keep an agent from adding the label itself.
 - **Pull request descriptions** are not checked against the diff.
 - **The published CLI** is not yet run against the live API before each release.
 - **Mutation testing**, which would measure how much the tests check rather than how much they run, is not set up.

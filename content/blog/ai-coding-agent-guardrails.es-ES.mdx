@@ -359,7 +359,7 @@ Los incidentes «de oídas» de arriba comparten una forma: una aprobación exis
 
 GitHub puede hacer cumplir la segunda llave: un archivo `CODEOWNERS` asigna rutas a personas, y una regla de rama puede «exigir revisiones de los propietarios del código». Hay una trampa que importa a todo desarrollador en solitario que trabaja con agentes. La documentación de GitHub es explícita: «Los autores de una pull request no pueden aprobar sus propias pull requests». Si tus agentes abren pull requests con tus credenciales, todos los controles del servidor te ven a ti, y una revisión obligatoria tuya es imposible de dar.
 
-Esa es nuestra situación hoy. Los agentes trabajan con la cuenta de un mantenedor, así que nuestra regla de rama exige las comprobaciones de CI y la merge queue en lugar de una revisión que apruebe, y un cambio de revisión humana espera el visto bueno explícito de un mantenedor, que sostiene la capa de permisos de los agentes. Ha funcionado, como muestran los incidentes, y es la parte más débil de nuestra configuración. La configuración más sólida es fácil de describir: da a los agentes una identidad propia, como una cuenta de bot o una GitHub App con acceso de escritura pero sin derechos de administración, pon las rutas de revisión humana en `CODEOWNERS` y exige la revisión de un propietario del código en `main`. Entonces la segunda llave es un clic de una persona, y ninguna frase puede ocupar su lugar.
+Esa es nuestra situación hoy. Los agentes trabajan con la cuenta de un mantenedor, así que nuestra regla de rama exige las comprobaciones de CI y la merge queue en lugar de una revisión que apruebe, y un cambio de revisión humana espera el visto bueno explícito de un mantenedor, que sostienen la capa de permisos de los agentes y una comprobación de CI que falla hasta que una persona añade la etiqueta `human-review-approved`. Ha funcionado, como muestran los incidentes, y es la parte más débil de nuestra configuración. La configuración más sólida es fácil de describir: da a los agentes una identidad propia, como una cuenta de bot o una GitHub App con acceso de escritura pero sin derechos de administración, pon las rutas de revisión humana en `CODEOWNERS` y exige la revisión de un propietario del código en `main`. Entonces la segunda llave es un clic de una persona, y ninguna frase puede ocupar su lugar.
 
 ## Define terminado como códigos de salida
 
@@ -745,7 +745,7 @@ Escribir este artículo fue una auditoría, y la auditoría encontró huecos. Fi
 Tres de ellos están cerrados, porque ahora hacen fallar `bun run check` (#274): los comentarios, las vías de escape, y los ternarios de varias líneas junto con `?? undefined`. Quedan estos:
 
 - **La suite del navegador** está fuera del linter: `bun run check:comments` lee `e2e/`, pero ninguna otra regla de lint lo hace.
-- **Las rutas de revisión humana** las sostienen la instrucción y la capa de permisos de los agentes, no GitHub, porque los agentes trabajan con la identidad de un mantenedor.
+- **Las rutas de revisión humana** hacen fallar una comprobación de CI hasta que una persona añade la etiqueta `human-review-approved`, pero los agentes trabajan con la identidad de un mantenedor, así que solo sus reglas de denegación impiden que un agente añada la etiqueta por su cuenta.
 - **Las descripciones de las pull requests** no se comparan con el diff.
 - **La CLI publicada** todavía no se ejecuta contra la API en vivo antes de cada versión.
 - **Las pruebas de mutación**, que medirían cuánto comprueban las pruebas y no cuánto ejecutan, no están configuradas.

@@ -15,6 +15,7 @@ import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 import { REPOSITORY_FACTS } from "~/src/lib/repository-facts"
 
 import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { ROUTES } from "~/src/routes"
@@ -72,10 +73,11 @@ const AuthLayout = (): JSX.Element => {
         </div>
       </aside>
 
-      <main className="row-start-2 flex flex-col items-center py-12 lg:col-start-2 lg:px-(--gutter)">
+      <main className="relative row-start-2 flex flex-col items-center py-12 lg:col-start-2 lg:px-(--gutter)">
         <div className="flex w-full max-w-(--form-width) flex-col">
           <Outlet />
         </div>
+        <WithdrawalLink className="mt-auto w-full max-w-(--form-width) pt-10 lg:absolute lg:bottom-3 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2 lg:pt-0" />
       </main>
     </div>
   )

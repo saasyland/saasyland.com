@@ -295,4 +295,27 @@ test.describe("withdrawal function", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Withdraw from a contract" })).toBeVisible()
     await expect(page.getByRole("button", { name: "Confirm withdrawal" })).toBeVisible()
   })
+
+  test("the sign-in page, the admin console and the customer workspace lead to the withdrawal function from the foot of each page", async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    const footLink = page.getByRole("link", { name: "Withdraw from contract here" })
+
+    await authPage.gotoSignIn()
+    await expect(footLink).toHaveAttribute("href", ROUTES.WITHDRAWAL)
+
+    await authPage.signIn(admin.email)
+    await expect(page).toHaveURL(/\/admin\/?$/u)
+    await expect(footLink).toHaveAttribute("href", ROUTES.WITHDRAWAL)
+
+    await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(footLink)
+    await footLink.click()
+
+    await expect(page).toHaveURL(ROUTES.WITHDRAWAL)
+    await expect(page.getByRole("heading", { level: 1, name: "Withdraw from a contract" })).toBeVisible()
+  })
 })

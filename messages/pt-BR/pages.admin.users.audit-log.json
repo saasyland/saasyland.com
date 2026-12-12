@@ -1,8 +1,8 @@
 {
   "title": "Registro de auditoria",
-  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função, acessou como esse usuário, reembolsou um pedido ou enviou uma edição da newsletter, e quando. Uma conta excluída aparece pelo seu ID.",
+  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função, acessou como esse usuário, reembolsou um pedido, enviou uma edição da newsletter ou substituiu uma chave de licença, e quando. Uma conta excluída aparece pelo seu ID.",
   "empty": "Nada registrado ainda",
-  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário, exclusões de conta, reembolsos e envios da newsletter aparecem aqui assim que acontecem.",
+  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário, exclusões de conta, reembolsos, envios da newsletter e substituições de chaves de licença aparecem aqui assim que acontecem.",
   "search": "Buscar por conta, ID ou motivo do bloqueio",
   "table": {
     "headers": {
@@ -29,7 +29,8 @@
     "stop-impersonating": "Acesso como usuário encerrado",
     "delete": "Conta excluída",
     "refund": "Pedido reembolsado",
-    "send-newsletter": "Newsletter enviada"
+    "send-newsletter": "Newsletter enviada",
+    "replace-licence-key": "Chave de licença substituída"
   },
   "details": {
     "noReason": "Nenhum motivo informado",

@@ -22,6 +22,7 @@ import { buyLicense } from "../fixtures/license"
 import { type AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "../pages/base-page"
 import { ROUTES } from "../../src/routes"
+import licensePageMessages from "../../messages/en-US/pages.license.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 const BROWSER_TIMEZONE = "Asia/Tokyo"
@@ -35,6 +36,8 @@ const saveAndWait = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: "Save preferences", exact: true }).click()
   await expect(page.getByText("Preferences saved.", { exact: true })).toBeVisible()
 }
+
+const { replaceKey: replaceKeyCopy } = licensePageMessages
 
 const activation = (page: Page) => page.getByRole("listitem").filter({ hasText: TEST_LICENSE.activation.label })
 
@@ -325,6 +328,40 @@ test.describe("a licence holder", () => {
       success: true,
     })
   })
+})
+
+test("a licence holder replaces a leaked key on the licence page: the old key is refused, and the new one keeps the machine's slot", async ({
+  appPage,
+  baseURL,
+  page,
+  request,
+}) => {
+  const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
+  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const machine = await machineConnection(key, baseURL)
+  const activated = await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, machine)
+  assert(activated.success)
+  await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+
+  const replace = page.getByRole("button", { exact: true, name: replaceKeyCopy.button })
+  await appPage.waitForHydration(replace)
+  await replace.click()
+  await page.getByRole("alertdialog", { name: replaceKeyCopy.title }).getByRole("button", { exact: true, name: replaceKeyCopy.confirm }).click()
+  await expect(page.getByText(replaceKeyCopy.success)).toBeVisible()
+  await expect(page.getByText(key, { exact: true })).toHaveCount(0)
+  const newKey = await page
+    .locator("code")
+    .filter({ hasText: new RegExp(`^${key.slice(0, key.indexOf("-") + 1)}`, "u") })
+    .textContent()
+  assert(newKey !== null && newKey !== key)
+
+  expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: activated.data.activationId } }, machine)).toStrictEqual({
+    failure: { code: API_ERROR.INVALID_LICENSE_KEY },
+    success: false,
+  })
+  const renewed = { ...machine, credentials: { ...machine.credentials, key: newKey } }
+  expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, renewed)).toMatchObject({ data: { license: { machinesUsed: 1 } }, success: true })
 })
 
 test.describe("the licence offer", () => {

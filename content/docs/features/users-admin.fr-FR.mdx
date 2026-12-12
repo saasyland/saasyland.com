@@ -118,6 +118,8 @@ Un endpoint qui refuse la requête n’enregistre rien, pas plus que `/delete-us
 
 Deux actions hors de Better Auth sont enregistrées par les fonctions serveur qui les exécutent, avec `recordRequestAuditEvent` : `refundOrder` enregistre **Commande remboursée** avec l’identifiant de la commande dès que Polar accepte le remboursement, et `createNewsletterIssue` enregistre **Newsletter envoyée** avec l’identifiant du numéro quand l’administrateur confirme l’envoi, une seule fois par numéro même si le formulaire réessaie. Leur colonne **Concerne** affiche **Commande** ou **Numéro de la newsletter** et l’identifiant au lieu d’un compte.
 
+Une action du titulaire de la licence lui-même est enregistrée de la même façon : `replaceLicenseKey` inscrit **Clé de licence remplacée** avec le compte comme auteur et comme cible ([Licences](/docs/features/licences#customer-screens)).
+
 L’onglet **Journal d’audit** liste les entrées de la plus récente à la plus ancienne avec `getAuditLog` (`auditLog: ["read"]`) dans le `DataGrid` avec `useAuditLogColumns` (`audit-log-columns.tsx`), qui cherche dans les noms, les adresses e-mail et les identifiants des comptes ainsi que dans le motif du blocage, et filtre côté serveur par date, action, auteur et compte. Un compte qui existe encore renvoie vers son profil ; un compte supprimé affiche **Compte supprimé** et son identifiant. La colonne du pays reste masquée tant que l’administrateur ne l’affiche pas.
 
 ## Guides associés

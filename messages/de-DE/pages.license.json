@@ -114,5 +114,13 @@
     "pending": "Schlüssel wird ausgestellt"
   },
   "keyAwaitsConfirmation": "Dein Schlüssel erscheint hier, sobald du deine E-Mail-Adresse bestätigt hast. Öffne den Link, den wir an <address>{email}</address> geschickt haben.",
-  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>."
+  "deletion": "<strong>Deine {tier}-Lizenz endet mit dem Konto.</strong> Der Schlüssel funktioniert dann nicht mehr in der CLI, und die kostenpflichtigen Lektionen sind nicht mehr zugänglich. Das Löschen erstattet nichts: Wenn du den Kauf widerrufen möchtest, nutze vorher die <withdrawal>Widerrufsfunktion</withdrawal>.",
+  "replaceKey": {
+    "button": "Schlüssel ersetzen",
+    "title": "Lizenzschlüssel ersetzen?",
+    "description": "Tu das, wenn der Schlüssel öffentlich geworden ist, etwa in einem CI-Log. Der aktuelle Schlüssel funktioniert sofort auf keinem Gerät und in keiner CI mehr. Deine Geräte behalten ihre Plätze: Führe auf jedem activate mit dem neuen Schlüssel aus und ersetze das Secret in der CI.",
+    "cancel": "Schlüssel behalten",
+    "confirm": "Schlüssel ersetzen",
+    "success": "Dein Lizenzschlüssel wurde ersetzt. Aktiviere den neuen Schlüssel auf deinen Geräten und in der CI."
+  }
 }

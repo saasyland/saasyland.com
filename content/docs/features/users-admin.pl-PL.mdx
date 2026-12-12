@@ -118,6 +118,8 @@ Endpoint, który odrzuca żądanie, niczego nie zapisuje; to samo dotyczy `/dele
 
 Dwie czynności spoza Better Auth zapisują funkcje serwerowe, które je wykonują, przez `recordRequestAuditEvent`: `refundOrder` zapisuje **Zwrócono pieniądze** z identyfikatorem zamówienia, gdy tylko Polar przyjmie zwrot, a `createNewsletterIssue` zapisuje **Wysłano newsletter** z identyfikatorem wydania, gdy administrator potwierdzi wysyłkę, raz na wydanie, niezależnie od tego, ile razy formularz ponowi próbę. Ich kolumna **Dotyczy** pokazuje **Zamówienie** albo **Wydanie newslettera** i identyfikator zamiast konta.
 
+Czynność samego właściciela licencji jest zapisywana tak samo: `replaceLicenseKey` odnotowuje **Zastąpiono klucz licencyjny** z kontem jako wykonawcą i celem ([Licencje](/docs/features/licences#customer-screens)).
+
 Zakładka **Dziennik audytu** wyświetla wpisy od najnowszych przez `getAuditLog` (`auditLog: ["read"]`) w `DataGrid` z `useAuditLogColumns` (`audit-log-columns.tsx`). Wyszukiwanie obejmuje imiona i nazwiska, adresy e-mail i identyfikatory kont oraz powód blokady, a filtry według czasu, działania, wykonawcy i konta działają po stronie serwera. Konto, które nadal istnieje, prowadzi do swojego profilu; usunięte pokazuje **Usunięte konto** i swój identyfikator. Kolumna kraju jest ukryta, dopóki administrator jej nie pokaże.
 
 ## Powiązane przewodniki

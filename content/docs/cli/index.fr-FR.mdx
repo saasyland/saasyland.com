@@ -32,6 +32,8 @@ Sans le tag, votre gestionnaire de paquets lance le tag `latest` de npm, qui con
 
 `--label` nomme la machine sur votre page de licence ; par défaut, ce nom est le nom d’hôte. Activer à nouveau une machine conserve l’activation qu’elle occupe déjà.
 
+Si votre clé fuite, par exemple dans un journal de CI, appuyez sur **Remplacer la clé** sur [votre page de licence](/app/license). L’ancienne clé cesse aussitôt de fonctionner ; chaque machine garde sa place quand vous y activez la nouvelle clé, et la CI a besoin de la nouvelle clé dans son secret.
+
 ## Créer un projet [#create-a-project]
 
 Lancez <RepositoryFact name="cliInitCommand" /> avec les options que le [configurateur](/#cli) construit à partir de vos réponses, ou avec `--yes` pour les valeurs par défaut ci-dessous.

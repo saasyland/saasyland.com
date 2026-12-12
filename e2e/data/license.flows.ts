@@ -769,6 +769,20 @@ export const LICENSE_FLOWS = [
     tests: [UPGRADE],
   },
   {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "licence-key-replaced",
+    outcome:
+      "A licence holder presses Replace key on /app/license and confirms; the page shows a new key, the old key is refused by the CLI licence API, and activating the new key on a machine keeps that machine's slot",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "license.spec.ts",
+        title:
+          "a licence holder replaces a leaked key on the licence page: the old key is refused, and the new one keeps the machine's slot",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.LICENCE,
     id: "upgrade-refunded",
     outcome: "A full refund of an upgrade order puts the licence back on its earlier tier and machine limit",

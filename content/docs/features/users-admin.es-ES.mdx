@@ -118,6 +118,8 @@ Un endpoint que rechaza la petición no registra nada, y tampoco `/delete-user` 
 
 Dos acciones ajenas a Better Auth las registran las funciones de servidor que las ejecutan, con `recordRequestAuditEvent`: `refundOrder` registra **Pedido reembolsado** con el ID del pedido en cuanto Polar acepta el reembolso, y `createNewsletterIssue` registra **Boletín enviado** con el ID del número cuando el administrador confirma el envío, una vez por número aunque el formulario lo reintente. Su columna **Objeto** muestra **Pedido** o **Número del boletín** y el ID en lugar de una cuenta.
 
+Una acción del propio titular de la licencia se registra igual: `replaceLicenseKey` registra **Clave de licencia sustituida** con la cuenta como autora y como destino ([Licencias](/docs/features/licences#customer-screens)).
+
 La pestaña **Registro de auditoría** muestra las entradas de la más reciente a la más antigua con `getAuditLog` (`auditLog: ["read"]`) en el `DataGrid` con `useAuditLogColumns` (`audit-log-columns.tsx`), que busca en los nombres, las direcciones de correo y los ID de las cuentas y en el motivo del bloqueo, y filtra en el servidor por fecha, acción, autor y cuenta. Una cuenta que aún existe enlaza a su perfil; una eliminada muestra **Cuenta eliminada** y su ID. La columna del país permanece oculta hasta que el administrador la muestra.
 
 ## Guías relacionadas

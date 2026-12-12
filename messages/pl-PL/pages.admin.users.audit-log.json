@@ -1,8 +1,8 @@
 {
   "title": "Dziennik audytu",
-  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie albo wysłał wydanie newslettera – i kiedy. Usunięte konto widać po jego identyfikatorze.",
+  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie, wysłał wydanie newslettera albo zastąpił klucz licencyjny – i kiedy. Usunięte konto widać po jego identyfikatorze.",
   "empty": "Nic jeszcze nie zapisano",
-  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy i wysyłki newslettera pojawią się tutaj, gdy tylko nastąpią.",
+  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy, wysyłki newslettera i zastąpienia kluczy licencyjnych pojawią się tutaj, gdy tylko nastąpią.",
   "search": "Szukaj konta, ID lub powodu blokady",
   "table": {
     "headers": {
@@ -29,7 +29,8 @@
     "stop-impersonating": "Zakończono logowanie jako użytkownik",
     "delete": "Usunięto konto",
     "refund": "Zwrócono pieniądze",
-    "send-newsletter": "Wysłano newsletter"
+    "send-newsletter": "Wysłano newsletter",
+    "replace-licence-key": "Zastąpiono klucz licencyjny"
   },
   "details": {
     "noReason": "Nie podano powodu",

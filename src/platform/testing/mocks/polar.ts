@@ -4,6 +4,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
 import {
+  DISPLAYED_KEY_CHARACTERS,
   POLAR_CUSTOMER_PORTAL_PATH,
   type PolarCatalogue,
   polarCheckoutProduct,
@@ -80,6 +81,7 @@ export const POLAR_API = {
   LICENSE_KEY: "/v1/license-keys/:id",
   LICENSE_KEY_ACTIVATION: "/v1/license-keys/activate",
   LICENSE_KEY_DEACTIVATION: "/v1/license-keys/deactivate",
+  LICENSE_KEY_ROTATION: "/v1/license-keys/:id/rotate",
   ORDER: "/v1/orders/:id",
   ORDER_INVOICE: "/v1/orders/:id/invoice",
   ...POLAR_PRODUCTS_API,
@@ -605,6 +607,27 @@ const readInvoice = (_request: Request, match: URLPatternResult): Response => {
   return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
 }
 
+const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICENSE_KEY_STATUS.GRANTED, POLAR_LICENSE_KEY_STATUS.DISABLED])
+
+const rotateLicenseKey = (_request: Request, match: URLPatternResult) => {
+  const licenseKey = licenseKeys.get(resourceId(match))
+  if (licenseKey === undefined) {
+    return notFound()
+  }
+  if (!ROTATABLE_LICENSE_KEY_STATUSES.has(licenseKey.status)) {
+    return refuse(
+      HTTP_STATUS.BAD_REQUEST,
+      { detail: "License key cannot be rotated" },
+      `the license key ${licenseKey.id} is ${licenseKey.status}`,
+    )
+  }
+  const key = `${licenseKey.key.slice(0, licenseKey.key.indexOf("-") + 1)}${crypto.randomUUID().toUpperCase()}`
+  const rotated = { ...licenseKey, display_key: `****-${key.slice(-DISPLAYED_KEY_CHARACTERS)}`, key, modified_at: new Date().toISOString() }
+  licenseKeys.set(rotated.id, rotated)
+  const { activations: _activations, ...read } = rotated
+  return respond(HTTP_STATUS.OK, read)
+}
+
 const readLicenseKey = (_request: Request, match: URLPatternResult): Response => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey === undefined) {
@@ -642,6 +665,12 @@ const ENDPOINTS: readonly Endpoint[] = [
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }), respond: readLicenseKey, scope: POLAR_SCOPE.LICENSE_KEYS },
+  {
+    method: "POST",
+    pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ROTATION }),
+    respond: rotateLicenseKey,
+    scope: POLAR_SCOPE.LICENSE_KEYS,
+  },
   {
     method: "PATCH",
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),

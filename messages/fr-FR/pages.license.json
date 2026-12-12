@@ -114,5 +114,13 @@
     "pending": "Clé en cours d’émission"
   },
   "keyAwaitsConfirmation": "Votre clé apparaîtra ici dès que vous aurez confirmé votre adresse e-mail. Ouvrez le lien envoyé à <address>{email}</address>.",
-  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>."
+  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>.",
+  "replaceKey": {
+    "button": "Remplacer la clé",
+    "title": "Remplacer votre clé de licence ?",
+    "description": "Faites-le quand la clé a fuité, par exemple dans un journal de CI. La clé actuelle cesse aussitôt de fonctionner sur toutes les machines et en CI. Vos machines gardent leur place : lancez activate avec la nouvelle clé sur chacune d’elles et mettez à jour le secret dans la CI.",
+    "cancel": "Garder cette clé",
+    "confirm": "Remplacer la clé",
+    "success": "Votre clé de licence a été remplacée. Activez la nouvelle clé sur vos machines et en CI."
+  }
 }

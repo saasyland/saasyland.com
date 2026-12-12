@@ -118,6 +118,8 @@ An endpoint that refuses the request records nothing, and so does `/delete-user`
 
 Two actions outside Better Auth are recorded by the server functions that run them, through `recordRequestAuditEvent`: `refundOrder` records **Order refunded** with the order's ID once Polar accepts the refund, and `createNewsletterIssue` records **Newsletter sent** with the issue's ID when the admin confirms the send, once per issue however often the form retries. Their **Target** column shows **Order** or **Newsletter issue** and the ID instead of an account.
 
+A licence holder's own action is recorded the same way: `replaceLicenseKey` records **Licence key replaced** with the account as both actor and target ([Licences](/docs/features/licences#customer-screens)).
+
 The **Audit log** tab lists the entries newest first with `getAuditLog` (`auditLog: ["read"]`) in the `DataGrid` with `useAuditLogColumns` (`audit-log-columns.tsx`), which searches the accounts' names, email addresses and IDs and the ban reason, and filters by time, action, actor and account on the server. An account that still exists links to its profile; a deleted one shows **Deleted account** and its ID. The country column is hidden until the admin shows it.
 
 ## Related guides

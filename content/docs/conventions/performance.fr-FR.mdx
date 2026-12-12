@@ -788,6 +788,21 @@ Sur un grand écran, le changement ne fait que laisser la première mesure de la
 
 `e2e/specs/content-chrome.spec.ts` vérifie sur un téléphone que le menu de la documentation n'existe qu'une fois que son bouton l'ouvre et qu'il a disparu une fois fermé, et `docs-toolbar.component.test.tsx` qu'un téléphone ne construit le menu qu'à son ouverture et que la barre latérale de la documentation n'est mesurée qu'une fois que le navigateur signale sa taille.
 
+## Les liens des titres fonctionnent avant l’hydratation [#heading-links-work-before-the-page-hydrates]
+
+Chaque titre doté d’un id dans une page de la documentation ou un article du blog a, à côté de ses mots, un lien qui copie son adresse. C’était un `Button` de React Aria, avec les classes du bouton shadcn, les attributs de React Aria et un id propre dans chaque titre, environ 1,6 Ko de HTML chacun, et un appui ne faisait rien tant que React ne l’avait pas hydraté. C’est désormais un simple `<a href="#id" data-heading-link>` autour de son icône, nommé par les mêmes messages `copy.link` et `copy.linkCopied`, et `docs.css` met en forme une seule fois chacun de ces liens grâce à son attribut, si bien que le titre ne porte aucune classe pour lui ([Une longue liste stylise ses éléments depuis le conteneur](#a-long-list-styles-its-items-from-the-container)). Avant l’hydratation de la page, il mène au titre, comme le lien du titre lui-même ; ensuite, un clic copie l’adresse et reste sur la page.
+
+Sur des builds `bun run build:test`, le HTML qu’envoie le Worker :
+
+| Page                                  | HTML, octets      | Avec Brotli, octets |
+| ------------------------------------- | ----------------- | ------------------- |
+| `/docs/conventions/performance`       | 509 574 → 463 830 | 71 742 → 71 301     |
+| `/uk-UA/docs/conventions/performance` | 626 847 → 581 400 | 84 107 → 83 646     |
+| `/docs/getting-started/installation`  | 263 423 → 254 333 | 37 243 → 37 050     |
+| `/blog/agents-md-for-a-real-saas`     | 373 360 → 345 281 | 50 644 → 50 427     |
+
+`e2e/specs/content.spec.ts` suit le lien d’un titre jusqu’à lui quand JavaScript est désactivé, et vérifie qu’il copie l’adresse du titre une fois la page hydratée.
+
 ## Le HTML ne porte que les classes qui peuvent s’appliquer [#the-html-carries-only-the-classes-that-can-apply]
 
 Chaque classe d’un élément rendu est du texte que le navigateur télécharge, analyse et confronte à la feuille de style, sur chaque page qui rend l’élément. Le `ToggleGroupItem` de shadcn donnait à chaque élément les classes qui joignent les éléments d’un groupe sans espacement, avec la variante `data-[state=on]` de Radix, que React Aria ne pose jamais : 883 octets par élément que seul un `ToggleGroup` avec `spacing={0}` peut appliquer. Le configurateur de la CLI rend 59 éléments dans des groupes espacés, si bien que la page d’accueil portait 52 Ko de classes qui ne s’appliquaient jamais. `ToggleGroupItem` n’ajoute plus les classes de groupe joint que lorsque le `spacing` de son groupe vaut 0, `toggle.tsx` ne porte plus la variante de Radix et `toggle-group.component.test.tsx` vérifie un groupe de chaque sorte. Ne donnez à un composant partagé les classes d’une de ses variantes que là où cette variante sert.

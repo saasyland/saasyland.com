@@ -788,6 +788,21 @@ HTTP/2 と Brotli のプロキシの背後に置いた `bun run build:test` の�
 
 `e2e/specs/content-chrome.spec.ts` はスマートフォンで、ドキュメントメニューがボタンで開かれたときにだけ存在し、閉じた後はなくなっていることを確認します。`docs-toolbar.component.test.tsx` は、スマートフォンがメニューを開くときにだけ構築すること、そしてドキュメントサイドバーがブラウザからサイズが通知されたときにだけ計測されることを確認します。
 
+## 見出しのリンクはハイドレーション前から動作する [#heading-links-work-before-the-page-hydrates]
+
+ドキュメントのページやブログ記事で id を持つ見出しには、語句の横に見出しのアドレスをコピーするリンクがあります。これは React Aria の `Button` で、見出しごとに shadcn のボタンのクラス、React Aria の属性、専用の id を持ち、1 つあたり約 1.6 KB の HTML になり、React がハイドレートするまで押しても何も起きませんでした。今はアイコンを囲むただの `<a href="#id" data-heading-link>` で、同じ `copy.link` と `copy.linkCopied` のメッセージで名前を付け、`docs.css` がこの属性を使ってすべてのリンクに一度だけスタイルを指定するので、見出しにはそのためのクラスがありません（[長いリストは項目のスタイルをコンテナから指定する](#a-long-list-styles-its-items-from-the-container)）。ページのハイドレーション前は見出し自身のリンクと同じく見出しへ移動し、ハイドレーション後はクリックでアドレスをコピーしてページにとどまります。
+
+`bun run build:test` のビルドで Worker が送る HTML：
+
+| ページ                                | HTML（バイト）    | Brotli 圧縮後（バイト） |
+| ------------------------------------- | ----------------- | ----------------------- |
+| `/docs/conventions/performance`       | 509,574 → 463,830 | 71,742 → 71,301         |
+| `/uk-UA/docs/conventions/performance` | 626,847 → 581,400 | 84,107 → 83,646         |
+| `/docs/getting-started/installation`  | 263,423 → 254,333 | 37,243 → 37,050         |
+| `/blog/agents-md-for-a-real-saas`     | 373,360 → 345,281 | 50,644 → 50,427         |
+
+`e2e/specs/content.spec.ts` は、JavaScript が無効な状態で見出しのリンクをたどって見出しへ移動すること、そしてページのハイドレーション後に見出しのアドレスをコピーすることを確認します。
+
 ## HTML には効きうるクラスだけを載せる [#the-html-carries-only-the-classes-that-can-apply]
 
 レンダリングされた要素のクラスはどれも、その要素を描くすべてのページで、ブラウザがダウンロードし、解析し、スタイルシートと照合するテキストです。shadcn の `ToggleGroupItem` は、間隔のないグループの項目をつなぐクラスを、React Aria が決して設定しない Radix の `data-[state=on]` バリアントと一緒に、すべての項目に付けていました。`spacing={0}` の `ToggleGroup` でしか効かない、項目あたり 883 バイトです。CLI コンフィギュレーターは間隔のあるグループに 59 個の項目を描くので、ランディングページは一度も効かないクラスを 52 KB 運んでいました。いまの `ToggleGroupItem` は、グループの `spacing` が 0 のときだけ連結用のクラスを付け、`toggle.tsx` からは Radix のバリアントがなくなり、`toggle-group.component.test.tsx` が両方の種類のグループを 1 つずつ確認します。共有コンポーネントには、あるバリアントのクラスを、そのバリアントが使われる場所でだけ付けてください。

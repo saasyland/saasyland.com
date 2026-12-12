@@ -27,6 +27,16 @@ export const CONTENT_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.CONTENT,
+    id: "docs-heading-links",
+    outcome: "The link beside a docs heading leads to the heading with JavaScript turned off, and copies the heading's address once the page has hydrated",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      { spec: "content.spec.ts", title: "a heading's copy link leads to its heading with JavaScript turned off" },
+      { spec: "content.spec.ts", title: "a heading's copy link copies the heading's address once the page has hydrated, and stays on the page" },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.CONTENT,
     id: "docs-search",
     outcome: "The docs search downloads the static index of the page's language and finds pages in it",
     status: FLOW_STATUS.COVERED,
@@ -213,7 +223,7 @@ export const CONTENT_FLOWS = [
         title: "keeps the end of the article where the server rendered it once the post hydrates, so a press there lands on what the reader aimed at",
       },
       { spec: "blog-share.spec.ts", title: "shares by link without JavaScript" },
-      { spec: "blog-share.spec.ts", title: "links every section of the post to itself" },
+      { spec: "blog-share.spec.ts", title: "links every section of the post to itself, from its words and from its copy link" },
     ],
   },
   {

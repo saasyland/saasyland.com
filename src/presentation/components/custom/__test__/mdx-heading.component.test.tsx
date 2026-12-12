@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { afterEach, expect, it, vi } from "vite-plus/test"
@@ -36,15 +36,17 @@ it.each(Object.entries(MDX_HEADINGS))("renders %s as that heading level", (level
   expect(screen.getByRole("heading", { name: "Section" }).tagName).toBe(level.toUpperCase())
 })
 
-it("names a heading and fills its text with the heading alone, its link copy button beside the words but outside them", () => {
+it("names a heading and fills its text with the heading alone, its copy link beside the words but outside them, both plain links to its anchor", () => {
   renderHeadings()
   const heading = screen.getByRole("heading", { level: 2, name: "Install the kit" })
 
   expect(heading).toHaveTextContent(/^Install the kit$/u)
   expect(heading).toHaveAttribute("id", "install")
   expect(screen.getByRole("link", { name: "Install the kit" })).toHaveAttribute("href", "#install")
-  expect(screen.getByRole("button", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
-  expect(screen.getByRole("heading", { level: 3, name: "Without an anchor" })).not.toContainElement(screen.queryByRole("button"))
+  expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).toHaveAttribute("href", "#install")
+  expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).not.toHaveAttribute("class")
+  expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  expect(within(screen.getByRole("heading", { level: 3, name: "Without an anchor" })).queryByRole("link")).not.toBeInTheDocument()
 })
 
 it("copies the address of the heading and says so until the confirmation ends", async () => {
@@ -53,13 +55,14 @@ it("copies the address of the heading and says so until the confirmation ends", 
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
   renderHeadings()
 
-  await userEvent.click(screen.getByRole("button", { name: fumadocsMessages.copy.link }))
+  await userEvent.click(screen.getByRole("link", { name: fumadocsMessages.copy.link }))
 
   expect(writeText).toHaveBeenCalledExactlyOnceWith(`${globalThis.location.origin}${globalThis.location.pathname}#install`)
-  expect(await screen.findByRole("button", { name: fumadocsMessages.copy.linkCopied })).toBeInTheDocument()
+  expect(globalThis.location.hash).toBe("")
+  expect(await screen.findByRole("link", { name: fumadocsMessages.copy.linkCopied })).toBeInTheDocument()
   expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^Install the kit$/u)
   act(() => {
     vi.advanceTimersByTime(CONFIRMATION_MS)
   })
-  expect(screen.getByRole("button", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: fumadocsMessages.copy.link })).toBeInTheDocument()
 })

@@ -788,6 +788,21 @@ Auf einem breiten Bildschirm überlässt die Änderung nur die erste Messung der
 
 `e2e/specs/content-chrome.spec.ts` prüft auf einem Smartphone, dass es das Docs-Menü erst gibt, wenn sein Button es öffnet, und dass es nach dem Schließen verschwunden ist, und `docs-toolbar.component.test.tsx`, dass ein Smartphone das Menü erst beim Öffnen baut und dass die Docs-Seitenleiste erst gemessen wird, wenn der Browser ihre Größe meldet.
 
+## Überschriften-Links funktionieren vor der Hydration [#heading-links-work-before-the-page-hydrates]
+
+Jede Überschrift mit einer ID auf einer Docs-Seite oder in einem Blogbeitrag hat neben ihren Wörtern einen Link, der ihre Adresse kopiert. Er war ein React-Aria-`Button` mit den Klassen der shadcn-Schaltfläche, den Attributen von React Aria und einer eigenen ID in jeder Überschrift, jeweils etwa 1,6 KB HTML, und ein Druck bewirkte nichts, bis React ihn hydratisiert hatte. Jetzt ist er ein einfaches `<a href="#id" data-heading-link>` um sein Symbol, benannt über dieselben Messages `copy.link` und `copy.linkCopied`, und `docs.css` gestaltet jeden solchen Link einmal über sein Attribut, sodass die Überschrift dafür keine Klassen trägt ([Eine lange Liste gestaltet ihre Einträge vom Container aus](#a-long-list-styles-its-items-from-the-container)). Bevor die Seite hydratisiert ist, führt er wie der eigene Link der Überschrift zu ihr; danach kopiert ein Klick die Adresse und bleibt auf der Seite.
+
+Auf Builds mit `bun run build:test` das HTML, das der Worker sendet:
+
+| Seite                                 | HTML, Bytes       | Mit Brotli, Bytes |
+| ------------------------------------- | ----------------- | ----------------- |
+| `/docs/conventions/performance`       | 509.574 → 463.830 | 71.742 → 71.301   |
+| `/uk-UA/docs/conventions/performance` | 626.847 → 581.400 | 84.107 → 83.646   |
+| `/docs/getting-started/installation`  | 263.423 → 254.333 | 37.243 → 37.050   |
+| `/blog/agents-md-for-a-real-saas`     | 373.360 → 345.281 | 50.644 → 50.427   |
+
+`e2e/specs/content.spec.ts` folgt bei abgeschaltetem JavaScript dem Link einer Überschrift zu ihr und prüft, dass er nach der Hydration der Seite ihre Adresse kopiert.
+
 ## Das HTML enthält nur Klassen, die greifen können [#the-html-carries-only-the-classes-that-can-apply]
 
 Jede Klasse an einem gerenderten Element ist Text, den der Browser herunterlädt, parst und mit dem Stylesheet abgleicht, auf jeder Seite, die das Element rendert. Das `ToggleGroupItem` von shadcn gab jedem Eintrag die Klassen, die die Einträge einer Gruppe ohne Abstand verbinden, dazu die Variante `data-[state=on]` von Radix, die React Aria nie setzt: 883 Bytes pro Eintrag, die nur eine `ToggleGroup` mit `spacing={0}` anwenden kann. Der CLI-Konfigurator rendert 59 Einträge in Gruppen mit Abstand, also trug die Landingpage 52 KB Klassen, die nie griffen. `ToggleGroupItem` fügt die Klassen für verbundene Gruppen jetzt nur hinzu, wenn `spacing` seiner Gruppe 0 ist, `toggle.tsx` enthält die Radix-Variante nicht mehr, und `toggle-group.component.test.tsx` prüft je eine Gruppe beider Arten. Gib einer gemeinsam genutzten Komponente die Klassen einer ihrer Varianten nur dort, wo diese Variante verwendet wird.

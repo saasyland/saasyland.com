@@ -788,6 +788,21 @@ On a wide screen, the change only leaves the sidebar's first measurement to the 
 
 `e2e/specs/content-chrome.spec.ts` checks on a phone that the docs menu exists only once its button opens it and is gone once it has closed, and `docs-toolbar.component.test.tsx` that a phone builds the menu only when it opens and that the docs sidebar is measured only once the browser reports its size.
 
+## Heading links work before the page hydrates
+
+Every heading with an id in a docs page or a blog post has a link beside its words that copies the heading's address. It was a React Aria `Button`, with the shadcn button classes, React Aria's attributes and an id of its own in every heading, about 1.6 KB of HTML each, and a press did nothing until React had hydrated it. It is now a plain `<a href="#id" data-heading-link>` around its icon, named by the same `copy.link` and `copy.linkCopied` messages, and `docs.css` styles every such link once from its attribute, so the heading carries no classes for it ([A long list styles its items from the container](#a-long-list-styles-its-items-from-the-container)). Before the page hydrates it leads to its heading, like the heading's own link; once it has, a click copies the address and stays on the page.
+
+On `bun run build:test` builds, the HTML the Worker sends:
+
+| Page                                  | HTML, bytes       | With Brotli, bytes |
+| ------------------------------------- | ----------------- | ------------------ |
+| `/docs/conventions/performance`       | 509,574 → 463,830 | 71,742 → 71,301    |
+| `/uk-UA/docs/conventions/performance` | 626,847 → 581,400 | 84,107 → 83,646    |
+| `/docs/getting-started/installation`  | 263,423 → 254,333 | 37,243 → 37,050    |
+| `/blog/agents-md-for-a-real-saas`     | 373,360 → 345,281 | 50,644 → 50,427    |
+
+`e2e/specs/content.spec.ts` follows a heading's link to its heading with JavaScript turned off, and checks that it copies the heading's address once the page has hydrated.
+
 ## The HTML carries only the classes that can apply
 
 Every class on a rendered element is text that the browser downloads, parses and matches against the stylesheet, on every page that renders the element. The shadcn `ToggleGroupItem` gave each item the classes that join the items of a group without spacing, together with Radix's `data-[state=on]` variant, which React Aria never sets: 883 bytes per item that only a `ToggleGroup` with `spacing={0}` can apply. The CLI configurator renders 59 items in groups with spacing, so the landing page carried 52 KB of classes that never applied. `ToggleGroupItem` now adds the joined-group classes only when its group's `spacing` is 0, `toggle.tsx` no longer carries the Radix variant, and `toggle-group.component.test.tsx` checks a group of each kind. Give a shared component the classes of one of its variants only where that variant is used.

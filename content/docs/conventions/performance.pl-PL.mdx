@@ -788,6 +788,21 @@ Na szerokim ekranie zmiana tylko zostawia pierwszy pomiar panelu bocznego observ
 
 `e2e/specs/content-chrome.spec.ts` sprawdza na telefonie, że menu dokumentacji istnieje dopiero wtedy, gdy otworzy je jego przycisk, i znika po zamknięciu, a `docs-toolbar.component.test.tsx`, że telefon buduje menu dopiero przy otwarciu i że boczny panel dokumentacji jest mierzony dopiero wtedy, gdy przeglądarka zgłosi jego rozmiar.
 
+## Linki nagłówków działają przed hydratacją [#heading-links-work-before-the-page-hydrates]
+
+Każdy nagłówek z identyfikatorem na stronie dokumentacji lub we wpisie na blogu ma obok swoich słów link, który kopiuje jego adres. Był to `Button` z React Aria, z klasami przycisku shadcn, atrybutami React Aria i własnym identyfikatorem w każdym nagłówku, po około 1,6 KB HTML-a, a naciśnięcie nic nie robiło, dopóki React go nie zhydratował. Teraz to zwykły `<a href="#id" data-heading-link>` wokół ikony, nazwany tymi samymi komunikatami `copy.link` i `copy.linkCopied`, a `docs.css` raz nadaje styl każdemu takiemu linkowi przez jego atrybut, więc nagłówek nie ma dla niego żadnych klas ([Długa lista styluje swoje pozycje z kontenera](#a-long-list-styles-its-items-from-the-container)). Zanim strona przejdzie hydratację, prowadzi do nagłówka, jak własny link nagłówka; potem kliknięcie kopiuje adres i zostaje na stronie.
+
+W buildach `bun run build:test` HTML, który wysyła Worker:
+
+| Strona                                | HTML, bajty       | Z Brotli, bajty |
+| ------------------------------------- | ----------------- | --------------- |
+| `/docs/conventions/performance`       | 509 574 → 463 830 | 71 742 → 71 301 |
+| `/uk-UA/docs/conventions/performance` | 626 847 → 581 400 | 84 107 → 83 646 |
+| `/docs/getting-started/installation`  | 263 423 → 254 333 | 37 243 → 37 050 |
+| `/blog/agents-md-for-a-real-saas`     | 373 360 → 345 281 | 50 644 → 50 427 |
+
+`e2e/specs/content.spec.ts` przechodzi linkiem nagłówka do nagłówka przy wyłączonym JavaScripcie i sprawdza, że po hydratacji strony link kopiuje adres nagłówka.
+
 ## HTML zawiera tylko klasy, które mogą zadziałać [#the-html-carries-only-the-classes-that-can-apply]
 
 Każda klasa wyrenderowanego elementu to tekst, który przeglądarka pobiera, parsuje i porównuje z arkuszem stylów na każdej stronie, która ten element renderuje. `ToggleGroupItem` z shadcn dawał każdemu elementowi klasy łączące elementy grupy bez odstępów, razem z wariantem `data-[state=on]` z Radix, którego React Aria nigdy nie ustawia: 883 bajty na element, które może zastosować tylko `ToggleGroup` z `spacing={0}`. Konfigurator CLI renderuje 59 elementów w grupach z odstępami, więc strona główna niosła 52 KB klas, które nigdy nie działały. `ToggleGroupItem` dodaje teraz klasy połączonej grupy tylko wtedy, gdy `spacing` jego grupy wynosi 0, `toggle.tsx` nie zawiera już wariantu z Radix, a `toggle-group.component.test.tsx` sprawdza po jednej grupie każdego rodzaju. Dawaj współdzielonemu komponentowi klasy jednego z jego wariantów tylko tam, gdzie ten wariant jest używany.

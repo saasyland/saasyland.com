@@ -7,13 +7,17 @@ metaDescription: "Cloudflare D1, la base SQLite de l’application, reliée à D
 
 Cloudflare D1 (SQLite) est la base de données de l’application, liée sous le nom `DB`. `src/integrations/drizzle-orm/` la connecte à Drizzle :
 
-| Fichier               | Rôle                                                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts` | `db` réservé au serveur, créé avec `drizzle(env.DB, { schema })`                                                                         |
-| `drizzle.schemas.ts`  | Réexporte chaque schéma de table et ses relations                                                                                        |
-| `drizzle.config.ts`   | drizzle-kit : dialecte SQLite, pilote `d1-http`, migrations préfixées par un horodatage dans `migrations/`                               |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, qui transforme une erreur de contrainte d’unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur |
-| `drizzle.columns.ts`  | `timestamps()`, les colonnes `createdAt` et `updatedAt` que chaque table horodatée intègre à son schéma                                  |
+| Fichier                   | Rôle                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`     | `db` réservé au serveur, créé avec `drizzle(env.DB, { schema })`                                                                         |
+| `drizzle.schemas.ts`      | Réexporte chaque schéma de table et ses relations                                                                                        |
+| `drizzle.config.ts`       | drizzle-kit : dialecte SQLite, pilote `d1-http`, migrations préfixées par un horodatage dans `migrations/`                               |
+| `drizzle.errors.ts`       | `rethrowAsConflict`, qui transforme une erreur de contrainte d’unicité en `AppError(ERROR_CODES.CONFLICT)` et relance toute autre erreur |
+| `drizzle.columns.ts`      | `timestamps()`, les colonnes `createdAt` et `updatedAt` que chaque table horodatée intègre à son schéma                                  |
+| `drizzle.local.config.ts` | drizzle-kit pointé sur le fichier D1 local, pour `bun run db:studio:local`                                                               |
+| `drizzle.time-series.ts`  | `bucketOf`, qui regroupe une colonne d’horodatage par jour ou par mois pour une série temporelle                                         |
+| `drizzle.search.ts`       | Les conditions de recherche et de filtre des tables d’administration, comme `anyContains`, `oneOf` et `withinDates`                      |
+| `drizzle.aggregates.ts`   | `countWhere`, qui compte les lignes qui remplissent une condition                                                                        |
 
 ## Tables
 
@@ -21,7 +25,7 @@ Chaque table appartient à un module dans `src/modules/<table>/` avec `<table>.s
 
 Les schémas suivent les mêmes conventions :
 
-- Les identifiants sont des chaînes UUID v7, sauf dans `order` et `subscription`, qui copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)).
+- Les identifiants générés sont des chaînes UUID v7. `order` et `subscription` copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), la clé de `revoked_license_order` est l’identifiant de la commande Polar, `business_profile` garde son unique ligne sous `BUSINESS_PROFILE_ID`, la clé de `rate_limit` est la `key` de son compteur et celle de `lesson_progress`, l’utilisateur et la leçon ensemble.
 - Les dates sont des colonnes `integer` en mode `timestamp_ms`, avec `unixepoch() * 1000` comme valeur par défaut. `...timestamps()` ajoute ainsi `createdAt` et `updatedAt`, et `updatedAt` est réhorodaté à chaque mise à jour.
 - Les booléens sont des colonnes `integer` en mode `boolean`.
 - Les relations, les index, les contraintes d’unicité et les clés étrangères sont déclarés dans le schéma.

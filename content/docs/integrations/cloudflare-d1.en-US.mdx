@@ -7,13 +7,17 @@ metaTitle: "Cloudflare D1 database with Drizzle ORM"
 
 Cloudflare D1 (SQLite) is the application database, bound as `DB`. `src/integrations/drizzle-orm/` connects it to Drizzle:
 
-| File                  | Purpose                                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `drizzle.database.ts` | Server-only `db`, created with `drizzle(env.DB, { schema })`                                                                  |
-| `drizzle.schemas.ts`  | Re-exports every table schema and its relations                                                                               |
-| `drizzle.config.ts`   | drizzle-kit: SQLite dialect, `d1-http` driver, timestamp-prefixed migrations in `migrations/`                                 |
-| `drizzle.errors.ts`   | `rethrowAsConflict`, which turns a unique-constraint error into `AppError(ERROR_CODES.CONFLICT)` and rethrows any other error |
-| `drizzle.columns.ts`  | `timestamps()`, the `createdAt` and `updatedAt` columns that every table with timestamps spreads into its schema              |
+| File                      | Purpose                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `drizzle.database.ts`     | Server-only `db`, created with `drizzle(env.DB, { schema })`                                                                  |
+| `drizzle.schemas.ts`      | Re-exports every table schema and its relations                                                                               |
+| `drizzle.config.ts`       | drizzle-kit: SQLite dialect, `d1-http` driver, timestamp-prefixed migrations in `migrations/`                                 |
+| `drizzle.errors.ts`       | `rethrowAsConflict`, which turns a unique-constraint error into `AppError(ERROR_CODES.CONFLICT)` and rethrows any other error |
+| `drizzle.columns.ts`      | `timestamps()`, the `createdAt` and `updatedAt` columns that every table with timestamps spreads into its schema              |
+| `drizzle.local.config.ts` | drizzle-kit pointed at the local D1 file, for `bun run db:studio:local`                                                       |
+| `drizzle.time-series.ts`  | `bucketOf`, which groups a timestamp column by day or by month for a time series                                              |
+| `drizzle.search.ts`       | The search and filter conditions of the admin tables, such as `anyContains`, `oneOf` and `withinDates`                        |
+| `drizzle.aggregates.ts`   | `countWhere`, which counts the rows that match a condition                                                                    |
 
 ## Tables
 
@@ -21,7 +25,7 @@ Each table belongs to a module in `src/modules/<table>/` with `<table>.schema.ts
 
 Schemas follow the same conventions:
 
-- IDs are UUID v7 strings, except in `order` and `subscription`, which copy Polar's records under Polar's IDs (see [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)).
+- Generated IDs are UUID v7 strings. `order` and `subscription` copy Polar's records under Polar's IDs (see [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), `revoked_license_order` is keyed by the Polar order ID, `business_profile` keeps its one row under `BUSINESS_PROFILE_ID`, `rate_limit` is keyed by its counter's `key`, and `lesson_progress` by the user and the lesson together.
 - Dates are `integer` columns in `timestamp_ms` mode, defaulting to `unixepoch() * 1000`. `...timestamps()` adds `createdAt` and `updatedAt` in this form, and `updatedAt` is restamped on every update.
 - Booleans are `integer` columns in `boolean` mode.
 - Relations, indexes, unique constraints and foreign keys are declared in the schema.

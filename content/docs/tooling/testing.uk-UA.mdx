@@ -34,7 +34,7 @@ bun run test:coverage
 - `mocks/cache.ts` експортує `createEdgeCache`, який підміняє кеш Workers для тестів доставки медіафайлів.
 - `lib/server-function.ts` викликає серверні функції через справжній конвеєр middleware і валідації TanStack. Це стосується проєктів `node` та `integration`. У проєкті `component` серверна функція завершується помилкою, бо jsdom є браузером.
 - `lib/render.tsx` рендерить компоненти зі справжніми QueryClient і роутером.
-- `mocks/resend.ts` і `mocks/polar.ts` — суворі тестові дублери API Resend і Polar, кожен у списку дублерів свого постачальника, а `DOUBLES` у `mocks/providers.ts` імпортує кожен список і спрямовує до них `fetch`. `setup.ts` встановлює їх для кожного тесту й провалює тест, який надіслав запит, що його відхилив би провайдер; тестовий Worker для Playwright (`worker.ts`) теж їх встановлює.
+- Кожен постачальник, якого викликає код, має суворі тестові дублери, по одному списку на постачальника: SQL API Analytics Engine у `mocks/analytics-engine.ts`, GitHub, Google і Have I Been Pwned у `mocks/auth.providers.ts`, API GitHub App у `mocks/github.ts`, Polar у `mocks/polar.ts` і Resend у `mocks/resend.ts`. `DOUBLES` у `mocks/providers.ts` імпортує кожен список і спрямовує до них `fetch`. `setup.ts` встановлює їх для кожного тесту й провалює тест, який надіслав запит, що його відхилив би провайдер; тестовий Worker для Playwright (`worker.ts`) теж їх встановлює.
 - `lib/polar.ts` створює моделі Polar і підписує вебхуки для інтеграційних наборів і браузерного набору.
 
 Зовнішні виклики для листів, OAuth і платежів ніколи не виходять за межі тестового процесу.

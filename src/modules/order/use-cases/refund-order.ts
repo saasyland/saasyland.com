@@ -8,6 +8,8 @@ import { polar } from "~/src/integrations/polar/polar.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { toMinorUnits } from "~/src/modules/_core/constants/currency"
 import { AppError, ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { ORDER_MUTATION_KEYS } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { moneyOf } from "~/src/modules/order/order.utils"
@@ -24,7 +26,7 @@ const rethrowPolarError = (error: unknown): never => {
 export const refundOrder = createServerFn({ method: "POST" })
   .middleware([authorized({ order: ["refund"] })])
   .validator((input: Order["refundOrder"]) => orderZodSchemas.refundOrder.parse(input))
-  .handler(async ({ data: { amount, comment, orderId, reason } }) => {
+  .handler(async ({ context: { auth }, data: { amount, comment, orderId, reason } }) => {
     const live = await polar.orders.get(orderId).catch(rethrowPolarError)
     const { currency } = moneyOf(live.refundable_amount, live.currency)
     const minorUnits = toMinorUnits(amount, currency)
@@ -39,6 +41,7 @@ export const refundOrder = createServerFn({ method: "POST" })
       order_id: orderId,
       reason,
     })
+    await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.REFUND, actorId: auth.user.id, targetId: orderId })
 
     return { amount: moneyOf(refund.amount, refund.currency), id: refund.id, status: refund.status }
   })

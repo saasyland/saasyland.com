@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
@@ -8,9 +9,13 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS, POLAR_REFUND_REASON, POLAR_REFUND_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
+import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import { ORDER_REFUND_COMMENT_MAX_LENGTH, ORDER_REFUND_VALIDATION } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
@@ -32,7 +37,11 @@ const placedOrder = (): string => createPolarOrder({ externalCustomerId: BUYER_I
 const refund = (orderId: string, overrides: Partial<Order["refundOrder"]> = {}) =>
   executeMutation(refundOrderMutation, { amount: 49, orderId, reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST, ...overrides })
 
-beforeEach(() => {
+const auditEntries = () =>
+  db.select({ action: auditLog.action, actorId: auditLog.actorId, country: auditLog.country, targetId: auditLog.targetId }).from(auditLog)
+
+beforeEach(async () => {
+  await db.delete(auditLog)
   seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
@@ -50,6 +59,15 @@ describe("refund-order", () => {
     expect(refunded.amount).toStrictEqual({ amount: 49, currency: "USD" })
     expect(refunded.status).toBe(POLAR_REFUND_STATUS.SUCCEEDED)
     expect(polarOrderOf(orderId)).toMatchObject({ refundable_amount: 0, refunded_amount: 4900, status: POLAR_ORDER_STATUS.REFUNDED })
+  })
+
+  it("records in the audit log which admin refunded which order, from which country", async () => {
+    vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { [COUNTRY_HEADER]: "PL" } }))
+    const orderId = placedOrder()
+
+    await refund(orderId)
+
+    expect(await auditEntries()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REFUND, actorId: ADMIN_ID, country: "PL", targetId: orderId }])
   })
 
   it("refunds part of an order and leaves the rest refundable", async () => {
@@ -70,6 +88,7 @@ describe("refund-order", () => {
 
     await expect(refund(orderId, { amount: 30 })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
+    expect(await auditEntries()).toHaveLength(1)
   })
 
   it.each([

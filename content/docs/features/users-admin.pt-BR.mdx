@@ -57,19 +57,20 @@ O cabeçalho mostra o nome e o e-mail do usuário e o mesmo menu de ações da l
 
 `UserActions` (`row-actions.tsx`) é o menu de um usuário, na última coluna da tabela (`UserRowActions`) e no perfil:
 
-| Item                     | Abre                             | Função de servidor                           |
-| ------------------------ | -------------------------------- | -------------------------------------------- |
-| **Editar usuário**       | `EditUserDialog`                 | `updateUser` (`user: ["update"]`), só o nome |
-| **Alterar função**       | Um submenu com as funções        | `setUserRole` (`user: ["set-role"]`)         |
-| **Redefinir senha**      | `ResetPasswordDialog`            | `setUserPassword` (`user: ["set-password"]`) |
-| **Acessar como usuário** | Nada, entra direto               | `impersonateUser` (`user: ["impersonate"]`)  |
-| **Bloquear usuário**     | `BanUserDialog`, com confirmação | `banUser` (`user: ["ban"]`)                  |
-| **Desbloquear usuário**  | Nada                             | `unbanUser` (`user: ["ban"]`)                |
-| **Excluir usuário**      | `DeleteUserDialog`               | `deleteUser` (`user: ["delete"]`)            |
+| Item                     | Abre                             | Função de servidor                                                    |
+| ------------------------ | -------------------------------- | --------------------------------------------------------------------- |
+| **Editar usuário**       | `EditUserDialog`                 | `updateUser` (`user: ["update"]`), só o nome                          |
+| **Alterar função**       | Um submenu com as funções        | `setUserRole` (`user: ["set-role"]`)                                  |
+| **Redefinir senha**      | `ResetPasswordDialog`            | `setUserPassword` (`user: ["set-password"]`, `RATE_LIMITS.SENSITIVE`) |
+| **Acessar como usuário** | Nada, entra direto               | `impersonateUser` (`user: ["impersonate"]`)                           |
+| **Bloquear usuário**     | `BanUserDialog`, com confirmação | `banUser` (`user: ["ban"]`)                                           |
+| **Desbloquear usuário**  | Nada                             | `unbanUser` (`user: ["ban"]`)                                         |
+| **Excluir usuário**      | `DeleteUserDialog`               | `deleteUser` (`user: ["delete"]`)                                     |
 
 - A linha do administrador com a sessão iniciada não tem **Alterar função**, **Bloquear usuário** nem **Excluir usuário**, para que um administrador não tire o próprio acesso; de qualquer forma, o Better Auth se recusa a bloquear ou excluir quem faz a chamada.
 - **Acessar como usuário** aparece apenas para um usuário que não é administrador nem está bloqueado: o Better Auth se recusa a acessar como um administrador sem `user: ["impersonate-admins"]`, que nenhuma função tem, e nega a sessão a um usuário bloqueado. Veja [Acesso como usuário](/docs/features/impersonation).
 - Excluir o usuário cujo perfil está aberto volta para `/admin/users/all`.
+- **Redefinir senha** encerra a sessão do usuário em todos os dispositivos e envia a ele `PasswordChangedEmail` no idioma padrão, já que uma conta não guarda um idioma próprio: `endSessionsAfterAdminPasswordReset`, do plugin `password-change-notice`, roda depois de `/admin/set-user-password` do Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), seja qual for a forma como é chamado. Um envio com falha é registrado no log, e as sessões terminam do mesmo jeito.
 - Cada sucesso invalida `USER_QUERY_KEYS.ALL`, ou `SESSION_QUERY_KEYS.USER` no caso das sessões, e mostra uma notificação; os erros, entre eles a falta de uma permissão, passam por `useErrorMessage`. Um bloqueio também invalida `SESSION_QUERY_KEYS.USER`, porque encerra as sessões do usuário. Enquanto uma das suas ações está em andamento, o botão do menu mostra que está ocupado e não responde quando pressionado.
 
 Cada função de servidor verifica a própria permissão com `authorized(...)` de `auth.middleware.ts`. As declarações `user` e `session` são os `defaultStatements` do Better Auth, e a função `admin` recebe o `adminAc` do Better Auth, então `APP_STATEMENTS`, em `src/integrations/better-auth/auth.access.ts`, adiciona `admin` e `settings` para o próprio painel administrativo e `auditLog` para o [registro de auditoria](#audit-log); suas outras declarações, `blog`, `category`, `course`, `newsletter`, `order`, `page`, `product` e `video`, protegem as outras telas. O guard de `/admin` só admite funções que tenham `admin: ["access"]`, e o `beforeLoad` de cada página exige a sua própria declaração: as páginas de usuários precisam de `user: ["list"]`, então um editor nunca chega a elas ([Papéis e permissões](/docs/guides/roles-and-permissions#pages-and-menus)).

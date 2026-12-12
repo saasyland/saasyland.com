@@ -57,19 +57,20 @@ The header shows the user's name and email and the same actions menu as the tabl
 
 `UserActions` (`row-actions.tsx`) is the menu of a user, in the last column of the table (`UserRowActions`) and on the profile:
 
-| Item               | Opens                    | Server function                                  |
-| ------------------ | ------------------------ | ------------------------------------------------ |
-| **Edit user**      | `EditUserDialog`         | `updateUser` (`user: ["update"]`), the name only |
-| **Change role**    | A submenu of the roles   | `setUserRole` (`user: ["set-role"]`)             |
-| **Reset password** | `ResetPasswordDialog`    | `setUserPassword` (`user: ["set-password"]`)     |
-| **Impersonate**    | Nothing, signs in        | `impersonateUser` (`user: ["impersonate"]`)      |
-| **Ban user**       | `BanUserDialog`, confirm | `banUser` (`user: ["ban"]`)                      |
-| **Unban user**     | Nothing                  | `unbanUser` (`user: ["ban"]`)                    |
-| **Delete user**    | `DeleteUserDialog`       | `deleteUser` (`user: ["delete"]`)                |
+| Item               | Opens                    | Server function                                                       |
+| ------------------ | ------------------------ | --------------------------------------------------------------------- |
+| **Edit user**      | `EditUserDialog`         | `updateUser` (`user: ["update"]`), the name only                      |
+| **Change role**    | A submenu of the roles   | `setUserRole` (`user: ["set-role"]`)                                  |
+| **Reset password** | `ResetPasswordDialog`    | `setUserPassword` (`user: ["set-password"]`, `RATE_LIMITS.SENSITIVE`) |
+| **Impersonate**    | Nothing, signs in        | `impersonateUser` (`user: ["impersonate"]`)                           |
+| **Ban user**       | `BanUserDialog`, confirm | `banUser` (`user: ["ban"]`)                                           |
+| **Unban user**     | Nothing                  | `unbanUser` (`user: ["ban"]`)                                         |
+| **Delete user**    | `DeleteUserDialog`       | `deleteUser` (`user: ["delete"]`)                                     |
 
 - The signed-in admin's own row has no **Change role**, **Ban user** or **Delete user**, so an admin cannot lock themselves out; Better Auth refuses to ban or delete the caller anyway.
 - **Impersonate** appears only for a user who is neither an admin nor banned: Better Auth refuses to impersonate an admin without `user: ["impersonate-admins"]`, which no role holds, and refuses a session to a banned user. See [Impersonation](/docs/features/impersonation).
 - Deleting the user whose profile is open returns to `/admin/users/all`.
+- **Reset password** signs the user out on every device and emails them `PasswordChangedEmail` in the default language, since an account stores no language of its own: `endSessionsAfterAdminPasswordReset` in the `password-change-notice` plugin runs after Better Auth's `/admin/set-user-password` (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), however it is called. A failed send is logged, and the sessions end all the same.
 - Every success invalidates `USER_QUERY_KEYS.ALL`, or `SESSION_QUERY_KEYS.USER` for sessions, and shows a toast; errors, a missing permission among them, go through `useErrorMessage`. A ban also invalidates `SESSION_QUERY_KEYS.USER`, because it ends the user's sessions. The menu button shows that it is busy, and takes no press, while one of its actions runs.
 
 Each server function checks its own permission with `authorized(...)` from `auth.middleware.ts`. The `user` and `session` statements are Better Auth's `defaultStatements`, and the `admin` role holds Better Auth's `adminAc`, so `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` adds `admin` and `settings` for the console itself and `auditLog` for the [audit log](#audit-log); its other statements, `blog`, `category`, `course`, `newsletter`, `order`, `page`, `product` and `video`, guard the other screens. The `/admin` guard admits only roles that hold `admin: ["access"]`, and each page's `beforeLoad` requires its own statement: the users pages need `user: ["list"]`, so an editor never reaches them ([Roles and permissions](/docs/guides/roles-and-permissions#pages-and-menus)).

@@ -57,19 +57,20 @@ L’intestazione mostra nome ed email dell’utente e lo stesso menu delle azion
 
 `UserActions` (`row-actions.tsx`) è il menu di un utente, nell’ultima colonna della tabella (`UserRowActions`) e nel profilo:
 
-| Voce                      | Apre                          | Funzione server                                 |
-| ------------------------- | ----------------------------- | ----------------------------------------------- |
-| **Modifica utente**       | `EditUserDialog`              | `updateUser` (`user: ["update"]`), solo il nome |
-| **Cambia ruolo**          | Un sottomenu dei ruoli        | `setUserRole` (`user: ["set-role"]`)            |
-| **Reimposta la password** | `ResetPasswordDialog`         | `setUserPassword` (`user: ["set-password"]`)    |
-| **Accedi come utente**    | Niente, accede subito         | `impersonateUser` (`user: ["impersonate"]`)     |
-| **Blocca utente**         | `BanUserDialog`, con conferma | `banUser` (`user: ["ban"]`)                     |
-| **Sblocca utente**        | Niente                        | `unbanUser` (`user: ["ban"]`)                   |
-| **Elimina utente**        | `DeleteUserDialog`            | `deleteUser` (`user: ["delete"]`)               |
+| Voce                      | Apre                          | Funzione server                                                       |
+| ------------------------- | ----------------------------- | --------------------------------------------------------------------- |
+| **Modifica utente**       | `EditUserDialog`              | `updateUser` (`user: ["update"]`), solo il nome                       |
+| **Cambia ruolo**          | Un sottomenu dei ruoli        | `setUserRole` (`user: ["set-role"]`)                                  |
+| **Reimposta la password** | `ResetPasswordDialog`         | `setUserPassword` (`user: ["set-password"]`, `RATE_LIMITS.SENSITIVE`) |
+| **Accedi come utente**    | Niente, accede subito         | `impersonateUser` (`user: ["impersonate"]`)                           |
+| **Blocca utente**         | `BanUserDialog`, con conferma | `banUser` (`user: ["ban"]`)                                           |
+| **Sblocca utente**        | Niente                        | `unbanUser` (`user: ["ban"]`)                                         |
+| **Elimina utente**        | `DeleteUserDialog`            | `deleteUser` (`user: ["delete"]`)                                     |
 
 - La riga dell’amministratore che ha effettuato l’accesso non ha **Cambia ruolo**, **Blocca utente** né **Elimina utente**, così un amministratore non può escludere sé stesso dalla console; in ogni caso Better Auth si rifiuta di bloccare o eliminare chi effettua la chiamata.
 - **Accedi come utente** compare solo per un utente che non è né amministratore né bloccato: Better Auth non consente di accedere come un amministratore senza `user: ["impersonate-admins"]`, che nessun ruolo possiede, e nega la sessione a un utente bloccato. Vedi [Accesso come utente](/docs/features/impersonation).
 - Eliminare l’utente di cui è aperto il profilo riporta a `/admin/users/all`.
+- **Reimposta la password** disconnette l’utente da tutti i dispositivi e gli invia `PasswordChangedEmail` nella lingua predefinita, perché un account non memorizza una lingua propria: `endSessionsAfterAdminPasswordReset`, nel plugin `password-change-notice`, viene eseguito dopo `/admin/set-user-password` di Better Auth (`ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD`), comunque venga chiamato. Un invio non riuscito viene registrato nei log, e le sessioni terminano comunque.
 - Ogni operazione riuscita invalida `USER_QUERY_KEYS.ALL`, o `SESSION_QUERY_KEYS.USER` per le sessioni, e mostra una notifica; gli errori, compreso un permesso mancante, passano da `useErrorMessage`. Un blocco invalida anche `SESSION_QUERY_KEYS.USER`, perché chiude le sessioni dell’utente. Il pulsante del menu mostra di essere occupato, e non risponde ai clic, mentre una delle sue azioni è in corso.
 
 Ogni funzione server controlla il proprio permesso con `authorized(...)` di `auth.middleware.ts`. Le dichiarazioni di permesso `user` e `session` sono i `defaultStatements` di Better Auth, e il ruolo `admin` riceve `adminAc` di Better Auth, quindi `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts` aggiunge `admin` e `settings` per la console di amministrazione stessa e `auditLog` per il [registro di controllo](#audit-log); le sue altre dichiarazioni, `blog`, `category`, `course`, `newsletter`, `order`, `page`, `product` e `video`, proteggono le altre schermate. La guard di `/admin` ammette solo i ruoli che hanno `admin: ["access"]`, e il `beforeLoad` di ogni pagina richiede la propria dichiarazione: le pagine degli utenti richiedono `user: ["list"]`, quindi un editore non le raggiunge mai ([Ruoli e permessi](/docs/guides/roles-and-permissions#pages-and-menus)).

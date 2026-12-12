@@ -19,7 +19,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { TEST_BUNDLE } from "../data/licenses"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/auth"
-import { expectVerificationEmail } from "../fixtures/emails"
+import { expectPasswordChangedEmail, expectVerificationEmail } from "../fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
 import { buyLicense, deliverPaidOrder } from "../fixtures/license"
 import { AuthPage } from "../pages"
@@ -505,7 +505,7 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   await device.context.close()
 })
 
-test("the admin sets a new password for a user, who then signs in with it and not with the old one", async ({
+test("the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in", async ({
   appPage,
   authPage,
   baseURL,
@@ -516,7 +516,6 @@ test("the admin sets a new password for a user, who then signs in with it and no
   await signInAsAdmin({ appPage, authPage, page })
   const { email } = await addUser({ appPage, page }, "Reset Customer")
   const device = await openVerifiedDevice({ baseURL, browser }, request, email)
-  await device.context.clearCookies()
 
   await userActions(page, "Reset Customer").click()
   await page.getByRole("menuitem", { name: "Reset password" }).click()
@@ -526,6 +525,8 @@ test("the admin sets a new password for a user, who then signs in with it and no
   await expect(page.getByText("Password reset successfully.")).toBeVisible()
   await expect(dialog).toHaveCount(0)
 
+  await expectPasswordChangedEmail(request, email)
+  await expectSignedOut(device.page)
   await signInWith(device.page, email)
   await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
   await signInWith(device.page, email, NEW_PASSWORD)

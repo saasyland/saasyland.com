@@ -36,6 +36,10 @@ const signUpResponseSchema = zod.object({ user: zod.object({ id: zod.string() })
 
 const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
 
+const adminPasswordResetSchema = zod.object({ userId: zod.string() })
+
+const adminPasswordResetResponseSchema = zod.object({ status: zod.literal(true) })
+
 export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) => {
   const result = await INPUT_POLICY[path]?.safeParseAsync(body)
 
@@ -73,9 +77,16 @@ export const requireVerifiedEmail = createAuthMiddleware(async (ctx) => {
   }
 })
 
-const sendPasswordChangeNotice = async (recipient: { readonly email: string; readonly name: string }): Promise<void> => {
+interface PasswordChangeRecipient {
+  readonly email: string
+  readonly name: string
+}
+
+const adminResetCallbackURL = (): string => ROUTES.AUTH.CALLBACK
+
+const sendPasswordChangeNotice = async (recipient: PasswordChangeRecipient, callbackURL = pageCallbackURL): Promise<void> => {
   try {
-    await sendPasswordChangedEmail({ callbackURL: pageCallbackURL(), user: recipient })
+    await sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient })
   } catch (error) {
     console.error("[email] the password change notice could not be sent", error)
   }
@@ -89,4 +100,21 @@ export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
   }
 
   await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice(response.data.user))
+})
+
+export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ctx) => {
+  const reset = adminPasswordResetSchema.safeParse(ctx.body)
+
+  if (!reset.success || !adminPasswordResetResponseSchema.safeParse(ctx.context.returned).success) {
+    return
+  }
+
+  const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
+
+  if (target === null) {
+    return
+  }
+
+  await ctx.context.internalAdapter.deleteUserSessions(target.id)
+  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice(target, adminResetCallbackURL))
 })

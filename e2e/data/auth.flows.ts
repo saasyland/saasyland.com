@@ -616,12 +616,13 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-set-password",
-    outcome: "The admin sets a new password for a user, who then signs in with it and not with the old one",
+    outcome:
+      "The admin sets a new password for a user, which signs the user out on every device and emails them that the password changed, and only the new password signs them in",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-users.spec.ts",
-        title: "the admin sets a new password for a user, who then signs in with it and not with the old one",
+        title: "the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in",
       },
     ],
   },

@@ -1,21 +1,25 @@
 {
   "title": "Registro de auditoria",
-  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função ou acessou como esse usuário, e quando. Uma conta excluída aparece pelo seu ID.",
+  "description": "Quem bloqueou, desbloqueou ou excluiu uma conta, alterou sua função, acessou como esse usuário, reembolsou um pedido ou enviou uma edição da newsletter, e quando. Uma conta excluída aparece pelo seu ID.",
   "empty": "Nada registrado ainda",
-  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário e exclusões de conta aparecem aqui assim que acontecem.",
+  "emptyDescription": "Bloqueios, alterações de função, acessos como usuário, exclusões de conta, reembolsos e envios da newsletter aparecem aqui assim que acontecem.",
   "search": "Buscar por conta, ID ou motivo do bloqueio",
   "table": {
     "headers": {
       "createdAt": "Data",
       "action": "Ação",
       "actor": "Por",
-      "target": "Conta",
+      "target": "Refere-se a",
       "details": "Detalhes",
       "country": "País"
     },
     "deletedAccount": "Conta excluída",
     "noCountry": "Desconhecido",
-    "none": "Nenhum"
+    "none": "Nenhum",
+    "targets": {
+      "order": "Pedido",
+      "newsletter-issue": "Edição da newsletter"
+    }
   },
   "actions": {
     "ban": "Bloqueado",
@@ -23,7 +27,9 @@
     "set-role": "Função alterada",
     "impersonate": "Acesso como usuário iniciado",
     "stop-impersonating": "Acesso como usuário encerrado",
-    "delete": "Conta excluída"
+    "delete": "Conta excluída",
+    "refund": "Pedido reembolsado",
+    "send-newsletter": "Newsletter enviada"
   },
   "details": {
     "noReason": "Nenhum motivo informado",

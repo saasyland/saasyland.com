@@ -1,21 +1,25 @@
 {
   "title": "Dziennik audytu",
-  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę albo zalogował się jako ten użytkownik – i kiedy. Usunięte konto widać po jego identyfikatorze.",
+  "description": "Kto zablokował, odblokował lub usunął konto, zmienił jego rolę, zalogował się jako ten użytkownik, zwrócił pieniądze za zamówienie albo wysłał wydanie newslettera – i kiedy. Usunięte konto widać po jego identyfikatorze.",
   "empty": "Nic jeszcze nie zapisano",
-  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik i usunięcia kont pojawią się tutaj, gdy tylko nastąpią.",
+  "emptyDescription": "Blokady, zmiany ról, logowania jako użytkownik, usunięcia kont, zwroty pieniędzy i wysyłki newslettera pojawią się tutaj, gdy tylko nastąpią.",
   "search": "Szukaj konta, ID lub powodu blokady",
   "table": {
     "headers": {
       "createdAt": "Czas",
       "action": "Działanie",
       "actor": "Kto",
-      "target": "Konto",
+      "target": "Dotyczy",
       "details": "Szczegóły",
       "country": "Kraj"
     },
     "deletedAccount": "Usunięte konto",
     "noCountry": "Nieznany",
-    "none": "Brak"
+    "none": "Brak",
+    "targets": {
+      "order": "Zamówienie",
+      "newsletter-issue": "Wydanie newslettera"
+    }
   },
   "actions": {
     "ban": "Zablokowano",
@@ -23,7 +27,9 @@
     "set-role": "Zmieniono rolę",
     "impersonate": "Rozpoczęto logowanie jako użytkownik",
     "stop-impersonating": "Zakończono logowanie jako użytkownik",
-    "delete": "Usunięto konto"
+    "delete": "Usunięto konto",
+    "refund": "Zwrócono pieniądze",
+    "send-newsletter": "Wysłano newsletter"
   },
   "details": {
     "noReason": "Nie podano powodu",

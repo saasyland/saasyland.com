@@ -16,6 +16,8 @@ describe("audit log schema", () => {
       BAN: "ban",
       DELETE: "delete",
       IMPERSONATE: "impersonate",
+      REFUND: "refund",
+      SEND_NEWSLETTER: "send-newsletter",
       SET_ROLE: "set-role",
       STOP_IMPERSONATING: "stop-impersonating",
       UNBAN: "unban",

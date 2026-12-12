@@ -5,6 +5,8 @@ import { and, count } from "drizzle-orm"
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
+import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { issueAudience } from "~/src/modules/newsletter-issue/newsletter-issue.audience"
 import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_RATE_LIMIT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
@@ -15,7 +17,7 @@ import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsle
 export const createNewsletterIssue = createServerFn({ method: "POST" })
   .middleware([authorized({ newsletter: ["create"] }), withRateLimit("create-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
   .validator((input: NewsletterIssue["createNewsletterIssue"]) => newsletterIssueZodSchemas.createNewsletterIssue.parse(input))
-  .handler(async ({ data: { body, issueId, subject } }) => {
+  .handler(async ({ context: { auth }, data: { body, issueId, subject } }) => {
     const createdAt = new Date()
     const audience = await db
       .select({ total: count() })
@@ -23,10 +25,15 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
       .where(and(...issueAudience(createdAt)))
     const recipientCount = audience.reduce((sum, { total }) => sum + total, 0)
 
-    await db
+    const created = await db
       .insert(newsletterIssue)
       .values({ body, createdAt, id: issueId, recipientCount, subject, updatedAt: createdAt })
       .onConflictDoNothing({ target: newsletterIssue.id })
+      .returning({ id: newsletterIssue.id })
+
+    if (created.length > 0) {
+      await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: auth.user.id, targetId: issueId })
+    }
 
     return { issueId }
   })

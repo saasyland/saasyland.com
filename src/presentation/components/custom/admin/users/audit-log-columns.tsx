@@ -7,7 +7,13 @@ import { useTranslations } from "use-intl/react"
 import { isRole } from "~/src/integrations/better-auth/auth.roles"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
-import { AUDIT_LOG_ACTION, AUDIT_LOG_ACTIONS } from "~/src/modules/audit-log/audit-log.constants"
+import {
+  AUDIT_LOG_ACTION,
+  AUDIT_LOG_ACTIONS,
+  AUDIT_LOG_ACTION_TARGETS,
+  AUDIT_LOG_TARGET,
+  type AuditLogTarget,
+} from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 
 import { AUDIT_LOG_ACTION_BADGES, AUDIT_LOG_COLUMN_SIZES } from "~/src/data/admin"
@@ -72,9 +78,32 @@ const ActorCell = ({ row }: CellContext<DataGridFeatures, AuditLogRow, string>):
   <AuditAccount account={row.original.actor} id={row.original.actorId} />
 )
 
-const TargetCell = ({ row }: CellContext<DataGridFeatures, AuditLogRow, string>): JSX.Element => (
-  <AuditAccount account={row.original.target} id={row.original.targetId} />
-)
+const AuditItem = ({
+  id,
+  kind,
+}: {
+  readonly id: string
+  readonly kind: Exclude<AuditLogTarget, typeof AUDIT_LOG_TARGET.ACCOUNT>
+}): JSX.Element => {
+  const t = useTranslations("pages.admin.users.audit-log.table.targets")
+
+  return (
+    <div className="flex max-w-64 min-w-0 flex-col">
+      <span className="text-sm font-medium text-foreground">{t(kind)}</span>
+      <span className="truncate font-mono text-spec text-muted-foreground">{id}</span>
+    </div>
+  )
+}
+
+const TargetCell = ({ row }: CellContext<DataGridFeatures, AuditLogRow, string>): JSX.Element => {
+  const kind = AUDIT_LOG_ACTION_TARGETS[row.original.action]
+
+  if (kind === AUDIT_LOG_TARGET.ACCOUNT) {
+    return <AuditAccount account={row.original.target} id={row.original.targetId} />
+  }
+
+  return <AuditItem id={row.original.targetId} kind={kind} />
+}
 
 const useDetailsText = (): ((row: AuditLogRow) => readonly string[]) => {
   const t = useTranslations("pages.admin.users")

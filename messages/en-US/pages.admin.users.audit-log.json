@@ -1,21 +1,25 @@
 {
   "title": "Audit log",
-  "description": "Who banned, unbanned, impersonated or deleted an account, or changed its role, and when. A deleted account appears by its ID.",
+  "description": "Who banned, unbanned, impersonated or deleted an account, changed its role, refunded an order or sent a newsletter issue, and when. A deleted account appears by its ID.",
   "empty": "Nothing recorded yet",
-  "emptyDescription": "Bans, role changes, impersonations and account deletions appear here as they happen.",
+  "emptyDescription": "Bans, role changes, impersonations, account deletions, refunds and newsletter sends appear here as they happen.",
   "search": "Search by account, ID or ban reason",
   "table": {
     "headers": {
       "createdAt": "Time",
       "action": "Action",
       "actor": "By",
-      "target": "Account",
+      "target": "Target",
       "details": "Details",
       "country": "Country"
     },
     "deletedAccount": "Deleted account",
     "noCountry": "Unknown",
-    "none": "None"
+    "none": "None",
+    "targets": {
+      "order": "Order",
+      "newsletter-issue": "Newsletter issue"
+    }
   },
   "actions": {
     "ban": "Banned",
@@ -23,7 +27,9 @@
     "set-role": "Role changed",
     "impersonate": "Impersonation started",
     "stop-impersonating": "Impersonation ended",
-    "delete": "Account deleted"
+    "delete": "Account deleted",
+    "refund": "Order refunded",
+    "send-newsletter": "Newsletter sent"
   },
   "details": {
     "noReason": "No reason given",

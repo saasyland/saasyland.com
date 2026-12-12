@@ -18,6 +18,7 @@ import adminMessages from "../../messages/en-US/pages.admin.json" with { type: "
 import composeMessages from "../../messages/en-US/pages.admin.newsletter.compose.json" with { type: "json" }
 import navigationMessages from "../../messages/en-US/navigation.newsletter.json" with { type: "json" }
 import newsletterMessages from "../../messages/en-US/pages.admin.newsletter.json" with { type: "json" }
+import auditLogMessages from "../../messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS
@@ -150,6 +151,12 @@ test("the admin sends an issue in two languages, each confirmed subscriber gets 
   expect(unsubscribed.ok()).toBe(true)
   await expect.poll(async () => (await readSubscriber(request, polishReader)).status).toBe(NEWSLETTER_STATUS.UNSUBSCRIBED)
   expect((await readSubscriber(request, reader.email)).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
+
+  await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  await expect(page.getByRole("row").filter({ hasText: auditLogMessages.actions["send-newsletter"] }).first()).toContainText(
+    auditLogMessages.table.targets["newsletter-issue"],
+  )
 })
 
 test("an issue that stopped while sending is resumed from its row menu under Issues and sends each remaining email once", async ({

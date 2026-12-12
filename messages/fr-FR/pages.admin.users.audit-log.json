@@ -1,21 +1,25 @@
 {
   "title": "Journal d’audit",
-  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, et quand. Un compte supprimé apparaît sous son identifiant.",
+  "description": "Qui a bloqué, débloqué ou supprimé un compte, changé son rôle ou emprunté son identité, remboursé une commande ou envoyé un numéro de la newsletter, et quand. Un compte supprimé apparaît sous son identifiant.",
   "empty": "Rien n’a encore été enregistré",
-  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité et suppressions de compte apparaissent ici dès qu’ils ont lieu.",
+  "emptyDescription": "Les blocages, changements de rôle, emprunts d’identité, suppressions de compte, remboursements et envois de la newsletter apparaissent ici dès qu’ils ont lieu.",
   "search": "Rechercher par compte, ID ou motif",
   "table": {
     "headers": {
       "createdAt": "Date",
       "action": "Action",
       "actor": "Par",
-      "target": "Compte",
+      "target": "Concerne",
       "details": "Détails",
       "country": "Pays"
     },
     "deletedAccount": "Compte supprimé",
     "noCountry": "Inconnu",
-    "none": "Aucun"
+    "none": "Aucun",
+    "targets": {
+      "order": "Commande",
+      "newsletter-issue": "Numéro de la newsletter"
+    }
   },
   "actions": {
     "ban": "Bloqué",
@@ -23,7 +27,9 @@
     "set-role": "Rôle changé",
     "impersonate": "Emprunt d’identité commencé",
     "stop-impersonating": "Emprunt d’identité terminé",
-    "delete": "Compte supprimé"
+    "delete": "Compte supprimé",
+    "refund": "Commande remboursée",
+    "send-newsletter": "Newsletter envoyée"
   },
   "details": {
     "noReason": "Aucun motif indiqué",

@@ -1,21 +1,25 @@
 {
   "title": "監査ログ",
-  "description": "誰がいつ、アカウントを利用停止・解除・削除し、ロールを変更し、代理ログインしたかを表示します。削除されたアカウントはIDで表示されます。",
+  "description": "誰がいつ、アカウントを利用停止・解除・削除し、ロールを変更し、代理ログインし、注文を返金し、ニュースレターを送信したかを表示します。削除されたアカウントはIDで表示されます。",
   "empty": "まだ記録はありません",
-  "emptyDescription": "利用停止、ロールの変更、代理ログイン、アカウントの削除は、行われるとすぐにここに表示されます。",
+  "emptyDescription": "利用停止、ロールの変更、代理ログイン、アカウントの削除、返金、ニュースレターの送信は、行われるとすぐにここに表示されます。",
   "search": "アカウント、ID、利用停止の理由で検索",
   "table": {
     "headers": {
       "createdAt": "日時",
       "action": "操作",
       "actor": "実行者",
-      "target": "対象アカウント",
+      "target": "対象",
       "details": "詳細",
       "country": "国"
     },
     "deletedAccount": "削除済みアカウント",
     "noCountry": "不明",
-    "none": "なし"
+    "none": "なし",
+    "targets": {
+      "order": "注文",
+      "newsletter-issue": "ニュースレターの号"
+    }
   },
   "actions": {
     "ban": "利用停止",
@@ -23,7 +27,9 @@
     "set-role": "ロールを変更",
     "impersonate": "代理ログインを開始",
     "stop-impersonating": "代理ログインを終了",
-    "delete": "アカウントを削除"
+    "delete": "アカウントを削除",
+    "refund": "注文を返金",
+    "send-newsletter": "ニュースレターを送信"
   },
   "details": {
     "noReason": "理由の記載なし",

@@ -15,6 +15,8 @@ export const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
   [AUDIT_LOG_ACTION.BAN]: "destructive",
   [AUDIT_LOG_ACTION.DELETE]: "destructive",
   [AUDIT_LOG_ACTION.IMPERSONATE]: "warning",
+  [AUDIT_LOG_ACTION.REFUND]: "warning",
+  [AUDIT_LOG_ACTION.SEND_NEWSLETTER]: "neutral",
   [AUDIT_LOG_ACTION.SET_ROLE]: "neutral",
   [AUDIT_LOG_ACTION.STOP_IMPERSONATING]: "neutral",
   [AUDIT_LOG_ACTION.UNBAN]: "accent",

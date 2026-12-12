@@ -1,21 +1,25 @@
 {
   "title": "Registro di controllo",
-  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, e quando. Un account eliminato compare con il suo ID.",
+  "description": "Chi ha bloccato, sbloccato o eliminato un account, ne ha cambiato il ruolo o vi ha effettuato l’accesso come utente, chi ha rimborsato un ordine o inviato un numero della newsletter, e quando. Un account eliminato compare con il suo ID.",
   "empty": "Ancora nessuna registrazione",
-  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente ed eliminazioni di account compaiono qui non appena avvengono.",
+  "emptyDescription": "Blocchi, cambi di ruolo, accessi come utente, eliminazioni di account, rimborsi e invii della newsletter compaiono qui non appena avvengono.",
   "search": "Cerca per account, ID o motivo del blocco",
   "table": {
     "headers": {
       "createdAt": "Data",
       "action": "Azione",
       "actor": "Da",
-      "target": "Account",
+      "target": "Riguarda",
       "details": "Dettagli",
       "country": "Paese"
     },
     "deletedAccount": "Account eliminato",
     "noCountry": "Sconosciuto",
-    "none": "Nessuno"
+    "none": "Nessuno",
+    "targets": {
+      "order": "Ordine",
+      "newsletter-issue": "Numero della newsletter"
+    }
   },
   "actions": {
     "ban": "Bloccato",
@@ -23,7 +27,9 @@
     "set-role": "Ruolo cambiato",
     "impersonate": "Accesso come utente iniziato",
     "stop-impersonating": "Accesso come utente terminato",
-    "delete": "Account eliminato"
+    "delete": "Account eliminato",
+    "refund": "Ordine rimborsato",
+    "send-newsletter": "Newsletter inviata"
   },
   "details": {
     "noReason": "Nessun motivo indicato",

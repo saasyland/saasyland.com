@@ -54,14 +54,14 @@ const card = (page: Page, title: string): Locator =>
 
 const twoFactorEmails = new Set<string>(TWO_FACTOR_TEST_EMAILS)
 
-const signInWith = async (page: Page, email: string, password = TEST_PASSWORD): Promise<void> => {
+const signInWith = async (page: Page, email: string, password = TEST_PASSWORD, withCode = twoFactorEmails.has(email)): Promise<void> => {
   const authPage = new AuthPage(page)
   await page.setExtraHTTPHeaders(clientHeaders())
   await authPage.gotoSignIn()
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(password)
   await authPage.signInSubmitButton().click()
-  if (password === TEST_PASSWORD && twoFactorEmails.has(email)) {
+  if (withCode) {
     await authPage.completeTwoFactor()
   }
 }
@@ -150,10 +150,9 @@ test.describe("admin security settings", () => {
     await expectPasswordChangedEmail(request, email)
 
     await page.context().clearCookies()
-    await signInWith(page, email)
+    await signInWith(page, email, TEST_PASSWORD, false)
     await expect(page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
     await signInWith(page, email, NEW_PASSWORD)
-    await new AuthPage(page).completeTwoFactor()
     await expect(page).toHaveURL(ADMIN_HOME)
   })
 

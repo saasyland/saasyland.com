@@ -14,6 +14,7 @@ import { AppHeader } from "~/src/presentation/components/custom/app/header"
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
 import { AppSidebar } from "~/src/presentation/components/custom/app/sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 
 const AppLayout = (): JSX.Element => (
   <SidebarProvider className="h-svh overflow-hidden">
@@ -30,6 +31,7 @@ const AppLayout = (): JSX.Element => (
           <EmailVerificationBanner />
           <Outlet />
         </div>
+        <WithdrawalLink className="mx-auto mt-auto w-full max-w-5xl pt-10" />
       </div>
     </SidebarInset>
   </SidebarProvider>

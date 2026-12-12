@@ -150,6 +150,12 @@ const WITHDRAWAL_LINKS = {
   title: "withdrawal function › the footer of every page and the Refund Policy lead to the withdrawal function",
 } as const
 
+const WITHDRAWAL_FOOT_LINKS = {
+  spec: "withdrawal.spec.ts",
+  title:
+    "withdrawal function › the sign-in page, the admin console and the customer workspace lead to the withdrawal function from the foot of each page",
+} as const
+
 export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
@@ -511,9 +517,10 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.AFTER_SALE,
     id: "withdrawal-links",
-    outcome: "The footer of every public page and the Refund Policy link Withdraw from contract here to /withdrawal",
+    outcome:
+      "The footer of every public page, the foot of every sign-in, admin console and customer workspace page, and the Refund Policy link Withdraw from contract here to /withdrawal",
     status: FLOW_STATUS.COVERED,
-    tests: [WITHDRAWAL_LINKS],
+    tests: [WITHDRAWAL_LINKS, WITHDRAWAL_FOOT_LINKS],
   },
   {
     feature: FLOW_FEATURE.AFTER_SALE,

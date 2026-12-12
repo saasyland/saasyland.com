@@ -13,6 +13,7 @@ import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminSidebar } from "~/src/presentation/components/custom/admin/admin-sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
 
 const AdminLayout = (): JSX.Element => (
   <SidebarProvider className="h-svh overflow-hidden">
@@ -35,6 +36,7 @@ const AdminLayout = (): JSX.Element => (
         data-page-scroller
       >
         <Outlet />
+        <WithdrawalLink className="mt-auto pt-10" />
       </div>
     </SidebarInset>
   </SidebarProvider>

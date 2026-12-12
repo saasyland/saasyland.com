@@ -56,10 +56,32 @@ const UpgradeSection = ({ tier, upgrade }: Readonly<{ tier: LicenseTier; upgrade
   )
 }
 
-const UpgradeCard = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element | false => {
-  const { upgrade } = useSuspenseQuery(upgradePriceQuery({ tier })).data
+const UpgradeUnavailable = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => {
+  const tTier = useTranslations("components.custom.pricing")
+  const t = useTranslations("pages.license.upgrade")
+  const headingId = useId()
 
-  return upgrade !== undefined && <UpgradeSection tier={tier} upgrade={upgrade} />
+  return (
+    <section aria-labelledby={headingId} className="rounded-lg border border-border bg-card p-6 md:p-8">
+      <h2 className="flex items-center gap-2 text-title text-balance text-foreground" id={headingId}>
+        <ArrowUpRight aria-hidden className="size-5 shrink-0 text-ring" strokeWidth={2} />
+        {t("title", { tier: tTier(`tiers.${tier}.name`) })}
+      </h2>
+      <p className="mt-2 max-w-[60ch] text-body-sm text-pretty text-muted-foreground" role="status">
+        {t("unavailable")}
+      </p>
+    </section>
+  )
+}
+
+const UpgradeCard = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element | false => {
+  const price = useSuspenseQuery(upgradePriceQuery({ tier })).data
+
+  if ("unavailable" in price) {
+    return <UpgradeUnavailable tier={tier} />
+  }
+
+  return price.upgrade !== undefined && <UpgradeSection tier={tier} upgrade={price.upgrade} />
 }
 
 export const UpgradeOffer = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => (

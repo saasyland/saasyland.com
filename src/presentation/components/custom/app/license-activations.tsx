@@ -16,10 +16,23 @@ interface LicenseActivationsProps {
   readonly tier: LicenseTier
 }
 
+const ActivationsUnavailable = ({ limit }: Readonly<{ limit: number }>): JSX.Element => {
+  const t = useTranslations("pages.license.activations.unavailable")
+
+  return (
+    <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm" role="status">
+      <p className="font-medium text-foreground">{t("title")}</p>
+      <p className="mt-1 text-muted-foreground">{t("description", { limit })}</p>
+    </div>
+  )
+}
+
 const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
   const t = useTranslations()
 
-  const { activations, limitActivations } = useSuspenseQuery(licenseActivationsQuery(issued)).data
+  const machines = useSuspenseQuery(licenseActivationsQuery(issued)).data
+  const { activations, limitActivations } = machines
+  const isListed = !("unavailable" in machines)
 
   return (
     <Card>
@@ -30,11 +43,14 @@ const ActivationsCard = (issued: LicenseActivationsProps): JSX.Element => {
         <CardDescription>{t("pages.license.activations.description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="text-spec text-muted-foreground">
-          {limitActivations === null && t("pages.license.activations.unlimited", { used: activations.length })}
-          {limitActivations !== null && t("pages.license.activations.count", { limit: limitActivations, used: activations.length })}
-        </p>
-        {activations.length === 0 && <p className="text-sm text-muted-foreground">{t("pages.license.activations.none")}</p>}
+        {"unavailable" in machines && <ActivationsUnavailable limit={machines.limitActivations} />}
+        {isListed && (
+          <p className="text-spec text-muted-foreground">
+            {limitActivations === null && t("pages.license.activations.unlimited", { used: activations.length })}
+            {limitActivations !== null && t("pages.license.activations.count", { limit: limitActivations, used: activations.length })}
+          </p>
+        )}
+        {isListed && activations.length === 0 && <p className="text-sm text-muted-foreground">{t("pages.license.activations.none")}</p>}
         <ul className="flex flex-col divide-y divide-border empty:hidden">
           {activations.map((activation) => (
             <li className="flex flex-wrap items-center justify-between gap-4 py-3 first:pt-0 last:pb-0" key={activation.id}>

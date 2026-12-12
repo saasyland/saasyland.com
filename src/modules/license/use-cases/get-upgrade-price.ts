@@ -22,15 +22,20 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
       return { upgrade: undefined }
     }
 
-    const upgrade = await upgradePrice(license, tier, context.requestHeaders)
+    try {
+      const upgrade = await upgradePrice(license, tier, context.requestHeaders)
 
-    return {
-      upgrade: {
-        amount: fromMinorUnits(upgrade.amount, DEFAULT_CURRENCY_CODE),
-        credit: fromMinorUnits(upgrade.credit, DEFAULT_CURRENCY_CODE),
-        fromTier: upgrade.fromTier,
-        price: fromMinorUnits(upgrade.price, DEFAULT_CURRENCY_CODE),
-      },
+      return {
+        upgrade: {
+          amount: fromMinorUnits(upgrade.amount, DEFAULT_CURRENCY_CODE),
+          credit: fromMinorUnits(upgrade.credit, DEFAULT_CURRENCY_CODE),
+          fromTier: upgrade.fromTier,
+          price: fromMinorUnits(upgrade.price, DEFAULT_CURRENCY_CODE),
+        },
+      }
+    } catch (error) {
+      console.error(`[license] the price of an upgrade to ${tier} could not be worked out`, error)
+      return { unavailable: true, upgrade: undefined }
     }
   })
 

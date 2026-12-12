@@ -50,7 +50,8 @@
     "breakdown": "{tier} vous coûte {price}, moins les {credit} déjà payés pour votre licence.",
     "key": "Votre clé reste la même et s’active ensuite sur {to, plural, one {# machine} other {# machines}} au maximum, au lieu de {from}.",
     "cta": "Passer à {tier}",
-    "link": "Passer à {tier}"
+    "link": "Passer à {tier}",
+    "unavailable": "Le prix de ce passage n’a pas pu être calculé pour le moment. Votre licence reste inchangée ; rechargez la page pour réessayer."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Activée le {date}",
     "deactivate": "Libérer cette activation",
     "deactivating": "Libération…",
-    "success": "Activation libérée."
+    "success": "Activation libérée.",
+    "unavailable": {
+      "title": "Polar n’a pas pu être joint",
+      "description": "Les machines qui utilisent votre clé n’ont pas pu être lues chez Polar pour le moment. Votre clé et sa limite de {limit, plural, one {# machine} other {# machines}} restent inchangées ; rechargez la page pour réessayer."
+    }
   },
   "back": "Retour à la vue d’ensemble",
   "agreement": "La <licence>Licence commerciale</licence> régit la CLI et vos droits sur les applications générées.",

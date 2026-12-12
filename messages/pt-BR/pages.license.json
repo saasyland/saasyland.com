@@ -50,7 +50,8 @@
     "breakdown": "O {tier} custa {price}, menos os {credit} que você já pagou pela sua licença.",
     "key": "Sua chave continua a mesma e passa a ativar até {to, plural, one {# máquina} other {# máquinas}} em vez de {from}.",
     "cta": "Fazer upgrade para o {tier}",
-    "link": "Fazer upgrade para o {tier}"
+    "link": "Fazer upgrade para o {tier}",
+    "unavailable": "Não foi possível calcular agora o preço deste upgrade. Sua licença continua igual; recarregue a página para tentar de novo."
   },
   "activation": {
     "activating": {
@@ -100,7 +101,11 @@
     "activated": "Ativada em {date}",
     "deactivate": "Liberar esta ativação",
     "deactivating": "Liberando…",
-    "success": "Ativação liberada."
+    "success": "Ativação liberada.",
+    "unavailable": {
+      "title": "Não foi possível acessar a Polar",
+      "description": "Não foi possível ler agora na Polar as máquinas que usam sua chave. Sua chave e o limite de {limit, plural, one {# máquina} other {# máquinas}} continuam iguais; recarregue a página para tentar de novo."
+    }
   },
   "back": "Voltar à visão geral",
   "agreement": "A <licence>Licença Comercial</licence> rege a CLI e seus direitos sobre os aplicativos gerados.",

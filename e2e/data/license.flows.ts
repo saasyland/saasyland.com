@@ -769,6 +769,20 @@ export const LICENSE_FLOWS = [
     tests: [UPGRADE],
   },
   {
+    feature: FLOW_FEATURE.AFTER_SALE,
+    id: "licence-page-polar-unavailable",
+    outcome:
+      "When Polar does not answer for the key, /app/license still shows the tier and the key, and the machines card says Polar could not be reached, with the tier's machine limit",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "license.spec.ts",
+        title:
+          "a licence holder keeps the licence page, with the tier, the key and the machine limit, when Polar does not answer for the key",
+      },
+    ],
+  },
+  {
     feature: FLOW_FEATURE.LICENCE,
     id: "upgrade-refunded",
     outcome: "A full refund of an upgrade order puts the licence back on its earlier tier and machine limit",

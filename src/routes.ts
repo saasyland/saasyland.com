@@ -29,6 +29,7 @@ export const ROUTES = {
     AUTH: {
       ACCEPT_INVITATION: "/invitation/accept",
       ADMIN_BAN_USER: "/admin/ban-user",
+      ADMIN_BASE: "/admin/",
       ADMIN_CREATE_USER: "/admin/create-user",
       ADMIN_IMPERSONATE_USER: "/admin/impersonate-user",
       ADMIN_REMOVE_USER: "/admin/remove-user",

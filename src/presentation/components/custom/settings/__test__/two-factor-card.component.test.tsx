@@ -5,6 +5,7 @@ import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.constants"
@@ -150,6 +151,29 @@ describe("two-factor card", () => {
     renderSettings(<TwoFactorCard />, { session: null })
 
     expect(screen.getByText(labels.off)).toBeVisible()
+  })
+
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("tells a %s without two-factor authentication that the console needs it", (role) => {
+    renderSettings(<TwoFactorCard />, { session: settingsSession({ role }) })
+
+    expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
+    expect(screen.getByRole("button", { name: labels.enable })).toBeVisible()
+  })
+
+  it("says nothing about the console once a staff member has turned two-factor authentication on, or to a customer", () => {
+    const { unmount } = renderSettings(<TwoFactorCard />, { session: settingsSession({ role: ROLE_CODES.ADMIN, twoFactorEnabled: true }) })
+    expect(screen.queryByText(labels.staffRequired)).not.toBeInTheDocument()
+    unmount()
+
+    renderCard()
+    expect(screen.queryByText(labels.staffRequired)).not.toBeInTheDocument()
+  })
+
+  it("asks a staff member without a password to set one first, under the console notice", () => {
+    renderSettings(<TwoFactorCard />, { accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+
+    expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
+    expect(screen.getByText(labels.needsPassword)).toBeVisible()
   })
 
   it("asks an account without a password to set one first", () => {

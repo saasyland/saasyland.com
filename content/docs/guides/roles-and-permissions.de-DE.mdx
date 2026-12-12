@@ -48,14 +48,14 @@ export const ROLES = {
 
 ## Wo Berechtigungen geprüft werden
 
-| Schicht         | Prüfung                                                                                                                |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Route-Guard     | `requireAdmin` verlangt `admin: ["access"]` für den gesamten `/admin`-Bereich                                          |
-| Seiten-Guard    | `requirePermission(PERMISSION)` im `beforeLoad` einer Admin-Seite verlangt das eigene Statement dieser Seite           |
-| Server-Funktion | `authorized({ product: ["update"] })` auf jeder geschützten Operation                                                  |
-| Nur angemeldet  | `authorized()` für Operationen auf den eigenen Daten des Aufrufers                                                     |
-| Menüs           | `useCanOpen` und `usePermits` (`src/hooks/use-permissions.ts`) blenden aus, was die Rolle nicht öffnen oder lesen darf |
-| Überall sonst   | `hasPermission({ permission, role })` gibt einen booleschen Wert zurück                                                |
+| Schicht         | Prüfung                                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route-Guard     | `requireAdmin` verlangt `admin: ["access"]` für den gesamten `/admin`-Bereich, und für Mitarbeitende die Zwei-Faktor-Authentifizierung ([Zwei-Faktor-Authentifizierung](/docs/features/two-factor#staff)) |
+| Seiten-Guard    | `requirePermission(PERMISSION)` im `beforeLoad` einer Admin-Seite verlangt das eigene Statement dieser Seite                                                                                              |
+| Server-Funktion | `authorized({ product: ["update"] })` auf jeder geschützten Operation                                                                                                                                     |
+| Nur angemeldet  | `authorized()` für Operationen auf den eigenen Daten des Aufrufers                                                                                                                                        |
+| Menüs           | `useCanOpen` und `usePermits` (`src/hooks/use-permissions.ts`) blenden aus, was die Rolle nicht öffnen oder lesen darf                                                                                    |
+| Überall sonst   | `hasPermission({ permission, role })` gibt einen booleschen Wert zurück                                                                                                                                   |
 
 Route- und Seiten-Guards entscheiden nur, welche Seiten gerendert werden. Server-Funktionen sind direkt per RPC aufrufbar, daher muss jede ihre eigene Berechtigung prüfen. Einen Button auszublenden ist Darstellung, keine Autorisierung.
 

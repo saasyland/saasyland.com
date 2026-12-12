@@ -7,7 +7,7 @@ import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "../../src/modules/_core/constants/api"
 import { VIDEO_UPLOAD_PART_BYTES } from "../../src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "../../src/modules/video-upload/video-upload.files"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
 import { TEST_VIDEO } from "../data/videos"
 import { expect, test } from "../fixtures/auth"
 import { deleteCourse } from "../fixtures/course-admin"
@@ -38,6 +38,9 @@ const signIn = async (page: Page, authPage: AuthPage, account: (typeof TEST_ACCO
   await authPage.emailField().fill(account.email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
+  if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
+    await authPage.completeTwoFactor()
+  }
   await expect(page).toHaveURL(account.role === ROLE_CODES.ADMIN ? /\/admin\/?$/u : /\/app\/?$/u)
 }
 

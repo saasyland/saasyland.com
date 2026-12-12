@@ -48,14 +48,14 @@ export const ROLES = {
 
 ## Gdzie sprawdzane są uprawnienia
 
-| Warstwa           | Sprawdzenie                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Guard trasy       | `requireAdmin` wymaga `admin: ["access"]` dla całego obszaru `/admin`                                               |
-| Guard strony      | `requirePermission(PERMISSION)` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                 |
-| Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                  |
-| Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                         |
-| Menu              | `useCanOpen` i `usePermits` (`src/hooks/use-permissions.ts`) ukrywają to, czego rola nie może otworzyć ani odczytać |
-| Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                       |
+| Warstwa           | Sprawdzenie                                                                                                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guard trasy       | `requireAdmin` wymaga `admin: ["access"]` dla całego obszaru `/admin`, a od pracowników także uwierzytelniania dwuskładnikowego ([Uwierzytelnianie dwuskładnikowe](/docs/features/two-factor#staff)) |
+| Guard strony      | `requirePermission(PERMISSION)` w `beforeLoad` strony panelu wymaga własnego uprawnienia tej strony                                                                                                  |
+| Funkcja serwerowa | `authorized({ product: ["update"] })` w każdej chronionej operacji                                                                                                                                   |
+| Tylko zalogowani  | `authorized()` dla operacji na własnych danych wywołującego                                                                                                                                          |
+| Menu              | `useCanOpen` i `usePermits` (`src/hooks/use-permissions.ts`) ukrywają to, czego rola nie może otworzyć ani odczytać                                                                                  |
+| Wszędzie indziej  | `hasPermission({ permission, role })` zwraca wartość logiczną                                                                                                                                        |
 
 Guardy tras i stron decydują tylko o tym, które strony się renderują. Funkcje serwerowe można wywołać bezpośrednio przez RPC, więc każda musi sama sprawdzać uprawnienia. Ukrycie przycisku to kwestia prezentacji, a nie autoryzacji.
 

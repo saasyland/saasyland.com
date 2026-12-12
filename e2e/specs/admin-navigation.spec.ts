@@ -8,6 +8,7 @@ import { SESSION_EXPIRED_CODE } from "../../src/integrations/better-auth/auth.er
 import { ROUTES } from "../../src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
 import { expect, test } from "../fixtures/auth"
+import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
 import type { BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "../pages/base-page"
 
@@ -21,6 +22,7 @@ const signInThroughTheApi = async (page: Page, baseURL: string | undefined): Pro
     headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
+  await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
 }
 
 const openConsole = async (page: Page, appPage: BasePage, baseURL: string | undefined): Promise<Locator> => {

@@ -122,6 +122,25 @@ describe("authorization middleware", () => {
       .handler(({ context }) => context.auth.user.id)
     await expect(action()).resolves.toBe(session.user.id)
   })
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
+    "refuses a %s without two-factor authentication every permission it holds",
+    async (role) => {
+      vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
+      await expect(
+        createServerFn()
+          .middleware([authorized({ admin: ["access"] })])
+          .handler(() => "secret")(),
+      ).rejects.toThrow(ERROR_CODES.TWO_FACTOR_REQUIRED)
+    },
+  )
+  it("lets staff without two-factor authentication use their own account", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, twoFactorEnabled: false }))
+    await expect(
+      createServerFn()
+        .middleware([authorized()])
+        .handler(() => "own account")(),
+    ).resolves.toBe("own account")
+  })
   it("only requires a session when permission is omitted", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
     await expect(

@@ -137,8 +137,10 @@ test.describe("courses", () => {
   })
 
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
     await authPage.gotoSignIn()
     await signIn(authPage, admin.email)
+    await authPage.completeTwoFactor()
     await expect(page).toHaveURL("/admin")
 
     const playlist = signedPlaylist(page)

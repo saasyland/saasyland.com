@@ -49,14 +49,14 @@ export const ROLES = {
 
 ## Où les permissions sont vérifiées
 
-| Couche           | Vérification                                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Garde de route   | `requireAdmin` exige `admin: ["access"]` pour toute la zone `/admin`                                                      |
-| Garde de page    | `requirePermission(PERMISSION)` dans le `beforeLoad` d’une page d’administration exige la déclaration propre à cette page |
-| Fonction serveur | `authorized({ product: ["update"] })` sur chaque opération protégée                                                       |
-| Connexion seule  | `authorized()` pour les opérations sur les données de l’appelant                                                          |
-| Menus            | `useCanOpen` et `usePermits` (`src/hooks/use-permissions.ts`) masquent ce que le rôle ne peut ni ouvrir ni lire           |
-| Partout ailleurs | `hasPermission({ permission, role })` renvoie un booléen                                                                  |
+| Couche           | Vérification                                                                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Garde de route   | `requireAdmin` exige `admin: ["access"]` pour toute la zone `/admin`, et l’authentification à deux facteurs pour le personnel ([Authentification à deux facteurs](/docs/features/two-factor#staff)) |
+| Garde de page    | `requirePermission(PERMISSION)` dans le `beforeLoad` d’une page d’administration exige la déclaration propre à cette page                                                                           |
+| Fonction serveur | `authorized({ product: ["update"] })` sur chaque opération protégée                                                                                                                                 |
+| Connexion seule  | `authorized()` pour les opérations sur les données de l’appelant                                                                                                                                    |
+| Menus            | `useCanOpen` et `usePermits` (`src/hooks/use-permissions.ts`) masquent ce que le rôle ne peut ni ouvrir ni lire                                                                                     |
+| Partout ailleurs | `hasPermission({ permission, role })` renvoie un booléen                                                                                                                                            |
 
 Les gardes de route et de page décident seulement des pages affichées. Les fonctions serveur peuvent être appelées directement via RPC : chacune doit donc vérifier sa propre permission. Masquer un bouton relève de la présentation, pas de l’autorisation.
 

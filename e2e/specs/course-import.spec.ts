@@ -22,6 +22,7 @@ const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
   await authPage.emailField().fill(admin.email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
+  await authPage.completeTwoFactor()
   await expect(page).toHaveURL(/\/admin\/?$/u)
 }
 

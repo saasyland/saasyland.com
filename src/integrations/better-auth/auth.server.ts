@@ -22,6 +22,7 @@ import {
   endSessionsAfterAdminPasswordReset,
   enforceInputPolicy,
   notifyPasswordChange,
+  requireStaffTwoFactor,
   requireVerifiedEmail,
   signInNewAccount,
 } from "~/src/integrations/better-auth/auth.hooks"
@@ -158,6 +159,18 @@ export const auth = betterAuth({
     admin({ ac, adminRoles: [ROLE_CODES.ADMIN], defaultRole: DEFAULT_ROLE_CODE, roles: ROLES }),
     twoFactor({ issuer: APP_NAME }),
     lastLoginMethod({ cookieName: LAST_LOGIN_METHOD_COOKIE }),
+    {
+      hooks: {
+        before: [
+          {
+            handler: requireStaffTwoFactor,
+            matcher: ({ path }) =>
+              path?.startsWith(ROUTES.API.AUTH.ADMIN_BASE) === true && path !== ROUTES.API.AUTH.ADMIN_STOP_IMPERSONATING,
+          },
+        ],
+      },
+      id: "staff-two-factor",
+    },
     invitationPlugin(),
     auditLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),

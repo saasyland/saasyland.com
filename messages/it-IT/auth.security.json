@@ -28,6 +28,7 @@
     "on": "Attiva",
     "off": "Non attiva",
     "needsPassword": "Imposta prima una password: l’autenticazione a due fattori protegge l’accesso con indirizzo email e password.",
+    "staffRequired": "Con il tuo ruolo lavori nella console di amministrazione, che si apre solo quando l’autenticazione a due fattori è attiva.",
     "enable": "Attiva",
     "disable": "Disattiva",
     "regenerate": "Nuovi codici di backup",

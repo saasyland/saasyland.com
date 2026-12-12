@@ -10,6 +10,7 @@ import { vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { DEFAULT_ROLE_CODE, type Role } from "~/src/integrations/better-auth/auth.roles"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -45,8 +46,18 @@ export const CREDENTIAL_ACCOUNT = linkedAccount(AUTH_PROVIDER.CREDENTIAL)
 export const GITHUB_ACCOUNT = linkedAccount(AUTH_PROVIDER.GITHUB)
 export const GOOGLE_ACCOUNT = linkedAccount(AUTH_PROVIDER.GOOGLE)
 
-export const settingsSession = ({ emailVerified = true, twoFactorEnabled = false } = {}): SettingsSession => {
-  const session = createAuthSessionFixture()
+interface SettingsSessionOptions {
+  readonly emailVerified?: boolean
+  readonly role?: Role
+  readonly twoFactorEnabled?: boolean
+}
+
+export const settingsSession = ({
+  emailVerified = true,
+  role = DEFAULT_ROLE_CODE,
+  twoFactorEnabled = false,
+}: SettingsSessionOptions = {}): SettingsSession => {
+  const session = createAuthSessionFixture({ role })
 
   return { ...session, user: { ...session.user, emailVerified, twoFactorEnabled } }
 }

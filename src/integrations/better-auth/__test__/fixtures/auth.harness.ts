@@ -118,6 +118,9 @@ export const signUpSignedIn = async (account: TestAccount = createTestAccount())
   return { account, headers: browserHeaders({ cookie: sessionCookie(headers) }), userId: id }
 }
 
-export const promoteToAdmin = async (userId: string): Promise<void> => {
-  await db.update(user).set({ role: ROLE_CODES.ADMIN }).where(eq(user.id, userId))
+export const promoteToAdmin = async (
+  userId: string,
+  { twoFactorEnabled = true }: { readonly twoFactorEnabled?: boolean } = {},
+): Promise<void> => {
+  await db.update(user).set({ role: ROLE_CODES.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
 }

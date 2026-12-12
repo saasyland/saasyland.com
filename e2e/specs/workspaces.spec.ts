@@ -5,7 +5,8 @@ import { ROLE_CODES } from "../../src/integrations/better-auth/auth.roles"
 import { APP_NAME } from "../../src/presentation/branding"
 import { THEME } from "../../src/presentation/theme"
 import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
+import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
 import { workspacePages } from "../data/pages"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
 import { expect, test } from "../fixtures/auth"
@@ -53,6 +54,9 @@ for (const preference of PREFERENCES) {
       headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
+    if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
+      await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+    }
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))

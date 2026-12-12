@@ -28,3 +28,13 @@ Con la 2FA activada, **Nuevos códigos de respaldo** pide la contraseña, llama 
 Para una cuenta con 2FA, Better Auth responde al inicio de sesión con `twoFactorRedirect`, y `SignInForm` abre `/auth/two-factor`, conservando `redirect`. `TwoFactorForm` acepta un código de <RepositoryFact name="twoFactorCodeLength" /> dígitos (`InputOTP`) o, tras cambiar de modo, un código de respaldo, y envía `trustDevice: true`. Si el código es correcto, `finishSignIn` de `useAuthRedirect` continúa a `/auth/callback`. Cada código de respaldo sirve para iniciar sesión una vez.
 
 Las longitudes de los códigos están en `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` es <RepositoryFact name="twoFactorCodeLength" /> y los códigos de respaldo tienen de <RepositoryFact name="backupCodeMinLength" /> a <RepositoryFact name="backupCodeMaxLength" /> caracteres.
+
+## Obligatoria para el personal [#staff]
+
+El personal, es decir, los roles que tienen `admin: ["access"]` (`STAFF_PERMISSION` en `auth.access.ts`, hoy administrador y editor), solo usa la consola con la 2FA activada. `lacksStaffTwoFactor` lo decide a partir del rol y de `twoFactorEnabled` de la sesión, y tres sitios lo comprueban:
+
+- `requireAdmin` envía al personal sin 2FA desde cualquier página de `/admin` a la pestaña **Seguridad** de `/app/settings`, donde `TwoFactorCard` explica el motivo. Desactivar la 2FA más tarde lo devuelve allí.
+- `authorized(...)` rechaza con `TWO_FACTOR_REQUIRED` toda función de servidor que nombra un permiso, mientras que las que no lo nombran, entre ellas los ajustes de la propia cuenta, siguen funcionando.
+- El plugin `staff-two-factor` rechaza con `TWO_FACTOR_REQUIRED` los endpoints `/admin/*` del propio Better Auth, salvo `/admin/stop-impersonating`, para que un administrador siempre pueda terminar una suplantación.
+
+Quien inicia sesión solo con GitHub o Google establece primero una contraseña, como se explica arriba.

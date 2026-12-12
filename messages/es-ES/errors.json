@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Algo ha salido mal. Inténtalo de nuevo.",
     "NOT_FOUND": "No se ha encontrado.",
     "TOO_MANY_REQUESTS": "Demasiados intentos. Vuelve a intentarlo dentro de un momento.",
+    "TWO_FACTOR_REQUIRED": "Activa la autenticación de dos factores antes de usar la consola de administración.",
     "UNAUTHORIZED": "Debes iniciar sesión para continuar.",
     "VALIDATION": "Revisa el formulario e inténtalo de nuevo."
   }

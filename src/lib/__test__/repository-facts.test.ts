@@ -11,6 +11,7 @@ import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/
 import packageJson from "~/package.json"
 import { FLOWS } from "~/scripts/check-flows"
 import { LINK_COMMENT_WORDS } from "~/scripts/code-style-lint-plugin"
+import { PAGE_HTML_MAX_KILOBYTES } from "~/scripts/page-limits"
 import {
   collectCoverageScope,
   collectFlowTables,
@@ -99,6 +100,10 @@ describe("collectRepositoryFacts", () => {
       workerMaxFiles: WORKER_MAX_FILES,
       workerMaxMebibytes: WORKER_MAX_MEBIBYTES,
     })
+  })
+
+  it("reads the HTML budget of a prerendered page that the build verification enforces", () => {
+    expect(collectRepositoryFacts(configWith())([])).toMatchObject({ pageHtmlMaxKilobytes: PAGE_HTML_MAX_KILOBYTES })
   })
 
   it("measures AGENTS.md as wc does, so the blog prints the size of the file agents read", () => {

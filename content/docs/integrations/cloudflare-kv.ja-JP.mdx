@@ -9,7 +9,7 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 ## GitHub のスター数
 
-サイトに表示する GitHub のスター数で、`src/lib/github.ts` に実装されています。
+サイトに表示する GitHub のスター数で、`src/lib/github-stars.ts` に実装されています。
 
 - `readStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。サーバー関数 `getStarCount` とドキュメントの書き換え `rewriteStarCount`（`src/lib/github.rewrite.ts`）の両方がこれを呼びます。
 - エントリーがない場合は、<RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />のタイムアウトで GitHub API からリポジトリを取得してスター数を返し、`waitUntil` で `count` と `fetchedAt` を KV に書き込みます。

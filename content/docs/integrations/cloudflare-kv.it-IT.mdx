@@ -9,7 +9,7 @@ Ogni ambiente collega un namespace KV come `CACHE`. Contiene tre voci, che il Wo
 
 ## Conteggio delle stelle GitHub
 
-Il conteggio delle stelle mostrato sul sito, implementato in `src/lib/github.ts`:
+Il conteggio delle stelle mostrato sul sito, implementato in `src/lib/github-stars.ts`:
 
 - `readStarCount` legge la voce `github:<owner>/<repo>:stars`; la chiamano sia la funzione server `getStarCount` sia la riscrittura del documento `rewriteStarCount` (`src/lib/github.rewrite.ts`).
 - Se la voce non esiste, recupera il repository dall’API di GitHub con un timeout di <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, restituisce il conteggio e scrive `count` e `fetchedAt` in KV con `waitUntil`.

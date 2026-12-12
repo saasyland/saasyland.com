@@ -9,7 +9,7 @@ metaDescription: "Простір імен KV, який кожне середов
 
 ## Кількість зірок на GitHub
 
-Кількість зірок, яку показує сайт; реалізацію розміщено в `src/lib/github.ts`:
+Кількість зірок, яку показує сайт; реалізацію розміщено в `src/lib/github-stars.ts`:
 
 - `readStarCount` зчитує запис `github:<owner>/<repo>:stars`; її викликають і серверна функція `getStarCount`, і переписування документа `rewriteStarCount` (`src/lib/github.rewrite.ts`).
 - Якщо запису немає, функція отримує репозиторій через GitHub API з тайм-аутом <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, повертає кількість і записує `count` та `fetchedAt` у KV за допомогою `waitUntil`.

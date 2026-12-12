@@ -157,14 +157,14 @@ Zasady, które za nią stoją: to, co decyduje o dostępie, przechowuj w spójny
 
 saasyland.com stosuje tę tabelę za pomocą bindingów zadeklarowanych w `wrangler.jsonc`:
 
-| Binding     | Produkt                  | Co przechowuje                                                                                                                                               | Gdzie w kodzie                                                                  |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `ASSETS`    | Zasoby statyczne Workers | Prerenderowane strony, skrypty, style, czcionki i obrazy z builda                                                                                            | `src/server.ts`                                                                 |
-| `DB`        | D1                       | Użytkowników, sesje, licencje, kopie zamówień z Polara, kursy, filmy i liczniki limitów żądań                                                                | `src/integrations/drizzle-orm/` i `src/modules/`                                |
-| `CACHE`     | KV                       | Trzy wpisy, które da się w każdej chwili pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub i liczbę gwiazdek na GitHubie | `src/lib/polar-prices.ts`, `src/integrations/github-app/` i `src/lib/github.ts` |
-| `MEDIA`     | R2                       | Filmy i okładki kursów oraz materiały lekcji                                                                                                                 | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`   |
-| `BUNDLES`   | R2                       | Paczkę szablonów każdego wydania CLI                                                                                                                         | `src/modules/license/`                                                          |
-| `ANALYTICS` | Workers Analytics Engine | Odsłony stron i rozpoczęte płatności, liczone bez plików cookie                                                                                              | `src/lib/page-view-counter.ts` i `src/lib/checkout-counter.ts`                  |
+| Binding     | Produkt                  | Co przechowuje                                                                                                                                               | Gdzie w kodzie                                                                        |
+| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `ASSETS`    | Zasoby statyczne Workers | Prerenderowane strony, skrypty, style, czcionki i obrazy z builda                                                                                            | `src/server.ts`                                                                       |
+| `DB`        | D1                       | Użytkowników, sesje, licencje, kopie zamówień z Polara, kursy, filmy i liczniki limitów żądań                                                                | `src/integrations/drizzle-orm/` i `src/modules/`                                      |
+| `CACHE`     | KV                       | Trzy wpisy, które da się w każdej chwili pobrać ponownie: ceny i rabaty regionalne z Polara, token instalacji aplikacji GitHub i liczbę gwiazdek na GitHubie | `src/lib/polar-prices.ts`, `src/integrations/github-app/` i `src/lib/github-stars.ts` |
+| `MEDIA`     | R2                       | Filmy i okładki kursów oraz materiały lekcji                                                                                                                 | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`         |
+| `BUNDLES`   | R2                       | Paczkę szablonów każdego wydania CLI                                                                                                                         | `src/modules/license/`                                                                |
+| `ANALYTICS` | Workers Analytics Engine | Odsłony stron i rozpoczęte płatności, liczone bez plików cookie                                                                                              | `src/lib/page-view-counter.ts` i `src/lib/checkout-counter.ts`                        |
 
 Nie ma jeszcze żadnego Durable Object: liczniki limitów żądań są w D1, co pokazuje sekcja o limitach żądań, a odsłony stron trafiają do Analytics Engine.
 
@@ -499,7 +499,7 @@ Przestrzeń nazw `CACHE` w saasyland.com przechowuje trzy wpisy i każdy z nich 
 
 Wpis przechowuje swoją wartość razem z czasem pobrania, kod, który go czyta, waliduje ją przez Zod, a brakujący lub uszkodzony wpis jest pobierany ponownie. Nieaktualna liczba gwiazdek jest serwowana bez zmian i odświeżana w tle:
 
-```ts title="src/lib/github.ts"
+```ts title="src/lib/github-stars.ts"
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 

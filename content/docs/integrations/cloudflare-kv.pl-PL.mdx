@@ -9,7 +9,7 @@ Każde środowisko wiąże przestrzeń nazw KV jako `CACHE`. Przechowuje ona trz
 
 ## Liczba gwiazdek na GitHubie
 
-Liczbę gwiazdek widoczną na stronie obsługuje `src/lib/github.ts`:
+Liczbę gwiazdek widoczną na stronie obsługuje `src/lib/github-stars.ts`:
 
 - `readStarCount` odczytuje wpis `github:<owner>/<repo>:stars`; wywołują ją funkcja serwerowa `getStarCount` i przepisanie dokumentu `rewriteStarCount` (`src/lib/github.rewrite.ts`).
 - Gdy wpisu nie ma, pobiera dane repozytorium z API GitHuba z limitem czasu <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, zwraca liczbę gwiazdek i zapisuje `count` oraz `fetchedAt` w KV za pomocą `waitUntil`.

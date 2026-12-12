@@ -9,7 +9,7 @@ Every environment binds a KV namespace as `CACHE`. It holds three entries, each 
 
 ## GitHub star count
 
-The star count shown on the site, implemented in `src/lib/github.ts`:
+The star count shown on the site, implemented in `src/lib/github-stars.ts`:
 
 - `readStarCount` reads the `github:<owner>/<repo>:stars` entry; the server function `getStarCount` and the document rewrite `rewriteStarCount` (`src/lib/github.rewrite.ts`) both call it.
 - Without an entry, it fetches the repository from the GitHub API with a timeout of <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, returns the count and writes `count` and `fetchedAt` to KV with `waitUntil`.

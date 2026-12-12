@@ -26,7 +26,7 @@ socialProviders: {
 
 Ще до збірки `bun run deploy:<environment>` відхиляє ідентифікатор клієнта, який провайдер не прийняв би: `scripts/prepare-deploy-secrets.ts` завершується помилкою на заглушці, як-от `[UPDATE]`, у будь-якому секреті, а перевірка розгортання [можливості](/docs/conventions/testing#tests-follow-the-features) автентифікації, `auth:verify`, не проходить, якщо <RepositoryFact name="oauthClientIdVariables" /> у `.env.<environment>` не містять ідентифікатора клієнта у форматі свого провайдера. Після розгортання `scripts/verify-deployment.ts` починає вхід через кожного провайдера на розгорнутому домені й завершується помилкою, якщо URL-адреса авторизації провайдера не розташована на його хості, містить `client_id` не у форматі цього провайдера або `redirect_uri`, що не веде назад на той самий домен ([Скрипти проєкту](/docs/tooling/scripts)). Як виправити помилку Google `Error 401: invalid_client`, пояснює сторінка [Розв’язання проблем](/docs/reference/troubleshooting).
 
-Облікові дані GitHub також використовуються для запиту кількості зірок репозиторію в `src/lib/github.ts`.
+Облікові дані GitHub також використовуються для запиту кількості зірок репозиторію в `src/lib/github-stars.ts`.
 
 ## Пов’язані посібники
 

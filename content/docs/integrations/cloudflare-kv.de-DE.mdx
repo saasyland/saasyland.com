@@ -9,7 +9,7 @@ Jede Umgebung bindet einen KV-Namespace als `CACHE`. Er enthält drei Einträge,
 
 ## Anzahl der GitHub-Sterne
 
-Die auf der Website angezeigte Anzahl der GitHub-Sterne, implementiert in `src/lib/github.ts`:
+Die auf der Website angezeigte Anzahl der GitHub-Sterne, implementiert in `src/lib/github-stars.ts`:
 
 - `readStarCount` liest den Eintrag `github:<owner>/<repo>:stars`; die Serverfunktion `getStarCount` und die Umschreibung des Dokuments `rewriteStarCount` (`src/lib/github.rewrite.ts`) rufen sie beide auf.
 - Ohne Eintrag ruft die Funktion das Repository mit einem Timeout von <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" /> über die GitHub-API ab, gibt die Anzahl zurück und schreibt `count` und `fetchedAt` mit `waitUntil` in KV.

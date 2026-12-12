@@ -9,7 +9,7 @@ Chaque environnement lie un espace de noms KV sous le nom `CACHE`. Il contient t
 
 ## Nombre d’étoiles GitHub
 
-Le nombre d’étoiles affiché sur le site, implémenté dans `src/lib/github.ts` :
+Le nombre d’étoiles affiché sur le site, implémenté dans `src/lib/github-stars.ts` :
 
 - `readStarCount` lit l’entrée `github:<owner>/<repo>:stars` ; la fonction serveur `getStarCount` et la réécriture du document `rewriteStarCount` (`src/lib/github.rewrite.ts`) l’appellent toutes deux.
 - En l’absence d’entrée, elle récupère le dépôt via l’API GitHub avec un délai d’expiration de <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, renvoie le nombre et écrit `count` et `fetchedAt` dans KV avec `waitUntil`.

@@ -162,14 +162,14 @@ Die Regeln dahinter: Was über den Zugriff entscheidet, liegt an einem konsisten
 
 saasyland.com folgt der Tabelle mit diesen Bindings, deklariert in `wrangler.jsonc`:
 
-| Binding     | Produkt                      | Was es enthält                                                                                                                                                             | Wo im Code                                                                        |
-| ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ASSETS`    | Statische Assets von Workers | Vorgerenderte Seiten, Skripte, Styles, Schriften und Bilder aus dem Build                                                                                                  | `src/server.ts`                                                                   |
-| `DB`        | D1                           | Nutzer, Sitzungen, Lizenzen, Kopien der Bestellungen von Polar, Kurse, Videos und die Zähler des Rate-Limitings                                                            | `src/integrations/drizzle-orm/` und `src/modules/`                                |
-| `CACHE`     | KV                           | Drei Einträge, die sich jederzeit neu abrufen lassen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne | `src/lib/polar-prices.ts`, `src/integrations/github-app/` und `src/lib/github.ts` |
-| `MEDIA`     | R2                           | Kursvideos, Titelbilder der Kurse und Lektionsmaterialien                                                                                                                  | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`     |
-| `BUNDLES`   | R2                           | Das Vorlagen-Bundle jedes Releases der CLI                                                                                                                                 | `src/modules/license/`                                                            |
-| `ANALYTICS` | Workers Analytics Engine     | Seitenaufrufe und gestartete Checkouts, gezählt ohne Cookies                                                                                                               | `src/lib/page-view-counter.ts` und `src/lib/checkout-counter.ts`                  |
+| Binding     | Produkt                      | Was es enthält                                                                                                                                                             | Wo im Code                                                                              |
+| ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ASSETS`    | Statische Assets von Workers | Vorgerenderte Seiten, Skripte, Styles, Schriften und Bilder aus dem Build                                                                                                  | `src/server.ts`                                                                         |
+| `DB`        | D1                           | Nutzer, Sitzungen, Lizenzen, Kopien der Bestellungen von Polar, Kurse, Videos und die Zähler des Rate-Limitings                                                            | `src/integrations/drizzle-orm/` und `src/modules/`                                      |
+| `CACHE`     | KV                           | Drei Einträge, die sich jederzeit neu abrufen lassen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne | `src/lib/polar-prices.ts`, `src/integrations/github-app/` und `src/lib/github-stars.ts` |
+| `MEDIA`     | R2                           | Kursvideos, Titelbilder der Kurse und Lektionsmaterialien                                                                                                                  | `src/modules/video/`, `src/modules/course/`, `src/modules/lesson-attachment/`           |
+| `BUNDLES`   | R2                           | Das Vorlagen-Bundle jedes Releases der CLI                                                                                                                                 | `src/modules/license/`                                                                  |
+| `ANALYTICS` | Workers Analytics Engine     | Seitenaufrufe und gestartete Checkouts, gezählt ohne Cookies                                                                                                               | `src/lib/page-view-counter.ts` und `src/lib/checkout-counter.ts`                        |
 
 Ein Durable Object gibt es noch nicht: Die Rate-Limit-Zähler liegen in D1, wie der Abschnitt über Rate-Limiting zeigt, und die Seitenaufrufe landen in Analytics Engine.
 
@@ -504,7 +504,7 @@ Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon
 
 Der Eintrag speichert seinen Wert mit dem Zeitpunkt des Abrufs, der Leser validiert ihn mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Eine veraltete Anzahl der Sterne wird unverändert ausgeliefert und im Hintergrund aktualisiert:
 
-```ts title="src/lib/github.ts"
+```ts title="src/lib/github-stars.ts"
 export const readStarCount = async (): Promise<number> => {
   const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
 

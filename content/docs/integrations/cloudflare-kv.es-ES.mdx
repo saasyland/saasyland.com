@@ -9,7 +9,7 @@ Todos los entornos vinculan un espacio de nombres de KV como `CACHE`. Contiene t
 
 ## Recuento de estrellas de GitHub
 
-El recuento de estrellas que se muestra en el sitio, implementado en `src/lib/github.ts`:
+El recuento de estrellas que se muestra en el sitio, implementado en `src/lib/github-stars.ts`:
 
 - `readStarCount` lee la entrada `github:<owner>/<repo>:stars`; la llaman la función de servidor `getStarCount` y la reescritura del documento `rewriteStarCount` (`src/lib/github.rewrite.ts`).
 - Si no hay entrada, obtiene el repositorio de la API de GitHub con un tiempo de espera de <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />, devuelve el recuento y escribe `count` y `fetchedAt` en KV con `waitUntil`.

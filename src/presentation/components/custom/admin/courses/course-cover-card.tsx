@@ -34,6 +34,16 @@ import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { encodeImages } from "~/src/lib/image-encoding"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -176,17 +186,29 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2">
           {course.cover !== null && (
-            <Button
-              isPending={remove.isPending}
-              onPress={() => {
-                remove.mutate({ courseId: course.id })
-              }}
-              size="sm"
-              variant="outline"
-            >
-              <Trash2 aria-hidden className="size-4" />
-              {t("remove")}
-            </Button>
+            <AlertDialogTrigger>
+              <Button isPending={remove.isPending} size="sm" variant="outline">
+                <Trash2 aria-hidden className="size-4" />
+                {t("remove")}
+              </Button>
+              <AlertDialog>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("removeDialog.title")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("removeDialog.description")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onPress={() => {
+                      remove.mutate({ courseId: course.id })
+                    }}
+                    variant="destructive"
+                  >
+                    {t("removeDialog.confirm")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialog>
+            </AlertDialogTrigger>
           )}
           <Button isPending={isUploading} size="sm" type="submit">
             {t(course.cover === null ? "upload" : "replace")}

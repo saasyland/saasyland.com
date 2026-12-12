@@ -200,6 +200,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     await page.goto(editor, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await card.getByRole("button", { name: "Remove cover" }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove cover" }).click()
     await expect(page.getByText("Cover removed").last()).toBeVisible()
     await expect(card.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
 

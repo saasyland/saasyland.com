@@ -171,7 +171,7 @@ Das Kursformular (`course-form.tsx`) hat diese Felder:
 
 ### Titelbild [#cover]
 
-Die Karte **Cover** unter dem Kursformular (`course-cover-card.tsx`) zeigt das Titelbild des Kurses oder sein Symbol auf einem türkisen Schimmer. **Bild auswählen** nimmt eine Datei im Format <RepositoryFact name="courseCoverSourceTypes" /> mit höchstens <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Cover hochladen**, oder **Cover ersetzen**, sobald es eines gibt, schneidet es im Browser von der Mitte aus auf 16:9 zu und kodiert es mit `encodeImages` (`src/lib/image-encoding.ts`) in jeder Breite als WebP, in einem Browser, der kein WebP kodieren kann, als JPEG, und sendet die Größen in einer Anfrage. **Cover entfernen** bringt das Symbol zurück. Ein Kurs bekommt ein Titelbild, sobald es ihn gibt, deshalb steht die Karte im Kurseditor und nicht im Formular zum Anlegen.
+Die Karte **Cover** unter dem Kursformular (`course-cover-card.tsx`) zeigt das Titelbild des Kurses oder sein Symbol auf einem türkisen Schimmer. **Bild auswählen** nimmt eine Datei im Format <RepositoryFact name="courseCoverSourceTypes" /> mit höchstens <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Cover hochladen**, oder **Cover ersetzen**, sobald es eines gibt, schneidet es im Browser von der Mitte aus auf 16:9 zu und kodiert es mit `encodeImages` (`src/lib/image-encoding.ts`) in jeder Breite als WebP, in einem Browser, der kein WebP kodieren kann, als JPEG, und sendet die Größen in einer Anfrage. **Cover entfernen** bringt das Symbol zurück. Ein Kurs bekommt ein Titelbild, sobald es ihn gibt, deshalb steht die Karte im Kurseditor und nicht im Formular zum Anlegen. **Cover entfernen** fragt vorher nach einer Bestätigung.
 
 ### Lehrplan
 

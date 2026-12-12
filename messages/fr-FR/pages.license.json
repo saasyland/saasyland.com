@@ -100,7 +100,14 @@
     "activated": "Activée le {date}",
     "deactivate": "Libérer cette activation",
     "deactivating": "Libération…",
-    "success": "Activation libérée."
+    "success": "Activation libérée.",
+    "deactivateLabel": "Libérer l’activation de {machine}",
+    "confirm": {
+      "title": "Libérer cette activation ?",
+      "description": "{machine} ne pourra plus utiliser la clé tant que vous ne l’y aurez pas activée de nouveau.",
+      "cancel": "La garder",
+      "action": "Libérer l’activation"
+    }
   },
   "back": "Retour à la vue d’ensemble",
   "agreement": "La <licence>Licence commerciale</licence> régit la CLI et vos droits sur les applications générées.",
@@ -114,5 +121,9 @@
     "pending": "Clé en cours d’émission"
   },
   "keyAwaitsConfirmation": "Votre clé apparaîtra ici dès que vous aurez confirmé votre adresse e-mail. Ouvrez le lien envoyé à <address>{email}</address>.",
-  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>."
+  "deletion": "<strong>Votre licence {tier} prend fin avec le compte.</strong> Sa clé cesse de fonctionner dans la CLI et les leçons payantes ne sont plus accessibles. La suppression ne rembourse rien : pour vous rétracter de l’achat, utilisez d’abord la <withdrawal>fonction de rétractation</withdrawal>.",
+  "keyDelayed": {
+    "body": "Votre clé met plus de temps que d’habitude à arriver. Vérifiez de nouveau dans une minute et, si elle n’est toujours pas là, écrivez à <mail>{email}</mail> : nous l’émettrons manuellement.",
+    "retry": "Vérifier de nouveau"
+  }
 }

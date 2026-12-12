@@ -78,7 +78,13 @@
     "disconnect": "Scollega",
     "disconnectLabel": "Scollega {provider}",
     "lastMethod": "È il tuo unico metodo di accesso. Imposta una password o collega un altro account prima di scollegarlo.",
-    "disconnected": "{provider} è scollegato."
+    "disconnected": "{provider} è scollegato.",
+    "disconnectDialog": {
+      "title": "Scollegare {provider}?",
+      "description": "Non potrai più accedere con {provider} finché non lo colleghi di nuovo.",
+      "cancel": "Annulla",
+      "confirm": "Scollega"
+    }
   },
   "sessions": {
     "title": "Sessioni",
@@ -96,7 +102,19 @@
     "revoked": "Quel dispositivo è stato disconnesso.",
     "othersRevoked": "Tutti gli altri dispositivi sono stati disconnessi.",
     "noOthers": "Nessun altro dispositivo è connesso.",
-    "separator": " · "
+    "separator": " · ",
+    "revokeOthersDialog": {
+      "title": "Disconnettere gli altri dispositivi?",
+      "description": "Gli altri dispositivi dovranno accedere di nuovo per usare il tuo account. Questo dispositivo resta connesso.",
+      "cancel": "Annulla",
+      "confirm": "Disconnetti gli altri dispositivi"
+    },
+    "revokeDialog": {
+      "title": "Disconnettere {device}?",
+      "description": "Quel dispositivo dovrà accedere di nuovo per usare il tuo account.",
+      "cancel": "Annulla",
+      "confirm": "Disconnetti"
+    }
   },
   "delete": {
     "title": "Elimina l’account",

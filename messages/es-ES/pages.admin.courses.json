@@ -98,7 +98,13 @@
     "remove": "Quitar portada",
     "uploaded": "Portada guardada",
     "removed": "Portada quitada",
-    "unreadable": "No se ha podido leer esta imagen. Prueba con un archivo JPEG o PNG."
+    "unreadable": "No se ha podido leer esta imagen. Prueba con un archivo JPEG o PNG.",
+    "removeDialog": {
+      "title": "¿Quitar la portada?",
+      "description": "La tarjeta, la página y el bloque del curso en la página de inicio vuelven a mostrar su icono sobre un brillo verde azulado.",
+      "cancel": "Cancelar",
+      "confirm": "Quitar portada"
+    }
   },
   "editor": {
     "description": "Edita los detalles y luego construye el temario con capítulos y lecciones.",

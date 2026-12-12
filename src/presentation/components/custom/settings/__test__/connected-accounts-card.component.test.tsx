@@ -62,6 +62,8 @@ const rowOf = (provider: string): HTMLElement => {
 }
 
 const disconnectLabel = (provider: string): string => labels.disconnectLabel.replace("{provider}", provider)
+
+const dialogButton = (name: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name })
 const connectLabel = (provider: string): string => labels.connectLabel.replace("{provider}", provider)
 
 const linkErrorContext = (): ErrorContext => {
@@ -185,9 +187,22 @@ describe("connecting a provider", () => {
 })
 
 describe("disconnecting a provider", () => {
+  it("asks before disconnecting and keeps the provider when the question is cancelled", async () => {
+    const { user } = renderSettings(<ConnectedAccountsCard />, { accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT] })
+    await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
+    await user.click(dialogButton(labels.disconnectDialog.cancel))
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+    })
+    expect(unlinkMock).not.toHaveBeenCalled()
+  })
+
   it("disconnects the provider, says so and refreshes the accounts", async () => {
     const { invalidate, user } = renderSettings(<ConnectedAccountsCard />, { accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT] })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.disconnectDialog.description.replace("{provider}", GITHUB.name))
+    await user.click(dialogButton(labels.disconnectDialog.confirm))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(labels.disconnected.replace("{provider}", GITHUB.name))
@@ -202,6 +217,7 @@ describe("disconnecting a provider", () => {
     const { user } = renderSettings(<ConnectedAccountsCard />, { accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT] })
     const github = screen.getByRole("button", { name: disconnectLabel(GITHUB.name) })
     await user.click(github)
+    await user.click(dialogButton(labels.disconnectDialog.confirm))
 
     await waitFor(() => {
       expect(github).toHaveAttribute("aria-disabled", "true")
@@ -217,6 +233,7 @@ describe("disconnecting a provider", () => {
     unlinkMock.mockRejectedValueOnce(new Error("Network unavailable"))
     const { invalidate, user } = renderSettings(<ConnectedAccountsCard />, { accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT] })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GOOGLE.name) }))
+    await user.click(dialogButton(labels.disconnectDialog.confirm))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)

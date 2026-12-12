@@ -171,7 +171,7 @@ O formulário do curso (`course-form.tsx`) tem estes campos:
 
 ### Capa [#cover]
 
-O card **Capa**, abaixo do formulário do curso (`course-cover-card.tsx`), mostra a capa do curso ou seu ícone sobre um brilho verde-azulado. **Escolher uma imagem** aceita um arquivo <RepositoryFact name="courseCoverSourceTypes" /> de no máximo <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Enviar capa**, ou **Substituir capa** quando já existe uma, recorta a imagem em 16:9 a partir do centro no navegador e a codifica em cada largura com `encodeImages` (`src/lib/image-encoding.ts`), em WebP, ou em JPEG em um navegador que não codifica WebP, e envia os tamanhos em uma única requisição. **Remover capa** traz o ícone de volta. Um curso recebe uma capa depois de existir, por isso o card fica no editor do curso, e não no formulário de criação.
+O card **Capa**, abaixo do formulário do curso (`course-cover-card.tsx`), mostra a capa do curso ou seu ícone sobre um brilho verde-azulado. **Escolher uma imagem** aceita um arquivo <RepositoryFact name="courseCoverSourceTypes" /> de no máximo <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Enviar capa**, ou **Substituir capa** quando já existe uma, recorta a imagem em 16:9 a partir do centro no navegador e a codifica em cada largura com `encodeImages` (`src/lib/image-encoding.ts`), em WebP, ou em JPEG em um navegador que não codifica WebP, e envia os tamanhos em uma única requisição. **Remover capa** traz o ícone de volta. Um curso recebe uma capa depois de existir, por isso o card fica no editor do curso, e não no formulário de criação. **Remover capa** pede antes uma confirmação.
 
 ### Conteúdo programático
 

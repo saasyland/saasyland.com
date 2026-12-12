@@ -14,6 +14,16 @@ import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-se
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -79,18 +89,34 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
         </div>
       </div>
       {!isCurrent && (
-        <Button
-          aria-label={t("auth.security.sessions.revokeLabel", { device })}
-          className="shrink-0"
-          isPending={revokeSession.isPending}
-          onPress={() => {
-            revokeSession.mutate({ sessionId: session.id })
-          }}
-          size="sm"
-          variant="outline"
-        >
-          {t("auth.security.sessions.revoke")}
-        </Button>
+        <AlertDialogTrigger>
+          <Button
+            aria-label={t("auth.security.sessions.revokeLabel", { device })}
+            className="shrink-0"
+            isPending={revokeSession.isPending}
+            size="sm"
+            variant="outline"
+          >
+            {t("auth.security.sessions.revoke")}
+          </Button>
+          <AlertDialog>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("auth.security.sessions.revokeDialog.title", { device })}</AlertDialogTitle>
+              <AlertDialogDescription>{t("auth.security.sessions.revokeDialog.description", { device })}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("auth.security.sessions.revokeDialog.cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                onPress={() => {
+                  revokeSession.mutate({ sessionId: session.id })
+                }}
+                variant="destructive"
+              >
+                {t("auth.security.sessions.revokeDialog.confirm")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialog>
+        </AlertDialogTrigger>
       )}
     </li>
   )

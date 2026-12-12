@@ -12,6 +12,16 @@ import { revokeOtherSessionsMutation } from "~/src/modules/session/use-cases/rev
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -58,16 +68,28 @@ export const SessionsCard = (): JSX.Element => {
       </CardContent>
       {others.length > 0 && (
         <CardFooter className="justify-end">
-          <Button
-            isPending={revokeOtherSessions.isPending}
-            onPress={() => {
-              revokeOtherSessions.mutate()
-            }}
-            size="sm"
-            variant="outline"
-          >
-            {t("revokeOthers")}
-          </Button>
+          <AlertDialogTrigger>
+            <Button isPending={revokeOtherSessions.isPending} size="sm" variant="outline">
+              {t("revokeOthers")}
+            </Button>
+            <AlertDialog>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("revokeOthersDialog.title")}</AlertDialogTitle>
+                <AlertDialogDescription>{t("revokeOthersDialog.description")}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("revokeOthersDialog.cancel")}</AlertDialogCancel>
+                <AlertDialogAction
+                  onPress={() => {
+                    revokeOtherSessions.mutate()
+                  }}
+                  variant="destructive"
+                >
+                  {t("revokeOthersDialog.confirm")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialog>
+          </AlertDialogTrigger>
         </CardFooter>
       )}
     </Card>

@@ -100,7 +100,14 @@
     "activated": "Aktywowano {date}",
     "deactivate": "Zwolnij miejsce",
     "deactivating": "Zwalnianie…",
-    "success": "Miejsce aktywacji zwolnione."
+    "success": "Miejsce aktywacji zwolnione.",
+    "deactivateLabel": "Zwolnij miejsce urządzenia {machine}",
+    "confirm": {
+      "title": "Zwolnić to miejsce?",
+      "description": "Urządzenie {machine} nie będzie mogło używać klucza, dopóki nie aktywujesz go tam ponownie.",
+      "cancel": "Zostaw",
+      "action": "Zwolnij miejsce"
+    }
   },
   "back": "Wróć do przeglądu",
   "agreement": "<licence>Licencja komercyjna</licence> określa zasady korzystania z CLI i prawa do wygenerowanych aplikacji.",
@@ -114,5 +121,9 @@
     "pending": "Trwa wydawanie klucza"
   },
   "keyAwaitsConfirmation": "Klucz pojawi się tutaj, gdy potwierdzisz adres e-mail. Otwórz link, który wysłaliśmy na adres <address>{email}</address>.",
-  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>."
+  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>.",
+  "keyDelayed": {
+    "body": "Wydanie klucza trwa dłużej niż zwykle. Sprawdź ponownie za minutę, a jeśli klucz nadal się nie pojawi, napisz na <mail>{email}</mail>, a wydamy go ręcznie.",
+    "retry": "Sprawdź ponownie"
+  }
 }

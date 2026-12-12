@@ -149,6 +149,7 @@ test.describe("account security settings", () => {
     const sessions = card(page, "Sessions")
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out", exact: true }).click()
     await expect(page.getByText("That device is signed out.")).toBeVisible()
     await expect(sessions.getByRole("listitem")).toHaveCount(2)
     await expectSignedOut(firefox.page)
@@ -156,6 +157,7 @@ test.describe("account security settings", () => {
     await expect(iphone.page).toHaveURL(/\/app\/?$/u)
 
     await sessions.getByRole("button", { name: "Sign out other devices" }).click()
+    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out other devices" }).click()
     await expect(page.getByText("Every other device is signed out.")).toBeVisible()
     await expect(sessions.getByText("No other device is signed in.")).toBeVisible()
     await expectSignedOut(iphone.page)
@@ -279,10 +281,12 @@ test.describe("account security settings", () => {
     await authPage.waitForHydration(accounts)
     await expect(github).toContainText("Connected")
     const disconnect = github.getByRole("button", { name: "Disconnect GitHub" })
+    const confirmDisconnect = page.getByRole("alertdialog").getByRole("button", { name: "Disconnect", exact: true })
     await expect(async () => {
-      if (await disconnect.isVisible()) {
+      if (!(await confirmDisconnect.isVisible()) && (await disconnect.isVisible())) {
         await disconnect.click()
       }
+      await confirmDisconnect.click({ timeout: DISCONNECT_SETTLE_MS })
       await expect(github).toContainText("Not connected", { timeout: DISCONNECT_SETTLE_MS })
     }).toPass()
     await expect(page.getByText("GitHub is disconnected.")).toBeVisible()
@@ -303,6 +307,7 @@ test.describe("account security settings", () => {
     await setPassword.getByRole("button", { name: "Set password" }).click()
     await expect(page.getByText("Your password was set, and every other device was signed out.")).toBeVisible()
     await github.getByRole("button", { name: "Disconnect GitHub" }).click()
+    await confirmDisconnect.click()
     await expect(github).toContainText("Not connected")
 
     await signOut(page, authPage)

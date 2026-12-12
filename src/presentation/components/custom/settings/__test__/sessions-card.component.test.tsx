@@ -83,6 +83,10 @@ const rowOf = (device: string): HTMLElement => {
 
 const signOutLabel = (device: string): string => labels.revokeLabel.replace("{device}", device)
 
+const confirmIn = (action: string): void => {
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action }))
+}
+
 beforeEach(() => {
   revokeMock.mockReset().mockResolvedValue(REVOKED)
   revokeOthersMock.mockReset().mockResolvedValue(REVOKED)
@@ -159,6 +163,7 @@ describe("naming a session's device", () => {
     expect(row.querySelector(".lucide-smartphone") !== null).toBe(isMobile)
     expect(row.querySelector(".lucide-laptop") !== null).toBe(!isMobile)
     fireEvent.click(within(row).getByRole("button", { name: signOutLabel(device) }))
+    confirmIn(labels.revokeDialog.confirm)
 
     await waitFor(() => {
       expect(revokeMock).toHaveBeenCalledExactlyOnceWith({ sessionId: OTHER_SESSION.id }, expect.anything())
@@ -204,9 +209,26 @@ describe("a session's location and activity", () => {
 })
 
 describe("signing out a device", () => {
+  it.each([
+    { button: signOutLabel("Chrome on macOS"), cancel: labels.revokeDialog.cancel },
+    { button: labels.revokeOthers, cancel: labels.revokeOthersDialog.cancel },
+  ])("asks before $button and keeps every session when the question is cancelled", async ({ button, cancel }) => {
+    renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    fireEvent.click(screen.getByRole("button", { name: button }))
+    confirmIn(cancel)
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+    })
+    expect(revokeMock).not.toHaveBeenCalled()
+    expect(revokeOthersMock).not.toHaveBeenCalled()
+  })
+
   it("signs out the selected session and refreshes the sessions", async () => {
     const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
     fireEvent.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeDialog.title.replace("{device}", "Chrome on macOS"))
+    confirmIn(labels.revokeDialog.confirm)
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.revoked)
@@ -222,6 +244,7 @@ describe("signing out a device", () => {
     renderSessions([CURRENT_SESSION, OTHER_SESSION])
     const button = screen.getByRole("button", { name: signOutLabel("Chrome on macOS") })
     fireEvent.click(button)
+    confirmIn(labels.revokeDialog.confirm)
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
@@ -246,6 +269,8 @@ describe("signing out a device", () => {
     const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
     const button = screen.getByRole("button", { name: labels.revokeOthers })
     fireEvent.click(button)
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeOthersDialog.description)
+    confirmIn(labels.revokeOthersDialog.confirm)
     await waitFor(() => {
       expect(button).toHaveAttribute("aria-disabled", "true")
     })
@@ -261,12 +286,13 @@ describe("signing out a device", () => {
   })
 
   it.each([
-    { button: signOutLabel("Chrome on macOS"), mutation: revokeMock },
-    { button: labels.revokeOthers, mutation: revokeOthersMock },
-  ])("reports a failed $button without refreshing the sessions", async ({ button, mutation }) => {
+    { button: signOutLabel("Chrome on macOS"), confirm: labels.revokeDialog.confirm, mutation: revokeMock },
+    { button: labels.revokeOthers, confirm: labels.revokeOthersDialog.confirm, mutation: revokeOthersMock },
+  ])("reports a failed $button without refreshing the sessions", async ({ button, confirm, mutation }) => {
     mutation.mockRejectedValueOnce(new Error("Network unavailable"))
     const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
     fireEvent.click(screen.getByRole("button", { name: button }))
+    confirmIn(confirm)
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)

@@ -98,7 +98,13 @@
     "remove": "Cover entfernen",
     "uploaded": "Cover gespeichert",
     "removed": "Cover entfernt",
-    "unreadable": "Dieses Bild konnte nicht gelesen werden. Versuche es mit einer JPEG- oder PNG-Datei."
+    "unreadable": "Dieses Bild konnte nicht gelesen werden. Versuche es mit einer JPEG- oder PNG-Datei.",
+    "removeDialog": {
+      "title": "Cover entfernen?",
+      "description": "Karte, Seite und Kachel der Landingpage des Kurses zeigen dann wieder sein Symbol auf einem türkisen Schimmer.",
+      "cancel": "Abbrechen",
+      "confirm": "Cover entfernen"
+    }
   },
   "editor": {
     "description": "Bearbeite die Details und baue dann den Lehrplan aus Kapiteln und Lektionen auf.",

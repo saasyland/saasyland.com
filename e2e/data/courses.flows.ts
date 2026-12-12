@@ -599,7 +599,7 @@ export const COURSES_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-course-cover",
     outcome:
-      "The admin uploads a cover for a course, and /courses, the landing page's course block and the course page with its link preview show it; removing it brings back the icon on a teal glow",
+      "The admin uploads a cover for a course, and /courses, the landing page's course block and the course page with its link preview show it; removing it after a confirmation brings back the icon on a teal glow",
     status: FLOW_STATUS.COVERED,
     tests: [COURSE_COVER],
   },

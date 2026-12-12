@@ -23,7 +23,7 @@ metaDescription: "ログインした国を記録する D1 上の Better Auth の
 
 ## UI
 
-`/app/settings` と `/admin/settings` の **セキュリティ** タブは、`SessionsCard`（`src/presentation/components/custom/settings/sessions-card.tsx`）を、このブラウザーを先頭にして表示します。各 `SessionRow` は「Windows の Firefox」のようにブラウザーとシステムを示し、**このデバイス** に印を付け、国、IP アドレス、セッションが最後にアクティブだった日時、ログインした日時を表示します。ほかの各行には **ログアウト** があり、そのアクセシブルネームにはデバイス名が入ります。ほかのデバイスがある間は、カードの最後に **ほかのデバイスをログアウト** が表示されます。パスワードを変更または設定したときも、ほかのすべてのセッションがログアウトされ、一覧が更新されます。
+`/app/settings` と `/admin/settings` の **セキュリティ** タブは、`SessionsCard`（`src/presentation/components/custom/settings/sessions-card.tsx`）を、このブラウザーを先頭にして表示します。各 `SessionRow` は「Windows の Firefox」のようにブラウザーとシステムを示し、**このデバイス** に印を付け、国、IP アドレス、セッションが最後にアクティブだった日時、ログインした日時を表示します。ほかの各行には **ログアウト** があり、そのアクセシブルネームにはデバイス名が入ります。ほかのデバイスがある間は、カードの最後に **ほかのデバイスをログアウト** が表示されます。パスワードを変更または設定したときも、ほかのすべてのセッションがログアウトされ、一覧が更新されます。どのログアウトも、対象を示すダイアログで先に確認し、キャンセルするとすべてのセッションが残ります。
 
 `/admin/users` のユーザーのプロフィールは `UserSessions`（`src/presentation/components/custom/admin/users/user-sessions.tsx`）を表示します。同じ `useSessionDeviceName` による各セッションのデバイス、ログインした日時と最後にアクティブだった日時、そのセッションを失効させるボタン、そして確認のうえですべてのデバイスからユーザーをログアウトさせるボタンがあります。[ユーザー（管理）](/docs/features/users-admin)を参照してください。
 

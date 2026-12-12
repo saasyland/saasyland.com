@@ -18,7 +18,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 - `business_profile` テーブル（`src/modules/business-profile`）は `BUSINESS_PROFILE_ID` の 1 行だけを持ち、この行はテーブルを作るマイグレーションが挿入します。名称とサポート用メールアドレスの初期値は `APP_NAME` と `CONTACT_EMAIL` で、所在地は空、ロゴはありません。
 - **プロフィールを保存** は `updateBusinessProfile` を呼びます。3 つの項目の前後の空白を取り除き、`businessProfileZodSchemas.updateBusinessProfile` で検証します。名称は `BUSINESS_NAME_MAX_LENGTH` 文字以内、メールアドレスは有効な形式、所在地は `BUSINESS_ADDRESS_MAX_LENGTH` 文字以内で、入力した行のまま保存されます。
-- **ロゴをアップロード** は、選んだ画像をブラウザーで `encodeContainedImage`（`src/lib/image-encoding.ts`）により長辺が `BUSINESS_LOGO_MAX_SIDE` に収まるまで縮小し、縦横比と透明部分を保ったまま WebP、WebP をエンコードできないブラウザーでは PNG にします。`uploadBusinessLogo`（レート制限あり）はそれを R2 の `logos/<logoId>.<extension>` に保存してキーを記録し、置き換えた古いロゴを削除します。**ロゴを削除** は `removeBusinessLogo` を呼びます。ロゴは `serveBusinessLogo` が `/media/logos/` 配下で配信します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。
+- **ロゴをアップロード** は、選んだ画像をブラウザーで `encodeContainedImage`（`src/lib/image-encoding.ts`）により長辺が `BUSINESS_LOGO_MAX_SIDE` に収まるまで縮小し、縦横比と透明部分を保ったまま WebP、WebP をエンコードできないブラウザーでは PNG にします。`uploadBusinessLogo`（レート制限あり）はそれを R2 の `logos/<logoId>.<extension>` に保存してキーを記録し、置き換えた古いロゴを削除します。**ロゴを削除** は `removeBusinessLogo` を呼びます。ロゴは `serveBusinessLogo` が `/media/logos/` 配下で配信します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。**ロゴを削除** は、削除する前に確認を求めます。
 - これらのカード以外で、まだプロフィールを読む箇所はありません。フッター、メール、法務ページ、構造化データは引き続き `src/presentation/branding` の定数を表示します。
 
 ## 環境設定
@@ -49,7 +49,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 連携アカウント
 
-`ConnectedAccountsCard` は `OAUTH_PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=security` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。
+`ConnectedAccountsCard` は `OAUTH_PROVIDERS` の GitHub と Google を、それぞれを連携した日付とともに一覧表示します。**連携する** はブラウザーから Better Auth の `linkSocial` を呼び出します。これはプロバイダーを経由して `?tab=security` に戻ってきます。失敗した場合は `?error=` 付きで戻り、カードにその `auth.errors` のメッセージを表示します。Better Auth は、プロバイダー側のアドレスがアカウントのアドレスと異なるアカウントも連携します（`accountLinking.allowDifferentEmails`）。連携を始めるのはログイン中の所有者本人だからです。**連携を解除** は、アカウントの行 ID を渡して `unlinkAccount`（ログイン必須、レート制限）を呼び出します。カードがこれを表示するのは、アカウントにほかのログイン方法がある間だけで、Better Auth もいずれにせよ最後の 1 つの連携解除を拒否します。プロバイダーでしかログインできないアカウントには、先にパスワードを設定するか別のアカウントを連携するよう案内します。**連携を解除** は、先にプロバイダー名を示して確認を求めます。
 
 ## セッション
 

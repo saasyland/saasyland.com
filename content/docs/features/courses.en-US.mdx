@@ -171,7 +171,7 @@ The course form (`course-form.tsx`) has these fields:
 
 ### Cover
 
-The **Cover** card under the course form (`course-cover-card.tsx`) shows the course's cover, or its icon on a teal glow. **Choose an image** takes a <RepositoryFact name="courseCoverSourceTypes" /> file of at most <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Upload cover**, or **Replace cover** once there is one, crops it to 16:9 from its centre in the browser and encodes it at each width with `encodeImages` (`src/lib/image-encoding.ts`), as WebP, or as JPEG in a browser that cannot encode WebP, then sends the sizes in one request. **Remove cover** brings back the icon. A course gets a cover once it exists, so the card is on the course editor and not on the create form.
+The **Cover** card under the course form (`course-cover-card.tsx`) shows the course's cover, or its icon on a teal glow. **Choose an image** takes a <RepositoryFact name="courseCoverSourceTypes" /> file of at most <RepositoryFact name="courseCoverMaxMegabytes" /> MB. **Upload cover**, or **Replace cover** once there is one, crops it to 16:9 from its centre in the browser and encodes it at each width with `encodeImages` (`src/lib/image-encoding.ts`), as WebP, or as JPEG in a browser that cannot encode WebP, then sends the sizes in one request. **Remove cover** brings back the icon. A course gets a cover once it exists, so the card is on the course editor and not on the create form. **Remove cover** asks for a confirmation first.
 
 ### Curriculum
 

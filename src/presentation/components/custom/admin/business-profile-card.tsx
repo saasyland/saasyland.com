@@ -34,6 +34,16 @@ import { TEXT_SEPARATOR } from "~/src/data/typography"
 
 import { encodeContainedImage } from "~/src/lib/image-encoding"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -314,17 +324,29 @@ export const BusinessLogoCard = (): JSX.Element => {
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2">
           {logo !== null && (
-            <Button
-              isPending={remove.isPending}
-              onPress={() => {
-                remove.mutate()
-              }}
-              size="sm"
-              variant="outline"
-            >
-              <Trash2 aria-hidden className="size-4" />
-              {t("remove")}
-            </Button>
+            <AlertDialogTrigger>
+              <Button isPending={remove.isPending} size="sm" variant="outline">
+                <Trash2 aria-hidden className="size-4" />
+                {t("remove")}
+              </Button>
+              <AlertDialog>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("removeDialog.title")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("removeDialog.description")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onPress={() => {
+                      remove.mutate()
+                    }}
+                    variant="destructive"
+                  >
+                    {t("removeDialog.confirm")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialog>
+            </AlertDialogTrigger>
           )}
           <Button isPending={isUploading} size="sm" type="submit">
             {t(logo === null ? "upload" : "replace")}

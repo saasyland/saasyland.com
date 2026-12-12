@@ -114,5 +114,21 @@
     "pending": "キーを発行中"
   },
   "keyAwaitsConfirmation": "メールアドレスを確認すると、ここにキーが表示されます。<address>{email}</address>に送信したリンクを開いてください。",
-  "deletion": "<strong>{tier}のライセンスはアカウントの削除とともに終了します。</strong>キーはCLIで使用できなくなり、有料レッスンも開けなくなります。削除しても返金はされません。購入を撤回する場合は、先に<withdrawal>撤回機能</withdrawal>を使ってください。"
+  "deletion": "<strong>{tier}のライセンスはアカウントの削除とともに終了します。</strong>キーはCLIで使用できなくなり、有料レッスンも開けなくなります。削除しても返金はされません。購入を撤回する場合は、先に<withdrawal>撤回機能</withdrawal>を使ってください。",
+  "supportPerks": {
+    "title": "サポート",
+    "description": "{tier}ライセンスに CLI 以外で含まれるもの。",
+    "priority": {
+      "title": "優先サポート",
+      "body": "ライセンスには優先サポートが含まれます。サインインに使うアドレスから <mail>{email}</mail> にご連絡ください。{days, plural, other {# 営業日}}以内に返信します。",
+      "action": "優先サポートにメールする",
+      "subject": "優先サポート（{tier}ライセンス）"
+    },
+    "call": {
+      "title": "アーキテクチャ相談",
+      "body": "ライセンスには {minutes, number} 分のアーキテクチャ相談が 1 回含まれます。予約するには、件名を「{subject}」とし、ご都合のよい日時を 2、3 件添えて <mail>{email}</mail> にご連絡ください。招待をお送りします。",
+      "action": "相談を予約する",
+      "subject": "アーキテクチャ相談（{tier}ライセンス）"
+    }
+  }
 }

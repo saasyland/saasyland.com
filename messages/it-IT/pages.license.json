@@ -114,5 +114,21 @@
     "pending": "Chiave in fase di emissione"
   },
   "keyAwaitsConfirmation": "La tua chiave comparirà qui appena confermi il tuo indirizzo email. Apri il link che abbiamo inviato a <address>{email}</address>.",
-  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>."
+  "deletion": "<strong>La tua licenza {tier} termina insieme all’account.</strong> La chiave smette di funzionare nella CLI e le lezioni a pagamento non sono più accessibili. Eliminare l’account non comporta alcun rimborso: per recedere dall’acquisto, usa prima la <withdrawal>funzione di recesso</withdrawal>.",
+  "supportPerks": {
+    "title": "Il tuo supporto",
+    "description": "Cosa include la tua licenza {tier} oltre alla CLI.",
+    "priority": {
+      "title": "Supporto prioritario",
+      "body": "La tua licenza include il supporto prioritario: scrivi a <mail>{email}</mail> dall’indirizzo con cui accedi e ti rispondiamo entro {days, plural, =1 {un giorno lavorativo} other {# giorni lavorativi}}.",
+      "action": "Scrivi al supporto prioritario",
+      "subject": "Supporto prioritario, licenza {tier}"
+    },
+    "call": {
+      "title": "Chiamata sull’architettura",
+      "body": "La tua licenza include una chiamata di {minutes, number} minuti sull’architettura: per prenotarla, scrivi a <mail>{email}</mail> con l’oggetto «{subject}» e due o tre orari che ti vanno bene, e ti rispondiamo con un invito.",
+      "action": "Prenota la chiamata",
+      "subject": "Chiamata sull’architettura, licenza {tier}"
+    }
+  }
 }

@@ -18,8 +18,14 @@ import { refundDeadline } from "~/src/modules/license/license.refunds"
 import { localizedTierName, orderCurrencySchema } from "~/src/modules/license/license.utils"
 import { orderLocale } from "~/src/modules/order/order.utils"
 
+import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
+
+import { mailtoUrl } from "~/src/lib/mailto"
+
 import type purchaseConfirmationMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
+import type licenseMessages from "~/messages/en-US/pages.license.json"
 import type coursesStepMessages from "~/messages/en-US/purchase-email.courses.json"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import {
   PURCHASE_CONFIRMATION_EMAIL_NAMESPACE,
   PurchaseConfirmationEmail,
@@ -29,6 +35,7 @@ import {
 import { ROUTES } from "~/src/routes"
 
 const COURSES_STEP_NAMESPACE = "purchase-email.courses"
+const LICENSE_NAMESPACE = "pages.license"
 
 type PaidOrder = Pick<models.Order, "created_at" | "currency" | "id" | "invoice_number" | "metadata" | "total_amount">
 
@@ -62,6 +69,28 @@ const nextSteps = async (locale: SupportedLocale, userId: string): Promise<Purch
   return [{ link: t("link"), text: t("text"), url: absoluteUrl(locale, ROUTES.COURSES) }]
 }
 
+const supportSteps = async (locale: SupportedLocale, tier: LicenseTier, tierName: string): Promise<PurchaseConfirmationStep[]> => {
+  const perks = TIER_SUPPORT_PERKS[tier]
+
+  if (perks.length === 0) {
+    return []
+  }
+
+  const messages = await loadNamespace<typeof licenseMessages>({ locale, namespace: LICENSE_NAMESPACE })
+  const t = createTranslator({ locale, messages: { pages: { license: messages } }, namespace: "pages.license.supportPerks" })
+  const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, email: CONTACT_EMAIL, minutes: TIER_SUPPORT.CALL_MINUTES, tier: tierName }
+
+  return perks.map((perk) => {
+    const subject = t(`${perk}.subject`, { tier: tierName })
+
+    return {
+      link: t(`${perk}.action`),
+      text: t.markup(`${perk}.body`, { ...values, mail: (chunks) => chunks, subject }),
+      url: mailtoUrl(CONTACT_EMAIL, subject),
+    }
+  })
+}
+
 export const sendPurchaseConfirmationEmail = async ({
   order,
   recipient,
@@ -71,11 +100,12 @@ export const sendPurchaseConfirmationEmail = async ({
   const locale = orderLocale(order.metadata)
   const currency = orderCurrencySchema.parse(order.currency)
   const orderedAt = new Date(order.created_at)
-  const [messages, tierName, steps] = await Promise.all([
+  const [messages, tierName, courseSteps] = await Promise.all([
     loadNamespace<typeof purchaseConfirmationMessages>({ locale, namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE }),
     localizedTierName(locale, tier),
     nextSteps(locale, recipient.id),
   ])
+  const steps = [...courseSteps, ...(await supportSteps(locale, tier, tierName))]
 
   await sendEmail({
     idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: order.id },

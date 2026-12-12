@@ -19,9 +19,12 @@ import { expect, test } from "../fixtures/auth"
 import { signUpVerifiedBuyer } from "../fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
 import { buyLicense } from "../fixtures/license"
+import { expectPurchaseConfirmation } from "../fixtures/license-emails"
 import { type AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "../pages/base-page"
+import { CONTACT_EMAIL } from "../../src/presentation/branding"
 import { ROUTES } from "../../src/routes"
+import licenseMessages from "../../messages/en-US/pages.license.json" with { type: "json" }
 
 const [admin, customer] = TEST_ACCOUNTS
 const BROWSER_TIMEZONE = "Asia/Tokyo"
@@ -290,6 +293,30 @@ test.describe("a licence holder", () => {
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await expect(status.getByText("Refunded", { exact: true })).toBeVisible()
+  })
+
+  test("an Agency holder finds how to claim priority support and book the architecture call on the overview and in the purchase email", async ({
+    appPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
+    await buyLicense(request, { tier: LICENSE_TIER.AGENCY, userId })
+    await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+
+    const support = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: licenseMessages.supportPerks.title }) })
+    await expect(support.getByText(/we answer within one business day\.$/u)).toBeVisible()
+    await expect(support.getByRole("link", { name: licenseMessages.supportPerks.priority.action })).toHaveAttribute(
+      "href",
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Priority support, Agency licence")}`,
+    )
+    await expect(support.getByRole("link", { name: licenseMessages.supportPerks.call.action })).toHaveAttribute(
+      "href",
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Architecture call, Agency licence")}`,
+    )
+    expect(await expectPurchaseConfirmation(request, email)).toContain(encodeURIComponent("Architecture call, Agency licence"))
   })
 
   test("frees a machine's slot on the licence page, which lowers the count, and that machine is then refused with activationNotFound", async ({

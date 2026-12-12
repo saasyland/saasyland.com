@@ -1,0 +1,75 @@
+import type { JSX, ReactNode } from "react"
+
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { useTranslations } from "use-intl/react"
+
+import { LICENSE_STATUS } from "~/src/modules/license/license.constants"
+import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
+
+import { TIER_SUPPORT, TIER_SUPPORT_PERKS } from "~/src/data/license"
+
+import { mailtoUrl } from "~/src/lib/mailto"
+
+import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
+
+const mail = (chunks: ReactNode): JSX.Element => (
+  <a
+    className="font-medium wrap-anywhere text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    href={`mailto:${CONTACT_EMAIL}`}
+  >
+    {chunks}
+  </a>
+)
+
+export const SupportPerks = (): JSX.Element | undefined => {
+  const t = useTranslations()
+
+  const { license } = useSuspenseQuery(currentLicenseQuery).data
+
+  if (license?.status !== LICENSE_STATUS.ACTIVE || TIER_SUPPORT_PERKS[license.tier].length === 0) {
+    return
+  }
+
+  const tier = t(`components.custom.pricing.tiers.${license.tier}.name`)
+  const values = { days: TIER_SUPPORT.RESPONSE_BUSINESS_DAYS, email: CONTACT_EMAIL, minutes: TIER_SUPPORT.CALL_MINUTES, tier }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t("pages.license.supportPerks.title")}</h2>
+        </CardTitle>
+        <CardDescription>{t("pages.license.supportPerks.description", { tier })}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="flex flex-col divide-y divide-border">
+          {TIER_SUPPORT_PERKS[license.tier].map((perk) => {
+            const subject = t(`pages.license.supportPerks.${perk}.subject`, { tier })
+
+            return (
+              <li className="flex flex-col items-start gap-3 py-4 first:pt-0 last:pb-0" key={perk}>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold text-foreground">{t(`pages.license.supportPerks.${perk}.title`)}</h3>
+                  <p className="max-w-[60ch] text-sm text-pretty text-muted-foreground">
+                    {t.rich(`pages.license.supportPerks.${perk}.body`, { ...values, mail, subject })}
+                  </p>
+                </div>
+                <AnchorButton
+                  className="h-auto min-h-7 text-balance whitespace-normal"
+                  href={mailtoUrl(CONTACT_EMAIL, subject)}
+                  size="sm"
+                  variant="outline"
+                >
+                  {t(`pages.license.supportPerks.${perk}.action`)}
+                </AnchorButton>
+              </li>
+            )
+          })}
+        </ul>
+      </CardContent>
+    </Card>
+  )
+}

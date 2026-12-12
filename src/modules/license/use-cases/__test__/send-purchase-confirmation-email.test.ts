@@ -9,7 +9,7 @@ import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/send-purchase-confirmation-email"
 import { ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 
@@ -166,6 +166,21 @@ describe("the purchase confirmation", () => {
     expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
     expect(email.subject).toBe("Your SaaSy Land Agency licence")
     expect(email.text).toContain(`Order ${ORDER_ID} ·`)
+  })
+
+  it.each<[LicenseTier, readonly string[]]>([
+    [LICENSE_TIER.CORE, []],
+    [LICENSE_TIER.COMPLETE, ["Email priority support"]],
+    [LICENSE_TIER.AGENCY, ["Email priority support", "Book the call"]],
+  ])("tells a %s buyer how to claim the support the tier includes", async (tier, actions) => {
+    await sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier, withdrawalConsent: true })
+
+    const { html, text } = onlyEmail()
+    for (const action of ["Email priority support", "Book the call"]) {
+      expect(text.includes(action)).toBe(actions.includes(action))
+    }
+    expect(text.includes(`write to ${CONTACT_EMAIL} from the address you sign in with`)).toBe(actions.length > 0)
+    expect(html.includes(`href="mailto:${CONTACT_EMAIL}?subject=Architecture%20call%2C%20Agency%20licence"`)).toBe(actions.length > 1)
   })
 
   it("throws when Resend refuses the email, so the webhook fails and Polar delivers the order again", async () => {

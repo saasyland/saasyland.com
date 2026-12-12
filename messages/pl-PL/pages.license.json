@@ -114,5 +114,21 @@
     "pending": "Trwa wydawanie klucza"
   },
   "keyAwaitsConfirmation": "Klucz pojawi się tutaj, gdy potwierdzisz adres e-mail. Otwórz link, który wysłaliśmy na adres <address>{email}</address>.",
-  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>."
+  "deletion": "<strong>Licencja na pakiet {tier} wygaśnie razem z kontem.</strong> Jej klucz przestanie działać w CLI, a płatne lekcje zostaną zablokowane. Usunięcie konta nie oznacza zwrotu pieniędzy: aby odstąpić od umowy, najpierw skorzystaj z <withdrawal>funkcji odstąpienia od umowy</withdrawal>.",
+  "supportPerks": {
+    "title": "Twoje wsparcie",
+    "description": "Co oprócz CLI obejmuje Twoja licencja {tier}.",
+    "priority": {
+      "title": "Priorytetowe wsparcie",
+      "body": "Twoja licencja obejmuje priorytetowe wsparcie: napisz na <mail>{email}</mail> z adresu, którym się logujesz, a odpowiemy w ciągu {days, plural, =1 {jednego dnia roboczego} few {# dni roboczych} many {# dni roboczych} other {# dnia roboczego}}.",
+      "action": "Napisz do wsparcia",
+      "subject": "Priorytetowe wsparcie, licencja {tier}"
+    },
+    "call": {
+      "title": "Konsultacja architektury",
+      "body": "Twoja licencja obejmuje jedną konsultację architektury trwającą {minutes, number} minut: aby ją zarezerwować, napisz na <mail>{email}</mail> z tematem „{subject}” i podaj dwa lub trzy pasujące Ci terminy, a odpowiemy zaproszeniem.",
+      "action": "Zarezerwuj konsultację",
+      "subject": "Konsultacja architektury, licencja {tier}"
+    }
+  }
 }

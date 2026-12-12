@@ -31,6 +31,8 @@ const readCompleted = (userId: string | undefined) => {
     .groupBy(lesson.courseId)
 }
 
+const isReady = sql`(${video.id} is not null or ${lesson.format} = ${LESSON_FORMAT.TEXT})`
+
 const readCourses = () =>
   db
     .select({
@@ -41,9 +43,9 @@ const readCourses = () =>
       kind: course.kind,
       lessons: count(lesson.id),
       level: course.level,
-      paid: sql<number>`coalesce(sum(${lesson.access} = ${LESSON_ACCESS.PAID}), 0)`,
-      previews: sql<number>`coalesce(sum(${lesson.access} = ${LESSON_ACCESS.PREVIEW}), 0)`,
-      recorded: sql<number>`count(${video.id}) + coalesce(sum(${lesson.format} = ${LESSON_FORMAT.TEXT}), 0)`,
+      paid: sql<number>`coalesce(sum(${lesson.access} = ${LESSON_ACCESS.PAID} and ${isReady}), 0)`,
+      previews: sql<number>`coalesce(sum(${lesson.access} = ${LESSON_ACCESS.PREVIEW} and ${isReady}), 0)`,
+      recorded: sql<number>`coalesce(sum(${isReady}), 0)`,
       slug: course.slug,
       summary: course.summary,
       title: course.title,

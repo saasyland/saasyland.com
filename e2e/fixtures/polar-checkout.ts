@@ -11,11 +11,45 @@ const REFUSE_FRAMING = { "content-security-policy": "frame-ancestors 'none'" }
 
 export const POLAR_CUSTOMER_SESSION_TOKEN = "polar_cst_e2eCustomerSessionTokenThatMustStayOnPolar"
 
-const checkoutSchema = zod.object({ embed_origin: zod.string(), success_url: zod.string() })
+const DISCOUNT_PARAM = "discount"
+const MINOR_UNITS_PER_DOLLAR = 100
+
+export const POLAR_CHECKOUT_DOUBLE = {
+  APPLY: "Apply",
+  DISCOUNT_CODE: "Discount code",
+  REFUSED: "This discount code cannot be applied",
+  TOTAL: "Total",
+} as const
+
+const checkoutSchema = zod.object({
+  allow_discount_codes: zod.boolean(),
+  embed_origin: zod.string(),
+  success_url: zod.string(),
+  total_amount: zod.number(),
+})
+
+type CheckoutDouble = zod.infer<typeof checkoutSchema>
+
+const dollars = (minorUnits: number): string => `$${(minorUnits / MINOR_UNITS_PER_DOLLAR).toFixed(2)}`
+
+const discountForm = ({ allow_discount_codes: allowed }: CheckoutDouble, refused: boolean): string => {
+  if (!allowed) {
+    return ""
+  }
+  const refusal = refused ? `<p role="alert">${POLAR_CHECKOUT_DOUBLE.REFUSED}</p>` : ""
+  return `<form method="get">
+        <label>${POLAR_CHECKOUT_DOUBLE.DISCOUNT_CODE} <input name="${DISCOUNT_PARAM}" /></label>
+        <button type="submit">${POLAR_CHECKOUT_DOUBLE.APPLY}</button>
+      </form>
+      ${refusal}`
+}
 
 export const isPolarCheckoutPage = (url: URL): boolean => url.origin === CHECKOUT_ORIGIN && CHECKOUT_PATH.test(url.pathname)
 
-const checkoutPage = ({ embed_origin: embedOrigin, success_url: successUrl }: zod.infer<typeof checkoutSchema>): string => `<!doctype html>
+const checkoutPage = (checkout: CheckoutDouble, { applying, refused }: { applying: boolean; refused: boolean }): string => {
+  const { embed_origin: embedOrigin, success_url: successUrl, total_amount: total } = checkout
+
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -24,6 +58,8 @@ const checkoutPage = ({ embed_origin: embedOrigin, success_url: successUrl }: zo
   <body>
     <main>
       <h1>Polar checkout test double</h1>
+      <p>${POLAR_CHECKOUT_DOUBLE.TOTAL} ${dollars(total)}</p>
+      ${discountForm(checkout, refused)}
       <button id="pay" type="button">Pay</button>
       <button id="close" type="button">Close</button>
     </main>
@@ -42,13 +78,24 @@ const checkoutPage = ({ embed_origin: embedOrigin, success_url: successUrl }: zo
       document.querySelector("#close").addEventListener("click", () => {
         post({ event: "close" })
       })
-      post({ event: "loaded" })
+      if (${JSON.stringify(!applying)}) {
+        post({ event: "loaded" })
+      }
     </script>
   </body>
 </html>`
+}
+
+const applyDiscount = async (context: BrowserContext, secret: string, code: string): Promise<CheckoutDouble | undefined> => {
+  const response = await context.request.get("/__test/polar/checkout-discount", { params: { code, secret } })
+
+  return response.ok() ? checkoutSchema.parse(await response.json()) : undefined
+}
 
 const serveCheckout = async (route: Route, context: BrowserContext, headers: Record<string, string>): Promise<void> => {
-  const secret = CHECKOUT_PATH.exec(new URL(route.request().url()).pathname)?.groups?.["secret"] ?? ""
+  const url = new URL(route.request().url())
+  const secret = CHECKOUT_PATH.exec(url.pathname)?.groups?.["secret"] ?? ""
+  const code = url.searchParams.get(DISCOUNT_PARAM)
   const response = await context.request.get("/__test/polar/checkout", { params: { secret } })
 
   if (!response.ok()) {
@@ -56,7 +103,11 @@ const serveCheckout = async (route: Route, context: BrowserContext, headers: Rec
     return
   }
 
-  await route.fulfill({ body: checkoutPage(checkoutSchema.parse(await response.json())), contentType: "text/html", headers })
+  const checkout = checkoutSchema.parse(await response.json())
+  const discounted = code === null ? checkout : await applyDiscount(context, secret, code)
+  const page = checkoutPage(discounted ?? checkout, { applying: code !== null, refused: discounted === undefined })
+
+  await route.fulfill({ body: page, contentType: "text/html", headers })
 }
 
 export const servePolarCheckout = async (context: BrowserContext): Promise<void> => {

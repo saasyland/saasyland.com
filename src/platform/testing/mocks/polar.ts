@@ -18,6 +18,8 @@ import {
 import {
   POLAR_DISCOUNTS_API,
   POLAR_DISCOUNT_ENDPOINTS,
+  polarDiscountByCode,
+  polarDiscountOf,
   resetPolarDiscounts,
   seedPolarDiscount,
 } from "~/src/platform/testing/mocks/polar-discounts"
@@ -57,6 +59,7 @@ import {
   POLAR_CUSTOMER_SESSION_TOKEN_PARAM,
   POLAR_LICENSE_KEY_STATUS,
   POLAR_ORDER_STATUS,
+  POLAR_PRICE_CURRENCY,
   POLAR_REFUND_REASON,
   POLAR_SCOPE,
   type PolarScope,
@@ -210,6 +213,53 @@ export const setPolarCustomerExternalId = (customerId: string, externalId: strin
   saveCustomer({ ...customer, external_id: externalId })
 }
 
+const BASIS_POINTS_PER_WHOLE = 10_000
+
+const polarDiscountAmount = (discount: models.Discount, amount: number): number => {
+  if ("basis_points" in discount) {
+    return Math.floor((amount * discount.basis_points) / BASIS_POINTS_PER_WHOLE)
+  }
+  return Math.min(amount, discount.amounts[POLAR_PRICE_CURRENCY] ?? 0)
+}
+
+export const applyPolarCheckoutDiscount = (clientSecret: string, code: string): models.Checkout => {
+  const checkout = found(
+    [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
+    "checkout with client secret",
+    clientSecret,
+  )
+  if (!checkout.allow_discount_codes) {
+    throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
+  }
+  const discount = found(polarDiscountByCode(code), "discount with code", code)
+  const discountAmount = polarDiscountAmount(discount, checkout.amount)
+  const discounted: models.Checkout = {
+    ...checkout,
+    discount_amount: discountAmount,
+    discount_id: discount.id,
+    net_amount: checkout.amount - discountAmount,
+    total_amount: checkout.amount - discountAmount,
+  }
+  checkouts.set(checkout.id, discounted)
+  return discounted
+}
+
+const orderDiscount = (checkout: models.Checkout): Partial<models.Order> => {
+  if (checkout.discount_id === null) {
+    return {}
+  }
+  const discount = found(polarDiscountOf(checkout.discount_id), "discount", checkout.discount_id)
+  const net = checkout.amount - checkout.discount_amount
+  return {
+    discount,
+    discount_amount: checkout.discount_amount,
+    discount_id: discount.id,
+    net_amount: net,
+    refundable_amount: net,
+    total_amount: net,
+  }
+}
+
 export const payPolarCheckout = (checkoutId: string, customFieldData: models.Order["custom_field_data"] = {}): models.Order => {
   const checkout = found(checkouts.get(checkoutId), "checkout", checkoutId)
   const externalCustomerId = found(checkout.external_customer_id, "external customer of checkout", checkoutId)
@@ -227,7 +277,7 @@ export const payPolarCheckout = (checkoutId: string, customFieldData: models.Ord
     product,
     status: POLAR_ORDER_STATUS.PAID,
   })
-  return saveOrder({ ...order, custom_field_data: customFieldData })
+  return saveOrder({ ...order, ...orderDiscount(checkout), custom_field_data: customFieldData })
 }
 
 export const refundPolarOrder = (orderId: string, amount: number): models.Order => {

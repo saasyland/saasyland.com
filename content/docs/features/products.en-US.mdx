@@ -66,7 +66,7 @@ Recurring prices, other currencies, benefits such as licence keys, and images ar
 - `createPolarDiscount` (`product: ["create"]`), behind **New discount code**, creates a code with a name, the code itself, a whole percentage or a fixed amount in `DEFAULT_CURRENCY_CODE`, the payments it applies to, and optionally a use limit and a last day, which ends at midnight in the admin's time zone. `polarDiscountZodSchemas.createDiscount` checks the code against Polar's rules, `POLAR_DISCOUNT_CODE_MIN_LENGTH` to `POLAR_DISCOUNT_CODE_MAX_LENGTH` letters and digits, and the form refuses a code another discount already uses.
 - `deletePolarDiscount` (`product: ["delete"]`), behind **Delete** in each row's menu, deletes a code after a confirmation; orders that used it keep their discount.
 
-A code applies to every product whose checkout accepts codes. `createCheckout` lets buyers enter one unless the caller turns codes off, and the licence's checkout does, because the tier price may already be regional or an upgrade price ([Licences](/docs/features/licences#checkout)). Products a code is limited to and a start date are set in the Polar dashboard.
+A code applies to every product whose checkout accepts codes. `createCheckout` lets buyers enter one unless the caller turns codes off. The licence's checkout accepts codes only at the full tier price and turns them off for a regional or an upgrade price, which already lowers what the buyer pays ([Licences](/docs/features/licences#checkout)). Products a code is limited to and a start date are set in the Polar dashboard.
 
 ## The product table in D1
 

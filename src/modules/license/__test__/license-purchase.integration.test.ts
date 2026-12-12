@@ -130,7 +130,7 @@ describe("checkout", () => {
     const checkout = await startCheckout(buyer, { locale: "pl-PL", tier: LICENSE_TIER.COMPLETE })
 
     expect(checkout).toMatchObject({
-      allow_discount_codes: false,
+      allow_discount_codes: true,
       custom_field_data: {},
       discount_id: null,
       embed_origin: TEST_APP_URL,
@@ -242,7 +242,7 @@ describe("checkout prices, referrals and refusals", () => {
 
     const checkout = await startCheckout(buyer, { cookie: `${PPP_COOKIE}=${PPP_DECLINED}`, country: "PL", tier: LICENSE_TIER.CORE })
 
-    expect(checkout).toMatchObject({ discount_id: null, net_amount: listPrice(LICENSE_TIER.CORE) })
+    expect(checkout).toMatchObject({ allow_discount_codes: true, discount_id: null, net_amount: listPrice(LICENSE_TIER.CORE) })
   })
 
   it("passes the affiliate referral to Polar, which keeps it on the paid order", async () => {

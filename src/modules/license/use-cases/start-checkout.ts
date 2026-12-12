@@ -24,6 +24,7 @@ import { ROUTES } from "~/src/routes"
 
 interface TierPrice {
   readonly amount: number
+  readonly discountable: boolean
   readonly metadata: Record<string, string>
 }
 
@@ -31,24 +32,28 @@ const adHocPrices = (productId: string, amount: number): Pick<models.CheckoutCre
   prices: { [productId]: [{ amount_type: POLAR_FIXED_PRICE, price_amount: amount, price_currency: POLAR_PRICE_CURRENCY }] },
 })
 
+const fullPrice = (tier: License["startCheckout"]["tier"]): number => toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE)
+
 const tierPrice = async (
   current: License["select"] | undefined,
   tier: License["startCheckout"]["tier"],
   headers: Headers,
 ): Promise<TierPrice> => {
   if (!canUpgrade(current, tier)) {
-    return { amount: toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE), metadata: {} }
+    const amount = toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE)
+
+    return { amount, discountable: amount === fullPrice(tier), metadata: {} }
   }
 
   const upgrade = await upgradePrice(current, tier, headers)
 
-  return { amount: upgrade.amount, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
+  return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
 }
 
-const checkoutTerms = ({ amount, metadata }: TierPrice, tier: License["startCheckout"]["tier"]): CheckoutTerms => ({
-  allow_discount_codes: false,
+const checkoutTerms = ({ amount, discountable, metadata }: TierPrice, tier: License["startCheckout"]["tier"]): CheckoutTerms => ({
+  allow_discount_codes: discountable,
   metadata,
-  ...(amount !== toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE) && adHocPrices(POLAR_PRODUCT_IDS[tier], amount)),
+  ...(amount !== fullPrice(tier) && adHocPrices(POLAR_PRODUCT_IDS[tier], amount)),
 })
 
 export const startCheckout = createServerFn({ method: "POST" })

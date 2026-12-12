@@ -91,8 +91,24 @@ export const PRODUCTS_FLOWS = [
   {
     feature: FLOW_FEATURE.PURCHASE,
     id: "checkout-discount-code",
-    outcome: "A buyer enters a discount code on the licence checkout and pays the discounted price",
-    reason: "The licence checkout turns discount codes off, because the tier price can already be a regional or an upgrade price.",
-    status: FLOW_STATUS.TO_BUILD,
+    outcome:
+      "A buyer at the full tier price enters a discount code created in /admin/discounts on Polar's checkout and pays the discounted price; a regional or an upgrade price takes no code",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "checkout-funnel.spec.ts",
+        title:
+          "checkout funnel › a buyer at the full price enters a discount code created in the admin on Polar's checkout and pays the discounted price",
+      },
+      {
+        spec: "checkout-funnel.spec.ts",
+        title:
+          "checkout funnel › a buyer from a regional-price country pays the whole-dollar price the cards show, or the full price after declining it",
+      },
+      {
+        spec: "checkout-funnel.spec.ts",
+        title: "checkout funnel › a Core owner who picks Complete pays the difference and keeps the key, now with Complete's machines",
+      },
+    ],
   },
 ] as const satisfies readonly Flow[]

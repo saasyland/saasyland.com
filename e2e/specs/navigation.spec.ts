@@ -255,10 +255,10 @@ test.describe("one site header", () => {
     }
   })
 
-  test("stays in one place with its bottom line on the landing page, the blog and the docs, at the top of the page and after scrolling", async ({
-    page,
-  }) => {
-    for (const viewport of HEADER_VIEWPORTS) {
+  for (const viewport of HEADER_VIEWPORTS) {
+    test(`stays in one place with its bottom line on the landing page, the blog and the docs, at the top of the page and after scrolling, ${String(viewport.width)} px wide`, async ({
+      page,
+    }) => {
       await page.setViewportSize(viewport)
       const placements = new Map<string, Awaited<ReturnType<typeof headerPlacement>>>()
       for (const path of HEADER_PAGES) {
@@ -277,15 +277,15 @@ test.describe("one site header", () => {
 
       const landing = placements.get(ROUTES.HOME)
       for (const [path, placement] of placements) {
-        expect(placement, `${path} at ${String(viewport.width)} px`).toStrictEqual(landing)
+        expect(placement, path).toStrictEqual(landing)
       }
-    }
-  })
+    })
+  }
 
-  test("puts the header and the footer in the site's frame, at the same width and place, on the landing page, the blog, the courses, the docs and a long docs page", async ({
-    page,
-  }) => {
-    for (const viewport of FRAME_VIEWPORTS) {
+  for (const viewport of FRAME_VIEWPORTS) {
+    test(`puts the header and the footer in the site's frame, at the same width and place, on the landing page, the blog, the courses, the docs and a long docs page, ${String(viewport.width)} px wide`, async ({
+      page,
+    }) => {
       await page.setViewportSize(viewport)
       const frames = new Map<string, { footer: { left: number; right: number }; header: { left: number; right: number } }>()
       for (const path of FRAMED_PAGES) {
@@ -300,14 +300,14 @@ test.describe("one site header", () => {
       const pageWidth = await page.evaluate(() => document.documentElement.clientWidth)
       const landing = frames.get(ROUTES.HOME)
       for (const [path, frame] of frames) {
-        expect(frame, `${path} at ${String(viewport.width)} px`).toStrictEqual(landing)
+        expect(frame, path).toStrictEqual(landing)
       }
       expect(landing?.footer).toStrictEqual(landing?.header)
       expect(Math.abs((landing?.header.right ?? 0) - (landing?.header.left ?? 0) - Math.min(siteWidth, pageWidth))).toBeLessThanOrEqual(
         PIXEL_TOLERANCE,
       )
-    }
-  })
+    })
+  }
 
   test("keeps the header in one place in every frame of the client navigations from the landing page to the docs and on to the blog", async ({
     page,

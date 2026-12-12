@@ -187,7 +187,7 @@ The landing page, pricing, legal pages and marketing copy, prerendered during bu
 
 ### Documentation and blog
 
-Docs and a blog in MDX in every language, with a static search index, RSS feeds, author pages and a visual post editor in the admin. See [Blog](content/docs/features/blog.en-US.mdx) and [Search and social previews](content/docs/features/seo.en-US.mdx).
+Docs and a blog in MDX in every language, with a static search index, RSS feeds, author pages and a visual post editor in the admin, and every docs page also as Markdown for coding agents, listed in `llms.txt` and joined in `llms-full.txt`. See [Blog](content/docs/features/blog.en-US.mdx) and [Search and social previews](content/docs/features/seo.en-US.mdx).
 
 <details>
 <summary>Details</summary>

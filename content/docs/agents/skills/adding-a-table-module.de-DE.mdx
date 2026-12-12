@@ -1,0 +1,16 @@
+---
+title: "Ein Tabellenmodul hinzufügen"
+description: "Der Skill, der eine Datenbanktabelle als Modulordner mit Schema, Konstanten, Zod-Schemas, Typ-Interface, Use-Cases und Tests anlegt."
+metaTitle: "Agent-Skill: ein Tabellenmodul hinzufügen"
+metaDescription: "Der Skill adding-a-table-module legt eine D1-Tabelle als Modul an, mit Drizzle-Schema, Konstanten, Zod-Schemas, Typen, Use-Cases und Tests."
+---
+
+Agenten laden diesen Skill, wenn eine Änderung eine neue Datenbanktabelle braucht. Er prüft, ob die Daten wirklich eine eigene Tabelle brauchen, kopiert das kleinste Modul, registriert die Tabelle, übergibt die Migration und die Use-Cases an die Skills für diese Schritte und bereitet die Berechtigung und die Migration so vor, dass eine Person sie freigeben kann, denn beide Pfade stehen unter menschlichem Review.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="adding-a-table-module" />
+
+## Der Skill [#skill]
+
+<SkillFile name="adding-a-table-module" />

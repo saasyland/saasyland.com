@@ -1,4 +1,14 @@
 {
   "title": "Навички",
-  "pages": ["finishing-a-change", "writing-a-skill"]
+  "pages": [
+    "adding-a-route",
+    "adding-a-table-module",
+    "building-a-data-table",
+    "building-a-form",
+    "changing-the-database-schema",
+    "finishing-a-change",
+    "sending-an-email",
+    "writing-a-server-function",
+    "writing-a-skill"
+  ]
 }

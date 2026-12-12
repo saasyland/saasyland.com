@@ -1,0 +1,16 @@
+---
+title: "Écrire une fonction serveur"
+description: "La skill qui écrit un cas d’usage : une fonction serveur validée par l’interface du module et autorisée par son middleware, avec ses options de query ou de mutation."
+metaTitle: "Skill d’agent : écrire une fonction serveur"
+metaDescription: "La skill writing-a-server-function écrit un cas d’usage avec validation Zod, le middleware qui l’autorise, ses options de query ou mutation et ses tests."
+---
+
+Les agents chargent cette skill quand ils ajoutent ou modifient un cas d’usage, une fonction serveur ou une route d’API. Une fonction serveur est un point d’accès ouvert sur Internet, donc la skill lui fait valider son entrée avec le schéma du module et s’autoriser elle-même avec le middleware adapté plutôt que de compter sur un garde de route, garde chaque appel à Drizzle dans le handler et se termine par des tests du succès, de chaque erreur et d’un appel refusé.
+
+## Ce qui la fait respecter [#checks]
+
+<SkillChecks name="writing-a-server-function" />
+
+## La skill [#skill]
+
+<SkillFile name="writing-a-server-function" />

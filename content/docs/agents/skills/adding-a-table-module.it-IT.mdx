@@ -1,0 +1,16 @@
+---
+title: "Aggiungere un modulo di tabella"
+description: "La skill che aggiunge una tabella del database come cartella di modulo con schema, costanti, schemi Zod, interfaccia dei tipi, casi d’uso e test."
+metaTitle: "Skill per agenti: aggiungere un modulo di tabella"
+metaDescription: "La skill adding-a-table-module aggiunge una tabella D1 come modulo con schema Drizzle, costanti, schemi Zod, tipi, casi d’uso e test."
+---
+
+Gli agenti caricano questa skill quando una modifica richiede una nuova tabella del database. Verifica che i dati abbiano bisogno di una tabella propria, copia il modulo più piccolo, registra la tabella, affida la migrazione e i casi d’uso alle skill di quei passaggi e prepara la dichiarazione dei permessi e la migrazione perché una persona le approvi, dato che entrambi i percorsi sono soggetti a revisione umana.
+
+## Che cosa la fa rispettare [#checks]
+
+<SkillChecks name="adding-a-table-module" />
+
+## La skill [#skill]
+
+<SkillFile name="adding-a-table-module" />

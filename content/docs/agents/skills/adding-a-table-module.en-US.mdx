@@ -1,0 +1,16 @@
+---
+title: "Adding a table module"
+description: "The skill that adds a database table as a module folder with its schema, constants, Zod schemas, types interface, use cases and tests."
+metaTitle: "Agent skill: adding a table module"
+metaDescription: "The adding-a-table-module skill adds a D1 table as a module with its Drizzle schema, constants, Zod schemas, types, use cases and tests."
+---
+
+Agents load this skill when a change needs a new database table. It confirms that the data needs a table of its own, copies the smallest module, registers the table, hands the migration and the use cases to the skills for those steps, and prepares the permission statement and the migration for a person to approve, because both paths are under human review.
+
+## What enforces it [#checks]
+
+<SkillChecks name="adding-a-table-module" />
+
+## The skill [#skill]
+
+<SkillFile name="adding-a-table-module" />

@@ -1,0 +1,16 @@
+---
+title: "Das Datenbankschema ändern"
+description: "Der Skill, der eine Drizzle-Tabelle ändert und ihre generierte D1-Migration zur Freigabe durch eine Person vorbereitet, angewendet nur auf die lokalen Datenbanken."
+metaTitle: "Agent-Skill: das Datenbankschema ändern"
+metaDescription: "Der Skill changing-the-database-schema ändert eine Drizzle-Tabelle und bereitet ihre D1-Migration für menschliches Review vor, nur lokal angewendet."
+---
+
+Agenten laden diesen Skill, bevor sie eine Schemadatei oder etwas im Migrationsordner bearbeiten. Migrationen erreichen die Produktionsdatenbanken und lassen sich nicht rückgängig machen, daher prüft der Skill zuerst, ob eine Person die Änderung freigegeben hat, hält bestehende Zeilen gültig, wendet die Migration nur auf die lokalen Entwicklungs- und Testdatenbanken an und überlässt die entfernten Datenbanken dem Deployment.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="changing-the-database-schema" />
+
+## Der Skill [#skill]
+
+<SkillFile name="changing-the-database-schema" />

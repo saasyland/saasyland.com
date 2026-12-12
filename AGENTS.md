@@ -26,11 +26,11 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 ## Read first, by task
 
-- Table, schema, migration: [add a module](content/docs/guides/add-a-module.en-US.mdx), [migrations](content/docs/guides/database-migrations.en-US.mdx).
-- Server function, API route: [server functions](content/docs/conventions/server-functions.en-US.mdx), [API routes](content/docs/guides/add-an-api-route.en-US.mdx).
-- Page, layout: [routes](content/docs/conventions/routes.en-US.mdx), [data fetching](content/docs/conventions/data-fetching.en-US.mdx).
-- Form, table: [forms and tables](content/docs/conventions/forms-and-tables.en-US.mdx).
-- Email: [email templates](content/docs/guides/email-templates.en-US.mdx).
+- Table, schema, migration: `adding-a-table-module`, `changing-the-database-schema`.
+- Server function, API route: `writing-a-server-function`.
+- Page, layout: `adding-a-route`.
+- Form, table: `building-a-form`, `building-a-data-table`.
+- Email: `sending-an-email`.
 - Copy, translations, docs: [translations](content/docs/conventions/translations.en-US.mdx), [German](content/docs/conventions/german-style.en-US.mdx) and [Polish](content/docs/conventions/polish-style.en-US.mdx) style.
 - Layout, speed: [components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance.en-US.mdx).
 - Tests, flows: [testing](content/docs/conventions/testing.en-US.mdx).

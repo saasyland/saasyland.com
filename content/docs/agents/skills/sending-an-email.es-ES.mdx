@@ -1,0 +1,16 @@
+---
+title: "Enviar un correo"
+description: "La skill que envía un correo transaccional con una plantilla de React Email, sus mensajes en cada idioma, un propósito, un límite de envíos y sus tests."
+metaTitle: "Skill para agentes: enviar un correo"
+metaDescription: "La skill sending-an-email envía un correo transaccional con plantilla de React Email, mensajes en cada idioma, clave de idempotencia y límite de envíos."
+---
+
+Los agentes cargan esta skill cuando un caso de uso envía un correo. Añade la plantilla y sus mensajes en cada idioma, nombra el propósito del correo en su módulo, envía a través de Resend con una clave de idempotencia para que un reintento nunca envíe dos veces, limita cuántas veces puede provocarlo un visitante y lo prueba contra el doble de Resend.
+
+## Qué la hace cumplir [#checks]
+
+<SkillChecks name="sending-an-email" />
+
+## La skill [#skill]
+
+<SkillFile name="sending-an-email" />

@@ -1,0 +1,16 @@
+---
+title: "Building a data table"
+description: "The skill that builds or changes an admin or workspace table as the one data grid with a columns hook, a matching skeleton and translated labels."
+metaTitle: "Agent skill: building a data table"
+metaDescription: "The building-a-data-table skill builds admin and workspace tables as the one data grid with a columns hook, server or client rows and a skeleton."
+---
+
+Agents load this skill when they add or change a list with columns. It renders the one data grid with a columns hook instead of a table of its own, sends the search, filters and sorting to the server for rows that live in the database, awaits the first page in the loader, and adds the grid to the browser test that checks every header on a phone in every language.
+
+## What enforces it [#checks]
+
+<SkillChecks name="building-a-data-table" />
+
+## The skill [#skill]
+
+<SkillFile name="building-a-data-table" />

@@ -105,3 +105,7 @@ const deleteUser = useMutation({
 ## Test it
 
 Add `use-cases/__test__/<operation>.test.ts`, or add the cases to the module's grouped use case test when it has one ([Files and naming](/docs/conventions/files-and-naming)). `executeMutation` and `executeQuery` from `~/src/platform/testing/lib/query` run the options through a real `QueryClient`, and the test setup routes the server function through its real middleware and validator. Cover success, every thrown code and the permission check. See [Writing tests](/docs/guides/writing-tests).
+
+## Related pages
+
+- [`writing-a-server-function`](/docs/agents/skills/writing-a-server-function)

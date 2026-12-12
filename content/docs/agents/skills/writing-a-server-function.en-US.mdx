@@ -1,0 +1,16 @@
+---
+title: "Writing a server function"
+description: "The skill that writes a use case: a server function validated through the module interface and authorized by its middleware, with its query or mutation options."
+metaTitle: "Agent skill: writing a server function"
+metaDescription: "The writing-a-server-function skill writes a use case with Zod validation, the middleware that authorizes it, its query or mutation options and tests."
+---
+
+Agents load this skill when they add or change a use case, a server function or an API route. A server function is an endpoint on the public internet, so the skill has it validate its input with the module's schema and authorize itself with the matching middleware rather than rely on a route guard, keeps every Drizzle call inside the handler, and ends with tests for success, each error and a refused caller.
+
+## What enforces it [#checks]
+
+<SkillChecks name="writing-a-server-function" />
+
+## The skill [#skill]
+
+<SkillFile name="writing-a-server-function" />

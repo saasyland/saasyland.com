@@ -1,0 +1,16 @@
+---
+title: "Eine E-Mail senden"
+description: "Der Skill, der eine Transaktions-E-Mail mit React-Email-Vorlage, Nachrichten in jeder Locale, Zweck, Rate-Limit und Tests sendet."
+metaTitle: "Agent-Skill: eine E-Mail senden"
+metaDescription: "Der Skill sending-an-email sendet eine Transaktions-E-Mail mit React-Email-Vorlage, Nachrichten in jeder Locale, Idempotenzschlüssel und Rate-Limit."
+---
+
+Agenten laden diesen Skill, wenn ein Use-Case eine E-Mail sendet. Er legt die Vorlage und ihre Nachrichten in jeder Locale an, benennt den Zweck der E-Mail in ihrem Modul, sendet über Resend mit einem Idempotenzschlüssel, damit ein erneuter Versuch nie doppelt sendet, begrenzt, wie oft Besucher die E-Mail auslösen können, und testet sie gegen das Test-Double von Resend.
+
+## Was ihn durchsetzt [#checks]
+
+<SkillChecks name="sending-an-email" />
+
+## Der Skill [#skill]
+
+<SkillFile name="sending-an-email" />

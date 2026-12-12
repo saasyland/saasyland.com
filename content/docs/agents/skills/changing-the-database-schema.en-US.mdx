@@ -1,0 +1,16 @@
+---
+title: "Changing the database schema"
+description: "The skill that changes a Drizzle table and prepares its generated D1 migration for a person to approve, applied only to the local databases."
+metaTitle: "Agent skill: changing the database schema"
+metaDescription: "The changing-the-database-schema skill changes a Drizzle table and prepares its D1 migration for human review, applied only to local databases."
+---
+
+Agents load this skill before they edit a schema file or anything in the migrations folder. Migrations reach the production databases and cannot be undone, so the skill first checks for a person's go-ahead, keeps existing rows valid, applies the migration only to the local development and test databases, and leaves the remote databases to the deploy.
+
+## What enforces it [#checks]
+
+<SkillChecks name="changing-the-database-schema" />
+
+## The skill [#skill]
+
+<SkillFile name="changing-the-database-schema" />

@@ -1,0 +1,16 @@
+---
+title: "Adicionar uma rota"
+description: "A skill que adiciona ou muda uma rota de página ou de layout com seu caminho, namespace, loader, seções em streaming, esqueleto, head e item de menu."
+metaTitle: "Skill para agentes: adicionar uma rota"
+metaDescription: "A skill adding-a-route adiciona uma rota de página ou de layout com caminho, namespace, um loader com Promise.all, streaming, esqueleto e item de menu."
+---
+
+Os agentes carregam esta skill quando adicionam ou mudam um arquivo da pasta de rotas. Ela escreve o caminho uma única vez, faz o loader esperar só o que a primeira resposta precisa e mandar o resto em streaming para os esqueletos, mantém os formulários fora dos esqueletos que toda página carrega e adiciona a página aos menus e às listas que os testes de navegador leem.
+
+## O que a faz valer [#checks]
+
+<SkillChecks name="adding-a-route" />
+
+## A skill [#skill]
+
+<SkillFile name="adding-a-route" />

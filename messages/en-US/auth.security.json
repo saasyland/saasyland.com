@@ -109,5 +109,12 @@
     "cancel": "Cancel",
     "send": "Email me the link",
     "sent": "We sent a confirmation link to {email}. It works for {hours, plural, one {# hour} other {# hours}}."
+  },
+  "name": {
+    "title": "Name",
+    "description": "The name on your account, as the site shows it and fills it into the withdrawal form.",
+    "label": "Your name",
+    "save": "Save",
+    "saved": "Name saved."
   }
 }

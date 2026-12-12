@@ -50,4 +50,4 @@ export const Route = createFileRoute("/app")({
 
 `AppOverviewPending` と `AppSettingsPending`（`app/auth-pending.tsx`。`app.index.tsx` と `app.settings.tsx` の `pendingComponent` です）は、`app/pending-blocks.tsx` のページヘッダーを描画します。続けて概要ページは各機能が追加したセクションのスケルトンと、ドキュメントとサポートの案内を、設定ページはタブと一般タブのカードを描画し、`AppDeleteAccountPending` は削除のカードを描画します。ライセンスのセクションのスケルトンである `LicenseOverviewPending` と、`AppLicensePending`（`app/license-pending.tsx`。`app.license.tsx` の `pendingComponent` です）は、ページが表示することになる状態をそのまま再現します。`licenseSearchSchema` で検索パラメーターを読み取り、クエリクライアントからキャッシュ済みのライセンスとカタログを読み取って、有効化のパネル、選択されたプランかアップグレード、有料レッスンのあるコースごとに 1 行を添えたプランのグリッド（プランが選ばれている場合は **プランを比較** の行）、ライセンスのカードのいずれかを描画します。ライセンスが有効になると最初のステップも描き、ライセンスのカードのスケルトンはライセンスのステータスに合わせます。`AppBillingPending`（`billing/billing-pending.tsx`。`app.billing.tsx` の `pendingComponent` です）も、`checkoutSearchSchema` とキャッシュ済みの注文とサブスクリプションで同じことを行います。
 
-`/app` にはコースの画面はありません。また、`/app/settings` にはプロフィールのフォームはありません。名前は新規登録時に設定します。
+`/app` にはコースの画面はありません。`/app/settings` と `/admin/settings` には **名前** カード（`name-card.tsx`）があり、`updateUser` でアカウントの名前を変更してセッションを読み込み直すため、サイドバーと契約撤回フォームに新しい名前が表示されます。

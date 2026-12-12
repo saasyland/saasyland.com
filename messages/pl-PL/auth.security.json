@@ -109,5 +109,12 @@
     "cancel": "Anuluj",
     "send": "Wyślij mi link",
     "sent": "Wysłaliśmy link do potwierdzenia na adres {email}. Działa przez {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}."
+  },
+  "name": {
+    "title": "Imię i nazwisko",
+    "description": "Imię i nazwisko na Twoim koncie, które strona pokazuje i wpisuje do formularza odstąpienia od umowy.",
+    "label": "Imię i nazwisko",
+    "save": "Zapisz",
+    "saved": "Zapisano imię i nazwisko."
   }
 }

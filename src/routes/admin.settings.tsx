@@ -27,6 +27,7 @@ import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/compon
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/presentation/components/custom/admin/business-profile-pending"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
 import { EmailCard } from "~/src/presentation/components/custom/settings/email-card"
+import { NameCard } from "~/src/presentation/components/custom/settings/name-card"
 import { SecurityCards, SettingsTabs } from "~/src/presentation/components/custom/settings/settings-tabs"
 
 import { ROUTES } from "~/src/routes"
@@ -53,6 +54,7 @@ const SettingsPage = (): JSX.Element => {
           </>
         )}
         <PreferencesCard />
+        <NameCard />
         <EmailCard />
       </TabsContent>
 

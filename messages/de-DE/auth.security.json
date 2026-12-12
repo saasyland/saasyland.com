@@ -109,5 +109,12 @@
     "cancel": "Abbrechen",
     "send": "Link per E-Mail senden",
     "sent": "Wir haben einen Bestätigungslink an {email} geschickt. Er ist {hours, plural, one {# Stunde} other {# Stunden}} lang gültig."
+  },
+  "name": {
+    "title": "Name",
+    "description": "Der Name deines Kontos, wie die Website ihn anzeigt und ins Widerrufsformular übernimmt.",
+    "label": "Dein Name",
+    "save": "Speichern",
+    "saved": "Name gespeichert."
   }
 }

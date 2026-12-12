@@ -30,7 +30,7 @@ import { RowActionPending } from "~/src/presentation/components/custom/admin/pen
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PreferencesCardPending } from "~/src/presentation/components/custom/preferences-card-pending"
-import { EmailCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
+import { EmailCardPending, NameCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
 
 const DashboardUsersPending = (): JSX.Element => (
   <>
@@ -73,6 +73,7 @@ export const AdminSettingsPending = (): JSX.Element => {
           </>
         )}
         <PreferencesCardPending />
+        <NameCardPending />
         <EmailCardPending />
       </div>
     </div>

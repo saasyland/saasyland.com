@@ -177,10 +177,11 @@ test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {
   await expect(pageWithoutJavaScript.getByRole("button", { name: share.native }).first()).toBeHidden()
 })
 
-test("links every section of the post to itself", async ({ pageWithoutJavaScript }) => {
+test("links every section of the post to itself, from its words and from its copy link", async ({ pageWithoutJavaScript }) => {
   await pageWithoutJavaScript.goto(POST)
   const heading = pageWithoutJavaScript.locator("article h2[id]").first()
   const id = (await heading.getAttribute("id")) ?? ""
 
-  await expect(heading.locator(`a[href="#${id}"]`)).toHaveCount(1)
+  await expect(heading.locator(`a[href="#${id}"]:not([data-heading-link])`)).toHaveText((await heading.textContent()) ?? "")
+  await expect(heading.locator(`a[href="#${id}"][data-heading-link]`)).toHaveCount(1)
 })

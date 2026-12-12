@@ -99,7 +99,7 @@ gh workflow run journey.yml --ref <branch> -f journey=all
 
 ## 更新 [#updates]
 
-`updates.yml` は、UTC のスケジュール <RepositoryFact name="updatesSchedule" /> と手動実行で、依存関係とエージェントスキルの更新を探します。最初のステップ `bun scripts/report-updates.ts find` は、npm レジストリにすべての直接依存関係の最新リリースを問い合わせ、ランナーのチェックアウトで `bun run skills:update` を実行して、上流で変わったスキルを確認します。このチェックアウトからは何もコミットしません。2 つ目のステップ `bun scripts/report-updates.ts issue` は 1 つの Issue <RepositoryFact name="updatesIssueTitle" /> を管理します。更新があれば Issue を作成し、以降の実行で書き直し、すべてが最新になったらクローズします。Issue には、古くなった各パッケージを `bun run deps:update` で動くものか固定のものかを示して並べ、各スキルを移動前後のコミットとともに並べます。最初のステップは、トークンが不要な `git ls-remote` で、固定した各アクションのリポジトリのリリースタグも読み取ります。Issue には、固定したリリースが最新リリースより古いアクションも並べます。
+`updates.yml` は、UTC のスケジュール <RepositoryFact name="updatesSchedule" /> と手動実行で、依存関係とエージェントスキルの更新を探します。最初のステップ `bun scripts/report-updates.ts find` は、npm レジストリに、すべての直接依存関係について公開から <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> 以上たった最新リリースを問い合わせ（[リリースの最低経過期間](/docs/conventions/dependencies#release-age)）、ランナーのチェックアウトで `bun run skills:update` を実行して、上流で変わったスキルを確認します。このチェックアウトからは何もコミットしません。2 つ目のステップ `bun scripts/report-updates.ts issue` は 1 つの Issue <RepositoryFact name="updatesIssueTitle" /> を管理します。更新があれば Issue を作成し、以降の実行で書き直し、すべてが最新になったらクローズします。Issue には、古くなった各パッケージを `bun run deps:update` で動くものか固定のものかを示して並べ、各スキルを移動前後のコミットとともに並べます。最初のステップは、トークンが不要な `git ls-remote` で、固定した各アクションのリポジトリのリリースタグも読み取ります。Issue には、固定したリリースが最新リリースより古いアクションも並べます。
 
 Issue の後、ジョブは `check` ジョブと同じスキャンである `bun run deps:audit` を実行するため、プルリクエストのない週でも新しい high または critical のアドバイザリーがあれば週次の実行が失敗します。
 

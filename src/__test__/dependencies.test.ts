@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
@@ -7,6 +7,7 @@ import { createSkillsRepository } from "~/src/platform/testing/lib/skills-reposi
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import {
+  BUNFIG,
   BUN_LOCK,
   type Dependency,
   NPM_REGISTRY,
@@ -18,7 +19,9 @@ import {
   latestVersion,
   outdatedDependencies,
   readDependencies,
+  readMinimumReleaseAge,
   readScriptTools,
+  settledVersion,
 } from "~/scripts/dependencies"
 
 const RESEND = "resend"
@@ -27,6 +30,16 @@ const VITE = "vite"
 const VITE_CORE = "@voidzero-dev/vite-plus-core"
 const CDXGEN = "@cdxgen/cdxgen"
 const CDXGEN_VERSION = "13.8.0"
+const THREE_DAYS = 259_200
+const NOW = Date.parse("2026-12-12T12:00:00.000Z")
+const RELEASED_BY = Date.parse("2026-12-09T12:00:00.000Z")
+const SETTLED = "2026-12-01T00:00:00.000Z"
+const FRESH = "2026-12-11T00:00:00.000Z"
+
+const packument = (latest: string, time: Readonly<Record<string, string>>) => ({
+  "dist-tags": { latest },
+  time: { created: "2020-01-01T00:00:00.000Z", modified: FRESH, ...time },
+})
 
 const dependency = (overrides: Partial<Dependency>): Dependency => ({
   name: RESEND,
@@ -130,18 +143,72 @@ describe("isNewer", () => {
   })
 })
 
-describe("latestVersion", () => {
-  it("reads the latest version of a package from the npm registry", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ version: "1.4.0" }))
+describe("readMinimumReleaseAge", () => {
+  it("reads the minimum release age in seconds from the install table of bunfig.toml", () => {
+    const root = createContentDirectory({ [BUNFIG]: `[install]\nfrozenLockfile = false\nminimumReleaseAge = ${String(THREE_DAYS)}\n` })
 
-    await expect(latestVersion(SDK)).resolves.toBe("1.4.0")
-    expect(fetch).toHaveBeenCalledWith(`${NPM_REGISTRY}/${SDK}/latest`)
+    expect(readMinimumReleaseAge(root)).toBe(THREE_DAYS)
+  })
+
+  it("fails when bunfig.toml sets no minimum release age under [install]", () => {
+    const root = createContentDirectory({ [BUNFIG]: `[test]\nminimumReleaseAge = ${String(THREE_DAYS)}\n` })
+
+    expect(() => readMinimumReleaseAge(root)).toThrow(`${BUNFIG} sets no minimumReleaseAge in seconds under [install]`)
+  })
+
+  it("reads the repository's own bunfig.toml", () => {
+    expect(readMinimumReleaseAge(".")).toBeGreaterThan(0)
+  })
+})
+
+describe("settledVersion", () => {
+  it("returns the latest version once it is older than the minimum release age", () => {
+    expect(settledVersion(SDK, packument("1.4.0", { "1.3.0": SETTLED, "1.4.0": SETTLED }), RELEASED_BY)).toBe("1.4.0")
+  })
+
+  it("falls back to the newest stable version old enough while the latest one is too new", () => {
+    const versions = { "1.2.0": SETTLED, "1.3.0": SETTLED, "1.3.1-beta.1": SETTLED, "1.4.0": FRESH, "2.0.0-rc.1": SETTLED }
+
+    expect(settledVersion(SDK, packument("1.4.0", versions), RELEASED_BY)).toBe("1.3.0")
+  })
+
+  it("keeps a prerelease that the latest tag points at", () => {
+    expect(settledVersion(SDK, packument("0.1.0-beta.6", { "0.1.0-beta.5": SETTLED, "0.1.0-beta.6": SETTLED }), RELEASED_BY)).toBe(
+      "0.1.0-beta.6",
+    )
+  })
+
+  it("fails when every release is too new", () => {
+    expect(() => settledVersion(SDK, packument("1.0.0", { "1.0.0": FRESH }), RELEASED_BY)).toThrow(
+      `${SDK} has no release published before 2026-12-09T12:00:00.000Z`,
+    )
+  })
+})
+
+describe("latestVersion", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("reads the newest version of a package older than the minimum release age from the npm registry", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument("1.4.0", { "1.3.0": SETTLED, "1.4.0": FRESH })))
+
+    await expect(latestVersion(THREE_DAYS)(SDK)).resolves.toBe("1.3.0")
+    expect(fetch).toHaveBeenCalledWith(`${NPM_REGISTRY}/${SDK}`)
+  })
+
+  it("fails when no release of the package is old enough", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument("1.0.0", { "1.0.0": FRESH })))
+
+    await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${SDK} has no release published before 2026-12-09T12:00:00.000Z`)
   })
 
   it("fails when the registry does not answer with the package", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP_STATUS.NOT_FOUND }))
 
-    await expect(latestVersion(SDK)).rejects.toThrow(`${NPM_REGISTRY} answered ${String(HTTP_STATUS.NOT_FOUND)} for ${SDK}`)
+    await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${NPM_REGISTRY} answered ${String(HTTP_STATUS.NOT_FOUND)} for ${SDK}`)
   })
 })
 

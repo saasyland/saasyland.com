@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { flushWaitUntil } from "~/src/platform/testing/mocks/cloudflare"
-import { createPolarOrder, polarCustomerOf, revokePolarScope } from "~/src/platform/testing/mocks/polar"
+import { polarCustomerOf, revokePolarScope, seedPolarCustomer } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import {
@@ -16,13 +16,10 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { polar } from "~/src/integrations/polar/polar.config"
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_TIER } from "~/src/modules/license/license.constants"
-import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
-
 import { ROUTES } from "~/src/routes"
 
 const buyFrom = (userId: string): void => {
-  createPolarOrder({ externalCustomerId: userId, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
+  seedPolarCustomer(userId)
 }
 
 const confirmFromCurrentAddress = async (headers: Headers, currentEmail: string, newEmail: string): Promise<void> => {

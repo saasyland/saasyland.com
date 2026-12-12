@@ -1,6 +1,5 @@
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test"
 
-import { LICENSE_TIER } from "../../src/modules/license/license.constants"
 import authErrors from "../../messages/en-US/auth.errors.json" with { type: "json" }
 import { TEST_PASSWORD } from "../data/accounts"
 import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibility"
@@ -11,9 +10,7 @@ import {
   expectPasswordChangedEmail,
   expectVerificationEmail,
 } from "../fixtures/emails"
-import { signUpVerifiedBuyer } from "../fixtures/buyer"
 import { approveGitHub } from "../fixtures/github"
-import { buyLicense, polarCustomerEmail } from "../fixtures/license"
 import { totpCode } from "../fixtures/totp"
 import { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
@@ -187,29 +184,6 @@ test.describe("account security settings", () => {
     await authPage.waitForAppReady()
     await expect(card(page, "Email address").getByText(newEmail, { exact: true })).toBeVisible()
     await expect(card(page, "Email address").getByText("Verified", { exact: true })).toBeVisible()
-  })
-
-  test("a buyer's new email reaches their customer record in Polar once the new address is verified", async ({
-    authPage,
-    baseURL,
-    page,
-    request,
-  }) => {
-    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
-    const newEmail = uniqueEmail("buyer-moved")
-
-    await openSettings(page, authPage, "general")
-    const address = card(page, "Email address")
-    await address.getByRole("button", { name: "Change email" }).click()
-    await address.getByRole("textbox", { name: "New email address" }).fill(newEmail)
-    await address.getByRole("button", { name: "Send the link there" }).click()
-    await page.goto((await expectChangeEmailConfirmation(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect(await polarCustomerEmail(request, userId)).not.toBe(newEmail)
-
-    await page.goto((await expectVerificationEmail(request, newEmail)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await expect(page).toHaveURL(/\/app\/settings/u)
-    await expect.poll(() => polarCustomerEmail(request, userId)).toBe(newEmail)
   })
 
   test("turns on two-factor authentication, replaces the backup codes, signs in with a code and once with each new backup code, and turns it off", async ({

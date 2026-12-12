@@ -18,7 +18,8 @@ import { COLOR_SCHEMES, accessibilityViolations } from "../fixtures/accessibilit
 import { expect, test } from "../fixtures/auth"
 import { signUpVerifiedBuyer } from "../fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "../fixtures/cli-api"
-import { buyLicense } from "../fixtures/license"
+import { expectChangeEmailConfirmation, expectVerificationEmail } from "../fixtures/emails"
+import { buyLicense, polarCustomerEmail } from "../fixtures/license"
 import { type AuthPage, BasePage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "../pages/base-page"
 import { ROUTES } from "../../src/routes"
@@ -128,6 +129,26 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
     ),
   )
   expect(errors).toEqual([])
+})
+
+test("a buyer's new email reaches their customer record in Polar once the new address is verified", async ({ authPage, baseURL, page, request }) => {
+  const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
+  await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const newEmail = `buyer-moved.${crypto.randomUUID()}@example.test`
+
+  await page.goto(`${ROUTES.APP.SETTINGS.INDEX}?tab=general`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await authPage.waitForAppReady()
+  await authPage.waitForHydration(page.getByRole("tabpanel"))
+  const address = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: "Email address" }) })
+  await address.getByRole("button", { name: "Change email" }).click()
+  await address.getByRole("textbox", { name: "New email address" }).fill(newEmail)
+  await address.getByRole("button", { name: "Send the link there" }).click()
+  await page.goto((await expectChangeEmailConfirmation(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  expect(await polarCustomerEmail(request, userId)).not.toBe(newEmail)
+
+  await page.goto((await expectVerificationEmail(request, newEmail)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(page).toHaveURL(/\/app\/settings/u)
+  await expect.poll(() => polarCustomerEmail(request, userId)).toBe(newEmail)
 })
 
 test.describe("cached data when the account changes", () => {

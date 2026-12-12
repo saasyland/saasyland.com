@@ -149,6 +149,8 @@ export const polarCustomerOf = (externalId: string): models.CustomerIndividual |
 const customerFor = (externalId: string): models.CustomerIndividual =>
   polarCustomerOf(externalId) ?? saveCustomer(polarCustomer(env.POLAR_ORGANIZATION_ID, externalId))
 
+export const seedPolarCustomer = (externalId: string): models.CustomerIndividual => customerFor(externalId)
+
 const customerOf = (order: models.Order): models.CustomerIndividual =>
   found(customers.get(order.customer_id), "customer of order", order.id)
 

@@ -482,19 +482,6 @@ export const AUTH_FLOWS = [
   },
   {
     feature: FLOW_FEATURE.ACCOUNT,
-    id: "change-email-polar-customer",
-    outcome:
-      "A buyer who changes their email address has the new address on their customer record in Polar once they verify it, so Polar's receipts and later emails reach it",
-    status: FLOW_STATUS.COVERED,
-    tests: [
-      {
-        spec: "account-security.spec.ts",
-        title: "account security settings › a buyer's new email reaches their customer record in Polar once the new address is verified",
-      },
-    ],
-  },
-  {
-    feature: FLOW_FEATURE.ACCOUNT,
     id: "delete-account",
     outcome:
       "A user asks to delete their account with their password, confirms it on the page the emailed link opens, and is signed out, after which the address no longer signs in",

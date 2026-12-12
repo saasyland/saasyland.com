@@ -24,6 +24,7 @@ import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
 
+import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
 import dashboardAuthMessages from "~/messages/en-US/dashboard.auth.json"
 import dashboardCoursesMessages from "~/messages/en-US/dashboard.courses.json"
@@ -159,8 +160,9 @@ describe("the admin console of an editor", () => {
     expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.business.title })).toBeNull()
     expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.logo.title })).toBeNull()
     expect(screen.getByRole("heading", { name: preferencesCardMessages.title })).toBeVisible()
+    expect(screen.getByRole("heading", { name: authSecurityMessages.name.title })).toBeVisible()
 
     const { container } = renderAsEditor(<AdminSettingsPending />, ROUTES.ADMIN.SETTINGS)
-    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(2)
+    expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(3)
   })
 })

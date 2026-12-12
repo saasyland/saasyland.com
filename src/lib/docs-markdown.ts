@@ -260,6 +260,9 @@ const block = (element: Element, context: Context): string[] => {
   return (BLOCK[element.tagName] ?? ((container) => blocksOf(container.childNodes, context)))(element, context)
 }
 
+const isCard = (node: Node): boolean =>
+  defaultTreeAdapter.isElementNode(node) && node.tagName === "a" && elementsOf(node.childNodes).some((child) => BLOCKS.has(child.tagName))
+
 const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
   const blocks: string[] = []
   let phrase = ""
@@ -275,6 +278,10 @@ const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
     if (defaultTreeAdapter.isElementNode(node) && BLOCKS.has(node.tagName) && !isSkipped(node)) {
       flush()
       blocks.push(...block(node, context).filter((text) => text.length > 0))
+    } else if (isCard(node)) {
+      flush()
+      phrase = inline(node, context)
+      flush()
     } else {
       phrase += inline(node, context)
     }

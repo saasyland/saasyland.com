@@ -90,12 +90,12 @@ describe("docsMarkdown", () => {
     ).toContain("> Note\n>\n> More\n\n---\n\n**Why**\n\nBecause.")
   })
 
-  it("leaves out what is hidden from readers and controls, and flattens a card's blocks into its link", () => {
+  it("leaves out what is hidden from readers and controls, and writes each card as a link of its own with its blocks flattened into it", () => {
     expect(
       markdownOf(
-        '<p>Kept<span aria-hidden="true">hidden</span><script>x()</script><style>p{}</style></p><div><a href="/docs/cli"><div><svg></svg><p>CLI</p></div><p>Run it</p></a></div>',
+        '<p>Kept<span aria-hidden="true">hidden</span><script>x()</script><style>p{}</style></p><div><a href="/docs/cli"><div><svg></svg><p>CLI</p></div><p>Run it</p></a><a href="/docs/guides"><p>Guides</p></a></div>',
       ),
-    ).toContain(`Kept\n\n[CLI Run it](${ORIGIN}/docs/cli)`)
+    ).toContain(`Kept\n\n[CLI Run it](${ORIGIN}/docs/cli)\n\n[Guides](${ORIGIN}/docs/guides)`)
   })
 
   it("writes a tier's price and hours from the declared prices into their slots, in the page's language", () => {

@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import {
   type getCurrentSession,
@@ -14,6 +14,8 @@ import {
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+
+import { SETTINGS_TAB } from "~/src/data/auth"
 
 import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
@@ -117,6 +119,9 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
   if (!isAdmin(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
+  }
+  if (lacksStaffTwoFactor(result.session.user)) {
+    throw redirect({ replace: true, search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX })
   }
   return result
 }

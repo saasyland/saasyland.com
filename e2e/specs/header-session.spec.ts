@@ -9,8 +9,9 @@ import { LOCAL_SERVER_ORIGIN } from "../../src/data/local-server"
 import { LAST_LOGIN_METHOD_COOKIE } from "../../src/integrations/better-auth/auth.constants"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "../../src/modules/session/session.rewrite"
 import { ROUTES } from "../../src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "../data/accounts"
+import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "../data/accounts"
 import { expect, test } from "../fixtures/auth"
+import { completeTwoFactorThroughTheApi } from "../fixtures/two-factor"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "../pages/base-page"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -31,6 +32,9 @@ const signInThroughTheApi = async (page: Page, email: string, baseURL: string | 
     headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
+  if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
+    await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+  }
 }
 
 const signOutThroughTheApi = async (page: Page, baseURL: string | undefined): Promise<void> => {

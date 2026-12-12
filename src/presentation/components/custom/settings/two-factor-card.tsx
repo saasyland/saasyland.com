@@ -1,8 +1,10 @@
 import { type JSX, useState } from "react"
 
 import { useIsMutating, useSuspenseQuery } from "@tanstack/react-query"
+import { ShieldAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { getCurrentSessionQuery } from "~/src/integrations/better-auth/auth.session"
 
@@ -11,6 +13,7 @@ import { TWO_FACTOR_MUTATION_KEYS } from "~/src/modules/two-factor/two-factor.co
 
 import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/data/auth"
 
+import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
@@ -30,9 +33,12 @@ export const TwoFactorCard = (): JSX.Element => {
 
   const [intent, setIntent] = useState<TwoFactorIntent>()
 
-  const isEnabled = useSuspenseQuery(getCurrentSessionQuery).data?.user.twoFactorEnabled === true
+  const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR_MUTATION_KEYS.ALL }) > 0
+
+  const isEnabled = user?.twoFactorEnabled === true
+  const consoleNeedsTwoFactor = lacksStaffTwoFactor({ role: user?.role, twoFactorEnabled: user?.twoFactorEnabled })
 
   return (
     <Card>
@@ -45,9 +51,15 @@ export const TwoFactorCard = (): JSX.Element => {
           <Badge variant={isEnabled ? "accent" : "neutral"}>{isEnabled ? t("on") : t("off")}</Badge>
         </CardAction>
       </CardHeader>
-      {!hasPassword && (
-        <CardContent>
-          <p className="text-sm text-pretty text-muted-foreground">{t("needsPassword")}</p>
+      {(consoleNeedsTwoFactor || !hasPassword) && (
+        <CardContent className="flex flex-col gap-3">
+          {consoleNeedsTwoFactor && (
+            <Alert>
+              <ShieldAlert aria-hidden />
+              <AlertDescription>{t("staffRequired")}</AlertDescription>
+            </Alert>
+          )}
+          {!hasPassword && <p className="text-sm text-pretty text-muted-foreground">{t("needsPassword")}</p>}
         </CardContent>
       )}
       {hasPassword && (

@@ -1,7 +1,7 @@
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
 import { describe, expect, it } from "vite-plus/test"
 
-import { APP_STATEMENTS, ROLES, ac, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { APP_STATEMENTS, ROLES, ac, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 describe("role permission config", () => {
@@ -63,5 +63,18 @@ describe("has permission", () => {
   it("fails closed for unknown or composite role strings", () => {
     expect(hasPermission({ permission: { admin: ["access"] }, role: "unknown-role" })).toBe(false)
     expect(hasPermission({ permission: { admin: ["access"] }, role: `customer,${ROLE_CODES.ADMIN}` })).toBe(false)
+  })
+})
+
+describe("staff two-factor requirement", () => {
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("asks a %s for two-factor authentication until it is on", (role) => {
+    expect(lacksStaffTwoFactor({ role, twoFactorEnabled: false })).toBe(true)
+    expect(lacksStaffTwoFactor({ role })).toBe(true)
+    expect(lacksStaffTwoFactor({ role, twoFactorEnabled: true })).toBe(false)
+  })
+
+  it("asks a customer or a visitor without a role for nothing", () => {
+    expect(lacksStaffTwoFactor({ role: ROLE_CODES.CUSTOMER, twoFactorEnabled: false })).toBe(false)
+    expect(lacksStaffTwoFactor({})).toBe(false)
   })
 })

@@ -50,14 +50,14 @@ export const ROLES = {
 
 ## Dove vengono controllati i permessi
 
-| Livello                 | Controllo                                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Guardia della route     | `requireAdmin` richiede `admin: ["access"]` per tutta l’area `/admin`                                                                |
-| Guardia della pagina    | `requirePermission(PERMISSION)` nel `beforeLoad` di una pagina di amministrazione richiede la dichiarazione propria di quella pagina |
-| Funzione server         | `authorized({ product: ["update"] })` su ogni operazione protetta                                                                    |
-| Solo utenti autenticati | `authorized()` per le operazioni sui dati del chiamante                                                                              |
-| Menu                    | `useCanOpen` e `usePermits` (`src/hooks/use-permissions.ts`) nascondono ciò che il ruolo non può aprire o leggere                    |
-| Ovunque altrove         | `hasPermission({ permission, role })` restituisce un booleano                                                                        |
+| Livello                 | Controllo                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Guardia della route     | `requireAdmin` richiede `admin: ["access"]` per tutta l’area `/admin`, e l’autenticazione a due fattori per il personale ([Autenticazione a due fattori](/docs/features/two-factor#staff)) |
+| Guardia della pagina    | `requirePermission(PERMISSION)` nel `beforeLoad` di una pagina di amministrazione richiede la dichiarazione propria di quella pagina                                                       |
+| Funzione server         | `authorized({ product: ["update"] })` su ogni operazione protetta                                                                                                                          |
+| Solo utenti autenticati | `authorized()` per le operazioni sui dati del chiamante                                                                                                                                    |
+| Menu                    | `useCanOpen` e `usePermits` (`src/hooks/use-permissions.ts`) nascondono ciò che il ruolo non può aprire o leggere                                                                          |
+| Ovunque altrove         | `hasPermission({ permission, role })` restituisce un booleano                                                                                                                              |
 
 Le guardie della route e della pagina decidono solo quali pagine vengono mostrate. Le funzioni server possono essere chiamate direttamente via RPC, quindi ognuna deve controllare il proprio permesso. Nascondere un pulsante è presentazione, non autorizzazione.
 

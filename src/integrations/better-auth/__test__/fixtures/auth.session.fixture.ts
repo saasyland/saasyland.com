@@ -1,3 +1,4 @@
+import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
 import { DEFAULT_ROLE_CODE } from "~/src/integrations/better-auth/auth.roles"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 
@@ -21,7 +22,12 @@ export const createMissingAuthSessionResult = (): GetSessionResult => readJsonNu
 
 export const createNullableStringNull = (): string | null => readJsonNull()
 
-const createFixtureUserCore = (overrides: { role?: string }): Omit<SessionResult["user"], "id"> => ({
+interface FixtureUserOverrides {
+  readonly role?: string
+  readonly twoFactorEnabled?: boolean
+}
+
+const createFixtureUserCore = (overrides: FixtureUserOverrides): Omit<SessionResult["user"], "id"> => ({
   banned: false,
   createdAt: FIXTURE_DATE,
   email: "test@example.com",
@@ -29,13 +35,12 @@ const createFixtureUserCore = (overrides: { role?: string }): Omit<SessionResult
   name: "Test User",
   role: overrides.role ?? DEFAULT_ROLE_CODE,
   timezone: "Europe/Warsaw",
-  twoFactorEnabled: false,
+  twoFactorEnabled: overrides.twoFactorEnabled ?? hasPermission({ permission: STAFF_PERMISSION, role: overrides.role }),
   updatedAt: FIXTURE_DATE,
 })
 
 export const createAuthSessionFixture = (
-  overrides: {
-    role?: string
+  overrides: FixtureUserOverrides & {
     userId?: string
   } = {},
 ): SessionResult => {

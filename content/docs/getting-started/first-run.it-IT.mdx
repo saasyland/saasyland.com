@@ -33,7 +33,7 @@ bun run dev
 
 1. Compila `.env.development` come descritto in [Variabili d’ambiente](/docs/getting-started/environment-variables), con `POLAR_SERVER=sandbox`.
 2. Popola il database locale con `db:seed:local`: un amministratore, il programma del corso, alcune licenze e un ordine. Prima applica le migrazioni in sospeso, quindi alla prima esecuzione crea il database.
-3. Avvia il server e accedi come <RepositoryFact name="localAdminEmail" /> con `LOCAL_ADMIN_PASSWORD` di `.env.development`, oppure con <RepositoryFact name="localAdminPassword" /> quando non è impostata.
+3. Avvia il server e accedi come <RepositoryFact name="localAdminEmail" /> con `LOCAL_ADMIN_PASSWORD` di `.env.development`, oppure con <RepositoryFact name="localAdminPassword" /> quando non è impostata. La console chiede poi all’amministratore di attivare prima l’autenticazione a due fattori ([Autenticazione a due fattori](/docs/features/two-factor#staff)).
 
 `bun run db:studio:local` apre i dati locali in Drizzle Studio. La registrazione con email richiede una configurazione di Resend funzionante: chi si registra ha subito accesso, ma la chiave di licenza e le lezioni a pagamento restano in attesa del link di conferma, e per accedere di nuovo serve un indirizzo confermato. [Database](/docs/tooling/database) descrive i tre database, il seed e come creare il primo amministratore su preview e in produzione.
 

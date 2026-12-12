@@ -29,3 +29,13 @@ Lorsque la 2FA est active, **Nouveaux codes de secours** demande le mot de passe
 Pour un compte avec 2FA, Better Auth répond à la connexion par `twoFactorRedirect`, et `SignInForm` ouvre `/auth/two-factor` en conservant `redirect`. `TwoFactorForm` accepte un code à <RepositoryFact name="twoFactorCodeLength" /> chiffres (`InputOTP`) ou, après basculement, un code de secours, et envoie `trustDevice: true`. En cas de succès, `finishSignIn` de `useAuthRedirect` continue vers `/auth/callback`. Chaque code de secours ne permet de se connecter qu’une fois.
 
 Les longueurs des codes se trouvent dans `auth.constraints.ts` : `TWO_FACTOR_CODE_LENGTH` vaut <RepositoryFact name="twoFactorCodeLength" /> et les codes de secours comptent de <RepositoryFact name="backupCodeMinLength" /> à <RepositoryFact name="backupCodeMaxLength" /> caractères.
+
+## Obligatoire pour le personnel [#staff]
+
+Le personnel, c’est-à-dire les rôles qui ont `admin: ["access"]` (`STAFF_PERMISSION` dans `auth.access.ts`, aujourd’hui administrateur et éditeur), n’utilise la console qu’avec la 2FA activée. `lacksStaffTwoFactor` en décide à partir du rôle et de `twoFactorEnabled` de la session, et trois endroits le vérifient :
+
+- `requireAdmin` envoie le personnel sans 2FA de chaque page de `/admin` vers l’onglet **Sécurité** de `/app/settings`, où `TwoFactorCard` en donne la raison. Désactiver la 2FA plus tard l’y renvoie.
+- `authorized(...)` refuse avec `TWO_FACTOR_REQUIRED` toute fonction serveur qui nomme une permission, tandis que celles qui n’en nomment pas, dont les paramètres du compte lui-même, continuent de fonctionner.
+- Le plugin `staff-two-factor` refuse avec `TWO_FACTOR_REQUIRED` les points de terminaison `/admin/*` de Better Auth, sauf `/admin/stop-impersonating`, pour qu’un administrateur puisse toujours mettre fin à un emprunt d’identité.
+
+Un membre du personnel qui se connecte uniquement avec GitHub ou Google définit d’abord un mot de passe, comme indiqué plus haut.

@@ -4,9 +4,11 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { setSessionCookie } from "better-auth/cookies"
 import * as zod from "zod"
 
+import { lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
 
 import { ROUTES } from "~/src/routes"
@@ -31,6 +33,8 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
   }),
   [ROUTES.API.AUTH.UPDATE_USER]: zod.object({ image: imageUrlSchema.nullish(), name: nameSchema.optional() }),
 }
+
+const staffSessionSchema = zod.object({ user: zod.object({ role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }) })
 
 const signUpResponseSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
@@ -63,6 +67,17 @@ export const signInNewAccount = createAuthMiddleware(async (ctx) => {
 
   const session = await ctx.context.internalAdapter.createSession(created.id)
   await setSessionCookie(ctx, { session, user: created })
+})
+
+export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
+  const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx))
+
+  if (session.success && lacksStaffTwoFactor(session.data.user)) {
+    throw APIError.from("FORBIDDEN", {
+      code: ERROR_CODES.TWO_FACTOR_REQUIRED,
+      message: "Turn on two-factor authentication before you use the admin console",
+    })
+  }
 })
 
 export const requireVerifiedEmail = createAuthMiddleware(async (ctx) => {

@@ -744,7 +744,8 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "admin-editor.spec.ts",
-        title: "an editor works on the courses, the newsletter and the blog, and the other admin pages and their data stay closed",
+        title:
+          "an editor turns on two-factor authentication before the console opens, works on the courses, the newsletter and the blog, and the other admin pages and their data stay closed",
       },
     ],
   },
@@ -776,24 +777,45 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_SETTINGS,
     id: "admin-two-factor-enrol",
-    outcome: "An admin turns on two-factor authentication with their password and a code from an authenticator, and receives backup codes",
+    outcome:
+      "An admin without two-factor authentication is sent from the console to their workspace security settings, turns it on there with their password and a code from an authenticator, receives backup codes and then opens the console",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › an admin turns on two-factor authentication with a code and gets backup codes, then turns it off so signing in asks for no code",
+        title: "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.SECURITY,
+    id: "staff-two-factor-required",
+    outcome:
+      "Staff without two-factor authentication, admins and editors alike, never reach the console: its pages send them to turn it on in their workspace settings, which say why, and its server functions and Better Auth's admin endpoints refuse them",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-settings.spec.ts",
+        title:
+          "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
+      },
+      {
+        spec: "admin-editor.spec.ts",
+        title:
+          "an editor turns on two-factor authentication before the console opens, works on the courses, the newsletter and the blog, and the other admin pages and their data stay closed",
       },
     ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_SETTINGS,
     id: "admin-two-factor-disable",
-    outcome: "An admin turns two-factor authentication off with their password, and signing in asks for no code again",
+    outcome:
+      "An admin turns two-factor authentication off with their password, after which signing in asks for no code and the console sends them back to turn it on",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-settings.spec.ts",
-        title: "admin security settings › an admin turns on two-factor authentication with a code and gets backup codes, then turns it off so signing in asks for no code",
+        title: "admin security settings › a new admin is sent from the console to turn on two-factor authentication, turns it on with a code and opens the console, and is sent back after turning it off",
       },
     ],
   },

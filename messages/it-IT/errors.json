@@ -6,6 +6,7 @@
     "INTERNAL_ERROR": "Qualcosa è andato storto. Riprova.",
     "NOT_FOUND": "Non trovato.",
     "TOO_MANY_REQUESTS": "Troppi tentativi. Riprova tra poco.",
+    "TWO_FACTOR_REQUIRED": "Attiva l’autenticazione a due fattori prima di usare la console di amministrazione.",
     "UNAUTHORIZED": "Devi accedere per continuare.",
     "VALIDATION": "Controlla il modulo e riprova."
   }

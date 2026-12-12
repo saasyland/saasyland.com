@@ -28,3 +28,13 @@ description: "Двофакторна автентифікація TOTP із QR-�
 Для облікового запису з 2FA Better Auth відповідає на вхід `twoFactorRedirect`, і `SignInForm` відкриває `/auth/two-factor`, зберігаючи `redirect`. `TwoFactorForm` приймає <RepositoryFact name="twoFactorCodeLength" />-значний код (`InputOTP`) або, після перемикання, резервний код і надсилає `trustDevice: true`. У разі успіху `finishSignIn` з `useAuthRedirect` переходить на `/auth/callback`. Кожен резервний код дає змогу увійти один раз.
 
 Довжини кодів задано в `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` дорівнює <RepositoryFact name="twoFactorCodeLength" />, а резервні коди мають від <RepositoryFact name="backupCodeMinLength" /> до <RepositoryFact name="backupCodeMaxLength" /> символів.
+
+## Обов’язкова для працівників [#staff]
+
+Працівники, тобто ролі з `admin: ["access"]` (`STAFF_PERMISSION` в `auth.access.ts`, зараз адміністратор і редактор), користуються адмінпанеллю лише з увімкненою 2FA. Це вирішує `lacksStaffTwoFactor` за роллю та `twoFactorEnabled` із сесії, а перевіряють три місця:
+
+- `requireAdmin` спрямовує працівника без 2FA з кожної сторінки `/admin` на вкладку **Безпека** в `/app/settings`, де `TwoFactorCard` пояснює причину. Якщо згодом вимкнути 2FA, він знову опиниться там.
+- `authorized(...)` відхиляє з кодом `TWO_FACTOR_REQUIRED` кожну серверну функцію, що вимагає дозволу, а функції без дозволу, зокрема налаштування власного облікового запису, працюють далі.
+- Плагін `staff-two-factor` відхиляє з кодом `TWO_FACTOR_REQUIRED` власні ендпоінти Better Auth `/admin/*`, крім `/admin/stop-impersonating`, щоб адміністратор завжди міг завершити вхід від імені іншого користувача.
+
+Працівник, який входить лише через GitHub або Google, спершу задає пароль, як описано вище.

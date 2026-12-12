@@ -10,10 +10,13 @@ import type { AuthPage } from "../pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "../pages/base-page"
 import invitationsMessages from "../../messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "../../messages/en-US/pages.admin.users.json" with { type: "json" }
+import authSecurityMessages from "../../messages/en-US/auth.security.json" with { type: "json" }
 
 const [admin] = TEST_ACCOUNTS
 
 const INVITATIONS_PAGE = "/admin/users/invitations"
+
+const TWO_FACTOR_SETUP = /\/app\/settings\?tab=security$/u
 const INVITEE_NAME = "Invited Admin"
 const GITHUB_ID_RANGE = 1e9
 const GITHUB_RETURN = "/auth/callback?redirect="
@@ -67,7 +70,7 @@ const openLink = async (browser: Browser, baseURL: string | undefined, link: URL
   return page
 }
 
-test("an admin invites a person as an admin, who chooses a name and password and lands in the admin console", async ({
+test("an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console", async ({
   appPage,
   authPage,
   baseURL,
@@ -92,8 +95,8 @@ test("an admin invites a person as an admin, who chooses a name and password and
   await invitee.getByLabel("Name", { exact: true }).fill(INVITEE_NAME)
   await invitee.locator("#invite-password").fill(TEST_PASSWORD)
   await invitee.getByRole("button", { exact: true, name: "Create account" }).click()
-  await expect(invitee).toHaveURL(/\/admin\/?$/u)
-  await expect(invitee.getByText(email).first()).toBeVisible()
+  await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
+  await expect(invitee.getByRole("alert")).toHaveText(authSecurityMessages.twoFactor.staffRequired)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -193,7 +196,7 @@ test("an invitee who continues with GitHub under the invited address comes back 
   await expect(invitee.getByRole("heading", { level: 1, name: "Accept your invitation" })).toBeVisible()
   await expect(invitee.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
   await invitee.getByRole("button", { exact: true, name: "Accept invitation" }).click()
-  await expect(invitee).toHaveURL(/\/admin\/?$/u)
+  await expect(invitee).toHaveURL(TWO_FACTOR_SETUP)
 
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()

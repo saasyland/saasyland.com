@@ -28,6 +28,7 @@
     "on": "Activada",
     "off": "Desactivada",
     "needsPassword": "Primero establece una contraseña: la autenticación de dos factores protege el inicio de sesión con tu correo electrónico y tu contraseña.",
+    "staffRequired": "Con tu rol trabajas en la consola de administración, que solo se abre cuando la autenticación de dos factores está activada.",
     "enable": "Activar",
     "disable": "Desactivar",
     "regenerate": "Nuevos códigos de respaldo",

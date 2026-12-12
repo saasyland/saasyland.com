@@ -1,0 +1,3 @@
+export const PAGE_HTML_MAX_KILOBYTES = 800
+
+export const BYTES_PER_KILOBYTE = 1000

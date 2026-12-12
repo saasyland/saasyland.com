@@ -23,6 +23,7 @@ import { type BrowserTest, FLOWS, TITLE_SEPARATOR, parseBrowserTests, readBrowse
 import { LINK_COMMENT_WORDS } from "./code-style-lint-plugin.ts"
 import { COMMIT_EMOJIS } from "./commit-msg.ts"
 import { LOCAL_ADMIN } from "./local-admin.ts"
+import { PAGE_HTML_MAX_KILOBYTES } from "./page-limits.ts"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "./playwright-image.ts"
 import { ISSUE_TITLE } from "./report-updates.ts"
 import { WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "./worker-limits.ts"
@@ -364,6 +365,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     maxStatements: maxStatements.max,
     messagesPath: MESSAGES_PATH,
     nodeVersion: readFileSync(".nvmrc", "utf8").trim(),
+    pageHtmlMaxKilobytes: PAGE_HTML_MAX_KILOBYTES,
     playwrightCiRetries: CI_RETRIES,
     playwrightCiWorkers: CI_WORKERS,
     playwrightImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.E2E),

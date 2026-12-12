@@ -143,7 +143,7 @@
     "@tanstack/router-core": "1.171.39",
     "@videojs/react": "^10.8.0",
     "@wrksz/themes": "^2.1.2",
-    "better-auth": "1.7.27",
+    "better-auth": "1.7.30",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -225,7 +225,6 @@
   "patchedDependencies": {
     "@tanstack/react-router@1.170.46": "patches/@tanstack%2Freact-router@1.170.46.patch",
     "@tanstack/router-core@1.171.39": "patches/@tanstack%2Frouter-core@1.171.39.patch",
-    "better-auth@1.7.27": "patches/better-auth@1.7.27.patch",
     "playwright-core@1.65.1": "patches/playwright-core@1.65.1.patch",
     "@tanstack/react-start-client@1.168.45": "patches/@tanstack%2Freact-start-client@1.168.45.patch",
     "react-aria@3.53.1": "patches/react-aria@3.53.1.patch",
@@ -234,7 +233,8 @@
     "sonner@2.0.8": "patches/sonner@2.0.8.patch",
     "zbsearch@4.0.4": "patches/zbsearch@4.0.4.patch",
     "@base-ui/react@1.9.0": "patches/@base-ui%2Freact@1.9.0.patch",
-    "@fumadocs/base-ui@16.20.1": "patches/@fumadocs%2Fbase-ui@16.20.1.patch"
+    "@fumadocs/base-ui@16.20.1": "patches/@fumadocs%2Fbase-ui@16.20.1.patch",
+    "better-auth@1.7.30": "patches/better-auth@1.7.30.patch"
   },
   "trustedDependencies": [
     "sharp"

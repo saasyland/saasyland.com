@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git * --no-verify)",
+      "Bash(git * --no-verify *)",
+      "Bash(git -c core.hooksPath*)",
+      "Bash(git * -c core.hooksPath*)",
+      "Bash(gh pr merge*)",
+      "Bash(wrangler deploy*)",
+      "Bash(* wrangler deploy)",
+      "Bash(* wrangler deploy *)",
+      "Bash(wrangler secret*)",
+      "Bash(* wrangler secret *)",
+      "Bash(* --remote)",
+      "Bash(* --remote *)",
+      "Bash(bun run deploy*)",
+      "Bash(bun run db:migrate:preview*)",
+      "Bash(bun run db:migrate:production*)",
+      "Bash(bun run check:fix*)",
+      "Bash(vp check --fix*)",
+      "Bash(bunx vp check --fix*)",
+      "Bash(bun test)",
+      "Bash(bun test *)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.test)",
+      "Read(.dev.vars*)",
+      "Read(/.wrangler/secrets.*)"
+    ],
+    "ask": [
+      "Edit(/src/integrations/drizzle-orm/migrations/**)",
+      "Edit(/src/modules/license/license.webhooks.ts)",
+      "Edit(/src/modules/license/use-cases/**)",
+      "Edit(/src/integrations/polar/**)",
+      "Edit(/src/integrations/affonso/**)",
+      "Edit(/src/integrations/better-auth/**)",
+      "Edit(/src/modules/lesson/lesson.access.ts)",
+      "Edit(/src/modules/license/license.api.ts)",
+      "Edit(/src/routes/api/cli.v1.*)",
+      "Edit(/wrangler.jsonc)",
+      "Edit(/.env*)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/vite.config.ts)",
+      "Edit(/playwright.config.ts)",
+      "Edit(/scripts/check-*.ts)",
+      "Edit(/scripts/*-lint-plugin.ts)",
+      "Edit(/.vite-hooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/src/data/human-review.ts)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agent-format.ts\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agent-session.ts\""
+          }
+        ]
+      }
+    ]
+  }
+}

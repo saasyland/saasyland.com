@@ -25,6 +25,7 @@ Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the 
 - [Getting started](https://saasyland.com/docs/getting-started): from a fresh clone to a running and deployed application
 - [Architecture](https://saasyland.com/docs/architecture): routes compose pages, modules own database tables, integrations wrap vendors
 - [Conventions](https://saasyland.com/docs/conventions): the rules every change follows and the files that show them
+- [AI agents](https://saasyland.com/docs/agents): how checks, the merge queue and committed agent permissions and hooks hold coding agents to the rules
 - [Guides](https://saasyland.com/docs/guides): task-oriented recipes for everyday work
 - [Features](https://saasyland.com/docs/features): what each feature does today and where it lives
 - [Integrations](https://saasyland.com/docs/integrations): the vendor adapters, Better Auth, Polar, Resend, Cloudflare and more

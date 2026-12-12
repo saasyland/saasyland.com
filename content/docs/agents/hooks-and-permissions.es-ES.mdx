@@ -1,0 +1,41 @@
+---
+title: "Hooks y permisos"
+description: "La configuración de agentes versionada: los comandos que ningún agente puede ejecutar, las rutas que aprueba una persona, los archivos env bloqueados y dos hooks pequeños."
+metaTitle: "Hooks y permisos de agentes en SaaSy Land"
+metaDescription: "El .claude/settings.json versionado: comandos prohibidos, ediciones que aprueba una persona, archivos env bloqueados y hooks que formatean cada edición."
+---
+
+`.claude/settings.json` está versionado, así que cada sesión de Claude Code en el repositorio, la de una persona que contribuye o la de un agente en la nube, empieza con las mismas reglas. `.gitignore` ignora el resto de `.claude/`, donde `skills:sync` enlaza las skills de los proveedores y cada persona guarda su propio `settings.local.json`.
+
+## Comandos prohibidos [#deny]
+
+Claude Code rechaza estos comandos:
+
+<RepositoryTable name="agentDenyRules" columns={["Regla"]} />
+
+Cubren los force push (`--force-with-lease` sigue permitido, como exige el [flujo de Git](/docs/conventions/git-workflow)), los hooks de Git omitidos, el merge a mano en lugar de por la merge queue, los despliegues, las migraciones remotas, los secretos, `bun run check:fix` sobre todo el repositorio y `bun test`, que se salta la configuración de Vitest. Una regla coincide con el texto del comando que escribe un agente; el mismo programa iniciado de otra forma, con `sh -c` o por su ruta completa, no coincide, así que estas reglas frenan errores y la CI y los pasos humanos frenan el resto.
+
+## Archivos env [#env-files]
+
+Las reglas `Read` mantienen a los agentes fuera de todos los archivos `.env*`, salvo los versionados `.env.example` y `.env.test`, que no guardan ningún secreto real, y fuera de `.dev.vars*` y de los secretos de despliegue que `scripts/prepare-deploy-secrets.ts` escribe en `.wrangler/`. Una regla de lectura también impide que un agente edite o cree el archivo. Los valores reales viven en el almacén de secretos de Wrangler y en archivos a los que no se dirige a ningún agente ([Secretos y bindings](/docs/tooling/environment)).
+
+## Revisión humana [#human-review]
+
+`HUMAN_REVIEW_PATHS` en `src/data/human-review.ts` es la única lista de rutas cuyos cambios aprueba una persona:
+
+<RepositoryTable name="humanReviewPaths" columns={["Ruta"]} />
+
+`AGENTS.md` enumera las mismas rutas en «Human review required», y `.claude/settings.json` convierte cada una en una regla `ask`, así que Claude Code pregunta antes de editar una. `src/__test__/agent-settings.test.ts` falla cuando las tres no coinciden o cuando una ruta ya no existe. La lista incluye los archivos que definen los checks, para que un cambio no pueda debilitar los checks que tiene que pasar, y el propio archivo de configuración, porque los gusanos de la cadena de suministro se instalan en la configuración de los agentes.
+
+## Hooks [#hooks]
+
+<RepositoryTable name="agentHooks" columns={["Evento", "Comando"]} />
+
+- Después de cada edición, `scripts/agent-format.ts` ejecuta `vp fmt` sobre el archivo editado y, si es un script, `vp lint --fix`, desde la raíz del repositorio que contiene el archivo, y muestra al agente cualquier error de lint que el corrector deje. No toca los archivos que Git ignora ni los que están fuera de un proyecto de Vite+.
+- Al empezar una sesión, `scripts/agent-session.ts` indica la rama y el primer puerto entre <RepositoryFact name="testServerFirstPort" /> y <RepositoryFact name="testServerLastPort" /> en el que no escucha ningún servidor, para los specs de navegador del worktree.
+
+Claude Code ejecuta los hooks de un proyecto en cuanto se confía en la carpeta, y sin preguntar en las sesiones de `claude -p` y del SDK, así que los dos hooks solo formatean y leen. Sus tests son `src/__test__/agent-format.test.ts` y `src/__test__/agent-session.test.ts`.
+
+## Otros agentes [#other-agents]
+
+Codex, Cursor, Copilot y Gemini CLI no leen `.claude/settings.json`. Pasan por los mismos checks de CI, la misma merge queue y los mismos hooks de Git, que son las reglas que respeta cualquier herramienta.

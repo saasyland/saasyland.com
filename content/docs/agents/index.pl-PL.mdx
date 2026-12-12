@@ -1,0 +1,20 @@
+---
+title: "Agenci AI"
+description: "Jak repozytorium trzyma agentów kodujących przy swoich zasadach: decydują testy i sprawdzenia, a zapisane w repozytorium ustawienia agentów wcześnie zatrzymują błędy."
+metaTitle: "Agenci AI: sprawdzenia, uprawnienia i hooki"
+metaDescription: "Jak SaaSy Land trzyma agentów AI przy swoich zasadach: decydują CI i kolejka scalania, a uprawnienia i hooki z repozytorium wcześnie zatrzymują błędy."
+---
+
+Zasada, o której może rozstrzygnąć program, mieszka w sprawdzeniu, hooku albo regule uprawnień, a nie w opisie. Od najsilniejszej warstwy do najsłabszej:
+
+1. **CI i kolejka scalania.** Każdy pull request uruchamia `bun run check`, testy z progiem pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />, build i testy w przeglądarce, a do `main` trafia tylko przez kolejkę scalania ([CI/CD](/docs/tooling/ci-cd)). Przechodzi przez nie każdy agent, niezależnie od narzędzia, które go uruchamia.
+2. **Hooki Gita.** Hooki w `.vite-hooks/` uruchamiają szybkie sprawdzenia przed commitem i odrzucają wiadomość niezgodną z konwencją ([Conventional commits](/docs/tooling/conventional-commits)).
+3. **Uprawnienia i hooki agentów.** `.claude/settings.json` odrzuca polecenia, które nigdy nie mogą się wykonać, pyta człowieka przed zmianą ścieżki objętej przeglądem przez człowieka i formatuje każdy edytowany plik ([Hooki i uprawnienia](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** Polecenia, definicja ukończenia, zasady i lista ścieżek objętych przeglądem przez człowieka, które agenci czytają najpierw.
+5. **Dokumentacja.** [Konwencje](/docs/conventions) to standard kodu, który streszcza `AGENTS.md`.
+
+Dolne warstwy podpowiadają, a górne rozstrzygają. Reguła uprawnień pasuje do polecenia, które agent zwykle pisze, a nie do każdego sposobu uruchomienia programu, więc CI pozostaje granicą, której żaden agent nie ominie.
+
+## W tym rozdziale
+
+- [Hooki i uprawnienia](/docs/agents/hooks-and-permissions): zapisane w repozytorium ustawienia agentów, każda reguła i jej powód

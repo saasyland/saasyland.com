@@ -1,0 +1,20 @@
+---
+title: "Agents IA"
+description: "Comment le dépôt tient les agents de code à ses règles : les checks décident, et les réglages d’agent versionnés arrêtent les erreurs tôt."
+metaTitle: "Agents IA : checks, permissions et hooks"
+metaDescription: "Comment SaaSy Land tient les agents IA à ses règles : la CI et la merge queue décident, et les permissions et hooks versionnés arrêtent les erreurs tôt."
+---
+
+Une règle qu’un programme peut trancher vit dans un check, un hook ou une règle de permission, pas dans de la prose. De la couche la plus forte à la plus faible :
+
+1. **La CI et la merge queue.** Chaque pull request exécute `bun run check`, les tests avec le seuil de couverture de <RepositoryFact name="coverageThreshold" unit="percent" />, le build et la suite navigateur, et n’atteint `main` que par la merge queue ([CI/CD](/docs/tooling/ci-cd)). Tout agent y passe, quel que soit l’outil qui l’exécute.
+2. **Les hooks Git.** Les hooks de `.vite-hooks/` lancent les checks rapides avant un commit et refusent un message qui n’est pas conventionnel ([Conventional commits](/docs/tooling/conventional-commits)).
+3. **Permissions et hooks d’agent.** `.claude/settings.json` refuse les commandes qui ne doivent jamais tourner, demande l’accord d’une personne avant de modifier un chemin soumis à revue humaine et formate chaque fichier modifié ([Hooks et permissions](/docs/agents/hooks-and-permissions)).
+4. **`AGENTS.md`.** Les commandes, la définition de « terminé », les règles et la liste des chemins soumis à revue humaine, que les agents lisent en premier.
+5. **La documentation.** Les [conventions](/docs/conventions) sont le standard de code que résume `AGENTS.md`.
+
+Les couches du bas guident, celles du haut décident. Une règle de permission correspond à la commande qu’un agent écrit d’habitude, pas à toutes les façons de lancer un programme ; la CI reste donc la ligne qu’aucun agent ne peut sauter.
+
+## Dans ce chapitre
+
+- [Hooks et permissions](/docs/agents/hooks-and-permissions) : les réglages d’agent versionnés, chaque règle et sa raison

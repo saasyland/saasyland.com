@@ -7,6 +7,7 @@ import { adminAc } from "better-auth/plugins/admin/access"
 import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
 import {
+  agentSettings,
   cliApiTables,
   commitEmojis,
   coverageScope,
@@ -145,6 +146,7 @@ import {
 import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_DATE_PRESETS, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/data/data-grid"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/data/dependency-audit"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
+import { HUMAN_REVIEW_PATHS } from "~/src/data/human-review"
 import { LANDING_LOOP_VISIBLE_PERCENT } from "~/src/data/landing-videos"
 import { TIER_SUPPORT_VALUES } from "~/src/data/license"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/data/local-server"
@@ -470,6 +472,8 @@ const FACTS = {
 const TABLES = {
   ...glossaryTables,
   adminStatements: Object.entries(adminAc.statements),
+  agentDenyRules: agentSettings.deny.map((rule) => [rule] as const),
+  agentHooks: agentSettings.hooks,
   appStatements: Object.entries(APP_STATEMENTS),
   cliApiEndpoints: cliApiTables.endpoints,
   cliApiErrors: cliApiTables.errors,
@@ -492,6 +496,7 @@ const TABLES = {
 
     return [locale, form, never, neverInsideSentence, neverEndingSentence, neverStartingClause, clauseOpeners] as const
   }),
+  humanReviewPaths: HUMAN_REVIEW_PATHS.map((path) => [path] as const),
   missingFlowGaps: flowTables.missing.map(
     ([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const,
   ),

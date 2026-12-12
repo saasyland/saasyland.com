@@ -23,7 +23,7 @@
     "dashboard": "Umsatz pro Währung nach Erstattungen und neue Registrierungen im Zeitraum deiner Wahl, daneben Zähler, die zu ihren Listen führen. Diese Website zeigt zusätzlich Lizenzen nach Paket und den Kursfortschritt.",
     "users": "Suche, erstelle, bearbeite, sperre und lösche Nutzer, setze ein Passwort zurück und melde ihre Sitzungen ab.",
     "impersonation": "Öffne die App als Nutzer und sieh, was er sieht; ein Banner bleibt, bis du den Identitätswechsel beendest.",
-    "dataGrid": "Jede Tabelle im Adminbereich ist dieselbe Komponente, mit Suche, Sortierung, Auswahl und einem Aktionsmenü in jeder Zeile.",
+    "dataGrid": "Jede Tabelle im Adminbereich ist dieselbe Komponente, mit Suche und Sortierung und, wo eine Tabelle sie braucht, mit Auswahl und Aktionen pro Zeile.",
     "orders": "Durchsuche, filtere und exportiere die Bestellungen, öffne jede einzelne und sieh, was jeder Kunde gekauft hat.",
     "commandPalette": "⌘K oder Strg+K durchsucht Seiten, Nutzer und Bestellungen des Adminbereichs auf einmal, mit Schnellaktionen und den zuletzt geöffneten Einträgen.",
     "products": "Lege Produkte in Polar direkt im Adminbereich an, bearbeite, archiviere und stelle sie wieder her.",

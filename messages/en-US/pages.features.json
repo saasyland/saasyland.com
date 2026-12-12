@@ -23,7 +23,7 @@
     "dashboard": "Revenue per currency after refunds and new sign-ups over the period you pick, beside counters that link to their lists. This site adds licences by tier and course progress.",
     "users": "Search, create, edit, ban and delete users, reset a password and sign out their sessions.",
     "impersonation": "Open the app as a user to see what they see, with a banner until you stop.",
-    "dataGrid": "Every admin table is one component, with search, sorting, selection and an actions menu on each row.",
+    "dataGrid": "Every admin table is one component, with search and sorting, and with selection and row actions where a table needs them.",
     "orders": "Search, filter and export the orders, open each one, and see what each customer bought.",
     "commandPalette": "⌘K or Ctrl+K searches the admin pages, users and orders at once, with quick actions and the records you opened last.",
     "products": "Create, edit, archive and restore products in Polar from the admin.",

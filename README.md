@@ -348,7 +348,7 @@ Video courses with free, account-only and paid lessons, edited in the admin in e
 
 A public catalogue at `/courses` with course and lesson pages backed by D1 (`course`, `chapter`, `lesson`, `lesson_attachment`, and `lesson_progress`).
 
-- **Access.** Each lesson is a free preview, free with an account, or paid (an active Complete or Agency licence); the server functions enforce access and record the first paid lesson a licence opens as the first use of the purchase, and admins can watch every lesson.
+- **Access.** Each lesson is a free preview, free with an account, or paid (an active Complete or Agency licence); the server functions enforce access and record the first paid lesson a licence opens as the first use of the purchase, and staff (admins and editors) can watch every lesson.
 - **Editing.** The admin at `/admin/courses` is the single place to edit all of it, in every locale, with a lesson editor for the text, key moments, video and materials.
 - **Import and export.** It exports courses to a JSON file and imports one after a dry run that lists what will change, matching courses and lessons by slug, so a second import of the same file changes nothing; `content/courses/saasy-land-courses.json` is the site's curriculum in every locale, ready to import.
 - **Video.** Each lesson's recording is dropped into its lesson editor and uploaded to a private R2 bucket in parts through the Worker, resuming where it stopped, then encoded to adaptive HLS and streamed through signed, expiring `/media/` links.

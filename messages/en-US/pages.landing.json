@@ -116,7 +116,7 @@
     "items": {
       "reactprojects": {
         "kind": "Course platform",
-        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land. It opens to its waitlist at launch.",
+        "body": "A course platform for {reactprojectsBuilds, number} production React builds, each with its complete source and a video for every stage, running on the same stack as SaaSy Land.",
         "modules": "auth · billing · content · admin · email"
       },
       "angularprojects": {

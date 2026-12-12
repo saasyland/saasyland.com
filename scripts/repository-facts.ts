@@ -15,6 +15,7 @@ import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "../src/data/german-g
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "../src/data/polish-glossary.ts"
 import { BUILD_FILES_PATH_PREFIX } from "../src/data/static-files.ts"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from "../src/lib/duration.ts"
+import { toScriptJson } from "../src/lib/script-json.ts"
 import { COUNTRIES } from "../src/modules/_core/constants/country.ts"
 import { CURRENCY_CODES } from "../src/modules/_core/constants/currency.ts"
 import { TIMEZONES } from "../src/modules/_core/constants/timezone.ts"
@@ -441,13 +442,12 @@ export const collectGlossaryTables = async () => {
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
 
+const parsedExport = (name: string, value: unknown): string => `export const ${name} = JSON.parse(${toScriptJson(JSON.stringify(value))})`
+
 const glossaryTablesModule = async (): Promise<string> => {
   const { glossaryTables, polishContextTerms } = await collectGlossaryTables()
 
-  return [
-    `export const glossaryTables = ${JSON.stringify(glossaryTables)}`,
-    `export const polishContextTerms = ${JSON.stringify(polishContextTerms)}`,
-  ].join("\n")
+  return [parsedExport("glossaryTables", glossaryTables), parsedExport("polishContextTerms", polishContextTerms)].join("\n")
 }
 
 export const repositoryFacts = (): Plugin => {
@@ -469,9 +469,7 @@ export const repositoryFacts = (): Plugin => {
         sources.set(`${RESOLVED}${FACTS_MODULE_ID}`, () => facts)
         sources.set(`${RESOLVED}${TABLES_MODULE_ID}`, () => Promise.resolve(tables))
         sources.set(`${RESOLVED}${GLOSSARY_TABLES_MODULE_ID}`, glossaryTablesModule)
-        sources.set(`${RESOLVED}${FLOW_TABLES_MODULE_ID}`, () =>
-          Promise.resolve(`export const flowTables = ${JSON.stringify(collectFlowTables())}`),
-        )
+        sources.set(`${RESOLVED}${FLOW_TABLES_MODULE_ID}`, () => Promise.resolve(parsedExport("flowTables", collectFlowTables())))
       },
       order: "pre",
     },

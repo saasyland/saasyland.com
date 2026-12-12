@@ -42,8 +42,8 @@ const PAGE_MESSAGES_LOADER = /messages\/[^/"`]+\/pages\.[^/"`]+\.json/u
 const CHECKOUT_EMBED = /polar-loader-spinner/u
 const REPOSITORY_TABLES = /\bbundleBuckets\b/u
 const LAZY_REPOSITORY_TABLES = [
-  { marker: /"germanTerms":/u, module: "virtual:repository-tables/glossary" },
-  { marker: /"toBuild":/u, module: "virtual:repository-tables/flows" },
+  { marker: /\\?"germanTerms\\?":\[/u, module: "virtual:repository-tables/glossary" },
+  { marker: /\\?"toBuild\\?":\[/u, module: "virtual:repository-tables/flows" },
 ] as const
 const POST_EDITOR = /mdxeditor-root-contenteditable/u
 

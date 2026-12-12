@@ -21,7 +21,7 @@ description: "Підтримувані мови, префікси в URL, cookie
 
 Повідомлення — це файли `messages/<locale>/<namespace>.json`; назва файлу є простором імен, наприклад `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` або `common`. Кожен простір імен сторінки містить `metadata.title` і `metadata.description`.
 
-- Кореневі простори імен (`common`, `components.*`, `errors*`) попередньо завантажуються в кореневому `beforeLoad`.
+- Кореневі простори імен (`common`, `components.*`, `errors*`, а також підписи можливостей у `navigation.*` і `dashboard.*`) попередньо завантажуються в кореневому `beforeLoad`.
 - Макет оголошує `NAMESPACES`, сторінка — `NAMESPACE`. Обидва потрапляють до `staticData.namespaces`, і їх попередньо завантажує loader:
 
 ```ts

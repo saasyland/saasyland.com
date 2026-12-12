@@ -64,7 +64,7 @@ Worker і збірка Vite виконують кожен власні спис�
 ## Типи
 
 - `.cloudflare/types/index.d.ts`, який Git ігнорує, генерують `bun run typegen` (`vp exec cf workers types --mode development`) і кожен `vp dev` та `vp build`. Він виводить `Cloudflare.Env` із `cloudflare.config.ts`: кожну прив'язку, зокрема `ASSETS`, кожен секрет і кожну змінну, а прив'язка, яку оголошують лише деякі режими, як-от `AFFONSO_PROGRAM_ID`, необов'язкова.
-- Можливість оголошує в `src/types/<feature>.d.ts` лише те, чого `cloudflare.config.ts` не може виразити: `polar.d.ts` — два значення `POLAR_SERVER`, `repository-facts.d.ts` — модулі `virtual:repository-facts` і `virtual:repository-tables`, а `content-indexes.d.ts` — модуль `virtual:content-indexes`. `use-intl.d.ts` реєструє типи повідомлень і форматів use-intl, а `src/types/vite-env.d.ts` у корені репозиторію оголошує значення `import.meta.env`, які читає збірка, — `VITE_GITHUB_TEST_STAR_COUNT`.
+- Можливість оголошує в `src/types/<feature>.d.ts` лише те, чого `cloudflare.config.ts` не може виразити: `polar.d.ts` — два значення `POLAR_SERVER`, `repository-facts.d.ts` — модулі `virtual:repository-facts` і `virtual:repository-tables`, а `content-indexes.d.ts` — модулі `virtual:content-indexes`, `virtual:docs-search` і `virtual:changelog-pages`. `use-intl.d.ts` реєструє типи повідомлень і форматів use-intl, а `src/types/vite-env.d.ts` оголошує значення `import.meta.env`, які читає збірка, — `VITE_GITHUB_TEST_STAR_COUNT`.
 - `src/types/router.d.ts` реєструє тип роутера та опцію маршруту `staticData.namespaces`.
 
 ## Тестова інфраструктура

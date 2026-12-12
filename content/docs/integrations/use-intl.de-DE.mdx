@@ -24,7 +24,7 @@ SaaSy Land unterstützt <RepositoryFact name="languages" /> Sprachen: <Repositor
 
 Nachrichten liegen in `messages/<locale>/<namespace>.json`, und der Dateiname ist der Namespace: `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` oder `common`. Nachrichten sind reines JSON ohne generierte Typen. Jeder Seiten-Namespace enthält `metadata.title` und `metadata.description` für den Seitenkopf.
 
-Die Root-Route lädt die Root-Namespaces (`common`, `components.*` und `errors*`) in `beforeLoad` vor. Eine Seitenroute deklariert einen `NAMESPACE`, eine Layout-Route deklariert `NAMESPACES` für ihren Teilbaum; beide führen sie in `staticData.namespaces` auf und laden sie im Loader vor:
+Die Root-Route lädt die Root-Namespaces (`common`, `components.*`, `errors*` sowie die Beschriftungen `navigation.*` und `dashboard.*` der Features) in `beforeLoad` vor. Eine Seitenroute deklariert einen `NAMESPACE`, eine Layout-Route deklariert `NAMESPACES` für ihren Teilbaum; beide führen sie in `staticData.namespaces` auf und laden sie im Loader vor:
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -60,7 +60,7 @@ Eine Komponente ruft `useTranslations` genau einmal auf und nennt die Übersetzu
 
 `bun run check:i18n` führt die ersten beiden dieser Skripte aus, `bun run check:content` das dritte, und `bun run check` führt beide aus:
 
-- `scripts/check-i18n.ts`: Schlüsselgleichheit mit `en-US`, Auflösung statischer Schlüssel im jeweiligen Scope und die Satzzeichen am Ende von Überschriften und Labels.
+- `scripts/check-i18n.ts`: Schlüsselgleichheit mit `en-US`, Auflösung statischer Schlüssel im jeweiligen Scope, Schlüssel, die keine Quelldatei rendert, und die Satzzeichen am Ende von Überschriften und Labels.
 - `scripts/check-message-formats.ts`: Jede Nachricht lässt sich als ICU parsen und behält ihre Argumente, Rich-Text-Tags, Dateipfade und Befehle, ohne Markdown-Backticks und ohne eine [Anrede](/docs/conventions/translations#one-form-of-address), die ihre Locale nicht verwendet.
 - `scripts/check-content.ts`: Docs- und Blog-Dateien, Navigation, Codebeispiele, Inline-Code, Komponenten, Links und Tabellen stimmen über alle Sprachen hinweg überein, und ihr Text spricht die Leser in der Anrede der Locale an.
 

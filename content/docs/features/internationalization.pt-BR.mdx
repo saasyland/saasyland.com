@@ -21,7 +21,7 @@ Quando o idioma da URL de um documento difere do cookie, o Worker define o cooki
 
 As mensagens são arquivos `messages/<locale>/<namespace>.json`; o nome do arquivo é o namespace, por exemplo `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` ou `common`. Todo namespace de página tem `metadata.title` e `metadata.description`.
 
-- Os namespaces raiz (`common`, `components.*`, `errors*`) são pré-carregados no `beforeLoad` raiz.
+- Os namespaces raiz (`common`, `components.*`, `errors*` e os rótulos `navigation.*` e `dashboard.*` das funcionalidades) são pré-carregados no `beforeLoad` raiz.
 - Um layout declara `NAMESPACES` e uma página declara `NAMESPACE`. Ambos vão para `staticData.namespaces` e são pré-carregados pelo loader:
 
 ```ts

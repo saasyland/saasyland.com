@@ -21,7 +21,7 @@ Weicht die Locale in einer Dokument-URL vom Cookie ab, setzt der Worker das Cook
 
 Meldungen liegen in `messages/<locale>/<namespace>.json`; der Dateiname ist der Namespace, zum Beispiel `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` oder `common`. Jeder Seiten-Namespace enthält `metadata.title` und `metadata.description`.
 
-- Die Root-Namespaces (`common`, `components.*`, `errors*`) werden im Root-`beforeLoad` vorab geladen.
+- Die Root-Namespaces (`common`, `components.*`, `errors*` sowie die Beschriftungen `navigation.*` und `dashboard.*` der Features) werden im Root-`beforeLoad` vorab geladen.
 - Ein Layout deklariert `NAMESPACES`, eine Seite `NAMESPACE`. Beide landen in `staticData.namespaces` und werden vom Loader vorab geladen:
 
 ```ts

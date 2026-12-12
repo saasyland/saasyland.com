@@ -21,7 +21,7 @@ Lorsque la langue de l’URL d’un document diffère du cookie, le Worker défi
 
 Les messages sont des fichiers `messages/<locale>/<namespace>.json` ; le nom du fichier est l’espace de noms, par exemple `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` ou `common`. Chaque espace de noms de page contient `metadata.title` et `metadata.description`.
 
-- Les espaces de noms racine (`common`, `components.*`, `errors*`) sont préchargés dans le `beforeLoad` racine.
+- Les espaces de noms racine (`common`, `components.*`, `errors*`, ainsi que les libellés `navigation.*` et `dashboard.*` des fonctionnalités) sont préchargés dans le `beforeLoad` racine.
 - Un layout déclare `NAMESPACES`, une page déclare `NAMESPACE`. Les deux vont dans `staticData.namespaces` et sont préchargés par le loader :
 
 ```ts

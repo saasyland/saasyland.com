@@ -24,7 +24,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 
 メッセージは `messages/<locale>/<namespace>.json` に置かれ、ファイル名がそのまま名前空間になります。たとえば `pages.admin.users`、`components.custom.footer`、`emails.verify-email`、`auth.validations`、`common` です。メッセージは型生成を伴わないプレーンな JSON です。各ページの名前空間には、ページの head 用に `metadata.title` と `metadata.description` が含まれます。
 
-ルートルートは `beforeLoad` でルート名前空間（`common`、`components.*`、`errors*`）をプリロードします。ページルートは `NAMESPACE` を 1 つ宣言し、レイアウトルートは配下のサブツリー用に `NAMESPACES` を宣言します。どちらも `staticData.namespaces` に列挙し、ローダーでプリロードします。
+ルートルートは `beforeLoad` でルート名前空間（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）をプリロードします。ページルートは `NAMESPACE` を 1 つ宣言し、レイアウトルートは配下のサブツリー用に `NAMESPACES` を宣言します。どちらも `staticData.namespaces` に列挙し、ローダーでプリロードします。
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/_site/_marketing/terms")({
 
 次のスクリプトのうち、最初の 2 つを `bun run check:i18n` が、3 つ目を `bun run check:content` が実行し、`bun run check` はその両方を実行します。
 
-- `scripts/check-i18n.ts`: `en-US` とのキーの一致、静的キーのスコープ解決、見出しとラベルの末尾の句読点を検証します。
+- `scripts/check-i18n.ts`: `en-US` とのキーの一致、静的キーのスコープ解決、どのソースファイルもレンダリングしないキー、見出しとラベルの末尾の句読点を検証します。
 - `scripts/check-message-formats.ts`: すべてのメッセージが ICU として解析でき、引数、リッチテキストのタグ、ファイルパス、コマンドが保たれ、Markdown のバッククォートがなく、ロケールが使わない[文体](/docs/conventions/translations#one-form-of-address)もないことを検証します。
 - `scripts/check-content.ts`: ドキュメントとブログのファイル、ナビゲーション、コード例、インラインコード、コンポーネント、リンク、表がロケール間で一致し、本文がロケールの文体で書かれていることを検証します。
 

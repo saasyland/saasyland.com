@@ -24,7 +24,7 @@ SaaSy Land admite <RepositoryFact name="languages" /> idiomas, <RepositoryFact n
 
 Los mensajes se encuentran en `messages/<locale>/<namespace>.json`, y el nombre del archivo es el espacio de nombres: `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` o `common`. Los mensajes son JSON plano sin tipos generados. Cada espacio de nombres de página contiene `metadata.title` y `metadata.description` para el encabezado de la página.
 
-La ruta raíz precarga los espacios de nombres raíz (`common`, `components.*` y `errors*`) en `beforeLoad`. Una ruta de página declara un `NAMESPACE` y una ruta de layout declara `NAMESPACES` para su subárbol; ambas los enumeran en `staticData.namespaces` y los precargan en el loader:
+La ruta raíz precarga los espacios de nombres raíz (`common`, `components.*`, `errors*` y las etiquetas `navigation.*` y `dashboard.*` de las funcionalidades) en `beforeLoad`. Una ruta de página declara un `NAMESPACE` y una ruta de layout declara `NAMESPACES` para su subárbol; ambas los enumeran en `staticData.namespaces` y los precargan en el loader:
 
 ```tsx
 const NAMESPACE = "pages.legal.terms"
@@ -60,7 +60,7 @@ Un componente llama a `useTranslations` exactamente una vez y llama `t` a la fun
 
 `bun run check:i18n` ejecuta los dos primeros de estos scripts y `bun run check:content`, el tercero, y `bun run check` ejecuta ambos:
 
-- `scripts/check-i18n.ts`: paridad de claves con `en-US`, resolución por ámbito de las claves estáticas y puntuación final de títulos y etiquetas.
+- `scripts/check-i18n.ts`: paridad de claves con `en-US`, resolución por ámbito de las claves estáticas, claves que ningún archivo fuente renderiza y puntuación final de títulos y etiquetas.
 - `scripts/check-message-formats.ts`: cada mensaje se analiza como ICU y conserva sus argumentos, etiquetas de texto enriquecido, rutas de archivo y comandos, sin comillas invertidas de Markdown y sin un [tratamiento](/docs/conventions/translations#one-form-of-address) que su idioma no use.
 - `scripts/check-content.ts`: los archivos de documentación y blog, la navegación, los ejemplos de código, el código en línea, los componentes, los enlaces y las tablas coinciden entre idiomas, y su texto trata al lector con la forma del idioma.
 

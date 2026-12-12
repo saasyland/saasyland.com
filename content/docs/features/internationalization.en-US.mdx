@@ -21,7 +21,7 @@ When the locale in a document URL differs from the cookie, the Worker sets the c
 
 Messages are `messages/<locale>/<namespace>.json`; the file name is the namespace, for example `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` or `common`. Every page namespace has `metadata.title` and `metadata.description`.
 
-- Root namespaces (`common`, `components.*`, `errors*`) are preloaded in the root `beforeLoad`.
+- Root namespaces (`common`, `components.*`, `errors*`, and the features' `navigation.*` and `dashboard.*` labels) are preloaded in the root `beforeLoad`.
 - A layout declares `NAMESPACES`, a page declares `NAMESPACE`. Both go into `staticData.namespaces` and are preloaded by the loader:
 
 ```ts

@@ -153,7 +153,7 @@ export const chapterZodSchemas = {
 - テーブルから導出する Zod スキーマはありません。実行時に行全体を検証するものはなく、モジュールのインターフェースにある行の型は `$inferSelect` と `$inferInsert` から得ます。
 - フィールドは `src/modules/_core/utils/zod-fields.ts` のもの（`idField`、`localeField`、`slugField`）と、同じファイル内で共有する断片から取り、スキーマごとに宣言し直すことはしません。
 - ページ分割された一覧は `paginationSchema` を再利用します。1 件のレコードに対する操作は、素の文字列ではなく `{ courseId }` のようなオブジェクトを受け取ります。
-- エラーメッセージは翻訳キー（`{ message: "slugInvalid" }`）で、モジュールの `<table>.validations` 名前空間から描画されます。[フォームとテーブル](/docs/conventions/forms-and-tables)を参照してください。
+- エラーメッセージは翻訳キー（`{ error: "slugInvalid" }`）で、モジュールの `<table>.validations` 名前空間から描画されます。[フォームとテーブル](/docs/conventions/forms-and-tables)を参照してください。
 
 ## モジュールのインターフェース
 

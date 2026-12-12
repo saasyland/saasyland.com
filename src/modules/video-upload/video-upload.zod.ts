@@ -17,7 +17,7 @@ const uploadIdInput = zod.object({
 const videoFileName = zod
   .string()
   .trim()
-  .min(MIN_FIELD_LENGTH, { message: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
   .transform((name, context) => {
     const extension = videoUploadExtension(name)
     if (extension === undefined) {
@@ -32,7 +32,7 @@ const startVideoUpload = zod.object({
   fileName: videoFileName,
   lastModified: zod.int().nonnegative(),
   lessonId: idField,
-  sizeBytes: zod.int().min(MIN_FIELD_LENGTH, { message: "fileRequired" }).max(VIDEO_UPLOAD_MAX_BYTES, { message: "videoTooLarge" }),
+  sizeBytes: zod.int().min(MIN_FIELD_LENGTH, { error: "fileRequired" }).max(VIDEO_UPLOAD_MAX_BYTES, { error: "videoTooLarge" }),
 })
 
 const videoPart = zod.object({

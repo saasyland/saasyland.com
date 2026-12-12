@@ -23,13 +23,13 @@ const attachmentIdInput = zod.object({
 const linkField = zod
   .string()
   .trim()
-  .max(LESSON_ATTACHMENT_URL_MAX_LENGTH, { message: "urlInvalid" })
-  .refine((value) => LINKED_SECTIONS.some((section) => section.test(value)) || isHttpsUrl(value), { message: "urlInvalid" })
+  .max(LESSON_ATTACHMENT_URL_MAX_LENGTH, { error: "urlInvalid" })
+  .refine((value) => LINKED_SECTIONS.some((section) => section.test(value)) || isHttpsUrl(value), { error: "urlInvalid" })
 
 const fileField = zod
-  .file({ message: "fileRequired" })
-  .min(MIN_FIELD_LENGTH, { message: "fileRequired" })
-  .max(LESSON_ATTACHMENT_MAX_BYTES, { message: "fileTooLarge" })
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
   .transform((file, context) => {
     const contentType = attachmentContentType(file.name)
     if (contentType === undefined) {

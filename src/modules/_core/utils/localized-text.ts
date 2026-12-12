@@ -15,25 +15,21 @@ export type LocalizedText = Partial<Record<SupportedLocale, string>>
 export type LocalizedList = Partial<Record<SupportedLocale, string[]>>
 
 export const localizedTextSchema = zod
-  .partialRecord(localeField, zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { message: "textTooLong" }))
-  .refine((text) => (text[I18N.DEFAULT_LOCALE] ?? "").length > 0, { message: "defaultLocaleRequired", path: [I18N.DEFAULT_LOCALE] })
+  .partialRecord(localeField, zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "textTooLong" }))
+  .refine((text) => (text[I18N.DEFAULT_LOCALE] ?? "").length > 0, { error: "defaultLocaleRequired", path: [I18N.DEFAULT_LOCALE] })
 
 export const optionalLocalizedTextSchema = zod.partialRecord(
   localeField,
-  zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { message: "textTooLong" }),
+  zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "textTooLong" }),
 )
 
 export const localizedListSchema = zod.partialRecord(
   localeField,
   zod
     .array(
-      zod
-        .string()
-        .trim()
-        .min(MIN_FIELD_LENGTH, { message: "itemRequired" })
-        .max(LOCALIZED_LIST_ITEM_MAX_LENGTH, { message: "itemTooLong" }),
+      zod.string().trim().min(MIN_FIELD_LENGTH, { error: "itemRequired" }).max(LOCALIZED_LIST_ITEM_MAX_LENGTH, { error: "itemTooLong" }),
     )
-    .max(LOCALIZED_LIST_MAX_ITEMS, { message: "tooManyItems" }),
+    .max(LOCALIZED_LIST_MAX_ITEMS, { error: "tooManyItems" }),
 )
 
 export const localize = (text: LocalizedText, locale: SupportedLocale): string => {

@@ -153,7 +153,7 @@ export const chapterZodSchemas = {
 - Żaden schemat Zod nie jest wyprowadzany z tabeli: w czasie działania nic nie waliduje całego wiersza, a typy wierszy w interfejsie modułu pochodzą z `$inferSelect` i `$inferInsert`.
 - Pola pochodzą z `src/modules/_core/utils/zod-fields.ts` (`idField`, `localeField`, `slugField`) i ze wspólnych fragmentów w tym samym pliku; nigdy nie są deklarowane od nowa dla każdego schematu.
 - Listy stronicowane używają `paginationSchema`; operacje na pojedynczym rekordzie przyjmują obiekt, np. `{ courseId }`, nigdy samego stringa.
-- Komunikaty błędów są kluczami tłumaczeń (`{ message: "slugInvalid" }`), renderowanymi z przestrzeni nazw `<table>.validations` modułu. Zobacz [Formularze i tabele](/docs/conventions/forms-and-tables).
+- Komunikaty błędów są kluczami tłumaczeń (`{ error: "slugInvalid" }`), renderowanymi z przestrzeni nazw `<table>.validations` modułu. Zobacz [Formularze i tabele](/docs/conventions/forms-and-tables).
 
 ## Interfejs modułu
 

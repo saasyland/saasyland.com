@@ -8,8 +8,8 @@ import { WITHDRAWAL_REFERENCE_MAX_LENGTH } from "~/src/modules/withdrawal/withdr
 const referenceField = zod
   .string()
   .trim()
-  .min(MIN_FIELD_LENGTH, { message: "referenceRequired" })
-  .max(WITHDRAWAL_REFERENCE_MAX_LENGTH, { message: "referenceMaxLength" })
+  .min(MIN_FIELD_LENGTH, { error: "referenceRequired" })
+  .max(WITHDRAWAL_REFERENCE_MAX_LENGTH, { error: "referenceMaxLength" })
 
 const submitWithdrawal = zod.object({
   email: emailSchema,

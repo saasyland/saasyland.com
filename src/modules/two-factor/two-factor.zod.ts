@@ -5,13 +5,13 @@ import { signInPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
 
 const totpCodeField = zod
   .string()
-  .min(TWO_FACTOR_CODE_LENGTH, { message: "twoFactorCodeRequired" })
-  .max(TWO_FACTOR_CODE_LENGTH, { message: "twoFactorCodeLength" })
+  .min(TWO_FACTOR_CODE_LENGTH, { error: "twoFactorCodeRequired" })
+  .max(TWO_FACTOR_CODE_LENGTH, { error: "twoFactorCodeLength" })
 
 const backupCodeField = zod
   .string()
-  .min(BACKUP_CODE_MIN_LENGTH, { message: "backupCodeRequired" })
-  .max(BACKUP_CODE_MAX_LENGTH, { message: "backupCodeMaxLength" })
+  .min(BACKUP_CODE_MIN_LENGTH, { error: "backupCodeRequired" })
+  .max(BACKUP_CODE_MAX_LENGTH, { error: "backupCodeMaxLength" })
 
 const passwordField = signInPasswordSchema
 

@@ -12,9 +12,9 @@ const resetPasswordForm = zod.object({
   password: strictPasswordSchema,
 })
 
-const tokenField = zod.string().min(MIN_FIELD_LENGTH, { message: "tokenRequired" })
+const tokenField = zod.string().min(MIN_FIELD_LENGTH, { error: "tokenRequired" })
 
-const redirectToField = zod.string().min(MIN_FIELD_LENGTH, { message: "redirectToRequired" })
+const redirectToField = zod.string().min(MIN_FIELD_LENGTH, { error: "redirectToRequired" })
 
 const requestPasswordReset = forgotPassword.extend({
   redirectTo: redirectToField,

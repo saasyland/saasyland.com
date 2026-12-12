@@ -362,7 +362,7 @@ const checkoutCreateSchema = zod
     success_url: zod.url(),
   } satisfies RequestSchema<models.CheckoutCreate>)
   .refine(({ prices = {}, products: [productId] }) => Object.keys(prices).every((pricedProductId) => pricedProductId === productId), {
-    message: "Product is not set on that checkout.",
+    error: "Product is not set on that checkout.",
     path: ["prices"],
   })
 
